@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** M2b config fixed for real Foundry CSS (reset of Foundry form-control defaults incl. 0.5s transitions; narrow-width layouts); previews now load foundry2.css + dnd5e.css and run a layout lint (buxa-ui-check skill). Waiting: owner check in Foundry.
+**Current:** M2c — core done (charges, use pipeline, recharge; 111 tests). Design board ConfigCharges waiting for owner approval; then wire Use/Recharge on the sheet + Charges group in config. M2b Foundry check still pending.
 
 ## Phase 0 answers (owner, 2026-11-07)
 - Test world: a **new world named `v2`** (owner creates it; Claude does not enter the admin password).

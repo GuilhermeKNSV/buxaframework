@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Charges and recharge configuration</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.main{background:#0d1220;border:1px solid #46526f;display:flex;flex-direction:column;color:#e6e9f0;font-family:Barlow,"Segoe UI",sans-serif}
+.card{background:#10151f;border:1px solid #1f2840}
+.h1{font:700 24px/28px Barlow,sans-serif;margin:0;color:#f2f4f8}
+.sub{font-size:13px;color:#8b95a8}
+.seg{display:inline-flex;border:1px solid #46526f;background:#07090f;height:30px}
+.seg span{display:flex;align-items:center;padding:0 12px;font:500 12px Barlow,sans-serif;color:#9aa3b5;border-left:1px solid #46526f;white-space:nowrap}
+.seg span:first-child{border-left:none}
+.seg .on{background:#d9b25a;color:#1a1406;font-weight:600}
+.trow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid #1a2236}
+.trow:first-child{border-top:none}
+.tt{font:600 14px Barlow,sans-serif;color:#f2f4f8}
+.toggle{width:40px;height:22px;flex:none;position:relative;background:#1c2540;border:1px solid #46526f}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;background:#6b7488}
+.toggle.on{background:rgba(217,178,90,.25);border-color:#d9b25a}
+.toggle.on::after{left:21px;background:#d9b25a}
+.step{display:inline-flex;align-items:stretch;height:30px;border:1px solid #46526f;background:#07090f}
+.step b{width:26px;display:flex;align-items:center;justify-content:center;color:#6b7488;font-weight:500}
+.step span{width:40px;display:flex;align-items:center;justify-content:center;font:600 15px "Barlow Condensed",sans-serif}
+.tag{font:600 10px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border:1px solid #46526f;color:#8b95a8}
+.pick{height:30px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid #46526f;background:#07090f;font-size:13px;color:#e6e9f0}
+.pip{width:18px;height:7px;background:#9a68e8}.pip.off{background:transparent;outline:1px solid #46526f;outline-offset:-1px}
+</style>
+</helmet>
+<div style="width:1040px;height:760px;box-sizing:border-box;padding:24px;display:flex;gap:24px;align-items:flex-start;font-family:Barlow,sans-serif;color:#c9d1e0">
+  <div class="main" style="width:640px">
+    <div style="padding:22px 26px 14px"><h1 class="h1">Charges &amp; recharge</h1><div class="sub">How many times the item works before it needs a recharge, and what happens when it runs out.</div></div>
+    <div style="padding:0 26px 22px;display:flex;flex-direction:column;gap:16px">
+
+      <section class="card">
+        <div class="trow"><div style="flex:1"><div class="tt">Limited charges</div><div class="sub">Off: the item can be used any number of times.</div></div><span class="toggle on"></span></div>
+        <div class="trow"><div style="flex:1"><div class="tt">Charges</div><div class="sub">Each use spends one.</div></div><div class="step"><b>−</b><span>3</span><b>+</b></div></div>
+        <div class="trow" style="align-items:flex-start;flex-direction:column;gap:10px">
+          <div class="tt">When the last charge is spent</div>
+          <div class="seg"><span class="on">Keep it, unusable</span><span>Destroy one</span><span>Turn into another item</span></div>
+          <div class="sub">"Destroy one" takes one from a stack and refills the charges for the next one.</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="trow" style="padding-bottom:6px"><div style="flex:1"><div class="tt">Recharge</div><div class="sub">Any combination. Recharging refills every charge.</div></div></div>
+        <div class="trow"><div style="flex:1"><div class="tt">Recharge button</div><div class="sub">Shown on the sheet when a charge is missing.</div></div><span class="tag">cost: with resources</span><span class="toggle on"></span></div>
+        <div class="trow"><div style="flex:1"><div class="tt">Every few turns in combat</div><div class="sub">Counts automatically while a combat runs.</div></div><div class="step"><b>−</b><span>3</span><b>+</b></div><div class="seg" style="height:28px"><span class="on">Owner's turns</span><span>Every turn</span></div><span class="toggle on"></span></div>
+        <div class="trow"><div style="flex:1"><div class="tt">After a rest</div></div><div class="seg" style="height:28px"><span>Never</span><span>Short rest</span><span class="on">Long rest</span></div></div>
+      </section>
+    </div>
+  </div>
+
+  <div style="width:330px;display:flex;flex-direction:column;gap:14px">
+    <div style="font:600 12px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9aa3b5">What the sheet shows</div>
+    <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:8px"><div style="display:flex;gap:3px"><span class="pip"></span><span class="pip"></span><span class="pip off"></span></div><b style="font:600 16px 'Barlow Condensed',sans-serif;color:#e6e9f0">2 / 3</b><span class="sub" style="font-size:12px">Recharges every 3 of your turns</span></div>
+      <div style="display:flex;gap:8px"><span style="height:28px;padding:0 14px;display:flex;align-items:center;background:#d9b25a;color:#1a1406;font:600 12px Barlow,sans-serif">Use</span><span style="height:28px;padding:0 12px;display:flex;align-items:center;border:1px solid #46526f;background:#141b2d;color:#e6e9f0;font:500 12px Barlow,sans-serif">Recharge</span></div>
+    </div>
+    <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+      <div class="sub" style="color:#e2a336">When empty ("Keep it, unusable")</div>
+      <div style="display:flex;align-items:center;gap:8px"><span class="pip off"></span><span class="pip off"></span><span class="pip off"></span><b style="font:600 16px 'Barlow Condensed',sans-serif;color:#9aa3b5">0 / 3</b></div>
+      <div style="display:flex;gap:8px;align-items:center"><span style="height:28px;padding:0 14px;display:flex;align-items:center;border:1px solid #2a3450;color:#6b7488;font:500 12px Barlow,sans-serif">Use</span><span class="sub" style="font-size:12px">No charges left.</span></div>
+    </div>
+    <div class="sub" style="font-size:12px;line-height:17px">"Turn into another item" opens a picker of world items of the same type. Per-turn recharge starts counting once combat support lands (M10); the button's cost arrives with resources (M3).</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1040,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

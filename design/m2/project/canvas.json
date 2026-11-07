@@ -11,13 +11,14 @@
     "SheetTiers.dc.html": { "x": 0, "y": 880, "w": 2400, "h": 1440, "title": "All 12 tiers as full item sheets" },
     "Rarities.dc.html": { "x": 0, "y": 2440, "w": 1860, "h": 900, "title": "Inventory tiles — rarity fills the slot" },
     "ConfigV2.dc.html": { "x": 0, "y": -1300, "w": 1500, "h": 940, "title": "NEW — Item configuration, dashboard style (square, gold)" },
+    "ConfigCharges.dc.html": { "x": 1580, "y": -1300, "w": 1040, "h": 760, "title": "NEW — Charges & recharge group" },
     "ConfigFunction.dc.html": { "x": 0, "y": 3460, "w": 820, "h": 720, "title": "Item configuration — Function group" },
     "ConfigGroups.dc.html": { "x": 900, "y": 3460, "w": 1860, "h": 560, "title": "Item configuration — Overview, Visuals, Access" }
   },
-  "order": ["Main.dc.html", "SheetGM.dc.html", "ItemCard.dc.html", "SheetTiers.dc.html", "Rarities.dc.html", "ConfigV2.dc.html", "ConfigFunction.dc.html", "ConfigGroups.dc.html"],
+  "order": ["Main.dc.html", "SheetGM.dc.html", "ItemCard.dc.html", "SheetTiers.dc.html", "Rarities.dc.html", "ConfigV2.dc.html", "ConfigCharges.dc.html", "ConfigFunction.dc.html", "ConfigGroups.dc.html"],
   "notes": {
     "title": { "x": 0, "y": -260, "text": "M2 Items — revision 2 for owner approval", "kind": "title1", "maxW": 2400 },
-    "config": { "x": 0, "y": -1560, "text": "Configuration — dashboard redesign", "kind": "title1", "maxW": 1500 }
+    "config": { "x": 0, "y": -1560, "text": "Configuration — dashboard redesign", "kind": "title1", "maxW": 2620 }
   },
   "designSystems": [
     { "title": "Buxa Framework", "namespace": "buxa", "artifact": "https://claude.ai/artifact/4yWk14eKYPJg1jKbAdAvu3", "version": null, "copiedAt": "2026-11-07T17:40:00Z" }
