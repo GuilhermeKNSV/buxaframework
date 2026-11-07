@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** M0 gate — bootstrap built and linked into Foundry; 9/9 unit tests, arch check, lint green. Waiting for owner in-Foundry verification (NEEDS_FROM_OWNER.md). Then tag m0-bootstrap.
+**Current:** M1 — foundation services (M0 verified by owner 2026-11-07: loads, no console errors, sheets open styled; self-test not run).
 
 ## Phase 0 answers (owner, 2026-11-07)
 - Test world: a **new world named `v2`** (owner creates it; Claude does not enter the admin password).
