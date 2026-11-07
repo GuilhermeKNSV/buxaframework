@@ -29,7 +29,17 @@ Hooks.once("init", () => {
       if (roll) return roll.toMessage({ speaker, flavor });
       return CONFIG.ChatMessage.documentClass.create({ speaker, content: `<p>${flavor}</p>` });
     },
-    deleteItem: async (item) => item.delete()
+    deleteItem: async (item) => item.delete(),
+    journal: runtime.journal,
+    createTransformed: async (item, uuid) => {
+      const source = await foundry.utils.fromUuid(uuid);
+      if (!source) throw new Error(`transform target ${uuid} not found`);
+      const data = source.toObject();
+      delete data._id;
+      if (data.system && "quantity" in data.system) data.system.quantity = 1;
+      const [created] = await item.actor.createEmbeddedDocuments("Item", [data]);
+      return created;
+    }
   });
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, { openItemConfig: (item) => ItemConfig.open(item), itemUse });
   const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);

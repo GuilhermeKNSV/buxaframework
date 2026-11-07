@@ -10,7 +10,7 @@ const dice = { id: "d1", name: "Hit", label: "Damage", mode: "fixed", count: 2, 
 const rulesWith = (uses, extra = {}) => ({ ...defaultItemRules(), dice: [dice], uses, ...extra });
 const usage = (used, rev = used) => ({ flags: { [M]: { usage: { schemaVersion: 1, used, rev } } } });
 
-const setup = ({ source = {}, roll, postChat, uuid = "Actor.a.Item.i" } = {}) => {
+const setup = ({ source = {}, roll, postChat, uuid = "Actor.a.Item.i", createTransformed } = {}) => {
   const logger = silentLogger();
   const gateway = createWriteGateway({ moduleId: M, deleteOperator: () => new ForcedDeletion(), logger });
   const doc = makeDoc({ system: { quantity: 1 }, ...source }, { uuid });
@@ -21,6 +21,7 @@ const setup = ({ source = {}, roll, postChat, uuid = "Actor.a.Item.i" } = {}) =>
     roll: roll ?? (async (formula) => ({ total: 8, formula })),
     postChat: postChat ?? (async () => {}),
     deleteItem,
+    createTransformed: createTransformed ?? (async () => ({ uuid: "Actor.a.Item.new", name: "New" })),
     logger
   });
   return { doc, uses, deleteItem, logger, gateway };
@@ -118,5 +119,31 @@ describe("use pipeline", () => {
     expect(await uses.recharge(doc, rules)).toEqual({ ok: true });
     expect(used(doc)).toBe(0);
     expect(await uses.recharge(doc, rules)).toEqual({ ok: false, reason: "full" });
+  });
+
+  it("transform on empty: creates the new item, then removes the old one", async () => {
+    const created = { uuid: "Actor.a.Item.new" };
+    const createTransformed = vi.fn(async () => created);
+    const { doc, uses, deleteItem } = setup({ createTransformed });
+    const res = await uses.use(doc, rulesWith({ max: 1, onExhaust: "transform", transformTo: "Item.target" }));
+    expect(res.outcome).toMatchObject({ action: "transform", to: "Item.target" });
+    expect(createTransformed).toHaveBeenCalledWith(doc, "Item.target");
+    expect(deleteItem).toHaveBeenCalledWith(doc);
+  });
+
+  it("transform from a stack: one becomes the new item, the rest stay with fresh charges", async () => {
+    const { doc, uses, deleteItem } = setup({ source: { system: { quantity: 3 } } });
+    await uses.use(doc, rulesWith({ max: 1, onExhaust: "transform", transformTo: "Item.target" }));
+    expect(doc._source.system.quantity).toBe(2);
+    expect(used(doc)).toBe(0);
+    expect(deleteItem).not.toHaveBeenCalled();
+  });
+
+  it("a missing target changes nothing and says so", async () => {
+    const { doc, uses, deleteItem, logger } = setup({ createTransformed: async () => { throw new Error("not found"); } });
+    const res = await uses.use(doc, rulesWith({ max: 1, onExhaust: "transform", transformTo: "Item.gone" }));
+    expect(res.outcome).toEqual({ action: "disable", failed: "transform" });
+    expect(deleteItem).not.toHaveBeenCalled();
+    expect(logger.calls.userError).toHaveLength(1);
   });
 });

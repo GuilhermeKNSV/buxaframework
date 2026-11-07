@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** M2c + live preview in Configure (Player/GM view, updates while typing, shows last valid version on errors; 117 tests; buxa-ui-check passed). Waiting: owner check in Foundry.
+**Current:** M2 nearly done: transform-on-empty built (transaction, 120 tests). Open for M2: secret store (waits on secrecy spike), effect templates (plan listed them for M2). Owner to decide how to close M2.
 
 ## Phase 0 answers (owner, 2026-11-07)
 - Test world: a **new world named `v2`** (owner creates it; Claude does not enter the admin password).

@@ -1,6 +1,7 @@
 import { MODULE_ID } from "../data/module.mjs";
 import { canUse, spendOne, recharge as rechargeUsage, exhaustOutcome, readUsed } from "../core/items/uses.mjs";
 import { resolveDice } from "../core/items/dice.mjs";
+import { runTransaction } from "./transactions.mjs";
 
 /**
  * The one item-use pipeline (ADR 0012, spec R19–R26):
@@ -13,9 +14,9 @@ import { resolveDice } from "../core/items/dice.mjs";
  * same instant can both pass, because Foundry has no cross-client compare-and-swap.
  *
  * deps: { gateway, roll(formula) → Promise<{ total, formula }>, postChat(item, result) → Promise,
- *         deleteItem(item) → Promise, logger }
+ *         deleteItem(item) → Promise, createTransformed(item, uuid) → Promise<created item>, journal, logger }
  */
-export function createItemUse({ gateway, roll, postChat, deleteItem, logger }) {
+export function createItemUse({ gateway, roll, postChat, deleteItem, createTransformed, journal, logger }) {
   const busy = new Set();
 
   const usageOf = (item) => item._source?.flags?.[MODULE_ID]?.usage;
@@ -56,7 +57,32 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, logger }) {
         await deleteItem(item);
       }
     }
-    // "transform" lands with the item-copy service; until then it behaves like "disable".
+    if (outcome.action === "transform") {
+      // Create the new item first; only then remove (or reduce) the old one. Any failure undoes what was done.
+      const qty = quantityOf(item);
+      const result = await runTransaction("item-transform", [
+        {
+          name: "create replacement",
+          run: () => createTransformed(item, outcome.to),
+          undo: (_ctx, created) => deleteItem(created)
+        },
+        qty > 1
+          ? {
+              name: "reduce stack",
+              run: async () => {
+                const res = await gateway.update(item, { system: { quantity: qty - 1 } });
+                if (!res.ok) throw new Error("could not reduce the stack");
+                await gateway.updateFlag(item, "usage", (cur) => ({ ...cur, used: 0 }));
+              },
+              undo: () => gateway.update(item, { system: { quantity: qty } })
+            }
+          : { name: "remove original", run: () => deleteItem(item) }
+      ], { journal, logger });
+      if (!result.ok) {
+        logger?.userError(`"${item.name}" could not turn into its new form; it stays as it is.`);
+        return { action: "disable", failed: "transform" };
+      }
+    }
     return outcome;
   }
 
