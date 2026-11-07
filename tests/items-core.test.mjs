@@ -105,7 +105,7 @@ describe("item view (what each viewer sees)", () => {
     const view = buildItemView({ rules, isGM: false, stats, actorLevel: 9 });
     expect(view.lines.map((l) => l.kind)).toEqual(["stat", "lock", "hidden", "star"]);
     const hidden = view.lines[2];
-    expect(hidden).toMatchObject({ value: "", text: "", condition: "" });
+    expect(hidden).toMatchObject({ value: "", text: "", condition: null });
     expect(JSON.stringify(view)).not.toContain("−1");
   });
 

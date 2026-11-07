@@ -4,7 +4,7 @@ All keys under `flags.buxaframework.*` / settings `buxaframework.*`. Every objec
 
 | Where | Key | Holds | Written by | Milestone |
 |---|---|---|---|---|
-| Item | `item` | rules: dice, resources, uses/recharge (+turn rule), increases, discovery state, rarity id, stack key, equip grants, storage grants (compartments, masks, modes), shape, visuals, effect templates | GM / owner via gateway | M2 |
+| Item | `item` | rules: dice (+range override), increases and ★ effects (+discovery, +per-line `show` options), rarity id, typeLabel, flavor, requirement, uses/recharge (+turn rule), per-item `display` options (R60), stack key, equip/storage grants, shape, visuals, effect templates | GM / owner via gateway | M2 |
 | Actor | `progression` | ledger events: level changes, spends, rebirth claims (+ enabling bonus) | owner (spends), GM (levels) | M3 |
 | Actor | `inventory` | board mode; placements by item id: container ref, cell, rotation | owner via gateway | M4 |
 | Actor | `equipment` | layout id, slot assignments, active loadout per slot, unlocked slots | owner | M5 |

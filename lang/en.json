@@ -87,7 +87,10 @@
         "mod": "Modifier",
         "value": "",
         "dice": "Dice"
-      }
+      },
+      "WeightKg": "{weight} kg",
+      "TagAdvantage": "ADV",
+      "TagDisadvantage": "DIS"
     }
   }
 }

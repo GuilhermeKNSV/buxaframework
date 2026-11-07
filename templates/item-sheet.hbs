@@ -1,4 +1,4 @@
-<article class="bxf-card bxf-card--{{view.rarity}}" style="--c: {{rarityColor}}; --n: {{nameColor}}">
+<article class="bxf-card bxf-card--{{view.rarity}} {{tintClass}}" style="--c: {{rarityColor}}; --n: {{nameColor}}">
   <div class="bxf-fx bxf-fx--scratch"></div><div class="bxf-fx bxf-fx--growth"></div><div class="bxf-fx bxf-fx--smoke"></div>
   <div class="bxf-fx bxf-fx--beam"></div><div class="bxf-fx bxf-fx--rays"></div><div class="bxf-fx bxf-fx--rune"></div>
   {{#if fx.mythical}}
@@ -26,7 +26,7 @@
     <div class="bxf-rule"></div>
 
     {{#if view.main}}
-    <div class="bxf-card__main"><b>{{view.main.formula}}</b><span>{{view.main.label}}</span></div>
+    <div class="bxf-card__main"><b>{{view.main.formula}}</b><span>{{view.main.label}}</span>{{#if rollTag}}<span class="bxf-tag">{{rollTag}}</span>{{/if}}</div>
     {{#if mainNote}}<div class="bxf-card__note">{{mainNote}}</div>{{/if}}
     {{/if}}
 

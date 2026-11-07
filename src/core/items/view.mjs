@@ -1,45 +1,43 @@
 import { resolveRarity } from "../rarity.mjs";
 import { resolveDice } from "./dice.mjs";
 import { formatIncrease } from "./increases.mjs";
+import { displayOf, lineDisplayOf } from "./rules.mjs";
 
 /**
- * Builds what one viewer sees of an item (pure). Players never get GM-only entries, and hidden
- * entries reach them only as a placeholder with no label or value (spec R36, R37).
+ * Builds what one viewer sees of an item (pure). Players never get GM-only entries; hidden entries
+ * reach them only as a placeholder (or not at all), with no label or value (spec R36, R37).
+ * Display choices come from the item's own options (spec R60).
  * NOTE: the item's flag data itself still reaches every client until the secret store lands (ADR 0010).
- *
- * @param {object} args
- * @param {object} args.rules         validated item rules
- * @param {boolean} args.isGM
- * @param {object|null} args.stats    actor stats for dice, or null for world items
- * @param {number|null} args.actorLevel
- * @param {(target) => string} args.targetLabel  display name for an increase target
  */
 export function buildItemView({ rules, isGM, stats = null, actorLevel = null, targetLabel = (t) => t.key, showRanges = true }) {
   const rarity = resolveRarity(rules.rarity);
+  const display = displayOf(rules);
   const lines = [];
 
   for (const inc of rules.increases) {
-    const line = discoveryLine(inc.discovery, isGM, {
+    const line = entryLine(inc, isGM, display, {
       kind: "stat",
       value: formatIncrease(inc),
       text: targetLabel(inc.target),
-      condition: inc.activation === "passive" ? "carried" : ""
+      autoCondition: inc.activation === "passive" ? "carried" : null
     });
     if (line) lines.push(line);
   }
   for (const effect of rules.effects) {
-    const line = discoveryLine(effect.discovery, isGM, { kind: "star", value: "", text: effect.text, condition: "" });
+    const line = entryLine(effect, isGM, display, { kind: "star", value: "", text: effect.text, autoCondition: null });
     if (line) lines.push(line);
   }
 
-  const [first, ...otherDice] = rules.dice;
-  const main = first ? diceLine(first, stats, showRanges) : null;
-  const extraDice = otherDice.map((d) => diceLine(d, stats, showRanges));
+  const mainEntry = display.mainDice === "none" ? null
+    : display.mainDice === "first" ? rules.dice[0] ?? null
+    : rules.dice.find((d) => d.id === display.mainDice) ?? null;
+  const main = mainEntry ? diceLine(mainEntry, stats, showRanges) : null;
+  const extraDice = rules.dice.filter((d) => d !== mainEntry).map((d) => diceLine(d, stats, showRanges));
 
   const level = rules.requirement?.level ?? null;
   const requirement = level === null ? null : {
     level,
-    actorLevel,
+    actorLevel: display.actorLevelOnRequirement ? actorLevel : null,
     met: Number.isInteger(actorLevel) && actorLevel >= level
   };
 
@@ -47,11 +45,18 @@ export function buildItemView({ rules, isGM, stats = null, actorLevel = null, ta
     rarity: rarity.id,
     rarityKnown: rarity.known,
     typeLabel: rules.typeLabel,
-    flavor: rules.flavor,
+    flavor: display.flavor ? rules.flavor : "",
     main,
     extraDice,
     lines,
     requirement,
+    display: {
+      rarityInSubtitle: display.rarityInSubtitle,
+      weight: display.weight,
+      weightUnit: display.weightUnit,
+      tint: display.tint,
+      rollNote: display.rollNote
+    },
     uses: rules.uses ? { max: rules.uses.max } : null
   };
 }
@@ -69,16 +74,30 @@ function diceLine(entry, stats, showRanges) {
   };
 }
 
-function discoveryLine(discovery, isGM, base) {
-  switch (discovery) {
+function conditionOf(choice, autoCondition) {
+  if (choice === "hide") return null;
+  if (choice === "auto") return autoCondition ? { kind: autoCondition } : null;
+  return { kind: "custom", text: choice };
+}
+
+function entryLine(entry, isGM, display, base) {
+  const show = lineDisplayOf(entry);
+  const condition = conditionOf(show.condition, base.autoCondition);
+  const visible = { kind: base.kind, value: base.value, text: base.text, condition };
+  const tag = (name) => (display.gmTags ? name : null);
+  switch (entry.discovery) {
     case "revealed":
-      return { ...base, tag: null };
-    case "locked":
-      return { ...base, kind: "lock", tag: "locked" };
+      return { ...visible, tag: null };
+    case "locked": {
+      const masked = !isGM && show.lockedValue === "mask";
+      return { ...visible, kind: "lock", value: masked && visible.value ? "?" : visible.value, tag: isGM ? tag("locked") : "locked" };
+    }
     case "hidden":
-      return isGM ? { ...base, tag: "hidden" } : { kind: "hidden", value: "", text: "", condition: "", tag: null };
+      if (isGM) return { ...visible, tag: tag("hidden") };
+      if (show.hiddenStyle === "invisible") return null;
+      return { kind: "hidden", value: "", text: "", condition: null, placeholder: show.placeholder || null, tag: null };
     case "gmOnly":
-      return isGM ? { ...base, tag: "gmOnly" } : null;
+      return isGM ? { ...visible, tag: tag("gmOnly") } : null;
     default:
       return null;
   }

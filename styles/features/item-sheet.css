@@ -16,6 +16,9 @@
       var(--bxf-surface-0) 100%);
     border: 1px solid color-mix(in srgb, var(--c) 60%, var(--bxf-line-strong));
   }
+  /* tint strength (per item option): how strongly the rarity colors the sheet ground */
+  .bxf .bxf-card--tint-subtle { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 13%, var(--bxf-surface-1)) 0%, color-mix(in srgb, var(--c) 5%, var(--bxf-surface-1)) 30%, var(--bxf-surface-1) 62%, var(--bxf-surface-0) 100%); }
+  .bxf .bxf-card--tint-strong { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 42%, var(--bxf-surface-1)) 0%, color-mix(in srgb, var(--c) 20%, var(--bxf-surface-1)) 35%, color-mix(in srgb, var(--c) 6%, var(--bxf-surface-1)) 65%, var(--bxf-surface-0) 100%); }
   .bxf .bxf-card__body { position: relative; z-index: 2; padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 10px; }
   .bxf .bxf-card__head { position: relative; min-height: 104px; padding-right: 118px; }
   .bxf .bxf-card__name {

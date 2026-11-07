@@ -17,6 +17,33 @@ export const INCREASE_MODES = Object.freeze(["flat", "percent"]);
 /** Per-dice override of the world "show dice ranges" setting. Missing = "default". */
 export const RANGE_DISPLAY = Object.freeze(["default", "show", "hide"]);
 
+/**
+ * Per-item display options (owner: options live on the item, not in world settings).
+ * Every field is optional; a missing field means the default below.
+ */
+export const DISPLAY_DEFAULTS = Object.freeze({
+  rarityInSubtitle: true,
+  flavor: true,
+  weight: true,
+  weightUnit: "lb",
+  actorLevelOnRequirement: true,
+  tint: "normal",
+  mainDice: "first",
+  rollNote: "full",
+  gmTags: true
+});
+export const DISPLAY_CHOICES = Object.freeze({
+  weightUnit: ["lb", "kg"],
+  tint: ["subtle", "normal", "strong"],
+  rollNote: ["full", "tag", "hide"]
+});
+/** Per-line display options for increases and effects. */
+export const LINE_DEFAULTS = Object.freeze({ lockedValue: "show", hiddenStyle: "placeholder", placeholder: "", condition: "auto" });
+export const LINE_CHOICES = Object.freeze({ lockedValue: ["show", "mask"], hiddenStyle: ["placeholder", "invisible"] });
+
+export const displayOf = (rules) => ({ ...DISPLAY_DEFAULTS, ...(rules.display ?? {}) });
+export const lineDisplayOf = (entry) => ({ ...LINE_DEFAULTS, ...(entry.show ?? {}) });
+
 export function defaultItemRules() {
   return {
     schemaVersion: ITEM_RULES_VERSION,
@@ -80,6 +107,12 @@ export function validateItemRules(rules) {
     if (!DISCOVERY.includes(e.discovery)) err(`${f}.discovery`, "revealed, locked, hidden or GM only");
   });
 
+  if (rules.display !== undefined) validateDisplay(rules.display, rules.dice, err);
+  for (const [name, list] of [["increases", rules.increases], ["effects", rules.effects]]) {
+    if (!Array.isArray(list)) continue;
+    list.forEach((entry, i) => entry?.show !== undefined && validateLineDisplay(entry.show, `${name}[${i}].show`, err));
+  }
+
   if (rules.uses !== null) {
     const u = rules.uses;
     if (!isPlainObject(u)) err("uses", "object or none");
@@ -89,6 +122,33 @@ export function validateItemRules(rules) {
     }
   }
   return errors;
+}
+
+function validateDisplay(display, dice, err) {
+  if (!isPlainObject(display)) return err("display", "must be an object");
+  for (const [key, value] of Object.entries(display)) {
+    if (!(key in DISPLAY_DEFAULTS)) err(`display.${key}`, "unknown option");
+    else if (key in DISPLAY_CHOICES) {
+      if (!DISPLAY_CHOICES[key].includes(value)) err(`display.${key}`, DISPLAY_CHOICES[key].join(", "));
+    } else if (key === "mainDice") {
+      const ok = value === "first" || value === "none" || (Array.isArray(dice) && dice.some((d) => d?.id === value));
+      if (!ok) err("display.mainDice", "first, none, or one of this item's dice");
+    } else if (typeof value !== "boolean") err(`display.${key}`, "on or off");
+  }
+}
+
+function validateLineDisplay(show, field, err) {
+  if (!isPlainObject(show)) return err(field, "must be an object");
+  for (const [key, value] of Object.entries(show)) {
+    if (!(key in LINE_DEFAULTS)) err(`${field}.${key}`, "unknown option");
+    else if (key in LINE_CHOICES) {
+      if (!LINE_CHOICES[key].includes(value)) err(`${field}.${key}`, LINE_CHOICES[key].join(", "));
+    } else if (key === "placeholder") {
+      if (!isText(value, LIMITS.label)) err(`${field}.placeholder`, `text up to ${LIMITS.label} characters`);
+    } else if (key === "condition") {
+      if (!isText(value, LIMITS.label)) err(`${field}.condition`, `"auto", "hide" or text up to ${LIMITS.label} characters`);
+    }
+  }
 }
 
 function listCheck(list, name, max, err, each) {

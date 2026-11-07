@@ -28,20 +28,25 @@ export function prepareItemSheetContext({ item, isGM, framedArt, showRanges = tr
   const typeText = view.typeLabel || item.typeName;
   const tagKeys = { locked: "BUXA.Item.Tag.Locked", hidden: "BUXA.Item.Tag.Hidden", gmOnly: "BUXA.Item.Tag.GmOnly" };
 
+  const conditionText = (c) => (!c ? "" : c.kind === "carried" ? localize("BUXA.Item.WhileCarried") : c.kind === "custom" ? c.text : "");
   const lines = view.lines.map((line) => ({
     kind: line.kind,
     star: line.kind === "star",
     value: line.value,
-    text: line.kind === "hidden" ? localize("BUXA.Item.UnknownProperty") : line.text,
-    condition: line.condition === "carried" ? localize("BUXA.Item.WhileCarried") : line.condition,
+    text: line.kind === "hidden" ? (line.placeholder ?? localize("BUXA.Item.UnknownProperty")) : line.text,
+    condition: conditionText(line.condition),
     tag: line.tag,
     tagText: line.tag ? localize(tagKeys[line.tag]) : ""
   }));
 
+  const { display } = view;
   const noteParts = [];
-  if (view.main?.rollMode === "advantage") noteParts.push(localize("BUXA.Item.RolledAdvantage"));
-  if (view.main?.rollMode === "disadvantage") noteParts.push(localize("BUXA.Item.RolledDisadvantage"));
+  const mode = view.main?.rollMode;
+  if (display.rollNote === "full" && mode === "advantage") noteParts.push(localize("BUXA.Item.RolledAdvantage"));
+  if (display.rollNote === "full" && mode === "disadvantage") noteParts.push(localize("BUXA.Item.RolledDisadvantage"));
   if (view.main?.range) noteParts.push(format("BUXA.Item.Range", { range: view.main.range }));
+  const rollTag = display.rollNote === "tag" && (mode === "advantage" || mode === "disadvantage")
+    ? localize(mode === "advantage" ? "BUXA.Item.TagAdvantage" : "BUXA.Item.TagDisadvantage") : "";
 
   const req = view.requirement;
   let requirementText = "";
@@ -51,7 +56,9 @@ export function prepareItemSheetContext({ item, isGM, framedArt, showRanges = tr
   }
 
   const metaParts = [typeText];
-  if (Number.isFinite(item.weight) && item.weight > 0) metaParts.push(format("BUXA.Item.Weight", { weight: item.weight }));
+  if (display.weight && Number.isFinite(item.weight) && item.weight > 0) {
+    metaParts.push(format(display.weightUnit === "kg" ? "BUXA.Item.WeightKg" : "BUXA.Item.Weight", { weight: item.weight }));
+  }
 
   return {
     view,
@@ -60,8 +67,10 @@ export function prepareItemSheetContext({ item, isGM, framedArt, showRanges = tr
     framedArt: Boolean(framedArt),
     rarityColor: rarityColorVar(view.rarity),
     nameColor: `var(--bxf-rarity-${view.rarity}-name)`,
-    kindText: `${rarityName} ${typeText}`.trim(),
+    kindText: (display.rarityInSubtitle ? `${rarityName} ${typeText}` : typeText).trim(),
+    tintClass: `bxf-card--tint-${display.tint}`,
     mainNote: noteParts.join(" · "),
+    rollTag,
     lines,
     flavor: view.flavor,
     meta: metaParts.join(" · "),
