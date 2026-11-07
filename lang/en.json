@@ -13,6 +13,37 @@
     },
     "SafeMode": {
       "Warning": "Buxa Framework found damaged settings and is running with defaults. Nothing was changed. Open the console (F12) for details."
+    },
+    "Kit": {
+      "Title": "Buxa Component Kit",
+      "TabHint": "Switch tabs and type in the fields: the active tab and your input survive a re-render.",
+      "Tabs": {
+        "Controls": "Controls",
+        "Slots": "Slots",
+        "Hud": "HUD"
+      },
+      "Buttons": "Buttons",
+      "Numbers": "Number fields",
+      "States": "Slot states",
+      "Rarities": "Rarities",
+      "Orbs": "Resource orbs",
+      "Nameplates": "Loot nameplates",
+      "Sample": {
+        "equip": "Equip",
+        "unstack": "Unstack",
+        "cancel": "Cancel",
+        "destroy": "Destroy",
+        "disabled": "Disabled",
+        "strength": "Strength",
+        "vitality": "Vitality",
+        "add": "+ add",
+        "pointsLeft": "Only 4 points left.",
+        "common": "Rope (50 ft)",
+        "rare": "Moonsteel Dagger",
+        "legendary": "Crown of Ash",
+        "secret": "Unmarked Vial",
+        "special": "Heart of the Wyrm"
+      }
     }
   }
 }

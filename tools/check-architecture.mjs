@@ -82,6 +82,13 @@ export function checkArchitecture() {
     const rel = relative(root, file).replaceAll(sep, "/");
     const css = readFileSync(file, "utf8");
     if (/!important/.test(css)) errors.push(`${rel}: !important is not allowed`);
+    if (rel.startsWith("styles/features/")) {
+      for (const [, selector, block] of stripComments(css).matchAll(/([^{}]*bxf-[\w-]*panel(?![\w-])[^{}]*)\{([^}]*)\}/g)) {
+        if (/display\s*:/.test(block) && !selector.includes(".is-active")) {
+          errors.push(`${rel}: feature CSS sets display on a tab panel without .is-active (overrides tab hiding)`);
+        }
+      }
+    }
     if (rel !== "styles/tokens.css" && /#[0-9a-fA-F]{3,8}\b/.test(stripComments(css))) {
       errors.push(`${rel}: hardcoded color — use a --bxf-* token`);
     }

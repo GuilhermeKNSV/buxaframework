@@ -14,3 +14,4 @@
 | Combat start/end turn emits no hook | `combatTurnChange` + `isActiveGM` | stub test (M10) |
 | Every document/flag/setting reaches every client | small per-domain flags; secrets per ADR 0010 | review |
 | Listener / RAF / overlay leaks | lifecycle manager owns all resources | leak test (M1) |
+| Feature CSS overriding tab-panel hiding (layer order: features beat components) | feature rules that set `display` on a panel must include `.is-active` | arch check (M1) |

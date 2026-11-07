@@ -1,0 +1,99 @@
+/* Slot, Tooltip, Orb, Nameplate — approved designs in design/system/project/components */
+@layer bxf.components {
+  .bxf .bxf-grid { display: grid; gap: var(--bxf-space-1); grid-template-columns: repeat(var(--bxf-cols, 10), 44px); }
+
+  .bxf .bxf-slot {
+    --bxf-r: var(--bxf-line);
+    position: relative;
+    width: 44px;
+    height: 44px;
+    background: var(--bxf-surface-2);
+    outline: 1px solid var(--bxf-line);
+    outline-offset: -1px;
+  }
+  .bxf .bxf-slot.is-hover { background: var(--bxf-surface-3); }
+  .bxf .bxf-slot.is-valid { outline: 2px solid var(--bxf-valid); outline-offset: -2px; }
+  .bxf .bxf-slot.is-invalid { outline: 2px dashed var(--bxf-invalid); outline-offset: -2px; }
+  .bxf .bxf-slot.is-locked {
+    background: repeating-linear-gradient(45deg, var(--bxf-surface-1) 0 4px, var(--bxf-surface-0) 4px 8px);
+  }
+  .bxf .bxf-slot.has-item {
+    outline: 1px solid var(--bxf-r);
+    background:
+      radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--bxf-r) 28%, transparent), transparent 70%),
+      var(--bxf-surface-2);
+  }
+  .bxf .bxf-slot__art { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; border: none; }
+  .bxf .bxf-slot__qty {
+    position: absolute;
+    right: 3px;
+    bottom: 2px;
+    font: 600 11px/1 var(--bxf-font-display);
+    color: var(--bxf-ink);
+    text-shadow: 0 1px 2px var(--bxf-surface-0);
+  }
+
+  .bxf .bxf-tooltip, .bxf-tooltip {
+    max-width: 240px;
+    padding: var(--bxf-space-3) 10px;
+    display: grid;
+    gap: var(--bxf-space-2);
+    background: var(--bxf-surface-2);
+    border: 1px solid var(--bxf-line-strong);
+    border-radius: var(--bxf-radius-1);
+    box-shadow: var(--bxf-shadow-window);
+    color: var(--bxf-ink);
+    font: 400 12px/16px var(--bxf-font-sans);
+  }
+
+  .bxf .bxf-orb {
+    --bxf-c: var(--bxf-orb-health);
+    --bxf-fill: 50%;
+    position: relative;
+    width: 96px;
+    height: 96px;
+    overflow: hidden;
+    border-radius: var(--bxf-radius-orb);
+    background: var(--bxf-surface-1);
+    border: 2px solid var(--bxf-line-strong);
+    box-shadow: var(--bxf-shadow-bevel), inset 0 0 18px var(--bxf-surface-0);
+  }
+  .bxf .bxf-orb--mana { --bxf-c: var(--bxf-orb-mana); }
+  .bxf .bxf-orb__liquid { position: absolute; left: -10%; right: -10%; bottom: 0; height: var(--bxf-fill); background: var(--bxf-c); transition: height 400ms ease-out; }
+  .bxf .bxf-orb__liquid::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -6px;
+    height: 12px;
+    border-radius: 45%;
+    background: var(--bxf-c);
+    animation: bxf-orb-wave 3.2s ease-in-out infinite alternate;
+  }
+  .bxf .bxf-orb__value {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font: 600 20px/1 var(--bxf-font-display);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 3px var(--bxf-surface-0);
+  }
+  @keyframes bxf-orb-wave { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+
+  .bxf-nameplate {
+    padding: var(--bxf-space-2) 10px;
+    background: color-mix(in srgb, var(--bxf-surface-0) 62%, transparent);
+    color: var(--bxf-r);
+    font: 600 13px/16px var(--bxf-font-sans);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .bxf-nameplate:hover { background: color-mix(in srgb, var(--bxf-surface-0) 80%, transparent); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bxf .bxf-orb__liquid { transition: none; }
+    .bxf .bxf-orb__liquid::before { animation: none; }
+  }
+}

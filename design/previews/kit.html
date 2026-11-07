@@ -1,0 +1,150 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css">
+<style>body{margin:0;padding:24px;background:#30343b;font-family:sans-serif}.application{position:relative;display:flex;flex-direction:column;width:640px}.window-header{display:flex;align-items:center}.window-title{flex:1;margin:0}.window-content{display:flex;flex-direction:column}</style>
+</head><body><div class="application bxf"><header class="window-header"><h1 class="window-title">Buxa Component Kit</h1><button class="header-control">✕</button></header>
+<section class="window-content"><div class="bxf-kit">
+  <nav class="bxf-tabs" data-bxf-tab-group="kit" role="tablist">
+    <button type="button" class="bxf-tab" role="tab" data-bxf-tab="controls">Controls</button>
+    <button type="button" class="bxf-tab" role="tab" data-bxf-tab="slots">Slots<span class="bxf-tab__count">12</span></button>
+    <button type="button" class="bxf-tab" role="tab" data-bxf-tab="hud">HUD</button>
+  </nav>
+
+  <section class="bxf-tab-panel bxf-kit__panel" data-bxf-tab-group="kit" data-bxf-tab="controls">
+    <h3 class="bxf-section">Buttons</h3>
+    <div class="bxf-kit__row">
+      <button type="button" class="bxf-btn bxf-btn--primary">Equip</button>
+      <button type="button" class="bxf-btn">Unstack</button>
+      <button type="button" class="bxf-btn bxf-btn--quiet">Cancel</button>
+      <button type="button" class="bxf-btn bxf-btn--danger">Destroy</button>
+      <button type="button" class="bxf-btn" disabled>Disabled</button>
+    </div>
+    <h3 class="bxf-section">Number fields</h3>
+    <div class="bxf-kit__row">
+      <label class="bxf-muted" for="bxf-kit-str">Strength</label>
+      <input id="bxf-kit-str" class="bxf-number" type="text" inputmode="numeric" placeholder="+ add">
+      <span class="bxf-stat">14</span>
+      <input class="bxf-number is-invalid" type="text" value="40" aria-label="Vitality">
+      <span class="bxf-field-error">Only 4 points left.</span>
+    </div>
+    <p class="bxf-muted">Switch tabs and type in the fields: the active tab and your input survive a re-render.</p>
+  </section>
+
+  <section class="bxf-tab-panel bxf-kit__panel" data-bxf-tab-group="kit" data-bxf-tab="slots">
+    <h3 class="bxf-section">Slot states</h3>
+    <div class="bxf-grid" style="--bxf-cols: 5">
+      <div class="bxf-slot "></div><div class="bxf-slot is-hover"></div><div class="bxf-slot is-valid"></div><div class="bxf-slot is-invalid"></div><div class="bxf-slot is-locked"></div>
+    </div>
+    <h3 class="bxf-section">Rarities</h3>
+    <div class="bxf-grid" style="--bxf-cols: 12">
+        <div class="bxf-slot has-item" style="--bxf-r: var(--bxf-rarity-junk)" data-tooltip="junk">
+          <img class="bxf-slot__art" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2010%2010%22%3E%3Cpath%20d%3D%22M5%200%206%204%2010%205%206%206%205%2010%204%206%200%205%204%204z%22%20fill%3D%22%238b95a8%22%2F%3E%3C%2Fsvg%3E" alt="">
+          
+        </div>
+        <div class="bxf-slot has-item" style="--bxf-r: var(--bxf-rarity-common)" data-tooltip="common">
+          <img class="bxf-slot__art" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2010%2010%22%3E%3Cpath%20d%3D%22M5%200%206%204%2010%205%206%206%205%2010%204%206%200%205%204%204z%22%20fill%3D%22%238b95a8%22%2F%3E%3C%2Fsvg%3E" alt="">
+          <span class="bxf-slot__qty">20</span>
+        </div>
+        <div class="bxf-slot has-item" style="--bxf-r: var(--bxf-rarity-uncommon)" data-tooltip="uncommon">
+          <img class="bxf-slot__art" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2010%2010%22%3E%3Cpath%20d%3D%22M5%200%206%204%2010%205%206%206%205%2010%204%206%200%205%204%204z%22%20fill%3D%22%238b95a8%22%2F%3E%3C%2Fsvg%3E" alt="">
+          
+        </div>
+        <div class="bxf-slot has-item" style="--bxf-r: var(--bxf-rarity-rare)" data-tooltip="rare">
+          <img class="bxf-slot__art" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2010%2010%22%3E%3Cpath%20d%3D%22M5%200%206%204%2010%205%206%206%205%2010%204%206%200%205%204%204z%22%20fill%3D%22%238b95a8%22%2F%3E%3C%2Fsvg%3E" alt="">
+          
+        </div>
+        <div class="bxf-slot has-item" style="--bxf-r: var(--bxf-rarity-epic)" data-tooltip="epic">
+          <img class="bxf-slot__art" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2010%2010%22%3E%3Cpath%20d%3D%22M5%200%206%204%2010%205%206%206%205%2010%204%206%200%205%204%204z%22%20fill%3D%22%238b95a8%22%2F%3E%3C%2Fsvg%3E" alt="">
+          
+        </div>
+        <div class="bxf-slot has-item" style="--bxf-r: var(--bxf-rarity-legendary)" data-tooltip="legendary">
+          <img class="bxf-slot__art" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2010%2010%22%3E%3Cpath%20d%3D%22M5%200%206%204%2010%205%206%206%205%2010%204%206%200%205%204%204z%22%20fill%3D%22%238b95a8%22%2F%3E%3C%2Fsvg%3E" alt="">
+          
+        </div>
+        <div class="bxf-slot has-item" style="--bxf-r: var(--bxf-rarity-mythical)" data-tooltip="mythical">
+          <img class="bxf-slot__art" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2010%2010%22%3E%3Cpath%20d%3D%22M5%200%206%204%2010%205%206%206%205%2010%204%206%200%205%204%204z%22%20fill%3D%22%238b95a8%22%2F%3E%3C%2Fsvg%3E" alt="">
+          
+        </div>
+        <div class="bxf-slot has-item" style="--bxf-r: var(--bxf-rarity-relic)" data-tooltip="relic">
+          <img class="bxf-slot__art" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2010%2010%22%3E%3Cpath%20d%3D%22M5%200%206%204%2010%205%206%206%205%2010%204%206%200%205%204%204z%22%20fill%3D%22%238b95a8%22%2F%3E%3C%2Fsvg%3E" alt="">
+          
+        </div>
+        <div class="bxf-slot has-item" style="--bxf-r: var(--bxf-rarity-masterwork)" data-tooltip="masterwork">
+          <img class="bxf-slot__art" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2010%2010%22%3E%3Cpath%20d%3D%22M5%200%206%204%2010%205%206%206%205%2010%204%206%200%205%204%204z%22%20fill%3D%22%238b95a8%22%2F%3E%3C%2Fsvg%3E" alt="">
+          
+        </div>
+        <div class="bxf-slot has-item" style="--bxf-r: var(--bxf-rarity-secret-edge)" data-tooltip="secret">
+          <img class="bxf-slot__art" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2010%2010%22%3E%3Cpath%20d%3D%22M5%200%206%204%2010%205%206%206%205%2010%204%206%200%205%204%204z%22%20fill%3D%22%238b95a8%22%2F%3E%3C%2Fsvg%3E" alt="">
+          
+        </div>
+        <div class="bxf-slot has-item" style="--bxf-r: var(--bxf-rarity-divine)" data-tooltip="divine">
+          <img class="bxf-slot__art" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2010%2010%22%3E%3Cpath%20d%3D%22M5%200%206%204%2010%205%206%206%205%2010%204%206%200%205%204%204z%22%20fill%3D%22%238b95a8%22%2F%3E%3C%2Fsvg%3E" alt="">
+          
+        </div>
+        <div class="bxf-slot has-item" style="--bxf-r: var(--bxf-rarity-special)" data-tooltip="special">
+          <img class="bxf-slot__art" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2010%2010%22%3E%3Cpath%20d%3D%22M5%200%206%204%2010%205%206%206%205%2010%204%206%200%205%204%204z%22%20fill%3D%22%238b95a8%22%2F%3E%3C%2Fsvg%3E" alt="">
+          
+        </div>
+    </div>
+  </section>
+
+  <section class="bxf-tab-panel bxf-kit__panel" data-bxf-tab-group="kit" data-bxf-tab="hud">
+    <h3 class="bxf-section">Resource orbs</h3>
+    <div class="bxf-kit__row">
+      <div class="bxf-orb" style="--bxf-fill: 64%"><div class="bxf-orb__liquid"></div><span class="bxf-orb__value">41 / 64</span></div>
+      <div class="bxf-orb bxf-orb--mana" style="--bxf-fill: 28%"><div class="bxf-orb__liquid"></div><span class="bxf-orb__value">7 / 25</span></div>
+    </div>
+    <h3 class="bxf-section">Loot nameplates</h3>
+    <div class="bxf-kit__row bxf-kit__map">
+      <span class="bxf-nameplate" style="--bxf-r: var(--bxf-rarity-common)">Rope (50 ft)</span><span class="bxf-nameplate" style="--bxf-r: var(--bxf-rarity-rare)">Moonsteel Dagger</span><span class="bxf-nameplate" style="--bxf-r: var(--bxf-rarity-legendary)">Crown of Ash</span><span class="bxf-nameplate" style="--bxf-r: var(--bxf-rarity-secret-edge)">Unmarked Vial</span><span class="bxf-nameplate" style="--bxf-r: var(--bxf-rarity-special)">Heart of the Wyrm</span>
+    </div>
+  </section>
+</div>
+</section></div>
+<script>/**
+ * Remembers the active tab per window key and group for the session, so a re-render or a
+ * reopen never drops the user back to the first tab (legacy "flash back to Basic").
+ */
+function createTabMemory() {
+  const memory = new Map();
+  return {
+    get: (key, group, fallback) => memory.get(key)?.[group] ?? fallback,
+    set(key, group, tab) {
+      memory.set(key, { ...(memory.get(key) ?? {}), [group]: tab });
+    }
+  };
+}
+
+/**
+ * Marks the remembered tab active inside `root`. Markup contract:
+ *   <nav class="bxf-tabs" data-bxf-tab-group="main">
+ *     <button class="bxf-tab" data-bxf-tab="basic">…</button>
+ *   <section class="bxf-tab-panel" data-bxf-tab-group="main" data-bxf-tab="basic">…</section>
+ * The first tab of a group is the default.
+ */
+function applyTabs(root, memory, key) {
+  for (const nav of root.querySelectorAll("nav[data-bxf-tab-group]")) {
+    const group = nav.dataset.bxfTabGroup;
+    const tabs = [...nav.querySelectorAll("[data-bxf-tab]")];
+    if (!tabs.length) continue;
+    const ids = tabs.map((t) => t.dataset.bxfTab);
+    let active = memory.get(key, group, ids[0]);
+    if (!ids.includes(active)) active = ids[0];
+    for (const el of root.querySelectorAll(`[data-bxf-tab-group="${group}"] [data-bxf-tab], [data-bxf-tab-group="${group}"][data-bxf-tab]`)) {
+      const on = el.dataset.bxfTab === active;
+      el.classList.toggle("is-active", on);
+      if (el.matches("[role=tab]")) el.setAttribute("aria-selected", String(on));
+    }
+  }
+}
+
+/** Delegated click handler: finds the tab with closest(), so clicks on inner spans work. */
+function handleTabClick(event, root, memory, key) {
+  const tab = event.target.closest?.("nav[data-bxf-tab-group] [data-bxf-tab]");
+  if (!tab || !root.contains(tab)) return false;
+  const group = tab.closest("nav[data-bxf-tab-group]").dataset.bxfTabGroup;
+  memory.set(key, group, tab.dataset.bxfTab);
+  applyTabs(root, memory, key);
+  return true;
+}
+
+const m=createTabMemory();const r=document.querySelector('.application');applyTabs(r,m,'k');window.selectTab=(t)=>{m.set('k','kit',t);applyTabs(r,m,'k');};</script></body></html>

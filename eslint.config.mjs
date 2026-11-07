@@ -17,6 +17,6 @@ export default [
   },
   {
     files: ["tools/**/*.mjs", "tests/**/*.mjs", "*.mjs"],
-    languageOptions: { ecmaVersion: 2024, sourceType: "module", globals: { ...globals.node } }
+    languageOptions: { ecmaVersion: 2024, sourceType: "module", globals: { ...globals.node, ...globals.browser } }
   }
 ];

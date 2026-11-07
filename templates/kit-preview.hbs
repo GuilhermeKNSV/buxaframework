@@ -1,0 +1,55 @@
+<div class="bxf-kit">
+  <nav class="bxf-tabs" data-bxf-tab-group="kit" role="tablist">
+    <button type="button" class="bxf-tab" role="tab" data-bxf-tab="controls">{{localize "BUXA.Kit.Tabs.Controls"}}</button>
+    <button type="button" class="bxf-tab" role="tab" data-bxf-tab="slots">{{localize "BUXA.Kit.Tabs.Slots"}}<span class="bxf-tab__count">12</span></button>
+    <button type="button" class="bxf-tab" role="tab" data-bxf-tab="hud">{{localize "BUXA.Kit.Tabs.Hud"}}</button>
+  </nav>
+
+  <section class="bxf-tab-panel bxf-kit__panel" data-bxf-tab-group="kit" data-bxf-tab="controls">
+    <h3 class="bxf-section">{{localize "BUXA.Kit.Buttons"}}</h3>
+    <div class="bxf-kit__row">
+      <button type="button" class="bxf-btn bxf-btn--primary">{{localize "BUXA.Kit.Sample.equip"}}</button>
+      <button type="button" class="bxf-btn">{{localize "BUXA.Kit.Sample.unstack"}}</button>
+      <button type="button" class="bxf-btn bxf-btn--quiet">{{localize "BUXA.Kit.Sample.cancel"}}</button>
+      <button type="button" class="bxf-btn bxf-btn--danger">{{localize "BUXA.Kit.Sample.destroy"}}</button>
+      <button type="button" class="bxf-btn" disabled>{{localize "BUXA.Kit.Sample.disabled"}}</button>
+    </div>
+    <h3 class="bxf-section">{{localize "BUXA.Kit.Numbers"}}</h3>
+    <div class="bxf-kit__row">
+      <label class="bxf-muted" for="bxf-kit-str">{{localize "BUXA.Kit.Sample.strength"}}</label>
+      <input id="bxf-kit-str" class="bxf-number" type="text" inputmode="numeric" placeholder="{{localize "BUXA.Kit.Sample.add"}}">
+      <span class="bxf-stat">14</span>
+      <input class="bxf-number is-invalid" type="text" value="40" aria-label="{{localize "BUXA.Kit.Sample.vitality"}}">
+      <span class="bxf-field-error">{{localize "BUXA.Kit.Sample.pointsLeft"}}</span>
+    </div>
+    <p class="bxf-muted">{{localize "BUXA.Kit.TabHint"}}</p>
+  </section>
+
+  <section class="bxf-tab-panel bxf-kit__panel" data-bxf-tab-group="kit" data-bxf-tab="slots">
+    <h3 class="bxf-section">{{localize "BUXA.Kit.States"}}</h3>
+    <div class="bxf-grid" style="--bxf-cols: 5">
+      {{#each states}}<div class="bxf-slot {{this}}"></div>{{/each}}
+    </div>
+    <h3 class="bxf-section">{{localize "BUXA.Kit.Rarities"}}</h3>
+    <div class="bxf-grid" style="--bxf-cols: 12">
+      {{#each rarities}}
+        <div class="bxf-slot has-item" style="--bxf-r: {{color}}" data-tooltip="{{id}}">
+          <img class="bxf-slot__art" src="icons/svg/item-bag.svg" alt="">
+          {{#if qty}}<span class="bxf-slot__qty">{{qty}}</span>{{/if}}
+        </div>
+      {{/each}}
+    </div>
+  </section>
+
+  <section class="bxf-tab-panel bxf-kit__panel" data-bxf-tab-group="kit" data-bxf-tab="hud">
+    <h3 class="bxf-section">{{localize "BUXA.Kit.Orbs"}}</h3>
+    <div class="bxf-kit__row">
+      <div class="bxf-orb" style="--bxf-fill: 64%"><div class="bxf-orb__liquid"></div><span class="bxf-orb__value">41 / 64</span></div>
+      <div class="bxf-orb bxf-orb--mana" style="--bxf-fill: 28%"><div class="bxf-orb__liquid"></div><span class="bxf-orb__value">7 / 25</span></div>
+    </div>
+    <h3 class="bxf-section">{{localize "BUXA.Kit.Nameplates"}}</h3>
+    <div class="bxf-kit__row bxf-kit__map">
+      {{#each plates}}<span class="bxf-nameplate" style="--bxf-r: {{color}}">{{localize labelKey}}</span>{{/each}}
+    </div>
+  </section>
+</div>

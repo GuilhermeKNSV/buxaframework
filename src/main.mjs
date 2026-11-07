@@ -4,14 +4,19 @@ import { registerSheets } from "./services/registration.mjs";
 import { createRuntime } from "./services/runtime.mjs";
 import { runSelfTest } from "./services/self-test.mjs";
 import { createSecrecySpike } from "./services/secrecy-spike.mjs";
+import { createBuxaAppMixin } from "./ui/base/buxa-app.mjs";
+import { createTabMemory } from "./ui/base/tab-state.mjs";
 import { createSheetClasses } from "./ui/sheets/sheet-classes.mjs";
+import { createKitPreviewClass } from "./ui/apps/kit-preview.mjs";
 
 let runtime;
 
 Hooks.once("init", () => {
   runtime = createRuntime(globalThis);
   runtime.init();
-  const sheets = createSheetClasses(foundry.applications);
+  const BuxaAppMixin = createBuxaAppMixin({ lifecycle: runtime.lifecycle, events: runtime.events, tabMemory: createTabMemory() });
+  const sheets = createSheetClasses(foundry.applications, BuxaAppMixin);
+  const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);
   registerSheets({
     DocumentSheetConfig: foundry.applications.apps.DocumentSheetConfig,
     Actor: CONFIG.Actor.documentClass,
@@ -23,6 +28,7 @@ Hooks.once("init", () => {
   game.modules.get(MODULE_ID).api = {
     selfTest: () => runSelfTest(globalThis, runtime),
     secrecySpike: createSecrecySpike(globalThis),
+    openKit: () => new KitPreview().render({ force: true }),
     get runtime() { return runtime; }
   };
 });

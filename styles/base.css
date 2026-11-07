@@ -6,17 +6,6 @@
     color: var(--bxf-ink);
   }
 
-  .bxf .window-content {
-    background: var(--bxf-surface-1);
-    padding: var(--bxf-space-4);
-  }
-
-  .bxf.application {
-    border: 1px solid var(--bxf-line-strong);
-    border-radius: var(--bxf-radius-0);
-    box-shadow: var(--bxf-shadow-window), var(--bxf-shadow-bevel);
-  }
-
   .bxf .bxf-shell__title {
     margin: 0 0 var(--bxf-space-3);
     font-family: var(--bxf-font-display);
@@ -31,6 +20,10 @@
     margin: 0;
     color: var(--bxf-ink-muted);
   }
+
+  .bxf .bxf-muted { color: var(--bxf-ink-muted); }
+  .bxf .bxf-stat { font: 600 18px/1 var(--bxf-font-display); font-variant-numeric: tabular-nums; }
+  .bxf .bxf-gold { color: var(--bxf-accent); }
 
   @media (prefers-reduced-motion: reduce) {
     .bxf *, .bxf *::before, .bxf *::after {

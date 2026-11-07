@@ -1,0 +1,9 @@
+@layer bxf.features {
+  .bxf .bxf-kit { display: grid; gap: var(--bxf-space-4); }
+  .bxf .bxf-kit__panel.is-active { display: grid; gap: var(--bxf-space-3); align-content: start; }
+  .bxf .bxf-kit__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bxf-space-3); }
+  .bxf .bxf-kit__map {
+    padding: var(--bxf-space-4);
+    background: repeating-linear-gradient(135deg, var(--bxf-surface-3) 0 12px, var(--bxf-line-strong) 12px 24px);
+  }
+}

@@ -1,0 +1,67 @@
+/* WindowFrame — approved design: design/system/project/components/WindowFrame */
+@layer bxf.components {
+  .bxf.application {
+    background: var(--bxf-surface-1);
+    border: 1px solid var(--bxf-line-strong);
+    border-radius: var(--bxf-radius-0);
+    box-shadow: var(--bxf-shadow-window), var(--bxf-shadow-bevel);
+    color: var(--bxf-ink);
+  }
+
+  .bxf.application .window-header {
+    height: 30px;
+    padding: 0 var(--bxf-space-3) 0 var(--bxf-space-4);
+    gap: var(--bxf-space-3);
+    background: var(--bxf-surface-0);
+    border-bottom: 1px solid var(--bxf-line);
+    box-shadow: var(--bxf-shadow-bevel);
+    border-radius: var(--bxf-radius-0);
+  }
+
+  .bxf.application .window-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--bxf-font-display);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--bxf-ink);
+  }
+
+  .bxf.application .window-header .header-control {
+    width: 22px;
+    height: 22px;
+    flex: none;
+    color: var(--bxf-metal);
+    border: 1px solid transparent;
+    border-radius: var(--bxf-radius-0);
+    background: none;
+  }
+
+  .bxf.application .window-header .header-control:hover {
+    color: var(--bxf-ink);
+    border-color: var(--bxf-line-strong);
+  }
+
+  .bxf.application .window-content {
+    background: var(--bxf-surface-1);
+    padding: var(--bxf-space-4);
+    gap: var(--bxf-space-3);
+  }
+
+  .bxf .bxf-section {
+    margin: 0;
+    padding-bottom: var(--bxf-space-2);
+    border-bottom: 1px solid var(--bxf-line);
+    font-family: var(--bxf-font-display);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--bxf-ink-muted);
+  }
+}

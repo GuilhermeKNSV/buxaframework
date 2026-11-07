@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** M1 — foundation services done (37 tests). Waiting on owner: (1) approve component kit v1 in Claude Design, (2) run secrecy spike with a player login. Then: AppV2 base + component CSS, leak test in Foundry, M1 gate.
+**Current:** M1 gate — services (46 tests), base app mixin (tab memory, cleanup, part refresh), component CSS from approved kit, kit preview window, secrecy spike tool. Browser preview checked (design/previews/). Waiting: owner in-Foundry checks + spike result (NEEDS_FROM_OWNER.md).
 
 ## Phase 0 answers (owner, 2026-11-07)
 - Test world: a **new world named `v2`** (owner creates it; Claude does not enter the admin password).
