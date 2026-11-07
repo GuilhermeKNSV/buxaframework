@@ -3,6 +3,7 @@ import { MODULE_ID } from "./data/module.mjs";
 import { registerSheets } from "./services/registration.mjs";
 import { createRuntime } from "./services/runtime.mjs";
 import { runSelfTest } from "./services/self-test.mjs";
+import { createSecrecySpike } from "./services/secrecy-spike.mjs";
 import { createSheetClasses } from "./ui/sheets/sheet-classes.mjs";
 
 let runtime;
@@ -21,6 +22,7 @@ Hooks.once("init", () => {
   });
   game.modules.get(MODULE_ID).api = {
     selfTest: () => runSelfTest(globalThis, runtime),
+    secrecySpike: createSecrecySpike(globalThis),
     get runtime() { return runtime; }
   };
 });
