@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** Phase 1 — legacy audit (owner said "keep working" overnight, 2026-11-07).
+**Current:** Phase 1 gate — audits done; waiting for owner to answer the 14 decisions in `docs/legacy-audit/FEATURE_MATRIX.md` and approve.
 
 ## Phase 0 answers (owner, 2026-11-07)
 - Test world: a **new world named `v2`** (owner creates it; Claude does not enter the admin password).
@@ -19,8 +19,10 @@
 - Claude Design available as Artifact types (see `ui-design-workflow.md`).
 - Repo `buxa-v2` created (git, branch main). CLAUDE.md, NEEDS_FROM_OWNER, ADR 0001 drafted.
 
+- Phase 1 audits (2026-11-07): 10 legacy slices + handoff intent in `docs/legacy-audit/`, feature matrix drafted. Audits were partial reads (sampled files) — confidence noted in each file.
+
 ## Next
-- Owner answers Phase 0 questions → approve → Phase 1 (legacy audit via subagents).
+- Owner answers FEATURE_MATRIX decisions → turn audits into `docs/spec/*.md` per feature → Phase 2 (architecture, data model, design system).
 
 ## Open questions
 - See chat / NEEDS_FROM_OWNER.md.
