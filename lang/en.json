@@ -91,6 +91,146 @@
       "WeightKg": "{weight} kg",
       "TagAdvantage": "ADV",
       "TagDisadvantage": "DIS"
+    },
+    "Config": {
+      "Title": "Configure · {name}",
+      "Configure": "Configure",
+      "Group": {
+        "overview": "Overview",
+        "function": "Function",
+        "visuals": "Visuals",
+        "access": "Access"
+      },
+      "Identity": "Identity",
+      "Name": "Name",
+      "TypeLabel": "Type label",
+      "Rarity": "Rarity",
+      "Properties": "Properties",
+      "RequireLevel": "Requires a level",
+      "Flavor": "Flavor quote",
+      "Dice": "Dice",
+      "AddDice": "+ Add dice",
+      "NoDice": "No dice yet.",
+      "DiceLabel": "Label",
+      "DiceSource": "Dice",
+      "Count": "Count",
+      "CountFrom": "Count from",
+      "Faces": "Faces",
+      "Modifier": "Modifier",
+      "Attribute": "Attribute",
+      "Bonus": "Bonus",
+      "Roll": "Roll",
+      "ShowRange": "Show range",
+      "Remove": "Remove",
+      "DiceMode": {
+        "fixed": "Fixed",
+        "attribute": "From attribute"
+      },
+      "ModifierKind": {
+        "none": "None",
+        "attribute": "Attribute",
+        "proficiency": "Proficiency"
+      },
+      "RollMode": {
+        "normal": "Normal",
+        "advantage": "Advantage",
+        "disadvantage": "Disadvantage"
+      },
+      "Range": {
+        "default": "World setting",
+        "show": "Always",
+        "hide": "Never"
+      },
+      "Bonuses": "Bonuses",
+      "AddBonus": "+ Add bonus",
+      "NoBonuses": "No bonuses yet.",
+      "Target": "Target",
+      "Mode": "Mode",
+      "Value": "Value",
+      "Active": "Active",
+      "TargetField": {
+        "value": "Score",
+        "mod": "Modifier"
+      },
+      "IncreaseMode": {
+        "flat": "Flat",
+        "percent": "Percent"
+      },
+      "Activation": {
+        "equipped": "When equipped",
+        "passive": "While carried"
+      },
+      "Effects": "Unique effects",
+      "AddEffect": "+ Add effect",
+      "NoEffects": "No unique effects yet.",
+      "EffectText": "Effect text",
+      "SheetLook": "Sheet look",
+      "TintLabel": "Rarity tint",
+      "Tint": {
+        "subtle": "Subtle",
+        "normal": "Normal",
+        "strong": "Strong"
+      },
+      "MainDiceLabel": "Main dice line",
+      "MainDice": {
+        "first": "First dice",
+        "none": "None"
+      },
+      "RollNoteLabel": "Roll mode note",
+      "RollNote": {
+        "full": "Full sentence",
+        "tag": "Short tag",
+        "hide": "Hidden"
+      },
+      "ShowOnSheet": "Show on the sheet",
+      "RarityInSubtitle": "Rarity word in the subtitle",
+      "ShowFlavor": "Flavor quote",
+      "ShowWeight": "Weight",
+      "WeightUnitLabel": "Weight unit",
+      "WeightUnit": {
+        "lb": "lb",
+        "kg": "kg"
+      },
+      "ShowActorLevel": "Actor level when a requirement is not met",
+      "LaterVisuals": "Shape and artwork framing come with the inventory milestone.",
+      "WhatPlayersSee": "What players see",
+      "Visibility": "Visibility",
+      "Discovery": {
+        "revealed": "Revealed",
+        "locked": "Locked",
+        "hidden": "Hidden",
+        "gmOnly": "GM only"
+      },
+      "LockedValueLabel": "Locked value",
+      "LockedValue": {
+        "show": "Show value",
+        "mask": "Mask as ?"
+      },
+      "HiddenStyleLabel": "Hidden shows",
+      "HiddenStyle": {
+        "placeholder": "Placeholder",
+        "invisible": "Nothing"
+      },
+      "PlaceholderLabel": "Placeholder text",
+      "ConditionLabel": "Condition text",
+      "Condition": {
+        "auto": "Automatic",
+        "hide": "Hidden",
+        "custom": "Custom"
+      },
+      "ConditionText": "Custom text",
+      "NoLines": "Add bonuses or unique effects in Function first.",
+      "GmTags": "Show visibility tags to the GM on the sheet",
+      "SecrecyPending": "Hidden and GM-only lines are hidden on the sheet, but players with technical skills could still read them until the secrecy test passes.",
+      "Status": {
+        "clean": "All changes saved",
+        "dirty": "Unsaved changes",
+        "errors": "Problems to fix"
+      },
+      "Discard": "Discard changes",
+      "Save": "Save",
+      "FixProblems": "Fix {count} problem(s) before saving.",
+      "Saved": "Saved {name}."
     }
   }
 }

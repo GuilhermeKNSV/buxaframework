@@ -9,6 +9,7 @@ import { createBuxaAppMixin } from "./ui/base/buxa-app.mjs";
 import { createTabMemory } from "./ui/base/tab-state.mjs";
 import { createSheetClasses } from "./ui/sheets/sheet-classes.mjs";
 import { createKitPreviewClass } from "./ui/apps/kit-preview.mjs";
+import { createItemConfigClass } from "./ui/apps/item-config.mjs";
 
 let runtime;
 
@@ -16,7 +17,8 @@ Hooks.once("init", () => {
   runtime = createRuntime(globalThis);
   runtime.init();
   const BuxaAppMixin = createBuxaAppMixin({ lifecycle: runtime.lifecycle, events: runtime.events, tabMemory: createTabMemory() });
-  const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis);
+  const ItemConfig = createItemConfigClass(foundry.applications, BuxaAppMixin, { gateway: runtime.gateway, env: globalThis });
+  const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, { openItemConfig: (item) => ItemConfig.open(item) });
   const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);
   registerSheets({
     DocumentSheetConfig: foundry.applications.apps.DocumentSheetConfig,

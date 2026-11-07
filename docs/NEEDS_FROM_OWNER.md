@@ -8,6 +8,12 @@
 - [ ] Any red console errors mentioning buxaframework.
 - Note: Foundry's built-in icons have their own square backgrounds; try one item with your own transparent PNG to judge the no-frame look.
 
+## Open — verify M2b in Foundry (restart Foundry once: version changed; then F5)
+- [ ] Open any item with the Buxa item sheet as GM: a **Configure** button sits in the title bar (also in the ⋮ menu). Log in as a player: no button.
+- [ ] In Configure: change rarity, add a dice line, add a bonus, set a bonus to Hidden, try "Mask as ?" on a Locked one, switch groups while typing (text must stay), Save. The item sheet should update.
+- [ ] Type letters into a number field and Save: the field turns red, the group gets a red dot, nothing is saved.
+- [ ] Close Configure with unsaved changes and reopen it: your changes are still there ("Unsaved changes"). Discard resets them.
+
 ## Later
 - [ ] Secrecy spike (needs a player account and a second browser window):
   1. GM: `await game.modules.get("buxaframework").api.secrecySpike.setup()`

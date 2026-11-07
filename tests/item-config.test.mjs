@@ -1,0 +1,99 @@
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import fc from "fast-check";
+import { getPath, setPath, unsetPath, coerce, errorsByPath } from "../src/core/forms.mjs";
+import { newDice, newIncrease, newEffect, removeEntry } from "../src/core/items/rows.mjs";
+import { defaultItemRules, validateItemRules } from "../src/core/items/rules.mjs";
+import { prepareItemConfigContext } from "../src/ui/apps/item-config-context.mjs";
+import { SAMPLES, sampleRules } from "../src/services/dev-samples.mjs";
+
+const en = JSON.parse(readFileSync(new URL("../lang/en.json", import.meta.url), "utf8"));
+const localize = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
+const attributes = [{ key: "str", label: "Strength" }, { key: "dex", label: "Dexterity" }];
+
+describe("form helpers", () => {
+  it("setPath copies containers and never mutates the original (property)", () => {
+    fc.assert(fc.property(fc.integer(), (v) => {
+      const original = { dice: [{ count: 1 }, { count: 2 }] };
+      const frozen = JSON.stringify(original);
+      const next = setPath(original, "dice.1.count", v);
+      return JSON.stringify(original) === frozen && getPath(next, "dice.1.count") === v && next.dice[0] === original.dice[0];
+    }));
+  });
+
+  it("creates missing containers as lists for numeric keys", () => {
+    expect(setPath({}, "a.0.b", 1)).toEqual({ a: [{ b: 1 }] });
+  });
+
+  it("unsetPath removes one key", () => {
+    expect(unsetPath({ display: { tint: "strong", flavor: false } }, "display.tint")).toEqual({ display: { flavor: false } });
+  });
+
+  it("coerce keeps bad numbers as text so validation can name the field", () => {
+    expect(coerce("12", "int")).toBe(12);
+    expect(coerce("1.5", "int")).toBe("1.5");
+    expect(coerce("", "int")).toBe("");
+    expect(coerce("2.5", "number")).toBe(2.5);
+    expect(coerce("on", "bool")).toBe(true);
+    const rules = { ...defaultItemRules(), dice: [{ ...newDice("d1"), count: coerce("abc", "int") }] };
+    expect(validateItemRules(rules).some((e) => e.startsWith("dice[0].count"))).toBe(true);
+  });
+
+  it("maps validator fields to form paths", () => {
+    expect(errorsByPath(["dice[0].count: 1 to 100", "rarity: unknown rarity"])).toEqual({ "dice.0.count": "1 to 100", rarity: "unknown rarity" });
+  });
+});
+
+describe("new rows", () => {
+  it("every new row is valid as created", () => {
+    const rules = { ...defaultItemRules(), dice: [newDice("a")], increases: [newIncrease("b", "str")], effects: [newEffect("c")] };
+    expect(validateItemRules(rules)).toEqual([]);
+  });
+
+  it("removing the main dice resets the main-dice choice", () => {
+    const rules = { ...defaultItemRules(), dice: [newDice("a"), newDice("b")], display: { mainDice: "b" } };
+    const next = removeEntry(rules, "dice", "b");
+    expect(next.dice.map((d) => d.id)).toEqual(["a"]);
+    expect(next.display.mainDice).toBe("first");
+    expect(validateItemRules(next)).toEqual([]);
+  });
+});
+
+describe("configuration context", () => {
+  const ctx = (draft, errors = {}, dirty = false) => prepareItemConfigContext({ draft, name: "Thing", attributes, errors, dirty, localize });
+
+  it("marks the selected rarity and shows all 12", () => {
+    const c = ctx(sampleRules(SAMPLES[4]));
+    expect(c.rarities).toHaveLength(12);
+    expect(c.rarities.find((r) => r.selected).value).toBe("epic");
+  });
+
+  it("puts each error on its field and flags the group", () => {
+    const c = ctx(sampleRules(SAMPLES[4]), errorsByPath(["dice[0].count: 1 to 100", "display.tint: subtle, normal, strong"]));
+    expect(c.dice[0].err.count).toBe("1 to 100");
+    expect(c.groupErrors).toMatchObject({ function: true, visuals: true, overview: false, access: false });
+    expect(c.statusText).toBe("Problems to fix (2)");
+  });
+
+  it("shows line options only where they apply", () => {
+    const c = ctx(sampleRules(SAMPLES[4]));
+    const locked = c.accessLines.find((l) => l.showLocked);
+    const hidden = c.accessLines.find((l) => l.showHidden);
+    expect(locked.showHidden).toBe(false);
+    expect(hidden.showLocked).toBe(false);
+    expect(c.accessLines.at(-1).label.startsWith("★")).toBe(true);
+  });
+
+  it("custom condition text round-trips", () => {
+    const rules = sampleRules(SAMPLES[4]);
+    rules.increases[1] = { ...rules.increases[1], show: { condition: "in your pack" } };
+    const line = ctx(rules).bonuses[1].line;
+    expect(line.isCustomCondition).toBe(true);
+    expect(line.conditionText).toBe("in your pack");
+  });
+
+  it("status reports unsaved changes", () => {
+    expect(ctx(defaultItemRules(), {}, true).statusText).toBe("Unsaved changes");
+    expect(ctx(defaultItemRules()).statusText).toBe("All changes saved");
+  });
+});

@@ -1,0 +1,136 @@
+<div class="bxf-config">
+  <nav class="bxf-config__nav" data-bxf-tab-group="config" role="tablist" aria-orientation="vertical">
+    <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="overview">{{localize "BUXA.Config.Group.overview"}}{{#if groupErrors.overview}}<span class="bxf-config__dot"></span>{{/if}}</button>
+    <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="function">{{localize "BUXA.Config.Group.function"}}{{#if groupErrors.function}}<span class="bxf-config__dot"></span>{{/if}}</button>
+    <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="visuals">{{localize "BUXA.Config.Group.visuals"}}{{#if groupErrors.visuals}}<span class="bxf-config__dot"></span>{{/if}}</button>
+    <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="access">{{localize "BUXA.Config.Group.access"}}{{#if groupErrors.access}}<span class="bxf-config__dot"></span>{{/if}}</button>
+  </nav>
+
+  <div class="bxf-config__panels">
+    {{!-- OVERVIEW --}}
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="overview">
+      <h3 class="bxf-section">{{localize "BUXA.Config.Identity"}}</h3>
+      <div class="bxf-config__row">
+        <label class="bxf-field bxf-field--grow"><span>{{localize "BUXA.Config.Name"}}</span><input type="text" data-path="name" value="{{name}}" class="{{#if err.name}}is-invalid{{/if}}"></label>
+        <label class="bxf-field"><span>{{localize "BUXA.Config.TypeLabel"}}</span><input type="text" data-path="typeLabel" value="{{typeLabel}}" maxlength="40" class="{{#if err.typeLabel}}is-invalid{{/if}}"></label>
+      </div>
+      {{#if err.name}}<p class="bxf-field-error">{{localize "BUXA.Config.Name"}}: {{err.name}}</p>{{/if}}
+      {{#if err.typeLabel}}<p class="bxf-field-error">{{localize "BUXA.Config.TypeLabel"}}: {{err.typeLabel}}</p>{{/if}}
+      <div class="bxf-field"><span>{{localize "BUXA.Config.Rarity"}}</span>
+        <div class="bxf-config__rarities" role="radiogroup">
+          {{#each rarities}}
+          <label class="bxf-config__rarity{{#if selected}} is-selected{{/if}}" style="--r: {{color}}"><input type="radio" name="bxf-rarity" data-path="rarity" value="{{value}}" {{#if selected}}checked{{/if}}>{{label}}</label>
+          {{/each}}
+        </div>
+      </div>
+      <h3 class="bxf-section">{{localize "BUXA.Config.Properties"}}</h3>
+      <div class="bxf-config__row">
+        <label class="bxf-check"><input type="checkbox" data-path="requirement.on" {{#if requirementOn}}checked{{/if}}> {{localize "BUXA.Config.RequireLevel"}}</label>
+        {{#if requirementOn}}<input type="text" inputmode="numeric" class="bxf-number{{#if err.requirement}} is-invalid{{/if}}" data-path="requirement.level" data-type="int" value="{{requirementLevel}}" aria-label="{{localize "BUXA.Config.RequireLevel"}}">{{/if}}
+      </div>
+      {{#if err.requirement}}<p class="bxf-field-error">{{localize "BUXA.Config.RequireLevel"}}: {{err.requirement}}</p>{{/if}}
+      <h3 class="bxf-section">{{localize "BUXA.Config.Flavor"}}</h3>
+      <textarea class="bxf-config__textarea{{#if err.flavor}} is-invalid{{/if}}" data-path="flavor" rows="3">{{flavor}}</textarea>
+    </section>
+
+    {{!-- FUNCTION --}}
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="function">
+      <div class="bxf-config__head"><h3 class="bxf-section">{{localize "BUXA.Config.Dice"}}</h3><button type="button" class="bxf-btn" data-action="addDice">{{localize "BUXA.Config.AddDice"}}</button></div>
+      {{#each dice}}
+      <div class="bxf-config__card">
+        <div class="bxf-config__row">
+          <label class="bxf-field"><span>{{localize "BUXA.Config.DiceLabel"}}</span><input type="text" data-path="{{path}}.label" value="{{label}}"></label>
+          <label class="bxf-field"><span>{{localize "BUXA.Config.DiceSource"}}</span><select data-path="{{path}}.mode">{{#each mode}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          {{#if isFixed}}
+          <label class="bxf-field"><span>{{localize "BUXA.Config.Count"}}</span><input type="text" inputmode="numeric" class="bxf-number{{#if err.count}} is-invalid{{/if}}" data-path="{{path}}.count" data-type="int" value="{{count}}"></label>
+          {{else}}
+          <label class="bxf-field"><span>{{localize "BUXA.Config.CountFrom"}}</span><select data-path="{{path}}.countFrom">{{#each countFrom}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          {{/if}}
+          <label class="bxf-field"><span>{{localize "BUXA.Config.Faces"}}</span><input type="text" inputmode="numeric" class="bxf-number{{#if err.faces}} is-invalid{{/if}}" data-path="{{path}}.faces" data-type="int" value="{{faces}}"></label>
+          <button type="button" class="bxf-btn bxf-btn--quiet bxf-btn--icon" data-action="removeRow" data-list="dice" data-id="{{id}}" aria-label="{{localize "BUXA.Config.Remove"}}">✕</button>
+        </div>
+        <div class="bxf-config__row">
+          <label class="bxf-field"><span>{{localize "BUXA.Config.Modifier"}}</span><select data-path="{{path}}.modifier.kind">{{#each modifierKind}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          {{#if hasModifierKey}}<label class="bxf-field"><span>{{localize "BUXA.Config.Attribute"}}</span><select data-path="{{path}}.modifier.key">{{#each modifierKey}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+          <label class="bxf-field"><span>{{localize "BUXA.Config.Bonus"}}</span><input type="text" inputmode="numeric" class="bxf-number{{#if err.bonus}} is-invalid{{/if}}" data-path="{{path}}.bonus" data-type="int" value="{{bonus}}"></label>
+          <label class="bxf-field"><span>{{localize "BUXA.Config.Roll"}}</span><select data-path="{{path}}.rollMode">{{#each rollMode}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label class="bxf-field"><span>{{localize "BUXA.Config.ShowRange"}}</span><select data-path="{{path}}.range">{{#each range}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        </div>
+        {{#if err.count}}<p class="bxf-field-error">{{localize "BUXA.Config.Count"}}: {{err.count}}</p>{{/if}}{{#if err.faces}}<p class="bxf-field-error">{{localize "BUXA.Config.Faces"}}: {{err.faces}}</p>{{/if}}{{#if err.bonus}}<p class="bxf-field-error">{{localize "BUXA.Config.Bonus"}}: {{err.bonus}}</p>{{/if}}{{#if err.countFrom}}<p class="bxf-field-error">{{localize "BUXA.Config.CountFrom"}}: {{err.countFrom}}</p>{{/if}}{{#if err.modifier}}<p class="bxf-field-error">{{localize "BUXA.Config.Modifier"}}: {{err.modifier}}</p>{{/if}}
+      </div>
+      {{else}}<p class="bxf-muted">{{localize "BUXA.Config.NoDice"}}</p>
+      {{/each}}
+
+      <div class="bxf-config__head"><h3 class="bxf-section">{{localize "BUXA.Config.Bonuses"}}</h3><button type="button" class="bxf-btn" data-action="addBonus">{{localize "BUXA.Config.AddBonus"}}</button></div>
+      {{#each bonuses}}
+      <div class="bxf-config__row bxf-config__line">
+        <select data-path="{{path}}.target.key" aria-label="{{localize "BUXA.Config.Target"}}">{{#each targetKey}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+        <select data-path="{{path}}.target.field" aria-label="{{localize "BUXA.Config.Target"}}">{{#each targetField}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+        <select data-path="{{path}}.mode" aria-label="{{localize "BUXA.Config.Mode"}}">{{#each mode}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+        <input type="text" inputmode="decimal" class="bxf-number{{#if err.value}} is-invalid{{/if}}" data-path="{{path}}.value" data-type="number" value="{{value}}" aria-label="{{localize "BUXA.Config.Value"}}">
+        <select data-path="{{path}}.activation" aria-label="{{localize "BUXA.Config.Active"}}">{{#each activation}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+        <button type="button" class="bxf-btn bxf-btn--quiet bxf-btn--icon" data-action="removeRow" data-list="increases" data-id="{{id}}" aria-label="{{localize "BUXA.Config.Remove"}}">✕</button>
+      </div>
+      {{#if err.value}}<p class="bxf-field-error">{{localize "BUXA.Config.Value"}}: {{err.value}}</p>{{/if}}{{#if err.target}}<p class="bxf-field-error">{{localize "BUXA.Config.Target"}}: {{err.target}}</p>{{/if}}
+      {{else}}<p class="bxf-muted">{{localize "BUXA.Config.NoBonuses"}}</p>
+      {{/each}}
+
+      <div class="bxf-config__head"><h3 class="bxf-section">{{localize "BUXA.Config.Effects"}}</h3><button type="button" class="bxf-btn" data-action="addEffect">{{localize "BUXA.Config.AddEffect"}}</button></div>
+      {{#each effects}}
+      <div class="bxf-config__row bxf-config__line">
+        <span class="bxf-config__star">★</span>
+        <input type="text" class="bxf-field--grow{{#if err.text}} is-invalid{{/if}}" data-path="{{path}}.text" value="{{text}}" aria-label="{{localize "BUXA.Config.EffectText"}}">
+        <button type="button" class="bxf-btn bxf-btn--quiet bxf-btn--icon" data-action="removeRow" data-list="effects" data-id="{{id}}" aria-label="{{localize "BUXA.Config.Remove"}}">✕</button>
+      </div>
+      {{#if err.text}}<p class="bxf-field-error">{{localize "BUXA.Config.EffectText"}}: {{err.text}}</p>{{/if}}
+      {{else}}<p class="bxf-muted">{{localize "BUXA.Config.NoEffects"}}</p>
+      {{/each}}
+    </section>
+
+    {{!-- VISUALS --}}
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="visuals">
+      <h3 class="bxf-section">{{localize "BUXA.Config.SheetLook"}}</h3>
+      <label class="bxf-field"><span>{{localize "BUXA.Config.TintLabel"}}</span><select data-path="display.tint">{{#each display.tint}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label class="bxf-field"><span>{{localize "BUXA.Config.MainDiceLabel"}}</span><select data-path="display.mainDice">{{#each display.mainDice}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label class="bxf-field"><span>{{localize "BUXA.Config.RollNoteLabel"}}</span><select data-path="display.rollNote">{{#each display.rollNote}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <h3 class="bxf-section">{{localize "BUXA.Config.ShowOnSheet"}}</h3>
+      <label class="bxf-check"><input type="checkbox" data-path="display.rarityInSubtitle" data-type="bool" {{#if display.rarityInSubtitle}}checked{{/if}}> {{localize "BUXA.Config.RarityInSubtitle"}}</label>
+      <label class="bxf-check"><input type="checkbox" data-path="display.flavor" data-type="bool" {{#if display.flavor}}checked{{/if}}> {{localize "BUXA.Config.ShowFlavor"}}</label>
+      <div class="bxf-config__row">
+        <label class="bxf-check"><input type="checkbox" data-path="display.weight" data-type="bool" {{#if display.weight}}checked{{/if}}> {{localize "BUXA.Config.ShowWeight"}}</label>
+        <select data-path="display.weightUnit" aria-label="{{localize "BUXA.Config.WeightUnitLabel"}}">{{#each display.weightUnit}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      </div>
+      <label class="bxf-check"><input type="checkbox" data-path="display.actorLevelOnRequirement" data-type="bool" {{#if display.actorLevelOnRequirement}}checked{{/if}}> {{localize "BUXA.Config.ShowActorLevel"}}</label>
+      <p class="bxf-muted">{{localize "BUXA.Config.LaterVisuals"}}</p>
+    </section>
+
+    {{!-- ACCESS --}}
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="access">
+      <h3 class="bxf-section">{{localize "BUXA.Config.WhatPlayersSee"}}</h3>
+      {{#each accessLines}}
+      <div class="bxf-config__access">
+        <div class="bxf-config__row">
+          <span class="bxf-config__access-label">{{label}}</span>
+          <select data-path="{{path}}.discovery" aria-label="{{localize "BUXA.Config.Visibility"}}">{{#each discovery}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+        </div>
+        <div class="bxf-config__row bxf-config__sub">
+          {{#if showLocked}}<label class="bxf-field"><span>{{localize "BUXA.Config.LockedValueLabel"}}</span><select data-path="{{path}}.show.lockedValue">{{#each lockedValue}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+          {{#if showHidden}}<label class="bxf-field"><span>{{localize "BUXA.Config.HiddenStyleLabel"}}</span><select data-path="{{path}}.show.hiddenStyle">{{#each hiddenStyle}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label class="bxf-field"><span>{{localize "BUXA.Config.PlaceholderLabel"}}</span><input type="text" maxlength="40" data-path="{{path}}.show.placeholder" value="{{placeholder}}" placeholder="{{localize "BUXA.Item.UnknownProperty"}}"></label>{{/if}}
+          <label class="bxf-field"><span>{{localize "BUXA.Config.ConditionLabel"}}</span><select data-path="{{path}}.show.conditionMode">{{#each conditionMode}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          {{#if isCustomCondition}}<label class="bxf-field"><span>{{localize "BUXA.Config.ConditionText"}}</span><input type="text" maxlength="40" data-path="{{path}}.show.conditionText" value="{{conditionText}}"></label>{{/if}}
+        </div>
+      </div>
+      {{else}}<p class="bxf-muted">{{localize "BUXA.Config.NoLines"}}</p>
+      {{/each}}
+      <label class="bxf-check"><input type="checkbox" data-path="display.gmTags" data-type="bool" {{#if display.gmTags}}checked{{/if}}> {{localize "BUXA.Config.GmTags"}}</label>
+      <p class="bxf-config__warn">{{localize "BUXA.Config.SecrecyPending"}}</p>
+    </section>
+  </div>
+
+  <footer class="bxf-config__foot">
+    <span class="bxf-config__status bxf-config__status--{{status}}" data-bxf-status>{{statusText}}</span>
+    <button type="button" class="bxf-btn bxf-btn--quiet" data-action="discard">{{localize "BUXA.Config.Discard"}}</button>
+    <button type="button" class="bxf-btn bxf-btn--primary" data-action="save">{{localize "BUXA.Config.Save"}}</button>
+  </footer>
+</div>

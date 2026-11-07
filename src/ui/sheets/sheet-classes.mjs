@@ -5,7 +5,7 @@ import { prepareItemSheetContext } from "./item-sheet-context.mjs";
  * Builds the sheet classes from Foundry's application namespace (passed in, so nothing
  * touches Foundry globals at import time). `env` supplies game/CONFIG access for context.
  */
-export function createSheetClasses({ api, sheets }, BuxaAppMixin, env) {
+export function createSheetClasses({ api, sheets }, BuxaAppMixin, env, { openItemConfig } = {}) {
   const { HandlebarsApplicationMixin } = api;
 
   class BuxaActorSheet extends BuxaAppMixin(HandlebarsApplicationMixin(sheets.ActorSheetV2)) {
@@ -14,8 +14,40 @@ export function createSheetClasses({ api, sheets }, BuxaAppMixin, env) {
   }
 
   class BuxaItemSheet extends BuxaAppMixin(HandlebarsApplicationMixin(sheets.ItemSheetV2)) {
-    static DEFAULT_OPTIONS = { classes: ["bxf", "bxf-item-sheet"], position: { width: 380, height: 660 }, window: { resizable: true } };
+    static DEFAULT_OPTIONS = {
+      classes: ["bxf", "bxf-item-sheet"],
+      position: { width: 380, height: 660 },
+      window: { resizable: true },
+      actions: { bxfConfigure: BuxaItemSheet.#configure }
+    };
     static PARTS = { body: { template: `${TEMPLATE_ROOT}/item-sheet.hbs` } };
+
+    static #configure() {
+      openItemConfig?.(this.document);
+    }
+
+    /** GM only: a visible Configure button in the title bar (and the same entry in the ⋮ menu). */
+    async _renderFrame(options) {
+      const frame = await super._renderFrame(options);
+      if (env.game.user.isGM && openItemConfig) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "header-control bxf-configure-btn";
+        button.dataset.action = "bxfConfigure";
+        button.textContent = env.game.i18n.localize("BUXA.Config.Configure");
+        const toggle = frame.querySelector("[data-action=toggleControls]");
+        toggle ? toggle.before(button) : frame.querySelector(".window-header")?.append(button);
+      }
+      return frame;
+    }
+
+    _getHeaderControls() {
+      const controls = super._getHeaderControls();
+      if (env.game.user.isGM && openItemConfig) {
+        controls.unshift({ icon: "fa-solid fa-sliders", label: "BUXA.Config.Configure", action: "bxfConfigure" });
+      }
+      return controls;
+    }
 
     async _prepareContext(options) {
       const context = await super._prepareContext(options);

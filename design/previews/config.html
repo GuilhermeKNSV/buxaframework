@@ -1,0 +1,250 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css">
+<style>body{margin:0;padding:24px;background:#30343b}.application{display:flex;flex-direction:column;width:820px;height:680px}.window-header{display:flex;align-items:center}.window-title{flex:1;margin:0}.window-content{flex:1;min-height:0;display:flex;flex-direction:column}.window-content>*{flex:1;min-height:0}</style>
+</head><body><div class="application bxf bxf-item-config"><header class="window-header"><h1 class="window-title">Configure · Stormcaller's Gauntlet</h1></header><section class="window-content"><div class="bxf-config">
+  <nav class="bxf-config__nav" data-bxf-tab-group="config" role="tablist" aria-orientation="vertical">
+    <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="overview">Overview</button>
+    <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="function">Function<span class="bxf-config__dot"></span></button>
+    <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="visuals">Visuals</button>
+    <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="access">Access</button>
+  </nav>
+
+  <div class="bxf-config__panels">
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="overview">
+      <h3 class="bxf-section">Identity</h3>
+      <div class="bxf-config__row">
+        <label class="bxf-field bxf-field--grow"><span>Name</span><input type="text" data-path="name" value="Stormcaller&#x27;s Gauntlet" class=""></label>
+        <label class="bxf-field"><span>Type label</span><input type="text" data-path="typeLabel" value="Gauntlet" maxlength="40" class=""></label>
+      </div>
+      
+      
+      <div class="bxf-field"><span>Rarity</span>
+        <div class="bxf-config__rarities" role="radiogroup">
+          <label class="bxf-config__rarity" style="--r: var(--bxf-rarity-junk)"><input type="radio" name="bxf-rarity" data-path="rarity" value="junk" >Junk</label>
+          <label class="bxf-config__rarity" style="--r: var(--bxf-rarity-common)"><input type="radio" name="bxf-rarity" data-path="rarity" value="common" >Common</label>
+          <label class="bxf-config__rarity" style="--r: var(--bxf-rarity-uncommon)"><input type="radio" name="bxf-rarity" data-path="rarity" value="uncommon" >Uncommon</label>
+          <label class="bxf-config__rarity" style="--r: var(--bxf-rarity-rare)"><input type="radio" name="bxf-rarity" data-path="rarity" value="rare" >Rare</label>
+          <label class="bxf-config__rarity is-selected" style="--r: var(--bxf-rarity-epic)"><input type="radio" name="bxf-rarity" data-path="rarity" value="epic" checked>Epic</label>
+          <label class="bxf-config__rarity" style="--r: var(--bxf-rarity-legendary)"><input type="radio" name="bxf-rarity" data-path="rarity" value="legendary" >Legendary</label>
+          <label class="bxf-config__rarity" style="--r: var(--bxf-rarity-mythical)"><input type="radio" name="bxf-rarity" data-path="rarity" value="mythical" >Mythical</label>
+          <label class="bxf-config__rarity" style="--r: var(--bxf-rarity-relic)"><input type="radio" name="bxf-rarity" data-path="rarity" value="relic" >Relic</label>
+          <label class="bxf-config__rarity" style="--r: var(--bxf-rarity-masterwork)"><input type="radio" name="bxf-rarity" data-path="rarity" value="masterwork" >Masterwork</label>
+          <label class="bxf-config__rarity" style="--r: var(--bxf-rarity-secret-edge)"><input type="radio" name="bxf-rarity" data-path="rarity" value="secret" >Secret</label>
+          <label class="bxf-config__rarity" style="--r: var(--bxf-rarity-divine)"><input type="radio" name="bxf-rarity" data-path="rarity" value="divine" >Divine</label>
+          <label class="bxf-config__rarity" style="--r: var(--bxf-rarity-special)"><input type="radio" name="bxf-rarity" data-path="rarity" value="special" >Special</label>
+        </div>
+      </div>
+      <h3 class="bxf-section">Properties</h3>
+      <div class="bxf-config__row">
+        <label class="bxf-check"><input type="checkbox" data-path="requirement.on" checked> Requires a level</label>
+        <input type="text" inputmode="numeric" class="bxf-number" data-path="requirement.level" data-type="int" value="8" aria-label="Requires a level">
+      </div>
+      
+      <h3 class="bxf-section">Flavor quote</h3>
+      <textarea class="bxf-config__textarea" data-path="flavor" rows="3">Forged in the eye of a dying storm. When you strike, the air smells of rain.</textarea>
+    </section>
+
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="function">
+      <div class="bxf-config__head"><h3 class="bxf-section">Dice</h3><button type="button" class="bxf-btn" data-action="addDice">+ Add dice</button></div>
+      <div class="bxf-config__card">
+        <div class="bxf-config__row">
+          <label class="bxf-field"><span>Label</span><input type="text" data-path="dice.0.label" value="Lightning Damage"></label>
+          <label class="bxf-field"><span>Dice</span><select data-path="dice.0.mode"><option value="fixed" selected>Fixed</option><option value="attribute" >From attribute</option></select></label>
+          <label class="bxf-field"><span>Count</span><input type="text" inputmode="numeric" class="bxf-number" data-path="dice.0.count" data-type="int" value="2"></label>
+          <label class="bxf-field"><span>Faces</span><input type="text" inputmode="numeric" class="bxf-number is-invalid" data-path="dice.0.faces" data-type="int" value="6"></label>
+          <button type="button" class="bxf-btn bxf-btn--quiet bxf-btn--icon" data-action="removeRow" data-list="dice" data-id="d1" aria-label="Remove">✕</button>
+        </div>
+        <div class="bxf-config__row">
+          <label class="bxf-field"><span>Modifier</span><select data-path="dice.0.modifier.kind"><option value="none" >None</option><option value="attribute" selected>Attribute</option></select></label>
+          <label class="bxf-field"><span>Attribute</span><select data-path="dice.0.modifier.key"><option value="str" >Strength</option><option value="dex" selected>Dexterity</option><option value="con" >Constitution</option><option value="int" >Intelligence</option><option value="wis" >Wisdom</option><option value="cha" >Charisma</option></select></label>
+          <label class="bxf-field"><span>Bonus</span><input type="text" inputmode="numeric" class="bxf-number" data-path="dice.0.bonus" data-type="int" value="0"></label>
+          <label class="bxf-field"><span>Roll</span><select data-path="dice.0.rollMode"><option value="normal" >Normal</option><option value="advantage" selected>Advantage</option><option value="disadvantage" >Disadvantage</option></select></label>
+          <label class="bxf-field"><span>Show range</span><select data-path="dice.0.range"><option value="default" selected>World setting</option><option value="show" >Always</option><option value="hide" >Never</option></select></label>
+        </div>
+        <p class="bxf-field-error">Faces: 2 to 1000</p>
+      </div>
+      
+      <div class="bxf-config__head"><h3 class="bxf-section">Bonuses</h3><button type="button" class="bxf-btn" data-action="addBonus">+ Add bonus</button></div>
+      <div class="bxf-config__row bxf-config__line">
+        <select data-path="increases.0.target.key" aria-label="Target"><option value="str" >Strength</option><option value="dex" selected>Dexterity</option><option value="con" >Constitution</option><option value="int" >Intelligence</option><option value="wis" >Wisdom</option><option value="cha" >Charisma</option></select>
+        <select data-path="increases.0.target.field" aria-label="Target"><option value="value" >Score</option><option value="mod" selected>Modifier</option></select>
+        <select data-path="increases.0.mode" aria-label="Mode"><option value="flat" selected>Flat</option><option value="percent" >Percent</option></select>
+        <input type="text" inputmode="decimal" class="bxf-number" data-path="increases.0.value" data-type="number" value="1" aria-label="Value">
+        <select data-path="increases.0.activation" aria-label="Active"><option value="equipped" selected>When equipped</option><option value="passive" >While carried</option></select>
+        <button type="button" class="bxf-btn bxf-btn--quiet bxf-btn--icon" data-action="removeRow" data-list="increases" data-id="a" aria-label="Remove">✕</button>
+      </div>
+      
+            <div class="bxf-config__row bxf-config__line">
+        <select data-path="increases.1.target.key" aria-label="Target"><option value="str" >Strength</option><option value="dex" >Dexterity</option><option value="con" >Constitution</option><option value="int" selected>Intelligence</option><option value="wis" >Wisdom</option><option value="cha" >Charisma</option></select>
+        <select data-path="increases.1.target.field" aria-label="Target"><option value="value" selected>Score</option><option value="mod" >Modifier</option></select>
+        <select data-path="increases.1.mode" aria-label="Mode"><option value="flat" >Flat</option><option value="percent" selected>Percent</option></select>
+        <input type="text" inputmode="decimal" class="bxf-number" data-path="increases.1.value" data-type="number" value="10" aria-label="Value">
+        <select data-path="increases.1.activation" aria-label="Active"><option value="equipped" >When equipped</option><option value="passive" selected>While carried</option></select>
+        <button type="button" class="bxf-btn bxf-btn--quiet bxf-btn--icon" data-action="removeRow" data-list="increases" data-id="b" aria-label="Remove">✕</button>
+      </div>
+      
+            <div class="bxf-config__row bxf-config__line">
+        <select data-path="increases.2.target.key" aria-label="Target"><option value="str" >Strength</option><option value="dex" >Dexterity</option><option value="con" selected>Constitution</option><option value="int" >Intelligence</option><option value="wis" >Wisdom</option><option value="cha" >Charisma</option></select>
+        <select data-path="increases.2.target.field" aria-label="Target"><option value="value" selected>Score</option><option value="mod" >Modifier</option></select>
+        <select data-path="increases.2.mode" aria-label="Mode"><option value="flat" selected>Flat</option><option value="percent" >Percent</option></select>
+        <input type="text" inputmode="decimal" class="bxf-number" data-path="increases.2.value" data-type="number" value="2" aria-label="Value">
+        <select data-path="increases.2.activation" aria-label="Active"><option value="equipped" selected>When equipped</option><option value="passive" >While carried</option></select>
+        <button type="button" class="bxf-btn bxf-btn--quiet bxf-btn--icon" data-action="removeRow" data-list="increases" data-id="c" aria-label="Remove">✕</button>
+      </div>
+      
+            <div class="bxf-config__row bxf-config__line">
+        <select data-path="increases.3.target.key" aria-label="Target"><option value="str" >Strength</option><option value="dex" >Dexterity</option><option value="con" >Constitution</option><option value="int" >Intelligence</option><option value="wis" selected>Wisdom</option><option value="cha" >Charisma</option></select>
+        <select data-path="increases.3.target.field" aria-label="Target"><option value="value" selected>Score</option><option value="mod" >Modifier</option></select>
+        <select data-path="increases.3.mode" aria-label="Mode"><option value="flat" selected>Flat</option><option value="percent" >Percent</option></select>
+        <input type="text" inputmode="decimal" class="bxf-number" data-path="increases.3.value" data-type="number" value="1" aria-label="Value">
+        <select data-path="increases.3.activation" aria-label="Active"><option value="equipped" selected>When equipped</option><option value="passive" >While carried</option></select>
+        <button type="button" class="bxf-btn bxf-btn--quiet bxf-btn--icon" data-action="removeRow" data-list="increases" data-id="d" aria-label="Remove">✕</button>
+      </div>
+      
+      
+      <div class="bxf-config__head"><h3 class="bxf-section">Unique effects</h3><button type="button" class="bxf-btn" data-action="addEffect">+ Add effect</button></div>
+      <div class="bxf-config__row bxf-config__line">
+        <span class="bxf-config__star">★</span>
+        <input type="text" class="bxf-field--grow" data-path="effects.0.text" value="Strikes against wet targets arc to one more enemy within 10 ft." aria-label="Effect text">
+        <button type="button" class="bxf-btn bxf-btn--quiet bxf-btn--icon" data-action="removeRow" data-list="effects" data-id="e" aria-label="Remove">✕</button>
+      </div>
+      
+          </section>
+
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="visuals">
+      <h3 class="bxf-section">Sheet look</h3>
+      <label class="bxf-field"><span>Rarity tint</span><select data-path="display.tint"><option value="subtle" >Subtle</option><option value="normal" selected>Normal</option><option value="strong" >Strong</option></select></label>
+      <label class="bxf-field"><span>Main dice line</span><select data-path="display.mainDice"><option value="first" selected>First dice</option><option value="none" >None</option><option value="d1" >Lightning Damage</option></select></label>
+      <label class="bxf-field"><span>Roll mode note</span><select data-path="display.rollNote"><option value="full" selected>Full sentence</option><option value="tag" >Short tag</option><option value="hide" >Hidden</option></select></label>
+      <h3 class="bxf-section">Show on the sheet</h3>
+      <label class="bxf-check"><input type="checkbox" data-path="display.rarityInSubtitle" data-type="bool" checked> Rarity word in the subtitle</label>
+      <label class="bxf-check"><input type="checkbox" data-path="display.flavor" data-type="bool" checked> Flavor quote</label>
+      <div class="bxf-config__row">
+        <label class="bxf-check"><input type="checkbox" data-path="display.weight" data-type="bool" checked> Weight</label>
+        <select data-path="display.weightUnit" aria-label="Weight unit"><option value="lb" selected>lb</option><option value="kg" >kg</option></select>
+      </div>
+      <label class="bxf-check"><input type="checkbox" data-path="display.actorLevelOnRequirement" data-type="bool" checked> Actor level when a requirement is not met</label>
+      <p class="bxf-muted">Shape and artwork framing come with the inventory milestone.</p>
+    </section>
+
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="access">
+      <h3 class="bxf-section">What players see</h3>
+      <div class="bxf-config__access">
+        <div class="bxf-config__row">
+          <span class="bxf-config__access-label">+1 Dexterity Modifier</span>
+          <select data-path="increases.0.discovery" aria-label="Visibility"><option value="revealed" selected>Revealed</option><option value="locked" >Locked</option><option value="hidden" >Hidden</option><option value="gmOnly" >GM only</option></select>
+        </div>
+        <div class="bxf-config__row bxf-config__sub">
+          
+          
+          <label class="bxf-field"><span>Condition text</span><select data-path="increases.0.show.conditionMode"><option value="auto" selected>Automatic</option><option value="hide" >Hidden</option><option value="custom" >Custom</option></select></label>
+          
+        </div>
+      </div>
+            <div class="bxf-config__access">
+        <div class="bxf-config__row">
+          <span class="bxf-config__access-label">+10% Intelligence Score</span>
+          <select data-path="increases.1.discovery" aria-label="Visibility"><option value="revealed" selected>Revealed</option><option value="locked" >Locked</option><option value="hidden" >Hidden</option><option value="gmOnly" >GM only</option></select>
+        </div>
+        <div class="bxf-config__row bxf-config__sub">
+          
+          
+          <label class="bxf-field"><span>Condition text</span><select data-path="increases.1.show.conditionMode"><option value="auto" selected>Automatic</option><option value="hide" >Hidden</option><option value="custom" >Custom</option></select></label>
+          
+        </div>
+      </div>
+            <div class="bxf-config__access">
+        <div class="bxf-config__row">
+          <span class="bxf-config__access-label">+2 Constitution Score</span>
+          <select data-path="increases.2.discovery" aria-label="Visibility"><option value="revealed" >Revealed</option><option value="locked" selected>Locked</option><option value="hidden" >Hidden</option><option value="gmOnly" >GM only</option></select>
+        </div>
+        <div class="bxf-config__row bxf-config__sub">
+          <label class="bxf-field"><span>Locked value</span><select data-path="increases.2.show.lockedValue"><option value="show" selected>Show value</option><option value="mask" >Mask as ?</option></select></label>
+          
+          <label class="bxf-field"><span>Condition text</span><select data-path="increases.2.show.conditionMode"><option value="auto" selected>Automatic</option><option value="hide" >Hidden</option><option value="custom" >Custom</option></select></label>
+          
+        </div>
+      </div>
+            <div class="bxf-config__access">
+        <div class="bxf-config__row">
+          <span class="bxf-config__access-label">+1 Wisdom Score</span>
+          <select data-path="increases.3.discovery" aria-label="Visibility"><option value="revealed" >Revealed</option><option value="locked" >Locked</option><option value="hidden" selected>Hidden</option><option value="gmOnly" >GM only</option></select>
+        </div>
+        <div class="bxf-config__row bxf-config__sub">
+          
+          <label class="bxf-field"><span>Hidden shows</span><select data-path="increases.3.show.hiddenStyle"><option value="placeholder" selected>Placeholder</option><option value="invisible" >Nothing</option></select></label>
+          <label class="bxf-field"><span>Placeholder text</span><input type="text" maxlength="40" data-path="increases.3.show.placeholder" value="" placeholder="Unknown property"></label>
+          <label class="bxf-field"><span>Condition text</span><select data-path="increases.3.show.conditionMode"><option value="auto" selected>Automatic</option><option value="hide" >Hidden</option><option value="custom" >Custom</option></select></label>
+          
+        </div>
+      </div>
+            <div class="bxf-config__access">
+        <div class="bxf-config__row">
+          <span class="bxf-config__access-label">★ Strikes against wet targets arc to one more enemy within 10 ft.</span>
+          <select data-path="effects.0.discovery" aria-label="Visibility"><option value="revealed" selected>Revealed</option><option value="locked" >Locked</option><option value="hidden" >Hidden</option><option value="gmOnly" >GM only</option></select>
+        </div>
+        <div class="bxf-config__row bxf-config__sub">
+          
+          
+          <label class="bxf-field"><span>Condition text</span><select data-path="effects.0.show.conditionMode"><option value="auto" selected>Automatic</option><option value="hide" >Hidden</option><option value="custom" >Custom</option></select></label>
+          
+        </div>
+      </div>
+            <label class="bxf-check"><input type="checkbox" data-path="display.gmTags" data-type="bool" checked> Show visibility tags to the GM on the sheet</label>
+      <p class="bxf-config__warn">Hidden and GM-only lines are hidden on the sheet, but players with technical skills could still read them until the secrecy test passes.</p>
+    </section>
+  </div>
+
+  <footer class="bxf-config__foot">
+    <span class="bxf-config__status bxf-config__status--errors" data-bxf-status>Problems to fix (1)</span>
+    <button type="button" class="bxf-btn bxf-btn--quiet" data-action="discard">Discard changes</button>
+    <button type="button" class="bxf-btn bxf-btn--primary" data-action="save">Save</button>
+  </footer>
+</div>
+</section></div>
+<script>/**
+ * Remembers the active tab per window key and group for the session, so a re-render or a
+ * reopen never drops the user back to the first tab (legacy "flash back to Basic").
+ */
+function createTabMemory() {
+  const memory = new Map();
+  return {
+    get: (key, group, fallback) => memory.get(key)?.[group] ?? fallback,
+    set(key, group, tab) {
+      memory.set(key, { ...(memory.get(key) ?? {}), [group]: tab });
+    }
+  };
+}
+
+/**
+ * Marks the remembered tab active inside `root`. Markup contract:
+ *   <nav class="bxf-tabs" data-bxf-tab-group="main">
+ *     <button class="bxf-tab" data-bxf-tab="basic">…</button>
+ *   <section class="bxf-tab-panel" data-bxf-tab-group="main" data-bxf-tab="basic">…</section>
+ * The first tab of a group is the default.
+ */
+function applyTabs(root, memory, key) {
+  for (const nav of root.querySelectorAll("nav[data-bxf-tab-group]")) {
+    const group = nav.dataset.bxfTabGroup;
+    const tabs = [...nav.querySelectorAll("[data-bxf-tab]")];
+    if (!tabs.length) continue;
+    const ids = tabs.map((t) => t.dataset.bxfTab);
+    let active = memory.get(key, group, ids[0]);
+    if (!ids.includes(active)) active = ids[0];
+    for (const el of root.querySelectorAll(`[data-bxf-tab-group="${group}"] [data-bxf-tab], [data-bxf-tab-group="${group}"][data-bxf-tab]`)) {
+      const on = el.dataset.bxfTab === active;
+      el.classList.toggle("is-active", on);
+      if (el.matches("[role=tab]")) el.setAttribute("aria-selected", String(on));
+    }
+  }
+}
+
+/** Delegated click handler: finds the tab with closest(), so clicks on inner spans work. */
+function handleTabClick(event, root, memory, key) {
+  const tab = event.target.closest?.("nav[data-bxf-tab-group] [data-bxf-tab]");
+  if (!tab || !root.contains(tab)) return false;
+  const group = tab.closest("nav[data-bxf-tab-group]").dataset.bxfTabGroup;
+  memory.set(key, group, tab.dataset.bxfTab);
+  applyTabs(root, memory, key);
+  return true;
+}
+const m=createTabMemory();const r=document.querySelector('.application');applyTabs(r,m,'k');window.selectTab=(t)=>{m.set('k','config',t);applyTabs(r,m,'k');};</script></body></html>

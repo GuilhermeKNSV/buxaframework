@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** M2a done (item rules core, item sheet with 12 tier identities, frame setting, sample items; 71 tests). Waiting: owner check in Foundry. Next: M2b configuration window, M2c use/charges/recharge + secret store.
+**Current:** M2b built (GM Configure button + item configuration window: 4 groups, draft editing, per-field errors, save via gateway; 94 tests; browser preview checked). Waiting: owner check in Foundry. Next: M2c use/charges/recharge + secret store.
 
 ## Phase 0 answers (owner, 2026-11-07)
 - Test world: a **new world named `v2`** (owner creates it; Claude does not enter the admin password).

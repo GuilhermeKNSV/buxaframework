@@ -1,0 +1,204 @@
+import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
+import { deepClone } from "../../core/deep.mjs";
+import { readVersioned } from "../../core/versioned.mjs";
+import { setPath, coerce, errorsByPath } from "../../core/forms.mjs";
+import { ITEM_RULES_VERSION, defaultItemRules, validateItemRules } from "../../core/items/rules.mjs";
+import { newDice, newIncrease, newEffect, removeEntry } from "../../core/items/rows.mjs";
+import { prepareItemConfigContext } from "./item-config-context.mjs";
+
+/** Unsaved drafts survive closing the window (until saved or discarded), keyed by item uuid. */
+const drafts = new Map();
+
+/**
+ * GM-only item configuration (spec R50–R52). The form is bound to an in-memory draft:
+ * typing updates the draft only (no re-render), switching groups is pure DOM, and nothing is written
+ * until Save, which validates first and goes through the write gateway.
+ */
+export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
+  const { HandlebarsApplicationMixin, ApplicationV2 } = api;
+
+  return class BuxaItemConfig extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {
+    static DEFAULT_OPTIONS = {
+      classes: ["bxf", "bxf-item-config"],
+      window: { resizable: true },
+      position: { width: 820, height: 680 },
+      actions: {
+        addDice: BuxaItemConfig.#addDice,
+        addBonus: BuxaItemConfig.#addBonus,
+        addEffect: BuxaItemConfig.#addEffect,
+        removeRow: BuxaItemConfig.#removeRow,
+        save: BuxaItemConfig.#save,
+        discard: BuxaItemConfig.#discard
+      }
+    };
+
+    static PARTS = { body: { template: `${TEMPLATE_ROOT}/item-config.hbs` } };
+
+    /** Opens (or focuses) the configuration window for one item. GM only. */
+    static open(item) {
+      if (!env.game.user.isGM) return null;
+      const id = `bxf-item-config-${item.id}`;
+      const existing = env.foundry.applications.instances.get(id);
+      if (existing) return existing.render({ force: true });
+      return new BuxaItemConfig({ id, item }).render({ force: true });
+    }
+
+    item;
+    draft;
+    draftName;
+    errors = {};
+    dirty = false;
+
+    constructor(options) {
+      super(options);
+      this.item = options.item;
+      const saved = drafts.get(this.item.uuid);
+      if (saved) Object.assign(this, saved, { errors: {} });
+      else this.#resetDraft();
+    }
+
+    get title() {
+      return env.game.i18n.format("BUXA.Config.Title", { name: this.draftName || this.item.name });
+    }
+
+    get bxfStateKey() {
+      return `config:${this.item.uuid}`;
+    }
+
+    #resetDraft() {
+      const read = readVersioned(this.item._source.flags?.[MODULE_ID]?.item, [ITEM_RULES_VERSION]);
+      this.draft = read.ok && validateItemRules(read.value).length === 0 ? deepClone(read.value) : defaultItemRules();
+      delete this.draft.rev;
+      this.draftName = this.item.name;
+      this.dirty = false;
+      this.errors = {};
+    }
+
+    #remember() {
+      this.dirty = true;
+      drafts.set(this.item.uuid, { draft: this.draft, draftName: this.draftName, dirty: true });
+    }
+
+    #attributes() {
+      const { CONFIG, game } = env;
+      return Object.entries(CONFIG.DND5E?.abilities ?? {}).map(([key, a]) => ({ key, label: game.i18n.localize(a.label ?? key) }));
+    }
+
+    async _prepareContext(options) {
+      const context = await super._prepareContext(options);
+      return {
+        ...context,
+        ...prepareItemConfigContext({
+          draft: this.draft,
+          name: this.draftName,
+          attributes: this.#attributes(),
+          errors: this.errors,
+          dirty: this.dirty,
+          localize: (k) => env.game.i18n.localize(k)
+        })
+      };
+    }
+
+    async _onFirstRender(context, options) {
+      await super._onFirstRender(context, options);
+      const onEdit = (event) => this.#onEdit(event);
+      this.bxfScope.listen(this.element, "input", onEdit);
+      this.bxfScope.listen(this.element, "change", onEdit);
+    }
+
+    /** Applies one field edit to the draft. Structural choices re-render; typing never does. */
+    #onEdit(event) {
+      const el = event.target.closest?.("[data-path]");
+      if (!el || !this.element.contains(el)) return;
+      const path = el.dataset.path;
+      const type = el.dataset.type ?? "text";
+      const raw = el.type === "checkbox" ? el.checked : el.value;
+      const isChoice = el.tagName === "SELECT" || el.type === "checkbox" || el.type === "radio";
+      if (event.type === "input" && isChoice) return;
+
+      let rerender = isChoice;
+      if (path === "name") this.draftName = String(raw);
+      else if (path === "requirement.on") this.draft = { ...this.draft, requirement: raw ? { level: 1 } : null };
+      else if (path.endsWith(".show.conditionMode")) {
+        const base = path.slice(0, -".conditionMode".length);
+        this.draft = setPath(this.draft, `${base}.condition`, raw === "custom" ? "" : raw);
+      } else if (path.endsWith(".show.conditionText")) {
+        this.draft = setPath(this.draft, path.replace(/conditionText$/, "condition"), String(raw));
+        rerender = false;
+      } else if (path.endsWith(".modifier.kind")) {
+        const base = path.slice(0, -".kind".length);
+        const first = this.#attributes()[0]?.key ?? "";
+        this.draft = setPath(this.draft, base, raw === "none" ? { kind: "none" } : { kind: raw, key: first });
+      } else if (path.endsWith(".mode") && path.startsWith("dice.")) {
+        this.draft = setPath(this.draft, path, raw);
+        const base = path.slice(0, -".mode".length);
+        if (raw === "attribute" && !this.draft.dice[Number(base.split(".")[1])].countFrom) {
+          this.draft = setPath(this.draft, `${base}.countFrom`, this.#attributes()[0]?.key ?? "");
+        }
+      } else {
+        this.draft = setPath(this.draft, path, coerce(raw, type));
+      }
+      this.#remember();
+      if (rerender) this.render({ parts: ["body"] });
+      else this.#markDirty();
+    }
+
+    #markDirty() {
+      const status = this.element.querySelector("[data-bxf-status]");
+      if (status && !Object.keys(this.errors).length) status.textContent = env.game.i18n.localize("BUXA.Config.Status.dirty");
+    }
+
+    #newId() {
+      return env.foundry.utils.randomID(8);
+    }
+
+    static #addDice() {
+      this.draft = { ...this.draft, dice: [...this.draft.dice, newDice(this.#newId())] };
+      this.#remember();
+      this.render({ parts: ["body"] });
+    }
+
+    static #addBonus() {
+      const key = this.#attributes()[0]?.key ?? "str";
+      this.draft = { ...this.draft, increases: [...this.draft.increases, newIncrease(this.#newId(), key)] };
+      this.#remember();
+      this.render({ parts: ["body"] });
+    }
+
+    static #addEffect() {
+      this.draft = { ...this.draft, effects: [...this.draft.effects, newEffect(this.#newId())] };
+      this.#remember();
+      this.render({ parts: ["body"] });
+    }
+
+    static #removeRow(event, target) {
+      this.draft = removeEntry(this.draft, target.dataset.list, target.dataset.id);
+      this.#remember();
+      this.render({ parts: ["body"] });
+    }
+
+    static async #save() {
+      const problems = validateItemRules({ ...this.draft, schemaVersion: ITEM_RULES_VERSION });
+      if (!this.draftName.trim()) problems.push("name: the item needs a name");
+      this.errors = errorsByPath(problems);
+      if (problems.length) {
+        env.ui.notifications.warn(env.game.i18n.format("BUXA.Config.FixProblems", { count: problems.length }));
+        return this.render({ parts: ["body"] });
+      }
+      const rules = { ...this.draft, schemaVersion: ITEM_RULES_VERSION };
+      const res = await gateway.updateFlag(this.item, "item", () => rules, { context: { action: "item-config" } });
+      if (!res.ok) return this.render({ parts: ["body"] });
+      if (this.draftName !== this.item.name) await gateway.update(this.item, { name: this.draftName });
+      drafts.delete(this.item.uuid);
+      this.dirty = false;
+      env.ui.notifications.info(env.game.i18n.format("BUXA.Config.Saved", { name: this.draftName }));
+      return this.render({ parts: ["body"] });
+    }
+
+    static #discard() {
+      drafts.delete(this.item.uuid);
+      this.#resetDraft();
+      this.render({ parts: ["body"] });
+    }
+  };
+}
