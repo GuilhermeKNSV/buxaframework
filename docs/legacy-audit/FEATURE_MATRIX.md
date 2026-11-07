@@ -73,3 +73,9 @@ Details per slice: `docs/legacy-audit/<slice>.md`. Owner intent: `handoff-intent
 12. NPC overrides replace the computed value; GM-only "modified" marker.
 13. Manual GM KILL + optional auto-kill at 0 HP (off by default).
 14. Looting needs an active GM (single authority).
+
+## Owner answers, round 2 (2026-11-07)
+15. **Actor item copies are frozen, no resync.** Dragging a world item onto an actor makes an independent copy; editing the world item never changes it.
+16. **Turn rule is a per-effect / per-recharge option:** "every turn" (any combatant's turn) or "the actor's own turn".
+17. **Progression config changes recalculate every actor.** So the ledger stores *events* (levels reached, points spent, rebirths) and derives awards from the *current* config. If a recalculation leaves an actor short, spends are refunded (same rule as level-down, answer 3) — never negative balances.
+18. **Keep multi-loadout slots** and **Combat Tracker Dock** integration.
