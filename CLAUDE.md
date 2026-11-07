@@ -1,0 +1,47 @@
+# Buxa Framework V2 — CLAUDE.md
+
+Ground-up rewrite of the Buxa Framework module for **Foundry VTT V14 (build 369) + dnd5e 6.0.5**.
+Master brief: `../BUXA_V2_CLAUDE_CODE_PROMPT.md`. Owner decisions: `../PHASE0_DECISIONS.md`.
+Resume state: `docs/PROGRESS.md`. Owner to-dos: `docs/NEEDS_FROM_OWNER.md`.
+
+## Hard rules
+1. **No legacy code reuse.** `../buxaframework legacy/` is a behavior reference only (read-only). Extract requirements, never code or structure.
+2. **Foundation before features.** No M2+ work before M1 is approved.
+3. **Never guess V14/dnd5e 6 APIs.** Verify in local source (paths below); record in `docs/foundry-api-notes.md`; mark unknowns `UNVERIFIED`.
+4. **Stop at every gate** (phase/milestone end) and wait for owner approval.
+5. **Verification honesty:** say which of (a) unit tests, (b) browser preview, (c) owner-verified in Foundry. Never claim (c) without the owner.
+6. **Token economy:** no wholesale legacy reads; subagents for bulk reading; persist knowledge to files; short replies.
+7. **Data safety:** no lost/duplicated Items, no silent document writes, partial failures roll back.
+8. **All UI is designed in Claude Design first** (`docs/ui-design-workflow.md`), owner-approved, then implemented.
+9. Ask when ambiguous; always offer a recommended default.
+
+## Identity & data
+- Module id: **`buxaframework`** (reuses legacy id; legacy and V2 never installed together).
+- No migration from legacy. Every flag/setting V2 owns carries `schemaVersion`; data with no/unknown version is ignored or safely discarded, never misread (ADR 0001).
+
+## Paths
+- Foundry app source: `D:/Foundry/Foundry Virtual Tabletop/resources/app/` (`client/`, `common/`, `public/scripts/`)
+- Foundry data: `D:/Foundrydata/Data/` — dnd5e source: `systems/dnd5e/`; module dir: `modules/buxaframework/`
+- Legacy (read-only): `C:/Users/Gui/Desktop/Buxa/buxaframework legacy/`
+
+## Architecture map (target; details in docs/ARCHITECTURE.md after Phase 2)
+- `src/core/` pure logic (geometry, inventory engine, progression ledger, dice, normalization). No Foundry globals, no DOM.
+- `src/data/` schemas, versions, migrations, defaults.
+- `src/services/` write gateway, authority/socket gateway, item-use pipeline, transfers, settings registry, lifecycle manager, event bus.
+- `src/ui/` ApplicationV2 apps, component kit, templates, CSS (layers: tokens → base → components → features; `.bxf-` namespace).
+- `src/integrations/` canvas/PIXI, Sequencer and other addon adapters; missing addons never break baseline.
+- Dependencies point inward only: `ui → services → core/data`. Enforced by `npm run check`.
+
+## Commands (set up in M0)
+- `npm test` — unit + property tests
+- `npm run check` — architecture (layering, size ~400 lines, forbidden patterns), lint, i18n
+- `npm run build:release` — release ZIP (only at release / owner request)
+
+## Phases
+0 interview & tooling → 1 legacy audit → specs → 2 architecture & data model + design system → 3 milestones M0–M11 (+ extra legacy features after M9). Gate after each.
+
+## Memory files
+`docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/spec/`, `docs/legacy-audit/`, `docs/foundry-api-notes.md`, `docs/DATA_MODEL.md`, `docs/KNOWN_PITFALLS.md`. Update PROGRESS after every meaningful unit; commit at green checkpoints; tag milestones.
+
+## Reports
+Short: what changed · tests (type + counts) · what owner must verify in Foundry · blocked/risks · next. Code/docs in English; chat in the owner's language.

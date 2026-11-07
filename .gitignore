@@ -1,0 +1,4 @@
+node_modules/
+dist/
+*.zip
+.render-check.json
