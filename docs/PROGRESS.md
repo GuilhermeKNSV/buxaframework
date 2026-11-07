@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** M2 nearly done: transform-on-empty built (transaction, 120 tests). Open for M2: secret store (waits on secrecy spike), effect templates (plan listed them for M2). Owner to decide how to close M2.
+**Current:** M2 closed (tag m2-items, 120 tests). Next: M3 — actor & progression + player sheet shell; starts with a Claude Design pass. Pending owner tasks: secrecy spike (unblocks the secret store).
 
 ## Phase 0 answers (owner, 2026-11-07)
 - Test world: a **new world named `v2`** (owner creates it; Claude does not enter the admin password).

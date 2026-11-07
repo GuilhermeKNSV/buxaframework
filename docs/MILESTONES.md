@@ -9,7 +9,7 @@ Every UI milestone starts with a Claude Design pass + owner approval. Each ends 
 | M2 | Items: rules, dice/increase math, uses/recharge, discovery + secrecy, 12 rarities with bespoke visuals, effect template definitions, item sheet + config UI | Math tests incl. no double counting; tab switch keeps inputs; first-paint rarity test | L |
 | M3 | Actor & progression: ledger, attributes/proficiencies/resources, conditional rebirth, level-up/rebirth FX, player sheet shell | Property tests: no free points across level / config / bonus sequences; additive input | M |
 | M4 | Inventory engine + boards: geometry, simple/complex, pointer controller, ghost, rotate, stacking, sort | Fuzz/property tests; ghost == saved; drag perf budget; no red flash on pickup | L |
-| M5 | Equipment: slots, layouts, multi-loadouts, unlocks, bonus cells, equipped effects | Equip round trips never lose items | M |
+| M5 | Equipment: slots, layouts, multi-loadouts, unlocks, bonus cells, equipped effects, **effect templates (definition + editor; moved from M2 by owner 2026-11-07)** | Equip round trips never lose items | M |
 | M6 | External storage: pouches, masks, per-compartment mode, shape restore, cycle guard, dnd5e container alignment | 4 mode combos × rotation × overflow × stacking | M |
 | M7 | NPC sheets: Quick/Visual, settings, GM overrides via roll fields, level rewards | Overrides change real rolls; GM-only guarded | M |
 | M8 | Hotbar + token HUD | Rapid-click race tests; reduced motion; missing refs handled | M |
@@ -17,3 +17,6 @@ Every UI milestone starts with a Claude Design pass + owner approval. Each ends 
 | M10 | Combat, death & effect runtime: encounters on native Combat, KILL, drops, per-turn ticks, combat recharge, Combat Tracker Dock | Exactly-once loot; tick-rule tests; no GM → refused | M |
 | M11 | Directories & tools (full custom replacement), module config + Addons panel | No lost/misfiled documents; safe-mode fallback to native | L |
 | M12 | Release: a11y/perf pass, docs, release ZIP, install guide | Clean install in a fresh world | S |
+
+## Status
+- M0, M1 closed. **M2 closed 2026-11-07** (owner): item rules, item sheet with 12 tier identities, configuration (dashboard + live preview), display options, charges/use/recharge/transform. Moved: effect templates → M5; secret store → as soon as the secrecy spike runs (ADR 0010).
