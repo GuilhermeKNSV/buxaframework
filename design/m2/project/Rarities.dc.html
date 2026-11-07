@@ -2,141 +2,107 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Rarity treatments</title>
+<title>Inventory tiles by rarity</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&amp;family=Barlow+Condensed:wght@600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
 <style>
-body{margin:0;background:#30343b}
-.card{width:284px;box-sizing:border-box;padding:12px;background:#0d1220;border:1px solid #2a3450;display:flex;flex-direction:column;gap:10px}
-.top{display:flex;gap:12px;align-items:center}
-.slot{position:relative;width:90px;height:90px;flex:none;background:#141b2d;overflow:hidden}
-.art{position:absolute;inset:18px;z-index:2}
+body{margin:0;background:#1d2027}
+.cap{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#9aa3b5}
+.board{display:grid;grid-template-columns:repeat(10,52px);grid-template-rows:repeat(6,52px);gap:3px;padding:10px;background:#07090f;border:1px solid #46526f;box-shadow:inset 0 1px 0 rgba(139,149,168,.22)}
+.cell{background:#0f1422;box-shadow:inset 0 0 0 1px #1c2438}
+.tile{position:relative;overflow:hidden;z-index:1;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 58%,#1a1f2b) 0%,color-mix(in srgb,var(--c) 30%,#0d1220) 58%,color-mix(in srgb,var(--c) 16%,#07090f) 100%);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 75%,#000),inset 0 2px 0 rgba(255,255,255,.22)}
+.tile::before{content:"";position:absolute;left:0;right:0;top:0;height:38%;background:linear-gradient(180deg,rgba(255,255,255,.16),transparent);z-index:2;pointer-events:none}
+.tile svg{position:absolute;inset:16%;width:68%;height:68%;z-index:3;filter:drop-shadow(0 3px 3px rgba(0,0,0,.75))}
+.q{position:absolute;right:4px;bottom:2px;z-index:4;font:600 12px "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 1px 2px #000}
+.mark{position:absolute;left:3px;top:3px;z-index:4;font-size:11px;line-height:11px;color:#d9b25a;text-shadow:0 1px 2px #000}
+.eq{position:absolute;right:3px;top:3px;z-index:4;width:8px;height:8px;background:#d9b25a;clip-path:polygon(0 0,100% 0,100% 100%)}
+.dim{filter:saturate(.25) brightness(.45)}
 .fx{position:absolute;inset:0;z-index:1;pointer-events:none}
-.edge{position:absolute;inset:0;z-index:3;pointer-events:none}
-.tier{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9aa3b5}
-.nm{font-weight:600;font-size:15px;line-height:19px}
-.band{height:30px;display:flex;align-items:center;padding:0 10px;position:relative;overflow:hidden;font-weight:600;font-size:13px;background:#07090f}
-.plate{align-self:flex-start;padding:4px 10px;background:rgba(7,9,15,.62);font-weight:600;font-size:13px}
-.how{font-size:11px;line-height:15px;color:#c9d1e0}
-@keyframes sweep{0%{transform:translateX(-140%)}55%,100%{transform:translateX(260%)}}
+.t-junk{filter:saturate(.45) brightness(.8)}
+.t-legendary .fx{background:linear-gradient(115deg,transparent 40%,rgba(255,247,218,.32) 50%,transparent 60%);background-size:300% 100%;animation:sw 4.5s ease-in-out infinite}
+.t-mythical{animation:hue 6s linear infinite}
+.t-mythical .fx{background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);background-size:300% 100%;animation:sw 3.5s ease-in-out infinite}
+.t-relic .fx{box-shadow:inset 0 0 14px color-mix(in srgb,var(--c) 80%,transparent);animation:pulse 3s ease-in-out infinite}
+.t-masterwork .fx{background:radial-gradient(circle at 50% 100%,rgba(255,120,60,.5),transparent 60%);animation:flick 2.2s steps(1) infinite}
+.t-masterwork{box-shadow:inset 0 0 0 2px #df4e56,inset 0 2px 0 rgba(255,255,255,.22)}
+.t-secret{background:linear-gradient(180deg,#1a1d24,#08090c 70%);box-shadow:inset 0 0 0 1px #b8c0d0}
+.t-secret .fx{opacity:.6;background:radial-gradient(closest-side at 30% 40%,rgba(184,192,208,.25),transparent),radial-gradient(closest-side at 70% 75%,rgba(184,192,208,.18),transparent);animation:drift 7s ease-in-out infinite alternate}
+.t-divine .fx{inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.18) 0 8deg,transparent 8deg 24deg);animation:spin 18s linear infinite}
+.t-special{box-shadow:inset 0 0 0 1px #ff202c,inset 0 0 0 3px #3a070b,inset 0 0 0 4px #ff202c,inset 0 2px 0 rgba(255,255,255,.22)}
+.t-special .fx{box-shadow:inset 2px 0 0 rgba(120,221,255,.55),inset -2px 0 0 rgba(255,202,67,.55);background:radial-gradient(circle at 50% 55%,rgba(255,60,70,.35),transparent 65%);animation:beat 1.6s ease-in-out infinite}
+.legend{display:grid;grid-template-columns:repeat(12,100px);gap:14px}
+.legend .tile{width:100px;height:100px}
+.lbl{margin-top:6px;font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+@keyframes sw{0%{background-position:100% 0}60%,100%{background-position:-50% 0}}
+@keyframes hue{to{filter:hue-rotate(40deg)}}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes flick{0%,100%{opacity:.8}45%{opacity:1}50%{opacity:.4}55%{opacity:1}}
+@keyframes drift{from{transform:translate(-10%,-6%)}to{transform:translate(10%,8%)}}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
-@keyframes hue{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}
-@keyframes drift{0%{background-position:0 0}100%{background-position:90px 90px}}
-@keyframes flick{0%,100%{opacity:.85}45%{opacity:1}50%{opacity:.6}55%{opacity:1}}
-@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+@keyframes beat{0%,100%{opacity:.5}12%{opacity:1}24%{opacity:.6}36%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </helmet>
-<div style="width:1860px;height:900px;box-sizing:border-box;padding:20px;display:flex;flex-direction:column;gap:16px;font-family:Barlow,'Segoe UI',sans-serif;color:#e6e9f0">
-<div style="font-size:13px;color:#c9d1e0;max-width:1500px">Each tier owns a complete treatment: inventory slot (shown 2×2), sheet header band and scene nameplate. Effects sit behind the art; the art is never covered. From Mythical up, tiers animate. Reduced motion freezes every loop on its brightest still frame. Colors are applied before the element appears, including the drag ghost.</div>
-<div style="display:grid;grid-template-columns:repeat(6,284px);gap:18px">
-
-  <div class="card">
-    <div class="top"><div class="slot" style="filter:saturate(.4) brightness(.85);background:repeating-linear-gradient(135deg,#141b2d 0 5px,#111727 5px 10px)"><div class="edge" style="box-shadow:inset 0 0 0 1px #59616d"></div><svg class="art" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#8b929c" stroke-width="1.4"><path d="M5 19 19 5M8 5h11v11"/></svg></div>
-      <div><div class="tier">1 · Junk</div><div class="nm" style="color:#8b929c">Bent Nail</div></div></div>
-    <div class="band" style="color:#8b929c;box-shadow:inset 0 -1px 0 #59616d">Bent Nail</div>
-    <div class="plate" style="color:#8b929c">Bent Nail</div>
-    <div class="how">Worn: hatched ground, desaturated art, dull 1px edge. No glow.</div>
+<div style="width:1860px;height:900px;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:22px;font-family:Barlow,sans-serif;color:#c9d1e0">
+  <div style="font-size:14px;max-width:1300px">The rarity fills the whole tile, lit from the top, so a full inventory reads at a glance by color. Art sits on top, never covered. A multi-cell item is one tile with one continuous image. Small marks: ★ unique effect, gold corner = equipped. Items that do not match the search filter dim.</div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <div class="cap">The 12 tiers at tile size · Legendary and up animate</div>
+    <div class="legend">
+      <sc-for list="{{tiers}}" as="t" hint-placeholder-count="12">
+        <div><div class="tile t-{{t.id}}" style="--c: {{t.c}}"><div class="fx"></div><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#eef1f6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.icon}}"></path></svg></div><div class="lbl" style="color: {{t.n}}">{{t.label}}</div></div>
+      </sc-for>
+    </div>
   </div>
-
-  <div class="card">
-    <div class="top"><div class="slot"><div class="edge" style="box-shadow:inset 0 0 0 1px #9098a6"></div><svg class="art" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#c9d1e0" stroke-width="1.4"><path d="M6 20c6 0 12-4 12-10a4 4 0 0 0-8 0c0 3 2 4 4 4"/></svg></div>
-      <div><div class="tier">2 · Common</div><div class="nm" style="color:#b4bbc7">Rope (50 ft)</div></div></div>
-    <div class="band" style="color:#b4bbc7;box-shadow:inset 0 -1px 0 #9098a6">Rope (50 ft)</div>
-    <div class="plate" style="color:#b4bbc7">Rope (50 ft)</div>
-    <div class="how">Clean: plain 1px edge, flat ground. The neutral baseline.</div>
+  <div style="display:flex;gap:40px;align-items:flex-start">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="cap">Complex inventory · 10 × 6</div>
+      <div class="board">
+        <sc-for list="{{cells}}" as="c" hint-placeholder-count="60"><div class="cell" style="{{c.pos}}"></div></sc-for>
+        <sc-for list="{{placed}}" as="p" hint-placeholder-count="14">
+          <div class="{{p.cls}}" style="{{p.pos}}"><div class="fx"></div><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#eef1f6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{p.icon}}"></path></svg><sc-if value="{{p.star}}" hint-placeholder-val="{{false}}"><span class="mark">★</span></sc-if><sc-if value="{{p.eq}}" hint-placeholder-val="{{false}}"><span class="eq"></span></sc-if><sc-if value="{{p.q}}" hint-placeholder-val="{{false}}"><span class="q">{{p.q}}</span></sc-if></div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;max-width:520px">
+      <div class="cap">Rules carried from the brief</div>
+      <div style="font-size:13px;line-height:19px">The rarity colors are set on the tile before it appears, including the drag ghost, so a picked-up item is never briefly red. The tile's edge follows the item's true shape. Effects sit under the art and never block dragging. With many legendary items open, only tiles on screen animate, and Reduced motion freezes them all.</div>
+    </div>
   </div>
-
-  <div class="card">
-    <div class="top"><div class="slot"><div class="fx" style="background:radial-gradient(circle at 50% 70%,rgba(85,200,106,.24),transparent 65%)"></div><div class="edge" style="box-shadow:inset 0 0 0 1px #55c86a"></div><svg class="art" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#c9d1e0" stroke-width="1.4"><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg></div>
-      <div><div class="tier">3 · Uncommon</div><div class="nm" style="color:#55c86a">Herbal Draught</div></div></div>
-    <div class="band" style="color:#55c86a;background:linear-gradient(90deg,rgba(85,200,106,.14),transparent 70%),#07090f;box-shadow:inset 0 -1px 0 #55c86a">Herbal Draught</div>
-    <div class="plate" style="color:#55c86a">Herbal Draught</div>
-    <div class="how">Soft floor glow behind the art in green, 1px edge.</div>
-  </div>
-
-  <div class="card">
-    <div class="top"><div class="slot"><div class="fx" style="background:radial-gradient(circle at 50% 70%,rgba(77,152,240,.28),transparent 68%)"></div><div class="edge" style="box-shadow:inset 0 0 0 1px #4d98f0;background:linear-gradient(#4d98f0,#4d98f0) 0 0/10px 2px no-repeat,linear-gradient(#4d98f0,#4d98f0) 0 0/2px 10px no-repeat,linear-gradient(#4d98f0,#4d98f0) 100% 100%/10px 2px no-repeat,linear-gradient(#4d98f0,#4d98f0) 100% 100%/2px 10px no-repeat"></div><svg class="art" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#c9d1e0" stroke-width="1.4"><path d="M14 3 21 10l-9 9-2-2 3-3-4-4-3 3-2-2z"/></svg></div>
-      <div><div class="tier">4 · Rare</div><div class="nm" style="color:#6aa9f3">Moonsteel Dagger</div></div></div>
-    <div class="band" style="color:#6aa9f3;background:linear-gradient(90deg,rgba(77,152,240,.16),transparent 70%),#07090f;box-shadow:inset 0 -1px 0 #4d98f0">Moonsteel Dagger</div>
-    <div class="plate" style="color:#6aa9f3">Moonsteel Dagger</div>
-    <div class="how">Blue glow plus two corner brackets (top-left, bottom-right).</div>
-  </div>
-
-  <div class="card">
-    <div class="top"><div class="slot"><div class="fx" style="background:radial-gradient(circle at 50% 70%,rgba(154,104,232,.32),transparent 70%)"></div><div class="edge" style="box-shadow:inset 0 0 0 1px #9a68e8,inset 0 0 0 4px #141b2d,inset 0 0 0 5px rgba(154,104,232,.5)"></div><svg class="art" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#c9d1e0" stroke-width="1.4"><path d="M7 21v-6l-2-3V6a1.5 1.5 0 0 1 3 0v4M8 10V4a1.5 1.5 0 0 1 3 0v6M11 10V3.5a1.5 1.5 0 0 1 3 0V10M14 10V5a1.5 1.5 0 0 1 3 0v8l-2 4v4"/></svg></div>
-      <div><div class="tier">5 · Epic</div><div class="nm" style="color:#b996f2">Stormcaller's Gauntlet</div></div></div>
-    <div class="band" style="color:#b996f2;background:linear-gradient(90deg,rgba(154,104,232,.2),transparent 75%),#07090f;box-shadow:inset 0 -1px 0 #9a68e8,inset 0 -4px 0 #07090f,inset 0 -5px 0 rgba(154,104,232,.4)">Stormcaller's Gauntlet</div>
-    <div class="plate" style="color:#b996f2">Stormcaller's Gauntlet</div>
-    <div class="how">Double edge: outer line plus an inner hairline, deeper purple glow.</div>
-  </div>
-
-  <div class="card">
-    <div class="top"><div class="slot"><div class="fx" style="background:radial-gradient(circle at 50% 70%,rgba(242,202,67,.30),transparent 70%)"></div><div class="edge" style="box-shadow:inset 0 0 0 1px #f2ca43"></div><div class="edge" style="overflow:hidden"><div style="position:absolute;top:0;left:0;width:40px;height:2px;background:linear-gradient(90deg,transparent,#fff6d0,transparent);animation:sweep 4.5s ease-in-out infinite"></div></div><svg class="art" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#e8d9a8" stroke-width="1.4"><path d="M3 18h18l-1-10-4.5 4L12 5l-3.5 7L4 8z"/></svg></div>
-      <div><div class="tier">6 · Legendary</div><div class="nm" style="color:#f2ca43">Crown of Ash</div></div></div>
-    <div class="band" style="color:#f2ca43;background:linear-gradient(90deg,rgba(242,202,67,.16),transparent 70%),#07090f;box-shadow:inset 0 -1px 0 #f2ca43"><span style="position:absolute;bottom:0;left:0;width:60px;height:1px;background:linear-gradient(90deg,transparent,#fff6d0,transparent);animation:sweep 4.5s ease-in-out infinite"></span>Crown of Ash</div>
-    <div class="plate" style="color:#f2ca43">Crown of Ash</div>
-    <div class="how">Gold edge with a glint that runs along the top every 4.5 s. Still frame: plain gold edge.</div>
-  </div>
-
-  <div class="card">
-    <div class="top"><div class="slot"><div class="fx" style="background:radial-gradient(circle at 50% 70%,rgba(255,202,67,.34),transparent 70%)"></div><div class="edge" style="padding:1px;background:conic-gradient(from 0deg,#ffca43,#fff3c4,#ff9f43,#ffca43);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:hue 6s linear infinite"></div><svg class="art" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#f5e4b0" stroke-width="1.4"><path d="M12 2 4 7v10l8 5 8-5V7z"/><path d="M12 7v10M7 9.5l10 5M17 9.5l-10 5"/></svg></div>
-      <div><div class="tier">7 · Mythical</div><div class="nm" style="color:#ffd76a">Aegis Prism</div></div></div>
-    <div class="band" style="color:#ffd76a;background:linear-gradient(90deg,rgba(255,202,67,.18),transparent 70%),#07090f"><span style="position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,#ffca43,#fff3c4,#ff9f43,#ffca43);animation:hue 6s linear infinite"></span>Aegis Prism</div>
-    <div class="plate" style="color:#ffd76a">Aegis Prism</div>
-    <div class="how">Spectrum edge: amber to pale gold gradient whose hue slowly cycles. Reads apart from Legendary by motion and warmer white.</div>
-  </div>
-
-  <div class="card">
-    <div class="top"><div class="slot"><div class="fx" style="background:radial-gradient(circle at 50% 70%,rgba(240,96,184,.32),transparent 70%);animation:pulse 3s ease-in-out infinite"></div><div class="edge" style="box-shadow:inset 0 0 0 1px #f060b8"></div><span class="edge" style="inset:auto;left:-4px;top:-4px;width:8px;height:8px;background:#f060b8;transform:rotate(45deg)"></span><span class="edge" style="inset:auto;right:-4px;bottom:-4px;width:8px;height:8px;background:#f060b8;transform:rotate(45deg)"></span><svg class="art" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#f5c6e3" stroke-width="1.4"><circle cx="12" cy="12" r="7"/><path d="M12 5v14M5 12h14"/></svg></div>
-      <div><div class="tier">8 · Relic</div><div class="nm" style="color:#f37fc7">Saint's Reliquary</div></div></div>
-    <div class="band" style="color:#f37fc7;background:linear-gradient(90deg,rgba(240,96,184,.18),transparent 70%),#07090f;box-shadow:inset 0 -1px 0 #f060b8">◆ Saint's Reliquary</div>
-    <div class="plate" style="color:#f37fc7">Saint's Reliquary</div>
-    <div class="how">Diamond ornaments on two corners, glow breathes every 3 s.</div>
-  </div>
-
-  <div class="card">
-    <div class="top"><div class="slot"><div class="fx" style="background:radial-gradient(circle at 50% 80%,rgba(223,78,86,.38),transparent 65%);animation:flick 2.2s steps(1) infinite"></div><div class="edge" style="box-shadow:inset 0 0 0 2px #df4e56"></div><span class="edge" style="inset:auto;left:3px;top:3px;width:5px;height:5px;background:#f2b8bb"></span><span class="edge" style="inset:auto;right:3px;top:3px;width:5px;height:5px;background:#f2b8bb"></span><span class="edge" style="inset:auto;left:3px;bottom:3px;width:5px;height:5px;background:#f2b8bb"></span><span class="edge" style="inset:auto;right:3px;bottom:3px;width:5px;height:5px;background:#f2b8bb"></span><svg class="art" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#f2c9cb" stroke-width="1.4"><path d="M4 20 14 10M14 4l6 6-4 4-6-6z"/></svg></div>
-      <div><div class="tier">9 · Masterwork</div><div class="nm" style="color:#e9757b">Forgemaster's Hammer</div></div></div>
-    <div class="band" style="color:#e9757b;background:linear-gradient(90deg,rgba(223,78,86,.18),transparent 70%),#07090f;box-shadow:inset 0 -2px 0 #df4e56">▪ Forgemaster's Hammer ▪</div>
-    <div class="plate" style="color:#e9757b">Forgemaster's Hammer</div>
-    <div class="how">Forged: solid 2px edge with four rivets, ember glow that flickers. Rivets keep it distinct from an illegal drop (dashed).</div>
-  </div>
-
-  <div class="card">
-    <div class="top"><div class="slot" style="background:#08090c"><div class="fx" style="opacity:.5;background:radial-gradient(circle at 20% 30%,rgba(184,192,208,.18),transparent 40%),radial-gradient(circle at 80% 70%,rgba(184,192,208,.14),transparent 45%);background-size:90px 90px;animation:drift 9s linear infinite"></div><div class="edge" style="box-shadow:inset 0 0 0 1px #b8c0d0"></div><svg class="art" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#b8c0d0" stroke-width="1.4"><path d="M9 3h6M10 3v4l-4 7a5 5 0 0 0 4 7h4a5 5 0 0 0 4-7l-4-7V3"/></svg></div>
-      <div><div class="tier">10 · Secret</div><div class="nm" style="color:#b8c0d0">Unmarked Vial</div></div></div>
-    <div class="band" style="color:#b8c0d0;background:#08090c;box-shadow:inset 0 -1px 0 #b8c0d0">Unmarked Vial</div>
-    <div class="plate" style="color:#b8c0d0;background:rgba(8,9,12,.85);outline:1px solid rgba(184,192,208,.4)">Unmarked Vial</div>
-    <div class="how">Void black ground, silver edge, a faint smoke drifting behind the art. The only tier that darkens instead of glowing.</div>
-  </div>
-
-  <div class="card">
-    <div class="top"><div class="slot"><div class="fx" style="inset:-40px;background:repeating-conic-gradient(from 0deg,rgba(120,221,255,.22) 0 8deg,transparent 8deg 24deg);animation:spin 18s linear infinite;-webkit-mask:radial-gradient(circle,#000 25%,transparent 62%);mask:radial-gradient(circle,#000 25%,transparent 62%)"></div><div class="edge" style="box-shadow:inset 0 0 0 1px #78ddff"></div><svg class="art" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#dff6ff" stroke-width="1.4"><circle cx="12" cy="9" r="4"/><path d="M12 13v8M8 17h8"/></svg></div>
-      <div><div class="tier">11 · Divine</div><div class="nm" style="color:#78ddff">Halo of Dawn</div></div></div>
-    <div class="band" style="color:#78ddff;background:linear-gradient(90deg,rgba(120,221,255,.18),transparent 70%),#07090f;box-shadow:inset 0 -1px 0 #78ddff">Halo of Dawn</div>
-    <div class="plate" style="color:#78ddff">Halo of Dawn</div>
-    <div class="how">Light rays turning slowly behind the art (one turn per 18 s), cyan edge.</div>
-  </div>
-
-  <div class="card">
-    <div class="top"><div class="slot"><div class="fx" style="background:radial-gradient(circle at 50% 60%,rgba(255,32,44,.40),transparent 66%);animation:pulse 1.6s ease-in-out infinite"></div><div class="edge" style="box-shadow:inset 0 0 0 1px #ff202c,inset 0 0 0 3px #141b2d,inset 0 0 0 4px #ff202c"></div><div class="edge" style="box-shadow:inset 2px 0 0 rgba(120,221,255,.5),inset -2px 0 0 rgba(255,202,67,.5);animation:pulse 1.6s ease-in-out infinite reverse"></div><svg class="art" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ffd0d3" stroke-width="1.4"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></div>
-      <div><div class="tier">12 · Special</div><div class="nm" style="color:#ff5a62">Heart of the Wyrm</div></div></div>
-    <div class="band" style="color:#ff5a62;background:linear-gradient(90deg,rgba(255,32,44,.22),transparent 70%),#07090f;box-shadow:inset 0 -1px 0 #ff202c,inset 0 -3px 0 #07090f,inset 0 -4px 0 #ff202c">Heart of the Wyrm</div>
-    <div class="plate" style="color:#ff5a62">Heart of the Wyrm</div>
-    <div class="how">Double red ring with a chromatic split (cyan and gold fringe) that beats every 1.6 s. Strongest effect in the set.</div>
-  </div>
-
-</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1860,"height":900}}'>
+const T = [
+  ['junk','#59616d','#a3a9b3','Junk','M5 19 19 5M8 5h11v11'], ['common','#9098a6','#c4cad4','Common','M6 20c6 0 12-4 12-10a4 4 0 0 0-8 0c0 3 2 4 4 4'],
+  ['uncommon','#55c86a','#6fd683','Uncommon','M9 3h6M10 3v5l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3'], ['rare','#4d98f0','#79b3f5','Rare','M14 3 21 10l-9 9-2-2 3-3-4-4-3 3-2-2z'],
+  ['epic','#9a68e8','#bb98f3','Epic','M7 21v-6l-2-3V6a1.5 1.5 0 0 1 3 0v4M8 10V4a1.5 1.5 0 0 1 3 0v6M11 10V3.5a1.5 1.5 0 0 1 3 0V10M14 10V5a1.5 1.5 0 0 1 3 0v8l-2 4v4'],
+  ['legendary','#f2ca43','#f5d466','Legendary','M3 18h18l-1-10-4.5 4L12 5l-3.5 7L4 8zM3 21h18'], ['mythical','#ffca43','#ffe08a','Mythical','M12 2 4 7v10l8 5 8-5V7zM12 7v10M7 9.5l10 5M17 9.5l-10 5'],
+  ['relic','#f060b8','#f58bcb','Relic','M12 3v18M6 9h12M9 21h6'], ['masterwork','#df4e56','#ec7c82','Masterwork','M4 20 14 10M14 4l6 6-4 4-6-6z'],
+  ['secret','#b8c0d0','#c9d0dc','Secret','M9 3h6M10 3v4l-4 7a5 5 0 0 0 4 7h4a5 5 0 0 0 4-7l-4-7V3'], ['divine','#78ddff','#9ae6ff','Divine','M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 13v8M8 17h8'],
+  ['special','#ff202c','#ff6a71','Special','M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z']
+];
+const byId = Object.fromEntries(T.map(([id, c, n, label, icon]) => [id, { id, c, n, label, icon }]));
+const PLACED = [
+  ['epic',1,1,2,2,{star:1,eq:1}], ['legendary',3,1,2,2,{star:1}], ['rare',5,1,1,2,{}], ['common',6,1,1,1,{q:20}], ['uncommon',7,1,1,1,{q:3}], ['uncommon',8,1,1,1,{q:5}],
+  ['mythical',9,1,2,3,{star:1}], ['masterwork',1,3,2,3,{star:1}], ['relic',3,3,1,2,{star:1}], ['junk',4,3,1,1,{q:7,dim:1}], ['secret',5,3,1,1,{}],
+  ['divine',6,3,2,2,{star:1}], ['special',3,5,2,2,{star:1}], ['common',8,4,1,1,{q:50,dim:1}], ['rare',9,4,2,1,{dim:1}]
+];
 class Component extends DCLogic {
-  renderVals() { return {}; }
+  renderVals() {
+    const cells = [];
+    for (let r = 1; r <= 6; r++) for (let c = 1; c <= 10; c++) cells.push({ pos: `grid-column:${c};grid-row:${r}` });
+    const placed = PLACED.map(([id, x, y, w, h, o]) => ({
+      cls: `tile t-${id}${o.dim ? ' dim' : ''}`,
+      pos: `grid-column:${x} / span ${w};grid-row:${y} / span ${h};--c:${byId[id].c}`,
+      icon: byId[id].icon, star: Boolean(o.star), eq: Boolean(o.eq), q: o.q ? String(o.q) : ''
+    }));
+    return { tiers: T.map(([id, c, n, label, icon]) => ({ id, c, n, label, icon })), cells, placed };
+  }
 }
 </script>
 </body>

@@ -143,3 +143,11 @@ Legacy tier numbers (0 to 4, beam intensity) are not carried over; intensity is 
 5. Combat recharge: confirm it counts the owner's own turns, and what happens to items in storage.
 6. Percent-after-flat order and the -100% floor: confirm.
 7. Partial usage on stacks: destroy resets usage; acceptable?
+
+## Owner feedback on M2 design, round 1 (2026-11-07)
+- Visual direction: inspired by Diablo 4 item tooltips and stash (inspiration only, no copying of art or ornaments).
+- R55. The rarity themes the WHOLE item sheet: ground tint, frame, title, dividers, art glow. Legendary and higher add sheet-wide animated effects (one bespoke effect per tier); reduced motion freezes them.
+- R56. Item writing reads like a game item: big title in rarity color, "<Rarity> <Type>" subtitle, a primary stat line, bullet stat lines with bold values, ★ lines for unique effects, italic flavor quote, requirements in the footer.
+- R57. Module configuration has "Frame item images" (world setting, default OFF): off shows transparent PNG art with only a glow behind it; on draws a framed square.
+- R58. Inventory tiles are filled with the rarity color (lit from the top), not just outlined; Legendary+ tiles animate at tile size; only on-screen tiles animate.
+- Idea to confirm: compare-with-equipped deltas (+green / −red) on hover tooltips.

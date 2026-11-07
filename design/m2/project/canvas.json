@@ -5,15 +5,17 @@
   "launch": { "view": "canvas" },
   "pages": [],
   "boards": {
-    "Main.dc.html": { "x": 0, "y": 0, "w": 440, "h": 720, "title": "Item sheet — player view (epic)" },
-    "SheetGM.dc.html": { "x": 520, "y": 0, "w": 440, "h": 720, "title": "Item sheet — GM view, exhausted, secrets" },
-    "ConfigFunction.dc.html": { "x": 1040, "y": 0, "w": 820, "h": 720, "title": "Item configuration — Function group" },
-    "ConfigGroups.dc.html": { "x": 0, "y": 840, "w": 1860, "h": 560, "title": "Item configuration — Overview, Visuals, Access" },
-    "Rarities.dc.html": { "x": 0, "y": 1520, "w": 1860, "h": 900, "title": "12 rarity treatments — slot, sheet header, chip" }
+    "Main.dc.html": { "x": 0, "y": 0, "w": 900, "h": 760, "title": "Item sheet — player view, image frame off / on" },
+    "SheetGM.dc.html": { "x": 980, "y": 0, "w": 900, "h": 760, "title": "Item sheet — GM view (secrets) and exhausted" },
+    "ItemCard.dc.html": { "x": 1960, "y": 0, "w": 360, "h": 640, "title": "Item card component (shared by every board)" },
+    "SheetTiers.dc.html": { "x": 0, "y": 880, "w": 2400, "h": 1440, "title": "All 12 tiers as full item sheets" },
+    "Rarities.dc.html": { "x": 0, "y": 2440, "w": 1860, "h": 900, "title": "Inventory tiles — rarity fills the slot" },
+    "ConfigFunction.dc.html": { "x": 0, "y": 3460, "w": 820, "h": 720, "title": "Item configuration — Function group" },
+    "ConfigGroups.dc.html": { "x": 900, "y": 3460, "w": 1860, "h": 560, "title": "Item configuration — Overview, Visuals, Access" }
   },
-  "order": ["Main.dc.html", "SheetGM.dc.html", "ConfigFunction.dc.html", "ConfigGroups.dc.html", "Rarities.dc.html"],
+  "order": ["Main.dc.html", "SheetGM.dc.html", "ItemCard.dc.html", "SheetTiers.dc.html", "Rarities.dc.html", "ConfigFunction.dc.html", "ConfigGroups.dc.html"],
   "notes": {
-    "title": { "x": 0, "y": -260, "text": "M2 Items — for owner approval", "kind": "title1", "maxW": 1860 }
+    "title": { "x": 0, "y": -260, "text": "M2 Items — revision 2 for owner approval", "kind": "title1", "maxW": 2400 }
   },
   "designSystems": [
     { "title": "Buxa Framework", "namespace": "buxa", "artifact": "https://claude.ai/artifact/4yWk14eKYPJg1jKbAdAvu3", "version": null, "copiedAt": "2026-11-07T17:40:00Z" }

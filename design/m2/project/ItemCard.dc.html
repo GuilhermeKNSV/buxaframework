@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Item card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,400&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.sheet{position:relative;overflow:hidden;width:360px;box-sizing:border-box;font-family:Barlow,"Segoe UI",sans-serif;color:#d8dde8;
+  background:radial-gradient(120% 60% at 88% 0%,color-mix(in srgb,var(--c) 30%,transparent),transparent 62%),linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,#0d1220) 0%,#0b0f1a 52%,#080b13 100%);
+  border:1px solid color-mix(in srgb,var(--c) 60%,#46526f);box-shadow:0 12px 32px rgba(0,0,0,.6)}
+.body{position:relative;z-index:2;padding:18px 18px 0;display:flex;flex-direction:column;gap:10px}
+.head{position:relative;min-height:104px;padding-right:118px}
+.name{margin:0;font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:23px;line-height:25px;letter-spacing:.11em;text-transform:uppercase;color:var(--n);text-wrap:balance}
+.kind{margin-top:4px;font-size:15px;color:color-mix(in srgb,var(--n) 70%,#9aa3b5)}
+.art{position:absolute;right:-4px;top:-6px;width:118px;height:118px}
+.art::before{content:"";position:absolute;inset:6px;background:radial-gradient(circle at 50% 55%,color-mix(in srgb,var(--c) 42%,transparent),transparent 68%)}
+.art svg{position:absolute;inset:14px;width:90px;height:90px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7))}
+.art.framed{right:2px;top:0;width:104px;height:104px;background:#141b2d;outline:1px solid var(--c);outline-offset:-1px}
+.art.framed svg{inset:12px;width:80px;height:80px}
+.rule{position:relative;height:1px;margin:2px 0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 55%,#46526f) 18%,color-mix(in srgb,var(--c) 55%,#46526f) 82%,transparent)}
+.rule::after{content:"";position:absolute;left:50%;top:-3px;width:5px;height:5px;margin-left:-3px;transform:rotate(45deg);background:#0b0f1a;border:1px solid color-mix(in srgb,var(--c) 70%,#8b95a8)}
+.main{display:flex;align-items:baseline;gap:8px}
+.main b{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:26px;color:#f2f4f8}
+.main span{font-size:15px;color:#c9d1e0}
+.note{font-size:12px;color:#8b95a8;margin-top:-6px}
+.ln{display:flex;gap:9px;font-size:15px;line-height:21px;color:#c9d1e0}
+.ln i{flex:none;width:6px;height:6px;margin-top:8px;transform:rotate(45deg);border:1px solid #8b95a8;background:transparent}
+.ln b{color:#f2f4f8;font-weight:600}
+.ln em{font-style:normal;color:#7b8396;font-size:13px}
+.ln.lock{color:#8b95a8}.ln.lock i{border-color:#6b7488}
+.ln.hid{color:#6b7488;font-style:italic}.ln.hid i{border-style:dashed;border-color:#6b7488}
+.ln.star{color:color-mix(in srgb,var(--n) 55%,#f2e3c0)}
+.ln.star .st{flex:none;color:#d9b25a;font-size:14px;line-height:21px}
+.ln.star b{color:#fff3d6}
+.tag{flex:none;align-self:center;font:600 9px Barlow,sans-serif;letter-spacing:.08em;padding:1px 4px;border:1px solid #6b7488;color:#9aa3b5;font-style:normal}
+.tag.gm{border-color:#e2a336;color:#e2a336}
+.flavor{font-style:italic;font-size:14px;line-height:20px;color:#8e97a8}
+.charges{display:flex;align-items:center;gap:8px;font-size:13px;color:#9aa3b5}
+.pip{width:16px;height:7px;background:var(--c)}
+.pip.off{background:transparent;outline:1px solid #46526f;outline-offset:-1px}
+.foot{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#8b95a8;padding-bottom:12px}
+.req.bad{color:#f08a8d}
+.bar{position:relative;z-index:2;display:flex;gap:8px;align-items:center;padding:10px 18px;border-top:1px solid color-mix(in srgb,var(--c) 30%,#2a3450);background:rgba(5,7,12,.55)}
+.btn{height:30px;padding:0 16px;border:1px solid #46526f;background:#141b2d;color:#e6e9f0;font:500 13px Barlow,sans-serif}
+.btn.pri{background:#d9b25a;border-color:#d9b25a;color:#1a1406;font-weight:600}
+.btn:disabled{background:transparent;border-color:#2a3450;color:#6b7488}
+.why{font-size:12px;color:#9aa3b5}
+.ov{position:absolute;pointer-events:none;display:none;z-index:1}
+/* lower tiers */
+.t-junk{filter:saturate(.55)}
+.t-junk .scratch{display:block;inset:0;opacity:.35;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.04) 22px 23px)}
+.inner{inset:4px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.t-epic .inner,.t-legendary .inner,.t-relic .inner,.t-masterwork .inner,.t-divine .inner,.t-special .inner{display:block}
+.corners{inset:6px;--k:14px;background:linear-gradient(var(--c),var(--c)) 0 0/var(--k) 2px no-repeat,linear-gradient(var(--c),var(--c)) 0 0/2px var(--k) no-repeat,linear-gradient(var(--c),var(--c)) 100% 0/var(--k) 2px no-repeat,linear-gradient(var(--c),var(--c)) 100% 0/2px var(--k) no-repeat,linear-gradient(var(--c),var(--c)) 0 100%/var(--k) 2px no-repeat,linear-gradient(var(--c),var(--c)) 0 100%/2px var(--k) no-repeat,linear-gradient(var(--c),var(--c)) 100% 100%/var(--k) 2px no-repeat,linear-gradient(var(--c),var(--c)) 100% 100%/2px var(--k) no-repeat}
+.t-rare .corners{display:block;--k:10px;opacity:.8}
+.t-legendary .corners,.t-divine .corners{display:block;--k:22px}
+/* legendary: glint along the top edge + light sweep across the sheet */
+.glint{top:0;left:0;width:90px;height:2px;background:linear-gradient(90deg,transparent,#fff7da,transparent);animation:glint 4.5s ease-in-out infinite}
+.t-legendary .glint,.t-mythical .glint{display:block}
+.sweep{inset:-40%;background:linear-gradient(115deg,transparent 42%,color-mix(in srgb,var(--c) 22%,transparent) 50%,transparent 58%);animation:sweep 7s ease-in-out infinite}
+.t-legendary .sweep,.t-mythical .sweep,.t-divine .sweep{display:block}
+/* mythical: hue-cycling spectrum frame + twinkles */
+.spectrum{inset:0;padding:2px;background:conic-gradient(from 0deg,#ffca43,#fff3c4,#ff9f43,#ffe08a,#ffca43);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:hue 6s linear infinite}
+.t-mythical .spectrum{display:block}
+.tw{width:3px;height:3px;background:#fff6d0;box-shadow:0 0 6px 2px color-mix(in srgb,var(--c) 70%,transparent);animation:twinkle 3s ease-in-out infinite}
+.t-mythical .tw,.t-special .tw{display:block}
+/* relic: diamond ornaments + breathing edge glow */
+.dia{width:10px;height:10px;transform:rotate(45deg);background:var(--c);box-shadow:0 0 8px var(--c)}
+.t-relic .dia{display:block}
+.breath{inset:0;box-shadow:inset 0 0 28px color-mix(in srgb,var(--c) 40%,transparent);animation:pulse 3.2s ease-in-out infinite}
+.t-relic .breath,.t-special .breath{display:block}
+/* masterwork: rivets + rising embers */
+.rv{width:5px;height:5px;background:#f2b8bb;box-shadow:0 0 0 1px #5c1d21}
+.t-masterwork .rv{display:block}
+.t-masterwork{border-width:2px}
+.em{bottom:-6px;width:3px;height:3px;background:#ff9a6a;box-shadow:0 0 6px 2px rgba(255,90,40,.6);animation:rise 5s linear infinite}
+.t-masterwork .em{display:block}
+/* secret: void ground + drifting smoke */
+.t-secret{background:radial-gradient(120% 60% at 88% 0%,rgba(184,192,208,.10),transparent 62%),#07080b}
+.smoke{inset:-30%;opacity:.55;background:radial-gradient(closest-side at 30% 40%,rgba(184,192,208,.16),transparent),radial-gradient(closest-side at 70% 70%,rgba(184,192,208,.12),transparent);animation:drift 14s ease-in-out infinite alternate}
+.t-secret .smoke{display:block}
+.t-secret .name{animation:flicker 5s steps(1) infinite}
+/* divine: rays behind the art + top beam */
+.rays{right:-90px;top:-110px;width:330px;height:330px;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--c) 26%,transparent) 0 7deg,transparent 7deg 22deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%);animation:spin 22s linear infinite}
+.t-divine .rays{display:block}
+.beam{left:50%;top:0;width:60%;height:70%;transform:translateX(-50%);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 18%,transparent),transparent)}
+.t-divine .beam{display:block}
+/* special: double chromatic frame + heartbeat */
+.chroma{inset:3px;border:1px solid var(--c);box-shadow:-2px 0 0 rgba(120,221,255,.45),2px 0 0 rgba(255,202,67,.45);animation:beat 1.6s ease-in-out infinite}
+.t-special .chroma{display:block}
+.t-special .name{text-shadow:-1px 0 rgba(120,221,255,.6),1px 0 rgba(255,202,67,.6)}
+@keyframes glint{0%{transform:translateX(-100px)}60%,100%{transform:translateX(420px)}}
+@keyframes sweep{0%{transform:translateX(-60%)}60%,100%{transform:translateX(60%)}}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-520px);opacity:0}}
+@keyframes drift{from{transform:translate(-6%,-4%)}to{transform:translate(6%,5%)}}
+@keyframes flicker{0%,100%{opacity:1}46%{opacity:.55}48%{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes beat{0%,100%{opacity:.55}12%{opacity:1}24%{opacity:.6}36%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet *{animation:none!important}}
+</style>
+</helmet>
+<div class="sheet t-{{tier}}" style="--c: {{c}}; --n: {{n}}">
+  <div class="ov scratch"></div><div class="ov smoke"></div><div class="ov beam"></div><div class="ov rays"></div><div class="ov sweep"></div><div class="ov breath"></div>
+  <div class="ov em" style="left:12%;animation-delay:0s"></div><div class="ov em" style="left:31%;animation-delay:1.7s"></div><div class="ov em" style="left:54%;animation-delay:.8s"></div><div class="ov em" style="left:72%;animation-delay:2.6s"></div><div class="ov em" style="left:88%;animation-delay:3.9s"></div>
+  <div class="ov tw" style="left:22%;top:14%"></div><div class="ov tw" style="left:64%;top:36%;animation-delay:1.1s"></div><div class="ov tw" style="left:40%;top:72%;animation-delay:2s"></div>
+  <div class="ov inner"></div><div class="ov corners"></div><div class="ov spectrum"></div><div class="ov chroma"></div><div class="ov glint"></div>
+  <div class="ov dia" style="left:-5px;top:-5px"></div><div class="ov dia" style="right:-5px;top:-5px"></div><div class="ov dia" style="left:-5px;bottom:-5px"></div><div class="ov dia" style="right:-5px;bottom:-5px"></div>
+  <div class="ov rv" style="left:6px;top:6px"></div><div class="ov rv" style="right:6px;top:6px"></div><div class="ov rv" style="left:6px;bottom:6px"></div><div class="ov rv" style="right:6px;bottom:6px"></div><div class="ov rv" style="left:6px;top:50%"></div><div class="ov rv" style="right:6px;top:50%"></div>
+
+  <div class="body">
+    <div class="head">
+      <h2 class="name">{{name}}</h2>
+      <div class="kind">{{kind}}</div>
+      <div class="{{artClass}}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="{{n}}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="{{icon}}"></path></svg></div>
+    </div>
+    <div class="rule"></div>
+    <sc-if value="{{hasMain}}" hint-placeholder-val="{{true}}">
+      <div class="main"><b>{{mainValue}}</b><span>{{mainLabel}}</span></div>
+      <div class="note">{{mainNote}}</div>
+    </sc-if>
+    <sc-for list="{{lines}}" as="l" hint-placeholder-count="4">
+      <div class="{{l.cls}}">
+        <sc-if value="{{l.isStar}}" hint-placeholder-val="{{false}}"><span class="st">★</span></sc-if>
+        <sc-if value="{{l.isDot}}" hint-placeholder-val="{{true}}"><i></i></sc-if>
+        <span style="flex:1"><b>{{l.v}}</b> {{l.text}} <em>{{l.cond}}</em></span>
+        <sc-if value="{{l.tag}}" hint-placeholder-val="{{false}}"><span class="{{l.tagCls}}">{{l.tag}}</span></sc-if>
+      </div>
+    </sc-for>
+    <sc-if value="{{hasCharges}}" hint-placeholder-val="{{true}}">
+      <div class="rule"></div>
+      <div class="charges"><span style="display:flex;gap:3px"><sc-for list="{{pips}}" as="p" hint-placeholder-count="3"><span class="{{p.cls}}"></span></sc-for></span><b style="color:#e6e9f0">{{chargeText}}</b><span>{{chargeNote}}</span></div>
+    </sc-if>
+    <div class="rule"></div>
+    <div class="flavor">{{flavor}}</div>
+    <div class="foot"><span>{{meta}}</span><span class="{{reqCls}}">{{req}}</span></div>
+  </div>
+  <div class="bar">
+    <sc-if value="{{canUse}}" hint-placeholder-val="{{true}}"><button class="btn pri">Use</button><sc-if value="{{recharge}}" hint-placeholder-val="{{true}}"><button class="btn">{{recharge}}</button></sc-if></sc-if>
+    <sc-if value="{{cannotUse}}" hint-placeholder-val="{{false}}"><button class="btn" disabled>Use</button><span class="why">{{why}}</span></sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"item":{"editor":null},"framedArt":{"editor":"boolean","default":false},"$preview":{"width":360,"height":620}}'>
+const TIERS = {
+  junk:{c:'#59616d',n:'#a3a9b3',label:'Junk'}, common:{c:'#9098a6',n:'#c4cad4',label:'Common'}, uncommon:{c:'#55c86a',n:'#6fd683',label:'Uncommon'},
+  rare:{c:'#4d98f0',n:'#79b3f5',label:'Rare'}, epic:{c:'#9a68e8',n:'#bb98f3',label:'Epic'}, legendary:{c:'#f2ca43',n:'#f5d466',label:'Legendary'},
+  mythical:{c:'#ffca43',n:'#ffe08a',label:'Mythical'}, relic:{c:'#f060b8',n:'#f58bcb',label:'Relic'}, masterwork:{c:'#df4e56',n:'#ec7c82',label:'Masterwork'},
+  secret:{c:'#b8c0d0',n:'#c9d0dc',label:'Secret'}, divine:{c:'#78ddff',n:'#9ae6ff',label:'Divine'}, special:{c:'#ff202c',n:'#ff6a71',label:'Special'}
+};
+const SAMPLE = {
+  tier:'epic', name:"Stormcaller's Gauntlet", type:'Gauntlet',
+  icon:'M7 21v-6l-2-3V6a1.5 1.5 0 0 1 3 0v4M8 10V4a1.5 1.5 0 0 1 3 0v6M11 10V3.5a1.5 1.5 0 0 1 3 0V10M14 10V5a1.5 1.5 0 0 1 3 0v8l-2 4v4M12 13l-2 3h3l-2 3',
+  main:{value:'2d6 + 3', label:'Lightning Damage', note:'Rolled with advantage · 5–15 · adds your Dexterity'},
+  lines:[
+    {v:'+1', text:'Agility Modifier'},
+    {v:'+10%', text:'Maximum Mana', cond:'while carried'},
+    {kind:'lock', v:'+2', text:'Damage Reduction', tag:'LOCKED'},
+    {kind:'hid', text:'Unknown property'},
+    {kind:'star', text:'When you strike a wet target, arc lightning to one enemy within', v:'10 ft', cond:''}
+  ],
+  charges:{have:2, max:3, note:'· recharges every 3 of your turns'},
+  flavor:'"Forged in the eye of a dying storm. When you strike, the air smells of rain." — Ballad of Vesk',
+  meta:'Hands · 2×2 · 1.5 lb', req:'Requires Level 8', reqOk:true, recharge:'Recharge · 5 Mana', canUse:true
+};
+class Component extends DCLogic {
+  renderVals() {
+    const it = this.props.item ?? SAMPLE;
+    const t = TIERS[it.tier] ?? TIERS.junk;
+    const lines = (it.lines ?? []).map((l) => {
+      const kind = l.kind ?? 'stat';
+      return {
+        cls: kind === 'stat' ? 'ln' : `ln ${kind}`,
+        isStar: kind === 'star', isDot: kind !== 'star',
+        v: kind === 'hid' ? '' : (l.v ?? ''), text: l.text ?? '', cond: l.cond ?? '',
+        tag: l.tag ?? '', tagCls: l.tag === 'GM ONLY' ? 'tag gm' : 'tag'
+      };
+    });
+    const ch = it.charges;
+    return {
+      tier: it.tier, c: t.c, n: t.n, name: it.name, kind: `${t.label} ${it.type}`, icon: it.icon,
+      artClass: (this.props.framedArt ?? it.framedArt) ? 'art framed' : 'art',
+      hasMain: Boolean(it.main), mainValue: it.main?.value ?? '', mainLabel: it.main?.label ?? '', mainNote: it.main?.note ?? '',
+      lines,
+      hasCharges: Boolean(ch), pips: ch ? Array.from({length: ch.max}, (_, i) => ({cls: i < ch.have ? 'pip' : 'pip off'})) : [],
+      chargeText: ch ? `${ch.have} / ${ch.max}` : '', chargeNote: ch?.note ?? '',
+      flavor: it.flavor ?? '', meta: it.meta ?? '', req: it.req ?? '', reqCls: it.reqOk === false ? 'req bad' : 'req',
+      canUse: it.canUse !== false, cannotUse: it.canUse === false, why: it.why ?? '', recharge: it.recharge ?? ''
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>All tiers as item sheets</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,400&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>body{margin:0;background:#1d2027}</style>
+</helmet>
+<div style="width:2400px;height:1440px;box-sizing:border-box;padding:30px;display:flex;flex-direction:column;gap:16px;font-family:Barlow,sans-serif;color:#c9d1e0">
+  <div style="font-size:14px;max-width:1400px">The rarity colors the whole sheet: ground tint, frame, title, dividers and art glow. Junk to Epic are static and grow richer step by step. From Legendary up, every tier adds its own sheet-wide effect: Legendary a light sweep and corner frame; Mythical a cycling spectrum frame and sparkles; Relic diamond corners and a breathing edge; Masterwork rivets and rising embers; Secret drifting smoke and a flickering title; Divine turning rays and a light beam; Special a chromatic double frame on a heartbeat. Reduced motion freezes each one on a still frame.</div>
+  <div style="display:grid;grid-template-columns:repeat(6,360px);gap:36px;align-items:start">
+    <sc-for list="{{items}}" as="it" hint-placeholder-count="12">
+      <dc-import name="ItemCard" item="{{it}}" hint-size="360px,600px"></dc-import>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2400,"height":1440}}'>
+const I = {
+  nail:'M5 19 19 5M8 5h11v11', rope:'M6 20c6 0 12-4 12-10a4 4 0 0 0-8 0c0 3 2 4 4 4', flask:'M9 3h6M10 3v5l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3',
+  dagger:'M14 3 21 10l-9 9-2-2 3-3-4-4-3 3-2-2z', fist:'M7 21v-6l-2-3V6a1.5 1.5 0 0 1 3 0v4M8 10V4a1.5 1.5 0 0 1 3 0v6M11 10V3.5a1.5 1.5 0 0 1 3 0V10M14 10V5a1.5 1.5 0 0 1 3 0v8l-2 4v4',
+  crown:'M3 18h18l-1-10-4.5 4L12 5l-3.5 7L4 8zM3 21h18', prism:'M12 2 4 7v10l8 5 8-5V7zM12 7v10M7 9.5l10 5M17 9.5l-10 5', cross:'M12 3v18M6 9h12M9 21h6',
+  hammer:'M4 20 14 10M14 4l6 6-4 4-6-6z', vial:'M9 3h6M10 3v4l-4 7a5 5 0 0 0 4 7h4a5 5 0 0 0 4-7l-4-7V3', halo:'M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 13v8M8 17h8', heart:'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z'
+};
+const ITEMS = [
+  { tier:'junk', name:'Bent Nail', type:'Scrap', icon:I.nail, lines:[{v:'1', text:'Copper when sold'}], flavor:'"Someone pulled this out of a coffin lid. Nobody asked why."', meta:'Junk · 1×1 · 0.1 lb', req:'' },
+  { tier:'common', name:'Rope', type:'Gear', icon:I.rope, main:{value:'50 ft', label:'Hempen Rope', note:'Holds up to 300 lb'}, lines:[{v:'DC 17', text:'to break'}], flavor:'"Every adventure starts with someone saying: did anyone bring rope?"', meta:'Gear · 1×2 · 10 lb', req:'' },
+  { tier:'uncommon', name:'Herbal Draught', type:'Potion', icon:I.flask, main:{value:'2d4 + 2', label:'Healing', note:'On use · one dose'}, lines:[{v:'+1', text:'Constitution saves', cond:'for 1 minute'}], flavor:'"Tastes like a meadow after rain, if the meadow were angry."', meta:'Consumable · 1×1 · 0.5 lb', req:'' },
+  { tier:'rare', name:'Moonsteel Dagger', type:'Dagger', icon:I.dagger, main:{value:'1d4 + 1', label:'Piercing Damage', note:'Finesse · light · thrown 20/60'}, lines:[{v:'+1', text:'to hit'}, {v:'+5', text:'Initiative', cond:'while equipped'}], flavor:'"Cold even in the forge. The smith never worked metal again."', meta:'Main hand · 1×2 · 1 lb', req:'Requires Level 4' },
+  { tier:'epic', name:"Stormcaller's Gauntlet", type:'Gauntlet', icon:I.fist, main:{value:'2d6 + 3', label:'Lightning Damage', note:'Rolled with advantage · 5–15'}, lines:[{v:'+1', text:'Agility Modifier'}, {v:'+10%', text:'Maximum Mana', cond:'while carried'}, {kind:'star', text:'Strikes against wet targets arc to one more enemy'}], flavor:'"Forged in the eye of a dying storm."', meta:'Hands · 2×2 · 1.5 lb', req:'Requires Level 8' },
+  { tier:'legendary', name:'Crown of Ash', type:'Circlet', icon:I.crown, main:{value:'14', label:'Armor Class', note:'Light armor'}, lines:[{v:'+2', text:'Wisdom'}, {v:'+15%', text:'Fire Resistance'}, {kind:'star', text:'Once per rest, rise from 0 HP with', v:'1d10 + 5'}], flavor:'"Warm to the touch, though it was pulled from a cold hearth."', meta:'Head · 2×2 · 2 lb', req:'Requires Level 14' },
+  { tier:'mythical', name:'Aegis Prism', type:'Relic Shield', icon:I.prism, main:{value:'+3', label:'Armor Class', note:'Off hand · shield'}, lines:[{v:'+25%', text:'Maximum Health'}, {v:'+2', text:'Constitution Modifier'}, {kind:'star', text:'Reflect the next spell aimed at you back at its caster'}], charges:{have:2,max:2,note:'· recharges at dawn'}, flavor:'"Light bends around it the way water bends around stone."', meta:'Off hand · 2×3 · 6 lb', req:'Requires Level 16' },
+  { tier:'relic', name:"Saint's Reliquary", type:'Holy Symbol', icon:I.cross, main:{value:'+2', label:'Spell Attack', note:'Spellcasting focus'}, lines:[{v:'+1', text:'Spell Save DC'}, {v:'+20%', text:'Healing Done'}, {kind:'star', text:'Undead within 10 ft have disadvantage on attacks'}], flavor:'"The bone inside hums when the dead are near."', meta:'Neck · 1×2 · 1 lb', req:'Requires Level 12' },
+  { tier:'masterwork', name:"Forgemaster's Hammer", type:'Warhammer', icon:I.hammer, main:{value:'1d8 + 4', label:'Bludgeoning Damage', note:'Versatile 1d10'}, lines:[{v:'+2', text:'to hit'}, {v:'+1d6', text:'Fire Damage', cond:'on critical hits'}, {kind:'star', text:'Repairs one broken item per long rest'}], flavor:'"Each strike rings like the first blow on a new anvil."', meta:'Main hand · 2×3 · 8 lb', req:'Requires Level 10' },
+  { tier:'secret', name:'Unmarked Vial', type:'Curiosity', icon:I.vial, lines:[{kind:'hid', text:'Unknown property'}, {kind:'hid', text:'Unknown property'}, {kind:'lock', v:'?', text:'Effect on the drinker', tag:'LOCKED'}], flavor:'"The liquid inside moves before you tilt it."', meta:'Curiosity · 1×1 · 0.5 lb', req:'' },
+  { tier:'divine', name:'Halo of Dawn', type:'Circlet', icon:I.halo, main:{value:'+4', label:'Armor Class', note:'Head slot'}, lines:[{v:'+3', text:'Charisma'}, {v:'Immune', text:'to fear'}, {kind:'star', text:'At dawn, allies within 30 ft regain', v:'2d8', cond:'Hit Points'}], flavor:'"It was never made. It was granted."', meta:'Head · 2×2 · 0 lb', req:'Requires Level 18' },
+  { tier:'special', name:'Heart of the Wyrm', type:'Artifact', icon:I.heart, main:{value:'+6', label:'Strength', note:'Cannot be unequipped while cursed'}, lines:[{v:'+50%', text:'Maximum Health'}, {v:'Resist', text:'all damage types'}, {kind:'star', text:'Breathe fire for', v:'10d6', cond:'once per day'}], flavor:'"It still beats. It is still angry."', meta:'Chest · 2×2 · 12 lb', req:'Requires Level 20' }
+];
+class Component extends DCLogic {
+  renderVals() {
+    return { items: ITEMS.map((it) => ({ canUse: true, recharge: '', ...it })) };
+  }
+}
+</script>
+</body>
+</html>
