@@ -1,0 +1,22 @@
+# Data model (Phase 2 draft — conceptual; exact fields fixed per milestone)
+
+All keys under `flags.buxaframework.*` / settings `buxaframework.*`. Every object: `{ schemaVersion, rev, ... }`. Unknown/missing version → ignored, never interpreted (ADR 0001). Reads never write.
+
+| Where | Key | Holds | Written by | Milestone |
+|---|---|---|---|---|
+| Item | `item` | rules: dice, resources, uses/recharge (+turn rule), increases, discovery state, rarity id, stack key, equip grants, storage grants (compartments, masks, modes), shape, visuals, effect templates | GM / owner via gateway | M2 |
+| Actor | `progression` | ledger events: level changes, spends, rebirth claims (+ enabling bonus) | owner (spends), GM (levels) | M3 |
+| Actor | `inventory` | board mode; placements by item id: container ref, cell, rotation | owner via gateway | M4 |
+| Actor | `equipment` | layout id, slot assignments, active loadout per slot, unlocked slots | owner | M5 |
+| Actor | `npc` | sheet mode, GM overrides, drop table, death state | GM only (UI + GM-side guard) | M7 |
+| User | `hotbar` | per actor uuid: tabs → (row, col) → item reference | that user | M8 |
+| Scene | `loot` | piles by id: position, artwork, contents snapshot, container info | active GM only | M9 |
+| ActiveEffect | `effect` | template id, tick formula, turn rule, remaining ticks, source item | active GM | M2 / M10 |
+| World setting | `config.<domain>` (progression, inventory, equipment, hotbar, scene, directories, addons) | small per-domain config | GM | M1+ |
+| World setting | `journal` | transaction "needs review" entries (bounded) | active GM | M1 |
+| Client setting | `ui.*`, `debug` | per-device prefs | that client | M1 |
+| Secret store | per ADR 0010 | hidden / GM-only item data | GM | M1 spike, M2 |
+
+UI state (active tab, scroll) is client-side, never stored on documents.
+
+Native dnd5e fields we write (gateway only): `system.uses.spent`, `system.quantity`, `system.equipped`, `system.container`, ActiveEffects. Never `system.uses.value`.

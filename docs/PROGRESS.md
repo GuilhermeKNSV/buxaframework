@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** Phase 1 gate — 11 specs in `docs/spec/` + answers 1–18. Waiting for owner approval to start Phase 2.
+**Current:** Phase 2 — ARCHITECTURE, ADRs 0004-0014, DATA_MODEL, MILESTONES, KNOWN_PITFALLS, API notes drafted. Next: Buxa design system in Claude Design, then gate.
 
 ## Phase 0 answers (owner, 2026-11-07)
 - Test world: a **new world named `v2`** (owner creates it; Claude does not enter the admin password).

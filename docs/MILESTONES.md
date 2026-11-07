@@ -1,0 +1,19 @@
+# Milestone plan (Phase 2 draft)
+
+Every UI milestone starts with a Claude Design pass + owner approval. Each ends with: tests green, `npm run check` green, owner in-Foundry checklist, commit + tag, STOP. Size = rough cost (S ≈ 1 session, M ≈ 2–3, L ≈ 4+).
+
+| # | Milestone | Acceptance (summary) | Size |
+|---|---|---|---|
+| M0 | Bootstrap: manifest V14, junction into Data/modules, hot reload, lint/format, vitest, arch-check, i18n + token skeletons, empty sheets registered, self-test macro | Loads in `v2` world with 0 console errors; registration smoke test passes; owner confirms | S |
+| M1 | Foundation: settings registry, write gateway, rev checks, authority socket, transactions + journal, lifecycle, event bus, logger/safe mode, AppV2 base (parts, tab restore), component kit v1, **secrecy spike** | Gateway tests (no-op skip, serialization, stale rev, rollback); leak test; secrecy spike result with a player login; owner sees base window styled | M |
+| M2 | Items: rules, dice/increase math, uses/recharge, discovery + secrecy, 12 rarities with bespoke visuals, effect template definitions, item sheet + config UI | Math tests incl. no double counting; tab switch keeps inputs; first-paint rarity test | L |
+| M3 | Actor & progression: ledger, attributes/proficiencies/resources, conditional rebirth, level-up/rebirth FX, player sheet shell | Property tests: no free points across level / config / bonus sequences; additive input | M |
+| M4 | Inventory engine + boards: geometry, simple/complex, pointer controller, ghost, rotate, stacking, sort | Fuzz/property tests; ghost == saved; drag perf budget; no red flash on pickup | L |
+| M5 | Equipment: slots, layouts, multi-loadouts, unlocks, bonus cells, equipped effects | Equip round trips never lose items | M |
+| M6 | External storage: pouches, masks, per-compartment mode, shape restore, cycle guard, dnd5e container alignment | 4 mode combos × rotation × overflow × stacking | M |
+| M7 | NPC sheets: Quick/Visual, settings, GM overrides via roll fields, level rewards | Overrides change real rolls; GM-only guarded | M |
+| M8 | Hotbar + token HUD | Rapid-click race tests; reduced motion; missing refs handled | M |
+| M9 | Scene items & FX: loot on Scene, GM transfers, nameplate, beam, editor, trashcan, Sequencer adapter | Zoom/pan anchoring; authority tests; no leaks on scene change; works without Sequencer | L |
+| M10 | Combat, death & effect runtime: encounters on native Combat, KILL, drops, per-turn ticks, combat recharge, Combat Tracker Dock | Exactly-once loot; tick-rule tests; no GM → refused | M |
+| M11 | Directories & tools (full custom replacement), module config + Addons panel | No lost/misfiled documents; safe-mode fallback to native | L |
+| M12 | Release: a11y/perf pass, docs, release ZIP, install guide | Clean install in a fresh world | S |
