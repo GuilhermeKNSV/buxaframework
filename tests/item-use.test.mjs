@@ -1,0 +1,122 @@
+import { describe, it, expect, vi } from "vitest";
+import { createWriteGateway } from "../src/services/write-gateway.mjs";
+import { createItemUse } from "../src/services/item-use.mjs";
+import { chargeState, exhaustOutcome, recharge } from "../src/core/items/uses.mjs";
+import { defaultItemRules, validateItemRules } from "../src/core/items/rules.mjs";
+import { makeDoc, silentLogger, ForcedDeletion } from "./stubs.mjs";
+
+const M = "buxaframework";
+const dice = { id: "d1", name: "Hit", label: "Damage", mode: "fixed", count: 2, faces: 6, modifier: { kind: "none" }, bonus: 1, rollMode: "normal" };
+const rulesWith = (uses, extra = {}) => ({ ...defaultItemRules(), dice: [dice], uses, ...extra });
+const usage = (used, rev = used) => ({ flags: { [M]: { usage: { schemaVersion: 1, used, rev } } } });
+
+const setup = ({ source = {}, roll, postChat, uuid = "Actor.a.Item.i" } = {}) => {
+  const logger = silentLogger();
+  const gateway = createWriteGateway({ moduleId: M, deleteOperator: () => new ForcedDeletion(), logger });
+  const doc = makeDoc({ system: { quantity: 1 }, ...source }, { uuid });
+  doc.isOwner = true;
+  const deleteItem = vi.fn(async () => {});
+  const uses = createItemUse({
+    gateway,
+    roll: roll ?? (async (formula) => ({ total: 8, formula })),
+    postChat: postChat ?? (async () => {}),
+    deleteItem,
+    logger
+  });
+  return { doc, uses, deleteItem, logger, gateway };
+};
+const used = (doc) => doc._source.flags?.[M]?.usage?.used ?? 0;
+
+describe("charges (pure)", () => {
+  it("remaining never goes below zero; lowering max counts as exhausted", () => {
+    expect(chargeState(rulesWith({ max: 2, onExhaust: "disable" }), { schemaVersion: 1, used: 5 })).toMatchObject({ remaining: 0, exhausted: true });
+  });
+  it("recharge fails when already full", () => {
+    expect(recharge(rulesWith({ max: 2, onExhaust: "disable" }), undefined)).toEqual({ ok: false, reason: "full" });
+  });
+  it("destroy/transform are blocked while the item holds contents", () => {
+    const r = rulesWith({ max: 1, onExhaust: "destroy" });
+    expect(exhaustOutcome(r, { schemaVersion: 1, used: 1 }, { holdsContents: true })).toEqual({ action: "disable", blocked: "holds-contents" });
+  });
+  it("validates recharge options and the transform target", () => {
+    const errors = validateItemRules(rulesWith({ max: 1, onExhaust: "transform", recharge: { turns: { every: 0, rule: "own" } } }));
+    expect(errors).toContain("uses.transformTo: pick the item it turns into");
+    expect(errors).toContain("uses.recharge.turns.every: 1 to 100 turns");
+  });
+});
+
+describe("use pipeline", () => {
+  it("one use spends exactly one charge, rolls, and posts", async () => {
+    const postChat = vi.fn(async () => {});
+    const { doc, uses } = setup({ postChat });
+    const res = await uses.use(doc, rulesWith({ max: 3, onExhaust: "disable" }));
+    expect(res).toMatchObject({ ok: true, result: { formula: "2d6+1" } });
+    expect(used(doc)).toBe(1);
+    expect(postChat).toHaveBeenCalledOnce();
+  });
+
+  it("a double click counts once", async () => {
+    const { doc, uses } = setup();
+    const rules = rulesWith({ max: 3, onExhaust: "disable" });
+    const [a, b] = await Promise.all([uses.use(doc, rules), uses.use(doc, rules)]);
+    expect([a.ok, b.ok].sort()).toEqual([false, true]);
+    expect([a.reason, b.reason]).toContain("already-using");
+    expect(used(doc)).toBe(1);
+  });
+
+  it("exhausted items refuse with a reason and write nothing", async () => {
+    const { doc, uses } = setup({ source: usage(2) });
+    const res = await uses.use(doc, rulesWith({ max: 2, onExhaust: "disable" }));
+    expect(res).toEqual({ ok: false, reason: "exhausted" });
+    expect(doc.writes).toHaveLength(0);
+  });
+
+  it("a failed roll gives the charge back", async () => {
+    const { doc, uses } = setup({ roll: async () => { throw new Error("bad formula"); } });
+    const res = await uses.use(doc, rulesWith({ max: 3, onExhaust: "disable" }));
+    expect(res).toEqual({ ok: false, reason: "roll-failed" });
+    expect(used(doc)).toBe(0);
+  });
+
+  it("a failed chat post only warns; the use still counts (R22)", async () => {
+    const { doc, uses, logger } = setup({ postChat: async () => { throw new Error("chat down"); } });
+    const res = await uses.use(doc, rulesWith({ max: 3, onExhaust: "disable" }));
+    expect(res.ok).toBe(true);
+    expect(used(doc)).toBe(1);
+    expect(logger.calls.warn).toHaveLength(1);
+  });
+
+  it("advantage rolls the dice twice and keeps the higher", async () => {
+    const { doc, uses } = setup();
+    const res = await uses.use(doc, rulesWith(null, { dice: [{ ...dice, rollMode: "advantage" }] }));
+    expect(res.result.formula).toBe("{2d6+1,2d6+1}kh");
+  });
+
+  it("destroy on empty: a stack loses one and resets charges; the last one is deleted", async () => {
+    const stack = setup({ source: { system: { quantity: 3 }, ...usage(0) } });
+    await stack.uses.use(stack.doc, rulesWith({ max: 1, onExhaust: "destroy" }));
+    expect(stack.doc._source.system.quantity).toBe(2);
+    expect(used(stack.doc)).toBe(0);
+
+    const single = setup({ source: { system: { quantity: 1 } } });
+    await single.uses.use(single.doc, rulesWith({ max: 1, onExhaust: "destroy" }));
+    expect(single.deleteItem).toHaveBeenCalledOnce();
+  });
+
+  it("an item changed by someone else between read and write is re-read before spending", async () => {
+    const { doc, uses } = setup({ source: usage(0, 0) });
+    const rules = rulesWith({ max: 1, onExhaust: "disable" });
+    // Another client spends the only charge first.
+    doc._source.flags[M].usage = { schemaVersion: 1, used: 1, rev: 1 };
+    const res = await uses.use(doc, rules);
+    expect(res).toEqual({ ok: false, reason: "exhausted" });
+  });
+
+  it("recharge refills and refuses when full", async () => {
+    const { doc, uses } = setup({ source: usage(2) });
+    const rules = rulesWith({ max: 2, onExhaust: "disable" });
+    expect(await uses.recharge(doc, rules)).toEqual({ ok: true });
+    expect(used(doc)).toBe(0);
+    expect(await uses.recharge(doc, rules)).toEqual({ ok: false, reason: "full" });
+  });
+});

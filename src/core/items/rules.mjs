@@ -119,6 +119,17 @@ export function validateItemRules(rules) {
     else {
       if (!(isInt(u.max) && u.max >= 1 && u.max <= LIMITS.maxUses)) err("uses.max", `1 to ${LIMITS.maxUses}`);
       if (!["disable", "destroy", "transform"].includes(u.onExhaust)) err("uses.onExhaust", "disable, destroy or transform");
+      if (u.onExhaust === "transform" && !(typeof u.transformTo === "string" && u.transformTo)) err("uses.transformTo", "pick the item it turns into");
+      const r = u.recharge ?? {};
+      if (!isPlainObject(r)) err("uses.recharge", "object");
+      else {
+        if (r.button !== undefined && typeof r.button !== "boolean") err("uses.recharge.button", "on or off");
+        if (r.turns !== undefined && r.turns !== null) {
+          if (!isPlainObject(r.turns) || !(isInt(r.turns.every) && r.turns.every >= 1 && r.turns.every <= 100)) err("uses.recharge.turns.every", "1 to 100 turns");
+          else if (!["own", "any"].includes(r.turns.rule)) err("uses.recharge.turns.rule", "the owner's own turns or every turn");
+        }
+        if (r.rest !== undefined && !["none", "short", "long"].includes(r.rest)) err("uses.recharge.rest", "none, short or long rest");
+      }
     }
   }
   return errors;
