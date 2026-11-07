@@ -1,11 +1,13 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { prepareItemSheetContext } from "./item-sheet-context.mjs";
+import { readVersioned } from "../../core/versioned.mjs";
+import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mjs";
 
 /**
  * Builds the sheet classes from Foundry's application namespace (passed in, so nothing
  * touches Foundry globals at import time). `env` supplies game/CONFIG access for context.
  */
-export function createSheetClasses({ api, sheets }, BuxaAppMixin, env, { openItemConfig } = {}) {
+export function createSheetClasses({ api, sheets }, BuxaAppMixin, env, { openItemConfig, itemUse } = {}) {
   const { HandlebarsApplicationMixin } = api;
 
   class BuxaActorSheet extends BuxaAppMixin(HandlebarsApplicationMixin(sheets.ActorSheetV2)) {
@@ -18,12 +20,41 @@ export function createSheetClasses({ api, sheets }, BuxaAppMixin, env, { openIte
       classes: ["bxf", "bxf-item-sheet"],
       position: { width: 380, height: 660 },
       window: { resizable: true },
-      actions: { bxfConfigure: BuxaItemSheet.#configure }
+      actions: { bxfConfigure: BuxaItemSheet.#configure, bxfUse: BuxaItemSheet.#use, bxfRecharge: BuxaItemSheet.#recharge }
     };
     static PARTS = { body: { template: `${TEMPLATE_ROOT}/item-sheet.hbs` } };
 
     static #configure() {
       openItemConfig?.(this.document);
+    }
+
+    /** Valid rules of this item, or null (damaged/legacy rules are never used). */
+    #rules() {
+      const read = readVersioned(this.document._source.flags?.[MODULE_ID]?.item, [ITEM_RULES_VERSION]);
+      return read.ok && validateItemRules(read.value).length === 0 ? read.value : null;
+    }
+
+    #stats() {
+      const actor = this.document.actor;
+      if (!actor) return null;
+      const attributes = Object.fromEntries(Object.entries(actor.system.abilities ?? {}).map(([k, a]) => [k, { value: a.value, mod: a.mod }]));
+      return { attributes, proficiencies: {} };
+    }
+
+    #explain(res) {
+      if (!res.ok && res.reason) env.ui.notifications.warn(env.game.i18n.localize(`BUXA.Item.Why.${res.reason}`));
+    }
+
+    static async #use() {
+      const rules = this.#rules();
+      if (!rules || !itemUse) return;
+      this.#explain(await itemUse.use(this.document, rules, { stats: this.#stats() }));
+    }
+
+    static async #recharge() {
+      const rules = this.#rules();
+      if (!rules || !itemUse) return;
+      this.#explain(await itemUse.recharge(this.document, rules));
     }
 
     /** GM only: a visible Configure button in the title bar (and the same entry in the ⋮ menu). */
@@ -67,6 +98,8 @@ export function createSheetClasses({ api, sheets }, BuxaAppMixin, env, { openIte
             typeName: game.i18n.localize(CONFIG.Item.typeLabels?.[item.type] ?? item.type),
             weight: typeof weight === "number" ? weight : null,
             flagRules: item._source.flags?.[MODULE_ID]?.item,
+            usageFlag: item._source.flags?.[MODULE_ID]?.usage,
+            owned: item.isOwner,
             actor: actor ? { abilities, level: actor.system.details?.level ?? null } : null
           },
           isGM: game.user.isGM,

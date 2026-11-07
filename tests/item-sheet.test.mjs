@@ -65,3 +65,26 @@ describe("item sheet context", () => {
     expect(c.mainNote).toBe("Rolled with advantage · Range 5–15");
   });
 });
+
+describe("charges on the sheet", () => {
+  const owned = { abilities: { dex: { value: 16, mod: 3 } }, level: 9 };
+  const sheet = (usageFlag, over = {}) => ctx(sampleRules(SAMPLES[4]), { item: { actor: owned, usageFlag, owned: true, ...over } });
+
+  it("shows pips, the count and the recharge note", () => {
+    const c = sheet({ schemaVersion: 1, used: 1 });
+    expect(c.charges.text).toBe("2 / 3");
+    expect(c.charges.pips.map((p) => p.on)).toEqual([true, true, false]);
+    expect(c.charges.note).toBe("Recharges every 3 of your turns");
+  });
+
+  it("offers Use and Recharge only when they apply (R54)", () => {
+    expect(sheet(undefined).actions).toMatchObject({ show: true, canUse: true, showRecharge: false });
+    expect(sheet({ schemaVersion: 1, used: 1 }).actions.showRecharge).toBe(true);
+    expect(sheet({ schemaVersion: 1, used: 3 }).actions).toMatchObject({ canUse: false, why: "No charges left." });
+  });
+
+  it("world items and items you do not own show no actions", () => {
+    expect(ctx(sampleRules(SAMPLES[4])).actions.show).toBe(false);
+    expect(sheet(undefined, { owned: false }).actions.show).toBe(false);
+  });
+});

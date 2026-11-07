@@ -133,7 +133,7 @@ const FIELD_KEYS = {
  * item header, nav badges, per-row summaries, the first problem in plain words and a live
  * preview of what players see for each line. Builds on prepareItemConfigContext.
  */
-export function prepareItemConfigView({ img, ...args }) {
+export function prepareItemConfigView({ img, transformChoices = [], ...args }) {
   const base = prepareItemConfigContext(args);
   const L = args.localize;
   const draft = args.draft;
@@ -186,6 +186,23 @@ export function prepareItemConfigView({ img, ...args }) {
     else firstProblem = fieldLabel;
   }
 
+  const u = draft.uses;
+  const turns = u?.recharge?.turns ?? null;
+  const exhaustValues = ["disable", "destroy", "transform"];
+  const charges = {
+    limited: Boolean(u),
+    max: u?.max ?? 1,
+    onExhaust: exhaustValues.map((v) => ({ value: v, label: L(`BUXA.Config.OnExhaust.${v}`), selected: (u?.onExhaust ?? "disable") === v })),
+    isTransform: u?.onExhaust === "transform",
+    transformTo: [{ value: "", label: L("BUXA.Config.PickItem"), selected: !u?.transformTo }, ...transformChoices.map((c) => ({ ...c, selected: c.value === u?.transformTo }))],
+    button: u?.recharge?.button === true,
+    turnsOn: Boolean(turns),
+    turnsEvery: turns?.every ?? 3,
+    turnsRule: ["own", "any"].map((v) => ({ value: v, label: L(`BUXA.Config.TurnRule.${v}`), selected: (turns?.rule ?? "own") === v })),
+    rest: ["none", "short", "long"].map((v) => ({ value: v, label: L(`BUXA.Config.Rest.${v}`), selected: (u?.recharge?.rest ?? "none") === v })),
+    err: { max: args.errors?.["uses.max"] ?? "", transformTo: args.errors?.["uses.transformTo"] ?? "", every: args.errors?.["uses.recharge.turns.every"] ?? "" }
+  };
+
   const secretCount = [...draft.increases, ...draft.effects].filter((e) => e.discovery === "hidden" || e.discovery === "gmOnly").length;
   const rarity = sel(base.rarities);
   return {
@@ -200,6 +217,8 @@ export function prepareItemConfigView({ img, ...args }) {
       function: base.groupErrors.function ? null : String(draft.dice.length + draft.increases.length + draft.effects.length),
       access: base.groupErrors.access ? null : secretCount ? L("BUXA.Config.SecretCount").replace("{n}", secretCount) : null
     },
-    counts: { dice: draft.dice.length, bonuses: draft.increases.length, effects: draft.effects.length }
+    counts: { dice: draft.dice.length, bonuses: draft.increases.length, effects: draft.effects.length },
+    charges,
+    chargesError: Object.keys(args.errors ?? {}).some((k) => k.startsWith("uses"))
   };
 }

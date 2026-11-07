@@ -213,3 +213,8 @@ Status: VERIFIED (client/common source).
 3. Q5: no-op updates are dropped client-side; use `_del`/`_replace`, not `-=`/`==`; flags default to last-writer-wins.
 4. Q7: no hard document/flag cap (socket 100 MB), but all data rides in the login payload and is broadcast to everyone.
 5. Q3/Q6: world settings are GM-write by default; route player-initiated shared writes through `game.users.activeGM` over a `module.<id>` socket.
+
+## Dice and chat (verified 2026-11-07, client/dice/roll.mjs:274,927; client/documents/chat-message.mjs:231)
+- `new foundry.dice.Roll(formula)`; `await roll.evaluate()`; `await roll.toMessage({ speaker, flavor })`.
+- `ChatMessage.implementation.getSpeaker({ actor })`.
+- Dice pools work: `{2d6+1,2d6+1}kh` keeps the higher total.

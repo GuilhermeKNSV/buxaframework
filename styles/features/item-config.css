@@ -59,6 +59,8 @@
   .bxf .bxf-grow { flex: 1; min-width: 0; }
   .bxf .bxf-trow { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--bxf-line); }
   .bxf .bxf-card2 > .bxf-trow:first-child { border-top: none; }
+  .bxf .bxf-trow--stack { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .bxf .bxf-later-tag { flex: none; padding: 2px 6px; border: 1px solid var(--bxf-line-strong); color: var(--bxf-metal); font: 600 10px var(--bxf-font-sans); letter-spacing: 0.06em; text-transform: uppercase; }
   .bxf .bxf-trow--flat { padding: 0; border-top: none; }
   .bxf .bxf-trow__text { flex: 1; min-width: 0; font-size: 13px; }
   .bxf .bxf-trow__title { font: 600 14px var(--bxf-font-sans); color: var(--bxf-text-strong); }

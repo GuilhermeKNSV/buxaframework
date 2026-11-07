@@ -2,6 +2,7 @@ import { readVersioned } from "../../core/versioned.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { ITEM_RULES_VERSION, defaultItemRules, validateItemRules } from "../../core/items/rules.mjs";
 import { buildItemView } from "../../core/items/view.mjs";
+import { chargeState } from "../../core/items/uses.mjs";
 
 /**
  * Turns an item document's plain data into the item sheet's template context.
@@ -60,8 +61,31 @@ export function prepareItemSheetContext({ item, isGM, framedArt, showRanges = tr
     metaParts.push(format(display.weightUnit === "kg" ? "BUXA.Item.WeightKg" : "BUXA.Item.Weight", { weight: item.weight }));
   }
 
+  // Charges and actions (spec R19–R26, R54): only actions that apply are offered.
+  const charges = chargeState(rules, item.usageFlag);
+  const usable = Boolean(item.actor) && item.owned !== false;
+  const rc = rules.uses?.recharge ?? {};
+  let rechargeNote = "";
+  if (rc.turns) rechargeNote = format(rc.turns.rule === "any" ? "BUXA.Item.RechargeEveryAny" : "BUXA.Item.RechargeEvery", { n: rc.turns.every });
+  else if (rc.rest === "short") rechargeNote = localize("BUXA.Item.RechargeShort");
+  else if (rc.rest === "long") rechargeNote = localize("BUXA.Item.RechargeLong");
+  const chargesView = charges.limited ? {
+    pips: Array.from({ length: Math.min(charges.max, 20) }, (_, i) => ({ on: i < charges.remaining })),
+    text: `${charges.remaining} / ${charges.max}`,
+    exhausted: charges.exhausted,
+    note: rechargeNote
+  } : null;
+  const actions = {
+    show: usable,
+    canUse: usable && !charges.exhausted,
+    showRecharge: usable && charges.limited && rc.button === true && charges.used > 0,
+    why: usable && charges.exhausted ? localize("BUXA.Item.NoCharges") : ""
+  };
+
   return {
     view,
+    charges: chargesView,
+    actions,
     name: item.name,
     img: item.img,
     framedArt: Boolean(framedArt),

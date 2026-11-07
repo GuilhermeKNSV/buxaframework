@@ -13,17 +13,19 @@ const foundryPublic = "D:/Foundry/Foundry Virtual Tabletop/resources/app/public/
 const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
 const localize = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
 const format = (key, data) => localize(key).replace(/\{(\w+)\}/g, (_, k) => data[k]);
+Handlebars.registerHelper("localize", localize);
 const template = Handlebars.compile(readFileSync(`${root}templates/item-sheet.hbs`, "utf8"));
 const abilities = { dex: { value: 16, mod: 3 }, str: { value: 18, mod: 4 } };
+const usage = { "Stormcaller's Gauntlet": { schemaVersion: 1, used: 1 }, "Aegis Prism": { schemaVersion: 1, used: 2 } };
 const labels = { str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intelligence", wis: "Wisdom", cha: "Charisma" };
 
 const cards = SAMPLES.map((s, i) => {
   const context = prepareItemSheetContext({
-    item: { name: s.name, img: pathToFileURL(foundryPublic + s.img).href, typeName: "Loot", weight: 1, flagRules: sampleRules(s), actor: { abilities, level: 12 } },
+    item: { name: s.name, img: pathToFileURL(foundryPublic + s.img).href, typeName: "Loot", weight: 1, flagRules: sampleRules(s), usageFlag: usage[s.name], owned: true, actor: { abilities, level: 12 } },
     isGM: i === 5, framedArt: i === 1, localize, format,
     targetLabel: (t) => `${labels[t.key] ?? t.key}${t.field === "mod" ? " Modifier" : ""}`
   });
-  return `<div class="application bxf bxf-item-sheet themed theme-dark"><section class="window-content">${template(context)}</section></div>`;
+  return `<div class="application bxf bxf-item-sheet themed theme-dark" style="position:relative;left:auto;top:auto;width:360px;max-height:none"><section class="window-content">${template(context)}</section></div>`;
 }).join("");
 
 const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}

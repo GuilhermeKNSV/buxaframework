@@ -14,6 +14,11 @@
 - [ ] Type letters into a number field and Save: the field turns red, the group gets a red dot, nothing is saved.
 - [ ] Close Configure with unsaved changes and reopen it: your changes are still there ("Unsaved changes"). Discard resets them.
 
+## Open — verify M2c in Foundry (restart Foundry once: version changed)
+- [ ] Delete the old "Buxa Samples" folder, then run `await game.modules.get("buxaframework").api.dev.createSampleItems()` again (the Gauntlet and Aegis Prism now have charges).
+- [ ] Drag Stormcaller's Gauntlet onto a character, open it from the character: press **Use** — a roll appears in chat with "Stormcaller's Gauntlet used", one charge pip empties. Use it until empty: Use greys out with "No charges left." Press **Recharge**: charges refill.
+- [ ] As GM, Configure → **Charges**: switch charges off/on, change the count with − / +, pick "Destroy one", Save; use the item until empty and check it disappears (or the stack goes down by one).
+
 ## Later
 - [ ] Secrecy spike (needs a player account and a second browser window):
   1. GM: `await game.modules.get("buxaframework").api.secrecySpike.setup()`

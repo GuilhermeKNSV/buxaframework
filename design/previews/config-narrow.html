@@ -27,10 +27,13 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Access
         <span class="bxf-badge">1 secret</span>
       </button>
+          <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="charges">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Charges
+        <span class="bxf-badge">3</span>
+      </button>
     </nav>
     <div class="bxf-config__cap bxf-config__cap--later">Coming later</div>
     <div class="bxf-config__later"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/></svg>Shape &amp; artwork</div>
-    <div class="bxf-config__later"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Charges &amp; recharge</div>
   </aside>
 
   <div class="bxf-config__main">
@@ -163,6 +166,34 @@
           <button type="button" class="bxf-addrow bxf-addrow--inside" data-action="addEffect"><span>+</span>Add a unique effect</button>
         </div>
       </div>
+    </section>
+
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="charges">
+      <header class="bxf-config__head"><div><h2 class="bxf-config__title">Charges</h2><p class="bxf-config__desc">How many times the item works before it needs a recharge, and what happens when it runs out.</p></div></header>
+      <div class="bxf-card2">
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Limited charges</div><div class="bxf-config__desc">Off: the item can be used any number of times.</div></div><label class="bxf-switch"><input type="checkbox" data-path="uses.on" checked aria-label="Limited charges"><span></span></label></div>
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Charges</div><div class="bxf-config__desc">Each use spends one.</div></div>
+          <div class="bxf-stepper"><button type="button" data-step-path="uses.max" data-step="-1" aria-label="−">−</button><input type="text" inputmode="numeric" data-path="uses.max" data-type="int" value="3" aria-label="Charges"><button type="button" data-step-path="uses.max" data-step="1" aria-label="+">+</button></div></div>
+        
+        <div class="bxf-trow bxf-trow--stack">
+          <div class="bxf-trow__title">When the last charge is spent</div>
+          <div class="bxf-seg"><button type="button" class="bxf-seg__opt is-on" data-seg-path="uses.onExhaust" data-seg-value="disable">Keep it, unusable</button><button type="button" class="bxf-seg__opt" data-seg-path="uses.onExhaust" data-seg-value="destroy">Destroy one</button><button type="button" class="bxf-seg__opt" data-seg-path="uses.onExhaust" data-seg-value="transform">Turn into another item</button></div>
+          
+          
+          <p class="bxf-config__desc">&quot;Destroy one&quot; takes one from a stack and refills the charges for the next one.</p>
+        </div>
+      </div>
+      <div class="bxf-card2">
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Recharge</div><div class="bxf-config__desc">Any combination. Recharging refills every charge.</div></div></div>
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Recharge button</div><div class="bxf-config__desc">Shown on the sheet when a charge is missing.</div></div><span class="bxf-later-tag">cost: with resources</span><label class="bxf-switch"><input type="checkbox" data-path="uses.recharge.button" data-type="bool" checked aria-label="Recharge button"><span></span></label></div>
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Every few turns in combat</div><div class="bxf-config__desc">Counts automatically while a combat runs.</div></div>
+          <div class="bxf-stepper"><button type="button" data-step-path="uses.recharge.turns.every" data-step="-1" aria-label="−">−</button><input type="text" inputmode="numeric" data-path="uses.recharge.turns.every" data-type="int" value="3" aria-label="Every few turns in combat"><button type="button" data-step-path="uses.recharge.turns.every" data-step="1" aria-label="+">+</button></div>
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="uses.recharge.turns.rule" data-seg-value="own">Owner&#x27;s turns</button><button type="button" class="bxf-seg__opt" data-seg-path="uses.recharge.turns.rule" data-seg-value="any">Every turn</button></div>
+          <label class="bxf-switch"><input type="checkbox" data-path="uses.recharge.turns.on" checked aria-label="Every few turns in combat"><span></span></label></div>
+        
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">After a rest</div></div><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="uses.recharge.rest" data-seg-value="none">Never</button><button type="button" class="bxf-seg__opt" data-seg-path="uses.recharge.rest" data-seg-value="short">Short rest</button><button type="button" class="bxf-seg__opt" data-seg-path="uses.recharge.rest" data-seg-value="long">Long rest</button></div></div>
+      </div>
+      <p class="bxf-config__desc">Per-turn recharge starts counting with combat support (M10); the recharge button&#x27;s cost arrives with resources (M3).</p>
     </section>
 
     <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="visuals">

@@ -10,6 +10,7 @@ import { createTabMemory } from "./ui/base/tab-state.mjs";
 import { createSheetClasses } from "./ui/sheets/sheet-classes.mjs";
 import { createKitPreviewClass } from "./ui/apps/kit-preview.mjs";
 import { createItemConfigClass } from "./ui/apps/item-config.mjs";
+import { createItemUse } from "./services/item-use.mjs";
 
 let runtime;
 
@@ -18,7 +19,19 @@ Hooks.once("init", () => {
   runtime.init();
   const BuxaAppMixin = createBuxaAppMixin({ lifecycle: runtime.lifecycle, events: runtime.events, tabMemory: createTabMemory() });
   const ItemConfig = createItemConfigClass(foundry.applications, BuxaAppMixin, { gateway: runtime.gateway, env: globalThis });
-  const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, { openItemConfig: (item) => ItemConfig.open(item) });
+  const itemUse = createItemUse({
+    gateway: runtime.gateway,
+    logger: runtime.logger,
+    roll: async (formula) => new foundry.dice.Roll(formula).evaluate(),
+    postChat: async (item, roll) => {
+      const speaker = CONFIG.ChatMessage.documentClass.getSpeaker({ actor: item.actor });
+      const flavor = game.i18n.format("BUXA.Item.UsedOn", { name: item.name });
+      if (roll) return roll.toMessage({ speaker, flavor });
+      return CONFIG.ChatMessage.documentClass.create({ speaker, content: `<p>${flavor}</p>` });
+    },
+    deleteItem: async (item) => item.delete()
+  });
+  const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, { openItemConfig: (item) => ItemConfig.open(item), itemUse });
   const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);
   registerSheets({
     DocumentSheetConfig: foundry.applications.apps.DocumentSheetConfig,

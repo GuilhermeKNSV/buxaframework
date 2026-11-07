@@ -90,7 +90,27 @@
       },
       "WeightKg": "{weight} kg",
       "TagAdvantage": "ADV",
-      "TagDisadvantage": "DIS"
+      "TagDisadvantage": "DIS",
+      "Use": "Use",
+      "RechargeAction": "Recharge",
+      "NoCharges": "No charges left.",
+      "RechargeEvery": "Recharges every {n} of your turns",
+      "RechargeEveryAny": "Recharges every {n} turns",
+      "RechargeShort": "Recharges on a short rest",
+      "RechargeLong": "Recharges on a long rest",
+      "Why": {
+        "not-owned": "You don't own this item.",
+        "no-quantity": "None left.",
+        "exhausted": "No charges left.",
+        "already-using": "Already being used.",
+        "busy": "Someone else is using it right now. Try again.",
+        "write-failed": "Could not save the use.",
+        "dice-unresolved": "This item's dice need a character to roll.",
+        "roll-failed": "The roll failed; the charge was given back.",
+        "full": "Already fully charged.",
+        "unlimited": "This item has no charges."
+      },
+      "UsedOn": "{name} used"
     },
     "Config": {
       "Title": "Configure · {name}",
@@ -99,7 +119,8 @@
         "overview": "Overview",
         "function": "Function",
         "visuals": "Visuals",
-        "access": "Access"
+        "access": "Access",
+        "charges": "Charges"
       },
       "Identity": "Identity",
       "Name": "Name",
@@ -252,7 +273,8 @@
         "overview": "Name, rarity, requirement and flavor.",
         "function": "What the item rolls, what it improves, and its unique effects.",
         "visuals": "How this item's sheet looks.",
-        "access": "What players see of each line."
+        "access": "What players see of each line.",
+        "charges": "How many times the item works before it needs a recharge, and what happens when it runs out."
       },
       "Filter": {
         "all": "All",
@@ -285,7 +307,38 @@
       "ShortActivation": {
         "equipped": "Equipped",
         "passive": "Carried"
-      }
+      },
+      "Limited": "Limited charges",
+      "LimitedHint": "Off: the item can be used any number of times.",
+      "ChargeCount": "Charges",
+      "ChargeCountHint": "Each use spends one.",
+      "WhenEmpty": "When the last charge is spent",
+      "OnExhaust": {
+        "disable": "Keep it, unusable",
+        "destroy": "Destroy one",
+        "transform": "Turn into another item"
+      },
+      "TransformTo": "Turns into",
+      "PickItem": "Pick an item…",
+      "DestroyHint": "\"Destroy one\" takes one from a stack and refills the charges for the next one.",
+      "Recharge": "Recharge",
+      "RechargeHint": "Any combination. Recharging refills every charge.",
+      "RechargeButton": "Recharge button",
+      "RechargeButtonHint": "Shown on the sheet when a charge is missing.",
+      "CostLater": "cost: with resources",
+      "EveryTurns": "Every few turns in combat",
+      "EveryTurnsHint": "Counts automatically while a combat runs.",
+      "TurnRule": {
+        "own": "Owner's turns",
+        "any": "Every turn"
+      },
+      "AfterRest": "After a rest",
+      "Rest": {
+        "none": "Never",
+        "short": "Short rest",
+        "long": "Long rest"
+      },
+      "ChargesLater": "Per-turn recharge starts counting with combat support (M10); the recharge button's cost arrives with resources (M3)."
     }
   }
 }

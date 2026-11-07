@@ -92,6 +92,10 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
         ...context,
         ...prepareItemConfigView({
           img: this.item.img,
+          transformChoices: (env.game.items?.contents ?? [])
+            .filter((i) => i.type === this.item.type && i.uuid !== this.item.uuid)
+            .map((i) => ({ value: i.uuid, label: i.name }))
+            .sort((a, b) => a.label.localeCompare(b.label)),
           draft: this.draft,
           name: this.draftName,
           attributes: this.#attributes(),
@@ -137,6 +141,11 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
     #apply(path, raw, type, isChoice) {
       let rerender = isChoice;
       if (path === "name") this.draftName = String(raw);
+      else if (path === "uses.on") {
+        this.draft = { ...this.draft, uses: raw ? { max: 1, onExhaust: "disable", recharge: { button: true } } : null };
+      } else if (path === "uses.recharge.turns.on") {
+        this.draft = setPath(this.draft, "uses.recharge.turns", raw ? { every: 3, rule: "own" } : null);
+      }
       else if (path.endsWith(".target.combo")) {
         const [key, field] = String(raw).split(":");
         this.draft = setPath(this.draft, path.slice(0, -".combo".length), { kind: "attribute", key, field });

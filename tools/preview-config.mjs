@@ -32,7 +32,7 @@ for (const [label, width, height] of [["", 1000, 780], ["-narrow", 760, 640]]) {
   const page = await browser.newPage({ viewport: { width: width + 40, height: height + 40 } });
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(600);
-  for (const group of ["overview", "function", "visuals", "access"]) {
+  for (const group of ["overview", "function", "charges", "visuals", "access"]) {
     await page.evaluate((g) => window.selectTab(g), group);
     await page.screenshot({ path: `${root}design/previews/config-${group}${label}.png` });
     const problems = await lintLayout(page, ".window-content");

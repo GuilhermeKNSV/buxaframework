@@ -38,6 +38,15 @@
     </div>
     {{/each}}
 
+    {{#if charges}}
+    <div class="bxf-rule"></div>
+    <div class="bxf-charges{{#if charges.exhausted}} is-empty{{/if}}">
+      <span class="bxf-charges__pips">{{#each charges.pips}}<span class="bxf-pip{{#unless on}} is-off{{/unless}}"></span>{{/each}}</span>
+      <b>{{charges.text}}</b>
+      {{#if charges.note}}<span class="bxf-charges__note">{{charges.note}}</span>{{/if}}
+    </div>
+    {{/if}}
+
     {{#if flavor}}
     <div class="bxf-rule"></div>
     <div class="bxf-card__flavor">{{flavor}}</div>
@@ -49,4 +58,11 @@
     </footer>
     {{#if warning}}<div class="bxf-card__warn">{{warning}}</div>{{/if}}
   </div>
+  {{#if actions.show}}
+  <footer class="bxf-card__bar">
+    <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfUse" {{#unless actions.canUse}}disabled{{/unless}}>{{localize "BUXA.Item.Use"}}</button>
+    {{#if actions.showRecharge}}<button type="button" class="bxf-btn" data-action="bxfRecharge">{{localize "BUXA.Item.RechargeAction"}}</button>{{/if}}
+    {{#if actions.why}}<span class="bxf-card__why">{{actions.why}}</span>{{/if}}
+  </footer>
+  {{/if}}
 </article>
