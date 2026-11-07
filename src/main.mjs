@@ -1,0 +1,18 @@
+// Wiring only: hooks → registration → services. No logic here (ADR 0004).
+import { MODULE_ID } from "./data/module.mjs";
+import { registerSheets } from "./services/registration.mjs";
+import { createSheetClasses } from "./ui/sheets/sheet-classes.mjs";
+import { runSelfTest } from "./services/self-test.mjs";
+
+Hooks.once("init", () => {
+  const sheets = createSheetClasses(foundry.applications);
+  registerSheets({
+    DocumentSheetConfig: foundry.applications.apps.DocumentSheetConfig,
+    Actor: CONFIG.Actor.documentClass,
+    Item: CONFIG.Item.documentClass,
+    sheets,
+    scope: MODULE_ID,
+    label: (key) => game.i18n.localize(key)
+  });
+  game.modules.get(MODULE_ID).api = { selfTest: () => runSelfTest(globalThis) };
+});

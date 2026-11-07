@@ -1,0 +1,18 @@
+{
+  "id": "buxaframework",
+  "title": "Buxa Framework",
+  "description": "Grid inventory, equipment, progression, hotbar and scene loot for dnd5e.",
+  "version": "2.0.0-m0",
+  "authors": [{ "name": "Gui" }],
+  "compatibility": { "minimum": "14", "verified": "14.369" },
+  "relationships": {
+    "systems": [{ "id": "dnd5e", "type": "system", "compatibility": { "minimum": "6.0.0", "verified": "6.0.5" } }]
+  },
+  "esmodules": ["src/main.mjs"],
+  "styles": [{ "src": "styles/buxa.css" }],
+  "languages": [{ "lang": "en", "name": "English", "path": "lang/en.json" }],
+  "socket": true,
+  "flags": {
+    "hotReload": { "extensions": ["css", "hbs", "json"], "paths": ["styles", "templates", "lang"] }
+  }
+}

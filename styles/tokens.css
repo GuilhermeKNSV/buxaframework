@@ -1,0 +1,49 @@
+/* Buxa Framework — generated from design/system/project/tokens.json. Do not edit. */
+@layer bxf.tokens {
+  .bxf {
+    --bxf-surface-0: #07090f;
+    --bxf-surface-1: #0d1220;
+    --bxf-surface-2: #141b2d;
+    --bxf-surface-3: #1c2540;
+    --bxf-line: #2a3450;
+    --bxf-line-strong: #46526f;
+    --bxf-metal: #8b95a8;
+    --bxf-ink: #e6e9f0;
+    --bxf-ink-muted: #9aa3b5;
+    --bxf-ink-faint: #6b7488;
+    --bxf-accent: #d9b25a;
+    --bxf-accent-ink: #1a1406;
+    --bxf-focus: #7fb4ff;
+    --bxf-valid: #46a758;
+    --bxf-invalid: #e5484d;
+    --bxf-warning: #e2a336;
+    --bxf-orb-health: #c7343f;
+    --bxf-orb-mana: #3a6fd8;
+    --bxf-rarity-junk: #59616d;
+    --bxf-rarity-common: #9098a6;
+    --bxf-rarity-uncommon: #55c86a;
+    --bxf-rarity-rare: #4d98f0;
+    --bxf-rarity-epic: #9a68e8;
+    --bxf-rarity-legendary: #f2ca43;
+    --bxf-rarity-mythical: #ffca43;
+    --bxf-rarity-relic: #f060b8;
+    --bxf-rarity-masterwork: #df4e56;
+    --bxf-rarity-secret: #08090c;
+    --bxf-rarity-secret-edge: #b8c0d0;
+    --bxf-rarity-divine: #78ddff;
+    --bxf-rarity-special: #ff202c;
+    --bxf-font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --bxf-font-sans: "Barlow", "Segoe UI", system-ui, sans-serif;
+    --bxf-space-1: 2px;
+    --bxf-space-2: 4px;
+    --bxf-space-3: 8px;
+    --bxf-space-4: 12px;
+    --bxf-space-5: 16px;
+    --bxf-space-6: 24px;
+    --bxf-radius-0: 0px;
+    --bxf-radius-1: 2px;
+    --bxf-radius-orb: 9999px;
+    --bxf-shadow-bevel: inset 0 1px 0 rgba(139,149,168,0.22), inset 0 -1px 0 rgba(0,0,0,0.5);
+    --bxf-shadow-window: 0 8px 24px rgba(0,0,0,0.55);
+  }
+}

@@ -1,0 +1,42 @@
+@layer bxf.base {
+  .bxf {
+    font-family: var(--bxf-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--bxf-ink);
+  }
+
+  .bxf .window-content {
+    background: var(--bxf-surface-1);
+    padding: var(--bxf-space-4);
+  }
+
+  .bxf.application {
+    border: 1px solid var(--bxf-line-strong);
+    border-radius: var(--bxf-radius-0);
+    box-shadow: var(--bxf-shadow-window), var(--bxf-shadow-bevel);
+  }
+
+  .bxf .bxf-shell__title {
+    margin: 0 0 var(--bxf-space-3);
+    font-family: var(--bxf-font-display);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: none;
+  }
+
+  .bxf .bxf-shell__note {
+    margin: 0;
+    color: var(--bxf-ink-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bxf *, .bxf *::before, .bxf *::after {
+      animation-duration: 0.01ms;
+      animation-iteration-count: 1;
+      transition-duration: 0.01ms;
+    }
+  }
+}
