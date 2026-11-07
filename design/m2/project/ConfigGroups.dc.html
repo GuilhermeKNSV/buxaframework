@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Item configuration other groups</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&amp;family=Barlow+Condensed:wght@600;700&amp;display=swap">
+<style>
+body{margin:0;background:#30343b}
+.cap{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#9aa3b5}
+.ttl{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+.in{height:26px;box-sizing:border-box;padding:0 6px;background:#07090f;border:1px solid #46526f;border-radius:2px;color:#e6e9f0;font:500 12px Barlow,sans-serif}
+.num{text-align:right;font:600 14px "Barlow Condensed",sans-serif}
+.sel{height:26px;box-sizing:border-box;padding:0 8px;background:#141b2d;border:1px solid #46526f;color:#e6e9f0;font:500 12px Barlow,sans-serif;display:inline-flex;align-items:center}
+.lbl{font:500 11px Barlow,sans-serif;color:#9aa3b5}
+.pane{width:572px;height:520px;box-sizing:border-box;background:#0d1220;border:1px solid #46526f;display:flex;flex-direction:column}
+.head{height:30px;display:flex;align-items:center;padding:0 12px;background:#07090f;border-bottom:1px solid #2a3450}
+.seg{display:flex;border:1px solid #46526f;height:22px}
+.seg span{padding:0 7px;display:flex;align-items:center;font:500 11px Barlow,sans-serif;color:#9aa3b5;border-left:1px solid #46526f}
+.seg span:first-child{border-left:none}
+.seg .on{background:#1c2540;color:#e6e9f0;box-shadow:inset 0 -2px 0 #d9b25a}
+.r{width:40px;height:22px;display:flex;align-items:center;justify-content:center;font:600 10px Barlow,sans-serif;background:#141b2d}
+</style>
+</helmet>
+<div style="width:1860px;height:560px;box-sizing:border-box;padding:20px;display:flex;gap:24px;font-family:Barlow,'Segoe UI',sans-serif;color:#e6e9f0">
+
+<div class="pane">
+  <div class="head"><span class="ttl" style="flex:1">Overview</span></div>
+  <div style="padding:12px 14px;display:flex;flex-direction:column;gap:14px">
+    <div class="cap" style="border-bottom:1px solid #2a3450;padding-bottom:4px">Identity</div>
+    <div style="display:flex;gap:12px">
+      <label style="display:flex;flex-direction:column;gap:3px;flex:1"><span class="lbl">Name</span><input class="in" value="Stormcaller's Gauntlet"></label>
+      <label style="display:flex;flex-direction:column;gap:3px;width:150px"><span class="lbl">Type label</span><input class="in" value="Gauntlet"></label>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:5px"><span class="lbl">Rarity</span>
+      <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px">
+        <span class="r" style="color:#8b929c;outline:1px solid #59616d;outline-offset:-1px">Junk</span><span class="r" style="color:#b4bbc7;outline:1px solid #9098a6;outline-offset:-1px">Common</span><span class="r" style="color:#55c86a;outline:1px solid #55c86a;outline-offset:-1px">Uncommon</span><span class="r" style="color:#6aa9f3;outline:1px solid #4d98f0;outline-offset:-1px">Rare</span><span class="r" style="color:#e6e9f0;background:rgba(154,104,232,.28);outline:2px solid #9a68e8;outline-offset:-2px">Epic</span><span class="r" style="color:#f2ca43;outline:1px solid #f2ca43;outline-offset:-1px">Legendary</span>
+        <span class="r" style="color:#ffd76a;outline:1px solid #ffca43;outline-offset:-1px">Mythical</span><span class="r" style="color:#f37fc7;outline:1px solid #f060b8;outline-offset:-1px">Relic</span><span class="r" style="color:#e9757b;outline:1px solid #df4e56;outline-offset:-1px">Masterwork</span><span class="r" style="color:#b8c0d0;background:#08090c;outline:1px solid #b8c0d0;outline-offset:-1px">Secret</span><span class="r" style="color:#78ddff;outline:1px solid #78ddff;outline-offset:-1px">Divine</span><span class="r" style="color:#ff5a62;outline:1px solid #ff202c;outline-offset:-1px">Special</span>
+      </div>
+    </div>
+    <div class="cap" style="border-bottom:1px solid #2a3450;padding-bottom:4px">Properties</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
+      <label style="display:flex;flex-direction:column;gap:3px"><span class="lbl">Weight (lb)</span><input class="in num" value="1.5" style="width:64px"></label>
+      <label style="display:flex;flex-direction:column;gap:3px"><span class="lbl">Required level</span><div style="display:flex;gap:6px;align-items:center"><input type="checkbox" checked aria-label="Require a level"><input class="in num" value="8" style="width:48px"></div></label>
+      <label style="display:flex;flex-direction:column;gap:3px"><span class="lbl">Equips in</span><span class="sel" style="width:150px">Hands ▾</span></label>
+    </div>
+    <div class="cap" style="border-bottom:1px solid #2a3450;padding-bottom:4px">Description</div>
+    <div style="height:72px;padding:6px 8px;background:#07090f;border:1px solid #46526f;font-size:13px;line-height:19px;color:#c9d1e0">Forged in the eye of a dying storm. When you strike, the gauntlet crackles and the air smells of rain.</div>
+  </div>
+</div>
+
+<div class="pane">
+  <div class="head"><span class="ttl" style="flex:1">Visuals</span></div>
+  <div style="padding:12px 14px;display:flex;gap:16px">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="cap">Shape · drag to paint cells</div>
+      <div style="display:grid;grid-template-columns:repeat(6,32px);gap:2px;padding:6px;background:#07090f">
+        <span style="height:32px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px"></span><span style="height:32px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px"></span><span style="height:32px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px"></span><span style="height:32px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px"></span><span style="height:32px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px"></span><span style="height:32px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px"></span>
+        <span style="height:32px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px"></span><span style="height:32px;background:rgba(154,104,232,.35)"></span><span style="height:32px;background:rgba(154,104,232,.35)"></span><span style="height:32px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px"></span><span style="height:32px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px"></span><span style="height:32px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px"></span>
+        <span style="height:32px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px"></span><span style="height:32px;background:rgba(154,104,232,.35)"></span><span style="height:32px;background:rgba(154,104,232,.35)"></span><span style="height:32px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px"></span><span style="height:32px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px"></span><span style="height:32px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px"></span>
+        <span style="height:32px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px"></span><span style="height:32px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px"></span><span style="height:32px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px"></span><span style="height:32px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px"></span><span style="height:32px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px"></span><span style="height:32px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px"></span>
+      </div>
+      <div style="display:flex;gap:6px"><button style="height:24px;padding:0 8px;border:1px solid #46526f;background:#141b2d;color:#e6e9f0;font:500 11px Barlow,sans-serif">Rotate</button><button style="height:24px;padding:0 8px;border:1px solid #46526f;background:#141b2d;color:#e6e9f0;font:500 11px Barlow,sans-serif">Grid 6 × 4 ▾</button><button style="height:24px;padding:0 8px;border:1px solid transparent;background:none;color:#9aa3b5;font:500 11px Barlow,sans-serif">Clear</button></div>
+      <span class="lbl">Size 2 × 2 · grid grows as needed (no 8 × 8 cap)</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0">
+      <div class="cap">Artwork · drag to move, wheel to zoom</div>
+      <div style="position:relative;width:200px;height:200px;background:radial-gradient(circle at 50% 65%,rgba(154,104,232,.32),transparent 70%),#141b2d;outline:1px solid #9a68e8;outline-offset:-1px">
+        <svg viewBox="0 0 24 24" aria-hidden="true" style="position:absolute;inset:34px;width:132px;height:132px" fill="none" stroke="#c9d1e0" stroke-width="1"><path d="M7 21v-6l-2-3V6a1.5 1.5 0 0 1 3 0v4M8 10V4a1.5 1.5 0 0 1 3 0v6M11 10V3.5a1.5 1.5 0 0 1 3 0V10M14 10V5a1.5 1.5 0 0 1 3 0v8l-2 4v4"/></svg>
+        <div style="position:absolute;inset:28px;border:1px dashed #d9b25a"></div>
+        <span style="position:absolute;right:24px;bottom:24px;width:9px;height:9px;background:#d9b25a"></span>
+        <span style="position:absolute;left:24px;top:24px;width:9px;height:9px;background:#d9b25a"></span>
+      </div>
+      <div style="display:flex;gap:6px"><button style="height:24px;padding:0 8px;border:1px solid #46526f;background:#141b2d;color:#e6e9f0;font:500 11px Barlow,sans-serif">Choose image</button><button style="height:24px;padding:0 8px;border:1px solid transparent;background:none;color:#9aa3b5;font:500 11px Barlow,sans-serif">Reset framing</button></div>
+      <div class="cap" style="margin-top:6px">Stack artwork</div>
+      <span class="lbl">Off · one image at any quantity</span>
+    </div>
+  </div>
+</div>
+
+<div class="pane">
+  <div class="head"><span class="ttl" style="flex:1">Access</span></div>
+  <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+    <div class="cap" style="border-bottom:1px solid #2a3450;padding-bottom:4px">Discovery · what players see</div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="flex:1">Agility modifier +1</span><div class="seg"><span class="on">Revealed</span><span>Locked</span><span>Hidden</span><span>GM only</span></div></div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="flex:1">Max Mana +10%</span><div class="seg"><span class="on">Revealed</span><span>Locked</span><span>Hidden</span><span>GM only</span></div></div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="flex:1">Storm Ward · damage reduction +2</span><div class="seg"><span>Revealed</span><span class="on">Locked</span><span>Hidden</span><span>GM only</span></div></div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="flex:1">Thunderclap · resistance</span><div class="seg"><span>Revealed</span><span>Locked</span><span class="on">Hidden</span><span>GM only</span></div></div>
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:#141b2d;font-size:12px;color:#9aa3b5">When revealed:<span class="sel" style="height:22px">becomes Legendary ▾</span><span class="sel" style="height:22px">merges into Max Mana ▾</span></div>
+    <div style="font-size:11px;color:#e2a336">Secret rows are not sent to players' computers yet — secrecy test still pending.</div>
+    <div class="cap" style="border-bottom:1px solid #2a3450;padding-bottom:4px;margin-top:6px">Ground rules</div>
+    <label style="display:flex;gap:6px;align-items:center;font-size:12px"><input type="checkbox"> Players cannot loot this from the scene</label>
+    <label style="display:flex;gap:6px;align-items:center;font-size:12px"><input type="checkbox" checked> Show rarity beam when dropped</label>
+  </div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1860,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

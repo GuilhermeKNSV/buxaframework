@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** M1 done (owner verified kit window in Foundry 2026-11-07; self-test 12/13 — the one FAIL was a wrong check, fixed). Secrecy spike skipped by owner (ADR 0010 update). Next: M2 items — starts with the Claude Design pass.
+**Current:** M2 — design pass published (design/m2, https://claude.ai/artifact/BB95KvZ4kHEtoe4zmX2fGd). Waiting for owner approval before code.
 
 ## Phase 0 answers (owner, 2026-11-07)
 - Test world: a **new world named `v2`** (owner creates it; Claude does not enter the admin password).

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Item configuration Function</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&amp;family=Barlow+Condensed:wght@600;700&amp;display=swap">
+<style>
+body{margin:0;background:#30343b}
+.cap{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#9aa3b5}
+.in{height:26px;box-sizing:border-box;padding:0 6px;background:#07090f;border:1px solid #46526f;border-radius:2px;color:#e6e9f0;font:500 12px Barlow,sans-serif}
+.num{text-align:right;font:600 14px "Barlow Condensed",sans-serif}
+.sel{height:26px;box-sizing:border-box;padding:0 22px 0 6px;background:#141b2d;border:1px solid #46526f;color:#e6e9f0;font:500 12px Barlow,sans-serif;display:inline-flex;align-items:center;position:relative}
+.lbl{font:500 11px Barlow,sans-serif;color:#9aa3b5}
+.nav{display:block;width:100%;text-align:left;padding:6px 12px;border:none;background:none;color:#9aa3b5;font:500 12px Barlow,sans-serif}
+.navh{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#e6e9f0;padding:10px 12px 4px}
+</style>
+</helmet>
+<div style="width:820px;height:720px;box-sizing:border-box;padding:20px;font-family:Barlow,'Segoe UI',sans-serif;color:#e6e9f0">
+<div style="width:780px;height:680px;display:flex;flex-direction:column;background:#0d1220;border:1px solid #46526f;box-shadow:0 8px 24px rgba(0,0,0,.55)">
+  <div style="height:30px;display:flex;align-items:center;gap:8px;padding:0 8px 0 12px;background:#07090f;border-bottom:1px solid #2a3450">
+    <span style="flex:1;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:15px;letter-spacing:.06em;text-transform:uppercase">Configure · <span style="color:#b996f2">Stormcaller's Gauntlet</span></span>
+    <button aria-label="Close" style="width:22px;height:22px;border:1px solid transparent;background:none;color:#8b95a8">✕</button>
+  </div>
+  <div style="flex:1;min-height:0;display:flex">
+    <nav aria-label="Configuration groups" style="width:168px;flex:none;border-right:1px solid #2a3450;background:#07090f;padding-bottom:8px">
+      <div class="navh" style="color:#9aa3b5">Overview</div>
+      <button class="nav">Identity</button><button class="nav">Description</button><button class="nav">Properties</button>
+      <div class="navh" style="box-shadow:inset 2px 0 0 #d9b25a">Function</div>
+      <button class="nav" style="color:#e6e9f0;background:#141b2d">Dice</button><button class="nav" style="color:#e6e9f0;display:flex;justify-content:space-between">Bonuses <span style="width:6px;height:6px;background:#e5484d;align-self:center"></span></button><button class="nav">Resources</button><button class="nav" style="display:flex;justify-content:space-between">Limits &amp; recharge <span style="width:6px;height:6px;background:#e5484d;align-self:center"></span></button><button class="nav">Stacking</button><button class="nav">Equipment</button><button class="nav">Storage</button>
+      <div class="navh" style="color:#9aa3b5">Visuals</div>
+      <div class="navh" style="color:#9aa3b5">Access</div>
+    </nav>
+
+    <div style="flex:1;min-width:0;overflow:hidden;padding:12px 14px;display:flex;flex-direction:column;gap:14px">
+      <section style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;border-bottom:1px solid #2a3450;padding-bottom:4px"><span class="cap" style="flex:1">Dice</span><button style="height:22px;padding:0 8px;border:1px solid #46526f;background:#141b2d;color:#e6e9f0;font:500 11px Barlow,sans-serif">+ Add dice</button></div>
+        <div style="display:grid;grid-template-columns:120px 150px 90px 1fr;gap:8px;align-items:end;padding:8px;background:#141b2d;outline:1px solid #2a3450;outline-offset:-1px">
+          <label style="display:flex;flex-direction:column;gap:3px"><span class="lbl">Name</span><input class="in" value="Lightning Strike" style="width:100%"></label>
+          <div style="display:flex;flex-direction:column;gap:3px"><span class="lbl">Dice</span>
+            <div style="display:flex;border:1px solid #46526f;height:26px;box-sizing:border-box"><button style="flex:1;border:none;background:#1c2540;color:#e6e9f0;font:600 11px Barlow,sans-serif;box-shadow:inset 0 -2px 0 #d9b25a">Fixed</button><button style="flex:1;border:none;border-left:1px solid #46526f;background:none;color:#9aa3b5;font:500 11px Barlow,sans-serif">From attribute</button></div></div>
+          <div style="display:flex;align-items:center;gap:4px"><input class="in num" value="2" aria-label="Count" style="width:34px"><span style="color:#9aa3b5">d</span><input class="in num" value="6" aria-label="Faces" style="width:34px"></div>
+          <div style="display:flex;gap:8px;align-items:end;justify-content:flex-end">
+            <label style="display:flex;flex-direction:column;gap:3px"><span class="lbl">Modifier</span><span class="sel" style="width:108px">Dexterity ▾</span></label>
+            <label style="display:flex;flex-direction:column;gap:3px"><span class="lbl">Bonus</span><input class="in num" value="0" style="width:44px"></label>
+            <label style="display:flex;flex-direction:column;gap:3px"><span class="lbl">Roll</span><span class="sel" style="width:96px">Advantage ▾</span></label>
+          </div>
+          <div style="grid-column:1/-1;display:flex;gap:16px;font-size:11px;color:#9aa3b5"><span>Range <b style="color:#e6e9f0;font-weight:600">5–15</b> with the actor's +3</span><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" checked> Post to chat</label></div>
+        </div>
+      </section>
+
+      <section style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;align-items:center;border-bottom:1px solid #2a3450;padding-bottom:4px"><span class="cap" style="flex:1">Bonuses</span><button style="height:22px;padding:0 8px;border:1px solid #46526f;background:#141b2d;color:#e6e9f0;font:500 11px Barlow,sans-serif">+ Add bonus</button></div>
+        <div style="display:grid;grid-template-columns:1fr 70px 64px 110px 96px 22px;gap:6px;font:500 11px Barlow,sans-serif;color:#6b7488;padding:0 2px"><span>Target</span><span>Mode</span><span style="text-align:right">Value</span><span>Active</span><span>Visibility</span><span></span></div>
+        <div style="display:grid;grid-template-columns:1fr 70px 64px 110px 96px 22px;gap:6px;align-items:center">
+          <span class="sel">Agility · modifier ▾</span><span class="sel">Flat ▾</span><input class="in num" value="1"><span class="sel">Equipped ▾</span><span class="sel">Revealed ▾</span><button aria-label="Remove bonus" style="width:22px;height:22px;border:1px solid transparent;background:none;color:#8b95a8">✕</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 70px 64px 110px 96px 22px;gap:6px;align-items:center">
+          <span class="sel">Mana · maximum ▾</span><span class="sel">Percent ▾</span><input class="in num" value="10"><span class="sel">While carried ▾</span><span class="sel">Revealed ▾</span><button aria-label="Remove bonus" style="width:22px;height:22px;border:1px solid transparent;background:none;color:#8b95a8">✕</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 70px 64px 110px 96px 22px;gap:6px;align-items:center">
+          <span class="sel" style="border-color:#e5484d;color:#f08a8d">Stamina · maximum (deleted) ▾</span><span class="sel">Flat ▾</span><input class="in num" value="5"><span class="sel">Equipped ▾</span><span class="sel">Locked ▾</span><button aria-label="Remove bonus" style="width:22px;height:22px;border:1px solid transparent;background:none;color:#8b95a8">✕</button>
+          <span style="grid-column:1/-1;font:500 11px Barlow,sans-serif;color:#e5484d">This resource no longer exists. The bonus is ignored until you pick another target.</span>
+        </div>
+      </section>
+
+      <section style="display:flex;flex-direction:column;gap:8px">
+        <div class="cap" style="border-bottom:1px solid #2a3450;padding-bottom:4px">Limits &amp; recharge</div>
+        <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">
+          <label style="display:flex;flex-direction:column;gap:3px"><span class="lbl">Max charges</span><input class="in num" value="0" style="width:64px;border-color:#e5484d"><span style="font:500 11px Barlow,sans-serif;color:#e5484d">Enter 1 to 999999, or turn limits off.</span></label>
+          <label style="display:flex;flex-direction:column;gap:3px"><span class="lbl">When empty</span><span class="sel" style="width:140px">Disable item ▾</span></label>
+          <div style="display:flex;flex-direction:column;gap:5px"><span class="lbl">Recharge by</span>
+            <label style="display:flex;gap:6px;align-items:center;font-size:12px"><input type="checkbox" checked> Button, paying <input class="in num" value="5" style="width:40px;height:22px"> <span class="sel" style="height:22px">Mana ▾</span></label>
+            <label style="display:flex;gap:6px;align-items:center;font-size:12px"><input type="checkbox" checked> Every <input class="in num" value="3" style="width:40px;height:22px"> <span class="sel" style="height:22px">of the owner's turns ▾</span></label>
+            <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:#9aa3b5"><input type="checkbox"> Using a material item</label>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid #2a3450;background:#07090f">
+    <span style="font-size:11px;color:#e2a336;flex:1">Unsaved changes · 2 problems to fix</span>
+    <button style="height:28px;padding:0 12px;border:1px solid transparent;background:none;color:#9aa3b5;font:500 12px Barlow,sans-serif">Discard</button>
+    <button style="height:28px;padding:0 14px;background:#d9b25a;border:1px solid #d9b25a;color:#1a1406;font:600 12px Barlow,sans-serif">Save</button>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":820,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
