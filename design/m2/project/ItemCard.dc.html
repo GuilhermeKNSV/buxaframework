@@ -70,10 +70,13 @@ body{margin:0}
 .comet{inset:0;padding:2px;overflow:hidden;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .comet i{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px 0 0 -450px;background:conic-gradient(from 0deg,transparent 0deg,transparent 300deg,color-mix(in srgb,var(--c) 60%,transparent) 340deg,#fff7da 358deg,transparent 360deg);animation:spin 6s linear infinite}
 .t-legendary .comet{display:block}
-/* 7 mythical: prismatic hairlines drifting across the whole sheet + cycling spectrum frame */
-.aurora{inset:0;opacity:.45;background:repeating-linear-gradient(120deg,transparent 0 22px,rgba(120,221,255,.5) 22px 23px,transparent 23px 46px,rgba(240,96,184,.45) 46px 47px,transparent 47px 70px,rgba(255,224,138,.5) 70px 71px);background-size:162px 162px;animation:prism 12s linear infinite;-webkit-mask:linear-gradient(180deg,#000,transparent 75%);mask:linear-gradient(180deg,#000,transparent 75%)}
-.spectrum{inset:0;padding:2px;background:conic-gradient(from 0deg,#ffca43,#fff3c4,#78ddff,#f060b8,#ffca43);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:hue 8s linear infinite}
-.t-mythical .aurora,.t-mythical .spectrum{display:block}
+/* 7 mythical: mother-of-pearl frame flowing slowly + a faint constellation across the sheet */
+.spectrum{inset:0;padding:2px;background:linear-gradient(90deg,#ffe08a,#fff6dc,#c6f0ff,#ffd6ee,#fff6dc,#ffe08a);background-size:300% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:pearl 10s linear infinite}
+.stars{inset:0;width:100%;height:100%}
+.stars line{stroke:color-mix(in srgb,var(--n) 35%,transparent);stroke-width:.6}
+.stars circle{fill:#fff6dc;animation:twinkle 4s ease-in-out infinite}
+.stars circle:nth-of-type(2n){animation-delay:1.3s}.stars circle:nth-of-type(3n){animation-delay:2.6s}
+.t-mythical .spectrum,.t-mythical .stars{display:block}
 /* 8 relic: a great rune circle centered on the sheet, turning slowly + diamond corners */
 .rune{left:50%;top:50%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--c) 45%,transparent);opacity:.7;animation:spin 60s linear infinite}
 .rune::after{content:"";position:absolute;inset:60px;border-radius:50%;border:1px dotted color-mix(in srgb,var(--c) 40%,transparent)}
@@ -93,13 +96,21 @@ body{margin:0}
 .rays{left:50%;top:-420px;width:840px;height:840px;margin-left:-420px;background:repeating-conic-gradient(from 0deg,transparent 0deg,color-mix(in srgb,var(--c) 18%,transparent) 3deg,transparent 6deg,transparent 15deg);-webkit-mask:radial-gradient(closest-side,#000 40%,transparent 100%);mask:radial-gradient(closest-side,#000 40%,transparent 100%);animation:spin 50s linear infinite}
 .beam{left:0;right:0;top:0;height:100%;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,transparent),transparent 60%)}
 .t-divine .rays,.t-divine .beam{display:block}
-/* 12 special: heartbeat pulses that run inward from the sheet's frame + chromatic frame */
-.wave{inset:0;opacity:0;box-shadow:inset 0 0 0 2px var(--c),inset 0 0 18px color-mix(in srgb,var(--c) 50%,transparent);animation:wave 1.6s ease-out infinite}
-.chroma{inset:3px;border:1px solid var(--c);box-shadow:-2px 0 0 rgba(120,221,255,.45),2px 0 0 rgba(255,202,67,.45)}
-.t-special .wave,.t-special .chroma{display:block}
-.t-special .name{text-shadow:-1px 0 rgba(120,221,255,.6),1px 0 rgba(255,202,67,.6)}
+/* 12 special: red energy flowing around a double frame (lines run opposite ways) + title glow on a heartbeat */
+.t-special{border-color:#5a0d12;background:linear-gradient(180deg,#3a0a10 0%,#1b0a12 30%,#0c0b14 65%,#08090f 100%)}
+.flow{inset:0;width:100%;height:100%}
+.flow rect{fill:none;stroke-width:1}
+.flow .base{stroke:rgba(255,32,44,.28)}
+.flow .f1{stroke:#ff4a54;stroke-width:1.5;stroke-dasharray:14 36;animation:flowA 6s linear infinite;filter:drop-shadow(0 0 3px #ff202c)}
+.flow .f2{stroke:#ff8a90;stroke-dasharray:6 44;animation:flowB 9s linear infinite}
+.t-special .flow{display:block}
+.t-special .name{animation:heart 1.6s ease-in-out infinite}
 @keyframes hue{to{filter:hue-rotate(360deg)}}
-@keyframes prism{to{background-position:162px 0}}
+@keyframes pearl{to{background-position:300% 0}}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes flowA{to{stroke-dashoffset:-100}}
+@keyframes flowB{to{stroke-dashoffset:100}}
+@keyframes heart{0%,100%{text-shadow:0 0 6px rgba(255,32,44,.35)}12%{text-shadow:0 0 14px rgba(255,32,44,.85)}24%{text-shadow:0 0 6px rgba(255,32,44,.4)}36%{text-shadow:0 0 12px rgba(255,32,44,.75)}}
 @keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-520px);opacity:0}}
 @keyframes drift{from{transform:translate(-6%,-4%)}to{transform:translate(6%,5%)}}
 @keyframes flicker{0%,100%{opacity:1}46%{opacity:.55}48%{opacity:1}}
@@ -109,9 +120,11 @@ body{margin:0}
 </style>
 </helmet>
 <div class="sheet t-{{tier}}" style="--c: {{c}}; --n: {{n}}">
-  <div class="ov scratch"></div><div class="ov growth"></div><div class="ov aurora"></div><div class="ov smoke"></div><div class="ov beam"></div><div class="ov rays"></div><div class="ov rune"></div><div class="ov wave"></div><div class="ov wave" style="animation-delay:.25s"></div>
+  <div class="ov scratch"></div><div class="ov growth"></div><div class="ov aurora"></div><div class="ov smoke"></div><div class="ov beam"></div><div class="ov rays"></div><div class="ov rune"></div>
+  <svg class="ov stars" viewBox="0 0 360 600" preserveAspectRatio="none" aria-hidden="true"><line x1="40" y1="130" x2="96" y2="96"></line><line x1="96" y1="96" x2="150" y2="122"></line><line x1="150" y1="122" x2="204" y2="84"></line><line x1="250" y1="330" x2="300" y2="300"></line><line x1="300" y1="300" x2="326" y2="352"></line><line x1="60" y1="470" x2="110" y2="440"></line><circle cx="40" cy="130" r="1.4"></circle><circle cx="96" cy="96" r="1.8"></circle><circle cx="150" cy="122" r="1.2"></circle><circle cx="204" cy="84" r="1.6"></circle><circle cx="250" cy="330" r="1.3"></circle><circle cx="300" cy="300" r="1.8"></circle><circle cx="326" cy="352" r="1.2"></circle><circle cx="60" cy="470" r="1.5"></circle><circle cx="110" cy="440" r="1.2"></circle><circle cx="230" cy="200" r="1"></circle><circle cx="30" cy="300" r="1"></circle></svg>
+  <svg class="ov flow" aria-hidden="true"><rect class="base" x="3.5" y="3.5" style="width:calc(100% - 7px);height:calc(100% - 7px)"></rect><rect class="base" x="7.5" y="7.5" style="width:calc(100% - 15px);height:calc(100% - 15px)"></rect><rect class="f1" x="3.5" y="3.5" style="width:calc(100% - 7px);height:calc(100% - 7px)" pathLength="100"></rect><rect class="f2" x="7.5" y="7.5" style="width:calc(100% - 15px);height:calc(100% - 15px)" pathLength="100"></rect></svg>
   <div class="ov em" style="left:12%;animation-delay:0s"></div><div class="ov em" style="left:31%;animation-delay:1.7s"></div><div class="ov em" style="left:54%;animation-delay:.8s"></div><div class="ov em" style="left:72%;animation-delay:2.6s"></div><div class="ov em" style="left:88%;animation-delay:3.9s"></div>
-  <div class="ov double"></div><div class="ov brackets"></div><div class="ov spectrum"></div><div class="ov chroma"></div><div class="ov comet"><i></i></div>
+  <div class="ov double"></div><div class="ov brackets"></div><div class="ov spectrum"></div><div class="ov comet"><i></i></div>
   <div class="ov dia" style="left:-5px;top:-5px"></div><div class="ov dia" style="right:-5px;top:-5px"></div><div class="ov dia" style="left:-5px;bottom:-5px"></div><div class="ov dia" style="right:-5px;bottom:-5px"></div>
   <div class="ov rv" style="left:6px;top:6px"></div><div class="ov rv" style="right:6px;top:6px"></div><div class="ov rv" style="left:6px;bottom:6px"></div><div class="ov rv" style="right:6px;bottom:6px"></div><div class="ov rv" style="left:6px;top:50%"></div><div class="ov rv" style="right:6px;top:50%"></div>
 

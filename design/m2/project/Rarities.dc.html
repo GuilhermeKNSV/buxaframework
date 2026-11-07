@@ -27,18 +27,19 @@ body{margin:0;background:#1d2027}
 .t-junk{filter:saturate(.45) brightness(.8)}
 .t-legendary .fx{padding:2px;overflow:hidden;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .t-legendary .fx::after{content:"";position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;background:conic-gradient(from 0deg,transparent 0deg 290deg,rgba(242,202,67,.7) 340deg,#fff7da 358deg,transparent 360deg);animation:spin 4s linear infinite}
-.t-mythical{animation:hue 8s linear infinite}
-.t-mythical .fx{opacity:.6;background:repeating-linear-gradient(120deg,transparent 0 9px,rgba(120,221,255,.6) 9px 10px,transparent 10px 19px,rgba(240,96,184,.55) 19px 20px,transparent 20px 29px,rgba(255,224,138,.6) 29px 30px);background-size:66px 66px;animation:prism 6s linear infinite}
-@keyframes prism{to{background-position:66px 0}}
+.t-mythical .fx{padding:2px;background:linear-gradient(90deg,#ffe08a,#fff6dc,#c6f0ff,#ffd6ee,#fff6dc,#ffe08a);background-size:300% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:pearl 6s linear infinite}
+@keyframes pearl{to{background-position:300% 0}}
 .t-relic .fx{inset:10%;border-radius:50%;border:1px dashed rgba(255,190,230,.7);animation:spin 20s linear infinite}
 .t-masterwork .fx{background:radial-gradient(circle at 50% 100%,rgba(255,120,60,.5),transparent 60%);animation:flick 2.2s steps(1) infinite}
 .t-masterwork{box-shadow:inset 0 0 0 2px #df4e56,inset 0 2px 0 rgba(255,255,255,.22)}
 .t-secret{background:linear-gradient(180deg,#1a1d24,#08090c 70%);box-shadow:inset 0 0 0 1px #b8c0d0}
 .t-secret .fx{opacity:.6;background:radial-gradient(closest-side at 30% 40%,rgba(184,192,208,.25),transparent),radial-gradient(closest-side at 70% 75%,rgba(184,192,208,.18),transparent);animation:drift 7s ease-in-out infinite alternate}
 .t-divine .fx{inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.18) 0 8deg,transparent 8deg 24deg);animation:spin 18s linear infinite}
-.t-special{box-shadow:inset 0 0 0 1px #ff202c,inset 0 0 0 3px #3a070b,inset 0 0 0 4px #ff202c,inset 0 2px 0 rgba(255,255,255,.22)}
-.t-special .fx{inset:15%;border-radius:50%;border:2px solid #ff202c;opacity:0;animation:wave 1.6s ease-out infinite}
-@keyframes wave{0%{transform:scale(.5);opacity:.9}70%{opacity:0}100%{transform:scale(1.6);opacity:0}}
+.t-special{box-shadow:inset 0 0 0 1px #8a1018,inset 0 2px 0 rgba(255,255,255,.22)}
+.flow{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.t-special .flow{display:block}
+.flow rect{fill:none;stroke:#ff4a54;stroke-width:1.5;stroke-dasharray:18 32;animation:flowA 3s linear infinite;filter:drop-shadow(0 0 3px #ff202c)}
+@keyframes flowA{to{stroke-dashoffset:-100}}
 .legend{display:grid;grid-template-columns:repeat(12,100px);gap:14px}
 .legend .tile{width:100px;height:100px}
 .lbl{margin-top:6px;font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase}
@@ -58,7 +59,7 @@ body{margin:0;background:#1d2027}
     <div class="cap">The 12 tiers at tile size · Legendary and up animate</div>
     <div class="legend">
       <sc-for list="{{tiers}}" as="t" hint-placeholder-count="12">
-        <div><div class="tile t-{{t.id}}" style="--c: {{t.c}}"><div class="fx"></div><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#eef1f6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.icon}}"></path></svg></div><div class="lbl" style="color: {{t.n}}">{{t.label}}</div></div>
+        <div><div class="tile t-{{t.id}}" style="--c: {{t.c}}"><div class="fx"></div><svg class="flow" aria-hidden="true"><rect x="2.5" y="2.5" style="width:calc(100% - 5px);height:calc(100% - 5px)" pathLength="100"></rect></svg><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#eef1f6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.icon}}"></path></svg></div><div class="lbl" style="color: {{t.n}}">{{t.label}}</div></div>
       </sc-for>
     </div>
   </div>
@@ -68,7 +69,7 @@ body{margin:0;background:#1d2027}
       <div class="board">
         <sc-for list="{{cells}}" as="c" hint-placeholder-count="60"><div class="cell" style="{{c.pos}}"></div></sc-for>
         <sc-for list="{{placed}}" as="p" hint-placeholder-count="14">
-          <div class="{{p.cls}}" style="{{p.pos}}"><div class="fx"></div><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#eef1f6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{p.icon}}"></path></svg><sc-if value="{{p.star}}" hint-placeholder-val="{{false}}"><span class="mark">★</span></sc-if><sc-if value="{{p.eq}}" hint-placeholder-val="{{false}}"><span class="eq"></span></sc-if><sc-if value="{{p.q}}" hint-placeholder-val="{{false}}"><span class="q">{{p.q}}</span></sc-if></div>
+          <div class="{{p.cls}}" style="{{p.pos}}"><div class="fx"></div><svg class="flow" aria-hidden="true"><rect x="2.5" y="2.5" style="width:calc(100% - 5px);height:calc(100% - 5px)" pathLength="100"></rect></svg><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#eef1f6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{p.icon}}"></path></svg><sc-if value="{{p.star}}" hint-placeholder-val="{{false}}"><span class="mark">★</span></sc-if><sc-if value="{{p.eq}}" hint-placeholder-val="{{false}}"><span class="eq"></span></sc-if><sc-if value="{{p.q}}" hint-placeholder-val="{{false}}"><span class="q">{{p.q}}</span></sc-if></div>
         </sc-for>
       </div>
     </div>
