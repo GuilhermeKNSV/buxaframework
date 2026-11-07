@@ -1,6 +1,15 @@
 # Progress
 
-**Current:** Phase 0 — interview & tooling. Waiting for owner answers + approval.
+**Current:** Phase 1 — legacy audit (owner said "keep working" overnight, 2026-11-07).
+
+## Phase 0 answers (owner, 2026-11-07)
+- Test world: a **new world named `v2`** (owner creates it; Claude does not enter the admin password).
+- Languages: English first, all strings via i18n keys.
+- Users: GM + players online → permissions/authority everywhere.
+- Dev tools: approved and installed (vitest 5.1, fast-check 4.10, eslint 10, prettier 3.9, playwright 1.65 + Chromium).
+- Legacy folder move: **not approved yet** — don't touch `D:/Foundrydata/Data/modules/buxaframework`.
+- Old Figma file: not selected → not used.
+- MUST/NICE priorities: not answered → brief default (MUST: foundation, items, inventory, equipment, player sheet, storage).
 
 ## Done
 - Environment verified (2026-11-07): Windows 10, Node 24.19, npm 12.2, git 2.56.
