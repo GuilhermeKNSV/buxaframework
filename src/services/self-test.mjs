@@ -28,9 +28,14 @@ export function runSelfTest(env, runtime) {
     );
   check("actor sheet registered", () => sheetIds("Actor").length > 0 && [...new Set(sheetIds("Actor"))].join(", "));
   check("item sheet registered", () => sheetIds("Item").length > 0 && [...new Set(sheetIds("Item"))].join(", "));
-  check("styles loaded", () =>
-    [...document.styleSheets].some((s) => s.href?.includes(`modules/${MODULE_ID}/styles/`))
-  );
+  check("styles loaded", () => {
+    const probe = document.createElement("div");
+    probe.className = "bxf";
+    document.body.append(probe);
+    const value = getComputedStyle(probe).getPropertyValue("--bxf-surface-1").trim();
+    probe.remove();
+    return value !== "" && value;
+  });
   check("i18n loaded", () => game.i18n.has("BUXA.Sheet.ActorLabel"));
   check("socket enabled", () => module?.socket === true || foundry.utils.getProperty(module, "socket") === true);
   check("settings registered", () => game.settings.settings.has(`${MODULE_ID}.journal`));

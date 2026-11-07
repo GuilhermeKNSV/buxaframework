@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** M1 gate — services (46 tests), base app mixin (tab memory, cleanup, part refresh), component CSS from approved kit, kit preview window, secrecy spike tool. Browser preview checked (design/previews/). Waiting: owner in-Foundry checks + spike result (NEEDS_FROM_OWNER.md).
+**Current:** M1 done (owner verified kit window in Foundry 2026-11-07; self-test 12/13 — the one FAIL was a wrong check, fixed). Secrecy spike skipped by owner (ADR 0010 update). Next: M2 items — starts with the Claude Design pass.
 
 ## Phase 0 answers (owner, 2026-11-07)
 - Test world: a **new world named `v2`** (owner creates it; Claude does not enter the admin password).
