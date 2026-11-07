@@ -1,0 +1,17 @@
+<!-- @dsCard group="Actions" height=120 -->
+<style>
+  body { margin: 0; padding: 16px; background: var(--surface-1); font-family: "Barlow", "Segoe UI", sans-serif; display: grid; gap: 12px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .btn { height: 28px; padding: 0 12px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink); font: 500 12px/1 "Barlow", sans-serif; letter-spacing: .02em; box-shadow: var(--shadow-bevel); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { background: var(--surface-3); }
+  .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .btn.quiet { background: none; border-color: transparent; box-shadow: none; color: var(--ink-muted); }
+  .btn.quiet:hover { color: var(--ink); border-color: var(--line); }
+  .btn.danger { color: var(--invalid); }
+  .btn[disabled] { color: var(--ink-faint); background: var(--surface-1); border-color: var(--line); box-shadow: none; cursor: not-allowed; }
+  .btn.icon { width: 28px; padding: 0; justify-content: center; }
+  .lbl { font: 500 11px/1 "Barlow", sans-serif; color: var(--ink-muted); width: 64px; }
+</style>
+<div class="row"><span class="lbl">Variants</span><button class="btn primary">Equip</button><button class="btn">Unstack</button><button class="btn quiet">Cancel</button><button class="btn danger">Destroy</button><button class="btn icon" aria-label="Rotate">⟳</button></div>
+<div class="row"><span class="lbl">States</span><button class="btn" style="background:var(--surface-3)">Hover</button><button class="btn" style="outline:2px solid var(--focus);outline-offset:2px">Focus</button><button class="btn" disabled>Disabled</button></div>

@@ -10,5 +10,5 @@
   "assetGroups": {},
   "blobs": {},
   "docs": { "readme": "project/README.md", "sections": [] },
-  "lastChange": { "by": "Claude", "at": "2026-11-07T16:14:09Z", "via": "Claude Code", "note": "First system: tokens, brand book and cover from the V2 brief and legacy palette." }
+  "lastChange": { "by": "Gui", "at": "2026-11-07T17:05:00Z", "via": "Claude Code", "note": "Component kit v1 for M1: WindowFrame, Button, TabStrip, Slot, NumberField, Tooltip, Orb, Nameplate." }
 }

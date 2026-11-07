@@ -1,0 +1,27 @@
+<!-- @dsCard group="Containers" height=300 -->
+<style>
+  body { margin: 0; padding: 16px; background: #3a3f47; font-family: "Barlow", "Segoe UI", sans-serif; display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  .win { width: 320px; background: var(--surface-1); border: 1px solid var(--line-strong); box-shadow: var(--shadow-window), var(--shadow-bevel); color: var(--ink); }
+  .win.narrow { width: 220px; }
+  .head { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px 0 12px; background: var(--surface-0); border-bottom: 1px solid var(--line); box-shadow: var(--shadow-bevel); }
+  .title { flex: 1; min-width: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ctl { width: 22px; height: 22px; display: grid; place-items: center; color: var(--metal); border: 1px solid transparent; background: none; font: inherit; cursor: pointer; }
+  .ctl:hover { color: var(--ink); border-color: var(--line-strong); }
+  .body { padding: 12px; display: grid; gap: 8px; }
+  .section { font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .row { display: flex; justify-content: space-between; font-size: 13px; }
+  .row b { font-family: "Barlow Condensed", sans-serif; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .gold { color: var(--accent); }
+</style>
+<div class="win">
+  <div class="head"><span class="title">Aria Vel — Character</span><button class="ctl" aria-label="Configure">⋮</button><button class="ctl" aria-label="Close">✕</button></div>
+  <div class="body">
+    <div class="section">Progression</div>
+    <div class="row"><span>Level</span><b>12</b></div>
+    <div class="row"><span>Unspent points</span><b class="gold">4</b></div>
+  </div>
+</div>
+<div class="win narrow">
+  <div class="head"><span class="title">Belt Pouch of the Long Road</span><button class="ctl" aria-label="Close">✕</button></div>
+  <div class="body"><div class="section">Narrow window</div><div class="row"><span>Title truncates, controls stay.</span></div></div>
+</div>

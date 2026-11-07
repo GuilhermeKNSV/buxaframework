@@ -1,0 +1,14 @@
+<!-- @dsCard group="HUD" height=150 -->
+<style>
+  body { margin: 0; padding: 16px; background: var(--surface-0); font-family: "Barlow", sans-serif; display: flex; gap: 28px; align-items: center; }
+  .orb { --c: var(--orb-health); --fill: 64%; position: relative; width: 96px; height: 96px; border-radius: var(--radius-orb); background: var(--surface-1); border: 2px solid var(--line-strong); box-shadow: var(--shadow-bevel), inset 0 0 18px rgba(0,0,0,.6); overflow: hidden; }
+  .liquid { position: absolute; left: -10%; right: -10%; bottom: 0; height: var(--fill); background: var(--c); }
+  .liquid::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 12px; background: var(--c); border-radius: 45%; animation: wave 3.2s ease-in-out infinite alternate; }
+  .shine { position: absolute; inset: 8px 18px auto auto; width: 22px; height: 14px; border-radius: var(--radius-orb); background: rgba(255,255,255,.18); }
+  .val { position: absolute; inset: 0; display: grid; place-items: center; font: 600 20px/1 "Barlow Condensed", sans-serif; color: var(--ink); text-shadow: 0 1px 3px #000; font-variant-numeric: tabular-nums; }
+  .cap { display: grid; gap: 6px; justify-items: center; font: 600 12px/1 "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
+  @keyframes wave { from { transform: translateX(-6%) } to { transform: translateX(6%) } }
+  @media (prefers-reduced-motion: reduce) { .liquid::before { animation: none; } }
+</style>
+<div class="cap"><div class="orb"><div class="liquid"></div><div class="shine"></div><span class="val">41 / 64</span></div>Health</div>
+<div class="cap"><div class="orb" style="--c:var(--orb-mana);--fill:28%"><div class="liquid"></div><div class="shine"></div><span class="val">7 / 25</span></div>Mana</div>

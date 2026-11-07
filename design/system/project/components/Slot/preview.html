@@ -1,0 +1,34 @@
+<!-- @dsCard group="Inventory" height=250 -->
+<style>
+  body { margin: 0; padding: 16px; background: var(--surface-1); font-family: "Barlow", sans-serif; color: var(--ink-muted); display: grid; gap: 12px; }
+  .row { display: flex; gap: 2px; align-items: flex-end; flex-wrap: wrap; }
+  .lbl { font: 500 11px/1 "Barlow", sans-serif; margin-bottom: 4px; }
+  .slot { --r: var(--line); position: relative; width: 44px; height: 44px; background: var(--surface-2); outline: 1px solid var(--line); outline-offset: -1px; }
+  .slot.item { outline: 1px solid var(--r); background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--r) 28%, transparent), transparent 70%), var(--surface-2); }
+  .slot .art { position: absolute; inset: 7px; background: var(--metal); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+  .slot .qty { position: absolute; right: 3px; bottom: 2px; font: 600 11px/1 "Barlow Condensed", sans-serif; color: var(--ink); text-shadow: 0 1px 2px #000; }
+  .slot.hover { background: var(--surface-3); }
+  .slot.valid { outline: 2px solid var(--valid); outline-offset: -2px; }
+  .slot.invalid { outline: 2px dashed var(--invalid); outline-offset: -2px; }
+  .slot.locked { background: repeating-linear-gradient(45deg, var(--surface-1) 0 4px, var(--surface-0) 4px 8px); }
+  .wide { width: 90px; }
+</style>
+<div><div class="lbl">States: empty · hover · legal drop · illegal drop (dashed) · locked</div>
+<div class="row"><div class="slot"></div><div class="slot hover"></div><div class="slot valid"></div><div class="slot invalid"></div><div class="slot locked"></div></div></div>
+<div><div class="lbl">Rarities 1–12 (junk → special); color sits behind the art, never on top</div>
+<div class="row">
+  <div class="slot item" style="--r:var(--rarity-junk)"><div class="art"></div></div>
+  <div class="slot item" style="--r:var(--rarity-common)"><div class="art"></div><span class="qty">20</span></div>
+  <div class="slot item" style="--r:var(--rarity-uncommon)"><div class="art"></div></div>
+  <div class="slot item" style="--r:var(--rarity-rare)"><div class="art"></div></div>
+  <div class="slot item" style="--r:var(--rarity-epic)"><div class="art"></div></div>
+  <div class="slot item" style="--r:var(--rarity-legendary)"><div class="art"></div></div>
+  <div class="slot item" style="--r:var(--rarity-mythical)"><div class="art"></div></div>
+  <div class="slot item" style="--r:var(--rarity-relic)"><div class="art"></div></div>
+  <div class="slot item" style="--r:var(--rarity-masterwork)"><div class="art"></div></div>
+  <div class="slot item" style="--r:var(--rarity-secret-edge)"><div class="art"></div></div>
+  <div class="slot item" style="--r:var(--rarity-divine)"><div class="art"></div></div>
+  <div class="slot item" style="--r:var(--rarity-special)"><div class="art"></div></div>
+</div></div>
+<div><div class="lbl">Multi-cell item: one continuous art, one outline on the true perimeter</div>
+<div class="row"><div class="slot item wide" style="--r:var(--rarity-epic)"><div class="art" style="inset:6px 26px"></div></div></div></div>
