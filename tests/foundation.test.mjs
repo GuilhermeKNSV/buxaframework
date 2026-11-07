@@ -39,7 +39,7 @@ describe("tooling", () => {
     const tokens = JSON.parse(readFileSync(new URL("../design/system/project/tokens.json", import.meta.url), "utf8"));
     const css = tokensToCss(tokens);
     for (const t of tokens.color.tokens) expect(css).toContain(`--bxf-${t.name}:`);
-    const rarities = tokens.color.tokens.filter((t) => t.name.startsWith("rarity-") && !t.name.endsWith("-edge"));
+    const rarities = tokens.color.tokens.filter((t) => t.name.startsWith("rarity-") && !t.name.endsWith("-edge") && !t.name.endsWith("-name"));
     expect(rarities).toHaveLength(12);
   });
 

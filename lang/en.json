@@ -9,6 +9,10 @@
       "Debug": {
         "Name": "Debug logging",
         "Hint": "Print detailed Buxa Framework messages to the browser console on this device."
+      },
+      "FrameItemImages": {
+        "Name": "Frame item images",
+        "Hint": "Draw a square frame behind item artwork on item sheets. Leave off for transparent PNG art."
       }
     },
     "SafeMode": {
@@ -43,6 +47,42 @@
         "legendary": "Crown of Ash",
         "secret": "Unmarked Vial",
         "special": "Heart of the Wyrm"
+      }
+    },
+    "Rarity": {
+      "junk": "Junk",
+      "common": "Common",
+      "uncommon": "Uncommon",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary",
+      "mythical": "Mythical",
+      "relic": "Relic",
+      "masterwork": "Masterwork",
+      "secret": "Secret",
+      "divine": "Divine",
+      "special": "Special"
+    },
+    "Item": {
+      "Damaged": "This item has {count} problem(s) in its Buxa rules; showing it without them. Fix it in Configure.",
+      "UnknownRarity": "This item uses a rarity Buxa does not know; showing it as Junk.",
+      "Tag": {
+        "Locked": "Locked",
+        "Hidden": "Hidden",
+        "GmOnly": "GM only"
+      },
+      "UnknownProperty": "Unknown property",
+      "WhileCarried": "while carried",
+      "RolledAdvantage": "Rolled with advantage",
+      "RolledDisadvantage": "Rolled with disadvantage",
+      "Range": "Range {range}",
+      "Requires": "Requires Level {level}",
+      "YouAre": "you are {level}",
+      "Weight": "{weight} lb",
+      "Field": {
+        "mod": "Modifier",
+        "value": "",
+        "dice": "Dice"
       }
     }
   }

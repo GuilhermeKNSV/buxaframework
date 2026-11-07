@@ -14,6 +14,14 @@ export const SETTING_DEFINITIONS = {
     name: "BUXA.Settings.Debug.Name",
     hint: "BUXA.Settings.Debug.Hint"
   },
+  frameItemImages: {
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false,
+    name: "BUXA.Settings.FrameItemImages.Name",
+    hint: "BUXA.Settings.FrameItemImages.Hint"
+  },
   journal: {
     scope: "world",
     config: false,

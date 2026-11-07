@@ -1,4 +1,52 @@
-<section class="bxf-shell">
-  <h2 class="bxf-shell__title">{{document.name}}</h2>
-  <p class="bxf-shell__note">{{localize "BUXA.Sheet.Placeholder"}}</p>
-</section>
+<article class="bxf-card bxf-card--{{view.rarity}}" style="--c: {{rarityColor}}; --n: {{nameColor}}">
+  <div class="bxf-fx bxf-fx--scratch"></div><div class="bxf-fx bxf-fx--growth"></div><div class="bxf-fx bxf-fx--smoke"></div>
+  <div class="bxf-fx bxf-fx--beam"></div><div class="bxf-fx bxf-fx--rays"></div><div class="bxf-fx bxf-fx--rune"></div>
+  {{#if fx.mythical}}
+  <svg class="bxf-fx bxf-fx--stars" viewBox="0 0 360 600" preserveAspectRatio="none" aria-hidden="true"><line x1="40" y1="130" x2="96" y2="96"></line><line x1="96" y1="96" x2="150" y2="122"></line><line x1="150" y1="122" x2="204" y2="84"></line><line x1="250" y1="330" x2="300" y2="300"></line><line x1="300" y1="300" x2="326" y2="352"></line><line x1="60" y1="470" x2="110" y2="440"></line><circle cx="40" cy="130" r="1.4"></circle><circle cx="96" cy="96" r="1.8"></circle><circle cx="150" cy="122" r="1.2"></circle><circle cx="204" cy="84" r="1.6"></circle><circle cx="250" cy="330" r="1.3"></circle><circle cx="300" cy="300" r="1.8"></circle><circle cx="326" cy="352" r="1.2"></circle><circle cx="60" cy="470" r="1.5"></circle><circle cx="110" cy="440" r="1.2"></circle><circle cx="230" cy="200" r="1"></circle><circle cx="30" cy="300" r="1"></circle></svg>
+  {{/if}}
+  {{#if fx.special}}
+  <svg class="bxf-fx bxf-fx--flow" aria-hidden="true"><rect class="bxf-flow-base" x="3.5" y="3.5" style="width:calc(100% - 7px);height:calc(100% - 7px)"></rect><rect class="bxf-flow-base" x="7.5" y="7.5" style="width:calc(100% - 15px);height:calc(100% - 15px)"></rect><rect class="bxf-flow-a" x="3.5" y="3.5" style="width:calc(100% - 7px);height:calc(100% - 7px)" pathLength="100"></rect><rect class="bxf-flow-b" x="7.5" y="7.5" style="width:calc(100% - 15px);height:calc(100% - 15px)" pathLength="100"></rect></svg>
+  {{/if}}
+  {{#if fx.masterwork}}
+  <div class="bxf-fx bxf-fx--ember" style="left:12%"></div><div class="bxf-fx bxf-fx--ember" style="left:31%;animation-delay:1.7s"></div><div class="bxf-fx bxf-fx--ember" style="left:54%;animation-delay:.8s"></div><div class="bxf-fx bxf-fx--ember" style="left:72%;animation-delay:2.6s"></div><div class="bxf-fx bxf-fx--ember" style="left:88%;animation-delay:3.9s"></div>
+  <div class="bxf-fx bxf-fx--rivet" style="left:6px;top:6px"></div><div class="bxf-fx bxf-fx--rivet" style="right:6px;top:6px"></div><div class="bxf-fx bxf-fx--rivet" style="left:6px;bottom:6px"></div><div class="bxf-fx bxf-fx--rivet" style="right:6px;bottom:6px"></div><div class="bxf-fx bxf-fx--rivet" style="left:6px;top:50%"></div><div class="bxf-fx bxf-fx--rivet" style="right:6px;top:50%"></div>
+  {{/if}}
+  {{#if fx.relic}}
+  <div class="bxf-fx bxf-fx--diamond" style="left:-5px;top:-5px"></div><div class="bxf-fx bxf-fx--diamond" style="right:-5px;top:-5px"></div><div class="bxf-fx bxf-fx--diamond" style="left:-5px;bottom:-5px"></div><div class="bxf-fx bxf-fx--diamond" style="right:-5px;bottom:-5px"></div>
+  {{/if}}
+  <div class="bxf-fx bxf-fx--double"></div><div class="bxf-fx bxf-fx--brackets"></div>
+  <div class="bxf-fx bxf-fx--ring bxf-fx--pearl"></div><div class="bxf-fx bxf-fx--ring bxf-fx--comet"></div>
+
+  <div class="bxf-card__body">
+    <header class="bxf-card__head">
+      <h2 class="bxf-card__name">{{name}}</h2>
+      <div class="bxf-card__kind">{{kindText}}</div>
+      <div class="bxf-card__art{{#if framedArt}} is-framed{{/if}}"><img src="{{img}}" alt=""></div>
+    </header>
+    <div class="bxf-rule"></div>
+
+    {{#if view.main}}
+    <div class="bxf-card__main"><b>{{view.main.formula}}</b><span>{{view.main.label}}</span></div>
+    {{#if mainNote}}<div class="bxf-card__note">{{mainNote}}</div>{{/if}}
+    {{/if}}
+
+    {{#each lines}}
+    <div class="bxf-line bxf-line--{{kind}}">
+      {{#if star}}<span class="bxf-star">★</span>{{else}}<i></i>{{/if}}
+      <span>{{#if value}}<b>{{value}}</b> {{/if}}{{text}}{{#if condition}} <em>{{condition}}</em>{{/if}}</span>
+      {{#if tagText}}<span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}
+    </div>
+    {{/each}}
+
+    {{#if flavor}}
+    <div class="bxf-rule"></div>
+    <div class="bxf-card__flavor">{{flavor}}</div>
+    {{/if}}
+
+    <footer class="bxf-card__foot">
+      <span>{{meta}}</span>
+      {{#if requirementText}}<span class="bxf-card__req{{#unless view.requirement.met}} is-unmet{{/unless}}">{{requirementText}}</span>{{/if}}
+    </footer>
+    {{#if warning}}<div class="bxf-card__warn">{{warning}}</div>{{/if}}
+  </div>
+</article>

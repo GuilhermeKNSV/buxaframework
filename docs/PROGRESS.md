@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** M2 — design pass published (design/m2, https://claude.ai/artifact/BB95KvZ4kHEtoe4zmX2fGd). Waiting for owner approval before code.
+**Current:** M2a done (item rules core, item sheet with 12 tier identities, frame setting, sample items; 71 tests). Waiting: owner check in Foundry. Next: M2b configuration window, M2c use/charges/recharge + secret store.
 
 ## Phase 0 answers (owner, 2026-11-07)
 - Test world: a **new world named `v2`** (owner creates it; Claude does not enter the admin password).

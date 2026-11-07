@@ -1,15 +1,20 @@
 # Needs from owner (living checklist)
 
-## Open — verify M1 in Foundry (press F5 first; JS changed)
-- [ ] **Later (before secrecy is called done):** secrecy spike (needs a player account and a second browser window):
+## Open — verify M2a in Foundry (restart Foundry once: module version changed; then F5)
+- [ ] As GM, in the console: `await game.modules.get("buxaframework").api.dev.createSampleItems()` — creates 12 items (one per rarity) in an Items folder "Buxa Samples". They open with the Buxa item sheet.
+- [ ] Open a few (try Legendary, Mythical, Divine, Special): does each look like the approved design, with its own effect?
+- [ ] Drag Stormcaller's Gauntlet onto a character: the dice line should show the real range using that character's Dexterity.
+- [ ] Game Settings → Configure Settings → Buxa Framework → "Frame item images": turn on, reopen an item, then turn off again.
+- [ ] Any red console errors mentioning buxaframework.
+- Note: Foundry's built-in icons have their own square backgrounds; try one item with your own transparent PNG to judge the no-frame look.
+
+## Later
+- [ ] Secrecy spike (needs a player account and a second browser window):
   1. GM: `await game.modules.get("buxaframework").api.secrecySpike.setup()`
-  2. Player (second window, localhost:30000): `await game.modules.get("buxaframework").api.secrecySpike.probe()` — paste the report
+  2. Player: `await game.modules.get("buxaframework").api.secrecySpike.probe()` — paste the report
   3. GM: `await game.modules.get("buxaframework").api.secrecySpike.cleanup()`
 
 ## Done
-- Dev tooling approved + installed (2026-11-07). Added dev-only: happy-dom, handlebars (tests and previews).
-- `v2` world created by owner. Legacy module moved by owner to `D:\Foundrydata\Data\buxaframework`.
-- Dev link: `D:\Foundrydata\Data\modules\buxaframework` → `C:\Users\Gui\Desktop\Buxa\buxa-v2` (junction). Hot reload on (CSS/templates/lang only; JS needs F5).
-- M0 verified by owner (no errors, sheets open styled).
-- Component kit v1 designs approved by owner.
-- M1 verified by owner: kit window renders in Foundry, self-test 12/13 (styles check was wrong, fixed).
+- Dev tooling installed (vitest, fast-check, eslint, prettier, playwright, happy-dom, handlebars).
+- `v2` world created; legacy module moved to `D:\Foundrydata\Data\buxaframework`; dev junction + hot reload set up.
+- M0 and M1 verified by owner. Component kit v1 and M2 designs approved.
