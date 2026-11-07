@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Player sheet Stats</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.win{width:1000px;height:760px;background:#0d1220;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(139,149,168,.22);display:flex;flex-direction:column;color:#e6e9f0;font-family:Barlow,"Segoe UI",sans-serif}
+.bar{height:30px;display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.cap{font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}
+.tabs{display:flex;border-bottom:1px solid #1f2840;padding:0 18px}
+.tab{height:36px;padding:0 16px;display:flex;align-items:center;font:600 14px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8;position:relative}
+.tab.on{color:#f2f4f8}.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#d9b25a}
+.panel{background:#10151f;border:1px solid #1f2840}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 64px 70px 60px 92px;align-items:center;gap:12px;height:44px;padding:0 14px;border-top:1px solid #1a2236;font-size:14px}
+.row.head{height:32px;border-top:none;font:600 11px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6b7488}
+.chip{font:700 11px "Barlow Condensed",sans-serif;letter-spacing:.1em;padding:2px 6px;border:1px solid #2a3450;color:#9aa3b5;justify-self:start}
+.num{font:600 18px "Barlow Condensed",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.btn{height:28px;display:flex;align-items:center;justify-content:center;border:1px solid #46526f;background:#141b2d;font:600 12px Barlow,sans-serif;color:#d9b25a}
+.stat{display:flex;align-items:center;gap:12px;padding:14px;border-top:1px solid #1a2236}
+</style>
+</helmet>
+<div style="width:1080px;height:820px;box-sizing:border-box;padding:30px 40px;font-family:Barlow,sans-serif">
+<div class="win">
+  <div class="bar"><span style="flex:1">Aria Vel</span><span style="color:#8b95a8">⋮</span><span style="color:#8b95a8">✕</span></div>
+  <div style="display:flex;gap:16px;padding:12px 18px;align-items:center">
+    <div style="font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;flex:1">Aria Vel <span style="color:#8b95a8;font-weight:500;font-size:16px;letter-spacing:.02em;text-transform:none">· Level 12</span></div>
+    <span style="font:600 13px Barlow,sans-serif;color:#d9b25a">4 attribute pts</span><span style="font:600 13px Barlow,sans-serif;color:#e6e9f0">2 proficiency pts</span>
+  </div>
+  <div class="tabs"><span class="tab">Basic</span><span class="tab on">Stats</span><span class="tab">Inventory</span><span class="tab">Equipment</span></div>
+  <div style="flex:1;min-height:0;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start">
+    <section class="panel">
+      <div style="display:flex;align-items:center;padding:12px 14px"><span class="cap" style="flex:1">Proficiencies</span><span style="font-size:12px;color:#8b95a8">Click the modifier to roll</span></div>
+      <div class="row head"><span>Name</span><span>Uses</span><span style="text-align:right">Invested</span><span style="text-align:right">Mod</span><span></span></div>
+      <div class="row"><span style="font-weight:600">Archery</span><span class="chip">DEX</span><span class="num" style="color:#9aa3b5">6</span><span class="num" style="color:#d9b25a">+9</span><span class="btn">+ Add</span></div>
+      <div class="row"><span style="font-weight:600">Stealth</span><span class="chip">DEX</span><span class="num" style="color:#9aa3b5">4</span><span class="num">+8</span><span class="btn">+ Add</span></div>
+      <div class="row"><span style="font-weight:600">Survival</span><span class="chip">WIS</span><span class="num" style="color:#9aa3b5">3</span><span class="num">+7</span><span class="btn">+ Add</span></div>
+      <div class="row"><span style="font-weight:600">Perception</span><span class="chip">WIS</span><span class="num" style="color:#9aa3b5">2</span><span class="num">+6</span><span class="btn">+ Add</span></div>
+      <div class="row"><span style="font-weight:600">Athletics</span><span class="chip">STR</span><span class="num" style="color:#9aa3b5">0</span><span class="num">+4</span><span class="btn">+ Add</span></div>
+      <div class="row"><span style="font-weight:600">Arcana</span><span class="chip">INT</span><span class="num" style="color:#9aa3b5">0</span><span class="num" style="color:#9aa3b5">+0</span><span class="btn">+ Add</span></div>
+      <div class="row"><span style="font-weight:600">Persuasion</span><span class="chip">CHA</span><span class="num" style="color:#9aa3b5">1</span><span class="num">+2</span><span class="btn">+ Add</span></div>
+    </section>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <section class="panel">
+        <div style="padding:12px 14px"><span class="cap">Other stats</span></div>
+        <div class="stat"><div style="flex:1"><div style="font-weight:600">Damage reduction</div><div style="font-size:12px;color:#8b95a8">Taken off every hit</div></div><span class="num" style="font-size:24px">3</span></div>
+        <div class="stat"><div style="flex:1"><div style="font-weight:600">Initiative</div><div style="font-size:12px;color:#8b95a8">Dexterity modifier + bonuses</div></div><span class="num" style="font-size:24px;color:#d9b25a">+7</span></div>
+        <div class="stat"><div style="flex:1"><div style="font-weight:600">Speed</div><div style="font-size:12px;color:#8b95a8">From dnd5e</div></div><span class="num" style="font-size:24px">35 ft</span></div>
+      </section>
+      <section class="panel" style="padding:14px;display:flex;flex-direction:column;gap:8px">
+        <span class="cap">Value breakdown · Dexterity 22</span>
+        <div style="display:flex;justify-content:space-between;font-size:13px"><span>Invested points</span><b>18</b></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#6fd683">Rebirth I</span><b>+2</b></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;align-items:center"><span style="display:flex;align-items:center;gap:6px"><span style="width:16px;height:16px;background:#2a1f4a;outline:1px solid #9a68e8"></span><span style="color:#bb98f3">Stormcaller's Gauntlet</span></span><b style="color:#7fd18e">+2</b></div>
+        <div style="height:1px;background:#1f2840"></div>
+        <div style="display:flex;justify-content:space-between;font:600 15px Barlow,sans-serif"><span>Total</span><span>22</span></div>
+      </section>
+    </div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1080,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Player sheet Basic</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.win{width:1000px;height:760px;background:#0d1220;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(139,149,168,.22);display:flex;flex-direction:column;color:#e6e9f0;font-family:Barlow,"Segoe UI",sans-serif}
+.bar{height:30px;display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.cap{font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}
+.tabs{display:flex;border-bottom:1px solid #1f2840;padding:0 18px}
+.tab{height:36px;padding:0 16px;display:flex;align-items:center;font:600 14px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8;position:relative}
+.tab.on{color:#f2f4f8}.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#d9b25a}
+.res{display:flex;flex-direction:column;gap:5px}
+.track{height:10px;background:#07090f;box-shadow:inset 0 0 0 1px #2a3450;position:relative;overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0}
+.attr{position:relative;background:#10151f;border:1px solid #1f2840;padding:12px 12px 10px;display:flex;flex-direction:column;gap:8px}
+.abbr{font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.12em;color:#8b95a8}
+.big{font:700 34px/1 "Barlow Condensed",sans-serif;color:#f2f4f8;font-variant-numeric:tabular-nums}
+.mod{font:600 15px "Barlow Condensed",sans-serif;padding:2px 7px;background:#141b2d;border:1px solid #2a3450;color:#e6e9f0}
+.dice{font:600 12px Barlow,sans-serif;color:#9aa3b5}
+.cycle{height:4px;background:#1c2540}
+.add{height:28px;display:flex;align-items:center;justify-content:center;border:1px solid #46526f;background:#141b2d;color:#d9b25a;font:600 13px Barlow,sans-serif}
+.tier{font:700 10px Barlow,sans-serif;letter-spacing:.08em;padding:2px 6px}
+</style>
+</helmet>
+<div style="width:1080px;height:820px;box-sizing:border-box;padding:30px 40px;font-family:Barlow,sans-serif">
+<div class="win">
+  <div class="bar"><span style="flex:1">Aria Vel</span><span style="color:#8b95a8">⋮</span><span style="color:#8b95a8">✕</span></div>
+  <div style="display:flex;gap:18px;padding:16px 18px 12px;align-items:center;background:linear-gradient(180deg,rgba(217,178,90,.08),transparent)">
+    <div style="width:84px;height:84px;flex:none;background:#141b2d;outline:1px solid #46526f;outline-offset:-1px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden"><svg viewBox="0 0 64 64" width="76" height="76" aria-hidden="true"><circle cx="32" cy="24" r="13" fill="#2a3450"/><path d="M8 64c2-14 12-22 24-22s22 8 24 22z" fill="#2a3450"/></svg></div>
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+      <div style="font:700 26px/1.05 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#f2f4f8">Aria Vel</div>
+      <div style="font-size:14px;color:#9aa3b5">Half-elf Ranger</div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 14px;border-left:1px solid #1f2840;border-right:1px solid #1f2840">
+      <span class="cap">Level</span>
+      <div style="display:flex;align-items:center;gap:8px"><span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;border:1px solid #2a3450;color:#6b7488">−</span><span style="font:700 34px/1 'Barlow Condensed',sans-serif;color:#d9b25a">12</span><span style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;border:1px solid #d9b25a;color:#d9b25a">+</span></div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 14px;background:rgba(217,178,90,.1);border:1px solid rgba(217,178,90,.5)"><span style="font:700 26px/1 'Barlow Condensed',sans-serif;color:#d9b25a">4</span><span class="cap" style="color:#c9a85a">Attribute pts</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 14px;background:#10151f;border:1px solid #2a3450"><span style="font:700 26px/1 'Barlow Condensed',sans-serif;color:#e6e9f0">2</span><span class="cap">Proficiency pts</span></div>
+    </div>
+  </div>
+  <div class="tabs"><span class="tab on">Basic</span><span class="tab">Stats</span><span class="tab">Inventory</span><span class="tab">Equipment</span></div>
+
+  <div style="flex:1;min-height:0;padding:16px 18px;display:flex;flex-direction:column;gap:16px">
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+      <div class="res"><div style="display:flex;justify-content:space-between"><span class="cap">Health</span><span style="font:600 14px 'Barlow Condensed',sans-serif">41 / 64</span></div><div class="track"><div class="fill" style="width:64%;background:linear-gradient(180deg,#d9434d,#a32a33)"></div></div></div>
+      <div class="res"><div style="display:flex;justify-content:space-between"><span class="cap">Mana</span><span style="font:600 14px 'Barlow Condensed',sans-serif">18 / 25</span></div><div class="track"><div class="fill" style="width:72%;background:linear-gradient(180deg,#4b82e6,#2c5bb4)"></div></div></div>
+      <div class="res"><div style="display:flex;justify-content:space-between"><span class="cap">Stamina</span><span style="font:600 14px 'Barlow Condensed',sans-serif">30 / 30</span></div><div class="track"><div class="fill" style="width:100%;background:linear-gradient(180deg,#55c86a,#348a45)"></div></div></div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between"><span class="cap">Attributes</span><span style="font-size:12px;color:#8b95a8">Bar = progress to the next rebirth</span></div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+
+      <div class="attr"><div style="display:flex;align-items:center;gap:8px"><span class="abbr" style="flex:1">STRENGTH</span><span class="dice">1d20</span></div>
+        <div style="display:flex;align-items:baseline;gap:10px"><span class="big">18</span><span class="mod">+4</span></div>
+        <div class="cycle"><div style="width:90%;height:100%;background:#9098a6"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#8b95a8"><span>18 / 20 to rebirth</span><span>Cap 40</span></div>
+        <div class="add">+ Add points</div></div>
+
+      <div class="attr" style="border-color:rgba(85,200,106,.45)"><div style="display:flex;align-items:center;gap:8px"><span class="abbr" style="flex:1;color:#6fd683">DEXTERITY</span><span class="tier" style="background:rgba(85,200,106,.15);color:#6fd683;border:1px solid rgba(85,200,106,.5)">REBIRTH I</span><span class="dice">2d20</span></div>
+        <div style="display:flex;align-items:baseline;gap:10px"><span class="big">22</span><span class="mod">+6</span><span style="font-size:12px;color:#7fd18e">+2 from items</span></div>
+        <div class="cycle"><div style="width:10%;height:100%;background:#55c86a"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#8b95a8"><span>2 / 20 to rebirth II</span><span>Cap 40</span></div>
+        <div class="add">+ Add points</div></div>
+
+      <div class="attr"><div style="display:flex;align-items:center;gap:8px"><span class="abbr" style="flex:1">CONSTITUTION</span><span class="dice">1d20</span></div>
+        <div style="display:flex;align-items:baseline;gap:10px"><span class="big">14</span><span class="mod">+2</span></div>
+        <div class="cycle"><div style="width:70%;height:100%;background:#9098a6"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#8b95a8"><span>14 / 20 to rebirth</span><span>Cap 40</span></div>
+        <div class="add">+ Add points</div></div>
+
+      <div class="attr" style="border-color:#d9b25a;box-shadow:0 0 0 1px rgba(217,178,90,.4),0 0 18px rgba(217,178,90,.18)"><div style="display:flex;align-items:center;gap:8px"><span class="abbr" style="flex:1;color:#79b3f5">WISDOM</span><span class="tier" style="background:rgba(77,152,240,.15);color:#79b3f5;border:1px solid rgba(77,152,240,.5)">REBIRTH II</span><span class="dice">3d20</span></div>
+        <div style="display:flex;align-items:baseline;gap:10px"><span class="big">20</span><span class="mod">+5</span></div>
+        <div class="cycle"><div style="width:100%;height:100%;background:#d9b25a"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#d9b25a"><span>Ready to rebirth</span><span style="color:#8b95a8">Cap 40</span></div>
+        <div class="add" style="background:#d9b25a;border-color:#d9b25a;color:#1a1406">Rebirth Wisdom</div></div>
+
+      <div class="attr"><div style="display:flex;align-items:center;gap:8px"><span class="abbr" style="flex:1">INTELLIGENCE</span><span class="dice">1d20</span></div>
+        <div style="display:flex;align-items:baseline;gap:10px"><span class="big">10</span><span class="mod">+0</span></div>
+        <div class="cycle"><div style="width:50%;height:100%;background:#9098a6"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#8b95a8"><span>10 / 20 to rebirth</span><span>Cap 40</span></div>
+        <div class="add">+ Add points</div></div>
+
+      <div class="attr" style="opacity:.75"><div style="display:flex;align-items:center;gap:8px"><span class="abbr" style="flex:1">CHARISMA</span><span class="dice">1d20</span></div>
+        <div style="display:flex;align-items:baseline;gap:10px"><span class="big">12</span><span class="mod">+1</span></div>
+        <div class="cycle"><div style="width:60%;height:100%;background:#9098a6"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#8b95a8"><span>12 / 20 to rebirth</span><span>Cap 40</span></div>
+        <div class="add" style="color:#6b7488;border-color:#2a3450;background:transparent">No points to spend</div></div>
+    </div>
+    <div style="font-size:12px;color:#8b95a8">Click a value to roll it (right-click: advantage / disadvantage). Hover the value for its breakdown: invested points, rebirths, items.</div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1080,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
