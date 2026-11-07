@@ -15,3 +15,4 @@
 | Every document/flag/setting reaches every client | small per-domain flags; secrets per ADR 0010 | review |
 | Listener / RAF / overlay leaks | lifecycle manager owns all resources | leak test (M1) |
 | Feature CSS overriding tab-panel hiding (layer order: features beat components) | feature rules that set `display` on a panel must include `.is-active` | arch check (M1) |
+| Glow/ray layers showing hard square or round edges | glows use `radial-gradient(closest-side, …)` that reach full transparency inside their box; rotating layers are masked with closest-side circles; no hard-edged linear beams | visual review in design + Playwright (M2) |
