@@ -14,31 +14,36 @@ body{margin:0;background:#1d2027}
 .cap{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#9aa3b5}
 .board{display:grid;grid-template-columns:repeat(10,52px);grid-template-rows:repeat(6,52px);gap:3px;padding:10px;background:#07090f;border:1px solid #46526f;box-shadow:inset 0 1px 0 rgba(139,149,168,.22)}
 .cell{background:#0f1422;box-shadow:inset 0 0 0 1px #1c2438}
+/* Tiles are quiet: a dim rarity fill, a thin edge, and one small hint of the tier's identity. */
 .tile{position:relative;overflow:hidden;z-index:1;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 58%,#1a1f2b) 0%,color-mix(in srgb,var(--c) 30%,#0d1220) 58%,color-mix(in srgb,var(--c) 16%,#07090f) 100%);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 75%,#000),inset 0 2px 0 rgba(255,255,255,.22)}
-.tile::before{content:"";position:absolute;left:0;right:0;top:0;height:38%;background:linear-gradient(180deg,rgba(255,255,255,.16),transparent);z-index:2;pointer-events:none}
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 30%,#141a28) 0%,color-mix(in srgb,var(--c) 14%,#0f1422) 55%,color-mix(in srgb,var(--c) 6%,#0a0e18) 100%);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,#0a0e18),inset 0 1px 0 rgba(255,255,255,.08)}
+.tile::before{content:"";position:absolute;left:0;right:0;top:0;height:30%;background:linear-gradient(180deg,rgba(255,255,255,.05),transparent);z-index:2;pointer-events:none}
 .tile svg{position:absolute;inset:16%;width:68%;height:68%;z-index:3;filter:drop-shadow(0 3px 3px rgba(0,0,0,.75))}
 .q{position:absolute;right:4px;bottom:2px;z-index:4;font:600 12px "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 1px 2px #000}
-.mark{position:absolute;left:3px;top:3px;z-index:4;font-size:11px;line-height:11px;color:#d9b25a;text-shadow:0 1px 2px #000}
-.eq{position:absolute;right:3px;top:3px;z-index:4;width:8px;height:8px;background:#d9b25a;clip-path:polygon(0 0,100% 0,100% 100%)}
+.mark{position:absolute;left:3px;top:3px;z-index:4;font-size:10px;line-height:10px;color:#d9b25a;opacity:.85;text-shadow:0 1px 2px #000}
+.eq{position:absolute;right:3px;top:3px;z-index:4;width:7px;height:7px;background:#d9b25a;clip-path:polygon(0 0,100% 0,100% 100%)}
 .dim{filter:saturate(.25) brightness(.45)}
 .fx{position:absolute;inset:0;z-index:1;pointer-events:none}
 .t-junk{filter:saturate(.45) brightness(.8)}
-.t-legendary .fx{padding:2px;overflow:hidden;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-.t-legendary .fx::after{content:"";position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;background:conic-gradient(from 0deg,transparent 0deg 290deg,rgba(242,202,67,.7) 340deg,#fff7da 358deg,transparent 360deg);animation:spin 4s linear infinite}
-.t-mythical .fx{padding:2px;background:linear-gradient(90deg,#ffe08a,#fff6dc,#c6f0ff,#ffd6ee,#fff6dc,#ffe08a);background-size:300% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:pearl 6s linear infinite}
-@keyframes pearl{to{background-position:300% 0}}
-.t-relic .fx{inset:10%;border-radius:50%;border:1px dashed rgba(255,190,230,.7);animation:spin 20s linear infinite}
-.t-masterwork .fx{background:radial-gradient(circle at 50% 100%,rgba(255,120,60,.5),transparent 60%);animation:flick 2.2s steps(1) infinite}
-.t-masterwork{box-shadow:inset 0 0 0 2px #df4e56,inset 0 2px 0 rgba(255,255,255,.22)}
-.t-secret{background:linear-gradient(180deg,#1a1d24,#08090c 70%);box-shadow:inset 0 0 0 1px #b8c0d0}
-.t-secret .fx{opacity:.6;background:radial-gradient(closest-side at 30% 40%,rgba(184,192,208,.25),transparent),radial-gradient(closest-side at 70% 75%,rgba(184,192,208,.18),transparent);animation:drift 7s ease-in-out infinite alternate}
-.t-divine .fx{inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.18) 0 8deg,transparent 8deg 24deg);animation:spin 18s linear infinite}
-.t-special{box-shadow:inset 0 0 0 1px #8a1018,inset 0 2px 0 rgba(255,255,255,.22)}
-.flow{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
-.t-special .flow{display:block}
-.flow rect{fill:none;stroke:#ff4a54;stroke-width:1.5;stroke-dasharray:18 32;animation:flowA 3s linear infinite;filter:drop-shadow(0 0 3px #ff202c)}
+/* legendary: a faint gold comet on the edge */
+.t-legendary .fx{padding:1px;overflow:hidden;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.t-legendary .fx::after{content:"";position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;background:conic-gradient(from 0deg,transparent 0deg 310deg,rgba(242,202,67,.45) 350deg,rgba(255,247,218,.7) 359deg,transparent 360deg);animation:spin 7s linear infinite}
+/* mythical: a soft pearl edge */
+.t-mythical .fx{padding:1px;opacity:.55;background:linear-gradient(90deg,#ffe08a,#fff6dc,#c6f0ff,#ffd6ee,#fff6dc,#ffe08a);background-size:300% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:pearl 10s linear infinite}
+/* relic: two small diamond studs */
+.t-relic .fx::before,.t-relic .fx::after{content:"";position:absolute;width:5px;height:5px;background:rgba(240,96,184,.8);transform:rotate(45deg)}
+.t-relic .fx::before{left:3px;bottom:3px}.t-relic .fx::after{right:3px;bottom:3px}
+/* masterwork: four tiny rivets */
+.t-masterwork .fx{inset:3px;background:linear-gradient(#c98a8d,#c98a8d) 0 0/3px 3px no-repeat,linear-gradient(#c98a8d,#c98a8d) 100% 0/3px 3px no-repeat,linear-gradient(#c98a8d,#c98a8d) 0 100%/3px 3px no-repeat,linear-gradient(#c98a8d,#c98a8d) 100% 100%/3px 3px no-repeat;opacity:.85}
+/* secret: void tile with a silver edge, smoke very faint */
+.t-secret{background:linear-gradient(180deg,#16181e,#08090c 70%);box-shadow:inset 0 0 0 1px rgba(184,192,208,.55)}
+.t-secret .fx{opacity:.3;background:linear-gradient(115deg,transparent 30%,rgba(184,192,208,.18) 50%,transparent 70%);background-size:300% 100%;animation:drift 9s ease-in-out infinite alternate}
+/* divine: a thin light line along the top edge */
+.t-divine .fx::before{content:"";position:absolute;left:15%;right:15%;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(220,246,255,.85),transparent)}
+/* special: a thin red line circling the inside edge */
+.t-special .fx{inset:2px;padding:1px;overflow:hidden;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.t-special .fx::after{content:"";position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;background:repeating-conic-gradient(from 0deg,rgba(255,74,84,.75) 0deg 14deg,transparent 14deg 45deg);animation:spin 9s linear infinite reverse}
 @keyframes flowA{to{stroke-dashoffset:-100}}
 .legend{display:grid;grid-template-columns:repeat(12,100px);gap:14px}
 .legend .tile{width:100px;height:100px}
@@ -59,7 +64,7 @@ body{margin:0;background:#1d2027}
     <div class="cap">The 12 tiers at tile size · Legendary and up animate</div>
     <div class="legend">
       <sc-for list="{{tiers}}" as="t" hint-placeholder-count="12">
-        <div><div class="tile t-{{t.id}}" style="--c: {{t.c}}"><div class="fx"></div><svg class="flow" aria-hidden="true"><rect x="2.5" y="2.5" style="width:calc(100% - 5px);height:calc(100% - 5px)" pathLength="100"></rect></svg><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#eef1f6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.icon}}"></path></svg></div><div class="lbl" style="color: {{t.n}}">{{t.label}}</div></div>
+        <div><div class="tile t-{{t.id}}" style="--c: {{t.c}}"><div class="fx"></div><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#eef1f6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.icon}}"></path></svg></div><div class="lbl" style="color: {{t.n}}">{{t.label}}</div></div>
       </sc-for>
     </div>
   </div>
@@ -69,7 +74,7 @@ body{margin:0;background:#1d2027}
       <div class="board">
         <sc-for list="{{cells}}" as="c" hint-placeholder-count="60"><div class="cell" style="{{c.pos}}"></div></sc-for>
         <sc-for list="{{placed}}" as="p" hint-placeholder-count="14">
-          <div class="{{p.cls}}" style="{{p.pos}}"><div class="fx"></div><svg class="flow" aria-hidden="true"><rect x="2.5" y="2.5" style="width:calc(100% - 5px);height:calc(100% - 5px)" pathLength="100"></rect></svg><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#eef1f6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{p.icon}}"></path></svg><sc-if value="{{p.star}}" hint-placeholder-val="{{false}}"><span class="mark">★</span></sc-if><sc-if value="{{p.eq}}" hint-placeholder-val="{{false}}"><span class="eq"></span></sc-if><sc-if value="{{p.q}}" hint-placeholder-val="{{false}}"><span class="q">{{p.q}}</span></sc-if></div>
+          <div class="{{p.cls}}" style="{{p.pos}}"><div class="fx"></div><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#eef1f6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{p.icon}}"></path></svg><sc-if value="{{p.star}}" hint-placeholder-val="{{false}}"><span class="mark">★</span></sc-if><sc-if value="{{p.eq}}" hint-placeholder-val="{{false}}"><span class="eq"></span></sc-if><sc-if value="{{p.q}}" hint-placeholder-val="{{false}}"><span class="q">{{p.q}}</span></sc-if></div>
         </sc-for>
       </div>
     </div>
