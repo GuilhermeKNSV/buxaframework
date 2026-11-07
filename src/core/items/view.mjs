@@ -14,7 +14,7 @@ import { formatIncrease } from "./increases.mjs";
  * @param {number|null} args.actorLevel
  * @param {(target) => string} args.targetLabel  display name for an increase target
  */
-export function buildItemView({ rules, isGM, stats = null, actorLevel = null, targetLabel = (t) => t.key }) {
+export function buildItemView({ rules, isGM, stats = null, actorLevel = null, targetLabel = (t) => t.key, showRanges = true }) {
   const rarity = resolveRarity(rules.rarity);
   const lines = [];
 
@@ -33,8 +33,8 @@ export function buildItemView({ rules, isGM, stats = null, actorLevel = null, ta
   }
 
   const [first, ...otherDice] = rules.dice;
-  const main = first ? diceLine(first, stats) : null;
-  const extraDice = otherDice.map((d) => diceLine(d, stats));
+  const main = first ? diceLine(first, stats, showRanges) : null;
+  const extraDice = otherDice.map((d) => diceLine(d, stats, showRanges));
 
   const level = rules.requirement?.level ?? null;
   const requirement = level === null ? null : {
@@ -56,14 +56,16 @@ export function buildItemView({ rules, isGM, stats = null, actorLevel = null, ta
   };
 }
 
-function diceLine(entry, stats) {
+/** Range shows when the entry says "show", or says "default" (or nothing) and the world setting is on. */
+function diceLine(entry, stats, showRanges) {
   const r = resolveDice(entry, stats);
+  const wanted = entry.range === "show" || ((entry.range ?? "default") === "default" && showRanges);
   return {
     formula: r.formula,
     label: entry.label,
     name: entry.name,
     rollMode: entry.rollMode,
-    range: r.known ? `${r.min}–${r.max}` : null
+    range: wanted && r.known ? `${r.min}–${r.max}` : null
   };
 }
 

@@ -10,7 +10,7 @@ import { buildItemView } from "../../core/items/view.mjs";
  * @param {object} a
  * @param {object} a.item  { name, img, typeName, weight, flagRules, actor: { abilities, level } | null }
  */
-export function prepareItemSheetContext({ item, isGM, framedArt, localize, format, targetLabel }) {
+export function prepareItemSheetContext({ item, isGM, framedArt, showRanges = true, localize, format, targetLabel }) {
   const read = readVersioned(item.flagRules, [ITEM_RULES_VERSION]);
   let rules = defaultItemRules();
   let warning = "";
@@ -21,7 +21,7 @@ export function prepareItemSheetContext({ item, isGM, framedArt, localize, forma
   }
 
   const stats = item.actor ? { attributes: item.actor.abilities ?? {}, proficiencies: {} } : null;
-  const view = buildItemView({ rules, isGM, stats, actorLevel: item.actor?.level ?? null, targetLabel });
+  const view = buildItemView({ rules, isGM, stats, actorLevel: item.actor?.level ?? null, targetLabel, showRanges });
   if (!view.rarityKnown && isGM) warning ||= localize("BUXA.Item.UnknownRarity");
 
   const rarityName = localize(`BUXA.Rarity.${view.rarity}`);

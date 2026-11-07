@@ -122,4 +122,14 @@ describe("item view (what each viewer sees)", () => {
   it("main line is the first dice entry with its real range", () => {
     expect(buildItemView({ rules, isGM: false, stats }).main).toMatchObject({ formula: "2d6 + 3", range: "5–15" });
   });
+
+  it("range display is an option: world setting, overridable per dice entry", () => {
+    const withRange = (range, showRanges) =>
+      buildItemView({ rules: { ...rules, dice: [dice({ range })] }, isGM: false, stats, showRanges }).main.range;
+    expect(withRange(undefined, false)).toBeNull();
+    expect(withRange("default", true)).toBe("5–15");
+    expect(withRange("show", false)).toBe("5–15");
+    expect(withRange("hide", true)).toBeNull();
+    expect(validateItemRules({ ...rules, dice: [dice({ range: "sometimes" })] })).toContain("dice[0].range: default, show or hide");
+  });
 });

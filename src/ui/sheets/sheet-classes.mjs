@@ -39,6 +39,7 @@ export function createSheetClasses({ api, sheets }, BuxaAppMixin, env) {
           },
           isGM: game.user.isGM,
           framedArt: game.settings.get(MODULE_ID, "frameItemImages"),
+          showRanges: game.settings.get(MODULE_ID, "showDiceRanges"),
           localize: (key) => game.i18n.localize(key),
           format: (key, data) => game.i18n.format(key, data),
           targetLabel: (target) => targetLabel(target, CONFIG, game)

@@ -14,6 +14,7 @@ Resume state: `docs/PROGRESS.md`. Owner to-dos: `docs/NEEDS_FROM_OWNER.md`.
 7. **Data safety:** no lost/duplicated Items, no silent document writes, partial failures roll back.
 8. **All UI is designed in Claude Design first** (`docs/ui-design-workflow.md`), owner-approved, then implemented.
 9. Ask when ambiguous; always offer a recommended default.
+10. **Deep customization is a pillar** (owner): every presentation or rule choice (what is shown, how, when) gets a sensible default AND a way to change it (world setting, per-item override, or both). Never hardcode a display choice. Exception: the 12 rarities are fixed by owner decision (ADR 0002).
 
 ## Identity & data
 - Module id: **`buxaframework`** (reuses legacy id; legacy and V2 never installed together).

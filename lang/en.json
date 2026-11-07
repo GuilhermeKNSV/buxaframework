@@ -13,6 +13,10 @@
       "FrameItemImages": {
         "Name": "Frame item images",
         "Hint": "Draw a square frame behind item artwork on item sheets. Leave off for transparent PNG art."
+      },
+      "ShowDiceRanges": {
+        "Name": "Show dice ranges",
+        "Hint": "Show the lowest and highest possible result under dice (for example Range 5–15). Each dice entry can override this in the item configuration."
       }
     },
     "SafeMode": {

@@ -22,6 +22,14 @@ export const SETTING_DEFINITIONS = {
     name: "BUXA.Settings.FrameItemImages.Name",
     hint: "BUXA.Settings.FrameItemImages.Hint"
   },
+  showDiceRanges: {
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+    name: "BUXA.Settings.ShowDiceRanges.Name",
+    hint: "BUXA.Settings.ShowDiceRanges.Hint"
+  },
   journal: {
     scope: "world",
     config: false,

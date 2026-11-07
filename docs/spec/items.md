@@ -30,7 +30,7 @@ Out: inventory/equipment/storage geometry and placement (own specs), effect temp
 - R12. Optional modifier: none, an attribute modifier, or a proficiency modifier. Optional flat bonus. Roll mode: normal, advantage, disadvantage.
 - R13. Fixed dice and attribute dice are never double counted in one entry.
 - R14. Resolved dice count is capped at 100; exceeding it is an error at config time.
-- R15. The displayed range matches the real roll range (minimum = dice count + bonus). The legacy "0..faces" convention is not kept.
+- R15. When shown, the range matches the real roll range (minimum = dice count + bonus). Showing it is an option: world setting "Show dice ranges" (default on) with a per-dice override (default / show / hide). The legacy "0..faces" convention is not kept.
 - R16. A world (ownerless) item previews dice with a clear placeholder for unresolved attribute values.
 - R17. Only entries flagged "post to chat" post a chat card. Ownership is checked before resolving.
 

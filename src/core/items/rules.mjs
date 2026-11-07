@@ -14,6 +14,8 @@ export const ROLL_MODES = Object.freeze(["normal", "advantage", "disadvantage"])
 export const MODIFIER_KINDS = Object.freeze(["none", "attribute", "proficiency"]);
 export const ACTIVATIONS = Object.freeze(["equipped", "passive"]);
 export const INCREASE_MODES = Object.freeze(["flat", "percent"]);
+/** Per-dice override of the world "show dice ranges" setting. Missing = "default". */
+export const RANGE_DISPLAY = Object.freeze(["default", "show", "hide"]);
 
 export function defaultItemRules() {
   return {
@@ -59,6 +61,7 @@ export function validateItemRules(rules) {
     if (!isInt(d.bonus)) err(`${f}.bonus`, "whole number");
     if (!ROLL_MODES.includes(d.rollMode)) err(`${f}.rollMode`, "normal, advantage or disadvantage");
     if (typeof d.label !== "string") err(`${f}.label`, "text (damage or effect name)");
+    if (d.range !== undefined && !RANGE_DISPLAY.includes(d.range)) err(`${f}.range`, "default, show or hide");
   });
 
   listCheck(rules.increases, "increases", LIMITS.increases, err, (inc, f) => {
