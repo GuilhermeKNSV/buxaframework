@@ -28,6 +28,10 @@ Out: inventory/equipment engines, progression math (progression.md), NPC drop ta
 - R12. Attribute cards (Visual/player): roll button, name, modifier, value, +/- , lock, collapse, rebirth gate, sources. Value-click opens additive entry (progression.md R18).
 - R13. All text is localized; no mixed languages.
 
+### Header fields (added 2026-11-07, legacy Layout Config "Fields")
+- R39. The GM defines a list of header fields on the player sheet: label and width (2–12 of a 12-column row), order by drag. The actor name field is always present and cannot be removed. Owners type into the fields; values are stored per actor.
+- R40. Adding, renaming, reordering or removing a field never loses other fields' values; a removed field's value is kept (hidden) until the actor is cleaned up by the GM.
+
 ### Player settings, linking
 - R14. Player Settings (per actor) configure each resource's HUD: enabled, style, position, value placement, visibility (everyone, owner, selected users). Link-players window is GM-only and lists all users.
 - R15. Settings windows use explicit field reading and surface validation errors; one failed field never blocks the others silently.

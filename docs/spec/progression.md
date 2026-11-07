@@ -66,6 +66,21 @@ Out: item increase aggregation (items.md), NPC override editor and NPC direct le
 - R42. FX plays on all clients, keyed by a stable event id (not a time-window dedupe), handles rapid events and teardown without leaks, and respects reduced motion.
 - R43. Quick NPCs never trigger or show scene FX. Hidden tokens and hidden actors show none.
 
+### Player Sheet settings (GM; added 2026-11-07 from legacy Layout Config, missed in the first audit)
+All world settings, versioned, edited in one Player Sheet settings window (dashboard style, live preview). Header fields: sheets.md R39.
+- R44. General: first tab name, number display mode, Buxa sheet as default (reload notice), which actor types use it.
+- R45. Resources: add, rename, reorder, remove. Each: colour, icon (optional SVG), starting max, link (HP, dnd5e primary/secondary/tertiary, or Buxa-only), "changing max refills current". HP's link is fixed and it cannot be removed.
+- R46. Resource level-up growth per resource: max +N every K levels; restore none / flat / percent / full every K levels (order: max first, then restore; shown in the UI).
+- R47. Level: on/off, label, starting level, who may level up (GM only, or GM and owners).
+- R48. Attribute points: on/off, label, starting points, gain N every K levels, players may refund, direct value entry, negative values (only if open question 2 is answered yes).
+- R49. Attributes: add, rename, reorder, remove (removal keeps ledger data, per edge case). Each: linked dnd5e ability, optional SVG icon, accent colour, short decoration text (max 10 chars), modifier on/off and "+1 every N points". World switch: attribute rows can be collapsed or always open.
+- R50. Other stats: damage reduction on/off and which resource it protects; initiative on/off and which attribute feeds it.
+- R51. Proficiencies: on/off, section label, mode (proficiency only / attribute-style); points with the same options as R48. Each entry: enabled, name, linked attribute, optional SVG icon, "+1 modifier every N", and switches for d20 roll, roll modes, number, modifier.
+- R52. Rebirth rules per attribute: on/off, points per cycle, +1 die every N rebirths, base modifier cap, cap gain per rebirth, lock modifier by rebirth.
+- R53. Rebirth tier styles: an ordered list; each tier picks one of the 12 fixed rarities (R25) plus a short decoration text; the last tier's style repeats beyond the list. Live preview of each tier badge.
+- R54. Every change to these settings follows owner answer 17 (recalculate every actor; shortfalls refund spends) and shows the GM a summary of affected actors before saving.
+- R55. Save / Reset to defaults / Cancel; invalid fields are named and nothing is saved until fixed.
+
 ## Invariants (become tests)
 - I1. For any sequence of operations: awards - spends = available >= 0.
 - I2. Level L, then down, then back to L yields the same ledger totals as direct L.
@@ -74,7 +89,7 @@ Out: item increase aggregation (items.md), NPC override editor and NPC direct le
 - I5. A bonus-dependent rebirth is revoked exactly when its support disappears, and only then.
 - I6. Additive entry of a then b changes invested by a+b, or changes nothing.
 - I7. Invested points are never read back from the dnd5e ability field.
-- I8. Changing world grant settings changes no existing actor's balance.
+- I8. (Superseded by owner answer 17.) Changing world grant settings recalculates every actor; no actor ends with a negative balance.
 - I9. Reported cost equals charged cost; failed spends write nothing.
 - I10. FX never plays for Quick NPCs; at most one FX instance per token per kind.
 
