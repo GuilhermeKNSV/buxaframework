@@ -1,0 +1,39 @@
+---
+name: buxa-ui-check
+description: Mandatory check before reporting ANY Buxa UI work (templates, CSS, sheets, windows, components) as done. Renders the real template with Foundry's own CSS loaded, runs the layout lint at two widths, and compares screenshots to the approved Claude Design. Use whenever a .hbs or .css file under templates/ or styles/ changed.
+---
+
+# Buxa UI check
+
+The owner judges UI by how it looks **in Foundry**. Plain browser previews hid real bugs
+(Foundry's default `button` height, `transition: 0.5s`, hover/focus styles; selects stretching;
+zero-width boxes). This check exists so those never reach the owner again.
+
+## Rules
+1. **Never report UI as done** before this check passes. Say "browser preview with Foundry CSS,
+   not Foundry itself" — only the owner can confirm Foundry.
+2. Every preview loads Foundry's CSS through `tools/ui-harness.mjs` (`foundryHead`, `foundryWindow`,
+   `BODY_CLASSES`). Never write a preview that loads only `styles/buxa.css`.
+3. Check at **two widths**: the window's default size and a narrow one (~760px wide).
+4. Run the layout lint (`lintLayout`) on every tab/group. Fix every problem; a false alarm gets
+   fixed in the lint, not ignored.
+5. **Look at the screenshots** yourself (Read the PNGs) and compare with the approved design board
+   in `design/`. The lint cannot see wrong colors, empty swatches, wrong highlights or ugly
+   spacing: check those by eye, one group at a time.
+6. Inside `.bxf .window-content`, never rely on Foundry's defaults for `button`, `select`, `input`,
+   `label`: `styles/base.css` resets them; components set exactly what they need (display,
+   alignment, size, states).
+7. Flex/grid children that hold text get `min-width: 0`; rows that can get narrow wrap
+   (`flex-wrap`) or use a container query on the panel; never a fixed multi-column grid
+   that cannot shrink.
+8. Empty decorative boxes (swatches, bars) need an explicit size: in a column flex with
+   `align-items: center` they collapse to zero width.
+
+## Commands
+- Item configuration: `node tools/preview-config.mjs` (exit 1 on layout problems)
+- Item sheets (12 tiers): `node tools/preview-items.mjs`
+- Then: `npm test` and `npm run check`
+
+## New UI surface?
+Add a `tools/preview-<surface>.mjs` built on `tools/ui-harness.mjs` with realistic sample data
+(long names, empty states, error states), run it at both widths, and add it to the list above.

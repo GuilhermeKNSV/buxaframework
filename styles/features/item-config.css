@@ -28,7 +28,7 @@
   .bxf .bxf-badge--err { background: var(--bxf-invalid); color: var(--bxf-text-strong); }
 
   /* main area */
-  .bxf .bxf-config__main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: color-mix(in srgb, var(--bxf-surface-1) 70%, var(--bxf-surface-0)); }
+  .bxf .bxf-config__main { container-type: inline-size; flex: 1; min-width: 0; display: flex; flex-direction: column; background: color-mix(in srgb, var(--bxf-surface-1) 70%, var(--bxf-surface-0)); }
   .bxf .bxf-config__panel.is-active { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 22px 26px 20px; }
   .bxf .bxf-config__head { display: flex; align-items: flex-end; gap: 16px; }
   .bxf .bxf-config__head > div:first-child { flex: 1; min-width: 0; }
@@ -45,10 +45,11 @@
   .bxf .bxf-card2__body { padding: 14px; border-top: 1px solid var(--bxf-line); }
   .bxf .bxf-card2__head + .bxf-card2__body { border-top: 1px solid var(--bxf-line); }
   .bxf .bxf-grid2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 18px; align-items: end; }
-  .bxf .bxf-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, auto)); justify-content: start; gap: 14px 22px; align-items: end; }
+  .bxf .bxf-grid4 { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; }
+  .bxf .bxf-grid4 > .bxf-field-error { flex-basis: 100%; }
   .bxf .bxf-span2 { grid-column: span 2; }
   .bxf .bxf-span3 { grid-column: 1 / -1; }
-  .bxf .bxf-span4 { grid-column: 1 / -1; margin-top: -6px; }
+  .bxf .bxf-span4 { grid-column: 1 / -1; flex-basis: 100%; margin-top: -6px; }
   .bxf .bxf-stack { display: flex; flex-direction: column; gap: 10px; }
   .bxf .bxf-pad { padding: 0 14px 10px; margin: 0; }
   .bxf .bxf-inline { display: flex; gap: 6px; min-width: 0; }
@@ -82,6 +83,18 @@
   .bxf .bxf-config__fn[data-filter="bonuses"] .bxf-fn-dice, .bxf .bxf-config__fn[data-filter="bonuses"] .bxf-fn-effects,
   .bxf .bxf-config__fn[data-filter="effects"] .bxf-fn-dice, .bxf .bxf-config__fn[data-filter="effects"] .bxf-fn-bonuses { display: none; }
 
+  /* narrow windows: bonus rows wrap into two lines and the column header hides */
+  @container (max-width: 700px) {
+    .bxf .bxf-brow--head { display: none; }
+    .bxf .bxf-brow { grid-template-columns: 28px minmax(0, 1fr) 72px 30px; padding: 10px 14px; row-gap: 8px; }
+    .bxf .bxf-brow > select { grid-column: 2 / 4; }
+    .bxf .bxf-brow > .bxf-ibtn { grid-column: 4; grid-row: 1; }
+    .bxf .bxf-brow > .bxf-seg:nth-of-type(1) { grid-column: 2; grid-row: 2; }
+    .bxf .bxf-brow > input { grid-column: 3; grid-row: 2; }
+    .bxf .bxf-brow > .bxf-seg:nth-of-type(2) { grid-column: 2; grid-row: 3; }
+    .bxf .bxf-brow > .bxf-chip { grid-column: 3 / 5; grid-row: 3; justify-self: start; }
+  }
+
   /* controls */
   .bxf .bxf-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .bxf .bxf-field > span { font: 500 11px var(--bxf-font-sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--bxf-ink-faint); }
@@ -107,7 +120,7 @@
   .bxf .bxf-seg__opt.is-on { background: var(--bxf-accent); color: var(--bxf-accent-ink); font-weight: 600; }
 
   .bxf .bxf-stepper { display: inline-flex; align-items: stretch; height: 32px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-0); }
-  .bxf .bxf-stepper button { width: 26px; padding: 0; border: none; border-radius: var(--bxf-radius-0); background: none; color: var(--bxf-ink-faint); font: 500 15px var(--bxf-font-sans); cursor: pointer; }
+  .bxf .bxf-stepper button { justify-content: center; width: 26px; padding: 0; border: none; border-radius: var(--bxf-radius-0); background: none; color: var(--bxf-ink-faint); font: 500 15px var(--bxf-font-sans); cursor: pointer; }
   .bxf .bxf-stepper button:hover { color: var(--bxf-accent); background: var(--bxf-surface-2); }
   .bxf .bxf-config .bxf-stepper input[type="text"] { width: 44px; height: 30px; padding: 0 4px; border: none; background: none; text-align: center; font: 600 15px var(--bxf-font-display); }
   .bxf .bxf-stepper__pre { display: flex; align-items: center; padding-left: 10px; color: var(--bxf-ink-faint); }
@@ -128,12 +141,12 @@
   .bxf .bxf-chip--gmOnly .bxf-chip__dot { background: var(--bxf-invalid); }
 
   .bxf .bxf-config__rarities { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-  .bxf .bxf-config__rarity { height: 32px; border: none; border-radius: var(--bxf-radius-0); background: var(--bxf-surface-0); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--r) 60%, transparent); color: var(--r); font: 600 12px var(--bxf-font-sans); cursor: pointer; }
+  .bxf .bxf-config__rarity { display: flex; align-items: center; justify-content: center; height: 32px; border: none; border-radius: var(--bxf-radius-0); background: var(--bxf-surface-0); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--r) 60%, transparent); color: var(--r); font: 600 12px var(--bxf-font-sans); cursor: pointer; }
   .bxf .bxf-config__rarity:hover { background: color-mix(in srgb, var(--r) 12%, var(--bxf-surface-0)); }
   .bxf .bxf-config__rarity.is-selected { background: color-mix(in srgb, var(--r) 28%, var(--bxf-surface-0)); box-shadow: inset 0 0 0 2px var(--r); color: var(--bxf-text-strong); }
 
   .bxf .bxf-tints { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .bxf .bxf-tint { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--bxf-line); border-radius: var(--bxf-radius-0); background: var(--bxf-surface-0); color: var(--bxf-ink-muted); font: 500 12px var(--bxf-font-sans); text-align: left; cursor: pointer; }
+  .bxf .bxf-tint { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px; border: 1px solid var(--bxf-line); border-radius: var(--bxf-radius-0); background: var(--bxf-surface-0); color: var(--bxf-ink-muted); font: 500 12px var(--bxf-font-sans); text-align: left; cursor: pointer; }
   .bxf .bxf-tint__swatch { display: block; height: 34px; }
   .bxf .bxf-tint--subtle .bxf-tint__swatch { background: linear-gradient(180deg, color-mix(in srgb, var(--r) 16%, transparent), var(--bxf-surface-1)); }
   .bxf .bxf-tint--normal .bxf-tint__swatch { background: linear-gradient(180deg, color-mix(in srgb, var(--r) 32%, transparent), var(--bxf-surface-1)); }

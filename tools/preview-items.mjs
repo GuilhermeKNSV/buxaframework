@@ -6,6 +6,7 @@ import Handlebars from "handlebars";
 import { chromium } from "playwright";
 import { prepareItemSheetContext } from "../src/ui/sheets/item-sheet-context.mjs";
 import { SAMPLES, sampleRules } from "../src/services/dev-samples.mjs";
+import { foundryHead, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const foundryPublic = "D:/Foundry/Foundry Virtual Tabletop/resources/app/public/";
@@ -22,12 +23,12 @@ const cards = SAMPLES.map((s, i) => {
     isGM: i === 5, framedArt: i === 1, localize, format,
     targetLabel: (t) => `${labels[t.key] ?? t.key}${t.field === "mod" ? " Modifier" : ""}`
   });
-  return `<div class="application bxf bxf-item-sheet"><section class="window-content">${template(context)}</section></div>`;
+  return `<div class="application bxf bxf-item-sheet themed theme-dark"><section class="window-content">${template(context)}</section></div>`;
 }).join("");
 
-const html = `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="${pathToFileURL(`${root}styles/buxa.css`)}">
+const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}
 <style>body{margin:0;padding:24px;background:#1d2027;display:grid;grid-template-columns:repeat(6,360px);gap:28px;align-items:start}.application{width:360px}.window-content{display:block}</style>
-</head><body>${cards}</body></html>`;
+</head><body class="${BODY_CLASSES}">${cards}</body></html>`;
 mkdirSync(`${root}design/previews`, { recursive: true });
 writeFileSync(`${root}design/previews/items.html`, html);
 const browser = await chromium.launch();
@@ -35,5 +36,8 @@ const page = await browser.newPage({ viewport: { width: 2380, height: 1500 } });
 await page.goto(pathToFileURL(`${root}design/previews/items.html`).href);
 await page.waitForTimeout(1500);
 await page.screenshot({ path: `${root}design/previews/items.png`, fullPage: true });
+const problems = await lintLayout(page, "body");
+for (const p of problems) console.log(`   - ${p}`);
+console.log(problems.length ? `Layout check: ${problems.length} problem(s)` : "Layout check passed");
 await browser.close();
 console.log("Wrote design/previews/items.png (browser preview, not Foundry). Card 2 = frame on, card 6 = GM view.");

@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** M2b rebuilt in the approved dashboard design (ConfigV2: square, gold; segmented buttons, steppers, switches, live player preview; 98 tests; browser preview checked). Waiting: owner check in Foundry. Next: M2c use/charges/recharge + secret store.
+**Current:** M2b config fixed for real Foundry CSS (reset of Foundry form-control defaults incl. 0.5s transitions; narrow-width layouts); previews now load foundry2.css + dnd5e.css and run a layout lint (buxa-ui-check skill). Waiting: owner check in Foundry.
 
 ## Phase 0 answers (owner, 2026-11-07)
 - Test world: a **new world named `v2`** (owner creates it; Claude does not enter the admin password).

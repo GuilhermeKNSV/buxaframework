@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "arch": "node tools/check-architecture.mjs",
     "check": "node tools/build-tokens.mjs --check && node tools/check-architecture.mjs && eslint .",
-    "format": "prettier --write src tools tests styles lang templates"
+    "format": "prettier --write src tools tests styles lang templates",
+    "preview": "node tools/preview-config.mjs && node tools/preview-items.mjs"
   },
   "keywords": [],
   "type": "module",

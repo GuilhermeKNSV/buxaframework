@@ -16,3 +16,6 @@
 | Listener / RAF / overlay leaks | lifecycle manager owns all resources | leak test (M1) |
 | Feature CSS overriding tab-panel hiding (layer order: features beat components) | feature rules that set `display` on a panel must include `.is-active` | arch check (M1) |
 | Glow/ray layers showing hard square or round edges | glows use `radial-gradient(closest-side, …)` that reach full transparency inside their box; rotating layers are masked with closest-side circles; no hard-edged linear beams | visual review in design + Playwright (M2) |
+| Foundry default `button` styles (fixed height, centered flex, `transition: 0.5s` on everything, hover/focus/.active looks) leak into our controls | scoped reset in `styles/base.css` (`.bxf .window-content button` + states); layout check flags slow inherited transitions | `tools/preview-config.mjs` (Foundry CSS loaded) |
+| dnd5e.css is unlayered, so any global dnd5e rule beats all layered CSS (Foundry and ours) | none found today for buttons/inputs; the preview harness loads dnd5e.css so a future conflict shows up | preview harness |
+| Previews without Foundry CSS hide real bugs | every UI preview loads foundry2.css + dnd5e.css and runs `lintLayout` at default and narrow widths | `.claude/skills/buxa-ui-check` |

@@ -6,6 +6,25 @@
     color: var(--bxf-ink);
   }
 
+  /* Reset Foundry's global form-control defaults (fixed button height, centered flex, sized inputs)
+     inside Buxa UI, so components start clean. Components then set exactly what they need.
+     Our layers sit above Foundry's layers, so this reset wins without any priority flags. */
+  .bxf .window-content button, .bxf .window-content a.button {
+    display: inline-flex; align-items: center; justify-content: flex-start; gap: 0;
+    width: auto; height: auto; min-height: 0; min-width: 0; padding: 0; margin: 0;
+    background: none; border: none; border-radius: 0; box-shadow: none;
+    color: inherit; font: inherit; line-height: 1.2; text-align: inherit;
+    outline: none; transition: none; cursor: pointer;
+  }
+  /* Foundry also restyles buttons on hover / focus / .active; ours define their own states. */
+  .bxf .window-content :is(button, a.button):is(:hover, :focus, .active) { background: none; border-color: transparent; box-shadow: none; outline: none; color: inherit; }
+  .bxf .window-content :is(button, a.button):focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: 1px; }
+  .bxf .window-content :is(input[type="text"], input[type="number"], select, textarea) {
+    width: auto; height: auto; min-height: 0; min-width: 0; margin: 0; flex: none;
+    border-radius: 0; box-shadow: none; font: inherit; line-height: 1.2;
+  }
+  .bxf .window-content label { display: block; margin: 0; }
+
   .bxf .bxf-shell__title {
     margin: 0 0 var(--bxf-space-3);
     font-family: var(--bxf-font-display);
