@@ -57,3 +57,19 @@ Details per slice: `docs/legacy-audit/<slice>.md`. Owner intent: `handoff-intent
 12. **NPC overrides:** replace the computed value (as legacy) and show a GM-modified marker to the GM only? → **yes**.
 13. **Kill flow:** manual GM hover-KILL, plus optional auto at 0 HP (setting, off by default)? → **yes**.
 14. **No GM online:** looting requires an active GM (single authority)? → **yes**.
+
+## Owner answers (2026-11-07) — these override the defaults above
+1. **Rarities: 12 legacy rarities, HARDCODED, not editable.** Each gets its own distinct, rich look (loot beam, item sheet, inventory border). Custom rarities are out. (ADR 0002)
+2. **Red flash seen when picking up / dragging items** → first-paint test targets the drag ghost and pickup.
+3. **Level down: retract the granted points AND refund spends** — attributes drop back so the ledger stays balanced.
+4. **Rebirth from item bonuses is allowed but conditional:** if a bonus enabled a rebirth, removing the bonus revokes that rebirth. (Ledger tracks which rebirths depend on borrowed points.)
+5. Pouch contents = real Actor items with a parent link.
+6. Hotbar per user + per actor (stored on the User).
+7. Scene loot stored on the Scene (verify size limits in Phase 2).
+8. **Effects = reusable effect templates attached to items.** Using the item applies the effect. Effects can: run every turn for N turns (heal 2d4/turn, 1d4 fire for 2 turns), or modify stats (+1 Agility modifier). dnd5e ActiveEffects may be used underneath — Phase 2 decides.
+9. Combat: native Combat, real tokens on the scene.
+10. **Directories & sidebar: full custom replacement** (not decorating native). Bigger milestone; risk noted.
+11. **Hidden/GM-only item info: REAL secrecy** — players' clients must never receive secret data. (ADR 0003; mechanism decided in Phase 2.)
+12. NPC overrides replace the computed value; GM-only "modified" marker.
+13. Manual GM KILL + optional auto-kill at 0 HP (off by default).
+14. Looting needs an active GM (single authority).

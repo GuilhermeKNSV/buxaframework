@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** Phase 1 gate — audits done; waiting for owner to answer the 14 decisions in `docs/legacy-audit/FEATURE_MATRIX.md` and approve.
+**Current:** Phase 1 gate — audits done; owner answered all 14 decisions (see FEATURE_MATRIX.md, ADR 0002, 0003). Next: write `docs/spec/*.md`.
 
 ## Phase 0 answers (owner, 2026-11-07)
 - Test world: a **new world named `v2`** (owner creates it; Claude does not enter the admin password).
