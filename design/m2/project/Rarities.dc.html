@@ -25,17 +25,19 @@ body{margin:0;background:#1d2027}
 .dim{filter:saturate(.25) brightness(.45)}
 .fx{position:absolute;inset:0;z-index:1;pointer-events:none}
 .t-junk{filter:saturate(.45) brightness(.8)}
-.t-legendary .fx{background:linear-gradient(115deg,transparent 40%,rgba(255,247,218,.32) 50%,transparent 60%);background-size:300% 100%;animation:sw 4.5s ease-in-out infinite}
-.t-mythical{animation:hue 6s linear infinite}
-.t-mythical .fx{background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);background-size:300% 100%;animation:sw 3.5s ease-in-out infinite}
-.t-relic .fx{box-shadow:inset 0 0 14px color-mix(in srgb,var(--c) 80%,transparent);animation:pulse 3s ease-in-out infinite}
+.t-legendary .fx{padding:2px;overflow:hidden;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.t-legendary .fx::after{content:"";position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;background:conic-gradient(from 0deg,transparent 0deg 290deg,rgba(242,202,67,.7) 340deg,#fff7da 358deg,transparent 360deg);animation:spin 4s linear infinite}
+.t-mythical{animation:hue 8s linear infinite}
+.t-mythical .fx{inset:-30%;opacity:.7;background:radial-gradient(closest-side at 30% 35%,rgba(120,221,255,.45),transparent),radial-gradient(closest-side at 70% 40%,rgba(240,96,184,.4),transparent),radial-gradient(closest-side at 50% 75%,rgba(255,240,180,.4),transparent);animation:drift 7s ease-in-out infinite alternate}
+.t-relic .fx{inset:10%;border-radius:50%;border:1px dashed rgba(255,190,230,.7);animation:spin 20s linear infinite}
 .t-masterwork .fx{background:radial-gradient(circle at 50% 100%,rgba(255,120,60,.5),transparent 60%);animation:flick 2.2s steps(1) infinite}
 .t-masterwork{box-shadow:inset 0 0 0 2px #df4e56,inset 0 2px 0 rgba(255,255,255,.22)}
 .t-secret{background:linear-gradient(180deg,#1a1d24,#08090c 70%);box-shadow:inset 0 0 0 1px #b8c0d0}
 .t-secret .fx{opacity:.6;background:radial-gradient(closest-side at 30% 40%,rgba(184,192,208,.25),transparent),radial-gradient(closest-side at 70% 75%,rgba(184,192,208,.18),transparent);animation:drift 7s ease-in-out infinite alternate}
 .t-divine .fx{inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.18) 0 8deg,transparent 8deg 24deg);animation:spin 18s linear infinite}
 .t-special{box-shadow:inset 0 0 0 1px #ff202c,inset 0 0 0 3px #3a070b,inset 0 0 0 4px #ff202c,inset 0 2px 0 rgba(255,255,255,.22)}
-.t-special .fx{box-shadow:inset 2px 0 0 rgba(120,221,255,.55),inset -2px 0 0 rgba(255,202,67,.55);background:radial-gradient(circle at 50% 55%,rgba(255,60,70,.35),transparent 65%);animation:beat 1.6s ease-in-out infinite}
+.t-special .fx{inset:15%;border-radius:50%;border:2px solid #ff202c;opacity:0;animation:wave 1.6s ease-out infinite}
+@keyframes wave{0%{transform:scale(.5);opacity:.9}70%{opacity:0}100%{transform:scale(1.6);opacity:0}}
 .legend{display:grid;grid-template-columns:repeat(12,100px);gap:14px}
 .legend .tile{width:100px;height:100px}
 .lbl{margin-top:6px;font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase}

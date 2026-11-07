@@ -151,3 +151,4 @@ Legacy tier numbers (0 to 4, beam intensity) are not carried over; intensity is 
 - R57. Module configuration has "Frame item images" (world setting, default OFF): off shows transparent PNG art with only a glow behind it; on draws a framed square.
 - R58. Inventory tiles are filled with the rarity color (lit from the top), not just outlined; Legendary+ tiles animate at tile size; only on-screen tiles animate.
 - Idea to confirm: compare-with-equipped deltas (+green / −red) on hover tooltips.
+- R59. Each of the 12 tiers has its own effect identity; no effect layer (glint, sweep, sparkle, pulse) is reused across tiers. Identities: junk scratches, common plain, uncommon bottom growth glow, rare corner brackets, epic double frame, legendary frame comet, mythical aurora + spectrum frame, relic rune circle + diamond corners, masterwork rivets + embers, secret smoke + flicker, divine rays + beam, special heartbeat shockwave + chromatic frame.
