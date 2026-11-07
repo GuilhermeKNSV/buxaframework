@@ -4,7 +4,7 @@ import fc from "fast-check";
 import { getPath, setPath, unsetPath, coerce, errorsByPath } from "../src/core/forms.mjs";
 import { newDice, newIncrease, newEffect, removeEntry } from "../src/core/items/rows.mjs";
 import { defaultItemRules, validateItemRules } from "../src/core/items/rules.mjs";
-import { prepareItemConfigContext } from "../src/ui/apps/item-config-context.mjs";
+import { prepareItemConfigContext, prepareItemConfigView } from "../src/ui/apps/item-config-context.mjs";
 import { SAMPLES, sampleRules } from "../src/services/dev-samples.mjs";
 
 const en = JSON.parse(readFileSync(new URL("../lang/en.json", import.meta.url), "utf8"));
@@ -95,5 +95,37 @@ describe("configuration context", () => {
   it("status reports unsaved changes", () => {
     expect(ctx(defaultItemRules(), {}, true).statusText).toBe("Unsaved changes");
     expect(ctx(defaultItemRules()).statusText).toBe("All changes saved");
+  });
+});
+
+describe("dashboard view", () => {
+  const allAttributes = [["str", "Strength"], ["dex", "Dexterity"], ["con", "Constitution"], ["int", "Intelligence"], ["wis", "Wisdom"], ["cha", "Charisma"]].map(([key, label]) => ({ key, label }));
+  const view = (draft, errors = {}) => prepareItemConfigView({ img: "x", draft, name: "Gauntlet", attributes: allAttributes, errors, localize });
+
+  it("summarises each dice in plain words and marks the main line", () => {
+    const v = view(sampleRules(SAMPLES[4]));
+    expect(v.dice[0].summary).toBe("2d6 + Dexterity · rolled with advantage");
+    expect(v.dice[0].isMain).toBe(true);
+  });
+
+  it("names the first problem in plain words for the footer", () => {
+    const v = view(sampleRules(SAMPLES[4]), errorsByPath(["dice[0].faces: 2 to 1000"]));
+    expect(v.firstProblem).toBe("Faces in Lightning Damage");
+  });
+
+  it("previews exactly what players see for each line", () => {
+    const rules = sampleRules(SAMPLES[4]);
+    rules.increases[2] = { ...rules.increases[2], show: { lockedValue: "mask" } };
+    rules.increases[3] = { ...rules.increases[3], show: { placeholder: "Unidentified" } };
+    const v = view(rules);
+    expect(v.accessLines[0].preview).toBe("◇ +1 Dexterity Modifier");
+    expect(v.accessLines[2].preview).toBe("◇ ? Constitution Score");
+    expect(v.accessLines[3].preview).toBe("◇ Unidentified");
+  });
+
+  it("shows counts and the secret badge", () => {
+    const v = view(sampleRules(SAMPLES[4]));
+    expect(v.badges.function).toBe("6");
+    expect(v.badges.access).toBe("1 secret");
   });
 });

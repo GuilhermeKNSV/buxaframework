@@ -1,10 +1,10 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { deepClone } from "../../core/deep.mjs";
 import { readVersioned } from "../../core/versioned.mjs";
-import { setPath, coerce, errorsByPath } from "../../core/forms.mjs";
+import { getPath, setPath, coerce, errorsByPath } from "../../core/forms.mjs";
 import { ITEM_RULES_VERSION, defaultItemRules, validateItemRules } from "../../core/items/rules.mjs";
 import { newDice, newIncrease, newEffect, removeEntry } from "../../core/items/rows.mjs";
-import { prepareItemConfigContext } from "./item-config-context.mjs";
+import { prepareItemConfigView } from "./item-config-context.mjs";
 
 /** Unsaved drafts survive closing the window (until saved or discarded), keyed by item uuid. */
 const drafts = new Map();
@@ -21,12 +21,14 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
     static DEFAULT_OPTIONS = {
       classes: ["bxf", "bxf-item-config"],
       window: { resizable: true },
-      position: { width: 820, height: 680 },
+      position: { width: 1000, height: 780 },
       actions: {
         addDice: BuxaItemConfig.#addDice,
         addBonus: BuxaItemConfig.#addBonus,
         addEffect: BuxaItemConfig.#addEffect,
         removeRow: BuxaItemConfig.#removeRow,
+        fnFilter: BuxaItemConfig.#fnFilter,
+        gotoAccess: BuxaItemConfig.#gotoAccess,
         save: BuxaItemConfig.#save,
         discard: BuxaItemConfig.#discard
       }
@@ -88,7 +90,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
       const context = await super._prepareContext(options);
       return {
         ...context,
-        ...prepareItemConfigContext({
+        ...prepareItemConfigView({
+          img: this.item.img,
           draft: this.draft,
           name: this.draftName,
           attributes: this.#attributes(),
@@ -104,20 +107,40 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
       const onEdit = (event) => this.#onEdit(event);
       this.bxfScope.listen(this.element, "input", onEdit);
       this.bxfScope.listen(this.element, "change", onEdit);
+      this.bxfScope.listen(this.element, "click", (event) => this.#onClick(event));
+    }
+
+    /** Segmented buttons and − / + steppers are clicks, applied through the same edit path. */
+    #onClick(event) {
+      const seg = event.target.closest?.("[data-seg-path]");
+      if (seg && this.element.contains(seg)) return this.#apply(seg.dataset.segPath, seg.dataset.segValue, "text", true);
+      const step = event.target.closest?.("[data-step-path]");
+      if (step && this.element.contains(step)) {
+        const path = step.dataset.stepPath;
+        const current = Number(getPath(this.draft, path));
+        const next = (Number.isFinite(current) ? current : 0) + Number(step.dataset.step);
+        return this.#apply(path, String(next), "int", true);
+      }
+      return undefined;
     }
 
     /** Applies one field edit to the draft. Structural choices re-render; typing never does. */
     #onEdit(event) {
       const el = event.target.closest?.("[data-path]");
       if (!el || !this.element.contains(el)) return;
-      const path = el.dataset.path;
-      const type = el.dataset.type ?? "text";
       const raw = el.type === "checkbox" ? el.checked : el.value;
       const isChoice = el.tagName === "SELECT" || el.type === "checkbox" || el.type === "radio";
       if (event.type === "input" && isChoice) return;
+      this.#apply(el.dataset.path, raw, el.dataset.type ?? "text", isChoice);
+    }
 
+    #apply(path, raw, type, isChoice) {
       let rerender = isChoice;
       if (path === "name") this.draftName = String(raw);
+      else if (path.endsWith(".target.combo")) {
+        const [key, field] = String(raw).split(":");
+        this.draft = setPath(this.draft, path.slice(0, -".combo".length), { kind: "attribute", key, field });
+      }
       else if (path === "requirement.on") this.draft = { ...this.draft, requirement: raw ? { level: 1 } : null };
       else if (path.endsWith(".show.conditionMode")) {
         const base = path.slice(0, -".conditionMode".length);
@@ -175,6 +198,18 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
       this.draft = removeEntry(this.draft, target.dataset.list, target.dataset.id);
       this.#remember();
       this.render({ parts: ["body"] });
+    }
+
+    /** Filters the Function group by section; pure DOM, keeps every input as typed. */
+    static #fnFilter(event, target) {
+      const filter = target.dataset.filter;
+      this.element.querySelector(".bxf-config__fn")?.setAttribute("data-filter", filter);
+      for (const b of this.element.querySelectorAll("[data-action=fnFilter]")) b.classList.toggle("is-on", b === target);
+    }
+
+    /** A "Players see" chip jumps to the Access group. */
+    static #gotoAccess() {
+      this.element.querySelector('[data-bxf-tab-group="config"][role=tablist] [data-bxf-tab="access"]')?.click();
     }
 
     static async #save() {

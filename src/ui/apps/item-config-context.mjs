@@ -121,3 +121,85 @@ export function prepareItemConfigContext({ draft, name, attributes, errors = {},
     status
   };
 }
+
+const FIELD_KEYS = {
+  count: "BUXA.Config.Count", faces: "BUXA.Config.Faces", bonus: "BUXA.Config.Bonus", countFrom: "BUXA.Config.CountFrom",
+  modifier: "BUXA.Config.Modifier", value: "BUXA.Config.Value", target: "BUXA.Config.Target", text: "BUXA.Config.EffectText",
+  name: "BUXA.Config.Name", typeLabel: "BUXA.Config.TypeLabel", flavor: "BUXA.Config.Flavor", level: "BUXA.Config.RequireLevel"
+};
+
+/**
+ * Dashboard view of the configuration (approved design: design/m2 ConfigV2): adds the sidebar
+ * item header, nav badges, per-row summaries, the first problem in plain words and a live
+ * preview of what players see for each line. Builds on prepareItemConfigContext.
+ */
+export function prepareItemConfigView({ img, ...args }) {
+  const base = prepareItemConfigContext(args);
+  const L = args.localize;
+  const draft = args.draft;
+  const sel = (list) => list.find((o) => o.selected) ?? list[0];
+
+  const dice = base.dice.map((d, i) => {
+    const src = draft.dice[i];
+    const count = d.isFixed ? src.count : sel(d.countFrom)?.label ?? "?";
+    const parts = [`${count}d${src.faces}`];
+    if (d.hasModifierKey) parts.push(`+ ${sel(d.modifierKey)?.label ?? ""}`);
+    if (Number.isInteger(src.bonus) && src.bonus !== 0) parts.push(`${src.bonus > 0 ? "+" : "−"} ${Math.abs(src.bonus)}`);
+    const roll = sel(d.rollMode).value;
+    const summary = [parts.join(" "), roll === "normal" ? "" : L(`BUXA.Config.Summary.${roll}`)].filter(Boolean).join(" · ");
+    const isMain = (draft.display?.mainDice ?? "first") === src.id || ((draft.display?.mainDice ?? "first") === "first" && i === 0);
+    return { ...d, summary, isMain, title: src.label || L("BUXA.Config.Untitled") };
+  });
+
+  const bonuses = base.bonuses.map((b, i) => {
+    const disc = draft.increases[i].discovery;
+    const tKey = draft.increases[i].target?.key; const tField = draft.increases[i].target?.field || "value";
+    const targetCombo = args.attributes.flatMap((a) => ["value", "mod"].map((f) => ({ value: `${a.key}:${f}`, label: `${a.label} · ${L(`BUXA.Config.TargetField.${f}`)}`, selected: a.key === tKey && f === tField })));
+    return { ...b, targetCombo, mode: b.mode.map((o) => ({ ...o, label: L(`BUXA.Config.ShortMode.${o.value}`) })), activation: b.activation.map((o) => ({ ...o, label: L(`BUXA.Config.ShortActivation.${o.value}`) })), attrLabel: sel(b.targetKey)?.label ?? "", initial: (sel(b.targetKey)?.label ?? "?").slice(0, 1), fieldLabel: sel(b.targetField)?.label ?? "", discoveryValue: disc, discoveryLabel: L(`BUXA.Config.Discovery.${disc}`) };
+  });
+
+  const effects = base.effects.map((e, i) => {
+    const disc = draft.effects[i].discovery;
+    return { ...e, discoveryValue: disc, discoveryLabel: L(`BUXA.Config.Discovery.${disc}`) };
+  });
+
+  const placeholder = L("BUXA.Item.UnknownProperty");
+  const accessLines = base.accessLines.map((line) => {
+    const disc = sel(line.discovery).value;
+    let preview;
+    if (disc === "gmOnly") preview = L("BUXA.Config.Preview.gmOnly");
+    else if (disc === "hidden") preview = sel(line.hiddenStyle).value === "invisible" ? L("BUXA.Config.Preview.nothing") : `◇ ${line.placeholder || placeholder}`;
+    else if (disc === "locked" && sel(line.lockedValue).value === "mask") preview = `◇ ${line.label.replace(/^[+−-]?[\d.]+%?/, "?")}`;
+    else preview = `◇ ${line.label}`;
+    return { ...line, preview, previewMuted: disc !== "revealed" };
+  });
+
+  const errorPaths = Object.keys(args.errors ?? {});
+  let firstProblem = "";
+  if (errorPaths.length) {
+    const path = errorPaths[0];
+    const segs = path.split(".");
+    const field = segs.at(-1) === "key" ? segs.at(-2) : segs.at(-1);
+    const fieldLabel = L(FIELD_KEYS[field] ?? "BUXA.Config.Field");
+    if (segs[0] === "dice") firstProblem = L("BUXA.Config.ProblemIn").replace("{field}", fieldLabel).replace("{where}", draft.dice[Number(segs[1])]?.label || L("BUXA.Config.Dice"));
+    else if (segs[0] === "increases") firstProblem = L("BUXA.Config.ProblemIn").replace("{field}", fieldLabel).replace("{where}", `${L("BUXA.Config.Bonuses")} ${Number(segs[1]) + 1}`);
+    else firstProblem = fieldLabel;
+  }
+
+  const secretCount = [...draft.increases, ...draft.effects].filter((e) => e.discovery === "hidden" || e.discovery === "gmOnly").length;
+  const rarity = sel(base.rarities);
+  return {
+    ...base,
+    dice,
+    bonuses,
+    effects,
+    accessLines,
+    firstProblem,
+    header: { img, name: args.name, color: `var(--bxf-rarity-${rarity.value}-name)`, rarityColor: rarity.color, kind: [rarity.label, draft.typeLabel].filter(Boolean).join(" · ") },
+    badges: {
+      function: base.groupErrors.function ? null : String(draft.dice.length + draft.increases.length + draft.effects.length),
+      access: base.groupErrors.access ? null : secretCount ? L("BUXA.Config.SecretCount").replace("{n}", secretCount) : null
+    },
+    counts: { dice: draft.dice.length, bonuses: draft.increases.length, effects: draft.effects.length }
+  };
+}

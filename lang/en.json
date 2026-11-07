@@ -230,7 +230,62 @@
       "Discard": "Discard changes",
       "Save": "Save",
       "FixProblems": "Fix {count} problem(s) before saving.",
-      "Saved": "Saved {name}."
+      "Saved": "Saved {name}.",
+      "Summary": {
+        "advantage": "rolled with advantage",
+        "disadvantage": "rolled with disadvantage"
+      },
+      "Untitled": "Untitled dice",
+      "Field": "A field",
+      "ProblemIn": "{field} in {where}",
+      "Preview": {
+        "gmOnly": "Players see nothing (GM only)",
+        "nothing": "Players see nothing"
+      },
+      "PreviewLabel": "Preview",
+      "SecretCount": "{n} secret",
+      "GroupItem": "Item",
+      "ComingLater": "Coming later",
+      "ShapeArt": "Shape & artwork",
+      "Charges": "Charges & recharge",
+      "Desc": {
+        "overview": "Name, rarity, requirement and flavor.",
+        "function": "What the item rolls, what it improves, and its unique effects.",
+        "visuals": "How this item's sheet looks.",
+        "access": "What players see of each line."
+      },
+      "Filter": {
+        "all": "All",
+        "dice": "Dice",
+        "bonuses": "Bonuses",
+        "effects": "Effects"
+      },
+      "AddBonusHint": "Add a bonus — pick an attribute, then set the value",
+      "AddEffectHint": "Add a unique effect",
+      "AddDiceHint": "Add dice",
+      "BonusesDesc": "Stat changes while the item is equipped or carried.",
+      "EffectsDesc": "Shown as ★ lines on the sheet.",
+      "MainLine": "Main line on the sheet",
+      "PlayersSee": "Players see",
+      "Type": "Type",
+      "Duplicate": "Duplicate",
+      "SaveChanges": "Save changes",
+      "ProblemCount": "{n} problem(s) to fix",
+      "Explain": {
+        "rarityInSubtitle": "\"Epic Gauntlet\" instead of \"Gauntlet\"",
+        "flavor": "The italic line at the bottom",
+        "weight": "In the footer",
+        "actorLevel": "\"Requires Level 14 · you are 9\"",
+        "gmTags": "HIDDEN / LOCKED / GM ONLY tags on your view of the sheet"
+      },
+      "ShortMode": {
+        "flat": "Flat",
+        "percent": "%"
+      },
+      "ShortActivation": {
+        "equipped": "Equipped",
+        "passive": "Carried"
+      }
     }
   }
 }
