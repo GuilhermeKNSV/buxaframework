@@ -1,7 +1,7 @@
 # UI design workflow (verified 2026-11-07)
 
 What exists in this local Claude Code install:
-- **Artifact types** "Design System" (tokens, type, components with live previews) and "Design" (screens/artboards on a canvas). Created and edited from here via the Artifact tool. No Buxa design system exists yet.
+- **Artifact types** "Design System" (tokens, type, components with live previews) and "Design" (screens/artboards on a canvas). Created and edited from here via the Artifact tool. Buxa design system v1: https://claude.ai/artifact/4yWk14eKYPJg1jKbAdAvu3 — source of truth in `design/system/project/tokens.json`, mirrored as `--bxf-*` in code.
 - **DesignSync** tool (`/design-sync`) syncs a local component library with a claude.ai/design design-system project. Note: standalone claude.ai/design closes 2026-12-14 — so we use the **Artifact types** as primary, not DesignSync.
 - Figma MCP is connected but needs `/mcp` auth; only needed if the old Figma file is still wanted as reference.
 
