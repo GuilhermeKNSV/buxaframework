@@ -5,7 +5,7 @@ import { MODULE_ID } from "../data/module.mjs";
  *   game.modules.get("buxaframework").api.selfTest()
  * Prints a short report to copy back into chat. Reads only; writes nothing.
  */
-export function runSelfTest(env) {
+export function runSelfTest(env, runtime) {
   const { game, CONFIG, foundry } = env;
   const results = [];
   const check = (name, fn) => {
@@ -33,6 +33,10 @@ export function runSelfTest(env) {
   );
   check("i18n loaded", () => game.i18n.has("BUXA.Sheet.ActorLabel"));
   check("socket enabled", () => module?.socket === true || foundry.utils.getProperty(module, "socket") === true);
+  check("settings registered", () => game.settings.settings.has(`${MODULE_ID}.journal`));
+  check("not in safe mode", () => runtime?.registry.safeMode === false || runtime?.registry.problems());
+  check("active GM online", () => Boolean(game.users.activeGM) || "none — GM-only operations will be refused");
+  check("lifecycle scopes open", () => `${runtime?.lifecycle.report().length ?? "?"}`);
 
   const lines = results.map((r) => `${r.ok ? "PASS" : "FAIL"}  ${r.name}${r.detail ? `  (${r.detail})` : ""}`);
   const report = `Buxa self-test — ${results.filter((r) => r.ok).length}/${results.length} passed\n${lines.join("\n")}`;

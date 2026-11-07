@@ -4,6 +4,15 @@
       "ActorLabel": "Buxa Character Sheet",
       "ItemLabel": "Buxa Item Sheet",
       "Placeholder": "Buxa Framework V2 — this sheet is an empty shell (milestone M0)."
+    },
+    "Settings": {
+      "Debug": {
+        "Name": "Debug logging",
+        "Hint": "Print detailed Buxa Framework messages to the browser console on this device."
+      }
+    },
+    "SafeMode": {
+      "Warning": "Buxa Framework found damaged settings and is running with defaults. Nothing was changed. Open the console (F12) for details."
     }
   }
 }

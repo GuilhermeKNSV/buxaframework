@@ -1,0 +1,61 @@
+import { describe, it, expect, vi } from "vitest";
+import { createAuthority, AuthorityRejection, AUTHORITY_ERRORS } from "../src/services/authority.mjs";
+import { makeSocketHub, silentLogger } from "./stubs.mjs";
+
+let counter = 0;
+function makeWorld({ gmOnline = true } = {}) {
+  const hub = makeSocketHub();
+  const users = { gm: { id: "gm", isGM: true, isActiveGM: gmOnline }, p1: { id: "p1", isGM: false, isActiveGM: false } };
+  const client = (userId) => {
+    const a = createAuthority({
+      socket: hub.connect(userId),
+      channel: "module.buxaframework",
+      getUser: () => users[userId],
+      getActiveGM: () => (gmOnline ? users.gm : null),
+      newId: () => `r${++counter}`,
+      logger: silentLogger(),
+      timeoutMs: 50
+    });
+    a.start();
+    return a;
+  };
+  return { gm: client("gm"), player: client("p1") };
+}
+
+describe("authority channel", () => {
+  it("player request runs on the GM with the trusted sender id", async () => {
+    const { gm, player } = makeWorld();
+    const seen = vi.fn(({ payload, senderId }) => ({ echoed: payload.x, senderId }));
+    gm.register("test.echo", seen);
+    player.register("test.echo", () => { throw new Error("must not run on the player"); });
+    const res = await player.request("test.echo", { x: 7, senderId: "forged" });
+    expect(res).toEqual({ ok: true, result: { echoed: 7, senderId: "p1" } });
+    expect(seen).toHaveBeenCalledTimes(1);
+  });
+
+  it("the GM runs its own requests locally", async () => {
+    const { gm } = makeWorld();
+    gm.register("op", () => 1);
+    expect(await gm.request("op", {})).toEqual({ ok: true, result: 1 });
+  });
+
+  it("refuses when no GM is online", async () => {
+    const { player } = makeWorld({ gmOnline: false });
+    expect(await player.request("op", {})).toEqual({ ok: false, error: AUTHORITY_ERRORS.NO_GM });
+  });
+
+  it("returns rejections with their message and hides internal errors", async () => {
+    const { gm, player } = makeWorld();
+    gm.register("deny", () => { throw new AuthorityRejection("Too far away."); });
+    gm.register("crash", () => { throw new Error("internal detail"); });
+    expect(await player.request("deny", {})).toEqual({ ok: false, error: AUTHORITY_ERRORS.REJECTED, message: "Too far away." });
+    expect(await player.request("crash", {})).toEqual({ ok: false, error: AUTHORITY_ERRORS.FAILED });
+  });
+
+  it("times out instead of hanging and leaves nothing pending", async () => {
+    const { player } = makeWorld();
+    const res = await player.request("never.answered.unknown", {});
+    expect(res.ok).toBe(false);
+    expect(player.pendingCount()).toBe(0);
+  });
+});
