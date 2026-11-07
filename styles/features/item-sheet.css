@@ -19,6 +19,8 @@
   /* tint strength (per item option): how strongly the rarity colors the sheet ground */
   .bxf .bxf-card--tint-subtle { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 13%, var(--bxf-surface-1)) 0%, color-mix(in srgb, var(--c) 5%, var(--bxf-surface-1)) 30%, var(--bxf-surface-1) 62%, var(--bxf-surface-0) 100%); }
   .bxf .bxf-card--tint-strong { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 42%, var(--bxf-surface-1)) 0%, color-mix(in srgb, var(--c) 20%, var(--bxf-surface-1)) 35%, color-mix(in srgb, var(--c) 6%, var(--bxf-surface-1)) 65%, var(--bxf-surface-0) 100%); }
+  /* effects stay behind content: a faint shadow keeps every line readable over any tier's effect */
+  .bxf .bxf-card__body { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
   .bxf .bxf-card__body { position: relative; z-index: 2; padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 10px; }
   .bxf .bxf-card__head { position: relative; min-height: 104px; padding-right: 118px; }
   .bxf .bxf-card__name {
@@ -132,11 +134,14 @@
   .bxf .bxf-card--secret .bxf-fx--smoke { display: block; }
   .bxf .bxf-card--secret .bxf-card__name { animation: bxf-flicker 5s steps(1) infinite; }
 
-  .bxf .bxf-fx--rays { left: 50%; top: -420px; width: 840px; height: 840px; margin-left: -420px; animation: bxf-spin 50s linear infinite;
-    background: repeating-conic-gradient(from 0deg, transparent 0deg, color-mix(in srgb, var(--c) 18%, transparent) 3deg, transparent 6deg, transparent 15deg);
+  /* rays live in a still wrapper that fades them out before the text, so they never cut through content */
+  .bxf .bxf-fx--rayswrap { left: 0; right: 0; top: 0; height: 60%; overflow: hidden;
+    -webkit-mask: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.5) 45%, transparent 100%); mask: linear-gradient(180deg, black 0%, rgba(0, 0, 0, 0.5) 45%, transparent 100%); }
+  .bxf .bxf-fx--rays { position: absolute; left: 50%; top: -420px; width: 840px; height: 840px; margin-left: -420px; animation: bxf-spin 50s linear infinite;
+    background: repeating-conic-gradient(from 0deg, transparent 0deg, color-mix(in srgb, var(--c) 11%, transparent) 3deg, transparent 6deg, transparent 15deg);
     -webkit-mask: radial-gradient(closest-side, black 40%, transparent 100%); mask: radial-gradient(closest-side, black 40%, transparent 100%); }
   .bxf .bxf-fx--beam { inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 14%, transparent), transparent 60%); }
-  .bxf .bxf-card--divine .bxf-fx--rays, .bxf .bxf-card--divine .bxf-fx--beam { display: block; }
+  .bxf .bxf-card--divine .bxf-fx--rayswrap, .bxf .bxf-card--divine .bxf-fx--beam { display: block; }
 
   .bxf .bxf-card--special { border-color: var(--bxf-fx-special-frame);
     background: linear-gradient(180deg, var(--bxf-fx-special-ground) 0%, var(--bxf-fx-special-ground-mid) 30%, var(--bxf-surface-1) 65%, var(--bxf-surface-0) 100%); }
