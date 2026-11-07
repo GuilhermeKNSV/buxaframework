@@ -4,7 +4,7 @@ import { readVersioned } from "../../core/versioned.mjs";
 import { getPath, setPath, coerce, errorsByPath } from "../../core/forms.mjs";
 import { ITEM_RULES_VERSION, defaultItemRules, validateItemRules } from "../../core/items/rules.mjs";
 import { newDice, newIncrease, newEffect, removeEntry } from "../../core/items/rows.mjs";
-import { prepareItemConfigView } from "./item-config-context.mjs";
+import { prepareItemConfigView, previewSheetContext } from "./item-config-context.mjs";
 
 /** Unsaved drafts survive closing the window (until saved or discarded), keyed by item uuid. */
 const drafts = new Map();
@@ -21,7 +21,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
     static DEFAULT_OPTIONS = {
       classes: ["bxf", "bxf-item-config"],
       window: { resizable: true },
-      position: { width: 1000, height: 780 },
+      position: { width: 1400, height: 800 },
       actions: {
         addDice: BuxaItemConfig.#addDice,
         addBonus: BuxaItemConfig.#addBonus,
@@ -29,12 +29,17 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
         removeRow: BuxaItemConfig.#removeRow,
         fnFilter: BuxaItemConfig.#fnFilter,
         gotoAccess: BuxaItemConfig.#gotoAccess,
+        previewViewer: BuxaItemConfig.#previewViewer,
+        togglePreview: BuxaItemConfig.#togglePreview,
         save: BuxaItemConfig.#save,
         discard: BuxaItemConfig.#discard
       }
     };
 
-    static PARTS = { body: { template: `${TEMPLATE_ROOT}/item-config.hbs` } };
+    static PARTS = {
+      body: { template: `${TEMPLATE_ROOT}/item-config.hbs` },
+      preview: { template: `${TEMPLATE_ROOT}/item-config-preview.hbs` }
+    };
 
     /** Opens (or focuses) the configuration window for one item. GM only. */
     static open(item) {
@@ -50,6 +55,10 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
     draftName;
     errors = {};
     dirty = false;
+    previewViewer = "player";
+    previewHidden = false;
+    lastValid = null;
+    #previewTimer = null;
 
     constructor(options) {
       super(options);
@@ -72,6 +81,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
       this.draft = read.ok && validateItemRules(read.value).length === 0 ? deepClone(read.value) : defaultItemRules();
       delete this.draft.rev;
       this.draftName = this.item.name;
+      this.lastValid = deepClone(this.draft);
       this.dirty = false;
       this.errors = {};
     }
@@ -90,6 +100,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
       const context = await super._prepareContext(options);
       return {
         ...context,
+        previewHidden: this.previewHidden,
         ...prepareItemConfigView({
           img: this.item.img,
           transformChoices: (env.game.items?.contents ?? [])
@@ -171,8 +182,47 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
         this.draft = setPath(this.draft, path, coerce(raw, type));
       }
       this.#remember();
-      if (rerender) this.render({ parts: ["body"] });
-      else this.#markDirty();
+      if (rerender) this.render({ parts: ["body", "preview"] });
+      else {
+        this.#markDirty();
+        this.#schedulePreview();
+      }
+    }
+
+    /** Typing redraws only the preview, a moment after the last keystroke (never the form being typed in). */
+    #schedulePreview() {
+      this.#previewTimer?.();
+      this.#previewTimer = this.bxfScope?.timeout(() => this.render({ parts: ["preview"] }), 200) ?? null;
+    }
+
+    async _preparePartContext(partId, context, options) {
+      const part = await super._preparePartContext(partId, context, options);
+      if (partId !== "preview") return part;
+      const { game, CONFIG, foundry } = env;
+      const item = this.item;
+      const actor = item.actor;
+      const weight = item.system?.weight?.value ?? item.system?.weight;
+      const preview = previewSheetContext({
+        draft: this.draft,
+        lastValid: this.lastValid,
+        name: this.draftName,
+        viewer: this.previewViewer,
+        item: {
+          img: item.img,
+          typeName: game.i18n.localize(CONFIG.Item.typeLabels?.[item.type] ?? item.type),
+          weight: typeof weight === "number" ? weight : null,
+          usageFlag: item._source.flags?.[MODULE_ID]?.usage,
+          actor: actor ? { abilities: Object.fromEntries(Object.entries(actor.system.abilities ?? {}).map(([k, a]) => [k, { value: a.value, mod: a.mod }])), level: actor.system.details?.level ?? null } : null
+        },
+        framedArt: game.settings.get(MODULE_ID, "frameItemImages"),
+        showRanges: game.settings.get(MODULE_ID, "showDiceRanges"),
+        localize: (k) => game.i18n.localize(k),
+        format: (k, d) => game.i18n.format(k, d),
+        targetLabel: (t) => `${game.i18n.localize(CONFIG.DND5E?.abilities?.[t.key]?.label ?? t.key)}${t.field === "mod" ? ` ${game.i18n.localize("BUXA.Item.Field.mod")}` : ""}`
+      });
+      if (!preview.stale) this.lastValid = deepClone(this.draft);
+      const sheetHtml = await foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/item-sheet.hbs`, preview.sheet);
+      return { ...part, sheetHtml, stale: preview.stale, viewerPlayer: this.previewViewer === "player", previewHidden: this.previewHidden };
     }
 
     #markDirty() {
@@ -187,26 +237,26 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
     static #addDice() {
       this.draft = { ...this.draft, dice: [...this.draft.dice, newDice(this.#newId())] };
       this.#remember();
-      this.render({ parts: ["body"] });
+      this.render({ parts: ["body", "preview"] });
     }
 
     static #addBonus() {
       const key = this.#attributes()[0]?.key ?? "str";
       this.draft = { ...this.draft, increases: [...this.draft.increases, newIncrease(this.#newId(), key)] };
       this.#remember();
-      this.render({ parts: ["body"] });
+      this.render({ parts: ["body", "preview"] });
     }
 
     static #addEffect() {
       this.draft = { ...this.draft, effects: [...this.draft.effects, newEffect(this.#newId())] };
       this.#remember();
-      this.render({ parts: ["body"] });
+      this.render({ parts: ["body", "preview"] });
     }
 
     static #removeRow(event, target) {
       this.draft = removeEntry(this.draft, target.dataset.list, target.dataset.id);
       this.#remember();
-      this.render({ parts: ["body"] });
+      this.render({ parts: ["body", "preview"] });
     }
 
     /** Filters the Function group by section; pure DOM, keeps every input as typed. */
@@ -221,28 +271,40 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
       this.element.querySelector('[data-bxf-tab-group="config"][role=tablist] [data-bxf-tab="access"]')?.click();
     }
 
+    static #previewViewer(event, target) {
+      this.previewViewer = target.dataset.viewer === "gm" ? "gm" : "player";
+      this.render({ parts: ["preview"] });
+    }
+
+    static #togglePreview() {
+      this.previewHidden = !this.previewHidden;
+      const width = this.position.width + (this.previewHidden ? -400 : 400);
+      this.setPosition({ width: Math.max(640, width) });
+      this.render({ parts: ["body", "preview"] });
+    }
+
     static async #save() {
       const problems = validateItemRules({ ...this.draft, schemaVersion: ITEM_RULES_VERSION });
       if (!this.draftName.trim()) problems.push("name: the item needs a name");
       this.errors = errorsByPath(problems);
       if (problems.length) {
         env.ui.notifications.warn(env.game.i18n.format("BUXA.Config.FixProblems", { count: problems.length }));
-        return this.render({ parts: ["body"] });
+        return this.render({ parts: ["body", "preview"] });
       }
       const rules = { ...this.draft, schemaVersion: ITEM_RULES_VERSION };
       const res = await gateway.updateFlag(this.item, "item", () => rules, { context: { action: "item-config" } });
-      if (!res.ok) return this.render({ parts: ["body"] });
+      if (!res.ok) return this.render({ parts: ["body", "preview"] });
       if (this.draftName !== this.item.name) await gateway.update(this.item, { name: this.draftName });
       drafts.delete(this.item.uuid);
       this.dirty = false;
       env.ui.notifications.info(env.game.i18n.format("BUXA.Config.Saved", { name: this.draftName }));
-      return this.render({ parts: ["body"] });
+      return this.render({ parts: ["body", "preview"] });
     }
 
     static #discard() {
       drafts.delete(this.item.uuid);
       this.#resetDraft();
-      this.render({ parts: ["body"] });
+      this.render({ parts: ["body", "preview"] });
     }
   };
 }

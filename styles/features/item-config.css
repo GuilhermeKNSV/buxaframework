@@ -1,6 +1,17 @@
 /* Item configuration — approved design: design/m2 ConfigV2 (dashboard layout, square edges, Buxa gold). */
 @layer bxf.features {
-  .bxf.bxf-item-config .window-content { padding: 0; background: var(--bxf-surface-0); }
+  .bxf.bxf-item-config .window-content { padding: 0; background: var(--bxf-surface-0); flex-direction: row; overflow: hidden; }
+  .bxf.bxf-item-config .window-content > .bxf-config { flex: 1; min-width: 0; }
+
+  /* live preview of the item sheet, beside the configuration */
+  .bxf .bxf-config-preview { width: 400px; flex: none; display: flex; flex-direction: column; gap: 10px; padding: 16px; overflow-y: auto; border-left: 1px solid var(--bxf-line); background: var(--bxf-surface-0); }
+  .bxf .bxf-config-preview.is-hidden { display: none; }
+  .bxf .bxf-config-preview__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .bxf .bxf-config-preview__title { font: 600 13px var(--bxf-font-display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bxf-ink-muted); }
+  .bxf .bxf-config-preview__card { width: 360px; align-self: center; pointer-events: none; user-select: none; }
+  .bxf .bxf-config-preview__card .bxf-card { min-height: 0; }
+  .bxf .bxf-config-preview__stale { margin: 0; font-size: 12px; color: var(--bxf-warning); }
+  .bxf .bxf-config-preview__hint { margin: 0; font-size: 12px; color: var(--bxf-ink-faint); }
   .bxf .bxf-config { display: flex; height: 100%; min-height: 0; color: var(--bxf-ink); }
 
   /* sidebar */
@@ -62,7 +73,8 @@
   .bxf .bxf-trow--stack { flex-direction: column; align-items: flex-start; gap: 10px; }
   .bxf .bxf-later-tag { flex: none; padding: 2px 6px; border: 1px solid var(--bxf-line-strong); color: var(--bxf-metal); font: 600 10px var(--bxf-font-sans); letter-spacing: 0.06em; text-transform: uppercase; }
   .bxf .bxf-trow--flat { padding: 0; border-top: none; }
-  .bxf .bxf-trow__text { flex: 1; min-width: 0; font-size: 13px; }
+  .bxf .bxf-trow { flex-wrap: wrap; }
+  .bxf .bxf-trow__text { flex: 1 1 200px; min-width: 0; font-size: 13px; }
   .bxf .bxf-trow__title { font: 600 14px var(--bxf-font-sans); color: var(--bxf-text-strong); }
   .bxf .bxf-brow { display: grid; grid-template-columns: 28px minmax(0, 1fr) 84px 64px 148px 98px 30px; gap: 10px; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border-top: 1px solid var(--bxf-line); }
   .bxf .bxf-brow--head { min-height: 34px; font: 600 11px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bxf-ink-faint); }
@@ -165,7 +177,8 @@
   .bxf .bxf-config__status-dot { width: 8px; height: 8px; flex: none; background: var(--bxf-bonus); }
   .bxf .bxf-config__status-dot--dirty { background: var(--bxf-warning); }
   .bxf .bxf-config__status-dot--errors { background: var(--bxf-invalid); }
-  .bxf .bxf-config__status { flex: 1; min-width: 0; font-size: 13px; color: var(--bxf-text-body); }
+  .bxf .bxf-config__foot { flex-wrap: wrap; }
+  .bxf .bxf-config__status { flex: 1 1 240px; min-width: 0; font-size: 13px; color: var(--bxf-text-body); }
   .bxf .bxf-config__status strong { color: var(--bxf-accent); font-weight: 600; }
   .bxf .bxf-config__foot .bxf-btn { height: 34px; padding: 0 16px; font-size: 13px; font-weight: 600; }
 

@@ -1,5 +1,7 @@
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
 import { formatIncrease } from "../../core/items/increases.mjs";
+import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mjs";
+import { prepareItemSheetContext } from "../sheets/item-sheet-context.mjs";
 import {
   DISCOVERY, ROLL_MODES, MODIFIER_KINDS, ACTIVATIONS, INCREASE_MODES, RANGE_DISPLAY,
   DISPLAY_CHOICES, displayOf, lineDisplayOf
@@ -221,4 +223,25 @@ export function prepareItemConfigView({ img, transformChoices = [], ...args }) {
     charges,
     chargesError: Object.keys(args.errors ?? {}).some((k) => k.startsWith("uses"))
   };
+}
+
+/**
+ * Live preview of the item sheet from the unsaved draft (owner request: preview beside the config).
+ * Shows the draft when it is valid, otherwise the last valid version with `stale: true`.
+ * `viewer` is "player" or "gm" so the GM can check exactly what players will see.
+ */
+export function previewSheetContext({ draft, lastValid, name, item, viewer, framedArt, showRanges, localize, format, targetLabel }) {
+  const candidate = { ...draft, schemaVersion: ITEM_RULES_VERSION };
+  const valid = validateItemRules(candidate).length === 0;
+  const rules = valid ? candidate : lastValid ? { ...lastValid, schemaVersion: ITEM_RULES_VERSION } : null;
+  const sheet = prepareItemSheetContext({
+    item: { ...item, name, flagRules: rules ?? undefined, owned: true },
+    isGM: viewer === "gm",
+    framedArt,
+    showRanges,
+    localize,
+    format,
+    targetLabel
+  });
+  return { sheet, stale: !valid, viewer };
 }

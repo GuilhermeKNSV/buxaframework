@@ -261,7 +261,14 @@
       "ProblemIn": "{field} in {where}",
       "Preview": {
         "gmOnly": "Players see nothing (GM only)",
-        "nothing": "Players see nothing"
+        "nothing": "Players see nothing",
+        "title": "Live preview",
+        "player": "Player",
+        "gm": "GM",
+        "stale": "Showing the last valid version — fix the problems to update it.",
+        "hint": "Unsaved changes appear here as you edit. Nothing is saved until you press Save.",
+        "show": "Show preview",
+        "hide": "Hide preview"
       },
       "PreviewLabel": "Preview",
       "SecretCount": "{n} secret",

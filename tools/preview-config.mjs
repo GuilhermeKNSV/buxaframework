@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import Handlebars from "handlebars";
 import { chromium } from "playwright";
-import { prepareItemConfigView } from "../src/ui/apps/item-config-context.mjs";
+import { prepareItemConfigView, previewSheetContext } from "../src/ui/apps/item-config-context.mjs";
 import { SAMPLES, sampleRules } from "../src/services/dev-samples.mjs";
 import { errorsByPath } from "../src/core/forms.mjs";
 import { foundryHead, foundryWindow, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
@@ -17,13 +17,21 @@ Handlebars.registerHelper("localize", localize);
 const attributes = [["str", "Strength"], ["dex", "Dexterity"], ["con", "Constitution"], ["int", "Intelligence"], ["wis", "Wisdom"], ["cha", "Charisma"]].map(([key, label]) => ({ key, label }));
 const img = pathToFileURL("D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp").href;
 const context = prepareItemConfigView({ img, draft: sampleRules(SAMPLES[4]), name: SAMPLES[4].name, attributes, errors: errorsByPath(["dice[0].faces: 2 to 1000"]), dirty: true, localize });
-const body = Handlebars.compile(readFileSync(`${root}templates/item-config.hbs`, "utf8"))(context);
+const format = (key, data) => localize(key).replace(/\{(\w+)\}/g, (_, k) => data[k]);
+const sheet = previewSheetContext({
+  draft: sampleRules(SAMPLES[4]), lastValid: null, name: SAMPLES[4].name, viewer: "player", framedArt: false, showRanges: true, localize, format,
+  targetLabel: (t) => `${attributes.find((a) => a.key === t.key)?.label ?? t.key}${t.field === "mod" ? " Modifier" : ""}`,
+  item: { img, typeName: "Loot", weight: 1.5, usageFlag: { schemaVersion: 1, used: 1 }, actor: { abilities: { dex: { value: 16, mod: 3 } }, level: 9 } }
+});
+const sheetHtml = Handlebars.compile(readFileSync(`${root}templates/item-sheet.hbs`, "utf8"))(sheet.sheet);
+const previewHtml = Handlebars.compile(readFileSync(`${root}templates/item-config-preview.hbs`, "utf8"))({ sheetHtml, stale: sheet.stale, viewerPlayer: true, previewHidden: false });
+const body = Handlebars.compile(readFileSync(`${root}templates/item-config.hbs`, "utf8"))(context) + previewHtml;
 const tabs = readFileSync(`${root}src/ui/base/tab-state.mjs`, "utf8").replace(/export /g, "");
 
 mkdirSync(`${root}design/previews`, { recursive: true });
 const browser = await chromium.launch();
 let failures = 0;
-for (const [label, width, height] of [["", 1000, 780], ["-narrow", 760, 640]]) {
+for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) {
   const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
 <body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-item-config", title: localize("BUXA.Config.Title").replace("{name}", SAMPLES[4].name), body, width, height })}
 <script>${tabs}const m=createTabMemory();const r=document.querySelector('.application');applyTabs(r,m,'k');window.selectTab=(t)=>{m.set('k','config',t);applyTabs(r,m,'k');};</script></body></html>`;

@@ -230,6 +230,7 @@
     <footer class="bxf-config__foot">
       <span class="bxf-config__status-dot bxf-config__status-dot--{{status}}"></span>
       <span class="bxf-config__status" data-bxf-status>{{statusText}}{{#if firstProblem}} · <strong>{{firstProblem}}</strong>{{/if}}</span>
+      <button type="button" class="bxf-btn bxf-btn--quiet" data-action="togglePreview">{{#if previewHidden}}{{localize "BUXA.Config.Preview.show"}}{{else}}{{localize "BUXA.Config.Preview.hide"}}{{/if}}</button>
       <button type="button" class="bxf-btn bxf-btn--quiet" data-action="discard">{{localize "BUXA.Config.Discard"}}</button>
       <button type="button" class="bxf-btn bxf-btn--primary" data-action="save">{{localize "BUXA.Config.SaveChanges"}}</button>
     </footer>

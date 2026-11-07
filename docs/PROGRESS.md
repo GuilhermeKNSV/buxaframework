@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** M2c built (Charges group in config, Use/Recharge + pips on the sheet, real rolls to chat; 114 tests; buxa-ui-check passed). Waiting: owner check in Foundry. Remaining for M2: secret store (needs secrecy spike), transform-on-empty, M2 gate.
+**Current:** M2c + live preview in Configure (Player/GM view, updates while typing, shows last valid version on errors; 117 tests; buxa-ui-check passed). Waiting: owner check in Foundry.
 
 ## Phase 0 answers (owner, 2026-11-07)
 - Test world: a **new world named `v2`** (owner creates it; Claude does not enter the admin password).

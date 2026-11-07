@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
 <link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
 <link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
-<body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-item-config themed theme-dark" style="position:relative;width:1000px;height:780px;display:flex;flex-direction:column">
+<body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-item-config themed theme-dark" style="position:relative;width:1400px;height:800px;display:flex;flex-direction:column">
 <header class="window-header"><h1 class="window-title">Configure · Stormcaller's Gauntlet</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
 <section class="window-content"><div class="bxf-config">
   <aside class="bxf-config__side">
@@ -274,11 +274,89 @@
     <footer class="bxf-config__foot">
       <span class="bxf-config__status-dot bxf-config__status-dot--errors"></span>
       <span class="bxf-config__status" data-bxf-status>Problems to fix (1) · <strong>Faces in Lightning Damage</strong></span>
+      <button type="button" class="bxf-btn bxf-btn--quiet" data-action="togglePreview">Hide preview</button>
       <button type="button" class="bxf-btn bxf-btn--quiet" data-action="discard">Discard changes</button>
       <button type="button" class="bxf-btn bxf-btn--primary" data-action="save">Save changes</button>
     </footer>
   </div>
 </div>
+<aside class="bxf-config-preview" aria-label="Live preview">
+  <header class="bxf-config-preview__head">
+    <span class="bxf-config-preview__title">Live preview</span>
+    <div class="bxf-seg bxf-seg--sm">
+      <button type="button" class="bxf-seg__opt is-on" data-action="previewViewer" data-viewer="player">Player</button>
+      <button type="button" class="bxf-seg__opt" data-action="previewViewer" data-viewer="gm">GM</button>
+    </div>
+  </header>
+  
+  <div class="bxf-config-preview__card"><article class="bxf-card bxf-card--epic bxf-card--tint-normal" style="--c: var(--bxf-rarity-epic); --n: var(--bxf-rarity-epic-name)">
+  <div class="bxf-fx bxf-fx--scratch"></div><div class="bxf-fx bxf-fx--growth"></div><div class="bxf-fx bxf-fx--smoke"></div>
+  <div class="bxf-fx bxf-fx--beam"></div><div class="bxf-fx bxf-fx--rays"></div><div class="bxf-fx bxf-fx--rune"></div>
+  <div class="bxf-fx bxf-fx--double"></div><div class="bxf-fx bxf-fx--brackets"></div>
+  <div class="bxf-fx bxf-fx--ring bxf-fx--pearl"></div><div class="bxf-fx bxf-fx--ring bxf-fx--comet"></div>
+
+  <div class="bxf-card__body">
+    <header class="bxf-card__head">
+      <h2 class="bxf-card__name">Stormcaller&#x27;s Gauntlet</h2>
+      <div class="bxf-card__kind">Epic Gauntlet</div>
+      <div class="bxf-card__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp" alt=""></div>
+    </header>
+    <div class="bxf-rule"></div>
+
+    <div class="bxf-card__main"><b>2d6 + 3</b><span>Lightning Damage</span></div>
+    <div class="bxf-card__note">Rolled with advantage · Range 5–15</div>
+
+    <div class="bxf-line bxf-line--stat">
+      <i></i>
+      <span><b>+1</b> Dexterity Modifier</span>
+      
+    </div>
+    <div class="bxf-line bxf-line--stat">
+      <i></i>
+      <span><b>+10%</b> Intelligence <em>while carried</em></span>
+      
+    </div>
+    <div class="bxf-line bxf-line--lock">
+      <i></i>
+      <span><b>+2</b> Constitution</span>
+      <span class="bxf-tag bxf-tag--locked">Locked</span>
+    </div>
+    <div class="bxf-line bxf-line--hidden">
+      <i></i>
+      <span>Unknown property</span>
+      
+    </div>
+    <div class="bxf-line bxf-line--star">
+      <span class="bxf-star">★</span>
+      <span>Strikes against wet targets arc to one more enemy within 10 ft.</span>
+      
+    </div>
+
+    <div class="bxf-rule"></div>
+    <div class="bxf-charges">
+      <span class="bxf-charges__pips"><span class="bxf-pip"></span><span class="bxf-pip"></span><span class="bxf-pip is-off"></span></span>
+      <b>2 / 3</b>
+      <span class="bxf-charges__note">Recharges every 3 of your turns</span>
+    </div>
+
+    <div class="bxf-rule"></div>
+    <div class="bxf-card__flavor">Forged in the eye of a dying storm. When you strike, the air smells of rain.</div>
+
+    <footer class="bxf-card__foot">
+      <span>Gauntlet · 1.5 lb</span>
+      <span class="bxf-card__req">Requires Level 8</span>
+    </footer>
+    
+  </div>
+  <footer class="bxf-card__bar">
+    <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfUse" >Use</button>
+    <button type="button" class="bxf-btn" data-action="bxfRecharge">Recharge</button>
+    
+  </footer>
+</article>
+</div>
+  <p class="bxf-config-preview__hint">Unsaved changes appear here as you edit. Nothing is saved until you press Save.</p>
+</aside>
 </section></div>
 <script>/**
  * Remembers the active tab per window key and group for the session, so a re-render or a

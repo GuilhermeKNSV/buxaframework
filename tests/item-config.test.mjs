@@ -4,7 +4,7 @@ import fc from "fast-check";
 import { getPath, setPath, unsetPath, coerce, errorsByPath } from "../src/core/forms.mjs";
 import { newDice, newIncrease, newEffect, removeEntry } from "../src/core/items/rows.mjs";
 import { defaultItemRules, validateItemRules } from "../src/core/items/rules.mjs";
-import { prepareItemConfigContext, prepareItemConfigView } from "../src/ui/apps/item-config-context.mjs";
+import { prepareItemConfigContext, prepareItemConfigView, previewSheetContext } from "../src/ui/apps/item-config-context.mjs";
 import { SAMPLES, sampleRules } from "../src/services/dev-samples.mjs";
 
 const en = JSON.parse(readFileSync(new URL("../lang/en.json", import.meta.url), "utf8"));
@@ -127,5 +127,34 @@ describe("dashboard view", () => {
     const v = view(sampleRules(SAMPLES[4]));
     expect(v.badges.function).toBe("6");
     expect(v.badges.access).toBe("1 secret");
+  });
+});
+
+describe("live preview", () => {
+  const base = { img: "x", typeName: "Loot", weight: 1, usageFlag: undefined, actor: { abilities: { dex: { value: 16, mod: 3 } }, level: 9 } };
+  const fmt = (key, data) => localize(key).replace(/\{(\w+)\}/g, (_, k) => data[k]);
+  const preview = (draft, lastValid, viewer = "player") =>
+    previewSheetContext({ draft, lastValid, name: "Draft Name", item: base, viewer, framedArt: false, showRanges: true, localize, format: fmt, targetLabel: (t) => t.key });
+
+  it("shows the unsaved draft, including the edited name", () => {
+    const draft = { ...sampleRules(SAMPLES[5]) };
+    const p = preview(draft, null);
+    expect(p.stale).toBe(false);
+    expect(p.sheet.name).toBe("Draft Name");
+    expect(p.sheet.view.rarity).toBe("legendary");
+  });
+
+  it("falls back to the last valid version while the draft has problems", () => {
+    const valid = sampleRules(SAMPLES[4]);
+    const broken = { ...valid, rarity: "nope" };
+    const p = preview(broken, valid);
+    expect(p.stale).toBe(true);
+    expect(p.sheet.view.rarity).toBe("epic");
+  });
+
+  it("player view hides GM-only lines; GM view shows them tagged", () => {
+    const crown = sampleRules(SAMPLES[5]);
+    expect(preview(crown, null, "player").sheet.lines.some((l) => l.tag === "gmOnly")).toBe(false);
+    expect(preview(crown, null, "gm").sheet.lines.some((l) => l.tag === "gmOnly")).toBe(true);
   });
 });
