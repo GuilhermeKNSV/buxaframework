@@ -55,7 +55,7 @@ Rules checked by `tools/check-architecture.mjs`: import direction; `core/` and `
 ## 7. Effects (ADR 0009)
 Effect **templates** live on items (flag). Using the item applies a real V14 **ActiveEffect** to the target carrying our flag (`tick formula`, `turn rule`, `remaining`). Stat mods = AE changes. Per-turn ticks run on the active GM from `combatTurnChange`; rule per effect: every turn or affected actor's own turn. Expiry uses V14's native duration fields.
 
-## 8. Secrecy (ADR 0010 — needs owner choice)
+## 8. Secrecy (ADR 0010 — accepted: A, fallback B)
 Verified: Foundry sends **all** documents, flags and settings to every client. Options:
 - **A. GM-only compendium (recommended to spike in M1):** secret records stored in a world compendium with player ownership NONE; GM serves revealed parts through the authority channel. Whether the server enforces compendium ownership on reads is **UNVERIFIED** — M1 spike tests it with a player login.
 - **B. Encryption:** secrets encrypted with a key kept only in the GM's browser (client setting). Truly secret, but losing the key loses the secrets; every GM device needs the key.

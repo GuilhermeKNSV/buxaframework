@@ -1,6 +1,6 @@
 # Progress
 
-**Current:** Phase 2 gate — architecture, ADRs 0004-0014, DATA_MODEL, MILESTONES, KNOWN_PITFALLS done; design system v1 published (https://claude.ai/artifact/4yWk14eKYPJg1jKbAdAvu3, source `design/system/project/`). Waiting on owner: approve Phase 2 + choose secrecy option (ADR 0010).
+**Current:** Phase 2 gate — architecture, ADRs 0004-0014, DATA_MODEL, MILESTONES, KNOWN_PITFALLS done; design system v1 published (https://claude.ai/artifact/4yWk14eKYPJg1jKbAdAvu3, source `design/system/project/`). Waiting on owner: approve Phase 2 + secrecy chosen: compendium, fallback encryption (ADR 0010).
 
 ## Phase 0 answers (owner, 2026-11-07)
 - Test world: a **new world named `v2`** (owner creates it; Claude does not enter the admin password).
