@@ -9,23 +9,26 @@
     </label>
     {{/each}}
   </div>
-  {{#if level.show}}
-  <div class="bxf-ps__level">
-    <span class="bxf-cap">{{level.label}}</span>
-    <div class="bxf-ps__level-row">
-      {{#if level.canChange}}<button type="button" class="bxf-ps__step" data-action="bxfLevelDown" {{#unless level.canDown}}disabled{{/unless}} aria-label="{{localize "BUXA.Sheet.LevelDown"}}">−</button>{{/if}}
+  <div class="bxf-ps__prog">
+    {{#if level.show}}
+    <div class="bxf-ps__crest" data-tooltip="{{level.label}}">
+      <span class="bxf-ps__crest-cap">{{level.label}}</span>
       <b class="bxf-ps__level-num" data-bxf-pulse="level">{{level.value}}</b>
-      {{#if level.canChange}}<button type="button" class="bxf-ps__step is-up" data-action="bxfLevelUp" aria-label="{{localize "BUXA.Sheet.LevelUp"}}">+</button>{{/if}}
     </div>
-  </div>
-  {{/if}}
-  {{#if pools.length}}
-  <div class="bxf-ps__pools">
+    {{#if level.canChange}}
+    <div class="bxf-ps__lvl-ctl">
+      <button type="button" class="bxf-ps__lvl-btn" data-action="bxfLevelUp" aria-label="{{localize "BUXA.Sheet.LevelUp"}}"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 7 6 2l5 5"/></svg></button>
+      <button type="button" class="bxf-ps__lvl-btn" data-action="bxfLevelDown" {{#unless level.canDown}}disabled{{/unless}} aria-label="{{localize "BUXA.Sheet.LevelDown"}}"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>
+    </div>
+    {{/if}}
+    {{/if}}
     {{#each pools}}
-    <div class="bxf-ps__pool{{#if primary}} is-primary{{/if}}"><b data-bxf-pulse="pool-{{id}}">{{available}}</b><span class="bxf-cap">{{label}}</span></div>
+    <div class="bxf-ps__pool{{#if available}} has-points{{/if}}{{#if primary}} is-primary{{/if}}">
+      <b data-bxf-pulse="pool-{{id}}">{{available}}</b>
+      <span>{{label}}</span>
+    </div>
     {{/each}}
   </div>
-  {{/if}}
 </header>
 <nav class="bxf-tabs bxf-ps__tabs" data-bxf-tab-group="sheet" role="tablist">
   <button type="button" class="bxf-tab" role="tab" data-bxf-tab="basic">{{tabLabel}}</button>

@@ -32,17 +32,19 @@
       <input type="text" data-bxf-field="deity" value="" >
     </label>
   </div>
-  <div class="bxf-ps__level">
-    <span class="bxf-cap">Level</span>
-    <div class="bxf-ps__level-row">
-      
+  <div class="bxf-ps__prog">
+    <div class="bxf-ps__crest" data-tooltip="Level">
+      <span class="bxf-ps__crest-cap">Level</span>
       <b class="bxf-ps__level-num" data-bxf-pulse="level">12</b>
-      
     </div>
-  </div>
-  <div class="bxf-ps__pools">
-    <div class="bxf-ps__pool is-primary"><b data-bxf-pulse="pool-attribute">26</b><span class="bxf-cap">Attribute pts</span></div>
-    <div class="bxf-ps__pool"><b data-bxf-pulse="pool-proficiency">-2</b><span class="bxf-cap">Proficiency pts</span></div>
+    <div class="bxf-ps__pool has-points is-primary">
+      <b data-bxf-pulse="pool-attribute">26</b>
+      <span>Points</span>
+    </div>
+    <div class="bxf-ps__pool has-points">
+      <b data-bxf-pulse="pool-proficiency">-2</b>
+      <span>Proficiency points</span>
+    </div>
   </div>
 </header>
 <nav class="bxf-tabs bxf-ps__tabs" data-bxf-tab-group="sheet" role="tablist">
@@ -96,7 +98,7 @@
         <button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="str"  aria-label="Refund one point">−</button>
         <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="str" data-bxf-pulse="attr-str" >18</button>
           <button type="button" class="bxf-ps__step" data-action="bxfSpend" data-id="str"  aria-label="Spend one point">+</button>
-        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="str" aria-expanded="false" data-tooltip="Attribute breakdown"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="str" aria-expanded="false" aria-label="Attribute breakdown"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       </div>
       <div class="bxf-ps__attr-more">
         <div class="bxf-bd">
@@ -136,7 +138,7 @@
         <button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="dex"  aria-label="Refund one point">−</button>
         <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="dex" data-bxf-pulse="attr-dex" >4</button>
           <button type="button" class="bxf-ps__step" data-action="bxfSpend" data-id="dex"  aria-label="Spend one point">+</button>
-        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="dex" aria-expanded="true" data-tooltip="Attribute breakdown"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="dex" aria-expanded="true" aria-label="Attribute breakdown"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       </div>
       <div class="bxf-ps__attr-more">
         <div class="bxf-bd">
@@ -191,7 +193,7 @@
         <button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="con"  aria-label="Refund one point">−</button>
         <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="con" data-bxf-pulse="attr-con" >14</button>
           <button type="button" class="bxf-ps__step" data-action="bxfSpend" data-id="con"  aria-label="Spend one point">+</button>
-        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="con" aria-expanded="false" data-tooltip="Attribute breakdown"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="con" aria-expanded="false" aria-label="Attribute breakdown"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       </div>
       <div class="bxf-ps__attr-more">
         <div class="bxf-bd">
@@ -231,7 +233,7 @@
         <button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="int"  aria-label="Refund one point">−</button>
         <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="int" data-bxf-pulse="attr-int" >10</button>
           <button type="button" class="bxf-ps__step" data-action="bxfSpend" data-id="int"  aria-label="Spend one point">+</button>
-        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="int" aria-expanded="false" data-tooltip="Attribute breakdown"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="int" aria-expanded="false" aria-label="Attribute breakdown"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       </div>
       <div class="bxf-ps__attr-more">
         <div class="bxf-bd">
@@ -272,7 +274,7 @@
         <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="wis" data-bxf-pulse="attr-wis" disabled>20</button>
           <button type="button" class="bxf-ps__step is-rebirth" data-action="bxfRebirth" data-id="wis"  aria-label="Rebirth">↑</button>
           
-        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="wis" aria-expanded="true" data-tooltip="Attribute breakdown"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="wis" aria-expanded="true" aria-label="Attribute breakdown"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       </div>
       <div class="bxf-ps__attr-more">
         <div class="bxf-bd">
@@ -329,7 +331,7 @@
         <button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="cha"  aria-label="Refund one point">−</button>
         <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="cha" data-bxf-pulse="attr-cha" >12</button>
           <button type="button" class="bxf-ps__step" data-action="bxfSpend" data-id="cha"  aria-label="Spend one point">+</button>
-        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="cha" aria-expanded="false" data-tooltip="Attribute breakdown"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="cha" aria-expanded="false" aria-label="Attribute breakdown"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       </div>
       <div class="bxf-ps__attr-more">
         <div class="bxf-bd">

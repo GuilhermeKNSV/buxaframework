@@ -29,7 +29,7 @@
           {{#if ready}}<button type="button" class="bxf-ps__step is-rebirth" data-action="bxfRebirth" data-id="{{id}}" {{#unless canRebirth}}disabled{{/unless}} aria-label="{{localize "BUXA.Sheet.Rebirth"}}">↑</button>
           {{else}}<button type="button" class="bxf-ps__step" data-action="bxfSpend" data-id="{{id}}" {{#unless canSpend}}disabled{{/unless}} aria-label="{{localize "BUXA.Sheet.Spend"}}">+</button>{{/if}}
         {{/if}}
-        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="{{id}}" aria-expanded="{{open}}" data-tooltip="{{localize "BUXA.Sheet.BD.Title"}}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="{{id}}" aria-expanded="{{open}}" aria-label="{{localize "BUXA.Sheet.BD.Title"}}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       </div>
       <div class="bxf-ps__attr-more">
         <div class="bxf-bd">
