@@ -1,11 +1,14 @@
 /**
  * Dragging ground items (owner feedback M4; spec scene-items R20, R40). Left-press an item on the map
- * (Token controls active, no token on top) and drag: the item lifts off the map as the same tilting ghost
- * used by the inventory. Release over a character sheet's inventory to pick it up there (players: their own
- * characters, within pick-up distance; checked by the GM's client). Release on the map to move it (GM only).
- * Anything else, or Escape, flies it back. The item on the map stays faint while it is lifted.
+ * (Token controls active, no token on top) and drag: the item itself lifts and follows the pointer on the map,
+ * tilting with its speed (no box, no copy). Over a window (a character sheet, the Items sidebar) it becomes just
+ * its icon, following the pointer. Release:
+ * - on the map: it stays there (GM; players see it slide back);
+ * - on a character sheet: picked up into the cell under the pointer (players: own characters, pick-up distance);
+ * - on the Items sidebar: becomes a world item and leaves the map (needs permission to create items, GM by default);
+ * - anywhere else, or Escape: it slides back.
  *
- * deps: { env, loot, reduced(), hit(clientX, clientY) → record, spriteOf(id), rules(), notify, L, F, afterPickup(res) }
+ * deps: { env, loot, reduced(), hit(clientX, clientY) → record, spriteOf(id) → { box, art, shadow, fit, rec }, rules(), notify, L, F }
  */
 export function createLootDrag({ env, loot, reduced, hit, spriteOf, rules, notify, L, F }) {
   const doc = env.document;
@@ -13,10 +16,13 @@ export function createLootDrag({ env, loot, reduced, hit, spriteOf, rules, notif
   let drag = null;
 
   const board = () => doc.getElementById("board");
+  const onBoard = (el) => Boolean(el) && (el === board() || board()?.contains(el));
+  const sidebarAt = (el) => el?.closest?.("#items, .directory.items-sidebar, [data-tab='items']") ?? null;
+  const toCanvas = (x, y) => env.canvas.canvasCoordinatesFromClient({ x, y });
 
   /** A visible token under the point wins: dragging there is Foundry's token drag. */
   function tokenAt(clientX, clientY) {
-    const p = env.canvas.canvasCoordinatesFromClient({ x: clientX, y: clientY });
+    const p = toCanvas(clientX, clientY);
     return (env.canvas.tokens?.placeables ?? []).some((t) => t.visible && t.bounds?.contains?.(p.x, p.y));
   }
 
@@ -24,63 +30,121 @@ export function createLootDrag({ env, loot, reduced, hit, spriteOf, rules, notif
     const { rec } = press;
     const s = spriteOf(rec.id);
     if (!s) { press = null; return; }
-    const scale = env.canvas.stage.scale.x;
-    const size = Math.max(36, rec.size * scale * 0.8);
-    const ghost = doc.createElement("div");
-    ghost.className = "bxf bxf-inv-ghost bxf-inv-ghost--loot";
-    ghost.style.setProperty("--c", `var(--bxf-rarity-${rec.rarity})`);
-    ghost.style.width = `${size}px`;
-    ghost.style.height = `${size}px`;
-    ghost.style.transformOrigin = "50% 50%";
-    const img = doc.createElement("img");
-    img.src = rec.img;
-    img.alt = "";
-    img.style.width = `${size - 8}px`;
-    img.style.height = `${size - 8}px`;
-    ghost.append(img);
-    doc.body.append(ghost);
-    s.box.alpha = 0.3;
-    const home = env.canvas.clientCoordinatesFromCanvas({ x: rec.x + rec.size / 2, y: rec.y + rec.size / 2 });
-    const start = { x: home.x - size / 2, y: home.y - size / 2 };
-    drag = { rec, s, ghost, size, home: start, pos: { ...start }, ptr: { x: e.clientX, y: e.clientY }, last: { x: e.clientX, y: e.clientY }, angle: 0, scale: 1, raf: 0, busy: false };
+    const p = toCanvas(press.x, press.y);
+    // Bring it above the other ground items while it is held.
+    const parent = s.box.parent;
+    parent?.removeChild(s.box);
+    parent?.addChild(s.box);
+    drag = {
+      rec, s, start: { x: s.box.x, y: s.box.y }, grab: { x: p.x - s.box.x, y: p.y - s.box.y },
+      pos: { x: s.box.x, y: s.box.y }, ptr: { x: e.clientX, y: e.clientY }, last: { x: e.clientX, y: e.clientY },
+      angle: 0, lift: 0, onBoard: true, icon: null, iconPos: null, raf: 0, busy: false
+    };
     tick();
   }
 
+  function makeIcon(d) {
+    const size = Math.max(40, Math.min(72, d.rec.size * env.canvas.stage.scale.x * 0.8));
+    const img = doc.createElement("img");
+    img.className = "bxf bxf-loot-icon";
+    img.src = d.rec.img;
+    img.alt = "";
+    img.style.width = `${size}px`;
+    img.style.height = `${size}px`;
+    doc.body.append(img);
+    d.icon = img;
+    d.iconSize = size;
+    d.iconPos = { x: d.ptr.x - size / 2, y: d.ptr.y - size / 2 };
+  }
+
+  /** Every frame: spring follow, speed tilt and lift; on the map the sprite moves, over windows the icon does. */
   function tick() {
     const d = drag;
     if (!d) return;
     const still = reduced();
-    d.pos.x += (d.ptr.x - d.size / 2 - d.pos.x) * (still ? 1 : 0.3);
-    d.pos.y += (d.ptr.y - d.size / 2 - d.pos.y) * (still ? 1 : 0.3);
+    const follow = still ? 1 : 0.32;
     const vx = d.ptr.x - d.last.x;
     d.last = { ...d.ptr };
-    d.angle += ((still ? 0 : Math.max(-20, Math.min(20, vx * 1.6))) - d.angle) * 0.18;
-    d.scale += ((still ? 1 : 1.1) - d.scale) * 0.3;
-    d.ghost.style.transform = `translate(${d.pos.x}px, ${d.pos.y}px) rotate(${d.angle}deg) scale(${d.scale})`;
+    d.angle += ((still ? 0 : Math.max(-18, Math.min(18, vx * 1.4))) - d.angle) * 0.2;
+    const { s } = d;
+    if (d.onBoard) {
+      const p = toCanvas(d.ptr.x, d.ptr.y);
+      d.pos.x += (p.x - d.grab.x - d.pos.x) * follow;
+      d.pos.y += (p.y - d.grab.y - d.pos.y) * follow;
+      d.lift += ((still ? 0 : 1) - d.lift) * 0.25;
+      s.box.position.set(d.pos.x, d.pos.y);
+      s.box.alpha = 1;
+      pose(s, d.lift, d.angle);
+      if (d.icon) d.icon.style.opacity = "0";
+    } else {
+      if (!d.icon) makeIcon(d);
+      d.iconPos.x += (d.ptr.x - d.iconSize / 2 - d.iconPos.x) * follow;
+      d.iconPos.y += (d.ptr.y - d.iconSize / 2 - d.iconPos.y) * follow;
+      d.icon.style.opacity = "1";
+      d.icon.style.transform = `translate(${d.iconPos.x}px, ${d.iconPos.y}px) rotate(${d.angle}deg)`;
+      // The map item waits, faint, where it was picked up.
+      s.box.position.set(d.start.x, d.start.y);
+      s.box.alpha = 0.3;
+      pose(s, 0, 0);
+    }
     d.raf = requestAnimationFrame(tick);
   }
 
-  async function fly(x, y, { opacity = 1, scale = 1, ms = 220 } = {}) {
-    const d = drag;
-    cancelAnimationFrame(d.raf);
-    await d.ghost.animate([{ transform: d.ghost.style.transform, opacity: 1 }, { transform: `translate(${x}px, ${y}px) rotate(0deg) scale(${scale})`, opacity }],
-      { duration: reduced() ? 60 : ms, easing: "cubic-bezier(.2,.9,.25,1)", fill: "forwards" }).finished.catch(() => {});
+  /** Lifted look: art raised and slightly larger, turned with the speed; shadow smaller and lighter below. */
+  function pose(s, lift, angle) {
+    const size = s.rec.size;
+    s.art.y = size / 2 - lift * size * 0.14;
+    s.art.rotation = (angle * Math.PI) / 180;
+    s.art.scale.set(s.fit * (1 + lift * 0.08));
+    s.shadow.scale.set(1 - lift * 0.2);
+    s.shadow.alpha = 1 - lift * 0.35;
   }
 
-  function finish() {
+  /** Animate the sprite from where it is to a canvas point and set it down with a small squash. */
+  function settle(s, to) {
+    return new Promise((resolve) => {
+      const from = { x: s.box.x, y: s.box.y };
+      const angle0 = (s.art.rotation * 180) / Math.PI;
+      const ms = reduced() ? 1 : 260;
+      const t0 = performance.now();
+      const ticker = env.canvas.app.ticker;
+      const fn = () => {
+        const t = Math.min(1, (performance.now() - t0) / ms);
+        const e = 1 - (1 - t) ** 3;
+        if (!s.box.destroyed) {
+          s.box.position.set(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
+          s.box.alpha = 1;
+          pose(s, 1 - e, angle0 * (1 - e));
+          const squash = t > 0.6 ? Math.sin(((t - 0.6) / 0.4) * Math.PI) * 0.08 : 0;
+          s.art.scale.set(s.fit * (1 + squash), s.fit * (1 - squash));
+        }
+        if (t >= 1) { ticker.remove(fn); resolve(); }
+      };
+      ticker.add(fn);
+    });
+  }
+
+  async function flyIcon(x, y, { opacity = 1, size = null } = {}) {
+    const d = drag;
+    if (!d.icon) return;
+    const scale = size ? size / d.iconSize : 1;
+    await d.icon.animate([{ transform: d.icon.style.transform, opacity: 1 }, { transform: `translate(${x}px, ${y}px) rotate(0deg) scale(${scale})`, opacity }],
+      { duration: reduced() ? 60 : 220, easing: "cubic-bezier(.2,.9,.25,1)", fill: "forwards" }).finished.catch(() => {});
+  }
+
+  function stop() {
     const d = drag;
     drag = null;
-    if (!d) return;
+    if (!d) return null;
     cancelAnimationFrame(d.raf);
-    d.ghost.remove();
-    if (!d.s.box.destroyed) d.s.box.alpha = 1;
+    return d;
   }
 
   async function goHome() {
-    if (!drag) return;
-    drag.busy = true;
-    await fly(drag.home.x, drag.home.y);
-    finish();
+    const d = stop();
+    if (!d) return;
+    d.icon?.remove();
+    await settle(d.s, d.start);
   }
 
   /** The Buxa character sheet (and inventory cell) under a client point, if any. */
@@ -100,6 +164,8 @@ export function createLootDrag({ env, loot, reduced, hit, spriteOf, rules, notif
     return { app, el, prefer };
   }
 
+  const why = (res) => L(`BUXA.Loot.Why.${res.reason}`) || res.reason;
+
   async function drop(e) {
     const d = drag;
     if (d.busy) return;
@@ -109,9 +175,8 @@ export function createLootDrag({ env, loot, reduced, hit, spriteOf, rules, notif
     if (sheet) {
       if (!sheet.app.actor.isOwner) { notify("warn", L("BUXA.Loot.Why.not-allowed")); return goHome(); }
       const res = await loot.pickup({ sceneId: env.canvas.scene.id, actorUuid: sheet.app.actor.uuid, recordId: d.rec.id, expectQuantity: d.rec.quantity, prefer: sheet.prefer });
-      if (!res.ok) { notify("warn", L(`BUXA.Loot.Why.${res.reason}`) || res.reason); return goHome(); }
+      if (!res.ok) { notify("warn", why(res)); return goHome(); }
       notify("info", F("BUXA.Loot.Added", { item: res.quantity > 1 ? `${res.name} ×${res.quantity}` : res.name, actor: res.actorName }));
-      // Fly into the new tile once the sheet has redrawn; else shrink into the sheet.
       let tile = null;
       for (let i = 0; i < 45 && !tile; i++) {
         tile = sheet.el.querySelector(`.bxf-inv__grid [data-item-id="${res.itemId}"]`);
@@ -119,24 +184,32 @@ export function createLootDrag({ env, loot, reduced, hit, spriteOf, rules, notif
       }
       if (tile) {
         const r = tile.getBoundingClientRect();
+        const size = Math.min(r.width, r.height) - 10;
         tile.style.visibility = "hidden";
-        await fly(r.left + r.width / 2 - d.size / 2, r.top + r.height / 2 - d.size / 2, { scale: Math.min(r.width, r.height) / d.size });
+        await flyIcon(r.left + (r.width - size) / 2, r.top + (r.height - size) / 2, { size });
         tile.style.visibility = "";
-      } else await fly(d.pos.x, d.pos.y + 20, { opacity: 0, scale: 0.6 });
-      return finish();
+      } else await flyIcon(d.iconPos.x, d.iconPos.y + 16, { opacity: 0 });
+      stop()?.icon?.remove();
+      return undefined;
     }
-    if (under && (under === board() || board()?.contains(under))) {
+    if (sidebarAt(under)) {
+      const res = await loot.toWorld({ sceneId: env.canvas.scene.id, recordId: d.rec.id });
+      if (!res.ok) { notify("warn", why(res)); return goHome(); }
+      notify("info", F("BUXA.Loot.ToWorld", { item: res.quantity > 1 ? `${res.name} ×${res.quantity}` : res.name }));
+      await flyIcon(d.iconPos.x, d.iconPos.y + 16, { opacity: 0, size: d.iconSize * 0.6 });
+      stop()?.icon?.remove();
+      return undefined;
+    }
+    if (onBoard(under)) {
       if (!env.game.user.isGM) { notify("warn", L("BUXA.Loot.Why.move-gm")); return goHome(); }
-      const point = env.canvas.canvasCoordinatesFromClient({ x: e.clientX, y: e.clientY });
-      const target = { x: d.pos.x, y: d.pos.y };
-      await fly(target.x, target.y);
-      // Show it at the new spot right away; the scene update confirms (or the sprite goes back).
-      d.s.box.position.set(point.x - d.rec.size / 2, point.y - d.rec.size / 2);
-      finish();
-      const res = await loot.move({ sceneId: env.canvas.scene.id, recordId: d.rec.id, point });
+      const s = d.s;
+      const to = { x: d.pos.x, y: d.pos.y };
+      stop()?.icon?.remove();
+      await settle(s, to);
+      const res = await loot.move({ sceneId: env.canvas.scene.id, recordId: d.rec.id, point: { x: to.x + d.rec.size / 2, y: to.y + d.rec.size / 2 } });
       if (!res.ok) {
-        notify("warn", L(`BUXA.Loot.Why.${res.reason}`) || res.reason);
-        if (!d.s.box.destroyed) d.s.box.position.set(d.rec.x, d.rec.y);
+        notify("warn", why(res));
+        if (!s.box.destroyed) await settle(s, d.start);
       }
       return undefined;
     }
@@ -159,7 +232,10 @@ export function createLootDrag({ env, loot, reduced, hit, spriteOf, rules, notif
         if (Math.hypot(e.clientX - press.x, e.clientY - press.y) < 5) return;
         begin(e);
       }
-      if (drag && !drag.busy) drag.ptr = { x: e.clientX, y: e.clientY };
+      if (drag && !drag.busy) {
+        drag.ptr = { x: e.clientX, y: e.clientY };
+        drag.onBoard = onBoard(doc.elementFromPoint(e.clientX, e.clientY));
+      }
     }, true);
     doc.addEventListener("pointerup", (e) => {
       press = null;

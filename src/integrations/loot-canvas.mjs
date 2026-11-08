@@ -28,9 +28,11 @@ export function createLootCanvas({ env, loot, getRules, logger, notify }) {
   const alwaysBeam = (rarity) => getRules().beamFrom !== "none" && resolveRarity(rarity).rank >= resolveRarity(getRules().beamFrom).rank;
   function refreshBeams() {
     const all = Boolean(overlay) && overlayAll;
-    for (const s of sprites.values()) if (s.beam) s.beam.visible = all || alwaysBeam(s.rec.rarity);
+    const only = overlay ? overlayOnly : null;
+    for (const s of sprites.values()) if (s.beam) s.beam.visible = all || s.rec.id === only || alwaysBeam(s.rec.rarity);
   }
   let overlayAll = false;
+  let overlayOnly = null;
 
   function records(scene) {
     const { loot: l, problem } = readLoot(scene?._source?.flags?.[MODULE_ID]?.loot);
@@ -159,6 +161,7 @@ export function createLootCanvas({ env, loot, getRules, logger, notify }) {
     overlay?.remove();
     cancelAnimationFrame(overlayRaf);
     overlayAll = !only;
+    overlayOnly = only;
     overlay = env.document.createElement("div");
     overlay.className = "bxf bxf-loot-overlay";
     for (const { rec } of sprites.values()) {
@@ -200,6 +203,7 @@ export function createLootCanvas({ env, loot, getRules, logger, notify }) {
     overlay?.remove();
     overlay = null;
     overlayAll = false;
+    overlayOnly = null;
     if (getRules().names === "always" && sprites.size && env.canvas?.ready) drawOverlay();
     else refreshBeams();
   }
@@ -260,7 +264,12 @@ export function createLootCanvas({ env, loot, getRules, logger, notify }) {
     let rightDown = 0;
     env.document.addEventListener("pointerdown", (e) => {
       if (!board()?.contains(e.target)) return;
-      if (e.button === 2) { rightDown = performance.now(); showOverlay(); }
+      // Right-click on an item: that item's beam and name only; on empty map: every item.
+      if (e.button === 2) {
+        rightDown = performance.now();
+        const rec = hit(e.clientX, e.clientY);
+        if (rec) { if (sprites.size) drawOverlay(rec.id); } else showOverlay();
+      }
     }, true);
     env.document.addEventListener("pointerup", (e) => {
       if (e.button === 2 && rightDown) {

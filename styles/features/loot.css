@@ -12,6 +12,8 @@
     font: 600 1em/1.2 var(--bxf-font-sans); color: var(--c); text-shadow: 0 1px 2px black;
   }
   .bxf .bxf-loot-tag:hover .bxf-loot-name { background: rgba(5, 7, 12, 0.85); filter: brightness(1.2); }
+  /* A ground item carried over a window: just its icon (owner feedback). */
+  .bxf.bxf-loot-icon { position: fixed; left: 0; top: 0; z-index: 10000; pointer-events: none; object-fit: contain; border: none; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.55)); will-change: transform; transition: opacity 0.12s; }
   @keyframes bxf-loot-in { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
   @media (prefers-reduced-motion: reduce) { .bxf .bxf-loot-tag { animation: none; } }
 }

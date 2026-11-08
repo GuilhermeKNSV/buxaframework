@@ -752,7 +752,8 @@
         "unknown-operation": "The GM is running an older version of the module.",
         "same-actor": "That is already this character's item.",
         "move-gm": "Only the GM can move items on the map. Drop it on your inventory to pick it up."
-      }
+      },
+      "ToWorld": "{item} moved to the Items sidebar."
     }
   }
 }

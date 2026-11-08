@@ -8,7 +8,8 @@ import { readLoot, makeRecord, centerOf, distanceUnits, clampInside, quickDropPo
  * destination first, then removes the source; a failure rolls the destination back (R14).
  *
  * deps: { gateway, authority, inventory, getRules, foundry: { scene(id), actor(uuid), user(id), tokensOf(actor, scene),
- *         grid(scene) → { size, distance, rect } }, newId(), now(), events?, logger }
+ *         grid(scene) → { size, distance, rect }, createWorldItem(data)?, deleteWorldItem(item)?, canCreateItems(user)? },
+ *         newId(), now(), events?, logger }
  */
 export function createLoot({ gateway, authority, inventory, getRules, foundry: F, newId, now = () => Date.now(), events, logger }) {
   const flagOf = (scene) => scene._source?.flags?.buxaframework?.loot;
@@ -130,11 +131,36 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     return { ok: true };
   }
 
+  /**
+   * Ground item → Items sidebar (owner request): a world item is created first, then the record leaves the
+   * scene; a failure deletes the new world item. Needs permission to create items (GMs by default).
+   */
+  async function handleToWorld({ payload, senderId }) {
+    const user = F.user(senderId) ?? reject("not-allowed");
+    if (!F.createWorldItem || !F.canCreateItems?.(user)) reject("not-allowed");
+    const scene = F.scene(payload.sceneId) ?? reject("no-scene");
+    const record = lootOf(scene).items[payload.recordId] ?? reject("gone");
+    const created = await F.createWorldItem({ ...record.data, system: { ...record.data.system, quantity: record.quantity } });
+    if (!created) reject("write-failed");
+    try {
+      await writeLoot(scene, (l) => {
+        const items = { ...l.items };
+        delete items[record.id];
+        return { ...l, items };
+      }, "loot-to-world");
+    } catch (err) {
+      await F.deleteWorldItem(created).catch((e) => logger.error("loot to-world rollback failed", e));
+      throw err;
+    }
+    return { name: record.name, quantity: record.quantity, itemId: created.id };
+  }
+
   function register() {
     authority.register("loot.drop", handleDrop);
     authority.register("loot.pickup", handlePickup);
     authority.register("loot.place", handlePlace);
     authority.register("loot.move", handleMove);
+    authority.register("loot.toWorld", handleToWorld);
   }
 
   /** Client side: send a request and turn the answer into { ok, reason, ... }. */
@@ -150,7 +176,8 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     pickup: (p) => ask("loot.pickup", p),
     place: (p) => ask("loot.place", p),
     move: (p) => ask("loot.move", p),
+    toWorld: (p) => ask("loot.toWorld", p),
     read: (scene) => readLoot(flagOf(scene)),
-    handlers: { handleDrop, handlePickup, handlePlace, handleMove }
+    handlers: { handleDrop, handlePickup, handlePlace, handleMove, handleToWorld }
   };
 }

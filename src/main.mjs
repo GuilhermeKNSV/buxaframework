@@ -89,7 +89,10 @@ Hooks.once("init", () => {
       actor: (uuid) => foundry.utils.fromUuid(uuid),
       user: (id) => game.users.get(id),
       tokensOf: (actor, scene) => scene.tokens.filter((t) => t.actor === actor || (t.actorLink && t.actorId === actor.id)),
-      grid: (scene) => ({ size: scene.grid.size, distance: scene.grid.distance, rect: scene.dimensions.sceneRect })
+      grid: (scene) => ({ size: scene.grid.size, distance: scene.grid.distance, rect: scene.dimensions.sceneRect }),
+      createWorldItem: (data) => CONFIG.Item.documentClass.create(data),
+      deleteWorldItem: (item) => item.delete(),
+      canCreateItems: (user) => user.can("ITEM_CREATE")
     },
     newId: () => foundry.utils.randomID(),
     events: runtime.events,

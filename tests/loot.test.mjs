@@ -49,10 +49,14 @@ function world({ gm = false, near = true, rules = defaultLootRules() } = {}) {
     receive: async (_a, data, opts) => { received.push({ ...data, opts }); return { ok: true, id: "new", overflow: false }; }
   };
   const token = { x: near ? 400 : 4000, y: 400, width: 1, height: 1 };
-  const F = { scene: () => scene, actor: async () => actor, user: () => user, tokensOf: () => [token], grid: () => ({ size: 100, distance: 5, rect: { x: 0, y: 0, width: 5000, height: 1000 } }) };
+  const created = [];
+  const F = { scene: () => scene, actor: async () => actor, user: () => user, tokensOf: () => [token], grid: () => ({ size: 100, distance: 5, rect: { x: 0, y: 0, width: 5000, height: 1000 } }),
+    createWorldItem: async (data) => { const it = { id: `w${created.length}`, data }; created.push(it); return it; },
+    deleteWorldItem: async (it) => { created.splice(created.indexOf(it), 1); },
+    canCreateItems: (u) => u.isGM };
   let n = 0;
   const loot = createLoot({ gateway, authority: { register() {}, request() {} }, inventory, getRules: () => rules, foundry: F, newId: () => `r${++n}`, logger });
-  return { loot, scene, bag, received };
+  return { loot, scene, bag, received, created };
 }
 
 describe("loot service (GM side)", () => {
@@ -85,6 +89,20 @@ describe("loot service (GM side)", () => {
     await loot.handlers.handleDrop({ payload: { sceneId: "s", actorUuid: "Actor.a", itemId: "i1", point: { x: 500, y: 450 } }, senderId: "u" });
     await loot.handlers.handlePickup({ payload: { sceneId: "s", actorUuid: "Actor.a", recordId: "r1", prefer: { x: -1, y: "a" } }, senderId: "u" });
     expect(received[0].opts.prefer).toBeNull();
+  });
+  it("a ground item dropped on the Items sidebar becomes a world item and leaves the scene (GM)", async () => {
+    const { loot, scene, created } = world({ gm: true });
+    await loot.handlers.handleDrop({ payload: { sceneId: "s", actorUuid: "Actor.a", itemId: "i1", quantity: 2, point: { x: 500, y: 450 } }, senderId: "u" });
+    const r = await loot.handlers.handleToWorld({ payload: { sceneId: "s", recordId: "r1" }, senderId: "u" });
+    expect(r).toMatchObject({ name: "Potion", quantity: 2 });
+    expect(created[0].data.system.quantity).toBe(2);
+    expect(scene._source.flags[M].loot.items.r1).toBeUndefined();
+  });
+  it("players cannot send ground items to the Items sidebar", async () => {
+    const { loot, created } = world();
+    await loot.handlers.handleDrop({ payload: { sceneId: "s", actorUuid: "Actor.a", itemId: "i1", point: { x: 500, y: 450 } }, senderId: "u" });
+    await expect(loot.handlers.handleToWorld({ payload: { sceneId: "s", recordId: "r1" }, senderId: "u" })).rejects.toThrow("not-allowed");
+    expect(created).toHaveLength(0);
   });
   it("looting off refuses players, not the GM (R53)", async () => {
     const rules = { ...defaultLootRules(), looting: false };

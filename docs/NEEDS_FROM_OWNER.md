@@ -8,9 +8,10 @@
   Then in a Complex inventory the item takes that shape with the art placed the same way; drag two copies of a stackable item in: they merge; drop one stack on another to merge; right-click → Split stack.
 - [ ] Right-click an item: Use / Split / Drop on the scene / Open sheet / Delete. Double-click opens it.
 - [ ] Drag an item from the sheet **onto the map**: "How many?" for stacks, then it falls onto the map with a bounce. Drag one onto the **Items sidebar**: it becomes a world item and leaves the sheet.
-- [ ] Drop items on the map: **no beams** until you hold right-click, then every item shows its pillar and name. Player Sheet settings → Loot → **Beams always on** can keep beams up from a rarity; also try **Beam height** and **Item names**.
+- [ ] Drop items on the map: **no beams** until you right-click. Player Sheet settings → Loot → **Beams always on** can keep beams up from a rarity; also try **Beam height** and **Item names**.
 - [ ] Press **F5** with items on the map: they are still there after the reload.
-- [ ] With the Token controls active, **drag an item on the map** (GM): it lifts and tilts, and lands where you release it. Drag one onto a character's open sheet (inventory tab): it is picked up into the cell you released it over. As a player: dragging onto your own sheet picks it up (within pick-up distance); releasing on the map flies it back.
+- [ ] With the Token controls active, **drag an item on the map** (GM): the item itself lifts, tilts and follows the pointer (no box), and sets down where you release it. Over a character sheet or the Items sidebar it becomes just its icon. On a sheet's inventory: picked up into that cell. On the **Items sidebar**: it leaves the map and appears in the sidebar. As a player: onto your own sheet picks it up; on the map it slides back.
+- [ ] Right-click **on an item**: only that item shows its beam and name. Right-click on empty map: every item.
 - [ ] Character sheet ⋮ → **Link players**: tidy rows with online/offline, Next → a summary (Owner / None) → Apply. A notice confirms; the player can now open the sheet, and loot they collect goes to that character when no token is selected.
 - [ ] Drag an item from the **Items sidebar** onto a character's inventory: a lifted, tilting item follows the pointer (not Foundry's flat picture), a dashed or solid outline shows where it goes, and it flies into its tile.
 - [ ] Complex inventory: drag an item, press **R**, drop: it lands exactly on the outlined cells with no jump and no flash at its old spot.
