@@ -3,14 +3,16 @@
  * (Token controls active, no token on top) and drag: the item itself lifts and follows the pointer on the map,
  * tilting with its speed (no box, no copy). Over a window (a character sheet, the Items sidebar) it becomes just
  * its icon, following the pointer. Release:
+ * - on a token: it goes into that character's inventory, flying into the token (GM: any token with a character;
+ *   players: their own characters, pick-up distance); the token under the pointer is ringed while dragging;
  * - on the map: it stays there (GM; players see it slide back);
  * - on a character sheet: picked up into the cell under the pointer (players: own characters, pick-up distance);
  * - on the Items sidebar: becomes a world item and leaves the map (needs permission to create items, GM by default);
  * - anywhere else, or Escape: it slides back.
  *
- * deps: { env, loot, reduced(), hit(clientX, clientY) → record, spriteOf(id) → { box, art, shadow, fit, rec }, rules(), notify, L, F }
+ * deps: { env, loot, reduced(), hit(clientX, clientY) → record, spriteOf(id) → { box, art, shadow, fit, rec }, rules(), notify, L, F, colorOf(rarity) }
  */
-export function createLootDrag({ env, loot, reduced, hit, spriteOf, rules, notify, L, F }) {
+export function createLootDrag({ env, loot, reduced, hit, spriteOf, rules, notify, L, F, colorOf }) {
   const doc = env.document;
   let press = null;
   let drag = null;
@@ -24,6 +26,78 @@ export function createLootDrag({ env, loot, reduced, hit, spriteOf, rules, notif
   function tokenAt(clientX, clientY) {
     const p = toCanvas(clientX, clientY);
     return (env.canvas.tokens?.placeables ?? []).some((t) => t.visible && t.bounds?.contains?.(p.x, p.y));
+  }
+
+  /** The token under a client point that can receive this item (has a character the user owns), if any. */
+  function receiverAt(clientX, clientY) {
+    const p = toCanvas(clientX, clientY);
+    const all = env.canvas.tokens?.placeables ?? [];
+    for (let i = all.length - 1; i >= 0; i--) {
+      const t = all[i];
+      if (t.visible && t.actor?.isOwner && t.bounds?.contains?.(p.x, p.y)) return t;
+    }
+    return null;
+  }
+
+  /** Gold ring around the token that would receive the item (drawn in the interface group, above tokens). */
+  function ringOn(d, token) {
+    if (d.ringFor === token) return;
+    d.ringFor = token;
+    d.ring?.destroy();
+    d.ring = null;
+    if (!token || !env.canvas.interface) return;
+    const g = new env.PIXI.Graphics();
+    const c = token.center;
+    const r = Math.max(token.w, token.h) / 2 + 6;
+    const gold = colorOf(d.rec.rarity);
+    g.lineStyle(4, gold, 0.95).drawCircle(0, 0, r);
+    g.lineStyle(10, gold, 0.25).drawCircle(0, 0, r + 4);
+    g.position.set(c.x, c.y);
+    g.eventMode = "none";
+    env.canvas.interface.addChild(g);
+    d.ring = g;
+  }
+
+  /** The item drops into the token: it flies to the token's centre and shrinks away; a ring pulses out. */
+  function intoToken(s, token) {
+    return new Promise((resolve) => {
+      const c = token.center;
+      const from = { x: s.box.x, y: s.box.y };
+      const to = { x: c.x - s.rec.size / 2, y: c.y - s.rec.size / 2 };
+      const ms = reduced() ? 1 : 320;
+      const t0 = performance.now();
+      const ticker = env.canvas.app.ticker;
+      const fn = () => {
+        const t = Math.min(1, (performance.now() - t0) / ms);
+        const e = t * t * (3 - 2 * t);
+        if (!s.box.destroyed) {
+          s.box.position.set(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e - Math.sin(t * Math.PI) * s.rec.size * 0.4);
+          s.art.rotation *= 0.85;
+          s.art.scale.set(s.fit * (1 - e * 0.75));
+          s.art.alpha = 1 - e * 0.9;
+          s.shadow.alpha = 1 - e;
+        }
+        if (t >= 1) { ticker.remove(fn); resolve(); }
+      };
+      ticker.add(fn);
+    });
+  }
+
+  function pulse(token, color) {
+    if (!env.canvas.interface || reduced()) return;
+    const g = new env.PIXI.Graphics();
+    g.position.set(token.center.x, token.center.y);
+    g.eventMode = "none";
+    env.canvas.interface.addChild(g);
+    const r0 = Math.max(token.w, token.h) / 2;
+    const t0 = performance.now();
+    const ticker = env.canvas.app.ticker;
+    const fn = () => {
+      const t = Math.min(1, (performance.now() - t0) / 520);
+      g.clear().lineStyle(6 * (1 - t) + 1, color, 1 - t).drawCircle(0, 0, r0 * (0.8 + t * 0.7));
+      if (t >= 1) { ticker.remove(fn); g.destroy(); }
+    };
+    ticker.add(fn);
   }
 
   function begin(e) {
@@ -76,7 +150,9 @@ export function createLootDrag({ env, loot, reduced, hit, spriteOf, rules, notif
       s.box.alpha = 1;
       pose(s, d.lift, d.angle);
       if (d.icon) d.icon.style.opacity = "0";
+      ringOn(d, receiverAt(d.ptr.x, d.ptr.y));
     } else {
+      ringOn(d, null);
       if (!d.icon) makeIcon(d);
       d.iconPos.x += (d.ptr.x - d.iconSize / 2 - d.iconPos.x) * follow;
       d.iconPos.y += (d.ptr.y - d.iconSize / 2 - d.iconPos.y) * follow;
@@ -137,6 +213,7 @@ export function createLootDrag({ env, loot, reduced, hit, spriteOf, rules, notif
     drag = null;
     if (!d) return null;
     cancelAnimationFrame(d.raf);
+    ringOn(d, null);
     return d;
   }
 
@@ -198,6 +275,26 @@ export function createLootDrag({ env, loot, reduced, hit, spriteOf, rules, notif
       notify("info", F("BUXA.Loot.ToWorld", { item: res.quantity > 1 ? `${res.name} ×${res.quantity}` : res.name }));
       await flyIcon(d.iconPos.x, d.iconPos.y + 16, { opacity: 0, size: d.iconSize * 0.6 });
       stop()?.icon?.remove();
+      return undefined;
+    }
+    const token = onBoard(under) ? receiverAt(e.clientX, e.clientY) : null;
+    if (token) {
+      const s = d.s;
+      const actor = token.actor;
+      stop()?.icon?.remove();
+      s.silent = true; // the map copy is already flying into the token; no second "collected" animation
+      const [res] = await Promise.all([
+        loot.pickup({ sceneId: env.canvas.scene.id, actorUuid: actor.uuid, recordId: d.rec.id, expectQuantity: d.rec.quantity }),
+        intoToken(s, token)
+      ]);
+      if (!res.ok) {
+        notify("warn", why(res));
+        s.silent = false;
+        if (!s.box.destroyed) { s.art.alpha = 1; s.shadow.alpha = 1; await settle(s, d.start); }
+        return undefined;
+      }
+      pulse(token, colorOf(d.rec.rarity));
+      notify("info", F("BUXA.Loot.Added", { item: res.quantity > 1 ? `${res.name} ×${res.quantity}` : res.name, actor: res.actorName }));
       return undefined;
     }
     if (onBoard(under)) {

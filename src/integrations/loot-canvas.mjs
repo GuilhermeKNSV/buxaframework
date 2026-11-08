@@ -114,7 +114,7 @@ export function createLootCanvas({ env, loot, getRules, logger, notify }) {
     const s = sprites.get(id);
     if (!s) return;
     sprites.delete(id);
-    if (collected) {
+    if (collected && !s.silent) {
       await tween(420, (t) => {
         s.art.y = s.rec.size / 2 - t * s.rec.size * 0.5;
         s.art.alpha = 1 - t;
@@ -302,7 +302,7 @@ export function createLootCanvas({ env, loot, getRules, logger, notify }) {
       if (rec) { e.stopPropagation(); pickup(rec.id); }
     }, true);
     env.addEventListener?.("blur", hideOverlay);
-    createLootDrag({ env, loot, reduced, hit, spriteOf: (id) => sprites.get(id), rules: getRules, notify, L, F }).start();
+    createLootDrag({ env, loot, reduced, hit, spriteOf: (id) => sprites.get(id), rules: getRules, notify, L, F, colorOf: (r) => beams.colorOf(r) }).start();
     // After a reload Foundry draws the scene before the module's "ready", so the first canvasReady is missed.
     if (env.canvas?.ready) sync(false);
   }

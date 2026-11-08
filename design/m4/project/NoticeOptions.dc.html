@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notice options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.wrap{width:1560px;height:860px;box-sizing:border-box;padding:36px 40px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:18px}
+.row{display:flex;gap:24px}
+.opt{width:480px;display:flex;flex-direction:column;gap:10px}
+.tag{font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:10px}
+.note{font-size:14px;color:#aab2c3;line-height:1.45;min-height:62px}
+.map{position:relative;width:480px;height:560px;overflow:hidden;border:1px solid #46526f;background-color:#8c8c8c;
+  background-image:linear-gradient(rgba(0,0,0,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.18) 1px,transparent 1px);background-size:70px 70px}
+.tok{position:absolute;width:70px;height:70px;border-radius:50%;background:#3a4256;border:3px solid #e6e9f0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:700 13px Barlow;color:#e6e9f0}
+.ico{width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center;background:#141b2d;border:1px solid var(--c)}
+.ico svg{width:18px;height:18px}
+/* A — corner card */
+.cards{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.card{display:flex;align-items:center;gap:10px;min-width:220px;max-width:300px;padding:8px 12px 8px 10px;background:rgba(11,15,26,.94);border:1px solid #2a3450;border-left:3px solid var(--c);box-shadow:0 8px 20px rgba(0,0,0,.45);font-size:13px}
+.card small{display:block;color:#8b95a8;font-size:11px}
+.card.warn{--c:#e8a33d}
+.card.fade{opacity:.45}
+/* B — floating text on the scene */
+.float{position:absolute;transform:translate(-50%,0);white-space:nowrap;font:700 16px Barlow;color:var(--c);text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.6);display:flex;align-items:center;gap:6px}
+.float.faint{opacity:.5;font-size:15px}
+.float.warn{--c:#ffb04a;font:600 13px Barlow;padding:3px 8px;background:rgba(11,15,26,.85);border:1px solid rgba(255,176,74,.6)}
+.cursor{position:absolute;width:14px;height:20px;background:#fff;clip-path:polygon(0 0,0 100%,30% 72%,52% 100%,64% 94%,44% 66%,85% 66%)}
+/* C — pickup feed */
+.feed{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:3px}
+.line{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;background:linear-gradient(90deg,rgba(11,15,26,.88),rgba(11,15,26,0));font:600 13px Barlow;color:#e6e9f0;min-width:230px}
+.line b{color:var(--c)}
+.line .who{color:#8b95a8;font-weight:500}
+.line.old{opacity:.4}
+.pill{position:absolute;transform:translate(-50%,-100%);padding:3px 9px;background:rgba(11,15,26,.9);border:1px solid #e8a33d;color:#ffb04a;font:600 12px Barlow;white-space:nowrap}
+.foot{font-size:13px;color:#8b95a8;max-width:1480px;line-height:1.5}
+.foot b{color:#e6e9f0}
+</style>
+</helmet>
+<div class="wrap">
+  <div class="row">
+    <div class="opt">
+      <div class="tag"><b>A</b>Corner cards</div>
+      <div class="note">Small dark cards stacked in a corner (bottom-right by default), item icon and a rarity-coloured edge; warnings get an amber edge. Each fades after ~3 s, newest at the bottom. Click to dismiss.</div>
+      <div class="map">
+        <div class="tok" style="left:120px;top:180px">Aria</div>
+        <div class="cards">
+          <div class="card fade" style="--c:#55c86a"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 14c4-8 12-8 16 0-4 4-12 4-16 0z" fill="#cfd6df"/></svg></span><div>Silver Ingot ×3<small>to Aria</small></div></div>
+          <div class="card" style="--c:#f060b8"><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M7 5q8 4 12 12" fill="none" stroke="#f9b2dd" stroke-width="2"/></svg></span><div>Dick Dickquerson<small>to aaaaaaaaaaaaaaaaaaaa</small></div></div>
+          <div class="card warn"><span class="ico" style="--c:#e8a33d;color:#e8a33d;font-weight:700">!</span><div>Select a token first<small>double-click needs someone to pick it up</small></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="opt">
+      <div class="tag"><b>B</b>On the scene</div>
+      <div class="note">Nothing in the corners: a pickup rises over the token that got it as floating text in the rarity colour and fades (like damage numbers). Warnings appear as a small amber chip next to the pointer for ~2 s.</div>
+      <div class="map">
+        <div class="tok" style="left:180px;top:300px">Aria</div>
+        <div class="float faint" style="--c:#55c86a;left:215px;top:200px">+3 Silver Ingot</div>
+        <div class="float" style="--c:#f060b8;left:215px;top:240px">+ Dick Dickquerson</div>
+        <div class="cursor" style="left:330px;top:120px"></div>
+        <div class="float warn" style="left:390px;top:146px">Too far from your token</div>
+      </div>
+    </div>
+    <div class="opt">
+      <div class="tag"><b>C</b>Loot feed</div>
+      <div class="note">A compact feed above the hotbar, like a game's loot log: icon, name in rarity colour, who got it. Lines slide in and fade after ~4 s. Warnings: small amber chip at the pointer (as in B).</div>
+      <div class="map">
+        <div class="tok" style="left:180px;top:180px">Aria</div>
+        <div class="feed">
+          <div class="line old" style="--c:#55c86a"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 14c4-8 12-8 16 0-4 4-12 4-16 0z" fill="#cfd6df"/></svg></span><b>Silver Ingot ×3</b><span class="who">→ Aria</span></div>
+          <div class="line" style="--c:#ff9a2e"><span class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h12l-2 7H8z" fill="#f2c14e"/><rect x="10" y="10" width="4" height="10" fill="#c58a2b"/></svg></span><b>Ale of the Gods</b><span class="who">→ Aria</span></div>
+          <div class="line" style="--c:#f060b8"><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M7 5q8 4 12 12" fill="none" stroke="#f9b2dd" stroke-width="2"/></svg></span><b>Dick Dickquerson</b><span class="who">→ aaaaaaaaaaaaaaaaaaaa</span></div>
+        </div>
+        <div class="cursor" style="left:330px;top:120px"></div>
+        <div class="pill" style="left:400px;top:118px">Select a token first</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><b>All options:</b> replace Foundry's full-width banners for everything Buxa says (loot, inventory, level-up, linking). Errors that need attention (a damaged scene, a failed save) stay until clicked. World/client settings: <b>where</b> (corner for A; feed position for C), <b>how long</b> [3 s], <b>off</b> for pickups.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1560,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

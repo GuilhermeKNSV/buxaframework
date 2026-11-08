@@ -51,6 +51,13 @@
       "w": 1560,
       "h": 900,
       "title": "Loot beams \u2014 options A / B / C"
+    },
+    "NoticeOptions.dc.html": {
+      "x": 3200,
+      "y": 1860,
+      "w": 1560,
+      "h": 860,
+      "title": "Buxa notices \u2014 options A / B / C"
     }
   },
   "order": [
@@ -59,7 +66,8 @@
     "Scene.dc.html",
     "Moves.dc.html",
     "ShapeConfig.dc.html",
-    "BeamOptions.dc.html"
+    "BeamOptions.dc.html",
+    "NoticeOptions.dc.html"
   ],
   "notes": {
     "title": {
