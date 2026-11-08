@@ -18,7 +18,7 @@ body{margin:0;background:#2b2f37}
 .tab{height:36px;padding:0 16px;display:flex;align-items:center;font:600 14px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8;position:relative}
 .tab.on{color:#f2f4f8}.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#d9b25a}
 .panel{background:#10151f;border:1px solid #1f2840}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 64px 70px 60px 92px;align-items:center;gap:12px;height:44px;padding:0 14px;border-top:1px solid #1a2236;font-size:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 120px 64px 50px 56px 80px;align-items:center;gap:12px;height:44px;padding:0 14px;border-top:1px solid #1a2236;font-size:14px}
 .row.head{height:32px;border-top:none;font:600 11px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6b7488}
 .chip{font:700 11px "Barlow Condensed",sans-serif;letter-spacing:.1em;padding:2px 6px;border:1px solid #2a3450;color:#9aa3b5;justify-self:start}
 .num{font:600 18px "Barlow Condensed",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
@@ -36,30 +36,36 @@ body{margin:0;background:#2b2f37}
   <div class="tabs"><span class="tab">Basic</span><span class="tab on">Stats</span><span class="tab">Inventory</span><span class="tab">Equipment</span></div>
   <div style="flex:1;min-height:0;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start">
     <section class="panel">
-      <div style="display:flex;align-items:center;padding:12px 14px"><span class="cap" style="flex:1">Proficiencies</span><span style="font-size:12px;color:#8b95a8">Click the modifier to roll</span></div>
-      <div class="row head"><span>Name</span><span>Uses</span><span style="text-align:right">Invested</span><span style="text-align:right">Mod</span><span></span></div>
-      <div class="row"><span style="font-weight:600">Archery</span><span class="chip">DEX</span><span class="num" style="color:#9aa3b5">6</span><span class="num" style="color:#d9b25a">+9</span><span class="btn">+ Add</span></div>
-      <div class="row"><span style="font-weight:600">Stealth</span><span class="chip">DEX</span><span class="num" style="color:#9aa3b5">4</span><span class="num">+8</span><span class="btn">+ Add</span></div>
-      <div class="row"><span style="font-weight:600">Survival</span><span class="chip">WIS</span><span class="num" style="color:#9aa3b5">3</span><span class="num">+7</span><span class="btn">+ Add</span></div>
-      <div class="row"><span style="font-weight:600">Perception</span><span class="chip">WIS</span><span class="num" style="color:#9aa3b5">2</span><span class="num">+6</span><span class="btn">+ Add</span></div>
-      <div class="row"><span style="font-weight:600">Athletics</span><span class="chip">STR</span><span class="num" style="color:#9aa3b5">0</span><span class="num">+4</span><span class="btn">+ Add</span></div>
-      <div class="row"><span style="font-weight:600">Arcana</span><span class="chip">INT</span><span class="num" style="color:#9aa3b5">0</span><span class="num" style="color:#9aa3b5">+0</span><span class="btn">+ Add</span></div>
-      <div class="row"><span style="font-weight:600">Persuasion</span><span class="chip">CHA</span><span class="num" style="color:#9aa3b5">1</span><span class="num">+2</span><span class="btn">+ Add</span></div>
+      <div style="display:flex;align-items:center;padding:12px 14px"><span class="cap" style="flex:1">Proficiencies</span><span style="font-size:12px;color:#8b95a8">Mod = linked attribute + own (+1 per 2 invested) · click to roll</span></div>
+      <div class="row head"><span>Name</span><span>Linked attribute</span><span style="text-align:right">Invested</span><span style="text-align:right">Own</span><span style="text-align:right">Mod</span><span></span></div>
+      <div class="row"><span style="font-weight:600">Archery</span><span style="font-size:13px;color:#9aa3b5">Dexterity <b style="color:#c3cad8">+6</b></span><span class="num" style="color:#9aa3b5">6</span><span class="num" style="color:#9aa3b5;font-size:15px">+3</span><span class="num" style="color:#d9b25a">+9</span><span class="btn">+ Add</span></div>
+      <div class="row"><span style="font-weight:600">Stealth</span><span style="font-size:13px;color:#9aa3b5">Dexterity <b style="color:#c3cad8">+6</b></span><span class="num" style="color:#9aa3b5">4</span><span class="num" style="color:#9aa3b5;font-size:15px">+2</span><span class="num" style="">+8</span><span class="btn">+ Add</span></div>
+      <div class="row"><span style="font-weight:600">Survival</span><span style="font-size:13px;color:#9aa3b5">Wisdom <b style="color:#c3cad8">+5</b></span><span class="num" style="color:#9aa3b5">3</span><span class="num" style="color:#9aa3b5;font-size:15px">+1</span><span class="num" style="">+6</span><span class="btn">+ Add</span></div>
+      <div class="row"><span style="font-weight:600">Perception</span><span style="font-size:13px;color:#9aa3b5">Wisdom <b style="color:#c3cad8">+5</b></span><span class="num" style="color:#9aa3b5">2</span><span class="num" style="color:#9aa3b5;font-size:15px">+1</span><span class="num" style="">+6</span><span class="btn">+ Add</span></div>
+      <div class="row"><span style="font-weight:600">Athletics</span><span style="font-size:13px;color:#9aa3b5">Strength <b style="color:#c3cad8">+4</b></span><span class="num" style="color:#9aa3b5">0</span><span class="num" style="color:#9aa3b5;font-size:15px">+0</span><span class="num" style="">+4</span><span class="btn">+ Add</span></div>
+      <div class="row"><span style="font-weight:600">Arcana</span><span style="font-size:13px;color:#6b7488">None</span><span class="num" style="color:#9aa3b5">0</span><span class="num" style="color:#9aa3b5;font-size:15px">+0</span><span class="num" style="">+0</span><span class="btn">+ Add</span></div>
+      <div class="row"><span style="font-weight:600">Persuasion</span><span style="font-size:13px;color:#9aa3b5">Charisma <b style="color:#c3cad8">+1</b></span><span class="num" style="color:#9aa3b5">1</span><span class="num" style="color:#9aa3b5;font-size:15px">+0</span><span class="num" style="">+1</span><span class="btn">+ Add</span></div>
     </section>
     <div style="display:flex;flex-direction:column;gap:16px">
       <section class="panel">
         <div style="padding:12px 14px"><span class="cap">Other stats</span></div>
-        <div class="stat"><div style="flex:1"><div style="font-weight:600">Damage reduction</div><div style="font-size:12px;color:#8b95a8">Taken off every hit</div></div><span class="num" style="font-size:24px">3</span></div>
-        <div class="stat"><div style="flex:1"><div style="font-weight:600">Initiative</div><div style="font-size:12px;color:#8b95a8">Dexterity modifier + bonuses</div></div><span class="num" style="font-size:24px;color:#d9b25a">+7</span></div>
+        <div class="stat"><div style="flex:1"><div style="font-weight:600">Damage reduction</div><div style="font-size:12px;color:#8b95a8">Taken off every hit of damage · you can edit the base</div></div><span class="val" style="width:56px;height:30px;display:flex;align-items:center;justify-content:center;background:#07090f;border-bottom:1px solid #46526f;font:700 20px 'Barlow Condensed',sans-serif">3</span></div>
+        <div class="stat"><div style="flex:1"><div style="font-weight:600">Initiative</div><div style="font-size:12px;color:#8b95a8">Dexterity modifier + bonuses · added to your initiative roll</div></div><span class="num" style="font-size:24px;color:#d9b25a">+7</span></div>
         <div class="stat"><div style="flex:1"><div style="font-weight:600">Speed</div><div style="font-size:12px;color:#8b95a8">From dnd5e</div></div><span class="num" style="font-size:24px">35 ft</span></div>
       </section>
-      <section class="panel" style="padding:14px;display:flex;flex-direction:column;gap:8px">
-        <span class="cap">Value breakdown · Dexterity 22</span>
+      <section class="panel" style="padding:14px;display:flex;flex-direction:column;gap:8px;border-color:#46526f;box-shadow:0 10px 24px rgba(0,0,0,.45)">
+        <div style="display:flex;align-items:center"><span class="cap" style="flex:1">Breakdown · Dexterity 22</span><span style="font-size:11px;color:#6b7488">Esc ✕</span></div>
         <div style="display:flex;justify-content:space-between;font-size:13px"><span>Invested points</span><b>18</b></div>
         <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#6fd683">Rebirth I</span><b>+2</b></div>
-        <div style="display:flex;justify-content:space-between;font-size:13px;align-items:center"><span style="display:flex;align-items:center;gap:6px"><span style="width:16px;height:16px;background:#2a1f4a;outline:1px solid #9a68e8"></span><span style="color:#bb98f3">Stormcaller's Gauntlet</span></span><b style="color:#7fd18e">+2</b></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#9aa3b5">Modifier</span><b>+6</b></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#9aa3b5">Base dice</span><b>2d20</b></div>
+        <div style="display:flex;flex-direction:column;gap:4px;padding:8px;background:#0a0e18;border:1px solid #1f2840">
+          <div style="display:flex;justify-content:space-between;font-size:13px;align-items:center"><span style="display:flex;align-items:center;gap:6px;min-width:0"><span style="width:16px;height:16px;flex:none;background:#2a1f4a;outline:1px solid #9a68e8"></span><span style="color:#bb98f3">Stormcaller's Gauntlet</span><span style="font:700 9px Barlow,sans-serif;letter-spacing:.08em;padding:1px 4px;border:1px solid #2a3450;color:#9aa3b5">PASSIVE</span></span><b style="color:#7fd18e">+2</b></div>
+          <span style="font:600 11px Barlow,sans-serif;color:#d9b25a;letter-spacing:.04em">VIEW IN INVENTORY →</span>
+        </div>
         <div style="height:1px;background:#1f2840"></div>
         <div style="display:flex;justify-content:space-between;font:600 15px Barlow,sans-serif"><span>Total</span><span>22</span></div>
+        <span style="font-size:11px;color:#6b7488">One breakdown open at a time. Also for resources and proficiencies.</span>
       </section>
     </div>
   </div>

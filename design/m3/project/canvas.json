@@ -1,21 +1,82 @@
 {
   "v": 3,
-  "createdOnFiles": { "v": 1, "at": "2026-11-07T20:30:00Z" },
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-07T20:30:00Z"
+  },
   "title": "Buxa M3 Character",
-  "launch": { "view": "canvas" },
+  "launch": {
+    "view": "canvas"
+  },
   "pages": [],
   "boards": {
-    "Main.dc.html": { "x": 0, "y": 0, "w": 1080, "h": 820, "title": "Player sheet — Basic page" },
-    "Stats.dc.html": { "x": 1160, "y": 0, "w": 1080, "h": 820, "title": "Player sheet — Stats page" },
-    "Dialogs.dc.html": { "x": 0, "y": 940, "w": 1380, "h": 720, "title": "Adding points, level down, rebirth" },
-    "Fx.dc.html": { "x": 1460, "y": 940, "w": 1100, "h": 720, "title": "Level-up and rebirth on the scene" },
-    "Settings.dc.html": { "x": 0, "y": 1780, "w": 1780, "h": 900, "title": "Player Sheet settings (GM)" }
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1080,
+      "h": 820,
+      "title": "Player sheet — Basic page"
+    },
+    "Stats.dc.html": {
+      "x": 1160,
+      "y": 0,
+      "w": 1080,
+      "h": 820,
+      "title": "Player sheet — Stats page"
+    },
+    "Dialogs.dc.html": {
+      "x": 0,
+      "y": 940,
+      "w": 1380,
+      "h": 720,
+      "title": "Adding points, level down, rebirth"
+    },
+    "Fx.dc.html": {
+      "x": 1460,
+      "y": 940,
+      "w": 1100,
+      "h": 720,
+      "title": "Level-up and rebirth on the scene"
+    },
+    "Settings.dc.html": {
+      "x": 0,
+      "y": 1780,
+      "w": 1780,
+      "h": 900,
+      "title": "Player Sheet settings (GM)"
+    },
+    "Rolls.dc.html": {
+      "x": 0,
+      "y": 2780,
+      "w": 1300,
+      "h": 640,
+      "title": "Rolls, chat card, linking players"
+    }
   },
-  "order": ["Main.dc.html", "Stats.dc.html", "Dialogs.dc.html", "Fx.dc.html", "Settings.dc.html"],
+  "order": [
+    "Main.dc.html",
+    "Stats.dc.html",
+    "Dialogs.dc.html",
+    "Fx.dc.html",
+    "Settings.dc.html",
+    "Rolls.dc.html"
+  ],
   "notes": {
-    "title": { "x": 0, "y": -260, "text": "M3 Character — for owner approval", "kind": "title1", "maxW": 2560 }
+    "title": {
+      "x": 0,
+      "y": -260,
+      "text": "M3 Character — for owner approval",
+      "kind": "title1",
+      "maxW": 2560
+    }
   },
   "designSystems": [
-    { "title": "Buxa Framework", "namespace": "buxa", "artifact": "https://claude.ai/artifact/4yWk14eKYPJg1jKbAdAvu3", "version": null, "copiedAt": "2026-11-07T20:30:00Z" }
+    {
+      "title": "Buxa Framework",
+      "namespace": "buxa",
+      "artifact": "https://claude.ai/artifact/4yWk14eKYPJg1jKbAdAvu3",
+      "version": null,
+      "copiedAt": "2026-11-07T20:30:00Z"
+    }
   ]
 }

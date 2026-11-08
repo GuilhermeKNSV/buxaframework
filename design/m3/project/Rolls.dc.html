@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rolls and linking</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.dlg{background:#0d1220;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55);color:#e6e9f0;font-family:Barlow,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+.bar{height:30px;display:flex;align-items:center;padding:0 10px 0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.label{position:absolute;top:-26px;left:0;font:600 12px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#9aa3b5}
+.cap{font:600 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6b7488}
+.opt{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-top:1px solid #1a2236}
+.opt b{font:600 14px Barlow,sans-serif}
+.opt span{font-size:12px;color:#8b95a8}
+.die{width:30px;height:30px;display:flex;align-items:center;justify-content:center;font:700 15px "Barlow Condensed",sans-serif;border:1px solid #2a3450;background:#0a0e18;color:#6b7488}
+.die.keep{border-color:#d9b25a;color:#1a1406;background:#d9b25a}
+.btn{height:32px;padding:0 16px;display:flex;align-items:center;border:1px solid #46526f;background:#141b2d;font:600 13px Barlow,sans-serif;color:#e6e9f0}
+.btn.go{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.user{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-top:1px solid #1a2236;font-size:14px}
+.chk{width:16px;height:16px;flex:none;border:1px solid #46526f;background:#07090f;display:flex;align-items:center;justify-content:center;font-size:11px;color:#1a1406}
+.chk.on{background:#d9b25a;border-color:#d9b25a}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+</style>
+</helmet>
+<div style="width:1300px;height:640px;box-sizing:border-box;padding:50px 40px;display:flex;gap:32px;align-items:flex-start;font-family:Barlow,sans-serif">
+
+  <!-- roll menu -->
+  <div style="position:relative;width:280px;display:flex;flex-direction:column;gap:14px">
+    <span class="label">1 · Roll menu</span>
+    <div style="display:flex;align-items:center;gap:10px;height:44px;padding:0 10px;background:#10151f;border:1px solid #1f2840;border-left:3px solid #55c86a;color:#e6e9f0">
+      <b style="flex:1;font-size:15px;color:#9fe6ad">Dexterity</b><span style="font:700 16px 'Barlow Condensed',sans-serif">22</span>
+    </div>
+    <div class="dlg" style="margin-left:24px">
+      <div class="opt" style="border-top:none;background:#141b2d;box-shadow:inset 3px 0 0 #d9b25a"><b>Roll</b><span>2 × 1d20 + 6 · keep best</span></div>
+      <div class="opt"><b style="color:#6fd683">+ Advantage</b><span>3 × 1d20 + 6 · keep best</span></div>
+      <div class="opt"><b style="color:#ff8a8a">− Disadvantage</b><span>2 × 1d20 + 6 · keep worst</span></div>
+    </div>
+    <span style="font-size:12px;color:#8b95a8;line-height:1.45">Opens by click, right-click, Enter or Shift+F10. Each option shows its formula. Proficiencies: normal 1d20, advantage 2d20. Unrevealed item dice never appear.</span>
+  </div>
+
+  <!-- chat card -->
+  <div style="position:relative;width:330px;display:flex;flex-direction:column;gap:14px">
+    <span class="label">2 · Chat card</span>
+    <div style="background:#e9e4d8;border:1px solid #b9b19c;color:#24211b;font-family:Barlow,sans-serif;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 16px rgba(0,0,0,.4)">
+      <div style="display:flex;align-items:center;gap:8px"><span style="width:28px;height:28px;background:#c9c1ab"></span><b style="flex:1">Aria Vel</b><span style="font-size:11px;color:#6b6556">Private GM roll</span></div>
+      <div style="background:#0d1220;color:#e6e9f0;padding:12px;display:flex;flex-direction:column;gap:10px;border-left:3px solid #55c86a">
+        <div style="display:flex;align-items:baseline;gap:8px"><b style="font:700 18px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#9fe6ad">Dexterity</b><span style="font-size:12px;color:#6fd683">Advantage</span><span style="margin-left:auto;font-size:11px;color:#8b95a8">Rebirth I</span></div>
+        <div style="display:flex;gap:6px;align-items:center"><span class="die">7</span><span class="die keep">16</span><span class="die">11</span><span style="color:#8b95a8;margin-left:4px">+ 6</span></div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;border-top:1px solid #1f2840;padding-top:8px"><span style="font-size:12px;color:#8b95a8">3 × 1d20 + 6 · keep best</span><b style="font:700 30px/1 'Barlow Condensed',sans-serif;color:#d9b25a">22</b></div>
+      </div>
+    </div>
+    <span style="font-size:12px;color:#8b95a8;line-height:1.45">Every d20 is listed; the kept one is gold. Follows the roll mode chosen in Foundry's chat (public, private GM, blind, self).</span>
+  </div>
+
+  <!-- link players -->
+  <div style="position:relative;width:520px;display:flex;gap:16px">
+    <span class="label">3 · Player Settings: Link (GM) and ownership summary</span>
+    <div class="dlg" style="width:250px">
+      <div class="bar">Link players</div>
+      <div class="user" style="border-top:none"><span class="chk on">✓</span><span class="dot" style="background:#55c86a"></span><span style="flex:1">Marina</span><span style="font-size:11px;color:#6fd683">online</span></div>
+      <div class="user"><span class="chk on">✓</span><span class="dot" style="background:#46526f"></span><span style="flex:1">Theo</span><span style="font-size:11px;color:#6b7488">offline</span></div>
+      <div class="user"><span class="chk"></span><span class="dot" style="background:#55c86a"></span><span style="flex:1">Ravi</span><span style="font-size:11px;color:#6fd683">online</span></div>
+      <div class="user"><span class="chk"></span><span class="dot" style="background:#55c86a"></span><span style="flex:1">GM (you)</span><span style="font-size:11px;color:#8b95a8">GM</span></div>
+      <div style="padding:10px 12px;font-size:12px;color:#8b95a8;border-top:1px solid #1a2236">Nobody linked = only the GM can open this character.</div>
+    </div>
+    <div class="dlg" style="width:254px;margin-top:40px">
+      <div class="bar">Change ownership?</div>
+      <div style="padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13px">
+        <div style="display:flex;justify-content:space-between"><span>Marina, Theo</span><b style="color:#6fd683">Owner</b></div>
+        <div style="display:flex;justify-content:space-between"><span>Ravi</span><b style="color:#ff8a8a">None</b></div>
+        <div style="display:flex;justify-content:space-between"><span>Everyone else</span><b style="color:#ff8a8a">None</b></div>
+        <span style="font-size:12px;color:#8b95a8">GMs are not changed.</span>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;padding:10px 12px;border-top:1px solid #1f2840"><span class="btn">Cancel</span><span class="btn go">Apply</span></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1300,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
