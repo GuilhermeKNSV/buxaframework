@@ -1,4 +1,5 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
+import { notices } from "../base/notices.mjs";
 import { deepClone } from "../../core/deep.mjs";
 import { readVersioned } from "../../core/versioned.mjs";
 import { getPath, setPath, coerce, errorsByPath } from "../../core/forms.mjs";
@@ -305,7 +306,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
       if (!this.draftName.trim()) problems.push("name: the item needs a name");
       this.errors = errorsByPath(problems);
       if (problems.length) {
-        env.ui.notifications.warn(env.game.i18n.format("BUXA.Config.FixProblems", { count: problems.length }));
+        notices.warn(env.game.i18n.format("BUXA.Config.FixProblems", { count: problems.length }));
         return this.render({ parts: ["body", "preview"] });
       }
       const rules = { ...this.draft, schemaVersion: ITEM_RULES_VERSION };
@@ -314,7 +315,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
       if (this.draftName !== this.item.name) await gateway.update(this.item, { name: this.draftName });
       drafts.delete(this.item.uuid);
       this.dirty = false;
-      env.ui.notifications.info(env.game.i18n.format("BUXA.Config.Saved", { name: this.draftName }));
+      notices.info(env.game.i18n.format("BUXA.Config.Saved", { name: this.draftName }));
       return this.render({ parts: ["body", "preview"] });
     }
 

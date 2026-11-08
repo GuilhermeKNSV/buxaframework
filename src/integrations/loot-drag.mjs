@@ -10,9 +10,9 @@
  * - on the Items sidebar: becomes a world item and leaves the map (needs permission to create items, GM by default);
  * - anywhere else, or Escape: it slides back.
  *
- * deps: { env, loot, reduced(), hit(clientX, clientY) → record, spriteOf(id) → { box, art, shadow, fit, rec }, rules(), notify, L, F, colorOf(rarity) }
+ * deps: { env, loot, reduced(), hit(clientX, clientY) → record, spriteOf(id) → { box, art, shadow, fit, rec }, rules(), notify, pickupNotice, L, F, colorOf(rarity) }
  */
-export function createLootDrag({ env, loot, reduced, hit, spriteOf, rules, notify, L, F, colorOf }) {
+export function createLootDrag({ env, loot, reduced, hit, spriteOf, rules, notify, pickupNotice, L, F, colorOf }) {
   const doc = env.document;
   let press = null;
   let drag = null;
@@ -253,7 +253,7 @@ export function createLootDrag({ env, loot, reduced, hit, spriteOf, rules, notif
       if (!sheet.app.actor.isOwner) { notify("warn", L("BUXA.Loot.Why.not-allowed")); return goHome(); }
       const res = await loot.pickup({ sceneId: env.canvas.scene.id, actorUuid: sheet.app.actor.uuid, recordId: d.rec.id, expectQuantity: d.rec.quantity, prefer: sheet.prefer });
       if (!res.ok) { notify("warn", why(res)); return goHome(); }
-      notify("info", F("BUXA.Loot.Added", { item: res.quantity > 1 ? `${res.name} ×${res.quantity}` : res.name, actor: res.actorName }));
+      pickupNotice({ actor: sheet.app.actor, name: res.name, quantity: res.quantity, rarity: d.rec.rarity });
       let tile = null;
       for (let i = 0; i < 45 && !tile; i++) {
         tile = sheet.el.querySelector(`.bxf-inv__grid [data-item-id="${res.itemId}"]`);
@@ -294,7 +294,7 @@ export function createLootDrag({ env, loot, reduced, hit, spriteOf, rules, notif
         return undefined;
       }
       pulse(token, colorOf(d.rec.rarity));
-      notify("info", F("BUXA.Loot.Added", { item: res.quantity > 1 ? `${res.name} ×${res.quantity}` : res.name, actor: res.actorName }));
+      pickupNotice({ actor, token, name: res.name, quantity: res.quantity, rarity: d.rec.rarity });
       return undefined;
     }
     if (onBoard(under)) {

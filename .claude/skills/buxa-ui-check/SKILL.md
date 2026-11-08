@@ -39,6 +39,7 @@ zero-width boxes). This check exists so those never reach the owner again.
 - Inventory tab (Complex + Simple, driven drag with rotate): `node tools/preview-inventory.mjs`
 - Loot beams (Foundry's PIXI): `node tools/preview-beams.mjs`
 - Link players dialogs: `node tools/preview-link.mjs`
+- Notices (floating pickups, chips, errors): `node tools/preview-notices.mjs`
 - Then: `npm test` and `npm run check`
 
 ## New UI surface?

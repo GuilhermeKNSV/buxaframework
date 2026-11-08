@@ -13,12 +13,13 @@ import { runTransaction } from "./transactions.mjs";
  * Builds the foundation services from Foundry's globals (passed in as `env`).
  * Called once in `init`; `start()` runs in `ready` when sockets and settings are live.
  */
-export function createRuntime(env) {
+export function createRuntime(env, { notifyError = null } = {}) {
   const { game, foundry, ui } = env;
   let registry;
   const logger = createLogger({
     isDebug: () => registry?.get("debug") === true,
-    notify: (message) => ui.notifications?.error(message)
+    // Buxa's own notices once they are installed (main.mjs), Foundry's before that.
+    notify: (message) => (notifyError ? notifyError(message) : ui.notifications?.error(message))
   });
   registry = createSettingsRegistry({
     settings: game.settings,

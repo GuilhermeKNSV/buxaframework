@@ -147,6 +147,10 @@
       "DragGhost": {
         "Name": "Lifted item when dragging from Foundry",
         "Hint": "Items dragged from the Items sidebar, compendiums or other sheets show the same lifted, tilting item as in the inventory, and fly into place when dropped on a character's inventory. Turn off to keep Foundry's own drag picture."
+      },
+      "NoticeSeconds": {
+        "Name": "How long Buxa notices stay (seconds)",
+        "Hint": "Pickups float over the token that got them and warnings appear next to the pointer for this long. Errors stay until clicked."
       }
     },
     "SafeMode": {
@@ -751,7 +755,8 @@
         "create-failed": "Could not add the item to the character.",
         "unknown-operation": "The GM is running an older version of the module.",
         "same-actor": "That is already this character's item.",
-        "move-gm": "Only the GM can move items on the map. Drop it on your inventory to pick it up."
+        "move-gm": "Only the GM can move items on the map. Drop it on your inventory to pick it up.",
+        "select-token": "Select a token first"
       },
       "ToWorld": "{item} moved to the Items sidebar."
     }

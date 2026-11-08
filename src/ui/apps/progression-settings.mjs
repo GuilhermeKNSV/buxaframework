@@ -1,4 +1,5 @@
 import { TEMPLATE_ROOT } from "../../data/module.mjs";
+import { notices } from "../base/notices.mjs";
 import { deepClone, deepEqual } from "../../core/deep.mjs";
 import { setPath, coerce, errorsByPath } from "../../core/forms.mjs";
 import { defaultProgressionConfig, normalizeProgressionConfig } from "../../core/progression/config.mjs";
@@ -141,14 +142,14 @@ export function createProgressionSettingsClass({ api }, BuxaAppMixin, { registry
       this.invSaved = deepClone(invN.value);
       this.lootSaved = deepClone(lootN.value);
       const res = await registry.set("progression", value);
-      if (!res.ok) return env.ui.notifications.error(L("BUXA.PS.SaveFailed"));
+      if (!res.ok) return notices.error(L("BUXA.PS.SaveFailed"));
       this.saved = deepClone(value);
       this.draft = deepClone(value);
       for (const actor of actors) {
         await progression.recalc(actor);
         await progression.syncLabels(actor);
       }
-      env.ui.notifications.info(L("BUXA.PS.Saved"));
+      notices.info(L("BUXA.PS.Saved"));
       for (const app of env.foundry.applications.instances.values()) if (app.document?.documentName === "Actor") app.render();
       return this.render({ parts: ["body"] });
     }

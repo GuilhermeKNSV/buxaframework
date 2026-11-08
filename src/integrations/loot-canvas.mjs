@@ -11,9 +11,9 @@ import { createLootDrag } from "./loot-drag.mjs";
  * stand on items from the world's `beamFrom` rarity up; holding right-click shows every beam and the
  * names (×N); names can also be set to show on hover or always. Clicking a name or the item picks it up.
  *
- * deps: { env, loot, inventory, getRules, logger, notify(kind, text) }
+ * deps: { env, loot, inventory, getRules, logger, notify(kind, text), pickupNotice({ actor, token, name, quantity, rarity }) }
  */
-export function createLootCanvas({ env, loot, getRules, logger, notify }) {
+export function createLootCanvas({ env, loot, getRules, logger, notify, pickupNotice }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const reduced = () => env.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
@@ -221,12 +221,12 @@ export function createLootCanvas({ env, loot, getRules, logger, notify }) {
 
   async function pickup(recordId) {
     const actor = myActor();
-    if (!actor) return notify("warn", L("BUXA.Inv.Why.no-token"));
+    if (!actor) return notify("warn", L("BUXA.Loot.Why.select-token"));
     const s = sprites.get(recordId);
     const res = await loot.pickup({ sceneId: env.canvas.scene.id, actorUuid: actor.uuid, recordId, expectQuantity: s?.rec.quantity });
     if (!res.ok) return notify("warn", L(`BUXA.Loot.Why.${res.reason}`) || res.reason);
     hideOverlay();
-    notify("info", F("BUXA.Loot.Added", { item: res.quantity > 1 ? `${res.name} ×${res.quantity}` : res.name, actor: res.actorName }));
+    pickupNotice({ actor, name: res.name, quantity: res.quantity, rarity: s?.rec.rarity });
   }
 
   /** Hit-test a client point against ground items (R57): the artwork square only. */
@@ -302,7 +302,7 @@ export function createLootCanvas({ env, loot, getRules, logger, notify }) {
       if (rec) { e.stopPropagation(); pickup(rec.id); }
     }, true);
     env.addEventListener?.("blur", hideOverlay);
-    createLootDrag({ env, loot, reduced, hit, spriteOf: (id) => sprites.get(id), rules: getRules, notify, L, F, colorOf: (r) => beams.colorOf(r) }).start();
+    createLootDrag({ env, loot, reduced, hit, spriteOf: (id) => sprites.get(id), rules: getRules, notify, pickupNotice, L, F, colorOf: (r) => beams.colorOf(r) }).start();
     // After a reload Foundry draws the scene before the module's "ready", so the first canvasReady is missed.
     if (env.canvas?.ready) sync(false);
   }

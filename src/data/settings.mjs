@@ -34,6 +34,15 @@ export const SETTING_DEFINITIONS = {
     name: "BUXA.Settings.DragGhost.Name",
     hint: "BUXA.Settings.DragGhost.Hint"
   },
+  noticeSeconds: {
+    scope: "client",
+    config: true,
+    type: Number,
+    range: { min: 1, max: 10, step: 1 },
+    default: 3,
+    name: "BUXA.Settings.NoticeSeconds.Name",
+    hint: "BUXA.Settings.NoticeSeconds.Hint"
+  },
   showDiceRanges: {
     scope: "world",
     config: true,

@@ -1,5 +1,6 @@
 // Wiring only: hooks → registration → services. No logic here (ADR 0004).
 import { MODULE_ID } from "./data/module.mjs";
+import { notices } from "./ui/base/notices.mjs";
 import { registerSheets } from "./services/registration.mjs";
 import { createRuntime } from "./services/runtime.mjs";
 import { runSelfTest } from "./services/self-test.mjs";
@@ -31,7 +32,7 @@ let progressionRef;
 let lootCanvas;
 
 Hooks.once("init", () => {
-  runtime = createRuntime(globalThis);
+  runtime = createRuntime(globalThis, { notifyError: (m) => notices.error(m) });
   runtime.init();
   const BuxaAppMixin = createBuxaAppMixin({ lifecycle: runtime.lifecycle, events: runtime.events, tabMemory: createTabMemory() });
   const ItemConfig = createItemConfigClass(foundry.applications, BuxaAppMixin, { gateway: runtime.gateway, env: globalThis });
@@ -114,7 +115,8 @@ Hooks.once("init", () => {
   transfers.register();
   lootCanvas = createLootCanvas({
     env: globalThis, loot, getRules: () => runtime.registry.get("lootRules"), logger: runtime.logger,
-    notify: (kind, text) => ui.notifications[kind]?.(text)
+    notify: notices.notify,
+    pickupNotice: notices.pickup
   });
   const uiState = createUiState({ registry: runtime.registry });
   Hooks.on("deleteActor", (actor) => uiState.forgetActor(actor.uuid));
@@ -141,7 +143,7 @@ Hooks.once("init", () => {
         if (!quantity) return false;
         const folderId = drop.target?.closest?.("[data-folder-id]")?.dataset.folderId ?? null;
         const res = await transfers.toWorld({ actor: sheet.actor, itemId: drop.id, quantity, folderId, user: game.user });
-        if (!res.ok) ui.notifications.warn(game.i18n.localize(`BUXA.Loot.Why.${res.reason}`));
+        if (!res.ok) notices.warn(game.i18n.localize(`BUXA.Loot.Why.${res.reason}`));
         return res.ok;
       },
       // Sheet item → another character's open sheet: given through the GM (R51).
@@ -153,7 +155,7 @@ Hooks.once("init", () => {
         const quantity = item ? await lootCanvas.askQuantity(item) : null;
         if (!quantity) return false;
         const res = await transfers.give({ itemUuid: item.uuid, targetUuid: target.uuid, quantity });
-        if (!res.ok) ui.notifications.warn(game.i18n.localize(`BUXA.Loot.Why.${res.reason}`));
+        if (!res.ok) notices.warn(game.i18n.localize(`BUXA.Loot.Why.${res.reason}`));
         return res.ok;
       }
     }
@@ -200,6 +202,16 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", () => {
+  notices.install(globalThis, {
+    seconds: () => game.settings.get("buxaframework", "noticeSeconds"),
+    // Top centre of the token that got the item: the given one, else a controlled one, else any on this scene.
+    tokenPoint: (actor, token) => {
+      if (!canvas?.ready) return null;
+      const t = token ?? (actor && (canvas.tokens.controlled.find((x) => x.actor === actor) ?? canvas.tokens.placeables.find((x) => x.actor === actor || x.actor?.id === actor.id)));
+      if (!t || t.destroyed) return null;
+      return canvas.clientCoordinatesFromCanvas({ x: t.center.x, y: t.document.y });
+    }
+  });
   runtime.start();
   sceneFx.start();
   tokenBars.start();

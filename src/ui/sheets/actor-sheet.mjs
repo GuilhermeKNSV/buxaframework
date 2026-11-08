@@ -1,4 +1,5 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
+import { notices } from "../base/notices.mjs";
 import { buildActorSheetContext, attributeBreakdown, rollMenu } from "./actor-sheet-context.mjs";
 import { openPopover } from "../base/popover.mjs";
 import { makeSortable } from "../base/sortable.mjs";
@@ -139,7 +140,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
     }
 
     #explain(res) {
-      if (res && res.ok === false && res.reason) env.ui.notifications.warn(L(`BUXA.Sheet.Why.${res.reason}`));
+      if (res && res.ok === false && res.reason) notices.warn(L(`BUXA.Sheet.Why.${res.reason}`));
     }
 
     static async #spend(_e, el) {
@@ -163,7 +164,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         onClick: (_b, close) => close(),
         onSubmit: async (form, close) => {
           const amount = Number(form.amount.value);
-          if (!Number.isInteger(amount) || amount <= 0) return env.ui.notifications.warn(L("BUXA.Sheet.Why.bad-amount"));
+          if (!Number.isInteger(amount) || amount <= 0) return notices.warn(L("BUXA.Sheet.Why.bad-amount"));
           const res = await progression.spend(this.actor, { pool, target: id, amount });
           if (res.ok) close();
           else this.#explain(res);
@@ -334,7 +335,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       ].filter(Boolean);
       const sameLinks = [...linked].sort().join() === [...picked].sort().join();
       if (!summary.owners.length && !summary.removed.length && sameLinks) {
-        env.ui.notifications.info(L("BUXA.Sheet.LinkUnchanged"));
+        notices.info(L("BUXA.Sheet.LinkUnchanged"));
         return;
       }
       const ok = await DialogV2.confirm({
@@ -344,7 +345,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       });
       if (!ok) return;
       const res = await gateway.update(actor, { ownership, flags: { [MODULE_ID]: { linkedUsers: picked } } }, { context: { action: "link-players" } });
-      if (res.ok) env.ui.notifications.info(picked.length ? F("BUXA.Sheet.Linked", { names: names(picked), actor: actor.name }) : F("BUXA.Sheet.Unlinked", { actor: actor.name }));
+      if (res.ok) notices.info(picked.length ? F("BUXA.Sheet.Linked", { names: names(picked), actor: actor.name }) : F("BUXA.Sheet.Unlinked", { actor: actor.name }));
     }
 
     /**

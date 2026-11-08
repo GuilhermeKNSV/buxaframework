@@ -1,4 +1,5 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
+import { notices } from "../base/notices.mjs";
 import { prepareItemSheetContext } from "./item-sheet-context.mjs";
 import { createActorSheetClass } from "./actor-sheet.mjs";
 import { createInventoryTab } from "./inventory-tab.mjs";
@@ -44,7 +45,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
     }
 
     #explain(res) {
-      if (!res.ok && res.reason) env.ui.notifications.warn(env.game.i18n.localize(`BUXA.Item.Why.${res.reason}`));
+      if (!res.ok && res.reason) notices.warn(env.game.i18n.localize(`BUXA.Item.Why.${res.reason}`));
     }
 
     static async #use() {

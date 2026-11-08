@@ -1,4 +1,5 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
+import { notices } from "../base/notices.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { footprint, cellsFree, normalizeShape } from "../../core/inventory/geometry.mjs";
 import { slotFree } from "../../core/inventory/board.mjs";
@@ -17,7 +18,7 @@ export function createInventoryTab({ inventory, itemUse, transfers, env, outside
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const render = (path, data) => env.foundry.applications.handlebars.renderTemplate(`${T}/${path}.hbs`, data);
-  const warn = (reason) => reason && env.ui.notifications.warn(L(`BUXA.Inv.Why.${reason}`));
+  const warn = (reason) => reason && notices.warn(L(`BUXA.Inv.Why.${reason}`));
 
   function context(actor) {
     return buildInventoryContext(inventory.board(actor), { editable: actor.isOwner, localize: L, format: F });
