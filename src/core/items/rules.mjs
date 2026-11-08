@@ -175,3 +175,9 @@ function listCheck(list, name, max, err, each) {
     each(entry, f);
   });
 }
+
+/** Rules from an item flag, or null when absent, unversioned or damaged (ADR 0001). */
+export function readItemRules(flag) {
+  if (!isPlainObject(flag) || flag.schemaVersion !== ITEM_RULES_VERSION) return null;
+  return validateItemRules(flag).length ? null : flag;
+}

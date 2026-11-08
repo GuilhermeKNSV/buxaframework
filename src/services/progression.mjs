@@ -1,0 +1,208 @@
+import { MODULE_ID } from "../data/module.mjs";
+import { readItemRules } from "../core/items/rules.mjs";
+import { readLedger, levelOf, availableOf, awardsOf, spentOf, POOLS, addAward } from "../core/progression/ledger.mjs";
+import { spendPoints, refundPoints, changeLevel, claimRebirth, recalculate } from "../core/progression/actions.mjs";
+import { attributeState, proficiencyState } from "../core/progression/stats.mjs";
+import { resourceState, editResource as editResourceMath, levelResourceChange, LINK_PATHS } from "../core/progression/resources.mjs";
+import { getPath } from "../core/forms.mjs";
+
+/**
+ * Progression on actors (ADR 0007, spec progression). All writes go through the gateway:
+ * the ledger flag is revision-checked and retried once on a stale read; the dnd5e ability
+ * values and resource paths are a one-way projection written after it (R2, I7).
+ *
+ * deps: { gateway, getConfig() → normalized progression config, getUser() → { isGM },
+ *         now() → ms, events?, logger }
+ */
+export function createProgression({ gateway, getConfig, getUser, now = () => Date.now(), events, logger }) {
+  const ledgerOf = (actor) => readLedger(actor._source?.flags?.[MODULE_ID]?.progression).ledger;
+
+  /** Active item increases on an actor, keyed by "kind:id" (value field only). */
+  function bonusIndex(actor) {
+    const index = new Map();
+    for (const item of actor.items ?? []) {
+      const rules = readItemRules(item._source?.flags?.[MODULE_ID]?.item);
+      const quantity = item._source?.system?.quantity ?? 1;
+      if (!rules || !(quantity > 0)) continue;
+      const equipped = item._source?.system?.equipped === true;
+      for (const inc of rules.increases) {
+        if (inc.activation === "equipped" && !equipped) continue;
+        if (inc.target.field && inc.target.field !== "value") continue;
+        const key = `${inc.target.kind}:${inc.target.key}`;
+        if (!index.has(key)) index.set(key, []);
+        index.get(key).push({ inc, item });
+      }
+    }
+    return {
+      bonusFor: (kind, id) => (index.get(`${kind}:${id}`) ?? []).map((e) => e.inc),
+      sourcesFor: (id) => (index.get(`attribute:${id}`) ?? [])
+        .filter((e) => e.inc.mode === "flat" && e.inc.value > 0)
+        .map((e) => ({ uuid: e.item.uuid, name: e.item.name, amount: e.inc.value }))
+    };
+  }
+
+  function storedResource(actor, res) {
+    if (res.link === "buxa") return actor._source?.flags?.[MODULE_ID]?.resources?.[res.id];
+    const p = LINK_PATHS[res.link];
+    return { value: getPath(actor._source, p.value), max: getPath(actor._source, p.max) };
+  }
+
+  /** Everything the sheet needs, derived; nothing here writes. */
+  function state(actor) {
+    const cfg = getConfig();
+    const ledger = ledgerOf(actor);
+    const { bonusFor } = bonusIndex(actor);
+    const attributes = {};
+    for (const a of cfg.attributes) attributes[a.id] = attributeState(cfg, a, ledger, bonusFor("attribute", a.id));
+    const proficiencies = cfg.proficiencies.entries.filter((p) => p.enabled)
+      .map((p) => proficiencyState(cfg, p, ledger, attributes, bonusFor("proficiency", p.id)));
+    const resources = cfg.resources.map((r) => resourceState(r, storedResource(actor, r), bonusFor("resource", r.id)));
+    const pools = {};
+    for (const pool of POOLS) pools[pool] = { awards: awardsOf(ledger, cfg, pool), spent: spentOf(ledger, pool), available: availableOf(ledger, cfg, pool) };
+    return { cfg, ledger, level: levelOf(ledger, cfg), attributes, proficiencies, resources, pools };
+  }
+
+  /** Write a new ledger computed from the current one; one retry when someone else wrote first. */
+  async function commit(actor, compute, action) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const current = ledgerOf(actor);
+      const result = compute(current);
+      if (!result.ok) return result;
+      const res = await gateway.updateFlag(actor, "progression", () => result.ledger, {
+        expectedRev: actor._source?.flags?.[MODULE_ID]?.progression?.rev ?? 0,
+        context: { action }
+      });
+      if (res.ok) {
+        await project(actor);
+        events?.emit?.("progression:changed", { actor, action, result });
+        return result;
+      }
+      if (res.reason !== "stale") return { ok: false, reason: "write-failed" };
+    }
+    return { ok: false, reason: "busy" };
+  }
+
+  /** dnd5e ability values follow invested points; never read back (R2, I7). */
+  async function project(actor) {
+    const cfg = getConfig();
+    const st = state(actor);
+    const abilities = {};
+    for (const a of cfg.attributes) {
+      const v = st.attributes[a.id].projection;
+      abilities[a.ability] = { value: Math.max(abilities[a.ability]?.value ?? 0, v) };
+    }
+    return gateway.update(actor, { system: { abilities } }, { context: { action: "progression-projection" } });
+  }
+
+  const ctx = () => ({ isGM: getUser()?.isGM === true });
+
+  async function spend(actor, { pool, target, amount }) {
+    const cfg = getConfig();
+    const { bonusFor } = bonusIndex(actor);
+    return commit(actor, (l) => spendPoints(cfg, l, { pool, target, amount, at: now() }, bonusFor), "progression-spend");
+  }
+
+  async function refund(actor, { pool, target, amount }) {
+    const cfg = getConfig();
+    const { bonusFor } = bonusIndex(actor);
+    return commit(actor, (l) => refundPoints(cfg, l, { pool, target, amount }, ctx(), bonusFor), "progression-refund");
+  }
+
+  function canChangeLevel(actor) {
+    const cfg = getConfig();
+    return ctx().isGM || (cfg.level.permission === "owner" && actor.isOwner === true);
+  }
+
+  /** Preview a level change without writing (level-down dialog, R14). */
+  function previewLevel(actor, level, prefer = []) {
+    const cfg = getConfig();
+    const { bonusFor } = bonusIndex(actor);
+    return changeLevel(cfg, ledgerOf(actor), level, { prefer }, bonusFor);
+  }
+
+  async function setLevel(actor, level, prefer = []) {
+    if (!canChangeLevel(actor)) return { ok: false, reason: "not-allowed" };
+    const cfg = getConfig();
+    const { bonusFor } = bonusIndex(actor);
+    const res = await commit(actor, (l) => changeLevel(cfg, l, level, { prefer }, bonusFor), "progression-level");
+    if (res.ok) await applyResourceGrowth(actor, res.from, res.to);
+    return res;
+  }
+
+  async function applyResourceGrowth(actor, from, to) {
+    const cfg = getConfig();
+    const changes = {};
+    for (const r of cfg.resources) {
+      const ch = levelResourceChange(r, storedResource(actor, r), from, to);
+      if (!ch) continue;
+      if (r.link === "buxa") {
+        await gateway.updateFlag(actor, "resources", (cur) => ({ ...(cur ?? {}), [r.id]: { max: ch.max, value: ch.value } }), { context: { action: "progression-resource" } });
+      } else {
+        const p = LINK_PATHS[r.link];
+        setNested(changes, p.max, ch.max);
+        setNested(changes, p.value, ch.value);
+      }
+    }
+    if (Object.keys(changes).length) await gateway.update(actor, changes, { context: { action: "progression-resource" } });
+  }
+
+  async function rebirth(actor, attrId) {
+    const cfg = getConfig();
+    const { bonusFor, sourcesFor } = bonusIndex(actor);
+    return commit(actor, (l) => claimRebirth(cfg, l, attrId, { at: now() }, bonusFor, sourcesFor), "progression-rebirth");
+  }
+
+  /** After item or config changes: refund shortfalls, revoke unsupported rebirths (R28, answer 17). */
+  async function recalc(actor) {
+    const cfg = getConfig();
+    const { bonusFor } = bonusIndex(actor);
+    const preview = recalculate(cfg, ledgerOf(actor), bonusFor);
+    if (!preview.changed) return { ok: true, changed: false };
+    return commit(actor, (l) => ({ ok: true, ...recalculate(cfg, l, bonusFor) }), "progression-recalc");
+  }
+
+  async function award(actor, { pool, amount, note }) {
+    if (!ctx().isGM) return { ok: false, reason: "not-allowed" };
+    if (!Number.isInteger(amount) || amount === 0) return { ok: false, reason: "bad-amount" };
+    const cfg = getConfig();
+    const { bonusFor } = bonusIndex(actor);
+    return commit(actor, (l) => ({ ok: true, ...recalculate(cfg, addAward(l, { pool, amount, note, at: now() }), bonusFor) }), "progression-award");
+  }
+
+  async function editResource(actor, id, field, value) {
+    const cfg = getConfig();
+    const res = cfg.resources.find((r) => r.id === id);
+    if (!res) return { ok: false, reason: "unknown-target" };
+    const { bonusFor } = bonusIndex(actor);
+    const ch = editResourceMath(res, storedResource(actor, res), bonusFor("resource", id), { field, value });
+    if (!ch) return { ok: true, changed: false };
+    if (res.link === "buxa") {
+      return gateway.updateFlag(actor, "resources", (cur) => ({ ...(cur ?? {}), [id]: { ...storedResource(actor, res), ...ch } }), { context: { action: "resource-edit" } });
+    }
+    const p = LINK_PATHS[res.link];
+    const changes = {};
+    if ("max" in ch) setNested(changes, p.max, ch.max);
+    if ("value" in ch) setNested(changes, p.value, ch.value);
+    return gateway.update(actor, changes, { context: { action: "resource-edit" } });
+  }
+
+  /** Copy Buxa resource names into dnd5e resource labels (R57). */
+  function syncLabels(actor) {
+    const changes = {};
+    for (const r of getConfig().resources) {
+      const p = LINK_PATHS[r.link];
+      if (p?.label) setNested(changes, p.label, r.label);
+    }
+    return gateway.update(actor, changes, { context: { action: "resource-labels" } });
+  }
+
+  if (!logger) throw new Error("progression service needs a logger");
+  return { state, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
+}
+
+function setNested(obj, path, value) {
+  const keys = path.split(".");
+  let o = obj;
+  for (const k of keys.slice(0, -1)) o = o[k] ??= {};
+  o[keys.at(-1)] = value;
+}

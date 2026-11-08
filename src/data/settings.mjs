@@ -3,6 +3,8 @@
  * normalized on read; `normalize` returns { value, errors } and never throws.
  * Labels are i18n keys. Domain configs (progression, inventory, …) are added by their milestones.
  */
+import { PROGRESSION_CONFIG_VERSION, defaultProgressionConfig, normalizeProgressionConfig } from "../core/progression/config.mjs";
+
 export const JOURNAL_LIMIT = 50;
 
 export const SETTING_DEFINITIONS = {
@@ -29,6 +31,14 @@ export const SETTING_DEFINITIONS = {
     default: true,
     name: "BUXA.Settings.ShowDiceRanges.Name",
     hint: "BUXA.Settings.ShowDiceRanges.Hint"
+  },
+  progression: {
+    scope: "world",
+    config: false,
+    type: Object,
+    versions: [PROGRESSION_CONFIG_VERSION],
+    default: defaultProgressionConfig,
+    normalize: normalizeProgressionConfig
   },
   journal: {
     scope: "world",

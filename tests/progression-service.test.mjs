@@ -1,0 +1,76 @@
+import { describe, it, expect } from "vitest";
+import { createWriteGateway } from "../src/services/write-gateway.mjs";
+import { createProgression } from "../src/services/progression.mjs";
+import { defaultProgressionConfig } from "../src/core/progression/config.mjs";
+import { ITEM_RULES_VERSION, defaultItemRules } from "../src/core/items/rules.mjs";
+import { makeDoc, silentLogger, ForcedDeletion } from "./stubs.mjs";
+
+const M = "buxaframework";
+function setup({ isGM = false, items = [], level } = {}) {
+  const cfg = defaultProgressionConfig();
+  cfg.attributePoints = { ...cfg.attributePoints, enabled: true, starting: 10, grant: 2, every: 1 };
+  const wis = cfg.attributes.find((a) => a.id === "wis");
+  wis.rebirth = { ...wis.rebirth, enabled: true, maxPoints: 10 };
+  cfg.resources[1].levelUp = { maxGain: 2, maxEvery: 1, restore: "full", restoreAmount: 0, restoreEvery: 1 };
+  const logger = silentLogger();
+  const gateway = createWriteGateway({ moduleId: M, deleteOperator: () => new ForcedDeletion(), logger });
+  const actor = makeDoc({ system: { abilities: { str: { value: 10 } }, attributes: { hp: { value: 10, max: 10 } }, resources: { primary: { value: 2, max: 5 } } } });
+  actor.items = items;
+  actor.isOwner = true;
+  const events = [];
+  const svc = createProgression({ gateway, getConfig: () => cfg, getUser: () => ({ isGM }), now: () => 1, events: { emit: (...a) => events.push(a) }, logger });
+  return { cfg, actor, svc, events, level };
+}
+const gauntlet = (equipped) => ({
+  uuid: "Actor.test.Item.g", name: "Gauntlet",
+  _source: { system: { quantity: 1, equipped }, flags: { [M]: { item: { ...defaultItemRules(), schemaVersion: ITEM_RULES_VERSION,
+    increases: [{ id: "i1", target: { kind: "attribute", key: "wis", field: "value" }, mode: "flat", value: 3, activation: "equipped", discovery: "revealed" }] } } } }
+});
+
+describe("progression service", () => {
+  it("spending writes the ledger and projects the dnd5e ability (R2)", async () => {
+    const { actor, svc, events } = setup();
+    const r = await svc.spend(actor, { pool: "attribute", target: "str", amount: 4 });
+    expect(r.ok).toBe(true);
+    expect(actor._source.flags[M].progression.spends).toHaveLength(1);
+    expect(actor._source.system.abilities.str.value).toBe(4);
+    expect(svc.state(actor).pools.attribute.available).toBe(6);
+    expect(events[0][0]).toBe("progression:changed");
+  });
+  it("a refused spend writes nothing", async () => {
+    const { actor, svc } = setup();
+    expect((await svc.spend(actor, { pool: "attribute", target: "str", amount: 50 })).reason).toBe("not-enough-points");
+    expect(actor.writes).toHaveLength(0);
+  });
+  it("players cannot change the level when permission is GM only; GM level up grows resources", async () => {
+    const p = setup();
+    expect((await p.svc.setLevel(p.actor, 3)).reason).toBe("not-allowed");
+    const g = setup({ isGM: true });
+    const r = await g.svc.setLevel(g.actor, 3);
+    expect(r.ok).toBe(true);
+    expect(g.actor._source.system.resources.primary).toEqual({ value: 9, max: 9 });
+  });
+  it("removing the item that enabled a rebirth revokes it on recalc (R28)", async () => {
+    const item = gauntlet(true);
+    const { actor, svc } = setup({ items: [item] });
+    await svc.spend(actor, { pool: "attribute", target: "wis", amount: 7 });
+    const reb = await svc.rebirth(actor, "wis");
+    expect(reb).toMatchObject({ ok: true, borrowed: 3 });
+    item._source.system.equipped = false;
+    const r = await svc.recalc(actor);
+    expect(r.revoked).toEqual([{ attribute: "wis", count: 1 }]);
+    expect(svc.state(actor).attributes.wis.claimed).toBe(0);
+  });
+  it("typed max on a linked resource writes the dnd5e path; same value writes nothing (R59)", async () => {
+    const { actor, svc } = setup();
+    await svc.editResource(actor, "mp", "max", 8);
+    expect(actor._source.system.resources.primary).toEqual({ value: 8, max: 8 });
+    const before = actor.writes.length;
+    await svc.editResource(actor, "mp", "max", 8);
+    expect(actor.writes.length).toBe(before);
+  });
+  it("only the GM can award points", async () => {
+    const { actor, svc } = setup();
+    expect((await svc.award(actor, { pool: "attribute", amount: 5 })).reason).toBe("not-allowed");
+  });
+});

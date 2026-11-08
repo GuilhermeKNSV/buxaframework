@@ -11,6 +11,7 @@ import { createSheetClasses } from "./ui/sheets/sheet-classes.mjs";
 import { createKitPreviewClass } from "./ui/apps/kit-preview.mjs";
 import { createItemConfigClass } from "./ui/apps/item-config.mjs";
 import { createItemUse } from "./services/item-use.mjs";
+import { createProgression } from "./services/progression.mjs";
 
 let runtime;
 
@@ -41,6 +42,19 @@ Hooks.once("init", () => {
       return created;
     }
   });
+  const progression = createProgression({
+    gateway: runtime.gateway,
+    getConfig: () => runtime.registry.get("progression"),
+    getUser: () => game.user,
+    events: runtime.events,
+    logger: runtime.logger
+  });
+  // Item changes on an actor can remove the bonus a rebirth relied on (R28). Only the client that made the change writes.
+  for (const hook of ["createItem", "updateItem", "deleteItem"]) {
+    Hooks.on(hook, (item, ...rest) => {
+      if (rest.at(-1) === game.user.id && item.parent?.documentName === "Actor") progression.recalc(item.parent);
+    });
+  }
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, { openItemConfig: (item) => ItemConfig.open(item), itemUse });
   const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);
   registerSheets({
@@ -56,6 +70,7 @@ Hooks.once("init", () => {
     secrecySpike: createSecrecySpike(globalThis),
     openKit: () => new KitPreview().render({ force: true }),
     dev: createDevTools(globalThis),
+    progression,
     get runtime() { return runtime; }
   };
 });
