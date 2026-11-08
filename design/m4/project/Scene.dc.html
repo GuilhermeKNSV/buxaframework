@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loot on the scene</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.map{position:relative;width:380px;height:560px;overflow:hidden;background:#2a2f22;background-image:linear-gradient(rgba(0,0,0,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.22) 1px,transparent 1px);background-size:60px 60px;border:1px solid #46526f}
+.tok{position:absolute;width:60px;height:60px;border-radius:50%;background:#2a3450;border:3px solid #e6e9f0;box-sizing:border-box}
+.loot{position:absolute;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.loot svg{width:34px;height:34px;fill:none;stroke-width:1.8}
+.shadow{position:absolute;left:4px;right:4px;bottom:-4px;height:10px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent)}
+.beam{position:absolute;left:50%;bottom:6px;width:18px;height:120px;transform:translateX(-50%);background:linear-gradient(0deg,color-mix(in srgb,var(--c) 70%,transparent),transparent);filter:blur(2px);opacity:.75}
+.plate{position:absolute;left:50%;top:-30px;transform:translateX(-50%);white-space:nowrap;padding:3px 8px;background:rgba(5,7,12,.55);font:600 13px Barlow,sans-serif;color:var(--c);text-shadow:0 1px 2px #000}
+.cap{font:600 12px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#c3cad8}
+.note{font-size:12px;color:#c3cad8;line-height:1.45;width:380px}
+.toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#10151f;border:1px solid #55c86a;font:500 13px Barlow,sans-serif;color:#e6e9f0;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+</style>
+</helmet>
+<div style="width:1280px;height:760px;box-sizing:border-box;padding:40px;display:flex;gap:40px;font-family:Barlow,sans-serif">
+
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <span class="cap">1 · Resting on the ground</span>
+    <div class="map">
+      <div class="tok" style="left:60px;top:420px"></div>
+      <div class="loot" style="left:200px;top:200px"><span class="shadow"></span><svg viewBox="0 0 24 24" stroke="#c8d0dc"><path d="M14 3l6 6-3 3-6-6zM11 6L4 13l3 3 7-7M7 16l-3 5"/></svg></div>
+      <div class="loot" style="left:270px;top:280px"><span class="shadow"></span><svg viewBox="0 0 24 24" stroke="#c8d0dc"><path d="M10 3h4M11 3v5l-4 7a4 4 0 004 6h2a4 4 0 004-6l-4-7V3"/></svg></div>
+      <div class="loot" style="left:130px;top:120px"><span class="shadow"></span><svg viewBox="0 0 24 24" stroke="#c8d0dc"><path d="M6 9l3-5h6l3 5-6 11z M6 9h12"/></svg></div>
+    </div>
+    <span class="note">Just the item art with a soft contact shadow. No neon, no labels: the map stays clean.</span>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <span class="cap">2 · Right-click held: what is here</span>
+    <div class="map">
+      <div class="tok" style="left:60px;top:420px"></div>
+      <div class="loot" style="left:200px;top:200px;--c:#df4e56"><span class="beam"></span><span class="shadow"></span><svg viewBox="0 0 24 24" stroke="#df4e56"><path d="M14 3l6 6-3 3-6-6zM11 6L4 13l3 3 7-7M7 16l-3 5"/></svg><span class="plate">Ember Cleaver</span></div>
+      <div class="loot" style="left:270px;top:280px;--c:#55c86a"><span class="beam"></span><span class="shadow"></span><svg viewBox="0 0 24 24" stroke="#55c86a"><path d="M10 3h4M11 3v5l-4 7a4 4 0 004 6h2a4 4 0 004-6l-4-7V3"/></svg><span class="plate">Healing Potion ×3</span></div>
+      <div class="loot" style="left:130px;top:120px;--c:#f2ca43"><span class="beam"></span><span class="shadow"></span><svg viewBox="0 0 24 24" stroke="#f2ca43"><path d="M6 9l3-5h6l3 5-6 11z M6 9h12"/></svg><span class="plate">Sunstone</span></div>
+    </div>
+    <span class="note">Hold right-click on the map: a thin rarity-coloured beam and the name (×N for stacks) appear over each item you can see. Click a name to pick it up.</span>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <span class="cap">3 · Picking up and dropping</span>
+    <div class="map">
+      <div class="tok" style="left:60px;top:420px"></div>
+      <div style="position:absolute;left:-60px;top:310px;width:280px;height:280px;border-radius:50%;border:2px dashed rgba(217,178,90,.8);background:rgba(217,178,90,.06)"></div>
+      <div class="loot" style="left:150px;top:350px;opacity:.85;outline:2px solid #6fd683;outline-offset:4px"><svg viewBox="0 0 24 24" stroke="#4d98f0"><circle cx="12" cy="14" r="6"/><path d="M9 6l3-3 3 3"/></svg></div>
+      <div class="loot" style="left:270px;top:180px;opacity:.9;outline:2px solid #ff6b6b;outline-offset:4px"><svg viewBox="0 0 24 24" stroke="#9a68e8"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg></div>
+      <span style="position:absolute;left:226px;top:236px;font:600 12px Barlow,sans-serif;color:#ff8a8a;background:rgba(5,7,12,.7);padding:2px 6px">Too far from your token</span>
+      <div class="toast"><span style="color:#6fd683">✓</span>Healing Potion ×3 added to Aria Vel</div>
+    </div>
+    <span class="note">Dragging from the sheet shows how far you may drop (dashed circle, GM free). Green = drops here, red = refused with the reason. Picking up plays a short "collected" fade and confirms where it went.</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

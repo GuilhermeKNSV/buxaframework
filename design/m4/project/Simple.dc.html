@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inventory Simple</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.win{width:1000px;height:780px;background:#0d1220;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;color:#e6e9f0;font-family:Barlow,sans-serif;position:relative}
+.bar{height:30px;display:flex;align-items:center;padding:0 10px 0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tabs{display:flex;border-bottom:1px solid #1f2840;padding:0 18px}
+.tab{height:36px;padding:0 16px;display:flex;align-items:center;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8;position:relative}
+.tab.on{color:#f2f4f8}.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#d9b25a}
+.cap{font:600 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}
+.tool{height:28px;padding:0 10px;display:flex;align-items:center;gap:6px;border:1px solid #2a3450;background:#141b2d;font:600 12px Barlow,sans-serif;color:#c3cad8}
+.slots{display:grid;grid-template-columns:repeat(10,52px);gap:6px}
+.s{width:52px;height:52px;box-sizing:border-box;background:#07090f;border:1px solid #1a2236;position:relative;display:flex;align-items:center;justify-content:center}
+.s.f{border-color:var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),color-mix(in srgb,var(--c) 6%,transparent) 70%)}
+.s svg{width:60%;height:60%;fill:none;stroke:var(--c);stroke-width:1.6}
+.qty{position:absolute;right:3px;bottom:2px;font:700 12px 'Barlow Condensed',sans-serif;color:#f2f4f8;text-shadow:0 1px 2px #000}
+.menu{position:absolute;width:250px;background:#10151f;border:1px solid #46526f;box-shadow:0 14px 30px rgba(0,0,0,.6);display:flex;flex-direction:column}
+.mi{display:flex;flex-direction:column;gap:1px;padding:8px 12px;border-top:1px solid #1a2236}
+.mi:first-child{border-top:none}
+.mi b{font:600 13px Barlow,sans-serif}
+.mi span{font-size:11px;color:#8b95a8}
+.mi.off b{color:#6b7488}
+.mi.danger b{color:#ff8a8a}
+.pop{position:absolute;background:#10151f;border:1px solid #46526f;box-shadow:0 14px 30px rgba(0,0,0,.6);padding:12px;display:flex;flex-direction:column;gap:8px;color:#e6e9f0}
+.btn{height:30px;padding:0 14px;display:flex;align-items:center;border:1px solid #2a3450;background:#141b2d;font:600 12px Barlow,sans-serif;color:#e6e9f0}
+.btn.go{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.step{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid #2a3450;background:#141b2d}
+.num{height:30px;min-width:60px;display:flex;align-items:center;justify-content:center;background:#07090f;border:1px solid #d9b25a;font:700 18px 'Barlow Condensed',sans-serif}
+.label{font:600 11px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#c3cad8}
+</style>
+</helmet>
+<div style="width:1080px;height:860px;box-sizing:border-box;padding:40px;font-family:Barlow,sans-serif">
+<div class="win">
+  <div class="bar"><span style="flex:1">Aria Vel</span><span style="color:#8b95a8">✕</span></div>
+  <div class="tabs" style="margin-top:8px"><span class="tab">Basic</span><span class="tab">Stats</span><span class="tab on">Inventory</span></div>
+  <div style="flex:1;min-height:0;padding:16px 18px;display:flex;flex-direction:column;gap:14px;position:relative">
+    <div style="display:flex;align-items:center;gap:14px">
+      <span class="cap" style="flex:1">Inventory · Simple</span>
+      <span style="font:600 13px Barlow,sans-serif;color:#c3cad8"><b style="font:700 16px 'Barlow Condensed',sans-serif;color:#f2f4f8">9</b> / 50 slots</span>
+      <span class="tool">Sort ▾</span>
+    </div>
+    <div class="slots">
+      <div class="s f" style="--c:#4d98f0"><svg viewBox="0 0 24 24"><path d="M12 2v14M9 16h6M12 16v5M10 21h4"/></svg></div>
+      <div class="s f" style="--c:#9a68e8"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg></div>
+      <div class="s f" style="--c:#55c86a;outline:2px solid #d9b25a;outline-offset:1px"><svg viewBox="0 0 24 24"><path d="M10 3h4M11 3v5l-4 7a4 4 0 004 6h2a4 4 0 004-6l-4-7V3"/></svg><span class="qty">×8</span></div>
+      <div class="s f" style="--c:#f2ca43"><svg viewBox="0 0 24 24"><path d="M6 9l3-5h6l3 5-6 11z M6 9h12"/></svg></div>
+      <div class="s f" style="--c:#9098a6"><svg viewBox="0 0 24 24"><path d="M4 20L20 4M14 4h6v6M4 14v6h6"/></svg><span class="qty">×24</span></div>
+      <div class="s f" style="--c:#4d98f0"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="6"/><path d="M9 6l3-3 3 3"/></svg></div>
+      <div class="s f" style="--c:#df4e56"><svg viewBox="0 0 24 24"><path d="M14 3l6 6-3 3-6-6zM11 6L4 13l3 3 7-7M7 16l-3 5"/></svg></div>
+      <div class="s f" style="--c:#55c86a"><svg viewBox="0 0 24 24"><path d="M5 7h14l-2 13H7z M9 7V4h6v3"/></svg></div>
+      <div class="s f" style="--c:#9098a6"><svg viewBox="0 0 24 24"><path d="M6 20h12M8 20V9l4-5 4 5v11"/></svg></div>
+      <div class="s"></div>
+      <div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div>
+      <div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div><div class="s"></div>
+    </div>
+    <div style="font-size:12px;color:#8b95a8">Each item or stack takes one slot. Drag onto another slot to swap, onto the same item to merge.</div>
+
+    <!-- context menu on the potions -->
+    <span class="label" style="position:absolute;left:150px;top:150px">Right-click</span>
+    <div class="menu" style="left:150px;top:170px">
+      <div class="mi"><b>Use</b><span>Healing Potion · 2d4+2</span></div>
+      <div class="mi"><b>Split stack…</b><span>8 in this stack</span></div>
+      <div class="mi"><b>Drop on the scene…</b><span>Near your token</span></div>
+      <div class="mi"><b>Open sheet</b><span>Same as double-click</span></div>
+      <div class="mi off"><b>Recharge</b><span>Full: 1 / 1 charge</span></div>
+      <div class="mi danger"><b>Delete…</b><span>Asks first</span></div>
+    </div>
+
+    <!-- split popover -->
+    <span class="label" style="position:absolute;left:440px;top:150px">Split stack</span>
+    <div class="pop" style="left:440px;top:170px;width:240px">
+      <b style="font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase">Healing Potion · split</b>
+      <div style="display:flex;gap:6px;align-items:center"><span class="step">−</span><span class="num">4</span><span class="step">+</span><span style="font-size:12px;color:#8b95a8;margin-left:6px">of 8</span></div>
+      <span style="font-size:12px;color:#8b95a8">The new stack goes to the first free slot.</span>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><span class="btn">Cancel</span><span class="btn go">Split</span></div>
+    </div>
+
+    <!-- quantity dialog for drops -->
+    <span class="label" style="position:absolute;left:720px;top:150px">Dropping a stack</span>
+    <div class="pop" style="left:720px;top:170px;width:230px">
+      <b style="font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase">How many to drop?</b>
+      <span style="font-size:12px;color:#8b95a8">Available 24</span>
+      <div style="display:flex;gap:6px;align-items:center"><span class="step">−</span><span class="num">24</span><span class="step">+</span></div>
+      <span style="font-size:12px;color:#8b95a8">Enter drops · Esc cancels · skipped for a single item</span>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><span class="btn">Cancel</span><span class="btn go">Drop</span></div>
+    </div>
+
+    <!-- refusal toast -->
+    <div style="position:absolute;left:150px;bottom:24px;display:flex;align-items:center;gap:10px;padding:10px 14px;background:#10151f;border:1px solid #d98a3a;box-shadow:0 10px 24px rgba(0,0,0,.5)">
+      <span style="width:20px;height:20px;display:flex;align-items:center;justify-content:center;background:#d98a3a;color:#1a0f04;font:700 13px Barlow,sans-serif">!</span>
+      <span style="font-size:13px">No room: the item stays where it was.</span>
+    </div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1080,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
