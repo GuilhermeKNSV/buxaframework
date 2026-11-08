@@ -44,3 +44,13 @@ describe("player sheet context", () => {
     expect(b.rows.map((r) => r.label)).toEqual(["BUXA.Sheet.Invested", "Ring", "BUXA.Sheet.Modifier"]);
   });
 });
+
+import { linkedOwnership } from "../src/core/ownership.mjs";
+describe("linking players (sheets R47)", () => {
+  it("linked players own it, everyone else and the default lose access, GMs untouched", () => {
+    const users = [{ id: "m", name: "Marina" }, { id: "r", name: "Ravi" }, { id: "g", name: "GM", isGM: true }];
+    const { ownership, summary } = linkedOwnership(users, ["m"], { default: 2, r: 3, g: 3 });
+    expect(ownership).toEqual({ default: 0, m: 3, r: 0, g: 3 });
+    expect(summary).toEqual({ owners: ["Marina"], removed: ["Ravi"] });
+  });
+});

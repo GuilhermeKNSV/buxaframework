@@ -1,5 +1,16 @@
 # Needs from owner (living checklist)
 
+## Open — verify M3 in Foundry (restart Foundry once: version changed to 2.0.0-m3a; then F5)
+- [ ] Settings → Configure Settings → Buxa Framework → **Player Sheet settings** (GM): turn on Attribute points (e.g. starting 20, gain 2 every 1 level). Turn on rebirth for one attribute (Rebirths section, points per cycle 10). Add a header field "Race". Save.
+- [ ] Open a character with the Buxa sheet (Sheet → choose "Buxa Character Sheet" if needed). Type in Race; change the name; type HP current/max.
+- [ ] Press + on an attribute (one point); click the value and add several points at once; press −. Points banner updates, a small "+N" floats briefly.
+- [ ] Fill the rebirth attribute to its cycle: + becomes ↑ and the row says "Ready to rebirth"; rebirth it from the row button → confirm dialog → the effect plays over the token (if the token is on the scene).
+- [ ] Level + (GM): level-up effect over the token, on every connected client. Level −: preview dialog lists what gets refunded.
+- [ ] Click an attribute name: roll menu → Advantage → a chat card lists every d20 with the kept one in gold. Try a private GM roll mode in chat.
+- [ ] ☰ on a row opens the breakdown; lock icon stops dragging; drag a row by ⋮⋮ to reorder; ‹ opens a row.
+- [ ] Sheet header ⋮ → "Link players" (GM): pick a player, confirm the ownership summary.
+- [ ] Any red console errors mentioning buxaframework.
+
 ## Done — second-pass decisions E1-E7 accepted by owner 2026-11-08
 - [x] E1 Hotbar orbs may be set to None (empty)? Accepted: yes. (hotbar-hud R40)
 - [x] E2 Hovering a hotbar slot shows the full item tooltip? Accepted: yes. (hotbar-hud R43)

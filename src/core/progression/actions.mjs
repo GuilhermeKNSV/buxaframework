@@ -92,5 +92,5 @@ export function claimRebirth(cfg, ledger, attrId, { at = 0 } = {}, bonusFor = no
   const need = borrowedForClaim(st, attr.rebirth.maxPoints);
   const borrowed = need > 0 ? sourcesFor(attrId).map((s) => ({ ...s })) : [];
   if (need > 0 && !borrowed.length) borrowed.push({ uuid: null, name: "bonus", amount: need });
-  return { ok: true, ledger: addClaim(ledger, attrId, { at, borrowed }), borrowed: need, tier: st.claimed + 1 };
+  return { ok: true, ledger: addClaim(ledger, attrId, { at, borrowed }), borrowed: need, tier: st.claimed + 1, attribute: attrId };
 }

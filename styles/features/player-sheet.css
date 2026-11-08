@@ -154,6 +154,11 @@
   .bxf .bxf-dlg__tiers span[style] { padding: 3px 8px; border: 1px solid var(--c); color: var(--c); font: 700 12px/1 var(--bxf-font-sans); letter-spacing: 0.08em; }
   .bxf .bxf-dlg__tiers .is-next { background: color-mix(in srgb, var(--c) 14%, transparent); }
 
+  .bxf .bxf-dlg__user { display: flex; align-items: center; gap: 10px; min-height: 36px; border-top: 1px solid var(--bxf-line); }
+  .bxf .bxf-dlg__user small { margin-left: auto; color: var(--bxf-ink-muted); }
+  .bxf .bxf-dlg__dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--bxf-line-strong); }
+  .bxf .bxf-dlg__dot.is-on { background: var(--bxf-valid); }
+
   /* Chat roll card */
   .bxf.bxf-roll { display: flex; flex-direction: column; gap: 10px; padding: 12px; background: var(--bxf-surface-0); border-left: 3px solid var(--c); color: var(--bxf-ink); }
   .bxf.bxf-roll header { display: flex; align-items: baseline; gap: 8px; }

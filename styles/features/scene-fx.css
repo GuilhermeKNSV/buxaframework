@@ -1,0 +1,24 @@
+/* Level-up and rebirth over tokens (M3) — approved design: design/m3/project/Fx.dc.html */
+@layer bxf.features {
+  .bxf.bxf-scenefx { position: fixed; z-index: 60; width: 0; height: 0; pointer-events: none; --size: 100px; }
+  .bxf .bxf-scenefx__ring { position: absolute; left: calc(var(--size) * -0.8); top: calc(var(--size) * -0.8); width: calc(var(--size) * 1.6); height: calc(var(--size) * 1.6); border-radius: 50%; border: 3px solid var(--bxf-accent); animation: bxf-fx-ring 1.6s ease-out infinite; }
+  .bxf .bxf-scenefx__ring.is-late { border-width: 1.5px; animation-delay: 0.5s; }
+  .bxf .bxf-scenefx__text { position: absolute; left: 0; top: calc(var(--size) * -1.2); transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; text-shadow: 0 2px 6px black; white-space: nowrap; }
+  .bxf .bxf-scenefx__cap { font: 700 14px/1 var(--bxf-font-display); letter-spacing: 0.2em; text-transform: uppercase; color: var(--bxf-accent); }
+  .bxf .bxf-scenefx__num { font: 700 64px/1 var(--bxf-font-display); color: var(--bxf-accent); animation: bxf-fx-pop 1.6s ease-in-out; }
+  .bxf .bxf-scenefx__sigil { position: absolute; left: calc(var(--size) * -1.4); top: calc(var(--size) * -1.4); width: calc(var(--size) * 2.8); height: calc(var(--size) * 2.8); fill: none; stroke: var(--c); stroke-width: 2; animation: bxf-fx-spin 14s linear infinite, bxf-fx-in 0.6s ease-out; filter: drop-shadow(0 0 10px var(--c)); }
+  .bxf .bxf-scenefx__sigil .is-dash { stroke-dasharray: 4 8; stroke-width: 1; }
+  .bxf .bxf-scenefx__text.is-top { top: calc(var(--size) * -1.7); }
+  .bxf .bxf-scenefx__title { font: 700 40px/1 var(--bxf-font-display); letter-spacing: 0.24em; text-transform: uppercase; color: var(--bxf-text-strong); text-shadow: 0 0 12px var(--c), 0 2px 6px black; }
+  .bxf .bxf-scenefx__name { font: 600 18px/1 var(--bxf-font-display); letter-spacing: 0.3em; text-transform: uppercase; color: var(--c); }
+  .bxf.bxf-scenefx { animation: bxf-fx-life 2.5s ease-out forwards; }
+  .bxf.bxf-scenefx--rebirth { animation-duration: 3s; }
+  .bxf.bxf-scenefx.is-reduced { animation: bxf-fade 1.2s forwards; }
+  .bxf.bxf-scenefx.is-reduced :is(.bxf-scenefx__ring, .bxf-scenefx__sigil) { display: none; }
+  .bxf.bxf-scenefx.is-reduced .bxf-scenefx__num { animation: none; }
+  @keyframes bxf-fx-ring { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(1.6); opacity: 0; } }
+  @keyframes bxf-fx-pop { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.15); } }
+  @keyframes bxf-fx-spin { to { rotate: 360deg; } }
+  @keyframes bxf-fx-in { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+  @keyframes bxf-fx-life { 0% { opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+}

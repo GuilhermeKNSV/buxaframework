@@ -1,0 +1,6 @@
+<div class="bxf-dlg">
+  {{#each users}}
+  <label class="bxf-dlg__user"><span class="bxf-switch"><input type="checkbox" name="link" value="{{id}}" {{#if linked}}checked{{/if}}><span></span></span><span class="bxf-dlg__dot{{#if active}} is-on{{/if}}"></span><span>{{name}}</span><small>{{#if active}}{{localize "BUXA.Sheet.Online"}}{{else}}{{localize "BUXA.Sheet.Offline"}}{{/if}}</small></label>
+  {{/each}}
+  <p class="bxf-dlg__muted">{{localize "BUXA.Sheet.NobodyLinked"}}</p>
+</div>

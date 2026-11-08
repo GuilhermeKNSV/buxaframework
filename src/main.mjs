@@ -14,8 +14,10 @@ import { createItemUse } from "./services/item-use.mjs";
 import { createProgression } from "./services/progression.mjs";
 import { createUiState } from "./services/ui-state.mjs";
 import { createProgressionSettingsClass } from "./ui/apps/progression-settings.mjs";
+import { createProgressionFx } from "./integrations/progression-fx.mjs";
 
 let runtime;
+let sceneFx;
 
 Hooks.once("init", () => {
   runtime = createRuntime(globalThis);
@@ -51,6 +53,7 @@ Hooks.once("init", () => {
     events: runtime.events,
     logger: runtime.logger
   });
+  sceneFx = createProgressionFx({ env: globalThis, events: runtime.events, lifecycle: runtime.lifecycle, getConfig: () => runtime.registry.get("progression"), logger: runtime.logger });
   const uiState = createUiState({ registry: runtime.registry });
   Hooks.on("deleteActor", (actor) => uiState.forgetActor(actor.uuid));
   // Item changes on an actor can remove the bonus a rebirth relied on (R28). Only the client that made the change writes.
@@ -83,8 +86,12 @@ Hooks.once("init", () => {
     dev: createDevTools(globalThis),
     progression,
     openPlayerSheetSettings: () => ProgressionSettings.open(),
+    previewFx: (actor, type) => game.user.isGM && sceneFx.preview(actor, type),
     get runtime() { return runtime; }
   };
 });
 
-Hooks.once("ready", () => runtime.start());
+Hooks.once("ready", () => {
+  runtime.start();
+  sceneFx.start();
+});

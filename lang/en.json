@@ -75,7 +75,17 @@
         "write-failed": "Could not save. Try again.",
         "busy": "Someone else changed this character at the same time. Try again."
       },
-      "InvestedShort": "Invested"
+      "InvestedShort": "Invested",
+      "LinkPlayers": "Link players",
+      "Next": "Next",
+      "Online": "online",
+      "Offline": "offline",
+      "NobodyLinked": "Nobody linked = only the GM can open this character.",
+      "BecomeOwner": "{names}: become Owner.",
+      "LoseAccess": "{names}: lose access (None).",
+      "GMsUnchanged": "Everyone else gets None. GMs are not changed.",
+      "ChangeOwnership": "Change ownership?",
+      "Apply": "Apply"
     },
     "Settings": {
       "Debug": {
@@ -554,6 +564,10 @@
       "MenuLabel": "Player Sheet settings",
       "MenuName": "Buxa Player Sheet",
       "MenuHint": "Fields, resources, level, attributes, proficiencies, rebirths and effects of the Buxa player sheet."
+    },
+    "Fx": {
+      "Level": "Level",
+      "Rebirth": "Rebirth"
     }
   }
 }
