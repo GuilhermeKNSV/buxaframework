@@ -35,7 +35,10 @@ export function createProgressionFx({ env, events, lifecycle, getConfig, logger 
     const key = `${token.id}:${ev.type}`;
     const existing = live.get(key);
     if (existing && ev.type === "level") {
-      existing.el.querySelector(".bxf-scenefx__num").textContent = String(ev.value);
+      countUp(existing.el.querySelector(".bxf-scenefx__num"), Number(existing.el.querySelector(".bxf-scenefx__num").textContent) || ev.value - 1, ev.value);
+      existing.el.classList.remove("is-bump");
+      void existing.el.offsetWidth;
+      existing.el.classList.add("is-bump");
       existing.extend();
       return;
     }
@@ -44,12 +47,11 @@ export function createProgressionFx({ env, events, lifecycle, getConfig, logger 
     el.className = `bxf bxf-scenefx bxf-scenefx--${ev.type}${reduced() ? " is-reduced" : ""}`;
     el.style.setProperty("--c", `var(--bxf-rarity-${ev.rarity})`);
     el.setAttribute("aria-hidden", "true");
-    el.innerHTML = ev.type === "level"
-      ? `<div class="bxf-scenefx__ring"></div><div class="bxf-scenefx__ring is-late"></div><div class="bxf-scenefx__text"><span class="bxf-scenefx__cap">${L("BUXA.Fx.Level")}</span><b class="bxf-scenefx__num">${ev.value}</b></div>`
-      : `<svg class="bxf-scenefx__sigil" viewBox="0 0 280 280"><circle cx="140" cy="140" r="128"></circle><circle class="is-dash" cx="140" cy="140" r="112"></circle><polygon points="140,24 240,198 40,198"></polygon><polygon points="140,256 40,82 240,82"></polygon></svg><div class="bxf-scenefx__text is-top"><b class="bxf-scenefx__title">${L("BUXA.Fx.Rebirth")}</b><span class="bxf-scenefx__name"></span></div>`;
+    el.innerHTML = fxMarkup(ev, L);
     if (ev.type === "rebirth") el.querySelector(".bxf-scenefx__name").textContent = ev.name;
     env.document.body.append(el);
     place(el, token);
+    if (ev.type === "level") countUp(el.querySelector(".bxf-scenefx__num"), Number.isInteger(ev.from) ? ev.from : ev.value - 1, ev.value);
 
     const duration = reduced() ? 1200 : ev.type === "level" ? 2500 : 3000;
     let until = env.performance.now() + duration;
@@ -70,6 +72,21 @@ export function createProgressionFx({ env, events, lifecycle, getConfig, logger 
     live.set(key, { el, stop, extend: () => { until = env.performance.now() + duration; } });
     scope.add(stop);
     scope.frame(follow);
+  }
+
+  /** The level number counts up in place (R40). */
+  function countUp(node, from, to) {
+    if (!node) return;
+    if (reduced() || to - from > 20 || to <= from) { node.textContent = String(to); return; }
+    const start = env.performance.now();
+    const span = 500;
+    const tick = () => {
+      const t = Math.min(1, (env.performance.now() - start) / span);
+      node.textContent = String(Math.round(from + (to - from) * t));
+      if (t < 1) scope.frame(tick);
+    };
+    node.textContent = String(from);
+    scope.frame(tick);
   }
 
   function play(ev) {
@@ -117,4 +134,18 @@ export function createProgressionFx({ env, events, lifecycle, getConfig, logger 
   }
 
   return { start, play, preview };
+}
+
+const SPARKS = Array.from({ length: 12 }, (_, i) => `<i class="bxf-scenefx__spark" style="--i:${i}"></i>`).join("");
+const CROWN = '<svg class="bxf-scenefx__crown" viewBox="0 0 24 16" aria-hidden="true"><path d="M2 14 L4 4 L9 9 L12 2 L15 9 L20 4 L22 14 Z"></path></svg>';
+
+/** Overlay markup (exported for the preview tool). Text comes from localize; the attribute name is set as text by the caller. */
+export function fxMarkup(ev, L) {
+  const field = `<div class="bxf-scenefx__field"><span class="bxf-scenefx__glow"></span><span class="bxf-scenefx__seal"></span><span class="bxf-scenefx__ring"></span><span class="bxf-scenefx__ring is-late"></span>${SPARKS}</div>`;
+  if (ev.type === "level") {
+    return `${field}<div class="bxf-scenefx__badge"><span class="bxf-scenefx__corner is-tl"></span><span class="bxf-scenefx__corner is-tr"></span><span class="bxf-scenefx__corner is-bl"></span><span class="bxf-scenefx__corner is-br"></span>`
+      + `<div class="bxf-scenefx__badge-top">${CROWN}<span class="bxf-scenefx__cap">${L("BUXA.Fx.Level")}</span></div><b class="bxf-scenefx__num">${ev.value}</b></div>`;
+  }
+  return `${field}<svg class="bxf-scenefx__sigil" viewBox="0 0 280 280"><circle cx="140" cy="140" r="128"></circle><circle class="is-dash" cx="140" cy="140" r="112"></circle><polygon points="140,24 240,198 40,198"></polygon><polygon points="140,256 40,82 240,82"></polygon></svg>`
+    + `<div class="bxf-scenefx__text is-top"><b class="bxf-scenefx__title">${L("BUXA.Fx.Rebirth")}</b><span class="bxf-scenefx__name"></span></div>`;
 }

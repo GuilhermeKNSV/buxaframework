@@ -46,7 +46,7 @@ export function defaultProgressionConfig() {
     general: { tabLabel: "Basic", numberDisplay: "truncate", actorTypes: [], svgIcons: true },
     fields: [{ id: "name", label: "Name", width: 12, locked: true }],
     level: { enabled: true, label: "Level", startingLevel: 1, permission: "gm" },
-    attributePoints: pointsDefaults(false, "Attribute pts"),
+    attributePoints: { ...pointsDefaults(true, "Attribute pts"), starting: 10, grant: 2 },
     attributes: ABILITIES.map((a) => newAttribute(a, ABILITY_LABELS[a], a)),
     collapse: true,
     proficiencies: { enabled: false, label: "Proficiencies", mode: "attribute", points: pointsDefaults(true, "Proficiency pts"), entries: [] },

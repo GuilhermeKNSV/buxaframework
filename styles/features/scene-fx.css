@@ -1,24 +1,77 @@
-/* Level-up and rebirth over tokens (M3) — approved design: design/m3/project/Fx.dc.html */
+/* Level-up and rebirth over tokens (M3) — approved design: design/m3/project/Fx.dc.html, enriched after owner feedback. */
 @layer bxf.features {
-  .bxf.bxf-scenefx { position: fixed; z-index: 60; width: 0; height: 0; pointer-events: none; --size: 100px; }
-  .bxf .bxf-scenefx__ring { position: absolute; left: calc(var(--size) * -0.8); top: calc(var(--size) * -0.8); width: calc(var(--size) * 1.6); height: calc(var(--size) * 1.6); border-radius: 50%; border: 3px solid var(--bxf-accent); animation: bxf-fx-ring 1.6s ease-out infinite; }
-  .bxf .bxf-scenefx__ring.is-late { border-width: 1.5px; animation-delay: 0.5s; }
-  .bxf .bxf-scenefx__text { position: absolute; left: 0; top: calc(var(--size) * -1.2); transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; text-shadow: 0 2px 6px black; white-space: nowrap; }
-  .bxf .bxf-scenefx__cap { font: 700 14px/1 var(--bxf-font-display); letter-spacing: 0.2em; text-transform: uppercase; color: var(--bxf-accent); }
-  .bxf .bxf-scenefx__num { font: 700 64px/1 var(--bxf-font-display); color: var(--bxf-accent); animation: bxf-fx-pop 1.6s ease-in-out; }
-  .bxf .bxf-scenefx__sigil { position: absolute; left: calc(var(--size) * -1.4); top: calc(var(--size) * -1.4); width: calc(var(--size) * 2.8); height: calc(var(--size) * 2.8); fill: none; stroke: var(--c); stroke-width: 2; animation: bxf-fx-spin 14s linear infinite, bxf-fx-in 0.6s ease-out; filter: drop-shadow(0 0 10px var(--c)); }
+  .bxf.bxf-scenefx { position: fixed; z-index: 60; width: 0; height: 0; pointer-events: none; --size: 100px; --c: var(--bxf-accent); }
+  .bxf.bxf-scenefx--level { --c: var(--bxf-accent); }
+  .bxf .bxf-scenefx__field { position: absolute; left: 0; top: 0; }
+  .bxf .bxf-scenefx__glow {
+    position: absolute; left: calc(var(--size) * -1); top: calc(var(--size) * -1); width: calc(var(--size) * 2); height: calc(var(--size) * 2); border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--c) 55%, transparent) 0%, color-mix(in srgb, var(--c) 18%, transparent) 45%, transparent 70%);
+    animation: bxf-fx-glow 2.4s ease-out forwards;
+  }
+  .bxf .bxf-scenefx__seal {
+    position: absolute; left: calc(var(--size) * -0.72); top: calc(var(--size) * -0.72); width: calc(var(--size) * 1.44); height: calc(var(--size) * 1.44); border-radius: 50%;
+    border: 2px dashed color-mix(in srgb, var(--c) 80%, white);
+    box-shadow: 0 0 14px var(--c), inset 0 0 14px color-mix(in srgb, var(--c) 50%, transparent);
+    animation: bxf-fx-spin 6s linear infinite, bxf-fx-in 0.5s ease-out;
+  }
+  .bxf .bxf-scenefx__ring {
+    position: absolute; left: calc(var(--size) * -0.6); top: calc(var(--size) * -0.6); width: calc(var(--size) * 1.2); height: calc(var(--size) * 1.2); border-radius: 50%;
+    border: 3px solid var(--c); box-shadow: 0 0 18px var(--c); opacity: 0;
+    animation: bxf-fx-ring 1.4s cubic-bezier(.2, .7, .3, 1) 2;
+  }
+  .bxf .bxf-scenefx__ring.is-late { border-width: 1.5px; animation-delay: 0.35s; }
+  .bxf .bxf-scenefx__spark {
+    position: absolute; left: -2px; top: -9px; width: 4px; height: 18px; opacity: 0; border-radius: 2px;
+    background: linear-gradient(180deg, white, var(--c)); box-shadow: 0 0 10px var(--c);
+    animation: bxf-fx-spark 1.3s ease-out calc(var(--i) * 40ms) forwards;
+  }
+  .bxf .bxf-scenefx__badge {
+    position: absolute; left: 0; top: calc(var(--size) * -0.75 - 52px); transform: translate(-50%, -50%);
+    min-width: 96px; padding: 8px 18px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    background: linear-gradient(180deg, rgba(20, 16, 6, 0.92), rgba(8, 10, 18, 0.92));
+    border: 1px solid color-mix(in srgb, var(--c) 70%, transparent);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 24px color-mix(in srgb, var(--c) 45%, transparent), inset 0 1px 0 color-mix(in srgb, var(--c) 40%, transparent);
+    animation: bxf-fx-badge 0.55s cubic-bezier(.2, 1.4, .4, 1) both;
+  }
+  .bxf .bxf-scenefx__corner { position: absolute; width: 10px; height: 10px; border: 2px solid var(--c); }
+  .bxf .bxf-scenefx__corner.is-tl { left: -4px; top: -4px; border-right: none; border-bottom: none; }
+  .bxf .bxf-scenefx__corner.is-tr { right: -4px; top: -4px; border-left: none; border-bottom: none; }
+  .bxf .bxf-scenefx__corner.is-bl { left: -4px; bottom: -4px; border-right: none; border-top: none; }
+  .bxf .bxf-scenefx__corner.is-br { right: -4px; bottom: -4px; border-left: none; border-top: none; }
+  .bxf .bxf-scenefx__badge-top { display: flex; align-items: center; gap: 6px; }
+  .bxf .bxf-scenefx__crown { width: 18px; height: 12px; fill: var(--c); filter: drop-shadow(0 0 4px var(--c)); }
+  .bxf .bxf-scenefx__cap { font: 700 13px/1 var(--bxf-font-display); letter-spacing: 0.24em; text-transform: uppercase; color: color-mix(in srgb, var(--c) 75%, white); }
+  .bxf .bxf-scenefx__num {
+    font: 700 56px/1 var(--bxf-font-display); font-variant-numeric: tabular-nums; color: transparent;
+    background: linear-gradient(180deg, white, var(--c) 55%, color-mix(in srgb, var(--c) 60%, black)); -webkit-background-clip: text; background-clip: text;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 10px color-mix(in srgb, var(--c) 60%, transparent));
+  }
+  .bxf.bxf-scenefx.is-bump .bxf-scenefx__badge { animation: bxf-fx-bump 0.4s ease-out; }
+  .bxf .bxf-scenefx__sigil {
+    position: absolute; left: calc(var(--size) * -1.4); top: calc(var(--size) * -1.4); width: calc(var(--size) * 2.8); height: calc(var(--size) * 2.8);
+    fill: none; stroke: var(--c); stroke-width: 2; filter: drop-shadow(0 0 10px var(--c));
+    animation: bxf-fx-spin 14s linear infinite, bxf-fx-in 0.6s ease-out;
+  }
   .bxf .bxf-scenefx__sigil .is-dash { stroke-dasharray: 4 8; stroke-width: 1; }
-  .bxf .bxf-scenefx__text.is-top { top: calc(var(--size) * -1.7); }
+  .bxf .bxf-scenefx__text { position: absolute; left: 0; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; white-space: nowrap; }
+  .bxf .bxf-scenefx__text.is-top { top: calc(var(--size) * -1.55 - 20px); animation: bxf-fx-badge 0.6s cubic-bezier(.2, 1.4, .4, 1) both; }
   .bxf .bxf-scenefx__title { font: 700 40px/1 var(--bxf-font-display); letter-spacing: 0.24em; text-transform: uppercase; color: var(--bxf-text-strong); text-shadow: 0 0 12px var(--c), 0 2px 6px black; }
-  .bxf .bxf-scenefx__name { font: 600 18px/1 var(--bxf-font-display); letter-spacing: 0.3em; text-transform: uppercase; color: var(--c); }
+  .bxf .bxf-scenefx__name { font: 600 18px/1 var(--bxf-font-display); letter-spacing: 0.3em; text-transform: uppercase; color: var(--c); text-shadow: 0 2px 6px black; }
   .bxf.bxf-scenefx { animation: bxf-fx-life 2.5s ease-out forwards; }
   .bxf.bxf-scenefx--rebirth { animation-duration: 3s; }
   .bxf.bxf-scenefx.is-reduced { animation: bxf-fade 1.2s forwards; }
-  .bxf.bxf-scenefx.is-reduced :is(.bxf-scenefx__ring, .bxf-scenefx__sigil) { display: none; }
-  .bxf.bxf-scenefx.is-reduced .bxf-scenefx__num { animation: none; }
-  @keyframes bxf-fx-ring { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(1.6); opacity: 0; } }
-  @keyframes bxf-fx-pop { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.15); } }
+  .bxf.bxf-scenefx.is-reduced :is(.bxf-scenefx__ring, .bxf-scenefx__sigil, .bxf-scenefx__spark, .bxf-scenefx__seal) { display: none; }
+  .bxf.bxf-scenefx.is-reduced :is(.bxf-scenefx__badge, .bxf-scenefx__text, .bxf-scenefx__glow) { animation: none; }
+  @keyframes bxf-fx-ring { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(1.9); opacity: 0; } }
+  @keyframes bxf-fx-glow { 0% { transform: scale(0.4); opacity: 0; } 20% { opacity: 1; } 100% { transform: scale(1.1); opacity: 0.35; } }
+  @keyframes bxf-fx-spark {
+    0% { opacity: 0; transform: rotate(calc(var(--i) * 30deg)) translateY(calc(var(--size) * -0.3)); }
+    20% { opacity: 1; }
+    100% { opacity: 0; transform: rotate(calc(var(--i) * 30deg)) translateY(calc(var(--size) * -1.1)) scale(0.4); }
+  }
+  @keyframes bxf-fx-badge { 0% { opacity: 0; translate: 0 14px; scale: 0.7; } 100% { opacity: 1; translate: 0 0; scale: 1; } }
+  @keyframes bxf-fx-bump { 0% { scale: 1; } 40% { scale: 1.12; } 100% { scale: 1; } }
   @keyframes bxf-fx-spin { to { rotate: 360deg; } }
-  @keyframes bxf-fx-in { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
-  @keyframes bxf-fx-life { 0% { opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes bxf-fx-in { from { opacity: 0; scale: 0.7; } to { opacity: 1; scale: 1; } }
+  @keyframes bxf-fx-life { 0% { opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
 }
