@@ -15,14 +15,14 @@
       "y": 0,
       "w": 1080,
       "h": 860,
-      "title": "Inventory — Complex mode, dragging"
+      "title": "Inventory \u2014 Complex mode, dragging"
     },
     "Simple.dc.html": {
       "x": 1160,
       "y": 0,
       "w": 1080,
       "h": 860,
-      "title": "Inventory — Simple mode, menu, split"
+      "title": "Inventory \u2014 Simple mode, menu, split"
     },
     "Scene.dc.html": {
       "x": 0,
@@ -43,7 +43,14 @@
       "y": 1860,
       "w": 1480,
       "h": 860,
-      "title": "Item configuration — Shape & stacking"
+      "title": "Item configuration \u2014 Shape & stacking"
+    },
+    "BeamOptions.dc.html": {
+      "x": 1560,
+      "y": 1860,
+      "w": 1560,
+      "h": 900,
+      "title": "Loot beams \u2014 options A / B / C"
     }
   },
   "order": [
@@ -51,13 +58,14 @@
     "Simple.dc.html",
     "Scene.dc.html",
     "Moves.dc.html",
-    "ShapeConfig.dc.html"
+    "ShapeConfig.dc.html",
+    "BeamOptions.dc.html"
   ],
   "notes": {
     "title": {
       "x": 0,
       "y": -260,
-      "text": "M4 Inventory & Loot — for owner approval",
+      "text": "M4 Inventory & Loot \u2014 for owner approval",
       "kind": "title1",
       "maxW": 2640
     }

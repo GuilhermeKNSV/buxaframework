@@ -92,15 +92,21 @@ export function makeItemDrag(root, o) {
     drag.ghost.classList.remove("is-faded", "is-bad");
   }
 
-  function hover(e) {
+  function hover(e, force = false) {
     const d = drag;
     d.ptr = { x: e.clientX, y: e.clientY };
-    clearHover();
-    d.verdict = null;
     const grid = gridOf();
     const under = doc.elementFromPoint(e.clientX, e.clientY);
-    if (!grid || !under || !root.contains(under)) return;
-    const other = under.closest?.(".bxf-inv__item:not(.is-lifted)");
+    const inside = Boolean(grid && under && root.contains(under));
+    const other = inside ? under.closest?.(".bxf-inv__item:not(.is-lifted)") : null;
+    const cellNow = inside ? pointerCell(grid, e.clientX, e.clientY) : null;
+    // Recompute only when something that matters changed (every pointer move made dragging stutter).
+    const key = inside ? `${other?.dataset.itemId ?? ""}|${cellNow?.join(",") ?? ""}|${d.rot}` : "out";
+    if (!force && key === d.hoverKey) return;
+    d.hoverKey = key;
+    clearHover();
+    d.verdict = null;
+    if (!inside) return;
     if (other && d.model.stackKey && other.dataset.stack === d.model.stackKey) {
       other.classList.add("is-merge");
       d.mergeEl = other;
@@ -108,7 +114,7 @@ export function makeItemDrag(root, o) {
       d.verdict = { ok: true, mergeInto: other.dataset.itemId };
       return;
     }
-    const cell = pointerCell(grid, e.clientX, e.clientY);
+    const cell = cellNow;
     if (!cell) return;
     const complex = grid.dataset.mode === "complex";
     const grab = complex ? rotateCell(d.shape, d.grabBase, d.rot) : [0, 0];
@@ -136,6 +142,27 @@ export function makeItemDrag(root, o) {
     }
   }
 
+  /** Where the ghost's unturned top-left must go so its turned box covers the target footprint exactly. */
+  function landing(d, v) {
+    const g = gridOf().getBoundingClientRect();
+    const c = cellSize();
+    if (!v.target || v.target.slot !== undefined) return { x: g.left + v.cell[0] * c, y: g.top + v.cell[1] * c };
+    const t = (((d.turns % 360) + 360) % 360) * (Math.PI / 180);
+    const cos = Math.round(Math.cos(t));
+    const sin = Math.round(Math.sin(t));
+    const pts = [[0, 0], [d.w, 0], [0, d.h], [d.w, d.h]].map(([x, y]) => {
+      const dx = x - d.offX;
+      const dy = y - d.offY;
+      return [d.offX + dx * cos - dy * sin, d.offY + dx * sin + dy * cos];
+    });
+    return { x: g.left + v.target.x * c - Math.min(...pts.map((p) => p[0])), y: g.top + v.target.y * c - Math.min(...pts.map((p) => p[1])) };
+  }
+
+  /** After a successful write, keep the ghost until the sheet has redrawn the item in its new place (no flash at the old spot). */
+  async function waitForRedraw(d) {
+    for (let i = 0; i < 45 && d.el.isConnected; i++) await new Promise((r) => requestAnimationFrame(r));
+  }
+
   async function fly(x, y, { turn = drag.turns, scale = 1, opacity = 1, ms = 220 } = {}) {
     const d = drag;
     cancelAnimationFrame(d.raf);
@@ -157,6 +184,7 @@ export function makeItemDrag(root, o) {
 
   function finish() {
     const d = drag;
+    if (!d) return;
     drag = null;
     cancelAnimationFrame(d.raf);
     d.ghost.remove();
@@ -165,6 +193,7 @@ export function makeItemDrag(root, o) {
   }
 
   async function goHome(shake) {
+    drag.dropping = true;
     clearHover();
     if (shake && !reduced()) {
       await drag.ghost.animate([{ translate: "0 0" }, { translate: "-9px 0" }, { translate: "9px 0" }, { translate: "-5px 0" }, { translate: "0 0" }], { duration: 240 }).finished.catch(() => {});
@@ -175,27 +204,31 @@ export function makeItemDrag(root, o) {
 
   async function drop(e) {
     const d = drag;
-    hover(e);
+    if (d.dropping) return;
+    d.dropping = true;
+    hover(e, true);
     const v = d.verdict;
     const under = doc.elementFromPoint(e.clientX, e.clientY);
     if (v?.ok && v.mergeInto) {
       const r = d.mergeEl.getBoundingClientRect();
       clearHover();
+      const write = o.onDrop({ id: d.id, mergeInto: v.mergeInto });
       await fly(r.left + r.width / 2 - d.offX, r.top + r.height / 2 - d.offY, { scale: 0.35, opacity: 0 });
-      await o.onDrop({ id: d.id, mergeInto: v.mergeInto });
+      if (await write) await waitForRedraw(d);
       finish();
       return;
     }
     if (v?.ok) {
-      const g = gridOf().getBoundingClientRect();
-      const c = cellSize();
-      // Land so the grabbed cell sits on the cell under the pointer, keeping the grab offset inside it.
-      const x = g.left + v.cell[0] * c + (d.offX % c) - d.offX;
-      const y = g.top + v.cell[1] * c + (d.offY % c) - d.offY;
+      const { x, y } = landing(d, v);
       clearHover();
-      await fly(x, y);
-      await settle();
-      await o.onDrop({ id: d.id, target: v.target });
+      // The write starts now, while the ghost flies and settles, so the item is already there when it lands.
+      const m = d.model;
+      const same = v.target.slot !== undefined ? v.target.slot === m.slot : v.target.x === m.x && v.target.y === m.y && v.target.rot === (m.rot ?? 0);
+      const write = same ? Promise.resolve(false) : o.onDrop({ id: d.id, target: v.target });
+      await fly(x, y, { ms: 180 });
+      const [ok] = await Promise.all([write, settle()]);
+      if (ok) await waitForRedraw(d);
+      else if (!same) return goHome(true);
       finish();
       return;
     }
@@ -226,14 +259,14 @@ export function makeItemDrag(root, o) {
     if (drag) drop(e);
   });
   scope.listen(doc, "keydown", (e) => {
-    if (!drag) return;
+    if (!drag || drag.dropping) return;
     if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); goHome(false); }
     else if ((e.key === "r" || e.key === "R") && gridOf()?.dataset.mode === "complex") {
       e.preventDefault();
       e.stopPropagation();
       drag.rot = (drag.rot + 90) % 360;
       drag.turns += 90;
-      hover({ clientX: drag.ptr.x, clientY: drag.ptr.y });
+      hover({ clientX: drag.ptr.x, clientY: drag.ptr.y }, true);
     }
   }, true);
   scope.listen(root, "dblclick", (e) => {

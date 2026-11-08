@@ -235,3 +235,8 @@ Status: VERIFIED (client/common source).
 - `Hooks.call("dropCanvasData", canvas, data, event)` (client/canvas/board.mjs:2487): data has canvas `x`, `y` already; returning false stops Foundry's own handling (Item drops from the sidebar carry `type: "Item"`, `uuid`).
 - `ActorSheetV2#_onDropItem(event, item)` (client/applications/sheets/actor-sheet.mjs:341): default copies world/compendium items (`game.items.fromCompendium` for packs) and sorts same-actor drops; overriding it routes sidebar drops through our inventory.
 - `foundry.canvas.loadTexture(src)` (client/canvas/loader.mjs:758) loads a texture for sprites.
+
+## M4 follow-up: native item drags (verified 2026-11-08)
+- `foundry.utils.fromUuidSync(uuid)` — `client/utils/helpers.mjs:189`, exposed via `client/client.mjs:160`. Returns the document, or a compendium index entry (has `img`, usually no `flags`).
+- Foundry sets its own drag picture with `event.dataTransfer.setDragImage(...)` in its dragstart handlers (e.g. `client/applications/sidebar/tabs/actor-directory.mjs:94`). A later `setDragImage` in a document-level bubbling `dragstart` listener replaces it; `getData` is readable in `dragstart` (protected only in dragover/drop).
+- Keyboard events are not delivered during a native HTML5 drag (Chromium), so R-to-turn cannot work for drags that start in Foundry's UI.

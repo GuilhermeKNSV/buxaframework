@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loot beam options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.wrap{width:1560px;height:900px;box-sizing:border-box;padding:36px 40px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:18px}
+.row{display:flex;gap:24px}
+.opt{width:480px;display:flex;flex-direction:column;gap:10px}
+.tag{font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:10px}
+.note{font-size:14px;color:#aab2c3;line-height:1.45;min-height:60px}
+.map{position:relative;width:480px;height:600px;overflow:hidden;border:1px solid #46526f;
+  background-color:#2a2c2a;
+  background-image:
+    radial-gradient(ellipse at 30% 20%,rgba(120,150,200,.25),transparent 45%),
+    radial-gradient(circle at 20% 70%,#3a3c38 0 22px,transparent 23px),radial-gradient(circle at 60% 82%,#353733 0 30px,transparent 31px),
+    radial-gradient(circle at 82% 55%,#383a36 0 26px,transparent 27px),radial-gradient(circle at 45% 50%,#33352f 0 34px,transparent 35px),
+    linear-gradient(rgba(0,0,0,.25) 2px,transparent 2px),linear-gradient(90deg,rgba(0,0,0,.25) 2px,transparent 2px);
+  background-size:auto,auto,auto,auto,auto,100px 100px,100px 100px}
+.map::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,transparent 40%,rgba(0,0,0,.55));pointer-events:none}
+.item{position:absolute;width:34px;height:34px;transform:translate(-50%,-50%);z-index:3;filter:drop-shadow(0 3px 3px rgba(0,0,0,.7))}
+.item svg{width:100%;height:100%}
+
+/* A — Pillar: thin white-hot core, coloured glow, ground pool */
+.A .beam{position:absolute;width:44px;height:520px;transform:translate(-50%,-100%);z-index:2;mix-blend-mode:screen;
+  background:
+    linear-gradient(90deg,transparent 46%,rgba(255,255,255,.95) 49%,rgba(255,255,255,.95) 51%,transparent 54%),
+    linear-gradient(90deg,transparent 30%,var(--c) 50%,transparent 70%);
+  -webkit-mask:linear-gradient(0deg,#000 0%,#000 55%,transparent 100%);mask:linear-gradient(0deg,#000 0%,#000 55%,transparent 100%);
+  filter:blur(1.2px);animation:flick 2.4s ease-in-out infinite}
+.A .halo{position:absolute;width:140px;height:600px;transform:translate(-50%,-100%);z-index:1;mix-blend-mode:screen;opacity:.35;
+  background:linear-gradient(90deg,transparent,var(--c) 50%,transparent);-webkit-mask:linear-gradient(0deg,#000,transparent 70%);mask:linear-gradient(0deg,#000,transparent 70%);filter:blur(10px)}
+.A .pool{position:absolute;width:90px;height:34px;transform:translate(-50%,-50%);z-index:1;border-radius:50%;mix-blend-mode:screen;
+  background:radial-gradient(ellipse,var(--c) 0%,transparent 70%);animation:pool 2.4s ease-in-out infinite}
+.A .name{position:absolute;transform:translate(-50%,-100%);z-index:4;white-space:nowrap;font:600 14px Barlow,sans-serif;color:var(--c);text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.8);padding:2px 8px;background:rgba(5,7,12,.55)}
+
+/* B — Shaft: wider soft column, light rising through it, plain coloured text */
+.B .beam{position:absolute;width:30px;height:470px;transform:translate(-50%,-100%);z-index:2;mix-blend-mode:screen;opacity:.85;
+  background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.0) 0 26px,rgba(255,255,255,.22) 26px 30px,rgba(255,255,255,0) 30px 60px),
+    linear-gradient(90deg,transparent,var(--c) 35%,color-mix(in srgb,var(--c) 60%,white) 50%,var(--c) 65%,transparent);
+  background-size:100% 60px,100% 100%;
+  -webkit-mask:linear-gradient(0deg,#000 0%,rgba(0,0,0,.8) 40%,transparent 100%);mask:linear-gradient(0deg,#000 0%,rgba(0,0,0,.8) 40%,transparent 100%);
+  filter:blur(1.5px);animation:rise 1.6s linear infinite;clip-path:polygon(20% 0,80% 0,100% 100%,0 100%)}
+.B .pool{position:absolute;width:60px;height:22px;transform:translate(-50%,-50%);z-index:1;border-radius:50%;mix-blend-mode:screen;background:radial-gradient(ellipse,var(--c),transparent 70%);opacity:.8}
+.B .name{position:absolute;transform:translate(12px,-50%);z-index:4;white-space:nowrap;font:600 14px Barlow,sans-serif;color:var(--c);text-shadow:1px 1px 0 #000}
+
+/* C — Pillar + sparks: A, plus embers rising and a ring on the ground */
+.C .beam{position:absolute;width:40px;height:540px;transform:translate(-50%,-100%);z-index:2;mix-blend-mode:screen;
+  background:linear-gradient(90deg,transparent 45%,#fff 49%,#fff 51%,transparent 55%),linear-gradient(90deg,transparent 25%,var(--c) 50%,transparent 75%);
+  -webkit-mask:linear-gradient(0deg,#000 0%,#000 50%,transparent 100%);mask:linear-gradient(0deg,#000 0%,#000 50%,transparent 100%);filter:blur(1px);animation:flick 2.4s ease-in-out infinite}
+.C .halo{position:absolute;width:120px;height:560px;transform:translate(-50%,-100%);z-index:1;mix-blend-mode:screen;opacity:.3;background:linear-gradient(90deg,transparent,var(--c) 50%,transparent);-webkit-mask:linear-gradient(0deg,#000,transparent 70%);mask:linear-gradient(0deg,#000,transparent 70%);filter:blur(10px)}
+.C .ring{position:absolute;width:70px;height:26px;transform:translate(-50%,-50%);z-index:1;border-radius:50%;border:2px solid var(--c);box-shadow:0 0 12px var(--c),inset 0 0 10px var(--c);animation:ring 2.2s ease-out infinite}
+.C .pool{position:absolute;width:80px;height:30px;transform:translate(-50%,-50%);z-index:1;border-radius:50%;mix-blend-mode:screen;background:radial-gradient(ellipse,var(--c),transparent 70%)}
+.C .spark{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px var(--c),0 0 2px var(--c);z-index:3;animation:spark 2.6s linear infinite}
+.C .name{position:absolute;transform:translate(-50%,-100%);z-index:4;white-space:nowrap;font:600 14px Barlow,sans-serif;color:var(--c);text-shadow:0 1px 2px #000;padding:2px 8px;background:rgba(5,7,12,.55)}
+
+@keyframes flick{0%,100%{opacity:.9}50%{opacity:1}}
+@keyframes pool{0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}}
+@keyframes rise{from{background-position:0 0,0 0}to{background-position:0 -60px,0 0}}
+@keyframes ring{0%{opacity:.9;transform:translate(-50%,-50%) scale(.6)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.8)}}
+@keyframes spark{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}100%{opacity:0;transform:translate(var(--dx,6px),-260px)}}
+.foot{font-size:13px;color:#8b95a8;max-width:1480px;line-height:1.5}
+.foot b{color:#e6e9f0}
+</style>
+</helmet>
+<div class="wrap">
+  <div class="row">
+    <!-- A -->
+    <div class="opt">
+      <div class="tag"><b>A</b>Pillar</div>
+      <div class="note">Tall, thin white-hot core inside a coloured glow, fading upward; a soft pool of light on the ground breathes slowly. Name in a dark chip by the item.</div>
+      <div class="map A">
+        <div class="halo" style="--c:#ff9a2e;left:110px;top:470px"></div><div class="beam" style="--c:#ff9a2e;left:110px;top:470px"></div><div class="pool" style="--c:#ff9a2e;left:110px;top:470px"></div>
+        <div class="item" style="left:110px;top:466px"><svg viewBox="0 0 24 24"><path d="M6 3h12l-2 7H8z" fill="#f2c14e"/><rect x="10" y="10" width="4" height="10" fill="#c58a2b"/></svg></div>
+        <div class="name" style="--c:#ff9a2e;left:110px;top:446px">Ale of the Gods</div>
+        <div class="halo" style="--c:#ff3b3b;left:250px;top:540px"></div><div class="beam" style="--c:#ff3b3b;left:250px;top:540px"></div><div class="pool" style="--c:#ff3b3b;left:250px;top:540px"></div>
+        <div class="item" style="left:250px;top:536px"><svg viewBox="0 0 24 24"><path d="M12 2l3 7-3 13-3-13z" fill="#ff5a5a"/></svg></div>
+        <div class="name" style="--c:#ff5a5a;left:250px;top:516px">Bloodfang</div>
+        <div class="halo" style="--c:#4dff6a;left:380px;top:430px"></div><div class="beam" style="--c:#4dff6a;left:380px;top:430px"></div><div class="pool" style="--c:#4dff6a;left:380px;top:430px"></div>
+        <div class="item" style="left:380px;top:426px"><svg viewBox="0 0 24 24"><path d="M4 14c4-8 12-8 16 0-4 4-12 4-16 0z" fill="#cfd6df"/></svg></div>
+        <div class="name" style="--c:#4dff6a;left:380px;top:406px">Silver Ingot</div>
+      </div>
+    </div>
+    <!-- B -->
+    <div class="opt">
+      <div class="tag"><b>B</b>Shaft</div>
+      <div class="note">Wider, softer column that narrows as it rises, with light drifting up through it. Plain coloured name floating beside the beam, no chip.</div>
+      <div class="map B">
+        <div class="beam" style="--c:#ffd23c;left:110px;top:470px"></div><div class="pool" style="--c:#ffd23c;left:110px;top:470px"></div>
+        <div class="item" style="left:110px;top:466px"><svg viewBox="0 0 24 24"><path d="M6 3h12l-2 7H8z" fill="#f2c14e"/><rect x="10" y="10" width="4" height="10" fill="#c58a2b"/></svg></div>
+        <div class="name" style="--c:#ffd23c;left:110px;top:430px">Ale of the Gods</div>
+        <div class="beam" style="--c:#2ee6c8;left:250px;top:540px"></div><div class="pool" style="--c:#2ee6c8;left:250px;top:540px"></div>
+        <div class="item" style="left:250px;top:536px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="#2a2a2a" stroke-width="3"/></svg></div>
+        <div class="name" style="--c:#2ee6c8;left:250px;top:500px">Abyssal Whip</div>
+        <div class="beam" style="--c:#ff6ad5;left:380px;top:430px"></div><div class="pool" style="--c:#ff6ad5;left:380px;top:430px"></div>
+        <div class="item" style="left:380px;top:426px"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M7 5q8 4 12 12" fill="none" stroke="#b9a07a" stroke-width="2"/></svg></div>
+        <div class="name" style="--c:#ff6ad5;left:380px;top:390px">Twisted Bow</div>
+      </div>
+    </div>
+    <!-- C -->
+    <div class="opt">
+      <div class="tag"><b>C</b>Pillar + sparks</div>
+      <div class="note">Option A plus embers drifting up the beam and a ring rippling out on the ground. The most alive; best kept for the top rarities.</div>
+      <div class="map C">
+        <div class="halo" style="--c:#ff9a2e;left:110px;top:470px"></div><div class="beam" style="--c:#ff9a2e;left:110px;top:470px"></div><div class="pool" style="--c:#ff9a2e;left:110px;top:470px"></div><div class="ring" style="--c:#ff9a2e;left:110px;top:470px"></div>
+        <span class="spark" style="--c:#ff9a2e;left:104px;top:460px"></span><span class="spark" style="--c:#ff9a2e;left:116px;top:470px;animation-delay:.9s;--dx:-8px"></span><span class="spark" style="--c:#ff9a2e;left:110px;top:465px;animation-delay:1.7s"></span>
+        <div class="item" style="left:110px;top:466px"><svg viewBox="0 0 24 24"><path d="M6 3h12l-2 7H8z" fill="#f2c14e"/><rect x="10" y="10" width="4" height="10" fill="#c58a2b"/></svg></div>
+        <div class="name" style="--c:#ff9a2e;left:110px;top:446px">Ale of the Gods</div>
+        <div class="halo" style="--c:#ff3b3b;left:250px;top:540px"></div><div class="beam" style="--c:#ff3b3b;left:250px;top:540px"></div><div class="pool" style="--c:#ff3b3b;left:250px;top:540px"></div><div class="ring" style="--c:#ff3b3b;left:250px;top:540px;animation-delay:.7s"></div>
+        <span class="spark" style="--c:#ff3b3b;left:244px;top:530px;animation-delay:.4s"></span><span class="spark" style="--c:#ff3b3b;left:256px;top:538px;animation-delay:1.3s;--dx:-6px"></span>
+        <div class="item" style="left:250px;top:536px"><svg viewBox="0 0 24 24"><path d="M12 2l3 7-3 13-3-13z" fill="#ff5a5a"/></svg></div>
+        <div class="name" style="--c:#ff5a5a;left:250px;top:516px">Bloodfang</div>
+        <div class="halo" style="--c:#4dff6a;left:380px;top:430px"></div><div class="beam" style="--c:#4dff6a;left:380px;top:430px"></div><div class="pool" style="--c:#4dff6a;left:380px;top:430px"></div><div class="ring" style="--c:#4dff6a;left:380px;top:430px;animation-delay:1.4s"></div>
+        <span class="spark" style="--c:#4dff6a;left:376px;top:422px;animation-delay:.2s"></span><span class="spark" style="--c:#4dff6a;left:386px;top:428px;animation-delay:1.1s;--dx:-5px"></span>
+        <div class="item" style="left:380px;top:426px"><svg viewBox="0 0 24 24"><path d="M4 14c4-8 12-8 16 0-4 4-12 4-16 0z" fill="#cfd6df"/></svg></div>
+        <div class="name" style="--c:#4dff6a;left:380px;top:406px">Silver Ingot</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <b>All options:</b> drawn on the map itself, so beams grow and shrink with zoom and sit under the interface. Colour = rarity. World settings (defaults in brackets): <b>beams always on</b> from a minimum rarity [Rare], below that only while right-click is held; <b>beam height</b> [6 grid squares]; <b>names</b> always / on hover / while right-click is held [while held]; <b>look</b> A / B / C / off. Reduced motion stops the pulse, drift and sparks.
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1560,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

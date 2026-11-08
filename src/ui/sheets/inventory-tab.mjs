@@ -13,7 +13,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Inventory tab behaviour for the player sheet (spec inventory; design m4). Keeps actor-sheet.mjs small.
  * deps: { inventory, itemUse, env, outside: { scene?, directory?, sheet? } (each (sheet, drop) → Promise<boolean>) }
  */
-export function createInventoryTab({ inventory, itemUse, transfers, env, outside = {} }) {
+export function createInventoryTab({ inventory, itemUse, transfers, env, outside = {}, ghost = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const render = (path, data) => env.foundry.applications.handlebars.renderTemplate(`${T}/${path}.hbs`, data);
@@ -34,13 +34,51 @@ export function createInventoryTab({ inventory, itemUse, transfers, env, outside
     return placed || slotFree(board, target.slot, id) ? { ok: true } : { ok: false, reason: "occupied" };
   }
 
+  /** Green/red footprint while something is dragged in from Foundry (same verdict as the drop, R7). */
+  function nativeHover(sheet, event) {
+    const grid = sheet.element.querySelector("[data-bxf-grid]");
+    const foot = grid?.querySelector("[data-bxf-foot]");
+    const cur = ghost?.current();
+    const cell = cur && sheet.actor.isOwner ? cellAt(sheet, event) : null;
+    const key = cell ? `${cur.uuid}|${cell.x},${cell.y}` : "";
+    if (!foot || key === sheet.bxfNativeKey) return;
+    sheet.bxfNativeKey = key;
+    foot.hidden = !cell;
+    foot.replaceChildren();
+    if (!cell) return;
+    const board = inventory.board(sheet.actor);
+    const c = Number(grid.dataset.cell) || 52;
+    const complex = board.mode === "complex";
+    const cells = complex ? footprint(cur.shape, { x: cell.x, y: cell.y, rot: 0 }) : [[cell.x, cell.y]];
+    const ok = complex ? cellsFree(board, cells, null).ok : slotFree(board, cell.y * board.cols + cell.x, null);
+    foot.className = `bxf-inv__foot ${ok ? "is-ok" : "is-near"}`;
+    for (const [x, y] of cells) {
+      const i = env.document.createElement("i");
+      i.style.left = `${x * c}px`;
+      i.style.top = `${y * c}px`;
+      foot.append(i);
+    }
+  }
+
+  function clearNative(sheet) {
+    const foot = sheet.element?.querySelector("[data-bxf-foot]");
+    if (foot) { foot.hidden = true; foot.replaceChildren(); }
+    sheet.bxfNativeKey = "";
+  }
+
   function wire(sheet) {
+    if (ghost) {
+      sheet.bxfScope.listen(sheet.element, "dragover", (e) => nativeHover(sheet, e));
+      sheet.bxfScope.listen(sheet.element, "dragleave", (e) => { if (!sheet.element.contains(e.relatedTarget)) clearNative(sheet); });
+      sheet.bxfScope.listen(env.document, "dragend", () => clearNative(sheet));
+      sheet.bxfScope.listen(sheet.element, "drop", () => clearNative(sheet));
+    }
     makeItemDrag(sheet.element, {
       scope: sheet.bxfScope,
       canDrag: () => sheet.actor.isOwner,
       modelOf: (id) => {
         const it = inventory.board(sheet.actor).placed.find((p) => p.id === id) ?? inventory.itemsOf(sheet.actor).find((i) => i.id === id);
-        return { shape: normalizeShape(it?.shape), rot: it?.rot ?? 0, stackKey: it?.stackKey ?? null };
+        return { shape: normalizeShape(it?.shape), rot: it?.rot ?? 0, x: it?.x, y: it?.y, slot: it?.slot, stackKey: it?.stackKey ?? null };
       },
       check: (id, target) => check(sheet.actor, id, target),
       explain: (reason) => L(`BUXA.Inv.Why.${reason}`),
@@ -124,6 +162,16 @@ export function createInventoryTab({ inventory, itemUse, transfers, env, outside
     });
   }
 
+  /** The new item's tile once the sheet has redrawn (a few frames at most). */
+  async function tileOf(sheet, id) {
+    for (let i = 0; i < 45; i++) {
+      const el = sheet.element?.querySelector(`.bxf-inv__grid [data-item-id="${id}"]`);
+      if (el) return el;
+      await new Promise((r) => requestAnimationFrame(r));
+    }
+    return null;
+  }
+
   /** Cell under a client point on this sheet's grid, if any (drop point preference, R40). */
   function cellAt(sheet, event) {
     const grid = sheet.element.querySelector("[data-bxf-grid]");
@@ -140,17 +188,24 @@ export function createInventoryTab({ inventory, itemUse, transfers, env, outside
    */
   async function dropNative(sheet, event, item) {
     const actor = sheet.actor;
-    if (!actor.isOwner || item.parent?.uuid === actor.uuid) return null;
+    const land = ghost?.claim() ?? (async () => {});
+    if (!actor.isOwner || item.parent?.uuid === actor.uuid) return land(null);
     const prefer = cellAt(sheet, event);
+    const grid = sheet.element.querySelector("[data-bxf-grid]");
+    const c = Number(grid?.dataset.cell) || 52;
+    const cellRect = () => {
+      const r = grid?.getBoundingClientRect();
+      return r && prefer ? { left: r.left + prefer.x * c, top: r.top + prefer.y * c } : null;
+    };
     if (item.parent?.documentName === "Actor") {
       const res = await transfers.give({ itemUuid: item.uuid, targetUuid: actor.uuid, prefer });
       if (!res.ok) warn(res.reason);
-      return null;
+      return land(res.ok ? cellRect() : null);
     }
     const data = item.inCompendium ? env.game.items.fromCompendium(item, { clearFolder: true }) : item.toObject();
     const res = await inventory.receive(actor, data, { prefer });
-    if (!res.ok) warn(res.reason);
-    return null;
+    if (!res.ok) { warn(res.reason); return land(null); }
+    return land(await tileOf(sheet, res.id) ?? cellRect());
   }
 
   return { context, wire, sort, check, canStack, dropNative };

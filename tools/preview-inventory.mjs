@@ -63,7 +63,7 @@ for (const mode of ["complex", "simple"]) {
           modelOf: (id) => ({ shape: JSON.parse(document.querySelector('[data-item-id="'+id+'"]').dataset.shape), rot: 0, stackKey: document.querySelector('[data-item-id="'+id+'"]').dataset.stack || null }),
           check: (id, t) => (t.x >= 6 && t.y >= 1 ? { ok: true } : { ok: false, reason: 'occupied' }),
           explain: () => 'Something is already there',
-          onDrop: async (d) => { window.dropped = d; return true; }, onDropOutside: async () => false, onOpen() {}, onMenu() {} });` });
+          onDrop: async (d) => { window.dropped = d; setTimeout(() => document.querySelector('[data-item-id="'+d.id+'"]')?.remove(), 650); return true; }, onDropOutside: async () => false, onOpen() {}, onMenu() {} });` });
       const box = await page.locator('[data-item-id="shield"]').boundingBox();
       const x0 = box.x + 20, y0 = box.y + 20;
       await page.mouse.move(x0, y0);
@@ -75,7 +75,19 @@ for (const mode of ["complex", "simple"]) {
       await page.waitForTimeout(250);
       await page.screenshot({ path: `${root}design/previews/inventory-drag-rotated.png` });
       await page.mouse.up();
-      await page.waitForTimeout(700);
+      await page.waitForTimeout(560);
+      // The settled ghost must cover the target footprint exactly (rotated landing).
+      const fit = await page.evaluate(() => {
+        const g = document.querySelector(".bxf-inv-ghost")?.getBoundingClientRect();
+        const grid = document.querySelector("[data-bxf-grid]").getBoundingClientRect();
+        const c = Number(document.querySelector("[data-bxf-grid]").dataset.cell) || 52;
+        const t = window.dropped?.target;
+        return g && t ? { dx: Math.round(g.left - (grid.left + t.x * c)), dy: Math.round(g.top - (grid.top + t.y * c)) } : null;
+      });
+      console.log("landing offset:", JSON.stringify(fit));
+      if (!fit || Math.abs(fit.dx) > 2 || Math.abs(fit.dy) > 2) { failures += 1; console.log("   - rotated landing is off target"); }
+      await page.screenshot({ path: `${root}design/previews/inventory-drag-landed.png` });
+      await page.waitForTimeout(900);
       const dropped = await page.evaluate(() => window.dropped);
       const left = await page.evaluate(() => document.querySelectorAll(".bxf-inv-ghost").length);
       console.log("drop:", JSON.stringify(dropped), "ghosts left:", left);

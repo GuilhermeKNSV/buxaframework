@@ -26,6 +26,14 @@ export const SETTING_DEFINITIONS = {
     name: "BUXA.Settings.FrameItemImages.Name",
     hint: "BUXA.Settings.FrameItemImages.Hint"
   },
+  dragGhost: {
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true,
+    name: "BUXA.Settings.DragGhost.Name",
+    hint: "BUXA.Settings.DragGhost.Hint"
+  },
   showDiceRanges: {
     scope: "world",
     config: true,

@@ -2,6 +2,10 @@ import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { prepareItemSheetContext } from "./item-sheet-context.mjs";
 import { createActorSheetClass } from "./actor-sheet.mjs";
 import { createInventoryTab } from "./inventory-tab.mjs";
+import { createNativeGhost } from "../base/native-ghost.mjs";
+import { normalizeShape, sizeOf } from "../../core/inventory/geometry.mjs";
+import { rarityColorVar } from "../../core/rarity.mjs";
+import { readItemRules } from "../../core/items/rules.mjs";
 import { readVersioned } from "../../core/versioned.mjs";
 import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mjs";
 
@@ -111,7 +115,19 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
     }
   }
 
-  const invTab = inventory ? createInventoryTab({ inventory, itemUse, transfers, env, outside }) : null;
+  const ghost = inventory ? createNativeGhost({
+    env,
+    enabled: () => env.game.settings.get(MODULE_ID, "dragGhost") !== false,
+    describe: (uuid) => {
+      const it = env.foundry.utils.fromUuidSync(uuid);
+      if (!it?.img) return null;
+      const rules = readItemRules(it.flags?.[MODULE_ID]?.item);
+      const shape = normalizeShape(rules?.shape);
+      return { img: it.img, shape, ...sizeOf(shape), color: rarityColorVar(rules?.rarity ?? "common") };
+    }
+  }) : null;
+  ghost?.install();
+  const invTab = inventory ? createInventoryTab({ inventory, itemUse, transfers, env, outside, ghost }) : null;
   const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, env });
   return { ActorSheet, ItemSheet: BuxaItemSheet };
 }

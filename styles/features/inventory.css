@@ -38,6 +38,7 @@
   .bxf .bxf-inv__foot i { position: absolute; width: var(--cell); height: var(--cell); box-sizing: border-box; }
   .bxf .bxf-inv__foot.is-ok i { border: 2px solid var(--bxf-valid); background: color-mix(in srgb, var(--bxf-valid) 16%, transparent); }
   .bxf .bxf-inv__foot.is-bad i { border: 2px solid var(--bxf-penalty); background: color-mix(in srgb, var(--bxf-penalty) 16%, transparent); }
+  .bxf .bxf-inv__foot.is-near i { border: 2px dashed var(--bxf-accent); background: color-mix(in srgb, var(--bxf-accent) 12%, transparent); }
   .bxf .bxf-inv__foot b { position: absolute; white-space: nowrap; padding: 2px 6px; background: rgba(5, 7, 12, 0.85); font: 600 11px/1.4 var(--bxf-font-sans); color: var(--bxf-penalty); }
   .bxf .bxf-inv__tray { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--bxf-surface-1); border: 1px dashed var(--bxf-line-strong); }
   .bxf .bxf-inv__trayrow { display: flex; flex-wrap: wrap; gap: 8px; }

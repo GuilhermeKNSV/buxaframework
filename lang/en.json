@@ -138,6 +138,10 @@
       "ShowDiceRanges": {
         "Name": "Show dice ranges",
         "Hint": "Show the lowest and highest possible result under dice (for example Range 5–15). Each dice entry can override this in the item configuration."
+      },
+      "DragGhost": {
+        "Name": "Lifted item when dragging from Foundry",
+        "Hint": "Items dragged from the Items sidebar, compendiums or other sheets show the same lifted, tilting item as in the inventory, and fly into place when dropped on a character's inventory. Turn off to keep Foundry's own drag picture."
       }
     },
     "SafeMode": {
