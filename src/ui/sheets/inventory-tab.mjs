@@ -13,7 +13,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Inventory tab behaviour for the player sheet (spec inventory; design m4). Keeps actor-sheet.mjs small.
  * deps: { inventory, itemUse, env, outside: { scene?, directory?, sheet? } (each (sheet, drop) → Promise<boolean>) }
  */
-export function createInventoryTab({ inventory, itemUse, env, outside = {} }) {
+export function createInventoryTab({ inventory, itemUse, transfers, env, outside = {} }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const render = (path, data) => env.foundry.applications.handlebars.renderTemplate(`${T}/${path}.hbs`, data);
@@ -124,5 +124,34 @@ export function createInventoryTab({ inventory, itemUse, env, outside = {} }) {
     });
   }
 
-  return { context, wire, sort, check, canStack };
+  /** Cell under a client point on this sheet's grid, if any (drop point preference, R40). */
+  function cellAt(sheet, event) {
+    const grid = sheet.element.querySelector("[data-bxf-grid]");
+    if (!grid || !event) return null;
+    const r = grid.getBoundingClientRect();
+    const c = Number(grid.dataset.cell) || 52;
+    if (event.clientX < r.left || event.clientY < r.top || event.clientX >= r.right || event.clientY >= r.bottom) return null;
+    return { x: Math.floor((event.clientX - r.left) / c), y: Math.floor((event.clientY - r.top) / c) };
+  }
+
+  /**
+   * Foundry drag-and-drop onto this sheet: a sidebar or compendium item is copied in (D1), an item from
+   * another character is moved (given) through the GM (R51). Lands near the drop point (R40).
+   */
+  async function dropNative(sheet, event, item) {
+    const actor = sheet.actor;
+    if (!actor.isOwner || item.parent?.uuid === actor.uuid) return null;
+    const prefer = cellAt(sheet, event);
+    if (item.parent?.documentName === "Actor") {
+      const res = await transfers.give({ itemUuid: item.uuid, targetUuid: actor.uuid, prefer });
+      if (!res.ok) warn(res.reason);
+      return null;
+    }
+    const data = item.inCompendium ? env.game.items.fromCompendium(item, { clearFolder: true }) : item.toObject();
+    const res = await inventory.receive(actor, data, { prefer });
+    if (!res.ok) warn(res.reason);
+    return null;
+  }
+
+  return { context, wire, sort, check, canStack, dropNative };
 }

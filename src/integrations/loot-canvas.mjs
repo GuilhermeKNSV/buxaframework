@@ -276,5 +276,5 @@ export function createLootCanvas({ env, loot, getRules, logger, notify }) {
   }
 
   if (!logger) throw new Error("loot canvas needs a logger");
-  return { start, sync, dropFromSheet, quickDrop, showOverlay, hideOverlay };
+  return { start, sync, dropFromSheet, quickDrop, askQuantity, showOverlay, hideOverlay };
 }

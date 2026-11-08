@@ -1,0 +1,74 @@
+import { AuthorityRejection } from "./authority.mjs";
+
+/**
+ * Moves between places (spec inventory R51-R52, scene-items R14, R34-R35; design m4/Moves.dc.html).
+ * - give: actor → actor. The receiver gets the item first; only then does it leave the giver; a failure
+ *   removes it from the receiver again. Runs on the active GM (players cannot write other actors).
+ * - toWorld: actor → Items sidebar. A world item is created first, then the actor's copy is removed;
+ *   a failure deletes the new world item.
+ * - fromWorld: Items sidebar → actor is a copy (decision D1): handled by inventory.receive.
+ *
+ * deps: { authority, inventory, foundry: { doc(uuid), user(id), createWorldItem(data, folderId), deleteWorldItem(item), canCreateItems(user) }, logger }
+ */
+export function createTransfers({ authority, inventory, foundry: F, logger }) {
+  const reject = (why) => { throw new AuthorityRejection(why); };
+
+  async function handleGive({ payload, senderId }) {
+    const user = F.user(senderId) ?? reject("not-allowed");
+    const item = await F.doc(payload.itemUuid);
+    const source = item?.parent;
+    const target = await F.doc(payload.targetUuid);
+    if (!item || !source || !target) reject("missing");
+    if (source === target) reject("same-actor");
+    if (!source.testUserPermission(user, "OWNER")) reject("not-allowed");
+    const have = item._source.system?.quantity ?? 1;
+    const quantity = payload.quantity ?? have;
+    if (!(Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= have)) reject("bad-amount");
+    const data = item.toObject();
+    const got = await inventory.receive(target, { ...data, system: { ...data.system, quantity } }, { prefer: payload.prefer ?? null });
+    if (!got.ok) reject(got.reason);
+    const out = await inventory.takeOut(source, item.id, quantity);
+    if (!out.ok) {
+      await target.deleteEmbeddedDocuments("Item", [got.id]).catch((e) => logger.error("give rollback failed", e));
+      reject(out.reason);
+    }
+    return { name: item.name, quantity, to: target.name };
+  }
+
+  function register() {
+    authority.register("items.give", handleGive);
+  }
+
+  async function give({ itemUuid, targetUuid, quantity, prefer }) {
+    const res = await authority.request("items.give", { itemUuid, targetUuid, quantity, prefer });
+    return res.ok ? { ok: true, ...res.result } : { ok: false, reason: res.error === "rejected" ? res.message : res.error };
+  }
+
+  /** Actor item → world item in the sidebar (optionally a folder). Needs item-create permission (R35, R51). */
+  async function toWorld({ actor, itemId, quantity, folderId = null, user }) {
+    if (!F.canCreateItems(user)) return { ok: false, reason: "not-allowed" };
+    const item = actor.items.get(itemId);
+    if (!item) return { ok: false, reason: "missing" };
+    const have = item._source.system?.quantity ?? 1;
+    const q = quantity ?? have;
+    if (!(Number.isSafeInteger(q) && q >= 1 && q <= have)) return { ok: false, reason: "bad-amount" };
+    const data = item.toObject();
+    delete data._id;
+    data.system = { ...data.system, quantity: q, equipped: false };
+    let created;
+    try {
+      created = await F.createWorldItem(data, folderId);
+    } catch (err) {
+      logger.warn("could not create the world item", err);
+      return { ok: false, reason: "write-failed" };
+    }
+    const out = await inventory.takeOut(actor, itemId, q);
+    if (!out.ok) {
+      await F.deleteWorldItem(created).catch((e) => logger.error("toWorld rollback failed", e));
+      return { ok: false, reason: out.reason };
+    }
+    return { ok: true, name: item.name, quantity: q };
+  }
+
+  return { register, give, toWorld, handlers: { handleGive } };
+}

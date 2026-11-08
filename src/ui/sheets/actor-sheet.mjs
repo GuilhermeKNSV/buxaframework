@@ -279,6 +279,11 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       await gateway.updateFlag(this.actor, "resourceHud", (cur) => ({ ...(cur ?? {}), tracked: { ...(cur?.tracked ?? {}), [id]: cur?.tracked?.[id] !== true } }), { context: { action: "sheet-track" } });
     }
 
+    /** Native drops (Items sidebar, compendiums, other sheets) go through the inventory (D1, R40, R51). */
+    async _onDropItem(event, item) {
+      return invTab ? invTab.dropNative(this, event, item) : super._onDropItem(event, item);
+    }
+
     _getHeaderControls() {
       const controls = super._getHeaderControls();
       if (env.game.user.isGM) {

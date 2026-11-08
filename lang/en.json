@@ -687,7 +687,8 @@
         "failed": "Something went wrong on the GM's side.",
         "no-scene": "That scene is not available.",
         "create-failed": "Could not add the item to the character.",
-        "unknown-operation": "The GM is running an older version of the module."
+        "unknown-operation": "The GM is running an older version of the module.",
+        "same-actor": "That is already this character's item."
       }
     }
   }

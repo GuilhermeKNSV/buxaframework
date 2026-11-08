@@ -9,7 +9,7 @@ import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mj
  * Builds the sheet classes from Foundry's application namespace (passed in, so nothing
  * touches Foundry globals at import time). `env` supplies game/CONFIG access for context.
  */
-export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, gateway, uiState, outside } = {}) {
+export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, transfers, gateway, uiState, outside } = {}) {
   const { api, sheets } = applications;
   const { HandlebarsApplicationMixin } = api;
 
@@ -111,7 +111,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
     }
   }
 
-  const invTab = inventory ? createInventoryTab({ inventory, itemUse, env, outside }) : null;
+  const invTab = inventory ? createInventoryTab({ inventory, itemUse, transfers, env, outside }) : null;
   const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, env });
   return { ActorSheet, ItemSheet: BuxaItemSheet };
 }

@@ -15,6 +15,7 @@ import { createProgression } from "./services/progression.mjs";
 import { createUiState } from "./services/ui-state.mjs";
 import { createInventory } from "./services/inventory.mjs";
 import { createLoot } from "./services/loot.mjs";
+import { createTransfers } from "./services/transfers.mjs";
 import { createLootCanvas } from "./integrations/loot-canvas.mjs";
 import { createProgressionSettingsClass } from "./ui/apps/progression-settings.mjs";
 import { createProgressionFx } from "./integrations/progression-fx.mjs";
@@ -94,6 +95,19 @@ Hooks.once("init", () => {
     logger: runtime.logger
   });
   loot.register();
+  const transfers = createTransfers({
+    authority: runtime.authority,
+    inventory,
+    foundry: {
+      doc: (uuid) => foundry.utils.fromUuid(uuid),
+      user: (id) => game.users.get(id),
+      createWorldItem: (data, folder) => CONFIG.Item.documentClass.create({ ...data, folder: folder ?? null }),
+      deleteWorldItem: (item) => item.delete(),
+      canCreateItems: (user) => user.can("ITEM_CREATE")
+    },
+    logger: runtime.logger
+  });
+  transfers.register();
   lootCanvas = createLootCanvas({
     env: globalThis, loot, getRules: () => runtime.registry.get("lootRules"), logger: runtime.logger,
     notify: (kind, text) => ui.notifications[kind]?.(text)
@@ -112,8 +126,33 @@ Hooks.once("init", () => {
     icon: "fa-solid fa-table-columns", type: ProgressionSettings, restricted: true
   });
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
-    openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, gateway: runtime.gateway, uiState,
-    outside: { scene: (sheet, drop) => lootCanvas.dropFromSheet(sheet, drop), quickDrop: (sheet, drop) => lootCanvas.quickDrop(sheet, drop) }
+    openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, transfers, gateway: runtime.gateway, uiState,
+    outside: {
+      scene: (sheet, drop) => lootCanvas.dropFromSheet(sheet, drop),
+      quickDrop: (sheet, drop) => lootCanvas.quickDrop(sheet, drop),
+      // Sheet item → Items sidebar (optionally onto a folder): becomes a world item (R52).
+      directory: async (sheet, drop) => {
+        const item = sheet.actor.items.get(drop.id);
+        const quantity = item ? await lootCanvas.askQuantity(item) : null;
+        if (!quantity) return false;
+        const folderId = drop.target?.closest?.("[data-folder-id]")?.dataset.folderId ?? null;
+        const res = await transfers.toWorld({ actor: sheet.actor, itemId: drop.id, quantity, folderId, user: game.user });
+        if (!res.ok) ui.notifications.warn(game.i18n.localize(`BUXA.Loot.Why.${res.reason}`));
+        return res.ok;
+      },
+      // Sheet item → another character's open sheet: given through the GM (R51).
+      sheet: async (sheet, drop) => {
+        const app = foundry.applications.instances.get(drop.target?.closest?.(".application")?.id);
+        const target = app?.document;
+        if (!target || target.documentName !== "Actor" || target === sheet.actor) return false;
+        const item = sheet.actor.items.get(drop.id);
+        const quantity = item ? await lootCanvas.askQuantity(item) : null;
+        if (!quantity) return false;
+        const res = await transfers.give({ itemUuid: item.uuid, targetUuid: target.uuid, quantity });
+        if (!res.ok) ui.notifications.warn(game.i18n.localize(`BUXA.Loot.Why.${res.reason}`));
+        return res.ok;
+      }
+    }
   });
   const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);
   registerSheets({
@@ -132,6 +171,7 @@ Hooks.once("init", () => {
     progression,
     inventory,
     loot,
+    transfers,
     openPlayerSheetSettings: () => ProgressionSettings.open(),
     previewFx: (actor, type) => game.user.isGM && sceneFx.preview(actor, type),
     get runtime() { return runtime; }
