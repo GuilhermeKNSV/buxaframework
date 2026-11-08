@@ -8,14 +8,6 @@
 - [ ] GM: sheet header ⋮ → "Give points": give 5, then give −5 (takes back; newest spends are refunded if needed).
 - [ ] Reload the world as GM: no errors; characters stay as they were (startup check).
 
-## Open — verify the last M3 pieces in Foundry (restart Foundry once: version 2.0.0-m3c; then F5)
-- [ ] Player Sheet settings → Other stats: turn on Damage reduction (Health) and Initiative (e.g. Dexterity). On the Stats tab set damage reduction to 3.
-- [ ] Apply damage to that character from a dnd5e chat card (e.g. 10 damage): HP drops by 7. Typing a lower HP by hand is not reduced.
-- [ ] Roll initiative in the combat tracker: the roll includes the attribute's modifier (formula shows `+ @buxaInitiative` / the number).
-- [ ] Click the portrait: "Character images" with Full body and Token; change the token image and see the token on the scene change.
-- [ ] GM: sheet header ⋮ → "Give points": give 5, then give −5 (takes back; newest spends are refunded if needed).
-- [ ] Reload the world as GM: no errors; characters stay as they were (startup check).
-
 ## Done — M3 first pass checked by owner 2026-11-08 (fixes applied after feedback)
 - [ ] Settings → Configure Settings → Buxa Framework → **Player Sheet settings** (GM): turn on Attribute points (e.g. starting 20, gain 2 every 1 level). Turn on rebirth for one attribute (Rebirths section, points per cycle 10). Add a header field "Race". Save.
 - [ ] Open a character with the Buxa sheet (Sheet → choose "Buxa Character Sheet" if needed). Type in Race; change the name; type HP current/max.
