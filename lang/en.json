@@ -106,6 +106,15 @@
         "BaseDie": "Base die",
         "RebirthDice": "From rebirth ({n})",
         "DieEvery": "+1 die every {n} rebirth(s)"
+      },
+      "Pick": {
+        "Title": "Character images",
+        "Body": "Full body",
+        "BodyHint": "Shown on the sheet and the combat carousel.",
+        "Token": "Token",
+        "TokenHint": "Used by the token on the scene (new tokens and this scene).",
+        "Browse": "Browse",
+        "Save": "Save images"
       }
     },
     "Settings": {

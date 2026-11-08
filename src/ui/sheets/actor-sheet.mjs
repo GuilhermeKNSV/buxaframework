@@ -307,11 +307,49 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       await gateway.update(actor, { ownership, flags: { [MODULE_ID]: { linkedUsers: picked } } }, { context: { action: "link-players" } });
     }
 
-    static #portrait() {
-      if (!this.actor.isOwner) return;
-      new env.foundry.applications.apps.FilePicker.implementation({
-        type: "image", current: this.actor.img, callback: (path) => gateway.update(this.actor, { img: path })
-      }).render({ force: true });
+    /**
+     * Two images (sheets R43): full body (sheet, combat carousel) and token (prototype token
+     * plus this scene's tokens of the actor). An empty path keeps the image (decision E4).
+     */
+    static async #portrait() {
+      const actor = this.actor;
+      if (!actor.isOwner) return;
+      const tokenImg = actor.prototypeToken?.texture?.src ?? actor.img;
+      const slots = [
+        { key: "body", label: L("BUXA.Sheet.Pick.Body"), hint: L("BUXA.Sheet.Pick.BodyHint"), path: actor.img, round: true },
+        { key: "token", label: L("BUXA.Sheet.Pick.Token"), hint: L("BUXA.Sheet.Pick.TokenHint"), path: tokenImg }
+      ];
+      const picked = await DialogV2.wait({
+        window: { title: L("BUXA.Sheet.Pick.Title") }, classes: ["bxf", "bxf-dialog"], position: { width: 520 },
+        content: await render("portrait-picker", { slots, browseLabel: L("BUXA.Sheet.Pick.Browse") }),
+        render: (_e, dialog) => {
+          const root = dialog.element;
+          root.addEventListener("click", (ev) => {
+            const key = ev.target.closest?.("[data-bxf-browse]")?.dataset.bxfBrowse;
+            if (!key) return;
+            const input = root.querySelector(`[data-bxf-path="${key}"]`);
+            new env.foundry.applications.apps.FilePicker.implementation({
+              type: "image", current: input.value,
+              callback: (path) => { input.value = path; root.querySelector(`[data-bxf-preview="${key}"]`).src = path; }
+            }).render({ force: true });
+          });
+          root.addEventListener("input", (ev) => {
+            const key = ev.target.dataset?.bxfPath;
+            if (key) root.querySelector(`[data-bxf-preview="${key}"]`).src = ev.target.value;
+          });
+        },
+        buttons: [
+          { action: "save", label: L("BUXA.Sheet.Pick.Save"), default: true, callback: (_e, button) => ({ body: button.form.elements.body.value.trim(), token: button.form.elements.token.value.trim() }) },
+          { action: "cancel", label: L("BUXA.Common.Cancel") }
+        ]
+      });
+      if (!picked || typeof picked !== "object") return;
+      if (picked.body && picked.body !== actor.img) await gateway.update(actor, { img: picked.body }, { context: { action: "portrait" } });
+      if (picked.token && picked.token !== tokenImg) {
+        await gateway.update(actor, { prototypeToken: { texture: { src: picked.token } } }, { context: { action: "portrait-token" } });
+        const tokens = env.canvas?.scene?.tokens?.filter((t) => t.actorId === actor.id && (t.actorLink || t.actor === actor)) ?? [];
+        for (const t of tokens) await gateway.update(t, { texture: { src: picked.token } }, { context: { action: "portrait-token" } });
+      }
     }
   }
   return BuxaActorSheet;
