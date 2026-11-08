@@ -1,20 +1,74 @@
 {
   "v": 3,
-  "createdOnFiles": { "v": 1, "at": "2026-11-08T20:00:00Z" },
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-08T20:00:00Z"
+  },
   "title": "Buxa M4 Inventory & Loot",
-  "launch": { "view": "canvas" },
+  "launch": {
+    "view": "canvas"
+  },
   "pages": [],
   "boards": {
-    "Main.dc.html": { "x": 0, "y": 0, "w": 1080, "h": 860, "title": "Inventory — Complex mode, dragging" },
-    "Simple.dc.html": { "x": 1160, "y": 0, "w": 1080, "h": 860, "title": "Inventory — Simple mode, menu, split" },
-    "Scene.dc.html": { "x": 0, "y": 980, "w": 1280, "h": 760, "title": "Loot on the scene" },
-    "Moves.dc.html": { "x": 1360, "y": 980, "w": 1280, "h": 760, "title": "Moving items between places" }
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1080,
+      "h": 860,
+      "title": "Inventory — Complex mode, dragging"
+    },
+    "Simple.dc.html": {
+      "x": 1160,
+      "y": 0,
+      "w": 1080,
+      "h": 860,
+      "title": "Inventory — Simple mode, menu, split"
+    },
+    "Scene.dc.html": {
+      "x": 0,
+      "y": 980,
+      "w": 1280,
+      "h": 760,
+      "title": "Loot on the scene"
+    },
+    "Moves.dc.html": {
+      "x": 1360,
+      "y": 980,
+      "w": 1280,
+      "h": 760,
+      "title": "Moving items between places"
+    },
+    "ShapeConfig.dc.html": {
+      "x": 0,
+      "y": 1860,
+      "w": 1480,
+      "h": 860,
+      "title": "Item configuration — Shape & stacking"
+    }
   },
-  "order": ["Main.dc.html", "Simple.dc.html", "Scene.dc.html", "Moves.dc.html"],
+  "order": [
+    "Main.dc.html",
+    "Simple.dc.html",
+    "Scene.dc.html",
+    "Moves.dc.html",
+    "ShapeConfig.dc.html"
+  ],
   "notes": {
-    "title": { "x": 0, "y": -260, "text": "M4 Inventory & Loot — for owner approval", "kind": "title1", "maxW": 2640 }
+    "title": {
+      "x": 0,
+      "y": -260,
+      "text": "M4 Inventory & Loot — for owner approval",
+      "kind": "title1",
+      "maxW": 2640
+    }
   },
   "designSystems": [
-    { "title": "Buxa Framework", "namespace": "buxa", "artifact": "https://claude.ai/artifact/4yWk14eKYPJg1jKbAdAvu3", "version": null, "copiedAt": "2026-11-08T20:00:00Z" }
+    {
+      "title": "Buxa Framework",
+      "namespace": "buxa",
+      "artifact": "https://claude.ai/artifact/4yWk14eKYPJg1jKbAdAvu3",
+      "version": null,
+      "copiedAt": "2026-11-08T20:00:00Z"
+    }
   ]
 }
