@@ -70,7 +70,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       this.#pulse(context);
     }
 
-    /** Floating "+N" labels when a shown number changes (R70). */
+    /** Changed numbers roll like an odometer and their tile flashes gold once (owner choice "roll + flash", R70). */
     #pulse(context) {
       const now = { level: context.level?.value };
       for (const p of context.pools) now[`pool-${p.id}`] = p.available;
@@ -78,17 +78,30 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       const before = this.#last;
       this.#last = now;
       if (!before || !context.fx?.pulses) return;
+      const reduced = env.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
       for (const [key, value] of Object.entries(now)) {
         const prev = before[key];
         if (typeof prev !== "number" || prev === value) continue;
-        const host = this.element.querySelector(`[data-bxf-pulse="${key}"]`);
-        if (!host) continue;
-        const tag = document.createElement("span");
-        const d = value - prev;
-        tag.className = `bxf-pulse ${d > 0 ? "is-gain" : "is-loss"}`;
-        tag.textContent = key === "level" ? F("BUXA.Sheet.LevelPulse", { n: value }) : `${d > 0 ? "+" : "−"}${Math.abs(d)}`;
-        host.append(tag);
-        tag.addEventListener("animationend", () => tag.remove(), { once: true });
+        const num = this.element.querySelector(`[data-bxf-roll="${key}"]`);
+        if (!num) continue;
+        const tile = num.closest("[data-bxf-flash]") ?? num.closest(".bxf-ps__badge") ?? num;
+        tile.classList.remove("is-flash");
+        void tile.offsetWidth;
+        tile.classList.add("is-flash");
+        tile.addEventListener("animationend", () => tile.classList.remove("is-flash"), { once: true });
+        if (reduced) continue;
+        const up = value > prev;
+        const track = document.createElement("span");
+        track.className = `bxf-odo ${up ? "is-up" : "is-down"}`;
+        const a = document.createElement("span");
+        const b = document.createElement("span");
+        a.textContent = String(up ? prev : value);
+        b.textContent = String(up ? value : prev);
+        track.append(a, b);
+        num.textContent = "";
+        num.classList.add("bxf-odo-host");
+        num.append(track);
+        track.addEventListener("animationend", () => { num.classList.remove("bxf-odo-host"); num.textContent = String(value); }, { once: true });
       }
     }
 

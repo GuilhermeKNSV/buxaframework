@@ -90,6 +90,8 @@ export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, l
     fields,
     level: { show: cfg.level.enabled, label: cfg.level.label, value: state.level, canChange: canLevel, canDown: canLevel && state.level > 0 },
     pools,
+    pointsAttr: pools.find((p) => p.id === "attribute") ?? null,
+    pointsProf: pools.find((p) => p.id === "proficiency") ?? null,
     resources,
     attributes,
     collapseAllowed: cfg.collapse,

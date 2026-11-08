@@ -47,7 +47,7 @@ const svc = createProgression({ gateway: {}, getConfig: () => cfg, getUser: () =
 const context = buildActorSheetContext({
   state: svc.state(actor),
   actor: { name: actor.name, img: actor.img, fields: { race: "Half-elf", class: "Ranger", bg: "Outlander", faction: "Grey Wardens" }, tracked: { hp: true, st: true }, damageReduction: 3 },
-  ui: { locked: ["int"], open: ["dex"] }, isGM: false, isOwner: true, localize, format
+  ui: { open: ["dex"] }, isGM: true, isOwner: true, localize, format
 });
 const tpl = (n) => Handlebars.compile(readFileSync(`${root}templates/actor/${n}.hbs`, "utf8"))(context);
 const body = tpl("header") + tpl("basic") + tpl("stats");

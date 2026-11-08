@@ -3,7 +3,8 @@
   <div class="bxf-ps__stats">
     {{#if proficiencies.show}}
     <section class="bxf-ps__box">
-      <header class="bxf-ps__box-head"><span class="bxf-cap">{{proficiencies.label}}</span><span class="bxf-ps__hint">{{localize "BUXA.Sheet.ProfHint"}}</span></header>
+      <header class="bxf-ps__box-head"><span class="bxf-cap">{{proficiencies.label}}</span><span class="bxf-ps__hint">{{localize "BUXA.Sheet.ProfHint"}}</span>
+        {{#if pointsProf}}<div class="bxf-ps__points{{#if pointsProf.available}} has-points{{/if}}" data-bxf-flash="pool-proficiency"><b data-bxf-roll="pool-proficiency">{{pointsProf.available}}</b><span>{{pointsProf.label}}</span></div>{{/if}}</header>
       <div class="bxf-ps__prow is-head"><span>{{localize "BUXA.Sheet.Name"}}</span><span>{{localize "BUXA.Sheet.Linked"}}</span><span>{{localize "BUXA.Sheet.InvestedShort"}}</span><span>{{localize "BUXA.Sheet.Own"}}</span><span>{{localize "BUXA.Sheet.Modifier"}}</span><span></span></div>
       {{#each proficiencies.rows}}
       <div class="bxf-ps__prow">
