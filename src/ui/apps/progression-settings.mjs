@@ -1,0 +1,137 @@
+import { TEMPLATE_ROOT } from "../../data/module.mjs";
+import { deepClone, deepEqual } from "../../core/deep.mjs";
+import { setPath, coerce, errorsByPath } from "../../core/forms.mjs";
+import { defaultProgressionConfig, normalizeProgressionConfig } from "../../core/progression/config.mjs";
+import { addEntry, removeEntry, moveEntry, configImpact } from "../../core/progression/config-edit.mjs";
+import { prepareSettingsView } from "./progression-settings-context.mjs";
+
+/**
+ * GM Player Sheet settings (spec progression R44-R64; design m3/Settings.dc.html).
+ * Edits an in-memory draft (typing never re-renders); Save validates, shows who is affected,
+ * writes the world setting, then recalculates every affected actor and syncs dnd5e labels.
+ * deps: { registry, progression, env }
+ */
+export function createProgressionSettingsClass({ api }, BuxaAppMixin, { registry, progression, env }) {
+  const { HandlebarsApplicationMixin, ApplicationV2, DialogV2 } = api;
+  const L = (k) => env.game.i18n.localize(k);
+  const F = (k, d) => env.game.i18n.format(k, d);
+
+  return class BuxaProgressionSettings extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {
+    static DEFAULT_OPTIONS = {
+      id: "bxf-progression-settings",
+      classes: ["bxf", "bxf-progression-settings"],
+      window: { title: "BUXA.PS.Title", resizable: true },
+      position: { width: 1000, height: 760 },
+      actions: {
+        add: BuxaProgressionSettings.#add, remove: BuxaProgressionSettings.#remove, move: BuxaProgressionSettings.#move,
+        open: BuxaProgressionSettings.#open, save: BuxaProgressionSettings.#save, discard: BuxaProgressionSettings.#discard,
+        reset: BuxaProgressionSettings.#reset
+      }
+    };
+    static PARTS = { body: { template: `${TEMPLATE_ROOT}/progression-settings.hbs` } };
+
+    static open() {
+      if (!env.game.user.isGM) return null;
+      const existing = env.foundry.applications.instances.get("bxf-progression-settings");
+      return (existing ?? new BuxaProgressionSettings()).render({ force: true });
+    }
+
+    draft = deepClone(registry.get("progression"));
+    saved = deepClone(this.draft);
+    errors = {};
+    openEntry = {};
+
+    get bxfStateKey() { return "progression-settings"; }
+    get #dirty() { return !deepEqual(this.draft, this.saved); }
+
+    async _prepareContext(options) {
+      const context = await super._prepareContext(options);
+      return { ...context, ...prepareSettingsView({ draft: this.draft, errors: this.errors, dirty: this.#dirty, open: this.openEntry, localize: L }) };
+    }
+
+    async _onFirstRender(context, options) {
+      await super._onFirstRender(context, options);
+      const onEdit = (event) => {
+        const el = event.target.closest?.("[data-path]");
+        if (!el || !this.element.contains(el)) return;
+        const isChoice = el.tagName === "SELECT" || el.type === "checkbox" || el.type === "color";
+        if (event.type === "input" && isChoice) return;
+        const raw = el.type === "checkbox" ? el.checked : el.value;
+        this.draft = setPath(this.draft, el.dataset.path, coerce(raw, el.dataset.type ?? "text"));
+        // Choices and renames change other parts of the window (pickers, headers): re-render (R62).
+        if (isChoice || event.type === "change") this.render({ parts: ["body"] });
+      };
+      this.bxfScope.listen(this.element, "input", onEdit);
+      this.bxfScope.listen(this.element, "change", onEdit);
+    }
+
+    static #add(_e, el) {
+      this.draft = addEntry(this.draft, el.dataset.list);
+      this.render({ parts: ["body"] });
+    }
+
+    static #remove(_e, el) {
+      this.draft = removeEntry(this.draft, el.dataset.list, el.dataset.id);
+      this.render({ parts: ["body"] });
+    }
+
+    static #move(_e, el) {
+      this.draft = moveEntry(this.draft, el.dataset.list, el.dataset.id, Number(el.dataset.delta));
+      this.render({ parts: ["body"] });
+    }
+
+    static #open(_e, el) {
+      const { list, id } = el.dataset;
+      this.openEntry = { ...this.openEntry, [list]: this.openEntry[list] === id ? null : id };
+      this.render({ parts: ["body"] });
+    }
+
+    static #discard() {
+      this.draft = deepClone(this.saved);
+      this.errors = {};
+      this.close();
+    }
+
+    /** Reset this window only (R63); the module-wide reset lives in module config. */
+    static async #reset() {
+      const ok = await DialogV2.confirm({
+        window: { title: L("BUXA.PS.ResetTitle") }, content: `<p>${L("BUXA.PS.ResetText")}</p>`,
+        yes: { label: L("BUXA.PS.Reset"), icon: "" }, no: { label: L("BUXA.Common.Cancel"), icon: "" }
+      });
+      if (!ok) return;
+      this.draft = defaultProgressionConfig();
+      this.errors = {};
+      this.render({ parts: ["body"] });
+    }
+
+    static async #save() {
+      const { value, errors } = normalizeProgressionConfig(this.draft);
+      this.errors = errorsByPath(errors);
+      if (errors.length) return this.render({ parts: ["body"] });
+      const actors = (env.game.actors?.contents ?? []).filter((a) => a.type === "character" || value.general.actorTypes.includes(a.type));
+      const affected = configImpact(value, actors.map((a) => progression.impactInput(a)));
+      if (affected.length) {
+        const rows = affected.map((a) => `<li><b>${foundryEscape(a.name)}</b>: ${F("BUXA.PS.ImpactRow", { refunded: a.refunded, revoked: a.revoked })}</li>`).join("");
+        const ok = await DialogV2.confirm({
+          window: { title: L("BUXA.PS.ImpactTitle") }, classes: ["bxf", "bxf-dialog"],
+          content: `<div class="bxf-dlg"><p>${F("BUXA.PS.ImpactText", { n: affected.length })}</p><ul>${rows}</ul></div>`,
+          yes: { label: L("BUXA.PS.Save"), icon: "" }, no: { label: L("BUXA.Common.Cancel"), icon: "" }
+        });
+        if (!ok) return undefined;
+      }
+      const res = await registry.set("progression", value);
+      if (!res.ok) return env.ui.notifications.error(L("BUXA.PS.SaveFailed"));
+      this.saved = deepClone(value);
+      this.draft = deepClone(value);
+      for (const actor of actors) {
+        await progression.recalc(actor);
+        await progression.syncLabels(actor);
+      }
+      env.ui.notifications.info(L("BUXA.PS.Saved"));
+      for (const app of env.foundry.applications.instances.values()) if (app.document?.documentName === "Actor") app.render();
+      return this.render({ parts: ["body"] });
+    }
+  };
+}
+
+const foundryEscape = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

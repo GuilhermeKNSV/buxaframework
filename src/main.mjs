@@ -13,6 +13,7 @@ import { createItemConfigClass } from "./ui/apps/item-config.mjs";
 import { createItemUse } from "./services/item-use.mjs";
 import { createProgression } from "./services/progression.mjs";
 import { createUiState } from "./services/ui-state.mjs";
+import { createProgressionSettingsClass } from "./ui/apps/progression-settings.mjs";
 
 let runtime;
 
@@ -58,6 +59,11 @@ Hooks.once("init", () => {
       if (rest.at(-1) === game.user.id && item.parent?.documentName === "Actor") progression.recalc(item.parent);
     });
   }
+  const ProgressionSettings = createProgressionSettingsClass(foundry.applications, BuxaAppMixin, { registry: runtime.registry, progression, env: globalThis });
+  game.settings.registerMenu(MODULE_ID, "playerSheet", {
+    name: "BUXA.PS.MenuName", label: "BUXA.PS.MenuLabel", hint: "BUXA.PS.MenuHint",
+    icon: "fa-solid fa-table-columns", type: ProgressionSettings, restricted: true
+  });
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
     openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, gateway: runtime.gateway, uiState
   });
@@ -76,6 +82,7 @@ Hooks.once("init", () => {
     openKit: () => new KitPreview().render({ force: true }),
     dev: createDevTools(globalThis),
     progression,
+    openPlayerSheetSettings: () => ProgressionSettings.open(),
     get runtime() { return runtime; }
   };
 });
