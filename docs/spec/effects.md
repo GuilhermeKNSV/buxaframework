@@ -65,7 +65,7 @@ Out: combat encounter staging, NPC death and loot, combat tracker dock, item use
 - R39. Public hooks: effect applied, removed (reason: replaced, manual, expired) and ticked; a documented `game.buxaframework.effects` API.
 
 ### Legacy gap additions, second pass (2026-11-08, docs/legacy-audit/GAPS-2-2026-11-08.md)
-- R40. Effect HUD side and compact mode are chosen automatically from free room (right when ≥196 px or more room; compact under 148 px), aligned under the sheet header, following move and resize, hidden when the sheet is too short. The user may pin a side (decision E7).
+- R40. Effect HUD side and compact mode are chosen automatically from free room (right when ≥196 px or more room; compact under 148 px), aligned under the sheet header, following move and resize, hidden when the sheet is too short. The user may pin a side (decision E7, accepted 2026-11-08).
 - R41. Effect HUD cards slide in and out (instant under reduced motion), carry their rarity aura, and update name, art and rarity in place.
 - R42. GM removal from the HUD disables the button while running and shows an error on failure.
 - R43. Effect sheet: an ACTIVE block when viewed on the affected actor (remaining time, warning colour when expiring, ×N stacks), behaviour summary (type, duration, stack rule, tick label), trigger chips, Effect badge, GM gear, empty state.

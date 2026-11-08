@@ -66,12 +66,12 @@ R46. Creating an actor (or item) from a folder places it in that folder.
 R47. Image library: search, favourites and in-use filters stay inside the current folder and subfolders; double-click picks once; Use is disabled until something is selected; hover preview; broken thumbnails marked; preview shows name, path and "used by".
 R48. Image library resilience: a folder that cannot open keeps the previous one with a message; a failed source switch reverts; closing cancels the scan; late replies never reopen the window. Refresh recomputes "in use"; listings page in 180s; search keeps focus, caret and scroll.
 R49. Ground items count as "in use" only for GMs, so players cannot learn of hidden items from "used by".
-R50. Favourites per source, folders and images separately (400 each), per browser (decision E7). Callers can set title, extension filter and allow-clear.
+R50. Favourites per source, folders and images separately (400 each), per browser (decision E7, accepted 2026-11-08). Callers can set title, extension filter and allow-clear.
 R51. Built-in SVG set: Body, Token, Weapon, Shield, Helmet, Chest, Pants, Boots, Gloves, Belt, Mask, Cape, Ring, Necklace, Misc, Potion, Scroll, Backpack, Gold; unknown slot types use Misc. These are V2's own original artwork with a stated licence.
-R52. Image picker: an empty path leaves the image unchanged; an explicit Clear button removes it (decision E4). External URLs stay rejected (decision E6, R18).
+R52. Image picker: an empty path leaves the image unchanged; an explicit Clear button removes it (decision E4, accepted 2026-11-08). External URLs stay rejected (decision E6, R18).
 R53. Clicking a sidebar folder button opens the Foundry sidebar if it is collapsed.
 R54. Notifications: headings Notice / Saved / Warning / Error with icons; empty messages dropped; each call may override duration and position; open toasts move when placement changes; on narrow screens the stack is full-width at the top; an invalid duration falls back to 5 s.
-R55. Scopes (decision E7): directory active tab per browser; "open folders as panels" world default with per-user override.
+R55. Scopes (decision E7, accepted 2026-11-08): directory active tab per browser; "open folders as panels" world default with per-user override.
 
 ## Invariants (become tests)
 I1. After any sequence of move, folder delete, tab delete and batch edit, the set of document ids is unchanged except for explicit deletes, and each document has exactly one folder.

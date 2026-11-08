@@ -2,8 +2,8 @@
 
 **Current:** M2 closed (tag m2-items, 120 tests). M3 design in progress (canvas https://claude.ai/artifact/EGXTTVbCkBst1g1JfJawMR, not yet approved).
 **2026-11-08:** second legacy audit (`docs/legacy-audit/GAPS-2026-11-07.md`, 55 missing + 127 partial) folded into every spec as "Legacy gap additions" sections. 10 owner decisions D1-D10 pending (NEEDS_FROM_OWNER). Item gaps (items.md R62-R86, effects.md R33-R39) reopen part of M2 → planned as M2d after the M3 design pass.
-D1-D10 accepted by owner. Second pass (`GAPS-2-2026-11-08.md`: settings inventory, hotbar/HUDs/tooltips, legacy tests, API/startup/visuals) folded in as "second pass" sections (~90 more requirements); new decisions E1-E7 pending. ADR 0015: item display options get world defaults with per-item/per-line overrides (built in M2d).
-Next: owner answers E1-E7 → rework M3 design to the new progression/sheets requirements → approval → build. Pending owner tasks: secrecy spike (unblocks the secret store).
+D1-D10 accepted by owner. Second pass (`GAPS-2-2026-11-08.md`: settings inventory, hotbar/HUDs/tooltips, legacy tests, API/startup/visuals) folded in as "second pass" sections (~90 more requirements); decisions E1-E7 accepted. ADR 0015: item display options get world defaults with per-item/per-line overrides (built in M2d).
+Next: rework M3 design to the new progression/sheets requirements → approval → build. Pending owner tasks: secrecy spike (unblocks the secret store).
 
 ## Phase 0 answers (owner, 2026-11-07)
 - Test world: a **new world named `v2`** (owner creates it; Claude does not enter the admin password).

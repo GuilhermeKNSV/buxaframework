@@ -1,13 +1,13 @@
 # Needs from owner (living checklist)
 
-## Open — second-pass decisions (2026-11-08; proposals written into the specs)
-- [ ] E1 Hotbar orbs may be set to None (empty)? Proposed: yes. (hotbar-hud R40)
-- [ ] E2 Hovering a hotbar slot shows the full item tooltip? Proposed: yes. (hotbar-hud R43)
-- [ ] E3 Token HUD default visibility: legacy = everyone. Proposed: everyone for player characters, owner + GM for NPCs. (hotbar-hud R50)
-- [ ] E4 Image picker: empty path keeps the image; a Clear button removes it? Proposed: yes. (directories R52)
-- [ ] E5 Opaque nameplates in Shadow mode, translucent in Beam (legacy)? Proposed: yes. (scene-items R58)
-- [ ] E6 External image URLs as values (legacy allowed)? Proposed: no, stay rejected for safety. (directories R52)
-- [ ] E7 Scopes: sheet memory and image favourites per browser; directory tab per browser; "open folders as panels" world default + per-user override; effect HUD side automatic with optional pin. Proposed: as listed.
+## Done — second-pass decisions E1-E7 accepted by owner 2026-11-08
+- [x] E1 Hotbar orbs may be set to None (empty)? Accepted: yes. (hotbar-hud R40)
+- [x] E2 Hovering a hotbar slot shows the full item tooltip? Accepted: yes. (hotbar-hud R43)
+- [x] E3 Token HUD default visibility: legacy = everyone. Accepted: everyone for player characters, owner + GM for NPCs. (hotbar-hud R50)
+- [x] E4 Image picker: empty path keeps the image; a Clear button removes it? Accepted: yes. (directories R52)
+- [x] E5 Opaque nameplates in Shadow mode, translucent in Beam (legacy)? Accepted: yes. (scene-items R58)
+- [x] E6 External image URLs as values (legacy allowed)? Accepted: no, stay rejected for safety. (directories R52)
+- [x] E7 Scopes: sheet memory and image favourites per browser; directory tab per browser; "open folders as panels" world default + per-user override; effect HUD side automatic with optional pin. Accepted: as listed.
 
 ## Done — legacy gap decisions D1-D10 accepted by owner 2026-11-08
 - [x] D1 World Items dragged from the directory: copy (template) or move? Accepted: copy. (scene-items R34)

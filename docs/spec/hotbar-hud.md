@@ -53,7 +53,7 @@ R37. Hotbar metalwork and orb crests follow the actor's highest equipped rarity:
 ### Legacy gap additions, second pass (2026-11-08, docs/legacy-audit/GAPS-2-2026-11-08.md)
 R38. Defaults: 3 tabs, 1 row × 10 slots, accent #bc965b. A new tab becomes active and is named by its position; a blank name shows the number; the last tab cannot be deleted.
 R39. Hotbar settings dialog: modal; outside click or Escape closes without saving; one at a time; Apply disabled while saving and re-enabled on error; deleting a tab states how many shortcuts it removes.
-R40. Orbs may be set to None (decision E1); an orb with no resource shows a tooltip pointing to the settings; label up to 22 characters.
+R40. Orbs may be set to None (decision E1, accepted 2026-11-08); an orb with no resource shows a tooltip pointing to the settings; label up to 22 characters.
 R41. Add to hotbar does nothing when the item is already bound (no duplicates) and searches the active tab first, then other tabs.
 R42. A missing-item slot clears with one right-click and says so in its tooltip; an empty slot is titled "Shortcut N".
 R43. Hovering a slot shows the full item tooltip (items.md tooltip rules; decision E2).
@@ -63,7 +63,7 @@ R46. Narrow screens: orbs shrink and the slot board scrolls sideways; the attrib
 R47. GM Select: the button names the linked actor; pressing it again cancels; it needs an open scene; the topmost owned visible token wins; it never changes token control or selection.
 R48. Actor resolution: remembered token on this scene (its token actor, so unlinked tokens work), then remembered actor, then the assigned character. Auto-link counts character and NPC actors only.
 R49. Attribute tray: abbreviation from initials of a multi-word name (up to 4) or the first 3 letters; up to 8 tiles per row; empty state; tile tooltip with dice, modifier and click actions; flash in the attribute colour on roll; tiles without rebirth stay neutral.
-R50. Token HUD defaults: style SAO, top (vertical: right), value and max shown, label off, colour from the resource. Default visibility: everyone for player characters, owner and GM for NPCs (decision E3). The label never falls back to the character name.
+R50. Token HUD defaults: style SAO, top (vertical: right), value and max shown, label off, colour from the resource. Default visibility: everyone for player characters, owner and GM for NPCs (decision E3, accepted 2026-11-08). The label never falls back to the character name.
 R51. Token HUD layout: horizontal bars on any side, vertical bars fill bottom-up; several bars on one side stack outward; zoom scales around the token centre; panning never rebuilds; one short fade per change. Only owners and the GM change tracking.
 R52. Combat Tracker Dock portraits update live when the full-body image changes and stop at once when the addon is switched off.
 

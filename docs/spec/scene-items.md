@@ -71,7 +71,7 @@ R54. Chests receiving items fill compatible partial stacks first; if not everyth
 R55. Quick drop uses the actor's selected token when there is one.
 R56. Defaults: GM item view ON (wins even with a blind token controlled); ground look Beam; looting on; player drop range off; range outline on; distances 0-10,000.
 R57. Ground clicks hit only an item's occupied or visible area, so neighbours and rotated items cannot steal clicks; hidden containers are ignored.
-R58. In Shadow mode nameplates use an opaque plate; Beam keeps the translucent one (decision E5).
+R58. In Shadow mode nameplates use an opaque plate; Beam keeps the translucent one (decision E5, accepted 2026-11-08).
 R59. GM tools to review and acknowledge transfers marked for review, and to diagnose a scene's items.
 
 ## Invariants (become tests)
