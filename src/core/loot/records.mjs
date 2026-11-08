@@ -15,9 +15,17 @@ export const defaultLootRules = () => ({
   looting: true,
   lootDistance: 10,
   dropRange: { enabled: false, distance: 30, outline: true },
-  look: "beam",
+  // Beams (owner pick 2026-11-08, design m4/BeamOptions A): "pillar" or "off"; always on from `beamFrom`
+  // rarity up, lower ones only while names are shown; height in grid squares. Names: "held" | "hover" | "always".
+  look: "pillar",
+  beamFrom: "rare",
+  beamHeight: 6,
+  names: "held",
   gmSeesAll: true
 });
+
+export const BEAM_LOOKS = Object.freeze(["pillar", "off"]);
+export const NAME_MODES = Object.freeze(["held", "hover", "always"]);
 
 export function normalizeLootRules(stored) {
   const d = defaultLootRules();
@@ -26,7 +34,13 @@ export function normalizeLootRules(stored) {
   const dist = (n) => Number.isFinite(n) && n >= 0 && n <= 10000;
   if (!dist(v.lootDistance)) errors.push("lootDistance: 0 to 10000");
   if (!dist(v.dropRange.distance)) errors.push("dropRange.distance: 0 to 10000");
-  if (!["beam", "shadow"].includes(v.look)) errors.push("look: beam or shadow");
+  // Earlier builds stored "beam" / "shadow"; they mean the pillar and no beam.
+  if (v.look === "beam") v.look = "pillar";
+  if (v.look === "shadow") v.look = "off";
+  if (!BEAM_LOOKS.includes(v.look)) errors.push("look: pillar or off");
+  if (!RARITIES.includes(v.beamFrom)) errors.push("beamFrom: a rarity");
+  if (!(Number.isFinite(v.beamHeight) && v.beamHeight >= 1 && v.beamHeight <= 30)) errors.push("beamHeight: 1 to 30 squares");
+  if (!NAME_MODES.includes(v.names)) errors.push("names: held, hover or always");
   v.schemaVersion = LOOT_RULES_VERSION;
   return { value: v, errors };
 }

@@ -1,11 +1,14 @@
 import { MODULE_ID } from "../data/module.mjs";
 import { readLoot, publicView, centerOf } from "../core/loot/records.mjs";
+import { resolveRarity } from "../core/rarity.mjs";
+import { createLootBeams } from "./loot-beams.mjs";
 
 /**
  * Loot on the canvas (spec scene-items R22-R25, R31, R33, R36-R41, R57-R58; design m4/Scene.dc.html).
  * Ground items are PIXI sprites in the primary group between drawings and tokens, with a soft contact
- * shadow. New items fall in with a bounce; looted items lift and fade ("collected"). Holding right-click
- * shows a thin rarity beam and the name (×N) over each item; clicking a name or the item picks it up.
+ * shadow. New items fall in with a bounce; looted items lift and fade ("collected"). Rarity beams (loot-beams.mjs)
+ * stand on items from the world's `beamFrom` rarity up; holding right-click shows every beam and the
+ * names (×N); names can also be set to show on hover or always. Clicking a name or the item picks it up.
  *
  * deps: { env, loot, inventory, getRules, logger, notify(kind, text) }
  */
@@ -19,6 +22,14 @@ export function createLootCanvas({ env, loot, getRules, logger, notify }) {
   let overlayRaf = 0;
 
   const PIXI = () => env.PIXI;
+  const beams = createLootBeams({ env, reduced });
+  /** Beam always up for this rarity? (lower ones only while every name is shown) */
+  const alwaysBeam = (rarity) => resolveRarity(rarity).rank >= resolveRarity(getRules().beamFrom).rank;
+  function refreshBeams() {
+    const all = Boolean(overlay) && overlayAll;
+    for (const s of sprites.values()) if (s.beam) s.beam.visible = all || alwaysBeam(s.rec.rarity);
+  }
+  let overlayAll = false;
 
   function records(scene) {
     const { loot: l, problem } = readLoot(scene?._source?.flags?.[MODULE_ID]?.loot);
@@ -70,10 +81,18 @@ export function createLootCanvas({ env, loot, getRules, logger, notify }) {
     const fit = (rec.size * 0.8) / Math.max(art.texture.width || 1, art.texture.height || 1);
     art.scale.set(fit);
     art.position.set(rec.size / 2, rec.size / 2);
+    const rules = getRules();
+    const beam = rules.look === "pillar"
+      ? beams.make({ rarity: rec.rarity, size: rec.size, grid: env.canvas.grid?.size || rec.size, height: rules.beamHeight })
+      : null;
+    if (beam) {
+      beam.visible = alwaysBeam(rec.rarity) || (Boolean(overlay) && overlayAll);
+      box.addChildAt(beam, 0);
+    }
     box.addChild(art);
     box.position.set(rec.x, rec.y);
     ensureLayer().addChild(box);
-    sprites.set(rec.id, { box, art, shadow, rec, fit });
+    sprites.set(rec.id, { box, art, shadow, beam, rec, fit });
     if (animate) {
       // Falls in from above, squashes on landing, settles.
       await tween(520, (t) => {
@@ -83,6 +102,7 @@ export function createLootCanvas({ env, loot, getRules, logger, notify }) {
         const squash = t > 0.55 ? Math.sin(((t - 0.55) / 0.45) * Math.PI) * 0.12 : 0;
         art.scale.set(fit * (1 + squash), fit * (1 - squash));
         shadow.scale.set(0.6 + 0.4 * t);
+        if (beam) beam.alpha = Math.max(0, (t - 0.5) * 2);
       });
     }
   }
@@ -97,6 +117,7 @@ export function createLootCanvas({ env, loot, getRules, logger, notify }) {
         s.art.alpha = 1 - t;
         s.art.scale.set(s.fit * (1 + t * 0.25));
         s.shadow.alpha = 1 - t;
+        if (s.beam) s.beam.alpha = 1 - t;
       });
     }
     s.box.destroy({ children: true });
@@ -118,26 +139,40 @@ export function createLootCanvas({ env, loot, getRules, logger, notify }) {
         tween(260, (t) => s.box.position.set(from.x + (rec.x - from.x) * t, from.y + (rec.y - from.y) * t));
       } else s.rec = rec;
     }
-    if (overlay) drawOverlay();
+    if (overlay && overlayAll) drawOverlay();
+    else if (!overlay && getRules().names === "always" && sprites.size) drawOverlay();
+    else refreshBeams();
+  }
+
+  /** Rebuild every ground item (beam settings changed). */
+  function rebuild() {
+    for (const s of sprites.values()) s.box.destroy({ children: true });
+    sprites.clear();
+    hideOverlay();
+    sync(false);
   }
 
   // ---- Right-click: names and beams ------------------------------------------------------------
 
-  function drawOverlay() {
+  function drawOverlay(only = null) {
     overlay?.remove();
+    cancelAnimationFrame(overlayRaf);
+    overlayAll = !only;
     overlay = env.document.createElement("div");
-    overlay.className = `bxf bxf-loot-overlay is-${getRules().look}`;
+    overlay.className = "bxf bxf-loot-overlay";
     for (const { rec } of sprites.values()) {
+      if (only && rec.id !== only) continue;
       const tag = env.document.createElement("button");
       tag.type = "button";
       tag.className = "bxf-loot-tag";
       tag.dataset.record = rec.id;
       tag.style.setProperty("--c", `var(--bxf-rarity-${rec.rarity})`);
-      tag.innerHTML = `<span class="bxf-loot-beam"></span><span class="bxf-loot-name"></span>`;
+      tag.innerHTML = `<span class="bxf-loot-name"></span>`;
       tag.querySelector(".bxf-loot-name").textContent = rec.quantity > 1 ? `${rec.name} ×${rec.quantity}` : rec.name;
       overlay.append(tag);
     }
     env.document.body.append(overlay);
+    refreshBeams();
     place();
   }
 
@@ -148,19 +183,24 @@ export function createLootCanvas({ env, loot, getRules, logger, notify }) {
     for (const tag of overlay.children) {
       const s = sprites.get(tag.dataset.record);
       if (!s) continue;
-      const p = c.clientCoordinatesFromCanvas({ x: s.rec.x + s.rec.size / 2, y: s.rec.y + s.rec.size * 0.9 });
+      // The name chip sits just above the artwork (design m4/BeamOptions A).
+      const p = c.clientCoordinatesFromCanvas({ x: s.rec.x + s.rec.size / 2, y: s.rec.y + s.rec.size * 0.12 });
       tag.style.left = `${p.x}px`;
       tag.style.top = `${p.y}px`;
-      tag.style.setProperty("--beam", `${Math.max(40, s.rec.size * scale * 1.3)}px`);
+      tag.style.fontSize = `${Math.max(11, Math.min(16, 13 * Math.sqrt(scale)))}px`;
     }
     overlayRaf = requestAnimationFrame(place);
   }
 
-  function showOverlay() { if (!overlay && sprites.size) drawOverlay(); }
+  function showOverlay() { if ((!overlay || !overlayAll) && sprites.size) drawOverlay(); }
+  /** Names set to "always" come straight back; the others go away. */
   function hideOverlay() {
     cancelAnimationFrame(overlayRaf);
     overlay?.remove();
     overlay = null;
+    overlayAll = false;
+    if (getRules().names === "always" && sprites.size && env.canvas?.ready) drawOverlay();
+    else refreshBeams();
   }
 
   // ---- Picking up --------------------------------------------------------------------------------
@@ -199,7 +239,7 @@ export function createLootCanvas({ env, loot, getRules, logger, notify }) {
   function start() {
     const H = env.Hooks;
     H.on("canvasReady", () => { sprites.clear(); layer = null; sync(false); });
-    H.on("canvasTearDown", () => { hideOverlay(); sprites.clear(); layer = null; });
+    H.on("canvasTearDown", () => { sprites.clear(); hideOverlay(); layer = null; });
     H.on("updateScene", (scene, changes) => {
       if (scene.id === env.canvas?.scene?.id && changes.flags?.[MODULE_ID]?.loot !== undefined) sync(true);
     });
@@ -228,8 +268,20 @@ export function createLootCanvas({ env, loot, getRules, logger, notify }) {
       if (e.button !== 0) return;
       const tag = e.target.closest?.(".bxf-loot-tag");
       if (tag) { e.preventDefault(); pickup(tag.dataset.record); return; }
-      if (overlay && !tag) hideOverlay();
+      if (overlay && !tag && overlayAll && getRules().names !== "always") hideOverlay();
     }, true);
+    // Names on hover: the item under the pointer shows its name (and beam stays as set).
+    let hovered = null;
+    env.document.addEventListener("pointermove", (e) => {
+      if (getRules().names !== "hover" || rightDown || (overlay && overlayAll)) return;
+      const rec = board()?.contains(e.target) ? hit(e.clientX, e.clientY) : (e.target.closest?.(".bxf-loot-tag") ? sprites.get(hovered)?.rec : null);
+      const id = rec?.id ?? null;
+      if (id === hovered) return;
+      hovered = id;
+      if (id) drawOverlay(id);
+      else { cancelAnimationFrame(overlayRaf); overlay?.remove(); overlay = null; }
+    }, { passive: true });
+    H.on("updateSetting", (setting) => { if (setting.key === `${MODULE_ID}.lootRules`) rebuild(); });
     env.document.addEventListener("dblclick", (e) => {
       if (!board()?.contains(e.target)) return;
       const rec = hit(e.clientX, e.clientY);

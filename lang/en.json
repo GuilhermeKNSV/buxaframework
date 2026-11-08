@@ -643,14 +643,22 @@
       "InvHint": "Changing the mode or size never moves items by itself: items that no longer fit wait in the \"Needs a place\" tray.",
       "LootOn": "Players can pick up loot",
       "LootDistance": "Pick-up distance (scene units)",
-      "LootLookLabel": "Right-click look",
+      "LootLookLabel": "Loot beams",
       "LootLook": {
-        "beam": "Beam + name",
-        "shadow": "Name only (solid plate)"
+        "pillar": "Pillar of light",
+        "off": "No beams"
       },
       "DropRange": "Limit how far players may drop",
       "DropDistance": "Drop distance (scene units)",
-      "LootHint": "A GM must be online for anything that touches the scene. The GM is never limited by distance."
+      "LootHint": "A GM must be online for anything that touches the scene. The GM is never limited by distance.",
+      "BeamFrom": "Beam always on from",
+      "BeamHeight": "Beam height (squares)",
+      "LootNamesLabel": "Item names",
+      "LootNames": {
+        "held": "Right-click held",
+        "hover": "On hover",
+        "always": "Always"
+      }
     },
     "Fx": {
       "Level": "Level",

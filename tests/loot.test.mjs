@@ -86,3 +86,20 @@ describe("loot service (GM side)", () => {
     await expect(loot.handlers.handleDrop({ payload: { sceneId: "s", actorUuid: "Actor.a", itemId: "i1", point: { x: 2000, y: 450 } }, senderId: "u" })).rejects.toThrow("too-far");
   });
 });
+
+describe("loot beam rules (design m4/BeamOptions A)", () => {
+  it("defaults to the pillar, always on from Rare, 6 squares, names while held", async () => {
+    const { defaultLootRules } = await import("../src/core/loot/records.mjs");
+    const d = defaultLootRules();
+    expect([d.look, d.beamFrom, d.beamHeight, d.names]).toEqual(["pillar", "rare", 6, "held"]);
+  });
+  it("reads the looks saved by earlier builds", async () => {
+    const { normalizeLootRules } = await import("../src/core/loot/records.mjs");
+    expect(normalizeLootRules({ look: "beam" }).value.look).toBe("pillar");
+    expect(normalizeLootRules({ look: "shadow" }).value.look).toBe("off");
+  });
+  it("rejects bad beam settings", async () => {
+    const { normalizeLootRules } = await import("../src/core/loot/records.mjs");
+    expect(normalizeLootRules({ beamFrom: "nope", beamHeight: 0, names: "x" }).errors).toHaveLength(3);
+  });
+});

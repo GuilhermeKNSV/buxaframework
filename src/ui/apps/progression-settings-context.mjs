@@ -59,6 +59,8 @@ export function prepareSettingsView({ draft, inv = null, loot = null, errors = {
     inv,
     invModes: inv ? opts(["simple", "complex"], inv.mode, (v) => L(`BUXA.PS.InvMode.${v}`)) : [],
     loot,
-    lootLooks: loot ? opts(["beam", "shadow"], loot.look, (v) => L(`BUXA.PS.LootLook.${v}`)) : []
+    lootLooks: loot ? opts(["pillar", "off"], loot.look, (v) => L(`BUXA.PS.LootLook.${v}`)) : [],
+    lootBeamFrom: loot ? opts(RARITIES, loot.beamFrom, (v) => L(`BUXA.Rarity.${v}`)) : [],
+    lootNames: loot ? opts(["held", "hover", "always"], loot.names, (v) => L(`BUXA.PS.LootNames.${v}`)) : []
   };
 }

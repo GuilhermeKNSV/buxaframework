@@ -37,6 +37,7 @@ zero-width boxes). This check exists so those never reach the owner again.
 - Scene effects (level-up, rebirth frames): `node tools/preview-fx.mjs`
 - Drag-to-reorder (drives a real drag): `node tools/preview-sort.mjs` (exit 1 if the order is wrong)
 - Inventory tab (Complex + Simple, driven drag with rotate): `node tools/preview-inventory.mjs`
+- Loot beams (Foundry's PIXI): `node tools/preview-beams.mjs`
 - Then: `npm test` and `npm run check`
 
 ## New UI surface?

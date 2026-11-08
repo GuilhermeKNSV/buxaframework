@@ -226,6 +226,9 @@
         <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="loot.looting" data-type="bool" {{#if loot.looting}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.LootOn"}}</span></label>
         <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.LootDistance"}}</span><input type="number" min="0" max="10000" data-path="loot.lootDistance" data-type="number" value="{{loot.lootDistance}}"></label>
         <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.LootLookLabel"}}</span><select data-path="loot.look">{{#each lootLooks}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.BeamFrom"}}</span><select data-path="loot.beamFrom">{{#each lootBeamFrom}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.BeamHeight"}}</span><input type="number" min="1" max="30" data-path="loot.beamHeight" data-type="number" value="{{loot.beamHeight}}"></label>
+        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.LootNamesLabel"}}</span><select data-path="loot.names">{{#each lootNames}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
         <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="loot.dropRange.enabled" data-type="bool" {{#if loot.dropRange.enabled}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.DropRange"}}</span></label>
         <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.DropDistance"}}</span><input type="number" min="0" max="10000" data-path="loot.dropRange.distance" data-type="number" value="{{loot.dropRange.distance}}"></label>
         <p class="bxf-pset__hint bxf-pset__full">{{localize "BUXA.PS.LootHint"}}</p>

@@ -8,6 +8,9 @@
   Then in a Complex inventory the item takes that shape with the art placed the same way; drag two copies of a stackable item in: they merge; drop one stack on another to merge; right-click → Split stack.
 - [ ] Right-click an item: Use / Split / Drop on the scene / Open sheet / Delete. Double-click opens it.
 - [ ] Drag an item from the sheet **onto the map**: "How many?" for stacks, then it falls onto the map with a bounce. Drag one onto the **Items sidebar**: it becomes a world item and leaves the sheet.
+- [ ] Drop a Rare-or-better item on the map: a tall pillar of light in its rarity colour stands on it, with a soft glowing pool that breathes; zoom in and out and it scales with the map. Common items have no beam until you hold right-click. Player Sheet settings → Loot: try **Beam always on from**, **Beam height** and **Item names** (Right-click held / On hover / Always).
+- [ ] Drag an item from the **Items sidebar** onto a character's inventory: a lifted, tilting item follows the pointer (not Foundry's flat picture), a dashed or solid outline shows where it goes, and it flies into its tile.
+- [ ] Complex inventory: drag an item, press **R**, drop: it lands exactly on the outlined cells with no jump and no flash at its old spot.
 - [ ] Hold **right-click** on the map: names (×N) and thin rarity beams appear; a quick right-click keeps them until your next click. Click a name (or double-click the item) with your token selected: it is collected into the inventory with "… added to …".
 - [ ] As a player (second window): looting farther than the pick-up distance is refused with "Too far from your token"; with no GM online: "A GM must be online for that".
 - [ ] Drag an item from one character's sheet onto another open character sheet: it moves (asks how many for stacks).
