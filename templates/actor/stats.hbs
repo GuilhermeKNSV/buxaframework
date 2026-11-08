@@ -1,0 +1,37 @@
+<section class="bxf-tab-panel bxf-ps__panel" data-bxf-tab-group="sheet" data-bxf-tab="stats">
+  <div class="bxf-ps__stats">
+    {{#if proficiencies.show}}
+    <section class="bxf-ps__box">
+      <header class="bxf-ps__box-head"><span class="bxf-cap">{{proficiencies.label}}</span><span class="bxf-ps__hint">{{localize "BUXA.Sheet.ProfHint"}}</span></header>
+      <div class="bxf-ps__prow is-head"><span>{{localize "BUXA.Sheet.Name"}}</span><span>{{localize "BUXA.Sheet.Linked"}}</span><span>{{localize "BUXA.Sheet.InvestedShort"}}</span><span>{{localize "BUXA.Sheet.Own"}}</span><span>{{localize "BUXA.Sheet.Modifier"}}</span><span></span></div>
+      {{#each proficiencies.rows}}
+      <div class="bxf-ps__prow">
+        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="proficiency" data-id="{{id}}" data-tooltip="{{label}}">{{label}}</button>
+        <span class="bxf-ps__muted">{{linkedText}}</span>
+        <span class="bxf-ps__num is-muted">{{invested}}</span>
+        <span class="bxf-ps__num is-muted">{{own}}</span>
+        <span class="bxf-ps__num">{{modifier}}</span>
+        {{#if ../editable}}<button type="button" class="bxf-btn" data-action="bxfAddPoints" data-pool="proficiency" data-id="{{id}}" {{#unless canSpend}}disabled{{/unless}}>+ {{localize "BUXA.Sheet.Add"}}</button>{{else}}<span></span>{{/if}}
+      </div>
+      {{else}}
+      <p class="bxf-ps__empty">{{localize "BUXA.Sheet.NoProficiencies"}}</p>
+      {{/each}}
+    </section>
+    {{/if}}
+    {{#if otherStats.show}}
+    <section class="bxf-ps__box">
+      <header class="bxf-ps__box-head"><span class="bxf-cap">{{localize "BUXA.Sheet.OtherStats"}}</span></header>
+      {{#if otherStats.dr.show}}
+      <div class="bxf-ps__stat"><div><b>{{localize "BUXA.Sheet.DR"}}</b><small>{{localize "BUXA.Sheet.DRHint"}}</small></div>
+        <input class="bxf-ps__res-in is-big" type="number" min="0" data-bxf-dr value="{{otherStats.dr.value}}" {{#unless editable}}disabled{{/unless}}></div>
+      {{/if}}
+      {{#if otherStats.init.show}}
+      <div class="bxf-ps__stat"><div><b>{{localize "BUXA.Sheet.Initiative"}}</b><small>{{otherStats.init.source}} · {{localize "BUXA.Sheet.InitHint"}}</small></div><b class="bxf-ps__num is-accent">{{otherStats.init.value}}</b></div>
+      {{/if}}
+    </section>
+    {{/if}}
+  </div>
+</section>
+<section class="bxf-tab-panel bxf-ps__panel" data-bxf-tab-group="sheet" data-bxf-tab="inventory">
+  <p class="bxf-ps__empty">{{localize "BUXA.Sheet.InventoryLater"}}</p>
+</section>

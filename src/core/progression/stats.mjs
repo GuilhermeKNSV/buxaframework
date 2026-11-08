@@ -99,7 +99,7 @@ export function rollOptions(dice, modifier, { proficiency = false } = {}) {
 }
 
 export function rollFormula({ count, keep, modifier }) {
-  const pool = count > 1 ? `{${Array(count).fill("1d20").join(",")}}${keep === "worst" ? "kl" : "kh"}` : "1d20";
+  const pool = count > 1 ? `${count}d20${keep === "worst" ? "kl" : "kh"}` : "1d20";
   if (!modifier) return pool;
   return `${pool} ${modifier < 0 ? "-" : "+"} ${Math.abs(modifier)}`;
 }

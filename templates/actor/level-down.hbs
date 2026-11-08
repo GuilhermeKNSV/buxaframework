@@ -1,0 +1,8 @@
+<div class="bxf-dlg">
+  <p>{{localize "BUXA.Sheet.LevelDownText"}}</p>
+  {{#if rows.length}}
+  <div class="bxf-dlg__row is-head"><span>{{localize "BUXA.Sheet.Undone"}}</span><span>{{localize "BUXA.Sheet.Now"}}</span><span></span><span>{{localize "BUXA.Sheet.After"}}</span></div>
+  {{#each rows}}<div class="bxf-dlg__row"><span>{{label}} −{{amount}}</span><span>{{before}}</span><span>→</span><b class="is-down">{{after}}</b></div>{{/each}}
+  {{else}}<p class="bxf-dlg__muted">{{localize "BUXA.Sheet.NothingRefunded"}}</p>{{/if}}
+  {{#each revoked}}<p class="bxf-dlg__warn">{{this}}</p>{{/each}}
+</div>

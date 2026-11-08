@@ -224,9 +224,9 @@ describe("proficiencies, rolls, numbers", () => {
   });
   it("roll formulas: advantage adds a die, proficiency advantage is 2d20 (R66)", () => {
     const o = rollOptions(2, 6);
-    expect(rollFormula(o.normal)).toBe("{1d20,1d20}kh + 6");
-    expect(rollFormula(o.advantage)).toBe("{1d20,1d20,1d20}kh + 6");
-    expect(rollFormula(o.disadvantage)).toBe("{1d20,1d20}kl + 6");
+    expect(rollFormula(o.normal)).toBe("2d20kh + 6");
+    expect(rollFormula(o.advantage)).toBe("3d20kh + 6");
+    expect(rollFormula(o.disadvantage)).toBe("2d20kl + 6");
     expect(rollFormula(rollOptions(1, -1, { proficiency: true }).normal)).toBe("1d20 - 1");
   });
   it("number display modes", () => {

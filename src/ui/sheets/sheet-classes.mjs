@@ -1,5 +1,6 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { prepareItemSheetContext } from "./item-sheet-context.mjs";
+import { createActorSheetClass } from "./actor-sheet.mjs";
 import { readVersioned } from "../../core/versioned.mjs";
 import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mjs";
 
@@ -7,13 +8,9 @@ import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mj
  * Builds the sheet classes from Foundry's application namespace (passed in, so nothing
  * touches Foundry globals at import time). `env` supplies game/CONFIG access for context.
  */
-export function createSheetClasses({ api, sheets }, BuxaAppMixin, env, { openItemConfig, itemUse } = {}) {
+export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, gateway, uiState } = {}) {
+  const { api, sheets } = applications;
   const { HandlebarsApplicationMixin } = api;
-
-  class BuxaActorSheet extends BuxaAppMixin(HandlebarsApplicationMixin(sheets.ActorSheetV2)) {
-    static DEFAULT_OPTIONS = { classes: ["bxf", "bxf-sheet"], position: { width: 640, height: 520 } };
-    static PARTS = { body: { template: `${TEMPLATE_ROOT}/actor-sheet.hbs` } };
-  }
 
   class BuxaItemSheet extends BuxaAppMixin(HandlebarsApplicationMixin(sheets.ItemSheetV2)) {
     static DEFAULT_OPTIONS = {
@@ -113,7 +110,8 @@ export function createSheetClasses({ api, sheets }, BuxaAppMixin, env, { openIte
     }
   }
 
-  return { ActorSheet: BuxaActorSheet, ItemSheet: BuxaItemSheet };
+  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, env });
+  return { ActorSheet, ItemSheet: BuxaItemSheet };
 }
 
 function targetLabel(target, CONFIG, game) {

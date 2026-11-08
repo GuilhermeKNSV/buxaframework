@@ -1,0 +1,10 @@
+<form class="bxf-pop__form" autocomplete="off">
+  <header class="bxf-pop__head">{{label}} · {{localize "BUXA.Sheet.AddPoints"}}</header>
+  <label class="bxf-cap" for="bxf-add-amount">{{localize "BUXA.Sheet.HowMany"}}</label>
+  <input id="bxf-add-amount" class="bxf-pop__amount" name="amount" type="number" min="1" step="1" max="{{max}}" placeholder="0" required>
+  <div class="bxf-pop__line"><span>{{localize "BUXA.Sheet.Now"}}</span><b>{{value}}</b></div>
+  <div class="bxf-pop__line"><span>{{localize "BUXA.Sheet.PointsLeft"}}</span><b>{{available}}</b></div>
+  {{#if room}}<div class="bxf-pop__line"><span>{{localize "BUXA.Sheet.Room"}}</span><b>{{room}}</b></div>{{/if}}
+  <p class="bxf-pop__hint">{{localize "BUXA.Sheet.AdditiveHint"}}</p>
+  <footer class="bxf-pop__foot"><button type="button" class="bxf-btn" data-pop="cancel">{{localize "BUXA.Common.Cancel"}}</button><button type="submit" class="bxf-btn bxf-btn--primary">{{localize "BUXA.Sheet.Add"}}</button></footer>
+</form>

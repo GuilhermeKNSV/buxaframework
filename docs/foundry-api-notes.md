@@ -218,3 +218,8 @@ Status: VERIFIED (client/common source).
 - `new foundry.dice.Roll(formula)`; `await roll.evaluate()`; `await roll.toMessage({ speaker, flavor })`.
 - `ChatMessage.implementation.getSpeaker({ actor })`.
 - Dice pools work: `{2d6+1,2d6+1}kh` keeps the higher total.
+
+## M3 (verified 2026-11-08, V14 build 369 source)
+- `Roll#toMessage(messageData, { messageMode })` (client/dice/roll.mjs:927): `rollMode` option is deprecated since 14 (until 16) in favour of `messageMode` (a key of `CONFIG.ChatMessage.modes`); default is `game.settings.get("core","messageMode")`, applied via `msg.applyMode`. `messageData.content` overrides the default `String(total)`, `rolls` is set to `[this]`. So a custom chat card = `roll.toMessage({ speaker, content: html })` and it follows the user's chosen mode.
+- `DialogV2.confirm({ yes, no, ...config })` (client/applications/api/dialog.mjs:346) resolves true / false / null (dismissed); `DialogV2.wait` underlies it.
+- Dice keep: `3d20kh` / `2d20kl` keep on one Die term, so `roll.dice[0].results` lists every d20 with `active`/`discarded`.

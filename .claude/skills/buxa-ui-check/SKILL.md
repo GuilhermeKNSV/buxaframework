@@ -32,6 +32,7 @@ zero-width boxes). This check exists so those never reach the owner again.
 ## Commands
 - Item configuration: `node tools/preview-config.mjs` (exit 1 on layout problems)
 - Item sheets (12 tiers): `node tools/preview-items.mjs`
+- Player sheet (Basic, Stats): `node tools/preview-player.mjs` (exit 1 on layout problems)
 - Then: `npm test` and `npm run check`
 
 ## New UI surface?

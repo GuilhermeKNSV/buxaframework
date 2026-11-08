@@ -1,0 +1,5 @@
+<div class="bxf bxf-roll" style="--c: {{color}}">
+  <header><b>{{label}}</b>{{#if modeText}}<span>{{modeText}}</span>{{/if}}{{#if tierText}}<small>{{tierText}}</small>{{/if}}</header>
+  <div class="bxf-roll__dice">{{#each dice}}<span class="bxf-roll__die{{#if kept}} is-kept{{/if}}">{{result}}</span>{{/each}}{{#if modText}}<span class="bxf-roll__mod">{{modText}}</span>{{/if}}</div>
+  <footer><span>{{detail}}</span><b>{{total}}</b></footer>
+</div>

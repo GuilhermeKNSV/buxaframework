@@ -40,6 +40,17 @@ export const SETTING_DEFINITIONS = {
     default: defaultProgressionConfig,
     normalize: normalizeProgressionConfig
   },
+  sheetUi: {
+    scope: "client",
+    config: false,
+    type: Object,
+    versions: [1],
+    default: () => ({ schemaVersion: 1, entries: {} }),
+    normalize(value) {
+      const ok = value.entries && typeof value.entries === "object" && !Array.isArray(value.entries);
+      return { value: { schemaVersion: 1, entries: ok ? value.entries : {} }, errors: [] };
+    }
+  },
   journal: {
     scope: "world",
     config: false,

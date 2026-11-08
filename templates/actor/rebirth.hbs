@@ -1,0 +1,7 @@
+<div class="bxf-dlg">
+  <div class="bxf-dlg__tiers"><span style="--c: {{fromColor}}">{{fromTag}}</span><span>→</span><span class="is-next" style="--c: {{toColor}}">{{toTag}}</span></div>
+  <div class="bxf-dlg__line"><span>{{localize "BUXA.Sheet.Invested"}}</span><b>{{localize "BUXA.Sheet.Kept"}} ({{invested}})</b></div>
+  <div class="bxf-dlg__line"><span>{{localize "BUXA.Sheet.RollDice"}}</span><b>{{diceFrom}} → {{diceTo}}</b></div>
+  {{#if capTo}}<div class="bxf-dlg__line"><span>{{localize "BUXA.Sheet.ModCap"}}</span><b>+{{capFrom}} → +{{capTo}}</b></div>{{/if}}
+  {{#if borrowed}}<p class="bxf-dlg__warn">{{borrowedText}}</p>{{/if}}
+</div>

@@ -35,6 +35,10 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     }
     return {
       bonusFor: (kind, id) => (index.get(`${kind}:${id}`) ?? []).map((e) => e.inc),
+      listFor: (kind, id) => (index.get(`${kind}:${id}`) ?? []).map((e) => ({
+        uuid: e.item.uuid, name: e.item.name, passive: e.inc.activation === "passive",
+        amount: e.inc.mode === "percent" ? `${e.inc.value}%` : e.inc.value
+      })),
       sourcesFor: (id) => (index.get(`attribute:${id}`) ?? [])
         .filter((e) => e.inc.mode === "flat" && e.inc.value > 0)
         .map((e) => ({ uuid: e.item.uuid, name: e.item.name, amount: e.inc.value }))
@@ -196,8 +200,11 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     return gateway.update(actor, changes, { context: { action: "resource-labels" } });
   }
 
+  /** Item sources affecting an attribute, for the breakdown (R85). */
+  const sourcesFor = (actor, attrId) => bonusIndex(actor).listFor("attribute", attrId);
+
   if (!logger) throw new Error("progression service needs a logger");
-  return { state, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
+  return { sourcesFor, state, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
 }
 
 function setNested(obj, path, value) {

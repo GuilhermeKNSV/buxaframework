@@ -59,7 +59,11 @@ export async function lintLayout(page, rootSelector) {
       }
       // squeezed controls: a form control narrower than it needs
       if (["SELECT", "INPUT", "BUTTON"].includes(el.tagName) && el.type !== "checkbox" && el.type !== "radio" && el.type !== "hidden") {
-        if (el.scrollWidth > el.clientWidth + 2 && el.tagName !== "INPUT") problems.push(`text cut off inside control: ${name(el)}`);
+        if (el.scrollWidth > el.clientWidth + 2 && el.tagName !== "INPUT") {
+          // Deliberate truncation (ellipsis) is fine only when the full text is available on hover.
+          if (s.textOverflow !== "ellipsis") problems.push(`text cut off inside control: ${name(el)}`);
+          else if (!el.title && !el.dataset.tooltip) problems.push(`truncated without a tooltip: ${name(el)}`);
+        }
         if (el.tagName === "SELECT") {
           const longest = Math.max(...[...el.options].map((o) => o.text.length));
           const perChar = parseFloat(s.fontSize) * 0.5;

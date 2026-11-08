@@ -12,6 +12,7 @@ import { createKitPreviewClass } from "./ui/apps/kit-preview.mjs";
 import { createItemConfigClass } from "./ui/apps/item-config.mjs";
 import { createItemUse } from "./services/item-use.mjs";
 import { createProgression } from "./services/progression.mjs";
+import { createUiState } from "./services/ui-state.mjs";
 
 let runtime;
 
@@ -49,13 +50,17 @@ Hooks.once("init", () => {
     events: runtime.events,
     logger: runtime.logger
   });
+  const uiState = createUiState({ registry: runtime.registry });
+  Hooks.on("deleteActor", (actor) => uiState.forgetActor(actor.uuid));
   // Item changes on an actor can remove the bonus a rebirth relied on (R28). Only the client that made the change writes.
   for (const hook of ["createItem", "updateItem", "deleteItem"]) {
     Hooks.on(hook, (item, ...rest) => {
       if (rest.at(-1) === game.user.id && item.parent?.documentName === "Actor") progression.recalc(item.parent);
     });
   }
-  const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, { openItemConfig: (item) => ItemConfig.open(item), itemUse });
+  const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
+    openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, gateway: runtime.gateway, uiState
+  });
   const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);
   registerSheets({
     DocumentSheetConfig: foundry.applications.apps.DocumentSheetConfig,

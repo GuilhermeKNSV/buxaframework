@@ -1,0 +1,80 @@
+// Preview + layout check of the player sheet (M3) with Foundry's real CSS loaded.
+// Usage: node tools/preview-player.mjs → design/previews/player-<tab>[-narrow].png and a lint report. Exit 1 on problems.
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import Handlebars from "handlebars";
+import { chromium } from "playwright";
+import { createProgression } from "../src/services/progression.mjs";
+import { defaultProgressionConfig, newProficiency, newResource } from "../src/core/progression/config.mjs";
+import { emptyLedger, addSpend, addClaim } from "../src/core/progression/ledger.mjs";
+import { ITEM_RULES_VERSION, defaultItemRules } from "../src/core/items/rules.mjs";
+import { buildActorSheetContext } from "../src/ui/sheets/actor-sheet-context.mjs";
+import { foundryHead, foundryWindow, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
+const localize = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
+const format = (key, data) => localize(key).replace(/\{(\w+)\}/g, (_, k) => data[k]);
+Handlebars.registerHelper("localize", localize);
+Handlebars.registerHelper("or", (...a) => a.slice(0, -1).some(Boolean));
+
+const cfg = defaultProgressionConfig();
+cfg.attributePoints = { ...cfg.attributePoints, enabled: true, starting: 120, grant: 2, every: 1, playersCanRefund: true };
+cfg.fields = [{ id: "name", label: "Name", width: 6, locked: true }, { id: "race", label: "Race", width: 3 }, { id: "class", label: "Class", width: 3 },
+  { id: "bg", label: "Background", width: 4 }, { id: "faction", label: "Faction", width: 4 }, { id: "deity", label: "Deity", width: 4 }];
+for (const id of ["dex", "wis"]) Object.assign(cfg.attributes.find((a) => a.id === id).rebirth, { enabled: true, maxPoints: 20, lockModifier: true });
+cfg.attributes.find((a) => a.id === "cha").label = "Charisma of an unusually long attribute name";
+cfg.proficiencies.enabled = true;
+cfg.proficiencies.entries = [["archery", "Archery", "dex"], ["stealth", "Stealth", "dex"], ["survival", "Survival", "wis"], ["perception", "Perception", "wis"], ["athletics", "Athletics", "str"], ["arcana", "Arcana", ""], ["persuasion", "Persuasion", "cha"]]
+  .map(([id, l, a]) => newProficiency(id, l, a));
+cfg.resources.push({ ...newResource("st", "Stamina", "secondary", "#55c86a"), startMax: 30 });
+cfg.otherStats = { damageReduction: { enabled: true, resourceId: "hp" }, initiative: { enabled: true, attributeId: "dex" } };
+
+let l = emptyLedger();
+l.level = 12;
+const spend = (target, amount, pool = "attribute") => { l = addSpend(l, { pool, target, amount, at: 0 }); };
+spend("str", 18); spend("dex", 20); spend("dex", 2); spend("con", 14); spend("wis", 40); spend("int", 10); spend("cha", 12);
+spend("archery", 6, "proficiency"); spend("stealth", 4, "proficiency"); spend("survival", 3, "proficiency");
+l = addClaim(l, "dex", { at: 0, borrowed: [] }); l = addClaim(l, "wis", { at: 0, borrowed: [] });
+
+const actor = {
+  uuid: "Actor.preview", name: "Aria Vel", img: pathToFileURL("D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/svg/mystery-man.svg").href,
+  _source: { flags: { buxaframework: { progression: { ...l, schemaVersion: 1 } } }, system: { attributes: { hp: { value: 41, max: 64 } }, resources: { primary: { value: 18, max: 25 }, secondary: { value: 30, max: 30 } } } },
+  items: [{ uuid: "Item.g", name: "Stormcaller's Gauntlet", _source: { system: { quantity: 1, equipped: true }, flags: { buxaframework: { item: { ...defaultItemRules(), schemaVersion: ITEM_RULES_VERSION,
+    increases: [{ id: "i", target: { kind: "attribute", key: "dex", field: "value" }, mode: "flat", value: 2, activation: "equipped", discovery: "revealed" }] } } } } }]
+};
+const svc = createProgression({ gateway: {}, getConfig: () => cfg, getUser: () => ({ isGM: false }), logger: { debug() {} } });
+const context = buildActorSheetContext({
+  state: svc.state(actor),
+  actor: { name: actor.name, img: actor.img, fields: { race: "Half-elf", class: "Ranger", bg: "Outlander", faction: "Grey Wardens" }, tracked: { hp: true, st: true }, damageReduction: 3 },
+  ui: { locked: ["int"], open: ["dex"] }, isGM: false, isOwner: true, localize, format
+});
+const tpl = (n) => Handlebars.compile(readFileSync(`${root}templates/actor/${n}.hbs`, "utf8"))(context);
+const body = tpl("header") + tpl("basic") + tpl("stats");
+const tabs = readFileSync(`${root}src/ui/base/tab-state.mjs`, "utf8").replace(/export /g, "");
+
+mkdirSync(`${root}design/previews`, { recursive: true });
+const browser = await chromium.launch();
+let failures = 0;
+for (const [label, width, height] of [["", 860, 760], ["-narrow", 640, 720]]) {
+  const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
+<body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-player-sheet", title: "Aria Vel", body, width, height })}
+<script>${tabs}const m=createTabMemory();const r=document.querySelector('.application');applyTabs(r,m,'k');window.selectTab=(t)=>{m.set('k','sheet',t);applyTabs(r,m,'k');};</script></body></html>`;
+  const file = `${root}design/previews/player${label}.html`;
+  writeFileSync(file, html);
+  const page = await browser.newPage({ viewport: { width: width + 40, height: height + 40 } });
+  await page.goto(pathToFileURL(file).href);
+  await page.waitForTimeout(600);
+  for (const tab of ["basic", "stats"]) {
+    await page.evaluate((t) => window.selectTab(t), tab);
+    await page.screenshot({ path: `${root}design/previews/player-${tab}${label}.png` });
+    const problems = await lintLayout(page, ".window-content");
+    failures += problems.length;
+    console.log(`${tab}${label || " (default)"}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);
+    for (const p of problems) console.log(`   - ${p}`);
+  }
+  await page.close();
+}
+await browser.close();
+console.log(failures ? `Layout check: ${failures} problem(s). Browser preview with Foundry CSS, not Foundry itself.` : "Layout check passed. Browser preview with Foundry CSS, not Foundry itself.");
+process.exit(failures ? 1 : 0);

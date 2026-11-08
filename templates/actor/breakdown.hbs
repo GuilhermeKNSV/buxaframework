@@ -1,0 +1,7 @@
+<div class="bxf-pop__breakdown">
+  <header class="bxf-pop__head">{{title}}</header>
+  {{#each rows}}
+  <div class="bxf-pop__line{{#if item}} is-item{{/if}}"><span style="{{#if color}}color: {{color}}{{/if}}">{{label}}{{#if tag}} <em class="bxf-tag">{{tag}}</em>{{/if}}</span><b>{{value}}</b></div>
+  {{/each}}
+  <div class="bxf-pop__line is-total"><span>{{localize "BUXA.Sheet.Total"}}</span><b>{{total}}</b></div>
+</div>

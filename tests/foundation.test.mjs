@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import fc from "fast-check";
 import { readVersioned } from "../src/core/versioned.mjs";
 import { checkArchitecture } from "../tools/check-architecture.mjs";
@@ -46,8 +46,10 @@ describe("tooling", () => {
   it("every localize key used in templates exists in lang/en.json", () => {
     const en = JSON.parse(readFileSync(new URL("../lang/en.json", import.meta.url), "utf8"));
     const has = (key) => key.split(".").reduce((o, k) => o?.[k], en) !== undefined;
-    for (const name of ["actor-sheet.hbs", "item-sheet.hbs", "item-config.hbs", "kit-preview.hbs"]) {
-      const hbs = readFileSync(new URL(`../templates/${name}`, import.meta.url), "utf8");
+    const names = readdirSync(new URL("../templates/", import.meta.url), { recursive: true }).filter((n) => String(n).endsWith(".hbs"));
+    expect(names.length).toBeGreaterThan(10);
+    for (const name of names) {
+      const hbs = readFileSync(new URL(`../templates/${String(name).replaceAll("\\", "/")}`, import.meta.url), "utf8");
       for (const [, key] of hbs.matchAll(/localize\s+"([^"]+)"/g)) expect(has(key), key).toBe(true);
     }
   });

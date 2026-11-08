@@ -1,0 +1,130 @@
+import { rarityColorVar } from "../../core/rarity.mjs";
+import { rollOptions, rollFormula } from "../../core/progression/stats.mjs";
+import { tierStyle } from "../../core/progression/config.mjs";
+
+/**
+ * Player sheet context (spec sheets R5-R12, R39-R47; progression R18-R75). Pure: everything
+ * comes in as plain data (progression state, actor bits, per-user UI state) plus localize/format.
+ *
+ * @param {object} a
+ * @param {object} a.state   progression service state(actor)
+ * @param {object} a.actor   { name, img, fields: {id: text}, tracked: {resourceId: bool} }
+ * @param {object} a.ui      per-user { order: string[], locked: string[], open: string[] }
+ */
+export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, localize, format }) {
+  const { cfg } = state;
+  const sign = (n) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`);
+  const locked = new Set(ui.locked ?? []);
+  const open = new Set(ui.open ?? []);
+  const attrPool = cfg.attributePoints;
+  const canLevel = isGM || (cfg.level.permission === "owner" && isOwner);
+
+  const order = ui.order ?? [];
+  const rank = (id) => { const i = order.indexOf(id); return i < 0 ? 1e6 + cfg.attributes.findIndex((a) => a.id === id) : i; };
+  const attributes = [...cfg.attributes].sort((a, b) => rank(a.id) - rank(b.id)).map((def) => {
+    const st = state.attributes[def.id];
+    const tier = st.tier;
+    const next = def.rebirth.enabled ? tierStyle(cfg, st.claimed + 1) : null;
+    const isLocked = locked.has(def.id);
+    const itemBonus = st.bonus.flat;
+    return {
+      id: def.id,
+      label: def.label,
+      tag: def.tag,
+      value: st.value,
+      modifier: sign(st.modifier),
+      dice: `${st.dice}d20`,
+      tierN: st.claimed,
+      tierStyle: tier ? `--tier: ${rarityColorVar(tier.rarity)}` : "",
+      tierClass: tier ? "has-tier" : "",
+      tierName: tier ? format("BUXA.Sheet.RebirthTier", { tag: tier.tag }) : "",
+      rebirth: def.rebirth.enabled,
+      ready: st.ready,
+      cyclePct: st.cycle ? Math.round((100 * st.cycle.progress) / st.cycle.cap) : null,
+      cycleText: st.cycle ? (st.ready ? localize("BUXA.Sheet.ReadyToRebirth") : format("BUXA.Sheet.ToRebirth", { now: st.cycle.progress, cap: st.cycle.cap })) : "",
+      nextTierText: next ? format("BUXA.Sheet.NextTier", { from: tier?.tag ?? "0", to: next.tag, dice: 1 + Math.floor((st.claimed + 1) / def.rebirth.dieEvery) }) : "",
+      itemBonusText: itemBonus ? format("BUXA.Sheet.FromItems", { n: sign(itemBonus) }) : "",
+      locked: isLocked,
+      open: open.has(def.id) || st.ready,
+      canSpend: attrPool.enabled && isOwner && !isLocked && !st.ready && state.pools.attribute.available > 0 && st.room > 0,
+      canRefund: attrPool.enabled && !isLocked && st.invested > st.refundFloor && (isGM || (isOwner && attrPool.playersCanRefund)),
+      canRebirth: st.ready && isOwner && !isLocked,
+      unsupported: st.unsupported.length > 0
+    };
+  });
+
+  const fields = cfg.fields.map((f) => ({
+    id: f.id, label: f.label, width: f.width, isName: f.id === "name",
+    value: f.id === "name" ? actor.name : actor.fields?.[f.id] ?? ""
+  }));
+
+  const resources = state.resources.map((r) => {
+    const def = cfg.resources.find((d) => d.id === r.id);
+    return {
+      id: r.id, label: r.label, color: def.color, value: r.value, max: r.max,
+      pct: Math.round(100 * r.pct), tracked: actor.tracked?.[r.id] === true
+    };
+  });
+
+  const prof = cfg.proficiencies;
+  const proficiencies = {
+    show: prof.enabled,
+    label: prof.label,
+    rows: state.proficiencies.map((p) => ({
+      id: p.id, label: p.label, invested: p.invested, own: sign(p.own), modifier: sign(p.modifier),
+      linkedText: p.linked ? `${p.linked.label} ${sign(p.linked.modifier)}` : localize("BUXA.Sheet.NoLink"),
+      canSpend: prof.points.enabled && isOwner && state.pools.proficiency.available > 0
+    }))
+  };
+
+  const pools = [
+    { id: "attribute", label: attrPool.label, available: state.pools.attribute.available, show: attrPool.enabled, primary: true },
+    { id: "proficiency", label: prof.points.label, available: state.pools.proficiency.available, show: prof.enabled && prof.points.enabled }
+  ].filter((p) => p.show);
+
+  const init = cfg.otherStats.initiative;
+  const initAttr = init.attributeId ? state.attributes[init.attributeId] : null;
+  return {
+    editable: isOwner,
+    isGM,
+    tabLabel: cfg.general.tabLabel,
+    portrait: actor.img,
+    fields,
+    level: { show: cfg.level.enabled, label: cfg.level.label, value: state.level, canChange: canLevel, canDown: canLevel && state.level > 0 },
+    pools,
+    resources,
+    attributes,
+    collapseAllowed: cfg.collapse,
+    proficiencies,
+    otherStats: {
+      show: cfg.otherStats.damageReduction.enabled || init.enabled,
+      dr: { show: cfg.otherStats.damageReduction.enabled, value: actor.damageReduction ?? 0 },
+      init: { show: init.enabled, value: sign(initAttr?.modifier ?? 0), source: initAttr?.label ?? "" }
+    },
+    fx: cfg.fx
+  };
+}
+
+/** Breakdown rows for one attribute (R37, R85; sheets R44). */
+export function attributeBreakdown(state, attrId, sources, localize) {
+  const st = state.attributes[attrId];
+  const rows = [{ label: localize("BUXA.Sheet.Invested"), value: String(st.invested) }];
+  if (st.claimed) rows.push({ label: st.tier ? `${localize("BUXA.Sheet.Rebirth")} ${st.tier.tag}` : localize("BUXA.Sheet.Rebirth"), value: `${st.dice}d20`, color: rarityColorVar(st.tier.rarity) });
+  for (const s of sources) {
+    const v = typeof s.amount === "number" ? (s.amount < 0 ? `−${Math.abs(s.amount)}` : `+${s.amount}`) : s.amount;
+    rows.push({ label: s.name, value: v, item: true, uuid: s.uuid, tag: s.passive ? localize("BUXA.Sheet.Passive") : "" });
+  }
+  rows.push({ label: localize("BUXA.Sheet.Modifier"), value: st.modifier < 0 ? `−${-st.modifier}` : `+${st.modifier}` });
+  return { title: `${st.label} ${st.value}`, rows, total: st.value };
+}
+
+/** Roll menu entries with their formulas (R66). */
+export function rollMenu(dice, modifier, { proficiency = false, localize }) {
+  const o = rollOptions(dice, modifier, { proficiency });
+  const text = (x) => `${x.count} × 1d20 ${modifier < 0 ? "−" : "+"} ${Math.abs(modifier)}${x.keep ? ` · ${localize(x.keep === "best" ? "BUXA.Roll.KeepBest" : "BUXA.Roll.KeepWorst")}` : ""}`;
+  return [
+    { mode: "normal", label: localize("BUXA.Roll.Roll"), detail: text(o.normal), formula: rollFormula(o.normal) },
+    { mode: "advantage", label: localize("BUXA.Roll.Advantage"), detail: text(o.advantage), formula: rollFormula(o.advantage) },
+    { mode: "disadvantage", label: localize("BUXA.Roll.Disadvantage"), detail: text(o.disadvantage), formula: rollFormula(o.disadvantage) }
+  ];
+}
