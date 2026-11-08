@@ -46,7 +46,7 @@ function world({ gm = false, near = true, rules = defaultLootRules() } = {}) {
   const inventory = {
     itemsOf: () => [...bag.values()].map((i) => ({ id: i.id, quantity: i.quantity })),
     takeOut: async (_a, id, q) => { const i = bag.get(id); i.quantity -= q; if (!i.quantity) bag.delete(id); return { ok: true }; },
-    receive: async (_a, data) => { received.push(data); return { ok: true, id: "new", overflow: false }; }
+    receive: async (_a, data, opts) => { received.push({ ...data, opts }); return { ok: true, id: "new", overflow: false }; }
   };
   const token = { x: near ? 400 : 4000, y: 400, width: 1, height: 1 };
   const F = { scene: () => scene, actor: async () => actor, user: () => user, tokensOf: () => [token], grid: () => ({ size: 100, distance: 5, rect: { x: 0, y: 0, width: 5000, height: 1000 } }) };
@@ -74,6 +74,18 @@ describe("loot service (GM side)", () => {
     await far.loot.handlers.handleDrop({ payload: { sceneId: "s", actorUuid: "Actor.a", itemId: "i1", point: { x: 500, y: 450 } }, senderId: "u" });
     await expect(far.loot.handlers.handlePickup({ payload: { sceneId: "s", actorUuid: "Actor.a", recordId: "r1" }, senderId: "u" })).rejects.toThrow(AuthorityRejection);
   });
+  it("a drag onto the sheet picks up into the cell it was released over (R40)", async () => {
+    const { loot, received } = world();
+    await loot.handlers.handleDrop({ payload: { sceneId: "s", actorUuid: "Actor.a", itemId: "i1", point: { x: 500, y: 450 } }, senderId: "u" });
+    await loot.handlers.handlePickup({ payload: { sceneId: "s", actorUuid: "Actor.a", recordId: "r1", prefer: { x: 3, y: 1 } }, senderId: "u" });
+    expect(received[0].opts.prefer).toEqual({ x: 3, y: 1 });
+  });
+  it("ignores a malformed preferred cell", async () => {
+    const { loot, received } = world();
+    await loot.handlers.handleDrop({ payload: { sceneId: "s", actorUuid: "Actor.a", itemId: "i1", point: { x: 500, y: 450 } }, senderId: "u" });
+    await loot.handlers.handlePickup({ payload: { sceneId: "s", actorUuid: "Actor.a", recordId: "r1", prefer: { x: -1, y: "a" } }, senderId: "u" });
+    expect(received[0].opts.prefer).toBeNull();
+  });
   it("looting off refuses players, not the GM (R53)", async () => {
     const rules = { ...defaultLootRules(), looting: false };
     const p = world({ rules });
@@ -88,10 +100,10 @@ describe("loot service (GM side)", () => {
 });
 
 describe("loot beam rules (design m4/BeamOptions A)", () => {
-  it("defaults to the pillar, always on from Rare, 6 squares, names while held", async () => {
+  it("defaults to the pillar shown only on right-click, 6 squares, names while held", async () => {
     const { defaultLootRules } = await import("../src/core/loot/records.mjs");
     const d = defaultLootRules();
-    expect([d.look, d.beamFrom, d.beamHeight, d.names]).toEqual(["pillar", "rare", 6, "held"]);
+    expect([d.look, d.beamFrom, d.beamHeight, d.names]).toEqual(["pillar", "none", 6, "held"]);
   });
   it("reads the looks saved by earlier builds", async () => {
     const { normalizeLootRules } = await import("../src/core/loot/records.mjs");

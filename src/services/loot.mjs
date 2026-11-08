@@ -82,7 +82,10 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     if (!(Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= record.quantity)) reject("bad-amount");
     const grid = F.grid(scene);
     if (!user.isGM && distanceUnits(tokenCenter(token, grid), centerOf(record), grid.size, grid.distance) > rules.lootDistance) reject("too-far");
-    const got = await inventory.receive(actor, { ...record.data, system: { ...record.data.system, quantity } }, { prefer: null });
+    // A drag from the map onto the sheet names the cell it was released over (R40); anything else: first fit.
+    const p = payload.prefer;
+    const prefer = p && Number.isInteger(p.x) && Number.isInteger(p.y) && p.x >= 0 && p.y >= 0 && p.x < 100 && p.y < 100 ? { x: p.x, y: p.y } : null;
+    const got = await inventory.receive(actor, { ...record.data, system: { ...record.data.system, quantity } }, { prefer });
     if (!got.ok) reject(got.reason);
     try {
       await writeLoot(scene, (l) => {

@@ -15,10 +15,10 @@ export const defaultLootRules = () => ({
   looting: true,
   lootDistance: 10,
   dropRange: { enabled: false, distance: 30, outline: true },
-  // Beams (owner pick 2026-11-08, design m4/BeamOptions A): "pillar" or "off"; always on from `beamFrom`
-  // rarity up, lower ones only while names are shown; height in grid squares. Names: "held" | "hover" | "always".
+  // Beams (owner pick 2026-11-08, design m4/BeamOptions A): "pillar" or "off". Shown while right-click is
+  // held; `beamFrom` "none" (owner default) or a rarity from which beams stay on all the time; height in grid squares. Names: "held" | "hover" | "always".
   look: "pillar",
-  beamFrom: "rare",
+  beamFrom: "none",
   beamHeight: 6,
   names: "held",
   gmSeesAll: true
@@ -38,7 +38,7 @@ export function normalizeLootRules(stored) {
   if (v.look === "beam") v.look = "pillar";
   if (v.look === "shadow") v.look = "off";
   if (!BEAM_LOOKS.includes(v.look)) errors.push("look: pillar or off");
-  if (!RARITIES.includes(v.beamFrom)) errors.push("beamFrom: a rarity");
+  if (v.beamFrom !== "none" && !RARITIES.includes(v.beamFrom)) errors.push("beamFrom: none or a rarity");
   if (!(Number.isFinite(v.beamHeight) && v.beamHeight >= 1 && v.beamHeight <= 30)) errors.push("beamHeight: 1 to 30 squares");
   if (!NAME_MODES.includes(v.names)) errors.push("names: held, hover or always");
   v.schemaVersion = LOOT_RULES_VERSION;

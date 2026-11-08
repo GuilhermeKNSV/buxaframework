@@ -24,3 +24,13 @@
 | Scene loot snapshot is visible to every client (scene flags are broadcast) | hidden/GM-only item lines can be read from the scene data by a determined player until the secret store lands (ADR 0010, secrecy spike) | players only *see* name, art, rarity, quantity (publicView); real fix = secret store |
 | Inventory creates/deletes items with `createEmbeddedDocuments`/`deleteEmbeddedDocuments` (not the write gateway, which only updates) | wrapped in transactions with undo; placements and quantities do go through the gateway | gateway gets create/delete in a later refactor |
 | Loot drop-range outline while dragging is not drawn yet; R/Esc are fixed keys (not yet Foundry keybindings, inventory R50) | M4 follow-up | — |
+
+## DialogV2 footer buttons inside .bxf dialogs (found 2026-11-08)
+DialogV2 renders its `<footer class="form-footer">` inside `.window-content`, so `styles/base.css`'s button reset stripped
+Foundry's styling from every Buxa dialog's buttons (they showed as bare text). `components/controls.css` now styles
+`.bxf.bxf-dialog .form-footer button` (gold for the default `[autofocus]` button). Any new dialog must use class `bxf-dialog`.
+
+## Module "ready" comes after the first canvasReady (found 2026-11-08)
+After a reload Foundry draws the scene before the module's `ready` hook, so anything that only listens to `canvasReady`
+misses the first scene. Integrations that draw on the canvas must also run once at start when `canvas.ready` is true.
+

@@ -27,7 +27,7 @@
       "LevelDownTitle": "Level {from} → {to}",
       "LevelPulse": "LEVEL {n}",
       "LevelUp": "Level up",
-      "Linked": "Linked attribute",
+      "Linked": "{names} now own {actor}: they can open the sheet and move its token, and loot they collect goes to it when no token is selected.",
       "Lock": "Lock this row (no drag, no collapse)",
       "ModCap": "Modifier cap",
       "Modifier": "Modifier",
@@ -81,9 +81,6 @@
       "Online": "online",
       "Offline": "offline",
       "NobodyLinked": "Nobody linked = only the GM can open this character.",
-      "BecomeOwner": "{names}: become Owner.",
-      "LoseAccess": "{names}: lose access (None).",
-      "GMsUnchanged": "Everyone else gets None. GMs are not changed.",
       "ChangeOwnership": "Change ownership?",
       "Apply": "Apply",
       "DragHint": "Drag to reorder",
@@ -124,7 +121,15 @@
         "NoteHint": "e.g. quest reward",
         "Hint": "Recorded on the character; taking back more than is free refunds the newest spends.",
         "Give": "Give"
-      }
+      },
+      "GM": "GM",
+      "You": "{name} (you)",
+      "Owner": "Owner",
+      "None": "None",
+      "EveryoneElse": "Everyone else",
+      "GMsNotChanged": "GMs are not changed.",
+      "LinkUnchanged": "Nothing changed: the same players are linked.",
+      "Unlinked": "Nobody is linked to {actor}; only GMs can open it."
     },
     "Settings": {
       "Debug": {
@@ -651,14 +656,15 @@
       "DropRange": "Limit how far players may drop",
       "DropDistance": "Drop distance (scene units)",
       "LootHint": "A GM must be online for anything that touches the scene. The GM is never limited by distance.",
-      "BeamFrom": "Beam always on from",
+      "BeamFrom": "Beams always on",
       "BeamHeight": "Beam height (squares)",
       "LootNamesLabel": "Item names",
       "LootNames": {
         "held": "Right-click held",
         "hover": "On hover",
         "always": "Always"
-      }
+      },
+      "BeamNever": "Never (right-click only)"
     },
     "Fx": {
       "Level": "Level",
@@ -744,7 +750,8 @@
         "no-scene": "That scene is not available.",
         "create-failed": "Could not add the item to the character.",
         "unknown-operation": "The GM is running an older version of the module.",
-        "same-actor": "That is already this character's item."
+        "same-actor": "That is already this character's item.",
+        "move-gm": "Only the GM can move items on the map. Drop it on your inventory to pick it up."
       }
     }
   }

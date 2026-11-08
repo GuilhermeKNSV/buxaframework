@@ -1,6 +1,11 @@
-<div class="bxf-dlg">
+<div class="bxf-link">
   {{#each users}}
-  <label class="bxf-dlg__user"><span class="bxf-switch"><input type="checkbox" name="link" value="{{id}}" {{#if linked}}checked{{/if}}><span></span></span><span class="bxf-dlg__dot{{#if active}} is-on{{/if}}"></span><span>{{name}}</span><small>{{#if active}}{{localize "BUXA.Sheet.Online"}}{{else}}{{localize "BUXA.Sheet.Offline"}}{{/if}}</small></label>
+  <label class="bxf-link__user{{#if isGM}} is-gm{{/if}}">
+    {{#if isGM}}<span class="bxf-link__chk is-off" aria-hidden="true"></span>{{else}}<input type="checkbox" class="bxf-link__chk" name="link" value="{{id}}" {{#if linked}}checked{{/if}}>{{/if}}
+    <span class="bxf-link__dot{{#if active}} is-on{{/if}}"></span>
+    <span class="bxf-link__name">{{name}}</span>
+    <small class="bxf-link__state{{#if active}} is-on{{/if}}">{{#if isGM}}{{localize "BUXA.Sheet.GM"}}{{else}}{{#if active}}{{localize "BUXA.Sheet.Online"}}{{else}}{{localize "BUXA.Sheet.Offline"}}{{/if}}{{/if}}</small>
+  </label>
   {{/each}}
-  <p class="bxf-dlg__muted">{{localize "BUXA.Sheet.NobodyLinked"}}</p>
+  <p class="bxf-link__note">{{localize "BUXA.Sheet.NobodyLinked"}}</p>
 </div>

@@ -313,25 +313,38 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       if (!env.game.user.isGM) return;
       const actor = this.actor;
       const linked = actor._source.flags?.[MODULE_ID]?.linkedUsers ?? [];
-      const users = env.game.users.contents.filter((u) => !u.isGM).map((u) => ({ id: u.id, name: u.name, active: u.active, linked: linked.includes(u.id) }));
+      const me = env.game.user.id;
+      const users = env.game.users.contents
+        .map((u) => ({ id: u.id, name: u.id === me ? F("BUXA.Sheet.You", { name: u.name }) : u.name, isGM: u.isGM, active: u.active, linked: linked.includes(u.id) }))
+        .sort((a, b) => Number(a.isGM) - Number(b.isGM));
       const picked = await DialogV2.prompt({
-        window: { title: L("BUXA.Sheet.LinkPlayers") }, classes: ["bxf", "bxf-dialog"],
+        window: { title: L("BUXA.Sheet.LinkPlayers") }, classes: ["bxf", "bxf-dialog", "bxf-link-dialog"], position: { width: 300 },
         content: await render("link-players", { users }),
         ok: { label: L("BUXA.Sheet.Next"), icon: "", callback: (_e, button) => [...button.form.querySelectorAll("input[name=link]:checked")].map((i) => i.value) }
       });
       if (!picked) return;
       const { ownership, summary } = linkedOwnership(env.game.users.contents.map((u) => ({ id: u.id, name: u.name, isGM: u.isGM })), picked, actor._source.ownership);
-      const lines = [
-        summary.owners.length ? F("BUXA.Sheet.BecomeOwner", { names: summary.owners.join(", ") }) : "",
-        summary.removed.length ? F("BUXA.Sheet.LoseAccess", { names: summary.removed.join(", ") }) : "",
-        L("BUXA.Sheet.GMsUnchanged")
-      ].filter(Boolean).map((t) => `<p>${env.foundry.utils.escapeHTML?.(t) ?? t}</p>`).join("");
+      // Approved design m3/Rolls (3): who becomes Owner, who gets None, everyone else None, GMs unchanged.
+      const names = (ids) => env.game.users.contents.filter((u) => ids.includes(u.id)).map((u) => u.name).join(", ");
+      const others = env.game.users.contents.filter((u) => !u.isGM && !picked.includes(u.id)).map((u) => u.id);
+      const rows = [
+        picked.length ? { names: names(picked), level: L("BUXA.Sheet.Owner"), owner: true } : null,
+        others.length ? { names: names(others), level: L("BUXA.Sheet.None"), owner: false } : null,
+        { names: L("BUXA.Sheet.EveryoneElse"), level: L("BUXA.Sheet.None"), owner: false }
+      ].filter(Boolean);
+      const sameLinks = [...linked].sort().join() === [...picked].sort().join();
+      if (!summary.owners.length && !summary.removed.length && sameLinks) {
+        env.ui.notifications.info(L("BUXA.Sheet.LinkUnchanged"));
+        return;
+      }
       const ok = await DialogV2.confirm({
-        window: { title: L("BUXA.Sheet.ChangeOwnership") }, classes: ["bxf", "bxf-dialog"], content: `<div class="bxf-dlg">${lines}</div>`,
+        window: { title: L("BUXA.Sheet.ChangeOwnership") }, classes: ["bxf", "bxf-dialog", "bxf-link-dialog"], position: { width: 300 },
+        content: await render("link-summary", { rows }),
         yes: { label: L("BUXA.Sheet.Apply"), icon: "" }, no: { label: L("BUXA.Common.Cancel"), icon: "" }
       });
       if (!ok) return;
-      await gateway.update(actor, { ownership, flags: { [MODULE_ID]: { linkedUsers: picked } } }, { context: { action: "link-players" } });
+      const res = await gateway.update(actor, { ownership, flags: { [MODULE_ID]: { linkedUsers: picked } } }, { context: { action: "link-players" } });
+      if (res.ok) env.ui.notifications.info(picked.length ? F("BUXA.Sheet.Linked", { names: names(picked), actor: actor.name }) : F("BUXA.Sheet.Unlinked", { actor: actor.name }));
     }
 
     /**

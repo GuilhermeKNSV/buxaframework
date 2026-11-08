@@ -2,6 +2,7 @@ import { MODULE_ID } from "../data/module.mjs";
 import { readLoot, publicView, centerOf } from "../core/loot/records.mjs";
 import { resolveRarity } from "../core/rarity.mjs";
 import { createLootBeams } from "./loot-beams.mjs";
+import { createLootDrag } from "./loot-drag.mjs";
 
 /**
  * Loot on the canvas (spec scene-items R22-R25, R31, R33, R36-R41, R57-R58; design m4/Scene.dc.html).
@@ -24,7 +25,7 @@ export function createLootCanvas({ env, loot, getRules, logger, notify }) {
   const PIXI = () => env.PIXI;
   const beams = createLootBeams({ env, reduced });
   /** Beam always up for this rarity? (lower ones only while every name is shown) */
-  const alwaysBeam = (rarity) => resolveRarity(rarity).rank >= resolveRarity(getRules().beamFrom).rank;
+  const alwaysBeam = (rarity) => getRules().beamFrom !== "none" && resolveRarity(rarity).rank >= resolveRarity(getRules().beamFrom).rank;
   function refreshBeams() {
     const all = Boolean(overlay) && overlayAll;
     for (const s of sprites.values()) if (s.beam) s.beam.visible = all || alwaysBeam(s.rec.rarity);
@@ -205,9 +206,13 @@ export function createLootCanvas({ env, loot, getRules, logger, notify }) {
 
   // ---- Picking up --------------------------------------------------------------------------------
 
+  /** Who collects: the selected token's character, else the user's assigned character, else a character the GM linked them to. */
   function myActor() {
     const controlled = env.canvas?.tokens?.controlled?.[0]?.actor;
-    return controlled?.isOwner ? controlled : env.game.user.character ?? null;
+    if (controlled?.isOwner) return controlled;
+    if (env.game.user.character) return env.game.user.character;
+    const me = env.game.user.id;
+    return env.game.actors?.find((a) => a.isOwner && (a._source.flags?.[MODULE_ID]?.linkedUsers ?? []).includes(me)) ?? null;
   }
 
   async function pickup(recordId) {
@@ -288,6 +293,9 @@ export function createLootCanvas({ env, loot, getRules, logger, notify }) {
       if (rec) { e.stopPropagation(); pickup(rec.id); }
     }, true);
     env.addEventListener?.("blur", hideOverlay);
+    createLootDrag({ env, loot, reduced, hit, spriteOf: (id) => sprites.get(id), rules: getRules, notify, L, F }).start();
+    // After a reload Foundry draws the scene before the module's "ready", so the first canvasReady is missed.
+    if (env.canvas?.ready) sync(false);
   }
 
   /** Drop handler for the sheet drag (inventory-tab "scene" target). */

@@ -74,4 +74,17 @@
   .bxf .bxf-switch input:checked + span { background: color-mix(in srgb, var(--bxf-accent) 25%, transparent); border-color: var(--bxf-accent); }
   .bxf .bxf-switch input:checked + span::after { left: 21px; background: var(--bxf-accent); }
   .bxf .bxf-switch input:focus-visible + span { outline: 2px solid var(--bxf-focus); outline-offset: 2px; }
+
+  /* Footer of every Buxa dialog (DialogV2 renders it inside .window-content, where base.css resets buttons).
+     Approved look: design m3/Rolls and m3/Dialogs (plain button, gold default). */
+  .bxf.bxf-dialog .form-footer { display: flex; justify-content: flex-end; gap: 8px; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--bxf-line); }
+  .bxf.bxf-dialog .form-footer button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 0 0 auto; height: 32px; min-width: 80px; padding: 0 16px; margin: 0;
+    border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-2); color: var(--bxf-ink);
+    font: 600 13px/1 var(--bxf-font-sans); cursor: pointer; box-shadow: none;
+  }
+  .bxf.bxf-dialog .form-footer button:hover { background: var(--bxf-surface-3); }
+  .bxf.bxf-dialog .form-footer button[autofocus] { order: 2; background: var(--bxf-accent); border-color: var(--bxf-accent); color: var(--bxf-accent-ink); }
+  .bxf.bxf-dialog .form-footer button[autofocus]:hover { filter: brightness(1.08); }
+  .bxf.bxf-dialog .form-footer button:focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: 2px; }
 }

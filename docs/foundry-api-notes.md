@@ -240,3 +240,6 @@ Status: VERIFIED (client/common source).
 - `foundry.utils.fromUuidSync(uuid)` — `client/utils/helpers.mjs:189`, exposed via `client/client.mjs:160`. Returns the document, or a compendium index entry (has `img`, usually no `flags`).
 - Foundry sets its own drag picture with `event.dataTransfer.setDragImage(...)` in its dragstart handlers (e.g. `client/applications/sidebar/tabs/actor-directory.mjs:94`). A later `setDragImage` in a document-level bubbling `dragstart` listener replaces it; `getData` is readable in `dragstart` (protected only in dragover/drop).
 - Keyboard events are not delivered during a native HTML5 drag (Chromium), so R-to-turn cannot work for drags that start in Foundry's UI.
+- `canvas.activeLayer === canvas.tokens` tells whether Token controls are active (`TokenLayer.layerOptions.name` is "tokens", `client/canvas/layers/tokens.mjs:158`; instances have no `options.name`).
+- `DialogV2#_renderButtons` (`client/applications/api/dialog.mjs:224`): each button is `<button type="submit" data-action=…>`, the default one gets `autofocus`; the footer sits inside `.window-content`.
+

@@ -22,7 +22,7 @@ draft.attributes[1].rebirth.enabled = true;
 draft.proficiencies.enabled = true;
 draft.proficiencies.entries = [newProficiency("archery", "Archery", "dex"), newProficiency("arcana", "Arcana", "")];
 draft.rebirthTiers = draft.rebirthTiers.slice(0, 4);
-const context = prepareSettingsView({ draft, inv: { mode: "complex", slots: 50, columns: 10, rows: 5, weight: { enabled: false, capacity: 100 } }, loot: { looting: true, lootDistance: 10, look: "pillar", beamFrom: "rare", beamHeight: 6, names: "held", dropRange: { enabled: false, distance: 30 } }, errors: { "fields.2.label": "1 to 40 characters" }, dirty: true, open: { attributes: "str", resources: "mp", proficiencies: "archery" }, localize });
+const context = prepareSettingsView({ draft, inv: { mode: "complex", slots: 50, columns: 10, rows: 5, weight: { enabled: false, capacity: 100 } }, loot: { looting: true, lootDistance: 10, look: "pillar", beamFrom: "none", beamHeight: 6, names: "held", dropRange: { enabled: false, distance: 30 } }, errors: { "fields.2.label": "1 to 40 characters" }, dirty: true, open: { attributes: "str", resources: "mp", proficiencies: "archery" }, localize });
 const body = Handlebars.compile(readFileSync(`${root}templates/progression-settings.hbs`, "utf8"))(context);
 const tabs = readFileSync(`${root}src/ui/base/tab-state.mjs`, "utf8").replace(/export /g, "");
 
