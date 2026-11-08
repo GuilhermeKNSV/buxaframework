@@ -145,6 +145,18 @@ export function validateItemRules(rules) {
   if (rules.shape !== undefined && rules.shape !== null) {
     for (const e of validateShape(rules.shape)) errors.push(e);
   }
+  // Inventory artwork transform (inventory R23, R44): scale %, turn in degrees, offset in % of the item's footprint.
+  if (rules.art !== undefined && rules.art !== null) {
+    const art = rules.art;
+    const range = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+    if (!isPlainObject(art)) err("art", "object or none");
+    else {
+      if (!range(art.scale, 20, 300)) err("art.scale", "20 to 300 %");
+      if (!range(art.rot, -180, 180)) err("art.rot", "-180 to 180 degrees");
+      if (!range(art.x, -200, 200)) err("art.x", "-200 to 200");
+      if (!range(art.y, -200, 200)) err("art.y", "-200 to 200");
+    }
+  }
   return errors;
 }
 

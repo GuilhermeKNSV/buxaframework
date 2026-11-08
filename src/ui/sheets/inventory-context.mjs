@@ -7,6 +7,9 @@ export const CELL = 52;
  * Inventory tab view (spec inventory R1-R2, R19, R32-R33; design m4 Main/Simple). Pure.
  * @param {object} board  inventory.board(actor)
  */
+/** Per-item art transform, applied after the tile's centring and turn so it turns with the item (inventory R23). */
+const artTransform = (a) => (a ? `translate(${a.x}%, ${a.y}%) rotate(${a.rot}deg) scale(${a.scale / 100})` : "none");
+
 export function buildInventoryContext(board, { editable, localize, format }) {
   const complex = board.mode === "complex";
   const tile = (it) => {
@@ -21,7 +24,7 @@ export function buildInventoryContext(board, { editable, localize, format }) {
       left: (it.x ?? 0) * CELL, top: (it.y ?? 0) * CELL, width: w * CELL, height: h * CELL,
       cells: rect ? turned.map(([x, y]) => ({ left: x * CELL, top: y * CELL })) : null,
       imgW: base.w * CELL - 10, imgH: base.h * CELL - 10,
-      rot: it.rot ?? 0, shape: JSON.stringify(shape), stackKey: it.stackKey ?? ""
+      rot: it.rot ?? 0, art: artTransform(it.art), shape: JSON.stringify(shape), stackKey: it.stackKey ?? ""
     };
   };
   return {

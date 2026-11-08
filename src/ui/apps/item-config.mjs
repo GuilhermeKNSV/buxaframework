@@ -5,6 +5,8 @@ import { getPath, setPath, coerce, errorsByPath } from "../../core/forms.mjs";
 import { ITEM_RULES_VERSION, defaultItemRules, validateItemRules } from "../../core/items/rules.mjs";
 import { newDice, newIncrease, newEffect, removeEntry } from "../../core/items/rows.mjs";
 import { prepareItemConfigView, previewSheetContext } from "./item-config-context.mjs";
+import { wireShapeEditor } from "./shape-editor.mjs";
+import { ART_DEFAULT } from "./shape-context.mjs";
 
 /** Unsaved drafts survive closing the window (until saved or discarded), keyed by item uuid. */
 const drafts = new Map();
@@ -123,6 +125,11 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
       this.bxfScope.listen(this.element, "input", onEdit);
       this.bxfScope.listen(this.element, "change", onEdit);
       this.bxfScope.listen(this.element, "click", (event) => this.#onClick(event));
+      wireShapeEditor(this.element, {
+        scope: this.bxfScope,
+        get: () => this.draft,
+        set: (next) => { this.draft = next; this.#remember(); this.render({ parts: ["body", "preview"] }); }
+      });
     }
 
     /** Segmented buttons and − / + steppers are clicks, applied through the same edit path. */
@@ -162,6 +169,16 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
         this.draft = setPath(this.draft, path.slice(0, -".combo".length), { kind: "attribute", key, field });
       }
       else if (path === "requirement.on") this.draft = { ...this.draft, requirement: raw ? { level: 1 } : null };
+      else if (path.startsWith("art.")) {
+        // Art starts from the default transform; a field left empty while typing keeps the old value.
+        const n = coerce(raw, "int");
+        if (Number.isFinite(n)) this.draft = { ...this.draft, art: { ...ART_DEFAULT, ...(this.draft.art ?? {}), [path.slice(4)]: n } };
+      }
+      else if (path === "stack.on") {
+        // The stack identity is generated once and kept; copies of this item share it (items R78).
+        const key = this.draft.stack?.key ?? `stk${env.foundry.utils.randomID(12)}`;
+        this.draft = { ...this.draft, stack: raw ? { key, max: this.draft.stack?.max ?? 99 } : null };
+      }
       else if (path.endsWith(".show.conditionMode")) {
         const base = path.slice(0, -".conditionMode".length);
         this.draft = setPath(this.draft, `${base}.condition`, raw === "custom" ? "" : raw);

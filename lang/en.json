@@ -241,7 +241,8 @@
         "function": "Function",
         "visuals": "Visuals",
         "access": "Access",
-        "charges": "Charges"
+        "charges": "Charges",
+        "shape": "Shape & stacking"
       },
       "Identity": "Identity",
       "Name": "Name",
@@ -402,7 +403,8 @@
         "function": "What the item rolls, what it improves, and its unique effects.",
         "visuals": "How this item's sheet looks.",
         "access": "What players see of each line.",
-        "charges": "How many times the item works before it needs a recharge, and what happens when it runs out."
+        "charges": "How many times the item works before it needs a recharge, and what happens when it runs out.",
+        "shape": "How much room the item takes in a Complex inventory, how its art sits in it, and whether copies stack."
       },
       "Filter": {
         "all": "All",
@@ -466,7 +468,26 @@
         "short": "Short rest",
         "long": "Long rest"
       },
-      "ChargesLater": "Per-turn recharge starts counting with combat support (M10); the recharge button's cost arrives with resources (M3)."
+      "ChargesLater": "Per-turn recharge starts counting with combat support (M10); the recharge button's cost arrives with resources (M3).",
+      "Shape": {
+        "Title": "Shape",
+        "Size": "{w} × {h} · {n} cells",
+        "Art": "Artwork",
+        "Scale": "Size %",
+        "Turn": "Turn °",
+        "OffsetX": "Offset X %",
+        "OffsetY": "Offset Y %",
+        "Hint": "Click a dashed cell to add it, right-click a cell to remove it (never splits the shape). Drag the art, pull a corner to resize, the dot to turn (Shift snaps 15°). Arrow keys nudge.",
+        "Reset": "Reset to 1 cell",
+        "Fit": "Fit art",
+        "InInventory": "In a Complex inventory"
+      },
+      "Stack": {
+        "Title": "Stackable",
+        "Hint": "Copies of this item merge into one stack.",
+        "Max": "Max per stack",
+        "Note": "Items with storage never stack. Stack identity is created for you; copies made from this item share it."
+      }
     },
     "Roll": {
       "Roll": "Roll",

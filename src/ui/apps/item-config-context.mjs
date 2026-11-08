@@ -1,6 +1,7 @@
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
 import { formatIncrease } from "../../core/items/increases.mjs";
 import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mjs";
+import { buildShapeView } from "./shape-context.mjs";
 import { prepareItemSheetContext } from "../sheets/item-sheet-context.mjs";
 import {
   DISCOVERY, ROLL_MODES, MODIFIER_KINDS, ACTIVATIONS, INCREASE_MODES, RANGE_DISPLAY,
@@ -221,7 +222,9 @@ export function prepareItemConfigView({ img, transformChoices = [], ...args }) {
     },
     counts: { dice: draft.dice.length, bonuses: draft.increases.length, effects: draft.effects.length },
     charges,
-    chargesError: Object.keys(args.errors ?? {}).some((k) => k.startsWith("uses"))
+    chargesError: Object.keys(args.errors ?? {}).some((k) => k.startsWith("uses")),
+    shape: buildShapeView(draft, { img, rarityColor: rarity.color, localize: L, format: (k, d) => L(k).replace(/\{(\w+)\}/g, (_, x) => d[x]) }),
+    shapeError: Object.keys(args.errors ?? {}).some((k) => k.startsWith("shape") || k.startsWith("art") || k.startsWith("stack"))
   };
 }
 

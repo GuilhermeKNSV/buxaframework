@@ -69,7 +69,7 @@ export async function lintLayout(page, rootSelector) {
           const perChar = parseFloat(s.fontSize) * 0.5;
           if (r.width < Math.min(longest, 14) * perChar + 24) problems.push(`select too narrow for its options (${Math.round(r.width)}px): ${name(el)}`);
         }
-        if (r.height < 18) problems.push(`control too short (${Math.round(r.height)}px): ${name(el)}`);
+        if (r.height < 18 && el.type !== "range") problems.push(`control too short (${Math.round(r.height)}px): ${name(el)}`);
       }
       // text clipped or overflowing its own box
       if (hasText && s.overflow !== "visible" && el.scrollWidth > el.clientWidth + 2 && s.textOverflow !== "ellipsis") {

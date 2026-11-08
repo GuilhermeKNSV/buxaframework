@@ -16,7 +16,7 @@ const localize = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
 Handlebars.registerHelper("localize", localize);
 const attributes = [["str", "Strength"], ["dex", "Dexterity"], ["con", "Constitution"], ["int", "Intelligence"], ["wis", "Wisdom"], ["cha", "Charisma"]].map(([key, label]) => ({ key, label }));
 const img = pathToFileURL("D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp").href;
-const context = prepareItemConfigView({ img, draft: sampleRules(SAMPLES[4]), name: SAMPLES[4].name, attributes, errors: errorsByPath(["dice[0].faces: 2 to 1000"]), dirty: true, localize });
+const context = prepareItemConfigView({ img, draft: { ...sampleRules(SAMPLES[4]), shape: [[0, 0], [0, 1], [0, 2], [1, 2]], art: { scale: 105, rot: -8, x: 0, y: -4 }, stack: { key: "stkPreview0001", max: 20 } }, name: SAMPLES[4].name, attributes, errors: errorsByPath(["dice[0].faces: 2 to 1000"]), dirty: true, localize });
 const format = (key, data) => localize(key).replace(/\{(\w+)\}/g, (_, k) => data[k]);
 const sheet = previewSheetContext({
   draft: sampleRules(SAMPLES[4]), lastValid: null, name: SAMPLES[4].name, viewer: "player", framedArt: false, showRanges: true, localize, format,
@@ -40,7 +40,7 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
   const page = await browser.newPage({ viewport: { width: width + 40, height: height + 40 } });
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(600);
-  for (const group of ["overview", "function", "charges", "visuals", "access"]) {
+  for (const group of ["overview", "function", "charges", "visuals", "access", "shape"]) {
     await page.evaluate((g) => window.selectTab(g), group);
     await page.screenshot({ path: `${root}design/previews/config-${group}${label}.png` });
     const problems = await lintLayout(page, ".window-content");
