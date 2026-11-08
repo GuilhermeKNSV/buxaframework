@@ -14,6 +14,7 @@ import { createItemUse } from "./services/item-use.mjs";
 import { createProgression } from "./services/progression.mjs";
 import { createUiState } from "./services/ui-state.mjs";
 import { createInventory } from "./services/inventory.mjs";
+import { ITEM_RULES_VERSION, defaultItemRules, validateItemRules } from "./core/items/rules.mjs";
 import { createLoot } from "./services/loot.mjs";
 import { createTransfers } from "./services/transfers.mjs";
 import { createLootCanvas } from "./integrations/loot-canvas.mjs";
@@ -172,6 +173,23 @@ Hooks.once("init", () => {
     inventory,
     loot,
     transfers,
+    // Until the item configuration gets Stacking and Shape (M2d): GM helpers for testing M4.
+    makeStackable: async (item, max = 99) => {
+      if (!game.user.isGM) return null;
+      const rules = foundry.utils.deepClone(item._source.flags?.buxaframework?.item ?? { ...defaultItemRules(), schemaVersion: ITEM_RULES_VERSION });
+      rules.stack = { key: rules.stack?.key ?? `stk${foundry.utils.randomID(12)}`, max };
+      const errors = validateItemRules(rules);
+      if (errors.length) return errors;
+      return runtime.gateway.updateFlag(item, "item", () => rules, { context: { action: "dev-stack" } });
+    },
+    setShape: async (item, cells) => {
+      if (!game.user.isGM) return null;
+      const rules = foundry.utils.deepClone(item._source.flags?.buxaframework?.item ?? { ...defaultItemRules(), schemaVersion: ITEM_RULES_VERSION });
+      rules.shape = cells;
+      const errors = validateItemRules(rules);
+      if (errors.length) return errors;
+      return runtime.gateway.updateFlag(item, "item", () => rules, { context: { action: "dev-shape" } });
+    },
     openPlayerSheetSettings: () => ProgressionSettings.open(),
     previewFx: (actor, type) => game.user.isGM && sceneFx.preview(actor, type),
     get runtime() { return runtime; }

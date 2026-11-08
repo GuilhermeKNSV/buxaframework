@@ -2,7 +2,7 @@ import { RARITIES } from "../../core/rarity.mjs";
 import { ABILITIES, RESOURCE_LINKS, RESTORE_MODES, NUMBER_DISPLAY } from "../../core/progression/config.mjs";
 import { canRemove, takenLinks } from "../../core/progression/config-edit.mjs";
 
-export const SECTIONS = Object.freeze(["general", "fields", "level", "resources", "attributes", "proficiencies", "rebirths", "other", "effects"]);
+export const SECTIONS = Object.freeze(["general", "fields", "level", "resources", "attributes", "proficiencies", "rebirths", "other", "effects", "inventory", "loot"]);
 
 const opts = (values, selected, label, disabled = () => false) =>
   values.map((v) => ({ value: v, label: label(v), selected: v === selected, disabled: disabled(v) && v !== selected }));
@@ -11,7 +11,7 @@ const opts = (values, selected, label, disabled = () => false) =>
  * View model for the Player Sheet settings window (spec progression R44-R64). Pure.
  * @param {{ draft, errors: Record<string,string>, dirty: boolean, open: Record<string,string>, localize }} a
  */
-export function prepareSettingsView({ draft, errors = {}, dirty, open = {}, localize: L }) {
+export function prepareSettingsView({ draft, inv = null, loot = null, errors = {}, dirty, open = {}, localize: L }) {
   const err = (path) => errors[path] ?? "";
   const abilityLabel = (a) => `${L(`BUXA.PS.AbilityName.${a}`)} (${a})`;
   const attrOpts = (selected, none = true) => [
@@ -55,6 +55,10 @@ export function prepareSettingsView({ draft, errors = {}, dirty, open = {}, loca
       rarities: opts(RARITIES, t.rarity, (v) => L(`BUXA.Rarity.${v}`)), color: `var(--bxf-rarity-${t.rarity})`
     })),
     drResources: draft.resources.map((r) => ({ value: r.id, label: r.label, selected: r.id === draft.otherStats.damageReduction.resourceId })),
-    initAttrs: attrOpts(draft.otherStats.initiative.attributeId)
+    initAttrs: attrOpts(draft.otherStats.initiative.attributeId),
+    inv,
+    invModes: inv ? opts(["simple", "complex"], inv.mode, (v) => L(`BUXA.PS.InvMode.${v}`)) : [],
+    loot,
+    lootLooks: loot ? opts(["beam", "shadow"], loot.look, (v) => L(`BUXA.PS.LootLook.${v}`)) : []
   };
 }

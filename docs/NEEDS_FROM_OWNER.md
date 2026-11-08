@@ -1,5 +1,19 @@
 # Needs from owner (living checklist)
 
+## Open — verify M4 inventory + loot in Foundry (restart Foundry once: version 2.0.0-m4a; then F5)
+- [ ] Player Sheet settings → **Inventory**: try Simple first (default), later switch to **Complex** (e.g. 10 × 5). Save.
+- [ ] Drag a few items from the **Items sidebar** onto a character sheet's Inventory tab: they land near where you dropped them (the sidebar item stays).
+- [ ] Drag items around the grid: the item lifts, trails the pointer and tilts with speed; green cells = it fits, red = blocked with the reason; it flies in and settles. **Esc** sends it back. In Complex, press **R** while dragging to turn it.
+- [ ] Shapes and stacks (until the item configuration gets them in M2d), in the console as GM:
+  `const api = game.modules.get("buxaframework").api; await api.setShape(game.items.getName("<item>"), [[0,0],[0,1],[0,2]]); await api.makeStackable(game.items.getName("<potion>"), 10);`
+  then drag two copies of the potion in: they merge; drop one stack on another to merge; right-click → Split stack.
+- [ ] Right-click an item: Use / Split / Drop on the scene / Open sheet / Delete. Double-click opens it.
+- [ ] Drag an item from the sheet **onto the map**: "How many?" for stacks, then it falls onto the map with a bounce. Drag one onto the **Items sidebar**: it becomes a world item and leaves the sheet.
+- [ ] Hold **right-click** on the map: names (×N) and thin rarity beams appear; a quick right-click keeps them until your next click. Click a name (or double-click the item) with your token selected: it is collected into the inventory with "… added to …".
+- [ ] As a player (second window): looting farther than the pick-up distance is refused with "Too far from your token"; with no GM online: "A GM must be online for that".
+- [ ] Drag an item from one character's sheet onto another open character sheet: it moves (asks how many for stacks).
+- [ ] Any red console errors mentioning buxaframework.
+
 ## Done — last M3 pieces verified by owner 2026-11-08
 - [ ] Player Sheet settings → Other stats: turn on Damage reduction (Health) and Initiative (e.g. Dexterity). On the Stats tab set damage reduction to 3.
 - [ ] Apply damage to that character from a dnd5e chat card (e.g. 10 damage): HP drops by 7. Typing a lower HP by hand is not reduced.

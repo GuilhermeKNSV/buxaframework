@@ -3,6 +3,8 @@ import { deepClone, deepEqual } from "../../core/deep.mjs";
 import { setPath, coerce, errorsByPath } from "../../core/forms.mjs";
 import { defaultProgressionConfig, normalizeProgressionConfig } from "../../core/progression/config.mjs";
 import { addEntry, removeEntry, moveEntry, configImpact } from "../../core/progression/config-edit.mjs";
+import { normalizeInventoryConfig } from "../../core/inventory/board.mjs";
+import { normalizeLootRules } from "../../core/loot/records.mjs";
 import { prepareSettingsView } from "./progression-settings-context.mjs";
 
 /**
@@ -38,15 +40,19 @@ export function createProgressionSettingsClass({ api }, BuxaAppMixin, { registry
 
     draft = deepClone(registry.get("progression"));
     saved = deepClone(this.draft);
+    inv = deepClone(registry.get("inventory"));
+    invSaved = deepClone(this.inv);
+    loot = deepClone(registry.get("lootRules"));
+    lootSaved = deepClone(this.loot);
     errors = {};
     openEntry = {};
 
     get bxfStateKey() { return "progression-settings"; }
-    get #dirty() { return !deepEqual(this.draft, this.saved); }
+    get #dirty() { return !deepEqual(this.draft, this.saved) || !deepEqual(this.inv, this.invSaved) || !deepEqual(this.loot, this.lootSaved); }
 
     async _prepareContext(options) {
       const context = await super._prepareContext(options);
-      return { ...context, ...prepareSettingsView({ draft: this.draft, errors: this.errors, dirty: this.#dirty, open: this.openEntry, localize: L }) };
+      return { ...context, ...prepareSettingsView({ draft: this.draft, inv: this.inv, loot: this.loot, errors: this.errors, dirty: this.#dirty, open: this.openEntry, localize: L }) };
     }
 
     async _onFirstRender(context, options) {
@@ -57,7 +63,12 @@ export function createProgressionSettingsClass({ api }, BuxaAppMixin, { registry
         const isChoice = el.tagName === "SELECT" || el.type === "checkbox" || el.type === "color";
         if (event.type === "input" && isChoice) return;
         const raw = el.type === "checkbox" ? el.checked : el.value;
-        this.draft = setPath(this.draft, el.dataset.path, coerce(raw, el.dataset.type ?? "text"));
+        const value = coerce(raw, el.dataset.type ?? "text");
+        const path = el.dataset.path;
+        // Inventory and loot rules are their own world settings ("inv." / "loot." paths).
+        if (path.startsWith("inv.")) this.inv = setPath(this.inv, path.slice(4), value);
+        else if (path.startsWith("loot.")) this.loot = setPath(this.loot, path.slice(5), value);
+        else this.draft = setPath(this.draft, path, value);
         // Choices and renames change other parts of the window (pickers, headers): re-render (R62).
         if (isChoice || event.type === "change") this.render({ parts: ["body"] });
       };
@@ -88,6 +99,8 @@ export function createProgressionSettingsClass({ api }, BuxaAppMixin, { registry
 
     static #discard() {
       this.draft = deepClone(this.saved);
+      this.inv = deepClone(this.invSaved);
+      this.loot = deepClone(this.lootSaved);
       this.errors = {};
       this.close();
     }
@@ -119,6 +132,14 @@ export function createProgressionSettingsClass({ api }, BuxaAppMixin, { registry
         });
         if (!ok) return undefined;
       }
+      const invN = normalizeInventoryConfig(this.inv);
+      const lootN = normalizeLootRules(this.loot);
+      const more = { ...errorsByPath(invN.errors.map((e) => `inv.${e}`)), ...errorsByPath(lootN.errors.map((e) => `loot.${e}`)) };
+      if (Object.keys(more).length) { this.errors = { ...this.errors, ...more }; return this.render({ parts: ["body"] }); }
+      await registry.set("inventory", invN.value);
+      await registry.set("lootRules", lootN.value);
+      this.invSaved = deepClone(invN.value);
+      this.lootSaved = deepClone(lootN.value);
       const res = await registry.set("progression", value);
       if (!res.ok) return env.ui.notifications.error(L("BUXA.PS.SaveFailed"));
       this.saved = deepClone(value);

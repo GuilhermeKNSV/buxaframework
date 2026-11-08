@@ -229,3 +229,9 @@ Status: VERIFIED (client/common source).
 - `foundry.applications.apps.FilePicker.implementation` is the configured FilePicker class (client/applications/apps/file-picker.mjs:209).
 - dnd5e 6.0.5 `Actor5e#applyDamage` (systems/dnd5e/dnd5e.mjs:43236) builds `updates` for `system.attributes.hp.{temp,tempmax,value}` and calls `Hooks.call("dnd5e.preApplyDamage", actor, amount, updates, options)` (43271) before `actor.update(updates)`; mutating `updates` changes what is written; returning false cancels. Typed HP edits do not go through it.
 - dnd5e 6.0.5 `getInitiativeRollConfig` (44298) fires `dnd5e.preConfigureInitiative(actor, rollConfig)` (44348) with `{ parts, data, options, subject }`; pushing `"@key"` into `parts` and setting `data.key` adds a bonus to the real initiative roll.
+
+## M4 (verified 2026-11-08, V14 build 369)
+- `PrimaryCanvasGroup.SORT_LAYERS` = { SCENE 0, TILES 500, DRAWINGS 600, TOKENS 700, WEATHER 1000 } (client/canvas/groups/primary.mjs:45); children sort by elevation, sortLayer, sort, zIndex (`_compareObjects`, :485). A plain PIXI.Container with `elevation 0, sortLayer 650` sits between drawings and tokens; set `canvas.primary.sortDirty = true` after adding. Hover handling only looks at quadtree objects, so a plain container is ignored by it.
+- `Hooks.call("dropCanvasData", canvas, data, event)` (client/canvas/board.mjs:2487): data has canvas `x`, `y` already; returning false stops Foundry's own handling (Item drops from the sidebar carry `type: "Item"`, `uuid`).
+- `ActorSheetV2#_onDropItem(event, item)` (client/applications/sheets/actor-sheet.mjs:341): default copies world/compendium items (`game.items.fromCompendium` for packs) and sorts same-actor drops; overriding it routes sidebar drops through our inventory.
+- `foundry.canvas.loadTexture(src)` (client/canvas/loader.mjs:758) loads a texture for sprites.

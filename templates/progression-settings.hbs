@@ -206,6 +206,31 @@
       </div>
     </section>
 
+
+    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="inventory">
+      <h2>{{localize "BUXA.PS.Section.inventory"}}</h2>
+      <div class="bxf-pset__card bxf-pset__grid">
+        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.InvModeLabel"}}</span><select data-path="inv.mode">{{#each invModes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.InvSlots"}}</span><input type="number" min="1" max="200" data-path="inv.slots" data-type="int" value="{{inv.slots}}"></label>
+        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.InvColumns"}}</span><input type="number" min="2" max="20" data-path="inv.columns" data-type="int" value="{{inv.columns}}"></label>
+        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.InvRows"}}</span><input type="number" min="1" max="40" data-path="inv.rows" data-type="int" value="{{inv.rows}}"></label>
+        <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="inv.weight.enabled" data-type="bool" {{#if inv.weight.enabled}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.InvWeight"}}</span></label>
+        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.InvCapacity"}}</span><input type="number" min="0" data-path="inv.weight.capacity" data-type="number" value="{{inv.weight.capacity}}"></label>
+        <p class="bxf-pset__hint bxf-pset__full">{{localize "BUXA.PS.InvHint"}}</p>
+      </div>
+    </section>
+
+    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="loot">
+      <h2>{{localize "BUXA.PS.Section.loot"}}</h2>
+      <div class="bxf-pset__card bxf-pset__grid">
+        <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="loot.looting" data-type="bool" {{#if loot.looting}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.LootOn"}}</span></label>
+        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.LootDistance"}}</span><input type="number" min="0" max="10000" data-path="loot.lootDistance" data-type="number" value="{{loot.lootDistance}}"></label>
+        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.LootLookLabel"}}</span><select data-path="loot.look">{{#each lootLooks}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="loot.dropRange.enabled" data-type="bool" {{#if loot.dropRange.enabled}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.DropRange"}}</span></label>
+        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.DropDistance"}}</span><input type="number" min="0" max="10000" data-path="loot.dropRange.distance" data-type="number" value="{{loot.dropRange.distance}}"></label>
+        <p class="bxf-pset__hint bxf-pset__full">{{localize "BUXA.PS.LootHint"}}</p>
+      </div>
+    </section>
     <footer class="bxf-pset__foot">
       {{#if dirty}}<span class="bxf-pset__dirty">● {{localize "BUXA.PS.Unsaved"}}</span>{{/if}}
       <button type="button" class="bxf-btn bxf-btn--quiet" data-action="reset">{{localize "BUXA.PS.Reset"}}</button>

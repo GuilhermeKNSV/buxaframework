@@ -6,7 +6,7 @@
 <section class="window-content"><div class="bxf-pset">
   <aside class="bxf-pset__side">
     <nav class="bxf-pset__nav" data-bxf-tab-group="ps" role="tablist" aria-orientation="vertical">
-      <button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="general">General</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="fields">Header fields<span class="bxf-pset__badge">3</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="level">Level</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="resources">Resources<span class="bxf-pset__badge">3</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="attributes">Attributes<span class="bxf-pset__badge">6</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="proficiencies">Proficiencies<span class="bxf-pset__badge">2</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="rebirths">Rebirths</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="other">Other stats</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="effects">Effects</button>
+      <button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="general">General</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="fields">Header fields<span class="bxf-pset__badge">3</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="level">Level</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="resources">Resources<span class="bxf-pset__badge">3</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="attributes">Attributes<span class="bxf-pset__badge">6</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="proficiencies">Proficiencies<span class="bxf-pset__badge">2</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="rebirths">Rebirths</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="other">Other stats</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="effects">Effects</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="inventory">Inventory</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="loot">Loot</button>
     </nav>
     <p class="bxf-pset__note">Saving recalculates every character and refreshes open sheets. You see who is affected first.</p>
   </aside>
@@ -111,10 +111,10 @@
     <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="attributes">
       <h2>Attributes</h2>
       <div class="bxf-pset__card bxf-pset__grid">
-        <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="attributePoints.enabled" data-type="bool" ><span></span></span><span>Attribute points</span></label>
-        <label><span class="bxf-pset__lbl">Label</span><input type="text" data-path="attributePoints.label" value="Attribute pts"></label>
-        <label><span class="bxf-pset__lbl">Starting points</span><input type="number" min="0" data-path="attributePoints.starting" data-type="int" value="0"></label>
-        <label><span class="bxf-pset__lbl">Gain</span><input type="number" min="0" data-path="attributePoints.grant" data-type="int" value="1"></label>
+        <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="attributePoints.enabled" data-type="bool" checked><span></span></span><span>Attribute points</span></label>
+        <label><span class="bxf-pset__lbl">Label</span><input type="text" data-path="attributePoints.label" value="Points"></label>
+        <label><span class="bxf-pset__lbl">Starting points</span><input type="number" min="0" data-path="attributePoints.starting" data-type="int" value="10"></label>
+        <label><span class="bxf-pset__lbl">Gain</span><input type="number" min="0" data-path="attributePoints.grant" data-type="int" value="2"></label>
         <label><span class="bxf-pset__lbl">Every … levels</span><input type="number" min="1" data-path="attributePoints.every" data-type="int" value="1"></label>
         <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="attributePoints.playersCanRefund" data-type="bool" ><span></span></span><span>Players can refund</span></label>
         <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="collapse" data-type="bool" checked><span></span></span><span>Rows can be collapsed</span></label>
@@ -199,7 +199,7 @@
         <label><span class="bxf-pset__lbl">Label</span><input type="text" data-path="proficiencies.label" value="Proficiencies"></label>
         <label><span class="bxf-pset__lbl">Type</span><select data-path="proficiencies.mode"><option value="attribute" selected>Attribute-style</option><option value="modifier" >Proficiency only</option></select></label>
         <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="proficiencies.points.enabled" data-type="bool" checked><span></span></span><span>Proficiency points</span></label>
-        <label><span class="bxf-pset__lbl">Points label</span><input type="text" data-path="proficiencies.points.label" value="Proficiency pts"></label>
+        <label><span class="bxf-pset__lbl">Points label</span><input type="text" data-path="proficiencies.points.label" value="Proficiency points"></label>
         <label><span class="bxf-pset__lbl">Starting points</span><input type="number" min="0" data-path="proficiencies.points.starting" data-type="int" value="0"></label>
         <label><span class="bxf-pset__lbl">Gain</span><input type="number" min="0" data-path="proficiencies.points.grant" data-type="int" value="1"></label>
         <label><span class="bxf-pset__lbl">Every … levels</span><input type="number" min="1" data-path="proficiencies.points.every" data-type="int" value="1"></label>
@@ -319,6 +319,31 @@
       </div>
     </section>
 
+
+    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="inventory">
+      <h2>Inventory</h2>
+      <div class="bxf-pset__card bxf-pset__grid">
+        <label><span class="bxf-pset__lbl">Inventory mode</span><select data-path="inv.mode"><option value="simple" >Simple · one slot per item</option><option value="complex" selected>Complex · shaped items on a grid</option></select></label>
+        <label><span class="bxf-pset__lbl">Slots (Simple)</span><input type="number" min="1" max="200" data-path="inv.slots" data-type="int" value="50"></label>
+        <label><span class="bxf-pset__lbl">Columns (Complex)</span><input type="number" min="2" max="20" data-path="inv.columns" data-type="int" value="10"></label>
+        <label><span class="bxf-pset__lbl">Rows (Complex)</span><input type="number" min="1" max="40" data-path="inv.rows" data-type="int" value="5"></label>
+        <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="inv.weight.enabled" data-type="bool" ><span></span></span><span>Track weight</span></label>
+        <label><span class="bxf-pset__lbl">Carry capacity</span><input type="number" min="0" data-path="inv.weight.capacity" data-type="number" value="100"></label>
+        <p class="bxf-pset__hint bxf-pset__full">Changing the mode or size never moves items by itself: items that no longer fit wait in the &quot;Needs a place&quot; tray.</p>
+      </div>
+    </section>
+
+    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="loot">
+      <h2>Loot</h2>
+      <div class="bxf-pset__card bxf-pset__grid">
+        <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="loot.looting" data-type="bool" checked><span></span></span><span>Players can pick up loot</span></label>
+        <label><span class="bxf-pset__lbl">Pick-up distance (scene units)</span><input type="number" min="0" max="10000" data-path="loot.lootDistance" data-type="number" value="10"></label>
+        <label><span class="bxf-pset__lbl">Right-click look</span><select data-path="loot.look"><option value="beam" selected>Beam + name</option><option value="shadow" >Name only (solid plate)</option></select></label>
+        <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="loot.dropRange.enabled" data-type="bool" ><span></span></span><span>Limit how far players may drop</span></label>
+        <label><span class="bxf-pset__lbl">Drop distance (scene units)</span><input type="number" min="0" max="10000" data-path="loot.dropRange.distance" data-type="number" value="30"></label>
+        <p class="bxf-pset__hint bxf-pset__full">A GM must be online for anything that touches the scene. The GM is never limited by distance.</p>
+      </div>
+    </section>
     <footer class="bxf-pset__foot">
       <span class="bxf-pset__dirty">● Unsaved changes</span>
       <button type="button" class="bxf-btn bxf-btn--quiet" data-action="reset">Reset this window…</button>

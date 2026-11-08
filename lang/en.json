@@ -556,7 +556,9 @@
         "proficiencies": "Proficiencies",
         "rebirths": "Rebirths",
         "other": "Other stats",
-        "effects": "Effects"
+        "effects": "Effects",
+        "inventory": "Inventory",
+        "loot": "Loot"
       },
       "Feature": {
         "dice": "d20 roll",
@@ -602,7 +604,28 @@
       "Restore": "Restore on level up",
       "MenuLabel": "Player Sheet settings",
       "MenuName": "Buxa Player Sheet",
-      "MenuHint": "Fields, resources, level, attributes, proficiencies, rebirths and effects of the Buxa player sheet."
+      "MenuHint": "Fields, resources, level, attributes, proficiencies, rebirths and effects of the Buxa player sheet.",
+      "InvModeLabel": "Inventory mode",
+      "InvMode": {
+        "simple": "Simple · one slot per item",
+        "complex": "Complex · shaped items on a grid"
+      },
+      "InvSlots": "Slots (Simple)",
+      "InvColumns": "Columns (Complex)",
+      "InvRows": "Rows (Complex)",
+      "InvWeight": "Track weight",
+      "InvCapacity": "Carry capacity",
+      "InvHint": "Changing the mode or size never moves items by itself: items that no longer fit wait in the \"Needs a place\" tray.",
+      "LootOn": "Players can pick up loot",
+      "LootDistance": "Pick-up distance (scene units)",
+      "LootLookLabel": "Right-click look",
+      "LootLook": {
+        "beam": "Beam + name",
+        "shadow": "Name only (solid plate)"
+      },
+      "DropRange": "Limit how far players may drop",
+      "DropDistance": "Drop distance (scene units)",
+      "LootHint": "A GM must be online for anything that touches the scene. The GM is never limited by distance."
     },
     "Fx": {
       "Level": "Level",
