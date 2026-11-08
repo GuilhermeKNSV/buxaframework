@@ -20,3 +20,4 @@ Every UI milestone starts with a Claude Design pass + owner approval. Each ends 
 
 ## Status
 - M0, M1 closed. **M2 closed 2026-11-07** (owner): item rules, item sheet with 12 tier identities, configuration (dashboard + live preview), display options, charges/use/recharge/transform. Moved: effect templates → M5; secret store → as soon as the secrecy spike runs (ADR 0010).
+- **M3 closed 2026-11-08** (owner, tag m3-character, 2.0.0-m3c): progression ledger, player sheet, Player Sheet settings, scene FX, token bars v1, damage reduction and initiative in dnd5e, two-image portrait, GM give points, startup check. Next: M2d (item gaps from the legacy audit, items R62-R100, effects R33-R44, ADR 0015 world defaults), then M4.

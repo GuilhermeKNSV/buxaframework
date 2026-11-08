@@ -1,6 +1,6 @@
 # Needs from owner (living checklist)
 
-## Open — verify the last M3 pieces in Foundry (restart Foundry once: version 2.0.0-m3c; then F5)
+## Done — last M3 pieces verified by owner 2026-11-08
 - [ ] Player Sheet settings → Other stats: turn on Damage reduction (Health) and Initiative (e.g. Dexterity). On the Stats tab set damage reduction to 3.
 - [ ] Apply damage to that character from a dnd5e chat card (e.g. 10 damage): HP drops by 7. Typing a lower HP by hand is not reduced.
 - [ ] Roll initiative in the combat tracker: the roll includes the attribute's modifier (formula shows `+ @buxaInitiative` / the number).
