@@ -1,5 +1,17 @@
 # Needs from owner (living checklist)
 
+## Open — decisions from the legacy gap audit (2026-11-08; proposals already written into the specs)
+- [ ] D1 World Items dragged from the directory: copy (template) or move? Proposed: copy. (scene-items R34)
+- [ ] D2 Transform on exhaust: same item keeps slot and contents, or a new item? Proposed: same item. (items R74)
+- [ ] D3 Quantity on ground nameplates ("Sword ×3")? Proposed: yes. (scene-items R39)
+- [ ] D4 "Always show loot" option? Proposed: yes, off by default. (scene-items R42)
+- [ ] D5 Bonus inventory cells: partial rows or whole rows? Proposed: partial rows. (equipment-storage R39)
+- [ ] D6 Actor drag onto map: ruler or footprint? Proposed: footprint + distance label. (directories R44)
+- [ ] D7 Warning settings: per world or per player? Proposed: world default, player may override. (foundation R54)
+- [ ] D8 Theme from best equipped rarity on sheet and hotbar? Proposed: yes, level-up stays gold. (items R82, hotbar R37)
+- [ ] D9 Rarity look switches kept as world settings? Proposed: animations, name colour, background style, opacity/brightness, beam opacity. (items R81)
+- [ ] D10 Discovery panel saves instantly or on Save? Proposed: instantly, with undo. (items R69)
+
 ## Open — verify M2a in Foundry (restart Foundry once: module version changed; then F5)
 - [ ] As GM, in the console: `await game.modules.get("buxaframework").api.dev.createSampleItems()` — creates 12 items (one per rarity) in an Items folder "Buxa Samples". They open with the Buxa item sheet.
 - [ ] Open a few (try Legendary, Mythical, Divine, Special): does each look like the approved design, with its own effect?

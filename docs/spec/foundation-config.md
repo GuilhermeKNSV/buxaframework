@@ -84,6 +84,12 @@ R49. Each budget has an automated test; a regression fails `npm run check` or th
 R50. Manifest declares id `buxaframework`, Foundry minimum and verified 14, dnd5e minimum 6.0.0 verified 6.0.5 (to be verified against real source), languages, a single style entry, and ships no audit or changelog files in the package.
 R51. An automated check enforces dependency direction, file size guidance, forbidden patterns (Foundry globals in pure code, `!important`, hardcoded text, unregistered settings), and orphan CSS.
 
+### Legacy gap additions (2026-11-08, GAPS §A, §E)
+R52. Module configuration has a "Reset everything to defaults" action with confirmation that names what is reset; per-window resets cover only that window.
+R53. Icon source shows where it points (User data or Core data) and the path ("Root" when empty); it is chosen in folder-select mode limited to .svg. The Game-icons preset points at its white-background folder.
+R54. Warning settings (auto-dismiss 0-60 s, default 5; placement left / middle / right, default right, as illustrated choices; "Preview warning" with unsaved values) live in the UI section of module config. Scope: D7 (proposed: world default, each player may override).
+R55. Public API and hooks are documented and versioned for inventory (move, cycle loadout, set sort, auto-sort, "inventory updated"), effects (effects.md R39) and combat lifecycle (combat-death.md R33).
+
 ## Invariants (become tests)
 I1. Every setting read returns defaults for missing or unknown `schemaVersion` and performs no write.
 I2. Saving one settings domain never changes another.

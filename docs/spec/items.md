@@ -88,6 +88,34 @@ Fixed, in legacy list order (lowest to highest), with legacy colors as the start
 1 Junk #59616d · 2 Common #9098a6 · 3 Uncommon #55c86a · 4 Rare #4d98f0 · 5 Epic #9a68e8 · 6 Legendary #f2ca43 · 7 Mythical #ffca43 · 8 Relic #f060b8 · 9 Masterwork #df4e56 · 10 Secret #08090c · 11 Divine #78ddff · 12 Special #ff202c.
 Legacy tier numbers (0 to 4, beam intensity) are not carried over; intensity is a design property of each tier. Secret is near-black: its readable accent must be lifted to stay visible on navy. Special and Masterwork are saturated reds, a plausible source of the red flash.
 
+### Legacy gap additions (2026-11-08, from docs/legacy-audit/GAPS-2026-11-07.md §B, §E)
+These reopen parts of M2 (already built). "D#" = owner decision pending in GAPS "Decisions".
+- R62. Item kind: Item, Magic or Effect. Set in the config and in the create form; converting between kinds keeps rarity and all compatible rules. Magic is an Item with a "Magic" badge on cards and the sheet; Effect turns the item into an effect template (effects.md R33).
+- R63. The config window says whether you are editing the world template or one actor's copy. The GM may edit a copy's own rules; the copy then stops following the template for those rules.
+- R64. The type label has its own show/hide toggle and a placeholder when empty.
+- R65. Description modes: Off, Standard (one text) or Modular (pieces). Switching keeps both texts. Each piece has public text, optional text after reveal that replaces it, a discovery state, and a join rule with the previous piece (space, directly, new line).
+- R66. Each increase and dice line has: show on item, display label, colour style (neutral, item rarity, a chosen rarity, custom colour), optional icon (SVG picker). On reveal a line can switch label, icon and colour style (or keep them).
+- R67. Each dice entry has a roll name (default "Damage") used on menus and chat cards.
+- R68. Decorations: divider, symbols (glyph repeated 1-12 times), free text, spacer; placed before dice, between dice and increases, or before the description; colour style as R66.
+- R69. Discovery panel in the config: lists every increase, dice entry and description piece with one-click Reveal, Lock, Hidden, GM-only. Save behaviour: D10 (proposed: instant, with undo toast).
+- R70. Pickers show "Missing source (id)" for deleted targets, show the id when names repeat, and page with "Show more (N remaining)".
+- R71. GM can edit "uses already spent" on an owned copy and has "Reset uses to 0".
+- R72. Each recharge method sets how many uses it restores. A button recharge costs a flat amount or a percent of the resource's max.
+- R73. Material recharge: drag a matching owned item onto the target item; one material is consumed. The material is matched by its world-item origin and chosen in a picker with a clear button. Checked before stacking and collision (inventory.md R31).
+- R74. Transform on exhaust: D2 (proposed: rewrite the same item, keeping id, slot and contents, recording the new origin and resetting usage).
+- R75. Use without dice: when an item has resource effects or limits but no roll, a "Use item" action posts a chat card with the +/- amounts, timing, charges left and outcome.
+- R76. All Buxa chat cards follow the user's Foundry roll mode (public, private GM, blind, self).
+- R77. Sheet use section: charges "N / max" with a "per copy" note, the on-exhaust outcome, one line per recharge method, a "When used" list, and a "No charges remaining" state.
+- R78. Stack key is generated automatically, never typed; copies share it. Stacking also requires the full match in inventory.md R13.
+- R79. Stack artwork rules by quantity threshold (each threshold unique): a replacement image, or a composite of up to 12 copies with x, y, size, rotation and opacity per layer, edited with handles; Apply / Cancel / Escape.
+- R80. Visuals group adds: board image (scene size, rotation, opacity), equip size editor, and a live scene preview with draggable and resizable beam and nameplate (offset and scale saved per item, reset available).
+- R81. Rarity look switches that survive as world settings (fixed rarities): D9 (proposed: animated effects on/off, name colour on/off, background style glint / full, background opacity and brightness, beam opacity per rarity).
+- R82. Places themed by the actor's highest-rarity equipped item: D8 (proposed: sheet accents and hotbar crests; level-up stays gold, progression R38).
+- R83. New item arrival pop on its inventory tile (short, reduced-motion aware).
+- R84. Monochrome icons on a flat dark square get that background removed on Buxa surfaces (switchable per item, items R57).
+- R85. Breakdown rows also show resource base max, derived modifier, base dice, linked proficiency attribute, and a PASSIVE tag or custom label on item rows.
+- R86. Buxa Item Sheet is the default for every Item type; native item windows get a GM button to open the Buxa config.
+
 ## Invariants (become tests)
 - I1. Reading never writes. Reading unknown-version rules yields inert defaults.
 - I2. No input path truncates or substitutes silently; every rejection names a field.

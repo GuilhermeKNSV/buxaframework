@@ -45,6 +45,21 @@ R29. Each app uses one delegated listener per window with cleanup; no document-l
 R30. Safe mode: if directory or sidebar rendering throws at startup, or the GM turns the replacement off, Foundry's native tabs are restored without data loss and a notice explains why. Documents and folders are untouched by this switch.
 R31. All user-facing text uses localization keys (English first).
 
+### Legacy gap additions (2026-11-08, GAPS §D, §E)
+R32. Create forms: New Item (kind, name, rarity), New Folder (name, colour), New Scene.
+R33. Folder colours: chosen on create and editable; the Main folder is fixed red; shown on cards and panels.
+R34. Context menus — Item: Edit, Duplicate "(Copy)", Ownership, Delete (inline confirm). Actor: also "Edit actor and token". Folder: Open, Create item, Create folder inside, Edit name and colour, Move folder (picker, no mouse drag needed), Delete.
+R35. Cards show: rarity label, kind badge (Magic / Effect), type label, "×N", folder path on search hits, glint for animated rarities, "N entries" on folders. Actor cards: type · Level or CR · HP. Scene cards: thumbnail · W × H. Search matches custom labels.
+R36. Sort cycles Manual, Name, Rarity (Items), with the same idea per directory.
+R37. "Open folders as panels to the left" is a user setting (on: stacked side panels; off: inline tree). Panels have "+ create" and close in the header, "New folder" and a count in the footer; Escape or switching tab closes them all.
+R38. Multi-select bar has a "Clear" button; select mode also offers bulk delete with confirmation (scene-items.md R44).
+R39. Document editor actor sections: Actor, Token, Vision, Detection, Light (size, disposition, name and bar display, scale, bars, vision mode, light animation); the preview draws sight, light and detection radii. Item fields add quantity, weight, equipped.
+R40. Sidebar edit dock: Cancel (discard), Add folder, Hidden buttons, Snap to grid and Auto-align (saved with the layout), Save ▾ (for me / for everyone), More ▾ (Reset to default, Reset to world default).
+R41. Sidebar buttons have two states, Hidden and Removed. Hide scope: only me, all players, specific players (checklist). The hidden-buttons drawer opens by right-clicking empty sidebar space; restore by click or drag; GM-hidden entries show "Hidden by the GM".
+R42. Sidebar reorder also works with the keyboard (ArrowUp / ArrowDown); pointer drag starts on a 170 ms press.
+R43. Sidebar folders: icon from a Font Awesome class (live preview) or an image; name up to 36 characters; up to 32 folders.
+R44. Actor drag onto the canvas: D6 (proposed: footprint plus a distance label "N ft"; Shift disables snapping).
+
 ## Invariants (become tests)
 I1. After any sequence of move, folder delete, tab delete and batch edit, the set of document ids is unchanged except for explicit deletes, and each document has exactly one folder.
 I2. A user without permission to change a document cannot change it through any Buxa control, including via batch edit and drag.

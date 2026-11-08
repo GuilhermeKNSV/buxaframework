@@ -81,6 +81,23 @@ All world settings, versioned, edited in one Player Sheet settings window (dashb
 - R54. Every change to these settings follows owner answer 17 (recalculate every actor; shortfalls refund spends) and shows the GM a summary of affected actors before saving.
 - R55. Save / Reset to defaults / Cancel; invalid fields are named and nothing is saved until fixed.
 
+### Legacy gap additions (2026-11-08, GAPS §A)
+- R56. HP (dnd5e HP) and MP (dnd5e Primary) are fixed resources and cannot be removed. Each dnd5e link (primary, secondary, tertiary) can be used by one resource only; the picker greys out taken links.
+- R57. Resource names are written into the dnd5e resource labels on every target actor when settings are saved or reset, and at actor setup.
+- R58. Starting max on first setup: a dnd5e-linked resource is seeded only if its current and max are both 0; a Buxa-only resource only if never stored. Seeding is recorded, never repeated.
+- R59. Owners type current and max on the sheet. A typed max is converted to the base value net of item bonuses; "changing max refills current" applies; same value writes nothing; input step follows number display mode.
+- R60. Each resource on the sheet has a "track on token" toggle that turns its token HUD on or off (hotbar-hud.md R28).
+- R61. Defaults: HP and MP; new attribute decoration "◆"; Roman-numeral tier tags; 20 default tiers (max 100); the last tier cannot be deleted.
+- R62. Settings window updates related controls live: renames refresh DR, initiative and proficiency pickers and rebirth headers; reordering attributes reorders rebirth rules; proficiency mode shows or hides per-entry switches.
+- R63. Unsaved-changes marker. Reset asks to confirm and says what it resets (this window only; module-wide reset is foundation-config). Save refreshes every open Buxa sheet.
+- R64. A proficiency's linked attribute can be "None".
+- R65. While an attribute is at its rebirth cap, further spending is refused until the rebirth is claimed (the + button becomes the rebirth button). The rebirth gate shows "current → next" tier.
+- R66. Roll menu opens by click, right-click, Enter/Space, ContextMenu key or Shift+F10. Each option shows its formula ("N × 1d20 + M · keep best/worst"). Proficiency advantage rolls 2d20. The chat card lists every d20 and marks the kept one, and follows Foundry roll mode (items.md R76).
+- R67. Proficiency row shows its linked attribute's name; its modifier is the linked attribute's modifier plus its own.
+- R68. The owner edits base damage reduction on the Stats page (item bonuses are removed before saving). Initiative bonus feeds the real dnd5e initiative roll (not display-only as in legacy).
+- R69. Scene FX also plays on a GM direct level edit; plays on the current scene only; falls back to canvas floating text if the effect cannot draw; the GM can preview level-up and rebirth FX locally (nothing spent, nothing broadcast).
+- R70. Change pulses on the sheet: "+N", "MAX +N", "LEVEL N" floating labels coloured for gain, loss and spend on level, points, resources, attributes and proficiencies. Reduced-motion aware; none for Quick NPCs; can be turned off.
+
 ## Invariants (become tests)
 - I1. For any sequence of operations: awards - spends = available >= 0.
 - I2. Level L, then down, then back to L yields the same ledger totals as direct L.

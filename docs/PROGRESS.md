@@ -1,6 +1,8 @@
 # Progress
 
-**Current:** M2 closed (tag m2-items, 120 tests). Next: M3 — actor & progression + player sheet shell; starts with a Claude Design pass. Pending owner tasks: secrecy spike (unblocks the secret store).
+**Current:** M2 closed (tag m2-items, 120 tests). M3 design in progress (canvas https://claude.ai/artifact/EGXTTVbCkBst1g1JfJawMR, not yet approved).
+**2026-11-08:** second legacy audit (`docs/legacy-audit/GAPS-2026-11-07.md`, 55 missing + 127 partial) folded into every spec as "Legacy gap additions" sections. 10 owner decisions D1-D10 pending (NEEDS_FROM_OWNER). Item gaps (items.md R62-R86, effects.md R33-R39) reopen part of M2 → planned as M2d after the M3 design pass.
+Next: owner answers D1-D10 → rework M3 design to the new progression/sheets requirements → approval → build. Pending owner tasks: secrecy spike (unblocks the secret store).
 
 ## Phase 0 answers (owner, 2026-11-07)
 - Test world: a **new world named `v2`** (owner creates it; Claude does not enter the admin password).

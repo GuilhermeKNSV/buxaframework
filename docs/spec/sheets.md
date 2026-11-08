@@ -32,6 +32,15 @@ Out: inventory/equipment engines, progression math (progression.md), NPC drop ta
 - R39. The GM defines a list of header fields on the player sheet: label and width (2–12 of a 12-column row), order by drag. The actor name field is always present and cannot be removed. Owners type into the fields; values are stored per actor.
 - R40. Adding, renaming, reordering or removing a field never loses other fields' values; a removed field's value is kept (hidden) until the actor is cleaned up by the GM.
 
+### Legacy gap additions (2026-11-08, GAPS §A)
+- R41. The name header field's label and width can be edited; only removal is blocked. Defaults: name width 12, new field width 6.
+- R42. Attribute rows can be reordered by drag; order, lock and collapse are per user and per actor (UI state, R7). Lock means the row cannot be dragged or collapsed; it never blocks spending.
+- R43. Portrait right-click opens a two-image picker: full body (sheet and combat carousel) and token (written to the prototype token and this scene's tokens of the actor).
+- R44. Breakdown panels: one open at a time, Escape closes, clicking the name or heading opens it; available for attributes, resources and proficiencies.
+- R45. Master "SVG icons" switch (world): off hides every entry icon and the portrait toggle shows BODY / TOKEN text. Picking an icon ticks that entry's icon box automatically; the picker has "None".
+- R46. The sheet refuses new changes after 5 pending writes with a "Too many pending changes" notice (R38).
+- R47. Linking players sets ownership: linked non-GM users become Owner; other non-GM users and the default become None; linking a GM changes nothing; nobody linked = GM-only. Player Settings has a GM-only Link section with online/offline badges. A summary is shown before ownership changes.
+
 ### Player settings, linking
 - R14. Player Settings (per actor) configure each resource's HUD: enabled, style, position, value placement, visibility (everyone, owner, selected users). Link-players window is GM-only and lists all users.
 - R15. Settings windows use explicit field reading and surface validation errors; one failed field never blocks the others silently.

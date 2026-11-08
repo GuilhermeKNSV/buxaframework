@@ -41,6 +41,24 @@ R28. Context menu entries: use, roll entries, recharge (with cost text), split, 
 R29. NPCs use the same inventory implementation, with no NPC-specific copy.
 R30. Every limit (grid size, slot count, shape box, maximum stack, thresholds) is validated on write and reported when exceeded; none is silently truncated.
 
+### Legacy gap additions (2026-11-08, GAPS §C, §E)
+R31. Drops onto a matching item recharge it (items.md R73) before stacking or collision are checked.
+R32. Board header shows "used / slots" (Complex counts occupied cells) and, when weight is on, "total / capacity" turning red when over. World settings: weight on/off and default carry capacity (answers open question 5 as "setting, default off").
+R33. Every item surface (board, slot, pouch, overflow) shows a "×N" badge above 1 and an "Out of uses" padlock on exhausted items.
+R34. Inventory shows every actor item except conditions (effects.md R34).
+R35. A drag starts only after the pointer moves 5 px, so a click stays a click. Double-click opens the item sheet. The context menu also opens with the ContextMenu key and Shift+F10.
+R36. The ghost changes form by target: compact square over equipment slots, one cell over a Simple pouch, full shape elsewhere. It snaps to the committed cell on the board and follows the cursor elsewhere. It hides while a scene or chest ghost is shown. Rotation animates in 180 ms (instant under reduced motion).
+R37. Hover states: merge target turns green and the ghost hides; a container shows "has room" or "full" with the reason.
+R38. After every move or receive, the stack joins partial stacks of the same item in that area; anything above max stack becomes new stacks. One undoable operation.
+R39. Drop targets from an inventory drag, in priority order: hotbar, trashcan (GM), NPC drop zone (GM), open chest window, Items directory, sheet, scene.
+R40. Items arriving from the directory, scene or a chest land in the free cell nearest the drop point, keeping rotation and the grabbed cell; a live footprint preview shows on the sheet while dragging in. First-fit (R20) is the fallback.
+R41. Context menu adds: Open (containers, without equipping), Unequip, Equip (disabled with "No free compatible slot"), Drop full stack to the board, Add to hotbar / Remove shortcut, Recharge with its cost (disabled when full).
+R42. Sorting: a GM world switch decides whether players may use auto-pack in Complex mode. AUTO / MANUAL label; the sort popover shows only in AUTO (answers open question 4).
+R43. Split popover: non-modal, starts at half, −/+ buttons, closes on outside click, scroll, resize or Escape, stays in the viewport; a disabled split shows why.
+R44. Shape editor: paints only cells next to the shape; right-click removes a cell unless that splits the shape; reset; live "W × H · N cells". Artwork: 8 resize handles, rotate handle (Shift snaps 15°), arrow-key nudge (Shift ×5), scale 20-300 %.
+R45. Breakdown rows have "View in inventory": switch to the page and equipment tab, open the pouch, scroll to the item and flash it.
+R46. Complex pieces draw an exterior outline with corner ornaments.
+
 ## Invariants (become tests)
 I1. Reading inventory is idempotent and mutation-free: two reads give identical results and zero writes.
 I2. For any pointer, anchor, rotation and occupancy, ghost cells equal committed cells (property test).

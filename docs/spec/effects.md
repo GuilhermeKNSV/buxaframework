@@ -55,6 +55,15 @@ Out: combat encounter staging, NPC death and loot, combat tracker dock, item use
 ### Implementation constraint (Phase 2)
 - R32. Whether effects are built on dnd5e ActiveEffects, on a Buxa-only store, or a hybrid (ActiveEffects for stat modifiers, Buxa layer for triggers) is a Phase 2 decision. Owner answer 8 allows ActiveEffects underneath. All requirements above hold either way. Phase 2 must verify against dnd5e 6.0.5 and V14 source before choosing.
 
+### Legacy gap additions (2026-11-08, GAPS §B)
+- R33. An effect template is an item of kind Effect (items.md R62). Converting an item to Effect and back keeps rarity.
+- R34. Passive effects as conditions: an owner or the GM drops an Effect item on an actor sheet; it becomes a condition chip, not an inventory item. Dropping the same one again stacks it. Deleting the condition removes its ActiveEffect. The GM removes chips from the sheet. Conditions never appear in the inventory.
+- R35. Each effect has a tick label (e.g. "Burning damage") shown when a tick fires and on the effect sheet.
+- R36. An effect's description uses the Standard/Modular builder and its dice and increase rows have per-entry discovery and display options, same as items (items.md R65-R66).
+- R37. Duration modes: Timed, Passive, Permanent. Timed-only fields (stack, duration) are hidden for Passive and Permanent.
+- R38. Effect HUD: clicking a card opens the effect sheet; remaining-time bar; compact mode; left or right placement; hidden while the sheet is minimised.
+- R39. Public hooks: effect applied, removed (reason: replaced, manual, expired) and ticked; a documented `game.buxaframework.effects` API.
+
 ## Invariants (become tests)
 - I1. For any sequence of turn advances, rewinds, replays and reconnects, an effect with duration N on actor A ticks exactly once per A's own turn and ends after exactly N of them.
 - I2. An actor's effect never ticks on another actor's turn.

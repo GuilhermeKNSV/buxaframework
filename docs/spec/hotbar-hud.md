@@ -44,6 +44,12 @@ R31. HUD visibility: GMs always see it; hidden tokens inherit Foundry visibility
 R32. HUD settings save in one batched update and skip unchanged values.
 R33. The HUD fade respects reduced motion.
 
+### Legacy gap additions (2026-11-08, GAPS §A, §E)
+R34. Token HUD styles are a firm feature: SAO (angular), classic, vertical. Vertical allows only left or right placement (switching to vertical moves it to the right).
+R35. Token HUD options and ranges per resource: scale 0.5-2.5 (default 1), thickness 4-28 (11), opacity 0.2-1 (0.96), x/y offsets ±250, number position inside / above / below / left / right, visibility everyone / owner / selected users (the user list shows only for "selected"). Each section shows a LIVE / OFF badge.
+R36. "Remove shortcut" appears in the inventory context menu instead of "Add to hotbar" when the item is bound, and clears it from every tab.
+R37. Hotbar metalwork and orb crests follow the actor's highest equipped rarity: D8 (items.md R82).
+
 ## Invariants (become tests)
 I1. Hotbar operations never create, change or delete an item document (property test over action sequences).
 I2. Shrinking then restoring rows or columns returns every shortcut to its original tab, row and column.

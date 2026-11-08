@@ -43,6 +43,25 @@ R30. Sequencer is optional. An effect plays on placed/looted/moved events only i
 R31. All overlays, tickers and listeners (nameplate, beam, ghosts) register with the lifecycle manager and are removed on scene change, item deletion and app close.
 R32. GM ground rules (looting on/off, loot distance, players-may-move, move distances, drop-range limit and outline, always-show-loot, GM item view) are validated, versioned settings (see foundation-config spec).
 
+### Legacy gap additions (2026-11-08, GAPS §D, §C)
+R33. Quantity dialog for every drop and transfer of a stack: title, "Available N", −/+, Enter confirms, Escape or outside click cancels; skipped at quantity 1.
+R34. World Items dragged from the directory: D1 (proposed: they are templates; a copy is created and the original stays; players need Observer on the world Item; I2 then covers actor, scene and chest only).
+R35. A ground item or chest content dragged onto the Items directory or a specific folder becomes a world Item there (players need item-create permission).
+R36. A ground item dragged onto a token or an open sheet goes to that actor; the sheet shows a live grid preview that keeps the grabbed cell; R or Shift+wheel rotates during the drag.
+R37. During a ground drag a faint origin ghost stays at the start; Escape or window blur cancels and snaps back.
+R38. Ground sprites show the stack art for the current quantity (items.md R79).
+R39. Quantity on ground nameplates: D3 (proposed: "Name ×3" when quantity is above 1).
+R40. Nameplate contrast: dark text on light rarity colours; brighter text and denser plate on high tiers.
+R41. Looting plays a short "collected" exit on the nameplate and beam (reduced-motion aware) and a toast "X added to <character>".
+R42. GM settings defined: ground look Beam or Shadow; "Always show loot" (D4, proposed: optional, off by default; when on, nameplates and effects stay visible); "GM item view" (on: GM sees every item; off: GM sees through controlled tokens, then linked ones).
+R43. Dropping an equipped item to the ground clears its equipped state.
+R44. Trashcan "select world Items" mode: click cards in the directory or folder panels (red outline), then "Delete selected" with confirmation. A ground item can be dragged straight onto the trashcan.
+R45. GM controls panel: slides out from a screen-edge tab; Item tab with Looting and Trashcan sub-tabs; slider plus number for ranges; explicit "Save rules".
+R46. Viewers with no linked character see ground items by Foundry's normal visibility.
+R47. Several linked tokens of one player reveal items through their combined vision.
+R48. Sequencer effects fade in and out and also play when a container is opened.
+R49. Chest window: drag by header, kept in the viewport, one open at a time, closes on scene change or when the chest is gone. Keyboard: arrows move inside the mask, Enter/Space picks up and places, Escape cancels, a live status line announces each step. Only one transfer runs at a time.
+
 ## Invariants (become tests)
 I1. No client except the authority GM ever writes a scene item record.
 I2. Items are conserved: for any request sequence, the total of an item across actor, scene and world either is unchanged or equals the requested change; never duplicated, never lost.

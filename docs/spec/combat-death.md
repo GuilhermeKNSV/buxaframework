@@ -39,6 +39,16 @@ R26. NPC level rewards: setting an NPC level directly awards or retracts points 
 R27. All data read from stored combat, token or actor data is validated; numbers are clamped and strings capped, and invalid entries are reported, never silently dropped.
 R28. Pane, kill control and dock hooks register with the lifecycle manager and are removed on scene change, combat deletion and app close.
 
+### Legacy gap additions (2026-11-08, GAPS §D, §E)
+R29. Automatic defeat: any combatant (players too) at 0 HP (dnd5e HP or the linked HP resource) is marked defeated at combat start and on every relevant update, moves to the Dead drawer, and the drawer opens. Separate from auto-kill (loot), which stays NPC-only and off by default.
+R30. NPC tokens placed during setup are created hidden and unlinked; combatants copy their token's hidden state. Start is disabled until every NPC is placed ("Place NPCs (N)" button, "Not placed" badge on rows). Deleting an encounter also removes the tokens it spawned, and the confirmation says so.
+R31. Encounter rows: "NPC / Player · HP x/y · CR or Level"; double-click opens the sheet. Encounter list shows In progress / Preparing; new ones are named "Combat N" and activated when selected.
+R32. Expanded GM row toggles "All items (N)" / "Shortcuts"; with no shortcuts it shows the first 20 items; clicking an item uses it. Actor picker: "Open sheet", "+ Add" and drag; pages of 150 with "Show more (x / total)".
+R33. Public combat lifecycle hook and API (snapshot and history) for macros and other modules.
+R34. The corpse window opens by double-clicking the dead NPC's token (players too, when allowed).
+R35. Drop rule dialog: "Remove from drop", right-click an entry to edit, slider plus number for chance and quantities, max quantity 100.
+R36. NPC Settings save on change (no Save button), with slider plus exact number for slot capacity.
+
 ## Invariants (become tests)
 I1. Rewinding, replaying, reordering, changing roster size or receiving duplicate hooks never grants recharge twice.
 I2. The kill roll is persisted before any side effect; re-running the flow never re-rolls.

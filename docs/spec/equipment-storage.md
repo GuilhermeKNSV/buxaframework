@@ -41,6 +41,24 @@ R28. All equipment and storage writes are revisioned, transactional and verified
 R29. NPCs use the same equipment and storage code.
 R30. Equipped effects in scope here: native equipped state, bonus cells and slot unlocks. Other equipped effects belong to the items and effects specs.
 
+### Legacy gap additions (2026-11-08, GAPS §C, §E)
+R31. Designer: snap-to-grid toggle; off allows free placement in 1/20-cell steps. Each tab has its own columns (4-24) and rows (1-24); rows never shrink below the tallest slot.
+R32. Designer tabs: up to 16, names unique (warning otherwise); deleting a tab with slots asks to confirm. The tab strip on the sheet shows only with more than one tab; the active tab is remembered.
+R33. Designer slot right-click: Colour, Copy (a placement ghost you click to drop; right-click cancels), Delete. Slot background can be browsed; with SVG icons on, the slot-type icon is the default background and empty slots show a silhouette.
+R34. Add-slot buttons per slot type, each with a default size and loadout count; a new world starts with a default 8-slot layout. Cancel / Apply layout; the designer is resizable.
+R35. Loadout positions are numbered buttons on the slot with an "occupied" marker.
+R36. Artwork in long or tall slots is enlarged automatically along the long axis, keeping aspect ratio, before the manual transform (R26) applies.
+R37. Equip-art editor: preview per slot size, readout (zoom %, °, x, y), reset per size, rotate snaps 15° with Shift, zoom 0.25-4.
+R38. An equipped item that stops qualifying (e.g. level requirement lost) is moved out of its slot into the inventory (or overflow), with a notice.
+R39. Bonus inventory cells: D5 (proposed: partial rows, unused cells of the last row shown disabled).
+R40. Compartment look: rarity style (item, neutral, custom colour), border on/off, background on/off, compact header at 2 columns or fewer; header shows the provider's image and name.
+R41. Mask editor: reset to the centre cell, resizing keeps the painted mask, blocked removal explains why, live cell count, a hint for each item mode.
+R42. Storage provider fields: "+N inventory slots while equipped" (0-300) and a checklist of equipment slots it unlocks.
+R43. Storage tooltip: style can be a chosen rarity; separate switches for capacity, compartments and bonuses; up to 8 custom rows; per compartment "N slots · W × H".
+R44. A "follow inventory" pouch locks its resolved mode while off the actor (ground or chest), so its packing is not reinterpreted.
+R45. A filled bag picked up from the scene can land in a cell, a pouch or an equipment slot (equip checks apply).
+R46. A Simple pouch shows item art in one cell without the shape transform; the shape returns when the item is taken out.
+
 ## Invariants (become tests)
 I1. Reading equipment and storage is pure: no relocation, repair or write on read.
 I2. A bag's compartment shape, mode and each content's position and rotation are identical before and after any transfer and round trip (property test).
