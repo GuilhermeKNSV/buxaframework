@@ -1,5 +1,6 @@
 import { RARITIES } from "../rarity.mjs";
 import { isPlainObject } from "../deep.mjs";
+import { validateShape } from "../inventory/geometry.mjs";
 
 /**
  * Item rules record (flags.buxaframework.item), schema version 1. Pure.
@@ -131,6 +132,18 @@ export function validateItemRules(rules) {
         if (r.rest !== undefined && !["none", "short", "long"].includes(r.rest)) err("uses.recharge.rest", "none, short or long rest");
       }
     }
+  }
+  // Stacking (items R43, R78, R94) and inventory shape (inventory R3, R22): optional.
+  if (rules.stack !== undefined && rules.stack !== null) {
+    const st = rules.stack;
+    if (!isPlainObject(st)) err("stack", "object or none");
+    else {
+      if (typeof st.key !== "string" || !/^[A-Za-z0-9_-]{4,64}$/.test(st.key)) err("stack.key", "generated key missing");
+      if (!(Number.isInteger(st.max) && st.max >= 1 && st.max <= 999999)) err("stack.max", "1 to 999999");
+    }
+  }
+  if (rules.shape !== undefined && rules.shape !== null) {
+    for (const e of validateShape(rules.shape)) errors.push(e);
   }
   return errors;
 }
