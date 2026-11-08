@@ -73,4 +73,17 @@ describe("progression service", () => {
     const { actor, svc } = setup();
     expect((await svc.award(actor, { pool: "attribute", amount: 5 })).reason).toBe("not-allowed");
   });
+  it("GM awards (also negative) go into the ledger and refund shortfalls", async () => {
+    const { actor, svc } = setup({ isGM: true });
+    await svc.spend(actor, { pool: "attribute", target: "str", amount: 10 });
+    const r = await svc.award(actor, { pool: "attribute", amount: -4, note: "penalty" });
+    expect(r.refunds).toEqual([{ pool: "attribute", target: "str", amount: 4 }]);
+    expect(svc.state(actor).pools.attribute.available).toBe(0);
+  });
+  it("startup check skips a failing actor and keeps going (foundation R57)", async () => {
+    const good = setup({ isGM: true });
+    const broken = { name: "Broken", get _source() { throw new Error("bad data"); }, items: [] };
+    const res = await good.svc.sweep([broken, good.actor]);
+    expect(res).toEqual({ checked: 1, failed: 1 });
+  });
 });

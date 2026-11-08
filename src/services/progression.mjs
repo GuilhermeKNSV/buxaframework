@@ -203,6 +203,30 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
   /** Item sources affecting an attribute, for the breakdown (R85). */
   const sourcesFor = (actor, attrId) => bonusIndex(actor).listFor("attribute", attrId);
 
+  /**
+   * Startup check (foundation R57): the active GM re-checks every character in small batches:
+   * refunds shortfalls, revokes unsupported rebirths, re-projects dnd5e abilities and labels.
+   * A failing actor is logged and skipped; the rest continue.
+   */
+  async function sweep(actors, { batch = 4 } = {}) {
+    let checked = 0;
+    let failed = 0;
+    for (let i = 0; i < actors.length; i += batch) {
+      await Promise.all(actors.slice(i, i + batch).map(async (actor) => {
+        try {
+          await recalc(actor);
+          await project(actor);
+          await syncLabels(actor);
+          checked += 1;
+        } catch (err) {
+          failed += 1;
+          logger.error(`startup check failed for "${actor.name}"`, err);
+        }
+      }));
+    }
+    return { checked, failed };
+  }
+
   /** Active item increases of one kind:key on an actor (e.g. "stat", "damageReduction"). */
   const bonusFor = (actor, kind, key) => bonusIndex(actor).bonusFor(kind, key);
 
@@ -210,7 +234,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
   const impactInput = (actor) => ({ name: actor.name, ledger: ledgerOf(actor), bonusFor: bonusIndex(actor).bonusFor });
 
   if (!logger) throw new Error("progression service needs a logger");
-  return { bonusFor, impactInput, sourcesFor, state, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
+  return { sweep, bonusFor, impactInput, sourcesFor, state, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
 }
 
 function setNested(obj, path, value) {

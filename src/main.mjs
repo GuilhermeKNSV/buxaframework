@@ -22,6 +22,7 @@ let runtime;
 let sceneFx;
 let tokenBars;
 let dnd5eLink;
+let progressionRef;
 
 Hooks.once("init", () => {
   runtime = createRuntime(globalThis);
@@ -60,6 +61,7 @@ Hooks.once("init", () => {
   sceneFx = createProgressionFx({ env: globalThis, events: runtime.events, lifecycle: runtime.lifecycle, getConfig: () => runtime.registry.get("progression"), logger: runtime.logger });
   tokenBars = createTokenBars({ env: globalThis, progression, logger: runtime.logger });
   dnd5eLink = createDnd5eProgression({ env: globalThis, progression, getConfig: () => runtime.registry.get("progression"), logger: runtime.logger });
+  progressionRef = progression;
   const uiState = createUiState({ registry: runtime.registry });
   Hooks.on("deleteActor", (actor) => uiState.forgetActor(actor.uuid));
   // Item changes on an actor can remove the bonus a rebirth relied on (R28). Only the client that made the change writes.
@@ -102,4 +104,9 @@ Hooks.once("ready", () => {
   sceneFx.start();
   tokenBars.start();
   dnd5eLink.start();
+  // Startup check (foundation R57): only the active GM writes; characters only, in small batches.
+  if (game.system.id === "dnd5e" && game.user.isActiveGM) {
+    const types = new Set(["character", ...(runtime.registry.get("progression").general.actorTypes ?? [])]);
+    progressionRef.sweep(game.actors.contents.filter((a) => types.has(a.type)));
+  }
 });

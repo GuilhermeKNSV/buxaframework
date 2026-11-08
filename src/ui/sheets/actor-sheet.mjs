@@ -28,7 +28,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         bxfLevelUp: BuxaActorSheet.#levelUp, bxfLevelDown: BuxaActorSheet.#levelDown, bxfRebirth: BuxaActorSheet.#rebirth,
         bxfRollMenu: BuxaActorSheet.#rollMenu, bxfBreakdown: BuxaActorSheet.#breakdown,
         bxfToggle: BuxaActorSheet.#toggle, bxfTrack: BuxaActorSheet.#track, bxfPortrait: BuxaActorSheet.#portrait,
-        bxfLink: BuxaActorSheet.#link
+        bxfLink: BuxaActorSheet.#link, bxfAward: BuxaActorSheet.#award
       }
     };
     static PARTS = {
@@ -277,8 +277,26 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
 
     _getHeaderControls() {
       const controls = super._getHeaderControls();
-      if (env.game.user.isGM) controls.unshift({ icon: "fa-solid fa-user-group", label: "BUXA.Sheet.LinkPlayers", action: "bxfLink" });
+      if (env.game.user.isGM) {
+        controls.unshift({ icon: "fa-solid fa-user-group", label: "BUXA.Sheet.LinkPlayers", action: "bxfLink" });
+        controls.unshift({ icon: "fa-solid fa-gift", label: "BUXA.Sheet.Award.Title", action: "bxfAward" });
+      }
       return controls;
+    }
+
+    /** GM: give (or take back) bonus points; recorded in the ledger with a note (R31 sheets, progression R1). */
+    static async #award() {
+      if (!env.game.user.isGM) return;
+      const st = progression.state(this.actor);
+      const pools = [{ id: "attribute", label: st.cfg.attributePoints.label }];
+      if (st.cfg.proficiencies.enabled) pools.push({ id: "proficiency", label: st.cfg.proficiencies.points.label });
+      const data = await DialogV2.prompt({
+        window: { title: L("BUXA.Sheet.Award.Title") }, classes: ["bxf", "bxf-dialog"],
+        content: await render("award", { pools, hint: L("BUXA.Sheet.Award.Hint") }),
+        ok: { label: L("BUXA.Sheet.Award.Give"), icon: "", callback: (_e, button) => ({ pool: button.form.elements.pool.value, amount: Number(button.form.elements.amount.value), note: button.form.elements.note.value.trim() }) }
+      });
+      if (!data) return;
+      this.#explain(await progression.award(this.actor, data));
     }
 
     /** GM: choose the players who own this character, then confirm the ownership change (R47). */

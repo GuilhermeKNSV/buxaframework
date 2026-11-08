@@ -1,0 +1,9 @@
+<div class="bxf-dlg bxf-award">
+  <label><span class="bxf-cap">{{localize "BUXA.Sheet.Award.Pool"}}</span>
+    <select name="pool">{{#each pools}}<option value="{{id}}">{{label}}</option>{{/each}}</select></label>
+  <label><span class="bxf-cap">{{localize "BUXA.Sheet.Award.Amount"}}</span>
+    <input name="amount" type="number" step="1" value="1" required></label>
+  <label><span class="bxf-cap">{{localize "BUXA.Sheet.Award.Note"}}</span>
+    <input name="note" type="text" maxlength="80" placeholder="{{localize "BUXA.Sheet.Award.NoteHint"}}"></label>
+  <p class="bxf-dlg__muted">{{hint}}</p>
+</div>

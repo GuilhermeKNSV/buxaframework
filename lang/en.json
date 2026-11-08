@@ -115,6 +115,15 @@
         "TokenHint": "Used by the token on the scene (new tokens and this scene).",
         "Browse": "Browse",
         "Save": "Save images"
+      },
+      "Award": {
+        "Title": "Give points",
+        "Pool": "Points",
+        "Amount": "Amount (negative takes back)",
+        "Note": "Note",
+        "NoteHint": "e.g. quest reward",
+        "Hint": "Recorded on the character; taking back more than is free refunds the newest spends.",
+        "Give": "Give"
       }
     },
     "Settings": {

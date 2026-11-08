@@ -216,6 +216,9 @@
   .bxf .bxf-pick__row input { flex: 1; min-width: 0; }
   .bxf .bxf-pick small { color: var(--bxf-ink-muted); font-size: 11px; }
 
+  .bxf .bxf-award { display: flex; flex-direction: column; gap: 10px; }
+  .bxf .bxf-award label { display: flex; flex-direction: column; gap: 4px; }
+
   /* Chat roll card */
   .bxf.bxf-roll { display: flex; flex-direction: column; gap: 10px; padding: 12px; background: var(--bxf-surface-0); border-left: 3px solid var(--c); color: var(--bxf-ink); }
   .bxf.bxf-roll header { display: flex; align-items: baseline; gap: 8px; }
