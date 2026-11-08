@@ -16,10 +16,12 @@ import { createUiState } from "./services/ui-state.mjs";
 import { createProgressionSettingsClass } from "./ui/apps/progression-settings.mjs";
 import { createProgressionFx } from "./integrations/progression-fx.mjs";
 import { createTokenBars } from "./integrations/token-bars.mjs";
+import { createDnd5eProgression } from "./integrations/dnd5e-progression.mjs";
 
 let runtime;
 let sceneFx;
 let tokenBars;
+let dnd5eLink;
 
 Hooks.once("init", () => {
   runtime = createRuntime(globalThis);
@@ -57,6 +59,7 @@ Hooks.once("init", () => {
   });
   sceneFx = createProgressionFx({ env: globalThis, events: runtime.events, lifecycle: runtime.lifecycle, getConfig: () => runtime.registry.get("progression"), logger: runtime.logger });
   tokenBars = createTokenBars({ env: globalThis, progression, logger: runtime.logger });
+  dnd5eLink = createDnd5eProgression({ env: globalThis, progression, getConfig: () => runtime.registry.get("progression"), logger: runtime.logger });
   const uiState = createUiState({ registry: runtime.registry });
   Hooks.on("deleteActor", (actor) => uiState.forgetActor(actor.uuid));
   // Item changes on an actor can remove the bonus a rebirth relied on (R28). Only the client that made the change writes.
@@ -98,4 +101,5 @@ Hooks.once("ready", () => {
   runtime.start();
   sceneFx.start();
   tokenBars.start();
+  dnd5eLink.start();
 });

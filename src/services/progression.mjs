@@ -203,11 +203,14 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
   /** Item sources affecting an attribute, for the breakdown (R85). */
   const sourcesFor = (actor, attrId) => bonusIndex(actor).listFor("attribute", attrId);
 
+  /** Active item increases of one kind:key on an actor (e.g. "stat", "damageReduction"). */
+  const bonusFor = (actor, kind, key) => bonusIndex(actor).bonusFor(kind, key);
+
   /** Inputs for previewing a config change on this actor (settings window, R54). */
   const impactInput = (actor) => ({ name: actor.name, ledger: ledgerOf(actor), bonusFor: bonusIndex(actor).bonusFor });
 
   if (!logger) throw new Error("progression service needs a logger");
-  return { impactInput, sourcesFor, state, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
+  return { bonusFor, impactInput, sourcesFor, state, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
 }
 
 function setNested(obj, path, value) {
