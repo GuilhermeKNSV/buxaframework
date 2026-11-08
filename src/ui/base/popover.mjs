@@ -11,7 +11,13 @@
  * @returns {() => void} close
  */
 export function openPopover(root, anchor, html, { scope, className = "", onClick, onSubmit }) {
-  root.querySelector(".bxf-pop")?.bxfClose?.();
+  // Clicking the same control again closes its popover (toggle).
+  const open = root.querySelector(".bxf-pop");
+  if (open) {
+    const same = open.bxfAnchor === anchor;
+    open.bxfClose?.();
+    if (same) return () => {};
+  }
   const host = root.querySelector(".window-content") ?? root;
   const pop = document.createElement("div");
   pop.className = `bxf-pop ${className}`.trim();
@@ -37,13 +43,14 @@ export function openPopover(root, anchor, html, { scope, className = "", onClick
     anchor.focus?.({ preventScroll: true });
   };
   pop.bxfClose = close;
+  pop.bxfAnchor = anchor;
   const on = (target, type, fn, opts) => {
     target.addEventListener(type, fn, opts);
     const off = () => target.removeEventListener(type, fn, opts);
     disposers.push(off);
     scope?.add?.(off);
   };
-  on(document, "pointerdown", (e) => { if (!pop.contains(e.target) && e.target !== anchor) close(); }, true);
+  on(document, "pointerdown", (e) => { if (!pop.contains(e.target) && !anchor.contains(e.target)) close(); }, true);
   on(document, "keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } }, true);
   on(host, "scroll", close);
   if (onClick) on(pop, "click", (e) => { const b = e.target.closest("button[data-pop]"); if (b && !b.disabled) onClick(b, close); });

@@ -21,12 +21,20 @@ describe("player sheet context", () => {
     const ctx = buildActorSheetContext({ state: stateWith(), actor: { name: "A" }, ui: { order: ["wis", "str"] }, isOwner: true, localize: L, format: F });
     expect(ctx.attributes.map((a) => a.id)).toEqual(["wis", "str", "dex", "con", "int", "cha"]);
   });
-  it("a locked row cannot spend or refund; players refund only when allowed", () => {
+  it("players refund only when allowed", () => {
     const st = stateWith(() => {}, [["str", 4]]);
-    const ctx = buildActorSheetContext({ state: st, actor: { name: "A" }, ui: { locked: ["dex"] }, isOwner: true, localize: L, format: F });
+    const ctx = buildActorSheetContext({ state: st, actor: { name: "A" }, isOwner: true, localize: L, format: F });
     const str = ctx.attributes.find((a) => a.id === "str");
-    const dex = ctx.attributes.find((a) => a.id === "dex");
-    expect([str.canSpend, str.canRefund, dex.canSpend]).toEqual([true, false, false]);
+    expect([str.canSpend, str.canRefund]).toEqual([true, false]);
+  });
+  it("an opened row explains value, modifier and dice by source", () => {
+    const st = stateWith(() => {}, [["str", 12]]);
+    st.attributes.str.sources = [{ name: "Ring of Might", img: "ring.webp", value: 2, mode: "flat", passive: false }];
+    const ctx = buildActorSheetContext({ state: st, actor: { name: "A" }, isOwner: true, localize: L, format: F });
+    const groups = ctx.attributes.find((a) => a.id === "str").breakdown.groups;
+    expect(groups.map((g) => g.title)).toEqual(["BUXA.Sheet.BD.Value", "BUXA.Sheet.BD.Modifier", "BUXA.Sheet.BD.Dice"]);
+    expect(groups[0].rows.map((r) => [r.label, r.value])).toEqual([["BUXA.Sheet.BD.Points", "12"], ["Ring of Might", "+2"]]);
+    expect(groups[2].total).toBe("1d20");
   });
   it("viewers who do not own the actor get no controls", () => {
     const ctx = buildActorSheetContext({ state: stateWith(), actor: { name: "A" }, isOwner: false, localize: L, format: F });

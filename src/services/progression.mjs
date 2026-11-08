@@ -36,7 +36,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     return {
       bonusFor: (kind, id) => (index.get(`${kind}:${id}`) ?? []).map((e) => e.inc),
       listFor: (kind, id) => (index.get(`${kind}:${id}`) ?? []).map((e) => ({
-        uuid: e.item.uuid, name: e.item.name, passive: e.inc.activation === "passive",
+        uuid: e.item.uuid, name: e.item.name, img: e.item.img ?? e.item._source?.img ?? "", passive: e.inc.activation === "passive", mode: e.inc.mode, value: e.inc.value,
         amount: e.inc.mode === "percent" ? `${e.inc.value}%` : e.inc.value
       })),
       sourcesFor: (id) => (index.get(`attribute:${id}`) ?? [])
@@ -55,9 +55,9 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
   function state(actor) {
     const cfg = getConfig();
     const ledger = ledgerOf(actor);
-    const { bonusFor } = bonusIndex(actor);
+    const { bonusFor, listFor } = bonusIndex(actor);
     const attributes = {};
-    for (const a of cfg.attributes) attributes[a.id] = attributeState(cfg, a, ledger, bonusFor("attribute", a.id));
+    for (const a of cfg.attributes) attributes[a.id] = { ...attributeState(cfg, a, ledger, bonusFor("attribute", a.id)), sources: listFor("attribute", a.id) };
     const proficiencies = cfg.proficiencies.entries.filter((p) => p.enabled)
       .map((p) => proficiencyState(cfg, p, ledger, attributes, bonusFor("proficiency", p.id)));
     const resources = cfg.resources.map((r) => resourceState(r, storedResource(actor, r), bonusFor("resource", r.id)));

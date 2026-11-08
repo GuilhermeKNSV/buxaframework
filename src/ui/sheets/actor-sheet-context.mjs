@@ -9,12 +9,11 @@ import { tierStyle } from "../../core/progression/config.mjs";
  * @param {object} a
  * @param {object} a.state   progression service state(actor)
  * @param {object} a.actor   { name, img, fields: {id: text}, tracked: {resourceId: bool} }
- * @param {object} a.ui      per-user { order: string[], locked: string[], open: string[] }
+ * @param {object} a.ui      per-user { order: string[], open: string[] }
  */
 export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, localize, format }) {
   const { cfg } = state;
   const sign = (n) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`);
-  const locked = new Set(ui.locked ?? []);
   const open = new Set(ui.open ?? []);
   const attrPool = cfg.attributePoints;
   const canLevel = isGM || (cfg.level.permission === "owner" && isOwner);
@@ -25,7 +24,6 @@ export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, l
     const st = state.attributes[def.id];
     const tier = st.tier;
     const next = def.rebirth.enabled ? tierStyle(cfg, st.claimed + 1) : null;
-    const isLocked = locked.has(def.id);
     const itemBonus = st.bonus.flat;
     return {
       id: def.id,
@@ -44,11 +42,11 @@ export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, l
       cycleText: st.cycle ? (st.ready ? localize("BUXA.Sheet.ReadyToRebirth") : format("BUXA.Sheet.ToRebirth", { now: st.cycle.progress, cap: st.cycle.cap })) : "",
       nextTierText: next ? format("BUXA.Sheet.NextTier", { from: tier?.tag ?? "0", to: next.tag, dice: 1 + Math.floor((st.claimed + 1) / def.rebirth.dieEvery) }) : "",
       itemBonusText: itemBonus ? format("BUXA.Sheet.FromItems", { n: sign(itemBonus) }) : "",
-      locked: isLocked,
+      breakdown: breakdownOf(def, st, localize, format, sign),
       open: open.has(def.id) || st.ready,
-      canSpend: attrPool.enabled && isOwner && !isLocked && !st.ready && state.pools.attribute.available > 0 && st.room > 0,
-      canRefund: attrPool.enabled && !isLocked && st.invested > st.refundFloor && (isGM || (isOwner && attrPool.playersCanRefund)),
-      canRebirth: st.ready && isOwner && !isLocked,
+      canSpend: attrPool.enabled && isOwner && !st.ready && state.pools.attribute.available > 0 && st.room > 0,
+      canRefund: attrPool.enabled && st.invested > st.refundFloor && (isGM || (isOwner && attrPool.playersCanRefund)),
+      canRebirth: st.ready && isOwner,
       unsupported: st.unsupported.length > 0
     };
   });
@@ -105,7 +103,33 @@ export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, l
   };
 }
 
-/** Breakdown rows for one attribute (R37, R85; sheets R44). */
+/**
+ * Attribute breakdown shown when a row is opened (owner 2026-11-08; items R85, progression R37):
+ * where the value, the modifier and the dice each come from, one line per source.
+ */
+function breakdownOf(def, st, L, F, sign) {
+  const r = def.rebirth;
+  const value = [{ label: L("BUXA.Sheet.BD.Points"), detail: L("BUXA.Sheet.BD.PointsDetail"), value: String(st.invested) }];
+  for (const s of st.sources ?? []) {
+    value.push({ label: s.name, img: s.img, detail: s.passive ? L("BUXA.Sheet.BD.Passive") : L("BUXA.Sheet.BD.Equipped"), value: s.mode === "percent" ? `${sign(s.value)}%` : sign(s.value), item: true });
+  }
+  if (r.enabled && st.claimed) value.push({ label: F("BUXA.Sheet.BD.Cycles", { n: st.claimed }), detail: L("BUXA.Sheet.BD.CyclesDetail"), value: `−${st.claimed * r.maxPoints}` });
+  const modifier = [];
+  if (def.modifier.enabled) modifier.push({ label: L("BUXA.Sheet.BD.FromValue"), detail: F("BUXA.Sheet.BD.EveryN", { n: def.modifier.every }), value: sign(Math.floor(st.value / def.modifier.every)) });
+  else modifier.push({ label: L("BUXA.Sheet.BD.NoModifier"), detail: "", value: "+0" });
+  if (st.modCap !== null && Math.floor(st.value / def.modifier.every) > st.modCap) modifier.push({ label: L("BUXA.Sheet.BD.Capped"), detail: F("BUXA.Sheet.BD.CappedDetail", { n: st.claimed }), value: sign(st.modCap) });
+  const dice = [{ label: L("BUXA.Sheet.BD.BaseDie"), detail: "", value: "1" }];
+  if (r.enabled && st.dice > 1) dice.push({ label: F("BUXA.Sheet.BD.RebirthDice", { n: st.claimed }), detail: F("BUXA.Sheet.BD.DieEvery", { n: r.dieEvery }), value: `+${st.dice - 1}` });
+  return {
+    groups: [
+      { title: L("BUXA.Sheet.BD.Value"), total: String(st.value), rows: value },
+      { title: L("BUXA.Sheet.BD.Modifier"), total: sign(st.modifier), rows: modifier },
+      { title: L("BUXA.Sheet.BD.Dice"), total: `${st.dice}d20`, rows: dice }
+    ]
+  };
+}
+
+/** Breakdown rows for one attribute (popover form, kept for resources and tooling). */
 export function attributeBreakdown(state, attrId, sources, localize) {
   const st = state.attributes[attrId];
   const rows = [{ label: localize("BUXA.Sheet.Invested"), value: String(st.invested) }];

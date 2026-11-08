@@ -86,7 +86,27 @@
       "GMsUnchanged": "Everyone else gets None. GMs are not changed.",
       "ChangeOwnership": "Change ownership?",
       "Apply": "Apply",
-      "DragHint": "Drag to reorder"
+      "DragHint": "Drag to reorder",
+      "BD": {
+        "Title": "Attribute breakdown",
+        "Value": "Value",
+        "Modifier": "Modifier",
+        "Dice": "Dice",
+        "Points": "Points",
+        "PointsDetail": "from point allocation",
+        "Equipped": "equipped item",
+        "Passive": "carried item (passive)",
+        "Cycles": "Rebirth cycles ({n})",
+        "CyclesDetail": "points moved into rebirths",
+        "FromValue": "From value",
+        "EveryN": "+1 every {n} points",
+        "NoModifier": "No modifier",
+        "Capped": "Rebirth cap",
+        "CappedDetail": "limited by rebirth {n}",
+        "BaseDie": "Base die",
+        "RebirthDice": "From rebirth ({n})",
+        "DieEvery": "+1 die every {n} rebirth(s)"
+      }
     },
     "Settings": {
       "Debug": {

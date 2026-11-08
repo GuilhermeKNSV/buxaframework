@@ -40,7 +40,7 @@ l = addClaim(l, "dex", { at: 0, borrowed: [] }); l = addClaim(l, "wis", { at: 0,
 const actor = {
   uuid: "Actor.preview", name: "Aria Vel", img: pathToFileURL("D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/svg/mystery-man.svg").href,
   _source: { flags: { buxaframework: { progression: { ...l, schemaVersion: 1 } } }, system: { attributes: { hp: { value: 41, max: 64 } }, resources: { primary: { value: 18, max: 25 }, secondary: { value: 30, max: 30 } } } },
-  items: [{ uuid: "Item.g", name: "Stormcaller's Gauntlet", _source: { system: { quantity: 1, equipped: true }, flags: { buxaframework: { item: { ...defaultItemRules(), schemaVersion: ITEM_RULES_VERSION,
+  items: [{ uuid: "Item.g", name: "Stormcaller's Gauntlet", img: pathToFileURL("D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp").href, _source: { system: { quantity: 1, equipped: true }, flags: { buxaframework: { item: { ...defaultItemRules(), schemaVersion: ITEM_RULES_VERSION,
     increases: [{ id: "i", target: { kind: "attribute", key: "dex", field: "value" }, mode: "flat", value: 2, activation: "equipped", discovery: "revealed" }] } } } } }]
 };
 const svc = createProgression({ gateway: {}, getConfig: () => cfg, getUser: () => ({ isGM: false }), logger: { debug() {} } });

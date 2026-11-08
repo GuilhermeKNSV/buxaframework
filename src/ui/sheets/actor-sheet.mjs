@@ -26,7 +26,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       actions: {
         bxfSpend: BuxaActorSheet.#spend, bxfRefund: BuxaActorSheet.#refund, bxfAddPoints: BuxaActorSheet.#addPoints,
         bxfLevelUp: BuxaActorSheet.#levelUp, bxfLevelDown: BuxaActorSheet.#levelDown, bxfRebirth: BuxaActorSheet.#rebirth,
-        bxfRollMenu: BuxaActorSheet.#rollMenu, bxfBreakdown: BuxaActorSheet.#breakdown, bxfLock: BuxaActorSheet.#lock,
+        bxfRollMenu: BuxaActorSheet.#rollMenu, bxfBreakdown: BuxaActorSheet.#breakdown,
         bxfToggle: BuxaActorSheet.#toggle, bxfTrack: BuxaActorSheet.#track, bxfPortrait: BuxaActorSheet.#portrait,
         bxfLink: BuxaActorSheet.#link
       }
@@ -115,7 +115,6 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
     #wireDrag(el, scope) {
       makeSortable(el, {
         list: "[data-bxf-attr-list]", item: "[data-attr]", handle: ".bxf-ps__grip",
-        canDrag: (row) => !row.classList.contains("is-locked"),
         idOf: (row) => row.dataset.attr,
         onDrop: (ids) => uiState.set(this.#uiKey, { order: ids }),
         scope
@@ -249,13 +248,6 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         data = { title: r.label, rows: [{ label: L("BUXA.Sheet.BaseMax"), value: String(r.baseMax) }, { label: L("BUXA.Sheet.Current"), value: String(r.value) }], total: `${r.value} / ${r.max}` };
       }
       openPopover(this.element, el, await render("breakdown", data), { scope: this.bxfScope, className: "bxf-pop--breakdown" });
-    }
-
-    static async #lock(_e, el) {
-      const cur = new Set(uiState.get(this.#uiKey).locked ?? []);
-      cur.has(el.dataset.id) ? cur.delete(el.dataset.id) : cur.add(el.dataset.id);
-      await uiState.set(this.#uiKey, { locked: [...cur] });
-      this.render({ parts: ["basic"] });
     }
 
     static async #toggle(_e, el) {

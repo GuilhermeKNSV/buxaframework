@@ -18,7 +18,7 @@
   <div class="bxf-cap bxf-ps__section">{{localize "BUXA.Sheet.Attributes"}}</div>
   <ol class="bxf-ps__attrs" data-bxf-attr-list>
     {{#each attributes}}
-    <li class="bxf-ps__attr {{tierClass}}{{#if ready}} is-ready{{/if}}{{#if open}} is-open{{/if}}{{#if locked}} is-locked{{/if}}" style="{{tierStyle}}" data-attr="{{id}}">
+    <li class="bxf-ps__attr {{tierClass}}{{#if ready}} is-ready{{/if}}{{#if open}} is-open{{/if}}" style="{{tierStyle}}" data-attr="{{id}}">
       <div class="bxf-ps__attr-row">
         <span class="bxf-ps__grip" aria-hidden="true" data-tooltip="{{localize "BUXA.Sheet.DragHint"}}">⋮⋮</span>
         <span class="bxf-ps__tier" data-tooltip="{{tierName}}"><b>{{tierN}}</b><small>{{tag}}</small></span>
@@ -29,19 +29,25 @@
           {{#if ready}}<button type="button" class="bxf-ps__step is-rebirth" data-action="bxfRebirth" data-id="{{id}}" {{#unless canRebirth}}disabled{{/unless}} aria-label="{{localize "BUXA.Sheet.Rebirth"}}">↑</button>
           {{else}}<button type="button" class="bxf-ps__step" data-action="bxfSpend" data-id="{{id}}" {{#unless canSpend}}disabled{{/unless}} aria-label="{{localize "BUXA.Sheet.Spend"}}">+</button>{{/if}}
         {{/if}}
-        <button type="button" class="bxf-ps__icon" data-action="bxfBreakdown" data-kind="attribute" data-id="{{id}}" data-tooltip="{{localize "BUXA.Sheet.Breakdown"}}">☰</button>
-        <button type="button" class="bxf-ps__icon{{#if locked}} is-on{{/if}}" data-action="bxfLock" data-id="{{id}}" aria-pressed="{{locked}}" data-tooltip="{{localize "BUXA.Sheet.Lock"}}">
-          {{#if locked}}<svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><rect x="1" y="6" width="10" height="7" fill="currentColor"/><path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-          {{else}}<svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><rect x="1" y="6" width="10" height="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3.5 6V4a2.5 2.5 0 0 1 4.8-1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>{{/if}}
-        </button>
-        {{#if ../collapseAllowed}}<button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="{{id}}" aria-expanded="{{open}}" {{#if locked}}disabled{{/if}}>‹</button>{{/if}}
+        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="{{id}}" aria-expanded="{{open}}" data-tooltip="{{localize "BUXA.Sheet.BD.Title"}}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       </div>
       <div class="bxf-ps__attr-more">
-        <span class="bxf-ps__mod">{{modifier}}</span><span>{{dice}}</span>
-        {{#if cycleText}}<span class="{{#if ready}}is-ready{{/if}}">{{cycleText}}</span>{{/if}}
-        {{#if itemBonusText}}<span class="is-bonus">{{itemBonusText}}</span>{{/if}}
-        {{#if ready}}<span class="bxf-ps__note">{{nextTierText}}</span>
-          {{#if canRebirth}}<button type="button" class="bxf-btn bxf-btn--primary bxf-ps__rebirth" data-action="bxfRebirth" data-id="{{id}}">{{localize "BUXA.Sheet.RebirthNamed"}} {{label}}</button>{{/if}}
+        <div class="bxf-bd">
+          {{#each breakdown.groups}}
+          <section class="bxf-bd__group">
+            <header class="bxf-bd__head"><span class="bxf-cap">{{title}}</span><b>{{total}}</b></header>
+            {{#each rows}}
+            <div class="bxf-bd__row{{#if item}} is-item{{/if}}">
+              {{#if img}}<img class="bxf-bd__img" src="{{img}}" alt="">{{/if}}
+              <span class="bxf-bd__label"><span>{{label}}</span>{{#if detail}}<small>{{detail}}</small>{{/if}}</span>
+              <b class="bxf-bd__val">{{value}}</b>
+            </div>
+            {{/each}}
+          </section>
+          {{/each}}
+        </div>
+        {{#if ready}}<div class="bxf-ps__ready"><span class="bxf-ps__note">{{nextTierText}}</span>
+          {{#if canRebirth}}<button type="button" class="bxf-btn bxf-btn--primary bxf-ps__rebirth" data-action="bxfRebirth" data-id="{{id}}">{{localize "BUXA.Sheet.RebirthNamed"}} {{label}}</button>{{/if}}</div>
         {{/if}}
       </div>
       {{#if rebirth}}<div class="bxf-ps__cycle"><i style="width: {{cyclePct}}%"></i></div>{{/if}}

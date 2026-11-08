@@ -71,7 +71,6 @@
   .bxf.bxf-sort-ghost, .bxf .bxf-sort-ghost { list-style: none; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--bxf-accent), 0 0 18px color-mix(in srgb, var(--bxf-accent) 35%, transparent); cursor: grabbing; }
   .bxf.bxf-sorting, .bxf.bxf-sorting * { cursor: grabbing; user-select: none; }
   .bxf .bxf-ps__grip { width: 10px; color: var(--bxf-line-strong); font-size: 12px; letter-spacing: -2px; cursor: grab; }
-  .bxf .bxf-ps__attr.is-locked .bxf-ps__grip { visibility: hidden; }
   .bxf .bxf-ps__grip { touch-action: none; }
   .bxf .bxf-ps__grip:hover { color: var(--bxf-accent); }
   .bxf .bxf-ps__tier { width: 36px; height: 36px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: var(--bxf-surface-0); border: 1px solid var(--bxf-line); }
@@ -87,7 +86,23 @@
   }
   .bxf .window-content .bxf-ps__val:disabled { color: var(--bxf-ink); cursor: default; }
   .bxf .bxf-ps__attr.is-ready .bxf-ps__val { border-bottom-color: var(--bxf-accent); }
-  .bxf .bxf-ps__attr-more { display: none; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 12px 12px 64px; border-top: 1px solid var(--bxf-line); font-size: 12px; color: var(--bxf-ink-muted); }
+  .bxf .bxf-ps__attr-more { display: none; flex-direction: column; gap: 10px; padding: 12px 12px 14px 60px; border-top: 1px solid var(--bxf-line); font-size: 12px; color: var(--bxf-ink-muted); }
+  /* Attribute breakdown: where value, modifier and dice come from */
+  .bxf .bxf-bd { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .bxf .bxf-bd__group { display: flex; flex-direction: column; min-width: 0; background: var(--bxf-surface-0); border: 1px solid var(--bxf-line); }
+  .bxf .bxf-bd__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--bxf-line); }
+  .bxf .bxf-bd__head b { font: 700 18px/1 var(--bxf-font-display); color: var(--bxf-text-strong); font-variant-numeric: tabular-nums; }
+  .bxf .bxf-bd__row { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 10px; border-top: 1px solid color-mix(in srgb, var(--bxf-line) 60%, transparent); }
+  .bxf .bxf-bd__row:first-of-type { border-top: none; }
+  .bxf .bxf-bd__img { width: 24px; height: 24px; flex: none; object-fit: cover; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-2); }
+  .bxf .bxf-bd__label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .bxf .bxf-bd__label > span { color: var(--bxf-ink); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf .bxf-bd__label small { font-size: 11px; color: var(--bxf-ink-faint); }
+  .bxf .bxf-bd__row.is-item .bxf-bd__label > span { color: var(--bxf-text-strong); font-weight: 600; }
+  .bxf .bxf-bd__val { font: 700 15px/1 var(--bxf-font-display); color: var(--bxf-ink); font-variant-numeric: tabular-nums; }
+  .bxf .bxf-bd__row.is-item .bxf-bd__val { color: var(--bxf-bonus); }
+  .bxf .bxf-ps__ready { display: flex; align-items: center; gap: 12px; color: var(--bxf-accent); }
+  @container (max-width: 720px) { .bxf .bxf-bd { grid-template-columns: minmax(0, 1fr); } .bxf .bxf-ps__attr-more { padding-left: 12px; } }
   .bxf .bxf-ps__attr.is-open .bxf-ps__attr-more { display: flex; }
   .bxf .bxf-ps__attr-more .is-ready { color: var(--bxf-accent); }
   .bxf .bxf-ps__attr-more .is-bonus { color: var(--bxf-bonus); }
@@ -95,7 +110,7 @@
   .bxf .bxf-ps__mod { font: 600 13px/1 var(--bxf-font-display); padding: 2px 6px; background: var(--bxf-surface-2); border: 1px solid var(--bxf-line-strong); color: var(--bxf-ink); }
   .bxf .bxf-ps__rebirth { margin-left: auto; }
   .bxf .bxf-ps__chev { transition: transform 0.15s; }
-  .bxf .bxf-ps__attr.is-open .bxf-ps__chev { transform: rotate(-90deg); }
+  .bxf .bxf-ps__attr.is-open .bxf-ps__chev { transform: rotate(180deg); color: var(--bxf-accent); }
   .bxf .bxf-ps__cycle { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--bxf-surface-2); }
   .bxf .bxf-ps__cycle i { display: block; height: 100%; background: var(--tier); }
   .bxf .bxf-ps__attr.is-ready .bxf-ps__cycle i { background: var(--bxf-accent); }

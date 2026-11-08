@@ -13,13 +13,13 @@ await page.addScriptTag({ content: `${code}
   window.dropped = null;
   const scope = { listen: (t, type, fn, o) => t.addEventListener(type, fn, o) };
   makeSortable(document.querySelector(".application"), { list: "[data-bxf-attr-list]", item: "[data-attr]", handle: ".bxf-ps__grip",
-    canDrag: (r) => !r.classList.contains("is-locked"), idOf: (r) => r.dataset.attr, onDrop: (ids) => { window.dropped = ids; }, scope });` });
+    idOf: (r) => r.dataset.attr, onDrop: (ids) => { window.dropped = ids; }, scope });` });
 const grip = await page.locator('[data-attr="str"] .bxf-ps__grip').boundingBox();
 const x = grip.x + grip.width / 2;
 const y = grip.y + grip.height / 2;
 await page.mouse.move(x, y);
 await page.mouse.down();
-for (let i = 1; i <= 20; i++) await page.mouse.move(x + 6, y + i * 7);
+for (let i = 1; i <= 40; i++) await page.mouse.move(x + 6, y + i * 9);
 await page.waitForTimeout(250);
 await page.screenshot({ path: `${root}design/previews/sort-mid.png` });
 await page.mouse.up();

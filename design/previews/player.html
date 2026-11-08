@@ -96,16 +96,35 @@
         <button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="str"  aria-label="Refund one point">−</button>
         <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="str" data-bxf-pulse="attr-str" >18</button>
           <button type="button" class="bxf-ps__step" data-action="bxfSpend" data-id="str"  aria-label="Spend one point">+</button>
-        <button type="button" class="bxf-ps__icon" data-action="bxfBreakdown" data-kind="attribute" data-id="str" data-tooltip="Breakdown">☰</button>
-        <button type="button" class="bxf-ps__icon" data-action="bxfLock" data-id="str" aria-pressed="false" data-tooltip="Lock this row (no drag, no collapse)">
-          <svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><rect x="1" y="6" width="10" height="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3.5 6V4a2.5 2.5 0 0 1 4.8-1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-        </button>
-        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="str" aria-expanded="false" >‹</button>
+        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="str" aria-expanded="false" data-tooltip="Attribute breakdown"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       </div>
       <div class="bxf-ps__attr-more">
-        <span class="bxf-ps__mod">+3</span><span>1d20</span>
-        
-        
+        <div class="bxf-bd">
+          <section class="bxf-bd__group">
+            <header class="bxf-bd__head"><span class="bxf-cap">Value</span><b>18</b></header>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>Points</span><small>from point allocation</small></span>
+              <b class="bxf-bd__val">18</b>
+            </div>
+          </section>
+          <section class="bxf-bd__group">
+            <header class="bxf-bd__head"><span class="bxf-cap">Modifier</span><b>+3</b></header>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>From value</span><small>+1 every 5 points</small></span>
+              <b class="bxf-bd__val">+3</b>
+            </div>
+          </section>
+          <section class="bxf-bd__group">
+            <header class="bxf-bd__head"><span class="bxf-cap">Dice</span><b>1d20</b></header>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>Base die</span></span>
+              <b class="bxf-bd__val">1</b>
+            </div>
+          </section>
+        </div>
               </div>
       
     </li>
@@ -117,16 +136,50 @@
         <button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="dex"  aria-label="Refund one point">−</button>
         <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="dex" data-bxf-pulse="attr-dex" >4</button>
           <button type="button" class="bxf-ps__step" data-action="bxfSpend" data-id="dex"  aria-label="Spend one point">+</button>
-        <button type="button" class="bxf-ps__icon" data-action="bxfBreakdown" data-kind="attribute" data-id="dex" data-tooltip="Breakdown">☰</button>
-        <button type="button" class="bxf-ps__icon" data-action="bxfLock" data-id="dex" aria-pressed="false" data-tooltip="Lock this row (no drag, no collapse)">
-          <svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><rect x="1" y="6" width="10" height="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3.5 6V4a2.5 2.5 0 0 1 4.8-1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-        </button>
-        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="dex" aria-expanded="true" >‹</button>
+        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="dex" aria-expanded="true" data-tooltip="Attribute breakdown"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       </div>
       <div class="bxf-ps__attr-more">
-        <span class="bxf-ps__mod">+0</span><span>2d20</span>
-        <span class="">4 / 20 to rebirth</span>
-        <span class="is-bonus">+2 from items</span>
+        <div class="bxf-bd">
+          <section class="bxf-bd__group">
+            <header class="bxf-bd__head"><span class="bxf-cap">Value</span><b>4</b></header>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>Points</span><small>from point allocation</small></span>
+              <b class="bxf-bd__val">22</b>
+            </div>
+            <div class="bxf-bd__row is-item">
+              <img class="bxf-bd__img" src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp" alt="">
+              <span class="bxf-bd__label"><span>Stormcaller&#x27;s Gauntlet</span><small>equipped item</small></span>
+              <b class="bxf-bd__val">+2</b>
+            </div>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>Rebirth cycles (1)</span><small>points moved into rebirths</small></span>
+              <b class="bxf-bd__val">−20</b>
+            </div>
+          </section>
+          <section class="bxf-bd__group">
+            <header class="bxf-bd__head"><span class="bxf-cap">Modifier</span><b>+0</b></header>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>From value</span><small>+1 every 5 points</small></span>
+              <b class="bxf-bd__val">+0</b>
+            </div>
+          </section>
+          <section class="bxf-bd__group">
+            <header class="bxf-bd__head"><span class="bxf-cap">Dice</span><b>2d20</b></header>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>Base die</span></span>
+              <b class="bxf-bd__val">1</b>
+            </div>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>From rebirth (1)</span><small>+1 die every 1 rebirth(s)</small></span>
+              <b class="bxf-bd__val">+1</b>
+            </div>
+          </section>
+        </div>
               </div>
       <div class="bxf-ps__cycle"><i style="width: 20%"></i></div>
     </li>
@@ -138,38 +191,75 @@
         <button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="con"  aria-label="Refund one point">−</button>
         <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="con" data-bxf-pulse="attr-con" >14</button>
           <button type="button" class="bxf-ps__step" data-action="bxfSpend" data-id="con"  aria-label="Spend one point">+</button>
-        <button type="button" class="bxf-ps__icon" data-action="bxfBreakdown" data-kind="attribute" data-id="con" data-tooltip="Breakdown">☰</button>
-        <button type="button" class="bxf-ps__icon" data-action="bxfLock" data-id="con" aria-pressed="false" data-tooltip="Lock this row (no drag, no collapse)">
-          <svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><rect x="1" y="6" width="10" height="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3.5 6V4a2.5 2.5 0 0 1 4.8-1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-        </button>
-        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="con" aria-expanded="false" >‹</button>
+        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="con" aria-expanded="false" data-tooltip="Attribute breakdown"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       </div>
       <div class="bxf-ps__attr-more">
-        <span class="bxf-ps__mod">+2</span><span>1d20</span>
-        
-        
+        <div class="bxf-bd">
+          <section class="bxf-bd__group">
+            <header class="bxf-bd__head"><span class="bxf-cap">Value</span><b>14</b></header>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>Points</span><small>from point allocation</small></span>
+              <b class="bxf-bd__val">14</b>
+            </div>
+          </section>
+          <section class="bxf-bd__group">
+            <header class="bxf-bd__head"><span class="bxf-cap">Modifier</span><b>+2</b></header>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>From value</span><small>+1 every 5 points</small></span>
+              <b class="bxf-bd__val">+2</b>
+            </div>
+          </section>
+          <section class="bxf-bd__group">
+            <header class="bxf-bd__head"><span class="bxf-cap">Dice</span><b>1d20</b></header>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>Base die</span></span>
+              <b class="bxf-bd__val">1</b>
+            </div>
+          </section>
+        </div>
               </div>
       
     </li>
-    <li class="bxf-ps__attr  is-locked" style="" data-attr="int">
+    <li class="bxf-ps__attr " style="" data-attr="int">
       <div class="bxf-ps__attr-row">
         <span class="bxf-ps__grip" aria-hidden="true" data-tooltip="Drag to reorder">⋮⋮</span>
         <span class="bxf-ps__tier" data-tooltip=""><b>0</b><small>INT</small></span>
         <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="attribute" data-id="int" data-tooltip="Intelligence">Intelligence</button>
-        <button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="int" disabled aria-label="Refund one point">−</button>
-        <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="int" data-bxf-pulse="attr-int" disabled>10</button>
-          <button type="button" class="bxf-ps__step" data-action="bxfSpend" data-id="int" disabled aria-label="Spend one point">+</button>
-        <button type="button" class="bxf-ps__icon" data-action="bxfBreakdown" data-kind="attribute" data-id="int" data-tooltip="Breakdown">☰</button>
-        <button type="button" class="bxf-ps__icon is-on" data-action="bxfLock" data-id="int" aria-pressed="true" data-tooltip="Lock this row (no drag, no collapse)">
-          <svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><rect x="1" y="6" width="10" height="7" fill="currentColor"/><path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-          
-        </button>
-        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="int" aria-expanded="false" disabled>‹</button>
+        <button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="int"  aria-label="Refund one point">−</button>
+        <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="int" data-bxf-pulse="attr-int" >10</button>
+          <button type="button" class="bxf-ps__step" data-action="bxfSpend" data-id="int"  aria-label="Spend one point">+</button>
+        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="int" aria-expanded="false" data-tooltip="Attribute breakdown"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       </div>
       <div class="bxf-ps__attr-more">
-        <span class="bxf-ps__mod">+2</span><span>1d20</span>
-        
-        
+        <div class="bxf-bd">
+          <section class="bxf-bd__group">
+            <header class="bxf-bd__head"><span class="bxf-cap">Value</span><b>10</b></header>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>Points</span><small>from point allocation</small></span>
+              <b class="bxf-bd__val">10</b>
+            </div>
+          </section>
+          <section class="bxf-bd__group">
+            <header class="bxf-bd__head"><span class="bxf-cap">Modifier</span><b>+2</b></header>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>From value</span><small>+1 every 5 points</small></span>
+              <b class="bxf-bd__val">+2</b>
+            </div>
+          </section>
+          <section class="bxf-bd__group">
+            <header class="bxf-bd__head"><span class="bxf-cap">Dice</span><b>1d20</b></header>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>Base die</span></span>
+              <b class="bxf-bd__val">1</b>
+            </div>
+          </section>
+        </div>
               </div>
       
     </li>
@@ -182,18 +272,52 @@
         <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="wis" data-bxf-pulse="attr-wis" disabled>20</button>
           <button type="button" class="bxf-ps__step is-rebirth" data-action="bxfRebirth" data-id="wis"  aria-label="Rebirth">↑</button>
           
-        <button type="button" class="bxf-ps__icon" data-action="bxfBreakdown" data-kind="attribute" data-id="wis" data-tooltip="Breakdown">☰</button>
-        <button type="button" class="bxf-ps__icon" data-action="bxfLock" data-id="wis" aria-pressed="false" data-tooltip="Lock this row (no drag, no collapse)">
-          <svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><rect x="1" y="6" width="10" height="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3.5 6V4a2.5 2.5 0 0 1 4.8-1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-        </button>
-        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="wis" aria-expanded="true" >‹</button>
+        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="wis" aria-expanded="true" data-tooltip="Attribute breakdown"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       </div>
       <div class="bxf-ps__attr-more">
-        <span class="bxf-ps__mod">+3</span><span>2d20</span>
-        <span class="is-ready">Ready to rebirth</span>
-        
-        <span class="bxf-ps__note">Rebirth I → II · next tier 3d20 · spending is paused until you rebirth</span>
-          <button type="button" class="bxf-btn bxf-btn--primary bxf-ps__rebirth" data-action="bxfRebirth" data-id="wis">Rebirth Wisdom</button>
+        <div class="bxf-bd">
+          <section class="bxf-bd__group">
+            <header class="bxf-bd__head"><span class="bxf-cap">Value</span><b>20</b></header>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>Points</span><small>from point allocation</small></span>
+              <b class="bxf-bd__val">40</b>
+            </div>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>Rebirth cycles (1)</span><small>points moved into rebirths</small></span>
+              <b class="bxf-bd__val">−20</b>
+            </div>
+          </section>
+          <section class="bxf-bd__group">
+            <header class="bxf-bd__head"><span class="bxf-cap">Modifier</span><b>+3</b></header>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>From value</span><small>+1 every 5 points</small></span>
+              <b class="bxf-bd__val">+4</b>
+            </div>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>Rebirth cap</span><small>limited by rebirth 1</small></span>
+              <b class="bxf-bd__val">+3</b>
+            </div>
+          </section>
+          <section class="bxf-bd__group">
+            <header class="bxf-bd__head"><span class="bxf-cap">Dice</span><b>2d20</b></header>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>Base die</span></span>
+              <b class="bxf-bd__val">1</b>
+            </div>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>From rebirth (1)</span><small>+1 die every 1 rebirth(s)</small></span>
+              <b class="bxf-bd__val">+1</b>
+            </div>
+          </section>
+        </div>
+        <div class="bxf-ps__ready"><span class="bxf-ps__note">Rebirth I → II · next tier 3d20 · spending is paused until you rebirth</span>
+          <button type="button" class="bxf-btn bxf-btn--primary bxf-ps__rebirth" data-action="bxfRebirth" data-id="wis">Rebirth Wisdom</button></div>
       </div>
       <div class="bxf-ps__cycle"><i style="width: 100%"></i></div>
     </li>
@@ -205,16 +329,35 @@
         <button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="cha"  aria-label="Refund one point">−</button>
         <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="cha" data-bxf-pulse="attr-cha" >12</button>
           <button type="button" class="bxf-ps__step" data-action="bxfSpend" data-id="cha"  aria-label="Spend one point">+</button>
-        <button type="button" class="bxf-ps__icon" data-action="bxfBreakdown" data-kind="attribute" data-id="cha" data-tooltip="Breakdown">☰</button>
-        <button type="button" class="bxf-ps__icon" data-action="bxfLock" data-id="cha" aria-pressed="false" data-tooltip="Lock this row (no drag, no collapse)">
-          <svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true"><rect x="1" y="6" width="10" height="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3.5 6V4a2.5 2.5 0 0 1 4.8-1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-        </button>
-        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="cha" aria-expanded="false" >‹</button>
+        <button type="button" class="bxf-ps__icon bxf-ps__chev" data-action="bxfToggle" data-id="cha" aria-expanded="false" data-tooltip="Attribute breakdown"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       </div>
       <div class="bxf-ps__attr-more">
-        <span class="bxf-ps__mod">+2</span><span>1d20</span>
-        
-        
+        <div class="bxf-bd">
+          <section class="bxf-bd__group">
+            <header class="bxf-bd__head"><span class="bxf-cap">Value</span><b>12</b></header>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>Points</span><small>from point allocation</small></span>
+              <b class="bxf-bd__val">12</b>
+            </div>
+          </section>
+          <section class="bxf-bd__group">
+            <header class="bxf-bd__head"><span class="bxf-cap">Modifier</span><b>+2</b></header>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>From value</span><small>+1 every 5 points</small></span>
+              <b class="bxf-bd__val">+2</b>
+            </div>
+          </section>
+          <section class="bxf-bd__group">
+            <header class="bxf-bd__head"><span class="bxf-cap">Dice</span><b>1d20</b></header>
+            <div class="bxf-bd__row">
+              
+              <span class="bxf-bd__label"><span>Base die</span></span>
+              <b class="bxf-bd__val">1</b>
+            </div>
+          </section>
+        </div>
               </div>
       
     </li>
