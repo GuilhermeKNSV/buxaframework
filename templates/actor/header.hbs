@@ -2,12 +2,12 @@
 <header class="bxf-ps__head">
   <div class="bxf-ps__avatar">
     <button type="button" class="bxf-ps__portrait" data-action="bxfPortrait" aria-label="{{localize "BUXA.Sheet.Portrait"}}"><img src="{{portrait}}" alt=""></button>
-    {{#if level.show}}<span class="bxf-ps__badge" data-tooltip="{{level.label}}" aria-label="{{level.label}} {{level.value}}"><b data-bxf-roll="level">{{level.value}}</b></span>{{/if}}
+    {{#if level.show}}<span class="bxf-ps__badge" aria-label="{{level.label}} {{level.value}}"><b data-bxf-roll="level">{{level.value}}</b></span>{{/if}}
   </div>
   {{#if level.canChange}}
   <div class="bxf-ps__lvl-ctl">
-    <button type="button" class="bxf-ps__lvl-btn" data-action="bxfLevelUp" aria-label="{{localize "BUXA.Sheet.LevelUp"}}" data-tooltip="{{localize "BUXA.Sheet.LevelUp"}}"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 7 6 2l5 5"/></svg></button>
-    <button type="button" class="bxf-ps__lvl-btn" data-action="bxfLevelDown" {{#unless level.canDown}}disabled{{/unless}} aria-label="{{localize "BUXA.Sheet.LevelDown"}}" data-tooltip="{{localize "BUXA.Sheet.LevelDown"}}"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>
+    <button type="button" class="bxf-ps__lvl-btn" data-action="bxfLevelUp" aria-label="{{localize "BUXA.Sheet.LevelUp"}}"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 7 6 2l5 5"/></svg></button>
+    <button type="button" class="bxf-ps__lvl-btn" data-action="bxfLevelDown" {{#unless level.canDown}}disabled{{/unless}} aria-label="{{localize "BUXA.Sheet.LevelDown"}}"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>
   </div>
   {{/if}}
   <div class="bxf-ps__fields">

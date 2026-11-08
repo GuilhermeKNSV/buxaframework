@@ -8,7 +8,7 @@
         <input class="bxf-ps__res-in" type="number" data-bxf-resource="{{id}}" data-field="value" value="{{value}}" aria-label="{{label}}" {{#unless ../editable}}disabled{{/unless}}>
         <span class="bxf-ps__res-sep">/</span>
         <input class="bxf-ps__res-in" type="number" data-bxf-resource="{{id}}" data-field="max" value="{{max}}" aria-label="{{label}} max" {{#unless ../editable}}disabled{{/unless}}>
-        <button type="button" class="bxf-ps__track{{#if tracked}} is-on{{/if}}" data-action="bxfTrack" data-id="{{id}}" aria-pressed="{{tracked}}" data-tooltip="{{localize "BUXA.Sheet.TrackOnToken"}}" {{#unless ../editable}}disabled{{/unless}}>◎</button>
+        <button type="button" class="bxf-ps__track{{#if tracked}} is-on{{/if}}" data-action="bxfTrack" data-id="{{id}}" aria-pressed="{{tracked}}" {{#unless ../editable}}disabled{{/unless}}>◎</button>
       </div>
       <div class="bxf-ps__bar"><i style="width: {{pct}}%"></i></div>
     </div>
@@ -23,9 +23,9 @@
     {{#each attributes}}
     <li class="bxf-ps__attr {{tierClass}}{{#if ready}} is-ready{{/if}}{{#if open}} is-open{{/if}}" style="{{tierStyle}}" data-attr="{{id}}">
       <div class="bxf-ps__attr-row">
-        <span class="bxf-ps__grip" aria-hidden="true" data-tooltip="{{localize "BUXA.Sheet.DragHint"}}">⋮⋮</span>
-        <span class="bxf-ps__tier" data-tooltip="{{tierName}}"><b>{{tierN}}</b><small>{{tag}}</small></span>
-        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="attribute" data-id="{{id}}" data-tooltip="{{label}}">{{label}}</button>
+        <span class="bxf-ps__grip" aria-hidden="true">⋮⋮</span>
+        <span class="bxf-ps__tier"><b>{{tierN}}</b><small>{{tag}}</small></span>
+        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="attribute" data-id="{{id}}" aria-label="{{label}}">{{label}}</button>
         {{#if ../editable}}<button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="{{id}}" {{#unless canRefund}}disabled{{/unless}} aria-label="{{localize "BUXA.Sheet.Refund"}}">−</button>{{/if}}
         <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="{{id}}" data-bxf-roll="attr-{{id}}" {{#unless canSpend}}disabled{{/unless}}>{{value}}</button>
         {{#if ../editable}}

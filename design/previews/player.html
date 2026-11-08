@@ -7,11 +7,11 @@
 <header class="bxf-ps__head">
   <div class="bxf-ps__avatar">
     <button type="button" class="bxf-ps__portrait" data-action="bxfPortrait" aria-label="Change portrait"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt=""></button>
-    <span class="bxf-ps__badge" data-tooltip="Level" aria-label="Level 12"><b data-bxf-roll="level">12</b></span>
+    <span class="bxf-ps__badge" aria-label="Level 12"><b data-bxf-roll="level">12</b></span>
   </div>
   <div class="bxf-ps__lvl-ctl">
-    <button type="button" class="bxf-ps__lvl-btn" data-action="bxfLevelUp" aria-label="Level up" data-tooltip="Level up"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 7 6 2l5 5"/></svg></button>
-    <button type="button" class="bxf-ps__lvl-btn" data-action="bxfLevelDown"  aria-label="Level down" data-tooltip="Level down"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>
+    <button type="button" class="bxf-ps__lvl-btn" data-action="bxfLevelUp" aria-label="Level up"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 7 6 2l5 5"/></svg></button>
+    <button type="button" class="bxf-ps__lvl-btn" data-action="bxfLevelDown"  aria-label="Level down"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>
   </div>
   <div class="bxf-ps__fields">
     <label class="bxf-ps__field is-name" style="grid-column: span 6">
@@ -55,7 +55,7 @@
         <input class="bxf-ps__res-in" type="number" data-bxf-resource="hp" data-field="value" value="41" aria-label="Health" >
         <span class="bxf-ps__res-sep">/</span>
         <input class="bxf-ps__res-in" type="number" data-bxf-resource="hp" data-field="max" value="64" aria-label="Health max" >
-        <button type="button" class="bxf-ps__track is-on" data-action="bxfTrack" data-id="hp" aria-pressed="true" data-tooltip="Show this bar on the token" >◎</button>
+        <button type="button" class="bxf-ps__track is-on" data-action="bxfTrack" data-id="hp" aria-pressed="true" >◎</button>
       </div>
       <div class="bxf-ps__bar"><i style="width: 64%"></i></div>
     </div>
@@ -65,7 +65,7 @@
         <input class="bxf-ps__res-in" type="number" data-bxf-resource="mp" data-field="value" value="18" aria-label="Mana" >
         <span class="bxf-ps__res-sep">/</span>
         <input class="bxf-ps__res-in" type="number" data-bxf-resource="mp" data-field="max" value="25" aria-label="Mana max" >
-        <button type="button" class="bxf-ps__track" data-action="bxfTrack" data-id="mp" aria-pressed="false" data-tooltip="Show this bar on the token" >◎</button>
+        <button type="button" class="bxf-ps__track" data-action="bxfTrack" data-id="mp" aria-pressed="false" >◎</button>
       </div>
       <div class="bxf-ps__bar"><i style="width: 72%"></i></div>
     </div>
@@ -75,7 +75,7 @@
         <input class="bxf-ps__res-in" type="number" data-bxf-resource="st" data-field="value" value="30" aria-label="Stamina" >
         <span class="bxf-ps__res-sep">/</span>
         <input class="bxf-ps__res-in" type="number" data-bxf-resource="st" data-field="max" value="30" aria-label="Stamina max" >
-        <button type="button" class="bxf-ps__track is-on" data-action="bxfTrack" data-id="st" aria-pressed="true" data-tooltip="Show this bar on the token" >◎</button>
+        <button type="button" class="bxf-ps__track is-on" data-action="bxfTrack" data-id="st" aria-pressed="true" >◎</button>
       </div>
       <div class="bxf-ps__bar"><i style="width: 100%"></i></div>
     </div>
@@ -88,9 +88,9 @@
   <ol class="bxf-ps__attrs" data-bxf-attr-list>
     <li class="bxf-ps__attr " style="" data-attr="str">
       <div class="bxf-ps__attr-row">
-        <span class="bxf-ps__grip" aria-hidden="true" data-tooltip="Drag to reorder">⋮⋮</span>
-        <span class="bxf-ps__tier" data-tooltip=""><b>0</b><small>STR</small></span>
-        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="attribute" data-id="str" data-tooltip="Strength">Strength</button>
+        <span class="bxf-ps__grip" aria-hidden="true">⋮⋮</span>
+        <span class="bxf-ps__tier"><b>0</b><small>STR</small></span>
+        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="attribute" data-id="str" aria-label="Strength">Strength</button>
         <button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="str"  aria-label="Refund one point">−</button>
         <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="str" data-bxf-roll="attr-str" >18</button>
           <button type="button" class="bxf-ps__step" data-action="bxfSpend" data-id="str"  aria-label="Spend one point">+</button>
@@ -128,9 +128,9 @@
     </li>
     <li class="bxf-ps__attr has-tier is-open" style="--tier: var(--bxf-rarity-uncommon)" data-attr="dex">
       <div class="bxf-ps__attr-row">
-        <span class="bxf-ps__grip" aria-hidden="true" data-tooltip="Drag to reorder">⋮⋮</span>
-        <span class="bxf-ps__tier" data-tooltip="Rebirth I"><b>1</b><small>DEX</small></span>
-        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="attribute" data-id="dex" data-tooltip="Dexterity">Dexterity</button>
+        <span class="bxf-ps__grip" aria-hidden="true">⋮⋮</span>
+        <span class="bxf-ps__tier"><b>1</b><small>DEX</small></span>
+        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="attribute" data-id="dex" aria-label="Dexterity">Dexterity</button>
         <button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="dex"  aria-label="Refund one point">−</button>
         <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="dex" data-bxf-roll="attr-dex" >4</button>
           <button type="button" class="bxf-ps__step" data-action="bxfSpend" data-id="dex"  aria-label="Spend one point">+</button>
@@ -183,9 +183,9 @@
     </li>
     <li class="bxf-ps__attr " style="" data-attr="con">
       <div class="bxf-ps__attr-row">
-        <span class="bxf-ps__grip" aria-hidden="true" data-tooltip="Drag to reorder">⋮⋮</span>
-        <span class="bxf-ps__tier" data-tooltip=""><b>0</b><small>CON</small></span>
-        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="attribute" data-id="con" data-tooltip="Constitution">Constitution</button>
+        <span class="bxf-ps__grip" aria-hidden="true">⋮⋮</span>
+        <span class="bxf-ps__tier"><b>0</b><small>CON</small></span>
+        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="attribute" data-id="con" aria-label="Constitution">Constitution</button>
         <button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="con"  aria-label="Refund one point">−</button>
         <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="con" data-bxf-roll="attr-con" >14</button>
           <button type="button" class="bxf-ps__step" data-action="bxfSpend" data-id="con"  aria-label="Spend one point">+</button>
@@ -223,9 +223,9 @@
     </li>
     <li class="bxf-ps__attr " style="" data-attr="int">
       <div class="bxf-ps__attr-row">
-        <span class="bxf-ps__grip" aria-hidden="true" data-tooltip="Drag to reorder">⋮⋮</span>
-        <span class="bxf-ps__tier" data-tooltip=""><b>0</b><small>INT</small></span>
-        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="attribute" data-id="int" data-tooltip="Intelligence">Intelligence</button>
+        <span class="bxf-ps__grip" aria-hidden="true">⋮⋮</span>
+        <span class="bxf-ps__tier"><b>0</b><small>INT</small></span>
+        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="attribute" data-id="int" aria-label="Intelligence">Intelligence</button>
         <button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="int"  aria-label="Refund one point">−</button>
         <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="int" data-bxf-roll="attr-int" >10</button>
           <button type="button" class="bxf-ps__step" data-action="bxfSpend" data-id="int"  aria-label="Spend one point">+</button>
@@ -263,9 +263,9 @@
     </li>
     <li class="bxf-ps__attr has-tier is-ready is-open" style="--tier: var(--bxf-rarity-uncommon)" data-attr="wis">
       <div class="bxf-ps__attr-row">
-        <span class="bxf-ps__grip" aria-hidden="true" data-tooltip="Drag to reorder">⋮⋮</span>
-        <span class="bxf-ps__tier" data-tooltip="Rebirth I"><b>1</b><small>WIS</small></span>
-        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="attribute" data-id="wis" data-tooltip="Wisdom">Wisdom</button>
+        <span class="bxf-ps__grip" aria-hidden="true">⋮⋮</span>
+        <span class="bxf-ps__tier"><b>1</b><small>WIS</small></span>
+        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="attribute" data-id="wis" aria-label="Wisdom">Wisdom</button>
         <button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="wis"  aria-label="Refund one point">−</button>
         <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="wis" data-bxf-roll="attr-wis" disabled>20</button>
           <button type="button" class="bxf-ps__step is-rebirth" data-action="bxfRebirth" data-id="wis"  aria-label="Rebirth">↑</button>
@@ -321,9 +321,9 @@
     </li>
     <li class="bxf-ps__attr " style="" data-attr="cha">
       <div class="bxf-ps__attr-row">
-        <span class="bxf-ps__grip" aria-hidden="true" data-tooltip="Drag to reorder">⋮⋮</span>
-        <span class="bxf-ps__tier" data-tooltip=""><b>0</b><small>CHA</small></span>
-        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="attribute" data-id="cha" data-tooltip="Charisma of an unusually long attribute name">Charisma of an unusually long attribute name</button>
+        <span class="bxf-ps__grip" aria-hidden="true">⋮⋮</span>
+        <span class="bxf-ps__tier"><b>0</b><small>CHA</small></span>
+        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="attribute" data-id="cha" aria-label="Charisma of an unusually long attribute name">Charisma of an unusually long attribute name</button>
         <button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="cha"  aria-label="Refund one point">−</button>
         <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="cha" data-bxf-roll="attr-cha" >12</button>
           <button type="button" class="bxf-ps__step" data-action="bxfSpend" data-id="cha"  aria-label="Spend one point">+</button>
@@ -370,7 +370,7 @@
         <div class="bxf-ps__points has-points" data-bxf-flash="pool-proficiency"><b data-bxf-roll="pool-proficiency">-2</b><span>Proficiency points</span></div></header>
       <div class="bxf-ps__prow is-head"><span>Name</span><span>Linked attribute</span><span>Invested</span><span>Own</span><span>Modifier</span><span></span></div>
       <div class="bxf-ps__prow">
-        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="proficiency" data-id="archery" data-tooltip="Archery">Archery</button>
+        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="proficiency" data-id="archery" aria-label="Archery">Archery</button>
         <span class="bxf-ps__muted">Dexterity +0</span>
         <span class="bxf-ps__num is-muted">6</span>
         <span class="bxf-ps__num is-muted">+3</span>
@@ -378,7 +378,7 @@
         <button type="button" class="bxf-btn" data-action="bxfAddPoints" data-pool="proficiency" data-id="archery" disabled>+ Add</button>
       </div>
       <div class="bxf-ps__prow">
-        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="proficiency" data-id="stealth" data-tooltip="Stealth">Stealth</button>
+        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="proficiency" data-id="stealth" aria-label="Stealth">Stealth</button>
         <span class="bxf-ps__muted">Dexterity +0</span>
         <span class="bxf-ps__num is-muted">4</span>
         <span class="bxf-ps__num is-muted">+2</span>
@@ -386,7 +386,7 @@
         <button type="button" class="bxf-btn" data-action="bxfAddPoints" data-pool="proficiency" data-id="stealth" disabled>+ Add</button>
       </div>
       <div class="bxf-ps__prow">
-        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="proficiency" data-id="survival" data-tooltip="Survival">Survival</button>
+        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="proficiency" data-id="survival" aria-label="Survival">Survival</button>
         <span class="bxf-ps__muted">Wisdom +3</span>
         <span class="bxf-ps__num is-muted">3</span>
         <span class="bxf-ps__num is-muted">+1</span>
@@ -394,7 +394,7 @@
         <button type="button" class="bxf-btn" data-action="bxfAddPoints" data-pool="proficiency" data-id="survival" disabled>+ Add</button>
       </div>
       <div class="bxf-ps__prow">
-        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="proficiency" data-id="perception" data-tooltip="Perception">Perception</button>
+        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="proficiency" data-id="perception" aria-label="Perception">Perception</button>
         <span class="bxf-ps__muted">Wisdom +3</span>
         <span class="bxf-ps__num is-muted">0</span>
         <span class="bxf-ps__num is-muted">+0</span>
@@ -402,7 +402,7 @@
         <button type="button" class="bxf-btn" data-action="bxfAddPoints" data-pool="proficiency" data-id="perception" disabled>+ Add</button>
       </div>
       <div class="bxf-ps__prow">
-        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="proficiency" data-id="athletics" data-tooltip="Athletics">Athletics</button>
+        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="proficiency" data-id="athletics" aria-label="Athletics">Athletics</button>
         <span class="bxf-ps__muted">Strength +3</span>
         <span class="bxf-ps__num is-muted">0</span>
         <span class="bxf-ps__num is-muted">+0</span>
@@ -410,7 +410,7 @@
         <button type="button" class="bxf-btn" data-action="bxfAddPoints" data-pool="proficiency" data-id="athletics" disabled>+ Add</button>
       </div>
       <div class="bxf-ps__prow">
-        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="proficiency" data-id="arcana" data-tooltip="Arcana">Arcana</button>
+        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="proficiency" data-id="arcana" aria-label="Arcana">Arcana</button>
         <span class="bxf-ps__muted">None</span>
         <span class="bxf-ps__num is-muted">0</span>
         <span class="bxf-ps__num is-muted">+0</span>
@@ -418,7 +418,7 @@
         <button type="button" class="bxf-btn" data-action="bxfAddPoints" data-pool="proficiency" data-id="arcana" disabled>+ Add</button>
       </div>
       <div class="bxf-ps__prow">
-        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="proficiency" data-id="persuasion" data-tooltip="Persuasion">Persuasion</button>
+        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="proficiency" data-id="persuasion" aria-label="Persuasion">Persuasion</button>
         <span class="bxf-ps__muted">Charisma of an unusually long attribute name +2</span>
         <span class="bxf-ps__num is-muted">0</span>
         <span class="bxf-ps__num is-muted">+0</span>

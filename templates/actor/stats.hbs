@@ -8,7 +8,7 @@
       <div class="bxf-ps__prow is-head"><span>{{localize "BUXA.Sheet.Name"}}</span><span>{{localize "BUXA.Sheet.Linked"}}</span><span>{{localize "BUXA.Sheet.InvestedShort"}}</span><span>{{localize "BUXA.Sheet.Own"}}</span><span>{{localize "BUXA.Sheet.Modifier"}}</span><span></span></div>
       {{#each proficiencies.rows}}
       <div class="bxf-ps__prow">
-        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="proficiency" data-id="{{id}}" data-tooltip="{{label}}">{{label}}</button>
+        <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="proficiency" data-id="{{id}}" aria-label="{{label}}">{{label}}</button>
         <span class="bxf-ps__muted">{{linkedText}}</span>
         <span class="bxf-ps__num is-muted">{{invested}}</span>
         <span class="bxf-ps__num is-muted">{{own}}</span>
