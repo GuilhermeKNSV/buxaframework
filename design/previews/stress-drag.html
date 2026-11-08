@@ -1,0 +1,524 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css">
+<style>body{margin:0;padding:40px;background:#0b0f1a}.tile{position:absolute;inset:4px;background:var(--c)}</style></head>
+<body class="vtt game system-dnd5e theme-dark">
+<div class="application bxf bxf-player-sheet" style="width:600px;padding:10px"><section class="window-content">
+<div class="bxf-inv__grid" data-bxf-grid data-mode="complex" data-cell="52" style="--cell:52px;position:relative;width:520px;height:312px">
+<div class="bxf-inv__foot" data-bxf-foot hidden></div><div id="tiles"></div></div></section></div>
+<script>/**
+ * Inventory geometry (spec inventory R3-R9, ADR 0008). Pure.
+ * A shape is a connected, non-empty list of [x, y] cells, normalised to start at 0,0.
+ * Rotation is 0, 90, 180 or 270 only; anything else is rejected, never coerced (R4).
+ */
+const ROTATIONS = Object.freeze([0, 90, 180, 270]);
+const SHAPE_BOX = 10;
+const ONE_CELL = Object.freeze([[0, 0]]);
+
+const key = (x, y) => `${x},${y}`;
+
+function normalizeShape(cells) {
+  if (!Array.isArray(cells) || !cells.length) return ONE_CELL.map((c) => [...c]);
+  const minX = Math.min(...cells.map((c) => c[0]));
+  const minY = Math.min(...cells.map((c) => c[1]));
+  const seen = new Set();
+  const out = [];
+  for (const [x, y] of cells) {
+    const k = key(x - minX, y - minY);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push([x - minX, y - minY]);
+  }
+  return out.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+}
+
+/** Problems with a shape, or [] (R22): empty, too big, disconnected, non-integer. */
+function validateShape(cells) {
+  if (!Array.isArray(cells) || !cells.length) return ["shape: at least one cell"];
+  if (!cells.every((c) => Array.isArray(c) && c.length === 2 && c.every(Number.isInteger))) return ["shape: cells must be whole numbers"];
+  const s = normalizeShape(cells);
+  const errors = [];
+  const { w, h } = sizeOf(s);
+  if (w > SHAPE_BOX || h > SHAPE_BOX) errors.push(`shape: fits in ${SHAPE_BOX}×${SHAPE_BOX}`);
+  if (!isConnected(s)) errors.push("shape: cells must touch each other");
+  return errors;
+}
+
+function isConnected(cells) {
+  const all = new Set(cells.map(([x, y]) => key(x, y)));
+  const seen = new Set([key(...cells[0])]);
+  const stack = [cells[0]];
+  while (stack.length) {
+    const [x, y] = stack.pop();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const k = key(x + dx, y + dy);
+      if (all.has(k) && !seen.has(k)) { seen.add(k); stack.push([x + dx, y + dy]); }
+    }
+  }
+  return seen.size === all.size;
+}
+
+function sizeOf(cells) {
+  return { w: Math.max(...cells.map((c) => c[0])) + 1, h: Math.max(...cells.map((c) => c[1])) + 1 };
+}
+
+/** Cells of `shape` turned clockwise by `rot` degrees, normalised. */
+function rotateShape(shape, rot) {
+  if (!ROTATIONS.includes(rot)) throw new RangeError(`rotation must be one of ${ROTATIONS.join(", ")}`);
+  const turn = ([x, y]) => [-y, x];
+  let cells = shape.map((c) => [...c]);
+  for (let i = 0; i < rot / 90; i++) cells = cells.map(turn);
+  return normalizeShape(cells);
+}
+
+/** Where one cell of the unrotated shape lands after rotation (to keep the grabbed cell under the pointer, R5). */
+function rotateCell(shape, cell, rot) {
+  const marked = shape.map((c) => ({ c, hit: c[0] === cell[0] && c[1] === cell[1] }));
+  const turn = ([x, y]) => [-y, x];
+  let cells = marked.map((m) => m.c);
+  for (let i = 0; i < rot / 90; i++) cells = cells.map(turn);
+  const minX = Math.min(...cells.map((c) => c[0]));
+  const minY = Math.min(...cells.map((c) => c[1]));
+  const idx = marked.findIndex((m) => m.hit);
+  return idx < 0 ? [0, 0] : [cells[idx][0] - minX, cells[idx][1] - minY];
+}
+
+/** Absolute cells for a shape placed with its top-left at x, y and rotation rot. */
+function footprint(shape, { x, y, rot = 0 }) {
+  return rotateShape(shape, rot).map(([cx, cy]) => [x + cx, y + cy]);
+}
+
+/**
+ * Can these absolute cells be used? (R7, R9) One verdict used by ghost, hover and drop alike.
+ * @param {{ cols: number, rows: number, occupancy: Map<string,string> }} board
+ * @returns {{ ok: true } | { ok: false, reason: "outside" | "occupied", blocker?: string }}
+ */
+function cellsFree(board, cells, ignoreId = null) {
+  for (const [x, y] of cells) {
+    if (x < 0 || y < 0 || x >= board.cols || y >= board.rows) return { ok: false, reason: "outside" };
+    const who = board.occupancy.get(key(x, y));
+    if (who && who !== ignoreId) return { ok: false, reason: "occupied", blocker: who };
+  }
+  return { ok: true };
+}
+
+/**
+ * Top-left position for a piece dragged by `grab` (a cell of the rotated shape) and released over `cell` (R5-R8).
+ */
+const originFor = (cell, grab) => ({ x: cell[0] - grab[0], y: cell[1] - grab[1] });
+
+
+
+const cellKey = (x, y) => `${x},${y}`;
+
+
+/**
+ * Inventory item drag (spec inventory R5-R8, R24-R25, R35-R37; owner: physics feel).
+ * Pointer events, never native drag. The ghost is a lifted copy that trails the pointer on a spring and
+ * tilts with its horizontal speed; R turns it around the grabbed point.
+ *
+ * Where it lands: the item's own position (pointer minus the grab offset, turned), snapped to the nearest
+ * cell — what you see is where it goes, even when you move fast or turn it, and never "the cell the pointer
+ * happens to be in". The footprint shown is exactly that target.
+ *
+ * Every drag is its own object `d`; animations of a finished drag can never touch a newer one. While a drop
+ * is animating, pointer moves no longer change the footprint, and pressing an item again cuts the old
+ * animation short so the new drag starts at once from the item as it is now on the sheet.
+ * Reduced motion: no tilt, instant follow, short moves.
+ *
+ * o: { modelOf(id) → { shape, rot, x, y, slot, stackKey }, check(id, target) → { ok, reason }, onDrop({ id, target | mergeInto }),
+ *      onDropOutside({ id, clientX, clientY, target }) → Promise<boolean>, onOpen(id), onMenu(id, el), explain(reason),
+ *      canDrag(), scope }
+ */
+function makeItemDrag(root, o) {
+  const doc = root.ownerDocument ?? document;
+  const reduced = () => globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+  let press = null;
+  let drag = null;
+
+  const gridOf = () => root.querySelector("[data-bxf-grid]");
+  const cellSize = () => Number(gridOf()?.dataset.cell) || 52;
+  const itemEl = (id) => root.querySelector(`.bxf-inv__item[data-item-id="${id}"]`);
+  const alive = (d) => drag === d;
+
+  function begin(e) {
+    // The sheet may have redrawn since the press: always use the element that is on the sheet now.
+    const el = press.el.isConnected ? press.el : itemEl(press.id);
+    if (!el) { press = null; return; }
+    const id = press.id;
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) { press = null; return; }
+    const m = o.modelOf(id);
+    const c = cellSize();
+    const rot = m.rot ?? 0;
+    const shape = m.shape ?? [[0, 0]];
+    const offX = Math.max(0, Math.min(rect.width - 1, press.startX - rect.left));
+    const offY = Math.max(0, Math.min(rect.height - 1, press.startY - rect.top));
+    const local = [Math.floor(offX / c), Math.floor(offY / c)];
+    const turned = rotateShape(shape, rot);
+    const hit = turned.find(([x, y]) => x === local[0] && y === local[1]) ?? turned[0];
+    let grabBase = shape[0];
+    for (const cell of shape) {
+      const t = rotateCell(shape, cell, rot);
+      if (t[0] === hit[0] && t[1] === hit[1]) { grabBase = cell; break; }
+    }
+    const ghost = doc.createElement("div");
+    ghost.className = "bxf bxf-inv-ghost";
+    ghost.style.setProperty("--c", getComputedStyle(el).getPropertyValue("--c"));
+    ghost.style.width = `${rect.width}px`;
+    ghost.style.height = `${rect.height}px`;
+    ghost.style.transformOrigin = `${offX}px ${offY}px`;
+    ghost.innerHTML = el.innerHTML;
+    doc.body.append(ghost);
+    el.classList.add("is-lifted");
+    root.classList.add("bxf-dragging");
+    press = null;
+    const d = {
+      id, el, ghost, model: m, shape, rot, turns: 0, vis: 0, grabBase, offX, offY, w: rect.width, h: rect.height,
+      home: { x: rect.left, y: rect.top }, pos: { x: rect.left, y: rect.top },
+      ptr: { x: e.clientX, y: e.clientY }, last: { x: e.clientX, y: e.clientY }, angle: 0, scale: 1,
+      verdict: null, mergeEl: null, hoverKey: null, raf: 0, dropping: false, anims: new Set()
+    };
+    drag = d;
+    tick(d);
+    hover(d, true);
+  }
+
+  const transformOf = (d, x = d.pos.x, y = d.pos.y, angle = d.angle, turn = d.vis, scale = d.scale) =>
+    `translate(${x}px, ${y}px) rotate(${angle + turn}deg) scale(${scale})`;
+
+  /** Spring follow, speed tilt and lift, every frame while dragging. Keeps the item on the sheet faint if the sheet redraws. */
+  function tick(d) {
+    if (!alive(d) || d.dropping) return;
+    const still = reduced();
+    const follow = still ? 1 : 0.35;
+    d.pos.x += (d.ptr.x - d.offX - d.pos.x) * follow;
+    d.pos.y += (d.ptr.y - d.offY - d.pos.y) * follow;
+    const vx = d.ptr.x - d.last.x;
+    d.last = { ...d.ptr };
+    d.angle += ((still ? 0 : Math.max(-20, Math.min(20, vx * 1.6))) - d.angle) * 0.18;
+    d.vis += (d.turns - d.vis) * (still ? 1 : 0.3);
+    d.scale += ((still ? 1 : 1.07) - d.scale) * 0.3;
+    d.ghost.style.transform = transformOf(d);
+    if (!d.el.isConnected) {
+      const now = itemEl(d.id);
+      if (now) { d.el = now; now.classList.add("is-lifted"); }
+    }
+    d.raf = requestAnimationFrame(() => tick(d));
+  }
+
+  /** Corner of the turned ghost box relative to its unturned top-left (turned around the grab point). */
+  function turnedMin(d) {
+    const t = (((d.turns % 360) + 360) % 360) * (Math.PI / 180);
+    const cos = Math.round(Math.cos(t));
+    const sin = Math.round(Math.sin(t));
+    const pts = [[0, 0], [d.w, 0], [0, d.h], [d.w, d.h]].map(([x, y]) => {
+      const dx = x - d.offX;
+      const dy = y - d.offY;
+      return [d.offX + dx * cos - dy * sin, d.offY + dx * sin + dy * cos];
+    });
+    return { x: Math.min(...pts.map((p) => p[0])), y: Math.min(...pts.map((p) => p[1])) };
+  }
+
+  /** What a drop right now would do: merge into a stack, or the snapped target cell and its verdict. */
+  function evaluate(d) {
+    const grid = gridOf();
+    const under = doc.elementFromPoint(d.ptr.x, d.ptr.y);
+    if (!grid || !under || !root.contains(under)) return { key: "out" };
+    const other = under.closest?.(".bxf-inv__item:not(.is-lifted)");
+    if (other && d.model.stackKey && other.dataset.stack === d.model.stackKey && other.dataset.itemId !== d.id) {
+      return { key: `merge:${other.dataset.itemId}`, verdict: { ok: true, mergeInto: other.dataset.itemId } };
+    }
+    const g = grid.getBoundingClientRect();
+    if (d.ptr.x < g.left || d.ptr.y < g.top || d.ptr.x >= g.right || d.ptr.y >= g.bottom) return { key: "off-grid" };
+    const c = cellSize();
+    const min = turnedMin(d);
+    const tx = Math.round((d.ptr.x - d.offX + min.x - g.left) / c);
+    const ty = Math.round((d.ptr.y - d.offY + min.y - g.top) / c);
+    const key = `${tx},${ty},${d.rot}`;
+    if (grid.dataset.mode === "complex") {
+      const target = { x: tx, y: ty, rot: d.rot };
+      return { key, target, cells: footprint(d.shape, target), verdict: o.check(d.id, target) };
+    }
+    const cols = Math.max(1, Math.round(grid.clientWidth / c));
+    const rows = Math.max(1, Math.round(grid.clientHeight / c));
+    const inside = tx >= 0 && ty >= 0 && tx < cols && ty < rows;
+    const target = { slot: ty * cols + tx };
+    return { key, target, cells: [[tx, ty]], verdict: inside ? o.check(d.id, target) : { ok: false, reason: "outside" } };
+  }
+
+  function clearFoot() {
+    const foot = gridOf()?.querySelector("[data-bxf-foot]");
+    if (foot) { foot.hidden = true; foot.replaceChildren(); }
+  }
+
+  function clearHover(d) {
+    clearFoot();
+    root.querySelectorAll(".bxf-inv__item.is-merge").forEach((x) => x.classList.remove("is-merge"));
+    d.mergeEl = null;
+    d.ghost.classList.remove("is-faded", "is-bad");
+  }
+
+  /** Show what a drop would do. Only while the drag is live (never during a drop animation). */
+  function hover(d, force = false) {
+    if (!alive(d) || d.dropping) return;
+    const ev = evaluate(d);
+    if (!force && ev.key === d.hoverKey) return;
+    d.hoverKey = ev.key;
+    clearHover(d);
+    d.verdict = ev.verdict ? { ...ev.verdict, target: ev.target } : null;
+    if (!ev.verdict) return;
+    if (ev.verdict.mergeInto) {
+      const other = itemEl(ev.verdict.mergeInto);
+      other?.classList.add("is-merge");
+      d.mergeEl = other;
+      d.ghost.classList.add("is-faded");
+      return;
+    }
+    const foot = gridOf()?.querySelector("[data-bxf-foot]");
+    if (!foot) return;
+    const c = cellSize();
+    foot.hidden = false;
+    foot.className = `bxf-inv__foot ${ev.verdict.ok ? "is-ok" : "is-bad"}`;
+    for (const [x, y] of ev.cells) {
+      const i = doc.createElement("i");
+      i.style.left = `${x * c}px`;
+      i.style.top = `${y * c}px`;
+      foot.append(i);
+    }
+    if (!ev.verdict.ok) {
+      d.ghost.classList.add("is-bad");
+      const [tx, ty] = ev.cells[0];
+      const tip = doc.createElement("b");
+      tip.textContent = o.explain(ev.verdict.reason);
+      tip.style.left = `${Math.max(0, tx) * c}px`;
+      tip.style.top = `${Math.max(0, ty) * c - 24}px`;
+      foot.append(tip);
+    }
+  }
+
+  /** Animate the ghost; cancelled if the drag is cut short. */
+  async function fly(d, x, y, { turn = d.turns, scale = 1, opacity = 1, ms = 200 } = {}) {
+    cancelAnimationFrame(d.raf);
+    const a = d.ghost.animate([{ transform: transformOf(d), opacity: 1 }, { transform: transformOf(d, x, y, 0, turn, scale), opacity }],
+      { duration: reduced() ? 60 : ms, easing: "cubic-bezier(.2,.9,.25,1)", fill: "forwards" });
+    d.anims.add(a);
+    await a.finished.catch(() => {});
+    d.anims.delete(a);
+    d.pos = { x, y };
+    d.angle = 0;
+    d.vis = turn;
+    d.scale = scale;
+  }
+
+  async function settle(d) {
+    if (reduced() || !d.ghost.isConnected) return;
+    const at = (s) => transformOf(d, d.pos.x, d.pos.y, 0, d.vis, 1).replace(/scale\([^)]*\)/, `scale(${s})`);
+    const a = d.ghost.animate([{ transform: at("1") }, { transform: at("1.06, 0.9") }, { transform: at("0.97, 1.04") }, { transform: at("1") }],
+      { duration: 240, easing: "ease-out", fill: "forwards" });
+    d.anims.add(a);
+    await a.finished.catch(() => {});
+    d.anims.delete(a);
+  }
+
+  /** After a successful write, keep the ghost until the sheet shows the item in its new place. */
+  async function waitForRedraw(d, oldEl) {
+    for (let i = 0; i < 45 && alive(d) && oldEl.isConnected; i++) await new Promise((r) => requestAnimationFrame(r));
+  }
+
+  /** End this drag (only this one) and tidy everything it touched. */
+  function finish(d) {
+    cancelAnimationFrame(d.raf);
+    for (const a of d.anims) a.cancel();
+    d.ghost.remove();
+    if (!alive(d)) return;
+    drag = null;
+    clearFoot();
+    root.querySelectorAll(".bxf-inv__item.is-merge, .bxf-inv__item.is-lifted").forEach((x) => x.classList.remove("is-merge", "is-lifted"));
+    root.classList.remove("bxf-dragging");
+  }
+
+  async function goHome(d, shake) {
+    // A newer drag already started: just drop this ghost, never touch the newer drag's footprint.
+    if (!alive(d)) { finish(d); return; }
+    d.dropping = true;
+    clearHover(d);
+    const now = itemEl(d.id);
+    const r = now?.getBoundingClientRect();
+    const home = r?.width ? { x: r.left, y: r.top } : d.home;
+    if (shake && !reduced()) {
+      const a = d.ghost.animate([{ translate: "0 0" }, { translate: "-9px 0" }, { translate: "9px 0" }, { translate: "-5px 0" }, { translate: "0 0" }], { duration: 220 });
+      d.anims.add(a);
+      await a.finished.catch(() => {});
+    }
+    if (alive(d)) await fly(d, home.x, home.y, { turn: 0 });
+    finish(d);
+  }
+
+  async function drop(d, e) {
+    if (d.dropping) return;
+    d.ptr = { x: e.clientX, y: e.clientY };
+    hover(d, true);
+    d.dropping = true;
+    const v = d.verdict;
+    const under = doc.elementFromPoint(e.clientX, e.clientY);
+    const oldEl = d.el;
+    if (v?.ok && v.mergeInto) {
+      const r = (d.mergeEl ?? itemEl(v.mergeInto))?.getBoundingClientRect();
+      clearHover(d);
+      const write = o.onDrop({ id: d.id, mergeInto: v.mergeInto });
+      if (r) await fly(d, r.left + r.width / 2 - d.offX, r.top + r.height / 2 - d.offY, { scale: 0.35, opacity: 0 });
+      if (await write) await waitForRedraw(d, oldEl);
+      finish(d);
+      return;
+    }
+    if (v?.ok && v.target) {
+      const g = gridOf().getBoundingClientRect();
+      const c = cellSize();
+      const min = turnedMin(d);
+      const t = v.target;
+      const cell = t.slot !== undefined ? [t.slot % Math.max(1, Math.round(gridOf().clientWidth / c)), Math.floor(t.slot / Math.max(1, Math.round(gridOf().clientWidth / c)))] : [t.x, t.y];
+      const x = g.left + cell[0] * c - min.x;
+      const y = g.top + cell[1] * c - min.y;
+      clearHover(d);
+      const m = d.model;
+      const same = t.slot !== undefined ? t.slot === m.slot : t.x === m.x && t.y === m.y && t.rot === (m.rot ?? 0);
+      // The write starts now, while the ghost flies and settles, so the item is already there when it lands.
+      const write = same ? Promise.resolve(false) : o.onDrop({ id: d.id, target: t });
+      await fly(d, x, y, { ms: 160 });
+      const [ok] = await Promise.all([write, settle(d)]);
+      if (!ok && !same) return goHome(d, true);
+      if (ok) await waitForRedraw(d, oldEl);
+      finish(d);
+      return;
+    }
+    if (under && root.contains(under)) return goHome(d, true);
+    clearHover(d);
+    const ok = await o.onDropOutside({ id: d.id, clientX: e.clientX, clientY: e.clientY, target: under });
+    if (!ok) return goHome(d, false);
+    await fly(d, d.pos.x, d.pos.y + 22, { scale: 0.85, opacity: 0, ms: 240 });
+    finish(d);
+  }
+
+  const { scope } = o;
+  scope.listen(root, "pointerdown", (e) => {
+    if (e.button !== 0 || o.canDrag?.() === false) return;
+    const el = e.target.closest?.(".bxf-inv__item");
+    if (!el || !root.contains(el) || el.closest(".bxf-pop")) return;
+    // Grabbing again while the last drop is still animating: end that animation now.
+    if (drag?.dropping) finish(drag);
+    if (drag) return;
+    press = { el, id: el.dataset.itemId, startX: e.clientX, startY: e.clientY };
+  });
+  scope.listen(doc, "pointermove", (e) => {
+    if (press && !drag) {
+      if (Math.hypot(e.clientX - press.startX, e.clientY - press.startY) < 5) return;
+      begin(e);
+      return;
+    }
+    if (drag && !drag.dropping) {
+      e.preventDefault();
+      drag.ptr = { x: e.clientX, y: e.clientY };
+      hover(drag);
+    }
+  });
+  scope.listen(doc, "pointerup", (e) => {
+    press = null;
+    if (drag && !drag.dropping && e.button === 0) drop(drag, e);
+  });
+  // The browser took the pointer away (alt-tab, touch cancel): put the item back.
+  scope.listen(doc, "pointercancel", () => { press = null; if (drag && !drag.dropping) goHome(drag, false); });
+  scope.listen(globalThis, "blur", () => { press = null; if (drag && !drag.dropping) goHome(drag, false); });
+  scope.listen(doc, "keydown", (e) => {
+    const d = drag;
+    if (!d || d.dropping) return;
+    if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); goHome(d, false); }
+    else if ((e.key === "r" || e.key === "R") && !e.repeat && gridOf()?.dataset.mode === "complex") {
+      e.preventDefault();
+      e.stopPropagation();
+      d.rot = (d.rot + 90) % 360;
+      d.turns += 90;
+      hover(d, true);
+    }
+  }, true);
+  scope.listen(root, "dblclick", (e) => {
+    const el = e.target.closest?.(".bxf-inv__item");
+    if (el && root.contains(el)) o.onOpen(el.dataset.itemId);
+  });
+  scope.listen(root, "contextmenu", (e) => {
+    const el = e.target.closest?.(".bxf-inv__item");
+    if (!el || !root.contains(el)) return;
+    e.preventDefault();
+    o.onMenu(el.dataset.itemId, el);
+  });
+  scope.listen(root, "keydown", (e) => {
+    const el = e.target.closest?.(".bxf-inv__item");
+    if (!el) return;
+    if (e.key === "Enter") o.onOpen(el.dataset.itemId);
+    if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) { e.preventDefault(); o.onMenu(el.dataset.itemId, el); }
+  });
+  scope.listen(root, "dragstart", (e) => { if (e.target.closest?.(".bxf-inv__item")) e.preventDefault(); });
+}
+
+const C = 52, COLS = 10, ROWS = 6;
+const model = {
+  a: { shape: [[0,0],[1,0],[0,1],[1,1]], x: 0, y: 0, rot: 0, c: "#7a5" },
+  b: { shape: [[0,0],[0,1],[0,2],[1,2]], x: 4, y: 0, rot: 0, c: "#a57" },
+  c: { shape: [[0,0]], x: 8, y: 4, rot: 0, c: "#57a" }
+};
+function board(ignore) {
+  const occupancy = new Map();
+  for (const [id, m] of Object.entries(model)) if (id !== ignore) for (const [x, y] of footprint(m.shape, m)) occupancy.set(x + "," + y, id);
+  return { cols: COLS, rows: ROWS, occupancy };
+}
+function render() {
+  const t = document.getElementById("tiles");
+  t.replaceChildren();
+  for (const [id, m] of Object.entries(model)) {
+    const s = sizeOf(rotateShape(m.shape, m.rot));
+    const el = document.createElement("div");
+    el.className = "bxf-inv__item";
+    el.dataset.itemId = id;
+    el.style.cssText = "position:absolute;left:" + m.x * C + "px;top:" + m.y * C + "px;width:" + s.w * C + "px;height:" + s.h * C + "px;--c:" + m.c;
+    el.innerHTML = '<span class="tile"></span>';
+    t.append(el);
+  }
+}
+render();
+window.drops = [];
+window.shown = null;
+const scope = { listen: (t, type, fn, o) => t.addEventListener(type, fn, o) };
+makeItemDrag(document.querySelector(".application"), { scope,
+  modelOf: (id) => ({ ...model[id], stackKey: null }),
+  check: (id, t) => cellsFree(board(id), footprint(model[id].shape, t), id),
+  explain: (r) => r,
+  onDrop: async ({ id, target }) => {
+    window.drops.push({ id, target, shown: window.shown });
+    await new Promise((r) => setTimeout(r, 60));
+    const f = footprint(model[id].shape, target);
+    if (!cellsFree(board(id), f, id).ok) return false;
+    Object.assign(model[id], target);
+    setTimeout(render, 30);
+    return true;
+  },
+  onDropOutside: async () => false, onOpen() {}, onMenu() {} });
+// What the footprint shows right now (cells), for "lands where shown" checks.
+new MutationObserver(() => {
+  const f = document.querySelector("[data-bxf-foot]");
+  if (!f.hidden && f.children.length) window.shown = [...f.querySelectorAll("i")].map((i) => [parseInt(i.style.left) / C, parseInt(i.style.top) / C]).sort().join(";");
+}).observe(document.querySelector("[data-bxf-foot]"), { childList: true, attributes: true });
+window.state = () => {
+  const foot = document.querySelector("[data-bxf-foot]");
+  const cells = new Map();
+  let overlap = false, outside = false;
+  for (const [id, m] of Object.entries(model)) for (const [x, y] of footprint(m.shape, m)) {
+    if (cells.has(x + "," + y)) overlap = true;
+    if (x < 0 || y < 0 || x >= COLS || y >= ROWS) outside = true;
+    cells.set(x + "," + y, id);
+  }
+  return { ghosts: document.querySelectorAll(".bxf-inv-ghost").length, footVisible: !foot.hidden && foot.children.length > 0,
+    lifted: document.querySelectorAll(".is-lifted").length, dragging: document.querySelector(".application").classList.contains("bxf-dragging"), overlap, outside,
+    model: JSON.parse(JSON.stringify(model)) };
+};
+window.fp = (id, t) => footprint(model[id].shape, t).sort().join(";");
+</script></body></html>

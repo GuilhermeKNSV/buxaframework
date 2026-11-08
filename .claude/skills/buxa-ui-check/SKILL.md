@@ -40,6 +40,7 @@ zero-width boxes). This check exists so those never reach the owner again.
 - Loot beams (Foundry's PIXI): `node tools/preview-beams.mjs`
 - Link players dialogs: `node tools/preview-link.mjs`
 - Notices (floating pickups, chips, errors): `node tools/preview-notices.mjs`
+- Inventory drag stress test (fast drags, re-grab mid-drop, turning): `node tools/stress-drag.mjs` (exit 1 on failure). Run after any change to `item-drag.mjs`.
 - Then: `npm test` and `npm run check`
 
 ## New UI surface?

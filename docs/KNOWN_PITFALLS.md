@@ -34,3 +34,9 @@ Foundry's styling from every Buxa dialog's buttons (they showed as bare text). `
 After a reload Foundry draws the scene before the module's `ready` hook, so anything that only listens to `canvasReady`
 misses the first scene. Integrations that draw on the canvas must also run once at start when `canvas.ready` is true.
 
+## Inventory drag: animations outliving their drag (found 2026-11-08)
+Pointer moves kept redrawing the footprint while a drop was still animating (stuck green/red box), and a finished drag's
+cleanup could end a newer one. Each drag is now its own object; only the live, non-dropping drag paints the footprint;
+grabbing again cuts the old animation short. The target is the item's own snapped position, not the cell under the
+pointer. `tools/stress-drag.mjs` reproduces these; run it after any change to `src/ui/base/item-drag.mjs`.
+
