@@ -65,14 +65,15 @@
   .bxf .bxf-ps__attr { --tier: var(--bxf-line-strong); position: relative; background: var(--bxf-surface-1); border: 1px solid var(--bxf-line); border-left: 3px solid var(--tier); }
   .bxf .bxf-ps__attr.is-ready { border-color: color-mix(in srgb, var(--bxf-accent) 60%, transparent); border-left-color: var(--tier); }
   .bxf .bxf-ps__attr-row { height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 8px; }
-  .bxf .bxf-ps__attr.is-dragging { opacity: 0.4; outline: 1px dashed var(--bxf-accent); }
-  .bxf .bxf-ps__attr.is-drop-before::before, .bxf .bxf-ps__attr.is-drop-after::after {
-    content: ""; position: absolute; left: -3px; right: 0; height: 2px; background: var(--bxf-accent); box-shadow: 0 0 8px var(--bxf-accent); z-index: 2;
-  }
-  .bxf .bxf-ps__attr.is-drop-before::before { top: -5px; }
-  .bxf .bxf-ps__attr.is-drop-after::after { bottom: -5px; }
+  /* Live sorting (sortable.mjs): ghost follows the pointer, the slot stays as a placeholder. */
+  .bxf .bxf-ps__attr.bxf-sort-placeholder { background: color-mix(in srgb, var(--bxf-accent) 6%, transparent); border: 1px dashed color-mix(in srgb, var(--bxf-accent) 55%, transparent); }
+  .bxf .bxf-ps__attr.bxf-sort-placeholder > * { visibility: hidden; }
+  .bxf.bxf-sort-ghost, .bxf .bxf-sort-ghost { list-style: none; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--bxf-accent), 0 0 18px color-mix(in srgb, var(--bxf-accent) 35%, transparent); cursor: grabbing; }
+  .bxf.bxf-sorting, .bxf.bxf-sorting * { cursor: grabbing; user-select: none; }
   .bxf .bxf-ps__grip { width: 10px; color: var(--bxf-line-strong); font-size: 12px; letter-spacing: -2px; cursor: grab; }
-  .bxf .bxf-ps__attr:not([draggable]) .bxf-ps__grip { visibility: hidden; }
+  .bxf .bxf-ps__attr.is-locked .bxf-ps__grip { visibility: hidden; }
+  .bxf .bxf-ps__grip { touch-action: none; }
+  .bxf .bxf-ps__grip:hover { color: var(--bxf-accent); }
   .bxf .bxf-ps__tier { width: 36px; height: 36px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: var(--bxf-surface-0); border: 1px solid var(--bxf-line); }
   .bxf .bxf-ps__tier b { font: 700 17px/1 var(--bxf-font-display); color: var(--bxf-ink-muted); }
   .bxf .bxf-ps__tier small { font: 600 8px/1 var(--bxf-font-sans); letter-spacing: 0.08em; color: var(--bxf-ink-faint); }

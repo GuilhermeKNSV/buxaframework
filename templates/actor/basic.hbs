@@ -18,9 +18,9 @@
   <div class="bxf-cap bxf-ps__section">{{localize "BUXA.Sheet.Attributes"}}</div>
   <ol class="bxf-ps__attrs" data-bxf-attr-list>
     {{#each attributes}}
-    <li class="bxf-ps__attr {{tierClass}}{{#if ready}} is-ready{{/if}}{{#if open}} is-open{{/if}}" style="{{tierStyle}}" data-attr="{{id}}" {{#unless locked}}draggable="true"{{/unless}}>
+    <li class="bxf-ps__attr {{tierClass}}{{#if ready}} is-ready{{/if}}{{#if open}} is-open{{/if}}{{#if locked}} is-locked{{/if}}" style="{{tierStyle}}" data-attr="{{id}}">
       <div class="bxf-ps__attr-row">
-        <span class="bxf-ps__grip" aria-hidden="true">⋮⋮</span>
+        <span class="bxf-ps__grip" aria-hidden="true" data-tooltip="{{localize "BUXA.Sheet.DragHint"}}">⋮⋮</span>
         <span class="bxf-ps__tier" data-tooltip="{{tierName}}"><b>{{tierN}}</b><small>{{tag}}</small></span>
         <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="attribute" data-id="{{id}}" data-tooltip="{{label}}">{{label}}</button>
         {{#if ../editable}}<button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="{{id}}" {{#unless canRefund}}disabled{{/unless}} aria-label="{{localize "BUXA.Sheet.Refund"}}">−</button>{{/if}}

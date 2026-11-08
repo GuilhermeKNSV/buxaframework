@@ -85,7 +85,8 @@
       "LoseAccess": "{names}: lose access (None).",
       "GMsUnchanged": "Everyone else gets None. GMs are not changed.",
       "ChangeOwnership": "Change ownership?",
-      "Apply": "Apply"
+      "Apply": "Apply",
+      "DragHint": "Drag to reorder"
     },
     "Settings": {
       "Debug": {

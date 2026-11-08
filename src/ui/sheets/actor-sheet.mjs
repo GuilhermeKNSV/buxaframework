@@ -1,6 +1,7 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { buildActorSheetContext, attributeBreakdown, rollMenu } from "./actor-sheet-context.mjs";
 import { openPopover } from "../base/popover.mjs";
+import { makeSortable } from "../base/sortable.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { tierStyle } from "../../core/progression/config.mjs";
 import { linkedOwnership } from "../../core/ownership.mjs";
@@ -37,7 +38,6 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
     };
 
     #last = null;
-    #flip = null;
     get actor() { return this.document; }
     get #uiKey() { return `${env.game.world.id}:${env.game.user.id}:${this.actor.uuid}`; }
 
@@ -68,7 +68,6 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
     async _onRender(context, options) {
       await super._onRender(context, options);
       this.#pulse(context);
-      this.#playFlip();
     }
 
     /** Floating "+N" labels when a shown number changes (R70). */
@@ -112,61 +111,14 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       }
     }
 
-    /** Rows slide from where they were to where they are now (FLIP), unless reduced motion. */
-    #playFlip() {
-      const before = this.#flip;
-      this.#flip = null;
-      if (!before || env.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-      for (const row of this.element.querySelectorAll("[data-bxf-attr-list] [data-attr]")) {
-        const old = before.get(row.dataset.attr);
-        if (old === undefined) continue;
-        const dy = old - row.getBoundingClientRect().top;
-        if (Math.abs(dy) < 1) continue;
-        row.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" });
-      }
-    }
-
-    #rememberRows() {
-      this.#flip = new Map([...this.element.querySelectorAll("[data-bxf-attr-list] [data-attr]")].map((r) => [r.dataset.attr, r.getBoundingClientRect().top]));
-    }
-
-    /** Delegated on the window root, so re-rendered parts keep working (no duplicate listeners). */
+    /** Live sortable rows: ghost follows the pointer, other rows make room (sheets R42). */
     #wireDrag(el, scope) {
-      let dragged = null;
-      let over = null;
-      const clearOver = () => { over?.classList.remove("is-drop-before", "is-drop-after"); over = null; };
-      scope.listen(el, "dragstart", (e) => {
-        dragged = e.target.closest?.("[data-bxf-attr-list] [data-attr]") ?? null;
-        if (!dragged) return;
-        e.dataTransfer?.setData("text/plain", dragged.dataset.attr);
-        if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
-        requestAnimationFrame(() => dragged?.classList.add("is-dragging"));
-      });
-      scope.listen(el, "dragend", () => { dragged?.classList.remove("is-dragging"); dragged = null; clearOver(); });
-      scope.listen(el, "dragover", (e) => {
-        if (!dragged || !e.target.closest?.("[data-bxf-attr-list]")) return;
-        e.preventDefault();
-        const row = e.target.closest("[data-attr]");
-        if (!row || row === dragged) return clearOver();
-        const after = e.clientY > row.getBoundingClientRect().top + row.offsetHeight / 2;
-        if (over !== row) clearOver();
-        over = row;
-        row.classList.toggle("is-drop-after", after);
-        row.classList.toggle("is-drop-before", !after);
-      });
-      scope.listen(el, "drop", (e) => {
-        const list = e.target.closest?.("[data-bxf-attr-list]");
-        const target = e.target.closest?.("[data-attr]");
-        if (!list || !dragged || !target || target === dragged) return;
-        e.preventDefault();
-        const after = target.classList.contains("is-drop-after");
-        const ids = [...list.querySelectorAll("[data-attr]")].map((n) => n.dataset.attr).filter((id) => id !== dragged.dataset.attr);
-        ids.splice(ids.indexOf(target.dataset.attr) + (after ? 1 : 0), 0, dragged.dataset.attr);
-        dragged.classList.remove("is-dragging");
-        dragged = null;
-        clearOver();
-        this.#rememberRows();
-        uiState.set(this.#uiKey, { order: ids }).then(() => this.render({ parts: ["basic"] }));
+      makeSortable(el, {
+        list: "[data-bxf-attr-list]", item: "[data-attr]", handle: ".bxf-ps__grip",
+        canDrag: (row) => !row.classList.contains("is-locked"),
+        idOf: (row) => row.dataset.attr,
+        onDrop: (ids) => uiState.set(this.#uiKey, { order: ids }),
+        scope
       });
     }
 
