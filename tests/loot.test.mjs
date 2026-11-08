@@ -1,0 +1,88 @@
+import { describe, it, expect } from "vitest";
+import { createWriteGateway } from "../src/services/write-gateway.mjs";
+import { createLoot } from "../src/services/loot.mjs";
+import { AuthorityRejection } from "../src/services/authority.mjs";
+import { readLoot, makeRecord, distanceUnits, clampInside, quickDropPoint, publicView, defaultLootRules } from "../src/core/loot/records.mjs";
+import { makeDoc, silentLogger, ForcedDeletion } from "./stubs.mjs";
+
+const M = "buxaframework";
+
+describe("loot records (pure)", () => {
+  it("damaged scene data fails closed; missing reads as empty (R8)", () => {
+    expect(readLoot({ schemaVersion: 1, rev: 0, items: { a: { id: "b" } } }).problem).toBe("malformed");
+    expect(readLoot(undefined).problem).toBeNull();
+  });
+  it("records keep the artwork inside the scene and centre on the drop point (R12)", () => {
+    const p = clampInside({ x: 5, y: 5 }, 100, { x: 0, y: 0, width: 1000, height: 1000 });
+    expect(p).toEqual({ x: 50, y: 50 });
+    const r = makeRecord({ id: "r", data: { name: "Gem", system: { equipped: true }, flags: {} }, quantity: 2, point: { x: 200, y: 200 }, size: 100, at: 1 });
+    expect(r).toMatchObject({ x: 150, y: 150, quantity: 2, rarity: "common" });
+    expect(r.data.system.equipped).toBe(false);
+  });
+  it("distance treats missing coordinates as infinitely far (R10)", () => {
+    expect(distanceUnits({ x: 0, y: 0 }, { x: 200, y: 0 }, 100, 5)).toBe(10);
+    expect(distanceUnits({ x: "a", y: 0 }, { x: 0, y: 0 }, 100, 5)).toBe(Infinity);
+  });
+  it("quick drop picks a fixed free spot next to the token (R28)", () => {
+    const rect = { x: 0, y: 0, width: 1000, height: 1000 };
+    expect(quickDropPoint({ x: 500, y: 500 }, 100, rect)).toEqual({ x: 600, y: 500 });
+    expect(quickDropPoint({ x: 500, y: 500 }, 100, rect, [{ x: 600, y: 500 }])).toEqual({ x: 500, y: 600 });
+  });
+  it("players only see name, art, rarity, quantity and place (R21)", () => {
+    const r = makeRecord({ id: "r", data: { name: "Gem", flags: { [M]: { item: { rarity: "epic", secret: "x" } } } }, quantity: 1, point: { x: 0, y: 0 }, size: 10, at: 1 });
+    expect(Object.keys(publicView(r)).sort()).toEqual(["id", "img", "name", "quantity", "rarity", "rot", "size", "x", "y"]);
+  });
+});
+
+function world({ gm = false, near = true, rules = defaultLootRules() } = {}) {
+  const logger = silentLogger();
+  const gateway = createWriteGateway({ moduleId: M, deleteOperator: () => new ForcedDeletion(), logger });
+  const scene = makeDoc({ flags: {} }, { uuid: "Scene.s" });
+  scene.id = "s";
+  const user = { id: "u", isGM: gm };
+  const bag = new Map([["i1", { id: "i1", quantity: 3, uuid: "Actor.a.Item.i1", toObject: () => ({ name: "Potion", img: "p.webp", system: { quantity: 3 }, flags: {} }) }]]);
+  const actor = { uuid: "Actor.a", name: "Aria", items: { get: (id) => bag.get(id) }, testUserPermission: () => true, deleteEmbeddedDocuments: async () => {} };
+  const received = [];
+  const inventory = {
+    itemsOf: () => [...bag.values()].map((i) => ({ id: i.id, quantity: i.quantity })),
+    takeOut: async (_a, id, q) => { const i = bag.get(id); i.quantity -= q; if (!i.quantity) bag.delete(id); return { ok: true }; },
+    receive: async (_a, data) => { received.push(data); return { ok: true, id: "new", overflow: false }; }
+  };
+  const token = { x: near ? 400 : 4000, y: 400, width: 1, height: 1 };
+  const F = { scene: () => scene, actor: async () => actor, user: () => user, tokensOf: () => [token], grid: () => ({ size: 100, distance: 5, rect: { x: 0, y: 0, width: 5000, height: 1000 } }) };
+  let n = 0;
+  const loot = createLoot({ gateway, authority: { register() {}, request() {} }, inventory, getRules: () => rules, foundry: F, newId: () => `r${++n}`, logger });
+  return { loot, scene, bag, received };
+}
+
+describe("loot service (GM side)", () => {
+  it("drop writes the scene record first, then takes the item out (R14)", async () => {
+    const { loot, scene, bag } = world();
+    const res = await loot.handlers.handleDrop({ payload: { sceneId: "s", actorUuid: "Actor.a", itemId: "i1", quantity: 2, point: { x: 500, y: 450 } }, senderId: "u" });
+    expect(res.recordId).toBe("r1");
+    expect(scene._source.flags[M].loot.items.r1).toMatchObject({ quantity: 2, name: "Potion" });
+    expect(bag.get("i1").quantity).toBe(1);
+  });
+  it("pickup checks distance for players and leaves the rest on the ground", async () => {
+    const { loot, scene, received } = world();
+    await loot.handlers.handleDrop({ payload: { sceneId: "s", actorUuid: "Actor.a", itemId: "i1", quantity: 3, point: { x: 500, y: 450 } }, senderId: "u" });
+    const r = await loot.handlers.handlePickup({ payload: { sceneId: "s", actorUuid: "Actor.a", recordId: "r1", quantity: 1 }, senderId: "u" });
+    expect(r).toMatchObject({ quantity: 1, name: "Potion" });
+    expect(received[0].system.quantity).toBe(1);
+    expect(scene._source.flags[M].loot.items.r1.quantity).toBe(2);
+    const far = world({ near: false });
+    await far.loot.handlers.handleDrop({ payload: { sceneId: "s", actorUuid: "Actor.a", itemId: "i1", point: { x: 500, y: 450 } }, senderId: "u" });
+    await expect(far.loot.handlers.handlePickup({ payload: { sceneId: "s", actorUuid: "Actor.a", recordId: "r1" }, senderId: "u" })).rejects.toThrow(AuthorityRejection);
+  });
+  it("looting off refuses players, not the GM (R53)", async () => {
+    const rules = { ...defaultLootRules(), looting: false };
+    const p = world({ rules });
+    await p.loot.handlers.handleDrop({ payload: { sceneId: "s", actorUuid: "Actor.a", itemId: "i1", point: { x: 500, y: 450 } }, senderId: "u" });
+    await expect(p.loot.handlers.handlePickup({ payload: { sceneId: "s", actorUuid: "Actor.a", recordId: "r1" }, senderId: "u" })).rejects.toThrow("looting-off");
+  });
+  it("drop range applies to players when on (R52)", async () => {
+    const rules = { ...defaultLootRules(), dropRange: { enabled: true, distance: 10, outline: true } };
+    const { loot } = world({ rules });
+    await expect(loot.handlers.handleDrop({ payload: { sceneId: "s", actorUuid: "Actor.a", itemId: "i1", point: { x: 2000, y: 450 } }, senderId: "u" })).rejects.toThrow("too-far");
+  });
+});

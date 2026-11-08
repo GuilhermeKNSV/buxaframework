@@ -14,6 +14,8 @@ import { createItemUse } from "./services/item-use.mjs";
 import { createProgression } from "./services/progression.mjs";
 import { createUiState } from "./services/ui-state.mjs";
 import { createInventory } from "./services/inventory.mjs";
+import { createLoot } from "./services/loot.mjs";
+import { createLootCanvas } from "./integrations/loot-canvas.mjs";
 import { createProgressionSettingsClass } from "./ui/apps/progression-settings.mjs";
 import { createProgressionFx } from "./integrations/progression-fx.mjs";
 import { createTokenBars } from "./integrations/token-bars.mjs";
@@ -24,6 +26,7 @@ let sceneFx;
 let tokenBars;
 let dnd5eLink;
 let progressionRef;
+let lootCanvas;
 
 Hooks.once("init", () => {
   runtime = createRuntime(globalThis);
@@ -74,6 +77,27 @@ Hooks.once("init", () => {
     events: runtime.events,
     logger: runtime.logger
   });
+  const loot = createLoot({
+    gateway: runtime.gateway,
+    authority: runtime.authority,
+    inventory,
+    getRules: () => runtime.registry.get("lootRules"),
+    foundry: {
+      scene: (id) => game.scenes.get(id),
+      actor: (uuid) => foundry.utils.fromUuid(uuid),
+      user: (id) => game.users.get(id),
+      tokensOf: (actor, scene) => scene.tokens.filter((t) => t.actor === actor || (t.actorLink && t.actorId === actor.id)),
+      grid: (scene) => ({ size: scene.grid.size, distance: scene.grid.distance, rect: scene.dimensions.sceneRect })
+    },
+    newId: () => foundry.utils.randomID(),
+    events: runtime.events,
+    logger: runtime.logger
+  });
+  loot.register();
+  lootCanvas = createLootCanvas({
+    env: globalThis, loot, getRules: () => runtime.registry.get("lootRules"), logger: runtime.logger,
+    notify: (kind, text) => ui.notifications[kind]?.(text)
+  });
   const uiState = createUiState({ registry: runtime.registry });
   Hooks.on("deleteActor", (actor) => uiState.forgetActor(actor.uuid));
   // Item changes on an actor can remove the bonus a rebirth relied on (R28). Only the client that made the change writes.
@@ -88,7 +112,8 @@ Hooks.once("init", () => {
     icon: "fa-solid fa-table-columns", type: ProgressionSettings, restricted: true
   });
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
-    openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, gateway: runtime.gateway, uiState
+    openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, gateway: runtime.gateway, uiState,
+    outside: { scene: (sheet, drop) => lootCanvas.dropFromSheet(sheet, drop), quickDrop: (sheet, drop) => lootCanvas.quickDrop(sheet, drop) }
   });
   const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);
   registerSheets({
@@ -106,6 +131,7 @@ Hooks.once("init", () => {
     dev: createDevTools(globalThis),
     progression,
     inventory,
+    loot,
     openPlayerSheetSettings: () => ProgressionSettings.open(),
     previewFx: (actor, type) => game.user.isGM && sceneFx.preview(actor, type),
     get runtime() { return runtime; }
@@ -117,6 +143,7 @@ Hooks.once("ready", () => {
   sceneFx.start();
   tokenBars.start();
   dnd5eLink.start();
+  lootCanvas.start();
   // Startup check (foundation R57): only the active GM writes; characters only, in small batches.
   if (game.system.id === "dnd5e" && game.user.isActiveGM) {
     const types = new Set(["character", ...(runtime.registry.get("progression").general.actorTypes ?? [])]);

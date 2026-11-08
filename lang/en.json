@@ -666,6 +666,29 @@
       "DeleteTitle": "Delete {name}?",
       "DeleteText": "This removes the item from the character. It cannot be undone.",
       "Delete": "Delete"
+    },
+    "Loot": {
+      "Damaged": "The loot data on this scene is damaged; transfers here are blocked until the GM fixes it.",
+      "Added": "{item} added to {actor}",
+      "Why": {
+        "not-allowed": "You are not allowed to do that.",
+        "no-token": "Select your character's token on this scene first.",
+        "missing": "That item is gone.",
+        "bad-amount": "Pick an amount in range.",
+        "too-far": "Too far from your token.",
+        "looting-off": "Looting is turned off on this table.",
+        "gone": "Someone else took it.",
+        "changed": "That pile changed; try again.",
+        "scene-damaged": "The loot data on this scene is damaged.",
+        "busy": "Someone else changed this at the same time. Try again.",
+        "write-failed": "Could not save. Try again.",
+        "no-gm": "A GM must be online for that.",
+        "timeout": "The GM did not answer. Check before trying again.",
+        "failed": "Something went wrong on the GM's side.",
+        "no-scene": "That scene is not available.",
+        "create-failed": "Could not add the item to the character.",
+        "unknown-operation": "The GM is running an older version of the module."
+      }
     }
   }
 }

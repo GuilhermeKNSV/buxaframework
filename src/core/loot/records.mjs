@@ -1,0 +1,96 @@
+/**
+ * Scene loot records (spec scene-items R1-R2, R8, R10, R12-R13, R28, R33, R52-R56; ADR 0005). Pure.
+ * Stored in the Scene flag `loot`: { schemaVersion, rev, items: { [id]: record } }.
+ * Corrupt data fails closed (R8): transfers on that scene are blocked and the GM is told.
+ */
+import { isPlainObject, deepClone } from "../deep.mjs";
+import { readVersioned } from "../versioned.mjs";
+import { RARITIES } from "../rarity.mjs";
+
+export const LOOT_VERSION = 1;
+export const LOOT_RULES_VERSION = 1;
+
+export const defaultLootRules = () => ({
+  schemaVersion: LOOT_RULES_VERSION,
+  looting: true,
+  lootDistance: 10,
+  dropRange: { enabled: false, distance: 30, outline: true },
+  look: "beam",
+  gmSeesAll: true
+});
+
+export function normalizeLootRules(stored) {
+  const d = defaultLootRules();
+  const v = isPlainObject(stored) ? { ...d, ...deepClone(stored), dropRange: { ...d.dropRange, ...(stored.dropRange ?? {}) } } : d;
+  const errors = [];
+  const dist = (n) => Number.isFinite(n) && n >= 0 && n <= 10000;
+  if (!dist(v.lootDistance)) errors.push("lootDistance: 0 to 10000");
+  if (!dist(v.dropRange.distance)) errors.push("dropRange.distance: 0 to 10000");
+  if (!["beam", "shadow"].includes(v.look)) errors.push("look: beam or shadow");
+  v.schemaVersion = LOOT_RULES_VERSION;
+  return { value: v, errors };
+}
+
+export const emptyLoot = () => ({ schemaVersion: LOOT_VERSION, rev: 0, items: {} });
+
+const validRecord = (r) => isPlainObject(r) && typeof r.id === "string" && Number.isFinite(r.x) && Number.isFinite(r.y)
+  && Number.isFinite(r.size) && r.size > 0 && Number.isSafeInteger(r.quantity) && r.quantity >= 0 && isPlainObject(r.data);
+
+/** @returns {{ loot: object, problem: string | null }} problem "malformed" blocks transfers (fail closed). */
+export function readLoot(stored) {
+  const r = readVersioned(stored, [LOOT_VERSION]);
+  if (!r.ok) return { loot: emptyLoot(), problem: r.reason === "missing" ? null : r.reason };
+  const items = r.value.items;
+  if (!isPlainObject(items) || !Object.entries(items).every(([id, rec]) => validRecord(rec) && rec.id === id)) {
+    return { loot: emptyLoot(), problem: "malformed" };
+  }
+  return { loot: { ...emptyLoot(), ...deepClone(r.value) }, problem: null };
+}
+
+/** A record for an item put on the ground. `point` is where the artwork's centre goes (R12). */
+export function makeRecord({ id, data, quantity, point, size, origin, at }) {
+  const rules = data?.flags?.buxaframework?.item;
+  const rarity = RARITIES.includes(rules?.rarity) ? rules.rarity : "common";
+  const snapshot = deepClone(data);
+  delete snapshot._id;
+  snapshot.system = { ...(snapshot.system ?? {}), quantity, equipped: false };
+  return {
+    id, rev: 0, x: point.x - size / 2, y: point.y - size / 2, size, rot: 0,
+    quantity, name: String(data.name ?? "Item"), img: String(data.img ?? ""), rarity, data: snapshot,
+    origin: origin ?? null, at
+  };
+}
+
+export const centerOf = (rec) => ({ x: rec.x + rec.size / 2, y: rec.y + rec.size / 2 });
+
+/** Distance between two points in scene units (R10): missing coordinates count as infinitely far. */
+export function distanceUnits(a, b, gridSize, gridDistance) {
+  const ok = (p) => p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y));
+  if (!ok(a) || !ok(b) || !(gridSize > 0)) return Infinity;
+  return (Math.hypot(Number(a.x) - Number(b.x), Number(a.y) - Number(b.y)) / gridSize) * gridDistance;
+}
+
+/** Keep the whole artwork inside the scene's playable rectangle (R12). */
+export function clampInside(point, size, rect) {
+  const half = size / 2;
+  return {
+    x: Math.min(rect.x + rect.width - half, Math.max(rect.x + half, point.x)),
+    y: Math.min(rect.y + rect.height - half, Math.max(rect.y + half, point.y))
+  };
+}
+
+/** Quick drop spot next to a token (R28, R55): fixed candidate order around it, first one inside the scene. */
+export function quickDropPoint(tokenCenter, gridSize, rect, taken = []) {
+  const offsets = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [2, 0], [0, 2]];
+  for (const [dx, dy] of offsets) {
+    const p = { x: tokenCenter.x + dx * gridSize, y: tokenCenter.y + dy * gridSize };
+    const inside = p.x > rect.x && p.y > rect.y && p.x < rect.x + rect.width && p.y < rect.y + rect.height;
+    if (inside && !taken.some((t) => Math.hypot(t.x - p.x, t.y - p.y) < gridSize / 2)) return p;
+  }
+  return clampInside(tokenCenter, gridSize, rect);
+}
+
+/** What a player may see of a record (R21): the name, art, rarity, quantity and place only. */
+export function publicView(rec) {
+  return { id: rec.id, x: rec.x, y: rec.y, size: rec.size, rot: rec.rot, quantity: rec.quantity, name: rec.name, img: rec.img, rarity: rec.rarity };
+}
