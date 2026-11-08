@@ -87,8 +87,22 @@ R51. An automated check enforces dependency direction, file size guidance, forbi
 ### Legacy gap additions (2026-11-08, GAPS §A, §E)
 R52. Module configuration has a "Reset everything to defaults" action with confirmation that names what is reset; per-window resets cover only that window.
 R53. Icon source shows where it points (User data or Core data) and the path ("Root" when empty); it is chosen in folder-select mode limited to .svg. The Game-icons preset points at its white-background folder.
-R54. Warning settings (auto-dismiss 0-60 s, default 5; placement left / middle / right, default right, as illustrated choices; "Preview warning" with unsaved values) live in the UI section of module config. Scope: D7 (proposed: world default, each player may override).
+R54. Warning settings (auto-dismiss 0-60 s, default 5; placement left / middle / right, default right, as illustrated choices; "Preview warning" with unsaved values) live in the UI section of module config. Scope: D7 (decided 2026-11-08: world default, each player may override).
 R55. Public API and hooks are documented and versioned for inventory (move, cycle loadout, set sort, auto-sort, "inventory updated"), effects (effects.md R39) and combat lifecycle (combat-death.md R33).
+
+### Legacy gap additions, second pass (2026-11-08, docs/legacy-audit/GAPS-2-2026-11-08.md)
+R56. In a non-dnd5e world the module shows one clear error and starts nothing else.
+R57. Startup: the active GM checks every actor's Buxa state in small batches within the startup budget (R47); a failing actor is logged and skipped, never blocking the rest.
+R58. Outside edits (macros, dnd5e quantity edits, native deletes) trigger a reconcile of the affected actor (expired passive bonuses, clamped resources); only the client that made the change writes, or the active GM when no user is known.
+R59. Configure Settings has a "Buxa module configuration" entry (GM only) that opens the module config.
+R60. Public API: documented and versioned surface for config, actor state, level up, resources, damage reduction, initiative, proficiencies, item rules and rarity, item dice rolls, hotbar, weight, linked users, and window helpers (actor config, player or NPC settings, image picker, image library, item sheet, item config) that check permissions themselves.
+R61. Public hook catalogue (versioned): prepareSheetContext (other modules can extend the sheet context), renderSheet, image updated, level up, resource / attribute / rebirth / proficiency / other-stats / linked-users / item / config updated, inventory updated, effect applied / removed / ticked, combat lifecycle.
+R62. Socket: one channel (`socket: true` in the manifest) with a catalogue of message types (FX, NPC loot, transfers, GM availability ping); every payload is validated and the sender is taken from Foundry, never from the payload.
+R63. Motion: one list of motion tokens (durations and easings) in the design system; every animation uses it and stops or shortens under reduced motion.
+R64. Layout: windows adapt with container queries, not per-window magic breakpoints; each window states its minimum size.
+R65. Typography and icons come from the design system (Barlow / Barlow Condensed); V2 ships its own original slot icons and FX artwork (level burst, level crown, rebirth sigil) with a stated licence.
+R66. Slider plus number fields: typing a value beyond the slider's range extends the slider for that field without changing the configured maximum.
+R67. Manifest has project url, manifest and download fields and real author; recommended modules carry compatibility ranges so the Addons panel can flag unsupported versions.
 
 ## Invariants (become tests)
 I1. Every setting read returns defaults for missing or unknown `schemaVersion` and performs no write.

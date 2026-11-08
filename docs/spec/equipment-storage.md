@@ -50,7 +50,7 @@ R35. Loadout positions are numbered buttons on the slot with an "occupied" marke
 R36. Artwork in long or tall slots is enlarged automatically along the long axis, keeping aspect ratio, before the manual transform (R26) applies.
 R37. Equip-art editor: preview per slot size, readout (zoom %, °, x, y), reset per size, rotate snaps 15° with Shift, zoom 0.25-4.
 R38. An equipped item that stops qualifying (e.g. level requirement lost) is moved out of its slot into the inventory (or overflow), with a notice.
-R39. Bonus inventory cells: D5 (proposed: partial rows, unused cells of the last row shown disabled).
+R39. Bonus inventory cells: D5 (decided 2026-11-08: partial rows, unused cells of the last row shown disabled).
 R40. Compartment look: rarity style (item, neutral, custom colour), border on/off, background on/off, compact header at 2 columns or fewer; header shows the provider's image and name.
 R41. Mask editor: reset to the centre cell, resizing keeps the painted mask, blocked removal explains why, live cell count, a hint for each item mode.
 R42. Storage provider fields: "+N inventory slots while equipped" (0-300) and a checklist of equipment slots it unlocks.
@@ -58,6 +58,11 @@ R43. Storage tooltip: style can be a chosen rarity; separate switches for capaci
 R44. A "follow inventory" pouch locks its resolved mode while off the actor (ground or chest), so its packing is not reinterpreted.
 R45. A filled bag picked up from the scene can land in a cell, a pouch or an equipment slot (equip checks apply).
 R46. A Simple pouch shows item art in one cell without the shape transform; the shape returns when the item is taken out.
+
+### Legacy gap additions, second pass (2026-11-08, docs/legacy-audit/GAPS-2-2026-11-08.md)
+R47. Limits and defaults: slot loadout capacity 1-12; slot label up to 40, tab label up to 32 characters; default grid 12 × 7; slot colour #344052; snap on.
+R48. Storage limits: up to 12 compartments per item, mask up to 144 cells, compartment label up to 48 characters, tooltip text 64 / 300 characters.
+R49. The storage tooltip also shows on the item sheet; "N slots" counts mask cells, not the bounding box.
 
 ## Invariants (become tests)
 I1. Reading equipment and storage is pure: no relocation, repair or write on read.
@@ -113,7 +118,7 @@ Equipment tab: slot with item, empty, hidden-locked (not rendered), capacity abo
 
 ## Open questions (not settled by owner answers)
 Q1. Multi-loadout slots (capacity as swap sets with one active position): keep as in legacy, or one item per slot? Matrix says keep; confirm.
-Q2. Limits: compartments per item (proposed: a generous documented limit, no truncation), tooltip custom rows, bag nesting depth, bonus cells per item, slots per layout.
+Q2. Limits: compartments per item (decided 2026-11-08: a generous documented limit, no truncation), tooltip custom rows, bag nesting depth, bonus cells per item, slots per layout.
 Q3. May the GM unlock hidden slots directly, or only via equipped items?
 Q4. When a bag item is deleted, what happens to its contents: refuse, move to main inventory or overflow, or delete after confirmation?
 Q5. Should bag transfers use a recorded two-phase journal so a crash can be reconciled, or rely on rollback only? Mechanism to be decided in Phase 2.

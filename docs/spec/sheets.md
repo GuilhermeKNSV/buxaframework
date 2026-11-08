@@ -80,6 +80,15 @@ Out: inventory/equipment engines, progression math (progression.md), NPC drop ta
 ### Interaction safety
 - R38. Rapid clicks never silently drop or duplicate an action. If an action is already running for that control it shows a busy state. Whether a click-rate limiter exists at all is open; if it does, it shows a cooldown notice and thresholds are configurable.
 
+### Legacy gap additions, second pass (2026-11-08, docs/legacy-audit/GAPS-2-2026-11-08.md)
+- R48. Click safety (closes R38's open question): up to 4 clicks per control in 1.3 s and 12 per sheet in 0.85 s; then a 950 ms cooldown that extends while clicking continues, with a quiet notice; resets after 5 s idle; header controls exempt. Limits are world settings.
+- R49. One resize grip (pointer and arrow keys, minimum 320 × 260) on every resizable Buxa window, not only sheets.
+- R50. Actor types left empty means automatic: character (or the only actor type there is); NPC is always included.
+- R51. Remembered sheet state is per browser (client), keyed by world, user and actor, capped at 750 actors (oldest dropped) (decision E7).
+- R52. Player Settings closes after a successful save; on failure it stays open, names the problem and re-enables Save.
+- R53. A new actor gets its Buxa state when created (active GM). Renaming an actor renames its tokens. Deleting an actor removes its remembered UI state.
+- R54. The Buxa Effect Sheet is available as a second Item sheet choice.
+
 ## Invariants (become tests)
 - I1. First HTML of a sheet already has the correct active page; re-render never changes it.
 - I2. Quick NPC never shows or restores the Stats page, and never triggers scene FX.

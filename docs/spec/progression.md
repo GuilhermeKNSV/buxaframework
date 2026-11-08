@@ -98,6 +98,13 @@ All world settings, versioned, edited in one Player Sheet settings window (dashb
 - R69. Scene FX also plays on a GM direct level edit; plays on the current scene only; falls back to canvas floating text if the effect cannot draw; the GM can preview level-up and rebirth FX locally (nothing spent, nothing broadcast).
 - R70. Change pulses on the sheet: "+N", "MAX +N", "LEVEL N" floating labels coloured for gain, loss and spend on level, points, resources, attributes and proficiencies. Reduced-motion aware; none for Quick NPCs; can be turned off.
 
+### Legacy gap additions, second pass (2026-11-08, docs/legacy-audit/GAPS-2-2026-11-08.md)
+- R71. New attribute defaults: +1 modifier every 5 points; rebirth 20 points per cycle, +1 die every rebirth, base modifier cap 2, +1 cap per rebirth; linked ability Strength.
+- R72. Resource defaults: HP #b84d5b, MP #4f7fdb, new resources #8c65c6; starting max 0; level-up growth +0 every 1 level, restore none.
+- R73. Proficiency points default ON; attribute points default OFF.
+- R74. Level and rebirth FX play on every token of the actor on the scene; an unlinked token actor's FX plays only on its own token.
+- R75. A Quick NPC level edit grants points only when the world's point grants are on (the numbers are still shown).
+
 ## Invariants (become tests)
 - I1. For any sequence of operations: awards - spends = available >= 0.
 - I2. Level L, then down, then back to L yields the same ledger totals as direct L.

@@ -1,16 +1,25 @@
 # Needs from owner (living checklist)
 
-## Open — decisions from the legacy gap audit (2026-11-08; proposals already written into the specs)
-- [ ] D1 World Items dragged from the directory: copy (template) or move? Proposed: copy. (scene-items R34)
-- [ ] D2 Transform on exhaust: same item keeps slot and contents, or a new item? Proposed: same item. (items R74)
-- [ ] D3 Quantity on ground nameplates ("Sword ×3")? Proposed: yes. (scene-items R39)
-- [ ] D4 "Always show loot" option? Proposed: yes, off by default. (scene-items R42)
-- [ ] D5 Bonus inventory cells: partial rows or whole rows? Proposed: partial rows. (equipment-storage R39)
-- [ ] D6 Actor drag onto map: ruler or footprint? Proposed: footprint + distance label. (directories R44)
-- [ ] D7 Warning settings: per world or per player? Proposed: world default, player may override. (foundation R54)
-- [ ] D8 Theme from best equipped rarity on sheet and hotbar? Proposed: yes, level-up stays gold. (items R82, hotbar R37)
-- [ ] D9 Rarity look switches kept as world settings? Proposed: animations, name colour, background style, opacity/brightness, beam opacity. (items R81)
-- [ ] D10 Discovery panel saves instantly or on Save? Proposed: instantly, with undo. (items R69)
+## Open — second-pass decisions (2026-11-08; proposals written into the specs)
+- [ ] E1 Hotbar orbs may be set to None (empty)? Proposed: yes. (hotbar-hud R40)
+- [ ] E2 Hovering a hotbar slot shows the full item tooltip? Proposed: yes. (hotbar-hud R43)
+- [ ] E3 Token HUD default visibility: legacy = everyone. Proposed: everyone for player characters, owner + GM for NPCs. (hotbar-hud R50)
+- [ ] E4 Image picker: empty path keeps the image; a Clear button removes it? Proposed: yes. (directories R52)
+- [ ] E5 Opaque nameplates in Shadow mode, translucent in Beam (legacy)? Proposed: yes. (scene-items R58)
+- [ ] E6 External image URLs as values (legacy allowed)? Proposed: no, stay rejected for safety. (directories R52)
+- [ ] E7 Scopes: sheet memory and image favourites per browser; directory tab per browser; "open folders as panels" world default + per-user override; effect HUD side automatic with optional pin. Proposed: as listed.
+
+## Done — legacy gap decisions D1-D10 accepted by owner 2026-11-08
+- [x] D1 World Items dragged from the directory: copy (template) or move? Accepted: copy. (scene-items R34)
+- [x] D2 Transform on exhaust: same item keeps slot and contents, or a new item? Accepted: same item. (items R74)
+- [x] D3 Quantity on ground nameplates ("Sword ×3")? Accepted: yes. (scene-items R39)
+- [x] D4 "Always show loot" option? Accepted: yes, off by default. (scene-items R42)
+- [x] D5 Bonus inventory cells: partial rows or whole rows? Accepted: partial rows. (equipment-storage R39)
+- [x] D6 Actor drag onto map: ruler or footprint? Accepted: footprint + distance label. (directories R44)
+- [x] D7 Warning settings: per world or per player? Accepted: world default, player may override. (foundation R54)
+- [x] D8 Theme from best equipped rarity on sheet and hotbar? Accepted: yes, level-up stays gold. (items R82, hotbar R37)
+- [x] D9 Rarity look switches kept as world settings? Accepted: animations, name colour, background style, opacity/brightness, beam opacity. (items R81)
+- [x] D10 Discovery panel saves instantly or on Save? Accepted: instantly, with undo. (items R69)
 
 ## Open — verify M2a in Foundry (restart Foundry once: module version changed; then F5)
 - [ ] As GM, in the console: `await game.modules.get("buxaframework").api.dev.createSampleItems()` — creates 12 items (one per rarity) in an Items folder "Buxa Samples". They open with the Buxa item sheet.

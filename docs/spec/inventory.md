@@ -59,6 +59,14 @@ R44. Shape editor: paints only cells next to the shape; right-click removes a ce
 R45. Breakdown rows have "View in inventory": switch to the page and equipment tab, open the pouch, scroll to the item and flash it.
 R46. Complex pieces draw an exterior outline with corner ornaments.
 
+### Legacy gap additions, second pass (2026-11-08, docs/legacy-audit/GAPS-2-2026-11-08.md)
+R47. Defaults: Simple mode, 50 slots (1-200); Complex 10 × 5 (2-20 × 1-40); weight capacity 100 (0-1,000,000); item weight 0.
+R48. Auto-placement keeps the item's current rotation and rotates only when nothing else fits.
+R49. Refusals tell "too big for this container" apart from "container full".
+R50. Rotate (R), alternative rotate (Shift+wheel) and the GM artwork editor (E) are registered Foundry keybindings the user can change.
+R51. Actor-to-actor drag between sheets moves the item: the source is removed only after the receiver has it, partial stacks are filled, failure restores both.
+R52. Dragging an inventory item onto the Items directory creates a world Item, then shrinks or deletes the actor's copy; failure removes the new world Item.
+
 ## Invariants (become tests)
 I1. Reading inventory is idempotent and mutation-free: two reads give identical results and zero writes.
 I2. For any pointer, anchor, rotation and occupancy, ghost cells equal committed cells (property test).

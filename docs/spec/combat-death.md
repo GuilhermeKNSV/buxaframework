@@ -49,6 +49,12 @@ R34. The corpse window opens by double-clicking the dead NPC's token (players to
 R35. Drop rule dialog: "Remove from drop", right-click an entry to edit, slider plus number for chance and quantities, max quantity 100.
 R36. NPC Settings save on change (no Save button), with slider plus exact number for slot capacity.
 
+### Legacy gap additions, second pass (2026-11-08, docs/legacy-audit/GAPS-2-2026-11-08.md)
+R37. Unknown or empty HP never counts as 0 for automatic defeat or kill.
+R38. A turn means the active combatant changed. Reorders, re-sorts, a removal and replacement at the same index, or a scene or active-combat change are not turns.
+R39. KILL control: hovering an NPC token as GM shows a floating Kill button above it that stays briefly after the pointer leaves, follows the token and hides on canvas teardown.
+R40. Widening a drop rule's quantity range keeps existing odds and gives new quantities a usable default weight.
+
 ## Invariants (become tests)
 I1. Rewinding, replaying, reordering, changing roster size or receiving duplicate hooks never grants recharge twice.
 I2. The kill roll is persisted before any side effect; re-running the flow never re-rolls.

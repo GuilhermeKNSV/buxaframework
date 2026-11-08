@@ -45,12 +45,12 @@ R32. GM ground rules (looting on/off, loot distance, players-may-move, move dist
 
 ### Legacy gap additions (2026-11-08, GAPS §D, §C)
 R33. Quantity dialog for every drop and transfer of a stack: title, "Available N", −/+, Enter confirms, Escape or outside click cancels; skipped at quantity 1.
-R34. World Items dragged from the directory: D1 (proposed: they are templates; a copy is created and the original stays; players need Observer on the world Item; I2 then covers actor, scene and chest only).
+R34. World Items dragged from the directory: D1 (decided 2026-11-08: they are templates; a copy is created and the original stays; players need Observer on the world Item; I2 then covers actor, scene and chest only).
 R35. A ground item or chest content dragged onto the Items directory or a specific folder becomes a world Item there (players need item-create permission).
 R36. A ground item dragged onto a token or an open sheet goes to that actor; the sheet shows a live grid preview that keeps the grabbed cell; R or Shift+wheel rotates during the drag.
 R37. During a ground drag a faint origin ghost stays at the start; Escape or window blur cancels and snaps back.
 R38. Ground sprites show the stack art for the current quantity (items.md R79).
-R39. Quantity on ground nameplates: D3 (proposed: "Name ×3" when quantity is above 1).
+R39. Quantity on ground nameplates: D3 (decided 2026-11-08: "Name ×3" when quantity is above 1).
 R40. Nameplate contrast: dark text on light rarity colours; brighter text and denser plate on high tiers.
 R41. Looting plays a short "collected" exit on the nameplate and beam (reduced-motion aware) and a toast "X added to <character>".
 R42. GM settings defined: ground look Beam or Shadow; "Always show loot" (D4, proposed: optional, off by default; when on, nameplates and effects stay visible); "GM item view" (on: GM sees every item; off: GM sees through controlled tokens, then linked ones).
@@ -61,6 +61,18 @@ R46. Viewers with no linked character see ground items by Foundry's normal visib
 R47. Several linked tokens of one player reveal items through their combined vision.
 R48. Sequencer effects fade in and out and also play when a container is opened.
 R49. Chest window: drag by header, kept in the viewport, one open at a time, closes on scene change or when the chest is gone. Keyboard: arrows move inside the mask, Enter/Space picks up and places, Escape cancels, a live status line announces each step. Only one transfer runs at a time.
+
+### Legacy gap additions, second pass (2026-11-08, docs/legacy-audit/GAPS-2-2026-11-08.md)
+R50. Transfers started from an unlinked token's sheet use that token actor's own item, never the world actor's copy.
+R51. Distance and link checks apply to every path (directory → chest, chest → chest, chest → board, scene → directory); item-create permission never bypasses them.
+R52. Drop range: measured from the dropping actor's own token; the boundary counts as inside; the GM is exempt; off means no limit; the outline shown while dragging equals the radius and follows zoom.
+R53. A chest with looting off can still be opened, stored into and taken from; only picking up the chest itself is refused, with a message.
+R54. Chests receiving items fill compatible partial stacks first; if not everything fits the whole transfer is refused and the chest is unchanged.
+R55. Quick drop uses the actor's selected token when there is one.
+R56. Defaults: GM item view ON (wins even with a blind token controlled); ground look Beam; looting on; player drop range off; range outline on; distances 0-10,000.
+R57. Ground clicks hit only an item's occupied or visible area, so neighbours and rotated items cannot steal clicks; hidden containers are ignored.
+R58. In Shadow mode nameplates use an opaque plate; Beam keeps the translucent one (decision E5).
+R59. GM tools to review and acknowledge transfers marked for review, and to diagnose a scene's items.
 
 ## Invariants (become tests)
 I1. No client except the authority GM ever writes a scene item record.

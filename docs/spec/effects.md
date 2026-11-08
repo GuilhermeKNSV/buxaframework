@@ -64,6 +64,13 @@ Out: combat encounter staging, NPC death and loot, combat tracker dock, item use
 - R38. Effect HUD: clicking a card opens the effect sheet; remaining-time bar; compact mode; left or right placement; hidden while the sheet is minimised.
 - R39. Public hooks: effect applied, removed (reason: replaced, manual, expired) and ticked; a documented `game.buxaframework.effects` API.
 
+### Legacy gap additions, second pass (2026-11-08, docs/legacy-audit/GAPS-2-2026-11-08.md)
+- R40. Effect HUD side and compact mode are chosen automatically from free room (right when ≥196 px or more room; compact under 148 px), aligned under the sheet header, following move and resize, hidden when the sheet is too short. The user may pin a side (decision E7).
+- R41. Effect HUD cards slide in and out (instant under reduced motion), carry their rarity aura, and update name, art and rarity in place.
+- R42. GM removal from the HUD disables the button while running and shows an error on failure.
+- R43. Effect sheet: an ACTIVE block when viewed on the affected actor (remaining time, warning colour when expiring, ×N stacks), behaviour summary (type, duration, stack rule, tick label), trigger chips, Effect badge, GM gear, empty state.
+- R44. New-effect defaults: timed, 1 turn (1-100,000), stacking refresh, max stacks 9,999, all triggers off, revealed; tick label up to 80 characters.
+
 ## Invariants (become tests)
 - I1. For any sequence of turn advances, rewinds, replays and reconnects, an effect with duration N on actor A ticks exactly once per A's own turn and ends after exactly N of them.
 - I2. An actor's effect never ticks on another actor's turn.

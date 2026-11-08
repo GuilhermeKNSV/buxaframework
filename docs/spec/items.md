@@ -97,24 +97,41 @@ These reopen parts of M2 (already built). "D#" = owner decision pending in GAPS 
 - R66. Each increase and dice line has: show on item, display label, colour style (neutral, item rarity, a chosen rarity, custom colour), optional icon (SVG picker). On reveal a line can switch label, icon and colour style (or keep them).
 - R67. Each dice entry has a roll name (default "Damage") used on menus and chat cards.
 - R68. Decorations: divider, symbols (glyph repeated 1-12 times), free text, spacer; placed before dice, between dice and increases, or before the description; colour style as R66.
-- R69. Discovery panel in the config: lists every increase, dice entry and description piece with one-click Reveal, Lock, Hidden, GM-only. Save behaviour: D10 (proposed: instant, with undo toast).
+- R69. Discovery panel in the config: lists every increase, dice entry and description piece with one-click Reveal, Lock, Hidden, GM-only. Save behaviour: D10 (decided 2026-11-08: instant, with undo toast).
 - R70. Pickers show "Missing source (id)" for deleted targets, show the id when names repeat, and page with "Show more (N remaining)".
 - R71. GM can edit "uses already spent" on an owned copy and has "Reset uses to 0".
 - R72. Each recharge method sets how many uses it restores. A button recharge costs a flat amount or a percent of the resource's max.
 - R73. Material recharge: drag a matching owned item onto the target item; one material is consumed. The material is matched by its world-item origin and chosen in a picker with a clear button. Checked before stacking and collision (inventory.md R31).
-- R74. Transform on exhaust: D2 (proposed: rewrite the same item, keeping id, slot and contents, recording the new origin and resetting usage).
+- R74. Transform on exhaust: D2 (decided 2026-11-08: rewrite the same item, keeping id, slot and contents, recording the new origin and resetting usage).
 - R75. Use without dice: when an item has resource effects or limits but no roll, a "Use item" action posts a chat card with the +/- amounts, timing, charges left and outcome.
 - R76. All Buxa chat cards follow the user's Foundry roll mode (public, private GM, blind, self).
 - R77. Sheet use section: charges "N / max" with a "per copy" note, the on-exhaust outcome, one line per recharge method, a "When used" list, and a "No charges remaining" state.
 - R78. Stack key is generated automatically, never typed; copies share it. Stacking also requires the full match in inventory.md R13.
 - R79. Stack artwork rules by quantity threshold (each threshold unique): a replacement image, or a composite of up to 12 copies with x, y, size, rotation and opacity per layer, edited with handles; Apply / Cancel / Escape.
 - R80. Visuals group adds: board image (scene size, rotation, opacity), equip size editor, and a live scene preview with draggable and resizable beam and nameplate (offset and scale saved per item, reset available).
-- R81. Rarity look switches that survive as world settings (fixed rarities): D9 (proposed: animated effects on/off, name colour on/off, background style glint / full, background opacity and brightness, beam opacity per rarity).
-- R82. Places themed by the actor's highest-rarity equipped item: D8 (proposed: sheet accents and hotbar crests; level-up stays gold, progression R38).
+- R81. Rarity look switches that survive as world settings (fixed rarities): D9 (decided 2026-11-08: animated effects on/off, name colour on/off, background style glint / full, background opacity and brightness, beam opacity per rarity).
+- R82. Places themed by the actor's highest-rarity equipped item: D8 (decided 2026-11-08: sheet accents and hotbar crests; level-up stays gold, progression R38).
 - R83. New item arrival pop on its inventory tile (short, reduced-motion aware).
 - R84. Monochrome icons on a flat dark square get that background removed on Buxa surfaces (switchable per item, items R57).
 - R85. Breakdown rows also show resource base max, derived modifier, base dice, linked proficiency attribute, and a PASSIVE tag or custom label on item rows.
 - R86. Buxa Item Sheet is the default for every Item type; native item windows get a GM button to open the Buxa config.
+
+- R87. World defaults with overrides (ADR 0015): each display option resolves line → item → world default → built-in default. The config's first choice for every option is "World default (X)". Weight unit is world-only; GM tags is a client preference.
+- R88. World "Item display defaults" settings screen: every option of R60/R61, new-item defaults (rarity, description mode, stack size), and a count of items that override each option.
+
+### Legacy gap additions, second pass (2026-11-08, docs/legacy-audit/GAPS-2-2026-11-08.md)
+- R89. Locked and Hidden rows never show their chosen rarity colour or theme; only Revealed rows do (secrecy).
+- R90. Dice that are not Revealed cannot be rolled from any path (sheet, menu, hotbar, macro API).
+- R91. The type label never falls back to the dnd5e type (e.g. "Weapon"); max 48 characters; a disabled label is not searchable.
+- R92. Dice text is normalised: "NdF + B", tidy sign and spacing, no "+0"; a missing source shows "?dF"; an unresolved modifier is appended by name; range shows as "[min–max]".
+- R93. Picker search ignores accents and also matches ids; long lists keep options beyond the first page.
+- R94. New-item defaults: not equippable, no storage tooltip, max stack 99, no level requirement, new lines in neutral colour style. Limits: max stack 1-999,999; level requirement 1-9,999; dice count 0-100; faces 2-1,000 (default d20).
+- R95. Dice ranges: world default ON is a deliberate change from legacy (default off); each line can still hide or show (R15).
+- R96. Item tooltip timing: 1 s hover delay, short hide grace, the pointer may move into it, keyboard focus opens it; it hides on pointerdown, right-click, scroll and during a drag; it never shows for an item whose sheet is open.
+- R97. Item tooltip placement: right of the target, flips left when the right has less room, top-aligned, never taller than the viewport (scrolls inside), focusable.
+- R98. Item tooltip content order: name ×N; Rarity · Type; Level N (red when unmet) and total weight; charges with exhaust and recharge lines; When used; dice; increases (PASSIVE tag); decorations; description with lock marks. Empty state text when nothing is configured. Recharge, exhaust and use-timing lines use fixed wording (timing shown only when a visible roll exists).
+- R99. Item context menu: one open per sheet, kept inside the viewport, closes on outside pointerdown, Escape or scroll; each entry has a short detail line; destructive entries use the danger style; "No actions" when empty. Disabled entries say why (no charges, inventory full, resource unavailable, hotbar locked).
+- R100. Every context-menu action reports its result in a notification (charges restored, dropped on the board, no room to unequip, no drop spot near the character, open a scene first).
 
 ## Invariants (become tests)
 - I1. Reading never writes. Reading unknown-version rules yields inert defaults.
@@ -180,5 +197,5 @@ These reopen parts of M2 (already built). "D#" = owner decision pending in GAPS 
 - R58. Inventory tiles are filled with a DIM rarity gradient and a thin edge (toned down per owner: the grid must stay calm). Each tier keeps only a small quiet hint of its identity on the tile (faint comet, pearl edge, diamond studs, rivets, silver void, top light line, thin red circling line); the full effects live on the item sheet. Only on-screen tiles animate.
 - Idea to confirm: compare-with-equipped deltas (+green / −red) on hover tooltips.
 - R59. Each of the 12 tiers has its own effect identity; no effect layer (glint, sweep, sparkle, pulse) is reused across tiers. Identities: junk scratches, common plain, uncommon bottom growth glow, rare corner brackets, epic double frame, legendary frame comet, mythical mother-of-pearl flowing frame + faint twinkling constellation, relic sheet-centered rune circle + diamond corners, masterwork rivets + embers, secret smoke + flicker, divine rays fanning from above the sheet, special red energy flowing both ways around a double frame + heartbeat title glow. Sheet effects are anchored to the sheet, never the image; rarity color is a clean vertical gradient (no radial blobs, no glow box behind the art — the art gets a drop-shadow glow only).
-- R60. Per-ITEM display options (owner: on the item, not world settings), all optional with today's look as default, set in the item configuration (M2b): rarity word in subtitle, flavor quote, weight in footer, weight unit (lb/kg), actor level on an unmet requirement, rarity tint strength (subtle/normal/strong), main dice line (first/none/a chosen entry), roll-mode note (full sentence/short tag/hidden), GM tags on lines.
+- R60. Per-ITEM display options (world default + per-item override since ADR 0015), all optional with today's look as default, set in the item configuration (M2b): rarity word in subtitle, flavor quote, weight in footer, weight unit (lb/kg), actor level on an unmet requirement, rarity tint strength (subtle/normal/strong), main dice line (first/none/a chosen entry), roll-mode note (full sentence/short tag/hidden), GM tags on lines.
 - R61. Per-LINE options for bonuses and ★ effects: locked value shown or masked ("?") for players; hidden style placeholder or invisible; custom placeholder wording; condition text automatic, hidden, or custom.

@@ -58,7 +58,20 @@ R40. Sidebar edit dock: Cancel (discard), Add folder, Hidden buttons, Snap to gr
 R41. Sidebar buttons have two states, Hidden and Removed. Hide scope: only me, all players, specific players (checklist). The hidden-buttons drawer opens by right-clicking empty sidebar space; restore by click or drag; GM-hidden entries show "Hidden by the GM".
 R42. Sidebar reorder also works with the keyboard (ArrowUp / ArrowDown); pointer drag starts on a 170 ms press.
 R43. Sidebar folders: icon from a Font Awesome class (live preview) or an image; name up to 36 characters; up to 32 folders.
-R44. Actor drag onto the canvas: D6 (proposed: footprint plus a distance label "N ft"; Shift disables snapping).
+R44. Actor drag onto the canvas: D6 (decided 2026-11-08: footprint plus a distance label "N ft"; Shift disables snapping).
+
+### Legacy gap additions, second pass (2026-11-08, docs/legacy-audit/GAPS-2-2026-11-08.md)
+R45. The Main folder's contents show in every tab beside that tab's own folders. A new tab is created at once with the next free number, no form.
+R46. Creating an actor (or item) from a folder places it in that folder.
+R47. Image library: search, favourites and in-use filters stay inside the current folder and subfolders; double-click picks once; Use is disabled until something is selected; hover preview; broken thumbnails marked; preview shows name, path and "used by".
+R48. Image library resilience: a folder that cannot open keeps the previous one with a message; a failed source switch reverts; closing cancels the scan; late replies never reopen the window. Refresh recomputes "in use"; listings page in 180s; search keeps focus, caret and scroll.
+R49. Ground items count as "in use" only for GMs, so players cannot learn of hidden items from "used by".
+R50. Favourites per source, folders and images separately (400 each), per browser (decision E7). Callers can set title, extension filter and allow-clear.
+R51. Built-in SVG set: Body, Token, Weapon, Shield, Helmet, Chest, Pants, Boots, Gloves, Belt, Mask, Cape, Ring, Necklace, Misc, Potion, Scroll, Backpack, Gold; unknown slot types use Misc. These are V2's own original artwork with a stated licence.
+R52. Image picker: an empty path leaves the image unchanged; an explicit Clear button removes it (decision E4). External URLs stay rejected (decision E6, R18).
+R53. Clicking a sidebar folder button opens the Foundry sidebar if it is collapsed.
+R54. Notifications: headings Notice / Saved / Warning / Error with icons; empty messages dropped; each call may override duration and position; open toasts move when placement changes; on narrow screens the stack is full-width at the top; an invalid duration falls back to 5 s.
+R55. Scopes (decision E7): directory active tab per browser; "open folders as panels" world default with per-user override.
 
 ## Invariants (become tests)
 I1. After any sequence of move, folder delete, tab delete and batch edit, the set of document ids is unchanged except for explicit deletes, and each document has exactly one folder.
