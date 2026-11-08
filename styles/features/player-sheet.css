@@ -1,6 +1,8 @@
 /* Player sheet (M3) — approved design: design/m3/project/Main.dc.html, Stats.dc.html, Rolls.dc.html */
 @layer bxf.features {
   .bxf-player-sheet .window-content { padding: 0; display: flex; flex-direction: column; background: var(--bxf-surface-0); position: relative; }
+  /* Each template part has one root (ApplicationV2 rule); the wrapper must not affect layout. */
+  .bxf .bxf-ps__part { display: contents; }
   .bxf .bxf-cap { font: 600 12px/1 var(--bxf-font-display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bxf-ink-muted); }
 
   /* Header */

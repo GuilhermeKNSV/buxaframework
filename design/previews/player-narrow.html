@@ -3,7 +3,8 @@
 <link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
 <body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-player-sheet themed theme-dark" style="position:relative;width:640px;height:720px;display:flex;flex-direction:column">
 <header class="window-header"><h1 class="window-title">Aria Vel</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
-<section class="window-content"><header class="bxf-ps__head">
+<section class="window-content"><div class="bxf-ps__part">
+<header class="bxf-ps__head">
   <button type="button" class="bxf-ps__portrait" data-action="bxfPortrait" aria-label="Change portrait"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt=""></button>
   <div class="bxf-ps__fields">
     <label class="bxf-ps__field is-name" style="grid-column: span 6">
@@ -49,6 +50,8 @@
   <button type="button" class="bxf-tab" role="tab" data-bxf-tab="stats">Stats</button>
   <button type="button" class="bxf-tab" role="tab" data-bxf-tab="inventory">Inventory</button>
 </nav>
+</div>
+<div class="bxf-ps__part">
 <section class="bxf-tab-panel bxf-ps__panel" data-bxf-tab-group="sheet" data-bxf-tab="basic">
   <div class="bxf-ps__resources">
     <div class="bxf-ps__res" style="--res: #b84d5b">
@@ -217,6 +220,8 @@
     </li>
   </ol>
 </section>
+</div>
+<div class="bxf-ps__part">
 <section class="bxf-tab-panel bxf-ps__panel" data-bxf-tab-group="sheet" data-bxf-tab="stats">
   <div class="bxf-ps__stats">
     <section class="bxf-ps__box">
@@ -290,6 +295,7 @@
 <section class="bxf-tab-panel bxf-ps__panel" data-bxf-tab-group="sheet" data-bxf-tab="inventory">
   <p class="bxf-ps__empty">The inventory arrives in milestone M4.</p>
 </section>
+</div>
 </section></div>
 <script>/**
  * Remembers the active tab per window key and group for the session, so a re-render or a

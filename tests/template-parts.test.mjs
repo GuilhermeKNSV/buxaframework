@@ -1,0 +1,20 @@
+// @vitest-environment happy-dom
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import Handlebars from "handlebars";
+
+// ApplicationV2 rule: every template PART must render exactly one root element
+// (Foundry throws "Template part ... must render a single HTML element").
+const PARTS = ["actor/header.hbs", "actor/basic.hbs", "actor/stats.hbs", "progression-settings.hbs", "item-sheet.hbs", "item-config.hbs", "item-config-preview.hbs"];
+const hb = Handlebars.create();
+for (const name of ["localize", "or", "and", "eq", "not"]) hb.registerHelper(name, () => "");
+
+describe("template parts", () => {
+  it.each(PARTS)("%s renders a single root element", (name) => {
+    const html = hb.compile(readFileSync(resolve("templates", name), "utf8"))({});
+    const box = document.createElement("div");
+    box.innerHTML = html.trim();
+    expect(box.children.length).toBe(1);
+  });
+});
