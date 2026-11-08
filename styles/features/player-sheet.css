@@ -188,6 +188,10 @@
   .bxf .bxf-pop__opt--advantage b { color: var(--bxf-valid); }
   .bxf .bxf-pop__opt--disadvantage b { color: var(--bxf-penalty); }
 
+  .bxf .bxf-pop__stepper { display: flex; align-items: center; gap: 6px; }
+  .bxf .window-content .bxf-pop__stepper .bxf-pop__amount { width: 70px; text-align: center; }
+  .bxf .bxf-pop__opt.is-danger b { color: var(--bxf-penalty); }
+
   /* Dialog content (level down, rebirth) */
   .bxf .bxf-dlg { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
   .bxf .bxf-dlg p { margin: 0; }

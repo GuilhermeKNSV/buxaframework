@@ -12,7 +12,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Buxa player sheet (M3). Thin: every rule lives in the progression service / core; this class
  * turns clicks into service calls and renders. deps: { progression, uiState, env }.
  */
-export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, env }) {
+export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, env }) {
   const { HandlebarsApplicationMixin, DialogV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -28,13 +28,15 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         bxfLevelUp: BuxaActorSheet.#levelUp, bxfLevelDown: BuxaActorSheet.#levelDown, bxfRebirth: BuxaActorSheet.#rebirth,
         bxfRollMenu: BuxaActorSheet.#rollMenu, bxfBreakdown: BuxaActorSheet.#breakdown,
         bxfToggle: BuxaActorSheet.#toggle, bxfTrack: BuxaActorSheet.#track, bxfPortrait: BuxaActorSheet.#portrait,
-        bxfLink: BuxaActorSheet.#link, bxfAward: BuxaActorSheet.#award
+        bxfLink: BuxaActorSheet.#link, bxfAward: BuxaActorSheet.#award,
+        bxfInvSort: function (_e, el) { return invTab?.sort(this, el); }
       }
     };
     static PARTS = {
       header: { template: `${T}/header.hbs` },
       basic: { template: `${T}/basic.hbs` },
-      stats: { template: `${T}/stats.hbs` }
+      stats: { template: `${T}/stats.hbs` },
+      inventory: { template: `${T}/inventory.hbs` }
     };
 
     #last = null;
@@ -55,7 +57,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
           isOwner: actor.isOwner,
           localize: L,
           format: F
-        })
+        }),
+        inv: invTab?.context(actor)
       };
     }
 
@@ -63,6 +66,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       await super._onFirstRender(context, options);
       this.bxfScope.listen(this.element, "change", (e) => this.#onChange(e));
       this.#wireDrag(this.element, this.bxfScope);
+      invTab?.wire(this);
     }
 
     async _onRender(context, options) {

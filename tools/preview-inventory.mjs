@@ -1,0 +1,89 @@
+// Preview + layout check of the Inventory tab (Complex and Simple), plus a real driven drag with the physics ghost.
+// Usage: node tools/preview-inventory.mjs → design/previews/inventory-*.png. Exit 1 on layout problems or a failed drag.
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import Handlebars from "handlebars";
+import { chromium } from "playwright";
+import { defaultInventoryConfig, readBoard, emptyPlacements } from "../src/core/inventory/board.mjs";
+import { buildInventoryContext } from "../src/ui/sheets/inventory-context.mjs";
+import { foundryHead, foundryWindow, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
+const localize = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
+const format = (key, data) => localize(key).replace(/\{(\w+)\}/g, (_, k) => data[k]);
+Handlebars.registerHelper("localize", localize);
+const icon = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/${p}`).href;
+
+const items = [
+  { id: "sword", name: "Longsword", img: icon("weapons/swords/sword-guard-blue.webp"), quantity: 1, rarity: "rare", shape: [[0, 0], [0, 1], [0, 2]] },
+  { id: "shield", name: "Tower Shield", img: icon("equipment/shield/heater-steel-worn.webp"), quantity: 1, rarity: "epic", shape: [[0, 0], [1, 0], [0, 1], [1, 1]] },
+  { id: "pot", name: "Healing Potion", img: icon("consumables/potions/bottle-round-corked-red.webp"), quantity: 3, rarity: "uncommon", stackKey: "pot1", maxStack: 10 },
+  { id: "gem", name: "Sunstone", img: icon("commodities/gems/gem-amber-insect-orange.webp"), quantity: 1, rarity: "legendary" },
+  { id: "bow", name: "Hunting Bow", img: icon("weapons/bows/longbow-recurve.webp"), quantity: 1, rarity: "common", shape: [[0, 0], [0, 1], [0, 2], [1, 2]] },
+  { id: "arrows", name: "Arrows", img: icon("weapons/ammunition/arrow-broadhead-glowing-orange.webp"), quantity: 24, rarity: "common", stackKey: "arr1", maxStack: 50 },
+  { id: "ring", name: "Ring of Mist", img: icon("equipment/finger/ring-ball-gold.webp"), quantity: 1, rarity: "rare" },
+  { id: "new", name: "Strange Key", img: icon("sundries/misc/key-brass.webp"), quantity: 1, rarity: "common" }
+];
+const cells = { sword: { x: 0, y: 0, rot: 0 }, shield: { x: 1, y: 0, rot: 0 }, pot: { x: 3, y: 0, rot: 0 }, gem: { x: 4, y: 0, rot: 0 }, bow: { x: 5, y: 0, rot: 0 }, arrows: { x: 0, y: 3, rot: 0 }, ring: { x: 1, y: 2, rot: 0 } };
+const slots = { sword: 0, shield: 1, pot: 2, gem: 3, bow: 4, arrows: 5, ring: 6 };
+const views = {
+  complex: buildInventoryContext(readBoard({ ...defaultInventoryConfig(), mode: "complex", columns: 10, rows: 5, weight: { enabled: true, capacity: 100 } }, items.map((i) => ({ ...i, weight: 2 })), { ...emptyPlacements(), cells }), { editable: true, localize, format }),
+  simple: buildInventoryContext(readBoard({ ...defaultInventoryConfig(), slots: 30 }, items, { ...emptyPlacements(), slots }), { editable: true, localize, format })
+};
+const tpl = Handlebars.compile(readFileSync(`${root}templates/actor/inventory.hbs`, "utf8"));
+const strip = (f) => readFileSync(`${root}${f}`, "utf8").replace(/^import .*$/gm, "").replace(/^export \{[^}]*\};?$/gm, "").replace(/^export /gm, "");
+const dragCode = strip("src/core/inventory/geometry.mjs") + "\nconst cellKey = (x, y) => `${x},${y}`;\n" + strip("src/ui/base/item-drag.mjs");
+
+mkdirSync(`${root}design/previews`, { recursive: true });
+const browser = await chromium.launch();
+let failures = 0;
+for (const mode of ["complex", "simple"]) {
+  for (const [label, width, height] of [["", 860, 620], ["-narrow", 640, 700]]) {
+    const body = `<section class="bxf-tab-panel bxf-ps__panel is-active" style="display:flex">${tpl({ inv: views[mode] }).replace(/<div class="bxf-ps__part">|<\/div>\s*$/g, "")}</section>`;
+    const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
+<body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-player-sheet", title: "Aria Vel", body: tpl({ inv: views[mode] }), width, height })}
+<script>document.querySelector('[data-bxf-tab="inventory"]').classList.add('is-active');</script></body></html>`;
+    void body;
+    const file = `${root}design/previews/inventory-${mode}${label}.html`;
+    writeFileSync(file, html);
+    const page = await browser.newPage({ viewport: { width: width + 40, height: height + 40 } });
+    await page.goto(pathToFileURL(file).href);
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${root}design/previews/inventory-${mode}${label}.png` });
+    const problems = await lintLayout(page, ".window-content");
+    failures += problems.length;
+    console.log(`${mode}${label || " (default)"}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);
+    for (const p of problems) console.log(`   - ${p}`);
+    if (mode === "complex" && !label) {
+      await page.addScriptTag({ content: `${dragCode}
+        window.dropped = null;
+        const scope = { listen: (t, type, fn, o) => t.addEventListener(type, fn, o) };
+        makeItemDrag(document.querySelector('.application'), { scope,
+          modelOf: (id) => ({ shape: JSON.parse(document.querySelector('[data-item-id="'+id+'"]').dataset.shape), rot: 0, stackKey: document.querySelector('[data-item-id="'+id+'"]').dataset.stack || null }),
+          check: (id, t) => (t.x >= 6 && t.y >= 1 ? { ok: true } : { ok: false, reason: 'occupied' }),
+          explain: () => 'Something is already there',
+          onDrop: async (d) => { window.dropped = d; return true; }, onDropOutside: async () => false, onOpen() {}, onMenu() {} });` });
+      const box = await page.locator('[data-item-id="shield"]').boundingBox();
+      const x0 = box.x + 20, y0 = box.y + 20;
+      await page.mouse.move(x0, y0);
+      await page.mouse.down();
+      for (let i = 1; i <= 24; i++) await page.mouse.move(x0 + i * 14, y0 + i * 4);
+      await page.waitForTimeout(60);
+      await page.screenshot({ path: `${root}design/previews/inventory-drag-mid.png` });
+      await page.keyboard.press("r");
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: `${root}design/previews/inventory-drag-rotated.png` });
+      await page.mouse.up();
+      await page.waitForTimeout(700);
+      const dropped = await page.evaluate(() => window.dropped);
+      const left = await page.evaluate(() => document.querySelectorAll(".bxf-inv-ghost").length);
+      console.log("drop:", JSON.stringify(dropped), "ghosts left:", left);
+      if (!dropped?.target || dropped.target.rot !== 90 || left) { failures += 1; console.log("   - drag check failed"); }
+    }
+    await page.close();
+  }
+}
+await browser.close();
+console.log(failures ? `Inventory check: ${failures} problem(s). Browser preview with Foundry CSS, not Foundry itself.` : "Inventory check passed. Browser preview with Foundry CSS, not Foundry itself.");
+process.exit(failures ? 1 : 0);

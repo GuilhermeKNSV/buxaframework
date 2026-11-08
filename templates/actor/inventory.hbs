@@ -1,0 +1,40 @@
+<div class="bxf-ps__part">
+<section class="bxf-tab-panel bxf-ps__panel" data-bxf-tab-group="sheet" data-bxf-tab="inventory">
+  <div class="bxf-inv__head">
+    <span class="bxf-cap">{{localize "BUXA.Sheet.Inventory"}}</span>
+    <span class="bxf-inv__count">{{inv.usedText}}</span>
+    {{#if inv.weight}}<span class="bxf-inv__count{{#if inv.weight.over}} is-over{{/if}}">{{localize "BUXA.Inv.Weight"}} <b>{{inv.weight.text}}</b></span>{{/if}}
+    {{#if inv.editable}}<button type="button" class="bxf-btn" data-action="bxfInvSort">{{localize "BUXA.Inv.Sort"}} ▾</button>{{/if}}
+  </div>
+  <div class="bxf-inv__body">
+    <div class="bxf-inv__grid{{#unless inv.complex}} is-simple{{/unless}}" data-bxf-grid data-mode="{{#if inv.complex}}complex{{else}}simple{{/if}}" data-cell="{{inv.cell}}"
+      style="width: {{inv.gridWidth}}px; height: {{#if inv.complex}}{{inv.gridHeight}}{{else}}{{inv.gridHeightSimple}}{{/if}}px; --cell: {{inv.cell}}px">
+      {{#each inv.slotCells}}<span class="bxf-inv__slot" style="left: {{left}}px; top: {{top}}px"></span>{{/each}}
+      <div class="bxf-inv__foot" data-bxf-foot hidden></div>
+      {{#each inv.items}}
+      <div class="bxf-inv__item{{#if cells}} is-shaped{{/if}}" data-item-id="{{id}}" data-shape="{{shape}}" data-rot="{{rot}}" data-stack="{{stackKey}}"
+        style="left: {{left}}px; top: {{top}}px; width: {{width}}px; height: {{height}}px; --c: {{color}}" aria-label="{{name}}" role="button" tabindex="0">
+        {{#if cells}}{{#each cells}}<i class="bxf-inv__cellbg" style="left: {{left}}px; top: {{top}}px"></i>{{/each}}{{/if}}
+        <img src="{{img}}" alt="" draggable="false" style="--rot: {{rot}}deg; width: {{imgW}}px; height: {{imgH}}px">
+        {{#if qty}}<span class="bxf-inv__qty">{{qty}}</span>{{/if}}
+      </div>
+      {{/each}}
+    </div>
+    {{#if inv.overflow.length}}
+    <aside class="bxf-inv__tray" data-bxf-tray>
+      <span class="bxf-cap">{{localize "BUXA.Inv.NeedsPlace"}} · {{inv.overflow.length}}</span>
+      <div class="bxf-inv__trayrow">
+        {{#each inv.overflow}}
+        <div class="bxf-inv__item is-tray" data-item-id="{{id}}" data-shape="{{shape}}" data-rot="0" data-stack="{{stackKey}}" style="--c: {{color}}" aria-label="{{name}} · {{reason}}" role="button" tabindex="0">
+          <img src="{{img}}" alt="" draggable="false">
+          {{#if qty}}<span class="bxf-inv__qty">{{qty}}</span>{{/if}}
+        </div>
+        {{/each}}
+      </div>
+      <span class="bxf-inv__hint">{{localize "BUXA.Inv.TrayHint"}}</span>
+    </aside>
+    {{/if}}
+  </div>
+  <p class="bxf-inv__hint">{{localize "BUXA.Inv.Hint"}}</p>
+</section>
+</div>

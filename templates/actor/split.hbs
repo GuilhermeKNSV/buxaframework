@@ -1,0 +1,11 @@
+<form class="bxf-pop__form" autocomplete="off">
+  <header class="bxf-pop__head">{{title}}</header>
+  <div class="bxf-pop__stepper">
+    <button type="button" class="bxf-btn bxf-btn--icon" data-pop="step" data-step="-1" aria-label="−1">−</button>
+    <input class="bxf-pop__amount" name="amount" type="number" min="1" max="{{max}}" step="1" value="{{half}}" required>
+    <button type="button" class="bxf-btn bxf-btn--icon" data-pop="step" data-step="1" aria-label="+1">+</button>
+    <span class="bxf-pop__hint">{{of}}</span>
+  </div>
+  <p class="bxf-pop__hint">{{localize "BUXA.Inv.SplitHint"}}</p>
+  <footer class="bxf-pop__foot"><button type="button" class="bxf-btn" data-pop="cancel">{{localize "BUXA.Common.Cancel"}}</button><button type="submit" class="bxf-btn bxf-btn--primary">{{localize "BUXA.Inv.Split"}}</button></footer>
+</form>

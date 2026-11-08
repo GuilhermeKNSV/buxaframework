@@ -36,6 +36,7 @@ zero-width boxes). This check exists so those never reach the owner again.
 - Player Sheet settings (9 sections): `node tools/preview-settings.mjs`
 - Scene effects (level-up, rebirth frames): `node tools/preview-fx.mjs`
 - Drag-to-reorder (drives a real drag): `node tools/preview-sort.mjs` (exit 1 if the order is wrong)
+- Inventory tab (Complex + Simple, driven drag with rotate): `node tools/preview-inventory.mjs`
 - Then: `npm test` and `npm run check`
 
 ## New UI surface?

@@ -607,6 +607,65 @@
     "Fx": {
       "Level": "Level",
       "Rebirth": "Rebirth"
+    },
+    "Inv": {
+      "Cells": "{used} / {total} cells",
+      "Slots": "{used} / {total} slots",
+      "Weight": "Weight",
+      "Sort": "Sort",
+      "NeedsPlace": "Needs a place",
+      "TrayHint": "New or received items that did not fit wait here. Drag them onto the grid; nothing is moved for you.",
+      "Hint": "Double-click opens the item · right-click for actions · drag to the scene to drop it",
+      "Overflow": {
+        "new": "not placed yet",
+        "outside": "no longer fits the grid",
+        "overlap": "its place is taken"
+      },
+      "Why": {
+        "occupied": "Something is already there",
+        "outside": "Does not fit there",
+        "bad-rotation": "Cannot turn that way",
+        "not-stackable": "These do not stack",
+        "stack-full": "That stack is full",
+        "no-room": "No room in the inventory",
+        "too-few": "Needs at least 2 to split",
+        "bad-amount": "Pick an amount in range",
+        "missing": "That item is gone",
+        "write-failed": "Could not save. Try again.",
+        "busy": "Someone else changed this at the same time. Try again.",
+        "no-gm": "A GM must be online for that",
+        "too-far": "Too far from your token",
+        "no-token": "Your character has no token on this scene",
+        "not-allowed": "You are not allowed to do that"
+      },
+      "Menu": {
+        "Use": "Use",
+        "Split": "Split stack…",
+        "Drop": "Drop on the scene…",
+        "Open": "Open sheet",
+        "Delete": "Delete…",
+        "SplitDetail": "{n} in this stack",
+        "DropDetail": "Near your token",
+        "OpenDetail": "Same as double-click",
+        "DeleteDetail": "Asks first",
+        "UseDetail": "Use or roll it"
+      },
+      "SortBy": {
+        "name": "By name",
+        "quantity": "By quantity",
+        "rarity": "By rarity"
+      },
+      "SplitTitle": "{name} · split",
+      "SplitOf": "of {n}",
+      "SplitHint": "The new stack goes to the first free place.",
+      "Split": "Split",
+      "DropTitle": "How many to drop?",
+      "Available": "Available {n}",
+      "DropKeys": "Enter drops · Esc cancels",
+      "Drop": "Drop",
+      "DeleteTitle": "Delete {name}?",
+      "DeleteText": "This removes the item from the character. It cannot be undone.",
+      "Delete": "Delete"
     }
   }
 }

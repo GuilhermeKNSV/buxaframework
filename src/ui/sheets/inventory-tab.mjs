@@ -1,0 +1,128 @@
+import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
+import { readItemRules } from "../../core/items/rules.mjs";
+import { footprint, cellsFree, normalizeShape } from "../../core/inventory/geometry.mjs";
+import { slotFree } from "../../core/inventory/board.mjs";
+import { canStack } from "../../core/inventory/plans.mjs";
+import { buildInventoryContext } from "./inventory-context.mjs";
+import { makeItemDrag } from "../base/item-drag.mjs";
+import { openPopover } from "../base/popover.mjs";
+
+const T = `${TEMPLATE_ROOT}/actor`;
+
+/**
+ * Inventory tab behaviour for the player sheet (spec inventory; design m4). Keeps actor-sheet.mjs small.
+ * deps: { inventory, itemUse, env, outside: { scene?, directory?, sheet? } (each (sheet, drop) → Promise<boolean>) }
+ */
+export function createInventoryTab({ inventory, itemUse, env, outside = {} }) {
+  const L = (k) => env.game.i18n.localize(k);
+  const F = (k, d) => env.game.i18n.format(k, d);
+  const render = (path, data) => env.foundry.applications.handlebars.renderTemplate(`${T}/${path}.hbs`, data);
+  const warn = (reason) => reason && env.ui.notifications.warn(L(`BUXA.Inv.Why.${reason}`));
+
+  function context(actor) {
+    return buildInventoryContext(inventory.board(actor), { editable: actor.isOwner, localize: L, format: F });
+  }
+
+  /** The same verdict the drop uses (R7): legal footprint, or swap in Simple mode. */
+  function check(actor, id, target) {
+    const board = inventory.board(actor);
+    const item = inventory.itemsOf(actor).find((i) => i.id === id);
+    if (!item) return { ok: false, reason: "missing" };
+    if (board.mode === "complex") return cellsFree(board, footprint(normalizeShape(item.shape), target), id);
+    if (!(target.slot >= 0 && target.slot < board.slots)) return { ok: false, reason: "outside" };
+    const placed = board.placed.some((p) => p.id === id);
+    return placed || slotFree(board, target.slot, id) ? { ok: true } : { ok: false, reason: "occupied" };
+  }
+
+  function wire(sheet) {
+    makeItemDrag(sheet.element, {
+      scope: sheet.bxfScope,
+      canDrag: () => sheet.actor.isOwner,
+      modelOf: (id) => {
+        const it = inventory.board(sheet.actor).placed.find((p) => p.id === id) ?? inventory.itemsOf(sheet.actor).find((i) => i.id === id);
+        return { shape: normalizeShape(it?.shape), rot: it?.rot ?? 0, stackKey: it?.stackKey ?? null };
+      },
+      check: (id, target) => check(sheet.actor, id, target),
+      explain: (reason) => L(`BUXA.Inv.Why.${reason}`),
+      onDrop: async ({ id, target, mergeInto }) => {
+        const res = mergeInto ? await inventory.merge(sheet.actor, id, mergeInto) : await inventory.move(sheet.actor, id, target);
+        if (!res.ok) warn(res.reason);
+        return res.ok;
+      },
+      onDropOutside: async (drop) => {
+        const board = env.document.getElementById("board");
+        const where = drop.target?.closest?.("#items, .directory.items-sidebar, [data-tab='items']") ? "directory"
+          : drop.target?.closest?.(".bxf-player-sheet") ? "sheet"
+          : (drop.target === board || board?.contains(drop.target)) ? "scene" : null;
+        if (!where || !outside[where]) return false;
+        return outside[where](sheet, drop);
+      },
+      onOpen: (id) => sheet.actor.items.get(id)?.sheet?.render({ force: true }),
+      onMenu: (id, el) => menu(sheet, id, el)
+    });
+  }
+
+  async function menu(sheet, id, el) {
+    const actor = sheet.actor;
+    const doc = actor.items.get(id);
+    const model = inventory.itemsOf(actor).find((i) => i.id === id);
+    if (!doc || !model) return;
+    const rules = readItemRules(doc._source.flags?.[MODULE_ID]?.item);
+    const entries = [
+      rules && (rules.dice.length || rules.uses) ? { key: "use", label: L("BUXA.Inv.Menu.Use"), detail: L("BUXA.Inv.Menu.UseDetail") } : null,
+      model.quantity >= 2 && actor.isOwner ? { key: "split", label: L("BUXA.Inv.Menu.Split"), detail: F("BUXA.Inv.Menu.SplitDetail", { n: model.quantity }) } : null,
+      outside.quickDrop && actor.isOwner ? { key: "drop", label: L("BUXA.Inv.Menu.Drop"), detail: L("BUXA.Inv.Menu.DropDetail") } : null,
+      { key: "open", label: L("BUXA.Inv.Menu.Open"), detail: L("BUXA.Inv.Menu.OpenDetail") },
+      actor.isOwner ? { key: "delete", label: L("BUXA.Inv.Menu.Delete"), detail: L("BUXA.Inv.Menu.DeleteDetail"), danger: true } : null
+    ].filter(Boolean);
+    openPopover(sheet.element, el, await render("inv-menu", { entries }), {
+      scope: sheet.bxfScope, className: "bxf-pop--menu",
+      onClick: async (b, close) => {
+        close();
+        const key = b.dataset.pop;
+        if (key === "open") doc.sheet?.render({ force: true });
+        if (key === "use" && rules) warn((await itemUse.use(doc, rules)).reason);
+        if (key === "split") split(sheet, id, el, model);
+        if (key === "drop") outside.quickDrop(sheet, { id });
+        if (key === "delete") remove(sheet, doc);
+      }
+    });
+  }
+
+  async function split(sheet, id, el, model) {
+    const html = await render("split", { title: F("BUXA.Inv.SplitTitle", { name: model.name }), half: Math.floor(model.quantity / 2), max: model.quantity - 1, of: F("BUXA.Inv.SplitOf", { n: model.quantity }) });
+    openPopover(sheet.element, el, html, {
+      scope: sheet.bxfScope, className: "bxf-pop--split",
+      onClick: (b, close) => {
+        const input = b.closest(".bxf-pop").querySelector("input[name=amount]");
+        if (b.dataset.pop === "cancel") return close();
+        const step = Number(b.dataset.step || 0);
+        if (step) input.value = String(Math.max(1, Math.min(model.quantity - 1, Number(input.value) + step)));
+      },
+      onSubmit: async (form, close) => {
+        const res = await inventory.split(sheet.actor, id, Number(form.amount.value));
+        if (res.ok) close();
+        else warn(res.reason);
+      }
+    });
+  }
+
+  async function remove(sheet, doc) {
+    const ok = await env.foundry.applications.api.DialogV2.confirm({
+      window: { title: F("BUXA.Inv.DeleteTitle", { name: doc.name }) }, classes: ["bxf", "bxf-dialog"],
+      content: `<p>${L("BUXA.Inv.DeleteText")}</p>`,
+      yes: { label: L("BUXA.Inv.Delete"), icon: "" }, no: { label: L("BUXA.Common.Cancel"), icon: "" }
+    });
+    if (ok) await sheet.actor.deleteEmbeddedDocuments("Item", [doc.id]);
+  }
+
+  async function sort(sheet, el) {
+    const entries = ["name", "quantity", "rarity"].map((k) => ({ key: k, label: L(`BUXA.Inv.SortBy.${k}`), detail: "" }));
+    openPopover(sheet.element, el, await render("inv-menu", { entries }), {
+      scope: sheet.bxfScope, className: "bxf-pop--menu",
+      onClick: async (b, close) => { close(); const r = await inventory.autoPack(sheet.actor, b.dataset.pop); if (!r.ok) warn(r.reason); }
+    });
+  }
+
+  return { context, wire, sort, check, canStack };
+}

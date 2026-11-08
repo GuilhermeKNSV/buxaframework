@@ -1,0 +1,62 @@
+/* Inventory tab (M4) — approved design: design/m4/project/Main.dc.html, Simple.dc.html */
+@layer bxf.features {
+  .bxf .bxf-inv__head { display: flex; align-items: center; gap: 14px; }
+  .bxf .bxf-inv__head > .bxf-cap { flex: 1; }
+  .bxf .bxf-inv__count { font: 600 13px/1 var(--bxf-font-sans); color: var(--bxf-ink-muted); }
+  .bxf .bxf-inv__count b { font: 700 16px/1 var(--bxf-font-display); color: var(--bxf-text-strong); }
+  .bxf .bxf-inv__count.is-over b { color: var(--bxf-penalty); }
+  .bxf .bxf-inv__body { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  .bxf .bxf-inv__grid {
+    position: relative; flex: none; box-sizing: content-box;
+    background-color: var(--bxf-surface-0);
+    background-image: linear-gradient(var(--bxf-line) 1px, transparent 1px), linear-gradient(90deg, var(--bxf-line) 1px, transparent 1px);
+    background-size: var(--cell) var(--cell);
+    border: 1px solid var(--bxf-line-strong);
+  }
+  .bxf .bxf-inv__grid.is-simple { background-image: none; background-color: transparent; border: none; }
+  .bxf .bxf-inv__slot { position: absolute; width: calc(var(--cell) - 6px); height: calc(var(--cell) - 6px); margin: 3px; box-sizing: border-box; background: var(--bxf-surface-0); border: 1px solid var(--bxf-line); }
+  .bxf .bxf-inv__item {
+    position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; user-select: none;
+    border: 1px solid var(--c);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 22%, transparent), color-mix(in srgb, var(--c) 6%, transparent) 70%);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+    transition: box-shadow 0.12s, filter 0.12s;
+  }
+  .bxf .bxf-inv__grid.is-simple .bxf-inv__item { width: calc(var(--cell) - 6px); height: calc(var(--cell) - 6px); margin: 3px; }
+  .bxf .bxf-inv__item:hover { filter: brightness(1.15); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 0 12px color-mix(in srgb, var(--c) 35%, transparent); }
+  .bxf .bxf-inv__item:focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: 2px; }
+  .bxf .bxf-inv__item.is-shaped { border: none; background: none; box-shadow: none; }
+  .bxf .bxf-inv__cellbg {
+    position: absolute; width: var(--cell); height: var(--cell); box-sizing: border-box; border: 1px solid var(--c);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 22%, transparent), color-mix(in srgb, var(--c) 6%, transparent) 70%);
+  }
+  .bxf .bxf-inv__item img { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: var(--rot, 0deg); object-fit: contain; border: none; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
+  .bxf .bxf-inv__qty { position: absolute; right: 3px; bottom: 2px; font: 700 12px/1 var(--bxf-font-display); color: var(--bxf-text-strong); text-shadow: 0 1px 2px black, 0 0 3px black; pointer-events: none; }
+  .bxf .bxf-inv__item.is-lifted { opacity: 0.25; filter: grayscale(0.6); }
+  .bxf .bxf-inv__item.is-merge { filter: brightness(1.3); box-shadow: 0 0 0 2px var(--bxf-valid), 0 0 18px color-mix(in srgb, var(--bxf-valid) 60%, transparent); }
+  .bxf .bxf-inv__foot { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  .bxf .bxf-inv__foot i { position: absolute; width: var(--cell); height: var(--cell); box-sizing: border-box; }
+  .bxf .bxf-inv__foot.is-ok i { border: 2px solid var(--bxf-valid); background: color-mix(in srgb, var(--bxf-valid) 16%, transparent); }
+  .bxf .bxf-inv__foot.is-bad i { border: 2px solid var(--bxf-penalty); background: color-mix(in srgb, var(--bxf-penalty) 16%, transparent); }
+  .bxf .bxf-inv__foot b { position: absolute; white-space: nowrap; padding: 2px 6px; background: rgba(5, 7, 12, 0.85); font: 600 11px/1.4 var(--bxf-font-sans); color: var(--bxf-penalty); }
+  .bxf .bxf-inv__tray { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--bxf-surface-1); border: 1px dashed var(--bxf-line-strong); }
+  .bxf .bxf-inv__trayrow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bxf .bxf-inv__item.is-tray { position: relative; width: var(--cell, 52px); height: var(--cell, 52px); }
+  .bxf .bxf-inv__item.is-tray img { width: 42px; height: 42px; }
+  .bxf .bxf-inv__hint { margin: 0; font-size: 12px; color: var(--bxf-ink-muted); }
+  .bxf.bxf-dragging .bxf-inv__item:not(.is-lifted) { cursor: grabbing; }
+
+  /* The drag ghost lives on document.body (so it can leave the window for the scene). */
+  .bxf.bxf-inv-ghost {
+    position: fixed; left: 0; top: 0; z-index: 10000; pointer-events: none; box-sizing: border-box; will-change: transform;
+    border: 1px solid var(--c);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 28%, var(--bxf-surface-1)), color-mix(in srgb, var(--c) 10%, var(--bxf-surface-0)) 70%);
+    box-shadow: 0 16px 30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 18px color-mix(in srgb, var(--c) 45%, transparent);
+    transition: opacity 0.12s, filter 0.12s;
+  }
+  .bxf.bxf-inv-ghost img { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: var(--rot, 0deg); object-fit: contain; border: none; }
+  .bxf.bxf-inv-ghost .bxf-inv__cellbg { position: absolute; width: 52px; height: 52px; box-sizing: border-box; border: 1px solid var(--c); }
+  .bxf.bxf-inv-ghost .bxf-inv__qty { position: absolute; right: 3px; bottom: 2px; font: 700 12px/1 var(--bxf-font-display); color: white; text-shadow: 0 1px 2px black; }
+  .bxf.bxf-inv-ghost.is-faded { opacity: 0.3; }
+  .bxf.bxf-inv-ghost.is-bad { filter: saturate(0.4) brightness(0.8); }
+}
