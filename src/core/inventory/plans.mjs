@@ -4,7 +4,7 @@
  */
 import { deepClone } from "../deep.mjs";
 import { RARITIES } from "../rarity.mjs";
-import { ROTATIONS, footprint, cellsFree, rotateShape, sizeOf } from "./geometry.mjs";
+import { ROTATIONS, footprint, cellsFree, rotateShape, sizeOf, normalizeShape } from "./geometry.mjs";
 import { slotFree } from "./board.mjs";
 
 const clonePl = (p) => ({ ...deepClone(p), cells: { ...p.cells }, slots: { ...p.slots } });
@@ -13,6 +13,7 @@ const placedOf = (board, id) => board.placed.find((p) => p.id === id) ?? null;
 /** Move an item to a cell position (Complex) or slot (Simple). Simple swaps with an occupant (R10). */
 export function planMove(board, placements, item, target) {
   const out = clonePl(placements);
+  item = { ...item, shape: normalizeShape(item.shape) };
   if (board.mode === "complex") {
     if (!ROTATIONS.includes(target.rot ?? 0)) return { ok: false, reason: "bad-rotation" };
     const cells = footprint(item.shape, target);
@@ -60,6 +61,7 @@ const rotationsFrom = (rot) => [rot, ...ROTATIONS.filter((r) => r !== rot)];
  * when no preference is given (R20). Null when nothing fits.
  */
 export function findSpot(board, item, { prefer = null, rot = 0 } = {}) {
+  item = { ...item, shape: normalizeShape(item.shape) };
   if (board.mode !== "complex") {
     const order = [...Array(board.slots).keys()];
     if (prefer) order.sort((a, b) => dist2(a % board.cols, Math.floor(a / board.cols), prefer) - dist2(b % board.cols, Math.floor(b / board.cols), prefer));
@@ -135,7 +137,8 @@ export function planAutoPack(board, items, by = "name") {
   const empty = { ...board, occupancy: new Map(), placed: [] };
   const out = { cells: {}, slots: {} };
   const overflow = [];
-  for (const item of sortItems(items, by)) {
+  for (const raw of sortItems(items, by)) {
+    const item = { ...raw, shape: normalizeShape(raw.shape) };
     const spot = findSpot(empty, item, { rot: 0 });
     if (!spot) { overflow.push(item.id); continue; }
     if (board.mode === "complex") {

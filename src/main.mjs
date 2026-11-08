@@ -13,6 +13,7 @@ import { createItemConfigClass } from "./ui/apps/item-config.mjs";
 import { createItemUse } from "./services/item-use.mjs";
 import { createProgression } from "./services/progression.mjs";
 import { createUiState } from "./services/ui-state.mjs";
+import { createInventory } from "./services/inventory.mjs";
 import { createProgressionSettingsClass } from "./ui/apps/progression-settings.mjs";
 import { createProgressionFx } from "./integrations/progression-fx.mjs";
 import { createTokenBars } from "./integrations/token-bars.mjs";
@@ -62,6 +63,17 @@ Hooks.once("init", () => {
   tokenBars = createTokenBars({ env: globalThis, progression, logger: runtime.logger });
   dnd5eLink = createDnd5eProgression({ env: globalThis, progression, getConfig: () => runtime.registry.get("progression"), logger: runtime.logger });
   progressionRef = progression;
+  const inventory = createInventory({
+    gateway: runtime.gateway,
+    getConfig: () => runtime.registry.get("inventory"),
+    docs: {
+      create: (actor, data) => actor.createEmbeddedDocuments("Item", data, { buxa: { via: "inventory" } }),
+      remove: (actor, ids) => actor.deleteEmbeddedDocuments("Item", ids, { buxa: { via: "inventory" } })
+    },
+    journal: runtime.journal,
+    events: runtime.events,
+    logger: runtime.logger
+  });
   const uiState = createUiState({ registry: runtime.registry });
   Hooks.on("deleteActor", (actor) => uiState.forgetActor(actor.uuid));
   // Item changes on an actor can remove the bonus a rebirth relied on (R28). Only the client that made the change writes.
@@ -76,7 +88,7 @@ Hooks.once("init", () => {
     icon: "fa-solid fa-table-columns", type: ProgressionSettings, restricted: true
   });
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
-    openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, gateway: runtime.gateway, uiState
+    openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, gateway: runtime.gateway, uiState
   });
   const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);
   registerSheets({
@@ -93,6 +105,7 @@ Hooks.once("init", () => {
     openKit: () => new KitPreview().render({ force: true }),
     dev: createDevTools(globalThis),
     progression,
+    inventory,
     openPlayerSheetSettings: () => ProgressionSettings.open(),
     previewFx: (actor, type) => game.user.isGM && sceneFx.preview(actor, type),
     get runtime() { return runtime; }

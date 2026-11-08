@@ -1,0 +1,165 @@
+import { MODULE_ID } from "../data/module.mjs";
+import { readItemRules } from "../core/items/rules.mjs";
+import { readBoard, readPlacements } from "../core/inventory/board.mjs";
+import { planMove, planMerge, planReceive, planSplit, planJoin, planAutoPack, findSpot } from "../core/inventory/plans.mjs";
+import { runTransaction } from "./transactions.mjs";
+
+/**
+ * Inventory on actors (spec inventory, ADR 0008). Placements live in the actor flag `inventory`
+ * (revisioned, R26); quantities on the items. Multi-document changes are one transaction with
+ * rollback (R27). Reading never writes (R19).
+ *
+ * deps: { gateway, getConfig() → normalized inventory config, docs: { create(actor, data[]) → docs[],
+ *         remove(actor, ids[]) }, journal?, events?, logger }
+ */
+export function createInventory({ gateway, getConfig, docs, journal, events, logger }) {
+  const flagOf = (actor) => actor._source?.flags?.[MODULE_ID]?.inventory;
+  const revOf = (actor) => flagOf(actor)?.rev ?? 0;
+
+  /** Inventory model of one item document. */
+  function modelOf(item) {
+    const rules = readItemRules(item._source?.flags?.[MODULE_ID]?.item);
+    const sys = item._source?.system ?? {};
+    const weight = typeof sys.weight === "object" ? sys.weight?.value : sys.weight;
+    return {
+      id: item.id, name: item.name, img: item.img,
+      quantity: Number.isInteger(sys.quantity) ? sys.quantity : 1,
+      weight: Number(weight) || 0,
+      rarity: rules?.rarity ?? "common",
+      shape: rules?.shape ?? null,
+      stackKey: rules?.stack?.key ?? null,
+      maxStack: rules?.stack?.max ?? null,
+      equipped: sys.equipped === true,
+      storage: false,
+      uuid: item.uuid
+    };
+  }
+
+  /** Items shown in the inventory (R34): everything except conditions (none yet in V2). */
+  const itemsOf = (actor) => [...(actor.items ?? [])].filter((i) => i._source?.flags?.[MODULE_ID]?.condition !== true).map(modelOf);
+
+  function board(actor) {
+    return readBoard(getConfig(), itemsOf(actor), readPlacements(flagOf(actor)));
+  }
+
+  /** Write new placements, pruned to existing items; one retry on a stale read (R26). */
+  async function writePlacements(actor, compute, action) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const rev = revOf(actor);
+      const current = readPlacements(flagOf(actor));
+      const result = compute(board(actor), current);
+      if (!result.ok) return result;
+      const ids = new Set(itemsOf(actor).map((i) => i.id));
+      const keep = (m) => Object.fromEntries(Object.entries(m).filter(([id]) => ids.has(id)));
+      const next = { ...result.placements, cells: keep(result.placements.cells), slots: keep(result.placements.slots) };
+      const res = await gateway.updateFlag(actor, "inventory", () => next, { expectedRev: rev, context: { action } });
+      if (res.ok) {
+        events?.emit?.("inventory:changed", { actor, action });
+        return { ...result, ok: true };
+      }
+      if (res.reason !== "stale") return { ok: false, reason: "write-failed" };
+    }
+    return { ok: false, reason: "busy" };
+  }
+
+  const find = (actor, id) => itemsOf(actor).find((i) => i.id === id) ?? null;
+  const docOf = (actor, id) => actor.items.get(id);
+
+  async function setQty(actor, id, qty) {
+    return gateway.update(docOf(actor, id), { system: { quantity: qty } }, { context: { action: "inventory-qty" } });
+  }
+
+  /** Move (or swap) within the board, then join partial stacks (R10, R38). */
+  async function move(actor, itemId, target) {
+    const item = find(actor, itemId);
+    if (!item) return { ok: false, reason: "missing" };
+    const res = await writePlacements(actor, (b, p) => planMove(b, p, { ...item, shape: b.placed.find((x) => x.id === itemId)?.shape ?? item.shape ?? [[0, 0]] }, target), "inventory-move");
+    if (res.ok) await join(actor, itemId);
+    return res;
+  }
+
+  /** Merge one stack into another (R11-R14). */
+  async function merge(actor, sourceId, targetId) {
+    const source = find(actor, sourceId);
+    const target = find(actor, targetId);
+    if (!source || !target) return { ok: false, reason: "missing" };
+    const plan = planMerge(source, target);
+    if (!plan.ok) return plan;
+    const tx = await runTransaction("inventory-merge", [
+      { name: "grow target", run: () => setQty(actor, targetId, plan.targetQty), undo: () => setQty(actor, targetId, target.quantity) },
+      plan.sourceQty > 0
+        ? { name: "shrink source", run: () => setQty(actor, sourceId, plan.sourceQty) }
+        : { name: "remove source", run: () => docs.remove(actor, [sourceId]) }
+    ], { journal, logger });
+    if (tx.ok) events?.emit?.("inventory:changed", { actor, action: "inventory-merge" });
+    return tx.ok ? { ok: true, ...plan } : { ok: false, reason: "write-failed" };
+  }
+
+  async function join(actor, movedId) {
+    for (const m of planJoin(itemsOf(actor), movedId)) {
+      const r = await merge(actor, m.from, m.to);
+      if (!r.ok) break;
+    }
+  }
+
+  /** Split a stack (R15): the new stack is created first, then the original reduced; failure removes the new one. */
+  async function split(actor, itemId, amount) {
+    const item = find(actor, itemId);
+    if (!item) return { ok: false, reason: "missing" };
+    const plan = planSplit(board(actor), item, amount);
+    if (!plan.ok) return plan;
+    const data = docOf(actor, itemId).toObject();
+    delete data._id;
+    data.system = { ...data.system, quantity: plan.newQty, equipped: false };
+    let created = null;
+    const tx = await runTransaction("inventory-split", [
+      { name: "create new stack", run: async () => { [created] = await docs.create(actor, [data]); return created; }, undo: () => created && docs.remove(actor, [created.id]) },
+      { name: "reduce original", run: () => setQty(actor, itemId, plan.oldQty) }
+    ], { journal, logger });
+    if (!tx.ok) return { ok: false, reason: "write-failed" };
+    await writePlacements(actor, (b, p) => planMove(b, p, find(actor, created.id) ?? { id: created.id, shape: item.shape ?? [[0, 0]] }, plan.spot), "inventory-split");
+    return { ok: true, id: created.id };
+  }
+
+  /**
+   * An item arrives (drop on sheet, pickup, give, sidebar copy; R20, R40): created, placed nearest
+   * `prefer` (else first fit, else overflow), then joined with partial stacks.
+   */
+  async function receive(actor, data, { prefer = null, rot = 0 } = {}) {
+    const clean = { ...data };
+    delete clean._id;
+    clean.system = { ...(clean.system ?? {}), equipped: false };
+    const [created] = await docs.create(actor, [clean]);
+    if (!created) return { ok: false, reason: "create-failed" };
+    const res = await writePlacements(actor, (b, p) => planReceive(b, p, find(actor, created.id), { prefer, rot }), "inventory-receive");
+    await join(actor, created.id);
+    return { ok: true, id: created.id, overflow: res.overflow === true };
+  }
+
+  /** Take `quantity` out of an item (drop, give): reduce the stack or delete it. Returns the item data that left. */
+  async function takeOut(actor, itemId, quantity) {
+    const item = find(actor, itemId);
+    if (!item) return { ok: false, reason: "missing" };
+    if (!(Number.isInteger(quantity) && quantity >= 1 && quantity <= item.quantity)) return { ok: false, reason: "bad-amount" };
+    const data = docOf(actor, itemId).toObject();
+    data.system = { ...data.system, quantity, equipped: false };
+    if (quantity < item.quantity) await setQty(actor, itemId, item.quantity - quantity);
+    else await docs.remove(actor, [itemId]);
+    events?.emit?.("inventory:changed", { actor, action: "inventory-take" });
+    return { ok: true, data, restore: () => (quantity < item.quantity ? setQty(actor, itemId, item.quantity) : docs.create(actor, [{ ...data, system: { ...data.system, quantity: item.quantity } }])) };
+  }
+
+  /** Auto-pack in sort order (R17, R18): only when asked. */
+  async function autoPack(actor, by = "name") {
+    return writePlacements(actor, (b, p) => {
+      const { placements, overflow } = planAutoPack(b, itemsOf(actor), by);
+      return { ok: true, placements: { ...p, ...placements }, overflow };
+    }, "inventory-sort");
+  }
+
+  /** Where an item of this size would land near a cell (sheet preview while dragging in). */
+  const previewSpot = (actor, model, prefer) => findSpot(board(actor), model, { prefer, rot: 0 });
+
+  if (!logger) throw new Error("inventory service needs a logger");
+  return { board, itemsOf, modelOf, move, merge, split, receive, takeOut, autoPack, previewSpot };
+}

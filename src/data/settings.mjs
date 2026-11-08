@@ -3,6 +3,7 @@
  * normalized on read; `normalize` returns { value, errors } and never throws.
  * Labels are i18n keys. Domain configs (progression, inventory, …) are added by their milestones.
  */
+import { INVENTORY_CONFIG_VERSION, defaultInventoryConfig, normalizeInventoryConfig } from "../core/inventory/board.mjs";
 import { PROGRESSION_CONFIG_VERSION, defaultProgressionConfig, normalizeProgressionConfig } from "../core/progression/config.mjs";
 
 export const JOURNAL_LIMIT = 50;
@@ -39,6 +40,14 @@ export const SETTING_DEFINITIONS = {
     versions: [PROGRESSION_CONFIG_VERSION],
     default: defaultProgressionConfig,
     normalize: normalizeProgressionConfig
+  },
+  inventory: {
+    scope: "world",
+    config: false,
+    type: Object,
+    versions: [INVENTORY_CONFIG_VERSION],
+    default: defaultInventoryConfig,
+    normalize: normalizeInventoryConfig
   },
   sheetUi: {
     scope: "client",

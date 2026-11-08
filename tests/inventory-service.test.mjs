@@ -1,0 +1,82 @@
+import { describe, it, expect } from "vitest";
+import { createWriteGateway } from "../src/services/write-gateway.mjs";
+import { createInventory } from "../src/services/inventory.mjs";
+import { defaultInventoryConfig } from "../src/core/inventory/board.mjs";
+import { ITEM_RULES_VERSION, defaultItemRules } from "../src/core/items/rules.mjs";
+import { makeDoc, silentLogger, ForcedDeletion } from "./stubs.mjs";
+
+const M = "buxaframework";
+let seq = 0;
+const stackRules = (key, max = 10) => ({ [M]: { item: { ...defaultItemRules(), schemaVersion: ITEM_RULES_VERSION, stack: { key, max } } } });
+
+function setup(mode = "complex", { failCreate = false } = {}) {
+  const logger = silentLogger();
+  const gateway = createWriteGateway({ moduleId: M, deleteOperator: () => new ForcedDeletion(), logger });
+  const actor = makeDoc({ flags: {} }, { uuid: "Actor.a" });
+  const map = new Map();
+  actor.items = { get: (id) => map.get(id), [Symbol.iterator]: () => map.values() };
+  const addItem = (name, source = {}) => {
+    const id = `i${++seq}`;
+    const doc = makeDoc({ system: { quantity: 1, ...(source.system ?? {}) }, flags: source.flags ?? {} }, { uuid: `Actor.a.Item.${id}` });
+    Object.assign(doc, { id, name, img: "", toObject: () => ({ _id: id, name, system: { ...doc._source.system }, flags: doc._source.flags }) });
+    map.set(id, doc);
+    return doc;
+  };
+  const docs = {
+    create: async (_a, list) => { if (failCreate) throw new Error("no"); return list.map((d) => addItem(d.name, d)); },
+    remove: async (_a, ids) => ids.forEach((id) => map.delete(id))
+  };
+  const cfg = { ...defaultInventoryConfig(), mode, columns: 4, rows: 3, slots: 8 };
+  const inv = createInventory({ gateway, getConfig: () => cfg, docs, logger });
+  return { actor, inv, addItem, map };
+}
+
+describe("inventory service", () => {
+  it("move writes a revisioned placement; a blocked move writes nothing (R9, R26)", async () => {
+    const { actor, inv, addItem } = setup();
+    const a = addItem("Sword");
+    const b = addItem("Shield");
+    expect((await inv.move(actor, a.id, { x: 0, y: 0, rot: 0 })).ok).toBe(true);
+    await inv.move(actor, b.id, { x: 1, y: 0, rot: 0 });
+    const writes = actor.writes.length;
+    expect((await inv.move(actor, b.id, { x: 0, y: 0, rot: 0 })).reason).toBe("occupied");
+    expect(actor.writes.length).toBe(writes);
+    expect(actor._source.flags[M].inventory.rev).toBe(2);
+  });
+  it("receive places near the drop point and joins partial stacks (R38, R40)", async () => {
+    const { actor, inv, addItem, map } = setup();
+    const pot = addItem("Potion", { system: { quantity: 8 }, flags: stackRules("potk") });
+    await inv.move(actor, pot.id, { x: 0, y: 0, rot: 0 });
+    const res = await inv.receive(actor, { name: "Potion", system: { quantity: 5 }, flags: stackRules("potk") }, { prefer: { x: 3, y: 2 } });
+    expect(res.ok).toBe(true);
+    expect(map.get(pot.id)._source.system.quantity).toBe(10);
+    expect(map.get(res.id)._source.system.quantity).toBe(3);
+    expect(inv.board(actor).placed.find((p) => p.id === res.id)).toMatchObject({ x: 3, y: 2 });
+  });
+  it("split creates the new stack first and places it (R15)", async () => {
+    const { actor, inv, addItem, map } = setup("simple");
+    const arrows = addItem("Arrows", { system: { quantity: 20 }, flags: stackRules("arrk", 50) });
+    await inv.move(actor, arrows.id, { slot: 0 });
+    const r = await inv.split(actor, arrows.id, 5);
+    expect(r.ok).toBe(true);
+    expect(map.get(arrows.id)._source.system.quantity).toBe(15);
+    expect(inv.board(actor).placed.find((p) => p.id === r.id)?.slot).toBe(1);
+  });
+  it("taking out part of a stack reduces it; all of it deletes; restore puts it back", async () => {
+    const { actor, inv, addItem, map } = setup();
+    const gem = addItem("Gem", { system: { quantity: 3, equipped: true } });
+    const part = await inv.takeOut(actor, gem.id, 2);
+    expect(part.data.system).toMatchObject({ quantity: 2, equipped: false });
+    expect(map.get(gem.id)._source.system.quantity).toBe(1);
+    await part.restore();
+    expect(map.get(gem.id)._source.system.quantity).toBe(3);
+    await inv.takeOut(actor, gem.id, 3);
+    expect(map.has(gem.id)).toBe(false);
+  });
+  it("auto-pack places everything in order when asked (R18)", async () => {
+    const { actor, inv, addItem } = setup();
+    addItem("Bow"); addItem("Axe");
+    await inv.autoPack(actor, "name");
+    expect(inv.board(actor).placed.map((p) => [p.name, p.x])).toEqual([["Bow", 1], ["Axe", 0]]);
+  });
+});
