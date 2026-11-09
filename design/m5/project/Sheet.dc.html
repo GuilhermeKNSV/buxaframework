@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Equipment on the sheet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.wrap{box-sizing:border-box;padding:36px 40px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:16px}
+.tag{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:10px;padding:0 4px}
+.note{font-size:13px;color:#aab2c3;line-height:1.45}
+.note b{color:#e6e9f0}
+.win{background:#0d1220;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;color:#e6e9f0;position:relative}
+.bar{height:30px;flex:none;display:flex;align-items:center;padding:0 10px 0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tabs{display:flex;border-bottom:1px solid #1f2840;padding:0 18px}
+.tab{height:34px;padding:0 14px;display:flex;align-items:center;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8;position:relative}
+.tab.on{color:#f2f4f8}.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#d9b25a}
+.cap{font:600 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}
+.tool{height:28px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid #2a3450;background:#141b2d;font:600 12px Barlow,sans-serif;color:#c3cad8;white-space:nowrap}
+.tool.pri{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.tool.quiet{background:none;border-color:transparent;color:#9aa3b5}
+.grid{position:relative;background-color:#07090f;background-image:linear-gradient(#1a2236 1px,transparent 1px),linear-gradient(90deg,#1a2236 1px,transparent 1px);border:1px solid #2a3450;box-sizing:content-box}
+.it{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),color-mix(in srgb,var(--c) 6%,transparent) 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.it svg,.slot svg{width:56%;height:56%;fill:none;stroke:var(--c);stroke-width:1.6}
+.slot{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--s,#344052) 40%,#07090f);border:1px solid color-mix(in srgb,var(--s,#344052) 90%,#fff 10%)}
+.slot .sil{width:52%;height:52%;fill:none;stroke:#46526f;stroke-width:1.4;opacity:.8}
+.slot.has{--c:#9098a6;border-color:var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,#07090f),color-mix(in srgb,var(--c) 6%,#07090f) 70%)}
+.slot .lb{position:absolute;left:3px;top:2px;font:600 9px Barlow,sans-serif;letter-spacing:.08em;color:#7b8396}
+.slot.has .lb{display:none}
+.lo{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);display:flex;gap:2px}
+.lo span{width:18px;height:16px;display:flex;align-items:center;justify-content:center;font:700 10px 'Barlow Condensed',sans-serif;background:#0b0f1a;border:1px solid #2a3450;color:#8b95a8;position:relative}
+.lo span.on{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.lo span.full::after{content:"";position:absolute;right:1px;top:1px;width:4px;height:4px;border-radius:50%;background:#6fd683}
+.locked{border-style:dashed;border-color:#6b5a2a;background:repeating-linear-gradient(135deg,rgba(232,196,106,.06) 0 6px,transparent 6px 12px)}
+.ok{outline:2px solid #6fd683;outline-offset:1px;box-shadow:0 0 14px rgba(111,214,131,.35)}
+.bad{outline:2px solid #ff5c5c;outline-offset:1px}
+.ghost{position:absolute;box-sizing:border-box;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 8%,transparent));box-shadow:0 14px 28px rgba(0,0,0,.6),0 0 16px color-mix(in srgb,var(--c) 45%,transparent);transform:rotate(-3deg);display:flex;align-items:center;justify-content:center}
+.ghost svg{width:60%;height:60%;fill:none;stroke:var(--c);stroke-width:1.6}
+.lbl{position:absolute;font:600 11px Barlow,sans-serif;letter-spacing:.04em;color:#e6e9f0;background:#2b2f37;border:1px solid #46526f;padding:3px 7px;white-space:nowrap;z-index:5}
+.card{background:#10151f;border:1px solid #1f2840}
+.pop{position:absolute;z-index:6;min-width:230px;background:#10151f;border:1px solid #46526f;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.pop div{padding:8px 12px;border-top:1px solid #1a2236;font:600 13px Barlow,sans-serif}
+.pop div:first-child{border-top:none}
+.pop div span{display:block;font:500 11.5px Barlow,sans-serif;color:#8b95a8;margin-top:2px}
+.pop div.dis{color:#6b7488}
+.pop div.danger{color:#ff7a7a}
+.seg{display:inline-flex;border:1px solid #2a3450;background:#07090f;height:26px;flex:none}
+.seg span{display:flex;align-items:center;padding:0 9px;font:500 12px Barlow;color:#9aa3b5;border-left:1px solid #2a3450;white-space:nowrap}
+.seg span:first-child{border-left:none}
+.seg .on{background:#d9b25a;color:#1a1406;font-weight:600}
+.inp{height:28px;box-sizing:border-box;padding:0 9px;display:flex;align-items:center;background:#07090f;border:1px solid #2a3450;font:500 13px Barlow;color:#e6e9f0}
+.toggle{width:34px;height:18px;flex:none;position:relative;background:#1c2540;border:1px solid #2a3450;box-sizing:border-box;display:inline-block}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;background:#6b7488}
+.toggle.on{background:rgba(217,178,90,.25);border-color:#d9b25a}.toggle.on::after{left:18px;background:#d9b25a}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#10151f;border:1px solid #2a3450;border-left:3px solid var(--k,#d9b25a);box-shadow:0 10px 24px rgba(0,0,0,.5);font:500 13px Barlow;max-width:420px}
+.opt{display:flex;flex-direction:column;gap:8px}
+.pick{font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#d9b25a}
+.mini{position:relative;background:#0d1220;border:1px solid #2a3450}
+.mini i{position:absolute;display:block;box-sizing:border-box}
+</style>
+</helmet>
+<div class="wrap" style="width:1160px;height:860px">
+<div class="tag"><b>1</b>Equipment on the Inventory tab (equipment R1–R11, R32, R35, R38; owner: double-click equips)</div>
+<div class="note">The world layout (12 × 7 by default) sits left of the inventory grid on the same page, so dragging between them is one move. Items keep their rarity frame in a slot; empty slots show the slot type's silhouette. A slot with loadouts (weapon, offhand: 2) shows numbered buttons; gold = active, green dot = that position holds an item. Only the active item counts as equipped.</div>
+<div style="display:flex;gap:26px;align-items:flex-start">
+<div class="win" style="width:1060px;height:640px">
+ <div class="bar"><span style="flex:1">Aria Vel</span><span style="color:#8b95a8">✕</span></div>
+ <div class="tabs"><span class="tab">Basic</span><span class="tab">Stats</span><span class="tab on">Inventory</span></div>
+ <div style="padding:14px 18px;display:flex;gap:24px;align-items:flex-start;position:relative">
+  <div style="display:flex;flex-direction:column;gap:8px">
+   <div style="display:flex;align-items:center;gap:10px"><span class="cap" style="flex:1">Equipment</span><span class="seg"><span class="on">Main</span><span>Accessories</span></span></div>
+   <div style="position:relative"><div class="grid" style="width:480px;height:280px;background-size:40px 40px;background-image:none;background-color:#080b14"><div class="slot has" style="left:40px;top:40px;width:40px;height:120px;--c:#9a68e8"><span class="lb">WEAPON</span><svg viewBox="0 0 24 24"><path d="M12 2v14M9 16h6M12 16v5M10 21h4"/></svg><div class="lo"><span class="on">1</span><span class=" full">2</span></div></div><div class="slot has" style="left:400px;top:40px;width:40px;height:120px;--c:#4d98f0"><span class="lb">OFFHAND</span><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg><div class="lo"><span class="on">1</span><span class="">2</span></div></div><div class="slot ok" style="left:200px;top:0px;width:80px;height:40px"><span class="lb">HELMET</span><svg viewBox="0 0 24 24" class="sil"><path d="M5 15a7 7 0 0114 0v3H5zM12 8v10M5 15h14"/></svg></div><div class="slot has" style="left:200px;top:40px;width:80px;height:80px;--c:#ff9a2e"><span class="lb">CHESTPLATE</span><svg viewBox="0 0 24 24"><path d="M7 4l5 3 5-3 3 4-3 3v9H7v-9L4 8z"/></svg></div><div class="slot" style="left:120px;top:80px;width:40px;height:40px"><span class="lb">GLOVES</span><svg viewBox="0 0 24 24" class="sil"><path d="M8 21v-8L6 9V6h2v5M10 11V4h2v7M12 11V3h2v8M14 11V5h2v8l-2 8"/></svg></div><div class="slot has" style="left:200px;top:120px;width:80px;height:40px;--c:#55c86a"><span class="lb">BELT</span><svg viewBox="0 0 24 24"><path d="M3 10h18v4H3zM10 9h4v6h-4z"/></svg></div><div class="slot" style="left:200px;top:160px;width:80px;height:40px"><span class="lb">PANTS</span><svg viewBox="0 0 24 24" class="sil"><path d="M7 3h10l1 18h-4l-2-11-2 11H6z"/></svg></div><div class="slot has" style="left:280px;top:160px;width:80px;height:40px;--c:#9098a6"><span class="lb">BOOTS</span><svg viewBox="0 0 24 24"><path d="M8 3h5v11l6 3v4H6l2-7z"/></svg></div><div class="slot has" style="left:120px;top:160px;width:40px;height:40px;--c:#f060b8"><span class="lb">RING</span><svg viewBox="0 0 24 24"><path d="M12 21a6 6 0 100-12 6 6 0 000 12zM10 6l2-3 2 3"/></svg></div></div><div class="ghost" style="--c:#9098a6;left:230px;top:-6px;width:46px;height:46px"><svg viewBox="0 0 24 24"><path d="M5 15a7 7 0 0114 0v3H5zM12 8v10M5 15h14"/></svg></div>
+    <span class="lbl" style="left:260px;top:244px">drag over a fitting slot: green; the item shows as a compact square</span>
+    <span class="lbl" style="left:110px;top:218px;border-color:#9a68e8">RING: hidden slot, unlocked by the Belt</span></div>
+   <div class="card" style="margin-top:14px;padding:8px 10px;display:flex;align-items:center;gap:10px;border-color:#6b5a2a">
+    <div class="it" style="position:relative;--c:#4d98f0;width:36px;height:36px"><svg viewBox="0 0 24 24"><path d="M12 21a6 6 0 100-12 6 6 0 000 12zM10 6l2-3 2 3"/></svg></div>
+    <div style="flex:1;font:600 12.5px Barlow">Ring of Tides <span style="display:block;font:500 11.5px Barlow;color:#c9a86a">Its slot is locked: the item that unlocked it was taken off. Drag it to the inventory or re-equip the unlocker.</span></div></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+   <div style="display:flex;align-items:center;gap:10px"><span class="cap" style="flex:1">Inventory</span><span style="font:600 12px Barlow;color:#c3cad8"><b>9</b> / 40 cells · +5 from Belt of Holding</span></div>
+   <div class="grid" style="width:352px;height:220px;background-size:44px 44px"><div class="it" style="--c:#4d98f0;left:0px;top:0px;width:44px;height:44px"><svg viewBox="0 0 24 24"><path d="M10 3h4M11 3v5l-4 7a4 4 0 004 6h2a4 4 0 004-6l-4-7V3"/></svg></div><div class="it" style="--c:#55c86a;left:44px;top:0px;width:44px;height:44px"><svg viewBox="0 0 24 24"><path d="M10 3h4M11 3v5l-4 7a4 4 0 004 6h2a4 4 0 004-6l-4-7V3"/></svg></div><div class="it" style="--c:#9098a6;left:88px;top:0px;width:88px;height:44px"><svg viewBox="0 0 24 24"><path d="M5 15a7 7 0 0114 0v3H5zM12 8v10M5 15h14"/></svg></div><div class="it" style="--c:#9a68e8;left:176px;top:0px;width:44px;height:44px"><svg viewBox="0 0 24 24"><path d="M6 9l3-5h6l3 5-6 11z M6 9h12"/></svg></div><div class="it" style="--c:#9098a6;left:0px;top:44px;width:44px;height:88px"><svg viewBox="0 0 24 24"><path d="M8 3h8l3 18-7-3-7 3z"/></svg></div><div class="it" style="--c:#4d98f0;left:44px;top:44px;width:44px;height:44px"><svg viewBox="0 0 24 24"><path d="M8 21v-8L6 9V6h2v5M10 11V4h2v7M12 11V3h2v8M14 11V5h2v8l-2 8"/></svg></div>
+    <div style="position:absolute;left:132px;top:176px;width:220px;height:44px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 5px,transparent 5px 10px);border-top:1px dashed #2a3450"></div></div>
+   <div class="note" style="font-size:12px;max-width:350px">Last row: 3 bonus cells from the Belt (decision D5: unused cells of a partial row shown disabled).</div>
+  </div>
+ </div>
+ <div style="position:absolute;left:18px;bottom:12px;font-size:12px;color:#8b95a8">Double-click equips or takes off · right-click for actions · drag to the scene to drop it</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1160,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

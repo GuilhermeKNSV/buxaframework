@@ -1,0 +1,72 @@
+import { readPlacements } from "../core/inventory/board.mjs";
+import { planEquip, planUnequip, planCycle, planAutoEquip, planPushOut } from "../core/equipment/plans.mjs";
+import { equippedDrift } from "../core/equipment/state.mjs";
+import { runTransaction } from "./transactions.mjs";
+
+/**
+ * Equipment on actors (spec equipment R4-R11, R28, R38; invariants I4-I7, I11, I12; design m5).
+ * Every change is one transaction: the placements flag (revisioned, shared with the grid, so an item is never in
+ * two places) and the items' native `system.equipped`, which always ends equal to the effective state (R7, I11).
+ * If any step fails, the earlier ones are undone. One retry when the placements changed meanwhile (stale rev).
+ *
+ * deps: { gateway, inventory, journal?, events?, logger }
+ */
+export function createEquipment({ gateway, inventory, journal, events, logger }) {
+  async function commit(actor, plan, action) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const rev = inventory.revOf(actor);
+      const current = readPlacements(inventory.flagOf(actor));
+      const res = plan(inventory.context(actor, current));
+      if (!res.ok) return res;
+      if (res.placements === current && !res.sync.length) return res;
+      const ids = new Set(inventory.itemsOf(actor).map((i) => i.id));
+      const keep = (m) => Object.fromEntries(Object.entries(m ?? {}).filter(([id]) => ids.has(id)));
+      const next = { ...res.placements, cells: keep(res.placements.cells), slots: keep(res.placements.slots), equip: keep(res.placements.equip) };
+      let stale = false;
+      const steps = [
+        {
+          name: "placements",
+          run: async () => {
+            const w = await gateway.updateFlag(actor, "inventory", () => next, { expectedRev: rev, context: { action } });
+            if (!w.ok) { stale = w.reason === "stale"; throw new Error(`placements ${w.reason}`); }
+          },
+          undo: async () => {
+            const w = await gateway.updateFlag(actor, "inventory", () => current, { context: { action: `${action}-undo` } });
+            if (!w.ok) throw new Error("placements undo failed");
+          }
+        },
+        ...res.sync.map((s) => ({
+          name: `equipped ${s.id}`,
+          run: async () => {
+            const w = await gateway.update(actor.items.get(s.id), { system: { equipped: s.equipped } }, { context: { action } });
+            if (!w.ok) throw new Error(`equipped ${s.id} failed`);
+          },
+          undo: () => gateway.update(actor.items.get(s.id), { system: { equipped: !s.equipped } }, { context: { action: `${action}-undo` } })
+        }))
+      ];
+      const tx = await runTransaction(action, steps, { journal, logger });
+      if (tx.ok) {
+        events?.emit?.("inventory:changed", { actor, action });
+        return res;
+      }
+      if (!stale) return { ok: false, reason: "write-failed" };
+    }
+    return { ok: false, reason: "busy" };
+  }
+
+  return {
+    state: (actor) => inventory.equipment(actor),
+    /** Drop onto a slot position (drag): swaps with the occupant (R6). */
+    equip: (actor, itemId, slot, pos = null) => commit(actor, (ctx) => planEquip(ctx, itemId, { slot, pos }), "equip"),
+    /** Double-click / menu: first free fitting position, made active (R8). */
+    autoEquip: (actor, itemId) => commit(actor, (ctx) => planAutoEquip(ctx, itemId), "equip-auto"),
+    /** Back to the grid (at a dropped cell, or the nearest free spot). */
+    unequip: (actor, itemId, target = null) => commit(actor, (ctx) => planUnequip(ctx, itemId, target), "unequip"),
+    /** Switch a slot's active loadout position (R5). */
+    cycle: (actor, slot, pos) => commit(actor, (ctx) => planCycle(ctx, slot, pos), "equip-cycle"),
+    /** Items that no longer qualify go back to the grid (R38); run by the owner's client after level/rule changes. */
+    pushOut: (actor) => commit(actor, (ctx) => planPushOut(ctx), "equip-pushout"),
+    /** Native equipped flags that disagree with the equipment state (startup check, I11). Pure read. */
+    drift: (actor) => equippedDrift(inventory.itemsOf(actor), inventory.equipment(actor))
+  };
+}

@@ -5,6 +5,7 @@ import { isPlainObject } from "../deep.mjs";
 import { validateShape } from "../inventory/geometry.mjs";
 import { ON_USE_AMOUNT } from "./uses.mjs";
 import { validateStackArt, validateSceneLook } from "./looks.mjs";
+import { validateEquipRules } from "../equipment/item-rules.mjs";
 
 /**
  * Item rules record (flags.buxaframework.item), schema version 1. Pure.
@@ -87,6 +88,8 @@ export function validateItemRules(rules) {
   // Visual extras (items R79-R80): stack artwork by quantity, the look on the map.
   validateStackArt(rules.stackArt, err);
   validateSceneLook(rules.scene, err);
+  // Equipment (M5): where it can be worn, and what it grants while worn.
+  validateEquipRules(rules, err);
   if (!isText(rules.flavor, LIMITS.text)) err("flavor", `text up to ${LIMITS.text} characters`);
   if (rules.requirement !== null) {
     if (!isPlainObject(rules.requirement) || !isInt(rules.requirement.level) || rules.requirement.level < 1) {

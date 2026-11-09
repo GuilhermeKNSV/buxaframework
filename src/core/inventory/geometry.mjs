@@ -87,7 +87,7 @@ export function footprint(shape, { x, y, rot = 0 }) {
  */
 export function cellsFree(board, cells, ignoreId = null) {
   for (const [x, y] of cells) {
-    if (x < 0 || y < 0 || x >= board.cols || y >= board.rows) return { ok: false, reason: "outside" };
+    if (x < 0 || y < 0 || x >= board.cols || y >= board.rows || board.blocked?.has(key(x, y))) return { ok: false, reason: "outside" };
     const who = board.occupancy.get(key(x, y));
     if (who && who !== ignoreId) return { ok: false, reason: "occupied", blocker: who };
   }

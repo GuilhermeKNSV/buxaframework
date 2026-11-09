@@ -7,7 +7,7 @@ All keys under `flags.buxaframework.*` / settings `buxaframework.*`. Every objec
 | Item | `item` | rules: dice (+range override), increases and ★ effects (+discovery, +per-line `show` options), rarity id, typeLabel, flavor, requirement, uses/recharge (+turn rule), per-item `display` options (R60), stack key, equip/storage grants, shape, visuals, effect templates | GM / owner via gateway | M2 |
 | Actor | `progression` | ledger events: level changes, spends, rebirth claims (+ enabling bonus) | owner (spends), GM (levels) | M3 |
 | Actor | `inventory` | board mode; placements by item id: container ref, cell, rotation | owner via gateway | M4 |
-| Actor | `equipment` | layout id, slot assignments, active loadout per slot, unlocked slots | owner | M5 |
+| Actor | (inside `inventory`) `equip`, `active` | slot assignments and active loadout per slot, same revision as the grid (ADR 0016) | owner | M5 |
 | Actor | `npc` | sheet mode, GM overrides, drop table, death state | GM only (UI + GM-side guard) | M7 |
 | User | `hotbar` | per actor uuid: tabs → (row, col) → item reference | that user | M8 |
 | Scene | `loot` | piles by id: position, artwork, contents snapshot, container info | active GM only | M9 |

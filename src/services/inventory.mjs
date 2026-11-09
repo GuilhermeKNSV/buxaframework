@@ -1,18 +1,21 @@
 import { MODULE_ID } from "../data/module.mjs";
 import { readItemRules } from "../core/items/rules.mjs";
-import { readBoard, readPlacements } from "../core/inventory/board.mjs";
+import { readPlacements } from "../core/inventory/board.mjs";
 import { planMove, planMerge, planReceive, planSplit, planJoin, planAutoPack, findSpot } from "../core/inventory/plans.mjs";
 import { runTransaction } from "./transactions.mjs";
+import { equipModelOf } from "../core/equipment/item-rules.mjs";
+import { evaluate } from "../core/equipment/plans.mjs";
+import { defaultEquipmentLayout } from "../core/equipment/layout.mjs";
 
 /**
  * Inventory on actors (spec inventory, ADR 0008). Placements live in the actor flag `inventory`
  * (revisioned, R26); quantities on the items. Multi-document changes are one transaction with
  * rollback (R27). Reading never writes (R19).
  *
- * deps: { gateway, getConfig() → normalized inventory config, docs: { create(actor, data[]) → docs[],
+ * deps: { gateway, getConfig() → normalized inventory config, getLayout?() → equipment layout, levelOf?(actor), docs: { create(actor, data[]) → docs[],
  *         remove(actor, ids[]) }, journal?, events?, logger }
  */
-export function createInventory({ gateway, getConfig, docs, journal, events, logger }) {
+export function createInventory({ gateway, getConfig, getLayout = defaultEquipmentLayout, levelOf = () => null, docs, journal, events, logger }) {
   const flagOf = (actor) => actor._source?.flags?.[MODULE_ID]?.inventory;
   const revOf = (actor) => flagOf(actor)?.rev ?? 0;
 
@@ -33,16 +36,32 @@ export function createInventory({ gateway, getConfig, docs, journal, events, log
       stackKey: rules?.stack?.key ?? null,
       maxStack: rules?.stack?.max ?? null,
       equipped: sys.equipped === true,
+      nativeEquipped: sys.equipped === true,
       storage: false,
-      uuid: item.uuid
+      uuid: item.uuid,
+      // Equipment (M5): where it can be worn, what it grants, its level requirement.
+      ...equipModelOf(rules)
     };
   }
 
   /** Items shown in the inventory (R34): everything except conditions (none yet in V2). */
   const itemsOf = (actor) => [...(actor.items ?? [])].filter((i) => i._source?.flags?.[MODULE_ID]?.condition !== true).map(modelOf);
 
+  /** Everything the equipment plans need for this actor (spec equipment; core/equipment/plans). */
+  function context(actor, placements = readPlacements(flagOf(actor))) {
+    // The actor's level is only needed when an item has a level requirement: read once, on first use.
+    let level;
+    return { layout: getLayout(), cfg: getConfig(), items: itemsOf(actor), placements, get level() { return (level ??= levelOf(actor)); } };
+  }
+
+  /** The grid: worn items are off it, equipped items' bonus cells are on it (equipment R10, D5). */
   function board(actor) {
-    return readBoard(getConfig(), itemsOf(actor), readPlacements(flagOf(actor)));
+    return evaluate(context(actor), readPlacements(flagOf(actor))).board;
+  }
+
+  /** Equipment state (who sits where, what counts as equipped, recovery). Pure read. */
+  function equipment(actor) {
+    return evaluate(context(actor), readPlacements(flagOf(actor))).state;
   }
 
   /** Write new placements, pruned to existing items; one retry on a stale read (R26). */
@@ -54,7 +73,7 @@ export function createInventory({ gateway, getConfig, docs, journal, events, log
       if (!result.ok) return result;
       const ids = new Set(itemsOf(actor).map((i) => i.id));
       const keep = (m) => Object.fromEntries(Object.entries(m).filter(([id]) => ids.has(id)));
-      const next = { ...result.placements, cells: keep(result.placements.cells), slots: keep(result.placements.slots) };
+      const next = { ...result.placements, cells: keep(result.placements.cells), slots: keep(result.placements.slots), equip: keep(result.placements.equip ?? {}) };
       const res = await gateway.updateFlag(actor, "inventory", () => next, { expectedRev: rev, context: { action } });
       if (res.ok) {
         events?.emit?.("inventory:changed", { actor, action });
@@ -164,5 +183,5 @@ export function createInventory({ gateway, getConfig, docs, journal, events, log
   const previewSpot = (actor, model, prefer) => findSpot(board(actor), model, { prefer, rot: 0 });
 
   if (!logger) throw new Error("inventory service needs a logger");
-  return { board, itemsOf, modelOf, move, merge, split, receive, takeOut, autoPack, previewSpot };
+  return { board, equipment, context, flagOf, revOf, itemsOf, modelOf, move, merge, split, receive, takeOut, autoPack, previewSpot };
 }

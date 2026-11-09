@@ -1097,6 +1097,9 @@
         "Fav": "Add to favorite folders",
         "Unfav": "Remove from favorite folders"
       }
+    },
+    "Equip": {
+      "DriftNotice": "{count} item(s) on {actors} character(s) are marked equipped by dnd5e but sit in no Buxa slot. Equip them through Buxa (double-click) to wear them."
     }
   }
 }

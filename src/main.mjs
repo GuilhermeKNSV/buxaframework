@@ -27,6 +27,7 @@ import { createLootCanvas } from "./integrations/loot-canvas.mjs";
 import { createProgressionSettingsClass } from "./ui/apps/progression-settings.mjs";
 import { createItemDisplaySettingsClass } from "./ui/apps/item-display-settings.mjs";
 import { createImageLibraryClass } from "./ui/apps/image-library.mjs";
+import { createEquipment } from "./services/equipment.mjs";
 import { setImagePicker } from "./ui/base/image-pick.mjs";
 import { seedFromLegacySwitches } from "./core/items/display-defaults.mjs";
 import { createProgressionFx } from "./integrations/progression-fx.mjs";
@@ -38,6 +39,7 @@ let sceneFx;
 let tokenBars;
 let dnd5eLink;
 let progressionRef;
+let equipmentRef;
 let lootCanvas;
 
 Hooks.once("init", () => {
@@ -126,6 +128,8 @@ Hooks.once("init", () => {
   const inventory = createInventory({
     gateway: runtime.gateway,
     getConfig: () => runtime.registry.get("inventory"),
+    getLayout: () => runtime.registry.get("equipment"),
+    levelOf: (actor) => (actor?.type === "character" ? progression.state(actor)?.level ?? null : null),
     docs: {
       create: (actor, data) => actor.createEmbeddedDocuments("Item", data, { buxa: { via: "inventory" } }),
       remove: (actor, ids) => actor.deleteEmbeddedDocuments("Item", ids, { buxa: { via: "inventory" } })
@@ -134,6 +138,9 @@ Hooks.once("init", () => {
     events: runtime.events,
     logger: runtime.logger
   });
+  // Equipment (M5-1): equip / take off / loadouts / grants, one transaction with the native equipped flag.
+  const equipment = createEquipment({ gateway: runtime.gateway, inventory, journal: runtime.journal, events: runtime.events, logger: runtime.logger });
+  equipmentRef = equipment;
   const loot = createLoot({
     gateway: runtime.gateway,
     authority: runtime.authority,
@@ -304,5 +311,12 @@ Hooks.once("ready", () => {
   if (game.system.id === "dnd5e" && game.user.isActiveGM) {
     const types = new Set(["character", ...(runtime.registry.get("progression").general.actorTypes ?? [])]);
     progressionRef.sweep(game.actors.contents.filter((a) => types.has(a.type)));
+    // Equipment check (M5, invariant I11): items dnd5e marks equipped that sit in no Buxa slot (worlds from before
+    // M5) are reported to the GM, never changed silently. Equipping or taking them off through Buxa fixes them.
+    const drift = game.actors.contents.filter((a) => types.has(a.type)).map((a) => ({ a, n: equipmentRef.drift(a).length })).filter((x) => x.n);
+    if (drift.length) {
+      runtime.logger.warn("equipment: native equipped flags differ from Buxa equipment", drift.map((x) => `${x.a.name}: ${x.n}`));
+      // The GM notice (BUXA.Equip.DriftNotice) turns on with the equipment page (M5-3), when it can be acted on.
+    }
   }
 });

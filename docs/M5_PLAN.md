@@ -3,6 +3,10 @@
 Source: feature-guardian start check 2026-11-09 (about 75 legacy behaviours: 3 done · 6 partial · ~55 missing · 11 deferred to M6/M8/M10).
 V2 has no equipment code yet; effects exist only as item kind "Effect". Specs: `docs/spec/equipment-storage.md` (R1–R49), `docs/spec/effects.md` (R1–R44), ADR 0008/0009/0011/0012.
 
+## Status
+- M5-1 BUILT 2026-11-09: layout setting `equipment`, item `equip`/`grants` rules, placements in the inventory flag (ADR 0016), pure state + plans (equip, swap, take off, loadout cycle, auto-equip, push-out, bonus cells, unlocks), service with native equipped sync and rollback, GM startup report of pre-M5 dnd5e-equipped items. Tests: unit + property (random sequences on both board modes never lose an item, never leave items outside the grid, native == effective).
+- Design canvas for M5-2/M5-3: https://claude.ai/artifact/5EAEcfQeWQakRXcs4dmWEG (`design/m5/project`), waiting for owner approval and picks Q1/Q2.
+
 ## Seam with later milestones
 - **M5 owns** effects: define, edit, apply, display, remove, condition chips, Effect HUD, Effect Sheet, hooks/API.
 - **M10 owns** effect ticks, expiry by turns, out-of-combat expiry. Until then the effect editor shows "Ticking arrives with combat (M10)".
