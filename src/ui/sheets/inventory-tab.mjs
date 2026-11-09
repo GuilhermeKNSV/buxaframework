@@ -364,6 +364,19 @@ export function createInventoryTab({ inventory, equipment = null, itemUse, trans
     }
     if (best && best.rank > 1) sheet.element.style.setProperty("--bxf-theme", rarityColorVar(best.id));
     else sheet.element.style.removeProperty("--bxf-theme");
+    // Newly equipped items (drag, double-click, menu) pop into their slot with a rarity ring.
+    const worn = new Set([...sheet.element.querySelectorAll(".bxf-eq__slot [data-item-id]")].map((el) => el.dataset.itemId));
+    const wasWorn = sheet.bxfWorn;
+    sheet.bxfWorn = worn;
+    if (wasWorn && !env.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      for (const id of worn) {
+        if (wasWorn.has(id)) continue;
+        const slot = sheet.element.querySelector(`.bxf-eq__slot [data-item-id="${id}"]`)?.closest(".bxf-eq__slot");
+        if (!slot) continue;
+        slot.classList.remove("is-equipped"); void slot.offsetWidth; slot.classList.add("is-equipped");
+        env.setTimeout?.(() => slot.classList.remove("is-equipped"), 700);
+      }
+    }
     const ids = new Set(actor.items.contents.map((i) => i.id));
     const seen = sheet.bxfSeenItems;
     sheet.bxfSeenItems = ids;

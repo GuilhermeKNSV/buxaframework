@@ -460,7 +460,7 @@
         </div>
         <aside class="bxf-eqc__preview">
           <span class="bxf-eqc__cap">{{localize "BUXA.EqC.PreviewCap"}}</span>
-          <div class="bxf-eqc__slots" style="--c: {{eqc.color}}">{{#each eqc.previews}}<div class="bxf-eqc__slot" style="width: {{w}}px; height: {{h}}px"><img src="{{../eqc.img}}" alt="" style="{{style}}"></div>{{/each}}</div>
+          <div class="bxf-eqc__slots{{#if eqc.fade}} is-fade{{/if}}" style="--c: {{eqc.color}}">{{#each eqc.previews}}<div class="bxf-eqc__slot" style="width: {{w}}px; height: {{h}}px"><img src="{{../eqc.img}}" alt="" style="{{style}}"></div>{{/each}}</div>
           <span class="bxf-config__desc">{{eqc.summary}}</span>
         </aside>
       </div>

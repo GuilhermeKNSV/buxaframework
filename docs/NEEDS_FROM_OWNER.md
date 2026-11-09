@@ -17,7 +17,8 @@
 - [ ] **Configure → Equipment** (GM): Equipping = By its type (shows what that means) / Choose slots (Any slot or slot chips) / Can't be equipped; Extra inventory cells (− / +); Unlocks hidden slots (chips of the layout's hidden slots); Picture = World default / Fit / Fill / Diagonal; preview of the item in a hand slot and a small slot. Save changes, then equip it on a sheet.
 - [ ] Weapons sit diagonal-turned (upright, filling the hand slots); armour, shields, potions fit without turning.
 - [ ] **Adjust per slot size…**: pick a size on top, drag the picture / corner (zoom) / dot (turn, Shift 15°) or type numbers; Reset this size / all; Apply, then Save changes: the sheet's slot shows it.
-- [ ] Settings → Equipment layout: **Pictures** Fit / Fill / Diagonal (world default), Apply layout.
+- [ ] Settings → Equipment layout: **Pictures** Fit / Fill / Diagonal (world default) and **Fade edges** (default on: picture corners melt into the slot), Apply layout.
+- [ ] Equipping (drag, double-click or menu): the picture pops into its slot with a short flash and a ring in its rarity colour; the result shows as a small toast at the bottom-right of the game view (left of the sidebar), not over the sheet. Warnings still appear next to the pointer.
 
 ## Done — M4 inventory + loot checked by owner 2026-11-09
 - [ ] Player Sheet settings → **Inventory**: try Simple first (default), later switch to **Complex** (e.g. 10 × 5). Save.

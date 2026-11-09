@@ -151,9 +151,43 @@ function createNotices() {
     return undefined;
   }
 
+  /**
+   * Corner toast (owner 2026-11-09: equip feedback in a corner of the screen, not on the sheet): bottom-right of the
+   * game view, left of the sidebar; picture + text with the item's name in its rarity colour. Newest at the bottom.
+   * o: { text, name?, color?, img? } — `text` holds "{name}" where the coloured name goes.
+   */
+  let corner = null;
+  function toast({ text, name = "", color = "", img = "" }) {
+    if (!env) return fallback("info", text.replace("{name}", name));
+    const d = doc();
+    if (!corner?.isConnected) {
+      corner = d.createElement("div");
+      corner.className = "bxf bxf-toasts";
+      corner.setAttribute("role", "status");
+      d.body.append(corner);
+    }
+    const side = d.getElementById("sidebar")?.getBoundingClientRect();
+    corner.style.right = `${side?.width ? Math.max(16, env.innerWidth - side.left + 16) : 16}px`;
+    const el = d.createElement("div");
+    el.className = "bxf-toast";
+    if (color) el.style.setProperty("--c", color);
+    if (img) { const i = d.createElement("img"); i.src = img; i.alt = ""; el.append(i); }
+    const t = d.createElement("span");
+    const [before, after = ""] = text.split("{name}");
+    t.append(before);
+    if (name) { const b = d.createElement("b"); b.textContent = name; t.append(b); }
+    t.append(after);
+    el.append(t);
+    corner.append(el);
+    while (corner.children.length > 4) corner.firstElementChild.remove();
+    if (!reduced()) el.animate([{ opacity: 0, transform: "translateX(24px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.9,.25,1)" });
+    env.setTimeout(() => { el.classList.add("is-out"); env.setTimeout(() => el.remove(), 260); }, ms());
+  }
+
   return {
     install,
     undo,
+    toast,
     info: (text) => chip("info", text),
     warn: (text) => chip("warn", text),
     error,

@@ -54,9 +54,18 @@
   /* Drag over a slot: green when the item fits, red when not (design m5/Actions). */
   .bxf .bxf-eq__slot.is-ok { outline: 2px solid var(--bxf-valid); outline-offset: 1px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 14px color-mix(in srgb, var(--bxf-valid) 40%, transparent); }
   .bxf .bxf-eq__slot.is-bad { outline: 2px solid var(--bxf-invalid); outline-offset: 1px; }
-  .bxf .bxf-eq__slot.is-landing { animation: bxf-eq-land 280ms ease-out; }
-  @keyframes bxf-eq-land { 0% { scale: 1; } 40% { scale: 1.06 0.94; } 70% { scale: 0.98 1.03; } 100% { scale: 1; } }
-  @media (prefers-reduced-motion: reduce) { .bxf .bxf-eq__slot.is-landing { animation: none; } }
+  /* Equipped (owner 2026-11-09): the picture pops in with a flash, a ring in the rarity colour pulses out. */
+  .bxf .bxf-eq__slot.is-equipped::after {
+    content: ""; position: absolute; inset: -1px; pointer-events: none; z-index: 3;
+    border: 2px solid var(--c, var(--bxf-accent)); animation: bxf-eq-ring 560ms ease-out forwards;
+  }
+  .bxf .bxf-eq__slot.is-equipped .bxf-inv__item img { animation: bxf-eq-pop 380ms cubic-bezier(.2, .9, .25, 1.25); }
+  @keyframes bxf-eq-ring {
+    0% { opacity: 1; box-shadow: 0 0 0 0 color-mix(in srgb, var(--c, var(--bxf-accent)) 70%, transparent), inset 0 0 26px color-mix(in srgb, var(--c, var(--bxf-accent)) 55%, transparent); }
+    100% { opacity: 0; box-shadow: 0 0 0 12px transparent, inset 0 0 0 transparent; }
+  }
+  @keyframes bxf-eq-pop { 0% { scale: 1.18; filter: brightness(1.9); } 100% { scale: 1; filter: none; } }
+  @media (prefers-reduced-motion: reduce) { .bxf .bxf-eq__slot.is-equipped::after, .bxf .bxf-eq__slot.is-equipped .bxf-inv__item img { animation: none; } }
 
   /* Loadout buttons under each slot with loadouts (owner pick Q2 B): gold = active, green dot = holds an item. */
   .bxf .bxf-eq__lo { position: absolute; z-index: 2; display: flex; justify-content: center; align-items: flex-end; gap: 2px; pointer-events: none; }
@@ -76,4 +85,8 @@
   .bxf .bxf-eq__rec { display: flex; align-items: center; gap: 10px; }
   .bxf .bxf-eq__rec > span { display: flex; flex-direction: column; font-size: 12px; color: var(--bxf-warning); }
   .bxf .bxf-eq__rec > span b { color: var(--bxf-ink); font-weight: 600; }
+  /* Faded picture edges (world setting, default on): the corners of a square icon melt into the slot. */
+  .bxf .is-fade :is(.bxf-inv__item.is-worn img, .bxf-eqc__slot img, .bxf-eqart__slot img, .bxf-eqart__clip img) {
+    mask-image: radial-gradient(closest-side, black 64%, transparent 100%);
+  }
 }

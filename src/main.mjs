@@ -74,7 +74,7 @@ Hooks.once("init", () => {
   runtime.init();
   const BuxaAppMixin = createBuxaAppMixin({ lifecycle: runtime.lifecycle, events: runtime.events, tabMemory: createTabMemory() });
   // Equip art editor (M5-4): an item's picture per slot size, opened from Configure → Equipment.
-  equipArtEditorRef = createEquipArtEditor(foundry.applications, BuxaAppMixin, { env: globalThis, worldFill: () => runtime.registry.get("equipment").art });
+  equipArtEditorRef = createEquipArtEditor(foundry.applications, BuxaAppMixin, { env: globalThis, worldFill: () => runtime.registry.get("equipment").art, worldFade: () => runtime.registry.get("equipment").fade !== false });
   // Every Buxa picture choice goes through the Buxa Image Library (design m2d/ImageLibrary).
   const ImageLibrary = createImageLibraryClass(foundry.applications, BuxaAppMixin, { registry: runtime.registry, env: globalThis });
   setImagePicker((options) => ImageLibrary.pick(options));

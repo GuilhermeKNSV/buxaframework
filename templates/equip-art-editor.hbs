@@ -1,4 +1,4 @@
-<div class="bxf-eqart" style="--c: {{color}}">
+<div class="bxf-eqart{{#if fade}} is-fade{{/if}}" style="--c: {{color}}">
   <div class="bxf-eqart__thumbs" role="tablist">
     {{#each thumbs}}
     <button type="button" class="bxf-eqart__thumb{{#if on}} is-on{{/if}}" data-art-size="{{size}}" role="tab" aria-selected="{{on}}">

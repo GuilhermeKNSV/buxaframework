@@ -1239,7 +1239,8 @@
       },
       "TabSize": "{cols} × {rows}",
       "Pictures": "Pictures",
-      "PicturesHint": "Diagonal turns weapon, rod and wand pictures; others fit."
+      "PicturesHint": "Diagonal turns weapon, rod and wand pictures; others fit.",
+      "Fade": "Fade edges"
     },
     "EqC": {
       "Group": "Equipment",

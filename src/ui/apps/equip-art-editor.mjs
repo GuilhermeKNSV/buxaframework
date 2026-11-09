@@ -10,7 +10,7 @@ import { buildArtEditorView, ART_BIG_CELL } from "./equip-art-context.mjs";
  * type the numbers. Apply hands the new `equipArt` back to the Configure window (saved with Save changes).
  * deps: { env, worldFill() }
  */
-export function createEquipArtEditor({ api }, BuxaAppMixin, { env, worldFill }) {
+export function createEquipArtEditor({ api }, BuxaAppMixin, { env, worldFill, worldFade = () => true }) {
   const { HandlebarsApplicationMixin, ApplicationV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -132,7 +132,7 @@ export function createEquipArtEditor({ api }, BuxaAppMixin, { env, worldFill }) 
     /** o: { name, img, equipArt, apply(equipArt | null), weaponLike } */
     open(o) {
       const app = env.foundry.applications.instances.get("bxf-equip-art-editor") ?? new EquipArtEditor();
-      app.s = { name: o.name, img: o.img, color: o.color, equipArt: deepClone(o.equipArt ?? {}), size: "huge", worldFill: worldFill(), weaponLike: o.weaponLike !== false, apply: o.apply };
+      app.s = { name: o.name, img: o.img, color: o.color, equipArt: deepClone(o.equipArt ?? {}), size: "huge", worldFill: worldFill(), fade: worldFade(), weaponLike: o.weaponLike !== false, apply: o.apply };
       return app.render({ force: true });
     }
   };

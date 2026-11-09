@@ -1,4 +1,5 @@
 import { planEquip, planAutoEquip } from "../../core/equipment/plans.mjs";
+import { rarityColorVar } from "../../core/rarity.mjs";
 
 /**
  * Equipment behaviour on the Inventory tab (M5; spec equipment R4-R11, R38; design m5/Sheet, m5/Actions).
@@ -17,6 +18,12 @@ export function createEquipmentTab({ inventory, equipment, env, notices }) {
     if (!res?.reason) return;
     const key = `BUXA.Equip.Refuse.${res.reason}`;
     notices.warn(env.game.i18n.has?.(key) === false ? L("BUXA.Equip.Refuse.write-failed") : F(key, { name: res.blocker ?? name, names: (res.blockers ?? []).join(", "), need: res.need ?? "" }));
+  }
+
+  /** A finished equip action as a corner toast (owner 2026-11-09): picture, name in its rarity colour. */
+  function done(actor, id, key, extra = {}) {
+    const m = inventory.itemsOf(actor).find((i) => i.id === id);
+    notices.toast({ text: F(key, { ...extra, item: "{name}" }), name: m?.name ?? "", color: rarityColorVar(m?.rarity ?? "common"), img: m?.img ?? "" });
   }
 
   /** What dropping `id` on this slot would do: the same plan the drop runs (green / red while dragging). */
@@ -41,8 +48,8 @@ export function createEquipmentTab({ inventory, equipment, env, notices }) {
     const actor = sheet.actor;
     const res = await equipment.equip(actor, id, slot, pos);
     if (!res.ok) { refuse(res, nameOf(actor, id)); return false; }
-    if (res.displaced) notices.info(F("BUXA.Equip.Done.swapped", { item: nameOf(actor, id), other: nameOf(actor, res.displaced) }));
-    else notices.info(F("BUXA.Equip.Done.equipped", { item: nameOf(actor, id) }));
+    if (res.displaced) done(actor, id, "BUXA.Equip.Done.swapped", { other: nameOf(actor, res.displaced) });
+    else done(actor, id, "BUXA.Equip.Done.equipped");
     return true;
   }
 
@@ -53,14 +60,14 @@ export function createEquipmentTab({ inventory, equipment, env, notices }) {
     if (!equipment || !actor.isOwner || (!model?.equip && !worn(actor, id))) return actor.items.get(id)?.sheet?.render({ force: true });
     if (worn(actor, id)) {
       const res = await equipment.unequip(actor, id);
-      if (res.ok) notices.info(F("BUXA.Equip.Done.unequipped", { item: model.name })); else refuse(res, model.name);
+      if (res.ok) done(actor, id, "BUXA.Equip.Done.unequipped"); else refuse(res, model.name);
       return;
     }
     const res = await equipment.autoEquip(actor, id);
     if (!res.ok) return refuse(res, model.name);
     const active = equipment.state(actor).slots.get(res.slot)?.active ?? 0;
     const inOther = res.pos !== undefined && res.pos !== active;
-    notices.info(inOther ? F("BUXA.Equip.Done.otherSet", { item: model.name, set: res.pos + 1 }) : F("BUXA.Equip.Done.equipped", { item: model.name }));
+    if (inOther) done(actor, id, "BUXA.Equip.Done.otherSet", { set: res.pos + 1 }); else done(actor, id, "BUXA.Equip.Done.equipped");
   }
 
   async function cycle(sheet, slot, pos) {
@@ -71,7 +78,7 @@ export function createEquipmentTab({ inventory, equipment, env, notices }) {
 
   async function unequipTo(sheet, id, target) {
     const res = await equipment.unequip(sheet.actor, id, target);
-    if (!res.ok) refuse(res, nameOf(sheet.actor, id));
+    if (!res.ok) refuse(res, nameOf(sheet.actor, id)); else done(sheet.actor, id, "BUXA.Equip.Done.unequipped");
     return res.ok;
   }
 

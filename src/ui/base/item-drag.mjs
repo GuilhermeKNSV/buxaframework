@@ -339,9 +339,11 @@ export function makeItemDrag(root, o) {
       await fly(d, r.left + (r.width - d.w * s) / 2 - d.offX * (1 - s), r.top + (r.height - d.h * s) / 2 - d.offY * (1 - s), { turn: 0, scale: s, ms: 180 });
       if (await write) {
         await waitForRedraw(d, oldEl);
+        // Seat (owner 2026-11-09): the ghost fades as the real picture pops in with a flash and a rarity ring.
         const host = v.slot.el.closest(".application") ?? root;
         const slot = host.querySelector(`[data-eq-slot="${v.slot.id}"]`);
-        if (slot && !reduced()) { slot.classList.remove("is-landing"); void slot.offsetWidth; slot.classList.add("is-landing"); }
+        if (slot && !reduced()) { slot.classList.remove("is-equipped"); void slot.offsetWidth; slot.classList.add("is-equipped"); (doc.defaultView ?? globalThis).setTimeout(() => slot.classList.remove("is-equipped"), 700); }
+        if (!reduced()) await d.ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: "forwards" }).finished.catch(() => {});
         finish(d);
         return;
       }

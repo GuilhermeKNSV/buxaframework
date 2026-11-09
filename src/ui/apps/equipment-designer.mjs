@@ -140,6 +140,7 @@ export function createEquipmentDesignerClass({ api }, BuxaAppMixin, { registry, 
       if (!f) return;
       const v = el.type === "checkbox" ? el.checked : el.type === "number" || el.type === "range" ? Math.round(Number(el.value)) : el.value;
       if (f === "snap") return this.#set({ ...deepClone(this.draft), snap: v });
+      if (f === "fade") return this.#set({ ...deepClone(this.draft), fade: v });
       const [scope, key] = f.split(".");
       if (scope === "slot" && this.selected) {
         const patch = { [key]: v };

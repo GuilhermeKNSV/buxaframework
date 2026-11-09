@@ -44,6 +44,7 @@ export function buildEquipConfigView({ draft, layout, native, img, localize: L, 
     adjustedText: F("BUXA.EqC.Adjusted", { n: Object.keys(art.sizes ?? {}).length }),
     img,
     color: rarityColorVar(draft.rarity ?? "common"),
+    fade: layout.fade !== false,
     previews: [preview("huge"), preview("small")],
     summary: mode === "off" || (mode === "type" && !byType) ? L("BUXA.EqC.SumNone")
       : F("BUXA.EqC.SumSlots", { slots: mode === "type" ? byTypeText : e.any ? L("BUXA.EqC.AnySlot") : (types.map(typeName).join(", ") || "—") })
