@@ -3,6 +3,7 @@ import { formatIncrease } from "../../core/items/increases.mjs";
 import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mjs";
 import { buildShapeView } from "./shape-context.mjs";
 import { itemDisplayChoices, lineDisplayChoices } from "./display-choices.mjs";
+import { buildWritingView } from "./writing-context.mjs";
 import { prepareItemSheetContext } from "../sheets/item-sheet-context.mjs";
 import {
   DISCOVERY, ROLL_MODES, MODIFIER_KINDS, ACTIVATIONS, INCREASE_MODES, RANGE_DISPLAY
@@ -116,8 +117,10 @@ const FIELD_KEYS = {
  * item header, nav badges, per-row summaries, the first problem in plain words and a live
  * preview of what players see for each line. Builds on prepareItemConfigContext.
  */
-export function prepareItemConfigView({ img, transformChoices = [], ...args }) {
+export function prepareItemConfigView({ img, transformChoices = [], styleOpen = null, ...args }) {
   const base = prepareItemConfigContext(args);
+  const fmt = args.format ?? ((k, d) => args.localize(k).replace(/\{(\w+)\}/g, (_, x) => d[x]));
+  const writing = buildWritingView({ draft: args.draft, styleOpen, localize: args.localize, format: fmt });
   const L = args.localize;
   const draft = args.draft;
   const sel = (list) => list.find((o) => o.selected) ?? list[0];
@@ -203,6 +206,7 @@ export function prepareItemConfigView({ img, transformChoices = [], ...args }) {
     counts: { dice: draft.dice.length, bonuses: draft.increases.length, effects: draft.effects.length },
     charges,
     chargesError: Object.keys(args.errors ?? {}).some((k) => k.startsWith("uses")),
+    writing,
     shape: buildShapeView(draft, { img, rarityColor: rarity.color, localize: L, format: (k, d) => L(k).replace(/\{(\w+)\}/g, (_, x) => d[x]) }),
     shapeError: Object.keys(args.errors ?? {}).some((k) => k.startsWith("shape") || k.startsWith("art") || k.startsWith("stack"))
   };

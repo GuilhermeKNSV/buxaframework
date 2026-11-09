@@ -522,7 +522,8 @@
       "KeepWorst": "keep worst"
     },
     "Common": {
-      "Cancel": "Cancel"
+      "Cancel": "Cancel",
+      "Close": "Close"
     },
     "PS": {
       "Title": "Player Sheet settings",
@@ -821,6 +822,57 @@
       "Saved": "Item display defaults saved.",
       "DifferItemsOne": "1 item differs",
       "DifferLinesOne": "1 line differs"
+    },
+    "Writing": {
+      "ShowType": "Show the type label",
+      "TypePlaceholder": "e.g. Gauntlet",
+      "TypeOff": "No type in the subtitle (never the system's item type).",
+      "Description": "Description",
+      "PiecesHint": "Pieces are joined in order. Each has its own discovery state and can show a different text once revealed.",
+      "Piece": "Piece {n}",
+      "JoinLabel": "Join with the piece before",
+      "Join": {
+        "space": "Space",
+        "direct": "Directly",
+        "newline": "New line"
+      },
+      "PlayersSee": "Players see",
+      "AfterReveal": "After reveal (replaces it)",
+      "AfterRevealHint": "Empty: keeps the text on the left",
+      "AddPiece": "Add piece",
+      "MoveUp": "Move up",
+      "MoveDown": "Move down",
+      "Decorations": "Decorations",
+      "DecorationsHint": "Dividers, symbols, short texts and spacing, placed on the item sheet.",
+      "Deco": {
+        "divider": "Divider",
+        "symbols": "Symbols",
+        "text": "Text",
+        "spacer": "Spacer"
+      },
+      "Place": {
+        "beforeDice": "Before the dice",
+        "afterDice": "Between dice and bonuses",
+        "beforeDescription": "Before the description"
+      },
+      "PlaceLabel": "Where",
+      "Glyph": "Symbol",
+      "Count": "How many",
+      "LineStyle": "Line style",
+      "BonusLine": "Bonus line",
+      "ShowOnItem": "Show on item",
+      "Label": "Label",
+      "LabelAuto": "Empty: automatic",
+      "ColorLabel": "Colour",
+      "Icon": "Icon",
+      "NoIcon": "No icon",
+      "Color": {
+        "neutral": "Neutral",
+        "item": "Item rarity",
+        "custom": "Custom"
+      },
+      "RevealChange": "When revealed, change to",
+      "RevealHint": "A locked line shows the look above without its colour; once revealed it switches to this."
     }
   }
 }

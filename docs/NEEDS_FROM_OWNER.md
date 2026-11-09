@@ -102,3 +102,10 @@
 - [ ] Configure Settings → **GM tags on item sheets** (your own choice; other GMs keep theirs).
 - [ ] If you had turned on "Frame item images" or off "Show dice ranges" before: those choices carried over into the new defaults (once).
 
+## M2d-2 — Writing the item (check in Foundry)
+- [ ] Configure an item → Overview: **Type label** has a switch; off = no type in the subtitle (it never shows dnd5e's "Weapon"/"Loot" any more). Up to 48 characters.
+- [ ] **Description**: Off / Standard / Modular. Modular: add pieces, set each one Revealed / Locked / Hidden / GM only, how it joins the one before (space, directly, new line), and an optional text that replaces it once revealed. Check the Player and GM preview. Your old flavor text is the Standard description.
+- [ ] **Decorations**: add a divider, symbols (✦ × 5), a short text and a spacer; place them before the dice, between dice and bonuses, or before the description; colour neutral / item rarity / a rarity.
+- [ ] Function → the brush button on a dice, bonus or ★ row opens its **Line style**: show on item, label, colour (neutral, item rarity, a rarity, custom), icon, and "When revealed, change to" for bonus and ★ lines. A locked line never shows its colour.
+- [ ] Dice text: "2d6 + 3", ranges as "[5–15]" after the line, no "+ 0", a missing source "?d6", 0 dice show just the number.
+

@@ -44,7 +44,7 @@
       <div class="bxf-card2">
         <div class="bxf-card2__body bxf-grid2">
           <label class="bxf-field bxf-span2"><span>Name</span><input type="text" data-path="name" value="Stormcaller&#x27;s Gauntlet" class=""></label>
-          <label class="bxf-field"><span>Type label</span><input type="text" data-path="typeLabel" value="Gauntlet" maxlength="40" class=""></label>
+          <div class="bxf-field"><span class="bxf-field__row">Type label<label class="bxf-switch bxf-switch--sm"><input type="checkbox" data-path="typeLabelOn" data-type="bool" checked aria-label="Show the type label"><span></span></label></span><input type="text" data-path="typeLabel" value="Gauntlet" maxlength="48" placeholder="e.g. Gauntlet" class="" aria-label="Type label"></div>
           
           
           <div class="bxf-field bxf-span3"><span>Rarity</span>
@@ -63,7 +63,92 @@
         
       </div>
       <div class="bxf-card2">
-        <div class="bxf-card2__body"><label class="bxf-field"><span>Flavor quote</span><textarea class="bxf-config__textarea" data-path="flavor" rows="3">Forged in the eye of a dying storm. When you strike, the air smells of rain.</textarea></label></div>
+        <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">Description</div></div>
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="description.mode" data-seg-value="off">Off</button><button type="button" class="bxf-seg__opt" data-seg-path="description.mode" data-seg-value="standard">Standard</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="description.mode" data-seg-value="modular">Modular</button></div></div>
+        <div class="bxf-card2__body bxf-stack">
+          <p class="bxf-config__desc">Pieces are joined in order. Each has its own discovery state and can show a different text once revealed.</p>
+          <div class="bxf-piece is-revealed">
+            <div class="bxf-piece__head">
+              <span class="bxf-piece__num">Piece 1</span>
+              <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="description.pieces.0.discovery" data-seg-value="revealed">Revealed</button><button type="button" class="bxf-seg__opt" data-seg-path="description.pieces.0.discovery" data-seg-value="locked">Locked</button><button type="button" class="bxf-seg__opt" data-seg-path="description.pieces.0.discovery" data-seg-value="hidden">Hidden</button><button type="button" class="bxf-seg__opt" data-seg-path="description.pieces.0.discovery" data-seg-value="gmOnly">GM only</button></div>
+              
+              <span class="bxf-piece__tools">
+                <button type="button" class="bxf-ibtn" data-wr="movePiece" data-i="0" data-delta="-1" disabled aria-label="Move up">↑</button>
+                <button type="button" class="bxf-ibtn" data-wr="movePiece" data-i="0" data-delta="1"  aria-label="Move down">↓</button>
+                <button type="button" class="bxf-ibtn" data-wr="removePiece" data-i="0" aria-label="Remove">✕</button>
+              </span>
+            </div>
+            <div class="bxf-piece__texts">
+              <label class="bxf-field"><span>Players see</span><textarea class="bxf-config__textarea" rows="2" data-path="description.pieces.0.text">Forged in the eye of a dying storm.</textarea></label>
+              <label class="bxf-field"><span>After reveal (replaces it)</span><textarea class="bxf-config__textarea" rows="2" data-path="description.pieces.0.reveal" placeholder="Empty: keeps the text on the left"></textarea></label>
+            </div>
+          </div>
+          <div class="bxf-piece is-locked">
+            <div class="bxf-piece__head">
+              <span class="bxf-piece__num">Piece 2</span>
+              <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="description.pieces.1.discovery" data-seg-value="revealed">Revealed</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="description.pieces.1.discovery" data-seg-value="locked">Locked</button><button type="button" class="bxf-seg__opt" data-seg-path="description.pieces.1.discovery" data-seg-value="hidden">Hidden</button><button type="button" class="bxf-seg__opt" data-seg-path="description.pieces.1.discovery" data-seg-value="gmOnly">GM only</button></div>
+              <div class="bxf-seg bxf-seg--sm" aria-label="Join with the piece before"><button type="button" class="bxf-seg__opt is-on" data-seg-path="description.pieces.1.join" data-seg-value="space">Space</button><button type="button" class="bxf-seg__opt" data-seg-path="description.pieces.1.join" data-seg-value="direct">Directly</button><button type="button" class="bxf-seg__opt" data-seg-path="description.pieces.1.join" data-seg-value="newline">New line</button></div>
+              <span class="bxf-piece__tools">
+                <button type="button" class="bxf-ibtn" data-wr="movePiece" data-i="1" data-delta="-1"  aria-label="Move up">↑</button>
+                <button type="button" class="bxf-ibtn" data-wr="movePiece" data-i="1" data-delta="1" disabled aria-label="Move down">↓</button>
+                <button type="button" class="bxf-ibtn" data-wr="removePiece" data-i="1" aria-label="Remove">✕</button>
+              </span>
+            </div>
+            <div class="bxf-piece__texts">
+              <label class="bxf-field"><span>Players see</span><textarea class="bxf-config__textarea" rows="2" data-path="description.pieces.1.text">It hums faintly.</textarea></label>
+              <label class="bxf-field"><span>After reveal (replaces it)</span><textarea class="bxf-config__textarea" rows="2" data-path="description.pieces.1.reveal" placeholder="Empty: keeps the text on the left">When you strike, the air smells of rain.</textarea></label>
+            </div>
+          </div>
+          <button type="button" class="bxf-addrow bxf-addrow--inside" data-wr="addPiece"><span>+</span>Add piece</button>
+        </div>
+      </div>
+      <div class="bxf-card2">
+        <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">Decorations</div><div class="bxf-config__desc">Dividers, symbols, short texts and spacing, placed on the item sheet.</div></div></div>
+        <div class="bxf-trow bxf-deco-row">
+          <span class="bxf-chip">Divider</span>
+          
+          
+          <select data-path="decorations.0.place" aria-label="Where"><option value="beforeDice" selected>Before the dice</option><option value="afterDice" >Between dice and bonuses</option><option value="beforeDescription" >Before the description</option></select>
+          <span class="bxf-swatch" style="background: var(--c)"></span>
+          <select data-path="decorations.0.color" aria-label="Colour"><option value="neutral" >Neutral</option><option value="item" selected>Item rarity</option><option value="rarity:junk" >Junk</option><option value="rarity:common" >Common</option><option value="rarity:uncommon" >Uncommon</option><option value="rarity:rare" >Rare</option><option value="rarity:epic" >Epic</option><option value="rarity:legendary" >Legendary</option><option value="rarity:mythical" >Mythical</option><option value="rarity:relic" >Relic</option><option value="rarity:masterwork" >Masterwork</option><option value="rarity:secret" >Secret</option><option value="rarity:divine" >Divine</option><option value="rarity:special" >Special</option></select>
+          <span class="bxf-piece__tools">
+            <button type="button" class="bxf-ibtn" data-wr="moveDeco" data-i="0" data-delta="-1" disabled aria-label="Move up">↑</button>
+            <button type="button" class="bxf-ibtn" data-wr="moveDeco" data-i="0" data-delta="1"  aria-label="Move down">↓</button>
+            <button type="button" class="bxf-ibtn" data-wr="removeDeco" data-i="0" aria-label="Remove">✕</button>
+          </span>
+        </div>
+        <div class="bxf-trow bxf-deco-row">
+          <span class="bxf-chip">Symbols</span>
+          <input type="text" class="bxf-deco-row__glyph" maxlength="2" data-path="decorations.1.glyph" value="✦" aria-label="Symbol"><input type="text" inputmode="numeric" class="bxf-num bxf-deco-row__count" data-path="decorations.1.count" data-type="int" value="5" aria-label="How many">
+          
+          <select data-path="decorations.1.place" aria-label="Where"><option value="beforeDice" >Before the dice</option><option value="afterDice" selected>Between dice and bonuses</option><option value="beforeDescription" >Before the description</option></select>
+          <span class="bxf-swatch" style="background: var(--bxf-rarity-legendary)"></span>
+          <select data-path="decorations.1.color" aria-label="Colour"><option value="neutral" >Neutral</option><option value="item" >Item rarity</option><option value="rarity:junk" >Junk</option><option value="rarity:common" >Common</option><option value="rarity:uncommon" >Uncommon</option><option value="rarity:rare" >Rare</option><option value="rarity:epic" >Epic</option><option value="rarity:legendary" selected>Legendary</option><option value="rarity:mythical" >Mythical</option><option value="rarity:relic" >Relic</option><option value="rarity:masterwork" >Masterwork</option><option value="rarity:secret" >Secret</option><option value="rarity:divine" >Divine</option><option value="rarity:special" >Special</option></select>
+          <span class="bxf-piece__tools">
+            <button type="button" class="bxf-ibtn" data-wr="moveDeco" data-i="1" data-delta="-1"  aria-label="Move up">↑</button>
+            <button type="button" class="bxf-ibtn" data-wr="moveDeco" data-i="1" data-delta="1"  aria-label="Move down">↓</button>
+            <button type="button" class="bxf-ibtn" data-wr="removeDeco" data-i="1" aria-label="Remove">✕</button>
+          </span>
+        </div>
+        <div class="bxf-trow bxf-deco-row">
+          <span class="bxf-chip">Text</span>
+          
+          <input type="text" class="bxf-deco-row__text" maxlength="120" data-path="decorations.2.text" value="Bound to the storm" aria-label="Text">
+          <select data-path="decorations.2.place" aria-label="Where"><option value="beforeDice" >Before the dice</option><option value="afterDice" >Between dice and bonuses</option><option value="beforeDescription" selected>Before the description</option></select>
+          <span class="bxf-swatch" style="background: var(--bxf-ink)"></span>
+          <select data-path="decorations.2.color" aria-label="Colour"><option value="neutral" selected>Neutral</option><option value="item" >Item rarity</option><option value="rarity:junk" >Junk</option><option value="rarity:common" >Common</option><option value="rarity:uncommon" >Uncommon</option><option value="rarity:rare" >Rare</option><option value="rarity:epic" >Epic</option><option value="rarity:legendary" >Legendary</option><option value="rarity:mythical" >Mythical</option><option value="rarity:relic" >Relic</option><option value="rarity:masterwork" >Masterwork</option><option value="rarity:secret" >Secret</option><option value="rarity:divine" >Divine</option><option value="rarity:special" >Special</option></select>
+          <span class="bxf-piece__tools">
+            <button type="button" class="bxf-ibtn" data-wr="moveDeco" data-i="2" data-delta="-1"  aria-label="Move up">↑</button>
+            <button type="button" class="bxf-ibtn" data-wr="moveDeco" data-i="2" data-delta="1" disabled aria-label="Move down">↓</button>
+            <button type="button" class="bxf-ibtn" data-wr="removeDeco" data-i="2" aria-label="Remove">✕</button>
+          </span>
+        </div>
+        <div class="bxf-trow bxf-deco-add">
+          <button type="button" class="bxf-btn" data-wr="addDeco" data-kind="divider">+ Divider</button>
+          <button type="button" class="bxf-btn" data-wr="addDeco" data-kind="symbols">+ Symbols</button>
+          <button type="button" class="bxf-btn" data-wr="addDeco" data-kind="text">+ Text</button>
+          <button type="button" class="bxf-btn" data-wr="addDeco" data-kind="spacer">+ Spacer</button>
+        </div>
       </div>
     </section>
 
@@ -77,13 +162,40 @@
           <button type="button" class="bxf-seg__opt" data-action="fnFilter" data-filter="effects">Effects 1</button>
         </div>
       </header>
+      <div class="bxf-card2 bxf-style-panel" style="--c: var(--bxf-rarity-epic)">
+        <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">Line style · Bonus line</div></div>
+          <span class="bxf-config__desc">Show on item</span><label class="bxf-switch"><input type="checkbox" data-path="increases.1.style.show" data-type="bool" checked aria-label="Show on item"><span></span></label>
+          <button type="button" class="bxf-ibtn" data-wr="closeStyle" aria-label="Close">✕</button></div>
+        <div class="bxf-card2__body bxf-stack">
+          <div class="bxf-look">
+            <span class="bxf-look__lbl">Label</span><input type="text" maxlength="40" data-path="increases.1.style.label" value="Intelligence" placeholder="Empty: automatic" aria-label="Label">
+            <span class="bxf-look__lbl">Colour</span>
+            <span class="bxf-look__colors"><span class="bxf-swatch" style="background: var(--bxf-ink)"></span><select data-path="increases.1.style.color" aria-label="Colour"><option value="neutral" selected>Neutral</option><option value="item" >Item rarity</option><option value="rarity:junk" >Junk</option><option value="rarity:common" >Common</option><option value="rarity:uncommon" >Uncommon</option><option value="rarity:rare" >Rare</option><option value="rarity:epic" >Epic</option><option value="rarity:legendary" >Legendary</option><option value="rarity:mythical" >Mythical</option><option value="rarity:relic" >Relic</option><option value="rarity:masterwork" >Masterwork</option><option value="rarity:secret" >Secret</option><option value="rarity:divine" >Divine</option><option value="rarity:special" >Special</option></select>
+              <button type="button" class="bxf-btn bxf-btn--quiet" data-wr="customColor" data-path="increases.1.style.color">Custom</button></span>
+            <span class="bxf-look__lbl">Icon</span>
+            <span class="bxf-look__icons"><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.icon" data-seg-value="__default" aria-label="No icon">∅</button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.icon" data-seg-value="bolt" aria-label="bolt"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.icon" data-seg-value="frost" aria-label="frost"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11M9 4l3 3 3-3M9 20l3-3 3 3"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.icon" data-seg-value="fire" aria-label="fire"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 6-5 8 0 4 3 7 7 7z"/></svg></button><button type="button" class="bxf-iconpick is-on" data-seg-path="increases.1.style.icon" data-seg-value="star" aria-label="star"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.icon" data-seg-value="skull" aria-label="skull"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8 8 0 0 0-5 14v3h10v-3a8 8 0 0 0-5-14zM9 11h.01M15 11h.01M10 20v-3M14 20v-3"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.icon" data-seg-value="heart" aria-label="heart"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.icon" data-seg-value="shield" aria-label="shield"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.icon" data-seg-value="sword" aria-label="sword"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3H21v6.5L9 21l-3.5-3.5zM4 14l6 6M3 21l3-3"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.icon" data-seg-value="eye" aria-label="eye"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.icon" data-seg-value="moon" aria-label="moon"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.icon" data-seg-value="sun" aria-label="sun"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.icon" data-seg-value="drop" aria-label="drop"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></button></span>
+          </div>
+          <div class="bxf-look-reveal">
+            <div class="bxf-trow bxf-trow--flat"><div class="bxf-trow__text"><div class="bxf-trow__title">When revealed, change to</div><div class="bxf-config__desc">A locked line shows the look above without its colour; once revealed it switches to this.</div></div>
+              <label class="bxf-switch"><input type="checkbox" data-wr="toggleReveal" data-path="increases.1" checked aria-label="When revealed, change to"><span></span></label></div>
+          <div class="bxf-look">
+            <span class="bxf-look__lbl">Label</span><input type="text" maxlength="40" data-path="increases.1.style.reveal.label" value="Mind of the Storm" placeholder="Empty: automatic" aria-label="Label">
+            <span class="bxf-look__lbl">Colour</span>
+            <span class="bxf-look__colors"><span class="bxf-swatch" style="background: var(--c)"></span><select data-path="increases.1.style.reveal.color" aria-label="Colour"><option value="neutral" >Neutral</option><option value="item" selected>Item rarity</option><option value="rarity:junk" >Junk</option><option value="rarity:common" >Common</option><option value="rarity:uncommon" >Uncommon</option><option value="rarity:rare" >Rare</option><option value="rarity:epic" >Epic</option><option value="rarity:legendary" >Legendary</option><option value="rarity:mythical" >Mythical</option><option value="rarity:relic" >Relic</option><option value="rarity:masterwork" >Masterwork</option><option value="rarity:secret" >Secret</option><option value="rarity:divine" >Divine</option><option value="rarity:special" >Special</option></select>
+              <button type="button" class="bxf-btn bxf-btn--quiet" data-wr="customColor" data-path="increases.1.style.reveal.color">Custom</button></span>
+            <span class="bxf-look__lbl">Icon</span>
+            <span class="bxf-look__icons"><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.reveal.icon" data-seg-value="__default" aria-label="No icon">∅</button><button type="button" class="bxf-iconpick is-on" data-seg-path="increases.1.style.reveal.icon" data-seg-value="bolt" aria-label="bolt"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.reveal.icon" data-seg-value="frost" aria-label="frost"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11M9 4l3 3 3-3M9 20l3-3 3 3"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.reveal.icon" data-seg-value="fire" aria-label="fire"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 6-5 8 0 4 3 7 7 7z"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.reveal.icon" data-seg-value="star" aria-label="star"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.reveal.icon" data-seg-value="skull" aria-label="skull"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8 8 0 0 0-5 14v3h10v-3a8 8 0 0 0-5-14zM9 11h.01M15 11h.01M10 20v-3M14 20v-3"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.reveal.icon" data-seg-value="heart" aria-label="heart"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.reveal.icon" data-seg-value="shield" aria-label="shield"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.reveal.icon" data-seg-value="sword" aria-label="sword"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3H21v6.5L9 21l-3.5-3.5zM4 14l6 6M3 21l3-3"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.reveal.icon" data-seg-value="eye" aria-label="eye"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.reveal.icon" data-seg-value="moon" aria-label="moon"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.reveal.icon" data-seg-value="sun" aria-label="sun"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button><button type="button" class="bxf-iconpick" data-seg-path="increases.1.style.reveal.icon" data-seg-value="drop" aria-label="drop"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></button></span>
+          </div>
+          </div>
+        </div>
+      </div>
       <div class="bxf-config__fn" data-filter="all">
         <div class="bxf-fn-dice">
           <div class="bxf-card2">
             <div class="bxf-card2__head">
               <span class="bxf-icon-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="12" cy="12" r="1.2"/></svg></span>
               <div class="bxf-card2__titles"><input type="text" class="bxf-inline-title" data-path="dice.0.label" value="Lightning Damage" aria-label="Label"><div class="bxf-config__desc">Main line on the sheet · 2d6 + Dexterity · rolled with advantage</div></div>
-              <button type="button" class="bxf-ibtn" data-action="removeRow" data-list="dice" data-id="d1" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+              <button type="button" class="bxf-ibtn" data-wr="openStyle" data-path="dice.0" aria-label="Line style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg></button><button type="button" class="bxf-ibtn" data-action="removeRow" data-list="dice" data-id="d1" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
             </div>
             <div class="bxf-card2__body bxf-grid4">
               <div class="bxf-field"><span>Dice</span><div class="bxf-seg"><button type="button" class="bxf-seg__opt is-on" data-seg-path="dice.0.mode" data-seg-value="fixed">Fixed</button><button type="button" class="bxf-seg__opt" data-seg-path="dice.0.mode" data-seg-value="attribute">From attribute</button></div></div>
@@ -116,7 +228,7 @@
             <input type="text" inputmode="decimal" class="bxf-num" data-path="increases.0.value" data-type="number" value="1" aria-label="Value">
             <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="increases.0.activation" data-seg-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt" data-seg-path="increases.0.activation" data-seg-value="passive">Carried</button></div>
             <button type="button" class="bxf-chip bxf-chip--revealed" data-action="gotoAccess"><span class="bxf-chip__dot"></span>Revealed</button>
-            <button type="button" class="bxf-ibtn" data-action="removeRow" data-list="increases" data-id="a" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+            <button type="button" class="bxf-ibtn" data-wr="openStyle" data-path="increases.0" aria-label="Line style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg></button><button type="button" class="bxf-ibtn" data-action="removeRow" data-list="increases" data-id="a" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
           </div>
           
           
@@ -127,7 +239,7 @@
             <input type="text" inputmode="decimal" class="bxf-num" data-path="increases.1.value" data-type="number" value="10" aria-label="Value">
             <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="increases.1.activation" data-seg-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="increases.1.activation" data-seg-value="passive">Carried</button></div>
             <button type="button" class="bxf-chip bxf-chip--revealed" data-action="gotoAccess"><span class="bxf-chip__dot"></span>Revealed</button>
-            <button type="button" class="bxf-ibtn" data-action="removeRow" data-list="increases" data-id="b" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+            <button type="button" class="bxf-ibtn" data-wr="openStyle" data-path="increases.1" aria-label="Line style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg></button><button type="button" class="bxf-ibtn" data-action="removeRow" data-list="increases" data-id="b" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
           </div>
           
           
@@ -138,7 +250,7 @@
             <input type="text" inputmode="decimal" class="bxf-num" data-path="increases.2.value" data-type="number" value="2" aria-label="Value">
             <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="increases.2.activation" data-seg-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt" data-seg-path="increases.2.activation" data-seg-value="passive">Carried</button></div>
             <button type="button" class="bxf-chip bxf-chip--locked" data-action="gotoAccess"><span class="bxf-chip__dot"></span>Locked</button>
-            <button type="button" class="bxf-ibtn" data-action="removeRow" data-list="increases" data-id="c" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+            <button type="button" class="bxf-ibtn" data-wr="openStyle" data-path="increases.2" aria-label="Line style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg></button><button type="button" class="bxf-ibtn" data-action="removeRow" data-list="increases" data-id="c" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
           </div>
           
           
@@ -149,7 +261,7 @@
             <input type="text" inputmode="decimal" class="bxf-num" data-path="increases.3.value" data-type="number" value="1" aria-label="Value">
             <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="increases.3.activation" data-seg-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt" data-seg-path="increases.3.activation" data-seg-value="passive">Carried</button></div>
             <button type="button" class="bxf-chip bxf-chip--hidden" data-action="gotoAccess"><span class="bxf-chip__dot"></span>Hidden</button>
-            <button type="button" class="bxf-ibtn" data-action="removeRow" data-list="increases" data-id="d" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+            <button type="button" class="bxf-ibtn" data-wr="openStyle" data-path="increases.3" aria-label="Line style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg></button><button type="button" class="bxf-ibtn" data-action="removeRow" data-list="increases" data-id="d" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
           </div>
           
           
@@ -162,7 +274,7 @@
             <span class="bxf-config__star">★</span>
             <input type="text" class="bxf-grow" data-path="effects.0.text" value="Strikes against wet targets arc to one more enemy within 10 ft." aria-label="Effect text">
             <button type="button" class="bxf-chip bxf-chip--revealed" data-action="gotoAccess"><span class="bxf-chip__dot"></span>Revealed</button>
-            <button type="button" class="bxf-ibtn" data-action="removeRow" data-list="effects" data-id="e" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+            <button type="button" class="bxf-ibtn" data-wr="openStyle" data-path="effects.0" aria-label="Line style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg></button><button type="button" class="bxf-ibtn" data-action="removeRow" data-list="effects" data-id="e" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
           </div>
           
           <button type="button" class="bxf-addrow bxf-addrow--inside" data-action="addEffect"><span>+</span>Add a unique effect</button>
@@ -361,30 +473,32 @@
     </header>
     <div class="bxf-rule"></div>
 
-    <div class="bxf-card__main"><b>2d6 + 3</b><span>Lightning Damage</span></div>
-    <div class="bxf-card__note">Rolled with advantage · Range 5–15</div>
+    <div class="bxf-deco bxf-deco--divider" style="--dc: var(--c)"></div>
+    <div class="bxf-card__main is-styled" style="--lc: var(--c)"><svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><b>2d6 + 3</b><span>Lightning Damage</span><span class="bxf-card__range">[5–15]</span></div>
+    <div class="bxf-card__note">Rolled with advantage</div>
+    <div class="bxf-deco bxf-deco--symbols" style="--dc: var(--bxf-rarity-legendary)"><span>✦ ✦ ✦ ✦ ✦</span></div>
 
-    <div class="bxf-line bxf-line--stat">
+    <div class="bxf-line bxf-line--stat" style="">
       <i></i>
       <span><b>+1</b> Dexterity Modifier</span>
       
     </div>
-    <div class="bxf-line bxf-line--stat">
-      <i></i>
-      <span><b>+10%</b> Intelligence <em>while carried</em></span>
+    <div class="bxf-line bxf-line--stat is-styled" style="--lc: var(--c)">
+      <svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+      <span><b>+10%</b> Mind of the Storm <em>while carried</em></span>
       
     </div>
-    <div class="bxf-line bxf-line--lock">
+    <div class="bxf-line bxf-line--lock" style="">
       <i></i>
       <span><b>+2</b> Constitution</span>
       <span class="bxf-tag bxf-tag--locked">Locked</span>
     </div>
-    <div class="bxf-line bxf-line--hidden">
+    <div class="bxf-line bxf-line--hidden" style="">
       <i></i>
       <span>Unknown property</span>
       
     </div>
-    <div class="bxf-line bxf-line--star">
+    <div class="bxf-line bxf-line--star" style="">
       <span class="bxf-star">★</span>
       <span>Strikes against wet targets arc to one more enemy within 10 ft.</span>
       
@@ -397,8 +511,9 @@
       <span class="bxf-charges__note">Recharges every 3 of your turns</span>
     </div>
 
+    <div class="bxf-deco bxf-deco--text"><span>Bound to the storm</span></div>
     <div class="bxf-rule"></div>
-    <div class="bxf-card__flavor">Forged in the eye of a dying storm. When you strike, the air smells of rain.</div>
+    <div class="bxf-card__flavor"><span class="">Forged in the eye of a dying storm.</span> <span class="is-locked">It hums faintly.</span><span class="bxf-card__lock" aria-hidden="true">🔒</span></div>
 
     <footer class="bxf-card__foot">
       <span>Gauntlet · 1.5 lb</span>

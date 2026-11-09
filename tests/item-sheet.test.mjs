@@ -24,7 +24,7 @@ describe("item sheet context", () => {
   it("an item without Buxa rules shows as Common with no warning", () => {
     const c = ctx(undefined);
     expect(c.view.rarity).toBe("common");
-    expect(c.kindText).toBe("Common Loot");
+    expect(c.kindText).toBe("Common"); // never the dnd5e type (items R91)
     expect(c.warning).toBe("");
   });
 
@@ -62,7 +62,8 @@ describe("item sheet context", () => {
 
   it("main line note shows advantage and the real range", () => {
     const c = ctx(sampleRules(SAMPLES[4]), { item: { actor: { abilities: { dex: { value: 16, mod: 3 } }, level: 9 } } });
-    expect(c.mainNote).toBe("Rolled with advantage · Range 5–15");
+    expect(c.mainNote).toBe("Rolled with advantage");
+    expect(c.mainRange).toBe("[5–15]"); // items R92
   });
 });
 

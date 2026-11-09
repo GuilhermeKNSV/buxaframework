@@ -15,7 +15,7 @@ describe("item rules validation", () => {
   });
 
   it("names every bad field instead of fixing it", () => {
-    const rules = { ...defaultItemRules(), rarity: "homebrew", dice: [dice({ count: 0 })], uses: { max: 0, onExhaust: "disable" } };
+    const rules = { ...defaultItemRules(), rarity: "homebrew", dice: [dice({ count: -1 })], uses: { max: 0, onExhaust: "disable" } }; // 0 dice is allowed (items R94)
     const errors = validateItemRules(rules);
     expect(errors).toContain("rarity: unknown rarity");
     expect(errors.some((e) => e.startsWith("dice[0].count"))).toBe(true);

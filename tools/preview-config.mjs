@@ -16,10 +16,26 @@ const localize = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
 Handlebars.registerHelper("localize", localize);
 const attributes = [["str", "Strength"], ["dex", "Dexterity"], ["con", "Constitution"], ["int", "Intelligence"], ["wis", "Wisdom"], ["cha", "Charisma"]].map(([key, label]) => ({ key, label }));
 const img = pathToFileURL("D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp").href;
-const context = prepareItemConfigView({ img, draft: { ...sampleRules(SAMPLES[4]), shape: [[0, 0], [0, 1], [0, 2], [1, 2]], art: { scale: 105, rot: -8, x: 0, y: -4 }, stack: { key: "stkPreview0001", max: 20 } }, name: SAMPLES[4].name, attributes, errors: errorsByPath(["dice[0].faces: 2 to 1000"]), dirty: true, localize });
+// M2d-2 writing: modular description, decorations, a styled bonus line (with a revealed look), dice icon.
+const written = (() => {
+  const r = sampleRules(SAMPLES[4]);
+  r.description = { mode: "modular", text: "", pieces: [
+    { id: "p1", text: "Forged in the eye of a dying storm.", discovery: "revealed", join: "space" },
+    { id: "p2", text: "It hums faintly.", reveal: "When you strike, the air smells of rain.", discovery: "locked", join: "space" }
+  ] };
+  r.decorations = [
+    { id: "d1", kind: "divider", place: "beforeDice", color: "item" },
+    { id: "d2", kind: "symbols", glyph: "✦", count: 5, place: "afterDice", color: "rarity:legendary" },
+    { id: "d3", kind: "text", text: "Bound to the storm", place: "beforeDescription", color: "neutral" }
+  ];
+  r.dice = r.dice.map((d, i) => (i === 0 ? { ...d, style: { icon: "bolt", color: "item" } } : d));
+  r.increases = r.increases.map((inc, i) => (i === 1 ? { ...inc, style: { label: "Intelligence", icon: "star", reveal: { label: "Mind of the Storm", color: "item", icon: "bolt" } } } : inc));
+  return r;
+})();
+const context = prepareItemConfigView({ img, styleOpen: "increases.1", draft: { ...written, shape: [[0, 0], [0, 1], [0, 2], [1, 2]], art: { scale: 105, rot: -8, x: 0, y: -4 }, stack: { key: "stkPreview0001", max: 20 } }, name: SAMPLES[4].name, attributes, errors: errorsByPath(["dice[0].faces: 2 to 1000"]), dirty: true, localize });
 const format = (key, data) => localize(key).replace(/\{(\w+)\}/g, (_, k) => data[k]);
 const sheet = previewSheetContext({
-  draft: sampleRules(SAMPLES[4]), lastValid: null, name: SAMPLES[4].name, viewer: "player", framedArt: false, showRanges: true, localize, format,
+  draft: written, lastValid: null, name: SAMPLES[4].name, viewer: "player", framedArt: false, showRanges: true, localize, format,
   targetLabel: (t) => `${attributes.find((a) => a.key === t.key)?.label ?? t.key}${t.field === "mod" ? " Modifier" : ""}`,
   item: { img, typeName: "Loot", weight: 1.5, usageFlag: { schemaVersion: 1, used: 1 }, actor: { abilities: { dex: { value: 16, mod: 3 } }, level: 9 } }
 });

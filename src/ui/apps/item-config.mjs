@@ -7,6 +7,8 @@ import { ITEM_RULES_VERSION, defaultItemRules, validateItemRules } from "../../c
 import { newDice, newIncrease, newEffect, removeEntry } from "../../core/items/rows.mjs";
 import { prepareItemConfigView, previewSheetContext } from "./item-config-context.mjs";
 import { wireShapeEditor } from "./shape-editor.mjs";
+import { wireWritingEditor } from "./writing-editor.mjs";
+import { descriptionOf } from "../../core/items/writing.mjs";
 import { ART_DEFAULT } from "./shape-context.mjs";
 
 /** Unsaved drafts survive closing the window (until saved or discarded), keyed by item uuid. */
@@ -84,6 +86,12 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       // A new item starts from the world's new-item defaults (ADR 0015, items R94).
       this.draft = read.ok && validateItemRules(read.value).length === 0 ? deepClone(read.value) : { ...defaultItemRules(), rarity: itemDisplay?.()?.newItem?.rarity ?? "common" };
       delete this.draft.rev;
+      // The description is edited as one object (items R65): older items start from their flavor text,
+      // new ones from the world's new-item description mode.
+      if (!this.draft.description) {
+        this.draft.description = read.ok ? descriptionOf(this.draft) : { mode: itemDisplay?.()?.newItem?.descriptionMode ?? "standard", text: "", pieces: [] };
+      }
+      this.styleOpen = null;
       this.draftName = this.item.name;
       this.lastValid = deepClone(this.draft);
       this.dirty = false;
@@ -114,6 +122,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
             .map((i) => ({ value: i.uuid, label: i.name }))
             .sort((a, b) => a.label.localeCompare(b.label)),
           draft: this.draft,
+          styleOpen: this.styleOpen,
           name: this.draftName,
           attributes: this.#attributes(),
           errors: this.errors,
@@ -129,10 +138,11 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       this.bxfScope.listen(this.element, "input", onEdit);
       this.bxfScope.listen(this.element, "change", onEdit);
       this.bxfScope.listen(this.element, "click", (event) => this.#onClick(event));
-      wireShapeEditor(this.element, {
-        scope: this.bxfScope,
-        get: () => this.draft,
-        set: (next) => { this.draft = next; this.#remember(); this.render({ parts: ["body", "preview"] }); }
+      const set = (next) => { this.draft = next; this.#remember(); this.render({ parts: ["body", "preview"] }); };
+      wireShapeEditor(this.element, { scope: this.bxfScope, get: () => this.draft, set });
+      wireWritingEditor(this.element, {
+        scope: this.bxfScope, get: () => this.draft, set, newId: () => env.foundry.utils.randomID(),
+        styleOpen: { get: () => this.styleOpen, set: (p) => { this.styleOpen = p; } }
       });
     }
 

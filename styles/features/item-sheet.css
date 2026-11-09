@@ -167,4 +167,19 @@
     24% { text-shadow: 0 0 6px color-mix(in srgb, var(--c) 40%, transparent); }
     36% { text-shadow: 0 0 12px color-mix(in srgb, var(--c) 75%, transparent); }
   }
+  /* Writing the item (items R64-R68, R92; design m2d/Writing). */
+  .bxf .bxf-card__range { font: 500 12px var(--bxf-font-sans); color: var(--bxf-ink-faint); }
+  .bxf .bxf-card__main.is-styled span:not(.bxf-card__range):not(.bxf-tag), .bxf .bxf-line.is-styled > span { color: var(--lc); }
+  .bxf .bxf-card__main .bxf-licon { width: 18px; height: 18px; align-self: center; }
+  .bxf .bxf-licon { flex: none; width: 15px; height: 15px; margin-top: 3px; fill: none; stroke: var(--lc, var(--bxf-metal)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .bxf .bxf-line--dice b { font-family: var(--bxf-font-display); }
+  .bxf .bxf-line--dice em { margin-left: 2px; }
+  .bxf .bxf-deco { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--dc, var(--bxf-ink-muted)); font: 600 13px/1.3 var(--bxf-font-sans); text-align: center; }
+  .bxf .bxf-deco--divider { height: 1px; margin: 4px 12%; background: linear-gradient(90deg, transparent, var(--dc, var(--bxf-line-strong)), transparent); }
+  .bxf .bxf-deco--symbols span { letter-spacing: 6px; font-size: 14px; }
+  .bxf .bxf-deco--text span { font-style: italic; }
+  .bxf .bxf-deco--spacer { height: 12px; }
+  .bxf .bxf-card__flavor .is-locked { opacity: 0.75; }
+  .bxf .bxf-card__flavor .is-gm { text-decoration: underline dotted var(--bxf-ink-faint); }
+  .bxf .bxf-card__lock { margin-left: 4px; font-size: 11px; font-style: normal; opacity: 0.7; }
 }

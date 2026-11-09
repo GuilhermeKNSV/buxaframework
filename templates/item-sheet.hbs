@@ -25,14 +25,19 @@
     </header>
     <div class="bxf-rule"></div>
 
+    {{#each decorations.beforeDice}}<div class="bxf-deco bxf-deco--{{kind}}"{{#if color}} style="--dc: {{color}}"{{/if}}>{{#if text}}<span>{{text}}</span>{{/if}}</div>{{/each}}
     {{#if view.main}}
-    <div class="bxf-card__main"><b>{{view.main.formula}}</b><span>{{view.main.label}}</span>{{#if rollTag}}<span class="bxf-tag">{{rollTag}}</span>{{/if}}</div>
+    <div class="bxf-card__main{{#if mainStyle}} is-styled{{/if}}" style="{{mainStyle}}">{{{mainIconSvg}}}<b>{{view.main.formula}}</b><span>{{view.main.label}}</span>{{#if mainRange}}<span class="bxf-card__range">{{mainRange}}</span>{{/if}}{{#if rollTag}}<span class="bxf-tag">{{rollTag}}</span>{{/if}}</div>
     {{#if mainNote}}<div class="bxf-card__note">{{mainNote}}</div>{{/if}}
     {{/if}}
+    {{#each extraDice}}
+    <div class="bxf-line bxf-line--dice{{#if style}} is-styled{{/if}}" style="{{style}}">{{#if iconSvg}}{{{iconSvg}}}{{else}}<i></i>{{/if}}<span><b>{{formula}}</b> {{label}}{{#if range}} <em>{{range}}</em>{{/if}}</span></div>
+    {{/each}}
+    {{#each decorations.afterDice}}<div class="bxf-deco bxf-deco--{{kind}}"{{#if color}} style="--dc: {{color}}"{{/if}}>{{#if text}}<span>{{text}}</span>{{/if}}</div>{{/each}}
 
     {{#each lines}}
-    <div class="bxf-line bxf-line--{{kind}}">
-      {{#if star}}<span class="bxf-star">★</span>{{else}}<i></i>{{/if}}
+    <div class="bxf-line bxf-line--{{kind}}{{#if style}} is-styled{{/if}}" style="{{style}}">
+      {{#if iconSvg}}{{{iconSvg}}}{{else}}{{#if star}}<span class="bxf-star">★</span>{{else}}<i></i>{{/if}}{{/if}}
       <span>{{#if value}}<b>{{value}}</b> {{/if}}{{text}}{{#if condition}} <em>{{condition}}</em>{{/if}}</span>
       {{#if tagText}}<span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}
     </div>
@@ -47,9 +52,10 @@
     </div>
     {{/if}}
 
-    {{#if flavor}}
+    {{#each decorations.beforeDescription}}<div class="bxf-deco bxf-deco--{{kind}}"{{#if color}} style="--dc: {{color}}"{{/if}}>{{#if text}}<span>{{text}}</span>{{/if}}</div>{{/each}}
+    {{#if description.length}}
     <div class="bxf-rule"></div>
-    <div class="bxf-card__flavor">{{flavor}}</div>
+    <div class="bxf-card__flavor">{{#each description}}{{#if newline}}<br>{{else}}{{#if space}} {{/if}}{{/if}}<span class="{{#if locked}}is-locked{{/if}}{{#if gmOnly}} is-gm{{/if}}">{{text}}</span>{{#if locked}}<span class="bxf-card__lock" aria-hidden="true">🔒</span>{{/if}}{{/each}}</div>
     {{/if}}
 
     <footer class="bxf-card__foot">

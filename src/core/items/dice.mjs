@@ -4,7 +4,7 @@
  * an ownerless world item. Attribute-derived parts that cannot be resolved stay `null` and the
  * view shows a placeholder instead of guessing.
  */
-export function resolveDice(entry, stats) {
+export function resolveDice(entry, stats, { modifierName = null } = {}) {
   const count = entry.mode === "fixed" ? entry.count : attrValue(stats, entry.countFrom);
   const modifier = modifierValue(entry.modifier, stats);
   const bonus = entry.bonus;
@@ -19,7 +19,7 @@ export function resolveDice(entry, stats) {
     known,
     min: known ? count + flat : null,
     max: known ? count * entry.faces + flat : null,
-    formula: formatFormula(count, entry.faces, flat)
+    formula: formatFormula(count, entry.faces, flat, modifier === null ? { name: modifierName, bonus } : null)
   };
 }
 
@@ -35,9 +35,18 @@ function modifierValue(modifier, stats) {
   return Number.isInteger(v) ? v : null;
 }
 
-function formatFormula(count, faces, flat) {
-  const dice = `${count ?? "?"}d${faces}`;
-  if (flat === null) return `${dice} + ?`;
+/**
+ * Tidy dice text (items R92): "NdF + B", one sign and spaces, never "+ 0"; a missing count shows "?dF";
+ * a modifier that cannot be resolved is added by name; 0 dice show the flat number alone.
+ */
+function formatFormula(count, faces, flat, unresolved) {
+  const signed = (n) => `${n > 0 ? "+" : "−"} ${Math.abs(n)}`;
+  const dice = count === 0 ? "" : `${count ?? "?"}d${faces}`;
+  if (unresolved) {
+    const parts = [dice, `+ ${unresolved.name || "?"}`, unresolved.bonus ? signed(unresolved.bonus) : ""].filter(Boolean);
+    return dice ? parts.join(" ") : parts.join(" ").replace(/^\+ /, "");
+  }
+  if (!dice) return String(flat < 0 ? `−${Math.abs(flat)}` : flat);
   if (flat === 0) return dice;
-  return `${dice} ${flat > 0 ? "+" : "−"} ${Math.abs(flat)}`;
+  return `${dice} ${signed(flat)}`;
 }

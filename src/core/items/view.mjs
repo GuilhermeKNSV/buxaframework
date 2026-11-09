@@ -2,6 +2,7 @@ import { resolveRarity } from "../rarity.mjs";
 import { resolveDice } from "./dice.mjs";
 import { formatIncrease } from "./increases.mjs";
 import { displayOf, lineDisplayOf } from "./rules.mjs";
+import { lineLook, readDescription, decorationsAt, typeLabelOf } from "./writing.mjs";
 
 /**
  * Builds what one viewer sees of an item (pure). Players never get GM-only entries; hidden entries
@@ -33,8 +34,9 @@ export function buildItemView({ rules, isGM, stats = null, actorLevel = null, ta
   const mainEntry = display.mainDice === "none" ? null
     : display.mainDice === "first" ? rules.dice[0] ?? null
     : rules.dice.find((d) => d.id === display.mainDice) ?? null;
-  const main = mainEntry ? diceLine(mainEntry, stats, showRanges) : null;
-  const extraDice = rules.dice.filter((d) => d !== mainEntry).map((d) => diceLine(d, stats, showRanges));
+  const dl = (d) => diceLine(d, stats, showRanges, isGM, targetLabel);
+  const main = mainEntry && lineLook(mainEntry.style, "revealed", isGM).show ? dl(mainEntry) : null;
+  const extraDice = rules.dice.filter((d) => d !== mainEntry && lineLook(d.style, "revealed", isGM).show).map(dl);
 
   const level = rules.requirement?.level ?? null;
   const requirement = level === null ? null : {
@@ -46,8 +48,11 @@ export function buildItemView({ rules, isGM, stats = null, actorLevel = null, ta
   return {
     rarity: rarity.id,
     rarityKnown: rarity.known,
-    typeLabel: rules.typeLabel,
-    flavor: display.flavor ? rules.flavor : "",
+    typeLabel: typeLabelOf(rules),
+    // The description (Standard text or Modular pieces, items R65) fills the italic block; "flavor" switches it.
+    description: display.flavor ? readDescription(rules, isGM) : [],
+    flavor: display.flavor ? readDescription(rules, isGM).map((p) => p.sep + p.text).join("") : "",
+    decorations: { beforeDice: decorationsAt(rules, "beforeDice"), afterDice: decorationsAt(rules, "afterDice"), beforeDescription: decorationsAt(rules, "beforeDescription") },
     main,
     extraDice,
     lines,
@@ -65,12 +70,16 @@ export function buildItemView({ rules, isGM, stats = null, actorLevel = null, ta
 }
 
 /** Range shows when the entry says "show", or says "default" (or nothing) and the world setting is on. */
-function diceLine(entry, stats, showRanges) {
-  const r = resolveDice(entry, stats);
+function diceLine(entry, stats, showRanges, isGM, targetLabel) {
+  const modifierName = entry.modifier?.kind === "attribute" ? targetLabel({ kind: "attribute", key: entry.modifier.key, field: "mod" }) : entry.modifier?.key ?? null;
+  const r = resolveDice(entry, stats, { modifierName });
   const wanted = entry.range === "show" || ((entry.range ?? "default") === "default" && showRanges);
+  const look = lineLook(entry.style, "revealed", isGM);
   return {
     formula: r.formula,
-    label: entry.label,
+    label: look.label ?? entry.label,
+    icon: look.icon,
+    color: look.color,
     name: entry.name,
     rollMode: entry.rollMode,
     range: wanted && r.known ? `${r.min}–${r.max}` : null
@@ -85,8 +94,11 @@ function conditionOf(choice, autoCondition) {
 
 function entryLine(entry, isGM, display, defaults, base) {
   const show = lineDisplayOf(entry, defaults);
+  const look = lineLook(entry.style, entry.discovery, isGM);
+  // "Show on item" off: the line still counts, it just is not written on the item (items R66).
+  if (!look.show) return null;
   const condition = conditionOf(show.condition, base.autoCondition);
-  const visible = { kind: base.kind, value: base.value, text: base.text, condition };
+  const visible = { kind: base.kind, value: base.value, text: look.label ?? base.text, condition, icon: look.icon, color: look.color };
   const tag = (name) => (display.gmTags ? name : null);
   switch (entry.discovery) {
     case "revealed":

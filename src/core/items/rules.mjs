@@ -1,5 +1,6 @@
 import { RARITIES } from "../rarity.mjs";
 import { resolveItemDisplay, resolveLineDisplay } from "./display-defaults.mjs";
+import { TYPE_LABEL_MAX, validateLineStyle, validateDescription, validateDecorations } from "./writing.mjs";
 import { isPlainObject } from "../deep.mjs";
 import { validateShape } from "../inventory/geometry.mjs";
 
@@ -75,7 +76,10 @@ export function validateItemRules(rules) {
   if (!isPlainObject(rules)) return ["item: must be an object"];
   if (rules.schemaVersion !== ITEM_RULES_VERSION) err("schemaVersion", `must be ${ITEM_RULES_VERSION}`);
   if (!RARITIES.includes(rules.rarity)) err("rarity", "unknown rarity");
-  if (!isText(rules.typeLabel, LIMITS.label)) err("typeLabel", `text up to ${LIMITS.label} characters`);
+  if (!isText(rules.typeLabel, TYPE_LABEL_MAX)) err("typeLabel", `text up to ${TYPE_LABEL_MAX} characters`);
+  if (rules.typeLabelOn !== undefined && typeof rules.typeLabelOn !== "boolean") err("typeLabelOn", "on or off");
+  validateDescription(rules.description, err);
+  validateDecorations(rules.decorations, err);
   if (!isText(rules.flavor, LIMITS.text)) err("flavor", `text up to ${LIMITS.text} characters`);
   if (rules.requirement !== null) {
     if (!isPlainObject(rules.requirement) || !isInt(rules.requirement.level) || rules.requirement.level < 1) {
@@ -86,7 +90,7 @@ export function validateItemRules(rules) {
   listCheck(rules.dice, "dice", LIMITS.dice, err, (d, f) => {
     if (!isText(d.name, LIMITS.label)) err(`${f}.name`, `text up to ${LIMITS.label} characters`);
     if (!["fixed", "attribute"].includes(d.mode)) err(`${f}.mode`, "fixed or attribute");
-    if (d.mode === "fixed" && !(isInt(d.count) && d.count >= 1 && d.count <= LIMITS.diceCount)) err(`${f}.count`, `1 to ${LIMITS.diceCount}`);
+    if (d.mode === "fixed" && !(isInt(d.count) && d.count >= 0 && d.count <= LIMITS.diceCount)) err(`${f}.count`, `0 to ${LIMITS.diceCount}`);
     if (d.mode === "attribute" && !(typeof d.countFrom === "string" && d.countFrom)) err(`${f}.countFrom`, "pick an attribute");
     if (!(isInt(d.faces) && d.faces >= 2 && d.faces <= 1000)) err(`${f}.faces`, "2 to 1000");
     if (!MODIFIER_KINDS.includes(d.modifier?.kind)) err(`${f}.modifier`, "none, attribute or proficiency");
@@ -117,6 +121,10 @@ export function validateItemRules(rules) {
   for (const [name, list] of [["increases", rules.increases], ["effects", rules.effects]]) {
     if (!Array.isArray(list)) continue;
     list.forEach((entry, i) => entry?.show !== undefined && validateLineDisplay(entry.show, `${name}[${i}].show`, err));
+  }
+  // Line look (items R66): dice, bonus and ★ lines.
+  for (const [name, list] of [["dice", rules.dice], ["increases", rules.increases], ["effects", rules.effects]]) {
+    if (Array.isArray(list)) list.forEach((entry, i) => validateLineStyle(entry?.style, `${name}.${i}.style`, err));
   }
 
   if (rules.uses !== null) {
