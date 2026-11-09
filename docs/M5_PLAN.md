@@ -1,0 +1,35 @@
+# M5 plan — Equipment & effects (draft 2026-11-09)
+
+Source: feature-guardian start check 2026-11-09 (about 75 legacy behaviours: 3 done · 6 partial · ~55 missing · 11 deferred to M6/M8/M10).
+V2 has no equipment code yet; effects exist only as item kind "Effect". Specs: `docs/spec/equipment-storage.md` (R1–R49), `docs/spec/effects.md` (R1–R44), ADR 0008/0009/0011/0012.
+
+## Seam with later milestones
+- **M5 owns** effects: define, edit, apply, display, remove, condition chips, Effect HUD, Effect Sheet, hooks/API.
+- **M10 owns** effect ticks, expiry by turns, out-of-combat expiry. Until then the effect editor shows "Ticking arrives with combat (M10)".
+- **M6 owns** storage/pouches. M5 leaves room: a `storage` placement area, a Storage section slot in Function, shared equip planner and `equipped` sync.
+- **M8** hotbar menu reuses M5's shared Equip/Unequip menu (a "from hotbar" flag hides Drop/Equip/Unequip).
+
+## Build order
+| Step | What | Designed UI |
+|---|---|---|
+| M5-1 | Equipment data + core logic: `equip` rules on items, `equipment` actor flag (active position per slot), pure planner (equip, unequip, swap, cycle loadout, auto-equip, bonus cells, slot unlocks), native `system.equipped` sync in the same transaction, push-out of items that stop qualifying, startup drift check, property tests "equip round trips never lose items" | none |
+| M5-2 | Equipment layout designer (GM): tabs with own size, 17 slot types / 5 footprints, drag + snap toggle, add-slot palette, right-click Colour/Copy/Delete, backgrounds via Image Library, Cancel/Apply, default 8-slot layout | Layout Designer window |
+| M5-3 | Equipment on the player sheet: drag to equip, swap, menu Equip/Unequip with reasons, auto-equip, compact ghost, drop flight, loadout buttons, hidden/locked slots + recovery area, tab strip, read-only for non-owners, notices, public API | Equipment area on the Inventory tab |
+| M5-4 | Item editors: Configure → Function → Equipment (enabled, any/types, level gate, +N slots, unlocks) and the Equip Size Editor (5 slot-size previews) | Config section + Equip Size Editor |
+| M5-5 | Effect template definition + Effect Config window: duration modes, stacking, triggers, resource payloads, stat modifiers, description/discovery (reuse M2d), tick label, live summary | Effect Config window |
+| M5-6 | Apply effects: on item use (one operation with the use), condition chips (drop a passive Effect), ActiveEffect storage, hooks/API, notices, target picker | Attached effects section, target picker, chips strip |
+| M5-7 | Effect HUD + Buxa Effect Sheet (second item sheet choice) | HUD strip, Effect Sheet |
+
+First owner check after M5-1..3 ("equip round trips never lose items").
+
+## Decisions
+Settled by earlier owner answers: loadouts kept (answer 18); turn rule is a per-effect option "every turn" / "own turn" (answer 16; spec R12/R13 to be amended, default "own turn"); bonus cells kept (D5).
+Owner answers 2026-11-09:
+- **Double-click** an inventory item equips it (first free fitting slot) or unequips it; the sheet opens from the right-click menu.
+- **Effects while equipped:** yes — items can attach effects that are on while equipped and removed when taken off.
+- **Targeting on use:** per effect on the item: Self, Targeted tokens, or Ask (small picker).
+- **Removing harmful effects:** world setting, default "only the GM"; players may always remove helpful effects on themselves.
+Defaults unless the owner says otherwise: GM can unlock hidden slots directly; attunement ignored by equip (dnd5e's own attunement untouched); an item whose equip rules change is pushed out like R38; deleting an equipped item asks to confirm.
+
+## Legacy bugs not to repeat (tests)
+Auto-equip + loadout activation as two writes; capacity shrink leaving items beyond the grid; malformed position → slot 0; rotated swap with wrong rotation; post-create actor update; designer tab overflow; designer losing selection on re-render; effect flag written before its payload ran.
