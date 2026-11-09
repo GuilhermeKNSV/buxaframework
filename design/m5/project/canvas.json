@@ -79,6 +79,13 @@
       "w": 1160,
       "h": 420,
       "title": "10 \u00b7 Taste: where effects are edited"
+    },
+    "EffectWindow.dc.html": {
+      "x": 1240,
+      "y": 5060,
+      "w": 1660,
+      "h": 900,
+      "title": "11 \u00b7 Effects window (owner pick B)"
     }
   },
   "order": [
@@ -91,7 +98,8 @@
     "ArtEditor.dc.html",
     "EffectBehaviour.dc.html",
     "EffectTriggers.dc.html",
-    "EffectWhere.dc.html"
+    "EffectWhere.dc.html",
+    "EffectWindow.dc.html"
   ],
   "notes": {
     "title": {
