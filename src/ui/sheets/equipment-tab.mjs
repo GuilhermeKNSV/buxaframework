@@ -23,6 +23,11 @@ export function createEquipmentTab({ inventory, equipment, env, notices }) {
   function slotAt(sheet, id, under) {
     const el = under.closest?.("[data-eq-slot]");
     if (!el || !equipment || !sheet.actor.isOwner) return null;
+    // A slot in another window counts only if it is this character's (pop-out inventory ↔ its sheet).
+    if (!sheet.element.contains(el)) {
+      const appEl = el.closest(".application");
+      if (env.foundry.applications.instances.get(appEl?.id)?.actor !== sheet.actor) return null;
+    }
     const slot = el.dataset.eqSlot;
     const pos = Number(el.dataset.eqPos) || 0;
     const ctx = inventory.context(sheet.actor);

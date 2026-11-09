@@ -132,7 +132,10 @@ export function createInventoryTab({ inventory, equipment = null, itemUse, trans
     // A hidden horizontal overflow can still be scrolled by the browser (a tip near the edge, a focus): undo it.
     sheet.bxfScope.listen(sheet.element, "scroll", (e) => { if (e.target.classList?.contains("bxf-ps__panel") && e.target.scrollLeft) e.target.scrollLeft = 0; }, true);
     eqTab?.wire(sheet);
-    if (floating && !sheet.element.classList.contains("bxf-inv-float")) wirePopOut(sheet, { env, floating });
+    if (floating && !sheet.element.classList.contains("bxf-inv-float")) {
+      wirePopOut(sheet, { env, floating });
+      sheet.bxfScope.listen(sheet.element, "click", (e) => { if (e.target.closest?.("nav [data-bxf-tab]")) requestAnimationFrame(() => fitHeight(sheet)); });
+    }
     wireItemTooltip(sheet.element, {
       scope: sheet.bxfScope, selector: ".bxf-inv__item",
       build: (el) => tooltipHtml(sheet, el),
@@ -338,7 +341,20 @@ export function createInventoryTab({ inventory, equipment = null, itemUse, trans
    * - the sheet takes the colour of the highest-rarity equipped item (decision D8; the level badge stays gold);
    * - items that just arrived pop on their tile (items R83; not on the first render, none with reduced motion).
    */
+  /**
+   * While the inventory floats, the sheet's Inventory tab is just the equipment: the window fits it (no empty space),
+   * and gets its own height back when the inventory returns or another tab opens.
+   */
+  function fitHeight(sheet) {
+    if (sheet.element.classList.contains("bxf-inv-float") || !sheet.setPosition) return;
+    const onInv = sheet.element.querySelector("nav [data-bxf-tab='inventory']")?.classList.contains("is-active");
+    const shrink = Boolean(onInv && floating?.isOpen(sheet.actor));
+    if (shrink && !sheet.bxfTallHeight) { sheet.bxfTallHeight = sheet.position.height; sheet.setPosition({ height: "auto" }); }
+    else if (!shrink && sheet.bxfTallHeight) { const h = sheet.bxfTallHeight; sheet.bxfTallHeight = null; sheet.setPosition({ height: h }); }
+  }
+
   function afterRender(sheet) {
+    requestAnimationFrame(() => fitHeight(sheet));
     const actor = sheet.actor;
     let best = null;
     for (const item of actor.items.contents) {

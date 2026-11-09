@@ -8,101 +8,102 @@
   <!-- Equipment and inventory side by side (owner 2026-11-09: Foundry windows are not made for long sheets); they wrap on a narrow window. -->
   <div class="bxf-invpage">
   <div class="bxf-inv__body">
-    <!-- Framed like the equipment panel above it (owner 2026-11-09): title plate on the frame, Sort on its corner. -->
-    <div class="bxf-inv__frame" style="width: 480px">
-    <span class="bxf-eq__title">Inventory</span>
-    <span class="bxf-inv__weight">Weight <b>70 / 100</b></span>
-    <button type="button" class="bxf-inv__sort" data-action="bxfInvSort">Sort ▾</button>
-    <div class="bxf-inv__grid" data-bxf-grid data-mode="complex" data-cell="48"
-      style="width: 480px; height: 240px; --cell: 48px">
+  <!-- Framed like the equipment panel above it (owner 2026-11-09): title plate on the frame, Sort on its corner. -->
+  <div class="bxf-inv__frame" style="width: 480px">
+  <span class="bxf-eq__title">Inventory</span>
+  <span class="bxf-inv__weight">Weight <b>70 / 100</b></span>
+  <button type="button" class="bxf-inv__sort" data-action="bxfInvSort">Sort ▾</button>
+  <div class="bxf-inv__grid" data-bxf-grid data-mode="complex" data-cell="48"
+    style="width: 480px; height: 240px; --cell: 48px">
+    
+    <div class="bxf-inv__foot" data-bxf-foot hidden></div>
+    <div class="bxf-inv__item" data-item-id="arrows" data-shape="[[0,0]]" data-rot="0" data-stack="arr1"
+      style="left: 0px; top: 144px; width: 48px; height: 48px; --c: var(--bxf-rarity-common)" aria-label="Arrows" role="button" tabindex="0">
+      <span class="bxf-inv__clip" style="clip-path: none">
+        
+        <span class="bxf-inv__pile" style="--rot: 0deg; width: 38px; height: 38px"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/ammunition/arrow-broadhead-glowing-orange.webp" alt="" draggable="false" class="" style="left: calc(50% + -16%); top: calc(50% + 8%); width: 66%; height: 66%; transform: translate(-50%, -50%) rotate(-20deg); opacity: 1"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/ammunition/arrow-broadhead-glowing-orange.webp" alt="" draggable="false" class="" style="left: calc(50% + 14%); top: calc(50% + 6%); width: 66%; height: 66%; transform: translate(-50%, -50%) rotate(16deg); opacity: 1"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/ammunition/arrow-broadhead-glowing-orange.webp" alt="" draggable="false" class="" style="left: calc(50% + 0%); top: calc(50% + -10%); width: 70%; height: 70%; transform: translate(-50%, -50%) rotate(0deg); opacity: 1"></span>
+        
+      </span>
+      <span class="bxf-inv__qty">×24</span>
+    </div>
+    <div class="bxf-inv__item is-shaped" data-item-id="bow" data-shape="[[0,0],[0,1],[0,2],[1,2]]" data-rot="0" data-stack=""
+      style="left: 240px; top: 0px; width: 96px; height: 144px; --c: var(--bxf-rarity-common)" aria-label="Hunting Bow" role="button" tabindex="0">
+      <span class="bxf-inv__clip" style="clip-path: path(&#x27;M0 0h48v48h-48ZM0 48h48v48h-48ZM0 96h48v48h-48ZM48 96h48v48h-48Z&#x27;)">
+        <i class="bxf-inv__cellbg" style="left: 0px; top: 0px; border-width: 1px 1px 0 1px"></i><i class="bxf-inv__cellbg" style="left: 0px; top: 48px; border-width: 0 1px 0 1px"></i><i class="bxf-inv__cellbg" style="left: 0px; top: 96px; border-width: 0 0 1px 1px"></i><i class="bxf-inv__cellbg" style="left: 48px; top: 96px; border-width: 1px 1px 1px 0"></i>
+        <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/bows/longbow-recurve.webp" alt="" draggable="false" class="" style="--rot: 0deg; width: 86px; height: 134px; transform: none">
+      </span>
       
-      <div class="bxf-inv__foot" data-bxf-foot hidden></div>
-      <div class="bxf-inv__item" data-item-id="arrows" data-shape="[[0,0]]" data-rot="0" data-stack="arr1"
-        style="left: 0px; top: 144px; width: 48px; height: 48px; --c: var(--bxf-rarity-common)" aria-label="Arrows" role="button" tabindex="0">
-        <span class="bxf-inv__clip" style="clip-path: none">
-          
-          <span class="bxf-inv__pile" style="--rot: 0deg; width: 38px; height: 38px"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/ammunition/arrow-broadhead-glowing-orange.webp" alt="" draggable="false" class="" style="left: calc(50% + -16%); top: calc(50% + 8%); width: 66%; height: 66%; transform: translate(-50%, -50%) rotate(-20deg); opacity: 1"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/ammunition/arrow-broadhead-glowing-orange.webp" alt="" draggable="false" class="" style="left: calc(50% + 14%); top: calc(50% + 6%); width: 66%; height: 66%; transform: translate(-50%, -50%) rotate(16deg); opacity: 1"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/ammunition/arrow-broadhead-glowing-orange.webp" alt="" draggable="false" class="" style="left: calc(50% + 0%); top: calc(50% + -10%); width: 70%; height: 70%; transform: translate(-50%, -50%) rotate(0deg); opacity: 1"></span>
-          
-        </span>
-        <span class="bxf-inv__qty">×24</span>
-      </div>
-      <div class="bxf-inv__item is-shaped" data-item-id="bow" data-shape="[[0,0],[0,1],[0,2],[1,2]]" data-rot="0" data-stack=""
-        style="left: 240px; top: 0px; width: 96px; height: 144px; --c: var(--bxf-rarity-common)" aria-label="Hunting Bow" role="button" tabindex="0">
-        <span class="bxf-inv__clip" style="clip-path: path(&#x27;M0 0h48v48h-48ZM0 48h48v48h-48ZM0 96h48v48h-48ZM48 96h48v48h-48Z&#x27;)">
-          <i class="bxf-inv__cellbg" style="left: 0px; top: 0px; border-width: 1px 1px 0 1px"></i><i class="bxf-inv__cellbg" style="left: 0px; top: 48px; border-width: 0 1px 0 1px"></i><i class="bxf-inv__cellbg" style="left: 0px; top: 96px; border-width: 0 0 1px 1px"></i><i class="bxf-inv__cellbg" style="left: 48px; top: 96px; border-width: 1px 1px 1px 0"></i>
-          <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/bows/longbow-recurve.webp" alt="" draggable="false" class="" style="--rot: 0deg; width: 86px; height: 134px; transform: none">
-        </span>
-        
-      </div>
-      <div class="bxf-inv__item" data-item-id="gem" data-shape="[[0,0]]" data-rot="0" data-stack=""
-        style="left: 192px; top: 0px; width: 48px; height: 48px; --c: var(--bxf-rarity-legendary)" aria-label="Sunstone" role="button" tabindex="0">
-        <span class="bxf-inv__clip" style="clip-path: none">
-          
-          <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/commodities/gems/gem-amber-insect-orange.webp" alt="" draggable="false" class="" style="--rot: 0deg; width: 38px; height: 38px; transform: none">
-        </span>
-        
-      </div>
-      <div class="bxf-inv__item is-shaped" data-item-id="lute" data-shape="[[0,0],[1,0],[2,0],[1,1]]" data-rot="0" data-stack=""
-        style="left: 336px; top: 0px; width: 144px; height: 96px; --c: var(--bxf-rarity-legendary)" aria-label="Lute of Echoes" role="button" tabindex="0">
-        <span class="bxf-inv__clip" style="clip-path: path(&#x27;M0 0h48v48h-48ZM48 0h48v48h-48ZM96 0h48v48h-48ZM48 48h48v48h-48Z&#x27;)">
-          <i class="bxf-inv__cellbg" style="left: 0px; top: 0px; border-width: 1px 0 1px 1px"></i><i class="bxf-inv__cellbg" style="left: 48px; top: 0px; border-width: 1px 0 0 0"></i><i class="bxf-inv__cellbg" style="left: 96px; top: 0px; border-width: 1px 1px 1px 0"></i><i class="bxf-inv__cellbg" style="left: 48px; top: 48px; border-width: 0 1px 1px 1px"></i>
-          <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/tools/instruments/lute-gold-brown.webp" alt="" draggable="false" class="" style="--rot: 0deg; width: 134px; height: 86px; transform: none">
-        </span>
-        
-      </div>
-      <div class="bxf-inv__item" data-item-id="pot" data-shape="[[0,0]]" data-rot="0" data-stack="pot1"
-        style="left: 144px; top: 0px; width: 48px; height: 48px; --c: var(--bxf-rarity-uncommon)" aria-label="Healing Potion" role="button" tabindex="0">
-        <span class="bxf-inv__clip" style="clip-path: none">
-          
-          <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/consumables/potions/bottle-round-corked-red.webp" alt="" draggable="false" class="" style="--rot: 0deg; width: 38px; height: 38px; transform: none">
-        </span>
-        <span class="bxf-inv__qty">×3</span>
-      </div>
-      <div class="bxf-inv__item" data-item-id="ring" data-shape="[[0,0]]" data-rot="0" data-stack=""
-        style="left: 48px; top: 96px; width: 48px; height: 48px; --c: var(--bxf-rarity-rare)" aria-label="Ring of Mist" role="button" tabindex="0">
-        <span class="bxf-inv__clip" style="clip-path: none">
-          
-          <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/finger/ring-ball-gold.webp" alt="" draggable="false" class="" style="--rot: 0deg; width: 38px; height: 38px; transform: none">
-        </span>
-        
-      </div>
-      <div class="bxf-inv__item" data-item-id="shield" data-shape="[[0,0],[1,0],[0,1],[1,1]]" data-rot="0" data-stack=""
-        style="left: 48px; top: 0px; width: 96px; height: 96px; --c: var(--bxf-rarity-epic)" aria-label="Tower Shield" role="button" tabindex="0">
-        <span class="bxf-inv__clip" style="clip-path: none">
-          
-          <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/shield/heater-steel-worn.webp" alt="" draggable="false" class="" style="--rot: 0deg; width: 86px; height: 86px; transform: none">
-        </span>
-        
-      </div>
-      <div class="bxf-inv__item" data-item-id="sword" data-shape="[[0,0],[0,1],[0,2]]" data-rot="0" data-stack=""
-        style="left: 0px; top: 0px; width: 48px; height: 144px; --c: var(--bxf-rarity-rare)" aria-label="Longsword" role="button" tabindex="0">
-        <span class="bxf-inv__clip" style="clip-path: none">
-          
-          <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/swords/sword-guard-blue.webp" alt="" draggable="false" class="" style="--rot: 0deg; width: 38px; height: 134px; transform: none">
-        </span>
-        
-      </div>
-      <div class="bxf-inv__item is-shaped" data-item-id="zig" data-shape="[[1,0],[2,0],[0,1],[1,1]]" data-rot="0" data-stack=""
-        style="left: 96px; top: 144px; width: 144px; height: 96px; --c: var(--bxf-rarity-uncommon)" aria-label="Coiled Chain" role="button" tabindex="0">
-        <span class="bxf-inv__clip" style="clip-path: path(&#x27;M48 0h48v48h-48ZM96 0h48v48h-48ZM0 48h48v48h-48ZM48 48h48v48h-48Z&#x27;)">
-          <i class="bxf-inv__cellbg" style="left: 48px; top: 0px; border-width: 1px 0 0 1px"></i><i class="bxf-inv__cellbg" style="left: 96px; top: 0px; border-width: 1px 1px 1px 0"></i><i class="bxf-inv__cellbg" style="left: 0px; top: 48px; border-width: 1px 0 1px 1px"></i><i class="bxf-inv__cellbg" style="left: 48px; top: 48px; border-width: 0 1px 1px 0"></i>
-          <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/swords/sword-guard-blue.webp" alt="" draggable="false" class="" style="--rot: 0deg; width: 134px; height: 86px; transform: none">
-        </span>
-        
-      </div>
     </div>
+    <div class="bxf-inv__item" data-item-id="gem" data-shape="[[0,0]]" data-rot="0" data-stack=""
+      style="left: 192px; top: 0px; width: 48px; height: 48px; --c: var(--bxf-rarity-legendary)" aria-label="Sunstone" role="button" tabindex="0">
+      <span class="bxf-inv__clip" style="clip-path: none">
+        
+        <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/commodities/gems/gem-amber-insect-orange.webp" alt="" draggable="false" class="" style="--rot: 0deg; width: 38px; height: 38px; transform: none">
+      </span>
+      
     </div>
-    <aside class="bxf-inv__tray" data-bxf-tray style="width: 480px">
-      <span class="bxf-cap">Needs a place · 1</span>
-      <div class="bxf-inv__trayrow">
-        <div class="bxf-inv__item is-tray" data-item-id="new" data-shape="[[0,0]]" data-rot="0" data-stack="" style="--c: var(--bxf-rarity-common)" aria-label="Strange Key · not placed yet" role="button" tabindex="0">
-          <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/sundries/misc/key-brass.webp" alt="" draggable="false">
-          
-        </div>
-      </div>
-      <span class="bxf-inv__hint">New or received items that did not fit wait here. Drag them onto the grid; nothing is moved for you.</span>
-    </aside>
+    <div class="bxf-inv__item is-shaped" data-item-id="lute" data-shape="[[0,0],[1,0],[2,0],[1,1]]" data-rot="0" data-stack=""
+      style="left: 336px; top: 0px; width: 144px; height: 96px; --c: var(--bxf-rarity-legendary)" aria-label="Lute of Echoes" role="button" tabindex="0">
+      <span class="bxf-inv__clip" style="clip-path: path(&#x27;M0 0h48v48h-48ZM48 0h48v48h-48ZM96 0h48v48h-48ZM48 48h48v48h-48Z&#x27;)">
+        <i class="bxf-inv__cellbg" style="left: 0px; top: 0px; border-width: 1px 0 1px 1px"></i><i class="bxf-inv__cellbg" style="left: 48px; top: 0px; border-width: 1px 0 0 0"></i><i class="bxf-inv__cellbg" style="left: 96px; top: 0px; border-width: 1px 1px 1px 0"></i><i class="bxf-inv__cellbg" style="left: 48px; top: 48px; border-width: 0 1px 1px 1px"></i>
+        <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/tools/instruments/lute-gold-brown.webp" alt="" draggable="false" class="" style="--rot: 0deg; width: 134px; height: 86px; transform: none">
+      </span>
+      
+    </div>
+    <div class="bxf-inv__item" data-item-id="pot" data-shape="[[0,0]]" data-rot="0" data-stack="pot1"
+      style="left: 144px; top: 0px; width: 48px; height: 48px; --c: var(--bxf-rarity-uncommon)" aria-label="Healing Potion" role="button" tabindex="0">
+      <span class="bxf-inv__clip" style="clip-path: none">
+        
+        <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/consumables/potions/bottle-round-corked-red.webp" alt="" draggable="false" class="" style="--rot: 0deg; width: 38px; height: 38px; transform: none">
+      </span>
+      <span class="bxf-inv__qty">×3</span>
+    </div>
+    <div class="bxf-inv__item" data-item-id="ring" data-shape="[[0,0]]" data-rot="0" data-stack=""
+      style="left: 48px; top: 96px; width: 48px; height: 48px; --c: var(--bxf-rarity-rare)" aria-label="Ring of Mist" role="button" tabindex="0">
+      <span class="bxf-inv__clip" style="clip-path: none">
+        
+        <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/finger/ring-ball-gold.webp" alt="" draggable="false" class="" style="--rot: 0deg; width: 38px; height: 38px; transform: none">
+      </span>
+      
+    </div>
+    <div class="bxf-inv__item" data-item-id="shield" data-shape="[[0,0],[1,0],[0,1],[1,1]]" data-rot="0" data-stack=""
+      style="left: 48px; top: 0px; width: 96px; height: 96px; --c: var(--bxf-rarity-epic)" aria-label="Tower Shield" role="button" tabindex="0">
+      <span class="bxf-inv__clip" style="clip-path: none">
+        
+        <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/shield/heater-steel-worn.webp" alt="" draggable="false" class="" style="--rot: 0deg; width: 86px; height: 86px; transform: none">
+      </span>
+      
+    </div>
+    <div class="bxf-inv__item" data-item-id="sword" data-shape="[[0,0],[0,1],[0,2]]" data-rot="0" data-stack=""
+      style="left: 0px; top: 0px; width: 48px; height: 144px; --c: var(--bxf-rarity-rare)" aria-label="Longsword" role="button" tabindex="0">
+      <span class="bxf-inv__clip" style="clip-path: none">
+        
+        <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/swords/sword-guard-blue.webp" alt="" draggable="false" class="" style="--rot: 0deg; width: 38px; height: 134px; transform: none">
+      </span>
+      
+    </div>
+    <div class="bxf-inv__item is-shaped" data-item-id="zig" data-shape="[[1,0],[2,0],[0,1],[1,1]]" data-rot="0" data-stack=""
+      style="left: 96px; top: 144px; width: 144px; height: 96px; --c: var(--bxf-rarity-uncommon)" aria-label="Coiled Chain" role="button" tabindex="0">
+      <span class="bxf-inv__clip" style="clip-path: path(&#x27;M48 0h48v48h-48ZM96 0h48v48h-48ZM0 48h48v48h-48ZM48 48h48v48h-48Z&#x27;)">
+        <i class="bxf-inv__cellbg" style="left: 48px; top: 0px; border-width: 1px 0 0 1px"></i><i class="bxf-inv__cellbg" style="left: 96px; top: 0px; border-width: 1px 1px 1px 0"></i><i class="bxf-inv__cellbg" style="left: 0px; top: 48px; border-width: 1px 0 1px 1px"></i><i class="bxf-inv__cellbg" style="left: 48px; top: 48px; border-width: 0 1px 1px 0"></i>
+        <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/swords/sword-guard-blue.webp" alt="" draggable="false" class="" style="--rot: 0deg; width: 134px; height: 86px; transform: none">
+      </span>
+      
+    </div>
   </div>
+  </div>
+  <aside class="bxf-inv__tray" data-bxf-tray style="width: 480px">
+    <span class="bxf-cap">Needs a place · 1</span>
+    <div class="bxf-inv__trayrow">
+      <div class="bxf-inv__item is-tray" data-item-id="new" data-shape="[[0,0]]" data-rot="0" data-stack="" style="--c: var(--bxf-rarity-common)" aria-label="Strange Key · not placed yet" role="button" tabindex="0">
+        <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/sundries/misc/key-brass.webp" alt="" draggable="false">
+        
+      </div>
+    </div>
+    <span class="bxf-inv__hint">New or received items that did not fit wait here. Drag them onto the grid; nothing is moved for you.</span>
+  </aside>
+</div>
+
   </div>
 </section>
 </div>

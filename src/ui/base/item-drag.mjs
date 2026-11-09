@@ -97,13 +97,27 @@ export function makeItemDrag(root, o) {
     if (!alive(d) || d.dropping) return;
     const still = reduced();
     const follow = still ? 1 : 0.35;
-    d.pos.x += (d.ptr.x - d.offX - d.pos.x) * follow;
-    d.pos.y += (d.ptr.y - d.offY - d.pos.y) * follow;
     const vx = d.ptr.x - d.last.x;
     d.last = { ...d.ptr };
-    d.angle += ((still ? 0 : Math.max(-20, Math.min(20, vx * 1.6))) - d.angle) * 0.18;
-    d.vis += (d.turns - d.vis) * (still ? 1 : 0.3);
-    d.scale += ((still ? 1 : 1.07) - d.scale) * 0.3;
+    if (d.snap) {
+      // Magnet: centred on the slot, upright, scaled to fit inside it (scale works around the grab point).
+      const r = d.snap;
+      const s = Math.min(2.5, r.width / d.w, r.height / d.h) * 0.9;
+      const tx = r.left + (r.width - d.w * s) / 2 - d.offX * (1 - s);
+      const ty = r.top + (r.height - d.h * s) / 2 - d.offY * (1 - s);
+      const k = still ? 1 : 0.28;
+      d.pos.x += (tx - d.pos.x) * k;
+      d.pos.y += (ty - d.pos.y) * k;
+      d.angle += (0 - d.angle) * k;
+      d.vis += (0 - d.vis) * k;
+      d.scale += (s - d.scale) * k;
+    } else {
+      d.pos.x += (d.ptr.x - d.offX - d.pos.x) * follow;
+      d.pos.y += (d.ptr.y - d.offY - d.pos.y) * follow;
+      d.angle += ((still ? 0 : Math.max(-20, Math.min(20, vx * 1.6))) - d.angle) * 0.18;
+      d.vis += (d.turns - d.vis) * (still ? 1 : 0.3);
+      d.scale += ((still ? 1 : 1.07) - d.scale) * 0.3;
+    }
     d.ghost.style.transform = transformOf(d);
     if (!d.el.isConnected) {
       const now = itemEl(d.id);
@@ -129,10 +143,11 @@ export function makeItemDrag(root, o) {
   function evaluate(d) {
     const grid = gridOf();
     const under = doc.elementFromPoint(d.ptr.x, d.ptr.y);
-    if (!under || !root.contains(under)) return { key: "out" };
-    // Equipment slots (M5) come first: the slot under the pointer decides.
+    if (!under) return { key: "out" };
+    // Equipment slots (M5) come first, in this window or another window of the same character (pop-out inventory).
     const slotEv = o.slotAt?.(d.id, under);
     if (slotEv) return slotEv;
+    if (!root.contains(under)) return { key: "out" };
     if (!grid) return { key: "out" };
     const other = under.closest?.(".bxf-inv__item:not(.is-lifted)");
     // Material recharge (items R73) is checked before stacking: dropping the material on the item it recharges.
@@ -182,6 +197,8 @@ export function makeItemDrag(root, o) {
     d.hoverKey = ev.key;
     clearHover(d);
     d.verdict = ev.verdict ? { ...ev.verdict, target: ev.target, slot: ev.slot } : null;
+    // Over a slot the item glides into it and shrinks to fit (owner 2026-11-09); elsewhere it follows the pointer.
+    d.snap = ev.slot && ev.verdict?.ok ? ev.slot.el.getBoundingClientRect() : null;
     if (!ev.verdict) return;
     if (ev.slot) {
       // Back over its own slot: no colour (the drop just puts it back). A red slot says why.
@@ -316,11 +333,13 @@ export function makeItemDrag(root, o) {
       const r = v.slot.el.getBoundingClientRect();
       clearHover(d);
       const write = o.onDrop({ id: d.id, slot: v.slot.id, pos: v.slot.pos });
-      const s = Math.min(1, r.width / d.w, r.height / d.h);
-      await fly(d, r.left + (r.width - d.w * s) / 2, r.top + (r.height - d.h * s) / 2, { turn: 0, scale: s, ms: 180 });
+      const s = Math.min(2.5, r.width / d.w, r.height / d.h) * 0.9;
+      // The ghost scales around its grab point: shift so the scaled box sits centred in the slot (same as the hover snap).
+      await fly(d, r.left + (r.width - d.w * s) / 2 - d.offX * (1 - s), r.top + (r.height - d.h * s) / 2 - d.offY * (1 - s), { turn: 0, scale: s, ms: 180 });
       if (await write) {
         await waitForRedraw(d, oldEl);
-        const slot = root.querySelector(`[data-eq-slot="${v.slot.id}"]`);
+        const host = v.slot.el.closest(".application") ?? root;
+        const slot = host.querySelector(`[data-eq-slot="${v.slot.id}"]`);
         if (slot && !reduced()) { slot.classList.remove("is-landing"); void slot.offsetWidth; slot.classList.add("is-landing"); }
         finish(d);
         return;
@@ -380,7 +399,8 @@ export function makeItemDrag(root, o) {
       // Outside the sheet (e.g. over the map): let the owner show things there, like the drop-range ring.
       const under = doc.elementFromPoint(e.clientX, e.clientY);
       const out = Boolean(under && !root.contains(under));
-      loose(drag, out);
+      // Off the sheet it is a bare picture, unless it is over an equipment slot (then it fits into the slot).
+      loose(drag, out && !drag.snap);
       if (out) { drag.outside = true; o.onOutside?.({ id: drag.id, clientX: e.clientX, clientY: e.clientY, target: under }); }
       else if (drag.outside) { drag.outside = false; o.onOutsideEnd?.(); }
     }

@@ -29,15 +29,8 @@
     {{/if}}
   </div>
   {{/if}}
-  {{#if inv.floating}}
-  <div class="bxf-inv__docked">
-    <span class="bxf-eq__title">{{localize "BUXA.Sheet.Inventory"}}</span>
-    <p>{{localize "BUXA.Inv.Float.Away"}}</p>
-    <button type="button" class="bxf-btn" data-inv-action="dock">{{localize "BUXA.Inv.Float.Dock"}}</button>
-  </div>
-  {{else}}
-  {{> bxf-inv-grid}}
-  {{/if}}
+  {{!-- While the inventory floats in its own window the sheet shows equipment only (owner 2026-11-09). --}}
+  {{#unless inv.floating}}{{> bxf-inv-grid}}{{/unless}}
   </div>
 </section>
 </div>
