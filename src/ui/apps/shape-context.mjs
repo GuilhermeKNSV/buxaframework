@@ -1,4 +1,4 @@
-import { normalizeShape, sizeOf, cellKey, SHAPE_BOX } from "../../core/inventory/geometry.mjs";
+import { normalizeShape, sizeOf, cellKey, SHAPE_BOX, cellEdges, shapeClip } from "../../core/inventory/geometry.mjs";
 
 export const PAINT_CELL = 36;
 export const PAINT_MIN = 7;
@@ -36,7 +36,7 @@ export function buildShapeView(draft, { img, rarityColor, localize: L, format: F
   return {
     paint: {
       width: cols * PAINT_CELL, height: rows * PAINT_CELL, cell: PAINT_CELL, color: rarityColor, img,
-      cells: shape.map(([x, y]) => pos(x, y)),
+      cells: shape.map(([x, y], i) => ({ ...pos(x, y), edges: cellEdges(shape)[i] })),
       candidates: [...candidates.values()].map(([x, y]) => pos(x, y)),
       box: { left: offX * PAINT_CELL, top: offY * PAINT_CELL, width: w * PAINT_CELL, height: h * PAINT_CELL },
       artStyle: artStyle(art),
@@ -46,7 +46,8 @@ export function buildShapeView(draft, { img, rarityColor, localize: L, format: F
     art,
     stack: { on: Boolean(draft.stack), max: draft.stack?.max ?? 99, storage: false },
     invPreview: { cell: 36, width: 6 * 36, height: 4 * 36, color: rarityColor, img, w: w * 36, h: h * 36,
-      cells: shape.length !== w * h ? shape.map(([x, y]) => ({ left: x * 36, top: y * 36 })) : null, artStyle: artStyle(art) },
+      cells: shape.length !== w * h ? shape.map(([x, y], i) => ({ left: x * 36, top: y * 36, edges: cellEdges(shape)[i] })) : null, artStyle: artStyle(art),
+      clip: shape.length !== w * h ? shapeClip(shape, 36) : "none" },
     hint: L("BUXA.Config.Shape.Hint")
   };
 }

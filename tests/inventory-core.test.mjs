@@ -115,3 +115,12 @@ describe("plans", () => {
     }));
   });
 });
+
+describe("cellEdges: one outline around a shape (owner feedback)", () => {
+  it("draws borders only where no other cell touches", async () => {
+    const { cellEdges } = await import("../src/core/inventory/geometry.mjs");
+    // L: (0,0) (0,1) (0,2) (1,2)
+    expect(cellEdges([[0, 0], [0, 1], [0, 2], [1, 2]])).toEqual(["1px 1px 0 1px", "0 1px 0 1px", "0 0 1px 1px", "1px 1px 1px 0"]);
+    expect(cellEdges([[0, 0]])).toEqual(["1px 1px 1px 1px"]);
+  });
+});

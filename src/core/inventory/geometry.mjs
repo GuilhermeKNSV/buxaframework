@@ -97,6 +97,21 @@ export function cellsFree(board, cells, ignoreId = null) {
 /**
  * Top-left position for a piece dragged by `grab` (a cell of the rotated shape) and released over `cell` (R5-R8).
  */
+/**
+ * Outline of a shape drawn cell by cell (owner: one border around the whole item, never between its cells).
+ * For each cell: the CSS border-width "top right bottom left", 1px only where no other cell of the shape touches.
+ */
+export function cellEdges(cells, px = 1) {
+  const set = new Set(cells.map(([x, y]) => `${x},${y}`));
+  const side = (x, y) => (set.has(`${x},${y}`) ? "0" : `${px}px`);
+  return cells.map(([x, y]) => `${side(x, y - 1)} ${side(x + 1, y)} ${side(x, y + 1)} ${side(x - 1, y)}`);
+}
+
+/** CSS clip-path covering exactly the shape's cells (pixels, cell size `c`): nothing of the item shows over its empty corners. */
+export function shapeClip(cells, c) {
+  return `path('${cells.map(([x, y]) => `M${x * c} ${y * c}h${c}v${c}h${-c}Z`).join("")}')`;
+}
+
 export const originFor = (cell, grab) => ({ x: cell[0] - grab[0], y: cell[1] - grab[1] });
 
 export { key as cellKey };

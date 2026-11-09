@@ -282,7 +282,7 @@
           <div class="bxf-card2__body bxf-stack">
             <div class="bxf-shape__paint" style="width: 252px; height: 252px; --cell: 36px; --c: var(--bxf-rarity-epic)">
               <button type="button" class="bxf-shape__add" data-shape-add data-x="1" data-y="0" style="left: 108px; top: 72px" aria-label="+"></button><button type="button" class="bxf-shape__add" data-shape-add data-x="-1" data-y="0" style="left: 36px; top: 72px" aria-label="+"></button><button type="button" class="bxf-shape__add" data-shape-add data-x="0" data-y="-1" style="left: 72px; top: 36px" aria-label="+"></button><button type="button" class="bxf-shape__add" data-shape-add data-x="1" data-y="1" style="left: 108px; top: 108px" aria-label="+"></button><button type="button" class="bxf-shape__add" data-shape-add data-x="-1" data-y="1" style="left: 36px; top: 108px" aria-label="+"></button><button type="button" class="bxf-shape__add" data-shape-add data-x="-1" data-y="2" style="left: 36px; top: 144px" aria-label="+"></button><button type="button" class="bxf-shape__add" data-shape-add data-x="0" data-y="3" style="left: 72px; top: 180px" aria-label="+"></button><button type="button" class="bxf-shape__add" data-shape-add data-x="2" data-y="2" style="left: 144px; top: 144px" aria-label="+"></button><button type="button" class="bxf-shape__add" data-shape-add data-x="1" data-y="3" style="left: 108px; top: 180px" aria-label="+"></button>
-              <span class="bxf-shape__cell" data-shape-cell data-x="0" data-y="0" style="left: 72px; top: 72px"></span><span class="bxf-shape__cell" data-shape-cell data-x="0" data-y="1" style="left: 72px; top: 108px"></span><span class="bxf-shape__cell" data-shape-cell data-x="0" data-y="2" style="left: 72px; top: 144px"></span><span class="bxf-shape__cell" data-shape-cell data-x="1" data-y="2" style="left: 108px; top: 144px"></span>
+              <span class="bxf-shape__cell" data-shape-cell data-x="0" data-y="0" style="left: 72px; top: 72px; border-width: 1px 1px 0 1px"></span><span class="bxf-shape__cell" data-shape-cell data-x="0" data-y="1" style="left: 72px; top: 108px; border-width: 0 1px 0 1px"></span><span class="bxf-shape__cell" data-shape-cell data-x="0" data-y="2" style="left: 72px; top: 144px; border-width: 0 0 1px 1px"></span><span class="bxf-shape__cell" data-shape-cell data-x="1" data-y="2" style="left: 108px; top: 144px; border-width: 1px 1px 1px 0"></span>
               <div class="bxf-shape__box" data-art-box tabindex="0" aria-label="Artwork" style="left: 72px; top: 72px; width: 72px; height: 108px">
                 <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp" alt="" draggable="false" data-art-img data-art-handle="move" style="transform: translate(calc(-50% + 0%), calc(-50% + -4%)) rotate(-8deg) scale(1.05)">
                 <span class="bxf-shape__h is-tl" data-art-handle="scale"></span><span class="bxf-shape__h is-tr" data-art-handle="scale"></span>
@@ -290,7 +290,8 @@
                 <span class="bxf-shape__rot" data-art-handle="rot"></span>
               </div>
             </div>
-            <p class="bxf-config__desc bxf-shape__hint">Click a dashed cell to add it, right-click a cell to remove it (never splits the shape). Drag the art, pull a corner to resize, the dot to turn (Shift snaps 15°). Arrow keys nudge.</p>
+            <p class="bxf-shape__editing">Editing the picture — click outside it to finish</p>
+            <p class="bxf-config__desc bxf-shape__hint">Click a dashed cell to add it; click a cell of the shape to remove it (never splits the shape). Right-click the picture to move, resize (corners) or turn it (the dot; Shift snaps 15°; arrow keys nudge). Click anywhere else to finish.</p>
             <div class="bxf-shape__actions"><button type="button" class="bxf-btn" data-shape-action="reset">Reset to 1 cell</button><button type="button" class="bxf-btn" data-shape-action="fit">Fit art</button></div>
           </div>
         </div>
@@ -316,8 +317,8 @@
             <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">In a Complex inventory</div></div></div>
             <div class="bxf-card2__body">
               <div class="bxf-shape__inv" style="width: 216px; height: 144px; --c: var(--bxf-rarity-epic)">
-                <div class="bxf-shape__tile is-shaped" style="width: 72px; height: 108px">
-                  <i style="left: 0px; top: 0px"></i><i style="left: 0px; top: 36px"></i><i style="left: 0px; top: 72px"></i><i style="left: 36px; top: 72px"></i>
+                <div class="bxf-shape__tile is-shaped" style="width: 72px; height: 108px; clip-path: path(&#x27;M0 0h36v36h-36ZM0 36h36v36h-36ZM0 72h36v36h-36ZM36 72h36v36h-36Z&#x27;)">
+                  <i style="left: 0px; top: 0px; border-width: 1px 1px 0 1px"></i><i style="left: 0px; top: 36px; border-width: 0 1px 0 1px"></i><i style="left: 0px; top: 72px; border-width: 0 0 1px 1px"></i><i style="left: 36px; top: 72px; border-width: 1px 1px 1px 0"></i>
                   <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp" alt="" style="transform: translate(calc(-50% + 0%), calc(-50% + -4%)) rotate(-8deg) scale(1.05)">
                 </div>
               </div>

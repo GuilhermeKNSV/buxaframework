@@ -57,6 +57,7 @@ export function makeItemDrag(root, o) {
     ghost.style.height = `${rect.height}px`;
     ghost.style.transformOrigin = `${offX}px ${offY}px`;
     ghost.innerHTML = el.innerHTML;
+    if (el.classList.contains("is-shaped")) ghost.classList.add("is-shaped");
     doc.body.append(ghost);
     el.classList.add("is-lifted");
     root.classList.add("bxf-dragging");

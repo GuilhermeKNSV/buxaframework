@@ -23,10 +23,12 @@ const items = [
   { id: "bow", name: "Hunting Bow", img: icon("weapons/bows/longbow-recurve.webp"), quantity: 1, rarity: "common", shape: [[0, 0], [0, 1], [0, 2], [1, 2]] },
   { id: "arrows", name: "Arrows", img: icon("weapons/ammunition/arrow-broadhead-glowing-orange.webp"), quantity: 24, rarity: "common", stackKey: "arr1", maxStack: 50 },
   { id: "ring", name: "Ring of Mist", img: icon("equipment/finger/ring-ball-gold.webp"), quantity: 1, rarity: "rare" },
+  { id: "lute", name: "Lute of Echoes", img: icon("tools/instruments/lute-gold-brown.webp"), quantity: 1, rarity: "legendary", shape: [[0, 0], [1, 0], [2, 0], [1, 1]] },
+  { id: "zig", name: "Coiled Chain", img: icon("weapons/swords/sword-guard-blue.webp"), quantity: 1, rarity: "uncommon", shape: [[1, 0], [2, 0], [0, 1], [1, 1]] },
   { id: "new", name: "Strange Key", img: icon("sundries/misc/key-brass.webp"), quantity: 1, rarity: "common" }
 ];
-const cells = { sword: { x: 0, y: 0, rot: 0 }, shield: { x: 1, y: 0, rot: 0 }, pot: { x: 3, y: 0, rot: 0 }, gem: { x: 4, y: 0, rot: 0 }, bow: { x: 5, y: 0, rot: 0 }, arrows: { x: 0, y: 3, rot: 0 }, ring: { x: 1, y: 2, rot: 0 } };
-const slots = { sword: 0, shield: 1, pot: 2, gem: 3, bow: 4, arrows: 5, ring: 6 };
+const cells = { sword: { x: 0, y: 0, rot: 0 }, shield: { x: 1, y: 0, rot: 0 }, pot: { x: 3, y: 0, rot: 0 }, gem: { x: 4, y: 0, rot: 0 }, bow: { x: 5, y: 0, rot: 0 }, arrows: { x: 0, y: 3, rot: 0 }, ring: { x: 1, y: 2, rot: 0 }, lute: { x: 7, y: 0, rot: 0 }, zig: { x: 2, y: 3, rot: 0 } };
+const slots = { sword: 0, shield: 1, pot: 2, gem: 3, bow: 4, arrows: 5, ring: 6, lute: 7, zig: 8 };
 const views = {
   complex: buildInventoryContext(readBoard({ ...defaultInventoryConfig(), mode: "complex", columns: 10, rows: 5, weight: { enabled: true, capacity: 100 } }, items.map((i) => ({ ...i, weight: 2 })), { ...emptyPlacements(), cells }), { editable: true, localize, format }),
   simple: buildInventoryContext(readBoard({ ...defaultInventoryConfig(), slots: 30 }, items, { ...emptyPlacements(), slots }), { editable: true, localize, format })
@@ -92,6 +94,18 @@ for (const mode of ["complex", "simple"]) {
       const left = await page.evaluate(() => document.querySelectorAll(".bxf-inv-ghost").length);
       console.log("drop:", JSON.stringify(dropped), "ghosts left:", left);
       if (!dropped?.target || dropped.target.rot !== 90 || left) { failures += 1; console.log("   - drag check failed"); }
+      // A shaped item (L) while dragged: the copy keeps the L, no filled box over its empty corner.
+      const bow = await page.locator('[data-item-id="bow"]').boundingBox();
+      await page.mouse.move(bow.x + 20, bow.y + 20);
+      await page.mouse.down();
+      for (let i = 1; i <= 10; i++) await page.mouse.move(bow.x + 20 - i * 12, bow.y + 20 + i * 14);
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: `${root}design/previews/inventory-drag-shaped.png` });
+      const shaped = await page.evaluate(() => document.querySelector(".bxf-inv-ghost")?.classList.contains("is-shaped"));
+      if (!shaped) { failures += 1; console.log("   - shaped drag copy lost its shape"); }
+      await page.keyboard.press("Escape");
+      await page.mouse.up();
+      await page.waitForTimeout(500);
     }
     await page.close();
   }

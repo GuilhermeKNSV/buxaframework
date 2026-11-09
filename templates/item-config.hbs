@@ -239,7 +239,7 @@
           <div class="bxf-card2__body bxf-stack">
             <div class="bxf-shape__paint" style="width: {{shape.paint.width}}px; height: {{shape.paint.height}}px; --cell: {{shape.paint.cell}}px; --c: {{shape.paint.color}}">
               {{#each shape.paint.candidates}}<button type="button" class="bxf-shape__add" data-shape-add data-x="{{x}}" data-y="{{y}}" style="left: {{left}}px; top: {{top}}px" aria-label="+"></button>{{/each}}
-              {{#each shape.paint.cells}}<span class="bxf-shape__cell" data-shape-cell data-x="{{x}}" data-y="{{y}}" style="left: {{left}}px; top: {{top}}px"></span>{{/each}}
+              {{#each shape.paint.cells}}<span class="bxf-shape__cell" data-shape-cell data-x="{{x}}" data-y="{{y}}" style="left: {{left}}px; top: {{top}}px; border-width: {{edges}}"></span>{{/each}}
               <div class="bxf-shape__box" data-art-box tabindex="0" aria-label="{{localize "BUXA.Config.Shape.Art"}}" style="left: {{shape.paint.box.left}}px; top: {{shape.paint.box.top}}px; width: {{shape.paint.box.width}}px; height: {{shape.paint.box.height}}px">
                 <img src="{{shape.paint.img}}" alt="" draggable="false" data-art-img data-art-handle="move" style="transform: {{shape.paint.artStyle}}">
                 <span class="bxf-shape__h is-tl" data-art-handle="scale"></span><span class="bxf-shape__h is-tr" data-art-handle="scale"></span>
@@ -247,6 +247,7 @@
                 <span class="bxf-shape__rot" data-art-handle="rot"></span>
               </div>
             </div>
+            <p class="bxf-shape__editing">{{localize "BUXA.Config.Shape.Editing"}}</p>
             <p class="bxf-config__desc bxf-shape__hint">{{shape.hint}}</p>
             <div class="bxf-shape__actions"><button type="button" class="bxf-btn" data-shape-action="reset">{{localize "BUXA.Config.Shape.Reset"}}</button><button type="button" class="bxf-btn" data-shape-action="fit">{{localize "BUXA.Config.Shape.Fit"}}</button></div>
           </div>
@@ -275,8 +276,8 @@
             <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.Config.Shape.InInventory"}}</div></div></div>
             <div class="bxf-card2__body">
               <div class="bxf-shape__inv" style="width: {{shape.invPreview.width}}px; height: {{shape.invPreview.height}}px; --c: {{shape.invPreview.color}}">
-                <div class="bxf-shape__tile{{#if shape.invPreview.cells}} is-shaped{{/if}}" style="width: {{shape.invPreview.w}}px; height: {{shape.invPreview.h}}px">
-                  {{#each shape.invPreview.cells}}<i style="left: {{left}}px; top: {{top}}px"></i>{{/each}}
+                <div class="bxf-shape__tile{{#if shape.invPreview.cells}} is-shaped{{/if}}" style="width: {{shape.invPreview.w}}px; height: {{shape.invPreview.h}}px; clip-path: {{shape.invPreview.clip}}">
+                  {{#each shape.invPreview.cells}}<i style="left: {{left}}px; top: {{top}}px; border-width: {{edges}}"></i>{{/each}}
                   <img src="{{shape.invPreview.img}}" alt="" style="transform: {{shape.invPreview.artStyle}}">
                 </div>
               </div>

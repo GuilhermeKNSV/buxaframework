@@ -1,5 +1,5 @@
 import { rarityColorVar } from "../../core/rarity.mjs";
-import { sizeOf, rotateShape } from "../../core/inventory/geometry.mjs";
+import { sizeOf, rotateShape, cellEdges, shapeClip } from "../../core/inventory/geometry.mjs";
 
 export const CELL = 52;
 
@@ -22,7 +22,8 @@ export function buildInventoryContext(board, { editable, localize, format }) {
       id: it.id, name: it.name, img: it.img, color: rarityColorVar(it.rarity),
       qty: it.quantity > 1 ? `×${it.quantity}` : "",
       left: (it.x ?? 0) * CELL, top: (it.y ?? 0) * CELL, width: w * CELL, height: h * CELL,
-      cells: rect ? turned.map(([x, y]) => ({ left: x * CELL, top: y * CELL })) : null,
+      cells: rect ? turned.map(([x, y], i, all) => ({ left: x * CELL, top: y * CELL, edges: cellEdges(all)[i] })) : null,
+      clip: rect ? shapeClip(turned, CELL) : "none",
       imgW: base.w * CELL - 10, imgH: base.h * CELL - 10,
       rot: it.rot ?? 0, art: artTransform(it.art), shape: JSON.stringify(shape), stackKey: it.stackKey ?? ""
     };

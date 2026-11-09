@@ -490,10 +490,11 @@
         "Turn": "Turn °",
         "OffsetX": "Offset X %",
         "OffsetY": "Offset Y %",
-        "Hint": "Click a dashed cell to add it, right-click a cell to remove it (never splits the shape). Drag the art, pull a corner to resize, the dot to turn (Shift snaps 15°). Arrow keys nudge.",
+        "Hint": "Click a dashed cell to add it; click a cell of the shape to remove it (never splits the shape). Right-click the picture to move, resize (corners) or turn it (the dot; Shift snaps 15°; arrow keys nudge). Click anywhere else to finish.",
         "Reset": "Reset to 1 cell",
         "Fit": "Fit art",
-        "InInventory": "In a Complex inventory"
+        "InInventory": "In a Complex inventory",
+        "Editing": "Editing the picture — click outside it to finish"
       },
       "Stack": {
         "Title": "Stackable",

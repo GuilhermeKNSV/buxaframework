@@ -48,6 +48,23 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
     console.log(`${group}${label || " (default)"}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);
     for (const p of problems) console.log(`   - ${p}`);
   }
+  if (!label) {
+    // Picture editing: handles only after a right-click on the picture; a click elsewhere closes them (owner).
+    const strip = (f) => readFileSync(`${root}${f}`, "utf8").replace(/^import .*$/gm, "").replace(/^export \{[^}]*\};?$/gm, "").replace(/^export /gm, "");
+    await page.addScriptTag({ content: strip("src/core/inventory/geometry.mjs") + "\nconst cellKey = (x, y) => `${x},${y}`;\n" + strip("src/ui/apps/shape-context.mjs") + strip("src/ui/apps/shape-editor.mjs")
+      + "\nwireShapeEditor(document.querySelector('.application'), { scope: { listen: (t, ty, fn, o) => t.addEventListener(ty, fn, o) }, get: () => ({ shape: [[0,0],[0,1],[0,2],[1,2]], art: { scale: 105, rot: -8, x: 0, y: -4 } }), set: () => {} });" });
+    const handleShown = () => page.evaluate(() => getComputedStyle(document.querySelector('.bxf-shape__h')).display !== 'none');
+    const before = await handleShown();
+    const img = await page.locator('[data-art-img]').boundingBox();
+    await page.mouse.click(img.x + img.width / 2, img.y + img.height / 2, { button: 'right' });
+    const open = await handleShown();
+    await page.screenshot({ path: `${root}design/previews/config-shape-edit.png` });
+    await page.locator('.bxf-shape__hint').click();
+    const closed = !(await handleShown());
+    const ok = !before && open && closed;
+    console.log(`shape picture editing: ${ok ? "ok" : `FAIL (hidden at start ${!before}, opens on right-click ${open}, closes on outside click ${closed})`}`);
+    if (!ok) failures += 1;
+  }
   await page.close();
 }
 await browser.close();

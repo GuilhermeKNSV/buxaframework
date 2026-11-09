@@ -5,6 +5,8 @@
   .bxf .bxf-shape__side { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
   .bxf .bxf-shape__size { font: 700 15px var(--bxf-font-display); color: var(--bxf-ink); white-space: nowrap; }
   .bxf .bxf-shape__hint { max-width: 300px; margin: 0; font-size: 12px; }
+  .bxf .bxf-shape__editing { display: none; margin: 0; font: 600 12px/1.3 var(--bxf-font-sans); color: var(--bxf-accent); }
+  .bxf[data-art-edit] .bxf-shape__editing { display: block; }
   .bxf .bxf-shape__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
   .bxf .bxf-shape__paint {
@@ -15,7 +17,8 @@
     border: 1px solid var(--bxf-line-strong);
   }
   .bxf .bxf-shape__cell, .bxf .bxf-shape__add { position: absolute; width: var(--cell); height: var(--cell); box-sizing: border-box; }
-  .bxf .bxf-shape__cell { border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 24%, transparent); box-shadow: inset 0 0 10px color-mix(in srgb, var(--c) 30%, transparent); }
+  .bxf .bxf-shape__cell { border: 0 solid var(--c); background: color-mix(in srgb, var(--c) 24%, var(--bxf-surface-0)); cursor: pointer; }
+  .bxf .bxf-shape__cell:hover { background: color-mix(in srgb, var(--c) 34%, var(--bxf-surface-0)); }
   .bxf .bxf-shape__cell.is-refused { animation: bxf-shape-refuse 360ms ease; }
   .bxf .window-content button.bxf-shape__add {
     display: block; padding: 0; margin: 0; min-height: 0; line-height: 0; border-radius: 0; box-shadow: none;
@@ -23,13 +26,17 @@
     cursor: pointer; transition: background 120ms ease, border-color 120ms ease;
   }
   .bxf .window-content button.bxf-shape__add:hover { background: color-mix(in srgb, var(--bxf-accent) 14%, transparent); border-color: var(--bxf-accent); }
-  .bxf .bxf-shape__box { position: absolute; z-index: 2; pointer-events: none; outline: 1px solid var(--bxf-accent); }
+  .bxf .bxf-shape__box { position: absolute; z-index: 2; pointer-events: none; outline: none; }
+  .bxf[data-art-edit] .bxf-shape__box { outline: 1px solid var(--bxf-accent); }
   .bxf .bxf-shape__box:focus-visible { outline: 2px solid var(--bxf-focus); }
   .bxf .bxf-shape__box img {
     position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; object-fit: contain; max-width: none; border: none;
-    pointer-events: auto; cursor: grab; user-select: none; touch-action: none;
+    pointer-events: none; user-select: none; touch-action: none;
   }
+  .bxf[data-art-edit] .bxf-shape__box img { pointer-events: auto; cursor: grab; }
   .bxf .bxf-shape__box img:active { cursor: grabbing; }
+  .bxf .bxf-shape__h, .bxf .bxf-shape__rot { display: none; }
+  .bxf[data-art-edit] .bxf-shape__h, .bxf[data-art-edit] .bxf-shape__rot { display: block; }
   .bxf .bxf-shape__h { position: absolute; width: 10px; height: 10px; background: var(--bxf-accent); border: 1px solid var(--bxf-surface-0); pointer-events: auto; touch-action: none; }
   .bxf .bxf-shape__h.is-tl { left: -6px; top: -6px; cursor: nwse-resize; }
   .bxf .bxf-shape__h.is-br { right: -6px; bottom: -6px; cursor: nwse-resize; }
@@ -49,9 +56,9 @@
     background-image: linear-gradient(var(--bxf-line) 1px, transparent 1px), linear-gradient(90deg, var(--bxf-line) 1px, transparent 1px);
     background-size: 36px 36px; border: 1px solid var(--bxf-line-strong);
   }
-  .bxf .bxf-shape__tile { position: absolute; left: 36px; top: 36px; box-sizing: border-box; border: 1px solid var(--c); background: linear-gradient(160deg, color-mix(in srgb, var(--c) 22%, transparent), color-mix(in srgb, var(--c) 5%, transparent)); }
+  .bxf .bxf-shape__tile { position: absolute; left: 36px; top: 36px; box-sizing: border-box; border: 1px solid var(--c); background: linear-gradient(160deg, color-mix(in srgb, var(--c) 22%, var(--bxf-surface-0)), color-mix(in srgb, var(--c) 5%, var(--bxf-surface-0))); }
   .bxf .bxf-shape__tile.is-shaped { border: none; background: none; }
-  .bxf .bxf-shape__tile > i { position: absolute; width: 36px; height: 36px; box-sizing: border-box; border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 24%, transparent); box-shadow: inset 0 0 10px color-mix(in srgb, var(--c) 30%, transparent); }
+  .bxf .bxf-shape__tile > i { position: absolute; width: 36px; height: 36px; box-sizing: border-box; border: 0 solid var(--c); background: color-mix(in srgb, var(--c) 18%, var(--bxf-surface-0)); }
   .bxf .bxf-shape__tile img { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; object-fit: contain; max-width: none; border: none; pointer-events: none; }
 
   @keyframes bxf-shape-refuse { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); background: color-mix(in srgb, var(--bxf-invalid) 30%, transparent); } 75% { transform: translateX(4px); } }

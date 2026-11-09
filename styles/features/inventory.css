@@ -18,7 +18,8 @@
   .bxf .bxf-inv__item {
     position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; user-select: none;
     border: 1px solid var(--c);
-    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 22%, transparent), color-mix(in srgb, var(--c) 6%, transparent) 70%);
+    /* Opaque: the grid lines never show through an item (owner). */
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 22%, var(--bxf-surface-0)), color-mix(in srgb, var(--c) 6%, var(--bxf-surface-0)) 70%);
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
     transition: box-shadow 0.12s, filter 0.12s;
   }
@@ -27,9 +28,10 @@
   .bxf .bxf-inv__item:focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: 2px; }
   .bxf .bxf-inv__item.is-shaped { border: none; background: none; box-shadow: none; }
   .bxf .bxf-inv__cellbg {
-    position: absolute; width: var(--cell); height: var(--cell); box-sizing: border-box; border: 1px solid var(--c);
-    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 22%, transparent), color-mix(in srgb, var(--c) 6%, transparent) 70%);
+    position: absolute; width: var(--cell); height: var(--cell); box-sizing: border-box; border: 0 solid var(--c);
+    background: color-mix(in srgb, var(--c) 14%, var(--bxf-surface-0));
   }
+  .bxf .bxf-inv__clip, .bxf.bxf-inv-ghost .bxf-inv__clip { position: absolute; inset: 0; pointer-events: none; }
   .bxf .bxf-inv__item img { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: var(--rot, 0deg); object-fit: contain; border: none; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
   .bxf .bxf-inv__qty { position: absolute; right: 3px; bottom: 2px; font: 700 12px/1 var(--bxf-font-display); color: var(--bxf-text-strong); text-shadow: 0 1px 2px black, 0 0 3px black; pointer-events: none; }
   .bxf .bxf-inv__item.is-lifted { opacity: 0.25; filter: grayscale(0.6); }
@@ -56,7 +58,10 @@
     transition: opacity 0.12s, filter 0.12s;
   }
   .bxf.bxf-inv-ghost img { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: var(--rot, 0deg); object-fit: contain; border: none; }
-  .bxf.bxf-inv-ghost .bxf-inv__cellbg { position: absolute; width: 52px; height: 52px; box-sizing: border-box; border: 1px solid var(--c); }
+  .bxf.bxf-inv-ghost .bxf-inv__cellbg { position: absolute; width: 52px; height: 52px; box-sizing: border-box; border: 0 solid var(--c); background: color-mix(in srgb, var(--c) 20%, var(--bxf-surface-1)); }
+  /* Shaped items: no box around the empty corners; the cells carry the fill and one outline, the shadow follows the shape. */
+  .bxf.bxf-inv-ghost.is-shaped { border: none; background: none; box-shadow: none; filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 10px color-mix(in srgb, var(--c) 40%, transparent)); }
+  .bxf.bxf-inv-ghost.is-shaped.is-bad { filter: saturate(0.4) brightness(0.8) drop-shadow(0 14px 16px rgba(0, 0, 0, 0.55)); }
   .bxf.bxf-inv-ghost .bxf-inv__qty { position: absolute; right: 3px; bottom: 2px; font: 700 12px/1 var(--bxf-font-display); color: white; text-shadow: 0 1px 2px black; }
   .bxf.bxf-inv-ghost.is-faded { opacity: 0.3; }
   .bxf.bxf-inv-ghost.is-bad { filter: saturate(0.4) brightness(0.8); }

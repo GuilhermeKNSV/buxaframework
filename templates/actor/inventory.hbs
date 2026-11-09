@@ -14,8 +14,10 @@
       {{#each inv.items}}
       <div class="bxf-inv__item{{#if cells}} is-shaped{{/if}}" data-item-id="{{id}}" data-shape="{{shape}}" data-rot="{{rot}}" data-stack="{{stackKey}}"
         style="left: {{left}}px; top: {{top}}px; width: {{width}}px; height: {{height}}px; --c: {{color}}" aria-label="{{name}}" role="button" tabindex="0">
-        {{#if cells}}{{#each cells}}<i class="bxf-inv__cellbg" style="left: {{left}}px; top: {{top}}px"></i>{{/each}}{{/if}}
-        <img src="{{img}}" alt="" draggable="false" style="--rot: {{rot}}deg; width: {{imgW}}px; height: {{imgH}}px; transform: {{art}}">
+        <span class="bxf-inv__clip" style="clip-path: {{clip}}">
+          {{#if cells}}{{#each cells}}<i class="bxf-inv__cellbg" style="left: {{left}}px; top: {{top}}px; border-width: {{edges}}"></i>{{/each}}{{/if}}
+          <img src="{{img}}" alt="" draggable="false" style="--rot: {{rot}}deg; width: {{imgW}}px; height: {{imgH}}px; transform: {{art}}">
+        </span>
         {{#if qty}}<span class="bxf-inv__qty">{{qty}}</span>{{/if}}
       </div>
       {{/each}}
