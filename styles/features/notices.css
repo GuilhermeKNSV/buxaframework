@@ -28,8 +28,8 @@
   .bxf .bxf-notice-error:hover { filter: brightness(1.15); }
   @keyframes bxf-notice-in { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
   @media (prefers-reduced-motion: reduce) { .bxf.bxf-notice-chip, .bxf .bxf-notice-error { animation: none; } }
-  /* Corner toasts (equip results): bottom-right of the game view, left of the sidebar. */
-  .bxf.bxf-toasts { position: fixed; bottom: 96px; z-index: 10001; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+  /* Corner toasts (equip results): bottom-left of the game view, right of the scene controls, above the players list. */
+  .bxf.bxf-toasts { position: fixed; bottom: 96px; left: 16px; z-index: 10001; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none; }
   .bxf .bxf-toast {
     display: flex; align-items: center; gap: 10px; max-width: 360px; padding: 6px 12px 6px 6px;
     background: rgba(11, 15, 26, 0.92); border: 1px solid color-mix(in srgb, var(--c, var(--bxf-line-strong)) 60%, var(--bxf-line-strong));

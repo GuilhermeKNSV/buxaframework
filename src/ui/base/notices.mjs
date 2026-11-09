@@ -152,8 +152,9 @@ function createNotices() {
   }
 
   /**
-   * Corner toast (owner 2026-11-09: equip feedback in a corner of the screen, not on the sheet): bottom-right of the
-   * game view, left of the sidebar; picture + text with the item's name in its rarity colour. Newest at the bottom.
+   * Corner toast (owner 2026-11-09: equip feedback in a corner of the screen, not on the sheet): bottom-left of the
+   * game view, right of the scene controls and above the players list; picture + text with the item's name in its
+   * rarity colour. Newest at the bottom.
    * o: { text, name?, color?, img? } — `text` holds "{name}" where the coloured name goes.
    */
   let corner = null;
@@ -166,8 +167,10 @@ function createNotices() {
       corner.setAttribute("role", "status");
       d.body.append(corner);
     }
-    const side = d.getElementById("sidebar")?.getBoundingClientRect();
-    corner.style.right = `${side?.width ? Math.max(16, env.innerWidth - side.left + 16) : 16}px`;
+    const controls = (d.getElementById("scene-controls") ?? d.getElementById("controls"))?.getBoundingClientRect();
+    const players = d.getElementById("players")?.getBoundingClientRect();
+    corner.style.left = `${controls?.width ? controls.right + 16 : 16}px`;
+    corner.style.bottom = `${players?.height ? Math.max(16, env.innerHeight - players.top + 12) : 96}px`;
     const el = d.createElement("div");
     el.className = "bxf-toast";
     if (color) el.style.setProperty("--c", color);
@@ -180,7 +183,7 @@ function createNotices() {
     el.append(t);
     corner.append(el);
     while (corner.children.length > 4) corner.firstElementChild.remove();
-    if (!reduced()) el.animate([{ opacity: 0, transform: "translateX(24px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.9,.25,1)" });
+    if (!reduced()) el.animate([{ opacity: 0, transform: "translateX(-24px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.9,.25,1)" });
     env.setTimeout(() => { el.classList.add("is-out"); env.setTimeout(() => el.remove(), 260); }, ms());
   }
 
