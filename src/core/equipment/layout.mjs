@@ -97,10 +97,15 @@ export function normalizeEquipmentLayout(stored) {
   return { value: v, errors };
 }
 
-/** Weapon sets (owner pick Q2): one I / II … switch for every slot with loadouts; as many sets as the largest slot. */
-export const setCount = (layout) => Math.max(1, ...layout.slots.map((s) => s.capacity));
-/** A slot's active position for the current set: the set, or the slot's last position when it has fewer. */
-export const activePos = (def, set) => Math.min(Number.isInteger(set) && set >= 0 ? set : 0, def.capacity - 1);
+/**
+ * Loadouts (spec R5, R35; owner 2026-11-09 picked per-slot buttons, Q2 B): each slot with loadouts has its own active
+ * position (`active[slotId]`). `set` is read only as a fallback for placements written before that change.
+ */
+export const activePos = (def, active = {}, set = 0) => {
+  const a = active?.[def.id];
+  if (Number.isInteger(a) && a >= 0 && a < def.capacity) return a;
+  return Math.min(Number.isInteger(set) && set >= 0 ? set : 0, def.capacity - 1);
+};
 
 export const slotFootprint = (s) => SLOT_SIZES[s.size] ?? [1, 1];
 

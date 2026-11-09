@@ -812,8 +812,8 @@
         "Hint": "While dragging an item in a Complex inventory: turn it 90°. Shift + mouse wheel also turns it. When nothing is being dragged the key does its usual job."
       },
       "SwapSet": {
-        "Name": "Swap weapon set",
-        "Hint": "Switch the weapon set (I / II) of the selected token's character, or your own character."
+        "Name": "Swap loadouts",
+        "Hint": "Every slot with loadouts (weapons, offhand) moves to its next loadout, for the selected token's character or your own."
       }
     },
     "IDS": {
@@ -1127,18 +1127,18 @@
         "occupied": "That place is taken.",
         "write-failed": "Couldn't save; nothing changed.",
         "busy": "Busy; try again.",
-        "bad-set": "That weapon set doesn't exist.",
         "no-slot": "That slot doesn't exist.",
         "missing": "The item is gone.",
         "not-worn": "It isn't equipped.",
-        "levelShort": "Your level is too low."
+        "levelShort": "Your level is too low.",
+        "no-loadouts": "No slot has loadouts."
       },
       "Done": {
         "equipped": "Equipped {item}.",
         "swapped": "Equipped {item}; {other} went back to the inventory.",
         "unequipped": "Took off {item}.",
         "set": "Weapon set {set}.",
-        "otherSet": "Equipped {item} in weapon set {set}."
+        "otherSet": "Equipped {item} in loadout {set} (not the active one)."
       },
       "Menu": {
         "Equip": "Equip",
@@ -1147,7 +1147,7 @@
         "TakeOffDetail": "Back to the inventory",
         "Switch": "Switch to weapon set {set}"
       },
-      "WeaponSet": "Weapon set {set}"
+      "Loadout": "{slot} loadout {n}"
     },
     "EqD": {
       "Title": "Equipment layout",

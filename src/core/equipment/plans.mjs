@@ -10,9 +10,8 @@ import { readBoard } from "../inventory/board.mjs";
 import { footprint, cellsFree, normalizeShape } from "../inventory/geometry.mjs";
 import { findSpot } from "../inventory/plans.mjs";
 import { readEquipment, qualify } from "./state.mjs";
-import { setCount } from "./layout.mjs";
 
-const clone = (p) => ({ ...deepClone(p), cells: { ...p.cells }, slots: { ...p.slots }, equip: { ...(p.equip ?? {}) } });
+const clone = (p) => ({ ...deepClone(p), cells: { ...p.cells }, slots: { ...p.slots }, equip: { ...(p.equip ?? {}) }, active: { ...(p.active ?? {}) } });
 
 /** Equipment state and the grid it implies (bonus cells, worn items off the grid). */
 export function evaluate(ctx, placements) {
@@ -113,19 +112,38 @@ export function planUnequip(ctx, itemId, target = null) {
   return finish(ctx, before, out);
 }
 
-/** Switch the weapon set (owner pick Q2: one I / II switch for every slot with loadouts; R5): one write. */
-export function planSwitchSet(ctx, set) {
-  if (!(Number.isInteger(set) && set >= 0 && set < setCount(ctx.layout))) return { ok: false, reason: "bad-set" };
+/** Switch one slot's loadout position (R5, R35; per-slot numbered buttons): one write against fresh state. */
+export function planCycle(ctx, slot, pos) {
+  const def = ctx.layout.slots.find((s) => s.id === slot);
+  if (!def) return { ok: false, reason: "no-slot" };
+  if (!(Number.isInteger(pos) && pos >= 0 && pos < def.capacity)) return { ok: false, reason: "bad-position" };
   const before = evaluate(ctx, ctx.placements);
   const out = clone(ctx.placements);
-  out.set = set;
-  return finish(ctx, before, out, { set });
+  for (const s of ctx.layout.slots) if (s.capacity > 1 && !Number.isInteger(out.active[s.id])) out.active[s.id] = before.state.slots.get(s.id)?.active ?? 0;
+  delete out.set;
+  out.active[slot] = pos;
+  return finish(ctx, before, out, { slot, pos });
+}
+
+/** The swap key: every slot with loadouts moves to its next position. */
+export function planSwitchAll(ctx) {
+  const before = evaluate(ctx, ctx.placements);
+  const out = clone(ctx.placements);
+  let any = false;
+  for (const s of ctx.layout.slots) {
+    if (s.capacity < 2) continue;
+    out.active[s.id] = ((before.state.slots.get(s.id)?.active ?? 0) + 1) % s.capacity;
+    any = true;
+  }
+  if (!any) return { ok: false, reason: "no-loadouts" };
+  delete out.set;
+  return finish(ctx, before, out);
 }
 
 /**
  * Double-click / menu Equip (R8): an empty fitting position, never displacing. Order: backpack slots for items that
- * grant cells, then the item's listed types in order, then any other fitting slot; the current weapon set first
- * (an item put in the other set waits there until the set is switched; the set itself never changes here).
+ * grant cells, then the item's listed types in order, then any other fitting slot; the slot's active position first
+ * (an item put in another loadout position waits there until that position is chosen).
  */
 export function planAutoEquip(ctx, itemId) {
   const item = itemOf(ctx, itemId);

@@ -5,7 +5,7 @@ import { activePos } from "./layout.mjs";
  * repairs or writes anything.
  *
  * items: [{ id, name, equip: { any, types } | null, grants: { cells, unlocks }, level }]   (equipModelOf + id/name)
- * placements: readPlacements() — equip { itemId: { slot, pos } }, set (the weapon set shown: 0 = I, 1 = II, …)
+ * placements: readPlacements() — equip { itemId: { slot, pos } }, active { slotId: pos } (each loadout slot's position)
  * ctx: { level } — the actor's level, for level requirements
  *
  * Returns { slots: Map(slotId → view), worn: Set(itemIds in any equipment position), equipped: Set(active, usable,
@@ -15,7 +15,6 @@ export function readEquipment(layout, items, placements, ctx = {}) {
   const byId = new Map(items.map((i) => [i.id, i]));
   const slotDefs = new Map(layout.slots.map((s) => [s.id, s]));
   const equip = placements.equip ?? {};
-  const set = placements.set ?? 0;
   const worn = new Set();
   const recovery = [];
   const positions = new Map(layout.slots.map((s) => [s.id, Array(s.capacity).fill(null)]));
@@ -35,7 +34,7 @@ export function readEquipment(layout, items, placements, ctx = {}) {
     list[p.pos] = id;
   }
 
-  const activeOf = (def) => activePos(def, set);
+  const activeOf = (def) => activePos(def, placements.active, placements.set);
   const qualifies = (item, def) => qualify(item, def, ctx).ok;
 
   // Hidden slots are usable only while an active, qualifying item unlocks them; unlocks can chain (fixed point).
@@ -69,7 +68,7 @@ export function readEquipment(layout, items, placements, ctx = {}) {
     }
     slots.set(def.id, { def, usable, active: act, positions: list.map((id) => (id && usable && qualify(byId.get(id), def, ctx).ok ? id : null)) });
   }
-  return { slots, worn, equipped, recovery, bonus, unlocked, set };
+  return { slots, worn, equipped, recovery, bonus, unlocked };
 }
 
 /** May this item sit in this slot? (R4) Type, then the level requirement. */

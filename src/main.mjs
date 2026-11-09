@@ -53,8 +53,8 @@ Hooks.once("init", () => {
     precedence: foundry.CONST.KEYBINDING_PRECEDENCE.PRIORITY,
     onDown: () => rotateActiveDrag(1)
   });
-  // Weapon set I / II (owner pick Q2, like the reference): X by default, changeable. Acts on the selected token's
-  // character, else the user's own character; only owners.
+  // Swap loadouts: X by default, changeable. Every slot with loadouts moves to its next position, for the selected
+  // token's character, else the user's own character; only owners.
   game.keybindings.register("buxaframework", "swapWeaponSet", {
     name: "BUXA.Keys.SwapSet.Name",
     hint: "BUXA.Keys.SwapSet.Hint",
@@ -62,9 +62,8 @@ Hooks.once("init", () => {
     onDown: () => {
       const actor = canvas?.tokens?.controlled?.[0]?.actor ?? game.user.character;
       if (!actor?.isOwner || !equipmentRef) return false;
-      const count = Math.max(1, ...runtime.registry.get("equipment").slots.map((s) => s.capacity));
-      if (count < 2) return false;
-      equipmentRef.switchSet(actor, ((equipmentRef.state(actor).set ?? 0) + 1) % count);
+      if (!runtime.registry.get("equipment").slots.some((s) => s.capacity > 1)) return false;
+      equipmentRef.switchAll(actor);
       return true;
     }
   });

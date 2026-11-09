@@ -6,7 +6,7 @@
   .bxf .bxf-inv__count b { font: 700 16px/1 var(--bxf-font-display); color: var(--bxf-text-strong); }
   .bxf .bxf-inv__count.is-over b { color: var(--bxf-penalty); }
   /* Centred under the equipment panel, framed the same way (owner 2026-11-09). */
-  .bxf .bxf-inv__body { display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 16px; }
+  .bxf .bxf-inv__body { flex: 0 0 auto; min-width: 0; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 16px; }
   .bxf .bxf-inv__frame {
     position: relative; flex: none; max-width: 100%; box-sizing: content-box;
     border: 1px solid color-mix(in srgb, var(--bxf-accent) 45%, var(--bxf-surface-0));

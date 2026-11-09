@@ -3,7 +3,7 @@ import fc from "fast-check";
 import { defaultEquipmentLayout, normalizeEquipmentLayout, outOfRange, minTabSize, newSlotId } from "../src/core/equipment/layout.mjs";
 import { equipModelOf } from "../src/core/equipment/item-rules.mjs";
 import { readEquipment, qualify } from "../src/core/equipment/state.mjs";
-import { evaluate, planEquip, planUnequip, planSwitchSet, planAutoEquip, planPushOut } from "../src/core/equipment/plans.mjs";
+import { evaluate, planEquip, planUnequip, planCycle, planSwitchAll, planAutoEquip, planPushOut } from "../src/core/equipment/plans.mjs";
 import { defaultInventoryConfig, emptyPlacements, readBoard } from "../src/core/inventory/board.mjs";
 import { validateItemRules, defaultItemRules } from "../src/core/items/rules.mjs";
 
@@ -65,7 +65,7 @@ describe("default slots from the dnd5e type", () => {
 
 describe("state", () => {
   it("only the active loadout counts; hidden slots need an unlock; bad positions go to recovery", () => {
-    const p = pl({ equip: { sword: { slot: "weapon-1", pos: 0 }, axe: { slot: "weapon-1", pos: 1 }, ring: { slot: "ring-9", pos: 0 }, rock: { slot: "nope", pos: 0 } }, set: 1 });
+    const p = pl({ equip: { sword: { slot: "weapon-1", pos: 0 }, axe: { slot: "weapon-1", pos: 1 }, ring: { slot: "ring-9", pos: 0 }, rock: { slot: "nope", pos: 0 } }, active: { "weapon-1": 1 } });
     const s = readEquipment(withRing, [sword, axe, ring, rock], p, { level: 5 });
     expect([...s.equipped]).toEqual(["axe"]);
     expect(s.recovery).toEqual(expect.arrayContaining([{ id: "ring", slot: "ring-9", reason: "locked" }, { id: "rock", slot: "nope", reason: "no-slot" }]));
@@ -115,16 +115,18 @@ describe("plans", () => {
     expect(r).toMatchObject({ ok: false });
     expect(["no-room", "grid-shrinks"]).toContain(r.reason);
   });
-  it("the weapon set switch changes every loadout slot; auto-equip uses the current set first and never displaces", () => {
+  it("loadout buttons switch one slot; the swap key moves every loadout slot; auto-equip uses the active position first", () => {
     const ctx = ctxOf([sword, axe], pl({ slots: { axe: 2 }, equip: { sword: { slot: "weapon-1", pos: 0 } } }));
     const a = planAutoEquip(ctx, "axe");
     expect(a.ok).toBe(true);
     expect(a.placements.equip.axe).toEqual({ slot: "weapon-1", pos: 1 });
-    expect(a.placements.set).toBe(0);
     expect(a.sync.some((x) => x.id === "axe")).toBe(false);
-    const c = planSwitchSet({ ...ctx, items: [{ ...sword, nativeEquipped: true }, axe], placements: a.placements }, 1);
+    const c = planCycle({ ...ctx, items: [{ ...sword, nativeEquipped: true }, axe], placements: a.placements }, "weapon-1", 1);
     expect(c.sync).toEqual(expect.arrayContaining([{ id: "sword", equipped: false }, { id: "axe", equipped: true }]));
-    expect(planSwitchSet(ctx, 5).reason).toBe("bad-set");
+    expect(c.placements.active).toMatchObject({ "weapon-1": 1, "offhand-1": 0 });
+    expect(planCycle(ctx, "weapon-1", 5).reason).toBe("bad-position");
+    const all = planSwitchAll({ ...ctx, placements: a.placements });
+    expect(all.placements.active).toMatchObject({ "weapon-1": 1, "offhand-1": 1 });
     expect(planAutoEquip(ctxOf([crown], pl()), "crown")).toMatchObject({ ok: false, reason: "level" });
     expect(planAutoEquip(ctxOf([rock], pl()), "rock").reason).toBe("not-equippable");
   });
@@ -149,7 +151,7 @@ describe("property: equipment round trips never lose items (I4, I7, I11, I12)", 
           const ctx = { layout: withRing, cfg, items, placements, level };
           const r = op.kind === "equip" ? planEquip(ctx, op.id, { slot: op.slot, pos: op.pos })
             : op.kind === "auto" ? planAutoEquip(ctx, op.id)
-              : op.kind === "unequip" ? planUnequip(ctx, op.id) : planSwitchSet(ctx, Math.min(op.pos, 1));
+              : op.kind === "unequip" ? planUnequip(ctx, op.id) : planCycle(ctx, op.slot, op.pos);
           if (!r.ok) continue;
           const before = evaluate(ctx, placements);
           placements = r.placements;

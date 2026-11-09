@@ -52,7 +52,7 @@ const tpl = Handlebars.compile(readFileSync(`${root}templates/actor/inventory.hb
 mkdirSync(`${root}design/previews`, { recursive: true });
 const browser = await chromium.launch();
 let failures = 0;
-for (const [label, width, height] of [["", 680, 1080], ["-narrow", 640, 1040]]) {
+for (const [label, width, height] of [["", 1120, 640], ["-narrow", 720, 1000]]) {
   for (const [name, s] of Object.entries(states)) {
     const ctx = { layout, cfg, items, placements: s.placements, level: s.level };
     const { state, board } = evaluate(ctx, s.placements);

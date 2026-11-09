@@ -23,7 +23,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
   class BuxaActorSheet extends BuxaAppMixin(HandlebarsApplicationMixin(sheets.ActorSheetV2)) {
     static DEFAULT_OPTIONS = {
       classes: ["bxf", "bxf-player-sheet"],
-      position: { width: 860, height: 760 },
+      // Wide enough for equipment and inventory side by side on the Inventory tab (owner 2026-11-09).
+      position: { width: 1120, height: 760 },
       window: { resizable: true },
       actions: {
         bxfSpend: BuxaActorSheet.#spend, bxfRefund: BuxaActorSheet.#refund, bxfAddPoints: BuxaActorSheet.#addPoints,

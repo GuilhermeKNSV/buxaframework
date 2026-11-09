@@ -1,13 +1,13 @@
 # Needs from owner (living checklist)
 
 ## Open — M5 equipment (restart Foundry once: version 2.0.0-m5a; then F5)
-- [ ] Inventory tab: the **Equipment** panel sits on top of the grid (dark framed panel, slot outlines). Default layout: hands both sides with **I / II**, helmet, amulet, body, two rings, gloves, belt, boots, five flasks, two small stack slots.
+- [ ] Inventory tab: the **Equipment** panel and the inventory sit side by side (open a new sheet: default width 1120; narrow windows stack them) (dark framed panel, slot outlines). Default layout: hands both sides with loadout buttons **1 2** under them, helmet, amulet, body, two rings, gloves, belt, boots, five flasks, two small stack slots.
 - [ ] dnd5e items equip by their type until the Configure section (M5-4) lets you choose: weapons/rods/wands → hands, armor → body, shields → offhand, rings → rings, trinkets → amulet/misc, clothing → any clothing slot, wondrous → any, potions → flasks, scrolls → scroll/misc, other consumables → misc, containers → backpack. Loot and tools can't be equipped.
 - [ ] Drag an item onto a fitting slot: green while over it, red when it doesn't fit (wrong type, level); it flies in and squashes. Drag it back onto the grid: it's taken off there.
 - [ ] Drop onto a filled slot: swap; the old item goes where the new one came from.
 - [ ] Double-click an equippable item: it goes to a free fitting slot (current set first); double-click it in the slot: back to the inventory. Other items still open on double-click.
 - [ ] Right-click: **Equip** (says which slot), or greyed with why (level, no free slot, can't be equipped); on a worn item **Take off**.
-- [ ] **I / II** switches the weapon set (both hands at once); **X** does the same for the selected token's character (Configure Controls → Buxa).
+- [ ] The **1 / 2** buttons under a hand switch that slot only (green dot = that loadout holds an item); **X** moves every loadout slot to its next loadout for the selected token's character (Configure Controls → Buxa).
 - [ ] dnd5e's "equipped" follows: equipped items' bonuses apply, taken-off ones stop. The sheet colour follows the best equipped item.
 - [ ] A stack in a slot (e.g. 27 scrolls) shows its count and is not also in the grid.
 - [ ] Settings → Buxa → **Equipment layout** (GM): add slots from the left list, drag them (Snap on/off), click one to edit label/type/size/weapon sets/colour/background (Image Library)/hidden; right-click a slot: Colour, Copy (click where to put it), Delete; + Tab, tab size, panel art + darken; Reset to default; Cancel / **Apply layout** (open sheets redraw).

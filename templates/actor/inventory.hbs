@@ -1,9 +1,11 @@
 <div class="bxf-ps__part">
 <section class="bxf-tab-panel bxf-ps__panel" data-bxf-tab-group="sheet" data-bxf-tab="inventory">
+  <!-- Equipment and inventory side by side (owner 2026-11-09: Foundry windows are not made for long sheets); they wrap on a narrow window. -->
+  <div class="bxf-invpage">
   {{#if inv.eq}}
-  <div class="bxf-eq" data-bxf-eq>
+  <div class="bxf-eq" data-bxf-eq style="max-width: {{inv.eq.width}}px">
     {{#if inv.eq.tabs}}<div class="bxf-eq__tabs" role="tablist">{{#each inv.eq.tabs}}<button type="button" class="bxf-eq__tab{{#if on}} is-on{{/if}}" data-eq-action="tab" data-tab="{{id}}" role="tab" aria-selected="{{on}}">{{label}}</button>{{/each}}</div>{{/if}}
-    <div class="bxf-eq__panel" style="width: min({{inv.gridWidth}}px, 100%); aspect-ratio: {{inv.eq.ratio}}{{#if inv.eq.bg}}; --eq-bg: url('{{inv.eq.bg}}'){{/if}}; --eq-dim: {{inv.eq.dim}}">
+    <div class="bxf-eq__panel" style="width: 100%; aspect-ratio: {{inv.eq.ratio}}{{#if inv.eq.bg}}; --eq-bg: url('{{inv.eq.bg}}'){{/if}}; --eq-dim: {{inv.eq.dim}}">
       <span class="bxf-eq__title">{{inv.eq.title}}</span>
       {{#each inv.eq.slots}}
       <div class="bxf-eq__slot{{#if item}} has-item{{/if}}" data-eq-slot="{{id}}" data-eq-pos="{{pos}}" data-eq-type="{{type}}" role="group"
@@ -16,7 +18,7 @@
         </div>
         {{/if}}
       </div>
-      {{#if sets}}<div class="bxf-eq__sets" style="left: {{left}}; top: {{top}}">{{#each sets}}<button type="button" class="bxf-eq__set{{#if on}} is-on{{/if}}" data-eq-action="set" data-set="{{i}}" aria-pressed="{{on}}" aria-label="{{aria}}" {{#if disabled}}disabled{{/if}}>{{label}}</button>{{/each}}</div>{{/if}}
+      {{#if loadouts}}<div class="bxf-eq__lo" style="left: {{left}}; top: {{top}}; width: {{width}}; height: {{height}}">{{#each loadouts}}<button type="button" class="bxf-eq__lopos{{#if on}} is-on{{/if}}{{#if full}} is-full{{/if}}" data-eq-action="pos" data-slot="{{../id}}" data-pos="{{i}}" aria-pressed="{{on}}" aria-label="{{aria}}" {{#if disabled}}disabled{{/if}}>{{label}}</button>{{/each}}</div>{{/if}}
       {{/each}}
     </div>
     {{#if inv.eq.recovery.length}}
@@ -64,6 +66,7 @@
       <span class="bxf-inv__hint">{{localize "BUXA.Inv.TrayHint"}}</span>
     </aside>
     {{/if}}
+  </div>
   </div>
 </section>
 </div>
