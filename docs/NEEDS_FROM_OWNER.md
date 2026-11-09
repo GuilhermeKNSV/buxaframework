@@ -81,7 +81,7 @@
 - [x] D5 Bonus inventory cells: partial rows or whole rows? Accepted: partial rows. (equipment-storage R39)
 - [x] D6 Actor drag onto map: ruler or footprint? Accepted: footprint + distance label. (directories R44)
 - [x] D7 Warning settings: per world or per player? Accepted: world default, player may override. (foundation R54)
-- [x] D8 Theme from best equipped rarity on sheet and hotbar? Accepted: yes, level-up stays gold. (items R82, hotbar R37)
+- [x] D8 Theme from best equipped rarity on sheet and hotbar? Accepted: yes, level-up stays gold. (items R82, hotbar R37) — **2026-11-09: removed for the sheet by the owner; ask again for the hotbar crests at M8.**
 - [x] D9 Rarity look switches kept as world settings? Accepted: animations, name colour, background style, opacity/brightness, beam opacity. (items R81)
 - [x] D10 Discovery panel saves instantly or on Save? Accepted: instantly, with undo. (items R69)
 

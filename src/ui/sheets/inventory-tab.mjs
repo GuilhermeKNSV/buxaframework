@@ -5,7 +5,6 @@ import { footprint, cellsFree, normalizeShape } from "../../core/inventory/geome
 import { slotFree } from "../../core/inventory/board.mjs";
 import { canStack } from "../../core/inventory/plans.mjs";
 import { materialMatches } from "../../core/items/uses.mjs";
-import { resolveRarity, rarityColorVar } from "../../core/rarity.mjs";
 import { buildInventoryContext } from "./inventory-context.mjs";
 import { buildEquipmentContext } from "./equipment-context.mjs";
 import { createEquipmentTab } from "./equipment-tab.mjs";
@@ -356,14 +355,7 @@ export function createInventoryTab({ inventory, equipment = null, itemUse, trans
   function afterRender(sheet) {
     requestAnimationFrame(() => fitHeight(sheet));
     const actor = sheet.actor;
-    let best = null;
-    for (const item of actor.items.contents) {
-      if (item._source.system?.equipped !== true) continue;
-      const r = resolveRarity(readItemRules(item._source.flags?.[MODULE_ID]?.item)?.rarity ?? "common");
-      if (!best || r.rank > best.rank) best = r;
-    }
-    if (best && best.rank > 1) sheet.element.style.setProperty("--bxf-theme", rarityColorVar(best.id));
-    else sheet.element.style.removeProperty("--bxf-theme");
+    // (Decision D8, the sheet tinted by the best equipped item, was removed by the owner on 2026-11-09.)
     // Newly equipped items (drag, double-click, menu) pop into their slot with a rarity ring.
     const worn = new Set([...sheet.element.querySelectorAll(".bxf-eq__slot [data-item-id]")].map((el) => el.dataset.itemId));
     const wasWorn = sheet.bxfWorn;

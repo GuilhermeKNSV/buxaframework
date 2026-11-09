@@ -48,7 +48,7 @@ R33. The HUD fade respects reduced motion.
 R34. Token HUD styles are a firm feature: SAO (angular), classic, vertical. Vertical allows only left or right placement (switching to vertical moves it to the right).
 R35. Token HUD options and ranges per resource: scale 0.5-2.5 (default 1), thickness 4-28 (11), opacity 0.2-1 (0.96), x/y offsets ±250, number position inside / above / below / left / right, visibility everyone / owner / selected users (the user list shows only for "selected"). Each section shows a LIVE / OFF badge.
 R36. "Remove shortcut" appears in the inventory context menu instead of "Add to hotbar" when the item is bound, and clears it from every tab.
-R37. Hotbar metalwork and orb crests follow the actor's highest equipped rarity: D8 (items.md R82).
+R37. Hotbar metalwork and orb crests follow the actor's highest equipped rarity: D8 (items.md R82). Owner removed this for the sheet on 2026-11-09: confirm with the owner before building it for the hotbar (M8).
 
 ### Legacy gap additions, second pass (2026-11-08, docs/legacy-audit/GAPS-2-2026-11-08.md)
 R38. Defaults: 3 tabs, 1 row × 10 slots, accent #bc965b. A new tab becomes active and is named by its position; a blank name shows the number; the last tab cannot be deleted.
