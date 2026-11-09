@@ -1,5 +1,5 @@
 import { readPlacements } from "../core/inventory/board.mjs";
-import { planEquip, planUnequip, planCycle, planAutoEquip, planPushOut } from "../core/equipment/plans.mjs";
+import { planEquip, planUnequip, planSwitchSet, planAutoEquip, planPushOut } from "../core/equipment/plans.mjs";
 import { equippedDrift } from "../core/equipment/state.mjs";
 import { runTransaction } from "./transactions.mjs";
 
@@ -58,12 +58,12 @@ export function createEquipment({ gateway, inventory, journal, events, logger })
     state: (actor) => inventory.equipment(actor),
     /** Drop onto a slot position (drag): swaps with the occupant (R6). */
     equip: (actor, itemId, slot, pos = null) => commit(actor, (ctx) => planEquip(ctx, itemId, { slot, pos }), "equip"),
-    /** Double-click / menu: first free fitting position, made active (R8). */
+    /** Double-click / menu: first free fitting position, current weapon set first (R8). */
     autoEquip: (actor, itemId) => commit(actor, (ctx) => planAutoEquip(ctx, itemId), "equip-auto"),
     /** Back to the grid (at a dropped cell, or the nearest free spot). */
     unequip: (actor, itemId, target = null) => commit(actor, (ctx) => planUnequip(ctx, itemId, target), "unequip"),
-    /** Switch a slot's active loadout position (R5). */
-    cycle: (actor, slot, pos) => commit(actor, (ctx) => planCycle(ctx, slot, pos), "equip-cycle"),
+    /** Switch the weapon set I / II (R5, owner pick Q2). */
+    switchSet: (actor, set) => commit(actor, (ctx) => planSwitchSet(ctx, set), "equip-set"),
     /** Items that no longer qualify go back to the grid (R38); run by the owner's client after level/rule changes. */
     pushOut: (actor) => commit(actor, (ctx) => planPushOut(ctx), "equip-pushout"),
     /** Native equipped flags that disagree with the equipment state (startup check, I11). Pure read. */

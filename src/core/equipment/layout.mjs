@@ -8,12 +8,12 @@ import { isPlainObject, deepClone } from "../deep.mjs";
 export const EQUIPMENT_LAYOUT_VERSION = 1;
 
 /** Footprints in layout cells (legacy sizes). */
-export const SLOT_SIZES = Object.freeze({ small: [1, 1], wide: [2, 1], tall: [1, 2], long: [1, 3], large: [2, 2] });
+export const SLOT_SIZES = Object.freeze({ small: [1, 1], wide: [2, 1], tall: [1, 2], long: [1, 3], large: [2, 2], body: [2, 3], huge: [2, 4] });
 
 /** Slot types with their default size and loadout count (R2, R34). */
 export const SLOT_TYPES = Object.freeze({
-  weapon: { size: "long", capacity: 2 }, offhand: { size: "long", capacity: 2 }, helmet: { size: "wide", capacity: 1 },
-  chestplate: { size: "large", capacity: 1 }, pants: { size: "wide", capacity: 1 }, boots: { size: "wide", capacity: 1 },
+  weapon: { size: "huge", capacity: 2 }, offhand: { size: "huge", capacity: 2 }, helmet: { size: "wide", capacity: 1 },
+  chestplate: { size: "body", capacity: 1 }, pants: { size: "wide", capacity: 1 }, boots: { size: "wide", capacity: 1 },
   gloves: { size: "small", capacity: 1 }, belt: { size: "wide", capacity: 1 }, mask: { size: "small", capacity: 1 },
   cape: { size: "tall", capacity: 1 }, ring: { size: "small", capacity: 1 }, necklace: { size: "small", capacity: 1 },
   misc: { size: "small", capacity: 1 }, potion: { size: "small", capacity: 1 }, scroll: { size: "tall", capacity: 1 },
@@ -28,16 +28,22 @@ const slot = (id, type, x, y, extra = {}) => ({
   tab: "main", x, y, color: DEFAULT_SLOT_COLOR, bg: "", hidden: false, ...extra
 });
 
-/** A new world starts with 8 slots on one 12 × 7 tab (R34, R47). */
+/**
+ * A new world starts with an ARPG paper-doll on one 12 × 10 tab (owner reference 2026-11-09, design m5/Sheet):
+ * hands on both sides (weapon set I/II), helmet, amulet, body, rings, gloves, belt, boots, five flasks, two stack slots.
+ */
 export function defaultEquipmentLayout() {
   return {
     schemaVersion: EQUIPMENT_LAYOUT_VERSION,
     snap: true,
-    tabs: [{ id: "main", label: "Main", cols: 12, rows: 7 }],
+    tabs: [{ id: "main", label: "Main", cols: 12, rows: 10, bg: "", dim: 40 }],
     slots: [
-      slot("weapon-1", "weapon", 1, 1), slot("offhand-1", "offhand", 10, 1), slot("helmet-1", "helmet", 5, 0),
-      slot("chestplate-1", "chestplate", 5, 1), slot("gloves-1", "gloves", 3, 2), slot("belt-1", "belt", 5, 3),
-      slot("pants-1", "pants", 5, 4), slot("boots-1", "boots", 7, 4)
+      slot("weapon-1", "weapon", 0.4, 0.7), slot("offhand-1", "offhand", 9.6, 0.7), slot("helmet-1", "helmet", 5, 0.3, { size: "large" }),
+      slot("necklace-1", "necklace", 7.3, 1.3), slot("chestplate-1", "chestplate", 5, 2.5), slot("ring-1", "ring", 3.7, 3.2),
+      slot("ring-2", "ring", 7.3, 3.2), slot("gloves-1", "gloves", 2.6, 4.7, { size: "large" }), slot("boots-1", "boots", 7.4, 4.7, { size: "large" }),
+      slot("belt-1", "belt", 5, 5.7),
+      ...[0, 1, 2, 3, 4].map((i) => slot(`potion-${i + 1}`, "potion", Math.round((3.5 + i * 1.05) * 20) / 20, 7, { size: "tall" })),
+      slot("misc-1", "misc", 0.4, 7.5), slot("misc-2", "misc", 1.45, 7.5)
     ]
   };
 }
@@ -68,6 +74,9 @@ export function normalizeEquipmentLayout(stored) {
     tabNames.add(t?.label?.trim?.().toLowerCase());
     if (!inRange(t?.cols, LAYOUT_LIMITS.cols)) err(`${f}.cols`, "4 to 24 columns");
     if (!inRange(t?.rows, LAYOUT_LIMITS.rows)) err(`${f}.rows`, "1 to 24 rows");
+    // Panel background (owner pick Q4): an image and how much it is darkened, 0-90 %.
+    if (t?.bg !== undefined && !isPath(t.bg)) err(`${f}.bg`, "an image path");
+    if (t?.dim !== undefined && !(Number.isInteger(t.dim) && t.dim >= 0 && t.dim <= 90)) err(`${f}.dim`, "0 to 90 %");
   });
   if (!Array.isArray(v.slots) || v.slots.length > LAYOUT_LIMITS.slots) err("slots", `up to ${LAYOUT_LIMITS.slots} slots`);
   const slotIds = new Set();
@@ -76,7 +85,7 @@ export function normalizeEquipmentLayout(stored) {
     if (!isId(s?.id) || slotIds.has(s.id)) err(`${f}.id`, "unique id");
     slotIds.add(s?.id);
     if (!(s?.type in SLOT_TYPES)) err(`${f}.type`, "unknown slot type");
-    if (!(s?.size in SLOT_SIZES)) err(`${f}.size`, "small, wide, tall, long or large");
+    if (!(s?.size in SLOT_SIZES)) err(`${f}.size`, "small, wide, tall, long, large, body or huge");
     if (typeof s?.label !== "string" || s.label.length > LAYOUT_LIMITS.slotLabel) err(`${f}.label`, `up to ${LAYOUT_LIMITS.slotLabel} characters`);
     if (!inRange(s?.capacity, LAYOUT_LIMITS.capacity)) err(`${f}.capacity`, "1 to 12 loadouts");
     if (!tabIds.has(s?.tab)) err(`${f}.tab`, "unknown tab");
@@ -87,6 +96,11 @@ export function normalizeEquipmentLayout(stored) {
   });
   return { value: v, errors };
 }
+
+/** Weapon sets (owner pick Q2): one I / II … switch for every slot with loadouts; as many sets as the largest slot. */
+export const setCount = (layout) => Math.max(1, ...layout.slots.map((s) => s.capacity));
+/** A slot's active position for the current set: the set, or the slot's last position when it has fewer. */
+export const activePos = (def, set) => Math.min(Number.isInteger(set) && set >= 0 ? set : 0, def.capacity - 1);
 
 export const slotFootprint = (s) => SLOT_SIZES[s.size] ?? [1, 1];
 

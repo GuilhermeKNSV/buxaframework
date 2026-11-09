@@ -64,14 +64,14 @@ describe("equipment service", () => {
     expect(map.get(old.id)._source.system.equipped).toBe(true);
     expect(equipment.drift(actor)).toEqual([{ id: old.id, equipped: false }]);
   });
-  it("loadout cycle switches which weapon counts as equipped", async () => {
+  it("the weapon set switch changes which weapon counts as equipped", async () => {
     const { actor, equipment, addItem, map } = setup();
     const a = addItem("Sword", wearable(["weapon"]));
     const b = addItem("Bow", wearable(["weapon"]));
     await equipment.equip(actor, a.id, "weapon-1", 0);
     await equipment.equip(actor, b.id, "weapon-1", 1);
     expect([a, b].map((d) => Boolean(map.get(d.id)._source.system.equipped))).toEqual([true, false]);
-    await equipment.cycle(actor, "weapon-1", 1);
+    await equipment.switchSet(actor, 1);
     expect([a, b].map((d) => Boolean(map.get(d.id)._source.system.equipped))).toEqual([false, true]);
   });
 });

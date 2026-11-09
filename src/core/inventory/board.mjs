@@ -35,16 +35,16 @@ export function normalizeInventoryConfig(stored) {
 /**
  * Placements on an actor (one flag, one revision, so a move between the grid and equipment is one write):
  * cells (Complex) / slots (Simple) for the grid, equip { itemId: { slot, pos } } and active { slotId: pos } for
- * equipment (spec equipment R5, R7; M5).
+ * equipment (spec equipment R5, R7; M5), set = the weapon set shown (I = 0).
  */
-export const emptyPlacements = () => ({ schemaVersion: INVENTORY_VERSION, rev: 0, cells: {}, slots: {}, equip: {}, active: {} });
+export const emptyPlacements = () => ({ schemaVersion: INVENTORY_VERSION, rev: 0, cells: {}, slots: {}, equip: {}, set: 0 });
 
 /** The actor's `inventory` flag, or empty for missing / unknown data (ADR 0001). */
 export function readPlacements(stored) {
   const r = readVersioned(stored, [INVENTORY_VERSION]);
   if (!r.ok) return emptyPlacements();
   const obj = (v) => (isPlainObject(v) ? { ...v } : {});
-  return { ...emptyPlacements(), ...deepClone(r.value), cells: obj(r.value.cells), slots: obj(r.value.slots), equip: obj(r.value.equip), active: obj(r.value.active) };
+  return { ...emptyPlacements(), ...deepClone(r.value), cells: obj(r.value.cells), slots: obj(r.value.slots), equip: obj(r.value.equip), set: Number.isInteger(r.value.set) && r.value.set >= 0 && r.value.set < 12 ? r.value.set : 0 };
 }
 
 /**

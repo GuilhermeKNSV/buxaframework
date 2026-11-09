@@ -10,8 +10,9 @@ import { readBoard } from "../inventory/board.mjs";
 import { footprint, cellsFree, normalizeShape } from "../inventory/geometry.mjs";
 import { findSpot } from "../inventory/plans.mjs";
 import { readEquipment, qualify } from "./state.mjs";
+import { setCount } from "./layout.mjs";
 
-const clone = (p) => ({ ...deepClone(p), cells: { ...p.cells }, slots: { ...p.slots }, equip: { ...(p.equip ?? {}) }, active: { ...(p.active ?? {}) } });
+const clone = (p) => ({ ...deepClone(p), cells: { ...p.cells }, slots: { ...p.slots }, equip: { ...(p.equip ?? {}) } });
 
 /** Equipment state and the grid it implies (bonus cells, worn items off the grid). */
 export function evaluate(ctx, placements) {
@@ -65,9 +66,9 @@ const off = (out, id) => { delete out.cells[id]; delete out.slots[id]; delete ou
 /**
  * Equip into a slot position (R4-R6). Without `pos`: the active position if empty, else the first empty one, else
  * the active one (swap). A filled position swaps: the old item goes where the new one came from, else to a free
- * grid spot, else the move is refused (R6, I12). `activate` makes that position the active one (auto-equip, R8).
+ * grid spot, else the move is refused (R6, I12).
  */
-export function planEquip(ctx, itemId, { slot, pos = null, activate = false } = {}) {
+export function planEquip(ctx, itemId, { slot, pos = null } = {}) {
   const item = itemOf(ctx, itemId);
   if (!item) return { ok: false, reason: "missing" };
   const before = evaluate(ctx, ctx.placements);
@@ -86,7 +87,6 @@ export function planEquip(ctx, itemId, { slot, pos = null, activate = false } = 
   const out = clone(ctx.placements);
   off(out, itemId);
   out.equip[itemId] = { slot, pos: at };
-  if (activate) out.active[slot] = at;
   let displaced = null;
   if (occupant) {
     off(out, occupant.id);
@@ -113,20 +113,19 @@ export function planUnequip(ctx, itemId, target = null) {
   return finish(ctx, before, out);
 }
 
-/** Switch a slot's active loadout position (R5): one write against fresh state. */
-export function planCycle(ctx, slot, pos) {
-  const def = ctx.layout.slots.find((s) => s.id === slot);
-  if (!def) return { ok: false, reason: "no-slot" };
-  if (!(Number.isInteger(pos) && pos >= 0 && pos < def.capacity)) return { ok: false, reason: "bad-position" };
+/** Switch the weapon set (owner pick Q2: one I / II switch for every slot with loadouts; R5): one write. */
+export function planSwitchSet(ctx, set) {
+  if (!(Number.isInteger(set) && set >= 0 && set < setCount(ctx.layout))) return { ok: false, reason: "bad-set" };
   const before = evaluate(ctx, ctx.placements);
   const out = clone(ctx.placements);
-  out.active[slot] = pos;
-  return finish(ctx, before, out);
+  out.set = set;
+  return finish(ctx, before, out, { set });
 }
 
 /**
  * Double-click / menu Equip (R8): an empty fitting position, never displacing. Order: backpack slots for items that
- * grant cells, then the item's listed types in order, then any other fitting slot; the active position first.
+ * grant cells, then the item's listed types in order, then any other fitting slot; the current weapon set first
+ * (an item put in the other set waits there until the set is switched; the set itself never changes here).
  */
 export function planAutoEquip(ctx, itemId) {
   const item = itemOf(ctx, itemId);
@@ -147,7 +146,7 @@ export function planAutoEquip(ctx, itemId) {
     const act = state.slots.get(def.id).active;
     const at = raw[act] === null ? act : raw.findIndex((x) => x === null);
     if (at < 0) continue;
-    return planEquip(ctx, itemId, { slot: def.id, pos: at, activate: true });
+    return planEquip(ctx, itemId, { slot: def.id, pos: at });
   }
   return { ok: false, reason, need: item.level };
 }
