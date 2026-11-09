@@ -182,4 +182,5 @@
   .bxf .bxf-card__flavor .is-locked { opacity: 0.75; }
   .bxf .bxf-card__flavor .is-gm { text-decoration: underline dotted var(--bxf-ink-faint); }
   .bxf .bxf-card__lock { margin-left: 4px; font-size: 11px; font-style: normal; opacity: 0.7; }
+  .bxf .bxf-card__badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border: 1px solid color-mix(in srgb, var(--c) 70%, transparent); color: var(--n, var(--c)); font: 600 11px/1.4 var(--bxf-font-sans); letter-spacing: 0.04em; vertical-align: 1px; }
 }

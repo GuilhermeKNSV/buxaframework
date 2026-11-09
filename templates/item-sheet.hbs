@@ -20,7 +20,7 @@
   <div class="bxf-card__body">
     <header class="bxf-card__head">
       <h2 class="bxf-card__name">{{name}}</h2>
-      <div class="bxf-card__kind">{{kindText}}</div>
+      <div class="bxf-card__kind">{{kindText}}{{#if kindBadge}} <span class="bxf-card__badge">✦ {{kindBadge}}</span>{{/if}}</div>
       <div class="bxf-card__art{{#if framedArt}} is-framed{{/if}}"><img src="{{img}}" alt=""></div>
     </header>
     <div class="bxf-rule"></div>

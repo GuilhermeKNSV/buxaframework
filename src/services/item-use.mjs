@@ -1,6 +1,7 @@
 import { MODULE_ID } from "../data/module.mjs";
 import { canUse, spendOne, recharge as rechargeUsage, exhaustOutcome, readUsed } from "../core/items/uses.mjs";
 import { resolveDice } from "../core/items/dice.mjs";
+import { rollableDice } from "../core/items/template.mjs";
 import { runTransaction } from "./transactions.mjs";
 
 /**
@@ -95,7 +96,8 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
       if (!spent.ok) return spent;
 
       let result = null;
-      const entry = rules.dice[0];
+      // Only Revealed dice can be rolled, from any path (items R90).
+      const entry = rollableDice(rules)[0];
       if (entry) {
         const r = resolveDice(entry, stats);
         if (!r.known) {

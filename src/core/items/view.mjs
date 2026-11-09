@@ -49,6 +49,7 @@ export function buildItemView({ rules, isGM, stats = null, actorLevel = null, ta
     rarity: rarity.id,
     rarityKnown: rarity.known,
     typeLabel: typeLabelOf(rules),
+    kind: rules.kind ?? "item",
     // The description (Standard text or Modular pieces, items R65) fills the italic block; "flavor" switches it.
     description: display.flavor ? readDescription(rules, isGM) : [],
     flavor: display.flavor ? readDescription(rules, isGM).map((p) => p.sep + p.text).join("") : "",

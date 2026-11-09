@@ -873,6 +873,47 @@
       },
       "RevealChange": "When revealed, change to",
       "RevealHint": "A locked line shows the look above without its colour; once revealed it switches to this."
+    },
+    "Disc": {
+      "Group": "Discovery",
+      "Desc": "Everything players can learn about this item, in one place. Changes apply at once; you can undo.",
+      "RevealAll": "Reveal all",
+      "LockAll": "Lock all",
+      "Undo": "Undo",
+      "Changed": "“{label}” is now {state}.",
+      "AllRevealed": "Everything on this item is revealed.",
+      "AllLocked": "Everything on this item is locked.",
+      "Kind": {
+        "dice": "Dice",
+        "bonus": "Bonus",
+        "effect": "Effect",
+        "text": "Text"
+      },
+      "Nothing": "This item has nothing to discover yet.",
+      "RollNote": "Dice that are not Revealed cannot be rolled from anywhere (sheet, menu, hotbar, macros).",
+      "KindLabel": "Kind",
+      "ItemKind": {
+        "item": "Item",
+        "magic": "Magic",
+        "effect": "Effect"
+      },
+      "KindHint": {
+        "item": "An ordinary item.",
+        "magic": "Adds a “Magic” badge on the sheet and cards.",
+        "effect": "An effect template. What effects do arrives with effects (M5); the item keeps its rarity and rules."
+      },
+      "EffectBadge": "Effect template",
+      "WorldItem": "World item: changes reach every copy that follows it.",
+      "CopyChip": "{actor}'s copy",
+      "CopyFollows": "This copy follows the world item.",
+      "CopyOwn": "This copy has its own rules for {n} things and no longer follows the world item for those.",
+      "CopyOwnOne": "This copy has its own rule for 1 thing and no longer follows the world item for it.",
+      "CopyNoTemplate": "This copy did not come from a world item (or it was deleted).",
+      "Follow": "Follow the world item again",
+      "CopiesUpdated": "{n} copies on characters were brought up to date.",
+      "UsesSpent": "Uses already spent",
+      "UsesSpentHint": "GM only, on this character's copy. Saved at once.",
+      "ResetUses": "Reset to 0"
     }
   }
 }

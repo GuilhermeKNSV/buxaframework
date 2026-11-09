@@ -120,8 +120,40 @@ function createNotices() {
     return undefined;
   }
 
+  /**
+   * A change that was saved at once, with an Undo button (decision D10). Stays a little longer than a chip;
+   * clicking Undo runs `onUndo` and closes it. Shown at the pointer like other chips.
+   */
+  function undo(text, onUndo, undoLabel = "Undo") {
+    if (!env) return fallback("info", text);
+    const el = doc().createElement("div");
+    el.className = "bxf bxf-notice-chip is-undo";
+    el.setAttribute("role", "status");
+    const msg = doc().createElement("span");
+    msg.textContent = text;
+    const btn = doc().createElement("button");
+    btn.type = "button";
+    btn.className = "bxf-notice-chip__undo";
+    btn.textContent = undoLabel;
+    el.append(msg, btn);
+    doc().body.append(el);
+    const w = el.offsetWidth;
+    el.style.left = `${Math.max(8, Math.min((env.innerWidth ?? 1600) - w - 8, pointer.x + 16))}px`;
+    el.style.top = `${Math.max(8, Math.min((env.innerHeight ?? 900) - 44, pointer.y + 18 + chips.length * 30))}px`;
+    chips.push(el);
+    const done = () => {
+      const i = chips.indexOf(el);
+      if (i >= 0) chips.splice(i, 1);
+      el.remove();
+    };
+    btn.addEventListener("click", (e) => { e.stopPropagation(); done(); onUndo?.(); });
+    env.setTimeout(() => { el.classList.add("is-out"); env.setTimeout(done, 260); }, Math.max(6000, ms() + 3000));
+    return undefined;
+  }
+
   return {
     install,
+    undo,
     info: (text) => chip("info", text),
     warn: (text) => chip("warn", text),
     error,

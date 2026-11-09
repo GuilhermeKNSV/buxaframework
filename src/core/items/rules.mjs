@@ -78,6 +78,8 @@ export function validateItemRules(rules) {
   if (!RARITIES.includes(rules.rarity)) err("rarity", "unknown rarity");
   if (!isText(rules.typeLabel, TYPE_LABEL_MAX)) err("typeLabel", `text up to ${TYPE_LABEL_MAX} characters`);
   if (rules.typeLabelOn !== undefined && typeof rules.typeLabelOn !== "boolean") err("typeLabelOn", "on or off");
+  // Item kind (items R62): Item, Magic (badge), Effect (an effect template; its behaviour arrives with effects in M5).
+  if (rules.kind !== undefined && !["item", "magic", "effect"].includes(rules.kind)) err("kind", "item, magic or effect");
   validateDescription(rules.description, err);
   validateDecorations(rules.decorations, err);
   if (!isText(rules.flavor, LIMITS.text)) err("flavor", `text up to ${LIMITS.text} characters`);
@@ -99,6 +101,7 @@ export function validateItemRules(rules) {
     if (!ROLL_MODES.includes(d.rollMode)) err(`${f}.rollMode`, "normal, advantage or disadvantage");
     if (typeof d.label !== "string") err(`${f}.label`, "text (damage or effect name)");
     if (d.range !== undefined && !RANGE_DISPLAY.includes(d.range)) err(`${f}.range`, "default, show or hide");
+    if (d.discovery !== undefined && !DISCOVERY.includes(d.discovery)) err(`${f}.discovery`, "revealed, locked, hidden or GM only");
   });
 
   listCheck(rules.increases, "increases", LIMITS.increases, err, (inc, f) => {

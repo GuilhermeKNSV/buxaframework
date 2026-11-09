@@ -8,6 +8,10 @@ import { newDice, newIncrease, newEffect, removeEntry } from "../../core/items/r
 import { prepareItemConfigView, previewSheetContext } from "./item-config-context.mjs";
 import { wireShapeEditor } from "./shape-editor.mjs";
 import { wireWritingEditor } from "./writing-editor.mjs";
+import { wireLiveEdits, pushToCopies } from "./item-live.mjs";
+import { buildDiscoveryView } from "./discovery-context.mjs";
+import { followTemplate } from "../../core/items/template.mjs";
+import { readItemRules } from "../../core/items/rules.mjs";
 import { descriptionOf } from "../../core/items/writing.mjs";
 import { ART_DEFAULT } from "./shape-context.mjs";
 
@@ -103,6 +107,20 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       drafts.set(this.item.uuid, { draft: this.draft, draftName: this.draftName, dirty: true });
     }
 
+    /** World item: null. A character's copy: its actor, the world item's rules (if it came from one), uses spent. */
+    #copyInfo() {
+      const actor = this.item.parent;
+      if (!actor) return null;
+      const origin = this.item._source.flags?.[MODULE_ID]?.origin;
+      const template = origin ? env.foundry.utils.fromUuidSync(origin) : null;
+      return {
+        actorName: actor.name,
+        templateRules: template && !template.parent ? readItemRules(template._source?.flags?.[MODULE_ID]?.item) : null,
+        usageUsed: this.item._source.flags?.[MODULE_ID]?.usage?.used ?? 0,
+        template
+      };
+    }
+
     #attributes() {
       const { CONFIG, game } = env;
       return Object.entries(CONFIG.DND5E?.abilities ?? {}).map(([key, a]) => ({ key, label: game.i18n.localize(a.label ?? key) }));
@@ -113,6 +131,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       return {
         ...context,
         previewHidden: this.previewHidden,
+        disc: buildDiscoveryView({ draft: this.draft, attributes: this.#attributes(), copy: this.#copyInfo(), isGM: env.game.user.isGM, localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }),
         ...prepareItemConfigView({
           defaults: itemDisplay?.(),
           format: (k, d) => env.game.i18n.format(k, d),
@@ -140,6 +159,16 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       this.bxfScope.listen(this.element, "click", (event) => this.#onClick(event));
       const set = (next) => { this.draft = next; this.#remember(); this.render({ parts: ["body", "preview"] }); };
       wireShapeEditor(this.element, { scope: this.bxfScope, get: () => this.draft, set });
+      wireLiveEdits(this.element, {
+        scope: this.bxfScope, item: this.item, gateway, env, getDraft: () => this.draft,
+        setDraftQuiet: (next) => { this.draft = next; if (this.dirty) this.#remember(); },
+        render: () => this.render({ parts: ["body", "preview"] })
+      });
+      this.bxfScope.listen(this.element, "click", (event) => {
+        if (!event.target.closest?.("[data-follow-template]")) return;
+        const info = this.#copyInfo();
+        if (info?.templateRules) set(followTemplate(this.draft, info.templateRules));
+      });
       wireWritingEditor(this.element, {
         scope: this.bxfScope, get: () => this.draft, set, newId: () => env.foundry.utils.randomID(),
         styleOpen: { get: () => this.styleOpen, set: (p) => { this.styleOpen = p; } }
@@ -330,8 +359,14 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         return this.render({ parts: ["body", "preview"] });
       }
       const rules = { ...this.draft, schemaVersion: ITEM_RULES_VERSION };
+      const oldRules = readItemRules(this.item._source.flags?.[MODULE_ID]?.item);
       const res = await gateway.updateFlag(this.item, "item", () => rules, { context: { action: "item-config" } });
       if (!res.ok) return this.render({ parts: ["body", "preview"] });
+      // A world item: its copies follow every rule they did not change themselves (items R63).
+      if (!this.item.parent && env.game.user.isGM) {
+        const n = await pushToCopies({ item: this.item, oldRules, newRules: rules, gateway, env });
+        if (n) notices.info(env.game.i18n.format("BUXA.Disc.CopiesUpdated", { n }));
+      }
       if (this.draftName !== this.item.name) await gateway.update(this.item, { name: this.draftName });
       drafts.delete(this.item.uuid);
       this.dirty = false;

@@ -112,6 +112,8 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     const grid = F.grid(scene);
     const point = clampInside(payload.point, grid.size, grid.rect);
     const data = source.toObject();
+    // Picked-up copies remember the world item they came from (items R63).
+    data.flags = { ...(data.flags ?? {}), buxaframework: { ...(data.flags?.buxaframework ?? {}), origin: source.uuid } };
     const record = makeRecord({ id: newId(), data, quantity: data.system?.quantity ?? 1, point, size: grid.size, origin: source.uuid, at: now() });
     await writeLoot(scene, (l) => ({ ...l, items: { ...l.items, [record.id]: record } }), "loot-place");
     return { recordId: record.id };

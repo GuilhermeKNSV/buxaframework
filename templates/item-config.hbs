@@ -14,6 +14,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg>{{localize "BUXA.Config.Group.function"}}
         {{#if groupErrors.function}}<span class="bxf-badge bxf-badge--err">!</span>{{else}}{{#if badges.function}}<span class="bxf-badge">{{badges.function}}</span>{{/if}}{{/if}}
       </button>
+      <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="discovery">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 21 21"/></svg>{{localize "BUXA.Disc.Group"}}
+        {{#if disc.secretCount}}<span class="bxf-badge">{{disc.secretCount}}</span>{{/if}}
+      </button>
       <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="visuals">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>{{localize "BUXA.Config.Group.visuals"}}
         {{#if groupErrors.visuals}}<span class="bxf-badge bxf-badge--err">!</span>{{/if}}
@@ -35,10 +39,14 @@
 
   <div class="bxf-config__main">
     {{!-- OVERVIEW --}}
+    {{#if disc.copy}}
+    <div class="bxf-copybar" role="note"><span class="bxf-chip bxf-chip--copy">{{disc.copy.chip}}</span><span class="bxf-copybar__text">{{disc.copy.text}}</span>{{#if disc.copy.canFollow}}<button type="button" class="bxf-btn" data-follow-template>{{localize "BUXA.Disc.Follow"}}</button>{{/if}}</div>
+    {{/if}}
     <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="overview">
       <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Config.Group.overview"}}</h2><p class="bxf-config__desc">{{localize "BUXA.Config.Desc.overview"}}</p></div></header>
       <div class="bxf-card2">
         <div class="bxf-card2__body bxf-grid2">
+          <div class="bxf-field bxf-span3 bxf-kindrow"><span>{{localize "BUXA.Disc.KindLabel"}}</span><div class="bxf-seg bxf-seg--sm">{{#each disc.kinds}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="kind" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div><p class="bxf-config__desc bxf-kindrow__hint">{{disc.kindHint}}</p></div>
           <label class="bxf-field bxf-span2"><span>{{localize "BUXA.Config.Name"}}</span><input type="text" data-path="name" value="{{name}}" class="{{#if err.name}}is-invalid{{/if}}"></label>
           <div class="bxf-field"><span class="bxf-field__row">{{localize "BUXA.Config.TypeLabel"}}<label class="bxf-switch bxf-switch--sm"><input type="checkbox" data-path="typeLabelOn" data-type="bool" {{#if writing.typeLabelOn}}checked{{/if}} aria-label="{{localize "BUXA.Writing.ShowType"}}"><span></span></label></span>{{#if writing.typeLabelOn}}<input type="text" data-path="typeLabel" value="{{typeLabel}}" maxlength="48" placeholder="{{localize "BUXA.Writing.TypePlaceholder"}}" class="{{#if err.typeLabel}}is-invalid{{/if}}" aria-label="{{localize "BUXA.Config.TypeLabel"}}">{{else}}<span class="bxf-config__desc">{{localize "BUXA.Writing.TypeOff"}}</span>{{/if}}</div>
           {{#if err.name}}<p class="bxf-field-error bxf-span3">{{localize "BUXA.Config.Name"}}: {{err.name}}</p>{{/if}}
@@ -294,6 +302,29 @@
     </section>
 
     {{!-- ACCESS --}}
+    {{!-- DISCOVERY --}}
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="discovery">
+      <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Disc.Group"}}</h2><p class="bxf-config__desc">{{localize "BUXA.Disc.Desc"}}</p></div>
+        <div class="bxf-row-gap"><button type="button" class="bxf-btn" data-disc-all="revealed">{{localize "BUXA.Disc.RevealAll"}}</button><button type="button" class="bxf-btn" data-disc-all="locked">{{localize "BUXA.Disc.LockAll"}}</button></div></header>
+      <div class="bxf-card2">
+        {{#each disc.entries}}
+        <div class="bxf-trow bxf-disc">
+          <span class="bxf-chip">{{kindLabel}}</span>
+          <span class="bxf-disc__label">{{label}}</span>
+          <div class="bxf-seg bxf-seg--sm">{{#each options}}<button type="button" class="bxf-seg__opt bxf-seg__opt--{{value}}{{#if selected}} is-on{{/if}}" data-disc-path="{{../path}}" data-disc-value="{{value}}" data-disc-label="{{../label}}">{{label}}</button>{{/each}}</div>
+        </div>
+        {{else}}<p class="bxf-config__desc bxf-pad">{{localize "BUXA.Disc.Nothing"}}</p>{{/each}}
+      </div>
+      <p class="bxf-config__desc">{{localize "BUXA.Disc.RollNote"}}</p>
+      {{#if disc.copy.showUsage}}
+      <div class="bxf-card2">
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Disc.UsesSpent"}}</div><div class="bxf-config__desc">{{localize "BUXA.Disc.UsesSpentHint"}}</div></div>
+          <div class="bxf-stepper"><button type="button" data-usage="-1" aria-label="−">−</button><span class="bxf-stepper__val">{{disc.copy.used}} / {{disc.copy.max}}</span><button type="button" data-usage="1" aria-label="+">+</button></div>
+          <button type="button" class="bxf-btn" data-usage="reset">{{localize "BUXA.Disc.ResetUses"}}</button></div>
+      </div>
+      {{/if}}
+    </section>
+
     <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="access">
       <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Config.Group.access"}}</h2><p class="bxf-config__desc">{{localize "BUXA.Config.Desc.access"}}</p></div></header>
       {{#each accessLines}}

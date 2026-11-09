@@ -206,6 +206,8 @@ export function createInventoryTab({ inventory, itemUse, transfers, env, outside
       return land(res.ok ? cellRect() : null);
     }
     const data = item.inCompendium ? env.game.items.fromCompendium(item, { clearFolder: true }) : item.toObject();
+    // The copy remembers its world item, so it can follow later changes (items R63).
+    data.flags = { ...(data.flags ?? {}), [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), origin: item.uuid } };
     const res = await inventory.receive(actor, data, { prefer });
     if (!res.ok) { warn(res.reason); return land(null); }
     return land(await tileOf(sheet, res.id) ?? cellRect());

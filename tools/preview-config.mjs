@@ -8,6 +8,7 @@ import { chromium } from "playwright";
 import { prepareItemConfigView, previewSheetContext } from "../src/ui/apps/item-config-context.mjs";
 import { SAMPLES, sampleRules } from "../src/services/dev-samples.mjs";
 import { errorsByPath } from "../src/core/forms.mjs";
+import { buildDiscoveryView } from "../src/ui/apps/discovery-context.mjs";
 import { foundryHead, foundryWindow, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -41,6 +42,9 @@ const sheet = previewSheetContext({
 });
 const sheetHtml = Handlebars.compile(readFileSync(`${root}templates/item-sheet.hbs`, "utf8"))(sheet.sheet);
 const previewHtml = Handlebars.compile(readFileSync(`${root}templates/item-config-preview.hbs`, "utf8"))({ sheetHtml, stale: sheet.stale, viewerPlayer: true, previewHidden: false });
+// M2d-3: a character's copy that changed 2 rules of its world item, with uses spent.
+const templateRules = { ...written, flavor: "Different flavor.", rarity: "rare" };
+context.disc = buildDiscoveryView({ draft: { ...written, kind: "magic" }, attributes, copy: { actorName: "Aria Vel", templateRules, usageUsed: 1 }, isGM: true, localize, format });
 const body = Handlebars.compile(readFileSync(`${root}templates/item-config.hbs`, "utf8"))(context) + previewHtml;
 const tabs = readFileSync(`${root}src/ui/base/tab-state.mjs`, "utf8").replace(/export /g, "");
 
@@ -56,7 +60,7 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
   const page = await browser.newPage({ viewport: { width: width + 40, height: height + 40 } });
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(600);
-  for (const group of ["overview", "function", "charges", "visuals", "access", "shape"]) {
+  for (const group of ["overview", "function", "discovery", "charges", "visuals", "access", "shape"]) {
     await page.evaluate((g) => window.selectTab(g), group);
     await page.screenshot({ path: `${root}design/previews/config-${group}${label}.png` });
     const problems = await lintLayout(page, ".window-content");

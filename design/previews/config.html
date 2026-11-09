@@ -19,6 +19,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg>Function
         <span class="bxf-badge bxf-badge--err">!</span>
       </button>
+      <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="discovery">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 21 21"/></svg>Discovery
+        <span class="bxf-badge">3</span>
+      </button>
       <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="visuals">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Visuals
         
@@ -39,10 +43,12 @@
   </aside>
 
   <div class="bxf-config__main">
+    <div class="bxf-copybar" role="note"><span class="bxf-chip bxf-chip--copy">Aria Vel&#x27;s copy</span><span class="bxf-copybar__text">This copy has its own rules for 3 things and no longer follows the world item for those.</span><button type="button" class="bxf-btn" data-follow-template>Follow the world item again</button></div>
     <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="overview">
       <header class="bxf-config__head"><div><h2 class="bxf-config__title">Overview</h2><p class="bxf-config__desc">Name, rarity, requirement and flavor.</p></div></header>
       <div class="bxf-card2">
         <div class="bxf-card2__body bxf-grid2">
+          <div class="bxf-field bxf-span3 bxf-kindrow"><span>Kind</span><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="kind" data-seg-value="item">Item</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="kind" data-seg-value="magic">Magic</button><button type="button" class="bxf-seg__opt" data-seg-path="kind" data-seg-value="effect">Effect</button></div><p class="bxf-config__desc bxf-kindrow__hint">Adds a “Magic” badge on the sheet and cards.</p></div>
           <label class="bxf-field bxf-span2"><span>Name</span><input type="text" data-path="name" value="Stormcaller&#x27;s Gauntlet" class=""></label>
           <div class="bxf-field"><span class="bxf-field__row">Type label<label class="bxf-switch bxf-switch--sm"><input type="checkbox" data-path="typeLabelOn" data-type="bool" checked aria-label="Show the type label"><span></span></label></span><input type="text" data-path="typeLabel" value="Gauntlet" maxlength="48" placeholder="e.g. Gauntlet" class="" aria-label="Type label"></div>
           
@@ -332,6 +338,60 @@
       </div>
       <p class="bxf-config__desc">Weight is shown in lb — the unit is set for the whole world in Item display defaults.</p>
       <p class="bxf-config__desc">Shape and artwork framing come with the inventory milestone.</p>
+    </section>
+
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="discovery">
+      <header class="bxf-config__head"><div><h2 class="bxf-config__title">Discovery</h2><p class="bxf-config__desc">Everything players can learn about this item, in one place. Changes apply at once; you can undo.</p></div>
+        <div class="bxf-row-gap"><button type="button" class="bxf-btn" data-disc-all="revealed">Reveal all</button><button type="button" class="bxf-btn" data-disc-all="locked">Lock all</button></div></header>
+      <div class="bxf-card2">
+        <div class="bxf-trow bxf-disc">
+          <span class="bxf-chip">Dice</span>
+          <span class="bxf-disc__label">Lightning Damage</span>
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt bxf-seg__opt--revealed is-on" data-disc-path="dice.0.discovery" data-disc-value="revealed" data-disc-label="Lightning Damage">Revealed</button><button type="button" class="bxf-seg__opt bxf-seg__opt--locked" data-disc-path="dice.0.discovery" data-disc-value="locked" data-disc-label="Lightning Damage">Locked</button><button type="button" class="bxf-seg__opt bxf-seg__opt--hidden" data-disc-path="dice.0.discovery" data-disc-value="hidden" data-disc-label="Lightning Damage">Hidden</button><button type="button" class="bxf-seg__opt bxf-seg__opt--gmOnly" data-disc-path="dice.0.discovery" data-disc-value="gmOnly" data-disc-label="Lightning Damage">GM only</button></div>
+        </div>
+                <div class="bxf-trow bxf-disc">
+          <span class="bxf-chip">Bonus</span>
+          <span class="bxf-disc__label">+1 Dexterity Modifier</span>
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt bxf-seg__opt--revealed is-on" data-disc-path="increases.0.discovery" data-disc-value="revealed" data-disc-label="+1 Dexterity Modifier">Revealed</button><button type="button" class="bxf-seg__opt bxf-seg__opt--locked" data-disc-path="increases.0.discovery" data-disc-value="locked" data-disc-label="+1 Dexterity Modifier">Locked</button><button type="button" class="bxf-seg__opt bxf-seg__opt--hidden" data-disc-path="increases.0.discovery" data-disc-value="hidden" data-disc-label="+1 Dexterity Modifier">Hidden</button><button type="button" class="bxf-seg__opt bxf-seg__opt--gmOnly" data-disc-path="increases.0.discovery" data-disc-value="gmOnly" data-disc-label="+1 Dexterity Modifier">GM only</button></div>
+        </div>
+                <div class="bxf-trow bxf-disc">
+          <span class="bxf-chip">Bonus</span>
+          <span class="bxf-disc__label">+10% Intelligence</span>
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt bxf-seg__opt--revealed is-on" data-disc-path="increases.1.discovery" data-disc-value="revealed" data-disc-label="+10% Intelligence">Revealed</button><button type="button" class="bxf-seg__opt bxf-seg__opt--locked" data-disc-path="increases.1.discovery" data-disc-value="locked" data-disc-label="+10% Intelligence">Locked</button><button type="button" class="bxf-seg__opt bxf-seg__opt--hidden" data-disc-path="increases.1.discovery" data-disc-value="hidden" data-disc-label="+10% Intelligence">Hidden</button><button type="button" class="bxf-seg__opt bxf-seg__opt--gmOnly" data-disc-path="increases.1.discovery" data-disc-value="gmOnly" data-disc-label="+10% Intelligence">GM only</button></div>
+        </div>
+                <div class="bxf-trow bxf-disc">
+          <span class="bxf-chip">Bonus</span>
+          <span class="bxf-disc__label">+2 Constitution</span>
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt bxf-seg__opt--revealed" data-disc-path="increases.2.discovery" data-disc-value="revealed" data-disc-label="+2 Constitution">Revealed</button><button type="button" class="bxf-seg__opt bxf-seg__opt--locked is-on" data-disc-path="increases.2.discovery" data-disc-value="locked" data-disc-label="+2 Constitution">Locked</button><button type="button" class="bxf-seg__opt bxf-seg__opt--hidden" data-disc-path="increases.2.discovery" data-disc-value="hidden" data-disc-label="+2 Constitution">Hidden</button><button type="button" class="bxf-seg__opt bxf-seg__opt--gmOnly" data-disc-path="increases.2.discovery" data-disc-value="gmOnly" data-disc-label="+2 Constitution">GM only</button></div>
+        </div>
+                <div class="bxf-trow bxf-disc">
+          <span class="bxf-chip">Bonus</span>
+          <span class="bxf-disc__label">+1 Wisdom</span>
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt bxf-seg__opt--revealed" data-disc-path="increases.3.discovery" data-disc-value="revealed" data-disc-label="+1 Wisdom">Revealed</button><button type="button" class="bxf-seg__opt bxf-seg__opt--locked" data-disc-path="increases.3.discovery" data-disc-value="locked" data-disc-label="+1 Wisdom">Locked</button><button type="button" class="bxf-seg__opt bxf-seg__opt--hidden is-on" data-disc-path="increases.3.discovery" data-disc-value="hidden" data-disc-label="+1 Wisdom">Hidden</button><button type="button" class="bxf-seg__opt bxf-seg__opt--gmOnly" data-disc-path="increases.3.discovery" data-disc-value="gmOnly" data-disc-label="+1 Wisdom">GM only</button></div>
+        </div>
+                <div class="bxf-trow bxf-disc">
+          <span class="bxf-chip">Effect</span>
+          <span class="bxf-disc__label">★ Strikes against wet targets arc to one more enemy within 10 ft.</span>
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt bxf-seg__opt--revealed is-on" data-disc-path="effects.0.discovery" data-disc-value="revealed" data-disc-label="★ Strikes against wet targets arc to one more enemy within 10 ft.">Revealed</button><button type="button" class="bxf-seg__opt bxf-seg__opt--locked" data-disc-path="effects.0.discovery" data-disc-value="locked" data-disc-label="★ Strikes against wet targets arc to one more enemy within 10 ft.">Locked</button><button type="button" class="bxf-seg__opt bxf-seg__opt--hidden" data-disc-path="effects.0.discovery" data-disc-value="hidden" data-disc-label="★ Strikes against wet targets arc to one more enemy within 10 ft.">Hidden</button><button type="button" class="bxf-seg__opt bxf-seg__opt--gmOnly" data-disc-path="effects.0.discovery" data-disc-value="gmOnly" data-disc-label="★ Strikes against wet targets arc to one more enemy within 10 ft.">GM only</button></div>
+        </div>
+                <div class="bxf-trow bxf-disc">
+          <span class="bxf-chip">Text</span>
+          <span class="bxf-disc__label">Forged in the eye of a dying storm.</span>
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt bxf-seg__opt--revealed is-on" data-disc-path="description.pieces.0.discovery" data-disc-value="revealed" data-disc-label="Forged in the eye of a dying storm.">Revealed</button><button type="button" class="bxf-seg__opt bxf-seg__opt--locked" data-disc-path="description.pieces.0.discovery" data-disc-value="locked" data-disc-label="Forged in the eye of a dying storm.">Locked</button><button type="button" class="bxf-seg__opt bxf-seg__opt--hidden" data-disc-path="description.pieces.0.discovery" data-disc-value="hidden" data-disc-label="Forged in the eye of a dying storm.">Hidden</button><button type="button" class="bxf-seg__opt bxf-seg__opt--gmOnly" data-disc-path="description.pieces.0.discovery" data-disc-value="gmOnly" data-disc-label="Forged in the eye of a dying storm.">GM only</button></div>
+        </div>
+                <div class="bxf-trow bxf-disc">
+          <span class="bxf-chip">Text</span>
+          <span class="bxf-disc__label">It hums faintly.</span>
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt bxf-seg__opt--revealed" data-disc-path="description.pieces.1.discovery" data-disc-value="revealed" data-disc-label="It hums faintly.">Revealed</button><button type="button" class="bxf-seg__opt bxf-seg__opt--locked is-on" data-disc-path="description.pieces.1.discovery" data-disc-value="locked" data-disc-label="It hums faintly.">Locked</button><button type="button" class="bxf-seg__opt bxf-seg__opt--hidden" data-disc-path="description.pieces.1.discovery" data-disc-value="hidden" data-disc-label="It hums faintly.">Hidden</button><button type="button" class="bxf-seg__opt bxf-seg__opt--gmOnly" data-disc-path="description.pieces.1.discovery" data-disc-value="gmOnly" data-disc-label="It hums faintly.">GM only</button></div>
+        </div>
+        
+      </div>
+      <p class="bxf-config__desc">Dice that are not Revealed cannot be rolled from anywhere (sheet, menu, hotbar, macros).</p>
+      <div class="bxf-card2">
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Uses already spent</div><div class="bxf-config__desc">GM only, on this character&#x27;s copy. Saved at once.</div></div>
+          <div class="bxf-stepper"><button type="button" data-usage="-1" aria-label="−">−</button><span class="bxf-stepper__val">1 / 3</span><button type="button" data-usage="1" aria-label="+">+</button></div>
+          <button type="button" class="bxf-btn" data-usage="reset">Reset to 0</button></div>
+      </div>
     </section>
 
     <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="access">

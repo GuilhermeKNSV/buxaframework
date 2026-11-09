@@ -109,3 +109,11 @@
 - [ ] Function → the brush button on a dice, bonus or ★ row opens its **Line style**: show on item, label, colour (neutral, item rarity, a rarity, custom), icon, and "When revealed, change to" for bonus and ★ lines. A locked line never shows its colour.
 - [ ] Dice text: "2d6 + 3", ranges as "[5–15]" after the line, no "+ 0", a missing source "?d6", 0 dice show just the number.
 
+## M2d-3 — Discovery, kind, world item vs copy (check in Foundry)
+- [ ] Configure an item → **Discovery**: every dice, bonus, ★ and description piece with Revealed / Locked / Hidden / GM only. A click saves at once (no Save) and shows a note with **Undo**. Reveal all / Lock all. The badge counts what is not revealed.
+- [ ] Lock the item's dice: **Use** no longer rolls them (only Revealed dice roll).
+- [ ] Overview → **Kind**: Item / Magic / Effect. Magic adds a "✦ Magic" badge after the subtitle; Effect shows "✦ Effect template" (what effects do comes with M5).
+- [ ] Drag a world item from the Items sidebar onto a character, then open that copy's configuration: a gold bar says it is that character's copy and whether it follows the world item. Change its rarity and save: the bar says it has its own rule for 1 thing; **Follow the world item again** puts it back (discovery stays as it was on the copy).
+- [ ] Change the **world item** and save: the note says how many copies were brought up to date; copies keep what they changed themselves. (Copies made before this build do not know their world item.)
+- [ ] On a copy with charges (GM): Discovery → **Uses already spent** − / + and **Reset to 0**, saved at once.
+

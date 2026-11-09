@@ -11,6 +11,12 @@
     animation: bxf-notice-in 0.16s ease-out; transition: opacity 0.25s, translate 0.25s;
   }
   .bxf.bxf-notice-chip.is-warn { border-color: color-mix(in srgb, var(--bxf-warning) 70%, transparent); color: var(--bxf-warning); }
+  .bxf.bxf-notice-chip.is-undo { display: flex; align-items: center; gap: 12px; cursor: default; }
+  .bxf .bxf-notice-chip__undo {
+    flex: none; height: 24px; min-height: 0; padding: 0 10px; margin: 0; border: 1px solid var(--bxf-accent); border-radius: 0;
+    background: none; color: var(--bxf-accent); font: 600 12px/1 var(--bxf-font-sans); cursor: pointer; box-shadow: none;
+  }
+  .bxf .bxf-notice-chip__undo:hover { background: color-mix(in srgb, var(--bxf-accent) 18%, transparent); }
   .bxf.bxf-notice-chip.is-out { opacity: 0; translate: 0 -6px; }
   .bxf.bxf-notice-errors { position: fixed; top: 12px; left: 50%; translate: -50% 0; z-index: 10002; display: flex; flex-direction: column; gap: 6px; align-items: center; }
   .bxf .bxf-notice-error {

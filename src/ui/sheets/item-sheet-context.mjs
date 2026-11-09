@@ -95,6 +95,7 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
     framedArt: Boolean(framedArt ?? view.display.framedArt),
     rarityColor: rarityColorVar(view.rarity),
     nameColor: `var(--bxf-rarity-${view.rarity}-name)`,
+    kindBadge: view.kind === "magic" ? localize("BUXA.Disc.ItemKind.magic") : view.kind === "effect" ? localize("BUXA.Disc.EffectBadge") : "",
     kindText: (display.rarityInSubtitle ? `${rarityName} ${typeText}` : typeText).trim(),
     tintClass: `bxf-card--tint-${display.tint}`,
     mainNote: noteParts.join(" · "),

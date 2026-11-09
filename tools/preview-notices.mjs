@@ -20,6 +20,7 @@ window.run = () => {
   document.dispatchEvent(new PointerEvent("pointermove", { clientX: 620, clientY: 160 }));
   notices.warn("Too far from your token");
   notices.info("Marina now owns Aria");
+  notices.undo("“+10% Intelligence” is now Revealed.", () => {});
   notices.error("This scene's loot data is damaged. Ground items are frozen until it is fixed.");
 };
 </script></body></html>`;

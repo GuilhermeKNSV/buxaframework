@@ -205,4 +205,18 @@
   .bxf .window-content button.bxf-iconpick.is-on { border-color: var(--bxf-accent); color: var(--bxf-accent); }
   .bxf .bxf-iconpick .bxf-licon { width: 16px; height: 16px; margin: 0; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .bxf .bxf-look-reveal { display: flex; flex-direction: column; gap: 10px; padding: 10px; background: var(--bxf-surface-0); border: 1px solid var(--bxf-line); }
+  /* Discovery, kind, copy banner (items R62-R63, R69, R71; design m2d/Discovery). */
+  .bxf .bxf-copybar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 10px 14px; background: color-mix(in srgb, var(--bxf-accent) 8%, var(--bxf-surface-0)); border: 1px solid color-mix(in srgb, var(--bxf-accent) 35%, var(--bxf-line)); font-size: 13px; }
+  .bxf .bxf-copybar__text { flex: 1 1 260px; min-width: 0; }
+  .bxf .bxf-chip--copy { border-color: var(--bxf-accent); color: var(--bxf-accent); }
+  .bxf .bxf-kindrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .bxf .bxf-kindrow { flex-direction: row; justify-content: flex-start; text-align: left; }
+  .bxf .bxf-kindrow > span:first-child { flex-basis: 100%; text-align: left; }
+  .bxf .bxf-kindrow__hint { flex: 1 1 220px; min-width: 0; margin: 0; text-align: left; }
+  .bxf .bxf-disc { flex-wrap: wrap; }
+  .bxf .bxf-disc__label { flex: 1 1 200px; min-width: 0; font-size: 14px; }
+  .bxf .bxf-seg__opt--revealed.is-on { background: var(--bxf-valid); border-color: var(--bxf-valid); color: var(--bxf-accent-ink); }
+  .bxf .bxf-seg__opt--gmOnly.is-on { background: var(--bxf-penalty); border-color: var(--bxf-penalty); color: var(--bxf-accent-ink); }
+  .bxf .bxf-stepper__val { min-width: 64px; align-self: stretch; display: flex; align-items: center; justify-content: center; font: 600 15px/1 var(--bxf-font-display); }
+  .bxf .bxf-row-gap { display: flex; flex-wrap: wrap; gap: 8px; }
 }
