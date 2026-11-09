@@ -716,7 +716,7 @@
       "Sort": "Sort",
       "NeedsPlace": "Needs a place",
       "TrayHint": "New or received items that did not fit wait here. Drag them onto the grid; nothing is moved for you.",
-      "Hint": "Double-click opens the item · right-click for actions · drag to the scene to drop it",
+      "Hint": "Double-click equips or takes off (other items open) · right-click for actions · drag to the scene to drop it",
       "Overflow": {
         "new": "not placed yet",
         "outside": "no longer fits the grid",
@@ -1099,7 +1099,49 @@
       }
     },
     "Equip": {
-      "DriftNotice": "{count} item(s) on {actors} character(s) are marked equipped by dnd5e but sit in no Buxa slot. Equip them through Buxa (double-click) to wear them."
+      "DriftNotice": "{count} item(s) on {actors} character(s) are marked equipped by dnd5e but sit in no Buxa slot. Equip them through Buxa (double-click) to wear them.",
+      "Title": "Equipment",
+      "RecoveryHint": "Needs a place · {n}",
+      "Why": {
+        "locked": "Its slot is locked: the item that unlocked it was taken off. Drag it to the inventory or put the unlocker back on.",
+        "level": "Your level is too low for it now.",
+        "wrong-type": "This slot no longer takes it.",
+        "not-equippable": "It can no longer be equipped.",
+        "no-slot": "Its slot was removed from the layout.",
+        "capacity": "Its slot has fewer weapon sets now.",
+        "taken": "Another item is in that place.",
+        "bad-position": "Its place was damaged; drag it somewhere."
+      },
+      "Refuse": {
+        "no-room": "No free place in the inventory for {name}.",
+        "grid-shrinks": "Can't take it off: {names} would end up outside the inventory. Move them first.",
+        "locked": "That slot is locked.",
+        "wrong-type": "It doesn't go in that slot.",
+        "not-equippable": "This item can't be equipped.",
+        "level": "Needs level {need}.",
+        "no-free-slot": "No free slot fits it.",
+        "occupied": "That place is taken.",
+        "write-failed": "Couldn't save; nothing changed.",
+        "busy": "Busy; try again.",
+        "bad-set": "That weapon set doesn't exist.",
+        "no-slot": "That slot doesn't exist.",
+        "missing": "The item is gone.",
+        "not-worn": "It isn't equipped."
+      },
+      "Done": {
+        "equipped": "Equipped {item}.",
+        "swapped": "Equipped {item}; {other} went back to the inventory.",
+        "unequipped": "Took off {item}.",
+        "set": "Weapon set {set}.",
+        "otherSet": "Equipped {item} in weapon set {set}."
+      },
+      "Menu": {
+        "Equip": "Equip",
+        "EquipDetail": "{slot}",
+        "TakeOff": "Take off",
+        "TakeOffDetail": "Back to the inventory",
+        "Switch": "Switch to weapon set {set}"
+      }
     }
   }
 }

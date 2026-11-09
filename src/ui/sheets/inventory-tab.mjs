@@ -7,6 +7,8 @@ import { canStack } from "../../core/inventory/plans.mjs";
 import { materialMatches } from "../../core/items/uses.mjs";
 import { resolveRarity, rarityColorVar } from "../../core/rarity.mjs";
 import { buildInventoryContext } from "./inventory-context.mjs";
+import { buildEquipmentContext } from "./equipment-context.mjs";
+import { createEquipmentTab } from "./equipment-tab.mjs";
 import { makeItemDrag } from "../base/item-drag.mjs";
 import { openPopover } from "../base/popover.mjs";
 import { wireItemTooltip } from "../base/item-tooltip.mjs";
@@ -18,15 +20,21 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Inventory tab behaviour for the player sheet (spec inventory; design m4). Keeps actor-sheet.mjs small.
  * deps: { inventory, itemUse, env, outside: { scene?, directory?, sheet? } (each (sheet, drop) → Promise<boolean>) }
  */
-export function createInventoryTab({ inventory, itemUse, transfers, env, outside = {}, ghost = null, gateway = null, itemContextFor = null, plainDefault = () => false }) {
+export function createInventoryTab({ inventory, equipment = null, itemUse, transfers, env, outside = {}, ghost = null, gateway = null, itemContextFor = null, plainDefault = () => false }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const render = (path, data) => env.foundry.applications.handlebars.renderTemplate(`${T}/${path}.hbs`, data);
   const warn = (reason) => reason && notices.warn(L(`BUXA.Inv.Why.${reason}`));
   const warnItem = (reason) => reason && notices.warn(L(`BUXA.Item.Why.${reason}`));
 
-  function context(actor) {
-    return buildInventoryContext(inventory.board(actor), { editable: actor.isOwner, localize: L, format: F, plainDefault: plainDefault() });
+  function context(actor, sheet = null) {
+    const inv = buildInventoryContext(inventory.board(actor), { editable: actor.isOwner, localize: L, format: F, plainDefault: plainDefault() });
+    if (!equipment) return inv;
+    // Equipment panel on top of the Inventory tab (design m5/Sheet).
+    const ctx = inventory.context(actor);
+    const tab = sheet?.bxfEqTab ?? ctx.layout.tabs[0]?.id;
+    inv.eq = buildEquipmentContext(ctx.layout, equipment.state(actor), ctx.items, { tab, editable: actor.isOwner, localize: L, format: F, plainDefault: plainDefault() });
+    return inv;
   }
 
   /** The same verdict the drop uses (R7): legal footprint, or swap in Simple mode. */
@@ -72,6 +80,8 @@ export function createInventoryTab({ inventory, itemUse, transfers, env, outside
     sheet.bxfNativeKey = "";
   }
 
+  const eqTab = equipment ? createEquipmentTab({ inventory, equipment, env, notices }) : null;
+
   /** Does the dragged item recharge the other one (items R73)? It must come from the material's world item, and charges must be missing. */
   function materialFor(actor, id, otherId) {
     const dragged = actor.items.get(id);
@@ -113,6 +123,7 @@ export function createInventoryTab({ inventory, itemUse, transfers, env, outside
   }
 
   function wire(sheet) {
+    eqTab?.wire(sheet);
     wireItemTooltip(sheet.element, {
       scope: sheet.bxfScope, selector: ".bxf-inv__item",
       build: (el) => tooltipHtml(sheet, el),
@@ -134,8 +145,13 @@ export function createInventoryTab({ inventory, itemUse, transfers, env, outside
       check: (id, target) => check(sheet.actor, id, target),
       explain: (reason) => L(`BUXA.Inv.Why.${reason}`),
       materialFor: (id, otherId) => materialFor(sheet.actor, id, otherId),
-      onDrop: async ({ id, target, mergeInto, material }) => {
+      slotAt: eqTab ? (id, under) => eqTab.slotAt(sheet, id, under) : null,
+      onDouble: (id) => (eqTab ? eqTab.toggleEquip(sheet, id) : sheet.actor.items.get(id)?.sheet?.render({ force: true })),
+      onDrop: async ({ id, target, mergeInto, material, slot, pos }) => {
         if (material) return rechargeWith(sheet.actor, id, mergeInto);
+        if (slot) return eqTab.equipTo(sheet, id, slot, pos);
+        // A worn item dropped on the grid is taken off there (equipment R6).
+        if (eqTab && target && eqTab.worn(sheet.actor, id)) return eqTab.unequipTo(sheet, id, target);
         const res = mergeInto ? await inventory.merge(sheet.actor, id, mergeInto) : await inventory.move(sheet.actor, id, target);
         if (!res.ok) warn(res.reason);
         return res.ok;
@@ -165,7 +181,9 @@ export function createInventoryTab({ inventory, itemUse, transfers, env, outside
     const acts = itemContextFor ? itemContextFor(doc).actions : { canUse: true, showRecharge: false, why: "", rechargeLabel: L("BUXA.Item.RechargeAction") };
     const usable = rules && (rules.dice.length || rules.uses || rules.onUse?.length);
     const hasScene = Boolean(env.canvas?.scene);
+    const equipEntry = eqTab?.menuEntry(actor, id, model) ?? null;
     const entries = [
+      equipEntry,
       usable ? { key: "use", label: L("BUXA.Inv.Menu.Use"), detail: acts.canUse ? L("BUXA.Inv.Menu.UseDetail") : (acts.why || L("BUXA.Inv.Menu.NotUsable")), disabled: !acts.canUse } : null,
       rules?.uses?.recharge?.button && actor.isOwner ? { key: "recharge", label: acts.rechargeLabel, detail: acts.showRecharge ? L("BUXA.Inv.Menu.RechargeDetail") : L("BUXA.Inv.Menu.AlreadyFull"), disabled: !acts.showRecharge } : null,
       model.quantity >= 2 && actor.isOwner ? { key: "split", label: L("BUXA.Inv.Menu.Split"), detail: F("BUXA.Inv.Menu.SplitDetail", { n: model.quantity }) } : null,
@@ -180,6 +198,7 @@ export function createInventoryTab({ inventory, itemUse, transfers, env, outside
         const key = b.dataset.pop;
         // Items R100: every action reports its result.
         if (key === "open") doc.sheet?.render({ force: true });
+        if (key === "equip" || key === "unequip") eqTab?.toggleEquip(sheet, id);
         if (key === "use" && rules) {
           const res = await itemUse.use(doc, rules);
           if (res.ok) notices.info(F("BUXA.Inv.Done.Used", { item: doc.name })); else warnItem(res.reason);

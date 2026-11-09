@@ -18,7 +18,8 @@ import { rotateCell, rotateShape, footprint } from "../../core/inventory/geometr
  * o: { modelOf(id) → { shape, rot, x, y, slot, stackKey }, check(id, target) → { ok, reason }, onDrop({ id, target | mergeInto, material? }),
  *      materialFor?(id, otherId) → boolean (the dragged item recharges the other one),
  *      onDropOutside({ id, clientX, clientY, target }) → Promise<boolean>, onOutside?({ id, clientX, clientY, target }), onOutsideEnd?(),
- *      onOpen(id), onMenu(id, el), explain(reason),
+ *      onOpen(id), onMenu(id, el), explain(reason), onDouble?(id) (double-click; default onOpen),
+ *      slotAt?(id, under) → { key, slot: { el, id, pos }, verdict } | null (equipment slots, M5),
  *      canDrag(), scope }
  */
 /** The drag in progress on this client, if any: the "rotate" keybinding (main.mjs) turns it. */
@@ -127,7 +128,11 @@ export function makeItemDrag(root, o) {
   function evaluate(d) {
     const grid = gridOf();
     const under = doc.elementFromPoint(d.ptr.x, d.ptr.y);
-    if (!grid || !under || !root.contains(under)) return { key: "out" };
+    if (!under || !root.contains(under)) return { key: "out" };
+    // Equipment slots (M5) come first: the slot under the pointer decides.
+    const slotEv = o.slotAt?.(d.id, under);
+    if (slotEv) return slotEv;
+    if (!grid) return { key: "out" };
     const other = under.closest?.(".bxf-inv__item:not(.is-lifted)");
     // Material recharge (items R73) is checked before stacking: dropping the material on the item it recharges.
     if (other && other.dataset.itemId !== d.id && o.materialFor?.(d.id, other.dataset.itemId)) {
@@ -162,6 +167,7 @@ export function makeItemDrag(root, o) {
   function clearHover(d) {
     clearFoot();
     root.querySelectorAll(".bxf-inv__item.is-merge").forEach((x) => x.classList.remove("is-merge"));
+    root.querySelectorAll(".bxf-eq__slot.is-ok, .bxf-eq__slot.is-bad").forEach((x) => x.classList.remove("is-ok", "is-bad"));
     d.mergeEl = null;
     d.ghost.classList.remove("is-faded", "is-bad");
   }
@@ -173,8 +179,13 @@ export function makeItemDrag(root, o) {
     if (!force && ev.key === d.hoverKey) return;
     d.hoverKey = ev.key;
     clearHover(d);
-    d.verdict = ev.verdict ? { ...ev.verdict, target: ev.target } : null;
+    d.verdict = ev.verdict ? { ...ev.verdict, target: ev.target, slot: ev.slot } : null;
     if (!ev.verdict) return;
+    if (ev.slot) {
+      ev.slot.el.classList.add(ev.verdict.ok ? "is-ok" : "is-bad");
+      if (!ev.verdict.ok) d.ghost.classList.add("is-bad");
+      return;
+    }
     if (ev.verdict.mergeInto) {
       const other = itemEl(ev.verdict.mergeInto);
       other?.classList.add("is-merge");
@@ -280,6 +291,23 @@ export function makeItemDrag(root, o) {
       finish(d);
       return;
     }
+    if (v?.slot && v.same) return goHome(d, false);
+    if (v?.ok && v.slot) {
+      // Into an equipment slot: fly to the slot's centre, shrinking to fit, then a small squash on the slot.
+      const r = v.slot.el.getBoundingClientRect();
+      clearHover(d);
+      const write = o.onDrop({ id: d.id, slot: v.slot.id, pos: v.slot.pos });
+      const s = Math.min(1, r.width / d.w, r.height / d.h);
+      await fly(d, r.left + (r.width - d.w * s) / 2, r.top + (r.height - d.h * s) / 2, { turn: 0, scale: s, ms: 180 });
+      if (await write) {
+        await waitForRedraw(d, oldEl);
+        const slot = root.querySelector(`[data-eq-slot="${v.slot.id}"]`);
+        if (slot && !reduced()) { slot.classList.remove("is-landing"); void slot.offsetWidth; slot.classList.add("is-landing"); }
+        finish(d);
+        return;
+      }
+      return goHome(d, true);
+    }
     if (v?.ok && v.target) {
       const g = gridOf().getBoundingClientRect();
       const c = cellSize();
@@ -370,7 +398,7 @@ export function makeItemDrag(root, o) {
   }, { passive: false });
   scope.listen(root, "dblclick", (e) => {
     const el = e.target.closest?.(".bxf-inv__item");
-    if (el && root.contains(el)) o.onOpen(el.dataset.itemId);
+    if (el && root.contains(el)) (o.onDouble ?? o.onOpen)(el.dataset.itemId);
   });
   scope.listen(root, "contextmenu", (e) => {
     const el = e.target.closest?.(".bxf-inv__item");

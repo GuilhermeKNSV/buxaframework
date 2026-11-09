@@ -60,7 +60,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
           localize: L,
           format: F
         }),
-        inv: invTab?.context(actor)
+        inv: invTab?.context(actor, this)
       };
     }
 

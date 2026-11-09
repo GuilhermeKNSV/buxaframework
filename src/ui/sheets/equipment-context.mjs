@@ -1,0 +1,59 @@
+import { rarityColorVar } from "../../core/rarity.mjs";
+import { slotFootprint, setCount } from "../../core/equipment/layout.mjs";
+import { slotIconSvg } from "../base/slot-icons.mjs";
+
+export const EQ_CELL = 48;
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+
+/**
+ * Equipment panel on top of the Inventory tab (spec equipment R5, R9, R32, R35, R38; design m5/Sheet, owner picks Q2-Q4).
+ * Pure. state: readEquipment(); items: inventory models; tab: the shown tab id.
+ * Hidden slots are drawn only while unlocked. A slot shows the item of the current weapon set.
+ */
+const pct = (v, of) => `${Math.round((v / of) * 10000) / 100}%`;
+
+export function buildEquipmentContext(layout, state, items, { tab, editable, localize: L, format: F, plainDefault = false }) {
+  const byId = new Map(items.map((i) => [i.id, i]));
+  const tabs = layout.tabs.map((t) => ({ id: t.id, label: t.label, on: t.id === tab }));
+  const current = layout.tabs.find((t) => t.id === tab) ?? layout.tabs[0];
+  const sets = setCount(layout);
+  const slots = [];
+  for (const def of layout.slots) {
+    if (def.tab !== current.id) continue;
+    const view = state.slots.get(def.id);
+    if (!view?.usable) continue;
+    const [w, h] = slotFootprint(def);
+    const id = view.positions[view.active];
+    const it = id ? byId.get(id) : null;
+    slots.push({
+      id: def.id, type: def.type, label: def.label,
+      // In % of the panel, so the whole panel scales down on a narrow sheet and keeps its look.
+      left: pct(def.x, current.cols), top: pct(def.y, current.rows), width: pct(w, current.cols), height: pct(h, current.rows),
+      color: def.color, bg: def.bg, icon: def.bg ? "" : slotIconSvg(def.type), pos: view.active,
+      // The set switch sits above every slot with loadouts (reference: I / II above both hands).
+      sets: def.capacity > 1 && sets > 1 ? ROMAN.slice(0, Math.min(sets, def.capacity)).map((label, i) => ({ i, label, on: i === state.set })) : null,
+      item: it ? {
+        id: it.id, name: it.name, img: it.img, color: rarityColorVar(it.rarity), plain: it.plainIcon ?? plainDefault,
+        qty: it.quantity > 1 ? String(it.quantity) : "", stackKey: it.stackKey ?? "", shape: JSON.stringify(it.shape ?? [[0, 0]])
+      } : null
+    });
+  }
+  const recovery = state.recovery.map((r) => {
+    const it = byId.get(r.id);
+    return it ? { id: it.id, name: it.name, img: it.img, color: rarityColorVar(it.rarity), why: L(`BUXA.Equip.Why.${r.reason}`) } : null;
+  }).filter(Boolean);
+  const dim = Number.isInteger(current.dim) ? current.dim : 40;
+  return {
+    editable,
+    cell: EQ_CELL,
+    width: current.cols * EQ_CELL,
+    ratio: `${current.cols} / ${current.rows}`,
+    bg: current.bg ?? "",
+    dim: dim / 100,
+    tabs: tabs.length > 1 ? tabs : null,
+    title: L("BUXA.Equip.Title"),
+    slots,
+    recovery,
+    recoveryHint: recovery.length ? F("BUXA.Equip.RecoveryHint", { n: recovery.length }) : ""
+  };
+}

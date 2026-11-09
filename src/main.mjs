@@ -200,7 +200,7 @@ Hooks.once("init", () => {
     icon: "fa-solid fa-table-columns", type: ProgressionSettings, restricted: true
   });
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
-    openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, transfers, gateway: runtime.gateway, uiState,
+    openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, equipment: equipmentRef, transfers, gateway: runtime.gateway, uiState,
     itemDisplay: () => runtime.registry.get("itemDisplay"),
     resourceChoices: () => (runtime.registry.get("progression").resources ?? []).map((r) => ({ id: r.id, label: r.label })),
     outside: {

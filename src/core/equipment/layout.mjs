@@ -29,14 +29,14 @@ const slot = (id, type, x, y, extra = {}) => ({
 });
 
 /**
- * A new world starts with an ARPG paper-doll on one 12 × 10 tab (owner reference 2026-11-09, design m5/Sheet):
- * hands on both sides (weapon set I/II), helmet, amulet, body, rings, gloves, belt, boots, five flasks, two stack slots.
+ * A new world starts with an ARPG paper-doll on one tab (owner reference 2026-11-09, design m5/Sheet):
+ * 12 × 9; hands on both sides (weapon set I/II), helmet, amulet, body, rings, gloves, belt, boots, five flasks, two stack slots.
  */
 export function defaultEquipmentLayout() {
   return {
     schemaVersion: EQUIPMENT_LAYOUT_VERSION,
     snap: true,
-    tabs: [{ id: "main", label: "Main", cols: 12, rows: 10, bg: "", dim: 40 }],
+    tabs: [{ id: "main", label: "Main", cols: 12, rows: 9, bg: "", dim: 40 }],
     slots: [
       slot("weapon-1", "weapon", 0.4, 0.7), slot("offhand-1", "offhand", 9.6, 0.7), slot("helmet-1", "helmet", 5, 0.3, { size: "large" }),
       slot("necklace-1", "necklace", 7.3, 1.3), slot("chestplate-1", "chestplate", 5, 2.5), slot("ring-1", "ring", 3.7, 3.2),
@@ -53,7 +53,7 @@ const inRange = (v, [lo, hi]) => Number.isInteger(v) && v >= lo && v <= hi;
 /** Free placement moves in 1/20-cell steps (R31). */
 const isStep = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 24 && Math.abs(v * 20 - Math.round(v * 20)) < 1e-6;
 const isColor = (v) => typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v);
-const isPath = (v) => typeof v === "string" && v.length <= 1024 && !/[<>"]/.test(v);
+const isPath = (v) => typeof v === "string" && v.length <= 1024 && !/[<>"'()\\]/.test(v);
 
 /** @returns {{ value, errors: string[] }} — errors name the field; nothing is truncated or substituted. */
 export function normalizeEquipmentLayout(stored) {

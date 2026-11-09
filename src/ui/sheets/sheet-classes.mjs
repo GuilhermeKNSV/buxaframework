@@ -14,7 +14,7 @@ import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mj
  * Builds the sheet classes from Foundry's application namespace (passed in, so nothing
  * touches Foundry globals at import time). `env` supplies game/CONFIG access for context.
  */
-export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null } = {}) {
+export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, equipment = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null } = {}) {
   /** What an item shows (item sheet, inventory tooltip): one place, so both always match (items R98). */
   function itemContextFor(item) {
     const { game, CONFIG } = env;
@@ -131,7 +131,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
     }
   }) : null;
   ghost?.install();
-  const invTab = inventory ? createInventoryTab({ inventory, itemUse, transfers, env, outside, ghost, gateway, itemContextFor, plainDefault: () => itemDisplay?.()?.item?.plainIcon === true }) : null;
+  const invTab = inventory ? createInventoryTab({ inventory, equipment, itemUse, transfers, env, outside, ghost, gateway, itemContextFor, plainDefault: () => itemDisplay?.()?.item?.plainIcon === true }) : null;
   const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, env });
   return { ActorSheet, ItemSheet: BuxaItemSheet };
 }
