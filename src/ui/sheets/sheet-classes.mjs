@@ -2,6 +2,7 @@ import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { prepareItemSheetContext } from "./item-sheet-context.mjs";
 import { createActorSheetClass } from "./actor-sheet.mjs";
+import { createFloatingInventory } from "./inventory-float.mjs";
 import { createInventoryTab } from "./inventory-tab.mjs";
 import { createNativeGhost } from "../base/native-ghost.mjs";
 import { normalizeShape, sizeOf } from "../../core/inventory/geometry.mjs";
@@ -14,7 +15,7 @@ import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mj
  * Builds the sheet classes from Foundry's application namespace (passed in, so nothing
  * touches Foundry globals at import time). `env` supplies game/CONFIG access for context.
  */
-export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, equipment = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null } = {}) {
+export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null } = {}) {
   /** What an item shows (item sheet, inventory tooltip): one place, so both always match (items R98). */
   function itemContextFor(item) {
     const { game, CONFIG } = env;
@@ -132,8 +133,11 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   }) : null;
   ghost?.install();
   const invTab = inventory ? createInventoryTab({ inventory, equipment, itemUse, transfers, env, outside, ghost, gateway, itemContextFor, plainDefault: () => itemDisplay?.()?.item?.plainIcon === true }) : null;
+  // Pop-out inventory windows (owner 2026-11-09).
+  const floating = registry ? createFloatingInventory(applications, BuxaAppMixin, { env, registry, invTab }) : null;
+  if (floating) invTab?.setFloating(floating);
   const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, env });
-  return { ActorSheet, ItemSheet: BuxaItemSheet };
+  return { ActorSheet, ItemSheet: BuxaItemSheet, floating };
 }
 
 function targetLabel(target, CONFIG, game) {

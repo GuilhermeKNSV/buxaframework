@@ -9,6 +9,7 @@ import { resolveRarity, rarityColorVar } from "../../core/rarity.mjs";
 import { buildInventoryContext } from "./inventory-context.mjs";
 import { buildEquipmentContext } from "./equipment-context.mjs";
 import { createEquipmentTab } from "./equipment-tab.mjs";
+import { wirePopOut } from "./inventory-float.mjs";
 import { makeItemDrag } from "../base/item-drag.mjs";
 import { openPopover } from "../base/popover.mjs";
 import { wireItemTooltip } from "../base/item-tooltip.mjs";
@@ -33,6 +34,9 @@ export function createInventoryTab({ inventory, equipment = null, itemUse, trans
     // Equipment panel on top of the Inventory tab (design m5/Sheet).
     const ctx = inventory.context(actor);
     const tab = sheet?.bxfEqTab ?? ctx.layout.tabs[0]?.id;
+    // Pop-out inventory (inventory-float.mjs): the sheet shows a "bring it back" note while it floats.
+    inv.canFloat = Boolean(floating) && actor.isOwner;
+    inv.floating = Boolean(floating?.isOpen(actor));
     inv.eq = buildEquipmentContext(ctx.layout, equipment.state(actor), ctx.items, { tab, editable: actor.isOwner, localize: L, format: F, plainDefault: plainDefault() });
     return inv;
   }
@@ -81,6 +85,8 @@ export function createInventoryTab({ inventory, equipment = null, itemUse, trans
   }
 
   const eqTab = equipment ? createEquipmentTab({ inventory, equipment, env, notices }) : null;
+  let floating = null;
+
 
   /** Does the dragged item recharge the other one (items R73)? It must come from the material's world item, and charges must be missing. */
   function materialFor(actor, id, otherId) {
@@ -123,7 +129,10 @@ export function createInventoryTab({ inventory, equipment = null, itemUse, trans
   }
 
   function wire(sheet) {
+    // A hidden horizontal overflow can still be scrolled by the browser (a tip near the edge, a focus): undo it.
+    sheet.bxfScope.listen(sheet.element, "scroll", (e) => { if (e.target.classList?.contains("bxf-ps__panel") && e.target.scrollLeft) e.target.scrollLeft = 0; }, true);
     eqTab?.wire(sheet);
+    if (floating && !sheet.element.classList.contains("bxf-inv-float")) wirePopOut(sheet, { env, floating });
     wireItemTooltip(sheet.element, {
       scope: sheet.bxfScope, selector: ".bxf-inv__item",
       build: (el) => tooltipHtml(sheet, el),
@@ -158,6 +167,9 @@ export function createInventoryTab({ inventory, equipment = null, itemUse, trans
         return res.ok;
       },
       onDropOutside: async (drop) => {
+        // Another window of the same character (pop-out inventory ↔ sheet): an equipment slot equips, the grid moves.
+        const same = await dropOnOwnWindow(sheet, drop);
+        if (same !== null) return same;
         const board = env.document.getElementById("board");
         const where = drop.target?.closest?.("#items, .directory.items-sidebar, [data-tab='items']") ? "directory"
           : drop.target?.closest?.(".bxf-player-sheet") ? "sheet"
@@ -170,6 +182,24 @@ export function createInventoryTab({ inventory, equipment = null, itemUse, trans
       onOpen: (id) => sheet.actor.items.get(id)?.sheet?.render({ force: true }),
       onMenu: (id, el) => menu(sheet, id, el)
     });
+  }
+
+  /** Drop on the same character's other window. Returns null when the target is not one of them. */
+  async function dropOnOwnWindow(sheet, drop) {
+    const appEl = drop.target?.closest?.(".application");
+    const target = appEl && env.foundry.applications.instances.get(appEl.id);
+    if (!target || target === sheet || target.actor !== sheet.actor) return null;
+    const slot = drop.target.closest("[data-eq-slot]");
+    if (slot && eqTab) return eqTab.equipTo(target, drop.id, slot.dataset.eqSlot, Number(slot.dataset.eqPos) || 0);
+    const cell = cellAt(target, drop);
+    if (!cell) return false;
+    const board = inventory.board(sheet.actor);
+    const placed = board.placed.find((p) => p.id === drop.id);
+    const to = board.mode === "complex" ? { x: cell.x, y: cell.y, rot: placed?.rot ?? 0 } : { slot: cell.y * board.cols + cell.x };
+    if (eqTab?.worn(sheet.actor, drop.id)) return eqTab.unequipTo(target, drop.id, to);
+    const res = await inventory.move(sheet.actor, drop.id, to);
+    if (!res.ok) warn(res.reason);
+    return res.ok;
   }
 
   async function menu(sheet, id, el) {
@@ -332,5 +362,5 @@ export function createInventoryTab({ inventory, equipment = null, itemUse, trans
     }
   }
 
-  return { context, wire, sort, check, canStack, dropNative, afterRender };
+  return { context, wire, sort, check, canStack, dropNative, afterRender, setFloating: (f) => { floating = f; } };
 }

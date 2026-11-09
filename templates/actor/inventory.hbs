@@ -29,44 +29,15 @@
     {{/if}}
   </div>
   {{/if}}
-  <div class="bxf-inv__body">
-    <!-- Framed like the equipment panel above it (owner 2026-11-09): title plate on the frame, Sort on its corner. -->
-    <div class="bxf-inv__frame{{#unless inv.complex}} is-simple{{/unless}}" style="width: {{inv.gridWidth}}px">
+  {{#if inv.floating}}
+  <div class="bxf-inv__docked">
     <span class="bxf-eq__title">{{localize "BUXA.Sheet.Inventory"}}</span>
-    {{#if inv.weight}}<span class="bxf-inv__weight{{#if inv.weight.over}} is-over{{/if}}">{{localize "BUXA.Inv.Weight"}} <b>{{inv.weight.text}}</b></span>{{/if}}
-    {{#if inv.editable}}<button type="button" class="bxf-inv__sort" data-action="bxfInvSort">{{localize "BUXA.Inv.Sort"}} ▾</button>{{/if}}
-    <div class="bxf-inv__grid{{#unless inv.complex}} is-simple{{/unless}}" data-bxf-grid data-mode="{{#if inv.complex}}complex{{else}}simple{{/if}}" data-cell="{{inv.cell}}"
-      style="width: {{inv.gridWidth}}px; height: {{#if inv.complex}}{{inv.gridHeight}}{{else}}{{inv.gridHeightSimple}}{{/if}}px; --cell: {{inv.cell}}px">
-      {{#each inv.slotCells}}<span class="bxf-inv__slot" style="left: {{left}}px; top: {{top}}px"></span>{{/each}}
-      <div class="bxf-inv__foot" data-bxf-foot hidden></div>
-      {{#each inv.items}}
-      <div class="bxf-inv__item{{#if cells}} is-shaped{{/if}}" data-item-id="{{id}}" data-shape="{{shape}}" data-rot="{{rot}}" data-stack="{{stackKey}}"
-        style="left: {{left}}px; top: {{top}}px; width: {{width}}px; height: {{height}}px; --c: {{color}}" aria-label="{{name}}" role="button" tabindex="0">
-        <span class="bxf-inv__clip" style="clip-path: {{clip}}">
-          {{#if cells}}{{#each cells}}<i class="bxf-inv__cellbg" style="left: {{left}}px; top: {{top}}px; border-width: {{edges}}"></i>{{/each}}{{/if}}
-          {{#if pile}}<span class="bxf-inv__pile" style="--rot: {{rot}}deg; width: {{imgW}}px; height: {{imgH}}px">{{#each pile}}<img src="{{../img}}" alt="" draggable="false" class="{{#if ../plain}}bxf-plain-icon{{/if}}" style="{{style}}">{{/each}}</span>
-          {{else}}<img src="{{img}}" alt="" draggable="false" class="{{#if plain}}bxf-plain-icon{{/if}}" style="--rot: {{rot}}deg; width: {{imgW}}px; height: {{imgH}}px; transform: {{art}}">{{/if}}
-        </span>
-        {{#if qty}}<span class="bxf-inv__qty">{{qty}}</span>{{/if}}
-      </div>
-      {{/each}}
-    </div>
-    </div>
-    {{#if inv.overflow.length}}
-    <aside class="bxf-inv__tray" data-bxf-tray style="width: {{inv.gridWidth}}px">
-      <span class="bxf-cap">{{localize "BUXA.Inv.NeedsPlace"}} · {{inv.overflow.length}}</span>
-      <div class="bxf-inv__trayrow">
-        {{#each inv.overflow}}
-        <div class="bxf-inv__item is-tray" data-item-id="{{id}}" data-shape="{{shape}}" data-rot="0" data-stack="{{stackKey}}" style="--c: {{color}}" aria-label="{{name}} · {{reason}}" role="button" tabindex="0">
-          <img src="{{img}}" alt="" draggable="false">
-          {{#if qty}}<span class="bxf-inv__qty">{{qty}}</span>{{/if}}
-        </div>
-        {{/each}}
-      </div>
-      <span class="bxf-inv__hint">{{localize "BUXA.Inv.TrayHint"}}</span>
-    </aside>
-    {{/if}}
+    <p>{{localize "BUXA.Inv.Float.Away"}}</p>
+    <button type="button" class="bxf-btn" data-inv-action="dock">{{localize "BUXA.Inv.Float.Dock"}}</button>
   </div>
+  {{else}}
+  {{> bxf-inv-grid}}
+  {{/if}}
   </div>
 </section>
 </div>

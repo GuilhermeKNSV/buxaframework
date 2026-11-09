@@ -121,6 +121,23 @@ export const SETTING_DEFINITIONS = {
     default: defaultPrefs,
     normalize: normalizePrefs
   },
+  // Pop-out inventories (owner 2026-11-09): per user, which are open, where, pinned. Kept across reloads.
+  floatingInventory: {
+    scope: "user",
+    config: false,
+    type: Object,
+    versions: [1],
+    default: () => ({ schemaVersion: 1, entries: {} }),
+    normalize(value) {
+      const entries = {};
+      const num = (v) => (Number.isFinite(v) ? Math.round(v) : undefined);
+      for (const [uuid, e] of Object.entries(value?.entries ?? {})) {
+        if (typeof uuid !== "string" || uuid.length > 200 || !e || typeof e !== "object") continue;
+        entries[uuid] = { open: e.open === true, pinned: e.pinned === true, left: num(e.left), top: num(e.top) };
+      }
+      return { value: { schemaVersion: 1, entries }, errors: [] };
+    }
+  },
   sheetUi: {
     scope: "client",
     config: false,

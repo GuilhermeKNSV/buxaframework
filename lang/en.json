@@ -777,6 +777,13 @@
         "Used": "{item} used.",
         "Dropped": "{item} dropped near {actor}.",
         "Deleted": "{item} deleted."
+      },
+      "Float": {
+        "Title": "{name} · Inventory",
+        "Away": "The inventory is in its own window.",
+        "Dock": "Bring it back",
+        "Pin": "Pin in place",
+        "Unpin": "Unpin"
       }
     },
     "Loot": {

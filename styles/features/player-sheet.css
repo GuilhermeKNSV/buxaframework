@@ -38,7 +38,8 @@
   }
   .bxf .window-content .bxf-ps__field.is-name input { font: 700 18px/1 var(--bxf-font-display); letter-spacing: 0.05em; text-transform: uppercase; }
   .bxf .bxf-ps__tabs { padding: 0 18px; }
-  .bxf .bxf-ps__panel { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 18px; }
+  /* Vertical scroll only: nothing (tips, ghosts) may push the page sideways (owner 2026-11-09). */
+  .bxf .bxf-ps__panel { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 14px 18px; }
   .bxf .bxf-ps__panel.is-active { display: flex; flex-direction: column; gap: 12px; }
 
   /* Buttons shared by rows */

@@ -98,4 +98,23 @@
   /* Items R79: a pile of copies (stack artwork) drawn in the tile's art box. */
   .bxf .bxf-inv__pile { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: var(--rot, 0deg); pointer-events: none; }
   .bxf.bxf-inv-ghost .bxf-inv__pile img, .bxf .bxf-inv__item .bxf-inv__pile img { position: absolute; translate: none; rotate: none; object-fit: contain; }
+
+  /* Pop-out inventory (owner 2026-11-09): drag the INVENTORY plate out of the sheet. */
+  .bxf .bxf-eq__title.is-grab { cursor: grab; }
+  .bxf .bxf-eq__title.is-grab:hover { filter: brightness(1.15); }
+  .bxf.bxf-inv-popghost {
+    position: fixed; left: 0; top: 0; z-index: 10000; pointer-events: none; box-sizing: border-box;
+    border: 1px dashed color-mix(in srgb, var(--bxf-accent) 60%, transparent); background: color-mix(in srgb, var(--bxf-surface-0) 55%, transparent);
+    opacity: 0.6; transition: opacity 0.12s, border-color 0.12s;
+  }
+  .bxf.bxf-inv-popghost.is-out { opacity: 1; border-style: solid; border-color: var(--bxf-accent); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6); }
+  .bxf .bxf-inv__docked { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 16px; padding: 28px 16px 18px; border: 1px dashed color-mix(in srgb, var(--bxf-accent) 45%, var(--bxf-line)); color: var(--bxf-ink-muted); }
+  .bxf .bxf-inv__docked p { margin: 0; }
+  /* The floating window sizes to the grid. */
+  .bxf.bxf-inv-float .window-content { container-type: normal; padding: 10px 14px 14px; background: var(--bxf-surface-0); }
+  .bxf .bxf-inv-float__body .bxf-inv__body { padding-top: 16px; }
+  .bxf.bxf-inv-float .window-header .bxf-pin { opacity: 0.55; rotate: 45deg; transition: rotate 0.15s, opacity 0.15s; }
+  .bxf.bxf-inv-float .window-header .bxf-pin.is-on { opacity: 1; rotate: 0deg; color: var(--bxf-accent); }
+  .bxf.bxf-inv-float.is-pinned .window-header { cursor: default; }
+  .bxf.bxf-inv-float.is-pinned .window-resize-handle { display: none; }
 }

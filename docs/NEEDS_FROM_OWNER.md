@@ -11,6 +11,9 @@
 - [ ] dnd5e's "equipped" follows: equipped items' bonuses apply, taken-off ones stop. The sheet colour follows the best equipped item.
 - [ ] A stack in a slot (e.g. 27 scrolls) shows its count and is not also in the grid.
 - [ ] Settings → Buxa → **Equipment layout** (GM): add slots from the left list, drag them (Snap on/off), click one to edit label/type/size/weapon sets/colour/background (Image Library)/hidden; right-click a slot: Colour, Copy (click where to put it), Delete; + Tab, tab size, panel art + darken; Reset to default; Cancel / **Apply layout** (open sheets redraw).
+- [ ] **Pop-out inventory**: drag the INVENTORY plate out of the sheet and let go outside it: the grid opens as its own window there; the sheet shows "The inventory is in its own window · Bring it back". In the window: move, stack, split, use, double-click equip, right-click menu, drag to the map, drag onto the sheet's equipment slots, drag from a slot into the window's grid, pick up map items into it.
+- [ ] Window: drag it around; the **pin** (header) locks it in place (no moving or resizing; click again to unpin); **✕** puts the inventory back in the sheet. F5 / closing the sheet: it comes back where it was (per user).
+- [ ] Scrolled down in the Inventory tab, move an item: the page no longer slides sideways or jumps.
 - Note: the item Configure "Equipment" section (where it can be worn, +cells, unlocks, art in slots) is M5-4, next.
 
 ## Done — M4 inventory + loot checked by owner 2026-11-09

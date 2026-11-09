@@ -41,6 +41,7 @@ let tokenBars;
 let dnd5eLink;
 let progressionRef;
 let equipmentRef;
+let floatingRef;
 let lootCanvas;
 
 Hooks.once("init", () => {
@@ -220,7 +221,7 @@ Hooks.once("init", () => {
     icon: "fa-solid fa-table-columns", type: ProgressionSettings, restricted: true
   });
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
-    openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, equipment: equipmentRef, transfers, gateway: runtime.gateway, uiState,
+    openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, equipment: equipmentRef, registry: runtime.registry, transfers, gateway: runtime.gateway, uiState,
     itemDisplay: () => runtime.registry.get("itemDisplay"),
     resourceChoices: () => (runtime.registry.get("progression").resources ?? []).map((r) => ({ id: r.id, label: r.label })),
     outside: {
@@ -252,6 +253,9 @@ Hooks.once("init", () => {
       }
     }
   });
+  floatingRef = sheets.floating;
+  // The inventory grid is shared by the sheet and the pop-out window (partial "bxf-inv-grid").
+  foundry.applications.handlebars.loadTemplates({ "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs` });
   const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);
   // Items R86: Foundry's and dnd5e's own item windows get a "Configure (Buxa)" header button for the GM.
   // Hook name per class in the chain (client/applications/api/application.mjs #callHooks): getHeaderControls<Class>(app, controls).
@@ -320,6 +324,8 @@ Hooks.once("ready", () => {
   tokenBars.start();
   dnd5eLink.start();
   lootCanvas.start();
+  // Pop-out inventories this user had open come back where they were (owner 2026-11-09).
+  floatingRef?.restore();
   createRechargeAuto({ env: globalThis, gateway: runtime.gateway, logger: runtime.logger }).start();
   // Startup check (foundation R57): only the active GM writes; characters only, in small batches.
   // ADR 0015: the two M2 world switches (frame images, dice ranges) become the starting item display defaults, once.

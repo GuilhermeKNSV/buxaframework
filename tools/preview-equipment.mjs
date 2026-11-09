@@ -17,6 +17,7 @@ const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
 const localize = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
 const format = (key, data) => localize(key).replace(/\{(\w+)\}/g, (_, k) => data[k]);
 Handlebars.registerHelper("localize", localize);
+Handlebars.registerPartial("bxf-inv-grid", readFileSync(`${root}templates/actor/inventory-grid.hbs`, "utf8"));
 const icon = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/${p}`).href;
 const eq = (types, extra = {}) => equipModelOf({ equip: { enabled: true, any: false, types }, ...extra });
 
@@ -45,7 +46,8 @@ const full = { ...emptyPlacements(), cells: { gem: { x: 0, y: 0, rot: 0 }, key: 
 const states = {
   full: { placements: full, level: 5 },
   empty: { placements: { ...emptyPlacements(), cells: { gem: { x: 0, y: 0, rot: 0 } } }, level: 5 },
-  recovery: { placements: { ...full, equip: { ...full.equip, armor: { slot: "gone-1", pos: 0 } } }, level: 5 }
+  recovery: { placements: { ...full, equip: { ...full.equip, armor: { slot: "gone-1", pos: 0 } } }, level: 5 },
+  docked: { placements: full, level: 5, floating: true }
 };
 const tpl = Handlebars.compile(readFileSync(`${root}templates/actor/inventory.hbs`, "utf8"));
 
@@ -58,6 +60,8 @@ for (const [label, width, height] of [["", 620, 940], ["-narrow", 600, 900]]) {
     const { state, board } = evaluate(ctx, s.placements);
     const inv = buildInventoryContext(board, { editable: true, localize, format });
     inv.eq = buildEquipmentContext(layout, state, items, { tab: "main", editable: true, localize, format });
+    inv.canFloat = true;
+    inv.floating = s.floating === true;
     const body = `<div class="bxf-player-sheet" style="padding:16px 20px">${tpl({ inv })}</div>`;
     const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;overflow:auto}.bxf-tab-panel{display:block}</style></head>
 <body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-player-sheet-app", title: "Aria Vel", body, width, height })}</body></html>`;
@@ -73,6 +77,25 @@ for (const [label, width, height] of [["", 620, 940], ["-narrow", 600, 900]]) {
     for (const p of problems) console.log(`   - ${p}`);
     await page.close();
   }
+}
+// The pop-out window itself: grid only, sized to it, with the pin in the header.
+{
+  const ctx = { layout, cfg, items, placements: full, level: 5 };
+  const inv = buildInventoryContext(evaluate(ctx, full).board, { editable: true, localize, format });
+  const body = Handlebars.compile(readFileSync(`${root}templates/actor/inventory-float.hbs`, "utf8"))({ inv });
+  const win = foundryWindow({ classes: "bxf bxf-player-sheet bxf-inv-float is-pinned", title: "Aria Vel · Inventory", body, width: 560, height: 360 })
+    .replace('<button type="button" class="header-control icon fa-solid fa-xmark"', '<button type="button" class="header-control icon fa-solid fa-thumbtack bxf-pin is-on" aria-label="Unpin"></button><button type="button" class="header-control icon fa-solid fa-xmark"');
+  const file = `${root}design/previews/equipment-float.html`;
+  writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b}</style></head><body class="${BODY_CLASSES}">${win}</body></html>`);
+  const page = await browser.newPage({ viewport: { width: 620, height: 420 } });
+  await page.goto(pathToFileURL(file).href);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${root}design/previews/equipment-float.png` });
+  const problems = await lintLayout(page, ".window-content");
+  failures += problems.length;
+  console.log(`float: ${problems.length ? problems.length + " problem(s)" : "ok"}`);
+  for (const p of problems) console.log(`   - ${p}`);
+  await page.close();
 }
 await browser.close();
 console.log(failures ? `Layout check: ${failures} problem(s). Browser preview with Foundry CSS, not Foundry itself.` : "Layout check passed. Browser preview with Foundry CSS, not Foundry itself.");
