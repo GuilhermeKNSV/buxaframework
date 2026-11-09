@@ -30,14 +30,15 @@ describe("sheet registration", () => {
     expect(() => registerSheet(Actor, "x", BuxaActorSheet)).toThrow(TypeError);
   });
 
-  it("registers actor and item sheets as method calls, not default", () => {
+  it("registers actor and item sheets as method calls; Buxa is the default item sheet", () => {
     registerSheets(args());
     const ids = DocumentSheetConfigStub.pending.map((p) => p.id);
     expect(ids).toEqual(["buxaframework.BuxaActorSheet", "buxaframework.BuxaItemSheet"]);
     const actor = DocumentSheetConfigStub.pending[0];
     expect(actor.documentClass).toBe(Actor);
     expect(actor.types).toEqual(ACTOR_TYPES);
-    expect(DocumentSheetConfigStub.pending.every((p) => p.makeDefault === false)).toBe(true);
+    // Actors stay on the dnd5e sheet by default; the Buxa item sheet is the default for items (items R86).
+    expect(DocumentSheetConfigStub.pending.map((p) => p.makeDefault)).toEqual([false, true]);
     expect(actor.label).toBe("BUXA.Sheet.ActorLabel");
   });
 });

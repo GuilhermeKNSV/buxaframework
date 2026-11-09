@@ -16,7 +16,8 @@
         style="left: {{left}}px; top: {{top}}px; width: {{width}}px; height: {{height}}px; --c: {{color}}" aria-label="{{name}}" role="button" tabindex="0">
         <span class="bxf-inv__clip" style="clip-path: {{clip}}">
           {{#if cells}}{{#each cells}}<i class="bxf-inv__cellbg" style="left: {{left}}px; top: {{top}}px; border-width: {{edges}}"></i>{{/each}}{{/if}}
-          <img src="{{img}}" alt="" draggable="false" style="--rot: {{rot}}deg; width: {{imgW}}px; height: {{imgH}}px; transform: {{art}}">
+          {{#if pile}}<span class="bxf-inv__pile" style="--rot: {{rot}}deg; width: {{imgW}}px; height: {{imgH}}px">{{#each pile}}<img src="{{../img}}" alt="" draggable="false" class="{{#if ../plain}}bxf-plain-icon{{/if}}" style="{{style}}">{{/each}}</span>
+          {{else}}<img src="{{img}}" alt="" draggable="false" class="{{#if plain}}bxf-plain-icon{{/if}}" style="--rot: {{rot}}deg; width: {{imgW}}px; height: {{imgH}}px; transform: {{art}}">{{/if}}
         </span>
         {{#if qty}}<span class="bxf-inv__qty">{{qty}}</span>{{/if}}
       </div>

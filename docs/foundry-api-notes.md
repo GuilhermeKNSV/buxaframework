@@ -251,3 +251,7 @@ Status: VERIFIED (client/common source).
 - Chat visibility: `ChatMessage.create(data, { messageMode })` and `Roll#toMessage(data, { messageMode })`; the user's current mode is `game.settings.get("core", "messageMode")` (client/documents/chat-message.mjs:165 applyMode, :552). The `rollMode` option is deprecated since 14.
 - dnd5e rest: `Hooks.callAll("dnd5e.restCompleted", actor, result, config)` on the resting client; `result.type` is "short" / "long" (`result.longRest = result.type === "long"`).
 - Combat: `Hooks.callAll("combatTurnChange", combat, previous, current)` on every client after the active GM's turn events (client/documents/combat.mjs:919); `current.combatantId`.
+
+## M2d-6 (verified 2026-11-09)
+- Header buttons on other modules'/systems' sheets: AppV2 calls `getHeaderControls<ClassName>(app, controls)` for every class in the inheritance chain (client/applications/api/application.mjs #callHooks); `getHeaderControlsDocumentSheetV2` reaches dnd5e and core item sheets. Entries `{ action, icon, label, onClick }`.
+- Image picking: `new foundry.applications.apps.FilePicker.implementation({ type: "image", current, callback }).browse()`.

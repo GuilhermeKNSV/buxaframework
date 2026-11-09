@@ -28,6 +28,8 @@ export function createInventory({ gateway, getConfig, docs, journal, events, log
       rarity: rules?.rarity ?? "common",
       shape: rules?.shape ?? null,
       art: rules?.art ?? null,
+      plainIcon: rules?.display?.plainIcon,
+      stackArt: rules?.stackArt ?? null,
       stackKey: rules?.stack?.key ?? null,
       maxStack: rules?.stack?.max ?? null,
       equipped: sys.equipped === true,

@@ -34,6 +34,9 @@ const written = (() => {
   // M2d-4: recharge amounts, a cost, a material, a rest, and "when used" changes.
   r.uses = { ...r.uses, recharge: { ...r.uses.recharge, button: true, buttonRestore: 1, cost: { kind: "flat", amount: 5, resource: "mp" }, rest: "long", restRestore: 0, material: { origin: "Item.crystal", restore: 2 } } };
   r.onUse = [{ id: "u1", resource: "hp", amount: "2d4" }, { id: "u2", resource: "mp", amount: "-5" }];
+  // M2d-6: stack artwork (a pile from 5, an image from 20) and the look on the map.
+  r.stackArt = [{ min: 5, layers: [{ x: -14, y: 6, size: 70, rot: -18, opacity: 100 }, { x: 12, y: 4, size: 70, rot: 14, opacity: 100 }, { x: 0, y: -10, size: 72, rot: 0, opacity: 100 }] }, { min: 20, img: "icons/svg/item-bag.svg" }];
+  r.scene = { img: "", scale: 120, rot: -10, opacity: 100, beam: { x: 0, y: 0, scale: 100 }, name: { x: 0, y: -8, scale: 110 } };
   return r;
 })();
 const resources = [{ id: "hp", label: "HP" }, { id: "mp", label: "Mana" }];
@@ -68,6 +71,11 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
   for (const group of ["overview", "function", "discovery", "charges", "visuals", "access", "shape"]) {
     await page.evaluate((g) => window.selectTab(g), group);
     await page.screenshot({ path: `${root}design/previews/config-${group}${label}.png` });
+    if (group === "visuals") {
+      await page.evaluate(() => { const p = document.querySelector('.bxf-config__panel.is-active'); if (p) p.scrollTop = p.scrollHeight; });
+      await page.screenshot({ path: `${root}design/previews/config-visuals-lower${label}.png` });
+      await page.evaluate(() => { const p = document.querySelector('.bxf-config__panel.is-active'); if (p) p.scrollTop = 0; });
+    }
     const problems = await lintLayout(page, ".window-content");
     failures += problems.length;
     console.log(`${group}${label || " (default)"}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);

@@ -1,13 +1,16 @@
 import { descriptionOf } from "../../core/items/writing.mjs";
+import { autoLayers, SCENE_DEFAULT } from "../../core/items/looks.mjs";
 
 /**
  * Buttons of the "writing the item" parts of the item configuration (items R65-R68; design m2d/Writing):
  * description pieces and decorations (add, move, remove), the line-style panel (open/close, after-reveal look).
  * Field edits go through the configuration's normal data-path handling.
  *
- * o: { scope, get() → draft, set(nextDraft), newId(), styleOpen: { get(), set(path|null) } }
+ * Also the Visuals extras (items R79-R80): stack artwork thresholds, pile layers, the map look, image picking.
+ *
+ * o: { scope, get() → draft, set(nextDraft), newId(), styleOpen: { get(), set(path|null) }, pickImage?(current) → Promise<string|null> }
  */
-export function wireWritingEditor(root, { scope, get, set, newId, styleOpen }) {
+export function wireWritingEditor(root, { scope, get, set, newId, styleOpen, pickImage = null }) {
   const move = (list, i, delta) => {
     const j = i + delta;
     if (j < 0 || j >= list.length) return list;
@@ -49,6 +52,46 @@ export function wireWritingEditor(root, { scope, get, set, newId, styleOpen }) {
         return set({ ...get(), onUse: [...(get().onUse ?? []), { id: newId(), resource: b.dataset.resource ?? "", amount: "+1" }] });
       case "removeOnUse":
         return set({ ...get(), onUse: (get().onUse ?? []).filter((_, k) => k !== i) });
+      case "addStack": {
+        const list = get().stackArt ?? [];
+        const min = Math.max(4, ...list.map((t) => t.min)) + (list.length ? 5 : 1);
+        return set({ ...get(), stackArt: [...list, { min, layers: autoLayers(4) }] });
+      }
+      case "removeStack":
+        return set({ ...get(), stackArt: (get().stackArt ?? []).filter((_, k) => k !== i) });
+      case "stackMode": {
+        const list = [...(get().stackArt ?? [])];
+        const t = list[i];
+        list[i] = b.dataset.mode === "pile" ? { min: t.min, layers: t.layers ?? autoLayers(4) } : { min: t.min, img: t.img ?? "" };
+        return set({ ...get(), stackArt: list });
+      }
+      case "stackCount": {
+        const list = [...(get().stackArt ?? [])];
+        const t = list[i];
+        const n = Math.max(2, Math.min(12, (t.layers?.length ?? 4) + Number(b.dataset.delta)));
+        const fresh = autoLayers(n);
+        list[i] = { ...t, layers: fresh.map((l, k) => t.layers?.[k] ?? l) };
+        return set({ ...get(), stackArt: list });
+      }
+      case "sceneOn":
+        return set({ ...get(), scene: get().scene ? undefined : { ...SCENE_DEFAULT, beam: { ...SCENE_DEFAULT.beam }, name: { ...SCENE_DEFAULT.name } } });
+      case "sceneReset":
+        return set({ ...get(), scene: { ...SCENE_DEFAULT, beam: { ...SCENE_DEFAULT.beam }, name: { ...SCENE_DEFAULT.name } } });
+      case "pickImage": {
+        if (!pickImage) return undefined;
+        const path = b.dataset.path;
+        const parts = path.split(".");
+        let cur = get();
+        for (const p of parts) cur = cur?.[p];
+        return pickImage(typeof cur === "string" ? cur : "").then((picked) => {
+          if (!picked) return;
+          const next = structuredClone(get());
+          let node = next;
+          for (let k = 0; k < parts.length - 1; k++) node = node[parts[k]];
+          node[parts.at(-1)] = picked;
+          set(next);
+        });
+      }
       case "openStyle":
         styleOpen.set(styleOpen.get() === b.dataset.path ? null : b.dataset.path);
         return set(get());

@@ -5,6 +5,7 @@ import { buildShapeView } from "./shape-context.mjs";
 import { itemDisplayChoices, lineDisplayChoices } from "./display-choices.mjs";
 import { buildWritingView } from "./writing-context.mjs";
 import { buildChargesExtra, pickerOptions } from "./charges-context.mjs";
+import { buildLooksView } from "./looks-context.mjs";
 import { prepareItemSheetContext } from "../sheets/item-sheet-context.mjs";
 import {
   DISCOVERY, ROLL_MODES, MODIFIER_KINDS, ACTIVATIONS, INCREASE_MODES, RANGE_DISPLAY
@@ -208,6 +209,7 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
     charges,
     chargesError: Object.keys(args.errors ?? {}).some((k) => k.startsWith("uses")),
     writing,
+    looks: buildLooksView({ draft, img, localize: args.localize, format: fmt }),
     chargesExtra: buildChargesExtra({ draft, resources, itemChoices: materialChoices, localize: L, format: (k, d) => L(k).replace(/\{(\w+)\}/g, (_, x) => d[x]) }),
     shape: buildShapeView(draft, { img, rarityColor: rarity.color, localize: L, format: (k, d) => L(k).replace(/\{(\w+)\}/g, (_, x) => d[x]) }),
     shapeError: Object.keys(args.errors ?? {}).some((k) => k.startsWith("shape") || k.startsWith("art") || k.startsWith("stack"))

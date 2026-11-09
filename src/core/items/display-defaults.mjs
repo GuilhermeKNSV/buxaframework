@@ -18,7 +18,9 @@ export const BUILTIN_ITEM = Object.freeze({
   mainDice: "first",
   rollNote: "full",
   ranges: true,
-  framedArt: false
+  framedArt: false,
+  // Items R84: remove the flat dark square behind monochrome icons on Buxa surfaces.
+  plainIcon: false
 });
 export const BUILTIN_LINE = Object.freeze({ lockedValue: "show", hiddenStyle: "placeholder", placeholder: "", condition: "auto" });
 export const BUILTIN_NEW_ITEM = Object.freeze({ rarity: "common", descriptionMode: "standard", stackSize: 99 });
@@ -32,11 +34,16 @@ export const LINE_CHOICES = Object.freeze({ lockedValue: ["show", "mask"], hidde
 export const DESCRIPTION_MODES = Object.freeze(["off", "standard", "modular"]);
 export const WEIGHT_UNITS = Object.freeze(["lb", "kg"]);
 
+/** Rarity look (decision D9, items R81): world switches for the fixed rarities. Percent values 0-200. */
+export const BUILTIN_LOOK = Object.freeze({ animated: true, nameColor: true, background: "glint", bgOpacity: 100, bgBrightness: 100, beamOpacity: {} });
+export const LOOK_BACKGROUNDS = Object.freeze(["glint", "full"]);
+
 export const defaultItemDisplay = () => ({
   schemaVersion: ITEM_DISPLAY_VERSION,
   item: { ...BUILTIN_ITEM },
   line: { ...BUILTIN_LINE },
   newItem: { ...BUILTIN_NEW_ITEM },
+  look: { ...BUILTIN_LOOK, beamOpacity: {} },
   weightUnit: "lb"
 });
 
@@ -49,6 +56,7 @@ export function normalizeItemDisplay(stored) {
     item: { ...d.item, ...(isPlainObject(s.item) ? s.item : {}) },
     line: { ...d.line, ...(isPlainObject(s.line) ? s.line : {}) },
     newItem: { ...d.newItem, ...(isPlainObject(s.newItem) ? s.newItem : {}) },
+    look: { ...d.look, ...(isPlainObject(s.look) ? s.look : {}), beamOpacity: isPlainObject(s.look?.beamOpacity) ? { ...s.look.beamOpacity } : {} },
     weightUnit: s.weightUnit ?? d.weightUnit
   };
   const errors = [];
@@ -67,6 +75,16 @@ export function normalizeItemDisplay(stored) {
   if (!DESCRIPTION_MODES.includes(v.newItem.descriptionMode)) errors.push("newItem.descriptionMode: off, standard or modular");
   if (!(Number.isInteger(v.newItem.stackSize) && v.newItem.stackSize >= 1 && v.newItem.stackSize <= 999999)) errors.push("newItem.stackSize: 1 to 999999");
   if (!WEIGHT_UNITS.includes(v.weightUnit)) errors.push("weightUnit: lb or kg");
+  const pct = (n) => Number.isInteger(n) && n >= 0 && n <= 200;
+  if (typeof v.look.animated !== "boolean") errors.push("look.animated: on or off");
+  if (typeof v.look.nameColor !== "boolean") errors.push("look.nameColor: on or off");
+  if (!LOOK_BACKGROUNDS.includes(v.look.background)) errors.push("look.background: glint or full");
+  if (!pct(v.look.bgOpacity)) errors.push("look.bgOpacity: 0 to 200 %");
+  if (!pct(v.look.bgBrightness)) errors.push("look.bgBrightness: 0 to 200 %");
+  for (const [k, n] of Object.entries(v.look.beamOpacity)) {
+    if (!RARITIES.includes(k)) errors.push(`look.beamOpacity.${k}: unknown rarity`);
+    else if (!(Number.isInteger(n) && n >= 0 && n <= 100)) errors.push(`look.beamOpacity.${k}: 0 to 100 %`);
+  }
   return { value: v, errors };
 }
 
@@ -109,3 +127,23 @@ export function seedFromLegacySwitches({ frameItemImages, showDiceRanges }) {
   if (typeof showDiceRanges === "boolean") d.item.ranges = showDiceRanges;
   return d;
 }
+
+/**
+ * Page-level CSS for the rarity look (applied once to <body>, so every open sheet follows):
+ * classes for switches and variables for background strength and brightness.
+ */
+export function lookStyle(look = BUILTIN_LOOK) {
+  const l = { ...BUILTIN_LOOK, ...(look ?? {}) };
+  const bright = l.bgBrightness - 100;
+  return {
+    classes: { "bxf-look-still": !l.animated, "bxf-look-plainname": !l.nameColor, "bxf-look-full": l.background === "full" },
+    vars: {
+      "--bxf-look-k": String(l.bgOpacity / 100),
+      "--bxf-look-light": `${Math.max(0, bright) * 0.4}%`,
+      "--bxf-look-dark": `${Math.max(0, -bright) * 0.4}%`
+    }
+  };
+}
+
+/** Beam strength for one rarity, 0-1 (world setting; 100% when not set). */
+export const beamOpacityOf = (look, rarity) => ((look?.beamOpacity?.[rarity] ?? 100) / 100);

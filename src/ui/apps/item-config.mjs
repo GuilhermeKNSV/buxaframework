@@ -174,6 +174,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       });
       wireWritingEditor(this.element, {
         scope: this.bxfScope, get: () => this.draft, set, newId: () => env.foundry.utils.randomID(),
+        pickImage: (current) => new Promise((resolve) => new env.foundry.applications.apps.FilePicker.implementation({ type: "image", current, callback: resolve }).browse()),
         styleOpen: { get: () => this.styleOpen, set: (p) => { this.styleOpen = p; } }
       });
     }

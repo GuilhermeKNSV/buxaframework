@@ -1,7 +1,8 @@
 import { ITEM_CHOICES, LINE_CHOICES, DESCRIPTION_MODES, WEIGHT_UNITS } from "../../core/items/display-defaults.mjs";
-import { RARITIES } from "../../core/rarity.mjs";
+import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
+import { LOOK_BACKGROUNDS } from "../../core/items/display-defaults.mjs";
 
-export const DISPLAY_SECTIONS = Object.freeze(["item", "line", "newItem", "units"]);
+export const DISPLAY_SECTIONS = Object.freeze(["item", "line", "newItem", "look", "units"]);
 
 /**
  * "Item display defaults" window (ADR 0015; items R87-R88, R95; design m2d/WorldDefaults). Pure.
@@ -40,6 +41,12 @@ export function prepareItemDisplayView({ draft, counts = {}, errors = [], dirty 
     descriptionModes: seg("newItem.descriptionMode", DESCRIPTION_MODES, draft.newItem.descriptionMode, "BUXA.IDS.DescMode"),
     stackSize: draft.newItem.stackSize,
     weightUnits: seg("weightUnit", WEIGHT_UNITS, draft.weightUnit, "BUXA.Config.WeightUnit"),
+    look: {
+      animated: draft.look.animated, nameColor: draft.look.nameColor,
+      backgrounds: seg("look.background", LOOK_BACKGROUNDS, draft.look.background, "BUXA.IDS.Background"),
+      bgOpacity: draft.look.bgOpacity, bgBrightness: draft.look.bgBrightness,
+      beams: RARITIES.map((id) => ({ id, label: L(`BUXA.Rarity.${id}`), color: rarityColorVar(id), value: draft.look.beamOpacity[id] ?? 100 }))
+    },
     errors,
     errorCount: errors.length,
     dirty

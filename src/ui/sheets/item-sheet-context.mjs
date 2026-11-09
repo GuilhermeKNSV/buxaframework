@@ -106,6 +106,7 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
     name: item.name,
     img: item.img,
     framedArt: Boolean(framedArt ?? view.display.framedArt),
+    plainIcon: view.display.plainIcon === true,
     rarityColor: rarityColorVar(view.rarity),
     nameColor: `var(--bxf-rarity-${view.rarity}-name)`,
     kindBadge: view.kind === "magic" ? localize("BUXA.Disc.ItemKind.magic") : view.kind === "effect" ? localize("BUXA.Disc.EffectBadge") : "",

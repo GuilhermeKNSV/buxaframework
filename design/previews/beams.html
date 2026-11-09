@@ -105,7 +105,8 @@ function createLootBeams({ env, reduced }) {
    * Build a beam for one ground item. `size` is the item's square in canvas units, `grid` one square,
    * `height` in squares. Returns a container placed with its foot at the item's resting point.
    */
-  function make({ rarity, size, grid, height }) {
+  function make({ rarity, size, grid, height, strength = 1 }) {
+    const k = Math.max(0, Math.min(1, strength)); // world rarity look: beam opacity per rarity
     const P = PIXI();
     const t = textures();
     const color = colorOf(rarity);
@@ -122,19 +123,19 @@ function createLootBeams({ env, reduced }) {
       s.blendMode = ADD();
       return s;
     };
-    const halo = column(grid * 2.6, color, 0.22);
-    const glow = column(grid * 0.75, color, 0.75);
-    const core = column(Math.max(2, grid * 0.07), 0xffffff, 0.9);
+    const halo = column(grid * 2.6, color, 0.22 * k);
+    const glow = column(grid * 0.75, color, 0.75 * k);
+    const core = column(Math.max(2, grid * 0.07), 0xffffff, 0.9 * k);
     const pool = new P.Sprite(t.pool);
     pool.anchor.set(0.5, 0.5);
     pool.width = grid * 1.7;
     pool.height = grid * 0.62;
     pool.tint = color;
-    pool.alpha = 0.85;
+    pool.alpha = 0.85 * k;
     pool.blendMode = ADD();
     beam.addChild(pool, halo, glow, core);
     beam.position.set(size / 2, size * 0.86);
-    const entry = { beam, glow, core, pool, w: pool.width, ph: pool.height, seed: Math.random() * 10 };
+    const entry = { beam, glow, core, pool, k, w: pool.width, ph: pool.height, seed: Math.random() * 10 };
     beam.on?.("destroyed", () => live.delete(entry));
     live.add(entry);
     animate();
@@ -153,9 +154,9 @@ function createLootBeams({ env, reduced }) {
       for (const e of live) {
         if (e.beam.destroyed) { live.delete(e); continue; }
         const wave = (Math.sin(((now + e.seed) / 2.4) * Math.PI * 2) + 1) / 2;
-        e.glow.alpha = 0.68 + wave * 0.12;
-        e.core.alpha = 0.85 + wave * 0.1;
-        e.pool.alpha = 0.7 + wave * 0.25;
+        e.glow.alpha = (0.68 + wave * 0.12) * e.k;
+        e.core.alpha = (0.85 + wave * 0.1) * e.k;
+        e.pool.alpha = (0.7 + wave * 0.25) * e.k;
         e.pool.width = e.w * (1 + wave * 0.12);
         e.pool.height = e.ph * (1 + wave * 0.12);
       }

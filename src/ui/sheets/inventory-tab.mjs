@@ -5,6 +5,7 @@ import { footprint, cellsFree, normalizeShape } from "../../core/inventory/geome
 import { slotFree } from "../../core/inventory/board.mjs";
 import { canStack } from "../../core/inventory/plans.mjs";
 import { materialMatches } from "../../core/items/uses.mjs";
+import { resolveRarity, rarityColorVar } from "../../core/rarity.mjs";
 import { buildInventoryContext } from "./inventory-context.mjs";
 import { makeItemDrag } from "../base/item-drag.mjs";
 import { openPopover } from "../base/popover.mjs";
@@ -17,7 +18,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Inventory tab behaviour for the player sheet (spec inventory; design m4). Keeps actor-sheet.mjs small.
  * deps: { inventory, itemUse, env, outside: { scene?, directory?, sheet? } (each (sheet, drop) → Promise<boolean>) }
  */
-export function createInventoryTab({ inventory, itemUse, transfers, env, outside = {}, ghost = null, gateway = null, itemContextFor = null }) {
+export function createInventoryTab({ inventory, itemUse, transfers, env, outside = {}, ghost = null, gateway = null, itemContextFor = null, plainDefault = () => false }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const render = (path, data) => env.foundry.applications.handlebars.renderTemplate(`${T}/${path}.hbs`, data);
@@ -25,7 +26,7 @@ export function createInventoryTab({ inventory, itemUse, transfers, env, outside
   const warnItem = (reason) => reason && notices.warn(L(`BUXA.Item.Why.${reason}`));
 
   function context(actor) {
-    return buildInventoryContext(inventory.board(actor), { editable: actor.isOwner, localize: L, format: F });
+    return buildInventoryContext(inventory.board(actor), { editable: actor.isOwner, localize: L, format: F, plainDefault: plainDefault() });
   }
 
   /** The same verdict the drop uses (R7): legal footprint, or swap in Simple mode. */
@@ -282,5 +283,34 @@ export function createInventoryTab({ inventory, itemUse, transfers, env, outside
     return land(await tileOf(sheet, res.id) ?? cellRect());
   }
 
-  return { context, wire, sort, check, canStack, dropNative };
+  /**
+   * After every sheet render:
+   * - the sheet takes the colour of the highest-rarity equipped item (decision D8; the level badge stays gold);
+   * - items that just arrived pop on their tile (items R83; not on the first render, none with reduced motion).
+   */
+  function afterRender(sheet) {
+    const actor = sheet.actor;
+    let best = null;
+    for (const item of actor.items.contents) {
+      if (item._source.system?.equipped !== true) continue;
+      const r = resolveRarity(readItemRules(item._source.flags?.[MODULE_ID]?.item)?.rarity ?? "common");
+      if (!best || r.rank > best.rank) best = r;
+    }
+    if (best && best.rank > 1) sheet.element.style.setProperty("--bxf-theme", rarityColorVar(best.id));
+    else sheet.element.style.removeProperty("--bxf-theme");
+    const ids = new Set(actor.items.contents.map((i) => i.id));
+    const seen = sheet.bxfSeenItems;
+    sheet.bxfSeenItems = ids;
+    if (!seen) return;
+    for (const id of ids) {
+      if (seen.has(id)) continue;
+      const tile = sheet.element.querySelector(`.bxf-inv__item[data-item-id="${id}"]`);
+      if (!tile) continue;
+      tile.classList.remove("is-arrived");
+      void tile.offsetWidth;
+      tile.classList.add("is-arrived");
+    }
+  }
+
+  return { context, wire, sort, check, canStack, dropNative, afterRender };
 }

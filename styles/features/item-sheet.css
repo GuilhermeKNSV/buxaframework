@@ -9,16 +9,18 @@
     min-height: 100%;
     box-sizing: border-box;
     color: var(--bxf-text-body);
+    /* Rarity look (world, items R81): strength (--bxf-look-k) and brightness (--bxf-look-light/-dark) of the ground. */
+    --lk-surface: color-mix(in srgb, color-mix(in srgb, var(--bxf-surface-1), white var(--bxf-look-light, 0%)), black var(--bxf-look-dark, 0%));
     background: linear-gradient(180deg,
-      color-mix(in srgb, var(--c) 26%, var(--bxf-surface-1)) 0%,
-      color-mix(in srgb, var(--c) 11%, var(--bxf-surface-1)) 30%,
-      var(--bxf-surface-1) 62%,
+      color-mix(in srgb, var(--c) calc(26% * var(--bxf-look-k, 1)), var(--lk-surface)) 0%,
+      color-mix(in srgb, var(--c) calc(11% * var(--bxf-look-k, 1)), var(--lk-surface)) 30%,
+      var(--lk-surface) 62%,
       var(--bxf-surface-0) 100%);
     border: 1px solid color-mix(in srgb, var(--c) 60%, var(--bxf-line-strong));
   }
   /* tint strength (per item option): how strongly the rarity colors the sheet ground */
-  .bxf .bxf-card--tint-subtle { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 13%, var(--bxf-surface-1)) 0%, color-mix(in srgb, var(--c) 5%, var(--bxf-surface-1)) 30%, var(--bxf-surface-1) 62%, var(--bxf-surface-0) 100%); }
-  .bxf .bxf-card--tint-strong { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 42%, var(--bxf-surface-1)) 0%, color-mix(in srgb, var(--c) 20%, var(--bxf-surface-1)) 35%, color-mix(in srgb, var(--c) 6%, var(--bxf-surface-1)) 65%, var(--bxf-surface-0) 100%); }
+  .bxf .bxf-card--tint-subtle { background: linear-gradient(180deg, color-mix(in srgb, var(--c) calc(13% * var(--bxf-look-k, 1)), var(--lk-surface)) 0%, color-mix(in srgb, var(--c) calc(5% * var(--bxf-look-k, 1)), var(--lk-surface)) 30%, var(--lk-surface) 62%, var(--bxf-surface-0) 100%); }
+  .bxf .bxf-card--tint-strong { background: linear-gradient(180deg, color-mix(in srgb, var(--c) calc(42% * var(--bxf-look-k, 1)), var(--lk-surface)) 0%, color-mix(in srgb, var(--c) calc(20% * var(--bxf-look-k, 1)), var(--lk-surface)) 35%, color-mix(in srgb, var(--c) calc(6% * var(--bxf-look-k, 1)), var(--lk-surface)) 65%, var(--bxf-surface-0) 100%); }
   /* effects stay behind content: a faint shadow keeps every line readable over any tier's effect */
   .bxf .bxf-card__body { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
   .bxf .bxf-card__body { position: relative; z-index: 2; padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -190,4 +192,12 @@
   .bxf .bxf-whenused__lbl { flex-basis: 100%; font: 600 11px/1.2 var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bxf-ink-faint); }
   .bxf .bxf-whenused b.is-up { color: var(--bxf-valid); }
   .bxf .bxf-whenused b.is-down { color: var(--bxf-penalty); }
+  /* Rarity look switches (world, decision D9): applied as classes on <body>. */
+  .bxf-look-full .bxf .bxf-card, .bxf-look-full .bxf .bxf-card[class*="bxf-card--tint-"] { background: color-mix(in srgb, var(--c) calc(14% * var(--bxf-look-k, 1)), var(--lk-surface)); }
+  /* Name colour: templates set --n0; the world switch can replace it (inline values cannot be overridden otherwise). */
+  .bxf .bxf-card, .bxf .bxf-itip__body { --n: var(--n0); }
+  .bxf-look-plainname .bxf .bxf-card, .bxf-look-plainname .bxf .bxf-itip__body { --n: var(--bxf-text-strong); }
+  .bxf-look-still .bxf .bxf-card .bxf-fx, .bxf-look-still .bxf .bxf-card .bxf-fx::before, .bxf-look-still .bxf .bxf-card .bxf-fx::after { animation: none; }
+  /* Items R84: a monochrome icon on a flat dark square — the square disappears on dark Buxa surfaces. */
+  .bxf img.bxf-plain-icon { mix-blend-mode: screen; }
 }

@@ -33,6 +33,7 @@ export function itemDisplayChoices({ draft, world = defaultItemDisplay(), locali
     weight: tri("weight"),
     actorLevelOnRequirement: tri("actorLevelOnRequirement"),
     framedArt: tri("framedArt"),
+    plainIcon: tri("plainIcon"),
     tint: pick("tint", "BUXA.Config.Tint"),
     rollNote: pick("rollNote", "BUXA.Config.RollNote"),
     mainDice,

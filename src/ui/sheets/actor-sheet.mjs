@@ -73,6 +73,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
     async _onRender(context, options) {
       await super._onRender(context, options);
       this.#pulse(context);
+      invTab?.afterRender(this);
     }
 
     /** Changed numbers roll like an odometer and their tile flashes gold once (owner choice "roll + flash", R70). */

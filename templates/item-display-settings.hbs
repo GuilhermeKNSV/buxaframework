@@ -59,6 +59,28 @@
       </div>
     </section>
 
+    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ids" data-bxf-tab="look">
+      <div><h2>{{localize "BUXA.IDS.Section.look"}}</h2><p class="bxf-pset__hint">{{localize "BUXA.IDS.LookHint"}}</p></div>
+      <div class="bxf-card2">
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.IDS.Animated"}}</div><div class="bxf-config__desc">{{localize "BUXA.IDS.AnimatedHint"}}</div></div>
+          <label class="bxf-switch"><input type="checkbox" data-path="look.animated" data-type="bool" {{#if look.animated}}checked{{/if}} aria-label="{{localize "BUXA.IDS.Animated"}}"><span></span></label></div>
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.IDS.NameColor"}}</div></div>
+          <label class="bxf-switch"><input type="checkbox" data-path="look.nameColor" data-type="bool" {{#if look.nameColor}}checked{{/if}} aria-label="{{localize "BUXA.IDS.NameColor"}}"><span></span></label></div>
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.IDS.BackgroundStyle"}}</div><div class="bxf-config__desc">{{localize "BUXA.IDS.BackgroundHint"}}</div></div>
+          <div class="bxf-seg bxf-seg--sm">{{#each look.backgrounds}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-ids-path="{{path}}" data-ids-value="{{value}}">{{label}}</button>{{/each}}</div></div>
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.IDS.BgStrength"}}</div></div>
+          <input type="number" min="0" max="200" class="bxf-ids__num" data-path="look.bgOpacity" data-type="int" value="{{look.bgOpacity}}" aria-label="{{localize "BUXA.IDS.BgStrength"}}"><span class="bxf-ids__unit">%</span></div>
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.IDS.BgBrightness"}}</div></div>
+          <input type="number" min="0" max="200" class="bxf-ids__num" data-path="look.bgBrightness" data-type="int" value="{{look.bgBrightness}}" aria-label="{{localize "BUXA.IDS.BgBrightness"}}"><span class="bxf-ids__unit">%</span></div>
+      </div>
+      <div class="bxf-card2">
+        <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.IDS.BeamOpacity"}}</div><div class="bxf-config__desc">{{localize "BUXA.IDS.BeamOpacityHint"}}</div></div></div>
+        <div class="bxf-ids__beams">
+          {{#each look.beams}}<label class="bxf-ids__beam"><span class="bxf-swatch" style="background: {{color}}"></span><span class="bxf-ids__beamname">{{label}}</span><input type="number" min="0" max="100" class="bxf-ids__num" data-path="look.beamOpacity.{{id}}" data-type="int" value="{{value}}" aria-label="{{label}}"><span class="bxf-ids__unit">%</span></label>{{/each}}
+        </div>
+      </div>
+    </section>
+
     <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ids" data-bxf-tab="units">
       <div><h2>{{localize "BUXA.IDS.Section.units"}}</h2></div>
       <div class="bxf-card2">

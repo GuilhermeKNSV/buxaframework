@@ -130,3 +130,12 @@
 - [ ] Right-click an item: entries that do not apply right now are greyed and say why (no charges, already full, open a scene first). Use / Recharge / Drop / Delete each report what happened.
 - [ ] Attribute breakdown: item rows show the line's own label or a PASSIVE tag; a "Proficiencies using it" group lists proficiencies that add this modifier. Resource name → breakdown: base max, each item raising it, current.
 
+## M2d-6 — Visual extras (check in Foundry)
+- [ ] Item display defaults → **Rarity look**: animated effects off (Legendary+ stop moving), names in rarity colour off, background Glint / Full, strength and brightness %, beam opacity per rarity (beams on the map follow). Open sheets change at once.
+- [ ] Configure an item → Visuals → **Plain icon** (World default / On / Off): a monochrome icon on a dark square loses the square on the sheet and its inventory tile.
+- [ ] Visuals → **Stack artwork**: "Add a quantity"; Image (Browse…) or Pile of copies (− / + copies, numbers per layer). Give a stack that quantity: its inventory tile and its map item show the art.
+- [ ] Visuals → **On the map**: own image, size, turn, opacity, beam and name offsets/size, Reset. Drop it on the map and hold right-click.
+- [ ] Equip a Rare-or-better item: the character sheet's header glow, portrait ring and tab underline take its rarity colour (level badge stays gold).
+- [ ] A new item arriving in an inventory pops on its tile (none with reduced motion).
+- [ ] New items open in the Buxa item sheet by default. A dnd5e item sheet (switch an item's sheet) shows a **Configure (Buxa)** header button for the GM.
+

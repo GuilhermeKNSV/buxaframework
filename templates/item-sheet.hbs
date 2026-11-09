@@ -1,4 +1,4 @@
-<article class="bxf-card bxf-card--{{view.rarity}} {{tintClass}}" style="--c: {{rarityColor}}; --n: {{nameColor}}">
+<article class="bxf-card bxf-card--{{view.rarity}} {{tintClass}}" style="--c: {{rarityColor}}; --n0: {{nameColor}}">
   <div class="bxf-fx bxf-fx--scratch"></div><div class="bxf-fx bxf-fx--growth"></div><div class="bxf-fx bxf-fx--smoke"></div>
   <div class="bxf-fx bxf-fx--beam"></div><div class="bxf-fx bxf-fx--rayswrap"><div class="bxf-fx--rays"></div></div><div class="bxf-fx bxf-fx--rune"></div>
   {{#if fx.mythical}}
@@ -21,7 +21,7 @@
     <header class="bxf-card__head">
       <h2 class="bxf-card__name">{{name}}</h2>
       <div class="bxf-card__kind">{{kindText}}{{#if kindBadge}} <span class="bxf-card__badge">✦ {{kindBadge}}</span>{{/if}}</div>
-      <div class="bxf-card__art{{#if framedArt}} is-framed{{/if}}"><img src="{{img}}" alt=""></div>
+      <div class="bxf-card__art{{#if framedArt}} is-framed{{/if}}"><img src="{{img}}" alt="" class="{{#if plainIcon}}bxf-plain-icon{{/if}}"></div>
     </header>
     <div class="bxf-rule"></div>
 

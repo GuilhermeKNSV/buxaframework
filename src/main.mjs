@@ -1,5 +1,7 @@
 // Wiring only: hooks → registration → services. No logic here (ADR 0004).
 import { MODULE_ID } from "./data/module.mjs";
+import { applyLook } from "./ui/base/look.mjs";
+import { beamOpacityOf } from "./core/items/display-defaults.mjs";
 import { createRechargeAuto } from "./integrations/recharge-auto.mjs";
 import { useCardHtml } from "./ui/chat/use-card.mjs";
 import { rotateActiveDrag } from "./ui/base/item-drag.mjs";
@@ -162,6 +164,7 @@ Hooks.once("init", () => {
   transfers.register();
   lootCanvas = createLootCanvas({
     env: globalThis, loot, inventory, getRules: () => runtime.registry.get("lootRules"), logger: runtime.logger,
+    beamStrength: (rarity) => beamOpacityOf(runtime.registry.get("itemDisplay").look, rarity),
     notify: notices.notify,
     pickupNotice: notices.pickup
   });
@@ -217,6 +220,14 @@ Hooks.once("init", () => {
     }
   });
   const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);
+  // Items R86: Foundry's and dnd5e's own item windows get a "Configure (Buxa)" header button for the GM.
+  // Hook name per class in the chain (client/applications/api/application.mjs #callHooks): getHeaderControls<Class>(app, controls).
+  Hooks.on("getHeaderControlsDocumentSheetV2", (app, controls) => {
+    const doc = app.document;
+    if (!game.user.isGM || doc?.documentName !== "Item" || app instanceof sheets.ItemSheet) return;
+    if (controls.some((c) => c.action === "bxfConfigure")) return;
+    controls.unshift({ action: "bxfConfigure", icon: "fa-solid fa-sliders", label: "BUXA.Config.ConfigureBuxa", onClick: () => ItemConfig.open(doc) });
+  });
   registerSheets({
     DocumentSheetConfig: foundry.applications.apps.DocumentSheetConfig,
     Actor: CONFIG.Actor.documentClass,
@@ -258,6 +269,9 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", () => {
+  // Rarity look (world): applied to the page now and whenever the GM saves it.
+  applyLook(document, runtime.registry.get("itemDisplay").look);
+  Hooks.on("updateSetting", (setting) => { if (setting.key === `${MODULE_ID}.itemDisplay`) applyLook(document, runtime.registry.get("itemDisplay").look); });
   notices.install(globalThis, {
     seconds: () => game.settings.get("buxaframework", "noticeSeconds"),
     // Top centre of the token that got the item: the given one, else a controlled one, else any on this scene.

@@ -7,7 +7,7 @@
   <aside class="bxf-pset__side">
     <span class="bxf-pset__cap">World</span>
     <nav class="bxf-pset__nav" data-bxf-tab-group="ids" role="tablist" aria-orientation="vertical">
-      <button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="item">Item sheet</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="line">Bonus &amp; effect lines</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="newItem">New items</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="units">Units</button>
+      <button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="item">Item sheet</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="line">Bonus &amp; effect lines</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="newItem">New items</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="look">Rarity look</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="units">Units</button>
     </nav>
   </aside>
   <main class="bxf-pset__main">
@@ -24,7 +24,7 @@
         </div>
         <div class="bxf-trow">
           <div class="bxf-trow__text"><div class="bxf-trow__title">Flavor quote</div><div class="bxf-config__desc">The italic line at the bottom</div></div>
-          <span class="bxf-ids__differ">2 item(s) differ</span>
+          <span class="bxf-ids__differ">2 items differ</span>
           <label class="bxf-switch"><input type="checkbox" data-path="item.flavor" data-type="bool" checked aria-label="Flavor quote"><span></span></label>
           
         </div>
@@ -42,7 +42,7 @@
         </div>
         <div class="bxf-trow">
           <div class="bxf-trow__text"><div class="bxf-trow__title">Rarity tint</div><div class="bxf-config__desc">How strongly the sheet takes the rarity colour.</div></div>
-          <span class="bxf-ids__differ">1 item(s) differ</span>
+          <span class="bxf-ids__differ">1 item differs</span>
           <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-ids-path="item.tint" data-ids-value="subtle">Subtle</button><button type="button" class="bxf-seg__opt is-on" data-ids-path="item.tint" data-ids-value="normal">Normal</button><button type="button" class="bxf-seg__opt" data-ids-path="item.tint" data-ids-value="strong">Strong</button></div>
         </div>
         <div class="bxf-trow">
@@ -57,7 +57,7 @@
         </div>
         <div class="bxf-trow">
           <div class="bxf-trow__text"><div class="bxf-trow__title">Dice ranges</div><div class="bxf-config__desc">“[5–15]” after a dice line. On by default (the legacy module had it off).</div></div>
-          <span class="bxf-ids__differ">4 line(s) differ</span>
+          <span class="bxf-ids__differ">4 lines differ</span>
           <label class="bxf-switch"><input type="checkbox" data-path="item.ranges" data-type="bool" checked aria-label="Dice ranges"><span></span></label>
           
         </div>
@@ -76,7 +76,7 @@
       <div class="bxf-card2">
         <div class="bxf-trow">
           <div class="bxf-trow__text"><div class="bxf-trow__title">Locked value</div><div class="bxf-config__desc">Locked lines: show the value, or “?” for players.</div></div>
-          <span class="bxf-ids__differ">3 line(s) differ</span>
+          <span class="bxf-ids__differ">3 lines differ</span>
           <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-ids-path="line.lockedValue" data-ids-value="show">Show value</button><button type="button" class="bxf-seg__opt" data-ids-path="line.lockedValue" data-ids-value="mask">Mask as ?</button></div>
         </div>
         <div class="bxf-trow">
@@ -107,6 +107,28 @@
           <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-ids-path="newItem.descriptionMode" data-ids-value="off">Off</button><button type="button" class="bxf-seg__opt is-on" data-ids-path="newItem.descriptionMode" data-ids-value="standard">Standard</button><button type="button" class="bxf-seg__opt" data-ids-path="newItem.descriptionMode" data-ids-value="modular">Modular</button></div></div>
         <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Stack size</div><div class="bxf-config__desc">The max per stack when an item is made stackable (1–999,999).</div></div>
           <input type="number" min="1" max="999999" class="bxf-ids__num" data-path="newItem.stackSize" data-type="int" value="99" aria-label="Stack size"></div>
+      </div>
+    </section>
+
+    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ids" data-bxf-tab="look">
+      <div><h2>Rarity look</h2><p class="bxf-pset__hint">How the fixed rarities look everywhere: sheets, tooltips, tiles and beams.</p></div>
+      <div class="bxf-card2">
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Animated rarity effects</div><div class="bxf-config__desc">Legendary and higher move (comet, pearl, rays…). Off: they stay still. Reduced motion always stills them.</div></div>
+          <label class="bxf-switch"><input type="checkbox" data-path="look.animated" data-type="bool" checked aria-label="Animated rarity effects"><span></span></label></div>
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Item names in rarity colour</div></div>
+          <label class="bxf-switch"><input type="checkbox" data-path="look.nameColor" data-type="bool" checked aria-label="Item names in rarity colour"><span></span></label></div>
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Background style</div><div class="bxf-config__desc">Glint: the rarity fades down the sheet. Full: an even tint.</div></div>
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-ids-path="look.background" data-ids-value="glint">Glint</button><button type="button" class="bxf-seg__opt" data-ids-path="look.background" data-ids-value="full">Full</button></div></div>
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Background strength</div></div>
+          <input type="number" min="0" max="200" class="bxf-ids__num" data-path="look.bgOpacity" data-type="int" value="100" aria-label="Background strength"><span class="bxf-ids__unit">%</span></div>
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Background brightness</div></div>
+          <input type="number" min="0" max="200" class="bxf-ids__num" data-path="look.bgBrightness" data-type="int" value="100" aria-label="Background brightness"><span class="bxf-ids__unit">%</span></div>
+      </div>
+      <div class="bxf-card2">
+        <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">Beam opacity per rarity</div><div class="bxf-config__desc">How strong each rarity&#x27;s loot beam is on the map (0 &#x3D; no beam).</div></div></div>
+        <div class="bxf-ids__beams">
+          <label class="bxf-ids__beam"><span class="bxf-swatch" style="background: var(--bxf-rarity-junk)"></span><span class="bxf-ids__beamname">Junk</span><input type="number" min="0" max="100" class="bxf-ids__num" data-path="look.beamOpacity.junk" data-type="int" value="100" aria-label="Junk"><span class="bxf-ids__unit">%</span></label><label class="bxf-ids__beam"><span class="bxf-swatch" style="background: var(--bxf-rarity-common)"></span><span class="bxf-ids__beamname">Common</span><input type="number" min="0" max="100" class="bxf-ids__num" data-path="look.beamOpacity.common" data-type="int" value="100" aria-label="Common"><span class="bxf-ids__unit">%</span></label><label class="bxf-ids__beam"><span class="bxf-swatch" style="background: var(--bxf-rarity-uncommon)"></span><span class="bxf-ids__beamname">Uncommon</span><input type="number" min="0" max="100" class="bxf-ids__num" data-path="look.beamOpacity.uncommon" data-type="int" value="100" aria-label="Uncommon"><span class="bxf-ids__unit">%</span></label><label class="bxf-ids__beam"><span class="bxf-swatch" style="background: var(--bxf-rarity-rare)"></span><span class="bxf-ids__beamname">Rare</span><input type="number" min="0" max="100" class="bxf-ids__num" data-path="look.beamOpacity.rare" data-type="int" value="100" aria-label="Rare"><span class="bxf-ids__unit">%</span></label><label class="bxf-ids__beam"><span class="bxf-swatch" style="background: var(--bxf-rarity-epic)"></span><span class="bxf-ids__beamname">Epic</span><input type="number" min="0" max="100" class="bxf-ids__num" data-path="look.beamOpacity.epic" data-type="int" value="100" aria-label="Epic"><span class="bxf-ids__unit">%</span></label><label class="bxf-ids__beam"><span class="bxf-swatch" style="background: var(--bxf-rarity-legendary)"></span><span class="bxf-ids__beamname">Legendary</span><input type="number" min="0" max="100" class="bxf-ids__num" data-path="look.beamOpacity.legendary" data-type="int" value="100" aria-label="Legendary"><span class="bxf-ids__unit">%</span></label><label class="bxf-ids__beam"><span class="bxf-swatch" style="background: var(--bxf-rarity-mythical)"></span><span class="bxf-ids__beamname">Mythical</span><input type="number" min="0" max="100" class="bxf-ids__num" data-path="look.beamOpacity.mythical" data-type="int" value="100" aria-label="Mythical"><span class="bxf-ids__unit">%</span></label><label class="bxf-ids__beam"><span class="bxf-swatch" style="background: var(--bxf-rarity-relic)"></span><span class="bxf-ids__beamname">Relic</span><input type="number" min="0" max="100" class="bxf-ids__num" data-path="look.beamOpacity.relic" data-type="int" value="100" aria-label="Relic"><span class="bxf-ids__unit">%</span></label><label class="bxf-ids__beam"><span class="bxf-swatch" style="background: var(--bxf-rarity-masterwork)"></span><span class="bxf-ids__beamname">Masterwork</span><input type="number" min="0" max="100" class="bxf-ids__num" data-path="look.beamOpacity.masterwork" data-type="int" value="100" aria-label="Masterwork"><span class="bxf-ids__unit">%</span></label><label class="bxf-ids__beam"><span class="bxf-swatch" style="background: var(--bxf-rarity-secret-edge)"></span><span class="bxf-ids__beamname">Secret</span><input type="number" min="0" max="100" class="bxf-ids__num" data-path="look.beamOpacity.secret" data-type="int" value="100" aria-label="Secret"><span class="bxf-ids__unit">%</span></label><label class="bxf-ids__beam"><span class="bxf-swatch" style="background: var(--bxf-rarity-divine)"></span><span class="bxf-ids__beamname">Divine</span><input type="number" min="0" max="100" class="bxf-ids__num" data-path="look.beamOpacity.divine" data-type="int" value="100" aria-label="Divine"><span class="bxf-ids__unit">%</span></label><label class="bxf-ids__beam"><span class="bxf-swatch" style="background: var(--bxf-rarity-special)"></span><span class="bxf-ids__beamname">Special</span><input type="number" min="0" max="100" class="bxf-ids__num" data-path="look.beamOpacity.special" data-type="int" value="100" aria-label="Special"><span class="bxf-ids__unit">%</span></label>
+        </div>
       </div>
     </section>
 

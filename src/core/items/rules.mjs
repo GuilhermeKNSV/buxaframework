@@ -4,6 +4,7 @@ import { TYPE_LABEL_MAX, validateLineStyle, validateDescription, validateDecorat
 import { isPlainObject } from "../deep.mjs";
 import { validateShape } from "../inventory/geometry.mjs";
 import { ON_USE_AMOUNT } from "./uses.mjs";
+import { validateStackArt, validateSceneLook } from "./looks.mjs";
 
 /**
  * Item rules record (flags.buxaframework.item), schema version 1. Pure.
@@ -83,6 +84,9 @@ export function validateItemRules(rules) {
   if (rules.kind !== undefined && !["item", "magic", "effect"].includes(rules.kind)) err("kind", "item, magic or effect");
   validateDescription(rules.description, err);
   validateDecorations(rules.decorations, err);
+  // Visual extras (items R79-R80): stack artwork by quantity, the look on the map.
+  validateStackArt(rules.stackArt, err);
+  validateSceneLook(rules.scene, err);
   if (!isText(rules.flavor, LIMITS.text)) err("flavor", `text up to ${LIMITS.text} characters`);
   if (rules.requirement !== null) {
     if (!isPlainObject(rules.requirement) || !isInt(rules.requirement.level) || rules.requirement.level < 1) {

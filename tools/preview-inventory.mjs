@@ -21,7 +21,7 @@ const items = [
   { id: "pot", name: "Healing Potion", img: icon("consumables/potions/bottle-round-corked-red.webp"), quantity: 3, rarity: "uncommon", stackKey: "pot1", maxStack: 10 },
   { id: "gem", name: "Sunstone", img: icon("commodities/gems/gem-amber-insect-orange.webp"), quantity: 1, rarity: "legendary" },
   { id: "bow", name: "Hunting Bow", img: icon("weapons/bows/longbow-recurve.webp"), quantity: 1, rarity: "common", shape: [[0, 0], [0, 1], [0, 2], [1, 2]] },
-  { id: "arrows", name: "Arrows", img: icon("weapons/ammunition/arrow-broadhead-glowing-orange.webp"), quantity: 24, rarity: "common", stackKey: "arr1", maxStack: 50 },
+  { id: "arrows", name: "Arrows", img: icon("weapons/ammunition/arrow-broadhead-glowing-orange.webp"), quantity: 24, rarity: "common", stackKey: "arr1", maxStack: 50, stackArt: [{ min: 10, layers: [{ x: -16, y: 8, size: 66, rot: -20, opacity: 100 }, { x: 14, y: 6, size: 66, rot: 16, opacity: 100 }, { x: 0, y: -10, size: 70, rot: 0, opacity: 100 }] }] },
   { id: "ring", name: "Ring of Mist", img: icon("equipment/finger/ring-ball-gold.webp"), quantity: 1, rarity: "rare" },
   { id: "lute", name: "Lute of Echoes", img: icon("tools/instruments/lute-gold-brown.webp"), quantity: 1, rarity: "legendary", shape: [[0, 0], [1, 0], [2, 0], [1, 1]] },
   { id: "zig", name: "Coiled Chain", img: icon("weapons/swords/sword-guard-blue.webp"), quantity: 1, rarity: "uncommon", shape: [[1, 0], [2, 0], [0, 1], [1, 1]] },

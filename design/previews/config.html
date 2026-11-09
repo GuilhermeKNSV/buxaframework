@@ -359,9 +359,65 @@
         <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Weight</div><div class="bxf-config__desc">In the footer</div></div><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="display.weight" data-seg-value="__default" data-seg-type="bool">World default (On)</button><button type="button" class="bxf-seg__opt" data-seg-path="display.weight" data-seg-value="true" data-seg-type="bool">On</button><button type="button" class="bxf-seg__opt" data-seg-path="display.weight" data-seg-value="false" data-seg-type="bool">Off</button></div></div>
         <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Actor level when a requirement is not met</div><div class="bxf-config__desc">&quot;Requires Level 14 · you are 9&quot;</div></div><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="display.actorLevelOnRequirement" data-seg-value="__default" data-seg-type="bool">World default (On)</button><button type="button" class="bxf-seg__opt" data-seg-path="display.actorLevelOnRequirement" data-seg-value="true" data-seg-type="bool">On</button><button type="button" class="bxf-seg__opt" data-seg-path="display.actorLevelOnRequirement" data-seg-value="false" data-seg-type="bool">Off</button></div></div>
         <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Frame the image</div><div class="bxf-config__desc">A framed square instead of free art with a glow.</div></div><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="display.framedArt" data-seg-value="__default" data-seg-type="bool">World default (Off)</button><button type="button" class="bxf-seg__opt" data-seg-path="display.framedArt" data-seg-value="true" data-seg-type="bool">On</button><button type="button" class="bxf-seg__opt" data-seg-path="display.framedArt" data-seg-value="false" data-seg-type="bool">Off</button></div></div>
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Plain icon</div><div class="bxf-config__desc">Removes the flat dark square behind a monochrome icon on Buxa sheets, tiles and tooltips.</div></div><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="display.plainIcon" data-seg-value="__default" data-seg-type="bool">World default (Off)</button><button type="button" class="bxf-seg__opt" data-seg-path="display.plainIcon" data-seg-value="true" data-seg-type="bool">On</button><button type="button" class="bxf-seg__opt" data-seg-path="display.plainIcon" data-seg-value="false" data-seg-type="bool">Off</button></div></div>
       </div>
       <p class="bxf-config__desc">Weight is shown in lb — the unit is set for the whole world in Item display defaults.</p>
-      <p class="bxf-config__desc">Shape and artwork framing come with the inventory milestone.</p>
+      <div class="bxf-card2">
+        <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">Stack artwork</div><div class="bxf-config__desc">From a quantity on, the stack shows another image, or a pile of copies.</div></div></div>
+        <div class="bxf-looks__stack">
+          <div class="bxf-looks__row">
+            <span class="bxf-chip">×5+</span>
+            <label class="bxf-field bxf-looks__num"><span>From</span><input type="text" inputmode="numeric" class="bxf-num" data-path="stackArt.0.min" data-type="int" value="5" aria-label="From"></label>
+            <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-wr="stackMode" data-i="0" data-mode="image">Image</button><button type="button" class="bxf-seg__opt is-on" data-wr="stackMode" data-i="0" data-mode="pile">Pile of copies</button></div>
+            <button type="button" class="bxf-ibtn bxf-looks__del" data-wr="removeStack" data-i="0" aria-label="Remove">✕</button>
+          </div>
+          <div class="bxf-looks__body">
+            <div class="bxf-looks__preview"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp" alt="" style="left: calc(50% + -14%); top: calc(50% + 6%); width: 70%; height: 70%; transform: translate(-50%, -50%) rotate(-18deg); opacity: 1"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp" alt="" style="left: calc(50% + 12%); top: calc(50% + 4%); width: 70%; height: 70%; transform: translate(-50%, -50%) rotate(14deg); opacity: 1"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp" alt="" style="left: calc(50% + 0%); top: calc(50% + -10%); width: 72%; height: 72%; transform: translate(-50%, -50%) rotate(0deg); opacity: 1"></div>
+            <div class="bxf-looks__edit">
+              <div class="bxf-looks__row"><span class="bxf-config__desc">Copies</span><div class="bxf-stepper"><button type="button" data-wr="stackCount" data-i="0" data-delta="-1" aria-label="−">−</button><span class="bxf-stepper__val">3</span><button type="button" data-wr="stackCount" data-i="0" data-delta="1" aria-label="+">+</button></div></div>
+              <div class="bxf-looks__layers">
+                <span></span><span class="bxf-looks__lbl">X</span><span class="bxf-looks__lbl">Y</span><span class="bxf-looks__lbl">Size %</span><span class="bxf-looks__lbl">Turn °</span><span class="bxf-looks__lbl">Opacity %</span>
+                <span class="bxf-looks__lbl">1</span><input type="text" inputmode="numeric" class="bxf-num" data-path="stackArt.0.layers.0.x" data-type="int" value="-14" aria-label="X 1"><input type="text" inputmode="numeric" class="bxf-num" data-path="stackArt.0.layers.0.y" data-type="int" value="6" aria-label="Y 1"><input type="text" inputmode="numeric" class="bxf-num" data-path="stackArt.0.layers.0.size" data-type="int" value="70" aria-label="size 1"><input type="text" inputmode="numeric" class="bxf-num" data-path="stackArt.0.layers.0.rot" data-type="int" value="-18" aria-label="turn 1"><input type="text" inputmode="numeric" class="bxf-num" data-path="stackArt.0.layers.0.opacity" data-type="int" value="100" aria-label="opacity 1"><span class="bxf-looks__lbl">2</span><input type="text" inputmode="numeric" class="bxf-num" data-path="stackArt.0.layers.1.x" data-type="int" value="12" aria-label="X 2"><input type="text" inputmode="numeric" class="bxf-num" data-path="stackArt.0.layers.1.y" data-type="int" value="4" aria-label="Y 2"><input type="text" inputmode="numeric" class="bxf-num" data-path="stackArt.0.layers.1.size" data-type="int" value="70" aria-label="size 2"><input type="text" inputmode="numeric" class="bxf-num" data-path="stackArt.0.layers.1.rot" data-type="int" value="14" aria-label="turn 2"><input type="text" inputmode="numeric" class="bxf-num" data-path="stackArt.0.layers.1.opacity" data-type="int" value="100" aria-label="opacity 2"><span class="bxf-looks__lbl">3</span><input type="text" inputmode="numeric" class="bxf-num" data-path="stackArt.0.layers.2.x" data-type="int" value="0" aria-label="X 3"><input type="text" inputmode="numeric" class="bxf-num" data-path="stackArt.0.layers.2.y" data-type="int" value="-10" aria-label="Y 3"><input type="text" inputmode="numeric" class="bxf-num" data-path="stackArt.0.layers.2.size" data-type="int" value="72" aria-label="size 3"><input type="text" inputmode="numeric" class="bxf-num" data-path="stackArt.0.layers.2.rot" data-type="int" value="0" aria-label="turn 3"><input type="text" inputmode="numeric" class="bxf-num" data-path="stackArt.0.layers.2.opacity" data-type="int" value="100" aria-label="opacity 3">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bxf-looks__stack">
+          <div class="bxf-looks__row">
+            <span class="bxf-chip">×20+</span>
+            <label class="bxf-field bxf-looks__num"><span>From</span><input type="text" inputmode="numeric" class="bxf-num" data-path="stackArt.1.min" data-type="int" value="20" aria-label="From"></label>
+            <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-wr="stackMode" data-i="1" data-mode="image">Image</button><button type="button" class="bxf-seg__opt" data-wr="stackMode" data-i="1" data-mode="pile">Pile of copies</button></div>
+            <button type="button" class="bxf-ibtn bxf-looks__del" data-wr="removeStack" data-i="1" aria-label="Remove">✕</button>
+          </div>
+          <div class="bxf-looks__body">
+            <div class="bxf-looks__preview"><img src="icons/svg/item-bag.svg" alt="" style="left: calc(50% + 0%); top: calc(50% + 0%); width: 90%; height: 90%; transform: translate(-50%, -50%) rotate(0deg); opacity: 1"></div>
+            <div class="bxf-looks__edit">
+              <div class="bxf-looks__row"><input type="text" class="bxf-looks__img" data-path="stackArt.1.img" value="icons/svg/item-bag.svg" placeholder="Image path" aria-label="Image path"><button type="button" class="bxf-btn" data-wr="pickImage" data-path="stackArt.1.img">Browse…</button></div>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="bxf-addrow bxf-addrow--inside" data-wr="addStack"><span>+</span>Add a quantity</button>
+      </div>
+      <div class="bxf-card2">
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">On the map (this item)</div><div class="bxf-config__desc">Its own map image, size, turn and opacity, and where its beam and name sit.</div></div>
+          <label class="bxf-switch"><input type="checkbox" data-wr="sceneOn" checked aria-label="On the map (this item)"><span></span></label></div>
+        <div class="bxf-looks__body bxf-pad2">
+          <div class="bxf-looks__map">
+            <span class="bxf-looks__beam" style="left: 100px; top: 131.6px; transform: translate(-50%, -100%) scale(1)"></span>
+            <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp" alt="" style="width: 57.6px; height: 57.6px; left: 100px; top: 110px; transform: translate(-50%, -50%) rotate(-10deg); opacity: 1">
+            <span class="bxf-looks__name" style="left: 100px; top: 82.4px; transform: translate(-50%, -100%) scale(1.1)">Stormcaller&#x27;s Gauntlet</span>
+          </div>
+          <div class="bxf-looks__edit">
+            <div class="bxf-looks__row"><input type="text" class="bxf-looks__img" data-path="scene.img" value="" placeholder="Empty: the item&#x27;s image" aria-label="Map image"><button type="button" class="bxf-btn" data-wr="pickImage" data-path="scene.img">Browse…</button></div>
+            <div class="bxf-looks__grid">
+              <label class="bxf-field bxf-looks__num"><span>Size %</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.scale" data-type="int" value="120" aria-label="Size %"></label><label class="bxf-field bxf-looks__num"><span>Turn °</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.rot" data-type="int" value="-10" aria-label="Turn °"></label><label class="bxf-field bxf-looks__num"><span>Opacity %</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.opacity" data-type="int" value="100" aria-label="Opacity %"></label>
+              <label class="bxf-field bxf-looks__num"><span>Beam X %</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.beam.x" data-type="int" value="0" aria-label="Beam X %"></label><label class="bxf-field bxf-looks__num"><span>Beam Y %</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.beam.y" data-type="int" value="0" aria-label="Beam Y %"></label><label class="bxf-field bxf-looks__num"><span>Beam size %</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.beam.scale" data-type="int" value="100" aria-label="Beam size %"></label>
+              <label class="bxf-field bxf-looks__num"><span>Name X %</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.name.x" data-type="int" value="0" aria-label="Name X %"></label><label class="bxf-field bxf-looks__num"><span>Name Y %</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.name.y" data-type="int" value="-8" aria-label="Name Y %"></label><label class="bxf-field bxf-looks__num"><span>Name size %</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.name.scale" data-type="int" value="110" aria-label="Name size %"></label>
+            </div>
+            <button type="button" class="bxf-btn" data-wr="sceneReset">Reset</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="discovery">
@@ -543,7 +599,7 @@
     </div>
   </header>
   
-  <div class="bxf-config-preview__card"><article class="bxf-card bxf-card--epic bxf-card--tint-normal" style="--c: var(--bxf-rarity-epic); --n: var(--bxf-rarity-epic-name)">
+  <div class="bxf-config-preview__card"><article class="bxf-card bxf-card--epic bxf-card--tint-normal" style="--c: var(--bxf-rarity-epic); --n0: var(--bxf-rarity-epic-name)">
   <div class="bxf-fx bxf-fx--scratch"></div><div class="bxf-fx bxf-fx--growth"></div><div class="bxf-fx bxf-fx--smoke"></div>
   <div class="bxf-fx bxf-fx--beam"></div><div class="bxf-fx bxf-fx--rayswrap"><div class="bxf-fx--rays"></div></div><div class="bxf-fx bxf-fx--rune"></div>
   <div class="bxf-fx bxf-fx--double"></div><div class="bxf-fx bxf-fx--brackets"></div>
@@ -553,7 +609,7 @@
     <header class="bxf-card__head">
       <h2 class="bxf-card__name">Stormcaller&#x27;s Gauntlet</h2>
       <div class="bxf-card__kind">Epic Gauntlet</div>
-      <div class="bxf-card__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp" alt=""></div>
+      <div class="bxf-card__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp" alt="" class=""></div>
     </header>
     <div class="bxf-rule"></div>
 

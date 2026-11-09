@@ -131,7 +131,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
     }
   }) : null;
   ghost?.install();
-  const invTab = inventory ? createInventoryTab({ inventory, itemUse, transfers, env, outside, ghost, gateway, itemContextFor }) : null;
+  const invTab = inventory ? createInventoryTab({ inventory, itemUse, transfers, env, outside, ghost, gateway, itemContextFor, plainDefault: () => itemDisplay?.()?.item?.plainIcon === true }) : null;
   const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, env });
   return { ActorSheet, ItemSheet: BuxaItemSheet };
 }

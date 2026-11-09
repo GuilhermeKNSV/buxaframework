@@ -317,9 +317,59 @@
         <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.ShowWeight"}}</div><div class="bxf-config__desc">{{localize "BUXA.Config.Explain.weight"}}</div></div><div class="bxf-seg bxf-seg--sm">{{#each display.weight}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="display.weight" data-seg-value="{{value}}" data-seg-type="bool">{{label}}</button>{{/each}}</div></div>
         <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.ShowActorLevel"}}</div><div class="bxf-config__desc">{{localize "BUXA.Config.Explain.actorLevel"}}</div></div><div class="bxf-seg bxf-seg--sm">{{#each display.actorLevelOnRequirement}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="display.actorLevelOnRequirement" data-seg-value="{{value}}" data-seg-type="bool">{{label}}</button>{{/each}}</div></div>
         <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.FramedArt"}}</div><div class="bxf-config__desc">{{localize "BUXA.Config.Explain.framedArt"}}</div></div><div class="bxf-seg bxf-seg--sm">{{#each display.framedArt}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="display.framedArt" data-seg-value="{{value}}" data-seg-type="bool">{{label}}</button>{{/each}}</div></div>
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.PlainIcon"}}</div><div class="bxf-config__desc">{{localize "BUXA.Config.Explain.plainIcon"}}</div></div><div class="bxf-seg bxf-seg--sm">{{#each display.plainIcon}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="display.plainIcon" data-seg-value="{{value}}" data-seg-type="bool">{{label}}</button>{{/each}}</div></div>
       </div>
       <p class="bxf-config__desc">{{display.weightUnitText}}</p>
-      <p class="bxf-config__desc">{{localize "BUXA.Config.LaterVisuals"}}</p>
+      <div class="bxf-card2">
+        <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.Looks.Stack"}}</div><div class="bxf-config__desc">{{localize "BUXA.Looks.StackHint"}}</div></div></div>
+        {{#each looks.stack}}
+        <div class="bxf-looks__stack">
+          <div class="bxf-looks__row">
+            <span class="bxf-chip">{{label}}</span>
+            <label class="bxf-field bxf-looks__num"><span>{{localize "BUXA.Looks.FromQty"}}</span><input type="text" inputmode="numeric" class="bxf-num" data-path="{{path}}.min" data-type="int" value="{{min}}" aria-label="{{localize "BUXA.Looks.FromQty"}}"></label>
+            <div class="bxf-seg bxf-seg--sm">{{#each modes}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-wr="stackMode" data-i="{{../i}}" data-mode="{{value}}">{{label}}</button>{{/each}}</div>
+            <button type="button" class="bxf-ibtn bxf-looks__del" data-wr="removeStack" data-i="{{i}}" aria-label="{{localize "BUXA.Config.Remove"}}">✕</button>
+          </div>
+          <div class="bxf-looks__body">
+            <div class="bxf-looks__preview">{{#each preview}}<img src="{{src}}" alt="" style="{{style}}">{{/each}}</div>
+            <div class="bxf-looks__edit">
+              {{#if isPile}}
+              <div class="bxf-looks__row"><span class="bxf-config__desc">{{localize "BUXA.Looks.Copies"}}</span><div class="bxf-stepper"><button type="button" data-wr="stackCount" data-i="{{i}}" data-delta="-1" aria-label="−">−</button><span class="bxf-stepper__val">{{count}}</span><button type="button" data-wr="stackCount" data-i="{{i}}" data-delta="1" aria-label="+">+</button></div></div>
+              <div class="bxf-looks__layers">
+                <span></span><span class="bxf-looks__lbl">X</span><span class="bxf-looks__lbl">Y</span><span class="bxf-looks__lbl">{{localize "BUXA.Looks.Size"}}</span><span class="bxf-looks__lbl">{{localize "BUXA.Looks.Turn"}}</span><span class="bxf-looks__lbl">{{localize "BUXA.Looks.Opacity"}}</span>
+                {{#each layers}}<span class="bxf-looks__lbl">{{number}}</span><input type="text" inputmode="numeric" class="bxf-num" data-path="{{path}}.x" data-type="int" value="{{x}}" aria-label="X {{number}}"><input type="text" inputmode="numeric" class="bxf-num" data-path="{{path}}.y" data-type="int" value="{{y}}" aria-label="Y {{number}}"><input type="text" inputmode="numeric" class="bxf-num" data-path="{{path}}.size" data-type="int" value="{{size}}" aria-label="size {{number}}"><input type="text" inputmode="numeric" class="bxf-num" data-path="{{path}}.rot" data-type="int" value="{{rot}}" aria-label="turn {{number}}"><input type="text" inputmode="numeric" class="bxf-num" data-path="{{path}}.opacity" data-type="int" value="{{opacity}}" aria-label="opacity {{number}}">{{/each}}
+              </div>
+              {{else}}
+              <div class="bxf-looks__row"><input type="text" class="bxf-looks__img" data-path="{{path}}.img" value="{{img}}" placeholder="{{localize "BUXA.Looks.ImagePath"}}" aria-label="{{localize "BUXA.Looks.ImagePath"}}"><button type="button" class="bxf-btn" data-wr="pickImage" data-path="{{path}}.img">{{localize "BUXA.Looks.Browse"}}</button></div>
+              {{/if}}
+            </div>
+          </div>
+        </div>
+        {{/each}}
+        <button type="button" class="bxf-addrow bxf-addrow--inside" data-wr="addStack"><span>+</span>{{localize "BUXA.Looks.AddStack"}}</button>
+      </div>
+      <div class="bxf-card2">
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Looks.Scene"}}</div><div class="bxf-config__desc">{{localize "BUXA.Looks.SceneHint"}}</div></div>
+          <label class="bxf-switch"><input type="checkbox" data-wr="sceneOn" {{#if looks.scene.on}}checked{{/if}} aria-label="{{localize "BUXA.Looks.Scene"}}"><span></span></label></div>
+        {{#if looks.scene.on}}
+        <div class="bxf-looks__body bxf-pad2">
+          <div class="bxf-looks__map">
+            <span class="bxf-looks__beam" style="{{looks.scene.beamStyle}}"></span>
+            <img src="{{looks.scene.previewImg}}" alt="" style="{{looks.scene.artStyle}}">
+            <span class="bxf-looks__name" style="{{looks.scene.nameStyle}}">{{name}}</span>
+          </div>
+          <div class="bxf-looks__edit">
+            <div class="bxf-looks__row"><input type="text" class="bxf-looks__img" data-path="scene.img" value="{{looks.scene.img}}" placeholder="{{localize "BUXA.Looks.SameImage"}}" aria-label="{{localize "BUXA.Looks.MapImage"}}"><button type="button" class="bxf-btn" data-wr="pickImage" data-path="scene.img">{{localize "BUXA.Looks.Browse"}}</button></div>
+            <div class="bxf-looks__grid">
+              <label class="bxf-field bxf-looks__num"><span>{{localize "BUXA.Looks.Size"}}</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.scale" data-type="int" value="{{looks.scene.scale}}" aria-label="{{localize "BUXA.Looks.Size"}}"></label><label class="bxf-field bxf-looks__num"><span>{{localize "BUXA.Looks.Turn"}}</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.rot" data-type="int" value="{{looks.scene.rot}}" aria-label="{{localize "BUXA.Looks.Turn"}}"></label><label class="bxf-field bxf-looks__num"><span>{{localize "BUXA.Looks.Opacity"}}</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.opacity" data-type="int" value="{{looks.scene.opacity}}" aria-label="{{localize "BUXA.Looks.Opacity"}}"></label>
+              <label class="bxf-field bxf-looks__num"><span>{{localize "BUXA.Looks.BeamX"}}</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.beam.x" data-type="int" value="{{looks.scene.beam.x}}" aria-label="{{localize "BUXA.Looks.BeamX"}}"></label><label class="bxf-field bxf-looks__num"><span>{{localize "BUXA.Looks.BeamY"}}</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.beam.y" data-type="int" value="{{looks.scene.beam.y}}" aria-label="{{localize "BUXA.Looks.BeamY"}}"></label><label class="bxf-field bxf-looks__num"><span>{{localize "BUXA.Looks.BeamSize"}}</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.beam.scale" data-type="int" value="{{looks.scene.beam.scale}}" aria-label="{{localize "BUXA.Looks.BeamSize"}}"></label>
+              <label class="bxf-field bxf-looks__num"><span>{{localize "BUXA.Looks.NameX"}}</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.name.x" data-type="int" value="{{looks.scene.name.x}}" aria-label="{{localize "BUXA.Looks.NameX"}}"></label><label class="bxf-field bxf-looks__num"><span>{{localize "BUXA.Looks.NameY"}}</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.name.y" data-type="int" value="{{looks.scene.name.y}}" aria-label="{{localize "BUXA.Looks.NameY"}}"></label><label class="bxf-field bxf-looks__num"><span>{{localize "BUXA.Looks.NameSize"}}</span><input type="text" inputmode="numeric" class="bxf-num" data-path="scene.name.scale" data-type="int" value="{{looks.scene.name.scale}}" aria-label="{{localize "BUXA.Looks.NameSize"}}"></label>
+            </div>
+            <button type="button" class="bxf-btn" data-wr="sceneReset">{{localize "BUXA.Looks.Reset"}}</button>
+          </div>
+        </div>
+        {{/if}}
+      </div>
     </section>
 
     {{!-- ACCESS --}}

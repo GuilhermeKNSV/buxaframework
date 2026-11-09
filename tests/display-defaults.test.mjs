@@ -82,6 +82,6 @@ describe("Item display defaults window", () => {
   it("shows how many items differ per option", () => {
     const v = prepareItemDisplayView({ draft: defaultItemDisplay(), counts: { "item.flavor": 2 }, localize: L, format: F });
     expect(v.itemRows.find((r) => r.path === "item.flavor").differ).toBe("2 items differ");
-    expect(v.nav.map((n) => n.id)).toEqual(["item", "line", "newItem", "units"]);
+    expect(v.nav.map((n) => n.id)).toEqual(["item", "line", "newItem", "look", "units"]);
   });
 });
