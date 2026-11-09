@@ -107,9 +107,16 @@ export function createEquipArtEditor({ api }, BuxaAppMixin, { env, worldFill }) 
         this.#setAdj(adj, false);
         this.#paint();
       };
-      const up = () => { doc.removeEventListener("pointermove", move); doc.removeEventListener("pointerup", up); this.render({ parts: ["body"] }); };
+      // Ends on release, and on a cancelled pointer too (lost capture, touch), so a drag can never stay stuck.
+      const up = () => {
+        doc.removeEventListener("pointermove", move);
+        doc.removeEventListener("pointerup", up);
+        doc.removeEventListener("pointercancel", up);
+        this.render({ parts: ["body"] });
+      };
       doc.addEventListener("pointermove", move);
       doc.addEventListener("pointerup", up);
+      doc.addEventListener("pointercancel", up);
     }
 
     /** Live update of the big picture without a full redraw. */
@@ -125,7 +132,7 @@ export function createEquipArtEditor({ api }, BuxaAppMixin, { env, worldFill }) 
     /** o: { name, img, equipArt, apply(equipArt | null), weaponLike } */
     open(o) {
       const app = env.foundry.applications.instances.get("bxf-equip-art-editor") ?? new EquipArtEditor();
-      app.s = { name: o.name, img: o.img, equipArt: deepClone(o.equipArt ?? {}), size: "huge", worldFill: worldFill(), weaponLike: o.weaponLike !== false, apply: o.apply };
+      app.s = { name: o.name, img: o.img, color: o.color, equipArt: deepClone(o.equipArt ?? {}), size: "huge", worldFill: worldFill(), weaponLike: o.weaponLike !== false, apply: o.apply };
       return app.render({ force: true });
     }
   };

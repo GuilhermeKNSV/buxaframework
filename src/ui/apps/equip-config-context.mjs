@@ -1,6 +1,7 @@
 import { SLOT_TYPES, SLOT_SIZES } from "../../core/equipment/layout.mjs";
 import { nativeEquipTypes } from "../../core/equipment/item-rules.mjs";
 import { ART_FILLS, slotArtOf, slotArtStyle } from "../../core/equipment/art.mjs";
+import { rarityColorVar } from "../../core/rarity.mjs";
 
 /**
  * Configure → Equipment (M5-4; design m5/ConfigEquip; equipment R4, R10, R42). Pure.
@@ -16,9 +17,10 @@ export function buildEquipConfigView({ draft, layout, native, img, localize: L, 
   const grants = draft.grants ?? { cells: 0, unlocks: [] };
   const hidden = layout.slots.filter((s) => s.hidden);
   const art = draft.equipArt ?? {};
+  const weaponLike = native?.type === "weapon" || ["rod", "wand"].includes(native?.subtype);
   const preview = (size) => {
     const [w, h] = SLOT_SIZES[size];
-    const { fill, adj } = slotArtOf(art, size, layout.art, { weaponLike: native?.type === "weapon" || ["rod", "wand"].includes(native?.subtype) });
+    const { fill, adj } = slotArtOf(art, size, layout.art, { weaponLike });
     return { size, w: w * 40, h: h * 40, style: slotArtStyle(fill, adj, w, h) };
   };
   return {
@@ -29,18 +31,33 @@ export function buildEquipConfigView({ draft, layout, native, img, localize: L, 
     ],
     choosing: mode === "choose",
     any: mode === "choose" && e.any === true,
-    types: Object.keys(SLOT_TYPES).map((t) => ({ value: t, label: typeName(t), on: types.includes(t) })),
+    // With "Any slot" on, the type chips are off (and disabled) so the state reads clearly.
+    types: Object.keys(SLOT_TYPES).map((t) => ({ value: t, label: typeName(t), on: !(mode === "choose" && e.any) && types.includes(t) })),
     level: Number.isInteger(draft.requirement?.level) ? F("BUXA.EqC.Level", { level: draft.requirement.level }) : L("BUXA.EqC.NoLevel"),
     cells: grants.cells ?? 0,
-    unlocks: hidden.map((s) => ({ value: s.id, label: s.label || typeName(s.type), on: (grants.unlocks ?? []).includes(s.id) })),
+    unlocks: chipLabels(hidden, typeName).map((label, i) => ({ value: hidden[i].id, label, on: (grants.unlocks ?? []).includes(hidden[i].id) })),
     noHidden: !hidden.length,
-    fills: [{ value: "", label: F("BUXA.EqC.WorldFill", { fill: L(`BUXA.EqC.Fill.${layout.art}`) }), on: !art.fill },
+    // World "diagonal" only turns weapon-like pictures: say what this item gets.
+    fills: [{ value: "", label: layout.art === "diagonal" && !weaponLike ? L("BUXA.EqC.WorldFillFit") : F("BUXA.EqC.WorldFill", { fill: L(`BUXA.EqC.Fill.${layout.art}`) }), on: !art.fill },
       ...ART_FILLS.map((f) => ({ value: f, label: L(`BUXA.EqC.Fill.${f}`), on: art.fill === f }))],
     adjusted: Object.keys(art.sizes ?? {}).length,
     adjustedText: F("BUXA.EqC.Adjusted", { n: Object.keys(art.sizes ?? {}).length }),
     img,
+    color: rarityColorVar(draft.rarity ?? "common"),
     previews: [preview("huge"), preview("small")],
     summary: mode === "off" || (mode === "type" && !byType) ? L("BUXA.EqC.SumNone")
       : F("BUXA.EqC.SumSlots", { slots: mode === "type" ? byTypeText : e.any ? L("BUXA.EqC.AnySlot") : (types.map(typeName).join(", ") || "—") })
   };
+}
+
+/**
+ * Readable labels for hidden slot chips: the GM's own label (not the default upper-case type name), else the slot
+ * type; repeated labels get a number ("Ring 1", "Ring 2").
+ */
+function chipLabels(slots, typeName) {
+  const base = slots.map((s) => (s.label && s.label !== s.type.toUpperCase() ? s.label : typeName(s.type)));
+  const count = new Map();
+  for (const b of base) count.set(b, (count.get(b) ?? 0) + 1);
+  const seen = new Map();
+  return base.map((b) => { if (count.get(b) < 2) return b; const n = (seen.get(b) ?? 0) + 1; seen.set(b, n); return `${b} ${n}`; });
 }

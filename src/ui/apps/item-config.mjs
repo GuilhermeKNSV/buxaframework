@@ -2,6 +2,7 @@ import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 import { buildEquipConfigView } from "./equip-config-context.mjs";
+import { rarityColorVar } from "../../core/rarity.mjs";
 import { wireEquipConfig } from "./equip-config.mjs";
 import { deepClone } from "../../core/deep.mjs";
 import { readVersioned } from "../../core/versioned.mjs";
@@ -171,7 +172,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       const set = (next) => { this.draft = next; this.#remember(); this.render({ parts: ["body", "preview"] }); };
       wireShapeEditor(this.element, { scope: this.bxfScope, get: () => this.draft, set });
       wireEquipConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, native: () => this.#native(),
-        openArtEditor: (equipArt, apply) => openArtEditor?.({ name: this.draftName, img: this.draftImg ?? this.item.img, equipArt, apply, weaponLike: this.item.type === "weapon" || ["rod", "wand"].includes(this.#native().subtype) }) });
+        openArtEditor: (equipArt, apply) => openArtEditor?.({ name: this.draftName, img: this.draftImg ?? this.item.img, color: rarityColorVar(this.draft.rarity ?? "common"), equipArt, apply, weaponLike: this.item.type === "weapon" || ["rod", "wand"].includes(this.#native().subtype) }) });
       wireLiveEdits(this.element, {
         scope: this.bxfScope, item: this.item, gateway, env, getDraft: () => this.draft,
         setDraftQuiet: (next) => { this.draft = next; if (this.dirty) this.#remember(); },

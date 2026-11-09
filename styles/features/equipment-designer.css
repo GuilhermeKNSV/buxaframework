@@ -20,6 +20,7 @@
   .bxf .bxf-eqd__main { grid-area: main; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; }
   .bxf .bxf-eqd__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .bxf .bxf-eqd__spacer { flex: 1 1 auto; }
+  .bxf .bxf-eqd__group { display: inline-flex; align-items: center; gap: 8px; flex: none; }
   .bxf .bxf-eqd__size { font: 600 13px var(--bxf-font-sans); color: var(--bxf-ink-muted); margin-right: 8px; }
   .bxf .bxf-eqd__stage { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
   .bxf .bxf-eqd__grid {

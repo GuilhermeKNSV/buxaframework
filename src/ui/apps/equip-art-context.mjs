@@ -19,6 +19,7 @@ export function buildArtEditorView(s, { localize: L, format: F }) {
   const [bw, bh] = SLOT_SIZES[s.size];
   return {
     title: F("BUXA.EqArt.Title", { name: s.name }),
+    color: s.color ?? "var(--bxf-accent)",
     img: s.img,
     thumbs: Object.keys(SLOT_SIZES).map((size) => ({
       size, label: L(`BUXA.EqD.Size.${size}`), on: size === s.size, adjusted: Boolean(art.sizes?.[size]), ...placed(size, ART_THUMB_CELL)

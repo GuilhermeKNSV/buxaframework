@@ -95,6 +95,7 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
       + "\nwireShapeEditor(document.querySelector('.application'), { scope: { listen: (t, ty, fn, o) => t.addEventListener(ty, fn, o) }, get: () => ({ shape: [[0,0],[0,1],[0,2],[1,2]], art: { scale: 105, rot: -8, x: 0, y: -4 } }), set: () => {} });" });
     const handleShown = () => page.evaluate(() => getComputedStyle(document.querySelector('.bxf-shape__h')).display !== 'none');
     const before = await handleShown();
+    await page.evaluate(() => window.selectTab("shape"));
     const img = await page.locator('[data-art-img]').boundingBox();
     await page.mouse.click(img.x + img.width / 2, img.y + img.height / 2, { button: 'right' });
     const open = await handleShown();

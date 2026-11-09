@@ -1238,14 +1238,15 @@
         "dim": "darken"
       },
       "TabSize": "{cols} × {rows}",
-      "Pictures": "Pictures"
+      "Pictures": "Pictures",
+      "PicturesHint": "Diagonal turns weapon, rod and wand pictures; others fit."
     },
     "EqC": {
       "Group": "Equipment",
       "Desc": "Where it can be worn, what it gives while worn, how it looks in its slot.",
       "Where": "Where it can be worn",
       "Equipping": "Equipping",
-      "ByType": "By its type · {slots}",
+      "ByType": "By its type",
       "NotByType": "its type can't be worn",
       "Choose": "Choose slots",
       "Off": "Can't be equipped",
@@ -1261,7 +1262,7 @@
       "NoHidden": "The world layout has no hidden slots (Settings → Equipment layout).",
       "InSlot": "In the slot",
       "Picture": "Picture",
-      "WorldFill": "World default ({fill})",
+      "WorldFill": "World ({fill})",
       "Fill": {
         "fit": "Fit",
         "fill": "Fill",
@@ -1272,7 +1273,8 @@
       "Adjusted": "{n} size(s) adjusted",
       "PreviewCap": "Preview · in its slot",
       "SumNone": "Can't be equipped.",
-      "SumSlots": "Equips in: {slots}"
+      "SumSlots": "Equips in: {slots}",
+      "WorldFillFit": "World (Fit for this item)"
     },
     "EqArt": {
       "Window": "In the slot",

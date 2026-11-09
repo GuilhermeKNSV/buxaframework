@@ -20,6 +20,7 @@ export function buildDesignerView(s, { localize: L, format: F }) {
     canAddTab: layout.tabs.length < 16,
     tab: { size: F("BUXA.EqD.TabSize", { cols: tab.cols, rows: tab.rows }), id: tab.id, label: tab.label, cols: tab.cols, rows: tab.rows, bg: tab.bg ?? "", dim: tab.dim ?? 40, canDelete: layout.tabs.length > 1 },
     snap: layout.snap,
+    artDiagonal: (layout.art ?? "diagonal") === "diagonal",
     // World default for item pictures in slots (owner pick 2026-11-09: diagonal, for weapon pictures).
     arts: ["fit", "fill", "diagonal"].map((v) => ({ value: v, label: L(`BUXA.EqC.Fill.${v}`), on: (layout.art ?? "diagonal") === v })),
     grid: { width: tab.cols * D, height: tab.rows * D, cell: D, bg: tab.bg ?? "", dim: (tab.dim ?? 40) / 100 },

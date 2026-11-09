@@ -1,4 +1,4 @@
-<div class="bxf-eqart">
+<div class="bxf-eqart" style="--c: {{color}}">
   <div class="bxf-eqart__thumbs" role="tablist">
     {{#each thumbs}}
     <button type="button" class="bxf-eqart__thumb{{#if on}} is-on{{/if}}" data-art-size="{{size}}" role="tab" aria-selected="{{on}}">
@@ -18,7 +18,7 @@
       <span class="bxf-eqart__cap">{{localize "BUXA.EqArt.Zoom"}}</span><input type="number" data-art-field="zoom" value="{{zoom}}" min="25" max="400" step="5" aria-label="{{localize "BUXA.EqArt.Zoom"}}">
       <span class="bxf-eqart__cap">{{localize "BUXA.EqArt.Turn"}}</span><input type="number" data-art-field="rot" value="{{rot}}" min="-180" max="180" step="1" aria-label="{{localize "BUXA.EqArt.Turn"}}">
       <span class="bxf-eqart__cap">{{localize "BUXA.EqArt.Offset"}}</span>
-      <span class="bxf-eqart__pair"><input type="number" data-art-field="x" value="{{x}}" min="-100" max="100" step="1" aria-label="x"><input type="number" data-art-field="y" value="{{y}}" min="-100" max="100" step="1" aria-label="y"></span>
+      <span class="bxf-eqart__pair"><span class="bxf-eqart__unit">x</span><input type="number" data-art-field="x" value="{{x}}" min="-100" max="100" step="1" aria-label="x"><span class="bxf-eqart__unit">y</span><input type="number" data-art-field="y" value="{{y}}" min="-100" max="100" step="1" aria-label="y"></span>
       <span></span>
       <span class="bxf-eqart__pair"><button type="button" class="bxf-btn bxf-btn--quiet" data-art="resetSize" {{#unless adjusted}}disabled{{/unless}}>{{localize "BUXA.EqArt.ResetSize"}}</button><button type="button" class="bxf-btn bxf-btn--quiet" data-art="resetAll" {{#unless anyAdjusted}}disabled{{/unless}}>{{localize "BUXA.EqArt.ResetAll"}}</button></span>
       <span></span><p class="bxf-eqart__hint">{{localize "BUXA.EqArt.Hint"}}</p>

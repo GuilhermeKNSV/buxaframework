@@ -11,12 +11,13 @@
       <div class="bxf-seg bxf-seg--sm" role="tablist">{{#each tabs}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-d-tab="{{id}}" role="tab" aria-selected="{{on}}">{{label}}</button>{{/each}}</div>
       {{#if canAddTab}}<button type="button" class="bxf-btn" data-d="addTab">+ {{localize "BUXA.EqD.Tab"}}</button>{{/if}}
       <span class="bxf-eqd__spacer"></span>
-      <span class="bxf-eqd__cap">{{localize "BUXA.EqD.Pictures"}}</span>
-      <div class="bxf-seg bxf-seg--sm">{{#each arts}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-d-art="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
-      <span class="bxf-eqd__size">{{tab.size}}</span>
+      <span class="bxf-eqd__group"><span class="bxf-eqd__cap">{{localize "BUXA.EqD.Pictures"}}</span>
+      <span class="bxf-seg bxf-seg--sm">{{#each arts}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-d-art="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span></span>
+      <span class="bxf-eqd__group"><span class="bxf-eqd__size">{{tab.size}}</span>
       <span class="bxf-eqd__cap">{{localize "BUXA.EqD.Snap"}}</span>
-      <label class="bxf-switch"><input type="checkbox" data-d-field="snap" {{#if snap}}checked{{/if}} aria-label="{{localize "BUXA.EqD.Snap"}}"><span></span></label>
+      <label class="bxf-switch"><input type="checkbox" data-d-field="snap" {{#if snap}}checked{{/if}} aria-label="{{localize "BUXA.EqD.Snap"}}"><span></span></label></span>
     </div>
+    {{#if artDiagonal}}<p class="bxf-eqd__hint">{{localize "BUXA.EqD.PicturesHint"}}</p>{{/if}}
     <div class="bxf-eqd__stage">
       <div class="bxf-eqd__grid{{#if copying}} is-copying{{/if}}" data-d-grid data-cell="{{grid.cell}}" style="width: {{grid.width}}px; height: {{grid.height}}px; --cell: {{grid.cell}}px{{#if grid.bg}}; --eq-bg: url('{{grid.bg}}'){{/if}}; --eq-dim: {{grid.dim}}">
         {{#each slots}}
