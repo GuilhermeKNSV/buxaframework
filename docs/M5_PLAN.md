@@ -6,6 +6,7 @@ V2 has no equipment code yet; effects exist only as item kind "Effect". Specs: `
 ## Status
 - M5-1 BUILT 2026-11-09: layout setting `equipment`, item `equip`/`grants` rules, placements in the inventory flag (ADR 0016), pure state + plans (equip, swap, take off, loadout cycle, auto-equip, push-out, bonus cells, unlocks), service with native equipped sync and rollback, GM startup report of pre-M5 dnd5e-equipped items. Tests: unit + property (random sequences on both board modes never lose an item, never leave items outside the grid, native == effective).
 - Design canvas https://claude.ai/artifact/5EAEcfQeWQakRXcs4dmWEG APPROVED 2026-11-09 with owner picks: equipment ON TOP of the Inventory tab (owner reference: ARPG paper-doll), Q2 A one weapon-set switch I / II for every slot with loadouts (replaces per-slot loadout buttons of spec R5/R35; placements keep `set` instead of `active`), Q3 A two new sizes Huge 2×4 and Body 2×3, Q4 A panel art per tab with a darkening slider.
+- Default equip slots from the dnd5e item type when the item's Buxa rules say nothing (`nativeEquipTypes`); the item's own `equip` overrides, `enabled: false` turns it off.
 - M5-2 BUILT: GM layout designer (Settings → Equipment layout).
 - M5-3 BUILT: equipment panel on the Inventory tab (drag to slot with green/red, swap, take off by drag, double-click equip/take off, menu Equip/Take off with reasons, I / II switch + X key, recovery list, notices). Equipped item art in long/tall slots is not enlarged yet (equip art editor, M5-4).
 

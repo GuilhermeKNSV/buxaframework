@@ -40,7 +40,7 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
       storage: false,
       uuid: item.uuid,
       // Equipment (M5): where it can be worn, what it grants, its level requirement.
-      ...equipModelOf(rules)
+      ...equipModelOf(rules, { type: item.type, subtype: sys.type?.value })
     };
   }
 

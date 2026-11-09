@@ -50,6 +50,19 @@ describe("layout", () => {
   });
 });
 
+describe("default slots from the dnd5e type", () => {
+  it("weapons to the hands, armor to the body, rings, potions; Buxa rules override; off stays off", () => {
+    expect(equipModelOf(null, { type: "weapon" }).equip).toEqual({ any: false, types: ["weapon", "offhand"] });
+    expect(equipModelOf({}, { type: "equipment", subtype: "heavy" }).equip.types).toEqual(["chestplate"]);
+    expect(equipModelOf({}, { type: "equipment", subtype: "ring" }).equip.types).toEqual(["ring"]);
+    expect(equipModelOf({}, { type: "consumable", subtype: "potion" }).equip.types).toEqual(["potion"]);
+    expect(equipModelOf({}, { type: "equipment", subtype: "wondrous" }).equip).toEqual({ any: true, types: [] });
+    expect(equipModelOf({}, { type: "loot" }).equip).toBeNull();
+    expect(equipModelOf({ equip: { enabled: false, any: false, types: [] } }, { type: "weapon" }).equip).toBeNull();
+    expect(equipModelOf({ equip: { enabled: true, any: false, types: ["belt"] } }, { type: "weapon" }).equip.types).toEqual(["belt"]);
+  });
+});
+
 describe("state", () => {
   it("only the active loadout counts; hidden slots need an unlock; bad positions go to recovery", () => {
     const p = pl({ equip: { sword: { slot: "weapon-1", pos: 0 }, axe: { slot: "weapon-1", pos: 1 }, ring: { slot: "ring-9", pos: 0 }, rock: { slot: "nope", pos: 0 } }, set: 1 });

@@ -2,7 +2,7 @@
 
 ## Open — M5 equipment (restart Foundry once: version 2.0.0-m5a; then F5)
 - [ ] Inventory tab: the **Equipment** panel sits on top of the grid (dark framed panel, slot outlines). Default layout: hands both sides with **I / II**, helmet, amulet, body, two rings, gloves, belt, boots, five flasks, two small stack slots.
-- [ ] Give an item equip rules first (until the Configure section arrives in M5-4, only items whose rules allow equipping can go in; a GM can test with an item that has `equip` set — see note below).
+- [ ] dnd5e items equip by their type until the Configure section (M5-4) lets you choose: weapons/rods/wands → hands, armor → body, shields → offhand, rings → rings, trinkets → amulet/misc, clothing → any clothing slot, wondrous → any, potions → flasks, scrolls → scroll/misc, other consumables → misc, containers → backpack. Loot and tools can't be equipped.
 - [ ] Drag an item onto a fitting slot: green while over it, red when it doesn't fit (wrong type, level); it flies in and squashes. Drag it back onto the grid: it's taken off there.
 - [ ] Drop onto a filled slot: swap; the old item goes where the new one came from.
 - [ ] Double-click an equippable item: it goes to a free fitting slot (current set first); double-click it in the slot: back to the inventory. Other items still open on double-click.
@@ -11,7 +11,7 @@
 - [ ] dnd5e's "equipped" follows: equipped items' bonuses apply, taken-off ones stop. The sheet colour follows the best equipped item.
 - [ ] A stack in a slot (e.g. 27 scrolls) shows its count and is not also in the grid.
 - [ ] Settings → Buxa → **Equipment layout** (GM): add slots from the left list, drag them (Snap on/off), click one to edit label/type/size/weapon sets/colour/background (Image Library)/hidden; right-click a slot: Colour, Copy (click where to put it), Delete; + Tab, tab size, panel art + darken; Reset to default; Cancel / **Apply layout** (open sheets redraw).
-- Note: the item Configure "Equipment" section (where it can be worn, +cells, unlocks) is M5-4, next. Until then, equip rules can only be set by macro/console.
+- Note: the item Configure "Equipment" section (where it can be worn, +cells, unlocks, art in slots) is M5-4, next.
 
 ## Done — M4 inventory + loot checked by owner 2026-11-09
 - [ ] Player Sheet settings → **Inventory**: try Simple first (default), later switch to **Complex** (e.g. 10 × 5). Save.

@@ -28,12 +28,31 @@ export function validateEquipRules(rules, err) {
   }
 }
 
-/** What the equipment engine needs from an item's rules. */
-export function equipModelOf(rules) {
+/**
+ * Default slots from the dnd5e item type, for items whose Buxa rules say nothing about equipping (deep
+ * customization: a sensible default, overridden by the item's own `equip`; `enabled: false` turns it off).
+ * dnd5e 6.0.5: item.type, system.type.value (ItemTypeField; DND5E.armorTypes, miscEquipmentTypes, consumableTypes).
+ */
+export function nativeEquipTypes(docType, subtype) {
+  if (docType === "weapon") return ["weapon", "offhand"];
+  if (docType === "container") return ["backpack"];
+  if (docType === "equipment") {
+    if (["light", "medium", "heavy", "natural"].includes(subtype)) return ["chestplate"];
+    return ({ shield: ["offhand"], ring: ["ring"], trinket: ["necklace", "misc"], rod: ["weapon", "offhand"], wand: ["weapon", "offhand"],
+      clothing: ["cape", "chestplate", "helmet", "gloves", "boots", "belt", "pants", "mask"], wondrous: "any" })[subtype] ?? null;
+  }
+  if (docType === "consumable") return ({ potion: ["potion"], scroll: ["scroll", "misc"] })[subtype] ?? ["misc"];
+  return null;
+}
+
+/** What the equipment engine needs from an item's rules (and its dnd5e type, for the default). */
+export function equipModelOf(rules, native = null) {
   const e = rules?.equip;
   const g = rules?.grants;
+  const fallback = !e && native ? nativeEquipTypes(native.type, native.subtype) : null;
   return {
-    equip: e && e.enabled === true ? { any: e.any === true, types: Array.isArray(e.types) ? e.types : [] } : null,
+    equip: e ? (e.enabled === true ? { any: e.any === true, types: Array.isArray(e.types) ? e.types : [] } : null)
+      : fallback === "any" ? { any: true, types: [] } : fallback ? { any: false, types: fallback } : null,
     grants: { cells: Number.isInteger(g?.cells) ? g.cells : 0, unlocks: Array.isArray(g?.unlocks) ? g.unlocks : [] },
     level: Number.isInteger(rules?.requirement?.level) ? rules.requirement.level : 0
   };
