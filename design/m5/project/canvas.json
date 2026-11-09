@@ -58,6 +58,27 @@
       "w": 1060,
       "h": 880,
       "title": "7 \u00b7 Equip art editor"
+    },
+    "EffectBehaviour.dc.html": {
+      "x": 0,
+      "y": 4100,
+      "w": 1460,
+      "h": 840,
+      "title": "8 \u00b7 Effect editor \u00b7 Behaviour (M5-5)"
+    },
+    "EffectTriggers.dc.html": {
+      "x": 1540,
+      "y": 4100,
+      "w": 1460,
+      "h": 920,
+      "title": "9 \u00b7 Effect editor \u00b7 Triggers, Modifiers"
+    },
+    "EffectWhere.dc.html": {
+      "x": 0,
+      "y": 5060,
+      "w": 1160,
+      "h": 420,
+      "title": "10 \u00b7 Taste: where effects are edited"
     }
   },
   "order": [
@@ -67,7 +88,10 @@
     "Actions.dc.html",
     "ConfigEquip.dc.html",
     "ArtOptions.dc.html",
-    "ArtEditor.dc.html"
+    "ArtEditor.dc.html",
+    "EffectBehaviour.dc.html",
+    "EffectTriggers.dc.html",
+    "EffectWhere.dc.html"
   ],
   "notes": {
     "title": {
