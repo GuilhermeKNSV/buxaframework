@@ -37,13 +37,37 @@
       "w": 1160,
       "h": 760,
       "title": "4 \u00b7 Actions, refusals, notices"
+    },
+    "ConfigEquip.dc.html": {
+      "x": 0,
+      "y": 2400,
+      "w": 1460,
+      "h": 900,
+      "title": "5 \u00b7 Configure \u2192 Equipment (M5-4)"
+    },
+    "ArtOptions.dc.html": {
+      "x": 1540,
+      "y": 2400,
+      "w": 1460,
+      "h": 520,
+      "title": "6 \u00b7 Taste: picture in tall slots"
+    },
+    "ArtEditor.dc.html": {
+      "x": 1540,
+      "y": 3040,
+      "w": 1060,
+      "h": 880,
+      "title": "7 \u00b7 Equip art editor"
     }
   },
   "order": [
     "Sheet.dc.html",
     "Options.dc.html",
     "Designer.dc.html",
-    "Actions.dc.html"
+    "Actions.dc.html",
+    "ConfigEquip.dc.html",
+    "ArtOptions.dc.html",
+    "ArtEditor.dc.html"
   ],
   "notes": {
     "title": {
