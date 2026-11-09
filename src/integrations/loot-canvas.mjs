@@ -13,7 +13,7 @@ import { createLootDrag } from "./loot-drag.mjs";
  *
  * deps: { env, loot, inventory, getRules, logger, notify(kind, text), pickupNotice({ actor, token, name, quantity, rarity }) }
  */
-export function createLootCanvas({ env, loot, getRules, logger, notify, pickupNotice }) {
+export function createLootCanvas({ env, loot, inventory, getRules, logger, notify, pickupNotice }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const reduced = () => env.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
@@ -302,7 +302,7 @@ export function createLootCanvas({ env, loot, getRules, logger, notify, pickupNo
       if (rec) { e.stopPropagation(); pickup(rec.id); }
     }, true);
     env.addEventListener?.("blur", hideOverlay);
-    createLootDrag({ env, loot, reduced, hit, spriteOf: (id) => sprites.get(id), rules: getRules, notify, pickupNotice, L, F, colorOf: (r) => beams.colorOf(r) }).start();
+    createLootDrag({ env, loot, inventory, reduced, hit, spriteOf: (id) => sprites.get(id), rules: getRules, notify, pickupNotice, L, F, colorOf: (r) => beams.colorOf(r) }).start();
     // After a reload Foundry draws the scene before the module's "ready", so the first canvasReady is missed.
     if (env.canvas?.ready) sync(false);
   }

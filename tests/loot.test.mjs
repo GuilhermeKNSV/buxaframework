@@ -30,7 +30,7 @@ describe("loot records (pure)", () => {
   });
   it("players only see name, art, rarity, quantity and place (R21)", () => {
     const r = makeRecord({ id: "r", data: { name: "Gem", flags: { [M]: { item: { rarity: "epic", secret: "x" } } } }, quantity: 1, point: { x: 0, y: 0 }, size: 10, at: 1 });
-    expect(Object.keys(publicView(r)).sort()).toEqual(["id", "img", "name", "quantity", "rarity", "rot", "size", "x", "y"]);
+    expect(Object.keys(publicView(r)).sort()).toEqual(["id", "img", "name", "quantity", "rarity", "rot", "shape", "size", "x", "y"]);
   });
 });
 

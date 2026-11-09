@@ -1,0 +1,160 @@
+import { normalizeShape, rotateShape, sizeOf, footprint, cellsFree, cellEdges, shapeClip } from "../core/inventory/geometry.mjs";
+import { slotFree } from "../core/inventory/board.mjs";
+
+/**
+ * A ground item carried off the map, over Foundry's windows (owner feedback 2026-11-08):
+ * - over a character's inventory grid it is the inventory tile itself (rarity box, its shape), tilting with
+ *   its speed, and the grid shows the cells it will take: green when free, dashed gold when it will go to the
+ *   nearest free spot instead;
+ * - anywhere else (the rest of a sheet, the Items sidebar) it is just its icon.
+ * On a successful pickup it flies into the new tile on the sheet and sets down with a small squash.
+ *
+ * makeCarry({ env, inventory, reduced }) → carry(rec) → { update(ptr, under, angle), target(), flyIntoTile(sheetEl, itemId),
+ *   vanish(), remove() }
+ */
+export function makeCarry({ env, inventory, reduced }) {
+  const doc = env.document;
+
+  return function carry(rec) {
+    const shape = normalizeShape(rec.shape);
+    let el = null;
+    let mode = null; // "icon" | "tile"
+    let size = { w: 0, h: 0 };
+    let pos = null;
+    let grid = null;
+    let spot = null; // { app, el, prefer }
+
+    function build(nextMode, c, complex) {
+      el?.remove();
+      el = doc.createElement("div");
+      mode = nextMode;
+      if (mode === "icon") {
+        const s = Math.max(40, Math.min(72, rec.size * env.canvas.stage.scale.x * 0.8));
+        size = { w: s, h: s };
+        el.className = "bxf bxf-loot-carry is-icon";
+        el.innerHTML = `<img src="" alt="" draggable="false">`;
+      } else {
+        const cells = complex ? rotateShape(shape, 0) : [[0, 0]];
+        const { w, h } = sizeOf(cells);
+        const rect = cells.length === w * h;
+        size = { w: w * c, h: h * c };
+        el.className = `bxf bxf-inv-ghost bxf-loot-carry${rect ? "" : " is-shaped"}`;
+        el.style.setProperty("--c", `var(--bxf-rarity-${rec.rarity})`);
+        const edges = cellEdges(cells);
+        el.innerHTML = `<span class="bxf-inv__clip" style="clip-path: ${rect ? "none" : shapeClip(cells, c)}">${rect ? "" : cells.map(([x, y], i) => `<i class="bxf-inv__cellbg" style="left:${x * c}px;top:${y * c}px;width:${c}px;height:${c}px;border-width:${edges[i]}"></i>`).join("")}<img src="" alt="" draggable="false" style="width:${size.w - 10}px;height:${size.h - 10}px"></span>`;
+      }
+      el.querySelector("img").src = rec.img;
+      el.style.width = `${size.w}px`;
+      el.style.height = `${size.h}px`;
+      doc.body.append(el);
+    }
+
+    function clearFoot(g = grid) {
+      const foot = g?.querySelector("[data-bxf-foot]");
+      if (foot) { foot.hidden = true; foot.replaceChildren(); }
+    }
+
+    /** Footprint on the sheet's grid at the snapped spot; remembers where the pickup should aim. */
+    function showFoot(app, g, ptr, c, complex) {
+      const r = g.getBoundingClientRect();
+      const x = Math.round((ptr.x - size.w / 2 - r.left) / c);
+      const y = Math.round((ptr.y - size.h / 2 - r.top) / c);
+      const board = inventory.board(app.actor);
+      const cells = complex ? footprint(shape, { x, y, rot: 0 }) : [[x, y]];
+      const free = complex ? cellsFree(board, cells, null).ok : x >= 0 && y >= 0 && x < board.cols && slotFree(board, y * board.cols + x, null);
+      const foot = g.querySelector("[data-bxf-foot]");
+      if (foot) {
+        foot.replaceChildren();
+        foot.hidden = false;
+        foot.className = `bxf-inv__foot ${free ? "is-ok" : "is-near"}`;
+        for (const [cx, cy] of cells) {
+          const i = doc.createElement("i");
+          i.style.left = `${cx * c}px`;
+          i.style.top = `${cy * c}px`;
+          foot.append(i);
+        }
+      }
+      spot = { app, el: g.closest(".bxf-player-sheet"), prefer: { x: Math.max(0, x), y: Math.max(0, y) } };
+    }
+
+    /** Called every frame while off the map. */
+    function update(ptr, under, angle) {
+      const sheetEl = under?.closest?.(".bxf-player-sheet");
+      const app = sheetEl && env.foundry.applications.instances.get(sheetEl.id);
+      const g = app?.actor?.isOwner ? sheetEl.querySelector("[data-bxf-grid]") : null;
+      const r = g?.getBoundingClientRect();
+      const overGrid = Boolean(r && ptr.x >= r.left && ptr.y >= r.top && ptr.x < r.right && ptr.y < r.bottom);
+      const c = overGrid ? Number(g.dataset.cell) || 52 : 0;
+      const complex = overGrid && g.dataset.mode === "complex";
+      const want = overGrid ? `tile:${c}:${complex}` : "icon";
+      if (`${mode === "tile" ? `tile:${el.dataset.c}:${el.dataset.complex}` : mode}` !== want) {
+        const center = pos ? { x: pos.x + size.w / 2, y: pos.y + size.h / 2 } : ptr;
+        build(overGrid ? "tile" : "icon", c, complex);
+        if (overGrid) { el.dataset.c = String(c); el.dataset.complex = String(complex); }
+        pos = { x: center.x - size.w / 2, y: center.y - size.h / 2 };
+      }
+      if (grid && (grid !== g || !overGrid)) clearFoot(grid);
+      grid = overGrid ? g : null;
+      spot = app?.actor ? { app, el: sheetEl, prefer: null } : null;
+      if (overGrid) showFoot(app, g, ptr, c, complex);
+      const follow = reduced() ? 1 : 0.32;
+      pos.x += (ptr.x - size.w / 2 - pos.x) * follow;
+      pos.y += (ptr.y - size.h / 2 - pos.y) * follow;
+      const lift = mode === "tile" ? " scale(1.06)" : "";
+      el.style.opacity = "1";
+      el.style.transform = `translate(${pos.x}px, ${pos.y}px) rotate(${reduced() ? 0 : angle}deg)${lift}`;
+    }
+
+    /** Back on the map: hide (the map sprite takes over) and clear any footprint. */
+    function hide() {
+      if (el) el.style.opacity = "0";
+      clearFoot();
+      grid = null;
+      spot = null;
+    }
+
+    async function animateTo(transform, opacity = 1, ms = 200) {
+      if (!el) return;
+      await el.animate([{ transform: el.style.transform, opacity: Number(el.style.opacity || 1) }, { transform, opacity }],
+        { duration: reduced() ? 60 : ms, easing: "cubic-bezier(.2,.9,.25,1)", fill: "forwards" }).finished.catch(() => {});
+    }
+
+    /** Fly into the new tile once the sheet shows it (the tile stays hidden until the carried copy arrives). */
+    async function flyIntoTile(sheetEl, itemId) {
+      clearFoot();
+      let tile = null;
+      for (let i = 0; i < 45 && !tile; i++) {
+        tile = sheetEl?.querySelector(`.bxf-inv__grid [data-item-id="${itemId}"]`);
+        if (!tile) await new Promise((r) => requestAnimationFrame(r));
+      }
+      if (!tile) return vanish();
+      const r = tile.getBoundingClientRect();
+      tile.style.visibility = "hidden";
+      if (el) el.style.transformOrigin = "0 0";
+      const sx = r.width / size.w;
+      const sy = r.height / size.h;
+      await animateTo(`translate(${r.left}px, ${r.top}px) rotate(0deg) scale(${sx}, ${sy})`);
+      if (!reduced() && el) {
+        const at = (a, b) => `translate(${r.left}px, ${r.top}px) scale(${sx * a}, ${sy * b})`;
+        await el.animate([{ transform: at(1, 1) }, { transform: at(1.05, 0.92) }, { transform: at(0.98, 1.03) }, { transform: at(1, 1) }],
+          { duration: 220, easing: "ease-out", fill: "forwards" }).finished.catch(() => {});
+      }
+      tile.style.visibility = "";
+      remove();
+    }
+
+    async function vanish() {
+      clearFoot();
+      if (pos) await animateTo(`translate(${pos.x}px, ${pos.y + 16}px) scale(0.6)`, 0, 220);
+      remove();
+    }
+
+    function remove() {
+      clearFoot();
+      el?.remove();
+      el = null;
+    }
+
+    return { update, hide, target: () => spot, flyIntoTile, vanish, remove, shown: () => Boolean(el) && el.style.opacity !== "0" };
+  };
+}

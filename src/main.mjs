@@ -114,7 +114,7 @@ Hooks.once("init", () => {
   });
   transfers.register();
   lootCanvas = createLootCanvas({
-    env: globalThis, loot, getRules: () => runtime.registry.get("lootRules"), logger: runtime.logger,
+    env: globalThis, loot, inventory, getRules: () => runtime.registry.get("lootRules"), logger: runtime.logger,
     notify: notices.notify,
     pickupNotice: notices.pickup
   });

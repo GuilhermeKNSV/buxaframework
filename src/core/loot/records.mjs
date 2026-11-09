@@ -6,6 +6,7 @@
 import { isPlainObject, deepClone } from "../deep.mjs";
 import { readVersioned } from "../versioned.mjs";
 import { RARITIES } from "../rarity.mjs";
+import { normalizeShape, validateShape } from "../inventory/geometry.mjs";
 
 export const LOOT_VERSION = 1;
 export const LOOT_RULES_VERSION = 1;
@@ -106,5 +107,8 @@ export function quickDropPoint(tokenCenter, gridSize, rect, taken = []) {
 
 /** What a player may see of a record (R21): the name, art, rarity, quantity and place only. */
 export function publicView(rec) {
-  return { id: rec.id, x: rec.x, y: rec.y, size: rec.size, rot: rec.rot, quantity: rec.quantity, name: rec.name, img: rec.img, rarity: rec.rarity };
+  // The shape is public: anyone carrying it to an inventory sees the cells it will take.
+  const raw = rec.data?.flags?.buxaframework?.item?.shape;
+  const shape = Array.isArray(raw) && !validateShape(raw).length ? normalizeShape(raw) : [[0, 0]];
+  return { id: rec.id, x: rec.x, y: rec.y, size: rec.size, rot: rec.rot, quantity: rec.quantity, name: rec.name, img: rec.img, rarity: rec.rarity, shape };
 }
