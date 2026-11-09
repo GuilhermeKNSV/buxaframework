@@ -810,6 +810,10 @@
       "Rotate": {
         "Name": "Turn the item you are dragging",
         "Hint": "While dragging an item in a Complex inventory: turn it 90°. Shift + mouse wheel also turns it. When nothing is being dragged the key does its usual job."
+      },
+      "SwapSet": {
+        "Name": "Swap weapon set",
+        "Hint": "Switch the weapon set (I / II) of the selected token's character, or your own character."
       }
     },
     "IDS": {
@@ -1142,6 +1146,73 @@
         "TakeOffDetail": "Back to the inventory",
         "Switch": "Switch to weapon set {set}"
       }
+    },
+    "EqD": {
+      "Title": "Equipment layout",
+      "MenuName": "Equipment layout",
+      "MenuLabel": "Design the layout",
+      "MenuHint": "Equipment slots, weapon sets and panel art for every character's Inventory tab.",
+      "AddSlot": "Add a slot",
+      "Tab": "Tab",
+      "Snap": "Snap",
+      "Selected": "Selected slot",
+      "Label": "Label",
+      "Type": {
+        "weapon": "Weapon",
+        "offhand": "Offhand",
+        "helmet": "Helmet",
+        "chestplate": "Chestplate",
+        "pants": "Pants",
+        "boots": "Boots",
+        "gloves": "Gloves",
+        "belt": "Belt",
+        "mask": "Mask",
+        "cape": "Cape",
+        "ring": "Ring",
+        "necklace": "Necklace",
+        "misc": "Misc",
+        "potion": "Potion",
+        "scroll": "Scroll",
+        "backpack": "Backpack",
+        "gold": "Gold"
+      },
+      "SizeLabel": "Size",
+      "Sets": "Weapon sets",
+      "Colour": "Colour",
+      "Background": "Background",
+      "SlotIcon": "Slot icon",
+      "Hidden": "Hidden",
+      "HiddenHint": "Only usable while an equipped item unlocks it.",
+      "Position": "Position",
+      "Copy": "Copy",
+      "CopyDetail": "Click on the grid to place it; right-click cancels.",
+      "CopyHint": "Click on the grid to place the copy · right-click or Esc cancels",
+      "Delete": "Delete",
+      "TabSettings": "This tab",
+      "TabName": "Tab name",
+      "Columns": "Columns",
+      "Rows": "Rows",
+      "PanelArt": "Panel art",
+      "NoArt": "Dark textured panel",
+      "Darken": "Darken art",
+      "DeleteTab": "Delete this tab",
+      "DeleteTabText": "This tab has slots. Delete the tab and its slots? Items in them move to Needs a place.",
+      "SideHint": "Click a slot to edit it. Right-click a slot: Colour, Copy, Delete. Drag to move.",
+      "Reset": "Reset to default",
+      "ResetText": "Replace the whole layout with the default one? Nothing is saved until Apply layout.",
+      "Apply": "Apply layout",
+      "Saved": "Equipment layout saved.",
+      "Flagged": "{n} slot(s) lie outside this tab: move them or make the tab bigger.",
+      "Size": {
+        "small": "Small",
+        "wide": "Wide",
+        "tall": "Tall",
+        "long": "Long",
+        "large": "Large",
+        "body": "Body",
+        "huge": "Huge"
+      },
+      "TypeLabel": "Type"
     }
   }
 }

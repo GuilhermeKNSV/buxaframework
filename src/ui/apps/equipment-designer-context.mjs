@@ -1,0 +1,43 @@
+import { SLOT_TYPES, SLOT_SIZES, slotFootprint, outOfRange } from "../../core/equipment/layout.mjs";
+import { slotIconSvg } from "../base/slot-icons.mjs";
+
+export const DESIGN_CELL = 44;
+
+/**
+ * View for the equipment layout designer (spec equipment R1-R3, R31-R34; design m5/Designer). Pure.
+ * s: { draft, tab, selected, copying, errors, dirty }
+ */
+export function buildDesignerView(s, { localize: L, format: F }) {
+  const layout = s.draft;
+  const tab = layout.tabs.find((t) => t.id === s.tab) ?? layout.tabs[0];
+  const sizeText = (size) => { const [w, h] = SLOT_SIZES[size]; return `${L(`BUXA.EqD.Size.${size}`)} · ${w}×${h}`; };
+  const flagged = new Set(outOfRange(layout));
+  const sel = layout.slots.find((x) => x.id === s.selected && x.tab === tab.id) ?? null;
+  const D = DESIGN_CELL;
+  return {
+    palette: Object.entries(SLOT_TYPES).map(([type, d]) => ({ type, label: L(`BUXA.EqD.Type.${type}`), size: sizeText(d.size) })),
+    tabs: layout.tabs.map((t) => ({ id: t.id, label: t.label, on: t.id === tab.id })),
+    canAddTab: layout.tabs.length < 16,
+    tab: { id: tab.id, label: tab.label, cols: tab.cols, rows: tab.rows, bg: tab.bg ?? "", dim: tab.dim ?? 40, canDelete: layout.tabs.length > 1 },
+    snap: layout.snap,
+    grid: { width: tab.cols * D, height: tab.rows * D, cell: D, bg: tab.bg ?? "", dim: (tab.dim ?? 40) / 100 },
+    copying: Boolean(s.copying),
+    slots: layout.slots.filter((x) => x.tab === tab.id).map((x) => {
+      const [w, h] = slotFootprint(x);
+      return {
+        id: x.id, label: x.label, left: Math.round(x.x * D), top: Math.round(x.y * D), width: w * D, height: h * D,
+        color: x.color, bg: x.bg, icon: x.bg ? "" : slotIconSvg(x.type), hidden: x.hidden, sel: x.id === s.selected, flagged: flagged.has(x.id),
+        sets: x.capacity > 1 ? x.capacity : 0
+      };
+    }),
+    flaggedText: flagged.size ? F("BUXA.EqD.Flagged", { n: flagged.size }) : "",
+    sel: sel ? {
+      id: sel.id, label: sel.label, color: sel.color, bg: sel.bg, hidden: sel.hidden, capacity: sel.capacity,
+      position: `x ${sel.x} · y ${sel.y}`,
+      types: Object.keys(SLOT_TYPES).map((t) => ({ value: t, label: L(`BUXA.EqD.Type.${t}`), selected: t === sel.type })),
+      sizes: Object.entries(SLOT_SIZES).map(([z, [w, h]]) => ({ value: z, label: `${w}×${h}`, aria: sizeText(z), on: z === sel.size }))
+    } : null,
+    errors: s.errors ?? [],
+    dirty: s.dirty
+  };
+}

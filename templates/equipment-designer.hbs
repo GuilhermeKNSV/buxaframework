@@ -1,0 +1,72 @@
+<div class="bxf-eqd">
+  <aside class="bxf-eqd__palette">
+    <span class="bxf-eqd__cap">{{localize "BUXA.EqD.AddSlot"}}</span>
+    <div class="bxf-eqd__types">
+      {{#each palette}}<button type="button" class="bxf-eqd__type" data-d-add="{{type}}"><span class="bxf-eqd__tname">{{label}}</span><span class="bxf-eqd__tsize">{{size}}</span><span class="bxf-eqd__plus" aria-hidden="true">+</span></button>{{/each}}
+    </div>
+  </aside>
+
+  <main class="bxf-eqd__main">
+    <div class="bxf-eqd__bar">
+      <div class="bxf-seg bxf-seg--sm" role="tablist">{{#each tabs}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-d-tab="{{id}}" role="tab" aria-selected="{{on}}">{{label}}</button>{{/each}}</div>
+      {{#if canAddTab}}<button type="button" class="bxf-btn" data-d="addTab">+ {{localize "BUXA.EqD.Tab"}}</button>{{/if}}
+      <span class="bxf-eqd__spacer"></span>
+      <span class="bxf-eqd__cap">{{localize "BUXA.EqD.Snap"}}</span>
+      <label class="bxf-switch"><input type="checkbox" data-d-field="snap" {{#if snap}}checked{{/if}} aria-label="{{localize "BUXA.EqD.Snap"}}"><span></span></label>
+    </div>
+    <div class="bxf-eqd__stage">
+      <div class="bxf-eqd__grid{{#if copying}} is-copying{{/if}}" data-d-grid data-cell="{{grid.cell}}" style="width: {{grid.width}}px; height: {{grid.height}}px; --cell: {{grid.cell}}px{{#if grid.bg}}; --eq-bg: url('{{grid.bg}}'){{/if}}; --eq-dim: {{grid.dim}}">
+        {{#each slots}}
+        <div class="bxf-eqd__slot{{#if sel}} is-sel{{/if}}{{#if flagged}} is-flagged{{/if}}{{#if hidden}} is-hidden{{/if}}" data-d-slot="{{id}}" tabindex="0" role="button" aria-label="{{label}}"
+          style="left: {{left}}px; top: {{top}}px; width: {{width}}px; height: {{height}}px; --s: {{color}}{{#if bg}}; --slot-bg: url('{{bg}}'){{/if}}">
+          {{{icon}}}<span class="bxf-eqd__label">{{label}}</span>{{#if sets}}<span class="bxf-eqd__sets">×{{sets}}</span>{{/if}}
+        </div>
+        {{/each}}
+      </div>
+      {{#if copying}}<p class="bxf-eqd__hint is-copy">{{localize "BUXA.EqD.CopyHint"}}</p>{{/if}}
+      {{#if flaggedText}}<p class="bxf-eqd__hint is-flag">{{flaggedText}}</p>{{/if}}
+    </div>
+  </main>
+
+  <aside class="bxf-eqd__side">
+    {{#if sel}}
+    <span class="bxf-eqd__cap">{{localize "BUXA.EqD.Selected"}}</span>
+    <div class="bxf-eqd__form">
+      <span class="bxf-eqd__cap">{{localize "BUXA.EqD.Label"}}</span><input type="text" data-d-field="slot.label" value="{{sel.label}}" maxlength="40" aria-label="{{localize "BUXA.EqD.Label"}}">
+      <span class="bxf-eqd__cap">{{localize "BUXA.EqD.TypeLabel"}}</span>
+      <select data-d-field="slot.type" aria-label="{{localize "BUXA.EqD.TypeLabel"}}">{{#each sel.types}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      <span class="bxf-eqd__cap">{{localize "BUXA.EqD.SizeLabel"}}</span>
+      <div class="bxf-seg bxf-seg--sm bxf-eqd__sizes">{{#each sel.sizes}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-d-size="{{value}}" aria-label="{{aria}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
+      <span class="bxf-eqd__cap">{{localize "BUXA.EqD.Sets"}}</span><input type="number" data-d-field="slot.capacity" value="{{sel.capacity}}" min="1" max="12" step="1" aria-label="{{localize "BUXA.EqD.Sets"}}">
+      <span class="bxf-eqd__cap">{{localize "BUXA.EqD.Colour"}}</span><input type="color" data-d-field="slot.color" value="{{sel.color}}" aria-label="{{localize "BUXA.EqD.Colour"}}">
+      <span class="bxf-eqd__cap">{{localize "BUXA.EqD.Background"}}</span>
+      <div class="bxf-eqd__row"><span class="bxf-eqd__path">{{#if sel.bg}}{{sel.bg}}{{else}}{{localize "BUXA.EqD.SlotIcon"}}{{/if}}</span><button type="button" class="bxf-btn" data-d="slotBg">{{localize "BUXA.Looks.Browse"}}</button></div>
+      <span class="bxf-eqd__cap">{{localize "BUXA.EqD.Hidden"}}</span>
+      <div class="bxf-eqd__row"><label class="bxf-switch"><input type="checkbox" data-d-field="slot.hidden" {{#if sel.hidden}}checked{{/if}} aria-label="{{localize "BUXA.EqD.Hidden"}}"><span></span></label><span class="bxf-eqd__note">{{localize "BUXA.EqD.HiddenHint"}}</span></div>
+      <span class="bxf-eqd__cap">{{localize "BUXA.EqD.Position"}}</span><span class="bxf-eqd__note">{{sel.position}}</span>
+    </div>
+    <div class="bxf-eqd__row"><button type="button" class="bxf-btn" data-d="copy">{{localize "BUXA.EqD.Copy"}}</button><button type="button" class="bxf-btn bxf-btn--danger" data-d="delete">{{localize "BUXA.EqD.Delete"}}</button></div>
+    {{else}}
+    <span class="bxf-eqd__cap">{{localize "BUXA.EqD.TabSettings"}}</span>
+    <div class="bxf-eqd__form">
+      <span class="bxf-eqd__cap">{{localize "BUXA.EqD.Label"}}</span><input type="text" data-d-field="tab.label" value="{{tab.label}}" maxlength="32" aria-label="{{localize "BUXA.EqD.TabName"}}">
+      <span class="bxf-eqd__cap">{{localize "BUXA.EqD.Columns"}}</span><input type="number" data-d-field="tab.cols" value="{{tab.cols}}" min="4" max="24" step="1" aria-label="{{localize "BUXA.EqD.Columns"}}">
+      <span class="bxf-eqd__cap">{{localize "BUXA.EqD.Rows"}}</span><input type="number" data-d-field="tab.rows" value="{{tab.rows}}" min="1" max="24" step="1" aria-label="{{localize "BUXA.EqD.Rows"}}">
+      <span class="bxf-eqd__cap">{{localize "BUXA.EqD.PanelArt"}}</span>
+      <div class="bxf-eqd__row"><span class="bxf-eqd__path">{{#if tab.bg}}{{tab.bg}}{{else}}{{localize "BUXA.EqD.NoArt"}}{{/if}}</span><button type="button" class="bxf-btn" data-d="tabBg">{{localize "BUXA.Looks.Browse"}}</button></div>
+      <span class="bxf-eqd__cap">{{localize "BUXA.EqD.Darken"}}</span><input type="range" data-d-field="tab.dim" value="{{tab.dim}}" min="0" max="90" step="5" aria-label="{{localize "BUXA.EqD.Darken"}}">
+    </div>
+    {{#if tab.canDelete}}<div class="bxf-eqd__row"><button type="button" class="bxf-btn bxf-btn--danger" data-d="deleteTab">{{localize "BUXA.EqD.DeleteTab"}}</button></div>{{/if}}
+    <p class="bxf-eqd__note">{{localize "BUXA.EqD.SideHint"}}</p>
+    {{/if}}
+    {{#if errors.length}}<div class="bxf-eqd__errors" role="alert">{{#each errors}}<span>{{this}}</span>{{/each}}</div>{{/if}}
+  </aside>
+
+  <footer class="bxf-eqd__foot">
+    <button type="button" class="bxf-btn bxf-btn--quiet" data-d="reset">{{localize "BUXA.EqD.Reset"}}</button>
+    <span class="bxf-eqd__spacer"></span>
+    {{#if dirty}}<span class="bxf-eqd__dirty">● {{localize "BUXA.PS.Unsaved"}}</span>{{/if}}
+    <button type="button" class="bxf-btn bxf-btn--quiet" data-d="cancel">{{localize "BUXA.Common.Cancel"}}</button>
+    <button type="button" class="bxf-btn bxf-btn--primary" data-d="apply">{{localize "BUXA.EqD.Apply"}}</button>
+  </footer>
+</div>

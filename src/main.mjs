@@ -28,6 +28,7 @@ import { createProgressionSettingsClass } from "./ui/apps/progression-settings.m
 import { createItemDisplaySettingsClass } from "./ui/apps/item-display-settings.mjs";
 import { createImageLibraryClass } from "./ui/apps/image-library.mjs";
 import { createEquipment } from "./services/equipment.mjs";
+import { createEquipmentDesignerClass } from "./ui/apps/equipment-designer.mjs";
 import { setImagePicker } from "./ui/base/image-pick.mjs";
 import { seedFromLegacySwitches } from "./core/items/display-defaults.mjs";
 import { createProgressionFx } from "./integrations/progression-fx.mjs";
@@ -51,6 +52,21 @@ Hooks.once("init", () => {
     editable: [{ key: "KeyR" }],
     precedence: foundry.CONST.KEYBINDING_PRECEDENCE.PRIORITY,
     onDown: () => rotateActiveDrag(1)
+  });
+  // Weapon set I / II (owner pick Q2, like the reference): X by default, changeable. Acts on the selected token's
+  // character, else the user's own character; only owners.
+  game.keybindings.register("buxaframework", "swapWeaponSet", {
+    name: "BUXA.Keys.SwapSet.Name",
+    hint: "BUXA.Keys.SwapSet.Hint",
+    editable: [{ key: "KeyX" }],
+    onDown: () => {
+      const actor = canvas?.tokens?.controlled?.[0]?.actor ?? game.user.character;
+      if (!actor?.isOwner || !equipmentRef) return false;
+      const count = Math.max(1, ...runtime.registry.get("equipment").slots.map((s) => s.capacity));
+      if (count < 2) return false;
+      equipmentRef.switchSet(actor, ((equipmentRef.state(actor).set ?? 0) + 1) % count);
+      return true;
+    }
   });
   runtime = createRuntime(globalThis, { notifyError: (m) => notices.error(m) });
   runtime.init();
@@ -194,6 +210,11 @@ Hooks.once("init", () => {
   game.settings.registerMenu(MODULE_ID, "itemDisplay", {
     name: "BUXA.IDS.MenuName", label: "BUXA.IDS.MenuLabel", hint: "BUXA.IDS.MenuHint",
     icon: "fa-solid fa-swatchbook", type: ItemDisplaySettings, restricted: true
+  });
+  const EquipmentDesigner = createEquipmentDesignerClass(foundry.applications, BuxaAppMixin, { registry: runtime.registry, env: globalThis });
+  game.settings.registerMenu(MODULE_ID, "equipmentLayout", {
+    name: "BUXA.EqD.MenuName", label: "BUXA.EqD.MenuLabel", hint: "BUXA.EqD.MenuHint",
+    icon: "fa-solid fa-shirt", type: EquipmentDesigner, restricted: true
   });
   game.settings.registerMenu(MODULE_ID, "playerSheet", {
     name: "BUXA.PS.MenuName", label: "BUXA.PS.MenuLabel", hint: "BUXA.PS.MenuHint",
