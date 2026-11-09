@@ -109,6 +109,8 @@ export function createEquipmentDesignerClass({ api }, BuxaAppMixin, { registry, 
       if (add) { const r = addSlot(this.draft, add.dataset.dAdd, this.tab); return r.id && this.#set(r.layout, { select: r.id }); }
       const tabBtn = t.closest?.("[data-d-tab]");
       if (tabBtn) { this.tab = tabBtn.dataset.dTab; this.selected = null; return this.render({ parts: ["body"] }); }
+      const art = t.closest?.("[data-d-art]");
+      if (art) return this.#set({ ...deepClone(this.draft), art: art.dataset.dArt });
       const size = t.closest?.("[data-d-size]");
       if (size && this.selected) return this.#set(editSlot(this.draft, this.selected, { size: size.dataset.dSize }));
       const grid = t.closest?.("[data-d-grid]");

@@ -12,6 +12,8 @@ V2 has no equipment code yet; effects exist only as item kind "Effect". Specs: `
 - M5-3 BUILT: equipment panel on the Inventory tab (drag to slot with green/red, swap, take off by drag, double-click equip/take off, menu Equip/Take off with reasons, I / II switch + X key, recovery list, notices). Equipped item art in long/tall slots is not enlarged yet (equip art editor, M5-4).
 - ui-reviewer 2026-11-09: fixed panel = grid width, tabs row, own-slot hover, red-slot reason, designer error text, size grid, read-only set buttons, a11y, hover glow, size caption. Open: art fill in tall slots → options board with M5-4 (contain / cover / diagonal); designer keyboard move and auto cell size at narrow widths; preview states for tabs, read-only, locked slot.
 
+- M5-4 BUILT 2026-11-09 (boards 5–7 approved, owner pick: Diagonal): Configure → Equipment (by type / choose slots / can't be equipped; any slot or types; +N cells; hidden slot unlocks; picture fill + "Adjust per slot size…"), slot picture rules (`core/equipment/art.mjs`; world default `layout.art` = diagonal, applied to weapon/rod/wand pictures, upright pictures fit; item `equipArt { fill, sizes }`), equip art editor (per slot size move/zoom/turn, Shift 15°), "Pictures" switch in the layout designer.
+
 ## Seam with later milestones
 - **M5 owns** effects: define, edit, apply, display, remove, condition chips, Effect HUD, Effect Sheet, hooks/API.
 - **M10 owns** effect ticks, expiry by turns, out-of-combat expiry. Until then the effect editor shows "Ticking arrives with combat (M10)".

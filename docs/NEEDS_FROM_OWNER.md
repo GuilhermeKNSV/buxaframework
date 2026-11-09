@@ -14,7 +14,10 @@
 - [ ] **Pop-out inventory**: drag the INVENTORY plate out of the sheet and let go outside it: the grid opens as its own window there; the sheet shows "The inventory is in its own window · Bring it back". In the window: move, stack, split, use, double-click equip, right-click menu, drag to the map, drag onto the sheet's equipment slots, drag from a slot into the window's grid, pick up map items into it.
 - [ ] Window: drag it around; the **pin** (header) locks it in place (no moving or resizing; click again to unpin); **✕** puts the inventory back in the sheet. F5 / closing the sheet: it comes back where it was (per user).
 - [ ] Scrolled down in the Inventory tab, move an item: the page no longer slides sideways or jumps.
-- Note: the item Configure "Equipment" section (where it can be worn, +cells, unlocks, art in slots) is M5-4, next.
+- [ ] **Configure → Equipment** (GM): Equipping = By its type (shows what that means) / Choose slots (Any slot or slot chips) / Can't be equipped; Extra inventory cells (− / +); Unlocks hidden slots (chips of the layout's hidden slots); Picture = World default / Fit / Fill / Diagonal; preview of the item in a hand slot and a small slot. Save changes, then equip it on a sheet.
+- [ ] Weapons sit diagonal-turned (upright, filling the hand slots); armour, shields, potions fit without turning.
+- [ ] **Adjust per slot size…**: pick a size on top, drag the picture / corner (zoom) / dot (turn, Shift 15°) or type numbers; Reset this size / all; Apply, then Save changes: the sheet's slot shows it.
+- [ ] Settings → Equipment layout: **Pictures** Fit / Fill / Diagonal (world default), Apply layout.
 
 ## Done — M4 inventory + loot checked by owner 2026-11-09
 - [ ] Player Sheet settings → **Inventory**: try Simple first (default), later switch to **Complex** (e.g. 10 × 5). Save.

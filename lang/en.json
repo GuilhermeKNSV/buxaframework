@@ -1237,7 +1237,8 @@
         "rows": "rows",
         "dim": "darken"
       },
-      "TabSize": "{cols} × {rows}"
+      "TabSize": "{cols} × {rows}",
+      "Pictures": "Pictures"
     },
     "EqC": {
       "Group": "Equipment",
