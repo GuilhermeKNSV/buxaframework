@@ -215,7 +215,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
     let prefer = null;
     if (grid) {
       const r = grid.getBoundingClientRect();
-      const c = Number(grid.dataset.cell) || 52;
+      const c = Number(grid.dataset.cell) || 48;
       if (clientX >= r.left && clientY >= r.top && clientX < r.right && clientY < r.bottom) {
         prefer = { x: Math.floor((clientX - r.left) / c), y: Math.floor((clientY - r.top) / c) };
       }

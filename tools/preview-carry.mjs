@@ -27,7 +27,7 @@ const occupancy = new Map();
 for (const t of document.querySelectorAll(".bxf-inv__grid .bxf-inv__item")) {
   const g = t.parentElement.getBoundingClientRect(), r = t.getBoundingClientRect();
   const shape = JSON.parse(t.dataset.shape);
-  const x = Math.round((r.left - g.left) / 52), y = Math.round((r.top - g.top) / 52);
+  const x = Math.round((r.left - g.left) / 48), y = Math.round((r.top - g.top) / 48);
   for (const [cx, cy] of footprint(shape, { x, y, rot: Number(t.dataset.rot) || 0 })) occupancy.set(cx + "," + cy, t.dataset.itemId);
 }
 const env = { document, canvas: { stage: { scale: { x: 1 } } }, foundry: { applications: { instances: { get: () => ({ actor: { isOwner: true } }) } } } };
@@ -42,7 +42,7 @@ window.target = () => carry.target()?.prefer ?? null;
 let failures = 0;
 const grid = await page.locator("[data-bxf-grid]").boundingBox();
 // Free area (lower right): green, inventory tile.
-await page.evaluate(({ x, y }) => window.at(x, y), { x: grid.x + 52 * 7.5, y: grid.y + 52 * 3.5 });
+await page.evaluate(({ x, y }) => window.at(x, y), { x: grid.x + 48 * 7.5, y: grid.y + 48 * 3.5 });
 let s = await page.evaluate(() => ({ foot: window.footState(), cls: window.carryClass(), target: window.target() }));
 await page.screenshot({ path: `${root}design/previews/carry-free.png` });
 if (!s.foot.shown || !s.foot.cls.includes("is-ok") || s.foot.n !== 4 || !s.cls.includes("bxf-inv-ghost")) { failures += 1; console.log("free spot: FAIL", JSON.stringify(s)); } else console.log("free spot: ok", JSON.stringify(s.target));
@@ -50,7 +50,7 @@ if (!s.foot.shown || !s.foot.cls.includes("is-ok") || s.foot.n !== 4 || !s.cls.i
 const art = await page.evaluate(() => window.carryArt());
 if (!art.includes("rotate(-30deg)") || !art.includes("scale(1.5)")) { failures += 1; console.log("carried art: FAIL", art); } else console.log("carried art: ok");
 // Over other items: dashed gold (goes to the nearest free spot).
-await page.evaluate(({ x, y }) => window.at(x, y), { x: grid.x + 52 * 1.5, y: grid.y + 52 * 0.8 });
+await page.evaluate(({ x, y }) => window.at(x, y), { x: grid.x + 48 * 1.5, y: grid.y + 48 * 0.8 });
 s = await page.evaluate(() => ({ foot: window.footState(), cls: window.carryClass() }));
 await page.screenshot({ path: `${root}design/previews/carry-near.png` });
 if (!s.foot.cls.includes("is-near")) { failures += 1; console.log("taken spot: FAIL", JSON.stringify(s)); } else console.log("taken spot: ok");

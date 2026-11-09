@@ -110,7 +110,7 @@ export function makeCarry({ env, inventory, reduced, plainDefault = () => false 
     function update(ptr, under, angle) {
       const { sheetEl, app, g } = sheetAt(ptr, under);
       const overGrid = Boolean(g);
-      const c = overGrid ? Number(g.dataset.cell) || 52 : 0;
+      const c = overGrid ? Number(g.dataset.cell) || 48 : 0;
       const complex = overGrid && g.dataset.mode === "complex";
       const want = overGrid ? `tile:${c}:${complex}` : "icon";
       if (`${mode === "tile" ? `tile:${el.dataset.c}:${el.dataset.complex}` : mode}` !== want) {

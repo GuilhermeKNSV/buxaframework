@@ -65,7 +65,7 @@
   .bxf .bxf-inv__foot b { position: absolute; white-space: nowrap; padding: 2px 6px; background: rgba(5, 7, 12, 0.85); font: 600 11px/1.4 var(--bxf-font-sans); color: var(--bxf-penalty); }
   .bxf .bxf-inv__tray { box-sizing: border-box; max-width: 100%; display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--bxf-surface-1); border: 1px dashed var(--bxf-line-strong); }
   .bxf .bxf-inv__trayrow { display: flex; flex-wrap: wrap; gap: 8px; }
-  .bxf .bxf-inv__item.is-tray { position: relative; width: var(--cell, 52px); height: var(--cell, 52px); }
+  .bxf .bxf-inv__item.is-tray { position: relative; width: var(--cell, 48px); height: var(--cell, 48px); }
   .bxf .bxf-inv__item.is-tray img { width: 42px; height: 42px; }
   .bxf .bxf-inv__hint { margin: 0; font-size: 12px; color: var(--bxf-ink-muted); }
   .bxf.bxf-dragging .bxf-inv__item:not(.is-lifted) { cursor: grabbing; }
@@ -79,7 +79,7 @@
     transition: opacity 0.12s, filter 0.12s;
   }
   .bxf.bxf-inv-ghost img { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: var(--rot, 0deg); object-fit: contain; border: none; }
-  .bxf.bxf-inv-ghost .bxf-inv__cellbg { position: absolute; width: 52px; height: 52px; box-sizing: border-box; border: 0 solid var(--c); background: color-mix(in srgb, var(--c) 20%, var(--bxf-surface-1)); }
+  .bxf.bxf-inv-ghost .bxf-inv__cellbg { position: absolute; width: var(--cell, 48px); height: var(--cell, 48px); box-sizing: border-box; border: 0 solid var(--c); background: color-mix(in srgb, var(--c) 20%, var(--bxf-surface-1)); }
   /* Shaped items: no box around the empty corners; the cells carry the fill and one outline, the shadow follows the shape. */
   .bxf.bxf-inv-ghost.is-shaped { border: none; background: none; box-shadow: none; filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 10px color-mix(in srgb, var(--c) 40%, transparent)); }
   .bxf.bxf-inv-ghost.is-shaped.is-bad { filter: saturate(0.4) brightness(0.8) drop-shadow(0 14px 16px rgba(0, 0, 0, 0.55)); }

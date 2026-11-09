@@ -61,7 +61,7 @@ export function createInventoryTab({ inventory, equipment = null, itemUse, trans
     foot.replaceChildren();
     if (!cell) return;
     const board = inventory.board(sheet.actor);
-    const c = Number(grid.dataset.cell) || 52;
+    const c = Number(grid.dataset.cell) || 48;
     const complex = board.mode === "complex";
     const cells = complex ? footprint(cur.shape, { x: cell.x, y: cell.y, rot: 0 }) : [[cell.x, cell.y]];
     const ok = complex ? cellsFree(board, cells, null).ok : slotFree(board, cell.y * board.cols + cell.x, null);
@@ -270,7 +270,7 @@ export function createInventoryTab({ inventory, equipment = null, itemUse, trans
     const grid = sheet.element.querySelector("[data-bxf-grid]");
     if (!grid || !event) return null;
     const r = grid.getBoundingClientRect();
-    const c = Number(grid.dataset.cell) || 52;
+    const c = Number(grid.dataset.cell) || 48;
     if (event.clientX < r.left || event.clientY < r.top || event.clientX >= r.right || event.clientY >= r.bottom) return null;
     return { x: Math.floor((event.clientX - r.left) / c), y: Math.floor((event.clientY - r.top) / c) };
   }
@@ -285,7 +285,7 @@ export function createInventoryTab({ inventory, equipment = null, itemUse, trans
     if (!actor.isOwner || item.parent?.uuid === actor.uuid) return land(null);
     const prefer = cellAt(sheet, event);
     const grid = sheet.element.querySelector("[data-bxf-grid]");
-    const c = Number(grid?.dataset.cell) || 52;
+    const c = Number(grid?.dataset.cell) || 48;
     const cellRect = () => {
       const r = grid?.getBoundingClientRect();
       return r && prefer ? { left: r.left + prefer.x * c, top: r.top + prefer.y * c } : null;

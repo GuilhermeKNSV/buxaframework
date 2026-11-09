@@ -7,7 +7,6 @@ import { makeSortable } from "../base/sortable.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { tierStyle } from "../../core/progression/config.mjs";
 import { linkedOwnership } from "../../core/ownership.mjs";
-import { wireTabWidth } from "./tab-width.mjs";
 
 const T = `${TEMPLATE_ROOT}/actor`;
 
@@ -24,8 +23,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
   class BuxaActorSheet extends BuxaAppMixin(HandlebarsApplicationMixin(sheets.ActorSheetV2)) {
     static DEFAULT_OPTIONS = {
       classes: ["bxf", "bxf-player-sheet"],
-      // The width then follows the open tab (tab-width.mjs).
-      position: { width: 860, height: 760 },
+      // One size for every tab (owner 2026-11-09): equipment above the inventory, both visible.
+      position: { width: 620, height: 940 },
       window: { resizable: true },
       actions: {
         bxfSpend: BuxaActorSheet.#spend, bxfRefund: BuxaActorSheet.#refund, bxfAddPoints: BuxaActorSheet.#addPoints,
@@ -38,9 +37,10 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
     };
     static PARTS = {
       header: { template: `${T}/header.hbs` },
-      basic: { template: `${T}/basic.hbs` },
-      stats: { template: `${T}/stats.hbs` },
-      inventory: { template: `${T}/inventory.hbs` }
+      // Each tab panel keeps its scroll position when the sheet redraws (owner 2026-11-09: no jump to the top).
+      basic: { template: `${T}/basic.hbs`, scrollable: [".bxf-ps__panel"] },
+      stats: { template: `${T}/stats.hbs`, scrollable: [".bxf-ps__panel"] },
+      inventory: { template: `${T}/inventory.hbs`, scrollable: [".bxf-ps__panel"] }
     };
 
     #last = null;
@@ -71,7 +71,6 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       this.bxfScope.listen(this.element, "change", (e) => this.#onChange(e));
       this.#wireDrag(this.element, this.bxfScope);
       invTab?.wire(this);
-      wireTabWidth(this);
     }
 
     async _onRender(context, options) {

@@ -14,7 +14,7 @@ export function createNativeGhost({ env, enabled, describe }) {
   const reduced = () => globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
   const blank = new Image();
   blank.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-  const CELL = 52;
+  const CELL = 48;
   let g = null;
 
   function readDrag(event) {

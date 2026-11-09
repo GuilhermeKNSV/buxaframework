@@ -40,7 +40,7 @@ export function makeItemDrag(root, o) {
   let drag = null;
 
   const gridOf = () => root.querySelector("[data-bxf-grid]");
-  const cellSize = () => Number(gridOf()?.dataset.cell) || 52;
+  const cellSize = () => Number(gridOf()?.dataset.cell) || 48;
   const itemEl = (id) => root.querySelector(`.bxf-inv__item[data-item-id="${id}"]`);
   const alive = (d) => drag === d;
 
@@ -68,6 +68,7 @@ export function makeItemDrag(root, o) {
     const ghost = doc.createElement("div");
     ghost.className = "bxf bxf-inv-ghost";
     ghost.style.setProperty("--c", getComputedStyle(el).getPropertyValue("--c"));
+    ghost.style.setProperty("--cell", `${c}px`);
     ghost.style.width = `${rect.width}px`;
     ghost.style.height = `${rect.height}px`;
     ghost.style.transformOrigin = `${offX}px ${offY}px`;
@@ -359,6 +360,8 @@ export function makeItemDrag(root, o) {
     if (e.button !== 0 || o.canDrag?.() === false) return;
     const el = e.target.closest?.(".bxf-inv__item");
     if (!el || !root.contains(el) || el.closest(".bxf-pop")) return;
+    // No focus on press: focusing a half-visible tile makes the browser scroll the sheet to it (owner 2026-11-09).
+    e.preventDefault();
     // Grabbing again while the last drop is still animating: end that animation now.
     if (drag?.dropping) finish(drag);
     if (drag) return;

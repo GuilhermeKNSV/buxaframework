@@ -2,7 +2,8 @@ import { rarityColorVar } from "../../core/rarity.mjs";
 import { stackArtFor, layerStyle, artTransform } from "../../core/items/looks.mjs";
 import { sizeOf, rotateShape, cellEdges, shapeClip } from "../../core/inventory/geometry.mjs";
 
-export const CELL = 52;
+/** Inventory cell in px: 48 so ten columns fit the 620 px sheet (owner 2026-11-09). Drag code reads it from data-cell. */
+export const CELL = 48;
 
 /**
  * Inventory tab view (spec inventory R1-R2, R19, R32-R33; design m4 Main/Simple). Pure.
