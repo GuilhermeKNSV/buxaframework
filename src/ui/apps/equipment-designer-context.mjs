@@ -18,7 +18,7 @@ export function buildDesignerView(s, { localize: L, format: F }) {
     palette: Object.entries(SLOT_TYPES).map(([type, d]) => ({ type, label: L(`BUXA.EqD.Type.${type}`), size: sizeText(d.size) })),
     tabs: layout.tabs.map((t) => ({ id: t.id, label: t.label, on: t.id === tab.id })),
     canAddTab: layout.tabs.length < 16,
-    tab: { id: tab.id, label: tab.label, cols: tab.cols, rows: tab.rows, bg: tab.bg ?? "", dim: tab.dim ?? 40, canDelete: layout.tabs.length > 1 },
+    tab: { size: F("BUXA.EqD.TabSize", { cols: tab.cols, rows: tab.rows }), id: tab.id, label: tab.label, cols: tab.cols, rows: tab.rows, bg: tab.bg ?? "", dim: tab.dim ?? 40, canDelete: layout.tabs.length > 1 },
     snap: layout.snap,
     grid: { width: tab.cols * D, height: tab.rows * D, cell: D, bg: tab.bg ?? "", dim: (tab.dim ?? 40) / 100 },
     copying: Boolean(s.copying),

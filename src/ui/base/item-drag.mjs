@@ -168,6 +168,7 @@ export function makeItemDrag(root, o) {
     clearFoot();
     root.querySelectorAll(".bxf-inv__item.is-merge").forEach((x) => x.classList.remove("is-merge"));
     root.querySelectorAll(".bxf-eq__slot.is-ok, .bxf-eq__slot.is-bad").forEach((x) => x.classList.remove("is-ok", "is-bad"));
+    root.querySelectorAll(".bxf-eq__tip").forEach((x) => x.remove());
     d.mergeEl = null;
     d.ghost.classList.remove("is-faded", "is-bad");
   }
@@ -182,8 +183,16 @@ export function makeItemDrag(root, o) {
     d.verdict = ev.verdict ? { ...ev.verdict, target: ev.target, slot: ev.slot } : null;
     if (!ev.verdict) return;
     if (ev.slot) {
+      // Back over its own slot: no colour (the drop just puts it back). A red slot says why.
+      if (ev.verdict.same) return;
       ev.slot.el.classList.add(ev.verdict.ok ? "is-ok" : "is-bad");
-      if (!ev.verdict.ok) d.ghost.classList.add("is-bad");
+      if (!ev.verdict.ok) {
+        d.ghost.classList.add("is-bad");
+        const tip = doc.createElement("b");
+        tip.className = "bxf-eq__tip";
+        tip.textContent = o.explain(ev.verdict.reason);
+        ev.slot.el.append(tip);
+      }
       return;
     }
     if (ev.verdict.mergeInto) {

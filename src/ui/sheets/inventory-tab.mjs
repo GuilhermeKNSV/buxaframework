@@ -143,7 +143,8 @@ export function createInventoryTab({ inventory, equipment = null, itemUse, trans
         return { shape: normalizeShape(it?.shape), rot: it?.rot ?? 0, x: it?.x, y: it?.y, slot: it?.slot, stackKey: it?.stackKey ?? null };
       },
       check: (id, target) => check(sheet.actor, id, target),
-      explain: (reason) => L(`BUXA.Inv.Why.${reason}`),
+      // Grid reasons first, then equipment reasons (wrong type, level, locked…).
+      explain: (reason) => (env.game.i18n.has?.(`BUXA.Inv.Why.${reason}`) !== false ? L(`BUXA.Inv.Why.${reason}`) : L(`BUXA.Equip.Refuse.${reason === "level" ? "levelShort" : reason}`)),
       materialFor: (id, otherId) => materialFor(sheet.actor, id, otherId),
       slotAt: eqTab ? (id, under) => eqTab.slotAt(sheet, id, under) : null,
       onDouble: (id) => (eqTab ? eqTab.toggleEquip(sheet, id) : sheet.actor.items.get(id)?.sheet?.render({ force: true })),

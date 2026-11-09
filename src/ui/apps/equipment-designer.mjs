@@ -194,7 +194,14 @@ export function createEquipmentDesignerClass({ api }, BuxaAppMixin, { registry, 
 
     async #apply() {
       const { value, errors } = normalizeEquipmentLayout(this.draft);
-      this.errors = errors;
+      // In words: "CHESTPLATE · label: up to 40 characters" instead of "slots.3.label: …".
+      this.errors = errors.map((e) => {
+        const m = /^(slots|tabs)\.(\d+)(?:\.(\w+))?: (.*)$/.exec(e);
+        if (!m) return e;
+        const owner = m[1] === "slots" ? this.draft.slots[Number(m[2])]?.label || this.draft.slots[Number(m[2])]?.id : this.draft.tabs[Number(m[2])]?.label;
+        const field = m[3] ? env.game.i18n.localize(`BUXA.EqD.Field.${m[3]}`) : "";
+        return `${owner ?? m[1]}${field ? ` · ${field}` : ""}: ${m[4]}`;
+      });
       if (errors.length) return this.render({ parts: ["body"] });
       const res = await registry.set("equipment", value);
       if (!res.ok) return notices.error(L("BUXA.PS.SaveFailed"));

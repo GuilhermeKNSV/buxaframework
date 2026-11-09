@@ -31,7 +31,7 @@ export function buildEquipmentContext(layout, state, items, { tab, editable, loc
       left: pct(def.x, current.cols), top: pct(def.y, current.rows), width: pct(w, current.cols), height: pct(h, current.rows),
       color: def.color, bg: def.bg, icon: def.bg ? "" : slotIconSvg(def.type), pos: view.active,
       // The set switch sits above every slot with loadouts (reference: I / II above both hands).
-      sets: def.capacity > 1 && sets > 1 ? ROMAN.slice(0, Math.min(sets, def.capacity)).map((label, i) => ({ i, label, on: i === state.set })) : null,
+      sets: def.capacity > 1 && sets > 1 ? ROMAN.slice(0, Math.min(sets, def.capacity)).map((label, i) => ({ i, label, on: i === state.set, disabled: !editable, aria: F("BUXA.Equip.WeaponSet", { set: label }) })) : null,
       item: it ? {
         id: it.id, name: it.name, img: it.img, color: rarityColorVar(it.rarity), plain: it.plainIcon ?? plainDefault,
         qty: it.quantity > 1 ? String(it.quantity) : "", stackKey: it.stackKey ?? "", shape: JSON.stringify(it.shape ?? [[0, 0]])

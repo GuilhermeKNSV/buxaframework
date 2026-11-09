@@ -9,6 +9,7 @@ V2 has no equipment code yet; effects exist only as item kind "Effect". Specs: `
 - Default equip slots from the dnd5e item type when the item's Buxa rules say nothing (`nativeEquipTypes`); the item's own `equip` overrides, `enabled: false` turns it off.
 - M5-2 BUILT: GM layout designer (Settings → Equipment layout).
 - M5-3 BUILT: equipment panel on the Inventory tab (drag to slot with green/red, swap, take off by drag, double-click equip/take off, menu Equip/Take off with reasons, I / II switch + X key, recovery list, notices). Equipped item art in long/tall slots is not enlarged yet (equip art editor, M5-4).
+- ui-reviewer 2026-11-09: fixed panel = grid width, tabs row, own-slot hover, red-slot reason, designer error text, size grid, read-only set buttons, a11y, hover glow, size caption. Open: art fill in tall slots → options board with M5-4 (contain / cover / diagonal); designer keyboard move and auto cell size at narrow widths; preview states for tabs, read-only, locked slot.
 
 ## Seam with later milestones
 - **M5 owns** effects: define, edit, apply, display, remove, condition chips, Effect HUD, Effect Sheet, hooks/API.

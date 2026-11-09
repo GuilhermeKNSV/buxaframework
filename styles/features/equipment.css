@@ -18,7 +18,7 @@
     border: 1px solid color-mix(in srgb, var(--bxf-accent) 60%, var(--bxf-surface-0));
     font: 700 15px/1.1 var(--bxf-font-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--bxf-accent);
   }
-  .bxf .bxf-eq__tabs { position: absolute; left: 50%; top: 14px; translate: -50% 0; z-index: 2; display: flex; gap: 2px; }
+  .bxf .bxf-eq__tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-bottom: 6px; }
   .bxf .window-content .bxf-eq__tab { padding: 2px 10px; font: 600 12px var(--bxf-font-display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bxf-ink-faint); border-bottom: 1px solid transparent; }
   .bxf .window-content .bxf-eq__tab:hover { color: var(--bxf-ink); }
   .bxf .window-content .bxf-eq__tab.is-on { color: var(--bxf-accent); border-bottom-color: var(--bxf-accent); }
@@ -40,6 +40,11 @@
     background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--c) 18%, transparent), transparent 70%);
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 0 22px color-mix(in srgb, var(--c) 24%, transparent);
   }
+  .bxf .bxf-eq__slot .bxf-inv__item.is-worn { border-color: transparent; }
+  .bxf .bxf-eq__slot.has-item { border-color: color-mix(in srgb, var(--c, var(--s)) 70%, var(--bxf-line-strong)); }
+  .bxf .bxf-eq__slot .bxf-inv__item.is-worn:hover { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 0 22px color-mix(in srgb, var(--c) 30%, transparent), 0 0 12px color-mix(in srgb, var(--c) 35%, transparent); }
+  .bxf .bxf-eq__slot:not(.has-item):hover { border-color: var(--bxf-line-strong); }
+  .bxf .bxf-eq__tip { position: absolute; left: 50%; bottom: calc(100% + 4px); translate: -50% 0; z-index: 4; padding: 3px 7px; white-space: nowrap; font: 600 11px var(--bxf-font-sans); color: var(--bxf-text-strong); background: color-mix(in srgb, var(--bxf-invalid) 70%, var(--bxf-surface-0)); pointer-events: none; }
   .bxf .bxf-eq__slot .bxf-inv__item.is-worn img { width: 92%; height: 92%; rotate: none; }
   .bxf .bxf-eq__qty { position: absolute; left: 4px; top: 2px; font: 700 13px/1 var(--bxf-font-display); color: var(--bxf-text-strong); text-shadow: 0 1px 2px black, 0 0 3px black; pointer-events: none; }
   /* Drag over a slot: green when the item fits, red when not (design m5/Actions). */
@@ -53,6 +58,7 @@
   .bxf .bxf-eq__sets { position: absolute; z-index: 2; display: flex; gap: 2px; translate: 2px -24px; }
   .bxf .window-content .bxf-eq__set { min-height: 20px; padding: 2px 7px; font: 700 12px/16px var(--bxf-font-display); letter-spacing: 0.08em; color: color-mix(in srgb, var(--bxf-accent) 45%, var(--bxf-ink-faint)); border-bottom: 1px solid transparent; }
   .bxf .window-content .bxf-eq__set:hover { color: var(--bxf-accent); }
+  .bxf .window-content .bxf-eq__set:disabled { cursor: default; color: var(--bxf-ink-faint); }
   .bxf .window-content .bxf-eq__set.is-on { color: var(--bxf-accent); border-bottom-color: var(--bxf-accent); text-shadow: 0 0 6px color-mix(in srgb, var(--bxf-accent) 60%, transparent); }
 
   /* Items whose slot is locked or no longer fits them (R9, R38). */

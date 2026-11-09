@@ -2,12 +2,12 @@
 <section class="bxf-tab-panel bxf-ps__panel" data-bxf-tab-group="sheet" data-bxf-tab="inventory">
   {{#if inv.eq}}
   <div class="bxf-eq" data-bxf-eq>
-    <div class="bxf-eq__panel" style="width: min({{inv.eq.width}}px, 100%); aspect-ratio: {{inv.eq.ratio}}{{#if inv.eq.bg}}; --eq-bg: url('{{inv.eq.bg}}'){{/if}}; --eq-dim: {{inv.eq.dim}}">
+    {{#if inv.eq.tabs}}<div class="bxf-eq__tabs" role="tablist">{{#each inv.eq.tabs}}<button type="button" class="bxf-eq__tab{{#if on}} is-on{{/if}}" data-eq-action="tab" data-tab="{{id}}" role="tab" aria-selected="{{on}}">{{label}}</button>{{/each}}</div>{{/if}}
+    <div class="bxf-eq__panel" style="width: min({{inv.gridWidth}}px, 100%); aspect-ratio: {{inv.eq.ratio}}{{#if inv.eq.bg}}; --eq-bg: url('{{inv.eq.bg}}'){{/if}}; --eq-dim: {{inv.eq.dim}}">
       <span class="bxf-eq__title">{{inv.eq.title}}</span>
-      {{#if inv.eq.tabs}}<div class="bxf-eq__tabs" role="tablist">{{#each inv.eq.tabs}}<button type="button" class="bxf-eq__tab{{#if on}} is-on{{/if}}" data-eq-action="tab" data-tab="{{id}}" role="tab" aria-selected="{{on}}">{{label}}</button>{{/each}}</div>{{/if}}
       {{#each inv.eq.slots}}
-      <div class="bxf-eq__slot{{#if item}} has-item{{/if}}" data-eq-slot="{{id}}" data-eq-pos="{{pos}}" data-eq-type="{{type}}"
-        style="left: {{left}}; top: {{top}}; width: {{width}}; height: {{height}}; --s: {{color}}{{#if bg}}; --slot-bg: url('{{bg}}'){{/if}}" aria-label="{{label}}">
+      <div class="bxf-eq__slot{{#if item}} has-item{{/if}}" data-eq-slot="{{id}}" data-eq-pos="{{pos}}" data-eq-type="{{type}}" role="group"
+        style="left: {{left}}; top: {{top}}; width: {{width}}; height: {{height}}; --s: {{color}}{{#if item}}; --c: {{item.color}}{{/if}}{{#if bg}}; --slot-bg: url('{{bg}}'){{/if}}" aria-label="{{label}}">
         {{{icon}}}
         {{#if item}}
         <div class="bxf-inv__item is-worn" data-item-id="{{item.id}}" data-shape="{{item.shape}}" data-rot="0" data-stack="{{item.stackKey}}" style="--c: {{item.color}}" aria-label="{{item.name}}" role="button" tabindex="0">
@@ -16,7 +16,7 @@
         </div>
         {{/if}}
       </div>
-      {{#if sets}}<div class="bxf-eq__sets" style="left: {{left}}; top: {{top}}">{{#each sets}}<button type="button" class="bxf-eq__set{{#if on}} is-on{{/if}}" data-eq-action="set" data-set="{{i}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>{{/if}}
+      {{#if sets}}<div class="bxf-eq__sets" style="left: {{left}}; top: {{top}}">{{#each sets}}<button type="button" class="bxf-eq__set{{#if on}} is-on{{/if}}" data-eq-action="set" data-set="{{i}}" aria-pressed="{{on}}" aria-label="{{aria}}" {{#if disabled}}disabled{{/if}}>{{label}}</button>{{/each}}</div>{{/if}}
       {{/each}}
     </div>
     {{#if inv.eq.recovery.length}}
