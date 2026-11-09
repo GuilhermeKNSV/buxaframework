@@ -42,6 +42,11 @@ Resume state: `docs/PROGRESS.md`. Owner to-dos: `docs/NEEDS_FROM_OWNER.md`.
 ## Phases
 0 interview & tooling → 1 legacy audit → specs → 2 architecture & data model + design system → 3 milestones M0–M11 (+ extra legacy features after M9). Gate after each.
 
+## Helper agents (`.claude/agents/`)
+- **ui-reviewer** — after any UI change and before calling UI done (with rule 11): renders with Foundry CSS, compares to the approved board, ranked findings with exact fixes. Edits only when told to fix.
+- **feature-guardian** — at milestone start and end (and when asked): checks legacy behaviours against V2 code and specs, reports what is missing/partial/deferred and which milestone owns it.
+- **legacy-auditor** (one legacy slice → requirements) and **api-verifier** (Foundry/dnd5e API facts with evidence).
+
 ## Memory files
 `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/spec/`, `docs/legacy-audit/`, `docs/foundry-api-notes.md`, `docs/DATA_MODEL.md`, `docs/KNOWN_PITFALLS.md`. Update PROGRESS after every meaningful unit; commit at green checkpoints; tag milestones.
 
