@@ -1,6 +1,6 @@
 # Needs from owner (living checklist)
 
-## Open — verify M4 inventory + loot in Foundry (restart Foundry once: version 2.0.0-m4a; then F5)
+## Done — M4 inventory + loot checked by owner 2026-11-09
 - [ ] Player Sheet settings → **Inventory**: try Simple first (default), later switch to **Complex** (e.g. 10 × 5). Save.
 - [ ] Drag a few items from the **Items sidebar** onto a character sheet's Inventory tab: they land near where you dropped them (the sidebar item stays).
 - [ ] Drag items around the grid: the item lifts, trails the pointer and tilts with speed; green cells = it fits, red = blocked with the reason; it flies in and settles. **Esc** sends it back. In Complex, press **R** while dragging to turn it.
@@ -94,7 +94,7 @@
 - `v2` world created; legacy module moved to `D:\Foundrydata\Data\buxaframework`; dev junction + hot reload set up.
 - M0 and M1 verified by owner. Component kit v1 and M2 designs approved.
 
-## M2d-1 — Item display defaults (check in Foundry)
+## M2d-1 — Item display defaults (done, owner 2026-11-09)
 - [ ] Game Settings → Buxa Framework → **Open item display defaults** (GM). Four sections: Item sheet, Bonus & effect lines, New items, Units. Turn **Flavor quote** off and Save: every item without its own choice loses its flavor line at once (open item sheets redraw).
 - [ ] Configure an item → **Visuals**: each option's first choice is **World default (…)**, showing the world value. Pick On/Off to give the item its own choice; pick World default again to follow the world. The gold note in the defaults window counts items with their own choice.
 - [ ] Access group: Locked value / Hidden style / Condition each start with **Default (…)**.
@@ -102,14 +102,14 @@
 - [ ] Configure Settings → **GM tags on item sheets** (your own choice; other GMs keep theirs).
 - [ ] If you had turned on "Frame item images" or off "Show dice ranges" before: those choices carried over into the new defaults (once).
 
-## M2d-2 — Writing the item (check in Foundry)
+## M2d-2 — Writing the item (done, owner 2026-11-09)
 - [ ] Configure an item → Overview: **Type label** has a switch; off = no type in the subtitle (it never shows dnd5e's "Weapon"/"Loot" any more). Up to 48 characters.
 - [ ] **Description**: Off / Standard / Modular. Modular: add pieces, set each one Revealed / Locked / Hidden / GM only, how it joins the one before (space, directly, new line), and an optional text that replaces it once revealed. Check the Player and GM preview. Your old flavor text is the Standard description.
 - [ ] **Decorations**: add a divider, symbols (✦ × 5), a short text and a spacer; place them before the dice, between dice and bonuses, or before the description; colour neutral / item rarity / a rarity.
 - [ ] Function → the brush button on a dice, bonus or ★ row opens its **Line style**: show on item, label, colour (neutral, item rarity, a rarity, custom), icon, and "When revealed, change to" for bonus and ★ lines. A locked line never shows its colour.
 - [ ] Dice text: "2d6 + 3", ranges as "[5–15]" after the line, no "+ 0", a missing source "?d6", 0 dice show just the number.
 
-## M2d-3 — Discovery, kind, world item vs copy (check in Foundry)
+## M2d-3 — Discovery, kind, world item vs copy (done, owner 2026-11-09)
 - [ ] Configure an item → **Discovery**: every dice, bonus, ★ and description piece with Revealed / Locked / Hidden / GM only. A click saves at once (no Save) and shows a note with **Undo**. Reveal all / Lock all. The badge counts what is not revealed.
 - [ ] Lock the item's dice: **Use** no longer rolls them (only Revealed dice roll).
 - [ ] Overview → **Kind**: Item / Magic / Effect. Magic adds a "✦ Magic" badge after the subtitle; Effect shows "✦ Effect template" (what effects do comes with M5).
@@ -117,7 +117,7 @@
 - [ ] Change the **world item** and save: the note says how many copies were brought up to date; copies keep what they changed themselves. (Copies made before this build do not know their world item.)
 - [ ] On a copy with charges (GM): Discovery → **Uses already spent** − / + and **Reset to 0**, saved at once.
 
-## M2d-4 — Charges extras (check in Foundry)
+## M2d-4 — Charges extras (done, owner 2026-11-09)
 - [ ] Configure an item → Charges → **Recharge button**: Restores N (0 = all), Cost Free / Flat / % of max + a resource. On the sheet the button reads e.g. "Recharge (5 Mana)", takes the Mana, and refuses when there is not enough.
 - [ ] **Every few turns**: run a combat; the item restores its amount every N of the owner's turns (or every turn). **After a rest**: a dnd5e short/long rest restores it (a long rest also counts as a short one). These were stored before but never ran.
 - [ ] **Material**: pick a world item (duplicate names show an id; a deleted one shows "Missing source"). Put a copy of that material in the same inventory, drag it onto the item: one material is used up and the item recharges (+N).
@@ -125,12 +125,12 @@
 - [ ] Transform on empty (single item): the same item changes into the target — it keeps its place in the inventory; charges reset. A stack still splits one off.
 - [ ] Item sheet: charges "2 / 3 per copy", when-empty text, one line per recharge method, a "When used" list.
 
-## M2d-5 — Tooltip, menu, breakdown (check in Foundry)
+## M2d-5 — Tooltip, menu, breakdown (done, owner 2026-11-09)
 - [ ] Inventory: rest the pointer on an item for 1 s: a tooltip opens to its right (left near the screen edge) with name ×N, Rarity · Type, level (red when too low) and total weight, charges and recharge lines, When used, dice, bonuses (PASSIVE tag), decorations and the description. Move into it: it stays. Click, right-click, scroll or drag: it hides. Not shown for an item whose sheet is open. Tab onto a tile: it opens at once.
 - [ ] Right-click an item: entries that do not apply right now are greyed and say why (no charges, already full, open a scene first). Use / Recharge / Drop / Delete each report what happened.
 - [ ] Attribute breakdown: item rows show the line's own label or a PASSIVE tag; a "Proficiencies using it" group lists proficiencies that add this modifier. Resource name → breakdown: base max, each item raising it, current.
 
-## M2d-6 — Visual extras (check in Foundry)
+## M2d-6 — Visual extras (done, owner 2026-11-09)
 - [ ] Item display defaults → **Rarity look**: animated effects off (Legendary+ stop moving), names in rarity colour off, background Glint / Full, strength and brightness %, beam opacity per rarity (beams on the map follow). Open sheets change at once.
 - [ ] Configure an item → Visuals → **Plain icon** (World default / On / Off): a monochrome icon on a dark square loses the square on the sheet and its inventory tile.
 - [ ] Visuals → **Stack artwork**: "Add a quantity"; Image (Browse…) or Pile of copies (− / + copies, numbers per layer). Give a stack that quantity: its inventory tile and its map item show the art.
