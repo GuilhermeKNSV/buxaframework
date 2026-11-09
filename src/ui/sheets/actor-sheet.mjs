@@ -7,6 +7,7 @@ import { makeSortable } from "../base/sortable.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { tierStyle } from "../../core/progression/config.mjs";
 import { linkedOwnership } from "../../core/ownership.mjs";
+import { wireTabWidth } from "./tab-width.mjs";
 
 const T = `${TEMPLATE_ROOT}/actor`;
 
@@ -23,8 +24,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
   class BuxaActorSheet extends BuxaAppMixin(HandlebarsApplicationMixin(sheets.ActorSheetV2)) {
     static DEFAULT_OPTIONS = {
       classes: ["bxf", "bxf-player-sheet"],
-      // Wide enough for equipment and inventory side by side on the Inventory tab (owner 2026-11-09).
-      position: { width: 1120, height: 760 },
+      // The width then follows the open tab (tab-width.mjs).
+      position: { width: 860, height: 760 },
       window: { resizable: true },
       actions: {
         bxfSpend: BuxaActorSheet.#spend, bxfRefund: BuxaActorSheet.#refund, bxfAddPoints: BuxaActorSheet.#addPoints,
@@ -70,6 +71,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       this.bxfScope.listen(this.element, "change", (e) => this.#onChange(e));
       this.#wireDrag(this.element, this.bxfScope);
       invTab?.wire(this);
+      wireTabWidth(this);
     }
 
     async _onRender(context, options) {

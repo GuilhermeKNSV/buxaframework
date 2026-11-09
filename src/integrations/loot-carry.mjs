@@ -86,12 +86,30 @@ export function makeCarry({ env, inventory, reduced, plainDefault = () => false 
     }
 
     /** Called every frame while off the map. */
+    /**
+     * The owned sheet whose inventory grid is under the pointer, found by position (topmost window first), not by
+     * the element under the pointer: a name tag, notice or other overlay floating above the sheet must not turn the
+     * carried tile back into a bare picture (owner report 2026-11-09).
+     */
+    function sheetAt(ptr, under) {
+      const inside = (r) => r && ptr.x >= r.left && ptr.y >= r.top && ptr.x < r.right && ptr.y < r.bottom;
+      const direct = under?.closest?.(".bxf-player-sheet");
+      const candidates = direct ? [direct] : [...doc.querySelectorAll(".bxf-player-sheet")]
+        .filter((s) => s.offsetParent !== null && inside(s.getBoundingClientRect()))
+        .sort((a, b) => (Number(getComputedStyle(b).zIndex) || 0) - (Number(getComputedStyle(a).zIndex) || 0));
+      for (const sheetEl of candidates) {
+        const app = env.foundry.applications.instances.get(sheetEl.id);
+        if (!app?.actor?.isOwner) continue;
+        const g = sheetEl.querySelector("[data-bxf-grid]");
+        if (g && g.offsetParent !== null && inside(g.getBoundingClientRect())) return { sheetEl, app, g };
+        return { sheetEl, app, g: null };
+      }
+      return { sheetEl: null, app: null, g: null };
+    }
+
     function update(ptr, under, angle) {
-      const sheetEl = under?.closest?.(".bxf-player-sheet");
-      const app = sheetEl && env.foundry.applications.instances.get(sheetEl.id);
-      const g = app?.actor?.isOwner ? sheetEl.querySelector("[data-bxf-grid]") : null;
-      const r = g?.getBoundingClientRect();
-      const overGrid = Boolean(r && ptr.x >= r.left && ptr.y >= r.top && ptr.x < r.right && ptr.y < r.bottom);
+      const { sheetEl, app, g } = sheetAt(ptr, under);
+      const overGrid = Boolean(g);
       const c = overGrid ? Number(g.dataset.cell) || 52 : 0;
       const complex = overGrid && g.dataset.mode === "complex";
       const want = overGrid ? `tile:${c}:${complex}` : "icon";

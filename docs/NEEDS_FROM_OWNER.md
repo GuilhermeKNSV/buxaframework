@@ -1,7 +1,7 @@
 # Needs from owner (living checklist)
 
 ## Open — M5 equipment (restart Foundry once: version 2.0.0-m5a; then F5)
-- [ ] Inventory tab: the **Equipment** panel and the inventory sit side by side (open a new sheet: default width 1120; narrow windows stack them) (dark framed panel, slot outlines). Default layout: hands both sides with loadout buttons **1 2** under them, helmet, amulet, body, two rings, gloves, belt, boots, five flasks, two small stack slots.
+- [ ] Inventory tab: the **Equipment** panel and the inventory sit side by side (the window widens when you open the Inventory tab and goes back for Basic; narrow windows stack them) (dark framed panel, slot outlines). Default layout: hands both sides with loadout buttons **1 2** under them, helmet, amulet, body, two rings, gloves, belt, boots, five flasks, two small stack slots.
 - [ ] dnd5e items equip by their type until the Configure section (M5-4) lets you choose: weapons/rods/wands → hands, armor → body, shields → offhand, rings → rings, trinkets → amulet/misc, clothing → any clothing slot, wondrous → any, potions → flasks, scrolls → scroll/misc, other consumables → misc, containers → backpack. Loot and tools can't be equipped.
 - [ ] Drag an item onto a fitting slot: green while over it, red when it doesn't fit (wrong type, level); it flies in and squashes. Drag it back onto the grid: it's taken off there.
 - [ ] Drop onto a filled slot: swap; the old item goes where the new one came from.
