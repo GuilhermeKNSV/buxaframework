@@ -50,6 +50,9 @@
         <div class="bxf-card2__body bxf-grid2">
           <div class="bxf-field bxf-span3 bxf-kindrow"><span>Kind</span><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="kind" data-seg-value="item">Item</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="kind" data-seg-value="magic">Magic</button><button type="button" class="bxf-seg__opt" data-seg-path="kind" data-seg-value="effect">Effect</button></div><p class="bxf-config__desc bxf-kindrow__hint">Adds a “Magic” badge on the sheet and cards.</p></div>
           <label class="bxf-field bxf-span2"><span>Name</span><input type="text" data-path="name" value="Stormcaller&#x27;s Gauntlet" class=""></label>
+          <div class="bxf-field bxf-span3 bxf-imgrow"><span>Picture</span>
+            <div class="bxf-imgrow__row"><button type="button" class="bxf-imgrow__thumb" data-wr="pickImage" data-path="itemImg" data-current="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp" aria-label="Change the picture"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp" alt=""></button>
+              <input type="text" data-path="itemImg" value="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp" aria-label="Picture"><button type="button" class="bxf-btn" data-wr="pickImage" data-path="itemImg" data-current="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp">Browse…</button></div></div>
           <div class="bxf-field"><span class="bxf-field__row">Type label<label class="bxf-switch bxf-switch--sm"><input type="checkbox" data-path="typeLabelOn" data-type="bool" checked aria-label="Show the type label"><span></span></label></span><input type="text" data-path="typeLabel" value="Gauntlet" maxlength="48" placeholder="e.g. Gauntlet" class="" aria-label="Type label"></div>
           
           
@@ -609,7 +612,7 @@
     <header class="bxf-card__head">
       <h2 class="bxf-card__name">Stormcaller&#x27;s Gauntlet</h2>
       <div class="bxf-card__kind">Epic Gauntlet</div>
-      <div class="bxf-card__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp" alt="" class=""></div>
+      <button type="button" class="bxf-card__art is-editable" data-action="bxfImage" aria-label="Change the picture"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp" alt="" class=""></button>
     </header>
     <div class="bxf-rule"></div>
 

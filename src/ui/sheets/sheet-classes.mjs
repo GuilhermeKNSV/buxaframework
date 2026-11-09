@@ -53,7 +53,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
       classes: ["bxf", "bxf-item-sheet"],
       position: { width: 380, height: 660 },
       window: { resizable: true },
-      actions: { bxfConfigure: BuxaItemSheet.#configure, bxfUse: BuxaItemSheet.#use, bxfRecharge: BuxaItemSheet.#recharge }
+      actions: { bxfConfigure: BuxaItemSheet.#configure, bxfUse: BuxaItemSheet.#use, bxfRecharge: BuxaItemSheet.#recharge, bxfImage: BuxaItemSheet.#image }
     };
     static PARTS = { body: { template: `${TEMPLATE_ROOT}/item-sheet.hbs` } };
 
@@ -82,6 +82,14 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
       const rules = this.#rules();
       if (!rules || !itemUse) return;
       this.#explain(await itemUse.use(this.document, rules, { stats: this.#stats() }));
+    }
+
+    /** Click the picture to pick another one (owners), like Foundry's own sheets. Saved at once. */
+    static async #image() {
+      const item = this.document;
+      if (!item.isOwner) return;
+      const picked = await new Promise((resolve) => new env.foundry.applications.apps.FilePicker.implementation({ type: "image", current: item.img, callback: resolve }).browse());
+      if (picked && picked !== item.img) await gateway.update(item, { img: picked }, { context: { action: "item-image" } });
     }
 
     static async #recharge() {

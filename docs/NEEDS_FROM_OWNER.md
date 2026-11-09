@@ -138,4 +138,5 @@
 - [ ] Equip a Rare-or-better item: the character sheet's header glow, portrait ring and tab underline take its rarity colour (level badge stays gold).
 - [ ] A new item arriving in an inventory pops on its tile (none with reduced motion).
 - [ ] New items open in the Buxa item sheet by default. A dnd5e item sheet (switch an item's sheet) shows a **Configure (Buxa)** header button for the GM.
+- [ ] **Change an item's picture**: click the picture on the Buxa item sheet (owners) → file browser, saved at once. Or Configure → Overview → **Picture**: click the thumbnail or Browse…, or type a path; saved with Save changes, Discard puts the old one back.
 

@@ -21,7 +21,7 @@
     <header class="bxf-card__head">
       <h2 class="bxf-card__name">{{name}}</h2>
       <div class="bxf-card__kind">{{kindText}}{{#if kindBadge}} <span class="bxf-card__badge">✦ {{kindBadge}}</span>{{/if}}</div>
-      <div class="bxf-card__art{{#if framedArt}} is-framed{{/if}}"><img src="{{img}}" alt="" class="{{#if plainIcon}}bxf-plain-icon{{/if}}"></div>
+      {{#if canEditImg}}<button type="button" class="bxf-card__art is-editable{{#if framedArt}} is-framed{{/if}}" data-action="bxfImage" aria-label="{{localize "BUXA.Item.ChangeImage"}}"><img src="{{img}}" alt="" class="{{#if plainIcon}}bxf-plain-icon{{/if}}"></button>{{else}}<div class="bxf-card__art{{#if framedArt}} is-framed{{/if}}"><img src="{{img}}" alt="" class="{{#if plainIcon}}bxf-plain-icon{{/if}}"></div>{{/if}}
     </header>
     <div class="bxf-rule"></div>
 

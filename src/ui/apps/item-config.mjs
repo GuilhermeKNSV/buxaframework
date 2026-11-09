@@ -98,6 +98,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       }
       this.styleOpen = null;
       this.draftName = this.item.name;
+      this.draftImg = this.item.img;
       this.lastValid = deepClone(this.draft);
       this.dirty = false;
       this.errors = {};
@@ -105,7 +106,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
 
     #remember() {
       this.dirty = true;
-      drafts.set(this.item.uuid, { draft: this.draft, draftName: this.draftName, dirty: true });
+      drafts.set(this.item.uuid, { draft: this.draft, draftName: this.draftName, draftImg: this.draftImg, dirty: true });
     }
 
     /** World item: null. A character's copy: its actor, the world item's rules (if it came from one), uses spent. */
@@ -136,7 +137,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         ...prepareItemConfigView({
           defaults: itemDisplay?.(),
           format: (k, d) => env.game.i18n.format(k, d),
-          img: this.item.img,
+          img: this.draftImg ?? this.item.img,
           transformChoices: (env.game.items?.contents ?? [])
             .filter((i) => i.type === this.item.type && i.uuid !== this.item.uuid)
             .map((i) => ({ value: i.uuid, label: i.name }))
@@ -174,6 +175,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       });
       wireWritingEditor(this.element, {
         scope: this.bxfScope, get: () => this.draft, set, newId: () => env.foundry.utils.randomID(),
+        setItemImage: (img) => { this.draftImg = img; this.#remember(); this.render({ parts: ["body", "preview"] }); },
         pickImage: (current) => new Promise((resolve) => new env.foundry.applications.apps.FilePicker.implementation({ type: "image", current, callback: resolve }).browse()),
         styleOpen: { get: () => this.styleOpen, set: (p) => { this.styleOpen = p; } }
       });
@@ -213,6 +215,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         return;
       }
       if (path === "name") this.draftName = String(raw);
+      else if (path === "itemImg") this.draftImg = String(raw).trim() || this.item.img;
       else if (path === "uses.on") {
         this.draft = { ...this.draft, uses: raw ? { max: 1, onExhaust: "disable", recharge: { button: true } } : null };
       } else if (path === "uses.recharge.turns.on") {
@@ -280,7 +283,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         name: this.draftName,
         viewer: this.previewViewer,
         item: {
-          img: item.img,
+          img: this.draftImg ?? item.img,
           typeName: game.i18n.localize(CONFIG.Item.typeLabels?.[item.type] ?? item.type),
           weight: typeof weight === "number" ? weight : null,
           usageFlag: item._source.flags?.[MODULE_ID]?.usage,
@@ -372,7 +375,10 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         const n = await pushToCopies({ item: this.item, oldRules, newRules: rules, gateway, env });
         if (n) notices.info(env.game.i18n.format("BUXA.Disc.CopiesUpdated", { n }));
       }
-      if (this.draftName !== this.item.name) await gateway.update(this.item, { name: this.draftName });
+      const docChanges = {};
+      if (this.draftName !== this.item.name) docChanges.name = this.draftName;
+      if (this.draftImg && this.draftImg !== this.item.img) docChanges.img = this.draftImg;
+      if (Object.keys(docChanges).length) await gateway.update(this.item, docChanges);
       drafts.delete(this.item.uuid);
       this.dirty = false;
       notices.info(env.game.i18n.format("BUXA.Config.Saved", { name: this.draftName }));

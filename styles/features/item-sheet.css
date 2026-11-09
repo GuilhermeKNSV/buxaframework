@@ -200,4 +200,9 @@
   .bxf-look-still .bxf .bxf-card .bxf-fx, .bxf-look-still .bxf .bxf-card .bxf-fx::before, .bxf-look-still .bxf .bxf-card .bxf-fx::after { animation: none; }
   /* Items R84: a monochrome icon on a flat dark square — the square disappears on dark Buxa surfaces. */
   .bxf img.bxf-plain-icon { mix-blend-mode: screen; }
+  /* The picture is the button to change it (owners). */
+  .bxf .window-content button.bxf-card__art { position: absolute; display: block; padding: 0; margin: 0; min-height: 0; border: none; border-radius: 0; background: none; box-shadow: none; cursor: pointer; }
+  .bxf .window-content button.bxf-card__art.is-framed { background: var(--bxf-surface-2); }
+  .bxf .bxf-card__art.is-editable:hover img { filter: brightness(1.15) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 12px color-mix(in srgb, var(--c) 70%, transparent)); }
+  .bxf .bxf-card__art.is-editable:focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: 2px; }
 }

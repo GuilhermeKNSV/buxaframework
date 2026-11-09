@@ -10,7 +10,7 @@ import { autoLayers, SCENE_DEFAULT } from "../../core/items/looks.mjs";
  *
  * o: { scope, get() → draft, set(nextDraft), newId(), styleOpen: { get(), set(path|null) }, pickImage?(current) → Promise<string|null> }
  */
-export function wireWritingEditor(root, { scope, get, set, newId, styleOpen, pickImage = null }) {
+export function wireWritingEditor(root, { scope, get, set, newId, styleOpen, pickImage = null, setItemImage = null }) {
   const move = (list, i, delta) => {
     const j = i + delta;
     if (j < 0 || j >= list.length) return list;
@@ -80,6 +80,8 @@ export function wireWritingEditor(root, { scope, get, set, newId, styleOpen, pic
       case "pickImage": {
         if (!pickImage) return undefined;
         const path = b.dataset.path;
+        // The item's own picture (not a rule): kept with the name until Save.
+        if (path === "itemImg") return pickImage(b.dataset.current ?? "").then((picked) => { if (picked) setItemImage?.(picked); });
         const parts = path.split(".");
         let cur = get();
         for (const p of parts) cur = cur?.[p];

@@ -265,7 +265,8 @@
         "transform": "When empty: changes form"
       },
       "WhenUsed": "When used",
-      "RechargeFor": "Recharge ({cost})"
+      "RechargeFor": "Recharge ({cost})",
+      "ChangeImage": "Change the picture"
     },
     "Config": {
       "Title": "Configure · {name}",
@@ -532,7 +533,8 @@
       "FramedArt": "Frame the image",
       "WeightUnitWorld": "Weight is shown in {unit} — the unit is set for the whole world in Item display defaults.",
       "PlainIcon": "Plain icon",
-      "ConfigureBuxa": "Configure (Buxa)"
+      "ConfigureBuxa": "Configure (Buxa)",
+      "Image": "Picture"
     },
     "Roll": {
       "Roll": "Roll",
