@@ -22,7 +22,7 @@ const icon = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources
 const eq = (types, extra = {}) => equipModelOf({ equip: { enabled: true, any: false, types }, ...extra });
 
 const items = [
-  { id: "staff", name: "Stormcaller's Staff of the Endless Tempest", img: icon("weapons/staves/staff-ornate-purple.webp"), rarity: "epic", shape: [[0, 0], [0, 1], [0, 2]], ...eq(["weapon"]) },
+  { id: "staff", name: "Stormcaller's Staff of the Endless Tempest", img: icon("weapons/staves/staff-ornate-purple.webp"), rarity: "epic", shape: [[0, 0], [0, 1], [0, 2]], weaponLike: true, ...eq(["weapon"]) },
   { id: "bow", name: "Ashen Bow", img: icon("weapons/bows/longbow-recurve.webp"), rarity: "rare", ...eq(["weapon"]) },
   { id: "shield", name: "Tower Shield", img: icon("equipment/shield/heater-steel-worn.webp"), rarity: "rare", ...eq(["offhand"]) },
   { id: "armor", name: "Gilded Cuirass", img: icon("equipment/chest/breastplate-banded-steel-gold.webp"), rarity: "legendary", ...eq(["chestplate"]) },
@@ -36,7 +36,7 @@ const items = [
   { id: "scrolls", name: "Scroll of Return", img: icon("sundries/scrolls/scroll-bound-sealed-red.webp"), rarity: "common", quantity: 27, ...eq(["misc"]) },
   { id: "gem", name: "Sunstone", img: icon("commodities/gems/gem-amber-insect-orange.webp"), rarity: "legendary" },
   { id: "key", name: "Strange Key", img: icon("sundries/misc/key-brass.webp"), rarity: "common" }
-].map((i) => ({ quantity: 1, shape: [[0, 0]], nativeEquipped: false, ...i }));
+].map((i) => ({ quantity: 1, shape: [[0, 0]], nativeEquipped: false, weaponLike: false, ...i }));
 const layout = defaultEquipmentLayout();
 const cfg = { ...defaultInventoryConfig(), mode: "complex", columns: 10, rows: 4 };
 const full = { ...emptyPlacements(), cells: { gem: { x: 0, y: 0, rot: 0 }, key: { x: 1, y: 0, rot: 0 }, bow: { x: 3, y: 0, rot: 0 } }, equip: {

@@ -10,7 +10,7 @@ class FakeApp {
   async _onFirstRender() {}
   async render(html) { await this._preRender({}, {}); this.element.innerHTML = html; await this._onRender({}, {}); }
 }
-const memory = { get: (_k, _g, def) => "inventory", set() {} };
+const memory = { get: () => "inventory", set() {} };
 const Mixed = createBuxaAppMixin({ lifecycle: { scope: () => ({ listen() {}, add() {}, dispose() {} }) }, events: { on: () => () => {} }, tabMemory: memory })(FakeApp);
 const page = `<nav data-bxf-tab-group="sheet"><button data-bxf-tab="basic"></button><button data-bxf-tab="inventory"></button></nav>
 <section class="bxf-tab-panel" data-bxf-tab-group="sheet" data-bxf-tab="inventory"><div style="height:2000px"></div></section>`;

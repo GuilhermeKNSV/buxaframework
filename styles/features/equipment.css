@@ -47,7 +47,9 @@
   .bxf .bxf-eq__slot .bxf-inv__item.is-worn:hover { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 0 22px color-mix(in srgb, var(--c) 30%, transparent), 0 0 12px color-mix(in srgb, var(--c) 35%, transparent); }
   .bxf .bxf-eq__slot:not(.has-item):hover { border-color: var(--bxf-line-strong); }
   .bxf .bxf-eq__tip { position: absolute; left: 50%; bottom: calc(100% + 4px); translate: -50% 0; z-index: 4; padding: 3px 7px; white-space: nowrap; font: 600 11px var(--bxf-font-sans); color: var(--bxf-text-strong); background: color-mix(in srgb, var(--bxf-invalid) 70%, var(--bxf-surface-0)); pointer-events: none; }
-  .bxf .bxf-eq__slot .bxf-inv__item.is-worn img { width: 92%; height: 92%; rotate: none; }
+  /* Size, place and turn come from the slot art rules (inline); the slot clips what reaches past it. */
+  .bxf .bxf-eq__slot .bxf-inv__item.is-worn { overflow: hidden; }
+  .bxf .bxf-eq__slot .bxf-inv__item.is-worn img { rotate: none; max-width: none; }
   .bxf .bxf-eq__qty { position: absolute; left: 4px; top: 2px; font: 700 13px/1 var(--bxf-font-display); color: var(--bxf-text-strong); text-shadow: 0 1px 2px black, 0 0 3px black; pointer-events: none; }
   /* Drag over a slot: green when the item fits, red when not (design m5/Actions). */
   .bxf .bxf-eq__slot.is-ok { outline: 2px solid var(--bxf-valid); outline-offset: 1px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 14px color-mix(in srgb, var(--bxf-valid) 40%, transparent); }

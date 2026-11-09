@@ -9,6 +9,8 @@ import { prepareItemConfigView, previewSheetContext } from "../src/ui/apps/item-
 import { SAMPLES, sampleRules } from "../src/services/dev-samples.mjs";
 import { errorsByPath } from "../src/core/forms.mjs";
 import { buildDiscoveryView } from "../src/ui/apps/discovery-context.mjs";
+import { buildEquipConfigView } from "../src/ui/apps/equip-config-context.mjs";
+import { defaultEquipmentLayout } from "../src/core/equipment/layout.mjs";
 import { foundryHead, foundryWindow, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -52,6 +54,11 @@ const sheetHtml = Handlebars.compile(readFileSync(`${root}templates/item-sheet.h
 const previewHtml = Handlebars.compile(readFileSync(`${root}templates/item-config-preview.hbs`, "utf8"))({ sheetHtml, stale: sheet.stale, viewerPlayer: true, previewHidden: false });
 // M2d-3: a character's copy that changed 2 rules of its world item, with uses spent.
 const templateRules = { ...written, flavor: "Different flavor.", rarity: "rare" };
+// Configure → Equipment (M5-4): chosen slots, cells, an unlock, a per-item fill and two adjusted sizes.
+const eqLayout = defaultEquipmentLayout();
+eqLayout.slots.push({ ...eqLayout.slots.find((x) => x.id === "ring-1"), id: "ring-3", label: "RING (HIDDEN)", hidden: true });
+context.eqc = buildEquipConfigView({ draft: { ...written, requirement: { level: 8 }, equip: { enabled: true, any: false, types: ["weapon", "offhand"] }, grants: { cells: 5, unlocks: ["ring-3"] }, equipArt: { sizes: { huge: { x: 0, y: 4, zoom: 1.2, rot: 0 }, long: { x: 0, y: 0, zoom: 1, rot: 5 } } } },
+  layout: eqLayout, native: { type: "weapon" }, img, localize, format });
 context.disc = buildDiscoveryView({ draft: { ...written, kind: "magic" }, attributes, copy: { actorName: "Aria Vel", templateRules, usageUsed: 1 }, isGM: true, localize, format });
 const body = Handlebars.compile(readFileSync(`${root}templates/item-config.hbs`, "utf8"))(context) + previewHtml;
 const tabs = readFileSync(`${root}src/ui/base/tab-state.mjs`, "utf8").replace(/export /g, "");
@@ -68,7 +75,7 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
   const page = await browser.newPage({ viewport: { width: width + 40, height: height + 40 } });
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(600);
-  for (const group of ["overview", "function", "discovery", "charges", "visuals", "access", "shape"]) {
+  for (const group of ["overview", "function", "discovery", "charges", "visuals", "access", "shape", "equipment"]) {
     await page.evaluate((g) => window.selectTab(g), group);
     await page.screenshot({ path: `${root}design/previews/config-${group}${label}.png` });
     if (group === "visuals") {

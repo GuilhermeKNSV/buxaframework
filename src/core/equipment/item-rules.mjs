@@ -5,10 +5,12 @@
  */
 import { isPlainObject } from "../deep.mjs";
 import { SLOT_TYPES } from "./layout.mjs";
+import { validateEquipArt } from "./art.mjs";
 
 export const GRANT_LIMITS = Object.freeze({ cells: 300, unlocks: 40 });
 
 export function validateEquipRules(rules, err) {
+  validateEquipArt(rules.equipArt, err);
   if (rules.equip !== undefined && rules.equip !== null) {
     const e = rules.equip;
     if (!isPlainObject(e)) err("equip", "object or none");

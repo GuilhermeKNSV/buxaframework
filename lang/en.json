@@ -1238,6 +1238,40 @@
         "dim": "darken"
       },
       "TabSize": "{cols} × {rows}"
+    },
+    "EqC": {
+      "Group": "Equipment",
+      "Desc": "Where it can be worn, what it gives while worn, how it looks in its slot.",
+      "Where": "Where it can be worn",
+      "Equipping": "Equipping",
+      "ByType": "By its type · {slots}",
+      "NotByType": "its type can't be worn",
+      "Choose": "Choose slots",
+      "Off": "Can't be equipped",
+      "Slots": "Slots",
+      "AnySlot": "Any slot",
+      "LevelNeeded": "Level needed",
+      "Level": "Level {level} (set in Overview) · greyed in the menu when too low",
+      "NoLevel": "None (set one in Overview)",
+      "While": "While equipped",
+      "Cells": "Extra inventory cells",
+      "CellsHint": "Simple: more slots · Complex: rows added, the rest of the last row stays locked",
+      "Unlocks": "Unlocks hidden slots",
+      "NoHidden": "The world layout has no hidden slots (Settings → Equipment layout).",
+      "InSlot": "In the slot",
+      "Picture": "Picture",
+      "WorldFill": "World default ({fill})",
+      "Fill": {
+        "fit": "Fit",
+        "fill": "Fill",
+        "diagonal": "Diagonal"
+      },
+      "FineTune": "Fine-tune",
+      "Adjust": "Adjust per slot size…",
+      "Adjusted": "{n} size(s) adjusted",
+      "PreviewCap": "Preview · in its slot",
+      "SumNone": "Can't be equipped.",
+      "SumSlots": "Equips in: {slots}"
     }
   }
 }

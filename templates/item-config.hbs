@@ -34,6 +34,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM10 4h6v6h-6zM4 10h6v6H4zM4 16h6v4H4z"/></svg>{{localize "BUXA.Config.Group.shape"}}
         {{#if shapeError}}<span class="bxf-badge bxf-badge--err">!</span>{{else}}{{#if shape.stack.on}}<span class="bxf-badge">×{{shape.stack.max}}</span>{{/if}}{{/if}}
       </button>
+      {{#if eqc}}<button type="button" class="bxf-config__group" role="tab" data-bxf-tab="equipment">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l5 3 5-3 3 4-3 3v9H7v-9L4 8z"/></svg>{{localize "BUXA.EqC.Group"}}
+        {{#if eqc.adjusted}}<span class="bxf-badge">{{eqc.adjusted}}</span>{{/if}}
+      </button>{{/if}}
     </nav>
   </aside>
 
@@ -421,6 +425,47 @@
       <p class="bxf-config__warn">{{localize "BUXA.Config.SecrecyPending"}}</p>
     </section>
 
+
+    {{!-- EQUIPMENT (M5-4; design m5/ConfigEquip) --}}
+    {{#if eqc}}
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="equipment">
+      <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.EqC.Group"}}</h2><p class="bxf-config__desc">{{localize "BUXA.EqC.Desc"}}</p></div></header>
+      <div class="bxf-eqc">
+        <div class="bxf-eqc__cards">
+          <div class="bxf-card2"><div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.EqC.Where"}}</div></div></div>
+            <div class="bxf-card2__body bxf-eqc__grid">
+              <span class="bxf-eqc__cap">{{localize "BUXA.EqC.Equipping"}}</span>
+              <div class="bxf-seg bxf-seg--sm bxf-eqc__modes">{{#each eqc.modes}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-eqc="mode" data-value="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
+              {{#if eqc.choosing}}
+              <span class="bxf-eqc__cap">{{localize "BUXA.EqC.Slots"}}</span>
+              <div class="bxf-eqc__chips"><button type="button" class="bxf-eqc__chip{{#if eqc.any}} is-on{{/if}}" data-eqc="any" aria-pressed="{{eqc.any}}">{{localize "BUXA.EqC.AnySlot"}}</button>{{#each eqc.types}}<button type="button" class="bxf-eqc__chip{{#if on}} is-on{{/if}}" data-eqc="type" data-value="{{value}}" aria-pressed="{{on}}" {{#if ../eqc.any}}disabled{{/if}}>{{label}}</button>{{/each}}</div>
+              {{/if}}
+              <span class="bxf-eqc__cap">{{localize "BUXA.EqC.LevelNeeded"}}</span><span class="bxf-config__desc">{{eqc.level}}</span>
+            </div></div>
+          <div class="bxf-card2"><div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.EqC.While"}}</div></div></div>
+            <div class="bxf-card2__body bxf-eqc__grid">
+              <span class="bxf-eqc__cap">{{localize "BUXA.EqC.Cells"}}</span>
+              <div class="bxf-eqc__row"><div class="bxf-stepper"><button type="button" data-eqc="cells" data-step="-1" aria-label="−">−</button><input type="text" inputmode="numeric" data-eqc-cells value="{{eqc.cells}}" aria-label="{{localize "BUXA.EqC.Cells"}}"><button type="button" data-eqc="cells" data-step="1" aria-label="+">+</button></div><span class="bxf-config__desc">{{localize "BUXA.EqC.CellsHint"}}</span></div>
+              <span class="bxf-eqc__cap">{{localize "BUXA.EqC.Unlocks"}}</span>
+              {{#if eqc.noHidden}}<span class="bxf-config__desc">{{localize "BUXA.EqC.NoHidden"}}</span>
+              {{else}}<div class="bxf-eqc__chips">{{#each eqc.unlocks}}<button type="button" class="bxf-eqc__chip{{#if on}} is-on{{/if}}" data-eqc="unlock" data-value="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>{{/if}}
+            </div></div>
+          <div class="bxf-card2"><div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.EqC.InSlot"}}</div></div></div>
+            <div class="bxf-card2__body bxf-eqc__grid">
+              <span class="bxf-eqc__cap">{{localize "BUXA.EqC.Picture"}}</span>
+              <div class="bxf-seg bxf-seg--sm bxf-eqc__modes">{{#each eqc.fills}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-eqc="fill" data-value="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
+              <span class="bxf-eqc__cap">{{localize "BUXA.EqC.FineTune"}}</span>
+              <div class="bxf-eqc__row"><button type="button" class="bxf-btn" data-eqc="art">{{localize "BUXA.EqC.Adjust"}}</button>{{#if eqc.adjusted}}<span class="bxf-config__desc">{{eqc.adjustedText}}</span>{{/if}}</div>
+            </div></div>
+        </div>
+        <aside class="bxf-eqc__preview">
+          <span class="bxf-eqc__cap">{{localize "BUXA.EqC.PreviewCap"}}</span>
+          <div class="bxf-eqc__slots">{{#each eqc.previews}}<div class="bxf-eqc__slot" style="width: {{w}}px; height: {{h}}px"><img src="{{../eqc.img}}" alt="" style="{{style}}"></div>{{/each}}</div>
+          <span class="bxf-config__desc">{{eqc.summary}}</span>
+        </aside>
+      </div>
+    </section>
+    {{/if}}
 
     {{!-- SHAPE & STACKING --}}
     <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="shape">

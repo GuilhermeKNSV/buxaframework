@@ -42,6 +42,7 @@ let dnd5eLink;
 let progressionRef;
 let equipmentRef;
 let floatingRef;
+let equipArtEditorRef;
 let lootCanvas;
 
 Hooks.once("init", () => {
@@ -75,6 +76,7 @@ Hooks.once("init", () => {
   const ImageLibrary = createImageLibraryClass(foundry.applications, BuxaAppMixin, { registry: runtime.registry, env: globalThis });
   setImagePicker((options) => ImageLibrary.pick(options));
   const ItemConfig = createItemConfigClass(foundry.applications, BuxaAppMixin, { gateway: runtime.gateway, env: globalThis, itemDisplay: () => runtime.registry.get("itemDisplay"),
+    getLayout: () => runtime.registry.get("equipment"), openArtEditor: (o) => equipArtEditorRef?.open(o),
     resourceChoices: () => (runtime.registry.get("progression").resources ?? []).map((r) => ({ id: r.id, label: r.label })) });
   const itemUse = createItemUse({
     gateway: runtime.gateway,

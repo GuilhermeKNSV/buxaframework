@@ -1,6 +1,7 @@
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { slotFootprint } from "../../core/equipment/layout.mjs";
 import { slotIconSvg } from "../base/slot-icons.mjs";
+import { slotArtOf, slotArtStyle } from "../../core/equipment/art.mjs";
 
 export const EQ_CELL = 40;
 
@@ -33,6 +34,8 @@ export function buildEquipmentContext(layout, state, items, { tab, editable, loc
         i, label: String(i + 1), on: i === view.active, full: i !== view.active && Boolean(view.positions[i]), disabled: !editable, aria: F("BUXA.Equip.Loadout", { n: i + 1, slot: def.label })
       })) : null,
       item: it ? {
+        // The picture sits in the slot by the item's own fill, else the world's (owner pick: diagonal), plus its per-size fine-tuning.
+        artStyle: ((a) => slotArtStyle(a.fill, a.adj, w, h))(slotArtOf(it.equipArt, def.size, layout.art, { weaponLike: it.weaponLike !== false })),
         id: it.id, name: it.name, img: it.img, color: rarityColorVar(it.rarity), plain: it.plainIcon ?? plainDefault,
         qty: it.quantity > 1 ? String(it.quantity) : "", stackKey: it.stackKey ?? "", shape: JSON.stringify(it.shape ?? [[0, 0]])
       } : null

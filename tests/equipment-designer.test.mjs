@@ -38,3 +38,30 @@ describe("equipment layout designer", () => {
     expect(normalizeEquipmentLayout(editTab(layout, id, { label: "Main" })).errors.some((e) => e.includes("another tab"))).toBe(true);
   });
 });
+
+import { slotArtPlacement, slotArtOf, validateEquipArt } from "../src/core/equipment/art.mjs";
+describe("pictures in slots (owner pick: diagonal)", () => {
+  it("fit, fill and diagonal placements", () => {
+    expect(slotArtPlacement("fit", null, 2, 4)).toMatchObject({ width: 92, height: 46, rot: 0 });
+    expect(slotArtPlacement("fill", null, 2, 4)).toMatchObject({ width: 200, height: 100 });
+    const d = slotArtPlacement("diagonal", null, 2, 4);
+    expect(d.rot).toBe(-45);
+    expect(slotArtPlacement("diagonal", null, 4, 2).rot).toBe(45);
+    expect(slotArtPlacement("diagonal", null, 1, 1)).toMatchObject({ rot: 0, width: 92 });
+    expect(slotArtPlacement("diagonal", { x: 10, y: -5, zoom: 1.5, rot: 15 }, 2, 4)).toMatchObject({ left: 60, top: 45, zoom: 1.5, rot: -30 });
+  });
+  it("item choice wins over the world default; adjustments per size; validation names the field", () => {
+    expect(slotArtOf({ fill: "fit", sizes: { huge: { x: 0, y: 4, zoom: 1.35, rot: 0 } } }, "huge", "diagonal")).toEqual({ fill: "fit", adj: { x: 0, y: 4, zoom: 1.35, rot: 0 } });
+    expect(slotArtOf(null, "small", "fill").fill).toBe("fill");
+    const errs = [];
+    validateEquipArt({ fill: "zoom", sizes: { giant: {}, huge: { x: 0, y: 0, zoom: 9, rot: 0 } } }, (f) => errs.push(f));
+    expect(errs).toEqual(["equipArt.fill", "equipArt.sizes.giant", "equipArt.sizes.huge"]);
+  });
+});
+describe("world diagonal only turns diagonal pictures", () => {
+  it("armour and shields fit; weapons turn; an item's own diagonal always turns", () => {
+    expect(slotArtOf(null, "huge", "diagonal", { weaponLike: false }).fill).toBe("fit");
+    expect(slotArtOf(null, "huge", "diagonal", { weaponLike: true }).fill).toBe("diagonal");
+    expect(slotArtOf({ fill: "diagonal" }, "huge", "fit", { weaponLike: false }).fill).toBe("diagonal");
+  });
+});

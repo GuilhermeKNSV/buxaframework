@@ -13,7 +13,7 @@
         {{{icon}}}
         {{#if item}}
         <div class="bxf-inv__item is-worn" data-item-id="{{item.id}}" data-shape="{{item.shape}}" data-rot="0" data-stack="{{item.stackKey}}" style="--c: {{item.color}}" aria-label="{{item.name}}" role="button" tabindex="0">
-          <img src="{{item.img}}" alt="" draggable="false" class="{{#if item.plain}}bxf-plain-icon{{/if}}">
+          <img src="{{item.img}}" alt="" draggable="false" class="{{#if item.plain}}bxf-plain-icon{{/if}}" style="{{item.artStyle}}">
           {{#if item.qty}}<span class="bxf-eq__qty">{{item.qty}}</span>{{/if}}
         </div>
         {{/if}}

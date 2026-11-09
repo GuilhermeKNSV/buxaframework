@@ -33,6 +33,9 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
       art: rules?.art ?? null,
       plainIcon: rules?.display?.plainIcon,
       stackArt: rules?.stackArt ?? null,
+      equipArt: rules?.equipArt ?? null,
+      // Drawn diagonally like Foundry's weapon icons (the world "diagonal" picture style applies to these).
+      weaponLike: item.type === "weapon" || ["rod", "wand"].includes(sys.type?.value),
       stackKey: rules?.stack?.key ?? null,
       maxStack: rules?.stack?.max ?? null,
       equipped: sys.equipped === true,
