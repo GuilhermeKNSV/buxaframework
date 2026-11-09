@@ -183,8 +183,9 @@ export function makeItemDrag(root, o) {
   function clearHover(d) {
     clearFoot();
     root.querySelectorAll(".bxf-inv__item.is-merge").forEach((x) => x.classList.remove("is-merge"));
-    root.querySelectorAll(".bxf-eq__slot.is-ok, .bxf-eq__slot.is-bad").forEach((x) => x.classList.remove("is-ok", "is-bad"));
-    root.querySelectorAll(".bxf-eq__tip").forEach((x) => x.remove());
+    // Slot marks may sit in another window of the same character (pop-out inventory): clear them everywhere.
+    doc.querySelectorAll(".bxf-eq__slot.is-ok, .bxf-eq__slot.is-bad").forEach((x) => x.classList.remove("is-ok", "is-bad"));
+    doc.querySelectorAll(".bxf-eq__tip").forEach((x) => x.remove());
     d.mergeEl = null;
     d.ghost.classList.remove("is-faded", "is-bad");
   }

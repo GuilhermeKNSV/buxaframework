@@ -13,19 +13,20 @@ export function createFloatingInventory({ api }, BuxaAppMixin, { env, registry, 
   const { HandlebarsApplicationMixin, ApplicationV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
-  const entries = () => registry.get("floatingInventory").entries ?? {};
+  // The state lives here first (sheets read it at once when they redraw); the user setting is written after.
+  let local = null;
+  const entries = () => (local ??= { ...(registry.get("floatingInventory").entries ?? {}) });
   let saveTimer = null;
-  let pending = null;
 
-  /** Merge a change into one actor's entry; writes are batched (a window drag moves many times a second). */
+  /** Merge a change into one actor's entry; the setting write is batched (a window drag moves many times a second). */
   function save(uuid, patch, now = false) {
-    pending = { ...(pending ?? entries()) };
-    pending[uuid] = { ...(pending[uuid] ?? {}), ...patch };
+    const all = entries();
+    all[uuid] = { ...(all[uuid] ?? {}), ...patch };
     clearTimeout(saveTimer);
-    const flush = () => { const value = pending; pending = null; registry.set("floatingInventory", { entries: value }); };
+    const flush = () => registry.set("floatingInventory", { entries: { ...entries() } });
     if (now) flush(); else saveTimer = setTimeout(flush, 400);
   }
-  const entryOf = (uuid) => (pending ?? entries())[uuid] ?? null;
+  const entryOf = (uuid) => entries()[uuid] ?? null;
   const redrawSheets = (actor) => { for (const app of Object.values(actor.apps ?? {})) if (app.constructor !== Floating && app.rendered) app.render(); };
 
   class Floating extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {

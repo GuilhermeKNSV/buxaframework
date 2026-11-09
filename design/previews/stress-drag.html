@@ -310,8 +310,9 @@ function makeItemDrag(root, o) {
   function clearHover(d) {
     clearFoot();
     root.querySelectorAll(".bxf-inv__item.is-merge").forEach((x) => x.classList.remove("is-merge"));
-    root.querySelectorAll(".bxf-eq__slot.is-ok, .bxf-eq__slot.is-bad").forEach((x) => x.classList.remove("is-ok", "is-bad"));
-    root.querySelectorAll(".bxf-eq__tip").forEach((x) => x.remove());
+    // Slot marks may sit in another window of the same character (pop-out inventory): clear them everywhere.
+    doc.querySelectorAll(".bxf-eq__slot.is-ok, .bxf-eq__slot.is-bad").forEach((x) => x.classList.remove("is-ok", "is-bad"));
+    doc.querySelectorAll(".bxf-eq__tip").forEach((x) => x.remove());
     d.mergeEl = null;
     d.ghost.classList.remove("is-faded", "is-bad");
   }
@@ -460,8 +461,9 @@ function makeItemDrag(root, o) {
       const r = v.slot.el.getBoundingClientRect();
       clearHover(d);
       const write = o.onDrop({ id: d.id, slot: v.slot.id, pos: v.slot.pos });
-      const s = Math.min(1, r.width / d.w, r.height / d.h);
-      await fly(d, r.left + (r.width - d.w * s) / 2, r.top + (r.height - d.h * s) / 2, { turn: 0, scale: s, ms: 180 });
+      const s = Math.min(2.5, r.width / d.w, r.height / d.h) * 0.9;
+      // The ghost scales around its grab point: shift so the scaled box sits centred in the slot (same as the hover snap).
+      await fly(d, r.left + (r.width - d.w * s) / 2 - d.offX * (1 - s), r.top + (r.height - d.h * s) / 2 - d.offY * (1 - s), { turn: 0, scale: s, ms: 180 });
       if (await write) {
         await waitForRedraw(d, oldEl);
         const host = v.slot.el.closest(".application") ?? root;
