@@ -138,12 +138,19 @@ export function makeCarry({ env, inventory, reduced, plainDefault = () => false 
       if (!tile) return vanish();
       const r = tile.getBoundingClientRect();
       tile.style.visibility = "hidden";
-      if (el) el.style.transformOrigin = "0 0";
-      const sx = r.width / size.w;
-      const sy = r.height / size.h;
-      await animateTo(`translate(${r.left}px, ${r.top}px) rotate(0deg) scale(${sx}, ${sy})`);
+      // Land on the tile's centre turned like the tile and scaled the same on both axes, so the picture never
+      // stretches (the new tile may be turned 90° when that was the only way it fitted).
+      const rot = Number(tile.dataset.rot) || 0;
+      const side = rot % 180 !== 0;
+      const s = Math.min(r.width / (side ? size.h : size.w), r.height / (side ? size.w : size.h));
+      const x = r.left + r.width / 2 - size.w / 2;
+      const y = r.top + r.height / 2 - size.h / 2;
+      if (el) {
+        el.style.transformOrigin = "50% 50%";
+      }
+      await animateTo(`translate(${x}px, ${y}px) rotate(${rot}deg) scale(${s})`);
       if (!reduced() && el) {
-        const at = (a, b) => `translate(${r.left}px, ${r.top}px) scale(${sx * a}, ${sy * b})`;
+        const at = (a, b) => `translate(${x}px, ${y}px) rotate(${rot}deg) scale(${s * a}, ${s * b})`;
         await el.animate([{ transform: at(1, 1) }, { transform: at(1.05, 0.92) }, { transform: at(0.98, 1.03) }, { transform: at(1, 1) }],
           { duration: 220, easing: "ease-out", fill: "forwards" }).finished.catch(() => {});
       }

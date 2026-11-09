@@ -266,7 +266,16 @@ export function makeItemDrag(root, o) {
     root.classList.remove("bxf-dragging");
   }
 
+  /** Off the sheet (over the map, another window) the ghost is just the item's picture, like an item on the map. */
+  function loose(d, on) {
+    if (d.ghost.classList.contains("is-loose") === on) return;
+    d.ghost.classList.toggle("is-loose", on);
+    const clip = d.ghost.querySelector(".bxf-inv__clip");
+    if (clip) { if (on) { d.clip = clip.style.clipPath; clip.style.clipPath = "none"; } else clip.style.clipPath = d.clip ?? ""; }
+  }
+
   async function goHome(d, shake) {
+    loose(d, false);
     // A newer drag already started: just drop this ghost, never touch the newer drag's footprint.
     if (!alive(d)) { finish(d); return; }
     d.dropping = true;
@@ -367,7 +376,9 @@ export function makeItemDrag(root, o) {
       hover(drag);
       // Outside the sheet (e.g. over the map): let the owner show things there, like the drop-range ring.
       const under = doc.elementFromPoint(e.clientX, e.clientY);
-      if (under && !root.contains(under)) { drag.outside = true; o.onOutside?.({ id: drag.id, clientX: e.clientX, clientY: e.clientY, target: under }); }
+      const out = Boolean(under && !root.contains(under));
+      loose(drag, out);
+      if (out) { drag.outside = true; o.onOutside?.({ id: drag.id, clientX: e.clientX, clientY: e.clientY, target: under }); }
       else if (drag.outside) { drag.outside = false; o.onOutsideEnd?.(); }
     }
   });
