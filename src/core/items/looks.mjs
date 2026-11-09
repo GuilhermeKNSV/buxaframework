@@ -88,4 +88,7 @@ export function sceneLookOf(rules) {
 }
 
 /** CSS transform for one composite layer inside a tile (centred). */
+/** Inventory art transform (inventory R23): applied after the tile's centring and turn, so it turns with the item. */
+export const artTransform = (a) => (a ? `translate(${a.x}%, ${a.y}%) rotate(${a.rot}deg) scale(${a.scale / 100})` : "none");
+
 export const layerStyle = (l) => `left: calc(50% + ${l.x}%); top: calc(50% + ${l.y}%); width: ${l.size}%; height: ${l.size}%; transform: translate(-50%, -50%) rotate(${l.rot}deg); opacity: ${l.opacity / 100}`;

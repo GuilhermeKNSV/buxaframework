@@ -170,6 +170,7 @@ Hooks.once("init", () => {
   lootCanvas = createLootCanvas({
     env: globalThis, loot, inventory, getRules: () => runtime.registry.get("lootRules"), logger: runtime.logger,
     beamStrength: (rarity) => beamOpacityOf(runtime.registry.get("itemDisplay").look, rarity),
+    plainDefault: () => runtime.registry.get("itemDisplay").item?.plainIcon === true,
     notify: notices.notify,
     pickupNotice: notices.pickup
   });

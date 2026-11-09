@@ -105,7 +105,6 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
     actions,
     name: item.name,
     img: item.img,
-    canEditImg: item.owned === true,
     framedArt: Boolean(framedArt ?? view.display.framedArt),
     plainIcon: view.display.plainIcon === true,
     rarityColor: rarityColorVar(view.rarity),

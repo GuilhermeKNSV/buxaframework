@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   fileName, isImagePath, parentOf, folderOf, crumbs, normalizeImageLibrary, normalizePrefs, toggleImageFavorite,
-  toggleFolderFavorite, isFolderFavorite, pushRecent, usedImages, usedLabel, visibleFiles, scanFolder, moveIndex, LIMITS
+  toggleFolderFavorite, isFolderFavorite, pushRecent, openingFolder, usedImages, usedLabel, visibleFiles, scanFolder, moveIndex, LIMITS
 } from "../src/core/media/library.mjs";
 
 describe("image library paths", () => {
@@ -48,6 +48,19 @@ describe("settings", () => {
   });
 });
 
+describe("where it opens", () => {
+  const home = { source: "data", path: "assets" };
+  it("your always-open folder, else the picture's folder, else the last folder, else home", () => {
+    const p = normalizePrefs({ start: { source: "data", path: "Icon/" }, last: { source: "public", path: "icons" } }).value;
+    expect(p.start).toEqual({ source: "data", path: "Icon" });
+    expect(openingFolder(p, "icons/svg/a.svg", home)).toEqual({ source: "data", path: "Icon" });
+    const q = { ...p, start: null };
+    expect(openingFolder(q, "icons/svg/a.svg", home)).toEqual({ source: "public", path: "icons/svg" });
+    expect(openingFolder(q, "", home)).toEqual({ source: "public", path: "icons" });
+    expect(openingFolder({ ...q, last: null }, "", home)).toEqual(home);
+  });
+});
+
 describe("what the grid shows", () => {
   const prefs = { ...normalizePrefs({}).value, favImages: ["f/star.png"], recent: ["r/last.png"] };
   const used = usedImages([{ label: "Sword", paths: ["w/sword.png"] }, { label: "Bob", paths: ["w/sword.png", "p/bob.png"] }]);
@@ -74,7 +87,7 @@ describe("search across subfolders", () => {
     const r = await scanFolder(browse, "", { onProgress: (s) => steps.push(s) });
     expect(r.images.sort()).toEqual(["a/1.png", "a/c/3.jpg", "b/2.webp", "top.png"]);
     expect(r.partial).toBe(false);
-    expect(steps.at(-1)).toEqual({ folders: 4, images: 4 });
+    expect(steps.at(-1)).toMatchObject({ folders: 4, images: 4 });
   });
   it("stops at the folder limit and when aborted; skips unreadable folders", async () => {
     expect((await scanFolder(browse, "", { maxFolders: 2 })).partial).toBe(true);

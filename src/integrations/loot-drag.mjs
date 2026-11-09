@@ -15,8 +15,8 @@ import { makeCarry } from "./loot-carry.mjs";
  *
  * deps: { env, loot, inventory, reduced(), hit(clientX, clientY) → record, spriteOf(id) → { box, art, shadow, fit, rec }, rules(), notify, pickupNotice, L, F, colorOf(rarity) }
  */
-export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, rules, notify, pickupNotice, L, F, colorOf }) {
-  const carryOf = makeCarry({ env, inventory, reduced });
+export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, rules, notify, pickupNotice, L, F, colorOf, plainDefault }) {
+  const carryOf = makeCarry({ env, inventory, reduced, plainDefault });
   const doc = env.document;
   let press = null;
   let drag = null;

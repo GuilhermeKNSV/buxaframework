@@ -20,7 +20,7 @@
     <nav class="bxf-lib__path" aria-label="{{localize "BUXA.Lib.Location"}}">
       {{#each crumbs}}{{#if @index}}<span class="bxf-lib__sep" aria-hidden="true">/</span>{{/if}}<button type="button" class="bxf-lib__crumb{{#if last}} is-last{{/if}}" data-lib="go" data-path="{{path}}">{{label}}</button>{{/each}}
     </nav>
-    {{#if isGM}}{{#unless atHome}}<button type="button" class="bxf-btn bxf-btn--quiet" data-lib="setHome">{{localize "BUXA.Lib.SetHome"}}</button>{{/unless}}{{/if}}
+    
     {{#if canFav}}<button type="button" class="bxf-lib__fav{{#if folderFav}} is-on{{/if}}" data-lib="favFolder" data-path="" aria-pressed="{{folderFav}}" aria-label="{{localize "BUXA.Lib.FavFolder"}}">★</button>{{/if}}
   </div>
 </div>

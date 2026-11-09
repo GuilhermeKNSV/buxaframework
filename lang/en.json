@@ -1046,7 +1046,6 @@
       "Home": "Home folder",
       "Up": "Parent folder",
       "Location": "Current folder",
-      "SetHome": "Make this the home folder",
       "FavFolder": "Favorite folder",
       "FavImage": "Favorite image",
       "FavFolders": "Favorite folders",
@@ -1065,15 +1064,15 @@
       "None": "None",
       "UseImage": "Use image",
       "UseFolder": "Use this folder",
-      "Scanning": "Searching… {folders} folders · {images} images",
+      "Scanning": "Loading… {folders} folders · {images} images",
       "Folders": "{n} folders",
-      "Count": "{n} images · {folders} folders",
+      "Count": "{n} images · {folders} subfolders",
       "Partial": "first 400 folders only",
       "ShowMore": "Show more ({shown} of {total})",
       "Empty": {
         "Title": "No images here",
-        "Busy": "Searching…",
-        "Hint": "Open another folder or change the search.",
+        "Busy": "Looking for images…",
+        "Hint": "No images in this folder or its subfolders. Open another folder or change the search.",
         "favorites": "Star an image to keep it here.",
         "recent": "Images you pick show up here.",
         "used": "No pictures in this world use an image yet.",
@@ -1084,7 +1083,20 @@
       "UploadFailed": "Could not upload {name}.",
       "Uploaded": "Uploaded {n} image(s).",
       "HomeSet": "Home folder saved for this world.",
-      "HomeFailed": "Could not save the home folder."
+      "HomeFailed": "Could not save the home folder.",
+      "OpensCap": "Opens here first",
+      "StartSet": "The image library will always open in this folder.",
+      "StartCleared": "The image library opens at the current picture again.",
+      "Menu": {
+        "Start": "Always open here",
+        "StartDetail": "Your image library opens in this folder first.",
+        "Unstart": "Stop always opening here",
+        "UnstartDetail": "Open at the current picture's folder instead.",
+        "Home": "Home folder for everyone",
+        "HomeDetail": "⌂ goes here for every player.",
+        "Fav": "Add to favorite folders",
+        "Unfav": "Remove from favorite folders"
+      }
     }
   }
 }

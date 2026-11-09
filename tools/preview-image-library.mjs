@@ -24,7 +24,7 @@ const listings = new Map([
   ["public:icons/weapons", { dirs: ["icons/weapons/axes", "icons/weapons/bows", "icons/weapons/swords", "icons/weapons/a-very-long-folder-name-for-wrapping"], files: [] }],
   ["public:icons/weapons/swords", { dirs: [], files }]
 ]);
-const prefs = { ...defaultPrefs(), favImages: [files[3], files[7]], favFolders: [{ source: "public", path: "icons/weapons/swords" }, { source: "data", path: "worlds/test/portraits" }], recent: files.slice(0, 5) };
+const prefs = { ...defaultPrefs(), favImages: [files[3], files[7]], favFolders: [{ source: "public", path: "icons/weapons/swords" }, { source: "data", path: "worlds/test/portraits" }], recent: files.slice(0, 5), start: { source: "public", path: "icons/weapons" } };
 const used = usedImages([{ label: "Stormcaller's Longsword of the Endless Tempest", paths: [files[3]] }, { label: "Bob", paths: [files[0], files[3]] }, { label: "Guard", paths: [files[9]] }]);
 const base = {
   source: "public", path: "icons/weapons/swords", query: "", collection: "all", selected: files[3], shown: 300, scan: null, prefs, used,
@@ -54,6 +54,20 @@ for (const [label, width, height] of [["", 1060, 700], ["-narrow", 760, 640]]) {
     await page.goto(pathToFileURL(file).href);
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${root}design/previews/image-library-${name}${label}.png` });
+    if (name === "pick") {
+      // Right-click menu on a folder (same markup as the inventory menu, positioned like openPopover).
+      const menu = Handlebars.compile(readFileSync(`${root}templates/actor/inv-menu.hbs`, "utf8"))({ entries: [
+        { key: "start", label: localize("BUXA.Lib.Menu.Start"), detail: localize("BUXA.Lib.Menu.StartDetail") },
+        { key: "home", label: localize("BUXA.Lib.Menu.Home"), detail: localize("BUXA.Lib.Menu.HomeDetail") },
+        { key: "fav", label: localize("BUXA.Lib.Menu.Unfav") }] });
+      await page.evaluate((html) => {
+        const host = document.querySelector(".window-content"), a = document.querySelectorAll(".bxf-lib__row")[4].getBoundingClientRect(), r = host.getBoundingClientRect();
+        const pop = document.createElement("div"); pop.className = "bxf-pop bxf-pop--menu"; pop.innerHTML = html;
+        pop.style.left = `${a.left - r.left + 30}px`; pop.style.top = `${a.bottom - r.top + 4}px`; host.append(pop);
+      }, menu);
+      await page.screenshot({ path: `${root}design/previews/image-library-menu${label}.png` });
+      await page.evaluate(() => document.querySelector(".bxf-pop").remove());
+    }
     const problems = await lintLayout(page, ".window-content");
     failures += problems.length;
     console.log(`${name}${label || " (default)"}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);

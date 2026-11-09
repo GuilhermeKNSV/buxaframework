@@ -34,6 +34,13 @@ describe("look on the map (items R80)", () => {
     expect(v.look.rot).toBe(20);
     expect(v.stack).toEqual({ img: "pile.webp" });
   });
+  it("carries the inventory art and plain icon so the carried tile matches the real one", () => {
+    const rec = { id: "r", x: 0, y: 0, size: 100, rot: 0, quantity: 1, name: "Sword", img: "s.webp", rarity: "epic",
+      data: { flags: { buxaframework: { item: rules({ art: { scale: 180, rot: -45, x: 0, y: 10 }, display: { plainIcon: true } }) } } } };
+    expect(publicView(rec).art).toEqual({ scale: 180, rot: -45, x: 0, y: 10 });
+    expect(publicView(rec).plain).toBe(true);
+    expect(publicView({ ...rec, data: { flags: { buxaframework: { item: rules({ art: { scale: 999, rot: 0, x: 0, y: 0 } }) } } } }).art).toBeNull();
+  });
   it("validates ranges", () => {
     expect(validateItemRules(rules({ scene: { scale: 1000 } })).some((e) => e.startsWith("scene.scale"))).toBe(true);
   });

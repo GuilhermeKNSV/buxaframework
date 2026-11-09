@@ -75,7 +75,7 @@ export function normalizeImageLibrary(raw) {
 // ---------- per-user preferences: favorites, recent, tile size, last place
 
 export function defaultPrefs() {
-  return { favImages: [], favFolders: [], recent: [], tile: "m", last: null, size: null };
+  return { favImages: [], favFolders: [], recent: [], tile: "m", last: null, start: null, size: null };
 }
 
 /** Never throws, never refuses: bad entries are dropped so one broken value never loses the rest. */
@@ -91,6 +91,8 @@ export function normalizePrefs(raw) {
     .slice(0, LIMITS.favFolders);
   if (raw?.tile in TILE_SIZES) v.tile = raw.tile;
   if (SOURCES.includes(raw?.last?.source) && safe(raw?.last?.path ?? "")) v.last = { source: raw.last.source, path: cleanPath(raw.last.path) };
+  // "Always open here" (right-click a folder): wins over the current picture's folder and the last folder.
+  if (SOURCES.includes(raw?.start?.source) && safe(raw?.start?.path ?? "")) v.start = { source: raw.start.source, path: cleanPath(raw.start.path) };
   const w = Number(raw?.size?.w), h = Number(raw?.size?.h);
   if (Number.isFinite(w) && Number.isFinite(h)) v.size = { w: Math.round(Math.min(2400, Math.max(640, w))), h: Math.round(Math.min(1600, Math.max(420, h))) };
   return { value: v, errors: [] };
@@ -116,6 +118,13 @@ export function toggleFolderFavorite(prefs, source, path) {
 
 export function isFolderFavorite(prefs, source, path) {
   return prefs.favFolders.some((f) => f.source === source && f.path === cleanPath(path));
+}
+
+/** Where the library opens: your "always open here" folder, else the current picture's folder, else the last folder, else home. */
+export function openingFolder(prefs, current, home) {
+  if (prefs.start) return prefs.start;
+  if (current) return { source: guessSource(current), path: folderOf(current) };
+  return prefs.last ?? home;
 }
 
 /** A picked image goes first in Recent (once). */
@@ -172,7 +181,7 @@ export function visibleFiles({ files = [], query = "", collection = "all", prefs
 /**
  * Walk a folder and its subfolders (breadth first) and gather image paths.
  * browse(target) → { dirs, files }. Stops at LIMITS.scanFolders folders or when signal.aborted.
- * onProgress({ folders, images }) after each folder. Unreadable folders are skipped.
+ * onProgress({ folders, images, found }) after each folder (found: the images so far, read-only). Unreadable folders are skipped.
  */
 export async function scanFolder(browse, target, { maxFolders = LIMITS.scanFolders, onProgress, signal } = {}) {
   const queue = [cleanPath(target)];
@@ -189,7 +198,7 @@ export async function scanFolder(browse, target, { maxFolders = LIMITS.scanFolde
     try { res = await browse(dir); } catch { continue; }
     for (const f of res?.files ?? []) if (isImagePath(f)) images.push(f);
     for (const d of res?.dirs ?? []) queue.push(cleanPath(d));
-    onProgress?.({ folders: seen.size, images: images.length });
+    onProgress?.({ folders: seen.size, images: images.length, found: images });
   }
   return { images, folders: seen.size, partial, aborted: false };
 }

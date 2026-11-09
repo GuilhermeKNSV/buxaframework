@@ -1,5 +1,6 @@
 import { normalizeShape, rotateShape, sizeOf, footprint, cellsFree, cellEdges, shapeClip } from "../core/inventory/geometry.mjs";
 import { slotFree } from "../core/inventory/board.mjs";
+import { artTransform, layerStyle } from "../core/items/looks.mjs";
 
 /**
  * A ground item carried off the map, over Foundry's windows (owner feedback 2026-11-08):
@@ -9,10 +10,10 @@ import { slotFree } from "../core/inventory/board.mjs";
  * - anywhere else (the rest of a sheet, the Items sidebar) it is just its icon.
  * On a successful pickup it flies into the new tile on the sheet and sets down with a small squash.
  *
- * makeCarry({ env, inventory, reduced }) → carry(rec) → { update(ptr, under, angle), target(), flyIntoTile(sheetEl, itemId),
+ * makeCarry({ env, inventory, reduced, plainDefault }) → carry(rec) → { update(ptr, under, angle), target(), flyIntoTile(sheetEl, itemId),
  *   vanish(), remove() }
  */
-export function makeCarry({ env, inventory, reduced }) {
+export function makeCarry({ env, inventory, reduced, plainDefault = () => false }) {
   const doc = env.document;
 
   return function carry(rec) {
@@ -41,9 +42,16 @@ export function makeCarry({ env, inventory, reduced }) {
         el.className = `bxf bxf-inv-ghost bxf-loot-carry${rect ? "" : " is-shaped"}`;
         el.style.setProperty("--c", `var(--bxf-rarity-${rec.rarity})`);
         const edges = cellEdges(cells);
-        el.innerHTML = `<span class="bxf-inv__clip" style="clip-path: ${rect ? "none" : shapeClip(cells, c)}">${rect ? "" : cells.map(([x, y], i) => `<i class="bxf-inv__cellbg" style="left:${x * c}px;top:${y * c}px;width:${c}px;height:${c}px;border-width:${edges[i]}"></i>`).join("")}<img src="" alt="" draggable="false" style="width:${size.w - 10}px;height:${size.h - 10}px"></span>`;
+        // Drawn exactly like the inventory tile: stack art for this quantity (image or pile), the item's art
+        // size/turn/offset, plain icon.
+        const plain = (rec.plain ?? plainDefault()) ? "bxf-plain-icon" : "";
+        const art = rec.stack?.layers
+          ? `<span class="bxf-inv__pile" style="width:${size.w - 10}px;height:${size.h - 10}px">${rec.stack.layers.map((l) => `<img alt="" draggable="false" class="${plain}" style="${layerStyle(l)}">`).join("")}</span>`
+          : `<img alt="" draggable="false" class="${plain}" style="width:${size.w - 10}px;height:${size.h - 10}px;transform:${artTransform(rec.art)}">`;
+        el.innerHTML = `<span class="bxf-inv__clip" style="clip-path: ${rect ? "none" : shapeClip(cells, c)}">${rect ? "" : cells.map(([x, y], i) => `<i class="bxf-inv__cellbg" style="left:${x * c}px;top:${y * c}px;width:${c}px;height:${c}px;border-width:${edges[i]}"></i>`).join("")}${art}</span>`;
       }
-      el.querySelector("img").src = rec.img;
+      const src = rec.stack?.img || rec.img;
+      for (const img of el.querySelectorAll("img")) img.src = src;
       el.style.width = `${size.w}px`;
       el.style.height = `${size.h}px`;
       doc.body.append(el);

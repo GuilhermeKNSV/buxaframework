@@ -11,8 +11,8 @@ import {
 export function buildLibraryView(s, { localize: L, format: F }) {
   const key = (p) => `${s.source}:${p}`;
   const here = s.listings.get(key(s.path));
-  const searching = Boolean(s.query.trim()) && s.collection === "all";
-  const files = searching ? (s.scan?.images ?? []) : (here?.files ?? []);
+  // The folder and all its subfolders (the scan), or just the folder's own files until the scan starts.
+  const files = s.scan?.images ?? here?.files ?? [];
   const all = s.folderMode ? [] : visibleFiles({ files, query: s.query, collection: s.collection, prefs: s.prefs, used: s.used ?? new Map() });
   const tiles = all.slice(0, s.shown).map((path) => {
     const u = s.used?.get(path);
@@ -36,7 +36,7 @@ export function buildLibraryView(s, { localize: L, format: F }) {
   const status = s.scan?.busy
     ? F("BUXA.Lib.Scanning", { folders: s.scan.folders, images: s.scan.images.length })
     : s.folderMode ? F("BUXA.Lib.Folders", { n: here?.dirs?.length ?? 0 })
-      : F("BUXA.Lib.Count", { n: all.length, folders: here?.dirs?.length ?? 0 }) + (s.scan?.partial && searching ? ` · ${L("BUXA.Lib.Partial")}` : "");
+      : F("BUXA.Lib.Count", { n: all.length, folders: Math.max(0, (s.scan?.folders ?? 1) - 1) }) + (s.scan?.partial && s.collection === "all" ? ` · ${L("BUXA.Lib.Partial")}` : "");
   const loading = !here && !s.error;
 
   return {
@@ -50,9 +50,9 @@ export function buildLibraryView(s, { localize: L, format: F }) {
     canUp: Boolean(s.path),
     folderFav: isFolderFavorite(s.prefs, s.source, s.path),
     canFav: Boolean(s.path),
-    atHome: s.home.source === s.source && s.home.path === s.path,
-    isGM: s.isGM,
-    homeText: `${srcLabel(s.home.source)}${s.home.path ? ` / ${decodeName(s.home.path)}` : ""}`,
+    // Bottom of the tree: where the library opens first (your folder), else the world's home.
+    opensCap: L(s.prefs.start ? "BUXA.Lib.OpensCap" : "BUXA.Lib.HomeCap"),
+    homeText: ((f) => `${srcLabel(f.source)}${f.path ? ` / ${decodeName(f.path)}` : ""}`)(s.prefs.start ?? s.home),
     favFolders: s.prefs.favFolders.map((f) => ({ ...f, name: decodeName(f.path.split("/").pop()), on: f.source === s.source && f.path === s.path })),
     tree,
     tiles,

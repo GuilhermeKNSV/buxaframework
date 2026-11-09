@@ -1,5 +1,5 @@
 import { rarityColorVar } from "../../core/rarity.mjs";
-import { stackArtFor, layerStyle } from "../../core/items/looks.mjs";
+import { stackArtFor, layerStyle, artTransform } from "../../core/items/looks.mjs";
 import { sizeOf, rotateShape, cellEdges, shapeClip } from "../../core/inventory/geometry.mjs";
 
 export const CELL = 52;
@@ -8,8 +8,6 @@ export const CELL = 52;
  * Inventory tab view (spec inventory R1-R2, R19, R32-R33; design m4 Main/Simple). Pure.
  * @param {object} board  inventory.board(actor)
  */
-/** Per-item art transform, applied after the tile's centring and turn so it turns with the item (inventory R23). */
-const artTransform = (a) => (a ? `translate(${a.x}%, ${a.y}%) rotate(${a.rot}deg) scale(${a.scale / 100})` : "none");
 
 export function buildInventoryContext(board, { editable, localize, format, plainDefault = false }) {
   const complex = board.mode === "complex";

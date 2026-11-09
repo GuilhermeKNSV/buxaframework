@@ -10,6 +10,8 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const strip = (f) => readFileSync(`${root}${f}`, "utf8").replace(/^import .*$/gm, "").replace(/^export \{[^}]*\};?$/gm, "").replace(/^export /gm, "");
 const code = strip("src/core/inventory/geometry.mjs") + "\nconst cellKey = (x, y) => `${x},${y}`;\n"
   + "const slotFree = (board, slot, ignoreId = null) => { if (!(Number.isInteger(slot) && slot >= 0 && slot < board.slots)) return false; const who = board.occupancy.get(cellKey(slot % board.cols, Math.floor(slot / board.cols))); return !who || who === ignoreId; };\n"
+  + "const artTransform = (a) => (a ? `translate(${a.x}%, ${a.y}%) rotate(${a.rot}deg) scale(${a.scale / 100})` : \"none\");\n"
+  + "const layerStyle = (l) => `left: calc(50% + ${l.x}%); top: calc(50% + ${l.y}%); width: ${l.size}%; height: ${l.size}%; transform: translate(-50%, -50%) rotate(${l.rot}deg); opacity: ${l.opacity / 100}`;\n"
   + strip("src/integrations/loot-carry.mjs");
 
 const browser = await chromium.launch();
@@ -30,7 +32,8 @@ for (const t of document.querySelectorAll(".bxf-inv__grid .bxf-inv__item")) {
 }
 const env = { document, canvas: { stage: { scale: { x: 1 } } }, foundry: { applications: { instances: { get: () => ({ actor: { isOwner: true } }) } } } };
 const inventory = { board: () => ({ mode: "complex", cols: 10, rows: 5, slots: 50, occupancy }) };
-const carry = makeCarry({ env, inventory, reduced: () => true })({ id: "r", img: document.querySelector('[data-item-id="lute"] img').src, rarity: "legendary", size: 100, shape: [[0,0],[1,0],[2,0],[1,1]] });
+const carry = makeCarry({ env, inventory, reduced: () => true })({ id: "r", img: document.querySelector('[data-item-id="lute"] img').src, rarity: "legendary", size: 100, shape: [[0,0],[1,0],[2,0],[1,1]], art: { scale: 150, rot: -30, x: 0, y: 0 }, plain: false });
+window.carryArt = () => document.querySelector(".bxf-loot-carry img")?.style.transform ?? "";
 window.at = (x, y) => carry.update({ x, y }, document.elementFromPoint(x, y), 0);
 window.footState = () => { const f = document.querySelector("[data-bxf-foot]"); return { shown: !f.hidden && f.children.length, cls: f.className, n: f.querySelectorAll("i").length }; };
 window.carryClass = () => document.querySelector(".bxf-loot-carry")?.className ?? "";
@@ -43,6 +46,9 @@ await page.evaluate(({ x, y }) => window.at(x, y), { x: grid.x + 52 * 7.5, y: gr
 let s = await page.evaluate(() => ({ foot: window.footState(), cls: window.carryClass(), target: window.target() }));
 await page.screenshot({ path: `${root}design/previews/carry-free.png` });
 if (!s.foot.shown || !s.foot.cls.includes("is-ok") || s.foot.n !== 4 || !s.cls.includes("bxf-inv-ghost")) { failures += 1; console.log("free spot: FAIL", JSON.stringify(s)); } else console.log("free spot: ok", JSON.stringify(s.target));
+// The carried tile uses the item's inventory art (size and turn), like the real tile.
+const art = await page.evaluate(() => window.carryArt());
+if (!art.includes("rotate(-30deg)") || !art.includes("scale(1.5)")) { failures += 1; console.log("carried art: FAIL", art); } else console.log("carried art: ok");
 // Over other items: dashed gold (goes to the nearest free spot).
 await page.evaluate(({ x, y }) => window.at(x, y), { x: grid.x + 52 * 1.5, y: grid.y + 52 * 0.8 });
 s = await page.evaluate(() => ({ foot: window.footState(), cls: window.carryClass() }));

@@ -3,6 +3,7 @@
   /* The window is the size container, so its content grid can answer to the width. */
   .bxf.bxf-image-library { container: bxf-lib / inline-size; }
   .bxf.bxf-image-library .window-content {
+    position: relative;
     display: grid; padding: 0; gap: 0; background: var(--bxf-surface-1);
     grid-template-columns: 220px minmax(0, 1fr) 250px;
     grid-template-rows: auto minmax(0, 1fr) auto;

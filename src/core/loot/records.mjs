@@ -106,6 +106,11 @@ export function quickDropPoint(tokenCenter, gridSize, rect, taken = []) {
   return clampInside(tokenCenter, gridSize, rect);
 }
 
+const tileArt = (a) => {
+  const n = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi;
+  return a && n(a.scale, 20, 300) && n(a.rot, -180, 180) && n(a.x, -200, 200) && n(a.y, -200, 200) ? { scale: a.scale, rot: a.rot, x: a.x, y: a.y } : null;
+};
+
 /** What a player may see of a record (R21): the name, art, rarity, quantity and place only. */
 export function publicView(rec) {
   // The shape is public: anyone carrying it to an inventory sees the cells it will take.
@@ -114,5 +119,7 @@ export function publicView(rec) {
   // How it looks on the map (items R79-R80) is public too: its map image, size, turn, beam and name placement, stack art.
   const rules = rec.data?.flags?.buxaframework?.item;
   return { id: rec.id, x: rec.x, y: rec.y, size: rec.size, rot: rec.rot, quantity: rec.quantity, name: rec.name, img: rec.img, rarity: rec.rarity, shape,
-    look: sceneLookOf(rules), stack: stackArtFor(rules, rec.quantity) };
+    look: sceneLookOf(rules), stack: stackArtFor(rules, rec.quantity),
+    // Its inventory art (size, turn, offset) and plain-icon choice, so the tile carried over a sheet looks like the real tile.
+    art: tileArt(rules?.art), plain: typeof rules?.display?.plainIcon === "boolean" ? rules.display.plainIcon : null };
 }

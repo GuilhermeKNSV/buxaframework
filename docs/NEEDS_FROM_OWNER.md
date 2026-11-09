@@ -138,14 +138,15 @@
 - [ ] Equip a Rare-or-better item: the character sheet's header glow, portrait ring and tab underline take its rarity colour (level badge stays gold).
 - [ ] A new item arriving in an inventory pops on its tile (none with reduced motion).
 - [ ] New items open in the Buxa item sheet by default. A dnd5e item sheet (switch an item's sheet) shows a **Configure (Buxa)** header button for the GM.
-- [ ] **Change an item's picture**: click the picture on the Buxa item sheet (owners) → file browser, saved at once. Or Configure → Overview → **Picture**: click the thumbnail or Browse…, or type a path; saved with Save changes, Discard puts the old one back.
+- [ ] **Change an item's picture** (GM): Configure → Overview → **Picture** (clicking the picture on the item sheet does nothing, for everyone): click the thumbnail or Browse…, or type a path; saved with Save changes, Discard puts the old one back.
 
 ## Image Library (check in Foundry)
-- [ ] Click an item's picture (sheet, or Configure → Overview → Picture), a stack art Browse…, the map image Browse…, or the portrait picker's Browse: the **Buxa Image Library** opens (not Foundry's browser) at the folder of the current picture.
+- [ ] Carry a ground item with a resized/turned picture (Configure → Shape) over an inventory grid: the carried tile shows the same size and turn as its inventory tile, and it lands without changing.
+- [ ] Configure → Overview → Picture, a stack art Browse…, the map image Browse…, or the portrait picker's Browse: the **Buxa Image Library** opens (not Foundry's browser) at the folder of the current picture.
 - [ ] User data / Core data, folder tree (▸ opens), path above (click a part), ⌂ home, ↑ parent. Double-click a tile or Use image picks it; None clears; Cancel / Esc / ✕ keep the old one.
 - [ ] Hover a tile: the preview shows it (size in pixels); click selects. Arrows move, Enter picks, typing a letter goes to the search.
-- [ ] Search: finds images in this folder and every subfolder (status shows the count while searching).
+- [ ] Clicking a folder shows every image in it **and all its subfolders** (they appear as they are found; status shows the count). Search filters them.
 - [ ] ★ a folder (path row) and an image (preview): Favorite folders on the left, Favorites filter. Recent lists what you picked. In use marks pictures used by items, actors, tokens, scenes.
-- [ ] GM: **Make this the home folder**; ⌂ goes there for everyone.
+- [ ] **Right-click a folder** (tree, favorites or path): Always open here (the library then always opens there first; "Opens here first" at the bottom left), Stop always opening here, GM: Home folder for everyone (⌂), favorite.
 - [ ] Upload (button, or drop files on the grid) into a folder of your world: the new image is selected. Tile size S/M/L, window size and last folder are remembered per user.
 
