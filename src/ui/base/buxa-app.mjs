@@ -11,6 +11,9 @@ import { applyTabs, handleTabClick } from "./tab-state.mjs";
  *
  * @param {{ lifecycle, events, tabMemory }} services
  */
+/** Identity of a scrollable panel across redraws. */
+const scrollKey = (el) => (el.dataset.bxfTab ? `${el.dataset.bxfTabGroup}:${el.dataset.bxfTab}` : `keep:${el.dataset.bxfKeepScroll}`);
+
 export function createBuxaAppMixin({ lifecycle, events, tabMemory }) {
   return (Base) =>
     class BuxaApp extends Base {
@@ -41,9 +44,31 @@ export function createBuxaAppMixin({ lifecycle, events, tabMemory }) {
         }
       }
 
+      /**
+       * Scroll positions of tab panels survive redraws (owner 2026-11-09: no jump to the top after every change).
+       * Foundry restores part scroll before the tab is shown again (a hidden panel cannot scroll), so Buxa keeps
+       * them itself: read before the redraw, put back after the active tab is applied.
+       */
+      #scroll = null;
+      async _preRender(context, options) {
+        await super._preRender(context, options);
+        if (!this.element) return;
+        this.#scroll = new Map();
+        for (const el of this.element.querySelectorAll("[data-bxf-tab-group][data-bxf-tab], [data-bxf-keep-scroll]")) {
+          if (el.scrollTop || el.scrollLeft) this.#scroll.set(scrollKey(el), [el.scrollTop, el.scrollLeft]);
+        }
+      }
+
       async _onRender(context, options) {
         await super._onRender(context, options);
         applyTabs(this.element, tabMemory, this.bxfStateKey);
+        const saved = this.#scroll;
+        this.#scroll = null;
+        if (!saved?.size) return;
+        for (const el of this.element.querySelectorAll("[data-bxf-tab-group][data-bxf-tab], [data-bxf-keep-scroll]")) {
+          const pos = saved.get(scrollKey(el));
+          if (pos) { el.scrollTop = pos[0]; el.scrollLeft = pos[1]; }
+        }
       }
 
       _onClose(options) {
