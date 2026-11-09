@@ -152,7 +152,7 @@ export function createInventoryTab({ inventory, equipment = null, itemUse, trans
       canDrag: () => sheet.actor.isOwner,
       modelOf: (id) => {
         const it = inventory.board(sheet.actor).placed.find((p) => p.id === id) ?? inventory.itemsOf(sheet.actor).find((i) => i.id === id);
-        return { shape: normalizeShape(it?.shape), rot: it?.rot ?? 0, x: it?.x, y: it?.y, slot: it?.slot, stackKey: it?.stackKey ?? null };
+        return { shape: normalizeShape(it?.shape), rot: it?.rot ?? 0, x: it?.x, y: it?.y, slot: it?.slot, stackKey: it?.stackKey ?? null, art: it?.art ?? null };
       },
       check: (id, target) => check(sheet.actor, id, target),
       // Grid reasons first, then equipment reasons (wrong type, level, locked…).

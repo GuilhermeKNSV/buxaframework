@@ -52,7 +52,7 @@ export function buildEquipmentContext(layout, state, items, { tab, editable, loc
     width: current.cols * EQ_CELL,
     ratio: `${current.cols} / ${current.rows}`,
     bg: current.bg ?? "",
-    fade: layout.fade !== false,
+    fade: layout.fade === true,
     dim: dim / 100,
     tabs: tabs.length > 1 ? tabs : null,
     title: L("BUXA.Equip.Title"),

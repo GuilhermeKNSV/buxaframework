@@ -38,8 +38,8 @@ export function defaultEquipmentLayout() {
     snap: true,
     // How item pictures sit in slots, world default (owner pick 2026-11-09: diagonal; items can choose their own).
     art: "diagonal",
-    // Fade the picture edges into the slot (owner pick 2026-11-09): hides a turned icon's square background.
-    fade: true,
+    // Fade the picture edges into the slot: off by default (owner 2026-11-09: it cuts into the picture).
+    fade: false,
     tabs: [{ id: "main", label: "Main", cols: 12, rows: 9, bg: "", dim: 40 }],
     slots: [
       slot("weapon-1", "weapon", 0.4, 0.7), slot("offhand-1", "offhand", 9.6, 0.7), slot("helmet-1", "helmet", 5, 0.3, { size: "large" }),
@@ -67,7 +67,7 @@ export function normalizeEquipmentLayout(stored) {
   const v = { ...defaultEquipmentLayout(), ...deepClone(stored), schemaVersion: EQUIPMENT_LAYOUT_VERSION };
   if (typeof v.snap !== "boolean") err("snap", "on or off");
   if (!["fit", "fill", "diagonal"].includes(v.art)) err("art", "fit, fill or diagonal");
-  if (typeof v.fade !== "boolean") err("fade", "on or off");
+  if (v.fade !== undefined && typeof v.fade !== "boolean") err("fade", "on or off");
   if (!Array.isArray(v.tabs) || !v.tabs.length || v.tabs.length > LAYOUT_LIMITS.tabs) err("tabs", `1 to ${LAYOUT_LIMITS.tabs} tabs`);
   const tabIds = new Set();
   const tabNames = new Set();

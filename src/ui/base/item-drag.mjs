@@ -1,4 +1,5 @@
-import { rotateCell, rotateShape, footprint } from "../../core/inventory/geometry.mjs";
+import { rotateCell, rotateShape, footprint, sizeOf, cellEdges, shapeClip } from "../../core/inventory/geometry.mjs";
+import { artTransform } from "../../core/items/looks.mjs";
 
 /**
  * Inventory item drag (spec inventory R5-R8, R24-R25, R35-R37; owner: physics feel).
@@ -49,12 +50,17 @@ export function makeItemDrag(root, o) {
     const el = press.el.isConnected ? press.el : itemEl(press.id);
     if (!el) { press = null; return; }
     const id = press.id;
-    const rect = el.getBoundingClientRect();
-    if (!rect.width || !rect.height) { press = null; return; }
+    const box = el.getBoundingClientRect();
+    if (!box.width || !box.height) { press = null; return; }
     const m = o.modelOf(id);
     const c = cellSize();
     const rot = m.rot ?? 0;
     const shape = m.shape ?? [[0, 0]];
+    // Lifted from an equipment slot or the "needs a place" tray: the ghost is the item's inventory tile, at its
+    // grid size (owner 2026-11-09: it kept the slot's size), grabbed at the same relative point.
+    const offGrid = !el.closest("[data-bxf-grid]");
+    const tile = offGrid ? tileGhost(el, m, shape, c) : null;
+    const rect = tile ? { left: press.startX - (press.startX - box.left) * (tile.w / box.width), top: press.startY - (press.startY - box.top) * (tile.h / box.height), width: tile.w, height: tile.h } : box;
     const offX = Math.max(0, Math.min(rect.width - 1, press.startX - rect.left));
     const offY = Math.max(0, Math.min(rect.height - 1, press.startY - rect.top));
     const local = [Math.floor(offX / c), Math.floor(offY / c)];
@@ -72,8 +78,8 @@ export function makeItemDrag(root, o) {
     ghost.style.width = `${rect.width}px`;
     ghost.style.height = `${rect.height}px`;
     ghost.style.transformOrigin = `${offX}px ${offY}px`;
-    ghost.innerHTML = el.innerHTML;
-    if (el.classList.contains("is-shaped")) ghost.classList.add("is-shaped");
+    ghost.innerHTML = tile ? tile.html : el.innerHTML;
+    if (tile ? tile.shaped : el.classList.contains("is-shaped")) ghost.classList.add("is-shaped");
     doc.body.append(ghost);
     el.classList.add("is-lifted");
     root.classList.add("bxf-dragging");
@@ -87,6 +93,19 @@ export function makeItemDrag(root, o) {
     drag = d;
     tick(d);
     hover(d, true);
+  }
+
+  /** Inventory-tile markup for an item lifted from outside the grid (its shape, picture and art at grid size). */
+  function tileGhost(el, m, shape, c) {
+    const complex = gridOf()?.dataset.mode === "complex";
+    const cells = complex ? shape : [[0, 0]];
+    const { w, h } = sizeOf(cells);
+    const rect = cells.length === w * h;
+    const src = el.querySelector("img")?.getAttribute("src") ?? "";
+    const edges = cellEdges(cells);
+    const bg = rect ? "" : cells.map(([x, y], i) => `<i class="bxf-inv__cellbg" style="left:${x * c}px;top:${y * c}px;width:${c}px;height:${c}px;border-width:${edges[i]}"></i>`).join("");
+    const img = `<img src="${src.replace(/"/g, "&quot;")}" alt="" draggable="false" style="width:${w * c - 10}px;height:${h * c - 10}px;transform:${complex ? artTransform(m.art) : "none"}">`;
+    return { w: w * c, h: h * c, shaped: !rect, html: `<span class="bxf-inv__clip" style="clip-path:${rect ? "none" : shapeClip(cells, c)}">${bg}${img}</span>` };
   }
 
   const transformOf = (d, x = d.pos.x, y = d.pos.y, angle = d.angle, turn = d.vis, scale = d.scale) =>
