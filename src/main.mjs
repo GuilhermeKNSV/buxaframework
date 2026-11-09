@@ -29,6 +29,7 @@ import { createItemDisplaySettingsClass } from "./ui/apps/item-display-settings.
 import { createImageLibraryClass } from "./ui/apps/image-library.mjs";
 import { createEquipment } from "./services/equipment.mjs";
 import { createEquipmentDesignerClass } from "./ui/apps/equipment-designer.mjs";
+import { createEquipArtEditor } from "./ui/apps/equip-art-editor.mjs";
 import { setImagePicker } from "./ui/base/image-pick.mjs";
 import { seedFromLegacySwitches } from "./core/items/display-defaults.mjs";
 import { createProgressionFx } from "./integrations/progression-fx.mjs";
@@ -72,6 +73,8 @@ Hooks.once("init", () => {
   runtime = createRuntime(globalThis, { notifyError: (m) => notices.error(m) });
   runtime.init();
   const BuxaAppMixin = createBuxaAppMixin({ lifecycle: runtime.lifecycle, events: runtime.events, tabMemory: createTabMemory() });
+  // Equip art editor (M5-4): an item's picture per slot size, opened from Configure → Equipment.
+  equipArtEditorRef = createEquipArtEditor(foundry.applications, BuxaAppMixin, { env: globalThis, worldFill: () => runtime.registry.get("equipment").art });
   // Every Buxa picture choice goes through the Buxa Image Library (design m2d/ImageLibrary).
   const ImageLibrary = createImageLibraryClass(foundry.applications, BuxaAppMixin, { registry: runtime.registry, env: globalThis });
   setImagePicker((options) => ImageLibrary.pick(options));

@@ -6,7 +6,7 @@ import Handlebars from "handlebars";
 
 // ApplicationV2 rule: every template PART must render exactly one root element
 // (Foundry throws "Template part ... must render a single HTML element").
-const PARTS = ["actor/header.hbs", "actor/basic.hbs", "actor/stats.hbs", "actor/inventory.hbs", "actor/inventory-float.hbs", "equipment-designer.hbs", "progression-settings.hbs", "item-sheet.hbs", "item-config.hbs", "item-config-preview.hbs"];
+const PARTS = ["actor/header.hbs", "actor/basic.hbs", "actor/stats.hbs", "actor/inventory.hbs", "actor/inventory-float.hbs", "equipment-designer.hbs", "equip-art-editor.hbs", "progression-settings.hbs", "item-sheet.hbs", "item-config.hbs", "item-config-preview.hbs"];
 const hb = Handlebars.create();
 for (const name of ["localize", "or", "and", "eq", "not"]) hb.registerHelper(name, () => "");
 hb.registerPartial("bxf-inv-grid", readFileSync(resolve("templates", "actor/inventory-grid.hbs"), "utf8"));

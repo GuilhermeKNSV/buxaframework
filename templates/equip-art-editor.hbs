@@ -1,0 +1,31 @@
+<div class="bxf-eqart">
+  <div class="bxf-eqart__thumbs" role="tablist">
+    {{#each thumbs}}
+    <button type="button" class="bxf-eqart__thumb{{#if on}} is-on{{/if}}" data-art-size="{{size}}" role="tab" aria-selected="{{on}}">
+      <span class="bxf-eqart__slot" style="width: {{w}}px; height: {{h}}px"><img src="{{../img}}" alt="" style="{{style}}"></span>
+      <span class="bxf-eqart__tlabel">{{label}}{{#if adjusted}} •{{/if}}</span>
+    </button>
+    {{/each}}
+  </div>
+  <div class="bxf-eqart__work">
+    <div class="bxf-eqart__stage" data-art-stage style="width: {{big.w}}px; height: {{big.h}}px">
+      <span class="bxf-eqart__clip"><img src="{{img}}" alt="" data-art-img style="{{big.style}}" draggable="false"></span>
+      <span class="bxf-eqart__h is-zoom" data-art-zoom aria-hidden="true"></span>
+      <span class="bxf-eqart__h is-rot" data-art-rot aria-hidden="true"></span>
+    </div>
+    <div class="bxf-eqart__form">
+      <span class="bxf-eqart__cap">{{localize "BUXA.EqArt.Size"}}</span><span>{{big.sizeText}}</span>
+      <span class="bxf-eqart__cap">{{localize "BUXA.EqArt.Zoom"}}</span><input type="number" data-art-field="zoom" value="{{zoom}}" min="25" max="400" step="5" aria-label="{{localize "BUXA.EqArt.Zoom"}}">
+      <span class="bxf-eqart__cap">{{localize "BUXA.EqArt.Turn"}}</span><input type="number" data-art-field="rot" value="{{rot}}" min="-180" max="180" step="1" aria-label="{{localize "BUXA.EqArt.Turn"}}">
+      <span class="bxf-eqart__cap">{{localize "BUXA.EqArt.Offset"}}</span>
+      <span class="bxf-eqart__pair"><input type="number" data-art-field="x" value="{{x}}" min="-100" max="100" step="1" aria-label="x"><input type="number" data-art-field="y" value="{{y}}" min="-100" max="100" step="1" aria-label="y"></span>
+      <span></span>
+      <span class="bxf-eqart__pair"><button type="button" class="bxf-btn bxf-btn--quiet" data-art="resetSize" {{#unless adjusted}}disabled{{/unless}}>{{localize "BUXA.EqArt.ResetSize"}}</button><button type="button" class="bxf-btn bxf-btn--quiet" data-art="resetAll" {{#unless anyAdjusted}}disabled{{/unless}}>{{localize "BUXA.EqArt.ResetAll"}}</button></span>
+      <span></span><p class="bxf-eqart__hint">{{localize "BUXA.EqArt.Hint"}}</p>
+    </div>
+  </div>
+  <footer class="bxf-eqart__foot">
+    <button type="button" class="bxf-btn bxf-btn--quiet" data-art="cancel">{{localize "BUXA.Common.Cancel"}}</button>
+    <button type="button" class="bxf-btn bxf-btn--primary" data-art="apply">{{localize "BUXA.EqArt.Apply"}}</button>
+  </footer>
+</div>

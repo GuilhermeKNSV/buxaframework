@@ -171,7 +171,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       const set = (next) => { this.draft = next; this.#remember(); this.render({ parts: ["body", "preview"] }); };
       wireShapeEditor(this.element, { scope: this.bxfScope, get: () => this.draft, set });
       wireEquipConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, native: () => this.#native(),
-        openArtEditor: (equipArt, apply) => openArtEditor?.({ name: this.draftName, img: this.draftImg ?? this.item.img, equipArt, apply }) });
+        openArtEditor: (equipArt, apply) => openArtEditor?.({ name: this.draftName, img: this.draftImg ?? this.item.img, equipArt, apply, weaponLike: this.item.type === "weapon" || ["rod", "wand"].includes(this.#native().subtype) }) });
       wireLiveEdits(this.element, {
         scope: this.bxfScope, item: this.item, gateway, env, getDraft: () => this.draft,
         setDraftQuiet: (next) => { this.draft = next; if (this.dirty) this.#remember(); },

@@ -1272,6 +1272,18 @@
       "PreviewCap": "Preview · in its slot",
       "SumNone": "Can't be equipped.",
       "SumSlots": "Equips in: {slots}"
+    },
+    "EqArt": {
+      "Window": "In the slot",
+      "Title": "{name} · in the slot",
+      "Size": "Slot size",
+      "Zoom": "Zoom %",
+      "Turn": "Turn °",
+      "Offset": "Offset %",
+      "ResetSize": "Reset this size",
+      "ResetAll": "Reset all",
+      "Apply": "Apply",
+      "Hint": "Drag the picture to move it, the corner to zoom, the dot to turn (Shift: 15° steps). The same numbers draw the sheet and the floating inventory."
     }
   }
 }
