@@ -15,7 +15,8 @@ import { rotateCell, rotateShape, footprint } from "../../core/inventory/geometr
  * Turning: the "rotate" keybinding (R by default, Configure Controls) or Shift + wheel.
  * Reduced motion: no tilt, instant follow, short moves.
  *
- * o: { modelOf(id) → { shape, rot, x, y, slot, stackKey }, check(id, target) → { ok, reason }, onDrop({ id, target | mergeInto }),
+ * o: { modelOf(id) → { shape, rot, x, y, slot, stackKey }, check(id, target) → { ok, reason }, onDrop({ id, target | mergeInto, material? }),
+ *      materialFor?(id, otherId) → boolean (the dragged item recharges the other one),
  *      onDropOutside({ id, clientX, clientY, target }) → Promise<boolean>, onOutside?({ id, clientX, clientY, target }), onOutsideEnd?(),
  *      onOpen(id), onMenu(id, el), explain(reason),
  *      canDrag(), scope }
@@ -128,6 +129,10 @@ export function makeItemDrag(root, o) {
     const under = doc.elementFromPoint(d.ptr.x, d.ptr.y);
     if (!grid || !under || !root.contains(under)) return { key: "out" };
     const other = under.closest?.(".bxf-inv__item:not(.is-lifted)");
+    // Material recharge (items R73) is checked before stacking: dropping the material on the item it recharges.
+    if (other && other.dataset.itemId !== d.id && o.materialFor?.(d.id, other.dataset.itemId)) {
+      return { key: `material:${other.dataset.itemId}`, verdict: { ok: true, mergeInto: other.dataset.itemId, material: true } };
+    }
     if (other && d.model.stackKey && other.dataset.stack === d.model.stackKey && other.dataset.itemId !== d.id) {
       return { key: `merge:${other.dataset.itemId}`, verdict: { ok: true, mergeInto: other.dataset.itemId } };
     }
@@ -269,7 +274,7 @@ export function makeItemDrag(root, o) {
     if (v?.ok && v.mergeInto) {
       const r = (d.mergeEl ?? itemEl(v.mergeInto))?.getBoundingClientRect();
       clearHover(d);
-      const write = o.onDrop({ id: d.id, mergeInto: v.mergeInto });
+      const write = o.onDrop({ id: d.id, mergeInto: v.mergeInto, material: v.material === true });
       if (r) await fly(d, r.left + r.width / 2 - d.offX, r.top + r.height / 2 - d.offY, { scale: 0.35, opacity: 0 });
       if (await write) await waitForRedraw(d, oldEl);
       finish(d);

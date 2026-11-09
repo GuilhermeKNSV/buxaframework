@@ -262,17 +262,38 @@
       {{#if charges.limited}}
       <div class="bxf-card2">
         <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.Recharge"}}</div><div class="bxf-config__desc">{{localize "BUXA.Config.RechargeHint"}}</div></div></div>
-        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.RechargeButton"}}</div><div class="bxf-config__desc">{{localize "BUXA.Config.RechargeButtonHint"}}</div></div><span class="bxf-later-tag">{{localize "BUXA.Config.CostLater"}}</span><label class="bxf-switch"><input type="checkbox" data-path="uses.recharge.button" data-type="bool" {{#if charges.button}}checked{{/if}} aria-label="{{localize "BUXA.Config.RechargeButton"}}"><span></span></label></div>
-        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.EveryTurns"}}</div><div class="bxf-config__desc">{{localize "BUXA.Config.EveryTurnsHint"}}</div></div>
+        <div class="bxf-trow bxf-ch">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.RechargeButton"}}</div><div class="bxf-config__desc">{{localize "BUXA.Charges.ButtonHint"}}</div></div>
+          {{#if charges.button}}<span class="bxf-ch__lbl">{{localize "BUXA.Charges.Restores"}}</span><input type="text" inputmode="numeric" class="bxf-num bxf-ch__num" data-path="uses.recharge.buttonRestore" data-type="int" value="{{chargesExtra.buttonRestore}}" placeholder="0" aria-label="{{localize "BUXA.Charges.Restores"}}">
+          <span class="bxf-ch__lbl">{{localize "BUXA.Charges.CostLabel"}}</span><div class="bxf-seg bxf-seg--sm">{{#each chargesExtra.cost.kinds}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="uses.recharge.cost.kind" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>
+          {{#if chargesExtra.cost.paid}}<input type="text" inputmode="numeric" class="bxf-num bxf-ch__num" data-path="uses.recharge.cost.amount" data-type="int" value="{{chargesExtra.cost.amount}}" aria-label="{{localize "BUXA.Charges.CostAmount"}}">{{#if chargesExtra.cost.isPercent}}<span class="bxf-ch__lbl">%</span>{{/if}}
+          <select data-path="uses.recharge.cost.resource" aria-label="{{localize "BUXA.Charges.CostResource"}}">{{#each chargesExtra.cost.resources}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}{{/if}}
+          <label class="bxf-switch"><input type="checkbox" data-path="uses.recharge.button" data-type="bool" {{#if charges.button}}checked{{/if}} aria-label="{{localize "BUXA.Config.RechargeButton"}}"><span></span></label></div>
+        <div class="bxf-trow bxf-ch"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.EveryTurns"}}</div><div class="bxf-config__desc">{{localize "BUXA.Config.EveryTurnsHint"}}</div></div>
           {{#if charges.turnsOn}}
           <div class="bxf-stepper{{#if charges.err.every}} is-invalid{{/if}}"><button type="button" data-step-path="uses.recharge.turns.every" data-step="-1" aria-label="−">−</button><input type="text" inputmode="numeric" data-path="uses.recharge.turns.every" data-type="int" value="{{charges.turnsEvery}}" aria-label="{{localize "BUXA.Config.EveryTurns"}}"><button type="button" data-step-path="uses.recharge.turns.every" data-step="1" aria-label="+">+</button></div>
           <div class="bxf-seg bxf-seg--sm">{{#each charges.turnsRule}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="uses.recharge.turns.rule" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>
+          <span class="bxf-ch__lbl">{{localize "BUXA.Charges.Restores"}}</span><input type="text" inputmode="numeric" class="bxf-num bxf-ch__num" data-path="uses.recharge.turns.restore" data-type="int" value="{{chargesExtra.turnsRestore}}" placeholder="0" aria-label="{{localize "BUXA.Charges.Restores"}}">
           {{/if}}
           <label class="bxf-switch"><input type="checkbox" data-path="uses.recharge.turns.on" {{#if charges.turnsOn}}checked{{/if}} aria-label="{{localize "BUXA.Config.EveryTurns"}}"><span></span></label></div>
         {{#if charges.err.every}}<p class="bxf-field-error bxf-pad">{{localize "BUXA.Config.EveryTurns"}}: {{charges.err.every}}</p>{{/if}}
-        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.AfterRest"}}</div></div><div class="bxf-seg bxf-seg--sm">{{#each charges.rest}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="uses.recharge.rest" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div></div>
+        <div class="bxf-trow bxf-ch"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.AfterRest"}}</div><div class="bxf-config__desc">{{localize "BUXA.Charges.RestHint"}}</div></div><div class="bxf-seg bxf-seg--sm">{{#each charges.rest}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="uses.recharge.rest" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div><span class="bxf-ch__lbl">{{localize "BUXA.Charges.Restores"}}</span><input type="text" inputmode="numeric" class="bxf-num bxf-ch__num" data-path="uses.recharge.restRestore" data-type="int" value="{{chargesExtra.restRestore}}" placeholder="0" aria-label="{{localize "BUXA.Charges.Restores"}}"></div>
+        <div class="bxf-trow bxf-ch"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Charges.Material"}}</div><div class="bxf-config__desc">{{localize "BUXA.Charges.MaterialHint"}}</div></div>
+          {{#if chargesExtra.material.on}}<select class="bxf-ch__pick" data-path="uses.recharge.material.origin" aria-label="{{localize "BUXA.Charges.Material"}}">{{#each chargesExtra.material.options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select><span class="bxf-ch__lbl">{{localize "BUXA.Charges.Restores"}}</span><input type="text" inputmode="numeric" class="bxf-num bxf-ch__num" data-path="uses.recharge.material.restore" data-type="int" value="{{chargesExtra.material.restore}}" placeholder="0" aria-label="{{localize "BUXA.Charges.Restores"}}">{{/if}}
+          <label class="bxf-switch"><input type="checkbox" data-path="uses.recharge.material.on" {{#if chargesExtra.material.on}}checked{{/if}} aria-label="{{localize "BUXA.Charges.Material"}}"><span></span></label></div>
+        <p class="bxf-config__desc bxf-pad">{{localize "BUXA.Charges.RestoreNote"}}</p>
       </div>
-      <p class="bxf-config__desc">{{localize "BUXA.Config.ChargesLater"}}</p>
+      <div class="bxf-card2">
+        <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.Charges.WhenUsed"}}</div><div class="bxf-config__desc">{{localize "BUXA.Charges.WhenUsedHint"}}</div></div></div>
+        {{#each chargesExtra.onUse}}
+        <div class="bxf-trow bxf-ch">
+          <select data-path="{{path}}.resource" aria-label="{{localize "BUXA.Charges.CostResource"}}">{{#each resources}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          <input type="text" class="bxf-ch__amount" maxlength="12" data-path="{{path}}.amount" value="{{amount}}" placeholder="+5, -5, 2d4" aria-label="{{localize "BUXA.Charges.Amount"}}">
+          <button type="button" class="bxf-ibtn" data-wr="removeOnUse" data-i="{{i}}" aria-label="{{localize "BUXA.Config.Remove"}}">✕</button>
+        </div>
+        {{/each}}
+        <button type="button" class="bxf-addrow bxf-addrow--inside" data-wr="addOnUse"><span>+</span>{{localize "BUXA.Charges.AddChange"}}</button>
+      </div>
       {{/if}}
     </section>
 

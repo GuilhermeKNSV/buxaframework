@@ -75,7 +75,9 @@ describe("charges on the sheet", () => {
     const c = sheet({ schemaVersion: 1, used: 1 });
     expect(c.charges.text).toBe("2 / 3");
     expect(c.charges.pips.map((p) => p.on)).toEqual([true, true, false]);
-    expect(c.charges.note).toBe("Recharges every 3 of your turns");
+    // Items R77: one line per method with what it restores.
+    expect(c.charges.methods.map((m) => m.text)).toEqual(["Button: all", "Recharges every 3 of your turns: all"]);
+    expect(c.charges.perCopy).toBe("per copy");
   });
 
   it("offers Use and Recharge only when they apply (R54)", () => {

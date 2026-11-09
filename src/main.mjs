@@ -1,5 +1,7 @@
 // Wiring only: hooks → registration → services. No logic here (ADR 0004).
 import { MODULE_ID } from "./data/module.mjs";
+import { createRechargeAuto } from "./integrations/recharge-auto.mjs";
+import { useCardHtml } from "./ui/chat/use-card.mjs";
 import { rotateActiveDrag } from "./ui/base/item-drag.mjs";
 import { notices } from "./ui/base/notices.mjs";
 import { registerSheets } from "./services/registration.mjs";
@@ -47,16 +49,49 @@ Hooks.once("init", () => {
   runtime = createRuntime(globalThis, { notifyError: (m) => notices.error(m) });
   runtime.init();
   const BuxaAppMixin = createBuxaAppMixin({ lifecycle: runtime.lifecycle, events: runtime.events, tabMemory: createTabMemory() });
-  const ItemConfig = createItemConfigClass(foundry.applications, BuxaAppMixin, { gateway: runtime.gateway, env: globalThis, itemDisplay: () => runtime.registry.get("itemDisplay") });
+  const ItemConfig = createItemConfigClass(foundry.applications, BuxaAppMixin, { gateway: runtime.gateway, env: globalThis, itemDisplay: () => runtime.registry.get("itemDisplay"),
+    resourceChoices: () => (runtime.registry.get("progression").resources ?? []).map((r) => ({ id: r.id, label: r.label })) });
   const itemUse = createItemUse({
     gateway: runtime.gateway,
     logger: runtime.logger,
     roll: async (formula) => new foundry.dice.Roll(formula).evaluate(),
-    postChat: async (item, roll) => {
-      const speaker = CONFIG.ChatMessage.documentClass.getSpeaker({ actor: item.actor });
-      const flavor = game.i18n.format("BUXA.Item.UsedOn", { name: item.name });
-      if (roll) return roll.toMessage({ speaker, flavor });
-      return CONFIG.ChatMessage.documentClass.create({ speaker, content: `<p>${flavor}</p>` });
+    // Items R75-R76: one card per use (changes, charges left, outcome); the roll is attached when there is one.
+    // It follows the user's chosen message mode (public, private GM, blind, self).
+    postChat: async (item, card) => {
+      const Message = CONFIG.ChatMessage.documentClass;
+      const speaker = Message.getSpeaker({ actor: item.actor });
+      const content = useCardHtml({
+        actorName: item.actor?.name ?? "", itemName: item.name, rarity: item._source.flags?.buxaframework?.item?.rarity,
+        changes: card.changes, charges: card.charges, outcome: card.outcome,
+        localize: (k) => game.i18n.localize(k), format: (k, d) => game.i18n.format(k, d)
+      });
+      const messageMode = game.settings.get("core", "messageMode");
+      if (card.roll) return card.roll.toMessage({ speaker, flavor: content }, { messageMode });
+      return Message.create({ speaker, content }, { messageMode });
+    },
+    // Decision D2: transform rewrites the same item (id, inventory spot, contents kept), records its new origin, resets usage.
+    transformInPlace: async (item, uuid) => {
+      const source = await foundry.utils.fromUuid(uuid);
+      if (!source) throw new Error(`transform target ${uuid} not found`);
+      const data = source.toObject();
+      const system = { ...data.system };
+      if ("quantity" in system) system.quantity = 1;
+      await item.update({
+        name: data.name, img: data.img, system,
+        "flags.buxaframework.item": data.flags?.buxaframework?.item ?? null,
+        "flags.buxaframework.origin": uuid,
+        // V14 deletion operator (docs/foundry-api-notes.md), not the deprecated "-=key".
+        "flags.buxaframework.usage": new foundry.data.operators.ForcedDeletion()
+      }, { buxa: { via: "gateway", action: "item-transform" } });
+    },
+    // Resources for "when used" changes and recharge costs (progression resources, HP included).
+    resources: {
+      get: (actor, id) => progressionRef?.state(actor).resources.find((r) => r.id === id) ?? null,
+      change: async (actor, id, delta) => {
+        const r = progressionRef?.state(actor).resources.find((x) => x.id === id);
+        if (!r) return { ok: false };
+        return progressionRef.editResource(actor, id, "value", Math.max(0, Math.min(r.max, r.value + delta)));
+      }
     },
     deleteItem: async (item) => item.delete(),
     journal: runtime.journal,
@@ -151,6 +186,7 @@ Hooks.once("init", () => {
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
     openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, transfers, gateway: runtime.gateway, uiState,
     itemDisplay: () => runtime.registry.get("itemDisplay"),
+    resourceChoices: () => (runtime.registry.get("progression").resources ?? []).map((r) => ({ id: r.id, label: r.label })),
     outside: {
       scene: (sheet, drop) => lootCanvas.dropFromSheet(sheet, drop),
       quickDrop: (sheet, drop) => lootCanvas.quickDrop(sheet, drop),
@@ -237,6 +273,7 @@ Hooks.once("ready", () => {
   tokenBars.start();
   dnd5eLink.start();
   lootCanvas.start();
+  createRechargeAuto({ env: globalThis, gateway: runtime.gateway, logger: runtime.logger }).start();
   // Startup check (foundation R57): only the active GM writes; characters only, in small batches.
   // ADR 0015: the two M2 world switches (frame images, dice ranges) become the starting item display defaults, once.
   // Only when nothing is stored yet (a registered default does not count): WorldSettings#getSetting, client/documents/collections/world-settings.mjs.

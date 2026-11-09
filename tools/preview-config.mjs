@@ -31,12 +31,17 @@ const written = (() => {
   ];
   r.dice = r.dice.map((d, i) => (i === 0 ? { ...d, style: { icon: "bolt", color: "item" } } : d));
   r.increases = r.increases.map((inc, i) => (i === 1 ? { ...inc, style: { label: "Intelligence", icon: "star", reveal: { label: "Mind of the Storm", color: "item", icon: "bolt" } } } : inc));
+  // M2d-4: recharge amounts, a cost, a material, a rest, and "when used" changes.
+  r.uses = { ...r.uses, recharge: { ...r.uses.recharge, button: true, buttonRestore: 1, cost: { kind: "flat", amount: 5, resource: "mp" }, rest: "long", restRestore: 0, material: { origin: "Item.crystal", restore: 2 } } };
+  r.onUse = [{ id: "u1", resource: "hp", amount: "2d4" }, { id: "u2", resource: "mp", amount: "-5" }];
   return r;
 })();
-const context = prepareItemConfigView({ img, styleOpen: "increases.1", draft: { ...written, shape: [[0, 0], [0, 1], [0, 2], [1, 2]], art: { scale: 105, rot: -8, x: 0, y: -4 }, stack: { key: "stkPreview0001", max: 20 } }, name: SAMPLES[4].name, attributes, errors: errorsByPath(["dice[0].faces: 2 to 1000"]), dirty: true, localize });
+const resources = [{ id: "hp", label: "HP" }, { id: "mp", label: "Mana" }];
+const context = prepareItemConfigView({ img, styleOpen: "increases.1", resources, materialChoices: [{ value: "Item.crystal", label: "Storm Crystal" }, { value: "Item.c2", label: "Storm Crystal" }, { value: "Item.x", label: "Ale of the Gods" }], draft: { ...written, shape: [[0, 0], [0, 1], [0, 2], [1, 2]], art: { scale: 105, rot: -8, x: 0, y: -4 }, stack: { key: "stkPreview0001", max: 20 } }, name: SAMPLES[4].name, attributes, errors: errorsByPath(["dice[0].faces: 2 to 1000"]), dirty: true, localize });
 const format = (key, data) => localize(key).replace(/\{(\w+)\}/g, (_, k) => data[k]);
 const sheet = previewSheetContext({
   draft: written, lastValid: null, name: SAMPLES[4].name, viewer: "player", framedArt: false, showRanges: true, localize, format,
+  resourceLabel: (id) => resources.find((r) => r.id === id)?.label ?? id, materialName: () => "Storm Crystal",
   targetLabel: (t) => `${attributes.find((a) => a.key === t.key)?.label ?? t.key}${t.field === "mod" ? " Modifier" : ""}`,
   item: { img, typeName: "Loot", weight: 1.5, usageFlag: { schemaVersion: 1, used: 1 }, actor: { abilities: { dex: { value: 16, mod: 3 } }, level: 9 } }
 });

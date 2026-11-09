@@ -246,3 +246,8 @@ Status: VERIFIED (client/common source).
 
 ## M2d-1 (verified 2026-11-08)
 - Is a world setting stored, or only its registered default? `game.settings.storage.get("world").getSetting("<module>.<key>")` returns the Setting document or undefined (`client/documents/collections/world-settings.mjs:35`). `game.settings.get` always returns the default when nothing is stored.
+
+## M2d-4 (verified 2026-11-08)
+- Chat visibility: `ChatMessage.create(data, { messageMode })` and `Roll#toMessage(data, { messageMode })`; the user's current mode is `game.settings.get("core", "messageMode")` (client/documents/chat-message.mjs:165 applyMode, :552). The `rollMode` option is deprecated since 14.
+- dnd5e rest: `Hooks.callAll("dnd5e.restCompleted", actor, result, config)` on the resting client; `result.type` is "short" / "long" (`result.longRest = result.type === "long"`).
+- Combat: `Hooks.callAll("combatTurnChange", combat, previous, current)` on every client after the active GM's turn events (client/documents/combat.mjs:919); `current.combatantId`.

@@ -3,6 +3,7 @@ import { resolveItemDisplay, resolveLineDisplay } from "./display-defaults.mjs";
 import { TYPE_LABEL_MAX, validateLineStyle, validateDescription, validateDecorations } from "./writing.mjs";
 import { isPlainObject } from "../deep.mjs";
 import { validateShape } from "../inventory/geometry.mjs";
+import { ON_USE_AMOUNT } from "./uses.mjs";
 
 /**
  * Item rules record (flags.buxaframework.item), schema version 1. Pure.
@@ -146,9 +147,34 @@ export function validateItemRules(rules) {
           else if (!["own", "any"].includes(r.turns.rule)) err("uses.recharge.turns.rule", "the owner's own turns or every turn");
         }
         if (r.rest !== undefined && !["none", "short", "long"].includes(r.rest)) err("uses.recharge.rest", "none, short or long rest");
+        // Amounts and costs (items R72-R73): restore N (0 = all); button cost free / flat / % of a resource's max.
+        for (const k of ["buttonRestore", "restRestore"]) if (r[k] !== undefined && !(isInt(r[k]) && r[k] >= 0 && r[k] <= LIMITS.maxUses)) err(`uses.recharge.${k}`, "0 (all) or more");
+        if (r.turns && r.turns.restore !== undefined && !(isInt(r.turns.restore) && r.turns.restore >= 0)) err("uses.recharge.turns.restore", "0 (all) or more");
+        if (r.cost !== undefined && r.cost !== null) {
+          if (!isPlainObject(r.cost) || !["free", "flat", "percent"].includes(r.cost.kind)) err("uses.recharge.cost", "free, flat or percent");
+          else if (r.cost.kind !== "free") {
+            if (!(typeof r.cost.resource === "string" && r.cost.resource)) err("uses.recharge.cost.resource", "pick a resource");
+            if (!(isInt(r.cost.amount) && r.cost.amount >= 1 && r.cost.amount <= (r.cost.kind === "percent" ? 100 : 999999))) err("uses.recharge.cost.amount", r.cost.kind === "percent" ? "1 to 100 %" : "1 or more");
+          }
+        }
+        if (r.material !== undefined && r.material !== null) {
+          if (!isPlainObject(r.material) || typeof r.material.origin !== "string") err("uses.recharge.material", "pick the material");
+          else if (!(isInt(r.material.restore) && r.material.restore >= 0)) err("uses.recharge.material.restore", "0 (all) or more");
+        }
       }
     }
   }
+  // "When used" (items R75): resource changes applied on each use.
+  if (rules.onUse !== undefined) {
+    if (!Array.isArray(rules.onUse) || rules.onUse.length > 10) err("onUse", "up to 10 changes");
+    else rules.onUse.forEach((u, i) => {
+      if (!isPlainObject(u) || typeof u.id !== "string") return err(`onUse.${i}`, "change");
+      if (!(typeof u.resource === "string" && u.resource)) err(`onUse.${i}.resource`, "pick a resource");
+      if (!(typeof u.amount === "string" && ON_USE_AMOUNT.test(u.amount.replace(/\s+/g, "")))) err(`onUse.${i}.amount`, "a number or dice, e.g. 5, -5, 2d4");
+      return undefined;
+    });
+  }
+
   // Stacking (items R43, R78, R94) and inventory shape (inventory R3, R22): optional.
   if (rules.stack !== undefined && rules.stack !== null) {
     const st = rules.stack;

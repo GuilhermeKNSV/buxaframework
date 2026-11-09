@@ -116,7 +116,7 @@ describe("use pipeline", () => {
   it("recharge refills and refuses when full", async () => {
     const { doc, uses } = setup({ source: usage(2) });
     const rules = rulesWith({ max: 2, onExhaust: "disable" });
-    expect(await uses.recharge(doc, rules)).toEqual({ ok: true });
+    expect(await uses.recharge(doc, rules)).toMatchObject({ ok: true, restored: 2 });
     expect(used(doc)).toBe(0);
     expect(await uses.recharge(doc, rules)).toEqual({ ok: false, reason: "full" });
   });

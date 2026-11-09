@@ -4,6 +4,7 @@ import { readItemRules } from "../../core/items/rules.mjs";
 import { footprint, cellsFree, normalizeShape } from "../../core/inventory/geometry.mjs";
 import { slotFree } from "../../core/inventory/board.mjs";
 import { canStack } from "../../core/inventory/plans.mjs";
+import { materialMatches } from "../../core/items/uses.mjs";
 import { buildInventoryContext } from "./inventory-context.mjs";
 import { makeItemDrag } from "../base/item-drag.mjs";
 import { openPopover } from "../base/popover.mjs";
@@ -14,7 +15,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Inventory tab behaviour for the player sheet (spec inventory; design m4). Keeps actor-sheet.mjs small.
  * deps: { inventory, itemUse, env, outside: { scene?, directory?, sheet? } (each (sheet, drop) → Promise<boolean>) }
  */
-export function createInventoryTab({ inventory, itemUse, transfers, env, outside = {}, ghost = null }) {
+export function createInventoryTab({ inventory, itemUse, transfers, env, outside = {}, ghost = null, gateway = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const render = (path, data) => env.foundry.applications.handlebars.renderTemplate(`${T}/${path}.hbs`, data);
@@ -67,6 +68,33 @@ export function createInventoryTab({ inventory, itemUse, transfers, env, outside
     sheet.bxfNativeKey = "";
   }
 
+  /** Does the dragged item recharge the other one (items R73)? It must come from the material's world item, and charges must be missing. */
+  function materialFor(actor, id, otherId) {
+    const dragged = actor.items.get(id);
+    const target = actor.items.get(otherId);
+    const rules = target && readItemRules(target._source.flags?.[MODULE_ID]?.item);
+    if (!dragged || !rules || !materialMatches(rules, dragged._source.flags?.[MODULE_ID]?.origin)) return false;
+    return (target._source.flags?.[MODULE_ID]?.usage?.used ?? 0) > 0;
+  }
+
+  /** Restore first, then use up one material; if that fails, the restore is taken back. */
+  async function rechargeWith(actor, materialId, targetId) {
+    const target = actor.items.get(targetId);
+    const rules = target && readItemRules(target._source.flags?.[MODULE_ID]?.item);
+    if (!rules) return false;
+    const before = target._source.flags?.[MODULE_ID]?.usage;
+    const res = await itemUse.restore(target, rules, rules.uses.recharge.material.restore ?? 0, "item-recharge-material");
+    if (!res.ok) { warn(res.reason); return false; }
+    const used = await inventory.takeOut(actor, materialId, 1);
+    if (!used.ok) {
+      await gateway?.updateFlag(target, "usage", () => before, { context: { action: "item-recharge-material-undo" } });
+      warn(used.reason);
+      return false;
+    }
+    notices.info(F("BUXA.Use.Recharged", { item: target.name, n: res.restored }));
+    return true;
+  }
+
   function wire(sheet) {
     if (ghost) {
       sheet.bxfScope.listen(sheet.element, "dragover", (e) => nativeHover(sheet, e));
@@ -83,7 +111,9 @@ export function createInventoryTab({ inventory, itemUse, transfers, env, outside
       },
       check: (id, target) => check(sheet.actor, id, target),
       explain: (reason) => L(`BUXA.Inv.Why.${reason}`),
-      onDrop: async ({ id, target, mergeInto }) => {
+      materialFor: (id, otherId) => materialFor(sheet.actor, id, otherId),
+      onDrop: async ({ id, target, mergeInto, material }) => {
+        if (material) return rechargeWith(sheet.actor, id, mergeInto);
         const res = mergeInto ? await inventory.merge(sheet.actor, id, mergeInto) : await inventory.move(sheet.actor, id, target);
         if (!res.ok) warn(res.reason);
         return res.ok;

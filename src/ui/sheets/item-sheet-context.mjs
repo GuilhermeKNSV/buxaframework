@@ -12,7 +12,7 @@ import { chargeState } from "../../core/items/uses.mjs";
  * @param {object} a
  * @param {object} a.item  { name, img, typeName, weight, flagRules, actor: { abilities, level } | null }
  */
-export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel }) {
+export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null }) {
   const read = readVersioned(item.flagRules, [ITEM_RULES_VERSION]);
   let rules = defaultItemRules();
   let warning = "";
@@ -68,27 +68,39 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
   // Charges and actions (spec R19–R26, R54): only actions that apply are offered.
   const charges = chargeState(rules, item.usageFlag);
   const usable = Boolean(item.actor) && item.owned !== false;
+  // Use section (items R77): one line per recharge method with what it restores, the on-empty outcome, "When used".
   const rc = rules.uses?.recharge ?? {};
-  let rechargeNote = "";
-  if (rc.turns) rechargeNote = format(rc.turns.rule === "any" ? "BUXA.Item.RechargeEveryAny" : "BUXA.Item.RechargeEvery", { n: rc.turns.every });
-  else if (rc.rest === "short") rechargeNote = localize("BUXA.Item.RechargeShort");
-  else if (rc.rest === "long") rechargeNote = localize("BUXA.Item.RechargeLong");
+  const amount = (n) => (n ? format("BUXA.Item.RestoreN", { n }) : localize("BUXA.Item.RestoreAll"));
+  const costText = rc.cost && rc.cost.kind !== "free" && rc.cost.resource
+    ? format(rc.cost.kind === "percent" ? "BUXA.Item.CostPercent" : "BUXA.Item.CostFlat", { n: rc.cost.amount, resource: resourceLabel(rc.cost.resource) }) : "";
+  const methods = [];
+  if (rc.button) methods.push(`${localize("BUXA.Item.MethodButton")}: ${amount(rc.buttonRestore)}${costText ? ` · ${costText}` : ""}`);
+  if (rc.turns) methods.push(`${format(rc.turns.rule === "any" ? "BUXA.Item.RechargeEveryAny" : "BUXA.Item.RechargeEvery", { n: rc.turns.every })}: ${amount(rc.turns.restore)}`);
+  if (rc.rest === "short" || rc.rest === "long") methods.push(`${localize(rc.rest === "short" ? "BUXA.Item.RechargeShort" : "BUXA.Item.RechargeLong")}: ${amount(rc.restRestore)}`);
+  if (rc.material?.origin) methods.push(`${materialName(rc.material.origin) ?? localize("BUXA.Item.MethodMaterial")}: ${amount(rc.material.restore)}`);
+  const exhaust = rules.uses ? localize(`BUXA.Item.WhenEmpty.${rules.uses.onExhaust}`) : "";
   const chargesView = charges.limited ? {
     pips: Array.from({ length: Math.min(charges.max, 20) }, (_, i) => ({ on: i < charges.remaining })),
     text: `${charges.remaining} / ${charges.max}`,
+    perCopy: localize("BUXA.Item.PerCopy"),
     exhausted: charges.exhausted,
-    note: rechargeNote
+    exhaust,
+    methods: methods.map((m) => ({ text: m })),
+    note: methods[0] ?? ""
   } : null;
+  const whenUsed = (rules.onUse ?? []).map((u) => ({ resource: resourceLabel(u.resource), amount: u.amount.startsWith("-") || u.amount.startsWith("+") ? u.amount : `+${u.amount}`, down: u.amount.startsWith("-") }));
   const actions = {
     show: usable,
     canUse: usable && !charges.exhausted,
     showRecharge: usable && charges.limited && rc.button === true && charges.used > 0,
+    rechargeLabel: costText ? format("BUXA.Item.RechargeFor", { cost: costText }) : localize("BUXA.Item.RechargeAction"),
     why: usable && charges.exhausted ? localize("BUXA.Item.NoCharges") : ""
   };
 
   return {
     view,
     charges: chargesView,
+    whenUsed,
     actions,
     name: item.name,
     img: item.img,

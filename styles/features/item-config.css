@@ -219,4 +219,11 @@
   .bxf .bxf-seg__opt--gmOnly.is-on { background: var(--bxf-penalty); border-color: var(--bxf-penalty); color: var(--bxf-accent-ink); }
   .bxf .bxf-stepper__val { min-width: 64px; align-self: stretch; display: flex; align-items: center; justify-content: center; font: 600 15px/1 var(--bxf-font-display); }
   .bxf .bxf-row-gap { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* Charges extras (items R72-R75; design m2d/Charges). */
+  .bxf .bxf-ch { flex-wrap: wrap; gap: 8px 10px; }
+  .bxf .bxf-ch__lbl { flex: none; font: 500 11px/1 var(--bxf-font-sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--bxf-ink-muted); }
+  .bxf .window-content .bxf-ch__num { width: 56px; flex: none; }
+  .bxf .window-content .bxf-ch__amount { width: 120px; flex: none; }
+  .bxf .bxf-ch select { flex: 0 1 180px; min-width: 120px; }
+  .bxf .bxf-ch .bxf-ch__pick { flex: 1 1 200px; }
 }

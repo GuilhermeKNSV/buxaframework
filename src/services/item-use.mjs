@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../data/module.mjs";
-import { canUse, spendOne, recharge as rechargeUsage, exhaustOutcome, readUsed } from "../core/items/uses.mjs";
+import { canUse, spendOne, exhaustOutcome, readUsed, restoreBy, buttonCost, chargeState } from "../core/items/uses.mjs";
 import { resolveDice } from "../core/items/dice.mjs";
 import { rollableDice } from "../core/items/template.mjs";
 import { runTransaction } from "./transactions.mjs";
@@ -14,10 +14,14 @@ import { runTransaction } from "./transactions.mjs";
  * Known limit (docs/KNOWN_PITFALLS.md): two different users pressing Use on the same shared item in the
  * same instant can both pass, because Foundry has no cross-client compare-and-swap.
  *
- * deps: { gateway, roll(formula) → Promise<{ total, formula }>, postChat(item, result) → Promise,
- *         deleteItem(item) → Promise, createTransformed(item, uuid) → Promise<created item>, journal, logger }
+ * deps: { gateway, roll(formula) → Promise<{ total, formula }>, postChat(item, card) → Promise,
+ *         deleteItem(item) → Promise, createTransformed(item, uuid) → Promise<created item>,
+ *         transformInPlace?(item, uuid) → Promise (decision D2: same item, id, slot and contents kept),
+ *         resources?: { get(actor, id) → { value, max, label } | null, change(actor, id, delta) → Promise<{ ok }> },
+ *         journal, logger }
+ * The chat card follows the user's roll mode (items R76): postChat is given everything the card shows.
  */
-export function createItemUse({ gateway, roll, postChat, deleteItem, createTransformed, journal, logger }) {
+export function createItemUse({ gateway, roll, postChat, deleteItem, createTransformed, transformInPlace = null, resources = null, journal, logger }) {
   const busy = new Set();
 
   const usageOf = (item) => item._source?.flags?.[MODULE_ID]?.usage;
@@ -58,8 +62,18 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
         await deleteItem(item);
       }
     }
+    if (outcome.action === "transform" && quantityOf(item) <= 1 && transformInPlace) {
+      // Decision D2: the same item is rewritten (id, inventory spot and contents kept), its origin recorded, usage reset.
+      try {
+        await transformInPlace(item, outcome.to);
+      } catch (error) {
+        logger?.userError(`"${item.name}" could not turn into its new form; it stays as it is.`, error);
+        return { action: "disable", failed: "transform" };
+      }
+      return outcome;
+    }
     if (outcome.action === "transform") {
-      // Create the new item first; only then remove (or reduce) the old one. Any failure undoes what was done.
+      // A stack: one of them turns into a new item; the new one is created first, then the stack reduced.
       const qty = quantityOf(item);
       const result = await runTransaction("item-transform", [
         {
@@ -115,27 +129,65 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
         }
       }
 
+      // "When used" (items R75): resource changes, rolled when they are dice.
+      const changes = [];
+      for (const u of rules.onUse ?? []) {
+        const actor = item.actor;
+        if (!actor || !resources) break;
+        const text = u.amount.replace(/\s+/g, "");
+        const sign = text.startsWith("-") ? -1 : 1;
+        const body = text.replace(/^[+-]/, "");
+        let amount = Number(body);
+        if (!Number.isFinite(amount)) {
+          try { amount = (await roll(body)).total; } catch (error) { logger?.warn("when-used roll failed", error); continue; }
+        }
+        const delta = sign * amount;
+        const res = await resources.change(actor, u.resource, delta);
+        changes.push({ resource: u.resource, label: resources.get(actor, u.resource)?.label ?? u.resource, delta, ok: res?.ok !== false });
+      }
+
+      const outcome = spent.after ? exhaustOutcome(rules, spent.after) : { action: "none" };
+      const charges = spent.after ? chargeState(rules, spent.after) : null;
       try {
-        await postChat(item, result);
+        await postChat(item, { roll: result, changes, charges, outcome, dice: entry ?? null });
       } catch (error) {
         logger?.warn(`chat card for "${item.name}" failed; the use still counts`, error);
       }
 
-      const outcome = spent.after ? await applyExhaust(item, rules, spent.after) : { action: "none" };
-      return { ok: true, result, outcome };
+      const applied = spent.after ? await applyExhaust(item, rules, spent.after) : { action: "none" };
+      return { ok: true, result, outcome: applied, changes };
     } finally {
       busy.delete(item.uuid);
     }
   }
 
-  /** Free recharge (button). Paying a resource arrives with resources (M3). */
-  async function rechargeItem(item, rules) {
+  /** Restore some uses (0 = all) from any method; revision-checked. */
+  async function restore(item, rules, amount, action) {
     const current = usageOf(item);
-    const next = rechargeUsage(rules, current);
+    const next = restoreBy(rules, current, amount);
     if (!next.ok) return next;
-    const res = await gateway.updateFlag(item, "usage", () => next.usage, { expectedRev: current?.rev ?? 0, context: { action: "item-recharge" } });
-    return res.ok ? { ok: true } : { ok: false, reason: res.reason === "stale" ? "busy" : "write-failed" };
+    const res = await gateway.updateFlag(item, "usage", () => next.usage, { expectedRev: current?.rev ?? 0, context: { action } });
+    return res.ok ? { ok: true, restored: next.restored } : { ok: false, reason: res.reason === "stale" ? "busy" : "write-failed" };
   }
 
-  return { use, recharge: rechargeItem };
+  /**
+   * The recharge button (items R72): restores its amount and pays its cost (flat or % of a resource's max).
+   * Payment comes first; if the restore then fails, the payment is given back.
+   */
+  async function rechargeItem(item, rules) {
+    const rc = rules.uses?.recharge ?? {};
+    const actor = item.actor;
+    const cost = buttonCost(rules, rc.cost?.resource && actor && resources ? resources.get(actor, rc.cost.resource) : null);
+    if (cost.resource && !cost.canPay) return { ok: false, reason: "cannot-afford", cost };
+    if (readUsed(usageOf(item)) === 0) return { ok: false, reason: "full" };
+    if (cost.resource && cost.amount > 0) {
+      const paid = await resources.change(actor, cost.resource, -cost.amount);
+      if (paid?.ok === false) return { ok: false, reason: "cannot-afford", cost };
+    }
+    const res = await restore(item, rules, rc.buttonRestore ?? 0, "item-recharge");
+    if (!res.ok && cost.resource && cost.amount > 0) await resources.change(actor, cost.resource, cost.amount);
+    return res.ok ? { ...res, cost } : res;
+  }
+
+  return { use, recharge: rechargeItem, restore };
 }

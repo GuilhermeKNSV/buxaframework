@@ -305,15 +305,39 @@
       </div>
       <div class="bxf-card2">
         <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Recharge</div><div class="bxf-config__desc">Any combination. Recharging refills every charge.</div></div></div>
-        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Recharge button</div><div class="bxf-config__desc">Shown on the sheet when a charge is missing.</div></div><span class="bxf-later-tag">cost: with resources</span><label class="bxf-switch"><input type="checkbox" data-path="uses.recharge.button" data-type="bool" checked aria-label="Recharge button"><span></span></label></div>
-        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Every few turns in combat</div><div class="bxf-config__desc">Counts automatically while a combat runs.</div></div>
+        <div class="bxf-trow bxf-ch">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">Recharge button</div><div class="bxf-config__desc">A button on the sheet that restores uses, free or for a cost.</div></div>
+          <span class="bxf-ch__lbl">Restores</span><input type="text" inputmode="numeric" class="bxf-num bxf-ch__num" data-path="uses.recharge.buttonRestore" data-type="int" value="1" placeholder="0" aria-label="Restores">
+          <span class="bxf-ch__lbl">Cost</span><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="uses.recharge.cost.kind" data-seg-value="free">Free</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="uses.recharge.cost.kind" data-seg-value="flat">Flat</button><button type="button" class="bxf-seg__opt" data-seg-path="uses.recharge.cost.kind" data-seg-value="percent">% of max</button></div>
+          <input type="text" inputmode="numeric" class="bxf-num bxf-ch__num" data-path="uses.recharge.cost.amount" data-type="int" value="5" aria-label="Cost amount">
+          <select data-path="uses.recharge.cost.resource" aria-label="Resource"><option value="" >Pick a resource…</option><option value="hp" >HP</option><option value="mp" selected>Mana</option></select>
+          <label class="bxf-switch"><input type="checkbox" data-path="uses.recharge.button" data-type="bool" checked aria-label="Recharge button"><span></span></label></div>
+        <div class="bxf-trow bxf-ch"><div class="bxf-trow__text"><div class="bxf-trow__title">Every few turns in combat</div><div class="bxf-config__desc">Counts automatically while a combat runs.</div></div>
           <div class="bxf-stepper"><button type="button" data-step-path="uses.recharge.turns.every" data-step="-1" aria-label="−">−</button><input type="text" inputmode="numeric" data-path="uses.recharge.turns.every" data-type="int" value="3" aria-label="Every few turns in combat"><button type="button" data-step-path="uses.recharge.turns.every" data-step="1" aria-label="+">+</button></div>
           <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="uses.recharge.turns.rule" data-seg-value="own">Owner&#x27;s turns</button><button type="button" class="bxf-seg__opt" data-seg-path="uses.recharge.turns.rule" data-seg-value="any">Every turn</button></div>
+          <span class="bxf-ch__lbl">Restores</span><input type="text" inputmode="numeric" class="bxf-num bxf-ch__num" data-path="uses.recharge.turns.restore" data-type="int" value="0" placeholder="0" aria-label="Restores">
           <label class="bxf-switch"><input type="checkbox" data-path="uses.recharge.turns.on" checked aria-label="Every few turns in combat"><span></span></label></div>
         
-        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">After a rest</div></div><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="uses.recharge.rest" data-seg-value="none">Never</button><button type="button" class="bxf-seg__opt" data-seg-path="uses.recharge.rest" data-seg-value="short">Short rest</button><button type="button" class="bxf-seg__opt" data-seg-path="uses.recharge.rest" data-seg-value="long">Long rest</button></div></div>
+        <div class="bxf-trow bxf-ch"><div class="bxf-trow__text"><div class="bxf-trow__title">After a rest</div><div class="bxf-config__desc">A long rest also counts as a short one.</div></div><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="uses.recharge.rest" data-seg-value="none">Never</button><button type="button" class="bxf-seg__opt" data-seg-path="uses.recharge.rest" data-seg-value="short">Short rest</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="uses.recharge.rest" data-seg-value="long">Long rest</button></div><span class="bxf-ch__lbl">Restores</span><input type="text" inputmode="numeric" class="bxf-num bxf-ch__num" data-path="uses.recharge.restRestore" data-type="int" value="0" placeholder="0" aria-label="Restores"></div>
+        <div class="bxf-trow bxf-ch"><div class="bxf-trow__text"><div class="bxf-trow__title">Material</div><div class="bxf-config__desc">Drop the material on this item in the inventory; one is used up.</div></div>
+          <select class="bxf-ch__pick" data-path="uses.recharge.material.origin" aria-label="Material"><option value="" >Pick the material…</option><option value="Item.crystal" selected>Storm Crystal (crysta…)</option><option value="Item.c2" >Storm Crystal (c2…)</option><option value="Item.x" >Ale of the Gods</option></select><span class="bxf-ch__lbl">Restores</span><input type="text" inputmode="numeric" class="bxf-num bxf-ch__num" data-path="uses.recharge.material.restore" data-type="int" value="2" placeholder="0" aria-label="Restores">
+          <label class="bxf-switch"><input type="checkbox" data-path="uses.recharge.material.on" checked aria-label="Material"><span></span></label></div>
+        <p class="bxf-config__desc bxf-pad">Restores 0 &#x3D; all uses. Turns and rests recharge by themselves (combat turns are counted by the GM&#x27;s client).</p>
       </div>
-      <p class="bxf-config__desc">Per-turn recharge starts counting with combat support (M10); the recharge button&#x27;s cost arrives with resources (M3).</p>
+      <div class="bxf-card2">
+        <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">When used</div><div class="bxf-config__desc">Resource changes on every use: a number (+5, -5) or dice (2d4, -1d6).</div></div></div>
+        <div class="bxf-trow bxf-ch">
+          <select data-path="onUse.0.resource" aria-label="Resource"><option value="" >Pick a resource…</option><option value="hp" selected>HP</option><option value="mp" >Mana</option></select>
+          <input type="text" class="bxf-ch__amount" maxlength="12" data-path="onUse.0.amount" value="2d4" placeholder="+5, -5, 2d4" aria-label="Amount">
+          <button type="button" class="bxf-ibtn" data-wr="removeOnUse" data-i="0" aria-label="Remove">✕</button>
+        </div>
+        <div class="bxf-trow bxf-ch">
+          <select data-path="onUse.1.resource" aria-label="Resource"><option value="" >Pick a resource…</option><option value="hp" >HP</option><option value="mp" selected>Mana</option></select>
+          <input type="text" class="bxf-ch__amount" maxlength="12" data-path="onUse.1.amount" value="-5" placeholder="+5, -5, 2d4" aria-label="Amount">
+          <button type="button" class="bxf-ibtn" data-wr="removeOnUse" data-i="1" aria-label="Remove">✕</button>
+        </div>
+        <button type="button" class="bxf-addrow bxf-addrow--inside" data-wr="addOnUse"><span>+</span>Add a change</button>
+      </div>
     </section>
 
     <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="visuals">
@@ -567,9 +591,11 @@
     <div class="bxf-rule"></div>
     <div class="bxf-charges">
       <span class="bxf-charges__pips"><span class="bxf-pip"></span><span class="bxf-pip"></span><span class="bxf-pip is-off"></span></span>
-      <b>2 / 3</b>
-      <span class="bxf-charges__note">Recharges every 3 of your turns</span>
+      <b>2 / 3</b><span class="bxf-charges__per">per copy</span>
+      <span class="bxf-charges__note">When empty: stays, unusable</span>
     </div>
+    <div class="bxf-charges__methods"><span>↻ Button: +1 · 5 Mana</span><span>↻ Recharges every 3 of your turns: all</span><span>↻ Recharges on a long rest: all</span><span>↻ Storm Crystal: +2</span></div>
+    <div class="bxf-whenused"><span class="bxf-whenused__lbl">When used</span><span>HP <b class="is-up">+2d4</b></span><span>Mana <b class="is-down">-5</b></span></div>
 
     <div class="bxf-deco bxf-deco--text"><span>Bound to the storm</span></div>
     <div class="bxf-rule"></div>
@@ -583,7 +609,7 @@
   </div>
   <footer class="bxf-card__bar">
     <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfUse" >Use</button>
-    <button type="button" class="bxf-btn" data-action="bxfRecharge">Recharge</button>
+    <button type="button" class="bxf-btn" data-action="bxfRecharge">Recharge (5 Mana)</button>
     
   </footer>
 </article>

@@ -11,6 +11,7 @@ import { wireWritingEditor } from "./writing-editor.mjs";
 import { wireLiveEdits, pushToCopies } from "./item-live.mjs";
 import { buildDiscoveryView } from "./discovery-context.mjs";
 import { followTemplate } from "../../core/items/template.mjs";
+import { chargeEdit } from "./charges-context.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { descriptionOf } from "../../core/items/writing.mjs";
 import { ART_DEFAULT } from "./shape-context.mjs";
@@ -23,7 +24,7 @@ const drafts = new Map();
  * typing updates the draft only (no re-render), switching groups is pure DOM, and nothing is written
  * until Save, which validates first and goes through the write gateway.
  */
-export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, itemDisplay = null }) {
+export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, itemDisplay = null, resourceChoices = null }) {
   const { HandlebarsApplicationMixin, ApplicationV2 } = api;
 
   return class BuxaItemConfig extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {
@@ -142,6 +143,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
             .sort((a, b) => a.label.localeCompare(b.label)),
           draft: this.draft,
           styleOpen: this.styleOpen,
+          resources: resourceChoices?.() ?? [],
+          materialChoices: (env.game.items?.contents ?? []).filter((i) => i.uuid !== this.item.uuid).map((i) => ({ value: i.uuid, label: i.name })).sort((a, b) => a.label.localeCompare(b.label)),
           name: this.draftName,
           attributes: this.#attributes(),
           errors: this.errors,
@@ -224,6 +227,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         const n = coerce(raw, "int");
         if (Number.isFinite(n)) this.draft = { ...this.draft, art: { ...ART_DEFAULT, ...(this.draft.art ?? {}), [path.slice(4)]: n } };
       }
+      else if (chargeEdit(this.draft, path, raw)) this.draft = chargeEdit(this.draft, path, raw, { resources: resourceChoices?.() ?? [], itemChoices: (env.game.items?.contents ?? []).map((i) => ({ value: i.uuid, label: i.name })) });
       else if (path === "stack.on") {
         // The stack identity is generated once and kept; copies of this item share it (items R78).
         const key = this.draft.stack?.key ?? `stk${env.foundry.utils.randomID(12)}`;

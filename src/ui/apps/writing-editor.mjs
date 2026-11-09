@@ -45,6 +45,10 @@ export function wireWritingEditor(root, { scope, get, set, newId, styleOpen }) {
         return withDecorations((list) => list.filter((_, k) => k !== i));
       case "moveDeco":
         return withDecorations((list) => move(list, i, Number(b.dataset.delta)));
+      case "addOnUse":
+        return set({ ...get(), onUse: [...(get().onUse ?? []), { id: newId(), resource: b.dataset.resource ?? "", amount: "+1" }] });
+      case "removeOnUse":
+        return set({ ...get(), onUse: (get().onUse ?? []).filter((_, k) => k !== i) });
       case "openStyle":
         styleOpen.set(styleOpen.get() === b.dataset.path ? null : b.dataset.path);
         return set(get());

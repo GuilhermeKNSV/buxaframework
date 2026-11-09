@@ -246,9 +246,24 @@
         "dice-unresolved": "This item's dice need a character to roll.",
         "roll-failed": "The roll failed; the charge was given back.",
         "full": "Already fully charged.",
-        "unlimited": "This item has no charges."
+        "unlimited": "This item has no charges.",
+        "cannot-afford": "Not enough to pay the recharge."
       },
-      "UsedOn": "{name} used"
+      "UsedOn": "{name} used",
+      "RestoreN": "+{n}",
+      "RestoreAll": "all",
+      "CostFlat": "{n} {resource}",
+      "CostPercent": "{n}% of {resource}",
+      "MethodButton": "Button",
+      "MethodMaterial": "Material",
+      "PerCopy": "per copy",
+      "WhenEmpty": {
+        "disable": "When empty: stays, unusable",
+        "destroy": "When empty: used up",
+        "transform": "When empty: changes form"
+      },
+      "WhenUsed": "When used",
+      "RechargeFor": "Recharge ({cost})"
     },
     "Config": {
       "Title": "Configure · {name}",
@@ -914,6 +929,39 @@
       "UsesSpent": "Uses already spent",
       "UsesSpentHint": "GM only, on this character's copy. Saved at once.",
       "ResetUses": "Reset to 0"
+    },
+    "Use": {
+      "Title": "{actor} uses {item}",
+      "ChargesLeft": "Charges left: {left} / {max}",
+      "Outcome": {
+        "disable": "Now empty",
+        "destroy-one": "Used up",
+        "transform": "It changes form"
+      },
+      "Recharged": "{item} recharged (+{n})."
+    },
+    "Charges": {
+      "Restores": "Restores",
+      "ButtonHint": "A button on the sheet that restores uses, free or for a cost.",
+      "CostLabel": "Cost",
+      "Cost": {
+        "free": "Free",
+        "flat": "Flat",
+        "percent": "% of max"
+      },
+      "CostAmount": "Cost amount",
+      "CostResource": "Resource",
+      "PickResource": "Pick a resource…",
+      "RestHint": "A long rest also counts as a short one.",
+      "Material": "Material",
+      "MaterialHint": "Drop the material on this item in the inventory; one is used up.",
+      "PickMaterial": "Pick the material…",
+      "RestoreNote": "Restores 0 = all uses. Turns and rests recharge by themselves (combat turns are counted by the GM's client).",
+      "WhenUsed": "When used",
+      "WhenUsedHint": "Resource changes on every use: a number (+5, -5) or dice (2d4, -1d6).",
+      "Amount": "Amount",
+      "AddChange": "Add a change",
+      "Missing": "Missing source ({id}…)"
     }
   }
 }

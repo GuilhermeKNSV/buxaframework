@@ -1,0 +1,9 @@
+/* Item use chat card (items R75-R77; design m2d/Charges). */
+@layer bxf.features {
+  .bxf.bxf-usecard { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px 6px 10px; border-left: 3px solid var(--c); font-size: 13px; }
+  .bxf .bxf-usecard__title { font-weight: 700; color: var(--c); }
+  .bxf .bxf-usecard__chg b { font-weight: 700; }
+  .bxf .bxf-usecard__chg.is-up b { color: var(--bxf-valid); }
+  .bxf .bxf-usecard__chg.is-down b { color: var(--bxf-penalty); }
+  .bxf .bxf-usecard__meta { font-size: 12px; opacity: 0.8; }
+}

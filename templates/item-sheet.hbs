@@ -47,9 +47,13 @@
     <div class="bxf-rule"></div>
     <div class="bxf-charges{{#if charges.exhausted}} is-empty{{/if}}">
       <span class="bxf-charges__pips">{{#each charges.pips}}<span class="bxf-pip{{#unless on}} is-off{{/unless}}"></span>{{/each}}</span>
-      <b>{{charges.text}}</b>
-      {{#if charges.note}}<span class="bxf-charges__note">{{charges.note}}</span>{{/if}}
+      <b>{{charges.text}}</b><span class="bxf-charges__per">{{charges.perCopy}}</span>
+      {{#if charges.exhaust}}<span class="bxf-charges__note">{{charges.exhaust}}</span>{{/if}}
     </div>
+    {{#if charges.methods.length}}<div class="bxf-charges__methods">{{#each charges.methods}}<span>↻ {{text}}</span>{{/each}}</div>{{/if}}
+    {{/if}}
+    {{#if whenUsed.length}}
+    <div class="bxf-whenused"><span class="bxf-whenused__lbl">{{localize "BUXA.Item.WhenUsed"}}</span>{{#each whenUsed}}<span>{{resource}} <b class="{{#if down}}is-down{{else}}is-up{{/if}}">{{amount}}</b></span>{{/each}}</div>
     {{/if}}
 
     {{#each decorations.beforeDescription}}<div class="bxf-deco bxf-deco--{{kind}}"{{#if color}} style="--dc: {{color}}"{{/if}}>{{#if text}}<span>{{text}}</span>{{/if}}</div>{{/each}}
@@ -67,7 +71,7 @@
   {{#if actions.show}}
   <footer class="bxf-card__bar">
     <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfUse" {{#unless actions.canUse}}disabled{{/unless}}>{{localize "BUXA.Item.Use"}}</button>
-    {{#if actions.showRecharge}}<button type="button" class="bxf-btn" data-action="bxfRecharge">{{localize "BUXA.Item.RechargeAction"}}</button>{{/if}}
+    {{#if actions.showRecharge}}<button type="button" class="bxf-btn" data-action="bxfRecharge">{{actions.rechargeLabel}}</button>{{/if}}
     {{#if actions.why}}<span class="bxf-card__why">{{actions.why}}</span>{{/if}}
   </footer>
   {{/if}}

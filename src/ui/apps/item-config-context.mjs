@@ -4,6 +4,7 @@ import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mj
 import { buildShapeView } from "./shape-context.mjs";
 import { itemDisplayChoices, lineDisplayChoices } from "./display-choices.mjs";
 import { buildWritingView } from "./writing-context.mjs";
+import { buildChargesExtra, pickerOptions } from "./charges-context.mjs";
 import { prepareItemSheetContext } from "../sheets/item-sheet-context.mjs";
 import {
   DISCOVERY, ROLL_MODES, MODIFIER_KINDS, ACTIVATIONS, INCREASE_MODES, RANGE_DISPLAY
@@ -117,7 +118,7 @@ const FIELD_KEYS = {
  * item header, nav badges, per-row summaries, the first problem in plain words and a live
  * preview of what players see for each line. Builds on prepareItemConfigContext.
  */
-export function prepareItemConfigView({ img, transformChoices = [], styleOpen = null, ...args }) {
+export function prepareItemConfigView({ img, transformChoices = [], styleOpen = null, resources = [], materialChoices = transformChoices, ...args }) {
   const base = prepareItemConfigContext(args);
   const fmt = args.format ?? ((k, d) => args.localize(k).replace(/\{(\w+)\}/g, (_, x) => d[x]));
   const writing = buildWritingView({ draft: args.draft, styleOpen, localize: args.localize, format: fmt });
@@ -180,7 +181,7 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
     max: u?.max ?? 1,
     onExhaust: exhaustValues.map((v) => ({ value: v, label: L(`BUXA.Config.OnExhaust.${v}`), selected: (u?.onExhaust ?? "disable") === v })),
     isTransform: u?.onExhaust === "transform",
-    transformTo: [{ value: "", label: L("BUXA.Config.PickItem"), selected: !u?.transformTo }, ...transformChoices.map((c) => ({ ...c, selected: c.value === u?.transformTo }))],
+    transformTo: pickerOptions(transformChoices, u?.transformTo, { localize: L, format: (k, d) => L(k).replace(/\{(\w+)\}/g, (_, x) => d[x]) }),
     button: u?.recharge?.button === true,
     turnsOn: Boolean(turns),
     turnsEvery: turns?.every ?? 3,
@@ -207,6 +208,7 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
     charges,
     chargesError: Object.keys(args.errors ?? {}).some((k) => k.startsWith("uses")),
     writing,
+    chargesExtra: buildChargesExtra({ draft, resources, itemChoices: materialChoices, localize: L, format: (k, d) => L(k).replace(/\{(\w+)\}/g, (_, x) => d[x]) }),
     shape: buildShapeView(draft, { img, rarityColor: rarity.color, localize: L, format: (k, d) => L(k).replace(/\{(\w+)\}/g, (_, x) => d[x]) }),
     shapeError: Object.keys(args.errors ?? {}).some((k) => k.startsWith("shape") || k.startsWith("art") || k.startsWith("stack"))
   };
@@ -217,7 +219,7 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
  * Shows the draft when it is valid, otherwise the last valid version with `stale: true`.
  * `viewer` is "player" or "gm" so the GM can check exactly what players will see.
  */
-export function previewSheetContext({ draft, lastValid, name, item, viewer, defaults, gmTags = true, framedArt, showRanges, localize, format, targetLabel }) {
+export function previewSheetContext({ draft, lastValid, name, item, viewer, defaults, gmTags = true, framedArt, showRanges, localize, format, targetLabel, resourceLabel, materialName }) {
   const candidate = { ...draft, schemaVersion: ITEM_RULES_VERSION };
   const valid = validateItemRules(candidate).length === 0;
   const rules = valid ? candidate : lastValid ? { ...lastValid, schemaVersion: ITEM_RULES_VERSION } : null;
@@ -228,6 +230,8 @@ export function previewSheetContext({ draft, lastValid, name, item, viewer, defa
     gmTags,
     framedArt,
     showRanges,
+    resourceLabel,
+    materialName,
     localize,
     format,
     targetLabel

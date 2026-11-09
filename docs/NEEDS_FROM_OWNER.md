@@ -117,3 +117,11 @@
 - [ ] Change the **world item** and save: the note says how many copies were brought up to date; copies keep what they changed themselves. (Copies made before this build do not know their world item.)
 - [ ] On a copy with charges (GM): Discovery → **Uses already spent** − / + and **Reset to 0**, saved at once.
 
+## M2d-4 — Charges extras (check in Foundry)
+- [ ] Configure an item → Charges → **Recharge button**: Restores N (0 = all), Cost Free / Flat / % of max + a resource. On the sheet the button reads e.g. "Recharge (5 Mana)", takes the Mana, and refuses when there is not enough.
+- [ ] **Every few turns**: run a combat; the item restores its amount every N of the owner's turns (or every turn). **After a rest**: a dnd5e short/long rest restores it (a long rest also counts as a short one). These were stored before but never ran.
+- [ ] **Material**: pick a world item (duplicate names show an id; a deleted one shows "Missing source"). Put a copy of that material in the same inventory, drag it onto the item: one material is used up and the item recharges (+N).
+- [ ] **When used**: add changes like HP +2d4, Mana -5. Use the item: the resources change and one chat card shows "Aria uses …", the +/- amounts, charges left, and what happened when it ran empty. The card follows your chat mode (public / private GM / blind / self).
+- [ ] Transform on empty (single item): the same item changes into the target — it keeps its place in the inventory; charges reset. A stack still splits one off.
+- [ ] Item sheet: charges "2 / 3 per copy", when-empty text, one line per recharge method, a "When used" list.
+
