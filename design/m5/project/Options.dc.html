@@ -65,24 +65,34 @@ body{margin:0;background:#2b2f37}
 .mini i{position:absolute;display:block;box-sizing:border-box}
 </style>
 </helmet>
-<div class="wrap" style="width:1160px;height:640px">
-<div class="tag"><b>2</b>Taste questions: pick one each</div>
-<div class="row" style="display:flex;gap:28px">
- <div class="opt"><div class="pick">Q1 · Where equipment sits</div>
-  <div style="display:flex;gap:16px">
-   <div class="card" style="padding:12px;display:flex;flex-direction:column;gap:8px"><div class="mini" style="width:300px;height:150px"><i style="left:10px;top:10px;width:140px;height:96px;border:1px solid #d9b25a;background:rgba(217,178,90,.08)"></i><i style="left:160px;top:10px;width:130px;height:96px;border:1px solid #4d98f0;background:rgba(77,152,240,.08)"></i><i style="left:10px;top:114px;width:280px;height:26px;border:1px dashed #46526f"></i></div><b>A (recommended)</b><span class="note">Left of the inventory, same page (board 1). One drag from grid to slot; the sheet gets wider (about 1060 px).</span></div>
-   <div class="card" style="padding:12px;display:flex;flex-direction:column;gap:8px"><div class="mini" style="width:300px;height:150px"><i style="left:10px;top:8px;width:60px;height:12px;background:#1c2438"></i><i style="left:74px;top:8px;width:60px;height:12px;background:#d9b25a"></i><i style="left:10px;top:28px;width:280px;height:112px;border:1px solid #d9b25a;background:rgba(217,178,90,.08)"></i></div><b>B</b><span class="note">Its own <b>Equipment</b> tab. Bigger slots; to equip you drag onto the tab name or use double-click / menu.</span></div>
-   <div class="card" style="padding:12px;display:flex;flex-direction:column;gap:8px"><div class="mini" style="width:300px;height:150px"><i style="left:10px;top:10px;width:280px;height:60px;border:1px solid #d9b25a;background:rgba(217,178,90,.08)"></i><i style="left:10px;top:78px;width:280px;height:62px;border:1px solid #4d98f0;background:rgba(77,152,240,.08)"></i></div><b>C</b><span class="note">Above the inventory on the same page; the page scrolls when the layout is tall.</span></div>
-  </div></div>
+<div class="wrap" style="width:1160px;height:760px">
+<style>
+.panel{position:relative;border:1px solid #6b5a2a;box-shadow:inset 0 0 0 1px #07090f,inset 0 0 60px rgba(0,0,0,.85),0 0 0 1px #07090f;background:radial-gradient(ellipse at 50% 40%,#2a2f3a 0%,#161a22 45%,#0a0c12 100%)}
+.panel::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.015) 0 2px,transparent 2px 6px);pointer-events:none}
+.ps{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(5,7,12,.82),rgba(12,15,22,.9));border:1px solid #3a3f4c;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 0 18px rgba(0,0,0,.8)}
+.ps .sil{width:50%;height:50%;fill:none;stroke:#4a5060;stroke-width:1.3}
+.ps.has{border-color:color-mix(in srgb,var(--c) 70%,#3a3f4c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 0 22px color-mix(in srgb,var(--c) 22%,transparent)}
+.ps.has svg{width:62%;height:62%;fill:none;stroke:var(--c);stroke-width:1.5;filter:drop-shadow(0 2px 3px #000)}
+.ps .q{position:absolute;left:3px;top:1px;font:700 13px 'Barlow Condensed',sans-serif;color:#f2f4f8;text-shadow:0 1px 2px #000}
+.set{position:absolute;display:flex;gap:2px;font:700 12px 'Barlow Condensed',serif;letter-spacing:.08em}
+.set span{padding:1px 6px;color:#8b7f63;border-bottom:1px solid transparent}
+.set span.on{color:#f0d79a;border-bottom-color:#d9b25a;text-shadow:0 0 6px rgba(217,178,90,.6)}
+.ptitle{position:absolute;left:50%;top:-14px;transform:translateX(-50%);padding:3px 26px;background:linear-gradient(180deg,#3a3122,#1b1710);border:1px solid #8a7342;font:700 15px 'Barlow Condensed',serif;letter-spacing:.14em;color:#f0d79a;text-transform:uppercase;z-index:2}
+</style><div class="tag"><b>2</b>Taste questions (Q1 decided: equipment on top)</div>
+<div style="display:flex;gap:24px;flex-wrap:wrap">
+ <div class="opt" style="width:520px"><div class="pick">Q2 · Switching loadouts</div>
+  <div class="card" style="padding:12px;display:flex;gap:14px;align-items:center"><div class="panel" style="width:220px;height:130px;flex:none"><div class="set" style="left:8px;top:6px"><span class="on">I</span><span>II</span></div><div class="ps has" style="left:10px;top:28px;width:44px;height:94px;--c:#9a68e8"><svg viewBox="0 0 24 24"><path d="M12 2v14M9 16h6M12 16v5M10 21h4"/></svg></div><div class="ps has" style="left:166px;top:28px;width:44px;height:94px;--c:#4d98f0"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg></div><div class="set" style="left:160px;top:6px"><span class="on">I</span><span>II</span></div></div><div><b>A (recommended)</b><div class="note">One <b>I / II</b> switch for the weapon set, like the reference: switching changes every slot with loadouts at once (weapons, offhand). A key can switch it too.</div></div></div>
+  <div class="card" style="padding:12px;display:flex;gap:14px;align-items:center"><div class="panel" style="width:220px;height:130px;flex:none"><div class="ps has" style="left:10px;top:8px;width:44px;height:96px;--c:#9a68e8"><svg viewBox="0 0 24 24"><path d="M12 2v14M9 16h6M12 16v5M10 21h4"/></svg><div class="lo"><span class="on">1</span><span class="full">2</span></div></div><div class="ps has" style="left:166px;top:8px;width:44px;height:96px;--c:#4d98f0"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg><div class="lo"><span class="on">1</span><span>2</span></div></div></div><div><b>B</b><div class="note">Each slot has its own numbered buttons (legacy): you can switch the weapon without the offhand.</div></div></div></div>
+ <div class="opt" style="width:520px"><div class="pick">Q3 · Bigger slot sizes</div>
+  <div class="card" style="padding:12px;display:flex;gap:14px;align-items:center"><div class="panel" style="width:220px;height:130px;flex:none"><div class="ps" style="left:10px;top:10px;width:48px;height:96px"><svg viewBox="0 0 24 24" class="sil"><path d="M12 2v14M9 16h6M12 16v5M10 21h4"/></svg></div><div class="ps" style="left:80px;top:10px;width:48px;height:72px"><svg viewBox="0 0 24 24" class="sil"><path d="M7 4l5 3 5-3 3 4-3 3v9H7v-9L4 8z"/></svg></div><span style="position:absolute;left:14px;top:110px;font:600 10px Barlow;color:#8b95a8">2×4</span><span style="position:absolute;left:84px;top:86px;font:600 10px Barlow;color:#8b95a8">2×3</span></div><div><b>A (recommended)</b><div class="note">Add <b>Huge 2×4</b> (two-handers, shields) and <b>Body 2×3</b> (chest) to the five legacy sizes, so the panel can look like the reference. The default layout uses them.</div></div></div>
+  <div class="card" style="padding:12px"><b>B</b> <span class="note">Keep the five legacy sizes only (largest 2×2, longest 1×3).</span></div></div>
+ <div class="opt" style="width:520px"><div class="pick">Q4 · Panel background</div>
+  <div class="card" style="padding:12px"><b>A (recommended)</b> <span class="note">GM picks an art image per equipment tab (Image Library) with a darkening slider; default is the dark textured panel shown.</span></div>
+  <div class="card" style="padding:12px"><b>B</b> <span class="note">Plain dark panel only; no images.</span></div></div>
 </div>
-<div class="opt" style="max-width:640px"><div class="pick">Q2 · Loadout control on a slot</div>
- <div style="display:flex;gap:16px">
-  <div class="card" style="padding:12px;display:flex;gap:14px;align-items:center"><div style="position:relative;width:60px;height:130px;flex:none"><div class="slot has" style="left:10px;top:0;width:40px;height:120px;--c:#9a68e8"><svg viewBox="0 0 24 24"><path d="M12 2v14M9 16h6M12 16v5M10 21h4"/></svg><div class="lo"><span class="on">1</span><span class="full">2</span></div></div></div><div><b>A (recommended)</b><div class="note">Numbered buttons under the slot (like legacy); green dot = holds an item. Click a number to switch.</div></div></div>
-  <div class="card" style="padding:12px;display:flex;gap:14px;align-items:center"><div style="position:relative;width:60px;height:130px;flex:none"><div class="slot has" style="left:10px;top:0;width:40px;height:120px;--c:#9a68e8"><svg viewBox="0 0 24 24"><path d="M12 2v14M9 16h6M12 16v5M10 21h4"/></svg><span style="position:absolute;right:3px;top:3px;display:flex;gap:2px"><i style="width:6px;height:6px;border-radius:50%;background:#d9b25a;display:block"></i><i style="width:6px;height:6px;border-radius:50%;background:#46526f;display:block"></i></span><span style="position:absolute;left:3px;bottom:3px;font:700 11px Barlow Condensed;color:#c3cad8">⟳</span></div></div><div><b>B</b><div class="note">Small pips in the corner and a ⟳ button that cycles; less clutter, one more click to reach a set.</div></div></div>
- </div></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1160,"height":640}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1160,"height":760}}'>
 class Component extends DCLogic {
   renderVals() { return {}; }
 }

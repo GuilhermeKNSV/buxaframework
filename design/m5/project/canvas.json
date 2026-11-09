@@ -14,26 +14,26 @@
       "x": 0,
       "y": 0,
       "w": 1160,
-      "h": 860,
-      "title": "1 \u00b7 Equipment on the Inventory tab"
+      "h": 1180,
+      "title": "1 \u00b7 Equipment on top of the Inventory tab"
     },
     "Options.dc.html": {
       "x": 1240,
       "y": 0,
       "w": 1160,
-      "h": 640,
+      "h": 760,
       "title": "2 \u00b7 Taste questions"
     },
     "Designer.dc.html": {
       "x": 0,
-      "y": 980,
+      "y": 1300,
       "w": 1320,
       "h": 900,
       "title": "3 \u00b7 Layout designer (GM)"
     },
     "Actions.dc.html": {
       "x": 1400,
-      "y": 980,
+      "y": 1300,
       "w": 1160,
       "h": 760,
       "title": "4 \u00b7 Actions, refusals, notices"
