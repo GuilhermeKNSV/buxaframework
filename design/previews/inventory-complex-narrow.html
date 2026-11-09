@@ -5,13 +5,12 @@
 <header class="window-header"><h1 class="window-title">Aria Vel</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
 <section class="window-content"><div class="bxf-ps__part">
 <section class="bxf-tab-panel bxf-ps__panel" data-bxf-tab-group="sheet" data-bxf-tab="inventory">
-  <div class="bxf-inv__head">
-    <span class="bxf-cap">Inventory</span>
-    <span class="bxf-inv__count">23 / 50 cells</span>
-    <span class="bxf-inv__count">Weight <b>70 / 100</b></span>
-    <button type="button" class="bxf-btn" data-action="bxfInvSort">Sort ▾</button>
-  </div>
   <div class="bxf-inv__body">
+    <!-- Framed like the equipment panel above it (owner 2026-11-09): title plate on the frame, Sort on its corner. -->
+    <div class="bxf-inv__frame" style="width: 520px">
+    <span class="bxf-eq__title">Inventory</span>
+    <span class="bxf-inv__weight">Weight <b>70 / 100</b></span>
+    <button type="button" class="bxf-inv__sort" data-action="bxfInvSort">Sort ▾</button>
     <div class="bxf-inv__grid" data-bxf-grid data-mode="complex" data-cell="52"
       style="width: 520px; height: 260px; --cell: 52px">
       
@@ -90,7 +89,8 @@
         
       </div>
     </div>
-    <aside class="bxf-inv__tray" data-bxf-tray>
+    </div>
+    <aside class="bxf-inv__tray" data-bxf-tray style="width: 520px">
       <span class="bxf-cap">Needs a place · 1</span>
       <div class="bxf-inv__trayrow">
         <div class="bxf-inv__item is-tray" data-item-id="new" data-shape="[[0,0]]" data-rot="0" data-stack="" style="--c: var(--bxf-rarity-common)" aria-label="Strange Key · not placed yet" role="button" tabindex="0">
@@ -101,7 +101,6 @@
       <span class="bxf-inv__hint">New or received items that did not fit wait here. Drag them onto the grid; nothing is moved for you.</span>
     </aside>
   </div>
-  <p class="bxf-inv__hint">Double-click opens the item · right-click for actions · drag to the scene to drop it</p>
 </section>
 </div>
 </section></div>

@@ -96,13 +96,12 @@
       
     </div>
   </div>
-  <div class="bxf-inv__head">
-    <span class="bxf-cap">Inventory</span>
-    <span class="bxf-inv__count">1 / 40 cells</span>
-    
-    <button type="button" class="bxf-btn" data-action="bxfInvSort">Sort ▾</button>
-  </div>
   <div class="bxf-inv__body">
+    <!-- Framed like the equipment panel above it (owner 2026-11-09): title plate on the frame, Sort on its corner. -->
+    <div class="bxf-inv__frame" style="width: 520px">
+    <span class="bxf-eq__title">Inventory</span>
+    
+    <button type="button" class="bxf-inv__sort" data-action="bxfInvSort">Sort ▾</button>
     <div class="bxf-inv__grid" data-bxf-grid data-mode="complex" data-cell="52"
       style="width: 520px; height: 208px; --cell: 52px">
       
@@ -116,7 +115,8 @@
         
       </div>
     </div>
-    <aside class="bxf-inv__tray" data-bxf-tray>
+    </div>
+    <aside class="bxf-inv__tray" data-bxf-tray style="width: 520px">
       <span class="bxf-cap">Needs a place · 13</span>
       <div class="bxf-inv__trayrow">
         <div class="bxf-inv__item is-tray" data-item-id="amulet" data-shape="[[0,0]]" data-rot="0" data-stack="" style="--c: var(--bxf-rarity-legendary)" aria-label="Sun Amulet · not placed yet" role="button" tabindex="0">
@@ -175,7 +175,6 @@
       <span class="bxf-inv__hint">New or received items that did not fit wait here. Drag them onto the grid; nothing is moved for you.</span>
     </aside>
   </div>
-  <p class="bxf-inv__hint">Double-click equips or takes off (other items open) · right-click for actions · drag to the scene to drop it</p>
 </section>
 </div>
 </div></section></div></body></html>

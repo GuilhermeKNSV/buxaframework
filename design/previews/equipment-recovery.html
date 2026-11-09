@@ -140,13 +140,12 @@
       <div class="bxf-eq__rec"><div class="bxf-inv__item is-tray" data-item-id="armor" data-shape="[[0,0]]" data-rot="0" style="--c: var(--bxf-rarity-legendary)" aria-label="Gilded Cuirass" role="button" tabindex="0"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/chest/breastplate-banded-steel-gold.webp" alt="" draggable="false"></div><span><b>Gilded Cuirass</b>Its slot was removed from the layout.</span></div>
     </aside>
   </div>
-  <div class="bxf-inv__head">
-    <span class="bxf-cap">Inventory</span>
-    <span class="bxf-inv__count">3 / 45 cells</span>
-    
-    <button type="button" class="bxf-btn" data-action="bxfInvSort">Sort ▾</button>
-  </div>
   <div class="bxf-inv__body">
+    <!-- Framed like the equipment panel above it (owner 2026-11-09): title plate on the frame, Sort on its corner. -->
+    <div class="bxf-inv__frame" style="width: 520px">
+    <span class="bxf-eq__title">Inventory</span>
+    
+    <button type="button" class="bxf-inv__sort" data-action="bxfInvSort">Sort ▾</button>
     <div class="bxf-inv__grid" data-bxf-grid data-mode="complex" data-cell="52"
       style="width: 520px; height: 260px; --cell: 52px">
       
@@ -176,8 +175,8 @@
         
       </div>
     </div>
+    </div>
   </div>
-  <p class="bxf-inv__hint">Double-click equips or takes off (other items open) · right-click for actions · drag to the scene to drop it</p>
 </section>
 </div>
 </div></section></div></body></html>
