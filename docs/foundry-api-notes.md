@@ -243,3 +243,6 @@ Status: VERIFIED (client/common source).
 - `canvas.activeLayer === canvas.tokens` tells whether Token controls are active (`TokenLayer.layerOptions.name` is "tokens", `client/canvas/layers/tokens.mjs:158`; instances have no `options.name`).
 - `DialogV2#_renderButtons` (`client/applications/api/dialog.mjs:224`): each button is `<button type="submit" data-action=…>`, the default one gets `autofocus`; the footer sits inside `.window-content`.
 
+
+## M2d-1 (verified 2026-11-08)
+- Is a world setting stored, or only its registered default? `game.settings.storage.get("world").getSetting("<module>.<key>")` returns the Setting document or undefined (`client/documents/collections/world-settings.mjs:35`). `game.settings.get` always returns the default when nothing is stored.

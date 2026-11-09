@@ -21,6 +21,8 @@ import { createLoot } from "./services/loot.mjs";
 import { createTransfers } from "./services/transfers.mjs";
 import { createLootCanvas } from "./integrations/loot-canvas.mjs";
 import { createProgressionSettingsClass } from "./ui/apps/progression-settings.mjs";
+import { createItemDisplaySettingsClass } from "./ui/apps/item-display-settings.mjs";
+import { seedFromLegacySwitches } from "./core/items/display-defaults.mjs";
 import { createProgressionFx } from "./integrations/progression-fx.mjs";
 import { createTokenBars } from "./integrations/token-bars.mjs";
 import { createDnd5eProgression } from "./integrations/dnd5e-progression.mjs";
@@ -45,7 +47,7 @@ Hooks.once("init", () => {
   runtime = createRuntime(globalThis, { notifyError: (m) => notices.error(m) });
   runtime.init();
   const BuxaAppMixin = createBuxaAppMixin({ lifecycle: runtime.lifecycle, events: runtime.events, tabMemory: createTabMemory() });
-  const ItemConfig = createItemConfigClass(foundry.applications, BuxaAppMixin, { gateway: runtime.gateway, env: globalThis });
+  const ItemConfig = createItemConfigClass(foundry.applications, BuxaAppMixin, { gateway: runtime.gateway, env: globalThis, itemDisplay: () => runtime.registry.get("itemDisplay") });
   const itemUse = createItemUse({
     gateway: runtime.gateway,
     logger: runtime.logger,
@@ -137,12 +139,18 @@ Hooks.once("init", () => {
     });
   }
   const ProgressionSettings = createProgressionSettingsClass(foundry.applications, BuxaAppMixin, { registry: runtime.registry, progression, env: globalThis });
+  const ItemDisplaySettings = createItemDisplaySettingsClass(foundry.applications, BuxaAppMixin, { registry: runtime.registry, env: globalThis });
+  game.settings.registerMenu(MODULE_ID, "itemDisplay", {
+    name: "BUXA.IDS.MenuName", label: "BUXA.IDS.MenuLabel", hint: "BUXA.IDS.MenuHint",
+    icon: "fa-solid fa-swatchbook", type: ItemDisplaySettings, restricted: true
+  });
   game.settings.registerMenu(MODULE_ID, "playerSheet", {
     name: "BUXA.PS.MenuName", label: "BUXA.PS.MenuLabel", hint: "BUXA.PS.MenuHint",
     icon: "fa-solid fa-table-columns", type: ProgressionSettings, restricted: true
   });
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
     openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, transfers, gateway: runtime.gateway, uiState,
+    itemDisplay: () => runtime.registry.get("itemDisplay"),
     outside: {
       scene: (sheet, drop) => lootCanvas.dropFromSheet(sheet, drop),
       quickDrop: (sheet, drop) => lootCanvas.quickDrop(sheet, drop),
@@ -230,6 +238,12 @@ Hooks.once("ready", () => {
   dnd5eLink.start();
   lootCanvas.start();
   // Startup check (foundation R57): only the active GM writes; characters only, in small batches.
+  // ADR 0015: the two M2 world switches (frame images, dice ranges) become the starting item display defaults, once.
+  // Only when nothing is stored yet (a registered default does not count): WorldSettings#getSetting, client/documents/collections/world-settings.mjs.
+  if (game.user.isActiveGM && !game.settings.storage.get("world")?.getSetting(`${MODULE_ID}.itemDisplay`)) {
+    const seed = seedFromLegacySwitches({ frameItemImages: game.settings.get(MODULE_ID, "frameItemImages"), showDiceRanges: game.settings.get(MODULE_ID, "showDiceRanges") });
+    runtime.registry.set("itemDisplay", seed);
+  }
   if (game.system.id === "dnd5e" && game.user.isActiveGM) {
     const types = new Set(["character", ...(runtime.registry.get("progression").general.actorTypes ?? [])]);
     progressionRef.sweep(game.actors.contents.filter((a) => types.has(a.type)));

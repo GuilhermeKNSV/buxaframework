@@ -1,0 +1,77 @@
+<div class="bxf-pset bxf-ids">
+  <aside class="bxf-pset__side">
+    <span class="bxf-pset__cap">{{localize "BUXA.IDS.World"}}</span>
+    <nav class="bxf-pset__nav" data-bxf-tab-group="ids" role="tablist" aria-orientation="vertical">
+      {{#each nav}}<button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="{{id}}">{{label}}</button>{{/each}}
+    </nav>
+  </aside>
+  <main class="bxf-pset__main">
+    {{#if errorCount}}<div class="bxf-pset__errors" role="alert"><b>{{localize "BUXA.PS.FixFirst"}}</b>{{#each errors}}<span>{{this}}</span>{{/each}}</div>{{/if}}
+
+    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ids" data-bxf-tab="item">
+      <div><h2>{{localize "BUXA.IDS.Section.item"}}</h2><p class="bxf-pset__hint">{{localize "BUXA.IDS.ItemHint"}}</p></div>
+      <div class="bxf-card2">
+        {{#each itemRows}}
+        <div class="bxf-trow">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">{{title}}</div>{{#if hint}}<div class="bxf-config__desc">{{hint}}</div>{{/if}}</div>
+          {{#if differ}}<span class="bxf-ids__differ">{{differ}}</span>{{/if}}
+          {{#if isSwitch}}<label class="bxf-switch"><input type="checkbox" data-path="{{path}}" data-type="bool" {{#if on}}checked{{/if}} aria-label="{{title}}"><span></span></label>
+          {{else}}<div class="bxf-seg bxf-seg--sm">{{#each options}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-ids-path="{{path}}" data-ids-value="{{value}}">{{label}}</button>{{/each}}</div>{{/if}}
+        </div>
+        {{/each}}
+      </div>
+      <p class="bxf-pset__hint">{{localize "BUXA.IDS.RestyleNote"}}</p>
+    </section>
+
+    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ids" data-bxf-tab="line">
+      <div><h2>{{localize "BUXA.IDS.Section.line"}}</h2><p class="bxf-pset__hint">{{localize "BUXA.IDS.LineHint"}}</p></div>
+      <div class="bxf-card2">
+        {{#each lineRows}}
+        <div class="bxf-trow">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">{{title}}</div><div class="bxf-config__desc">{{hint}}</div></div>
+          {{#if differ}}<span class="bxf-ids__differ">{{differ}}</span>{{/if}}
+          <div class="bxf-seg bxf-seg--sm">{{#each options}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-ids-path="{{path}}" data-ids-value="{{value}}">{{label}}</button>{{/each}}</div>
+        </div>
+        {{/each}}
+        <div class="bxf-trow">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.PlaceholderLabel"}}</div><div class="bxf-config__desc">{{localize "BUXA.IDS.PlaceholderHint"}}</div></div>
+          {{#if placeholderDiffer}}<span class="bxf-ids__differ">{{placeholderDiffer}}</span>{{/if}}
+          <input type="text" maxlength="80" class="bxf-ids__text" data-path="line.placeholder" value="{{placeholder}}" placeholder="{{localize "BUXA.Item.UnknownProperty"}}" aria-label="{{localize "BUXA.Config.PlaceholderLabel"}}">
+        </div>
+        <div class="bxf-trow">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.ConditionLabel"}}</div><div class="bxf-config__desc">{{localize "BUXA.IDS.ConditionHint"}}</div></div>
+          {{#if conditionDiffer}}<span class="bxf-ids__differ">{{conditionDiffer}}</span>{{/if}}
+          <div class="bxf-seg bxf-seg--sm">{{#each conditionMode}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-ids-path="{{path}}" data-ids-value="{{value}}">{{label}}</button>{{/each}}</div>
+          {{#if conditionCustom}}<input type="text" maxlength="120" class="bxf-ids__text" data-path="line.condition" value="{{conditionText}}" aria-label="{{localize "BUXA.Config.ConditionText"}}">{{/if}}
+        </div>
+      </div>
+    </section>
+
+    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ids" data-bxf-tab="newItem">
+      <div><h2>{{localize "BUXA.IDS.Section.newItem"}}</h2><p class="bxf-pset__hint">{{localize "BUXA.IDS.NewItemHint"}}</p></div>
+      <div class="bxf-card2">
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.IDS.NewRarity"}}</div></div>
+          <select data-path="newItem.rarity" aria-label="{{localize "BUXA.IDS.NewRarity"}}">{{#each rarities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.IDS.NewDescription"}}</div><div class="bxf-config__desc">{{localize "BUXA.IDS.NewDescriptionHint"}}</div></div>
+          <div class="bxf-seg bxf-seg--sm">{{#each descriptionModes}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-ids-path="{{path}}" data-ids-value="{{value}}">{{label}}</button>{{/each}}</div></div>
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.IDS.NewStack"}}</div><div class="bxf-config__desc">{{localize "BUXA.IDS.NewStackHint"}}</div></div>
+          <input type="number" min="1" max="999999" class="bxf-ids__num" data-path="newItem.stackSize" data-type="int" value="{{stackSize}}" aria-label="{{localize "BUXA.IDS.NewStack"}}"></div>
+      </div>
+    </section>
+
+    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ids" data-bxf-tab="units">
+      <div><h2>{{localize "BUXA.IDS.Section.units"}}</h2></div>
+      <div class="bxf-card2">
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.IDS.WeightUnit"}}</div><div class="bxf-config__desc">{{localize "BUXA.IDS.WeightUnitHint"}}</div></div>
+          <div class="bxf-seg bxf-seg--sm">{{#each weightUnits}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-ids-path="{{path}}" data-ids-value="{{value}}">{{label}}</button>{{/each}}</div></div>
+      </div>
+      <p class="bxf-pset__hint">{{localize "BUXA.IDS.GmTagsNote"}}</p>
+    </section>
+
+    <footer class="bxf-pset__foot">
+      {{#if dirty}}<span class="bxf-pset__dirty">● {{localize "BUXA.PS.Unsaved"}}</span>{{/if}}
+      <button type="button" class="bxf-btn" data-action="discard">{{localize "BUXA.Common.Cancel"}}</button>
+      <button type="button" class="bxf-btn bxf-btn--primary" data-action="save">{{localize "BUXA.PS.Save"}}</button>
+    </footer>
+  </main>
+</div>

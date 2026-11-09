@@ -14,7 +14,7 @@ import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mj
  * Builds the sheet classes from Foundry's application namespace (passed in, so nothing
  * touches Foundry globals at import time). `env` supplies game/CONFIG access for context.
  */
-export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, transfers, gateway, uiState, outside } = {}) {
+export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, transfers, gateway, uiState, outside, itemDisplay = null } = {}) {
   const { api, sheets } = applications;
   const { HandlebarsApplicationMixin } = api;
 
@@ -106,8 +106,8 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
             actor: actor ? { abilities, level: actor.system.details?.level ?? null } : null
           },
           isGM: game.user.isGM,
-          framedArt: game.settings.get(MODULE_ID, "frameItemImages"),
-          showRanges: game.settings.get(MODULE_ID, "showDiceRanges"),
+          defaults: itemDisplay?.(),
+          gmTags: game.settings.get(MODULE_ID, "gmTags") !== false,
           localize: (key) => game.i18n.localize(key),
           format: (key, data) => game.i18n.format(key, data),
           targetLabel: (target) => targetLabel(target, CONFIG, game)

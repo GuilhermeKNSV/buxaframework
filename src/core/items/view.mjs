@@ -6,16 +6,18 @@ import { displayOf, lineDisplayOf } from "./rules.mjs";
 /**
  * Builds what one viewer sees of an item (pure). Players never get GM-only entries; hidden entries
  * reach them only as a placeholder (or not at all), with no label or value (spec R36, R37).
- * Display choices come from the item's own options (spec R60).
+ * Display choices: the item's own options over the world defaults (spec R60, ADR 0015).
  * NOTE: the item's flag data itself still reaches every client until the secret store lands (ADR 0010).
  */
-export function buildItemView({ rules, isGM, stats = null, actorLevel = null, targetLabel = (t) => t.key, showRanges = true }) {
+export function buildItemView({ rules, isGM, stats = null, actorLevel = null, targetLabel = (t) => t.key, defaults = undefined, gmTags = true, showRanges = undefined }) {
   const rarity = resolveRarity(rules.rarity);
-  const display = displayOf(rules);
+  const display = displayOf(rules, defaults, { gmTags });
+  // Dice ranges: the line's own choice, else the world default (ADR 0015). An explicit showRanges still wins (tests, previews).
+  showRanges = showRanges ?? display.ranges;
   const lines = [];
 
   for (const inc of rules.increases) {
-    const line = entryLine(inc, isGM, display, {
+    const line = entryLine(inc, isGM, display, defaults, {
       kind: "stat",
       value: formatIncrease(inc),
       text: targetLabel(inc.target),
@@ -24,7 +26,7 @@ export function buildItemView({ rules, isGM, stats = null, actorLevel = null, ta
     if (line) lines.push(line);
   }
   for (const effect of rules.effects) {
-    const line = entryLine(effect, isGM, display, { kind: "star", value: "", text: effect.text, autoCondition: null });
+    const line = entryLine(effect, isGM, display, defaults, { kind: "star", value: "", text: effect.text, autoCondition: null });
     if (line) lines.push(line);
   }
 
@@ -55,7 +57,8 @@ export function buildItemView({ rules, isGM, stats = null, actorLevel = null, ta
       weight: display.weight,
       weightUnit: display.weightUnit,
       tint: display.tint,
-      rollNote: display.rollNote
+      rollNote: display.rollNote,
+      framedArt: display.framedArt
     },
     uses: rules.uses ? { max: rules.uses.max } : null
   };
@@ -80,8 +83,8 @@ function conditionOf(choice, autoCondition) {
   return { kind: "custom", text: choice };
 }
 
-function entryLine(entry, isGM, display, base) {
-  const show = lineDisplayOf(entry);
+function entryLine(entry, isGM, display, defaults, base) {
+  const show = lineDisplayOf(entry, defaults);
   const condition = conditionOf(show.condition, base.autoCondition);
   const visible = { kind: base.kind, value: base.value, text: base.text, condition };
   const tag = (name) => (display.gmTags ? name : null);

@@ -3,14 +3,15 @@ import { readFileSync } from "node:fs";
 import { prepareItemSheetContext } from "../src/ui/sheets/item-sheet-context.mjs";
 import { SAMPLES, sampleRules } from "../src/services/dev-samples.mjs";
 import { validateItemRules } from "../src/core/items/rules.mjs";
+import { defaultItemDisplay } from "../src/core/items/display-defaults.mjs";
 
 const en = JSON.parse(readFileSync(new URL("../lang/en.json", import.meta.url), "utf8"));
 const localize = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
 const format = (key, data) => localize(key).replace(/\{(\w+)\}/g, (_, k) => data[k]);
 const gauntlet = () => sampleRules(SAMPLES[4]);
-const ctx = (rules, { isGM = false, level = 9 } = {}) => prepareItemSheetContext({
+const ctx = (rules, { isGM = false, level = 9, defaults = undefined, gmTags = true } = {}) => prepareItemSheetContext({
   item: { name: "G", img: "x", typeName: "Loot", weight: 1.5, flagRules: rules, actor: { abilities: { dex: { value: 16, mod: 3 } }, level } },
-  isGM, framedArt: false, localize, format, targetLabel: (t) => t.key
+  isGM, defaults, gmTags, framedArt: false, localize, format, targetLabel: (t) => t.key
 });
 const withDisplay = (display) => ({ ...gauntlet(), display });
 const withLine = (index, show) => {
@@ -32,7 +33,9 @@ describe("per-item display options (R60)", () => {
     expect(ctx(withDisplay({ rarityInSubtitle: false })).kindText).toBe("Gauntlet");
     expect(ctx(withDisplay({ flavor: false })).flavor).toBe("");
     expect(ctx(withDisplay({ weight: false })).meta).toBe("Gauntlet");
-    expect(ctx(withDisplay({ weightUnit: "kg" })).meta).toBe("Gauntlet · 1.5 kg");
+    // Weight unit is world-only now (ADR 0015): an item's own weightUnit is ignored, the world's is used.
+    expect(ctx(withDisplay({ weightUnit: "kg" })).meta).toBe("Gauntlet · 1.5 lb");
+    expect(ctx(gauntlet(), { defaults: { ...defaultItemDisplay(), weightUnit: "kg" } }).meta).toBe("Gauntlet · 1.5 kg");
     expect(ctx(withDisplay({ tint: "strong" })).tintClass).toBe("bxf-card--tint-strong");
   });
 
@@ -58,8 +61,8 @@ describe("per-item display options (R60)", () => {
     expect(validateItemRules({ ...gauntlet(), display: { mainDice: "missing" } })).toContain("display.mainDice: first, none, or one of this item's dice");
   });
 
-  it("GM tags can be turned off per item", () => {
-    expect(ctx(withDisplay({ gmTags: false }), { isGM: true }).lines.every((l) => !l.tagText || l.kind === "lock")).toBe(true);
+  it("GM tags are each GM's own choice (client setting, ADR 0015)", () => {
+    expect(ctx(gauntlet(), { isGM: true, gmTags: false }).lines.every((l) => !l.tagText || l.kind === "lock")).toBe(true);
   });
 
   it("rejects unknown options and bad values", () => {

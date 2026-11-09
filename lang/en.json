@@ -151,6 +151,10 @@
       "NoticeSeconds": {
         "Name": "How long Buxa notices stay (seconds)",
         "Hint": "Pickups float over the token that got them and warnings appear next to the pointer for this long. Errors stay until clicked."
+      },
+      "GmTags": {
+        "Name": "GM tags on item sheets",
+        "Hint": "Show “Locked”, “Hidden” and “GM only” tags on lines when you are the GM. Your own choice; other GMs keep theirs."
       }
     },
     "SafeMode": {
@@ -441,7 +445,8 @@
         "flavor": "The italic line at the bottom",
         "weight": "In the footer",
         "actorLevel": "\"Requires Level 14 · you are 9\"",
-        "gmTags": "HIDDEN / LOCKED / GM ONLY tags on your view of the sheet"
+        "gmTags": "HIDDEN / LOCKED / GM ONLY tags on your view of the sheet",
+        "framedArt": "A framed square instead of free art with a glow."
       },
       "ShortMode": {
         "flat": "Flat",
@@ -501,7 +506,13 @@
         "Hint": "Copies of this item merge into one stack.",
         "Max": "Max per stack",
         "Note": "Items with storage never stack. Stack identity is created for you; copies made from this item share it."
-      }
+      },
+      "WorldDefault": "World default ({value})",
+      "LineDefault": "Default ({value})",
+      "On": "On",
+      "Off": "Off",
+      "FramedArt": "Frame the image",
+      "WeightUnitWorld": "Weight is shown in {unit} — the unit is set for the whole world in Item display defaults."
     },
     "Roll": {
       "Roll": "Roll",
@@ -766,6 +777,50 @@
         "Name": "Turn the item you are dragging",
         "Hint": "While dragging an item in a Complex inventory: turn it 90°. Shift + mouse wheel also turns it. When nothing is being dragged the key does its usual job."
       }
+    },
+    "IDS": {
+      "Title": "Item display defaults",
+      "MenuName": "Item display defaults",
+      "MenuLabel": "Open item display defaults",
+      "MenuHint": "How every item looks unless that item says otherwise: subtitle, flavor, weight, tint, dice line, ranges, bonus lines, new items, units.",
+      "World": "World",
+      "Section": {
+        "item": "Item sheet",
+        "line": "Bonus & effect lines",
+        "newItem": "New items",
+        "units": "Units"
+      },
+      "ItemHint": "What every item shows unless that item says otherwise. The gold note says how many items have their own choice.",
+      "LineHint": "How bonus and ★ lines look while they are not revealed, unless a line says otherwise.",
+      "NewItemHint": "Where a new item starts when you configure it for the first time.",
+      "RestyleNote": "Changing a default restyles every item that has no choice of its own. Nothing on the items is rewritten.",
+      "DifferItems": "{n} items differ",
+      "DifferLines": "{n} lines differ",
+      "TintHint": "How strongly the sheet takes the rarity colour.",
+      "MainDiceHint": "Which dice entry is the big line under the title.",
+      "RollNoteHint": "“Rolled with advantage” under a dice line.",
+      "Ranges": "Dice ranges",
+      "RangesHint": "“[5–15]” after a dice line. On by default (the legacy module had it off).",
+      "LockedHint": "Locked lines: show the value, or “?” for players.",
+      "HiddenHint": "Hidden lines: a placeholder, or nothing at all.",
+      "PlaceholderHint": "Text shown for a hidden line. Empty: “Unknown property”.",
+      "ConditionHint": "The “while carried” style note after a line.",
+      "NewRarity": "Rarity",
+      "NewDescription": "Description",
+      "NewDescriptionHint": "Off, one text, or pieces (pieces arrive with the description builder).",
+      "DescMode": {
+        "off": "Off",
+        "standard": "Standard",
+        "modular": "Modular"
+      },
+      "NewStack": "Stack size",
+      "NewStackHint": "The max per stack when an item is made stackable (1–999,999).",
+      "WeightUnit": "Weight unit",
+      "WeightUnitHint": "Used on every item sheet and tooltip in this world.",
+      "GmTagsNote": "GM tags on item sheets are each GM's own choice: Configure Settings → Buxa Framework → GM tags on item sheets.",
+      "Saved": "Item display defaults saved.",
+      "DifferItemsOne": "1 item differs",
+      "DifferLinesOne": "1 line differs"
     }
   }
 }

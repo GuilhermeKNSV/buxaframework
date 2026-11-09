@@ -1,4 +1,5 @@
 import { RARITIES } from "../rarity.mjs";
+import { resolveItemDisplay, resolveLineDisplay } from "./display-defaults.mjs";
 import { isPlainObject } from "../deep.mjs";
 import { validateShape } from "../inventory/geometry.mjs";
 
@@ -19,8 +20,9 @@ export const INCREASE_MODES = Object.freeze(["flat", "percent"]);
 export const RANGE_DISPLAY = Object.freeze(["default", "show", "hide"]);
 
 /**
- * Per-item display options (owner: options live on the item, not in world settings).
- * Every field is optional; a missing field means the default below.
+ * Per-item display overrides (ADR 0015). Every field is optional; a missing field means the world default
+ * (display-defaults.mjs). weightUnit and gmTags are still accepted on old items but no longer used there
+ * (weight unit is world-only, GM tags a client choice).
  */
 export const DISPLAY_DEFAULTS = Object.freeze({
   rarityInSubtitle: true,
@@ -31,6 +33,7 @@ export const DISPLAY_DEFAULTS = Object.freeze({
   tint: "normal",
   mainDice: "first",
   rollNote: "full",
+  framedArt: false,
   gmTags: true
 });
 export const DISPLAY_CHOICES = Object.freeze({
@@ -42,8 +45,10 @@ export const DISPLAY_CHOICES = Object.freeze({
 export const LINE_DEFAULTS = Object.freeze({ lockedValue: "show", hiddenStyle: "placeholder", placeholder: "", condition: "auto" });
 export const LINE_CHOICES = Object.freeze({ lockedValue: ["show", "mask"], hiddenStyle: ["placeholder", "invisible"] });
 
-export const displayOf = (rules) => ({ ...DISPLAY_DEFAULTS, ...(rules.display ?? {}) });
-export const lineDisplayOf = (entry) => ({ ...LINE_DEFAULTS, ...(entry.show ?? {}) });
+/** Resolved item display: built-in ← world defaults ← this item's overrides (ADR 0015). */
+export const displayOf = (rules, world, client) => resolveItemDisplay(rules.display, world, client);
+/** Resolved line display: built-in ← world defaults ← this line's overrides. */
+export const lineDisplayOf = (entry, world) => resolveLineDisplay(entry.show, world);
 
 export function defaultItemRules() {
   return {

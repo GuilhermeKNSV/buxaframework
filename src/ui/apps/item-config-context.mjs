@@ -2,10 +2,10 @@ import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
 import { formatIncrease } from "../../core/items/increases.mjs";
 import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mjs";
 import { buildShapeView } from "./shape-context.mjs";
+import { itemDisplayChoices, lineDisplayChoices } from "./display-choices.mjs";
 import { prepareItemSheetContext } from "../sheets/item-sheet-context.mjs";
 import {
-  DISCOVERY, ROLL_MODES, MODIFIER_KINDS, ACTIVATIONS, INCREASE_MODES, RANGE_DISPLAY,
-  DISPLAY_CHOICES, displayOf, lineDisplayOf
+  DISCOVERY, ROLL_MODES, MODIFIER_KINDS, ACTIVATIONS, INCREASE_MODES, RANGE_DISPLAY
 } from "../../core/items/rules.mjs";
 
 /**
@@ -18,24 +18,20 @@ import {
  * @param {{key:string,label:string}[]} a.attributes  attribute choices (dnd5e abilities)
  * @param {Record<string,string>} a.errors  path → message
  */
-export function prepareItemConfigContext({ draft, name, attributes, errors = {}, dirty = false, localize }) {
+export function prepareItemConfigContext({ draft, name, attributes, errors = {}, dirty = false, localize, format = null, defaults = undefined }) {
   const L = localize;
+  const F = format ?? ((k, d) => L(k).replace(/\{(\w+)\}/g, (_, x) => d[x]));
   const opts = (values, prefix, current) => values.map((v) => ({ value: v, label: L(`${prefix}.${v}`), selected: v === current }));
   const attrOpts = (current) => attributes.map((a) => ({ value: a.key, label: a.label, selected: a.key === current }));
   const err = (path) => errors[path] ?? "";
-  const display = displayOf(draft);
+  // "World default (X)" is the first choice of every display option (ADR 0015).
+  const displayChoices = itemDisplayChoices({ draft, world: defaults, localize: L, format: F });
 
   const lineOptions = (entry, path) => {
-    const show = lineDisplayOf(entry);
-    const conditionMode = show.condition === "auto" || show.condition === "hide" ? show.condition : "custom";
+    const choices = lineDisplayChoices({ entry, world: defaults, localize: L, format: F });
     return {
       discovery: opts(DISCOVERY, "BUXA.Config.Discovery", entry.discovery),
-      lockedValue: opts(["show", "mask"], "BUXA.Config.LockedValue", show.lockedValue),
-      hiddenStyle: opts(["placeholder", "invisible"], "BUXA.Config.HiddenStyle", show.hiddenStyle),
-      placeholder: show.placeholder,
-      conditionMode: opts(["auto", "hide", "custom"], "BUXA.Config.Condition", conditionMode),
-      conditionText: conditionMode === "custom" ? show.condition : "",
-      isCustomCondition: conditionMode === "custom",
+      ...choices,
       showLocked: entry.discovery === "locked",
       showHidden: entry.discovery === "hidden",
       path
@@ -77,12 +73,6 @@ export function prepareItemConfigContext({ draft, name, attributes, errors = {},
     return { id: e.id, path: p, text: e.text, line: lineOptions(e, p), err: { text: err(`${p}.text`) } };
   });
 
-  const mainDice = [
-    { value: "first", label: L("BUXA.Config.MainDice.first"), selected: display.mainDice === "first" },
-    { value: "none", label: L("BUXA.Config.MainDice.none"), selected: display.mainDice === "none" },
-    ...draft.dice.map((d) => ({ value: d.id, label: d.label || d.name || d.id, selected: display.mainDice === d.id }))
-  ];
-
   const errorCount = Object.keys(errors).length;
   const status = errorCount ? "errors" : dirty ? "dirty" : "clean";
   const selectedLabel = (list) => list.find((o) => o.selected)?.label ?? "";
@@ -102,17 +92,7 @@ export function prepareItemConfigContext({ draft, name, attributes, errors = {},
     dice,
     bonuses,
     effects,
-    display: {
-      rarityInSubtitle: display.rarityInSubtitle,
-      flavor: display.flavor,
-      weight: display.weight,
-      actorLevelOnRequirement: display.actorLevelOnRequirement,
-      gmTags: display.gmTags,
-      weightUnit: opts(DISPLAY_CHOICES.weightUnit, "BUXA.Config.WeightUnit", display.weightUnit),
-      tint: opts(DISPLAY_CHOICES.tint, "BUXA.Config.Tint", display.tint),
-      rollNote: opts(DISPLAY_CHOICES.rollNote, "BUXA.Config.RollNote", display.rollNote),
-      mainDice
-    },
+    display: displayChoices,
     err: { typeLabel: err("typeLabel"), flavor: err("flavor"), requirement: err("requirement.level"), name: err("name") },
     groupErrors: {
       overview: ["typeLabel", "flavor", "requirement.level", "rarity", "name"].some((k) => errors[k]),
@@ -150,7 +130,7 @@ export function prepareItemConfigView({ img, transformChoices = [], ...args }) {
     if (Number.isInteger(src.bonus) && src.bonus !== 0) parts.push(`${src.bonus > 0 ? "+" : "−"} ${Math.abs(src.bonus)}`);
     const roll = sel(d.rollMode).value;
     const summary = [parts.join(" "), roll === "normal" ? "" : L(`BUXA.Config.Summary.${roll}`)].filter(Boolean).join(" · ");
-    const isMain = (draft.display?.mainDice ?? "first") === src.id || ((draft.display?.mainDice ?? "first") === "first" && i === 0);
+    const isMain = (draft.display?.mainDice ?? args.defaults?.item?.mainDice ?? "first") === src.id || ((draft.display?.mainDice ?? args.defaults?.item?.mainDice ?? "first") === "first" && i === 0);
     return { ...d, summary, isMain, title: src.label || L("BUXA.Config.Untitled") };
   });
 
@@ -233,13 +213,15 @@ export function prepareItemConfigView({ img, transformChoices = [], ...args }) {
  * Shows the draft when it is valid, otherwise the last valid version with `stale: true`.
  * `viewer` is "player" or "gm" so the GM can check exactly what players will see.
  */
-export function previewSheetContext({ draft, lastValid, name, item, viewer, framedArt, showRanges, localize, format, targetLabel }) {
+export function previewSheetContext({ draft, lastValid, name, item, viewer, defaults, gmTags = true, framedArt, showRanges, localize, format, targetLabel }) {
   const candidate = { ...draft, schemaVersion: ITEM_RULES_VERSION };
   const valid = validateItemRules(candidate).length === 0;
   const rules = valid ? candidate : lastValid ? { ...lastValid, schemaVersion: ITEM_RULES_VERSION } : null;
   const sheet = prepareItemSheetContext({
     item: { ...item, name, flagRules: rules ?? undefined, owned: true },
     isGM: viewer === "gm",
+    defaults,
+    gmTags,
     framedArt,
     showRanges,
     localize,

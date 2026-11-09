@@ -1,0 +1,176 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
+<body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-progression-settings bxf-item-display-settings themed theme-dark" style="position:relative;width:900px;height:700px;display:flex;flex-direction:column">
+<header class="window-header"><h1 class="window-title">Item display defaults</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
+<section class="window-content"><div class="bxf-pset bxf-ids">
+  <aside class="bxf-pset__side">
+    <span class="bxf-pset__cap">World</span>
+    <nav class="bxf-pset__nav" data-bxf-tab-group="ids" role="tablist" aria-orientation="vertical">
+      <button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="item">Item sheet</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="line">Bonus &amp; effect lines</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="newItem">New items</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="units">Units</button>
+    </nav>
+  </aside>
+  <main class="bxf-pset__main">
+    
+
+    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ids" data-bxf-tab="item">
+      <div><h2>Item sheet</h2><p class="bxf-pset__hint">What every item shows unless that item says otherwise. The gold note says how many items have their own choice.</p></div>
+      <div class="bxf-card2">
+        <div class="bxf-trow">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">Rarity word in the subtitle</div><div class="bxf-config__desc">&quot;Epic Gauntlet&quot; instead of &quot;Gauntlet&quot;</div></div>
+          
+          <label class="bxf-switch"><input type="checkbox" data-path="item.rarityInSubtitle" data-type="bool" checked aria-label="Rarity word in the subtitle"><span></span></label>
+          
+        </div>
+        <div class="bxf-trow">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">Flavor quote</div><div class="bxf-config__desc">The italic line at the bottom</div></div>
+          <span class="bxf-ids__differ">2 item(s) differ</span>
+          <label class="bxf-switch"><input type="checkbox" data-path="item.flavor" data-type="bool" checked aria-label="Flavor quote"><span></span></label>
+          
+        </div>
+        <div class="bxf-trow">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">Weight</div><div class="bxf-config__desc">In the footer</div></div>
+          
+          <label class="bxf-switch"><input type="checkbox" data-path="item.weight" data-type="bool" checked aria-label="Weight"><span></span></label>
+          
+        </div>
+        <div class="bxf-trow">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">Actor level when a requirement is not met</div><div class="bxf-config__desc">&quot;Requires Level 14 · you are 9&quot;</div></div>
+          
+          <label class="bxf-switch"><input type="checkbox" data-path="item.actorLevelOnRequirement" data-type="bool" checked aria-label="Actor level when a requirement is not met"><span></span></label>
+          
+        </div>
+        <div class="bxf-trow">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">Rarity tint</div><div class="bxf-config__desc">How strongly the sheet takes the rarity colour.</div></div>
+          <span class="bxf-ids__differ">1 item(s) differ</span>
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-ids-path="item.tint" data-ids-value="subtle">Subtle</button><button type="button" class="bxf-seg__opt is-on" data-ids-path="item.tint" data-ids-value="normal">Normal</button><button type="button" class="bxf-seg__opt" data-ids-path="item.tint" data-ids-value="strong">Strong</button></div>
+        </div>
+        <div class="bxf-trow">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">Main dice line</div><div class="bxf-config__desc">Which dice entry is the big line under the title.</div></div>
+          
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-ids-path="item.mainDice" data-ids-value="first">First dice</button><button type="button" class="bxf-seg__opt" data-ids-path="item.mainDice" data-ids-value="none">None</button></div>
+        </div>
+        <div class="bxf-trow">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">Roll mode note</div><div class="bxf-config__desc">“Rolled with advantage” under a dice line.</div></div>
+          
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-ids-path="item.rollNote" data-ids-value="full">Full sentence</button><button type="button" class="bxf-seg__opt" data-ids-path="item.rollNote" data-ids-value="tag">Short tag</button><button type="button" class="bxf-seg__opt" data-ids-path="item.rollNote" data-ids-value="hide">Hidden</button></div>
+        </div>
+        <div class="bxf-trow">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">Dice ranges</div><div class="bxf-config__desc">“[5–15]” after a dice line. On by default (the legacy module had it off).</div></div>
+          <span class="bxf-ids__differ">4 line(s) differ</span>
+          <label class="bxf-switch"><input type="checkbox" data-path="item.ranges" data-type="bool" checked aria-label="Dice ranges"><span></span></label>
+          
+        </div>
+        <div class="bxf-trow">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">Frame the image</div><div class="bxf-config__desc">A framed square instead of free art with a glow.</div></div>
+          
+          <label class="bxf-switch"><input type="checkbox" data-path="item.framedArt" data-type="bool"  aria-label="Frame the image"><span></span></label>
+          
+        </div>
+      </div>
+      <p class="bxf-pset__hint">Changing a default restyles every item that has no choice of its own. Nothing on the items is rewritten.</p>
+    </section>
+
+    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ids" data-bxf-tab="line">
+      <div><h2>Bonus &amp; effect lines</h2><p class="bxf-pset__hint">How bonus and ★ lines look while they are not revealed, unless a line says otherwise.</p></div>
+      <div class="bxf-card2">
+        <div class="bxf-trow">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">Locked value</div><div class="bxf-config__desc">Locked lines: show the value, or “?” for players.</div></div>
+          <span class="bxf-ids__differ">3 line(s) differ</span>
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-ids-path="line.lockedValue" data-ids-value="show">Show value</button><button type="button" class="bxf-seg__opt" data-ids-path="line.lockedValue" data-ids-value="mask">Mask as ?</button></div>
+        </div>
+        <div class="bxf-trow">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">Hidden shows</div><div class="bxf-config__desc">Hidden lines: a placeholder, or nothing at all.</div></div>
+          
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-ids-path="line.hiddenStyle" data-ids-value="placeholder">Placeholder</button><button type="button" class="bxf-seg__opt" data-ids-path="line.hiddenStyle" data-ids-value="invisible">Nothing</button></div>
+        </div>
+        <div class="bxf-trow">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">Placeholder text</div><div class="bxf-config__desc">Text shown for a hidden line. Empty: “Unknown property”.</div></div>
+          
+          <input type="text" maxlength="80" class="bxf-ids__text" data-path="line.placeholder" value="" placeholder="Unknown property" aria-label="Placeholder text">
+        </div>
+        <div class="bxf-trow">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">Condition text</div><div class="bxf-config__desc">The “while carried” style note after a line.</div></div>
+          
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-ids-path="line.conditionMode" data-ids-value="auto">Automatic</button><button type="button" class="bxf-seg__opt" data-ids-path="line.conditionMode" data-ids-value="hide">Hidden</button><button type="button" class="bxf-seg__opt is-on" data-ids-path="line.conditionMode" data-ids-value="custom">Custom</button></div>
+          <input type="text" maxlength="120" class="bxf-ids__text" data-path="line.condition" value="only while attuned to the storm" aria-label="Custom text">
+        </div>
+      </div>
+    </section>
+
+    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ids" data-bxf-tab="newItem">
+      <div><h2>New items</h2><p class="bxf-pset__hint">Where a new item starts when you configure it for the first time.</p></div>
+      <div class="bxf-card2">
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Rarity</div></div>
+          <select data-path="newItem.rarity" aria-label="Rarity"><option value="junk" >Junk</option><option value="common" selected>Common</option><option value="uncommon" >Uncommon</option><option value="rare" >Rare</option><option value="epic" >Epic</option><option value="legendary" >Legendary</option><option value="mythical" >Mythical</option><option value="relic" >Relic</option><option value="masterwork" >Masterwork</option><option value="secret" >Secret</option><option value="divine" >Divine</option><option value="special" >Special</option></select></div>
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Description</div><div class="bxf-config__desc">Off, one text, or pieces (pieces arrive with the description builder).</div></div>
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-ids-path="newItem.descriptionMode" data-ids-value="off">Off</button><button type="button" class="bxf-seg__opt is-on" data-ids-path="newItem.descriptionMode" data-ids-value="standard">Standard</button><button type="button" class="bxf-seg__opt" data-ids-path="newItem.descriptionMode" data-ids-value="modular">Modular</button></div></div>
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Stack size</div><div class="bxf-config__desc">The max per stack when an item is made stackable (1–999,999).</div></div>
+          <input type="number" min="1" max="999999" class="bxf-ids__num" data-path="newItem.stackSize" data-type="int" value="99" aria-label="Stack size"></div>
+      </div>
+    </section>
+
+    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ids" data-bxf-tab="units">
+      <div><h2>Units</h2></div>
+      <div class="bxf-card2">
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Weight unit</div><div class="bxf-config__desc">Used on every item sheet and tooltip in this world.</div></div>
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-ids-path="weightUnit" data-ids-value="lb">lb</button><button type="button" class="bxf-seg__opt" data-ids-path="weightUnit" data-ids-value="kg">kg</button></div></div>
+      </div>
+      <p class="bxf-pset__hint">GM tags on item sheets are each GM&#x27;s own choice: Configure Settings → Buxa Framework → GM tags on item sheets.</p>
+    </section>
+
+    <footer class="bxf-pset__foot">
+      <span class="bxf-pset__dirty">● Unsaved changes</span>
+      <button type="button" class="bxf-btn" data-action="discard">Cancel</button>
+      <button type="button" class="bxf-btn bxf-btn--primary" data-action="save">Save</button>
+    </footer>
+  </main>
+</div>
+</section></div>
+<script>/**
+ * Remembers the active tab per window key and group for the session, so a re-render or a
+ * reopen never drops the user back to the first tab (legacy "flash back to Basic").
+ */
+function createTabMemory() {
+  const memory = new Map();
+  return {
+    get: (key, group, fallback) => memory.get(key)?.[group] ?? fallback,
+    set(key, group, tab) {
+      memory.set(key, { ...(memory.get(key) ?? {}), [group]: tab });
+    }
+  };
+}
+
+/**
+ * Marks the remembered tab active inside `root`. Markup contract:
+ *   <nav class="bxf-tabs" data-bxf-tab-group="main">
+ *     <button class="bxf-tab" data-bxf-tab="basic">…</button>
+ *   <section class="bxf-tab-panel" data-bxf-tab-group="main" data-bxf-tab="basic">…</section>
+ * The first tab of a group is the default.
+ */
+function applyTabs(root, memory, key) {
+  for (const nav of root.querySelectorAll("nav[data-bxf-tab-group]")) {
+    const group = nav.dataset.bxfTabGroup;
+    const tabs = [...nav.querySelectorAll("[data-bxf-tab]")];
+    if (!tabs.length) continue;
+    const ids = tabs.map((t) => t.dataset.bxfTab);
+    let active = memory.get(key, group, ids[0]);
+    if (!ids.includes(active)) active = ids[0];
+    for (const el of root.querySelectorAll(`[data-bxf-tab-group="${group}"] [data-bxf-tab], [data-bxf-tab-group="${group}"][data-bxf-tab]`)) {
+      const on = el.dataset.bxfTab === active;
+      el.classList.toggle("is-active", on);
+      if (el.matches("[role=tab]")) el.setAttribute("aria-selected", String(on));
+    }
+  }
+}
+
+/** Delegated click handler: finds the tab with closest(), so clicks on inner spans work. */
+function handleTabClick(event, root, memory, key) {
+  const tab = event.target.closest?.("nav[data-bxf-tab-group] [data-bxf-tab]");
+  if (!tab || !root.contains(tab)) return false;
+  const group = tab.closest("nav[data-bxf-tab-group]").dataset.bxfTabGroup;
+  memory.set(key, group, tab.dataset.bxfTab);
+  applyTabs(root, memory, key);
+  return true;
+}
+const m=createTabMemory();const r=document.querySelector('.application');applyTabs(r,m,'k');window.selectTab=(t)=>{m.set('k','ids',t);applyTabs(r,m,'k');};</script></body></html>

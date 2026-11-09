@@ -1,0 +1,47 @@
+import { ITEM_CHOICES, LINE_CHOICES, DESCRIPTION_MODES, WEIGHT_UNITS } from "../../core/items/display-defaults.mjs";
+import { RARITIES } from "../../core/rarity.mjs";
+
+export const DISPLAY_SECTIONS = Object.freeze(["item", "line", "newItem", "units"]);
+
+/**
+ * "Item display defaults" window (ADR 0015; items R87-R88, R95; design m2d/WorldDefaults). Pure.
+ * draft: the world setting being edited; counts: overrideCounts() of every item in the world.
+ */
+export function prepareItemDisplayView({ draft, counts = {}, errors = [], dirty = false, localize: L, format: F }) {
+  const differ = (key, unit = "Items") => (counts[key] ? F(`BUXA.IDS.Differ${unit}${counts[key] === 1 ? "One" : ""}`, { n: counts[key] }) : "");
+  const seg = (path, values, current, prefix) => values.map((v) => ({ path, value: v, label: L(`${prefix}.${v}`), selected: v === current }));
+  const sw = (key, title, hint, unit) => ({ isSwitch: true, path: `item.${key}`, title: L(title), hint: hint ? L(hint) : "", on: draft.item[key] === true, differ: differ(`item.${key}`, unit) });
+  const choice = (key, title, hint, prefix) => ({ kind: "seg", title: L(title), hint: hint ? L(hint) : "", options: seg(`item.${key}`, ITEM_CHOICES[key], draft.item[key], prefix), differ: differ(`item.${key}`) });
+
+  return {
+    nav: DISPLAY_SECTIONS.map((id) => ({ id, label: L(`BUXA.IDS.Section.${id}`) })),
+    itemRows: [
+      sw("rarityInSubtitle", "BUXA.Config.RarityInSubtitle", "BUXA.Config.Explain.rarityInSubtitle"),
+      sw("flavor", "BUXA.Config.ShowFlavor", "BUXA.Config.Explain.flavor"),
+      sw("weight", "BUXA.Config.ShowWeight", "BUXA.Config.Explain.weight"),
+      sw("actorLevelOnRequirement", "BUXA.Config.ShowActorLevel", "BUXA.Config.Explain.actorLevel"),
+      choice("tint", "BUXA.Config.TintLabel", "BUXA.IDS.TintHint", "BUXA.Config.Tint"),
+      choice("mainDice", "BUXA.Config.MainDiceLabel", "BUXA.IDS.MainDiceHint", "BUXA.Config.MainDice"),
+      choice("rollNote", "BUXA.Config.RollNoteLabel", "BUXA.IDS.RollNoteHint", "BUXA.Config.RollNote"),
+      sw("ranges", "BUXA.IDS.Ranges", "BUXA.IDS.RangesHint", "Lines"),
+      sw("framedArt", "BUXA.Config.FramedArt", "BUXA.Config.Explain.framedArt")
+    ],
+    lineRows: [
+      { kind: "seg", title: L("BUXA.Config.LockedValueLabel"), hint: L("BUXA.IDS.LockedHint"), options: seg("line.lockedValue", LINE_CHOICES.lockedValue, draft.line.lockedValue, "BUXA.Config.LockedValue"), differ: differ("line.lockedValue", "Lines") },
+      { kind: "seg", title: L("BUXA.Config.HiddenStyleLabel"), hint: L("BUXA.IDS.HiddenHint"), options: seg("line.hiddenStyle", LINE_CHOICES.hiddenStyle, draft.line.hiddenStyle, "BUXA.Config.HiddenStyle"), differ: differ("line.hiddenStyle", "Lines") }
+    ],
+    placeholder: draft.line.placeholder,
+    placeholderDiffer: differ("line.placeholder", "Lines"),
+    conditionMode: seg("line.conditionMode", ["auto", "hide", "custom"], ["auto", "hide"].includes(draft.line.condition) ? draft.line.condition : "custom", "BUXA.Config.Condition"),
+    conditionCustom: !["auto", "hide"].includes(draft.line.condition),
+    conditionText: ["auto", "hide"].includes(draft.line.condition) ? "" : draft.line.condition,
+    conditionDiffer: differ("line.condition", "Lines"),
+    rarities: RARITIES.map((id) => ({ value: id, label: L(`BUXA.Rarity.${id}`), selected: id === draft.newItem.rarity })),
+    descriptionModes: seg("newItem.descriptionMode", DESCRIPTION_MODES, draft.newItem.descriptionMode, "BUXA.IDS.DescMode"),
+    stackSize: draft.newItem.stackSize,
+    weightUnits: seg("weightUnit", WEIGHT_UNITS, draft.weightUnit, "BUXA.Config.WeightUnit"),
+    errors,
+    errorCount: errors.length,
+    dirty
+  };
+}

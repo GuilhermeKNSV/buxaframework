@@ -11,7 +11,7 @@ import { chargeState } from "../../core/items/uses.mjs";
  * @param {object} a
  * @param {object} a.item  { name, img, typeName, weight, flagRules, actor: { abilities, level } | null }
  */
-export function prepareItemSheetContext({ item, isGM, framedArt, showRanges = true, localize, format, targetLabel }) {
+export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel }) {
   const read = readVersioned(item.flagRules, [ITEM_RULES_VERSION]);
   let rules = defaultItemRules();
   let warning = "";
@@ -22,7 +22,7 @@ export function prepareItemSheetContext({ item, isGM, framedArt, showRanges = tr
   }
 
   const stats = item.actor ? { attributes: item.actor.abilities ?? {}, proficiencies: {} } : null;
-  const view = buildItemView({ rules, isGM, stats, actorLevel: item.actor?.level ?? null, targetLabel, showRanges });
+  const view = buildItemView({ rules, isGM, stats, actorLevel: item.actor?.level ?? null, targetLabel, defaults, gmTags, showRanges });
   if (!view.rarityKnown && isGM) warning ||= localize("BUXA.Item.UnknownRarity");
 
   const rarityName = localize(`BUXA.Rarity.${view.rarity}`);
@@ -88,7 +88,7 @@ export function prepareItemSheetContext({ item, isGM, framedArt, showRanges = tr
     actions,
     name: item.name,
     img: item.img,
-    framedArt: Boolean(framedArt),
+    framedArt: Boolean(framedArt ?? view.display.framedArt),
     rarityColor: rarityColorVar(view.rarity),
     nameColor: `var(--bxf-rarity-${view.rarity}-name)`,
     kindText: (display.rarityInSubtitle ? `${rarityName} ${typeText}` : typeText).trim(),

@@ -2,7 +2,7 @@ import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { deepClone } from "../../core/deep.mjs";
 import { readVersioned } from "../../core/versioned.mjs";
-import { getPath, setPath, coerce, errorsByPath } from "../../core/forms.mjs";
+import { getPath, setPath, unsetPath, coerce, errorsByPath } from "../../core/forms.mjs";
 import { ITEM_RULES_VERSION, defaultItemRules, validateItemRules } from "../../core/items/rules.mjs";
 import { newDice, newIncrease, newEffect, removeEntry } from "../../core/items/rows.mjs";
 import { prepareItemConfigView, previewSheetContext } from "./item-config-context.mjs";
@@ -17,7 +17,7 @@ const drafts = new Map();
  * typing updates the draft only (no re-render), switching groups is pure DOM, and nothing is written
  * until Save, which validates first and goes through the write gateway.
  */
-export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
+export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, itemDisplay = null }) {
   const { HandlebarsApplicationMixin, ApplicationV2 } = api;
 
   return class BuxaItemConfig extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {
@@ -81,7 +81,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
 
     #resetDraft() {
       const read = readVersioned(this.item._source.flags?.[MODULE_ID]?.item, [ITEM_RULES_VERSION]);
-      this.draft = read.ok && validateItemRules(read.value).length === 0 ? deepClone(read.value) : defaultItemRules();
+      // A new item starts from the world's new-item defaults (ADR 0015, items R94).
+      this.draft = read.ok && validateItemRules(read.value).length === 0 ? deepClone(read.value) : { ...defaultItemRules(), rarity: itemDisplay?.()?.newItem?.rarity ?? "common" };
       delete this.draft.rev;
       this.draftName = this.item.name;
       this.lastValid = deepClone(this.draft);
@@ -105,6 +106,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
         ...context,
         previewHidden: this.previewHidden,
         ...prepareItemConfigView({
+          defaults: itemDisplay?.(),
+          format: (k, d) => env.game.i18n.format(k, d),
           img: this.item.img,
           transformChoices: (env.game.items?.contents ?? [])
             .filter((i) => i.type === this.item.type && i.uuid !== this.item.uuid)
@@ -136,7 +139,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
     /** Segmented buttons and − / + steppers are clicks, applied through the same edit path. */
     #onClick(event) {
       const seg = event.target.closest?.("[data-seg-path]");
-      if (seg && this.element.contains(seg)) return this.#apply(seg.dataset.segPath, seg.dataset.segValue, "text", true);
+      if (seg && this.element.contains(seg)) return this.#apply(seg.dataset.segPath, seg.dataset.segValue, seg.dataset.segType ?? "text", true);
       const step = event.target.closest?.("[data-step-path]");
       if (step && this.element.contains(step)) {
         const path = step.dataset.stepPath;
@@ -159,6 +162,13 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
 
     #apply(path, raw, type, isChoice) {
       let rerender = isChoice;
+      // "World default (X)" / "Default (X)": drop the item's or line's own value so it follows the world (ADR 0015).
+      if (raw === "__default") {
+        this.draft = unsetPath(this.draft, path.endsWith(".show.conditionMode") ? path.replace(/conditionMode$/, "condition") : path);
+        this.#remember();
+        this.render({ parts: ["body", "preview"] });
+        return;
+      }
       if (path === "name") this.draftName = String(raw);
       else if (path === "uses.on") {
         this.draft = { ...this.draft, uses: raw ? { max: 1, onExhaust: "disable", recharge: { button: true } } : null };
@@ -178,7 +188,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
       else if (path === "stack.on") {
         // The stack identity is generated once and kept; copies of this item share it (items R78).
         const key = this.draft.stack?.key ?? `stk${env.foundry.utils.randomID(12)}`;
-        this.draft = { ...this.draft, stack: raw ? { key, max: this.draft.stack?.max ?? 99 } : null };
+        this.draft = { ...this.draft, stack: raw ? { key, max: this.draft.stack?.max ?? itemDisplay?.()?.newItem?.stackSize ?? 99 } : null };
       }
       else if (path.endsWith(".show.conditionMode")) {
         const base = path.slice(0, -".conditionMode".length);
@@ -232,8 +242,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env }) {
           usageFlag: item._source.flags?.[MODULE_ID]?.usage,
           actor: actor ? { abilities: Object.fromEntries(Object.entries(actor.system.abilities ?? {}).map(([k, a]) => [k, { value: a.value, mod: a.mod }])), level: actor.system.details?.level ?? null } : null
         },
-        framedArt: game.settings.get(MODULE_ID, "frameItemImages"),
-        showRanges: game.settings.get(MODULE_ID, "showDiceRanges"),
+        defaults: itemDisplay?.(),
+        gmTags: game.settings.get(MODULE_ID, "gmTags") !== false,
         localize: (k) => game.i18n.localize(k),
         format: (k, d) => game.i18n.format(k, d),
         targetLabel: (t) => `${game.i18n.localize(CONFIG.DND5E?.abilities?.[t.key]?.label ?? t.key)}${t.field === "mod" ? ` ${game.i18n.localize("BUXA.Item.Field.mod")}` : ""}`

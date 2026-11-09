@@ -66,4 +66,12 @@
     .bxf .bxf-pset__row--res input[type="color"], .bxf .bxf-pset__row--attr .bxf-pset__muted, .bxf .bxf-pset__row--attr.is-head span:nth-child(4), .bxf .bxf-pset__row--prof .bxf-switch { display: none; }
     .bxf .bxf-pset__more { padding-left: 14px; }
   }
+  /* Item display defaults (ADR 0015; design m2d/WorldDefaults). */
+  .bxf .bxf-pset__cap { padding: 10px 10px 6px; font: 600 11px/1 var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bxf-ink-faint); }
+  .bxf .bxf-ids .bxf-pset__hint { padding: 6px 0 0; }
+  .bxf .bxf-ids__differ { flex: none; font: 600 11px/1.2 var(--bxf-font-sans); color: var(--bxf-accent); white-space: nowrap; }
+  .bxf .window-content .bxf-ids__text { width: 220px; flex: none; }
+  .bxf .window-content .bxf-ids__num { width: 110px; flex: none; }
+  .bxf .bxf-ids .bxf-trow { flex-wrap: wrap; }
+  .bxf .bxf-ids .bxf-trow__text { flex: 1 1 220px; min-width: 0; }
 }

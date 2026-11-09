@@ -4,6 +4,7 @@
  * Labels are i18n keys. Domain configs (progression, inventory, …) are added by their milestones.
  */
 import { LOOT_RULES_VERSION, defaultLootRules, normalizeLootRules } from "../core/loot/records.mjs";
+import { ITEM_DISPLAY_VERSION, defaultItemDisplay, normalizeItemDisplay } from "../core/items/display-defaults.mjs";
 import { INVENTORY_CONFIG_VERSION, defaultInventoryConfig, normalizeInventoryConfig } from "../core/inventory/board.mjs";
 import { PROGRESSION_CONFIG_VERSION, defaultProgressionConfig, normalizeProgressionConfig } from "../core/progression/config.mjs";
 
@@ -18,9 +19,10 @@ export const SETTING_DEFINITIONS = {
     name: "BUXA.Settings.Debug.Name",
     hint: "BUXA.Settings.Debug.Hint"
   },
+  // M2 switches, folded into "itemDisplay" (ADR 0015). Kept registered (hidden) so older worlds can be read once.
   frameItemImages: {
     scope: "world",
-    config: true,
+    config: false,
     type: Boolean,
     default: false,
     name: "BUXA.Settings.FrameItemImages.Name",
@@ -45,7 +47,7 @@ export const SETTING_DEFINITIONS = {
   },
   showDiceRanges: {
     scope: "world",
-    config: true,
+    config: false,
     type: Boolean,
     default: true,
     name: "BUXA.Settings.ShowDiceRanges.Name",
@@ -58,6 +60,22 @@ export const SETTING_DEFINITIONS = {
     versions: [PROGRESSION_CONFIG_VERSION],
     default: defaultProgressionConfig,
     normalize: normalizeProgressionConfig
+  },
+  itemDisplay: {
+    scope: "world",
+    config: false,
+    type: Object,
+    versions: [ITEM_DISPLAY_VERSION],
+    default: defaultItemDisplay,
+    normalize: normalizeItemDisplay
+  },
+  gmTags: {
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true,
+    name: "BUXA.Settings.GmTags.Name",
+    hint: "BUXA.Settings.GmTags.Hint"
   },
   inventory: {
     scope: "world",

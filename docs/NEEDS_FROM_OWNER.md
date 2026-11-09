@@ -93,3 +93,12 @@
 - Dev tooling installed (vitest, fast-check, eslint, prettier, playwright, happy-dom, handlebars).
 - `v2` world created; legacy module moved to `D:\Foundrydata\Data\buxaframework`; dev junction + hot reload set up.
 - M0 and M1 verified by owner. Component kit v1 and M2 designs approved.
+
+## M2d-1 — Item display defaults (check in Foundry)
+- [ ] Game Settings → Buxa Framework → **Open item display defaults** (GM). Four sections: Item sheet, Bonus & effect lines, New items, Units. Turn **Flavor quote** off and Save: every item without its own choice loses its flavor line at once (open item sheets redraw).
+- [ ] Configure an item → **Visuals**: each option's first choice is **World default (…)**, showing the world value. Pick On/Off to give the item its own choice; pick World default again to follow the world. The gold note in the defaults window counts items with their own choice.
+- [ ] Access group: Locked value / Hidden style / Condition each start with **Default (…)**.
+- [ ] Units → **kg**: every sheet shows kg. The item config no longer has a lb/kg switch.
+- [ ] Configure Settings → **GM tags on item sheets** (your own choice; other GMs keep theirs).
+- [ ] If you had turned on "Frame item images" or off "Show dice ranges" before: those choices carried over into the new defaults (once).
+
