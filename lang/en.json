@@ -760,6 +760,12 @@
         "select-token": "Select a token first"
       },
       "ToWorld": "{item} moved to the Items sidebar."
+    },
+    "Keys": {
+      "Rotate": {
+        "Name": "Turn the item you are dragging",
+        "Hint": "While dragging an item in a Complex inventory: turn it 90°. Shift + mouse wheel also turns it. When nothing is being dragged the key does its usual job."
+      }
     }
   }
 }

@@ -248,7 +248,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
   function start() {
     const H = env.Hooks;
     H.on("canvasReady", () => { sprites.clear(); layer = null; sync(false); });
-    H.on("canvasTearDown", () => { sprites.clear(); hideOverlay(); layer = null; });
+    H.on("canvasTearDown", () => { sprites.clear(); hideOverlay(); hideDropRange(); layer = null; });
     H.on("updateScene", (scene, changes) => {
       if (scene.id === env.canvas?.scene?.id && changes.flags?.[MODULE_ID]?.loot !== undefined) sync(true);
     });
@@ -307,6 +307,42 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     if (env.canvas?.ready) sync(false);
   }
 
+  // ---- Drop range (scene-items R52) -------------------------------------------------------------
+  let rangeRing = null;
+
+  /**
+   * While a player drags an item from their sheet over the map: a ring around their token with the drop range
+   * (world setting), green when the pointer is inside it, red outside. Drawn on the canvas, so it follows zoom.
+   * Nothing for the GM (never limited), when the range is off, when the outline is off, or with no token here.
+   */
+  function showDropRange(actor, { clientX, clientY }) {
+    const r = getRules();
+    const c = env.canvas;
+    if (env.game.user.isGM || !r.dropRange?.enabled || r.dropRange.outline === false || !c?.ready || !actor) return hideDropRange();
+    const token = c.tokens.controlled.find((t) => t.actor === actor) ?? c.tokens.placeables.find((t) => t.actor === actor || t.actor?.id === actor.id);
+    if (!token) return hideDropRange();
+    const radius = (r.dropRange.distance / (c.scene.grid.distance || 1)) * c.scene.grid.size;
+    const p = c.canvasCoordinatesFromClient({ x: clientX, y: clientY });
+    const inside = Math.hypot(p.x - token.center.x, p.y - token.center.y) <= radius;
+    if (!rangeRing || rangeRing.destroyed) {
+      rangeRing = new (PIXI().Graphics)();
+      rangeRing.eventMode = "none";
+      c.interface.addChild(rangeRing);
+    }
+    const color = inside ? 0x55c86a : 0xe25c5c;
+    if (rangeRing.bxfKey !== `${token.id}:${radius}:${inside}`) {
+      rangeRing.bxfKey = `${token.id}:${radius}:${inside}`;
+      rangeRing.clear().beginFill(color, 0.07).lineStyle(4, color, 0.85).drawCircle(0, 0, radius).endFill();
+    }
+    rangeRing.position.set(token.center.x, token.center.y);
+    return undefined;
+  }
+
+  function hideDropRange() {
+    rangeRing?.destroy();
+    rangeRing = null;
+  }
+
   /** Drop handler for the sheet drag (inventory-tab "scene" target). */
   async function dropFromSheet(sheet, { id, clientX, clientY }) {
     const actor = sheet.actor;
@@ -345,5 +381,5 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
   }
 
   if (!logger) throw new Error("loot canvas needs a logger");
-  return { start, sync, dropFromSheet, quickDrop, askQuantity, showOverlay, hideOverlay };
+  return { start, sync, dropFromSheet, quickDrop, askQuantity, showOverlay, hideOverlay, showDropRange, hideDropRange };
 }

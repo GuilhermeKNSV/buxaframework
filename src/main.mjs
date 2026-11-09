@@ -1,5 +1,6 @@
 // Wiring only: hooks → registration → services. No logic here (ADR 0004).
 import { MODULE_ID } from "./data/module.mjs";
+import { rotateActiveDrag } from "./ui/base/item-drag.mjs";
 import { notices } from "./ui/base/notices.mjs";
 import { registerSheets } from "./services/registration.mjs";
 import { createRuntime } from "./services/runtime.mjs";
@@ -32,6 +33,15 @@ let progressionRef;
 let lootCanvas;
 
 Hooks.once("init", () => {
+  // Inventory R50: turning a dragged item is a keybinding the user can change. It only acts while an item is
+  // being dragged (and then wins over Foundry's own R ruler); otherwise R does what it always did.
+  game.keybindings.register("buxaframework", "rotateItem", {
+    name: "BUXA.Keys.Rotate.Name",
+    hint: "BUXA.Keys.Rotate.Hint",
+    editable: [{ key: "KeyR" }],
+    precedence: foundry.CONST.KEYBINDING_PRECEDENCE.PRIORITY,
+    onDown: () => rotateActiveDrag(1)
+  });
   runtime = createRuntime(globalThis, { notifyError: (m) => notices.error(m) });
   runtime.init();
   const BuxaAppMixin = createBuxaAppMixin({ lifecycle: runtime.lifecycle, events: runtime.events, tabMemory: createTabMemory() });
@@ -136,6 +146,8 @@ Hooks.once("init", () => {
     outside: {
       scene: (sheet, drop) => lootCanvas.dropFromSheet(sheet, drop),
       quickDrop: (sheet, drop) => lootCanvas.quickDrop(sheet, drop),
+      rangeShow: (sheet, drag) => lootCanvas.showDropRange(sheet.actor, drag),
+      rangeHide: () => lootCanvas.hideDropRange(),
       // Sheet item → Items sidebar (optionally onto a folder): becomes a world item (R52).
       directory: async (sheet, drop) => {
         const item = sheet.actor.items.get(drop.id);

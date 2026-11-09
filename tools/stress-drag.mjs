@@ -20,6 +20,8 @@ const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(roo
 <div class="bxf-inv__grid" data-bxf-grid data-mode="complex" data-cell="52" style="--cell:52px;position:relative;width:520px;height:312px">
 <div class="bxf-inv__foot" data-bxf-foot hidden></div><div id="tiles"></div></div></section></div>
 <script>${code}
+// Stands in for Foundry's keybinding system: the "rotateItem" keybinding (R) calls rotateActiveDrag.
+document.addEventListener("keydown", (e) => { if (e.key === "r" || e.key === "R") rotateActiveDrag(1); });
 const C = 52, COLS = 10, ROWS = 6;
 const model = {
   a: { shape: [[0,0],[1,0],[0,1],[1,1]], x: 0, y: 0, rot: 0, c: "#7a5" },
@@ -151,10 +153,15 @@ async function landsWhereShown(name) {
   await M.move(p.x - 40, p.y + 30, { steps: 3 });
   await page.keyboard.press("r");
   await M.move(p.x - 160, p.y + 60, { steps: 2 });
-  await page.keyboard.press("r");
+  // Shift + wheel is the other way to turn (R50).
+  const beforeWheel = await page.evaluate(() => window.shown);
+  await page.keyboard.down("Shift"); await M.wheel(0, 120); await page.keyboard.up("Shift");
+  await page.waitForTimeout(30);
+  const turned = (await page.evaluate(() => window.shown)) !== beforeWheel;
   await M.move(p.x - 210, p.y + 90, { steps: 1 });
   await M.up();
   await settled("turn while moving fast");
+  if (!turned) fail("shift+wheel", "the footprint did not turn"); else console.log("shift+wheel turns: ok");
   await landsWhereShown("turned item lands where shown");
 }
 // 4. Many random drags, some re-grabbed mid-animation, some turned, some released fast.

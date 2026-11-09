@@ -12,12 +12,25 @@ import { rotateCell, rotateShape, footprint } from "../../core/inventory/geometr
  * Every drag is its own object `d`; animations of a finished drag can never touch a newer one. While a drop
  * is animating, pointer moves no longer change the footprint, and pressing an item again cuts the old
  * animation short so the new drag starts at once from the item as it is now on the sheet.
+ * Turning: the "rotate" keybinding (R by default, Configure Controls) or Shift + wheel.
  * Reduced motion: no tilt, instant follow, short moves.
  *
  * o: { modelOf(id) → { shape, rot, x, y, slot, stackKey }, check(id, target) → { ok, reason }, onDrop({ id, target | mergeInto }),
- *      onDropOutside({ id, clientX, clientY, target }) → Promise<boolean>, onOpen(id), onMenu(id, el), explain(reason),
+ *      onDropOutside({ id, clientX, clientY, target }) → Promise<boolean>, onOutside?({ id, clientX, clientY, target }), onOutsideEnd?(),
+ *      onOpen(id), onMenu(id, el), explain(reason),
  *      canDrag(), scope }
  */
+/** The drag in progress on this client, if any: the "rotate" keybinding (main.mjs) turns it. */
+let rotateCurrent = null;
+
+/**
+ * Turn the item being dragged by 90° (inventory R50: a Foundry keybinding, R by default, changeable).
+ * Returns true when a drag consumed the key, so Foundry's own R (ruler) is left alone otherwise.
+ */
+export function rotateActiveDrag(dir = 1) {
+  return rotateCurrent ? rotateCurrent(dir) : false;
+}
+
 export function makeItemDrag(root, o) {
   const doc = root.ownerDocument ?? document;
   const reduced = () => globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
@@ -217,6 +230,7 @@ export function makeItemDrag(root, o) {
 
   /** End this drag (only this one) and tidy everything it touched. */
   function finish(d) {
+    if (d.outside) { d.outside = false; o.onOutsideEnd?.(); }
     cancelAnimationFrame(d.raf);
     for (const a of d.anims) a.cancel();
     d.ghost.remove();
@@ -309,6 +323,10 @@ export function makeItemDrag(root, o) {
       e.preventDefault();
       drag.ptr = { x: e.clientX, y: e.clientY };
       hover(drag);
+      // Outside the sheet (e.g. over the map): let the owner show things there, like the drop-range ring.
+      const under = doc.elementFromPoint(e.clientX, e.clientY);
+      if (under && !root.contains(under)) { drag.outside = true; o.onOutside?.({ id: drag.id, clientX: e.clientX, clientY: e.clientY, target: under }); }
+      else if (drag.outside) { drag.outside = false; o.onOutsideEnd?.(); }
     }
   });
   scope.listen(doc, "pointerup", (e) => {
@@ -318,18 +336,33 @@ export function makeItemDrag(root, o) {
   // The browser took the pointer away (alt-tab, touch cancel): put the item back.
   scope.listen(doc, "pointercancel", () => { press = null; if (drag && !drag.dropping) goHome(drag, false); });
   scope.listen(globalThis, "blur", () => { press = null; if (drag && !drag.dropping) goHome(drag, false); });
+  /** Turn the live drag by 90° (dir 1 clockwise, -1 back). Complex inventories only. */
+  function rotate(dir) {
+    const d = drag;
+    if (!d || d.dropping || gridOf()?.dataset.mode !== "complex") return false;
+    d.rot = (d.rot + (dir < 0 ? 270 : 90)) % 360;
+    d.turns += dir < 0 ? -90 : 90;
+    hover(d, true);
+    return true;
+  }
+  const claim = () => { rotateCurrent = rotate; };
+  scope.listen(root, "pointerdown", claim, true);
+  scope.add?.(() => { if (rotateCurrent === rotate) rotateCurrent = null; });
   scope.listen(doc, "keydown", (e) => {
     const d = drag;
     if (!d || d.dropping) return;
     if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); goHome(d, false); }
-    else if ((e.key === "r" || e.key === "R") && !e.repeat && gridOf()?.dataset.mode === "complex") {
-      e.preventDefault();
-      e.stopPropagation();
-      d.rot = (d.rot + 90) % 360;
-      d.turns += 90;
-      hover(d, true);
-    }
   }, true);
+  // Alternative rotate (R50): Shift + mouse wheel while dragging, one turn per notch.
+  let lastWheel = 0;
+  scope.listen(doc, "wheel", (e) => {
+    if (!drag || drag.dropping || !e.shiftKey) return;
+    e.preventDefault();
+    const now = performance.now();
+    if (now - lastWheel < 140) return;
+    lastWheel = now;
+    rotate((e.deltaY || e.deltaX) < 0 ? -1 : 1);
+  }, { passive: false });
   scope.listen(root, "dblclick", (e) => {
     const el = e.target.closest?.(".bxf-inv__item");
     if (el && root.contains(el)) o.onOpen(el.dataset.itemId);

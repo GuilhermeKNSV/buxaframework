@@ -59,7 +59,9 @@ for (const mode of ["complex", "simple"]) {
     for (const p of problems) console.log(`   - ${p}`);
     if (mode === "complex" && !label) {
       await page.addScriptTag({ content: `${dragCode}
-        window.dropped = null;
+// Stands in for Foundry's keybinding system: the "rotateItem" keybinding (R) calls rotateActiveDrag.
+        document.addEventListener("keydown", (e) => { if (e.key === "r" || e.key === "R") rotateActiveDrag(1); });
+                window.dropped = null;
         const scope = { listen: (t, type, fn, o) => t.addEventListener(type, fn, o) };
         makeItemDrag(document.querySelector('.application'), { scope,
           modelOf: (id) => ({ shape: JSON.parse(document.querySelector('[data-item-id="'+id+'"]').dataset.shape), rot: 0, stackKey: document.querySelector('[data-item-id="'+id+'"]').dataset.stack || null }),

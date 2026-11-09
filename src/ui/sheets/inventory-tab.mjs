@@ -96,6 +96,8 @@ export function createInventoryTab({ inventory, itemUse, transfers, env, outside
         if (!where || !outside[where]) return false;
         return outside[where](sheet, drop);
       },
+      onOutside: (drag) => outside.rangeShow?.(sheet, drag),
+      onOutsideEnd: () => outside.rangeHide?.(),
       onOpen: (id) => sheet.actor.items.get(id)?.sheet?.render({ force: true }),
       onMenu: (id, el) => menu(sheet, id, el)
     });
