@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Discovery, kind, template</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.wrap{box-sizing:border-box;padding:36px 40px;font-family:Barlow,"Segoe UI",sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:16px}
+.row{display:flex;gap:22px;align-items:flex-start}
+.note{font-size:13px;color:#aab2c3;line-height:1.45;max-width:1500px}
+.note b{color:#e6e9f0}
+.tag{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:10px;padding:0 4px}
+.win{background:#0b0f1a;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;color:#e6e9f0}
+.bar{height:32px;display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.side{width:210px;flex:none;background:#080b13;border-right:1px solid #1c2438;display:flex;flex-direction:column;gap:2px;padding:14px 10px}
+.cap{font:600 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6b7488;padding:10px 10px 6px}
+.nav{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;color:#9aa3b5;font:500 14px Barlow,sans-serif}
+.nav.on{background:#141b2d;color:#f2f4f8;box-shadow:inset 3px 0 0 #d9b25a}
+.badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;font:600 11px Barlow;background:#1c2540;color:#c9d1e0}
+.card{background:#10151f;border:1px solid #1f2840}
+.chead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #1a2236;font:600 14px Barlow}
+.h1{font:700 22px/26px Barlow;margin:0}
+.sub{font-size:12.5px;color:#8b95a8;line-height:1.4}
+.lbl{font:500 11px Barlow;color:#7b8396;letter-spacing:.04em;text-transform:uppercase}
+.seg{display:inline-flex;border:1px solid #2a3450;background:#07090f;height:28px;flex:none}
+.seg span{display:flex;align-items:center;padding:0 10px;font:500 12px Barlow;color:#9aa3b5;border-left:1px solid #2a3450;white-space:nowrap}
+.seg span:first-child{border-left:none}
+.seg .on{background:#d9b25a;color:#1a1406;font-weight:600}
+.inp{height:30px;box-sizing:border-box;padding:0 10px;display:flex;align-items:center;background:#07090f;border:1px solid #2a3450;font:500 13px Barlow;color:#e6e9f0}
+.sel{justify-content:space-between}
+.sel::after{content:"▾";color:#6b7488;font-size:11px;margin-left:8px}
+.muted{color:#6b7488}
+.trow{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid #1a2236;min-height:36px}
+.trow:first-child{border-top:none}
+.trow .t{flex:1;min-width:0}
+.trow .t b{display:block;font:600 13.5px Barlow}
+.over{font:600 11px Barlow;color:#d9b25a;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;font:600 11px Barlow;border:1px solid #2a3450;color:#c9d1e0;background:#0b0f1a;white-space:nowrap}
+.st-rev{border-color:#2f6b3f;color:#6fd683}.st-lock{border-color:#6b5a2a;color:#e8c46a}.st-hid{border-color:#3a4256;color:#8b95a8}.st-gm{border-color:#6b2f4a;color:#f08ab8}
+.btn{height:30px;padding:0 14px;display:inline-flex;align-items:center;border:1px solid #2a3450;background:#141b2d;font:600 12px Barlow;color:#e6e9f0;white-space:nowrap}
+.btn.pri{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.btn.ghost{background:none}
+.toggle{width:38px;height:20px;flex:none;position:relative;background:#1c2540;border:1px solid #2a3450;box-sizing:border-box}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;background:#6b7488}
+.toggle.on{background:rgba(217,178,90,.25);border-color:#d9b25a}
+.toggle.on::after{left:21px;background:#d9b25a}
+.grip{color:#46526f;font-size:14px;width:14px}
+.sw{width:14px;height:14px;flex:none;border:1px solid rgba(255,255,255,.2)}
+.foot{height:52px;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:0 16px;border-top:1px solid #1c2438}
+.pop{background:#0d1220;border:1px solid #46526f;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.it-title{font:700 18px 'Barlow Condensed';letter-spacing:.05em;text-transform:uppercase}
+</style>
+</helmet>
+<div class="wrap" style="width:1560px;height:900px">
+
+<div class="tag"><b>3</b>Discovery panel, item kind, world template vs. a character's copy (items R62–R63, R69, R89–R90)</div>
+<div class="row">
+ <div class="win" style="width:900px;height:680px">
+  <div class="bar"><span style="flex:1">Configure · Stormcaller's Gauntlet</span><span class="muted">✕</span></div>
+  <div style="padding:10px 16px;background:rgba(217,178,90,.08);border-bottom:1px solid #3a3320;display:flex;align-items:center;gap:12px;font-size:13px">
+   <span class="chip" style="border-color:#d9b25a;color:#d9b25a">Aria's copy</span><span style="flex:1">This copy has its own rules for <b>3 things</b> and no longer follows the world item for those.</span><span class="btn">Follow the world item again</span></div>
+  <div style="flex:1;min-height:0;display:flex">
+   <aside class="side"><span class="cap">Item</span><span class="nav">Overview</span><span class="nav">Function</span><span class="nav on">Discovery <span class="badge">7</span></span><span class="nav">Visuals</span><span class="nav">Charges</span><span class="nav">Shape &amp; stacking</span></aside>
+   <main style="flex:1;min-width:0;padding:18px 20px;display:flex;flex-direction:column;gap:10px;overflow:hidden">
+    <div><h2 class="h1">Discovery</h2><div class="sub">Everything players can learn about this item, in one place. Changes apply at once; you can undo.</div></div>
+    <div style="display:flex;gap:8px"><span class="btn">Reveal all</span><span class="btn">Lock all</span><span class="sub" style="align-self:center;margin-left:auto">Players: Marina, Theo own this copy</span></div>
+    <div class="card">
+     <div class="trow"><span class="chip">Dice</span><span class="t">2d6 + 3 Lightning Damage</span><span class="seg"><span class="on">Revealed</span><span class="">Locked</span><span class="">Hidden</span><span class="">GM only</span></span></div>
+     <div class="trow"><span class="chip">Bonus</span><span class="t">+1 Dexterity Modifier</span><span class="seg"><span class="on">Revealed</span><span class="">Locked</span><span class="">Hidden</span><span class="">GM only</span></span></div>
+     <div class="trow"><span class="chip">Bonus</span><span class="t">+10% Intelligence</span><span class="seg"><span class="">Revealed</span><span class="on">Locked</span><span class="">Hidden</span><span class="">GM only</span></span></div>
+     <div class="trow"><span class="chip">Bonus</span><span class="t">+2 Constitution</span><span class="seg"><span class="">Revealed</span><span class="on">Locked</span><span class="">Hidden</span><span class="">GM only</span></span></div>
+     <div class="trow"><span class="chip">Effect</span><span class="t">★ Strikes against wet targets arc…</span><span class="seg"><span class="">Revealed</span><span class="">Locked</span><span class="on">Hidden</span><span class="">GM only</span></span></div>
+     <div class="trow"><span class="chip">Text</span><span class="t">Description · piece 2</span><span class="seg"><span class="">Revealed</span><span class="on">Locked</span><span class="">Hidden</span><span class="">GM only</span></span></div>
+     <div class="trow"><span class="chip">Text</span><span class="t">GM note: crafted by the Tempest Cult</span><span class="seg"><span class="">Revealed</span><span class="">Locked</span><span class="">Hidden</span><span class="on">GM only</span></span></div>
+    </div>
+    <div class="sub">Dice that are not Revealed cannot be rolled from anywhere (sheet, menu, hotbar, macros).</div>
+   </main>
+  </div>
+ </div>
+ <div style="display:flex;flex-direction:column;gap:14px;width:560px">
+  <div class="lbl">Undo after an instant change (decision D10)</div>
+  <div class="pop" style="display:flex;align-items:center;gap:12px;padding:10px 12px;font-size:13px"><span style="flex:1">“+10% Intelligence” is now <b style="color:#6fd683">Revealed</b> to Marina, Theo.</span><span class="btn">Undo</span></div>
+  <div class="lbl">Item kind (Overview, first row)</div>
+  <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+   <div style="display:flex;align-items:center;gap:12px"><b style="flex:1">Kind</b><span class="seg"><span>Item</span><span class="on">Magic</span><span>Effect</span></span></div>
+   <div class="sub">Magic adds a “Magic” badge on cards and the sheet. Effect turns it into an effect template (built with effects in M5). Switching keeps rarity and every rule that still applies.</div>
+   <div style="display:flex;gap:10px;align-items:center;padding:10px;background:#0b0f1a;border:1px solid #1f2840">
+    <span class="it-title" style="color:#b48cff;font-size:15px">Stormcaller's Gauntlet</span><span class="chip" style="border-color:#7a6cf0;color:#b8afff">✦ Magic</span></div>
+  </div>
+  <div class="lbl">Editing the world item (no banner) vs. a copy</div>
+  <div class="card" style="padding:12px 14px;display:flex;gap:10px;align-items:center;font-size:13px"><span class="chip">World item</span><span class="sub" style="flex:1">Changes reach every copy that follows it.</span></div>
+  <div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:13px">
+   <div class="lbl">GM only, on a character's copy</div>
+   <div style="display:flex;align-items:center;gap:10px"><span style="flex:1">Uses already spent</span><span class="inp" style="width:90px;justify-content:space-between">− 1 +</span><span class="btn">Reset to 0</span></div>
+  </div>
+ </div>
+</div>
+<div class="note"><b>Secrecy:</b> what players see is filtered on the GM side; this panel only edits the states. GM-only lines never leave the GM's client.</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1560,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

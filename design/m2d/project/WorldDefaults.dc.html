@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Item display defaults</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.wrap{box-sizing:border-box;padding:36px 40px;font-family:Barlow,"Segoe UI",sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:16px}
+.row{display:flex;gap:22px;align-items:flex-start}
+.note{font-size:13px;color:#aab2c3;line-height:1.45;max-width:1500px}
+.note b{color:#e6e9f0}
+.tag{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:10px;padding:0 4px}
+.win{background:#0b0f1a;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;color:#e6e9f0}
+.bar{height:32px;display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.side{width:210px;flex:none;background:#080b13;border-right:1px solid #1c2438;display:flex;flex-direction:column;gap:2px;padding:14px 10px}
+.cap{font:600 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6b7488;padding:10px 10px 6px}
+.nav{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;color:#9aa3b5;font:500 14px Barlow,sans-serif}
+.nav.on{background:#141b2d;color:#f2f4f8;box-shadow:inset 3px 0 0 #d9b25a}
+.badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;font:600 11px Barlow;background:#1c2540;color:#c9d1e0}
+.card{background:#10151f;border:1px solid #1f2840}
+.chead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #1a2236;font:600 14px Barlow}
+.h1{font:700 22px/26px Barlow;margin:0}
+.sub{font-size:12.5px;color:#8b95a8;line-height:1.4}
+.lbl{font:500 11px Barlow;color:#7b8396;letter-spacing:.04em;text-transform:uppercase}
+.seg{display:inline-flex;border:1px solid #2a3450;background:#07090f;height:28px;flex:none}
+.seg span{display:flex;align-items:center;padding:0 10px;font:500 12px Barlow;color:#9aa3b5;border-left:1px solid #2a3450;white-space:nowrap}
+.seg span:first-child{border-left:none}
+.seg .on{background:#d9b25a;color:#1a1406;font-weight:600}
+.inp{height:30px;box-sizing:border-box;padding:0 10px;display:flex;align-items:center;background:#07090f;border:1px solid #2a3450;font:500 13px Barlow;color:#e6e9f0}
+.sel{justify-content:space-between}
+.sel::after{content:"▾";color:#6b7488;font-size:11px;margin-left:8px}
+.muted{color:#6b7488}
+.trow{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid #1a2236;min-height:36px}
+.trow:first-child{border-top:none}
+.trow .t{flex:1;min-width:0}
+.trow .t b{display:block;font:600 13.5px Barlow}
+.over{font:600 11px Barlow;color:#d9b25a;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;font:600 11px Barlow;border:1px solid #2a3450;color:#c9d1e0;background:#0b0f1a;white-space:nowrap}
+.st-rev{border-color:#2f6b3f;color:#6fd683}.st-lock{border-color:#6b5a2a;color:#e8c46a}.st-hid{border-color:#3a4256;color:#8b95a8}.st-gm{border-color:#6b2f4a;color:#f08ab8}
+.btn{height:30px;padding:0 14px;display:inline-flex;align-items:center;border:1px solid #2a3450;background:#141b2d;font:600 12px Barlow;color:#e6e9f0;white-space:nowrap}
+.btn.pri{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.btn.ghost{background:none}
+.toggle{width:38px;height:20px;flex:none;position:relative;background:#1c2540;border:1px solid #2a3450;box-sizing:border-box}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;background:#6b7488}
+.toggle.on{background:rgba(217,178,90,.25);border-color:#d9b25a}
+.toggle.on::after{left:21px;background:#d9b25a}
+.grip{color:#46526f;font-size:14px;width:14px}
+.sw{width:14px;height:14px;flex:none;border:1px solid rgba(255,255,255,.2)}
+.foot{height:52px;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:0 16px;border-top:1px solid #1c2438}
+.pop{background:#0d1220;border:1px solid #46526f;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.it-title{font:700 18px 'Barlow Condensed';letter-spacing:.05em;text-transform:uppercase}
+</style>
+</helmet>
+<div class="wrap" style="width:1560px;height:900px">
+
+<div class="tag"><b>1</b>World defaults with per-item overrides (ADR 0015, items R87–R88, R95)</div>
+<div class="row">
+ <div class="win" style="width:980px;height:700px">
+  <div class="bar"><span style="flex:1">Item display defaults</span><span class="muted">✕</span></div>
+  <div style="flex:1;min-height:0;display:flex">
+   <aside class="side"><span class="cap">World</span>
+    <span class="nav on">Item sheet</span><span class="nav">Bonus &amp; effect lines</span><span class="nav">New items</span><span class="nav">Units</span>
+   </aside>
+   <main style="flex:1;min-width:0;padding:20px 22px;display:flex;flex-direction:column;gap:12px;overflow:hidden">
+    <div><h2 class="h1">Item sheet</h2><div class="sub">What every item shows unless that item says otherwise. The gold note says how many items have their own choice.</div></div>
+    <div class="card">
+     <div class="trow"><div class="t"><b>Rarity word in the subtitle</b><span class="sub">“Epic Gauntlet” or just “Gauntlet”.</span></div><span class="toggle on"></span></div>
+     <div class="trow"><div class="t"><b>Flavor quote</b><span class="sub">The italic line at the bottom.</span></div><span class=over>2 items differ</span><span class="toggle on"></span></div>
+     <div class="trow"><div class="t"><b>Weight line</b><span class="sub">Weight in the footer.</span></div><span class="toggle on"></span></div>
+     <div class="trow"><div class="t"><b>Actor level on an unmet requirement</b><span class="sub">“Requires Level 8 (you are 5)”.</span></div><span class="toggle"></span></div>
+     <div class="trow"><div class="t"><b>Rarity tint</b><span class="sub">How strongly the sheet takes the rarity colour.</span></div><span class=over>1 item differs</span><span class="seg"><span>Subtle</span><span class="on">Normal</span><span>Strong</span></span></div>
+     <div class="trow"><div class="t"><b>Main dice line</b><span class="sub">Which dice entry is the big line under the title.</span></div><span class="seg"><span class="on">First</span><span>None</span></span></div>
+     <div class="trow"><div class="t"><b>Roll-mode note</b><span class="sub">“Rolled with advantage” under a dice line.</span></div><span class="seg"><span class="on">Full</span><span>Short tag</span><span>Hidden</span></span></div>
+     <div class="trow"><div class="t"><b>Dice ranges</b><span class="sub">“[5–15]” after a dice line. On by default (legacy was off).</span></div><span class=over>4 lines differ</span><span class="toggle on"></span></div>
+     <div class="trow"><div class="t"><b>Frame item images</b><span class="sub">A framed square instead of free art with a glow.</span></div><span class="toggle"></span></div>
+    </div>
+    <div class="sub">Changing a default restyles every item that has no choice of its own. Nothing on the items is rewritten.</div>
+   </main>
+  </div>
+  <div class="foot"><span class="sub" style="margin-right:auto">● Unsaved changes</span><span class="btn ghost">Cancel</span><span class="btn pri">Save</span></div>
+ </div>
+ <div style="display:flex;flex-direction:column;gap:14px;width:460px">
+  <div class="lbl">In an item's configuration</div>
+  <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+   <div class="trow" style="padding:0;border:none"><div class="t"><b>Flavor quote</b><span class="sub">The italic line at the bottom.</span></div>
+    <span class="seg"><span class="on">World default (On)</span><span>On</span><span>Off</span></span></div>
+   <div class="trow" style="padding:0;border:none"><div class="t"><b>Rarity tint</b></div>
+    <span class="inp sel" style="width:190px">World default (Normal)</span></div>
+   <div class="sub">The first choice always says what the world default is right now. Picking it removes the item's own choice.</div>
+  </div>
+  <div class="lbl">Bonus line options (per line)</div>
+  <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:8px">
+   <div class="trow" style="padding:0;border:none"><div class="t"><b>Locked value</b></div><span class="seg"><span class="on">Default (Show)</span><span>Show</span><span>Mask “?”</span></span></div>
+   <div class="trow" style="padding:0;border:none"><div class="t"><b>Hidden style</b></div><span class="seg"><span class="on">Default (Placeholder)</span><span>Placeholder</span><span>Invisible</span></span></div>
+  </div>
+  <div class="lbl">Units (world only) · GM tags (your own preference)</div>
+  <div class="card"><div class="trow"><div class="t"><b>Weight unit</b></div><span class="seg"><span class="on">lb</span><span>kg</span></span></div>
+   <div class="trow"><div class="t"><b>GM tags on sheets</b><span class="sub">Client setting, each GM decides.</span></div><span class="toggle on"></span></div></div>
+ </div>
+</div>
+<div class="note"><b>Where:</b> Game Settings → Buxa Framework → “Item display defaults” (GM). <b>New items</b> section: default rarity, description mode (Off / Standard / Modular), stack size (99), dice ranges. Overrides resolve <b>line → item → world default → built-in default</b>.</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1560,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

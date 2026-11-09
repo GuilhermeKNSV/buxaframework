@@ -1,0 +1,82 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-08T22:00:00Z"
+  },
+  "title": "Buxa M2d Item gaps",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "WorldDefaults.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1560,
+      "h": 900,
+      "title": "1 \u00b7 Item display defaults (world) + overrides"
+    },
+    "Writing.dc.html": {
+      "x": 1640,
+      "y": 0,
+      "w": 1560,
+      "h": 960,
+      "title": "2 \u00b7 Writing: type label, description, line style, decorations"
+    },
+    "Discovery.dc.html": {
+      "x": 0,
+      "y": 1080,
+      "w": 1560,
+      "h": 900,
+      "title": "3 \u00b7 Discovery, kind, template vs copy"
+    },
+    "Charges.dc.html": {
+      "x": 1640,
+      "y": 1080,
+      "w": 1560,
+      "h": 900,
+      "title": "4 \u00b7 Charges: recharge amounts, material, use card"
+    },
+    "Tooltip.dc.html": {
+      "x": 0,
+      "y": 2100,
+      "w": 1560,
+      "h": 860,
+      "title": "5 \u00b7 Item tooltip and right-click menu"
+    },
+    "Visuals.dc.html": {
+      "x": 1640,
+      "y": 2100,
+      "w": 1560,
+      "h": 920,
+      "title": "6 \u00b7 Visual extras"
+    }
+  },
+  "order": [
+    "WorldDefaults.dc.html",
+    "Writing.dc.html",
+    "Discovery.dc.html",
+    "Charges.dc.html",
+    "Tooltip.dc.html",
+    "Visuals.dc.html"
+  ],
+  "notes": {
+    "title": {
+      "x": 0,
+      "y": -260,
+      "text": "M2d Item gaps \u2014 for owner approval (effects R33\u2013R44 go with effect templates in M5)",
+      "kind": "title1",
+      "maxW": 3200
+    }
+  },
+  "designSystems": [
+    {
+      "title": "Buxa Framework",
+      "namespace": "buxa",
+      "artifact": "https://claude.ai/artifact/4yWk14eKYPJg1jKbAdAvu3",
+      "version": null,
+      "copiedAt": "2026-11-08T22:00:00Z"
+    }
+  ]
+}

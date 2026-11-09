@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Charges, recharge, use</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.wrap{box-sizing:border-box;padding:36px 40px;font-family:Barlow,"Segoe UI",sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:16px}
+.row{display:flex;gap:22px;align-items:flex-start}
+.note{font-size:13px;color:#aab2c3;line-height:1.45;max-width:1500px}
+.note b{color:#e6e9f0}
+.tag{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:10px;padding:0 4px}
+.win{background:#0b0f1a;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;color:#e6e9f0}
+.bar{height:32px;display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.side{width:210px;flex:none;background:#080b13;border-right:1px solid #1c2438;display:flex;flex-direction:column;gap:2px;padding:14px 10px}
+.cap{font:600 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6b7488;padding:10px 10px 6px}
+.nav{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;color:#9aa3b5;font:500 14px Barlow,sans-serif}
+.nav.on{background:#141b2d;color:#f2f4f8;box-shadow:inset 3px 0 0 #d9b25a}
+.badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;font:600 11px Barlow;background:#1c2540;color:#c9d1e0}
+.card{background:#10151f;border:1px solid #1f2840}
+.chead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #1a2236;font:600 14px Barlow}
+.h1{font:700 22px/26px Barlow;margin:0}
+.sub{font-size:12.5px;color:#8b95a8;line-height:1.4}
+.lbl{font:500 11px Barlow;color:#7b8396;letter-spacing:.04em;text-transform:uppercase}
+.seg{display:inline-flex;border:1px solid #2a3450;background:#07090f;height:28px;flex:none}
+.seg span{display:flex;align-items:center;padding:0 10px;font:500 12px Barlow;color:#9aa3b5;border-left:1px solid #2a3450;white-space:nowrap}
+.seg span:first-child{border-left:none}
+.seg .on{background:#d9b25a;color:#1a1406;font-weight:600}
+.inp{height:30px;box-sizing:border-box;padding:0 10px;display:flex;align-items:center;background:#07090f;border:1px solid #2a3450;font:500 13px Barlow;color:#e6e9f0}
+.sel{justify-content:space-between}
+.sel::after{content:"▾";color:#6b7488;font-size:11px;margin-left:8px}
+.muted{color:#6b7488}
+.trow{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid #1a2236;min-height:36px}
+.trow:first-child{border-top:none}
+.trow .t{flex:1;min-width:0}
+.trow .t b{display:block;font:600 13.5px Barlow}
+.over{font:600 11px Barlow;color:#d9b25a;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;font:600 11px Barlow;border:1px solid #2a3450;color:#c9d1e0;background:#0b0f1a;white-space:nowrap}
+.st-rev{border-color:#2f6b3f;color:#6fd683}.st-lock{border-color:#6b5a2a;color:#e8c46a}.st-hid{border-color:#3a4256;color:#8b95a8}.st-gm{border-color:#6b2f4a;color:#f08ab8}
+.btn{height:30px;padding:0 14px;display:inline-flex;align-items:center;border:1px solid #2a3450;background:#141b2d;font:600 12px Barlow;color:#e6e9f0;white-space:nowrap}
+.btn.pri{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.btn.ghost{background:none}
+.toggle{width:38px;height:20px;flex:none;position:relative;background:#1c2540;border:1px solid #2a3450;box-sizing:border-box}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;background:#6b7488}
+.toggle.on{background:rgba(217,178,90,.25);border-color:#d9b25a}
+.toggle.on::after{left:21px;background:#d9b25a}
+.grip{color:#46526f;font-size:14px;width:14px}
+.sw{width:14px;height:14px;flex:none;border:1px solid rgba(255,255,255,.2)}
+.foot{height:52px;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:0 16px;border-top:1px solid #1c2438}
+.pop{background:#0d1220;border:1px solid #46526f;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.it-title{font:700 18px 'Barlow Condensed';letter-spacing:.05em;text-transform:uppercase}
+</style>
+</helmet>
+<div class="wrap" style="width:1560px;height:900px">
+
+<div class="tag"><b>4</b>Charges: recharge amounts and costs, material recharge, use without dice (items R71–R77)</div>
+<div class="row">
+ <div style="display:flex;flex-direction:column;gap:14px;width:760px">
+  <div class="card"><div class="chead">Recharge</div>
+   <div class="trow"><div class="t"><b>Button on the sheet</b><span class="sub">Restores some uses, for a cost.</span></div>
+    <span class="lbl">Restores</span><span class="inp" style="width:70px;justify-content:space-between">− 1 +</span>
+    <span class="lbl">Cost</span><span class="seg"><span>Free</span><span class="on">Flat</span><span>% of max</span></span><span class="inp" style="width:60px">5</span><span class="inp sel" style="width:110px">Mana</span><span class="toggle on"></span></div>
+   <div class="trow"><div class="t"><b>Every 3 of the owner's turns</b></div><span class="lbl">Restores</span><span class="inp" style="width:70px;justify-content:space-between">− 1 +</span><span class="toggle on"></span></div>
+   <div class="trow"><div class="t"><b>Rest</b></div><span class="seg"><span>Short</span><span class="on">Long</span></span><span class="lbl">Restores</span><span class="inp" style="width:70px">All</span><span class="toggle on"></span></div>
+   <div class="trow"><div class="t"><b>Material</b><span class="sub">Drop the material on this item in the inventory; one is used up.</span></div>
+    <span class="inp" style="width:200px;gap:8px"><span class="sw" style="background:#55c86a"></span>Storm Crystal <span class="muted" style="margin-left:auto">✕</span></span><span class="lbl">Restores</span><span class="inp" style="width:70px;justify-content:space-between">− 2 +</span><span class="toggle on"></span></div>
+  </div>
+  <div class="card"><div class="chead">Picker (any item, attribute or resource)</div>
+   <div style="padding:10px 14px;display:flex;flex-direction:column;gap:6px">
+    <span class="inp">🔍 storm</span>
+    <div class="trow" style="border:none;padding:6px 4px"><span class="sw" style="background:#55c86a"></span><span class="t">Storm Crystal</span><span class="muted" style="font-size:11px">id a1B2…</span></div>
+    <div class="trow" style="padding:6px 4px"><span class="sw" style="background:#55c86a"></span><span class="t">Storm Crystal</span><span class="muted" style="font-size:11px">id k9Z4…</span></div>
+    <div class="trow" style="padding:6px 4px;color:#e8a33d"><span class="t">Missing source (x7Qe…)</span></div>
+    <span class="btn ghost" style="align-self:center">Show more (14 remaining)</span>
+   </div></div>
+ </div>
+ <div style="display:flex;flex-direction:column;gap:14px;width:640px">
+  <div class="lbl">On the item sheet: use section</div>
+  <div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:13.5px">
+   <div style="display:flex;align-items:center;gap:10px"><span style="display:flex;gap:3px"><i style="width:18px;height:8px;background:#9a68e8"></i><i style="width:18px;height:8px;background:#9a68e8"></i><i style="width:18px;height:8px;background:#2a3450"></i></span><b>2 / 3</b><span class="sub">per copy</span><span class="sub" style="margin-left:auto">When empty: turns into Spent Gauntlet</span></div>
+   <div class="sub">↻ Button: +1 for 5 Mana · ↻ Every 3 of your turns: +1 · ↻ Long rest: all · ↻ Storm Crystal: +2</div>
+   <div><span class="lbl">When used</span><div>Heal <b>+2d4</b> HP · Mana <b>−5</b></div></div>
+  </div>
+  <div class="card" style="padding:14px 16px;font-size:13.5px;display:flex;gap:10px;align-items:center"><span class="muted">No charges remaining</span><span class="btn" style="margin-left:auto">Recharge (5 Mana)</span></div>
+  <div class="lbl">Use without dice → chat card (follows the roll mode)</div>
+  <div class="card" style="width:320px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;border-left:3px solid #9a68e8;font-size:13px">
+   <b style="color:#b48cff">Aria uses Elixir of Storms</b>
+   <div>Mana <b style="color:#6fd683">+10</b> · Speed <b style="color:#6fd683">+5 ft</b> for 3 turns</div>
+   <div class="sub">Charges left: 1 / 3 · When empty: destroyed</div>
+  </div>
+ </div>
+</div>
+<div class="note"><b>Material recharge</b> is checked before stacking and before the drop collision (inventory R31). The material is matched by the world item it came from.</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1560,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
