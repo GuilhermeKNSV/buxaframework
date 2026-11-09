@@ -37,6 +37,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
       bonusFor: (kind, id) => (index.get(`${kind}:${id}`) ?? []).map((e) => e.inc),
       listFor: (kind, id) => (index.get(`${kind}:${id}`) ?? []).map((e) => ({
         uuid: e.item.uuid, name: e.item.name, img: e.item.img ?? e.item._source?.img ?? "", passive: e.inc.activation === "passive", mode: e.inc.mode, value: e.inc.value,
+        label: (e.inc.style?.label ?? "").trim() || null,
         amount: e.inc.mode === "percent" ? `${e.inc.value}%` : e.inc.value
       })),
       sourcesFor: (id) => (index.get(`attribute:${id}`) ?? [])
@@ -60,7 +61,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     for (const a of cfg.attributes) attributes[a.id] = { ...attributeState(cfg, a, ledger, bonusFor("attribute", a.id)), sources: listFor("attribute", a.id) };
     const proficiencies = cfg.proficiencies.entries.filter((p) => p.enabled)
       .map((p) => proficiencyState(cfg, p, ledger, attributes, bonusFor("proficiency", p.id)));
-    const resources = cfg.resources.map((r) => resourceState(r, storedResource(actor, r), bonusFor("resource", r.id)));
+    const resources = cfg.resources.map((r) => ({ ...resourceState(r, storedResource(actor, r), bonusFor("resource", r.id)), sources: listFor("resource", r.id) }));
     const pools = {};
     for (const pool of POOLS) pools[pool] = { awards: awardsOf(ledger, cfg, pool), spent: spentOf(ledger, pool), available: availableOf(ledger, cfg, pool) };
     return { cfg, ledger, level: levelOf(ledger, cfg), attributes, proficiencies, resources, pools };

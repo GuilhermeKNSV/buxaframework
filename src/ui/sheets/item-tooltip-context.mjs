@@ -1,0 +1,42 @@
+/**
+ * Item tooltip content (items R98; design m2d/Tooltip). Pure, built from the item sheet's own context so the
+ * tooltip never says something the sheet does not. Order:
+ * name ×N · Rarity · Type · Level N (red when unmet) and total weight · charges with when-empty and recharge
+ * lines · When used · dice · bonuses (PASSIVE tag) · decorations · description with lock marks.
+ * Empty state when nothing is configured.
+ */
+export function buildTooltipContext(sheet, { quantity = 1, weight = null, rarityLabel = "", localize: L, format: F }) {
+  const level = sheet.requirementText
+    ? { text: sheet.requirementText, unmet: !sheet.view?.requirement?.met } : null;
+  const total = Number.isFinite(weight) && weight > 0 ? Math.round(weight * quantity * 100) / 100 : null;
+  const weightText = total !== null && sheet.view?.display?.weight !== false
+    ? F(sheet.view?.display?.weightUnit === "kg" ? "BUXA.Item.WeightKg" : "BUXA.Item.Weight", { weight: total }) : "";
+  const dice = [
+    ...(sheet.view?.main ? [{ formula: sheet.view.main.formula, label: sheet.view.main.label, range: sheet.mainRange ?? "" }] : []),
+    ...(sheet.extraDice ?? []).map((d) => ({ formula: d.formula, label: d.label, range: d.range ?? "" }))
+  ];
+  const lines = (sheet.lines ?? []).map((l) => ({ ...l, passiveTag: l.passive ? L("BUXA.Sheet.Passive") : "" }));
+  const decorations = Object.values(sheet.decorations ?? {}).flat().filter((d) => d.text);
+  const description = sheet.description ?? [];
+  const charges = sheet.charges ?? null;
+  const whenUsed = sheet.whenUsed ?? [];
+  const empty = !dice.length && !lines.length && !charges && !whenUsed.length && !description.length && !decorations.length;
+  return {
+    name: quantity > 1 ? `${sheet.name} ×${quantity}` : sheet.name,
+    kind: [rarityLabel, sheet.view?.typeLabel].filter(Boolean).join(" · "),
+    kindBadge: sheet.kindBadge ?? "",
+    color: sheet.rarityColor,
+    nameColor: sheet.nameColor,
+    level,
+    weightText,
+    meta: Boolean(level || weightText),
+    charges,
+    whenUsed,
+    dice,
+    lines,
+    decorations,
+    description,
+    empty,
+    emptyText: L("BUXA.Tip.Empty")
+  };
+}

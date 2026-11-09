@@ -1,6 +1,6 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
-import { buildActorSheetContext, attributeBreakdown, rollMenu } from "./actor-sheet-context.mjs";
+import { buildActorSheetContext, attributeBreakdown, rollMenu, resourceBreakdown } from "./actor-sheet-context.mjs";
 import { openPopover } from "../base/popover.mjs";
 import { makeSortable } from "../base/sortable.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
@@ -262,8 +262,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       let data;
       if (kind === "attribute") data = attributeBreakdown(st, id, progression.sourcesFor(this.actor, id), L);
       else {
-        const r = st.resources.find((x) => x.id === id);
-        data = { title: r.label, rows: [{ label: L("BUXA.Sheet.BaseMax"), value: String(r.baseMax) }, { label: L("BUXA.Sheet.Current"), value: String(r.value) }], total: `${r.value} / ${r.max}` };
+        data = resourceBreakdown(st.resources.find((x) => x.id === id), L);
       }
       openPopover(this.element, el, await render("breakdown", data), { scope: this.bxfScope, className: "bxf-pop--breakdown" });
     }

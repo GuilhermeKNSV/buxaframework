@@ -8,6 +8,8 @@ import { materialMatches } from "../../core/items/uses.mjs";
 import { buildInventoryContext } from "./inventory-context.mjs";
 import { makeItemDrag } from "../base/item-drag.mjs";
 import { openPopover } from "../base/popover.mjs";
+import { wireItemTooltip } from "../base/item-tooltip.mjs";
+import { buildTooltipContext } from "./item-tooltip-context.mjs";
 
 const T = `${TEMPLATE_ROOT}/actor`;
 
@@ -15,11 +17,12 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Inventory tab behaviour for the player sheet (spec inventory; design m4). Keeps actor-sheet.mjs small.
  * deps: { inventory, itemUse, env, outside: { scene?, directory?, sheet? } (each (sheet, drop) → Promise<boolean>) }
  */
-export function createInventoryTab({ inventory, itemUse, transfers, env, outside = {}, ghost = null, gateway = null }) {
+export function createInventoryTab({ inventory, itemUse, transfers, env, outside = {}, ghost = null, gateway = null, itemContextFor = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const render = (path, data) => env.foundry.applications.handlebars.renderTemplate(`${T}/${path}.hbs`, data);
   const warn = (reason) => reason && notices.warn(L(`BUXA.Inv.Why.${reason}`));
+  const warnItem = (reason) => reason && notices.warn(L(`BUXA.Item.Why.${reason}`));
 
   function context(actor) {
     return buildInventoryContext(inventory.board(actor), { editable: actor.isOwner, localize: L, format: F });
@@ -95,7 +98,25 @@ export function createInventoryTab({ inventory, itemUse, transfers, env, outside
     return true;
   }
 
+  /** Tooltip HTML for one inventory tile (items R96-R98): the item sheet's own content, in tooltip order. */
+  async function tooltipHtml(sheet, el) {
+    const item = sheet.actor.items.get(el.dataset.itemId);
+    if (!item || !itemContextFor) return null;
+    const ctx = itemContextFor(item);
+    const weight = item.system.weight?.value ?? item.system.weight;
+    const data = buildTooltipContext(ctx, {
+      quantity: item._source.system?.quantity ?? 1, weight: typeof weight === "number" ? weight : null,
+      rarityLabel: L(`BUXA.Rarity.${ctx.view.rarity}`), localize: L, format: F
+    });
+    return env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/item-tooltip.hbs`, data);
+  }
+
   function wire(sheet) {
+    wireItemTooltip(sheet.element, {
+      scope: sheet.bxfScope, selector: ".bxf-inv__item",
+      build: (el) => tooltipHtml(sheet, el),
+      isSheetOpen: (el) => sheet.actor.items.get(el.dataset.itemId)?.sheet?.rendered === true
+    });
     if (ghost) {
       sheet.bxfScope.listen(sheet.element, "dragover", (e) => nativeHover(sheet, e));
       sheet.bxfScope.listen(sheet.element, "dragleave", (e) => { if (!sheet.element.contains(e.relatedTarget)) clearNative(sheet); });
@@ -139,22 +160,38 @@ export function createInventoryTab({ inventory, itemUse, transfers, env, outside
     const model = inventory.itemsOf(actor).find((i) => i.id === id);
     if (!doc || !model) return;
     const rules = readItemRules(doc._source.flags?.[MODULE_ID]?.item);
+    // Items R99: entries that do not apply right now stay, greyed, and say why.
+    const acts = itemContextFor ? itemContextFor(doc).actions : { canUse: true, showRecharge: false, why: "", rechargeLabel: L("BUXA.Item.RechargeAction") };
+    const usable = rules && (rules.dice.length || rules.uses || rules.onUse?.length);
+    const hasScene = Boolean(env.canvas?.scene);
     const entries = [
-      rules && (rules.dice.length || rules.uses) ? { key: "use", label: L("BUXA.Inv.Menu.Use"), detail: L("BUXA.Inv.Menu.UseDetail") } : null,
+      usable ? { key: "use", label: L("BUXA.Inv.Menu.Use"), detail: acts.canUse ? L("BUXA.Inv.Menu.UseDetail") : (acts.why || L("BUXA.Inv.Menu.NotUsable")), disabled: !acts.canUse } : null,
+      rules?.uses?.recharge?.button && actor.isOwner ? { key: "recharge", label: acts.rechargeLabel, detail: acts.showRecharge ? L("BUXA.Inv.Menu.RechargeDetail") : L("BUXA.Inv.Menu.AlreadyFull"), disabled: !acts.showRecharge } : null,
       model.quantity >= 2 && actor.isOwner ? { key: "split", label: L("BUXA.Inv.Menu.Split"), detail: F("BUXA.Inv.Menu.SplitDetail", { n: model.quantity }) } : null,
-      outside.quickDrop && actor.isOwner ? { key: "drop", label: L("BUXA.Inv.Menu.Drop"), detail: L("BUXA.Inv.Menu.DropDetail") } : null,
+      outside.quickDrop && actor.isOwner ? { key: "drop", label: L("BUXA.Inv.Menu.Drop"), detail: hasScene ? L("BUXA.Inv.Menu.DropDetail") : L("BUXA.Inv.Menu.NoScene"), disabled: !hasScene } : null,
       { key: "open", label: L("BUXA.Inv.Menu.Open"), detail: L("BUXA.Inv.Menu.OpenDetail") },
-      actor.isOwner ? { key: "delete", label: L("BUXA.Inv.Menu.Delete"), detail: L("BUXA.Inv.Menu.DeleteDetail"), danger: true } : null
+      actor.isOwner ? { key: "delete", label: L("BUXA.Inv.Menu.Delete"), detail: F("BUXA.Inv.Menu.DeleteFrom", { actor: actor.name }), danger: true } : null
     ].filter(Boolean);
-    openPopover(sheet.element, el, await render("inv-menu", { entries }), {
+    openPopover(sheet.element, el, await render("inv-menu", { entries, empty: L("BUXA.Inv.Menu.NoActions") }), {
       scope: sheet.bxfScope, className: "bxf-pop--menu",
       onClick: async (b, close) => {
         close();
         const key = b.dataset.pop;
+        // Items R100: every action reports its result.
         if (key === "open") doc.sheet?.render({ force: true });
-        if (key === "use" && rules) warn((await itemUse.use(doc, rules)).reason);
+        if (key === "use" && rules) {
+          const res = await itemUse.use(doc, rules);
+          if (res.ok) notices.info(F("BUXA.Inv.Done.Used", { item: doc.name })); else warnItem(res.reason);
+        }
+        if (key === "recharge" && rules) {
+          const res = await itemUse.recharge(doc, rules);
+          if (res.ok) notices.info(F("BUXA.Use.Recharged", { item: doc.name, n: res.restored })); else warnItem(res.reason);
+        }
         if (key === "split") split(sheet, id, el, model);
-        if (key === "drop") outside.quickDrop(sheet, { id });
+        if (key === "drop") {
+          const ok = await outside.quickDrop(sheet, { id });
+          if (ok) notices.info(F("BUXA.Inv.Done.Dropped", { item: doc.name, actor: actor.name }));
+        }
         if (key === "delete") remove(sheet, doc);
       }
     });
@@ -184,7 +221,9 @@ export function createInventoryTab({ inventory, itemUse, transfers, env, outside
       content: `<p>${L("BUXA.Inv.DeleteText")}</p>`,
       yes: { label: L("BUXA.Inv.Delete"), icon: "" }, no: { label: L("BUXA.Common.Cancel"), icon: "" }
     });
-    if (ok) await sheet.actor.deleteEmbeddedDocuments("Item", [doc.id]);
+    if (!ok) return;
+    await sheet.actor.deleteEmbeddedDocuments("Item", [doc.id]);
+    notices.info(F("BUXA.Inv.Done.Deleted", { item: doc.name }));
   }
 
   async function sort(sheet, el) {

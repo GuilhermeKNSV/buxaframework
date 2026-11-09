@@ -102,7 +102,9 @@
         "CappedDetail": "limited by rebirth {n}",
         "BaseDie": "Base die",
         "RebirthDice": "From rebirth ({n})",
-        "DieEvery": "+1 die every {n} rebirth(s)"
+        "DieEvery": "+1 die every {n} rebirth(s)",
+        "Linked": "Proficiencies using it",
+        "LinkedDetail": "adds this modifier"
       },
       "Pick": {
         "Title": "Character images",
@@ -742,7 +744,13 @@
         "DropDetail": "Near your token",
         "OpenDetail": "Same as double-click",
         "DeleteDetail": "Asks first",
-        "UseDetail": "Use or roll it"
+        "UseDetail": "Use or roll it",
+        "NotUsable": "Cannot be used right now",
+        "RechargeDetail": "Restores its uses",
+        "AlreadyFull": "Already full",
+        "NoScene": "Open a scene first",
+        "DeleteFrom": "Removes it from {actor}",
+        "NoActions": "No actions"
       },
       "SortBy": {
         "name": "By name",
@@ -759,7 +767,12 @@
       "Drop": "Drop",
       "DeleteTitle": "Delete {name}?",
       "DeleteText": "This removes the item from the character. It cannot be undone.",
-      "Delete": "Delete"
+      "Delete": "Delete",
+      "Done": {
+        "Used": "{item} used.",
+        "Dropped": "{item} dropped near {actor}.",
+        "Deleted": "{item} deleted."
+      }
     },
     "Loot": {
       "Damaged": "The loot data on this scene is damaged; transfers here are blocked until the GM fixes it.",
@@ -962,6 +975,9 @@
       "Amount": "Amount",
       "AddChange": "Add a change",
       "Missing": "Missing source ({id}…)"
+    },
+    "Tip": {
+      "Empty": "Nothing configured on this item yet."
     }
   }
 }

@@ -1,5 +1,7 @@
 <div class="bxf-pop__menu" role="menu">
   {{#each entries}}
-  <button type="button" role="menuitem" class="bxf-pop__opt{{#if danger}} is-danger{{/if}}" data-pop="{{key}}"><b>{{label}}</b>{{#if detail}}<span>{{detail}}</span>{{/if}}</button>
+  <button type="button" role="menuitem" class="bxf-pop__opt{{#if danger}} is-danger{{/if}}{{#if disabled}} is-disabled{{/if}}" data-pop="{{key}}" {{#if disabled}}disabled aria-disabled="true"{{/if}}><b>{{label}}</b>{{#if detail}}<span>{{detail}}</span>{{/if}}</button>
+  {{else}}
+  <p class="bxf-pop__empty">{{empty}}</p>
   {{/each}}
 </div>

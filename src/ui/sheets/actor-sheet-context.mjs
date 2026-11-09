@@ -42,7 +42,7 @@ export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, l
       cycleText: st.cycle ? (st.ready ? localize("BUXA.Sheet.ReadyToRebirth") : format("BUXA.Sheet.ToRebirth", { now: st.cycle.progress, cap: st.cycle.cap })) : "",
       nextTierText: next ? format("BUXA.Sheet.NextTier", { from: tier?.tag ?? "0", to: next.tag, dice: 1 + Math.floor((st.claimed + 1) / def.rebirth.dieEvery) }) : "",
       itemBonusText: itemBonus ? format("BUXA.Sheet.FromItems", { n: sign(itemBonus) }) : "",
-      breakdown: breakdownOf(def, st, localize, format, sign),
+      breakdown: breakdownOf(def, st, localize, format, sign, state.proficiencies.filter((p) => p.linked?.id === def.id)),
       open: open.has(def.id) || st.ready,
       canSpend: attrPool.enabled && isOwner && !st.ready && state.pools.attribute.available > 0 && st.room > 0,
       canRefund: attrPool.enabled && st.invested > st.refundFloor && (isGM || (isOwner && attrPool.playersCanRefund)),
@@ -109,11 +109,12 @@ export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, l
  * Attribute breakdown shown when a row is opened (owner 2026-11-08; items R85, progression R37):
  * where the value, the modifier and the dice each come from, one line per source.
  */
-function breakdownOf(def, st, L, F, sign) {
+function breakdownOf(def, st, L, F, sign, linkedProfs = []) {
   const r = def.rebirth;
   const value = [{ label: L("BUXA.Sheet.BD.Points"), detail: L("BUXA.Sheet.BD.PointsDetail"), value: String(st.invested) }];
   for (const s of st.sources ?? []) {
-    value.push({ label: s.name, img: s.img, detail: s.passive ? L("BUXA.Sheet.BD.Passive") : L("BUXA.Sheet.BD.Equipped"), value: s.mode === "percent" ? `${sign(s.value)}%` : sign(s.value), item: true });
+    // Items R85: the line's own label when it has one, else equipped / PASSIVE (as a tag).
+    value.push({ label: s.name, img: s.img, detail: s.label ?? (s.passive ? "" : L("BUXA.Sheet.BD.Equipped")), tag: !s.label && s.passive ? L("BUXA.Sheet.Passive") : "", value: s.mode === "percent" ? `${sign(s.value)}%` : sign(s.value), item: true });
   }
   if (r.enabled && st.claimed) value.push({ label: F("BUXA.Sheet.BD.Cycles", { n: st.claimed }), detail: L("BUXA.Sheet.BD.CyclesDetail"), value: `−${st.claimed * r.maxPoints}` });
   const modifier = [];
@@ -122,13 +123,27 @@ function breakdownOf(def, st, L, F, sign) {
   if (st.modCap !== null && Math.floor(st.value / def.modifier.every) > st.modCap) modifier.push({ label: L("BUXA.Sheet.BD.Capped"), detail: F("BUXA.Sheet.BD.CappedDetail", { n: st.claimed }), value: sign(st.modCap) });
   const dice = [{ label: L("BUXA.Sheet.BD.BaseDie"), detail: "", value: "1" }];
   if (r.enabled && st.dice > 1) dice.push({ label: F("BUXA.Sheet.BD.RebirthDice", { n: st.claimed }), detail: F("BUXA.Sheet.BD.DieEvery", { n: r.dieEvery }), value: `+${st.dice - 1}` });
-  return {
-    groups: [
-      { title: L("BUXA.Sheet.BD.Value"), total: String(st.value), rows: value },
-      { title: L("BUXA.Sheet.BD.Modifier"), total: sign(st.modifier), rows: modifier },
-      { title: L("BUXA.Sheet.BD.Dice"), total: `${st.dice}d20`, rows: dice }
-    ]
-  };
+  const groups = [
+    { title: L("BUXA.Sheet.BD.Value"), total: String(st.value), rows: value },
+    { title: L("BUXA.Sheet.BD.Modifier"), total: sign(st.modifier), rows: modifier },
+    { title: L("BUXA.Sheet.BD.Dice"), total: `${st.dice}d20`, rows: dice }
+  ];
+  // Items R85: proficiencies that add this attribute's modifier.
+  if (linkedProfs.length) {
+    groups.push({ title: L("BUXA.Sheet.BD.Linked"), total: "", rows: linkedProfs.map((p) => ({ label: p.label, detail: L("BUXA.Sheet.BD.LinkedDetail"), value: sign(p.modifier) })) });
+  }
+  return { groups };
+}
+
+/** Resource breakdown (items R85): base max, each item that raises it (label or PASSIVE), current. */
+export function resourceBreakdown(r, localize) {
+  const sign = (n) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`);
+  const rows = [{ label: localize("BUXA.Sheet.BaseMax"), value: String(r.baseMax) }];
+  for (const s of r.sources ?? []) {
+    rows.push({ label: s.label ? `${s.name} · ${s.label}` : s.name, value: s.mode === "percent" ? `${sign(s.value)}%` : sign(s.value), item: true, tag: !s.label && s.passive ? localize("BUXA.Sheet.Passive") : "" });
+  }
+  rows.push({ label: localize("BUXA.Sheet.Current"), value: String(r.value) });
+  return { title: r.label, rows, total: `${r.value} / ${r.max}` };
 }
 
 /** Breakdown rows for one attribute (popover form, kept for resources and tooling). */

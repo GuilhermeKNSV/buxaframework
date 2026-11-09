@@ -1,0 +1,28 @@
+/* Item tooltip (items R96-R98; design m2d/Tooltip). */
+@layer bxf.features {
+  .bxf.bxf-itip {
+    position: fixed; left: 0; top: 0; z-index: 10003; width: 300px; max-width: calc(100vw - 16px); overflow-y: auto; box-sizing: border-box;
+    padding: 12px 14px; background: var(--bxf-surface-1); border: 1px solid var(--bxf-line-strong); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6);
+    color: var(--bxf-ink); font: 13px/1.4 var(--bxf-font-sans); outline: none;
+  }
+  .bxf .bxf-itip__body { display: flex; flex-direction: column; gap: 5px; }
+  .bxf .bxf-itip__name { font: 700 16px/1.15 var(--bxf-font-display); letter-spacing: 0.05em; text-transform: uppercase; color: var(--n, var(--c)); }
+  .bxf .bxf-itip__kind { color: var(--n, var(--c)); font-size: 12.5px; }
+  .bxf .bxf-itip__meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--bxf-ink-muted); }
+  .bxf .bxf-itip__meta .is-unmet { color: var(--bxf-penalty); }
+  .bxf .bxf-itip__sec { display: flex; flex-wrap: wrap; gap: 2px 10px; padding-top: 6px; border-top: 1px solid var(--bxf-line); }
+  .bxf .bxf-itip__sec > div { flex-basis: 100%; }
+  .bxf .bxf-itip__lbl { flex-basis: 100%; font: 600 10.5px/1.2 var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bxf-ink-faint); }
+  .bxf .bxf-itip__chg b.is-up { color: var(--bxf-valid); }
+  .bxf .bxf-itip__chg b.is-down { color: var(--bxf-penalty); }
+  .bxf .bxf-itip__muted { color: var(--bxf-ink-muted); }
+  .bxf .bxf-itip__dice { padding-top: 4px; font-size: 14px; }
+  .bxf .bxf-itip__dice b { font: 700 16px var(--bxf-font-display); color: var(--bxf-text-strong); }
+  .bxf .bxf-itip__line b { color: var(--bxf-text-strong); }
+  .bxf .bxf-itip__line em { font-style: normal; font-size: 12px; color: var(--bxf-ink-faint); }
+  .bxf .bxf-itip__line.bxf-line--lock, .bxf .bxf-itip__line.bxf-line--hidden { color: var(--bxf-ink-faint); }
+  .bxf .bxf-itip__deco { text-align: center; color: var(--bxf-ink-muted); letter-spacing: 4px; }
+  .bxf .bxf-itip__desc { padding-top: 6px; border-top: 1px solid var(--bxf-line); font-style: italic; color: var(--bxf-ink-muted); }
+  .bxf .bxf-pop__opt.is-disabled { opacity: 0.45; cursor: default; }
+  .bxf .bxf-pop__empty { margin: 0; padding: 10px 12px; color: var(--bxf-ink-muted); font-size: 13px; }
+}

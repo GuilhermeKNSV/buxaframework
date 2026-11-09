@@ -42,7 +42,7 @@
             {{#each rows}}
             <div class="bxf-bd__row{{#if item}} is-item{{/if}}">
               {{#if img}}<img class="bxf-bd__img" src="{{img}}" alt="">{{/if}}
-              <span class="bxf-bd__label"><span>{{label}}</span>{{#if detail}}<small>{{detail}}</small>{{/if}}</span>
+              <span class="bxf-bd__label"><span>{{label}}{{#if tag}} <em class="bxf-tag">{{tag}}</em>{{/if}}</span>{{#if detail}}<small>{{detail}}</small>{{/if}}</span>
               <b class="bxf-bd__val">{{value}}</b>
             </div>
             {{/each}}

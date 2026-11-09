@@ -1,0 +1,104 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;background:#0b0f1a}
+.tile{position:fixed;width:52px;height:52px;border:1px solid #9a68e8;background:#2a1d44}.l{left:40px;top:60px}.r{right:20px;top:60px}
+.menuhost{position:fixed;left:40px;top:330px;width:260px}</style></head>
+<body class="vtt game system-dnd5e theme-dark"><div class="bxf" id="root"><div class="tile l bxf-inv__item" data-item-id="a" tabindex="0"></div><div class="tile r bxf-inv__item" data-item-id="b" tabindex="0"></div>
+<div class="menuhost bxf"><div class="window-content"><div class="bxf-pop bxf-pop--menu" style="position:static"><div class="bxf-pop__menu" role="menu">
+  <button type="button" role="menuitem" class="bxf-pop__opt" data-pop="use" ><b>Use</b><span>Roll its dice and spend a charge</span></button>
+  <button type="button" role="menuitem" class="bxf-pop__opt is-disabled" data-pop="recharge" disabled aria-disabled="true"><b>Recharge (5 Mana)</b><span>Already full</span></button>
+  <button type="button" role="menuitem" class="bxf-pop__opt is-disabled" data-pop="drop" disabled aria-disabled="true"><b>Drop on the scene</b><span>Open a scene first</span></button>
+  <button type="button" role="menuitem" class="bxf-pop__opt" data-pop="open" ><b>Open sheet</b></button>
+  <button type="button" role="menuitem" class="bxf-pop__opt is-danger" data-pop="delete" ><b>Delete</b><span>Removes it from Aria</span></button>
+</div>
+</div></div></div></div>
+<script>/**
+ * Item tooltip behaviour (items R96-R97; design m2d/Tooltip).
+ * Timing: opens after 1 s of hover (at once on keyboard focus); a short grace lets the pointer move into it;
+ * hides on pointerdown, right-click, scroll and while dragging; never for an item whose sheet is open.
+ * Placement: right of the target, flipped left when the right has less room, top-aligned, never taller than the
+ * viewport (scrolls inside), focusable.
+ *
+ * o: { scope, selector, build(el) → Promise<string|null> (HTML), isSheetOpen(el) → boolean, delay?, grace? }
+ */
+function wireItemTooltip(root, { scope, selector, build, isSheetOpen = () => false, delay = 1000, grace = 160 }) {
+  const doc = root.ownerDocument ?? document;
+  const win = doc.defaultView ?? globalThis;
+  let tip = null;
+  let target = null;
+  let openTimer = 0;
+  let hideTimer = 0;
+  let token = 0;
+
+  const clear = () => { win.clearTimeout(openTimer); win.clearTimeout(hideTimer); };
+  function hide() {
+    clear();
+    token += 1;
+    tip?.remove();
+    tip = null;
+    target = null;
+  }
+
+  function place(el) {
+    const r = el.getBoundingClientRect();
+    const vw = win.innerWidth;
+    const vh = win.innerHeight;
+    const gap = 8;
+    tip.style.maxHeight = `${vh - 16}px`;
+    const w = tip.offsetWidth;
+    const h = tip.offsetHeight;
+    const right = vw - r.right - gap;
+    const left = r.left - gap;
+    const x = right >= w || right >= left ? Math.min(r.right + gap, vw - w - 8) : Math.max(8, r.left - gap - w);
+    const y = Math.max(8, Math.min(r.top, vh - h - 8));
+    tip.style.left = `${x}px`;
+    tip.style.top = `${y}px`;
+  }
+
+  async function show(el) {
+    if (root.classList.contains("bxf-dragging") || isSheetOpen(el)) return;
+    const mine = ++token;
+    const html = await build(el);
+    if (mine !== token || !html || !el.isConnected) return;
+    tip?.remove();
+    tip = doc.createElement("div");
+    tip.className = "bxf bxf-itip";
+    tip.setAttribute("role", "tooltip");
+    tip.tabIndex = -1;
+    tip.innerHTML = html;
+    doc.body.append(tip);
+    target = el;
+    place(el);
+    tip.addEventListener("pointerenter", () => win.clearTimeout(hideTimer));
+    tip.addEventListener("pointerleave", () => { hideTimer = win.setTimeout(hide, grace); });
+  }
+
+  scope.listen(root, "pointerover", (e) => {
+    const el = e.target.closest?.(selector);
+    if (!el || !root.contains(el) || el === target) return;
+    clear();
+    if (tip) hide();
+    openTimer = win.setTimeout(() => show(el), delay);
+  });
+  scope.listen(root, "pointerout", (e) => {
+    const el = e.target.closest?.(selector);
+    if (!el || el.contains(e.relatedTarget)) return;
+    win.clearTimeout(openTimer);
+    if (tip) hideTimer = win.setTimeout(hide, grace);
+  });
+  scope.listen(root, "focusin", (e) => {
+    const el = e.target.closest?.(selector);
+    if (el && root.contains(el) && el.matches(":focus-visible")) { clear(); show(el); }
+  });
+  scope.listen(root, "focusout", (e) => { if (e.target.closest?.(selector)) hide(); });
+  for (const type of ["pointerdown", "contextmenu"]) scope.listen(doc, type, (e) => { if (!tip?.contains(e.target)) hide(); }, true);
+  scope.listen(doc, "scroll", (e) => { if (!tip?.contains(e.target)) hide(); }, true);
+  scope.listen(doc, "keydown", (e) => { if (e.key === "Escape" && tip) hide(); }, true);
+  scope.add?.(hide);
+  return { hide };
+}
+
+const scope = { listen: (t, ty, fn, o) => t.addEventListener(ty, fn, o), add() {} };
+window.tipHtml = "<div class=\"bxf-itip__body\" style=\"--c: var(--bxf-rarity-epic); --n: var(--bxf-rarity-epic-name)\">\n  <div class=\"bxf-itip__name\">Stormcaller&#x27;s Gauntlet ×2</div>\n  <div class=\"bxf-itip__kind\">Epic · Gauntlet <span class=\"bxf-card__badge\">✦ Magic</span></div>\n  <div class=\"bxf-itip__meta\"><span class=\"is-unmet\">Requires Level 8 · you are 5</span><span>3 lb</span></div>\n  <div class=\"bxf-itip__sec\">\n    <div><b>2 / 3</b> <span class=\"bxf-itip__muted\">per copy</span> · <span class=\"bxf-itip__muted\">When empty: stays, unusable</span></div>\n    <div class=\"bxf-itip__muted\">↻ Button: all</div><div class=\"bxf-itip__muted\">↻ Recharges every 3 of your turns: all</div>\n  </div>\n  <div class=\"bxf-itip__sec\"><span class=\"bxf-itip__lbl\">When used</span><span class=\"bxf-itip__chg\">HP <b class=\"is-up\">+2d4</b></span></div>\n  <div class=\"bxf-itip__dice\"><b>2d6 + 3</b> Lightning Damage <span class=\"bxf-itip__muted\">[5–15]</span></div>\n  <div class=\"bxf-itip__line bxf-line--stat\" style=\"\">◇ <b>+1</b> Dexterity Modifier <em>while carried</em> <span class=\"bxf-tag\">PASSIVE</span></div>\n  <div class=\"bxf-itip__line bxf-line--stat\" style=\"\">◇ <b>+10%</b> Intelligence <em>while carried</em> <span class=\"bxf-tag\">PASSIVE</span></div>\n  <div class=\"bxf-itip__line bxf-line--lock\" style=\"\">◇ <b>+2</b> Constitution <span class=\"bxf-tag bxf-tag--locked\">Locked</span></div>\n  <div class=\"bxf-itip__line bxf-line--hidden\" style=\"\">◇ Unknown property</div>\n  <div class=\"bxf-itip__line bxf-line--star\" style=\"\">★ Strikes against wet targets arc to one more enemy within 10 ft.</div>\n  \n  <div class=\"bxf-itip__desc\"><span>Forged in the eye of a dying storm. When you strike, the air smells of rain.</span></div>\n  \n</div>\n";
+wireItemTooltip(document.getElementById("root"), { scope, selector: ".bxf-inv__item", delay: 300, build: async () => window.tipHtml });
+</script></body></html>

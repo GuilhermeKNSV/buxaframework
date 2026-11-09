@@ -15,6 +15,36 @@ import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mj
  * touches Foundry globals at import time). `env` supplies game/CONFIG access for context.
  */
 export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null } = {}) {
+  /** What an item shows (item sheet, inventory tooltip): one place, so both always match (items R98). */
+  function itemContextFor(item) {
+    const { game, CONFIG } = env;
+    const actor = item.actor;
+    const abilities = actor
+      ? Object.fromEntries(Object.entries(actor.system.abilities ?? {}).map(([k, a]) => [k, { value: a.value, mod: a.mod }]))
+      : null;
+    const weight = item.system.weight?.value ?? item.system.weight;
+    return prepareItemSheetContext({
+      item: {
+        name: item.name,
+        img: item.img,
+        typeName: game.i18n.localize(CONFIG.Item.typeLabels?.[item.type] ?? item.type),
+        weight: typeof weight === "number" ? weight : null,
+        flagRules: item._source.flags?.[MODULE_ID]?.item,
+        usageFlag: item._source.flags?.[MODULE_ID]?.usage,
+        owned: item.isOwner,
+        actor: actor ? { abilities, level: actor.system.details?.level ?? null } : null
+      },
+      isGM: game.user.isGM,
+      defaults: itemDisplay?.(),
+      resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id,
+      materialName: (uuid) => env.foundry.utils.fromUuidSync(uuid)?.name ?? null,
+      gmTags: game.settings.get(MODULE_ID, "gmTags") !== false,
+      localize: (key) => game.i18n.localize(key),
+      format: (key, data) => game.i18n.format(key, data),
+      targetLabel: (target) => targetLabel(target, CONFIG, game)
+    });
+  }
+
   const { api, sheets } = applications;
   const { HandlebarsApplicationMixin } = api;
 
@@ -85,36 +115,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
 
     async _prepareContext(options) {
       const context = await super._prepareContext(options);
-      const { game, CONFIG } = env;
-      const item = this.document;
-      const actor = item.actor;
-      const abilities = actor
-        ? Object.fromEntries(Object.entries(actor.system.abilities ?? {}).map(([k, a]) => [k, { value: a.value, mod: a.mod }]))
-        : null;
-      const weight = item.system.weight?.value ?? item.system.weight;
-      return {
-        ...context,
-        ...prepareItemSheetContext({
-          item: {
-            name: item.name,
-            img: item.img,
-            typeName: game.i18n.localize(CONFIG.Item.typeLabels?.[item.type] ?? item.type),
-            weight: typeof weight === "number" ? weight : null,
-            flagRules: item._source.flags?.[MODULE_ID]?.item,
-            usageFlag: item._source.flags?.[MODULE_ID]?.usage,
-            owned: item.isOwner,
-            actor: actor ? { abilities, level: actor.system.details?.level ?? null } : null
-          },
-          isGM: game.user.isGM,
-          defaults: itemDisplay?.(),
-          resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id,
-          materialName: (uuid) => env.foundry.utils.fromUuidSync(uuid)?.name ?? null,
-          gmTags: game.settings.get(MODULE_ID, "gmTags") !== false,
-          localize: (key) => game.i18n.localize(key),
-          format: (key, data) => game.i18n.format(key, data),
-          targetLabel: (target) => targetLabel(target, CONFIG, game)
-        })
-      };
+      return { ...context, ...itemContextFor(this.document) };
     }
   }
 
@@ -130,7 +131,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
     }
   }) : null;
   ghost?.install();
-  const invTab = inventory ? createInventoryTab({ inventory, itemUse, transfers, env, outside, ghost, gateway }) : null;
+  const invTab = inventory ? createInventoryTab({ inventory, itemUse, transfers, env, outside, ghost, gateway, itemContextFor }) : null;
   const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, env });
   return { ActorSheet, ItemSheet: BuxaItemSheet };
 }

@@ -1,0 +1,21 @@
+<div class="bxf-itip__body" style="--c: {{color}}; --n: {{nameColor}}">
+  <div class="bxf-itip__name">{{name}}</div>
+  {{#if kind}}<div class="bxf-itip__kind">{{kind}}{{#if kindBadge}} <span class="bxf-card__badge">✦ {{kindBadge}}</span>{{/if}}</div>{{/if}}
+  {{#if meta}}<div class="bxf-itip__meta">{{#if level}}<span class="{{#if level.unmet}}is-unmet{{/if}}">{{level.text}}</span>{{/if}}{{#if weightText}}<span>{{weightText}}</span>{{/if}}</div>{{/if}}
+  {{#if charges}}
+  <div class="bxf-itip__sec">
+    <div><b>{{charges.text}}</b> <span class="bxf-itip__muted">{{charges.perCopy}}</span>{{#if charges.exhaust}} · <span class="bxf-itip__muted">{{charges.exhaust}}</span>{{/if}}</div>
+    {{#each charges.methods}}<div class="bxf-itip__muted">↻ {{text}}</div>{{/each}}
+  </div>
+  {{/if}}
+  {{#if whenUsed.length}}
+  <div class="bxf-itip__sec"><span class="bxf-itip__lbl">{{localize "BUXA.Item.WhenUsed"}}</span>{{#each whenUsed}}<span class="bxf-itip__chg">{{resource}} <b class="{{#if down}}is-down{{else}}is-up{{/if}}">{{amount}}</b></span>{{/each}}</div>
+  {{/if}}
+  {{#each dice}}<div class="bxf-itip__dice"><b>{{formula}}</b> {{label}}{{#if range}} <span class="bxf-itip__muted">{{range}}</span>{{/if}}</div>{{/each}}
+  {{#each lines}}
+  <div class="bxf-itip__line bxf-line--{{kind}}" style="{{style}}">{{#if star}}★{{else}}◇{{/if}} {{#if value}}<b>{{value}}</b> {{/if}}{{text}}{{#if condition}} <em>{{condition}}</em>{{/if}}{{#if passiveTag}} <span class="bxf-tag">{{passiveTag}}</span>{{/if}}{{#if tagText}} <span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}</div>
+  {{/each}}
+  {{#each decorations}}<div class="bxf-itip__deco"{{#if color}} style="color: {{color}}"{{/if}}>{{text}}</div>{{/each}}
+  {{#if description.length}}<div class="bxf-itip__desc">{{#each description}}{{#if newline}}<br>{{else}}{{#if space}} {{/if}}{{/if}}<span>{{text}}</span>{{#if locked}} <span aria-hidden="true">🔒</span>{{/if}}{{/each}}</div>{{/if}}
+  {{#if empty}}<div class="bxf-itip__muted">{{emptyText}}</div>{{/if}}
+</div>

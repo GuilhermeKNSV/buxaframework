@@ -41,6 +41,7 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
     tag: line.tag,
     tagText: line.tag ? localize(tagKeys[line.tag]) : "",
     iconSvg: lineIconSvg(line.icon),
+    passive: line.passive === true,
     style: line.color ? `--lc: ${line.color}` : ""
   }));
 

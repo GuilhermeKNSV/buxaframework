@@ -125,3 +125,8 @@
 - [ ] Transform on empty (single item): the same item changes into the target — it keeps its place in the inventory; charges reset. A stack still splits one off.
 - [ ] Item sheet: charges "2 / 3 per copy", when-empty text, one line per recharge method, a "When used" list.
 
+## M2d-5 — Tooltip, menu, breakdown (check in Foundry)
+- [ ] Inventory: rest the pointer on an item for 1 s: a tooltip opens to its right (left near the screen edge) with name ×N, Rarity · Type, level (red when too low) and total weight, charges and recharge lines, When used, dice, bonuses (PASSIVE tag), decorations and the description. Move into it: it stays. Click, right-click, scroll or drag: it hides. Not shown for an item whose sheet is open. Tab onto a tile: it opens at once.
+- [ ] Right-click an item: entries that do not apply right now are greyed and say why (no charges, already full, open a scene first). Use / Recharge / Drop / Delete each report what happened.
+- [ ] Attribute breakdown: item rows show the line's own label or a PASSIVE tag; a "Proficiencies using it" group lists proficiencies that add this modifier. Resource name → breakdown: base max, each item raising it, current.
+
