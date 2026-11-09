@@ -706,8 +706,126 @@
       "BeamNever": "Never (right-click only)"
     },
     "Fx": {
-      "Level": "Level",
-      "Rebirth": "Rebirth"
+      "Say": {
+        "timedOwn": "For {n} of the target's own turns",
+        "timedEvery": "For {n} turns (every combatant's turn counts)",
+        "passive": "While it is on (passive)",
+        "permanent": "Permanent, until removed",
+        "when": {
+          "apply": "When applied",
+          "start": "At the start of its turns",
+          "end": "At the end of its turns",
+          "remove": "When it ends"
+        },
+        "fill": "+{amount} {resource}",
+        "drain": "−{amount} {resource}",
+        "roll": "roll {formula}",
+        "whileActive": "while it lasts",
+        "again": "Applied again",
+        "stack": {
+          "refresh": "restarts its time",
+          "stack": "stacks (max {max}); amounts grow per stack",
+          "replace": "replaces the old one"
+        },
+        "nothing": "It does nothing yet: switch on a trigger or add a modifier."
+      },
+      "Window": "Effects",
+      "EditorTitle": "Effect · {name}",
+      "MenuName": "Effects",
+      "MenuLabel": "Open the Effects list",
+      "MenuHint": "Every effect template in the world: timed, passive and permanent effects with their triggers and modifiers.",
+      "SidebarButton": "Effects",
+      "Search": "Search effects",
+      "New": "New effect",
+      "NewName": "New effect",
+      "Count": "{n} effects · in the “Buxa Effects” folder",
+      "Empty": "No effects yet. Make one with New effect.",
+      "NoMatch": "No effect matches.",
+      "Unnamed": "Unnamed effect",
+      "Filter": {
+        "all": "All",
+        "timed": "Timed",
+        "passive": "Passive",
+        "permanent": "Permanent"
+      },
+      "Mode": {
+        "timed": "Timed",
+        "passive": "Passive",
+        "permanent": "Permanent"
+      },
+      "Turns": "{n} turns",
+      "StacksX": "stacks ×{n}",
+      "Stack": {
+        "refresh": "Refresh",
+        "stack": "Stack",
+        "replace": "Replace"
+      },
+      "CountAt": {
+        "start": "start",
+        "end": "end"
+      },
+      "TurnRule": {
+        "own": "own turns",
+        "every": "every turn"
+      },
+      "When": {
+        "apply": "When applied",
+        "start": "At its turn start",
+        "end": "At its turn end",
+        "remove": "When it ends"
+      },
+      "Op": {
+        "fill": "Fill",
+        "drain": "Drain"
+      },
+      "Amt": {
+        "flat": "Flat",
+        "percent": "%",
+        "dice": "Dice"
+      },
+      "Field": {
+        "value": "score",
+        "mod": "modifier"
+      },
+      "Picture": "Change picture",
+      "Name": "Name",
+      "Rarity": "Rarity",
+      "Sect": {
+        "behaviour": "Behaviour",
+        "triggers": "Triggers",
+        "modifiers": "Modifiers",
+        "description": "Description & discovery"
+      },
+      "Kind": "Kind",
+      "Lasts": "Lasts",
+      "TurnsCounted": "turns, counted at their",
+      "Again": "Applied again",
+      "Max": "max",
+      "TickLabel": "Tick label",
+      "TickPlaceholder": "e.g. Burning",
+      "Roll": "Roll",
+      "Formula": "Dice formula",
+      "Resource": "Resource",
+      "Amount": "Amount",
+      "Label": "Label",
+      "LabelPlaceholder": "label (optional)",
+      "Remove": "Remove",
+      "AddResource": "+ Resource change",
+      "AddRoll": "+ Dice roll",
+      "AddModifier": "+ Modifier",
+      "Changes": "What it changes",
+      "DescPlaceholder": "What players read about this effect.",
+      "Discovery": "Discovery",
+      "SummaryCap": "Live summary · what it does",
+      "TickLater": "Turn ticks run in combat (M10). Until then the effect applies, shows and can be removed; its turns don't count down yet.",
+      "Delete": "Delete",
+      "Discard": "Discard changes",
+      "Save": "Save changes",
+      "Unsaved": "Unsaved changes",
+      "HasProblems": "Fix the marked fields to save.",
+      "Saved": "Saved {name}.",
+      "DeleteTitle": "Delete effect",
+      "DeleteAsk": "Delete <b>{name}</b>? This cannot be undone."
     },
     "Inv": {
       "Cells": "{used} / {total} cells",

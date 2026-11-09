@@ -1,6 +1,7 @@
 # Needs from owner (living checklist)
 
 ## Open — M5 equipment (restart Foundry once: version 2.0.0-m5a; then F5)
+- [ ] M5-5 Effects: Items sidebar → **Effects** button (GM) or Settings → Buxa → Effects opens the list. New effect creates it in a "Buxa Effects" folder and opens the editor. Change kind, turns, stacking, switch triggers on and add resource changes / dice rolls, add modifiers; the summary on the right follows as you type. Save / Discard / Delete. Effects are not applied to characters yet (M5-6) and turns don't tick until combat (M10).
 - [ ] Inventory tab: **Equipment** above the inventory, both visible in the default window (620 × 940; close and reopen the sheet). Scroll the tab, then move an item: the scroll position stays. (dark framed panel, slot outlines). Default layout: hands both sides with loadout buttons **1 2** under them, helmet, amulet, body, two rings, gloves, belt, boots, five flasks, two small stack slots.
 - [ ] dnd5e items equip by their type until the Configure section (M5-4) lets you choose: weapons/rods/wands → hands, armor → body, shields → offhand, rings → rings, trinkets → amulet/misc, clothing → any clothing slot, wondrous → any, potions → flasks, scrolls → scroll/misc, other consumables → misc, containers → backpack. Loot and tools can't be equipped.
 - [ ] Drag an item onto a fitting slot: green while over it, red when it doesn't fit (wrong type, level); it flies in and squashes. Drag it back onto the grid: it's taken off there.

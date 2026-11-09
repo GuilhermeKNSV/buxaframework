@@ -47,6 +47,7 @@ zero-width boxes). This check exists so those never reach the owner again.
 - Notices (floating pickups, chips, errors): `node tools/preview-notices.mjs`
 - Ground item carried over an inventory: `node tools/preview-carry.mjs` (after preview-inventory)
 - Inventory drag stress test (fast drags, re-grab mid-drop, turning): `node tools/stress-drag.mjs` (exit 1 on failure). Run after any change to `item-drag.mjs`.
+- Effects list + effect editor: `node tools/preview-effects.mjs`
 - Then: `npm test` and `npm run check`
 
 ## New UI surface?

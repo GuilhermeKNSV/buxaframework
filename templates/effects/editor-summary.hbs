@@ -1,0 +1,9 @@
+<aside class="bxf-fx__sum" aria-live="polite">
+  <span class="bxf-fx__cap">{{localize "BUXA.Fx.SummaryCap"}}</span>
+  <div class="bxf-fx__card" style="--c: {{color}}">
+    <h4>{{summary.name}}</h4>
+    <span class="bxf-fx__sub">{{summary.sub}}</span>
+    <ul class="bxf-fx__say">{{#each summary.lines}}<li>{{#each parts}}<span{{#if tone}} class="is-{{tone}}"{{/if}}>{{text}}</span>{{/each}}</li>{{/each}}</ul>
+  </div>
+  {{#if timed}}<p class="bxf-fx__later">{{localize "BUXA.Fx.TickLater"}}</p>{{/if}}
+</aside>

@@ -1,0 +1,7 @@
+<div class="bxf-fxl__head">
+  <div class="bxf-fxl__bar">
+    <input type="search" class="bxf-fxl__search" data-fx-search value="{{search}}" placeholder="{{localize "BUXA.Fx.Search"}}" aria-label="{{localize "BUXA.Fx.Search"}}">
+    <button type="button" class="bxf-btn bxf-btn--primary" data-fx-new><i class="fa-solid fa-plus" inert></i> {{localize "BUXA.Fx.New"}}</button>
+  </div>
+  <div class="bxf-seg bxf-seg--sm bxf-seg--fill" role="tablist">{{#each filters}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-fx-filter="{{value}}" role="tab" aria-selected="{{on}}">{{label}}</button>{{/each}}</div>
+</div>

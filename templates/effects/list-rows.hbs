@@ -1,0 +1,14 @@
+<div class="bxf-fxl">
+  <div class="bxf-fxl__rows" data-bxf-keep-scroll>
+    {{#each rows}}
+    <div class="bxf-fxl__row{{#if on}} is-on{{/if}}" style="--c: {{color}}" data-fx-row data-id="{{id}}" data-uuid="{{uuid}}" draggable="true" role="button" tabindex="0">
+      <span class="bxf-fxl__grip" aria-hidden="true">⋮⋮</span>
+      <span class="bxf-fxl__icon"><img src="{{img}}" alt=""></span>
+      <span class="bxf-fxl__name"><b>{{name}}</b><span>{{line}}</span></span>
+    </div>
+    {{/each}}
+    {{#if empty}}<p class="bxf-fxl__empty">{{localize "BUXA.Fx.Empty"}}</p>{{/if}}
+    {{#if noMatch}}<p class="bxf-fxl__empty">{{localize "BUXA.Fx.NoMatch"}}</p>{{/if}}
+  </div>
+  <footer class="bxf-fxl__foot">{{count}}</footer>
+</div>

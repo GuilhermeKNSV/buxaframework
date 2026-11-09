@@ -30,6 +30,8 @@ import { createImageLibraryClass } from "./ui/apps/image-library.mjs";
 import { createEquipment } from "./services/equipment.mjs";
 import { createEquipmentDesignerClass } from "./ui/apps/equipment-designer.mjs";
 import { createEquipArtEditor } from "./ui/apps/equip-art-editor.mjs";
+import { createEffects } from "./services/effects.mjs";
+import { createEffectWindows } from "./ui/apps/effects-windows.mjs";
 import { setImagePicker } from "./ui/base/image-pick.mjs";
 import { seedFromLegacySwitches } from "./core/items/display-defaults.mjs";
 import { createProgressionFx } from "./integrations/progression-fx.mjs";
@@ -215,6 +217,37 @@ Hooks.once("init", () => {
   game.settings.registerMenu(MODULE_ID, "itemDisplay", {
     name: "BUXA.IDS.MenuName", label: "BUXA.IDS.MenuLabel", hint: "BUXA.IDS.MenuHint",
     icon: "fa-solid fa-swatchbook", type: ItemDisplaySettings, restricted: true
+  });
+  // Effects (M5-5): effect templates are world items of kind Effect, edited in their own windows (board 11).
+  const effects = createEffects({
+    moduleId: MODULE_ID, gateway: runtime.gateway, logger: runtime.logger,
+    docs: {
+      items: () => game.items.contents,
+      folder: async (name) => {
+        const found = game.folders.find((f) => f.type === "Item" && f.name === name);
+        return (found ?? await CONFIG.Folder.documentClass.create({ name, type: "Item" }))?.id ?? null;
+      },
+      create: (data) => CONFIG.Item.documentClass.create(data),
+      remove: (item) => item.delete()
+    }
+  });
+  const effectWindows = createEffectWindows(foundry.applications, BuxaAppMixin, { env: globalThis, effects,
+    resourceChoices: () => (runtime.registry.get("progression").resources ?? []).map((r) => ({ id: r.id, label: r.label })) });
+  game.settings.registerMenu(MODULE_ID, "effects", {
+    name: "BUXA.Fx.MenuName", label: "BUXA.Fx.MenuLabel", hint: "BUXA.Fx.MenuHint",
+    icon: "fa-solid fa-wand-sparkles", type: effectWindows.EffectsMenu, restricted: true
+  });
+  // A button at the top of the Items sidebar opens the list (GM only). Hook: render<Class> for each class in the chain.
+  Hooks.on("renderItemDirectory", (app, element) => {
+    if (!game.user.isGM || element.querySelector("[data-bxf-effects]")) return;
+    const bar = element.querySelector(".header-actions");
+    if (!bar) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.dataset.bxfEffects = "";
+    btn.innerHTML = `<i class="fa-solid fa-wand-sparkles" inert></i> <span>${game.i18n.localize("BUXA.Fx.SidebarButton")}</span>`;
+    btn.addEventListener("click", () => effectWindows.openList());
+    bar.append(btn);
   });
   const EquipmentDesigner = createEquipmentDesignerClass(foundry.applications, BuxaAppMixin, { registry: runtime.registry, env: globalThis });
   game.settings.registerMenu(MODULE_ID, "equipmentLayout", {

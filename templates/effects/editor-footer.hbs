@@ -1,0 +1,6 @@
+<footer class="bxf-fx__foot">
+  <button type="button" class="bxf-btn bxf-btn--quiet bxf-btn--danger" data-fx="delete">{{localize "BUXA.Fx.Delete"}}</button>
+  <span class="bxf-fx__state">{{#if problems}}{{localize "BUXA.Fx.HasProblems"}}{{else if dirty}}{{localize "BUXA.Fx.Unsaved"}}{{/if}}</span>
+  <button type="button" class="bxf-btn bxf-btn--quiet" data-fx="discard" {{#unless dirty}}disabled{{/unless}}>{{localize "BUXA.Fx.Discard"}}</button>
+  <button type="button" class="bxf-btn bxf-btn--primary" data-fx="save" {{#unless dirty}}disabled{{/unless}}>{{localize "BUXA.Fx.Save"}}</button>
+</footer>
