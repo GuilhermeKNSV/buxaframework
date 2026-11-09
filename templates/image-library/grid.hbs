@@ -1,0 +1,19 @@
+<main class="bxf-lib__main" data-lib-drop style="--tile: {{tileSize}}px">
+  {{#if error}}<div class="bxf-lib__empty" role="alert"><b>{{localize "BUXA.Lib.Error"}}</b><span>{{error}}</span></div>
+  {{else if loading}}<div class="bxf-lib__empty"><b>{{localize "BUXA.Lib.Loading"}}</b></div>
+  {{else if folderMode}}<div class="bxf-lib__empty"><b>{{localize "BUXA.Lib.FolderModeTitle"}}</b><span>{{localize "BUXA.Lib.FolderModeHint"}}</span></div>
+  {{else if empty}}<div class="bxf-lib__empty"><b>{{empty.title}}</b><span>{{empty.hint}}</span></div>
+  {{else}}
+  <div class="bxf-lib__grid" role="listbox" aria-label="{{localize "BUXA.Lib.Images"}}" tabindex="0">
+    {{#each tiles}}
+    <button type="button" class="bxf-lib__tile{{#if sel}} is-sel{{/if}}" role="option" aria-selected="{{sel}}" data-lib-tile="{{path}}" aria-label="{{name}}" tabindex="-1">
+      {{#if used}}<span class="bxf-lib__use">{{localize "BUXA.Lib.InUse"}}</span>{{/if}}
+      {{#if fav}}<span class="bxf-lib__tfav" aria-hidden="true">★</span>{{/if}}
+      <span class="bxf-lib__thumb"><img src="{{src}}" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">{{name}}</span>
+    </button>
+    {{/each}}
+  </div>
+  {{#if more}}<button type="button" class="bxf-btn bxf-lib__more" data-lib="more">{{more.label}}</button>{{/if}}
+  {{/if}}
+</main>

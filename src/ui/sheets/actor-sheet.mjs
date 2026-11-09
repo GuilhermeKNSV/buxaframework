@@ -1,5 +1,6 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
+import { pickImage } from "../base/image-pick.mjs";
 import { buildActorSheetContext, attributeBreakdown, rollMenu, resourceBreakdown } from "./actor-sheet-context.mjs";
 import { openPopover } from "../base/popover.mjs";
 import { makeSortable } from "../base/sortable.mjs";
@@ -369,10 +370,11 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
             const key = ev.target.closest?.("[data-bxf-browse]")?.dataset.bxfBrowse;
             if (!key) return;
             const input = root.querySelector(`[data-bxf-path="${key}"]`);
-            new env.foundry.applications.apps.FilePicker.implementation({
-              type: "image", current: input.value,
-              callback: (path) => { input.value = path; root.querySelector(`[data-bxf-preview="${key}"]`).src = path; }
-            }).render({ force: true });
+            pickImage({ current: input.value }).then((path) => {
+              if (!path) return;
+              input.value = path;
+              root.querySelector(`[data-bxf-preview="${key}"]`).src = path;
+            });
           });
           root.addEventListener("input", (ev) => {
             const key = ev.target.dataset?.bxfPath;

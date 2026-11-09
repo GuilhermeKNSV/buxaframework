@@ -1,5 +1,6 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
+import { pickImage } from "../base/image-pick.mjs";
 import { deepClone } from "../../core/deep.mjs";
 import { readVersioned } from "../../core/versioned.mjs";
 import { getPath, setPath, unsetPath, coerce, errorsByPath } from "../../core/forms.mjs";
@@ -176,7 +177,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       wireWritingEditor(this.element, {
         scope: this.bxfScope, get: () => this.draft, set, newId: () => env.foundry.utils.randomID(),
         setItemImage: (img) => { this.draftImg = img; this.#remember(); this.render({ parts: ["body", "preview"] }); },
-        pickImage: (current) => new Promise((resolve) => new env.foundry.applications.apps.FilePicker.implementation({ type: "image", current, callback: resolve }).browse()),
+        pickImage: (current) => pickImage({ current }),
         styleOpen: { get: () => this.styleOpen, set: (p) => { this.styleOpen = p; } }
       });
     }

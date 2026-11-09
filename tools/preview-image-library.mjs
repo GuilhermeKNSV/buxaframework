@@ -1,0 +1,66 @@
+// Preview + layout check of the Buxa Image Library (design m2d/ImageLibrary) with Foundry's CSS and Foundry's own icons.
+// Usage: node tools/preview-image-library.mjs → design/previews/image-library-<state>[-narrow].png. Exit 1 on layout problems.
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import Handlebars from "handlebars";
+import { chromium } from "playwright";
+import { defaultPrefs, usedImages, defaultImageLibrary } from "../src/core/media/library.mjs";
+import { buildLibraryView } from "../src/ui/apps/image-library-context.mjs";
+import { foundryHead, foundryWindow, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const PUBLIC = "D:/Foundry/Foundry Virtual Tabletop/resources/app/public/";
+const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
+const localize = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
+const format = (key, d) => localize(key).replace(/\{(\w+)\}/g, (_, k) => d[k]);
+Handlebars.registerHelper("localize", localize);
+const parts = ["head", "tree", "grid", "preview", "foot"].map((p) => Handlebars.compile(readFileSync(`${root}templates/image-library/${p}.hbs`, "utf8")));
+
+const dir = "icons/weapons/swords";
+const files = readdirSync(`${PUBLIC}${dir}`).filter((f) => /\.(webp|png|svg)$/.test(f)).map((f) => `${dir}/${encodeURIComponent(f)}`);
+const listings = new Map([
+  ["public:", { dirs: ["icons"], files: [] }],
+  ["public:icons", { dirs: ["icons/commodities", "icons/consumables", "icons/equipment", "icons/magic", "icons/weapons"], files: [] }],
+  ["public:icons/weapons", { dirs: ["icons/weapons/axes", "icons/weapons/bows", "icons/weapons/swords", "icons/weapons/a-very-long-folder-name-for-wrapping"], files: [] }],
+  ["public:icons/weapons/swords", { dirs: [], files }]
+]);
+const prefs = { ...defaultPrefs(), favImages: [files[3], files[7]], favFolders: [{ source: "public", path: "icons/weapons/swords" }, { source: "data", path: "worlds/test/portraits" }], recent: files.slice(0, 5) };
+const used = usedImages([{ label: "Stormcaller's Longsword of the Endless Tempest", paths: [files[3]] }, { label: "Bob", paths: [files[0], files[3]] }, { label: "Guard", paths: [files[9]] }]);
+const base = {
+  source: "public", path: "icons/weapons/swords", query: "", collection: "all", selected: files[3], shown: 300, scan: null, prefs, used,
+  home: { source: "public", path: "icons" }, listings, expanded: new Set(["icons", "icons/weapons", "icons/weapons/swords"]),
+  folderMode: false, allowNone: true, isGM: true, canUpload: false, title: "Image library", error: null
+};
+const states = {
+  pick: base,
+  search: { ...base, query: "blade", scan: { busy: true, images: files.slice(0, 6), folders: 12, partial: false } },
+  empty: { ...base, collection: "favorites", prefs: { ...prefs, favImages: [] }, selected: null },
+  upload: { ...base, source: "data", path: "worlds/test/portraits", listings: new Map([["data:", { dirs: ["worlds"], files: [] }], ["data:worlds/test/portraits", { dirs: [], files: [] }]]), canUpload: true, selected: null, expanded: new Set() },
+  folder: { ...base, folderMode: true, selected: null, home: defaultImageLibrary().home }
+};
+
+mkdirSync(`${root}design/previews`, { recursive: true });
+const browser = await chromium.launch();
+let failures = 0;
+for (const [label, width, height] of [["", 1060, 700], ["-narrow", 760, 640]]) {
+  for (const [name, s] of Object.entries(states)) {
+    const ctx = buildLibraryView(s, { localize, format });
+    const body = parts.map((t) => t(ctx)).join("\n");
+    const html = `<!doctype html><html><head><meta charset="utf-8"><base href="${pathToFileURL(PUBLIC).href}">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
+<body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-image-library", title: ctx.title, body, width, height })}</body></html>`;
+    const file = `${root}design/previews/image-library-${name}${label}.html`;
+    writeFileSync(file, html);
+    const page = await browser.newPage({ viewport: { width: width + 40, height: height + 40 } });
+    await page.goto(pathToFileURL(file).href);
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${root}design/previews/image-library-${name}${label}.png` });
+    const problems = await lintLayout(page, ".window-content");
+    failures += problems.length;
+    console.log(`${name}${label || " (default)"}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);
+    for (const p of problems) console.log(`   - ${p}`);
+    await page.close();
+  }
+}
+await browser.close();
+console.log(failures ? `Layout check: ${failures} problem(s). Browser preview with Foundry CSS, not Foundry itself.` : "Layout check passed. Browser preview with Foundry CSS, not Foundry itself.");
+process.exit(failures ? 1 : 0);

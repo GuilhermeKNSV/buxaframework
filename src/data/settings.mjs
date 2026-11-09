@@ -6,6 +6,7 @@
 import { LOOT_RULES_VERSION, defaultLootRules, normalizeLootRules } from "../core/loot/records.mjs";
 import { ITEM_DISPLAY_VERSION, defaultItemDisplay, normalizeItemDisplay } from "../core/items/display-defaults.mjs";
 import { INVENTORY_CONFIG_VERSION, defaultInventoryConfig, normalizeInventoryConfig } from "../core/inventory/board.mjs";
+import { IMAGE_LIBRARY_VERSION, PREFS_VERSION, defaultImageLibrary, normalizeImageLibrary, defaultPrefs, normalizePrefs } from "../core/media/library.mjs";
 import { PROGRESSION_CONFIG_VERSION, defaultProgressionConfig, normalizeProgressionConfig } from "../core/progression/config.mjs";
 
 export const JOURNAL_LIMIT = 50;
@@ -92,6 +93,23 @@ export const SETTING_DEFINITIONS = {
     versions: [LOOT_RULES_VERSION],
     default: defaultLootRules,
     normalize: normalizeLootRules
+  },
+  // Image Library (design m2d/ImageLibrary): the world's home folder (GM) and each user's favorites and recent images.
+  imageLibrary: {
+    scope: "world",
+    config: false,
+    type: Object,
+    versions: [IMAGE_LIBRARY_VERSION],
+    default: defaultImageLibrary,
+    normalize: normalizeImageLibrary
+  },
+  imageLibraryPrefs: {
+    scope: "user",
+    config: false,
+    type: Object,
+    versions: [PREFS_VERSION],
+    default: defaultPrefs,
+    normalize: normalizePrefs
   },
   sheetUi: {
     scope: "client",

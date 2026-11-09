@@ -1,0 +1,8 @@
+<aside class="bxf-lib__preview{{#unless showPreview}} is-hidden{{/unless}}{{#unless preview}} is-blank{{/unless}}" data-lib-preview>
+  <span class="bxf-lib__cap">{{localize "BUXA.Lib.Preview"}}</span>
+  <div class="bxf-lib__stage"><img src="{{preview.src}}" alt="" data-lib-pimg><span class="bxf-lib__hint">{{localize "BUXA.Lib.PreviewHint"}}</span></div>
+  <div class="bxf-lib__pname"><b data-lib-pname>{{preview.name}}</b>{{#if preview}}<button type="button" class="bxf-lib__fav{{#if preview.fav}} is-on{{/if}}" data-lib="favImage" aria-pressed="{{preview.fav}}" aria-label="{{localize "BUXA.Lib.FavImage"}}">★</button>{{/if}}</div>
+  <div class="bxf-lib__ppath" data-lib-ppath>{{preview.path}}</div>
+  <div class="bxf-lib__psize" data-lib-psize></div>
+  {{#if preview.usedBy}}<div class="bxf-lib__pused">{{localize "BUXA.Lib.UsedBy"}} {{preview.usedBy}}</div>{{/if}}
+</aside>

@@ -1,0 +1,78 @@
+import { MODULE_ID } from "../../data/module.mjs";
+import { IMAGE_EXTENSIONS, usedImages } from "../../core/media/library.mjs";
+
+/**
+ * Foundry side of the Image Library: folder listings (cached), upload, images in use.
+ * Listing goes through FilePicker.browse (the server's file API), the same one Foundry's own browser uses.
+ */
+const CACHE_MAX = 256;
+const cache = new Map();
+
+export function createLibraryIo(env) {
+  const FP = () => env.foundry.applications.apps.FilePicker.implementation;
+  const extensions = IMAGE_EXTENSIONS.map((e) => `.${e}`);
+
+  /** { dirs, files } of a folder; served from the cache unless fresh. */
+  async function list(source, target, { fresh = false } = {}) {
+    const k = `${source}:${target}`;
+    if (!fresh && cache.has(k)) return cache.get(k);
+    const res = await FP().browse(source, target, { extensions });
+    const value = { dirs: [...(res.dirs ?? [])].sort(byName), files: [...(res.files ?? [])].sort(byName) };
+    cache.set(k, value);
+    if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value);
+    return value;
+  }
+
+  function forget(source, target) {
+    cache.delete(`${source}:${target}`);
+  }
+
+  function cached(source) {
+    const out = new Map();
+    for (const [k, v] of cache) if (k.startsWith(`${source}:`)) out.set(k, v);
+    return out;
+  }
+
+  /** Foundry's own rule (FilePicker#canCreateFolder): user data only, not its root or package roots, not other packages. */
+  function canUpload(source, target) {
+    if (source !== "data" || !target) return false;
+    if (env.game.user?.can?.("FILES_UPLOAD") === false) return false;
+    const [top, id] = target.split("/");
+    if (["worlds", "systems", "modules"].includes(target)) return false;
+    if (top === "worlds" && id !== env.game.world?.id) return false;
+    if (top === "systems" || top === "modules") return false;
+    return true;
+  }
+
+  async function upload(source, target, file) {
+    const res = await FP().upload(source, target, file, {}, { notify: false });
+    forget(source, target);
+    return res?.path ?? null;
+  }
+
+  /** Every picture this world uses: items, actors and their items, tokens, scenes, Buxa looks. */
+  function inUse() {
+    const g = env.game;
+    const owners = [];
+    const itemPaths = (i) => {
+      const r = i._source?.flags?.[MODULE_ID]?.item;
+      return [i.img, r?.scene?.img, ...(Array.isArray(r?.stackArt) ? r.stackArt.map((t) => t?.img) : [])];
+    };
+    for (const i of g.items?.contents ?? []) owners.push({ label: i.name, paths: itemPaths(i) });
+    for (const a of g.actors?.contents ?? []) {
+      owners.push({ label: a.name, paths: [a.img, a.prototypeToken?.texture?.src] });
+      for (const i of a.items?.contents ?? []) owners.push({ label: i.name, paths: itemPaths(i) });
+    }
+    for (const sc of g.scenes?.contents ?? []) {
+      owners.push({ label: sc.name, paths: [sc.background?.src] });
+      for (const t of sc.tokens?.contents ?? []) owners.push({ label: t.name, paths: [t.texture?.src] });
+    }
+    return usedImages(owners);
+  }
+
+  return { list, forget, cached, canUpload, upload, inUse };
+}
+
+function byName(a, b) {
+  return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+}

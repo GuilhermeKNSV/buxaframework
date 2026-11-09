@@ -1,0 +1,658 @@
+<!doctype html><html><head><meta charset="utf-8"><base href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
+<body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-image-library themed theme-dark" style="position:relative;width:1060px;height:700px;display:flex;flex-direction:column">
+<header class="window-header"><h1 class="window-title">Image library</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
+<section class="window-content"><div class="bxf-lib__head">
+  <div class="bxf-lib__top">
+    <div class="bxf-seg bxf-seg--sm" role="group" aria-label="Image source">
+      <button type="button" class="bxf-seg__opt" data-lib="source" data-value="data" aria-pressed="false">User data</button><button type="button" class="bxf-seg__opt is-on" data-lib="source" data-value="public" aria-pressed="true">Core data</button>
+    </div>
+    <label class="bxf-lib__search"><span aria-hidden="true">⌕</span><input type="search" data-lib-search value="" placeholder="Search this folder and its subfolders…" aria-label="Search this folder and its subfolders…" autocomplete="off" spellcheck="false"></label>
+    <div class="bxf-seg bxf-seg--sm" role="group" aria-label="Show">
+      <button type="button" class="bxf-seg__opt is-on" data-lib="collection" data-value="all" aria-pressed="true">All</button><button type="button" class="bxf-seg__opt" data-lib="collection" data-value="favorites" aria-pressed="false"><span class="bxf-lib__star" aria-hidden="true">★</span>Favorites</button><button type="button" class="bxf-seg__opt" data-lib="collection" data-value="recent" aria-pressed="false">Recent</button><button type="button" class="bxf-seg__opt" data-lib="collection" data-value="used" aria-pressed="false">In use</button>
+    </div>
+    
+  </div>
+
+  <div class="bxf-lib__crumbs">
+    <button type="button" class="bxf-btn bxf-btn--icon" data-lib="home" aria-label="Home folder">⌂</button>
+    <button type="button" class="bxf-btn bxf-btn--icon" data-lib="up" aria-label="Parent folder" >↑</button>
+    <nav class="bxf-lib__path" aria-label="Current folder">
+      <button type="button" class="bxf-lib__crumb" data-lib="go" data-path="">Core data</button><span class="bxf-lib__sep" aria-hidden="true">/</span><button type="button" class="bxf-lib__crumb" data-lib="go" data-path="icons">icons</button><span class="bxf-lib__sep" aria-hidden="true">/</span><button type="button" class="bxf-lib__crumb" data-lib="go" data-path="icons/weapons">weapons</button><span class="bxf-lib__sep" aria-hidden="true">/</span><button type="button" class="bxf-lib__crumb is-last" data-lib="go" data-path="icons/weapons/swords">swords</button>
+    </nav>
+    <button type="button" class="bxf-btn bxf-btn--quiet" data-lib="setHome">Make this the home folder</button>
+    <button type="button" class="bxf-lib__fav is-on" data-lib="favFolder" data-path="" aria-pressed="true" aria-label="Favorite folder">★</button>
+  </div>
+</div>
+
+<aside class="bxf-lib__tree">
+  <span class="bxf-lib__cap">Favorite folders</span>
+  <button type="button" class="bxf-lib__node is-on" data-lib="goFav" data-source="public" data-path="icons/weapons/swords" title="icons/weapons/swords"><span class="bxf-lib__star" aria-hidden="true">★</span><span class="bxf-lib__name">swords</span></button><button type="button" class="bxf-lib__node" data-lib="goFav" data-source="data" data-path="worlds/test/portraits" title="worlds/test/portraits"><span class="bxf-lib__star" aria-hidden="true">★</span><span class="bxf-lib__name">portraits</span></button>
+  <span class="bxf-lib__cap">Folders</span>
+  <div class="bxf-lib__nodes" role="tree">
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="true" style="--indent: 8px">
+      <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons" tabindex="-1" aria-hidden="true">▾</button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons"><span class="bxf-lib__name">icons</span></button>
+      
+    </div>
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 22px">
+      <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons/commodities" tabindex="-1" aria-hidden="true">▸</button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/commodities"><span class="bxf-lib__name">commodities</span></button>
+      
+    </div>
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 22px">
+      <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons/consumables" tabindex="-1" aria-hidden="true">▸</button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/consumables"><span class="bxf-lib__name">consumables</span></button>
+      
+    </div>
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 22px">
+      <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons/equipment" tabindex="-1" aria-hidden="true">▸</button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/equipment"><span class="bxf-lib__name">equipment</span></button>
+      
+    </div>
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 22px">
+      <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons/magic" tabindex="-1" aria-hidden="true">▸</button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/magic"><span class="bxf-lib__name">magic</span></button>
+      
+    </div>
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="true" style="--indent: 22px">
+      <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons/weapons" tabindex="-1" aria-hidden="true">▾</button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/weapons"><span class="bxf-lib__name">weapons</span></button>
+      
+    </div>
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 36px">
+      <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons/weapons/axes" tabindex="-1" aria-hidden="true">▸</button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/weapons/axes"><span class="bxf-lib__name">axes</span></button>
+      
+    </div>
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 36px">
+      <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons/weapons/bows" tabindex="-1" aria-hidden="true">▸</button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/weapons/bows"><span class="bxf-lib__name">bows</span></button>
+      
+    </div>
+    <div class="bxf-lib__row is-on" role="treeitem" aria-expanded="true" style="--indent: 36px">
+      <button type="button" class="bxf-lib__twist is-leaf" data-lib="toggle" data-path="icons/weapons/swords" tabindex="-1" aria-hidden="true">▾</button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/weapons/swords"><span class="bxf-lib__name">swords</span></button>
+      <span class="bxf-lib__star" aria-hidden="true">★</span>
+    </div>
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 36px">
+      <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons/weapons/a-very-long-folder-name-for-wrapping" tabindex="-1" aria-hidden="true">▸</button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/weapons/a-very-long-folder-name-for-wrapping"><span class="bxf-lib__name">a-very-long-folder-name-for-wrapping</span></button>
+      
+    </div>
+  </div>
+  <div class="bxf-lib__homeline"><span class="bxf-lib__cap">Home</span><span class="bxf-lib__hometext" title="Core data / icons">Core data / icons</span></div>
+</aside>
+
+<main class="bxf-lib__main" data-lib-drop style="--tile: 96px">
+    <div class="bxf-lib__grid" role="listbox" aria-label="Images" tabindex="0">
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/greatsword-blue.webp" aria-label="greatsword-blue.webp" tabindex="-1">
+      <span class="bxf-lib__use">IN USE</span>
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/greatsword-blue.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">greatsword-blue.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/greatsword-crossguard-barbed.webp" aria-label="greatsword-crossguard-barbed.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/greatsword-crossguard-barbed.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">greatsword-crossguard-barbed.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/greatsword-crossguard-blue.webp" aria-label="greatsword-crossguard-blue.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/greatsword-crossguard-blue.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">greatsword-crossguard-blue.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile is-sel" role="option" aria-selected="true" data-lib-tile="icons/weapons/swords/greatsword-crossguard-curved.webp" aria-label="greatsword-crossguard-curved.webp" tabindex="-1">
+      <span class="bxf-lib__use">IN USE</span>
+      <span class="bxf-lib__tfav" aria-hidden="true">★</span>
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/greatsword-crossguard-curved.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">greatsword-crossguard-curved.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/greatsword-crossguard-embossed-gold.webp" aria-label="greatsword-crossguard-embossed-gold.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/greatsword-crossguard-embossed-gold.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">greatsword-crossguard-embossed-gold.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/greatsword-crossguard-engraved-green.webp" aria-label="greatsword-crossguard-engraved-green.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/greatsword-crossguard-engraved-green.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">greatsword-crossguard-engraved-green.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/greatsword-crossguard-flanged-purple.webp" aria-label="greatsword-crossguard-flanged-purple.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/greatsword-crossguard-flanged-purple.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">greatsword-crossguard-flanged-purple.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/greatsword-crossguard-flanged-red.webp" aria-label="greatsword-crossguard-flanged-red.webp" tabindex="-1">
+      
+      <span class="bxf-lib__tfav" aria-hidden="true">★</span>
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/greatsword-crossguard-flanged-red.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">greatsword-crossguard-flanged-red.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/greatsword-crossguard-flanged.webp" aria-label="greatsword-crossguard-flanged.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/greatsword-crossguard-flanged.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">greatsword-crossguard-flanged.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/greatsword-crossguard-silver.webp" aria-label="greatsword-crossguard-silver.webp" tabindex="-1">
+      <span class="bxf-lib__use">IN USE</span>
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/greatsword-crossguard-silver.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">greatsword-crossguard-silver.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/greatsword-crossguard-steel.webp" aria-label="greatsword-crossguard-steel.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/greatsword-crossguard-steel.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">greatsword-crossguard-steel.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/greatsword-evil-green.webp" aria-label="greatsword-evil-green.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/greatsword-evil-green.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">greatsword-evil-green.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/greatsword-flamberge.webp" aria-label="greatsword-flamberge.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/greatsword-flamberge.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">greatsword-flamberge.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/greatsword-guard-gem-blue.webp" aria-label="greatsword-guard-gem-blue.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/greatsword-guard-gem-blue.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">greatsword-guard-gem-blue.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/greatsword-guard-gold-worn.webp" aria-label="greatsword-guard-gold-worn.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/greatsword-guard-gold-worn.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">greatsword-guard-gold-worn.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/greatsword-guard-gold.webp" aria-label="greatsword-guard-gold.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/greatsword-guard-gold.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">greatsword-guard-gold.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/greatsword-guard-jewel-green.webp" aria-label="greatsword-guard-jewel-green.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/greatsword-guard-jewel-green.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">greatsword-guard-jewel-green.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/greatsword-guard-split-eyes.webp" aria-label="greatsword-guard-split-eyes.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/greatsword-guard-split-eyes.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">greatsword-guard-split-eyes.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/greatsword-guard.webp" aria-label="greatsword-guard.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/greatsword-guard.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">greatsword-guard.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/greatsword-sheathed.webp" aria-label="greatsword-sheathed.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/greatsword-sheathed.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">greatsword-sheathed.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/machete.webp" aria-label="machete.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/machete.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">machete.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/scimitar-blue.webp" aria-label="scimitar-blue.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/scimitar-blue.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">scimitar-blue.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/scimitar-bone.webp" aria-label="scimitar-bone.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/scimitar-bone.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">scimitar-bone.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/scimitar-broad.webp" aria-label="scimitar-broad.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/scimitar-broad.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">scimitar-broad.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/scimitar-guard-brown.webp" aria-label="scimitar-guard-brown.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/scimitar-guard-brown.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">scimitar-guard-brown.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/scimitar-guard-gold.webp" aria-label="scimitar-guard-gold.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/scimitar-guard-gold.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">scimitar-guard-gold.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/scimitar-guard-red.webp" aria-label="scimitar-guard-red.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/scimitar-guard-red.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">scimitar-guard-red.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/scimitar-guard-wood.webp" aria-label="scimitar-guard-wood.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/scimitar-guard-wood.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">scimitar-guard-wood.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/scimitar-guard.webp" aria-label="scimitar-guard.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/scimitar-guard.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">scimitar-guard.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/scimitar-worn-blue.webp" aria-label="scimitar-worn-blue.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/scimitar-worn-blue.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">scimitar-worn-blue.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/shortsword-broad-blue.webp" aria-label="shortsword-broad-blue.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/shortsword-broad-blue.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">shortsword-broad-blue.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/shortsword-broad-engraved.webp" aria-label="shortsword-broad-engraved.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/shortsword-broad-engraved.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">shortsword-broad-engraved.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/shortsword-broad.webp" aria-label="shortsword-broad.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/shortsword-broad.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">shortsword-broad.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/shortsword-green.webp" aria-label="shortsword-green.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/shortsword-green.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">shortsword-green.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/shortsword-guard-brass.webp" aria-label="shortsword-guard-brass.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/shortsword-guard-brass.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">shortsword-guard-brass.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/shortsword-guard-brown.webp" aria-label="shortsword-guard-brown.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/shortsword-guard-brown.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">shortsword-guard-brown.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/shortsword-guard-gold-red.webp" aria-label="shortsword-guard-gold-red.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/shortsword-guard-gold-red.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">shortsword-guard-gold-red.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/shortsword-guard-gold.webp" aria-label="shortsword-guard-gold.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/shortsword-guard-gold.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">shortsword-guard-gold.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/shortsword-guard-green.webp" aria-label="shortsword-guard-green.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/shortsword-guard-green.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">shortsword-guard-green.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/shortsword-guard-silver.webp" aria-label="shortsword-guard-silver.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/shortsword-guard-silver.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">shortsword-guard-silver.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/shortsword-guard-steel-worn.webp" aria-label="shortsword-guard-steel-worn.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/shortsword-guard-steel-worn.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">shortsword-guard-steel-worn.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/shortsword-guard-worn.webp" aria-label="shortsword-guard-worn.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/shortsword-guard-worn.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">shortsword-guard-worn.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/shortsword-guard.webp" aria-label="shortsword-guard.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/shortsword-guard.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">shortsword-guard.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/shortsword-hooked-blue.webp" aria-label="shortsword-hooked-blue.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/shortsword-hooked-blue.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">shortsword-hooked-blue.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/shortsword-sheathed-brown.webp" aria-label="shortsword-sheathed-brown.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/shortsword-sheathed-brown.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">shortsword-sheathed-brown.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/shortsword-simple.webp" aria-label="shortsword-simple.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/shortsword-simple.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">shortsword-simple.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/shortsword-winged.webp" aria-label="shortsword-winged.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/shortsword-winged.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">shortsword-winged.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-broad-crystal-paired.webp" aria-label="sword-broad-crystal-paired.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-broad-crystal-paired.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-broad-crystal-paired.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-broad-red.webp" aria-label="sword-broad-red.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-broad-red.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-broad-red.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-broad-serrated-blue.webp" aria-label="sword-broad-serrated-blue.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-broad-serrated-blue.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-broad-serrated-blue.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-broad-worn.webp" aria-label="sword-broad-worn.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-broad-worn.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-broad-worn.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-cane.webp" aria-label="sword-cane.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-cane.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-cane.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-flamberge.webp" aria-label="sword-flamberge.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-flamberge.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-flamberge.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-flanged-lightning.webp" aria-label="sword-flanged-lightning.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-flanged-lightning.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-flanged-lightning.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-gold-holy.webp" aria-label="sword-gold-holy.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-gold-holy.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-gold-holy.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-guard-blue.webp" aria-label="sword-guard-blue.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-guard-blue.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-guard-blue.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-guard-brass-worn.webp" aria-label="sword-guard-brass-worn.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-guard-brass-worn.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-guard-brass-worn.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-guard-bronze.webp" aria-label="sword-guard-bronze.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-guard-bronze.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-guard-bronze.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-guard-brown.webp" aria-label="sword-guard-brown.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-guard-brown.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-guard-brown.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-guard-embossed-green.webp" aria-label="sword-guard-embossed-green.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-guard-embossed-green.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-guard-embossed-green.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-guard-engraved-worn.webp" aria-label="sword-guard-engraved-worn.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-guard-engraved-worn.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-guard-engraved-worn.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-guard-engraved.webp" aria-label="sword-guard-engraved.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-guard-engraved.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-guard-engraved.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-guard-flanged-purple.webp" aria-label="sword-guard-flanged-purple.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-guard-flanged-purple.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-guard-flanged-purple.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-guard-flanged.webp" aria-label="sword-guard-flanged.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-guard-flanged.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-guard-flanged.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-guard-gold-red.webp" aria-label="sword-guard-gold-red.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-guard-gold-red.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-guard-gold-red.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-guard-purple.webp" aria-label="sword-guard-purple.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-guard-purple.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-guard-purple.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-guard-red-jewel.webp" aria-label="sword-guard-red-jewel.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-guard-red-jewel.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-guard-red-jewel.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-guard-red.webp" aria-label="sword-guard-red.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-guard-red.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-guard-red.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-guard-serrated.webp" aria-label="sword-guard-serrated.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-guard-serrated.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-guard-serrated.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-guard-steel-green.webp" aria-label="sword-guard-steel-green.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-guard-steel-green.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-guard-steel-green.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-guard-worn-brown.webp" aria-label="sword-guard-worn-brown.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-guard-worn-brown.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-guard-worn-brown.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-guard-worn-gold.webp" aria-label="sword-guard-worn-gold.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-guard-worn-gold.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-guard-worn-gold.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-guard-worn-purple.webp" aria-label="sword-guard-worn-purple.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-guard-worn-purple.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-guard-worn-purple.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-guard-worn.webp" aria-label="sword-guard-worn.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-guard-worn.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-guard-worn.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-guard.webp" aria-label="sword-guard.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-guard.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-guard.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-hilt-steel-green.webp" aria-label="sword-hilt-steel-green.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-hilt-steel-green.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-hilt-steel-green.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-hooked-engraved.webp" aria-label="sword-hooked-engraved.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-hooked-engraved.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-hooked-engraved.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-hooked-worn.webp" aria-label="sword-hooked-worn.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-hooked-worn.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-hooked-worn.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-hooked.webp" aria-label="sword-hooked.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-hooked.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-hooked.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-jeweled-red.webp" aria-label="sword-jeweled-red.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-jeweled-red.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-jeweled-red.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-katana-purple.webp" aria-label="sword-katana-purple.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-katana-purple.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-katana-purple.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-katana-tan.webp" aria-label="sword-katana-tan.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-katana-tan.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-katana-tan.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-katana.webp" aria-label="sword-katana.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-katana.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-katana.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-machete-white.webp" aria-label="sword-machete-white.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-machete-white.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-machete-white.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-ringed-engraved.webp" aria-label="sword-ringed-engraved.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-ringed-engraved.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-ringed-engraved.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-runed-glowing.webp" aria-label="sword-runed-glowing.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-runed-glowing.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-runed-glowing.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-simple-white.webp" aria-label="sword-simple-white.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-simple-white.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-simple-white.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/sword-winged-pink.webp" aria-label="sword-winged-pink.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/sword-winged-pink.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">sword-winged-pink.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/swords-cutlasses-white.webp" aria-label="swords-cutlasses-white.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/swords-cutlasses-white.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">swords-cutlasses-white.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/swords-sharp-worn.webp" aria-label="swords-sharp-worn.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/swords-sharp-worn.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">swords-sharp-worn.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/swords-short.webp" aria-label="swords-short.webp" tabindex="-1">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/swords-short.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">swords-short.webp</span>
+    </button>
+  </div>
+  
+  </main>
+
+<aside class="bxf-lib__preview" data-lib-preview>
+  <span class="bxf-lib__cap">Preview</span>
+  <div class="bxf-lib__stage"><img src="icons/weapons/swords/greatsword-crossguard-curved.webp" alt="" data-lib-pimg><span class="bxf-lib__hint">Point at or click an image</span></div>
+  <div class="bxf-lib__pname"><b data-lib-pname>greatsword-crossguard-curved.webp</b><button type="button" class="bxf-lib__fav is-on" data-lib="favImage" aria-pressed="true" aria-label="Favorite image">★</button></div>
+  <div class="bxf-lib__ppath" data-lib-ppath>icons/weapons/swords/greatsword-crossguard-curved.webp</div>
+  <div class="bxf-lib__psize" data-lib-psize></div>
+  <div class="bxf-lib__pused">In use: Stormcaller&#x27;s Longsword of the Endless Tempest, Bob</div>
+</aside>
+
+<footer class="bxf-lib__foot">
+  <span class="bxf-lib__status" data-lib-status aria-live="polite">91 images · 0 folders</span>
+  <span class="bxf-lib__sizes"><span>Tile size</span><span class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-lib="tile" data-value="s" aria-pressed="false">S</button><button type="button" class="bxf-seg__opt is-on" data-lib="tile" data-value="m" aria-pressed="true">M</button><button type="button" class="bxf-seg__opt" data-lib="tile" data-value="l" aria-pressed="false">L</button></span></span>
+  <span class="bxf-lib__actions">
+    <button type="button" class="bxf-btn bxf-btn--quiet" data-lib="none">None</button>
+    <button type="button" class="bxf-btn bxf-btn--quiet" data-lib="cancel">Cancel</button>
+    <button type="button" class="bxf-btn bxf-btn--primary" data-lib="pick" >Use image</button>
+  </span>
+</footer>
+</section></div></body></html>

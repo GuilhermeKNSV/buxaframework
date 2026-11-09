@@ -34,6 +34,7 @@ zero-width boxes). This check exists so those never reach the owner again.
 - Item sheets (12 tiers): `node tools/preview-items.mjs`
 - Item display defaults window: `node tools/preview-item-display.mjs`
 - Item tooltip and right-click menu: `node tools/preview-tooltip.mjs` (timing, placement, content)
+- Image Library: `node tools/preview-image-library.mjs` (pick, search, empty, upload, folder mode)
 - Player sheet (Basic, Stats): `node tools/preview-player.mjs` (exit 1 on layout problems)
 - Player Sheet settings (9 sections): `node tools/preview-settings.mjs`
 - Scene effects (level-up, rebirth frames): `node tools/preview-fx.mjs`

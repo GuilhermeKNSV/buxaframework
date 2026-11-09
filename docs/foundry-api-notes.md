@@ -255,3 +255,10 @@ Status: VERIFIED (client/common source).
 ## M2d-6 (verified 2026-11-09)
 - Header buttons on other modules'/systems' sheets: AppV2 calls `getHeaderControls<ClassName>(app, controls)` for every class in the inheritance chain (client/applications/api/application.mjs #callHooks); `getHeaderControlsDocumentSheetV2` reaches dnd5e and core item sheets. Entries `{ action, icon, label, onClick }`.
 - Image picking: `new foundry.applications.apps.FilePicker.implementation({ type: "image", current, callback }).browse()`.
+
+## Image Library (verified 2026-11-09)
+- Folder listing: `FilePicker.implementation.browse(source, target, { extensions: [".webp", ...] })` → `{ target, dirs, files, private, privateDirs }` via socket `manageFiles` (client/applications/apps/file-picker.mjs:372, 450). Paths come URL-encoded; Foundry decodes only for display (line 721, 743).
+- Upload: `FilePicker.implementation.upload(source, path, file, body, { notify })` → `{ path }` or false (line 434). Upload allowed only for `data`/`s3`, not the data root, not `worlds`/`systems`/`modules` roots, not another world, not package folders without `flags.canUpload`, and `user.can("FILES_UPLOAD")` (canCreateFolder line 276, canUpload line 305).
+- Image extensions: `CONST.IMAGE_FILE_EXTENSIONS` (common/constants.mjs:1638): apng avif bmp gif jpeg jpg png svg tiff webp.
+- Setting scope `"user"` exists in V14 (`CONST.SETTING_SCOPES`, client/helpers/client-settings.mjs:118): stored per user on the server.
+

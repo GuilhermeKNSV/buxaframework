@@ -51,6 +51,13 @@
       "w": 1560,
       "h": 920,
       "title": "6 \u00b7 Visual extras"
+    },
+    "ImageLibrary.dc.html": {
+      "x": 0,
+      "y": 3140,
+      "w": 1560,
+      "h": 1000,
+      "title": "7 \u00b7 Buxa Image Library"
     }
   },
   "order": [
@@ -59,7 +66,8 @@
     "Discovery.dc.html",
     "Charges.dc.html",
     "Tooltip.dc.html",
-    "Visuals.dc.html"
+    "Visuals.dc.html",
+    "ImageLibrary.dc.html"
   ],
   "notes": {
     "title": {

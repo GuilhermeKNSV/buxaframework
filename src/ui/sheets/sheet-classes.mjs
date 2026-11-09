@@ -1,5 +1,6 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
+import { pickImage } from "../base/image-pick.mjs";
 import { prepareItemSheetContext } from "./item-sheet-context.mjs";
 import { createActorSheetClass } from "./actor-sheet.mjs";
 import { createInventoryTab } from "./inventory-tab.mjs";
@@ -88,7 +89,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
     static async #image() {
       const item = this.document;
       if (!item.isOwner) return;
-      const picked = await new Promise((resolve) => new env.foundry.applications.apps.FilePicker.implementation({ type: "image", current: item.img, callback: resolve }).browse());
+      const picked = await pickImage({ current: item.img });
       if (picked && picked !== item.img) await gateway.update(item, { img: picked }, { context: { action: "item-image" } });
     }
 
