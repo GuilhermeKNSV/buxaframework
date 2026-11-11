@@ -32,7 +32,8 @@ function claimSupported(claim, k, cap, invested, effective) {
   return invested >= need || effective >= need;
 }
 
-export function attributeState(cfg, attr, ledger, bonus = []) {
+/** `modBonus`: increases that target the modifier itself (items R29, effects R9); they go on top of the cap. */
+export function attributeState(cfg, attr, ledger, bonus = [], modBonus = []) {
   const invested = investedIn(ledger, "attribute", attr.id);
   const applied = applyIncreases(invested, bonus);
   const effective = applied.value;
@@ -55,13 +56,16 @@ export function attributeState(cfg, attr, ledger, bonus = []) {
   let modifier = attr.modifier.enabled ? Math.floor(displayNumber(value, cfg.general.numberDisplay) / attr.modifier.every) : 0;
   const modCap = r.enabled && r.lockModifier ? r.baseCap + claimed * r.capPer : null;
   if (modCap !== null) modifier = Math.min(modifier, modCap);
+  const modApplied = applyIncreases(modifier, modBonus);
+  const modifierBase = modifier;
+  if (modBonus.length) modifier = Math.trunc(Math.round(modApplied.value * 1e8) / 1e8);
   const unsupported = [];
   claims.forEach((c, i) => { if (!claimSupported(c, i + 1, r.maxPoints, invested, effective)) unsupported.push(i + 1); });
   const backed = claims.filter((c, i) => !c.borrowed?.length && invested >= (i + 1) * r.maxPoints).length;
   return {
     id: attr.id, label: attr.label, tag: attr.tag, ability: attr.ability,
     invested, effective, value: displayNumber(value, cfg.general.numberDisplay), base, bonus: { flat: applied.flat, percent: applied.percent },
-    modifier, modCap, dice: r.enabled ? 1 + Math.floor(claimed / r.dieEvery) : 1,
+    modifier, modifierBase, modCap, dice: r.enabled ? 1 + Math.floor(claimed / r.dieEvery) : 1,
     claimed, tier: tierStyle(cfg, claimed), ready, cycle, room,
     refundFloor: r.enabled ? backed * r.maxPoints : 0,
     unsupported,

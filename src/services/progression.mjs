@@ -5,6 +5,7 @@ import { spendPoints, refundPoints, changeLevel, claimRebirth, recalculate } fro
 import { attributeState, proficiencyState } from "../core/progression/stats.mjs";
 import { resourceState, editResource as editResourceMath, levelResourceChange, LINK_PATHS } from "../core/progression/resources.mjs";
 import { getPath } from "../core/forms.mjs";
+import { readInstance, instanceIncreases } from "../core/effects/instances.mjs";
 
 /**
  * Progression on actors (ADR 0007, spec progression). All writes go through the gateway:
@@ -20,6 +21,14 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
   /** Active item increases on an actor, keyed by "kind:id" (value field only). */
   function bonusIndex(actor) {
     const index = new Map();
+    // Increases of an attribute's modifier are kept apart ("mod:<id>"): they change the modifier, not the value.
+    const add = (inc, item) => {
+      const field = inc.target.field ?? "value";
+      if (field !== "value" && !(field === "mod" && inc.target.kind === "attribute")) return;
+      const key = field === "mod" ? `mod:${inc.target.key}` : `${inc.target.kind}:${inc.target.key}`;
+      if (!index.has(key)) index.set(key, []);
+      index.get(key).push({ inc, item });
+    };
     for (const item of actor.items ?? []) {
       const rules = readItemRules(item._source?.flags?.[MODULE_ID]?.item);
       const quantity = item._source?.system?.quantity ?? 1;
@@ -27,16 +36,20 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
       const equipped = item._source?.system?.equipped === true;
       for (const inc of rules.increases) {
         if (inc.activation === "equipped" && !equipped) continue;
-        if (inc.target.field && inc.target.field !== "value") continue;
-        const key = `${inc.target.kind}:${inc.target.key}`;
-        if (!index.has(key)) index.set(key, []);
-        index.get(key).push({ inc, item });
+        add(inc, item);
       }
+    }
+    // Applied effects (M5-6): their modifiers count like item increases, times their stacks; a disabled one is off.
+    for (const ae of actor.effects ?? []) {
+      if (ae.disabled === true) continue;
+      const inst = readInstance(ae._source?.flags?.[MODULE_ID]?.effect ?? ae.flags?.[MODULE_ID]?.effect);
+      if (!inst) continue;
+      for (const inc of instanceIncreases(inst)) add(inc, { uuid: ae.uuid, name: inst.name, img: inst.img, effect: true });
     }
     return {
       bonusFor: (kind, id) => (index.get(`${kind}:${id}`) ?? []).map((e) => e.inc),
       listFor: (kind, id) => (index.get(`${kind}:${id}`) ?? []).map((e) => ({
-        uuid: e.item.uuid, name: e.item.name, img: e.item.img ?? e.item._source?.img ?? "", passive: e.inc.activation === "passive", mode: e.inc.mode, value: e.inc.value,
+        uuid: e.item.uuid, name: e.item.name, img: e.item.img ?? e.item._source?.img ?? "", passive: e.inc.activation === "passive" && !e.item.effect, effect: e.item.effect === true, mode: e.inc.mode, value: e.inc.value,
         label: (e.inc.style?.label ?? "").trim() || null,
         amount: e.inc.mode === "percent" ? `${e.inc.value}%` : e.inc.value
       })),
@@ -58,7 +71,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     const ledger = ledgerOf(actor);
     const { bonusFor, listFor } = bonusIndex(actor);
     const attributes = {};
-    for (const a of cfg.attributes) attributes[a.id] = { ...attributeState(cfg, a, ledger, bonusFor("attribute", a.id)), sources: listFor("attribute", a.id) };
+    for (const a of cfg.attributes) attributes[a.id] = { ...attributeState(cfg, a, ledger, bonusFor("attribute", a.id), bonusFor("mod", a.id)), sources: listFor("attribute", a.id), modSources: listFor("mod", a.id) };
     const proficiencies = cfg.proficiencies.entries.filter((p) => p.enabled)
       .map((p) => proficiencyState(cfg, p, ledger, attributes, bonusFor("proficiency", p.id)));
     const resources = cfg.resources.map((r) => ({ ...resourceState(r, storedResource(actor, r), bonusFor("resource", r.id)), sources: listFor("resource", r.id) }));

@@ -1,6 +1,9 @@
 # Needs from owner (living checklist)
 
 ## Open — M5 equipment (restart Foundry once: version 2.0.0-m5a; then F5)
+- [ ] M5-6 boards 12–14 (canvas): approve, and pick chips strip A (all effects under the header) or B (conditions only on Basic).
+- [ ] M5-6 rule to confirm: a bonus on an attribute's **modifier** (items or effects) is added on top of the rebirth modifier cap. Say if it should be capped instead.
+- [ ] M5-6 engine test without UI (GM console, optional): `const fx = game.modules.get("buxaframework").api.effects; await fx.apply(actor, "<effect item uuid>"); fx.list(actor); await fx.remove(actor, fx.list(actor)[0].id)` — the effect shows in the actor's dnd5e Effects list; its "when applied" resource change happens once; modifiers show in the attribute breakdown.
 - [ ] M5-5 Effects: Items sidebar → **Effects** button (GM) or Settings → Buxa → Effects opens the list. New effect creates it in a "Buxa Effects" folder and opens the editor. Change kind, turns, stacking, switch triggers on and add resource changes / dice rolls, add modifiers; the summary on the right follows as you type. Save / Discard / Delete. Effects are not applied to characters yet (M5-6) and turns don't tick until combat (M10).
 - [ ] Inventory tab: **Equipment** above the inventory, both visible in the default window (620 × 940; close and reopen the sheet). Scroll the tab, then move an item: the scroll position stays. (dark framed panel, slot outlines). Default layout: hands both sides with loadout buttons **1 2** under them, helmet, amulet, body, two rings, gloves, belt, boots, five flasks, two small stack slots.
 - [ ] dnd5e items equip by their type until the Configure section (M5-4) lets you choose: weapons/rods/wands → hands, armor → body, shields → offhand, rings → rings, trinkets → amulet/misc, clothing → any clothing slot, wondrous → any, potions → flasks, scrolls → scroll/misc, other consumables → misc, containers → backpack. Loot and tools can't be equipped.

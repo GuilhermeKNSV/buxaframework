@@ -32,6 +32,7 @@ import { createEquipmentDesignerClass } from "./ui/apps/equipment-designer.mjs";
 import { createEquipArtEditor } from "./ui/apps/equip-art-editor.mjs";
 import { createEffects } from "./services/effects.mjs";
 import { createEffectWindows } from "./ui/apps/effects-windows.mjs";
+import { createEffectRuntime } from "./services/effect-instances.mjs";
 import { setImagePicker } from "./ui/base/image-pick.mjs";
 import { seedFromLegacySwitches } from "./core/items/display-defaults.mjs";
 import { createProgressionFx } from "./integrations/progression-fx.mjs";
@@ -46,6 +47,7 @@ let progressionRef;
 let equipmentRef;
 let floatingRef;
 let equipArtEditorRef;
+let effectRuntime;
 let lootCanvas;
 
 Hooks.once("init", () => {
@@ -83,10 +85,41 @@ Hooks.once("init", () => {
   const ItemConfig = createItemConfigClass(foundry.applications, BuxaAppMixin, { gateway: runtime.gateway, env: globalThis, itemDisplay: () => runtime.registry.get("itemDisplay"),
     getLayout: () => runtime.registry.get("equipment"), openArtEditor: (o) => equipArtEditorRef?.open(o),
     resourceChoices: () => (runtime.registry.get("progression").resources ?? []).map((r) => ({ id: r.id, label: r.label })) });
+  const rollDice = async (formula) => new foundry.dice.Roll(formula).evaluate();
+  // Resources for "when used" changes, recharge costs and effect payloads (progression resources, HP included).
+  const resourceAccess = {
+    get: (actor, id) => progressionRef?.state(actor).resources.find((r) => r.id === id) ?? null,
+    change: async (actor, id, delta) => {
+      const r = progressionRef?.state(actor).resources.find((x) => x.id === id);
+      if (!r) return { ok: false };
+      return progressionRef.editResource(actor, id, "value", Math.max(0, Math.min(r.max, r.value + delta)));
+    }
+  };
+  // Applied effects (M5-6): ActiveEffects on the affected actor; public hooks buxaframework.effectApplied / effectRemoved (R39).
+  effectRuntime = createEffectRuntime({
+    moduleId: MODULE_ID, authority: runtime.authority, gateway: runtime.gateway, journal: runtime.journal, logger: runtime.logger, events: runtime.events,
+    docs: {
+      fromUuid: (uuid) => foundry.utils.fromUuid(uuid),
+      effectsOf: (actor) => actor.effects?.contents ?? [],
+      create: async (actor, data) => (await actor.createEmbeddedDocuments("ActiveEffect", [data], { buxa: { via: "effects" } }))[0],
+      remove: (ae, options) => ae.delete(options),
+      user: (id) => game.users.get(id),
+      targetedActors: () => [...(game.user.targets ?? [])].map((t) => t.actor?.uuid).filter(Boolean)
+    },
+    resources: resourceAccess,
+    roll: rollDice,
+    getUser: () => game.user,
+    hasActiveGM: () => Boolean(game.users.activeGM),
+    playersRemoveHarmful: () => runtime.registry.get("playersRemoveHarmful") === true,
+    announce: (name, payload) => Hooks.callAll(`${MODULE_ID}.${name}`, payload)
+  });
+  effectRuntime.register();
+  Hooks.on("deleteActiveEffect", (ae, options, userId) => { effectRuntime.onNativeDelete(ae, options, userId); });
   const itemUse = createItemUse({
     gateway: runtime.gateway,
     logger: runtime.logger,
-    roll: async (formula) => new foundry.dice.Roll(formula).evaluate(),
+    roll: rollDice,
+    effects: effectRuntime,
     // Items R75-R76: one card per use (changes, charges left, outcome); the roll is attached when there is one.
     // It follows the user's chosen message mode (public, private GM, blind, self).
     postChat: async (item, card) => {
@@ -116,15 +149,7 @@ Hooks.once("init", () => {
         "flags.buxaframework.usage": new foundry.data.operators.ForcedDeletion()
       }, { buxa: { via: "gateway", action: "item-transform" } });
     },
-    // Resources for "when used" changes and recharge costs (progression resources, HP included).
-    resources: {
-      get: (actor, id) => progressionRef?.state(actor).resources.find((r) => r.id === id) ?? null,
-      change: async (actor, id, delta) => {
-        const r = progressionRef?.state(actor).resources.find((x) => x.id === id);
-        if (!r) return { ok: false };
-        return progressionRef.editResource(actor, id, "value", Math.max(0, Math.min(r.max, r.value + delta)));
-      }
-    },
+    resources: resourceAccess,
     deleteItem: async (item) => item.delete(),
     journal: runtime.journal,
     createTransformed: async (item, uuid) => {
@@ -209,7 +234,16 @@ Hooks.once("init", () => {
   // Item changes on an actor can remove the bonus a rebirth relied on (R28). Only the client that made the change writes.
   for (const hook of ["createItem", "updateItem", "deleteItem"]) {
     Hooks.on(hook, (item, ...rest) => {
-      if (rest.at(-1) === game.user.id && item.parent?.documentName === "Actor") progression.recalc(item.parent);
+      if (rest.at(-1) !== game.user.id || item.parent?.documentName !== "Actor") return;
+      progression.recalc(item.parent);
+      // Effects that are on while an item is worn follow what is worn (M5-6).
+      effectRuntime.syncEquipped(item.parent);
+    });
+  }
+  // An applied effect's modifiers count like item increases: the same recalculation when one starts, changes or ends.
+  for (const hook of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) {
+    Hooks.on(hook, (ae, ...rest) => {
+      if (rest.at(-1) === game.user.id && ae.parent?.documentName === "Actor" && ae.flags?.[MODULE_ID]?.effect) progression.recalc(ae.parent);
     });
   }
   const ProgressionSettings = createProgressionSettingsClass(foundry.applications, BuxaAppMixin, { registry: runtime.registry, progression, env: globalThis });
@@ -320,6 +354,8 @@ Hooks.once("init", () => {
     inventory,
     loot,
     transfers,
+    // Effects R39: list(actor), apply(actor, effectItemUuid), remove(actor, id), dropCondition(actor, effectItemUuid).
+    effects: { list: effectRuntime.list, apply: effectRuntime.apply, remove: effectRuntime.remove, dropCondition: effectRuntime.dropCondition, syncEquipped: effectRuntime.syncEquipped },
     // Until the item configuration gets Stacking and Shape (M2d): GM helpers for testing M4.
     makeStackable: async (item, max = 99) => {
       if (!game.user.isGM) return null;

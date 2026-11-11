@@ -86,6 +86,27 @@
       "w": 1660,
       "h": 900,
       "title": "11 \u00b7 Effects window (owner pick B)"
+    },
+    "AttachEffects.dc.html": {
+      "x": 0,
+      "y": 6080,
+      "w": 1620,
+      "h": 760,
+      "title": "12 \u00b7 Attach effects to an item (M5-6)"
+    },
+    "UseEffects.dc.html": {
+      "x": 1700,
+      "y": 6080,
+      "w": 1260,
+      "h": 640,
+      "title": "13 \u00b7 Using an item with effects"
+    },
+    "EffectChips.dc.html": {
+      "x": 0,
+      "y": 6960,
+      "w": 1260,
+      "h": 1130,
+      "title": "14 \u00b7 Effects on the sheet (taste: A or B)"
     }
   },
   "order": [
@@ -99,7 +120,10 @@
     "EffectBehaviour.dc.html",
     "EffectTriggers.dc.html",
     "EffectWhere.dc.html",
-    "EffectWindow.dc.html"
+    "EffectWindow.dc.html",
+    "AttachEffects.dc.html",
+    "UseEffects.dc.html",
+    "EffectChips.dc.html"
   ],
   "notes": {
     "title": {

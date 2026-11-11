@@ -1,0 +1,284 @@
+import { readItemRules } from "../core/items/rules.mjs";
+import { descriptionOf } from "../core/items/writing.mjs";
+import { effectOf } from "../core/effects/template.mjs";
+import { attachedOf, resolveTargets } from "../core/effects/attach.mjs";
+import { readInstance, makeInstance, planApply, planEquipped, triggerSteps, resourceDelta, canRemove } from "../core/effects/instances.mjs";
+import { runTransaction } from "./transactions.mjs";
+import { AuthorityRejection } from "./authority.mjs";
+
+/**
+ * Applied effects (M5-6; spec effects R19–R27, R30, R34, R39; ADR 0009): apply, stack, replace, remove, effects that
+ * are on while an item is worn, and effects applied when an item is used.
+ * - An applied effect is an ActiveEffect on the affected actor (no second store).
+ * - The effect is written first and its "when applied" payload runs second, in one transaction: a failed payload
+ *   takes the effect back, a failed write runs nothing (legacy bug: flag written before its payload ran).
+ * - A user writes on actors they own; anything else is asked of the active GM (authority channel), who checks that
+ *   the sender owns the item and that the item really carries that effect (R20).
+ *
+ * deps: { moduleId, authority, gateway, journal, logger,
+ *   docs: { fromUuid(uuid), effectsOf(actor) → ActiveEffect[], create(actor, data) → ActiveEffect, remove(ae, options),
+ *           user(id), targetedActors() → [uuid] },
+ *   resources: { get(actor, id) → { value, max, label } | null, change(actor, id, delta) → { ok } },
+ *   roll(formula) → { total }, getUser() → { id, isGM }, hasActiveGM(), playersRemoveHarmful(), now(),
+ *   pickTargets?(item, attachment, template) → [uuid] | null, announce?(name, payload), events? }
+ */
+export const APPLY_OPERATION = "effects.apply";
+
+export function createEffectRuntime({ moduleId, authority, gateway, journal, logger, docs, resources, roll, getUser, hasActiveGM, playersRemoveHarmful, now = () => Date.now(), pickTargets = null, announce = () => {}, events = null }) {
+  const flagOf = (ae) => ae._source?.flags?.[moduleId]?.effect ?? ae.flags?.[moduleId]?.effect;
+  const list = (actor) => docs.effectsOf(actor).flatMap((ae) => {
+    const instance = readInstance(flagOf(ae));
+    return instance ? [{ id: ae.id, ae, instance }] : [];
+  });
+  const aeData = (instance) => ({
+    name: instance.name, img: instance.img, description: instance.description ?? "", origin: instance.source?.item ?? null,
+    transfer: false, disabled: false, flags: { [moduleId]: { effect: instance } }
+  });
+  const changed = (actor) => events?.emit?.("effects:changed", { actor });
+
+  /** The template behind an effect item, read fresh; null when it is gone or not an effect. */
+  async function loadTemplate(uuid) {
+    const item = await docs.fromUuid(uuid);
+    const rules = readItemRules(item?._source?.flags?.[moduleId]?.item);
+    const effect = effectOf(rules);
+    return effect ? { uuid, name: item.name, img: item.img, rarity: rules.rarity, description: descriptionOf(rules).text, effect } : null;
+  }
+
+  /** Runs one trigger's payloads on an actor. → { lines, undo() }; throws when a change cannot be written. */
+  async function runTrigger(actor, instance, trigger) {
+    const lines = [];
+    const done = [];
+    const undo = async () => { for (const d of done.reverse()) await resources.change(actor, d.resource, -d.delta); };
+    try {
+      for (const step of triggerSteps(instance, trigger)) {
+        if (step.kind === "roll") {
+          const r = await roll(step.formula);
+          lines.push({ kind: "roll", formula: step.formula, total: r.total, label: step.label });
+          continue;
+        }
+        const res = resources.get(actor, step.resource);
+        if (!res) { lines.push({ kind: "missing", resource: step.resource }); continue; }
+        const rolled = step.mode === "dice" ? (await roll(String(step.value))).total : 0;
+        const { delta } = resourceDelta(step, rolled, res);
+        if (delta !== 0) {
+          const w = await resources.change(actor, step.resource, delta);
+          if (w?.ok === false) throw new Error(`could not change ${step.resource}`);
+          done.push({ resource: step.resource, delta });
+        }
+        lines.push({ kind: "resource", resource: step.resource, name: res.label ?? step.resource, delta, label: step.label });
+      }
+    } catch (error) {
+      await undo();
+      throw error;
+    }
+    return { lines, undo };
+  }
+
+  /** Applies a template on an actor this client may write. o: { via, source, attachment, sourceItemId, by } */
+  async function applyLocal(actor, template, o) {
+    const next = makeInstance(template, { ...o, by: o.by ?? getUser().id, at: now() });
+    const current = list(actor);
+    const plan = planApply(current, next);
+    if (plan.action === "refuse") return { ok: false, reason: plan.reason };
+    const old = plan.id ? current.find((c) => c.id === plan.id) : null;
+    const lines = [];
+    const steps = [];
+    if (plan.action === "replace") {
+      steps.push({
+        name: "old effect ends",
+        run: async () => { const ended = await runTrigger(actor, old.instance, "remove"); lines.push(...ended.lines); return ended; },
+        undo: (_ctx, ended) => ended.undo()
+      }, {
+        name: "remove old effect",
+        run: () => docs.remove(old.ae, { buxa: { via: "effects", reason: "replaced" } }),
+        undo: () => docs.create(actor, aeData(old.instance))
+      });
+    }
+    const tx = await runTransaction("effect-apply", [
+      ...steps,
+      {
+        name: "write effect",
+        run: async (ctx) => {
+          if (plan.action === "update") {
+            const res = await gateway.updateFlag(old.ae, "effect", () => plan.instance, { context: { action: "effect-apply" } });
+            if (!res.ok) throw new Error("could not update the effect");
+            ctx.id = old.id;
+            return null;
+          }
+          const created = await docs.create(actor, aeData(plan.instance));
+          if (!created) throw new Error("could not create the effect");
+          ctx.id = created.id;
+          return created;
+        },
+        undo: async (_ctx, created) => {
+          if (plan.action === "update") await gateway.updateFlag(old.ae, "effect", () => old.instance, { context: { action: "effect-apply-undo" } });
+          else await docs.remove(created, { buxa: { via: "effects", reason: "undo" } });
+        }
+      },
+      {
+        name: "when applied",
+        run: async (ctx) => { ctx.applied = await runTrigger(actor, plan.instance, "apply"); lines.push(...ctx.applied.lines); }
+      }
+    ], { journal, logger });
+    if (!tx.ok) return { ok: false, reason: "failed" };
+    const result = { ok: true, action: plan.action, id: tx.ctx.id, name: plan.instance.name, stacks: plan.instance.stacks, capped: plan.capped === true, lines };
+    if (plan.action === "replace") announce("effectRemoved", { actor, id: old.id, instance: old.instance, reason: "replaced" });
+    announce("effectApplied", { actor, id: result.id, instance: plan.instance, action: plan.action, lines });
+    changed(actor);
+    return result;
+  }
+
+  /**
+   * Applies an effect template to an actor. On an actor this user cannot write, only an effect attached to an item
+   * they own can be applied, through the GM (o.item + o.attachment).
+   */
+  async function apply(actor, templateUuid, o = {}) {
+    if (actor.isOwner === true) {
+      const template = await loadTemplate(templateUuid);
+      if (!template) return { ok: false, reason: "missing-effect" };
+      return applyLocal(actor, template, { via: o.via ?? "api", source: o.source ?? null, attachment: o.attachment ?? null, sourceItemId: o.sourceItemId ?? null });
+    }
+    if (!o.item || !o.attachment) return { ok: false, reason: "not-allowed" };
+    const res = await authority.request(APPLY_OPERATION, { actor: actor.uuid, item: o.item, attachment: o.attachment });
+    return res.ok ? res.result : { ok: false, reason: res.error === "rejected" ? (res.message || "not-allowed") : res.error };
+  }
+
+  /** GM side of apply-on-others: the sender must own the item and the item must carry that effect, on use. */
+  async function onApplyRequest({ payload, senderId }) {
+    const sender = docs.user(senderId);
+    const item = await docs.fromUuid(payload?.item);
+    if (!sender || !item || item.testUserPermission?.(sender, "OWNER") !== true) throw new AuthorityRejection("not-allowed");
+    const att = attachedOf(readItemRules(item._source?.flags?.[moduleId]?.item), "use").find((a) => a.id === payload.attachment);
+    if (!att || att.target === "self") throw new AuthorityRejection("not-allowed");
+    const actor = await docs.fromUuid(payload.actor);
+    if (!actor || actor.documentName !== "Actor") throw new AuthorityRejection("no-target");
+    const template = await loadTemplate(att.uuid);
+    if (!template) throw new AuthorityRejection("missing-effect");
+    const res = await applyLocal(actor, template, { via: "use", source: { item: item.uuid, name: item.name }, attachment: att.id, by: senderId });
+    if (!res.ok) throw new AuthorityRejection(res.reason);
+    return res;
+  }
+
+  /** Ends an applied effect: its "when it ends" payload fires once, then it is deleted (R25). */
+  async function remove(actor, id, { reason = "manual", force = false } = {}) {
+    const found = list(actor).find((c) => c.id === id);
+    if (!found) return { ok: false, reason: "missing" };
+    const user = getUser();
+    const allowed = force || canRemove({ isGM: user.isGM === true, isOwner: actor.isOwner === true, nature: found.instance.effect.nature, playersRemoveHarmful: playersRemoveHarmful() === true });
+    if (!allowed) return { ok: false, reason: "not-allowed" };
+    let ended;
+    try {
+      ended = await runTrigger(actor, found.instance, "remove");
+      await docs.remove(found.ae, { buxa: { via: "effects", reason } });
+    } catch (error) {
+      await ended?.undo();
+      logger.error("effect could not be removed", error);
+      return { ok: false, reason: "failed" };
+    }
+    announce("effectRemoved", { actor, id, instance: found.instance, reason, lines: ended.lines });
+    changed(actor);
+    return { ok: true, name: found.instance.name, lines: ended.lines };
+  }
+
+  /** An effect deleted outside Buxa (dnd5e's own list) still fires "when it ends", on the client that deleted it. */
+  async function onNativeDelete(ae, options, userId) {
+    if (options?.buxa?.via === "effects" || userId !== getUser().id) return;
+    const instance = readInstance(flagOf(ae));
+    const actor = ae.parent;
+    if (!instance || actor?.documentName !== "Actor") return;
+    try {
+      const ended = await runTrigger(actor, instance, "remove");
+      announce("effectRemoved", { actor, id: ae.id, instance, reason: "manual", lines: ended.lines });
+    } catch (error) {
+      logger.error("an effect's ending could not run", error);
+    }
+    changed(actor);
+  }
+
+  // One sync per actor at a time: two item updates in a row must not start the same effect twice.
+  const queues = new Map();
+  function queued(key, task) {
+    const run = (queues.get(key) ?? Promise.resolve()).then(task, task);
+    const tail = run.catch(() => {});
+    queues.set(key, tail);
+    tail.then(() => { if (queues.get(key) === tail) queues.delete(key); });
+    return run;
+  }
+
+  /** Effects that are on while an item is worn follow the actor's worn items (owner answer 2026-11-09). */
+  function syncEquipped(actor) {
+    if (actor?.isOwner !== true) return Promise.resolve({ ok: true, added: 0, removed: 0 });
+    return queued(actor.uuid, async () => {
+      const worn = [];
+      for (const item of actor.items ?? []) {
+        if (item._source?.system?.equipped !== true || !((item._source?.system?.quantity ?? 1) > 0)) continue;
+        for (const attachment of attachedOf(readItemRules(item._source?.flags?.[moduleId]?.item), "equipped")) {
+          worn.push({ itemId: item.id, itemUuid: item.uuid, itemName: item.name, attachment });
+        }
+      }
+      const plan = planEquipped(worn, list(actor));
+      let added = 0;
+      let removed = 0;
+      for (const id of plan.remove) if ((await remove(actor, id, { reason: "unequipped", force: true })).ok) removed += 1;
+      for (const w of plan.add) {
+        const template = await loadTemplate(w.attachment.uuid);
+        if (!template) { logger.warn(`"${w.itemName}" has an attached effect that no longer exists; skipped`); continue; }
+        const res = await applyLocal(actor, template, { via: "equipped", source: { item: w.itemUuid, name: w.itemName }, attachment: w.attachment.id, sourceItemId: w.itemId });
+        if (res.ok) added += 1;
+      }
+      return { ok: true, added, removed };
+    });
+  }
+
+  /**
+   * Before an item's use is charged: who each on-use effect lands on. Nothing is written here.
+   * → { ok: true, plan: null | [{ attachment, targets: [uuid] }] } | { ok: false, reason }
+   */
+  async function prepareUse(item, rules) {
+    const attached = attachedOf(rules, "use");
+    const actor = item.actor;
+    if (!attached.length || !actor) return { ok: true, plan: null };
+    const plan = [];
+    for (const attachment of attached) {
+      const template = await loadTemplate(attachment.uuid);
+      if (!template) { logger.warn(`"${item.name}" has an attached effect that no longer exists; skipped`); continue; }
+      const picked = attachment.target === "ask" ? (pickTargets ? await pickTargets(item, attachment, template) : docs.targetedActors()) : undefined;
+      const t = resolveTargets(attachment, { self: actor.uuid, targeted: docs.targetedActors(), picked });
+      if (!t.ok) return { ok: false, reason: t.reason };
+      plan.push({ attachment, targets: t.targets });
+    }
+    const others = plan.some((p) => p.targets.some((uuid) => uuid !== actor.uuid));
+    if (others && !getUser().isGM && !hasActiveGM()) return { ok: false, reason: "no-gm" };
+    return { ok: true, plan: plan.length ? plan : null };
+  }
+
+  /** Applies a prepared use. → { ok, results: [{ target, name, ...apply result }] }; ok is false when nothing landed. */
+  async function runUse(item, plan) {
+    if (!plan) return { ok: true, results: [] };
+    const results = [];
+    for (const { attachment, targets } of plan) {
+      for (const uuid of targets) {
+        const actor = await docs.fromUuid(uuid);
+        const res = actor
+          ? await apply(actor, attachment.uuid, { via: "use", source: { item: item.uuid, name: item.name }, item: item.uuid, attachment: attachment.id })
+          : { ok: false, reason: "no-target" };
+        results.push({ ...res, target: uuid, targetName: actor?.name ?? "" });
+      }
+    }
+    return { ok: results.some((r) => r.ok), results };
+  }
+
+  /** An Effect item dropped on a sheet becomes a condition on that actor (R34); dropping it again follows its stacking. */
+  async function dropCondition(actor, itemUuid) {
+    if (actor.isOwner !== true) return { ok: false, reason: "not-allowed" };
+    const template = await loadTemplate(itemUuid);
+    if (!template) return { ok: false, reason: "missing-effect" };
+    return applyLocal(actor, template, { via: "condition" });
+  }
+
+  function register() {
+    authority.register(APPLY_OPERATION, onApplyRequest);
+  }
+
+  return { register, list: (actor) => list(actor).map(({ id, instance }) => ({ id, instance })), apply, remove, syncEquipped, prepareUse, runUse, dropCondition, onNativeDelete, loadTemplate };
+}

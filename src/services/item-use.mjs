@@ -17,11 +17,13 @@ import { runTransaction } from "./transactions.mjs";
  * deps: { gateway, roll(formula) → Promise<{ total, formula }>, postChat(item, card) → Promise,
  *         deleteItem(item) → Promise, createTransformed(item, uuid) → Promise<created item>,
  *         transformInPlace?(item, uuid) → Promise (decision D2: same item, id, slot and contents kept),
+ *         effects?: { prepareUse(item, rules) → { ok, plan } | { ok: false, reason }, runUse(item, plan) → { ok, results } }  (M5-6:
+ *           attached effects land as one operation with the use; when none lands, the charge is given back, effects R19),
  *         resources?: { get(actor, id) → { value, max, label } | null, change(actor, id, delta) → Promise<{ ok }> },
  *         journal, logger }
  * The chat card follows the user's roll mode (items R76): postChat is given everything the card shows.
  */
-export function createItemUse({ gateway, roll, postChat, deleteItem, createTransformed, transformInPlace = null, resources = null, journal, logger }) {
+export function createItemUse({ gateway, roll, postChat, deleteItem, createTransformed, transformInPlace = null, resources = null, effects = null, journal, logger }) {
   const busy = new Set();
 
   const usageOf = (item) => item._source?.flags?.[MODULE_ID]?.usage;
@@ -106,6 +108,9 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
     if (busy.has(item.uuid)) return { ok: false, reason: "already-using" };
     busy.add(item.uuid);
     try {
+      // Attached effects: targets are settled before anything is charged (a closed picker or no target costs nothing).
+      const prepared = effects ? await effects.prepareUse(item, rules) : { ok: true, plan: null };
+      if (!prepared.ok) return prepared;
       const spent = await spend(item, rules);
       if (!spent.ok) return spent;
 
@@ -129,6 +134,16 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
         }
       }
 
+      let applied = [];
+      if (prepared.plan) {
+        const fx = await effects.runUse(item, prepared.plan);
+        if (!fx.ok) {
+          await undoSpend(item, spent);
+          return { ok: false, reason: "effect-failed", effects: fx.results };
+        }
+        applied = fx.results;
+      }
+
       // "When used" (items R75): resource changes, rolled when they are dice.
       const changes = [];
       for (const u of rules.onUse ?? []) {
@@ -149,13 +164,13 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
       const outcome = spent.after ? exhaustOutcome(rules, spent.after) : { action: "none" };
       const charges = spent.after ? chargeState(rules, spent.after) : null;
       try {
-        await postChat(item, { roll: result, changes, charges, outcome, dice: entry ?? null });
+        await postChat(item, { roll: result, changes, charges, outcome, dice: entry ?? null, effects: applied });
       } catch (error) {
         logger?.warn(`chat card for "${item.name}" failed; the use still counts`, error);
       }
 
-      const applied = spent.after ? await applyExhaust(item, rules, spent.after) : { action: "none" };
-      return { ok: true, result, outcome: applied, changes };
+      const exhausted = spent.after ? await applyExhaust(item, rules, spent.after) : { action: "none" };
+      return { ok: true, result, outcome: exhausted, changes, effects: applied };
     } finally {
       busy.delete(item.uuid);
     }

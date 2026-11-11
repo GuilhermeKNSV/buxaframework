@@ -104,7 +104,8 @@
         "RebirthDice": "From rebirth ({n})",
         "DieEvery": "+1 die every {n} rebirth(s)",
         "Linked": "Proficiencies using it",
-        "LinkedDetail": "adds this modifier"
+        "LinkedDetail": "adds this modifier",
+        "Effect": "effect"
       },
       "Pick": {
         "Title": "Character images",
@@ -157,6 +158,10 @@
       "GmTags": {
         "Name": "GM tags on item sheets",
         "Hint": "Show “Locked”, “Hidden” and “GM only” tags on lines when you are the GM. Your own choice; other GMs keep theirs."
+      },
+      "PlayersRemoveHarmful": {
+        "Name": "Players can remove harmful effects",
+        "Hint": "Off: only the GM removes effects marked harmful. Players can always remove helpful effects on their own characters."
       }
     },
     "SafeMode": {

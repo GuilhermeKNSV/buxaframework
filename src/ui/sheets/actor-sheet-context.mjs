@@ -114,13 +114,15 @@ function breakdownOf(def, st, L, F, sign, linkedProfs = []) {
   const value = [{ label: L("BUXA.Sheet.BD.Points"), detail: L("BUXA.Sheet.BD.PointsDetail"), value: String(st.invested) }];
   for (const s of st.sources ?? []) {
     // Items R85: the line's own label when it has one, else equipped / PASSIVE (as a tag).
-    value.push({ label: s.name, img: s.img, detail: s.label ?? (s.passive ? "" : L("BUXA.Sheet.BD.Equipped")), tag: !s.label && s.passive ? L("BUXA.Sheet.Passive") : "", value: s.mode === "percent" ? `${sign(s.value)}%` : sign(s.value), item: true });
+    value.push({ label: s.name, img: s.img, detail: s.label ?? (s.effect ? L("BUXA.Sheet.BD.Effect") : s.passive ? "" : L("BUXA.Sheet.BD.Equipped")), tag: !s.label && s.passive ? L("BUXA.Sheet.Passive") : "", value: s.mode === "percent" ? `${sign(s.value)}%` : sign(s.value), item: true });
   }
   if (r.enabled && st.claimed) value.push({ label: F("BUXA.Sheet.BD.Cycles", { n: st.claimed }), detail: L("BUXA.Sheet.BD.CyclesDetail"), value: `−${st.claimed * r.maxPoints}` });
   const modifier = [];
   if (def.modifier.enabled) modifier.push({ label: L("BUXA.Sheet.BD.FromValue"), detail: F("BUXA.Sheet.BD.EveryN", { n: def.modifier.every }), value: sign(Math.floor(st.value / def.modifier.every)) });
   else modifier.push({ label: L("BUXA.Sheet.BD.NoModifier"), detail: "", value: "+0" });
   if (st.modCap !== null && Math.floor(st.value / def.modifier.every) > st.modCap) modifier.push({ label: L("BUXA.Sheet.BD.Capped"), detail: F("BUXA.Sheet.BD.CappedDetail", { n: st.claimed }), value: sign(st.modCap) });
+  // Items and effects that change the modifier itself (items R29, effects R9), on top of the cap.
+  for (const s of st.modSources ?? []) modifier.push({ label: s.name, img: s.img, detail: s.label ?? (s.effect ? L("BUXA.Sheet.BD.Effect") : ""), value: s.mode === "percent" ? `${sign(s.value)}%` : sign(s.value), item: true });
   const dice = [{ label: L("BUXA.Sheet.BD.BaseDie"), detail: "", value: "1" }];
   if (r.enabled && st.dice > 1) dice.push({ label: F("BUXA.Sheet.BD.RebirthDice", { n: st.claimed }), detail: F("BUXA.Sheet.BD.DieEvery", { n: r.dieEvery }), value: `+${st.dice - 1}` });
   const groups = [

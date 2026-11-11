@@ -1,0 +1,121 @@
+/**
+ * Applied effects (M5-6; spec effects R19–R27, R34; ADR 0009). Pure.
+ * An applied effect is an ActiveEffect on the affected actor; everything Buxa needs lives in its
+ * `flags.buxaframework.effect` (versioned, ADR 0001). It carries a snapshot of the template, so a running effect
+ * keeps working when its template or source item is changed or deleted (R26).
+ *
+ * instance = {
+ *   schemaVersion, key,                      key decides what "the same effect again" means
+ *   template: uuid | null, name, img, rarity, description, effect (template snapshot),
+ *   source: { item: uuid | null, name } | null, via: "use" | "equipped" | "condition" | "api",
+ *   attachment: id | null, by: user id, at: ms, stacks: 1.., remaining: turns | null
+ * }
+ */
+import { isPlainObject, deepClone } from "../deep.mjs";
+import { EFFECT_LIMITS, TRIGGERS, validateEffect } from "./template.mjs";
+import { RARITIES } from "../rarity.mjs";
+
+export const INSTANCE_VERSION = 1;
+export const MAX_EFFECTS_PER_ACTOR = 40;
+export const VIAS = Object.freeze(["use", "equipped", "condition", "api"]);
+
+/** A stored instance, or null when it is not ours or not readable (never misread, ADR 0001). */
+export function readInstance(flag) {
+  if (!isPlainObject(flag) || flag.schemaVersion !== INSTANCE_VERSION) return null;
+  if (typeof flag.key !== "string" || !isPlainObject(flag.effect) || !Number.isInteger(flag.stacks) || flag.stacks < 1) return null;
+  const problems = [];
+  validateEffect(flag.effect, (f, m) => problems.push(`${f}: ${m}`));
+  return problems.length ? null : flag;
+}
+
+/** Same template on the same actor is "the same effect"; an equipped item's effect belongs to that item. */
+export const instanceKey = ({ via, template, sourceItemId, attachment }) => (via === "equipped" ? `eq:${sourceItemId}:${attachment}` : `t:${template}`);
+
+/** t: { uuid, name, img, rarity, description, effect } · o: { source, via, attachment, sourceItemId, by, at } */
+export function makeInstance(t, o) {
+  return {
+    schemaVersion: INSTANCE_VERSION,
+    key: instanceKey({ via: o.via, template: t.uuid, sourceItemId: o.sourceItemId, attachment: o.attachment }),
+    template: t.uuid ?? null, name: t.name, img: t.img, rarity: RARITIES.includes(t.rarity) ? t.rarity : RARITIES[0],
+    description: t.description ?? "", effect: deepClone(t.effect),
+    source: o.source ?? null, via: o.via, attachment: o.attachment ?? null,
+    by: o.by ?? null, at: o.at ?? 0,
+    stacks: 1, remaining: t.effect.mode === "timed" ? t.effect.turns : null
+  };
+}
+
+/**
+ * What applying `next` does, given the actor's current instances [{ id, instance }] (R21, R22, R27).
+ * → { action: "create", instance }
+ *   { action: "update", id, instance, capped }      refresh, or one more stack (capped = already at the maximum)
+ *   { action: "replace", id, old, instance }        the old one ends (its "when it ends" fires), the new one starts
+ *   { action: "refuse", reason: "limit" }
+ */
+export function planApply(current, next) {
+  const same = current.find((c) => c.instance.key === next.key);
+  if (!same) {
+    return current.length >= MAX_EFFECTS_PER_ACTOR ? { action: "refuse", reason: "limit" } : { action: "create", instance: next };
+  }
+  const rule = next.effect.stack.rule;
+  if (rule === "replace") return { action: "replace", id: same.id, old: same.instance, instance: next };
+  const max = Math.min(next.effect.stack.max, EFFECT_LIMITS.stacks);
+  const stacks = rule === "stack" ? Math.min(max, same.instance.stacks + 1) : Math.min(max, same.instance.stacks);
+  return {
+    action: "update", id: same.id,
+    capped: rule === "stack" && same.instance.stacks >= max,
+    // The newest application decides how it reads from now on; the time starts again (R21).
+    instance: { ...next, stacks, at: same.instance.at, by: same.instance.by }
+  };
+}
+
+/** Modifiers as item-increase entries, scaled by stacks (R9, R10, I6). Applied effects always count. */
+export function instanceIncreases(instance) {
+  return (instance.effect.modifiers ?? []).map((m) => ({
+    target: { ...m.target }, mode: m.mode, value: m.value * instance.stacks, activation: "passive", discovery: "revealed"
+  }));
+}
+
+/**
+ * One trigger's payloads as steps to run. Dice are rolled by the caller; amounts of turn ticks grow with stacks (R21).
+ * → [{ kind: "resource", resource, sign: 1 | -1, mode, value, times, label } | { kind: "roll", formula, label }]
+ */
+export function triggerSteps(instance, trigger) {
+  if (!TRIGGERS.includes(trigger)) return [];
+  const tr = instance.effect.triggers?.[trigger];
+  if (!tr?.on) return [];
+  const times = trigger === "start" || trigger === "end" ? instance.stacks : 1;
+  return tr.payloads.map((p) => (p.kind === "roll"
+    ? { kind: "roll", formula: p.formula, label: p.label ?? "" }
+    : { kind: "resource", resource: p.resource, sign: p.op === "fill" ? 1 : -1, mode: p.amount.mode, value: p.amount.value, times, label: p.label ?? "" }));
+}
+
+/** The change a resource step really makes: wanted amount, then clamped to 0..max (I8: reported = applied). */
+export function resourceDelta(step, rolled, res) {
+  const raw = step.mode === "dice" ? rolled : step.mode === "percent" ? Math.round((res.max * step.value) / 100) : step.value;
+  const wanted = step.sign * Math.max(0, raw) * step.times;
+  const next = Math.max(0, Math.min(res.max, res.value + wanted));
+  return { wanted, delta: next - res.value };
+}
+
+/** Who may remove an applied effect (R24; owner answer 2026-11-09). */
+export function canRemove({ isGM, isOwner, nature, playersRemoveHarmful }) {
+  if (isGM) return true;
+  if (!isOwner) return false;
+  return nature !== "harmful" || playersRemoveHarmful === true;
+}
+
+/**
+ * Effects that are on while an item is equipped: which to start and which to end.
+ * worn: [{ itemId, itemUuid, itemName, attachment: { id, uuid } }] · current: [{ id, instance }]
+ */
+export function planEquipped(worn, current) {
+  const wanted = new Map(worn.map((w) => [instanceKey({ via: "equipped", sourceItemId: w.itemId, attachment: w.attachment.id }), w]));
+  const have = new Set();
+  const remove = [];
+  for (const c of current) {
+    if (c.instance.via !== "equipped") continue;
+    if (wanted.has(c.instance.key) && !have.has(c.instance.key)) have.add(c.instance.key);
+    else remove.push(c.id);
+  }
+  return { add: [...wanted].filter(([key]) => !have.has(key)).map(([, w]) => w), remove };
+}

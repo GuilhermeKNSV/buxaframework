@@ -262,3 +262,8 @@ Status: VERIFIED (client/common source).
 - Image extensions: `CONST.IMAGE_FILE_EXTENSIONS` (common/constants.mjs:1638): apng avif bmp gif jpeg jpg png svg tiff webp.
 - Setting scope `"user"` exists in V14 (`CONST.SETTING_SCOPES`, client/helpers/client-settings.mjs:118): stored per user on the server.
 
+
+### M5-6 (2026-11-11) ActiveEffect creation and targets
+- `actor.createEmbeddedDocuments("ActiveEffect", [{ name, img, description, origin, transfer:false, disabled:false, flags }])`; `name` is required and non-blank; `origin` is a DocumentUUIDField (null allowed); `start` is filled in `_preCreate` (client/documents/active-effect.mjs:979). Delete permission is OWNER. VERIFIED (common/documents/active-effect.mjs:44-83).
+- `game.user.targets` is a `UserTargets` set of Tokens (client/documents/user.mjs:45). VERIFIED.
+- `renderItemDirectory(app, element)` hook; header buttons live in `.header-actions` (templates/sidebar/directory/header.hbs). VERIFIED.

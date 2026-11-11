@@ -9,7 +9,8 @@
  *   tickLabel: text ≤ 80,
  *   triggers: { apply, start, end, remove: { on: bool, payloads: [payload] } },
  *   modifiers: [{ target: { kind: "attribute", key, field: "value" | "mod" }, mode: "flat" | "percent", value }],
- *   discovery: "revealed" | "locked" | "hidden" | "gmOnly"
+ *   discovery: "revealed" | "locked" | "hidden" | "gmOnly",
+ *   nature: "helpful" | "harmful"                (who may remove it: owner answer 2026-11-09; absent = helpful)
  * }
  * payload = { kind: "resource", op: "fill" | "drain", resource, amount: { mode: "flat" | "percent" | "dice", value }, label }
  *         | { kind: "roll", formula, label }
@@ -20,6 +21,7 @@ export const EFFECT_MODES = Object.freeze(["timed", "passive", "permanent"]);
 export const TRIGGERS = Object.freeze(["apply", "start", "end", "remove"]);
 export const STACK_RULES = Object.freeze(["refresh", "stack", "replace"]);
 export const EFFECT_LIMITS = Object.freeze({ turns: 100000, stacks: 9999, payloads: 12, modifiers: 20, label: 80 });
+export const NATURES = Object.freeze(["helpful", "harmful"]);
 const DISCOVERY = ["revealed", "locked", "hidden", "gmOnly"];
 const DICE = /^\s*\d{0,3}d\d{1,4}(\s*[+-]\s*\d{1,4})?\s*$/i;
 
@@ -31,7 +33,8 @@ export function defaultEffect() {
     tickLabel: "",
     triggers: Object.fromEntries(TRIGGERS.map((t) => [t, { on: false, payloads: [] }])),
     modifiers: [],
-    discovery: "revealed"
+    discovery: "revealed",
+    nature: "helpful"
   };
 }
 
@@ -55,6 +58,7 @@ export function validateEffect(e, err, f = "effect") {
   else if (!isInt(e.stack.max, 1, EFFECT_LIMITS.stacks)) err(`${f}.stack.max`, `1 to ${EFFECT_LIMITS.stacks}`);
   if (!isText(e.tickLabel ?? "", EFFECT_LIMITS.label)) err(`${f}.tickLabel`, `up to ${EFFECT_LIMITS.label} characters`);
   if (!DISCOVERY.includes(e.discovery)) err(`${f}.discovery`, "revealed, locked, hidden or GM only");
+  if (e.nature !== undefined && !NATURES.includes(e.nature)) err(`${f}.nature`, "helpful or harmful");
   if (!isPlainObject(e.triggers)) err(`${f}.triggers`, "the four moments");
   else for (const t of TRIGGERS) {
     const tr = e.triggers[t];

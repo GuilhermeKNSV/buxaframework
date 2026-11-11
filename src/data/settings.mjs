@@ -38,6 +38,16 @@ export const SETTING_DEFINITIONS = {
     name: "BUXA.Settings.DragGhost.Name",
     hint: "BUXA.Settings.DragGhost.Hint"
   },
+  // Owner answer 2026-11-09: players may always remove helpful effects on their own characters; harmful ones only
+  // when the GM allows it here (default: only the GM).
+  playersRemoveHarmful: {
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false,
+    name: "BUXA.Settings.PlayersRemoveHarmful.Name",
+    hint: "BUXA.Settings.PlayersRemoveHarmful.Hint"
+  },
   noticeSeconds: {
     scope: "client",
     config: true,
