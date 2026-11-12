@@ -129,11 +129,12 @@ export function createDirectoryClass(applications, cfg) {
           if (this.element?.contains(e.target) || e.target.closest?.(".bxf-dir-panels, .bxf-dialog, #context-menu")) return;
           this.#clearSelection();
         }, true);
-        env.document.addEventListener("keydown", (e) => {
+        // Escape clears a selection before Foundry's own Escape (main menu) runs; window capture comes first.
+        env.addEventListener("keydown", (e) => {
           if (!this.sel.size || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-          if (e.key === "Escape") { this.#clearSelection(); }
-          else if (e.key === "Delete") { e.preventDefault(); this.#deleteSelected(); }
-        });
+          if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); this.#clearSelection(); }
+          else if (e.key === "Delete") { e.preventDefault(); e.stopImmediatePropagation(); this.#deleteSelected(); }
+        }, true);
       }
       // Documents deleted elsewhere leave the selection (R12).
       for (const id of [...this.sel]) if (!this.collection.get(id)) this.sel.delete(id);
