@@ -6,6 +6,7 @@ import { buildEquipConfigView } from "./equip-config-context.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { wireEquipConfig } from "./equip-config.mjs";
 import { buildAttachView } from "./attach-config-context.mjs";
+import { buildStorageView, wireStorageConfig } from "./storage-config.mjs";
 import { wireAttachConfig } from "./attach-config.mjs";
 import { deepClone } from "../../core/deep.mjs";
 import { readVersioned } from "../../core/versioned.mjs";
@@ -146,6 +147,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         // Configure → Equipment (M5-4).
         eqc: getLayout ? buildEquipConfigView({ draft: this.draft, layout: getLayout(), native: this.#native(), img: this.draftImg ?? this.item.img, localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }) : null,
         // Configure → Effects (M5-6): not for an item that is itself an effect.
+        // Bags (M6, board 25): any item but an effect can carry compartments.
+        st: this.draft.kind !== "effect" ? buildStorageView({ draft: this.draft, selected: this.bxfStoreSel, localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }) : null,
         att: effects && this.draft.kind !== "effect" ? buildAttachView({ draft: this.draft, effects: effects.list(), localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }) : null,
         disc: buildDiscoveryView({ draft: this.draft, attributes: this.#attributes(), copy: this.#copyInfo(), isGM: env.game.user.isGM, localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }),
         ...prepareItemConfigView({
@@ -180,6 +183,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       wireShapeEditor(this.element, { scope: this.bxfScope, get: () => this.draft, set });
       wireEquipConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, native: () => this.#native(),
         openArtEditor: (equipArt, apply) => openArtEditor?.({ name: this.draftName, img: this.draftImg ?? this.item.img, color: rarityColorVar(this.draft.rarity ?? "common"), equipArt, apply, weaponLike: this.item.type === "weapon" || ["rod", "wand"].includes(this.#native().subtype) }) });
+      wireStorageConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, select: (id) => { this.bxfStoreSel = id; this.render(); }, selected: () => this.bxfStoreSel ?? null, warn: (k) => notices.warn(env.game.i18n.localize(k)) });
       if (effects) wireAttachConfig(this.element, {
         scope: this.bxfScope, get: () => this.draft, set, effects: () => effects.list(), newId: () => env.foundry.utils.randomID(),
         renderPicker: (view) => env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/effects/attach-picker.hbs`, view),

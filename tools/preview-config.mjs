@@ -1,6 +1,8 @@
 // Preview + layout check of the item configuration window with Foundry's real CSS loaded.
 // Usage: node tools/preview-config.mjs → design/previews/config-<group>[-narrow].png and a lint report.
 // Exit code 1 when the layout check finds problems.
+import { buildStorageView } from "../src/ui/apps/storage-config.mjs";
+import { defaultCompartment } from "../src/core/storage/storage.mjs";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import Handlebars from "handlebars";
@@ -59,10 +61,15 @@ const previewHtml = Handlebars.compile(readFileSync(`${root}templates/item-confi
 const templateRules = { ...written, flavor: "Different flavor.", rarity: "rare" };
 // Configure → Equipment (M5-4): chosen slots, cells, an unlock, a per-item fill and two adjusted sizes.
 const eqLayout = defaultEquipmentLayout();
+// Configure → Storage (M6-4): a belt with a long-named, L-shaped compartment selected.
+const belt = defaultCompartment("c1", "Potion loops along the left hip of the belt", 6, 3);
+belt.mask = belt.mask.filter(([x, y]) => !(y > 0 && x > 1));
+context.st = buildStorageView({ draft: { ...written, storage: { compartments: [belt, { ...defaultCompartment("c2", "Vials", 6, 1), mode: "simple" }] } }, selected: "c1", localize, format });
 eqLayout.slots.push({ ...eqLayout.slots.find((x) => x.id === "ring-1"), id: "ring-3", label: "RING (HIDDEN)", hidden: true });
 context.eqc = buildEquipConfigView({ draft: { ...written, requirement: { level: 8 }, equip: { enabled: true, any: false, types: ["weapon", "offhand"] }, grants: { cells: 5, unlocks: ["ring-3"] }, equipArt: { sizes: { huge: { x: 0, y: 4, zoom: 1.2, rot: 0 }, long: { x: 0, y: 0, zoom: 1, rot: 5 } } } },
   layout: eqLayout, native: { type: "weapon" }, img, localize, format });
 // Configure → Effects (M5-6): on use, while equipped, and one whose effect was deleted.
+Handlebars.registerPartial("bxf-storage-panel", readFileSync(`${root}templates/storage-panel.hbs`, "utf8"));
 Handlebars.registerPartial("bxf-attach-panel", readFileSync(`${root}templates/effects/attach-panel.hbs`, "utf8"));
 context.att = buildAttachView({ draft: { attached: [{ id: "a1", uuid: "Item.a", when: "use", target: "targeted" }, { id: "a2", uuid: "Item.c", when: "equipped", target: "self" }, { id: "a3", uuid: "Item.gone", when: "use", target: "self" }] }, effects: effectRows, localize, format });
 context.disc = buildDiscoveryView({ draft: { ...written, kind: "magic" }, attributes, copy: { actorName: "Aria Vel", templateRules, usageUsed: 1 }, isGM: true, localize, format });
@@ -81,7 +88,7 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
   const page = await browser.newPage({ viewport: { width: width + 40, height: height + 40 } });
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(600);
-  for (const group of ["overview", "function", "discovery", "charges", "visuals", "access", "shape", "equipment", "effects"]) {
+  for (const group of ["overview", "function", "discovery", "charges", "visuals", "access", "shape", "equipment", "effects", "storage"]) {
     await page.evaluate((g) => window.selectTab(g), group);
     await page.screenshot({ path: `${root}design/previews/config-${group}${label}.png` });
     if (group === "visuals") {

@@ -224,3 +224,9 @@
 - [ ] **Right-click a folder** (tree, favorites or path): Always open here (the library then always opens there first; "Opens here first" at the bottom left), Stop always opening here, GM: Home folder for everyone (⌂), favorite.
 - [ ] Upload (button, or drop files on the grid) into a folder of your world: the new image is selected. Tile size S/M/L, window size and last folder are remembered per user.
 
+
+## M6 bags — check in Foundry (board 24 A chosen, board 25 built)
+- [ ] Configure an item → Storage: add a compartment, resize, paint cells out (a split shape is refused), Save.
+- [ ] Equip that bag: its compartments show under the inventory; drag items in and out; drop on the bag tile fills the first free space.
+- [ ] Right-click a bag that is not worn → Open bag shows it for this session.
+- [ ] A bag cannot go inside itself; dropping a bag on the ground/another actor keeps its contents.

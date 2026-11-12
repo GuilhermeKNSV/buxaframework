@@ -385,7 +385,7 @@ Hooks.once("init", () => {
   });
   floatingRef = sheets.floating;
   // The inventory grid is shared by the sheet and the pop-out window (partial "bxf-inv-grid").
-  foundry.applications.handlebars.loadTemplates({ "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs`, "bxf-inv-bags": `modules/${MODULE_ID}/templates/actor/inventory-bags.hbs`, "bxf-attach-panel": `modules/${MODULE_ID}/templates/effects/attach-panel.hbs`, "bxf-dir-folder": `modules/${MODULE_ID}/templates/directory/folder.hbs`, "bxf-dir-card": `modules/${MODULE_ID}/templates/directory/card.hbs` });
+  foundry.applications.handlebars.loadTemplates({ "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs`, "bxf-inv-bags": `modules/${MODULE_ID}/templates/actor/inventory-bags.hbs`, "bxf-storage-panel": `modules/${MODULE_ID}/templates/storage-panel.hbs`, "bxf-attach-panel": `modules/${MODULE_ID}/templates/effects/attach-panel.hbs`, "bxf-dir-folder": `modules/${MODULE_ID}/templates/directory/folder.hbs`, "bxf-dir-card": `modules/${MODULE_ID}/templates/directory/card.hbs` });
   const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);
   // Items R86: Foundry's and dnd5e's own item windows get a "Configure (Buxa)" header button for the GM.
   // Hook name per class in the chain (client/applications/api/application.mjs #callHooks): getHeaderControls<Class>(app, controls).

@@ -42,6 +42,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 6-5 8 0 4 3 7 7 7z"/></svg>{{localize "BUXA.Att.Group"}}
         {{#if att.count}}<span class="bxf-badge">{{att.count}}</span>{{/if}}
       </button>{{/if}}
+      {{#if st}}<button type="button" class="bxf-config__group" role="tab" data-bxf-tab="storage">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V6a5 5 0 0 1 10 0v2M5 8h14l-1 13H6z"/></svg>{{localize "BUXA.Store.Group"}}
+        {{#if st.rows.length}}<span class="bxf-badge">{{st.rows.length}}</span>{{/if}}
+      </button>{{/if}}
     </nav>
   </aside>
 
@@ -473,6 +477,7 @@
 
     {{!-- EFFECTS (M5-6; design m5/AttachEffects) --}}
     {{#if att}}{{> bxf-attach-panel}}{{/if}}
+    {{#if st}}{{> bxf-storage-panel}}{{/if}}
 
     {{!-- SHAPE & STACKING --}}
     <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="shape">

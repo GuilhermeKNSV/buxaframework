@@ -23,4 +23,4 @@ Vision: bags must feel like part of the inventory, not a second system (pillar 1
 | M6-1 | Core: storage rules, compartment boards, parent links, cycle guard, recovery; property tests "bag round trips never lose items". |
 | M6-2 | Service: move into / out of / between compartments, bag transfers as one transaction (actor ↔ actor ↔ map). |
 | M6-3 | Sheet: compartments on the Inventory tab, drag and drop, open unequipped bag. |
-| M6-4 | Configure → Storage, storage tooltip. |
+| M6-4 | Configure → Storage (built; preview-checked). Storage hover line still to do. |

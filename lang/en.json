@@ -1833,6 +1833,42 @@
         "busy": "Busy, try again.",
         "write-failed": "It could not be moved."
       }
+    },
+    "Store": {
+      "Group": "Storage",
+      "Desc": "Compartments this item carries other items in. Any item can be a bag.",
+      "Comps": "Compartments",
+      "Count": "{n} of {max}",
+      "Line": "{w} × {h} · {mode} · {n} cells",
+      "Empty": "Not a bag yet. Add a compartment to make it one.",
+      "Add": "+ Add compartment",
+      "Remove": "Remove compartment",
+      "Name": "Name",
+      "Packs": "Packs items",
+      "Size": "Size",
+      "Cols": "Columns",
+      "Rows": "Rows",
+      "Used": "{n} of {of} cells used",
+      "Shape": "Shape",
+      "ShapeHint": "Click a cell to paint it in or out; the shape must stay in one piece.",
+      "Fill": "Fill all",
+      "LookLbl": "Look",
+      "Border": "Border",
+      "Background": "Background",
+      "Mode": {
+        "follow": "Like inventory",
+        "simple": "Simple",
+        "complex": "Complex"
+      },
+      "Look": {
+        "item": "Item's rarity",
+        "neutral": "Neutral",
+        "custom": "Colour"
+      },
+      "Why": {
+        "empty": "A compartment needs at least one cell.",
+        "split": "That would split the shape in two."
+      }
     }
   }
 }

@@ -31,3 +31,4 @@ Next: rework M3 design to the new progression/sheets requirements → approval �
 
 ## Open questions
 - See chat / NEEDS_FROM_OWNER.md.
+- 2026-11-12 M6-4: Configure → Storage group (storage-config.mjs, storage-panel.hbs, storage-config.css). Tooltip line pending.

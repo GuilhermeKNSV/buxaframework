@@ -47,6 +47,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 6-5 8 0 4 3 7 7 7z"/></svg>Effects
         <span class="bxf-badge">3</span>
       </button>
+      <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="storage">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V6a5 5 0 0 1 10 0v2M5 8h14l-1 13H6z"/></svg>Storage
+        <span class="bxf-badge">2</span>
+      </button>
     </nav>
   </aside>
 
@@ -622,6 +626,43 @@
       <ul><li><b style="color: var(--bxf-rarity-rare)">Keen Senses of the Watchful Owl of the Northern Reaches</b> on the wearer</li></ul>
       <p class="bxf-fx__later">Used with no token targeted: nothing is spent, a notice says “Target a token first”.</p>
     </aside>
+  </div>
+</section>
+
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="storage">
+  <header class="bxf-config__head"><div><h2 class="bxf-config__title">Storage</h2><p class="bxf-config__desc">Compartments this item carries other items in. Any item can be a bag.</p></div></header>
+  <div class="bxf-store" style="--c: var(--bxf-rarity-epic)">
+    <div class="bxf-card2 bxf-store__list">
+      <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">Compartments</div></div><span class="bxf-config__desc">2 of 12</span></div>
+      <div class="bxf-store__row is-on">
+        <button type="button" class="bxf-store__pick" data-st="pick" data-id="c1" aria-pressed="true"><b>Potion loops along the left hip of the belt</b><span>6 × 3 · Like inventory · 10 cells</span></button>
+        <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet" data-st="remove" data-id="c1" aria-label="Remove compartment"><i class="fa-solid fa-xmark" inert></i></button>
+      </div>
+      <div class="bxf-store__row">
+        <button type="button" class="bxf-store__pick" data-st="pick" data-id="c2" aria-pressed="false"><b>Vials</b><span>6 × 1 · Simple · 6 cells</span></button>
+        <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet" data-st="remove" data-id="c2" aria-label="Remove compartment"><i class="fa-solid fa-xmark" inert></i></button>
+      </div>
+      
+      <div class="bxf-store__add"><button type="button" class="bxf-btn" data-st="add" >+ Add compartment</button></div>
+    </div>
+    <div class="bxf-card2 bxf-store__edit">
+      <div class="bxf-store__f"><span class="bxf-store__k">Name</span><input type="text" class="bxf-input" data-st-field="label" value="Potion loops along the left hip of the belt" maxlength="48" placeholder="Compartment"></div>
+      <div class="bxf-store__f"><span class="bxf-store__k">Packs items</span><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-st="mode" data-value="follow" aria-pressed="true">Like inventory</button><button type="button" class="bxf-seg__opt" data-st="mode" data-value="simple" aria-pressed="false">Simple</button><button type="button" class="bxf-seg__opt" data-st="mode" data-value="complex" aria-pressed="false">Complex</button></div></div>
+      <div class="bxf-store__f"><span class="bxf-store__k">Size</span><div class="bxf-store__size"><input type="number" class="bxf-input" data-st-field="cols" value="6" min="1" max="12" aria-label="Columns"> × <input type="number" class="bxf-input" data-st-field="rows" value="3" min="1" max="12" aria-label="Rows"><span class="bxf-config__desc">10 of 18 cells used</span></div></div>
+      <div class="bxf-store__f is-top"><span class="bxf-store__k">Shape</span>
+        <div class="bxf-store__shape">
+          <div class="bxf-store__paint" style="grid-template-columns: repeat(6, 24px)"><button type="button" class="bxf-store__cell is-on" data-st="cell" data-x="0" data-y="0" aria-pressed="true" aria-label="0, 0"></button><button type="button" class="bxf-store__cell is-on" data-st="cell" data-x="1" data-y="0" aria-pressed="true" aria-label="1, 0"></button><button type="button" class="bxf-store__cell is-on" data-st="cell" data-x="2" data-y="0" aria-pressed="true" aria-label="2, 0"></button><button type="button" class="bxf-store__cell is-on" data-st="cell" data-x="3" data-y="0" aria-pressed="true" aria-label="3, 0"></button><button type="button" class="bxf-store__cell is-on" data-st="cell" data-x="4" data-y="0" aria-pressed="true" aria-label="4, 0"></button><button type="button" class="bxf-store__cell is-on" data-st="cell" data-x="5" data-y="0" aria-pressed="true" aria-label="5, 0"></button><button type="button" class="bxf-store__cell is-on" data-st="cell" data-x="0" data-y="1" aria-pressed="true" aria-label="0, 1"></button><button type="button" class="bxf-store__cell is-on" data-st="cell" data-x="1" data-y="1" aria-pressed="true" aria-label="1, 1"></button><button type="button" class="bxf-store__cell" data-st="cell" data-x="2" data-y="1" aria-pressed="false" aria-label="2, 1"></button><button type="button" class="bxf-store__cell" data-st="cell" data-x="3" data-y="1" aria-pressed="false" aria-label="3, 1"></button><button type="button" class="bxf-store__cell" data-st="cell" data-x="4" data-y="1" aria-pressed="false" aria-label="4, 1"></button><button type="button" class="bxf-store__cell" data-st="cell" data-x="5" data-y="1" aria-pressed="false" aria-label="5, 1"></button><button type="button" class="bxf-store__cell is-on" data-st="cell" data-x="0" data-y="2" aria-pressed="true" aria-label="0, 2"></button><button type="button" class="bxf-store__cell is-on" data-st="cell" data-x="1" data-y="2" aria-pressed="true" aria-label="1, 2"></button><button type="button" class="bxf-store__cell" data-st="cell" data-x="2" data-y="2" aria-pressed="false" aria-label="2, 2"></button><button type="button" class="bxf-store__cell" data-st="cell" data-x="3" data-y="2" aria-pressed="false" aria-label="3, 2"></button><button type="button" class="bxf-store__cell" data-st="cell" data-x="4" data-y="2" aria-pressed="false" aria-label="4, 2"></button><button type="button" class="bxf-store__cell" data-st="cell" data-x="5" data-y="2" aria-pressed="false" aria-label="5, 2"></button></div>
+          <span class="bxf-config__desc">Click a cell to paint it in or out; the shape must stay in one piece. <button type="button" class="bxf-store__link" data-st="fill">Fill all</button></span>
+        </div></div>
+      <div class="bxf-store__f"><span class="bxf-store__k">Look</span>
+        <div class="bxf-store__look">
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-st="style" data-value="item" aria-pressed="true">Item&#x27;s rarity</button><button type="button" class="bxf-seg__opt" data-st="style" data-value="neutral" aria-pressed="false">Neutral</button><button type="button" class="bxf-seg__opt" data-st="style" data-value="custom" aria-pressed="false">Colour</button></div>
+          
+          <span class="bxf-store__tog"><label class="bxf-switch bxf-switch--sm"><input type="checkbox" data-st-field="border" checked aria-label="Border"><span></span></label>Border</span>
+          <span class="bxf-store__tog"><label class="bxf-switch bxf-switch--sm"><input type="checkbox" data-st-field="background" checked aria-label="Background"><span></span></label>Background</span>
+        </div></div>
+      
+    </div>
   </div>
 </section>
 

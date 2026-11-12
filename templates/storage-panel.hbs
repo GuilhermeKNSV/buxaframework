@@ -1,0 +1,37 @@
+{{!-- Configure → Storage (M6; design m5/ConfigStorage). Partial "bxf-storage-panel": context `st`. --}}
+<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="storage">
+  <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Store.Group"}}</h2><p class="bxf-config__desc">{{localize "BUXA.Store.Desc"}}</p></div></header>
+  <div class="bxf-store" style="--c: {{st.color}}">
+    <div class="bxf-card2 bxf-store__list">
+      <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.Store.Comps"}}</div></div><span class="bxf-config__desc">{{st.count}}</span></div>
+      {{#each st.rows}}
+      <div class="bxf-store__row{{#if on}} is-on{{/if}}">
+        <button type="button" class="bxf-store__pick" data-st="pick" data-id="{{id}}" aria-pressed="{{on}}"><b>{{label}}</b><span>{{line}}</span></button>
+        <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet" data-st="remove" data-id="{{id}}" aria-label="{{localize "BUXA.Store.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button>
+      </div>
+      {{/each}}
+      {{#if st.empty}}<p class="bxf-config__desc bxf-store__empty">{{localize "BUXA.Store.Empty"}}</p>{{/if}}
+      <div class="bxf-store__add"><button type="button" class="bxf-btn" data-st="add" {{#if st.full}}disabled{{/if}}>{{localize "BUXA.Store.Add"}}</button></div>
+    </div>
+    {{#if st.sel}}
+    <div class="bxf-card2 bxf-store__edit">
+      <div class="bxf-store__f"><span class="bxf-store__k">{{localize "BUXA.Store.Name"}}</span><input type="text" class="bxf-input" data-st-field="label" value="{{st.sel.label}}" maxlength="48" placeholder="{{localize "BUXA.Bag.Unnamed"}}"></div>
+      <div class="bxf-store__f"><span class="bxf-store__k">{{localize "BUXA.Store.Packs"}}</span><div class="bxf-seg bxf-seg--sm">{{#each st.sel.modes}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-st="mode" data-value="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div></div>
+      <div class="bxf-store__f"><span class="bxf-store__k">{{localize "BUXA.Store.Size"}}</span><div class="bxf-store__size"><input type="number" class="bxf-input" data-st-field="cols" value="{{st.sel.cols}}" min="1" max="{{st.sel.max}}" aria-label="{{localize "BUXA.Store.Cols"}}"> × <input type="number" class="bxf-input" data-st-field="rows" value="{{st.sel.rows}}" min="1" max="{{st.sel.max}}" aria-label="{{localize "BUXA.Store.Rows"}}"><span class="bxf-config__desc">{{st.sel.used}}</span></div></div>
+      <div class="bxf-store__f is-top"><span class="bxf-store__k">{{localize "BUXA.Store.Shape"}}</span>
+        <div class="bxf-store__shape">
+          <div class="bxf-store__paint" style="grid-template-columns: repeat({{st.sel.cols}}, 24px)">{{#each st.sel.cells}}<button type="button" class="bxf-store__cell{{#if on}} is-on{{/if}}" data-st="cell" data-x="{{x}}" data-y="{{y}}" aria-pressed="{{on}}" aria-label="{{x}}, {{y}}"></button>{{/each}}</div>
+          <span class="bxf-config__desc">{{localize "BUXA.Store.ShapeHint"}} <button type="button" class="bxf-store__link" data-st="fill">{{localize "BUXA.Store.Fill"}}</button></span>
+        </div></div>
+      <div class="bxf-store__f"><span class="bxf-store__k">{{localize "BUXA.Store.LookLbl"}}</span>
+        <div class="bxf-store__look">
+          <div class="bxf-seg bxf-seg--sm">{{#each st.sel.styles}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-st="style" data-value="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
+          {{#if st.sel.custom}}<input type="color" data-st-field="color" value="{{st.sel.color}}" aria-label="{{localize "BUXA.Store.Look.custom"}}">{{/if}}
+          <span class="bxf-store__tog"><label class="bxf-switch bxf-switch--sm"><input type="checkbox" data-st-field="border" {{#if st.sel.border}}checked{{/if}} aria-label="{{localize "BUXA.Store.Border"}}"><span></span></label>{{localize "BUXA.Store.Border"}}</span>
+          <span class="bxf-store__tog"><label class="bxf-switch bxf-switch--sm"><input type="checkbox" data-st-field="background" {{#if st.sel.background}}checked{{/if}} aria-label="{{localize "BUXA.Store.Background"}}"><span></span></label>{{localize "BUXA.Store.Background"}}</span>
+        </div></div>
+      {{#if st.problems.length}}<p class="bxf-store__bad">{{#each st.problems}}{{this}}<br>{{/each}}</p>{{/if}}
+    </div>
+    {{/if}}
+  </div>
+</section>
