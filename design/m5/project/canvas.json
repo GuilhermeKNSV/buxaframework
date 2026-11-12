@@ -163,6 +163,13 @@
       "w": 1160,
       "h": 820,
       "title": "22 \u00b7 M11a Actors and Scenes directories"
+    },
+    "NewItemEffect.dc.html": {
+      "x": 0,
+      "y": 14200,
+      "w": 1240,
+      "h": 760,
+      "title": "23 \u00b7 New item / New effect window"
     }
   },
   "order": [
@@ -187,7 +194,8 @@
     "ItemSheetFx.dc.html",
     "ItemsDirectory.dc.html",
     "SettingsWindow.dc.html",
-    "ActorsScenes.dc.html"
+    "ActorsScenes.dc.html",
+    "NewItemEffect.dc.html"
   ],
   "notes": {
     "title": {
