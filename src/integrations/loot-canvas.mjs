@@ -1,3 +1,4 @@
+import { NOTHING, afterRightClick, afterLeftClick } from "../core/loot/reveal.mjs";
 import { MODULE_ID } from "../data/module.mjs";
 import { readLoot, publicView, centerOf } from "../core/loot/records.mjs";
 import { resolveRarity } from "../core/rarity.mjs";
@@ -34,6 +35,8 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
   }
   let overlayAll = false;
   let overlayOnly = null;
+  // What a right-click is keeping on screen (core/loot/reveal): closed by the next click.
+  let pinned = NOTHING;
 
   function records(scene) {
     const { loot: l, problem } = readLoot(scene?._source?.flags?.[MODULE_ID]?.loot);
@@ -229,6 +232,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     overlay = null;
     overlayAll = false;
     overlayOnly = null;
+    pinned = NOTHING;
     if (getRules().names === "always" && sprites.size && env.canvas?.ready) drawOverlay();
     else refreshBeams();
   }
@@ -255,11 +259,11 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
   }
 
   /** Hit-test a client point against ground items (R57): the artwork square only. */
-  function hit(clientX, clientY) {
+  function hit(clientX, clientY, padding = 0.1) {
     const p = env.canvas.canvasCoordinatesFromClient({ x: clientX, y: clientY });
     let best = null;
     for (const { rec } of sprites.values()) {
-      const pad = rec.size * 0.1;
+      const pad = rec.size * padding;
       if (p.x >= rec.x + pad && p.x <= rec.x + rec.size - pad && p.y >= rec.y + pad && p.y <= rec.y + rec.size - pad) {
         const d = Math.hypot(centerOf(rec).x - p.x, centerOf(rec).y - p.y);
         if (!best || d < best.d) best = { rec, d };
@@ -289,14 +293,22 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     });
     const board = () => env.document.getElementById("board");
     let rightDown = 0;
+    /** The ground item a click is on: its name tag, or its whole square on the map. */
+    const under = (e) => {
+      const tag = e.target.closest?.(".bxf-loot-tag");
+      if (tag) return tag.dataset.record;
+      return board()?.contains(e.target) ? hit(e.clientX, e.clientY, 0)?.id ?? null : null;
+    };
     env.document.addEventListener("pointerdown", (e) => {
-      if (!board()?.contains(e.target)) return;
+      if (e.button !== 2 || !sprites.size) return;
+      if (!board()?.contains(e.target) && !e.target.closest?.(".bxf-loot-tag")) return;
       // Right-click on an item: that item's beam and name only; on empty map: every item.
-      if (e.button === 2) {
-        rightDown = performance.now();
-        const rec = hit(e.clientX, e.clientY);
-        if (rec) { if (sprites.size) drawOverlay(rec.id); } else showOverlay();
-      }
+      // Right-click again: it closes (never "every item" by accident).
+      const next = afterRightClick(pinned, under(e));
+      if (next.kind === "none") { rightDown = 0; hideOverlay(); return; }
+      rightDown = performance.now();
+      if (next.kind === "one") drawOverlay(next.id); else showOverlay();
+      pinned = next;
     }, true);
     env.document.addEventListener("pointerup", (e) => {
       if (e.button === 2 && rightDown) {
@@ -309,12 +321,14 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
       if (e.button !== 0) return;
       const tag = e.target.closest?.(".bxf-loot-tag");
       if (tag) { e.preventDefault(); pickup(tag.dataset.record); return; }
-      if (overlay && !tag && overlayAll && getRules().names !== "always") hideOverlay();
+      // A click anywhere else closes what a right-click opened.
+      if (pinned.kind !== "none") { if (afterLeftClick(pinned, under(e)).kind === "none") hideOverlay(); return; }
+      if (overlay && overlayAll && getRules().names !== "always") hideOverlay();
     }, true);
     // Names on hover: the item under the pointer shows its name (and beam stays as set).
     let hovered = null;
     env.document.addEventListener("pointermove", (e) => {
-      if (getRules().names !== "hover" || rightDown || (overlay && overlayAll)) return;
+      if (getRules().names !== "hover" || rightDown || pinned.kind !== "none" || (overlay && overlayAll)) return;
       const rec = board()?.contains(e.target) ? hit(e.clientX, e.clientY) : (e.target.closest?.(".bxf-loot-tag") ? sprites.get(hovered)?.rec : null);
       const id = rec?.id ?? null;
       if (id === hovered) return;
