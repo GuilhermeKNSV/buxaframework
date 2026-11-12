@@ -1,0 +1,85 @@
+/* Buxa Items directory (M11a) — approved design: design/m5/project/ItemsDirectory.dc.html, owner pick A (panels) */
+@layer bxf.features {
+  /* Foundry hides inactive sidebar tabs; only the active one is laid out (never override tab hiding). */
+  .bxf.bxf-dir.active { display: flex; flex-direction: column; min-height: 0; }
+  .bxf.bxf-dir { background: var(--bxf-surface-0); }
+  .bxf.bxf-dir .bxf-dir__head { display: flex; flex-direction: column; gap: 8px; padding: 10px 10px 8px; border-bottom: 1px solid var(--bxf-line); }
+  .bxf.bxf-dir .bxf-dir__seg { display: flex; width: 100%; }
+  /* The sidebar is not a Buxa window: Foundry's own button look is reset here. */
+  .bxf.bxf-dir .bxf-dir__seg .bxf-seg__opt { flex: 1; height: 26px; min-height: 0; margin: 0; line-height: 1; box-shadow: none; transition: none; }
+  .bxf.bxf-dir .bxf-dir__row { display: flex; gap: 6px; align-items: center; margin: 0; padding: 0; border: none; background: none; }
+  .bxf.bxf-dir .bxf-dir__row input[type="search"] {
+    flex: 1; min-width: 0; height: 28px; margin: 0; padding: 0 9px; box-sizing: border-box;
+    border: 1px solid var(--bxf-line-strong); border-radius: var(--bxf-radius-0); background: var(--bxf-surface-0); color: var(--bxf-ink); font: 500 13px var(--bxf-font-sans);
+  }
+  .bxf .bxf-dir__ibtn {
+    flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; min-height: 0; margin: 0; padding: 0;
+    border: 1px solid var(--bxf-line-strong); border-radius: var(--bxf-radius-0); background: var(--bxf-surface-2); color: var(--bxf-ink); font-size: 12px; line-height: 1; box-shadow: none; transition: none; cursor: pointer;
+  }
+  .bxf .bxf-dir__ibtn:hover, .bxf .bxf-dir__ibtn:focus-visible { border-color: var(--bxf-accent); color: var(--bxf-text-strong); outline: none; }
+  .bxf .bxf-dir__ibtn.is-primary { border-color: var(--bxf-accent); background: var(--bxf-accent); color: var(--bxf-accent-ink); }
+
+  .bxf .bxf-dir__list, .bxf .bxf-dir__plist { display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 8px; list-style: none; overflow-y: auto; }
+  .bxf.bxf-dir .bxf-dir__list { flex: 1; min-height: 0; }
+  .bxf .bxf-dir__empty { padding: 18px 10px; color: var(--bxf-ink-muted); font: 500 12.5px var(--bxf-font-sans); text-align: center; list-style: none; }
+
+  /* Folder row: a colour bar on the left; Main is red and pinned first. */
+  .bxf .bxf-dir__folder { display: block; margin: 0; padding: 0; border: none; background: none; list-style: none; }
+  .bxf .bxf-dir__fhead {
+    display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 7px 9px; cursor: pointer;
+    border: 1px solid var(--bxf-line); border-left: 3px solid var(--f); border-radius: var(--bxf-radius-0);
+    background: var(--bxf-surface-1); color: var(--bxf-text-strong); font: 600 13px var(--bxf-font-sans); text-shadow: none;
+  }
+  .bxf .bxf-dir__fhead i { color: var(--f); font-size: 12px; }
+  .bxf .bxf-dir__fhead:hover, .bxf .bxf-dir__fhead:focus-visible { background: var(--bxf-surface-2); outline: none; }
+  .bxf .bxf-dir__folder.is-open > .bxf-dir__fhead { background: var(--bxf-surface-2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--f) 45%, transparent); }
+  .bxf .bxf-dir__fname { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .bxf .bxf-dir__count { color: var(--bxf-ink-muted); font: 500 11.5px var(--bxf-font-sans); white-space: nowrap; }
+  .bxf .bxf-dir__folder.droptarget > .bxf-dir__fhead, .bxf .bxf-dir__folder.is-drop > .bxf-dir__fhead { box-shadow: inset 0 0 0 2px var(--bxf-valid); }
+
+  /* Card: picture in its rarity frame, name in rarity colour. */
+  .bxf .bxf-dir__card {
+    display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 9px; align-items: center; margin: 0; padding: 5px 8px 5px 5px;
+    border: 1px solid var(--bxf-line); border-radius: var(--bxf-radius-0); background: var(--bxf-surface-0); list-style: none; cursor: grab;
+  }
+  .bxf .bxf-dir__card:hover { background: var(--bxf-surface-1); border-color: color-mix(in srgb, var(--c) 45%, var(--bxf-line)); }
+  .bxf .bxf-dir__art { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; box-sizing: border-box; overflow: hidden;
+    border: 1px solid var(--c); background: linear-gradient(160deg, color-mix(in srgb, var(--c) 28%, var(--bxf-surface-0)), var(--bxf-surface-0)); }
+  .bxf .bxf-dir__art img { width: 100%; height: 100%; object-fit: contain; border: none; }
+  .bxf .bxf-dir__text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .bxf .bxf-dir__name { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; color: var(--n); font: 600 13px/1.3 var(--bxf-font-sans); white-space: nowrap; text-overflow: ellipsis; text-decoration: none; cursor: pointer; text-shadow: none; }
+  .bxf .bxf-dir__nm { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .bxf .bxf-dir__name:hover { text-decoration: underline; text-underline-offset: 2px; }
+  .bxf .bxf-dir__badge { flex: none; padding: 0 5px; border: 1px solid var(--c); color: var(--c); font: 600 9.5px/14px var(--bxf-font-sans); letter-spacing: 0.06em; text-transform: uppercase; }
+  .bxf .bxf-dir__sub { overflow: hidden; color: var(--bxf-ink-muted); font: 500 11.5px/1.3 var(--bxf-font-sans); white-space: nowrap; text-overflow: ellipsis; }
+  .bxf .bxf-dir__qty { color: var(--bxf-text-body); font: 700 12px var(--bxf-font-display); }
+
+  /* Tabs at the bottom (R8). */
+  .bxf.bxf-dir .bxf-dir__foot { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; border-top: 1px solid var(--bxf-line); background: var(--bxf-surface-0); }
+  .bxf .bxf-dir__tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--bxf-line); }
+  .bxf .bxf-dir__tab {
+    flex: none; width: auto; height: 30px; min-height: 0; margin: 0; padding: 0 12px; border: none; border-right: 1px solid var(--bxf-line); border-radius: 0;
+    background: none; color: var(--bxf-ink-muted); font: 600 12px var(--bxf-font-sans); line-height: 1; box-shadow: none; transition: none; cursor: pointer;
+  }
+  .bxf .bxf-dir__tab:hover { color: var(--bxf-text-strong); background: var(--bxf-surface-1); }
+  .bxf .bxf-dir__tab.is-main { color: var(--bxf-invalid); }
+  .bxf .bxf-dir__tab.is-on { color: var(--bxf-text-strong); background: var(--bxf-surface-1); box-shadow: inset 0 2px 0 var(--bxf-accent); }
+  .bxf .bxf-dir__tab.is-drop { box-shadow: inset 0 0 0 2px var(--bxf-valid); }
+  .bxf .bxf-dir__total { padding: 6px 10px; color: var(--bxf-ink-faint); font: 500 11.5px var(--bxf-font-sans); }
+
+  /* Folder panels beside the sidebar (option A). */
+  .bxf.bxf-dir-panels { position: fixed; z-index: 70; display: flex; gap: 6px; pointer-events: none; }
+  .bxf .bxf-dir__pane {
+    display: flex; flex-direction: column; width: 260px; min-height: 0; max-height: 100%; box-sizing: border-box; pointer-events: auto;
+    border: 1px solid var(--bxf-line-strong); border-top: 3px solid var(--f); background: var(--bxf-surface-0); box-shadow: var(--bxf-shadow-window);
+    animation: bxf-dir-panel-in 140ms ease-out;
+  }
+  .bxf .bxf-dir__pane.is-drop { box-shadow: var(--bxf-shadow-window), inset 0 0 0 2px var(--bxf-valid); }
+  .bxf .bxf-dir__phead { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--bxf-line); }
+  .bxf .bxf-dir__ptitle { flex: 1; min-width: 0; overflow: hidden; color: var(--bxf-text-strong); font: 700 14px var(--bxf-font-display); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }
+  .bxf .bxf-dir__plist { flex: 1; min-height: 0; }
+  .bxf .bxf-dir__pfoot { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-top: 1px solid var(--bxf-line); color: var(--bxf-ink-muted); font: 500 11.5px var(--bxf-font-sans); }
+  .bxf .bxf-dir__plink { width: auto; height: 24px; min-height: 0; margin: 0; padding: 0; border: none; background: none; color: var(--bxf-accent); font: 600 11.5px var(--bxf-font-sans); box-shadow: none; transition: none; cursor: pointer; }
+  @keyframes bxf-dir-panel-in { from { opacity: 0; translate: 10px 0; } }
+  @media (prefers-reduced-motion: reduce) { .bxf .bxf-dir__pane { animation: none; } }
+}

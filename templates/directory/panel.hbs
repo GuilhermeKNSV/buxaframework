@@ -1,0 +1,14 @@
+{{!-- A folder opened as a panel beside the sidebar (owner pick board 20 A). --}}
+<section class="bxf-dir__pane" data-panel="{{id}}" style="--f: {{color}}">
+  <header class="bxf-dir__phead">
+    <span class="bxf-dir__ptitle">{{name}}</span>
+    {{#if canCreate}}<button type="button" class="bxf-dir__ibtn" data-panel-create="{{id}}" aria-label="{{localize "BUXA.Dir.CreateHere"}}"><i class="fa-solid fa-plus" inert></i></button>{{/if}}
+    <button type="button" class="bxf-dir__ibtn" data-panel-close="{{id}}" aria-label="{{localize "BUXA.Common.Close"}}"><i class="fa-solid fa-xmark" inert></i></button>
+  </header>
+  <ol class="bxf-dir__plist plain" data-panel-list="{{id}}">
+    {{#each folders}}{{> bxf-dir-folder this}}{{/each}}
+    {{#each entries}}{{> bxf-dir-card this}}{{/each}}
+    {{#if empty}}<li class="bxf-dir__empty">{{emptyText}}</li>{{/if}}
+  </ol>
+  <footer class="bxf-dir__pfoot">{{#if canCreate}}<button type="button" class="bxf-dir__plink" data-panel-folder="{{id}}">{{localize "BUXA.Dir.NewFolder"}}</button>{{/if}}<span>{{count}}</span></footer>
+</section>

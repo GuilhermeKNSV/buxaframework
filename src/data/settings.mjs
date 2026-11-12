@@ -57,6 +57,16 @@ export const SETTING_DEFINITIONS = {
     name: "BUXA.Settings.SkipEffectConfirm.Name",
     hint: "BUXA.Settings.SkipEffectConfirm.Hint"
   },
+  // M11a (spec directories R30): Buxa's own Items directory, or Foundry's (safe mode). Documents are untouched either way.
+  buxaDirectories: {
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+    requiresReload: true,
+    name: "BUXA.Settings.BuxaDirectories.Name",
+    hint: "BUXA.Settings.BuxaDirectories.Hint"
+  },
   noticeSeconds: {
     scope: "client",
     config: true,

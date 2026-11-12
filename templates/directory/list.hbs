@@ -1,0 +1,7 @@
+{{!-- Buxa directory list. Foundry's hooks kept: .directory-list, .directory-item[data-entry-id] / .folder[data-folder-id]. --}}
+<ol class="directory-list plain bxf-dir__list" data-bxf-keep-scroll>
+  {{#if v.main}}{{> bxf-dir-folder v.main}}{{/if}}
+  {{#each v.folders}}{{> bxf-dir-folder this}}{{/each}}
+  {{#each v.entries}}{{> bxf-dir-card this}}{{/each}}
+  {{#if v.empty}}<li class="bxf-dir__empty">{{v.emptyText}}</li>{{/if}}
+</ol>

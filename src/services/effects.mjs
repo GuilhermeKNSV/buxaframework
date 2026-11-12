@@ -21,8 +21,8 @@ export function createEffects({ moduleId, gateway, docs, logger }) {
     });
   }
 
-  async function create(name) {
-    const folder = await docs.folder(EFFECT_FOLDER);
+  async function create(name, { folder: into = undefined } = {}) {
+    const folder = into !== undefined ? into : await docs.folder(EFFECT_FOLDER);
     const rules = { ...defaultItemRules(), kind: "effect", effect: defaultEffect(), schemaVersion: ITEM_RULES_VERSION };
     const problems = validateItemRules(rules);
     if (problems.length) { logger.error("default effect is invalid", problems); return null; }

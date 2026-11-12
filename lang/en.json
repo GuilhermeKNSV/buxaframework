@@ -189,6 +189,10 @@
       "SkipEffectConfirm": {
         "Name": "Apply effects on others without GM confirmation",
         "Hint": "When off (default), an effect a player uses on someone else waits in the chat card until the GM clicks Apply or Missed. Effects on the user's own character always apply at once."
+      },
+      "BuxaDirectories": {
+        "Name": "Buxa Items directory",
+        "Hint": "Use Buxa's Items directory (cards, tabs, Main folder, Effects, folders as panels). Off: Foundry's own Items tab. Your items and folders are not changed either way."
       }
     },
     "SafeMode": {
@@ -1610,6 +1614,49 @@
       "UsedBy": "On these items · GM",
       "UsedEquipped": "while equipped",
       "UsedOnUse": "on use, {who}"
+    },
+    "Dir": {
+      "Main": "Main",
+      "Entries": "{n} entries",
+      "Level": "Lv {n}",
+      "Magic": "Magic",
+      "Tabs": "Directory tabs",
+      "AddTab": "Add a tab",
+      "Seg": {
+        "items": "Items",
+        "effects": "Effects"
+      },
+      "SearchItems": "Search items",
+      "SearchEffects": "Search effects",
+      "Sort": {
+        "manual": "Sort: your order",
+        "name": "Sort: name",
+        "rarity": "Sort: rarity"
+      },
+      "NewItem": "New item",
+      "NewEffect": "New effect",
+      "NewFolder": "+ New folder",
+      "CreateHere": "Create here",
+      "NoMatch": "Nothing matches.",
+      "Empty": "No items here yet. Create one with +, or drag one in.",
+      "EmptyEffects": "No effects here yet. Create one with +.",
+      "FolderEmpty": "Empty folder. Drag items here.",
+      "Found": "{n} found",
+      "Total": "{n} items · {f} folders",
+      "TotalEffects": "{n} effects",
+      "Broken": "The Buxa directory could not be drawn. Settings → Buxa Items directory turns Foundry's back on.",
+      "MainNameTaken": "A folder named Main already exists; Buxa made its own Main folder and left yours alone.",
+      "Why": {
+        "move": "{name} could not be moved.",
+        "main": "The Main folder cannot be moved.",
+        "tab": "Tabs cannot be moved.",
+        "cycle": "A folder cannot go inside itself.",
+        "type": "That folder belongs to another directory.",
+        "depth": "That would nest folders deeper than Foundry allows.",
+        "missing": "That folder no longer exists."
+      },
+      "CreateFolder": "New folder",
+      "Entry": "1 entry"
     }
   }
 }

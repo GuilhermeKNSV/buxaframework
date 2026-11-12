@@ -275,3 +275,10 @@ Status: VERIFIED (client/common source).
 - `HandlebarsApplicationMixin#_configureRenderParts(options)` runs on every render and returns a clone of `static PARTS`; the returned `template` is the one preloaded and rendered, so a subclass may swap a part's template per document (client/applications/api/handlebars-application.mjs:74, 88, 129). VERIFIED in source.
 - `game.settings.register(..., { choices, onChange })`: `choices` makes a select in the settings list (client/applications/settings/config.mjs:95, 123); `onChange(value, options)` runs on this client when the setting changes (client/helpers/client-settings.mjs:327). VERIFIED in source.
 - All of the above are checked in source only; behaviour in a running Foundry is UNVERIFIED until the owner check.
+
+### M11a (2026-11-12) replacing a sidebar directory
+- `CONFIG.ui.items` holds the Items tab class; `game.mjs:1029` instantiates every `CONFIG.ui` entry after init, so a module may swap it in `init`. VERIFIED in source.
+- `DocumentDirectory` (client/applications/sidebar/document-directory.mjs): DEFAULT_OPTIONS actions `activateEntry`, `createEntry`, `createFolder`, `toggleFolder`, `toggleSort`, `toggleSearch`; PARTS header / directory / footer; `_entryPartial`, `_folderPartial`; drag-drop binds `dragSelector: ".directory-item"`, `dropSelector: ".directory-list"`; context menus on `.folder .folder-header` and `.directory-item[data-entry-id]`; search via `SearchFilter({ inputSelector: "search input", contentSelector: ".directory-list", callback: _onSearchFilter(event, query, rgx, html) })`. `_handleDroppedEntry(target, data)` reads the folder from `target.closest(".directory-item.folder").dataset.uuid`. Folder context labels `FOLDER.Edit`, `OWNERSHIP.Configure`, `FOLDER.Remove`, `FOLDER.Delete`. VERIFIED in source.
+- `Folder#displayed` (client/documents/folder.mjs:41) says whether the folder shows for the current user. `ContextMenu(container, selector, menuItems, { jQuery, fixed })` (client/applications/ux/context-menu.mjs:75). VERIFIED in source.
+- Behaviour in a running Foundry is UNVERIFIED until the owner check.
+

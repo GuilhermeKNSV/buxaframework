@@ -1,0 +1,130 @@
+import { TEMPLATE_ROOT } from "../../data/module.mjs";
+import { buildPanelView } from "./directory-context.mjs";
+
+const W = 260;
+const GAP = 6;
+
+/**
+ * Folders opened as panels beside the sidebar (owner pick board 20 A; spec R11, R37). Each open folder is a panel
+ * to the left of the sidebar; a folder opened inside a panel opens the next panel further left. Escape, switching
+ * tab or segment closes them all. Panels refresh with the directory; they are never rebuilt during a drag (R11).
+ * Items in panels keep Foundry's drag data and the directory's own context menus.
+ */
+export function createFolderPanels({ env, directory, data, state, move, moveFolder, create, createFolder }) {
+  const doc = env.document;
+  const L = (k) => env.game.i18n.localize(k);
+  const F = (k, d) => env.game.i18n.format(k, d);
+  const host = doc.createElement("div");
+  host.className = "bxf bxf-dir-panels";
+  doc.body.append(host);
+  let dragging = false;
+  let menus = [];
+
+  const sidebar = () => doc.getElementById("sidebar") ?? directory.element;
+  function place() {
+    const r = sidebar().getBoundingClientRect();
+    const list = directory.element?.querySelector(".directory-list")?.getBoundingClientRect();
+    const top = list ? list.top : r.top;
+    Object.assign(host.style, { top: `${top}px`, right: `${env.innerWidth - r.left + GAP}px`, height: `${Math.max(200, r.bottom - top - 8)}px` });
+  }
+
+  async function draw() {
+    if (dragging) return;
+    const s = state();
+    menus.forEach((m) => m.close?.());
+    menus = [];
+    if (!s.openFolders.length) { host.replaceChildren(); return; }
+    const { folders, docs } = data();
+    const o = { type: "Item", localize: L, format: F, canCreate: directory._canCreateEntry() };
+    const html = [];
+    for (const id of s.openFolders) {
+      const v = buildPanelView(folders, docs, id, s, o);
+      if (v) html.push(await env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/directory/panel.hbs`, v));
+    }
+    // Panels read right to left: the first (outermost) folder sits next to the sidebar.
+    host.innerHTML = html.reverse().join("");
+    host.style.width = `${s.openFolders.length * (W + GAP)}px`;
+    place();
+    const ContextMenu = env.foundry.applications.ux.ContextMenu.implementation;
+    menus.push(new ContextMenu(host, ".directory-item[data-entry-id]", directory._getEntryContextOptions(), { jQuery: false, fixed: true }));
+    menus.push(new ContextMenu(host, ".folder .folder-header", directory._getFolderContextOptions(), { jQuery: false, fixed: true }));
+  }
+
+  /** Open a folder at a depth (0 = from the sidebar); opening it again closes it and everything beyond it. */
+  function toggle(folderId, depth) {
+    const s = state();
+    const at = s.openFolders.indexOf(folderId);
+    if (at >= 0) s.openFolders = s.openFolders.slice(0, at);
+    else s.openFolders = [...s.openFolders.slice(0, depth), folderId];
+    draw();
+  }
+  function closeAll() { state().openFolders = []; host.replaceChildren(); }
+
+  // Clicks: folders open the next panel, entries open their sheet, header buttons create or close.
+  host.addEventListener("click", (e) => {
+    const t = e.target;
+    const panel = t.closest("[data-panel]");
+    const depth = panel ? state().openFolders.indexOf(panel.dataset.panel) + 1 : 0;
+    const close = t.closest("[data-panel-close]");
+    if (close) { const s = state(); s.openFolders = s.openFolders.slice(0, s.openFolders.indexOf(close.dataset.panelClose)); directory.render({ parts: ["directory"] }); return draw(); }
+    const add = t.closest("[data-panel-create]");
+    if (add) return create(add.dataset.panelCreate);
+    const nf = t.closest("[data-panel-folder]");
+    if (nf) return createFolder(nf.dataset.panelFolder);
+    const folder = t.closest(".folder-header")?.closest("[data-folder-id]");
+    if (folder) return toggle(folder.dataset.folderId, depth);
+    const entry = t.closest("[data-entry-id]");
+    if (entry && t.closest("[data-action=activateEntry]")) env.game.items.get(entry.dataset.entryId)?.sheet?.render(true);
+    return undefined;
+  });
+  host.addEventListener("dblclick", (e) => {
+    const entry = e.target.closest("[data-entry-id]");
+    if (entry) env.game.items.get(entry.dataset.entryId)?.sheet?.render(true);
+  });
+
+  // Drag: the same data Foundry's directory gives, so sheets, the map and other modules accept it.
+  host.addEventListener("dragstart", (e) => {
+    const entry = e.target.closest("[data-entry-id]");
+    const folder = e.target.closest("[data-folder-id]");
+    const item = entry ? env.game.items.get(entry.dataset.entryId) : null;
+    const f = !item && folder ? env.game.folders.get(folder.dataset.folderId) : null;
+    const dragData = item?.toDragData() ?? f?.toDragData();
+    if (!dragData) return;
+    dragging = true;
+    e.dataTransfer.setData("text/plain", JSON.stringify(dragData));
+  });
+  host.addEventListener("dragend", () => { dragging = false; draw(); });
+  host.addEventListener("dragover", (e) => {
+    if (!e.target.closest("[data-panel]")) return;
+    e.preventDefault();
+    for (const x of host.querySelectorAll(".is-drop")) x.classList.remove("is-drop");
+    (e.target.closest(".folder") ?? e.target.closest("[data-panel]"))?.classList.add("is-drop");
+  });
+  host.addEventListener("dragleave", (e) => { if (!host.contains(e.relatedTarget)) for (const x of host.querySelectorAll(".is-drop")) x.classList.remove("is-drop"); });
+  host.addEventListener("drop", async (e) => {
+    const panel = e.target.closest("[data-panel]");
+    if (!panel) return;
+    e.preventDefault();
+    dragging = false;
+    for (const x of host.querySelectorAll(".is-drop")) x.classList.remove("is-drop");
+    let d;
+    try { d = JSON.parse(e.dataTransfer.getData("text/plain")); } catch { return; }
+    const into = e.target.closest(".folder")?.dataset.folderId ?? panel.dataset.panel;
+    if (d?.type === "Folder") {
+      const folder = await env.foundry.utils.fromUuid(d.uuid);
+      if (folder && folder.id !== into) await moveFolder(folder.id, into);
+    } else if (d?.type === "Item") {
+      const entry = await directory._getDroppedEntryFromData(d);
+      if (entry) await move(entry, into);
+    }
+    draw();
+  });
+
+  const onKey = (e) => { if (e.key === "Escape" && state().openFolders.length) { closeAll(); directory.render({ parts: ["directory"] }); } };
+  doc.addEventListener("keydown", onKey);
+  env.addEventListener?.("resize", place);
+  // The directory is a long-lived sidebar tab; its panels go with it.
+  directory.bxfScope?.add?.(() => { host.remove(); doc.removeEventListener("keydown", onKey); env.removeEventListener?.("resize", place); });
+
+  return { toggle, closeAll, refresh: draw };
+}

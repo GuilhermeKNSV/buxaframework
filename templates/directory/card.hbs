@@ -1,0 +1,8 @@
+<li class="directory-item entry document bxf-dir__card" draggable="true" data-entry-id="{{id}}" data-uuid="{{uuid}}" style="--c: {{color}}; --n: {{nameColor}}">
+  <span class="bxf-dir__art"><img src="{{img}}" alt="" loading="lazy" draggable="false"></span>
+  <span class="bxf-dir__text">
+    <a class="entry-name bxf-dir__name" data-action="activateEntry"><span class="bxf-dir__nm">{{name}}</span>{{#if badge}}<span class="bxf-dir__badge">{{badge}}</span>{{/if}}</a>
+    <span class="bxf-dir__sub">{{#if path}}{{path}} · {{/if}}{{sub}}</span>
+  </span>
+  {{#if quantity}}<span class="bxf-dir__qty">{{quantity}}</span>{{/if}}
+</li>

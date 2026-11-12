@@ -1,7 +1,16 @@
 # Needs from owner (living checklist)
 
 ## Open — M11a directories (boards first)
-- [ ] **Board 20 (Items directory)** on the design canvas: approve; taste question A (folders open as panels beside the sidebar) or B (inline, recommended).
+- [x] Board 20: owner picked A (folders open as panels), 2026-11-12.
+- [ ] **Items directory in Foundry (F5; reload asked once because of the new setting):**
+  - The Items tab is the Buxa one: Items / Effects switch, search, sort (your order → name → rarity), + new item, new folder; a red **Main** folder appears once (GM).
+  - Click a folder: it opens as a panel beside the sidebar; a folder inside opens the next panel; Escape closes them.
+  - Drag a card onto a folder, a panel, a tab at the bottom, or blank space (goes to the open tab, or Main). Drag folders the same way; Main and tabs refuse to move.
+  - Right-click a card or a folder: Foundry's own menu (Edit, Duplicate, Ownership, Delete…); Main and tabs offer no Delete / Remove.
+  - GM: + at the bottom adds a tab ("1", "2"…). Effects: switch to Effects, + makes a new effect in the open folder and opens its editor.
+  - As a player: only what you may see; no tab +.
+  - Settings → "Buxa Items directory" off: Foundry's own Items tab comes back, everything in the same folders.
+- [ ] Not in this step yet: renaming or deleting a tab, the Effects list window still exists (Settings → Effects), Actors and Scenes directories, the Buxa settings window (board 21).
 - [ ] **Board 21 (one Buxa settings window)**: approve or change. The effect-card side and size settings would become a pin on the cards.
 
 ## Open — M5 equipment (restart Foundry once: version 2.0.0-m5a; then F5)

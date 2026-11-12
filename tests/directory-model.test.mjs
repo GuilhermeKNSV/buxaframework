@@ -144,3 +144,32 @@ describe("tabs, sorting, search", () => {
     expect(searchDocs(docs, "  ")).toBeNull();
   });
 });
+
+import { buildDirectoryView, buildPanelView } from "../src/ui/directory/directory-context.mjs";
+
+describe("Items directory view (board 20 A)", () => {
+  const L = (k) => k.split(".").slice(2).join(".");
+  const Fm = (k, d) => `${L(k)}${JSON.stringify(d)}`;
+  const folders = [F("main", { flag: roleFlag("main", "Item"), sort: -1 }), F("fx", { name: "Buxa Effects" }), F("w", { name: "Weapons" })];
+  const items = [D("a", "w", { name: "Sword", rarity: "rare" }), D("b", null, { name: "Rope", rarity: "common", quantity: 3 })];
+  const effects = [D("e", "fx", { name: "Burn", rarity: "epic", line: "Timed", harmful: true })];
+  const o = { type: "Item", localize: L, format: Fm, isGM: true, allDocs: [...items, ...effects] };
+  it("Main first; a folder holding only the other segment is left out; cards carry rarity and amount", () => {
+    const v = buildDirectoryView(folders, items, { tab: MAIN_TAB, sort: "manual", query: "", segment: "items", openFolders: ["w"] }, o);
+    expect(v.main).toMatchObject({ id: "main", main: true });
+    expect(v.folders.map((f) => f.id)).toEqual(["w"]);
+    expect(v.folders[0]).toMatchObject({ open: true, count: "Entry{\"n\":1}" });
+    expect(v.entries[0]).toMatchObject({ name: "Rope", quantity: "×3", color: "var(--bxf-rarity-common)" });
+    const fx = buildDirectoryView(folders, effects, { tab: MAIN_TAB, sort: "manual", query: "", segment: "effects", openFolders: [] }, o);
+    expect(fx.folders.map((f) => f.id)).toEqual(["fx"]);
+  });
+  it("search lists matches anywhere with their folder path", () => {
+    const v = buildDirectoryView(folders, items, { tab: MAIN_TAB, sort: "manual", query: "sword", segment: "items", openFolders: [] }, o);
+    expect(v).toMatchObject({ searching: true, empty: false });
+    expect(v.entries[0]).toMatchObject({ name: "Sword", path: "Weapons" });
+  });
+  it("a folder panel lists what is inside; a missing folder has no panel", () => {
+    expect(buildPanelView(folders, items, "w", { sort: "manual", openFolders: [] }, o).entries.map((e) => e.name)).toEqual(["Sword"]);
+    expect(buildPanelView(folders, items, "gone", { sort: "manual" }, o)).toBeNull();
+  });
+});

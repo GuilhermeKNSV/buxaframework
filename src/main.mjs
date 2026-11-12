@@ -36,6 +36,7 @@ import { createEffectRuntime } from "./services/effect-instances.mjs";
 import { createTargetPicker } from "./ui/apps/target-picker.mjs";
 import { createEffectDrops } from "./integrations/effect-drops.mjs";
 import { effectNotice } from "./ui/base/effect-notices.mjs";
+import { createItemDirectoryClass, ensureMainFolder } from "./ui/directory/item-directory.mjs";
 import { wireEffectConfirm } from "./ui/chat/effect-confirm.mjs";
 import { setImagePicker } from "./ui/base/image-pick.mjs";
 import { seedFromLegacySwitches } from "./core/items/display-defaults.mjs";
@@ -303,8 +304,12 @@ Hooks.once("init", () => {
     icon: "fa-solid fa-wand-sparkles", type: effectWindows.EffectsMenu, restricted: true
   });
   // A button at the top of the Items sidebar opens the list (GM only). Hook: render<Class> for each class in the chain.
+  // M11a: Buxa's Items directory (Effects inside it) replaces Foundry's Items tab; safe mode keeps Foundry's.
+  if (game.settings.get(MODULE_ID, "buxaDirectories") !== false) {
+    CONFIG.ui.items = createItemDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, effects, openEffectEditor: (item) => effectWindows.openEditor(item) });
+  }
   Hooks.on("renderItemDirectory", (app, element) => {
-    if (!game.user.isGM || element.querySelector("[data-bxf-effects]")) return;
+    if (!game.user.isGM || element.querySelector("[data-bxf-effects]") || app.element?.classList.contains("bxf-dir")) return;
     const bar = element.querySelector(".header-actions");
     if (!bar) return;
     const btn = document.createElement("button");
@@ -359,7 +364,7 @@ Hooks.once("init", () => {
   });
   floatingRef = sheets.floating;
   // The inventory grid is shared by the sheet and the pop-out window (partial "bxf-inv-grid").
-  foundry.applications.handlebars.loadTemplates({ "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs`, "bxf-attach-panel": `modules/${MODULE_ID}/templates/effects/attach-panel.hbs` });
+  foundry.applications.handlebars.loadTemplates({ "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs`, "bxf-attach-panel": `modules/${MODULE_ID}/templates/effects/attach-panel.hbs`, "bxf-dir-folder": `modules/${MODULE_ID}/templates/directory/folder.hbs`, "bxf-dir-card": `modules/${MODULE_ID}/templates/directory/card.hbs` });
   const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);
   // Items R86: Foundry's and dnd5e's own item windows get a "Configure (Buxa)" header button for the GM.
   // Hook name per class in the chain (client/applications/api/application.mjs #callHooks): getHeaderControls<Class>(app, controls).
@@ -432,6 +437,8 @@ Hooks.once("ready", () => {
   lootCanvas.start();
   // Pop-out inventories this user had open come back where they were (owner 2026-11-09).
   floatingRef?.restore();
+  // M11a: the Items directory's Main folder (R6), created once by the active GM.
+  if (game.settings.get(MODULE_ID, "buxaDirectories") !== false) ensureMainFolder(globalThis, "Item").then(() => ui.items?.render());
   createRechargeAuto({ env: globalThis, gateway: runtime.gateway, logger: runtime.logger }).start();
   // Startup check (foundation R57): only the active GM writes; characters only, in small batches.
   // ADR 0015: the two M2 world switches (frame images, dice ranges) become the starting item display defaults, once.

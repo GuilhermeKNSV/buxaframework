@@ -1,0 +1,7 @@
+<li class="directory-item folder bxf-dir__folder{{#if main}} is-main{{/if}}{{#if open}} is-open{{/if}}" {{#unless main}}draggable="true"{{/unless}} data-folder-id="{{id}}" data-uuid="{{uuid}}" style="--f: {{color}}">
+  <header class="folder-header bxf-dir__fhead" data-action="bxfOpenFolder" role="button" tabindex="0" aria-expanded="{{open}}">
+    <i class="fa-solid {{#if open}}fa-folder-open{{else}}fa-folder{{/if}}" inert></i>
+    <span class="bxf-dir__fname">{{name}}</span>
+    <span class="bxf-dir__count">{{count}}</span>
+  </header>
+</li>

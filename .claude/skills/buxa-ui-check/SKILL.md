@@ -49,6 +49,7 @@ zero-width boxes). This check exists so those never reach the owner again.
 - Inventory drag stress test (fast drags, re-grab mid-drop, turning): `node tools/stress-drag.mjs` (exit 1 on failure). Run after any change to `item-drag.mjs`.
 - Effects list + effect editor: `node tools/preview-effects.mjs`
 - Ground item name banners (12 rarities, three zoom levels): `node tools/preview-loot-banner.mjs`
+- Items directory and folder panels: `node tools/preview-directory.mjs`
 - Then: `npm test` and `npm run check`
 
 ## New UI surface?
