@@ -216,7 +216,12 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
       // The name chip sits just above the artwork (design m4/BeamOptions A).
       // Name placement per item (items R80): offset in % of the item, size %.
       const nl = s.rec.look?.name ?? { x: 0, y: 0, scale: 100 };
-      const p = c.clientCoordinatesFromCanvas({ x: s.rec.x + s.rec.size / 2 + (nl.x / 100) * s.rec.size, y: s.rec.y + s.rec.size * 0.12 + (nl.y / 100) * s.rec.size });
+      // It follows the artwork where it is drawn right now (dragged, sliding to its place), not where it is stored,
+      // and sits a little above it (owner 2026-11-12).
+      const live = s.box && !s.box.destroyed;
+      const at = live ? s.box.position : s.rec;
+      tag.hidden = live && s.box.visible === false;
+      const p = c.clientCoordinatesFromCanvas({ x: at.x + s.rec.size / 2 + (nl.x / 100) * s.rec.size, y: at.y - s.rec.size * 0.08 + (nl.y / 100) * s.rec.size });
       tag.style.left = `${p.x}px`;
       tag.style.top = `${p.y}px`;
       tag.style.fontSize = `${Math.max(9, Math.min(24, 13 * Math.sqrt(scale) * (nl.scale / 100)))}px`;
