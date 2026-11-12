@@ -1,5 +1,6 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
+import { onEscape } from "../base/escape-stack.mjs";
 import { indexFolders, dropFolder, canMoveFolder, nextTabName, planDeleteTab, roleOf, roleFlag, tabOfFolder, MAIN_TAB, SORTS } from "../../core/directory/model.mjs";
 import { buildDirectoryView } from "./directory-context.mjs";
 import { createFolderPanels } from "./folder-panels.mjs";
@@ -129,11 +130,11 @@ export function createDirectoryClass(applications, cfg) {
           if (this.element?.contains(e.target) || e.target.closest?.(".bxf-dir-panels, .bxf-dialog, #context-menu")) return;
           this.#clearSelection();
         }, true);
-        // Escape clears a selection before Foundry's own Escape (main menu) runs; window capture comes first.
+        // Escape clears a selection before anything else closes (ui/base/escape-stack); Delete deletes it.
+        onEscape(() => { if (!this.sel.size) return false; this.#clearSelection(); return true; });
         env.addEventListener("keydown", (e) => {
-          if (!this.sel.size || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-          if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); this.#clearSelection(); }
-          else if (e.key === "Delete") { e.preventDefault(); e.stopImmediatePropagation(); this.#deleteSelected(); }
+          if (e.key !== "Delete" || !this.sel.size || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+          e.preventDefault(); e.stopImmediatePropagation(); this.#deleteSelected();
         }, true);
       }
       // Documents deleted elsewhere leave the selection (R12).

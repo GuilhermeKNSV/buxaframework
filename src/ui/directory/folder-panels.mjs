@@ -1,5 +1,6 @@
 import { TEMPLATE_ROOT } from "../../data/module.mjs";
 import { buildPanelView } from "./directory-context.mjs";
+import { onEscape } from "../base/escape-stack.mjs";
 
 const W = 260;
 const GAP = 6;
@@ -125,17 +126,15 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
 
   // Escape closes open panels first (owner 2026-11-12); only then does Foundry's own Escape (the main menu) run.
   // Window capture runs before Foundry's KeyboardManager (client/helpers/interaction/keyboard-manager.mjs:26).
-  const onKey = (e) => {
-    if (e.key !== "Escape" || !state().openFolders.length || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
+  const offEscape = onEscape(() => {
+    if (!state().openFolders.length) return false;
     closeAll();
     directory.render({ parts: ["directory"] });
-  };
-  env.addEventListener("keydown", onKey, true);
+    return true;
+  });
   env.addEventListener?.("resize", place);
   // The directory is a long-lived sidebar tab; its panels go with it.
-  directory.bxfScope?.add?.(() => { host.remove(); env.removeEventListener("keydown", onKey, true); env.removeEventListener?.("resize", place); });
+  directory.bxfScope?.add?.(() => { host.remove(); offEscape(); env.removeEventListener?.("resize", place); });
 
   return { toggle, closeAll, refresh: draw };
 }

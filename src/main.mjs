@@ -6,6 +6,7 @@ import { createRechargeAuto } from "./integrations/recharge-auto.mjs";
 import { useCardHtml } from "./ui/chat/use-card.mjs";
 import { rotateActiveDrag } from "./ui/base/item-drag.mjs";
 import { notices } from "./ui/base/notices.mjs";
+import { installEscapeStack } from "./ui/base/escape-stack.mjs";
 import { registerSheets } from "./services/registration.mjs";
 import { createRuntime } from "./services/runtime.mjs";
 import { runSelfTest } from "./services/self-test.mjs";
@@ -86,6 +87,8 @@ Hooks.once("init", () => {
       return true;
     }
   });
+  // Escape closes one thing at a time: Buxa panels and selections, then only the front window (owner 2026-11-12).
+  installEscapeStack(globalThis);
   runtime = createRuntime(globalThis, { notifyError: (m) => notices.error(m) });
   runtime.init();
   const BuxaAppMixin = createBuxaAppMixin({ lifecycle: runtime.lifecycle, events: runtime.events, tabMemory: createTabMemory() });
