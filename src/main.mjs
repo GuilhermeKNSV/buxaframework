@@ -1,4 +1,8 @@
 // Wiring only: hooks → registration → services. No logic here (ADR 0004).
+import { explainUse } from "./ui/base/use-why.mjs";
+import { createHotbarStore } from "./services/hotbar.mjs";
+import { createHotbarUi } from "./ui/hotbar/hotbar-ui.mjs";
+import { openHotbarSettings } from "./ui/hotbar/hotbar-settings.mjs";
 import { createNpc } from "./services/npc.mjs";
 import { createBagAccess } from "./services/bag-access.mjs";
 import { MODULE_ID } from "./data/module.mjs";
@@ -60,6 +64,9 @@ let equipmentRef;
 let floatingRef;
 let bagAccessRef;
 let bagWindowsRef;
+let hotbarRef;
+let inventoryRef;
+let itemUseRef;
 let equipArtEditorRef;
 let effectRuntime;
 let effectsRef;
@@ -79,6 +86,16 @@ Hooks.once("init", () => {
   });
   // Swap loadouts: X by default, changeable. Every slot with loadouts moves to its next position, for the selected
   // token's character, else the user's own character; only owners.
+  // Hotbar number keys (M8, owner Q1): 1–0 use the open tab's first ten slots while the Buxa bar is on; otherwise
+  // the key does what it always did (Foundry's own macro bar).
+  for (let n = 1; n <= 10; n++) {
+    game.keybindings.register("buxaframework", `hotbarSlot${n}`, {
+      name: game.i18n.format?.("BUXA.Keys.Slot.Name", { n }) ?? `Hotbar slot ${n}`,
+      editable: [{ key: `Digit${n % 10}` }],
+      precedence: foundry.CONST.KEYBINDING_PRECEDENCE.PRIORITY,
+      onDown: () => hotbarRef?.useNumber(n - 1) ?? false
+    });
+  }
   game.keybindings.register("buxaframework", "swapWeaponSet", {
     name: "BUXA.Keys.SwapSet.Name",
     hint: "BUXA.Keys.SwapSet.Hint",
@@ -220,6 +237,8 @@ Hooks.once("init", () => {
   // Equipment (M5-1): equip / take off / loadouts / grants, one transaction with the native equipped flag.
   const equipment = createEquipment({ gateway: runtime.gateway, inventory, journal: runtime.journal, events: runtime.events, logger: runtime.logger });
   equipmentRef = equipment;
+  inventoryRef = inventory;
+  itemUseRef = itemUse;
   const loot = createLoot({
     gateway: runtime.gateway,
     authority: runtime.authority,
@@ -390,6 +409,11 @@ Hooks.once("init", () => {
     bagAccess: bagAccessRef, myActor: () => lootCanvas?.myActor(),
     outside: {
       groundBag: (sheet, drop) => bagWindowsRef?.dropFromSheet(sheet, drop) ?? false,
+      hotbar: {
+        menuEntry: (a, id) => hotbarRef?.menuEntry(a, id) ?? null,
+        onMenu: (key, a, id) => hotbarRef?.onMenu(key, a, id),
+        dropFromSheet: (sheet, drop) => hotbarRef?.dropFromSheet(sheet, drop) ?? false
+      },
       scene: (sheet, drop) => lootCanvas.dropFromSheet(sheet, drop),
       quickDrop: (sheet, drop) => lootCanvas.quickDrop(sheet, drop),
       rangeShow: (sheet, drag) => lootCanvas.showDropRange(sheet.actor, drag),
@@ -421,7 +445,7 @@ Hooks.once("init", () => {
   floatingRef = sheets.floating;
   bagWindowsRef = sheets.bagWindows;
   // The inventory grid is shared by the sheet and the pop-out window (partial "bxf-inv-grid").
-  foundry.applications.handlebars.loadTemplates({ "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs`, "bxf-inv-bags": `modules/${MODULE_ID}/templates/actor/inventory-bags.hbs`, "bxf-storage-panel": `modules/${MODULE_ID}/templates/storage-panel.hbs`, "bxf-npc-quick": `modules/${MODULE_ID}/templates/actor/npc-quick.hbs`, "bxf-attach-panel": `modules/${MODULE_ID}/templates/effects/attach-panel.hbs`, "bxf-dir-folder": `modules/${MODULE_ID}/templates/directory/folder.hbs`, "bxf-dir-card": `modules/${MODULE_ID}/templates/directory/card.hbs` });
+  foundry.applications.handlebars.loadTemplates({ "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs`, "bxf-inv-bags": `modules/${MODULE_ID}/templates/actor/inventory-bags.hbs`, "bxf-storage-panel": `modules/${MODULE_ID}/templates/storage-panel.hbs`, "bxf-npc-quick": `modules/${MODULE_ID}/templates/actor/npc-quick.hbs`, "bxf-hb-orb": `modules/${MODULE_ID}/templates/hotbar/orb.hbs`, "bxf-attach-panel": `modules/${MODULE_ID}/templates/effects/attach-panel.hbs`, "bxf-dir-folder": `modules/${MODULE_ID}/templates/directory/folder.hbs`, "bxf-dir-card": `modules/${MODULE_ID}/templates/directory/card.hbs` });
   const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);
   // Items R86: Foundry's and dnd5e's own item windows get a "Configure (Buxa)" header button for the GM.
   // Hook name per class in the chain (client/applications/api/application.mjs #callHooks): getHeaderControls<Class>(app, controls).
@@ -474,6 +498,27 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", () => {
+  // Buxa hotbar (M8, board 31 A): per-user store, drawn at the bottom; follows the actor it shows.
+  const hotbarStore = createHotbarStore({
+    gateway: runtime.gateway, user: () => game.user, logger: runtime.logger,
+    onChange: () => hotbarRef?.render(),
+    onError: (reason) => notices.warn(game.i18n.localize(`BUXA.Hotbar.Why.${reason}`))
+  });
+  hotbarRef = createHotbarUi({
+    env: globalThis, store: hotbarStore, progression: progressionRef, inventory: inventoryRef, itemUse: itemUseRef,
+    explainUse: (res) => explainUse(res, (k) => game.i18n.localize(k)), openSettings: () => openHotbarSettings(hotbarStore)
+  });
+  hotbarRef.render();
+  const shown = (actor) => actor && hotbarRef.actor()?.uuid === actor.uuid;
+  Hooks.on("updateUser", (user) => { if (user.id === game.user.id) hotbarRef.render(); });
+  Hooks.on("updateActor", (actor) => { if (shown(actor)) hotbarRef.render(); });
+  for (const hook of ["createItem", "updateItem", "deleteItem"]) Hooks.on(hook, (item) => { if (shown(item.parent)) hotbarRef.render(); });
+  Hooks.on("canvasReady", () => { hotbarRef.cancelSelect(); hotbarRef.render(); });
+  Hooks.on("collapseSidebar", () => hotbarRef.render());
+  // Owner Q3: a deleted actor's shortcuts go with it.
+  Hooks.on("deleteActor", (actor) => { if (hotbarStore.view().bindings[actor.uuid]) hotbarStore.act({ type: "forgetActor", actor: actor.uuid }); });
+  globalThis.addEventListener?.("resize", () => hotbarRef.render());
+
   // Rarity look (world): applied to the page now and whenever the GM saves it.
   applyLook(document, runtime.registry.get("itemDisplay").look);
   Hooks.on("updateSetting", (setting) => { if (setting.key === `${MODULE_ID}.itemDisplay`) applyLook(document, runtime.registry.get("itemDisplay").look); });

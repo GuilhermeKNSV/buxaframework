@@ -1,0 +1,88 @@
+/* Buxa hotbar (M8) — approved design: design/m5/project/Hotbar.dc.html, option A (big orbs). */
+@layer bxf.features {
+  body.bxf-hotbar-on #hotbar { display: none; }
+  .bxf.bxf-hotbar { position: fixed; left: 50%; bottom: 10px; z-index: 70; transform: translateX(-50%); pointer-events: none; }
+  .bxf.bxf-hotbar[hidden] { display: none; }
+  .bxf .bxf-hb { display: flex; align-items: flex-end; gap: 10px; pointer-events: none; }
+  .bxf .bxf-hb > * { pointer-events: auto; }
+  .bxf.bxf-hotbar button { width: auto; height: auto; min-height: 0; margin: 0; padding: 0; border: none; border-radius: 0; background: none; box-shadow: none; transition: none; font: inherit; color: inherit; line-height: 1; cursor: pointer; }
+
+  /* Orbs: liquid fill with a gentle wave, gold rim, the name along the lower rim. */
+  .bxf .bxf-hb__orb { position: relative; flex: none; width: 112px; height: 112px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, var(--bxf-surface-2), var(--bxf-surface-0)); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--hb-accent) 45%, black), 0 0 0 2px var(--bxf-surface-0), 0 0 0 4px var(--hb-accent), 0 10px 24px rgba(0, 0, 0, 0.6); }
+  .bxf .bxf-hb__orb.is-empty { opacity: 0.55; }
+  .bxf .bxf-hb__liquid { position: absolute; left: 0; right: 0; bottom: 0; height: var(--f, 0%); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 80%, white), var(--c) 30%, color-mix(in srgb, var(--c) 55%, black)); transition: height 0.5s cubic-bezier(.2, .9, .25, 1); }
+  .bxf .bxf-hb__wave { position: absolute; left: -25%; width: 150%; top: -6px; height: 12px; border-radius: 50%; background: color-mix(in srgb, var(--c) 65%, white); opacity: 0.5; animation: bxf-hb-wave 3.2s ease-in-out infinite; }
+  @keyframes bxf-hb-wave { 0%, 100% { translate: -6% 0; } 50% { translate: 6% 1px; } }
+  .bxf .bxf-hb__value { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: white; font: 700 24px var(--bxf-font-display); text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8); }
+  .bxf .bxf-hb__label { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .bxf .bxf-hb__label text { fill: var(--bxf-text-strong); font: 700 8px var(--bxf-font-display); letter-spacing: 0.18em; }
+
+  /* Centre: rail, slots, tabs, in a gold-rimmed frame. */
+  .bxf .bxf-hb__centre { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border: 1px solid color-mix(in srgb, var(--hb-accent) 45%, black); background: linear-gradient(180deg, var(--bxf-surface-2), var(--bxf-surface-0)); box-shadow: inset 0 1px color-mix(in srgb, var(--hb-accent) 60%, transparent), 0 10px 24px rgba(0, 0, 0, 0.6); }
+  .bxf .bxf-hb__centre.is-selecting { box-shadow: 0 0 0 2px var(--hb-accent), 0 0 18px color-mix(in srgb, var(--hb-accent) 55%, transparent); animation: bxf-hb-pulse 1.2s ease-in-out infinite; }
+  @keyframes bxf-hb-pulse { 50% { box-shadow: 0 0 0 2px var(--hb-accent), 0 0 4px transparent; } }
+  .bxf .bxf-hb__prompt { position: absolute; left: 50%; bottom: calc(100% + 18px); translate: -50% 0; padding: 3px 10px; background: var(--hb-accent); color: var(--bxf-surface-0); font: 700 11px var(--bxf-font-sans); letter-spacing: 0.06em; white-space: nowrap; }
+  .bxf .bxf-hb__rail { display: flex; align-items: center; gap: 4px; }
+  .bxf .bxf-hb__who { margin-right: auto; min-width: 0; overflow: hidden; color: var(--hb-accent); font: 700 11px var(--bxf-font-display); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }
+  .bxf.bxf-hotbar button.bxf-hb__icon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 1px solid var(--bxf-line-strong); color: var(--bxf-ink-muted); font-size: 10px; }
+  .bxf.bxf-hotbar button.bxf-hb__icon.is-on, .bxf.bxf-hotbar button.bxf-hb__icon:hover { border-color: var(--hb-accent); color: var(--hb-accent); }
+  .bxf .bxf-hb__slots { display: grid; grid-template-columns: repeat(var(--hb-cols), 44px); gap: 3px; }
+  .bxf .bxf-hb__slot { position: relative; width: 44px; height: 44px; box-sizing: border-box; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-1); }
+  .bxf .bxf-hb__slot.has-item { border-color: var(--c); background: linear-gradient(160deg, color-mix(in srgb, var(--c) 24%, var(--bxf-surface-1)), var(--bxf-surface-1)); cursor: pointer; }
+  .bxf .bxf-hb__slot.has-item:hover { filter: brightness(1.15); }
+  .bxf .bxf-hb__slot img { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); border: none; object-fit: contain; pointer-events: none; }
+  .bxf .bxf-hb__slot.is-exhausted img { filter: grayscale(1) brightness(0.55); }
+  .bxf .bxf-hb__slot.is-missing { border: 1px dashed var(--bxf-invalid); background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--bxf-invalid) 12%, var(--bxf-surface-0)) 0 4px, var(--bxf-surface-1) 4px 8px); }
+  .bxf .bxf-hb__slot.is-missing::after { content: "?"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--bxf-invalid); font: 700 15px var(--bxf-font-sans); }
+  .bxf .bxf-hb__slot.is-target { outline: 2px solid var(--bxf-valid); outline-offset: -2px; }
+  .bxf .bxf-hb__slot.is-dragged { opacity: 0.35; }
+  .bxf .bxf-hb__slot.is-used { animation: bxf-hb-used 0.5s ease-out; }
+  @keyframes bxf-hb-used { from { box-shadow: 0 0 0 2px var(--c), 0 0 18px var(--c); } to { box-shadow: 0 0 0 0 transparent; } }
+  .bxf .bxf-hb__uses { position: absolute; left: 2px; top: 1px; color: var(--hb-accent); font: 700 9px var(--bxf-font-sans); text-shadow: 0 1px 2px black; }
+  .bxf .bxf-hb__qty { position: absolute; right: 2px; bottom: 1px; color: white; font: 700 10px var(--bxf-font-sans); text-shadow: 0 1px 2px black; }
+  .bxf .bxf-hb__none { min-width: 440px; padding: 12px; color: var(--bxf-ink-muted); font: 500 12.5px var(--bxf-font-sans); text-align: center; }
+  .bxf .bxf-hb__tabs { display: flex; align-items: center; gap: 2px; }
+  .bxf.bxf-hotbar button.bxf-hb__tab { min-width: 22px; padding: 3px 8px; border-bottom: 2px solid transparent; color: var(--bxf-ink-muted); font: 700 11px var(--bxf-font-sans); }
+  .bxf.bxf-hotbar button.bxf-hb__tab.is-on { color: var(--bxf-text-strong); border-color: var(--hb-accent); }
+  .bxf.bxf-hotbar button.bxf-hb__select { margin-left: auto; max-width: 160px; padding: 3px 10px; overflow: hidden; border: 1px solid var(--hb-accent); color: var(--hb-accent); font: 700 11px var(--bxf-font-sans); white-space: nowrap; text-overflow: ellipsis; }
+  .bxf.bxf-hotbar button.bxf-hb__select.is-on { background: var(--hb-accent); color: var(--bxf-surface-0); }
+
+  /* Attribute drawer: rises from behind the bar; the gold arrow toggles it. */
+  .bxf .bxf-hb__drawer { position: absolute; left: 50%; bottom: calc(100% - 2px); z-index: -1; display: flex; flex-wrap: wrap; justify-content: center; width: max-content; max-width: 448px; gap: 4px; padding: 6px 8px 10px; translate: -50% 100%; opacity: 0; border: 1px solid color-mix(in srgb, var(--hb-accent) 45%, black); border-bottom: none; background: var(--bxf-surface-0); transition: translate 0.25s cubic-bezier(.2, .9, .25, 1), opacity 0.2s; pointer-events: none; }
+  .bxf .bxf-hb__drawer.is-open { translate: -50% 0; opacity: 1; pointer-events: auto; }
+  .bxf.bxf-hotbar button.bxf-hb__attr { width: 52px; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 2px; border: 1px solid var(--c, var(--bxf-line-strong)); color: var(--bxf-ink-muted); font: 600 9.5px var(--bxf-font-sans); }
+  .bxf .bxf-hb__attr b { color: var(--bxf-text-strong); font: 700 13px var(--bxf-font-sans); }
+  .bxf.bxf-hotbar button.bxf-hb__attr:hover { filter: brightness(1.2); }
+  /* A 40 × 22 target; the gold triangle is drawn inside it. */
+  .bxf.bxf-hotbar button.bxf-hb__arrow { position: absolute; left: 50%; top: -22px; translate: -50% 0; width: 40px; height: 22px; }
+  .bxf.bxf-hotbar button.bxf-hb__arrow::before { content: ""; position: absolute; left: 6px; right: 6px; bottom: 0; height: 12px; background: var(--hb-accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .bxf.bxf-hotbar button.bxf-hb__arrow.is-open::before { clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  .bxf .bxf-hb__muted { color: var(--bxf-ink-muted); font: 500 11px var(--bxf-font-sans); }
+
+  /* The toggle beside Foundry's hotbar (R1, R45). */
+  .bxf.bxf-hb-toggle { position: fixed; z-index: 71; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-0); color: var(--bxf-text-body); font: 600 11px var(--bxf-font-sans); cursor: pointer; }
+  .bxf.bxf-hb-toggle:hover { border-color: var(--bxf-accent); color: var(--bxf-accent); }
+
+  .bxf.bxf-hb-ghost { position: fixed; left: 0; top: 0; z-index: 10000; width: 44px; height: 44px; pointer-events: none; border: 1px solid var(--c); background: var(--bxf-surface-1); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6); }
+  .bxf.bxf-hb-ghost img { width: 100%; height: 100%; border: none; object-fit: contain; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bxf .bxf-hb__wave, .bxf .bxf-hb__centre.is-selecting, .bxf .bxf-hb__slot.is-used { animation: none; }
+    .bxf .bxf-hb__liquid, .bxf .bxf-hb__drawer { transition: none; }
+  }
+  @media (max-width: 1100px) {
+    .bxf .bxf-hb__orb { width: 76px; height: 76px; }
+    .bxf .bxf-hb__value { font-size: 17px; }
+    .bxf .bxf-hb__slots { max-width: 60vw; overflow-x: auto; }
+  }
+  .bxf .bxf-hbset { display: flex; flex-direction: column; gap: 10px; }
+  .bxf .bxf-hbset__row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: center; }
+  .bxf .bxf-hbset__row.is-top { align-items: start; }
+  .bxf .bxf-hbset__k { color: var(--bxf-ink-muted); font: 600 10.5px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; }
+  .bxf .bxf-hbset__v { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+  .bxf .bxf-hbset__v.is-col { flex-direction: column; align-items: stretch; }
+  .bxf .bxf-hbset__v input[type=number] { width: 60px; }
+  .bxf .bxf-hbset__tab { display: flex; align-items: center; gap: 8px; }
+  .bxf .bxf-hbset__tab .bxf-input { flex: 1; min-width: 0; }
+  .bxf .bxf-hbset__chk { display: inline-flex; align-items: center; gap: 5px; color: var(--bxf-text-body); font: 500 12px var(--bxf-font-sans); white-space: nowrap; }
+}

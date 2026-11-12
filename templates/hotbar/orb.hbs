@@ -1,0 +1,8 @@
+{{!-- One resource orb (M8, board 31 A; spec R17, R40): liquid fill, label along the lower rim. Partial "bxf-hb-orb". --}}
+<div class="bxf-hb__orb is-{{side}}{{#if empty}} is-empty{{/if}}" style="{{#if color}}--c: {{color}}; --f: {{pct}}%{{/if}}" {{#if empty}}aria-label="{{hint}}"{{else}}aria-label="{{title}}"{{/if}} role="img">
+  {{#unless empty}}
+  <span class="bxf-hb__liquid"><i class="bxf-hb__wave"></i></span>
+  {{#if value}}<b class="bxf-hb__value">{{value}}</b>{{/if}}
+  <svg class="bxf-hb__label" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="bxf-orb-{{side}}" d="M 14 50 A 36 36 0 0 0 86 50"/></defs><text><textPath href="#bxf-orb-{{side}}" startOffset="50%" text-anchor="middle">{{label}}</textPath></text></svg>
+  {{/unless}}
+</div>

@@ -1032,6 +1032,9 @@
       "SwapSet": {
         "Name": "Swap loadouts",
         "Hint": "Every slot with loadouts (weapons, offhand) moves to its next loadout, for the selected token's character or your own."
+      },
+      "Slot": {
+        "Name": "Hotbar slot {n}"
       }
     },
     "IDS": {
@@ -1985,6 +1988,60 @@
       "Attributes": "Attributes",
       "LevelField": "Level",
       "Equipped": "Equipped"
+    },
+    "Hotbar": {
+      "Toggle": "Buxa hotbar",
+      "Off": "Back to Foundry's hotbar",
+      "Lock": "Lock the shortcuts",
+      "Settings": "Hotbar settings",
+      "Select": "Select",
+      "Cancel": "Cancel",
+      "ClickToken": "Click a token",
+      "Attributes": "Attributes",
+      "NoAttributes": "No attributes.",
+      "OrbNone": "No resource: choose one in the hotbar settings.",
+      "Slot": "Shortcut {n}",
+      "Missing": "The item is gone. Right-click to clear.",
+      "NoActorGm": "Select a token to show its shortcuts.",
+      "NoActorPlayer": "Ask the GM for a character.",
+      "Remove": "Remove shortcut",
+      "RemoveDetail": "From every tab of the hotbar.",
+      "Add": "Add to hotbar",
+      "AddDetail": "First free slot.",
+      "Added": "Added to the hotbar.",
+      "Why": {
+        "locked": "The hotbar is locked.",
+        "full": "Every tab is full.",
+        "already": "Already on the hotbar.",
+        "no-actor": "No character on the hotbar.",
+        "other-actor": "Only items of the character on the hotbar.",
+        "world-item": "Only items your character carries.",
+        "no-scene": "Open a scene first.",
+        "roll-failed": "The roll failed.",
+        "write-failed": "The hotbar could not be saved.",
+        "busy": "Busy, try again.",
+        "bad-grid": "Rows 1 to 4, columns 4 to 14.",
+        "max-tabs": "Up to 12 tabs.",
+        "last-tab": "The last tab stays.",
+        "empty": "That slot is empty.",
+        "no-tab": "That tab is gone.",
+        "bad-color": "Pick a colour."
+      }
+    },
+    "HbSet": {
+      "None": "None",
+      "LeftOrb": "Left orb",
+      "RightOrb": "Right orb",
+      "ShowNumber": "Show the number",
+      "Delete": "Delete",
+      "Size": "Size",
+      "SizeHint": "rows × columns. Shrinking hides slots; their shortcuts come back when it grows.",
+      "Tabs": "Tabs",
+      "AddTab": "Add a tab",
+      "Accent": "Accent",
+      "Apply": "Apply",
+      "DeleteTitle": "Delete tab",
+      "DeleteAsk": "Tab {tab} has {n} shortcuts. Deleting it removes them; the items stay in the inventory."
     }
   }
 }

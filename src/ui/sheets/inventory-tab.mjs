@@ -226,6 +226,8 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
         if (same !== null) return same;
         // Onto a bag lying on the scene, open in its window (board 26): stored in it through the GM.
         if (drop.target?.closest?.(".bxf-bag-win.is-ground") && outside.groundBag) return outside.groundBag(sheet, drop);
+        // Onto the Buxa hotbar (M8): a shortcut to this item in that slot.
+        if (drop.target?.closest?.(".bxf-hotbar") && outside.hotbar) return outside.hotbar.dropFromSheet(sheet, drop);
         const board = env.document.getElementById("board");
         const where = drop.target?.closest?.("#items, .directory.items-sidebar, [data-tab='items']") ? "directory"
           : drop.target?.closest?.(".bxf-player-sheet") ? "sheet"
@@ -290,6 +292,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
       model.quantity >= 2 && actor.isOwner ? { key: "split", label: L("BUXA.Inv.Menu.Split"), detail: F("BUXA.Inv.Menu.SplitDetail", { n: model.quantity }) } : null,
       outside.quickDrop && actor.isOwner ? { key: "drop", label: L("BUXA.Inv.Menu.Drop"), detail: hasScene ? L("BUXA.Inv.Menu.DropDetail") : L("BUXA.Inv.Menu.NoScene"), disabled: !hasScene } : null,
       model.broken && env.game.user.isGM ? { key: "repair", label: L("BUXA.Open.Repair"), detail: L("BUXA.Open.RepairDetail") } : null,
+      outside.hotbar && actor.isOwner ? outside.hotbar.menuEntry(actor, id) : null,
       { key: "open", label: L("BUXA.Inv.Menu.Open"), detail: L("BUXA.Inv.Menu.OpenDetail") },
       actor.isOwner ? { key: "delete", label: L("BUXA.Inv.Menu.Delete"), detail: F("BUXA.Inv.Menu.DeleteFrom", { actor: actor.name }), danger: true } : null
     ].filter(Boolean);
@@ -315,6 +318,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
           if (ok) notices.info(F("BUXA.Inv.Done.Dropped", { item: doc.name, actor: actor.name }));
         }
         if (key === "delete") remove(sheet, doc);
+        if (key.startsWith("hotbar-")) await outside.hotbar?.onMenu(key, actor, id);
         if (key === "repair" && gateway) await gateway.update(doc, { flags: { [MODULE_ID]: { broken: false } } }, { context: { action: "item-repair" } });
         bagsUi.onMenu(sheet, key, id);
       }

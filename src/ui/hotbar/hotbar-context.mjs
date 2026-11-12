@@ -1,0 +1,44 @@
+import { slotsOf, tabLabel } from "../../core/hotbar/hotbar.mjs";
+import { rarityColorVar } from "../../core/rarity.mjs";
+
+/**
+ * View of the hotbar (M8, board 31 A). Pure.
+ * h: hotbar data · actor: { uuid, name } | null · items: Map(id → { name, img, rarity, quantity, uses: { remaining, max } | null, exhausted })
+ * resources: [{ id, label, value, max, color }] · attributes: [{ id, label, modifier, dice, rarity | null }]
+ * o: { isGM, selecting, drawer, localize, format }
+ */
+export function buildHotbarView(h, actor, { items = new Map(), resources = [], attributes = [], isGM = false, selecting = false, drawer = false, localize: L, format: F }) {
+  const sign = (n) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`);
+  const orb = (i) => {
+    const o = h.orbs[i];
+    const r = o.resource ? resources.find((x) => x.id === o.resource) : null;
+    if (!r) return { empty: true, side: i ? "right" : "left", hint: L("BUXA.Hotbar.OrbNone") };
+    const pct = r.max > 0 ? Math.max(0, Math.min(100, Math.round((100 * r.value) / r.max))) : 0;
+    return { side: i ? "right" : "left", id: r.id, label: String(r.label).toUpperCase().slice(0, 22), value: o.show ? String(r.value) : "", pct, color: r.color, title: `${r.label} ${r.value} / ${r.max}` };
+  };
+  const slots = actor ? slotsOf(h, actor.uuid).map((s, i) => {
+    const base = { key: s.key, r: s.r, c: s.c, title: F("BUXA.Hotbar.Slot", { n: i + 1 }) };
+    if (!s.itemId) return { ...base, empty: true };
+    const it = items.get(s.itemId);
+    if (!it) return { ...base, missing: true, itemId: s.itemId, title: L("BUXA.Hotbar.Missing") };
+    return {
+      ...base, itemId: s.itemId, name: it.name, img: it.img, color: rarityColorVar(it.rarity ?? "common"),
+      qty: it.quantity > 1 ? `×${it.quantity}` : "", uses: it.uses ? `${it.uses.remaining}/${it.uses.max}` : "", exhausted: it.exhausted === true
+    };
+  }) : [];
+  return {
+    enabled: h.enabled, locked: h.locked, accent: h.accent, cols: h.cols, rows: h.rows,
+    actorName: actor?.name ?? "", noActor: !actor, noActorText: L(isGM ? "BUXA.Hotbar.NoActorGm" : "BUXA.Hotbar.NoActorPlayer"),
+    orbs: [orb(0), orb(1)], slots,
+    tabs: h.tabs.map((t) => ({ id: t.id, label: tabLabel(h, t), on: t.id === h.active })),
+    isGM, selecting, selectLabel: selecting ? L("BUXA.Hotbar.Cancel") : (isGM && actor ? actor.name : L("BUXA.Hotbar.Select")),
+    drawer, attributes: attributes.map((a) => ({ id: a.id, abbr: abbrOf(a.label), mod: sign(a.modifier), dice: `${a.dice}d20`, color: a.rarity ? rarityColorVar(a.rarity) : "" }))
+  };
+}
+
+/** R49: initials of a multi-word name (up to 4), else the first 3 letters. */
+export function abbrOf(label) {
+  const words = String(label ?? "").trim().split(/\s+/).filter(Boolean);
+  if (words.length > 1) return words.slice(0, 4).map((w) => w[0]).join("").toUpperCase();
+  return (words[0] ?? "").slice(0, 3).toUpperCase();
+}
