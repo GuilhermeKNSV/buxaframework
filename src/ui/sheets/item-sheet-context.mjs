@@ -1,4 +1,4 @@
-import { chargesBlock, effectRows } from "./item-sheet-extras.mjs";
+import { chargesBlock, effectRows, storageRows } from "./item-sheet-extras.mjs";
 import { readVersioned } from "../../core/versioned.mjs";
 import { lineIconSvg } from "../base/line-icons.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
@@ -97,6 +97,7 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
 
   return {
     view,
+    storage: storageRows(rules, { localize, format }),
     charges: chargesView,
     effects,
     whenUsed,

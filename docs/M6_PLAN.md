@@ -23,4 +23,14 @@ Vision: bags must feel like part of the inventory, not a second system (pillar 1
 | M6-1 | Core: storage rules, compartment boards, parent links, cycle guard, recovery; property tests "bag round trips never lose items". |
 | M6-2 | Service: move into / out of / between compartments, bag transfers as one transaction (actor ↔ actor ↔ map). |
 | M6-3 | Sheet: compartments on the Inventory tab, drag and drop, open unequipped bag. |
-| M6-4 | Configure → Storage (built; preview-checked). Storage hover line still to do. |
+| M6-4 | Configure → Storage, storage lines on the item sheet and hover (built; preview-checked). |
+
+## M6 end check (2026-11-12)
+Built beyond the plan (owner requests): bag windows (board 26), opening rules with keys and Broken (board 27), bag look B (board 28), every drag pair (docs/DRAG_MATRIX.md).
+
+Spec gaps left on purpose or for later:
+- R27/R43 storage tooltip customisation (own title, description, style, switches, up to 8 custom rows): built as plain automatic lines only. Recommendation: keep it automatic (pillar 2, no extra settings) unless the owner wants custom rows.
+- R23 auto-place in a compartment tries rotation 0 only (the main grid's own rule); trying all four is a small follow-up.
+- R41 "reset to the centre cell" in the shape painter: there is "Fill all" instead.
+- Opening another character's carried bag (board 27 "another character's"): not built; only your own bags and bags on the map.
+- The window's ⇲ cell-size control from board 26: dropped with board 28 B (no window bar).

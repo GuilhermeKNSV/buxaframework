@@ -70,3 +70,19 @@ export function effectRows(attached = [], info, o) {
   }
   return rows;
 }
+
+/**
+ * Storage lines (M6; spec R27, R49, board 25): one row per compartment, "Vials · 6 slots · 6 × 1" (slots count the
+ * painted cells, not the box), plus what wearing it adds. Empty when the item is neither a bag nor grants anything.
+ */
+export function storageRows(rules, { localize: L, format: F }) {
+  const comps = Array.isArray(rules?.storage?.compartments) ? rules.storage.compartments : [];
+  const rows = comps.map((c, i) => ({
+    text: F("BUXA.Store.TipRow", { name: c.label || (comps.length > 1 ? F("BUXA.Store.TipNth", { n: i + 1 }) : L("BUXA.Store.TipBag")), n: c.mask?.length ?? 0, w: c.cols, h: c.rows })
+  }));
+  const cells = rules?.grants?.cells ?? 0;
+  if (cells > 0) rows.push({ text: F("BUXA.Store.TipCells", { n: cells }), bonus: true });
+  const unlocks = rules?.grants?.unlocks?.length ?? 0;
+  if (unlocks > 0) rows.push({ text: F(unlocks === 1 ? "BUXA.Store.TipUnlock" : "BUXA.Store.TipUnlocks", { n: unlocks }), bonus: true });
+  return rows;
+}

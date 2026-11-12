@@ -33,3 +33,4 @@ Next: rework M3 design to the new progression/sheets requirements → approval �
 - See chat / NEEDS_FROM_OWNER.md.
 - 2026-11-12 M6-4: Configure → Storage group (storage-config.mjs, storage-panel.hbs, storage-config.css). Tooltip line pending.
 - 2026-11-12 M6 boards 26-27: bag windows (bag-window.mjs), ground bag service (bag-access.mjs, GM-checked), opening rules + keys (core/storage/opening.mjs), packed contents helpers (core/storage/packed.mjs), Broken state + GM Repair. Not built: the window's cell-size control (⇲); opening another character's carried bag.
+- 2026-11-12 M6 end check: storage lines on sheet/hover (R27/R49 simplified); gaps listed in docs/M6_PLAN.md. Waiting for the owner's gate approval (tag m6-storage after).

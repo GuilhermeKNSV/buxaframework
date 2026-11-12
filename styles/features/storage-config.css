@@ -30,4 +30,8 @@
   .bxf .window-content .bxf-store__wrap > .bxf-seg__opt { flex: none; height: 28px; }
   .bxf .bxf-store__drop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; border: 1px dashed var(--bxf-line-strong); }
   .bxf .bxf-store__drop select { max-width: 260px; }
+  /* Storage lines on the item sheet (M6, R49). */
+  .bxf .bxf-itemstore { display: flex; flex-direction: column; gap: 2px; }
+  .bxf .bxf-itemstore__row { color: var(--bxf-text-body); font: 500 13px var(--bxf-font-sans); }
+  .bxf .bxf-itemstore__row.is-bonus { color: var(--bxf-ink-muted); }
 }

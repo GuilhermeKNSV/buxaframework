@@ -1878,7 +1878,13 @@
       "Why": {
         "empty": "A compartment needs at least one cell.",
         "split": "That would split the shape in two."
-      }
+      },
+      "TipRow": "{name} · {n} slots · {w} × {h}",
+      "TipNth": "Compartment {n}",
+      "TipBag": "Storage",
+      "TipCells": "+{n} inventory cells while equipped",
+      "TipUnlock": "Unlocks {n} hidden slot while equipped",
+      "TipUnlocks": "Unlocks {n} hidden slots while equipped"
     },
     "Open": {
       "Title": "Opening",

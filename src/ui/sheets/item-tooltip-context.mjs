@@ -20,7 +20,8 @@ export function buildTooltipContext(sheet, { quantity = 1, weight = null, rarity
   const description = sheet.description ?? [];
   const charges = sheet.charges ?? null;
   const whenUsed = sheet.whenUsed ?? [];
-  const empty = !dice.length && !lines.length && !charges && !whenUsed.length && !description.length && !decorations.length;
+  const storage = sheet.storage ?? [];
+  const empty = !dice.length && !lines.length && !charges && !whenUsed.length && !description.length && !decorations.length && !storage.length;
   return {
     name: quantity > 1 ? `${sheet.name} ×${quantity}` : sheet.name,
     kind: [rarityLabel, sheet.view?.typeLabel].filter(Boolean).join(" · "),
@@ -31,6 +32,7 @@ export function buildTooltipContext(sheet, { quantity = 1, weight = null, rarity
     weightText,
     meta: Boolean(level || weightText),
     charges,
+    storage,
     whenUsed,
     dice,
     lines,

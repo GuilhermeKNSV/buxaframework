@@ -240,3 +240,4 @@
   - A broken key is grey with a red slash, can't be used; GM right-click → Repair.
 - [x] **Board 28**: B chosen and built (name plate on the frame; the frame grows to fit a long name instead of cutting it). Check in Foundry: sheet bags, pop-out window (grab the plate to move), ground bag window.
 - [ ] **Drag matrix (docs/DRAG_MATRIX.md)**: try each from→to pair in Foundry; tell me any that feels wrong.
+- [ ] **M6 gate**: approve M6 (bags and storage); gaps listed at the end of docs/M6_PLAN.md.

@@ -52,6 +52,10 @@
       {{#if (or charges.recharge charges.empty)}}<p class="bxf-charges__say">{{charges.recharge}}{{#if charges.recharge}} {{/if}}{{charges.empty}}</p>{{/if}}
     </div>
     {{/if}}
+    {{#if storage.length}}
+    <div class="bxf-rule"></div>
+    <div class="bxf-itemstore">{{#each storage}}<span class="bxf-itemstore__row{{#if bonus}} is-bonus{{/if}}">{{text}}</span>{{/each}}</div>
+    {{/if}}
     {{#if effects.length}}
     <div class="bxf-rule"></div>
     <div class="bxf-itemfx">

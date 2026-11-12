@@ -103,3 +103,15 @@ describe("bags inside bags (R17, R19)", () => {
     }));
   });
 });
+
+import { storageRows } from "../src/ui/sheets/item-sheet-extras.mjs";
+describe("storage lines on the sheet and hover (R27, R49)", () => {
+  it("counts painted cells, names compartments, adds what wearing it gives", () => {
+    const en = { "BUXA.Store.TipRow": "{name} · {n} slots · {w} × {h}", "BUXA.Store.TipNth": "Compartment {n}", "BUXA.Store.TipBag": "Storage", "BUXA.Store.TipCells": "+{n} inventory cells while equipped", "BUXA.Store.TipUnlocks": "Unlocks {n} hidden slots while equipped" };
+    const F = (k, d) => en[k].replace(/\{(\w+)\}/g, (_, x) => d[x]);
+    const holed = { ...defaultCompartment("p", "", 3, 2), mask: [[1, 0], [2, 0], [0, 1], [1, 1], [2, 1]] };
+    const rows = storageRows({ storage: { compartments: [defaultCompartment("v", "Vials", 6, 1), holed] }, grants: { cells: 5, unlocks: ["a", "b"] } }, { localize: (k) => en[k], format: F });
+    expect(rows.map((r) => r.text)).toEqual(["Vials · 6 slots · 6 × 1", "Compartment 2 · 5 slots · 3 × 2", "+5 inventory cells while equipped", "Unlocks 2 hidden slots while equipped"]);
+    expect(storageRows({}, { localize: (k) => k, format: F })).toEqual([]);
+  });
+});
