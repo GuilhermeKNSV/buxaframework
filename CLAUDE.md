@@ -4,6 +4,15 @@ Ground-up rewrite of the Buxa Framework module for **Foundry VTT V14 (build 369)
 Master brief: `../BUXA_V2_CLAUDE_CODE_PROMPT.md`. Owner decisions: `../PHASE0_DECISIONS.md`.
 Resume state: `docs/PROGRESS.md`. Owner to-dos: `docs/NEEDS_FROM_OWNER.md`.
 
+## Vision (owner, 2026-11-12) — read `docs/VISION.md` before designing or changing any feature
+BuxaFramework lets a GM who cannot code build practically any TTRPG on top of D&D 5e. "Build anything. Play anything. Keep the immersion."
+Three permanent pillars; a feature that works but breaks one is not a good implementation:
+1. **Beautiful, responsive, immersive UI.** A modern, polished RPG platform, not old Foundry windows with custom CSS. Rarity and important moments must feel like an achievement (presentation, animation, feedback). No clutter, no overlap.
+2. **Easy to understand and customize.** The interface itself explains how things work (organization, hierarchy, icons, previews, clear labels, sensible defaults), not long descriptions or piles of settings in confusing menus.
+3. **Semi-automation.** Automate tedious bookkeeping, above all for the GM (durations, damage over time, damage reduction, resource bars, passive modifiers, turns, repetitive maths). Never automate the storytelling: narrating attacks, describing abilities, deciding how an ability is used or how an encounter unfolds.
+
+For every feature ask: does it look and feel polished? can a non-programmer understand and configure it? does it automate chores without taking decisions or narration away?
+
 ## Hard rules
 1. **No legacy code reuse.** `../buxaframework legacy/` is a behavior reference only (read-only). Extract requirements, never code or structure.
 2. **Foundation before features.** No M2+ work before M1 is approved.
@@ -16,6 +25,7 @@ Resume state: `docs/PROGRESS.md`. Owner to-dos: `docs/NEEDS_FROM_OWNER.md`.
 9. Ask when ambiguous; always offer a recommended default.
 11. **UI check before "done":** run the `buxa-ui-check` skill (`.claude/skills/buxa-ui-check`) — previews with Foundry's real CSS, layout lint at two widths, screenshots compared with the approved design.
 10. **Deep customization is a pillar** (owner): every presentation or rule choice (what is shown, how, when) gets a sensible default AND a way to change it (world setting, per-item override, or both). Never hardcode a display choice. Exception: the 12 rarities are fixed by owner decision (ADR 0002).
+12. **Do not agree blindly** (VISION section 5). If an idea, the owner's included, would give a confusing UI, needless complexity, too much automation or a poor experience, say so and propose a better approach before building.
 
 ## Identity & data
 - Module id: **`buxaframework`** (reuses legacy id; legacy and V2 never installed together).
@@ -48,7 +58,7 @@ Resume state: `docs/PROGRESS.md`. Owner to-dos: `docs/NEEDS_FROM_OWNER.md`.
 - **legacy-auditor** (one legacy slice → requirements) and **api-verifier** (Foundry/dnd5e API facts with evidence).
 
 ## Memory files
-`docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/spec/`, `docs/legacy-audit/`, `docs/foundry-api-notes.md`, `docs/DATA_MODEL.md`, `docs/KNOWN_PITFALLS.md`. Update PROGRESS after every meaningful unit; commit at green checkpoints; tag milestones.
+`docs/VISION.md` (owner's vision; a copy of `../../BuxaFramework_Vision.md`, the owner's file wins if they differ), `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/spec/`, `docs/legacy-audit/`, `docs/foundry-api-notes.md`, `docs/DATA_MODEL.md`, `docs/KNOWN_PITFALLS.md`. Update PROGRESS after every meaningful unit; commit at green checkpoints; tag milestones.
 
 ## Reports
 Short: what changed · tests (type + counts) · what owner must verify in Foundry · blocked/risks · next. Code/docs in English; chat in the owner's language.
