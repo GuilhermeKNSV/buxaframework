@@ -1,5 +1,9 @@
 # Needs from owner (living checklist)
 
+## Open — M6 bags and storage (boards first)
+- [ ] **Board 24 (bags on the Inventory tab):** A under the inventory (recommended) or B beside it.
+- [ ] **Board 25 (Configure → Storage):** approve or change.
+
 ## Open — M11a directories (boards first)
 - [x] Board 20: owner picked A (folders open as panels), 2026-11-12.
 - [ ] **Items directory in Foundry (F5; reload asked once because of the new setting):**

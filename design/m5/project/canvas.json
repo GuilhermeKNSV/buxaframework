@@ -170,6 +170,20 @@
       "w": 1240,
       "h": 760,
       "title": "23 \u00b7 New item / New effect window"
+    },
+    "BagsInventory.dc.html": {
+      "x": 0,
+      "y": 15100,
+      "w": 1240,
+      "h": 860,
+      "title": "24 \u00b7 M6 Bags on the Inventory tab (taste: A or B)"
+    },
+    "ConfigStorage.dc.html": {
+      "x": 1320,
+      "y": 15100,
+      "w": 1240,
+      "h": 780,
+      "title": "25 \u00b7 M6 Configure \u2192 Storage"
     }
   },
   "order": [
@@ -195,7 +209,9 @@
     "ItemsDirectory.dc.html",
     "SettingsWindow.dc.html",
     "ActorsScenes.dc.html",
-    "NewItemEffect.dc.html"
+    "NewItemEffect.dc.html",
+    "BagsInventory.dc.html",
+    "ConfigStorage.dc.html"
   ],
   "notes": {
     "title": {
