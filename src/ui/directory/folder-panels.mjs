@@ -34,7 +34,7 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
   async function draw() {
     if (dragging) return;
     const s = state();
-    menus.forEach((m) => m.close?.());
+    menus.forEach((m) => { try { m.close?.({ animate: false }); } catch { /* its menu element is already gone */ } });
     menus = [];
     if (!s.openFolders.length || directory.active === false) { host.replaceChildren(); return; }
     const { folders, docs } = data();

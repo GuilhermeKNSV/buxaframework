@@ -282,3 +282,7 @@ Status: VERIFIED (client/common source).
 - `Folder#displayed` (client/documents/folder.mjs:41) says whether the folder shows for the current user. `ContextMenu(container, selector, menuItems, { jQuery, fixed })` (client/applications/ux/context-menu.mjs:75). VERIFIED in source.
 - Behaviour in a running Foundry is UNVERIFIED until the owner check.
 
+
+- Scene background (V14): `Scene#backgroundColor` is deprecated (scene.mjs:1865); use `scene.firstLevel?.background?.color`.
+- ContextMenu#close({animate}) (context-menu.mjs:282): animate:false skips _animate, which throws once the menu element is gone.
+- Handlebars: a context field named like a Foundry helper (`editor`) calls the helper; write `{{this.editor}}`.

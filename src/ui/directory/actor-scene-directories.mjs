@@ -61,7 +61,7 @@ export function createSceneDirectoryClass(applications, { env, gateway }) {
     sorts: ["manual", "name"],
     docOf: (scene, { L }) => ({
       id: scene.id, uuid: scene.uuid, name: scene.name, folder: scene._source.folder ?? null, sort: scene.sort ?? 0, label: "",
-      card: sceneCard({ thumb: scene.thumb, bg: scene.backgroundColor?.css ?? scene.backgroundColor ?? "", active: scene.active, navigation: scene.navigation, width: scene.width, height: scene.height, gridSize: scene.grid?.size ?? 100 },
+      card: sceneCard({ thumb: scene.thumb, bg: scene.firstLevel?.background?.color?.css ?? "", active: scene.active, navigation: scene.navigation, width: scene.width, height: scene.height, gridSize: scene.grid?.size ?? 100 },
         { activeLabel: L("BUXA.Dir.Active"), navLabel: L("BUXA.Dir.InNav") })
     })
   });
