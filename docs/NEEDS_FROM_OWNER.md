@@ -10,7 +10,10 @@
   - GM: + at the bottom adds a tab ("1", "2"…). Effects: switch to Effects, + makes a new effect in the open folder and opens its editor.
   - As a player: only what you may see; no tab +.
   - Settings → "Buxa Items directory" off: Foundry's own Items tab comes back, everything in the same folders.
-- [ ] Not in this step yet: renaming or deleting a tab, the Effects list window still exists (Settings → Effects), Actors and Scenes directories, the Buxa settings window (board 21).
+  - GM: right-click a tab → Rename / Delete. Deleting moves its folders and items to the Main tab; nothing is deleted.
+  - Settings → Effects and Configure → Effects → Open Effects list now open the Effects side of the Items directory.
+- [ ] **Board 22 (Actors and Scenes directories)**: approve; three questions on the board (health bars, Characters/NPCs switch, thumbnails).
+- [ ] **Board 21 (Buxa settings window)**: still waiting for approval.
 - [ ] **Board 21 (one Buxa settings window)**: approve or change. The effect-card side and size settings would become a pin on the cards.
 
 ## Open — M5 equipment (restart Foundry once: version 2.0.0-m5a; then F5)

@@ -156,6 +156,13 @@
       "w": 1060,
       "h": 760,
       "title": "21 \u00b7 M11a One Buxa settings window"
+    },
+    "ActorsScenes.dc.html": {
+      "x": 2960,
+      "y": 13200,
+      "w": 1160,
+      "h": 820,
+      "title": "22 \u00b7 M11a Actors and Scenes directories"
     }
   },
   "order": [
@@ -179,7 +186,8 @@
     "LootBanner.dc.html",
     "ItemSheetFx.dc.html",
     "ItemsDirectory.dc.html",
-    "SettingsWindow.dc.html"
+    "SettingsWindow.dc.html",
+    "ActorsScenes.dc.html"
   ],
   "notes": {
     "title": {
