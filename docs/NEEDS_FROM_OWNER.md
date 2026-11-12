@@ -1,6 +1,7 @@
 # Needs from owner (living checklist)
 
 ## Open — M5 equipment (restart Foundry once: version 2.0.0-m5a; then F5)
+- [ ] **M5-7 boards 15 and 16** on the canvas (https://claude.ai/artifact/5EAEcfQeWQakRXcs4dmWEG): approve or say what to change. Board 15 asks one question: cards and strip, A automatic (recommended) or B both. Board 16 proposes that an Effect always opens the effect sheet by itself (no second "Sheet" choice as in the old module).
 - [ ] M5-6 in Foundry (F5 first):
   - Effects list → open an effect: new **Nature** row (Helpful / Harmful).
   - Item → Configure → **Effects**: "+ Attach effect", or drag a row from the Effects list onto the dashed box; set On use / While equipped and Self / Targeted tokens / Ask; Save.

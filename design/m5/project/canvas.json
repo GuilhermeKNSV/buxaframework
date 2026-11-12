@@ -107,6 +107,20 @@
       "w": 1260,
       "h": 1130,
       "title": "14 \u00b7 Effects on the sheet (taste: A or B)"
+    },
+    "EffectCards.dc.html": {
+      "x": 0,
+      "y": 8210,
+      "w": 1960,
+      "h": 1500,
+      "title": "15 \u00b7 Effect cards beside the sheet (M5-7; question A or B)"
+    },
+    "EffectSheet.dc.html": {
+      "x": 0,
+      "y": 9830,
+      "w": 1700,
+      "h": 1160,
+      "title": "16 \u00b7 The effect sheet"
     }
   },
   "order": [
@@ -123,7 +137,9 @@
     "EffectWindow.dc.html",
     "AttachEffects.dc.html",
     "UseEffects.dc.html",
-    "EffectChips.dc.html"
+    "EffectChips.dc.html",
+    "EffectCards.dc.html",
+    "EffectSheet.dc.html"
   ],
   "notes": {
     "title": {

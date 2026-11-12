@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Effect cards</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.wrap{box-sizing:border-box;padding:36px 40px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:16px}
+.tag{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:10px;padding:0 4px}
+.note{font-size:13px;color:#aab2c3;line-height:1.45}
+.note b{color:#e6e9f0}
+.win{background:#0d1220;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;color:#e6e9f0;position:relative}
+.bar{height:30px;flex:none;display:flex;align-items:center;padding:0 10px 0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tabs{display:flex;border-bottom:1px solid #1f2840;padding:0 18px}
+.tab{height:34px;padding:0 14px;display:flex;align-items:center;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8;position:relative}
+.tab.on{color:#f2f4f8}.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#d9b25a}
+.cap{font:600 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}
+.tool{height:28px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid #2a3450;background:#141b2d;font:600 12px Barlow,sans-serif;color:#c3cad8;white-space:nowrap}
+.tool.pri{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.tool.quiet{background:none;border-color:transparent;color:#9aa3b5}
+.grid{position:relative;background-color:#07090f;background-image:linear-gradient(#1a2236 1px,transparent 1px),linear-gradient(90deg,#1a2236 1px,transparent 1px);border:1px solid #2a3450;box-sizing:content-box}
+.it{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),color-mix(in srgb,var(--c) 6%,transparent) 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.it svg,.slot svg{width:56%;height:56%;fill:none;stroke:var(--c);stroke-width:1.6}
+.slot{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--s,#344052) 40%,#07090f);border:1px solid color-mix(in srgb,var(--s,#344052) 90%,#fff 10%)}
+.slot .sil{width:52%;height:52%;fill:none;stroke:#46526f;stroke-width:1.4;opacity:.8}
+.slot.has{--c:#9098a6;border-color:var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,#07090f),color-mix(in srgb,var(--c) 6%,#07090f) 70%)}
+.slot .lb{position:absolute;left:3px;top:2px;font:600 9px Barlow,sans-serif;letter-spacing:.08em;color:#7b8396}
+.slot.has .lb{display:none}
+.lo{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);display:flex;gap:2px}
+.lo span{width:18px;height:16px;display:flex;align-items:center;justify-content:center;font:700 10px 'Barlow Condensed',sans-serif;background:#0b0f1a;border:1px solid #2a3450;color:#8b95a8;position:relative}
+.lo span.on{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.lo span.full::after{content:"";position:absolute;right:1px;top:1px;width:4px;height:4px;border-radius:50%;background:#6fd683}
+.locked{border-style:dashed;border-color:#6b5a2a;background:repeating-linear-gradient(135deg,rgba(232,196,106,.06) 0 6px,transparent 6px 12px)}
+.ok{outline:2px solid #6fd683;outline-offset:1px;box-shadow:0 0 14px rgba(111,214,131,.35)}
+.bad{outline:2px solid #ff5c5c;outline-offset:1px}
+.ghost{position:absolute;box-sizing:border-box;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 8%,transparent));box-shadow:0 14px 28px rgba(0,0,0,.6),0 0 16px color-mix(in srgb,var(--c) 45%,transparent);transform:rotate(-3deg);display:flex;align-items:center;justify-content:center}
+.ghost svg{width:60%;height:60%;fill:none;stroke:var(--c);stroke-width:1.6}
+.lbl{position:absolute;font:600 11px Barlow,sans-serif;letter-spacing:.04em;color:#e6e9f0;background:#2b2f37;border:1px solid #46526f;padding:3px 7px;white-space:nowrap;z-index:5}
+.card{background:#10151f;border:1px solid #1f2840}
+.pop{position:absolute;z-index:6;min-width:230px;background:#10151f;border:1px solid #46526f;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.pop div{padding:8px 12px;border-top:1px solid #1a2236;font:600 13px Barlow,sans-serif}
+.pop div:first-child{border-top:none}
+.pop div span{display:block;font:500 11.5px Barlow,sans-serif;color:#8b95a8;margin-top:2px}
+.pop div.dis{color:#6b7488}
+.pop div.danger{color:#ff7a7a}
+.seg{display:inline-flex;border:1px solid #2a3450;background:#07090f;height:26px;flex:none}
+.seg span{display:flex;align-items:center;padding:0 9px;font:500 12px Barlow;color:#9aa3b5;border-left:1px solid #2a3450;white-space:nowrap}
+.seg span:first-child{border-left:none}
+.seg .on{background:#d9b25a;color:#1a1406;font-weight:600}
+.inp{height:28px;box-sizing:border-box;padding:0 9px;display:flex;align-items:center;background:#07090f;border:1px solid #2a3450;font:500 13px Barlow;color:#e6e9f0}
+.toggle{width:34px;height:18px;flex:none;position:relative;background:#1c2540;border:1px solid #2a3450;box-sizing:border-box;display:inline-block}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;background:#6b7488}
+.toggle.on{background:rgba(217,178,90,.25);border-color:#d9b25a}.toggle.on::after{left:18px;background:#d9b25a}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#10151f;border:1px solid #2a3450;border-left:3px solid var(--k,#d9b25a);box-shadow:0 10px 24px rgba(0,0,0,.5);font:500 13px Barlow;max-width:420px}
+.opt{display:flex;flex-direction:column;gap:8px}
+.pick{font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#d9b25a}
+.mini{position:relative;background:#0d1220;border:1px solid #2a3450}
+.mini i{position:absolute;display:block;box-sizing:border-box}
+</style>
+</helmet>
+<div class="wrap" style="width:1960px;height:1500px">
+<style>
+.panel{position:relative;border:1px solid #6b5a2a;box-shadow:inset 0 0 0 1px #07090f,inset 0 0 60px rgba(0,0,0,.85),0 0 0 1px #07090f;background:radial-gradient(ellipse at 50% 40%,#2a2f3a 0%,#161a22 45%,#0a0c12 100%)}
+.panel::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.015) 0 2px,transparent 2px 6px);pointer-events:none}
+.ps{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(5,7,12,.82),rgba(12,15,22,.9));border:1px solid #3a3f4c;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 0 18px rgba(0,0,0,.8)}
+.ps .sil{width:50%;height:50%;fill:none;stroke:#4a5060;stroke-width:1.3}
+.ps.has{border-color:color-mix(in srgb,var(--c) 70%,#3a3f4c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 0 22px color-mix(in srgb,var(--c) 22%,transparent)}
+.ps.has svg{width:62%;height:62%;fill:none;stroke:var(--c);stroke-width:1.5;filter:drop-shadow(0 2px 3px #000)}
+.ps .q{position:absolute;left:3px;top:1px;font:700 13px 'Barlow Condensed',sans-serif;color:#f2f4f8;text-shadow:0 1px 2px #000}
+.set{position:absolute;display:flex;gap:2px;font:700 12px 'Barlow Condensed',serif;letter-spacing:.08em}
+.set span{padding:1px 6px;color:#8b7f63;border-bottom:1px solid transparent}
+.set span.on{color:#f0d79a;border-bottom-color:#d9b25a;text-shadow:0 0 6px rgba(217,178,90,.6)}
+.ptitle{position:absolute;left:50%;top:-14px;transform:translateX(-50%);padding:3px 26px;background:linear-gradient(180deg,#3a3122,#1b1710);border:1px solid #8a7342;font:700 15px 'Barlow Condensed',serif;letter-spacing:.14em;color:#f0d79a;text-transform:uppercase;z-index:2}
+</style><style>
+.cfg{display:flex;background:#0b0f1a;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.cfg .nav{width:200px;flex:none;background:#080b13;border-right:1px solid #1c2438;padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+.cfg .nav span{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;font:500 14px Barlow;color:#9aa3b5}
+.cfg .nav span.on{background:#141b2d;color:#f2f4f8;box-shadow:inset 3px 0 0 #d9b25a}
+.cfg .nav b{margin-left:auto;font:600 11px Barlow;background:#1c2540;color:#c9d1e0;padding:1px 6px}
+.cfg .main{flex:1;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.cfg h3{margin:0;font:700 22px Barlow}
+.cfg .row2{display:grid;grid-template-columns:150px 1fr;gap:10px 14px;align-items:center;padding:12px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{height:26px;padding:0 10px;display:inline-flex;align-items:center;border:1px solid #2a3450;background:#07090f;font:600 12px Barlow;color:#9aa3b5}
+.chips span.on{border-color:#d9b25a;color:#1a1406;background:#d9b25a}
+.prevcol{width:300px;flex:none;border-left:1px solid #1c2438;padding:16px;display:flex;flex-direction:column;gap:10px}
+.fl{font:600 11px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8}
+.sub{font-size:12.5px;color:#8b95a8;line-height:1.4}
+.chead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #1a2236;font:600 14px Barlow}
+</style><style>
+.sumcol{width:320px;flex:none;border-left:1px solid #1c2438;padding:16px;display:flex;flex-direction:column;gap:12px;background:#0a0e18}
+.ecard{border:1px solid #9a68e8;background:linear-gradient(180deg,rgba(154,104,232,.14),rgba(10,14,24,.9) 60%);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.ecard h4{margin:0;font:700 18px 'Barlow Condensed';letter-spacing:.08em;text-transform:uppercase;color:#c9a6ff}
+.say{font-size:14px;line-height:1.5;color:#e6e9f0}
+.say b{color:#f2f4f8}
+.say .heal{color:#6fd683;font-weight:600}.say .dmg{color:#ff7a7a;font-weight:600}.say .buff{color:#9fc0ff;font-weight:600}
+.trig{border:1px solid #1f2840;background:#0d1220}
+.trig .th{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #1a2236;font:600 13.5px Barlow}
+.trig .pl{display:grid;grid-template-columns:110px 120px 110px 1fr 28px;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid #141b2d;font-size:12.5px}
+.trig .pl:first-of-type{border-top:none}
+.x{color:#6b7488;text-align:center}
+.row2 .seg,.pl .seg{justify-self:start}
+.note2{font-size:12px;color:#c9a86a;border:1px dashed #6b5a2a;padding:6px 10px}
+.tog{display:inline-flex;align-items:center;gap:8px;font:600 12px Barlow;color:#c3cad8}
+</style><style>
+.lib{width:420px;flex:none;background:#0b0f1a;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column}
+.lrow{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid #141b2d}
+.lrow .ic{width:36px;height:36px;flex:none;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,#07090f),#07090f);display:flex;align-items:center;justify-content:center}
+.lrow .ic svg{width:60%;height:60%;fill:none;stroke:var(--c);stroke-width:1.6}
+.lrow .nm{flex:1;min-width:0}.lrow .nm b{display:block;font:600 14px Barlow;color:var(--c)}
+.lrow.on{background:#141b2d;box-shadow:inset 3px 0 0 #d9b25a}
+.kchip{font:600 10px Barlow;letter-spacing:.06em;padding:1px 6px;border:1px solid #2a3450;color:#9aa3b5;text-transform:uppercase}
+.ewin{flex:1;background:#0b0f1a;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column}
+.ewin .bodyx{display:flex;min-height:0;flex:1}
+.ewin .page{flex:1;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+.sect{font:700 13px 'Barlow Condensed';letter-spacing:.12em;text-transform:uppercase;color:#d9b25a;display:flex;align-items:center;gap:10px}
+.ewin .row2{display:grid;grid-template-columns:120px 1fr;gap:10px 14px;align-items:center}
+.sect::after{content:"";flex:1;height:1px;background:#2a3450}
+.ehead{display:flex;gap:12px;align-items:center}
+.ehead .ic{width:56px;height:56px;border:1px solid #9a68e8;background:linear-gradient(160deg,rgba(154,104,232,.35),#07090f);display:flex;align-items:center;justify-content:center}
+.ehead .ic svg{width:60%;height:60%;fill:none;stroke:#c9a6ff;stroke-width:1.6}
+</style><style>
+.arow{display:grid;grid-template-columns:18px 36px minmax(0,1fr) auto auto 24px;gap:10px;align-items:center;padding:8px 14px;border-top:1px solid #141b2d}
+.arow .ic{width:36px;height:36px;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,#07090f),#07090f);display:flex;align-items:center;justify-content:center}
+.arow .ic svg{width:60%;height:60%;fill:none;stroke:var(--c);stroke-width:1.6}
+.arow .nm{min-width:0}.arow .nm b{display:block;font:600 14px Barlow;color:var(--c)}.arow .nm .sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arow.gone{background:repeating-linear-gradient(135deg,rgba(255,92,92,.05) 0 6px,transparent 6px 12px)}
+.arow.gone .nm b{color:#ff7a7a}
+.seg .dim{color:#566078}
+.dropz{margin:10px 14px 14px;padding:12px;border:1px dashed #46526f;display:flex;align-items:center;gap:12px;color:#8b95a8;font-size:12.5px}
+.pick{width:300px;background:#10151f;border:1px solid #46526f;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.pick .lrow{padding:6px 10px}
+.dlg{background:#0d1220;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column}
+.trow{display:grid;grid-template-columns:20px 34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 14px;border-top:1px solid #141b2d;font:600 13.5px Barlow}
+.trow .tk{width:34px;height:34px;border-radius:50%;border:1px solid #46526f;background:radial-gradient(circle at 50% 35%,#3a4258,#141b2d)}
+.cb{width:16px;height:16px;border:1px solid #46526f;background:#07090f;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:700 12px Barlow;color:#1a1406}
+.cb.on{background:#d9b25a;border-color:#d9b25a}
+.tagx{font:600 10px Barlow;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border:1px solid #2a3450;color:#9aa3b5}
+.chat{width:300px;background:#11151d;border:1px solid #2a3450;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.chat h5{margin:0;font:700 15px 'Barlow Condensed';letter-spacing:.06em;text-transform:uppercase;color:#c9a6ff}
+.chat .ln{display:flex;justify-content:space-between;gap:10px;color:#c3cad8}
+.toast{display:flex;align-items:center;gap:10px;width:300px;padding:8px 10px;background:#0b0f1a;border:1px solid #2a3450;border-left:3px solid var(--c);font:600 13px Barlow}
+.toast .ic{width:30px;height:30px;border:1px solid var(--c);display:flex;align-items:center;justify-content:center}
+.toast .ic svg{width:60%;height:60%;fill:none;stroke:var(--c);stroke-width:1.6}
+.strip{display:flex;align-items:center;gap:6px;padding:6px 18px;border-bottom:1px solid #1f2840;background:#0a0e18;min-height:46px}
+.chip{position:relative;width:34px;height:34px;flex:none;box-sizing:border-box;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,#07090f),#07090f);display:flex;align-items:center;justify-content:center}
+.chip svg{width:62%;height:62%;fill:none;stroke:var(--c);stroke-width:1.6}
+.chip .st{position:absolute;right:-4px;top:-5px;min-width:14px;height:14px;padding:0 2px;background:#d9b25a;color:#1a1406;font:700 10px 'Barlow Condensed';display:flex;align-items:center;justify-content:center}
+.chip .tm{position:absolute;left:0;right:0;bottom:0;height:11px;background:rgba(0,0,0,.72);font:700 9.5px 'Barlow Condensed';color:#e6e9f0;text-align:center;line-height:11px;letter-spacing:.04em}
+.chip.bad::before{content:"";position:absolute;left:0;top:0;border:5px solid transparent;border-left-color:#ff5c5c;border-top-color:#ff5c5c}
+.chip.hov{outline:2px solid #d9b25a;outline-offset:1px}
+.hdr{display:flex;gap:14px;align-items:center;padding:14px 18px}
+.hdr .pt{width:64px;height:64px;border:1px solid #46526f;background:radial-gradient(circle at 50% 35%,#3a4258,#141b2d)}
+.tipc{width:270px;background:#0b0f1a;border:1px solid var(--c);box-shadow:0 14px 30px rgba(0,0,0,.6);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.tipc h5{margin:0;font:700 16px 'Barlow Condensed';letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.opt{display:flex;flex-direction:column;gap:10px}
+.opt>b{font:700 16px Barlow}
+</style><style>
+.scr{background:#1b1f27;border:1px dashed #3a4258;padding:16px;display:flex;align-items:flex-start;gap:8px;box-sizing:border-box}
+.col{display:flex;flex-direction:column;gap:6px}
+.hc{position:relative;width:188px;box-sizing:border-box;display:grid;grid-template-columns:40px minmax(0,1fr);gap:9px;align-items:center;padding:7px 9px 10px;background:#0b0f1a;border:1px solid color-mix(in srgb,var(--c) 55%,#1f2840);box-shadow:0 8px 18px rgba(0,0,0,.45),0 0 14px color-mix(in srgb,var(--c) 20%,transparent)}
+.hc .ic{position:relative;width:40px;height:40px;box-sizing:border-box;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,#07090f),#07090f);display:flex;align-items:center;justify-content:center}
+.hc .ic svg{width:62%;height:62%;fill:none;stroke:var(--c);stroke-width:1.6}
+.hc .ic .q{font:700 20px 'Barlow Condensed';color:var(--c)}
+.hc .st{position:absolute;right:-5px;top:-6px;min-width:16px;height:15px;padding:0 3px;box-sizing:border-box;background:#d9b25a;color:#1a1406;font:700 11px 'Barlow Condensed';display:flex;align-items:center;justify-content:center}
+.hc .tx{min-width:0;display:flex;flex-direction:column;gap:1px}
+.hc b{font:600 13.5px Barlow;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc .tm{font:500 12px Barlow;color:#9aa3b5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc .pb{position:absolute;left:0;right:0;bottom:0;height:3px;background:#141b2d}
+.hc .pb i{display:block;height:100%;background:var(--c)}
+.hc.exp{border-color:#e8c46a}.hc.exp .tm{color:#e8c46a;font-weight:600}.hc.exp .pb i{background:#e8c46a}
+.hc.harm .ic::before{content:"";position:absolute;left:0;top:0;border:5px solid transparent;border-left-color:#ff5c5c;border-top-color:#ff5c5c}
+.hc.hov{outline:2px solid #d9b25a;outline-offset:1px}
+.hc .rm{position:absolute;right:4px;top:3px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font:600 12px Barlow;color:#c3cad8;background:#141b2d;border:1px solid #2a3450}
+.hc.busy{opacity:.55}
+.hc .gm{position:absolute;right:5px;bottom:7px;font:600 9px Barlow;letter-spacing:.08em;text-transform:uppercase;color:#c9a86a;border:1px solid #6b5a2a;padding:0 4px;background:#0b0f1a}
+.hc.mini{width:48px;padding:3px 3px 6px;grid-template-columns:1fr}
+.hc.mini .tx{display:none}
+.hc.in{transform:translateX(8px);opacity:.45}
+.cap2{font:500 12px Barlow;color:#8b95a8}
+.st2{display:grid;grid-template-columns:188px minmax(0,1fr);gap:8px 18px;align-items:center}
+.fxs{width:380px}
+.fxs .hd{display:flex;gap:12px;padding:14px 16px;align-items:center;border-bottom:1px solid #1f2840;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,#0d1220),#0d1220)}
+.fxs .art{position:relative;width:64px;height:64px;flex:none;box-sizing:border-box;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,#07090f),#07090f);display:flex;align-items:center;justify-content:center;font:700 30px 'Barlow Condensed';color:var(--c)}
+.fxs .art svg{width:60%;height:60%;fill:none;stroke:var(--c);stroke-width:1.5}
+.fxs h4{margin:0 0 6px;font:700 22px 'Barlow Condensed';letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.bdg{display:inline-block;font:600 10.5px Barlow;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border:1px solid var(--c);color:var(--c);margin-right:5px}
+.bdg.harm{border-color:#ff5c5c;color:#ff7a7a}
+.bdg.gm{border-color:#6b5a2a;color:#c9a86a}
+.act{margin:12px 16px 0;padding:10px 12px;border:1px solid color-mix(in srgb,var(--c) 60%,#1f2840);background:color-mix(in srgb,var(--c) 8%,#0b0f1a);display:flex;flex-direction:column;gap:7px}
+.act .big{display:flex;align-items:center;gap:10px;font:700 21px 'Barlow Condensed';letter-spacing:.04em}
+.act .big .stk{margin-left:auto;background:#d9b25a;color:#1a1406;font:700 14px 'Barlow Condensed';padding:1px 7px}
+.act .pb{height:4px;background:#141b2d}.act .pb i{display:block;height:100%;background:var(--c)}
+.act.exp{border-color:#e8c46a}.act.exp .big{color:#e8c46a}.act.exp .pb i{background:#e8c46a}
+.sec{padding:14px 16px 0}.sec>.fl{display:block;margin-bottom:7px}
+.kv{display:grid;grid-template-columns:104px minmax(0,1fr);gap:5px 10px;font:500 13px Barlow}
+.kv span:nth-child(odd){color:#8b95a8}
+.trg{border:1px solid #1f2840;background:#10151f;padding:8px 10px;margin-top:6px;font-size:13.5px;line-height:1.5}
+.trg .fl{display:block;color:#d9b25a;margin-bottom:2px}
+.trg .heal{color:#6fd683;font-weight:600}.trg .dmg{color:#ff7a7a;font-weight:600}.trg .buff{color:#9fc0ff;font-weight:600}
+.dsc{font-size:13.5px;line-height:1.5;color:#c3cad8}
+.empty{margin:14px 16px;padding:18px 12px;border:1px dashed #2a3450;text-align:center;color:#8b95a8;font-size:13px;line-height:1.5}
+.chip.bad{outline:none}
+.setrow .seg{justify-self:start}
+.setrow{display:grid;grid-template-columns:160px minmax(0,1fr);gap:10px;align-items:center;padding:9px 14px;border-top:1px solid #141b2d}
+</style><div class="tag"><b>15</b>Effect cards beside the sheet (M5-7; effects R28, R38, R40–R42)</div>
+<div class="note">A column of cards that floats next to an open Buxa actor sheet, starting under its header. Each card: picture in its rarity frame, name, time left, a thin bar that empties as the turns pass, ×N for stacks, a red corner when harmful. <b>Click a card to open the effect sheet</b> (board 16). ✕ shows on hover only when you may remove it (same rule as the chips). The column follows the sheet when you move or resize it, slides in and out (no motion when "reduce motion" is on), and is hidden while the sheet is minimised. Turns do not count down until combat arrives (M10).</div>
+<div style="display:flex;gap:22px;align-items:flex-start">
+ <div class="opt"><b>Room at the side: full cards</b>
+  <div class="scr"><div style="width:24px;flex:none"></div><div class="win" style="width:450px;height:400px">
+ <div class="bar"><span style="flex:1">Aria Vel</span><span style="color:#8b95a8">✕</span></div>
+ <div class="hdr"><span class="pt"></span><div><div style="font:700 22px 'Barlow Condensed';letter-spacing:.06em;text-transform:uppercase">Aria Vel</div><div class="sub">Level 8 · Storm Knight</div></div></div>
+ 
+ <div class="tabs"><span class="tab on">Basic</span><span class="tab">Stats</span><span class="tab">Inventory</span></div>
+ <div style="padding:12px 18px;position:relative;flex:1"></div>
+</div><div class="col" style="margin-top:122px"><div class="hc harm hov" style="--c:#9a68e8"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 6-5 8 0 4 3 7 7 7z"/></svg><span class=st>×2</span></span><span class="tx"><b>Searing Mark</b><span class="tm">3 turns remaining</span></span><span class="pb"><i style="width:100%"></i></span><span class=rm>✕</span></div><div class="hc exp" style="--c:#55c86a"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><span class="tx"><b>Regeneration</b><span class="tm">Expires this turn</span></span><span class="pb"><i style="width:25%"></i></span></div><div class="hc " style="--c:#4d98f0"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></span><span class="tx"><b>Keen Senses</b><span class="tm">While equipped</span></span></div><div class="hc " style="--c:#9098a6"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><span class="tx"><b>Rested</b><span class="tm">Permanent</span></span></div></div></div>
+  <div class="sub" style="max-width:700px">Side is automatic: the right, or the left when the right has no room. Each user can pin a side.</div></div>
+ <div class="opt"><b>Little room: compact</b>
+  <div class="scr"><div style="width:20px;flex:none"></div><div class="win" style="width:380px;height:400px">
+ <div class="bar"><span style="flex:1">Aria Vel</span><span style="color:#8b95a8">✕</span></div>
+ <div class="hdr"><span class="pt"></span><div><div style="font:700 22px 'Barlow Condensed';letter-spacing:.06em;text-transform:uppercase">Aria Vel</div><div class="sub">Level 8 · Storm Knight</div></div></div>
+ 
+ <div class="tabs"><span class="tab on">Basic</span><span class="tab">Stats</span><span class="tab">Inventory</span></div>
+ <div style="padding:12px 18px;position:relative;flex:1"></div>
+</div><div class="col" style="margin-top:122px"><div class="hc mini harm hov" style="--c:#9a68e8"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 6-5 8 0 4 3 7 7 7z"/></svg><span class=st>×2</span></span><span class="tx"><b>Searing Mark</b><span class="tm">3 turns remaining</span></span><span class="pb"><i style="width:100%"></i></span></div><div class="hc mini exp" style="--c:#55c86a"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><span class="tx"><b>Regeneration</b><span class="tm">Expires this turn</span></span><span class="pb"><i style="width:25%"></i></span></div><div class="hc mini " style="--c:#4d98f0"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></span><span class="tx"><b>Keen Senses</b><span class="tm">While equipped</span></span></div><div class="hc mini " style="--c:#9098a6"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><span class="tx"><b>Rested</b><span class="tm">Permanent</span></span></div></div></div>
+  <div class="sub" style="max-width:480px">Picture only. Hovering a compact card shows the same hover card as the chips:</div>
+  <div class="tipc" style="--c:#9a68e8"><h5>Searing Mark ×2</h5><div class="sub">Epic effect · harmful · 3 turns left</div>
+ <div class="say" style="font-size:13px">At the end of its turns: <span class="dmg">−1d4 Health</span> ×2 · Burning<br><span class="buff">−2 Dexterity modifier</span> while it lasts</div>
+ <div class="sub">From Flame Brand · applied by Brannoc</div></div></div>
+ <div class="opt"><b>More room on the left</b>
+  <div class="scr"><div class="col" style="margin-top:122px"><div class="hc harm" style="--c:#9a68e8"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 6-5 8 0 4 3 7 7 7z"/></svg><span class=st>×2</span></span><span class="tx"><b>Searing Mark</b><span class="tm">3 turns remaining</span></span><span class="pb"><i style="width:100%"></i></span></div><div class="hc " style="--c:#4d98f0"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></span><span class="tx"><b>Keen Senses</b><span class="tm">While equipped</span></span></div></div><div class="win" style="width:340px;height:400px">
+ <div class="bar"><span style="flex:1">Aria Vel</span><span style="color:#8b95a8">✕</span></div>
+ <div class="hdr"><span class="pt"></span><div><div style="font:700 22px 'Barlow Condensed';letter-spacing:.06em;text-transform:uppercase">Aria Vel</div><div class="sub">Level 8 · Storm Knight</div></div></div>
+ 
+ <div class="tabs"><span class="tab on">Basic</span><span class="tab">Stats</span><span class="tab">Inventory</span></div>
+ <div style="padding:12px 18px;position:relative;flex:1"></div>
+</div><div style="width:20px;flex:none"></div></div>
+  <div class="sub" style="max-width:590px">No room on either side (small screen, sheet maximised): no cards; the strip under the header shows the effects instead.</div></div>
+</div>
+<div style="display:flex;gap:36px;align-items:flex-start">
+ <div class="opt" style="width:470px"><b>Card states</b>
+  <div class="st2">
+   <div class="hc harm" style="--c:#9a68e8"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 6-5 8 0 4 3 7 7 7z"/></svg><span class=st>×2</span></span><span class="tx"><b>Searing Mark</b><span class="tm">3 turns remaining</span></span><span class="pb"><i style="width:100%"></i></span></div><span class="cap2">Timed, 2 stacks, harmful. The bar is the time left.</span>
+   <div class="hc exp" style="--c:#55c86a"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><span class="tx"><b>Regeneration</b><span class="tm">Expires this turn</span></span><span class="pb"><i style="width:25%"></i></span></div><span class="cap2">Last turn: warning colour.</span>
+   <div class="hc " style="--c:#4d98f0"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></span><span class="tx"><b>Keen Senses</b><span class="tm">While equipped</span></span></div><span class="cap2">On because an item is worn. No ✕: take the item off.</span>
+   <div class="hc " style="--c:#9098a6"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><span class="tx"><b>Rested</b><span class="tm">Permanent</span></span></div><span class="cap2">Permanent or passive: no bar.</span>
+   <div class="hc harm busy" style="--c:#9a68e8"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 6-5 8 0 4 3 7 7 7z"/></svg><span class=st>×2</span></span><span class="tx"><b>Searing Mark</b><span class="tm">3 turns remaining</span></span><span class="pb"><i style="width:100%"></i></span><span class=rm>✕</span></div><span class="cap2">Removing: dimmed, ✕ off until it finishes; a failure says why.</span>
+   <div class="hc in" style="--c:#9a68e8"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 6-5 8 0 4 3 7 7 7z"/></svg></span><span class="tx"><b>Searing Mark</b><span class="tm">3 turns remaining</span></span><span class="pb"><i style="width:100%"></i></span></div><span class="cap2">Arriving: slides in from the side.</span>
+   <div class="hc " style="--c:#7b8396"><span class="ic"><span class="q">?</span></span><span class="tx"><b>Unknown effect</b><span class="tm">3 turns remaining</span></span><span class="pb"><i style="width:100%"></i></span></div><span class="cap2">What a player sees when the effect is Hidden: no name, no picture, no details.</span>
+   <div class="hc " style="--c:#e06a4a"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3a8 8 0 0 0-5 14v3h10v-3a8 8 0 0 0-5-14zM9 12h.01M15 12h.01M10 20v-2M14 20v-2"/></svg></span><span class="tx"><b>Hex of Ruin</b><span class="tm">Permanent</span></span><span class=gm>GM only</span></div><span class="cap2">GM-only effects are drawn for the GM alone, with a tag. Players see nothing.</span>
+  </div>
+  <div class="sub">Locked: players see the name, picture and time; what it does stays unknown (board 16). The chips strip follows the same rules.</div>
+  <div class="sub">More cards than the sheet is tall: they turn compact, then wrap into a second column.</div></div>
+ <div class="opt" style="gap:14px"><b>Question: cards and the strip together?</b>
+  <div style="display:flex;gap:30px;align-items:flex-start">
+   <div class="opt" style="width:700px"><div class="note"><b>A · Automatic (recommended)</b>. Cards when there is room beside the sheet; the strip only when there is not. Every effect is shown once.</div>
+    <div style="display:flex;gap:10px;align-items:flex-start"><div class="scr"><div style="width:4px;flex:none"></div><div class="win" style="width:300px;height:250px">
+ <div class="bar"><span style="flex:1">Aria Vel</span><span style="color:#8b95a8">✕</span></div>
+ <div class="hdr"><span class="pt"></span><div><div style="font:700 22px 'Barlow Condensed';letter-spacing:.06em;text-transform:uppercase">Aria Vel</div><div class="sub">Level 8 · Storm Knight</div></div></div>
+ 
+ <div class="tabs"><span class="tab on">Basic</span><span class="tab">Stats</span><span class="tab">Inventory</span></div>
+ <div style="padding:12px 18px;position:relative;flex:1"></div>
+</div><div class="col" style="margin-top:122px"><div class="hc mini harm" style="--c:#9a68e8"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 6-5 8 0 4 3 7 7 7z"/></svg><span class=st>×2</span></span><span class="tx"><b>Searing Mark</b><span class="tm">3 turns remaining</span></span><span class="pb"><i style="width:100%"></i></span></div><div class="hc mini exp" style="--c:#55c86a"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><span class="tx"><b>Regeneration</b><span class="tm">Expires this turn</span></span><span class="pb"><i style="width:25%"></i></span></div><div class="hc mini " style="--c:#4d98f0"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></span><span class="tx"><b>Keen Senses</b><span class="tm">While equipped</span></span></div></div></div><div class="scr"><div class="win" style="width:270px;height:250px">
+ <div class="bar"><span style="flex:1">Aria Vel</span><span style="color:#8b95a8">✕</span></div>
+ <div class="hdr"><span class="pt"></span><div><div style="font:700 22px 'Barlow Condensed';letter-spacing:.06em;text-transform:uppercase">Aria Vel</div><div class="sub">Level 8 · Storm Knight</div></div></div>
+ <div class="strip"><span class="fl" style="margin-right:6px">Effects</span><span class="chip bad" style="--c:#9a68e8"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 6-5 8 0 4 3 7 7 7z"/></svg><span class=st>×2</span><span class=tm>3 t</span></span><span class="chip" style="--c:#55c86a"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg><span class=tm>1 t</span></span><span class="chip" style="--c:#4d98f0"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg><span class=tm>∞</span></span><span class="chip" style="--c:#9098a6"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span class=tm>∞</span></span></div>
+ <div class="tabs"><span class="tab on">Basic</span><span class="tab">Stats</span><span class="tab">Inventory</span></div>
+ <div style="padding:12px 18px;position:relative;flex:1"></div>
+</div></div></div>
+    <div class="sub">Left: room beside the sheet. Right: no room, so the strip appears.</div></div>
+   <div class="opt" style="width:400px"><div class="note"><b>B · Both</b>. The strip stays on the sheet as it is now, and the cards are added beside it.</div>
+    <div class="scr"><div style="width:4px;flex:none"></div><div class="win" style="width:300px;height:250px">
+ <div class="bar"><span style="flex:1">Aria Vel</span><span style="color:#8b95a8">✕</span></div>
+ <div class="hdr"><span class="pt"></span><div><div style="font:700 22px 'Barlow Condensed';letter-spacing:.06em;text-transform:uppercase">Aria Vel</div><div class="sub">Level 8 · Storm Knight</div></div></div>
+ <div class="strip"><span class="fl" style="margin-right:6px">Effects</span><span class="chip bad" style="--c:#9a68e8"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 6-5 8 0 4 3 7 7 7z"/></svg><span class=st>×2</span><span class=tm>3 t</span></span><span class="chip" style="--c:#55c86a"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg><span class=tm>1 t</span></span><span class="chip" style="--c:#4d98f0"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg><span class=tm>∞</span></span><span class="chip" style="--c:#9098a6"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span class=tm>∞</span></span></div>
+ <div class="tabs"><span class="tab on">Basic</span><span class="tab">Stats</span><span class="tab">Inventory</span></div>
+ <div style="padding:12px 18px;position:relative;flex:1"></div>
+</div><div class="col" style="margin-top:122px"><div class="hc mini harm" style="--c:#9a68e8"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 6-5 8 0 4 3 7 7 7z"/></svg><span class=st>×2</span></span><span class="tx"><b>Searing Mark</b><span class="tm">3 turns remaining</span></span><span class="pb"><i style="width:100%"></i></span></div><div class="hc mini exp" style="--c:#55c86a"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><span class="tx"><b>Regeneration</b><span class="tm">Expires this turn</span></span><span class="pb"><i style="width:25%"></i></span></div><div class="hc mini " style="--c:#4d98f0"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></span><span class="tx"><b>Keen Senses</b><span class="tm">While equipped</span></span></div></div></div>
+    <div class="sub">The same effects appear twice.</div></div>
+  </div>
+  <div class="sub">Either way it is only the default: each user chooses in their own settings.</div>
+  <b style="margin-top:6px">Your settings (per user)</b>
+  <div style="display:flex;gap:20px;align-items:flex-start">
+   <div class="card" style="width:560px"><div class="chead">Effects on the sheet</div>
+    <div class="setrow"><span class="fl">Show effects as</span><span class="seg"><span class="on">Automatic</span><span>Cards</span><span>Strip</span><span>Both</span><span>Off</span></span></div>
+    <div class="setrow"><span class="fl">Cards side</span><span class="seg"><span class="on">Automatic</span><span>Left</span><span>Right</span></span></div>
+    <div class="setrow"><span class="fl">Card size</span><span class="seg"><span class="on">Automatic</span><span>Full</span><span>Compact</span></span></div>
+   </div>
+   <div class="sub" style="max-width:420px">Replaces the on/off switch "Effects strip on the sheet" added in M5-6.<br><br>Dragging an effect over the sheet still shows the "Drop to add…" strip in every mode.</div>
+  </div></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1960,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
