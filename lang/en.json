@@ -1485,7 +1485,8 @@
       "PreviewCap": "Preview · in its slot",
       "SumNone": "Can't be equipped.",
       "SumSlots": "Equips in: {slots}",
-      "WorldFillFit": "World (Fit for this item)"
+      "WorldFillFit": "World (Fit for this item)",
+      "WhileDesc": "What wearing this item changes: a bigger inventory, hidden equipment slots. For a separate bag, use Storage."
     },
     "EqArt": {
       "Window": "In the slot",

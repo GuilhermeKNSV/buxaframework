@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Floating bag window</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.wrap{box-sizing:border-box;padding:36px 40px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:16px}
+.tag{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:10px;padding:0 4px}
+.note{font-size:13px;color:#aab2c3;line-height:1.45}
+.note b{color:#e6e9f0}
+.win{background:#0d1220;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;color:#e6e9f0;position:relative}
+.bar{height:30px;flex:none;display:flex;align-items:center;padding:0 10px 0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tabs{display:flex;border-bottom:1px solid #1f2840;padding:0 18px}
+.tab{height:34px;padding:0 14px;display:flex;align-items:center;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8;position:relative}
+.tab.on{color:#f2f4f8}.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#d9b25a}
+.cap{font:600 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}
+.tool{height:28px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid #2a3450;background:#141b2d;font:600 12px Barlow,sans-serif;color:#c3cad8;white-space:nowrap}
+.tool.pri{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.tool.quiet{background:none;border-color:transparent;color:#9aa3b5}
+.grid{position:relative;background-color:#07090f;background-image:linear-gradient(#1a2236 1px,transparent 1px),linear-gradient(90deg,#1a2236 1px,transparent 1px);border:1px solid #2a3450;box-sizing:content-box}
+.it{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),color-mix(in srgb,var(--c) 6%,transparent) 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.it svg,.slot svg{width:56%;height:56%;fill:none;stroke:var(--c);stroke-width:1.6}
+.slot{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--s,#344052) 40%,#07090f);border:1px solid color-mix(in srgb,var(--s,#344052) 90%,#fff 10%)}
+.slot .sil{width:52%;height:52%;fill:none;stroke:#46526f;stroke-width:1.4;opacity:.8}
+.slot.has{--c:#9098a6;border-color:var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,#07090f),color-mix(in srgb,var(--c) 6%,#07090f) 70%)}
+.slot .lb{position:absolute;left:3px;top:2px;font:600 9px Barlow,sans-serif;letter-spacing:.08em;color:#7b8396}
+.slot.has .lb{display:none}
+.lo{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);display:flex;gap:2px}
+.lo span{width:18px;height:16px;display:flex;align-items:center;justify-content:center;font:700 10px 'Barlow Condensed',sans-serif;background:#0b0f1a;border:1px solid #2a3450;color:#8b95a8;position:relative}
+.lo span.on{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.lo span.full::after{content:"";position:absolute;right:1px;top:1px;width:4px;height:4px;border-radius:50%;background:#6fd683}
+.locked{border-style:dashed;border-color:#6b5a2a;background:repeating-linear-gradient(135deg,rgba(232,196,106,.06) 0 6px,transparent 6px 12px)}
+.ok{outline:2px solid #6fd683;outline-offset:1px;box-shadow:0 0 14px rgba(111,214,131,.35)}
+.bad{outline:2px solid #ff5c5c;outline-offset:1px}
+.ghost{position:absolute;box-sizing:border-box;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 8%,transparent));box-shadow:0 14px 28px rgba(0,0,0,.6),0 0 16px color-mix(in srgb,var(--c) 45%,transparent);transform:rotate(-3deg);display:flex;align-items:center;justify-content:center}
+.ghost svg{width:60%;height:60%;fill:none;stroke:var(--c);stroke-width:1.6}
+.lbl{position:absolute;font:600 11px Barlow,sans-serif;letter-spacing:.04em;color:#e6e9f0;background:#2b2f37;border:1px solid #46526f;padding:3px 7px;white-space:nowrap;z-index:5}
+.card{background:#10151f;border:1px solid #1f2840}
+.pop{position:absolute;z-index:6;min-width:230px;background:#10151f;border:1px solid #46526f;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.pop div{padding:8px 12px;border-top:1px solid #1a2236;font:600 13px Barlow,sans-serif}
+.pop div:first-child{border-top:none}
+.pop div span{display:block;font:500 11.5px Barlow,sans-serif;color:#8b95a8;margin-top:2px}
+.pop div.dis{color:#6b7488}
+.pop div.danger{color:#ff7a7a}
+.seg{display:inline-flex;border:1px solid #2a3450;background:#07090f;height:26px;flex:none}
+.seg span{display:flex;align-items:center;padding:0 9px;font:500 12px Barlow;color:#9aa3b5;border-left:1px solid #2a3450;white-space:nowrap}
+.seg span:first-child{border-left:none}
+.seg .on{background:#d9b25a;color:#1a1406;font-weight:600}
+.inp{height:28px;box-sizing:border-box;padding:0 9px;display:flex;align-items:center;background:#07090f;border:1px solid #2a3450;font:500 13px Barlow;color:#e6e9f0}
+.toggle{width:34px;height:18px;flex:none;position:relative;background:#1c2540;border:1px solid #2a3450;box-sizing:border-box;display:inline-block}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;background:#6b7488}
+.toggle.on{background:rgba(217,178,90,.25);border-color:#d9b25a}.toggle.on::after{left:18px;background:#d9b25a}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#10151f;border:1px solid #2a3450;border-left:3px solid var(--k,#d9b25a);box-shadow:0 10px 24px rgba(0,0,0,.5);font:500 13px Barlow;max-width:420px}
+.opt{display:flex;flex-direction:column;gap:8px}
+.pick{font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#d9b25a}
+.mini{position:relative;background:#0d1220;border:1px solid #2a3450}
+.mini i{position:absolute;display:block;box-sizing:border-box}
+</style>
+</helmet>
+<div class="wrap" style="width:1240px;height:900px">
+<style>
+.panel{position:relative;border:1px solid #6b5a2a;box-shadow:inset 0 0 0 1px #07090f,inset 0 0 60px rgba(0,0,0,.85),0 0 0 1px #07090f;background:radial-gradient(ellipse at 50% 40%,#2a2f3a 0%,#161a22 45%,#0a0c12 100%)}
+.panel::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.015) 0 2px,transparent 2px 6px);pointer-events:none}
+.ps{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(5,7,12,.82),rgba(12,15,22,.9));border:1px solid #3a3f4c;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 0 18px rgba(0,0,0,.8)}
+.ps .sil{width:50%;height:50%;fill:none;stroke:#4a5060;stroke-width:1.3}
+.ps.has{border-color:color-mix(in srgb,var(--c) 70%,#3a3f4c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 0 22px color-mix(in srgb,var(--c) 22%,transparent)}
+.ps.has svg{width:62%;height:62%;fill:none;stroke:var(--c);stroke-width:1.5;filter:drop-shadow(0 2px 3px #000)}
+.ps .q{position:absolute;left:3px;top:1px;font:700 13px 'Barlow Condensed',sans-serif;color:#f2f4f8;text-shadow:0 1px 2px #000}
+.set{position:absolute;display:flex;gap:2px;font:700 12px 'Barlow Condensed',serif;letter-spacing:.08em}
+.set span{padding:1px 6px;color:#8b7f63;border-bottom:1px solid transparent}
+.set span.on{color:#f0d79a;border-bottom-color:#d9b25a;text-shadow:0 0 6px rgba(217,178,90,.6)}
+.ptitle{position:absolute;left:50%;top:-14px;transform:translateX(-50%);padding:3px 26px;background:linear-gradient(180deg,#3a3122,#1b1710);border:1px solid #8a7342;font:700 15px 'Barlow Condensed',serif;letter-spacing:.14em;color:#f0d79a;text-transform:uppercase;z-index:2}
+</style><style>
+.cfg{display:flex;background:#0b0f1a;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.cfg .nav{width:200px;flex:none;background:#080b13;border-right:1px solid #1c2438;padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+.cfg .nav span{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;font:500 14px Barlow;color:#9aa3b5}
+.cfg .nav span.on{background:#141b2d;color:#f2f4f8;box-shadow:inset 3px 0 0 #d9b25a}
+.cfg .nav b{margin-left:auto;font:600 11px Barlow;background:#1c2540;color:#c9d1e0;padding:1px 6px}
+.cfg .main{flex:1;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.cfg h3{margin:0;font:700 22px Barlow}
+.cfg .row2{display:grid;grid-template-columns:150px 1fr;gap:10px 14px;align-items:center;padding:12px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{height:26px;padding:0 10px;display:inline-flex;align-items:center;border:1px solid #2a3450;background:#07090f;font:600 12px Barlow;color:#9aa3b5}
+.chips span.on{border-color:#d9b25a;color:#1a1406;background:#d9b25a}
+.prevcol{width:300px;flex:none;border-left:1px solid #1c2438;padding:16px;display:flex;flex-direction:column;gap:10px}
+.fl{font:600 11px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8}
+.sub{font-size:12.5px;color:#8b95a8;line-height:1.4}
+.chead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #1a2236;font:600 14px Barlow}
+</style><style>
+.sumcol{width:320px;flex:none;border-left:1px solid #1c2438;padding:16px;display:flex;flex-direction:column;gap:12px;background:#0a0e18}
+.ecard{border:1px solid #9a68e8;background:linear-gradient(180deg,rgba(154,104,232,.14),rgba(10,14,24,.9) 60%);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.ecard h4{margin:0;font:700 18px 'Barlow Condensed';letter-spacing:.08em;text-transform:uppercase;color:#c9a6ff}
+.say{font-size:14px;line-height:1.5;color:#e6e9f0}
+.say b{color:#f2f4f8}
+.say .heal{color:#6fd683;font-weight:600}.say .dmg{color:#ff7a7a;font-weight:600}.say .buff{color:#9fc0ff;font-weight:600}
+.trig{border:1px solid #1f2840;background:#0d1220}
+.trig .th{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #1a2236;font:600 13.5px Barlow}
+.trig .pl{display:grid;grid-template-columns:110px 120px 110px 1fr 28px;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid #141b2d;font-size:12.5px}
+.trig .pl:first-of-type{border-top:none}
+.x{color:#6b7488;text-align:center}
+.row2 .seg,.pl .seg{justify-self:start}
+.note2{font-size:12px;color:#c9a86a;border:1px dashed #6b5a2a;padding:6px 10px}
+.tog{display:inline-flex;align-items:center;gap:8px;font:600 12px Barlow;color:#c3cad8}
+</style><style>
+.g{position:relative;background-color:#07090f;background-image:linear-gradient(#1a2236 1px,transparent 1px),linear-gradient(90deg,#1a2236 1px,transparent 1px);background-size:var(--s) var(--s);border:1px solid #2a3450;box-sizing:content-box}
+.g .it{position:absolute}
+.g .x{position:absolute;background:#0b0e16;}
+.bag{border:1px solid var(--c);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,#0d1220),#0d1220);display:flex;flex-direction:column}
+.bag .bh{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid color-mix(in srgb,var(--c) 40%,#1f2840);font:700 13px 'Barlow Condensed';letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.bag .bh .ic{width:22px;height:22px;border:1px solid var(--c);display:flex;align-items:center;justify-content:center}
+.bag .bh .ic svg{width:70%;height:70%;fill:none;stroke:var(--c);stroke-width:1.6}
+.bag .bh .n{margin-left:auto;font:500 11.5px Barlow;letter-spacing:0;text-transform:none;color:#8b95a8}
+.bag .bh .md{font:600 10px Barlow;letter-spacing:.06em;padding:0 5px;border:1px solid #2a3450;color:#9aa3b5}
+.bag .bb{padding:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.cl{font:600 10.5px Barlow;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8;margin-bottom:4px}
+.paint{display:grid;gap:2px}
+.paint i{display:block;width:22px;height:22px;background:#141b2d;border:1px solid #1f2840}
+.paint i.on{background:color-mix(in srgb,var(--c) 45%,#0d1220);border-color:var(--c)}
+.paint i.has{background:color-mix(in srgb,var(--c) 70%,#0d1220)}
+.crow{display:grid;grid-template-columns:18px minmax(0,1fr) auto auto 24px;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid #141b2d}
+.crow.on{background:#141b2d;box-shadow:inset 3px 0 0 #d9b25a}
+.crow b{font:600 13.5px Barlow}.crow .s{font:500 11.5px Barlow;color:#8b95a8}
+.frow{display:flex;gap:14px;align-items:flex-start}.frow>.fl{flex:none;width:96px;padding-top:6px}.frow>div{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ttip{width:240px;background:#0b0f1a;border:1px solid var(--c);padding:10px 12px;display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:#c3cad8}
+.ttip h5{margin:0;font:700 15px 'Barlow Condensed';letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+</style><style>
+.fw{border:1px solid var(--c);background:#0b0f1a;box-shadow:0 10px 30px #000a;display:flex;flex-direction:column;width:max-content}
+.fw .wh{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 10px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 22%,#0d1220),#0d1220);border-bottom:1px solid var(--c);cursor:move;font:700 13px 'Barlow Condensed';letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.fw .wh .grip{color:#5b6680;font:700 12px Barlow;letter-spacing:-1px}
+.fw .wh .who{margin-left:auto;font:500 11px Barlow;letter-spacing:0;text-transform:none;color:#8b95a8}
+.fw .wh .b{width:22px;height:22px;border:1px solid #2a3450;display:flex;align-items:center;justify-content:center;color:#9aa3b5;font:600 12px Barlow}
+.fw .wb{padding:8px 10px 10px;display:flex;gap:12px;flex-wrap:wrap}
+.bag .bh .pout{width:22px;height:22px;border:1px solid var(--c);display:inline-flex;align-items:center;justify-content:center;color:var(--c);margin-left:6px;font:700 12px Barlow}
+.scene{position:relative;width:640px;height:400px;background:radial-gradient(circle at 30% 60%,#2b3a25,#151d14 70%);border:1px solid #2a3450;overflow:hidden}
+.scene .tile{position:absolute;width:56px;height:56px;border:1px solid #9098a6;background:#1b2130;display:flex;align-items:center;justify-content:center}
+.scene .tile svg{width:60%;height:60%;fill:none;stroke:#9098a6;stroke-width:1.6}
+.scene .ban{position:absolute;padding:2px 10px;background:#1b2130;border:1px solid #9098a6;font:700 12px 'Barlow Condensed';letter-spacing:.06em;text-transform:uppercase;color:#cfd5e1}
+.scene .tok{position:absolute;width:60px;height:60px;border-radius:50%;border:2px solid #4d98f0;background:#1c2a44}
+.scene .line{position:absolute;border-top:1px dashed #9098a6;transform-origin:0 0}
+.menu{position:absolute;background:#0b0f1a;border:1px solid #2a3450;font:500 12.5px Barlow;color:#c3cad8;min-width:150px}
+.menu div{padding:6px 12px;border-top:1px solid #141b2d}.menu div:first-child{border-top:none}.menu .on{background:#141b2d;box-shadow:inset 3px 0 0 #d9b25a}
+.q{border:1px solid #2a3450;padding:10px 12px;font-size:12.5px;color:#c3cad8;max-width:560px}.q b{color:#d9b25a}
+</style><div class="tag"><b>26</b>Floating bag window (M6, owner request): pop a bag out of the sheet, open a bag lying on the scene</div>
+<div class="note">One window for every bag, built like the floating inventory: grab the header to move it anywhere, ⇲ resizes the cells, ✕ closes. It works exactly like a compartment on the sheet (drag in, drag out, rotate, stack, swap) and items can be dragged between it, the inventory, other bag windows and the scene. Several bag windows can be open at once; Escape closes the front one. Positions are remembered per bag for this player.</div>
+<div style="display:flex;gap:30px;align-items:flex-start">
+ <div class="opt"><b>1 · From the sheet</b><div style="display:flex;flex-direction:column;gap:8px;width:420px">
+<div class="bag" style="--c:#9098a6"><div class="bh"><span class="ic"><svg viewBox="0 0 24 24"><path d="M7 8V6a5 5 0 0 1 10 0v2M5 8h14l-1 13H6z"/></svg></span>Explorer's Pack<span class="n">1 compartment</span><span class="pout">⇱</span></div><div class="bb"><div><div class="cl">Main · follows inventory · complex</div><div class="g" style="--s:30px;width:150px;height:90px"><span class="it" style="--c:#9098a6;left:1px;top:1px;width:58px;height:28px;border:1px solid #9098a6;background:linear-gradient(160deg,color-mix(in srgb,#9098a6 24%,transparent),transparent);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:60%;height:60%;fill:none;stroke:#9098a6;stroke-width:1.6"><path d="M14 4l6-1-1 6-9 9-3-3z"/></svg></span><span class="it" style="--c:#55c86a;left:91px;top:31px;width:28px;height:28px;border:1px solid #55c86a;background:linear-gradient(160deg,color-mix(in srgb,#55c86a 24%,transparent),transparent);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:60%;height:60%;fill:none;stroke:#55c86a;stroke-width:1.6"><path d="M10 3h4v4l4 6a5 5 0 0 1-12 0l4-6z"/></svg></span></div></div></div></div>
+<div class="sub">⇱ on a bag header (or dragging the header out of the sheet) pops the bag out into its own window. Its place in the sheet shows a thin "Open in its own window · bring back" line.</div></div><div style="margin-top:10px"><div class="fw" style="--c:#55c86a"><div class="wh"><span class="grip">⋮⋮</span>Alchemist's Belt<span class="who">Aria Vel</span><span class="b">⇲</span><span class="b">✕</span></div><div class="wb"><div><div class="cl">Vials · simple</div><div class="g" style="--s:30px;width:180px;height:30px"><span class="it" style="--c:#55c86a;left:1px;top:1px;width:28px;height:28px;border:1px solid #55c86a;background:linear-gradient(160deg,color-mix(in srgb,#55c86a 24%,transparent),transparent);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:60%;height:60%;fill:none;stroke:#55c86a;stroke-width:1.6"><path d="M10 3h4v4l4 6a5 5 0 0 1-12 0l4-6z"/></svg></span><span class="it" style="--c:#55c86a;left:31px;top:1px;width:28px;height:28px;border:1px solid #55c86a;background:linear-gradient(160deg,color-mix(in srgb,#55c86a 24%,transparent),transparent);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:60%;height:60%;fill:none;stroke:#55c86a;stroke-width:1.6"><path d="M10 3h4v4l4 6a5 5 0 0 1-12 0l4-6z"/></svg></span><span class="it" style="--c:#df4e56;left:61px;top:1px;width:28px;height:28px;border:1px solid #df4e56;background:linear-gradient(160deg,color-mix(in srgb,#df4e56 24%,transparent),transparent);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:60%;height:60%;fill:none;stroke:#df4e56;stroke-width:1.6"><path d="M10 3h4v4l4 6a5 5 0 0 1-12 0l4-6z"/></svg></span></div></div><div><div class="cl">Bottom pocket · complex</div><div class="g" style="--s:30px;width:90px;height:60px"><i class="x" style="left:0px;top:0px;width:30px;height:30px"></i><span class="it" style="--c:#9a68e8;left:1px;top:1px;width:28px;height:58px;border:1px solid #9a68e8;background:linear-gradient(160deg,color-mix(in srgb,#9a68e8 24%,transparent),transparent);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:60%;height:60%;fill:none;stroke:#9a68e8;stroke-width:1.6"><path d="M14 4l6-1-1 6-9 9-3-3z"/></svg></span><span class="it" style="--c:#f060b8;left:31px;top:31px;width:28px;height:28px;border:1px solid #f060b8;background:linear-gradient(160deg,color-mix(in srgb,#f060b8 24%,transparent),transparent);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:60%;height:60%;fill:none;stroke:#f060b8;stroke-width:1.6"><circle cx="12" cy="14" r="6"/></svg></span></div></div></div></div></div><div class="sub" style="max-width:420px">An equipped bag, or any bag via right-click → Open bag (works without equipping), can be popped out.</div></div>
+ <div class="opt"><b>2 · A bag on the scene</b><div class="scene">
+ <div class="tok" style="left:120px;top:250px"></div>
+ <div class="tile" style="left:250px;top:250px"><svg viewBox="0 0 24 24"><path d="M7 8V6a5 5 0 0 1 10 0v2M5 8h14l-1 13H6z"/></svg></div>
+ <div class="ban" style="left:228px;top:218px">Explorer's Pack</div>
+ <div class="menu" style="left:310px;top:270px"><div class="on">Open bag</div><div>Pick up</div></div>
+ <div style="position:absolute;left:340px;top:40px"><div class="fw" style="--c:#9098a6"><div class="wh"><span class="grip">⋮⋮</span>Explorer's Pack<span class="who">on the ground</span><span class="b">⇲</span><span class="b">✕</span></div><div class="wb"><div><div class="cl">Main · complex</div><div class="g" style="--s:30px;width:150px;height:90px"><span class="it" style="--c:#9098a6;left:1px;top:1px;width:58px;height:28px;border:1px solid #9098a6;background:linear-gradient(160deg,color-mix(in srgb,#9098a6 24%,transparent),transparent);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:60%;height:60%;fill:none;stroke:#9098a6;stroke-width:1.6"><path d="M14 4l6-1-1 6-9 9-3-3z"/></svg></span><span class="it" style="--c:#55c86a;left:91px;top:31px;width:28px;height:28px;border:1px solid #55c86a;background:linear-gradient(160deg,color-mix(in srgb,#55c86a 24%,transparent),transparent);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:60%;height:60%;fill:none;stroke:#55c86a;stroke-width:1.6"><path d="M10 3h4v4l4 6a5 5 0 0 1-12 0l4-6z"/></svg></span></div></div></div></div></div>
+</div><div class="sub" style="max-width:640px">Right-click a bag on the ground → <b>Open bag</b>: its window opens beside it, then moves freely. Taking an item out puts it in your inventory (same rules as picking up loot); dropping one in stores it in the bag on the ground.</div></div>
+</div>
+<div style="display:flex;gap:14px;margin-top:16px">
+ <div class="q"><b>Q1 · Who can open a bag on the ground?</b><br>A (recommended): anyone whose token is within reach (the loot pickup distance), GM always. · B: GM and the owner only. · C: anyone, any distance.</div>
+ <div class="q"><b>Q2 · Bag window on the scene follows the bag?</b><br>A (recommended): opens beside it, then stays where you put it. · B: stays pinned to the bag on the canvas like the loot banner (can't be moved).</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1240,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

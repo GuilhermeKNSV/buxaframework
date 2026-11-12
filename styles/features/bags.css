@@ -13,7 +13,8 @@
   .bxf .bxf-bag__body { display: flex; flex-wrap: wrap; gap: 12px; padding: 8px 10px 10px; }
   .bxf .bxf-bag__comp { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .bxf .bxf-bag__label { color: var(--bxf-ink-muted); font: 600 10.5px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; }
-  .bxf .bxf-bag__grid { border-color: var(--f); }
+  .bxf .bxf-bag__grid { border-color: transparent; }
+  .bxf .bxf-bag__edge { position: absolute; z-index: 1; width: var(--cell); height: var(--cell); box-sizing: border-box; border: 0 solid var(--f); pointer-events: none; }
   .bxf .bxf-bag__grid.no-border { border-color: transparent; }
   .bxf .bxf-bag__grid.no-bg { background-image: none; background-color: transparent; }
   /* A cell outside the compartment's shape: hatched, so it reads as "not part of the bag". */

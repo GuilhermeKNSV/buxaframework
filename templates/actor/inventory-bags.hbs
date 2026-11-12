@@ -13,6 +13,7 @@
       <div class="bxf-inv__grid bxf-bag__grid{{#unless complex}} is-simple{{/unless}}{{#unless look.border}} no-border{{/unless}}{{#unless look.background}} no-bg{{/unless}}" data-bxf-grid data-bag="{{bag}}" data-comp="{{comp}}" data-mode="{{#if complex}}complex{{else}}simple{{/if}}" data-cell="{{cell}}"
         style="width: {{gridWidth}}px; height: {{gridHeight}}px; --cell: {{cell}}px">
         {{#each holes}}<i class="bxf-bag__hole" style="left: {{left}}px; top: {{top}}px"></i>{{/each}}
+        {{#if look.border}}{{#each outline}}<i class="bxf-bag__edge" style="left: {{left}}px; top: {{top}}px; border-width: {{edges}}"></i>{{/each}}{{/if}}
         {{#each slotCells}}<span class="bxf-inv__slot" style="left: {{left}}px; top: {{top}}px"></span>{{/each}}
         <div class="bxf-inv__foot" data-bxf-foot hidden></div>
         {{#each items}}

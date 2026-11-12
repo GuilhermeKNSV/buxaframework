@@ -43,6 +43,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l5 3 5-3 3 4-3 3v9H7v-9L4 8z"/></svg>Equipment
         <span class="bxf-badge">2</span>
       </button>
+      <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="worn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 12h16M12 4v16"/></svg>While equipped
+        <span class="bxf-badge">2</span>
+      </button>
       <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="effects">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 6-5 8 0 4 3 7 7 7z"/></svg>Effects
         <span class="bxf-badge">3</span>
@@ -555,13 +559,6 @@
               <div class="bxf-eqc__chips"><button type="button" class="bxf-eqc__chip" data-eqc="any" aria-pressed="false">Any slot</button><button type="button" class="bxf-eqc__chip is-on" data-eqc="type" data-value="weapon" aria-pressed="true" >Weapon</button><button type="button" class="bxf-eqc__chip is-on" data-eqc="type" data-value="offhand" aria-pressed="true" >Offhand</button><button type="button" class="bxf-eqc__chip" data-eqc="type" data-value="helmet" aria-pressed="false" >Helmet</button><button type="button" class="bxf-eqc__chip" data-eqc="type" data-value="chestplate" aria-pressed="false" >Chestplate</button><button type="button" class="bxf-eqc__chip" data-eqc="type" data-value="pants" aria-pressed="false" >Pants</button><button type="button" class="bxf-eqc__chip" data-eqc="type" data-value="boots" aria-pressed="false" >Boots</button><button type="button" class="bxf-eqc__chip" data-eqc="type" data-value="gloves" aria-pressed="false" >Gloves</button><button type="button" class="bxf-eqc__chip" data-eqc="type" data-value="belt" aria-pressed="false" >Belt</button><button type="button" class="bxf-eqc__chip" data-eqc="type" data-value="mask" aria-pressed="false" >Mask</button><button type="button" class="bxf-eqc__chip" data-eqc="type" data-value="cape" aria-pressed="false" >Cape</button><button type="button" class="bxf-eqc__chip" data-eqc="type" data-value="ring" aria-pressed="false" >Ring</button><button type="button" class="bxf-eqc__chip" data-eqc="type" data-value="necklace" aria-pressed="false" >Necklace</button><button type="button" class="bxf-eqc__chip" data-eqc="type" data-value="misc" aria-pressed="false" >Misc</button><button type="button" class="bxf-eqc__chip" data-eqc="type" data-value="potion" aria-pressed="false" >Potion</button><button type="button" class="bxf-eqc__chip" data-eqc="type" data-value="scroll" aria-pressed="false" >Scroll</button><button type="button" class="bxf-eqc__chip" data-eqc="type" data-value="backpack" aria-pressed="false" >Backpack</button><button type="button" class="bxf-eqc__chip" data-eqc="type" data-value="gold" aria-pressed="false" >Gold</button></div>
               <span class="bxf-eqc__cap">Level needed</span><span class="bxf-config__desc">Level 8 (set in Overview) · greyed in the menu when too low</span>
             </div></div>
-          <div class="bxf-card2"><div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">While equipped</div></div></div>
-            <div class="bxf-card2__body bxf-eqc__grid">
-              <span class="bxf-eqc__cap">Extra inventory cells</span>
-              <div class="bxf-eqc__row"><div class="bxf-stepper"><button type="button" data-eqc="cells" data-step="-1" aria-label="−">−</button><input type="text" inputmode="numeric" data-eqc-cells value="5" aria-label="Extra inventory cells"><button type="button" data-eqc="cells" data-step="1" aria-label="+">+</button></div><span class="bxf-config__desc">Simple: more slots · Complex: rows added, the rest of the last row stays locked</span></div>
-              <span class="bxf-eqc__cap">Unlocks hidden slots</span>
-              <div class="bxf-eqc__chips"><button type="button" class="bxf-eqc__chip is-on" data-eqc="unlock" data-value="ring-3" aria-pressed="true">RING (HIDDEN)</button></div>
-            </div></div>
           <div class="bxf-card2"><div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">In the slot</div></div></div>
             <div class="bxf-card2__body bxf-eqc__grid">
               <span class="bxf-eqc__cap">Picture</span>
@@ -575,6 +572,18 @@
           <div class="bxf-eqc__slots" style="--c: var(--bxf-rarity-epic)"><div class="bxf-eqc__slot" style="width: 80px; height: 160px"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp" alt="" style="left: 50%; top: 54%; width: 144.25%; height: 72.12%; transform: rotate(-45deg) scale(1.2)"></div><div class="bxf-eqc__slot" style="width: 40px; height: 40px"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp" alt="" style="left: 50%; top: 50%; width: 92%; height: 92%; transform: rotate(0deg) scale(1)"></div></div>
           <span class="bxf-config__desc">Equips in: Weapon, Offhand</span>
         </aside>
+      </div>
+    </section>
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="worn">
+      <header class="bxf-config__head"><div><h2 class="bxf-config__title">While equipped</h2><p class="bxf-config__desc">What wearing this item changes: a bigger inventory, hidden equipment slots. For a separate bag, use Storage.</p></div></header>
+      <div class="bxf-eqc__cards">
+          <div class="bxf-card2">
+            <div class="bxf-card2__body bxf-eqc__grid">
+              <span class="bxf-eqc__cap">Extra inventory cells</span>
+              <div class="bxf-eqc__row"><div class="bxf-stepper"><button type="button" data-eqc="cells" data-step="-1" aria-label="−">−</button><input type="text" inputmode="numeric" data-eqc-cells value="5" aria-label="Extra inventory cells"><button type="button" data-eqc="cells" data-step="1" aria-label="+">+</button></div><span class="bxf-config__desc">Simple: more slots · Complex: rows added, the rest of the last row stays locked</span></div>
+              <span class="bxf-eqc__cap">Unlocks hidden slots</span>
+              <div class="bxf-eqc__chips"><button type="button" class="bxf-eqc__chip is-on" data-eqc="unlock" data-value="ring-3" aria-pressed="true">RING (HIDDEN)</button></div>
+            </div></div>
       </div>
     </section>
 

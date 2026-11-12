@@ -230,3 +230,5 @@
 - [ ] Equip that bag: its compartments show under the inventory; drag items in and out; drop on the bag tile fills the first free space.
 - [ ] Right-click a bag that is not worn → Open bag shows it for this session.
 - [ ] A bag cannot go inside itself; dropping a bag on the ground/another actor keeps its contents.
+
+- [ ] **Board 26 (floating bag window)**: approve; Q1 who can open a bag on the ground, Q2 window follows the bag or not.

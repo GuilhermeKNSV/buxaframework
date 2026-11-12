@@ -88,7 +88,7 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
   const page = await browser.newPage({ viewport: { width: width + 40, height: height + 40 } });
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(600);
-  for (const group of ["overview", "function", "discovery", "charges", "visuals", "access", "shape", "equipment", "effects", "storage"]) {
+  for (const group of ["overview", "function", "discovery", "charges", "visuals", "access", "shape", "equipment", "worn", "effects", "storage"]) {
     await page.evaluate((g) => window.selectTab(g), group);
     await page.screenshot({ path: `${root}design/previews/config-${group}${label}.png` });
     if (group === "visuals") {

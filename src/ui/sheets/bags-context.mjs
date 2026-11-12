@@ -1,4 +1,5 @@
 import { rarityColorVar } from "../../core/rarity.mjs";
+import { cellEdges } from "../../core/inventory/geometry.mjs";
 import { buildInventoryContext, CELL } from "./inventory-context.mjs";
 
 /**
@@ -23,12 +24,15 @@ export function buildBagsContext(bags, o) {
         const comp = board.comp;
         const holes = [...board.blocked].map((k) => k.split(",").map(Number)).map(([x, y]) => ({ left: x * CELL, top: y * CELL }));
         const mask = new Set(comp.mask.map(([x, y]) => `${x},${y}`));
+        // The frame follows the painted shape, not its bounding box (owner, after board 24).
+        const edges = cellEdges(comp.mask, 2);
+        const outline = comp.mask.map(([x, y], i) => ({ left: x * CELL, top: y * CELL, edges: edges[i] }));
         return {
           ...grid, bag: bag.id, comp: comp.id, label: comp.label || L("BUXA.Bag.Unnamed"),
           modeText: L(`BUXA.Bag.Mode.${complex ? "complex" : "simple"}`),
           // Simple compartments draw one slot per cell of their shape; holes are drawn as gaps in both modes.
           slotCells: complex ? [] : grid.slotCells.filter((c) => mask.has(`${c.i % board.cols},${Math.floor(c.i / board.cols)}`)),
-          holes, gridHeight: board.rows * CELL, gridHeightSimple: board.rows * CELL,
+          holes, outline, gridHeight: board.rows * CELL, gridHeightSimple: board.rows * CELL,
           look: comp.look, frameColor: comp.look?.style === "neutral" ? "var(--bxf-line-strong)" : comp.look?.style === "custom" && comp.look.color ? comp.look.color : color
         };
       })

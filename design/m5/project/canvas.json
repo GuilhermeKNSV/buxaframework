@@ -184,6 +184,13 @@
       "w": 1240,
       "h": 780,
       "title": "25 \u00b7 M6 Configure \u2192 Storage"
+    },
+    "BagWindow.dc.html": {
+      "x": 2640,
+      "y": 15100,
+      "w": 1240,
+      "h": 900,
+      "title": "26 \u00b7 M6 Floating bag window (two questions)"
     }
   },
   "order": [
@@ -211,7 +218,8 @@
     "ActorsScenes.dc.html",
     "NewItemEffect.dc.html",
     "BagsInventory.dc.html",
-    "ConfigStorage.dc.html"
+    "ConfigStorage.dc.html",
+    "BagWindow.dc.html"
   ],
   "notes": {
     "title": {

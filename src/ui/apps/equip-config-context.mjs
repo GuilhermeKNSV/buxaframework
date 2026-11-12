@@ -34,7 +34,7 @@ export function buildEquipConfigView({ draft, layout, native, img, localize: L, 
     // With "Any slot" on, the type chips are off (and disabled) so the state reads clearly.
     types: Object.keys(SLOT_TYPES).map((t) => ({ value: t, label: typeName(t), on: !(mode === "choose" && e.any) && types.includes(t) })),
     level: Number.isInteger(draft.requirement?.level) ? F("BUXA.EqC.Level", { level: draft.requirement.level }) : L("BUXA.EqC.NoLevel"),
-    cells: grants.cells ?? 0,
+    cells: grants.cells ?? 0, wornCount: (grants.cells ? 1 : 0) + (grants.unlocks?.length ?? 0) || null,
     unlocks: chipLabels(hidden, typeName).map((label, i) => ({ value: hidden[i].id, label, on: (grants.unlocks ?? []).includes(hidden[i].id) })),
     noHidden: !hidden.length,
     // World "diagonal" only turns weapon-like pictures: say what this item gets.
