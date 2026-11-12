@@ -11,7 +11,8 @@ export function buildHotbarView(h, actor, { items = new Map(), resources = [], a
   const sign = (n) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`);
   const orb = (i) => {
     const o = h.orbs[i];
-    const r = o.resource ? resources.find((x) => x.id === o.resource) : null;
+    // "auto" (the default): the first and second resources, so a new bar is never two empty orbs.
+    const r = o.resource === "none" ? null : !o.resource || o.resource === "auto" ? resources[i] ?? null : resources.find((x) => x.id === o.resource) ?? null;
     if (!r) return { empty: true, side: i ? "right" : "left", hint: L("BUXA.Hotbar.OrbNone") };
     const pct = r.max > 0 ? Math.max(0, Math.min(100, Math.round((100 * r.value) / r.max))) : 0;
     return { side: i ? "right" : "left", id: r.id, label: String(r.label).toUpperCase().slice(0, 22), value: o.show ? String(r.value) : "", pct, color: r.color, title: `${r.label} ${r.value} / ${r.max}` };

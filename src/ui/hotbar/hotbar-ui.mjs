@@ -28,6 +28,9 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
     const me = env.game.user;
     const h = store.view();
     if (me.isGM) {
+      // The selected token drives the GM's bar first (owner 2026-11-12: no empty bar), then the Select choice.
+      const controlled = env.canvas?.tokens?.controlled?.[0]?.actor;
+      if (controlled) return controlled;
       const sc = env.canvas?.scene;
       const tok = h.gm.token && sc && h.gm.scene === sc.id ? sc.tokens.get(h.gm.token)?.actor : null;
       return tok ?? (h.gm.actor ? env.foundry.utils.fromUuidSync?.(h.gm.actor) : null) ?? me.character ?? null;

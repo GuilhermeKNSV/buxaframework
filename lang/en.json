@@ -2041,7 +2041,8 @@
       "Accent": "Accent",
       "Apply": "Apply",
       "DeleteTitle": "Delete tab",
-      "DeleteAsk": "Tab {tab} has {n} shortcuts. Deleting it removes them; the items stay in the inventory."
+      "DeleteAsk": "Tab {tab} has {n} shortcuts. Deleting it removes them; the items stay in the inventory.",
+      "Auto": "Automatic"
     },
     "TBar": {
       "Title": "Token bars",

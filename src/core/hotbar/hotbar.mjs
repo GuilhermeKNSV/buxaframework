@@ -19,7 +19,7 @@ const ID = /^[A-Za-z0-9_-]{1,32}$/;
 export const defaultHotbar = () => ({
   schemaVersion: HOTBAR_VERSION, enabled: false, locked: false, rows: 1, cols: 10, accent: "#bc965b",
   tabs: [{ id: "t1", name: "" }, { id: "t2", name: "" }, { id: "t3", name: "" }], active: "t1",
-  orbs: [{ resource: null, show: true }, { resource: null, show: true }], gm: { actor: null, token: null, scene: null }, bindings: {}
+  orbs: [{ resource: "auto", show: true }, { resource: "auto", show: true }], gm: { actor: null, token: null, scene: null }, bindings: {}
 });
 
 const intIn = (v, [lo, hi]) => Number.isInteger(v) && v >= lo && v <= hi;

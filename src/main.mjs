@@ -514,6 +514,7 @@ Hooks.once("ready", () => {
   Hooks.on("updateActor", (actor) => { if (shown(actor)) hotbarRef.render(); });
   for (const hook of ["createItem", "updateItem", "deleteItem"]) Hooks.on(hook, (item) => { if (shown(item.parent)) hotbarRef.render(); });
   Hooks.on("canvasReady", () => { hotbarRef.cancelSelect(); hotbarRef.render(); });
+  Hooks.on("controlToken", () => { if (game.user.isGM) hotbarRef.render(); });
   Hooks.on("collapseSidebar", () => hotbarRef.render());
   // Owner Q3: a deleted actor's shortcuts go with it.
   Hooks.on("deleteActor", (actor) => { if (hotbarStore.view().bindings[actor.uuid]) hotbarStore.act({ type: "forgetActor", actor: actor.uuid }); });

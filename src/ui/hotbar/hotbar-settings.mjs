@@ -18,7 +18,7 @@ export async function openHotbarSettings(store, env = globalThis) {
   const resources = (env.game.settings.get("buxaframework", "progression")?.resources ?? []).map((r) => ({ id: r.id, label: r.label }));
   const orbRow = (i) => {
     const o = h.orbs[i];
-    const opts = [`<option value="">${esc(L("BUXA.HbSet.None"))}</option>`, ...resources.map((r) => `<option value="${esc(r.id)}" ${o.resource === r.id ? "selected" : ""}>${esc(r.label)}</option>`)].join("");
+    const opts = [`<option value="auto" ${!o.resource || o.resource === "auto" ? "selected" : ""}>${esc(L("BUXA.HbSet.Auto"))}</option>`, `<option value="none" ${o.resource === "none" ? "selected" : ""}>${esc(L("BUXA.HbSet.None"))}</option>`, ...resources.map((r) => `<option value="${esc(r.id)}" ${o.resource === r.id ? "selected" : ""}>${esc(r.label)}</option>`)].join("");
     return `<div class="bxf-hbset__row"><span class="bxf-hbset__k">${esc(L(i ? "BUXA.HbSet.RightOrb" : "BUXA.HbSet.LeftOrb"))}</span><div class="bxf-hbset__v"><select class="bxf-select" name="orb${i}">${opts}</select><label class="bxf-hbset__chk"><input type="checkbox" name="show${i}" ${o.show ? "checked" : ""}>${esc(L("BUXA.HbSet.ShowNumber"))}</label></div></div>`;
   };
   const tabRows = h.tabs.map((t) => `<div class="bxf-hbset__tab" data-tab="${t.id}"><input class="bxf-input" name="tab-${t.id}" maxlength="${HOTBAR_LIMITS.name}" value="${esc(t.name)}" placeholder="${esc(tabLabel(h, t))}"><label class="bxf-hbset__chk"><input type="checkbox" name="del-${t.id}">${esc(L("BUXA.HbSet.Delete"))}${tabCount(h, t.id) ? ` (${tabCount(h, t.id)})` : ""}</label></div>`).join("");
@@ -49,7 +49,7 @@ export async function openHotbarSettings(store, env = globalThis) {
     }
     if (data.addTab) actions.push({ type: "addTab" });
     for (const i of [0, 1]) {
-      const resource = data[`orb${i}`] || null;
+      const resource = data[`orb${i}`] || "auto";
       const show = Boolean(data[`show${i}`]);
       if (resource !== h.orbs[i].resource || show !== h.orbs[i].show) actions.push({ type: "orb", index: i, resource, show });
     }
