@@ -219,6 +219,20 @@
       "w": 1240,
       "h": 720,
       "title": "30 \u00b7 M7 GM overrides and level edits (Q1\u2013Q3)"
+    },
+    "Hotbar.dc.html": {
+      "x": 0,
+      "y": 17000,
+      "w": 1240,
+      "h": 960,
+      "title": "31 \u00b7 M8 Hotbar (taste: A or B, Q1\u2013Q4)"
+    },
+    "HotbarSettings.dc.html": {
+      "x": 1320,
+      "y": 17000,
+      "w": 1240,
+      "h": 760,
+      "title": "32 \u00b7 M8 Hotbar settings and token bars"
     }
   },
   "order": [
@@ -251,7 +265,9 @@
     "BagOpening.dc.html",
     "BagLook.dc.html",
     "NpcQuick.dc.html",
-    "NpcOverrides.dc.html"
+    "NpcOverrides.dc.html",
+    "Hotbar.dc.html",
+    "HotbarSettings.dc.html"
   ],
   "notes": {
     "title": {
