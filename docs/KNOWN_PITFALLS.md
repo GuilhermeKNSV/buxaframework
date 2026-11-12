@@ -40,3 +40,16 @@ cleanup could end a newer one. Each drag is now its own object; only the live, n
 grabbing again cuts the old animation short. The target is the item's own snapped position, not the cell under the
 pointer. `tools/stress-drag.mjs` reproduces these; run it after any change to `src/ui/base/item-drag.mjs`.
 
+## A throw in `init` kills the whole module (found by the owner 2026-11-12)
+`src/main.mjs` wires everything in one `init` hook. From M5-5 (2026-11-09) to 2026-11-12 the Settings → Effects
+button was registered with a plain class; `game.settings.registerMenu` only accepts an ApplicationV2 or
+FormApplication subclass and throws, so nothing after that line ran: no sheets, no API. Unit tests and browser
+previews cannot see this, and the fact was already in `docs/foundry-api-notes.md`: it was not applied.
+- A menu that only opens another window is an `ApplicationV2` subclass whose `render()` opens that window
+  (`EffectsMenu` in `src/ui/apps/effects-windows.mjs`).
+- `tests/startup.test.mjs` runs the real `init` and `ready` hooks against a stand-in Foundry that repeats Foundry's
+  registration checks. Run it (it is part of `npm test`) after any change to `src/main.mjs` or to a class handed
+  to `registerMenu` / `registerSheet`. It proves startup does not throw, not that the module works in Foundry.
+- When a stand-in check is missing for a new kind of registration, add it there with the line of Foundry source
+  it copies.
+

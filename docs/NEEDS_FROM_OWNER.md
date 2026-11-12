@@ -1,6 +1,7 @@
 # Needs from owner (living checklist)
 
 ## Open — M5 equipment (restart Foundry once: version 2.0.0-m5a; then F5)
+- [ ] **Startup fix 2026-11-12:** F5, open the console (F12): no red "Error thrown in hooked function '' for hook 'init'". Buxa sheets open again; Settings → Buxa → Effects opens the Effects list. Since the module did not load from M5-5 on, the M5-5, M5-6 and M5-7 lists below are all first checks: send me any red console error as you did this one.
 - [ ] M5-7 in Foundry (F5 first; boards 15–16 approved, pick A):
   - Open a Buxa character sheet with effects on it and room beside the window: cards appear beside it, under the header, and the strip is gone. Move the window to the right edge of the screen: cards jump to the left; no room on either side: the strip comes back.
   - Drag, resize, minimise and restore the sheet, click another window then the sheet: the cards follow and stay with it.

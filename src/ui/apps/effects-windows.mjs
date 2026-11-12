@@ -227,10 +227,16 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
     return (env.foundry.applications.instances.get("bxf-effects") ?? new EffectList()).render({ force: true });
   }
 
-  /** Settings menus need a class; this one only opens the list. */
-  class EffectsMenu {
-    constructor() { openList(); }
-    render() { return this; }
+  /**
+   * The Settings → Effects button. Foundry only accepts an ApplicationV2 (or FormApplication) subclass as a menu
+   * type (client/helpers/client-settings.mjs registerMenu) and opens it with `new type()` then `render(true)`
+   * (client/applications/settings/config.mjs): this one never draws itself, it opens the one Effects list.
+   */
+  class EffectsMenu extends ApplicationV2 {
+    async render() {
+      openList();
+      return this;
+    }
   }
 
   return { openList, openEditor, EffectsMenu };
