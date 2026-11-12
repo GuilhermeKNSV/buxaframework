@@ -109,7 +109,44 @@ export function makeCarry({ env, inventory, reduced, plainDefault = () => false 
       return { sheetEl: null, app: null, g: null };
     }
 
+    let slotOn = null;
+    function markSlot(s) {
+      if (slotOn === s) return;
+      slotOn?.classList.remove("is-ok");
+      slotOn = s;
+      s?.classList.add("is-ok");
+    }
+
+    /** Over an equipment slot of your character: the tile fits into the slot (it will be worn there). */
+    function overSlot(ptr, under) {
+      const slotEl = under?.closest?.("[data-eq-slot]");
+      const app = slotEl && env.foundry.applications.instances.get(slotEl.closest(".application")?.id);
+      if (!app?.actor?.isOwner) return false;
+      if (mode !== "tile" || el.dataset.c !== "48" || el.dataset.complex !== "true") {
+        build("tile", 48, true);
+        el.dataset.c = "48";
+        el.dataset.complex = "true";
+        pos = { x: ptr.x - size.w / 2, y: ptr.y - size.h / 2 };
+      }
+      if (grid) clearFoot(grid);
+      grid = null;
+      markSlot(slotEl);
+      const r = slotEl.getBoundingClientRect();
+      const s = Math.min(r.width / size.w, r.height / size.h) * 0.9;
+      const follow = reduced() ? 1 : 0.32;
+      pos.x += (r.left + r.width / 2 - size.w / 2 - pos.x) * follow;
+      pos.y += (r.top + r.height / 2 - size.h / 2 - pos.y) * follow;
+      el.style.opacity = "1";
+      el.style.transformOrigin = "50% 50%";
+      el.style.transform = `translate(${pos.x}px, ${pos.y}px) scale(${s})`;
+      spot = { app, el: app.element, prefer: null, slot: slotEl.dataset.eqSlot, pos: Number(slotEl.dataset.eqPos) || 0, slotEl };
+      return true;
+    }
+
     function update(ptr, under, angle) {
+      if (overSlot(ptr, under)) return;
+      markSlot(null);
+      if (el) el.style.transformOrigin = "";
       const { sheetEl, app, g } = sheetAt(ptr, under);
       const overGrid = Boolean(g);
       const c = overGrid ? Number(g.dataset.cell) || 48 : 0;
@@ -135,6 +172,7 @@ export function makeCarry({ env, inventory, reduced, plainDefault = () => false 
 
     /** Back on the map: hide (the map sprite takes over) and clear any footprint. */
     function hide() {
+      markSlot(null);
       if (el) el.style.opacity = "0";
       clearFoot();
       grid = null;
@@ -184,12 +222,20 @@ export function makeCarry({ env, inventory, reduced, plainDefault = () => false 
       remove();
     }
 
+    /** Worn: the fitted tile fades as the slot shows the item. */
+    async function settleInSlot() {
+      markSlot(null);
+      if (el) await animateTo(el.style.transform, 0, 160);
+      remove();
+    }
+
     function remove() {
+      markSlot(null);
       clearFoot();
       el?.remove();
       el = null;
     }
 
-    return { update, hide, target: () => spot, flyIntoTile, vanish, remove, shown: () => Boolean(el) && el.style.opacity !== "0" };
+    return { update, hide, target: () => spot, flyIntoTile, settleInSlot, vanish, remove, shown: () => Boolean(el) && el.style.opacity !== "0" };
   };
 }

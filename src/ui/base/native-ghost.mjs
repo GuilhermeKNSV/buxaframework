@@ -48,20 +48,61 @@ export function createNativeGhost({ env, enabled, describe }) {
     el.append(img);
     doc.body.append(el);
     const p = { x: event.clientX, y: event.clientY };
-    g = { el, uuid: data.uuid, w: look.w, h: look.h, shape: look.shape, ptr: p, last: { ...p }, pos: { x: p.x - CELL / 2, y: p.y - CELL / 2 }, angle: 0, scale: 0.9, raf: 0, claimed: null, done: false };
+    g = { el, uuid: data.uuid, w: look.w, h: look.h, shape: look.shape, ptr: p, last: { ...p }, pos: { x: p.x - CELL / 2, y: p.y - CELL / 2 }, angle: 0, scale: 0.9, raf: 0, claimed: null, done: false, under: null, mode: "tile", slot: null };
     tick();
+  }
+
+  /**
+   * Where the drag is (owner 2026-11-12, "moving should feel seamless"): over the map it looks like the item will on
+   * the ground (just the picture, at the map's size, with a shadow); over an equipment slot it fits into the slot;
+   * anywhere else it is the inventory tile.
+   */
+  function modeOf(under) {
+    const board = doc.getElementById("board");
+    if (under && board && (under === board || board.contains(under))) return { mode: "ground" };
+    const slot = under?.closest?.("[data-eq-slot]");
+    return slot ? { mode: "slot", slot } : { mode: "tile" };
+  }
+  function markSlot(slot) {
+    if (g.slot === slot) return;
+    g.slot?.classList.remove("is-ok");
+    g.slot = slot;
+    slot?.classList.add("is-ok");
   }
 
   function tick() {
     if (!g || g.done) return;
     const still = reduced();
     const follow = still ? 1 : 0.3;
-    g.pos.x += (g.ptr.x - CELL / 2 - g.pos.x) * follow;
-    g.pos.y += (g.ptr.y - CELL / 2 - g.pos.y) * follow;
+    const W = g.w * CELL;
+    const H = g.h * CELL;
+    const m = modeOf(g.under);
+    if (m.mode !== g.mode) {
+      g.mode = m.mode;
+      g.el.classList.toggle("is-ground", m.mode === "ground");
+      g.el.style.transformOrigin = m.mode === "tile" ? `${CELL / 2}px ${CELL / 2}px` : "50% 50%";
+    }
+    markSlot(m.slot ?? null);
+    let tx = g.ptr.x - CELL / 2;
+    let ty = g.ptr.y - CELL / 2;
+    let sc = still ? 1 : 1.07;
+    if (m.mode === "ground") {
+      const px = (env.canvas?.grid?.size || CELL) * (env.canvas?.stage?.scale?.x || 1);
+      sc = px / Math.max(W, H);
+      tx = g.ptr.x - W / 2;
+      ty = g.ptr.y - H / 2;
+    } else if (m.mode === "slot") {
+      const r = m.slot.getBoundingClientRect();
+      sc = Math.min(r.width / W, r.height / H) * 0.9;
+      tx = r.left + r.width / 2 - W / 2;
+      ty = r.top + r.height / 2 - H / 2;
+    }
+    g.pos.x += (tx - g.pos.x) * follow;
+    g.pos.y += (ty - g.pos.y) * follow;
     const vx = g.ptr.x - g.last.x;
     g.last = { ...g.ptr };
-    g.angle += ((still ? 0 : Math.max(-20, Math.min(20, vx * 1.6))) - g.angle) * 0.18;
-    g.scale += ((still ? 1 : 1.07) - g.scale) * 0.3;
+    g.angle += ((still || m.mode === "slot" ? 0 : Math.max(-20, Math.min(20, vx * 1.6))) - g.angle) * 0.18;
+    g.scale += (sc - g.scale) * 0.3;
     g.el.style.transform = `translate(${g.pos.x}px, ${g.pos.y}px) rotate(${g.angle}deg) scale(${g.scale})`;
     g.raf = requestAnimationFrame(tick);
   }
@@ -70,6 +111,7 @@ export function createNativeGhost({ env, enabled, describe }) {
     // Chromium reports 0,0 on the last drag event of a drag; ignore it.
     if (!g || (event.clientX === 0 && event.clientY === 0)) return;
     g.ptr = { x: event.clientX, y: event.clientY };
+    if (event.type === "dragover") g.under = event.target;
   }
 
   async function animateTo(keyframe, ms) {
@@ -80,6 +122,7 @@ export function createNativeGhost({ env, enabled, describe }) {
 
   function end() {
     if (!g) return;
+    g.slot?.classList.remove("is-ok");
     cancelAnimationFrame(g.raf);
     g.el.remove();
     g = null;
@@ -90,7 +133,9 @@ export function createNativeGhost({ env, enabled, describe }) {
     if (!g || g.done) return;
     g.done = true;
     cancelAnimationFrame(g.raf);
-    await animateTo({ transform: `translate(${g.pos.x}px, ${g.pos.y + 18}px) rotate(0deg) scale(0.6)`, opacity: 0 }, 220);
+    // Let go over the map: the item appears there and falls into place, so the picture just fades into it.
+    if (g.mode === "ground") await animateTo({ transform: g.el.style.transform, opacity: 0 }, 120);
+    else await animateTo({ transform: `translate(${g.pos.x}px, ${g.pos.y + 18}px) rotate(0deg) scale(0.6)`, opacity: 0 }, 220);
     end();
   }
 
@@ -110,6 +155,13 @@ export function createNativeGhost({ env, enabled, describe }) {
       g.done = true;
       cancelAnimationFrame(g.raf);
       if (tile) tile.style.visibility = "hidden";
+      // Into an equipment slot: it stays fitted in the slot, then fades as the slot shows the item.
+      if (g.mode === "slot") {
+        await animateTo({ transform: g.el.style.transform, opacity: 0 }, 160);
+        if (tile) tile.style.visibility = "";
+        end();
+        return;
+      }
       await animateTo({ transform: `translate(${r.left}px, ${r.top}px) rotate(0deg) scale(1)`, opacity: 1 }, 220);
       if (!reduced()) {
         const at = (s) => `translate(${r.left}px, ${r.top}px) rotate(0deg) scale(${s})`;

@@ -270,6 +270,7 @@ Hooks.once("init", () => {
     plainDefault: () => runtime.registry.get("itemDisplay").item?.plainIcon === true,
     effectDrop: createEffectDrops({ env: globalThis, effects: effectRuntime, notify: notices.notify }).onCanvasDrop,
     openBag: (scene, recordId, actor, at) => bagWindowsRef?.openGround(scene, recordId, actor, at),
+    equip: (actor, itemId, slot, pos) => equipmentRef?.equip(actor, itemId, slot, pos),
     notify: notices.notify,
     pickupNotice: notices.pickup
   });

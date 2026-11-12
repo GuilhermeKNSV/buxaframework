@@ -15,7 +15,7 @@ import { makeCarry } from "./loot-carry.mjs";
  *
  * deps: { env, loot, inventory, reduced(), hit(clientX, clientY) → record, spriteOf(id) → { box, art, shadow, fit, rec }, rules(), notify, pickupNotice, L, F, colorOf(rarity) }
  */
-export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, rules, notify, pickupNotice, L, F, colorOf, plainDefault }) {
+export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, rules, notify, pickupNotice, L, F, colorOf, plainDefault, equip = null }) {
   const carryOf = makeCarry({ env, inventory, reduced, plainDefault });
   const doc = env.document;
   let press = null;
@@ -238,6 +238,15 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
       const res = await loot.pickup({ sceneId: env.canvas.scene.id, actorUuid: sheet.app.actor.uuid, recordId: d.rec.id, expectQuantity: d.rec.quantity, prefer: sheet.prefer });
       if (!res.ok) { s.silent = false; notify("warn", why(res)); return goHome(); }
       pickupNotice({ actor: sheet.app.actor, name: res.name, quantity: res.quantity, rarity: d.rec.rarity });
+      // Released over an equipment slot: picked up, then worn there (it stays in the inventory if it can't be).
+      if (sheet.slot && equip) {
+        const worn = await equip(sheet.app.actor, res.itemId, sheet.slot, sheet.pos);
+        stop();
+        if (worn?.ok) { await d.carry.settleInSlot(); return undefined; }
+        notify("warn", L(`BUXA.Equip.Refuse.${worn?.reason}`) || worn?.reason || "");
+        await d.carry.flyIntoTile(sheet.el, res.itemId);
+        return undefined;
+      }
       // Released over a bag's compartment (board 26): into that bag, where the footprint showed (first fit if taken).
       if (sheet.into) {
         let moved = await inventory.moveToBag(sheet.app.actor, res.itemId, sheet.into.bag, sheet.into.comp, sheet.into.target);

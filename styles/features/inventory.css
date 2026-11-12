@@ -90,6 +90,8 @@
   .bxf.bxf-inv-ghost .bxf-inv__qty { position: absolute; right: 3px; bottom: 2px; font: 700 12px/1 var(--bxf-font-display); color: white; text-shadow: 0 1px 2px black; }
   .bxf.bxf-inv-ghost.is-faded { opacity: 0.3; }
   /* Off the sheet (over the map): just the picture, like an item lying on the map. */
+  /* A Foundry drag over the map: just the picture, the size it will be on the ground (owner 2026-11-12). */
+  .bxf.bxf-inv-ghost.is-ground { border-color: transparent; background: none; box-shadow: none; filter: drop-shadow(0 14px 10px rgba(0, 0, 0, 0.55)); }
   .bxf.bxf-inv-ghost.is-loose { border-color: transparent; background: none; box-shadow: none; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.6)); }
   .bxf.bxf-inv-ghost.is-loose .bxf-inv__cellbg, .bxf.bxf-inv-ghost.is-loose .bxf-inv__qty { display: none; }
   .bxf.bxf-inv-ghost.is-bad { filter: saturate(0.4) brightness(0.8); }

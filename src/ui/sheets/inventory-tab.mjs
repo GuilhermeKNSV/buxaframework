@@ -371,6 +371,17 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     data.flags = { ...(data.flags ?? {}), [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), origin: item.uuid } };
     const res = await inventory.receive(actor, data, { prefer });
     if (!res.ok) { warn(res.reason); return land(null); }
+    const slotEl = event.target?.closest?.("[data-eq-slot]");
+    if (slotEl && eqTab) {
+      await eqTab.equipTo(sheet, res.id, slotEl.dataset.eqSlot, Number(slotEl.dataset.eqPos) || 0);
+      return land(slotEl);
+    }
+    // Onto a bag compartment of this character (sheet or bag window): into that bag, first place it fits there.
+    const comp = event.target?.closest?.("[data-bxf-grid][data-bag]");
+    if (comp) {
+      const moved = await inventory.moveToBag(actor, res.id, comp.dataset.bag, comp.dataset.comp);
+      if (!moved.ok) notices.warn(L(`BUXA.Bag.Why.${moved.reason}`));
+    }
     return land(await tileOf(sheet, res.id) ?? cellRect());
   }
 
