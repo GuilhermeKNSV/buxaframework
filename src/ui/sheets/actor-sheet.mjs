@@ -361,6 +361,14 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       });
       if (!ok) return;
       const res = await gateway.update(actor, { ownership, flags: { [MODULE_ID]: { linkedUsers: picked } } }, { context: { action: "link-players" } });
+      // A linked player's character is theirs for looting and opening bags without selecting a token: it also
+      // becomes their Foundry character when they have none yet (owner 2026-11-12).
+      if (res.ok) {
+        for (const id of picked) {
+          const user = env.game.users.get(id);
+          if (user && !user.isGM && !user.character) await gateway.update(user, { character: actor.id }, { context: { action: "link-players" } });
+        }
+      }
       if (res.ok) notices.info(picked.length ? F("BUXA.Sheet.Linked", { names: names(picked), actor: actor.name }) : F("BUXA.Sheet.Unlinked", { actor: actor.name }));
     }
 

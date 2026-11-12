@@ -319,7 +319,7 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
 
   /** Right-click → Open bag on the scene: the GM checks it (and runs the key's rule), then the window opens. */
   async function openGround(scene, recordId, actor, at = null) {
-    const res = await bagAccess.open({ sceneId: scene.id, recordId, actorUuid: actor.uuid });
+    const res = await bagAccess.open({ sceneId: scene.id, recordId, actorUuid: actor?.uuid ?? null });
     if (!res.ok) { notices.warn(why(res.reason)); return null; }
     const known = Number.isFinite(entries()[groundKey(scene.id, recordId)]?.left);
     const app = instance(`bxf-bag-ground-${recordId}`) ?? new GroundBag(scene.id, recordId, !known && at ? { position: { left: Math.round(at.x), top: Math.round(at.y) } } : {});

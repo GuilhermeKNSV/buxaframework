@@ -264,20 +264,24 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
   /** Open a bag on the ground (GM-checked: reach, who may open, key). Its window opens beside it. */
   async function openGround(recordId, s) {
     const actor = myActor();
-    if (!actor) return notify("warn", L("BUXA.Loot.Why.select-token"));
+    // The GM needs no character to open a bag (owner 2026-11-12); a player uses their linked character.
+    if (!actor && !env.game.user.isGM) return notify("warn", L("BUXA.Loot.Why.select-token"));
     const at = s ? env.canvas.clientCoordinatesFromCanvas({ x: s.rec.x + s.rec.size * 1.2, y: s.rec.y - s.rec.size * 0.5 }) : null;
     return openBag(env.canvas.scene, recordId, actor, at);
   }
 
   // ---- Picking up --------------------------------------------------------------------------------
 
-  /** Who collects: the selected token's character, else the user's assigned character, else a character the GM linked them to. */
+  /**
+   * Whose character acts (owner 2026-11-12): a player always uses the character linked to them (Link players), then
+   * their Foundry character, then a selected token. The GM uses the selected token (or none).
+   */
   function myActor() {
+    const me = env.game.user;
     const controlled = env.canvas?.tokens?.controlled?.[0]?.actor;
-    if (controlled?.isOwner) return controlled;
-    if (env.game.user.character) return env.game.user.character;
-    const me = env.game.user.id;
-    return env.game.actors?.find((a) => a.isOwner && (a._source.flags?.[MODULE_ID]?.linkedUsers ?? []).includes(me)) ?? null;
+    if (me.isGM) return controlled?.isOwner ? controlled : null;
+    const linked = env.game.actors?.find((a) => a.isOwner && (a._source.flags?.[MODULE_ID]?.linkedUsers ?? []).includes(me.id));
+    return linked ?? me.character ?? (controlled?.isOwner ? controlled : null);
   }
 
 

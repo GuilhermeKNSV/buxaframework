@@ -26,7 +26,9 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
 
   async function ground(payload, senderId) {
     const scene = F.scene(payload.sceneId) ?? reject("no-scene");
-    const who = await requester(payload, senderId, scene);
+    // The GM may act without a character (opening, moving inside, dropping out); players always name theirs.
+    const gm = F.user(senderId);
+    const who = !payload.actorUuid && gm?.isGM ? { user: gm, actor: null, token: null } : await requester(payload, senderId, scene);
     const record = lootOf(scene).items[payload.recordId] ?? reject("gone");
     const rules = rulesOfData(record.data);
     if (!rules?.storage?.compartments?.length) reject("not-a-bag");
