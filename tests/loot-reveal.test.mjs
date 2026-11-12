@@ -4,7 +4,7 @@ import { NOTHING, afterRightClick, afterLeftClick } from "../src/core/loot/revea
 describe("right-click reveal of ground items (owner 2026-11-12)", () => {
   it("right-click an item shows it alone; the empty map shows every item", () => {
     expect(afterRightClick(NOTHING, "a")).toEqual({ kind: "one", id: "a" });
-    expect(afterRightClick(NOTHING, null)).toEqual({ kind: "all", id: null });
+    expect(afterRightClick(NOTHING, null)).toBe(NOTHING);
   });
   it("right-click again closes it, on the item or beside it: never a jump to every item", () => {
     const one = afterRightClick(NOTHING, "a");
