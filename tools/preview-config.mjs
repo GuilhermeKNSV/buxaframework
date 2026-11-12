@@ -64,7 +64,7 @@ const eqLayout = defaultEquipmentLayout();
 // Configure → Storage (M6-4): a belt with a long-named, L-shaped compartment selected.
 const belt = defaultCompartment("c1", "Potion loops along the left hip of the belt", 6, 3);
 belt.mask = belt.mask.filter(([x, y]) => !(y > 0 && x > 1));
-context.st = buildStorageView({ draft: { ...written, storage: { compartments: [belt, { ...defaultCompartment("c2", "Vials", 6, 1), mode: "simple" }] } }, selected: "c1", localize, format });
+context.st = buildStorageView({ draft: { ...written, storage: { compartments: [belt, { ...defaultCompartment("c2", "Vials", 6, 1), mode: "simple" }], opening: { who: "players", players: ["u1"], key: { uuid: "Item.k", name: "Rusty Iron Key", match: "item" }, then: "turn", turnInto: { uuid: "Item.b", name: "Bent Key" }, once: true } } }, selected: "c1", localize, format, users: [{ id: "u1", name: "Aria Vel" }, { id: "u2", name: "Borin Stonehand of the Deep Halls" }], itemChoices: [{ value: "Item.k", label: "Rusty Iron Key" }, { value: "Item.b", label: "Bent Key" }] });
 eqLayout.slots.push({ ...eqLayout.slots.find((x) => x.id === "ring-1"), id: "ring-3", label: "RING (HIDDEN)", hidden: true });
 context.eqc = buildEquipConfigView({ draft: { ...written, requirement: { level: 8 }, equip: { enabled: true, any: false, types: ["weapon", "offhand"] }, grants: { cells: 5, unlocks: ["ring-3"] }, equipArt: { sizes: { huge: { x: 0, y: 4, zoom: 1.2, rot: 0 }, long: { x: 0, y: 0, zoom: 1, rot: 5 } } } },
   layout: eqLayout, native: { type: "weapon" }, img, localize, format });

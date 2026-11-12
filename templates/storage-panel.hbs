@@ -34,4 +34,35 @@
     </div>
     {{/if}}
   </div>
+  {{#if st.open}}
+  <div class="bxf-card2 bxf-store__open">
+    <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.Open.Title"}}</div></div></div>
+    <div class="bxf-store__edit">
+      <div class="bxf-store__f is-top"><span class="bxf-store__k">{{localize "BUXA.Open.WhoLbl"}}</span><div class="bxf-store__col">
+        <div class="bxf-seg bxf-seg--sm bxf-store__wrap">{{#each st.open.who}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-op="who" data-value="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
+        <span class="bxf-config__desc">{{localize "BUXA.Open.WhoHint"}}</span></div></div>
+      {{#if st.open.choosing}}
+      <div class="bxf-store__f is-top"><span class="bxf-store__k">{{localize "BUXA.Open.Players"}}</span><div class="bxf-eqc__chips">{{#each st.open.players}}<button type="button" class="bxf-eqc__chip{{#if on}} is-on{{/if}}" data-op="player" data-value="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{else}}<span class="bxf-config__desc">{{localize "BUXA.Open.NoPlayers"}}</span>{{/each}}</div></div>
+      {{/if}}
+      <div class="bxf-store__f is-top"><span class="bxf-store__k">{{localize "BUXA.Open.Needs"}}</span><div class="bxf-store__col">
+        <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt{{#unless st.open.needsKey}} is-on{{/unless}}" data-op="needs" data-value="no">{{localize "BUXA.Open.No"}}</button><button type="button" class="bxf-seg__opt{{#if st.open.needsKey}} is-on{{/if}}" data-op="needs" data-value="yes">{{localize "BUXA.Open.Yes"}}</button></div>
+        {{#if st.open.needsKey}}
+        <div class="bxf-store__drop" data-op-drop="key">
+          <select class="bxf-select" data-op-item="key" aria-label="{{localize "BUXA.Open.Key"}}"><option value="">{{localize "BUXA.Open.PickKey"}}</option>{{#each st.open.keyItems}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          <span class="bxf-config__desc">{{localize "BUXA.Open.DropHint"}}</span>
+          <div class="bxf-seg bxf-seg--sm">{{#each st.open.match}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-op="match" data-value="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
+        </div>
+        {{/if}}</div></div>
+      {{#if st.open.needsKey}}
+      <div class="bxf-store__f is-top"><span class="bxf-store__k">{{localize "BUXA.Open.ThenLbl"}}</span><div class="bxf-store__col">
+        <div class="bxf-seg bxf-seg--sm bxf-store__wrap">{{#each st.open.then}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-op="then" data-value="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
+        {{#if st.open.turning}}<div class="bxf-store__drop" data-op-drop="turn"><select class="bxf-select" data-op-item="turn" aria-label="{{localize "BUXA.Open.TurnInto"}}"><option value="">{{localize "BUXA.Open.PickTurn"}}</option>{{#each st.open.turnItems}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>{{/if}}
+        <span class="bxf-config__desc">{{st.open.thenHint}}</span></div></div>
+      <div class="bxf-store__f is-top"><span class="bxf-store__k">{{localize "BUXA.Open.StaysOpen"}}</span><div class="bxf-store__col">
+        <div class="bxf-seg bxf-seg--sm">{{#each st.open.once}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-op="once" data-value="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
+        <span class="bxf-config__desc">{{localize "BUXA.Open.OnceHint"}}</span></div></div>
+      {{/if}}
+    </div>
+  </div>
+  {{/if}}
 </section>

@@ -32,7 +32,7 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
   async function spend(item, rules) {
     for (let attempt = 0; attempt < 2; attempt++) {
       const current = usageOf(item);
-      const check = canUse({ rules, usageFlag: current, owned: item.isOwner !== false, quantity: quantityOf(item) });
+      const check = canUse({ rules, usageFlag: current, owned: item.isOwner !== false, quantity: quantityOf(item), broken: item._source?.flags?.[MODULE_ID]?.broken === true });
       if (!check.ok) return check;
       if (!rules.uses) return { ok: true, before: current, after: null };
       const res = await gateway.updateFlag(item, "usage", (cur) => spendOne(rules, cur), { expectedRev: current?.rev ?? 0, context: { action: "item-use" } });

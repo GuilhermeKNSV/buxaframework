@@ -12,6 +12,7 @@
 import { isPlainObject } from "../deep.mjs";
 import { ROTATIONS, normalizeShape, footprint, isConnected, cellKey } from "../inventory/geometry.mjs";
 import { planMove, findSpot } from "../inventory/plans.mjs";
+import { validateOpening } from "./opening.mjs";
 
 export const STORAGE_LIMITS = Object.freeze({ compartments: 12, cells: 144, side: 12, label: 48 });
 export const STORAGE_MODES = Object.freeze(["follow", "simple", "complex"]);
@@ -30,6 +31,7 @@ export function validateStorage(storage, err, f = "storage") {
   if (storage === undefined || storage === null) return;
   if (!isPlainObject(storage) || !Array.isArray(storage.compartments)) return err(f, "a list of compartments");
   if (storage.compartments.length > STORAGE_LIMITS.compartments) err(`${f}.compartments`, `up to ${STORAGE_LIMITS.compartments}`);
+  validateOpening(storage.opening, err, `${f}.opening`);
   const ids = new Set();
   storage.compartments.forEach((c, i) => {
     const cf = `${f}.compartments.${i}`;

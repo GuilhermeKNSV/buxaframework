@@ -673,6 +673,30 @@
       
     </div>
   </div>
+  <div class="bxf-card2 bxf-store__open">
+    <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">Opening</div></div></div>
+    <div class="bxf-store__edit">
+      <div class="bxf-store__f is-top"><span class="bxf-store__k">Who can open</span><div class="bxf-store__col">
+        <div class="bxf-seg bxf-seg--sm bxf-store__wrap"><button type="button" class="bxf-seg__opt" data-op="who" data-value="reach" aria-pressed="false">Anyone in reach</button><button type="button" class="bxf-seg__opt" data-op="who" data-value="owner" aria-pressed="false">Its owner</button><button type="button" class="bxf-seg__opt is-on" data-op="who" data-value="players" aria-pressed="true">Chosen players</button><button type="button" class="bxf-seg__opt" data-op="who" data-value="gm" aria-pressed="false">GM only</button></div>
+        <span class="bxf-config__desc">For a bag that isn&#x27;t yours: on the ground or another character&#x27;s. Players must be within the loot pickup distance. The GM, and whoever carries it, can always open it.</span></div></div>
+      <div class="bxf-store__f is-top"><span class="bxf-store__k">Chosen players</span><div class="bxf-eqc__chips"><button type="button" class="bxf-eqc__chip is-on" data-op="player" data-value="u1" aria-pressed="true">Aria Vel</button><button type="button" class="bxf-eqc__chip" data-op="player" data-value="u2" aria-pressed="false">Borin Stonehand of the Deep Halls</button></div></div>
+      <div class="bxf-store__f is-top"><span class="bxf-store__k">Needs an item</span><div class="bxf-store__col">
+        <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-op="needs" data-value="no">No</button><button type="button" class="bxf-seg__opt is-on" data-op="needs" data-value="yes">Yes</button></div>
+        <div class="bxf-store__drop" data-op-drop="key">
+          <select class="bxf-select" data-op-item="key" aria-label="Key item"><option value="">Choose the key item…</option><option value="Item.k" selected>Rusty Iron Key</option><option value="Item.b" >Bent Key</option></select>
+          <span class="bxf-config__desc">or drop an item here from the Items directory.</span>
+          <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-op="match" data-value="item" aria-pressed="true">This item</button><button type="button" class="bxf-seg__opt" data-op="match" data-value="name" aria-pressed="false">Any item with this name</button></div>
+        </div>
+        </div></div>
+      <div class="bxf-store__f is-top"><span class="bxf-store__k">Then the key</span><div class="bxf-store__col">
+        <div class="bxf-seg bxf-seg--sm bxf-store__wrap"><button type="button" class="bxf-seg__opt" data-op="then" data-value="stays" aria-pressed="false">Stays</button><button type="button" class="bxf-seg__opt" data-op="then" data-value="charge" aria-pressed="false">Loses a charge</button><button type="button" class="bxf-seg__opt" data-op="then" data-value="break" aria-pressed="false">Breaks</button><button type="button" class="bxf-seg__opt is-on" data-op="then" data-value="turn" aria-pressed="true">Turns into…</button><button type="button" class="bxf-seg__opt" data-op="then" data-value="consume" aria-pressed="false">Is used up</button></div>
+        <div class="bxf-store__drop" data-op-drop="turn"><select class="bxf-select" data-op-item="turn" aria-label="Turns into"><option value="">Choose the item it turns into…</option><option value="Item.k" >Rusty Iron Key</option><option value="Item.b" selected>Bent Key</option></select></div>
+        <span class="bxf-config__desc">It is replaced by the item you pick (for example a Bent Key).</span></div></div>
+      <div class="bxf-store__f is-top"><span class="bxf-store__k">Stays open</span><div class="bxf-store__col">
+        <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-op="once" data-value="every" aria-pressed="false">Key every time</button><button type="button" class="bxf-seg__opt is-on" data-op="once" data-value="once" aria-pressed="true">Once unlocked</button></div>
+        <span class="bxf-config__desc">Once unlocked: the key is only needed the first time; after that it opens for everyone allowed above.</span></div></div>
+    </div>
+  </div>
 </section>
 
 

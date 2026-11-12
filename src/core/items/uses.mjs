@@ -20,8 +20,10 @@ export function chargeState(rules, usageFlag) {
  * Decides whether a use may happen (preflight, R20). Returns { ok:true } or { ok:false, reason }.
  * `owned`: the item belongs to an actor the user owns; `quantity`: stack size.
  */
-export function canUse({ rules, usageFlag, owned, quantity }) {
+export function canUse({ rules, usageFlag, owned, quantity, broken = false }) {
   if (!owned) return { ok: false, reason: "not-owned" };
+  // A broken item (board 27, Q3) does nothing until it is repaired.
+  if (broken) return { ok: false, reason: "broken" };
   if (!(quantity > 0)) return { ok: false, reason: "no-quantity" };
   if (chargeState(rules, usageFlag).exhausted) return { ok: false, reason: "exhausted" };
   return { ok: true };

@@ -1870,6 +1870,72 @@
         "empty": "A compartment needs at least one cell.",
         "split": "That would split the shape in two."
       }
+    },
+    "Open": {
+      "Title": "Opening",
+      "WhoLbl": "Who can open",
+      "WhoHint": "For a bag that isn't yours: on the ground or another character's. Players must be within the loot pickup distance. The GM, and whoever carries it, can always open it.",
+      "Who": {
+        "reach": "Anyone in reach",
+        "owner": "Its owner",
+        "players": "Chosen players",
+        "gm": "GM only"
+      },
+      "Players": "Chosen players",
+      "NoPlayers": "No players in this world yet.",
+      "Needs": "Needs an item",
+      "No": "No",
+      "Yes": "Yes",
+      "Key": "Key item",
+      "PickKey": "Choose the key item…",
+      "DropHint": "or drop an item here from the Items directory.",
+      "Match": {
+        "item": "This item",
+        "name": "Any item with this name"
+      },
+      "ThenLbl": "Then the key",
+      "Then": {
+        "stays": "Stays",
+        "charge": "Loses a charge",
+        "break": "Breaks",
+        "turn": "Turns into…",
+        "consume": "Is used up"
+      },
+      "ThenHint": {
+        "stays": "Nothing happens to it.",
+        "charge": "It needs a charge left, and spends one.",
+        "break": "It stays in the inventory, marked broken: it can't be used or open anything until the GM repairs it.",
+        "turn": "It is replaced by the item you pick (for example a Bent Key).",
+        "consume": "It is deleted (one of a stack)."
+      },
+      "TurnInto": "Turns into",
+      "PickTurn": "Choose the item it turns into…",
+      "StaysOpen": "Stays open",
+      "Every": "Key every time",
+      "Once": "Once unlocked",
+      "OnceHint": "Once unlocked: the key is only needed the first time; after that it opens for everyone allowed above.",
+      "Why": {
+        "gm-only": "Only the GM can open it.",
+        "not-owner": "Only its owner can open it.",
+        "not-chosen": "You are not allowed to open it.",
+        "too-far": "Too far away to open it.",
+        "no-key": "Locked. You need {key}.",
+        "key-broken": "Your {key} is broken.",
+        "key-empty": "Your {key} has no charges left.",
+        "not-a-bag": "That is not a bag.",
+        "gone": "It is no longer there.",
+        "select-token": "Select your token first.",
+        "busy": "Busy, try again.",
+        "write-failed": "It could not be changed."
+      },
+      "Opened": "{actor} opened {bag} with {key}.",
+      "Locked": "Locked",
+      "Repair": "Repair",
+      "RepairDetail": "It works again.",
+      "Broken": "Broken",
+      "OpenBag": "Open bag",
+      "Pickup": "Pick up",
+      "OnGround": "on the ground"
     }
   }
 }
