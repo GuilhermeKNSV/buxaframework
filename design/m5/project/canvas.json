@@ -128,6 +128,13 @@
       "w": 1280,
       "h": 900,
       "title": "17 \u00b7 Ground item name tag (pick A, B or C)"
+    },
+    "LootBanner.dc.html": {
+      "x": 1360,
+      "y": 11110,
+      "w": 1240,
+      "h": 820,
+      "title": "18 \u00b7 Ground item banner: one personality per rarity"
     }
   },
   "order": [
@@ -147,7 +154,8 @@
     "EffectChips.dc.html",
     "EffectCards.dc.html",
     "EffectSheet.dc.html",
-    "LootTag.dc.html"
+    "LootTag.dc.html",
+    "LootBanner.dc.html"
   ],
   "notes": {
     "title": {
