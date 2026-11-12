@@ -25,3 +25,4 @@ Every UI milestone starts with a Claude Design pass + owner approval. Each ends 
 - **Order change (owner 2026-11-12):** M11 split. M11a (Items/Actors/Scenes directories, Effects inside the Items directory, Buxa settings window, safe mode) comes right after M5; M6 storage follows. M11b (sidebar button editor, document/batch editor, presets, actor ghost, source navigation) stays at the end. Plan: docs/M11A_PLAN.md.
 - **M5 closed 2026-11-12** (owner), tag m5-equipment-effects.
 - **M6 closed 2026-11-12** (owner), tag m6-storage: bags with painted compartments, bag windows, opening rules and keys, Broken, every drag pair (docs/DRAG_MATRIX.md). Next: M7 NPC sheets.
+- **M7 closed 2026-11-12** (owner), tag m7-npc: NPC sheets (Quick/Visual), GM overrides, level edit, guard. Next: M8 hotbar + token HUD.
