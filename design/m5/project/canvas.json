@@ -198,6 +198,13 @@
       "w": 1320,
       "h": 820,
       "title": "27 \u00b7 M6 Who can open a bag (Q3, Q4)"
+    },
+    "BagLook.dc.html": {
+      "x": 5360,
+      "y": 15100,
+      "w": 1240,
+      "h": 720,
+      "title": "28 \u00b7 M6 A cleaner bag (taste: A, B or C)"
     }
   },
   "order": [
@@ -227,7 +234,8 @@
     "BagsInventory.dc.html",
     "ConfigStorage.dc.html",
     "BagWindow.dc.html",
-    "BagOpening.dc.html"
+    "BagOpening.dc.html",
+    "BagLook.dc.html"
   ],
   "notes": {
     "title": {
