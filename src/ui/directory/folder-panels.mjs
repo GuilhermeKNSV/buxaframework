@@ -3,6 +3,8 @@ import { buildPanelView } from "./directory-context.mjs";
 import { onEscape } from "../base/escape-stack.mjs";
 
 const W = 260;
+/** Every directory's panels: only one directory may show panels at a time (owner 2026-11-12). */
+const ALL = new Set();
 const GAP = 6;
 
 /**
@@ -34,7 +36,7 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
     const s = state();
     menus.forEach((m) => m.close?.());
     menus = [];
-    if (!s.openFolders.length) { host.replaceChildren(); return; }
+    if (!s.openFolders.length || directory.active === false) { host.replaceChildren(); return; }
     const { folders, docs } = data();
     const o = { type: directory.documentName, localize: L, format: F, canCreate: directory._canCreateEntry() };
     const html = [];
@@ -54,13 +56,21 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
 
   /** Open a folder at a depth (0 = from the sidebar); opening it again closes it and everything beyond it. */
   function toggle(folderId, depth) {
+    // Opening panels in one directory closes the others' (Items, Actors, Scenes would otherwise stack in one place).
+    for (const other of ALL) if (other !== api) other.closeAll(true);
     const s = state();
     const at = s.openFolders.indexOf(folderId);
     if (at >= 0) s.openFolders = s.openFolders.slice(0, at);
     else s.openFolders = [...s.openFolders.slice(0, depth), folderId];
     draw();
   }
-  function closeAll() { state().openFolders = []; host.replaceChildren(); }
+  /** quiet: also redraw the owner's list so its open-folder marks go away. */
+  function closeAll(redraw = false) {
+    if (!state().openFolders.length) return;
+    state().openFolders = [];
+    host.replaceChildren();
+    if (redraw) directory.render({ parts: ["directory"] });
+  }
 
   // Clicks: folders open the next panel, entries open their sheet, header buttons create or close.
   host.addEventListener("click", (e) => {
@@ -136,5 +146,13 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
   // The directory is a long-lived sidebar tab; its panels go with it.
   directory.bxfScope?.add?.(() => { host.remove(); offEscape(); env.removeEventListener?.("resize", place); });
 
-  return { toggle, closeAll, refresh: draw };
+  // Switching or collapsing the sidebar closes panels of a directory that is no longer shown.
+  const onTab = (app) => { if (app !== directory) closeAll(true); };
+  const onCollapse = (_s, collapsed) => { if (collapsed) closeAll(true); };
+  const hTab = env.Hooks?.on?.("changeSidebarTab", onTab);
+  const hCol = env.Hooks?.on?.("collapseSidebar", onCollapse);
+  directory.bxfScope?.add?.(() => { env.Hooks?.off?.("changeSidebarTab", hTab); env.Hooks?.off?.("collapseSidebar", hCol); });
+  const api = { toggle, closeAll, refresh: draw };
+  ALL.add(api);
+  return api;
 }
