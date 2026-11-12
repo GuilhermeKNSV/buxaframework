@@ -1,7 +1,7 @@
 import { MODULE_ID } from "../data/module.mjs";
 import { readItemRules } from "../core/items/rules.mjs";
 import { readPlacements } from "../core/inventory/board.mjs";
-import { compartmentsOf } from "../core/storage/storage.mjs";
+import { compartmentsOf, readBags, modeOf, compartmentBoard, planIntoCompartment, planFirstFit, contentsOf, canHold } from "../core/storage/storage.mjs";
 import { planMove, planMerge, planReceive, planSplit, planJoin, planAutoPack, findSpot } from "../core/inventory/plans.mjs";
 import { runTransaction } from "./transactions.mjs";
 import { equipModelOf } from "../core/equipment/item-rules.mjs";
@@ -101,7 +101,12 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   async function move(actor, itemId, target) {
     const item = find(actor, itemId);
     if (!item) return { ok: false, reason: "missing" };
-    const res = await writePlacements(actor, (b, p) => planMove(b, p, { ...item, shape: b.placed.find((x) => x.id === itemId)?.shape ?? item.shape ?? [[0, 0]] }, target), "inventory-move");
+    const res = await writePlacements(actor, (b, p) => {
+      const r = planMove(b, p, { ...item, shape: b.placed.find((x) => x.id === itemId)?.shape ?? item.shape ?? [[0, 0]] }, target);
+      // Out of its bag, onto the grid (M6): one place at a time.
+      if (r.ok && r.placements.bags?.[itemId]) { r.placements.bags = { ...r.placements.bags }; delete r.placements.bags[itemId]; }
+      return r;
+    }, "inventory-move");
     if (res.ok) await join(actor, itemId);
     return res;
   }
@@ -157,8 +162,12 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     const clean = { ...data };
     delete clean._id;
     clean.system = { ...(clean.system ?? {}), equipped: false };
+    // A bag arrives with its contents (R15, R17): created after it, back in the same compartments and cells.
+    const packed = clean.flags?.[MODULE_ID]?.bagContents;
+    if (packed) { clean.flags = { ...clean.flags, [MODULE_ID]: { ...clean.flags[MODULE_ID] } }; delete clean.flags[MODULE_ID].bagContents; }
     const [created] = await docs.create(actor, [clean]);
     if (!created) return { ok: false, reason: "create-failed" };
+    if (Array.isArray(packed) && packed.length) await unpack(actor, created.id, packed);
     const res = await writePlacements(actor, (b, p) => planReceive(b, p, find(actor, created.id), { prefer, rot }), "inventory-receive");
     await join(actor, created.id);
     return { ok: true, id: created.id, overflow: res.overflow === true };
@@ -171,10 +180,40 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     if (!(Number.isInteger(quantity) && quantity >= 1 && quantity <= item.quantity)) return { ok: false, reason: "bad-amount" };
     const data = docOf(actor, itemId).toObject();
     data.system = { ...data.system, quantity, equipped: false };
+    // A bag never leaves without what is in it (R17): the contents travel inside the bag's data, in place.
+    const bags = readBags(readPlacements(flagOf(actor)).bags);
+    const inside = item.storage ? contentsOf(bags, itemId).filter((id) => actor.items.get(id)) : [];
+    if (inside.length) {
+      data.flags = { ...(data.flags ?? {}), [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), bagContents: inside.map((id) => ({ id, place: { ...bags[id], bag: bags[id].bag === itemId ? "__outer__" : bags[id].bag }, data: docOf(actor, id).toObject() })) } };
+      const contents = inside.map((id) => docOf(actor, id).toObject());
+      await docs.remove(actor, inside);
+      const restoreContents = () => docs.create(actor, contents);
+      if (quantity < item.quantity) await setQty(actor, itemId, item.quantity - quantity);
+      else await docs.remove(actor, [itemId]);
+      events?.emit?.("inventory:changed", { actor, action: "inventory-take" });
+      return { ok: true, data, restore: async () => { await docs.create(actor, [{ ...data, system: { ...data.system, quantity: item.quantity } }]); await restoreContents(); } };
+    }
     if (quantity < item.quantity) await setQty(actor, itemId, item.quantity - quantity);
     else await docs.remove(actor, [itemId]);
     events?.emit?.("inventory:changed", { actor, action: "inventory-take" });
     return { ok: true, data, restore: () => (quantity < item.quantity ? setQty(actor, itemId, item.quantity) : docs.create(actor, [{ ...data, system: { ...data.system, quantity: item.quantity } }])) };
+  }
+
+  /** Recreate a bag's contents on this actor and put each back where it was (new ids, same places). */
+  async function unpack(actor, bagId, packed) {
+    const datas = packed.map((c) => { const d = { ...c.data }; delete d._id; d.system = { ...(d.system ?? {}), equipped: false }; return d; });
+    const made = await docs.create(actor, datas);
+    const idMap = new Map(packed.map((c, i) => [c.id, made[i]?.id]));
+    await writePlacements(actor, (_b, p) => {
+      const bags = { ...(p.bags ?? {}) };
+      for (const c of packed) {
+        const newId = idMap.get(c.id);
+        const parent = c.place?.bag === "__outer__" ? bagId : idMap.get(c.place?.bag);
+        // Anything that cannot be put back where it was lands on the grid (never lost).
+        if (newId && parent) bags[newId] = { ...c.place, bag: parent };
+      }
+      return { ok: true, placements: { ...p, bags } };
+    }, "bag-unpack");
   }
 
   /** Auto-pack in sort order (R17, R18): only when asked. */
@@ -185,9 +224,43 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     }, "inventory-sort");
   }
 
+  // ---- Bags (M6; storage R12–R24) --------------------------------------------------------------------------
+
+  /** The boards of a bag's compartments (each shaped like the inventory board). */
+  function bagBoards(actor, bagId) {
+    const bag = find(actor, bagId);
+    if (!bag?.storage) return [];
+    const bags = readBags(readPlacements(flagOf(actor)).bags);
+    const items = itemsOf(actor);
+    return bag.compartments.map((comp) => compartmentBoard(comp, modeOf(comp, getConfig().mode), items.filter((i) => bags[i.id]?.bag === bagId && bags[i.id]?.comp === comp.id), bags));
+  }
+
+  /** Every bag on the actor and what is in it (sheet). */
+  function bagsOf(actor) {
+    return itemsOf(actor).filter((i) => i.storage).map((bag) => ({ bag, boards: bagBoards(actor, bag.id) }));
+  }
+
+  /** Put an item in a compartment at a target ({ x, y, rot } or { slot }), or the first one it fits (R23, R24). */
+  async function moveToBag(actor, itemId, bagId, compId = null, target = null) {
+    const item = find(actor, itemId);
+    const bag = find(actor, bagId);
+    if (!item || !bag?.storage) return { ok: false, reason: "missing" };
+    return writePlacements(actor, (_b, p) => {
+      const bags = readBags(p.bags);
+      if (!canHold(bags, bagId, itemId)) return { ok: false, reason: "bag-cycle" };
+      const boards = bagBoards(actor, bagId);
+      const r = compId && target ? planIntoCompartment(boards.find((b) => b.comp.id === compId) ?? boards[0], bags, item, target, bagId) : planFirstFit(boards, bags, item, bagId);
+      if (!r.ok) return r;
+      // In a bag means off the grid and out of any slot.
+      const out = { ...p, bags: r.bags, cells: { ...p.cells }, slots: { ...p.slots }, equip: { ...(p.equip ?? {}) } };
+      for (const id of [itemId, r.swapped].filter(Boolean)) { delete out.cells[id]; delete out.slots[id]; delete out.equip[id]; }
+      return { ok: true, placements: out };
+    }, "bag-move");
+  }
+
   /** Where an item of this size would land near a cell (sheet preview while dragging in). */
   const previewSpot = (actor, model, prefer) => findSpot(board(actor), model, { prefer, rot: 0 });
 
   if (!logger) throw new Error("inventory service needs a logger");
-  return { board, equipment, context, flagOf, revOf, itemsOf, modelOf, move, merge, split, receive, takeOut, autoPack, previewSpot };
+  return { board, equipment, context, flagOf, revOf, itemsOf, modelOf, move, merge, split, receive, takeOut, autoPack, previewSpot, bagBoards, bagsOf, moveToBag };
 }

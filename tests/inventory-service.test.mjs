@@ -80,3 +80,52 @@ describe("inventory service", () => {
     expect(inv.board(actor).placed.map((p) => [p.name, p.x])).toEqual([["Bow", 1], ["Axe", 0]]);
   });
 });
+
+import { defaultCompartment } from "../src/core/storage/storage.mjs";
+describe("bags on actors (M6; storage R15–R24)", () => {
+  const bagFlags = (comps) => ({ [M]: { item: { ...defaultItemRules(), schemaVersion: ITEM_RULES_VERSION, storage: { compartments: comps } } } });
+  it("an item goes into a compartment, leaves the grid, and comes back out to the grid", async () => {
+    const { actor, inv, addItem } = setup();
+    const pack = addItem("Pack", { flags: bagFlags([defaultCompartment("m", "Main", 2, 2)]) });
+    const potion = addItem("Potion");
+    await inv.move(actor, potion.id, { x: 2, y: 0, rot: 0 });
+    expect((await inv.moveToBag(actor, potion.id, pack.id)).ok).toBe(true);
+    expect(inv.board(actor).placed.map((p) => p.id)).not.toContain(potion.id);
+    expect(inv.bagBoards(actor, pack.id)[0].placed.map((p) => p.id)).toEqual([potion.id]);
+    expect((await inv.move(actor, potion.id, { x: 3, y: 2, rot: 0 })).ok).toBe(true);
+    expect(inv.bagBoards(actor, pack.id)[0].placed).toEqual([]);
+    expect(inv.board(actor).placed.map((p) => p.id)).toContain(potion.id);
+  });
+  it("a bag never goes into itself or into a bag inside it", async () => {
+    const { actor, inv, addItem } = setup();
+    const pack = addItem("Pack", { flags: bagFlags([defaultCompartment("m", "Main", 3, 3)]) });
+    const pouch = addItem("Pouch", { flags: bagFlags([defaultCompartment("m", "Main", 1, 1)]) });
+    expect(await inv.moveToBag(actor, pack.id, pack.id)).toMatchObject({ ok: false, reason: "bag-cycle" });
+    expect((await inv.moveToBag(actor, pouch.id, pack.id)).ok).toBe(true);
+    expect(await inv.moveToBag(actor, pack.id, pouch.id)).toMatchObject({ ok: false, reason: "bag-cycle" });
+  });
+  it("a bag leaves with everything inside, in place, and arrives on another actor the same way (R15, R17)", async () => {
+    const from = setup();
+    const pack = from.addItem("Pack", { flags: bagFlags([defaultCompartment("m", "Main", 3, 2)]) });
+    const pouch = from.addItem("Pouch", { flags: bagFlags([defaultCompartment("p", "Coins", 2, 1)]) });
+    const coin = from.addItem("Coin");
+    await from.inv.moveToBag(from.actor, pouch.id, pack.id, "m", { x: 2, y: 1, rot: 0 });
+    await from.inv.moveToBag(from.actor, coin.id, pouch.id, "p", { x: 1, y: 0, rot: 0 });
+    const out = await from.inv.takeOut(from.actor, pack.id, 1);
+    expect(out.ok).toBe(true);
+    expect(from.map.size).toBe(0);
+    expect(out.data.flags[M].bagContents).toHaveLength(2);
+    const to = setup();
+    const got = await to.inv.receive(to.actor, out.data);
+    expect(got.ok).toBe(true);
+    expect(to.map.size).toBe(3);
+    const newPack = got.id;
+    const outer = to.inv.bagBoards(to.actor, newPack)[0].placed;
+    expect(outer).toHaveLength(1);
+    expect(outer[0]).toMatchObject({ name: "Pouch", x: 2, y: 1 });
+    const inner = to.inv.bagBoards(to.actor, outer[0].id)[0].placed;
+    expect(inner[0]).toMatchObject({ name: "Coin", x: 1, y: 0 });
+    // The bag's own data no longer carries the packed copy once unpacked.
+    expect(to.actor.items.get(newPack)._source.flags[M].bagContents).toBeUndefined();
+  });
+});
