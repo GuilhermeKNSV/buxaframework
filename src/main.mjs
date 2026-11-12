@@ -27,6 +27,7 @@ import { createLootCanvas } from "./integrations/loot-canvas.mjs";
 import { createProgressionSettingsClass } from "./ui/apps/progression-settings.mjs";
 import { createItemDisplaySettingsClass } from "./ui/apps/item-display-settings.mjs";
 import { createBuxaSettingsClass } from "./ui/apps/buxa-settings.mjs";
+import { createNewDocumentClass } from "./ui/apps/new-document.mjs";
 import { SETTING_DEFINITIONS } from "./data/settings.mjs";
 import { createImageLibraryClass } from "./ui/apps/image-library.mjs";
 import { createEquipment } from "./services/equipment.mjs";
@@ -309,7 +310,12 @@ Hooks.once("init", () => {
   // A button at the top of the Items sidebar opens the list (GM only). Hook: render<Class> for each class in the chain.
   // M11a: Buxa's Items directory (Effects inside it) replaces Foundry's Items tab; safe mode keeps Foundry's.
   if (game.settings.get(MODULE_ID, "buxaDirectories") !== false) {
-    CONFIG.ui.items = createItemDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, effects, openEffectEditor: (item) => effectWindows.openEditor(item) });
+    // Board 23: one small window for a new item or effect (picture, name, rarity, what it is or a ready setup).
+    const NewDocument = createNewDocumentClass(foundry.applications, BuxaAppMixin, {
+      env: globalThis, effects, openConfig: (item) => ItemConfig.open(item), openEffectEditor: (item) => effectWindows.openEditor(item),
+      resourceLabel: (id) => (runtime.registry.get("progression").resources ?? []).find((r) => r.id === id)?.label ?? id, healthResource: () => "hp"
+    });
+    CONFIG.ui.items = createItemDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, effects, openEffectEditor: (item) => effectWindows.openEditor(item), openNew: (o) => NewDocument.open(o) });
     // Board 22: Actors and Scenes get the same directory.
     CONFIG.ui.actors = createActorDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway });
     CONFIG.ui.scenes = createSceneDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway });

@@ -10,7 +10,7 @@ export { ensureMainFolder } from "./directory-class.mjs";
  * The Buxa Items directory (M11a; design m5/ItemsDirectory, owner pick A): Items and Effects, cards with rarity.
  * deps: { env, gateway, effects: { create(name, { folder }) }, openEffectEditor(item) }
  */
-export function createItemDirectoryClass(applications, { env, gateway, effects = null, openEffectEditor = () => {} }) {
+export function createItemDirectoryClass(applications, { env, gateway, effects = null, openEffectEditor = () => {}, openNew = null }) {
   return createDirectoryClass(applications, {
     env, gateway, type: "Item", key: "items",
     Base: (apps) => apps.sidebar.tabs.ItemDirectory,
@@ -29,6 +29,8 @@ export function createItemDirectoryClass(applications, { env, gateway, effects =
       };
     },
     create: (segment, folderId) => {
+      // Board 23: Buxa's own New item / New effect window.
+      if (openNew) return openNew({ mode: segment === "effects" ? "effect" : "item", folder: folderId });
       if (segment !== "effects" || !effects) return null;
       return effects.create(env.game.i18n.localize("BUXA.Fx.NewName"), { folder: folderId }).then((item) => { if (item) openEffectEditor(item); return item; });
     }

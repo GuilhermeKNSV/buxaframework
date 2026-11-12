@@ -21,12 +21,14 @@ export function createEffects({ moduleId, gateway, docs, logger }) {
     });
   }
 
-  async function create(name, { folder: into = undefined } = {}) {
+  /** o: { folder, img, rarity, effect } — a starting setup from the New effect window (board 23), else the defaults. */
+  async function create(name, { folder: into = undefined, img = null, rarity = null, effect = null } = {}) {
     const folder = into !== undefined ? into : await docs.folder(EFFECT_FOLDER);
-    const rules = { ...defaultItemRules(), kind: "effect", effect: defaultEffect(), schemaVersion: ITEM_RULES_VERSION };
+    const rules = { ...defaultItemRules(), kind: "effect", effect: effect ?? defaultEffect(), schemaVersion: ITEM_RULES_VERSION };
+    if (rarity) rules.rarity = rarity;
     const problems = validateItemRules(rules);
-    if (problems.length) { logger.error("default effect is invalid", problems); return null; }
-    return docs.create({ name, type: EFFECT_ITEM_TYPE, img: EFFECT_IMG, folder, flags: { [moduleId]: { item: rules } } });
+    if (problems.length) { logger.error("new effect is invalid", problems); return null; }
+    return docs.create({ name, type: EFFECT_ITEM_TYPE, img: img || EFFECT_IMG, folder, flags: { [moduleId]: { item: rules } } });
   }
 
   /** Saves the editor draft: rules through the gateway (validated first), then name / picture. */

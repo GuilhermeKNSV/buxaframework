@@ -51,6 +51,7 @@ zero-width boxes). This check exists so those never reach the owner again.
 - Ground item name banners (12 rarities, three zoom levels): `node tools/preview-loot-banner.mjs`
 - Items, Actors, Scenes directories and folder panels: `node tools/preview-directory.mjs`
 - Buxa settings window: `node tools/preview-settings-window.mjs`
+- New item / New effect window: `node tools/preview-new-document.mjs`
 - Then: `npm test` and `npm run check`
 
 ## New UI surface?

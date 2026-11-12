@@ -1767,6 +1767,49 @@
           "Button": "Show the effects"
         }
       }
+    },
+    "New": {
+      "ItemTitle": "New item",
+      "EffectTitle": "New effect",
+      "Picture": "Choose a picture",
+      "Name": "Name",
+      "Rarity": "Rarity",
+      "RarityIs": "Rarity · {rarity}",
+      "ItemPlaceholder": "Name the item",
+      "EffectPlaceholder": "Name the effect",
+      "WhatIsIt": "What is it?",
+      "Kind": "Kind",
+      "Plain": "Item",
+      "Magic": "Magic",
+      "MagicHint": " · gets the Magic badge",
+      "Kinds": {
+        "weapon": "Weapon",
+        "gear": "Armor & gear",
+        "consumable": "Consumable",
+        "tool": "Tool",
+        "loot": "Loot",
+        "container": "Container",
+        "feature": "Spell / feature"
+      },
+      "Say": "Starts as: {rarity} {kind}. Dice, charges, effects, shape and look are in Configure, which opens right after.",
+      "StartFrom": "Start from",
+      "Start": {
+        "dot": "Damage over time",
+        "hot": "Healing over time",
+        "boost": "Stat boost",
+        "condition": "Condition",
+        "once": "One-time hit or heal",
+        "empty": "Empty",
+        "conditionSay": "A mark that lasts until removed · permanent",
+        "emptySay": "Nothing set up; build it in the editor"
+      },
+      "In": "In: {folder}",
+      "NoFolder": "Not in a folder",
+      "Create": "Create",
+      "CreateConfigure": "Create and configure",
+      "CreateEdit": "Create and edit",
+      "NeedName": "Give it a name first.",
+      "Failed": "It could not be created."
     }
   }
 }

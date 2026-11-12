@@ -1,0 +1,133 @@
+import { TEMPLATE_ROOT } from "../../data/module.mjs";
+import { notices } from "../base/notices.mjs";
+import { pickImage } from "../base/image-pick.mjs";
+import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
+import { ITEM_KINDS, EFFECT_STARTS, effectStart, newItemData } from "../../core/creation/new-document.mjs";
+import { effectDoes } from "../../core/effects/template.mjs";
+
+/** The tile line for a starting setup: what it does, in the effect editor's words. */
+export function startParts(id, { L, F, resource, attribute, field }) {
+  const e = effectStart(id);
+  if (id === "condition") return [{ text: L("BUXA.New.Start.conditionSay") }];
+  if (id === "empty") return [{ text: L("BUXA.New.Start.emptySay") }];
+  const d = effectDoes(e, { L, F, resource, attribute, field });
+  const t = d.triggers[0];
+  const parts = t ? [...t.payloads[0], { text: ` ${L(`BUXA.Item.Fx.When.${t.trigger}`)}` }] : [...(d.modifiers[0] ?? [])];
+  if (e.mode === "timed" && id !== "once") parts.push({ text: ` · ${F("BUXA.Fx.Turns", { n: e.turns })}` });
+  if (e.mode === "passive") parts.push({ text: ` · ${L("BUXA.Fx.Mode.passive").toLowerCase()}` });
+  return parts;
+}
+
+/**
+ * New item / New effect (owner 2026-11-12; design m5/NewItemEffect, board 23). One small window that sets what you
+ * always set next: picture, name, rarity, what it is (items) or a ready setup (effects), and where it lands.
+ * deps: { env, effects: { create }, openConfig(item), openEffectEditor(item), resourceLabel(id), healthResource() }
+ */
+export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, openConfig, openEffectEditor, resourceLabel = (id) => id, healthResource = () => "hp" }) {
+  const { ApplicationV2, HandlebarsApplicationMixin } = api;
+  const L = (k) => env.game.i18n.localize(k);
+  const F = (k, d) => env.game.i18n.format(k, d);
+  const firstAttr = () => Object.keys(env.CONFIG.DND5E?.abilities ?? { str: 1 })[0] ?? "str";
+  const attrLabel = (key) => { const a = env.CONFIG.DND5E?.abilities?.[key]; return a ? L(a.label ?? key) : key; };
+
+  class NewDocument extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {
+    static DEFAULT_OPTIONS = {
+      classes: ["bxf", "bxf-new-window"],
+      tag: "div",
+      window: { resizable: false },
+      position: { width: 560, height: "auto" },
+      actions: {
+        bxfNewPic: NewDocument.#pic, bxfNewRarity: NewDocument.#rarity, bxfNewKind: NewDocument.#kind, bxfNewMagic: NewDocument.#magic,
+        bxfNewStart: NewDocument.#start, bxfNewNature: NewDocument.#nature, bxfNewCreate: NewDocument.#create
+      }
+    };
+    static PARTS = { body: { template: `${TEMPLATE_ROOT}/new-document.hbs` } };
+
+    constructor(options) {
+      super(options);
+      const fx = options.mode === "effect";
+      this.d = { mode: fx ? "effect" : "item", folder: options.folder ?? null, name: "", img: "", rarity: fx ? "rare" : "common", kind: "weapon", magic: false, start: "dot", nature: "harmful" };
+    }
+    get title() { return L(this.d.mode === "effect" ? "BUXA.New.EffectTitle" : "BUXA.New.ItemTitle"); }
+
+    async _prepareContext() {
+      const d = this.d;
+      const fx = d.mode === "effect";
+      const kind = ITEM_KINDS.find((k) => k.id === d.kind);
+      const rarityName = L(`BUXA.Rarity.${d.rarity}`);
+      const folder = d.folder ? env.game.folders.get(d.folder)?.name : null;
+      const o = { L, F, resource: resourceLabel, attribute: attrLabel, field: (f) => L(`BUXA.Fx.Field.${f}`) };
+      return { n: {
+        item: !fx, color: rarityColorVar(d.rarity), nameColor: `var(--bxf-rarity-${d.rarity}-name)`,
+        img: d.img || (fx ? "icons/svg/aura.svg" : env.CONFIG.Item.documentClass.DEFAULT_ICON ?? "icons/svg/item-bag.svg"),
+        name: d.name, placeholder: L(fx ? "BUXA.New.EffectPlaceholder" : "BUXA.New.ItemPlaceholder"),
+        rarityText: F("BUXA.New.RarityIs", { rarity: rarityName }),
+        rarities: RARITIES.map((id) => ({ id, label: L(`BUXA.Rarity.${id}`), color: `var(--bxf-rarity-${id === "secret" ? "secret-edge" : id})`, on: id === d.rarity })),
+        kinds: ITEM_KINDS.map((k) => ({ id: k.id, icon: k.icon, label: L(`BUXA.New.Kinds.${k.id}`), on: k.id === d.kind })),
+        magic: d.magic,
+        say: F("BUXA.New.Say", { rarity: rarityName, kind: L(`BUXA.New.Kinds.${kind.id}`) }),
+        starts: EFFECT_STARTS.map((id) => ({ id, label: L(`BUXA.New.Start.${id}`), parts: startParts(id, o), on: id === d.start })),
+        natures: ["helpful", "harmful"].map((id) => ({ id, label: L(`BUXA.Fx.NatureIs.${id}`), on: id === d.nature })),
+        where: folder ? F("BUXA.New.In", { folder }) : L("BUXA.New.NoFolder"),
+        primary: L(fx ? "BUXA.New.CreateEdit" : "BUXA.New.CreateConfigure")
+      } };
+    }
+
+    async _onFirstRender(context, options) {
+      await super._onFirstRender(context, options);
+      // Typing keeps the window as is (no redraw); Enter creates and opens, like the main button.
+      this.bxfScope.listen(this.element, "input", (e) => { if (e.target.name === "name") this.d.name = e.target.value; });
+      this.bxfScope.listen(this.element, "submit", (e) => { e.preventDefault(); this.#make(true); });
+    }
+
+    #redraw() {
+      const input = this.element?.querySelector("input[name=name]");
+      if (input) this.d.name = input.value;
+      return this.render();
+    }
+
+    static async #pic() {
+      const path = await pickImage({ current: this.d.img });
+      if (path) { this.d.img = path; this.#redraw(); }
+    }
+    static #rarity(_e, el) { this.d.rarity = el.dataset.value; this.#redraw(); }
+    static #kind(_e, el) { this.d.kind = el.dataset.value; this.#redraw(); }
+    static #magic(_e, el) { this.d.magic = el.dataset.value === "1"; this.#redraw(); }
+    static #start(_e, el) {
+      this.d.start = el.dataset.value;
+      // A setup brings its own nature; the user can still change it.
+      const n = effectStart(this.d.start).nature;
+      if (n) this.d.nature = n;
+      this.#redraw();
+    }
+    static #nature(_e, el) { this.d.nature = el.dataset.value; this.#redraw(); }
+    static #create(e, el) { e.preventDefault(); return this.#make(el.dataset.open === "1"); }
+
+    async #make(open) {
+      const input = this.element?.querySelector("input[name=name]");
+      if (input) this.d.name = input.value;
+      const d = this.d;
+      if (!d.name.trim()) { notices.warn(L("BUXA.New.NeedName")); input?.focus(); return null; }
+      let doc;
+      if (d.mode === "effect") {
+        const effect = { ...effectStart(d.start, { resource: healthResource(), attribute: firstAttr() }), nature: d.nature };
+        doc = await effects.create(d.name.trim(), { folder: d.folder, img: d.img || null, rarity: d.rarity, effect });
+        if (doc && open) openEffectEditor(doc);
+      } else {
+        const r = newItemData({ ...d });
+        if (!r.ok) { notices.warn(L("BUXA.New.Failed")); return null; }
+        doc = await env.CONFIG.Item.documentClass.create(r.data);
+        if (doc && open) openConfig(doc);
+      }
+      if (!doc) { notices.warn(L("BUXA.New.Failed")); return null; }
+      await this.close();
+      return doc;
+    }
+
+    /** Open the window. o: { mode: "item" | "effect", folder } */
+    static open(o = {}) {
+      return new NewDocument(o).render({ force: true });
+    }
+  }
+  return NewDocument;
+}

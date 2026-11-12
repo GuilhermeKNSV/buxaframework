@@ -1,0 +1,32 @@
+{{!-- New item / New effect (owner 2026-11-12; design m5/NewItemEffect). Context `n` (ui/apps/new-document). --}}
+<form class="bxf-new" style="--c: {{n.color}}; --n: {{n.nameColor}}" autocomplete="off">
+  <div class="bxf-new__body">
+    <div class="bxf-new__top">
+      <span class="bxf-new__picwrap"><button type="button" class="bxf-new__pic" data-action="bxfNewPic" aria-label="{{localize "BUXA.New.Picture"}}"><img src="{{n.img}}" alt=""></button><span class="bxf-new__picedit" aria-hidden="true"><i class="fa-solid fa-pen" inert></i></span></span>
+      <div class="bxf-new__fields">
+        <label class="bxf-new__lbl" for="bxf-new-name">{{localize "BUXA.New.Name"}}</label>
+        <input id="bxf-new-name" class="bxf-new__name" type="text" name="name" value="{{n.name}}" maxlength="120" placeholder="{{n.placeholder}}" autofocus>
+        <span class="bxf-new__lbl">{{n.rarityText}}</span>
+        <div class="bxf-new__rar" role="radiogroup" aria-label="{{localize "BUXA.New.Rarity"}}">{{#each n.rarities}}<button type="button" class="bxf-new__sw{{#if on}} is-on{{/if}}" style="--s: {{color}}" data-action="bxfNewRarity" data-value="{{id}}" role="radio" aria-checked="{{on}}" aria-label="{{label}}"></button>{{/each}}</div>
+      </div>
+    </div>
+    {{#if n.item}}
+    <div><span class="bxf-new__lbl">{{localize "BUXA.New.WhatIsIt"}}</span>
+      <div class="bxf-new__chips">{{#each n.kinds}}<button type="button" class="bxf-new__chip{{#if on}} is-on{{/if}}" data-action="bxfNewKind" data-value="{{id}}" aria-pressed="{{on}}"><i class="fa-solid {{icon}}" inert></i>{{label}}</button>{{/each}}</div></div>
+    <div><span class="bxf-new__lbl">{{localize "BUXA.New.Kind"}}</span>
+      <div class="bxf-new__chips"><button type="button" class="bxf-new__chip{{#unless n.magic}} is-on{{/unless}}" data-action="bxfNewMagic" data-value="0" aria-pressed="{{not n.magic}}">{{localize "BUXA.New.Plain"}}</button><button type="button" class="bxf-new__chip{{#if n.magic}} is-on{{/if}}" data-action="bxfNewMagic" data-value="1" aria-pressed="{{n.magic}}">{{localize "BUXA.New.Magic"}}<em>{{localize "BUXA.New.MagicHint"}}</em></button></div></div>
+    <p class="bxf-new__say">{{n.say}}</p>
+    {{else}}
+    <div><span class="bxf-new__lbl">{{localize "BUXA.New.StartFrom"}}</span>
+      <div class="bxf-new__tiles">{{#each n.starts}}<button type="button" class="bxf-new__tile{{#if on}} is-on{{/if}}" data-action="bxfNewStart" data-value="{{id}}" aria-pressed="{{on}}"><b>{{label}}</b><span>{{#each parts}}<span{{#if tone}} class="is-{{tone}}"{{/if}}>{{text}}</span>{{/each}}</span></button>{{/each}}</div></div>
+    <div><span class="bxf-new__lbl">{{localize "BUXA.Fx.Nature"}}</span>
+      <div class="bxf-new__chips">{{#each n.natures}}<button type="button" class="bxf-new__chip{{#if on}} is-on{{/if}}" data-action="bxfNewNature" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div></div>
+    {{/if}}
+  </div>
+  <footer class="bxf-new__foot">
+    <span class="bxf-new__where">{{n.where}}</span>
+    <button type="button" class="bxf-btn bxf-btn--quiet" data-action="close">{{localize "BUXA.Common.Cancel"}}</button>
+    <button type="button" class="bxf-btn" data-action="bxfNewCreate" data-open="0">{{localize "BUXA.New.Create"}}</button>
+    <button type="submit" class="bxf-btn bxf-btn--primary" data-action="bxfNewCreate" data-open="1">{{n.primary}}</button>
+  </footer>
+</form>
