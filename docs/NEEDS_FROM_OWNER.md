@@ -231,4 +231,5 @@
 - [ ] Right-click a bag that is not worn → Open bag shows it for this session.
 - [ ] A bag cannot go inside itself; dropping a bag on the ground/another actor keeps its contents.
 
-- [ ] **Board 26 (floating bag window)**: approve; Q1 who can open a bag on the ground, Q2 window follows the bag or not.
+- [x] **Board 26 (floating bag window)**: approved, Q1 A (rules → board 27), Q2 A.
+- [ ] **Board 27 (opening rules: who, key, what happens to the key)**: approve; Q3 build a small Broken state, Q4 reuse for chests.
