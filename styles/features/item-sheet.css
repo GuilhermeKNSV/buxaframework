@@ -1,6 +1,7 @@
 /* Item sheet — approved design: design/m2 (ItemCard). Rarity themes the whole sheet; each tier owns one effect.
    --c (rarity color) and --n (name color) are set inline in the template, so the first paint is already right. */
 @layer bxf.features {
+  .bxf.bxf-item-sheet { max-height: 90vh; }
   .bxf.bxf-item-sheet .window-content { padding: 0; background: var(--bxf-surface-0); overflow-y: auto; }
 
   .bxf .bxf-card {
@@ -94,7 +95,8 @@
   .bxf .bxf-itemfx__does .is-heal { color: var(--bxf-valid); font-weight: 600; }
   .bxf .bxf-itemfx__does .is-buff { color: var(--bxf-bonus); font-weight: 600; }
   .bxf .bxf-itemfx__does .is-strong { color: var(--bxf-text-strong); font-weight: 600; }
-  .bxf .bxf-card__bar { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 10px 18px;
+  /* Room under the buttons, also when a long item scrolls (owner 2026-11-12). */
+  .bxf .bxf-card__bar { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 12px 18px 18px;
     border-top: 1px solid color-mix(in srgb, var(--c) 30%, var(--bxf-line)); background: color-mix(in srgb, var(--bxf-surface-0) 70%, transparent); }
   .bxf .bxf-card__bar .bxf-btn { height: 30px; padding: 0 16px; font-size: 13px; }
   .bxf .bxf-card__why { font-size: 12px; color: var(--bxf-ink-muted); }

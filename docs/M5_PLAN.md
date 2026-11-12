@@ -48,7 +48,7 @@ First owner check after M5-1..3 ("equip round trips never lose items").
 ## Decisions
 Settled by earlier owner answers: loadouts kept (answer 18); turn rule is a per-effect option "every turn" / "own turn" (answer 16; spec R12/R13 to be amended, default "own turn"); bonus cells kept (D5).
 Owner answers 2026-11-09:
-- **Double-click** an inventory item equips it (first free fitting slot) or unequips it; the sheet opens from the right-click menu.
+- **Double-click** opens the item's sheet (owner change 2026-11-12; was: double-click equips / takes off). Equipping is drag or the right-click menu.
 - **Effects while equipped:** yes — items can attach effects that are on while equipped and removed when taken off.
 - **Targeting on use:** per effect on the item: Self, Targeted tokens, or Ask (small picker).
 - **Removing harmful effects:** world setting, default "only the GM"; players may always remove helpful effects on themselves.

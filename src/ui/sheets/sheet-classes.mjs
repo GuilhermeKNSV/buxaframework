@@ -61,7 +61,9 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   class BuxaItemSheet extends BuxaAppMixin(HandlebarsApplicationMixin(sheets.ItemSheetV2)) {
     static DEFAULT_OPTIONS = {
       classes: ["bxf", "bxf-item-sheet"],
-      position: { width: 380, height: 660 },
+      // As tall as the item needs (owner 2026-11-12: no empty space under the card); the style sheet caps it at the
+      // screen height and the card scrolls beyond that.
+      position: { width: 380, height: "auto" },
       window: { resizable: true },
       actions: { bxfConfigure: BuxaItemSheet.#configure, bxfUse: BuxaItemSheet.#use, bxfRecharge: BuxaItemSheet.#recharge }
     };

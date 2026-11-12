@@ -159,7 +159,8 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
       explain: (reason) => (env.game.i18n.has?.(`BUXA.Inv.Why.${reason}`) !== false ? L(`BUXA.Inv.Why.${reason}`) : L(`BUXA.Equip.Refuse.${reason === "level" ? "levelShort" : reason}`)),
       materialFor: (id, otherId) => materialFor(sheet.actor, id, otherId),
       slotAt: eqTab ? (id, under) => eqTab.slotAt(sheet, id, under) : null,
-      onDouble: (id) => (eqTab ? eqTab.toggleEquip(sheet, id) : sheet.actor.items.get(id)?.sheet?.render({ force: true })),
+      // Owner 2026-11-12: double-click opens the item's sheet (equipping is drag or the right-click menu).
+      onDouble: (id) => sheet.actor.items.get(id)?.sheet?.render({ force: true }),
       onDrop: async ({ id, target, mergeInto, material, slot, pos }) => {
         if (material) return rechargeWith(sheet.actor, id, mergeInto);
         if (slot) return eqTab.equipTo(sheet, id, slot, pos);
