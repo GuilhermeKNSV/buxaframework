@@ -123,6 +123,26 @@ for (const [label, width, height] of [["", 860, 760], ["-narrow", 640, 720]]) {
   }
   await page.close();
 }
+// M7 (board 29 A, board 30): a Quick NPC with a GM override on Dexterity, as the GM sees it.
+Handlebars.registerPartial("bxf-npc-quick", readFileSync(`${root}templates/actor/npc-quick.hbs`, "utf8"));
+const npcActor = { ...actor, type: "npc", _source: { ...actor._source, flags: { buxaframework: { ...actor._source.flags.buxaframework, npc: { schemaVersion: 1, mode: "quick", overrides: { dex: { value: 22 } } } } } } };
+const npcCtx = { ...buildActorSheetContext({ state: svc.state(npcActor), actor: { name: "Bandit Captain of the Red Hollow", img: actor.img, fields: {}, tracked: {}, damageReduction: 0 }, ui: {}, isGM: true, isOwner: true, localize, format }), quick: true };
+const npcTpl = (n) => Handlebars.compile(readFileSync(`${root}templates/actor/${n}.hbs`, "utf8"))(npcCtx);
+for (const [label, width, height] of [["", 620, 640], ["-narrow", 460, 700]]) {
+  const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
+<body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-player-sheet", title: "Bandit Captain", body: npcTpl("header") + npcTpl("basic"), width, height })}
+<script>${tabs}const m=createTabMemory();const r=document.querySelector('.application');applyTabs(r,m,'k');</script></body></html>`;
+  const file = `${root}design/previews/npc-quick${label}.html`;
+  writeFileSync(file, html);
+  const page = await browser.newPage({ viewport: { width: width + 40, height: height + 40 } });
+  await page.goto(pathToFileURL(file).href);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${root}design/previews/npc-quick${label}.png` });
+  const problems = await lintLayout(page, ".window-content");
+  failures += problems.length;
+  console.log(`npc-quick${label || " (default)"}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);
+  for (const p of problems) console.log(`   - ${p}`);
+}
 await browser.close();
 console.log(failures ? `Layout check: ${failures} problem(s). Browser preview with Foundry CSS, not Foundry itself.` : "Layout check passed. Browser preview with Foundry CSS, not Foundry itself.");
 process.exit(failures ? 1 : 0);

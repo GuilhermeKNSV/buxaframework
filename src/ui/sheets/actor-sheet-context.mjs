@@ -44,8 +44,10 @@ export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, l
       itemBonusText: itemBonus ? format("BUXA.Sheet.FromItems", { n: sign(itemBonus) }) : "",
       breakdown: breakdownOf(def, st, localize, format, sign, state.proficiencies.filter((p) => p.linked?.id === def.id)),
       open: open.has(def.id) || st.ready,
-      canSpend: attrPool.enabled && isOwner && !st.ready && state.pools.attribute.available > 0 && st.room > 0,
-      canRefund: attrPool.enabled && st.invested > st.refundFloor && (isGM || (isOwner && attrPool.playersCanRefund)),
+      // A GM override (M7, R25–R26): marker for the GM only; +/- locked so hidden points can't change.
+      edited: Boolean(st.overridden), editedMark: Boolean(st.overridden) && isGM, lockTitle: st.overridden ? localize("BUXA.Npc.Locked") : "",
+      canSpend: !st.overridden && attrPool.enabled && isOwner && !st.ready && state.pools.attribute.available > 0 && st.room > 0,
+      canRefund: !st.overridden && attrPool.enabled && st.invested > st.refundFloor && (isGM || (isOwner && attrPool.playersCanRefund)),
       canRebirth: st.ready && isOwner,
       unsupported: st.unsupported.length > 0
     };

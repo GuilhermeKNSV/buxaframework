@@ -1,0 +1,21 @@
+{{!-- Quick NPC page (M7, board 29 A): attributes as tiles, proficiencies as chips. Partial "bxf-npc-quick". --}}
+<div class="bxf-npcq">
+  <div class="bxf-ps__section">
+    <span class="bxf-cap">{{localize "BUXA.Npc.Attributes"}}</span>
+    {{#if pointsAttr}}<div class="bxf-ps__points{{#if pointsAttr.available}} has-points{{/if}}"><b>{{pointsAttr.available}}</b><span>{{pointsAttr.label}}</span></div>{{/if}}
+  </div>
+  <div class="bxf-npcq__tiles">
+    {{#each attributes}}
+    <div class="bxf-npcq__tile{{#if edited}} is-edited{{/if}}" data-attr="{{id}}">
+      <button type="button" class="bxf-npcq__die" data-action="bxfRollMenu" data-kind="attribute" data-id="{{id}}" aria-label="{{label}}"><b>{{dice}}</b><small>{{tag}}</small></button>
+      <button type="button" class="bxf-npcq__val" data-action="bxfAddPoints" data-pool="attribute" data-id="{{id}}" {{#unless canSpend}}disabled{{/unless}} aria-label="{{label}}">{{value}}</button>
+      <span class="bxf-npcq__mod">{{modifier}}</span>
+      {{#if editedMark}}<button type="button" class="bxf-npc-mark bxf-npcq__mark" data-npc-clear="{{id}}" aria-label="{{localize "BUXA.Npc.ClearEdited"}}">{{localize "BUXA.Npc.Edited"}} ✕</button>{{/if}}
+    </div>
+    {{/each}}
+  </div>
+  {{#if proficiencies.show}}{{#if proficiencies.rows.length}}
+  <span class="bxf-cap">{{proficiencies.label}}</span>
+  <div class="bxf-npcq__chips">{{#each proficiencies.rows}}<button type="button" class="bxf-npcq__chip" data-action="bxfRollMenu" data-kind="proficiency" data-id="{{id}}">{{label}} <b>{{modifier}}</b></button>{{/each}}</div>
+  {{/if}}{{/if}}
+</div>

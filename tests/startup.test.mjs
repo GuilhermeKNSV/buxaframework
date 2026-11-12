@@ -126,7 +126,7 @@ describe("module startup", () => {
     expect(f.module.api).toBeTruthy();
     expect(typeof f.module.api.effects.apply).toBe("function");
     expect([...f.menus.keys()]).toEqual(["buxaframework.settings"]);
-    expect(f.sheets).toHaveLength(2);
+    expect(f.sheets).toHaveLength(3);
     // Foundry opens a menu with `new type()` then `render(true)`: none of them may throw doing that.
     for (const menu of f.menus.values()) expect(() => new menu.type()).not.toThrow();
     // Choice settings carry their list (a dropdown in Foundry's settings).

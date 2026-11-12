@@ -19,7 +19,7 @@ const args = () => ({
   DocumentSheetConfig: DocumentSheetConfigStub,
   Actor,
   Item,
-  sheets: { ActorSheet: BuxaActorSheet, ItemSheet: BuxaItemSheet },
+  sheets: { ActorSheet: BuxaActorSheet, NpcSheet: class BuxaNpcSheet extends BuxaActorSheet {}, ItemSheet: BuxaItemSheet },
   scope: "buxaframework",
   label: (key) => key
 });
@@ -30,15 +30,17 @@ describe("sheet registration", () => {
     expect(() => registerSheet(Actor, "x", BuxaActorSheet)).toThrow(TypeError);
   });
 
-  it("registers actor and item sheets as method calls; Buxa is the default item sheet", () => {
+  it("registers sheets as method calls; Buxa is the default NPC and item sheet", () => {
     registerSheets(args());
     const ids = DocumentSheetConfigStub.pending.map((p) => p.id);
-    expect(ids).toEqual(["buxaframework.BuxaActorSheet", "buxaframework.BuxaItemSheet"]);
+    expect(ids).toEqual(["buxaframework.BuxaActorSheet", "buxaframework.BuxaNpcSheet", "buxaframework.BuxaItemSheet"]);
     const actor = DocumentSheetConfigStub.pending[0];
     expect(actor.documentClass).toBe(Actor);
-    expect(actor.types).toEqual(ACTOR_TYPES);
-    // Actors stay on the dnd5e sheet by default; the Buxa item sheet is the default for items (items R86).
-    expect(DocumentSheetConfigStub.pending.map((p) => p.makeDefault)).toEqual([false, true]);
+    expect(actor.types).toEqual(["character"]);
+    expect(DocumentSheetConfigStub.pending[1].types).toEqual(["npc"]);
+    expect(ACTOR_TYPES).toContain("npc");
+    // Characters stay on the dnd5e sheet by default; NPCs (sheets R2) and items (items R86) default to Buxa.
+    expect(DocumentSheetConfigStub.pending.map((p) => p.makeDefault)).toEqual([false, true, true]);
     expect(actor.label).toBe("BUXA.Sheet.ActorLabel");
   });
 });

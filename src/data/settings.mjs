@@ -111,6 +111,15 @@ export const SETTING_DEFINITIONS = {
     name: "BUXA.Settings.EffectsShow.Name",
     hint: "BUXA.Settings.EffectsShow.Hint"
   },
+  newNpcMode: {
+    scope: "world",
+    config: false,
+    type: String,
+    default: "quick",
+    choices: { quick: "BUXA.Settings.NewNpcMode.quick", visual: "BUXA.Settings.NewNpcMode.visual" },
+    name: "BUXA.Settings.NewNpcMode.Name",
+    hint: "BUXA.Settings.NewNpcMode.Hint"
+  },
   effectsCardsSide: {
     scope: "client",
     config: false,

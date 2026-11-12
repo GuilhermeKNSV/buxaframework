@@ -1,3 +1,4 @@
+import { readNpc, applyOverride } from "../core/npc/npc.mjs";
 import { MODULE_ID } from "../data/module.mjs";
 import { readItemRules } from "../core/items/rules.mjs";
 import { readLedger, levelOf, availableOf, awardsOf, spentOf, POOLS, addAward } from "../core/progression/ledger.mjs";
@@ -71,7 +72,9 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     const ledger = ledgerOf(actor);
     const { bonusFor, listFor } = bonusIndex(actor);
     const attributes = {};
-    for (const a of cfg.attributes) attributes[a.id] = { ...attributeState(cfg, a, ledger, bonusFor("attribute", a.id), bonusFor("mod", a.id)), sources: listFor("attribute", a.id), modSources: listFor("mod", a.id) };
+    // GM overrides on NPCs (M7, sheets R22–R23): applied before proficiencies so linked modifiers follow them.
+    const overrides = actor.type === "npc" ? readNpc(actor._source?.flags?.[MODULE_ID]?.npc).overrides : {};
+    for (const a of cfg.attributes) attributes[a.id] = { ...applyOverride(attributeState(cfg, a, ledger, bonusFor("attribute", a.id), bonusFor("mod", a.id)), overrides[a.id], a), sources: listFor("attribute", a.id), modSources: listFor("mod", a.id) };
     const proficiencies = cfg.proficiencies.entries.filter((p) => p.enabled)
       .map((p) => proficiencyState(cfg, p, ledger, attributes, bonusFor("proficiency", p.id)));
     const resources = cfg.resources.map((r) => ({ ...resourceState(r, storedResource(actor, r), bonusFor("resource", r.id)), sources: listFor("resource", r.id) }));

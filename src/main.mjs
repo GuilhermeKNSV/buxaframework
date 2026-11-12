@@ -1,4 +1,5 @@
 // Wiring only: hooks → registration → services. No logic here (ADR 0004).
+import { createNpc } from "./services/npc.mjs";
 import { createBagAccess } from "./services/bag-access.mjs";
 import { MODULE_ID } from "./data/module.mjs";
 import { applyLook } from "./ui/base/look.mjs";
@@ -367,7 +368,21 @@ Hooks.once("init", () => {
     name: "BUXA.Set.MenuName", label: "BUXA.Set.MenuLabel", hint: "BUXA.Set.MenuHint",
     icon: "fa-solid fa-gear", type: BuxaSettings, restricted: false
   });
+  // NPC mode and GM overrides (M7). The guard below refuses other clients' writes to them (R34).
+  const npc = createNpc({ gateway: runtime.gateway, isGM: () => game.user.isGM, defaultMode: () => runtime.registry.get("newNpcMode") });
+  Hooks.on("preUpdateActor", (actor, changes, _options, userId) => {
+    if (userId !== game.user.id || game.user.isGM) return true;
+    const f = changes?.flags?.[MODULE_ID];
+    if (f && Object.keys(f).some((k) => ["npc", "linkedUsers"].includes(k.replace(/^[^a-z]+/i, "")))) { notices.warn(game.i18n.localize("BUXA.Npc.Guard")); return false; }
+    return true;
+  });
+  // New NPCs start in the world's default mode (owner Q2).
+  Hooks.on("preCreateActor", (actor, _data, _options, userId) => {
+    if (userId !== game.user.id || actor.type !== "npc" || actor._source.flags?.[MODULE_ID]?.npc) return;
+    actor.updateSource({ [`flags.${MODULE_ID}.npc`]: npc.initialFlag() });
+  });
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
+    npc,
     openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, equipment: equipmentRef, registry: runtime.registry, transfers, gateway: runtime.gateway, uiState,
     itemDisplay: () => runtime.registry.get("itemDisplay"),
     effects: effectRuntime, effectsUi, playersRemoveHarmful: () => runtime.registry.get("playersRemoveHarmful") === true,
@@ -406,7 +421,7 @@ Hooks.once("init", () => {
   floatingRef = sheets.floating;
   bagWindowsRef = sheets.bagWindows;
   // The inventory grid is shared by the sheet and the pop-out window (partial "bxf-inv-grid").
-  foundry.applications.handlebars.loadTemplates({ "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs`, "bxf-inv-bags": `modules/${MODULE_ID}/templates/actor/inventory-bags.hbs`, "bxf-storage-panel": `modules/${MODULE_ID}/templates/storage-panel.hbs`, "bxf-attach-panel": `modules/${MODULE_ID}/templates/effects/attach-panel.hbs`, "bxf-dir-folder": `modules/${MODULE_ID}/templates/directory/folder.hbs`, "bxf-dir-card": `modules/${MODULE_ID}/templates/directory/card.hbs` });
+  foundry.applications.handlebars.loadTemplates({ "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs`, "bxf-inv-bags": `modules/${MODULE_ID}/templates/actor/inventory-bags.hbs`, "bxf-storage-panel": `modules/${MODULE_ID}/templates/storage-panel.hbs`, "bxf-npc-quick": `modules/${MODULE_ID}/templates/actor/npc-quick.hbs`, "bxf-attach-panel": `modules/${MODULE_ID}/templates/effects/attach-panel.hbs`, "bxf-dir-folder": `modules/${MODULE_ID}/templates/directory/folder.hbs`, "bxf-dir-card": `modules/${MODULE_ID}/templates/directory/card.hbs` });
   const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);
   // Items R86: Foundry's and dnd5e's own item windows get a "Configure (Buxa)" header button for the GM.
   // Hook name per class in the chain (client/applications/api/application.mjs #callHooks): getHeaderControls<Class>(app, controls).

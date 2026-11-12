@@ -243,5 +243,6 @@
 - [x] **M6 gate**: approved by the owner 2026-11-12.
 
 ## Open — M7 NPC sheets (boards first)
-- [ ] **Board 29 (Quick NPC sheet)**: A stat block (recommended) or B two columns.
-- [ ] **Board 30 (GM overrides and level edits)**: approve; Q1 companions, Q2 world default for new NPC mode, Q3 marker scope.
+- [x] **Board 29**: A (stat block).
+- [x] **Board 30**: approved; Q1 GM only, Q2 world setting for new NPC mode, Q3 marker on overrides only.
+- [ ] **M7 NPC sheets, check in Foundry:** open an NPC (Buxa NPC sheet is now its default); Quick page; ⋮ → NPC settings switches Quick/Visual; right-click an attribute (GM) → override, EDITED ✕ clears; a player owner sees only the number and cannot change the flag; right-click the level → preview, apply; Buxa settings → New NPCs start as.

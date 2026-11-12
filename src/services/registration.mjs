@@ -7,10 +7,18 @@ export const ACTOR_TYPES = ["character", "npc"];
 
 export function registerSheets({ DocumentSheetConfig, Actor, Item, sheets, scope, label }) {
   DocumentSheetConfig.registerSheet(Actor, scope, sheets.ActorSheet, {
-    types: ACTOR_TYPES,
+    types: ["character"],
     makeDefault: false,
     label: label("BUXA.Sheet.ActorLabel")
   });
+  // NPCs: the Buxa NPC sheet is the default (spec sheets R2); each NPC can still pick another sheet.
+  if (sheets.NpcSheet) {
+    DocumentSheetConfig.registerSheet(Actor, scope, sheets.NpcSheet, {
+      types: ["npc"],
+      makeDefault: true,
+      label: label("BUXA.Sheet.NpcLabel")
+    });
+  }
   // Items R86: the Buxa item sheet is the default for every item type (each item can still pick another sheet).
   DocumentSheetConfig.registerSheet(Item, scope, sheets.ItemSheet, {
     makeDefault: true,

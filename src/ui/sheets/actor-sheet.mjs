@@ -1,3 +1,4 @@
+import { createNpcTools } from "./npc-tools.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
@@ -14,11 +15,14 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Buxa player sheet (M3). Thin: every rule lives in the progression service / core; this class
  * turns clicks into service calls and renders. deps: { progression, uiState, env }.
  */
-export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, env }) {
+export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, env, npc = null }) {
   const { HandlebarsApplicationMixin, DialogV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const render = (path, data) => env.foundry.applications.handlebars.renderTemplate(`${T}/${path}.hbs`, data);
+
+  // GM tools on NPC sheets (M7, board 30).
+  const npcTools = npc ? createNpcTools({ env, npc, progression }) : null;
 
   class BuxaActorSheet extends BuxaAppMixin(HandlebarsApplicationMixin(sheets.ActorSheetV2)) {
     static DEFAULT_OPTIONS = {
@@ -31,7 +35,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         bxfLevelUp: BuxaActorSheet.#levelUp, bxfLevelDown: BuxaActorSheet.#levelDown, bxfRebirth: BuxaActorSheet.#rebirth,
         bxfRollMenu: BuxaActorSheet.#rollMenu, bxfBreakdown: BuxaActorSheet.#breakdown,
         bxfToggle: BuxaActorSheet.#toggle, bxfTrack: BuxaActorSheet.#track, bxfPortrait: BuxaActorSheet.#portrait,
-        bxfLink: BuxaActorSheet.#link, bxfAward: BuxaActorSheet.#award,
+        bxfLink: BuxaActorSheet.#link, bxfAward: BuxaActorSheet.#award, bxfNpcSettings: function () { return npcTools?.settings(this); },
         bxfInvSort: function (_e, el) { return invTab?.sort(this, el); }
       }
     };
@@ -66,7 +70,9 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
           format: F
         }),
         inv: invTab?.context(actor, this),
-        fx: fxStrip?.context(actor)
+        fx: fxStrip?.context(actor),
+        // Quick NPC (M7, board 29 A): one dense page, no Stats page, no level-up effects.
+        quick: npc?.modeOf(actor) === "quick"
       };
     }
 
@@ -76,6 +82,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       this.#wireDrag(this.element, this.bxfScope);
       invTab?.wire(this);
       fxStrip?.wire(this);
+      npcTools?.wire(this);
     }
 
     async _onRender(context, options) {
@@ -92,6 +99,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
 
     /** Changed numbers roll like an odometer and their tile flashes gold once (owner choice "roll + flash", R70). */
     #pulse(context) {
+      if (context.quick) return;
       const now = { level: context.level?.value };
       for (const p of context.pools) now[`pool-${p.id}`] = p.available;
       for (const a of context.attributes) now[`attr-${a.id}`] = a.value;
@@ -304,6 +312,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
     _getHeaderControls() {
       const controls = super._getHeaderControls();
       if (env.game.user.isGM) {
+        if (npc?.isNpc(this.actor)) controls.unshift({ icon: "fa-solid fa-sliders", label: "BUXA.Npc.Settings", action: "bxfNpcSettings" });
         controls.unshift({ icon: "fa-solid fa-user-group", label: "BUXA.Sheet.LinkPlayers", action: "bxfLink" });
         controls.unshift({ icon: "fa-solid fa-gift", label: "BUXA.Sheet.Award.Title", action: "bxfAward" });
       }

@@ -29,3 +29,12 @@ readable at a glance (pillar 1); players never learn an override exists.
 | M7-2 | Service + guard: override/level/point writes through the gateway and ledger; pre-update guard for GM-only fields. |
 | M7-3 | Quick sheet (board 29) and NPC settings; Visual = player sheet. Creation presets. |
 | M7-4 | GM override UI (board 30), rolls use overrides, level edit preview. |
+
+## Status (2026-11-12)
+Owner: board 29 A, board 30 approved; Q1 GM only, Q2 world setting "New NPCs start as", Q3 marker on overrides only.
+Built: core/npc/npc.mjs (mode, override parse/apply, tests), services/npc.mjs, overrides applied in progression.state
+(rolls, proficiencies and dnd5e values follow), pre-update guard for npc/linkedUsers flags, NPC sheet registered as the
+default for npc, Quick page (npc-quick.hbs), EDITED marker + right-click override form, right-click level edit with a
+preview, NPC settings (header), new-NPC default mode.
+Not built: creation presets in Foundry's create dialog (R3: the world setting decides the mode instead); the equipped
+strip on the Quick page (the Inventory tab has it).

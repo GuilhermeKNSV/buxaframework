@@ -132,7 +132,8 @@
       "EveryoneElse": "Everyone else",
       "GMsNotChanged": "GMs are not changed.",
       "LinkUnchanged": "Nothing changed: the same players are linked.",
-      "Unlinked": "Nobody is linked to {actor}; only GMs can open it."
+      "Unlinked": "Nobody is linked to {actor}; only GMs can open it.",
+      "NpcLabel": "Buxa NPC sheet"
     },
     "Settings": {
       "Debug": {
@@ -193,6 +194,12 @@
       "BuxaDirectories": {
         "Name": "Buxa directories",
         "Hint": "Use Buxa's Items, Actors and Scenes directories (cards, tabs, Main folder, folders as panels). Off: Foundry's own tabs. Your documents and folders are not changed either way."
+      },
+      "NewNpcMode": {
+        "Name": "New NPCs start as",
+        "Hint": "How a new NPC's sheet starts. The GM can switch any NPC later in its settings.",
+        "quick": "Quick (stat block)",
+        "visual": "Visual (like players)"
       }
     },
     "SafeMode": {
@@ -1951,6 +1958,32 @@
       "OpenBag": "Open bag",
       "Pickup": "Pick up",
       "OnGround": "on the ground"
+    },
+    "Npc": {
+      "Settings": "NPC settings",
+      "Mode": "Sheet",
+      "Quick": "Quick",
+      "Visual": "Visual",
+      "ModeHint": "Quick: everything on one page, like a stat block. Visual: the same sheet as players.",
+      "Override": "{name} · GM override",
+      "Value": "Value",
+      "Modifier": "Modifier",
+      "Dice": "Dice",
+      "OverrideHint": "Blank = worked out as usual ({value}, {modifier}, {dice}). An override replaces the result: item bonuses and rebirth no longer change it. Players only see the number.",
+      "Edited": "Edited",
+      "ClearEdited": "Clear the GM override",
+      "ClearAll": "Clear all",
+      "Save": "Save",
+      "Cancel": "Cancel",
+      "BadField": "{field}: value 0 to 999999, modifier -99999 to 99999, dice 1 to 100.",
+      "Locked": "Overridden by the GM: clear the override to change points.",
+      "Guard": "Only the GM can change an NPC's sheet mode or overrides.",
+      "Level": "Level · GM",
+      "LevelHint": "{from} → {to}",
+      "Apply": "Apply",
+      "Proficiencies": "Proficiencies",
+      "Attributes": "Attributes",
+      "LevelField": "Level"
     }
   }
 }

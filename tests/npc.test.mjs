@@ -1,0 +1,46 @@
+import { describe, it, expect } from "vitest";
+import fc from "fast-check";
+import { readNpc, parseOverride, withOverride, withMode, applyOverride, OVERRIDE_LIMITS } from "../src/core/npc/npc.mjs";
+
+const attr = { modifier: { enabled: true, every: 5 } };
+const st = { value: 16, modifier: 3, dice: 1, invested: 12, base: 12 };
+
+describe("NPC mode and overrides (M7, sheets R16, R22–R28)", () => {
+  it("missing or unknown mode reads as the world default (I6)", () => {
+    expect(readNpc(undefined).mode).toBe("quick");
+    expect(readNpc(undefined, "visual").mode).toBe("visual");
+    expect(readNpc({ schemaVersion: 1, mode: "odd" }).mode).toBe("quick");
+    expect(withMode(undefined, "visual").mode).toBe("visual");
+  });
+
+  it("blank clears, zero is valid, any bad field rejects the whole save naming it (R24)", () => {
+    expect(parseOverride({ value: "", modifier: "0", dice: "" })).toEqual({ ok: true, value: { modifier: 0 } });
+    expect(parseOverride({ value: "22", dice: "2" })).toEqual({ ok: true, value: { value: 22, dice: 2 } });
+    expect(parseOverride({ value: "abc" })).toEqual({ ok: false, field: "value" });
+    expect(parseOverride({ dice: "101" })).toEqual({ ok: false, field: "dice" });
+    expect(parseOverride({ modifier: "−5" }).value.modifier).toBe(-5);
+  });
+
+  it("an override replaces the result and never touches invested points (R22, R23)", () => {
+    const o = applyOverride(st, { value: 22 }, attr);
+    expect(o).toMatchObject({ value: 22, modifier: 4, dice: 1, invested: 12, overridden: { value: true, modifier: false, dice: false } });
+    expect(applyOverride(st, { value: 22, modifier: 9, dice: 3 }, attr)).toMatchObject({ value: 22, modifier: 9, dice: 3 });
+    expect(applyOverride(st, undefined, attr).overridden).toBeNull();
+  });
+
+  it("clearing removes only that attribute; bad stored data is dropped", () => {
+    let f = withOverride(undefined, "str", { value: 5 });
+    f = withOverride(f, "dex", { dice: 2 });
+    f = withOverride(f, "str", {});
+    expect(readNpc(f).overrides).toEqual({ dex: { dice: 2 } });
+    expect(readNpc({ schemaVersion: 1, overrides: { a: { value: -1, dice: 2 } } }).overrides).toEqual({ a: { dice: 2 } });
+  });
+
+  it("property: an override applied twice gives the same result (never stacks)", () => {
+    fc.assert(fc.property(fc.integer({ min: OVERRIDE_LIMITS.value[0], max: OVERRIDE_LIMITS.value[1] }), (v) => {
+      const once = applyOverride(st, { value: v }, attr);
+      const twice = applyOverride(once, { value: v }, attr);
+      return once.value === twice.value && once.modifier === twice.modifier && twice.invested === st.invested;
+    }));
+  });
+});

@@ -1,0 +1,181 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
+<body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-player-sheet themed theme-dark" style="position:relative;width:620px;height:640px;display:flex;flex-direction:column">
+<header class="window-header"><h1 class="window-title">Bandit Captain</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
+<section class="window-content"><div class="bxf-ps__part">
+<header class="bxf-ps__head">
+  <div class="bxf-ps__avatar">
+    <button type="button" class="bxf-ps__portrait" data-action="bxfPortrait" aria-label="Change portrait"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt=""></button>
+    <span class="bxf-ps__badge" aria-label="Level 12"><b data-bxf-roll="level">12</b></span>
+  </div>
+  <div class="bxf-ps__lvl-ctl">
+    <button type="button" class="bxf-ps__lvl-btn" data-action="bxfLevelUp" aria-label="Level up"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 7 6 2l5 5"/></svg></button>
+    <button type="button" class="bxf-ps__lvl-btn" data-action="bxfLevelDown"  aria-label="Level down"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>
+  </div>
+  <div class="bxf-ps__fields">
+    <label class="bxf-ps__field is-name" style="grid-column: span 6">
+      <span>Name</span>
+      <input type="text" data-bxf-field="name" value="Bandit Captain of the Red Hollow" >
+    </label>
+    <label class="bxf-ps__field" style="grid-column: span 3">
+      <span>Race</span>
+      <input type="text" data-bxf-field="race" value="" >
+    </label>
+    <label class="bxf-ps__field" style="grid-column: span 3">
+      <span>Class</span>
+      <input type="text" data-bxf-field="class" value="" >
+    </label>
+    <label class="bxf-ps__field" style="grid-column: span 4">
+      <span>Background</span>
+      <input type="text" data-bxf-field="bg" value="" >
+    </label>
+    <label class="bxf-ps__field" style="grid-column: span 4">
+      <span>Faction</span>
+      <input type="text" data-bxf-field="faction" value="" >
+    </label>
+    <label class="bxf-ps__field" style="grid-column: span 4">
+      <span>Deity</span>
+      <input type="text" data-bxf-field="deity" value="" >
+    </label>
+  </div>
+</header>
+<nav class="bxf-tabs bxf-ps__tabs" data-bxf-tab-group="sheet" role="tablist">
+  <button type="button" class="bxf-tab" role="tab" data-bxf-tab="basic">Basic</button>
+  
+  <button type="button" class="bxf-tab" role="tab" data-bxf-tab="inventory">Inventory</button>
+</nav>
+</div>
+<div class="bxf-ps__part">
+<section class="bxf-tab-panel bxf-ps__panel" data-bxf-tab-group="sheet" data-bxf-tab="basic">
+  <div class="bxf-ps__resources">
+    <div class="bxf-ps__res" style="--res: #b84d5b">
+      <div class="bxf-ps__res-head">
+        <button type="button" class="bxf-cap bxf-ps__res-name" data-action="bxfBreakdown" data-kind="resource" data-id="hp">Health</button>
+        <input class="bxf-ps__res-in" type="number" data-bxf-resource="hp" data-field="value" value="41" aria-label="Health" >
+        <span class="bxf-ps__res-sep">/</span>
+        <input class="bxf-ps__res-in" type="number" data-bxf-resource="hp" data-field="max" value="64" aria-label="Health max" >
+        <button type="button" class="bxf-ps__track" data-action="bxfTrack" data-id="hp" aria-pressed="false" >◎</button>
+      </div>
+      <div class="bxf-ps__bar"><i style="width: 64%"></i></div>
+    </div>
+    <div class="bxf-ps__res" style="--res: #4f7fdb">
+      <div class="bxf-ps__res-head">
+        <button type="button" class="bxf-cap bxf-ps__res-name" data-action="bxfBreakdown" data-kind="resource" data-id="mp">Mana</button>
+        <input class="bxf-ps__res-in" type="number" data-bxf-resource="mp" data-field="value" value="18" aria-label="Mana" >
+        <span class="bxf-ps__res-sep">/</span>
+        <input class="bxf-ps__res-in" type="number" data-bxf-resource="mp" data-field="max" value="25" aria-label="Mana max" >
+        <button type="button" class="bxf-ps__track" data-action="bxfTrack" data-id="mp" aria-pressed="false" >◎</button>
+      </div>
+      <div class="bxf-ps__bar"><i style="width: 72%"></i></div>
+    </div>
+    <div class="bxf-ps__res" style="--res: #55c86a">
+      <div class="bxf-ps__res-head">
+        <button type="button" class="bxf-cap bxf-ps__res-name" data-action="bxfBreakdown" data-kind="resource" data-id="st">Stamina</button>
+        <input class="bxf-ps__res-in" type="number" data-bxf-resource="st" data-field="value" value="30" aria-label="Stamina" >
+        <span class="bxf-ps__res-sep">/</span>
+        <input class="bxf-ps__res-in" type="number" data-bxf-resource="st" data-field="max" value="30" aria-label="Stamina max" >
+        <button type="button" class="bxf-ps__track" data-action="bxfTrack" data-id="st" aria-pressed="false" >◎</button>
+      </div>
+      <div class="bxf-ps__bar"><i style="width: 100%"></i></div>
+    </div>
+  </div>
+
+  <div class="bxf-npcq">
+  <div class="bxf-ps__section">
+    <span class="bxf-cap">Attributes</span>
+    <div class="bxf-ps__points has-points"><b>26</b><span>Points</span></div>
+  </div>
+  <div class="bxf-npcq__tiles">
+    <div class="bxf-npcq__tile" data-attr="str">
+      <button type="button" class="bxf-npcq__die" data-action="bxfRollMenu" data-kind="attribute" data-id="str" aria-label="Strength"><b>1d20</b><small>STR</small></button>
+      <button type="button" class="bxf-npcq__val" data-action="bxfAddPoints" data-pool="attribute" data-id="str"  aria-label="Strength">18</button>
+      <span class="bxf-npcq__mod">+3</span>
+      
+    </div>
+    <div class="bxf-npcq__tile is-edited" data-attr="dex">
+      <button type="button" class="bxf-npcq__die" data-action="bxfRollMenu" data-kind="attribute" data-id="dex" aria-label="Dexterity"><b>2d20</b><small>DEX</small></button>
+      <button type="button" class="bxf-npcq__val" data-action="bxfAddPoints" data-pool="attribute" data-id="dex" disabled aria-label="Dexterity">22</button>
+      <span class="bxf-npcq__mod">+4</span>
+      <button type="button" class="bxf-npc-mark bxf-npcq__mark" data-npc-clear="dex" aria-label="Clear the GM override">Edited ✕</button>
+    </div>
+    <div class="bxf-npcq__tile" data-attr="con">
+      <button type="button" class="bxf-npcq__die" data-action="bxfRollMenu" data-kind="attribute" data-id="con" aria-label="Constitution"><b>1d20</b><small>CON</small></button>
+      <button type="button" class="bxf-npcq__val" data-action="bxfAddPoints" data-pool="attribute" data-id="con"  aria-label="Constitution">14</button>
+      <span class="bxf-npcq__mod">+2</span>
+      
+    </div>
+    <div class="bxf-npcq__tile" data-attr="int">
+      <button type="button" class="bxf-npcq__die" data-action="bxfRollMenu" data-kind="attribute" data-id="int" aria-label="Intelligence"><b>1d20</b><small>INT</small></button>
+      <button type="button" class="bxf-npcq__val" data-action="bxfAddPoints" data-pool="attribute" data-id="int"  aria-label="Intelligence">10</button>
+      <span class="bxf-npcq__mod">+2</span>
+      
+    </div>
+    <div class="bxf-npcq__tile" data-attr="wis">
+      <button type="button" class="bxf-npcq__die" data-action="bxfRollMenu" data-kind="attribute" data-id="wis" aria-label="Wisdom"><b>2d20</b><small>WIS</small></button>
+      <button type="button" class="bxf-npcq__val" data-action="bxfAddPoints" data-pool="attribute" data-id="wis" disabled aria-label="Wisdom">20</button>
+      <span class="bxf-npcq__mod">+3</span>
+      
+    </div>
+    <div class="bxf-npcq__tile" data-attr="cha">
+      <button type="button" class="bxf-npcq__die" data-action="bxfRollMenu" data-kind="attribute" data-id="cha" aria-label="Charisma of an unusually long attribute name"><b>1d20</b><small>CHA</small></button>
+      <button type="button" class="bxf-npcq__val" data-action="bxfAddPoints" data-pool="attribute" data-id="cha"  aria-label="Charisma of an unusually long attribute name">12</button>
+      <span class="bxf-npcq__mod">+2</span>
+      
+    </div>
+  </div>
+  
+  <span class="bxf-cap">Proficiencies</span>
+  <div class="bxf-npcq__chips"><button type="button" class="bxf-npcq__chip" data-action="bxfRollMenu" data-kind="proficiency" data-id="archery">Archery <b>+7</b></button><button type="button" class="bxf-npcq__chip" data-action="bxfRollMenu" data-kind="proficiency" data-id="stealth">Stealth <b>+6</b></button><button type="button" class="bxf-npcq__chip" data-action="bxfRollMenu" data-kind="proficiency" data-id="survival">Survival <b>+4</b></button><button type="button" class="bxf-npcq__chip" data-action="bxfRollMenu" data-kind="proficiency" data-id="perception">Perception <b>+3</b></button><button type="button" class="bxf-npcq__chip" data-action="bxfRollMenu" data-kind="proficiency" data-id="athletics">Athletics <b>+3</b></button><button type="button" class="bxf-npcq__chip" data-action="bxfRollMenu" data-kind="proficiency" data-id="arcana">Arcana <b>+0</b></button><button type="button" class="bxf-npcq__chip" data-action="bxfRollMenu" data-kind="proficiency" data-id="persuasion">Persuasion <b>+2</b></button></div>
+  
+</div>
+</section>
+</div>
+</section></div>
+<script>/**
+ * Remembers the active tab per window key and group for the session, so a re-render or a
+ * reopen never drops the user back to the first tab (legacy "flash back to Basic").
+ */
+function createTabMemory() {
+  const memory = new Map();
+  return {
+    get: (key, group, fallback) => memory.get(key)?.[group] ?? fallback,
+    set(key, group, tab) {
+      memory.set(key, { ...(memory.get(key) ?? {}), [group]: tab });
+    }
+  };
+}
+
+/**
+ * Marks the remembered tab active inside `root`. Markup contract:
+ *   <nav class="bxf-tabs" data-bxf-tab-group="main">
+ *     <button class="bxf-tab" data-bxf-tab="basic">…</button>
+ *   <section class="bxf-tab-panel" data-bxf-tab-group="main" data-bxf-tab="basic">…</section>
+ * The first tab of a group is the default.
+ */
+function applyTabs(root, memory, key) {
+  for (const nav of root.querySelectorAll("nav[data-bxf-tab-group]")) {
+    const group = nav.dataset.bxfTabGroup;
+    const tabs = [...nav.querySelectorAll("[data-bxf-tab]")];
+    if (!tabs.length) continue;
+    const ids = tabs.map((t) => t.dataset.bxfTab);
+    let active = memory.get(key, group, ids[0]);
+    if (!ids.includes(active)) active = ids[0];
+    for (const el of root.querySelectorAll(`[data-bxf-tab-group="${group}"] [data-bxf-tab], [data-bxf-tab-group="${group}"][data-bxf-tab]`)) {
+      const on = el.dataset.bxfTab === active;
+      el.classList.toggle("is-active", on);
+      if (el.matches("[role=tab]")) el.setAttribute("aria-selected", String(on));
+    }
+  }
+}
+
+/** Delegated click handler: finds the tab with closest(), so clicks on inner spans work. */
+function handleTabClick(event, root, memory, key) {
+  const tab = event.target.closest?.("nav[data-bxf-tab-group] [data-bxf-tab]");
+  if (!tab || !root.contains(tab)) return false;
+  const group = tab.closest("nav[data-bxf-tab-group]").dataset.bxfTabGroup;
+  memory.set(key, group, tab.dataset.bxfTab);
+  applyTabs(root, memory, key);
+  return true;
+}
+const m=createTabMemory();const r=document.querySelector('.application');applyTabs(r,m,'k');</script></body></html>
