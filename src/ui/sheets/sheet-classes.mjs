@@ -1,3 +1,4 @@
+import { createBagWindows } from "./bag-window.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { explainUse } from "../base/use-why.mjs";
 import { prepareItemSheetContext } from "./item-sheet-context.mjs";
@@ -18,7 +19,7 @@ import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mj
  * Builds the sheet classes from Foundry's application namespace (passed in, so nothing
  * touches Foundry globals at import time). `env` supplies game/CONFIG access for context.
  */
-export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false } = {}) {
+export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false, bagAccess = null, myActor = () => null } = {}) {
   // Set below, once the strip exists; the item sheet draws an Effect as an effect sheet (M5-7, board 16).
   let effectSheets = null;
   const fxInfo = createEffectInfo(env, { resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id });
@@ -180,8 +181,11 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   // Pop-out inventory windows (owner 2026-11-09).
   const floating = registry ? createFloatingInventory(applications, BuxaAppMixin, { env, registry, invTab }) : null;
   if (floating) invTab?.setFloating(floating);
+  // Bag windows (M6, board 26): a carried bag popped out, a bag on the scene.
+  const bagWindows = registry && invTab && bagAccess ? createBagWindows(applications, BuxaAppMixin, { env, registry, invTab, inventory, bagAccess, myActor }) : null;
+  if (bagWindows) invTab.setBagWindows(bagWindows);
   const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, env });
-  return { ActorSheet, ItemSheet: BuxaItemSheet, floating };
+  return { ActorSheet, ItemSheet: BuxaItemSheet, floating, bagWindows };
 }
 
 function targetLabel(target, CONFIG, game) {

@@ -45,6 +45,8 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
       storage: compartmentsOf(rules).length > 0,
       compartments: compartmentsOf(rules),
       uuid: item.uuid,
+      // Broken (board 27, Q3): greyed on the grid, can't be used or open anything until repaired.
+      broken: item._source?.flags?.[MODULE_ID]?.broken === true,
       // Equipment (M5): where it can be worn, what it grants, its level requirement.
       ...equipModelOf(rules, { type: item.type, subtype: sys.type?.value })
     };

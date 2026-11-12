@@ -58,6 +58,7 @@ let progressionRef;
 let equipmentRef;
 let floatingRef;
 let bagAccessRef;
+let bagWindowsRef;
 let equipArtEditorRef;
 let effectRuntime;
 let effectsRef;
@@ -268,6 +269,7 @@ Hooks.once("init", () => {
     beamStrength: (rarity) => beamOpacityOf(runtime.registry.get("itemDisplay").look, rarity),
     plainDefault: () => runtime.registry.get("itemDisplay").item?.plainIcon === true,
     effectDrop: createEffectDrops({ env: globalThis, effects: effectRuntime, notify: notices.notify }).onCanvasDrop,
+    openBag: (scene, recordId, actor, at) => bagWindowsRef?.openGround(scene, recordId, actor, at),
     notify: notices.notify,
     pickupNotice: notices.pickup
   });
@@ -368,7 +370,9 @@ Hooks.once("init", () => {
     itemDisplay: () => runtime.registry.get("itemDisplay"),
     effects: effectRuntime, effectsUi, playersRemoveHarmful: () => runtime.registry.get("playersRemoveHarmful") === true,
     resourceChoices: () => (runtime.registry.get("progression").resources ?? []).map((r) => ({ id: r.id, label: r.label })),
+    bagAccess: bagAccessRef, myActor: () => lootCanvas?.myActor(),
     outside: {
+      groundBag: (sheet, drop) => bagWindowsRef?.dropFromSheet(sheet, drop) ?? false,
       scene: (sheet, drop) => lootCanvas.dropFromSheet(sheet, drop),
       quickDrop: (sheet, drop) => lootCanvas.quickDrop(sheet, drop),
       rangeShow: (sheet, drag) => lootCanvas.showDropRange(sheet.actor, drag),
@@ -398,6 +402,7 @@ Hooks.once("init", () => {
     }
   });
   floatingRef = sheets.floating;
+  bagWindowsRef = sheets.bagWindows;
   // The inventory grid is shared by the sheet and the pop-out window (partial "bxf-inv-grid").
   foundry.applications.handlebars.loadTemplates({ "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs`, "bxf-inv-bags": `modules/${MODULE_ID}/templates/actor/inventory-bags.hbs`, "bxf-storage-panel": `modules/${MODULE_ID}/templates/storage-panel.hbs`, "bxf-attach-panel": `modules/${MODULE_ID}/templates/effects/attach-panel.hbs`, "bxf-dir-folder": `modules/${MODULE_ID}/templates/directory/folder.hbs`, "bxf-dir-card": `modules/${MODULE_ID}/templates/directory/card.hbs` });
   const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);
@@ -472,6 +477,7 @@ Hooks.once("ready", () => {
   lootCanvas.start();
   // Pop-out inventories this user had open come back where they were (owner 2026-11-09).
   floatingRef?.restore();
+  bagWindowsRef?.restore();
   // M11a: the Items directory's Main folder (R6), created once by the active GM.
   if (game.settings.get(MODULE_ID, "buxaDirectories") !== false) Promise.all(["Item", "Actor", "Scene"].map((t) => ensureMainFolder(globalThis, t))).then(() => { ui.items?.render(); ui.actors?.render(); ui.scenes?.render(); });
   createRechargeAuto({ env: globalThis, gateway: runtime.gateway, logger: runtime.logger }).start();

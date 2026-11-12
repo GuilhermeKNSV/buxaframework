@@ -10,6 +10,7 @@ import { buildBagsContext } from "./bags-context.mjs";
  * drop for compartments, the "Open bag" menu entry, folding. deps: { inventory, equipment, env, plainDefault() }
  */
 export function createInventoryBags({ inventory, equipment, env, plainDefault = () => false }) {
+  let windows = null;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const bagsOf = (actor) => readBags(readPlacements(inventory.flagOf(actor)).bags);
@@ -21,7 +22,8 @@ export function createInventoryBags({ inventory, equipment, env, plainDefault = 
     const bags = bagsOf(actor);
     return buildBagsContext(inventory.bagsOf(actor), {
       shown: (id) => worn.has(id) || (sheet ? opened(sheet).has(id) : false), folded: sheet ? folded(sheet) : new Set(),
-      bagParent: (id) => bags[id]?.bag ?? null, editable: actor.isOwner, localize: L, format: F, plainDefault: plainDefault()
+      bagParent: (id) => bags[id]?.bag ?? null, editable: actor.isOwner, localize: L, format: F, plainDefault: plainDefault(),
+      popped: (id) => Boolean(windows) && !sheet?.bxfBagWin && windows.isOpen(actor, id), canPop: Boolean(windows) && actor.isOwner
     });
   }
 
@@ -76,6 +78,14 @@ export function createInventoryBags({ inventory, equipment, env, plainDefault = 
 
   function wire(sheet) {
     sheet.bxfScope.listen(sheet.element, "click", (e) => {
+      const pop = e.target.closest?.("[data-bag-pop]");
+      if (pop && windows) {
+        const r = pop.closest(".bxf-bag")?.getBoundingClientRect();
+        windows.openActor(sheet.actor, pop.dataset.bagPop, r ? { left: Math.round(r.right + 16), top: Math.round(r.top) } : null);
+        return;
+      }
+      const dock = e.target.closest?.("[data-bag-dock]");
+      if (dock && windows) { windows.dock(sheet.actor, dock.dataset.bagDock); return; }
       const b = e.target.closest?.("[data-bag-fold]");
       if (!b) return;
       const set = folded(sheet);
@@ -84,5 +94,5 @@ export function createInventoryBags({ inventory, equipment, env, plainDefault = 
     });
   }
 
-  return { context, check, drop, modelOf, menuEntry, onMenu, wire };
+  return { context, check, drop, modelOf, menuEntry, onMenu, wire, setWindows: (w) => { windows = w; } };
 }

@@ -17,6 +17,8 @@ export function buildBagsContext(bags, o) {
     const color = rarityColorVar(bag.rarity);
     return {
       id: bag.id, name: bag.name, img: bag.img, color, folded: o.folded.has(bag.id),
+      // In its own window (board 26): the sheet shows a "bring back" line instead of the compartments.
+      popped: o.popped?.(bag.id) === true, canPop: o.canPop === true,
       count: F(boards.length === 1 ? "BUXA.Bag.OneComp" : "BUXA.Bag.Comps", { n: boards.length }),
       comps: boards.map((board) => {
         const grid = buildInventoryContext(board, { editable: o.editable, localize: L, format: F, plainDefault: o.plainDefault });

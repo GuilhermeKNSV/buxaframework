@@ -232,4 +232,9 @@
 - [ ] A bag cannot go inside itself; dropping a bag on the ground/another actor keeps its contents.
 
 - [x] **Board 26 (floating bag window)**: approved, Q1 A (rules → board 27), Q2 A.
-- [ ] **Board 27 (opening rules: who, key, what happens to the key)**: approve; Q3 build a small Broken state, Q4 reuse for chests.
+- [x] **Board 27**: approved (Q3 build Broken, Q4 reusable opening rules).
+- [ ] **M6 bag windows, check in Foundry:**
+  - Bag header ⇱ pops a carried bag into its own window; the sheet shows "Open in its own window · Bring it back". Drag items between the window, the grid and other bags. F5 brings the window back.
+  - Drop a bag on the scene, right-click it: Open bag / Pick up. Open bag opens its window beside it; drag items out onto your sheet, drag items from your sheet into it, double-click takes into your selected character.
+  - Configure → Storage → Opening: try GM only, Chosen players, Needs an item (pick a key or drop one), each "Then the key" option, Once unlocked vs every time. A locked bag shows "Locked" in its right-click menu; opening with a key posts a chat line.
+  - A broken key is grey with a red slash, can't be used; GM right-click → Repair.

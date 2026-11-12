@@ -196,6 +196,23 @@ export const SETTING_DEFINITIONS = {
       return { value: { schemaVersion: 1, entries }, errors: [] };
     }
   },
+  // Bag windows (M6, board 26): which bags are popped out of a sheet, and where each bag window sits. Per user.
+  bagWindows: {
+    scope: "user",
+    config: false,
+    type: Object,
+    versions: [1],
+    default: () => ({ schemaVersion: 1, entries: {} }),
+    normalize(value) {
+      const entries = {};
+      const num = (v) => (Number.isFinite(v) ? Math.round(v) : undefined);
+      for (const [key, e] of Object.entries(value?.entries ?? {}).slice(0, 500)) {
+        if (typeof key !== "string" || key.length > 300 || !e || typeof e !== "object") continue;
+        entries[key] = { open: e.open === true, left: num(e.left), top: num(e.top) };
+      }
+      return { value: { schemaVersion: 1, entries }, errors: [] };
+    }
+  },
   sheetUi: {
     scope: "client",
     config: false,

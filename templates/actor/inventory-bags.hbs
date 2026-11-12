@@ -4,8 +4,11 @@
   <header class="bxf-bag__head">
     <button type="button" class="bxf-bag__fold" data-bag-fold="{{id}}" aria-expanded="{{#if folded}}false{{else}}true{{/if}}"><img src="{{img}}" alt=""><span class="bxf-bag__name">{{name}}</span></button>
     <span class="bxf-bag__count">{{count}}</span>
+    {{#if canPop}}{{#unless inWindow}}{{#unless popped}}<button type="button" class="bxf-bag__pop" data-bag-pop="{{id}}" aria-label="{{localize "BUXA.Bag.PopOut"}}"><i class="fa-solid fa-up-right-from-square" inert></i></button>{{/unless}}{{/unless}}{{/if}}
   </header>
-  {{#unless folded}}
+  {{#if popped}}
+  <div class="bxf-bag__docked"><span>{{localize "BUXA.Bag.InWindow"}}</span><button type="button" class="bxf-bag__link" data-bag-dock="{{id}}">{{localize "BUXA.Bag.BringBack"}}</button></div>
+  {{else}}{{#unless folded}}
   <div class="bxf-bag__body">
     {{#each comps}}
     <div class="bxf-bag__comp" style="--f: {{frameColor}}">
@@ -17,7 +20,7 @@
         {{#each slotCells}}<span class="bxf-inv__slot" style="left: {{left}}px; top: {{top}}px"></span>{{/each}}
         <div class="bxf-inv__foot" data-bxf-foot hidden></div>
         {{#each items}}
-        <div class="bxf-inv__item{{#if cells}} is-shaped{{/if}}" data-item-id="{{id}}" data-shape="{{shape}}" data-rot="{{rot}}" data-stack="{{stackKey}}"{{#if bag}} data-bag="1"{{/if}}
+        <div class="bxf-inv__item{{#if cells}} is-shaped{{/if}}{{#if broken}} is-broken{{/if}}" data-item-id="{{id}}" data-shape="{{shape}}" data-rot="{{rot}}" data-stack="{{stackKey}}"{{#if bag}} data-bag="1"{{/if}}
           style="left: {{left}}px; top: {{top}}px; width: {{width}}px; height: {{height}}px; --c: {{color}}" aria-label="{{name}}" role="button" tabindex="0">
           <span class="bxf-inv__clip" style="clip-path: {{clip}}">
             {{#if cells}}{{#each cells}}<i class="bxf-inv__cellbg" style="left: {{left}}px; top: {{top}}px; border-width: {{edges}}"></i>{{/each}}{{/if}}
@@ -31,6 +34,6 @@
     </div>
     {{/each}}
   </div>
-  {{/unless}}
+  {{/unless}}{{/if}}
 </section>
 {{/each}}

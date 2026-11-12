@@ -289,7 +289,8 @@
         "no-target": "Target a token first.",
         "no-gm": "A GM must be online to affect others.",
         "effect-failed": "The effect did not land.",
-        "limit": "That character cannot hold more effects."
+        "limit": "That character cannot hold more effects.",
+        "broken": "It is broken. The GM can repair it."
       },
       "UsedOn": "{name} used",
       "RestoreN": "+{n}",
@@ -1832,8 +1833,16 @@
         "outside": "It doesn't fit there.",
         "missing": "That item or bag is gone.",
         "busy": "Busy, try again.",
-        "write-failed": "It could not be moved."
-      }
+        "write-failed": "It could not be moved.",
+        "not-open": "Open the bag first.",
+        "gone": "It is no longer there.",
+        "not-allowed": "You can't do that.",
+        "no-token": "Your character needs a token on this scene.",
+        "bad-amount": "Wrong amount."
+      },
+      "PopOut": "Open in its own window",
+      "InWindow": "Open in its own window.",
+      "BringBack": "Bring it back"
     },
     "Store": {
       "Group": "Storage",

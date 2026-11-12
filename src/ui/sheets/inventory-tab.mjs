@@ -183,6 +183,8 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
         // Another window of the same character (pop-out inventory ↔ sheet): an equipment slot equips, the grid moves.
         const same = await dropOnOwnWindow(sheet, drop);
         if (same !== null) return same;
+        // Onto a bag lying on the scene, open in its window (board 26): stored in it through the GM.
+        if (drop.target?.closest?.(".bxf-bag-win.is-ground") && outside.groundBag) return outside.groundBag(sheet, drop);
         const board = env.document.getElementById("board");
         const where = drop.target?.closest?.("#items, .directory.items-sidebar, [data-tab='items']") ? "directory"
           : drop.target?.closest?.(".bxf-player-sheet") ? "sheet"
@@ -204,6 +206,19 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     if (!target || target === sheet || target.actor !== sheet.actor) return null;
     const slot = drop.target.closest("[data-eq-slot]");
     if (slot && eqTab) return eqTab.equipTo(target, drop.id, slot.dataset.eqSlot, Number(slot.dataset.eqPos) || 0);
+    // A compartment in the other window (a bag popped out, board 26): into that bag, at the cell under the pointer.
+    const comp = drop.target.closest("[data-bxf-grid][data-bag]");
+    if (comp) {
+      if (eqTab?.worn(sheet.actor, drop.id)) { notices.warn(L("BUXA.Bag.Why.worn")); return false; }
+      const r = comp.getBoundingClientRect();
+      const c = Number(comp.dataset.cell) || 48;
+      const x = Math.floor((drop.clientX - r.left) / c);
+      const y = Math.floor((drop.clientY - r.top) / c);
+      const to = comp.dataset.mode === "complex" ? { x, y, rot: 0 } : { slot: y * Math.max(1, Math.round(comp.clientWidth / c)) + x };
+      const res = await inventory.moveToBag(sheet.actor, drop.id, comp.dataset.bag, comp.dataset.comp, to);
+      if (!res.ok) warn(res.reason);
+      return res.ok;
+    }
     const cell = cellAt(target, drop);
     if (!cell) return false;
     const board = inventory.board(sheet.actor);
@@ -233,6 +248,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
       rules?.uses?.recharge?.button && actor.isOwner ? { key: "recharge", label: acts.rechargeLabel, detail: acts.showRecharge ? L("BUXA.Inv.Menu.RechargeDetail") : L("BUXA.Inv.Menu.AlreadyFull"), disabled: !acts.showRecharge } : null,
       model.quantity >= 2 && actor.isOwner ? { key: "split", label: L("BUXA.Inv.Menu.Split"), detail: F("BUXA.Inv.Menu.SplitDetail", { n: model.quantity }) } : null,
       outside.quickDrop && actor.isOwner ? { key: "drop", label: L("BUXA.Inv.Menu.Drop"), detail: hasScene ? L("BUXA.Inv.Menu.DropDetail") : L("BUXA.Inv.Menu.NoScene"), disabled: !hasScene } : null,
+      model.broken && env.game.user.isGM ? { key: "repair", label: L("BUXA.Open.Repair"), detail: L("BUXA.Open.RepairDetail") } : null,
       { key: "open", label: L("BUXA.Inv.Menu.Open"), detail: L("BUXA.Inv.Menu.OpenDetail") },
       actor.isOwner ? { key: "delete", label: L("BUXA.Inv.Menu.Delete"), detail: F("BUXA.Inv.Menu.DeleteFrom", { actor: actor.name }), danger: true } : null
     ].filter(Boolean);
@@ -258,6 +274,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
           if (ok) notices.info(F("BUXA.Inv.Done.Dropped", { item: doc.name, actor: actor.name }));
         }
         if (key === "delete") remove(sheet, doc);
+        if (key === "repair" && gateway) await gateway.update(doc, { flags: { [MODULE_ID]: { broken: false } } }, { context: { action: "item-repair" } });
         bagsUi.onMenu(sheet, key, id);
       }
     });
@@ -312,7 +329,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
 
   /** Cell under a client point on this sheet's grid, if any (drop point preference, R40). */
   function cellAt(sheet, event) {
-    const grid = sheet.element.querySelector("[data-bxf-grid]");
+    const grid = sheet.element.querySelector("[data-bxf-grid]:not([data-bag])");
     if (!grid || !event) return null;
     const r = grid.getBoundingClientRect();
     const c = Number(grid.dataset.cell) || 48;
@@ -398,5 +415,5 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     }
   }
 
-  return { context, wire, sort, check, canStack, dropNative, afterRender, setFloating: (f) => { floating = f; } };
+  return { context, wire, sort, check, canStack, dropNative, afterRender, setFloating: (f) => { floating = f; }, setBagWindows: (w) => bagsUi.setWindows(w) };
 }

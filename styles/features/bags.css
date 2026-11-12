@@ -20,4 +20,16 @@
   /* A cell outside the compartment's shape: hatched, so it reads as "not part of the bag". */
   .bxf .bxf-bag__hole { position: absolute; width: var(--cell); height: var(--cell); pointer-events: none; background: repeating-linear-gradient(135deg, var(--bxf-surface-1) 0 5px, var(--bxf-surface-0) 5px 10px); }
   .bxf .bxf-bag__lost { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  /* Bag windows (M6, board 26) */
+  .bxf .window-content button.bxf-bag__pop { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; min-height: 0; margin: 0; padding: 0; border: 1px solid var(--c); border-radius: 0; background: none; box-shadow: none; transition: none; color: var(--c); font-size: 11px; cursor: pointer; }
+  .bxf .window-content button.bxf-bag__pop:hover, .bxf .window-content button.bxf-bag__pop:focus-visible { background: color-mix(in srgb, var(--c) 18%, transparent); outline: none; }
+  .bxf .bxf-bag__docked { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; color: var(--bxf-ink-muted); font: 500 12px var(--bxf-font-sans); }
+  .bxf .window-content button.bxf-bag__link { display: inline-flex; align-items: center; width: auto; height: 24px; min-height: 0; margin: 0; padding: 0 2px; border: none; background: none; box-shadow: none; color: var(--bxf-accent); font: inherit; text-decoration: underline; cursor: pointer; }
+  .bxf.bxf-bag-win .window-content { padding: 0; }
+  .bxf.bxf-bag-win .bxf-bag { margin-top: 0; border: none; }
+  .bxf.bxf-bag-win .bxf-bag__head { display: none; }
+  .bxf.bxf-bag-win .window-header { border-bottom: 1px solid var(--bxf-line-strong); }
+  /* Broken (board 27, Q3): greyed, with a small crack mark. */
+  .bxf .bxf-inv__item.is-broken img { filter: grayscale(1) brightness(0.6); }
+  .bxf .bxf-inv__item.is-broken::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, transparent 47%, color-mix(in srgb, var(--bxf-invalid) 80%, transparent) 48% 52%, transparent 53%); pointer-events: none; }
 }
