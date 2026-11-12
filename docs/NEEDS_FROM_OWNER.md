@@ -239,3 +239,4 @@
   - Configure → Storage → Opening: try GM only, Chosen players, Needs an item (pick a key or drop one), each "Then the key" option, Once unlocked vs every time. A locked bag shows "Locked" in its right-click menu; opening with a key posts a chat line.
   - A broken key is grey with a red slash, can't be used; GM right-click → Repair.
 - [x] **Board 28**: B chosen and built (name plate on the frame; the frame grows to fit a long name instead of cutting it). Check in Foundry: sheet bags, pop-out window (grab the plate to move), ground bag window.
+- [ ] **Drag matrix (docs/DRAG_MATRIX.md)**: try each from→to pair in Foundry; tell me any that feels wrong.

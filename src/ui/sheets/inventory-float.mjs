@@ -69,6 +69,7 @@ export function createFloatingInventory({ api }, BuxaAppMixin, { env, registry, 
       // Redraw with the actor like its sheet does (document apps registry).
       this.#actor.apps[this.id] = this;
       invTab.wire(this);
+      invTab.wireNativeDrop(this);
       // Pinned: the header and the resize corner do nothing (the buttons still work).
       this.bxfScope.listen(this.element, "pointerdown", (e) => {
         if (!this.pinned) return;

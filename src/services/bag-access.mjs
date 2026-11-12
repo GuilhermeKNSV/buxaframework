@@ -1,7 +1,7 @@
 import { MODULE_ID } from "../data/module.mjs";
 import { readItemRules } from "../core/items/rules.mjs";
 import { chargeState, spendOne } from "../core/items/uses.mjs";
-import { centerOf, distanceUnits } from "../core/loot/records.mjs";
+import { centerOf, distanceUnits, makeRecord, clampInside } from "../core/loot/records.mjs";
 import { openingOf, decideOpen, findKey, keyOutcome } from "../core/storage/opening.mjs";
 import { planIntoCompartment, planFirstFit } from "../core/storage/storage.mjs";
 import { OUTER, extractEntry, insertEntry, moveEntries, packedOf, withPacked } from "../core/storage/packed.mjs";
@@ -173,7 +173,69 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     return { ok: true };
   }
 
+  /** One write of the scene's loot: the ground bag's contents and other records change together (never lost). */
+  function writeBoth(scene, record, produce, action) {
+    return writeLoot(scene, (l) => {
+      const rec = l.items[record.id] ?? reject("gone");
+      if ((rec.rev ?? 0) !== (record.rev ?? 0)) reject("busy");
+      const { packed, items } = produce(packedOf(rec.data), { ...l.items });
+      items[rec.id] = { ...rec, data: withPacked(rec.data, packed), rev: (rec.rev ?? 0) + 1 };
+      return { ...l, items };
+    }, action);
+  }
+
+  /** GM side: an item lying on the map put into a bag lying on the map (drag one onto the other's window). */
+  async function handleStow({ payload, senderId }) {
+    const { scene, record, user, token } = await ground(payload, senderId);
+    mustBeOpen(user, scene, record);
+    const item = lootOf(scene).items[payload.itemRecordId] ?? reject("gone");
+    if (item.id === record.id) reject("bag-cycle");
+    const grid = F.grid(scene);
+    if (!user.isGM && distanceUnits(tokenCenter(token, grid), centerOf(item), grid.size, grid.distance) > getRules().lootDistance) reject("too-far");
+    const fake = (d, i) => ({ _source: d, id: i, name: d?.name, img: d?.img, type: d?.type, uuid: null });
+    const model = { ...inventory.modelOf(fake(item.data, "__new__")), quantity: item.quantity };
+    const place = placeFor(record, model, payload.target).bags.__new__;
+    await writeBoth(scene, record, (packed, items) => {
+      delete items[item.id];
+      return { packed: insertEntry(packed, { ...item.data, system: { ...item.data.system, quantity: item.quantity } }, place, newId).packed, items };
+    }, "bag-stow");
+    return { name: item.name };
+  }
+
+  /** GM side: something in a bag on the map dropped out onto the map. */
+  async function handleDropOut({ payload, senderId }) {
+    const { scene, record, user } = await ground(payload, senderId);
+    mustBeOpen(user, scene, record);
+    const out = extractEntry(packedOf(record.data), payload.entryId);
+    if (!out.ok) reject(out.reason);
+    const grid = F.grid(scene);
+    const point = clampInside(payload.point ?? centerOf(record), grid.size, grid.rect);
+    const rec = makeRecord({ id: newId(), data: out.data, quantity: out.data.system?.quantity ?? 1, point, size: grid.size, origin: null, at: Date.now() });
+    await writeBoth(scene, record, (_packed, items) => ({ packed: out.rest, items: { ...items, [rec.id]: rec } }), "bag-drop-out");
+    return { recordId: rec.id, name: rec.name };
+  }
+
+  /** GM side: a world or compendium item copied into a bag on the map (drag from the Items sidebar). */
+  async function handlePlaceWorld({ payload, senderId }) {
+    const scene = F.scene(payload.sceneId) ?? reject("no-scene");
+    const user = F.user(senderId) ?? reject("not-allowed");
+    const record = lootOf(scene).items[payload.recordId] ?? reject("gone");
+    if (!rulesOfData(record.data)?.storage?.compartments?.length) reject("not-a-bag");
+    mustBeOpen(user, scene, record);
+    const source = await F.doc(payload.itemUuid);
+    if (!source || !source.testUserPermission?.(user, "OBSERVER")) reject("not-allowed");
+    const data = source.toObject();
+    data.flags = { ...(data.flags ?? {}), [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), origin: source.uuid } };
+    const fake = { _source: data, id: "__new__", name: data.name, img: data.img, type: data.type, uuid: null };
+    const place = placeFor(record, inventory.modelOf(fake), payload.target).bags.__new__;
+    await writeBoth(scene, record, (packed, items) => ({ packed: insertEntry(packed, data, place, newId).packed, items }), "bag-place-world");
+    return { name: data.name };
+  }
+
   function register() {
+    authority.register("bag.stow", handleStow);
+    authority.register("bag.dropOut", handleDropOut);
+    authority.register("bag.placeWorld", handlePlaceWorld);
     authority.register("bag.open", handleOpen);
     authority.register("bag.take", handleTake);
     authority.register("bag.put", handlePut);
@@ -192,6 +254,9 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     take: (p) => ask("bag.take", p),
     put: (p) => ask("bag.put", p),
     shift: (p) => ask("bag.shift", p),
-    handlers: { handleOpen, handleTake, handlePut, handleShift }
+    stow: (p) => ask("bag.stow", p),
+    dropOut: (p) => ask("bag.dropOut", p),
+    placeWorld: (p) => ask("bag.placeWorld", p),
+    handlers: { handleOpen, handleTake, handlePut, handleShift, handleStow, handleDropOut, handlePlaceWorld }
   };
 }

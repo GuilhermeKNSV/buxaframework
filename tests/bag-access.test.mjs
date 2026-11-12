@@ -37,7 +37,7 @@ function world({ gm = false, near = true, opening = defaultOpening(), keys = [] 
   scene.id = "s";
   const user = { id: "u", isGM: gm };
   const token = { x: near ? 400 : 4000, y: 400, width: 1, height: 1 };
-  const F = { scene: () => scene, actor: async () => actor, doc: async (uuid) => (uuid === "Item.bent" ? { uuid, toObject: () => ({ name: "Bent Key", system: {}, flags: {} }) } : null), user: () => user, tokensOf: () => [token],
+  const F = { scene: () => scene, actor: async () => actor, doc: async (uuid) => (uuid === "Item.bent" ? { uuid, toObject: () => ({ name: "Bent Key", system: {}, flags: {} }), testUserPermission: () => true } : null), user: () => user, tokensOf: () => [token],
     grid: () => ({ size: 100, distance: 5, rect: { x: 0, y: 0, width: 5000, height: 1000 } }), chat: async () => {} };
   let n = 0;
   const lootRules = defaultLootRules();
@@ -118,5 +118,22 @@ describe("ground bags (boards 26, 27)", () => {
     expect([...w.map.values()].map((d) => d.name).sort()).toEqual(["Gem", "Pack"]);
     const back = [...w.map.values()].find((d) => d.name === "Gem");
     expect(w.actor._source.flags[M].inventory.bags[back.id].bag).toBe([...w.map.values()].find((d) => d.name === "Pack").id);
+  });
+
+  it("a ground item stowed in a ground bag, dropped out again, and a sidebar item copied in: one write each, nothing lost", async () => {
+    const w = world();
+    await w.call("handleOpen", {});
+    const rope = makeRecord({ id: "rope", data: { name: "Rope", system: { quantity: 1 }, flags: {} }, quantity: 1, point: { x: 550, y: 450 }, size: 100, at: 1 });
+    w.scene._source.flags[M].loot.items.rope = rope;
+    await w.call("handleStow", { itemRecordId: "rope" });
+    const items = () => w.scene._source.flags[M].loot.items;
+    expect(items().rope).toBeUndefined();
+    expect(packedOf(w.rec().data).map((c) => c.data.name).sort()).toEqual(["Gem", "Rope"]);
+    const ropeEntry = packedOf(w.rec().data).find((c) => c.data.name === "Rope");
+    const out = await w.call("handleDropOut", { entryId: ropeEntry.id, point: { x: 700, y: 450 } });
+    expect(items()[out.recordId].name).toBe("Rope");
+    expect(packedOf(w.rec().data).map((c) => c.data.name)).toEqual(["Gem"]);
+    await w.call("handlePlaceWorld", { itemUuid: "Item.bent" });
+    expect(packedOf(w.rec().data).map((c) => c.data.name).sort()).toEqual(["Bent Key", "Gem"]);
   });
 });

@@ -15,7 +15,17 @@ import { buildBagsContext } from "./bags-context.mjs";
  *
  * deps: { env, registry, invTab, inventory, bagAccess, myActor() }
  */
-export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab, inventory, bagAccess, myActor = () => null }) {
+/** The Item a Foundry drag carries ({ type, uuid }), or null. */
+function readItemDrag(e) {
+  try {
+    const data = JSON.parse(e.dataTransfer?.getData("text/plain") || "null");
+    return data?.type === "Item" && typeof data.uuid === "string" ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab, inventory, bagAccess, equipment = null, myActor = () => null }) {
   const { HandlebarsApplicationMixin, ApplicationV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -68,6 +78,7 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
       await super._onFirstRender(context, options);
       this.#actor.apps[this.id] = this;
       invTab.wire(this);
+      invTab.wireNativeDrop(this);
     }
     async _onRender(context, options) {
       await super._onRender(context, options);
@@ -155,7 +166,6 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
         modelOf,
         // Out onto one of your characters' inventory grids: previewed there, taken in at that cell.
         foreignOk: (grid) => {
-          if (grid.dataset.bag) return false;
           const app = instance(grid.closest(".application")?.id);
           const actor = app?.actor ?? app?.document;
           return Boolean(actor?.documentName === "Actor" && actor.isOwner);
@@ -176,17 +186,41 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
             const app = instance(target.foreign);
             const actor = app?.actor ?? app?.document;
             if (!actor) return false;
+            // Into one of your bags: taken, then put at that cell (first place it fits if that one is taken).
+            if (target.bag) {
+              const res = await bagAccess.take({ sceneId: this.sceneId, recordId: this.recordId, actorUuid: actor.uuid, entryId: id });
+              if (!res.ok) { notices.warn(why(res.reason)); return false; }
+              const moved = await inventory.moveToBag(actor, res.itemId, target.bag, target.comp, target.slot !== undefined ? { slot: target.slot } : { x: target.x, y: target.y, rot: target.rot ?? 0 });
+              if (!moved.ok) await inventory.moveToBag(actor, res.itemId, target.bag);
+              return true;
+            }
             return take(this, id, actor, cellOf(target, app.element.querySelector("[data-bxf-grid]:not([data-bag])")));
           }
           const res = await bagAccess.shift({ sceneId: this.sceneId, recordId: this.recordId, actorUuid: myActor()?.uuid, entryId: id, target });
           if (!res.ok) notices.warn(why(res.reason));
           return res.ok;
         },
-        // Out of the bag onto one of your character's windows: taken into that character, near where it was let go.
+        // Out of the bag: onto an equipment slot (taken and worn), onto the map (dropped there), or onto one of your
+        // character's windows (taken in near where it was let go).
         onDropOutside: async (drop) => {
+          const slot = drop.target?.closest?.("[data-eq-slot]");
           const appEl = drop.target?.closest?.(".application");
           const app = appEl && instance(appEl.id);
           const actor = app?.actor ?? app?.document;
+          if (slot && actor?.isOwner && equipment) {
+            const res = await bagAccess.take({ sceneId: this.sceneId, recordId: this.recordId, actorUuid: actor.uuid, entryId: drop.id });
+            if (!res.ok) { notices.warn(why(res.reason)); return false; }
+            const worn = await equipment.equip(actor, res.itemId, slot.dataset.eqSlot, Number(slot.dataset.eqPos) || 0);
+            if (!worn.ok) notices.warn(L(`BUXA.Equip.Refuse.${worn.reason}`));
+            return true;
+          }
+          const board = env.document.getElementById("board");
+          if (board && (drop.target === board || board.contains(drop.target)) && env.canvas?.scene?.id === this.sceneId) {
+            const point = env.canvas.canvasCoordinatesFromClient({ x: drop.clientX, y: drop.clientY });
+            const res = await bagAccess.dropOut({ sceneId: this.sceneId, recordId: this.recordId, actorUuid: myActor()?.uuid, entryId: drop.id, point });
+            if (!res.ok) notices.warn(why(res.reason));
+            return res.ok;
+          }
           if (!actor || actor.documentName !== "Actor" || !actor.isOwner) return false;
           const grid = appEl.querySelector("[data-bxf-grid]:not([data-bag])");
           let prefer = null;
@@ -204,6 +238,22 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
     }
     async _onRender(context, options) {
       await super._onRender(context, options);
+      if (!this.bxfNativeWired) {
+        this.bxfNativeWired = true;
+        this.bxfScope.listen(this.element, "dragover", (e) => e.preventDefault());
+        this.bxfScope.listen(this.element, "drop", async (e) => {
+          e.preventDefault();
+          const data = readItemDrag(e);
+          if (data?.type !== "Item" || !data.uuid) return;
+          const doc = env.foundry.utils.fromUuidSync?.(data.uuid);
+          const target = targetAt(e.target, e.clientX, e.clientY);
+          // From one of your characters: put in. From the sidebar or a compendium: a copy goes in.
+          const res = doc?.parent?.documentName === "Actor"
+            ? await bagAccess.put({ sceneId: this.sceneId, recordId: this.recordId, actorUuid: doc.parent.uuid, itemId: doc.id, target })
+            : await bagAccess.placeWorld({ sceneId: this.sceneId, recordId: this.recordId, actorUuid: myActor()?.uuid, itemUuid: data.uuid, target });
+          if (!res.ok) notices.warn(why(res.reason));
+        });
+      }
       if (!recordOf(this.sceneId, this.recordId)) this.close();
       if (context.inv.bags[0]) this.element.style.setProperty("--c", context.inv.bags[0].color);
     }
@@ -237,6 +287,26 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
     const win = groundWin(winId);
     if (!win) return false;
     const res = await bagAccess.put({ sceneId: win.sceneId, recordId: win.recordId, actorUuid: actor.uuid, itemId, target: { comp: target.comp, x: target.x, y: target.y, rot: target.rot, slot: target.slot } });
+    if (!res.ok) notices.warn(why(res.reason));
+    return res.ok;
+  }
+
+  /** The compartment cell under a point in a bag window (null: anywhere it fits). */
+  function targetAt(el, clientX, clientY) {
+    const grid = el?.closest?.("[data-bxf-grid]");
+    if (!grid?.dataset.comp) return null;
+    const r = grid.getBoundingClientRect();
+    const c = Number(grid.dataset.cell) || 48;
+    const x = Math.floor((clientX - r.left) / c);
+    const y = Math.floor((clientY - r.top) / c);
+    return grid.dataset.mode === "complex" ? { comp: grid.dataset.comp, x, y, rot: 0 } : { comp: grid.dataset.comp, slot: y * Math.max(1, Math.round(grid.clientWidth / c)) + x };
+  }
+
+  /** An item lying on the map dragged onto a ground bag's window: stowed in it (one write). */
+  async function stowFromScene(winEl, itemRecordId, clientX, clientY, under) {
+    const win = groundWin(winEl.id);
+    if (!win) return false;
+    const res = await bagAccess.stow({ sceneId: win.sceneId, recordId: win.recordId, actorUuid: myActor()?.uuid, itemRecordId, target: targetAt(under, clientX, clientY) });
     if (!res.ok) notices.warn(why(res.reason));
     return res.ok;
   }
@@ -286,6 +356,7 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
     openActor,
     openGround,
     isGround: (id) => Boolean(groundWin(id)),
+    stowFromScene,
     checkPut,
     putAt,
     dropFromSheet,

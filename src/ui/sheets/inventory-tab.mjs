@@ -22,6 +22,16 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Inventory tab behaviour for the player sheet (spec inventory; design m4). Keeps actor-sheet.mjs small.
  * deps: { inventory, itemUse, env, outside: { scene?, directory?, sheet? } (each (sheet, drop) → Promise<boolean>) }
  */
+/** The Item a Foundry drag carries ({ type, uuid }), or null. */
+function readItemDrag(e) {
+  try {
+    const data = JSON.parse(e.dataTransfer?.getData("text/plain") || "null");
+    return data?.type === "Item" && typeof data.uuid === "string" ? data : null;
+  } catch {
+    return null;
+  }
+}
+
 export function createInventoryTab({ fxStrip = null, inventory, equipment = null, itemUse, transfers, env, outside = {}, ghost = null, gateway = null, itemContextFor = null, plainDefault = () => false }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -55,36 +65,60 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     return placed || slotFree(board, target.slot, id) ? { ok: true } : { ok: false, reason: "occupied" };
   }
 
-  /** Green/red footprint while something is dragged in from Foundry (same verdict as the drop, R7). */
-  function nativeHover(sheet, event) {
-    const grid = sheet.element.querySelector("[data-bxf-grid]");
-    const foot = grid?.querySelector("[data-bxf-foot]");
-    const cur = ghost?.current();
-    const cell = cur && sheet.actor.isOwner ? cellAt(sheet, event) : null;
-    const key = cell ? `${cur.uuid}|${cell.x},${cell.y}` : "";
-    if (!foot || key === sheet.bxfNativeKey) return;
-    sheet.bxfNativeKey = key;
-    foot.hidden = !cell;
-    foot.replaceChildren();
-    if (!cell) return;
-    const board = inventory.board(sheet.actor);
+  /** The grid under a native drag point: a bag compartment, or the main grid. → { grid, cell, board } | null */
+  function nativeCell(sheet, event) {
+    const under = event?.target?.closest?.("[data-bxf-grid]");
+    const grid = under && sheet.element.contains(under) ? under : sheet.element.querySelector("[data-bxf-grid]:not([data-bag])");
+    if (!grid || !event) return null;
+    const r = grid.getBoundingClientRect();
     const c = Number(grid.dataset.cell) || 48;
-    const complex = board.mode === "complex";
-    const cells = complex ? footprint(cur.shape, { x: cell.x, y: cell.y, rot: 0 }) : [[cell.x, cell.y]];
-    const ok = complex ? cellsFree(board, cells, null).ok : slotFree(board, cell.y * board.cols + cell.x, null);
+    if (event.clientX < r.left || event.clientY < r.top || event.clientX >= r.right || event.clientY >= r.bottom) return null;
+    const board = grid.dataset.bag ? inventory.bagBoards(sheet.actor, grid.dataset.bag).find((b) => b.comp.id === grid.dataset.comp) : inventory.board(sheet.actor);
+    return board ? { grid, c, board, cell: { x: Math.floor((event.clientX - r.left) / c), y: Math.floor((event.clientY - r.top) / c) } } : null;
+  }
+
+  /** Green/red footprint while something is dragged in from Foundry (same verdict as the drop, R7), in any grid. */
+  function nativeHover(sheet, event) {
+    const cur = ghost?.current();
+    const at = cur && sheet.actor.isOwner ? nativeCell(sheet, event) : null;
+    const key = at ? `${cur.uuid}|${at.grid.dataset.comp ?? "main"}|${at.cell.x},${at.cell.y}` : "";
+    if (key === sheet.bxfNativeKey) return;
+    clearNative(sheet);
+    sheet.bxfNativeKey = key;
+    const foot = at?.grid.querySelector("[data-bxf-foot]");
+    if (!at || !foot) return;
+    const complex = at.board.mode === "complex";
+    const cells = complex ? footprint(cur.shape, { x: at.cell.x, y: at.cell.y, rot: 0 }) : [[at.cell.x, at.cell.y]];
+    const ok = complex ? cellsFree(at.board, cells, null).ok : slotFree(at.board, at.cell.y * at.board.cols + at.cell.x, null);
+    foot.hidden = false;
+    foot.replaceChildren();
     foot.className = `bxf-inv__foot ${ok ? "is-ok" : "is-near"}`;
     for (const [x, y] of cells) {
       const i = env.document.createElement("i");
-      i.style.left = `${x * c}px`;
-      i.style.top = `${y * c}px`;
+      i.style.left = `${x * at.c}px`;
+      i.style.top = `${y * at.c}px`;
       foot.append(i);
     }
   }
 
   function clearNative(sheet) {
-    const foot = sheet.element?.querySelector("[data-bxf-foot]");
-    if (foot) { foot.hidden = true; foot.replaceChildren(); }
+    for (const foot of sheet.element?.querySelectorAll("[data-bxf-foot]") ?? []) { foot.hidden = true; foot.replaceChildren(); }
     sheet.bxfNativeKey = "";
+  }
+
+  /** Native drags on Buxa windows that are not Foundry sheets (pop-out inventory, bag windows): same as the sheet. */
+  function wireNativeDrop(win) {
+    if (!ghost) return;
+    win.bxfScope.listen(win.element, "dragover", (e) => { e.preventDefault(); nativeHover(win, e); });
+    win.bxfScope.listen(win.element, "dragleave", (e) => { if (!win.element.contains(e.relatedTarget)) clearNative(win); });
+    win.bxfScope.listen(win.element, "drop", async (e) => {
+      e.preventDefault();
+      clearNative(win);
+      const data = readItemDrag(e);
+      if (data?.type !== "Item" || !data.uuid) return;
+      const item = await env.foundry.utils.fromUuid(data.uuid);
+      if (item) await dropNative(win, e, item);
+    });
   }
 
   const eqTab = equipment ? createEquipmentTab({ inventory, equipment, env, notices }) : null;
@@ -377,9 +411,11 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
       return land(slotEl);
     }
     // Onto a bag compartment of this character (sheet or bag window): into that bag, first place it fits there.
-    const comp = event.target?.closest?.("[data-bxf-grid][data-bag]");
-    if (comp) {
-      const moved = await inventory.moveToBag(actor, res.id, comp.dataset.bag, comp.dataset.comp);
+    const at = nativeCell(sheet, event);
+    if (at?.grid.dataset.bag) {
+      const complex = at.board.mode === "complex";
+      let moved = await inventory.moveToBag(actor, res.id, at.grid.dataset.bag, at.grid.dataset.comp, complex ? { ...at.cell, rot: 0 } : { slot: at.cell.y * at.board.cols + at.cell.x });
+      if (!moved.ok) moved = await inventory.moveToBag(actor, res.id, at.grid.dataset.bag);
       if (!moved.ok) notices.warn(L(`BUXA.Bag.Why.${moved.reason}`));
     }
     return land(await tileOf(sheet, res.id) ?? cellRect());
@@ -433,5 +469,5 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     }
   }
 
-  return { context, wire, sort, check, canStack, dropNative, afterRender, setFloating: (f) => { floating = f; }, setBagWindows: (w) => { bagWindows = w; bagsUi.setWindows(w); } };
+  return { context, wire, sort, check, canStack, dropNative, afterRender, setFloating: (f) => { floating = f; }, setBagWindows: (w) => { bagWindows = w; bagsUi.setWindows(w); }, wireNativeDrop };
 }

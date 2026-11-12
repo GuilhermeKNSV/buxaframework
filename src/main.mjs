@@ -271,6 +271,7 @@ Hooks.once("init", () => {
     effectDrop: createEffectDrops({ env: globalThis, effects: effectRuntime, notify: notices.notify }).onCanvasDrop,
     openBag: (scene, recordId, actor, at) => bagWindowsRef?.openGround(scene, recordId, actor, at),
     equip: (actor, itemId, slot, pos) => equipmentRef?.equip(actor, itemId, slot, pos),
+    stowInto: (el, recordId, x, y, under) => bagWindowsRef?.stowFromScene(el, recordId, x, y, under) ?? false,
     notify: notices.notify,
     pickupNotice: notices.pickup
   });

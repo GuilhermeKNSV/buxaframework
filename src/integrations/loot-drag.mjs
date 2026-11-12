@@ -15,7 +15,7 @@ import { makeCarry } from "./loot-carry.mjs";
  *
  * deps: { env, loot, inventory, reduced(), hit(clientX, clientY) → record, spriteOf(id) → { box, art, shadow, fit, rec }, rules(), notify, pickupNotice, L, F, colorOf(rarity) }
  */
-export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, rules, notify, pickupNotice, L, F, colorOf, plainDefault, equip = null }) {
+export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, rules, notify, pickupNotice, L, F, colorOf, plainDefault, equip = null, stowInto = null }) {
   const carryOf = makeCarry({ env, inventory, reduced, plainDefault });
   const doc = env.document;
   let press = null;
@@ -255,6 +255,16 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
       }
       stop();
       await d.carry.flyIntoTile(sheet.el, res.itemId);
+      return undefined;
+    }
+    // Onto a bag lying on the map, open in its window: stowed in it.
+    const bagWin = under?.closest?.(".bxf-bag-win.is-ground");
+    if (bagWin && stowInto) {
+      d.s.silent = true;
+      const ok = await stowInto(bagWin, d.rec.id, e.clientX, e.clientY, under);
+      if (!ok) { d.s.silent = false; return goHome(); }
+      stop();
+      await d.carry.vanish();
       return undefined;
     }
     if (sidebarAt(under)) {

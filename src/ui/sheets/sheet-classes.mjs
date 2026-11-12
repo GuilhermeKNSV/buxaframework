@@ -182,7 +182,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   const floating = registry ? createFloatingInventory(applications, BuxaAppMixin, { env, registry, invTab }) : null;
   if (floating) invTab?.setFloating(floating);
   // Bag windows (M6, board 26): a carried bag popped out, a bag on the scene.
-  const bagWindows = registry && invTab && bagAccess ? createBagWindows(applications, BuxaAppMixin, { env, registry, invTab, inventory, bagAccess, myActor }) : null;
+  const bagWindows = registry && invTab && bagAccess ? createBagWindows(applications, BuxaAppMixin, { env, registry, invTab, inventory, bagAccess, equipment, myActor }) : null;
   if (bagWindows) invTab.setBagWindows(bagWindows);
   const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, env });
   return { ActorSheet, ItemSheet: BuxaItemSheet, floating, bagWindows };
