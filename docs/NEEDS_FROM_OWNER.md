@@ -249,5 +249,5 @@
 - [x] **M7 gate**: approved by the owner 2026-11-12.
 
 ## Open — M8 hotbar and token HUD (boards first)
-- [ ] **Board 31 (hotbar)**: A big orbs (recommended) or B slim; Q1 number keys, Q2 limits, Q3 deleted actors, Q4 rarity metal.
-- [ ] **Board 32 (hotbar settings, token bars)**: approve.
+- [x] **Board 31**: A; Q1 number keys yes (rebindable), Q2 limits 12 tabs / 1-4 rows / 4-14 cols / 16 chars, Q3 removed with the actor, Q4 keep gold.
+- [x] **Board 32**: approved.
