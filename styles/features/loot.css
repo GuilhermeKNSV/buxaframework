@@ -14,5 +14,11 @@
   .bxf.bxf-loot-carry { position: fixed; left: 0; top: 0; z-index: 10000; pointer-events: none; will-change: transform; transition: opacity 0.1s; }
   .bxf.bxf-loot-carry.is-icon img { width: 100%; height: 100%; object-fit: contain; border: none; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.55)); }
   @keyframes bxf-loot-in { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+  /* Right-click on a bag on the ground (M6, board 26): Open bag / Pick up. */
+  .bxf .bxf-loot-menu { position: absolute; transform: translateY(-50%); pointer-events: auto; display: flex; flex-direction: column; min-width: 150px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-0); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5); animation: bxf-loot-in 0.18s ease-out; }
+  .bxf .bxf-loot-menu button { display: block; width: 100%; height: auto; min-height: 0; margin: 0; padding: 7px 12px; border: none; border-top: 1px solid var(--bxf-line); border-radius: 0; background: none; box-shadow: none; transition: none; color: var(--bxf-text-body); font: 500 12.5px var(--bxf-font-sans); text-align: left; cursor: pointer; }
+  .bxf .bxf-loot-menu button:first-of-type { border-top: none; }
+  .bxf .bxf-loot-menu button:hover, .bxf .bxf-loot-menu button:focus-visible { background: var(--bxf-surface-2); box-shadow: inset 3px 0 0 var(--bxf-accent); outline: none; }
+  .bxf .bxf-loot-menu__lock { display: flex; align-items: center; gap: 6px; padding: 5px 12px; border-bottom: 1px solid var(--bxf-line); color: var(--bxf-accent); font: 700 11px var(--bxf-font-sans); letter-spacing: 0.06em; text-transform: uppercase; }
   @media (prefers-reduced-motion: reduce) { .bxf .bxf-loot-tag { animation: none; } }
 }

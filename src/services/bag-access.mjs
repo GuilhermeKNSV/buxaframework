@@ -1,0 +1,197 @@
+import { MODULE_ID } from "../data/module.mjs";
+import { readItemRules } from "../core/items/rules.mjs";
+import { chargeState, spendOne } from "../core/items/uses.mjs";
+import { centerOf, distanceUnits } from "../core/loot/records.mjs";
+import { openingOf, decideOpen, findKey, keyOutcome } from "../core/storage/opening.mjs";
+import { planIntoCompartment, planFirstFit } from "../core/storage/storage.mjs";
+import { OUTER, extractEntry, insertEntry, moveEntries, packedOf, withPacked } from "../core/storage/packed.mjs";
+
+/**
+ * Bags lying on the scene (M6; boards 26 and 27). Only the active GM changes a ground bag: players ask through the
+ * authority channel. Opening checks the bag's rules (who, reach, key) and runs the key's rule once; then the user
+ * may take things out and put things in for this session. Every transfer writes the destination first and undoes
+ * it when the second write fails (scene-items R14).
+ *
+ * deps: { gateway, authority, inventory, loot (its internals), getRules() → loot rules,
+ *         foundry: { doc(uuid), user(id), grid(scene), chat(text, actor)? }, newId(), logger }
+ */
+export function createBagAccess({ gateway, authority, inventory, loot, getRules, foundry: F, newId, logger }) {
+  const { lootOf, writeLoot, requester, tokenCenter, reject } = loot.internals;
+  // Who opened which ground bag this session (GM memory: a page reload asks again, the key's rule doesn't run twice
+  // when the bag stays unlocked).
+  const granted = new Set();
+  const grantKey = (userId, sceneId, recordId) => `${userId}|${sceneId}|${recordId}`;
+
+  const rulesOfData = (data) => readItemRules(data?.flags?.[MODULE_ID]?.item);
+
+  async function ground(payload, senderId) {
+    const scene = F.scene(payload.sceneId) ?? reject("no-scene");
+    const who = await requester(payload, senderId, scene);
+    const record = lootOf(scene).items[payload.recordId] ?? reject("gone");
+    const rules = rulesOfData(record.data);
+    if (!rules?.storage?.compartments?.length) reject("not-a-bag");
+    return { scene, record, rules, ...who };
+  }
+
+  /** The opener's items as keys: name, where they came from, broken, charges left. */
+  function keyModels(actor) {
+    return [...(actor.items ?? [])].map((i) => {
+      const f = i._source?.flags?.[MODULE_ID] ?? {};
+      const rules = readItemRules(f.item);
+      return { id: i.id, name: i.name, uuid: i.uuid, origin: f.origin ?? null, broken: f.broken === true, charges: rules ? chargeState(rules, f.usage) : { limited: false }, rules };
+    });
+  }
+
+  /** Run the key's rule (board 27): spend a charge, break, turn into another item, or use it up. */
+  async function useKey(actor, key, outcome) {
+    const doc = actor.items.get(key.id);
+    if (!doc || outcome.kind === "none") return;
+    if (outcome.kind === "charge") {
+      const res = await gateway.updateFlag(doc, "usage", (cur) => spendOne(key.rules, cur), { context: { action: "key-charge" } });
+      if (!res.ok) reject("write-failed");
+    } else if (outcome.kind === "break") {
+      const res = await gateway.update(doc, { flags: { [MODULE_ID]: { broken: true } } }, { context: { action: "key-break" } });
+      if (!res.ok) reject("write-failed");
+    } else if (outcome.kind === "consume") {
+      const res = await inventory.takeOut(actor, key.id, 1);
+      if (!res.ok) reject(res.reason);
+    } else if (outcome.kind === "turn") {
+      const into = await F.doc(outcome.into?.uuid);
+      if (!into) reject("write-failed");
+      const out = await inventory.takeOut(actor, key.id, 1);
+      if (!out.ok) reject(out.reason);
+      const data = into.toObject();
+      data.flags = { ...(data.flags ?? {}), [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), origin: into.uuid } };
+      const got = await inventory.receive(actor, { ...data, system: { ...data.system, quantity: 1 } });
+      if (!got.ok) { await out.restore?.(); reject(got.reason); }
+    }
+  }
+
+  /** GM side: may this user open the bag on the ground? Runs the key's rule. */
+  async function handleOpen({ payload, senderId }) {
+    const { scene, record, rules, user, actor, token } = await ground(payload, senderId);
+    const grid = F.grid(scene);
+    const opening = openingOf(rules.storage);
+    const ownerOf = record.origin ? await F.doc(String(record.origin).split(".Item.")[0]) : null;
+    const flags = record.data.flags?.[MODULE_ID] ?? {};
+    const verdict = decideOpen(opening, {
+      isGM: user.isGM, isHolder: false, userId: user.id, isOwner: Boolean(ownerOf?.testUserPermission?.(user, "OWNER")),
+      inReach: user.isGM || (token && distanceUnits(tokenCenter(token, grid), centerOf(record), grid.size, grid.distance) <= getRules().lootDistance),
+      unlocked: flags.unlocked === true
+    });
+    if (!verdict.ok) reject(verdict.reason);
+    let keyName = null;
+    if (verdict.needKey) {
+      const found = findKey(opening, keyModels(actor));
+      if (!found.ok) reject(`${found.reason}|${opening.key.name}`);
+      await useKey(actor, found.item, keyOutcome(opening, found.item));
+      keyName = found.item.name;
+      if (opening.once) {
+        await writeLoot(scene, (l) => {
+          const rec = l.items[record.id] ?? reject("gone");
+          const data = { ...rec.data, flags: { ...(rec.data.flags ?? {}), [MODULE_ID]: { ...(rec.data.flags?.[MODULE_ID] ?? {}), unlocked: true } } };
+          return { ...l, items: { ...l.items, [rec.id]: { ...rec, data, rev: (rec.rev ?? 0) + 1 } } };
+        }, "bag-unlock");
+      }
+      await F.chat?.({ actor, bag: record.name, key: keyName });
+    }
+    granted.add(grantKey(user.id, scene.id, record.id));
+    return { name: record.name, keyName };
+  }
+
+  const mustBeOpen = (user, scene, record) => { if (!user.isGM && !granted.has(grantKey(user.id, scene.id, record.id))) reject("not-open"); };
+
+  /** Rewrite the ground bag's packed contents (checked against the record's revision). */
+  function writePacked(scene, record, produce, action) {
+    return writeLoot(scene, (l) => {
+      const rec = l.items[record.id] ?? reject("gone");
+      if ((rec.rev ?? 0) !== (record.rev ?? 0)) reject("busy");
+      const next = produce(packedOf(rec.data));
+      return { ...l, items: { ...l.items, [rec.id]: { ...rec, data: withPacked(rec.data, next), rev: (rec.rev ?? 0) + 1 } } };
+    }, action);
+  }
+
+  /** GM side: take something out of the ground bag into the user's character. */
+  async function handleTake({ payload, senderId }) {
+    const { scene, record, user, actor } = await ground(payload, senderId);
+    mustBeOpen(user, scene, record);
+    const out = extractEntry(packedOf(record.data), payload.entryId);
+    if (!out.ok) reject(out.reason);
+    const p = payload.prefer;
+    const prefer = p && Number.isInteger(p.x) && Number.isInteger(p.y) && p.x >= 0 && p.y >= 0 && p.x < 100 && p.y < 100 ? { x: p.x, y: p.y } : null;
+    const got = await inventory.receive(actor, out.data, { prefer });
+    if (!got.ok) reject(got.reason);
+    try {
+      await writePacked(scene, record, () => out.rest, "bag-take");
+    } catch (err) {
+      await actor.deleteEmbeddedDocuments("Item", [got.id]).catch((e) => logger.error("bag take rollback failed", e));
+      throw err;
+    }
+    return { name: out.data.name, itemId: got.id };
+  }
+
+  /** The place for an item in the ground bag: the compartment cell asked for, or the first that fits. */
+  function placeFor(record, model, target) {
+    const view = inventory.packedView(record.data, record.id);
+    const board = target?.comp ? view.boards.find((b) => b.comp.id === target.comp) : null;
+    const plan = board ? planIntoCompartment(board, view.bags, model, target.slot !== undefined ? { slot: target.slot } : { x: target.x, y: target.y, rot: target.rot ?? 0 }, OUTER)
+      : planFirstFit(view.boards, view.bags, model, OUTER);
+    if (!plan.ok) reject(plan.reason === "bag-full" ? "bag-full" : plan.reason);
+    return plan;
+  }
+
+  /** GM side: put one of the user's items into the ground bag. */
+  async function handlePut({ payload, senderId }) {
+    const { scene, record, user, actor } = await ground(payload, senderId);
+    mustBeOpen(user, scene, record);
+    const model = inventory.itemsOf(actor).find((i) => i.id === payload.itemId) ?? reject("missing");
+    const plan = placeFor(record, { ...model, id: "__new__" }, payload.target);
+    const place = plan.bags.__new__;
+    const out = await inventory.takeOut(actor, model.id, model.quantity);
+    if (!out.ok) reject(out.reason);
+    try {
+      await writePacked(scene, record, (packed) => {
+        const swapped = plan.swapped && plan.swapped !== "__new__" ? { [plan.swapped]: plan.bags[plan.swapped] } : {};
+        return insertEntry(moveEntries(packed, swapped), out.data, place, newId).packed;
+      }, "bag-put");
+    } catch (err) {
+      await out.restore?.().catch((e) => logger.error("bag put rollback failed", e));
+      throw err;
+    }
+    return { name: model.name };
+  }
+
+  /** GM side: move something inside the ground bag. */
+  async function handleShift({ payload, senderId }) {
+    const { scene, record, user } = await ground(payload, senderId);
+    mustBeOpen(user, scene, record);
+    const view = inventory.packedView(record.data, record.id);
+    const model = view.items.find((i) => i.id === payload.entryId) ?? reject("gone");
+    const plan = placeFor(record, model, payload.target);
+    const places = { [model.id]: plan.bags[model.id], ...(plan.swapped ? { [plan.swapped]: plan.bags[plan.swapped] } : {}) };
+    await writePacked(scene, record, (packed) => moveEntries(packed, places), "bag-shift");
+    return { ok: true };
+  }
+
+  function register() {
+    authority.register("bag.open", handleOpen);
+    authority.register("bag.take", handleTake);
+    authority.register("bag.put", handlePut);
+    authority.register("bag.shift", handleShift);
+  }
+
+  async function ask(op, payload) {
+    const res = await authority.request(op, payload);
+    if (res.ok) return { ok: true, ...res.result };
+    return { ok: false, reason: res.error === "rejected" ? res.message : res.error };
+  }
+
+  return {
+    register,
+    open: (p) => ask("bag.open", p),
+    take: (p) => ask("bag.take", p),
+    put: (p) => ask("bag.put", p),
+    shift: (p) => ask("bag.shift", p),
+    handlers: { handleOpen, handleTake, handlePut, handleShift }
+  };
+}

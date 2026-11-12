@@ -1,4 +1,5 @@
 // Wiring only: hooks → registration → services. No logic here (ADR 0004).
+import { createBagAccess } from "./services/bag-access.mjs";
 import { MODULE_ID } from "./data/module.mjs";
 import { applyLook } from "./ui/base/look.mjs";
 import { beamOpacityOf } from "./core/items/display-defaults.mjs";
@@ -56,6 +57,7 @@ let dnd5eLink;
 let progressionRef;
 let equipmentRef;
 let floatingRef;
+let bagAccessRef;
 let equipArtEditorRef;
 let effectRuntime;
 let effectsRef;
@@ -236,6 +238,18 @@ Hooks.once("init", () => {
     logger: runtime.logger
   });
   loot.register();
+  // Bags on the ground (M6, boards 26-27): open, take, put, move inside. GM-checked.
+  bagAccessRef = createBagAccess({
+    gateway: runtime.gateway, authority: runtime.authority, inventory, loot, getRules: () => runtime.registry.get("lootRules"),
+    foundry: {
+      scene: (id) => game.scenes.get(id), actor: (uuid) => foundry.utils.fromUuid(uuid), doc: (uuid) => (uuid ? foundry.utils.fromUuid(uuid) : null), user: (id) => game.users.get(id),
+      tokensOf: (actor, scene) => scene.tokens.filter((t) => t.actor === actor || (t.actorLink && t.actorId === actor.id)),
+      grid: (scene) => ({ size: scene.grid.size, distance: scene.grid.distance, rect: scene.dimensions.sceneRect }),
+      chat: ({ actor, bag, key }) => CONFIG.ChatMessage.documentClass.create({ speaker: CONFIG.ChatMessage.documentClass.getSpeaker({ actor }), content: `<p class="bxf-chat-line">${foundry.utils.escapeHTML(game.i18n.format("BUXA.Open.Opened", { actor: actor.name, bag, key }))}</p>` })
+    },
+    newId: () => foundry.utils.randomID(), logger: runtime.logger
+  });
+  bagAccessRef.register();
   const transfers = createTransfers({
     authority: runtime.authority,
     inventory,

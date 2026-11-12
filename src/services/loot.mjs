@@ -180,6 +180,8 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     move: (p) => ask("loot.move", p),
     toWorld: (p) => ask("loot.toWorld", p),
     read: (scene) => readLoot(flagOf(scene)),
-    handlers: { handleDrop, handlePickup, handlePlace, handleMove, handleToWorld }
+    handlers: { handleDrop, handlePickup, handlePlace, handleMove, handleToWorld },
+    // Ground bags (bag-access.mjs) reuse the same checks and writes.
+    internals: { lootOf, writeLoot, requester, tokenCenter, reject }
   };
 }

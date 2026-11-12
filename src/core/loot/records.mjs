@@ -121,5 +121,7 @@ export function publicView(rec) {
   return { id: rec.id, x: rec.x, y: rec.y, size: rec.size, rot: rec.rot, quantity: rec.quantity, name: rec.name, img: rec.img, rarity: rec.rarity, shape,
     look: sceneLookOf(rules), stack: stackArtFor(rules, rec.quantity),
     // Its inventory art (size, turn, offset) and plain-icon choice, so the tile carried over a sheet looks like the real tile.
-    art: tileArt(rules?.art), plain: typeof rules?.display?.plainIcon === "boolean" ? rules.display.plainIcon : null };
+    art: tileArt(rules?.art), plain: typeof rules?.display?.plainIcon === "boolean" ? rules.display.plainIcon : null,
+    // A bag on the ground (M6, board 26/27): players may open it; locked shows a small lock.
+    bag: Array.isArray(rules?.storage?.compartments) && rules.storage.compartments.length ? { locked: Boolean(rules.storage.opening?.key) && rec.data?.flags?.buxaframework?.unlocked !== true } : null };
 }

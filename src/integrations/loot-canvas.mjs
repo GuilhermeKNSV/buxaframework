@@ -16,7 +16,7 @@ import { createDropRange } from "./loot-range.mjs";
  *
  * deps: { env, loot, inventory, getRules, logger, notify(kind, text), pickupNotice({ actor, token, name, quantity, rarity }) }
  */
-export function createLootCanvas({ env, loot, inventory, getRules, logger, notify, pickupNotice, beamStrength = () => 1, plainDefault = () => false, effectDrop = null }) {
+export function createLootCanvas({ env, loot, inventory, getRules, logger, notify, pickupNotice, beamStrength = () => 1, plainDefault = () => false, effectDrop = null, openBag = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const reduced = () => env.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
@@ -200,17 +200,36 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
       // The banner carries the rarity's own identity (design m5/LootBanner).
       fillBanner(tag, rec);
       overlay.append(tag);
+      // Right-click on a bag (M6, board 26): Open bag / Pick up beside it.
+      if (only && rec.bag && openBag) overlay.append(bagMenu(rec));
     }
     env.document.body.append(overlay);
     refreshBeams();
     place();
   }
 
+  function bagMenu(rec) {
+    const menu = env.document.createElement("div");
+    menu.className = "bxf-loot-menu";
+    menu.dataset.menuFor = rec.id;
+    const row = (act, text) => `<button type="button" data-loot-act="${act}" data-record="${rec.id}">${text}</button>`;
+    menu.innerHTML = `${rec.bag.locked ? `<span class="bxf-loot-menu__lock"><i class="fa-solid fa-lock" inert></i>${L("BUXA.Open.Locked")}</span>` : ""}${row("open", L("BUXA.Open.OpenBag"))}${row("pickup", L("BUXA.Open.Pickup"))}`;
+    return menu;
+  }
+
   function place() {
     if (!overlay) return;
     const c = env.canvas;
     const scale = c.stage.scale.x;
-    for (const tag of overlay.children) {
+    for (const menu of overlay.querySelectorAll(".bxf-loot-menu")) {
+      const s = sprites.get(menu.dataset.menuFor);
+      if (!s) continue;
+      const at = s.box && !s.box.destroyed ? s.box.position : s.rec;
+      const p = c.clientCoordinatesFromCanvas({ x: at.x + s.rec.size, y: at.y + s.rec.size / 2 });
+      menu.style.left = `${p.x + 6}px`;
+      menu.style.top = `${p.y}px`;
+    }
+    for (const tag of overlay.querySelectorAll(".bxf-loot-tag")) {
       const s = sprites.get(tag.dataset.record);
       if (!s) continue;
       // The name chip sits just above the artwork (design m4/BeamOptions A).
@@ -240,6 +259,14 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     pinned = NOTHING;
     if (getRules().names === "always" && sprites.size && env.canvas?.ready) drawOverlay();
     else refreshBeams();
+  }
+
+  /** Open a bag on the ground (GM-checked: reach, who may open, key). Its window opens beside it. */
+  async function openGround(recordId, s) {
+    const actor = myActor();
+    if (!actor) return notify("warn", L("BUXA.Loot.Why.select-token"));
+    const at = s ? env.canvas.clientCoordinatesFromCanvas({ x: s.rec.x + s.rec.size * 1.2, y: s.rec.y - s.rec.size * 0.5 }) : null;
+    return openBag(env.canvas.scene, recordId, actor, at);
   }
 
   // ---- Picking up --------------------------------------------------------------------------------
@@ -324,6 +351,16 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
         return;
       }
       if (e.button !== 0) return;
+      const act = e.target.closest?.("[data-loot-act]");
+      if (act) {
+        e.preventDefault();
+        const id = act.dataset.record;
+        const s = sprites.get(id);
+        hideOverlay();
+        if (act.dataset.lootAct === "pickup") pickup(id);
+        else openGround(id, s);
+        return;
+      }
       const tag = e.target.closest?.(".bxf-loot-tag");
       if (tag) { e.preventDefault(); pickup(tag.dataset.record); return; }
       // A click anywhere else closes what a right-click opened.
@@ -394,5 +431,5 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
   }
 
   if (!logger) throw new Error("loot canvas needs a logger");
-  return { start, sync, dropFromSheet, quickDrop, askQuantity, showOverlay, hideOverlay, showDropRange, hideDropRange };
+  return { start, sync, dropFromSheet, quickDrop, askQuantity, showOverlay, hideOverlay, showDropRange, hideDropRange, myActor };
 }

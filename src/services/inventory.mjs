@@ -258,9 +258,24 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     }, "bag-move");
   }
 
+  /**
+   * A bag that is not on an actor (on the ground): its compartments from its own data, and what is packed in it
+   * (top level only; a bag in the bag shows as one item). id: the record id, so the window can name it.
+   */
+  function packedView(data, id) {
+    const fake = (d, i) => ({ _source: d, id: i, name: d?.name ?? "", img: d?.img ?? "", type: d?.type, uuid: null });
+    const bag = modelOf(fake(data, id));
+    const packed = Array.isArray(data?.flags?.[MODULE_ID]?.bagContents) ? data.flags[MODULE_ID].bagContents : [];
+    const top = packed.filter((c) => c?.place?.bag === "__outer__");
+    const bags = readBags(Object.fromEntries(top.map((c) => [c.id, c.place])));
+    const items = top.filter((c) => bags[c.id]).map((c) => modelOf(fake(c.data, c.id)));
+    const boards = bag.compartments.map((comp) => compartmentBoard(comp, modeOf(comp, getConfig().mode), items.filter((i) => bags[i.id].comp === comp.id), bags));
+    return { bag, boards, bags, items, packed };
+  }
+
   /** Where an item of this size would land near a cell (sheet preview while dragging in). */
   const previewSpot = (actor, model, prefer) => findSpot(board(actor), model, { prefer, rot: 0 });
 
   if (!logger) throw new Error("inventory service needs a logger");
-  return { board, equipment, context, flagOf, revOf, itemsOf, modelOf, move, merge, split, receive, takeOut, autoPack, previewSpot, bagBoards, bagsOf, moveToBag };
+  return { board, equipment, context, flagOf, revOf, itemsOf, modelOf, move, merge, split, receive, takeOut, autoPack, previewSpot, bagBoards, bagsOf, moveToBag, packedView };
 }

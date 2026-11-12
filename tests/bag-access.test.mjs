@@ -1,0 +1,107 @@
+import { describe, it, expect } from "vitest";
+import { createWriteGateway } from "../src/services/write-gateway.mjs";
+import { createInventory } from "../src/services/inventory.mjs";
+import { createLoot } from "../src/services/loot.mjs";
+import { createBagAccess } from "../src/services/bag-access.mjs";
+import { defaultInventoryConfig } from "../src/core/inventory/board.mjs";
+import { ITEM_RULES_VERSION, defaultItemRules } from "../src/core/items/rules.mjs";
+import { defaultLootRules, makeRecord } from "../src/core/loot/records.mjs";
+import { defaultCompartment } from "../src/core/storage/storage.mjs";
+import { defaultOpening } from "../src/core/storage/opening.mjs";
+import { packedOf } from "../src/core/storage/packed.mjs";
+import { makeDoc, silentLogger, ForcedDeletion } from "./stubs.mjs";
+
+const M = "buxaframework";
+const rules = (over = {}) => ({ ...defaultItemRules(), schemaVersion: ITEM_RULES_VERSION, ...over });
+
+function world({ gm = false, near = true, opening = defaultOpening(), keys = [] } = {}) {
+  const logger = silentLogger();
+  const gateway = createWriteGateway({ moduleId: M, deleteOperator: () => new ForcedDeletion(), logger });
+  const actor = makeDoc({ flags: {} }, { uuid: "Actor.a" });
+  actor.name = "Aria";
+  actor.testUserPermission = () => true;
+  const map = new Map();
+  let seq = 0;
+  actor.items = { get: (id) => map.get(id), [Symbol.iterator]: () => map.values() };
+  actor.deleteEmbeddedDocuments = async (_t, ids) => ids.forEach((id) => map.delete(id));
+  const addItem = (name, source = {}) => {
+    const id = `i${++seq}`;
+    const doc = makeDoc({ system: { quantity: 1, ...(source.system ?? {}) }, flags: source.flags ?? {} }, { uuid: `Actor.a.Item.${id}` });
+    Object.assign(doc, { id, name, img: "", toObject: () => ({ _id: id, name, system: { ...doc._source.system }, flags: structuredClone(doc._source.flags) }) });
+    map.set(id, doc);
+    return doc;
+  };
+  const docs = { create: async (_a, list) => list.map((d) => addItem(d.name, d)), remove: async (_a, ids) => ids.forEach((id) => map.delete(id)) };
+  const inventory = createInventory({ gateway, getConfig: () => ({ ...defaultInventoryConfig(), mode: "complex", columns: 6, rows: 4 }), docs, logger });
+  const scene = makeDoc({ flags: {} }, { uuid: "Scene.s" });
+  scene.id = "s";
+  const user = { id: "u", isGM: gm };
+  const token = { x: near ? 400 : 4000, y: 400, width: 1, height: 1 };
+  const F = { scene: () => scene, actor: async () => actor, doc: async (uuid) => (uuid === "Item.bent" ? { uuid, toObject: () => ({ name: "Bent Key", system: {}, flags: {} }) } : null), user: () => user, tokensOf: () => [token],
+    grid: () => ({ size: 100, distance: 5, rect: { x: 0, y: 0, width: 5000, height: 1000 } }), chat: async () => {} };
+  let n = 0;
+  const lootRules = defaultLootRules();
+  const loot = createLoot({ gateway, authority: { register() {}, request() {} }, inventory, getRules: () => lootRules, foundry: F, newId: () => `r${++n}`, logger });
+  const access = createBagAccess({ gateway, authority: { register() {}, request() {} }, inventory, loot, getRules: () => lootRules, foundry: F, newId: () => `n${++n}`, logger });
+  // A chest on the ground with a gem inside.
+  const chestData = { name: "Chest", system: { quantity: 1 }, flags: { [M]: { item: rules({ storage: { compartments: [defaultCompartment("c1", "Main", 3, 2)], opening } }),
+    bagContents: [{ id: "g", place: { bag: "__outer__", comp: "c1", x: 0, y: 0, rot: 0 }, data: { name: "Gem", system: { quantity: 1 }, flags: {} } }] } } };
+  const record = makeRecord({ id: "chest", data: chestData, quantity: 1, point: { x: 500, y: 450 }, size: 100, at: 1 });
+  scene._source.flags[M] = { loot: { schemaVersion: 1, rev: 0, items: { chest: record } } };
+  for (const k of keys) addItem(k.name, { flags: k.flags ?? {} });
+  const rec = () => scene._source.flags[M].loot.items.chest;
+  const call = (h, payload) => access.handlers[h]({ payload: { sceneId: "s", actorUuid: "Actor.a", recordId: "chest", ...payload }, senderId: "u" });
+  return { access, actor, map, rec, call, addItem };
+}
+
+const key = { uuid: "Item.key", name: "Rusty Key", match: "name" };
+
+describe("ground bags (boards 26, 27)", () => {
+  it("anyone in reach opens it; too far is refused; take and put need it open", async () => {
+    const w = world();
+    await expect(w.call("handleTake", { entryId: "g" })).rejects.toThrow("not-open");
+    expect((await w.call("handleOpen", {})).name).toBe("Chest");
+    const far = world({ near: false });
+    await expect(far.call("handleOpen", {})).rejects.toThrow("too-far");
+  });
+
+  it("taking moves the item to the character and out of the bag; putting stores it back", async () => {
+    const w = world();
+    await w.call("handleOpen", {});
+    await w.call("handleTake", { entryId: "g" });
+    expect([...w.map.values()].map((d) => d.name)).toEqual(["Gem"]);
+    expect(packedOf(w.rec().data)).toEqual([]);
+    const gem = [...w.map.values()][0];
+    await w.call("handlePut", { itemId: gem.id, target: { comp: "c1", x: 2, y: 1, rot: 0 } });
+    expect(w.map.size).toBe(0);
+    expect(packedOf(w.rec().data).map((c) => [c.data.name, c.place.x, c.place.y])).toEqual([["Gem", 2, 1]]);
+  });
+
+  it("locked: no key, no entry; the key's rule runs once and the bag stays unlocked", async () => {
+    const opening = { ...defaultOpening(), key, then: "break", once: true };
+    const none = world({ opening });
+    await expect(none.call("handleOpen", {})).rejects.toThrow("no-key|Rusty Key");
+    const w = world({ opening, keys: [{ name: "Rusty Key" }] });
+    expect((await w.call("handleOpen", {})).keyName).toBe("Rusty Key");
+    const k = [...w.map.values()][0];
+    expect(k._source.flags[M].broken).toBe(true);
+    expect(w.rec().data.flags[M].unlocked).toBe(true);
+    // Unlocked: the broken key is no longer needed.
+    expect((await w.call("handleOpen", {})).keyName).toBeNull();
+  });
+
+  it("a key can be used up or turn into another item", async () => {
+    const used = world({ opening: { ...defaultOpening(), key, then: "consume" }, keys: [{ name: "Rusty Key" }] });
+    await used.call("handleOpen", {});
+    expect(used.map.size).toBe(0);
+    const turned = world({ opening: { ...defaultOpening(), key, then: "turn", turnInto: { uuid: "Item.bent", name: "Bent Key" } }, keys: [{ name: "Rusty Key" }] });
+    await turned.call("handleOpen", {});
+    expect([...turned.map.values()].map((d) => d.name)).toEqual(["Bent Key"]);
+  });
+
+  it("GM only refuses players; the GM always opens", async () => {
+    const opening = { ...defaultOpening(), who: "gm", key };
+    await expect(world({ opening }).call("handleOpen", {})).rejects.toThrow("gm-only");
+    expect((await world({ opening, gm: true, near: false }).call("handleOpen", {})).keyName).toBeNull();
+  });
+});
