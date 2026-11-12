@@ -135,6 +135,13 @@
       "w": 1240,
       "h": 1040,
       "title": "18 \u00b7 Ground item banner: pick Rare 1 or 2, Relic 1 or 2"
+    },
+    "ItemSheetFx.dc.html": {
+      "x": 0,
+      "y": 12300,
+      "w": 1200,
+      "h": 640,
+      "title": "19 \u00b7 Item sheet: effects + charges (pick A or B)"
     }
   },
   "order": [
@@ -155,7 +162,8 @@
     "EffectCards.dc.html",
     "EffectSheet.dc.html",
     "LootTag.dc.html",
-    "LootBanner.dc.html"
+    "LootBanner.dc.html",
+    "ItemSheetFx.dc.html"
   ],
   "notes": {
     "title": {

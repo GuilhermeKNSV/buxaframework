@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Item sheet effects and charges</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.wrap{box-sizing:border-box;padding:36px 40px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:16px}
+.tag{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:10px;padding:0 4px}
+.note{font-size:13px;color:#aab2c3;line-height:1.45}
+.note b{color:#e6e9f0}
+.win{background:#0d1220;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;color:#e6e9f0;position:relative}
+.bar{height:30px;flex:none;display:flex;align-items:center;padding:0 10px 0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tabs{display:flex;border-bottom:1px solid #1f2840;padding:0 18px}
+.tab{height:34px;padding:0 14px;display:flex;align-items:center;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8;position:relative}
+.tab.on{color:#f2f4f8}.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#d9b25a}
+.cap{font:600 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}
+.tool{height:28px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid #2a3450;background:#141b2d;font:600 12px Barlow,sans-serif;color:#c3cad8;white-space:nowrap}
+.tool.pri{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.tool.quiet{background:none;border-color:transparent;color:#9aa3b5}
+.grid{position:relative;background-color:#07090f;background-image:linear-gradient(#1a2236 1px,transparent 1px),linear-gradient(90deg,#1a2236 1px,transparent 1px);border:1px solid #2a3450;box-sizing:content-box}
+.it{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),color-mix(in srgb,var(--c) 6%,transparent) 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.it svg,.slot svg{width:56%;height:56%;fill:none;stroke:var(--c);stroke-width:1.6}
+.slot{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--s,#344052) 40%,#07090f);border:1px solid color-mix(in srgb,var(--s,#344052) 90%,#fff 10%)}
+.slot .sil{width:52%;height:52%;fill:none;stroke:#46526f;stroke-width:1.4;opacity:.8}
+.slot.has{--c:#9098a6;border-color:var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,#07090f),color-mix(in srgb,var(--c) 6%,#07090f) 70%)}
+.slot .lb{position:absolute;left:3px;top:2px;font:600 9px Barlow,sans-serif;letter-spacing:.08em;color:#7b8396}
+.slot.has .lb{display:none}
+.lo{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);display:flex;gap:2px}
+.lo span{width:18px;height:16px;display:flex;align-items:center;justify-content:center;font:700 10px 'Barlow Condensed',sans-serif;background:#0b0f1a;border:1px solid #2a3450;color:#8b95a8;position:relative}
+.lo span.on{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.lo span.full::after{content:"";position:absolute;right:1px;top:1px;width:4px;height:4px;border-radius:50%;background:#6fd683}
+.locked{border-style:dashed;border-color:#6b5a2a;background:repeating-linear-gradient(135deg,rgba(232,196,106,.06) 0 6px,transparent 6px 12px)}
+.ok{outline:2px solid #6fd683;outline-offset:1px;box-shadow:0 0 14px rgba(111,214,131,.35)}
+.bad{outline:2px solid #ff5c5c;outline-offset:1px}
+.ghost{position:absolute;box-sizing:border-box;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 8%,transparent));box-shadow:0 14px 28px rgba(0,0,0,.6),0 0 16px color-mix(in srgb,var(--c) 45%,transparent);transform:rotate(-3deg);display:flex;align-items:center;justify-content:center}
+.ghost svg{width:60%;height:60%;fill:none;stroke:var(--c);stroke-width:1.6}
+.lbl{position:absolute;font:600 11px Barlow,sans-serif;letter-spacing:.04em;color:#e6e9f0;background:#2b2f37;border:1px solid #46526f;padding:3px 7px;white-space:nowrap;z-index:5}
+.card{background:#10151f;border:1px solid #1f2840}
+.pop{position:absolute;z-index:6;min-width:230px;background:#10151f;border:1px solid #46526f;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.pop div{padding:8px 12px;border-top:1px solid #1a2236;font:600 13px Barlow,sans-serif}
+.pop div:first-child{border-top:none}
+.pop div span{display:block;font:500 11.5px Barlow,sans-serif;color:#8b95a8;margin-top:2px}
+.pop div.dis{color:#6b7488}
+.pop div.danger{color:#ff7a7a}
+.seg{display:inline-flex;border:1px solid #2a3450;background:#07090f;height:26px;flex:none}
+.seg span{display:flex;align-items:center;padding:0 9px;font:500 12px Barlow;color:#9aa3b5;border-left:1px solid #2a3450;white-space:nowrap}
+.seg span:first-child{border-left:none}
+.seg .on{background:#d9b25a;color:#1a1406;font-weight:600}
+.inp{height:28px;box-sizing:border-box;padding:0 9px;display:flex;align-items:center;background:#07090f;border:1px solid #2a3450;font:500 13px Barlow;color:#e6e9f0}
+.toggle{width:34px;height:18px;flex:none;position:relative;background:#1c2540;border:1px solid #2a3450;box-sizing:border-box;display:inline-block}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;background:#6b7488}
+.toggle.on{background:rgba(217,178,90,.25);border-color:#d9b25a}.toggle.on::after{left:18px;background:#d9b25a}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#10151f;border:1px solid #2a3450;border-left:3px solid var(--k,#d9b25a);box-shadow:0 10px 24px rgba(0,0,0,.5);font:500 13px Barlow;max-width:420px}
+.opt{display:flex;flex-direction:column;gap:8px}
+.pick{font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#d9b25a}
+.mini{position:relative;background:#0d1220;border:1px solid #2a3450}
+.mini i{position:absolute;display:block;box-sizing:border-box}
+</style>
+</helmet>
+<div class="wrap" style="width:1200px;height:640px">
+<style>
+.panel{position:relative;border:1px solid #6b5a2a;box-shadow:inset 0 0 0 1px #07090f,inset 0 0 60px rgba(0,0,0,.85),0 0 0 1px #07090f;background:radial-gradient(ellipse at 50% 40%,#2a2f3a 0%,#161a22 45%,#0a0c12 100%)}
+.panel::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.015) 0 2px,transparent 2px 6px);pointer-events:none}
+.ps{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(5,7,12,.82),rgba(12,15,22,.9));border:1px solid #3a3f4c;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 0 18px rgba(0,0,0,.8)}
+.ps .sil{width:50%;height:50%;fill:none;stroke:#4a5060;stroke-width:1.3}
+.ps.has{border-color:color-mix(in srgb,var(--c) 70%,#3a3f4c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 0 22px color-mix(in srgb,var(--c) 22%,transparent)}
+.ps.has svg{width:62%;height:62%;fill:none;stroke:var(--c);stroke-width:1.5;filter:drop-shadow(0 2px 3px #000)}
+.ps .q{position:absolute;left:3px;top:1px;font:700 13px 'Barlow Condensed',sans-serif;color:#f2f4f8;text-shadow:0 1px 2px #000}
+.set{position:absolute;display:flex;gap:2px;font:700 12px 'Barlow Condensed',serif;letter-spacing:.08em}
+.set span{padding:1px 6px;color:#8b7f63;border-bottom:1px solid transparent}
+.set span.on{color:#f0d79a;border-bottom-color:#d9b25a;text-shadow:0 0 6px rgba(217,178,90,.6)}
+.ptitle{position:absolute;left:50%;top:-14px;transform:translateX(-50%);padding:3px 26px;background:linear-gradient(180deg,#3a3122,#1b1710);border:1px solid #8a7342;font:700 15px 'Barlow Condensed',serif;letter-spacing:.14em;color:#f0d79a;text-transform:uppercase;z-index:2}
+</style><style>
+.cfg{display:flex;background:#0b0f1a;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.cfg .nav{width:200px;flex:none;background:#080b13;border-right:1px solid #1c2438;padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+.cfg .nav span{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;font:500 14px Barlow;color:#9aa3b5}
+.cfg .nav span.on{background:#141b2d;color:#f2f4f8;box-shadow:inset 3px 0 0 #d9b25a}
+.cfg .nav b{margin-left:auto;font:600 11px Barlow;background:#1c2540;color:#c9d1e0;padding:1px 6px}
+.cfg .main{flex:1;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.cfg h3{margin:0;font:700 22px Barlow}
+.cfg .row2{display:grid;grid-template-columns:150px 1fr;gap:10px 14px;align-items:center;padding:12px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{height:26px;padding:0 10px;display:inline-flex;align-items:center;border:1px solid #2a3450;background:#07090f;font:600 12px Barlow;color:#9aa3b5}
+.chips span.on{border-color:#d9b25a;color:#1a1406;background:#d9b25a}
+.prevcol{width:300px;flex:none;border-left:1px solid #1c2438;padding:16px;display:flex;flex-direction:column;gap:10px}
+.fl{font:600 11px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8}
+.sub{font-size:12.5px;color:#8b95a8;line-height:1.4}
+.chead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #1a2236;font:600 14px Barlow}
+</style><style>
+.sumcol{width:320px;flex:none;border-left:1px solid #1c2438;padding:16px;display:flex;flex-direction:column;gap:12px;background:#0a0e18}
+.ecard{border:1px solid #9a68e8;background:linear-gradient(180deg,rgba(154,104,232,.14),rgba(10,14,24,.9) 60%);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.ecard h4{margin:0;font:700 18px 'Barlow Condensed';letter-spacing:.08em;text-transform:uppercase;color:#c9a6ff}
+.say{font-size:14px;line-height:1.5;color:#e6e9f0}
+.say b{color:#f2f4f8}
+.say .heal{color:#6fd683;font-weight:600}.say .dmg{color:#ff7a7a;font-weight:600}.say .buff{color:#9fc0ff;font-weight:600}
+.trig{border:1px solid #1f2840;background:#0d1220}
+.trig .th{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #1a2236;font:600 13.5px Barlow}
+.trig .pl{display:grid;grid-template-columns:110px 120px 110px 1fr 28px;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid #141b2d;font-size:12.5px}
+.trig .pl:first-of-type{border-top:none}
+.x{color:#6b7488;text-align:center}
+.row2 .seg,.pl .seg{justify-self:start}
+.note2{font-size:12px;color:#c9a86a;border:1px dashed #6b5a2a;padding:6px 10px}
+.tog{display:inline-flex;align-items:center;gap:8px;font:600 12px Barlow;color:#c3cad8}
+</style><style>
+.isht{width:340px;box-sizing:border-box;padding:16px 18px;background:linear-gradient(180deg,#3a1630,#170a14 70%);border:1px solid #f060b8;color:#e6e9f0;font-family:Barlow;display:flex;flex-direction:column;gap:10px}
+.isht h4{margin:0;font:700 22px 'Barlow Condensed';letter-spacing:.06em;text-transform:uppercase;color:#f58bcb}
+.isht .dv{height:1px;background:linear-gradient(90deg,transparent,#f060b8,transparent);opacity:.6}
+.isht .cap{font:600 10.5px Barlow;letter-spacing:.1em;text-transform:uppercase;color:#c9a3bd}
+.fxr{display:grid;grid-template-columns:30px minmax(0,1fr);gap:9px;align-items:center}
+.fxr .ic{width:30px;height:30px;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,#07090f),#07090f);display:flex;align-items:center;justify-content:center}
+.fxr .ic svg{width:62%;height:62%;fill:none;stroke:var(--c);stroke-width:1.6}
+.fxr b{display:block;font:600 14px Barlow;color:var(--c)}
+.fxr .w{display:block;font:500 12px Barlow;color:#c3b4c0}
+.fxr .w .k{color:#f2c46a;font-weight:600}
+.fxr .d{display:block;font:500 12.5px Barlow;color:#e6e9f0}
+.fxr .d .dmg{color:#ff7a7a;font-weight:600}.fxr .d .buff{color:#9fc0ff;font-weight:600}
+/* charges A: gems + a plain sentence */
+.cA{display:flex;flex-direction:column;gap:5px}
+.cA .top{display:flex;align-items:center;gap:8px}
+.cA .gem{width:12px;height:12px;transform:rotate(45deg);background:#f060b8;box-shadow:0 0 6px #f060b8}
+.cA .gem.off{background:transparent;border:1px solid #8a4a74;box-shadow:none}
+.cA .n{font:700 15px 'Barlow Condensed';letter-spacing:.04em;margin-left:4px}
+.cA .say{font:500 12.5px Barlow;color:#c3b4c0;line-height:1.45}
+.cA .say b{color:#e6e9f0;font-weight:600}
+/* charges B: a slim bar + small tags */
+.cB{display:flex;flex-direction:column;gap:7px}
+.cB .cbar{display:flex;gap:3px;height:8px}
+.cB .cbar i{display:block;flex:1;min-width:20px;background:#f060b8;box-shadow:0 0 6px rgba(240,96,184,.6)}
+.cB .cbar i.off{background:#2a1424;box-shadow:none;border:1px solid #5a2a4a}
+.cB .row{display:flex;justify-content:space-between;align-items:center;font:600 13px Barlow}
+.cB .tags{display:flex;flex-wrap:wrap;gap:5px}
+.cB .tags span{font:600 11px Barlow;padding:2px 7px;border:1px solid #6b3a5c;color:#d9c3d2;background:rgba(0,0,0,.25)}
+.cB .tags span.warn{border-color:#8a6a2a;color:#f2c46a}
+.now{opacity:.9}
+.now .r1{display:flex;align-items:center;gap:8px;font:600 12px Barlow}
+.now .r1 i{display:inline-block;width:12px;height:5px;background:#f060b8}
+.now .r2{font:500 11.5px Barlow;color:#c3b4c0;margin-top:4px}
+</style><div class="tag"><b>19</b>Item sheet: effects, and the charges block</div>
+<div class="note"><b>Effects</b> (new): one row per attached effect, under the item's lines: its picture and name, <b>when</b> (on use / while equipped) and <b>who</b>, and what it does in one short line. Hidden or GM-only effects follow their discovery state. <b>Charges</b>: pick A or B to replace today's two rows of small labels (left).</div>
+<div style="display:flex;gap:28px;align-items:flex-start">
+ <div class="opt"><b>Now</b><div class="isht"><h4>Dick Dickquerson</h4><span style="color:#c9a3bd;margin-top:-8px">Relic Sword</span><div class="dv"></div><div style="font:700 22px 'Barlow Condensed'">5d20 + 40 <span style="font:500 14px Barlow;color:#c3b4c0">Damage</span></div><div class="dv"></div><div class="now"><div class="r1"><i></i><i></i> 2 / 2 <span style="color:#c3b4c0;font-weight:500">per copy</span><span style="margin-left:auto;color:#c3b4c0;font-weight:500">When empty: stays, unusable</span></div><div class="r2">↻ Button: all &nbsp; ↻ Recharges every 3 of your turns: all</div></div></div></div>
+ <div class="opt"><b>A · Gems and one sentence (recommended)</b><div class="isht"><h4>Dick Dickquerson</h4><span style="color:#c9a3bd;margin-top:-8px">Relic Sword</span><div class="dv"></div><div style="font:700 22px 'Barlow Condensed'">5d20 + 40 <span style="font:500 14px Barlow;color:#c3b4c0">Damage</span></div><div class="dv"></div><div class="cA"><div class="top"><i class="gem"></i><i class="gem"></i><span class="n">2 of 2 charges</span></div><div class="say">Recharges <b>fully every 3 of your turns</b> in combat, or with the <b>Recharge</b> button. When empty it <b>stays, but can't be used</b>.</div></div><div class="dv"></div><span class="cap">Effects</span>
+<div class="fxr" style="--c:#4d98f0"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></span><span><b>Keen Senses</b><span class="w"><span class="k">While equipped</span> · on the wearer</span><span class="d"><span class="buff">+2 Wisdom</span></span></span></div>
+<div class="fxr" style="--c:#9a68e8"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 6-5 8 0 4 3 7 7 7z"/></svg></span><span><b>Searing Mark</b><span class="w"><span class="k">On use</span> · targeted tokens · 3 turns</span><span class="d"><span class="dmg">−1d4 Health</span> at the end of its turns</span></span></div></div><div class="sub" style="max-width:340px">Reads like the rules text of a card. "Restores all" is just "recharges fully"; a partial one says "+1 charge".</div></div>
+ <div class="opt"><b>B · Bar and tags</b><div class="isht"><h4>Dick Dickquerson</h4><span style="color:#c9a3bd;margin-top:-8px">Relic Sword</span><div class="dv"></div><div style="font:700 22px 'Barlow Condensed'">5d20 + 40 <span style="font:500 14px Barlow;color:#c3b4c0">Damage</span></div><div class="dv"></div><div class="cB"><div class="row"><span>Charges</span><span>2 / 2</span></div><div class="cbar"><i></i><i></i></div><div class="tags"><span>↻ every 3 of your turns</span><span>↻ button</span><span class="warn">empty: unusable</span></div></div><div class="dv"></div><span class="cap">Effects</span>
+<div class="fxr" style="--c:#4d98f0"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg></span><span><b>Keen Senses</b><span class="w"><span class="k">While equipped</span> · on the wearer</span><span class="d"><span class="buff">+2 Wisdom</span></span></span></div>
+<div class="fxr" style="--c:#9a68e8"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 6-5 8 0 4 3 7 7 7z"/></svg></span><span><b>Searing Mark</b><span class="w"><span class="k">On use</span> · targeted tokens · 3 turns</span><span class="d"><span class="dmg">−1d4 Health</span> at the end of its turns</span></span></div></div><div class="sub" style="max-width:340px">Shorter: a bar like a resource, then one tag per way it recharges.</div></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
