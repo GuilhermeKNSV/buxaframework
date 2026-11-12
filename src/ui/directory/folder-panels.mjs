@@ -46,8 +46,8 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
     host.style.width = `${s.openFolders.length * (W + GAP)}px`;
     place();
     const ContextMenu = env.foundry.applications.ux.ContextMenu.implementation;
-    menus.push(new ContextMenu(host, ".directory-item[data-entry-id]", directory._getEntryContextOptions(), { jQuery: false, fixed: true }));
-    menus.push(new ContextMenu(host, ".folder .folder-header", directory._getFolderContextOptions(), { jQuery: false, fixed: true }));
+    menus.push(new ContextMenu(host, ".directory-item[data-entry-id]", directory._getEntryContextOptions(), { jQuery: false, fixed: true, classes: ["bxf", "bxf-ctx"] }));
+    menus.push(new ContextMenu(host, ".folder .folder-header", directory._getFolderContextOptions(), { jQuery: false, fixed: true, classes: ["bxf", "bxf-ctx"] }));
   }
 
   /** Open a folder at a depth (0 = from the sidebar); opening it again closes it and everything beyond it. */

@@ -1,6 +1,6 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
-import { indexFolders, dropFolder, canMoveFolder, nextTabName, planDeleteTab, roleOf, roleFlag, MAIN_TAB, SORTS } from "../../core/directory/model.mjs";
+import { indexFolders, dropFolder, canMoveFolder, nextTabName, planDeleteTab, roleOf, roleFlag, tabOfFolder, MAIN_TAB, SORTS } from "../../core/directory/model.mjs";
 import { buildDirectoryView } from "./directory-context.mjs";
 import { createFolderPanels } from "./folder-panels.mjs";
 
@@ -123,11 +123,48 @@ export function createDirectoryClass(applications, cfg) {
 
     _onClose(options) { this.#panels?.closeAll(); super._onClose?.(options); }
 
-    // Main and tabs keep Foundry's rules but never offer to be deleted, removed or moved (R6, I4).
+    // Buxa's look for both right-click menus (owner 2026-11-12); Foundry still fires its hooks for other modules.
+    _createContextMenus() {
+      this._createContextMenu(this._getFolderContextOptions, ".folder .folder-header", { fixed: true, hookName: "getFolderContextOptions", parentClassHooks: false, classes: ["bxf", "bxf-ctx"] });
+      this._createContextMenu(this._getEntryContextOptions, ".directory-item[data-entry-id]", { fixed: true, hookName: `get${this.documentName}ContextOptions`, parentClassHooks: false, classes: ["bxf", "bxf-ctx"] });
+    }
+
+    /**
+     * Folder menu (spec R34; owner 2026-11-12): Buxa's actions first (open, create here, move to a tab), then
+     * Foundry's Edit and Ownership, then Remove / Delete. Rollable tables and compendium export are not offered.
+     * Main and tabs never offer Remove, Delete or Move (R6, I4).
+     */
     _getFolderContextOptions() {
-      const options = super._getFolderContextOptions();
-      const special = (header) => roleOf(env.game.folders.get(header.closest("[data-folder-id]")?.dataset.folderId)?._source.flags?.[MODULE_ID]?.directory, type);
-      return options.map((o) => (["FOLDER.Remove", "FOLDER.Delete"].includes(o.label) ? { ...o, visible: (h) => env.game.user.isGM && !special(h) } : o));
+      const idOf = (h) => h.closest("[data-folder-id]")?.dataset.folderId;
+      const special = (h) => roleOf(env.game.folders.get(idOf(h))?._source.flags?.[MODULE_ID]?.directory, type);
+      const gm = env.game.user.isGM;
+      const ours = [
+        { group: "bxf", label: "BUXA.Dir.Ctx.Open", icon: '<i class="fa-solid fa-folder-open"></i>', onClick: (_e, h) => this.#toggle(idOf(h), 0) },
+        { group: "bxf", label: `BUXA.Dir.Ctx.CreateHere.${cfg.key}`, icon: '<i class="fa-solid fa-plus"></i>', visible: () => this._canCreateEntry(), onClick: (_e, h) => this.#create(idOf(h)) },
+        { group: "bxf", label: "BUXA.Dir.Ctx.FolderInside", icon: '<i class="fa-solid fa-folder-plus"></i>', visible: () => this._canCreateFolder(), onClick: (_e, h) => this.#createFolder(idOf(h)) },
+        { group: "bxf", label: "BUXA.Dir.Ctx.MoveToTab", icon: '<i class="fa-solid fa-arrow-right-to-bracket"></i>', visible: (h) => gm && !special(h), onClick: (_e, h) => this.#moveFolderToTab(idOf(h)) }
+      ];
+      const keep = super._getFolderContextOptions()
+        .filter((o) => !["FOLDER.CreateTable", "FOLDER.Export"].includes(o.label))
+        .map((o) => (["FOLDER.Remove", "FOLDER.Delete"].includes(o.label) ? { ...o, visible: (h) => gm && !special(h) } : o));
+      return [...ours, ...keep];
+    }
+
+    /** GM: move a folder to another tab (or out to the Main tab) without dragging (R34). */
+    async #moveFolderToTab(folderId) {
+      const ix = this.#ix();
+      const here = tabOfFolder(ix, folderId);
+      const choices = [{ id: MAIN_TAB, name: L("BUXA.Dir.Main") }, ...ix.tabs.map((t) => ({ id: t.id, name: t.name }))].filter((t) => t.id !== here);
+      if (!choices.length) return notices.info(L("BUXA.Dir.Ctx.NoOtherTab"));
+      const { DialogV2 } = env.foundry.applications.api;
+      const select = env.document.createElement("select");
+      select.name = "tab";
+      for (const c of choices) { const o = env.document.createElement("option"); o.value = c.id; o.textContent = c.name; select.append(o); }
+      const to = await DialogV2.prompt({
+        window: { title: L("BUXA.Dir.Ctx.MoveToTab") }, classes: ["bxf", "bxf-dialog"], content: select.outerHTML,
+        ok: { label: L("BUXA.Dir.Ctx.Move"), icon: "", callback: (_e, b) => b.form.elements.tab.value }
+      }).catch(() => null);
+      if (to) await this.#moveFolder(folderId, to === MAIN_TAB ? null : to);
     }
 
     // New items and folders land where the user is looking (R7, R46): the open tab, or Main.

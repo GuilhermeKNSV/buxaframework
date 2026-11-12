@@ -1689,7 +1689,19 @@
       },
       "You": "You",
       "Active": "Active",
-      "InNav": "In navigation"
+      "InNav": "In navigation",
+      "Ctx": {
+        "Open": "Open",
+        "FolderInside": "New folder inside",
+        "MoveToTab": "Move to tab…",
+        "Move": "Move",
+        "NoOtherTab": "There is no other tab to move it to.",
+        "CreateHere": {
+          "items": "New item here",
+          "actors": "New actor here",
+          "scenes": "New scene here"
+        }
+      }
     },
     "Set": {
       "Title": "Buxa settings",

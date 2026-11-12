@@ -100,3 +100,14 @@
   .bxf .bxf-dir__wrow .bxf-dir__name { flex: 1; min-width: 0; color: var(--bxf-text-strong); }
   .bxf .bxf-dir__wrow .bxf-dir__sub { flex: none; }
 }
+
+/* Right-click menus of the Buxa directories (owner 2026-11-12). Foundry draws the menu; Buxa gives it its look. */
+@layer bxf.features {
+  .bxf.bxf-ctx { min-width: 220px; padding: 4px 0; border: 1px solid var(--bxf-line-strong); border-radius: var(--bxf-radius-0); background: var(--bxf-surface-1); box-shadow: var(--bxf-shadow-window); }
+  .bxf.bxf-ctx menu, .bxf.bxf-ctx ol { margin: 0; padding: 0; list-style: none; }
+  .bxf.bxf-ctx .context-item { display: flex; align-items: center; gap: 10px; margin: 0; padding: 7px 14px; border: none; color: var(--bxf-text-body); font: 600 13px var(--bxf-font-sans); line-height: 1.3; cursor: pointer; }
+  .bxf.bxf-ctx .context-item i { width: 16px; color: var(--bxf-ink-muted); text-align: center; }
+  .bxf.bxf-ctx .context-item:hover, .bxf.bxf-ctx .context-item:focus-visible { background: var(--bxf-surface-2); color: var(--bxf-text-strong); outline: none; }
+  .bxf.bxf-ctx .context-item:hover i { color: var(--bxf-accent); }
+  .bxf.bxf-ctx .context-group + .context-group, .bxf.bxf-ctx hr { margin: 4px 0; border: none; border-top: 1px solid var(--bxf-line); }
+}
