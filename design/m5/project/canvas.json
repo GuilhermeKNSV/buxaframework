@@ -233,6 +233,13 @@
       "w": 1240,
       "h": 760,
       "title": "32 \u00b7 M8 Hotbar settings and token bars"
+    },
+    "HotbarRedesign.dc.html": {
+      "x": 2640,
+      "y": 17000,
+      "w": 1240,
+      "h": 900,
+      "title": "33 \u00b7 M8 Hotbar redesign (A forged or B slim glass)"
     }
   },
   "order": [
@@ -267,7 +274,8 @@
     "NpcQuick.dc.html",
     "NpcOverrides.dc.html",
     "Hotbar.dc.html",
-    "HotbarSettings.dc.html"
+    "HotbarSettings.dc.html",
+    "HotbarRedesign.dc.html"
   ],
   "notes": {
     "title": {
