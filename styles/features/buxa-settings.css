@@ -1,0 +1,30 @@
+/* One Buxa settings window (M11a) — approved design: design/m5/project/SettingsWindow.dc.html */
+@layer bxf.features {
+  .bxf.bxf-settings .window-content { padding: 0; background: var(--bxf-surface-0); overflow: hidden; }
+  .bxf .bxf-set { display: grid; grid-template-columns: 210px minmax(0, 1fr); height: 100%; min-height: 0; }
+  .bxf .bxf-set__nav { display: flex; flex-direction: column; gap: 1px; padding: 12px 0; overflow-y: auto; border-right: 1px solid var(--bxf-line); background: var(--bxf-surface-1); }
+  .bxf .window-content button.bxf-set__navbtn {
+    display: block; width: 100%; height: auto; min-height: 0; margin: 0; padding: 9px 16px; text-align: left;
+    border: none; border-radius: 0; background: none; box-shadow: none; transition: none;
+    color: var(--bxf-text-body); font: 600 13.5px var(--bxf-font-sans); line-height: 1.3; cursor: pointer;
+  }
+  .bxf .window-content button.bxf-set__navbtn:hover { color: var(--bxf-text-strong); background: var(--bxf-surface-2); }
+  .bxf .window-content button.bxf-set__navbtn.is-on { color: var(--bxf-text-strong); background: var(--bxf-surface-2); box-shadow: inset 3px 0 0 var(--bxf-accent); }
+  .bxf .bxf-set__main { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 20px 26px; overflow-y: auto; }
+  .bxf .bxf-set__title { margin: 0; padding: 0; border: none; color: var(--bxf-text-strong); font: 700 22px var(--bxf-font-display); letter-spacing: 0.04em; }
+  .bxf .bxf-set__desc { margin: 0 0 8px; color: var(--bxf-ink-muted); font: 400 13px var(--bxf-font-sans); }
+  .bxf .bxf-set__card { padding: 0; }
+  .bxf .bxf-set__row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 12px 14px; border-top: 1px solid var(--bxf-line); }
+  .bxf .bxf-set__row:first-child { border-top: none; }
+  .bxf .bxf-set__text { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .bxf .bxf-set__name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--bxf-text-strong); font: 600 14px var(--bxf-font-sans); }
+  .bxf .bxf-set__hint { color: var(--bxf-ink-muted); font: 400 12.5px/1.4 var(--bxf-font-sans); overflow-wrap: anywhere; }
+  .bxf .bxf-set__hint em { color: var(--bxf-warning); font-style: normal; }
+  .bxf .bxf-set__scope { padding: 1px 6px; border: 1px solid var(--bxf-line-strong); color: var(--bxf-ink-muted); font: 600 10px/1.4 var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; }
+  .bxf .bxf-set__scope.is-world { border-color: color-mix(in srgb, var(--bxf-warning) 45%, transparent); color: var(--bxf-warning); }
+  .bxf .window-content input.bxf-set__num { width: 70px; height: 28px; margin: 0; padding: 0 8px; box-sizing: border-box; border: 1px solid var(--bxf-line-strong); border-radius: var(--bxf-radius-0); background: var(--bxf-surface-0); color: var(--bxf-ink); font: 500 13px var(--bxf-font-sans); }
+  /* Long choices wrap instead of running out of the window. */
+  .bxf .bxf-set__row .bxf-seg { flex-wrap: wrap; height: auto; max-width: 100%; }
+  .bxf .bxf-set__row .bxf-seg .bxf-seg__opt { height: 26px; }
+  @container (max-width: 560px) { .bxf .bxf-set { grid-template-columns: 1fr; } }
+}

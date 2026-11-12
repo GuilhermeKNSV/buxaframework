@@ -1690,6 +1690,61 @@
       "You": "You",
       "Active": "Active",
       "InNav": "In navigation"
+    },
+    "Set": {
+      "Title": "Buxa settings",
+      "MenuName": "Buxa settings",
+      "MenuLabel": "Open Buxa settings",
+      "MenuHint": "Every Buxa setting, for the world and for you, in one window.",
+      "World": "World",
+      "JustMe": "Just me",
+      "Reload": "Needs a reload.",
+      "Invalid": "That value is not allowed.",
+      "Nothing": "Nothing here for you.",
+      "Group": {
+        "sheet": "Character sheet",
+        "items": "Items",
+        "equipment": "Inventory & equipment",
+        "effects": "Effects",
+        "notices": "Notices",
+        "directories": "Directories",
+        "advanced": "Safe mode & debug"
+      },
+      "Desc": {
+        "sheet": "Attributes, points, levels, resources and the look of the character sheet.",
+        "items": "How items look and what the GM sees on them.",
+        "equipment": "Equipment slots and their layout.",
+        "effects": "How effects are applied, removed and shown.",
+        "notices": "The small messages in the corner of the screen.",
+        "directories": "Buxa's Items, Actors and Scenes lists in the sidebar.",
+        "advanced": "Help when something goes wrong."
+      },
+      "EffectsWaitForGm": {
+        "Name": "Effects on others wait for the GM",
+        "Hint": "An effect used on someone else waits in the chat card until the GM clicks Apply or Missed. Off: it lands at once. Effects on yourself always land at once."
+      },
+      "Editor": {
+        "playerSheet": {
+          "Name": "Player sheet",
+          "Hint": "Attributes, points per level, resources, rebirth and the sheet's fields.",
+          "Button": "Open player sheet settings"
+        },
+        "itemDisplay": {
+          "Name": "Item display",
+          "Hint": "World defaults for how items look: rarity look, frames, dice ranges.",
+          "Button": "Open item display"
+        },
+        "equipmentLayout": {
+          "Name": "Equipment layout",
+          "Hint": "The equipment slots, their tabs and sizes.",
+          "Button": "Design the layout"
+        },
+        "effects": {
+          "Name": "Effects list",
+          "Hint": "Every effect template, in the Items directory (Effects side).",
+          "Button": "Show the effects"
+        }
+      }
     }
   }
 }

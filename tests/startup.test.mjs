@@ -125,7 +125,7 @@ describe("module startup", () => {
     // The last thing init does is publish the API: reaching it means nothing threw on the way.
     expect(f.module.api).toBeTruthy();
     expect(typeof f.module.api.effects.apply).toBe("function");
-    expect([...f.menus.keys()].sort()).toEqual(["buxaframework.effects", "buxaframework.equipmentLayout", "buxaframework.itemDisplay", "buxaframework.playerSheet"]);
+    expect([...f.menus.keys()]).toEqual(["buxaframework.settings"]);
     expect(f.sheets).toHaveLength(2);
     // Foundry opens a menu with `new type()` then `render(true)`: none of them may throw doing that.
     for (const menu of f.menus.values()) expect(() => new menu.type()).not.toThrow();

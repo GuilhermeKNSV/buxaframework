@@ -1,0 +1,25 @@
+{{!-- One Buxa settings window (M11a; design m5/SettingsWindow). Context: ui/apps/buxa-settings-context. --}}
+<div class="bxf-set">
+  <nav class="bxf-set__nav" aria-label="{{localize "BUXA.Set.Title"}}">
+    {{#each v.nav}}<button type="button" class="bxf-set__navbtn{{#if on}} is-on{{/if}}" data-action="bxfGroup" data-group="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}
+  </nav>
+  <section class="bxf-set__main" data-bxf-keep-scroll="settings">
+    <h2 class="bxf-set__title">{{v.title}}</h2>
+    <p class="bxf-set__desc">{{v.desc}}</p>
+    <div class="bxf-card2 bxf-set__card">
+      {{#each v.rows}}
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">{{name}}{{#unless (eq kind "editor")}}<span class="bxf-set__scope{{#if world}} is-world{{/if}}">{{scopeText}}</span>{{/unless}}</span>
+          <span class="bxf-set__hint">{{hint}}{{#if reload}} <em>{{localize "BUXA.Set.Reload"}}</em>{{/if}}</span>
+        </span>
+        {{#if (eq kind "editor")}}<button type="button" class="bxf-btn" data-action="bxfEditor" data-editor="{{editor}}">{{button}}</button>{{/if}}
+        {{#if (or (eq kind "toggle") (eq kind "invert"))}}<label class="bxf-switch"><input type="checkbox" data-set-key="{{key}}" data-set-kind="{{kind}}" {{#if on}}checked{{/if}} aria-label="{{name}}"><span></span></label>{{/if}}
+        {{#if (eq kind "choice")}}<div class="bxf-seg bxf-seg--sm">{{#each options}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-set-key="{{../key}}" data-set-kind="choice" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>{{/if}}
+        {{#if (eq kind "number")}}<input class="bxf-set__num" type="number" data-set-key="{{key}}" data-set-kind="number" value="{{value}}" min="{{min}}" max="{{max}}" step="{{step}}" aria-label="{{name}}">{{/if}}
+      </div>
+      {{/each}}
+      {{#if v.empty}}<p class="bxf-set__hint" style="padding: 14px">{{localize "BUXA.Set.Nothing"}}</p>{{/if}}
+    </div>
+  </section>
+</div>

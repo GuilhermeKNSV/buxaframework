@@ -26,6 +26,8 @@ import { createTransfers } from "./services/transfers.mjs";
 import { createLootCanvas } from "./integrations/loot-canvas.mjs";
 import { createProgressionSettingsClass } from "./ui/apps/progression-settings.mjs";
 import { createItemDisplaySettingsClass } from "./ui/apps/item-display-settings.mjs";
+import { createBuxaSettingsClass } from "./ui/apps/buxa-settings.mjs";
+import { SETTING_DEFINITIONS } from "./data/settings.mjs";
 import { createImageLibraryClass } from "./ui/apps/image-library.mjs";
 import { createEquipment } from "./services/equipment.mjs";
 import { createEquipmentDesignerClass } from "./ui/apps/equipment-designer.mjs";
@@ -280,10 +282,6 @@ Hooks.once("init", () => {
   }
   const ProgressionSettings = createProgressionSettingsClass(foundry.applications, BuxaAppMixin, { registry: runtime.registry, progression, env: globalThis });
   const ItemDisplaySettings = createItemDisplaySettingsClass(foundry.applications, BuxaAppMixin, { registry: runtime.registry, env: globalThis });
-  game.settings.registerMenu(MODULE_ID, "itemDisplay", {
-    name: "BUXA.IDS.MenuName", label: "BUXA.IDS.MenuLabel", hint: "BUXA.IDS.MenuHint",
-    icon: "fa-solid fa-swatchbook", type: ItemDisplaySettings, restricted: true
-  });
   // Effects (M5-5): effect templates are world items of kind Effect, edited in their own windows (board 11).
   const effects = createEffects({
     moduleId: MODULE_ID, gateway: runtime.gateway, logger: runtime.logger,
@@ -308,10 +306,6 @@ Hooks.once("init", () => {
     if (ui.sidebar && !ui.sidebar.expanded) ui.sidebar.expand();
     return ui.items.showSegment("effects");
   };
-  game.settings.registerMenu(MODULE_ID, "effects", {
-    name: "BUXA.Fx.MenuName", label: "BUXA.Fx.MenuLabel", hint: "BUXA.Fx.MenuHint",
-    icon: "fa-solid fa-wand-sparkles", type: effectWindows.EffectsMenu, restricted: true
-  });
   // A button at the top of the Items sidebar opens the list (GM only). Hook: render<Class> for each class in the chain.
   // M11a: Buxa's Items directory (Effects inside it) replaces Foundry's Items tab; safe mode keeps Foundry's.
   if (game.settings.get(MODULE_ID, "buxaDirectories") !== false) {
@@ -332,13 +326,19 @@ Hooks.once("init", () => {
     bar.append(btn);
   });
   const EquipmentDesigner = createEquipmentDesignerClass(foundry.applications, BuxaAppMixin, { registry: runtime.registry, env: globalThis });
-  game.settings.registerMenu(MODULE_ID, "equipmentLayout", {
-    name: "BUXA.EqD.MenuName", label: "BUXA.EqD.MenuLabel", hint: "BUXA.EqD.MenuHint",
-    icon: "fa-solid fa-shirt", type: EquipmentDesigner, restricted: true
+  // M11a (board 21): one Buxa settings window; Foundry's list keeps a single button. The big editors open from it.
+  const BuxaSettings = createBuxaSettingsClass(foundry.applications, BuxaAppMixin, {
+    env: globalThis, definitions: SETTING_DEFINITIONS,
+    editors: {
+      playerSheet: () => new ProgressionSettings().render(true),
+      itemDisplay: () => new ItemDisplaySettings().render(true),
+      equipmentLayout: () => new EquipmentDesigner().render(true),
+      effects: () => openEffectsList()
+    }
   });
-  game.settings.registerMenu(MODULE_ID, "playerSheet", {
-    name: "BUXA.PS.MenuName", label: "BUXA.PS.MenuLabel", hint: "BUXA.PS.MenuHint",
-    icon: "fa-solid fa-table-columns", type: ProgressionSettings, restricted: true
+  game.settings.registerMenu(MODULE_ID, "settings", {
+    name: "BUXA.Set.MenuName", label: "BUXA.Set.MenuLabel", hint: "BUXA.Set.MenuHint",
+    icon: "fa-solid fa-gear", type: BuxaSettings, restricted: false
   });
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
     openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, equipment: equipmentRef, registry: runtime.registry, transfers, gateway: runtime.gateway, uiState,

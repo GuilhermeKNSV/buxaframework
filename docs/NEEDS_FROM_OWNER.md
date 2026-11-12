@@ -14,7 +14,9 @@
   - Settings → Effects and Configure → Effects → Open Effects list now open the Effects side of the Items directory.
 - [x] Board 22 approved 2026-11-12 (recommended answers).
 - [ ] **Actors and Scenes directories in Foundry:** same as Items (Main folder, panels, tabs, drag). Actors: Characters / NPCs switch, round portrait in the owner's colour, You on your character, Level or CR, health bar (GM: all; players: actors they own). Scenes: thumbnail (or background colour), Active / In navigation tags, size in squares; click views the scene, right-click is Foundry's scene menu. Drag an actor from the list onto the map still places a token.
-- [ ] **Board 21 (Buxa settings window)**: still waiting for approval.
+- [x] Board 21 approved 2026-11-12.
+- [ ] **Buxa settings window (F5):** Foundry's Settings → Buxa shows one button, "Open Buxa settings". Groups on the left; each row says World or Just me; changes save at once (the directories switch asks to reload). The Player sheet, Item display, Equipment layout and Effects editors open from their groups. As a player: only your own rows, no editors.
+- [ ] Not built from board 21: the "pin" on the effect cards (side and size). Their two settings are hidden and stay on Automatic.
 - [ ] **Board 21 (one Buxa settings window)**: approve or change. The effect-card side and size settings would become a pin on the cards.
 
 ## Open — M5 equipment (restart Foundry once: version 2.0.0-m5a; then F5)

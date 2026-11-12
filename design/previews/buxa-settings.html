@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b}</style></head><body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-settings themed theme-dark" style="position:relative;width:860px;height:600px;display:flex;flex-direction:column">
+<header class="window-header"><h1 class="window-title">Buxa settings</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
+<section class="window-content"><div class="bxf-set">
+  <nav class="bxf-set__nav" aria-label="Buxa settings">
+    <button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="sheet" aria-pressed="false">Character sheet</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="items" aria-pressed="false">Items</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="equipment" aria-pressed="false">Inventory &amp; equipment</button><button type="button" class="bxf-set__navbtn is-on" data-action="bxfGroup" data-group="effects" aria-pressed="true">Effects</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="notices" aria-pressed="false">Notices</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="directories" aria-pressed="false">Directories</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="advanced" aria-pressed="false">Safe mode &amp; debug</button>
+  </nav>
+  <section class="bxf-set__main" data-bxf-keep-scroll="settings">
+    <h2 class="bxf-set__title">Effects</h2>
+    <p class="bxf-set__desc">How effects are applied, removed and shown.</p>
+    <div class="bxf-card2 bxf-set__card">
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">Effects on others wait for the GM<span class="bxf-set__scope is-world">World</span></span>
+          <span class="bxf-set__hint">An effect used on someone else waits in the chat card until the GM clicks Apply or Missed. Off: it lands at once. Effects on yourself always land at once.</span>
+        </span>
+        
+        <label class="bxf-switch"><input type="checkbox" data-set-key="skipEffectConfirm" data-set-kind="invert" checked aria-label="Effects on others wait for the GM"><span></span></label>
+        
+        
+      </div>
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">Players can remove harmful effects<span class="bxf-set__scope is-world">World</span></span>
+          <span class="bxf-set__hint">Off: only the GM removes effects marked harmful. Players can always remove helpful effects on their own characters.</span>
+        </span>
+        
+        <label class="bxf-switch"><input type="checkbox" data-set-key="playersRemoveHarmful" data-set-kind="toggle"  aria-label="Players can remove harmful effects"><span></span></label>
+        
+        
+      </div>
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">Show effects as<span class="bxf-set__scope">Just me</span></span>
+          <span class="bxf-set__hint">How active effects show on Buxa character sheets, on this device. Automatic: cards beside the sheet when there is room, a strip under the sheet header when there is not.</span>
+        </span>
+        
+        
+        <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-set-key="effectsShow" data-set-kind="choice" data-value="auto" aria-pressed="true">Automatic</button><button type="button" class="bxf-seg__opt" data-set-key="effectsShow" data-set-kind="choice" data-value="cards" aria-pressed="false">Cards beside the sheet</button><button type="button" class="bxf-seg__opt" data-set-key="effectsShow" data-set-kind="choice" data-value="strip" aria-pressed="false">Strip under the header</button><button type="button" class="bxf-seg__opt" data-set-key="effectsShow" data-set-kind="choice" data-value="both" aria-pressed="false">Both</button><button type="button" class="bxf-seg__opt" data-set-key="effectsShow" data-set-kind="choice" data-value="off" aria-pressed="false">Off</button></div>
+        
+      </div>
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">Effects list</span>
+          <span class="bxf-set__hint">Every effect template, in the Items directory (Effects side).</span>
+        </span>
+        <button type="button" class="bxf-btn" data-action="bxfEditor" data-editor="effects">Show the effects</button>
+        
+        
+        
+      </div>
+      
+    </div>
+  </section>
+</div>
+</section></div></body></html>

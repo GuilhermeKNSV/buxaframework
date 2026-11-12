@@ -15,7 +15,7 @@ export const JOURNAL_LIMIT = 50;
 export const SETTING_DEFINITIONS = {
   debug: {
     scope: "client",
-    config: true,
+    config: false,
     type: Boolean,
     default: false,
     name: "BUXA.Settings.Debug.Name",
@@ -32,7 +32,7 @@ export const SETTING_DEFINITIONS = {
   },
   dragGhost: {
     scope: "client",
-    config: true,
+    config: false,
     type: Boolean,
     default: true,
     name: "BUXA.Settings.DragGhost.Name",
@@ -42,7 +42,7 @@ export const SETTING_DEFINITIONS = {
   // when the GM allows it here (default: only the GM).
   playersRemoveHarmful: {
     scope: "world",
-    config: true,
+    config: false,
     type: Boolean,
     default: false,
     name: "BUXA.Settings.PlayersRemoveHarmful.Name",
@@ -51,7 +51,7 @@ export const SETTING_DEFINITIONS = {
   // Owner 2026-11-12: effects used on someone else wait for the GM to confirm in the chat card; this skips the wait.
   skipEffectConfirm: {
     scope: "world",
-    config: true,
+    config: false,
     type: Boolean,
     default: false,
     name: "BUXA.Settings.SkipEffectConfirm.Name",
@@ -60,7 +60,7 @@ export const SETTING_DEFINITIONS = {
   // M11a (spec directories R30): Buxa's own Items directory, or Foundry's (safe mode). Documents are untouched either way.
   buxaDirectories: {
     scope: "world",
-    config: true,
+    config: false,
     type: Boolean,
     default: true,
     requiresReload: true,
@@ -69,7 +69,7 @@ export const SETTING_DEFINITIONS = {
   },
   noticeSeconds: {
     scope: "client",
-    config: true,
+    config: false,
     type: Number,
     range: { min: 1, max: 10, step: 1 },
     default: 3,
@@ -104,7 +104,7 @@ export const SETTING_DEFINITIONS = {
   // auto = cards beside the sheet when there is room, the strip under the header only when there is not.
   effectsShow: {
     scope: "client",
-    config: true,
+    config: false,
     type: String,
     default: "auto",
     choices: { auto: "BUXA.Settings.EffectsShow.auto", cards: "BUXA.Settings.EffectsShow.cards", strip: "BUXA.Settings.EffectsShow.strip", both: "BUXA.Settings.EffectsShow.both", off: "BUXA.Settings.EffectsShow.off" },
@@ -113,7 +113,7 @@ export const SETTING_DEFINITIONS = {
   },
   effectsCardsSide: {
     scope: "client",
-    config: true,
+    config: false,
     type: String,
     default: "auto",
     choices: { auto: "BUXA.Settings.EffectsCardsSide.auto", left: "BUXA.Settings.EffectsCardsSide.left", right: "BUXA.Settings.EffectsCardsSide.right" },
@@ -122,7 +122,7 @@ export const SETTING_DEFINITIONS = {
   },
   effectsCardsSize: {
     scope: "client",
-    config: true,
+    config: false,
     type: String,
     default: "auto",
     choices: { auto: "BUXA.Settings.EffectsCardsSize.auto", full: "BUXA.Settings.EffectsCardsSize.full", compact: "BUXA.Settings.EffectsCardsSize.compact" },
@@ -131,7 +131,7 @@ export const SETTING_DEFINITIONS = {
   },
   gmTags: {
     scope: "client",
-    config: true,
+    config: false,
     type: Boolean,
     default: true,
     name: "BUXA.Settings.GmTags.Name",

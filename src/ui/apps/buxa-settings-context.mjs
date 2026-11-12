@@ -1,0 +1,67 @@
+/**
+ * One Buxa settings window (M11a; design m5/SettingsWindow, approved 2026-11-12; vision pillar 2). Pure.
+ * Every Buxa setting lives in one group; each row says World (GM, everyone) or Just me (this browser).
+ * Row kinds: toggle (Boolean), invert (Boolean shown the other way round), choice (String with choices),
+ * number (Number with min/max), editor (opens one of Buxa's big editors; GM only).
+ */
+export const SETTINGS_GROUPS = Object.freeze([
+  { id: "sheet", rows: [{ kind: "editor", editor: "playerSheet" }] },
+  { id: "items", rows: [{ kind: "editor", editor: "itemDisplay" }, { kind: "toggle", key: "gmTags" }, { kind: "toggle", key: "dragGhost" }] },
+  { id: "equipment", rows: [{ kind: "editor", editor: "equipmentLayout" }] },
+  { id: "effects", rows: [
+    { kind: "invert", key: "skipEffectConfirm", label: "BUXA.Set.EffectsWaitForGm" },
+    { kind: "toggle", key: "playersRemoveHarmful" },
+    { kind: "choice", key: "effectsShow" },
+    { kind: "editor", editor: "effects" }
+  ] },
+  { id: "notices", rows: [{ kind: "number", key: "noticeSeconds" }] },
+  { id: "directories", rows: [{ kind: "toggle", key: "buxaDirectories" }] },
+  { id: "advanced", rows: [{ kind: "toggle", key: "debug" }] }
+]);
+
+/** Keys the window owns: they leave Foundry's flat settings list. */
+export const WINDOW_KEYS = Object.freeze(SETTINGS_GROUPS.flatMap((g) => g.rows.filter((r) => r.key).map((r) => r.key)));
+
+/**
+ * The view for one open group. defs: SETTING_DEFINITIONS · value(key) · o: { isGM, localize, format, group }
+ * Players see only rows they may change (their own settings); a group with nothing for them is not listed.
+ */
+export function buildSettingsView(defs, value, { isGM, localize: L, group }) {
+  const visible = (r) => (r.kind === "editor" ? isGM : (isGM || defs[r.key]?.scope !== "world"));
+  const groups = SETTINGS_GROUPS.filter((g) => g.rows.some(visible));
+  const active = groups.find((g) => g.id === group) ?? groups[0] ?? null;
+  const rows = (active?.rows ?? []).filter(visible).map((r) => {
+    if (r.kind === "editor") return { kind: "editor", editor: r.editor, name: L(`BUXA.Set.Editor.${r.editor}.Name`), hint: L(`BUXA.Set.Editor.${r.editor}.Hint`), button: L(`BUXA.Set.Editor.${r.editor}.Button`), world: true };
+    const def = defs[r.key];
+    const base = def.name.replace(/\.Name$/, "");
+    const row = {
+      kind: r.kind, key: r.key, world: def.scope === "world", scopeText: L(def.scope === "world" ? "BUXA.Set.World" : "BUXA.Set.JustMe"),
+      name: L(r.label ? `${r.label}.Name` : def.name), hint: L(r.label ? `${r.label}.Hint` : `${base}.Hint`), reload: def.requiresReload === true
+    };
+    const v = value(r.key);
+    if (r.kind === "toggle") row.on = v === true;
+    if (r.kind === "invert") row.on = v !== true;
+    if (r.kind === "choice") row.options = Object.entries(def.choices ?? {}).map(([id, label]) => ({ id, label: L(label), on: v === id }));
+    if (r.kind === "number") Object.assign(row, { value: v, min: def.range?.min ?? 0, max: def.range?.max ?? 999, step: def.range?.step ?? 1 });
+    return row;
+  });
+  return {
+    nav: groups.map((g) => ({ id: g.id, label: L(`BUXA.Set.Group.${g.id}`), on: g === active })),
+    group: active?.id ?? null, title: active ? L(`BUXA.Set.Group.${active.id}`) : "", desc: active ? L(`BUXA.Set.Desc.${active.id}`) : "",
+    rows, empty: !rows.length
+  };
+}
+
+/** The value a control writes. kind: toggle | invert | choice | number. Returns { ok, value } or { ok: false }. */
+export function settingValue(def, kind, raw) {
+  if (kind === "toggle") return { ok: true, value: raw === true };
+  if (kind === "invert") return { ok: true, value: raw !== true };
+  if (kind === "choice") return Object.hasOwn(def.choices ?? {}, raw) ? { ok: true, value: raw } : { ok: false };
+  if (kind === "number") {
+    const n = Number(raw);
+    const min = def.range?.min ?? -Infinity;
+    const max = def.range?.max ?? Infinity;
+    return Number.isFinite(n) && n >= min && n <= max ? { ok: true, value: n } : { ok: false };
+  }
+  return { ok: false };
+}
