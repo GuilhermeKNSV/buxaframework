@@ -174,3 +174,12 @@ describe("Items directory view (board 20 A)", () => {
     expect(buildPanelView(folders, items, "gone", { sort: "manual" }, o)).toBeNull();
   });
 });
+
+import { planDeleteTab } from "../src/core/directory/model.mjs";
+describe("deleting a tab (R5)", () => {
+  it("keeps its folders and documents: they move to the Main tab; only the tab goes", () => {
+    const { ix, docs } = world();
+    expect(planDeleteTab(ix, docs, "t1")).toEqual({ ok: true, tab: "t1", moveFolders: ["weapons"], moveDocs: ["e"] });
+    expect(planDeleteTab(ix, docs, "main")).toEqual({ ok: false, reason: "missing" });
+  });
+});

@@ -2,7 +2,7 @@ import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { effectOf } from "../../core/effects/template.mjs";
-import { indexFolders, dropFolder, canMoveFolder, nextTabName, roleOf, roleFlag, MAIN_TAB, SORTS } from "../../core/directory/model.mjs";
+import { indexFolders, dropFolder, canMoveFolder, nextTabName, planDeleteTab, roleOf, roleFlag, MAIN_TAB, SORTS } from "../../core/directory/model.mjs";
 import { shortLine } from "../apps/effects-context.mjs";
 import { buildDirectoryView } from "./directory-context.mjs";
 import { createFolderPanels } from "./folder-panels.mjs";
@@ -107,6 +107,14 @@ export function createItemDirectoryClass(applications, { env, gateway, effects =
 
     async _onFirstRender(context, options) {
       await super._onFirstRender(context, options);
+      // GM: right-click a tab to rename or delete it (R8); deleting keeps everything in it (R5).
+      if (env.game.user.isGM) {
+        const ContextMenu = env.foundry.applications.ux.ContextMenu.implementation;
+        new ContextMenu(this.element, "[data-bxf-dir-tab]:not(.is-main):not(.is-add)", [
+          { label: "BUXA.Dir.RenameTab", icon: '<i class="fa-solid fa-pen"></i>', onClick: (_e, el) => this.#renameTab(el.dataset.bxfDirTab) },
+          { label: "BUXA.Dir.DeleteTab", icon: '<i class="fa-solid fa-trash"></i>', onClick: (_e, el) => this.#deleteTab(el.dataset.bxfDirTab) }
+        ], { jQuery: false, fixed: true });
+      }
       this.#panels = createFolderPanels({ env, directory: this, data: () => this.#data(), state: () => this.s, move: (d, to) => this.#moveEntry(d, to), moveFolder: (id, to) => this.#moveFolder(id, to), create: (folderId) => this.#create(folderId), createFolder: (folderId) => this.#createFolder(folderId) });
     }
 
@@ -201,6 +209,51 @@ export function createItemDirectoryClass(applications, { env, gateway, effects =
       if (data?.type !== "Item") return;
       const entry = await this._getDroppedEntryFromData(data);
       if (entry) await this.#moveEntry(entry, to);
+    }
+
+    async #renameTab(tabId) {
+      const tab = env.game.folders.get(tabId);
+      if (!tab) return;
+      const { DialogV2 } = env.foundry.applications.api;
+      const name = await DialogV2.prompt({
+        window: { title: L("BUXA.Dir.RenameTab") }, classes: ["bxf", "bxf-dialog"],
+        content: `<input type="text" name="name" maxlength="32" autofocus>`,
+        render: (_e, dialog) => { const i = dialog.element.querySelector("input[name=name]"); i.value = tab.name; i.select(); },
+        ok: { label: L("BUXA.Dir.Rename"), icon: "", callback: (_e, b) => b.form.elements.name.value.trim() }
+      }).catch(() => null);
+      if (name && name !== tab.name) await gateway.update(tab, { name }, { context: { action: "directory-tab-rename" } });
+    }
+    async #deleteTab(tabId) {
+      const tab = env.game.folders.get(tabId);
+      const plan = planDeleteTab(this.#ix(), this.#data().all, tabId);
+      if (!tab || !plan.ok) return;
+      const { DialogV2 } = env.foundry.applications.api;
+      const p = env.document.createElement("p");
+      p.textContent = F("BUXA.Dir.DeleteTabAsk", { name: tab.name });
+      const ok = await DialogV2.confirm({ window: { title: L("BUXA.Dir.DeleteTab") }, classes: ["bxf", "bxf-dialog"], content: p.outerHTML, yes: { label: L("BUXA.Dir.DeleteTab"), icon: "" }, no: { label: L("BUXA.Common.Cancel"), icon: "" } });
+      if (!ok) return;
+      // Contents first; the tab is deleted only when everything left it (nothing is lost if a move fails).
+      for (const id of plan.moveFolders) {
+        const res = await gateway.update(env.game.folders.get(id), { folder: null }, { context: { action: "directory-tab-delete" } });
+        if (!res.ok) return notices.warn(F("BUXA.Dir.Why.move", { name: env.game.folders.get(id)?.name ?? id }));
+      }
+      for (const id of plan.moveDocs) {
+        const res = await gateway.update(env.game.items.get(id), { folder: null }, { context: { action: "directory-tab-delete" } });
+        if (!res.ok) return notices.warn(F("BUXA.Dir.Why.move", { name: env.game.items.get(id)?.name ?? id }));
+      }
+      if (env.game.items.contents.some((i) => i._source.folder === tabId) || env.game.folders.contents.some((f) => f._source.folder === tabId)) return notices.warn(L("BUXA.Dir.Why.notEmpty"));
+      await tab.delete();
+      if (this.s.tab === tabId) { this.s.tab = MAIN_TAB; this.#remember(); }
+      this.render();
+    }
+
+    /** Show one segment (the Effects list now lives here; board 20). */
+    showSegment(segment) {
+      this.s.segment = segment === "effects" ? "effects" : "items";
+      this.s.query = "";
+      this.#panels?.closeAll();
+      this.#remember();
+      return this.render();
     }
 
     #toggle(folderId, depth) {

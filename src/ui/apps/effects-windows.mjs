@@ -13,7 +13,7 @@ import { buildEffectListView, buildEffectEditorView } from "./effects-context.mj
  * one-page editor per effect. GM only. The editor edits an in-memory draft; nothing is written until Save.
  * deps: { env, effects (services/effects.mjs), resourceChoices() }
  */
-export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resourceChoices }) {
+export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resourceChoices, showList = null }) {
   const { HandlebarsApplicationMixin, ApplicationV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -234,7 +234,7 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
    */
   class EffectsMenu extends ApplicationV2 {
     async render() {
-      openList();
+      (showList ?? openList)();
       return this;
     }
   }

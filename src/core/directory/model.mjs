@@ -184,3 +184,13 @@ export function searchDocs(docs, query) {
   const words = q.split(/\s+/);
   return new Set(docs.filter((d) => { const hay = fold(`${d.name} ${d.label ?? ""}`); return words.every((w) => hay.includes(w)); }).map((d) => d.id));
 }
+
+/**
+ * Deleting a tab keeps everything in it (R5): its folders and documents move to the Main tab (directory root) with
+ * their structure intact; only the tab folder itself is deleted. → { ok, moveFolders: [ids], moveDocs: [ids], tab } | { ok: false, reason }
+ */
+export function planDeleteTab(ix, docs, tabId) {
+  const tab = ix.tabs.find((t) => t.id === tabId);
+  if (!tab) return { ok: false, reason: "missing" };
+  return { ok: true, tab: tabId, moveFolders: (ix.kids.get(tabId) ?? []).map((f) => f.id), moveDocs: docs.filter((d) => d.folder === tabId).map((d) => d.id) };
+}

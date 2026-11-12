@@ -55,6 +55,7 @@ let equipArtEditorRef;
 let effectRuntime;
 let effectsRef;
 let effectWindowsRef;
+let openEffectsList = () => effectWindowsRef?.openList();
 let lootCanvas;
 
 Hooks.once("init", () => {
@@ -89,7 +90,7 @@ Hooks.once("init", () => {
   // Every Buxa picture choice goes through the Buxa Image Library (design m2d/ImageLibrary).
   const ImageLibrary = createImageLibraryClass(foundry.applications, BuxaAppMixin, { registry: runtime.registry, env: globalThis });
   setImagePicker((options) => ImageLibrary.pick(options));
-  const effectsUi = { list: () => effectsRef?.list() ?? [], openList: () => effectWindowsRef?.openList(), openEditor: (uuid) => { const item = foundry.utils.fromUuidSync(uuid); if (item) effectWindowsRef?.openEditor(item); } };
+  const effectsUi = { list: () => effectsRef?.list() ?? [], openList: () => openEffectsList(), openEditor: (uuid) => { const item = foundry.utils.fromUuidSync(uuid); if (item) effectWindowsRef?.openEditor(item); } };
   const ItemConfig = createItemConfigClass(foundry.applications, BuxaAppMixin, { gateway: runtime.gateway, env: globalThis, itemDisplay: () => runtime.registry.get("itemDisplay"),
     getLayout: () => runtime.registry.get("equipment"), openArtEditor: (o) => equipArtEditorRef?.open(o),
     effects: effectsUi,
@@ -296,9 +297,16 @@ Hooks.once("init", () => {
     }
   });
   effectsRef = effects;
-  const effectWindows = createEffectWindows(foundry.applications, BuxaAppMixin, { env: globalThis, effects,
+  const effectWindows = createEffectWindows(foundry.applications, BuxaAppMixin, { env: globalThis, effects, showList: () => openEffectsList(),
     resourceChoices: () => (runtime.registry.get("progression").resources ?? []).map((r) => ({ id: r.id, label: r.label })) });
   effectWindowsRef = effectWindows;
+  // Board 20: the Effects list lives in the Items directory (Effects side); the old window stays only with Foundry's directory.
+  openEffectsList = () => {
+    if (game.settings.get(MODULE_ID, "buxaDirectories") === false || typeof ui.items?.showSegment !== "function") return effectWindows.openList();
+    ui.sidebar?.changeTab("items", "primary");
+    if (ui.sidebar && !ui.sidebar.expanded) ui.sidebar.expand();
+    return ui.items.showSegment("effects");
+  };
   game.settings.registerMenu(MODULE_ID, "effects", {
     name: "BUXA.Fx.MenuName", label: "BUXA.Fx.MenuLabel", hint: "BUXA.Fx.MenuHint",
     icon: "fa-solid fa-wand-sparkles", type: effectWindows.EffectsMenu, restricted: true

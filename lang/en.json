@@ -1653,10 +1653,15 @@
         "cycle": "A folder cannot go inside itself.",
         "type": "That folder belongs to another directory.",
         "depth": "That would nest folders deeper than Foundry allows.",
-        "missing": "That folder no longer exists."
+        "missing": "That folder no longer exists.",
+        "notEmpty": "Something is still in that tab, so it was not deleted."
       },
       "CreateFolder": "New folder",
-      "Entry": "1 entry"
+      "Entry": "1 entry",
+      "RenameTab": "Rename tab",
+      "Rename": "Rename",
+      "DeleteTab": "Delete tab",
+      "DeleteTabAsk": "Delete tab {name}? Its folders and items move to the Main tab; nothing is deleted."
     }
   }
 }
