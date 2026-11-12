@@ -7,11 +7,7 @@
     width: auto; height: auto; min-height: 0; overflow: visible; box-shadow: none; outline: none; transition: none;
     animation: bxf-loot-in 0.18s ease-out;
   }
-  .bxf .bxf-loot-name {
-    order: 1; white-space: nowrap; padding: 3px 8px; background: rgba(5, 7, 12, 0.55);
-    font: 600 1em/1.2 var(--bxf-font-sans); color: var(--c); text-shadow: 0 1px 2px black;
-  }
-  .bxf .bxf-loot-tag:hover .bxf-loot-name { background: rgba(5, 7, 12, 0.85); filter: brightness(1.2); }
+  /* The banner inside the tag: styles/features/loot-banner.css. */
   /* A ground item carried over a window: just its icon (owner feedback). */
   .bxf.bxf-loot-icon { position: fixed; left: 0; top: 0; z-index: 10000; pointer-events: none; object-fit: contain; border: none; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.55)); will-change: transform; transition: opacity 0.12s; }
   .bxf.bxf-loot-carry { position: fixed; left: 0; top: 0; z-index: 10000; pointer-events: none; will-change: transform; transition: opacity 0.1s; }

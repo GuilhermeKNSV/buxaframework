@@ -1,3 +1,4 @@
+import { fillBanner } from "./loot-banner.mjs";
 import { NOTHING, afterRightClick, afterLeftClick } from "../core/loot/reveal.mjs";
 import { MODULE_ID } from "../data/module.mjs";
 import { readLoot, publicView, centerOf } from "../core/loot/records.mjs";
@@ -196,9 +197,8 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
       tag.type = "button";
       tag.className = "bxf-loot-tag";
       tag.dataset.record = rec.id;
-      tag.style.setProperty("--c", `var(--bxf-rarity-${rec.rarity})`);
-      tag.innerHTML = `<span class="bxf-loot-name"></span>`;
-      tag.querySelector(".bxf-loot-name").textContent = rec.quantity > 1 ? `${rec.name} ×${rec.quantity}` : rec.name;
+      // The banner carries the rarity's own identity (design m5/LootBanner).
+      fillBanner(tag, rec);
       overlay.append(tag);
     }
     env.document.body.append(overlay);

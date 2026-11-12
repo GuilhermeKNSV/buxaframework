@@ -1,7 +1,7 @@
 # Needs from owner (living checklist)
 
 ## Open — M5 equipment (restart Foundry once: version 2.0.0-m5a; then F5)
-- [ ] **Board 18 (ground item banner, one personality per rarity)** on the M5 canvas: owner picked B on board 17 and asked for more personality; approve, or say which rarities to change. Not built until approved.
+- [ ] Ground item banners (board 18 approved 2026-11-12: B, Rare 1, Relic 2), F5: drop items of different rarities on the map and right-click them (or hold right-click on the empty map): each rarity has its own banner; Legendary and above move. Zoom far out and in: the banner stays readable. With "reduce motion" on in your system the shapes stay and the movement stops.
 - [ ] Ground items 2026-11-12 (F5): right-click an item, then left-click anywhere else: beam and name close. Right-click it again (or just beside it): it closes, it no longer shows every item. Right-click the empty map with nothing showing still shows every item.
 - [ ] **Startup fix 2026-11-12:** F5, open the console (F12): no red "Error thrown in hooked function '' for hook 'init'". Buxa sheets open again; Settings → Buxa → Effects opens the Effects list. Since the module did not load from M5-5 on, the M5-5, M5-6 and M5-7 lists below are all first checks: send me any red console error as you did this one.
 - [ ] M5-7 in Foundry (F5 first; boards 15–16 approved, pick A):
