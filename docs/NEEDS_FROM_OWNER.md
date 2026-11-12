@@ -238,4 +238,4 @@
   - Drop a bag on the scene, right-click it: Open bag / Pick up. Open bag opens its window beside it; drag items out onto your sheet, drag items from your sheet into it, double-click takes into your selected character.
   - Configure → Storage → Opening: try GM only, Chosen players, Needs an item (pick a key or drop one), each "Then the key" option, Once unlocked vs every time. A locked bag shows "Locked" in its right-click menu; opening with a key posts a chat line.
   - A broken key is grey with a red slash, can't be used; GM right-click → Repair.
-- [ ] **Board 28 (cleaner bag look)**: pick A, B or C.
+- [x] **Board 28**: B chosen and built (name plate on the frame; the frame grows to fit a long name instead of cutting it). Check in Foundry: sheet bags, pop-out window (grab the plate to move), ground bag window.

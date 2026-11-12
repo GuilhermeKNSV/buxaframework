@@ -30,7 +30,9 @@ export function buildBagsContext(bags, o) {
         const edges = cellEdges(comp.mask, 2);
         const outline = comp.mask.map(([x, y], i) => ({ left: x * CELL, top: y * CELL, edges: edges[i] }));
         return {
-          ...grid, bag: bag.id, comp: comp.id, label: comp.label || L("BUXA.Bag.Unnamed"),
+          ...grid, bag: bag.id, comp: comp.id,
+          // Board 28: a compartment name shows only when one was typed and the bag has more than one.
+          label: boards.length > 1 ? comp.label : "",
           modeText: L(`BUXA.Bag.Mode.${complex ? "complex" : "simple"}`),
           // Simple compartments draw one slot per cell of their shape; holes are drawn as gaps in both modes.
           slotCells: complex ? [] : grid.slotCells.filter((c) => mask.has(`${c.i % board.cols},${Math.floor(c.i / board.cols)}`)),

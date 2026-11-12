@@ -27,10 +27,17 @@ const things = [
 ];
 const pl = { p: { bag: "belt", comp: "v", x: 0, y: 0, rot: 0 }, k: { bag: "pack", comp: "m", x: 1, y: 0, rot: 0 }, s: { bag: "pack", comp: "m", x: 2, y: 1, rot: 0 } };
 const belt = { id: "belt", name: "Alchemist's Belt", img: icon("equipment/waist/belt-buckle-gold.webp"), rarity: "uncommon", storage: true };
+const tall = defaultCompartment("t", "", 1, 3);
+const backpack = { id: "bp", name: "Backpackis", img: icon("containers/bags/pack-leather-brown.webp"), rarity: "legendary", storage: true };
 const pack = { id: "pack", name: "Explorer's Pack of the Long Road", img: icon("containers/bags/pack-leather-brown.webp"), rarity: "rare", storage: true };
 const opts = (popped) => ({ shown: () => true, folded: new Set(), bagParent: () => null, editable: true, localize, format, canPop: true, popped: (id) => popped.includes(id) });
 const sheetBags = buildBagsContext([{ bag: belt, boards: [compartmentBoard(vials, "simple", [things[0]], pl)] }, { bag: pack, boards: [compartmentBoard(main, "complex", [things[1], things[2]], pl)] }], opts(["pack"]));
+const sheetBags2 = buildBagsContext([{ bag: backpack, boards: [compartmentBoard(tall, "complex", [], {})] }], opts([]));
+sheetBags.push(...sheetBags2);
 const groundBags = buildBagsContext([{ bag: pack, boards: [compartmentBoard(main, "complex", [things[1], things[2]], pl)] }], opts([])).map((b) => ({ ...b, inWindow: true }));
+const smallBags = sheetBags2.map((b) => ({ ...b, inWindow: true }));
+// A bag window as Foundry draws it: the app element hugs its content (position width/height "auto").
+const bagWin = (title, color, body) => foundryWindow({ classes: "bxf bxf-player-sheet bxf-inv-float bxf-bag-win is-ground", title, body, width: 0, height: 0 }).replace(/style="position:relative;width:0px;height:0px;/, `style="position:relative;width:max-content;--c:${color};`);
 const bagsTpl = Handlebars.compile(readFileSync(`${root}templates/actor/inventory-bags.hbs`, "utf8"));
 const winTpl = Handlebars.compile(readFileSync(`${root}templates/actor/bag-window.hbs`, "utf8"));
 const menu = `<div class="bxf bxf-loot-overlay" style="position:relative;inset:auto;height:120px"><div class="bxf-loot-menu" style="left:20px;top:60px"><span class="bxf-loot-menu__lock"><i class="fa-solid fa-lock" inert></i>${localize("BUXA.Open.Locked")}</span><button type="button">${localize("BUXA.Open.OpenBag")}</button><button type="button">${localize("BUXA.Open.Pickup")}</button></div></div>`;
@@ -40,7 +47,7 @@ const browser = await chromium.launch();
 let failures = 0;
 for (const [label, width] of [["", 520], ["-narrow", 360]]) {
   const sheet = foundryWindow({ classes: "bxf bxf-player-sheet", title: "Aria Vel", body: `<div style="padding:10px">${bagsTpl({ inv: { bags: sheetBags } })}</div>`, width, height: 360 });
-  const win = foundryWindow({ classes: "bxf bxf-player-sheet bxf-inv-float bxf-bag-win is-ground", title: `${pack.name} · ${localize("BUXA.Open.OnGround")}`, body: winTpl({ ground: true, inv: { bags: groundBags } }), width: Math.min(width, 320), height: 230 });
+  const win = `<div style="display:flex;gap:30px;align-items:flex-start;flex-wrap:wrap">${bagWin(pack.name, groundBags[0].color, winTpl({ ground: true, inv: { bags: groundBags } }))}${bagWin(backpack.name, smallBags[0].color, winTpl({ inv: { bags: smallBags } }))}</div>`;
   const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;display:flex;flex-direction:column;gap:20px}</style></head>
 <body class="${BODY_CLASSES}"><div id="s">${sheet}</div><div id="w">${win}</div>${menu}</body></html>`;
   const file = `${root}design/previews/bagwin${label}.html`;

@@ -73,6 +73,7 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
       await super._onRender(context, options);
       // The bag left the character (dropped, given, deleted): its window goes too.
       if (!this.#actor.items.get(this.#bagId)) this.close();
+      if (context.inv.bags[0]) this.element.style.setProperty("--c", context.inv.bags[0].color);
     }
     _onPosition(position) {
       super._onPosition?.(position);
@@ -122,7 +123,7 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
       this.recordId = recordId;
       this.bxfBagWin = recordId;
     }
-    get title() { return `${recordOf(this.sceneId, this.recordId)?.name ?? L("BUXA.Bag.Unnamed")} · ${L("BUXA.Open.OnGround")}`; }
+    get title() { return recordOf(this.sceneId, this.recordId)?.name ?? L("BUXA.Bag.Unnamed"); }
     view() {
       const rec = recordOf(this.sceneId, this.recordId);
       return rec ? inventory.packedView(rec.data, rec.id) : null;
@@ -190,6 +191,7 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
     async _onRender(context, options) {
       await super._onRender(context, options);
       if (!recordOf(this.sceneId, this.recordId)) this.close();
+      if (context.inv.bags[0]) this.element.style.setProperty("--c", context.inv.bags[0].color);
     }
     _onPosition(position) {
       super._onPosition?.(position);

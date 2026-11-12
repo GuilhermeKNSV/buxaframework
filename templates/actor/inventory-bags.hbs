@@ -1,18 +1,21 @@
-{{!-- Bags under the inventory (M6; owner pick board 24 A). Partial "bxf-inv-bags": context inv.bags. --}}
+{{!-- Bags (M6; board 24 A placement, board 28 B look: a name plate on the frame, the frame hugs the cells).
+     Partial "bxf-inv-bags": context inv.bags. In a bag window the window's own header is the plate. --}}
+{{#if inv.bags.length}}<div class="bxf-bags">
 {{#each inv.bags}}
-<section class="bxf-bag{{#if folded}} is-folded{{/if}}" style="--c: {{color}}" data-bxf-bag="{{id}}">
-  <header class="bxf-bag__head">
-    <button type="button" class="bxf-bag__fold" data-bag-fold="{{id}}" aria-expanded="{{#if folded}}false{{else}}true{{/if}}"><img src="{{img}}" alt=""><span class="bxf-bag__name">{{name}}</span></button>
-    <span class="bxf-bag__count">{{count}}</span>
-    {{#if canPop}}{{#unless inWindow}}{{#unless popped}}<button type="button" class="bxf-bag__pop" data-bag-pop="{{id}}" aria-label="{{localize "BUXA.Bag.PopOut"}}"><i class="fa-solid fa-up-right-from-square" inert></i></button>{{/unless}}{{/unless}}{{/if}}
-  </header>
+<section class="bxf-bag{{#if folded}} is-folded{{/if}}{{#if inWindow}} is-window{{/if}}" style="--c: {{color}}" data-bxf-bag="{{id}}">
+  {{#unless inWindow}}
+  <div class="bxf-bag__plate">
+    <button type="button" class="bxf-bag__fold" data-bag-fold="{{id}}" aria-expanded="{{#if folded}}false{{else}}true{{/if}}">{{name}}</button>
+    {{#if canPop}}{{#unless popped}}<button type="button" class="bxf-bag__pop" data-bag-pop="{{id}}" aria-label="{{localize "BUXA.Bag.PopOut"}}"><i class="fa-solid fa-up-right-from-square" inert></i></button>{{/unless}}{{/if}}
+  </div>
+  {{/unless}}
   {{#if popped}}
   <div class="bxf-bag__docked"><span>{{localize "BUXA.Bag.InWindow"}}</span><button type="button" class="bxf-bag__link" data-bag-dock="{{id}}">{{localize "BUXA.Bag.BringBack"}}</button></div>
   {{else}}{{#unless folded}}
   <div class="bxf-bag__body">
     {{#each comps}}
     <div class="bxf-bag__comp" style="--f: {{frameColor}}">
-      <span class="bxf-bag__label">{{label}} · {{modeText}}</span>
+      {{#if label}}<span class="bxf-bag__label">{{label}}</span>{{/if}}
       <div class="bxf-inv__grid bxf-bag__grid{{#unless complex}} is-simple{{/unless}}{{#unless look.border}} no-border{{/unless}}{{#unless look.background}} no-bg{{/unless}}" data-bxf-grid data-bag="{{bag}}" data-comp="{{comp}}" data-mode="{{#if complex}}complex{{else}}simple{{/if}}" data-cell="{{cell}}"
         style="width: {{gridWidth}}px; height: {{gridHeight}}px; --cell: {{cell}}px">
         {{#each holes}}<i class="bxf-bag__hole" style="left: {{left}}px; top: {{top}}px"></i>{{/each}}
@@ -37,3 +40,4 @@
   {{/unless}}{{/if}}
 </section>
 {{/each}}
+</div>{{/if}}

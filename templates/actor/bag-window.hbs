@@ -1,4 +1,5 @@
-{{!-- A bag in its own window (M6, board 26): a bag popped out of a sheet, or a bag lying on the scene. --}}
+{{!-- A bag in its own window (M6, boards 26 and 28 B): a bag popped out of a sheet, or a bag lying on the scene. --}}
 <div class="bxf-bagwin__body"{{#if ground}} data-ground="1"{{/if}}>
   {{> bxf-inv-bags}}
+  {{#if ground}}<span class="bxf-bagwin__ground">{{localize "BUXA.Open.OnGround"}}</span>{{/if}}
 </div>
