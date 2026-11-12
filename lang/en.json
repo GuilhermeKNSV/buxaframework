@@ -308,6 +308,36 @@
         "no-gm": "Nothing was spent.",
         "effect-failed": "The charge was given back.",
         "limit": ""
+      },
+      "Ch": {
+        "Count": "{n} of {max} charges",
+        "Plus": "+{n}",
+        "Fully": "fully",
+        "Or": "or",
+        "Recharges": "Recharges {ways}.",
+        "Turns": "{amount} every {n} of your turns in combat",
+        "TurnsAny": "{amount} every {n} turns in combat",
+        "Rest": {
+          "short": "{amount} after a short rest",
+          "long": "{amount} after a long rest"
+        },
+        "Button": "{amount} with the Recharge button",
+        "ButtonCost": "{amount} with the Recharge button ({cost})",
+        "Material": "{amount} with {name}",
+        "Empty": {
+          "disable": "When empty it stays, but can't be used.",
+          "destroy": "When empty one is used up.",
+          "transform": "When empty it changes form."
+        }
+      },
+      "Fx": {
+        "Cap": "Effects",
+        "When": {
+          "apply": "when applied",
+          "start": "at the start of its turns",
+          "end": "at the end of its turns",
+          "remove": "when it ends"
+        }
       }
     },
     "Config": {

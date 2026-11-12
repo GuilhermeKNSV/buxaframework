@@ -1,3 +1,4 @@
+import { chargesBlock, effectRows } from "./item-sheet-extras.mjs";
 import { readVersioned } from "../../core/versioned.mjs";
 import { lineIconSvg } from "../base/line-icons.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
@@ -12,7 +13,7 @@ import { chargeState } from "../../core/items/uses.mjs";
  * @param {object} a
  * @param {object} a.item  { name, img, typeName, weight, flagRules, actor: { abilities, level } | null }
  */
-export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null }) {
+export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null, effectInfo = () => null, attributeLabel = (k) => k }) {
   const read = readVersioned(item.flagRules, [ITEM_RULES_VERSION]);
   let rules = defaultItemRules();
   let warning = "";
@@ -80,15 +81,11 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
   if (rc.rest === "short" || rc.rest === "long") methods.push(`${localize(rc.rest === "short" ? "BUXA.Item.RechargeShort" : "BUXA.Item.RechargeLong")}: ${amount(rc.restRestore)}`);
   if (rc.material?.origin) methods.push(`${materialName(rc.material.origin) ?? localize("BUXA.Item.MethodMaterial")}: ${amount(rc.material.restore)}`);
   const exhaust = rules.uses ? localize(`BUXA.Item.WhenEmpty.${rules.uses.onExhaust}`) : "";
-  const chargesView = charges.limited ? {
-    pips: Array.from({ length: Math.min(charges.max, 20) }, (_, i) => ({ on: i < charges.remaining })),
-    text: `${charges.remaining} / ${charges.max}`,
-    perCopy: localize("BUXA.Item.PerCopy"),
-    exhausted: charges.exhausted,
-    exhaust,
-    methods: methods.map((m) => ({ text: m })),
-    note: methods[0] ?? ""
-  } : null;
+  // Owner pick board 19: a bar, "N of M charges" and one plain sentence (any number of charges).
+  const chargesView = chargesBlock(charges, rc, { localize, format, costText, materialName, onExhaust: rules.uses?.onExhaust });
+  if (chargesView) Object.assign(chargesView, { exhaust, methods: methods.map((m) => ({ text: m })) });
+  // Effects attached to the item (board 19), as this viewer may see them.
+  const effects = effectRows(rules.attached ?? [], effectInfo, { isGM, localize, format, resource: resourceLabel, attribute: attributeLabel, field: (f) => localize(`BUXA.Fx.Field.${f}`) });
   const whenUsed = (rules.onUse ?? []).map((u) => ({ resource: resourceLabel(u.resource), amount: u.amount.startsWith("-") || u.amount.startsWith("+") ? u.amount : `+${u.amount}`, down: u.amount.startsWith("-") }));
   const actions = {
     show: usable,
@@ -101,6 +98,7 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
   return {
     view,
     charges: chargesView,
+    effects,
     whenUsed,
     actions,
     name: item.name,

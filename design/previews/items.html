@@ -20,6 +20,18 @@
     
 
 
+    <div class="bxf-rule"></div>
+    <div class="bxf-itemfx">
+      <span class="bxf-itemfx__cap">Effects</span>
+      <div class="bxf-itemfx__row" style="--e: var(--bxf-rarity-rare)">
+        <span class="bxf-itemfx__icon"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/eye.svg" alt=""></span>
+        <span class="bxf-itemfx__text"><b>Keen Senses</b><span><em>While equipped</em> · on the wearer</span><span class="bxf-itemfx__does"><span class="is-buff">+2 Wisdom score</span></span></span>
+      </div>
+      <div class="bxf-itemfx__row" style="--e: var(--bxf-rarity-epic)">
+        <span class="bxf-itemfx__icon"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg" alt=""></span>
+        <span class="bxf-itemfx__text"><b>Searing Mark</b><span><em>On use</em> · on the tokens you have targeted · 3 turns</span><span class="bxf-itemfx__does"><span class="is-dmg">−1d4 Health</span><span> at the end of its turns</span></span></span>
+      </div>
+    </div>
 
     
     <div class="bxf-rule"></div>
@@ -198,11 +210,11 @@
 
     <div class="bxf-rule"></div>
     <div class="bxf-charges">
-      <span class="bxf-charges__pips"><span class="bxf-pip"></span><span class="bxf-pip"></span><span class="bxf-pip is-off"></span></span>
-      <b>2 / 3</b><span class="bxf-charges__per">per copy</span>
-      <span class="bxf-charges__note">When empty: stays, unusable</span>
+      <b class="bxf-charges__count">2 of 3 charges</b>
+      <span class="bxf-charges__bar" aria-hidden="true"><i></i><i></i><i class="is-off"></i></span>
+      
+      <p class="bxf-charges__say">Recharges fully every 3 of your turns in combat or fully with the Recharge button. When empty it stays, but can&#x27;t be used.</p>
     </div>
-    <div class="bxf-charges__methods"><span>↻ Button: all</span><span>↻ Recharges every 3 of your turns: all</span></div>
 
     
     <div class="bxf-rule"></div>
@@ -300,12 +312,11 @@
     </div>
 
     <div class="bxf-rule"></div>
-    <div class="bxf-charges is-empty">
-      <span class="bxf-charges__pips"><span class="bxf-pip is-off"></span><span class="bxf-pip is-off"></span></span>
-      <b>0 / 2</b><span class="bxf-charges__per">per copy</span>
-      <span class="bxf-charges__note">When empty: stays, unusable</span>
+    <div class="bxf-charges">
+      <b class="bxf-charges__count">58 of 60 charges</b>
+      <span class="bxf-charges__bar is-fill" aria-hidden="true"><i style="width: 97%"></i></span>
+      <p class="bxf-charges__say">Recharges fully after a long rest. When empty it stays, but can&#x27;t be used.</p>
     </div>
-    <div class="bxf-charges__methods"><span>↻ Recharges on a long rest: all</span></div>
 
     
     <div class="bxf-rule"></div>
@@ -318,9 +329,9 @@
     
   </div>
   <footer class="bxf-card__bar">
-    <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfUse" disabled>Use</button>
+    <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfUse" >Use</button>
     
-    <span class="bxf-card__why">No charges left.</span>
+    
   </footer>
 </article>
 </section></div><div class="application bxf bxf-item-sheet themed theme-dark" style="position:relative;left:auto;top:auto;width:360px;max-height:none"><section class="window-content"><article class="bxf-card bxf-card--relic bxf-card--tint-normal" style="--c: var(--bxf-rarity-relic); --n0: var(--bxf-rarity-relic-name)">

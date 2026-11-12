@@ -10,6 +10,7 @@ import { createNativeGhost } from "../base/native-ghost.mjs";
 import { normalizeShape, sizeOf } from "../../core/inventory/geometry.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
+import { effectOf } from "../../core/effects/template.mjs";
 import { readVersioned } from "../../core/versioned.mjs";
 import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mjs";
 
@@ -43,6 +44,14 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
       defaults: itemDisplay?.(),
       resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id,
       materialName: (uuid) => env.foundry.utils.fromUuidSync(uuid)?.name ?? null,
+      // An attached effect, read from its world item (board 19).
+      effectInfo: (uuid) => {
+        const it = env.foundry.utils.fromUuidSync(uuid);
+        const r = readItemRules(it?._source?.flags?.[MODULE_ID]?.item);
+        const effect = effectOf(r);
+        return effect ? { name: it.name, img: it.img, rarity: r.rarity, effect } : null;
+      },
+      attributeLabel: (key) => { const a = CONFIG.DND5E?.abilities?.[key]; return a ? game.i18n.localize(a.label ?? key) : key; },
       gmTags: game.settings.get(MODULE_ID, "gmTags") !== false,
       localize: (key) => game.i18n.localize(key),
       format: (key, data) => game.i18n.format(key, data),

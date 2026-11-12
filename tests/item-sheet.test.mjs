@@ -71,13 +71,14 @@ describe("charges on the sheet", () => {
   const owned = { abilities: { dex: { value: 16, mod: 3 } }, level: 9 };
   const sheet = (usageFlag, over = {}) => ctx(sampleRules(SAMPLES[4]), { item: { actor: owned, usageFlag, owned: true, ...over } });
 
-  it("shows pips, the count and the recharge note", () => {
+  it("shows a bar, the count and one sentence for how it recharges (board 19)", () => {
     const c = sheet({ schemaVersion: 1, used: 1 });
-    expect(c.charges.text).toBe("2 / 3");
-    expect(c.charges.pips.map((p) => p.on)).toEqual([true, true, false]);
-    // Items R77: one line per method with what it restores.
-    expect(c.charges.methods.map((m) => m.text)).toEqual(["Button: all", "Recharges every 3 of your turns: all"]);
-    expect(c.charges.perCopy).toBe("per copy");
+    expect(c.charges.text).toBe("2 of 3 charges");
+    expect(c.charges.segmented).toBe(true);
+    expect(c.charges.segments.map((p) => p.on)).toEqual([true, true, false]);
+    // "Restores 0" means all: it reads "fully".
+    expect(c.charges.recharge).toBe("Recharges fully every 3 of your turns in combat or fully with the Recharge button.");
+    expect(c.charges.empty).toMatch(/^When empty/);
   });
 
   it("offers Use and Recharge only when they apply (R54)", () => {

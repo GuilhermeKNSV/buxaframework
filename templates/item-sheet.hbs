@@ -46,11 +46,23 @@
     {{#if charges}}
     <div class="bxf-rule"></div>
     <div class="bxf-charges{{#if charges.exhausted}} is-empty{{/if}}">
-      <span class="bxf-charges__pips">{{#each charges.pips}}<span class="bxf-pip{{#unless on}} is-off{{/unless}}"></span>{{/each}}</span>
-      <b>{{charges.text}}</b><span class="bxf-charges__per">{{charges.perCopy}}</span>
-      {{#if charges.exhaust}}<span class="bxf-charges__note">{{charges.exhaust}}</span>{{/if}}
+      <b class="bxf-charges__count">{{charges.text}}</b>
+      {{#if charges.segmented}}<span class="bxf-charges__bar" aria-hidden="true">{{#each charges.segments}}<i{{#unless on}} class="is-off"{{/unless}}></i>{{/each}}</span>
+      {{else}}<span class="bxf-charges__bar is-fill" aria-hidden="true"><i style="width: {{charges.fill}}%"></i></span>{{/if}}
+      {{#if (or charges.recharge charges.empty)}}<p class="bxf-charges__say">{{charges.recharge}}{{#if charges.recharge}} {{/if}}{{charges.empty}}</p>{{/if}}
     </div>
-    {{#if charges.methods.length}}<div class="bxf-charges__methods">{{#each charges.methods}}<span>↻ {{text}}</span>{{/each}}</div>{{/if}}
+    {{/if}}
+    {{#if effects.length}}
+    <div class="bxf-rule"></div>
+    <div class="bxf-itemfx">
+      <span class="bxf-itemfx__cap">{{localize "BUXA.Item.Fx.Cap"}}</span>
+      {{#each effects}}
+      <div class="bxf-itemfx__row" style="--e: {{color}}">
+        <span class="bxf-itemfx__icon">{{#if img}}<img src="{{img}}" alt="">{{else}}<span aria-hidden="true">?</span>{{/if}}</span>
+        <span class="bxf-itemfx__text"><b>{{name}}</b><span><em>{{when}}</em> · {{who}}</span>{{#each does}}<span class="bxf-itemfx__does">{{#each this}}<span{{#if tone}} class="is-{{tone}}"{{/if}}>{{text}}</span>{{/each}}</span>{{/each}}{{#if unknown}}<span class="bxf-itemfx__does">{{unknown}}</span>{{/if}}</span>
+      </div>
+      {{/each}}
+    </div>
     {{/if}}
     {{#if whenUsed.length}}
     <div class="bxf-whenused"><span class="bxf-whenused__lbl">{{localize "BUXA.Item.WhenUsed"}}</span>{{#each whenUsed}}<span>{{resource}} <b class="{{#if down}}is-down{{else}}is-up{{/if}}">{{amount}}</b></span>{{/each}}</div>

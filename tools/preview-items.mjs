@@ -1,5 +1,6 @@
 // Browser preview (NOT Foundry) of the real item sheet template + CSS for all 12 sample items.
 // Usage: node tools/preview-items.mjs → design/previews/items.png
+import { defaultEffect } from "../src/core/effects/template.mjs";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import Handlebars from "handlebars";
@@ -14,14 +15,27 @@ const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
 const localize = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
 const format = (key, data) => localize(key).replace(/\{(\w+)\}/g, (_, k) => data[k]);
 Handlebars.registerHelper("localize", localize);
+Handlebars.registerHelper("or", (...a) => a.slice(0, -1).some(Boolean));
 const template = Handlebars.compile(readFileSync(`${root}templates/item-sheet.hbs`, "utf8"));
 const abilities = { dex: { value: 16, mod: 3 }, str: { value: 18, mod: 4 } };
 const usage = { "Stormcaller's Gauntlet": { schemaVersion: 1, used: 1 }, "Aegis Prism": { schemaVersion: 1, used: 2 } };
 const labels = { str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intelligence", wis: "Wisdom", cha: "Charisma" };
 
+// Board 19: effects on the sheet (card 1) and a large number of charges (card 2).
+const fxInfo = (uuid) => ({
+  "Item.keen": { name: "Keen Senses", img: pathToFileURL(foundryPublic + "icons/svg/eye.svg").href, rarity: "rare", effect: { ...defaultEffect(), mode: "passive", modifiers: [{ target: { kind: "attribute", key: "wis", field: "value" }, mode: "flat", value: 2 }] } },
+  "Item.mark": { name: "Searing Mark", img: pathToFileURL(foundryPublic + "icons/svg/fire.svg").href, rarity: "epic", effect: (() => { const e = { ...defaultEffect(), turns: 3 }; e.triggers = { ...e.triggers, end: { on: true, payloads: [{ kind: "resource", op: "drain", resource: "hp", amount: { mode: "dice", value: "1d4" }, label: "" }] } }; return e; })() }
+})[uuid] ?? null;
+const rulesFor = (s, i) => {
+  const r = sampleRules(s);
+  if (i === 0) r.attached = [{ id: "1", uuid: "Item.keen", when: "equipped", target: "self" }, { id: "2", uuid: "Item.mark", when: "use", target: "targeted" }];
+  if (s.name === "Aegis Prism" && r.uses) r.uses = { ...r.uses, max: 60 };
+  return r;
+};
 const cards = SAMPLES.map((s, i) => {
   const context = prepareItemSheetContext({
-    item: { name: s.name, img: pathToFileURL(foundryPublic + s.img).href, typeName: "Loot", weight: 1, flagRules: sampleRules(s), usageFlag: usage[s.name], owned: true, actor: { abilities, level: 12 } },
+    effectInfo: fxInfo, attributeLabel: (k) => labels[k] ?? k, resourceLabel: (id) => (id === "hp" ? "Health" : id),
+    item: { name: s.name, img: pathToFileURL(foundryPublic + s.img).href, typeName: "Loot", weight: 1, flagRules: rulesFor(s, i), usageFlag: usage[s.name], owned: true, actor: { abilities, level: 12 } },
     isGM: i === 5, framedArt: i === 1, localize, format,
     targetLabel: (t) => `${labels[t.key] ?? t.key}${t.field === "mod" ? " Modifier" : ""}`
   });
