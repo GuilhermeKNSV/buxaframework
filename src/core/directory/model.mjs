@@ -106,14 +106,14 @@ export function descendants(ix, docs, folderId) {
 }
 
 /**
- * Where a drop lands (R9): an explicit folder wins; blank space is the active tab's root; on the Main tab, blank
- * space is the Main folder (so nothing is moved "out of" Buxa's structure by accident).
+ * Where a drop lands (R9): an explicit folder wins; blank space is the active tab's root. On the Main tab, blank
+ * space is outside every folder (owner 2026-11-12); `create: true` (a new document, R7) goes to the Main folder.
  * → folder id | null (directory root)
  */
-export function dropFolder(ix, { folderId = null, tab = MAIN_TAB }) {
+export function dropFolder(ix, { folderId = null, tab = MAIN_TAB, create = false }) {
   if (folderId && ix.byId.has(folderId)) return folderId;
   if (tab !== MAIN_TAB && ix.tabs.some((t) => t.id === tab)) return tab;
-  return ix.main?.id ?? null;
+  return create ? ix.main?.id ?? null : null;
 }
 
 /**

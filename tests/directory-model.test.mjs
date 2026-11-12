@@ -60,12 +60,13 @@ describe("what a tab shows (R8, R45)", () => {
 });
 
 describe("drops and moves (R9, I3)", () => {
-  it("an explicit folder wins; blank space is the tab root, or Main on the Main tab", () => {
+  it("an explicit folder wins; blank space is the tab root, or outside every folder on the Main tab; new documents go to Main", () => {
     const { ix } = world();
     expect(dropFolder(ix, { folderId: "swords", tab: "t2" })).toBe("swords");
     expect(dropFolder(ix, { tab: "t2" })).toBe("t2");
-    expect(dropFolder(ix, { tab: MAIN_TAB })).toBe("main");
-    expect(dropFolder(ix, { folderId: "gone", tab: "gone" })).toBe("main");
+    expect(dropFolder(ix, { tab: MAIN_TAB })).toBeNull();
+    expect(dropFolder(ix, { folderId: "gone", tab: "gone" })).toBeNull();
+    expect(dropFolder(ix, { tab: MAIN_TAB, create: true })).toBe("main");
   });
   it("Main and tabs never move; no folder goes into itself, a descendant, or another type", () => {
     const { ix } = world();

@@ -136,7 +136,7 @@ export function createItemDirectoryClass(applications, { env, gateway, effects =
     // New items and folders land where the user is looking (R7, R46): the open tab, or Main.
     _onCreateEntry(event, target) {
       event.stopPropagation();
-      const folderId = target.closest("[data-folder-id]")?.dataset.folderId ?? dropFolder(this.#ix(), { tab: this.s.tab });
+      const folderId = target.closest("[data-folder-id]")?.dataset.folderId ?? dropFolder(this.#ix(), { tab: this.s.tab, create: true });
       return this.#create(folderId);
     }
     _onCreateFolder(event, target) {
@@ -191,8 +191,8 @@ export function createItemDirectoryClass(applications, { env, gateway, effects =
       event.preventDefault();
       let data;
       try { data = JSON.parse(event.dataTransfer.getData("text/plain")); } catch { return; }
-      const ix = this.#ix();
-      const to = tab === MAIN_TAB ? ix.main?.id ?? null : tab;
+      // The Main tab means outside every folder; the Main folder takes drops on its own row.
+      const to = tab === MAIN_TAB ? null : tab;
       if (data?.type === "Folder") {
         const folder = await env.foundry.utils.fromUuid(data.uuid);
         if (folder) await this.#moveFolder(folder.id, tab === MAIN_TAB ? null : tab);
