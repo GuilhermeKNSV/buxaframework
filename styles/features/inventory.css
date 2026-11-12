@@ -53,6 +53,10 @@
     background: color-mix(in srgb, var(--c) 14%, var(--bxf-surface-0));
   }
   .bxf .bxf-inv__clip, .bxf.bxf-inv-ghost .bxf-inv__clip { position: absolute; inset: 0; pointer-events: none; }
+  /* A shaped item is grabbed only where its cells are: the empty corners of its box let clicks through to the item
+     nestled there (owner 2026-11-12). The clipped layer takes the pointer; the box around it does not. */
+  .bxf .bxf-inv__item.is-shaped { pointer-events: none; }
+  .bxf .bxf-inv__item.is-shaped > .bxf-inv__clip { pointer-events: auto; }
   .bxf .bxf-inv__item img { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: var(--rot, 0deg); object-fit: contain; border: none; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
   .bxf .bxf-inv__qty { position: absolute; right: 3px; bottom: 2px; font: 700 12px/1 var(--bxf-font-display); color: var(--bxf-text-strong); text-shadow: 0 1px 2px black, 0 0 3px black; pointer-events: none; }
   .bxf .bxf-inv__item.is-lifted { opacity: 0.25; filter: grayscale(0.6); }
