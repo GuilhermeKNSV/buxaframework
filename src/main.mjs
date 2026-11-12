@@ -36,6 +36,7 @@ import { createEffectRuntime } from "./services/effect-instances.mjs";
 import { createTargetPicker } from "./ui/apps/target-picker.mjs";
 import { createEffectDrops } from "./integrations/effect-drops.mjs";
 import { effectNotice } from "./ui/base/effect-notices.mjs";
+import { wireEffectConfirm } from "./ui/chat/effect-confirm.mjs";
 import { setImagePicker } from "./ui/base/image-pick.mjs";
 import { seedFromLegacySwitches } from "./core/items/display-defaults.mjs";
 import { createProgressionFx } from "./integrations/progression-fx.mjs";
@@ -118,6 +119,7 @@ Hooks.once("init", () => {
     getUser: () => game.user,
     hasActiveGM: () => Boolean(game.users.activeGM),
     playersRemoveHarmful: () => runtime.registry.get("playersRemoveHarmful") === true,
+    confirmOthers: () => runtime.registry.get("skipEffectConfirm") !== true,
     pickTargets: createTargetPicker({ env: globalThis }),
     // Public hooks (effects R39) and this client's corner notices (R30).
     announce: (name, payload) => {
@@ -126,6 +128,7 @@ Hooks.once("init", () => {
     }
   });
   effectRuntime.register();
+  wireEffectConfirm({ env: globalThis, effects: effectRuntime });
   Hooks.on("deleteActiveEffect", (ae, options, userId) => { effectRuntime.onNativeDelete(ae, options, userId); });
   const itemUse = createItemUse({
     gateway: runtime.gateway,
@@ -143,8 +146,11 @@ Hooks.once("init", () => {
         localize: (k) => game.i18n.localize(k), format: (k, d) => game.i18n.format(k, d)
       });
       const messageMode = game.settings.get("core", "messageMode");
-      if (card.roll) return card.roll.toMessage({ speaker, flavor: content }, { messageMode });
-      return Message.create({ speaker, content }, { messageMode });
+      // Effects waiting for the GM travel with the message (owner 2026-11-12; ui/chat/effect-confirm).
+      const pending = (card.effects ?? []).filter((e) => e.pending).map(({ id, name, rarity, target, targetName, item: it, attachment, by }) => ({ id, name, rarity, target, targetName, item: it, attachment, by }));
+      const flags = pending.length ? { [MODULE_ID]: { pending } } : {};
+      if (card.roll) return card.roll.toMessage({ speaker, flavor: content, flags }, { messageMode });
+      return Message.create({ speaker, content, flags }, { messageMode });
     },
     // Decision D2: transform rewrites the same item (id, inventory spot, contents kept), records its new origin, resets usage.
     transformInPlace: async (item, uuid) => {
@@ -251,8 +257,18 @@ Hooks.once("init", () => {
       progression.recalc(item.parent);
       // Effects that are on while an item is worn follow what is worn (M5-6).
       effectRuntime.syncEquipped(item.parent);
+      pushOutWorn(item.parent);
     });
   }
+  // Equipment R38: a worn item that no longer qualifies (level lost, equip rules changed) goes back to the inventory,
+  // with a notice. Only the client that made the change writes.
+  const pushOutWorn = async (actor) => {
+    const res = await equipmentRef?.pushOut(actor);
+    if (res?.ok && res.moved?.length) notices.warn(game.i18n.format("BUXA.Equip.PushedOut", { n: res.moved.length, actor: actor.name }));
+  };
+  Hooks.on("updateActor", (actor, changes, _options, userId) => {
+    if (userId === game.user.id && changes.system?.details?.level !== undefined) pushOutWorn(actor);
+  });
   // An applied effect's modifiers count like item increases: the same recalculation when one starts, changes or ends.
   for (const hook of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) {
     Hooks.on(hook, (ae, ...rest) => {

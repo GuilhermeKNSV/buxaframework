@@ -44,6 +44,7 @@ const tipOpts = { localize: L, format: F, resource: (id) => o.resources.find((r)
 const tips = [[appliedEffects[0], false], [appliedEffects[2], true], [appliedEffects[3], true]]
   .map(([c, can]) => `<div class="bxf bxf-itip" style="position:static">${T("chip-tip")({ ...buildChipTip(c.id, c.instance, { ...tipOpts, canRemove: can }), actor: "Actor.x" })}</div>`).join("");
 const card = useCardHtml({ actorName: "Aria Vel", itemName: "Flame Brand", rarity: "epic", charges: { remaining: 2, max: 3 }, localize: L, format: F, effects: [
+  { ok: true, pending: true, id: "p1", name: "Searing Mark", rarity: "epic", targetName: "Goblin Shaman" },
   { ok: true, name: "Searing Mark", rarity: "epic", stacks: 1, turns: 3, targetName: "Goblin Raider", lines: [{ kind: "resource", name: "Health", delta: -7, label: "fire" }] },
   { ok: true, name: "Searing Mark", rarity: "epic", stacks: 2, turns: 3, targetName: "Goblin Shaman of the Howling Marsh Tribe", lines: [{ kind: "resource", name: "Health", delta: -4, label: "fire" }, { kind: "roll", formula: "1d20", total: 14, label: "Burn check" }] },
   { ok: false, reason: "limit", targetName: "Dire Wolf" }] });

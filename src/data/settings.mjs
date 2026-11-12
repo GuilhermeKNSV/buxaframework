@@ -48,6 +48,15 @@ export const SETTING_DEFINITIONS = {
     name: "BUXA.Settings.PlayersRemoveHarmful.Name",
     hint: "BUXA.Settings.PlayersRemoveHarmful.Hint"
   },
+  // Owner 2026-11-12: effects used on someone else wait for the GM to confirm in the chat card; this skips the wait.
+  skipEffectConfirm: {
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false,
+    name: "BUXA.Settings.SkipEffectConfirm.Name",
+    hint: "BUXA.Settings.SkipEffectConfirm.Hint"
+  },
   noticeSeconds: {
     scope: "client",
     config: true,

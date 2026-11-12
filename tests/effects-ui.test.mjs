@@ -5,7 +5,7 @@ import { buildAttachView } from "../src/ui/apps/attach-config-context.mjs";
 import { buildTargetRows } from "../src/ui/apps/target-picker.mjs";
 import { buildStripView, buildChipTip } from "../src/ui/sheets/effects-strip-context.mjs";
 import { buildEffectEditorView } from "../src/ui/apps/effects-context.mjs";
-import { useCardHtml } from "../src/ui/chat/use-card.mjs";
+import { useCardHtml, effectLine } from "../src/ui/chat/use-card.mjs";
 
 const L = (k) => k.split(".").slice(2).join(".");
 const F = (k, d) => `${L(k)}${JSON.stringify(d)}`;
@@ -81,5 +81,13 @@ describe("M5-6 screens: views", () => {
     expect(html).toContain("−7 Health");
     expect(html).toContain("is-failed");
     expect(html).not.toContain("<Mark>");
+  });
+  it("an effect on someone else waits for the GM: Apply and Missed buttons; a missed one says so", () => {
+    const html = useCardHtml({ actorName: "Aria", itemName: "Flame Brand", localize: L, format: F, effects: [{ ok: true, pending: true, id: "p1", name: "Searing Mark", rarity: "epic", targetName: "Goblin" }] });
+    expect(html).toContain('data-fx-pending="p1"');
+    expect(html).toContain('data-fx-confirm="p1"');
+    expect(html).toContain('data-fx-dismiss="p1"');
+    expect(html).toContain("FxWaiting");
+    expect(effectLine({ dismissed: true, name: "Searing Mark", targetName: "Goblin" }, L, F)).toContain("FxDismissed");
   });
 });

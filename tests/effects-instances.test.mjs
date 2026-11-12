@@ -133,11 +133,11 @@ function world() {
       change: async (actor, id, delta) => { if (failing.change) return { ok: false }; actor.hp.value += delta; return { ok: true }; }
     },
     roll: async (f) => ({ total: f === "2d6" ? 7 : 3 }),
-    getUser: () => world.user, hasActiveGM: () => world.gm, playersRemoveHarmful: () => world.harmful,
+    getUser: () => world.user, hasActiveGM: () => world.gm, playersRemoveHarmful: () => world.harmful, confirmOthers: () => world.confirm,
     now: () => 100, announce: (name, p) => announced.push([name, p.reason ?? p.action])
   });
   runtime.register();
-  const world = { runtime, mkActor, mkEffectItem, items, failing, announced, gateway, handlers, user: { id: "player", isGM: false }, gm: true, harmful: false, targets: [] };
+  const world = { runtime, mkActor, mkEffectItem, items, failing, announced, gateway, handlers, user: { id: "player", isGM: false }, gm: true, harmful: false, targets: [], confirm: true };
   return world;
 }
 
@@ -197,6 +197,8 @@ describe("applied effects: service (M5-6)", () => {
   });
   it("on another actor: only through an item the sender owns that carries the effect (R20)", async () => {
     const w = world();
+    // The world setting "apply without GM confirmation" is on in this test.
+    w.confirm = false;
     const goblin = w.mkActor("goblin", { isOwner: false });
     const mark = w.mkEffectItem("Mark");
     const rules = { ...defaultItemRules(), schemaVersion: ITEM_RULES_VERSION, attached: [{ id: "a", uuid: mark.uuid, when: "use", target: "targeted" }] };
@@ -218,6 +220,54 @@ describe("applied effects: service (M5-6)", () => {
     sword.testUserPermission = () => false;
     expect((await w.runtime.runUse(sword, prep.plan)).ok).toBe(false);
     await expect(w.handlers.get(APPLY_OPERATION)({ payload: { item: sword.uuid, attachment: "zzz", actor: goblin.uuid }, senderId: "player" })).rejects.toBeInstanceOf(AuthorityRejection);
+  });
+  it("on another actor it waits for the GM (owner 2026-11-12); on yourself it lands at once; a player can no longer apply directly", async () => {
+    const w = world();
+    const hero = w.mkActor("hero");
+    const goblin = w.mkActor("goblin", { isOwner: false });
+    const mark = w.mkEffectItem("Mark");
+    mark._source.flags[MOD].item.effect.triggers.apply = { on: true, payloads: [{ kind: "resource", op: "drain", resource: "hp", amount: { mode: "dice", value: "2d6" }, label: "" }] };
+    const rules = { ...defaultItemRules(), schemaVersion: ITEM_RULES_VERSION, attached: [{ id: "a", uuid: mark.uuid, when: "use", target: "targeted" }] };
+    const sword = { uuid: "Actor.hero.Item.sword", name: "Flame Brand", actor: hero, testUserPermission: () => true, _source: { flags: { [MOD]: { item: rules } } } };
+    w.items.set(sword.uuid, sword);
+    w.targets = [goblin.uuid, hero.uuid];
+    const prep = await w.runtime.prepareUse(sword, rules);
+    const run = await w.runtime.runUse(sword, prep.plan);
+    expect(run.ok).toBe(true);
+    const [onGoblin, onMe] = run.results;
+    expect(onGoblin).toMatchObject({ ok: true, pending: true, target: goblin.uuid, targetName: "goblin", item: sword.uuid, attachment: "a", name: "Mark" });
+    expect(goblin.effects).toHaveLength(0);
+    expect(goblin.hp.value).toBe(20);
+    expect(onMe).toMatchObject({ ok: true });
+    expect(hero.effects).toHaveLength(1);
+    // A player cannot push it through the GM directly.
+    expect(await w.runtime.apply(goblin, mark.uuid, { item: sword.uuid, attachment: "a" })).toMatchObject({ ok: false });
+    expect(await w.runtime.confirm(onGoblin)).toEqual({ ok: false, reason: "not-allowed" });
+    // The GM confirms: now it lands and its "when applied" damage is rolled.
+    w.user = { id: "gm", isGM: true };
+    const res = await w.runtime.confirm(onGoblin);
+    expect(res).toMatchObject({ ok: true, action: "create" });
+    expect(goblin.hp.value).toBe(13);
+    expect(goblin.effects[0]._source.flags[MOD].effect).toMatchObject({ by: "player", source: { name: "Flame Brand" } });
+  });
+  it("a worn item's effect keeps only its lasting part: no one-time triggers on equip or unequip (owner 2026-11-12)", async () => {
+    const w = world();
+    const hero = w.mkActor("hero", { hp: 10 });
+    const vigor = w.mkEffectItem("Vigor", { mode: "passive" });
+    vigor._source.flags[MOD].item.effect.triggers.apply = { on: true, payloads: [{ kind: "resource", op: "fill", resource: "hp", amount: { mode: "flat", value: 5 }, label: "" }] };
+    const rules = { ...defaultItemRules(), schemaVersion: ITEM_RULES_VERSION, attached: [{ id: "a", uuid: vigor.uuid, when: "equipped", target: "self" }] };
+    const ring = { id: "ring", uuid: "Actor.hero.Item.ring", name: "Ring", _source: { system: { equipped: true, quantity: 1 }, flags: { [MOD]: { item: rules } } } };
+    hero.items = [ring];
+    for (let i = 0; i < 3; i++) {
+      ring._source.system.equipped = true;
+      await w.runtime.syncEquipped(hero);
+      ring._source.system.equipped = false;
+      await w.runtime.syncEquipped(hero);
+    }
+    expect(hero.hp.value).toBe(10);
+    // The same effect dropped as a condition still heals when applied.
+    await w.runtime.dropCondition(hero, vigor.uuid);
+    expect(hero.hp.value).toBe(15);
   });
   it("worn items switch their effects on and off; two quick syncs never double them", async () => {
     const w = world();

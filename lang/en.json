@@ -185,6 +185,10 @@
         "auto": "Automatic",
         "full": "Full",
         "compact": "Compact"
+      },
+      "SkipEffectConfirm": {
+        "Name": "Apply effects on others without GM confirmation",
+        "Hint": "When off (default), an effect a player uses on someone else waits in the chat card until the GM clicks Apply or Missed. Effects on the user's own character always apply at once."
       }
     },
     "SafeMode": {
@@ -1148,7 +1152,12 @@
         "transform": "It changes form"
       },
       "Recharged": "{item} recharged (+{n}).",
-      "FxFailed": "Did not land on {target}"
+      "FxFailed": "Did not land on {target}",
+      "FxWaiting": "Waiting for the GM",
+      "FxApply": "Apply",
+      "FxMissed": "Missed",
+      "FxDismissed": "{effect} → {target}: not applied",
+      "FxStale": "This effect was already settled."
     },
     "Charges": {
       "Restores": "Restores",
@@ -1320,7 +1329,8 @@
         "TakeOffDetail": "Back to the inventory",
         "Switch": "Switch to weapon set {set}"
       },
-      "Loadout": "{slot} loadout {n}"
+      "Loadout": "{slot} loadout {n}",
+      "PushedOut": "{actor}: {n} worn item(s) no longer fit their slot and went back to the inventory."
     },
     "EqD": {
       "Title": "Equipment layout",
@@ -1484,7 +1494,7 @@
       "WhatHappens": "What happens",
       "Nothing": "Nothing yet: attach an effect.",
       "SayUsed": "When used:",
-      "SayEquipped": "While equipped:",
+      "SayEquipped": "While equipped (lasting part only; one-time triggers are skipped):",
       "NoTargetNote": "Used with no token targeted: nothing is spent, a notice says “Target a token first”.",
       "Full": "An item holds up to {max} effects.",
       "Already": "That effect is already attached.",

@@ -6,8 +6,13 @@
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /** One line per target of an attached effect (effects R30; design m5/UseEffects): the effect, who got it, what it really did. */
-function effectLine(r, L, F) {
+export function effectLine(r, L, F) {
   const name = `${esc(r.name ?? "")}${r.stacks > 1 ? ` ×${r.stacks}` : ""}`;
+  // Waiting for the GM (owner 2026-11-12): the buttons are removed for everyone but the GM when the card is drawn.
+  if (r.pending) {
+    return `<div class="bxf-usecard__fx is-pending" data-fx-pending="${esc(r.id)}" style="--e: var(--bxf-rarity-${esc(r.rarity ?? "common")}-name)"><span><b class="bxf-usecard__fxname">${name}</b> → ${esc(r.targetName ?? "")}</span><span class="bxf-usecard__wait">${esc(L("BUXA.Use.FxWaiting"))}</span><span class="bxf-usecard__gm"><button type="button" data-fx-confirm="${esc(r.id)}">${esc(L("BUXA.Use.FxApply"))}</button><button type="button" data-fx-dismiss="${esc(r.id)}">${esc(L("BUXA.Use.FxMissed"))}</button></span></div>`;
+  }
+  if (r.dismissed) return `<div class="bxf-usecard__fx is-failed"><span>${esc(F("BUXA.Use.FxDismissed", { effect: r.name ?? "", target: r.targetName || "?" }))}</span></div>`;
   if (!r.ok) return `<div class="bxf-usecard__fx is-failed"><span>${esc(F("BUXA.Use.FxFailed", { target: r.targetName || "?" }))}</span></div>`;
   const amounts = (r.lines ?? []).map((l) => {
     if (l.kind === "roll") return `<b>${esc(l.formula)} = ${esc(l.total)}</b>${l.label ? ` ${esc(l.label)}` : ""}`;

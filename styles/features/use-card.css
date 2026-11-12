@@ -1,5 +1,11 @@
 /* Item use chat card (items R75-R77; design m2d/Charges). */
 @layer bxf.features {
+  /* An effect on someone else waits for the GM (owner 2026-11-12). */
+  .bxf .bxf-usecard__fx.is-pending { flex-wrap: wrap; }
+  .bxf .bxf-usecard__wait { color: var(--bxf-warning); font-style: italic; }
+  .bxf .bxf-usecard__gm { display: flex; gap: 6px; width: 100%; justify-content: flex-end; }
+  .bxf .bxf-usecard__gm button { width: auto; height: 24px; min-height: 0; margin: 0; padding: 0 10px; line-height: 1; font: 600 12px var(--bxf-font-sans); border-radius: var(--bxf-radius-0); transition: none; }
+  .bxf .bxf-usecard__gm button[data-fx-confirm] { background: var(--bxf-accent); border-color: var(--bxf-accent); color: var(--bxf-accent-ink); }
   .bxf.bxf-usecard { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px 6px 10px; border-left: 3px solid var(--c); font-size: 13px; }
   .bxf .bxf-usecard__title { font-weight: 700; color: var(--c); }
   .bxf .bxf-usecard__chg b { font-weight: 700; }

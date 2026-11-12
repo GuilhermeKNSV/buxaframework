@@ -24,7 +24,7 @@ import { AuthorityRejection } from "./authority.mjs";
  */
 export const APPLY_OPERATION = "effects.apply";
 
-export function createEffectRuntime({ moduleId, authority, gateway, journal, logger, docs, resources, roll, getUser, hasActiveGM, playersRemoveHarmful, now = () => Date.now(), pickTargets = null, announce = () => {}, events = null }) {
+export function createEffectRuntime({ moduleId, authority, gateway, journal, logger, docs, resources, roll, getUser, hasActiveGM, playersRemoveHarmful, confirmOthers = () => true, now = () => Date.now(), pickTargets = null, announce = () => {}, events = null }) {
   const flagOf = (ae) => ae._source?.flags?.[moduleId]?.effect ?? ae.flags?.[moduleId]?.effect;
   const list = (actor) => docs.effectsOf(actor).flatMap((ae) => {
     const instance = readInstance(flagOf(ae));
@@ -146,8 +146,26 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     return res.result;
   }
 
+  /**
+   * GM: apply an effect that waited in a use card (owner 2026-11-12). entry: { target, item, attachment, by }.
+   * The item must still carry that effect on use; the GM's click is the authority.
+   */
+  async function confirm(entry) {
+    if (getUser().isGM !== true) return { ok: false, reason: "not-allowed" };
+    const item = await docs.fromUuid(entry?.item);
+    const att = attachedOf(readItemRules(item?._source?.flags?.[moduleId]?.item), "use").find((a) => a.id === entry?.attachment);
+    if (!item || !att) return { ok: false, reason: "missing-effect" };
+    const actor = await docs.fromUuid(entry.target);
+    if (!actor || actor.documentName !== "Actor") return { ok: false, reason: "no-target" };
+    const template = await loadTemplate(att.uuid);
+    if (!template) return { ok: false, reason: "missing-effect" };
+    return applyLocal(actor, template, { via: "use", source: { item: item.uuid, name: item.name }, attachment: att.id, by: entry.by });
+  }
+
   /** GM side of apply-on-others: the sender must own the item and the item must carry that effect, on use. */
   async function onApplyRequest({ payload, senderId }) {
+    // While the GM confirms effects on others, a player can never apply one directly (end check 2026-11-12).
+    if (confirmOthers()) throw new AuthorityRejection("not-allowed");
     const sender = docs.user(senderId);
     const item = await docs.fromUuid(payload?.item);
     if (!sender || !item || item.testUserPermission?.(sender, "OWNER") !== true) throw new AuthorityRejection("not-allowed");
@@ -248,7 +266,7 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
       const picked = attachment.target === "ask" ? (pickTargets ? await pickTargets(item, attachment, template) : docs.targetedActors()) : undefined;
       const t = resolveTargets(attachment, { self: actor.uuid, targeted: docs.targetedActors(), picked });
       if (!t.ok) return { ok: false, reason: t.reason };
-      plan.push({ attachment, targets: t.targets });
+      plan.push({ attachment, targets: t.targets, name: template.name, rarity: template.rarity });
     }
     const others = plan.some((p) => p.targets.some((uuid) => uuid !== actor.uuid));
     if (others && !getUser().isGM && !hasActiveGM()) return { ok: false, reason: "no-gm" };
@@ -259,9 +277,16 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
   async function runUse(item, plan) {
     if (!plan) return { ok: true, results: [] };
     const results = [];
-    for (const { attachment, targets } of plan) {
+    const me = item.actor?.uuid;
+    for (const { attachment, targets, name, rarity } of plan) {
       for (const uuid of targets) {
         const actor = await docs.fromUuid(uuid);
+        // Owner 2026-11-12 (vision pillar 3): on anyone else the effect waits in the chat card until the GM confirms
+        // it (the table plays out the hit first). On yourself it lands at once. A world setting skips the wait.
+        if (actor && uuid !== me && confirmOthers()) {
+          results.push({ ok: true, pending: true, id: `p${now().toString(36)}${results.length}`, name, rarity, target: uuid, targetName: actor.name, item: item.uuid, attachment: attachment.id, by: getUser().id });
+          continue;
+        }
         const res = actor
           ? await apply(actor, attachment.uuid, { via: "use", source: { item: item.uuid, name: item.name }, item: item.uuid, attachment: attachment.id })
           : { ok: false, reason: "no-target" };
@@ -283,5 +308,5 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     authority.register(APPLY_OPERATION, onApplyRequest);
   }
 
-  return { register, list: (actor) => list(actor).map(({ id, instance }) => ({ id, instance })), apply, remove, syncEquipped, prepareUse, runUse, dropCondition, onNativeDelete, loadTemplate };
+  return { register, confirm, list: (actor) => list(actor).map(({ id, instance }) => ({ id, instance })), apply, remove, syncEquipped, prepareUse, runUse, dropCondition, onNativeDelete, loadTemplate };
 }

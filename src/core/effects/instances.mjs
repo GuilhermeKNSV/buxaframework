@@ -81,6 +81,9 @@ export function instanceIncreases(instance) {
  */
 export function triggerSteps(instance, trigger) {
   if (!TRIGGERS.includes(trigger)) return [];
+  // Owner 2026-11-12: an effect that is on because an item is worn keeps only its lasting part. Its one-time
+  // triggers would fire on every equip and loadout switch (a free, repeatable heal or hit).
+  if (instance.via === "equipped" && (trigger === "apply" || trigger === "remove")) return [];
   const tr = instance.effect.triggers?.[trigger];
   if (!tr?.on) return [];
   const times = trigger === "start" || trigger === "end" ? instance.stacks : 1;
