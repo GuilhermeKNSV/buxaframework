@@ -1,5 +1,9 @@
 # Needs from owner (living checklist)
 
+## Open — M11a directories (boards first)
+- [ ] **Board 20 (Items directory)** on the design canvas: approve; taste question A (folders open as panels beside the sidebar) or B (inline, recommended).
+- [ ] **Board 21 (one Buxa settings window)**: approve or change. The effect-card side and size settings would become a pin on the cards.
+
 ## Open — M5 equipment (restart Foundry once: version 2.0.0-m5a; then F5)
 - [ ] Ground item banners (board 18 approved 2026-11-12: B, Rare 1, Relic 2), F5: drop items of different rarities on the map and right-click them (or hold right-click on the empty map): each rarity has its own banner; Legendary and above move. Zoom far out and in: the banner stays readable. With "reduce motion" on in your system the shapes stay and the movement stops.
 - [ ] Ground items 2026-11-12 (F5): right-click an item, then left-click anywhere else: beam and name close. Right-click it again (or just beside it): it closes, it no longer shows every item. Right-click the empty map with nothing showing still shows every item.

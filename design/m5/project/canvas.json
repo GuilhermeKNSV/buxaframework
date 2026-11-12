@@ -142,6 +142,20 @@
       "w": 1200,
       "h": 640,
       "title": "19 \u00b7 Item sheet: effects + charges (pick A or B)"
+    },
+    "ItemsDirectory.dc.html": {
+      "x": 0,
+      "y": 13200,
+      "w": 1740,
+      "h": 860,
+      "title": "20 \u00b7 M11a Items directory (taste: A panels or B inline)"
+    },
+    "SettingsWindow.dc.html": {
+      "x": 1820,
+      "y": 13200,
+      "w": 1060,
+      "h": 760,
+      "title": "21 \u00b7 M11a One Buxa settings window"
     }
   },
   "order": [
@@ -163,7 +177,9 @@
     "EffectSheet.dc.html",
     "LootTag.dc.html",
     "LootBanner.dc.html",
-    "ItemSheetFx.dc.html"
+    "ItemSheetFx.dc.html",
+    "ItemsDirectory.dc.html",
+    "SettingsWindow.dc.html"
   ],
   "notes": {
     "title": {
