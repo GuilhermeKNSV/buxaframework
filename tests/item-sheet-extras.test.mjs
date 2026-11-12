@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { chargesBlock, effectRows, SEGMENTS_MAX } from "../src/ui/sheets/item-sheet-extras.mjs";
 import { defaultEffect } from "../src/core/effects/template.mjs";
+import { makeInstance } from "../src/core/effects/instances.mjs";
+import { buildChipTip } from "../src/ui/sheets/effects-strip-context.mjs";
 
 const L = (k) => k.split(".").slice(2).join(".");
 const F = (k, d) => `${L(k)}${JSON.stringify(d)}`;
@@ -58,3 +60,17 @@ describe("item sheet effects (board 19)", () => {
     expect(rows[1].does).toHaveLength(1);
   });
 });
+
+describe("hovering an effect on the item sheet (owner 2026-11-12)", () => {
+  it("says what it does, with no Remove and no source line", () => {
+    const e = { ...defaultEffect(), turns: 3, modifiers: [{ target: { kind: "attribute", key: "dex", field: "mod" }, mode: "flat", value: -1 }] };
+    const tip = buildChipTip("info", makeInstance({ uuid: "Item.a", name: "Searing Mark", img: "", rarity: "epic", description: "A brand.", effect: e }, { via: "info" }),
+      { localize: L, format: F, resource: () => "Health", attribute: () => "Dexterity", field: () => "modifier", userName: () => "", isGM: false, canRemove: false, info: true });
+    expect(tip).toMatchObject({ title: "Searing Mark", removable: false, cannotText: "", from: "", description: "A brand." });
+    expect(tip.lines.map((l) => l.parts.map((p) => p.text).join("")).join(" ")).toContain("-1 Dexterity modifier");
+    expect(rowsUuid()).toBe("Item.a");
+  });
+});
+function rowsUuid() {
+  return effectRows([{ id: "1", uuid: "Item.a", when: "use", target: "self" }], () => ({ name: "A", img: "", rarity: "rare", effect: defaultEffect() }), { isGM: false, localize: L, format: F, resource: () => "", attribute: () => "", field: () => "" })[0].uuid;
+}

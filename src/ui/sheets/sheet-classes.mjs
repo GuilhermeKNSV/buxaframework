@@ -10,7 +10,7 @@ import { createNativeGhost } from "../base/native-ghost.mjs";
 import { normalizeShape, sizeOf } from "../../core/inventory/geometry.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
-import { effectOf } from "../../core/effects/template.mjs";
+import { createEffectInfo } from "../base/effect-info.mjs";
 import { readVersioned } from "../../core/versioned.mjs";
 import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mjs";
 
@@ -21,6 +21,7 @@ import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mj
 export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false } = {}) {
   // Set below, once the strip exists; the item sheet draws an Effect as an effect sheet (M5-7, board 16).
   let effectSheets = null;
+  const fxInfo = createEffectInfo(env, { resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id });
   /** What an item shows (item sheet, inventory tooltip): one place, so both always match (items R98). */
   function itemContextFor(item) {
     const { game, CONFIG } = env;
@@ -45,13 +46,8 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
       resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id,
       materialName: (uuid) => env.foundry.utils.fromUuidSync(uuid)?.name ?? null,
       // An attached effect, read from its world item (board 19).
-      effectInfo: (uuid) => {
-        const it = env.foundry.utils.fromUuidSync(uuid);
-        const r = readItemRules(it?._source?.flags?.[MODULE_ID]?.item);
-        const effect = effectOf(r);
-        return effect ? { name: it.name, img: it.img, rarity: r.rarity, effect } : null;
-      },
-      attributeLabel: (key) => { const a = CONFIG.DND5E?.abilities?.[key]; return a ? game.i18n.localize(a.label ?? key) : key; },
+      effectInfo: fxInfo.info,
+      attributeLabel: fxInfo.attribute,
       gmTags: game.settings.get(MODULE_ID, "gmTags") !== false,
       localize: (key) => game.i18n.localize(key),
       format: (key, data) => game.i18n.format(key, data),
@@ -88,6 +84,12 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
     async _onRender(context, options) {
       await super._onRender(context, options);
       this.element.classList.toggle("bxf-fx-sheet", this.#fx);
+    }
+
+    /** Hovering an attached effect says what it does (owner 2026-11-12). */
+    async _onFirstRender(context, options) {
+      await super._onFirstRender(context, options);
+      fxInfo.wire(this.element, this.bxfScope);
     }
 
     /** Valid rules of this item, or null (damaged/legacy rules are never used). */

@@ -19,6 +19,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
 const localize = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
 Handlebars.registerHelper("localize", localize);
+Handlebars.registerHelper("or", (...a) => a.slice(0, -1).some(Boolean));
 const attributes = [["str", "Strength"], ["dex", "Dexterity"], ["con", "Constitution"], ["int", "Intelligence"], ["wis", "Wisdom"], ["cha", "Charisma"]].map(([key, label]) => ({ key, label }));
 const img = pathToFileURL("D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp").href;
 // M2d-2 writing: modular description, decorations, a styled bonus line (with a revealed look), dice icon.

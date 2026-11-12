@@ -618,7 +618,7 @@
       
       <p class="bxf-att__when">When used:</p>
       <ul><li><b style="color: var(--bxf-rarity-epic)">Searing Mark</b> on the tokens you have targeted</li></ul>
-      <p class="bxf-att__when">While equipped:</p>
+      <p class="bxf-att__when">While equipped (lasting part only; one-time triggers are skipped):</p>
       <ul><li><b style="color: var(--bxf-rarity-rare)">Keen Senses of the Watchful Owl of the Northern Reaches</b> on the wearer</li></ul>
       <p class="bxf-fx__later">Used with no token targeted: nothing is spent, a notice says “Target a token first”.</p>
     </aside>
@@ -744,11 +744,11 @@
 
     <div class="bxf-rule"></div>
     <div class="bxf-charges">
-      <span class="bxf-charges__pips"><span class="bxf-pip"></span><span class="bxf-pip"></span><span class="bxf-pip is-off"></span></span>
-      <b>2 / 3</b><span class="bxf-charges__per">per copy</span>
-      <span class="bxf-charges__note">When empty: stays, unusable</span>
+      <b class="bxf-charges__count">2 of 3 charges</b>
+      <span class="bxf-charges__bar" aria-hidden="true"><i></i><i></i><i class="is-off"></i></span>
+      
+      <p class="bxf-charges__say">Recharges fully every 3 of your turns in combat, fully after a long rest, +1 with the Recharge button (5 Mana) or +2 with Storm Crystal. When empty it stays, but can&#x27;t be used.</p>
     </div>
-    <div class="bxf-charges__methods"><span>↻ Button: +1 · 5 Mana</span><span>↻ Recharges every 3 of your turns: all</span><span>↻ Recharges on a long rest: all</span><span>↻ Storm Crystal: +2</span></div>
     <div class="bxf-whenused"><span class="bxf-whenused__lbl">When used</span><span>HP <b class="is-up">+2d4</b></span><span>Mana <b class="is-down">-5</b></span></div>
 
     <div class="bxf-deco bxf-deco--text"><span>Bound to the storm</span></div>

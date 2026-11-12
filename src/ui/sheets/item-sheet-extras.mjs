@@ -61,6 +61,7 @@ export function effectRows(attached = [], info, o) {
       does = [...triggers.flatMap((x) => x.payloads.map((p) => [...p, { text: ` ${L(`BUXA.Item.Fx.When.${x.trigger}`)}` }])), ...d.modifiers].slice(0, 2);
     }
     rows.push({
+      uuid: a.uuid,
       name: hidden ? L("BUXA.FxChip.Unknown") : t.name, img: hidden ? "" : t.img,
       color: hidden ? "var(--bxf-ink-faint)" : rarityColorVar(t.rarity),
       when, who: `${who}${timed}`, does,

@@ -57,7 +57,7 @@
     <div class="bxf-itemfx">
       <span class="bxf-itemfx__cap">{{localize "BUXA.Item.Fx.Cap"}}</span>
       {{#each effects}}
-      <div class="bxf-itemfx__row" style="--e: {{color}}">
+      <div class="bxf-itemfx__row" style="--e: {{color}}" data-item-fx="{{uuid}}" tabindex="0" aria-label="{{name}}">
         <span class="bxf-itemfx__icon">{{#if img}}<img src="{{img}}" alt="">{{else}}<span aria-hidden="true">?</span>{{/if}}</span>
         <span class="bxf-itemfx__text"><b>{{name}}</b><span><em>{{when}}</em> · {{who}}</span>{{#each does}}<span class="bxf-itemfx__does">{{#each this}}<span{{#if tone}} class="is-{{tone}}"{{/if}}>{{text}}</span>{{/each}}</span>{{/each}}{{#if unknown}}<span class="bxf-itemfx__does">{{unknown}}</span>{{/if}}</span>
       </div>

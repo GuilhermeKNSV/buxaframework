@@ -221,7 +221,7 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
  * Shows the draft when it is valid, otherwise the last valid version with `stale: true`.
  * `viewer` is "player" or "gm" so the GM can check exactly what players will see.
  */
-export function previewSheetContext({ draft, lastValid, name, item, viewer, defaults, gmTags = true, framedArt, showRanges, localize, format, targetLabel, resourceLabel, materialName }) {
+export function previewSheetContext({ draft, lastValid, name, item, viewer, defaults, gmTags = true, framedArt, showRanges, localize, format, targetLabel, resourceLabel, materialName, effectInfo, attributeLabel }) {
   const candidate = { ...draft, schemaVersion: ITEM_RULES_VERSION };
   const valid = validateItemRules(candidate).length === 0;
   const rules = valid ? candidate : lastValid ? { ...lastValid, schemaVersion: ITEM_RULES_VERSION } : null;
@@ -234,6 +234,8 @@ export function previewSheetContext({ draft, lastValid, name, item, viewer, defa
     showRanges,
     resourceLabel,
     materialName,
+    effectInfo,
+    attributeLabel,
     localize,
     format,
     targetLabel

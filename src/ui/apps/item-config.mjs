@@ -1,3 +1,4 @@
+import { createEffectInfo } from "../base/effect-info.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
@@ -31,6 +32,7 @@ const drafts = new Map();
  * until Save, which validates first and goes through the write gateway.
  */
 export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, itemDisplay = null, resourceChoices = null, getLayout = null, openArtEditor = null, effects = null }) {
+  const fxInfo = createEffectInfo(env, { resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id });
   const { HandlebarsApplicationMixin, ApplicationV2 } = api;
 
   return class BuxaItemConfig extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {
@@ -169,6 +171,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
 
     async _onFirstRender(context, options) {
       await super._onFirstRender(context, options);
+      fxInfo.wire(this.element, this.bxfScope);
       const onEdit = (event) => this.#onEdit(event);
       this.bxfScope.listen(this.element, "input", onEdit);
       this.bxfScope.listen(this.element, "change", onEdit);
@@ -310,6 +313,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
           actor: actor ? { abilities: Object.fromEntries(Object.entries(actor.system.abilities ?? {}).map(([k, a]) => [k, { value: a.value, mod: a.mod }])), level: actor.system.details?.level ?? null } : null
         },
         defaults: itemDisplay?.(),
+        // The effects this draft attaches show in the preview too (owner 2026-11-12).
+        effectInfo: fxInfo.info, attributeLabel: fxInfo.attribute,
         gmTags: game.settings.get(MODULE_ID, "gmTags") !== false,
         localize: (k) => game.i18n.localize(k),
         format: (k, d) => game.i18n.format(k, d),
