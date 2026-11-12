@@ -123,6 +123,12 @@ export function createDirectoryClass(applications, cfg) {
           e.stopImmediatePropagation();
           this.#select(card.dataset.entryId);
         }, true);
+        // A plain click anywhere outside this list, its panels and Buxa's confirm dialog clears the selection (owner 2026-11-12).
+        env.document.addEventListener("pointerdown", (e) => {
+          if (!this.sel.size || e.button !== 0 || e.ctrlKey || e.metaKey) return;
+          if (this.element?.contains(e.target) || e.target.closest?.(".bxf-dir-panels, .bxf-dialog, #context-menu")) return;
+          this.#clearSelection();
+        }, true);
         env.document.addEventListener("keydown", (e) => {
           if (!this.sel.size || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
           if (e.key === "Escape") { this.#clearSelection(); }
