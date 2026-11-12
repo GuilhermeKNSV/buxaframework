@@ -1983,7 +1983,8 @@
       "Apply": "Apply",
       "Proficiencies": "Proficiencies",
       "Attributes": "Attributes",
-      "LevelField": "Level"
+      "LevelField": "Level",
+      "Equipped": "Equipped"
     }
   }
 }

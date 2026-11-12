@@ -35,3 +35,4 @@ Next: rework M3 design to the new progression/sheets requirements → approval �
 - 2026-11-12 M6 boards 26-27: bag windows (bag-window.mjs), ground bag service (bag-access.mjs, GM-checked), opening rules + keys (core/storage/opening.mjs), packed contents helpers (core/storage/packed.mjs), Broken state + GM Repair. Not built: the window's cell-size control (⇲); opening another character's carried bag.
 - 2026-11-12 M6 end check: storage lines on sheet/hover (R27/R49 simplified); gaps listed in docs/M6_PLAN.md. Waiting for the owner's gate approval (tag m6-storage after).
 - 2026-11-12 M6 approved by the owner; tagged m6-storage.
+- 2026-11-12 M7 built (NPC sheets); waiting for the owner's gate approval (tag m7-npc after).

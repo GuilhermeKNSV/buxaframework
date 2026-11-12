@@ -18,4 +18,8 @@
   <span class="bxf-cap">{{proficiencies.label}}</span>
   <div class="bxf-npcq__chips">{{#each proficiencies.rows}}<button type="button" class="bxf-npcq__chip" data-action="bxfRollMenu" data-kind="proficiency" data-id="{{id}}">{{label}} <b>{{modifier}}</b></button>{{/each}}</div>
   {{/if}}{{/if}}
+  {{#if inv.eq.slots.length}}
+  <span class="bxf-cap">{{localize "BUXA.Npc.Equipped"}}</span>
+  <div class="bxf-npcq__worn">{{#each inv.eq.slots}}{{#if item}}<span class="bxf-npcq__wi" style="--c: {{item.color}}" data-item-id="{{item.id}}" aria-label="{{item.name}}"><img src="{{item.img}}" alt="" draggable="false"></span>{{/if}}{{/each}}</div>
+  {{/if}}
 </div>

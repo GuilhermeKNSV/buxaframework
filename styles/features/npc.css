@@ -23,4 +23,7 @@
   .bxf .bxf-npcpop__body .bxf-input { height: 28px; }
   .bxf .bxf-npcpop__hint { grid-column: 1 / -1; margin: 0; color: var(--bxf-ink-muted); font: 500 11.5px var(--bxf-font-sans); }
   .bxf .bxf-npcpop__foot { display: flex; justify-content: flex-end; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--bxf-line); }
+  .bxf .bxf-npcq__worn { display: flex; flex-wrap: wrap; gap: 4px; min-height: 0; }
+  .bxf .bxf-npcq__wi { display: flex; width: 38px; height: 38px; border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 14%, var(--bxf-surface-1)); }
+  .bxf .bxf-npcq__wi img { width: 100%; height: 100%; border: none; object-fit: contain; }
 }

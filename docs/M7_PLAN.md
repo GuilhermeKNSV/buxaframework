@@ -36,5 +36,4 @@ Built: core/npc/npc.mjs (mode, override parse/apply, tests), services/npc.mjs, o
 (rolls, proficiencies and dnd5e values follow), pre-update guard for npc/linkedUsers flags, NPC sheet registered as the
 default for npc, Quick page (npc-quick.hbs), EDITED marker + right-click override form, right-click level edit with a
 preview, NPC settings (header), new-NPC default mode.
-Not built: creation presets in Foundry's create dialog (R3: the world setting decides the mode instead); the equipped
-strip on the Quick page (the Inventory tab has it).
+Not built: creation presets in Foundry's create dialog (R3: the world setting decides the mode instead). The equipped strip on the Quick page is built (worn items of the current equipment tab).
