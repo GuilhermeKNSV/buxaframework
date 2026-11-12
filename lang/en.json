@@ -191,8 +191,8 @@
         "Hint": "When off (default), an effect a player uses on someone else waits in the chat card until the GM clicks Apply or Missed. Effects on the user's own character always apply at once."
       },
       "BuxaDirectories": {
-        "Name": "Buxa Items directory",
-        "Hint": "Use Buxa's Items directory (cards, tabs, Main folder, Effects, folders as panels). Off: Foundry's own Items tab. Your items and folders are not changed either way."
+        "Name": "Buxa directories",
+        "Hint": "Use Buxa's Items, Actors and Scenes directories (cards, tabs, Main folder, folders as panels). Off: Foundry's own tabs. Your documents and folders are not changed either way."
       }
     },
     "SafeMode": {
@@ -1624,26 +1624,21 @@
       "AddTab": "Add a tab",
       "Seg": {
         "items": "Items",
-        "effects": "Effects"
+        "effects": "Effects",
+        "characters": "Characters",
+        "npcs": "NPCs"
       },
-      "SearchItems": "Search items",
-      "SearchEffects": "Search effects",
       "Sort": {
         "manual": "Sort: your order",
         "name": "Sort: name",
-        "rarity": "Sort: rarity"
+        "rarity": "Sort: rarity",
+        "level": "Sort: level"
       },
-      "NewItem": "New item",
-      "NewEffect": "New effect",
       "NewFolder": "+ New folder",
       "CreateHere": "Create here",
       "NoMatch": "Nothing matches.",
-      "Empty": "No items here yet. Create one with +, or drag one in.",
-      "EmptyEffects": "No effects here yet. Create one with +.",
       "FolderEmpty": "Empty folder. Drag items here.",
       "Found": "{n} found",
-      "Total": "{n} items · {f} folders",
-      "TotalEffects": "{n} effects",
       "Broken": "The Buxa directory could not be drawn. Settings → Buxa Items directory turns Foundry's back on.",
       "MainNameTaken": "A folder named Main already exists; Buxa made its own Main folder and left yours alone.",
       "Why": {
@@ -1661,7 +1656,40 @@
       "RenameTab": "Rename tab",
       "Rename": "Rename",
       "DeleteTab": "Delete tab",
-      "DeleteTabAsk": "Delete tab {name}? Its folders and items move to the Main tab; nothing is deleted."
+      "DeleteTabAsk": "Delete tab {name}? Its folders and items move to the Main tab; nothing is deleted.",
+      "Search": {
+        "items": "Search items",
+        "effects": "Search effects",
+        "characters": "Search characters",
+        "npcs": "Search NPCs",
+        "scenes": "Search scenes"
+      },
+      "New": {
+        "items": "New item",
+        "effects": "New effect",
+        "characters": "New character",
+        "npcs": "New NPC",
+        "scenes": "New scene"
+      },
+      "Empty": {
+        "items": "No items here yet. Create one with +, or drag one in.",
+        "effects": "No effects here yet. Create one with +.",
+        "characters": "No characters here yet. Create one with +.",
+        "npcs": "No NPCs here yet. Create one with +.",
+        "scenes": "No scenes here yet. Create one with +.",
+        "all": "Nothing here yet."
+      },
+      "Total": {
+        "items": "{n} items · {f} folders",
+        "effects": "{n} effects",
+        "characters": "{n} characters · {f} folders",
+        "npcs": "{n} NPCs · {f} folders",
+        "scenes": "{n} scenes · {f} folders",
+        "all": "{n} entries"
+      },
+      "You": "You",
+      "Active": "Active",
+      "InNav": "In navigation"
     }
   }
 }

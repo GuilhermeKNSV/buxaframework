@@ -37,6 +37,7 @@ import { createTargetPicker } from "./ui/apps/target-picker.mjs";
 import { createEffectDrops } from "./integrations/effect-drops.mjs";
 import { effectNotice } from "./ui/base/effect-notices.mjs";
 import { createItemDirectoryClass, ensureMainFolder } from "./ui/directory/item-directory.mjs";
+import { createActorDirectoryClass, createSceneDirectoryClass } from "./ui/directory/actor-scene-directories.mjs";
 import { wireEffectConfirm } from "./ui/chat/effect-confirm.mjs";
 import { setImagePicker } from "./ui/base/image-pick.mjs";
 import { seedFromLegacySwitches } from "./core/items/display-defaults.mjs";
@@ -315,6 +316,9 @@ Hooks.once("init", () => {
   // M11a: Buxa's Items directory (Effects inside it) replaces Foundry's Items tab; safe mode keeps Foundry's.
   if (game.settings.get(MODULE_ID, "buxaDirectories") !== false) {
     CONFIG.ui.items = createItemDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, effects, openEffectEditor: (item) => effectWindows.openEditor(item) });
+    // Board 22: Actors and Scenes get the same directory.
+    CONFIG.ui.actors = createActorDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway });
+    CONFIG.ui.scenes = createSceneDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway });
   }
   Hooks.on("renderItemDirectory", (app, element) => {
     if (!game.user.isGM || element.querySelector("[data-bxf-effects]") || app.element?.classList.contains("bxf-dir")) return;
@@ -446,7 +450,7 @@ Hooks.once("ready", () => {
   // Pop-out inventories this user had open come back where they were (owner 2026-11-09).
   floatingRef?.restore();
   // M11a: the Items directory's Main folder (R6), created once by the active GM.
-  if (game.settings.get(MODULE_ID, "buxaDirectories") !== false) ensureMainFolder(globalThis, "Item").then(() => ui.items?.render());
+  if (game.settings.get(MODULE_ID, "buxaDirectories") !== false) Promise.all(["Item", "Actor", "Scene"].map((t) => ensureMainFolder(globalThis, t))).then(() => { ui.items?.render(); ui.actors?.render(); ui.scenes?.render(); });
   createRechargeAuto({ env: globalThis, gateway: runtime.gateway, logger: runtime.logger }).start();
   // Startup check (foundation R57): only the active GM writes; characters only, in small batches.
   // ADR 0015: the two M2 world switches (frame images, dice ranges) become the starting item display defaults, once.

@@ -1,0 +1,68 @@
+import { createDirectoryClass } from "./directory-class.mjs";
+
+/**
+ * Buxa Actors and Scenes directories (M11a; design m5/ActorsScenes, approved 2026-11-12 with the recommended
+ * answers: health bars for the GM and on actors you own, a Characters / NPCs switch, scenes without a thumbnail
+ * show their background colour). Same frame as the Items directory; only the cards differ.
+ */
+
+/** Actor card fields. o: { isGM, isOwner, mine, ownerColor, typeLabel } */
+export function actorCard(a, o) {
+  const hp = a.hp && (o.isGM || o.isOwner) && a.hp.max > 0
+    ? { text: `${a.hp.value}/${a.hp.max}`, pct: Math.max(0, Math.min(100, Math.round((a.hp.value / a.hp.max) * 100))) } : null;
+  const lvl = a.npc ? (a.cr !== null && a.cr !== undefined ? `CR ${a.cr}` : "") : (a.level ? `Level ${a.level}` : "");
+  return {
+    img: a.img, round: true, color: o.ownerColor ?? "var(--bxf-line-strong)", nameColor: "var(--bxf-text-strong)",
+    sub: [o.typeLabel, lvl].filter(Boolean).join(" · "), badge: o.mine ? o.youLabel : "", hp
+  };
+}
+
+/** Scene card fields: thumbnail (or background colour), Active / In navigation tags, size in squares. */
+export function sceneCard(s, o) {
+  const tags = [];
+  if (s.active) tags.push({ text: o.activeLabel, strong: true });
+  if (s.navigation) tags.push({ text: o.navLabel });
+  const size = s.gridSize > 0 ? `${Math.round(s.width / s.gridSize)} × ${Math.round(s.height / s.gridSize)}` : "";
+  return { wide: true, thumb: s.thumb || "", bg: s.bg || "var(--bxf-surface-2)", tags, sub: size, color: "var(--bxf-line-strong)", nameColor: "var(--bxf-text-strong)" };
+}
+
+export function createActorDirectoryClass(applications, { env, gateway }) {
+  const ownerColor = (actor) => {
+    const owners = (env.game.users?.contents ?? []).filter((u) => !u.isGM && actor.testUserPermission?.(u, "OWNER"));
+    return owners.length === 1 ? owners[0].color?.css ?? null : null;
+  };
+  return createDirectoryClass(applications, {
+    env, gateway, type: "Actor", key: "actors",
+    Base: (apps) => apps.sidebar.tabs.ActorDirectory,
+    segments: [{ id: "characters", test: (d) => !d.npc }, { id: "npcs", test: (d) => d.npc }],
+    sorts: ["manual", "name"],
+    docOf: (actor, { L }) => {
+      const npc = actor.type === "npc";
+      const hpRaw = actor.system?.attributes?.hp;
+      const a = {
+        img: actor.img, npc, level: actor.system?.details?.level ?? null, cr: actor.system?.details?.cr ?? null,
+        hp: hpRaw && Number.isFinite(hpRaw.max) ? { value: hpRaw.value ?? 0, max: hpRaw.max } : null
+      };
+      const typeLabel = L(env.CONFIG.Actor.typeLabels?.[actor.type] ?? actor.type);
+      return {
+        id: actor.id, uuid: actor.uuid, name: actor.name, folder: actor._source.folder ?? null, sort: actor.sort ?? 0, npc, label: typeLabel,
+        card: actorCard(a, { isGM: env.game.user.isGM, isOwner: actor.isOwner === true, mine: env.game.user.character?.id === actor.id, ownerColor: ownerColor(actor), typeLabel, youLabel: L("BUXA.Dir.You") })
+      };
+    },
+    create: (segment, folderId, dir) => dir.documentClass.createDialog({ folder: folderId, type: segment === "npcs" ? "npc" : "character" }, {}, { position: { width: 320 } })
+  });
+}
+
+export function createSceneDirectoryClass(applications, { env, gateway }) {
+  return createDirectoryClass(applications, {
+    env, gateway, type: "Scene", key: "scenes",
+    Base: (apps) => apps.sidebar.tabs.SceneDirectory,
+    segments: [{ id: "scenes", test: () => true }],
+    sorts: ["manual", "name"],
+    docOf: (scene, { L }) => ({
+      id: scene.id, uuid: scene.uuid, name: scene.name, folder: scene._source.folder ?? null, sort: scene.sort ?? 0, label: "",
+      card: sceneCard({ thumb: scene.thumb, bg: scene.backgroundColor?.css ?? scene.backgroundColor ?? "", active: scene.active, navigation: scene.navigation, width: scene.width, height: scene.height, gridSize: scene.grid?.size ?? 100 },
+        { activeLabel: L("BUXA.Dir.Active"), navLabel: L("BUXA.Dir.InNav") })
+    })
+  });
+}

@@ -6,6 +6,8 @@ const entriesText = (F, n) => F(n === 1 ? "BUXA.Dir.Entry" : "BUXA.Dir.Entries",
 
 /** One document card (R35): picture in its rarity frame, name in rarity colour, rarity · type · level, badge, ×N. */
 export function cardOf(d, L, F) {
+  // Actors and Scenes bring their own card fields (board 22).
+  if (d.card) return { id: d.id, uuid: d.uuid, name: d.name, ...d.card };
   return {
     id: d.id, uuid: d.uuid, name: d.name, img: d.img, color: rarityColorVar(d.rarity), nameColor: `var(--bxf-rarity-${d.rarity}-name)`,
     sub: d.line ?? [L(`BUXA.Rarity.${d.rarity}`), d.typeLabel, d.level ? F("BUXA.Dir.Level", { n: d.level }) : ""].filter(Boolean).join(" · "),
@@ -54,8 +56,8 @@ export function buildDirectoryView(folders, docs, s, o) {
     main: v.main ? folderRow(v.main, { main: true }) : null,
     folders: rows, entries,
     empty: !rows.length && !entries.length && !v.main,
-    emptyText: L(s.segment === "effects" ? "BUXA.Dir.EmptyEffects" : "BUXA.Dir.Empty"),
-    total: F(s.segment === "effects" ? "BUXA.Dir.TotalEffects" : "BUXA.Dir.Total", { n: docs.length, f: folders.length })
+    emptyText: L(`BUXA.Dir.Empty.${s.segment}`),
+    total: F(`BUXA.Dir.Total.${s.segment}`, { n: docs.length, f: folders.length })
   };
 }
 

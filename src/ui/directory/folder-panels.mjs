@@ -35,7 +35,7 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
     menus = [];
     if (!s.openFolders.length) { host.replaceChildren(); return; }
     const { folders, docs } = data();
-    const o = { type: "Item", localize: L, format: F, canCreate: directory._canCreateEntry() };
+    const o = { type: directory.documentName, localize: L, format: F, canCreate: directory._canCreateEntry() };
     const html = [];
     for (const id of s.openFolders) {
       const v = buildPanelView(folders, docs, id, s, o);
@@ -74,19 +74,19 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
     const folder = t.closest(".folder-header")?.closest("[data-folder-id]");
     if (folder) return toggle(folder.dataset.folderId, depth);
     const entry = t.closest("[data-entry-id]");
-    if (entry && t.closest("[data-action=activateEntry]")) env.game.items.get(entry.dataset.entryId)?.sheet?.render(true);
+    if (entry && t.closest("[data-action=activateEntry]")) directory.collection.get(entry.dataset.entryId)?.sheet?.render(true);
     return undefined;
   });
   host.addEventListener("dblclick", (e) => {
     const entry = e.target.closest("[data-entry-id]");
-    if (entry) env.game.items.get(entry.dataset.entryId)?.sheet?.render(true);
+    if (entry) directory.collection.get(entry.dataset.entryId)?.sheet?.render(true);
   });
 
   // Drag: the same data Foundry's directory gives, so sheets, the map and other modules accept it.
   host.addEventListener("dragstart", (e) => {
     const entry = e.target.closest("[data-entry-id]");
     const folder = e.target.closest("[data-folder-id]");
-    const item = entry ? env.game.items.get(entry.dataset.entryId) : null;
+    const item = entry ? directory.collection.get(entry.dataset.entryId) : null;
     const f = !item && folder ? env.game.folders.get(folder.dataset.folderId) : null;
     const dragData = item?.toDragData() ?? f?.toDragData();
     if (!dragData) return;
@@ -113,7 +113,7 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
     if (d?.type === "Folder") {
       const folder = await env.foundry.utils.fromUuid(d.uuid);
       if (folder && folder.id !== into) await moveFolder(folder.id, into);
-    } else if (d?.type === "Item") {
+    } else if (d?.type === directory.documentName) {
       const entry = await directory._getDroppedEntryFromData(d);
       if (entry) await move(entry, into);
     }

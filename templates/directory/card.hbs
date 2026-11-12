@@ -1,8 +1,16 @@
-<li class="directory-item entry document bxf-dir__card" draggable="true" data-entry-id="{{id}}" data-uuid="{{uuid}}" style="--c: {{color}}; --n: {{nameColor}}">
+{{#if wide}}
+<li class="directory-item entry document bxf-dir__card is-wide" draggable="true" data-entry-id="{{id}}" data-uuid="{{uuid}}" style="--c: {{color}}; --n: {{nameColor}}">
+  <span class="bxf-dir__thumb" style="background-color: {{bg}}">{{#if thumb}}<img src="{{thumb}}" alt="" loading="lazy" draggable="false">{{/if}}{{#each tags}}<span class="bxf-dir__tag{{#if strong}} is-strong{{/if}}">{{text}}</span>{{/each}}</span>
+  <span class="bxf-dir__wrow"><a class="entry-name bxf-dir__name" data-action="activateEntry"><span class="bxf-dir__nm">{{name}}</span></a><span class="bxf-dir__sub">{{#if path}}{{path}} · {{/if}}{{sub}}</span></span>
+</li>
+{{else}}
+<li class="directory-item entry document bxf-dir__card{{#if round}} is-round{{/if}}" draggable="true" data-entry-id="{{id}}" data-uuid="{{uuid}}" style="--c: {{color}}; --n: {{nameColor}}">
   <span class="bxf-dir__art"><img src="{{img}}" alt="" loading="lazy" draggable="false"></span>
   <span class="bxf-dir__text">
     <a class="entry-name bxf-dir__name" data-action="activateEntry"><span class="bxf-dir__nm">{{name}}</span>{{#if badge}}<span class="bxf-dir__badge">{{badge}}</span>{{/if}}</a>
     <span class="bxf-dir__sub">{{#if path}}{{path}} · {{/if}}{{sub}}</span>
   </span>
+  {{#if hp}}<span class="bxf-dir__hp" aria-label="{{hp.text}}">{{hp.text}}<i><b style="width: {{hp.pct}}%"></b></i></span>{{/if}}
   {{#if quantity}}<span class="bxf-dir__qty">{{quantity}}</span>{{/if}}
 </li>
+{{/if}}

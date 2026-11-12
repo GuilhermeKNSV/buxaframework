@@ -6,6 +6,7 @@ import Handlebars from "handlebars";
 import { chromium } from "playwright";
 import { roleFlag, MAIN_TAB } from "../src/core/directory/model.mjs";
 import { buildDirectoryView, buildPanelView } from "../src/ui/directory/directory-context.mjs";
+import { actorCard, sceneCard } from "../src/ui/directory/actor-scene-directories.mjs";
 import { icon } from "./effect-fixtures.mjs";
 import { foundryHead, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
 
@@ -43,15 +44,26 @@ const panels = s.openFolders.map((id) => tpl("panel")(buildPanelView(folders, do
 const searchView = buildDirectoryView(folders, docs, { ...s, query: "sword" }, o);
 const emptyView = buildDirectoryView([], [], { ...s, openFolders: [] }, { ...o, allDocs: [] });
 
+// Board 22: Actors and Scenes.
+const afolders = [fold("am", "Main", { type: "Actor", flag: roleFlag("main", "Actor"), sort: -1 }), fold("party", "Party", { type: "Actor", color: "#4d98f0" }), fold("vil", "Villains", { type: "Actor", color: "#e06a4a" })];
+const actor = (id, name, folder, a, o) => ({ id, uuid: `Actor.${id}`, name, folder, sort: 0, label: o.typeLabel, card: actorCard({ img: icon("svg/mystery-man.svg"), ...a }, { isGM: true, youLabel: "You", ...o }) });
+const adocs = [actor("p1", "Aria Vel", null, { level: 8, hp: { value: 41, max: 64 } }, { typeLabel: "Character", mine: true, ownerColor: "#4d98f0" }), actor("p2", "Brannoc the Unbroken of the Northern Watch", null, { level: 8, hp: { value: 58, max: 70 } }, { typeLabel: "Character", ownerColor: "#55c86a" }), actor("p3", "Sela", "party", { level: 7, hp: { value: 12, max: 44 } }, { typeLabel: "Character" })];
+const aview = buildDirectoryView(afolders, adocs, { ...s, segment: "characters", openFolders: [] }, { ...o, type: "Actor", allDocs: adocs });
+const sfolders = [fold("sm", "Main", { type: "Scene", flag: roleFlag("main", "Scene"), sort: -1 }), fold("dun", "Dungeons", { type: "Scene", color: "#c9a86a" })];
+const scene = (id, name, sc) => ({ id, uuid: `Scene.${id}`, name, folder: null, sort: 0, label: "", card: sceneCard(sc, { activeLabel: "Active", navLabel: "In navigation" }) });
+const sdocs = [scene("s1", "The Drowned Keep", { thumb: icon("svg/mystery-man.svg"), active: true, navigation: true, width: 4000, height: 3000, gridSize: 100 }), scene("s2", "Thornwood Road and the Long Ashen Valley", { bg: "#2a3b22", width: 6000, height: 2000, gridSize: 100 })];
+const sview = buildDirectoryView(sfolders, sdocs, { ...s, segment: "scenes", openFolders: [] }, { ...o, type: "Scene", allDocs: sdocs });
+const side2 = (view, segments) => `<section class="tab sidebar-tab directory flexcol bxf bxf-dir active" style="width:300px;height:640px">${tpl("header")({ ...head, segments })}${tpl("list")({ v: view })}${tpl("footer")({ tabs: view.tabs, total: view.total, canAddTab: true })}</section>`;
+
 const page = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#6f6f6f;display:flex;gap:30px;align-items:flex-start}.wrapA{display:flex;gap:6px;align-items:flex-start}.bxf.bxf-dir-panels{position:static;height:560px}</style></head>
-<body class="${BODY_CLASSES}"><div class="wrapA"><div class="bxf bxf-dir-panels" style="pointer-events:auto">${panels}</div>${sidebarHtml(v)}</div>${sidebarHtml(searchView)}${sidebarHtml(emptyView)}</body></html>`;
+<body class="${BODY_CLASSES}"><div class="wrapA"><div class="bxf bxf-dir-panels" style="pointer-events:auto">${panels}</div>${sidebarHtml(v)}</div>${sidebarHtml(searchView)}${sidebarHtml(emptyView)}${side2(aview, [{ id: "characters", label: "Characters", on: true }, { id: "npcs", label: "NPCs", on: false }])}${side2(sview, [])}</body></html>`;
 
 mkdirSync(`${root}design/previews`, { recursive: true });
 const file = `${root}design/previews/directory.html`;
 writeFileSync(file, page);
 const browser = await chromium.launch();
 let failures = 0;
-for (const [label, width] of [["", 1760], ["-narrow", 1180]]) {
+for (const [label, width] of [["", 2440], ["-narrow", 1180]]) {
   const p = await browser.newPage({ viewport: { width, height: 720 } });
   await p.goto(pathToFileURL(file).href);
   await p.waitForTimeout(600);

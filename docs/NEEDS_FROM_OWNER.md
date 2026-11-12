@@ -12,7 +12,8 @@
   - Settings → "Buxa Items directory" off: Foundry's own Items tab comes back, everything in the same folders.
   - GM: right-click a tab → Rename / Delete. Deleting moves its folders and items to the Main tab; nothing is deleted.
   - Settings → Effects and Configure → Effects → Open Effects list now open the Effects side of the Items directory.
-- [ ] **Board 22 (Actors and Scenes directories)**: approve; three questions on the board (health bars, Characters/NPCs switch, thumbnails).
+- [x] Board 22 approved 2026-11-12 (recommended answers).
+- [ ] **Actors and Scenes directories in Foundry:** same as Items (Main folder, panels, tabs, drag). Actors: Characters / NPCs switch, round portrait in the owner's colour, You on your character, Level or CR, health bar (GM: all; players: actors they own). Scenes: thumbnail (or background colour), Active / In navigation tags, size in squares; click views the scene, right-click is Foundry's scene menu. Drag an actor from the list onto the map still places a token.
 - [ ] **Board 21 (Buxa settings window)**: still waiting for approval.
 - [ ] **Board 21 (one Buxa settings window)**: approve or change. The effect-card side and size settings would become a pin on the cards.
 
