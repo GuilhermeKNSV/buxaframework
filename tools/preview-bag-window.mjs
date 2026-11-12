@@ -32,7 +32,8 @@ const backpack = { id: "bp", name: "Backpackis", img: icon("containers/bags/pack
 const pack = { id: "pack", name: "Explorer's Pack of the Long Road", img: icon("containers/bags/pack-leather-brown.webp"), rarity: "rare", storage: true };
 const opts = (popped) => ({ shown: () => true, folded: new Set(), bagParent: () => null, editable: true, localize, format, canPop: true, popped: (id) => popped.includes(id) });
 const sheetBags = buildBagsContext([{ bag: belt, boards: [compartmentBoard(vials, "simple", [things[0]], pl)] }, { bag: pack, boards: [compartmentBoard(main, "complex", [things[1], things[2]], pl)] }], opts(["pack"]));
-const sheetBags2 = buildBagsContext([{ bag: backpack, boards: [compartmentBoard(tall, "complex", [], {})] }], opts([]));
+const picks = [0, 1].map((i) => ({ id: `pk${i}`, name: "Pickaxe", img: icon("tools/hand/pickaxe-steel-white.webp"), quantity: 1, rarity: "epic" }));
+const sheetBags2 = buildBagsContext([{ bag: backpack, boards: [compartmentBoard(tall, "complex", picks, { pk0: { bag: "bp", comp: "t", x: 0, y: 0, rot: 0 }, pk1: { bag: "bp", comp: "t", x: 0, y: 1, rot: 0 } })] }], opts([]));
 sheetBags.push(...sheetBags2);
 const groundBags = buildBagsContext([{ bag: pack, boards: [compartmentBoard(main, "complex", [things[1], things[2]], pl)] }], opts([])).map((b) => ({ ...b, inWindow: true }));
 const smallBags = sheetBags2.map((b) => ({ ...b, inWindow: true }));
