@@ -67,7 +67,9 @@ export function makeCarry({ env, inventory, reduced, plainDefault = () => false 
       const r = g.getBoundingClientRect();
       const x = Math.round((ptr.x - size.w / 2 - r.left) / c);
       const y = Math.round((ptr.y - size.h / 2 - r.top) / c);
-      const board = inventory.board(app.actor);
+      // A bag compartment (M6) is a grid too: checked against that compartment.
+      const inBag = g.dataset.bag ? { bag: g.dataset.bag, comp: g.dataset.comp } : null;
+      const board = inBag ? inventory.bagBoards(app.actor, inBag.bag).find((b) => b.comp.id === inBag.comp) ?? inventory.board(app.actor) : inventory.board(app.actor);
       const cells = complex ? footprint(shape, { x, y, rot: 0 }) : [[x, y]];
       const free = complex ? cellsFree(board, cells, null).ok : x >= 0 && y >= 0 && x < board.cols && slotFree(board, y * board.cols + x, null);
       const foot = g.querySelector("[data-bxf-foot]");
@@ -82,7 +84,7 @@ export function makeCarry({ env, inventory, reduced, plainDefault = () => false 
           foot.append(i);
         }
       }
-      spot = { app, el: g.closest(".bxf-player-sheet"), prefer: { x: Math.max(0, x), y: Math.max(0, y) } };
+      spot = { app, el: g.closest(".bxf-player-sheet"), prefer: inBag ? null : { x: Math.max(0, x), y: Math.max(0, y) }, into: inBag ? { ...inBag, target: complex ? { x, y, rot: 0 } : { slot: y * board.cols + x } } : null };
     }
 
     /** Called every frame while off the map. */
@@ -100,7 +102,7 @@ export function makeCarry({ env, inventory, reduced, plainDefault = () => false 
       for (const sheetEl of candidates) {
         const app = env.foundry.applications.instances.get(sheetEl.id);
         if (!app?.actor?.isOwner) continue;
-        const g = sheetEl.querySelector("[data-bxf-grid]");
+        const g = [...sheetEl.querySelectorAll("[data-bxf-grid]")].find((x) => x.offsetParent !== null && inside(x.getBoundingClientRect())) ?? null;
         if (g && g.offsetParent !== null && inside(g.getBoundingClientRect())) return { sheetEl, app, g };
         return { sheetEl, app, g: null };
       }

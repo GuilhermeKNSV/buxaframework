@@ -91,6 +91,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
   // Bags under the inventory (M6, board 24 A).
   const bagsUi = createInventoryBags({ inventory, equipment, env, plainDefault });
   let floating = null;
+  let bagWindows = null;
 
 
   /** Does the dragged item recharge the other one (items R73)? It must come from the material's world item, and charges must be missing. */
@@ -162,7 +163,12 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
         const it = inventory.board(sheet.actor).placed.find((p) => p.id === id) ?? inventory.itemsOf(sheet.actor).find((i) => i.id === id);
         return { shape: normalizeShape(it?.shape), rot: it?.rot ?? 0, x: it?.x, y: it?.y, slot: it?.slot, stackKey: it?.stackKey ?? null, art: it?.art ?? null };
       },
-      check: (id, target) => check(sheet.actor, id, target),
+      check: (id, target) => (target.foreign && bagWindows?.isGround(target.foreign) ? bagWindows.checkPut(target.foreign, sheet.actor, id, target) : check(sheet.actor, id, target)),
+      foreignOk: (grid) => {
+        const app = env.foundry.applications.instances.get(grid.closest(".application")?.id);
+        if (!app || app === sheet) return false;
+        return (app.actor === sheet.actor && Boolean(grid.dataset.bag || app.bxfBagWin === undefined)) || Boolean(bagWindows?.isGround(app.id));
+      },
       // Grid reasons first, then equipment reasons (wrong type, level, locked…).
       explain: (reason) => (env.game.i18n.has?.(`BUXA.Inv.Why.${reason}`) !== false ? L(`BUXA.Inv.Why.${reason}`) : L(`BUXA.Equip.Refuse.${reason === "level" ? "levelShort" : reason}`)),
       materialFor: (id, otherId) => materialFor(sheet.actor, id, otherId),
@@ -171,6 +177,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
       onDouble: (id) => sheet.actor.items.get(id)?.sheet?.render({ force: true }),
       onDrop: async ({ id, target, mergeInto, material, slot, pos, intoBag }) => {
         if (material) return rechargeWith(sheet.actor, id, mergeInto);
+        if (target?.foreign && bagWindows?.isGround(target.foreign)) return bagWindows.putAt(target.foreign, sheet.actor, id, target);
         if (intoBag || target?.bag) return bagsUi.drop(sheet, { id, target, intoBag, mergeInto });
         if (slot) return eqTab.equipTo(sheet, id, slot, pos);
         // A worn item dropped on the grid is taken off there (equipment R6).
@@ -415,5 +422,5 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     }
   }
 
-  return { context, wire, sort, check, canStack, dropNative, afterRender, setFloating: (f) => { floating = f; }, setBagWindows: (w) => bagsUi.setWindows(w) };
+  return { context, wire, sort, check, canStack, dropNative, afterRender, setFloating: (f) => { floating = f; }, setBagWindows: (w) => { bagWindows = w; bagsUi.setWindows(w); } };
 }

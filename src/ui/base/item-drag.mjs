@@ -47,6 +47,15 @@ export function makeItemDrag(root, o) {
   const gridAt = (d) => d?.grid ?? gridOf();
   const itemEl = (id) => root.querySelector(`.bxf-inv__item[data-item-id="${id}"]`);
   const alive = (d) => drag === d;
+  /**
+   * A grid in another window this drag may land in (M6, board 26: a bag window, the same character's pop-out):
+   * the owner decides with o.foreignOk(grid). It then works like a grid of this window (preview, snap, fly-in).
+   */
+  const foreignGrid = (under) => {
+    if (!under || root.contains(under) || !o.foreignOk) return null;
+    const g = under.closest?.("[data-bxf-grid]");
+    return g && o.foreignOk(g) ? g : null;
+  };
 
   function begin(e) {
     // The sheet may have redrawn since the press: always use the element that is on the sheet now.
@@ -164,15 +173,16 @@ export function makeItemDrag(root, o) {
   /** What a drop right now would do: merge into a stack, or the snapped target cell and its verdict. */
   function evaluate(d) {
     const under = doc.elementFromPoint(d.ptr.x, d.ptr.y);
-    const grid = (under && root.contains(under) && under.closest?.("[data-bxf-grid]")) || gridOf();
+    const foreign = foreignGrid(under);
+    const grid = foreign || (under && root.contains(under) && under.closest?.("[data-bxf-grid]")) || gridOf();
     d.grid = grid;
     if (!under) return { key: "out" };
     // Equipment slots (M5) come first, in this window or another window of the same character (pop-out inventory).
     const slotEv = o.slotAt?.(d.id, under);
     if (slotEv) return slotEv;
-    if (!root.contains(under)) return { key: "out" };
+    if (!root.contains(under) && !foreign) return { key: "out" };
     if (!grid) return { key: "out" };
-    const other = under.closest?.(".bxf-inv__item:not(.is-lifted)");
+    const other = foreign ? null : under.closest?.(".bxf-inv__item:not(.is-lifted)");
     // Material recharge (items R73) is checked before stacking: dropping the material on the item it recharges.
     if (other && other.dataset.itemId !== d.id && o.materialFor?.(d.id, other.dataset.itemId)) {
       return { key: `material:${other.dataset.itemId}`, verdict: { ok: true, mergeInto: other.dataset.itemId, material: true } };
@@ -191,7 +201,8 @@ export function makeItemDrag(root, o) {
     const tx = Math.round((d.ptr.x - d.offX + min.x - g.left) / c);
     const ty = Math.round((d.ptr.y - d.offY + min.y - g.top) / c);
     const where = grid.dataset.bag ? { bag: grid.dataset.bag, comp: grid.dataset.comp } : {};
-    const key = `${where.bag ?? "main"}:${where.comp ?? ""}:${tx},${ty},${d.rot}`;
+    if (foreign) where.foreign = grid.closest(".application")?.id ?? "";
+    const key = `${where.foreign ?? ""}:${where.bag ?? "main"}:${where.comp ?? ""}:${tx},${ty},${d.rot}`;
     if (grid.dataset.mode === "complex") {
       const target = { x: tx, y: ty, rot: d.rot, ...where };
       return { key, target, cells: footprint(d.shape, target), verdict: o.check(d.id, target) };
@@ -204,7 +215,8 @@ export function makeItemDrag(root, o) {
   }
 
   function clearFoot() {
-    for (const foot of root.querySelectorAll("[data-bxf-foot]")) { foot.hidden = true; foot.replaceChildren(); }
+    // The preview may be in another window's grid (bag windows): clear it everywhere.
+    for (const foot of doc.querySelectorAll("[data-bxf-foot]")) { foot.hidden = true; foot.replaceChildren(); }
   }
 
   function clearHover(d) {
@@ -387,7 +399,7 @@ export function makeItemDrag(root, o) {
       const y = g.top + cell[1] * c - min.y;
       clearHover(d);
       const m = d.model;
-      const sameArea = (t.bag ?? null) === (m.bag ?? null) && (t.comp ?? null) === (m.comp ?? null);
+      const sameArea = !t.foreign && (t.bag ?? null) === (m.bag ?? null) && (t.comp ?? null) === (m.comp ?? null);
       const same = sameArea && (t.slot !== undefined ? t.slot === m.slot : t.x === m.x && t.y === m.y && t.rot === (m.rot ?? 0));
       // The write starts now, while the ghost flies and settles, so the item is already there when it lands.
       const write = same ? Promise.resolve(false) : o.onDrop({ id: d.id, target: t });
@@ -430,7 +442,7 @@ export function makeItemDrag(root, o) {
       hover(drag);
       // Outside the sheet (e.g. over the map): let the owner show things there, like the drop-range ring.
       const under = doc.elementFromPoint(e.clientX, e.clientY);
-      const out = Boolean(under && !root.contains(under));
+      const out = Boolean(under && !root.contains(under) && !foreignGrid(under));
       // Off the sheet it is a bare picture, unless it is over an equipment slot (then it fits into the slot).
       loose(drag, out && !drag.snap);
       if (out) { drag.outside = true; o.onOutside?.({ id: drag.id, clientX: e.clientX, clientY: e.clientY, target: under }); }

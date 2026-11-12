@@ -153,7 +153,15 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
       makeItemDrag(this.element, {
         scope: this.bxfScope,
         modelOf,
+        // Out onto one of your characters' inventory grids: previewed there, taken in at that cell.
+        foreignOk: (grid) => {
+          if (grid.dataset.bag) return false;
+          const app = instance(grid.closest(".application")?.id);
+          const actor = app?.actor ?? app?.document;
+          return Boolean(actor?.documentName === "Actor" && actor.isOwner);
+        },
         check: (id, target) => {
+          if (target.foreign) return { ok: true };
           const v = this.view();
           const board = v?.boards.find((b) => b.comp.id === target.comp);
           const item = v?.items.find((i) => i.id === id);
@@ -164,6 +172,12 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
         explain: (reason) => why(reason),
         onDrop: async ({ id, target }) => {
           if (!target) return false;
+          if (target.foreign) {
+            const app = instance(target.foreign);
+            const actor = app?.actor ?? app?.document;
+            if (!actor) return false;
+            return take(this, id, actor, cellOf(target, app.element.querySelector("[data-bxf-grid]:not([data-bag])")));
+          }
           const res = await bagAccess.shift({ sceneId: this.sceneId, recordId: this.recordId, actorUuid: myActor()?.uuid, entryId: id, target });
           if (!res.ok) notices.warn(why(res.reason));
           return res.ok;
@@ -197,6 +211,34 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
       super._onPosition?.(position);
       if (this.rendered) save(groundKey(this.sceneId, this.recordId), { left: Math.round(position.left), top: Math.round(position.top) });
     }
+  }
+
+  /** The cell a target names, as { x, y } (Simple grids count slots). */
+  const cellOf = (target, grid) => {
+    if (target.slot === undefined) return { x: target.x, y: target.y };
+    const c = Number(grid?.dataset.cell) || 48;
+    const cols = Math.max(1, Math.round((grid?.clientWidth ?? c) / c));
+    return { x: target.slot % cols, y: Math.floor(target.slot / cols) };
+  };
+  const groundWin = (id) => { const app = instance(id); return app instanceof GroundBag ? app : null; };
+
+  /** Would this item fit there (preview while dragging from a sheet)? The GM checks again on drop. */
+  function checkPut(winId, actor, itemId, target) {
+    const win = groundWin(winId);
+    const v = win?.view();
+    const board = v?.boards.find((b) => b.comp.id === target.comp);
+    const model = inventory.itemsOf(actor).find((i) => i.id === itemId);
+    if (!board || !model) return { ok: false, reason: "outside" };
+    const r = planIntoCompartment(board, v.bags, { ...model, id: "__new__" }, target.slot !== undefined ? { slot: target.slot } : { x: target.x, y: target.y, rot: target.rot ?? 0 }, "__outer__");
+    return r.ok ? { ok: true } : { ok: false, reason: r.reason };
+  }
+
+  async function putAt(winId, actor, itemId, target) {
+    const win = groundWin(winId);
+    if (!win) return false;
+    const res = await bagAccess.put({ sceneId: win.sceneId, recordId: win.recordId, actorUuid: actor.uuid, itemId, target: { comp: target.comp, x: target.x, y: target.y, rot: target.rot, slot: target.slot } });
+    if (!res.ok) notices.warn(why(res.reason));
+    return res.ok;
   }
 
   async function take(win, entryId, actor, prefer) {
@@ -243,6 +285,9 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
   return {
     openActor,
     openGround,
+    isGround: (id) => Boolean(groundWin(id)),
+    checkPut,
+    putAt,
     dropFromSheet,
     isOpen: (actor, bagId) => entries()[keyOf(actor, bagId)]?.open === true,
     dock: (actor, bagId) => instance(`bxf-bag-${actor.id}-${bagId}`)?.close(),
