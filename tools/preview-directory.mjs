@@ -39,7 +39,7 @@ const o = { type: "Item", localize: L, format: F, isGM: true, allDocs: docs, can
 const s = { tab: MAIN_TAB, sort: "manual", query: "", segment: "items", openFolders: ["weapons", "swords"] };
 const v = buildDirectoryView(folders, docs, s, o);
 const head = { segments: [{ id: "items", label: "Items", on: true }, { id: "effects", label: "Effects", on: false }], placeholder: "Search items", sortLabel: "Sort: your order", sortIcon: "fa-arrow-down-short-wide", createLabel: "New item", canCreateEntry: true, canCreateFolder: true };
-const sidebarHtml = (view) => `<section class="tab sidebar-tab directory flexcol bxf bxf-dir active" style="width:300px;height:640px">${tpl("header")(head)}${tpl("list")({ v: view })}${tpl("footer")({ tabs: view.tabs, total: view.total, canAddTab: true })}</section>`;
+const sidebarHtml = (view, selection = null) => `<section class="tab sidebar-tab directory flexcol bxf bxf-dir active" style="width:300px;height:640px">${tpl("header")(head)}${tpl("list")({ v: view }).replace(/(data-entry-id="(?:e|f)")/g, '$1 data-sel').replace(/class="directory-item entry document bxf-dir__card"([^>]*data-sel)/g, 'class="directory-item entry document bxf-dir__card is-selected"$1')}${tpl("footer")({ tabs: view.tabs, total: view.total, canAddTab: true, selection })}</section>`;
 const panels = s.openFolders.map((id) => tpl("panel")(buildPanelView(folders, docs, id, s, o))).reverse().join("");
 const searchView = buildDirectoryView(folders, docs, { ...s, query: "sword" }, o);
 const emptyView = buildDirectoryView([], [], { ...s, openFolders: [] }, { ...o, allDocs: [] });
@@ -56,7 +56,7 @@ const sview = buildDirectoryView(sfolders, sdocs, { ...s, segment: "scenes", ope
 const side2 = (view, segments) => `<section class="tab sidebar-tab directory flexcol bxf bxf-dir active" style="width:300px;height:640px">${tpl("header")({ ...head, segments })}${tpl("list")({ v: view })}${tpl("footer")({ tabs: view.tabs, total: view.total, canAddTab: true })}</section>`;
 
 const page = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#6f6f6f;display:flex;gap:30px;align-items:flex-start}.wrapA{display:flex;gap:6px;align-items:flex-start}.bxf.bxf-dir-panels{position:static;height:560px}</style></head>
-<body class="${BODY_CLASSES}"><div class="wrapA"><div class="bxf bxf-dir-panels" style="pointer-events:auto">${panels}</div>${sidebarHtml(v)}</div>${sidebarHtml(searchView)}${sidebarHtml(emptyView)}${side2(aview, [{ id: "characters", label: "Characters", on: true }, { id: "npcs", label: "NPCs", on: false }])}${side2(sview, [])}</body></html>`;
+<body class="${BODY_CLASSES}"><div class="wrapA"><div class="bxf bxf-dir-panels" style="pointer-events:auto">${panels}</div>${sidebarHtml(v, { text: "2 selected", canDelete: true })}</div>${sidebarHtml(searchView)}${sidebarHtml(emptyView)}${side2(aview, [{ id: "characters", label: "Characters", on: true }, { id: "npcs", label: "NPCs", on: false }])}${side2(sview, [])}</body></html>`;
 
 mkdirSync(`${root}design/previews`, { recursive: true });
 const file = `${root}design/previews/directory.html`;

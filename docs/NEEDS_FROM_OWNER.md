@@ -14,6 +14,7 @@
   - Settings → Effects and Configure → Effects → Open Effects list now open the Effects side of the Items directory.
 - [x] Board 22 approved 2026-11-12 (recommended answers).
 - [ ] **Actors and Scenes directories in Foundry:** same as Items (Main folder, panels, tabs, drag). Actors: Characters / NPCs switch, round portrait in the owner's colour, You on your character, Level or CR, health bar (GM: all; players: actors they own). Scenes: thumbnail (or background colour), Active / In navigation tags, size in squares; click views the scene, right-click is Foundry's scene menu. Drag an actor from the list onto the map still places a token.
+- [ ] **Select several (owner 2026-11-12):** Ctrl-click (Cmd on Mac) cards in a list or a panel: they light up gold and the bottom bar says "N selected" with Clear and a bin. The bin (or the Delete key) asks once, listing names, then deletes them all; only what you may delete. Escape or switching Items/Effects clears the selection.
 - [x] Board 21 approved 2026-11-12.
 - [ ] **Buxa settings window (F5):** Foundry's Settings → Buxa shows one button, "Open Buxa settings". Groups on the left; each row says World or Just me; changes save at once (the directories switch asks to reload). The Player sheet, Item display, Equipment layout and Effects editors open from their groups. As a player: only your own rows, no editors.
 - [ ] Not built from board 21: the "pin" on the effect cards (side and size). Their two settings are hidden and stay on Automatic.

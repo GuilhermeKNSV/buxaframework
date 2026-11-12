@@ -1701,6 +1701,16 @@
           "actors": "New actor here",
           "scenes": "New scene here"
         }
+      },
+      "Sel": {
+        "One": "1 selected",
+        "Many": "{n} selected",
+        "Clear": "Clear",
+        "DeleteTitle": "Delete selected",
+        "Delete": "Delete {n}",
+        "Ask": "Delete {n} documents for good? {names}. This cannot be undone.",
+        "Failed": "Some could not be deleted.",
+        "Left": "{n} could not be deleted (you may not have the right to)."
       }
     },
     "Set": {

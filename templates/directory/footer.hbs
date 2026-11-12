@@ -3,5 +3,11 @@
     {{#each tabs}}<button type="button" class="bxf-dir__tab{{#if main}} is-main{{/if}}{{#if on}} is-on{{/if}}" data-action="bxfTab" data-tab="{{id}}" data-bxf-dir-tab="{{id}}" aria-pressed="{{on}}">{{name}}</button>{{/each}}
     {{#if canAddTab}}<button type="button" class="bxf-dir__tab is-add" data-action="bxfAddTab" aria-label="{{localize "BUXA.Dir.AddTab"}}">+</button>{{/if}}
   </nav>
-  <span class="bxf-dir__total">{{total}}</span>
+  {{#if selection}}
+  <div class="bxf-dir__selbar">
+    <span>{{selection.text}}</span>
+    <button type="button" class="bxf-dir__plink" data-action="bxfSelClear">{{localize "BUXA.Dir.Sel.Clear"}}</button>
+    {{#if selection.canDelete}}<button type="button" class="bxf-dir__ibtn is-danger" data-action="bxfSelDelete" aria-label="{{localize "BUXA.Dir.Sel.DeleteTitle"}}"><i class="fa-solid fa-trash" inert></i></button>{{/if}}
+  </div>
+  {{else}}<span class="bxf-dir__total">{{total}}</span>{{/if}}
 </footer>

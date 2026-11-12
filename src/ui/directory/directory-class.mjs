@@ -32,7 +32,8 @@ export function createDirectoryClass(applications, cfg) {
       classes: ["bxf", "bxf-dir"],
       actions: {
         bxfSegment: BuxaDirectory.#segment, bxfSort: BuxaDirectory.#sort, bxfTab: BuxaDirectory.#tab,
-        bxfAddTab: BuxaDirectory.#addTab, bxfOpenFolder: BuxaDirectory.#openFolder
+        bxfAddTab: BuxaDirectory.#addTab, bxfOpenFolder: BuxaDirectory.#openFolder,
+        bxfSelClear: BuxaDirectory.#selClear, bxfSelDelete: BuxaDirectory.#selDelete
       }
     };
     static PARTS = {
@@ -45,6 +46,8 @@ export function createDirectoryClass(applications, cfg) {
 
     s = { tab: MAIN_TAB, segment: cfg.segments[0]?.id ?? "all", sort: "manual", query: "", ...read(), openFolders: [] };
     #panels = null;
+    /** Ctrl / Cmd-click selection (R12, owner 2026-11-12): document ids. */
+    sel = new Set();
     #remember() { const { tab, segment, sort } = this.s; write({ tab, segment, sort }); }
 
     /** Every folder of this type the user may see, and the documents of the current segment. */
@@ -84,6 +87,8 @@ export function createDirectoryClass(applications, cfg) {
 
     async _prepareFooterContext(context, options) {
       await super._prepareFooterContext(context, options);
+      const n = this.sel.size;
+      context.selection = n ? { text: F(n === 1 ? "BUXA.Dir.Sel.One" : "BUXA.Dir.Sel.Many", { n }), canDelete: this.#deletable().length > 0 } : null;
       Object.assign(context, { tabs: context.v?.tabs ?? [], total: context.v?.total ?? "", canAddTab: env.game.user.isGM });
     }
 
@@ -104,11 +109,29 @@ export function createDirectoryClass(applications, cfg) {
           { label: "BUXA.Dir.DeleteTab", icon: '<i class="fa-solid fa-trash"></i>', onClick: (_e, el) => this.#deleteTab(el.dataset.bxfDirTab) }
         ], { jQuery: false, fixed: true });
       }
-      this.#panels = createFolderPanels({ env, directory: this, data: () => this.#data(), state: () => this.s, move: (d, to) => this.#moveEntry(d, to), moveFolder: (id, to) => this.#moveFolder(id, to), create: (folderId) => this.#create(folderId), createFolder: (folderId) => this.#createFolder(folderId) });
+      this.#panels = createFolderPanels({ env, directory: this, data: () => this.#data(), state: () => this.s, move: (d, to) => this.#moveEntry(d, to), moveFolder: (id, to) => this.#moveFolder(id, to), create: (folderId) => this.#create(folderId), createFolder: (folderId) => this.#createFolder(folderId), select: (id) => this.#select(id), selected: () => this.sel });
     }
 
     async _onRender(context, options) {
       await super._onRender(context, options);
+      if (!this.#selWired) {
+        this.#selWired = true;
+        this.element.addEventListener("click", (e) => {
+          const card = (e.ctrlKey || e.metaKey) && e.target.closest?.("[data-entry-id]");
+          if (!card) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          this.#select(card.dataset.entryId);
+        }, true);
+        env.document.addEventListener("keydown", (e) => {
+          if (!this.sel.size || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+          if (e.key === "Escape") { this.#clearSelection(); }
+          else if (e.key === "Delete") { e.preventDefault(); this.#deleteSelected(); }
+        });
+      }
+      // Documents deleted elsewhere leave the selection (R12).
+      for (const id of [...this.sel]) if (!this.collection.get(id)) this.sel.delete(id);
+      this.#markSelection();
       // Tabs take drops (R8): an item or a folder dropped on a tab moves there.
       for (const el of this.element.querySelectorAll("[data-bxf-dir-tab]")) {
         el.addEventListener("dragover", (e) => { e.preventDefault(); el.classList.add("is-drop"); });
@@ -279,12 +302,50 @@ export function createDirectoryClass(applications, cfg) {
       return this.render();
     }
 
+    #selWired = false;
+    #select(id) {
+      if (this.sel.has(id)) this.sel.delete(id); else this.sel.add(id);
+      this.#markSelection();
+      this.render({ parts: ["footer"] });
+    }
+    #clearSelection() { this.sel.clear(); this.#markSelection(); this.render({ parts: ["footer"] }); }
+    /** Marks the selected cards in this list; its own panels mark theirs when they redraw. */
+    #markSelection() {
+      for (const el of this.element?.querySelectorAll("[data-entry-id]") ?? []) el.classList.toggle("is-selected", this.sel.has(el.dataset.entryId));
+      this.#panels?.refresh();
+    }
+    /** Selected documents this user may delete (Foundry's own permission check). */
+    #deletable() {
+      return [...this.sel].map((id) => this.collection.get(id)).filter((d) => d?.canUserModify?.(env.game.user, "delete"));
+    }
+    async #deleteSelected() {
+      const docs = this.#deletable();
+      if (!docs.length) return;
+      const { DialogV2 } = env.foundry.applications.api;
+      const p = env.document.createElement("p");
+      p.textContent = F("BUXA.Dir.Sel.Ask", { n: docs.length, names: docs.slice(0, 5).map((d) => d.name).join(", ") + (docs.length > 5 ? "…" : "") });
+      const ok = await DialogV2.confirm({ window: { title: L("BUXA.Dir.Sel.DeleteTitle") }, classes: ["bxf", "bxf-dialog"], content: p.outerHTML, yes: { label: F("BUXA.Dir.Sel.Delete", { n: docs.length }), icon: "" }, no: { label: L("BUXA.Common.Cancel"), icon: "" } });
+      if (!ok) return;
+      try {
+        await this.documentClass.deleteDocuments(docs.map((d) => d.id));
+      } catch (error) {
+        console.error(`${MODULE_ID} | bulk delete`, error);
+        notices.warn(L("BUXA.Dir.Sel.Failed"));
+      }
+      const left = docs.filter((d) => this.collection.get(d.id));
+      if (left.length) notices.warn(F("BUXA.Dir.Sel.Left", { n: left.length }));
+      this.sel.clear();
+      this.render();
+    }
+    static #selClear() { this.#clearSelection(); }
+    static #selDelete() { this.#deleteSelected(); }
+
     #toggle(folderId, depth) {
       this.#panels?.toggle(folderId, depth);
       this.render({ parts: ["directory"] });
     }
 
-    static #segment(_e, el) { this.s.segment = el.dataset.segment; this.s.query = ""; this.#panels?.closeAll(); this.#remember(); this.render(); }
+    static #segment(_e, el) { this.sel.clear(); this.s.segment = el.dataset.segment; this.s.query = ""; this.#panels?.closeAll(); this.#remember(); this.render(); }
     static #sort() { this.s.sort = SORT_LIST[(SORT_LIST.indexOf(this.s.sort) + 1) % SORT_LIST.length]; this.#remember(); this.render(); }
     static #tab(_e, el) { this.s.tab = el.dataset.tab; this.#panels?.closeAll(); this.#remember(); this.render({ parts: ["directory", "footer"] }); }
     static #openFolder(_e, el) { this.#toggle(el.closest("[data-folder-id]").dataset.folderId, 0); }

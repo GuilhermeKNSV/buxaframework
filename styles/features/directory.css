@@ -111,3 +111,11 @@
   .bxf.bxf-ctx .context-item:hover i { color: var(--bxf-accent); }
   .bxf.bxf-ctx .context-group + .context-group, .bxf.bxf-ctx hr { margin: 4px 0; border: none; border-top: 1px solid var(--bxf-line); }
 }
+
+/* Ctrl / Cmd-click selection (owner 2026-11-12). */
+@layer bxf.features {
+  .bxf .bxf-dir__card.is-selected { border-color: var(--bxf-accent); background: color-mix(in srgb, var(--bxf-accent) 12%, var(--bxf-surface-0)); box-shadow: inset 3px 0 0 var(--bxf-accent); }
+  .bxf .bxf-dir__selbar { display: flex; align-items: center; gap: 10px; padding: 5px 10px; color: var(--bxf-text-strong); font: 600 12px var(--bxf-font-sans); background: color-mix(in srgb, var(--bxf-accent) 10%, var(--bxf-surface-0)); }
+  .bxf .bxf-dir__selbar > span { flex: 1; }
+  .bxf .bxf-dir__ibtn.is-danger:hover, .bxf .bxf-dir__ibtn.is-danger:focus-visible { border-color: var(--bxf-invalid); color: var(--bxf-invalid); }
+}

@@ -110,7 +110,7 @@
   </header>
 </li>
 
-  <li class="directory-item entry document bxf-dir__card" draggable="true" data-entry-id="f" data-uuid="Item.f" style="--c: var(--bxf-rarity-uncommon); --n: var(--bxf-rarity-uncommon-name)">
+  <li class="directory-item entry document bxf-dir__card is-selected" draggable="true" data-entry-id="f" data-sel data-uuid="Item.f" style="--c: var(--bxf-rarity-uncommon); --n: var(--bxf-rarity-uncommon-name)">
   <span class="bxf-dir__art"><img src="svg/heal.svg" alt="" loading="lazy" draggable="false"></span>
   <span class="bxf-dir__text">
     <a class="entry-name bxf-dir__name" data-action="activateEntry"><span class="bxf-dir__nm">Healing Draught</span></a>
@@ -119,7 +119,7 @@
   
   <span class="bxf-dir__qty">×5</span>
 </li>
-<li class="directory-item entry document bxf-dir__card" draggable="true" data-entry-id="e" data-uuid="Item.e" style="--c: var(--bxf-rarity-legendary); --n: var(--bxf-rarity-legendary-name)">
+<li class="directory-item entry document bxf-dir__card is-selected" draggable="true" data-entry-id="e" data-sel data-uuid="Item.e" style="--c: var(--bxf-rarity-legendary); --n: var(--bxf-rarity-legendary-name)">
   <span class="bxf-dir__art"><img src="svg/aura.svg" alt="" loading="lazy" draggable="false"></span>
   <span class="bxf-dir__text">
     <a class="entry-name bxf-dir__name" data-action="activateEntry"><span class="bxf-dir__nm">Ring of the Sun, Forged in the Last Light of the Old Empire</span><span class="bxf-dir__badge">Magic</span></a>
@@ -136,7 +136,12 @@
     <button type="button" class="bxf-dir__tab is-main is-on" data-action="bxfTab" data-tab="main" data-bxf-dir-tab="main" aria-pressed="true">Main</button><button type="button" class="bxf-dir__tab" data-action="bxfTab" data-tab="t1" data-bxf-dir-tab="t1" aria-pressed="false">1</button><button type="button" class="bxf-dir__tab" data-action="bxfTab" data-tab="t2" data-bxf-dir-tab="t2" aria-pressed="false">2</button>
     <button type="button" class="bxf-dir__tab is-add" data-action="bxfAddTab" aria-label="Add a tab">+</button>
   </nav>
-  <span class="bxf-dir__total">7 items · 7 folders</span>
+  <div class="bxf-dir__selbar">
+    <span>2 selected</span>
+    <button type="button" class="bxf-dir__plink" data-action="bxfSelClear">Clear</button>
+    <button type="button" class="bxf-dir__ibtn is-danger" data-action="bxfSelDelete" aria-label="Delete selected"><i class="fa-solid fa-trash" inert></i></button>
+  </div>
+  
 </footer>
 </section></div><section class="tab sidebar-tab directory flexcol bxf bxf-dir active" style="width:300px;height:640px"><header class="directory-header bxf-dir__head">
   <div class="bxf-seg bxf-dir__seg" role="tablist"><button type="button" class="bxf-seg__opt is-on" data-action="bxfSegment" data-segment="items" aria-pressed="true">Items</button><button type="button" class="bxf-seg__opt" data-action="bxfSegment" data-segment="effects" aria-pressed="false">Effects</button></div>
@@ -185,7 +190,7 @@
     <button type="button" class="bxf-dir__tab is-main is-on" data-action="bxfTab" data-tab="main" data-bxf-dir-tab="main" aria-pressed="true">Main</button><button type="button" class="bxf-dir__tab" data-action="bxfTab" data-tab="t1" data-bxf-dir-tab="t1" aria-pressed="false">1</button><button type="button" class="bxf-dir__tab" data-action="bxfTab" data-tab="t2" data-bxf-dir-tab="t2" aria-pressed="false">2</button>
     <button type="button" class="bxf-dir__tab is-add" data-action="bxfAddTab" aria-label="Add a tab">+</button>
   </nav>
-  <span class="bxf-dir__total">3 found</span>
+<span class="bxf-dir__total">3 found</span>
 </footer>
 </section><section class="tab sidebar-tab directory flexcol bxf bxf-dir active" style="width:300px;height:640px"><header class="directory-header bxf-dir__head">
   <div class="bxf-seg bxf-dir__seg" role="tablist"><button type="button" class="bxf-seg__opt is-on" data-action="bxfSegment" data-segment="items" aria-pressed="true">Items</button><button type="button" class="bxf-seg__opt" data-action="bxfSegment" data-segment="effects" aria-pressed="false">Effects</button></div>
@@ -207,7 +212,7 @@
     <button type="button" class="bxf-dir__tab is-main is-on" data-action="bxfTab" data-tab="main" data-bxf-dir-tab="main" aria-pressed="true">Main</button>
     <button type="button" class="bxf-dir__tab is-add" data-action="bxfAddTab" aria-label="Add a tab">+</button>
   </nav>
-  <span class="bxf-dir__total">0 items · 0 folders</span>
+<span class="bxf-dir__total">0 items · 0 folders</span>
 </footer>
 </section><section class="tab sidebar-tab directory flexcol bxf bxf-dir active" style="width:300px;height:640px"><header class="directory-header bxf-dir__head">
   <div class="bxf-seg bxf-dir__seg" role="tablist"><button type="button" class="bxf-seg__opt is-on" data-action="bxfSegment" data-segment="characters" aria-pressed="true">Characters</button><button type="button" class="bxf-seg__opt" data-action="bxfSegment" data-segment="npcs" aria-pressed="false">NPCs</button></div>
@@ -268,7 +273,7 @@
     <button type="button" class="bxf-dir__tab is-main is-on" data-action="bxfTab" data-tab="main" data-bxf-dir-tab="main" aria-pressed="true">Main</button>
     <button type="button" class="bxf-dir__tab is-add" data-action="bxfAddTab" aria-label="Add a tab">+</button>
   </nav>
-  <span class="bxf-dir__total">3 characters · 3 folders</span>
+<span class="bxf-dir__total">3 characters · 3 folders</span>
 </footer>
 </section><section class="tab sidebar-tab directory flexcol bxf bxf-dir active" style="width:300px;height:640px"><header class="directory-header bxf-dir__head">
   
@@ -312,6 +317,6 @@
     <button type="button" class="bxf-dir__tab is-main is-on" data-action="bxfTab" data-tab="main" data-bxf-dir-tab="main" aria-pressed="true">Main</button>
     <button type="button" class="bxf-dir__tab is-add" data-action="bxfAddTab" aria-label="Add a tab">+</button>
   </nav>
-  <span class="bxf-dir__total">2 scenes · 2 folders</span>
+<span class="bxf-dir__total">2 scenes · 2 folders</span>
 </footer>
 </section></body></html>

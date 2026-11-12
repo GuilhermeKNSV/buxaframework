@@ -10,7 +10,7 @@ const GAP = 6;
  * tab or segment closes them all. Panels refresh with the directory; they are never rebuilt during a drag (R11).
  * Items in panels keep Foundry's drag data and the directory's own context menus.
  */
-export function createFolderPanels({ env, directory, data, state, move, moveFolder, create, createFolder }) {
+export function createFolderPanels({ env, directory, data, state, move, moveFolder, create, createFolder, select = () => {}, selected = () => new Set() }) {
   const doc = env.document;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -44,6 +44,7 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
     // Panels read right to left: the first (outermost) folder sits next to the sidebar.
     host.innerHTML = html.reverse().join("");
     host.style.width = `${s.openFolders.length * (W + GAP)}px`;
+    for (const el of host.querySelectorAll("[data-entry-id]")) el.classList.toggle("is-selected", selected().has(el.dataset.entryId));
     place();
     const ContextMenu = env.foundry.applications.ux.ContextMenu.implementation;
     menus.push(new ContextMenu(host, ".directory-item[data-entry-id]", directory._getEntryContextOptions(), { jQuery: false, fixed: true, classes: ["bxf", "bxf-ctx"] }));
@@ -63,6 +64,8 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
   // Clicks: folders open the next panel, entries open their sheet, header buttons create or close.
   host.addEventListener("click", (e) => {
     const t = e.target;
+    const pick = (e.ctrlKey || e.metaKey) && t.closest("[data-entry-id]");
+    if (pick) { e.preventDefault(); return select(pick.dataset.entryId); }
     const panel = t.closest("[data-panel]");
     const depth = panel ? state().openFolders.indexOf(panel.dataset.panel) + 1 : 0;
     const close = t.closest("[data-panel-close]");
