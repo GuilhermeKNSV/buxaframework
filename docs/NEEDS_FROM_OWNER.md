@@ -241,3 +241,7 @@
 - [x] **Board 28**: B chosen and built (name plate on the frame; the frame grows to fit a long name instead of cutting it). Check in Foundry: sheet bags, pop-out window (grab the plate to move), ground bag window.
 - [ ] **Drag matrix (docs/DRAG_MATRIX.md)**: try each from→to pair in Foundry; tell me any that feels wrong.
 - [x] **M6 gate**: approved by the owner 2026-11-12.
+
+## Open — M7 NPC sheets (boards first)
+- [ ] **Board 29 (Quick NPC sheet)**: A stat block (recommended) or B two columns.
+- [ ] **Board 30 (GM overrides and level edits)**: approve; Q1 companions, Q2 world default for new NPC mode, Q3 marker scope.

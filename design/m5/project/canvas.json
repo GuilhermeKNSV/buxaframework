@@ -205,6 +205,20 @@
       "w": 1240,
       "h": 720,
       "title": "28 \u00b7 M6 A cleaner bag (taste: A, B or C)"
+    },
+    "NpcQuick.dc.html": {
+      "x": 0,
+      "y": 16100,
+      "w": 1240,
+      "h": 640,
+      "title": "29 \u00b7 M7 Quick NPC sheet (taste: A or B)"
+    },
+    "NpcOverrides.dc.html": {
+      "x": 1320,
+      "y": 16100,
+      "w": 1240,
+      "h": 720,
+      "title": "30 \u00b7 M7 GM overrides and level edits (Q1\u2013Q3)"
     }
   },
   "order": [
@@ -235,7 +249,9 @@
     "ConfigStorage.dc.html",
     "BagWindow.dc.html",
     "BagOpening.dc.html",
-    "BagLook.dc.html"
+    "BagLook.dc.html",
+    "NpcQuick.dc.html",
+    "NpcOverrides.dc.html"
   ],
   "notes": {
     "title": {
