@@ -19,6 +19,13 @@
     {{/each}}
   </div>
 </header>
+{{#if fx.show}}
+<div class="bxf-ps__fx{{#if fx.empty}} is-empty{{/if}}" data-fx-strip>
+  <span class="bxf-ps__fxcap">{{localize "BUXA.FxChip.Cap"}}</span>
+  {{#each fx.chips}}<span class="bxf-fxchip-wrap" style="--c: {{color}}"><button type="button" class="bxf-fxchip{{#if harmful}} is-harmful{{/if}}" data-fx-chip="{{id}}" aria-label="{{label}}"><img src="{{img}}" alt=""><span class="bxf-fxchip__tm">{{time}}</span></button>{{#if stacks}}<span class="bxf-fxchip__st" aria-hidden="true">×{{stacks}}</span>{{/if}}</span>{{/each}}
+  <span class="bxf-ps__fxdrop" data-fx-drop-hint></span>
+</div>
+{{/if}}
 <nav class="bxf-tabs bxf-ps__tabs" data-bxf-tab-group="sheet" role="tablist">
   <button type="button" class="bxf-tab" role="tab" data-bxf-tab="basic">{{tabLabel}}</button>
   {{#if (or proficiencies.show otherStats.show)}}<button type="button" class="bxf-tab" role="tab" data-bxf-tab="stats">{{localize "BUXA.Sheet.Stats"}}</button>{{/if}}

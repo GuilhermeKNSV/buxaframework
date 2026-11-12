@@ -1,7 +1,16 @@
 # Needs from owner (living checklist)
 
 ## Open — M5 equipment (restart Foundry once: version 2.0.0-m5a; then F5)
-- [ ] M5-6 boards 12–14 (canvas): approve, and pick chips strip A (all effects under the header) or B (conditions only on Basic).
+- [ ] M5-6 in Foundry (F5 first):
+  - Effects list → open an effect: new **Nature** row (Helpful / Harmful).
+  - Item → Configure → **Effects**: "+ Attach effect", or drag a row from the Effects list onto the dashed box; set On use / While equipped and Self / Targeted tokens / Ask; Save.
+  - Use the item: Self lands on you; Targeted with no target says "Target a token first" and spends nothing; Ask opens the picker (closing it spends nothing). The chat card shows one line per target.
+  - Equip an item with a "While equipped" effect: a chip appears under the sheet header; take it off: the chip goes.
+  - Drag an effect from the Effects list onto a sheet (or a token on the map): it becomes a chip, not an inventory item. Hover a chip: what it does, Remove.
+  - As a player: a Harmful effect shows "Remove · GM only" unless Settings → "Players can remove harmful effects" is on.
+  - Two clients: a player uses an item with a Targeted effect on a GM-owned token while the GM is online (it goes through the GM).
+- [ ] M5-6 small call: the use chat card keeps its title "Aria Vel uses Flame Brand" with charges at the bottom (board 13 drew the item name as title and "uses it · 2 of 3 charges left" under it). Say if you want the board's header.
+- [ ] M5-6: new client setting "Effects strip on the sheet" (on by default) hides the chips for that user.
 - [ ] M5-6 rule to confirm: a bonus on an attribute's **modifier** (items or effects) is added on top of the rebirth modifier cap. Say if it should be capped instead.
 - [ ] M5-6 engine test without UI (GM console, optional): `const fx = game.modules.get("buxaframework").api.effects; await fx.apply(actor, "<effect item uuid>"); fx.list(actor); await fx.remove(actor, fx.list(actor)[0].id)` — the effect shows in the actor's dnd5e Effects list; its "when applied" resource change happens once; modifiers show in the attribute breakdown.
 - [ ] M5-5 Effects: Items sidebar → **Effects** button (GM) or Settings → Buxa → Effects opens the list. New effect creates it in a "Buxa Effects" folder and opens the editor. Change kind, turns, stacking, switch triggers on and add resource changes / dice rolls, add modifiers; the summary on the right follows as you type. Save / Discard / Delete. Effects are not applied to characters yet (M5-6) and turns don't tick until combat (M10).

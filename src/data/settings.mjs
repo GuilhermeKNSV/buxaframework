@@ -81,6 +81,15 @@ export const SETTING_DEFINITIONS = {
     default: defaultItemDisplay,
     normalize: normalizeItemDisplay
   },
+  // Rule 10 (M5-6): the strip of effect chips under the sheet header can be switched off per user.
+  effectsStrip: {
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true,
+    name: "BUXA.Settings.EffectsStrip.Name",
+    hint: "BUXA.Settings.EffectsStrip.Hint"
+  },
   gmTags: {
     scope: "client",
     config: true,

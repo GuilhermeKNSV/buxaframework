@@ -4,6 +4,8 @@ import { pickImage } from "../base/image-pick.mjs";
 import { buildEquipConfigView } from "./equip-config-context.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { wireEquipConfig } from "./equip-config.mjs";
+import { buildAttachView } from "./attach-config-context.mjs";
+import { wireAttachConfig } from "./attach-config.mjs";
 import { deepClone } from "../../core/deep.mjs";
 import { readVersioned } from "../../core/versioned.mjs";
 import { getPath, setPath, unsetPath, coerce, errorsByPath } from "../../core/forms.mjs";
@@ -28,7 +30,7 @@ const drafts = new Map();
  * typing updates the draft only (no re-render), switching groups is pure DOM, and nothing is written
  * until Save, which validates first and goes through the write gateway.
  */
-export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, itemDisplay = null, resourceChoices = null, getLayout = null, openArtEditor = null }) {
+export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, itemDisplay = null, resourceChoices = null, getLayout = null, openArtEditor = null, effects = null }) {
   const { HandlebarsApplicationMixin, ApplicationV2 } = api;
 
   return class BuxaItemConfig extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {
@@ -141,6 +143,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         previewHidden: this.previewHidden,
         // Configure → Equipment (M5-4).
         eqc: getLayout ? buildEquipConfigView({ draft: this.draft, layout: getLayout(), native: this.#native(), img: this.draftImg ?? this.item.img, localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }) : null,
+        // Configure → Effects (M5-6): not for an item that is itself an effect.
+        att: effects && this.draft.kind !== "effect" ? buildAttachView({ draft: this.draft, effects: effects.list(), localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }) : null,
         disc: buildDiscoveryView({ draft: this.draft, attributes: this.#attributes(), copy: this.#copyInfo(), isGM: env.game.user.isGM, localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }),
         ...prepareItemConfigView({
           defaults: itemDisplay?.(),
@@ -173,6 +177,12 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       wireShapeEditor(this.element, { scope: this.bxfScope, get: () => this.draft, set });
       wireEquipConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, native: () => this.#native(),
         openArtEditor: (equipArt, apply) => openArtEditor?.({ name: this.draftName, img: this.draftImg ?? this.item.img, color: rarityColorVar(this.draft.rarity ?? "common"), equipArt, apply, weaponLike: this.item.type === "weapon" || ["rod", "wand"].includes(this.#native().subtype) }) });
+      if (effects) wireAttachConfig(this.element, {
+        scope: this.bxfScope, get: () => this.draft, set, effects: () => effects.list(), newId: () => env.foundry.utils.randomID(),
+        renderPicker: (view) => env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/effects/attach-picker.hbs`, view),
+        openList: () => effects.openList(), openEditor: (uuid) => effects.openEditor(uuid),
+        localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d), warn: (t) => notices.warn(t)
+      });
       wireLiveEdits(this.element, {
         scope: this.bxfScope, item: this.item, gateway, env, getDraft: () => this.draft,
         setDraftQuiet: (next) => { this.draft = next; if (this.dirty) this.#remember(); },

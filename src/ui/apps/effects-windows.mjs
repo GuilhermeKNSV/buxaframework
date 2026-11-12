@@ -1,6 +1,7 @@
 import { TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
+import { effectDrag, EFFECT_DRAG_TYPE } from "../base/effect-drag.mjs";
 import { deepClone } from "../../core/deep.mjs";
 import { getPath, setPath, coerce, errorsByPath } from "../../core/forms.mjs";
 import { newPayload } from "../../core/effects/template.mjs";
@@ -190,7 +191,10 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
         const row = e.target.closest?.("[data-fx-row]");
         if (!row) return;
         e.dataTransfer.setData("text/plain", JSON.stringify({ type: "Item", uuid: row.dataset.uuid }));
+        e.dataTransfer.setData(EFFECT_DRAG_TYPE, row.dataset.uuid);
+        effectDrag.name = row.querySelector("b")?.textContent ?? null;
       });
+      sc.listen(this.element, "dragend", () => { effectDrag.name = null; });
       watchItems(this, () => this.render({ parts: ["rows"] }));
     }
 

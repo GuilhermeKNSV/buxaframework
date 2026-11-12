@@ -1,0 +1,37 @@
+/* Effects on the sheet (M5-6) — approved design: design/m5/project/EffectChips.dc.html, option A */
+@layer bxf.features {
+  .bxf .bxf-ps__fx { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 46px; padding: 6px 18px; box-sizing: border-box; border-top: 1px solid var(--bxf-line); background: var(--bxf-surface-0); }
+  .bxf .bxf-ps__fx.is-empty:not(.is-drop) { display: none; }
+  .bxf .bxf-ps__fxcap { margin-right: 6px; color: var(--bxf-ink-muted); font: 600 11px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; }
+  .bxf .bxf-fxchip-wrap { position: relative; flex: none; display: flex; }
+  .bxf .window-content button.bxf-fxchip {
+    position: relative; flex: none; width: 34px; height: 34px; padding: 0; box-sizing: border-box; overflow: hidden; cursor: default;
+    border: 1px solid var(--c); border-radius: var(--bxf-radius-0);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 30%, var(--bxf-surface-0)), var(--bxf-surface-0));
+  }
+  .bxf .bxf-fxchip img { display: block; width: 100%; height: 100%; object-fit: contain; border: none; }
+  .bxf .window-content button.bxf-fxchip:hover, .bxf .window-content button.bxf-fxchip:focus-visible { outline: 2px solid var(--bxf-accent); outline-offset: 1px; box-shadow: none; }
+  .bxf .bxf-fxchip__st { position: absolute; right: -4px; top: -5px; z-index: 1; pointer-events: none; min-width: 16px; height: 14px; padding: 0 2px; display: flex; align-items: center; justify-content: center; background: var(--bxf-accent); color: var(--bxf-accent-ink); font: 700 11px/1 var(--bxf-font-display); }
+  .bxf .bxf-fxchip__tm { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: color-mix(in srgb, var(--bxf-surface-0) 92%, transparent); color: var(--bxf-ink); font: 700 10px/12px var(--bxf-font-display); letter-spacing: 0.04em; text-align: center; }
+  /* Harmful: a red corner. */
+  .bxf .bxf-fxchip.is-harmful::before { content: ""; position: absolute; left: 0; top: 0; border: 5px solid transparent; border-left-color: var(--bxf-invalid); border-top-color: var(--bxf-invalid); }
+  /* An effect dragged over the sheet: the strip says what the drop does. */
+  .bxf .bxf-ps__fxdrop { display: none; color: var(--bxf-valid); font: 600 13px var(--bxf-font-sans); }
+  .bxf .bxf-ps__fx.is-drop { outline: 2px dashed var(--bxf-valid); outline-offset: -3px; background: color-mix(in srgb, var(--bxf-valid) 7%, var(--bxf-surface-0)); }
+  .bxf .bxf-ps__fx.is-drop > :not(.bxf-ps__fxdrop) { display: none; }
+  .bxf .bxf-ps__fx.is-drop .bxf-ps__fxdrop { display: block; }
+
+  /* Hover card (uses the item tooltip's placement). */
+  .bxf.bxf-itip:has(> .bxf-fxtip) { padding: 0; border: none; background: none; box-shadow: none; }
+  .bxf.bxf-itip .bxf-fxtip { display: flex; flex-direction: column; gap: 6px; width: 270px; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--c); background: var(--bxf-surface-0); box-shadow: var(--bxf-shadow-window); }
+  .bxf .bxf-fxtip h5 { margin: 0; overflow-wrap: anywhere; border: none; color: var(--c); font: 700 16px var(--bxf-font-display); letter-spacing: 0.08em; text-transform: uppercase; }
+  .bxf .bxf-fxtip__sub { color: var(--bxf-ink-muted); font: 400 12px var(--bxf-font-sans); }
+  .bxf .bxf-fxtip .bxf-fx__say { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+  .bxf .bxf-fxtip .bxf-fx__say li:first-child { margin-left: 0; }
+  .bxf .bxf-fxtip__desc { margin: 0; color: var(--bxf-text-flavor); font: italic 400 12.5px/1.4 var(--bxf-font-sans); white-space: pre-line; }
+  .bxf .bxf-fxtip__foot { display: flex; justify-content: flex-end; min-height: 24px; align-items: center; }
+  /* The card sits on the page, outside any window: Foundry's own button look is reset here. */
+  .bxf.bxf-itip .bxf-fxtip button.bxf-btn { width: auto; height: 26px; min-height: 0; margin: 0; padding: 0 10px; border-radius: var(--bxf-radius-0); box-shadow: none; line-height: 1; transition: none; }
+  .bxf.bxf-itip .bxf-fxtip button.bxf-btn:disabled { opacity: 0.5; cursor: default; }
+  .bxf .bxf-fxtip__no { color: var(--bxf-ink-faint); font: 600 12px var(--bxf-font-sans); }
+}

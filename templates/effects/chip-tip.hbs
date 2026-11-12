@@ -1,0 +1,13 @@
+<div class="bxf-fxtip" style="--c: {{color}}">
+  <h5>{{title}}</h5>
+  <span class="bxf-fxtip__sub">{{sub}}</span>
+  {{#if lines.length}}<ul class="bxf-fx__say">{{#each lines}}<li>{{#each parts}}<span{{#if tone}} class="is-{{tone}}"{{/if}}>{{text}}</span>{{/each}}</li>{{/each}}</ul>{{/if}}
+  {{#if description}}<p class="bxf-fxtip__desc">{{description}}</p>{{/if}}
+  {{#if from}}<span class="bxf-fxtip__sub">{{from}}</span>{{/if}}
+  <div class="bxf-fxtip__foot">
+    {{#if removable}}
+    {{#if canRemove}}<button type="button" class="bxf-btn bxf-btn--quiet bxf-btn--danger" data-fx-remove="{{id}}" data-actor="{{actor}}">{{localize "BUXA.FxChip.Remove"}}</button>
+    {{else}}<span class="bxf-fxtip__no">{{cannotText}}</span>{{/if}}
+    {{else}}<span class="bxf-fxtip__no">{{cannotText}}</span>{{/if}}
+  </div>
+</div>

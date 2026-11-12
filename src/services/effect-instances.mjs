@@ -121,9 +121,9 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
       }
     ], { journal, logger });
     if (!tx.ok) return { ok: false, reason: "failed" };
-    const result = { ok: true, action: plan.action, id: tx.ctx.id, name: plan.instance.name, stacks: plan.instance.stacks, capped: plan.capped === true, lines };
+    const result = { ok: true, action: plan.action, id: tx.ctx.id, name: plan.instance.name, img: plan.instance.img, rarity: plan.instance.rarity, stacks: plan.instance.stacks, turns: plan.instance.remaining, capped: plan.capped === true, lines };
     if (plan.action === "replace") announce("effectRemoved", { actor, id: old.id, instance: old.instance, reason: "replaced" });
-    announce("effectApplied", { actor, id: result.id, instance: plan.instance, action: plan.action, lines });
+    announce("effectApplied", { actor, id: result.id, instance: plan.instance, action: plan.action, capped: result.capped, lines });
     changed(actor);
     return result;
   }
@@ -140,7 +140,10 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     }
     if (!o.item || !o.attachment) return { ok: false, reason: "not-allowed" };
     const res = await authority.request(APPLY_OPERATION, { actor: actor.uuid, item: o.item, attachment: o.attachment });
-    return res.ok ? res.result : { ok: false, reason: res.error === "rejected" ? (res.message || "not-allowed") : res.error };
+    if (!res.ok) return { ok: false, reason: res.error === "rejected" ? (res.message || "not-allowed") : res.error };
+    // The GM's client announced it there; this client only tells its own user.
+    announce("effectAppliedElsewhere", { actor, result: res.result });
+    return res.result;
   }
 
   /** GM side of apply-on-others: the sender must own the item and the item must carry that effect, on use. */

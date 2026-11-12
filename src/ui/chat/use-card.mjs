@@ -5,7 +5,20 @@
  */
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-export function useCardHtml({ actorName, itemName, rarity = "common", changes = [], charges = null, outcome = null, localize: L, format: F }) {
+/** One line per target of an attached effect (effects R30; design m5/UseEffects): the effect, who got it, what it really did. */
+function effectLine(r, L, F) {
+  const name = `${esc(r.name ?? "")}${r.stacks > 1 ? ` ×${r.stacks}` : ""}`;
+  if (!r.ok) return `<div class="bxf-usecard__fx is-failed"><span>${esc(F("BUXA.Use.FxFailed", { target: r.targetName || "?" }))}</span></div>`;
+  const amounts = (r.lines ?? []).map((l) => {
+    if (l.kind === "roll") return `<b>${esc(l.formula)} = ${esc(l.total)}</b>${l.label ? ` ${esc(l.label)}` : ""}`;
+    if (l.kind !== "resource") return "";
+    return `<b class="${l.delta >= 0 ? "is-up" : "is-down"}">${l.delta > 0 ? "+" : l.delta < 0 ? "−" : ""}${Math.abs(l.delta)} ${esc(l.name)}</b>${l.label ? ` ${esc(l.label)}` : ""}`;
+  }).filter(Boolean).join(" · ");
+  const turns = Number.isInteger(r.turns) ? ` <i>${esc(F("BUXA.Fx.Turns", { n: r.turns }))}</i>` : "";
+  return `<div class="bxf-usecard__fx" style="--e: var(--bxf-rarity-${esc(r.rarity ?? "common")}-name)"><span><b class="bxf-usecard__fxname">${name}</b> → ${esc(r.targetName ?? "")}${turns}</span><span>${amounts}</span></div>`;
+}
+
+export function useCardHtml({ actorName, itemName, rarity = "common", changes = [], charges = null, outcome = null, effects = [], localize: L, format: F }) {
   const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
   const lines = changes.map((c) => `<span class="bxf-usecard__chg ${c.delta >= 0 ? "is-up" : "is-down"}">${esc(c.label)} <b>${esc(signed(c.delta))}</b></span>`).join(" · ");
   const parts = [];
@@ -14,6 +27,7 @@ export function useCardHtml({ actorName, itemName, rarity = "common", changes = 
   return `<div class="bxf bxf-usecard" style="--c: var(--bxf-rarity-${esc(rarity)})">
   <div class="bxf-usecard__title">${esc(F("BUXA.Use.Title", { actor: actorName, item: itemName }))}</div>
   ${lines ? `<div class="bxf-usecard__lines">${lines}</div>` : ""}
+  ${effects.map((r) => effectLine(r, L, F)).join("")}
   ${parts.length ? `<div class="bxf-usecard__meta">${parts.join(" · ")}</div>` : ""}
 </div>`;
 }

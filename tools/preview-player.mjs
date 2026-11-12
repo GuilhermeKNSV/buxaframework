@@ -9,6 +9,8 @@ import { defaultProgressionConfig, newProficiency, newResource } from "../src/co
 import { emptyLedger, addSpend, addClaim } from "../src/core/progression/ledger.mjs";
 import { ITEM_RULES_VERSION, defaultItemRules } from "../src/core/items/rules.mjs";
 import { buildActorSheetContext } from "../src/ui/sheets/actor-sheet-context.mjs";
+import { buildStripView } from "../src/ui/sheets/effects-strip-context.mjs";
+import { appliedEffects } from "./effect-fixtures.mjs";
 import { foundryHead, foundryWindow, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -49,6 +51,8 @@ const context = buildActorSheetContext({
   actor: { name: actor.name, img: actor.img, fields: { race: "Half-elf", class: "Ranger", bg: "Outlander", faction: "Grey Wardens" }, tracked: { hp: true, st: true }, damageReduction: 3 },
   ui: { open: ["dex"] }, isGM: true, isOwner: true, localize, format
 });
+// Effects strip under the header (M5-6, board 14 A).
+context.fx = buildStripView(appliedEffects, { canDrop: true, localize, format });
 const tpl = (n) => Handlebars.compile(readFileSync(`${root}templates/actor/${n}.hbs`, "utf8"))(context);
 const body = tpl("header") + tpl("basic") + tpl("stats");
 const tabs = readFileSync(`${root}src/ui/base/tab-state.mjs`, "utf8").replace(/export /g, "");
@@ -71,6 +75,19 @@ for (const [label, width, height] of [["", 860, 760], ["-narrow", 640, 720]]) {
     const problems = await lintLayout(page, ".window-content");
     failures += problems.length;
     console.log(`${tab}${label || " (default)"}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);
+    for (const p of problems) console.log(`   - ${p}`);
+  }
+  // Effects strip states (M5-6): many effects wrap to more rows; an effect dragged over the sheet shows the drop hint.
+  await page.evaluate(() => window.selectTab("basic"));
+  for (const [state, run] of [
+    ["fx-many", () => { const s = document.querySelector("[data-fx-strip]"); const chips = [...s.querySelectorAll(".bxf-fxchip-wrap")]; for (let i = 0; i < 2; i++) for (const c of chips) s.insertBefore(c.cloneNode(true), s.lastElementChild); }],
+    ["fx-drop", () => { const s = document.querySelector("[data-fx-strip]"); s.querySelector("[data-fx-drop-hint]").textContent = "Drop to add Rested as a condition"; s.classList.add("is-drop"); }]
+  ]) {
+    await page.evaluate(run);
+    await page.screenshot({ path: `${root}design/previews/player-${state}${label}.png`, clip: { x: 0, y: 0, width: width + 40, height: 330 } });
+    const problems = await lintLayout(page, ".window-content");
+    failures += problems.length;
+    console.log(`${state}${label || " (default)"}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);
     for (const p of problems) console.log(`   - ${p}`);
   }
   await page.close();

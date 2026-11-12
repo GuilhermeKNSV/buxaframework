@@ -1,5 +1,5 @@
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
-import { EFFECT_MODES, TRIGGERS, STACK_RULES, describeEffect } from "../../core/effects/template.mjs";
+import { EFFECT_MODES, TRIGGERS, STACK_RULES, NATURES, describeEffect } from "../../core/effects/template.mjs";
 
 /**
  * Effects window views (M5-5; design m5/EffectWindow, board 11). Pure.
@@ -69,6 +69,8 @@ export function buildEffectEditorView(d, errors, o) {
     turnRule: seg("effect.turnRule", ["own", "every"], e.turnRule, (v) => L(`BUXA.Fx.TurnRule.${v}`)),
     stackRules: seg("effect.stack.rule", STACK_RULES, e.stack.rule, (v) => L(`BUXA.Fx.Stack.${v}`)),
     stacking: e.stack.rule === "stack", max: e.stack.max,
+    natures: seg("effect.nature", NATURES, e.nature ?? "helpful", (v) => L(`BUXA.Fx.NatureIs.${v}`)),
+    natureHint: L(`BUXA.Fx.NatureHint.${e.nature ?? "helpful"}`),
     tickLabel: e.tickLabel,
     triggers,
     modifiers: e.modifiers.map((m, i) => ({ i, targets: attrs(`${m.target.key}:${m.target.field}`), modes: seg(`effect.modifiers.${i}.mode`, ["flat", "percent"], m.mode, (v) => L(`BUXA.Fx.Amt.${v}`)), value: m.value, err: err(`effect.modifiers.${i}.value`) || err(`effect.modifiers.${i}.target`) })),

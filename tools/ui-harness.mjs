@@ -49,7 +49,9 @@ export async function lintLayout(page, rootSelector) {
       const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
       // collapsed: has visible content but almost no height or width
       const painted = s.backgroundImage !== "none" || (s.backgroundColor !== "rgba(0, 0, 0, 0)" && s.backgroundColor !== "transparent");
-      const tiny = (hasText || el.children.length) ? (r.height < 4 || r.width < 4) : painted && (r.height < 1 || r.width < 1);
+      // An inline run of text may be a single narrow character ("," between two phrases): only its height counts.
+      const inlineText = hasText && s.display === "inline";
+      const tiny = (hasText || el.children.length) ? (r.height < 4 || (!inlineText && r.width < 4)) : painted && (r.height < 1 || r.width < 1);
       if (tiny && s.position !== "absolute") {
         problems.push(`collapsed (${Math.round(r.width)}×${Math.round(r.height)}): ${name(el)}`);
       }

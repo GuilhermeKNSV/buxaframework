@@ -1,0 +1,13 @@
+<div class="bxf-att__picker">
+  <input type="search" data-att-search placeholder="{{localize "BUXA.Fx.Search"}}" aria-label="{{localize "BUXA.Fx.Search"}}">
+  <div class="bxf-att__choices" data-att-list>
+    {{#each choices}}
+    <button type="button" class="bxf-att__choice" data-pop data-uuid="{{uuid}}" style="--c: {{color}}">
+      <span class="bxf-fxl__icon"><img src="{{img}}" alt=""></span>
+      <span class="bxf-fxl__name"><b>{{name}}</b><span>{{line}}</span></span>
+    </button>
+    {{else}}
+    <p class="bxf-fxl__empty">{{#if noEffects}}{{localize "BUXA.Att.NoEffects"}}{{else}}{{localize "BUXA.Att.NoneLeft"}}{{/if}}</p>
+    {{/each}}
+  </div>
+</div>

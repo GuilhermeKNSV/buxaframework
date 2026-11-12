@@ -155,10 +155,11 @@ function createNotices() {
    * Corner toast (owner 2026-11-09: equip feedback in a corner of the screen, not on the sheet): bottom-left of the
    * game view, right of the scene controls and above the players list; picture + text with the item's name in its
    * rarity colour. Newest at the bottom.
-   * o: { text, name?, color?, img? } — `text` holds "{name}" where the coloured name goes.
+   * o: { text, name?, color?, img?, warn? } — `text` holds "{name}" where the coloured name goes; `warn` marks a
+   * notice about something that did not happen (plain strong text, warning edge).
    */
   let corner = null;
-  function toast({ text, name = "", color = "", img = "" }) {
+  function toast({ text, name = "", color = "", img = "", warn = false, framed = false }) {
     if (!env) return fallback("info", text.replace("{name}", name));
     const d = doc();
     if (!corner?.isConnected) {
@@ -172,7 +173,8 @@ function createNotices() {
     corner.style.left = `${controls?.width ? controls.right + 16 : 16}px`;
     corner.style.bottom = `${players?.height ? Math.max(16, env.innerHeight - players.top + 12) : 96}px`;
     const el = d.createElement("div");
-    el.className = "bxf-toast";
+    el.className = `bxf-toast${warn ? " is-warn" : ""}${framed ? " is-framed" : ""}`;
+    if (warn) el.setAttribute("role", "alert");
     if (color) el.style.setProperty("--c", color);
     if (img) { const i = d.createElement("img"); i.src = img; i.alt = ""; el.append(i); }
     const t = d.createElement("span");

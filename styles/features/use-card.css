@@ -5,5 +5,13 @@
   .bxf .bxf-usecard__chg b { font-weight: 700; }
   .bxf .bxf-usecard__chg.is-up b { color: var(--bxf-valid); }
   .bxf .bxf-usecard__chg.is-down b { color: var(--bxf-penalty); }
+  /* Attached effects (M5-6; design m5/UseEffects): effect → target on the left, what it really did on the right. */
+  .bxf .bxf-usecard__fx { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; }
+  .bxf .bxf-usecard__fx > span:last-child { margin-left: auto; text-align: right; }
+  .bxf .bxf-usecard__fxname { color: var(--e); font-weight: 600; }
+  .bxf .bxf-usecard__fx i { font-style: normal; font-size: 12px; opacity: 0.8; }
+  .bxf .bxf-usecard__fx .is-up { color: var(--bxf-valid); }
+  .bxf .bxf-usecard__fx .is-down { color: var(--bxf-penalty); }
+  .bxf .bxf-usecard__fx.is-failed { opacity: 0.8; font-style: italic; }
   .bxf .bxf-usecard__meta { font-size: 12px; opacity: 0.8; }
 }

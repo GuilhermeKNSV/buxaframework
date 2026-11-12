@@ -14,7 +14,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Buxa player sheet (M3). Thin: every rule lives in the progression service / core; this class
  * turns clicks into service calls and renders. deps: { progression, uiState, env }.
  */
-export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, env }) {
+export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, env }) {
   const { HandlebarsApplicationMixin, DialogV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -62,7 +62,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
           localize: L,
           format: F
         }),
-        inv: invTab?.context(actor, this)
+        inv: invTab?.context(actor, this),
+        fx: fxStrip?.context(actor)
       };
     }
 
@@ -71,6 +72,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       this.bxfScope.listen(this.element, "change", (e) => this.#onChange(e));
       this.#wireDrag(this.element, this.bxfScope);
       invTab?.wire(this);
+      fxStrip?.wire(this);
     }
 
     async _onRender(context, options) {
@@ -285,6 +287,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
 
     /** Native drops (Items sidebar, compendiums, other sheets) go through the inventory (D1, R40, R51). */
     async _onDropItem(event, item) {
+      // Without an inventory an Effect still becomes a condition, never an item (effects R34).
+      if (!invTab && fxStrip?.isEffect(item)) return fxStrip.drop(this, item);
       return invTab ? invTab.dropNative(this, event, item) : super._onDropItem(event, item);
     }
 

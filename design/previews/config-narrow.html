@@ -43,6 +43,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l5 3 5-3 3 4-3 3v9H7v-9L4 8z"/></svg>Equipment
         <span class="bxf-badge">2</span>
       </button>
+      <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="effects">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 6-5 8 0 4 3 7 7 7z"/></svg>Effects
+        <span class="bxf-badge">3</span>
+      </button>
     </nav>
   </aside>
 
@@ -569,6 +573,58 @@
         </aside>
       </div>
     </section>
+
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="effects">
+  <header class="bxf-config__head"><div><h2 class="bxf-config__title">Effects</h2><p class="bxf-config__desc">Effects this item gives: when it is used, or for as long as it is equipped.</p></div></header>
+  <div class="bxf-att">
+    <div class="bxf-card2 bxf-att__card">
+      <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">Attached effects</div></div><span class="bxf-config__desc">3 of 12</span></div>
+      <div class="bxf-att__rows" data-att-list-rows>
+        <div class="bxf-att__row" data-att-row="a1" style="--c: var(--bxf-rarity-epic)">
+          <span class="bxf-att__grip" aria-hidden="true">⋮⋮</span>
+          <span class="bxf-att__icon"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg" alt=""></span>
+          <span class="bxf-att__name"><button type="button" class="bxf-att__link" data-att="edit" data-uuid="Item.a" title="Searing Mark">Searing Mark</button><span>Timed · 3 turns · stacks ×3</span></span>
+          <div class="bxf-att__opts">
+            <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-att="when" data-value="use" aria-pressed="true">On use</button><button type="button" class="bxf-seg__opt" data-att="when" data-value="equipped" aria-pressed="false">While equipped</button></div>
+            <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-att="target" data-value="self" aria-pressed="false">Self</button><button type="button" class="bxf-seg__opt is-on" data-att="target" data-value="targeted" aria-pressed="true">Targeted tokens</button><button type="button" class="bxf-seg__opt" data-att="target" data-value="ask" aria-pressed="false">Ask</button></div>
+          </div>
+          <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet bxf-att__x" data-att="remove" aria-label="Remove"><i class="fa-solid fa-xmark" inert></i></button>
+        </div>
+        <div class="bxf-att__row" data-att-row="a2" style="--c: var(--bxf-rarity-rare)">
+          <span class="bxf-att__grip" aria-hidden="true">⋮⋮</span>
+          <span class="bxf-att__icon"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/aura.svg" alt=""></span>
+          <span class="bxf-att__name"><button type="button" class="bxf-att__link" data-att="edit" data-uuid="Item.c" title="Keen Senses of the Watchful Owl of the Northern Reaches">Keen Senses of the Watchful Owl of the Northern Reaches</button><span>Passive · refresh</span></span>
+          <div class="bxf-att__opts">
+            <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-att="when" data-value="use" aria-pressed="false">On use</button><button type="button" class="bxf-seg__opt is-on" data-att="when" data-value="equipped" aria-pressed="true">While equipped</button></div>
+            <span class="bxf-att__wearer">The wearer</span>
+          </div>
+          <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet bxf-att__x" data-att="remove" aria-label="Remove"><i class="fa-solid fa-xmark" inert></i></button>
+        </div>
+        <div class="bxf-att__row is-missing" data-att-row="a3">
+          <span class="bxf-att__grip" aria-hidden="true">⋮⋮</span>
+          <span class="bxf-att__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a8 8 0 0 0-5 14v3h10v-3a8 8 0 0 0-5-14zM9 12h.01M15 12h.01M10 20v-2M14 20v-2"/></svg></span>
+          <span class="bxf-att__name"><b>This effect no longer exists</b><span>It is skipped when the item is used. Remove it or attach another.</span></span>
+          <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet bxf-att__x" data-att="remove" aria-label="Remove"><i class="fa-solid fa-xmark" inert></i></button>
+        </div>
+      </div>
+      <div class="bxf-att__drop" data-att-drop>
+        <button type="button" class="bxf-btn" data-att="add" >+ Attach effect</button>
+        <span class="bxf-att__hint">or drag an effect here from the Effects list</span>
+        <button type="button" class="bxf-btn bxf-btn--quiet" data-att="open">Open Effects list</button>
+      </div>
+    </div>
+    <aside class="bxf-att__say">
+      <span class="bxf-eqc__cap">What happens</span>
+      
+      <p class="bxf-att__when">When used:</p>
+      <ul><li><b style="color: var(--bxf-rarity-epic)">Searing Mark</b> on the tokens you have targeted</li></ul>
+      <p class="bxf-att__when">While equipped:</p>
+      <ul><li><b style="color: var(--bxf-rarity-rare)">Keen Senses of the Watchful Owl of the Northern Reaches</b> on the wearer</li></ul>
+      <p class="bxf-fx__later">Used with no token targeted: nothing is spent, a notice says “Target a token first”.</p>
+    </aside>
+  </div>
+</section>
+
 
     <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="shape">
       <header class="bxf-config__head"><div><h2 class="bxf-config__title">Shape &amp; stacking</h2><p class="bxf-config__desc">How much room the item takes in a Complex inventory, how its art sits in it, and whether copies stack.</p></div></header>

@@ -33,6 +33,9 @@ import { createEquipArtEditor } from "./ui/apps/equip-art-editor.mjs";
 import { createEffects } from "./services/effects.mjs";
 import { createEffectWindows } from "./ui/apps/effects-windows.mjs";
 import { createEffectRuntime } from "./services/effect-instances.mjs";
+import { createTargetPicker } from "./ui/apps/target-picker.mjs";
+import { createEffectDrops } from "./integrations/effect-drops.mjs";
+import { effectNotice } from "./ui/base/effect-notices.mjs";
 import { setImagePicker } from "./ui/base/image-pick.mjs";
 import { seedFromLegacySwitches } from "./core/items/display-defaults.mjs";
 import { createProgressionFx } from "./integrations/progression-fx.mjs";
@@ -48,6 +51,8 @@ let equipmentRef;
 let floatingRef;
 let equipArtEditorRef;
 let effectRuntime;
+let effectsRef;
+let effectWindowsRef;
 let lootCanvas;
 
 Hooks.once("init", () => {
@@ -84,6 +89,7 @@ Hooks.once("init", () => {
   setImagePicker((options) => ImageLibrary.pick(options));
   const ItemConfig = createItemConfigClass(foundry.applications, BuxaAppMixin, { gateway: runtime.gateway, env: globalThis, itemDisplay: () => runtime.registry.get("itemDisplay"),
     getLayout: () => runtime.registry.get("equipment"), openArtEditor: (o) => equipArtEditorRef?.open(o),
+    effects: { list: () => effectsRef?.list() ?? [], openList: () => effectWindowsRef?.openList(), openEditor: (uuid) => { const item = foundry.utils.fromUuidSync(uuid); if (item) effectWindowsRef?.openEditor(item); } },
     resourceChoices: () => (runtime.registry.get("progression").resources ?? []).map((r) => ({ id: r.id, label: r.label })) });
   const rollDice = async (formula) => new foundry.dice.Roll(formula).evaluate();
   // Resources for "when used" changes, recharge costs and effect payloads (progression resources, HP included).
@@ -111,7 +117,12 @@ Hooks.once("init", () => {
     getUser: () => game.user,
     hasActiveGM: () => Boolean(game.users.activeGM),
     playersRemoveHarmful: () => runtime.registry.get("playersRemoveHarmful") === true,
-    announce: (name, payload) => Hooks.callAll(`${MODULE_ID}.${name}`, payload)
+    pickTargets: createTargetPicker({ env: globalThis }),
+    // Public hooks (effects R39) and this client's corner notices (R30).
+    announce: (name, payload) => {
+      if (name !== "effectAppliedElsewhere") Hooks.callAll(`${MODULE_ID}.${name}`, payload);
+      effectNotice(name, payload, { localize: (k) => game.i18n.localize(k), format: (k, d) => game.i18n.format(k, d) });
+    }
   });
   effectRuntime.register();
   Hooks.on("deleteActiveEffect", (ae, options, userId) => { effectRuntime.onNativeDelete(ae, options, userId); });
@@ -127,7 +138,7 @@ Hooks.once("init", () => {
       const speaker = Message.getSpeaker({ actor: item.actor });
       const content = useCardHtml({
         actorName: item.actor?.name ?? "", itemName: item.name, rarity: item._source.flags?.buxaframework?.item?.rarity,
-        changes: card.changes, charges: card.charges, outcome: card.outcome,
+        changes: card.changes, charges: card.charges, outcome: card.outcome, effects: card.effects ?? [],
         localize: (k) => game.i18n.localize(k), format: (k, d) => game.i18n.format(k, d)
       });
       const messageMode = game.settings.get("core", "messageMode");
@@ -226,6 +237,7 @@ Hooks.once("init", () => {
     env: globalThis, loot, inventory, getRules: () => runtime.registry.get("lootRules"), logger: runtime.logger,
     beamStrength: (rarity) => beamOpacityOf(runtime.registry.get("itemDisplay").look, rarity),
     plainDefault: () => runtime.registry.get("itemDisplay").item?.plainIcon === true,
+    effectDrop: createEffectDrops({ env: globalThis, effects: effectRuntime, notify: notices.notify }).onCanvasDrop,
     notify: notices.notify,
     pickupNotice: notices.pickup
   });
@@ -265,8 +277,10 @@ Hooks.once("init", () => {
       remove: (item) => item.delete()
     }
   });
+  effectsRef = effects;
   const effectWindows = createEffectWindows(foundry.applications, BuxaAppMixin, { env: globalThis, effects,
     resourceChoices: () => (runtime.registry.get("progression").resources ?? []).map((r) => ({ id: r.id, label: r.label })) });
+  effectWindowsRef = effectWindows;
   game.settings.registerMenu(MODULE_ID, "effects", {
     name: "BUXA.Fx.MenuName", label: "BUXA.Fx.MenuLabel", hint: "BUXA.Fx.MenuHint",
     icon: "fa-solid fa-wand-sparkles", type: effectWindows.EffectsMenu, restricted: true
@@ -295,6 +309,7 @@ Hooks.once("init", () => {
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
     openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, equipment: equipmentRef, registry: runtime.registry, transfers, gateway: runtime.gateway, uiState,
     itemDisplay: () => runtime.registry.get("itemDisplay"),
+    effects: effectRuntime, playersRemoveHarmful: () => runtime.registry.get("playersRemoveHarmful") === true,
     resourceChoices: () => (runtime.registry.get("progression").resources ?? []).map((r) => ({ id: r.id, label: r.label })),
     outside: {
       scene: (sheet, drop) => lootCanvas.dropFromSheet(sheet, drop),
@@ -327,7 +342,7 @@ Hooks.once("init", () => {
   });
   floatingRef = sheets.floating;
   // The inventory grid is shared by the sheet and the pop-out window (partial "bxf-inv-grid").
-  foundry.applications.handlebars.loadTemplates({ "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs` });
+  foundry.applications.handlebars.loadTemplates({ "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs`, "bxf-attach-panel": `modules/${MODULE_ID}/templates/effects/attach-panel.hbs` });
   const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);
   // Items R86: Foundry's and dnd5e's own item windows get a "Configure (Buxa)" header button for the GM.
   // Hook name per class in the chain (client/applications/api/application.mjs #callHooks): getHeaderControls<Class>(app, controls).

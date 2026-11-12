@@ -14,7 +14,7 @@ import { createDropRange } from "./loot-range.mjs";
  *
  * deps: { env, loot, inventory, getRules, logger, notify(kind, text), pickupNotice({ actor, token, name, quantity, rarity }) }
  */
-export function createLootCanvas({ env, loot, inventory, getRules, logger, notify, pickupNotice, beamStrength = () => 1, plainDefault = () => false }) {
+export function createLootCanvas({ env, loot, inventory, getRules, logger, notify, pickupNotice, beamStrength = () => 1, plainDefault = () => false, effectDrop = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const reduced = () => env.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
@@ -279,6 +279,8 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     });
     // Items from the sidebar dropped on the map: a copy is placed (D1). Returning false stops Foundry's own handling.
     H.on("dropCanvasData", (_canvas, data) => {
+      // An Effect is never ground loot: on a token it becomes a condition (effects R34).
+      if (effectDrop?.(data)) return false;
       if (data.type !== "Item" || !data.uuid || data.uuid.includes(".Item.") && data.uuid.startsWith("Actor.")) return true;
       loot.place({ sceneId: env.canvas.scene.id, itemUuid: data.uuid, point: { x: data.x, y: data.y } }).then((r) => {
         if (!r.ok) notify("warn", L(`BUXA.Loot.Why.${r.reason}`));

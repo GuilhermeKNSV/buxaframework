@@ -25,6 +25,11 @@
       {{#if stacking}}<span class="bxf-fx__note">{{localize "BUXA.Fx.Max"}}</span><input type="text" class="bxf-num{{#if err.max}} is-invalid{{/if}}" data-path="effect.stack.max" data-type="int" value="{{max}}" inputmode="numeric" aria-label="{{localize "BUXA.Fx.Max"}}">{{/if}}
       {{#if err.max}}<span class="bxf-field-error">{{err.max}}</span>{{/if}}
     </div>
+    <span class="bxf-fx__cap">{{localize "BUXA.Fx.Nature"}}</span>
+    <div class="bxf-fx__line">
+      <div class="bxf-seg bxf-seg--sm">{{#each natures}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>
+      <span class="bxf-fx__note">{{natureHint}}</span>
+    </div>
     <span class="bxf-fx__cap">{{localize "BUXA.Fx.TickLabel"}}</span>
     <input type="text" data-path="effect.tickLabel" value="{{tickLabel}}" maxlength="80" placeholder="{{localize "BUXA.Fx.TickPlaceholder"}}" class="{{#if err.tickLabel}}is-invalid{{/if}}" aria-label="{{localize "BUXA.Fx.TickLabel"}}">
   </div>

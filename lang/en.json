@@ -162,6 +162,10 @@
       "PlayersRemoveHarmful": {
         "Name": "Players can remove harmful effects",
         "Hint": "Off: only the GM removes effects marked harmful. Players can always remove helpful effects on their own characters."
+      },
+      "EffectsStrip": {
+        "Name": "Effects strip on the sheet",
+        "Hint": "Show a chip for every active effect under the header of Buxa character sheets, on this device."
       }
     },
     "SafeMode": {
@@ -254,7 +258,11 @@
         "roll-failed": "The roll failed; the charge was given back.",
         "full": "Already fully charged.",
         "unlimited": "This item has no charges.",
-        "cannot-afford": "Not enough to pay the recharge."
+        "cannot-afford": "Not enough to pay the recharge.",
+        "no-target": "Target a token first.",
+        "no-gm": "A GM must be online to affect others.",
+        "effect-failed": "The effect did not land.",
+        "limit": "That character cannot hold more effects."
       },
       "UsedOn": "{name} used",
       "RestoreN": "+{n}",
@@ -271,7 +279,13 @@
       },
       "WhenUsed": "When used",
       "RechargeFor": "Recharge ({cost})",
-      "ChangeImage": "Change the picture"
+      "ChangeImage": "Change the picture",
+      "WhyMore": {
+        "no-target": "Nothing was spent.",
+        "no-gm": "Nothing was spent.",
+        "effect-failed": "The charge was given back.",
+        "limit": ""
+      }
     },
     "Config": {
       "Title": "Configure · {name}",
@@ -830,7 +844,16 @@
       "HasProblems": "Fix the marked fields to save.",
       "Saved": "Saved {name}.",
       "DeleteTitle": "Delete effect",
-      "DeleteAsk": "Delete <b>{name}</b>? This cannot be undone."
+      "DeleteAsk": "Delete <b>{name}</b>? This cannot be undone.",
+      "Nature": "Nature",
+      "NatureIs": {
+        "helpful": "Helpful",
+        "harmful": "Harmful"
+      },
+      "NatureHint": {
+        "helpful": "Players can remove it from their own character.",
+        "harmful": "Only the GM removes it, unless the world setting lets players."
+      }
     },
     "Inv": {
       "Cells": "{used} / {total} cells",
@@ -1105,7 +1128,8 @@
         "destroy-one": "Used up",
         "transform": "It changes form"
       },
-      "Recharged": "{item} recharged (+{n})."
+      "Recharged": "{item} recharged (+{n}).",
+      "FxFailed": "Did not land on {target}"
     },
     "Charges": {
       "Restores": "Restores",
@@ -1411,6 +1435,83 @@
       "ResetAll": "Reset all",
       "Apply": "Apply",
       "Hint": "Drag the picture to move it, the corner to zoom, the dot to turn (Shift: 15° steps). The same numbers draw the sheet and the floating inventory."
+    },
+    "Att": {
+      "Group": "Effects",
+      "Desc": "Effects this item gives: when it is used, or for as long as it is equipped.",
+      "Attached": "Attached effects",
+      "Count": "{n} of {max}",
+      "When": {
+        "use": "On use",
+        "equipped": "While equipped"
+      },
+      "Target": {
+        "self": "Self",
+        "targeted": "Targeted tokens",
+        "ask": "Ask"
+      },
+      "Wearer": "The wearer",
+      "Who": {
+        "self": "on yourself",
+        "targeted": "on the tokens you have targeted",
+        "ask": "on the tokens you pick",
+        "wearer": "on the wearer"
+      },
+      "Missing": "This effect no longer exists",
+      "MissingHint": "It is skipped when the item is used. Remove it or attach another.",
+      "Add": "+ Attach effect",
+      "DropHint": "or drag an effect here from the Effects list",
+      "OpenList": "Open Effects list",
+      "WhatHappens": "What happens",
+      "Nothing": "Nothing yet: attach an effect.",
+      "SayUsed": "When used:",
+      "SayEquipped": "While equipped:",
+      "NoTargetNote": "Used with no token targeted: nothing is spent, a notice says “Target a token first”.",
+      "Full": "An item holds up to {max} effects.",
+      "Already": "That effect is already attached.",
+      "NotEffect": "Only effects can be attached here.",
+      "NoEffects": "No effects yet. Make one in the Effects list.",
+      "NoneLeft": "No other effect matches."
+    },
+    "Pick": {
+      "Title": "{item} · {effect}",
+      "Who": "Who gets",
+      "Hint": "Tokens on this scene; the ones you targeted are already ticked.",
+      "You": "you",
+      "Targeted": "targeted",
+      "Apply": "Apply",
+      "ApplyTo": "Apply to {n}"
+    },
+    "FxNote": {
+      "On": "{name} on {target}",
+      "Equipped": "{name} while {item} is equipped",
+      "Removed": "{name} removed",
+      "Capped": "{name} is already at {n} stacks. Its time restarts."
+    },
+    "FxChip": {
+      "Cap": "Effects",
+      "Turns": "{n} t",
+      "TurnsLeft": "{n} turns left",
+      "RarityEffect": "{rarity} effect",
+      "Harmful": "harmful",
+      "Condition": "Condition",
+      "From": "From {item}",
+      "FromEquipped": "While {item} is equipped",
+      "By": "applied by {user}",
+      "Remove": "Remove",
+      "GmOnly": "Remove · GM only",
+      "TakeOff": "Take the item off to end it",
+      "Drop": "Drop to add it as a condition",
+      "DropNamed": "Drop to add {name} as a condition",
+      "Why": {
+        "not-allowed": "You can't do that with this effect.",
+        "limit": "That character cannot hold more effects.",
+        "missing-effect": "That effect no longer exists.",
+        "missing": "That effect is already gone.",
+        "failed": "The effect could not be changed."
+      },
+      "DropOnToken": "Drop an effect on a token or a sheet to add it as a condition.",
+      "GmOnlyNote": "Only the GM can remove {name}. It is harmful."
     }
   }
 }

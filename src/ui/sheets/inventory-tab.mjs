@@ -1,5 +1,6 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
+import { explainUse } from "../base/use-why.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { footprint, cellsFree, normalizeShape } from "../../core/inventory/geometry.mjs";
 import { slotFree } from "../../core/inventory/board.mjs";
@@ -20,7 +21,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Inventory tab behaviour for the player sheet (spec inventory; design m4). Keeps actor-sheet.mjs small.
  * deps: { inventory, itemUse, env, outside: { scene?, directory?, sheet? } (each (sheet, drop) → Promise<boolean>) }
  */
-export function createInventoryTab({ inventory, equipment = null, itemUse, transfers, env, outside = {}, ghost = null, gateway = null, itemContextFor = null, plainDefault = () => false }) {
+export function createInventoryTab({ fxStrip = null, inventory, equipment = null, itemUse, transfers, env, outside = {}, ghost = null, gateway = null, itemContextFor = null, plainDefault = () => false }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const render = (path, data) => env.foundry.applications.handlebars.renderTemplate(`${T}/${path}.hbs`, data);
@@ -234,7 +235,7 @@ export function createInventoryTab({ inventory, equipment = null, itemUse, trans
         if (key === "equip" || key === "unequip") eqTab?.toggleEquip(sheet, id);
         if (key === "use" && rules) {
           const res = await itemUse.use(doc, rules);
-          if (res.ok) notices.info(F("BUXA.Inv.Done.Used", { item: doc.name })); else warnItem(res.reason);
+          if (res.ok) notices.info(F("BUXA.Inv.Done.Used", { item: doc.name })); else explainUse(res, L);
         }
         if (key === "recharge" && rules) {
           const res = await itemUse.recharge(doc, rules);
@@ -314,6 +315,8 @@ export function createInventoryTab({ inventory, equipment = null, itemUse, trans
   async function dropNative(sheet, event, item) {
     const actor = sheet.actor;
     const land = ghost?.claim() ?? (async () => {});
+    // An Effect becomes a condition, never an inventory item (effects R34); also in the pop-out window.
+    if (fxStrip?.isEffect(item)) { await fxStrip.drop(sheet, item); return land(null); }
     if (!actor.isOwner || item.parent?.uuid === actor.uuid) return land(null);
     const prefer = cellAt(sheet, event);
     const grid = sheet.element.querySelector("[data-bxf-grid]");

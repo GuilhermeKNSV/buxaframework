@@ -1,0 +1,14 @@
+<div class="bxf-pick__body">
+  <p class="bxf-pick__ask">{{localize "BUXA.Pick.Who"}} <b style="color: {{color}}">{{effect}}</b>? {{localize "BUXA.Pick.Hint"}}</p>
+  <div class="bxf-pick__rows">
+    {{#each rows}}
+    <label class="bxf-pick__row">
+      <input type="checkbox" data-pick value="{{uuid}}" {{#if checked}}checked{{/if}}>
+      <span class="bxf-pick__box" aria-hidden="true"></span>
+      <img class="bxf-pick__token" src="{{img}}" alt="">
+      <span class="bxf-pick__name"><span class="bxf-pick__text">{{name}}</span>{{#if tag}}<span class="bxf-pick__tag">{{tag}}</span>{{/if}}</span>
+      <span class="bxf-pick__dist">{{distance}}</span>
+    </label>
+    {{/each}}
+  </div>
+</div>
