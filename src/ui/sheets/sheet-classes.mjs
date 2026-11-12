@@ -5,6 +5,7 @@ import { createActorSheetClass } from "./actor-sheet.mjs";
 import { createFloatingInventory } from "./inventory-float.mjs";
 import { createInventoryTab } from "./inventory-tab.mjs";
 import { createEffectsStrip } from "./effects-strip.mjs";
+import { createEffectSheets, EFFECT_SHEET_TEMPLATE } from "../apps/effect-sheet.mjs";
 import { createNativeGhost } from "../base/native-ghost.mjs";
 import { normalizeShape, sizeOf } from "../../core/inventory/geometry.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
@@ -16,7 +17,9 @@ import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mj
  * Builds the sheet classes from Foundry's application namespace (passed in, so nothing
  * touches Foundry globals at import time). `env` supplies game/CONFIG access for context.
  */
-export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, playersRemoveHarmful = () => false } = {}) {
+export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false } = {}) {
+  // Set below, once the strip exists; the item sheet draws an Effect as an effect sheet (M5-7, board 16).
+  let effectSheets = null;
   /** What an item shows (item sheet, inventory tooltip): one place, so both always match (items R98). */
   function itemContextFor(item) {
     const { game, CONFIG } = env;
@@ -59,8 +62,23 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
     };
     static PARTS = { body: { template: `${TEMPLATE_ROOT}/item-sheet.hbs` } };
 
+    /** An item of kind Effect shows the effect sheet and is edited in the effect editor. */
+    get #fx() { return effectSheets?.isEffectItem(this.document) === true; }
+
     static #configure() {
+      if (this.#fx) return effectSheets.editItem(this.document);
       openItemConfig?.(this.document);
+    }
+
+    _configureRenderParts(options) {
+      const parts = super._configureRenderParts(options);
+      if (this.#fx) parts.body.template = EFFECT_SHEET_TEMPLATE;
+      return parts;
+    }
+
+    async _onRender(context, options) {
+      await super._onRender(context, options);
+      this.element.classList.toggle("bxf-fx-sheet", this.#fx);
     }
 
     /** Valid rules of this item, or null (damaged/legacy rules are never used). */
@@ -100,7 +118,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
         button.type = "button";
         button.className = "header-control bxf-configure-btn";
         button.dataset.action = "bxfConfigure";
-        button.textContent = env.game.i18n.localize("BUXA.Config.Configure");
+        button.textContent = env.game.i18n.localize(this.#fx ? "BUXA.FxSheet.Edit" : "BUXA.Config.Configure");
         const toggle = frame.querySelector("[data-action=toggleControls]");
         toggle ? toggle.before(button) : frame.querySelector(".window-header")?.append(button);
       }
@@ -110,14 +128,14 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
     _getHeaderControls() {
       const controls = super._getHeaderControls();
       if (env.game.user.isGM && openItemConfig) {
-        controls.unshift({ icon: "fa-solid fa-sliders", label: "BUXA.Config.Configure", action: "bxfConfigure" });
+        controls.unshift({ icon: "fa-solid fa-sliders", label: this.#fx ? "BUXA.FxSheet.Edit" : "BUXA.Config.Configure", action: "bxfConfigure" });
       }
       return controls;
     }
 
     async _prepareContext(options) {
       const context = await super._prepareContext(options);
-      return { ...context, ...itemContextFor(this.document) };
+      return this.#fx ? { ...context, fxs: effectSheets.viewForItem(this.document) } : { ...context, ...itemContextFor(this.document) };
     }
   }
 
@@ -134,7 +152,17 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   }) : null;
   ghost?.install();
   // Effects strip under the sheet header (M5-6); the inventory uses it to keep Effects out of the grid.
-  const fxStrip = effects ? createEffectsStrip({ env, effects, playersRemoveHarmful, enabled: () => env.game.settings.get(MODULE_ID, "effectsStrip") !== false, resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id }) : null;
+  const resourceLabel = (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id;
+  const fxSetting = (key) => env.game.settings.get(MODULE_ID, key);
+  const fxStrip = effects ? createEffectsStrip({
+    env, effects, playersRemoveHarmful, resourceLabel,
+    // Rule 10: each user chooses how effects show (board 15: Automatic / Cards / Strip / Both / Off; side; size).
+    settings: () => ({ show: fxSetting("effectsShow"), side: fxSetting("effectsCardsSide"), size: fxSetting("effectsCardsSize") }),
+    openSheet: (actor, id) => effectSheets?.open(actor, id)
+  }) : null;
+  effectSheets = effects ? createEffectSheets(applications, BuxaAppMixin, {
+    env, effects, resourceLabel, allowed: (actor, instance) => fxStrip.allowed(actor, instance), openEditor: (uuid) => effectsUi?.openEditor(uuid)
+  }) : null;
   const invTab = inventory ? createInventoryTab({ fxStrip, inventory, equipment, itemUse, transfers, env, outside, ghost, gateway, itemContextFor, plainDefault: () => itemDisplay?.()?.item?.plainIcon === true }) : null;
   // Pop-out inventory windows (owner 2026-11-09).
   const floating = registry ? createFloatingInventory(applications, BuxaAppMixin, { env, registry, invTab }) : null;

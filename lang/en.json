@@ -163,9 +163,28 @@
         "Name": "Players can remove harmful effects",
         "Hint": "Off: only the GM removes effects marked harmful. Players can always remove helpful effects on their own characters."
       },
-      "EffectsStrip": {
-        "Name": "Effects strip on the sheet",
-        "Hint": "Show a chip for every active effect under the header of Buxa character sheets, on this device."
+      "EffectsShow": {
+        "Name": "Show effects as",
+        "Hint": "How active effects show on Buxa character sheets, on this device. Automatic: cards beside the sheet when there is room, a strip under the sheet header when there is not.",
+        "auto": "Automatic",
+        "cards": "Cards beside the sheet",
+        "strip": "Strip under the header",
+        "both": "Both",
+        "off": "Off"
+      },
+      "EffectsCardsSide": {
+        "Name": "Effect cards: side",
+        "Hint": "Which side of the sheet the effect cards sit on. Automatic: the right, or the left when the right has no room.",
+        "auto": "Automatic",
+        "left": "Left",
+        "right": "Right"
+      },
+      "EffectsCardsSize": {
+        "Name": "Effect cards: size",
+        "Hint": "Full cards show the name and time left; compact cards show the picture only. Automatic: compact when there is little room.",
+        "auto": "Automatic",
+        "full": "Full",
+        "compact": "Compact"
       }
     },
     "SafeMode": {
@@ -1511,7 +1530,46 @@
         "failed": "The effect could not be changed."
       },
       "DropOnToken": "Drop an effect on a token or a sheet to add it as a condition.",
-      "GmOnlyNote": "Only the GM can remove {name}. It is harmful."
+      "GmOnlyNote": "Only the GM can remove {name}. It is harmful.",
+      "Unknown": "Unknown effect"
+    },
+    "FxCard": {
+      "Turns": "{n} turns remaining",
+      "Last": "Expires this turn",
+      "Equipped": "While equipped",
+      "Remove": "Remove {name}",
+      "LastShort": "Last turn"
+    },
+    "FxSheet": {
+      "Edit": "Edit effect",
+      "ActiveOn": "Active on {name}",
+      "Something": "Something is affecting this character.",
+      "Unknown": "You do not know what this effect does yet.",
+      "FromWorn": "From {item}. Take the item off to end it.",
+      "While": "While it lasts",
+      "Type": "Type",
+      "Duration": "Duration",
+      "OneTurn": "1 turn",
+      "Turns": "{n} turns",
+      "Counted": {
+        "own": "{turns}, counted at the {at} of its own turns",
+        "every": "{turns}, counted at the {at} of every turn"
+      },
+      "Again": {
+        "refresh": "Restarts its time",
+        "stack": "Adds a stack, up to {max}",
+        "replace": "Replaces the old one"
+      },
+      "Label": "Label",
+      "Does": "What it does",
+      "DoesNow": "What it does now",
+      "Empty": "This effect does nothing yet.",
+      "EmptyHint": "Use Edit effect to add triggers or modifiers.",
+      "Behaviour": "Behaviour",
+      "Description": "Description",
+      "UsedBy": "On these items · GM",
+      "UsedEquipped": "while equipped",
+      "UsedOnUse": "on use, {who}"
     }
   }
 }

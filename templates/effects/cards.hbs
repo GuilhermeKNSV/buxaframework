@@ -1,0 +1,10 @@
+{{!-- Effect cards beside the sheet (M5-7; design m5/EffectCards). Context: ui/sheets/effects-strip-context buildCardsView. --}}
+{{#each cards}}
+<div class="bxf-fxcard{{#if harmful}} is-harmful{{/if}}{{#if expiring}} is-expiring{{/if}}{{#if hidden}} is-unknown{{/if}}" role="button" tabindex="0" data-fx-card="{{id}}" data-sig="{{sig}}" style="--c: {{color}}" aria-label="{{label}}, {{time}}">
+  <span class="bxf-fxcard__art">{{#if img}}<img src="{{img}}" alt="">{{else}}<span class="bxf-fxcard__q" aria-hidden="true">?</span>{{/if}}</span>
+  {{#if stacks}}<span class="bxf-fxcard__st" aria-hidden="true">×{{stacks}}</span>{{/if}}
+  <span class="bxf-fxcard__text"><b>{{name}}</b><span class="bxf-fxcard__row"><span class="bxf-fxcard__time">{{time}}</span>{{#if tag}}<span class="bxf-fxcard__tag">{{tag}}</span>{{/if}}</span></span>
+  {{#if hasBar}}<span class="bxf-fxcard__bar" aria-hidden="true"><i style="width: {{bar}}%"></i></span>{{/if}}
+  {{#if canRemove}}<button type="button" class="bxf-fxcard__x" data-fx-card-remove aria-label="{{removeLabel}}"><i class="fa-solid fa-xmark" inert></i></button>{{/if}}
+</div>
+{{/each}}

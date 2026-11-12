@@ -43,6 +43,9 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       inventory: { template: `${T}/inventory.hbs`, scrollable: [".bxf-ps__panel"] }
     };
 
+    // The header (effects strip) redraws when the user changes how effects are shown.
+    static BXF_SUBSCRIPTIONS = [{ event: "setting.changed", parts: ["header"], filter: (_app, p) => String(p?.key).startsWith("effects") }];
+
     #last = null;
     get actor() { return this.document; }
     get #uiKey() { return `${env.game.world.id}:${env.game.user.id}:${this.actor.uuid}`; }
@@ -79,7 +82,13 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       await super._onRender(context, options);
       this.#pulse(context);
       invTab?.afterRender(this);
+      fxStrip?.afterRender(this);
     }
+
+    /** The effect cards beside the sheet follow it: moved, resized, minimised, brought to the front (M5-7). */
+    _onPosition(position) { super._onPosition(position); fxStrip?.place(this); }
+    minimize() { const done = super.minimize(); fxStrip?.place(this); return done; }
+    bringToFront() { super.bringToFront(); fxStrip?.place(this); }
 
     /** Changed numbers roll like an odometer and their tile flashes gold once (owner choice "roll + flash", R70). */
     #pulse(context) {

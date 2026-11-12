@@ -9,7 +9,8 @@ import { defaultProgressionConfig, newProficiency, newResource } from "../src/co
 import { emptyLedger, addSpend, addClaim } from "../src/core/progression/ledger.mjs";
 import { ITEM_RULES_VERSION, defaultItemRules } from "../src/core/items/rules.mjs";
 import { buildActorSheetContext } from "../src/ui/sheets/actor-sheet-context.mjs";
-import { buildStripView } from "../src/ui/sheets/effects-strip-context.mjs";
+import { buildStripView, buildCardsView } from "../src/ui/sheets/effects-strip-context.mjs";
+import { placeCards } from "../src/core/effects/display.mjs";
 import { appliedEffects } from "./effect-fixtures.mjs";
 import { foundryHead, foundryWindow, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
 
@@ -53,6 +54,8 @@ const context = buildActorSheetContext({
 });
 // Effects strip under the header (M5-6, board 14 A).
 context.fx = buildStripView(appliedEffects, { canDrop: true, localize, format });
+const cards = buildCardsView(appliedEffects, { isGM: false, localize, format, allowed: (i) => i.effect.nature !== "harmful" });
+const cardsHtml = Handlebars.compile(readFileSync(`${root}templates/effects/cards.hbs`, "utf8"))(cards);
 const tpl = (n) => Handlebars.compile(readFileSync(`${root}templates/actor/${n}.hbs`, "utf8"))(context);
 const body = tpl("header") + tpl("basic") + tpl("stats");
 const tabs = readFileSync(`${root}src/ui/base/tab-state.mjs`, "utf8").replace(/export /g, "");
@@ -88,6 +91,34 @@ for (const [label, width, height] of [["", 860, 760], ["-narrow", 640, 720]]) {
     const problems = await lintLayout(page, ".window-content");
     failures += problems.length;
     console.log(`${state}${label || " (default)"}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);
+    for (const p of problems) console.log(`   - ${p}`);
+  }
+  // Cards beside the sheet (M5-7, board 15 A): placed by the real rule; in "Automatic" the strip hides while they show.
+  for (const [state, extra] of [["fx-cards", 230], ["fx-cards-compact", 70], ["fx-cards-none", 10]]) {
+    await page.setViewportSize({ width: width + 40 + extra, height: height + 40 });
+    const rect = await page.evaluate(() => { const r = document.querySelector(".application"); const a = r.getBoundingClientRect(); const h = r.querySelector(".bxf-ps__head").getBoundingClientRect(); return { left: a.left, top: a.top, width: a.width, height: a.height, header: h.bottom - a.top, vw: window.innerWidth }; });
+    const place = placeCards({ sheet: rect, viewport: { width: rect.vw }, header: rect.header, count: cards.count });
+    await page.evaluate(({ p, html }) => {
+      document.querySelector(".bxf-fxcards")?.remove();
+      const r = document.querySelector(".application");
+      r.dataset.fxCards = p.show ? "on" : "off";
+      const strip = r.querySelector("[data-fx-strip]");
+      strip.classList.remove("is-drop");
+      strip.classList.add("is-auto");
+      if (!p.show) return;
+      const el = document.createElement("div");
+      el.className = "bxf bxf-fxcards";
+      el.dataset.side = p.side;
+      el.dataset.compact = String(p.compact);
+      Object.assign(el.style, { left: `${p.left}px`, top: `${p.top}px`, width: `${p.width}px`, maxHeight: `${p.height}px` });
+      el.style.setProperty("--cols", String(p.columns));
+      el.innerHTML = html;
+      document.body.append(el);
+    }, { p: place, html: cardsHtml });
+    await page.screenshot({ path: `${root}design/previews/player-${state}${label}.png`, clip: { x: 0, y: 0, width: width + 40 + extra, height: 520 } });
+    const problems = [...await lintLayout(page, ".window-content"), ...(place.show ? await lintLayout(page, ".bxf-fxcards") : [])];
+    failures += problems.length;
+    console.log(`${state}${label || " (default)"}: ${place.show ? `${place.side}, ${place.compact ? "compact" : "full"}` : "no cards, strip"} · ${problems.length ? problems.length + " problem(s)" : "ok"}`);
     for (const p of problems) console.log(`   - ${p}`);
   }
   await page.close();

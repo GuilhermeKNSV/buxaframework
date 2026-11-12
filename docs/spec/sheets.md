@@ -87,7 +87,7 @@ Out: inventory/equipment engines, progression math (progression.md), NPC drop ta
 - R51. Remembered sheet state is per browser (client), keyed by world, user and actor, capped at 750 actors (oldest dropped) (decision E7, accepted 2026-11-08).
 - R52. Player Settings closes after a successful save; on failure it stays open, names the problem and re-enables Save.
 - R53. A new actor gets its Buxa state when created (active GM). Renaming an actor renames its tokens. Deleting an actor removes its remembered UI state.
-- R54. The Buxa Effect Sheet is available as a second Item sheet choice.
+- R54. (Changed 2026-11-12, owner-approved board m5/EffectSheet.) An item of kind Effect always opens the Buxa effect sheet by itself; there is no second Item sheet choice to pick.
 
 ## Invariants (become tests)
 - I1. First HTML of a sheet already has the correct active page; re-render never changes it.

@@ -87,9 +87,10 @@ Hooks.once("init", () => {
   // Every Buxa picture choice goes through the Buxa Image Library (design m2d/ImageLibrary).
   const ImageLibrary = createImageLibraryClass(foundry.applications, BuxaAppMixin, { registry: runtime.registry, env: globalThis });
   setImagePicker((options) => ImageLibrary.pick(options));
+  const effectsUi = { list: () => effectsRef?.list() ?? [], openList: () => effectWindowsRef?.openList(), openEditor: (uuid) => { const item = foundry.utils.fromUuidSync(uuid); if (item) effectWindowsRef?.openEditor(item); } };
   const ItemConfig = createItemConfigClass(foundry.applications, BuxaAppMixin, { gateway: runtime.gateway, env: globalThis, itemDisplay: () => runtime.registry.get("itemDisplay"),
     getLayout: () => runtime.registry.get("equipment"), openArtEditor: (o) => equipArtEditorRef?.open(o),
-    effects: { list: () => effectsRef?.list() ?? [], openList: () => effectWindowsRef?.openList(), openEditor: (uuid) => { const item = foundry.utils.fromUuidSync(uuid); if (item) effectWindowsRef?.openEditor(item); } },
+    effects: effectsUi,
     resourceChoices: () => (runtime.registry.get("progression").resources ?? []).map((r) => ({ id: r.id, label: r.label })) });
   const rollDice = async (formula) => new foundry.dice.Roll(formula).evaluate();
   // Resources for "when used" changes, recharge costs and effect payloads (progression resources, HP included).
@@ -309,7 +310,7 @@ Hooks.once("init", () => {
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
     openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, equipment: equipmentRef, registry: runtime.registry, transfers, gateway: runtime.gateway, uiState,
     itemDisplay: () => runtime.registry.get("itemDisplay"),
-    effects: effectRuntime, playersRemoveHarmful: () => runtime.registry.get("playersRemoveHarmful") === true,
+    effects: effectRuntime, effectsUi, playersRemoveHarmful: () => runtime.registry.get("playersRemoveHarmful") === true,
     resourceChoices: () => (runtime.registry.get("progression").resources ?? []).map((r) => ({ id: r.id, label: r.label })),
     outside: {
       scene: (sheet, drop) => lootCanvas.dropFromSheet(sheet, drop),

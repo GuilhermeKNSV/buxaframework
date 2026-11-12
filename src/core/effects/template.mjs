@@ -93,35 +93,48 @@ export function effectOf(rules) {
   return rules?.kind === "effect" && isPlainObject(rules.effect) ? { ...defaultEffect(), ...deepClone(rules.effect) } : null;
 }
 
+const amountText = (a) => (a.mode === "percent" ? `${a.value}%` : String(a.value));
+function payloadParts(p, o) {
+  if (p.kind === "roll") return [{ text: o.F("BUXA.Fx.Say.roll", { formula: p.formula }), tone: "strong" }, ...(p.label ? [{ text: ` (“${p.label}”)` }] : [])];
+  const tone = p.op === "fill" ? "heal" : "dmg";
+  return [{ text: o.F(`BUXA.Fx.Say.${p.op}`, { amount: amountText(p.amount), resource: o.resource(p.resource) }), tone }, ...(p.label ? [{ text: ` (${p.label})` }] : [])];
+}
+function modifierParts(m, o) {
+  const v = m.mode === "percent" ? `${m.value > 0 ? "+" : ""}${m.value}%` : `${m.value > 0 ? "+" : ""}${m.value}`;
+  return [{ text: `${v} ${o.attribute(m.target.key)} ${o.field(m.target.field)}`, tone: m.value < 0 ? "debuff" : "buff" }];
+}
+
+/**
+ * What an effect does, piece by piece (effect sheet, board 16). Same wording as the summary below.
+ * → { triggers: [{ trigger, payloads: [parts] }], modifiers: [parts] }   parts = [{ text, tone? }]
+ */
+export function effectDoes(e, o) {
+  return {
+    triggers: TRIGGERS.filter((t) => e.triggers?.[t]?.on && e.triggers[t].payloads.length)
+      .map((t) => ({ trigger: t, payloads: e.triggers[t].payloads.map((p) => payloadParts(p, o)) })),
+    modifiers: (e.modifiers ?? []).map((m) => modifierParts(m, o))
+  };
+}
+
 /**
  * The live plain-language summary (board 8–11 right column). Pure; labels come from the caller.
- * Returns lines: [{ parts: [{ text, tone? }] }] with tone "dmg" | "heal" | "buff" | "strong".
+ * Returns lines: [{ parts: [{ text, tone? }] }] with tone "dmg" | "heal" | "buff" | "debuff" | "strong".
  * o: { L(key), F(key, data), resource(key) → label, attribute(key) → label, field(f) → label }
  */
 export function describeEffect(e, o) {
   const { L, F } = o;
   const lines = [];
-  const amount = (a) => (a.mode === "dice" ? String(a.value) : a.mode === "percent" ? `${a.value}%` : String(a.value));
-  const payloadParts = (p) => {
-    if (p.kind === "roll") return [{ text: F("BUXA.Fx.Say.roll", { formula: p.formula }), tone: "strong" }, ...(p.label ? [{ text: ` (“${p.label}”)` }] : [])];
-    const tone = p.op === "fill" ? "heal" : "dmg";
-    return [{ text: F(`BUXA.Fx.Say.${p.op}`, { amount: amount(p.amount), resource: o.resource(p.resource) }), tone }, ...(p.label ? [{ text: ` (${p.label})` }] : [])];
-  };
+  const does = effectDoes(e, o);
   if (e.mode === "timed") {
     lines.push({ parts: [{ text: F(e.turnRule === "own" ? "BUXA.Fx.Say.timedOwn" : "BUXA.Fx.Say.timedEvery", { n: e.turns }), tone: "strong" }] });
   } else lines.push({ parts: [{ text: L(`BUXA.Fx.Say.${e.mode}`), tone: "strong" }] });
-  for (const t of TRIGGERS) {
-    const tr = e.triggers?.[t];
-    if (!tr?.on || !tr.payloads.length) continue;
+  for (const { trigger: t, payloads } of does.triggers) {
     const parts = [{ text: `${L(`BUXA.Fx.Say.when.${t}`)}: ` }];
-    tr.payloads.forEach((p, i) => { if (i) parts.push({ text: ", " }); parts.push(...payloadParts(p)); });
+    payloads.forEach((p, i) => { if (i) parts.push({ text: ", " }); parts.push(...p); });
     if ((t === "start" || t === "end") && e.tickLabel) parts.push({ text: ` · ${e.tickLabel}` });
     lines.push({ parts });
   }
-  for (const m of e.modifiers ?? []) {
-    const v = m.mode === "percent" ? `${m.value > 0 ? "+" : ""}${m.value}%` : `${m.value > 0 ? "+" : ""}${m.value}`;
-    lines.push({ parts: [{ text: `${v} ${o.attribute(m.target.key)} ${o.field(m.target.field)}`, tone: "buff" }, { text: ` ${L("BUXA.Fx.Say.whileActive")}` }] });
-  }
+  for (const m of does.modifiers) lines.push({ parts: [...m, { text: ` ${L("BUXA.Fx.Say.whileActive")}` }] });
   const s = e.stack ?? {};
   lines.push({ parts: [{ text: `${L("BUXA.Fx.Say.again")}: ` }, { text: F(`BUXA.Fx.Say.stack.${s.rule}`, { max: s.max }), tone: "strong" }] });
   if (lines.length === 2 && !(e.modifiers ?? []).length) lines.splice(1, 0, { parts: [{ text: L("BUXA.Fx.Say.nothing") }] });

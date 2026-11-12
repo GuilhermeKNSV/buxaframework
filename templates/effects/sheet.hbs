@@ -1,0 +1,58 @@
+{{!-- The effect sheet (M5-7; design m5/EffectSheet). Context `fxs` (ui/apps/effect-sheet-context). Read-only. --}}
+{{!-- One root element always (ApplicationV2 part rule), also when the effect is gone. --}}
+<div class="bxf-fxs" style="--c: {{fxs.color}}">
+{{#with fxs}}
+  <header class="bxf-fxs__head">
+    <span class="bxf-fxs__art">{{#if img}}<img src="{{img}}" alt="">{{else}}<span aria-hidden="true">?</span>{{/if}}</span>
+    <div class="bxf-fxs__titles">
+      <h2 class="bxf-fxs__name">{{name}}</h2>
+      {{#if badges.length}}<div class="bxf-fxs__badges">{{#each badges}}<span class="bxf-fxs__badge{{#if harmful}} is-harmful{{/if}}{{#if gm}} is-gm{{/if}}">{{text}}</span>{{/each}}</div>{{/if}}
+    </div>
+  </header>
+  {{#if active}}
+  <section class="bxf-fxs__active{{#if active.expiring}} is-expiring{{/if}}">
+    <span class="bxf-fxs__cap">{{active.who}}</span>
+    <div class="bxf-fxs__big"><span>{{active.big}}</span>{{#if active.stacks}}<span class="bxf-fxs__stacks">×{{active.stacks}}</span>{{/if}}</div>
+    {{#if active.hasBar}}<span class="bxf-fxs__bar" aria-hidden="true"><i style="width: {{active.bar}}%"></i></span>{{/if}}
+    {{#if active.sub}}<span class="bxf-fxs__sub">{{active.sub}}</span>{{/if}}
+    {{#if active.remove}}
+    <div class="bxf-fxs__foot">
+      {{#if active.remove.can}}<button type="button" class="bxf-btn" data-action="bxfFxRemove">{{localize "BUXA.FxChip.Remove"}}</button>
+      {{else}}<span class="bxf-fxs__no">{{active.remove.no}}</span>{{/if}}
+    </div>
+    {{/if}}
+  </section>
+  {{/if}}
+  {{#if locked}}<p class="bxf-fxs__empty">{{locked}}</p>{{/if}}
+  {{#if blocks.length}}
+  <section class="bxf-fxs__sec">
+    <span class="bxf-fxs__cap">{{doesCap}}</span>
+    {{#each blocks}}
+    <div class="bxf-fxs__block">
+      <span class="bxf-fxs__when">{{label}}</span>
+      {{#each lines}}<span class="bxf-fxs__line">{{#each parts}}<span{{#if tone}} class="is-{{tone}}"{{/if}}>{{text}}</span>{{/each}}</span>{{/each}}
+    </div>
+    {{/each}}
+  </section>
+  {{/if}}
+  {{#if empty}}<p class="bxf-fxs__empty">{{localize "BUXA.FxSheet.Empty"}}{{#if emptyHint}}<span class="bxf-fxs__hint">{{localize "BUXA.FxSheet.EmptyHint"}}</span>{{/if}}</p>{{/if}}
+  {{#if behaviour.length}}
+  <section class="bxf-fxs__sec">
+    <span class="bxf-fxs__cap">{{localize "BUXA.FxSheet.Behaviour"}}</span>
+    <dl class="bxf-fxs__kv">{{#each behaviour}}<dt>{{label}}</dt><dd>{{value}}</dd>{{/each}}</dl>
+  </section>
+  {{/if}}
+  {{#if description}}
+  <section class="bxf-fxs__sec">
+    <span class="bxf-fxs__cap">{{localize "BUXA.FxSheet.Description"}}</span>
+    <p class="bxf-fxs__desc">{{description}}</p>
+  </section>
+  {{/if}}
+  {{#if usedBy}}
+  <section class="bxf-fxs__sec">
+    <span class="bxf-fxs__cap">{{localize "BUXA.FxSheet.UsedBy"}}</span>
+    <ul class="bxf-fxs__used">{{#each usedBy}}<li><b style="color: {{color}}">{{name}}</b> {{text}}</li>{{/each}}</ul>
+  </section>
+  {{/if}}
+{{/with}}
+</div>

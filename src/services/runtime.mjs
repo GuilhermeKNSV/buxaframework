@@ -26,7 +26,9 @@ export function createRuntime(env, { notifyError = null } = {}) {
     moduleId: MODULE_ID,
     definitions: SETTING_DEFINITIONS,
     localize: (key) => game.i18n.localize(key),
-    logger
+    logger,
+    // Open windows that show a setting redraw when it changes (event "setting.changed").
+    onChange: (key, value) => events.emit("setting.changed", { key, value })
   });
   const events = createEventBus({ logger });
   const lifecycle = createLifecycle({ env, logger });

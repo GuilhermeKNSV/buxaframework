@@ -7,7 +7,8 @@ import { chromium } from "playwright";
 import { buildEffectListView, buildEffectEditorView } from "../src/ui/apps/effects-context.mjs";
 import { buildAttachView } from "../src/ui/apps/attach-config-context.mjs";
 import { buildTargetRows } from "../src/ui/apps/target-picker.mjs";
-import { buildChipTip } from "../src/ui/sheets/effects-strip-context.mjs";
+import { buildChipTip, buildCardsView } from "../src/ui/sheets/effects-strip-context.mjs";
+import { buildEffectSheetView, effectUsedBy } from "../src/ui/apps/effect-sheet-context.mjs";
 import { useCardHtml } from "../src/ui/chat/use-card.mjs";
 import { effectRows, appliedEffects, searing, icon } from "./effect-fixtures.mjs";
 import { foundryHead, foundryWindow, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
@@ -52,10 +53,50 @@ const attachEmpty = `<div class="bxf" style="width:300px;height:120px"><div clas
 const attach = `<div class="bxf" style="width:300px;height:330px"><div class="window-content" style="position:relative;height:100%;padding:0;background:none"><div class="bxf-pop bxf-att__pick" style="left:0;top:0">${T("attach-picker")(buildAttachView({ draft: { attached: [{ id: "x", uuid: "Item.a", when: "use", target: "self" }] }, effects: rows, localize: L, format: F }))}</div></div></div>`;
 const pieces = `<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;padding:4px"><div style="display:flex;flex-direction:column;gap:16px">${attach}${attachEmpty}</div><div style="display:flex;flex-direction:column;gap:12px">${tips}</div><div style="display:flex;flex-direction:column;gap:16px"><div class="chat-message" style="width:300px;padding:8px;background:#1b1d24"><div class="message-content">${card}</div></div>${toasts}</div></div>`;
 
+// M5-7: the effect sheet (board 16) and the cards beside the sheet (board 15).
+const sheetOpts = (isGM, canEdit = isGM) => ({ ...tipOpts, isGM, canEdit });
+const fxSheet = (src, opts) => T("sheet")({ fxs: buildEffectSheetView(src, opts) });
+const fromInstance = (c, over = {}, active = {}) => {
+  const instance = { ...c.instance, ...over, effect: { ...c.instance.effect, ...(over.effect ?? {}) } };
+  return { name: instance.name, img: instance.img, rarity: instance.rarity, description: instance.description, effect: instance.effect, active: { id: c.id, instance, actorName: "Aria Vel", canRemove: false, ...active }, usedBy: null };
+};
+const usedBy = effectUsedBy("Item.a", [
+  { name: "Flame Brand", rules: { rarity: "epic", attached: [{ id: "1", uuid: "Item.a", when: "use", target: "targeted" }] } },
+  { name: "Ember Wand of the Seven Sleeping Cinders", rules: { rarity: "rare", attached: [{ id: "1", uuid: "Item.a", when: "use", target: "ask" }, { id: "2", uuid: "Item.a", when: "equipped", target: "self" }] } }
+], { localize: L, format: F });
+const sheetActive = fxSheet(fromInstance(appliedEffects[0]), sheetOpts(false));
+const sheetItem = fxSheet({ name: "Searing Mark", img: icon("svg/fire.svg"), rarity: "epic", description: "A brand of living flame that eats at the flesh.", effect: { ...searing, discovery: "locked" }, active: null, usedBy }, sheetOpts(true));
+const sheetWorn = fxSheet(fromInstance(appliedEffects[2], { effect: { modifiers: [{ target: { kind: "attribute", key: "dex", field: "value" }, mode: "flat", value: 2 }] } }), sheetOpts(false));
+const sheetLast = fxSheet(fromInstance(appliedEffects[1], { remaining: 1, effect: { triggers: { ...searing.triggers, apply: { on: false, payloads: [] }, start: { on: true, payloads: [{ kind: "resource", op: "fill", resource: "hp", amount: { mode: "dice", value: "2d4" }, label: "" }] }, end: { on: false, payloads: [] }, remove: { on: true, payloads: [{ kind: "resource", op: "fill", resource: "hp", amount: { mode: "flat", value: 5 }, label: "" }] } } } }, { canRemove: true }), sheetOpts(false));
+const sheetLocked = fxSheet(fromInstance(appliedEffects[0], { effect: { discovery: "locked" } }), sheetOpts(false));
+const sheetHidden = fxSheet(fromInstance(appliedEffects[0], { effect: { discovery: "hidden" } }), sheetOpts(false));
+const sheetEmpty = fxSheet({ name: "New effect", img: icon("svg/aura.svg"), rarity: "common", description: "", effect: effectRows[1].effect, active: null, usedBy: [] }, sheetOpts(true));
+
+const cardList = [
+  appliedEffects[0],
+  { id: "e2", instance: { ...appliedEffects[1].instance, remaining: 1 } },
+  appliedEffects[2], appliedEffects[3],
+  { id: "e5", instance: { ...appliedEffects[0].instance, name: "Hex of Ruin", stacks: 1, effect: { ...searing, mode: "permanent", discovery: "gmOnly" } } },
+  { id: "e6", instance: { ...appliedEffects[1].instance, effect: { ...appliedEffects[1].instance.effect, discovery: "hidden" } } }
+];
+const cardsHtml = (isGM, allowed) => T("cards")(buildCardsView(cardList, { isGM, localize: L, format: F, allowed }));
+const column = (label, attrs, html, width) => `<div style="display:flex;flex-direction:column;gap:8px"><b style="color:#c3cad8;font:600 12px sans-serif">${label}</b><div class="bxf bxf-fxcards" ${attrs} style="position:static;width:${width}px">${html}</div></div>`;
+const busy = cardsHtml(true, () => true).replace('class="bxf-fxcard is-harmful"', 'class="bxf-fxcard is-harmful is-busy"');
+const scrolling = column("Scrolling · removing", 'data-side="right" data-compact="false" data-scroll="true"', busy, 188).replace('style="position:static;width:188px"', 'style="position:static;width:188px;max-height:220px"').replace('<div style="display:flex;flex-direction:column;gap:8px">', '<div style="display:flex;flex-direction:column;gap:8px;padding:0 3px">');
+const cardsPage = `<div style="display:flex;gap:40px;align-items:flex-start;padding:8px">${scrolling}${column("GM · full", 'data-side="right" data-compact="false"', cardsHtml(true, () => true), 188)}${column("Player · full", 'data-side="right" data-compact="false"', cardsHtml(false, (i) => i.effect.nature !== "harmful"), 188)}${column("Compact", 'data-side="right" data-compact="true"', cardsHtml(true, () => true), 48)}${column("Compact · 2 columns", 'data-side="left" data-compact="true" style="--cols:2"', cardsHtml(true, () => true), 102).replace('style="--cols:2" style="', 'style="--cols:2;')}</div>`;
+
 mkdirSync(`${root}design/previews`, { recursive: true });
 const browser = await chromium.launch();
 let failures = 0;
 const shots = [
+  ["effects-sheet-active", "bxf bxf-fx-sheet", "Searing Mark", sheetActive, 380, 600],
+  ["effects-sheet-item", "bxf bxf-item-sheet bxf-fx-sheet", "Searing Mark", sheetItem, 380, 660],
+  ["effects-sheet-worn", "bxf bxf-fx-sheet", "Keen Senses", sheetWorn, 380, 600],
+  ["effects-sheet-last", "bxf bxf-fx-sheet", "Mending Light", sheetLast, 380, 600],
+  ["effects-sheet-locked", "bxf bxf-fx-sheet", "Searing Mark", sheetLocked, 380, 330],
+  ["effects-sheet-hidden", "bxf bxf-fx-sheet", "Unknown effect", sheetHidden, 380, 260],
+  ["effects-sheet-empty", "bxf bxf-item-sheet bxf-fx-sheet", "New effect", sheetEmpty, 380, 400],
+  ["effects-sheet-narrow", "bxf bxf-fx-sheet", "Searing Mark", sheetActive, 280, 700],
   ["effects-list", "bxf bxf-fx-list", L("BUXA.Fx.Window"), listBody, 420, 700],
   ["effects-list-empty", "bxf bxf-fx-list", L("BUXA.Fx.Window"), emptyBody, 420, 400],
   ["effects-editor", "bxf bxf-fx-editor", F("BUXA.Fx.EditorTitle", { name: d.name }), editor(ed), 980, 760],
@@ -85,6 +126,20 @@ for (const [name, classes, title, body, width, height] of shots) {
   const problems = await lintLayout(page, "body");
   failures += problems.length;
   console.log(`effects-pieces: ${problems.length ? problems.length + " problem(s)" : "ok"}`);
+  for (const p of problems) console.log(`   - ${p}`);
+  await page.close();
+}
+{
+  const file = `${root}design/previews/effects-cards.html`;
+  writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b}</style></head><body class="${BODY_CLASSES}">${cardsPage}</body></html>`);
+  const page = await browser.newPage({ viewport: { width: 1140, height: 520 } });
+  await page.goto(pathToFileURL(file).href);
+  await page.waitForTimeout(500);
+  await page.hover('[data-compact="false"]:not([data-scroll]) [data-fx-card]:nth-child(3)');
+  await page.screenshot({ path: `${root}design/previews/effects-cards.png` });
+  const problems = await lintLayout(page, "body");
+  failures += problems.length;
+  console.log(`effects-cards: ${problems.length ? problems.length + " problem(s)" : "ok"}`);
   for (const p of problems) console.log(`   - ${p}`);
   await page.close();
 }

@@ -4,23 +4,30 @@ import { wireItemTooltip } from "../base/item-tooltip.mjs";
 import { effectDrag, EFFECT_DRAG_TYPE } from "../base/effect-drag.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { canRemove } from "../../core/effects/instances.mjs";
-import { buildStripView, buildChipTip } from "./effects-strip-context.mjs";
+import { seenAs } from "../../core/effects/display.mjs";
+import { buildStripView, buildCardsView, buildChipTip } from "./effects-strip-context.mjs";
+import { createEffectCards } from "./effect-cards.mjs";
 
 /**
- * The effects strip of the Buxa actor sheet (M5-6; design m5/EffectChips, option A): a chip per active effect under
- * the header, a hover card with Remove, and "drop an Effect on the sheet to add it as a condition" (effects R34).
- * deps: { env, effects: { list, remove, dropCondition }, playersRemoveHarmful(), resourceLabel(id), enabled() }
+ * Effects on the Buxa actor sheet: the chips strip under the header (M5-6; design m5/EffectChips, option A), the
+ * cards beside the sheet (M5-7; design m5/EffectCards, owner pick A: cards when there is room, the strip when not),
+ * the hover card with Remove, and "drop an Effect on the sheet to add it as a condition" (effects R34).
+ * deps: { env, effects: { list, remove, dropCondition }, playersRemoveHarmful(), resourceLabel(id),
+ *         settings() → { show, side, size }, openSheet(actor, id) }
  */
-export function createEffectsStrip({ env, effects, playersRemoveHarmful, resourceLabel, enabled = () => true }) {
+export function createEffectsStrip({ env, effects, playersRemoveHarmful, resourceLabel, settings = () => ({ show: "strip", side: "auto", size: "auto" }), openSheet = () => {} }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const attribute = (key) => { const a = env.CONFIG.DND5E?.abilities?.[key]; return a ? L(a.label ?? key) : key; };
   const why = (reason) => notices.warn(L(`BUXA.FxChip.Why.${reason}`));
+  const isGM = () => env.game.user.isGM === true;
 
-  // Rule 10: each user may switch the strip off (client setting "Effects strip on the sheet").
-  const context = (actor) => (enabled() ? buildStripView(effects.list(actor), { canDrop: actor.isOwner === true, format: F }) : { show: false, empty: true, chips: [], canDrop: false });
+  const context = (actor) => buildStripView(effects.list(actor), { canDrop: actor.isOwner === true, format: F, localize: L, isGM: isGM(), mode: settings().show });
   const isEffect = (item) => readItemRules(item?._source?.flags?.[MODULE_ID]?.item)?.kind === "effect";
-  const allowed = (actor, instance) => canRemove({ isGM: env.game.user.isGM === true, isOwner: actor.isOwner === true, nature: instance.effect.nature, playersRemoveHarmful: playersRemoveHarmful() === true });
+  // What a player cannot read, a player cannot remove (a Locked or Hidden effect is the GM's to end).
+  const allowed = (actor, instance) => seenAs(instance.effect.discovery, isGM()) === "full"
+    && canRemove({ isGM: isGM(), isOwner: actor.isOwner === true, nature: instance.effect.nature, playersRemoveHarmful: playersRemoveHarmful() === true });
+  const found = (actor, id) => effects.list(actor).find((c) => c.id === id);
 
   async function drop(sheet, item) {
     const res = await effects.dropCondition(sheet.actor, item.uuid);
@@ -35,24 +42,41 @@ export function createEffectsStrip({ env, effects, playersRemoveHarmful, resourc
     return res.ok;
   }
 
+  /** Delete on a focused chip or card: removes it when allowed, says why when not. */
+  function keyRemove(sheet, id) {
+    const c = found(sheet.actor, id);
+    if (!c || c.instance.via === "equipped") return;
+    if (allowed(sheet.actor, c.instance)) remove(sheet, c.id);
+    else if (seenAs(c.instance.effect.discovery, isGM()) === "full") notices.toast({ text: F("BUXA.FxChip.GmOnlyNote", { name: "{name}" }), name: c.instance.name, color: "var(--bxf-invalid)", warn: true });
+  }
+
+  async function tip(actor, id) {
+    const c = found(actor, id);
+    if (!c) return null;
+    const view = buildChipTip(c.id, c.instance, {
+      localize: L, format: F, resource: resourceLabel, attribute, field: (f) => L(`BUXA.Fx.Field.${f}`),
+      userName: (uid) => env.game.users.get(uid)?.name ?? "", canRemove: allowed(actor, c.instance), isGM: isGM()
+    });
+    return env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/effects/chip-tip.hbs`, { ...view, actor: actor.uuid });
+  }
+
+  const cards = createEffectCards({
+    env, settings, tip, open: openSheet, remove, keyRemove,
+    view: (actor) => buildCardsView(effects.list(actor), { isGM: isGM(), localize: L, format: F, allowed: (instance) => allowed(actor, instance) })
+  });
+
   function wire(sheet) {
     const root = sheet.element;
     const sc = sheet.bxfScope;
     const doc = root.ownerDocument;
     const actor = () => sheet.actor;
-    const found = (id) => effects.list(actor()).find((c) => c.id === id);
+    cards.wire(sheet);
 
-    wireItemTooltip(root, {
-      scope: sc, selector: "[data-fx-chip]", delay: 250,
-      build: async (el) => {
-        const c = found(el.dataset.fxChip);
-        if (!c) return null;
-        const view = buildChipTip(c.id, c.instance, {
-          localize: L, format: F, resource: resourceLabel, attribute, field: (f) => L(`BUXA.Fx.Field.${f}`),
-          userName: (id) => env.game.users.get(id)?.name ?? "", canRemove: allowed(actor(), c.instance), isGM: env.game.user.isGM
-        });
-        return env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/effects/chip-tip.hbs`, { ...view, actor: actor().uuid });
-      }
+    wireItemTooltip(root, { scope: sc, selector: "[data-fx-chip]", delay: 250, build: (el) => tip(actor(), el.dataset.fxChip) });
+    // Clicking a chip opens the effect sheet (board 16).
+    sc.listen(root, "click", (e) => {
+      const chip = e.target.closest?.("[data-fx-chip]");
+      if (chip) openSheet(actor(), chip.dataset.fxChip);
     });
     // The hover card lives on the page, outside the window: its Remove button is caught here.
     sc.listen(doc, "click", (e) => {
@@ -63,11 +87,8 @@ export function createEffectsStrip({ env, effects, playersRemoveHarmful, resourc
     sc.listen(root, "keydown", (e) => {
       const chip = e.target.closest?.("[data-fx-chip]");
       if (!chip || (e.key !== "Delete" && e.key !== "Backspace")) return;
-      const c = found(chip.dataset.fxChip);
-      if (!c || c.instance.via === "equipped") return;
       e.preventDefault();
-      if (allowed(actor(), c.instance)) remove(sheet, c.id);
-      else notices.toast({ text: F("BUXA.FxChip.GmOnlyNote", { name: "{name}" }), name: c.instance.name, color: "var(--bxf-invalid)", warn: true });
+      keyRemove(sheet, chip.dataset.fxChip);
     });
 
     // An effect dragged from the Effects list announces itself, so the strip can say what a drop will do.
@@ -87,5 +108,5 @@ export function createEffectsStrip({ env, effects, playersRemoveHarmful, resourc
     sc.listen(doc, "dragend", clear);
   }
 
-  return { context, wire, isEffect, drop };
+  return { context, wire, isEffect, drop, afterRender: cards.refresh, place: cards.place, remove, allowed };
 }

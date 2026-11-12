@@ -8,7 +8,7 @@ import { readVersioned } from "../core/versioned.mjs";
  *   nothing written) and logs it. Reads never write.
  * - set(): skips no-op writes; stamps schemaVersion.
  */
-export function createSettingsRegistry({ settings, moduleId, definitions, localize = (k) => k, logger }) {
+export function createSettingsRegistry({ settings, moduleId, definitions, localize = (k) => k, logger, onChange = null }) {
   const problems = new Map();
 
   function register() {
@@ -21,7 +21,10 @@ export function createSettingsRegistry({ settings, moduleId, definitions, locali
         config: def.config ?? false,
         type: def.type,
         default: fallback,
-        requiresReload: def.requiresReload ?? false
+        requiresReload: def.requiresReload ?? false,
+        // A fixed list of answers shows as a dropdown in Foundry's settings.
+        ...(def.choices ? { choices: Object.fromEntries(Object.entries(def.choices).map(([k, label]) => [k, localize(label)])) } : {}),
+        onChange: (value) => onChange?.(key, value)
       });
     }
   }

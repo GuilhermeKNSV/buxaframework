@@ -81,14 +81,34 @@ export const SETTING_DEFINITIONS = {
     default: defaultItemDisplay,
     normalize: normalizeItemDisplay
   },
-  // Rule 10 (M5-6): the strip of effect chips under the sheet header can be switched off per user.
-  effectsStrip: {
+  // Rule 10 (M5-7, board 15, owner pick A): how active effects show on the Buxa character sheet, per user.
+  // auto = cards beside the sheet when there is room, the strip under the header only when there is not.
+  effectsShow: {
     scope: "client",
     config: true,
-    type: Boolean,
-    default: true,
-    name: "BUXA.Settings.EffectsStrip.Name",
-    hint: "BUXA.Settings.EffectsStrip.Hint"
+    type: String,
+    default: "auto",
+    choices: { auto: "BUXA.Settings.EffectsShow.auto", cards: "BUXA.Settings.EffectsShow.cards", strip: "BUXA.Settings.EffectsShow.strip", both: "BUXA.Settings.EffectsShow.both", off: "BUXA.Settings.EffectsShow.off" },
+    name: "BUXA.Settings.EffectsShow.Name",
+    hint: "BUXA.Settings.EffectsShow.Hint"
+  },
+  effectsCardsSide: {
+    scope: "client",
+    config: true,
+    type: String,
+    default: "auto",
+    choices: { auto: "BUXA.Settings.EffectsCardsSide.auto", left: "BUXA.Settings.EffectsCardsSide.left", right: "BUXA.Settings.EffectsCardsSide.right" },
+    name: "BUXA.Settings.EffectsCardsSide.Name",
+    hint: "BUXA.Settings.EffectsCardsSide.Hint"
+  },
+  effectsCardsSize: {
+    scope: "client",
+    config: true,
+    type: String,
+    default: "auto",
+    choices: { auto: "BUXA.Settings.EffectsCardsSize.auto", full: "BUXA.Settings.EffectsCardsSize.full", compact: "BUXA.Settings.EffectsCardsSize.compact" },
+    name: "BUXA.Settings.EffectsCardsSize.Name",
+    hint: "BUXA.Settings.EffectsCardsSize.Hint"
   },
   gmTags: {
     scope: "client",

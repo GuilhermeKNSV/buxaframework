@@ -64,6 +64,7 @@
   .bxf .bxf-fx__say .is-dmg { color: var(--bxf-penalty); font-weight: 600; }
   .bxf .bxf-fx__say .is-heal { color: var(--bxf-valid); font-weight: 600; }
   .bxf .bxf-fx__say .is-buff { color: var(--bxf-bonus); font-weight: 600; }
+  .bxf .bxf-fx__say .is-debuff { color: var(--bxf-penalty); font-weight: 600; }
   .bxf .bxf-fx__later { margin: 0; padding: 6px 10px; border: 1px dashed var(--bxf-line-strong); color: var(--bxf-ink-muted); font: 400 12px/1.4 var(--bxf-font-sans); }
 
   .bxf .bxf-fx__foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--bxf-line); background: var(--bxf-surface-0); }

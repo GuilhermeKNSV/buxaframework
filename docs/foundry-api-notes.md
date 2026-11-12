@@ -267,3 +267,11 @@ Status: VERIFIED (client/common source).
 - `actor.createEmbeddedDocuments("ActiveEffect", [{ name, img, description, origin, transfer:false, disabled:false, flags }])`; `name` is required and non-blank; `origin` is a DocumentUUIDField (null allowed); `start` is filled in `_preCreate` (client/documents/active-effect.mjs:979). Delete permission is OWNER. VERIFIED (common/documents/active-effect.mjs:44-83).
 - `game.user.targets` is a `UserTargets` set of Tokens (client/documents/user.mjs:45). VERIFIED.
 - `renderItemDirectory(app, element)` hook; header buttons live in `.header-actions` (templates/sidebar/directory/header.hbs). VERIFIED.
+
+### M5-7 (2026-11-12) windows that carry a companion element, settings with choices
+- `ApplicationV2#setPosition` calls `_onPosition(position)` after every change, including each pointer move of a header drag and of a resize (client/applications/api/application.mjs:1101, 2091). VERIFIED in source.
+- `ApplicationV2#minimize()` sets `minimized` true before its first await and does not call `setPosition`; `maximize()` ends with `setPosition` (application.mjs:1531, 1564). `get minimized()` = rendered and minimisation active (line 345). VERIFIED in source.
+- `ApplicationV2#bringToFront()` writes the new z-index to `element.style.zIndex` (application.mjs:1588). VERIFIED in source.
+- `HandlebarsApplicationMixin#_configureRenderParts(options)` runs on every render and returns a clone of `static PARTS`; the returned `template` is the one preloaded and rendered, so a subclass may swap a part's template per document (client/applications/api/handlebars-application.mjs:74, 88, 129). VERIFIED in source.
+- `game.settings.register(..., { choices, onChange })`: `choices` makes a select in the settings list (client/applications/settings/config.mjs:95, 123); `onChange(value, options)` runs on this client when the setting changes (client/helpers/client-settings.mjs:327). VERIFIED in source.
+- All of the above are checked in source only; behaviour in a running Foundry is UNVERIFIED until the owner check.
