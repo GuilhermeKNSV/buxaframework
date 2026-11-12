@@ -1,3 +1,4 @@
+import { createInventoryBags } from "./inventory-bags.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { explainUse } from "../base/use-why.mjs";
@@ -30,6 +31,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
 
   function context(actor, sheet = null) {
     const inv = buildInventoryContext(inventory.board(actor), { editable: actor.isOwner, localize: L, format: F, plainDefault: plainDefault() });
+    inv.bags = bagsUi.context(actor, sheet);
     if (!equipment) return inv;
     // Equipment panel on top of the Inventory tab (design m5/Sheet).
     const ctx = inventory.context(actor);
@@ -43,6 +45,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
 
   /** The same verdict the drop uses (R7): legal footprint, or swap in Simple mode. */
   function check(actor, id, target) {
+    if (target.bag) return bagsUi.check(actor, id, target);
     const board = inventory.board(actor);
     const item = inventory.itemsOf(actor).find((i) => i.id === id);
     if (!item) return { ok: false, reason: "missing" };
@@ -85,6 +88,8 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
   }
 
   const eqTab = equipment ? createEquipmentTab({ inventory, equipment, env, notices }) : null;
+  // Bags under the inventory (M6, board 24 A).
+  const bagsUi = createInventoryBags({ inventory, equipment, env, plainDefault });
   let floating = null;
 
 
@@ -132,6 +137,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     // A hidden horizontal overflow can still be scrolled by the browser (a tip near the edge, a focus): undo it.
     sheet.bxfScope.listen(sheet.element, "scroll", (e) => { if (e.target.classList?.contains("bxf-ps__panel") && e.target.scrollLeft) e.target.scrollLeft = 0; }, true);
     eqTab?.wire(sheet);
+    bagsUi.wire(sheet);
     if (floating && !sheet.element.classList.contains("bxf-inv-float")) {
       wirePopOut(sheet, { env, floating });
       sheet.bxfScope.listen(sheet.element, "click", (e) => { if (e.target.closest?.("nav [data-bxf-tab]")) requestAnimationFrame(() => fitHeight(sheet)); });
@@ -151,6 +157,8 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
       scope: sheet.bxfScope,
       canDrag: () => sheet.actor.isOwner,
       modelOf: (id) => {
+        const inBag = bagsUi.modelOf(sheet.actor, id);
+        if (inBag) return inBag;
         const it = inventory.board(sheet.actor).placed.find((p) => p.id === id) ?? inventory.itemsOf(sheet.actor).find((i) => i.id === id);
         return { shape: normalizeShape(it?.shape), rot: it?.rot ?? 0, x: it?.x, y: it?.y, slot: it?.slot, stackKey: it?.stackKey ?? null, art: it?.art ?? null };
       },
@@ -161,8 +169,9 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
       slotAt: eqTab ? (id, under) => eqTab.slotAt(sheet, id, under) : null,
       // Owner 2026-11-12: double-click opens the item's sheet (equipping is drag or the right-click menu).
       onDouble: (id) => sheet.actor.items.get(id)?.sheet?.render({ force: true }),
-      onDrop: async ({ id, target, mergeInto, material, slot, pos }) => {
+      onDrop: async ({ id, target, mergeInto, material, slot, pos, intoBag }) => {
         if (material) return rechargeWith(sheet.actor, id, mergeInto);
+        if (intoBag || target?.bag) return bagsUi.drop(sheet, { id, target, intoBag, mergeInto });
         if (slot) return eqTab.equipTo(sheet, id, slot, pos);
         // A worn item dropped on the grid is taken off there (equipment R6).
         if (eqTab && target && eqTab.worn(sheet.actor, id)) return eqTab.unequipTo(sheet, id, target);
@@ -219,6 +228,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     const equipEntry = eqTab?.menuEntry(actor, id, model) ?? null;
     const entries = [
       equipEntry,
+      bagsUi.menuEntry(sheet, id, model),
       usable ? { key: "use", label: L("BUXA.Inv.Menu.Use"), detail: acts.canUse ? L("BUXA.Inv.Menu.UseDetail") : (acts.why || L("BUXA.Inv.Menu.NotUsable")), disabled: !acts.canUse } : null,
       rules?.uses?.recharge?.button && actor.isOwner ? { key: "recharge", label: acts.rechargeLabel, detail: acts.showRecharge ? L("BUXA.Inv.Menu.RechargeDetail") : L("BUXA.Inv.Menu.AlreadyFull"), disabled: !acts.showRecharge } : null,
       model.quantity >= 2 && actor.isOwner ? { key: "split", label: L("BUXA.Inv.Menu.Split"), detail: F("BUXA.Inv.Menu.SplitDetail", { n: model.quantity }) } : null,
@@ -248,6 +258,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
           if (ok) notices.info(F("BUXA.Inv.Done.Dropped", { item: doc.name, actor: actor.name }));
         }
         if (key === "delete") remove(sheet, doc);
+        bagsUi.onMenu(sheet, key, id);
       }
     });
   }

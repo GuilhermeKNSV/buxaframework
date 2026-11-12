@@ -14,6 +14,7 @@ const localize = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
 const format = (key, data) => localize(key).replace(/\{(\w+)\}/g, (_, k) => data[k]);
 Handlebars.registerHelper("localize", localize);
 Handlebars.registerPartial("bxf-inv-grid", readFileSync(`${root}templates/actor/inventory-grid.hbs`, "utf8"));
+Handlebars.registerPartial("bxf-inv-bags", readFileSync(`${root}templates/actor/inventory-bags.hbs`, "utf8"));
 const icon = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/${p}`).href;
 
 const items = [
@@ -34,6 +35,19 @@ const views = {
   complex: buildInventoryContext(readBoard({ ...defaultInventoryConfig(), mode: "complex", columns: 10, rows: 5, weight: { enabled: true, capacity: 100 } }, items.map((i) => ({ ...i, weight: 2 })), { ...emptyPlacements(), cells }), { editable: true, localize, format }),
   simple: buildInventoryContext(readBoard({ ...defaultInventoryConfig(), slots: 30 }, items, { ...emptyPlacements(), slots }), { editable: true, localize, format })
 };
+// M6 (board 24 A): one worn bag with two compartments under the inventory, one with a hole and an item that no longer fits.
+import("../src/core/storage/storage.mjs").then(() => {});
+const { defaultCompartment, compartmentBoard } = await import("../src/core/storage/storage.mjs");
+const { buildBagsContext } = await import("../src/ui/sheets/bags-context.mjs");
+const vials = defaultCompartment("v", "Vials", 6, 1);
+const pocket = { ...defaultCompartment("p", "Bottom pocket", 3, 2), mode: "complex", mask: [[1, 0], [2, 0], [0, 1], [1, 1], [2, 1]] };
+const bagItems = [{ id: "b1", name: "Potion", img: icon("consumables/potions/bottle-round-corked-red.webp"), quantity: 2, rarity: "uncommon" }, { id: "b2", name: "Dagger", img: icon("weapons/swords/sword-guard-blue.webp"), quantity: 1, rarity: "epic", shape: [[0, 0], [0, 1]] }, { id: "b3", name: "Old map", img: icon("sundries/misc/key-brass.webp"), quantity: 1, rarity: "common" }];
+const bagPl = { b1: { bag: "belt", comp: "v", x: 0, y: 0, rot: 0 }, b2: { bag: "belt", comp: "p", x: 2, y: 0, rot: 0 }, b3: { bag: "belt", comp: "p", x: 0, y: 0, rot: 0 } };
+const belt = { id: "belt", name: "Alchemist's Belt of the Long Road", img: icon("equipment/waist/belt-buckle-gold.webp"), rarity: "uncommon", storage: true };
+const bagsView = buildBagsContext([{ bag: belt, boards: [compartmentBoard(vials, "simple", [bagItems[0]], bagPl), compartmentBoard(pocket, "complex", [bagItems[1], bagItems[2]], bagPl)] }],
+  { shown: () => true, folded: new Set(), bagParent: () => null, editable: true, localize, format });
+views.complex.bags = bagsView;
+views.simple.bags = bagsView;
 const tpl = Handlebars.compile(readFileSync(`${root}templates/actor/inventory.hbs`, "utf8"));
 const strip = (f) => readFileSync(`${root}${f}`, "utf8").replace(/^import .*$/gm, "").replace(/^export \{[^}]*\};?$/gm, "").replace(/^export /gm, "");
 const dragCode = strip("src/core/inventory/geometry.mjs") + "\nconst cellKey = (x, y) => `${x},${y}`;\n" + strip("src/ui/base/item-drag.mjs");

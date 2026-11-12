@@ -10,6 +10,7 @@ const PARTS = ["actor/header.hbs", "actor/basic.hbs", "actor/stats.hbs", "actor/
 const hb = Handlebars.create();
 for (const name of ["localize", "or", "and", "eq", "not"]) hb.registerHelper(name, () => "");
 hb.registerPartial("bxf-inv-grid", readFileSync(resolve("templates", "actor/inventory-grid.hbs"), "utf8"));
+hb.registerPartial("bxf-inv-bags", readFileSync(resolve("templates", "actor/inventory-bags.hbs"), "utf8"));
 
 describe("template parts", () => {
   it.each(PARTS)("%s renders a single root element", (name) => {

@@ -1810,6 +1810,29 @@
       "CreateEdit": "Create and edit",
       "NeedName": "Give it a name first.",
       "Failed": "It could not be created."
+    },
+    "Bag": {
+      "OneComp": "1 compartment",
+      "Comps": "{n} compartments",
+      "Unnamed": "Compartment",
+      "Mode": {
+        "simple": "simple",
+        "complex": "complex"
+      },
+      "DoesntFit": "Doesn't fit any more",
+      "Open": "Open bag",
+      "Close": "Close bag",
+      "OpenDetail": "Shows what is inside, for this session.",
+      "Why": {
+        "worn": "Take it off first, then put it in the bag.",
+        "bag-cycle": "A bag cannot go inside itself or a bag inside it.",
+        "bag-full": "It doesn't fit in that bag.",
+        "occupied": "That place is taken.",
+        "outside": "It doesn't fit there.",
+        "missing": "That item or bag is gone.",
+        "busy": "Busy, try again.",
+        "write-failed": "It could not be moved."
+      }
     }
   }
 }

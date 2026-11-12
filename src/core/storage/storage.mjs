@@ -100,7 +100,8 @@ export function compartmentBoard(comp, mode, items, bags) {
   }
   return {
     mode: complex ? "complex" : "simple", cols: comp.cols, rows: comp.rows, slots: comp.cols * comp.rows, blocked, occupancy, placed, overflow,
-    capacity: inMask.size, used: complex ? [...occupancy.values()].filter((v) => v !== "__hole__").length : placed.length, comp
+    capacity: inMask.size, used: complex ? [...occupancy.values()].filter((v) => v !== "__hole__").length : placed.length, comp,
+    weight: { enabled: false, total: 0, capacity: 0, over: false }
   };
 }
 

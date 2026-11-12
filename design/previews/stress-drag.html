@@ -167,8 +167,11 @@ function makeItemDrag(root, o) {
   let press = null;
   let drag = null;
 
+  // The main grid comes first in the sheet; bag compartments (M6) are grids too, each with data-bag / data-comp.
   const gridOf = () => root.querySelector("[data-bxf-grid]");
-  const cellSize = () => Number(gridOf()?.dataset.cell) || 48;
+  const cellSize = (grid = gridOf()) => Number(grid?.dataset.cell) || 48;
+  /** The grid a drag is over now (a compartment or the main grid). */
+  const gridAt = (d) => d?.grid ?? gridOf();
   const itemEl = (id) => root.querySelector(`.bxf-inv__item[data-item-id="${id}"]`);
   const alive = (d) => drag === d;
 
@@ -287,8 +290,9 @@ function makeItemDrag(root, o) {
 
   /** What a drop right now would do: merge into a stack, or the snapped target cell and its verdict. */
   function evaluate(d) {
-    const grid = gridOf();
     const under = doc.elementFromPoint(d.ptr.x, d.ptr.y);
+    const grid = (under && root.contains(under) && under.closest?.("[data-bxf-grid]")) || gridOf();
+    d.grid = grid;
     if (!under) return { key: "out" };
     // Equipment slots (M5) come first, in this window or another window of the same character (pop-out inventory).
     const slotEv = o.slotAt?.(d.id, under);
@@ -300,30 +304,34 @@ function makeItemDrag(root, o) {
     if (other && other.dataset.itemId !== d.id && o.materialFor?.(d.id, other.dataset.itemId)) {
       return { key: `material:${other.dataset.itemId}`, verdict: { ok: true, mergeInto: other.dataset.itemId, material: true } };
     }
+    // Dropped on a bag (M6, R24): it goes into the first compartment it fits.
+    if (other && other.dataset.bag === "1" && other.dataset.itemId !== d.id) {
+      return { key: `bag:${other.dataset.itemId}`, verdict: o.checkBag ? o.checkBag(d.id, other.dataset.itemId) : { ok: true, mergeInto: other.dataset.itemId, intoBag: true } };
+    }
     if (other && d.model.stackKey && other.dataset.stack === d.model.stackKey && other.dataset.itemId !== d.id) {
       return { key: `merge:${other.dataset.itemId}`, verdict: { ok: true, mergeInto: other.dataset.itemId } };
     }
     const g = grid.getBoundingClientRect();
     if (d.ptr.x < g.left || d.ptr.y < g.top || d.ptr.x >= g.right || d.ptr.y >= g.bottom) return { key: "off-grid" };
-    const c = cellSize();
+    const c = cellSize(grid);
     const min = turnedMin(d);
     const tx = Math.round((d.ptr.x - d.offX + min.x - g.left) / c);
     const ty = Math.round((d.ptr.y - d.offY + min.y - g.top) / c);
-    const key = `${tx},${ty},${d.rot}`;
+    const where = grid.dataset.bag ? { bag: grid.dataset.bag, comp: grid.dataset.comp } : {};
+    const key = `${where.bag ?? "main"}:${where.comp ?? ""}:${tx},${ty},${d.rot}`;
     if (grid.dataset.mode === "complex") {
-      const target = { x: tx, y: ty, rot: d.rot };
+      const target = { x: tx, y: ty, rot: d.rot, ...where };
       return { key, target, cells: footprint(d.shape, target), verdict: o.check(d.id, target) };
     }
     const cols = Math.max(1, Math.round(grid.clientWidth / c));
     const rows = Math.max(1, Math.round(grid.clientHeight / c));
     const inside = tx >= 0 && ty >= 0 && tx < cols && ty < rows;
-    const target = { slot: ty * cols + tx };
+    const target = { slot: ty * cols + tx, ...where };
     return { key, target, cells: [[tx, ty]], verdict: inside ? o.check(d.id, target) : { ok: false, reason: "outside" } };
   }
 
   function clearFoot() {
-    const foot = gridOf()?.querySelector("[data-bxf-foot]");
-    if (foot) { foot.hidden = true; foot.replaceChildren(); }
+    for (const foot of root.querySelectorAll("[data-bxf-foot]")) { foot.hidden = true; foot.replaceChildren(); }
   }
 
   function clearHover(d) {
@@ -367,9 +375,9 @@ function makeItemDrag(root, o) {
       d.ghost.classList.add("is-faded");
       return;
     }
-    const foot = gridOf()?.querySelector("[data-bxf-foot]");
+    const foot = gridAt(d)?.querySelector("[data-bxf-foot]");
     if (!foot) return;
-    const c = cellSize();
+    const c = cellSize(gridAt(d));
     foot.hidden = false;
     foot.className = `bxf-inv__foot ${ev.verdict.ok ? "is-ok" : "is-bad"}`;
     for (const [x, y] of ev.cells) {
@@ -468,7 +476,7 @@ function makeItemDrag(root, o) {
     if (v?.ok && v.mergeInto) {
       const r = (d.mergeEl ?? itemEl(v.mergeInto))?.getBoundingClientRect();
       clearHover(d);
-      const write = o.onDrop({ id: d.id, mergeInto: v.mergeInto, material: v.material === true });
+      const write = o.onDrop({ id: d.id, mergeInto: v.mergeInto, material: v.material === true, intoBag: v.intoBag === true });
       if (r) await fly(d, r.left + r.width / 2 - d.offX, r.top + r.height / 2 - d.offY, { scale: 0.35, opacity: 0 });
       if (await write) await waitForRedraw(d, oldEl);
       finish(d);
@@ -496,16 +504,18 @@ function makeItemDrag(root, o) {
       return goHome(d, true);
     }
     if (v?.ok && v.target) {
-      const g = gridOf().getBoundingClientRect();
-      const c = cellSize();
+      const grid = gridAt(d);
+      const g = grid.getBoundingClientRect();
+      const c = cellSize(grid);
       const min = turnedMin(d);
       const t = v.target;
-      const cell = t.slot !== undefined ? [t.slot % Math.max(1, Math.round(gridOf().clientWidth / c)), Math.floor(t.slot / Math.max(1, Math.round(gridOf().clientWidth / c)))] : [t.x, t.y];
+      const cell = t.slot !== undefined ? [t.slot % Math.max(1, Math.round(grid.clientWidth / c)), Math.floor(t.slot / Math.max(1, Math.round(grid.clientWidth / c)))] : [t.x, t.y];
       const x = g.left + cell[0] * c - min.x;
       const y = g.top + cell[1] * c - min.y;
       clearHover(d);
       const m = d.model;
-      const same = t.slot !== undefined ? t.slot === m.slot : t.x === m.x && t.y === m.y && t.rot === (m.rot ?? 0);
+      const sameArea = (t.bag ?? null) === (m.bag ?? null) && (t.comp ?? null) === (m.comp ?? null);
+      const same = sameArea && (t.slot !== undefined ? t.slot === m.slot : t.x === m.x && t.y === m.y && t.rot === (m.rot ?? 0));
       // The write starts now, while the ghost flies and settles, so the item is already there when it lands.
       const write = same ? Promise.resolve(false) : o.onDrop({ id: d.id, target: t });
       await fly(d, x, y, { ms: 160 });
@@ -564,7 +574,7 @@ function makeItemDrag(root, o) {
   /** Turn the live drag by 90° (dir 1 clockwise, -1 back). Complex inventories only. */
   function rotate(dir) {
     const d = drag;
-    if (!d || d.dropping || gridOf()?.dataset.mode !== "complex") return false;
+    if (!d || d.dropping || gridAt(d)?.dataset.mode !== "complex") return false;
     d.rot = (d.rot + (dir < 0 ? 270 : 90)) % 360;
     d.turns += dir < 0 ? -90 : 90;
     hover(d, true);

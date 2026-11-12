@@ -1,0 +1,22 @@
+/* Bags under the inventory (M6) — approved design: design/m5/project/BagsInventory.dc.html, option A */
+@layer bxf.features {
+  .bxf .bxf-bag { display: flex; flex-direction: column; margin-top: 12px; border: 1px solid var(--c); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 10%, var(--bxf-surface-1)), var(--bxf-surface-1)); }
+  .bxf .bxf-bag__head { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid color-mix(in srgb, var(--c) 40%, var(--bxf-line)); }
+  .bxf.bxf-player-sheet .window-content button.bxf-bag__fold, .bxf .window-content button.bxf-bag__fold {
+    display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; width: auto; height: 26px; min-height: 0; margin: 0; padding: 0;
+    border: none; background: none; box-shadow: none; transition: none; color: var(--c); font: 700 13px var(--bxf-font-display); letter-spacing: 0.06em; text-transform: uppercase; text-align: left; cursor: pointer;
+  }
+  .bxf .bxf-bag__fold img { flex: none; width: 22px; height: 22px; border: 1px solid var(--c); object-fit: contain; }
+  .bxf .bxf-bag__name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .bxf .bxf-bag__count { flex: none; color: var(--bxf-ink-muted); font: 500 11.5px var(--bxf-font-sans); }
+  .bxf .bxf-bag.is-folded .bxf-bag__head { border-bottom: none; }
+  .bxf .bxf-bag__body { display: flex; flex-wrap: wrap; gap: 12px; padding: 8px 10px 10px; }
+  .bxf .bxf-bag__comp { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .bxf .bxf-bag__label { color: var(--bxf-ink-muted); font: 600 10.5px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; }
+  .bxf .bxf-bag__grid { border-color: var(--f); }
+  .bxf .bxf-bag__grid.no-border { border-color: transparent; }
+  .bxf .bxf-bag__grid.no-bg { background-image: none; background-color: transparent; }
+  /* A cell outside the compartment's shape: hatched, so it reads as "not part of the bag". */
+  .bxf .bxf-bag__hole { position: absolute; width: var(--cell); height: var(--cell); pointer-events: none; background: repeating-linear-gradient(135deg, var(--bxf-surface-1) 0 5px, var(--bxf-surface-0) 5px 10px); }
+  .bxf .bxf-bag__lost { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+}

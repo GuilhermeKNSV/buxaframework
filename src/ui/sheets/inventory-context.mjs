@@ -28,7 +28,7 @@ export function buildInventoryContext(board, { editable, localize, format, plain
       cells: rect ? turned.map(([x, y], i, all) => ({ left: x * CELL, top: y * CELL, edges: cellEdges(all)[i] })) : null,
       clip: rect ? shapeClip(turned, CELL) : "none",
       imgW: base.w * CELL - 10, imgH: base.h * CELL - 10,
-      plain: it.plainIcon ?? plainDefault, rot: it.rot ?? 0, art: artTransform(it.art), shape: JSON.stringify(shape), stackKey: it.stackKey ?? ""
+      plain: it.plainIcon ?? plainDefault, rot: it.rot ?? 0, art: artTransform(it.art), shape: JSON.stringify(shape), stackKey: it.stackKey ?? "", bag: it.storage === true
     };
   };
   return {

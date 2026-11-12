@@ -1,0 +1,37 @@
+import { rarityColorVar } from "../../core/rarity.mjs";
+import { buildInventoryContext, CELL } from "./inventory-context.mjs";
+
+/**
+ * Bags on the Inventory tab (M6; owner pick board 24 A: under the inventory). Pure.
+ * bags: inventory.bagsOf(actor) → [{ bag: model, boards: [compartment board] }]
+ * o: { shown(bagId) → boolean (equipped or opened for this session), folded: Set, bagParent(id) → bag id | null,
+ *      editable, localize, format, plainDefault }
+ * A bag shows when it is worn or opened; a bag inside a shown bag shows too (R21).
+ */
+export function buildBagsContext(bags, o) {
+  const { localize: L, format: F } = o;
+  const byId = new Map(bags.map((b) => [b.bag.id, b]));
+  const visible = (id, depth = 0) => depth < 12 && (o.shown(id) || (o.bagParent(id) && byId.has(o.bagParent(id)) && visible(o.bagParent(id), depth + 1)));
+  return bags.filter((b) => visible(b.bag.id)).map(({ bag, boards }) => {
+    const color = rarityColorVar(bag.rarity);
+    return {
+      id: bag.id, name: bag.name, img: bag.img, color, folded: o.folded.has(bag.id),
+      count: F(boards.length === 1 ? "BUXA.Bag.OneComp" : "BUXA.Bag.Comps", { n: boards.length }),
+      comps: boards.map((board) => {
+        const grid = buildInventoryContext(board, { editable: o.editable, localize: L, format: F, plainDefault: o.plainDefault });
+        const complex = board.mode === "complex";
+        const comp = board.comp;
+        const holes = [...board.blocked].map((k) => k.split(",").map(Number)).map(([x, y]) => ({ left: x * CELL, top: y * CELL }));
+        const mask = new Set(comp.mask.map(([x, y]) => `${x},${y}`));
+        return {
+          ...grid, bag: bag.id, comp: comp.id, label: comp.label || L("BUXA.Bag.Unnamed"),
+          modeText: L(`BUXA.Bag.Mode.${complex ? "complex" : "simple"}`),
+          // Simple compartments draw one slot per cell of their shape; holes are drawn as gaps in both modes.
+          slotCells: complex ? [] : grid.slotCells.filter((c) => mask.has(`${c.i % board.cols},${Math.floor(c.i / board.cols)}`)),
+          holes, gridHeight: board.rows * CELL, gridHeightSimple: board.rows * CELL,
+          look: comp.look, frameColor: comp.look?.style === "neutral" ? "var(--bxf-line-strong)" : comp.look?.style === "custom" && comp.look.color ? comp.look.color : color
+        };
+      })
+    };
+  });
+}
