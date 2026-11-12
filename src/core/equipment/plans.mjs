@@ -16,7 +16,10 @@ const clone = (p) => ({ ...deepClone(p), cells: { ...p.cells }, slots: { ...p.sl
 /** Equipment state and the grid it implies (bonus cells, worn items off the grid). */
 export function evaluate(ctx, placements) {
   const state = readEquipment(ctx.layout, ctx.items, placements, { level: ctx.level });
-  const board = readBoard(ctx.cfg, ctx.items, placements, { bonus: state.bonus, worn: state.worn });
+  // Items inside a bag are off the grid too (M6); an item whose bag is gone falls back to the grid, never lost.
+  const ids = new Set(ctx.items.map((i) => i.id));
+  const bagged = Object.entries(placements.bags ?? {}).filter(([id, b]) => ids.has(id) && ids.has(b?.bag) && !placements.equip?.[id]).map(([id]) => id);
+  const board = readBoard(ctx.cfg, ctx.items, placements, { bonus: state.bonus, worn: new Set([...state.worn, ...bagged]) });
   return { state, board };
 }
 

@@ -37,14 +37,14 @@ export function normalizeInventoryConfig(stored) {
  * cells (Complex) / slots (Simple) for the grid, equip { itemId: { slot, pos } } and active { slotId: pos } for
  * equipment (spec equipment R5, R7; M5), active { slotId: pos } = each loadout slot's position (set: old fallback).
  */
-export const emptyPlacements = () => ({ schemaVersion: INVENTORY_VERSION, rev: 0, cells: {}, slots: {}, equip: {}, active: {} });
+export const emptyPlacements = () => ({ schemaVersion: INVENTORY_VERSION, rev: 0, cells: {}, slots: {}, equip: {}, active: {}, bags: {} });
 
 /** The actor's `inventory` flag, or empty for missing / unknown data (ADR 0001). */
 export function readPlacements(stored) {
   const r = readVersioned(stored, [INVENTORY_VERSION]);
   if (!r.ok) return emptyPlacements();
   const obj = (v) => (isPlainObject(v) ? { ...v } : {});
-  return { ...emptyPlacements(), ...deepClone(r.value), cells: obj(r.value.cells), slots: obj(r.value.slots), equip: obj(r.value.equip), active: obj(r.value.active) };
+  return { ...emptyPlacements(), ...deepClone(r.value), cells: obj(r.value.cells), slots: obj(r.value.slots), equip: obj(r.value.equip), active: obj(r.value.active), bags: obj(r.value.bags) };
 }
 
 /**

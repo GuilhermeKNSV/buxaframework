@@ -21,7 +21,9 @@ export function createEquipment({ gateway, inventory, journal, events, logger })
       if (res.placements === current && !res.sync.length) return res;
       const ids = new Set(inventory.itemsOf(actor).map((i) => i.id));
       const keep = (m) => Object.fromEntries(Object.entries(m ?? {}).filter(([id]) => ids.has(id)));
-      const next = { ...res.placements, cells: keep(res.placements.cells), slots: keep(res.placements.slots), equip: keep(res.placements.equip) };
+      // An item put in a slot leaves its bag (M6): one place at a time.
+      const bags = Object.fromEntries(Object.entries(keep(res.placements.bags)).filter(([id]) => !res.placements.equip?.[id]));
+      const next = { ...res.placements, cells: keep(res.placements.cells), slots: keep(res.placements.slots), equip: keep(res.placements.equip), bags };
       let stale = false;
       const steps = [
         {

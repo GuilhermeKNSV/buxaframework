@@ -1,6 +1,7 @@
 import { MODULE_ID } from "../data/module.mjs";
 import { readItemRules } from "../core/items/rules.mjs";
 import { readPlacements } from "../core/inventory/board.mjs";
+import { compartmentsOf } from "../core/storage/storage.mjs";
 import { planMove, planMerge, planReceive, planSplit, planJoin, planAutoPack, findSpot } from "../core/inventory/plans.mjs";
 import { runTransaction } from "./transactions.mjs";
 import { equipModelOf } from "../core/equipment/item-rules.mjs";
@@ -40,7 +41,9 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
       maxStack: rules?.stack?.max ?? null,
       equipped: sys.equipped === true,
       nativeEquipped: sys.equipped === true,
-      storage: false,
+      // A bag (M6): it never stacks (R20).
+      storage: compartmentsOf(rules).length > 0,
+      compartments: compartmentsOf(rules),
       uuid: item.uuid,
       // Equipment (M5): where it can be worn, what it grants, its level requirement.
       ...equipModelOf(rules, { type: item.type, subtype: sys.type?.value })
@@ -76,7 +79,7 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
       if (!result.ok) return result;
       const ids = new Set(itemsOf(actor).map((i) => i.id));
       const keep = (m) => Object.fromEntries(Object.entries(m).filter(([id]) => ids.has(id)));
-      const next = { ...result.placements, cells: keep(result.placements.cells), slots: keep(result.placements.slots), equip: keep(result.placements.equip ?? {}) };
+      const next = { ...result.placements, cells: keep(result.placements.cells), slots: keep(result.placements.slots), equip: keep(result.placements.equip ?? {}), bags: keep(result.placements.bags ?? {}) };
       const res = await gateway.updateFlag(actor, "inventory", () => next, { expectedRev: rev, context: { action } });
       if (res.ok) {
         events?.emit?.("inventory:changed", { actor, action });

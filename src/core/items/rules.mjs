@@ -8,6 +8,7 @@ import { validateStackArt, validateSceneLook } from "./looks.mjs";
 import { validateEquipRules } from "../equipment/item-rules.mjs";
 import { validateEffect } from "../effects/template.mjs";
 import { validateAttached } from "../effects/attach.mjs";
+import { validateStorage } from "../storage/storage.mjs";
 
 /**
  * Item rules record (flags.buxaframework.item), schema version 1. Pure.
@@ -95,6 +96,8 @@ export function validateItemRules(rules) {
   // Effect template (M5-5): only an item of kind Effect carries one.
   if (rules.effect !== undefined && rules.effect !== null) validateEffect(rules.effect, err);
   validateAttached(rules, err);
+  // Bags (M6): compartments (storage R12–R14, R48).
+  validateStorage(rules.storage, err);
   if (!isText(rules.flavor, LIMITS.text)) err("flavor", `text up to ${LIMITS.text} characters`);
   if (rules.requirement !== null) {
     if (!isPlainObject(rules.requirement) || !isInt(rules.requirement.level) || rules.requirement.level < 1) {
