@@ -129,12 +129,19 @@ export function createNativeGhost({ env, enabled, describe }) {
     doc.addEventListener("dragover", track, true);
     doc.addEventListener("drag", track, true);
     // The drop handler may resolve the item asynchronously; give a claim a moment before vanishing.
-    doc.addEventListener("dragend", () => {
+    const finish = () => {
       const mine = g;
-      if (!mine) return;
+      if (!mine || mine.ending) return;
+      mine.ending = true;
       setTimeout(() => { if (g === mine && !mine.claimed) vanish(); }, 250);
       setTimeout(() => { if (g === mine && !mine.done) vanish(); }, 4000);
-    });
+    };
+    doc.addEventListener("dragend", finish);
+    // When the dragged element is redrawn during the drag (a list re-rendering), the browser never sends "dragend"
+    // (owner 2026-11-12: the ghost stayed stuck). A drop anywhere, or the mouse moving again (it never moves during
+    // a native drag), also ends it.
+    doc.addEventListener("drop", finish, true);
+    doc.addEventListener("pointermove", () => { if (g && !g.done) finish(); }, true);
   }
 
   return { install, claim, current };
