@@ -24,13 +24,13 @@ export function createTransfers({ authority, inventory, foundry: F, logger }) {
     const have = item._source.system?.quantity ?? 1;
     const quantity = payload.quantity ?? have;
     if (!(Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= have)) reject("bad-amount");
-    const data = item.toObject();
-    const got = await inventory.receive(target, { ...data, system: { ...data.system, quantity } }, { prefer: payload.prefer ?? null });
-    if (!got.ok) reject(got.reason);
+    // Out of the giver first (a bag packs its contents), then into the receiver; a failed receive puts it back.
     const out = await inventory.takeOut(source, item.id, quantity);
-    if (!out.ok) {
-      await target.deleteEmbeddedDocuments("Item", [got.id]).catch((e) => logger.error("give rollback failed", e));
-      reject(out.reason);
+    if (!out.ok) reject(out.reason);
+    const got = await inventory.receive(target, { ...out.data, system: { ...out.data.system, quantity } }, { prefer: payload.prefer ?? null });
+    if (!got.ok) {
+      await out.restore?.().catch((e) => logger.error("give rollback failed", e));
+      reject(got.reason);
     }
     return { name: item.name, quantity, to: target.name };
   }
@@ -52,20 +52,17 @@ export function createTransfers({ authority, inventory, foundry: F, logger }) {
     const have = item._source.system?.quantity ?? 1;
     const q = quantity ?? have;
     if (!(Number.isSafeInteger(q) && q >= 1 && q <= have)) return { ok: false, reason: "bad-amount" };
-    const data = item.toObject();
+    const out = await inventory.takeOut(actor, itemId, q);
+    if (!out.ok) return { ok: false, reason: out.reason };
+    const data = { ...out.data };
     delete data._id;
     data.system = { ...data.system, quantity: q, equipped: false };
-    let created;
     try {
-      created = await F.createWorldItem(data, folderId);
+      await F.createWorldItem(data, folderId);
     } catch (err) {
       logger.warn("could not create the world item", err);
+      await out.restore?.().catch((e) => logger.error("toWorld rollback failed", e));
       return { ok: false, reason: "write-failed" };
-    }
-    const out = await inventory.takeOut(actor, itemId, q);
-    if (!out.ok) {
-      await F.deleteWorldItem(created).catch((e) => logger.error("toWorld rollback failed", e));
-      return { ok: false, reason: out.reason };
     }
     return { ok: true, name: item.name, quantity: q };
   }

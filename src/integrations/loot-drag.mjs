@@ -211,7 +211,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
     const el = under?.closest?.(".bxf-player-sheet");
     const app = el && env.foundry.applications.instances.get(el.id);
     if (!app?.actor) return null;
-    const grid = el.querySelector("[data-bxf-grid]");
+    const grid = el.querySelector("[data-bxf-grid]:not([data-bag])");
     let prefer = null;
     if (grid) {
       const r = grid.getBoundingClientRect();
@@ -238,6 +238,18 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
       const res = await loot.pickup({ sceneId: env.canvas.scene.id, actorUuid: sheet.app.actor.uuid, recordId: d.rec.id, expectQuantity: d.rec.quantity, prefer: sheet.prefer });
       if (!res.ok) { s.silent = false; notify("warn", why(res)); return goHome(); }
       pickupNotice({ actor: sheet.app.actor, name: res.name, quantity: res.quantity, rarity: d.rec.rarity });
+      // Released over a bag's compartment (board 26): into that bag, at the cell under the pointer.
+      const comp = under?.closest?.("[data-bxf-grid][data-bag]");
+      if (comp && sheet.el.contains(comp)) {
+        const r = comp.getBoundingClientRect();
+        const c = Number(comp.dataset.cell) || 48;
+        const x = Math.floor((e.clientX - r.left) / c);
+        const y = Math.floor((e.clientY - r.top) / c);
+        const to = comp.dataset.mode === "complex" ? { x, y, rot: 0 } : { slot: y * Math.max(1, Math.round(comp.clientWidth / c)) + x };
+        let moved = await inventory.moveToBag(sheet.app.actor, res.itemId, comp.dataset.bag, comp.dataset.comp, to);
+        if (!moved.ok) moved = await inventory.moveToBag(sheet.app.actor, res.itemId, comp.dataset.bag);
+        if (!moved.ok) notify("warn", L(`BUXA.Bag.Why.${moved.reason}`) || moved.reason);
+      }
       stop();
       await d.carry.flyIntoTile(sheet.el, res.itemId);
       return undefined;

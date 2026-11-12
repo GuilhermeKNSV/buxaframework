@@ -59,13 +59,17 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     }
     point = clampInside(point, grid.size, grid.rect);
     if (!user.isGM && rules.dropRange.enabled && distanceUnits(tokenCenter(token, grid), point, grid.size, grid.distance) > rules.dropRange.distance) reject("too-far");
-    const data = actor.items.get(item.id).toObject();
-    const record = makeRecord({ id: newId(), data, quantity, point, size: grid.size, origin: actor.items.get(item.id).uuid, at: now() });
-    await writeLoot(scene, (l) => ({ ...l, items: { ...l.items, [record.id]: record } }), "loot-drop");
+    const origin = actor.items.get(item.id).uuid;
+    // Out of the character first: a bag packs everything inside it into its own data (storage R17), so the record
+    // carries the contents. If the scene write fails, the item (and its contents) go back.
     const out = await inventory.takeOut(actor, item.id, quantity);
-    if (!out.ok) {
-      await writeLoot(scene, (l) => { const items = { ...l.items }; delete items[record.id]; return { ...l, items }; }, "loot-drop-undo");
-      reject(out.reason);
+    if (!out.ok) reject(out.reason);
+    const record = makeRecord({ id: newId(), data: out.data, quantity, point, size: grid.size, origin, at: now() });
+    try {
+      await writeLoot(scene, (l) => ({ ...l, items: { ...l.items, [record.id]: record } }), "loot-drop");
+    } catch (err) {
+      await out.restore?.().catch((e) => logger.error("loot drop rollback failed", e));
+      throw err;
     }
     return { recordId: record.id, point };
   }

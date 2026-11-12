@@ -45,7 +45,7 @@ function world({ gm = false, near = true, rules = defaultLootRules() } = {}) {
   const received = [];
   const inventory = {
     itemsOf: () => [...bag.values()].map((i) => ({ id: i.id, quantity: i.quantity })),
-    takeOut: async (_a, id, q) => { const i = bag.get(id); i.quantity -= q; if (!i.quantity) bag.delete(id); return { ok: true }; },
+    takeOut: async (_a, id, q) => { const i = bag.get(id); const data = { ...i.toObject(), system: { quantity: q } }; i.quantity -= q; if (!i.quantity) bag.delete(id); return { ok: true, data, restore: async () => {} }; },
     receive: async (_a, data, opts) => { received.push({ ...data, opts }); return { ok: true, id: "new", overflow: false }; }
   };
   const token = { x: near ? 400 : 4000, y: 400, width: 1, height: 1 };
@@ -60,7 +60,7 @@ function world({ gm = false, near = true, rules = defaultLootRules() } = {}) {
 }
 
 describe("loot service (GM side)", () => {
-  it("drop writes the scene record first, then takes the item out (R14)", async () => {
+  it("drop takes the item out (a bag packs its contents), then writes the scene record (R14)", async () => {
     const { loot, scene, bag } = world();
     const res = await loot.handlers.handleDrop({ payload: { sceneId: "s", actorUuid: "Actor.a", itemId: "i1", quantity: 2, point: { x: 500, y: 450 } }, senderId: "u" });
     expect(res.recordId).toBe("r1");

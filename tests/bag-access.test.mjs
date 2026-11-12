@@ -51,7 +51,7 @@ function world({ gm = false, near = true, opening = defaultOpening(), keys = [] 
   for (const k of keys) addItem(k.name, { flags: k.flags ?? {} });
   const rec = () => scene._source.flags[M].loot.items.chest;
   const call = (h, payload) => access.handlers[h]({ payload: { sceneId: "s", actorUuid: "Actor.a", recordId: "chest", ...payload }, senderId: "u" });
-  return { access, actor, map, rec, call, addItem };
+  return { access, actor, map, rec, call, addItem, loot, inventory, scene };
 }
 
 const key = { uuid: "Item.key", name: "Rusty Key", match: "name" };
@@ -103,5 +103,20 @@ describe("ground bags (boards 26, 27)", () => {
     const opening = { ...defaultOpening(), who: "gm", key };
     await expect(world({ opening }).call("handleOpen", {})).rejects.toThrow("gm-only");
     expect((await world({ opening, gm: true, near: false }).call("handleOpen", {})).keyName).toBeNull();
+  });
+
+  it("a bag dropped on the scene and picked up again keeps everything inside (owner bug 2026-11-12)", async () => {
+    const w = world({ gm: true });
+    const bag = w.addItem("Pack", { flags: { [M]: { item: rules({ storage: { compartments: [defaultCompartment("c1", "Main", 3, 2)] } }) } } });
+    const gem = w.addItem("Gem");
+    expect((await w.inventory.moveToBag(w.actor, gem.id, bag.id)).ok).toBe(true);
+    const drop = await w.loot.handlers.handleDrop({ payload: { sceneId: "s", actorUuid: "Actor.a", itemId: bag.id, point: { x: 600, y: 450 } }, senderId: "u" });
+    expect(w.map.size).toBe(0);
+    const onGround = w.scene._source.flags[M].loot.items[drop.recordId];
+    expect(packedOf(onGround.data).map((c) => c.data.name)).toEqual(["Gem"]);
+    await w.loot.handlers.handlePickup({ payload: { sceneId: "s", actorUuid: "Actor.a", recordId: drop.recordId }, senderId: "u" });
+    expect([...w.map.values()].map((d) => d.name).sort()).toEqual(["Gem", "Pack"]);
+    const back = [...w.map.values()].find((d) => d.name === "Gem");
+    expect(w.actor._source.flags[M].inventory.bags[back.id].bag).toBe([...w.map.values()].find((d) => d.name === "Pack").id);
   });
 });

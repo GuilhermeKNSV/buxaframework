@@ -86,6 +86,8 @@ export function createLootBeams({ env, reduced }) {
     const column = (w, tint, alpha) => {
       const s = new P.Sprite(t.column);
       s.anchor.set(0.5, 1);
+      // Starts at the top of the item (owner 2026-11-12): nothing of the pillar is behind the picture.
+      s.y = -size * 0.86;
       s.width = w;
       s.height = h;
       s.tint = tint;
