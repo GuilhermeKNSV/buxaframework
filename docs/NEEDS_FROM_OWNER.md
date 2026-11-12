@@ -251,3 +251,5 @@
 ## Open — M8 hotbar and token HUD (boards first)
 - [x] **Board 31**: A; Q1 number keys yes (rebindable), Q2 limits 12 tabs / 1-4 rows / 4-14 cols / 16 chars, Q3 removed with the actor, Q4 keep gold.
 - [x] **Board 32**: approved.
+- [ ] **M8 hotbar and token bars, check in Foundry:** the "Buxa hotbar" button beside Foundry's hotbar; drag items from the sheet or Items list (own items only) onto slots; click uses, right-click menu, drag inside the bar; number keys 1-0; the gold arrow (attribute rolls, right-click advantage); GM Select then click a token; ⚙ settings (size, tabs, orbs, accent); sheet header "Token bars": styles, sides, who sees it.
+- [ ] **M8 gate**: approve after the check above.

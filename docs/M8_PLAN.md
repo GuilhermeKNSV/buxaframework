@@ -29,3 +29,14 @@ setting it up is drag-and-drop and one small dialog (pillar 2); it never changes
 | M8-2 | Service: per-user storage, actor resolution, Select flow, serialized writes with rollback. |
 | M8-3 | Hotbar UI (board 31): shell, slots, drag/drop, use, menu, tabs, orbs, drawer. |
 | M8-4 | Settings (board 32): hotbar dialog; token HUD styles and settings. |
+
+## Status (2026-11-12)
+Owner: board 31 A, board 32 approved; Q1 number keys (rebindable), Q2 limits 12 tabs / 1-4 rows / 4-14 cols / 16 chars,
+Q3 a deleted actor's shortcuts go with it, Q4 gold stays.
+Built: core/hotbar (data, actions, tests incl. resize property), services/hotbar (per-user store, ordered writes, tests),
+ui/hotbar (bar, orbs, tabs, drawer rolls with advantage menu, GM Select, drag inside the bar, sheet and Foundry drops,
+Add to hotbar / Remove shortcut in the item menu, number keys 1-0), hotbar settings window, token bars with styles
+(core/hud/bars, tests) and a Token bars window (sheet header control).
+Checked: unit tests; hotbar browser preview (5 states, both widths). Not preview-checked: the hotbar and token-bars
+settings windows (plain Foundry dialogs). Not built: a Token HUD button for token bars (open it from the sheet header),
+keyboard roving focus in the slots (R23), combat views (R24, M10).

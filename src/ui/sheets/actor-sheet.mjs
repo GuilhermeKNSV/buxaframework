@@ -1,3 +1,4 @@
+import { openTokenBarsSettings } from "../apps/token-bars-settings.mjs";
 import { createNpcTools } from "./npc-tools.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
@@ -35,7 +36,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         bxfLevelUp: BuxaActorSheet.#levelUp, bxfLevelDown: BuxaActorSheet.#levelDown, bxfRebirth: BuxaActorSheet.#rebirth,
         bxfRollMenu: BuxaActorSheet.#rollMenu, bxfBreakdown: BuxaActorSheet.#breakdown,
         bxfToggle: BuxaActorSheet.#toggle, bxfTrack: BuxaActorSheet.#track, bxfPortrait: BuxaActorSheet.#portrait,
-        bxfLink: BuxaActorSheet.#link, bxfAward: BuxaActorSheet.#award, bxfNpcSettings: function () { return npcTools?.settings(this); },
+        bxfLink: BuxaActorSheet.#link, bxfAward: BuxaActorSheet.#award, bxfNpcSettings: function () { return npcTools?.settings(this); }, bxfTokenBars: function () { return openTokenBarsSettings(this.actor, { env, progression, gateway }); },
         bxfInvSort: function (_e, el) { return invTab?.sort(this, el); }
       }
     };
@@ -311,6 +312,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
 
     _getHeaderControls() {
       const controls = super._getHeaderControls();
+      if (this.actor.isOwner) controls.unshift({ icon: "fa-solid fa-bars-progress", label: "BUXA.TBar.Open", action: "bxfTokenBars" });
       if (env.game.user.isGM) {
         if (npc?.isNpc(this.actor)) controls.unshift({ icon: "fa-solid fa-sliders", label: "BUXA.Npc.Settings", action: "bxfNpcSettings" });
         controls.unshift({ icon: "fa-solid fa-user-group", label: "BUXA.Sheet.LinkPlayers", action: "bxfLink" });
