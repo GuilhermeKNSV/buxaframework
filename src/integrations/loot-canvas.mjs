@@ -12,7 +12,7 @@ import { createDropRange } from "./loot-range.mjs";
  * Ground items are PIXI sprites in the primary group between drawings and tokens, with a soft contact
  * shadow. New items fall in with a bounce; looted items lift and fade ("collected"). Rarity beams (loot-beams.mjs)
  * stand on items from the world's `beamFrom` rarity up; holding right-click shows every beam and the
- * names (×N); names can also be set to show on hover or always. Clicking a name or the item picks it up.
+ * names (×N); names can also be set to show on hover or always. Looting is by dragging it onto your token or your sheet only (owner 2026-11-12).
  *
  * deps: { env, loot, inventory, getRules, logger, notify(kind, text), pickupNotice({ actor, token, name, quantity, rarity }) }
  */
@@ -213,7 +213,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     menu.className = "bxf-loot-menu";
     menu.dataset.menuFor = rec.id;
     const row = (act, text) => `<button type="button" data-loot-act="${act}" data-record="${rec.id}">${text}</button>`;
-    menu.innerHTML = `${rec.bag.locked ? `<span class="bxf-loot-menu__lock"><i class="fa-solid fa-lock" inert></i>${L("BUXA.Open.Locked")}</span>` : ""}${row("open", L("BUXA.Open.OpenBag"))}${row("pickup", L("BUXA.Open.Pickup"))}`;
+    menu.innerHTML = `${rec.bag.locked ? `<span class="bxf-loot-menu__lock"><i class="fa-solid fa-lock" inert></i>${L("BUXA.Open.Locked")}</span>` : ""}${row("open", L("BUXA.Open.OpenBag"))}`;
     return menu;
   }
 
@@ -280,15 +280,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     return env.game.actors?.find((a) => a.isOwner && (a._source.flags?.[MODULE_ID]?.linkedUsers ?? []).includes(me)) ?? null;
   }
 
-  async function pickup(recordId) {
-    const actor = myActor();
-    if (!actor) return notify("warn", L("BUXA.Loot.Why.select-token"));
-    const s = sprites.get(recordId);
-    const res = await loot.pickup({ sceneId: env.canvas.scene.id, actorUuid: actor.uuid, recordId, expectQuantity: s?.rec.quantity });
-    if (!res.ok) return notify("warn", L(`BUXA.Loot.Why.${res.reason}`) || res.reason);
-    hideOverlay();
-    pickupNotice({ actor, name: res.name, quantity: res.quantity, rarity: s?.rec.rarity });
-  }
+
 
   /** Hit-test a client point against ground items (R57): the artwork square only. */
   function hit(clientX, clientY, padding = 0.1) {
@@ -357,12 +349,9 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
         const id = act.dataset.record;
         const s = sprites.get(id);
         hideOverlay();
-        if (act.dataset.lootAct === "pickup") pickup(id);
-        else openGround(id, s);
+        openGround(id, s);
         return;
       }
-      const tag = e.target.closest?.(".bxf-loot-tag");
-      if (tag) { e.preventDefault(); pickup(tag.dataset.record); return; }
       // A click anywhere else closes what a right-click opened.
       if (pinned.kind !== "none") { if (afterLeftClick(pinned, under(e)).kind === "none") hideOverlay(); return; }
       if (overlay && overlayAll && getRules().names !== "always") hideOverlay();
@@ -379,13 +368,10 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
       else { cancelAnimationFrame(overlayRaf); overlay?.remove(); overlay = null; }
     }, { passive: true });
     H.on("updateSetting", (setting) => { if (setting.key === `${MODULE_ID}.lootRules` || setting.key === `${MODULE_ID}.itemDisplay`) rebuild(); });
-    env.document.addEventListener("dblclick", (e) => {
-      if (!board()?.contains(e.target)) return;
-      const rec = hit(e.clientX, e.clientY);
-      if (rec) { e.stopPropagation(); pickup(rec.id); }
-    }, true);
     env.addEventListener?.("blur", hideOverlay);
-    createLootDrag({ env, loot, inventory, reduced, hit, spriteOf: (id) => sprites.get(id), rules: getRules, notify, pickupNotice, L, F, colorOf: (r) => beams.colorOf(r), plainDefault, equip, stowInto }).start();
+    createLootDrag({ env, loot, inventory, reduced, hit, spriteOf: (id) => sprites.get(id), rules: getRules, notify, pickupNotice, L, F, colorOf: (r) => beams.colorOf(r), plainDefault, equip, stowInto,
+      onLift: (id) => { hideOverlay(); const s = sprites.get(id); if (s?.beam) s.beam.visible = false; },
+      onSettle: () => refreshBeams() }).start();
     // After a reload Foundry draws the scene before the module's "ready", so the first canvasReady is missed.
     if (env.canvas?.ready) sync(false);
   }

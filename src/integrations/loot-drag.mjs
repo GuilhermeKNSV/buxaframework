@@ -15,7 +15,7 @@ import { makeCarry } from "./loot-carry.mjs";
  *
  * deps: { env, loot, inventory, reduced(), hit(clientX, clientY) → record, spriteOf(id) → { box, art, shadow, fit, rec }, rules(), notify, pickupNotice, L, F, colorOf(rarity) }
  */
-export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, rules, notify, pickupNotice, L, F, colorOf, plainDefault, equip = null, stowInto = null }) {
+export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, rules, notify, pickupNotice, L, F, colorOf, plainDefault, equip = null, stowInto = null, onLift = null, onSettle = null }) {
   const carryOf = makeCarry({ env, inventory, reduced, plainDefault });
   const doc = env.document;
   let press = null;
@@ -118,6 +118,8 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
       pos: { x: s.box.x, y: s.box.y }, ptr: { x: e.clientX, y: e.clientY }, last: { x: e.clientX, y: e.clientY },
       angle: 0, lift: 0, onBoard: true, carry: carryOf(rec), under: null, raf: 0, busy: false
     };
+    // Its name, beam and menu step aside while it is held (a fast drag left them behind, owner 2026-11-12).
+    onLift?.(rec.id);
     tick();
   }
 
@@ -196,6 +198,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
     if (!d) return null;
     cancelAnimationFrame(d.raf);
     ringOn(d, null);
+    onSettle?.(d.rec.id);
     return d;
   }
 
