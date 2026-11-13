@@ -1,5 +1,17 @@
 # Needs from owner (living checklist)
 
+## Open — M10 gate: combat, death, effects over time (verify in Foundry, then approve)
+Reload Foundry once (new settings and templates). Settings → Combat & death has: Buxa combat pane (on), NPCs die at 0 HP (off), Full-body portraits in the Dock (on).
+- [ ] **Effects over time:** apply a timed effect (e.g. 2 turns, damage at start of turn) to a combatant; Next a few turns: damage runs on its own turn, the count goes down, it ends once. An "every turn" effect counts on everyone's turn.
+- [ ] **Auto-defeat:** drop anyone (player too) to 0 HP in combat: marked defeated, moves to Defeated (drawer opens). Heal above 0: revived only if Buxa marked it.
+- [ ] **KILL:** as GM hover an NPC at 0 HP → KILL; it rolls its drops, ground items land around it, token goes grey, button turns LOOT.
+- [ ] **Corpse:** double-click the corpse (GM, then a player within 10 ft): take an item; it arrives once; the window updates for both.
+- [ ] **Drop table:** NPC sheet → Inventory (GM): drop items in, right-click a row: chance, quantities, Corpse/Ground, custom odds + presets.
+- [ ] **Combat pane:** + new encounter, Add (search, drag from Actors, Add selected), Place NPCs (ghost, click, Escape), Start only after all are placed; Prev / Roll NPC init / Next / End; tray (attributes, shortcuts); drag reorder; delete removes the NPC tokens it placed.
+- [ ] **Players:** the pane shows only what they may see; "End my turn" on their turn.
+- [ ] **Combat Tracker Dock:** portraits show the sheet's full-body image; switching the setting off goes back at once.
+- [ ] **Auto-kill (optional):** turn "NPCs die at 0 HP" on and drop an NPC to 0 in combat: killed by itself, once.
+
 ## Open — M6 bags and storage (boards first)
 - [ ] **Board 24 (bags on the Inventory tab):** A under the inventory (recommended) or B beside it.
 - [ ] **Board 25 (Configure → Storage):** approve or change.

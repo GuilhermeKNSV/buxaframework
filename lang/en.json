@@ -224,6 +224,10 @@
       "CombatPane": {
         "Name": "Buxa combat pane",
         "Hint": "Off: the sidebar shows the system's own combat tracker instead. Encounters are Foundry combats either way. Needs a reload."
+      },
+      "DockPortraits": {
+        "Name": "Full-body portraits in the Combat Tracker Dock",
+        "Hint": "Needs the Combat Tracker Dock module. On: its portraits show each character's full-body image (the sheet portrait). Off: the Dock's own choice."
       }
     },
     "SafeMode": {

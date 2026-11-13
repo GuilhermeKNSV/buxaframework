@@ -35,3 +35,7 @@ themselves; the GM still decides who dies and what the scene means.
 | M10-3 | Drop table editor, corpse window, KILL control (boards). |
 | M10-4 | Combat pane: encounter list, actor picker, NPC placement with ghost, tracker with trays and shortcuts, defeated drawer (board 36). |
 | M10-5 | Combat Tracker Dock portraits. |
+
+## Status (2026-11-13)
+All five steps built and committed (M10-1 e15ec40, M10-2 8544de0, M10-3 8795560, M10-4 b056009, M10-5). Verified by unit tests (533) and
+browser previews with Foundry CSS; the owner verifies in Foundry at the gate (docs/NEEDS_FROM_OWNER.md).

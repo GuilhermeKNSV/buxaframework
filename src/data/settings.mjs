@@ -119,6 +119,8 @@ export const SETTING_DEFINITIONS = {
   // M10-2 (combat-death R15, I6): off means no automatic kill ever happens.
   // M10-4 (board 36): Buxa's combat pane replaces the sidebar's combat tab. Off: Foundry's (or the system's) tracker.
   combatPane: { scope: "world", config: false, type: Boolean, default: true, requiresReload: true, name: "BUXA.Settings.CombatPane.Name", hint: "BUXA.Settings.CombatPane.Hint" },
+  // M10-5 (combat-death R13, owner Q5): the Combat Tracker Dock shows each combatant's full-body image.
+  dockPortraits: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.DockPortraits.Name", hint: "BUXA.Settings.DockPortraits.Hint" },
   autoKill: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.AutoKill.Name", hint: "BUXA.Settings.AutoKill.Hint" },
   newNpcMode: {
     scope: "world",

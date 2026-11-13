@@ -307,3 +307,8 @@ Status: VERIFIED (client/common source).
 - dnd5e `renderCombatTracker` hook calls `app.renderGroups(html)`, which needs `.directory-list, .combat-tracker`; the pane overrides `renderGroups` with a no-op.
 - `common/documents/combat.mjs`: Combat has `name`, `scene`, `active`. `common/documents/combatant.mjs`: `actorId`, `tokenId`, `sceneId`, `initiative`, `hidden` (a combatant may exist without a token).
 - `client/documents/combat.mjs`: `startCombat`, `nextTurn`, `previousTurn`, `endCombat`, `rollNPC`, `setInitiative`. `client/documents/actor.mjs` `getTokenDocument(data)`.
+
+## Combat Tracker Dock 5.0.2 (M10-5, verified in modules/combat-tracker-dock)
+- `scripts/main.js` init: `CONFIG.combatTrackerDock = { CombatDock, CombatantPortrait, ... }` then `Hooks.callAll("combat-tracker-dock-init", CONFIG.combatTrackerDock)`; the dock follows `ui.combat.viewed`.
+- `scripts/app/CombatDock.js`: `ui.combatDock = this`; portraits built with `new CONFIG.combatTrackerDock.CombatantPortrait(combatant)`; `updateCombatants()` re-renders all; no `updateActor` hook (Buxa redraws on actor image change).
+- `scripts/app/CombatantPortrait.js`: `get img()` picks the picture (setting `portraitImage` actor/token). Buxa subclasses and overrides only `img`.

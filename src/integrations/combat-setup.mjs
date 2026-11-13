@@ -2,6 +2,7 @@ import { createKill } from "../services/kill.mjs";
 import { createCombatTurns } from "./combat-turns.mjs";
 import { createEncounter } from "../services/encounter.mjs";
 import { createNpcPlacement } from "./npc-placement.mjs";
+import { createDockPortraits } from "./dock-portraits.mjs";
 
 /**
  * M10-1: starts the combat turn stream (active GM): effect ticks and durations, recharge, automatic defeat at 0 HP.
@@ -14,6 +15,8 @@ import { createNpcPlacement } from "./npc-placement.mjs";
 export function setupCombat({ env, runtime, inventory, loot, effects, notify }) {
   const { game, foundry, CONFIG } = env;
   createCombatTurns({ env, events: runtime.events, effects, logger: runtime.logger }).start();
+  // M10-5: Combat Tracker Dock portraits show the full-body image (setting "dockPortraits"; needs the Dock module).
+  createDockPortraits({ env, enabled: () => runtime.registry.get("dockPortraits") === true, events: runtime.events, logger: runtime.logger }).start();
   const kill = createKill({
     gateway: runtime.gateway, authority: runtime.authority, inventory, loot, getRules: () => runtime.registry.get("lootRules"),
     foundry: {
