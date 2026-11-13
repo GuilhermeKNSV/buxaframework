@@ -225,7 +225,7 @@
       },
       "CombatPane": {
         "Name": "Buxa combat pane",
-        "Hint": "Off: the sidebar shows the system's own combat tracker instead. Encounters are Foundry combats either way. Needs a reload."
+        "Hint": "Off: the sidebar shows the system's own combat tracker instead. Encounters are Foundry combats either way."
       },
       "CarouselOn": {
         "Name": "Combat carousel",
@@ -261,13 +261,13 @@
       },
       "CarouselPosition": {
         "Name": "Carousel position",
-        "Hint": "Just for you.",
+        "Hint": "Where the portraits sit on your screen.",
         "top": "Top",
         "bottom": "Bottom"
       },
       "CarouselSize": {
         "Name": "Carousel size",
-        "Hint": "Just for you.",
+        "Hint": "How big the portraits are on your screen.",
         "s": "Small",
         "m": "Medium",
         "l": "Large"
