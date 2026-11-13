@@ -346,6 +346,10 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
     return res.ok;
   }
 
+  // Leaving the scene closes its ground bag windows (scene-items R49); nothing of the old scene stays open.
+  env.Hooks?.on("canvasTearDown", () => {
+    for (const app of [...env.foundry.applications.instances.values()]) if (app instanceof GroundBag) app.close();
+  });
   // A ground bag changed (someone took or put something): its window redraws; gone → it closes.
   env.Hooks?.on("updateScene", (scene, changes) => {
     if (changes.flags?.[MODULE_ID]?.loot === undefined) return;

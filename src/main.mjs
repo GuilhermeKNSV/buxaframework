@@ -3,7 +3,7 @@ import { createSequencerFx } from "./integrations/sequencer-fx.mjs";
 import { createGmActions } from "./ui/gm/gm-actions.mjs";
 import { createLootTools } from "./integrations/loot-tools.mjs";
 import { createGmDrawer } from "./ui/gm/gm-drawer.mjs";
-import { openItemMenu } from "./ui/base/item-menu.mjs";
+import { openItemMenu, closeItemMenu } from "./ui/base/item-menu.mjs";
 import { explainUse } from "./ui/base/use-why.mjs";
 import { createHotbarStore } from "./services/hotbar.mjs";
 import { createHotbarUi } from "./ui/hotbar/hotbar-ui.mjs";
@@ -533,6 +533,8 @@ Hooks.once("ready", () => {
   Hooks.on("updateActor", (actor) => { if (shown(actor)) hotbarRef.render(); });
   for (const hook of ["createItem", "updateItem", "deleteItem"]) Hooks.on(hook, (item) => { if (shown(item.parent)) hotbarRef.render(); });
   Hooks.on("canvasReady", () => { hotbarRef.cancelSelect(); hotbarRef.render(); });
+  // A right-click menu never outlives its scene.
+  Hooks.on("canvasTearDown", () => closeItemMenu());
   Hooks.on("controlToken", () => { if (game.user.isGM) hotbarRef.render(); });
   Hooks.on("collapseSidebar", () => hotbarRef.render());
   // Owner Q3: a deleted actor's shortcuts go with it.

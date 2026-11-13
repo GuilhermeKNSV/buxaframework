@@ -1,4 +1,6 @@
 import { notices } from "../base/notices.mjs";
+import { openItemMenu } from "../base/item-menu.mjs";
+import { diagnoseLoot } from "../../core/loot/diagnose.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -55,6 +57,23 @@ export function createGmActions({ env, progression, effects, effectRuntime, regi
       if (!Number.isFinite(d) || d < 0 || d > 10000) return refuse("bad-amount");
       await registry.set("lootRules", { ...registry.get("lootRules"), lootDistance: d });
       return report("distance", { d });
+    }
+    if (key === "checkScene") {
+      // R59: what is wrong with this scene's ground items; picking one pans the map to it.
+      const scene = env.canvas?.scene;
+      if (!scene) return refuse("no-scene");
+      const r = diagnoseLoot(scene._source.flags?.buxaframework?.loot, scene.dimensions?.sceneRect, scene.grid?.size ?? 100);
+      if (!r.problems.length) return report("checkScene", { n: r.total });
+      const items = scene._source.flags.buxaframework?.loot?.items ?? {};
+      const pick = await openItemMenu({
+        doc: env.document, anchor: input.anchor ?? { left: 310, right: 310, top: 200, bottom: 200 },
+        title: L("BUXA.Gm.Tool.checkScene"), subtitle: F("BUXA.Gm.Found", { n: r.problems.length, total: r.total }),
+        entries: r.problems.slice(0, 30).map((p, i) => ({ key: String(i), label: p.name || L("BUXA.Gm.Kind.damaged"), detail: L(`BUXA.Gm.Kind.${p.kind}`), icon: "open" }))
+      });
+      const hit = pick !== null ? r.problems[Number(pick)] : null;
+      const rec = hit?.id ? items[hit.id] : null;
+      if (rec) env.canvas.animatePan({ x: rec.x + rec.size / 2, y: rec.y + rec.size / 2, scale: Math.max(env.canvas.stage.scale.x, 1) });
+      return false;
     }
     const actors = selection();
     if (!actors.length) return refuse("no-selection");

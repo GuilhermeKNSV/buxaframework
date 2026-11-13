@@ -149,3 +149,19 @@ describe("GM drawer tools (board 35)", () => {
   });
 });
 
+
+import { diagnoseLoot } from "../src/core/loot/diagnose.mjs";
+describe("scene check (R59)", () => {
+  it("finds items outside the scene, without a picture, empty or on the same spot; damaged data", () => {
+    const rec = (id, x, y, extra = {}) => ({ id, x, y, size: 100, quantity: 1, name: id, img: "a.webp", data: {}, rot: 0, rarity: "common", ...extra });
+    const stored = { schemaVersion: 1, rev: 1, items: { a: rec("a", 0, 0), b: rec("b", 0, 0), c: rec("c", 9000, 0), d: rec("d", 500, 500, { img: "" }), e: rec("e", 800, 800, { quantity: 0 }) } };
+    const r = diagnoseLoot(stored, { x: 0, y: 0, width: 2000, height: 2000 }, 100);
+    expect(r.total).toBe(5);
+    const kinds = (id) => r.problems.filter((p) => p.id === id).map((p) => p.kind);
+    expect(kinds("a")).toEqual(["stacked"]);
+    expect(kinds("c")).toEqual(["outside"]);
+    expect(kinds("d")).toEqual(["no-image"]);
+    expect(kinds("e")).toEqual(["empty"]);
+    expect(diagnoseLoot({ schemaVersion: 1, rev: 0, items: { x: { id: "y" } } }, null, 100).problems[0].kind).toBe("damaged");
+  });
+});

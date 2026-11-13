@@ -258,3 +258,4 @@
 - [x] **Board 35**: approved.
 - [ ] **GM drawer, check in Foundry:** gold arrow on the left edge (GM); Items tab: Hide / Show shadow and beam and Clear items (click, drag a box, Ctrl+click to unpick, Confirm), Resize and rotate (right-click an item, corners, dot on top, Save), Reveal every item (hold). Configure, Visuals, On the map: token beside the item, drag the corner or the dot, sliders.
 - [ ] **Effects on the map (Sequencer)**: Buxa settings → Effects on the map → on; drop, pick up, open a bag.
+- [ ] **M9 gate**: approve M9 (scene items and effects); see docs/M9_PLAN.md. Also still open: M8 gate.

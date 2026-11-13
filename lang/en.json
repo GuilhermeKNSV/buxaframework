@@ -2143,7 +2143,8 @@
         "distance": "Pickup distance",
         "settings": "Buxa settings",
         "effects": "Effects list",
-        "layout": "Equipment layout"
+        "layout": "Equipment layout",
+        "checkScene": "Check this scene's items"
       },
       "ToolHint": {
         "hide": "Pick items; they look like part of the scene",
@@ -2163,7 +2164,8 @@
         "distance": "How far a token can reach",
         "settings": "World and player options",
         "effects": "Create and edit effects",
-        "layout": "Design the equipment slots"
+        "layout": "Design the equipment slots",
+        "checkScene": "Finds lost, hidden-away or broken ground items"
       },
       "Soon": {
         "chars": "Coming next: give points or levels, heal and refill resources, rest, for the selected tokens.",
@@ -2219,7 +2221,17 @@
         "applyFx": "{effect} applied to {n} characters.",
         "clearFx": "{k} harmful effects cleared.",
         "looting": "Looting is now {state}.",
-        "distance": "Pickup distance is now {d} ft."
+        "distance": "Pickup distance is now {d} ft.",
+        "checkScene": "All {n} items on this scene look fine."
+      },
+      "Check": "Check",
+      "Found": "{n} problems in {total} items · pick one to go there",
+      "Kind": {
+        "damaged": "The scene's item data is damaged; transfers here are blocked.",
+        "outside": "Outside the scene: players can't reach it.",
+        "no-image": "Has no picture.",
+        "empty": "Quantity 0.",
+        "stacked": "On the same spot as another item."
       }
     }
   }
