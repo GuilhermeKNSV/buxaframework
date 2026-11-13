@@ -3,7 +3,8 @@
  * Items tab (map tools). The other tabs say what arrives with M9/M10 instead of being empty.
  * GM only; the drawer remembers its tab for this session.
  *
- * deps: { env, tools: { startPick(kind), startResize(), stop() }, reveal: { show(), hide() } }
+ * deps: { env, tools: { startPick(kind), startResize(), stop() }, reveal: { show(), hide() }, act(key, input) → Promise<string|null>,
+ *         selection() → [{ name }], form(key) → { fields, ... } | null, sceneState() → { looting, distance } }
  */
 const ICON = {
   items: '<path d="M7 8V6a5 5 0 0 1 10 0v2M5 8h14l-1 13H6z"/>',
@@ -15,14 +16,24 @@ const ICON = {
   show: '<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/>',
   resize: '<path d="M4 9V4h5M20 15v5h-5M4 4l7 7M20 20l-7-7M15 4h5v5"/>',
   reveal: '<path d="M12 2v20M5 9l7-7 7 7"/>',
-  clear: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'
+  clear: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+  award: '<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/>',
+  levelUp: '<path d="M6 15l6-6 6 6M6 20l6-6 6 6"/>', levelDown: '<path d="M6 4l6 6 6-6M6 9l6 6 6-6"/>',
+  refill: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  shortRest: '<path d="M4 18h16M6 18V9h12v9M9 9V6h6v3"/>', longRest: '<path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/>',
+  applyFx: '<path d="M12 5v14M5 12h14"/>', clearFx: '<path d="M6 6l12 12M18 6 6 18"/>',
+  looting: '<path d="M7 8V6a5 5 0 0 1 10 0v2M5 8h14l-1 13H6z"/>', distance: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+  effects: '<path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/>', layout: '<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>'
 };
 const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
-export function createGmDrawer({ env, tools, reveal }) {
+export function createGmDrawer({ env, tools, reveal, act = async () => null, selection = () => [], form = () => null, sceneState = () => ({}) }) {
   const doc = env.document;
   const L = (k) => env.game.i18n.localize(k);
   let tab = "items";
+  let opened = null;
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   let open = false;
   let root = null;
   let pull = null;
@@ -30,9 +41,30 @@ export function createGmDrawer({ env, tools, reveal }) {
   const TABS = [["items", "Items"], ["chars", "Characters"], ["fx", "Effects"], ["scene", "Scene"], ["more", "More"]];
   const tool = (k, held = false) => `<button type="button" class="bxf-gmd__tool" data-gmt="${k}"${held ? " data-held=\"1\"" : ""}>${svg(k)}<span><b>${L(`BUXA.Gm.Tool.${k}`)}</b><small>${L(`BUXA.Gm.ToolHint.${k}`)}</small></span></button>`;
 
+  // Tabs that act on the selected tokens say which ones (or that none are selected) at the top.
+  function picked() {
+    const sel = selection();
+    return sel.length
+      ? `<span class="bxf-gmd__sel"><b>${sel.length}</b> ${esc(sel.slice(0, 3).map((a) => a.name).join(", "))}${sel.length > 3 ? "…" : ""}</span>`
+      : `<span class="bxf-gmd__sel is-none">${L("BUXA.Gm.NoSelection")}</span>`;
+  }
+  // A tool with a small form (amount, effect) opens it under its row.
+  const formFor = (k) => {
+    if (opened !== k) return "";
+    const f = form(k);
+    if (!f) return "";
+    return `<form class="bxf-gmd__form" data-gmform="${k}">${f.html}<div class="bxf-gmd__formfoot"><button type="button" data-gmcancel>${L("BUXA.Gm.Cancel")}</button><button type="submit" class="is-primary">${L("BUXA.Gm.Apply")}</button></div></form>`;
+  };
+  const row = (k, held) => `${tool(k, held)}${formFor(k)}`;
   function body() {
     if (tab === "items") return `<span class="bxf-gmd__cap">${L("BUXA.Gm.OnMap")}</span>${tool("hide")}${tool("show")}${tool("resize")}${tool("reveal", true)}${tool("clear")}`;
-    return `<p class="bxf-gmd__soon">${L(`BUXA.Gm.Soon.${tab}`)}</p>`;
+    if (tab === "chars") return `${picked()}${row("award")}${row("levelUp")}${row("levelDown")}${row("refill")}${row("shortRest")}${row("longRest")}`;
+    if (tab === "fx") return `${picked()}${row("applyFx")}${row("clearFx")}`;
+    if (tab === "scene") {
+      const s = sceneState();
+      return `<span class="bxf-gmd__cap">${L("BUXA.Gm.Rules")}</span><button type="button" class="bxf-gmd__tool" data-gmt="looting" aria-pressed="${s.looting === true}">${svg("looting")}<span><b>${L("BUXA.Gm.Tool.looting")}</b><small>${L(s.looting ? "BUXA.Gm.On" : "BUXA.Gm.Off")}</small></span><i class="bxf-gmd__switch${s.looting ? " is-on" : ""}" aria-hidden="true"></i></button>${row("distance")}`;
+    }
+    return `<span class="bxf-gmd__cap">${L("BUXA.Gm.Open")}</span>${tool("settings")}${tool("effects")}${tool("layout")}`;
   }
 
   function draw() {
@@ -40,6 +72,11 @@ export function createGmDrawer({ env, tools, reveal }) {
       <div class="bxf-gmd__head"><span>${L("BUXA.Gm.Title")}</span><button type="button" class="bxf-gmd__x" data-gmx aria-label="${L("BUXA.Gm.Close")}"><i class="fa-solid fa-xmark" inert></i></button></div>
       <div class="bxf-gmd__tabs" role="tablist">${TABS.map(([k]) => `<button type="button" role="tab" class="bxf-gmd__tab${k === tab ? " is-on" : ""}" aria-selected="${k === tab}" data-gmtab="${k}">${svg(k)}<span>${L(`BUXA.Gm.Tab.${k}`)}</span></button>`).join("")}</div>
       <div class="bxf-gmd__body">${body()}</div></div>`;
+  }
+
+  async function run(k, input) {
+    const msg = await act(k, input);
+    if (msg !== false) { opened = null; draw(); }
   }
 
   function setOpen(v) {
@@ -57,6 +94,8 @@ export function createGmDrawer({ env, tools, reveal }) {
     pull.setAttribute("aria-label", L("BUXA.Gm.Title"));
     pull.innerHTML = '<i aria-hidden="true"></i>';
     pull.addEventListener("click", () => setOpen(!open));
+    // The selection line follows the tokens the GM selects.
+    env.Hooks?.on("controlToken", () => { if (open && ["chars", "fx"].includes(tab)) draw(); });
     root = doc.createElement("div");
     root.className = "bxf bxf-gmd";
     draw();
@@ -64,12 +103,22 @@ export function createGmDrawer({ env, tools, reveal }) {
     root.addEventListener("click", (e) => {
       if (e.target.closest("[data-gmx]")) return setOpen(false);
       const t = e.target.closest("[data-gmtab]");
-      if (t) { tab = t.dataset.gmtab; draw(); return; }
+      if (t) { tab = t.dataset.gmtab; opened = null; draw(); return; }
+      if (e.target.closest("[data-gmcancel]")) { opened = null; draw(); return; }
       const b = e.target.closest("[data-gmt]");
       if (!b || b.dataset.held) return;
       const k = b.dataset.gmt;
-      if (k === "resize") tools.startResize();
-      else tools.startPick(k);
+      if (k === "resize") return tools.startResize();
+      if (["hide", "show", "clear"].includes(k)) return tools.startPick(k);
+      // Tools with a form open it; the others run at once and report.
+      if (form(k)) { opened = opened === k ? null : k; draw(); return; }
+      run(k, {});
+    });
+    root.addEventListener("submit", (e) => {
+      const f = e.target.closest("[data-gmform]");
+      if (!f) return;
+      e.preventDefault();
+      run(f.dataset.gmform, Object.fromEntries(new FormData(f).entries()));
     });
     // Reveal every item: only while held (GM only).
     root.addEventListener("pointerdown", (e) => {
@@ -81,5 +130,5 @@ export function createGmDrawer({ env, tools, reveal }) {
     });
   }
 
-  return { mount, close: () => setOpen(false) };
+  return { mount, close: () => setOpen(false), refresh: () => root && draw() };
 }

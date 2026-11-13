@@ -2111,14 +2111,40 @@
         "show": "Show shadow and beam",
         "resize": "Resize and rotate",
         "reveal": "Reveal every item",
-        "clear": "Clear items"
+        "clear": "Clear items",
+        "award": "Give points",
+        "levelUp": "Level up",
+        "levelDown": "Level down",
+        "refill": "Refill resources",
+        "shortRest": "Short rest",
+        "longRest": "Long rest",
+        "applyFx": "Apply an effect",
+        "clearFx": "Clear harmful effects",
+        "looting": "Players can loot",
+        "distance": "Pickup distance",
+        "settings": "Buxa settings",
+        "effects": "Effects list",
+        "layout": "Equipment layout"
       },
       "ToolHint": {
         "hide": "Pick items; they look like part of the scene",
         "show": "Pick items to give their shadow and beam back",
         "resize": "Right-click an item on the map",
         "reveal": "Beams and names, GM only, while held",
-        "clear": "Pick items to remove from the map"
+        "clear": "Pick items to remove from the map",
+        "award": "Attribute or proficiency points",
+        "levelUp": "+1 level, points by the rules",
+        "levelDown": "−1 level, takes points back",
+        "refill": "Every resource to its maximum",
+        "shortRest": "dnd5e short rest, charges recharge",
+        "longRest": "dnd5e long rest, charges recharge",
+        "applyFx": "Pick one from your Effects",
+        "clearFx": "Removes every harmful effect",
+        "looting": "",
+        "distance": "How far a token can reach",
+        "settings": "World and player options",
+        "effects": "Create and edit effects",
+        "layout": "Design the equipment slots"
       },
       "Soon": {
         "chars": "Coming next: give points or levels, heal and refill resources, rest, for the selected tokens.",
@@ -2147,7 +2173,34 @@
         "not-buxa": "That item has no Buxa rules to save a size in.",
         "gone": "It is no longer there.",
         "busy": "Busy, try again.",
-        "write-failed": "It could not be saved."
+        "write-failed": "It could not be saved.",
+        "no-selection": "Select tokens on the map first.",
+        "bad-amount": "Type a whole number.",
+        "no-effect": "Pick an effect."
+      },
+      "NoSelection": "Select tokens on the map first.",
+      "Apply": "Apply",
+      "Rules": "Looting on this world",
+      "Open": "Open",
+      "On": "On",
+      "Off": "Off",
+      "Pool": "Points",
+      "Amount": "Amount",
+      "Note": "Note",
+      "Effect": "Effect",
+      "Distance": "Distance (ft)",
+      "NoEffects": "No effects yet: create one in the Effects list.",
+      "Did": {
+        "award": "{n} characters got {amount} points.",
+        "levelUp": "{n} characters went up a level.",
+        "levelDown": "{n} characters went down a level.",
+        "refill": "{n} characters refilled.",
+        "shortRest": "{n} characters took a short rest.",
+        "longRest": "{n} characters took a long rest.",
+        "applyFx": "{effect} applied to {n} characters.",
+        "clearFx": "{k} harmful effects cleared.",
+        "looting": "Looting is now {state}.",
+        "distance": "Pickup distance is now {d} ft."
       }
     }
   }

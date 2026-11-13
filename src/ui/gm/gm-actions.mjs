@@ -1,0 +1,96 @@
+import { notices } from "../base/notices.mjs";
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+/**
+ * What the GM drawer's Characters, Effects, Scene and More tabs do (board 35). Everything acts on the selected
+ * tokens' characters (each character once) and says what happened.
+ * deps: { env, progression, effects (list), effectRuntime (apply, list, remove), registry, open: { settings, effects, layout } }
+ */
+export function createGmActions({ env, progression, effects, effectRuntime, registry, open }) {
+  const L = (k) => env.game.i18n.localize(k);
+  const F = (k, d) => env.game.i18n.format(k, d);
+
+  /** The selected tokens' characters, each once. */
+  function selection() {
+    const seen = new Map();
+    for (const t of env.canvas?.tokens?.controlled ?? []) if (t.actor && !seen.has(t.actor.uuid)) seen.set(t.actor.uuid, t.actor);
+    return [...seen.values()];
+  }
+
+  /** The small forms under a tool. */
+  function form(key) {
+    if (key === "award") {
+      const cfg = registry.get("progression") ?? null;
+      const pools = [["attribute", cfg?.attributePoints?.label ?? L("BUXA.Gm.Pool")], ["proficiency", cfg?.proficiencies?.points?.label ?? "Proficiency"]];
+      return { html: `<label>${L("BUXA.Gm.Pool")}<select class="bxf-select" name="pool">${pools.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join("")}</select></label>
+        <label>${L("BUXA.Gm.Amount")}<input class="bxf-input" name="amount" type="number" value="1" step="1"></label>
+        <label>${L("BUXA.Gm.Note")}<input class="bxf-input" name="note" type="text" maxlength="80"></label>` };
+    }
+    if (key === "applyFx") {
+      const list = effects?.list?.() ?? [];
+      if (!list.length) return { html: `<p class="bxf-gmd__soon">${L("BUXA.Gm.NoEffects")}</p>` };
+      return { html: `<label>${L("BUXA.Gm.Effect")}<select class="bxf-select" name="uuid">${list.map((e) => `<option value="${esc(e.uuid)}">${esc(e.name)}</option>`).join("")}</select></label>` };
+    }
+    if (key === "distance") {
+      return { html: `<label>${L("BUXA.Gm.Distance")}<input class="bxf-input" name="d" type="number" min="0" max="10000" value="${registry.get("lootRules").lootDistance}"></label>` };
+    }
+    return null;
+  }
+
+  const report = (key, data) => { notices.info(F(`BUXA.Gm.Did.${key}`, data)); return true; };
+  const refuse = (why) => { notices.warn(L(`BUXA.Gm.Why.${why}`)); return false; };
+
+  async function act(key, input) {
+    if (key === "settings") return open.settings();
+    if (key === "effects") return open.effects();
+    if (key === "layout") return open.layout();
+    if (key === "looting") {
+      const r = registry.get("lootRules");
+      await registry.set("lootRules", { ...r, looting: !r.looting });
+      return report("looting", { state: L(!r.looting ? "BUXA.Gm.On" : "BUXA.Gm.Off").toLowerCase() });
+    }
+    if (key === "distance") {
+      const d = Number(input.d);
+      if (!Number.isFinite(d) || d < 0 || d > 10000) return refuse("bad-amount");
+      await registry.set("lootRules", { ...registry.get("lootRules"), lootDistance: d });
+      return report("distance", { d });
+    }
+    const actors = selection();
+    if (!actors.length) return refuse("no-selection");
+    const n = actors.length;
+    if (key === "award") {
+      const amount = Number(input.amount);
+      if (!Number.isInteger(amount) || amount === 0) return refuse("bad-amount");
+      for (const a of actors) await progression.award(a, { pool: input.pool, amount, note: input.note ?? "" });
+      return report("award", { n, amount });
+    }
+    if (key === "levelUp" || key === "levelDown") {
+      for (const a of actors) await progression.setLevel(a, progression.state(a).level + (key === "levelUp" ? 1 : -1));
+      return report(key, { n });
+    }
+    if (key === "refill") {
+      for (const a of actors) for (const r of progression.state(a).resources) if (r.value < r.max) await progression.editResource(a, r.id, "value", r.max);
+      return report("refill", { n });
+    }
+    if (key === "shortRest" || key === "longRest") {
+      // dnd5e's own rest (its recharge rules and Buxa's rest recharge both run), without its dialog.
+      for (const a of actors) await (key === "shortRest" ? a.shortRest?.({ dialog: false }) : a.longRest?.({ dialog: false }));
+      return report(key, { n });
+    }
+    if (key === "applyFx") {
+      if (!input.uuid) return refuse("no-effect");
+      const name = env.foundry.utils.fromUuidSync?.(input.uuid)?.name ?? "";
+      for (const a of actors) await effectRuntime.apply(a, input.uuid, { by: env.game.user.id });
+      return report("applyFx", { n, effect: name });
+    }
+    if (key === "clearFx") {
+      let k = 0;
+      for (const a of actors) for (const { id, instance } of effectRuntime.list(a)) if (instance.effect?.nature === "harmful") { await effectRuntime.remove(a, id, { reason: "gm", force: true }); k++; }
+      return report("clearFx", { k });
+    }
+    return null;
+  }
+
+  return { act, form, selection, sceneState: () => ({ looting: registry.get("lootRules").looting === true }) };
+}

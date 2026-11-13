@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "styles/features/gm-drawer.css"
+        ],
+        "createdAt": "2026-11-13T02:28:44.529Z",
+        "reason": "assistant: L10 is a CSS border triangle (the drawer's arrow glyph), not a card accent border"
+      }
+    ]
+  }
+}

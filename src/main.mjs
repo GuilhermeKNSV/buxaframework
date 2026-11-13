@@ -1,4 +1,5 @@
 // Wiring only: hooks → registration → services. No logic here (ADR 0004).
+import { createGmActions } from "./ui/gm/gm-actions.mjs";
 import { createLootTools } from "./integrations/loot-tools.mjs";
 import { createGmDrawer } from "./ui/gm/gm-drawer.mjs";
 import { openItemMenu } from "./ui/base/item-menu.mjs";
@@ -69,6 +70,7 @@ let bagAccessRef;
 let bagWindowsRef;
 let hotbarRef;
 let lootRef;
+let openEquipmentLayout = null;
 let inventoryRef;
 let itemUseRef;
 let equipArtEditorRef;
@@ -377,6 +379,7 @@ Hooks.once("init", () => {
     btn.addEventListener("click", () => effectWindows.openList());
     bar.append(btn);
   });
+  openEquipmentLayout = () => new EquipmentDesigner().render(true);
   const EquipmentDesigner = createEquipmentDesignerClass(foundry.applications, BuxaAppMixin, { registry: runtime.registry, env: globalThis });
   // M11a (board 21): one Buxa settings window; Foundry's list keeps a single button. The big editors open from it.
   const BuxaSettings = createBuxaSettingsClass(foundry.applications, BuxaAppMixin, {
@@ -385,6 +388,7 @@ Hooks.once("init", () => {
       playerSheet: () => new ProgressionSettings().render(true),
       itemDisplay: () => new ItemDisplaySettings().render(true),
       equipmentLayout: () => new EquipmentDesigner().render(true),
+      // (also opened from the GM drawer)
       effects: () => openEffectsList()
     }
   });
@@ -518,7 +522,9 @@ Hooks.once("ready", () => {
   // GM drawer (board 35): map tools for ground items.
   if (game.user.isGM && lootCanvas) {
     const lootTools = createLootTools({ env: globalThis, loot: lootRef, sprites: () => lootCanvas.sprites(), hit: (x, y) => lootCanvas.hit(x, y), notify: notices.notify, L: (k) => game.i18n.localize(k), F: (k, d) => game.i18n.format(k, d) });
-    createGmDrawer({ env: globalThis, tools: lootTools, reveal: { show: () => lootCanvas.showOverlay(), hide: () => lootCanvas.hideOverlay() } }).mount();
+    const gmActions = createGmActions({ env: globalThis, progression: progressionRef, effects: effectsRef, effectRuntime, registry: runtime.registry,
+      open: { settings: () => game.settings.menus.get(`${MODULE_ID}.settings`) && new (game.settings.menus.get(`${MODULE_ID}.settings`).type)().render(true), effects: () => openEffectsList(), layout: () => openEquipmentLayout?.() } });
+    createGmDrawer({ env: globalThis, tools: lootTools, reveal: { show: () => lootCanvas.showOverlay(), hide: () => lootCanvas.hideOverlay() }, ...gmActions }).mount();
   }
   const shown = (actor) => actor && hotbarRef.actor()?.uuid === actor.uuid;
   Hooks.on("updateUser", (user) => { if (user.id === game.user.id) hotbarRef.render(); });
