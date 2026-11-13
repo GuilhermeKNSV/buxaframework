@@ -69,7 +69,7 @@ function world({ hp = 0 } = {}) {
   const token = { id: "T1", x: 0, y: 0, width: 1, height: 1, hidden: false, texture: {}, _source: { flags: { buxaframework: flags } }, parent: { id: "S1" } };
   const npc = { type: "npc", name: "Wolf", system: { attributes: { hp: { value: hp, max: 10 } } }, _source: { flags: { buxaframework: { drops: { schemaVersion: DROPS_VERSION, entries: [entry(), entry({ id: "e2", dest: "ground" })] } } } }, toggleStatusEffect: vi.fn(async () => {}) };
   token.actor = npc;
-  const hero = { id: "H", uuid: "Actor.H", name: "Hero", items: [], testUserPermission: () => true };
+  const hero = { id: "H", uuid: "Actor.H", name: "Hero", documentName: "Actor", items: [], testUserPermission: () => true };
   const heroToken = { id: "HT", x: 100, y: 0, width: 1, height: 1, hidden: false };
   const scene = { id: "S1", tokens: { get: (id) => (id === "T1" ? token : null) } };
   let lootState = { items: {} };
@@ -104,7 +104,7 @@ describe("kill: service (M10-2)", () => {
     const w = world();
     const r = await w.svc.kill({ sceneId: "S1", tokenId: "T1" });
     expect(r).toEqual({ ok: true, state: "loot", corpse: 1, ground: 1 });
-    expect(w.combatant.update).toHaveBeenCalledWith({ defeated: true });
+    expect(w.combatant.update).toHaveBeenCalledWith({ defeated: true, "flags.buxaframework.autoDefeated": false });
     expect(w.npc.toggleStatusEffect).toHaveBeenCalledWith("dead", { overlay: true, active: true });
     expect(Object.keys(w.loot().items)).toEqual(["kill_T1_1"]);
     expect(w.token.texture.tint).toBe(CORPSE_TINT);
@@ -161,5 +161,27 @@ describe("kill: service (M10-2)", () => {
     expect(await w.svc.setDrops(w.npc, [entry(), entry({ id: "b" })], { isGM: true, capacity: 1 })).toEqual({ ok: false, reason: "full" });
     expect(await w.svc.setDrops(w.npc, [entry()], { isGM: true })).toEqual({ ok: true });
     expect(corpseLeft(null)).toEqual([]);
+  });
+});
+
+describe("kill: races and hidden corpses (bug hunt 2026-11-13)", () => {
+  it("two kills at once roll once; two takes of one item deliver once", async () => {
+    const w = world();
+    const [a, b] = await Promise.all([w.svc.kill({ sceneId: "S1", tokenId: "T1" }), w.svc.kill({ sceneId: "S1", tokenId: "T1" })]);
+    expect(a.ok && b.ok).toBe(true);
+    expect(w.gateway.updateFlag.mock.calls.filter((c) => c[3].context.action === "kill-roll")).toHaveLength(1);
+    const [{ receipt }] = w.svc.corpse(w.token);
+    w.sender = "p";
+    const takes = await Promise.all([w.svc.take({ sceneId: "S1", tokenId: "T1", receipt, actorUuid: "Actor.H" }), w.svc.take({ sceneId: "S1", tokenId: "T1", receipt, actorUuid: "Actor.H" })]);
+    expect(takes.filter((t) => t.ok)).toHaveLength(2);
+    expect(w.hero.items).toHaveLength(1);
+  });
+  it("players cannot loot a hidden corpse", async () => {
+    const w = world();
+    await w.svc.kill({ sceneId: "S1", tokenId: "T1" });
+    const [{ receipt }] = w.svc.corpse(w.token);
+    w.token.hidden = true;
+    w.sender = "p";
+    expect(await w.svc.take({ sceneId: "S1", tokenId: "T1", receipt, actorUuid: "Actor.H" })).toEqual({ ok: false, reason: "gone" });
   });
 });

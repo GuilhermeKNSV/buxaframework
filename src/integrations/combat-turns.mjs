@@ -21,6 +21,7 @@ export const HISTORY_SIZE = 50;
 
 export function createCombatTurns({ env, events, effects, logger }) {
   const seen = new Map();
+  const queues = new Map();
   const history = [];
   // R33: a public hook for macros and other modules, and a short history (this session, the GM's client).
   function publish(name, data) {
@@ -59,7 +60,11 @@ export function createCombatTurns({ env, events, effects, logger }) {
     if (seen.get(combat.id) === key) return;
     seen.set(combat.id, key);
     // I1: the furthest turn already counted lives on the combat, so a rewind and replay (or a reload) never counts twice.
-    const mark = combat.flags?.[MODULE_ID]?.turnMark ?? null;
+    let mark = combat.flags?.[MODULE_ID]?.turnMark ?? null;
+    // A combatant deleted before the mark moves everyone up one index without a turn event: re-anchor the mark on
+    // its combatant so the next real turn is not taken for a replay.
+    const at = mark ? combat.turns.findIndex((t) => t.id === mark.combatantId) : -1;
+    if (mark && at >= 0) mark = { ...mark, turn: at };
     const from = countFrom(previous, current, mark);
     const step = from ? turnSteps(from, current, combat.turns.map((t) => t.id)) : null;
     if (!step) return;
@@ -83,11 +88,13 @@ export function createCombatTurns({ env, events, effects, logger }) {
     }
     events?.emit("combat:turn", { combat, ...step });
     publish("combatTurn", { combat, ...step });
-    if (previous?.round < 1) await sweep(combat);
+    if (Number(previous?.round) < 1) await sweep(combat);
   }
 
   /** Marks or revives one combatant from its HP (R29, R37). */
   async function check(combat, c) {
+    // A killed NPC stays dead whatever its HP does later (a corpse is not revived by an aura).
+    if (c.token?._source?.flags?.[MODULE_ID]?.kill) return;
     const down = isDown(hpOf(c.actor));
     const ours = c.flags?.[MODULE_ID]?.autoDefeated === true;
     if (down === c.isDefeated || (!down && !ours)) return;
@@ -113,10 +120,17 @@ export function createCombatTurns({ env, events, effects, logger }) {
   }
 
   function start() {
-    env.Hooks.on("combatTurnChange", (combat, previous, current) => { onTurn(combat, previous, current); });
+    // One turn at a time per combat: a fast double "Next" must not interleave ticks. Foundry mutates its previous /
+    // current objects in place, so copies are taken now.
+    env.Hooks.on("combatTurnChange", (combat, previous, current) => {
+      const p = { ...previous };
+      const c = { ...current };
+      const run = (queues.get(combat.id) ?? Promise.resolve()).then(() => onTurn(combat, p, c)).catch((error) => logger.error("combat turn failed", error));
+      queues.set(combat.id, run);
+    });
     // An unlinked token's HP lives on its synthetic actor; Foundry reports it as an update of that actor.
     env.Hooks.on("updateActor", (actor, changes) => onActorUpdate(actor, changes));
-    env.Hooks.on("deleteCombat", (combat) => seen.delete(combat.id));
+    env.Hooks.on("deleteCombat", (combat) => { seen.delete(combat.id); queues.delete(combat.id); });
   }
 
   return { start, onTurn, sweep, check, snapshot, history: () => history.map((h) => ({ ...h })) };

@@ -8,6 +8,8 @@ import { unplaced } from "../services/encounter.mjs";
  *
  * deps: { env, encounter: { place(combat, combatant, point, grid, rect, taken) }, notify: { warn }, why(code) }
  */
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
 export function createNpcPlacement({ env, encounter, notify, why = (c) => c }) {
   const doc = env.document;
   const L = (k) => env.game.i18n.localize(k);
@@ -28,6 +30,7 @@ export function createNpcPlacement({ env, encounter, notify, why = (c) => c }) {
     let placed = 0;
     let busy = false;
     let last = null;
+    let stopped = false;
 
     const ghost = doc.createElement("div");
     ghost.className = "bxf bxf-place-ghost";
@@ -40,7 +43,7 @@ export function createNpcPlacement({ env, encounter, notify, why = (c) => c }) {
     const current = () => queue[0];
     function drawBar() {
       const c = current();
-      bar.innerHTML = `<span>${L("BUXA.Cp.PlaceTitle")} · <b>${F("BUXA.Cp.PlaceWho", { name: c.name, n: total - queue.length + 1, total })}</b></span><small>${L("BUXA.Cp.PlaceKeys")}</small><button type="button" data-stop>${L("BUXA.Cp.Cancel")}</button>`;
+      bar.innerHTML = `<span>${L("BUXA.Cp.PlaceTitle")} · <b>${F("BUXA.Cp.PlaceWho", { name: esc(c.name), n: total - queue.length + 1, total })}</b></span><small>${L("BUXA.Cp.PlaceKeys")}</small><button type="button" data-stop>${L("BUXA.Cp.Cancel")}</button>`;
       const tok = c.actor?.prototypeToken;
       ghost.style.backgroundImage = `url("${tok?.texture?.src ?? c.img}")`;
       ghost.dataset.w = tok?.width ?? 1;
@@ -63,6 +66,7 @@ export function createNpcPlacement({ env, encounter, notify, why = (c) => c }) {
 
     return new Promise((resolve) => {
       function stop(reason = null) {
+        stopped = true;
         doc.removeEventListener("pointermove", move, true);
         doc.removeEventListener("pointerdown", down, true);
         doc.removeEventListener("keydown", keys, true);
@@ -81,6 +85,8 @@ export function createNpcPlacement({ env, encounter, notify, why = (c) => c }) {
         const p = env.canvas.canvasCoordinatesFromClient({ x: e.clientX, y: e.clientY });
         const res = await encounter.place(combat, current(), p, grid, rect, taken(scene));
         busy = false;
+        // Escape or a scene change while placing: the token already made stays; nothing else runs.
+        if (stopped) return;
         if (!res.ok) { notify.warn(why(res.reason)); return; }
         queue.shift();
         placed += 1;

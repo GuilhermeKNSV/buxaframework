@@ -227,8 +227,15 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
         if (over && e.clientY > over.getBoundingClientRect().top + over.offsetHeight / 2) to += 1;
         const from = rows.findIndex((r) => r.dataset.cid === data.id);
         if (from >= 0 && from < to) to -= 1;
-        const order = rows.map((r) => ({ id: r.dataset.cid, initiative: combat.combatants.get(r.dataset.cid)?.initiative ?? null }));
-        const r = await encounter.reorder(combat, order, data.id, to);
+        // Defeated combatants keep their initiative: order against the whole turn order, so no value collides with
+        // theirs (bug hunt 2026-11-13). The drop index among live rows maps onto that list.
+        const all = combat.turns.map((c) => ({ id: c.id, initiative: c.initiative ?? null }));
+        const live = rows.map((r) => r.dataset.cid).filter((id) => id !== data.id);
+        const anchor = live[to] ?? null;
+        const order = all;
+        const rest = all.filter((c) => c.id !== data.id);
+        const index = anchor ? rest.findIndex((c) => c.id === anchor) : rest.length;
+        const r = await encounter.reorder(combat, order, data.id, index < 0 ? rest.length : index);
         if (!r.ok) notices.warn(why(r.reason));
         return;
       }

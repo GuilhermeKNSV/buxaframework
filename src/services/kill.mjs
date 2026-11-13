@@ -51,10 +51,12 @@ export function createKill({ gateway, authority, inventory, loot, getRules, foun
       const { entries, problems } = dropsOf(actor);
       if (problems.length) logger.warn(`drop table of ${actor.name}: ${problems.join("; ")}`);
       const fresh = makeKill(entries, { rand, at: now(), by: senderId, receipt: (i) => `${token.id}r${i}` });
-      kill = await save(token, () => fresh, "kill-roll");
+      // If another kill of this token got there first, its roll stands (I2: never rolled twice).
+      kill = await save(token, (cur) => readKill(cur) ?? fresh, "kill-roll");
     }
     if (!kill.done.defeated) {
-      for (const c of F.combatantsOf(token)) if (!c.isDefeated) await c.update({ defeated: true });
+      // Killed by the GM: defeated for good (no longer "marked by Buxa at 0 HP", so healing never revives it).
+      for (const c of F.combatantsOf(token)) await c.update({ defeated: true, "flags.buxaframework.autoDefeated": false });
       await actor.toggleStatusEffect?.(F.defeatedStatus, { overlay: true, active: true });
       kill = await mark(token, "defeated");
     }
@@ -89,10 +91,12 @@ export function createKill({ gateway, authority, inventory, loot, getRules, foun
   async function handleTake({ payload, senderId }) {
     const { scene, token } = tokenOf(payload);
     const kill = killOf(token) ?? reject("not-dead");
+    const viewer = F.user(senderId);
+    if (!viewer?.isGM && token.hidden) reject("gone");
     const entry = kill.corpse[payload.receipt] ?? reject("gone");
     const user = F.user(senderId) ?? reject("not-allowed");
     const actor = await F.actor(payload.actorUuid);
-    if (!actor || !actor.testUserPermission(user, "OWNER")) reject("not-allowed");
+    if (actor?.documentName !== "Actor" || !actor.testUserPermission(user, "OWNER")) reject("not-allowed");
     if (actor === token.actor) reject("not-your-character");
     if (!user.isGM) {
       // Their own character: the assigned one, or one linked to them on its sheet (sheets R8).
@@ -136,9 +140,21 @@ export function createKill({ gateway, authority, inventory, loot, getRules, foun
     return res.ok ? { ok: true } : { ok: false, reason: res.reason ?? "failed" };
   }
 
+  // One kill or corpse request per token at a time: a double KILL, auto-kill racing a click, or two players taking
+  // the same item are handled one after another, each seeing what the previous one wrote (I2, I3).
+  const locks = new Map();
+  function locked(payload, task) {
+    const key = `${payload?.sceneId}.${payload?.tokenId}`;
+    const run = (locks.get(key) ?? Promise.resolve()).then(task, task);
+    const tail = run.catch(() => {});
+    locks.set(key, tail);
+    tail.then(() => { if (locks.get(key) === tail) locks.delete(key); });
+    return run;
+  }
+
   function register() {
-    authority.register("kill.run", handleKill);
-    authority.register("kill.take", handleTake);
+    authority.register("kill.run", (req) => locked(req.payload, () => handleKill(req)));
+    authority.register("kill.take", (req) => locked(req.payload, () => handleTake(req)));
   }
 
   async function ask(op, payload) {
