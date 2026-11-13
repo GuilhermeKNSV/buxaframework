@@ -33,14 +33,14 @@ let failures = 0;
 for (const [label, width, size] of [["", 1400, "m"], ["-small", 1000, "s"]]) {
   const bar = (id, isGM, pos) => `<div id="${id}" class="bxf bxf-cr" data-size="${size}" data-pos="${pos}" style="position:absolute;max-width:calc(100% - 40px)">${carouselHtml(view(isGM), { localize, format })}</div>`;
   const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;background:#30343b;display:block}.stagep{position:relative;height:330px;margin:12px;border-radius:6px;overflow:hidden;background:radial-gradient(ellipse at 50% 120%,#3b4a36,#1c2419 60%,#10140f)}</style></head>
-<body class="${BODY_CLASSES}"><div class="stagep">${bar("gm", true, "top")}</div><div class="stagep">${bar("pl", false, "top")}</div></body></html>`;
+<body class="${BODY_CLASSES}"><div class="stagep">${bar("gm", true, "top")}<div id="gh"><div class="bxf bxf-actor-ghost" style="position:absolute;left:60%;top:200px;width:100px;height:100px;background-image:url('${art}')"></div><div class="bxf bxf-actor-ghost__ft" style="position:absolute;left:calc(60% + 50px);top:304px">35 ft</div></div></div><div class="stagep">${bar("pl", false, "top")}</div></body></html>`;
   const file = `${root}design/previews/carousel${label}.html`;
   writeFileSync(file, html);
   const page = await browser.newPage({ viewport: { width, height: 720 } });
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${root}design/previews/carousel${label}.png`, fullPage: true });
-  for (const sel of ["#gm", "#pl"]) {
+  for (const sel of ["#gm", "#pl", "#gh"]) {
     const problems = await lintLayout(page, sel);
     failures += problems.length;
     console.log(`${sel}${label}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);

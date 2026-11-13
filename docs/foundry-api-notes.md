@@ -312,3 +312,7 @@ Status: VERIFIED (client/common source).
 - `scripts/main.js` init: `CONFIG.combatTrackerDock = { CombatDock, CombatantPortrait, ... }` then `Hooks.callAll("combat-tracker-dock-init", CONFIG.combatTrackerDock)`; the dock follows `ui.combat.viewed`.
 - `scripts/app/CombatDock.js`: `ui.combatDock = this`; portraits built with `new CONFIG.combatTrackerDock.CombatantPortrait(combatant)`; `updateCombatants()` re-renders all; no `updateActor` hook (Buxa redraws on actor image change).
 - `scripts/app/CombatantPortrait.js`: `get img()` picks the picture (setting `portraitImage` actor/token). Buxa subclasses and overrides only `img`.
+
+## Actor drag ghost (M11b, verified in V14 source)
+- `client/canvas/layers/tokens.mjs` `_onDropActorData`: `actor.getTokenDocument({...}, {parent: canvas.scene})`, then `CONFIG.Token.objectClass._getDropActorPosition(token, {x, y, elevation}, {snap: !event.shiftKey})` (token centre on the drop point, then snapped). Buxa's ghost uses the same call, so the footprint is where the token lands.
+- `common/grid/base.mjs` `measurePath(waypoints)` → `{ distance }`; `grid.units` (e.g. "ft").

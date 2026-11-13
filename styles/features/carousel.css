@@ -65,4 +65,9 @@
     .bxf.bxf-cr button.bxf-cr__card, .bxf .bxf-cr__art, .bxf .bxf-cr__bar u { transition: none; }
     .bxf .bxf-cr__plate { animation: none; }
   }
+
+  /* ---- Actor drag ghost (M11b, board 39; directories R22, R44) ---- */
+  .bxf.bxf-actor-ghost { position: fixed; z-index: 60; pointer-events: none; border: 2px dashed color-mix(in srgb, var(--bxf-accent) 70%, white); border-radius: 6px; background: color-mix(in srgb, var(--bxf-accent) 8%, transparent) center / contain no-repeat; opacity: 0.85; }
+  .bxf.bxf-actor-ghost__ft { position: fixed; z-index: 61; translate: -50% 0; padding: 2px 8px; border-radius: 10px; pointer-events: none; background: color-mix(in srgb, var(--bxf-surface-0) 94%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bxf-accent) 40%, transparent); color: color-mix(in srgb, var(--bxf-accent) 70%, white); font: 700 11px var(--bxf-font-sans); white-space: nowrap; }
+  .bxf.bxf-actor-ghost__ft[hidden] { display: none; }
 }

@@ -17,6 +17,7 @@ import { createRechargeAuto } from "./integrations/recharge-auto.mjs";
 import { setupCombat } from "./integrations/combat-setup.mjs";
 import { createCombatPaneClass } from "./ui/combat/combat-pane.mjs";
 import { createCarousel } from "./ui/combat/carousel.mjs";
+import { createActorGhost } from "./integrations/actor-ghost.mjs";
 import { createKillCanvas } from "./integrations/kill-canvas.mjs";
 import { useCardHtml } from "./ui/chat/use-card.mjs";
 import { rotateActiveDrag } from "./ui/base/item-drag.mjs";
@@ -454,6 +455,7 @@ Hooks.once("init", () => {
   createKillCanvas({ env: globalThis, kill: combatSvc.kill, openCorpse: (t, at) => sheets.corpse?.open(t, at), notify: notices, why: (c) => (game.i18n.has(`BUXA.Kill.Why.${c}`) ? game.i18n.localize(`BUXA.Kill.Why.${c}`) : c) }).start();
   // M10-4 (board 36): Buxa's combat pane in the sidebar; the world setting "combatPane" off keeps Foundry's tracker.
   // Board 38 A: Buxa's combat carousel above the map (settings carousel*); replaces the Combat Tracker Dock addon.
+  createActorGhost({ env: globalThis }).start(); // M11b board 39: token footprint + distance while dragging an actor over the map.
   Hooks.once("ready", () => createCarousel({ env: globalThis, progression, effects: effectRuntime, registry: runtime.registry, events: runtime.events }).start());
   if (runtime.registry.get("combatPane") !== false) CONFIG.ui.combat = createCombatPaneClass(CONFIG.ui.combat, { env: globalThis, encounter: combatSvc.encounter, place: (c) => combatSvc.placement.place(c), itemUse, progression });
   // The inventory grid is shared by the sheet and the pop-out window (partial "bxf-inv-grid").
