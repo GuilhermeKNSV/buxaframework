@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { walkedBefore, moveSummary, speedFor } from "../src/core/combat/movement.mjs";
 import { installMovementRuler, LINE } from "../src/integrations/movement-ruler.mjs";
-import { installTurnMarker, markerFrame } from "../src/integrations/turn-marker.mjs";
+import { installTurnMarker, markerShapes, MARKER_STYLES } from "../src/integrations/turn-marker.mjs";
 
 // A path: two walked waypoints (history, 10 ft) then the new move to 25 ft.
 const chain = () => {
@@ -75,24 +75,30 @@ describe("movement ruler class", () => {
   });
 });
 
-describe("turn marker (board 42)", () => {
-  it("still under reduced motion; breathes otherwise", () => {
-    expect(markerFrame(50, 0, true)).toEqual(markerFrame(50, 3, true));
-    expect(markerFrame(50, 0, false).glowAlpha).not.toBe(markerFrame(50, 1, false).glowAlpha);
+describe("turn marker (boards 42, 44)", () => {
+  it("every style is still under reduced motion and moves otherwise; the pointer sits above the token", () => {
+    for (const st of MARKER_STYLES) {
+      expect(markerShapes(st, 100, 100, 0, true), st).toEqual(markerShapes(st, 100, 100, 3, true));
+      expect(markerShapes(st, 100, 100, 0, false), st).not.toEqual(markerShapes(st, 100, 100, 0.6, false));
+    }
+    const arrow = markerShapes("pointer", 100, 100, 0, true).at(-1);
+    const ys = arrow.points.filter((_, i) => i % 2 === 1);
+    expect(Math.max(...ys)).toBeLessThan(0);
+    expect(markerShapes("unknown", 100, 100, 0, true)).toEqual(markerShapes("pointer", 100, 100, 0, true));
   });
   function setup(on) {
     const original = vi.fn();
     const proto = { _refreshTurnMarker: original };
     const ticker = { add: vi.fn(), remove: vi.fn() };
-    class G { constructor() { this.position = { set() {} }; } clear() {} lineStyle() {} drawCircle() {} destroy() { this.destroyed = true; } }
+    class G { constructor() { this.position = { set() {} }; } clear() {} lineStyle() { return this; } beginFill() { return this; } endFill() { return this; } drawPolygon() { return this; } drawRect() { return this; } destroy() { this.destroyed = true; } }
     const env = { CONFIG: { Token: { objectClass: { prototype: proto } } }, CONST: { TOKEN_TURN_MARKER_MODES: { DISABLED: 0 } }, PIXI: { Graphics: G },
       canvas: { app: { ticker }, tokens: { turnMarkers: new Set() } }, game: { combat: { combatant: { tokenId: "t1" } } } };
     const state = { on };
     installTurnMarker({ env, enabled: () => state.on });
-    const token = { id: "t1", x: 0, y: 0, w: 100, h: 100, center: { x: 50, y: 50 }, document: { turnMarker: { mode: 1 } }, children: [], addChildAt(c) { this.children.unshift(c); }, turnMarker: { destroy: vi.fn() } };
+    const token = { id: "t1", x: 0, y: 0, w: 100, h: 100, center: { x: 50, y: 50 }, document: { turnMarker: { mode: 1 } }, children: [], addChild(c) { this.children.push(c); }, turnMarker: { destroy: vi.fn() } };
     return { proto, original, token, ticker, state, env };
   }
-  it("on: Foundry's spinning marker goes, Buxa's ring comes; not your turn: nothing", () => {
+  it("on: Foundry's spinning marker goes, Buxa's pointer comes; not your turn: nothing", () => {
     const w = setup(true);
     const foundry = w.token.turnMarker;
     w.proto._refreshTurnMarker.call(w.token);

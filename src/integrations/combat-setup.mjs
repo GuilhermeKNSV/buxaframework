@@ -26,8 +26,8 @@ export function setupCombat({ env, runtime, inventory, loot, effects, notify }) 
   const looks = createLooks({ gateway: runtime.gateway, scene: () => env.canvas?.scene ?? null });
   installLookAnim({ env });
   installTokenHud({ env, enabled: () => runtime.registry.get("tokenHudLean") !== false, looks });
-  const marker = installTurnMarker({ env, enabled: () => runtime.registry.get("turnMarker") !== false });
-  runtime.events.on("setting.changed", (p) => { if (p?.key === "turnMarker") marker?.refreshAll(); });
+  const marker = installTurnMarker({ env, enabled: () => runtime.registry.get("turnMarker") !== false, style: () => runtime.registry.get("turnMarkerStyle") ?? "pointer" });
+  runtime.events.on("setting.changed", (p) => { if (p?.key === "turnMarker" || p?.key === "turnMarkerStyle") marker?.refreshAll(); });
   const turns = createCombatTurns({ env, events: runtime.events, effects, logger: runtime.logger });
   turns.start();
   const kill = createKill({

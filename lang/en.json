@@ -290,6 +290,14 @@
         "mine": "Only “Your turn”",
         "always": "Whose turn it is",
         "never": "Nothing"
+      },
+      "TurnMarkerStyle": {
+        "Name": "Turn marker style",
+        "Hint": "What shows on the map for whoever's turn it is.",
+        "pointer": "Arrow above the token",
+        "brackets": "Corner brackets",
+        "bar": "Bar under the token",
+        "cell": "Lit square"
       }
     },
     "SafeMode": {

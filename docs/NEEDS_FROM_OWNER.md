@@ -1,5 +1,10 @@
 # Needs from owner (living checklist)
 
+## Open — turn marker (board 44, B) and square UI: check in Foundry
+- [ ] In combat, a gold arrow bobs above the token whose turn it is (no ring, no spinning); it moves to the next token on End turn.
+- [ ] Buxa settings → Combat → Turn marker style: brackets / bar / lit square also work.
+- [ ] No rounded corners left anywhere (round things stay round: portraits, token pictures, orbs, level badge).
+
 ## Open — Looks (board 43): check in Foundry
 - [ ] Sheet: the small gold button on the portrait (bottom-left) opens Looks. "New look" (first one starts as the actor now), rename, pick Token / Full body pictures, pick an animation, Play preview, Duplicate, Delete.
 - [ ] "Wear this look": sheet portrait, combat carousel picture and the token on the map change; the animation plays for everyone (a player client too).

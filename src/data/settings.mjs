@@ -133,6 +133,7 @@ export const SETTING_DEFINITIONS = {
   // Board 42 (owner 2026-11-13): Buxa's movement ruler (no colours, walked this turn) and turn marker. Off: Foundry's.
   movementRuler: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.MovementRuler.Name", hint: "BUXA.Settings.MovementRuler.Hint" },
   tokenHudLean: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.TokenHudLean.Name", hint: "BUXA.Settings.TokenHudLean.Hint" },
+  turnMarkerStyle: { scope: "world", config: false, type: String, default: "pointer", choices: { pointer: "BUXA.Settings.TurnMarkerStyle.pointer", brackets: "BUXA.Settings.TurnMarkerStyle.brackets", bar: "BUXA.Settings.TurnMarkerStyle.bar", cell: "BUXA.Settings.TurnMarkerStyle.cell" }, name: "BUXA.Settings.TurnMarkerStyle.Name", hint: "BUXA.Settings.TurnMarkerStyle.Hint" },
   turnMarker: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.TurnMarker.Name", hint: "BUXA.Settings.TurnMarker.Hint" },
   autoKill: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.AutoKill.Name", hint: "BUXA.Settings.AutoKill.Hint" },
   newNpcMode: {

@@ -19,7 +19,7 @@ export const SETTINGS_GROUPS = Object.freeze([
   { id: "notices", rows: [{ kind: "number", key: "noticeSeconds" }] },
   { id: "directories", rows: [{ kind: "toggle", key: "buxaDirectories" }] },
   { id: "mapfx", rows: [{ kind: "toggle", key: "lootFxOn" }, { kind: "path", key: "lootFxPlaced" }, { kind: "path", key: "lootFxLooted" }, { kind: "path", key: "lootFxOpened" }] },
-  { id: "combat", rows: [{ kind: "toggle", key: "combatPane" }, { kind: "toggle", key: "movementRuler" }, { kind: "toggle", key: "turnMarker" }, { kind: "toggle", key: "tokenHudLean" }, { kind: "toggle", key: "autoKill" }, { kind: "toggle", key: "carouselOn" }, { kind: "choice", key: "carouselBars" }, { kind: "choice", key: "carouselEnemies" }, { kind: "toggle", key: "carouselEffects" }, { kind: "toggle", key: "carouselBeforeStart" }, { kind: "choice", key: "carouselDefeated" }, { kind: "choice", key: "carouselPlate" }, { kind: "choice", key: "carouselPosition" }, { kind: "choice", key: "carouselSize" }] },
+  { id: "combat", rows: [{ kind: "toggle", key: "combatPane" }, { kind: "toggle", key: "movementRuler" }, { kind: "toggle", key: "turnMarker" }, { kind: "choice", key: "turnMarkerStyle" }, { kind: "toggle", key: "tokenHudLean" }, { kind: "toggle", key: "autoKill" }, { kind: "toggle", key: "carouselOn" }, { kind: "choice", key: "carouselBars" }, { kind: "choice", key: "carouselEnemies" }, { kind: "toggle", key: "carouselEffects" }, { kind: "toggle", key: "carouselBeforeStart" }, { kind: "choice", key: "carouselDefeated" }, { kind: "choice", key: "carouselPlate" }, { kind: "choice", key: "carouselPosition" }, { kind: "choice", key: "carouselSize" }] },
   { id: "advanced", rows: [{ kind: "toggle", key: "debug" }] }
 ]);
 
