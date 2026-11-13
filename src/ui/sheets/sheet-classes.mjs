@@ -3,6 +3,7 @@ import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { explainUse } from "../base/use-why.mjs";
 import { prepareItemSheetContext } from "./item-sheet-context.mjs";
 import { createActorSheetClass } from "./actor-sheet.mjs";
+import { createLooksWindowClass } from "../apps/looks-window.mjs";
 import { createFloatingInventory } from "./inventory-float.mjs";
 import { createInventoryTab } from "./inventory-tab.mjs";
 import { createEffectsStrip } from "./effects-strip.mjs";
@@ -21,7 +22,7 @@ import { createCorpseWindows } from "./corpse-window.mjs";
  * Builds the sheet classes from Foundry's application namespace (passed in, so nothing
  * touches Foundry globals at import time). `env` supplies game/CONFIG access for context.
  */
-export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false, bagAccess = null, myActor = () => null, npc = null, kill = null } = {}) {
+export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false, bagAccess = null, myActor = () => null, npc = null, kill = null, looks = null } = {}) {
   // Set below, once the strip exists; the item sheet draws an Effect as an effect sheet (M5-7, board 16).
   let effectSheets = null;
   const fxInfo = createEffectInfo(env, { resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id });
@@ -189,7 +190,9 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   // Bag windows (M6, board 26): a carried bag popped out, a bag on the scene.
   const bagWindows = registry && invTab && bagAccess ? createBagWindows(applications, BuxaAppMixin, { env, registry, invTab, inventory, bagAccess, equipment, myActor }) : null;
   if (bagWindows) invTab.setBagWindows(bagWindows);
-  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, env, npc, dropTable });
+  // Board 43: the Looks window (the gold button on the portrait).
+  const LooksWindow = looks ? createLooksWindowClass(applications, BuxaAppMixin, { env, looks }) : null;
+  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, env, npc, dropTable, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null });
   // NPCs get the same sheet as their default (spec sheets R2, R16: one sheet, two presentations).
   class NpcSheet extends ActorSheet {}
   // Corpse windows (M10-3, board 37): what is left on a dead NPC, taken through the GM.

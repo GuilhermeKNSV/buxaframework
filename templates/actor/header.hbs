@@ -2,6 +2,7 @@
 <header class="bxf-ps__head">
   <div class="bxf-ps__avatar">
     <button type="button" class="bxf-ps__portrait" data-action="bxfPortrait" aria-label="{{localize "BUXA.Sheet.Portrait"}}"><img src="{{portrait}}" alt=""></button>
+  {{#if looksButton}}<button type="button" class="bxf-ps__looks" data-action="bxfLooks" aria-label="{{localize "BUXA.Lk.Open"}}" data-tooltip="{{localize "BUXA.Lk.Open"}}"><i class="fa-solid fa-masks-theater" inert></i></button>{{/if}}
     {{#if level.show}}<span class="bxf-ps__badge" aria-label="{{level.label}} {{level.value}}"><b data-bxf-roll="level">{{level.value}}</b></span>{{/if}}
   </div>
   {{#if level.canChange}}

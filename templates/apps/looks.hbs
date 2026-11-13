@@ -1,0 +1,70 @@
+<div class="bxf-lk">
+  <header class="bxf-lk__hd">
+    <b>{{localize "BUXA.Lk.Heading"}}</b>
+    <small>{{countLabel}}</small>
+  </header>
+  <div class="bxf-lk__bd">
+    <nav class="bxf-lk__list" aria-label="{{localize "BUXA.Lk.Heading"}}">
+      {{#each cards}}
+      <button type="button" class="bxf-lk__card{{#if on}} is-on{{/if}}" data-action="bxfLookPick" data-id="{{id}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">
+        <span class="bxf-lk__art">{{#if art}}<img src="{{art}}" alt="">{{else if token}}<img src="{{token}}" alt="" class="is-token">{{/if}}<i class="bxf-lk__tok">{{#if token}}<img src="{{token}}" alt="">{{/if}}</i></span>
+        <span class="bxf-lk__meta"><b>{{name}}</b><small>{{animLabel}}</small></span>
+        {{#if worn}}<em class="bxf-lk__worn">{{localize "BUXA.Lk.Worn"}}</em>{{/if}}
+      </button>
+      {{/each}}
+      {{#if canAdd}}<button type="button" class="bxf-lk__add" data-action="bxfLookAdd"><i class="fa-solid fa-plus" inert></i> {{localize "BUXA.Lk.New"}}</button>{{/if}}
+    </nav>
+    {{#if card}}
+    <section class="bxf-lk__ed">
+      <div class="bxf-lk__fields">
+        <label class="bxf-lk__field">
+          <span class="bxf-lk__lbl">{{localize "BUXA.Lk.Name"}}</span>
+          <input type="text" class="bxf-lk__name" name="name" value="{{card.name}}" maxlength="40" data-bxf-look-name>
+        </label>
+        <div class="bxf-lk__field">
+          <span class="bxf-lk__lbl">{{localize "BUXA.Lk.Pictures"}}</span>
+          <div class="bxf-lk__pics">
+            <button type="button" class="bxf-lk__pic" data-action="bxfLookImage" data-field="token">
+              <span class="bxf-lk__im is-round">{{#if card.token}}<img src="{{card.token}}" alt="">{{else}}<i class="fa-solid fa-image" inert></i>{{/if}}</span>
+              <span class="bxf-lk__pn">{{localize "BUXA.Lk.Token"}}</span>
+              <small>{{localize "BUXA.Lk.TokenHint"}}</small>
+            </button>
+            <button type="button" class="bxf-lk__pic" data-action="bxfLookImage" data-field="art">
+              <span class="bxf-lk__im is-tall">{{#if card.art}}<img src="{{card.art}}" alt="">{{else}}<i class="fa-solid fa-image" inert></i>{{/if}}</span>
+              <span class="bxf-lk__pn">{{localize "BUXA.Lk.Art"}}</span>
+              <small>{{localize "BUXA.Lk.ArtHint"}}</small>
+            </button>
+          </div>
+        </div>
+        <div class="bxf-lk__field">
+          <span class="bxf-lk__lbl">{{localize "BUXA.Lk.Anim"}}</span>
+          <div class="bxf-lk__anims" role="radiogroup" aria-label="{{localize "BUXA.Lk.Anim"}}">
+            {{#each anims}}<button type="button" role="radio" class="bxf-lk__anim{{#if on}} is-on{{/if}}" aria-checked="{{#if on}}true{{else}}false{{/if}}" data-action="bxfLookAnim" data-anim="{{id}}">{{label}}</button>{{/each}}
+          </div>
+        </div>
+      </div>
+      <div class="bxf-lk__pv">
+        <div class="bxf-lk__stage"><span class="bxf-lk__tk" data-bxf-look-preview>{{#if card.token}}<img src="{{card.token}}" alt="">{{/if}}</span></div>
+        <button type="button" class="bxf-lk__play" data-action="bxfLookPlay"><i class="fa-solid fa-play" inert></i> {{localize "BUXA.Lk.Play"}}</button>
+        <small>{{animHint}}</small>
+      </div>
+    </section>
+    {{else}}
+    <section class="bxf-lk__empty">
+      <i class="fa-solid fa-masks-theater" inert></i>
+      <b>{{localize "BUXA.Lk.EmptyTitle"}}</b>
+      <span>{{localize "BUXA.Lk.EmptyText"}}</span>
+      <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfLookAdd">{{localize "BUXA.Lk.New"}}</button>
+    </section>
+    {{/if}}
+  </div>
+  <footer class="bxf-lk__ft">
+    {{#if card}}
+    <button type="button" class="bxf-btn bxf-btn--quiet" data-action="bxfLookDuplicate"{{#unless canAdd}} disabled{{/unless}}><i class="fa-solid fa-clone" inert></i> {{localize "BUXA.Lk.Duplicate"}}</button>
+    <button type="button" class="bxf-btn bxf-btn--quiet bxf-btn--danger" data-action="bxfLookDelete"><i class="fa-solid fa-trash" inert></i> {{localize "BUXA.Lk.Delete"}}</button>
+    {{/if}}
+    <span class="bxf-lk__gap"></span>
+    <button type="button" class="bxf-btn" data-action="bxfLookClose">{{localize "BUXA.Common.Close"}}</button>
+    {{#if card}}<button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfLookWear"{{#if card.worn}} disabled{{/if}}>{{#if card.worn}}{{localize "BUXA.Lk.Wearing"}}{{else}}{{localize "BUXA.Lk.Wear"}}{{/if}}</button>{{/if}}
+  </footer>
+</div>

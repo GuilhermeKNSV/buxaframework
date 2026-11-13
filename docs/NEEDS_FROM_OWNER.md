@@ -1,5 +1,10 @@
 # Needs from owner (living checklist)
 
+## Open — Looks (board 43): check in Foundry
+- [ ] Sheet: the small gold button on the portrait (bottom-left) opens Looks. "New look" (first one starts as the actor now), rename, pick Token / Full body pictures, pick an animation, Play preview, Duplicate, Delete.
+- [ ] "Wear this look": sheet portrait, combat carousel picture and the token on the map change; the animation plays for everyone (a player client too).
+- [ ] Token right-click: the masks button shows the actor's looks; a click switches with the animation. Owners and GM only. Try all ten animations on the map (only the window preview was checked in a browser).
+
 ## Open — morning 2026-11-13: board 42 and bug fixes (check in Foundry)
 - [ ] **Movement ruler (board 42):** drag a token: one white line, no coloured squares; one label at the end: this move, "walked N" this turn and total / speed (red when over). Settings → Combat & death → Buxa movement ruler off gives the system's ruler back.
 - [ ] **Turn marker (board 42):** the token whose turn it is has a gold ring with a slow glow (no spinning); Next moves it; ending combat removes it. Setting off gives Foundry's marker.

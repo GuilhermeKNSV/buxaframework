@@ -1,0 +1,152 @@
+import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs";
+import { notices } from "../base/notices.mjs";
+import { pickImage } from "../base/image-pick.mjs";
+import { ANIMS, LOOK_LIMITS } from "../../core/looks/looks.mjs";
+
+/**
+ * Looks window (board 43): an actor's look cards on the left (the worn one marked), the chosen card's editor on the
+ * right (name, token and full-body pictures, one of ten animations with a live preview). Saves as you change;
+ * "Wear this look" switches now. One window per actor; it follows changes made elsewhere (another client, the token
+ * right-click strip).
+ *
+ * deps: { env, looks (services/looks) }
+ */
+export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks }) {
+  const { HandlebarsApplicationMixin, ApplicationV2 } = api;
+  const L = (k) => env.game.i18n.localize(k);
+  const F = (k, d) => env.game.i18n.format(k, d);
+  const animLabel = (a) => L(`BUXA.Lk.Anims.${a}.Name`);
+  const open = new Map();
+  const failed = (r) => {
+    if (r.ok || r.reason === "not-allowed") return;
+    const k = `BUXA.Lk.Fail.${r.reason}`;
+    notices.warn(env.game.i18n.has(k) ? L(k) : L("BUXA.Lk.Fail.failed"));
+  };
+
+  class LooksWindow extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {
+    static DEFAULT_OPTIONS = {
+      classes: ["bxf", "bxf-lk-window"],
+      window: { resizable: true, icon: "fa-solid fa-masks-theater" },
+      position: { width: 760, height: "auto" },
+      actions: {
+        bxfLookPick: LooksWindow.#pick, bxfLookAdd: LooksWindow.#add, bxfLookImage: LooksWindow.#image,
+        bxfLookAnim: LooksWindow.#anim, bxfLookPlay: LooksWindow.#play, bxfLookDuplicate: LooksWindow.#duplicate,
+        bxfLookDelete: LooksWindow.#delete, bxfLookWear: LooksWindow.#wear, bxfLookClose: function () { return this.close(); }
+      }
+    };
+    static PARTS = { body: { template: `${TEMPLATE_ROOT}/apps/looks.hbs` } };
+
+    constructor(actor, options = {}) {
+      super({ id: `bxf-looks-${actor.id}`, ...options });
+      this.actor = actor;
+      const l = looks.read(actor);
+      this.selected = l.worn ?? l.cards[0]?.id ?? null;
+      this.hook = env.Hooks.on("updateActor", (a, changes) => {
+        if (a === this.actor && (changes?.flags?.[MODULE_ID]?.looks !== undefined || "name" in (changes ?? {}))) this.render({ window: { title: this.title } });
+      });
+    }
+    get title() { return F("BUXA.Lk.Title", { name: this.actor.name }); }
+
+    async _prepareContext() {
+      const l = looks.read(this.actor);
+      if (!l.cards.some((c) => c.id === this.selected)) this.selected = l.worn ?? l.cards[0]?.id ?? null;
+      const card = l.cards.find((c) => c.id === this.selected) ?? null;
+      return {
+        countLabel: l.cards.length ? F("BUXA.Lk.Count", { n: l.cards.length }) : L("BUXA.Lk.CountNone"),
+        cards: l.cards.map((c) => ({ ...c, on: c.id === this.selected, worn: c.id === l.worn, animLabel: animLabel(c.anim) })),
+        canAdd: l.cards.length < LOOK_LIMITS.cards,
+        card: card && { ...card, worn: card.id === l.worn },
+        anims: ANIMS.map((id) => ({ id, label: animLabel(id), on: card?.anim === id })),
+        animHint: card ? `${animLabel(card.anim)}: ${L(`BUXA.Lk.Anims.${card.anim}.Hint`)}` : ""
+      };
+    }
+
+    _onRender(context, options) {
+      super._onRender?.(context, options);
+      const input = this.element.querySelector("[data-bxf-look-name]");
+      input?.addEventListener("change", () => this.#set("name", input.value));
+      input?.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); input.blur(); } });
+    }
+
+    _onClose(options) {
+      super._onClose?.(options);
+      env.Hooks.off("updateActor", this.hook);
+      open.delete(this.actor.id);
+    }
+
+    async #run(action) {
+      const r = await looks.act(this.actor, action);
+      failed(r);
+      return r;
+    }
+    #set(field, value) { return this.selected ? this.#run({ type: "set", id: this.selected, field, value }) : null; }
+
+    /** Plays the chosen animation on the preview token (CSS keyframes bxf-lk-<anim>, motion.css respects reduced motion). */
+    #preview() {
+      const el = this.element?.querySelector("[data-bxf-look-preview]");
+      const anim = looks.read(this.actor).cards.find((c) => c.id === this.selected)?.anim;
+      if (!el || !anim) return;
+      el.dataset.anim = "";
+      void el.offsetWidth;
+      el.dataset.anim = anim;
+    }
+
+    static #pick(_e, el) { this.selected = el.dataset.id; return this.render(); }
+
+    static async #add() {
+      const id = env.foundry.utils.randomID();
+      const n = looks.read(this.actor).cards.length;
+      const proto = this.actor.prototypeToken?.texture?.src ?? "";
+      // The first look starts as what the actor looks like now, so wearing another can always come back.
+      const r = await this.#run({ type: "add", id, name: n ? F("BUXA.Lk.NewName", { n: n + 1 }) : L("BUXA.Lk.FirstName"), token: n ? "" : proto, art: n ? "" : this.actor.img });
+      if (r.ok) { this.selected = id; this.render(); }
+    }
+
+    static async #image(_e, el) {
+      const field = el.dataset.field;
+      const card = looks.read(this.actor).cards.find((c) => c.id === this.selected);
+      if (!card) return;
+      const path = await pickImage({ current: card[field] ?? "", allowNone: true });
+      if (path !== null) await this.#set(field, path);
+    }
+
+    static async #anim(_e, el) {
+      const r = await this.#set("anim", el.dataset.anim);
+      if (r?.ok) { await this.render(); this.#preview(); }
+    }
+
+    static #play() { this.#preview(); }
+
+    static async #duplicate() {
+      const id = env.foundry.utils.randomID();
+      const r = await this.#run({ type: "duplicate", from: this.selected, id });
+      if (r.ok) { this.selected = id; this.render(); }
+    }
+
+    static async #delete() {
+      const card = looks.read(this.actor).cards.find((c) => c.id === this.selected);
+      if (!card) return;
+      const yes = await api.DialogV2.confirm({
+        window: { title: L("BUXA.Lk.Delete") }, classes: ["bxf", "bxf-dialog"],
+        content: `<p>${F("BUXA.Lk.DeleteAsk", { name: env.foundry.utils.escapeHTML(card.name) })}</p>`
+      });
+      if (yes) await this.#run({ type: "remove", id: card.id });
+    }
+
+    static async #wear() {
+      const r = await looks.wearOnActor(this.actor, this.selected);
+      failed(r);
+      if (r.ok) this.#preview();
+    }
+
+    /** Opens (or brings forward) the actor's Looks window. */
+    static open(actor) {
+      if (!actor?.isOwner) return null;
+      const w = open.get(actor.id) ?? new LooksWindow(actor);
+      open.set(actor.id, w);
+      return w.render({ force: true });
+    }
+  }
+
+  return LooksWindow;
+}

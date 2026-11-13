@@ -16,7 +16,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Buxa player sheet (M3). Thin: every rule lives in the progression service / core; this class
  * turns clicks into service calls and renders. deps: { progression, uiState, env }.
  */
-export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, env, npc = null, dropTable = null }) {
+export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, env, npc = null, dropTable = null, openLooks = null }) {
   const { HandlebarsApplicationMixin, DialogV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -35,7 +35,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         bxfSpend: BuxaActorSheet.#spend, bxfRefund: BuxaActorSheet.#refund, bxfAddPoints: BuxaActorSheet.#addPoints,
         bxfLevelUp: BuxaActorSheet.#levelUp, bxfLevelDown: BuxaActorSheet.#levelDown, bxfRebirth: BuxaActorSheet.#rebirth,
         bxfRollMenu: BuxaActorSheet.#rollMenu, bxfBreakdown: BuxaActorSheet.#breakdown,
-        bxfToggle: BuxaActorSheet.#toggle, bxfPortrait: BuxaActorSheet.#portrait,
+        bxfToggle: BuxaActorSheet.#toggle, bxfPortrait: BuxaActorSheet.#portrait, bxfLooks: function () { return openLooks?.(this.actor); },
         bxfLink: BuxaActorSheet.#link, bxfAward: BuxaActorSheet.#award, bxfNpcSettings: function () { return npcTools?.settings(this); },
         bxfInvSort: function (_e, el) { return invTab?.sort(this, el); },
         // M11b (R23, board 39): a breakdown's item line shows that item in the inventory.

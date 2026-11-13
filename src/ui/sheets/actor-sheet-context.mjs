@@ -89,6 +89,7 @@ export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, l
     isGM,
     tabLabel: cfg.general.tabLabel,
     portrait: actor.img,
+    looksButton: actor.isOwner === true,
     fields,
     level: { show: cfg.level.enabled, label: cfg.level.label, value: state.level, canChange: canLevel, canDown: canLevel && state.level > 0 },
     pools,

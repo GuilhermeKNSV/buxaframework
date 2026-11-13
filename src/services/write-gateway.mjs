@@ -28,9 +28,9 @@ export function createWriteGateway({ moduleId, deleteOperator, logger }) {
 
   const readFlag = (doc, key) => doc._source?.flags?.[moduleId]?.[key];
 
-  async function write(doc, data, context) {
+  async function write(doc, data, context, extra = {}) {
     try {
-      await doc.update(data, { buxa: { via: "gateway", ...context } });
+      await doc.update(data, { ...extra, buxa: { via: "gateway", ...context } });
       return { ok: true, changed: true };
     } catch (error) {
       logger.userError(`Could not save changes to "${doc.name ?? doc.uuid}".`, error);
@@ -80,12 +80,13 @@ export function createWriteGateway({ moduleId, deleteOperator, logger }) {
   /**
    * Update ordinary document fields (e.g. system.quantity). Only values that differ from the
    * document's source are sent; returns changed:false when nothing differs.
+   * options: Foundry update options passed along (e.g. a token's `animation`); `buxa` is always the gateway's.
    */
-  function update(doc, changes, { context } = {}) {
+  function update(doc, changes, { context, options } = {}) {
     return enqueue(doc, async () => {
       const effective = pickDifferences(doc._source ?? {}, changes);
       if (!effective) return { ok: true, changed: false };
-      return write(doc, effective, context);
+      return write(doc, effective, context, options);
     });
   }
 

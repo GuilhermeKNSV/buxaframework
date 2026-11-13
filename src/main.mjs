@@ -410,7 +410,7 @@ Hooks.once("init", () => {
     actor.updateSource({ [`flags.${MODULE_ID}.npc`]: npc.initialFlag() });
   });
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
-    npc, kill: combatSvc.kill,
+    npc, kill: combatSvc.kill, looks: combatSvc.looks,
     openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, equipment: equipmentRef, registry: runtime.registry, transfers, gateway: runtime.gateway, uiState,
     itemDisplay: () => runtime.registry.get("itemDisplay"),
     effects: effectRuntime, effectsUi, playersRemoveHarmful: () => runtime.registry.get("playersRemoveHarmful") === true,

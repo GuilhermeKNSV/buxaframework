@@ -328,3 +328,10 @@ Status: VERIFIED (client/common source).
 
 ## Token HUD (owner 2026-11-13, verified in V14 templates/hud/token-hud.hbs)
 - Controls: `.attribute.elevation`, `[data-action=locked]`, `[data-action=togglePalette][data-palette=effects|movementActions|levels]` with matching `.palette[data-palette=...]`, plus sort, config, visibility, target, combat. Render hook `renderTokenHUD(app, element)`; Buxa removes elevation, locked, effects, movementActions there (setting tokenHudLean).
+
+## Token picture change animation (Looks, board 43, verified in V14 client/canvas/placeables/token.mjs)
+- A `texture.src` change animates through `Token#animate` with a TextureTransitionFilter (`#handleTransitionChanges`); the type comes from `options.animation.transition` or `_getAnimationTransition()` (default `"fade"`). `options.animation` (minus `linkToMovement`) is passed straight to `animate`, so `{ animation: { duration: 0 } }` makes the swap immediate.
+- After that, render flag `redraw` (set for `texture.src` changes) → `PlaceableObject#draw` → `_draw` then `Hooks.callAll("drawToken", token)`. A redraw also closes an open token HUD (`layer.hud.close()`).
+- `Token#_refreshMesh` (scale/anchor/alpha/tint), `#_refreshPosition` (`mesh.position = center`), `#_refreshRotation` (`mesh.angle`); render flags `refreshMesh`, `refreshPosition`, `refreshRotation`.
+- Buxa: the gateway's `update(doc, changes, { context, options })` passes Foundry options along; Looks sends `options.buxa.look` (broadcast) and `animation.duration: 0`, then animates the redrawn mesh on `canvas.app.ticker`.
+- `foundry.utils.escapeHTML` exists (common/utils/helpers.mjs).

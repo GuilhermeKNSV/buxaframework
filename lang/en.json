@@ -2503,6 +2503,83 @@
       "Before": "before",
       "MovedTurn": "moved this turn",
       "Walked": "walked"
+    },
+    "Lk": {
+      "Title": "Looks · {name}",
+      "Heading": "Looks",
+      "Open": "Looks",
+      "Switch": "Switch look",
+      "Count": "{n} looks · right-click a token to switch",
+      "CountNone": "No looks yet",
+      "New": "New look",
+      "FirstName": "Default",
+      "NewName": "Look {n}",
+      "Worn": "WORN",
+      "WornShort": "worn",
+      "Name": "Name",
+      "Pictures": "Pictures",
+      "Token": "Token",
+      "TokenHint": "on the map",
+      "Art": "Full body",
+      "ArtHint": "sheet and combat carousel",
+      "Anim": "Change animation",
+      "Play": "Play preview",
+      "Duplicate": "Duplicate",
+      "Delete": "Delete",
+      "DeleteAsk": "Delete the look <strong>{name}</strong>? Its pictures stay where they are.",
+      "Wear": "Wear this look",
+      "Wearing": "Worn now",
+      "EmptyTitle": "No looks yet",
+      "EmptyText": "A look is a token picture, a full-body picture and how the change plays. The first one starts as this character looks now.",
+      "Anims": {
+        "fade": {
+          "Name": "Fade",
+          "Hint": "fades in softly"
+        },
+        "flip": {
+          "Name": "Flip",
+          "Hint": "turns like a coin"
+        },
+        "spin": {
+          "Name": "Spin",
+          "Hint": "spins in a full turn"
+        },
+        "pop": {
+          "Name": "Pop",
+          "Hint": "grows in with a small bounce"
+        },
+        "shrink": {
+          "Name": "Shrink",
+          "Hint": "shrinks and grows back"
+        },
+        "flash": {
+          "Name": "Flash",
+          "Hint": "a white flash"
+        },
+        "rise": {
+          "Name": "Rise",
+          "Hint": "rises from below"
+        },
+        "drop": {
+          "Name": "Drop",
+          "Hint": "drops in and bounces"
+        },
+        "glitch": {
+          "Name": "Glitch",
+          "Hint": "flickers like a bad signal"
+        },
+        "swirl": {
+          "Name": "Swirl",
+          "Hint": "swirls in from nothing"
+        }
+      },
+      "Fail": {
+        "full": "This character has the most looks it can have (24).",
+        "missing": "That look is gone.",
+        "empty": "This look has no pictures yet.",
+        "bad-anim": "Unknown animation.",
+        "failed": "Could not change the look."
+      }
     }
   }
 }

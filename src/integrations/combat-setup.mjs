@@ -5,6 +5,8 @@ import { createNpcPlacement } from "./npc-placement.mjs";
 import { installMovementRuler } from "./movement-ruler.mjs";
 import { installTurnMarker } from "./turn-marker.mjs";
 import { installTokenHud } from "./token-hud.mjs";
+import { installLookAnim } from "./look-anim.mjs";
+import { createLooks } from "../services/looks.mjs";
 import { MODULE_ID } from "../data/module.mjs";
 
 /**
@@ -13,14 +15,17 @@ import { MODULE_ID } from "../data/module.mjs";
  * only when the world setting is on, by the active GM, for NPCs the combat stream just marked defeated.
  * M10-4: the encounter service (native Combat documents) and the NPC placement ghost for the combat pane.
  * deps: { env, runtime: { gateway, authority, registry, events, logger }, inventory, loot, effects, notify: { warn } }
- * → { kill, encounter, placement, turns }
+ * → { kill, encounter, placement, turns, looks }
  */
 export function setupCombat({ env, runtime, inventory, loot, effects, notify }) {
   const { game, foundry, CONFIG } = env;
   // Board 42: Buxa's movement ruler and turn marker (settings movementRuler / turnMarker; off gives Foundry's).
   installMovementRuler({ env, enabled: () => runtime.registry.get("movementRuler") !== false, template: `modules/${MODULE_ID}/templates/canvas/waypoint-label.hbs` });
   // Owner 2026-11-13: a leaner token right-click menu (setting tokenHudLean).
-  installTokenHud({ env, enabled: () => runtime.registry.get("tokenHudLean") !== false });
+  // Board 43: looks (cards of token + full-body picture), switched from the token's right-click with an animation.
+  const looks = createLooks({ gateway: runtime.gateway, scene: () => env.canvas?.scene ?? null });
+  installLookAnim({ env });
+  installTokenHud({ env, enabled: () => runtime.registry.get("tokenHudLean") !== false, looks });
   const marker = installTurnMarker({ env, enabled: () => runtime.registry.get("turnMarker") !== false });
   runtime.events.on("setting.changed", (p) => { if (p?.key === "turnMarker") marker?.refreshAll(); });
   const turns = createCombatTurns({ env, events: runtime.events, effects, logger: runtime.logger });
@@ -55,5 +60,5 @@ export function setupCombat({ env, runtime, inventory, loot, effects, notify }) 
   });
   const why = (c) => (game.i18n.has(`BUXA.Cp.Why.${c}`) ? game.i18n.localize(`BUXA.Cp.Why.${c}`) : c);
   const placement = createNpcPlacement({ env, encounter, notify, why });
-  return { kill, encounter, placement, turns };
+  return { kill, encounter, placement, turns, looks };
 }

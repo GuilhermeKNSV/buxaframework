@@ -303,6 +303,13 @@
       "w": 1240,
       "h": 480,
       "title": "42 \u00b7 Movement ruler and turn marker"
+    },
+    "Looks.dc.html": {
+      "x": 1320,
+      "y": 21900,
+      "w": 1240,
+      "h": 620,
+      "title": "43 \u00b7 Looks (token + full body, animated change)"
     }
   },
   "order": [
@@ -347,7 +354,8 @@
     "M11bSmall.dc.html",
     "DocEditor.dc.html",
     "SidebarButtons.dc.html",
-    "MovementRuler.dc.html"
+    "MovementRuler.dc.html",
+    "Looks.dc.html"
   ],
   "notes": {
     "title": {

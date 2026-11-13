@@ -10,6 +10,8 @@
   tables, corpses looted once through the GM, Buxa combat pane, Buxa combat carousel (replaces the Combat Tracker Dock
   support), public combat hooks and API.
 - M11a directories (Items, Actors, Scenes), Buxa settings window, safe mode.
+- Looks (board 43): look cards per actor (token + full-body picture + one of ten change animations), a Looks window
+  from the sheet portrait, and switching from the token's right-click menu with the animation for everyone.
 - M11b (in progress): New actor presets, actor drag ghost on the map, reveal source item, document and batch editor,
   sidebar buttons editor.
 
