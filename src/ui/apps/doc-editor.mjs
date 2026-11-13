@@ -46,7 +46,10 @@ export function createDocEditorClass({ api }, BuxaAppMixin, { env, gateway }) {
     async _prepareContext() {
       const docs = this.docs.map((d) => ({ source: d._source, rules: rulesOf(d) }));
       const fields = FIELDS[this.type];
-      const shown = (f) => !(this.batch && f.single);
+      // "Max per stack" only means something for stackable items (shown when on, or when the selection differs).
+      const stackable = "stackable" in this.raw ? this.raw.stackable === true || this.raw.stackable === "true"
+        : this.type === "Item" ? sharedValue(fields.find((f) => f.id === "stackable"), docs) !== false : true;
+      const shown = (f) => !(this.batch && f.single) && (f.id !== "stackMax" || stackable);
       const view = (f) => {
         const shared = sharedValue(f, docs);
         const value = f.id in this.raw ? this.raw[f.id] : shared === MIXED ? "" : shared;
@@ -86,7 +89,9 @@ export function createDocEditorClass({ api }, BuxaAppMixin, { env, gateway }) {
         if (!el) return;
         const id = el.dataset.docField;
         this.raw[id] = el.type === "checkbox" ? el.checked : el.value;
-        if (this.checked.has(id) || el.type === "checkbox") { this.checked.add(id); return; }
+        // Switches redraw (they can show or hide other fields); text keeps its cursor and redraws only once.
+        if (el.type === "checkbox") { this.checked.add(id); this.render(); return; }
+        if (this.checked.has(id)) return;
         this.checked.add(id);
         // The first keystroke ticks the field: redraw, then put the cursor back where it was.
         const at = el.selectionStart ?? null;

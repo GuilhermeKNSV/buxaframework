@@ -56,7 +56,7 @@ const sview = buildDirectoryView(sfolders, sdocs, { ...s, segment: "scenes", ope
 const side2 = (view, segments) => `<section class="tab sidebar-tab directory flexcol bxf bxf-dir active" style="width:300px;height:640px">${tpl("header")({ ...head, segments })}${tpl("list")({ v: view })}${tpl("footer")({ tabs: view.tabs, total: view.total, canAddTab: true })}</section>`;
 
 const page = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#6f6f6f;display:flex;gap:30px;align-items:flex-start}.wrapA{display:flex;gap:6px;align-items:flex-start}.bxf.bxf-dir-panels{position:static;height:560px}</style></head>
-<body class="${BODY_CLASSES}"><div class="wrapA"><div class="bxf bxf-dir-panels" style="pointer-events:auto">${panels}</div>${sidebarHtml(v, { text: "2 selected", canDelete: true })}</div>${sidebarHtml(searchView)}${sidebarHtml(emptyView)}${side2(aview, [{ id: "characters", label: "Characters", on: true }, { id: "npcs", label: "NPCs", on: false }])}${side2(sview, [])}</body></html>`;
+<body class="${BODY_CLASSES}"><div class="wrapA"><div class="bxf bxf-dir-panels" style="pointer-events:auto">${panels}</div>${sidebarHtml(v, { text: "2 selected", canDelete: true, canEdit: true })}</div>${sidebarHtml(searchView)}${sidebarHtml(emptyView)}${side2(aview, [{ id: "characters", label: "Characters", on: true }, { id: "npcs", label: "NPCs", on: false }])}${side2(sview, [])}</body></html>`;
 
 mkdirSync(`${root}design/previews`, { recursive: true });
 const file = `${root}design/previews/directory.html`;
