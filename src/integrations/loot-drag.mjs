@@ -318,6 +318,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
   function start() {
     doc.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 || drag || !env.canvas?.ready || !board()?.contains(e.target)) return;
+      if (env.document.body.classList.contains("bxf-gm-tool")) return; // a GM drawer tool owns the clicks
       if (env.canvas.activeLayer !== env.canvas.tokens) return;
       const rec = hit(e.clientX, e.clientY);
       if (!rec || tokenAt(e.clientX, e.clientY)) return;

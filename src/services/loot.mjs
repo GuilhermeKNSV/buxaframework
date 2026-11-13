@@ -161,7 +161,54 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     return { name: record.name, quantity: record.quantity, itemId: created.id };
   }
 
+  // ---- GM drawer tools (board 35) ----------------------------------------------------------------------
+  const gmOnly = (senderId) => { if (!F.user(senderId)?.isGM) reject("not-allowed"); };
+  const ids = (list) => (Array.isArray(list) ? list.filter((x) => typeof x === "string").slice(0, 500) : []);
+
+  /** Hide or show the shadow and beam of ground items (they look like part of the scene until picked up). */
+  async function handleQuiet({ payload, senderId }) {
+    gmOnly(senderId);
+    const scene = F.scene(payload.sceneId) ?? reject("no-scene");
+    const pick = ids(payload.recordIds);
+    await writeLoot(scene, (l) => {
+      const items = { ...l.items };
+      for (const id of pick) if (items[id]) items[id] = { ...items[id], quiet: payload.quiet === true, rev: (items[id].rev ?? 0) + 1 };
+      return { ...l, items };
+    }, "loot-quiet");
+    return { n: pick.length };
+  }
+
+  /** A ground item's map size and turn, written into its own rules so it keeps them when picked up and dropped. */
+  async function handleMapLook({ payload, senderId }) {
+    gmOnly(senderId);
+    const scene = F.scene(payload.sceneId) ?? reject("no-scene");
+    const scale = Math.round(Number(payload.scale));
+    const rot = Math.round(Number(payload.rot));
+    if (!(scale >= 20 && scale <= 400) || !(rot >= -180 && rot <= 180)) reject("bad-look");
+    await writeLoot(scene, (l) => {
+      const rec = l.items[payload.recordId] ?? reject("gone");
+      const f = rec.data.flags?.buxaframework ?? {};
+      const item = f.item ? { ...f.item, scene: { ...(f.item.scene ?? {}), scale, rot } } : f.item;
+      if (!item) reject("not-buxa");
+      const data = { ...rec.data, flags: { ...rec.data.flags, buxaframework: { ...f, item } } };
+      return { ...l, items: { ...l.items, [rec.id]: { ...rec, data, rev: (rec.rev ?? 0) + 1 } } };
+    }, "loot-map-look");
+    return { ok: true };
+  }
+
+  /** Remove picked ground items from the map. */
+  async function handleClear({ payload, senderId }) {
+    gmOnly(senderId);
+    const scene = F.scene(payload.sceneId) ?? reject("no-scene");
+    const pick = new Set(ids(payload.recordIds));
+    await writeLoot(scene, (l) => ({ ...l, items: Object.fromEntries(Object.entries(l.items).filter(([id]) => !pick.has(id))) }), "loot-clear");
+    return { n: pick.size };
+  }
+
   function register() {
+    authority.register("loot.quiet", handleQuiet);
+    authority.register("loot.mapLook", handleMapLook);
+    authority.register("loot.clear", handleClear);
     authority.register("loot.drop", handleDrop);
     authority.register("loot.pickup", handlePickup);
     authority.register("loot.place", handlePlace);
@@ -183,8 +230,11 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     place: (p) => ask("loot.place", p),
     move: (p) => ask("loot.move", p),
     toWorld: (p) => ask("loot.toWorld", p),
+    quiet: (p) => ask("loot.quiet", p),
+    mapLook: (p) => ask("loot.mapLook", p),
+    clear: (p) => ask("loot.clear", p),
     read: (scene) => readLoot(flagOf(scene)),
-    handlers: { handleDrop, handlePickup, handlePlace, handleMove, handleToWorld },
+    handlers: { handleDrop, handlePickup, handlePlace, handleMove, handleToWorld, handleQuiet, handleMapLook, handleClear },
     // Ground bags (bag-access.mjs) reuse the same checks and writes.
     internals: { lootOf, writeLoot, requester, tokenCenter, reject }
   };

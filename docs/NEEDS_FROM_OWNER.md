@@ -255,4 +255,4 @@
 - [ ] **M8 gate**: approve after the check above.
 - [x] **Board 33**: A forged.
 - [x] **Board 34**: B item card, without the icon square in the header.
-- [ ] **Board 35 (GM drawer and item tools)**: approve.
+- [x] **Board 35**: approved.

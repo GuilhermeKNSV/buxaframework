@@ -82,6 +82,8 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     shadow.beginFill(0x000000, 0.45).drawEllipse(0, 0, rec.size * 0.36, rec.size * 0.11).endFill();
     shadow.position.set(rec.size / 2, rec.size * 0.86);
     shadow.filters = [new P.BlurFilter(4)];
+    // Hidden by the GM (board 35): no shadow, no beam; it looks like part of the scene.
+    shadow.visible = rec.quiet !== true;
     box.addChild(shadow);
     // Items R79-R80: the item's own map image, else its stack art for this quantity, else its image;
     // a composite stack draws its copies as layers. Size, turn and opacity from the item's scene look.
@@ -109,7 +111,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     art.scale.set(fit);
     art.position.set(rec.size / 2, rec.size / 2);
     const rules = getRules();
-    const beam = rules.look === "pillar"
+    const beam = rules.look === "pillar" && rec.quiet !== true
       ? beams.make({ rarity: rec.rarity, size: rec.size, grid: env.canvas.grid?.size || rec.size, height: rules.beamHeight, strength: beamStrength(rec.rarity) })
       : null;
     if (beam) {
@@ -163,6 +165,8 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     for (const rec of list) {
       const s = sprites.get(rec.id);
       if (!s) { addSprite(rec, animate); continue; }
+      // Its look changed (GM tools: hidden, map size): redraw it in place.
+      if (s.rec.quiet !== rec.quiet || JSON.stringify(s.rec.look) !== JSON.stringify(rec.look)) { removeSprite(rec.id, false); addSprite(rec, false); continue; }
       if (s.rec.x !== rec.x || s.rec.y !== rec.y) {
         const from = { x: s.box.x, y: s.box.y };
         s.rec = rec;
@@ -334,7 +338,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
       return board()?.contains(e.target) ? hit(e.clientX, e.clientY, 0)?.id ?? null : null;
     };
     env.document.addEventListener("pointerdown", (e) => {
-      if (e.button !== 2 || !sprites.size) return;
+      if (e.button !== 2 || !sprites.size || env.document.body.classList.contains("bxf-gm-tool")) return;
       if (!board()?.contains(e.target) && !e.target.closest?.(".bxf-loot-tag")) return;
       // Right-click on an item: that item's beam and name only; on empty map: every item.
       // Right-click again: it closes (never "every item" by accident).
@@ -428,5 +432,5 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
   }
 
   if (!logger) throw new Error("loot canvas needs a logger");
-  return { start, sync, dropFromSheet, quickDrop, askQuantity, showOverlay, hideOverlay, showDropRange, hideDropRange, myActor };
+  return { start, sync, dropFromSheet, quickDrop, askQuantity, showOverlay, hideOverlay, showDropRange, hideDropRange, myActor, sprites: () => [...sprites.values()], hit };
 }

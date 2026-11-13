@@ -1,4 +1,6 @@
 // Wiring only: hooks → registration → services. No logic here (ADR 0004).
+import { createLootTools } from "./integrations/loot-tools.mjs";
+import { createGmDrawer } from "./ui/gm/gm-drawer.mjs";
 import { openItemMenu } from "./ui/base/item-menu.mjs";
 import { explainUse } from "./ui/base/use-why.mjs";
 import { createHotbarStore } from "./services/hotbar.mjs";
@@ -66,6 +68,7 @@ let floatingRef;
 let bagAccessRef;
 let bagWindowsRef;
 let hotbarRef;
+let lootRef;
 let inventoryRef;
 let itemUseRef;
 let equipArtEditorRef;
@@ -240,7 +243,7 @@ Hooks.once("init", () => {
   equipmentRef = equipment;
   inventoryRef = inventory;
   itemUseRef = itemUse;
-  const loot = createLoot({
+  const loot = lootRef = createLoot({
     gateway: runtime.gateway,
     authority: runtime.authority,
     inventory,
@@ -512,6 +515,11 @@ Hooks.once("ready", () => {
     explainUse: (res) => explainUse(res, (k) => game.i18n.localize(k)), openSettings: () => openHotbarSettings(hotbarStore)
   });
   hotbarRef.render();
+  // GM drawer (board 35): map tools for ground items.
+  if (game.user.isGM && lootCanvas) {
+    const lootTools = createLootTools({ env: globalThis, loot: lootRef, sprites: () => lootCanvas.sprites(), hit: (x, y) => lootCanvas.hit(x, y), notify: notices.notify, L: (k) => game.i18n.localize(k), F: (k, d) => game.i18n.format(k, d) });
+    createGmDrawer({ env: globalThis, tools: lootTools, reveal: { show: () => lootCanvas.showOverlay(), hide: () => lootCanvas.hideOverlay() } }).mount();
+  }
   const shown = (actor) => actor && hotbarRef.actor()?.uuid === actor.uuid;
   Hooks.on("updateUser", (user) => { if (user.id === game.user.id) hotbarRef.render(); });
   Hooks.on("updateActor", (actor) => { if (shown(actor)) hotbarRef.render(); });

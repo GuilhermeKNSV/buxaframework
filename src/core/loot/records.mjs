@@ -123,5 +123,7 @@ export function publicView(rec) {
     // Its inventory art (size, turn, offset) and plain-icon choice, so the tile carried over a sheet looks like the real tile.
     art: tileArt(rules?.art), plain: typeof rules?.display?.plainIcon === "boolean" ? rules.display.plainIcon : null,
     // A bag on the ground (M6, board 26/27): players may open it; locked shows a small lock.
+    // Hidden by the GM (board 35): no shadow and no beam, so it looks like part of the scene.
+    quiet: rec.quiet === true,
     bag: Array.isArray(rules?.storage?.compartments) && rules.storage.compartments.length ? { locked: Boolean(rules.storage.opening?.key) && rec.data?.flags?.buxaframework?.unlocked !== true } : null };
 }

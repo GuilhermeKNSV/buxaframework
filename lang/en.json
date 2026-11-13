@@ -2094,6 +2094,61 @@
     },
     "Menu": {
       "DoubleClick": "dbl-click"
+    },
+    "Gm": {
+      "Title": "GM drawer",
+      "Close": "Close the GM drawer",
+      "OnMap": "On the map",
+      "Tab": {
+        "items": "Items",
+        "chars": "Characters",
+        "fx": "Effects",
+        "scene": "Scene",
+        "more": "More"
+      },
+      "Tool": {
+        "hide": "Hide shadow and beam",
+        "show": "Show shadow and beam",
+        "resize": "Resize and rotate",
+        "reveal": "Reveal every item",
+        "clear": "Clear items"
+      },
+      "ToolHint": {
+        "hide": "Pick items; they look like part of the scene",
+        "show": "Pick items to give their shadow and beam back",
+        "resize": "Right-click an item on the map",
+        "reveal": "Beams and names, GM only, while held",
+        "clear": "Pick items to remove from the map"
+      },
+      "Soon": {
+        "chars": "Coming next: give points or levels, heal and refill resources, rest, for the selected tokens.",
+        "fx": "Coming next: apply an effect to the selected tokens, clear harmful effects.",
+        "scene": "Coming next: looting on or off, pickup distance, drop range.",
+        "more": "Coming next: shortcuts to Buxa settings, the Effects list and the equipment layout."
+      },
+      "Count": "{n} items",
+      "PickHint": "click or drag to pick · Ctrl+click to unpick",
+      "ResizeHint": "right-click an item on the map",
+      "Cancel": "Cancel",
+      "Confirm": "Confirm",
+      "Save": "Save",
+      "Reset": "Reset",
+      "Done": {
+        "hide": "{n} items now look like part of the scene.",
+        "show": "{n} items have their shadow and beam back.",
+        "clear": "{n} items removed from the map.",
+        "resize": "Map size saved.",
+        "close": "Done"
+      },
+      "Why": {
+        "no-scene": "Open a scene first.",
+        "not-allowed": "Only the GM can do that.",
+        "bad-look": "Size 20 to 400 %, turn -180 to 180°.",
+        "not-buxa": "That item has no Buxa rules to save a size in.",
+        "gone": "It is no longer there.",
+        "busy": "Busy, try again.",
+        "write-failed": "It could not be saved."
+      }
     }
   }
 }

@@ -30,7 +30,7 @@ describe("loot records (pure)", () => {
   });
   it("players only see name, art, rarity, quantity and place (R21)", () => {
     const r = makeRecord({ id: "r", data: { name: "Gem", flags: { [M]: { item: { rarity: "epic", secret: "x" } } } }, quantity: 1, point: { x: 0, y: 0 }, size: 10, at: 1 });
-    expect(Object.keys(publicView(r)).sort()).toEqual(["art", "bag", "id", "img", "look", "name", "plain", "quantity", "rarity", "rot", "shape", "size", "stack", "x", "y"]);
+    expect(Object.keys(publicView(r)).sort()).toEqual(["art", "bag", "id", "img", "look", "name", "plain", "quantity", "quiet", "rarity", "rot", "shape", "size", "stack", "x", "y"]);
   });
 });
 
@@ -133,3 +133,19 @@ describe("loot beam rules (design m4/BeamOptions A)", () => {
     expect(normalizeLootRules({ beamFrom: "nope", beamHeight: 0, names: "x" }).errors).toHaveLength(3);
   });
 });
+
+describe("GM drawer tools (board 35)", () => {
+  const drop = async (w) => (await w.loot.handlers.handleDrop({ payload: { sceneId: "s", actorUuid: "Actor.a", itemId: "i1", quantity: 1, point: { x: 500, y: 450 } }, senderId: "u" })).recordId;
+  it("quiet, map size and clear are GM only", async () => {
+    const w = world();
+    const id = await drop(w);
+    await expect(w.loot.handlers.handleQuiet({ payload: { sceneId: "s", recordIds: [id], quiet: true }, senderId: "u" })).rejects.toThrow("not-allowed");
+    const gm = world({ gm: true });
+    const gid = await drop(gm);
+    await gm.loot.handlers.handleQuiet({ payload: { sceneId: "s", recordIds: [gid], quiet: true }, senderId: "u" });
+    expect(gm.scene._source.flags[M].loot.items[gid].quiet).toBe(true);
+    await gm.loot.handlers.handleClear({ payload: { sceneId: "s", recordIds: [gid] }, senderId: "u" });
+    expect(gm.scene._source.flags[M].loot.items[gid]).toBeUndefined();
+  });
+});
+
