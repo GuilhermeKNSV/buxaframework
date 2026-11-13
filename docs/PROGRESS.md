@@ -48,4 +48,5 @@ Next: rework M3 design to the new progression/sheets requirements → approval �
 - M10-5: Dock portraits were built, then replaced the same day (owner): Buxa's own combat carousel, board 38 A Crown: `ui/combat/{carousel,carousel-context}.mjs`, `styles/features/carousel.css`, settings `carousel*`, `tools/preview-carousel.mjs`. Dock support removed. Pane tray: NPC rows, GM only.
 - Tests 536 (unit). Previews kill + combat pane pass the layout lint (browser with Foundry CSS). Nothing verified in Foundry yet.
 - Waiting: owner M10 gate (checklist at the top of NEEDS_FROM_OWNER). Then tag m10-combat.
-- Known gaps: tray attribute rolls are plain (no adv/dis menu); corpse ✝ marker not drawn (grey tint + defeated icon); main.mjs near its 600-line limit.
+- Night of 2026-11-13 (owner asleep, told to pick the recommended options): turn high-water mark (I1), public hooks + api.combat (R33), tray right-click advantage/disadvantage. Decision: no separate ✝ corpse marker (Foundry's defeated icon already marks it; a second symbol is clutter, rule 12).
+- Known gaps: main.mjs near its 600-line limit.

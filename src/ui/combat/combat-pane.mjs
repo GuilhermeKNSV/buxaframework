@@ -4,6 +4,8 @@ import { buildPaneView, PICKER_PAGE } from "./pane-context.mjs";
 import { unplaced, isPlayerActor } from "../../services/encounter.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
+import { rollMenu } from "../sheets/actor-sheet-context.mjs";
+import { openItemMenu } from "../base/item-menu.mjs";
 
 /**
  * Buxa's combat pane (M10-4, board 36; combat-death R2–R9, R29–R32). It replaces the sidebar's combat tab by
@@ -80,6 +82,12 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
       await super._onFirstRender(context, options);
       const el = this.element;
       el.addEventListener("click", (e) => this.#click(e));
+      el.addEventListener("contextmenu", (e) => {
+        const b = e.target.closest("[data-cp='roll']");
+        if (!b) return;
+        e.preventDefault();
+        this.#act("roll", b, e);
+      });
       el.addEventListener("dblclick", (e) => {
         const c = this.#combatant(e.target.closest("[data-cid]"));
         if (c && !e.target.closest("button")) c.actor?.sheet?.render(true);
@@ -166,7 +174,8 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
     }
 
     /** Tray buttons: roll an attribute, use an item (R9, R32). */
-    async #act(k, b) {
+    /** Tray buttons: use an item; roll an attribute (right-click: advantage / disadvantage, like the hotbar). */
+    async #act(k, b, event = null) {
       const actor = this.viewed?.combatants.get(b.dataset.id)?.actor;
       if (!actor || !env.game.user.isGM) return;
       if (k === "use") {
@@ -176,9 +185,17 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
       }
       const src = progression.state(actor).attributes[b.dataset.attr];
       if (!src) return;
-      const m = src.modifier ?? 0;
-      const r = await new env.foundry.dice.Roll(`${src.dice ?? 1}d20 ${m < 0 ? "-" : "+"} ${Math.abs(m)}`).evaluate();
-      await r.toMessage({ speaker: env.CONFIG.ChatMessage.documentClass.getSpeaker({ actor }), flavor: src.label });
+      const entries = rollMenu(src.dice ?? 1, src.modifier ?? 0, { localize: L });
+      let entry = entries[0];
+      if (event?.type === "contextmenu") {
+        const m = src.modifier ?? 0;
+        const pick = await openItemMenu({ doc: env.document, anchor: b, title: src.label, subtitle: `${src.dice ?? 1}d20 ${m < 0 ? "−" : "+"} ${Math.abs(m)}`,
+          entries: entries.slice(1).map((x) => ({ key: x.mode, label: x.label, detail: x.detail, icon: x.mode === "advantage" ? "up" : "down" })) });
+        if (!pick) return;
+        entry = entries.find((x) => x.mode === pick);
+      }
+      const r = await new env.foundry.dice.Roll(entry.formula).evaluate();
+      await r.toMessage({ speaker: env.CONFIG.ChatMessage.documentClass.getSpeaker({ actor }), flavor: `${src.label}${entry.mode === "normal" ? "" : ` · ${entry.label}`}` });
     }
 
     async #drop(e) {
