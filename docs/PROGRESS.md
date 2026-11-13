@@ -53,3 +53,13 @@ Next: rework M3 design to the new progression/sheets requirements → approval �
 - Also overnight: board 41 sidebar buttons (lean: reorder + hide, me / everyone) `core/sidebar/layout.mjs`, `ui/sidebar/sidebar-buttons.mjs`; dev helpers moved out of main.mjs (584 lines now); startup test runs every ready handler; docs INSTALL / GM_GUIDE / CHANGELOG; preview-carry fixed. Tests 557, all previews pass.
 - M11b left: sidebar button folders (deliberately not built, owner to decide). Then M12 release (ZIP on request).
 - Known gaps: main.mjs ~585 lines (hard limit 600).
+
+## 2026-11-14 — roadmap finished (owner delegated the gates)
+- M10, M11a, M11b closed by Claude on the owner's word ("approve everything yourself"); tags m10-combat, m11-directories-tools.
+- M12 (owner skipped the release ZIP, install link and final docs): accessibility pass (21 form fields labelled; reduced
+  motion moved to a last CSS layer `bxf.motion` so it beats every feature animation, verified in a browser) and
+  performance pass (combat pane hooks registered once, tray built only for the open row).
+- Tests 557 (unit, plus the startup test that runs init and every ready handler); all previews pass with Foundry CSS.
+- Nothing from M10 on is verified in Foundry yet: the owner tests next; changes come as requests.
+- Deliberately not built: folders of sidebar buttons (rule 12). Ask to add them.
+
