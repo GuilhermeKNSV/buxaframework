@@ -271,6 +271,14 @@
         "s": "Small",
         "m": "Medium",
         "l": "Large"
+      },
+      "MovementRuler": {
+        "Name": "Buxa movement ruler",
+        "Hint": "Dragging a token shows one clean line and how far it walked this turn against its speed, without coloured squares. Off: the system's own ruler."
+      },
+      "TurnMarker": {
+        "Name": "Buxa turn marker",
+        "Hint": "A gold ring under the token whose turn it is, instead of Foundry's spinning image. Off: Foundry's marker."
       }
     },
     "SafeMode": {
@@ -2525,6 +2533,9 @@
       "Name": "Name",
       "Rows": "Rows",
       "Cols": "Columns"
+    },
+    "Move": {
+      "Walked": "walked"
     }
   }
 }

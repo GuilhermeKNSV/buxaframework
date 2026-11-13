@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Movement ruler</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.wrap{box-sizing:border-box;padding:36px 40px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:16px}
+.tag{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:10px;padding:0 4px}
+.note{font-size:13px;color:#aab2c3;line-height:1.45}
+.note b{color:#e6e9f0}
+.win{background:#0d1220;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;color:#e6e9f0;position:relative}
+.bar{height:30px;flex:none;display:flex;align-items:center;padding:0 10px 0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tabs{display:flex;border-bottom:1px solid #1f2840;padding:0 18px}
+.tab{height:34px;padding:0 14px;display:flex;align-items:center;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8;position:relative}
+.tab.on{color:#f2f4f8}.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#d9b25a}
+.cap{font:600 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}
+.tool{height:28px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid #2a3450;background:#141b2d;font:600 12px Barlow,sans-serif;color:#c3cad8;white-space:nowrap}
+.tool.pri{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.tool.quiet{background:none;border-color:transparent;color:#9aa3b5}
+.grid{position:relative;background-color:#07090f;background-image:linear-gradient(#1a2236 1px,transparent 1px),linear-gradient(90deg,#1a2236 1px,transparent 1px);border:1px solid #2a3450;box-sizing:content-box}
+.it{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),color-mix(in srgb,var(--c) 6%,transparent) 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.it svg,.slot svg{width:56%;height:56%;fill:none;stroke:var(--c);stroke-width:1.6}
+.slot{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--s,#344052) 40%,#07090f);border:1px solid color-mix(in srgb,var(--s,#344052) 90%,#fff 10%)}
+.slot .sil{width:52%;height:52%;fill:none;stroke:#46526f;stroke-width:1.4;opacity:.8}
+.slot.has{--c:#9098a6;border-color:var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,#07090f),color-mix(in srgb,var(--c) 6%,#07090f) 70%)}
+.slot .lb{position:absolute;left:3px;top:2px;font:600 9px Barlow,sans-serif;letter-spacing:.08em;color:#7b8396}
+.slot.has .lb{display:none}
+.lo{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);display:flex;gap:2px}
+.lo span{width:18px;height:16px;display:flex;align-items:center;justify-content:center;font:700 10px 'Barlow Condensed',sans-serif;background:#0b0f1a;border:1px solid #2a3450;color:#8b95a8;position:relative}
+.lo span.on{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.lo span.full::after{content:"";position:absolute;right:1px;top:1px;width:4px;height:4px;border-radius:50%;background:#6fd683}
+.locked{border-style:dashed;border-color:#6b5a2a;background:repeating-linear-gradient(135deg,rgba(232,196,106,.06) 0 6px,transparent 6px 12px)}
+.ok{outline:2px solid #6fd683;outline-offset:1px;box-shadow:0 0 14px rgba(111,214,131,.35)}
+.bad{outline:2px solid #ff5c5c;outline-offset:1px}
+.ghost{position:absolute;box-sizing:border-box;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 8%,transparent));box-shadow:0 14px 28px rgba(0,0,0,.6),0 0 16px color-mix(in srgb,var(--c) 45%,transparent);transform:rotate(-3deg);display:flex;align-items:center;justify-content:center}
+.ghost svg{width:60%;height:60%;fill:none;stroke:var(--c);stroke-width:1.6}
+.lbl{position:absolute;font:600 11px Barlow,sans-serif;letter-spacing:.04em;color:#e6e9f0;background:#2b2f37;border:1px solid #46526f;padding:3px 7px;white-space:nowrap;z-index:5}
+.card{background:#10151f;border:1px solid #1f2840}
+.pop{position:absolute;z-index:6;min-width:230px;background:#10151f;border:1px solid #46526f;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.pop div{padding:8px 12px;border-top:1px solid #1a2236;font:600 13px Barlow,sans-serif}
+.pop div:first-child{border-top:none}
+.pop div span{display:block;font:500 11.5px Barlow,sans-serif;color:#8b95a8;margin-top:2px}
+.pop div.dis{color:#6b7488}
+.pop div.danger{color:#ff7a7a}
+.seg{display:inline-flex;border:1px solid #2a3450;background:#07090f;height:26px;flex:none}
+.seg span{display:flex;align-items:center;padding:0 9px;font:500 12px Barlow;color:#9aa3b5;border-left:1px solid #2a3450;white-space:nowrap}
+.seg span:first-child{border-left:none}
+.seg .on{background:#d9b25a;color:#1a1406;font-weight:600}
+.inp{height:28px;box-sizing:border-box;padding:0 9px;display:flex;align-items:center;background:#07090f;border:1px solid #2a3450;font:500 13px Barlow;color:#e6e9f0}
+.toggle{width:34px;height:18px;flex:none;position:relative;background:#1c2540;border:1px solid #2a3450;box-sizing:border-box;display:inline-block}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;background:#6b7488}
+.toggle.on{background:rgba(217,178,90,.25);border-color:#d9b25a}.toggle.on::after{left:18px;background:#d9b25a}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#10151f;border:1px solid #2a3450;border-left:3px solid var(--k,#d9b25a);box-shadow:0 10px 24px rgba(0,0,0,.5);font:500 13px Barlow;max-width:420px}
+.opt{display:flex;flex-direction:column;gap:8px}
+.pick{font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#d9b25a}
+.mini{position:relative;background:#0d1220;border:1px solid #2a3450}
+.mini i{position:absolute;display:block;box-sizing:border-box}
+</style>
+</helmet>
+<div class="wrap" style="width:1240px;height:480px">
+<style>
+.panel{position:relative;border:1px solid #6b5a2a;box-shadow:inset 0 0 0 1px #07090f,inset 0 0 60px rgba(0,0,0,.85),0 0 0 1px #07090f;background:radial-gradient(ellipse at 50% 40%,#2a2f3a 0%,#161a22 45%,#0a0c12 100%)}
+.panel::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.015) 0 2px,transparent 2px 6px);pointer-events:none}
+.ps{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(5,7,12,.82),rgba(12,15,22,.9));border:1px solid #3a3f4c;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 0 18px rgba(0,0,0,.8)}
+.ps .sil{width:50%;height:50%;fill:none;stroke:#4a5060;stroke-width:1.3}
+.ps.has{border-color:color-mix(in srgb,var(--c) 70%,#3a3f4c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 0 22px color-mix(in srgb,var(--c) 22%,transparent)}
+.ps.has svg{width:62%;height:62%;fill:none;stroke:var(--c);stroke-width:1.5;filter:drop-shadow(0 2px 3px #000)}
+.ps .q{position:absolute;left:3px;top:1px;font:700 13px 'Barlow Condensed',sans-serif;color:#f2f4f8;text-shadow:0 1px 2px #000}
+.set{position:absolute;display:flex;gap:2px;font:700 12px 'Barlow Condensed',serif;letter-spacing:.08em}
+.set span{padding:1px 6px;color:#8b7f63;border-bottom:1px solid transparent}
+.set span.on{color:#f0d79a;border-bottom-color:#d9b25a;text-shadow:0 0 6px rgba(217,178,90,.6)}
+.ptitle{position:absolute;left:50%;top:-14px;transform:translateX(-50%);padding:3px 26px;background:linear-gradient(180deg,#3a3122,#1b1710);border:1px solid #8a7342;font:700 15px 'Barlow Condensed',serif;letter-spacing:.14em;color:#f0d79a;text-transform:uppercase;z-index:2}
+</style><style>
+.mvmap{position:relative;height:260px;border-radius:6px;overflow:hidden;background:#3a4a36;box-shadow:inset 0 0 0 1px #ffffff10}
+.mvmap .g{position:absolute;inset:0;background-image:linear-gradient(#00000030 1px,transparent 1px),linear-gradient(90deg,#00000030 1px,transparent 1px);background-size:50px 50px}
+.mvmap .tk{position:absolute;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#6a8a5a,#1c2419 80%);box-shadow:0 0 0 2px #d9d9d9}
+.mvmap .ghostk{opacity:.5}
+.mvmap .past{position:absolute;height:3px;background:repeating-linear-gradient(90deg,#e8ecf380 0 8px,transparent 8px 14px);transform-origin:0 50%}
+.mvmap .now{position:absolute;height:3px;background:#e8ecf3;transform-origin:0 50%;box-shadow:0 0 6px #0008}
+.mvmap .dot{position:absolute;width:8px;height:8px;border-radius:50%;background:#e8ecf3;translate:-50% -50%;box-shadow:0 0 0 2px #0006}
+.mvlab{position:absolute;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 10px;border-radius:8px;background:#0b0f1aee;box-shadow:inset 0 0 0 1px #ffffff20,0 6px 12px -4px #000;font-family:Barlow;white-space:nowrap}
+.mvlab b{font:700 14px Barlow;color:#fff}
+.mvlab small{font:600 10.5px Barlow;color:#8b95a8}
+.mvlab small em{font-style:normal;color:#f3dc98}
+.mvlab.over small em{color:#e5484d}
+.tm{position:absolute;border-radius:50%}
+.tm.ring{box-shadow:0 0 0 3px #d9b25a,0 0 18px 4px #d9b25a66,inset 0 0 14px #d9b25a55}
+.tm.pulse{box-shadow:0 0 0 2px #d9b25a55;scale:1.18}
+.fvtt{position:absolute;border-radius:50%;border:3px dashed #e8ecf3aa}
+</style><div class="tag"><b>42</b>Movement ruler and turn marker (owner 2026-11-13: remake Foundry's, no colours, less bloat)</div>
+<div class="note">Picked by Claude with the recommended answer (owner said: go with the recommended); owner to confirm. Dragging a token: one white line (what you walked this turn dotted, the new move solid), no coloured squares; one label at the end: this move in big, then "walked N" and the turn total against the speed (gold, red when over). Foundry already keeps the walked part per turn (it resets when the token's turn starts), Buxa only shows it. The turn marker becomes a still gold ring with a slow glow under the token whose turn it is (no spinning; with reduce motion it does not move). Both are settings (on by default); off gives Foundry's back.</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px">
+ <div class="opt"><b>Moving <span class="pick">PICKED</span></b><div class="mvmap"><div class="g"></div><div class="tk" style="left:25px;top:180px;opacity:.35"></div><div class="past" style="left:50px;top:205px;width:150px"></div><div class="dot" style="left:200px;top:205px"></div><div class="tk" style="left:175px;top:180px"></div><div class="now" style="left:200px;top:205px;width:158px;rotate:-18.4deg"></div><div class="tk ghostk" style="left:325px;top:130px"></div><div class="mvlab" style="left:290px;top:188px"><b>15 ft</b><small>walked 15 · <em>30 / 30 ft</em></small></div></div></div>
+ <div class="opt"><b>Over the speed</b><div class="mvmap"><div class="g"></div><div class="tk" style="left:25px;top:105px"></div><div class="now" style="left:50px;top:130px;width:300px"></div><div class="tk ghostk" style="left:325px;top:105px"></div><div class="mvlab over" style="left:290px;top:162px"><b>30 ft</b><small>walked 10 · <em>40 / 30 ft</em></small></div><div class="mvlab" style="left:120px;top:20px;translate:0 0"><small>Ruler only (no token): just the distance</small></div></div></div>
+ <div class="opt"><b>Turn marker <span class="pick">PICKED</span></b><div class="mvmap"><div class="g"></div><div class="tm pulse" style="left:85px;top:85px;width:90px;height:90px"></div><div class="tm ring" style="left:85px;top:85px;width:90px;height:90px"></div><div class="tk" style="left:105px;top:105px"></div><div class="fvtt" style="left:255px;top:85px;width:90px;height:90px"></div><div class="tk" style="left:275px;top:105px"></div><div class="mvlab" style="left:130px;top:200px"><small>Buxa: gold ring, slow glow</small></div><div class="mvlab" style="left:290px;top:200px"><small>Foundry: spinning (off)</small></div></div></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1240,"height":480}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

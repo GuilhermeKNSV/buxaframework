@@ -1,0 +1,16 @@
+/* Movement ruler label — approved design: design/m5/project/MovementRuler.dc.html (board 42). */
+@layer bxf.features {
+  #measurement .bxf.bxf-wl {
+    position: absolute; top: var(--position-y); left: var(--position-x); display: flex; flex-direction: column; align-items: center; gap: 1px;
+    padding: 4px 10px; border-radius: 8px; transform-origin: top left; transform: scale(var(--ui-scale)) translate(-50%, 0);
+    background: color-mix(in srgb, var(--bxf-surface-0) 92%, transparent); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 6px 12px -4px black;
+    font-family: var(--bxf-font-sans); white-space: nowrap; pointer-events: none;
+  }
+  #measurement .bxf-wl__move { color: white; font: 700 15px var(--bxf-font-sans); }
+  #measurement .bxf-wl__turn { color: var(--bxf-ink-muted); font: 600 11px var(--bxf-font-sans); }
+  #measurement .bxf-wl__turn em { font-style: normal; color: color-mix(in srgb, var(--bxf-accent) 70%, white); }
+  #measurement .bxf-wl.is-over .bxf-wl__turn em { color: var(--bxf-invalid); }
+  #measurement .bxf-wl.is-blocked { opacity: 0.6; }
+  #measurement .bxf-wl.is-secret { box-shadow: inset 0 0 0 1px var(--bxf-accent), 0 6px 12px -4px black; }
+  #measurement .bxf-wl i { color: var(--bxf-ink-muted); font-size: 11px; }
+}

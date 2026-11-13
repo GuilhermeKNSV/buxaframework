@@ -129,6 +129,9 @@ export const SETTING_DEFINITIONS = {
   carouselDefeated: { scope: "world", config: false, type: String, default: "fade", choices: { fade: "BUXA.Settings.CarouselDefeated.fade", stay: "BUXA.Settings.CarouselDefeated.stay" }, name: "BUXA.Settings.CarouselDefeated.Name", hint: "BUXA.Settings.CarouselDefeated.Hint" },
   carouselPosition: { scope: "client", config: false, type: String, default: "top", choices: { top: "BUXA.Settings.CarouselPosition.top", bottom: "BUXA.Settings.CarouselPosition.bottom" }, name: "BUXA.Settings.CarouselPosition.Name", hint: "BUXA.Settings.CarouselPosition.Hint" },
   carouselSize: { scope: "client", config: false, type: String, default: "m", choices: { s: "BUXA.Settings.CarouselSize.s", m: "BUXA.Settings.CarouselSize.m", l: "BUXA.Settings.CarouselSize.l" }, name: "BUXA.Settings.CarouselSize.Name", hint: "BUXA.Settings.CarouselSize.Hint" },
+  // Board 42 (owner 2026-11-13): Buxa's movement ruler (no colours, walked this turn) and turn marker. Off: Foundry's.
+  movementRuler: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.MovementRuler.Name", hint: "BUXA.Settings.MovementRuler.Hint" },
+  turnMarker: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.TurnMarker.Name", hint: "BUXA.Settings.TurnMarker.Hint" },
   autoKill: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.AutoKill.Name", hint: "BUXA.Settings.AutoKill.Hint" },
   newNpcMode: {
     scope: "world",

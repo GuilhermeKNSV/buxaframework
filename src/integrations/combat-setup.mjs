@@ -2,6 +2,9 @@ import { createKill } from "../services/kill.mjs";
 import { createCombatTurns } from "./combat-turns.mjs";
 import { createEncounter } from "../services/encounter.mjs";
 import { createNpcPlacement } from "./npc-placement.mjs";
+import { installMovementRuler } from "./movement-ruler.mjs";
+import { installTurnMarker } from "./turn-marker.mjs";
+import { MODULE_ID } from "../data/module.mjs";
 
 /**
  * M10-1: starts the combat turn stream (active GM): effect ticks and durations, recharge, automatic defeat at 0 HP.
@@ -13,6 +16,10 @@ import { createNpcPlacement } from "./npc-placement.mjs";
  */
 export function setupCombat({ env, runtime, inventory, loot, effects, notify }) {
   const { game, foundry, CONFIG } = env;
+  // Board 42: Buxa's movement ruler and turn marker (settings movementRuler / turnMarker; off gives Foundry's).
+  installMovementRuler({ env, enabled: () => runtime.registry.get("movementRuler") !== false, template: `modules/${MODULE_ID}/templates/canvas/waypoint-label.hbs` });
+  const marker = installTurnMarker({ env, enabled: () => runtime.registry.get("turnMarker") !== false });
+  runtime.events.on("setting.changed", (p) => { if (p?.key === "turnMarker") marker?.refreshAll(); });
   const turns = createCombatTurns({ env, events: runtime.events, effects, logger: runtime.logger });
   turns.start();
   const kill = createKill({

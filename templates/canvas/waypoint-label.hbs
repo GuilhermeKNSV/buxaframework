@@ -1,0 +1,7 @@
+{{!-- Buxa movement ruler label (board 42): this move; walked before it and the turn total against the speed. --}}
+<div class="bxf bxf-wl {{cssClass}}">
+  <b class="bxf-wl__move">{{move}} {{units}}</b>
+  {{#if speed}}<small class="bxf-wl__turn">{{#if walked}}{{localize "BUXA.Move.Walked"}} {{walked}} · {{/if}}<em>{{total}} / {{speed}} {{units}}</em></small>
+  {{else if walked}}<small class="bxf-wl__turn">{{localize "BUXA.Move.Walked"}} {{walked}} · <em>{{total}} {{units}}</em></small>{{/if}}
+  {{#if secret}}<i class="fa-solid fa-eye-slash" inert></i>{{/if}}
+</div>

@@ -320,3 +320,8 @@ Status: VERIFIED (client/common source).
 ## Sidebar tab buttons (M11b board 41, verified in V14 source)
 - `templates/sidebar/tabs.hbs`: `nav#sidebar-tabs > menu.flexcol > li > button[data-action="tab"][data-tab][data-group="primary"]`; the last `li` holds `button.collapse` (`data-action="toggleState"`).
 - `client/applications/sidebar/sidebar.mjs` `_onClickTab` (ApplicationV2 action on the sidebar element) switches tabs; `changeTab(tab, group)`. Buxa orders buttons with CSS `order` on the `li` (the menu is a flex column) and hides with a class, never moving Foundry's elements; edit mode stops clicks in the capture phase.
+
+## Token ruler and turn marker (board 42, verified in V14 / dnd5e 6.0.5 source)
+- `client/canvas/placeables/tokens/ruler.mjs` TokenRuler: `refresh` builds paths from the movement history ("passed") and the planned move ("planned"); waypoint `measurement.distance/cost` are cumulative from the path start. Protected hooks: `_getGridHighlightStyle` (alpha 0 = no square), `_getSegmentStyle`, `_getWaypointStyle`, `_getWaypointLabelContext` (undefined = no label); `static WAYPOINT_LABEL_TEMPLATE`; labels go in `#hud #measurement` with `--position-x/y` and `--ui-scale`. Foundry's label CSS is unlayered, so Buxa's label uses its own class.
+- dnd5e `TokenRuler5e` (CONFIG.Token.rulerClass, set in the system's init) colours by `system.attributes.movement.speeds`. Buxa extends whatever class is configured at its own init.
+- `client/canvas/placeables/token.mjs` `_refreshTurnMarker`: marker when `CONFIG.Combat.settings.turnMarker.enabled`, token mode not DISABLED and `game.combat.combatant.tokenId === id`; `canvas.tokens.turnMarkers`; position `center - document position`. Buxa wraps it (setting off → Foundry's code).

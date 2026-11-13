@@ -296,6 +296,13 @@
       "w": 1240,
       "h": 640,
       "title": "41 \u00b7 M11b Sidebar buttons"
+    },
+    "MovementRuler.dc.html": {
+      "x": 0,
+      "y": 21900,
+      "w": 1240,
+      "h": 480,
+      "title": "42 \u00b7 Movement ruler and turn marker"
     }
   },
   "order": [
@@ -339,7 +346,8 @@
     "CombatCarousel.dc.html",
     "M11bSmall.dc.html",
     "DocEditor.dc.html",
-    "SidebarButtons.dc.html"
+    "SidebarButtons.dc.html",
+    "MovementRuler.dc.html"
   ],
   "notes": {
     "title": {
