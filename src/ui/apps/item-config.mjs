@@ -1,3 +1,4 @@
+import { wireLooksDrag } from "./looks-drag.mjs";
 import { createEffectInfo } from "../base/effect-info.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
@@ -183,6 +184,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       wireShapeEditor(this.element, { scope: this.bxfScope, get: () => this.draft, set });
       wireEquipConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, native: () => this.#native(),
         openArtEditor: (equipArt, apply) => openArtEditor?.({ name: this.draftName, img: this.draftImg ?? this.item.img, color: rarityColorVar(this.draft.rarity ?? "common"), equipArt, apply, weaponLike: this.item.type === "weapon" || ["rod", "wand"].includes(this.#native().subtype) }) });
+      wireLooksDrag(this.element, { scope: this.bxfScope, get: () => this.draft, set });
       wireStorageConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, select: (id) => { this.bxfStoreSel = id; this.render(); }, selected: () => this.bxfStoreSel ?? null, warn: (k) => notices.warn(env.game.i18n.localize(k)), itemName: (uuid) => env.foundry.utils.fromUuidSync?.(uuid)?.name ?? null });
       if (effects) wireAttachConfig(this.element, {
         scope: this.bxfScope, get: () => this.draft, set, effects: () => effects.list(), newId: () => env.foundry.utils.randomID(),

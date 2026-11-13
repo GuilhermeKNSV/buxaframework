@@ -253,4 +253,14 @@
   .bxf .window-content button.bxf-imgrow__thumb { flex: none; width: 40px; height: 40px; padding: 2px; margin: 0; min-height: 0; background: var(--bxf-surface-0); border: 1px solid var(--bxf-line-strong); border-radius: 0; box-shadow: none; cursor: pointer; }
   .bxf .bxf-imgrow__thumb img { width: 100%; height: 100%; object-fit: contain; border: none; }
   .bxf .window-content button.bxf-imgrow__thumb:hover { border-color: var(--bxf-accent); }
+  /* Map look preview (board 35): a one-square token for scale; drag the corner to resize, the dot to turn. */
+  .bxf .bxf-looks__token { position: absolute; left: 40px; top: 90px; width: 40px; height: 40px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--bxf-rarity-rare); background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--bxf-rarity-rare) 35%, var(--bxf-surface-2)), var(--bxf-surface-0)); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5); }
+  .bxf .bxf-looks__art { position: absolute; display: block; outline: 1px dashed color-mix(in srgb, var(--bxf-accent) 60%, transparent); }
+  .bxf .bxf-looks__art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border: none; }
+  .bxf .bxf-looks__h { position: absolute; right: -5px; bottom: -5px; width: 10px; height: 10px; background: color-mix(in srgb, var(--bxf-accent) 70%, white); border: 1px solid var(--bxf-surface-0); cursor: nwse-resize; }
+  .bxf .bxf-looks__rot { position: absolute; left: 50%; top: -20px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: color-mix(in srgb, var(--bxf-accent) 70%, white); border: 1px solid var(--bxf-surface-0); cursor: grab; }
+  .bxf .bxf-looks__slide { display: flex; flex-direction: column; gap: 4px; grid-column: span 2; color: var(--bxf-ink-muted); font: 600 10.5px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; }
+  .bxf .bxf-looks__slide span { display: flex; justify-content: space-between; }
+  .bxf .bxf-looks__slide em { font-style: normal; color: var(--bxf-text-strong); letter-spacing: 0; }
+  .bxf .bxf-looks__slide input[type=range] { width: 100%; accent-color: var(--bxf-accent); }
 }

@@ -28,9 +28,10 @@ export function buildLooksView({ draft, img, localize: L, format: F }) {
       on, ...s,
       previewImg: s.img || img,
       // Preview map 200×170 with a 60 px item square centred at (100, 110), the same placement maths as the map.
-      artStyle: `width: ${48 * s.scale / 100}px; height: ${48 * s.scale / 100}px; left: 100px; top: 110px; transform: translate(-50%, -50%) rotate(${s.rot}deg); opacity: ${s.opacity / 100}`,
-      beamStyle: `left: ${100 + 0.6 * s.beam.x}px; top: ${110 + 21.6 + 0.6 * s.beam.y}px; transform: translate(-50%, -100%) scale(${s.beam.scale / 100})`,
-      nameStyle: `left: ${100 + 0.6 * s.name.x}px; top: ${110 - 22.8 + 0.6 * s.name.y}px; transform: translate(-50%, -100%) scale(${s.name.scale / 100})`
+      // The item sits right of a one-square token (the map grid here is 40 px a square) so its size reads at a glance.
+      artStyle: `width: ${48 * s.scale / 100}px; height: ${48 * s.scale / 100}px; left: 120px; top: 110px; transform: translate(-50%, -50%) rotate(${s.rot}deg); opacity: ${s.opacity / 100}`,
+      beamStyle: `left: ${120 + 0.6 * s.beam.x}px; top: ${110 + 21.6 + 0.6 * s.beam.y}px; transform: translate(-50%, -100%) scale(${s.beam.scale / 100})`,
+      nameStyle: `left: ${120 + 0.6 * s.name.x}px; top: ${110 - 22.8 + 0.6 * s.name.y}px; transform: translate(-50%, -100%) scale(${s.name.scale / 100})`
     }
   };
 }

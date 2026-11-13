@@ -47,7 +47,7 @@ const written = (() => {
   return r;
 })();
 const resources = [{ id: "hp", label: "HP" }, { id: "mp", label: "Mana" }];
-const context = prepareItemConfigView({ img, styleOpen: "increases.1", resources, materialChoices: [{ value: "Item.crystal", label: "Storm Crystal" }, { value: "Item.c2", label: "Storm Crystal" }, { value: "Item.x", label: "Ale of the Gods" }], draft: { ...written, shape: [[0, 0], [0, 1], [0, 2], [1, 2]], art: { scale: 105, rot: -8, x: 0, y: -4 }, stack: { key: "stkPreview0001", max: 20 } }, name: SAMPLES[4].name, attributes, errors: errorsByPath(["dice[0].faces: 2 to 1000"]), dirty: true, localize });
+const context = prepareItemConfigView({ img, styleOpen: "increases.1", resources, materialChoices: [{ value: "Item.crystal", label: "Storm Crystal" }, { value: "Item.c2", label: "Storm Crystal" }, { value: "Item.x", label: "Ale of the Gods" }], draft: { ...written, scene: { scale: 160, rot: -18 }, shape: [[0, 0], [0, 1], [0, 2], [1, 2]], art: { scale: 105, rot: -8, x: 0, y: -4 }, stack: { key: "stkPreview0001", max: 20 } }, name: SAMPLES[4].name, attributes, errors: errorsByPath(["dice[0].faces: 2 to 1000"]), dirty: true, localize });
 const format = (key, data) => localize(key).replace(/\{(\w+)\}/g, (_, k) => data[k]);
 const sheet = previewSheetContext({
   draft: written, lastValid: null, name: SAMPLES[4].name, viewer: "player", framedArt: false, showRanges: true, localize, format,
