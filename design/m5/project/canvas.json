@@ -268,6 +268,13 @@
       "w": 1240,
       "h": 920,
       "title": "37 \u00b7 M10 KILL, corpse and drop table"
+    },
+    "CombatCarousel.dc.html": {
+      "x": 0,
+      "y": 20200,
+      "w": 1240,
+      "h": 760,
+      "title": "38 \u00b7 M10 Buxa combat carousel"
     }
   },
   "order": [
@@ -307,7 +314,8 @@
     "ContextMenu.dc.html",
     "GmDrawer.dc.html",
     "CombatPane.dc.html",
-    "KillLoot.dc.html"
+    "KillLoot.dc.html",
+    "CombatCarousel.dc.html"
   ],
   "notes": {
     "title": {

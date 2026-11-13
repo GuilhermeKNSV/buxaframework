@@ -1,5 +1,8 @@
 # Needs from owner (living checklist)
 
+## Open — M10 board 38: Buxa combat carousel (owner 2026-11-13: our own instead of the Combat Tracker Dock)
+- [ ] Pick A Crown (recommended), B Ribbon or C Spotlight; check the defaults listed under it.
+
 ## Open — M10 gate: combat, death, effects over time (verify in Foundry, then approve)
 Reload Foundry once (new settings and templates). Settings → Combat & death has: Buxa combat pane (on), NPCs die at 0 HP (off), Full-body portraits in the Dock (on).
 - [ ] **Effects over time:** apply a timed effect (e.g. 2 turns, damage at start of turn) to a combatant; Next a few turns: damage runs on its own turn, the count goes down, it ends once. An "every turn" effect counts on everyone's turn.
