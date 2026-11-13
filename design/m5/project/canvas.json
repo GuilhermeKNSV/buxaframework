@@ -240,6 +240,13 @@
       "w": 1240,
       "h": 900,
       "title": "33 \u00b7 M8 Hotbar redesign (A forged or B slim glass)"
+    },
+    "ContextMenu.dc.html": {
+      "x": 3960,
+      "y": 17000,
+      "w": 1240,
+      "h": 940,
+      "title": "34 \u00b7 One right-click menu (A radial, B card, C strip)"
     }
   },
   "order": [
@@ -275,7 +282,8 @@
     "NpcOverrides.dc.html",
     "Hotbar.dc.html",
     "HotbarSettings.dc.html",
-    "HotbarRedesign.dc.html"
+    "HotbarRedesign.dc.html",
+    "ContextMenu.dc.html"
   ],
   "notes": {
     "title": {
