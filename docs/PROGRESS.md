@@ -38,3 +38,9 @@ Next: rework M3 design to the new progression/sheets requirements → approval �
 - 2026-11-12 M7 built (NPC sheets); waiting for the owner's gate approval (tag m7-npc after).
 - 2026-11-12 M7 approved by the owner; tagged m7-npc.
 - 2026-11-13 M8 and M9 approved; tagged m8-hotbar, m9-scene.
+
+## M10 (2026-11-13) — in progress
+- M10-1 done (e15ec40): `core/combat/turns.mjs` (forward-only turn steps, jumped turns counted, tick rules, `isDown`), `integrations/combat-turns.mjs` (active GM, once per state; effect ticks, `combat:turn` / `combat:defeated` events, auto-defeat at 0 HP, revive only Buxa-marked), `effectRuntime.tick`, recharge now on the stream.
+- M10-2 done (8544de0): `core/combat/drops.mjs` (entries, weights, presets, odds, rolls, kill record), `services/kill.mjs` (GM ops `kill.run` resumable, `kill.take` exactly once by receipt, `setDrops`), `integrations/kill-setup.mjs`, world setting `autoKill` (off; Settings → Combat & death).
+- Not yet: auto-kill only fires in combat (from `combat:defeated`); drop resource per NPC (R26) uses dnd5e HP for now; corpse look is a grey token tint.
+- Next: M10-3 drop table editor, corpse window, KILL button (board 37), then M10-4 combat pane (board 36), M10-5 Dock portraits + gate.
