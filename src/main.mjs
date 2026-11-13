@@ -1,4 +1,5 @@
 // Wiring only: hooks → registration → services. No logic here (ADR 0004).
+import { openItemMenu } from "./ui/base/item-menu.mjs";
 import { explainUse } from "./ui/base/use-why.mjs";
 import { createHotbarStore } from "./services/hotbar.mjs";
 import { createHotbarUi } from "./ui/hotbar/hotbar-ui.mjs";
@@ -291,6 +292,7 @@ Hooks.once("init", () => {
     effectDrop: createEffectDrops({ env: globalThis, effects: effectRuntime, notify: notices.notify }).onCanvasDrop,
     openBag: (scene, recordId, actor, at) => bagWindowsRef?.openGround(scene, recordId, actor, at),
     equip: (actor, itemId, slot, pos) => equipmentRef?.equip(actor, itemId, slot, pos),
+    openMenu: openItemMenu,
     stowInto: (el, recordId, x, y, under) => bagWindowsRef?.stowFromScene(el, recordId, x, y, under) ?? false,
     notify: notices.notify,
     pickupNotice: notices.pickup

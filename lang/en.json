@@ -1960,7 +1960,8 @@
       "Broken": "Broken",
       "OpenBag": "Open bag",
       "Pickup": "Pick up",
-      "OnGround": "on the ground"
+      "OnGround": "on the ground",
+      "DragHint": "Drag it to your token to pick it up"
     },
     "Npc": {
       "Settings": "NPC settings",
@@ -2090,6 +2091,9 @@
       "Scale": "Scale",
       "Thickness": "Thickness",
       "Opacity": "Opacity"
+    },
+    "Menu": {
+      "DoubleClick": "dbl-click"
     }
   }
 }

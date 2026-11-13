@@ -16,7 +16,7 @@ import { createDropRange } from "./loot-range.mjs";
  *
  * deps: { env, loot, inventory, getRules, logger, notify(kind, text), pickupNotice({ actor, token, name, quantity, rarity }) }
  */
-export function createLootCanvas({ env, loot, inventory, getRules, logger, notify, pickupNotice, beamStrength = () => 1, plainDefault = () => false, effectDrop = null, openBag = null, equip = null, stowInto = null }) {
+export function createLootCanvas({ env, loot, inventory, getRules, logger, notify, pickupNotice, beamStrength = () => 1, plainDefault = () => false, effectDrop = null, openBag = null, equip = null, stowInto = null, openMenu = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const reduced = () => env.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
@@ -200,21 +200,27 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
       // The banner carries the rarity's own identity (design m5/LootBanner).
       fillBanner(tag, rec);
       overlay.append(tag);
-      // Right-click on a bag (M6, board 26): Open bag / Pick up beside it.
-      if (only && rec.bag && openBag) overlay.append(bagMenu(rec));
     }
     env.document.body.append(overlay);
     refreshBeams();
     place();
   }
 
-  function bagMenu(rec) {
-    const menu = env.document.createElement("div");
-    menu.className = "bxf-loot-menu";
-    menu.dataset.menuFor = rec.id;
-    const row = (act, text) => `<button type="button" data-loot-act="${act}" data-record="${rec.id}">${text}</button>`;
-    menu.innerHTML = `${rec.bag.locked ? `<span class="bxf-loot-menu__lock"><i class="fa-solid fa-lock" inert></i>${L("BUXA.Open.Locked")}</span>` : ""}${row("open", L("BUXA.Open.OpenBag"))}`;
-    return menu;
+  /** Right-click on a bag on the ground: the one right-click menu (board 34 B) beside it. */
+  async function bagMenu(id) {
+    const s = sprites.get(id);
+    if (!s?.rec.bag || !openBag || !openMenu) return;
+    const c = env.canvas;
+    const at = s.box && !s.box.destroyed ? s.box.position : s.rec;
+    const tl = c.clientCoordinatesFromCanvas({ x: at.x, y: at.y });
+    const br = c.clientCoordinatesFromCanvas({ x: at.x + s.rec.size, y: at.y + s.rec.size });
+    const pick = await openMenu({
+      doc: env.document, anchor: { left: tl.x, top: tl.y, right: br.x, bottom: br.y }, title: s.rec.name,
+      subtitle: [L(`BUXA.Rarity.${s.rec.rarity}`), s.rec.bag.locked ? L("BUXA.Open.Locked") : ""].filter(Boolean).join(" · "),
+      color: `var(--bxf-rarity-${s.rec.rarity})`,
+      entries: [{ key: "open", label: L("BUXA.Open.OpenBag"), icon: "bag" }, { key: "hint", label: L("BUXA.Open.DragHint"), disabled: true }]
+    });
+    if (pick === "open") { hideOverlay(); openGround(id, s); }
   }
 
   function place() {
@@ -336,6 +342,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
       if (next.kind === "none") { rightDown = 0; hideOverlay(); return; }
       rightDown = performance.now();
       if (next.kind === "one") drawOverlay(next.id); else showOverlay();
+      if (next.kind === "one") bagMenu(next.id);
       pinned = next;
     }, true);
     env.document.addEventListener("pointerup", (e) => {

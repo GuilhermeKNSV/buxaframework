@@ -1,3 +1,5 @@
+import { rarityColorVar } from "../../core/rarity.mjs";
+import { openItemMenu } from "../base/item-menu.mjs";
 import { createInventoryBags } from "./inventory-bags.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
@@ -296,11 +298,19 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
       { key: "open", label: L("BUXA.Inv.Menu.Open"), detail: L("BUXA.Inv.Menu.OpenDetail") },
       actor.isOwner ? { key: "delete", label: L("BUXA.Inv.Menu.Delete"), detail: F("BUXA.Inv.Menu.DeleteFrom", { actor: actor.name }), danger: true } : null
     ].filter(Boolean);
-    openPopover(sheet.element, el, await render("inv-menu", { entries, empty: L("BUXA.Inv.Menu.NoActions") }), {
-      scope: sheet.bxfScope, className: "bxf-pop--menu",
-      onClick: async (b, close) => {
-        close();
-        const key = b.dataset.pop;
+    // The one right-click menu (board 34 B): the item's name and rarity over its actions, dangerous last.
+    const ICON = { equip: "equip", unequip: "unequip", use: "use", recharge: "recharge", split: "split", drop: "drop", repair: "repair", open: "open", delete: "delete", "hotbar-add": "hotbar", "hotbar-remove": "unhotbar", "bag-open": "bag", "bag-close": "bag" };
+    const danger = entries.filter((e) => e.danger);
+    const items = [...entries.filter((e) => !e.danger), ...(danger.length ? ["-", ...danger] : [])]
+      .map((e) => (e === "-" ? e : { ...e, icon: ICON[e.key] ?? (e.key.startsWith("equip") ? "equip" : null), kbd: e.key === "open" ? L("BUXA.Menu.DoubleClick") : "" }));
+    const view = itemContextFor ? itemContextFor(doc).view : null;
+    const key = await openItemMenu({
+      doc: env.document, anchor: el, title: doc.name, color: rarityColorVar(model.rarity ?? "common"),
+      subtitle: [L(`BUXA.Rarity.${model.rarity ?? "common"}`), view?.typeLabel].filter(Boolean).join(" · "), entries: items
+    });
+    if (!key) return;
+    {
+      {
         // Items R100: every action reports its result.
         if (key === "open") doc.sheet?.render({ force: true });
         if (key === "equip" || key === "unequip") eqTab?.toggleEquip(sheet, id);
@@ -322,7 +332,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
         if (key === "repair" && gateway) await gateway.update(doc, { flags: { [MODULE_ID]: { broken: false } } }, { context: { action: "item-repair" } });
         bagsUi.onMenu(sheet, key, id);
       }
-    });
+    }
   }
 
   async function split(sheet, id, el, model) {

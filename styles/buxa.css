@@ -7,6 +7,7 @@
 @import url("./components/window.css");
 @import url("./components/controls.css");
 @import url("./components/display.css");
+@import url("./components/item-menu.css");
 @import url("./features/kit.css");
 @import url("./features/item-sheet.css");
 @import url("./features/item-config.css");

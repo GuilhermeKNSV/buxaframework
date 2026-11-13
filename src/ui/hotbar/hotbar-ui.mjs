@@ -1,3 +1,5 @@
+import { openItemMenu } from "../base/item-menu.mjs";
+import { rarityColorVar } from "../../core/rarity.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
@@ -120,38 +122,27 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
     if (!res.ok) explainUse(res);
   }
 
-  async function menu(slotEl, event) {
+  async function menu(slotEl) {
     const a = actor();
     const key = slotEl.dataset.hbSlot;
     const tab = store.view().active;
     if (slotEl.classList.contains("is-missing")) return report(await store.act({ type: "remove", actor: keyOf(a), tab, key }));
     const item = a?.items.get(slotEl.dataset.itemId);
     if (!item) return;
-    const pick = await smallMenu(event, [
-      { key: "use", label: L("BUXA.Inv.Menu.Use") },
-      { key: "open", label: L("BUXA.Inv.Menu.Open") },
-      store.view().locked ? null : { key: "remove", label: L("BUXA.Hotbar.Remove") }
-    ].filter(Boolean));
+    // The one right-click menu (board 34 B), opened beside the slot.
+    const rarity = readItemRules(item._source.flags?.[MODULE_ID]?.item)?.rarity ?? "common";
+    const pick = await openItemMenu({
+      doc, anchor: slotEl, title: item.name, subtitle: L(`BUXA.Rarity.${rarity}`), color: rarityColorVar(rarity),
+      entries: [
+        { key: "use", label: L("BUXA.Inv.Menu.Use"), icon: "use", kbd: slotEl.querySelector(".bxf-hb__num")?.textContent ?? "" },
+        { key: "open", label: L("BUXA.Inv.Menu.Open"), icon: "open" },
+        store.view().locked ? null : "-",
+        store.view().locked ? null : { key: "remove", label: L("BUXA.Hotbar.Remove"), icon: "unhotbar", danger: true }
+      ]
+    });
     if (pick === "use") use(slotEl);
     if (pick === "open") item.sheet?.render({ force: true });
     if (pick === "remove") report(await store.act({ type: "remove", actor: keyOf(a), tab, key }));
-  }
-
-  /** A tiny menu at the pointer, inside the viewport; closes on outside click or Escape. → chosen key | null */
-  function smallMenu(event, entries) {
-    return new Promise((resolve) => {
-      const m = doc.createElement("div");
-      m.className = "bxf bxf-loot-menu bxf-hb-menu";
-      m.innerHTML = entries.map((e) => `<button type="button" data-k="${e.key}">${e.label}</button>`).join("");
-      doc.body.append(m);
-      const r = m.getBoundingClientRect();
-      Object.assign(m.style, { position: "fixed", transform: "none", left: `${Math.min(event.clientX, env.innerWidth - r.width - 8)}px`, top: `${Math.max(8, event.clientY - r.height - 6)}px`, zIndex: 10001 });
-      const done = (v) => { m.remove(); doc.removeEventListener("pointerdown", outside, true); doc.removeEventListener("keydown", esc, true); resolve(v); };
-      const outside = (e) => { if (!m.contains(e.target)) done(null); };
-      const esc = (e) => { if (e.key === "Escape") { e.stopPropagation(); done(null); } };
-      m.addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b) done(b.dataset.k); });
-      setTimeout(() => { doc.addEventListener("pointerdown", outside, true); doc.addEventListener("keydown", esc, true); }, 0);
-    });
   }
 
   async function roll(attrId, mode, event) {
@@ -163,7 +154,7 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
     const entries = rollMenu(src.dice, src.modifier, { localize: L });
     let entry = entries[0];
     if (mode === "menu") {
-      const k = await smallMenu(event, entries.slice(1).map((x) => ({ key: x.mode, label: `${x.label} · ${x.detail}` })));
+      const k = await openItemMenu({ doc, anchor: event.target.closest("[data-hb-roll]") ?? { left: event.clientX, right: event.clientX, top: event.clientY, bottom: event.clientY }, title: src.label, subtitle: `${src.dice}d20 ${src.modifier < 0 ? "−" : "+"}${Math.abs(src.modifier)}`, entries: entries.slice(1).map((x) => ({ key: x.mode, label: x.label, detail: x.detail, icon: x.mode === "advantage" ? "up" : "down" })) });
       if (!k) return;
       entry = entries.find((x) => x.mode === k);
     }
@@ -283,7 +274,7 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
       const slot = e.target.closest("[data-hb-slot]");
       if (rollEl || slot?.dataset.itemId) e.preventDefault();
       if (rollEl) roll(rollEl.dataset.hbRoll, "menu", e);
-      else if (slot?.dataset.itemId) menu(slot, e);
+      else if (slot?.dataset.itemId) menu(slot);
     });
     // Foundry item drags (an item of this actor from its sheet or the sidebar): bound to that slot (R12).
     root.addEventListener("dragover", (e) => { if (e.target.closest("[data-hb-slot]")) e.preventDefault(); });
