@@ -24,22 +24,21 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
   let renderQueued = false;
 
   // ---- Whose bar (R4, R47, R48) -----------------------------------------------------------------------
+  /**
+   * Whose bar it is (owner 2026-11-12): a player always gets the character linked to them (Link players), else their
+   * Foundry character; the GM gets the character whose token they have selected, and no bar otherwise. NPCs have no
+   * hotbar.
+   */
   function actor() {
     const me = env.game.user;
-    const h = store.view();
+    const isChar = (a) => a && a.type !== "npc";
     if (me.isGM) {
-      // The selected token drives the GM's bar first (owner 2026-11-12: no empty bar), then the Select choice.
       const controlled = env.canvas?.tokens?.controlled?.[0]?.actor;
-      if (controlled) return controlled;
-      const sc = env.canvas?.scene;
-      const tok = h.gm.token && sc && h.gm.scene === sc.id ? sc.tokens.get(h.gm.token)?.actor : null;
-      return tok ?? (h.gm.actor ? env.foundry.utils.fromUuidSync?.(h.gm.actor) : null) ?? me.character ?? null;
+      return isChar(controlled) ? controlled : null;
     }
     const linked = env.game.actors?.find((a) => a.isOwner && (a._source.flags?.[MODULE_ID]?.linkedUsers ?? []).includes(me.id));
-    if (linked) return linked;
-    if (me.character) return me.character;
-    const owned = env.game.actors?.filter((a) => a.isOwner && ["character", "npc"].includes(a.type)) ?? [];
-    return owned.length === 1 ? owned[0] : null;
+    if (isChar(linked)) return linked;
+    return isChar(me.character) ? me.character : null;
   }
 
   function itemsOf(a) {
@@ -60,6 +59,8 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
     if (!h.enabled) { if (root) root.hidden = true; doc.body.classList.remove("bxf-hotbar-on"); return; }
     doc.body.classList.add("bxf-hotbar-on");
     const a = actor();
+    // The GM's bar shows only while one of the characters' tokens is selected.
+    if (!a && env.game.user.isGM) { if (root) root.hidden = true; return; }
     let resources = [];
     let attributes = [];
     if (a) {
@@ -251,8 +252,21 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
       const rollEl = e.target.closest("[data-hb-roll]");
       if (rollEl) return roll(rollEl.dataset.hbRoll, "normal", e);
       const act = e.target.closest("[data-hb-act]")?.dataset.hbAct;
-      if (act === "drawer") { drawer = !drawer; refresh(); }
-      if (act === "lock") store.act({ type: "lock" });
+      if (act === "drawer") {
+        drawer = !drawer;
+        root.querySelector(".bxf-hb__tray")?.classList.toggle("is-open", drawer);
+        root.querySelector(".bxf-hb__chev")?.classList.toggle("is-open", drawer);
+        root.querySelector("[data-hb-act=drawer]")?.setAttribute("aria-expanded", String(drawer));
+      }
+      if (act === "lock") {
+        const on = !store.view().locked;
+        store.act({ type: "lock", on }).then((r) => {
+          if (!r.ok) return;
+          notices.info(L(on ? "BUXA.Hotbar.Locked" : "BUXA.Hotbar.Unlocked"));
+          const key = root.querySelector("[data-hb-act=lock]");
+          key?.classList.add("is-flash");
+        });
+      }
       if (act === "settings") openSettings();
       if (act === "off") store.act({ type: "toggle", on: false });
       if (act === "select") startSelect();
