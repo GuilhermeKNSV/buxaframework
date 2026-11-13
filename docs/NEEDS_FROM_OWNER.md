@@ -1,5 +1,11 @@
 # Needs from owner (living checklist)
 
+## Gates closed on the owner's behalf (2026-11-14)
+The owner said: "approve everything yourself… I will look and test the finished module tomorrow". So M10, M11a and M11b
+are closed by Claude, with the recommended options, and tagged. **None of it is verified in Foundry yet**: the open
+checks below stay open until the owner tests; anything wrong becomes a change request.
+Skipped on the owner's word: release ZIP, public install link, final install docs (drafts exist).
+
 ## Open — overnight work 2026-11-13 (owner asleep; Claude picked the recommended options, please confirm)
 Backup of the state before the night: `C:/Users/Gui/Desktop/Buxa/pre sleeping build` (full copy with git history, commit 299d3c7).
 - [ ] **Combat fixes:** after Prev, pressing Next again no longer runs effects or recharge twice (high-water mark per combat). Macros: `game.modules.get("buxaframework").api.combat.snapshot()` / `.history()`, hooks `buxaframework.combatTurn`, `buxaframework.combatantDefeated`, `buxaframework.combatantRevived`. Tray: right-click an attribute for advantage / disadvantage.
