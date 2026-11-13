@@ -29,6 +29,7 @@ describe("movement ruler numbers (board 42)", () => {
     expect(speedFor({ walk: 30, fly: 60 }, "fly")).toBe(60);
     expect(speedFor({ walk: 30, climb: 15 }, "climb")).toBe(30);
     expect(speedFor(null, "walk")).toBeNull();
+    expect(speedFor({ walk: 30, fly: 20 }, "fly", { walkFallback: false })).toBe(20);
   });
 });
 
@@ -56,6 +57,8 @@ describe("movement ruler class", () => {
     expect(ruler._getSegmentStyle(d)).toMatchObject({ color: LINE, alpha: 0.95 });
     expect(ruler._getSegmentStyle(b)).toMatchObject({ alpha: 0.4 });
     expect(ruler._getWaypointLabelContext(d.previous, {})).toBeUndefined();
+    // The history path's own end (a "passed" waypoint with nothing after it) gets no label.
+    expect(ruler._getWaypointLabelContext({ ...b, next: null }, {})).toBeUndefined();
     expect(ruler._getWaypointLabelContext(d, {})).toMatchObject({ move: "15", walked: "10", total: "25", speed: "30", units: "ft" });
   });
   it("off: the system's ruler exactly as before", () => {

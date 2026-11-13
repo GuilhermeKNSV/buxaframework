@@ -75,7 +75,17 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
   }
   const easeOutBack = (t) => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2;
 
+  // Records whose texture is still loading: a second sync in the meantime must not draw them twice.
+  const pending = new Set();
+
   async function addSprite(rec, animate) {
+    if (pending.has(rec.id)) return;
+    pending.add(rec.id);
+    try { await drawSprite(rec, animate); } finally { pending.delete(rec.id); }
+  }
+
+  async function drawSprite(rec, animate) {
+    const sceneId = env.canvas?.scene?.id;
     const P = PIXI();
     const box = new P.Container();
     const shadow = new P.Graphics();
@@ -90,6 +100,9 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     const look = rec.look ?? { scale: 100, rot: 0, opacity: 100, beam: { x: 0, y: 0, scale: 100 }, name: { x: 0, y: 0, scale: 100 } };
     const src = look.img || rec.stack?.img || rec.img || "icons/svg/item-bag.svg";
     const tex = await env.foundry.canvas.loadTexture(src).catch(() => null);
+    // The scene changed, or the item was picked up / redrawn while the texture loaded: draw nothing.
+    const still = env.canvas?.scene?._source?.flags?.[MODULE_ID]?.loot?.items?.[rec.id];
+    if (env.canvas?.scene?.id !== sceneId || sprites.has(rec.id) || !still) { box.destroy({ children: true }); return; }
     // art: animated by drops, drags and pickups; inner: the item's own turn and opacity (never touched by animations).
     const art = new P.Container();
     const innerBox = new P.Container();

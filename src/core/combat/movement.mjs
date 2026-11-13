@@ -33,11 +33,14 @@ export function moveSummary(waypoint, speed) {
   return { move: round(Math.max(0, total - walked)), walked, total, speed: known ? s : null, over: known && total > s + 0.01 };
 }
 
-/** The speed for a movement action: its own speed, or walking when that is faster (dnd5e's own rule for its ruler). */
-export function speedFor(speeds, action) {
+/**
+ * The speed for a movement action, by dnd5e's own rule for its ruler: the action's speed; walking counts too only for
+ * actions that fall back to walking (climb, swim) or that dnd5e does not know.
+ */
+export function speedFor(speeds, action, { walkFallback = true } = {}) {
   if (!speeds) return null;
   const own = Number(speeds[action] ?? 0) || 0;
   const walk = Number(speeds.walk ?? 0) || 0;
-  const best = Math.max(own, walk);
+  const best = walkFallback ? Math.max(own, walk) : own;
   return best > 0 ? best : null;
 }

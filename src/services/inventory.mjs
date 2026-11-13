@@ -160,7 +160,7 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
    * An item arrives (drop on sheet, pickup, give, sidebar copy; R20, R40): created, placed nearest
    * `prefer` (else first fit, else overflow), then joined with partial stacks.
    */
-  async function receive(actor, data, { prefer = null, rot = 0 } = {}) {
+  async function receive(actor, data, { prefer = null, rot = 0, join: joinNow = true } = {}) {
     const clean = { ...data };
     delete clean._id;
     clean.system = { ...(clean.system ?? {}), equipped: false };
@@ -171,8 +171,15 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     if (!created) return { ok: false, reason: "create-failed" };
     if (Array.isArray(packed) && packed.length) await unpack(actor, created.id, packed);
     const res = await writePlacements(actor, (b, p) => planReceive(b, p, find(actor, created.id), { prefer, rot }), "inventory-receive");
-    await join(actor, created.id);
-    return { ok: true, id: created.id, overflow: res.overflow === true };
+    // join: false (loot, ground bags): the caller joins after its own write succeeded, so a rollback can still
+    // remove exactly what arrived (a merged stack could not be taken back apart).
+    if (joinNow) await join(actor, created.id);
+    const undo = async () => {
+      const inside = contentsOf(readBags(readPlacements(flagOf(actor)).bags), created.id);
+      const ids = [...inside, created.id].filter((id) => actor.items.get(id));
+      if (ids.length) await docs.remove(actor, ids);
+    };
+    return { ok: true, id: created.id, overflow: res.overflow === true, undo, join: () => join(actor, created.id) };
   }
 
   /** Take `quantity` out of an item (drop, give): reduce the stack or delete it. Returns the item data that left. */
@@ -193,8 +200,22 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
       if (quantity < item.quantity) await setQty(actor, itemId, item.quantity - quantity);
       else await docs.remove(actor, [itemId]);
       events?.emit?.("inventory:changed", { actor, action: "inventory-take" });
-      return { ok: true, data, restore: async () => { await docs.create(actor, [{ ...data, system: { ...data.system, quantity: item.quantity } }]); await restoreContents(); } };
+      // Rollback: the bag comes back with its contents inside it (receive unpacks them into their places). Only when
+      // there is no room does it come back as loose items, and then without its packed copy (no ghost contents later).
+      const restore = async () => {
+        if (quantity < item.quantity) { await setQty(actor, itemId, item.quantity); await restoreContents(); return; }
+        const back = { ...data, system: { ...data.system, quantity: item.quantity } };
+        const r = await receive(actor, back).catch(() => null);
+        if (r?.ok) return;
+        const flat = structuredClone(back);
+        delete flat.flags?.[MODULE_ID]?.bagContents;
+        await docs.create(actor, [flat]);
+        await restoreContents();
+      };
+      return { ok: true, data, restore };
     }
+    // An empty bag never carries an old packed list (it would come back as copies when received).
+    if (data.flags?.[MODULE_ID]?.bagContents) delete data.flags[MODULE_ID].bagContents;
     if (quantity < item.quantity) await setQty(actor, itemId, item.quantity - quantity);
     else await docs.remove(actor, [itemId]);
     events?.emit?.("inventory:changed", { actor, action: "inventory-take" });

@@ -24,6 +24,7 @@ export function installTurnMarker({ env, enabled }) {
   const still = () => env.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
 
   function drop(token) {
+    env.canvas.tokens?.turnMarkers?.delete(token);
     const m = token.bxfTurnMarker;
     if (!m) return;
     env.canvas.app?.ticker?.remove(m.tick);
@@ -32,6 +33,9 @@ export function installTurnMarker({ env, enabled }) {
   }
 
   function show(token) {
+    // Foundry refreshes only tokens in this set when the turn moves on (Combat#_updateTurnMarkers): keep ours in it,
+    // or the old ring would stay on the previous token.
+    env.canvas.tokens?.turnMarkers?.add(token);
     if (token.bxfTurnMarker && !token.bxfTurnMarker.g.destroyed) return;
     const g = new env.PIXI.Graphics();
     g.eventMode = "none";
@@ -61,7 +65,8 @@ export function installTurnMarker({ env, enabled }) {
       this.turnMarker.destroy();
       this.turnMarker = null;
     }
-    const off = this.document?.turnMarker?.mode === env.CONST?.TOKEN_TURN_MARKER_MODES?.DISABLED;
+    // Foundry's own switches still count: turn markers off in combat settings, or off on this token.
+    const off = env.CONFIG.Combat?.settings?.turnMarker?.enabled === false || this.document?.turnMarker?.mode === env.CONST?.TOKEN_TURN_MARKER_MODES?.DISABLED;
     const isTurn = env.game.combat?.combatant?.tokenId === this.id;
     if (isTurn && !off) show(this);
     else drop(this);

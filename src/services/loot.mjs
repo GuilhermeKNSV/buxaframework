@@ -90,7 +90,7 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     // A drag from the map onto the sheet names the cell it was released over (R40); anything else: first fit.
     const p = payload.prefer;
     const prefer = p && Number.isInteger(p.x) && Number.isInteger(p.y) && p.x >= 0 && p.y >= 0 && p.x < 100 && p.y < 100 ? { x: p.x, y: p.y } : null;
-    const got = await inventory.receive(actor, { ...record.data, system: { ...record.data.system, quantity } }, { prefer });
+    const got = await inventory.receive(actor, { ...record.data, system: { ...record.data.system, quantity } }, { prefer, join: false });
     if (!got.ok) reject(got.reason);
     try {
       await writeLoot(scene, (l) => {
@@ -101,9 +101,10 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
         return { ...l, items };
       }, "loot-pickup");
     } catch (err) {
-      await actor.deleteEmbeddedDocuments("Item", [got.id]).catch((e) => logger.error("loot pickup rollback failed", e));
+      await (got.undo?.() ?? actor.deleteEmbeddedDocuments("Item", [got.id])).catch((e) => logger.error("loot pickup rollback failed", e));
       throw err;
     }
+    await got.join?.();
     return { itemId: got.id, name: record.name, quantity, actorName: actor.name, overflow: got.overflow };
   }
 

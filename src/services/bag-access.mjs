@@ -121,14 +121,15 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     if (!out.ok) reject(out.reason);
     const p = payload.prefer;
     const prefer = p && Number.isInteger(p.x) && Number.isInteger(p.y) && p.x >= 0 && p.y >= 0 && p.x < 100 && p.y < 100 ? { x: p.x, y: p.y } : null;
-    const got = await inventory.receive(actor, out.data, { prefer });
+    const got = await inventory.receive(actor, out.data, { prefer, join: false });
     if (!got.ok) reject(got.reason);
     try {
       await writePacked(scene, record, () => out.rest, "bag-take");
     } catch (err) {
-      await actor.deleteEmbeddedDocuments("Item", [got.id]).catch((e) => logger.error("bag take rollback failed", e));
+      await (got.undo?.() ?? actor.deleteEmbeddedDocuments("Item", [got.id])).catch((e) => logger.error("bag take rollback failed", e));
       throw err;
     }
+    await got.join?.();
     return { name: out.data.name, itemId: got.id };
   }
 

@@ -44,9 +44,13 @@ export function installMovementRuler({ env, enabled, template }) {
     _getWaypointLabelContext(waypoint, state) {
       if (!enabled()) return super._getWaypointLabelContext(waypoint, state);
       // One label, at the end of the path (Foundry puts one at every turn of the path).
-      if (waypoint.next || !waypoint.previous) return undefined;
-      const speeds = this.token?.actor?.system?.attributes?.movement?.speeds;
-      const sum = moveSummary(waypoint, speedFor(speeds, waypoint.action));
+      // The token's own history path ends in a "passed" waypoint: no label there (only the move being made has one).
+      if (waypoint.next || !waypoint.previous || waypoint.stage === "passed") return undefined;
+      const actor = this.token?.actor;
+      const fallback = env.CONFIG.DND5E?.movementTypes?.[waypoint.action];
+      const speed = waypoint.actionConfig?.teleport || actor?.system?.isCreature === false ? null
+        : speedFor(actor?.system?.attributes?.movement?.speeds, waypoint.action, { walkFallback: !fallback || fallback.walkFallback === true });
+      const sum = moveSummary(waypoint, speed);
       if (sum.total <= 0) return undefined;
       const units = env.canvas.grid.units ?? "";
       return {
