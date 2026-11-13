@@ -19,12 +19,12 @@ const icon = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources
 const face = icon("svg/mystery-man.svg");
 const items = [["weapons/swords/sword-guard-blue.webp", "epic"], ["consumables/potions/bottle-round-corked-red.webp", "uncommon"], ["commodities/currency/coins-plain-stack-gold.webp", "legendary"]]
   .map(([p, r], i) => ({ id: `i${i}`, img: icon(p), name: "Item", color: rarityColorVar(r) }));
-const tray = { attrs: [["STR", "+2"], ["DEX", "+4"], ["CON", "+3"]].map(([label, mod], i) => ({ id: `a${i}`, label, mod })), items, toggle: "All items (23)" };
+const tray = { attrs: [["STR", "+2"], ["DEX", "+4"], ["CON", "+3"]].map(([label, mod], i) => ({ id: `a${i}`, label, mod })), items, toggle: null };
 const t = (o) => ({ id: o.id, name: o.name, img: face, initiative: o.ini ?? null, actorType: o.pc ? "character" : "npc", level: o.level, cr: o.cr, hp: o.hp, showHp: true, defeated: !!o.dead, hidden: !!o.hidden, unplaced: !!o.unplaced, current: !!o.cur, owner: false, tray: o.tray ?? null });
 const running = buildPaneView({
   isGM: true, sceneId: "S1", combats: [{ id: "C2", name: "Combat 2", started: true }, { id: "C3", name: "Combat 3", started: false }],
   combat: { id: "C2", name: "Combat 2", started: true, round: 3, sceneId: "S1" },
-  turns: [t({ id: "a", name: "Aria Vel", pc: true, level: 12, ini: 21, hp: { value: 41, max: 64 }, cur: true, tray }), t({ id: "b", name: "Bandit Captain of the Crimson Road", cr: 3, ini: 17, hp: { value: 22, max: 65 } }),
+  turns: [t({ id: "a", name: "Aria Vel", pc: true, level: 12, ini: 21, hp: { value: 41, max: 64 } }), t({ id: "b", name: "Bandit Captain of the Crimson Road", cr: 3, ini: 17, hp: { value: 22, max: 65 }, cur: true, tray }),
     t({ id: "c", name: "Bandit", cr: 0.125, ini: 12, hp: { value: 4, max: 11 }, hidden: true }), t({ id: "d", name: "Borin", pc: true, level: 11, ini: 9, hp: { value: 58, max: 70 } }), t({ id: "e", name: "Wolf", cr: 0.25, ini: 5, hp: { value: 0, max: 11 }, dead: true })],
   open: { dead: true, picker: false, row: null }, picker: { query: "", actors: [], shown: 150 }
 }, { localize, format });

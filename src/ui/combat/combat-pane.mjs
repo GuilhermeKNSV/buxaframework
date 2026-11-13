@@ -2,7 +2,6 @@ import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { buildPaneView, PICKER_PAGE } from "./pane-context.mjs";
 import { unplaced, isPlayerActor } from "../../services/encounter.mjs";
-import { readHotbar } from "../../core/hotbar/hotbar.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 
@@ -19,20 +18,6 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
   const why = (code) => { const k = `BUXA.Cp.Why.${code}`; return env.game.i18n.has?.(k) ? L(k) : code; };
   const sign = (n) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`);
 
-  /** Shortcut items of an actor: the viewer's own bindings first, then any user's (R9). */
-  function shortcuts(actor) {
-    const users = [env.game.user, ...env.game.users.contents.filter((u) => u !== env.game.user)];
-    for (const u of users) {
-      const h = readHotbar(u._source?.flags?.[MODULE_ID]?.hotbar);
-      const b = h.bindings[actor.id];
-      if (!b) continue;
-      const tabs = [h.active, ...h.tabs.map((t) => t.id).filter((id) => id !== h.active)];
-      const ids = tabs.flatMap((t) => Object.values(b[t] ?? {}));
-      const items = [...new Set(ids)].map((id) => actor.items.get(id)).filter(Boolean);
-      if (items.length) return items;
-    }
-    return [];
-  }
   const itemView = (item) => ({ id: item.id, img: item.img, name: item.name, color: rarityColorVar(readItemRules(item._source?.flags?.[MODULE_ID]?.item)?.rarity ?? "common") });
 
   class BuxaCombatPane extends Base {
@@ -41,7 +26,6 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
 
     #open = { dead: false, picker: false, row: null };
     #picker = { query: "", shown: PICKER_PAGE };
-    #trayAll = new Set();
 
     /** dnd5e groups rows of its own tracker list; the pane has none. */
     renderGroups() {}
@@ -52,17 +36,16 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
       return context;
     }
 
+    /**
+     * The tray (owner 2026-11-13): GM only, NPC rows only, to run NPCs fast. Players have their hotbar and
+     * inventory, so their rows have none. Attributes to roll and the NPC's own items and actions to use.
+     */
     #tray(c, actor) {
-      const user = env.game.user;
-      if (!actor || !(user.isGM || actor.isOwner)) return null;
+      if (!actor || !env.game.user.isGM || isPlayerActor(actor)) return null;
       const st = progression.state(actor);
       const attrs = (st.cfg?.attributes ?? []).slice(0, 6).map((a) => ({ id: a.id, label: String(a.tag || a.label || a.id).slice(0, 4).toUpperCase(), mod: sign(st.attributes[a.id]?.modifier ?? 0) }));
-      const short = shortcuts(actor);
-      const all = actor.items.contents.filter((i) => !["class", "subclass", "background", "race", "feat"].includes(i.type) || short.includes(i));
-      const showAll = this.#trayAll.has(c.id) || !short.length;
-      const items = (showAll ? all.slice(0, 20) : short.slice(0, 20)).map(itemView);
-      const toggle = user.isGM && short.length ? (showAll ? L("BUXA.Cp.Shortcuts") : F("BUXA.Cp.AllItems", { n: all.length })) : null;
-      return { attrs, items, toggle };
+      const items = actor.items.contents.filter((i) => !["class", "subclass", "background", "race"].includes(i.type)).slice(0, 20).map(itemView);
+      return { attrs, items, toggle: null };
     }
 
     #view() {
@@ -177,13 +160,12 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
         return;
       }
       if (k === "revive") { const c = combat.combatants.get(b.dataset.id); if (c) await run(() => encounter.revive(c)); return; }
-      if (k === "trayMode") { const id = b.dataset.id; if (this.#trayAll.has(id)) this.#trayAll.delete(id); else this.#trayAll.add(id); this.render({ parts: ["pane"] }); }
     }
 
     /** Tray buttons: roll an attribute, use an item (R9, R32). */
     async #act(k, b) {
       const actor = this.viewed?.combatants.get(b.dataset.id)?.actor;
-      if (!actor || !(env.game.user.isGM || actor.isOwner)) return;
+      if (!actor || !env.game.user.isGM) return;
       if (k === "use") {
         const item = actor.items.get(b.dataset.item);
         if (item) await itemUse.use(item, readItemRules(item._source?.flags?.[MODULE_ID]?.item));
