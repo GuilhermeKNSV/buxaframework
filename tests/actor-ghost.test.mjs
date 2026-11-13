@@ -9,8 +9,8 @@ function setup({ ref = true } = {}) {
   const token = { texture: { src: "ogre.webp" } };
   const env = {
     document,
-    game: { user: { character: null } },
-    foundry: { utils: { fromUuid: async () => ({ getTokenDocument: async () => token }) } },
+    game: { user: { character: null, can: () => true } },
+    foundry: { utils: { fromUuid: async () => ({ isOwner: true, getTokenDocument: async () => token }) } },
     CONFIG: { Token: { objectClass: { _getDropActorPosition: (_t, p, { snap }) => ({ x: snap ? Math.floor(p.x / 100) * 100 : p.x, y: snap ? Math.floor(p.y / 100) * 100 : p.y, width: 2, height: 2 }) } } },
     canvas: {
       scene: {}, dimensions: { size: 100, rect: { contains: () => true } },

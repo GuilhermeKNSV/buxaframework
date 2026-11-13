@@ -174,6 +174,9 @@ export function createSidebarButtons({ env, registry }) {
 
   function start(events = null) {
     doc.addEventListener("click", onClick, true);
+    // Middle-click (auxclick) and right-click (pop-out) must not act while editing either (R27).
+    doc.addEventListener("auxclick", onClick, true);
+    doc.addEventListener("contextmenu", (e) => { if (edit && e.target.closest?.('#sidebar-tabs button[data-action="tab"]')) { e.stopPropagation(); e.preventDefault(); } }, true);
     doc.addEventListener("pointerdown", onDown, true);
     doc.addEventListener("pointermove", onMove);
     doc.addEventListener("pointerup", onUp);

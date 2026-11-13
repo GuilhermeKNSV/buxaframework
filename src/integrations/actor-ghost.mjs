@@ -38,7 +38,11 @@ export function createActorGhost({ env }) {
     try {
       const actor = await env.foundry.utils.fromUuid(data.uuid);
       if (!actor || n !== pending) return;
-      const t = await actor.getTokenDocument({}, { parent: env.canvas.scene });
+      // Only when this user could place it (Foundry asks for TOKEN_CREATE and ownership).
+      if (!env.game.user.can?.("TOKEN_CREATE") || !(actor.isOwner || actor.inCompendium)) return;
+      // A random-image token: show the actor's picture instead of drawing one of the random images (that pick
+      // would make Foundry choose a different one for the real token).
+      const t = await actor.getTokenDocument(actor.prototypeToken?.randomImg ? { texture: { src: actor.img } } : {}, { parent: env.canvas.scene });
       if (n === pending) token = t;
     } catch { token = null; }
   }

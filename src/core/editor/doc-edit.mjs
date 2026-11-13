@@ -8,7 +8,8 @@ import { RARITIES } from "../rarity.mjs";
 import { isPlainObject, deepClone } from "../deep.mjs";
 
 const getPath = (o, path) => path.split(".").reduce((x, k) => (x === null || x === undefined ? undefined : x[k]), o);
-const num = (min, max) => (v) => { const n = Number(v); return Number.isFinite(n) && n >= min && n <= max ? n : undefined; };
+// An empty box is "no value", never 0 (clearing a ticked range must not write 0 everywhere).
+const num = (min, max) => (v) => { if (v === "" || v === null || v === undefined) return undefined; const n = Number(v); return Number.isFinite(n) && n >= min && n <= max ? n : undefined; };
 const bool = (v) => (v === true || v === "true" || v === "on" ? true : v === false || v === "false" || v === "" || v === null ? false : undefined);
 const text = (max) => (v) => { const s = String(v ?? "").trim(); return s && s.length <= max ? s : undefined; };
 const choice = (list) => (v) => { const x = list.find((c) => String(c) === String(v)); return x === undefined ? undefined : x; };

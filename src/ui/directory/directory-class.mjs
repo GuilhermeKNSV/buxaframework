@@ -115,7 +115,8 @@ export function createDirectoryClass(applications, cfg) {
 
     async _onRender(context, options) {
       await super._onRender(context, options);
-      if (!this.#selWired) {
+      // Only the sidebar's own directory wires document-wide keys and clicks; a pop-out would leave them behind (leak).
+      if (!this.#selWired && !this.isPopout) {
         this.#selWired = true;
         this.element.addEventListener("click", (e) => {
           const card = (e.ctrlKey || e.metaKey) && e.target.closest?.("[data-entry-id]");
@@ -354,8 +355,9 @@ export function createDirectoryClass(applications, cfg) {
     _getEntryContextOptions() {
       const out = super._getEntryContextOptions();
       if (!cfg.edit) return out;
-      return [{ name: "BUXA.Doc.Edit", icon: '<i class="fa-solid fa-pen-to-square"></i>', condition: () => env.game.user.isGM,
-        callback: (li) => { const d = this.collection.get(li.dataset.entryId); if (d) cfg.edit([d]); } }, ...out];
+      // V14 entry format (label / visible / onClick; the old names are deprecated until v16).
+      return [{ label: "BUXA.Doc.Edit", icon: "fa-solid fa-pen-to-square", visible: () => env.game.user.isGM,
+        onClick: (_e, target) => { const li = target?.[0] ?? target; const d = this.collection.get(li?.dataset?.entryId); if (d) cfg.edit([d]); } }, ...out];
     }
 
     #toggle(folderId, depth) {

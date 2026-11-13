@@ -124,7 +124,19 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
     static #nature(_e, el) { this.d.nature = el.dataset.value; this.#redraw(); }
     static #create(e, el) { e.preventDefault(); return this.#make(el.dataset.open === "1"); }
 
+    #busy = false;
+    /** One creation at a time: a double click or Enter plus a click never makes two documents. */
     async #make(open) {
+      if (this.#busy) return null;
+      this.#busy = true;
+      try { return await this.#makeOnce(open); } catch (error) {
+        console.error("Buxa | could not create the document", error);
+        notices.warn(L("BUXA.New.Failed"));
+        return null;
+      } finally { this.#busy = false; }
+    }
+
+    async #makeOnce(open) {
       const input = this.element?.querySelector("input[name=name]");
       if (input) this.d.name = input.value;
       const d = this.d;

@@ -2,7 +2,7 @@ import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 import { FIELDS, SECTIONS, sharedValue, MIXED, parseValues, patchFor } from "../../core/editor/doc-edit.mjs";
-import { validateItemRules } from "../../core/items/rules.mjs";
+import { validateItemRules, readItemRules, defaultItemRules } from "../../core/items/rules.mjs";
 
 /**
  * Document and batch editor (M11b, board 40 A; directories R12–R14, R38, R39). GM only, world Actors and Items.
@@ -16,7 +16,8 @@ export function createDocEditorClass({ api }, BuxaAppMixin, { env, gateway }) {
   const { HandlebarsApplicationMixin, ApplicationV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
-  const rulesOf = (doc) => doc._source?.flags?.[MODULE_ID]?.item ?? null;
+  // A plain item (or one with an unreadable flag) starts from complete default rules, never from a partial object.
+  const rulesOf = (doc) => readItemRules(doc._source?.flags?.[MODULE_ID]?.item) ?? defaultItemRules();
   const choiceLabel = (f, c) => (f.id === "rarity" ? L(`BUXA.Rarity.${c}`) : f.id === "disposition" ? L(`BUXA.Doc.Disposition.${c}`) : L(`BUXA.Doc.Display.${c}`));
 
   class DocEditor extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {
@@ -91,6 +92,8 @@ export function createDocEditorClass({ api }, BuxaAppMixin, { env, gateway }) {
         this.raw[id] = el.type === "checkbox" ? el.checked : el.value;
         // Switches redraw (they can show or hide other fields); text keeps its cursor and redraws only once.
         if (el.type === "checkbox") { this.checked.add(id); this.render(); return; }
+        // A colour picker would close if the window redrew while it is open; its change event redraws.
+        if (el.type === "color") { this.checked.add(id); return; }
         if (this.checked.has(id)) return;
         this.checked.add(id);
         // The first keystroke ticks the field: redraw, then put the cursor back where it was.
@@ -106,7 +109,22 @@ export function createDocEditorClass({ api }, BuxaAppMixin, { env, gateway }) {
     }
 
     static #section(_e, el) { this.section = el.dataset.id; this.render(); }
-    static #tick(_e, el) { const id = el.dataset.id; if (this.checked.has(id)) this.checked.delete(id); else this.checked.add(id); this.render(); }
+    static #tick(_e, el) {
+      const id = el.dataset.id;
+      if (this.checked.has(id)) this.checked.delete(id);
+      else {
+        this.checked.add(id);
+        // Ticking a field without touching it means "write what it shows" (not an empty value).
+        if (!(id in this.raw)) {
+          const row = el.closest(".bxf-doced__row");
+          const input = row?.querySelector("[data-doc-field]");
+          const seg = row?.querySelector(".bxf-doced__seg button.is-on");
+          if (input) this.raw[id] = input.type === "checkbox" ? input.checked : input.value;
+          else if (seg) this.raw[id] = seg.dataset.value;
+        }
+      }
+      this.render();
+    }
     static #choice(_e, el) { this.raw[el.dataset.id] = el.dataset.value; this.checked.add(el.dataset.id); this.render(); }
     static async #pic(_e, el) {
       const id = el.dataset.id;
@@ -125,15 +143,23 @@ export function createDocEditorClass({ api }, BuxaAppMixin, { env, gateway }) {
       for (const doc of this.#live()) {
         try {
           const p = patchFor(this.type, values, doc._source, rulesOf(doc), { newKey: () => `stk${env.foundry.utils.randomID(12)}` });
+          const before = doc._source?.flags?.[MODULE_ID]?.item;
+          let rulesWritten = false;
           if (p.rules) {
             const problems = validateItemRules(p.rules);
             if (problems.length) throw new Error(problems.join("; "));
             const res = await gateway.updateFlag(doc, "item", () => p.rules, { context: { action: "doc-edit" } });
             if (!res.ok) throw new Error(res.reason);
+            rulesWritten = true;
           }
           if (p.update) {
-            const res = await gateway.update(doc, foundryExpand(p.update), { context: { action: "doc-edit" } });
-            if (res?.ok === false) throw new Error(res.reason);
+            let res;
+            try { res = await gateway.update(doc, foundryExpand(p.update), { context: { action: "doc-edit" } }); } catch (error) { res = { ok: false, reason: error.message }; }
+            if (res?.ok === false) {
+              // Hard rule 7: no half edits; the rules go back to what they were.
+              if (rulesWritten) await gateway.updateFlag(doc, "item", () => (before === undefined ? undefined : before), { context: { action: "doc-edit-undo" } });
+              throw new Error(res.reason);
+            }
           }
           done++;
         } catch (error) {

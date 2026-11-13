@@ -36,3 +36,11 @@ describe("document editor: core (M11b, R13, R14, R39)", () => {
     for (const bad of ["../x.png", "icons/%2e%2e/x.png", "icons/%252e%252e/x.png", "https://evil/x.png", "//x/y.png", "a\u0000.png", "javascript:alert(1)", ""]) expect(safeImagePath(bad)).toBeUndefined();
   });
 });
+
+describe("document editor: fixes (bug hunt 2026-11-13)", () => {
+  it("an emptied number box is an error, never 0", () => {
+    const r = parseValues("Actor", { sightRange: "" }, new Set(["sightRange"]), { batch: true });
+    expect(r.values).toEqual({});
+    expect(r.errors).toEqual({ sightRange: true });
+  });
+});
