@@ -31,8 +31,8 @@ export function createActorGhost({ env }) {
   }
 
   async function start(e) {
-    let data = null;
-    try { data = JSON.parse(e.dataTransfer?.getData("text/plain") || "null"); } catch { data = null; }
+    let data;
+    try { data = JSON.parse(e.dataTransfer?.getData("text/plain") || "null"); } catch { return; }
     if (data?.type !== "Actor" || typeof data.uuid !== "string" || !env.canvas?.scene) return;
     const n = ++pending;
     try {
