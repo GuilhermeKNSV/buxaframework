@@ -254,6 +254,20 @@
       "w": 1240,
       "h": 1130,
       "title": "35 \u00b7 GM drawer and item tools"
+    },
+    "CombatPane.dc.html": {
+      "x": 0,
+      "y": 19200,
+      "w": 1240,
+      "h": 820,
+      "title": "36 \u00b7 M10 Combat pane"
+    },
+    "KillLoot.dc.html": {
+      "x": 1320,
+      "y": 19200,
+      "w": 1240,
+      "h": 920,
+      "title": "37 \u00b7 M10 KILL, corpse and drop table"
     }
   },
   "order": [
@@ -291,7 +305,9 @@
     "HotbarSettings.dc.html",
     "HotbarRedesign.dc.html",
     "ContextMenu.dc.html",
-    "GmDrawer.dc.html"
+    "GmDrawer.dc.html",
+    "CombatPane.dc.html",
+    "KillLoot.dc.html"
   ],
   "notes": {
     "title": {
