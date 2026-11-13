@@ -279,6 +279,10 @@
       "TurnMarker": {
         "Name": "Buxa turn marker",
         "Hint": "A gold ring under the token whose turn it is, instead of Foundry's spinning image. Off: Foundry's marker."
+      },
+      "TokenHudLean": {
+        "Name": "Simpler token right-click menu",
+        "Hint": "Leaves out elevation, lock, status effects and movement action. Off: Foundry's full menu (close and reopen it)."
       }
     },
     "SafeMode": {

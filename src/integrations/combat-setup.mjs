@@ -4,6 +4,7 @@ import { createEncounter } from "../services/encounter.mjs";
 import { createNpcPlacement } from "./npc-placement.mjs";
 import { installMovementRuler } from "./movement-ruler.mjs";
 import { installTurnMarker } from "./turn-marker.mjs";
+import { installTokenHud } from "./token-hud.mjs";
 import { MODULE_ID } from "../data/module.mjs";
 
 /**
@@ -18,6 +19,8 @@ export function setupCombat({ env, runtime, inventory, loot, effects, notify }) 
   const { game, foundry, CONFIG } = env;
   // Board 42: Buxa's movement ruler and turn marker (settings movementRuler / turnMarker; off gives Foundry's).
   installMovementRuler({ env, enabled: () => runtime.registry.get("movementRuler") !== false, template: `modules/${MODULE_ID}/templates/canvas/waypoint-label.hbs` });
+  // Owner 2026-11-13: a leaner token right-click menu (setting tokenHudLean).
+  installTokenHud({ env, enabled: () => runtime.registry.get("tokenHudLean") !== false });
   const marker = installTurnMarker({ env, enabled: () => runtime.registry.get("turnMarker") !== false });
   runtime.events.on("setting.changed", (p) => { if (p?.key === "turnMarker") marker?.refreshAll(); });
   const turns = createCombatTurns({ env, events: runtime.events, effects, logger: runtime.logger });
