@@ -233,7 +233,10 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
   async function bind(itemActor, itemId, slotKey = null) {
     const a = actor();
     if (!a) return report({ ok: false, reason: "no-actor" });
-    if (itemActor?.uuid !== a.uuid) return report({ ok: false, reason: "other-actor" });
+    // The same character whether its sheet came from the Actors list or from its token (an unlinked token's actor
+    // has another uuid but the same id).
+    if (!itemActor || (itemActor.uuid !== a.uuid && itemActor.id !== a.id)) return report({ ok: false, reason: "other-actor" });
+    if (!a.items.get(itemId)) return report({ ok: false, reason: "other-actor" });
     if (!slotKey) return report(await store.act({ type: "add", actor: a.uuid, itemId }));
     const h = store.view();
     for (const p of slotsOf(h, a.uuid).filter((s) => s.itemId === itemId)) await store.act({ type: "remove", actor: a.uuid, tab: h.active, key: p.key });
