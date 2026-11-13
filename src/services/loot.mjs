@@ -15,6 +15,12 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
   const flagOf = (scene) => scene._source?.flags?.buxaframework?.loot;
   const reject = (why) => { throw new AuthorityRejection(why); };
 
+  /** A map point from a request: two finite numbers, never NaN saved into the scene (that would damage it). */
+  function validPoint(p) {
+    if (!p || !Number.isFinite(Number(p.x)) || !Number.isFinite(Number(p.y))) reject("bad-point");
+    return { x: Number(p.x), y: Number(p.y) };
+  }
+
   function lootOf(scene) {
     const { loot, problem } = readLoot(flagOf(scene));
     if (problem && problem !== "unversioned" && problem !== "unknown-version") reject("scene-damaged");
@@ -112,10 +118,13 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
   async function handlePlace({ payload, senderId }) {
     const user = F.user(senderId);
     const scene = F.scene(payload.sceneId) ?? reject("no-scene");
+    // A copy of a world item on the map is the GM's tool: a player could otherwise make endless copies to pick up.
+    if (!user?.isGM) reject("not-allowed");
     const source = await F.actor(payload.itemUuid);
-    if (!source || !user || !source.testUserPermission(user, "OBSERVER")) reject("not-allowed");
+    if (!source || !source.testUserPermission(user, "OBSERVER")) reject("not-allowed");
+    lootOf(scene);
     const grid = F.grid(scene);
-    const point = clampInside(payload.point, grid.size, grid.rect);
+    const point = clampInside(validPoint(payload.point), grid.size, grid.rect);
     const data = source.toObject();
     // Picked-up copies remember the world item they came from (items R63).
     data.flags = { ...(data.flags ?? {}), buxaframework: { ...(data.flags?.buxaframework ?? {}), origin: source.uuid } };
@@ -129,8 +138,9 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     const user = F.user(senderId);
     if (!user?.isGM) reject("not-allowed");
     const scene = F.scene(payload.sceneId) ?? reject("no-scene");
+    lootOf(scene);
     const grid = F.grid(scene);
-    const point = clampInside(payload.point, grid.size, grid.rect);
+    const point = clampInside(validPoint(payload.point), grid.size, grid.rect);
     await writeLoot(scene, (l) => {
       const rec = l.items[payload.recordId] ?? reject("gone");
       return { ...l, items: { ...l.items, [rec.id]: { ...rec, x: point.x - rec.size / 2, y: point.y - rec.size / 2, rev: (rec.rev ?? 0) + 1 } } };
@@ -170,6 +180,7 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
   async function handleQuiet({ payload, senderId }) {
     gmOnly(senderId);
     const scene = F.scene(payload.sceneId) ?? reject("no-scene");
+    lootOf(scene);
     const pick = ids(payload.recordIds);
     await writeLoot(scene, (l) => {
       const items = { ...l.items };
@@ -183,6 +194,7 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
   async function handleMapLook({ payload, senderId }) {
     gmOnly(senderId);
     const scene = F.scene(payload.sceneId) ?? reject("no-scene");
+    lootOf(scene);
     const scale = Math.round(Number(payload.scale));
     const rot = Math.round(Number(payload.rot));
     if (!(scale >= 20 && scale <= 400) || !(rot >= -180 && rot <= 180)) reject("bad-look");
@@ -201,6 +213,8 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
   async function handleClear({ payload, senderId }) {
     gmOnly(senderId);
     const scene = F.scene(payload.sceneId) ?? reject("no-scene");
+    // A damaged scene flag reads as empty: writing that back would delete every ground item (lootOf refuses it).
+    lootOf(scene);
     const pick = new Set(ids(payload.recordIds));
     await writeLoot(scene, (l) => ({ ...l, items: Object.fromEntries(Object.entries(l.items).filter(([id]) => !pick.has(id))) }), "loot-clear");
     return { n: pick.size };

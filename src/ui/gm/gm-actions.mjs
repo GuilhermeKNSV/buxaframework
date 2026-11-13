@@ -41,6 +41,15 @@ export function createGmActions({ env, progression, effects, effectRuntime, regi
   }
 
   const report = (key, data) => { notices.info(F(`BUXA.Gm.Did.${key}`, data)); return true; };
+  /** Runs one action per character; one that fails (or cannot be read) does not stop the others. → characters done */
+  async function each(actors, task) {
+    let ok = 0;
+    for (const a of actors) {
+      try { const r = await task(a); if (r?.ok !== false) ok += 1; } catch (error) { console.error(`Buxa | GM action failed for ${a.name}`, error); }
+    }
+    if (ok < actors.length) notices.warn(F("BUXA.Gm.SomeFailed", { n: actors.length - ok }));
+    return ok;
+  }
   const refuse = (why) => { notices.warn(L(`BUXA.Gm.Why.${why}`)); return false; };
 
   async function act(key, input) {
@@ -81,16 +90,23 @@ export function createGmActions({ env, progression, effects, effectRuntime, regi
     if (key === "award") {
       const amount = Number(input.amount);
       if (!Number.isInteger(amount) || amount === 0) return refuse("bad-amount");
-      for (const a of actors) await progression.award(a, { pool: input.pool, amount, note: input.note ?? "" });
-      return report("award", { n, amount });
+      const done = await each(actors, (a) => progression.award(a, { pool: input.pool, amount, note: input.note ?? "" }));
+      return done ? report("award", { n: done, amount }) : false;
     }
     if (key === "levelUp" || key === "levelDown") {
-      for (const a of actors) await progression.setLevel(a, progression.state(a).level + (key === "levelUp" ? 1 : -1));
-      return report(key, { n });
+      const done = await each(actors, (a) => progression.setLevel(a, progression.state(a).level + (key === "levelUp" ? 1 : -1)));
+      return done ? report(key, { n: done }) : false;
     }
     if (key === "refill") {
-      for (const a of actors) for (const r of progression.state(a).resources) if (r.value < r.max) await progression.editResource(a, r.id, "value", r.max);
-      return report("refill", { n });
+      const done = await each(actors, async (a) => {
+        for (const r of progression.state(a).resources) {
+          if (r.value >= r.max) continue;
+          const w = await progression.editResource(a, r.id, "value", r.max);
+          if (w?.ok === false) return w;
+        }
+        return { ok: true };
+      });
+      return done ? report("refill", { n: done }) : false;
     }
     if (key === "shortRest" || key === "longRest") {
       // dnd5e's own rest (its recharge rules and Buxa's rest recharge both run), without its dialog.
@@ -100,8 +116,8 @@ export function createGmActions({ env, progression, effects, effectRuntime, regi
     if (key === "applyFx") {
       if (!input.uuid) return refuse("no-effect");
       const name = env.foundry.utils.fromUuidSync?.(input.uuid)?.name ?? "";
-      for (const a of actors) await effectRuntime.apply(a, input.uuid, { by: env.game.user.id });
-      return report("applyFx", { n, effect: name });
+      const done = await each(actors, (a) => effectRuntime.apply(a, input.uuid, { by: env.game.user.id }));
+      return done ? report("applyFx", { n: done, effect: name }) : false;
     }
     if (key === "clearFx") {
       let k = 0;

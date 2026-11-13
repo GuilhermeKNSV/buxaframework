@@ -9,7 +9,8 @@ import { readNpc, parseOverride, withOverride, withMode } from "../core/npc/npc.
 export function createNpc({ gateway, isGM, defaultMode = () => "quick" }) {
   const flagOf = (actor) => actor._source?.flags?.[MODULE_ID]?.npc;
   const isNpc = (actor) => actor?.type === "npc";
-  const write = (actor, next, action) => gateway.update(actor, { flags: { [MODULE_ID]: { npc: next } } }, { context: { action } });
+  // Through updateFlag: a cleared override (a key removed) is sent as a deletion; a plain merge would keep the old one.
+  const write = (actor, next, action) => gateway.updateFlag(actor, "npc", () => next, { context: { action } });
 
   return {
     isNpc,

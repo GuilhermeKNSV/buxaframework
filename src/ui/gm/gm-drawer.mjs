@@ -74,9 +74,17 @@ export function createGmDrawer({ env, tools, reveal, act = async () => null, sel
       <div class="bxf-gmd__body">${body()}</div></div>`;
   }
 
+  // One action at a time: a double click must not level up, award or rest twice.
+  let busy = false;
   async function run(k, input) {
-    const msg = await act(k, input);
-    if (msg !== false) { opened = null; draw(); }
+    if (busy) return;
+    busy = true;
+    try {
+      const msg = await act(k, input);
+      if (msg !== false) { opened = null; draw(); }
+    } catch (error) {
+      console.error("Buxa | GM drawer action failed", error);
+    } finally { busy = false; }
   }
 
   function setOpen(v) {

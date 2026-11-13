@@ -2311,7 +2311,8 @@
         "no-image": "Has no picture.",
         "empty": "Quantity 0.",
         "stacked": "On the same spot as another item."
-      }
+      },
+      "SomeFailed": "{n} could not be done (see the console)."
     },
     "Drops": {
       "Title": "Drops · {name}",

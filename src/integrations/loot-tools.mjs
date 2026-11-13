@@ -1,3 +1,4 @@
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 /**
  * GM map tools for ground items (owner board 35): pick items (click, drag a box, Ctrl+click to unpick) then confirm,
  * and resize / rotate one item with handles. The GM drawer starts them; nothing here is shown to players.
@@ -101,6 +102,9 @@ export function createLootTools({ env, loot, sprites, hit, notify, L, F }) {
       const btn = e.target.closest("[data-gm]");
       if (!btn) return;
       if (btn.dataset.gm === "cancel") return stop();
+      // One request per Confirm: a double click must not send it twice.
+      if (btn.disabled) return;
+      btn.disabled = true;
       const recordIds = [...picked];
       const res = kind === "clear"
         ? await loot.clear({ sceneId: scene().id, recordIds })
@@ -165,7 +169,7 @@ export function createLootTools({ env, loot, sprites, hit, notify, L, F }) {
       const look = s.rec.look ?? { scale: 100, rot: 0 };
       edit = { s, scale: look.scale, rot: look.rot, from: { scale: look.scale, rot: look.rot } };
       frame.hidden = false;
-      b.innerHTML = `<span class="bxf-gmbar__t">${L("BUXA.Gm.Tool.resize")} · <b>${s.rec.name}</b></span><button type="button" data-gm="reset">${L("BUXA.Gm.Reset")}</button><button type="button" data-gm="cancel">${L("BUXA.Gm.Cancel")}</button><button type="button" class="is-primary" data-gm="save">${L("BUXA.Gm.Save")}</button>`;
+      b.innerHTML = `<span class="bxf-gmbar__t">${L("BUXA.Gm.Tool.resize")} · <b>${esc(s.rec.name)}</b></span><button type="button" data-gm="reset">${L("BUXA.Gm.Reset")}</button><button type="button" data-gm="cancel">${L("BUXA.Gm.Cancel")}</button><button type="button" class="is-primary" data-gm="save">${L("BUXA.Gm.Save")}</button>`;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(apply);
     };
@@ -214,7 +218,13 @@ export function createLootTools({ env, loot, sprites, hit, notify, L, F }) {
       if (k === "cancel") return close();
       if (k === "reset") { edit.scale = 100; edit.rot = 0; return; }
       if (k === "save") {
-        const res = await loot.mapLook({ sceneId: scene().id, recordId: edit.s.rec.id, scale: edit.scale, rot: edit.rot });
+        // The edit can be closed (Esc, Cancel) or saved twice while the request is out.
+        const cur = edit;
+        if (cur.saving) return;
+        cur.saving = true;
+        const res = await loot.mapLook({ sceneId: scene().id, recordId: cur.s.rec.id, scale: cur.scale, rot: cur.rot });
+        cur.saving = false;
+        if (edit !== cur) return;
         if (!res.ok) return notify("warn", L(`BUXA.Gm.Why.${res.reason}`) || res.reason);
         edit.from = { scale: edit.scale, rot: edit.rot };
         notify("info", L("BUXA.Gm.Done.resize"));

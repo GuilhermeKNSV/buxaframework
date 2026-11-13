@@ -64,7 +64,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
     /** Opens (or focuses) the configuration window for one item. GM only. */
     static open(item) {
       if (!env.game.user.isGM) return null;
-      const id = `bxf-item-config-${item.id}`;
+      const id = `bxf-item-config-${item.uuid.replace(/\./g, "-")}`;
       const existing = env.foundry.applications.instances.get(id);
       if (existing) return existing.render({ force: true });
       return new BuxaItemConfig({ id, item }).render({ force: true });
