@@ -187,7 +187,11 @@ Hooks.once("init", () => {
       const source = await foundry.utils.fromUuid(uuid);
       if (!source) throw new Error(`transform target ${uuid} not found`);
       const data = source.toObject();
-      const system = { ...data.system };
+      // The item's own state stays: worn or not, the bag it sits in, attunement (only its form changes).
+      // Another item type cannot be written into this one: the caller replaces it instead.
+      if (data.type !== item.type) throw Object.assign(new Error("different item type"), { code: "type" });
+      const own = item._source.system ?? {};
+      const system = { ...data.system, ...Object.fromEntries(["equipped", "container", "attuned"].filter((k) => k in own).map((k) => [k, own[k]])) };
       if ("quantity" in system) system.quantity = 1;
       await item.update({
         name: data.name, img: data.img, system,

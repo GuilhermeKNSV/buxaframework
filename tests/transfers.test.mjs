@@ -3,7 +3,7 @@ import { createTransfers } from "../src/services/transfers.mjs";
 
 function setup({ receiveOk = true, takeOk = true, worldOk = true } = {}) {
   const giver = { name: "Aria", testUserPermission: () => true, items: new Map(), deleteEmbeddedDocuments: vi.fn(async () => {}) };
-  const taker = { name: "Bran", deleteEmbeddedDocuments: vi.fn(async () => {}) };
+  const taker = { name: "Bran", documentName: "Actor", deleteEmbeddedDocuments: vi.fn(async () => {}) };
   const item = { id: "i1", name: "Gem", parent: giver, _source: { system: { quantity: 3 } }, toObject: () => ({ _id: "i1", name: "Gem", system: { quantity: 3, equipped: true } }) };
   giver.items.set("i1", item);
   const order = [];

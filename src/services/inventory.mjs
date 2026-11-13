@@ -95,6 +95,13 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   const find = (actor, id) => itemsOf(actor).find((i) => i.id === id) ?? null;
   const docOf = (actor, id) => actor.items.get(id);
 
+  /** A write the next step depends on: { ok: false } becomes an error (runTransaction undoes only on errors). */
+  async function must(promise) {
+    const r = await promise;
+    if (r && r.ok === false) throw new Error(`write failed: ${r.reason ?? "unknown"}`);
+    return r;
+  }
+
   async function setQty(actor, id, qty) {
     return gateway.update(docOf(actor, id), { system: { quantity: qty } }, { context: { action: "inventory-qty" } });
   }
@@ -121,9 +128,10 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     const plan = planMerge(source, target);
     if (!plan.ok) return plan;
     const tx = await runTransaction("inventory-merge", [
-      { name: "grow target", run: () => setQty(actor, targetId, plan.targetQty), undo: () => setQty(actor, targetId, target.quantity) },
+      // The gateway answers { ok: false } instead of throwing: a failed write must stop the transaction (and undo).
+      { name: "grow target", run: () => must(setQty(actor, targetId, plan.targetQty)), undo: () => must(setQty(actor, targetId, target.quantity)) },
       plan.sourceQty > 0
-        ? { name: "shrink source", run: () => setQty(actor, sourceId, plan.sourceQty) }
+        ? { name: "shrink source", run: () => must(setQty(actor, sourceId, plan.sourceQty)) }
         : { name: "remove source", run: () => docs.remove(actor, [sourceId]) }
     ], { journal, logger });
     if (tx.ok) events?.emit?.("inventory:changed", { actor, action: "inventory-merge" });
@@ -197,8 +205,11 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
       const contents = inside.map((id) => docOf(actor, id).toObject());
       await docs.remove(actor, inside);
       const restoreContents = () => docs.create(actor, contents);
-      if (quantity < item.quantity) await setQty(actor, itemId, item.quantity - quantity);
-      else await docs.remove(actor, [itemId]);
+      if (quantity < item.quantity) {
+        const r = await setQty(actor, itemId, item.quantity - quantity);
+        // The stack did not shrink: nothing may leave (else the receiver gets a copy).
+        if (r?.ok === false) { await restoreContents(); return { ok: false, reason: "write-failed" }; }
+      } else await docs.remove(actor, [itemId]);
       events?.emit?.("inventory:changed", { actor, action: "inventory-take" });
       // Rollback: the bag comes back with its contents inside it (receive unpacks them into their places). Only when
       // there is no room does it come back as loose items, and then without its packed copy (no ghost contents later).
@@ -216,8 +227,10 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     }
     // An empty bag never carries an old packed list (it would come back as copies when received).
     if (data.flags?.[MODULE_ID]?.bagContents) delete data.flags[MODULE_ID].bagContents;
-    if (quantity < item.quantity) await setQty(actor, itemId, item.quantity - quantity);
-    else await docs.remove(actor, [itemId]);
+    if (quantity < item.quantity) {
+      const r = await setQty(actor, itemId, item.quantity - quantity);
+      if (r?.ok === false) return { ok: false, reason: "write-failed" };
+    } else await docs.remove(actor, [itemId]);
     events?.emit?.("inventory:changed", { actor, action: "inventory-take" });
     return { ok: true, data, restore: () => (quantity < item.quantity ? setQty(actor, itemId, item.quantity) : docs.create(actor, [{ ...data, system: { ...data.system, quantity: item.quantity } }])) };
   }

@@ -3,6 +3,16 @@ import { canUse, spendOne, exhaustOutcome, readUsed, restoreBy, buttonCost, char
 import { resolveDice } from "../core/items/dice.mjs";
 import { rollableDice } from "../core/items/template.mjs";
 import { runTransaction } from "./transactions.mjs";
+import { readPlacements } from "../core/inventory/board.mjs";
+import { readBags, contentsOf } from "../core/storage/storage.mjs";
+
+/** A bag that still holds items is never destroyed or transformed when its charges run out (uses R: holdsContents). */
+function holdsContents(item) {
+  const actor = item?.parent;
+  if (!actor || actor.documentName !== "Actor") return false;
+  const bags = readBags(readPlacements(actor._source?.flags?.buxaframework?.inventory).bags);
+  return contentsOf(bags, item.id).filter((id) => actor.items?.get?.(id)).length > 0;
+}
 
 /**
  * The one item-use pipeline (ADR 0012, spec R19–R26):
@@ -54,11 +64,13 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
   }
 
   async function applyExhaust(item, rules, usageAfter) {
-    const outcome = exhaustOutcome(rules, usageAfter, { holdsContents: false });
+    const outcome = exhaustOutcome(rules, usageAfter, { holdsContents: holdsContents(item) });
     if (outcome.action === "destroy-one") {
       const qty = quantityOf(item);
       if (qty > 1) {
-        await gateway.update(item, { system: { quantity: qty - 1 } });
+        // The charges reset only if one of the stack really went (else a free recharge, nothing used up).
+        const r = await gateway.update(item, { system: { quantity: qty - 1 } });
+        if (!r.ok) return { action: "disable", failed: "destroy" };
         await gateway.updateFlag(item, "usage", (cur) => ({ ...cur, used: 0 }));
       } else {
         await deleteItem(item);
@@ -66,13 +78,18 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
     }
     if (outcome.action === "transform" && quantityOf(item) <= 1 && transformInPlace) {
       // Decision D2: the same item is rewritten (id, inventory spot and contents kept), its origin recorded, usage reset.
+      let replace = false;
       try {
         await transformInPlace(item, outcome.to);
       } catch (error) {
-        logger?.userError(`"${item.name}" could not turn into its new form; it stays as it is.`, error);
-        return { action: "disable", failed: "transform" };
+        // A different item type cannot be rewritten in place: it is replaced below (new item, this one removed).
+        if (error?.code !== "type") {
+          logger?.userError(`"${item.name}" could not turn into its new form; it stays as it is.`, error);
+          return { action: "disable", failed: "transform" };
+        }
+        replace = true;
       }
-      return outcome;
+      if (!replace) return outcome;
     }
     if (outcome.action === "transform") {
       // A stack: one of them turns into a new item; the new one is created first, then the stack reduced.

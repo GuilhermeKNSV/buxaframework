@@ -19,6 +19,8 @@ export function createTransfers({ authority, inventory, foundry: F, logger }) {
     const source = item?.parent;
     const target = await F.doc(payload.targetUuid);
     if (!item || !source || !target) reject("missing");
+    // Only to a world actor (an item, journal or compendium actor cannot receive; checked before anything moves).
+    if (target.documentName !== "Actor" || target.pack) reject("missing");
     if (source === target) reject("same-actor");
     if (!source.testUserPermission(user, "OWNER")) reject("not-allowed");
     const have = item._source.system?.quantity ?? 1;
@@ -27,7 +29,8 @@ export function createTransfers({ authority, inventory, foundry: F, logger }) {
     // Out of the giver first (a bag packs its contents), then into the receiver; a failed receive puts it back.
     const out = await inventory.takeOut(source, item.id, quantity);
     if (!out.ok) reject(out.reason);
-    const got = await inventory.receive(target, { ...out.data, system: { ...out.data.system, quantity } }, { prefer: payload.prefer ?? null });
+    let got;
+    try { got = await inventory.receive(target, { ...out.data, system: { ...out.data.system, quantity } }, { prefer: payload.prefer ?? null }); } catch (error) { logger.error("give: receive failed", error); got = { ok: false, reason: "write-failed" }; }
     if (!got.ok) {
       await out.restore?.().catch((e) => logger.error("give rollback failed", e));
       reject(got.reason);
@@ -35,8 +38,21 @@ export function createTransfers({ authority, inventory, foundry: F, logger }) {
     return { name: item.name, quantity, to: target.name };
   }
 
+  // One give at a time per giver: a double click must not read the same stack twice (duplicated items).
+  const queues = new Map();
+  function queued(key, task) {
+    const run = (queues.get(key) ?? Promise.resolve()).then(task, task);
+    const tail = run.catch(() => {});
+    queues.set(key, tail);
+    tail.then(() => { if (queues.get(key) === tail) queues.delete(key); });
+    return run;
+  }
+
   function register() {
-    authority.register("items.give", handleGive);
+    authority.register("items.give", async (req) => {
+      const item = await F.doc(req.payload?.itemUuid);
+      return queued(item?.parent?.uuid ?? "none", () => handleGive(req));
+    });
   }
 
   async function give({ itemUuid, targetUuid, quantity, prefer }) {

@@ -43,7 +43,10 @@ export function createEquipment({ gateway, inventory, journal, events, logger })
             const w = await gateway.update(actor.items.get(s.id), { system: { equipped: s.equipped } }, { context: { action } });
             if (!w.ok) throw new Error(`equipped ${s.id} failed`);
           },
-          undo: () => gateway.update(actor.items.get(s.id), { system: { equipped: !s.equipped } }, { context: { action: `${action}-undo` } })
+          undo: async () => {
+            const w = await gateway.update(actor.items.get(s.id), { system: { equipped: !s.equipped } }, { context: { action: `${action}-undo` } });
+            if (!w.ok) throw new Error(`equipped ${s.id} undo failed`);
+          }
         }))
       ];
       const tx = await runTransaction(action, steps, { journal, logger });
