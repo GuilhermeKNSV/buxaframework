@@ -22,6 +22,17 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
 
   const itemView = (item) => ({ id: item.id, img: item.img, name: item.name, color: rarityColorVar(readItemRules(item._source?.flags?.[MODULE_ID]?.item)?.rarity ?? "common") });
 
+  // Hooks are registered once for every pane (the sidebar one and pop-outs), never once per window (M12 leak pass).
+  const panes = new Set();
+  let wired = false;
+  function wireHooks() {
+    if (wired) return;
+    wired = true;
+    env.Hooks.on("updateActor", (actor) => { for (const p of panes) p.bxfActorChanged(actor); });
+    env.Hooks.on("updateItem", (item) => { for (const p of panes) p.bxfActorChanged(item.parent); });
+    env.Hooks.on("updateCombatant", (c, changes) => { if (changes?.defeated === true) for (const p of panes) p.bxfDefeated(c); });
+  }
+
   class BuxaCombatPane extends Base {
     static DEFAULT_OPTIONS = { classes: ["bxf-cpane"] };
     static PARTS = { pane: { template: `${TEMPLATE_ROOT}/combat/pane.hbs`, scrollable: [".bxf-cp"] } };
@@ -66,7 +77,8 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
           level: actor?.system?.details?.level, cr: actor?.system?.details?.cr, hp: actor?.system?.attributes?.hp ?? null,
           showHp: user.isGM || actor?.testUserPermission?.(user, "OBSERVER") === true,
           defeated: c.isDefeated, hidden: c.hidden, unplaced: unplaced(c), current: combat.combatant?.id === c.id, owner: c.isOwner,
-          tray: this.#tray(c, actor)
+          // Only the row that is open shows its tray, so only that one is built (M12 performance pass).
+          tray: c.id === this.#open.row || (this.#open.row === null && combat.combatant?.id === c.id) ? this.#tray(c, actor) : null
         };
       }) : [];
       const actors = this.#open.picker ? env.game.actors.contents.filter((a) => ["character", "npc"].includes(a.type))
@@ -110,13 +122,16 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
       });
       el.addEventListener("dragover", (e) => { if (env.game.user.isGM && e.target.closest?.(".bxf-cp")) e.preventDefault(); });
       el.addEventListener("drop", (e) => this.#drop(e));
-      // Actor changes (HP, items, level) are not combat changes: redraw when one in this combat changes.
-      const redraw = (actor) => { if (this.rendered && this.viewed?.combatants.some((c) => c.actor === actor)) this.render({ parts: ["pane"] }); };
-      env.Hooks.on("updateActor", redraw);
-      env.Hooks.on("updateItem", (item) => redraw(item.parent));
-      // R29: someone going down opens the Defeated drawer.
-      env.Hooks.on("updateCombatant", (c, changes) => { if (changes.defeated === true && c.parent === this.viewed) { this.#open.dead = true; this.render({ parts: ["pane"] }); } });
+      panes.add(this);
+      wireHooks();
     }
+
+    async close(options) { panes.delete(this); return super.close(options); }
+
+    /** An actor in this combat changed (HP, items, level): not a combat change, so redraw here. */
+    bxfActorChanged(actor) { if (this.rendered && this.viewed?.combatants.some((c) => c.actor === actor)) this.render({ parts: ["pane"] }); }
+    /** R29: someone going down opens the Defeated drawer. */
+    bxfDefeated(c) { if (c.parent === this.viewed) { this.#open.dead = true; if (this.rendered) this.render({ parts: ["pane"] }); } }
 
     #combatant(rowEl) { return rowEl ? this.viewed?.combatants.get(rowEl.dataset.cid ?? rowEl.dataset.id) ?? null : null; }
 
