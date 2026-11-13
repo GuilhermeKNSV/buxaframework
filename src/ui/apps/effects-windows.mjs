@@ -202,8 +202,13 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
       const f = e.target.closest?.("[data-fx-filter]")?.dataset.fxFilter;
       if (f) { this.s.filter = f; return this.render(); }
       if (e.target.closest?.("[data-fx-new]")) {
-        const item = await effects.create(L("BUXA.Fx.NewName"));
-        if (item) { this.s.selected = item.id; openEditor(item); }
+        // One new effect per click: a double click must not make two.
+        if (this.creating) return undefined;
+        this.creating = true;
+        try {
+          const item = await effects.create(L("BUXA.Fx.NewName"));
+          if (item) { this.s.selected = item.id; openEditor(item); }
+        } finally { this.creating = false; }
         return undefined;
       }
       const row = e.target.closest?.("[data-fx-row]");

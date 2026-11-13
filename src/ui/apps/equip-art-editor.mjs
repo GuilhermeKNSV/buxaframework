@@ -133,7 +133,8 @@ export function createEquipArtEditor({ api }, BuxaAppMixin, { env, worldFill, wo
     open(o) {
       const app = env.foundry.applications.instances.get("bxf-equip-art-editor") ?? new EquipArtEditor();
       app.s = { name: o.name, img: o.img, color: o.color, equipArt: deepClone(o.equipArt ?? {}), size: "huge", worldFill: worldFill(), fade: worldFade(), weaponLike: o.weaponLike !== false, apply: o.apply };
-      return app.render({ force: true });
+      // Foundry sets a window's title only on its first render: reopened for another item, the title is passed again.
+      return app.render({ force: true, window: { title: app.title } });
     }
   };
 }

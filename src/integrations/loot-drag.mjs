@@ -16,6 +16,8 @@ import { makeCarry } from "./loot-carry.mjs";
  * deps: { env, loot, inventory, reduced(), hit(clientX, clientY) → record, spriteOf(id) → { box, art, shadow, fit, rec }, rules(), notify, pickupNotice, L, F, colorOf(rarity) }
  */
 export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, rules, notify, pickupNotice, L, F, colorOf, plainDefault, equip = null, stowInto = null, onLift = null, onSettle = null }) {
+  // A missing translation comes back as its key: fall back to the reason itself.
+  const tr = (k, fallback) => (env.game.i18n.has?.(k) ? L(k) : fallback);
   const carryOf = makeCarry({ env, inventory, reduced, plainDefault });
   const doc = env.document;
   let press = null;
@@ -133,6 +135,8 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
     d.last = { ...d.ptr };
     d.angle += ((still ? 0 : Math.max(-18, Math.min(18, vx * 1.4))) - d.angle) * 0.2;
     const { s } = d;
+    // Someone else picked it up (or the GM changed its look) while it was carried: the drag ends quietly.
+    if (s.box.destroyed) { stop(); d.carry.vanish?.(); return; }
     if (d.onBoard) {
       const p = toCanvas(d.ptr.x, d.ptr.y);
       d.pos.x += (p.x - d.grab.x - d.pos.x) * follow;
@@ -169,6 +173,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
   /** Animate the sprite from where it is to a canvas point and set it down with a small squash. */
   function settle(s, to) {
     return new Promise((resolve) => {
+      if (s.box.destroyed) { resolve(); return; }
       const from = { x: s.box.x, y: s.box.y };
       const angle0 = (s.art.rotation * 180) / Math.PI;
       const fadeIn = !s.box.visible;
@@ -226,7 +231,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
     return { app, el, prefer };
   }
 
-  const why = (res) => L(`BUXA.Loot.Why.${res.reason}`) || res.reason;
+  const why = (res) => tr(`BUXA.Loot.Why.${res.reason}`, res.reason);
 
   async function drop(e) {
     const d = drag;
@@ -254,7 +259,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
       if (sheet.into) {
         let moved = await inventory.moveToBag(sheet.app.actor, res.itemId, sheet.into.bag, sheet.into.comp, sheet.into.target);
         if (!moved.ok) moved = await inventory.moveToBag(sheet.app.actor, res.itemId, sheet.into.bag);
-        if (!moved.ok) notify("warn", L(`BUXA.Bag.Why.${moved.reason}`) || moved.reason);
+        if (!moved.ok) notify("warn", tr(`BUXA.Bag.Why.${moved.reason}`, moved.reason));
       }
       stop();
       await d.carry.flyIntoTile(sheet.el, res.itemId);

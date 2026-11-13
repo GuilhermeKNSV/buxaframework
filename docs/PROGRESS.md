@@ -69,7 +69,7 @@ Next: rework M3 design to the new progression/sheets requirements â†’ approval â
   `integrations/turn-marker.mjs`; settings movementRuler / turnMarker (on). Commit e60e951.
 - Bug hunts by read-only agents, fixed after checking: M11b x10 (0d901a2), combat x10 (8c933a2), ruler/inventory x7 (8183e51),
   effects/hotbar x8 (90551a3), equipment/transfers/item use x8 (558d5c1), directories/Image Library/settings x9 (a9917dd),
-  GM tools/loot/NPC/item config x9 (next commit). 61 in all.
+  GM tools/loot/NPC/item config x9 (782d21a), bag windows/drag/designer/effect windows x8 (next commit). 69 in all.
 - UI: selection bar Edit as a button, editor hides Max per stack unless stackable, settings hints without repeats.
 - The 08:20 scheduled loop started but sat at its first permission prompt; this session did the loop instead.
 - Tests 568; all previews pass. Nothing verified in Foundry.

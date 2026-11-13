@@ -6,6 +6,8 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
  * deps: { env, loot, sprites() → [{ box, art, rec }], hit(clientX, clientY) → rec | null, notify(kind, text), L, F }
  */
 export function createLootTools({ env, loot, sprites, hit, notify, L, F }) {
+  // A missing translation comes back as its key: fall back to the reason itself.
+  const tr = (k, fallback) => (env.game.i18n.has?.(k) ? L(k) : fallback);
   const doc = env.document;
   const board = () => doc.getElementById("board");
   const onBoard = (e) => board()?.contains(e.target) === true;
@@ -109,7 +111,7 @@ export function createLootTools({ env, loot, sprites, hit, notify, L, F }) {
       const res = kind === "clear"
         ? await loot.clear({ sceneId: scene().id, recordIds })
         : await loot.quiet({ sceneId: scene().id, recordIds, quiet: kind === "hide" });
-      if (!res.ok) return notify("warn", L(`BUXA.Gm.Why.${res.reason}`) || res.reason);
+      if (!res.ok) return notify("warn", tr(`BUXA.Gm.Why.${res.reason}`, res.reason));
       notify("info", F(`BUXA.Gm.Done.${kind}`, { n: recordIds.length }));
       stop();
     };
@@ -225,7 +227,7 @@ export function createLootTools({ env, loot, sprites, hit, notify, L, F }) {
         const res = await loot.mapLook({ sceneId: scene().id, recordId: cur.s.rec.id, scale: cur.scale, rot: cur.rot });
         cur.saving = false;
         if (edit !== cur) return;
-        if (!res.ok) return notify("warn", L(`BUXA.Gm.Why.${res.reason}`) || res.reason);
+        if (!res.ok) return notify("warn", tr(`BUXA.Gm.Why.${res.reason}`, res.reason));
         edit.from = { scale: edit.scale, rot: edit.rot };
         notify("info", L("BUXA.Gm.Done.resize"));
         close();

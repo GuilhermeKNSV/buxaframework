@@ -12,6 +12,8 @@ import { buildBagsContext } from "./bags-context.mjs";
 export function createInventoryBags({ inventory, equipment, env, plainDefault = () => false }) {
   let windows = null;
   const L = (k) => env.game.i18n.localize(k);
+  // A missing translation comes back as its key: fall back to the reason itself.
+  const tr = (k, fallback) => (env.game.i18n.has?.(k) ? L(k) : fallback);
   const F = (k, d) => env.game.i18n.format(k, d);
   const bagsOf = (actor) => readBags(readPlacements(inventory.flagOf(actor)).bags);
   const opened = (sheet) => (sheet.bxfOpenBags ??= new Set());
@@ -47,7 +49,7 @@ export function createInventoryBags({ inventory, equipment, env, plainDefault = 
     const res = intoBag
       ? await inventory.moveToBag(actor, id, mergeInto)
       : await inventory.moveToBag(actor, id, target.bag, target.comp, target.slot !== undefined ? { slot: target.slot } : { x: target.x, y: target.y, rot: target.rot });
-    if (!res.ok) notices.warn(L(`BUXA.Bag.Why.${res.reason}`) || res.reason);
+    if (!res.ok) notices.warn(tr(`BUXA.Bag.Why.${res.reason}`, res.reason));
     return res.ok;
   }
 

@@ -58,7 +58,7 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
     #actor;
     #bagId;
     constructor(actor, bagId, options = {}) {
-      super({ id: `bxf-bag-${actor.id}-${bagId}`, position: { ...placeOf(keyOf(actor, bagId)), ...(options.position ?? {}) } });
+      super({ id: `bxf-bag-${actor.uuid.replace(/\W/g, "-")}-${bagId}`, position: { ...placeOf(keyOf(actor, bagId)), ...(options.position ?? {}) } });
       this.#actor = actor;
       this.#bagId = bagId;
       // The bag shows here whether or not it is worn (inventory-bags reads these).
@@ -100,7 +100,7 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
 
   async function openActor(actor, bagId, at = null) {
     save(keyOf(actor, bagId), { open: true, ...(at ? { left: Math.round(at.left), top: Math.round(at.top) } : {}) }, true);
-    const app = instance(`bxf-bag-${actor.id}-${bagId}`) ?? new ActorBag(actor, bagId, at ? { position: at } : {});
+    const app = instance(`bxf-bag-${actor.uuid.replace(/\W/g, "-")}-${bagId}`) ?? new ActorBag(actor, bagId, at ? { position: at } : {});
     await app.render({ force: true });
     redrawSheets(actor);
     return app;
@@ -191,7 +191,11 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
               const res = await bagAccess.take({ sceneId: this.sceneId, recordId: this.recordId, actorUuid: actor.uuid, entryId: id });
               if (!res.ok) { notices.warn(why(res.reason)); return false; }
               const moved = await inventory.moveToBag(actor, res.itemId, target.bag, target.comp, target.slot !== undefined ? { slot: target.slot } : { x: target.x, y: target.y, rot: target.rot ?? 0 });
-              if (!moved.ok) await inventory.moveToBag(actor, res.itemId, target.bag);
+              if (!moved.ok) {
+                const again = await inventory.moveToBag(actor, res.itemId, target.bag);
+                // It stays in the character's inventory: say so instead of moving on silently.
+                if (!again.ok) notices.warn(why(again.reason));
+              }
               return true;
             }
             return take(this, id, actor, cellOf(target, app.element.querySelector("[data-bxf-grid]:not([data-bag])")));
@@ -365,7 +369,7 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
     putAt,
     dropFromSheet,
     isOpen: (actor, bagId) => entries()[keyOf(actor, bagId)]?.open === true,
-    dock: (actor, bagId) => instance(`bxf-bag-${actor.id}-${bagId}`)?.close(),
+    dock: (actor, bagId) => instance(`bxf-bag-${actor.uuid.replace(/\W/g, "-")}-${bagId}`)?.close(),
     /** After a reload: popped-out bags of characters this user still owns come back. */
     async restore() {
       for (const [key, e] of Object.entries(entries())) {

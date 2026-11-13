@@ -128,7 +128,9 @@ export function wireStorageConfig(root, { scope, get, set, select, selected, war
         const add = [];
         for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (x >= c.cols || y >= c.rows) add.push([x, y]);
         const mask = [...keep, ...add];
-        return { ...c, cols, rows, mask: mask.length && isConnected(mask) ? mask : [[0, 0]] };
+        // A smaller size that would cut the painted shape in two is refused (the GM's shape is never thrown away).
+        if (!mask.length || !isConnected(mask)) { warn("BUXA.Store.Why.split"); return c; }
+        return { ...c, cols, rows, mask };
       });
     }
   });

@@ -127,8 +127,9 @@ export function createEquipmentDesignerClass({ api }, BuxaAppMixin, { registry, 
         case "deleteTab": return this.#deleteTab();
         case "copy": this.copying = this.selected; return this.render({ parts: ["body"] });
         case "delete": return this.#set(deleteSlot(this.draft, this.selected), { select: null });
-        case "slotBg": { const p = await pickImage({ current: this.draft.slots.find((s) => s.id === this.selected)?.bg ?? "", allowNone: true }); if (p !== null) this.#set(editSlot(this.draft, this.selected, { bg: p })); break; }
-        case "tabBg": { const p = await pickImage({ current: this.draft.tabs.find((x) => x.id === this.tab)?.bg ?? "", allowNone: true }); if (p !== null) this.#set(editTab(this.draft, this.tab, { bg: p })); break; }
+        // The slot / tab is the one clicked, even if another is selected while the picker is open.
+        case "slotBg": { const id = this.selected; const p = await pickImage({ current: this.draft.slots.find((s) => s.id === id)?.bg ?? "", allowNone: true }); if (p !== null) this.#set(editSlot(this.draft, id, { bg: p })); break; }
+        case "tabBg": { const tab = this.tab; const p = await pickImage({ current: this.draft.tabs.find((x) => x.id === tab)?.bg ?? "", allowNone: true }); if (p !== null) this.#set(editTab(this.draft, tab, { bg: p })); break; }
         case "reset": return this.#reset();
         case "cancel": this.draft = deepClone(this.saved); return this.close();
         case "apply": return this.#apply();
