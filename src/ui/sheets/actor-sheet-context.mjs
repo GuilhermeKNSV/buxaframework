@@ -8,7 +8,7 @@ import { tierStyle } from "../../core/progression/config.mjs";
  *
  * @param {object} a
  * @param {object} a.state   progression service state(actor)
- * @param {object} a.actor   { name, img, fields: {id: text}, tracked: {resourceId: bool} }
+ * @param {object} a.actor   { name, img, fields: {id: text} }
  * @param {object} a.ui      per-user { order: string[], open: string[] }
  */
 export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, localize, format }) {
@@ -62,7 +62,7 @@ export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, l
     const def = cfg.resources.find((d) => d.id === r.id);
     return {
       id: r.id, label: r.label, color: def.color, value: r.value, max: r.max,
-      pct: Math.round(100 * r.pct), tracked: actor.tracked?.[r.id] === true
+      pct: Math.round(100 * r.pct)
     };
   });
 

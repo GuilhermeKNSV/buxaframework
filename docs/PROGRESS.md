@@ -74,3 +74,5 @@ Next: rework M3 design to the new progression/sheets requirements â†’ approval â
 - The 08:20 scheduled loop started but sat at its first permission prompt; this session did the loop instead.
 - Tests 568; all previews pass. Nothing verified in Foundry.
 
+
+- 2026-11-13 (owner): token bars removed (the hotbar orbs show the player their resources). Gone: integrations/token-bars.mjs, core/hud/bars.mjs, ui/apps/token-bars-settings.mjs, the sheet header button, the resource "track" toggle that fed them. Old flags (tokenBars, resourceHud) are left on actors, unused. Foundry's own token bars still work per token.

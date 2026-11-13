@@ -2149,49 +2149,6 @@
       "DeleteAsk": "Tab {tab} has {n} shortcuts. Deleting it removes them; the items stay in the inventory.",
       "Auto": "Automatic"
     },
-    "TBar": {
-      "Title": "Token bars",
-      "Open": "Token bars",
-      "Save": "Save",
-      "None": "No resources are set up (Player Sheet settings).",
-      "Style": "Style",
-      "Styles": {
-        "sao": "SAO",
-        "classic": "Classic",
-        "vertical": "Vertical"
-      },
-      "Side": "Side",
-      "Sides": {
-        "top": "Top",
-        "bottom": "Bottom",
-        "left": "Left",
-        "right": "Right"
-      },
-      "Shows": "Shows",
-      "Show": {
-        "value": "Value",
-        "max": "Max",
-        "label": "Label"
-      },
-      "Number": "Number",
-      "Pos": {
-        "inside": "Inside",
-        "above": "Above",
-        "below": "Below",
-        "left": "Left",
-        "right": "Right"
-      },
-      "Who": "Who sees it",
-      "Vis": {
-        "everyone": "Everyone",
-        "owner": "Owner and GM",
-        "users": "Chosen players"
-      },
-      "Size": "Size",
-      "Scale": "Scale",
-      "Thickness": "Thickness",
-      "Opacity": "Opacity"
-    },
     "Menu": {
       "DoubleClick": "dbl-click"
     },

@@ -49,7 +49,7 @@ const actor = {
 const svc = createProgression({ gateway: {}, getConfig: () => cfg, getUser: () => ({ isGM: false }), logger: { debug() {} } });
 const context = buildActorSheetContext({
   state: svc.state(actor),
-  actor: { name: actor.name, img: actor.img, fields: { race: "Half-elf", class: "Ranger", bg: "Outlander", faction: "Grey Wardens" }, tracked: { hp: true, st: true }, damageReduction: 3 },
+  actor: { name: actor.name, img: actor.img, fields: { race: "Half-elf", class: "Ranger", bg: "Outlander", faction: "Grey Wardens" }, damageReduction: 3 },
   ui: { open: ["dex"] }, isGM: true, isOwner: true, localize, format
 });
 // Effects strip under the header (M5-6, board 14 A).
@@ -126,7 +126,7 @@ for (const [label, width, height] of [["", 860, 760], ["-narrow", 640, 720]]) {
 // M7 (board 29 A, board 30): a Quick NPC with a GM override on Dexterity, as the GM sees it.
 Handlebars.registerPartial("bxf-npc-quick", readFileSync(`${root}templates/actor/npc-quick.hbs`, "utf8"));
 const npcActor = { ...actor, type: "npc", _source: { ...actor._source, flags: { buxaframework: { ...actor._source.flags.buxaframework, npc: { schemaVersion: 1, mode: "quick", overrides: { dex: { value: 22 } } } } } } };
-const npcCtx = { ...buildActorSheetContext({ state: svc.state(npcActor), actor: { name: "Bandit Captain of the Red Hollow", img: actor.img, fields: {}, tracked: {}, damageReduction: 0 }, ui: {}, isGM: true, isOwner: true, localize, format }), quick: true };
+const npcCtx = { ...buildActorSheetContext({ state: svc.state(npcActor), actor: { name: "Bandit Captain of the Red Hollow", img: actor.img, fields: {}, damageReduction: 0 }, ui: {}, isGM: true, isOwner: true, localize, format }), quick: true };
 const npcTpl = (n) => Handlebars.compile(readFileSync(`${root}templates/actor/${n}.hbs`, "utf8"))(npcCtx);
 for (const [label, width, height] of [["", 620, 640], ["-narrow", 460, 700]]) {
   const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>

@@ -1,4 +1,3 @@
-import { openTokenBarsSettings } from "../apps/token-bars-settings.mjs";
 import { createNpcTools } from "./npc-tools.mjs";
 import { revealItem } from "./reveal-item.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
@@ -36,8 +35,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         bxfSpend: BuxaActorSheet.#spend, bxfRefund: BuxaActorSheet.#refund, bxfAddPoints: BuxaActorSheet.#addPoints,
         bxfLevelUp: BuxaActorSheet.#levelUp, bxfLevelDown: BuxaActorSheet.#levelDown, bxfRebirth: BuxaActorSheet.#rebirth,
         bxfRollMenu: BuxaActorSheet.#rollMenu, bxfBreakdown: BuxaActorSheet.#breakdown,
-        bxfToggle: BuxaActorSheet.#toggle, bxfTrack: BuxaActorSheet.#track, bxfPortrait: BuxaActorSheet.#portrait,
-        bxfLink: BuxaActorSheet.#link, bxfAward: BuxaActorSheet.#award, bxfNpcSettings: function () { return npcTools?.settings(this); }, bxfTokenBars: function () { return openTokenBarsSettings(this.actor, { env, progression, gateway }); },
+        bxfToggle: BuxaActorSheet.#toggle, bxfPortrait: BuxaActorSheet.#portrait,
+        bxfLink: BuxaActorSheet.#link, bxfAward: BuxaActorSheet.#award, bxfNpcSettings: function () { return npcTools?.settings(this); },
         bxfInvSort: function (_e, el) { return invTab?.sort(this, el); },
         // M11b (R23, board 39): a breakdown's item line shows that item in the inventory.
         bxfReveal: function (_e, el) { return revealItem(this, el.dataset.uuid, { localize: L }); }
@@ -66,7 +65,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         ...context,
         ...buildActorSheetContext({
           state: progression.state(actor),
-          actor: { name: actor.name, img: actor.img, fields: flags.profile?.fields, tracked: flags.resourceHud?.tracked, damageReduction: flags.otherStats?.damageReduction },
+          actor: { name: actor.name, img: actor.img, fields: flags.profile?.fields, damageReduction: flags.otherStats?.damageReduction },
           ui: uiState.get(this.#uiKey),
           isGM: env.game.user.isGM,
           isOwner: actor.isOwner,
@@ -303,10 +302,6 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       this.render({ parts: ["basic"] });
     }
 
-    static async #track(_e, el) {
-      const id = el.dataset.id;
-      await gateway.updateFlag(this.actor, "resourceHud", (cur) => ({ ...(cur ?? {}), tracked: { ...(cur?.tracked ?? {}), [id]: cur?.tracked?.[id] !== true } }), { context: { action: "sheet-track" } });
-    }
 
     /** Native drops (Items sidebar, compendiums, other sheets) go through the inventory (D1, R40, R51). */
     async _onDropItem(event, item) {
@@ -319,7 +314,6 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
 
     _getHeaderControls() {
       const controls = super._getHeaderControls();
-      if (this.actor.isOwner) controls.unshift({ icon: "fa-solid fa-bars-progress", label: "BUXA.TBar.Open", action: "bxfTokenBars" });
       if (env.game.user.isGM) {
         if (npc?.isNpc(this.actor)) controls.unshift({ icon: "fa-solid fa-sliders", label: "BUXA.Npc.Settings", action: "bxfNpcSettings" });
         controls.unshift({ icon: "fa-solid fa-user-group", label: "BUXA.Sheet.LinkPlayers", action: "bxfLink" });

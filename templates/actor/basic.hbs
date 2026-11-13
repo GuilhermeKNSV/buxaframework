@@ -8,7 +8,6 @@
         <input class="bxf-ps__res-in" type="number" data-bxf-resource="{{id}}" data-field="value" value="{{value}}" aria-label="{{label}}" {{#unless ../editable}}disabled{{/unless}}>
         <span class="bxf-ps__res-sep">/</span>
         <input class="bxf-ps__res-in" type="number" data-bxf-resource="{{id}}" data-field="max" value="{{max}}" aria-label="{{label}} max" {{#unless ../editable}}disabled{{/unless}}>
-        <button type="button" class="bxf-ps__track{{#if tracked}} is-on{{/if}}" data-action="bxfTrack" data-id="{{id}}" aria-pressed="{{tracked}}" {{#unless ../editable}}disabled{{/unless}}>◎</button>
       </div>
       <div class="bxf-ps__bar"><i style="width: {{pct}}%"></i></div>
     </div>

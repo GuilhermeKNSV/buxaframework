@@ -64,10 +64,9 @@ import { wireEffectConfirm } from "./ui/chat/effect-confirm.mjs";
 import { setImagePicker } from "./ui/base/image-pick.mjs";
 import { seedFromLegacySwitches } from "./core/items/display-defaults.mjs";
 import { createProgressionFx } from "./integrations/progression-fx.mjs";
-import { createTokenBars } from "./integrations/token-bars.mjs";
 import { createDnd5eProgression } from "./integrations/dnd5e-progression.mjs";
 
-let runtime, sceneFx, tokenBars, dnd5eLink;
+let runtime, sceneFx, dnd5eLink;
 let progressionRef, equipmentRef, floatingRef, bagAccessRef, bagWindowsRef, hotbarRef, lootRef;
 let openEquipmentLayout = null, inventoryRef, itemUseRef, equipArtEditorRef, effectRuntime, effectsRef, effectWindowsRef;
 let openEffectsList = () => effectWindowsRef?.openList();
@@ -222,7 +221,6 @@ Hooks.once("init", () => {
     logger: runtime.logger
   });
   sceneFx = createProgressionFx({ env: globalThis, events: runtime.events, lifecycle: runtime.lifecycle, getConfig: () => runtime.registry.get("progression"), logger: runtime.logger });
-  tokenBars = createTokenBars({ env: globalThis, progression, logger: runtime.logger });
   dnd5eLink = createDnd5eProgression({ env: globalThis, progression, getConfig: () => runtime.registry.get("progression"), logger: runtime.logger });
   progressionRef = progression;
   const inventory = createInventory({
@@ -561,7 +559,6 @@ Hooks.once("ready", () => {
   });
   runtime.start();
   sceneFx.start();
-  tokenBars.start();
   dnd5eLink.start();
   lootCanvas.start();
   // Pop-out inventories this user had open come back where they were (owner 2026-11-09).
