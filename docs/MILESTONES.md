@@ -26,3 +26,4 @@ Every UI milestone starts with a Claude Design pass + owner approval. Each ends 
 - **M5 closed 2026-11-12** (owner), tag m5-equipment-effects.
 - **M6 closed 2026-11-12** (owner), tag m6-storage: bags with painted compartments, bag windows, opening rules and keys, Broken, every drag pair (docs/DRAG_MATRIX.md). Next: M7 NPC sheets.
 - **M7 closed 2026-11-12** (owner), tag m7-npc: NPC sheets (Quick/Visual), GM overrides, level edit, guard. Next: M8 hotbar + token HUD.
+- **M8 and M9 closed 2026-11-13** (owner), tags m8-hotbar, m9-scene: hotbar (Forged), token bars, one right-click menu, GM drawer, map tools, Sequencer effects. Next: M10 combat, death, effect runtime.

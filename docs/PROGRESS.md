@@ -37,3 +37,4 @@ Next: rework M3 design to the new progression/sheets requirements â†’ approval â
 - 2026-11-12 M6 approved by the owner; tagged m6-storage.
 - 2026-11-12 M7 built (NPC sheets); waiting for the owner's gate approval (tag m7-npc after).
 - 2026-11-12 M7 approved by the owner; tagged m7-npc.
+- 2026-11-13 M8 and M9 approved; tagged m8-hotbar, m9-scene.
