@@ -41,6 +41,19 @@ export function turnSteps(previous, current, order) {
   return { end: started ? null : previous?.combatantId ?? null, start: current.combatantId, passed, passedAll };
 }
 
+const after = (a, b) => pos(a).round > pos(b).round || (pos(a).round === pos(b).round && pos(a).turn > pos(b).turn);
+
+/**
+ * Replays never count twice (I1, R12): the furthest turn already processed is the high-water mark. A move to a turn
+ * at or before it is nothing; a move past it counts only from the mark on (after a rewind, from where it had got to).
+ * → the state to count from, or null when nothing is new.
+ */
+export function countFrom(previous, current, mark) {
+  if (!mark || !Number.isFinite(Number(mark.round))) return previous;
+  if (!after(current, mark)) return null;
+  return after(previous, mark) ? previous : mark;
+}
+
 /** The once-per-real-change key (R11): the same state seen twice is one event. */
 export const turnKey = (combatId, s) => `${combatId}:${pos(s).round}:${pos(s).turn}:${s?.combatantId ?? ""}`;
 

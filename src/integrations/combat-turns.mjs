@@ -1,10 +1,11 @@
 import { MODULE_ID } from "../data/module.mjs";
-import { turnSteps, turnKey, isDown } from "../core/combat/turns.mjs";
+import { turnSteps, turnKey, countFrom, isDown } from "../core/combat/turns.mjs";
 
 /**
  * The combat lifecycle stream (M10-1; combat-death R10, R11, R29, R37, R38) on Foundry's own Combat.
  * - `combatTurnChange` fires on every client after the combat update; only the active GM turns it into events,
- *   once per real change (a state already seen is ignored).
+ *   once per real change (a state already seen is ignored) and never twice for a replayed turn (high-water mark
+ *   `flags.buxaframework.turnMark` on the combat, I1).
  * - Subscribers: applied effects tick (start/end of turn, durations), item recharge, automatic defeat.
  * - Automatic defeat: any combatant at 0 HP is marked defeated the way Foundry's tracker does it (combatant
  *   `defeated` + the defeated status). Healing above 0 revives only combatants Buxa itself marked.
@@ -13,9 +14,30 @@ import { turnSteps, turnKey, isDown } from "../core/combat/turns.mjs";
  *
  * deps: { env, events, effects: { tick(actor, phase, own, passed?) }, logger }
  * Emits on `events`: "combat:turn" { combat, end, start, passed, passedAll }, "combat:defeated" { combat, combatant, defeated }.
+ * Public (R33): hooks "buxaframework.combatTurn", "buxaframework.combatantDefeated", "buxaframework.combatantRevived";
+ * api.combat.snapshot(combat?) and api.combat.history() (active GM's client).
  */
+export const HISTORY_SIZE = 50;
+
 export function createCombatTurns({ env, events, effects, logger }) {
   const seen = new Map();
+  const history = [];
+  // R33: a public hook for macros and other modules, and a short history (this session, the GM's client).
+  function publish(name, data) {
+    history.push({ event: name, at: Date.now(), combatId: data.combat?.id ?? null, ...plain(data) });
+    if (history.length > HISTORY_SIZE) history.shift();
+    try { env.Hooks.callAll(`buxaframework.${name}`, data); } catch (error) { logger.error(`hook buxaframework.${name} failed`, error); }
+  }
+  const plain = (d) => ({ round: d.combat?.round, end: d.end ?? null, start: d.start ?? null, passedAll: d.passedAll ?? 0, combatant: d.combatant?.id ?? null, defeated: d.defeated ?? null });
+
+  /** R33: what a combat looks like now, as plain data. */
+  function snapshot(combat = env.game.combat) {
+    if (!combat) return null;
+    return {
+      id: combat.id, name: combat.name, started: combat.started, round: combat.round, turn: combat.turn, current: combat.combatant?.id ?? null,
+      combatants: combat.turns.map((c) => ({ id: c.id, name: c.name, actorUuid: c.actor?.uuid ?? null, tokenId: c.tokenId ?? null, initiative: c.initiative, defeated: c.isDefeated, hidden: c.hidden }))
+    };
+  }
   const hpOf = (actor) => actor?.system?.attributes?.hp ?? null;
   const isGM = () => env.game.user.isActiveGM === true;
 
@@ -36,8 +58,12 @@ export function createCombatTurns({ env, events, effects, logger }) {
     const key = turnKey(combat.id, current);
     if (seen.get(combat.id) === key) return;
     seen.set(combat.id, key);
-    const step = turnSteps(previous, current, combat.turns.map((t) => t.id));
+    // I1: the furthest turn already counted lives on the combat, so a rewind and replay (or a reload) never counts twice.
+    const mark = combat.flags?.[MODULE_ID]?.turnMark ?? null;
+    const from = countFrom(previous, current, mark);
+    const step = from ? turnSteps(from, current, combat.turns.map((t) => t.id)) : null;
     if (!step) return;
+    try { await combat.update({ [`flags.${MODULE_ID}.turnMark`]: { round: current.round, turn: current.turn, combatantId: current.combatantId } }); } catch (error) { logger.error("turn mark could not be saved", error); return; }
     const actors = actorsOf(combat);
     const run = async (phase, id) => {
       if (!id) return;
@@ -56,6 +82,7 @@ export function createCombatTurns({ env, events, effects, logger }) {
       logger.error("combat turn could not be processed", error);
     }
     events?.emit("combat:turn", { combat, ...step });
+    publish("combatTurn", { combat, ...step });
     if (previous?.round < 1) await sweep(combat);
   }
 
@@ -68,6 +95,7 @@ export function createCombatTurns({ env, events, effects, logger }) {
     await c.update({ defeated: down, [`flags.${MODULE_ID}.autoDefeated`]: down });
     await c.actor.toggleStatusEffect?.(status, { overlay: true, active: down });
     events?.emit("combat:defeated", { combat, combatant: c, defeated: down });
+    publish(down ? "combatantDefeated" : "combatantRevived", { combat, combatant: c, defeated: down });
   }
 
   async function sweep(combat) {
@@ -91,5 +119,5 @@ export function createCombatTurns({ env, events, effects, logger }) {
     env.Hooks.on("deleteCombat", (combat) => seen.delete(combat.id));
   }
 
-  return { start, onTurn, sweep, check };
+  return { start, onTurn, sweep, check, snapshot, history: () => history.map((h) => ({ ...h })) };
 }

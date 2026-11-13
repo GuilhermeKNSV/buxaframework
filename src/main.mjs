@@ -486,6 +486,8 @@ Hooks.once("init", () => {
     transfers,
     // Effects R39: list(actor), apply(actor, effectItemUuid), remove(actor, id), dropCondition(actor, effectItemUuid).
     effects: { list: effectRuntime.list, apply: effectRuntime.apply, remove: effectRuntime.remove, dropCondition: effectRuntime.dropCondition, syncEquipped: effectRuntime.syncEquipped },
+    // Combat R33: snapshot(combat?), history(); hooks buxaframework.combatTurn / combatantDefeated / combatantRevived.
+    combat: { snapshot: (c) => combatSvc.turns.snapshot(c), history: () => combatSvc.turns.history() },
     // Until the item configuration gets Stacking and Shape (M2d): GM helpers for testing M4.
     makeStackable: async (item, max = 99) => {
       if (!game.user.isGM) return null;

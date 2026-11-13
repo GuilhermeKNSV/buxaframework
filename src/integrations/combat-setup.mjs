@@ -9,11 +9,12 @@ import { createNpcPlacement } from "./npc-placement.mjs";
  * only when the world setting is on, by the active GM, for NPCs the combat stream just marked defeated.
  * M10-4: the encounter service (native Combat documents) and the NPC placement ghost for the combat pane.
  * deps: { env, runtime: { gateway, authority, registry, events, logger }, inventory, loot, effects, notify: { warn } }
- * → { kill, encounter, placement }
+ * → { kill, encounter, placement, turns }
  */
 export function setupCombat({ env, runtime, inventory, loot, effects, notify }) {
   const { game, foundry, CONFIG } = env;
-  createCombatTurns({ env, events: runtime.events, effects, logger: runtime.logger }).start();
+  const turns = createCombatTurns({ env, events: runtime.events, effects, logger: runtime.logger });
+  turns.start();
   const kill = createKill({
     gateway: runtime.gateway, authority: runtime.authority, inventory, loot, getRules: () => runtime.registry.get("lootRules"),
     foundry: {
@@ -44,5 +45,5 @@ export function setupCombat({ env, runtime, inventory, loot, effects, notify }) 
   });
   const why = (c) => (game.i18n.has(`BUXA.Cp.Why.${c}`) ? game.i18n.localize(`BUXA.Cp.Why.${c}`) : c);
   const placement = createNpcPlacement({ env, encounter, notify, why });
-  return { kill, encounter, placement };
+  return { kill, encounter, placement, turns };
 }

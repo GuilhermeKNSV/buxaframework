@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import fc from "fast-check";
-import { turnSteps, turnKey, tickOf, passOf, isDown } from "../src/core/combat/turns.mjs";
+import { turnSteps, turnKey, countFrom, tickOf, passOf, isDown } from "../src/core/combat/turns.mjs";
 import { createCombatTurns } from "../src/integrations/combat-turns.mjs";
 import { defaultEffect } from "../src/core/effects/template.mjs";
 
@@ -28,6 +28,13 @@ describe("combat turns: core (M10-1)", () => {
       if (dist <= 0) return s === null;
       return s.passedAll === dist - 1;
     }));
+  });
+  it("a rewind and replay never counts a turn twice (I1)", () => {
+    const mark = st(1, 2);
+    expect(countFrom(st(1, 1), st(1, 2), mark)).toBeNull();
+    expect(countFrom(st(1, 0), st(2, 0), mark)).toEqual(mark);
+    expect(countFrom(st(1, 2), st(2, 0), mark)).toEqual(st(1, 2));
+    expect(countFrom(st(1, 0), st(1, 1), null)).toEqual(st(1, 0));
   });
   it("the same state is one key", () => {
     expect(turnKey("c1", st(1, 0))).toBe(turnKey("c1", { ...st(1, 0) }));
@@ -71,11 +78,13 @@ function setup({ gm = true } = {}) {
     return c;
   };
   const list = [combatant("a"), combatant("b")];
-  const combat = { id: "c1", started: true, turns: list, combatants: { contents: list, get: (id) => list.find((c) => c.id === id) } };
-  const env = { game: { user: { isActiveGM: gm }, combats: { contents: [combat] } }, CONFIG: { specialStatusEffects: { DEFEATED: "dead" } }, Hooks: { on: (n, f) => { hooks[n] = f; } } };
+  const combat = { id: "c1", started: true, flags: {}, turns: list, combatants: { contents: list, get: (id) => list.find((c) => c.id === id) },
+    update: vi.fn(async (d) => { combat.flags = { buxaframework: { turnMark: d["flags.buxaframework.turnMark"] } }; }) };
+  const called = [];
+  const env = { game: { user: { isActiveGM: gm }, combats: { contents: [combat] }, combat }, CONFIG: { specialStatusEffects: { DEFEATED: "dead" } }, Hooks: { on: (n, f) => { hooks[n] = f; }, callAll: (n, d) => called.push([n, d]) } };
   const svc = createCombatTurns({ env, events: { emit: (n, p) => emitted.push([n, p]) }, effects: { tick: async (actor, phase, own, passed) => ticks.push([actor.uuid, phase, own, passed?.all ?? null]) }, logger: { error: vi.fn() } });
   svc.start();
-  return { svc, hooks, ticks, emitted, combat, list, actors };
+  return { svc, hooks, ticks, emitted, combat, list, actors, called };
 }
 
 describe("combat turns: stream (M10-1)", () => {
@@ -87,6 +96,23 @@ describe("combat turns: stream (M10-1)", () => {
     await w.svc.onTurn(w.combat, prev, cur);
     expect(w.ticks).toEqual([["Actor.a", "end", true, null], ["Actor.b", "end", false, null], ["Actor.a", "start", false, null], ["Actor.b", "start", true, null]]);
     expect(w.emitted.filter((e) => e[0] === "combat:turn")).toHaveLength(1);
+  });
+  it("after a rewind, going forward again does not tick the replayed turns (I1)", async () => {
+    const w = setup();
+    await w.svc.onTurn(w.combat, { round: 1, turn: 0, combatantId: "a" }, { round: 1, turn: 1, combatantId: "b" });
+    const n = w.ticks.length;
+    await w.svc.onTurn(w.combat, { round: 1, turn: 1, combatantId: "b" }, { round: 1, turn: 0, combatantId: "a" });
+    await w.svc.onTurn(w.combat, { round: 1, turn: 0, combatantId: "a" }, { round: 1, turn: 1, combatantId: "b" });
+    expect(w.ticks.length).toBe(n);
+    await w.svc.onTurn(w.combat, { round: 1, turn: 1, combatantId: "b" }, { round: 2, turn: 0, combatantId: "a" });
+    expect(w.ticks.length).toBe(n + 4);
+  });
+  it("publishes a public hook, a snapshot and a short history (R33)", async () => {
+    const w = setup();
+    await w.svc.onTurn(w.combat, { round: 1, turn: 0, combatantId: "a" }, { round: 1, turn: 1, combatantId: "b" });
+    expect(w.called.map((c) => c[0])).toEqual(["buxaframework.combatTurn"]);
+    expect(w.svc.history()[0]).toMatchObject({ event: "combatTurn", combatId: "c1", end: "a", start: "b" });
+    expect(w.svc.snapshot().combatants.map((c) => c.id)).toEqual(["a", "b"]);
   });
   it("only the active GM processes turns", async () => {
     const w = setup({ gm: false });
