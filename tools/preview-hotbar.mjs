@@ -46,7 +46,7 @@ for (const [label, width, opts] of [["rest", 1400, {}], ["drawer", 1400, { drawe
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${root}design/previews/hotbar-${label}.png` });
-  const problems = await lintLayout(page, ".bxf-hb__centre");
+  const problems = await lintLayout(page, ".bxf-hb__plate");
   failures += problems.length;
   console.log(`${label}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);
   for (const p of problems) console.log(`   - ${p}`);

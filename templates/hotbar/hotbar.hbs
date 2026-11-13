@@ -1,36 +1,37 @@
-{{!-- Buxa hotbar (M8, board 31 A): orb · centre · orb. Rendered into #bxf-hotbar by ui/hotbar/hotbar-ui.mjs. --}}
+{{!-- Buxa hotbar (M8; owner pick board 33 A "Forged"): glass orbs in a gold bezel at both ends of one forged
+     plate; tabs, name and controls sit on the plate's top edge; slots are wells set into the plate.
+     Rendered into #bxf-hotbar by ui/hotbar/hotbar-ui.mjs. --}}
 <div class="bxf-hb{{#if locked}} is-locked{{/if}}" style="--hb-accent: {{accent}}; --hb-cols: {{cols}}">
   {{#each orbs}}{{#if @first}}{{> bxf-hb-orb}}{{/if}}{{/each}}
-  <div class="bxf-hb__centre{{#if selecting}} is-selecting{{/if}}">
+  <div class="bxf-hb__plate{{#if selecting}} is-selecting{{/if}}">
     {{#if selecting}}<span class="bxf-hb__prompt">{{localize "BUXA.Hotbar.ClickToken"}}</span>{{/if}}
     {{#unless noActor}}
-    <div class="bxf-hb__drawer{{#if drawer}} is-open{{/if}}" aria-hidden="{{#if drawer}}false{{else}}true{{/if}}">
+    <div class="bxf-hb__tray{{#if drawer}} is-open{{/if}}" aria-hidden="{{#if drawer}}false{{else}}true{{/if}}">
       {{#each attributes}}<button type="button" class="bxf-hb__attr" data-hb-roll="{{id}}" style="{{#if color}}--c: {{color}}{{/if}}"><b>{{mod}}</b><span>{{abbr}} · {{dice}}</span></button>{{else}}<span class="bxf-hb__muted">{{localize "BUXA.Hotbar.NoAttributes"}}</span>{{/each}}
     </div>
-    <button type="button" class="bxf-hb__arrow{{#if drawer}} is-open{{/if}}" data-hb-act="drawer" aria-expanded="{{drawer}}" aria-label="{{localize "BUXA.Hotbar.Attributes"}}"></button>
     {{/unless}}
-    <div class="bxf-hb__rail">
-      <span class="bxf-hb__who">{{actorName}}</span>
-      <button type="button" class="bxf-hb__icon{{#if locked}} is-on{{/if}}" data-hb-act="lock" aria-pressed="{{locked}}" aria-label="{{localize "BUXA.Hotbar.Lock"}}"><i class="fa-solid fa-lock" inert></i></button>
-      <button type="button" class="bxf-hb__icon" data-hb-act="settings" aria-label="{{localize "BUXA.Hotbar.Settings"}}"><i class="fa-solid fa-gear" inert></i></button>
-      <button type="button" class="bxf-hb__icon" data-hb-act="off" aria-label="{{localize "BUXA.Hotbar.Off"}}"><i class="fa-solid fa-xmark" inert></i></button>
+    <div class="bxf-hb__tabs" role="tablist">
+      {{#each tabs}}<button type="button" class="bxf-hb__tab{{#if on}} is-on{{/if}}" role="tab" aria-selected="{{on}}" data-hb-tab="{{id}}">{{label}}</button>{{/each}}
     </div>
-    {{#if noActor}}<div class="bxf-hb__none">{{noActorText}}</div>
-    {{else}}
-    <div class="bxf-hb__slots" role="grid">
+    {{#if noActor}}<span class="bxf-hb__who is-none">—</span>
+    {{else}}<button type="button" class="bxf-hb__who" data-hb-act="drawer" aria-expanded="{{drawer}}" aria-label="{{localize "BUXA.Hotbar.Attributes"}}">{{actorName}}<i class="bxf-hb__chev{{#if drawer}} is-open{{/if}}" aria-hidden="true"></i></button>{{/if}}
+    <div class="bxf-hb__ctl">
+      {{#if isGM}}<button type="button" class="bxf-hb__key{{#if selecting}} is-on{{/if}}" data-hb-act="select" aria-pressed="{{selecting}}" aria-label="{{localize "BUXA.Hotbar.Select"}}"><i class="fa-solid fa-crosshairs" inert></i></button>{{/if}}
+      <button type="button" class="bxf-hb__key{{#if locked}} is-on{{/if}}" data-hb-act="lock" aria-pressed="{{locked}}" aria-label="{{localize "BUXA.Hotbar.Lock"}}"><i class="fa-solid fa-lock" inert></i></button>
+      <button type="button" class="bxf-hb__key" data-hb-act="settings" aria-label="{{localize "BUXA.Hotbar.Settings"}}"><i class="fa-solid fa-gear" inert></i></button>
+      <button type="button" class="bxf-hb__key" data-hb-act="off" aria-label="{{localize "BUXA.Hotbar.Off"}}"><i class="fa-solid fa-xmark" inert></i></button>
+    </div>
+    <div class="bxf-hb__wells" role="grid">
       {{#each slots}}
       <div class="bxf-hb__slot{{#if itemId}} has-item{{/if}}{{#if missing}} is-missing{{/if}}{{#if exhausted}} is-exhausted{{/if}}" role="gridcell" tabindex="0" data-hb-slot="{{key}}"{{#if itemId}} data-item-id="{{itemId}}"{{/if}} style="{{#if color}}--c: {{color}}{{/if}}" aria-label="{{#if name}}{{name}}{{else}}{{title}}{{/if}}">
         {{#if img}}<img src="{{img}}" alt="" draggable="false">{{/if}}
         {{#if uses}}<span class="bxf-hb__uses">{{uses}}</span>{{/if}}
         {{#if qty}}<span class="bxf-hb__qty">{{qty}}</span>{{/if}}
+        {{#if num}}<span class="bxf-hb__num">{{num}}</span>{{/if}}
       </div>
       {{/each}}
     </div>
-    {{/if}}
-    <div class="bxf-hb__tabs" role="tablist">
-      {{#each tabs}}<button type="button" class="bxf-hb__tab{{#if on}} is-on{{/if}}" role="tab" aria-selected="{{on}}" data-hb-tab="{{id}}">{{label}}</button>{{/each}}
-      {{#if isGM}}<button type="button" class="bxf-hb__select{{#if selecting}} is-on{{/if}}" data-hb-act="select">{{selectLabel}}</button>{{/if}}
-    </div>
+    {{#if noActor}}<div class="bxf-hb__none">{{noActorText}}</div>{{/if}}
   </div>
   {{#each orbs}}{{#if @last}}{{> bxf-hb-orb}}{{/if}}{{/each}}
 </div>

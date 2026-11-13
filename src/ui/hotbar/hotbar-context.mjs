@@ -15,10 +15,12 @@ export function buildHotbarView(h, actor, { items = new Map(), resources = [], a
     const r = o.resource === "none" ? null : !o.resource || o.resource === "auto" ? resources[i] ?? null : resources.find((x) => x.id === o.resource) ?? null;
     if (!r) return { empty: true, side: i ? "right" : "left", hint: L("BUXA.Hotbar.OrbNone") };
     const pct = r.max > 0 ? Math.max(0, Math.min(100, Math.round((100 * r.value) / r.max))) : 0;
-    return { side: i ? "right" : "left", id: r.id, label: String(r.label).toUpperCase().slice(0, 22), value: o.show ? String(r.value) : "", pct, color: r.color, title: `${r.label} ${r.value} / ${r.max}` };
+    return { side: i ? "right" : "left", id: r.id, label: String(r.label).toUpperCase().slice(0, 22), value: o.show ? String(r.value) : "", max: o.show ? `/ ${r.max}` : "", pct, color: r.color, title: `${r.label} ${r.value} / ${r.max}` };
   };
-  const slots = actor ? slotsOf(h, actor.uuid).map((s, i) => {
-    const base = { key: s.key, r: s.r, c: s.c, title: F("BUXA.Hotbar.Slot", { n: i + 1 }) };
+  // With no character the empty wells still show (board 33 A), with one line over them.
+  const slots = slotsOf(h, actor?.uuid ?? "", h.active).map((s, i) => {
+    const base = { key: s.key, r: s.r, c: s.c, title: F("BUXA.Hotbar.Slot", { n: i + 1 }), num: s.r === 0 && s.c < 10 ? String((s.c + 1) % 10) : "" };
+    if (!actor) return { ...base, empty: true };
     if (!s.itemId) return { ...base, empty: true };
     const it = items.get(s.itemId);
     if (!it) return { ...base, missing: true, itemId: s.itemId, title: L("BUXA.Hotbar.Missing") };
@@ -26,7 +28,7 @@ export function buildHotbarView(h, actor, { items = new Map(), resources = [], a
       ...base, itemId: s.itemId, name: it.name, img: it.img, color: rarityColorVar(it.rarity ?? "common"),
       qty: it.quantity > 1 ? `×${it.quantity}` : "", uses: it.uses ? `${it.uses.remaining}/${it.uses.max}` : "", exhausted: it.exhausted === true
     };
-  }) : [];
+  });
   return {
     enabled: h.enabled, locked: h.locked, accent: h.accent, cols: h.cols, rows: h.rows,
     actorName: actor?.name ?? "", noActor: !actor, noActorText: L(isGM ? "BUXA.Hotbar.NoActorGm" : "BUXA.Hotbar.NoActorPlayer"),

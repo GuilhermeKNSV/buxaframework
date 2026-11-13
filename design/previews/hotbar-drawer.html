@@ -3,84 +3,100 @@
 <link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;background:#30343b;height:340px}</style></head>
 <body class="vtt game system-dnd5e theme-dark"><div id="bxf-hotbar" class="bxf bxf-hotbar"><div class="bxf-hb" style="--hb-accent: #bc965b; --hb-cols: 10">
   <div class="bxf-hb__orb is-left" style="--c: #c0434a; --f: 64%" aria-label="Health 41 / 64" role="img">
-  <span class="bxf-hb__liquid"><i class="bxf-hb__wave"></i></span>
-  <b class="bxf-hb__value">41</b>
-  <svg class="bxf-hb__label" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="bxf-orb-left" d="M 14 50 A 36 36 0 0 0 86 50"/></defs><text><textPath href="#bxf-orb-left" startOffset="50%" text-anchor="middle">HEALTH</textPath></text></svg>
+  <span class="bxf-hb__glass">
+    <span class="bxf-hb__liquid"></span>
+    <span class="bxf-hb__shine" aria-hidden="true"></span>
+    <b class="bxf-hb__value">41<small>/ 64</small></b>
+  </span>
+  <svg class="bxf-hb__label" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="bxf-orb-left" d="M 4 50 A 46 46 0 0 0 96 50"/></defs><text><textPath href="#bxf-orb-left" startOffset="50%" text-anchor="middle">HEALTH</textPath></text></svg>
 </div>
 
-  <div class="bxf-hb__centre">
+  <div class="bxf-hb__plate">
     
-    <div class="bxf-hb__drawer is-open" aria-hidden="false">
+    <div class="bxf-hb__tray is-open" aria-hidden="false">
       <button type="button" class="bxf-hb__attr" data-hb-roll="str" style=""><b>+2</b><span>STR · 1d20</span></button><button type="button" class="bxf-hb__attr" data-hb-roll="dex" style="--c: var(--bxf-rarity-rare)"><b>+4</b><span>DEX · 2d20</span></button><button type="button" class="bxf-hb__attr" data-hb-roll="con" style=""><b>+3</b><span>CON · 1d20</span></button><button type="button" class="bxf-hb__attr" data-hb-roll="int" style=""><b>−1</b><span>INT · 1d20</span></button><button type="button" class="bxf-hb__attr" data-hb-roll="wis" style="--c: var(--bxf-rarity-epic)"><b>+3</b><span>WIS · 2d20</span></button><button type="button" class="bxf-hb__attr" data-hb-roll="cha" style=""><b>+2</b><span>CHA · 1d20</span></button>
     </div>
-    <button type="button" class="bxf-hb__arrow is-open" data-hb-act="drawer" aria-expanded="true" aria-label="Attributes"></button>
-    <div class="bxf-hb__rail">
-      <span class="bxf-hb__who">Aria Vel</span>
-      <button type="button" class="bxf-hb__icon" data-hb-act="lock" aria-pressed="false" aria-label="Lock the shortcuts"><i class="fa-solid fa-lock" inert></i></button>
-      <button type="button" class="bxf-hb__icon" data-hb-act="settings" aria-label="Hotbar settings"><i class="fa-solid fa-gear" inert></i></button>
-      <button type="button" class="bxf-hb__icon" data-hb-act="off" aria-label="Back to Foundry&#x27;s hotbar"><i class="fa-solid fa-xmark" inert></i></button>
+    <div class="bxf-hb__tabs" role="tablist">
+      <button type="button" class="bxf-hb__tab is-on" role="tab" aria-selected="true" data-hb-tab="t1">Combat</button><button type="button" class="bxf-hb__tab" role="tab" aria-selected="false" data-hb-tab="t2">2</button><button type="button" class="bxf-hb__tab" role="tab" aria-selected="false" data-hb-tab="t3">3</button>
     </div>
-        <div class="bxf-hb__slots" role="grid">
+    <button type="button" class="bxf-hb__who" data-hb-act="drawer" aria-expanded="true" aria-label="Attributes">Aria Vel<i class="bxf-hb__chev is-open" aria-hidden="true"></i></button>
+    <div class="bxf-hb__ctl">
+      <button type="button" class="bxf-hb__key" data-hb-act="select" aria-pressed="false" aria-label="Select"><i class="fa-solid fa-crosshairs" inert></i></button>
+      <button type="button" class="bxf-hb__key" data-hb-act="lock" aria-pressed="false" aria-label="Lock the shortcuts"><i class="fa-solid fa-lock" inert></i></button>
+      <button type="button" class="bxf-hb__key" data-hb-act="settings" aria-label="Hotbar settings"><i class="fa-solid fa-gear" inert></i></button>
+      <button type="button" class="bxf-hb__key" data-hb-act="off" aria-label="Back to Foundry&#x27;s hotbar"><i class="fa-solid fa-xmark" inert></i></button>
+    </div>
+    <div class="bxf-hb__wells" role="grid">
       <div class="bxf-hb__slot has-item" role="gridcell" tabindex="0" data-hb-slot="0,0" data-item-id="sword" style="--c: var(--bxf-rarity-epic)" aria-label="Stormcaller">
         <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/swords/sword-guard-blue.webp" alt="" draggable="false">
         <span class="bxf-hb__uses">2/3</span>
         
+        <span class="bxf-hb__num">1</span>
       </div>
       <div class="bxf-hb__slot has-item" role="gridcell" tabindex="0" data-hb-slot="0,1" data-item-id="pot" style="--c: var(--bxf-rarity-uncommon)" aria-label="Healing Potion">
         <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/consumables/potions/bottle-round-corked-red.webp" alt="" draggable="false">
         
         <span class="bxf-hb__qty">×4</span>
+        <span class="bxf-hb__num">2</span>
       </div>
       <div class="bxf-hb__slot has-item" role="gridcell" tabindex="0" data-hb-slot="0,2" data-item-id="ring" style="--c: var(--bxf-rarity-legendary)" aria-label="Ring of Mist">
         <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/finger/ring-ball-gold.webp" alt="" draggable="false">
         
         
+        <span class="bxf-hb__num">3</span>
       </div>
       <div class="bxf-hb__slot has-item is-exhausted" role="gridcell" tabindex="0" data-hb-slot="0,3" data-item-id="wand" style="--c: var(--bxf-rarity-rare)" aria-label="Old Wand">
         <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/wands/wand-gem-violet.webp" alt="" draggable="false">
         <span class="bxf-hb__uses">0/2</span>
         
+        <span class="bxf-hb__num">4</span>
       </div>
       <div class="bxf-hb__slot" role="gridcell" tabindex="0" data-hb-slot="0,4" style="" aria-label="Shortcut 5">
         
         
         
+        <span class="bxf-hb__num">5</span>
       </div>
       <div class="bxf-hb__slot has-item is-missing" role="gridcell" tabindex="0" data-hb-slot="0,5" data-item-id="gone" style="" aria-label="The item is gone. Right-click to clear.">
         
         
         
+        <span class="bxf-hb__num">6</span>
       </div>
       <div class="bxf-hb__slot" role="gridcell" tabindex="0" data-hb-slot="0,6" style="" aria-label="Shortcut 7">
         
         
         
+        <span class="bxf-hb__num">7</span>
       </div>
       <div class="bxf-hb__slot" role="gridcell" tabindex="0" data-hb-slot="0,7" style="" aria-label="Shortcut 8">
         
         
         
+        <span class="bxf-hb__num">8</span>
       </div>
       <div class="bxf-hb__slot" role="gridcell" tabindex="0" data-hb-slot="0,8" style="" aria-label="Shortcut 9">
         
         
         
+        <span class="bxf-hb__num">9</span>
       </div>
       <div class="bxf-hb__slot" role="gridcell" tabindex="0" data-hb-slot="0,9" style="" aria-label="Shortcut 10">
         
         
         
+        <span class="bxf-hb__num">0</span>
       </div>
     </div>
-    <div class="bxf-hb__tabs" role="tablist">
-      <button type="button" class="bxf-hb__tab is-on" role="tab" aria-selected="true" data-hb-tab="t1">Combat</button><button type="button" class="bxf-hb__tab" role="tab" aria-selected="false" data-hb-tab="t2">2</button><button type="button" class="bxf-hb__tab" role="tab" aria-selected="false" data-hb-tab="t3">3</button>
-      <button type="button" class="bxf-hb__select" data-hb-act="select">Aria Vel</button>
-    </div>
+    
   </div>
   <div class="bxf-hb__orb is-right" style="--c: #3b6fd1; --f: 72%" aria-label="Mana of the Deep Woods 18 / 25" role="img">
-  <span class="bxf-hb__liquid"><i class="bxf-hb__wave"></i></span>
-  <b class="bxf-hb__value">18</b>
-  <svg class="bxf-hb__label" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="bxf-orb-right" d="M 14 50 A 36 36 0 0 0 86 50"/></defs><text><textPath href="#bxf-orb-right" startOffset="50%" text-anchor="middle">MANA OF THE DEEP WOODS</textPath></text></svg>
+  <span class="bxf-hb__glass">
+    <span class="bxf-hb__liquid"></span>
+    <span class="bxf-hb__shine" aria-hidden="true"></span>
+    <b class="bxf-hb__value">18<small>/ 25</small></b>
+  </span>
+  <svg class="bxf-hb__label" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="bxf-orb-right" d="M 4 50 A 46 46 0 0 0 96 50"/></defs><text><textPath href="#bxf-orb-right" startOffset="50%" text-anchor="middle">MANA OF THE DEEP WOODS</textPath></text></svg>
 </div>
 
 </div>
