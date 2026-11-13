@@ -247,6 +247,13 @@
       "w": 1240,
       "h": 940,
       "title": "34 \u00b7 One right-click menu (A radial, B card, C strip)"
+    },
+    "GmDrawer.dc.html": {
+      "x": 0,
+      "y": 18000,
+      "w": 1240,
+      "h": 1130,
+      "title": "35 \u00b7 GM drawer and item tools"
     }
   },
   "order": [
@@ -283,7 +290,8 @@
     "Hotbar.dc.html",
     "HotbarSettings.dc.html",
     "HotbarRedesign.dc.html",
-    "ContextMenu.dc.html"
+    "ContextMenu.dc.html",
+    "GmDrawer.dc.html"
   ],
   "notes": {
     "title": {
