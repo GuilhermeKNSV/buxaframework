@@ -1,0 +1,83 @@
+/**
+ * Combat turns and effect ticks (combat-death R10, R11, R38; effects turn triggers and durations). Pure.
+ *
+ * A turn is the active combatant moving forward (R38): a rewind, a reorder, or the current combatant being removed
+ * and replaced at the same index is not a turn. A jump over several turns or rounds is one transition: the old
+ * combatant's turn ends, the new one's starts, and the turns jumped over are only counted (R10: "skipped count"),
+ * so durations still pass but no damage or healing runs for turns nobody played.
+ */
+
+/** state: { round, turn, combatantId } as Foundry's Combat#previous / #current. */
+const pos = (s) => ({ round: Number(s?.round) || 0, turn: Number.isInteger(s?.turn) ? s.turn : 0 });
+
+/**
+ * What changed between two combat states. order: combatant ids in turn order (Combat#turns).
+ * → null (not a turn) | { end: id | null, start: id | null, passed: { [combatantId]: n }, passedAll: n }
+ */
+export function turnSteps(previous, current, order) {
+  const a = pos(previous);
+  const b = pos(current);
+  if (b.round < 1 || !current?.combatantId) return null;
+  if (b.round < a.round || (b.round === a.round && b.turn <= a.turn)) return null;
+  const len = order.length;
+  const passed = {};
+  let passedAll = 0;
+  const count = (i) => {
+    const id = order[i];
+    if (!id) return;
+    passed[id] = (passed[id] ?? 0) + 1;
+    passedAll += 1;
+  };
+  // Combat start (round 0 → 1): only the first turn starts.
+  const started = a.round < 1;
+  if (!started) {
+    if (b.round === a.round) for (let i = a.turn + 1; i < b.turn; i++) count(i);
+    else {
+      for (let i = a.turn + 1; i < len; i++) count(i);
+      for (let r = a.round + 1; r < b.round; r++) for (let i = 0; i < len; i++) count(i);
+      for (let i = 0; i < b.turn; i++) count(i);
+    }
+  }
+  return { end: started ? null : previous?.combatantId ?? null, start: current.combatantId, passed, passedAll };
+}
+
+/** The once-per-real-change key (R11): the same state seen twice is one event. */
+export const turnKey = (combatId, s) => `${combatId}:${pos(s).round}:${pos(s).turn}:${s?.combatantId ?? ""}`;
+
+/**
+ * How an applied effect follows a turn. phase: "start" | "end" · own: is it this actor's turn.
+ * Timed effects follow their turnRule ("own" or "every" turn); other effects run on their own turns only.
+ * An effect that is on because an item is worn never counts down: it lasts as long as the item is worn.
+ * → null (nothing to do) | { run: boolean, remaining: number | null, expires: boolean }
+ */
+export function tickOf(instance, phase, own) {
+  const e = instance.effect;
+  const timed = e.mode === "timed" && instance.via !== "equipped" && Number.isInteger(instance.remaining);
+  const rule = e.mode === "timed" ? e.turnRule : "own";
+  if (rule === "own" && !own) return null;
+  const run = e.triggers?.[phase]?.on === true;
+  const counts = timed && e.countAt === phase;
+  if (!run && !counts) return null;
+  const remaining = counts ? Math.max(0, instance.remaining - 1) : instance.remaining ?? null;
+  return { run, remaining, expires: counts && remaining <= 0 };
+}
+
+/** Turns jumped over only pass time. n: this actor's own jumped turns · all: every jumped turn. */
+export function passOf(instance, n, all) {
+  const e = instance.effect;
+  if (e.mode !== "timed" || instance.via === "equipped" || !Number.isInteger(instance.remaining)) return null;
+  const k = e.turnRule === "every" ? all : n;
+  if (k < 1) return null;
+  const remaining = Math.max(0, instance.remaining - k);
+  return { remaining, expires: remaining <= 0 };
+}
+
+/**
+ * Automatic defeat (R29, R37): defeated at 0 HP. Unknown or empty HP (not a number, no maximum) never counts.
+ * hp: { value, max } | null
+ */
+export function isDown(hp) {
+  if (!hp || typeof hp.value !== "number" || !Number.isFinite(hp.value)) return false;
+  if (typeof hp.max !== "number" || !(hp.max > 0)) return false;
+  return hp.value <= 0;
+}

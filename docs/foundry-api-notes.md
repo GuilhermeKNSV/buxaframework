@@ -289,3 +289,8 @@ Status: VERIFIED (client/common source).
 
 - Sequencer 4.3.0 (D:/Foundrydata/Data/modules/sequencer/dist/sequencer.js): window.Sequence; effect().file().atLocation({x,y}).size(px).fadeIn(ms).fadeOut(ms).belowTokens().locally(true).play().
 - dnd5e 6.0.5: Actor5e#shortRest(config={}) / #longRest(config={}) call initiateRest({...config, type}); config.dialog false skips the dialog (UNVERIFIED in a live world).
+
+## Combat turns and defeat (M10-1, verified in V14 source)
+- `client/documents/combat.mjs` `_manageTurnEvents()`: active GM runs the private turn events, then **every client** gets `Hooks.callAll("combatTurnChange", combat, previous, current)`; `previous`/`current` = `{ round, turn, combatantId, tokenId }`. The private `#onStartTurn/#onEndTurn` fire no hooks and also fire when the current combatant is replaced at the same index, so Buxa derives its own forward-only turn steps from `combatTurnChange` (R38) with a once-per-state key (R11).
+- Defeat like the tracker: `applications/sidebar/tabs/combat-tracker.mjs` `_onToggleDefeatedStatus` = `combatant.update({defeated})` + `actor.toggleStatusEffect(CONFIG.specialStatusEffects.DEFEATED, {overlay:true, active})`. `Combatant#isDefeated` = `defeated || actor.statuses.has(DEFEATED)`.
+- Unlinked tokens: `client/documents/actor-delta.mjs` `_onUpdate` calls `Hooks.callAll("updateActor", syntheticActor, changed, ...)`, so HP changes on unlinked tokens reach `updateActor` with the synthetic actor (`combatant.actor` is that same object).

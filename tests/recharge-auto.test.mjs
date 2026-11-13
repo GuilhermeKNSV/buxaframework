@@ -25,10 +25,10 @@ describe("recharges that happen by themselves (items R72)", () => {
     const b = { uuid: "B", items: { contents: [any] } };
     const combat = { started: true, combatants: { contents: [{ actor: a }, { actor: b }], get: () => ({ actor: b }) } };
     const { writes, auto } = world();
-    await auto.onTurn(combat, null, { combatantId: "b" });
+    await auto.onTurn({ combat, start: "b" });
     expect(writes.map(([n]) => n)).toEqual(["Any"]);
     const player = world({ isGM: false });
-    await player.auto.onTurn(combat, null, { combatantId: "b" });
+    await player.auto.onTurn({ combat, start: "b" });
     expect(player.writes).toEqual([]);
   });
 });

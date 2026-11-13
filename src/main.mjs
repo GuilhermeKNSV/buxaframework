@@ -14,6 +14,7 @@ import { MODULE_ID } from "./data/module.mjs";
 import { applyLook } from "./ui/base/look.mjs";
 import { beamOpacityOf } from "./core/items/display-defaults.mjs";
 import { createRechargeAuto } from "./integrations/recharge-auto.mjs";
+import { createCombatTurns } from "./integrations/combat-turns.mjs";
 import { useCardHtml } from "./ui/chat/use-card.mjs";
 import { rotateActiveDrag } from "./ui/base/item-drag.mjs";
 import { notices } from "./ui/base/notices.mjs";
@@ -148,6 +149,7 @@ Hooks.once("init", () => {
       effectsOf: (actor) => actor.effects?.contents ?? [],
       create: async (actor, data) => (await actor.createEmbeddedDocuments("ActiveEffect", [data], { buxa: { via: "effects" } }))[0],
       remove: (ae, options) => ae.delete(options),
+      update: (ae, data, options) => ae.update(data, options),
       user: (id) => game.users.get(id),
       targetedActors: () => [...(game.user.targets ?? [])].map((t) => t.actor?.uuid).filter(Boolean)
     },
@@ -572,7 +574,9 @@ Hooks.once("ready", () => {
   bagWindowsRef?.restore();
   // M11a: the Items directory's Main folder (R6), created once by the active GM.
   if (game.settings.get(MODULE_ID, "buxaDirectories") !== false) Promise.all(["Item", "Actor", "Scene"].map((t) => ensureMainFolder(globalThis, t))).then(() => { ui.items?.render(); ui.actors?.render(); ui.scenes?.render(); });
-  createRechargeAuto({ env: globalThis, gateway: runtime.gateway, logger: runtime.logger }).start();
+  createRechargeAuto({ env: globalThis, gateway: runtime.gateway, logger: runtime.logger, events: runtime.events }).start();
+  // M10-1: one combat turn stream (active GM): effect ticks and durations, recharge, automatic defeat at 0 HP.
+  createCombatTurns({ env: globalThis, events: runtime.events, effects: effectRuntime, logger: runtime.logger }).start();
   // Startup check (foundation R57): only the active GM writes; characters only, in small batches.
   // ADR 0015: the two M2 world switches (frame images, dice ranges) become the starting item display defaults, once.
   // Only when nothing is stored yet (a registered default does not count): WorldSettings#getSetting, client/documents/collections/world-settings.mjs.

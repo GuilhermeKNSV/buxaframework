@@ -7,13 +7,13 @@ import { turnTick, restRecharge } from "../core/items/uses.mjs";
  * - a dnd5e rest: items set to recharge on a short rest (any rest) or a long rest restore their amount.
  *   dnd5e fires `dnd5e.restCompleted` only on the resting client, which owns the actor, so it writes.
  * - combat turns: every N turns (the owner's own turns, or every turn) the item restores its amount.
- *   `combatTurnChange` fires on every client; only the active GM counts and writes.
+ *   Turns come from the combat stream (combat-turns.mjs, active GM only, once per real turn; R38).
  * Verified: dnd5e.mjs `Hooks.callAll("dnd5e.restCompleted", this, result, config)`, result.type "short"/"long";
  * client/documents/combat.mjs `Hooks.callAll("combatTurnChange", this, previous, current)`.
  *
- * deps: { env, gateway, logger }
+ * deps: { env, gateway, logger, events }
  */
-export function createRechargeAuto({ env, gateway, logger }) {
+export function createRechargeAuto({ env, gateway, logger, events }) {
   const rulesOf = (item) => readItemRules(item._source?.flags?.[MODULE_ID]?.item);
   const usageOf = (item) => item._source?.flags?.[MODULE_ID]?.usage;
 
@@ -33,9 +33,9 @@ export function createRechargeAuto({ env, gateway, logger }) {
     }
   }
 
-  async function onTurn(combat, _previous, current) {
+  async function onTurn({ combat, start }) {
     if (!env.game.user.isActiveGM || !combat?.started) return;
-    const now = combat.combatants.get(current?.combatantId)?.actor ?? null;
+    const now = combat.combatants.get(start)?.actor ?? null;
     const seen = new Set();
     for (const c of combat.combatants.contents) {
       const actor = c.actor;
@@ -54,7 +54,7 @@ export function createRechargeAuto({ env, gateway, logger }) {
 
   function start() {
     env.Hooks.on("dnd5e.restCompleted", (actor, result) => { onRest(actor, result); });
-    env.Hooks.on("combatTurnChange", (combat, previous, current) => { onTurn(combat, previous, current); });
+    events.on("combat:turn", (step) => { onTurn(step); });
   }
 
   return { start, onRest, onTurn };

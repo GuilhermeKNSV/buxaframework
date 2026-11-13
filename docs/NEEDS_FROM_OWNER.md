@@ -262,5 +262,5 @@
 
 ## Open — M10 combat, death, loot (boards first)
 - [x] Decisions: own combat pane; own turn; corpses visible, 10 ft; Dock portraits.
-- [ ] **Board 36 (combat pane)**: approve.
-- [ ] **Board 37 (KILL, corpse, drop table)**: approve.
+- [x] **Board 36**: approved.
+- [x] **Board 37**: approved.

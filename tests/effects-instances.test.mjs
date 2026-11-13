@@ -125,6 +125,7 @@ function world() {
       effectsOf: (actor) => actor.effects,
       create: async (actor, data) => { if (failing.create) throw new Error("nope"); const ae = { id: `ae${++n}`, uuid: `${actor.uuid}.ae${n}`, parent: actor, _source: { flags: structuredClone(data.flags) }, name: data.name }; actor.effects.push(ae); return ae; },
       remove: async (ae) => { ae.parent.effects = ae.parent.effects.filter((e) => e !== ae); },
+      update: async (ae, data) => { for (const [k, v] of Object.entries(data)) { const path = k.split("."); let o = ae._source; for (const p of path.slice(0, -1)) o = o[p]; o[path.at(-1)] = v; } },
       user: (id) => ({ id }),
       targetedActors: () => world.targets
     },
@@ -290,5 +291,43 @@ describe("applied effects: service (M5-6)", () => {
     expect(await w.runtime.dropCondition(hero, rested.uuid)).toMatchObject({ ok: true, action: "create" });
     expect(w.runtime.list(hero)[0].instance).toMatchObject({ via: "condition", remaining: null });
     expect(await w.runtime.dropCondition(hero, "Item.gone")).toEqual({ ok: false, reason: "missing-effect" });
+  });
+});
+
+describe("applied effects: turn ticks (M10-1)", () => {
+  const timed = (over = {}) => ({ mode: "timed", turns: 2, countAt: "end", turnRule: "own", ...over });
+  it("runs start-of-turn payloads per stack, counts down at its moment and expires once (effects ticks)", async () => {
+    const w = world();
+    w.user = { id: "gm", isGM: true };
+    const hero = w.mkActor("hero");
+    const burn = w.mkEffectItem("Burn", { ...timed(), triggers: { ...defaultEffect().triggers, start: { on: true, payloads: [drain(2)] }, remove: { on: true, payloads: [drain(1)] } } });
+    await w.runtime.apply(hero, burn.uuid);
+    await w.runtime.tick(hero, "start", true);
+    expect(hero.hp.value).toBe(18);
+    expect(w.runtime.list(hero)[0].instance.remaining).toBe(2);
+    await w.runtime.tick(hero, "end", true);
+    expect(w.runtime.list(hero)[0].instance.remaining).toBe(1);
+    await w.runtime.tick(hero, "start", false);
+    await w.runtime.tick(hero, "end", false);
+    expect(hero.hp.value).toBe(18);
+    const r = await w.runtime.tick(hero, "end", true);
+    expect(r).toEqual([{ name: "Burn", lines: [], expired: true }]);
+    expect(hero.effects).toHaveLength(0);
+    expect(hero.hp.value).toBe(17);
+  });
+  it("an every-turn effect counts on anyone's turn; jumped turns only pass time", async () => {
+    const w = world();
+    w.user = { id: "gm", isGM: true };
+    const hero = w.mkActor("hero");
+    const fog = w.mkEffectItem("Fog", { ...timed({ turns: 5, turnRule: "every", countAt: "start" }), triggers: { ...defaultEffect().triggers, start: { on: true, payloads: [drain(1)] } } });
+    await w.runtime.apply(hero, fog.uuid);
+    await w.runtime.tick(hero, "start", false);
+    expect(hero.hp.value).toBe(19);
+    expect(w.runtime.list(hero)[0].instance.remaining).toBe(4);
+    await w.runtime.tick(hero, "pass", false, { n: 0, all: 3 });
+    expect(hero.hp.value).toBe(19);
+    expect(w.runtime.list(hero)[0].instance.remaining).toBe(1);
+    await w.runtime.tick(hero, "pass", false, { n: 0, all: 3 });
+    expect(hero.effects).toHaveLength(0);
   });
 });

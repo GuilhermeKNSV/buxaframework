@@ -3,6 +3,7 @@ import { descriptionOf } from "../core/items/writing.mjs";
 import { effectOf } from "../core/effects/template.mjs";
 import { attachedOf, resolveTargets } from "../core/effects/attach.mjs";
 import { readInstance, makeInstance, planApply, planEquipped, triggerSteps, resourceDelta, canRemove } from "../core/effects/instances.mjs";
+import { tickOf, passOf } from "../core/combat/turns.mjs";
 import { runTransaction } from "./transactions.mjs";
 import { AuthorityRejection } from "./authority.mjs";
 
@@ -16,7 +17,7 @@ import { AuthorityRejection } from "./authority.mjs";
  *   the sender owns the item and that the item really carries that effect (R20).
  *
  * deps: { moduleId, authority, gateway, journal, logger,
- *   docs: { fromUuid(uuid), effectsOf(actor) → ActiveEffect[], create(actor, data) → ActiveEffect, remove(ae, options),
+ *   docs: { fromUuid(uuid), effectsOf(actor) → ActiveEffect[], create(actor, data) → ActiveEffect, remove(ae, options), update(ae, data, options),
  *           user(id), targetedActors() → [uuid] },
  *   resources: { get(actor, id) → { value, max, label } | null, change(actor, id, delta) → { ok } },
  *   roll(formula) → { total }, getUser() → { id, isGM }, hasActiveGM(), playersRemoveHarmful(), now(),
@@ -304,9 +305,33 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     return applyLocal(actor, template, { via: "condition" });
   }
 
+  /**
+   * One turn passes for an actor (M10-1, active GM only): "start/end of turn" payloads run, durations count down,
+   * expired effects end through remove (their "when it ends" fires once). phase: "start" | "end" · own: its own turn.
+   * passed: { n, all } for turns jumped over (time only). → [{ name, lines, expired }]
+   */
+  async function tick(actor, phase, own, passed = null) {
+    const out = [];
+    for (const { id, ae, instance } of list(actor)) {
+      const t = passed ? passOf(instance, passed.n, passed.all) : tickOf(instance, phase, own);
+      if (!t) continue;
+      try {
+        const ran = t.run ? await runTrigger(actor, instance, phase) : { lines: [] };
+        if (t.expires) await remove(actor, id, { reason: "expired", force: true });
+        else if (t.remaining !== instance.remaining) await docs.update(ae, { [`flags.${moduleId}.effect.remaining`]: t.remaining }, { buxa: { via: "effects" } });
+        if (ran.lines.length) announce("effectTicked", { actor, id, instance, phase, lines: ran.lines });
+        out.push({ name: instance.name, lines: ran.lines, expired: t.expires });
+      } catch (error) {
+        logger.error(`effect ${instance.name} could not tick`, error);
+      }
+    }
+    if (out.length) changed(actor);
+    return out;
+  }
+
   function register() {
     authority.register(APPLY_OPERATION, onApplyRequest);
   }
 
-  return { register, confirm, list: (actor) => list(actor).map(({ id, instance }) => ({ id, instance })), apply, remove, syncEquipped, prepareUse, runUse, dropCondition, onNativeDelete, loadTemplate };
+  return { register, confirm, list: (actor) => list(actor).map(({ id, instance }) => ({ id, instance })), apply, remove, syncEquipped, prepareUse, runUse, dropCondition, onNativeDelete, loadTemplate, tick };
 }

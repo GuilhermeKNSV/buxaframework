@@ -7,6 +7,8 @@ import { rarityColorVar } from "../../core/rarity.mjs";
  * name: "effectApplied" | "effectAppliedElsewhere" | "effectRemoved" · o: { localize, format }
  */
 export function effectNotice(name, payload, { format: F }) {
+  // Turn ticks run on the GM's client every turn; a toast each time would be noise.
+  if (name === "effectTicked") return;
   const target = payload.actor?.name ?? "";
   if (name === "effectRemoved") {
     // A replaced effect is followed by its replacement's own notice; an undone one never really started.
