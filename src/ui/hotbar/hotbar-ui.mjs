@@ -22,6 +22,10 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
   let dragging = null;
   let busyUse = 0;
   let renderQueued = false;
+  // Shortcuts are stored per character under its id: a uuid has dots, which Foundry would split into nested keys
+  // when saving (owner bug 2026-11-12: "Added" but the slot stayed empty). The id is also the same for the
+  // character and its unlinked tokens.
+  const keyOf = (a) => a.id;
 
   // ---- Whose bar (R4, R47, R48) -----------------------------------------------------------------------
   /**
@@ -68,7 +72,7 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
       resources = st.resources.map((r) => ({ id: r.id, label: r.label, value: r.value, max: r.max, color: st.cfg.resources.find((d) => d.id === r.id)?.color ?? "var(--bxf-accent)" }));
       attributes = st.cfg.attributes.map((def) => { const s = st.attributes[def.id]; return { id: def.id, label: def.label, modifier: s.modifier, dice: s.dice, rarity: s.tier?.rarity ?? null }; });
     }
-    const view = buildHotbarView(h, a ? { uuid: a.uuid, name: a.name } : null, { items: itemsOf(a), resources, attributes, isGM: env.game.user.isGM, selecting, drawer, localize: L, format: F });
+    const view = buildHotbarView(h, a ? { uuid: keyOf(a), name: a.name } : null, { items: itemsOf(a), resources, attributes, isGM: env.game.user.isGM, selecting, drawer, localize: L, format: F });
     const html = await env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/hotbar/hotbar.hbs`, view);
     if (!root) {
       root = doc.createElement("div");
@@ -120,7 +124,7 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
     const a = actor();
     const key = slotEl.dataset.hbSlot;
     const tab = store.view().active;
-    if (slotEl.classList.contains("is-missing")) return report(await store.act({ type: "remove", actor: a.uuid, tab, key }));
+    if (slotEl.classList.contains("is-missing")) return report(await store.act({ type: "remove", actor: keyOf(a), tab, key }));
     const item = a?.items.get(slotEl.dataset.itemId);
     if (!item) return;
     const pick = await smallMenu(event, [
@@ -130,7 +134,7 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
     ].filter(Boolean));
     if (pick === "use") use(slotEl);
     if (pick === "open") item.sheet?.render({ force: true });
-    if (pick === "remove") report(await store.act({ type: "remove", actor: a.uuid, tab, key }));
+    if (pick === "remove") report(await store.act({ type: "remove", actor: keyOf(a), tab, key }));
   }
 
   /** A tiny menu at the pointer, inside the viewport; closes on outside click or Escape. → chosen key | null */
@@ -222,7 +226,7 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
       const target = doc.elementFromPoint(ev.clientX, ev.clientY)?.closest?.("[data-hb-slot]");
       const a = actor();
       const tab = store.view().active;
-      if (target && a && target.dataset.hbSlot !== d.from) report(await store.act({ type: "move", actor: a.uuid, from: { tab, key: d.from }, to: { tab, key: target.dataset.hbSlot } }));
+      if (target && a && target.dataset.hbSlot !== d.from) report(await store.act({ type: "move", actor: keyOf(a), from: { tab, key: d.from }, to: { tab, key: target.dataset.hbSlot } }));
       else if (renderQueued) { renderQueued = false; refresh(); }
     };
     doc.addEventListener("pointermove", move);
@@ -237,10 +241,10 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
     // has another uuid but the same id).
     if (!itemActor || (itemActor.uuid !== a.uuid && itemActor.id !== a.id)) return report({ ok: false, reason: "other-actor" });
     if (!a.items.get(itemId)) return report({ ok: false, reason: "other-actor" });
-    if (!slotKey) return report(await store.act({ type: "add", actor: a.uuid, itemId }));
+    if (!slotKey) return report(await store.act({ type: "add", actor: keyOf(a), itemId }));
     const h = store.view();
-    for (const p of slotsOf(h, a.uuid).filter((s) => s.itemId === itemId)) await store.act({ type: "remove", actor: a.uuid, tab: h.active, key: p.key });
-    return report(await store.act({ type: "assign", actor: a.uuid, tab: h.active, key: slotKey, itemId }));
+    for (const p of slotsOf(h, keyOf(a)).filter((s) => s.itemId === itemId)) await store.act({ type: "remove", actor: keyOf(a), tab: h.active, key: p.key });
+    return report(await store.act({ type: "assign", actor: keyOf(a), tab: h.active, key: slotKey, itemId }));
   }
 
   function wire() {
@@ -311,12 +315,12 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
   /** Inventory menu entry: Add to hotbar / Remove shortcut (R13, R36). */
   function menuEntry(a, itemId) {
     const h = store.view();
-    const bound = Object.values(h.bindings[a.uuid] ?? {}).some((m) => Object.values(m).includes(itemId));
+    const bound = Object.values(h.bindings[keyOf(a)] ?? {}).some((m) => Object.values(m).includes(itemId));
     return bound ? { key: "hotbar-remove", label: L("BUXA.Hotbar.Remove"), detail: L("BUXA.Hotbar.RemoveDetail") } : { key: "hotbar-add", label: L("BUXA.Hotbar.Add"), detail: L("BUXA.Hotbar.AddDetail") };
   }
   async function onMenu(key, a, itemId) {
     if (key === "hotbar-add") { const r = await bind(a, itemId); if (r.ok) notices.info(L("BUXA.Hotbar.Added")); return true; }
-    if (key === "hotbar-remove") { report(await store.act({ type: "remove", actor: a.uuid, itemId })); return true; }
+    if (key === "hotbar-remove") { report(await store.act({ type: "remove", actor: keyOf(a), itemId })); return true; }
     return false;
   }
 

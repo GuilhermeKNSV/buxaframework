@@ -518,7 +518,7 @@ Hooks.once("ready", () => {
   Hooks.on("controlToken", () => { if (game.user.isGM) hotbarRef.render(); });
   Hooks.on("collapseSidebar", () => hotbarRef.render());
   // Owner Q3: a deleted actor's shortcuts go with it.
-  Hooks.on("deleteActor", (actor) => { if (hotbarStore.view().bindings[actor.uuid]) hotbarStore.act({ type: "forgetActor", actor: actor.uuid }); });
+  Hooks.on("deleteActor", (actor) => { if (!actor.isToken && hotbarStore.view().bindings[actor.id]) hotbarStore.act({ type: "forgetActor", actor: actor.id }); });
   globalThis.addEventListener?.("resize", () => hotbarRef.render());
 
   // Rarity look (world): applied to the page now and whenever the GM saves it.
