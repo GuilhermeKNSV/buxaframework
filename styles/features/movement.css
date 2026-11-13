@@ -2,7 +2,7 @@
 @layer bxf.features {
   #measurement .bxf.bxf-wl {
     position: absolute; top: var(--position-y); left: var(--position-x); display: flex; flex-direction: column; align-items: center; gap: 0;
-    padding: 3px 10px 4px; border-radius: 8px; transform-origin: top left; transform: scale(var(--ui-scale)) translate(-50%, 0);
+    padding: 3px 10px 4px; border-radius: 0; transform-origin: top left; transform: scale(var(--ui-scale)) translate(-50%, 0);
     background: color-mix(in srgb, var(--bxf-surface-0) 94%, transparent);
     box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--bxf-valid) 75%, transparent), 0 6px 14px -4px black;
     font-family: var(--bxf-font-sans); white-space: nowrap; pointer-events: none;

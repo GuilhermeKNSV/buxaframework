@@ -75,7 +75,7 @@
     --bxf-space-5: 16px;
     --bxf-space-6: 24px;
     --bxf-radius-0: 0px;
-    --bxf-radius-1: 2px;
+    --bxf-radius-1: 0px;
     --bxf-radius-orb: 9999px;
     --bxf-shadow-bevel: inset 0 1px 0 rgba(139,149,168,0.22), inset 0 -1px 0 rgba(0,0,0,0.5);
     --bxf-shadow-window: 0 8px 24px rgba(0,0,0,0.55);

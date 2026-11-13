@@ -3,7 +3,10 @@
  *
  * input: { isGM, combat: { started, round } | null, turns: [{ id, name, img, initiative, enemy, mine, hidden, defeated,
  *          gone, current, bars: [{ id, label, value, max, color }], effects: [{ name, img, color, left }] }],
- *          settings: { beforeStart, enemies: "bars" | "none" | "exact", effects, defeated: "fade" | "stay" } }
+ *          settings: { beforeStart, enemies: "bars" | "none" | "exact", effects, defeated: "fade" | "stay",
+ *                      plate: "mine" | "always" | "never" } }
+ * - The plate under the strip: by default only "Your turn" for the player whose turn it is (the card already shows
+ *   the name; owner 2026-11-13: no name twice). "always": the acting one's name for everyone.
  * - Players never see hidden combatants; the GM sees them faded.
  * - Enemies: players see bars without numbers (default), nothing, or exact values; their initiative stays hidden.
  * - Defeated: greyed, then gone once the round they fell in is over (default), or stay grey.
@@ -37,6 +40,12 @@ export function buildCarouselView({ isGM, combat, turns, settings }, { format: F
   const mine = turns.find((t) => t.current)?.mine === true;
   return {
     show: cards.length > 0, round: combat.round, cards,
-    plate: current ? (mine && !isGM ? F("BUXA.Carousel.YourTurn", { name: current.name }) : current.name) : null
+    plate: plateFor(settings.plate ?? "mine", current, mine && !isGM, F)
   };
+}
+
+function plateFor(mode, current, yours, F) {
+  if (!current || mode === "never") return null;
+  if (yours) return F("BUXA.Carousel.YourTurn", { name: current.name });
+  return mode === "always" ? current.name : null;
 }

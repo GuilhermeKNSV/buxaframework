@@ -21,7 +21,7 @@
   }
   .bxf .bxf-scenefx__ring.is-late { border-width: 1.5px; animation-delay: 0.35s; }
   .bxf .bxf-scenefx__spark {
-    position: absolute; left: -2px; top: -9px; width: 4px; height: 18px; opacity: 0; border-radius: 2px;
+    position: absolute; left: -2px; top: -9px; width: 4px; height: 18px; opacity: 0; border-radius: 0;
     background: linear-gradient(180deg, white, var(--c)); box-shadow: 0 0 10px var(--c);
     animation: bxf-fx-spark 1.3s ease-out calc(var(--i) * 40ms) forwards;
   }

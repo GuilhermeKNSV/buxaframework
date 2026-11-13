@@ -310,6 +310,13 @@
       "w": 1240,
       "h": 620,
       "title": "43 \u00b7 Looks (token + full body, animated change)"
+    },
+    "TurnMarker.dc.html": {
+      "x": 0,
+      "y": 22600,
+      "w": 1240,
+      "h": 560,
+      "title": "44 \u00b7 Turn marker (square options)"
     }
   },
   "order": [
@@ -355,7 +362,8 @@
     "DocEditor.dc.html",
     "SidebarButtons.dc.html",
     "MovementRuler.dc.html",
-    "Looks.dc.html"
+    "Looks.dc.html",
+    "TurnMarker.dc.html"
   ],
   "notes": {
     "title": {

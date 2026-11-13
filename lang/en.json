@@ -283,6 +283,13 @@
       "TokenHudLean": {
         "Name": "Simpler token right-click menu",
         "Hint": "Leaves out elevation, lock, status effects and movement action. Off: Foundry's full menu (close and reopen it)."
+      },
+      "CarouselPlate": {
+        "Name": "Line under the combat carousel",
+        "Hint": "The cards already show names.",
+        "mine": "Only “Your turn”",
+        "always": "Whose turn it is",
+        "never": "Nothing"
       }
     },
     "SafeMode": {

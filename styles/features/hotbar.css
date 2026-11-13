@@ -34,13 +34,13 @@
   /* ---- The forged plate: iron with a gold inlay; the orbs hold its ends ---- */
   .bxf .bxf-hb__plate {
     position: relative; z-index: 1; margin: 0 -52px 6px; padding: 8px 64px;
-    border-radius: 3px; background: linear-gradient(180deg, var(--bxf-surface-2) 0, var(--bxf-surface-1) 40%, var(--hb-iron) 100%);
+    border-radius: 0; background: linear-gradient(180deg, var(--bxf-surface-2) 0, var(--bxf-surface-1) 40%, var(--hb-iron) 100%);
     box-shadow: inset 0 1px rgba(255, 255, 255, 0.1), inset 0 -2px rgba(0, 0, 0, 0.6), inset 0 0 0 1px black,
       inset 0 0 0 3px color-mix(in srgb, var(--hb-gold) 32%, black), inset 0 0 0 4px rgba(0, 0, 0, 0.6), 0 12px 22px -8px rgba(0, 0, 0, 0.9);
   }
   .bxf .bxf-hb__plate.is-selecting { box-shadow: inset 0 0 0 1px black, inset 0 0 0 3px var(--hb-gold), 0 0 18px color-mix(in srgb, var(--hb-gold) 50%, transparent); animation: bxf-hb-pulse 1.2s ease-in-out infinite; }
   @keyframes bxf-hb-pulse { 50% { box-shadow: inset 0 0 0 1px black, inset 0 0 0 3px var(--hb-gold), 0 0 4px transparent; } }
-  .bxf .bxf-hb__prompt { position: absolute; left: 50%; bottom: calc(100% + 26px); translate: -50% 0; padding: 4px 12px; border-radius: 2px; background: var(--hb-gold); color: var(--hb-iron); font: 700 11px var(--bxf-font-sans); letter-spacing: 0.06em; white-space: nowrap; box-shadow: 0 6px 12px -4px rgba(0, 0, 0, 0.8); }
+  .bxf .bxf-hb__prompt { position: absolute; left: 50%; bottom: calc(100% + 26px); translate: -50% 0; padding: 4px 12px; border-radius: 0; background: var(--hb-gold); color: var(--hb-iron); font: 700 11px var(--bxf-font-sans); letter-spacing: 0.06em; white-space: nowrap; box-shadow: 0 6px 12px -4px rgba(0, 0, 0, 0.8); }
 
   /* Notched tabs and keys on the top edge; the name in the middle opens the attribute tray. */
   .bxf .bxf-hb__tabs, .bxf .bxf-hb__ctl { position: absolute; top: -20px; display: flex; gap: 2px; }
@@ -63,7 +63,7 @@
 
   /* ---- Wells: slots set into the plate; the item glows in its rarity ---- */
   .bxf .bxf-hb__wells { display: grid; grid-template-columns: repeat(var(--hb-cols), 46px); gap: 4px; }
-  .bxf .bxf-hb__slot { position: relative; width: 46px; height: 46px; box-sizing: border-box; border-radius: 3px; background: radial-gradient(circle at 50% 35%, var(--bxf-surface-2), black 85%); box-shadow: inset 0 2px 5px black, inset 0 -1px rgba(255, 255, 255, 0.06), 0 1px rgba(255, 255, 255, 0.05); }
+  .bxf .bxf-hb__slot { position: relative; width: 46px; height: 46px; box-sizing: border-box; border-radius: 0; background: radial-gradient(circle at 50% 35%, var(--bxf-surface-2), black 85%); box-shadow: inset 0 2px 5px black, inset 0 -1px rgba(255, 255, 255, 0.06), 0 1px rgba(255, 255, 255, 0.05); }
   .bxf .bxf-hb__slot.has-item { cursor: pointer; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c) 30%, var(--bxf-surface-1)), black 88%); box-shadow: inset 0 0 0 1px var(--c), inset 0 0 10px color-mix(in srgb, var(--c) 45%, transparent), inset 0 2px 5px black; }
   .bxf .bxf-hb__slot.has-item:hover { filter: brightness(1.18); }
   .bxf .bxf-hb__slot:focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: 1px; }
@@ -84,7 +84,7 @@
   /* ---- End turn (owner 2026-11-13): above the right end of the bar, only on your turn ---- */
   .bxf.bxf-hotbar button.bxf-hb__endturn {
     position: absolute; right: 72px; bottom: calc(100% + 26px); display: inline-flex; align-items: center; gap: 6px; width: auto; height: 30px; min-height: 0; margin: 0;
-    padding: 0 14px; border: none; border-radius: 15px; cursor: pointer;
+    padding: 0 14px; border: none; border-radius: 0; cursor: pointer;
     background: linear-gradient(180deg, color-mix(in srgb, var(--hb-gold) 92%, white), color-mix(in srgb, var(--hb-gold) 70%, black));
     box-shadow: inset 0 1px rgba(255, 255, 255, 0.35), inset 0 0 0 1px color-mix(in srgb, var(--hb-gold) 50%, black), 0 8px 16px -6px black, 0 0 18px -4px var(--hb-gold);
     color: var(--bxf-accent-ink); font: 700 12px var(--bxf-font-display); letter-spacing: 0.08em; text-transform: uppercase; line-height: 1;
@@ -98,13 +98,13 @@
   /* ---- Attribute tray: rises from behind the plate ---- */
   .bxf .bxf-hb__tray {
     position: absolute; left: 50%; bottom: calc(100% + 20px); z-index: -1; display: flex; flex-wrap: wrap; justify-content: center; width: max-content; max-width: 456px; gap: 4px;
-    padding: 7px 9px 9px; border-radius: 3px 3px 0 0; translate: -50% 18px; opacity: 0; pointer-events: none;
+    padding: 7px 9px 9px; border-radius: 0; translate: -50% 18px; opacity: 0; pointer-events: none;
     background: linear-gradient(180deg, var(--bxf-surface-2), var(--bxf-surface-1));
     box-shadow: inset 0 1px rgba(255, 255, 255, 0.08), inset 0 0 0 1px black, inset 0 0 0 3px color-mix(in srgb, var(--hb-gold) 32%, black), 0 10px 18px -6px rgba(0, 0, 0, 0.85);
     transition: translate 0.28s cubic-bezier(.16, 1, .3, 1), opacity 0.2s;
   }
   .bxf .bxf-hb__tray.is-open { translate: -50% 0; opacity: 1; pointer-events: auto; }
-  .bxf.bxf-hotbar button.bxf-hb__attr { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 50px; padding: 4px 0 3px; border-radius: 2px; background: radial-gradient(circle at 50% 30%, var(--bxf-surface-2), black); box-shadow: inset 0 0 0 1px var(--c, var(--bxf-line-strong)); color: var(--bxf-ink-muted); font: 600 9px var(--bxf-font-display); letter-spacing: 0.08em; }
+  .bxf.bxf-hotbar button.bxf-hb__attr { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 50px; padding: 4px 0 3px; border-radius: 0; background: radial-gradient(circle at 50% 30%, var(--bxf-surface-2), black); box-shadow: inset 0 0 0 1px var(--c, var(--bxf-line-strong)); color: var(--bxf-ink-muted); font: 600 9px var(--bxf-font-display); letter-spacing: 0.08em; }
   .bxf .bxf-hb__attr b { color: white; font: 700 15px var(--bxf-font-display); }
   .bxf.bxf-hotbar button.bxf-hb__attr:hover { filter: brightness(1.25); }
   .bxf .bxf-hb__muted { color: var(--bxf-ink-muted); font: 500 11px var(--bxf-font-sans); }
@@ -112,7 +112,7 @@
   /* The toggle beside Foundry's hotbar (R1, R45). */
   .bxf.bxf-hb-toggle { position: fixed; z-index: 71; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--bxf-accent) 45%, black); background: var(--bxf-surface-0); color: var(--bxf-accent); font: 700 11px var(--bxf-font-display); letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; box-shadow: 0 6px 12px -4px rgba(0, 0, 0, 0.8); }
   .bxf.bxf-hb-toggle:hover { border-color: var(--bxf-accent); }
-  .bxf.bxf-hb-ghost { position: fixed; left: 0; top: 0; z-index: 10000; width: 46px; height: 46px; border-radius: 3px; pointer-events: none; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c) 30%, var(--bxf-surface-1)), black 88%); box-shadow: inset 0 0 0 1px var(--c), 0 10px 18px rgba(0, 0, 0, 0.6); }
+  .bxf.bxf-hb-ghost { position: fixed; left: 0; top: 0; z-index: 10000; width: 46px; height: 46px; border-radius: 0; pointer-events: none; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c) 30%, var(--bxf-surface-1)), black 88%); box-shadow: inset 0 0 0 1px var(--c), 0 10px 18px rgba(0, 0, 0, 0.6); }
   .bxf.bxf-hb-ghost img { width: 100%; height: 100%; border: none; object-fit: contain; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -138,7 +138,7 @@
   .bxf.bxf-hotbar button.bxf-hb__key.is-locked { color: var(--hb-iron); background: linear-gradient(180deg, color-mix(in srgb, var(--hb-gold) 85%, white), var(--hb-gold)); box-shadow: inset 0 0 0 1px black, 0 0 10px color-mix(in srgb, var(--hb-gold) 60%, transparent); }
   .bxf .bxf-hb.is-locked .bxf-hb__slot.has-item { cursor: default; }
   .bxf .bxf-hb.is-locked .bxf-hb__wells { position: relative; }
-  .bxf .bxf-hb.is-locked .bxf-hb__wells::after { content: ""; position: absolute; inset: -3px; border-radius: 3px; pointer-events: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hb-gold) 55%, transparent); }
+  .bxf .bxf-hb.is-locked .bxf-hb__wells::after { content: ""; position: absolute; inset: -3px; border-radius: 0; pointer-events: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hb-gold) 55%, transparent); }
   .bxf .bxf-hb__key.is-flash { animation: bxf-hb-lockflash 0.45s cubic-bezier(.16, 1, .3, 1); }
   @keyframes bxf-hb-lockflash { from { scale: 1.35; } }
 }

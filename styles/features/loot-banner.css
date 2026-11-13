@@ -39,7 +39,7 @@
   /* legendary: a comet runs along the lines */
   .bxf .bxf-ban--legendary { padding: 0.42em 3.1em; font-size: 1.15em; text-shadow: 0 1px 2px black, 0 0 12px color-mix(in srgb, var(--c) 80%, transparent); }
   .bxf .bxf-ban--legendary > i.l { height: 2px; opacity: 0.8; }
-  .bxf .bxf-ban--legendary > i.comet { width: 44px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--c) 60%, var(--bxf-fx-comet)); box-shadow: 8px 0 10px -2px var(--bxf-fx-comet); }
+  .bxf .bxf-ban--legendary > i.comet { width: 44px; height: 3px; border-radius: 0; background: linear-gradient(90deg, transparent, var(--c) 60%, var(--bxf-fx-comet)); box-shadow: 8px 0 10px -2px var(--bxf-fx-comet); }
   .bxf .bxf-ban--legendary > i.comet.t { top: -1px; left: 8%; animation: bxf-ban-runr 2.8s linear infinite; }
   .bxf .bxf-ban--legendary > i.comet.b { bottom: -1px; left: 8%; transform: scaleX(-1); animation: bxf-ban-runl 2.8s linear infinite; }
   /* mythical: mother-of-pearl lines that flow, a few stars */

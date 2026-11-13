@@ -17,7 +17,10 @@ describe("combat carousel view (board 38 A)", () => {
     const v = run([t({ id: "a" }), t({ id: "b", name: "Borin", current: true, mine: true }), t({ id: "c" })]);
     expect(v.cards.map((c) => [c.id, c.on, c.done])).toEqual([["a", false, true], ["b", true, false], ["c", false, false]]);
     expect(v.plate).toBe("BUXA.Carousel.YourTurn:Borin");
-    expect(run([t({ current: true })], { isGM: true }).plate).toBe("Aria");
+    // Owner 2026-11-13: the card already shows the name; by default only "Your turn" gets the line.
+    expect(run([t({ current: true })], { isGM: true }).plate).toBeNull();
+    expect(run([t({ current: true })], { isGM: true, settings: { plate: "always" } }).plate).toBe("Aria");
+    expect(run([t({ current: true, mine: true })], { settings: { plate: "never" } }).plate).toBeNull();
   });
   it("players see enemies' bars without numbers and never their initiative", () => {
     const enemy = t({ id: "e", enemy: true, initiative: 17 });

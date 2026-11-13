@@ -68,7 +68,7 @@ export function createCarousel({ env, progression, effects, registry, events = n
     });
     return buildCarouselView({
       isGM: env.game.user.isGM, combat: { started: combat.started, round: combat.round }, turns,
-      settings: { beforeStart: set("carouselBeforeStart") !== false, enemies: set("carouselEnemies") ?? "bars", effects: set("carouselEffects") !== false, defeated: set("carouselDefeated") ?? "fade" }
+      settings: { beforeStart: set("carouselBeforeStart") !== false, enemies: set("carouselEnemies") ?? "bars", effects: set("carouselEffects") !== false, plate: set("carouselPlate") ?? "mine", defeated: set("carouselDefeated") ?? "fade" }
     }, { format: F });
   }
 
