@@ -9,6 +9,7 @@ import { INVENTORY_CONFIG_VERSION, defaultInventoryConfig, normalizeInventoryCon
 import { EQUIPMENT_LAYOUT_VERSION, defaultEquipmentLayout, normalizeEquipmentLayout } from "../core/equipment/layout.mjs";
 import { IMAGE_LIBRARY_VERSION, PREFS_VERSION, defaultImageLibrary, normalizeImageLibrary, defaultPrefs, normalizePrefs } from "../core/media/library.mjs";
 import { PROGRESSION_CONFIG_VERSION, defaultProgressionConfig, normalizeProgressionConfig } from "../core/progression/config.mjs";
+import { emptyLayout, readLayout } from "../core/sidebar/layout.mjs";
 
 export const JOURNAL_LIMIT = 50;
 
@@ -224,6 +225,9 @@ export const SETTING_DEFINITIONS = {
     }
   },
   // Bag windows (M6, board 26): which bags are popped out of a sheet, and where each bag window sits. Per user.
+  // M11b board 41 (directories R24, R25): sidebar button order and hidden buttons, per user and for everyone.
+  sidebarLayout: { scope: "user", config: false, type: Object, versions: [1], default: () => emptyLayout(), normalize: (v) => readLayout(v) },
+  sidebarLayoutWorld: { scope: "world", config: false, type: Object, versions: [1], default: () => emptyLayout(), normalize: (v) => readLayout(v) },
   bagWindows: {
     scope: "user",
     config: false,

@@ -36,6 +36,7 @@ zero-width boxes). This check exists so those never reach the owner again.
 - Combat pane (sidebar, running and preparing, placing bar): `node tools/preview-combat-pane.mjs`
 - Combat carousel (board 38 A, GM and player views): `node tools/preview-carousel.mjs`
 - Document and batch editor (board 40 A): `node tools/preview-doc-editor.mjs`
+- Sidebar buttons editor (board 41 A): `node tools/preview-sidebar-buttons.mjs`
 - Item display defaults window: `node tools/preview-item-display.mjs`
 - Item tooltip and right-click menu: `node tools/preview-tooltip.mjs` (timing, placement, content)
 - Image Library: `node tools/preview-image-library.mjs` (pick, search, empty, upload, folder mode)

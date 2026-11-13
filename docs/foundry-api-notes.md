@@ -316,3 +316,7 @@ Status: VERIFIED (client/common source).
 ## Actor drag ghost (M11b, verified in V14 source)
 - `client/canvas/layers/tokens.mjs` `_onDropActorData`: `actor.getTokenDocument({...}, {parent: canvas.scene})`, then `CONFIG.Token.objectClass._getDropActorPosition(token, {x, y, elevation}, {snap: !event.shiftKey})` (token centre on the drop point, then snapped). Buxa's ghost uses the same call, so the footprint is where the token lands.
 - `common/grid/base.mjs` `measurePath(waypoints)` → `{ distance }`; `grid.units` (e.g. "ft").
+
+## Sidebar tab buttons (M11b board 41, verified in V14 source)
+- `templates/sidebar/tabs.hbs`: `nav#sidebar-tabs > menu.flexcol > li > button[data-action="tab"][data-tab][data-group="primary"]`; the last `li` holds `button.collapse` (`data-action="toggleState"`).
+- `client/applications/sidebar/sidebar.mjs` `_onClickTab` (ApplicationV2 action on the sidebar element) switches tabs; `changeTab(tab, group)`. Buxa orders buttons with CSS `order` on the `li` (the menu is a flex column) and hides with a class, never moving Foundry's elements; edit mode stops clicks in the capture phase.

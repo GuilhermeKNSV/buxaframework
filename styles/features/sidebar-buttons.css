@@ -1,0 +1,30 @@
+/* Sidebar buttons — approved design: design/m5/project/SidebarButtons.dc.html (board 41, option A). */
+@layer bxf.features {
+  #sidebar-tabs li.bxf-sb-hidden { display: none; }
+  body.bxf-sbedit #sidebar-tabs li { position: relative; transition: opacity 0.2s; }
+  body.bxf-sbedit #sidebar-tabs li > button[data-action="tab"] { cursor: grab; box-shadow: inset 0 0 0 1px var(--bxf-line-strong); }
+  body.bxf-sbedit #sidebar-tabs li.bxf-sb-off { opacity: 0.4; }
+  body.bxf-sbedit #sidebar-tabs li.bxf-sb-drag > button[data-action="tab"] { cursor: grabbing; translate: -4px 0; box-shadow: inset 0 0 0 2px var(--bxf-accent), 0 8px 14px -4px black; }
+  #sidebar-tabs .bxf-sb-eye {
+    position: absolute; right: -4px; top: -4px; display: flex; align-items: center; justify-content: center; width: 16px; height: 16px; min-height: 0; margin: 0; padding: 0;
+    border: none; border-radius: 50%; background: var(--bxf-surface-0); box-shadow: inset 0 0 0 1px var(--bxf-line-strong); color: var(--bxf-ink-muted); font-size: 8px; line-height: 1; cursor: pointer; transition: color 0.15s;
+  }
+  #sidebar-tabs li.bxf-sb-off .bxf-sb-eye { color: var(--bxf-invalid); }
+  #sidebar-tabs li.bxf-sb-locked .bxf-sb-eye { cursor: not-allowed; opacity: 0.5; }
+  #sidebar-tabs .bxf-sb-eye:focus-visible { outline: 2px solid var(--bxf-focus); }
+  #sidebar-tabs li.bxf-sb-pen > button[aria-pressed="true"] { color: var(--bxf-accent); }
+
+  .bxf.bxf-sb-dock {
+    position: fixed; z-index: 80; display: flex; flex-direction: column; gap: 6px; width: 200px; padding: 10px; border-radius: 8px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--bxf-surface-2) 96%, transparent), color-mix(in srgb, var(--bxf-surface-0) 98%, transparent));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bxf-accent) 35%, transparent), 0 14px 24px -10px black; font-family: var(--bxf-font-sans);
+    animation: bxf-sb-in 0.2s cubic-bezier(.16, 1, .3, 1);
+  }
+  .bxf.bxf-sb-dock b { color: var(--bxf-accent); font: 700 11px var(--bxf-font-display); letter-spacing: 0.14em; text-transform: uppercase; }
+  .bxf.bxf-sb-dock small { color: var(--bxf-ink-muted); font: 500 11px var(--bxf-font-sans); }
+  .bxf.bxf-sb-dock button { width: 100%; height: 30px; min-height: 0; margin: 0; padding: 0 10px; border: 1px solid var(--bxf-line-strong); border-radius: 4px; background: none; box-shadow: none; color: var(--bxf-text-body); font: 600 12px var(--bxf-font-sans); line-height: 1; cursor: pointer; transition: border-color 0.15s, color 0.15s; }
+  .bxf.bxf-sb-dock button:hover { border-color: var(--bxf-accent); color: var(--bxf-text-strong); }
+  .bxf.bxf-sb-dock button.is-primary { border-color: var(--bxf-accent); background: var(--bxf-accent); color: var(--bxf-accent-ink); }
+  @keyframes bxf-sb-in { from { opacity: 0; translate: 6px 0; } }
+  @media (prefers-reduced-motion: reduce) { .bxf.bxf-sb-dock { animation: none; } }
+}

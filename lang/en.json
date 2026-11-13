@@ -2498,6 +2498,20 @@
         "gm": "Only the GM can edit documents here.",
         "bad": "Check: {fields}."
       }
+    },
+    "Sb": {
+      "Title": "Sidebar buttons",
+      "Edit": "Edit sidebar buttons",
+      "Hint": "Drag to reorder (or ↑ ↓ on a focused button). Click the eye to hide a button.",
+      "Hide": "Show or hide",
+      "SaveMe": "Save for me",
+      "SaveAll": "Save for everyone",
+      "Reset": "Reset to default",
+      "Cancel": "Cancel",
+      "DidMe": "Your sidebar is saved.",
+      "DidAll": "Saved for everyone.",
+      "DidReset": "Back to the default sidebar.",
+      "Locked": "The GM hid this button for everyone."
     }
   }
 }
