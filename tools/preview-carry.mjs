@@ -40,7 +40,7 @@ window.carryClass = () => document.querySelector(".bxf-loot-carry")?.className ?
 window.target = () => carry.target()?.prefer ?? null;
 `});
 let failures = 0;
-const grid = await page.locator("[data-bxf-grid]").boundingBox();
+const grid = await page.locator(".bxf-inv__grid:not(.bxf-bag__grid)").first().boundingBox();
 // Free area (lower right): green, inventory tile.
 await page.evaluate(({ x, y }) => window.at(x, y), { x: grid.x + 48 * 7.5, y: grid.y + 48 * 3.5 });
 let s = await page.evaluate(() => ({ foot: window.footState(), cls: window.carryClass(), target: window.target() }));

@@ -156,9 +156,48 @@ function createNotices() {
     return undefined;
   }
 
+  /**
+   * Corner toast (owner 2026-11-09: equip feedback in a corner of the screen, not on the sheet): bottom-left of the
+   * game view, right of the scene controls and above the players list; picture + text with the item's name in its
+   * rarity colour. Newest at the bottom.
+   * o: { text, name?, color?, img?, warn? } — `text` holds "{name}" where the coloured name goes; `warn` marks a
+   * notice about something that did not happen (plain strong text, warning edge).
+   */
+  let corner = null;
+  function toast({ text, name = "", color = "", img = "", warn = false, framed = false }) {
+    if (!env) return fallback("info", text.replace("{name}", name));
+    const d = doc();
+    if (!corner?.isConnected) {
+      corner = d.createElement("div");
+      corner.className = "bxf bxf-toasts";
+      corner.setAttribute("role", "status");
+      d.body.append(corner);
+    }
+    const controls = (d.getElementById("scene-controls") ?? d.getElementById("controls"))?.getBoundingClientRect();
+    const players = d.getElementById("players")?.getBoundingClientRect();
+    corner.style.left = `${controls?.width ? controls.right + 16 : 16}px`;
+    corner.style.bottom = `${players?.height ? Math.max(16, env.innerHeight - players.top + 12) : 96}px`;
+    const el = d.createElement("div");
+    el.className = `bxf-toast${warn ? " is-warn" : ""}${framed ? " is-framed" : ""}`;
+    if (warn) el.setAttribute("role", "alert");
+    if (color) el.style.setProperty("--c", color);
+    if (img) { const i = d.createElement("img"); i.src = img; i.alt = ""; el.append(i); }
+    const t = d.createElement("span");
+    const [before, after = ""] = text.split("{name}");
+    t.append(before);
+    if (name) { const b = d.createElement("b"); b.textContent = name; t.append(b); }
+    t.append(after);
+    el.append(t);
+    corner.append(el);
+    while (corner.children.length > 4) corner.firstElementChild.remove();
+    if (!reduced()) el.animate([{ opacity: 0, transform: "translateX(-24px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.9,.25,1)" });
+    env.setTimeout(() => { el.classList.add("is-out"); env.setTimeout(() => el.remove(), 260); }, ms());
+  }
+
   return {
     install,
     undo,
+    toast,
     info: (text) => chip("info", text),
     warn: (text) => chip("warn", text),
     error,

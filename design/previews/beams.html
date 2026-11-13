@@ -133,6 +133,8 @@ function createLootBeams({ env, reduced }) {
     pool.tint = color;
     pool.alpha = 0.85 * k;
     pool.blendMode = ADD();
+    // The pillar rises from the pool on the ground, behind the item's picture (owner 2026-11-12); the item sprite is
+    // drawn above the beam (loot-canvas adds the beam first), so a transparent PNG shows the beam only around it.
     beam.addChild(pool, halo, glow, core);
     beam.position.set(size / 2, size * 0.86);
     const entry = { beam, glow, core, pool, k, w: pool.width, ph: pool.height, seed: Math.random() * 10 };
