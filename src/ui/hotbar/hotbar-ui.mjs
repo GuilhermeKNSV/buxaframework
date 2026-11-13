@@ -321,11 +321,20 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
   }
 
   /** A sheet item dropped on the bar (inventory drag "outside" target). */
-  function dropFromSheet(sheet, drop) {
-    const slot = drop.target?.closest?.("[data-hb-slot]");
-    if (!slot) return false;
-    return bind(sheet.actor, drop.id, slot.dataset.hbSlot).then((r) => r.ok);
+  /** While an inventory item is carried over the bar, the slot under it lights up (a drop target you can see). */
+  function hover(el) {
+    root?.querySelectorAll(".is-target").forEach((x) => x.classList.remove("is-target"));
+    el?.closest?.("[data-hb-slot]")?.classList.add("is-target");
   }
 
-  return { render: refresh, useNumber, menuEntry, onMenu, dropFromSheet, actor, cancelSelect: () => { if (selecting) { selecting = false; refresh(); } } };
+  /** A sheet item dropped on the bar; every outcome is reported (a silent drop is a bug). */
+  async function dropFromSheet(sheet, drop) {
+    const slot = drop.target?.closest?.("[data-hb-slot]");
+    if (!slot) { notices.warn(L("BUXA.Hotbar.Why.no-slot")); return false; }
+    const r = await bind(sheet.actor, drop.id, slot.dataset.hbSlot);
+    if (r.ok) notices.info(L("BUXA.Hotbar.Added"));
+    return r.ok;
+  }
+
+  return { render: refresh, useNumber, menuEntry, onMenu, dropFromSheet, hover, actor, cancelSelect: () => { if (selecting) { selecting = false; refresh(); } } };
 }

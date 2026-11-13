@@ -2025,7 +2025,8 @@
         "last-tab": "The last tab stays.",
         "empty": "That slot is empty.",
         "no-tab": "That tab is gone.",
-        "bad-color": "Pick a colour."
+        "bad-color": "Pick a colour.",
+        "no-slot": "Drop it on a slot of the hotbar."
       },
       "Unlock": "Unlock the shortcuts",
       "Locked": "Hotbar locked: shortcuts can't be moved or removed.",

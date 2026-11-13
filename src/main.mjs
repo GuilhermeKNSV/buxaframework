@@ -412,7 +412,8 @@ Hooks.once("init", () => {
       hotbar: {
         menuEntry: (a, id) => hotbarRef?.menuEntry(a, id) ?? null,
         onMenu: (key, a, id) => hotbarRef?.onMenu(key, a, id),
-        dropFromSheet: (sheet, drop) => hotbarRef?.dropFromSheet(sheet, drop) ?? false
+        dropFromSheet: (sheet, drop) => hotbarRef?.dropFromSheet(sheet, drop) ?? false,
+        hover: (el) => hotbarRef?.hover(el)
       },
       scene: (sheet, drop) => lootCanvas.dropFromSheet(sheet, drop),
       quickDrop: (sheet, drop) => lootCanvas.quickDrop(sheet, drop),

@@ -227,7 +227,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
         // Onto a bag lying on the scene, open in its window (board 26): stored in it through the GM.
         if (drop.target?.closest?.(".bxf-bag-win.is-ground") && outside.groundBag) return outside.groundBag(sheet, drop);
         // Onto the Buxa hotbar (M8): a shortcut to this item in that slot.
-        if (drop.target?.closest?.(".bxf-hotbar") && outside.hotbar) return outside.hotbar.dropFromSheet(sheet, drop);
+        if (drop.target?.closest?.(".bxf-hotbar") && outside.hotbar) { outside.hotbar.hover?.(null); return outside.hotbar.dropFromSheet(sheet, drop); }
         const board = env.document.getElementById("board");
         const where = drop.target?.closest?.("#items, .directory.items-sidebar, [data-tab='items']") ? "directory"
           : drop.target?.closest?.(".bxf-player-sheet") ? "sheet"
@@ -235,8 +235,8 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
         if (!where || !outside[where]) return false;
         return outside[where](sheet, drop);
       },
-      onOutside: (drag) => outside.rangeShow?.(sheet, drag),
-      onOutsideEnd: () => outside.rangeHide?.(),
+      onOutside: (drag) => { outside.rangeShow?.(sheet, drag); outside.hotbar?.hover?.(drag.target); },
+      onOutsideEnd: () => { outside.rangeHide?.(); outside.hotbar?.hover?.(null); },
       onOpen: (id) => sheet.actor.items.get(id)?.sheet?.render({ force: true }),
       onMenu: (id, el) => menu(sheet, id, el)
     });
