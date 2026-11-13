@@ -45,6 +45,7 @@ import { createProgressionSettingsClass } from "./ui/apps/progression-settings.m
 import { createItemDisplaySettingsClass } from "./ui/apps/item-display-settings.mjs";
 import { createBuxaSettingsClass } from "./ui/apps/buxa-settings.mjs";
 import { createNewDocumentClass } from "./ui/apps/new-document.mjs";
+import { createDocEditorClass } from "./ui/apps/doc-editor.mjs";
 import { SETTING_DEFINITIONS } from "./data/settings.mjs";
 import { createImageLibraryClass } from "./ui/apps/image-library.mjs";
 import { createEquipment } from "./services/equipment.mjs";
@@ -67,8 +68,7 @@ import { createDnd5eProgression } from "./integrations/dnd5e-progression.mjs";
 
 let runtime, sceneFx, tokenBars, dnd5eLink;
 let progressionRef, equipmentRef, floatingRef, bagAccessRef, bagWindowsRef, hotbarRef, lootRef;
-let openEquipmentLayout = null;
-let inventoryRef, itemUseRef, equipArtEditorRef, effectRuntime, effectsRef, effectWindowsRef;
+let openEquipmentLayout = null, inventoryRef, itemUseRef, equipArtEditorRef, effectRuntime, effectsRef, effectWindowsRef;
 let openEffectsList = () => effectWindowsRef?.openList();
 let lootCanvas;
 
@@ -359,9 +359,10 @@ Hooks.once("init", () => {
       env: globalThis, effects, openConfig: (item) => ItemConfig.open(item), openEffectEditor: (item) => effectWindows.openEditor(item),
       resourceLabel: (id) => (runtime.registry.get("progression").resources ?? []).find((r) => r.id === id)?.label ?? id, healthResource: () => "hp"
     });
-    CONFIG.ui.items = createItemDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, effects, openEffectEditor: (item) => effectWindows.openEditor(item), openNew: (o) => NewDocument.open(o) });
+    const DocEditor = createDocEditorClass(foundry.applications, BuxaAppMixin, { env: globalThis, gateway: runtime.gateway }); // Board 40 (GM)
+    CONFIG.ui.items = createItemDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, effects, openEffectEditor: (item) => effectWindows.openEditor(item), openNew: (o) => NewDocument.open(o), edit: (docs) => DocEditor.open(docs) });
     // Board 22: Actors and Scenes get the same directory.
-    CONFIG.ui.actors = createActorDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, openNew: (o) => NewDocument.open({ ...o, mode: "actor" }), npcPreset: () => (runtime.registry.get("newNpcMode") === "visual" ? "npcVisual" : "npcQuick") });
+    CONFIG.ui.actors = createActorDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, openNew: (o) => NewDocument.open({ ...o, mode: "actor" }), npcPreset: () => (runtime.registry.get("newNpcMode") === "visual" ? "npcVisual" : "npcQuick"), edit: (docs) => DocEditor.open(docs) });
     CONFIG.ui.scenes = createSceneDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway });
   }
   Hooks.on("renderItemDirectory", (app, element) => {

@@ -34,7 +34,7 @@ export function createDirectoryClass(applications, cfg) {
       actions: {
         bxfSegment: BuxaDirectory.#segment, bxfSort: BuxaDirectory.#sort, bxfTab: BuxaDirectory.#tab,
         bxfAddTab: BuxaDirectory.#addTab, bxfOpenFolder: BuxaDirectory.#openFolder,
-        bxfSelClear: BuxaDirectory.#selClear, bxfSelDelete: BuxaDirectory.#selDelete
+        bxfSelClear: BuxaDirectory.#selClear, bxfSelDelete: BuxaDirectory.#selDelete, bxfSelEdit: BuxaDirectory.#selEdit
       }
     };
     static PARTS = {
@@ -89,7 +89,7 @@ export function createDirectoryClass(applications, cfg) {
     async _prepareFooterContext(context, options) {
       await super._prepareFooterContext(context, options);
       const n = this.sel.size;
-      context.selection = n ? { text: F(n === 1 ? "BUXA.Dir.Sel.One" : "BUXA.Dir.Sel.Many", { n }), canDelete: this.#deletable().length > 0 } : null;
+      context.selection = n ? { text: F(n === 1 ? "BUXA.Dir.Sel.One" : "BUXA.Dir.Sel.Many", { n }), canDelete: this.#deletable().length > 0, canEdit: Boolean(cfg.edit) && env.game.user.isGM } : null;
       Object.assign(context, { tabs: context.v?.tabs ?? [], total: context.v?.total ?? "", canAddTab: env.game.user.isGM });
     }
 
@@ -347,6 +347,16 @@ export function createDirectoryClass(applications, cfg) {
     }
     static #selClear() { this.#clearSelection(); }
     static #selDelete() { this.#deleteSelected(); }
+    /** M11b (board 40): the selection opens the batch editor (GM). */
+    static #selEdit() { cfg.edit?.([...this.sel].map((id) => this.collection.get(id)).filter(Boolean)); }
+
+    /** M11b (board 40): right-click → Edit opens the same editor for one document (GM). */
+    _getEntryContextOptions() {
+      const out = super._getEntryContextOptions();
+      if (!cfg.edit) return out;
+      return [{ name: "BUXA.Doc.Edit", icon: '<i class="fa-solid fa-pen-to-square"></i>', condition: () => env.game.user.isGM,
+        callback: (li) => { const d = this.collection.get(li.dataset.entryId); if (d) cfg.edit([d]); } }, ...out];
+    }
 
     #toggle(folderId, depth) {
       this.#panels?.toggle(folderId, depth);

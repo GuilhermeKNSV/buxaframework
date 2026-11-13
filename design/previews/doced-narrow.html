@@ -1,0 +1,197 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;display:flex;flex-direction:column;gap:20px}</style></head>
+<body class="vtt game system-dnd5e theme-dark"><div id="b"><div class="application bxf bxf-doced-window themed theme-dark" style="position:relative;width:520px;height:auto;display:flex;flex-direction:column">
+<header class="window-header"><h1 class="window-title">Edit 5 actors</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
+<section class="window-content"><div class="bxf-doced is-batch">
+  <p class="bxf-doced__who">Bandit, Bandit, Bandit, Bandit Captain of the Crimson Road…</p>
+  <div class="bxf-doced__body has-preview">
+    <nav class="bxf-doced__nav" aria-label="Sections">
+      <button type="button" class="bxf-doced__sec" data-action="bxfDocSection" data-id="actor" aria-pressed="false"><span>Actor</span></button><button type="button" class="bxf-doced__sec is-on" data-action="bxfDocSection" data-id="token" aria-pressed="true"><span>Token</span><em>2</em></button><button type="button" class="bxf-doced__sec" data-action="bxfDocSection" data-id="vision" aria-pressed="false"><span>Vision</span></button><button type="button" class="bxf-doced__sec" data-action="bxfDocSection" data-id="light" aria-pressed="false"><span>Light</span><em>1</em></button>
+    </nav>
+    <div class="bxf-doced__fields">
+      <div class="bxf-doced__row">
+        <button type="button" class="bxf-doced__tick" data-action="bxfDocTick" data-id="tokenImg" aria-pressed="false" aria-label="Change Token image"><i class="fa-solid fa-check" inert></i></button>
+        <label class="bxf-doced__lbl" for="bxf-doc-tokenImg">Token image</label>
+        <span class="bxf-doced__in">
+          <input id="bxf-doc-tokenImg" class="bxf-input" type="text" data-doc-field="tokenImg" value="" placeholder="— different —"><button type="button" class="bxf-doced__pick" data-action="bxfDocPic" data-id="tokenImg" aria-label="Browse"><i class="fa-solid fa-folder-open" inert></i></button>
+          
+          
+          
+          
+        </span>
+      </div>
+      <div class="bxf-doced__row is-checked">
+        <button type="button" class="bxf-doced__tick is-on" data-action="bxfDocTick" data-id="size" aria-pressed="true" aria-label="Change Size (squares)"><i class="fa-solid fa-check" inert></i></button>
+        <label class="bxf-doced__lbl" for="bxf-doc-size">Size (squares)</label>
+        <span class="bxf-doced__in">
+          
+          
+          <input id="bxf-doc-size" class="bxf-input" type="number" data-doc-field="size" value="1" step="0.25" placeholder="">
+          
+          
+        </span>
+      </div>
+      <div class="bxf-doced__row">
+        <button type="button" class="bxf-doced__tick" data-action="bxfDocTick" data-id="scale" aria-pressed="false" aria-label="Change Scale"><i class="fa-solid fa-check" inert></i></button>
+        <label class="bxf-doced__lbl" for="bxf-doc-scale">Scale</label>
+        <span class="bxf-doced__in">
+          
+          
+          <input id="bxf-doc-scale" class="bxf-input" type="number" data-doc-field="scale" value="" step="0.05" placeholder="— different —">
+          
+          
+        </span>
+      </div>
+      <div class="bxf-doced__row is-checked">
+        <button type="button" class="bxf-doced__tick is-on" data-action="bxfDocTick" data-id="disposition" aria-pressed="true" aria-label="Change Disposition"><i class="fa-solid fa-check" inert></i></button>
+        <label class="bxf-doced__lbl" for="bxf-doc-disposition">Disposition</label>
+        <span class="bxf-doced__in">
+          
+          
+          
+          
+          
+            <span class="bxf-doced__seg"><button type="button" class="" data-action="bxfDocChoice" data-id="disposition" data-value="-2" aria-pressed="false">Secret</button><button type="button" class="is-on" data-action="bxfDocChoice" data-id="disposition" data-value="-1" aria-pressed="true">Hostile</button><button type="button" class="" data-action="bxfDocChoice" data-id="disposition" data-value="0" aria-pressed="false">Neutral</button><button type="button" class="" data-action="bxfDocChoice" data-id="disposition" data-value="1" aria-pressed="false">Friendly</button></span>
+        </span>
+      </div>
+      <div class="bxf-doced__row">
+        <button type="button" class="bxf-doced__tick" data-action="bxfDocTick" data-id="displayName" aria-pressed="false" aria-label="Change Show name"><i class="fa-solid fa-check" inert></i></button>
+        <label class="bxf-doced__lbl" for="bxf-doc-displayName">Show name</label>
+        <span class="bxf-doced__in">
+          
+          
+          
+          
+          
+            <select id="bxf-doc-displayName" class="bxf-select" data-doc-field="displayName"><option value="0" >Never</option><option value="10" >When controlled</option><option value="20" selected>Hover by owner</option><option value="30" >Hover by anyone</option><option value="40" >Owner always</option><option value="50" >Everyone always</option></select>
+            
+        </span>
+      </div>
+      <div class="bxf-doced__row">
+        <button type="button" class="bxf-doced__tick" data-action="bxfDocTick" data-id="displayBars" aria-pressed="false" aria-label="Change Show bars"><i class="fa-solid fa-check" inert></i></button>
+        <label class="bxf-doced__lbl" for="bxf-doc-displayBars">Show bars</label>
+        <span class="bxf-doced__in">
+          
+          
+          
+          
+          
+            <select id="bxf-doc-displayBars" class="bxf-select" data-doc-field="displayBars"><option value="0" >Never</option><option value="10" >When controlled</option><option value="20" >Hover by owner</option><option value="30" >Hover by anyone</option><option value="40" selected>Owner always</option><option value="50" >Everyone always</option></select>
+            
+        </span>
+      </div>
+      <div class="bxf-doced__row">
+        <button type="button" class="bxf-doced__tick" data-action="bxfDocTick" data-id="lockRotation" aria-pressed="false" aria-label="Change Lock rotation"><i class="fa-solid fa-check" inert></i></button>
+        <label class="bxf-doced__lbl" for="bxf-doc-lockRotation">Lock rotation</label>
+        <span class="bxf-doced__in">
+          
+          
+          
+          
+          <label class="bxf-doced__switch"><input id="bxf-doc-lockRotation" type="checkbox" data-doc-field="lockRotation" ><i aria-hidden="true"></i><small></small></label>
+        </span>
+      </div>
+      <p class="bxf-doced__hint">Only ticked fields are written. Changing a field ticks it; untick to leave it alone.</p>
+    </div>
+    <div class="bxf-doced__pv" aria-hidden="true">
+      <span class="bxf-doced__ring is-dim" style="--r: 82px"></span>
+      <span class="bxf-doced__ring is-bright" style="--r: 41px"></span>
+      <span class="bxf-doced__ring is-sight" style="--r: 68px"></span>
+      <img class="bxf-doced__tok" src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="" style="--s: 34px">
+      <small>Token, vision (blue), bright and dim light (gold)</small>
+    </div>
+  </div>
+  <footer class="bxf-doced__foot">
+    <span>3 field(s) will change on 5</span>
+    <button type="button" class="bxf-btn bxf-btn--quiet" data-action="close">Cancel</button>
+    <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfDocApply">Apply to 5</button>
+  </footer>
+</div>
+</section></div></div><div id="s"><div class="application bxf bxf-doced-window themed theme-dark" style="position:relative;width:520px;height:auto;display:flex;flex-direction:column">
+<header class="window-header"><h1 class="window-title">Edit Stormcaller's Gauntlet</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
+<section class="window-content"><div class="bxf-doced">
+  
+  <div class="bxf-doced__body">
+    <nav class="bxf-doced__nav" aria-label="Sections">
+      <button type="button" class="bxf-doced__sec is-on" data-action="bxfDocSection" data-id="item" aria-pressed="true"><span>Item</span><em>1</em></button>
+    </nav>
+    <div class="bxf-doced__fields">
+      <div class="bxf-doced__row">
+        <button type="button" class="bxf-doced__tick" data-action="bxfDocTick" data-id="name" aria-pressed="false" aria-label="Change Name"><i class="fa-solid fa-check" inert></i></button>
+        <label class="bxf-doced__lbl" for="bxf-doc-name">Name</label>
+        <span class="bxf-doced__in">
+          
+          <input id="bxf-doc-name" class="bxf-input" type="text" data-doc-field="name" value="Stormcaller&#x27;s Gauntlet of the Seven Sleeping Kings" maxlength="120">
+          
+          
+          
+        </span>
+      </div>
+      <div class="bxf-doced__row">
+        <button type="button" class="bxf-doced__tick" data-action="bxfDocTick" data-id="img" aria-pressed="false" aria-label="Change Picture"><i class="fa-solid fa-check" inert></i></button>
+        <label class="bxf-doced__lbl" for="bxf-doc-img">Picture</label>
+        <span class="bxf-doced__in">
+          <input id="bxf-doc-img" class="bxf-input" type="text" data-doc-field="img" value="icons/equipment/hand/gauntlet-armored-blue.webp" placeholder=""><button type="button" class="bxf-doced__pick" data-action="bxfDocPic" data-id="img" aria-label="Browse"><i class="fa-solid fa-folder-open" inert></i></button>
+          
+          
+          
+          
+        </span>
+      </div>
+      <div class="bxf-doced__row is-checked">
+        <button type="button" class="bxf-doced__tick is-on" data-action="bxfDocTick" data-id="rarity" aria-pressed="true" aria-label="Change Rarity"><i class="fa-solid fa-check" inert></i></button>
+        <label class="bxf-doced__lbl" for="bxf-doc-rarity">Rarity</label>
+        <span class="bxf-doced__in">
+          
+          
+          
+          
+          
+            <select id="bxf-doc-rarity" class="bxf-select" data-doc-field="rarity"><option value="junk" >Junk</option><option value="common" >Common</option><option value="uncommon" >Uncommon</option><option value="rare" >Rare</option><option value="epic" selected>Epic</option><option value="legendary" >Legendary</option><option value="mythical" >Mythical</option><option value="relic" >Relic</option><option value="masterwork" >Masterwork</option><option value="secret" >Secret</option><option value="divine" >Divine</option><option value="special" >Special</option></select>
+            
+        </span>
+      </div>
+      <div class="bxf-doced__row">
+        <button type="button" class="bxf-doced__tick" data-action="bxfDocTick" data-id="stackable" aria-pressed="false" aria-label="Change Stackable"><i class="fa-solid fa-check" inert></i></button>
+        <label class="bxf-doced__lbl" for="bxf-doc-stackable">Stackable</label>
+        <span class="bxf-doced__in">
+          
+          
+          
+          
+          <label class="bxf-doced__switch"><input id="bxf-doc-stackable" type="checkbox" data-doc-field="stackable" ><i aria-hidden="true"></i><small></small></label>
+        </span>
+      </div>
+      <div class="bxf-doced__row">
+        <button type="button" class="bxf-doced__tick" data-action="bxfDocTick" data-id="stackMax" aria-pressed="false" aria-label="Change Max per stack"><i class="fa-solid fa-check" inert></i></button>
+        <label class="bxf-doced__lbl" for="bxf-doc-stackMax">Max per stack</label>
+        <span class="bxf-doced__in">
+          
+          
+          <input id="bxf-doc-stackMax" class="bxf-input" type="number" data-doc-field="stackMax" value="99" step="1" placeholder="">
+          
+          
+        </span>
+      </div>
+      <div class="bxf-doced__row">
+        <button type="button" class="bxf-doced__tick" data-action="bxfDocTick" data-id="canEquip" aria-pressed="false" aria-label="Change Can be equipped"><i class="fa-solid fa-check" inert></i></button>
+        <label class="bxf-doced__lbl" for="bxf-doc-canEquip">Can be equipped</label>
+        <span class="bxf-doced__in">
+          
+          
+          
+          
+          <label class="bxf-doced__switch"><input id="bxf-doc-canEquip" type="checkbox" data-doc-field="canEquip" checked><i aria-hidden="true"></i><small></small></label>
+        </span>
+      </div>
+      
+    </div>
+  </div>
+  <footer class="bxf-doced__foot">
+    <span>1 field(s) will change on 1</span>
+    <button type="button" class="bxf-btn bxf-btn--quiet" data-action="close">Cancel</button>
+    <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfDocApply">Apply</button>
+  </footer>
+</div>
+</section></div></div></body></html>

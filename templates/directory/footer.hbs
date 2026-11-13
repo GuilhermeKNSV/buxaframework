@@ -6,6 +6,7 @@
   {{#if selection}}
   <div class="bxf-dir__selbar">
     <span>{{selection.text}}</span>
+    {{#if selection.canEdit}}<button type="button" class="bxf-dir__plink is-strong" data-action="bxfSelEdit">{{localize "BUXA.Doc.Edit"}}</button>{{/if}}
     <button type="button" class="bxf-dir__plink" data-action="bxfSelClear">{{localize "BUXA.Dir.Sel.Clear"}}</button>
     {{#if selection.canDelete}}<button type="button" class="bxf-dir__ibtn is-danger" data-action="bxfSelDelete" aria-label="{{localize "BUXA.Dir.Sel.DeleteTitle"}}"><i class="fa-solid fa-trash" inert></i></button>{{/if}}
   </div>

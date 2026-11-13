@@ -26,13 +26,13 @@ export function sceneCard(s, o) {
   return { wide: true, thumb: s.thumb || "", bg: s.bg || "var(--bxf-surface-2)", tags, sub: size, color: "var(--bxf-line-strong)", nameColor: "var(--bxf-text-strong)" };
 }
 
-export function createActorDirectoryClass(applications, { env, gateway, openNew = null, npcPreset = () => "npcQuick" }) {
+export function createActorDirectoryClass(applications, { env, gateway, openNew = null, npcPreset = () => "npcQuick", edit = null }) {
   const ownerColor = (actor) => {
     const owners = (env.game.users?.contents ?? []).filter((u) => !u.isGM && actor.testUserPermission?.(u, "OWNER"));
     return owners.length === 1 ? owners[0].color?.css ?? null : null;
   };
   return createDirectoryClass(applications, {
-    env, gateway, type: "Actor", key: "actors",
+    env, gateway, type: "Actor", key: "actors", edit,
     Base: (apps) => apps.sidebar.tabs.ActorDirectory,
     segments: [{ id: "characters", test: (d) => !d.npc }, { id: "npcs", test: (d) => d.npc }],
     sorts: ["manual", "name"],

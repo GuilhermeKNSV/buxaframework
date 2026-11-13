@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Document editor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.wrap{box-sizing:border-box;padding:36px 40px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:16px}
+.tag{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:10px;padding:0 4px}
+.note{font-size:13px;color:#aab2c3;line-height:1.45}
+.note b{color:#e6e9f0}
+.win{background:#0d1220;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;color:#e6e9f0;position:relative}
+.bar{height:30px;flex:none;display:flex;align-items:center;padding:0 10px 0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tabs{display:flex;border-bottom:1px solid #1f2840;padding:0 18px}
+.tab{height:34px;padding:0 14px;display:flex;align-items:center;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8;position:relative}
+.tab.on{color:#f2f4f8}.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#d9b25a}
+.cap{font:600 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}
+.tool{height:28px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid #2a3450;background:#141b2d;font:600 12px Barlow,sans-serif;color:#c3cad8;white-space:nowrap}
+.tool.pri{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.tool.quiet{background:none;border-color:transparent;color:#9aa3b5}
+.grid{position:relative;background-color:#07090f;background-image:linear-gradient(#1a2236 1px,transparent 1px),linear-gradient(90deg,#1a2236 1px,transparent 1px);border:1px solid #2a3450;box-sizing:content-box}
+.it{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),color-mix(in srgb,var(--c) 6%,transparent) 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.it svg,.slot svg{width:56%;height:56%;fill:none;stroke:var(--c);stroke-width:1.6}
+.slot{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--s,#344052) 40%,#07090f);border:1px solid color-mix(in srgb,var(--s,#344052) 90%,#fff 10%)}
+.slot .sil{width:52%;height:52%;fill:none;stroke:#46526f;stroke-width:1.4;opacity:.8}
+.slot.has{--c:#9098a6;border-color:var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,#07090f),color-mix(in srgb,var(--c) 6%,#07090f) 70%)}
+.slot .lb{position:absolute;left:3px;top:2px;font:600 9px Barlow,sans-serif;letter-spacing:.08em;color:#7b8396}
+.slot.has .lb{display:none}
+.lo{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);display:flex;gap:2px}
+.lo span{width:18px;height:16px;display:flex;align-items:center;justify-content:center;font:700 10px 'Barlow Condensed',sans-serif;background:#0b0f1a;border:1px solid #2a3450;color:#8b95a8;position:relative}
+.lo span.on{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.lo span.full::after{content:"";position:absolute;right:1px;top:1px;width:4px;height:4px;border-radius:50%;background:#6fd683}
+.locked{border-style:dashed;border-color:#6b5a2a;background:repeating-linear-gradient(135deg,rgba(232,196,106,.06) 0 6px,transparent 6px 12px)}
+.ok{outline:2px solid #6fd683;outline-offset:1px;box-shadow:0 0 14px rgba(111,214,131,.35)}
+.bad{outline:2px solid #ff5c5c;outline-offset:1px}
+.ghost{position:absolute;box-sizing:border-box;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 8%,transparent));box-shadow:0 14px 28px rgba(0,0,0,.6),0 0 16px color-mix(in srgb,var(--c) 45%,transparent);transform:rotate(-3deg);display:flex;align-items:center;justify-content:center}
+.ghost svg{width:60%;height:60%;fill:none;stroke:var(--c);stroke-width:1.6}
+.lbl{position:absolute;font:600 11px Barlow,sans-serif;letter-spacing:.04em;color:#e6e9f0;background:#2b2f37;border:1px solid #46526f;padding:3px 7px;white-space:nowrap;z-index:5}
+.card{background:#10151f;border:1px solid #1f2840}
+.pop{position:absolute;z-index:6;min-width:230px;background:#10151f;border:1px solid #46526f;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.pop div{padding:8px 12px;border-top:1px solid #1a2236;font:600 13px Barlow,sans-serif}
+.pop div:first-child{border-top:none}
+.pop div span{display:block;font:500 11.5px Barlow,sans-serif;color:#8b95a8;margin-top:2px}
+.pop div.dis{color:#6b7488}
+.pop div.danger{color:#ff7a7a}
+.seg{display:inline-flex;border:1px solid #2a3450;background:#07090f;height:26px;flex:none}
+.seg span{display:flex;align-items:center;padding:0 9px;font:500 12px Barlow;color:#9aa3b5;border-left:1px solid #2a3450;white-space:nowrap}
+.seg span:first-child{border-left:none}
+.seg .on{background:#d9b25a;color:#1a1406;font-weight:600}
+.inp{height:28px;box-sizing:border-box;padding:0 9px;display:flex;align-items:center;background:#07090f;border:1px solid #2a3450;font:500 13px Barlow;color:#e6e9f0}
+.toggle{width:34px;height:18px;flex:none;position:relative;background:#1c2540;border:1px solid #2a3450;box-sizing:border-box;display:inline-block}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;background:#6b7488}
+.toggle.on{background:rgba(217,178,90,.25);border-color:#d9b25a}.toggle.on::after{left:18px;background:#d9b25a}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#10151f;border:1px solid #2a3450;border-left:3px solid var(--k,#d9b25a);box-shadow:0 10px 24px rgba(0,0,0,.5);font:500 13px Barlow;max-width:420px}
+.opt{display:flex;flex-direction:column;gap:8px}
+.pick{font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#d9b25a}
+.mini{position:relative;background:#0d1220;border:1px solid #2a3450}
+.mini i{position:absolute;display:block;box-sizing:border-box}
+</style>
+</helmet>
+<div class="wrap" style="width:1240px;height:620px">
+<style>
+.panel{position:relative;border:1px solid #6b5a2a;box-shadow:inset 0 0 0 1px #07090f,inset 0 0 60px rgba(0,0,0,.85),0 0 0 1px #07090f;background:radial-gradient(ellipse at 50% 40%,#2a2f3a 0%,#161a22 45%,#0a0c12 100%)}
+.panel::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.015) 0 2px,transparent 2px 6px);pointer-events:none}
+.ps{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(5,7,12,.82),rgba(12,15,22,.9));border:1px solid #3a3f4c;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 0 18px rgba(0,0,0,.8)}
+.ps .sil{width:50%;height:50%;fill:none;stroke:#4a5060;stroke-width:1.3}
+.ps.has{border-color:color-mix(in srgb,var(--c) 70%,#3a3f4c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 0 22px color-mix(in srgb,var(--c) 22%,transparent)}
+.ps.has svg{width:62%;height:62%;fill:none;stroke:var(--c);stroke-width:1.5;filter:drop-shadow(0 2px 3px #000)}
+.ps .q{position:absolute;left:3px;top:1px;font:700 13px 'Barlow Condensed',sans-serif;color:#f2f4f8;text-shadow:0 1px 2px #000}
+.set{position:absolute;display:flex;gap:2px;font:700 12px 'Barlow Condensed',serif;letter-spacing:.08em}
+.set span{padding:1px 6px;color:#8b7f63;border-bottom:1px solid transparent}
+.set span.on{color:#f0d79a;border-bottom-color:#d9b25a;text-shadow:0 0 6px rgba(217,178,90,.6)}
+.ptitle{position:absolute;left:50%;top:-14px;transform:translateX(-50%);padding:3px 26px;background:linear-gradient(180deg,#3a3122,#1b1710);border:1px solid #8a7342;font:700 15px 'Barlow Condensed',serif;letter-spacing:.14em;color:#f0d79a;text-transform:uppercase;z-index:2}
+</style><style>
+.dew{width:100%;box-sizing:border-box;border-radius:8px;background:linear-gradient(180deg,#151b28f5,#0a0d15f8);box-shadow:inset 0 0 0 1px #ffffff10,0 18px 34px -10px #000e;font-family:Barlow;overflow:hidden}
+.dew .hd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #ffffff10}
+.dew .hd b{font:700 12px 'Barlow Condensed';letter-spacing:.16em;color:#d9b25a;text-transform:uppercase}
+.dew .hd .who{display:flex;gap:4px;margin-left:auto}.dew .hd .who i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px #df4e56;background:radial-gradient(circle at 50% 35%,#9a3a3a,#0b0e16 80%);margin-left:-8px}
+.dew .hd small{font:600 11px Barlow;color:#8b95a8}
+.dew .bd{display:grid;grid-template-columns:120px minmax(0,1fr) 170px;min-height:300px}
+.dew .nav{display:flex;flex-direction:column;gap:2px;padding:10px 6px;border-right:1px solid #ffffff0a;background:#00000033}
+.dew .nav span{padding:7px 10px;border-radius:4px;font:600 12px Barlow;color:#8b95a8}.dew .nav span.on{background:#141b2d;color:#f2f4f8;box-shadow:inset 3px 0 #d9b25a}
+.dew .nav span em{float:right;font-style:normal;color:#d9b25a}
+.dew .fl{display:flex;flex-direction:column;gap:8px;padding:12px 14px}
+.dew .row{display:grid;grid-template-columns:18px 110px minmax(0,1fr);gap:8px;align-items:center;font:500 12px Barlow;color:#c3cad8}
+.dew .row .cb{width:14px;height:14px;border-radius:3px;box-shadow:inset 0 0 0 1px #46526f}
+.dew .row .cb.on{background:#d9b25a;box-shadow:none}
+.dew .row .in{padding:5px 8px;border-radius:4px;border:1px solid #2a3450;background:#07090f;color:#e8ecf3;font:600 12px Barlow}
+.dew .row .in.mix{color:#6f7a90;font-style:italic}
+.dew .row .seg{display:flex;gap:4px}.dew .row .seg span{padding:4px 8px;border:1px solid #2a3450;border-radius:3px;font:600 11px Barlow;color:#8b95a8}.dew .row .seg span.on{border-color:#df4e56;color:#fff;background:#df4e5633}
+.dew .pv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-left:1px solid #ffffff0a;background:radial-gradient(circle,#1c2419,#0b0f0b)}
+.dew .pv .rings{position:relative;width:140px;height:140px}
+.dew .pv .rings i{position:absolute;border-radius:50%;left:50%;top:50%;translate:-50% -50%}
+.dew .pv .rings .dim{width:140px;height:140px;background:radial-gradient(circle,#f2ca4322,#f2ca4308 70%,transparent 71%)}
+.dew .pv .rings .br{width:80px;height:80px;background:#f2ca4318;box-shadow:inset 0 0 0 1px #f2ca4355}
+.dew .pv .rings .sight{width:120px;height:120px;box-shadow:inset 0 0 0 1px #4d98f0aa}
+.dew .pv .rings .tok{width:40px;height:40px;box-shadow:inset 0 0 0 2px #df4e56;background:radial-gradient(circle at 50% 35%,#9a3a3a,#0b0e16 80%)}
+.dew .pv small{font:500 10.5px Barlow;color:#8b95a8;text-align:center}
+.dew .ft{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid #ffffff10;font:500 11px Barlow;color:#8b95a8}
+.dew .ft b{padding:6px 12px;border:1px solid #2a3450;border-radius:4px;color:#c3cad8;font-weight:600}.dew .ft b:first-of-type{margin-left:auto}
+.dew .ft b.p{background:#d9b25a;border-color:#d9b25a;color:#141008}
+.selbar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;background:#0b0f1a;box-shadow:inset 0 0 0 1px #d9b25a66;font:600 12px Barlow;color:#e8ecf3}
+.selbar span.b{margin-left:auto;padding:3px 10px;border-radius:4px;border:1px solid #d9b25a;color:#f3dc98;font-size:11px}
+.selbar span.x{padding:3px 8px;border-radius:4px;border:1px solid #2a3450;color:#8b95a8;font-size:11px}
+</style><div class="tag"><b>40</b>M11b document and batch editor (spec directories R12–R14, R38, R39; GM only, world documents)</div>
+<div class="note">Picked overnight with the recommended answer (owner said: take the recommended ones); owner to confirm. Select cards with Ctrl-click (already built), then <b>Edit</b> on the selection bar; or right-click one card → Edit (same window, one document). Sections on the left with a count of ticked fields; a live preview on the right for actors. Items get Image, Rarity, Stackable (+ max per stack) and Can be equipped. Nothing is written until Apply, only ticked fields, and every document is checked again when applied.</div>
+<div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;align-items:start">
+ <div class="opt"><b>A · Sections + preview <span class="pick">PICKED</span></b><div class="dew"><div class="hd"><b>Edit 5 actors</b><small>Bandit ×3, Bandit Captain, Wolf</small><span class="who"><i></i><i></i><i></i></span></div><div class="bd"><div class="nav"><span>Actor</span><span class="on">Token<em>2</em></span><span>Vision</span><span>Light<em>1</em></span></div><div class="fl"><div class="row"><i class="cb"></i><span>Token image</span><span class="in mix">— different —</span></div><div class="row"><i class="cb on"></i><span>Size</span><span class="in">1 × 1 squares</span></div><div class="row"><i class="cb"></i><span>Scale</span><span class="in mix">— different —</span></div><div class="row"><i class="cb on"></i><span>Disposition</span><span class="seg"><span>Secret</span><span class="on">Hostile</span><span>Neutral</span><span>Friendly</span></span></div><div class="row"><i class="cb"></i><span>Show name</span><span class="in">Hover by owner</span></div><div class="row"><i class="cb"></i><span>Show bars</span><span class="in">Owner always</span></div><small style="color:#8b95a8;font:500 11px Barlow">Only ticked fields are written. Changing a field ticks it; untick to leave it alone. "— different —": the 5 do not agree.</small></div><div class="pv"><div class="rings"><i class="dim"></i><i class="sight"></i><i class="br"></i><i class="tok"></i></div><small>Preview of the first: token, vision (blue), bright and dim light (gold)</small></div></div><div class="ft">3 fields will change on 5 actors<b>Cancel</b><b class="p">Apply to 5</b></div></div></div>
+ <div class="opt"><b>Where it starts</b><div class="selbar">5 selected<span class="b">Edit</span><span class="x">Clear</span><span class="x">🗑</span></div><small style="display:block;margin-top:8px;color:#8b95a8;font:500 11.5px Barlow">B (not picked): one long form without sections or preview. A keeps actor, token, vision and light apart, and the preview shows what radius and size mean before applying.</small></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1240,"height":620}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

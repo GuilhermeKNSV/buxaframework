@@ -10,8 +10,9 @@ export { ensureMainFolder } from "./directory-class.mjs";
  * The Buxa Items directory (M11a; design m5/ItemsDirectory, owner pick A): Items and Effects, cards with rarity.
  * deps: { env, gateway, effects: { create(name, { folder }) }, openEffectEditor(item) }
  */
-export function createItemDirectoryClass(applications, { env, gateway, effects = null, openEffectEditor = () => {}, openNew = null }) {
+export function createItemDirectoryClass(applications, { env, gateway, effects = null, openEffectEditor = () => {}, openNew = null, edit = null }) {
   return createDirectoryClass(applications, {
+    edit,
     env, gateway, type: "Item", key: "items",
     Base: (apps) => apps.sidebar.tabs.ItemDirectory,
     segments: [{ id: "items", test: (d) => !d.effect }, { id: "effects", test: (d) => d.effect }],

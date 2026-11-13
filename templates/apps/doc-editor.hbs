@@ -1,0 +1,43 @@
+{{!-- Document and batch editor (M11b, board 40 A). --}}
+<div class="bxf-doced{{#if batch}} is-batch{{/if}}">
+  {{#if batch}}<p class="bxf-doced__who">{{names}}</p>{{/if}}
+  <div class="bxf-doced__body{{#if preview}} has-preview{{/if}}">
+    <nav class="bxf-doced__nav" aria-label="{{localize "BUXA.Doc.Sections"}}">
+      {{#each sections}}<button type="button" class="bxf-doced__sec{{#if on}} is-on{{/if}}" data-action="bxfDocSection" data-id="{{id}}" aria-pressed="{{on}}"><span>{{label}}</span>{{#if count}}<em>{{count}}</em>{{/if}}</button>{{/each}}
+    </nav>
+    <div class="bxf-doced__fields">
+      {{#each fields}}
+      <div class="bxf-doced__row{{#if checked}} is-checked{{/if}}">
+        <button type="button" class="bxf-doced__tick{{#if checked}} is-on{{/if}}" data-action="bxfDocTick" data-id="{{id}}" aria-pressed="{{checked}}" aria-label="{{localize "BUXA.Doc.Tick"}} {{label}}"><i class="fa-solid fa-check" inert></i></button>
+        <label class="bxf-doced__lbl" for="bxf-doc-{{id}}">{{label}}</label>
+        <span class="bxf-doced__in">
+          {{#if (eq kind "image")}}<input id="bxf-doc-{{id}}" class="bxf-input" type="text" data-doc-field="{{id}}" value="{{value}}" placeholder="{{#if mixed}}{{localize "BUXA.Doc.Mixed"}}{{/if}}"><button type="button" class="bxf-doced__pick" data-action="bxfDocPic" data-id="{{id}}" aria-label="{{localize "BUXA.Doc.Browse"}}"><i class="fa-solid fa-folder-open" inert></i></button>{{/if}}
+          {{#if (eq kind "text")}}<input id="bxf-doc-{{id}}" class="bxf-input" type="text" data-doc-field="{{id}}" value="{{value}}" maxlength="120">{{/if}}
+          {{#if (eq kind "number")}}<input id="bxf-doc-{{id}}" class="bxf-input" type="number" data-doc-field="{{id}}" value="{{value}}" step="{{step}}" placeholder="{{#if mixed}}{{localize "BUXA.Doc.Mixed"}}{{/if}}">{{/if}}
+          {{#if (eq kind "color")}}<input id="bxf-doc-{{id}}" class="bxf-doced__color" type="color" data-doc-field="{{id}}" value="{{#if value}}{{value}}{{else}}#ffffff{{/if}}">{{#if mixed}}<small>{{localize "BUXA.Doc.Mixed"}}</small>{{/if}}{{/if}}
+          {{#if (eq kind "bool")}}<label class="bxf-doced__switch"><input id="bxf-doc-{{id}}" type="checkbox" data-doc-field="{{id}}" {{#if on}}checked{{/if}}><i aria-hidden="true"></i><small>{{#if mixed}}{{localize "BUXA.Doc.Mixed"}}{{/if}}</small></label>{{/if}}
+          {{#if (eq kind "choice")}}
+            {{#if select}}<select id="bxf-doc-{{id}}" class="bxf-select" data-doc-field="{{id}}">{{#if mixed}}<option value="" selected>{{localize "BUXA.Doc.Mixed"}}</option>{{/if}}{{#each choices}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+            {{else}}<span class="bxf-doced__seg">{{#each choices}}<button type="button" class="{{#if on}}is-on{{/if}}" data-action="bxfDocChoice" data-id="{{../id}}" data-value="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span>{{/if}}
+          {{/if}}
+        </span>
+      </div>
+      {{/each}}
+      {{#if batch}}<p class="bxf-doced__hint">{{localize "BUXA.Doc.BatchHint"}}</p>{{/if}}
+    </div>
+    {{#if preview}}
+    <div class="bxf-doced__pv" aria-hidden="true">
+      <span class="bxf-doced__ring is-dim" style="--r: {{preview.dim}}px"></span>
+      <span class="bxf-doced__ring is-bright" style="--r: {{preview.bright}}px"></span>
+      <span class="bxf-doced__ring is-sight" style="--r: {{preview.sight}}px"></span>
+      <img class="bxf-doced__tok" src="{{preview.img}}" alt="" style="--s: {{preview.size}}px">
+      <small>{{localize "BUXA.Doc.Preview"}}</small>
+    </div>
+    {{/if}}
+  </div>
+  <footer class="bxf-doced__foot">
+    <span>{{summary}}</span>
+    <button type="button" class="bxf-btn bxf-btn--quiet" data-action="close">{{localize "BUXA.Common.Cancel"}}</button>
+    <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfDocApply">{{apply}}</button>
+  </footer>
+</div>
