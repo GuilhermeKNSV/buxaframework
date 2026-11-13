@@ -4,6 +4,7 @@
 <div class="bxf-hb{{#if locked}} is-locked{{/if}}" style="--hb-accent: {{accent}}; --hb-cols: {{cols}}">
   {{#each orbs}}{{#if @first}}{{> bxf-hb-orb}}{{/if}}{{/each}}
   <div class="bxf-hb__plate{{#if selecting}} is-selecting{{/if}}">
+    {{#if endTurn}}<button type="button" class="bxf-hb__endturn" data-hb-act="endTurn"><i class="fa-solid fa-forward-step" inert></i>{{localize "BUXA.Hotbar.EndTurn"}}</button>{{/if}}
     {{#if selecting}}<span class="bxf-hb__prompt">{{localize "BUXA.Hotbar.ClickToken"}}</span>{{/if}}
     {{#unless noActor}}
     <div class="bxf-hb__tray{{#if drawer}} is-open{{/if}}" aria-hidden="{{#if drawer}}false{{else}}true{{/if}}">

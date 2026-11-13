@@ -32,12 +32,12 @@ const items = new Map([
 const resources = [{ id: "hp", label: "Health", value: 41, max: 64, color: "#c0434a" }, { id: "mana", label: "Mana of the Deep Woods", value: 18, max: 25, color: "#3b6fd1" }];
 const attributes = [["str", "Strength", 2, 1, null], ["dex", "Dexterity", 4, 2, "rare"], ["con", "Constitution", 3, 1, null], ["int", "Intelligence", -1, 1, null], ["wis", "Wisdom", 3, 2, "epic"], ["cha", "Charisma", 2, 1, null]]
   .map(([id, label, modifier, dice, rarity]) => ({ id, label, modifier, dice, rarity }));
-const view = (o = {}) => tpl(buildHotbarView(h, o.none ? null : { uuid: A, name: "Aria Vel" }, { items, resources, attributes, isGM: true, localize, format, ...o }));
+const view = (o = {}) => tpl({ ...buildHotbarView(h, o.none ? null : { uuid: A, name: "Aria Vel" }, { items, resources, attributes, isGM: true, localize, format, ...o }), endTurn: o.endTurn === true });
 
 mkdirSync(`${root}design/previews`, { recursive: true });
 const browser = await chromium.launch();
 let failures = 0;
-for (const [label, width, opts] of [["rest", 1400, {}], ["drawer", 1400, { drawer: true }], ["select", 1400, { selecting: true }], ["none", 1400, { none: true }], ["narrow", 1000, {}]]) {
+for (const [label, width, opts] of [["rest", 1400, {}], ["drawer", 1400, { drawer: true }], ["select", 1400, { selecting: true }], ["none", 1400, { none: true }], ["narrow", 1000, {}], ["turn", 1400, { endTurn: true, drawer: true }], ["turn-narrow", 1000, { endTurn: true }]]) {
   const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;background:#30343b;height:340px}</style></head>
 <body class="${BODY_CLASSES}"><div id="bxf-hotbar" class="bxf bxf-hotbar">${view(opts)}</div></body></html>`;
   const file = `${root}design/previews/hotbar-${label}.html`;

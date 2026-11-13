@@ -77,6 +77,9 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
       attributes = st.cfg.attributes.map((def) => { const s = st.attributes[def.id]; return { id: def.id, label: def.label, modifier: s.modifier, dice: s.dice, rarity: s.tier?.rarity ?? null }; });
     }
     const view = buildHotbarView(h, a ? { uuid: keyOf(a), name: a.name } : null, { items: itemsOf(a), resources, attributes, isGM: env.game.user.isGM, selecting, drawer, localize: L, format: F });
+    // Owner 2026-11-13: "End turn" above the bar, only while it is this character's turn in a running combat.
+    const turn = env.game.combat?.started ? env.game.combat.combatant : null;
+    view.endTurn = Boolean(a && turn && turn.isOwner && (turn.actor === a || turn.actor?.id === a.id));
     const html = await env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/hotbar/hotbar.hbs`, view);
     // A newer render started while this one waited, or a drag began: this one is stale (R22).
     if (seq !== renderSeq) return;
@@ -244,6 +247,18 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
     return report(await store.act({ type: "assign", actor: keyOf(a), tab: h.active, key: slotKey, itemId }));
   }
 
+  /** Ends this character's turn (Foundry lets the owner of the current combatant do it). One click, one turn. */
+  async function endTurn(btn) {
+    const combat = env.game.combat;
+    if (!combat?.started || !combat.combatant?.isOwner || btn?.disabled) return;
+    if (btn) btn.disabled = true;
+    try { await combat.nextTurn(); } catch (error) {
+      console.error("Buxa | could not end the turn", error);
+      notices.warn(L("BUXA.Hotbar.Why.end-turn"));
+      if (btn) btn.disabled = false;
+    }
+  }
+
   function wire() {
     root.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
@@ -272,6 +287,7 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
         });
       }
       if (act === "settings") openSettings();
+      if (act === "endTurn") endTurn(e.target.closest("[data-hb-act]"));
       if (act === "off") store.act({ type: "toggle", on: false });
       if (act === "select") startSelect();
     });

@@ -533,6 +533,7 @@ Hooks.once("ready", () => {
   Hooks.on("canvasTearDown", () => closeItemMenu());
   Hooks.on("controlToken", () => { if (game.user.isGM) hotbarRef.render(); });
   Hooks.on("collapseSidebar", () => hotbarRef.render());
+  for (const hook of ["createCombat", "updateCombat", "deleteCombat", "combatStart"]) Hooks.on(hook, () => hotbarRef.render()); // End turn button
   // Owner Q3: a deleted actor's shortcuts go with it.
   Hooks.on("deleteActor", (actor) => { if (!actor.isToken && hotbarStore.view().bindings[actor.id]) hotbarStore.act({ type: "forgetActor", actor: actor.id }); });
   // An item that leaves the character (dropped, given, used up, deleted) leaves the hotbar too (owner 2026-11-12:

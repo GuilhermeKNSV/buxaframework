@@ -2125,11 +2125,13 @@
         "empty": "That slot is empty.",
         "no-tab": "That tab is gone.",
         "bad-color": "Pick a colour.",
-        "no-slot": "Drop it on a slot of the hotbar."
+        "no-slot": "Drop it on a slot of the hotbar.",
+        "end-turn": "Your turn could not be ended."
       },
       "Unlock": "Unlock the shortcuts",
       "Locked": "Hotbar locked: shortcuts can't be moved or removed.",
-      "Unlocked": "Hotbar unlocked."
+      "Unlocked": "Hotbar unlocked.",
+      "EndTurn": "End turn"
     },
     "HbSet": {
       "None": "None",
