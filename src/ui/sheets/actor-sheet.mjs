@@ -1,5 +1,6 @@
 import { openTokenBarsSettings } from "../apps/token-bars-settings.mjs";
 import { createNpcTools } from "./npc-tools.mjs";
+import { revealItem } from "./reveal-item.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
@@ -37,7 +38,9 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         bxfRollMenu: BuxaActorSheet.#rollMenu, bxfBreakdown: BuxaActorSheet.#breakdown,
         bxfToggle: BuxaActorSheet.#toggle, bxfTrack: BuxaActorSheet.#track, bxfPortrait: BuxaActorSheet.#portrait,
         bxfLink: BuxaActorSheet.#link, bxfAward: BuxaActorSheet.#award, bxfNpcSettings: function () { return npcTools?.settings(this); }, bxfTokenBars: function () { return openTokenBarsSettings(this.actor, { env, progression, gateway }); },
-        bxfInvSort: function (_e, el) { return invTab?.sort(this, el); }
+        bxfInvSort: function (_e, el) { return invTab?.sort(this, el); },
+        // M11b (R23, board 39): a breakdown's item line shows that item in the inventory.
+        bxfReveal: function (_e, el) { return revealItem(this, el.dataset.uuid, { localize: L }); }
       }
     };
     static PARTS = {
