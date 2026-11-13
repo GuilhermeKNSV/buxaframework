@@ -34,8 +34,8 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
   async function draw() {
     if (dragging) return;
     const s = state();
+    // The right-click menus are made once (each one adds a listener on the panel host that is never removed).
     menus.forEach((m) => { try { m.close?.({ animate: false }); } catch { /* its menu element is already gone */ } });
-    menus = [];
     if (!s.openFolders.length || directory.active === false) { host.replaceChildren(); return; }
     const { folders, docs } = data();
     const o = { type: directory.documentName, localize: L, format: F, canCreate: directory._canCreateEntry() };
@@ -50,8 +50,10 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
     for (const el of host.querySelectorAll("[data-entry-id]")) el.classList.toggle("is-selected", selected().has(el.dataset.entryId));
     place();
     const ContextMenu = env.foundry.applications.ux.ContextMenu.implementation;
-    menus.push(new ContextMenu(host, ".directory-item[data-entry-id]", directory._getEntryContextOptions(), { jQuery: false, fixed: true, classes: ["bxf", "bxf-ctx"] }));
-    menus.push(new ContextMenu(host, ".folder .folder-header", directory._getFolderContextOptions(), { jQuery: false, fixed: true, classes: ["bxf", "bxf-ctx"] }));
+    if (!menus.length) {
+      menus.push(new ContextMenu(host, ".directory-item[data-entry-id]", directory._getEntryContextOptions(), { jQuery: false, fixed: true, classes: ["bxf", "bxf-ctx"] }));
+      menus.push(new ContextMenu(host, ".folder .folder-header", directory._getFolderContextOptions(), { jQuery: false, fixed: true, classes: ["bxf", "bxf-ctx"] }));
+    }
   }
 
   /** Open a folder at a depth (0 = from the sidebar); opening it again closes it and everything beyond it. */

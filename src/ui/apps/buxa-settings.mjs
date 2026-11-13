@@ -62,5 +62,14 @@ export function createBuxaSettingsClass({ api }, BuxaAppMixin, { env, definition
       return app.render({ force: true });
     }
   }
+
+  /**
+   * The Settings → Buxa button. Foundry opens a menu with `new type()` then `render(true)`; this stand-in never draws
+   * itself and opens the one Buxa settings window, so a second click brings it forward instead of orphaning it.
+   */
+  class BuxaSettingsMenu extends ApplicationV2 {
+    async render() { BuxaSettings.open(); return this; }
+  }
+  BuxaSettings.Menu = BuxaSettingsMenu;
   return BuxaSettings;
 }

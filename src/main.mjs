@@ -396,7 +396,7 @@ Hooks.once("init", () => {
   });
   game.settings.registerMenu(MODULE_ID, "settings", {
     name: "BUXA.Set.MenuName", label: "BUXA.Set.MenuLabel", hint: "BUXA.Set.MenuHint",
-    icon: "fa-solid fa-gear", type: BuxaSettings, restricted: false
+    icon: "fa-solid fa-gear", type: BuxaSettings.Menu, restricted: false
   });
   // NPC mode and GM overrides (M7). The guard below refuses other clients' writes to them (R34).
   const npc = createNpc({ gateway: runtime.gateway, isGM: () => game.user.isGM, defaultMode: () => runtime.registry.get("newNpcMode") });

@@ -110,7 +110,8 @@ export function createDirectoryClass(applications, cfg) {
           { label: "BUXA.Dir.DeleteTab", icon: '<i class="fa-solid fa-trash"></i>', onClick: (_e, el) => this.#deleteTab(el.dataset.bxfDirTab) }
         ], { jQuery: false, fixed: true });
       }
-      this.#panels = createFolderPanels({ env, directory: this, data: () => this.#data(), state: () => this.s, move: (d, to) => this.#moveEntry(d, to), moveFolder: (id, to) => this.#moveFolder(id, to), create: (folderId) => this.#create(folderId), createFolder: (folderId) => this.#createFolder(folderId), select: (id) => this.#select(id), selected: () => this.sel });
+      // A pop-out directory has no folder panels (they live beside the sidebar and would be left behind).
+      if (!this.isPopout) this.#panels = createFolderPanels({ env, directory: this, data: () => this.#data(), state: () => this.s, move: (d, to) => this.#moveEntry(d, to), moveFolder: (id, to) => this.#moveFolder(id, to), create: (folderId) => this.#create(folderId), createFolder: (folderId) => this.#createFolder(folderId), select: (id) => this.#select(id), selected: () => this.sel });
     }
 
     async _onRender(context, options) {
@@ -134,7 +135,8 @@ export function createDirectoryClass(applications, cfg) {
         // Escape clears a selection before anything else closes (ui/base/escape-stack); Delete deletes it.
         onEscape(() => { if (!this.sel.size) return false; this.#clearSelection(); return true; });
         env.addEventListener("keydown", (e) => {
-          if (e.key !== "Delete" || !this.sel.size || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+          // Only while this directory is the open tab: a hidden selection must not swallow Delete meant for the map.
+          if (e.key !== "Delete" || !this.sel.size || this.active === false || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
           e.preventDefault(); e.stopImmediatePropagation(); this.#deleteSelected();
         }, true);
       }
@@ -142,12 +144,17 @@ export function createDirectoryClass(applications, cfg) {
       for (const id of [...this.sel]) if (!this.collection.get(id)) this.sel.delete(id);
       this.#markSelection();
       // Tabs take drops (R8): an item or a folder dropped on a tab moves there.
+      // Each element is wired once: renders that keep the footer would otherwise stack listeners (one drop, many imports).
       for (const el of this.element.querySelectorAll("[data-bxf-dir-tab]")) {
+        if (el.dataset.bxfWired) continue;
+        el.dataset.bxfWired = "1";
         el.addEventListener("dragover", (e) => { e.preventDefault(); el.classList.add("is-drop"); });
         el.addEventListener("dragleave", () => el.classList.remove("is-drop"));
         el.addEventListener("drop", (e) => { el.classList.remove("is-drop"); this.#dropOnTab(e, el.dataset.bxfDirTab); });
       }
       for (const el of this.element.querySelectorAll(".bxf-dir__fhead")) {
+        if (el.dataset.bxfWired) continue;
+        el.dataset.bxfWired = "1";
         el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.#toggle(el.closest("[data-folder-id]").dataset.folderId, 0); } });
       }
       this.#panels?.refresh();

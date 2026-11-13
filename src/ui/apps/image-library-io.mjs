@@ -64,7 +64,9 @@ export function createLibraryIo(env) {
       for (const i of a.items?.contents ?? []) owners.push({ label: i.name, paths: itemPaths(i) });
     }
     for (const sc of g.scenes?.contents ?? []) {
-      owners.push({ label: sc.name, paths: [sc.background?.src] });
+      // V14 scenes have levels, each with its own background (sc.background is deprecated and reads the first only).
+      const levels = sc.levels?.contents ?? [];
+      owners.push({ label: sc.name, paths: levels.length ? levels.map((lv) => lv.background?.src) : [sc._source?.background?.src] });
       for (const t of sc.tokens?.contents ?? []) owners.push({ label: t.name, paths: [t.texture?.src] });
     }
     return usedImages(owners);

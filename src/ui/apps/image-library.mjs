@@ -100,7 +100,9 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
         e.stopPropagation();
         if (io.canUpload(this.s.source, this.s.path)) this.#upload([...e.dataTransfer.files]);
       });
-      this.#load();
+      // Opening reads the folder fresh: pictures added since (by Foundry's file picker, another user, on disk) show up.
+      scans.delete(`${this.s.source}:${this.s.path}`);
+      this.#load({ fresh: true });
     }
 
     async _onRender(context, options) {
@@ -150,6 +152,8 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
     }
 
     async #go(source, path) {
+      // The scan of the folder being left must stop writing into this one.
+      if (this.#scanToken) this.#scanToken.aborted = true;
       const s = this.s;
       s.source = source;
       s.path = path;
@@ -328,13 +332,17 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
       const images = files.filter((f) => isImagePath(f.name));
       if (!images.length) return notices.warn(L("BUXA.Lib.UploadNotImage"));
       let last = null;
+      let ok = 0;
       for (const f of images) {
-        try { last = (await io.upload(s.source, s.path, f)) ?? last; } catch { notices.error(F("BUXA.Lib.UploadFailed", { name: f.name })); }
+        // Foundry's upload answers no path on failure instead of throwing: count only real uploads.
+        let path;
+        try { path = await io.upload(s.source, s.path, f); } catch { path = null; }
+        if (path) { ok += 1; last = path; } else notices.error(F("BUXA.Lib.UploadFailed", { name: f.name }));
       }
       scans.clear();
       s.scan = null;
       await io.list(s.source, s.path, { fresh: true }).catch(() => null);
-      if (last) { s.selected = last; notices.info(F("BUXA.Lib.Uploaded", { n: images.length })); }
+      if (last) { s.selected = last; notices.info(F("BUXA.Lib.Uploaded", { n: ok })); }
       await this.render({ parts: ["preview"] });
       this.#startScan();
     }
