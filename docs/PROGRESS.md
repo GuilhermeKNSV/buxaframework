@@ -50,4 +50,6 @@ Next: rework M3 design to the new progression/sheets requirements → approval �
 - Waiting: owner M10 gate (checklist at the top of NEEDS_FROM_OWNER). Then tag m10-combat.
 - Night of 2026-11-13 (owner asleep, told to pick the recommended options): turn high-water mark (I1), public hooks + api.combat (R33), tray right-click advantage/disadvantage. Decision: no separate ✝ corpse marker (Foundry's defeated icon already marks it; a second symbol is clutter, rule 12).
 - M11b started overnight (recommended options picked by Claude, owner to confirm): board 39 (new actor presets, actor drag ghost, reveal source item) and board 40 (document / batch editor), all built: `core/creation/new-document.mjs` actorPresets/newActorData, `integrations/actor-ghost.mjs`, `ui/sheets/reveal-item.mjs`, `core/editor/doc-edit.mjs`, `ui/apps/doc-editor.mjs`, previews new-document (actor), carousel (ghost), player (reveal link), doc-editor.
-- Known gaps: main.mjs at its 600-line hard limit (next feature must move setup code out first).
+- Also overnight: board 41 sidebar buttons (lean: reorder + hide, me / everyone) `core/sidebar/layout.mjs`, `ui/sidebar/sidebar-buttons.mjs`; dev helpers moved out of main.mjs (584 lines now); startup test runs every ready handler; docs INSTALL / GM_GUIDE / CHANGELOG; preview-carry fixed. Tests 557, all previews pass.
+- M11b left: sidebar button folders (deliberately not built, owner to decide). Then M12 release (ZIP on request).
+- Known gaps: main.mjs ~585 lines (hard limit 600).
