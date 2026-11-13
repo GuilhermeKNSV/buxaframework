@@ -63,3 +63,12 @@ Next: rework M3 design to the new progression/sheets requirements → approval �
 - Nothing from M10 on is verified in Foundry yet: the owner tests next; changes come as requests.
 - Deliberately not built: folders of sidebar buttons (rule 12). Ask to add them.
 
+## 2026-11-13 morning — board 42 + bug/UI loop (owner asleep)
+- Board 42 (owner: remake Foundry's movement colours and spinning turn marker): `integrations/movement-ruler.mjs`
+  (+ `core/combat/movement.mjs`, `templates/canvas/waypoint-label.hbs`, `styles/features/movement.css`) and
+  `integrations/turn-marker.mjs`; settings movementRuler / turnMarker (on). Commit e60e951.
+- Bug hunts by read-only agents, fixed after checking: M11b x10 (0d901a2), combat x10 (8c933a2), ruler/inventory x7 (8183e51).
+- UI: selection bar Edit as a button, editor hides Max per stack unless stackable, settings hints without repeats.
+- The 08:20 scheduled loop started but sat at its first permission prompt; this session did the loop instead.
+- Tests 568; all previews pass. Nothing verified in Foundry.
+

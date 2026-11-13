@@ -1,5 +1,10 @@
 # Needs from owner (living checklist)
 
+## Open — morning 2026-11-13: board 42 and bug fixes (check in Foundry)
+- [ ] **Movement ruler (board 42):** drag a token: one white line, no coloured squares; one label at the end: this move, "walked N" this turn and total / speed (red when over). Settings → Combat & death → Buxa movement ruler off gives the system's ruler back.
+- [ ] **Turn marker (board 42):** the token whose turn it is has a gold ring with a slow glow (no spinning); Next moves it; ending combat removes it. Setting off gives Foundry's marker.
+- [ ] **Bug fixes (27):** combat (turns after deleting a combatant, fast double Next, KILL twice, two players taking one corpse item, hidden corpses), document editor (plain items, tick without editing, empty number), sidebar edit mode (middle/right click), New item/actor double click, loot pickups and bags rolling back cleanly. Details in docs/PROGRESS.md.
+
 ## Gates closed on the owner's behalf (2026-11-14)
 The owner said: "approve everything yourself… I will look and test the finished module tomorrow". So M10, M11a and M11b
 are closed by Claude, with the recommended options, and tagged. **None of it is verified in Foundry yet**: the open
