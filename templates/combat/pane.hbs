@@ -1,0 +1,68 @@
+{{!-- Combat pane (M10-4, board 36). Replaces the sidebar's combat tab; the encounter stays a native Combat. --}}
+<div class="bxf bxf-cp">
+  <header class="bxf-cp__head">
+    {{#if combat}}
+    <b class="bxf-cp__name">{{combat.name}}</b>
+    {{#if combat.started}}<span class="bxf-cp__round"><small>{{localize "BUXA.Cp.Round"}}</small>{{combat.round}}</span>{{else}}<span class="bxf-cp__round is-prep">{{localize "BUXA.Cp.Preparing"}}</span>{{/if}}
+    {{else}}<b class="bxf-cp__name">{{localize "BUXA.Cp.Title"}}</b>{{/if}}
+    {{#if isGM}}
+    <button type="button" class="bxf-cp__icon" data-cp="new" aria-label="{{localize "BUXA.Cp.New"}}"><i class="fa-solid fa-plus" inert></i></button>
+    {{#if combat}}<button type="button" class="bxf-cp__icon is-danger" data-cp="delete" aria-label="{{localize "BUXA.Cp.Delete"}}"><i class="fa-solid fa-trash" inert></i></button>{{/if}}
+    {{/if}}
+  </header>
+
+  {{#if combats.[1]}}
+  <nav class="bxf-cp__combats">
+    {{#each combats}}<button type="button" class="bxf-cp__combat{{#if on}} is-on{{/if}}" data-cp="view" data-id="{{id}}" aria-pressed="{{on}}"><b>{{name}}</b><small>{{state}}</small></button>{{/each}}
+  </nav>
+  {{/if}}
+
+  {{#if combat}}
+  {{#if isGM}}
+  <div class="bxf-cp__ctl">
+    {{#if combat.started}}
+    <button type="button" data-cp="prev"><i class="fa-solid fa-caret-left" inert></i>{{localize "BUXA.Cp.Prev"}}</button>
+    <button type="button" data-cp="rollNpc">{{localize "BUXA.Cp.RollNpc"}}</button>
+    <button type="button" class="is-primary" data-cp="next">{{localize "BUXA.Cp.Next"}}<i class="fa-solid fa-caret-right" inert></i></button>
+    <button type="button" data-cp="end">{{localize "BUXA.Cp.End"}}</button>
+    {{else}}
+    <button type="button" data-cp="picker" aria-expanded="{{#if picker}}true{{else}}false{{/if}}"><i class="fa-solid fa-plus" inert></i>{{localize "BUXA.Cp.Add"}}</button>
+    <button type="button" data-cp="addTokens">{{localize "BUXA.Cp.AddTokens"}}</button>
+    {{#if unplaced}}<button type="button" class="is-primary" data-cp="place">{{placeLabel}}</button>{{/if}}
+    <button type="button" class="{{#unless unplaced}}is-primary{{/unless}}" data-cp="start" {{#if startWhy}}disabled{{/if}}>{{localize "BUXA.Cp.Start"}}</button>
+    {{/if}}
+  </div>
+  {{#if startWhy}}{{#unless combat.started}}<p class="bxf-cp__why">{{startWhy}}{{#if otherScene}} <button type="button" data-cp="goScene">{{localize "BUXA.Cp.GoScene"}}</button>{{/if}}</p>{{/unless}}{{/if}}
+  {{else}}
+  {{#if myTurn}}<div class="bxf-cp__ctl"><button type="button" class="is-primary" data-cp="endTurn">{{localize "BUXA.Cp.EndTurn"}}</button></div>{{/if}}
+  {{/if}}
+
+  {{#if picker}}
+  <div class="bxf-cp__pick">
+    <input class="bxf-input" type="search" data-cp-search value="{{picker.query}}" placeholder="{{localize "BUXA.Cp.Search"}}" aria-label="{{localize "BUXA.Cp.Search"}}">
+    {{#each picker.actors}}
+    <div class="bxf-cp__actor is-{{side}}" data-actor-id="{{id}}" draggable="true">
+      <img src="{{img}}" alt="" draggable="false"><span>{{name}}</span>
+      <button type="button" data-cp="sheet" data-id="{{id}}" aria-label="{{localize "BUXA.Cp.OpenSheet"}}"><i class="fa-solid fa-id-card" inert></i></button>
+      <button type="button" class="bxf-cp__add" data-cp="add" data-id="{{id}}">{{localize "BUXA.Cp.AddOne"}}</button>
+    </div>
+    {{/each}}
+    {{#if picker.more}}<button type="button" class="bxf-cp__more" data-cp="more">{{picker.more}}</button>{{/if}}
+  </div>
+  {{/if}}
+
+  <ol class="bxf-cp__rows" data-cp-drop>
+    {{#each rows}}{{> bxf-cp-row}}{{/each}}
+    {{#unless rows.length}}<li class="bxf-cp__hint">{{localize "BUXA.Cp.DropHint"}}</li>{{/unless}}
+  </ol>
+
+  {{#if dead.count}}
+  <section class="bxf-cp__dead{{#if dead.open}} is-open{{/if}}">
+    <button type="button" class="bxf-cp__deadhead" data-cp="dead" aria-expanded="{{dead.open}}">{{localize "BUXA.Cp.Defeated"}} <b>{{dead.count}}</b><i class="fa-solid fa-caret-down" inert></i></button>
+    {{#if dead.open}}<ol class="bxf-cp__rows">{{#each dead.rows}}{{> bxf-cp-row dead=true}}{{/each}}</ol>{{/if}}
+  </section>
+  {{/if}}
+  {{else}}
+  <p class="bxf-cp__empty">{{empty}}</p>
+  {{/if}}
+</div>

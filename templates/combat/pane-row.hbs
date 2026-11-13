@@ -1,0 +1,18 @@
+{{!-- One combatant row of the combat pane (board 36); the open one shows its tray. --}}
+<li class="bxf-cp__row is-{{side}}{{#if on}} is-on{{/if}}{{#if hidden}} is-hidden{{/if}}{{#if dead}} is-dead{{/if}}" data-cid="{{id}}"{{#unless dead}} draggable="true"{{/unless}}>
+  <div class="bxf-cp__line">
+    <span class="bxf-cp__ini">{{ini}}</span>
+    <img class="bxf-cp__av" src="{{img}}" alt="" draggable="false">
+    <span class="bxf-cp__nm"><b>{{name}}</b><small>{{sub}}</small></span>
+    {{#if unplaced}}<span class="bxf-cp__badge">{{localize "BUXA.Cp.NotPlaced"}}</span>{{/if}}
+    {{#if hp}}{{#unless dead}}<span class="bxf-cp__hp{{#if hp.low}} is-low{{/if}}"><i>{{#if hp.pct}}<u style="width: {{hp.pct}}%"></u>{{/if}}</i><span>{{hp.text}}</span></span>{{/unless}}{{/if}}
+    {{#if dead}}<button type="button" class="bxf-cp__revive" data-cp="revive" data-id="{{id}}">{{localize "BUXA.Cp.Revive"}}</button>{{/if}}
+  </div>
+  {{#if open}}{{#if tray}}
+  <div class="bxf-cp__tray">
+    {{#each tray.attrs}}<button type="button" class="bxf-cp__attr" data-cp="roll" data-id="{{../id}}" data-attr="{{id}}"><b>{{mod}}</b>{{label}}</button>{{/each}}
+    {{#each tray.items}}<button type="button" class="bxf-cp__item" data-cp="use" data-id="{{../id}}" data-item="{{id}}" style="--c: {{color}}" aria-label="{{name}}"><img src="{{img}}" alt="" draggable="false"></button>{{/each}}
+    {{#if tray.toggle}}<button type="button" class="bxf-cp__toggle" data-cp="trayMode" data-id="{{id}}">{{tray.toggle}}</button>{{/if}}
+  </div>
+  {{/if}}{{/if}}
+</li>

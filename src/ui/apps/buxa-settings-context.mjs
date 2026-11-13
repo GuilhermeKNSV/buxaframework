@@ -19,7 +19,7 @@ export const SETTINGS_GROUPS = Object.freeze([
   { id: "notices", rows: [{ kind: "number", key: "noticeSeconds" }] },
   { id: "directories", rows: [{ kind: "toggle", key: "buxaDirectories" }] },
   { id: "mapfx", rows: [{ kind: "toggle", key: "lootFxOn" }, { kind: "path", key: "lootFxPlaced" }, { kind: "path", key: "lootFxLooted" }, { kind: "path", key: "lootFxOpened" }] },
-  { id: "combat", rows: [{ kind: "toggle", key: "autoKill" }] },
+  { id: "combat", rows: [{ kind: "toggle", key: "combatPane" }, { kind: "toggle", key: "autoKill" }] },
   { id: "advanced", rows: [{ kind: "toggle", key: "debug" }] }
 ]);
 

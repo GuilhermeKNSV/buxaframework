@@ -1,13 +1,17 @@
 import { createKill } from "../services/kill.mjs";
 import { createCombatTurns } from "./combat-turns.mjs";
+import { createEncounter } from "../services/encounter.mjs";
+import { createNpcPlacement } from "./npc-placement.mjs";
 
 /**
  * M10-1: starts the combat turn stream (active GM): effect ticks and durations, recharge, automatic defeat at 0 HP.
  * Builds the kill service on Foundry's documents (M10-2) and the optional auto-kill (combat-death R15, I6):
  * only when the world setting is on, by the active GM, for NPCs the combat stream just marked defeated.
- * deps: { env, runtime: { gateway, authority, registry, events, logger }, inventory, loot, effects }
+ * M10-4: the encounter service (native Combat documents) and the NPC placement ghost for the combat pane.
+ * deps: { env, runtime: { gateway, authority, registry, events, logger }, inventory, loot, effects, notify: { warn } }
+ * → { kill, encounter, placement }
  */
-export function setupKill({ env, runtime, inventory, loot, effects }) {
+export function setupCombat({ env, runtime, inventory, loot, effects, notify }) {
   const { game, foundry, CONFIG } = env;
   createCombatTurns({ env, events: runtime.events, effects, logger: runtime.logger }).start();
   const kill = createKill({
@@ -28,5 +32,17 @@ export function setupKill({ env, runtime, inventory, loot, effects }) {
     if (!defeated || !game.user.isActiveGM || runtime.registry.get("autoKill") !== true || combatant.actor?.type !== "npc") return;
     kill.kill({ sceneId: combatant.sceneId, tokenId: combatant.tokenId }).then((r) => { if (!r.ok) runtime.logger.warn(`auto-kill of ${combatant.name} failed: ${r.reason}`); });
   });
-  return kill;
+  const encounter = createEncounter({
+    docs: {
+      createCombat: (data) => CONFIG.Combat.documentClass.create(data),
+      tokenData: async (actor, data) => (await actor.getTokenDocument(data)).toObject(),
+      createTokens: (scene, data) => scene.createEmbeddedDocuments("Token", data),
+      deleteTokens: (scene, ids) => scene.deleteEmbeddedDocuments("Token", ids),
+      sceneOf: (combat) => combat.scene ?? null
+    },
+    defeatedStatus: CONFIG.specialStatusEffects.DEFEATED, logger: runtime.logger
+  });
+  const why = (c) => (game.i18n.has(`BUXA.Cp.Why.${c}`) ? game.i18n.localize(`BUXA.Cp.Why.${c}`) : c);
+  const placement = createNpcPlacement({ env, encounter, notify, why });
+  return { kill, encounter, placement };
 }

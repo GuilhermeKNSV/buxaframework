@@ -220,6 +220,10 @@
       "LootFxOpened": {
         "Name": "When a bag is opened",
         "Hint": "Played on the bag. Empty: none."
+      },
+      "CombatPane": {
+        "Name": "Buxa combat pane",
+        "Hint": "Off: the sidebar shows the system's own combat tracker instead. Encounters are Foundry combats either way. Needs a reload."
       }
     },
     "SafeMode": {
@@ -2306,6 +2310,59 @@
         "gone": "That token is gone.",
         "no-scene": "No scene.",
         "write-failed": "It could not be saved; press RETRY."
+      }
+    },
+    "Cp": {
+      "Title": "Combat",
+      "Word": "Combat",
+      "Round": "Round",
+      "Preparing": "Preparing",
+      "InProgress": "In progress",
+      "New": "New encounter",
+      "Delete": "Delete encounter",
+      "DeleteAsk": "Delete {name}?",
+      "DeleteTokens": "Delete {name}? The {n} NPC token(s) it placed on the map are removed too.",
+      "Prev": "Prev",
+      "Next": "Next",
+      "End": "End",
+      "RollNpc": "Roll NPC init",
+      "Start": "Start",
+      "Add": "Add",
+      "AddTokens": "Add selected",
+      "EndTurn": "End my turn",
+      "Place": "Place NPCs ({n})",
+      "PlaceTitle": "Place NPCs",
+      "PlaceWho": "{name} {n} of {total}",
+      "PlaceKeys": "click to place · Escape stops",
+      "Cancel": "Cancel",
+      "NotPlaced": "Not placed",
+      "Defeated": "Defeated",
+      "Revive": "Revive",
+      "Shortcuts": "Shortcuts",
+      "AllItems": "All items ({n})",
+      "SubPlayer": "Player · Level {level}",
+      "SubNpc": "NPC · CR {cr}",
+      "Search": "Search actors…",
+      "ShowMore": "Show more ({n} / {total})",
+      "OpenSheet": "Open sheet",
+      "AddOne": "+ Add",
+      "DropHint": "Drag actors here from the Actors list, use Add, or select tokens and press Add selected.",
+      "None": "No combat right now.",
+      "NoneGM": "No encounter on this scene. Press + to prepare one.",
+      "GoScene": "View its scene",
+      "Skipped": "{n} already in this combat.",
+      "Why": {
+        "empty": "Add someone first.",
+        "unplaced": "Place every NPC on the map first.",
+        "other-scene": "This encounter belongs to another scene.",
+        "already": "Already in this combat.",
+        "blocked": "That spot is taken or outside the scene.",
+        "failed": "That did not work; nothing was changed.",
+        "no-scene": "Open a scene first.",
+        "no-tokens": "Select tokens on the map first.",
+        "still-down": "Heal it above 0 HP first.",
+        "busy": "Already placing.",
+        "scene-changed": "Placing stopped: the scene changed."
       }
     }
   }

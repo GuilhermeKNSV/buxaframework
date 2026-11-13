@@ -1,0 +1,179 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}</style></head>
+<body class="vtt game system-dnd5e theme-dark"><section id="r" class="tab sidebar-tab combat-sidebar active bxf-cpane" style="width:300px;height:640px;display:flex;flex-direction:column;background:var(--color-cool-5, #0b0f1a)"><div class="bxf bxf-cp">
+  <header class="bxf-cp__head">
+    <b class="bxf-cp__name">Combat 2</b>
+    <span class="bxf-cp__round"><small>Round</small>3</span>
+    
+    <button type="button" class="bxf-cp__icon" data-cp="new" aria-label="New encounter"><i class="fa-solid fa-plus" inert></i></button>
+    <button type="button" class="bxf-cp__icon is-danger" data-cp="delete" aria-label="Delete encounter"><i class="fa-solid fa-trash" inert></i></button>
+  </header>
+
+  <nav class="bxf-cp__combats">
+    <button type="button" class="bxf-cp__combat is-on" data-cp="view" data-id="C2" aria-pressed="true"><b>Combat 2</b><small>In progress</small></button><button type="button" class="bxf-cp__combat" data-cp="view" data-id="C3" aria-pressed="false"><b>Combat 3</b><small>Preparing</small></button>
+  </nav>
+
+  <div class="bxf-cp__ctl">
+    <button type="button" data-cp="prev"><i class="fa-solid fa-caret-left" inert></i>Prev</button>
+    <button type="button" data-cp="rollNpc">Roll NPC init</button>
+    <button type="button" class="is-primary" data-cp="next">Next<i class="fa-solid fa-caret-right" inert></i></button>
+    <button type="button" data-cp="end">End</button>
+  </div>
+  
+
+
+  <ol class="bxf-cp__rows" data-cp-drop>
+    <li class="bxf-cp__row is-pc is-on" data-cid="a" draggable="true">
+  <div class="bxf-cp__line">
+    <span class="bxf-cp__ini">21</span>
+    <img class="bxf-cp__av" src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="" draggable="false">
+    <span class="bxf-cp__nm"><b>Aria Vel</b><small>Player · Level 12</small></span>
+    
+    <span class="bxf-cp__hp"><i><u style="width: 64%"></u></i><span>41/64</span></span>
+    
+  </div>
+  
+  <div class="bxf-cp__tray">
+    <button type="button" class="bxf-cp__attr" data-cp="roll" data-id="a" data-attr="a0"><b>+2</b>STR</button><button type="button" class="bxf-cp__attr" data-cp="roll" data-id="a" data-attr="a1"><b>+4</b>DEX</button><button type="button" class="bxf-cp__attr" data-cp="roll" data-id="a" data-attr="a2"><b>+3</b>CON</button>
+    <button type="button" class="bxf-cp__item" data-cp="use" data-id="a" data-item="i0" style="--c: var(--bxf-rarity-epic)" aria-label="Item"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/swords/sword-guard-blue.webp" alt="" draggable="false"></button><button type="button" class="bxf-cp__item" data-cp="use" data-id="a" data-item="i1" style="--c: var(--bxf-rarity-uncommon)" aria-label="Item"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/consumables/potions/bottle-round-corked-red.webp" alt="" draggable="false"></button><button type="button" class="bxf-cp__item" data-cp="use" data-id="a" data-item="i2" style="--c: var(--bxf-rarity-legendary)" aria-label="Item"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/commodities/currency/coins-plain-stack-gold.webp" alt="" draggable="false"></button>
+    <button type="button" class="bxf-cp__toggle" data-cp="trayMode" data-id="a">All items (23)</button>
+  </div>
+  
+</li>
+<li class="bxf-cp__row is-npc" data-cid="b" draggable="true">
+  <div class="bxf-cp__line">
+    <span class="bxf-cp__ini">17</span>
+    <img class="bxf-cp__av" src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="" draggable="false">
+    <span class="bxf-cp__nm"><b>Bandit Captain of the Crimson Road</b><small>NPC · CR 3</small></span>
+    
+    <span class="bxf-cp__hp"><i><u style="width: 34%"></u></i><span>22/65</span></span>
+    
+  </div>
+  
+</li>
+<li class="bxf-cp__row is-npc is-hidden" data-cid="c" draggable="true">
+  <div class="bxf-cp__line">
+    <span class="bxf-cp__ini">12</span>
+    <img class="bxf-cp__av" src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="" draggable="false">
+    <span class="bxf-cp__nm"><b>Bandit</b><small>NPC · CR 1/8</small></span>
+    
+    <span class="bxf-cp__hp"><i><u style="width: 36%"></u></i><span>4/11</span></span>
+    
+  </div>
+  
+</li>
+<li class="bxf-cp__row is-pc" data-cid="d" draggable="true">
+  <div class="bxf-cp__line">
+    <span class="bxf-cp__ini">9</span>
+    <img class="bxf-cp__av" src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="" draggable="false">
+    <span class="bxf-cp__nm"><b>Borin</b><small>Player · Level 11</small></span>
+    
+    <span class="bxf-cp__hp"><i><u style="width: 83%"></u></i><span>58/70</span></span>
+    
+  </div>
+  
+</li>
+
+    
+  </ol>
+
+  <section class="bxf-cp__dead is-open">
+    <button type="button" class="bxf-cp__deadhead" data-cp="dead" aria-expanded="true">Defeated <b>1</b><i class="fa-solid fa-caret-down" inert></i></button>
+    <ol class="bxf-cp__rows"><li class="bxf-cp__row is-npc is-dead" data-cid="e">
+  <div class="bxf-cp__line">
+    <span class="bxf-cp__ini">5</span>
+    <img class="bxf-cp__av" src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="" draggable="false">
+    <span class="bxf-cp__nm"><b>Wolf</b><small>NPC · CR 1/4</small></span>
+    
+    
+    <button type="button" class="bxf-cp__revive" data-cp="revive" data-id="e">Revive</button>
+  </div>
+  
+</li>
+</ol>
+  </section>
+</div>
+</section><section id="p" class="tab sidebar-tab combat-sidebar active bxf-cpane" style="width:300px;height:640px;display:flex;flex-direction:column;background:var(--color-cool-5, #0b0f1a)"><div class="bxf bxf-cp">
+  <header class="bxf-cp__head">
+    <b class="bxf-cp__name">Combat 3</b>
+    <span class="bxf-cp__round is-prep">Preparing</span>
+    
+    <button type="button" class="bxf-cp__icon" data-cp="new" aria-label="New encounter"><i class="fa-solid fa-plus" inert></i></button>
+    <button type="button" class="bxf-cp__icon is-danger" data-cp="delete" aria-label="Delete encounter"><i class="fa-solid fa-trash" inert></i></button>
+  </header>
+
+
+  <div class="bxf-cp__ctl">
+    <button type="button" data-cp="picker" aria-expanded="true"><i class="fa-solid fa-plus" inert></i>Add</button>
+    <button type="button" data-cp="addTokens">Add selected</button>
+    <button type="button" class="is-primary" data-cp="place">Place NPCs (2)</button>
+    <button type="button" class="" data-cp="start" disabled>Start</button>
+  </div>
+  <p class="bxf-cp__why">Place every NPC on the map first.</p>
+
+  <div class="bxf-cp__pick">
+    <input class="bxf-input" type="search" data-cp-search value="" placeholder="Search actors…" aria-label="Search actors…">
+    <div class="bxf-cp__actor is-npc" data-actor-id="x0" draggable="true">
+      <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="" draggable="false"><span>Goblin</span>
+      <button type="button" data-cp="sheet" data-id="x0" aria-label="Open sheet"><i class="fa-solid fa-id-card" inert></i></button>
+      <button type="button" class="bxf-cp__add" data-cp="add" data-id="x0">+ Add</button>
+    </div>
+    <div class="bxf-cp__actor is-npc" data-actor-id="x1" draggable="true">
+      <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="" draggable="false"><span>Goblin Boss</span>
+      <button type="button" data-cp="sheet" data-id="x1" aria-label="Open sheet"><i class="fa-solid fa-id-card" inert></i></button>
+      <button type="button" class="bxf-cp__add" data-cp="add" data-id="x1">+ Add</button>
+    </div>
+    <div class="bxf-cp__actor is-npc" data-actor-id="x2" draggable="true">
+      <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="" draggable="false"><span>Wolf</span>
+      <button type="button" data-cp="sheet" data-id="x2" aria-label="Open sheet"><i class="fa-solid fa-id-card" inert></i></button>
+      <button type="button" class="bxf-cp__add" data-cp="add" data-id="x2">+ Add</button>
+    </div>
+    <div class="bxf-cp__actor is-pc" data-actor-id="x3" draggable="true">
+      <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="" draggable="false"><span>Borin</span>
+      <button type="button" data-cp="sheet" data-id="x3" aria-label="Open sheet"><i class="fa-solid fa-id-card" inert></i></button>
+      <button type="button" class="bxf-cp__add" data-cp="add" data-id="x3">+ Add</button>
+    </div>
+    <button type="button" class="bxf-cp__more" data-cp="more">Show more (4 / 8)</button>
+  </div>
+
+  <ol class="bxf-cp__rows" data-cp-drop>
+    <li class="bxf-cp__row is-pc" data-cid="a" draggable="true">
+  <div class="bxf-cp__line">
+    <span class="bxf-cp__ini">–</span>
+    <img class="bxf-cp__av" src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="" draggable="false">
+    <span class="bxf-cp__nm"><b>Aria Vel</b><small>Player · Level 12</small></span>
+    
+    <span class="bxf-cp__hp"><i><u style="width: 64%"></u></i><span>41/64</span></span>
+    
+  </div>
+  
+</li>
+<li class="bxf-cp__row is-npc" data-cid="g1" draggable="true">
+  <div class="bxf-cp__line">
+    <span class="bxf-cp__ini">–</span>
+    <img class="bxf-cp__av" src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="" draggable="false">
+    <span class="bxf-cp__nm"><b>Goblin</b><small>NPC · CR 1/4</small></span>
+    <span class="bxf-cp__badge">Not placed</span>
+    <span class="bxf-cp__hp"><i><u style="width: 100%"></u></i><span>7/7</span></span>
+    
+  </div>
+  
+</li>
+<li class="bxf-cp__row is-npc" data-cid="g2" draggable="true">
+  <div class="bxf-cp__line">
+    <span class="bxf-cp__ini">–</span>
+    <img class="bxf-cp__av" src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="" draggable="false">
+    <span class="bxf-cp__nm"><b>Goblin</b><small>NPC · CR 1/4</small></span>
+    <span class="bxf-cp__badge">Not placed</span>
+    <span class="bxf-cp__hp"><i><u style="width: 100%"></u></i><span>7/7</span></span>
+    
+  </div>
+  
+</li>
+
+    
+  </ol>
+
+</div>
+</section><div class="bxf bxf-place-bar" style="position:relative;left:0;bottom:0;translate:none;width:max-content"><span>Place NPCs · <b>Goblin 1 of 2</b></span><small>click to place · Escape stops</small><button type="button">Cancel</button></div></body></html>

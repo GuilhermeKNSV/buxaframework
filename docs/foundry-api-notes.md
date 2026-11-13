@@ -300,3 +300,10 @@ Status: VERIFIED (client/common source).
 - `client/canvas/board.mjs`: `Hooks.callAll("canvasPan", canvas, constrained)` after each pan.
 - `client/canvas/placeables/token.mjs` `_onClickLeft2` opens the actor sheet; allowed only by `_canView` (actor LIMITED). Buxa wraps `CONFIG.Token.objectClass.prototype._onClickLeft2` so a corpse opens its window instead; users without LIMITED never reach it, so a `dblclick` listener on `#board` hit-tests visible corpse tokens for them.
 - `client/applications/api/dialog.mjs` `DialogV2.wait({ render(event, dialog) })` runs on every render (live readouts in the drop rule dialog).
+
+## Combat pane (M10-4, verified in V14 / dnd5e 6.0.5 source)
+- `client/config.mjs` `CONFIG.ui.combat` = the sidebar combat tab class; dnd5e replaces it with `CombatTracker5e` in its init. Buxa extends whatever is there at its own init (world setting `combatPane`, reload).
+- `client/applications/sidebar/tabs/combat-tracker.mjs`: PARTS header/tracker/footer; `_preparePartContext` only fills those part ids; `viewed` getter/setter; `render({ combat })` switches the viewed combat. Combat documents re-render `ui.combat` on change (`client/documents/combat.mjs` 528, 680, 699, 770).
+- dnd5e `renderCombatTracker` hook calls `app.renderGroups(html)`, which needs `.directory-list, .combat-tracker`; the pane overrides `renderGroups` with a no-op.
+- `common/documents/combat.mjs`: Combat has `name`, `scene`, `active`. `common/documents/combatant.mjs`: `actorId`, `tokenId`, `sceneId`, `initiative`, `hidden` (a combatant may exist without a token).
+- `client/documents/combat.mjs`: `startCombat`, `nextTurn`, `previousTurn`, `endCombat`, `rollNPC`, `setInitiative`. `client/documents/actor.mjs` `getTokenDocument(data)`.

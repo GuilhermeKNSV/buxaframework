@@ -14,7 +14,8 @@ import { MODULE_ID } from "./data/module.mjs";
 import { applyLook } from "./ui/base/look.mjs";
 import { beamOpacityOf } from "./core/items/display-defaults.mjs";
 import { createRechargeAuto } from "./integrations/recharge-auto.mjs";
-import { setupKill } from "./integrations/kill-setup.mjs";
+import { setupCombat } from "./integrations/combat-setup.mjs";
+import { createCombatPaneClass } from "./ui/combat/combat-pane.mjs";
 import { createKillCanvas } from "./integrations/kill-canvas.mjs";
 import { useCardHtml } from "./ui/chat/use-card.mjs";
 import { rotateActiveDrag } from "./ui/base/item-drag.mjs";
@@ -63,20 +64,9 @@ import { createTokenBars } from "./integrations/token-bars.mjs";
 import { createDnd5eProgression } from "./integrations/dnd5e-progression.mjs";
 
 let runtime, sceneFx, tokenBars, dnd5eLink;
-let progressionRef;
-let equipmentRef;
-let floatingRef;
-let bagAccessRef;
-let bagWindowsRef;
-let hotbarRef;
-let lootRef;
+let progressionRef, equipmentRef, floatingRef, bagAccessRef, bagWindowsRef, hotbarRef, lootRef;
 let openEquipmentLayout = null;
-let inventoryRef;
-let itemUseRef;
-let equipArtEditorRef;
-let effectRuntime;
-let effectsRef;
-let effectWindowsRef;
+let inventoryRef, itemUseRef, equipArtEditorRef, effectRuntime, effectsRef, effectWindowsRef;
 let openEffectsList = () => effectWindowsRef?.openList();
 let lootCanvas;
 
@@ -267,7 +257,7 @@ Hooks.once("init", () => {
   });
   loot.register();
   // M10-2: KILL, drop tables and corpses (GM-checked, resumable, delivered once); auto-kill when the setting is on.
-  const killSvc = setupKill({ env: globalThis, runtime, inventory, loot, effects: effectRuntime });
+  const combatSvc = setupCombat({ env: globalThis, runtime, inventory, loot, effects: effectRuntime, notify: notices });
   // Bags on the ground (M6, boards 26-27): open, take, put, move inside. GM-checked.
   bagAccessRef = createBagAccess({
     gateway: runtime.gateway, authority: runtime.authority, inventory, loot, getRules: () => runtime.registry.get("lootRules"),
@@ -414,7 +404,7 @@ Hooks.once("init", () => {
     actor.updateSource({ [`flags.${MODULE_ID}.npc`]: npc.initialFlag() });
   });
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
-    npc, kill: killSvc,
+    npc, kill: combatSvc.kill,
     openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, equipment: equipmentRef, registry: runtime.registry, transfers, gateway: runtime.gateway, uiState,
     itemDisplay: () => runtime.registry.get("itemDisplay"),
     effects: effectRuntime, effectsUi, playersRemoveHarmful: () => runtime.registry.get("playersRemoveHarmful") === true,
@@ -460,9 +450,11 @@ Hooks.once("init", () => {
   bagWindowsRef = sheets.bagWindows;
   // M10-3: KILL / LOOT over NPC tokens (GM) and double-click a corpse to open it (everyone).
   sheets.corpse?.start();
-  createKillCanvas({ env: globalThis, kill: killSvc, openCorpse: (t, at) => sheets.corpse?.open(t, at), notify: notices, why: (c) => (game.i18n.has(`BUXA.Kill.Why.${c}`) ? game.i18n.localize(`BUXA.Kill.Why.${c}`) : c) }).start();
+  createKillCanvas({ env: globalThis, kill: combatSvc.kill, openCorpse: (t, at) => sheets.corpse?.open(t, at), notify: notices, why: (c) => (game.i18n.has(`BUXA.Kill.Why.${c}`) ? game.i18n.localize(`BUXA.Kill.Why.${c}`) : c) }).start();
+  // M10-4 (board 36): Buxa's combat pane in the sidebar; the world setting "combatPane" off keeps Foundry's tracker.
+  if (runtime.registry.get("combatPane") !== false) CONFIG.ui.combat = createCombatPaneClass(CONFIG.ui.combat, { env: globalThis, encounter: combatSvc.encounter, place: (c) => combatSvc.placement.place(c), itemUse, progression });
   // The inventory grid is shared by the sheet and the pop-out window (partial "bxf-inv-grid").
-  foundry.applications.handlebars.loadTemplates({ "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs`, "bxf-inv-bags": `modules/${MODULE_ID}/templates/actor/inventory-bags.hbs`, "bxf-storage-panel": `modules/${MODULE_ID}/templates/storage-panel.hbs`, "bxf-npc-quick": `modules/${MODULE_ID}/templates/actor/npc-quick.hbs`, "bxf-drop-table": `modules/${MODULE_ID}/templates/actor/drop-table.hbs`, "bxf-hb-orb": `modules/${MODULE_ID}/templates/hotbar/orb.hbs`, "bxf-attach-panel": `modules/${MODULE_ID}/templates/effects/attach-panel.hbs`, "bxf-dir-folder": `modules/${MODULE_ID}/templates/directory/folder.hbs`, "bxf-dir-card": `modules/${MODULE_ID}/templates/directory/card.hbs` });
+  foundry.applications.handlebars.loadTemplates({ "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs`, "bxf-inv-bags": `modules/${MODULE_ID}/templates/actor/inventory-bags.hbs`, "bxf-storage-panel": `modules/${MODULE_ID}/templates/storage-panel.hbs`, "bxf-npc-quick": `modules/${MODULE_ID}/templates/actor/npc-quick.hbs`, "bxf-drop-table": `modules/${MODULE_ID}/templates/actor/drop-table.hbs`, "bxf-cp-row": `modules/${MODULE_ID}/templates/combat/pane-row.hbs`, "bxf-hb-orb": `modules/${MODULE_ID}/templates/hotbar/orb.hbs`, "bxf-attach-panel": `modules/${MODULE_ID}/templates/effects/attach-panel.hbs`, "bxf-dir-folder": `modules/${MODULE_ID}/templates/directory/folder.hbs`, "bxf-dir-card": `modules/${MODULE_ID}/templates/directory/card.hbs` });
   const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);
   // Items R86: Foundry's and dnd5e's own item windows get a "Configure (Buxa)" header button for the GM.
   // Hook name per class in the chain (client/applications/api/application.mjs #callHooks): getHeaderControls<Class>(app, controls).

@@ -117,6 +117,8 @@ export const SETTING_DEFINITIONS = {
   lootFxLooted: { scope: "world", config: false, type: String, default: "modules/JB2A_DnD5e/Library/Generic/Energy/SwirlingSparkles_01_Regular_Blue_400x400.webm", name: "BUXA.Settings.LootFxLooted.Name", hint: "BUXA.Settings.LootFxLooted.Hint" },
   lootFxOpened: { scope: "world", config: false, type: String, default: "modules/JB2A_DnD5e/Library/Generic/Item/GlintMany01_01_Regular_Yellow_200x200.webm", name: "BUXA.Settings.LootFxOpened.Name", hint: "BUXA.Settings.LootFxOpened.Hint" },
   // M10-2 (combat-death R15, I6): off means no automatic kill ever happens.
+  // M10-4 (board 36): Buxa's combat pane replaces the sidebar's combat tab. Off: Foundry's (or the system's) tracker.
+  combatPane: { scope: "world", config: false, type: Boolean, default: true, requiresReload: true, name: "BUXA.Settings.CombatPane.Name", hint: "BUXA.Settings.CombatPane.Hint" },
   autoKill: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.AutoKill.Name", hint: "BUXA.Settings.AutoKill.Hint" },
   newNpcMode: {
     scope: "world",
