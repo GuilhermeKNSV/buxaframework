@@ -286,3 +286,6 @@ Status: VERIFIED (client/common source).
 - Scene background (V14): `Scene#backgroundColor` is deprecated (scene.mjs:1865); use `scene.firstLevel?.background?.color`.
 - ContextMenu#close({animate}) (context-menu.mjs:282): animate:false skips _animate, which throws once the menu element is gone.
 - Handlebars: a context field named like a Foundry helper (`editor`) calls the helper; write `{{this.editor}}`.
+
+- Sequencer 4.3.0 (D:/Foundrydata/Data/modules/sequencer/dist/sequencer.js): window.Sequence; effect().file().atLocation({x,y}).size(px).fadeIn(ms).fadeOut(ms).belowTokens().locally(true).play().
+- dnd5e 6.0.5: Actor5e#shortRest(config={}) / #longRest(config={}) call initiateRest({...config, type}); config.dialog false skips the dialog (UNVERIFIED in a live world).

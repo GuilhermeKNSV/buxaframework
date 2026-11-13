@@ -1,4 +1,5 @@
 // Wiring only: hooks → registration → services. No logic here (ADR 0004).
+import { createSequencerFx } from "./integrations/sequencer-fx.mjs";
 import { createGmActions } from "./ui/gm/gm-actions.mjs";
 import { createLootTools } from "./integrations/loot-tools.mjs";
 import { createGmDrawer } from "./ui/gm/gm-drawer.mjs";
@@ -298,6 +299,7 @@ Hooks.once("init", () => {
     openBag: (scene, recordId, actor, at) => bagWindowsRef?.openGround(scene, recordId, actor, at),
     equip: (actor, itemId, slot, pos) => equipmentRef?.equip(actor, itemId, slot, pos),
     openMenu: openItemMenu,
+    fx: createSequencerFx({ env: globalThis, get: (k) => runtime.registry.get(k) }),
     stowInto: (el, recordId, x, y, under) => bagWindowsRef?.stowFromScene(el, recordId, x, y, under) ?? false,
     notify: notices.notify,
     pickupNotice: notices.pickup

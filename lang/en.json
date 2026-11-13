@@ -200,6 +200,22 @@
         "Hint": "How a new NPC's sheet starts. The GM can switch any NPC later in its settings.",
         "quick": "Quick (stat block)",
         "visual": "Visual (like players)"
+      },
+      "LootFxOn": {
+        "Name": "Effects on the map",
+        "Hint": "Play a short Sequencer animation when an item lands, is picked up, or a bag on the ground is opened. Needs the Sequencer module; nothing happens without it."
+      },
+      "LootFxPlaced": {
+        "Name": "When an item lands",
+        "Hint": "A video or image file inside your Foundry data, like modules/JB2A_DnD5e/…/glint.webm. Empty: none."
+      },
+      "LootFxLooted": {
+        "Name": "When it is picked up",
+        "Hint": "Played where the item was. Empty: none."
+      },
+      "LootFxOpened": {
+        "Name": "When a bag is opened",
+        "Hint": "Played on the bag. Empty: none."
       }
     },
     "SafeMode": {
@@ -1742,7 +1758,8 @@
         "effects": "Effects",
         "notices": "Notices",
         "directories": "Directories",
-        "advanced": "Safe mode & debug"
+        "advanced": "Safe mode & debug",
+        "mapfx": "Effects on the map"
       },
       "Desc": {
         "sheet": "Attributes, points, levels, resources and the look of the character sheet.",
@@ -1751,7 +1768,8 @@
         "effects": "How effects are applied, removed and shown.",
         "notices": "The small messages in the corner of the screen.",
         "directories": "Buxa's Items, Actors and Scenes lists in the sidebar.",
-        "advanced": "Help when something goes wrong."
+        "advanced": "Help when something goes wrong.",
+        "mapfx": "Optional animations for items on the map, played by the Sequencer module."
       },
       "EffectsWaitForGm": {
         "Name": "Effects on others wait for the GM",
@@ -1778,7 +1796,8 @@
           "Hint": "Every effect template, in the Items directory (Effects side).",
           "Button": "Show the effects"
         }
-      }
+      },
+      "BadPath": "Not used: it must be a video or image file inside your Foundry data (no web address, no \"..\")."
     },
     "New": {
       "ItemTitle": "New item",

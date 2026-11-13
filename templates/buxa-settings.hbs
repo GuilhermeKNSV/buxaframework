@@ -16,6 +16,7 @@
         {{#if (eq kind "editor")}}<button type="button" class="bxf-btn" data-action="bxfEditor" data-editor="{{this.editor}}">{{button}}</button>{{/if}}
         {{#if (or (eq kind "toggle") (eq kind "invert"))}}<label class="bxf-switch"><input type="checkbox" data-set-key="{{key}}" data-set-kind="{{kind}}" {{#if on}}checked{{/if}} aria-label="{{name}}"><span></span></label>{{/if}}
         {{#if (eq kind "choice")}}<div class="bxf-seg bxf-seg--sm">{{#each options}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-set-key="{{../key}}" data-set-kind="choice" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>{{/if}}
+        {{#if (eq kind "path")}}<input class="bxf-input bxf-set__path{{#if bad}} is-invalid{{/if}}" type="text" data-set-key="{{key}}" data-set-kind="path" value="{{value}}" placeholder="modules/…/effect.webm" aria-label="{{name}}">{{#if bad}}<span class="bxf-set__bad">{{localize "BUXA.Set.BadPath"}}</span>{{/if}}{{/if}}
         {{#if (eq kind "number")}}<input class="bxf-set__num" type="number" data-set-key="{{key}}" data-set-kind="number" value="{{value}}" min="{{min}}" max="{{max}}" step="{{step}}" aria-label="{{name}}">{{/if}}
       </div>
       {{/each}}

@@ -16,7 +16,7 @@ import { createDropRange } from "./loot-range.mjs";
  *
  * deps: { env, loot, inventory, getRules, logger, notify(kind, text), pickupNotice({ actor, token, name, quantity, rarity }) }
  */
-export function createLootCanvas({ env, loot, inventory, getRules, logger, notify, pickupNotice, beamStrength = () => 1, plainDefault = () => false, effectDrop = null, openBag = null, equip = null, stowInto = null, openMenu = null }) {
+export function createLootCanvas({ env, loot, inventory, getRules, logger, notify, pickupNotice, beamStrength = () => 1, plainDefault = () => false, effectDrop = null, openBag = null, equip = null, stowInto = null, openMenu = null, fx = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const reduced = () => env.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
@@ -125,6 +125,8 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     box.position.set(rec.x, rec.y);
     ensureLayer().addChild(box);
     sprites.set(rec.id, { box, art, shadow, beam, rec, fit });
+    // Optional Sequencer effect where it lands (R30), never on a hidden one (board 35).
+    if (animate && !rec.quiet) fx?.play("placed", { x: rec.x + rec.size / 2, y: rec.y + rec.size / 2 }, rec.size);
     if (animate) {
       // Falls in from above, squashes on landing, settles.
       await tween(520, (t) => {
@@ -143,6 +145,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     const s = sprites.get(id);
     if (!s) return;
     sprites.delete(id);
+    if (collected && !s.rec.quiet) fx?.play("looted", { x: s.rec.x + s.rec.size / 2, y: s.rec.y + s.rec.size / 2 }, s.rec.size);
     if (collected && !s.silent) {
       await tween(420, (t) => {
         s.art.y = s.rec.size / 2 - t * s.rec.size * 0.5;
@@ -277,7 +280,9 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     // The GM needs no character to open a bag (owner 2026-11-12); a player uses their linked character.
     if (!actor && !env.game.user.isGM) return notify("warn", L("BUXA.Loot.Why.select-token"));
     const at = s ? env.canvas.clientCoordinatesFromCanvas({ x: s.rec.x + s.rec.size * 1.2, y: s.rec.y - s.rec.size * 0.5 }) : null;
-    return openBag(env.canvas.scene, recordId, actor, at);
+    const app = await openBag(env.canvas.scene, recordId, actor, at);
+    if (app && s) fx?.play("opened", { x: s.rec.x + s.rec.size / 2, y: s.rec.y + s.rec.size / 2 }, s.rec.size);
+    return app;
   }
 
   // ---- Picking up --------------------------------------------------------------------------------

@@ -4,6 +4,8 @@
  * Row kinds: toggle (Boolean), invert (Boolean shown the other way round), choice (String with choices),
  * number (Number with min/max), editor (opens one of Buxa's big editors; GM only).
  */
+import { safeFxPath } from "../../core/media/fx-path.mjs";
+
 export const SETTINGS_GROUPS = Object.freeze([
   { id: "sheet", rows: [{ kind: "editor", editor: "playerSheet" }, { kind: "choice", key: "newNpcMode" }] },
   { id: "items", rows: [{ kind: "editor", editor: "itemDisplay" }, { kind: "toggle", key: "gmTags" }, { kind: "toggle", key: "dragGhost" }] },
@@ -16,6 +18,7 @@ export const SETTINGS_GROUPS = Object.freeze([
   ] },
   { id: "notices", rows: [{ kind: "number", key: "noticeSeconds" }] },
   { id: "directories", rows: [{ kind: "toggle", key: "buxaDirectories" }] },
+  { id: "mapfx", rows: [{ kind: "toggle", key: "lootFxOn" }, { kind: "path", key: "lootFxPlaced" }, { kind: "path", key: "lootFxLooted" }, { kind: "path", key: "lootFxOpened" }] },
   { id: "advanced", rows: [{ kind: "toggle", key: "debug" }] }
 ]);
 
@@ -42,6 +45,7 @@ export function buildSettingsView(defs, value, { isGM, localize: L, group }) {
     if (r.kind === "toggle") row.on = v === true;
     if (r.kind === "invert") row.on = v !== true;
     if (r.kind === "choice") row.options = Object.entries(def.choices ?? {}).map(([id, label]) => ({ id, label: L(label), on: v === id }));
+    if (r.kind === "path") Object.assign(row, { value: v ?? "", bad: Boolean(v) && !safeFxPath(v) });
     if (r.kind === "number") Object.assign(row, { value: v, min: def.range?.min ?? 0, max: def.range?.max ?? 999, step: def.range?.step ?? 1 });
     return row;
   });
@@ -57,6 +61,8 @@ export function settingValue(def, kind, raw) {
   if (kind === "toggle") return { ok: true, value: raw === true };
   if (kind === "invert") return { ok: true, value: raw !== true };
   if (kind === "choice") return Object.hasOwn(def.choices ?? {}, raw) ? { ok: true, value: raw } : { ok: false };
+  // A media file for Sequencer (R30): relative, no scheme, no ".."; empty means none.
+  if (kind === "path") return raw === "" || safeFxPath(raw) ? { ok: true, value: String(raw).trim() } : { ok: false };
   if (kind === "number") {
     const n = Number(raw);
     const min = def.range?.min ?? -Infinity;

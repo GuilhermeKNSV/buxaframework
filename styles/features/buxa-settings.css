@@ -27,4 +27,7 @@
   .bxf .bxf-set__row .bxf-seg { flex-wrap: wrap; height: auto; max-width: 100%; }
   .bxf .bxf-set__row .bxf-seg .bxf-seg__opt { height: 26px; }
   @container (max-width: 560px) { .bxf .bxf-set { grid-template-columns: 1fr; } }
+  .bxf .bxf-set__path { width: min(360px, 100%); min-width: 0; height: 30px; }
+  .bxf .window-content .bxf-set__path.is-invalid { border-color: var(--bxf-invalid); box-shadow: inset 0 0 0 1px var(--bxf-invalid); }
+  .bxf .bxf-set__bad { display: block; margin-top: 4px; color: var(--bxf-invalid); font: 500 11.5px var(--bxf-font-sans); }
 }

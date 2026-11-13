@@ -111,6 +111,11 @@ export const SETTING_DEFINITIONS = {
     name: "BUXA.Settings.EffectsShow.Name",
     hint: "BUXA.Settings.EffectsShow.Hint"
   },
+  // Sequencer effects on ground items (scene-items R30, R48). Off by default; the files default to the free JB2A pack.
+  lootFxOn: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.LootFxOn.Name", hint: "BUXA.Settings.LootFxOn.Hint" },
+  lootFxPlaced: { scope: "world", config: false, type: String, default: "modules/JB2A_DnD5e/Library/Generic/Item/GlintFew01_01_Regular_Yellow_200x200.webm", name: "BUXA.Settings.LootFxPlaced.Name", hint: "BUXA.Settings.LootFxPlaced.Hint" },
+  lootFxLooted: { scope: "world", config: false, type: String, default: "modules/JB2A_DnD5e/Library/Generic/Energy/SwirlingSparkles_01_Regular_Blue_400x400.webm", name: "BUXA.Settings.LootFxLooted.Name", hint: "BUXA.Settings.LootFxLooted.Hint" },
+  lootFxOpened: { scope: "world", config: false, type: String, default: "modules/JB2A_DnD5e/Library/Generic/Item/GlintMany01_01_Regular_Yellow_200x200.webm", name: "BUXA.Settings.LootFxOpened.Name", hint: "BUXA.Settings.LootFxOpened.Hint" },
   newNpcMode: {
     scope: "world",
     config: false,
