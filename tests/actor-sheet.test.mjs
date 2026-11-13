@@ -19,6 +19,9 @@ function stateWith(mutate = () => {}, spends = []) {
 describe("player sheet context", () => {
   it("orders attributes by the user's own order, then config order (sheets R42)", () => {
     const ctx = buildActorSheetContext({ state: stateWith(), actor: { name: "A" }, ui: { order: ["wis", "str"] }, isOwner: true, localize: L, format: F });
+    // Looks button (board 43): from the sheet's ownership flag; the actor passed in is plain data.
+    expect(ctx.looksButton).toBe(true);
+    expect(buildActorSheetContext({ state: stateWith(), actor: { name: "A" }, isOwner: false, localize: L, format: F }).looksButton).toBe(false);
     expect(ctx.attributes.map((a) => a.id)).toEqual(["wis", "str", "dex", "con", "int", "cha"]);
   });
   it("players refund only when allowed", () => {

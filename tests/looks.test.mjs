@@ -131,3 +131,4 @@ describe("token right-click looks strip", () => {
     expect(addLooksStrip(hud(), { document: { actor: {}, isOwner: false } }, { looks, L: (k) => k, doc: document })).toBe(false);
   });
 });
+
