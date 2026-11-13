@@ -1,0 +1,111 @@
+import { buildCarouselView } from "./carousel-context.mjs";
+import { isPlayerActor } from "../../services/encounter.mjs";
+import { rarityColorVar } from "../../core/rarity.mjs";
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+/** The carousel's markup for a view (also used by tools/preview-carousel.mjs). */
+export function carouselHtml(v, { localize: L, format: F }) {
+  const card = (c) => `<button type="button" class="bxf-cr__card${c.on ? " is-on" : ""}${c.done ? " is-done" : ""}${c.dead ? " is-dead" : ""}${c.faded ? " is-faded" : ""}" data-cid="${c.id}" aria-label="${esc(c.name)}">
+    <span class="bxf-cr__art"><img src="${esc(c.img)}" alt="" draggable="false">${c.ini !== null ? `<em>${c.ini}</em>` : ""}<b>${esc(c.name)}</b></span>
+    ${c.bars.map((b) => `<span class="bxf-cr__bar" style="--b: ${b.color}">${b.pct ? `<u style="width: ${b.pct}%"></u>` : ""}${b.text ? `<i>${b.text}</i>` : ""}</span>`).join("")}
+    ${c.effects.length ? `<span class="bxf-cr__fx">${c.effects.map((e) => `<span style="--f: ${e.color}" data-tooltip="${esc(e.name)} · ${esc(e.left === "∞" ? L("BUXA.Carousel.Lasting") : F("BUXA.Carousel.TurnsLeft", { n: e.left }))}"><img src="${esc(e.img)}" alt="" draggable="false"><i>${e.left}</i></span>`).join("")}${c.more ? `<span class="is-more"><i>+${c.more}</i></span>` : ""}</span>` : ""}
+  </button>`;
+
+  return `<div class="bxf-cr__round"><small>${L("BUXA.Carousel.Round")}</small>${v.round}</div>
+    <div class="bxf-cr__row">${v.cards.map(card).join("")}</div>${v.plate ? `<div class="bxf-cr__plate">${esc(v.plate)}</div>` : ""}`;
+}
+
+/**
+ * Buxa's combat carousel (board 38 A "Crown"; owner 2026-11-13: our own instead of the Combat Tracker Dock).
+ * Above the map while the scene's combat runs, for everyone: full-body art (the sheet portrait), who acts now and who
+ * already acted, the round, HP and Buxa resources, and effects with turns left. It reads the native Combat, like the
+ * combat pane, so both always agree. Clicking a card pans to its token (the GM also selects it and opens its row).
+ *
+ * deps: { env, progression: { state(actor) }, effects: { list(actor) }, registry, events? }
+ */
+export function createCarousel({ env, progression, effects, registry, events = null }) {
+  const doc = env.document;
+  const L = (k) => env.game.i18n.localize(k);
+  const F = (k, d) => env.game.i18n.format(k, d);
+  const set = (k) => registry.get(k);
+  let root = null;
+  let frame = 0;
+  const fellIn = new Map();
+
+  function bars(actor, enemy) {
+    const out = [];
+    const hp = actor?.system?.attributes?.hp;
+    if (hp && typeof hp.value === "number") out.push({ id: "hp", label: L("BUXA.Carousel.Hp"), value: hp.value, max: Number(hp.max) || 0, color: enemy ? "var(--bxf-cr-enemy)" : "var(--bxf-valid)" });
+    const n = { hp: 0, hp1: 1, hp2: 2 }[set("carouselBars")] ?? 1;
+    if (!n || !actor) return out;
+    try {
+      const st = progression.state(actor);
+      for (const r of st.resources.slice(0, n)) out.push({ id: r.id, label: r.label, value: r.value, max: r.max, color: st.cfg.resources.find((d) => d.id === r.id)?.color ?? "var(--bxf-accent)" });
+    } catch { /* an actor Buxa cannot read shows HP only */ }
+    return out;
+  }
+
+  function fx(actor) {
+    try {
+      return effects.list(actor).map(({ instance }) => ({ name: instance.name, img: instance.img, color: rarityColorVar(instance.rarity), left: Number.isInteger(instance.remaining) ? instance.remaining : null }));
+    } catch { return []; }
+  }
+
+  function view() {
+    const combat = env.game.combat;
+    if (!combat || set("carouselOn") === false) return { show: false, cards: [] };
+    const turns = combat.turns.map((c) => {
+      const actor = c.actor;
+      const enemy = !isPlayerActor(actor);
+      if (c.isDefeated && !fellIn.has(c.id)) fellIn.set(c.id, combat.round);
+      if (!c.isDefeated) fellIn.delete(c.id);
+      return {
+        id: c.id, name: c.name, img: actor?.img || c.img, initiative: c.initiative, enemy, mine: c.isOwner, hidden: c.hidden,
+        defeated: c.isDefeated, gone: c.isDefeated && combat.round > fellIn.get(c.id), current: combat.combatant?.id === c.id,
+        bars: bars(actor, enemy), effects: fx(actor)
+      };
+    });
+    return buildCarouselView({
+      isGM: env.game.user.isGM, combat: { started: combat.started, round: combat.round }, turns,
+      settings: { beforeStart: set("carouselBeforeStart") !== false, enemies: set("carouselEnemies") ?? "bars", effects: set("carouselEffects") !== false, defeated: set("carouselDefeated") ?? "fade" }
+    }, { format: F });
+  }
+
+  function draw() {
+    frame = 0;
+    if (!root) return;
+    const v = view();
+    root.hidden = !v.show;
+    root.dataset.pos = set("carouselPosition") === "bottom" ? "bottom" : "top";
+    root.dataset.size = ["s", "m", "l"].includes(set("carouselSize")) ? set("carouselSize") : "m";
+    if (!v.show) { root.innerHTML = ""; return; }
+    root.innerHTML = carouselHtml(v, { localize: L, format: F });
+  }
+  const refresh = () => { if (!frame) frame = (env.requestAnimationFrame ?? ((f) => setTimeout(f, 16)))(draw); };
+
+  function click(e) {
+    const b = e.target.closest("[data-cid]");
+    const c = b && env.game.combat?.combatants.get(b.dataset.cid);
+    const tok = c?.token?.object;
+    if (!tok?.visible) return;
+    if (env.game.user.isGM) { tok.control({ releaseOthers: true }); env.ui?.combat?.openRow?.(c.id); }
+    env.canvas.animatePan({ x: tok.center.x, y: tok.center.y });
+  }
+
+  function start() {
+    root = doc.createElement("div");
+    root.className = "bxf bxf-cr";
+    root.hidden = true;
+    root.addEventListener("click", click);
+    doc.body.append(root);
+    const H = env.Hooks;
+    for (const h of ["updateCombat", "createCombat", "deleteCombat", "combatStart", "createCombatant", "updateCombatant", "deleteCombatant",
+      "updateActor", "createActiveEffect", "updateActiveEffect", "deleteActiveEffect", "canvasReady", "updateToken"]) H.on(h, refresh);
+    events?.on("setting.changed", (p) => { if (String(p?.key).startsWith("carousel")) refresh(); });
+    events?.on("effects:changed", refresh);
+    refresh();
+  }
+
+  return { start, refresh, view };
+}

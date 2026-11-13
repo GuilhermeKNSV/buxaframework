@@ -16,6 +16,7 @@ import { beamOpacityOf } from "./core/items/display-defaults.mjs";
 import { createRechargeAuto } from "./integrations/recharge-auto.mjs";
 import { setupCombat } from "./integrations/combat-setup.mjs";
 import { createCombatPaneClass } from "./ui/combat/combat-pane.mjs";
+import { createCarousel } from "./ui/combat/carousel.mjs";
 import { createKillCanvas } from "./integrations/kill-canvas.mjs";
 import { useCardHtml } from "./ui/chat/use-card.mjs";
 import { rotateActiveDrag } from "./ui/base/item-drag.mjs";
@@ -452,6 +453,8 @@ Hooks.once("init", () => {
   sheets.corpse?.start();
   createKillCanvas({ env: globalThis, kill: combatSvc.kill, openCorpse: (t, at) => sheets.corpse?.open(t, at), notify: notices, why: (c) => (game.i18n.has(`BUXA.Kill.Why.${c}`) ? game.i18n.localize(`BUXA.Kill.Why.${c}`) : c) }).start();
   // M10-4 (board 36): Buxa's combat pane in the sidebar; the world setting "combatPane" off keeps Foundry's tracker.
+  // Board 38 A: Buxa's combat carousel above the map (settings carousel*); replaces the Combat Tracker Dock addon.
+  Hooks.once("ready", () => createCarousel({ env: globalThis, progression, effects: effectRuntime, registry: runtime.registry, events: runtime.events }).start());
   if (runtime.registry.get("combatPane") !== false) CONFIG.ui.combat = createCombatPaneClass(CONFIG.ui.combat, { env: globalThis, encounter: combatSvc.encounter, place: (c) => combatSvc.placement.place(c), itemUse, progression });
   // The inventory grid is shared by the sheet and the pop-out window (partial "bxf-inv-grid").
   foundry.applications.handlebars.loadTemplates({ "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs`, "bxf-inv-bags": `modules/${MODULE_ID}/templates/actor/inventory-bags.hbs`, "bxf-storage-panel": `modules/${MODULE_ID}/templates/storage-panel.hbs`, "bxf-npc-quick": `modules/${MODULE_ID}/templates/actor/npc-quick.hbs`, "bxf-drop-table": `modules/${MODULE_ID}/templates/actor/drop-table.hbs`, "bxf-cp-row": `modules/${MODULE_ID}/templates/combat/pane-row.hbs`, "bxf-hb-orb": `modules/${MODULE_ID}/templates/hotbar/orb.hbs`, "bxf-attach-panel": `modules/${MODULE_ID}/templates/effects/attach-panel.hbs`, "bxf-dir-folder": `modules/${MODULE_ID}/templates/directory/folder.hbs`, "bxf-dir-card": `modules/${MODULE_ID}/templates/directory/card.hbs` });

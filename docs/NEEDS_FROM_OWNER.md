@@ -1,18 +1,18 @@
 # Needs from owner (living checklist)
 
 ## Open — M10 board 38: Buxa combat carousel (owner 2026-11-13: our own instead of the Combat Tracker Dock)
-- [ ] Pick A Crown (recommended), B Ribbon or C Spotlight; check the defaults listed under it.
+- [x] Owner picked A Crown, 2026-11-13. Built.
 
 ## Open — M10 gate: combat, death, effects over time (verify in Foundry, then approve)
-Reload Foundry once (new settings and templates). Settings → Combat & death has: Buxa combat pane (on), NPCs die at 0 HP (off), Full-body portraits in the Dock (on).
+Reload Foundry once (new settings and templates). Settings → Combat & death has: Buxa combat pane (on), NPCs die at 0 HP (off), the carousel settings.
 - [ ] **Effects over time:** apply a timed effect (e.g. 2 turns, damage at start of turn) to a combatant; Next a few turns: damage runs on its own turn, the count goes down, it ends once. An "every turn" effect counts on everyone's turn.
 - [ ] **Auto-defeat:** drop anyone (player too) to 0 HP in combat: marked defeated, moves to Defeated (drawer opens). Heal above 0: revived only if Buxa marked it.
 - [ ] **KILL:** as GM hover an NPC at 0 HP → KILL; it rolls its drops, ground items land around it, token goes grey, button turns LOOT.
 - [ ] **Corpse:** double-click the corpse (GM, then a player within 10 ft): take an item; it arrives once; the window updates for both.
 - [ ] **Drop table:** NPC sheet → Inventory (GM): drop items in, right-click a row: chance, quantities, Corpse/Ground, custom odds + presets.
 - [ ] **Combat pane:** + new encounter, Add (search, drag from Actors, Add selected), Place NPCs (ghost, click, Escape), Start only after all are placed; Prev / Roll NPC init / Next / End; tray (attributes, shortcuts); drag reorder; delete removes the NPC tokens it placed.
-- [ ] **Players:** the pane shows only what they may see; "End my turn" on their turn.
-- [ ] **Combat Tracker Dock:** portraits show the sheet's full-body image; switching the setting off goes back at once.
+- [ ] **Players:** the pane shows only what they may see; "End my turn" on their turn. The tray is only on NPC rows, for the GM.
+- [ ] **Combat carousel (board 38 A):** start a combat: cards above the map with the sheet portraits, the acting one bigger and gold, HP + first resource bars, effect icons with turns left; as a player, enemies show bars without numbers and no initiative. Settings → Combat & death changes bars, enemies, effects, defeated, position, size. (Buxa's Combat Tracker Dock support was removed.)
 - [ ] **Auto-kill (optional):** turn "NPCs die at 0 HP" on and drop an NPC to 0 in combat: killed by itself, once.
 
 ## Open — M6 bags and storage (boards first)

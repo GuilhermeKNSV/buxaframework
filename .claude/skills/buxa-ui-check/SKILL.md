@@ -34,6 +34,7 @@ zero-width boxes). This check exists so those never reach the owner again.
 - Item sheets (12 tiers): `node tools/preview-items.mjs`
 - KILL, corpse window, drop table and rule dialog: `node tools/preview-kill.mjs`
 - Combat pane (sidebar, running and preparing, placing bar): `node tools/preview-combat-pane.mjs`
+- Combat carousel (board 38 A, GM and player views): `node tools/preview-carousel.mjs`
 - Item display defaults window: `node tools/preview-item-display.mjs`
 - Item tooltip and right-click menu: `node tools/preview-tooltip.mjs` (timing, placement, content)
 - Image Library: `node tools/preview-image-library.mjs` (pick, search, empty, upload, folder mode)

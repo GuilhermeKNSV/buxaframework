@@ -225,9 +225,50 @@
         "Name": "Buxa combat pane",
         "Hint": "Off: the sidebar shows the system's own combat tracker instead. Encounters are Foundry combats either way. Needs a reload."
       },
-      "DockPortraits": {
-        "Name": "Full-body portraits in the Combat Tracker Dock",
-        "Hint": "Needs the Combat Tracker Dock module. On: its portraits show each character's full-body image (the sheet portrait). Off: the Dock's own choice."
+      "CarouselOn": {
+        "Name": "Combat carousel",
+        "Hint": "Portraits above the map while a combat runs, for everyone: who acts now, bars and effects."
+      },
+      "CarouselBars": {
+        "Name": "Bars under each portrait",
+        "Hint": "HP and the first Buxa resources of the character.",
+        "hp": "HP only",
+        "hp1": "HP + first resource",
+        "hp2": "HP + first two resources"
+      },
+      "CarouselEnemies": {
+        "Name": "What players see of enemies",
+        "Hint": "Enemies' initiative is never shown to players.",
+        "bars": "Bars without numbers",
+        "none": "Nothing",
+        "exact": "Exact values"
+      },
+      "CarouselEffects": {
+        "Name": "Effects on portraits",
+        "Hint": "Effect icons with turns left; hover one for its name."
+      },
+      "CarouselBeforeStart": {
+        "Name": "Hide until combat starts",
+        "Hint": "On: nobody sees the order while the GM prepares the encounter."
+      },
+      "CarouselDefeated": {
+        "Name": "Defeated combatants",
+        "Hint": "How the carousel shows those at 0 HP or killed.",
+        "fade": "Greyed, then gone at the end of the round",
+        "stay": "Stay grey"
+      },
+      "CarouselPosition": {
+        "Name": "Carousel position",
+        "Hint": "Just for you.",
+        "top": "Top",
+        "bottom": "Bottom"
+      },
+      "CarouselSize": {
+        "Name": "Carousel size",
+        "Hint": "Just for you.",
+        "s": "Small",
+        "m": "Medium",
+        "l": "Large"
       }
     },
     "SafeMode": {
@@ -1783,7 +1824,7 @@
         "directories": "Buxa's Items, Actors and Scenes lists in the sidebar.",
         "advanced": "Help when something goes wrong.",
         "mapfx": "Optional animations for items on the map, played by the Sequencer module.",
-        "combat": "What happens when a creature drops to 0 HP."
+        "combat": "The combat pane, the carousel above the map, and what happens at 0 HP."
       },
       "EffectsWaitForGm": {
         "Name": "Effects on others wait for the GM",
@@ -2368,6 +2409,13 @@
         "busy": "Already placing.",
         "scene-changed": "Placing stopped: the scene changed."
       }
+    },
+    "Carousel": {
+      "Round": "Round",
+      "Hp": "HP",
+      "YourTurn": "{name} · your turn",
+      "TurnsLeft": "{n} turns left",
+      "Lasting": "lasting"
     }
   }
 }

@@ -27,6 +27,9 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
     #open = { dead: false, picker: false, row: null };
     #picker = { query: "", shown: PICKER_PAGE };
 
+    /** Opens one combatant's row (the carousel's click, GM). */
+    openRow(id) { this.#open.row = id; if (this.rendered) this.render({ parts: ["pane"] }); }
+
     /** dnd5e groups rows of its own tracker list; the pane has none. */
     renderGroups() {}
 

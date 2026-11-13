@@ -45,7 +45,7 @@ Next: rework M3 design to the new progression/sheets requirements → approval �
 - Not yet: auto-kill only fires in combat (from `combat:defeated`); drop resource per NPC (R26) uses dnd5e HP for now; corpse look is a grey token tint.
 - M10-3 done (8795560): `integrations/kill-canvas.mjs` (KILL/RETRY/LOOT over NPC tokens, corpse double-click via `_onClickLeft2` wrap + board dblclick), `ui/sheets/corpse-window.mjs`, `ui/sheets/drop-table.mjs` (+ rule dialog), `templates/actor/drop-table.hbs`, `templates/combat/corpse.hbs`, `styles/features/kill.css`, `tools/preview-kill.mjs`.
 - M10-4 done (b056009): `core/combat/encounter.mjs`, `services/encounter.mjs`, `integrations/npc-placement.mjs`, `ui/combat/{combat-pane,pane-context}.mjs` (extends CONFIG.ui.combat), `templates/combat/pane*.hbs`, `styles/features/combat-pane.css`, setting `combatPane`, `tools/preview-combat-pane.mjs`. `integrations/kill-setup.mjs` became `combat-setup.mjs`.
-- M10-5 done: `integrations/dock-portraits.mjs` (Dock's CombatantPortrait subclass, full-body image), setting `dockPortraits`.
-- Tests 533 (unit). Previews kill + combat pane pass the layout lint (browser with Foundry CSS). Nothing verified in Foundry yet.
+- M10-5: Dock portraits were built, then replaced the same day (owner): Buxa's own combat carousel, board 38 A Crown: `ui/combat/{carousel,carousel-context}.mjs`, `styles/features/carousel.css`, settings `carousel*`, `tools/preview-carousel.mjs`. Dock support removed. Pane tray: NPC rows, GM only.
+- Tests 536 (unit). Previews kill + combat pane pass the layout lint (browser with Foundry CSS). Nothing verified in Foundry yet.
 - Waiting: owner M10 gate (checklist at the top of NEEDS_FROM_OWNER). Then tag m10-combat.
 - Known gaps: tray attribute rolls are plain (no adv/dis menu); corpse ✝ marker not drawn (grey tint + defeated icon); main.mjs near its 600-line limit.

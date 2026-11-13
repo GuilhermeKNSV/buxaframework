@@ -119,8 +119,15 @@ export const SETTING_DEFINITIONS = {
   // M10-2 (combat-death R15, I6): off means no automatic kill ever happens.
   // M10-4 (board 36): Buxa's combat pane replaces the sidebar's combat tab. Off: Foundry's (or the system's) tracker.
   combatPane: { scope: "world", config: false, type: Boolean, default: true, requiresReload: true, name: "BUXA.Settings.CombatPane.Name", hint: "BUXA.Settings.CombatPane.Hint" },
-  // M10-5 (combat-death R13, owner Q5): the Combat Tracker Dock shows each combatant's full-body image.
-  dockPortraits: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.DockPortraits.Name", hint: "BUXA.Settings.DockPortraits.Hint" },
+  // Combat carousel (board 38 A, owner 2026-11-13): Buxa's own, instead of the Combat Tracker Dock addon.
+  carouselOn: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.CarouselOn.Name", hint: "BUXA.Settings.CarouselOn.Hint" },
+  carouselBars: { scope: "world", config: false, type: String, default: "hp1", choices: { hp: "BUXA.Settings.CarouselBars.hp", hp1: "BUXA.Settings.CarouselBars.hp1", hp2: "BUXA.Settings.CarouselBars.hp2" }, name: "BUXA.Settings.CarouselBars.Name", hint: "BUXA.Settings.CarouselBars.Hint" },
+  carouselEnemies: { scope: "world", config: false, type: String, default: "bars", choices: { bars: "BUXA.Settings.CarouselEnemies.bars", none: "BUXA.Settings.CarouselEnemies.none", exact: "BUXA.Settings.CarouselEnemies.exact" }, name: "BUXA.Settings.CarouselEnemies.Name", hint: "BUXA.Settings.CarouselEnemies.Hint" },
+  carouselEffects: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.CarouselEffects.Name", hint: "BUXA.Settings.CarouselEffects.Hint" },
+  carouselBeforeStart: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.CarouselBeforeStart.Name", hint: "BUXA.Settings.CarouselBeforeStart.Hint" },
+  carouselDefeated: { scope: "world", config: false, type: String, default: "fade", choices: { fade: "BUXA.Settings.CarouselDefeated.fade", stay: "BUXA.Settings.CarouselDefeated.stay" }, name: "BUXA.Settings.CarouselDefeated.Name", hint: "BUXA.Settings.CarouselDefeated.Hint" },
+  carouselPosition: { scope: "client", config: false, type: String, default: "top", choices: { top: "BUXA.Settings.CarouselPosition.top", bottom: "BUXA.Settings.CarouselPosition.bottom" }, name: "BUXA.Settings.CarouselPosition.Name", hint: "BUXA.Settings.CarouselPosition.Hint" },
+  carouselSize: { scope: "client", config: false, type: String, default: "m", choices: { s: "BUXA.Settings.CarouselSize.s", m: "BUXA.Settings.CarouselSize.m", l: "BUXA.Settings.CarouselSize.l" }, name: "BUXA.Settings.CarouselSize.Name", hint: "BUXA.Settings.CarouselSize.Hint" },
   autoKill: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.AutoKill.Name", hint: "BUXA.Settings.AutoKill.Hint" },
   newNpcMode: {
     scope: "world",
