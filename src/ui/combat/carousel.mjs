@@ -53,7 +53,7 @@ export function createCarousel({ env, progression, effects, registry, events = n
   }
 
   function view() {
-    const combat = env.game.combat;
+    const combat = env.game?.combat;
     if (!combat || set("carouselOn") === false) return { show: false, cards: [] };
     const turns = combat.turns.map((c) => {
       const actor = c.actor;
@@ -75,7 +75,9 @@ export function createCarousel({ env, progression, effects, registry, events = n
   function draw() {
     frame = 0;
     if (!root) return;
-    const v = view();
+    let v;
+    // A drawing error must never escape the animation frame (it would repeat on every change).
+    try { v = view(); } catch (error) { console.error("Buxa | combat carousel could not draw", error); v = { show: false, cards: [] }; }
     root.hidden = !v.show;
     root.dataset.pos = set("carouselPosition") === "bottom" ? "bottom" : "top";
     root.dataset.size = ["s", "m", "l"].includes(set("carouselSize")) ? set("carouselSize") : "m";

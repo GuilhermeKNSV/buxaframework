@@ -103,7 +103,14 @@ function fakeFoundry() {
     globals: {
       game, foundry, CONFIG: anything(), ui: anything(), canvas: withRest({ ready: false, scene: null }), PIXI: anything(),
       Hooks: {
-        once: (name, fn) => hooks.once.set(name, fn),
+        // Several "ready" (or "init") handlers may be registered: keep them all and run them all, in order.
+        once: (name, fn) => {
+          const list = hooks.once.get(name)?.list ?? [];
+          list.push(fn);
+          const all = (...args) => { for (const f of list) f(...args); };
+          all.list = list;
+          hooks.once.set(name, all);
+        },
         on: (name, fn) => hooks.on.push({ name, fn }),
         off() {}, call: () => true, callAll: () => true
       }
