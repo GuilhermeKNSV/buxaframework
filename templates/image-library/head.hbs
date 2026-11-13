@@ -11,7 +11,7 @@
       {{#each collections}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-lib="collection" data-value="{{value}}" aria-pressed="{{on}}">{{#if star}}<span class="bxf-lib__star" aria-hidden="true">★</span>{{/if}}{{label}}</button>{{/each}}
     </div>
     {{/if}}
-    {{#if canUpload}}<button type="button" class="bxf-btn" data-lib="upload"><span aria-hidden="true">⇪</span>{{localize "BUXA.Lib.Upload"}}</button><input type="file" accept="image/*" multiple hidden data-lib-file>{{/if}}
+    {{#if canUpload}}<button type="button" class="bxf-btn" data-lib="upload"><span aria-hidden="true">⇪</span>{{localize "BUXA.Lib.Upload"}}</button><input type="file" accept="image/*" multiple hidden data-lib-file aria-label="{{localize "BUXA.Lib.Upload"}}">{{/if}}
   </div>
 
   <div class="bxf-lib__crumbs">

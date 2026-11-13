@@ -1,0 +1,13 @@
+/* Reduced motion (M12 a11y pass). The last layer, so it wins over every feature's own animations and transitions
+   (a rule in bxf.base loses to bxf.features, whatever its specificity). Movement stops; end states stay. */
+@layer bxf.motion {
+  @media (prefers-reduced-motion: reduce) {
+    .bxf, .bxf *, .bxf *::before, .bxf *::after, #sidebar-tabs li {
+      animation-duration: 0.01ms;
+      animation-iteration-count: 1;
+      animation-delay: 0s;
+      transition-duration: 0.01ms;
+      transition-delay: 0s;
+    }
+  }
+}

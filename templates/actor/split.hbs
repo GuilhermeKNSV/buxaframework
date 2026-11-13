@@ -2,7 +2,7 @@
   <header class="bxf-pop__head">{{title}}</header>
   <div class="bxf-pop__stepper">
     <button type="button" class="bxf-btn bxf-btn--icon" data-pop="step" data-step="-1" aria-label="−1">−</button>
-    <input class="bxf-pop__amount" name="amount" type="number" min="1" max="{{max}}" step="1" value="{{half}}" required>
+    <input class="bxf-pop__amount" name="amount" type="number" min="1" max="{{max}}" step="1" value="{{half}}" required aria-label="{{localize "BUXA.A11y.Amount"}}">
     <button type="button" class="bxf-btn bxf-btn--icon" data-pop="step" data-step="1" aria-label="+1">+</button>
     <span class="bxf-pop__hint">{{of}}</span>
   </div>

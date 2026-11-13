@@ -1,5 +1,5 @@
 /* Buxa Framework — entry. Layer order is fixed here; every rule lives inside a .bxf scope. */
-@layer bxf.tokens, bxf.base, bxf.components, bxf.features;
+@layer bxf.tokens, bxf.base, bxf.components, bxf.features, bxf.motion;
 
 @import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap");
 @import url("./tokens.css");
@@ -44,3 +44,4 @@
 @import url("./features/carousel.css");
 @import url("./features/doc-editor.css");
 @import url("./features/sidebar-buttons.css");
+@import url("./motion.css");

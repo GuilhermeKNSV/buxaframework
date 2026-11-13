@@ -2512,6 +2512,19 @@
       "DidAll": "Saved for everyone.",
       "DidReset": "Back to the default sidebar.",
       "Locked": "The GM hid this button for everyone."
+    },
+    "A11y": {
+      "ModifierKind": "Modifier kind",
+      "Width": "Width",
+      "Link": "Linked to",
+      "Ability": "D&D ability",
+      "Attribute": "Attribute",
+      "Rarity": "Rarity",
+      "Tag": "Tag",
+      "Amount": "Amount",
+      "Name": "Name",
+      "Rows": "Rows",
+      "Cols": "Columns"
     }
   }
 }

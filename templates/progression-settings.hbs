@@ -24,8 +24,8 @@
         {{#each fields}}
         <div class="bxf-pset__row bxf-pset__row--field">
           <span class="bxf-pset__move"><button type="button" data-action="move" data-list="fields" data-id="{{id}}" data-delta="-1" aria-label="↑">↑</button><button type="button" data-action="move" data-list="fields" data-id="{{id}}" data-delta="1" aria-label="↓">↓</button></span>
-          <span class="bxf-pset__in"><input type="text" data-path="fields.{{i}}.label" value="{{label}}">{{#if isName}}<small>{{localize "BUXA.PS.NameField"}}</small>{{/if}}{{#if errLabel}}<em>{{errLabel}}</em>{{/if}}</span>
-          <input type="number" min="2" max="12" data-path="fields.{{i}}.width" data-type="int" value="{{width}}">
+          <span class="bxf-pset__in"><input type="text" data-path="fields.{{i}}.label" value="{{label}}" aria-label="{{localize "BUXA.PS.Label"}}">{{#if isName}}<small>{{localize "BUXA.PS.NameField"}}</small>{{/if}}{{#if errLabel}}<em>{{errLabel}}</em>{{/if}}</span>
+          <input type="number" min="2" max="12" data-path="fields.{{i}}.width" data-type="int" value="{{width}}" aria-label="{{localize "BUXA.A11y.Width"}}">
           {{#if canRemove}}<button type="button" class="bxf-pset__del" data-action="remove" data-list="fields" data-id="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}">✕</button>{{else}}<span></span>{{/if}}
         </div>
         {{/each}}
@@ -52,9 +52,9 @@
           <div class="bxf-pset__row bxf-pset__row--res">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="resources" data-id="{{id}}" data-delta="-1">↑</button><button type="button" data-action="move" data-list="resources" data-id="{{id}}" data-delta="1">↓</button></span>
             <input type="color" data-path="resources.{{i}}.color" value="{{color}}" aria-label="{{localize "BUXA.PS.Color"}}">
-            <span class="bxf-pset__in"><input type="text" data-path="resources.{{i}}.label" value="{{label}}">{{#if errLabel}}<em>{{errLabel}}</em>{{/if}}</span>
+            <span class="bxf-pset__in"><input type="text" data-path="resources.{{i}}.label" value="{{label}}" aria-label="{{localize "BUXA.PS.Label"}}">{{#if errLabel}}<em>{{errLabel}}</em>{{/if}}</span>
             {{#if fixed}}<span class="bxf-pset__pill">🔗 {{linkText}}</span>
-            {{else}}<span class="bxf-pset__in"><select data-path="resources.{{i}}.link">{{#each links}}<option value="{{value}}" {{#if selected}}selected{{/if}} {{#if disabled}}disabled{{/if}}>{{label}}</option>{{/each}}</select>{{#if errLink}}<em>{{errLink}}</em>{{/if}}</span>{{/if}}
+            {{else}}<span class="bxf-pset__in"><select data-path="resources.{{i}}.link" aria-label="{{localize "BUXA.A11y.Link"}}">{{#each links}}<option value="{{value}}" {{#if selected}}selected{{/if}} {{#if disabled}}disabled{{/if}}>{{label}}</option>{{/each}}</select>{{#if errLink}}<em>{{errLink}}</em>{{/if}}</span>{{/if}}
             <button type="button" class="bxf-pset__open" data-action="open" data-list="resources" data-id="{{id}}" aria-expanded="{{open}}">{{#if open}}⌄{{else}}›{{/if}}</button>
             {{#if canRemove}}<button type="button" class="bxf-pset__del" data-action="remove" data-list="resources" data-id="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}">✕</button>{{else}}<span></span>{{/if}}
           </div>
@@ -93,8 +93,8 @@
         <div class="bxf-pset__entry{{#if open}} is-open{{/if}}">
           <div class="bxf-pset__row bxf-pset__row--attr">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="attributes" data-id="{{id}}" data-delta="-1">↑</button><button type="button" data-action="move" data-list="attributes" data-id="{{id}}" data-delta="1">↓</button></span>
-            <span class="bxf-pset__in"><input type="text" data-path="attributes.{{i}}.label" value="{{label}}">{{#if errLabel}}<em>{{errLabel}}</em>{{/if}}</span>
-            <select data-path="attributes.{{i}}.ability">{{#each abilities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+            <span class="bxf-pset__in"><input type="text" data-path="attributes.{{i}}.label" value="{{label}}" aria-label="{{localize "BUXA.PS.Label"}}">{{#if errLabel}}<em>{{errLabel}}</em>{{/if}}</span>
+            <select data-path="attributes.{{i}}.ability" aria-label="{{localize "BUXA.A11y.Ability"}}">{{#each abilities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
             <span class="bxf-pset__muted">{{modText}}</span>
             <button type="button" class="bxf-pset__open" data-action="open" data-list="attributes" data-id="{{id}}" aria-expanded="{{open}}">{{#if open}}⌄{{else}}›{{/if}}</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="attributes" data-id="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}">✕</button>
@@ -133,8 +133,8 @@
           <div class="bxf-pset__row bxf-pset__row--prof">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="proficiencies" data-id="{{id}}" data-delta="-1">↑</button><button type="button" data-action="move" data-list="proficiencies" data-id="{{id}}" data-delta="1">↓</button></span>
             <span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.{{i}}.enabled" data-type="bool" {{#if enabled}}checked{{/if}} aria-label="{{localize "BUXA.PS.Enabled"}}"><span></span></span>
-            <span class="bxf-pset__in"><input type="text" data-path="proficiencies.entries.{{i}}.label" value="{{label}}">{{#if errLabel}}<em>{{errLabel}}</em>{{/if}}</span>
-            <select data-path="proficiencies.entries.{{i}}.attributeId">{{#each attrs}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+            <span class="bxf-pset__in"><input type="text" data-path="proficiencies.entries.{{i}}.label" value="{{label}}" aria-label="{{localize "BUXA.PS.Label"}}">{{#if errLabel}}<em>{{errLabel}}</em>{{/if}}</span>
+            <select data-path="proficiencies.entries.{{i}}.attributeId" aria-label="{{localize "BUXA.A11y.Attribute"}}">{{#each attrs}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
             <button type="button" class="bxf-pset__open" data-action="open" data-list="proficiencies" data-id="{{id}}" aria-expanded="{{open}}">{{#if open}}⌄{{else}}›{{/if}}</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="proficiencies" data-id="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}">✕</button>
           </div>
@@ -177,8 +177,8 @@
         {{#each tiers}}
         <div class="bxf-pset__row bxf-pset__row--tier">
           <b>{{n}}</b>
-          <select data-path="rebirthTiers.{{i}}.rarity">{{#each rarities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
-          <input type="text" maxlength="10" data-path="rebirthTiers.{{i}}.tag" value="{{tag}}">
+          <select data-path="rebirthTiers.{{i}}.rarity" aria-label="{{localize "BUXA.A11y.Rarity"}}">{{#each rarities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          <input type="text" maxlength="10" data-path="rebirthTiers.{{i}}.tag" value="{{tag}}" aria-label="{{localize "BUXA.A11y.Tag"}}">
           <span class="bxf-pset__badge-preview" style="--c: {{color}}">{{n}}</span>
           {{#if canRemove}}<button type="button" class="bxf-pset__del" data-action="remove" data-list="tiers" data-id="{{i}}" aria-label="{{localize "BUXA.PS.Remove"}}">✕</button>{{else}}<span></span>{{/if}}
         </div>

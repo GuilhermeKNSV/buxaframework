@@ -206,7 +206,7 @@
               {{/if}}
               <div class="bxf-field"><span>{{localize "BUXA.Config.Faces"}}</span><div class="bxf-stepper{{#if err.faces}} is-invalid{{/if}}"><span class="bxf-stepper__pre">d</span><input type="text" inputmode="numeric" data-path="{{path}}.faces" data-type="int" value="{{faces}}" aria-label="{{localize "BUXA.Config.Faces"}}"></div></div>
               <div class="bxf-field"><span>{{localize "BUXA.Config.Modifier"}}</span><div class="bxf-inline">
-                <select data-path="{{path}}.modifier.kind">{{#each modifierKind}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+                <select data-path="{{path}}.modifier.kind" aria-label="{{localize "BUXA.A11y.ModifierKind"}}">{{#each modifierKind}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
                 {{#if hasModifierKey}}<select data-path="{{path}}.modifier.key" aria-label="{{localize "BUXA.Config.Attribute"}}">{{#each modifierKey}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
               </div></div>
               {{#if err.count}}<p class="bxf-field-error bxf-span4">{{localize "BUXA.Config.Count"}}: {{err.count}}</p>{{/if}}
@@ -327,7 +327,7 @@
             </div>
           </div>
         </div>
-        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.MainDiceLabel"}}</div></div><select data-path="display.mainDice">{{#each display.mainDice}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.MainDiceLabel"}}</div></div><select data-path="display.mainDice" aria-label="{{localize "BUXA.Config.MainDiceLabel"}}">{{#each display.mainDice}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
         <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Config.RollNoteLabel"}}</div></div><div class="bxf-seg bxf-seg--sm">{{#each display.rollNote}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="display.rollNote" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div></div>
       </div>
       <div class="bxf-card2">

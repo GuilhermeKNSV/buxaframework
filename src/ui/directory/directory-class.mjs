@@ -271,7 +271,7 @@ export function createDirectoryClass(applications, cfg) {
       const { DialogV2 } = env.foundry.applications.api;
       const name = await DialogV2.prompt({
         window: { title: L("BUXA.Dir.RenameTab") }, classes: ["bxf", "bxf-dialog"],
-        content: `<input type="text" name="name" maxlength="32" autofocus>`,
+        content: `<input type="text" name="name" maxlength="32" autofocus aria-label="${L("BUXA.A11y.Name")}">`,
         render: (_e, dialog) => { const i = dialog.element.querySelector("input[name=name]"); i.value = tab.name; i.select(); },
         ok: { label: L("BUXA.Dir.Rename"), icon: "", callback: (_e, b) => b.form.elements.name.value.trim() }
       }).catch(() => null);
