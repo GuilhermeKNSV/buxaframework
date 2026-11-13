@@ -1,5 +1,11 @@
 # Needs from owner (living checklist)
 
+## Open — overnight work 2026-11-13 (owner asleep; Claude picked the recommended options, please confirm)
+Backup of the state before the night: `C:/Users/Gui/Desktop/Buxa/pre sleeping build` (full copy with git history, commit 299d3c7).
+- [ ] **Combat fixes:** after Prev, pressing Next again no longer runs effects or recharge twice (high-water mark per combat). Macros: `game.modules.get("buxaframework").api.combat.snapshot()` / `.history()`, hooks `buxaframework.combatTurn`, `buxaframework.combatantDefeated`, `buxaframework.combatantRevived`. Tray: right-click an attribute for advantage / disadvantage.
+- [ ] **Board 39 (picked A):** Actors sidebar → + : the New actor form (Player / NPC Quick / NPC Visual / other types; the Characters/NPCs switch picks the default). Drag an actor from the sidebar over the map: footprint where it will land (Shift: no snap) and the distance from your selected token. Character sheet → open an attribute's breakdown → click an item line (dotted): the sheet jumps to the Inventory and flashes that item.
+- [ ] **Board 40 (picked A):** Ctrl-click several actors or items → **Edit** on the selection bar (or right-click one → Edit): sections, tick only what to change, Apply. Actors: name, picture, token image, size, scale, disposition, name/bars display, lock rotation, vision, light (live preview). Items: name, picture, rarity, stackable + max, can be equipped.
+
 ## Open — M10 board 38: Buxa combat carousel (owner 2026-11-13: our own instead of the Combat Tracker Dock)
 - [x] Owner picked A Crown, 2026-11-13. Built.
 
