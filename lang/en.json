@@ -2239,6 +2239,74 @@
         "empty": "Quantity 0.",
         "stacked": "On the same spot as another item."
       }
+    },
+    "Drops": {
+      "Title": "Drops · {name}",
+      "Count": "{n} of {max} slots",
+      "Item": "Item",
+      "Chance": "Chance",
+      "Quantity": "Quantity",
+      "Where": "Where",
+      "Min": "Min quantity",
+      "Max": "Max quantity",
+      "Dest": {
+        "corpse": "Corpse",
+        "ground": "Ground"
+      },
+      "AddHint": "Drop any item here (from a sheet, the Items list, a bag) to add it. Right-click a row for chance, quantity, weights and where it lands.",
+      "Rule": "Drop rule",
+      "Save": "Save",
+      "Remove": "Remove from drop",
+      "Weights": "Custom odds per quantity",
+      "WeightsHint": "Off: every quantity is equally likely. Your weights are kept either way.",
+      "Preset": {
+        "equal": "Equal",
+        "lower": "Lower",
+        "higher": "Higher",
+        "minimum": "Minimum"
+      },
+      "Added": "{name} added to the drops.",
+      "Why": {
+        "full": "The drop table is full.",
+        "not-allowed": "Only the GM or the NPC's owner can change its drops.",
+        "bad-entry": "That rule cannot be saved: {why}.",
+        "zero": "All weights are zero: give at least one quantity a weight.",
+        "stale": "Someone else changed these drops; try again.",
+        "failed": "The drops could not be saved.",
+        "error": "The drops could not be saved."
+      }
+    },
+    "Corpse": {
+      "Title": "{name} · remains",
+      "Hint": "Click an item to take it (it goes to your character through the GM).",
+      "Empty": "Nothing left.",
+      "Took": "{actor} took {name} ×{qty}.",
+      "Why": {
+        "no-character": "Select or link your character first.",
+        "too-far": "Too far from the corpse.",
+        "taken": "Someone already took that.",
+        "gone": "That is no longer there.",
+        "not-your-character": "Only your own character can take that.",
+        "no-token": "Your character needs a token on this scene.",
+        "not-allowed": "You cannot take that.",
+        "no-gm": "Looting needs a GM online.",
+        "full": "No room in that inventory.",
+        "write-failed": "It could not be saved; try again."
+      }
+    },
+    "Kill": {
+      "kill": "KILL",
+      "retry": "RETRY",
+      "loot": "LOOT",
+      "Done": "{name} is dead: {corpse} on the corpse, {ground} on the ground.",
+      "Why": {
+        "not-down": "It still has HP.",
+        "not-npc": "Only NPCs can be killed.",
+        "not-allowed": "Only the GM can kill.",
+        "gone": "That token is gone.",
+        "no-scene": "No scene.",
+        "write-failed": "It could not be saved; press RETRY."
+      }
     }
   }
 }

@@ -1,0 +1,18 @@
+{{!-- NPC drop table (M10-3, board 37). GM only. Rows are copies of items; right-click a row for its rule. --}}
+<section class="bxf-drops" data-bxf-drops aria-label="{{title}}">
+  <header class="bxf-drops__head"><b>{{title}}</b><span>{{count}}</span></header>
+  {{#if rows.length}}
+  <div class="bxf-drops__row is-head" aria-hidden="true"><span></span><span>{{localize "BUXA.Drops.Item"}}</span><span>{{localize "BUXA.Drops.Chance"}}</span><span>{{localize "BUXA.Drops.Quantity"}}</span><span>{{localize "BUXA.Drops.Where"}}</span></div>
+  {{#each rows}}
+  <div class="bxf-drops__row" data-drop-id="{{id}}" style="--c: {{color}}" role="button" tabindex="0">
+    <span class="bxf-drops__art"><img src="{{img}}" alt="" draggable="false"></span>
+    <span class="bxf-drops__name">{{name}}</span>
+    <span class="bxf-drops__chance"><span>{{chance}}%</span><i><u style="width: {{chance}}%"></u></i></span>
+    <span class="bxf-drops__qty">{{qty}}</span>
+    <span class="bxf-drops__dest">{{dest}}</span>
+  </div>
+  {{/each}}
+  {{/if}}
+  {{#each problems}}<p class="bxf-drops__problem">{{this}}</p>{{/each}}
+  <p class="bxf-drops__add">{{localize "BUXA.Drops.AddHint"}}</p>
+</section>

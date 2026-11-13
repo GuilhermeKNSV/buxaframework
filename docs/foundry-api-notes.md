@@ -294,3 +294,9 @@ Status: VERIFIED (client/common source).
 - `client/documents/combat.mjs` `_manageTurnEvents()`: active GM runs the private turn events, then **every client** gets `Hooks.callAll("combatTurnChange", combat, previous, current)`; `previous`/`current` = `{ round, turn, combatantId, tokenId }`. The private `#onStartTurn/#onEndTurn` fire no hooks and also fire when the current combatant is replaced at the same index, so Buxa derives its own forward-only turn steps from `combatTurnChange` (R38) with a once-per-state key (R11).
 - Defeat like the tracker: `applications/sidebar/tabs/combat-tracker.mjs` `_onToggleDefeatedStatus` = `combatant.update({defeated})` + `actor.toggleStatusEffect(CONFIG.specialStatusEffects.DEFEATED, {overlay:true, active})`. `Combatant#isDefeated` = `defeated || actor.statuses.has(DEFEATED)`.
 - Unlinked tokens: `client/documents/actor-delta.mjs` `_onUpdate` calls `Hooks.callAll("updateActor", syntheticActor, changed, ...)`, so HP changes on unlinked tokens reach `updateActor` with the synthetic actor (`combatant.actor` is that same object).
+
+## KILL button and corpse double-click (M10-3, verified in V14 source)
+- `client/canvas/placeables/placeable-object.mjs` hover in/out: `Hooks.callAll("hover" + embeddedName, object, hovered)` → `hoverToken(token, hovered)`.
+- `client/canvas/board.mjs`: `Hooks.callAll("canvasPan", canvas, constrained)` after each pan.
+- `client/canvas/placeables/token.mjs` `_onClickLeft2` opens the actor sheet; allowed only by `_canView` (actor LIMITED). Buxa wraps `CONFIG.Token.objectClass.prototype._onClickLeft2` so a corpse opens its window instead; users without LIMITED never reach it, so a `dblclick` listener on `#board` hit-tests visible corpse tokens for them.
+- `client/applications/api/dialog.mjs` `DialogV2.wait({ render(event, dialog) })` runs on every render (live readouts in the drop rule dialog).

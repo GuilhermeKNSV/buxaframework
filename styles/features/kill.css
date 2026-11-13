@@ -1,0 +1,97 @@
+/* KILL, corpse and drop table — approved design: design/m5/project/KillLoot.dc.html (board 37). */
+@layer bxf.features {
+  /* ---- Drop table on the NPC sheet (GM) ---- */
+  .bxf .bxf-drops { container-type: inline-size; margin: 14px 0 4px; border-radius: 8px; background: var(--bxf-surface-0); box-shadow: inset 0 0 0 1px var(--bxf-line); overflow: hidden; }
+  .bxf .bxf-drops__head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--bxf-line); color: var(--bxf-text-strong); font: 600 13.5px var(--bxf-font-sans); }
+  .bxf .bxf-drops__head span { margin-left: auto; color: var(--bxf-ink-muted); font: 500 11px var(--bxf-font-sans); }
+  .bxf .bxf-drops__row {
+    display: grid; grid-template-columns: 38px minmax(0, 1fr) minmax(70px, 110px) 56px 64px; gap: 10px; align-items: center;
+    padding: 7px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); color: var(--bxf-text-body); font: 500 12px var(--bxf-font-sans);
+    cursor: context-menu; transition: background 0.15s;
+  }
+  .bxf .bxf-drops__row:not(.is-head):hover, .bxf .bxf-drops__row:focus-visible { outline: none; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 14%, transparent), transparent 70%); }
+  .bxf .bxf-drops__row.is-head { padding-top: 6px; padding-bottom: 6px; color: var(--bxf-ink-faint); font: 600 10px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; cursor: default; }
+  .bxf .bxf-drops__row.is-head span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .bxf .bxf-drops__art { width: 34px; height: 34px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--c); background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c) 30%, var(--bxf-surface-1)), var(--bxf-surface-0)); overflow: hidden; }
+  .bxf .bxf-drops__art img { display: block; width: 100%; height: 100%; object-fit: contain; border: none; }
+  .bxf .bxf-drops__name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--bxf-text-strong); }
+  .bxf .bxf-drops__chance { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .bxf .bxf-drops__chance span { color: var(--bxf-text-strong); font: 600 10.5px var(--bxf-font-sans); }
+  .bxf .bxf-drops__chance i { display: block; height: 4px; border-radius: 2px; background: var(--bxf-surface-2); }
+  .bxf .bxf-drops__chance u { display: block; height: 100%; border-radius: 2px; background: var(--bxf-accent); }
+  .bxf .bxf-drops__dest { padding: 1px 6px; border-radius: 9px; border: 1px solid var(--bxf-line-strong); color: var(--bxf-ink-muted); font: 600 10px var(--bxf-font-sans); text-align: center; }
+  .bxf .bxf-drops__add { margin: 10px 12px; padding: 10px; border: 1px dashed var(--bxf-line-strong); border-radius: 4px; color: var(--bxf-ink-muted); font: 500 11.5px var(--bxf-font-sans); text-align: center; }
+  @container (max-width: 440px) {
+    .bxf .bxf-drops__row { grid-template-columns: 30px minmax(0, 1fr) 52px 38px 56px; gap: 8px; padding-left: 8px; padding-right: 8px; }
+    .bxf .bxf-drops__art { width: 30px; height: 30px; }
+  }
+  .bxf .bxf-drops__problem { margin: 6px 12px 0; color: var(--bxf-warning); font: 500 11px var(--bxf-font-sans); }
+
+  /* ---- Drop rule dialog (R24, R35) ---- */
+  .bxf .bxf-drule { display: flex; flex-direction: column; gap: 10px; width: min(380px, 100%); }
+  .bxf .bxf-drule .bxf-input { height: 28px; padding: 0 6px; }
+  .bxf .bxf-drule__head { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 4px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 26%, transparent), transparent 80%); }
+  .bxf .bxf-drule__head img { width: 30px; height: 30px; border: none; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--c); }
+  .bxf .bxf-drule__head b { color: var(--bxf-text-strong); font: 700 13px var(--bxf-font-sans); }
+  .bxf .bxf-drule__row { display: grid; grid-template-columns: minmax(0, 90px) minmax(0, 1fr) 64px; gap: 10px; align-items: center; color: var(--bxf-text-body); font: 500 12px var(--bxf-font-sans); }
+  .bxf .bxf-drule__row input[type="range"] { width: 100%; min-width: 0; accent-color: var(--bxf-accent); }
+  .bxf .bxf-drule__row .bxf-input { width: 64px; }
+  .bxf .bxf-drule__chips { grid-column: span 2; display: flex; gap: 6px; }
+  .bxf .bxf-drule__chips label { display: flex; cursor: pointer; }
+  .bxf .bxf-drule__chips input { position: absolute; opacity: 0; pointer-events: none; }
+  .bxf .bxf-drule__chips span { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-0); color: var(--bxf-ink-muted); font: 600 12px var(--bxf-font-sans); transition: background 0.15s, color 0.15s; }
+  .bxf .bxf-drule__chips input:checked + span { border-color: var(--bxf-accent); background: var(--bxf-accent); color: var(--bxf-accent-ink); }
+  .bxf .bxf-drule__chips input:focus-visible + span { outline: 2px solid var(--bxf-focus); }
+  .bxf .bxf-drule__toggle { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--bxf-text-strong); font: 600 12px var(--bxf-font-sans); }
+  .bxf .bxf-drule__toggle { cursor: pointer; }
+  .bxf .bxf-drule__toggle input { position: absolute; opacity: 0; pointer-events: none; }
+  .bxf .bxf-drule__sw { position: relative; flex: none; width: 30px; height: 16px; border-radius: 8px; background: var(--bxf-surface-2); box-shadow: inset 0 0 0 1px var(--bxf-line-strong); transition: background 0.18s; }
+  .bxf .bxf-drule__sw::after { content: ""; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--bxf-ink-muted); transition: translate 0.18s cubic-bezier(.16, 1, .3, 1), background 0.18s; }
+  .bxf .bxf-drule__toggle input:checked + .bxf-drule__sw { background: color-mix(in srgb, var(--bxf-accent) 35%, var(--bxf-surface-2)); }
+  .bxf .bxf-drule__toggle input:checked + .bxf-drule__sw::after { translate: 14px 0; background: var(--bxf-accent); }
+  .bxf .bxf-drule__toggle input:focus-visible + .bxf-drule__sw { outline: 2px solid var(--bxf-focus); }
+  .bxf .bxf-drule__toggle small { flex-basis: 100%; color: var(--bxf-ink-muted); font: 500 11px var(--bxf-font-sans); }
+  .bxf .bxf-drule__wbox { display: flex; flex-direction: column; gap: 8px; transition: opacity 0.2s; }
+  .bxf .bxf-drule__wbox.is-off { opacity: 0.45; }
+  .bxf .bxf-drule__presets { display: flex; flex-wrap: wrap; gap: 4px; }
+  .bxf .bxf-drule__presets button { width: auto; height: 24px; min-height: 0; margin: 0; padding: 0 10px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-0); color: var(--bxf-text-body); font: 600 11px var(--bxf-font-sans); line-height: 1; }
+  .bxf .bxf-drule__presets button:hover { border-color: var(--bxf-accent); color: var(--bxf-text-strong); }
+  .bxf .bxf-drule__weights { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; max-height: 180px; overflow-y: auto; }
+  .bxf .bxf-drule__weights label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 6px; align-items: center; padding: 4px 6px; border: 1px solid var(--bxf-line); }
+  .bxf .bxf-drule__weights b { color: var(--bxf-text-strong); font: 700 11px var(--bxf-font-sans); }
+  .bxf .bxf-drule__weights .bxf-input { width: 100%; min-width: 0; }
+  .bxf .bxf-drule__weights small { grid-column: span 2; color: var(--bxf-valid); font: 600 10.5px var(--bxf-font-sans); }
+  .bxf .bxf-drule__err { margin: 0; color: var(--bxf-invalid); font: 600 11.5px var(--bxf-font-sans); }
+
+  /* ---- Corpse window ---- */
+  .bxf.bxf-corpse-win .window-content { padding: 0; }
+  .bxf .bxf-corpse { width: 300px; max-width: 100%; }
+  .bxf .bxf-corpse__grid { display: grid; grid-template-columns: repeat(auto-fill, 46px); gap: 6px; padding: 12px; }
+  .bxf .bxf-corpse button.bxf-corpse__item {
+    position: relative; width: 46px; height: 46px; min-height: 0; margin: 0; padding: 0; border: none; border-radius: 4px;
+    box-shadow: inset 0 0 0 1px var(--c); background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c) 30%, var(--bxf-surface-1)), var(--bxf-surface-0));
+    cursor: pointer; transition: translate 0.15s, box-shadow 0.15s;
+  }
+  .bxf .bxf-corpse button.bxf-corpse__item:hover, .bxf .bxf-corpse button.bxf-corpse__item:focus-visible { outline: none; translate: 0 -2px; box-shadow: inset 0 0 0 1px var(--c), 0 0 0 2px color-mix(in srgb, var(--c) 45%, transparent), 0 8px 14px -6px black; }
+  .bxf .bxf-corpse button.bxf-corpse__item[disabled] { opacity: 0.5; cursor: wait; translate: none; }
+  .bxf .bxf-corpse__item img { display: block; width: 100%; height: 100%; object-fit: contain; border: none; pointer-events: none; }
+  .bxf .bxf-corpse__item i { position: absolute; right: 3px; bottom: 1px; color: white; font: 700 10px var(--bxf-font-sans); font-style: normal; text-shadow: 0 1px 2px black; }
+  .bxf .bxf-corpse__empty { margin: 0; padding: 16px 12px; color: var(--bxf-ink-muted); font: 500 12px var(--bxf-font-sans); text-align: center; }
+  .bxf .bxf-corpse__foot { margin: 0; padding: 0 12px 10px; color: var(--bxf-ink-muted); font: 500 11px var(--bxf-font-sans); }
+
+  /* ---- KILL / LOOT button over a token (GM) ---- */
+  .bxf.bxf-killbtn {
+    position: fixed; z-index: 60; translate: -50% -100%; height: 24px; margin: 0; padding: 0 12px; border: none; border-radius: 14px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--bxf-invalid) 85%, black), color-mix(in srgb, var(--bxf-invalid) 45%, black));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bxf-invalid) 45%, white), 0 8px 14px -4px black;
+    color: white; font: 800 11px var(--bxf-font-display); letter-spacing: 0.18em; line-height: 24px; cursor: pointer;
+    animation: bxf-killbtn-in 0.18s cubic-bezier(.16, 1, .3, 1); transition: scale 0.12s, filter 0.12s;
+  }
+  .bxf.bxf-killbtn:hover { scale: 1.06; filter: brightness(1.12); }
+  .bxf.bxf-killbtn:focus-visible { outline: 2px solid var(--bxf-focus); }
+  .bxf.bxf-killbtn.is-loot { background: linear-gradient(180deg, var(--bxf-accent), color-mix(in srgb, var(--bxf-accent) 45%, black)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bxf-accent) 45%, white), 0 8px 14px -4px black; color: var(--bxf-accent-ink); }
+  .bxf.bxf-killbtn.is-retry { background: linear-gradient(180deg, var(--bxf-warning), color-mix(in srgb, var(--bxf-warning) 45%, black)); color: black; }
+  .bxf.bxf-killbtn.is-busy { opacity: 0.6; cursor: wait; }
+  @keyframes bxf-killbtn-in { from { opacity: 0; translate: -50% -80%; } }
+  @media (prefers-reduced-motion: reduce) { .bxf.bxf-killbtn { animation: none; } }
+}

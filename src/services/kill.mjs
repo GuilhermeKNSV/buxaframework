@@ -93,8 +93,11 @@ export function createKill({ gateway, authority, inventory, loot, getRules, foun
     const user = F.user(senderId) ?? reject("not-allowed");
     const actor = await F.actor(payload.actorUuid);
     if (!actor || !actor.testUserPermission(user, "OWNER")) reject("not-allowed");
+    if (actor === token.actor) reject("not-your-character");
     if (!user.isGM) {
-      if (user.character?.id !== actor.id) reject("not-your-character");
+      // Their own character: the assigned one, or one linked to them on its sheet (sheets R8).
+      const linked = actor._source?.flags?.buxaframework?.linkedUsers ?? [];
+      if (user.character?.id !== actor.id && !linked.includes(user.id)) reject("not-your-character");
       const mine = F.tokensOf(actor, scene).find((t) => !t.hidden) ?? reject("no-token");
       const grid = F.grid(scene);
       const far = distanceUnits(loot.internals.tokenCenter(mine, grid), loot.internals.tokenCenter(token, grid), grid.size, grid.distance);

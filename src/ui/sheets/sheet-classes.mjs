@@ -14,12 +14,14 @@ import { readItemRules } from "../../core/items/rules.mjs";
 import { createEffectInfo } from "../base/effect-info.mjs";
 import { readVersioned } from "../../core/versioned.mjs";
 import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mjs";
+import { createDropTable } from "./drop-table.mjs";
+import { createCorpseWindows } from "./corpse-window.mjs";
 
 /**
  * Builds the sheet classes from Foundry's application namespace (passed in, so nothing
  * touches Foundry globals at import time). `env` supplies game/CONFIG access for context.
  */
-export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false, bagAccess = null, myActor = () => null, npc = null } = {}) {
+export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false, bagAccess = null, myActor = () => null, npc = null, kill = null } = {}) {
   // Set below, once the strip exists; the item sheet draws an Effect as an effect sheet (M5-7, board 16).
   let effectSheets = null;
   const fxInfo = createEffectInfo(env, { resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id });
@@ -177,6 +179,9 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   effectSheets = effects ? createEffectSheets(applications, BuxaAppMixin, {
     env, effects, resourceLabel, allowed: (actor, instance) => fxStrip.allowed(actor, instance), openEditor: (uuid) => effectsUi?.openEditor(uuid)
   }) : null;
+  // NPC drop tables (M10-3, board 37): a sheet item dropped on the box is copied in.
+  const dropTable = kill ? createDropTable({ env, kill }) : null;
+  if (dropTable) outside = { ...outside, drops: (sheet, drop) => dropTable.dropFromSheet(sheet, drop) };
   const invTab = inventory ? createInventoryTab({ fxStrip, inventory, equipment, itemUse, transfers, env, outside, ghost, gateway, itemContextFor, plainDefault: () => itemDisplay?.()?.item?.plainIcon === true }) : null;
   // Pop-out inventory windows (owner 2026-11-09).
   const floating = registry ? createFloatingInventory(applications, BuxaAppMixin, { env, registry, invTab }) : null;
@@ -184,10 +189,12 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   // Bag windows (M6, board 26): a carried bag popped out, a bag on the scene.
   const bagWindows = registry && invTab && bagAccess ? createBagWindows(applications, BuxaAppMixin, { env, registry, invTab, inventory, bagAccess, equipment, myActor }) : null;
   if (bagWindows) invTab.setBagWindows(bagWindows);
-  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, env, npc });
+  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, env, npc, dropTable });
   // NPCs get the same sheet as their default (spec sheets R2, R16: one sheet, two presentations).
   class NpcSheet extends ActorSheet {}
-  return { ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows };
+  // Corpse windows (M10-3, board 37): what is left on a dead NPC, taken through the GM.
+  const corpse = kill ? createCorpseWindows(applications, BuxaAppMixin, { env, kill, myActor }) : null;
+  return { ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows, corpse };
 }
 
 function targetLabel(target, CONFIG, game) {

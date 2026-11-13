@@ -16,7 +16,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Buxa player sheet (M3). Thin: every rule lives in the progression service / core; this class
  * turns clicks into service calls and renders. deps: { progression, uiState, env }.
  */
-export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, env, npc = null }) {
+export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, env, npc = null, dropTable = null }) {
   const { HandlebarsApplicationMixin, DialogV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -73,7 +73,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         inv: invTab?.context(actor, this),
         fx: fxStrip?.context(actor),
         // Quick NPC (M7, board 29 A): one dense page, no Stats page, no level-up effects.
-        quick: npc?.modeOf(actor) === "quick"
+        quick: npc?.modeOf(actor) === "quick",
+        drops: dropTable?.context(actor) ?? null
       };
     }
 
@@ -84,6 +85,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       invTab?.wire(this);
       fxStrip?.wire(this);
       npcTools?.wire(this);
+      dropTable?.wire(this);
     }
 
     async _onRender(context, options) {
@@ -305,6 +307,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
 
     /** Native drops (Items sidebar, compendiums, other sheets) go through the inventory (D1, R40, R51). */
     async _onDropItem(event, item) {
+      // Onto an NPC's drop table (M10-3): a copy of the item, never the item itself.
+      if (dropTable && event.target?.closest?.("[data-bxf-drops]")) return dropTable.add(this.actor, item.toObject());
       // Without an inventory an Effect still becomes a condition, never an item (effects R34).
       if (!invTab && fxStrip?.isEffect(item)) return fxStrip.drop(this, item);
       return invTab ? invTab.dropNative(this, event, item) : super._onDropItem(event, item);

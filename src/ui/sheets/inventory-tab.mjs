@@ -223,6 +223,8 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
         return res.ok;
       },
       onDropOutside: async (drop) => {
+        // Onto an NPC's drop table (M10-3): copied in, the item itself stays.
+        if (drop.target?.closest?.("[data-bxf-drops]") && outside.drops) return outside.drops(sheet, drop);
         // Another window of the same character (pop-out inventory ↔ sheet): an equipment slot equips, the grid moves.
         const same = await dropOnOwnWindow(sheet, drop);
         if (same !== null) return same;

@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;display:flex;flex-direction:column;gap:20px}</style></head>
+<body class="vtt game system-dnd5e theme-dark"><div id="s"><div class="application bxf bxf-player-sheet themed theme-dark" style="position:relative;width:620px;height:340px;display:flex;flex-direction:column">
+<header class="window-header"><h1 class="window-title">Bandit Captain</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
+<section class="window-content"><div style="padding:10px"><section class="bxf-drops" data-bxf-drops aria-label="Drops · Bandit Captain">
+  <header class="bxf-drops__head"><b>Drops · Bandit Captain</b><span>4 of 12 slots</span></header>
+  <div class="bxf-drops__row is-head" aria-hidden="true"><span></span><span>Item</span><span>Chance</span><span>Quantity</span><span>Where</span></div>
+  <div class="bxf-drops__row" data-drop-id="a" style="--c: var(--bxf-rarity-epic)" role="button" tabindex="0">
+    <span class="bxf-drops__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/swords/sword-guard-blue.webp" alt="" draggable="false"></span>
+    <span class="bxf-drops__name">Stormcaller</span>
+    <span class="bxf-drops__chance"><span>15%</span><i><u style="width: 15%"></u></i></span>
+    <span class="bxf-drops__qty">1</span>
+    <span class="bxf-drops__dest">Corpse</span>
+  </div>
+  <div class="bxf-drops__row" data-drop-id="b" style="--c: var(--bxf-rarity-uncommon)" role="button" tabindex="0">
+    <span class="bxf-drops__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/consumables/potions/bottle-round-corked-red.webp" alt="" draggable="false"></span>
+    <span class="bxf-drops__name">Healing Potion</span>
+    <span class="bxf-drops__chance"><span>60%</span><i><u style="width: 60%"></u></i></span>
+    <span class="bxf-drops__qty">1–3</span>
+    <span class="bxf-drops__dest">Corpse</span>
+  </div>
+  <div class="bxf-drops__row" data-drop-id="c" style="--c: var(--bxf-rarity-legendary)" role="button" tabindex="0">
+    <span class="bxf-drops__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/commodities/currency/coins-plain-stack-gold.webp" alt="" draggable="false"></span>
+    <span class="bxf-drops__name">Gold coins of the Long Forgotten Western Kingdoms</span>
+    <span class="bxf-drops__chance"><span>100%</span><i><u style="width: 100%"></u></i></span>
+    <span class="bxf-drops__qty">5–20</span>
+    <span class="bxf-drops__dest">Ground</span>
+  </div>
+  <div class="bxf-drops__row" data-drop-id="d" style="--c: var(--bxf-rarity-common)" role="button" tabindex="0">
+    <span class="bxf-drops__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/sundries/scrolls/scroll-rolled-tan.webp" alt="" draggable="false"></span>
+    <span class="bxf-drops__name">Bandit&#x27;s Map</span>
+    <span class="bxf-drops__chance"><span>35%</span><i><u style="width: 35%"></u></i></span>
+    <span class="bxf-drops__qty">1</span>
+    <span class="bxf-drops__dest">Corpse</span>
+  </div>
+  <p class="bxf-drops__problem">entry 5: chance must be 0 to 100</p>
+  <p class="bxf-drops__add">Drop any item here (from a sheet, the Items list, a bag) to add it. Right-click a row for chance, quantity, weights and where it lands.</p>
+</section>
+</div></section></div></div><div id="d"><div class="application bxf bxf-drule-dialog themed theme-dark" style="position:relative;width:420px;height:470px;display:flex;flex-direction:column">
+<header class="window-header"><h1 class="window-title">Drop rule</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
+<section class="window-content"><form style="padding:10px"><div class="bxf bxf-drule">
+      <header class="bxf-drule__head" style="--c: var(--bxf-rarity-uncommon)"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/consumables/potions/bottle-round-corked-red.webp" alt=""><b>Healing Potion</b></header>
+      <label class="bxf-drule__row"><span>Chance</span>
+    <input type="range" name="chance-r" min="0" max="100" step="1" value="60" data-twin="chance">
+    <input class="bxf-input" type="number" name="chance" min="0" max="100" step="1" value="60" data-twin="chance-r"></label>
+      <label class="bxf-drule__row"><span>Min quantity</span>
+    <input type="range" name="min-r" min="1" max="100" step="1" value="1" data-twin="min">
+    <input class="bxf-input" type="number" name="min" min="1" max="100" step="1" value="1" data-twin="min-r"></label>
+      <label class="bxf-drule__row"><span>Max quantity</span>
+    <input type="range" name="max-r" min="1" max="100" step="1" value="3" data-twin="max">
+    <input class="bxf-input" type="number" name="max" min="1" max="100" step="1" value="3" data-twin="max-r"></label>
+      <div class="bxf-drule__row"><span>Where</span><div class="bxf-drule__chips"><label><input type="radio" name="dest" value="corpse" checked><span>Corpse</span></label><label><input type="radio" name="dest" value="ground"><span>Ground</span></label></div></div>
+      <label class="bxf-drule__toggle"><input type="checkbox" name="won" checked><i class="bxf-drule__sw" aria-hidden="true"></i><span>Custom odds per quantity</span><small>Off: every quantity is equally likely. Your weights are kept either way.</small></label>
+      <div class="bxf-drule__wbox" data-wbox><div class="bxf-drule__presets"><button type="button" data-preset="equal">Equal</button><button type="button" data-preset="lower">Lower</button><button type="button" data-preset="higher">Higher</button><button type="button" data-preset="minimum">Minimum</button></div>
+      <div class="bxf-drule__weights"><label><b>×1</b><input class="bxf-input" type="number" min="0" max="1000" name="w0" value="3"><small>50%</small></label><label><b>×2</b><input class="bxf-input" type="number" min="0" max="1000" name="w1" value="2"><small>33%</small></label><label><b>×3</b><input class="bxf-input" type="number" min="0" max="1000" name="w2" value="1"><small>17%</small></label></div></div>
+      <p class="bxf-drule__err" data-err hidden></p></div></form></section></div></div><div id="c"><div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start"><div class="application bxf bxf-corpse-win themed theme-dark" style="position:relative;width:max-content;display:flex;flex-direction:column">
+<header class="window-header"><h1 class="window-title">Bandit Captain · remains</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
+<section class="window-content"><div class="bxf-corpse">
+  <div class="bxf-corpse__grid">
+    <button type="button" class="bxf-corpse__item" data-receipt="r0" style="--c: var(--bxf-rarity-epic)" aria-label="Stormcaller"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/swords/sword-guard-blue.webp" alt="" draggable="false"></button>
+    <button type="button" class="bxf-corpse__item" data-receipt="r1" style="--c: var(--bxf-rarity-uncommon)" aria-label="Healing Potion"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/consumables/potions/bottle-round-corked-red.webp" alt="" draggable="false"><i>×2</i></button>
+    <button type="button" class="bxf-corpse__item" data-receipt="r2" style="--c: var(--bxf-rarity-legendary)" aria-label="Gold coins of the Long Forgotten Western Kingdoms"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/commodities/currency/coins-plain-stack-gold.webp" alt="" draggable="false"><i>×14</i></button>
+    <button type="button" class="bxf-corpse__item" data-receipt="r3" style="--c: var(--bxf-rarity-common)" aria-label="Bandit&#x27;s Map" disabled><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/sundries/scrolls/scroll-rolled-tan.webp" alt="" draggable="false"></button>
+  </div>
+  <p class="bxf-corpse__foot">Click an item to take it (it goes to your character through the GM).</p>
+</div>
+</section></div><div class="application bxf bxf-corpse-win themed theme-dark" style="position:relative;width:max-content;display:flex;flex-direction:column">
+<header class="window-header"><h1 class="window-title">Wolf · remains</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
+<section class="window-content"><div class="bxf-corpse">
+  <p class="bxf-corpse__empty">Nothing left.</p>
+</div>
+</section></div></div></div><div style="position:relative;height:60px"><button type="button" class="bxf bxf-killbtn" style="position:absolute;left:60px;top:40px">KILL</button><button type="button" class="bxf bxf-killbtn is-retry" style="position:absolute;left:170px;top:40px">RETRY</button><button type="button" class="bxf bxf-killbtn is-loot" style="position:absolute;left:280px;top:40px">LOOT</button></div></body></html>
