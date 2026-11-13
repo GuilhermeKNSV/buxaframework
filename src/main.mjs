@@ -521,6 +521,14 @@ Hooks.once("ready", () => {
   Hooks.on("collapseSidebar", () => hotbarRef.render());
   // Owner Q3: a deleted actor's shortcuts go with it.
   Hooks.on("deleteActor", (actor) => { if (!actor.isToken && hotbarStore.view().bindings[actor.id]) hotbarStore.act({ type: "forgetActor", actor: actor.id }); });
+  // An item that leaves the character (dropped, given, used up, deleted) leaves the hotbar too (owner 2026-11-12:
+  // a "?" slot looked broken). Each user's client cleans its own bar.
+  Hooks.on("deleteItem", (item) => {
+    const owner = item.parent;
+    if (owner?.documentName !== "Actor") return;
+    const bound = Object.values(hotbarStore.view().bindings[owner.id] ?? {}).some((m) => Object.values(m).includes(item.id));
+    if (bound) hotbarStore.act({ type: "remove", actor: owner.id, itemId: item.id });
+  });
   globalThis.addEventListener?.("resize", () => hotbarRef.render());
 
   // Rarity look (world): applied to the page now and whenever the GM saves it.

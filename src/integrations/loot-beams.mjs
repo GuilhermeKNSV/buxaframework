@@ -105,7 +105,16 @@ export function createLootBeams({ env, reduced }) {
     pool.tint = color;
     pool.alpha = 0.85 * k;
     pool.blendMode = ADD();
-    beam.addChild(pool, halo, glow, core);
+    // A faint glow from the pool up to where the pillar starts, so the beam reads as one piece without washing out
+    // the picture (owner 2026-11-12: "broken beams").
+    const link = new P.Sprite(t.column);
+    link.anchor.set(0.5, 1);
+    link.width = grid * 0.75;
+    link.height = size * 0.86;
+    link.tint = color;
+    link.alpha = 0.22 * k;
+    link.blendMode = ADD();
+    beam.addChild(pool, link, halo, glow, core);
     beam.position.set(size / 2, size * 0.86);
     const entry = { beam, glow, core, pool, k, w: pool.width, ph: pool.height, seed: Math.random() * 10 };
     beam.on?.("destroyed", () => live.delete(entry));
