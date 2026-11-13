@@ -44,7 +44,7 @@ describe("movement ruler class", () => {
   }
   const setup = (on) => {
     const state = { on };
-    const env = { CONFIG: { Token: { rulerClass: Base } }, canvas: { dimensions: { uiScale: 1 }, grid: { units: "ft" } }, game: { i18n: { lang: "en" } } };
+    const env = { CONFIG: { Token: { rulerClass: Base } }, canvas: { dimensions: { uiScale: 1 }, grid: { units: "ft" } }, game: { i18n: { lang: "en" }, user: { id: "me" } } };
     const Cls = installMovementRuler({ env, enabled: () => state.on, template: "buxa.hbs" });
     return { env, Cls, ruler: new Cls(), state };
   };
@@ -54,11 +54,14 @@ describe("movement ruler class", () => {
     expect(Cls.WAYPOINT_LABEL_TEMPLATE).toBe("buxa.hbs");
     const { b, d } = chain();
     expect(ruler._getGridHighlightStyle(d)).toEqual({ alpha: 0 });
-    expect(ruler._getSegmentStyle(d)).toMatchObject({ color: LINE, alpha: 0.95 });
-    expect(ruler._getSegmentStyle(b)).toMatchObject({ alpha: 0.4 });
+    expect(ruler._getSegmentStyle(d)).toMatchObject({ color: LINE, alpha: 1 });
+    expect(ruler._getSegmentStyle(b)).toMatchObject({ alpha: 0.45 });
     expect(ruler._getWaypointLabelContext(d.previous, {})).toBeUndefined();
-    // The history path's own end (a "passed" waypoint with nothing after it) gets no label.
-    expect(ruler._getWaypointLabelContext({ ...b, next: null }, {})).toBeUndefined();
+    // The walked path's own end says how far the token moved this turn (no "+ this move").
+    expect(ruler._getWaypointLabelContext({ ...b, next: null, center: { x: 0, y: 0 } }, {})).toMatchObject({ total: "10", move: null, cssClass: "is-walked" });
+    // ...but not while this user plans a move for that token (one label, at the end of the move).
+    ruler.token._plannedMovement = { me: {} };
+    expect(ruler._getWaypointLabelContext({ ...b, next: null, center: { x: 0, y: 0 } }, {})).toBeUndefined();
     expect(ruler._getWaypointLabelContext(d, {})).toMatchObject({ move: "15", walked: "10", total: "25", speed: "30", units: "ft" });
   });
   it("off: the system's ruler exactly as before", () => {

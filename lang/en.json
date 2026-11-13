@@ -274,7 +274,7 @@
       },
       "MovementRuler": {
         "Name": "Buxa movement ruler",
-        "Hint": "Dragging a token shows one clean line and how far it walked this turn against its speed, without coloured squares. Off: the system's own ruler."
+        "Hint": "Dragging or selecting a token shows one green line and how far it moved this turn against its speed, without coloured squares. Off: the system ruler."
       },
       "TurnMarker": {
         "Name": "Buxa turn marker",
@@ -2536,6 +2536,9 @@
       "Cols": "Columns"
     },
     "Move": {
+      "ThisMove": "this move",
+      "Before": "before",
+      "MovedTurn": "moved this turn",
       "Walked": "walked"
     }
   }
