@@ -195,6 +195,10 @@
         "Name": "Buxa directories",
         "Hint": "Use Buxa's Items, Actors and Scenes directories (cards, tabs, Main folder, folders as panels). Off: Foundry's own tabs. Your documents and folders are not changed either way."
       },
+      "AutoKill": {
+        "Name": "NPCs die at 0 HP",
+        "Hint": "Off: the GM presses Kill. On: an NPC in combat that drops to 0 HP is killed by itself (drops rolled, corpse left)."
+      },
       "NewNpcMode": {
         "Name": "New NPCs start as",
         "Hint": "How a new NPC's sheet starts. The GM can switch any NPC later in its settings.",
@@ -1759,7 +1763,8 @@
         "notices": "Notices",
         "directories": "Directories",
         "advanced": "Safe mode & debug",
-        "mapfx": "Effects on the map"
+        "mapfx": "Effects on the map",
+        "combat": "Combat & death"
       },
       "Desc": {
         "sheet": "Attributes, points, levels, resources and the look of the character sheet.",
@@ -1769,7 +1774,8 @@
         "notices": "The small messages in the corner of the screen.",
         "directories": "Buxa's Items, Actors and Scenes lists in the sidebar.",
         "advanced": "Help when something goes wrong.",
-        "mapfx": "Optional animations for items on the map, played by the Sequencer module."
+        "mapfx": "Optional animations for items on the map, played by the Sequencer module.",
+        "combat": "What happens when a creature drops to 0 HP."
       },
       "EffectsWaitForGm": {
         "Name": "Effects on others wait for the GM",

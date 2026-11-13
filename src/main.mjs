@@ -14,7 +14,7 @@ import { MODULE_ID } from "./data/module.mjs";
 import { applyLook } from "./ui/base/look.mjs";
 import { beamOpacityOf } from "./core/items/display-defaults.mjs";
 import { createRechargeAuto } from "./integrations/recharge-auto.mjs";
-import { createCombatTurns } from "./integrations/combat-turns.mjs";
+import { setupKill } from "./integrations/kill-setup.mjs";
 import { useCardHtml } from "./ui/chat/use-card.mjs";
 import { rotateActiveDrag } from "./ui/base/item-drag.mjs";
 import { notices } from "./ui/base/notices.mjs";
@@ -268,6 +268,8 @@ Hooks.once("init", () => {
     logger: runtime.logger
   });
   loot.register();
+  // M10-2: KILL, drop tables and corpses (GM-checked, resumable, delivered once); auto-kill when the setting is on.
+  setupKill({ env: globalThis, runtime, inventory, loot, effects: effectRuntime });
   // Bags on the ground (M6, boards 26-27): open, take, put, move inside. GM-checked.
   bagAccessRef = createBagAccess({
     gateway: runtime.gateway, authority: runtime.authority, inventory, loot, getRules: () => runtime.registry.get("lootRules"),
@@ -575,8 +577,6 @@ Hooks.once("ready", () => {
   // M11a: the Items directory's Main folder (R6), created once by the active GM.
   if (game.settings.get(MODULE_ID, "buxaDirectories") !== false) Promise.all(["Item", "Actor", "Scene"].map((t) => ensureMainFolder(globalThis, t))).then(() => { ui.items?.render(); ui.actors?.render(); ui.scenes?.render(); });
   createRechargeAuto({ env: globalThis, gateway: runtime.gateway, logger: runtime.logger, events: runtime.events }).start();
-  // M10-1: one combat turn stream (active GM): effect ticks and durations, recharge, automatic defeat at 0 HP.
-  createCombatTurns({ env: globalThis, events: runtime.events, effects: effectRuntime, logger: runtime.logger }).start();
   // Startup check (foundation R57): only the active GM writes; characters only, in small batches.
   // ADR 0015: the two M2 world switches (frame images, dice ranges) become the starting item display defaults, once.
   // Only when nothing is stored yet (a registered default does not count): WorldSettings#getSetting, client/documents/collections/world-settings.mjs.
