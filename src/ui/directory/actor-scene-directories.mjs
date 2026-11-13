@@ -26,7 +26,7 @@ export function sceneCard(s, o) {
   return { wide: true, thumb: s.thumb || "", bg: s.bg || "var(--bxf-surface-2)", tags, sub: size, color: "var(--bxf-line-strong)", nameColor: "var(--bxf-text-strong)" };
 }
 
-export function createActorDirectoryClass(applications, { env, gateway }) {
+export function createActorDirectoryClass(applications, { env, gateway, openNew = null, npcPreset = () => "npcQuick" }) {
   const ownerColor = (actor) => {
     const owners = (env.game.users?.contents ?? []).filter((u) => !u.isGM && actor.testUserPermission?.(u, "OWNER"));
     return owners.length === 1 ? owners[0].color?.css ?? null : null;
@@ -49,7 +49,10 @@ export function createActorDirectoryClass(applications, { env, gateway }) {
         card: actorCard(a, { isGM: env.game.user.isGM, isOwner: actor.isOwner === true, mine: env.game.user.character?.id === actor.id, ownerColor: ownerColor(actor), typeLabel, youLabel: L("BUXA.Dir.You") })
       };
     },
-    create: (segment, folderId, dir) => dir.documentClass.createDialog({ folder: folderId, type: segment === "npcs" ? "npc" : "character" }, {}, { position: { width: 320 } })
+    // Board 39 A (R21): the New actor form with presets; the Characters / NPCs switch picks the default.
+    create: (segment, folderId, dir) => (openNew
+      ? openNew({ folder: folderId, preset: segment === "npcs" ? npcPreset() : "player" })
+      : dir.documentClass.createDialog({ folder: folderId, type: segment === "npcs" ? "npc" : "character" }, {}, { position: { width: 320 } }))
   });
 }
 

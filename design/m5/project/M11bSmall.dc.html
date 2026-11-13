@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>M11b small pieces</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.wrap{box-sizing:border-box;padding:36px 40px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:16px}
+.tag{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:10px;padding:0 4px}
+.note{font-size:13px;color:#aab2c3;line-height:1.45}
+.note b{color:#e6e9f0}
+.win{background:#0d1220;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;color:#e6e9f0;position:relative}
+.bar{height:30px;flex:none;display:flex;align-items:center;padding:0 10px 0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tabs{display:flex;border-bottom:1px solid #1f2840;padding:0 18px}
+.tab{height:34px;padding:0 14px;display:flex;align-items:center;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8;position:relative}
+.tab.on{color:#f2f4f8}.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#d9b25a}
+.cap{font:600 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}
+.tool{height:28px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid #2a3450;background:#141b2d;font:600 12px Barlow,sans-serif;color:#c3cad8;white-space:nowrap}
+.tool.pri{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.tool.quiet{background:none;border-color:transparent;color:#9aa3b5}
+.grid{position:relative;background-color:#07090f;background-image:linear-gradient(#1a2236 1px,transparent 1px),linear-gradient(90deg,#1a2236 1px,transparent 1px);border:1px solid #2a3450;box-sizing:content-box}
+.it{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),color-mix(in srgb,var(--c) 6%,transparent) 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.it svg,.slot svg{width:56%;height:56%;fill:none;stroke:var(--c);stroke-width:1.6}
+.slot{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--s,#344052) 40%,#07090f);border:1px solid color-mix(in srgb,var(--s,#344052) 90%,#fff 10%)}
+.slot .sil{width:52%;height:52%;fill:none;stroke:#46526f;stroke-width:1.4;opacity:.8}
+.slot.has{--c:#9098a6;border-color:var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,#07090f),color-mix(in srgb,var(--c) 6%,#07090f) 70%)}
+.slot .lb{position:absolute;left:3px;top:2px;font:600 9px Barlow,sans-serif;letter-spacing:.08em;color:#7b8396}
+.slot.has .lb{display:none}
+.lo{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);display:flex;gap:2px}
+.lo span{width:18px;height:16px;display:flex;align-items:center;justify-content:center;font:700 10px 'Barlow Condensed',sans-serif;background:#0b0f1a;border:1px solid #2a3450;color:#8b95a8;position:relative}
+.lo span.on{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.lo span.full::after{content:"";position:absolute;right:1px;top:1px;width:4px;height:4px;border-radius:50%;background:#6fd683}
+.locked{border-style:dashed;border-color:#6b5a2a;background:repeating-linear-gradient(135deg,rgba(232,196,106,.06) 0 6px,transparent 6px 12px)}
+.ok{outline:2px solid #6fd683;outline-offset:1px;box-shadow:0 0 14px rgba(111,214,131,.35)}
+.bad{outline:2px solid #ff5c5c;outline-offset:1px}
+.ghost{position:absolute;box-sizing:border-box;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 8%,transparent));box-shadow:0 14px 28px rgba(0,0,0,.6),0 0 16px color-mix(in srgb,var(--c) 45%,transparent);transform:rotate(-3deg);display:flex;align-items:center;justify-content:center}
+.ghost svg{width:60%;height:60%;fill:none;stroke:var(--c);stroke-width:1.6}
+.lbl{position:absolute;font:600 11px Barlow,sans-serif;letter-spacing:.04em;color:#e6e9f0;background:#2b2f37;border:1px solid #46526f;padding:3px 7px;white-space:nowrap;z-index:5}
+.card{background:#10151f;border:1px solid #1f2840}
+.pop{position:absolute;z-index:6;min-width:230px;background:#10151f;border:1px solid #46526f;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.pop div{padding:8px 12px;border-top:1px solid #1a2236;font:600 13px Barlow,sans-serif}
+.pop div:first-child{border-top:none}
+.pop div span{display:block;font:500 11.5px Barlow,sans-serif;color:#8b95a8;margin-top:2px}
+.pop div.dis{color:#6b7488}
+.pop div.danger{color:#ff7a7a}
+.seg{display:inline-flex;border:1px solid #2a3450;background:#07090f;height:26px;flex:none}
+.seg span{display:flex;align-items:center;padding:0 9px;font:500 12px Barlow;color:#9aa3b5;border-left:1px solid #2a3450;white-space:nowrap}
+.seg span:first-child{border-left:none}
+.seg .on{background:#d9b25a;color:#1a1406;font-weight:600}
+.inp{height:28px;box-sizing:border-box;padding:0 9px;display:flex;align-items:center;background:#07090f;border:1px solid #2a3450;font:500 13px Barlow;color:#e6e9f0}
+.toggle{width:34px;height:18px;flex:none;position:relative;background:#1c2540;border:1px solid #2a3450;box-sizing:border-box;display:inline-block}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;background:#6b7488}
+.toggle.on{background:rgba(217,178,90,.25);border-color:#d9b25a}.toggle.on::after{left:18px;background:#d9b25a}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#10151f;border:1px solid #2a3450;border-left:3px solid var(--k,#d9b25a);box-shadow:0 10px 24px rgba(0,0,0,.5);font:500 13px Barlow;max-width:420px}
+.opt{display:flex;flex-direction:column;gap:8px}
+.pick{font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#d9b25a}
+.mini{position:relative;background:#0d1220;border:1px solid #2a3450}
+.mini i{position:absolute;display:block;box-sizing:border-box}
+</style>
+</helmet>
+<div class="wrap" style="width:1240px;height:560px">
+<style>
+.panel{position:relative;border:1px solid #6b5a2a;box-shadow:inset 0 0 0 1px #07090f,inset 0 0 60px rgba(0,0,0,.85),0 0 0 1px #07090f;background:radial-gradient(ellipse at 50% 40%,#2a2f3a 0%,#161a22 45%,#0a0c12 100%)}
+.panel::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.015) 0 2px,transparent 2px 6px);pointer-events:none}
+.ps{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(5,7,12,.82),rgba(12,15,22,.9));border:1px solid #3a3f4c;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 0 18px rgba(0,0,0,.8)}
+.ps .sil{width:50%;height:50%;fill:none;stroke:#4a5060;stroke-width:1.3}
+.ps.has{border-color:color-mix(in srgb,var(--c) 70%,#3a3f4c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 0 22px color-mix(in srgb,var(--c) 22%,transparent)}
+.ps.has svg{width:62%;height:62%;fill:none;stroke:var(--c);stroke-width:1.5;filter:drop-shadow(0 2px 3px #000)}
+.ps .q{position:absolute;left:3px;top:1px;font:700 13px 'Barlow Condensed',sans-serif;color:#f2f4f8;text-shadow:0 1px 2px #000}
+.set{position:absolute;display:flex;gap:2px;font:700 12px 'Barlow Condensed',serif;letter-spacing:.08em}
+.set span{padding:1px 6px;color:#8b7f63;border-bottom:1px solid transparent}
+.set span.on{color:#f0d79a;border-bottom-color:#d9b25a;text-shadow:0 0 6px rgba(217,178,90,.6)}
+.ptitle{position:absolute;left:50%;top:-14px;transform:translateX(-50%);padding:3px 26px;background:linear-gradient(180deg,#3a3122,#1b1710);border:1px solid #8a7342;font:700 15px 'Barlow Condensed',serif;letter-spacing:.14em;color:#f0d79a;text-transform:uppercase;z-index:2}
+</style><style>
+.nact{width:100%;box-sizing:border-box;border-radius:8px;background:linear-gradient(180deg,#151b28f5,#0a0d15f8);box-shadow:inset 0 0 0 1px #ffffff10,0 18px 34px -10px #000e;font-family:Barlow;overflow:hidden}
+.nact .hd{padding:10px 14px;border-bottom:1px solid #ffffff10;font:700 12px 'Barlow Condensed';letter-spacing:.16em;color:#d9b25a;text-transform:uppercase}
+.nact .bd{display:flex;flex-direction:column;gap:12px;padding:14px}
+.nact .top{display:flex;gap:12px;align-items:center}
+.nact .pic{width:64px;height:64px;border-radius:50%;box-shadow:inset 0 0 0 2px #4d98f0;background:radial-gradient(circle at 50% 35%,#3a5f9a,#0b0e16 80%)}
+.nact .nm{flex:1;min-width:0;padding:8px 10px;border-radius:4px;border:1px solid #2a3450;background:#07090f;font:600 14px Barlow;color:#e8ecf3}
+.nact .lb{font:600 10px Barlow;letter-spacing:.1em;color:#6f7a90;text-transform:uppercase;margin-bottom:6px}
+.nact .ch{display:flex;flex-wrap:wrap;gap:6px}
+.nact .ch span{display:flex;flex-direction:column;padding:6px 12px;border:1px solid #2a3450;border-radius:4px;font:600 12.5px Barlow;color:#c3cad8}
+.nact .ch span small{font:500 10.5px Barlow;color:#8b95a8}
+.nact .ch span.on{border-color:#d9b25a;background:#d9b25a1f;color:#f3dc98}
+.nact .ft{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid #ffffff10;font:500 11px Barlow;color:#8b95a8}
+.nact .ft b{margin-left:auto;padding:6px 12px;border:1px solid #2a3450;border-radius:4px;color:#c3cad8;font-weight:600}
+.nact .ft b.p{margin-left:0;background:#d9b25a;border-color:#d9b25a;color:#141008}
+.gmap{position:relative;height:250px;border-radius:6px;overflow:hidden;background:radial-gradient(ellipse at 50% 120%,#3b4a36,#1c2419 60%,#10140f);box-shadow:inset 0 0 0 1px #ffffff10}
+.gmap .g{position:absolute;inset:0;background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);background-size:50px 50px}
+.gmap .me{position:absolute;left:50px;top:150px;width:50px;height:50px;border-radius:50%;box-shadow:inset 0 0 0 2px #4d98f0;background:radial-gradient(circle at 50% 35%,#3a5f9a,#0b0e16 80%)}
+.gmap .gh{position:absolute;left:250px;top:50px;width:100px;height:100px;border:2px dashed #f3dc98;border-radius:6px;background:#f3dc9814}
+.gmap .ln{position:absolute;left:75px;top:175px;width:237px;height:2px;transform-origin:0 0;rotate:-18.4deg;background:repeating-linear-gradient(90deg,#f3dc98aa 0 6px,transparent 6px 10px)}
+.gmap .ft2{position:absolute;left:262px;top:156px;padding:2px 8px;border-radius:10px;background:#0b0f1aee;box-shadow:inset 0 0 0 1px #d9b25a66;font:700 11px Barlow;color:#f3dc98}
+.gmap .card2{position:absolute;left:16px;top:16px;width:150px;padding:6px 8px;border-radius:6px;background:#0b0f1aee;box-shadow:inset 0 0 0 1px #ffffff14;font:600 12px Barlow;color:#e8ecf3;display:flex;gap:8px;align-items:center}
+.gmap .card2 i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#9a3a3a,#0b0e16 80%)}
+.rev{display:flex;gap:14px;align-items:flex-start}
+.bdp{flex:none;width:150px;border-radius:6px;background:#0b0f1a;box-shadow:inset 0 0 0 1px #2a3450,0 14px 24px -10px #000;font-family:Barlow}
+.bdp .bh{padding:8px 10px;border-bottom:1px solid #1f2840;font:700 11px 'Barlow Condensed';letter-spacing:.14em;color:#d9b25a;text-transform:uppercase}
+.bdp .bl{display:flex;justify-content:space-between;padding:5px 10px;font:500 12px Barlow;color:#c3cad8}
+.bdp .bl.lk{color:#9a68e8;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+.bdp .bl b{color:#e8ecf3}
+.invm{display:grid;grid-template-columns:repeat(4,34px);gap:4px;padding:10px;border-radius:6px;background:#0b0f1a;box-shadow:inset 0 0 0 1px #1f2840}
+.invm span{width:34px;height:34px;border-radius:3px;box-shadow:inset 0 0 0 1px #1f2840;background:#07090f}
+.invm span.f{box-shadow:inset 0 0 0 2px #9a68e8,0 0 0 4px #9a68e855,0 0 18px #9a68e8aa;background:radial-gradient(circle at 50% 30%,#9a68e855,#07090e)}
+.arrow{align-self:center;font:700 20px Barlow;color:#d9b25a}
+.pick{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:9px;background:#d9b25a;color:#141008;font:700 10px Barlow;letter-spacing:.06em;vertical-align:middle}
+</style><div class="tag"><b>39</b>M11b small pieces: new actor, actor drag onto the map, reveal source item (spec directories R21–R23, R44)</div>
+<div class="note">Picked overnight with the recommended answer (owner said: take the recommended ones); owner to confirm. New actor uses the approved New item form; the drag ghost follows decision D6 (footprint + distance); reveal source jumps from a breakdown line to the item in the inventory.</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px">
+ <div class="opt"><b>New actor (R21) <span class="pick">PICKED: A</span></b><div class="nact"><div class="hd">New actor</div><div class="bd"><div class="top"><div class="pic"></div><div class="nm">Bandit Captain</div></div><div><div class="lb">Who is it</div><div class="ch"><span>Player<small>a player's character</small></span><span class="on">NPC · Quick<small>stat block page</small></span><span>NPC · Visual<small>looks like players</small></span><span>Vehicle</span><span>Group</span></div></div></div><div class="ft">In folder Bandits<b>Create</b><b class="p">Create and open</b></div></div><small style="display:block;margin-top:6px;color:#8b95a8;font:500 11.5px Barlow">A: the New item form with a "Who is it" row (Player, NPC Quick, NPC Visual, other system types); the Actors switch picks the default. B (not picked): Foundry's own dialog with a preset dropdown.</small></div>
+ <div class="opt"><b>Actor drag onto the map (R22, R44, D6) <span class="pick">PICKED</span></b><div class="gmap"><div class="g"></div><div class="me"></div><div class="ln"></div><div class="gh"></div><div class="ft2">35 ft</div><div class="card2"><i></i>Ogre (Large)</div></div><small style="display:block;margin-top:6px;color:#8b95a8;font:500 11.5px Barlow">While an actor card is over the map: its token footprint, snapped like Foundry will place it (Shift: no snap), and the distance from your selected token (or your character). Never creates anything until you drop.</small></div>
+ <div class="opt"><b>Reveal source item (R23) <span class="pick">PICKED</span></b><div class="rev"><div class="bdp"><div class="bh">Strength · value</div><div class="bl"><span>Points</span><b>12</b></div><div class="bl lk"><span>Stormcaller</span><b>+2</b></div><div class="bl"><span>Total</span><b>14</b></div></div><div class="arrow">→</div><div class="invm"><span></span><span></span><span></span><span></span><span></span><span></span><span class="f"></span><span></span><span></span><span></span><span></span><span></span></div></div><small style="display:block;margin-top:6px;color:#8b95a8;font:500 11.5px Barlow">An item line in a breakdown is a link: click it and the sheet jumps to the Inventory, opens the bag it is in and flashes that exact item (by id, never by name).</small></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1240,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

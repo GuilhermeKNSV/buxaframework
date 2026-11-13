@@ -4,6 +4,7 @@
 import { defaultItemRules, ITEM_RULES_VERSION, validateItemRules } from "../items/rules.mjs";
 import { defaultEffect } from "../effects/template.mjs";
 import { RARITIES } from "../rarity.mjs";
+import { withMode } from "../npc/npc.mjs";
 
 /** "What is it?" in plain words → the dnd5e item type behind it (and, through it, where it equips). */
 export const ITEM_KINDS = Object.freeze([
@@ -44,5 +45,30 @@ export function newItemData(d) {
   if (problems.length) return { ok: false, problems };
   const data = { name, type: kind.type, folder: d.folder ?? null, flags: { buxaframework: { item: rules } } };
   if (d.img) data.img = d.img;
+  return { ok: true, data };
+}
+
+/**
+ * New actor presets (directories R21, board 39 A): creation-time choices, not new document types. Player is the
+ * character type; NPC Quick / Visual are the npc type with its sheet mode stored; any other system type follows.
+ * types: the system's actor types (CONFIG.Actor.documentClass.TYPES without "base").
+ */
+export function actorPresets(types) {
+  const out = [];
+  if (types.includes("character")) out.push({ id: "player", type: "character" });
+  if (types.includes("npc")) out.push({ id: "npcQuick", type: "npc", mode: "quick" }, { id: "npcVisual", type: "npc", mode: "visual" });
+  for (const t of types) if (!["character", "npc", "base"].includes(t)) out.push({ id: `type:${t}`, type: t });
+  return out;
+}
+
+/** The new actor's data. d: { name, img, folder, preset } → { ok, data } | { ok: false, reason } */
+export function newActorData(d, presets) {
+  const p = presets.find((x) => x.id === d.preset);
+  const name = String(d.name ?? "").trim().slice(0, 120);
+  if (!p) return { ok: false, reason: "preset" };
+  if (!name) return { ok: false, reason: "name" };
+  const data = { name, type: p.type, folder: d.folder ?? null };
+  if (d.img) data.img = d.img;
+  if (p.mode) data.flags = { buxaframework: { npc: withMode(null, p.mode) } };
   return { ok: true, data };
 }

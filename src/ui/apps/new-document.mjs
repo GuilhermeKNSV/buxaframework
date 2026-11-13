@@ -2,7 +2,7 @@ import { TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
-import { ITEM_KINDS, EFFECT_STARTS, effectStart, newItemData } from "../../core/creation/new-document.mjs";
+import { ITEM_KINDS, EFFECT_STARTS, effectStart, newItemData, actorPresets, newActorData } from "../../core/creation/new-document.mjs";
 import { effectDoes } from "../../core/effects/template.mjs";
 
 /** The tile line for a starting setup: what it does, in the effect editor's words. */
@@ -24,6 +24,8 @@ export function startParts(id, { L, F, resource, attribute, field }) {
  * deps: { env, effects: { create }, openConfig(item), openEffectEditor(item), resourceLabel(id), healthResource() }
  */
 export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, openConfig, openEffectEditor, resourceLabel = (id) => id, healthResource = () => "hp" }) {
+  const presets = () => actorPresets((env.CONFIG.Actor.documentClass.TYPES ?? ["character", "npc"]).filter((t) => t !== "base"));
+  const presetLabel = (p) => (p.id.startsWith("type:") ? L(env.CONFIG.Actor.typeLabels?.[p.type] ?? p.type) : L(`BUXA.New.Preset.${p.id}`));
   const { ApplicationV2, HandlebarsApplicationMixin } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -38,7 +40,7 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
       position: { width: 560, height: "auto" },
       actions: {
         bxfNewPic: NewDocument.#pic, bxfNewRarity: NewDocument.#rarity, bxfNewKind: NewDocument.#kind, bxfNewMagic: NewDocument.#magic,
-        bxfNewStart: NewDocument.#start, bxfNewNature: NewDocument.#nature, bxfNewCreate: NewDocument.#create
+        bxfNewStart: NewDocument.#start, bxfNewNature: NewDocument.#nature, bxfNewCreate: NewDocument.#create, bxfNewPreset: NewDocument.#preset
       }
     };
     static PARTS = { body: { template: `${TEMPLATE_ROOT}/new-document.hbs` } };
@@ -46,12 +48,14 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
     constructor(options) {
       super(options);
       const fx = options.mode === "effect";
-      this.d = { mode: fx ? "effect" : "item", folder: options.folder ?? null, name: "", img: "", rarity: fx ? "rare" : "common", kind: "weapon", magic: false, start: "dot", nature: "harmful" };
+      const mode = ["effect", "actor"].includes(options.mode) ? options.mode : "item";
+      this.d = { mode, folder: options.folder ?? null, name: "", img: "", rarity: fx ? "rare" : "common", kind: "weapon", magic: false, start: "dot", nature: "harmful", preset: options.preset ?? "player" };
     }
-    get title() { return L(this.d.mode === "effect" ? "BUXA.New.EffectTitle" : "BUXA.New.ItemTitle"); }
+    get title() { return L({ effect: "BUXA.New.EffectTitle", actor: "BUXA.New.ActorTitle" }[this.d.mode] ?? "BUXA.New.ItemTitle"); }
 
     async _prepareContext() {
       const d = this.d;
+      if (d.mode === "actor") return { n: this.#actorView() };
       const fx = d.mode === "effect";
       const kind = ITEM_KINDS.find((k) => k.id === d.kind);
       const rarityName = L(`BUXA.Rarity.${d.rarity}`);
@@ -72,6 +76,23 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
         primary: L(fx ? "BUXA.New.CreateEdit" : "BUXA.New.CreateConfigure")
       } };
     }
+
+    /** New actor (board 39 A): picture, name, who it is. */
+    #actorView() {
+      const d = this.d;
+      const list = presets();
+      if (!list.some((p) => p.id === d.preset)) d.preset = list[0]?.id ?? "player";
+      const folder = d.folder ? env.game.folders.get(d.folder)?.name : null;
+      return {
+        actor: true, color: "var(--bxf-rarity-rare)", nameColor: "var(--bxf-text-strong)",
+        img: d.img || (env.CONFIG.Actor.documentClass.DEFAULT_ICON ?? "icons/svg/mystery-man.svg"),
+        name: d.name, placeholder: L("BUXA.New.ActorPlaceholder"),
+        presets: list.map((p) => ({ id: p.id, label: presetLabel(p), hint: p.id.startsWith("type:") ? "" : L(`BUXA.New.PresetHint.${p.id}`), on: p.id === d.preset })),
+        where: folder ? F("BUXA.New.In", { folder }) : L("BUXA.New.NoFolder"),
+        primary: L("BUXA.New.CreateOpen")
+      };
+    }
+    static #preset(_e, el) { this.d.preset = el.dataset.value; this.#redraw(); }
 
     async _onFirstRender(context, options) {
       await super._onFirstRender(context, options);
@@ -109,7 +130,12 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
       const d = this.d;
       if (!d.name.trim()) { notices.warn(L("BUXA.New.NeedName")); input?.focus(); return null; }
       let doc;
-      if (d.mode === "effect") {
+      if (d.mode === "actor") {
+        const r = newActorData(d, presets());
+        if (!r.ok) { notices.warn(L("BUXA.New.Failed")); return null; }
+        doc = await env.CONFIG.Actor.documentClass.create(r.data);
+        if (doc && open) doc.sheet?.render(true);
+      } else if (d.mode === "effect") {
         const effect = { ...effectStart(d.start, { resource: healthResource(), attribute: firstAttr() }), nature: d.nature };
         doc = await effects.create(d.name.trim(), { folder: d.folder, img: d.img || null, rarity: d.rarity, effect });
         if (doc && open) openEffectEditor(doc);
@@ -124,7 +150,7 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
       return doc;
     }
 
-    /** Open the window. o: { mode: "item" | "effect", folder } */
+    /** Open the window. o: { mode: "item" | "effect" | "actor", folder, preset? } */
     static open(o = {}) {
       return new NewDocument(o).render({ force: true });
     }

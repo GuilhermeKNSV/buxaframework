@@ -1895,7 +1895,21 @@
       "CreateConfigure": "Create and configure",
       "CreateEdit": "Create and edit",
       "NeedName": "Give it a name first.",
-      "Failed": "It could not be created."
+      "Failed": "It could not be created.",
+      "ActorTitle": "New actor",
+      "ActorPlaceholder": "Bandit Captain",
+      "WhoIsIt": "Who is it",
+      "CreateOpen": "Create and open",
+      "Preset": {
+        "player": "Player",
+        "npcQuick": "NPC · Quick",
+        "npcVisual": "NPC · Visual"
+      },
+      "PresetHint": {
+        "player": "a player's character",
+        "npcQuick": "stat block page",
+        "npcVisual": "looks like players"
+      }
     },
     "Bag": {
       "OneComp": "1 compartment",

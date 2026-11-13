@@ -32,9 +32,13 @@ const effect = { item: false, ...common("rare"), img: icon("svg/fire.svg"), name
 mkdirSync(`${root}design/previews`, { recursive: true });
 const browser = await chromium.launch();
 let failures = 0;
-for (const [name, n, w, h] of [["new-item", item, 560, 470], ["new-effect", effect, 560, 560], ["new-effect-narrow", effect, 420, 660]]) {
+const actor = { actor: true, color: "var(--bxf-rarity-rare)", nameColor: "var(--bxf-text-strong)", img: icon("svg/mystery-man.svg"), name: "Bandit Captain of the Crimson Road", placeholder: L("BUXA.New.ActorPlaceholder"),
+  presets: [["player", true], ["npcQuick", false], ["npcVisual", false]].map(([id]) => ({ id, label: L(`BUXA.New.Preset.${id}`), hint: L(`BUXA.New.PresetHint.${id}`), on: id === "npcQuick" }))
+    .concat([{ id: "type:vehicle", label: "Vehicle", hint: "", on: false }, { id: "type:group", label: "Group", hint: "", on: false }]),
+  where: "In: Bandits", primary: L("BUXA.New.CreateOpen") };
+for (const [name, n, w, h] of [["new-actor", actor, 560, 330], ["new-actor-narrow", actor, 420, 400], ["new-item", item, 560, 470], ["new-effect", effect, 560, 560], ["new-effect-narrow", effect, 420, 660]]) {
   const file = `${root}design/previews/${name}.html`;
-  writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b}</style></head><body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-new-window", title: n.item ? "New item" : "New effect", body: tpl({ n }), width: w, height: h })}</body></html>`);
+  writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b}</style></head><body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-new-window", title: n.actor ? "New actor" : n.item ? "New item" : "New effect", body: tpl({ n }), width: w, height: h })}</body></html>`);
   const p = await browser.newPage({ viewport: { width: w + 40, height: h + 40 } });
   await p.goto(pathToFileURL(file).href);
   await p.waitForTimeout(500);

@@ -143,3 +143,19 @@ describe("combat pane view (M10-4)", () => {
     expect(v.picker.more).toBe("BUXA.Cp.ShowMore:50,100");
   });
 });
+
+import { actorPresets, newActorData } from "../src/core/creation/new-document.mjs";
+describe("new actor presets (M11b, R21, board 39 A)", () => {
+  it("Player, NPC Quick, NPC Visual, then other system types", () => {
+    expect(actorPresets(["character", "npc", "vehicle", "group"]).map((p) => p.id)).toEqual(["player", "npcQuick", "npcVisual", "type:vehicle", "type:group"]);
+    expect(actorPresets(["npc"]).map((p) => p.id)).toEqual(["npcQuick", "npcVisual"]);
+  });
+  it("an NPC preset stores its sheet mode; a name is needed", () => {
+    const presets = actorPresets(["character", "npc"]);
+    const r = newActorData({ name: "  Ogre ", preset: "npcVisual", folder: "F1" }, presets);
+    expect(r).toMatchObject({ ok: true, data: { name: "Ogre", type: "npc", folder: "F1", flags: { buxaframework: { npc: { mode: "visual" } } } } });
+    expect(newActorData({ name: "Aria", preset: "player" }, presets).data).toEqual({ name: "Aria", type: "character", folder: null });
+    expect(newActorData({ name: " ", preset: "player" }, presets)).toEqual({ ok: false, reason: "name" });
+    expect(newActorData({ name: "X", preset: "nope" }, presets)).toEqual({ ok: false, reason: "preset" });
+  });
+});

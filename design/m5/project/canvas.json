@@ -275,6 +275,13 @@
       "w": 1240,
       "h": 760,
       "title": "38 \u00b7 M10 Buxa combat carousel"
+    },
+    "M11bSmall.dc.html": {
+      "x": 1320,
+      "y": 20200,
+      "w": 1240,
+      "h": 560,
+      "title": "39 \u00b7 M11b New actor, drag ghost, reveal source"
     }
   },
   "order": [
@@ -315,7 +322,8 @@
     "GmDrawer.dc.html",
     "CombatPane.dc.html",
     "KillLoot.dc.html",
-    "CombatCarousel.dc.html"
+    "CombatCarousel.dc.html",
+    "M11bSmall.dc.html"
   ],
   "notes": {
     "title": {
