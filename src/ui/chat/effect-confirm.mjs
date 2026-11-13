@@ -21,6 +21,9 @@ export function wireEffectConfirm({ env, effects }) {
     const entry = pending.find((p) => p.id === id);
     if (!entry || entry.done) return notices.warn(L("BUXA.Use.FxStale"));
     busy.add(key);
+    // Unlocked again only when nothing landed or the card was marked done; if an applied effect could not be
+    // written on the card, the button stays locked so Apply can never land twice.
+    let unlock = true;
     try {
       const res = apply ? await effects.confirm(entry) : { ok: true, dismissed: true };
       if (apply && !res.ok) return notices.warn(L(`BUXA.FxChip.Why.${res.reason}`) || res.reason);
@@ -31,12 +34,17 @@ export function wireEffectConfirm({ env, effects }) {
       const tpl = env.document.createElement("template");
       tpl.innerHTML = message[field] ?? "";
       tpl.content.querySelector(`[data-fx-pending="${CSS.escape(id)}"]`)?.replaceWith(env.document.createRange().createContextualFragment(line));
-      await message.update({
-        [field]: tpl.innerHTML,
-        [`flags.${MODULE_ID}.pending`]: pending.map((p) => (p.id === id ? { ...p, done: true } : p))
-      });
+      try {
+        await message.update({
+          [field]: tpl.innerHTML,
+          [`flags.${MODULE_ID}.pending`]: pending.map((p) => (p.id === id ? { ...p, done: true } : p))
+        });
+      } catch (error) {
+        if (apply) unlock = false;
+        console.error("Buxa | effect card could not be updated", error);
+      }
     } finally {
-      busy.delete(key);
+      if (unlock) busy.delete(key);
     }
   }
 

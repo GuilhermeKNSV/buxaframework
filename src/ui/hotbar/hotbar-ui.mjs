@@ -4,7 +4,7 @@ import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { chargeState } from "../../core/items/uses.mjs";
-import { slotsOf } from "../../core/hotbar/hotbar.mjs";
+import { placesOf } from "../../core/hotbar/hotbar.mjs";
 import { buildHotbarView } from "./hotbar-context.mjs";
 import { rollMenu } from "../sheets/actor-sheet-context.mjs";
 
@@ -58,8 +58,10 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
   }
 
   // ---- Render (R22: never under a drag) -------------------------------------------------------------
+  let renderSeq = 0;
   async function render() {
     if (dragging) { renderQueued = true; return; }
+    const seq = ++renderSeq;
     const h = store.view();
     placeToggle(h);
     if (!h.enabled) { if (root) root.hidden = true; doc.body.classList.remove("bxf-hotbar-on"); return; }
@@ -76,6 +78,9 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
     }
     const view = buildHotbarView(h, a ? { uuid: keyOf(a), name: a.name } : null, { items: itemsOf(a), resources, attributes, isGM: env.game.user.isGM, selecting, drawer, localize: L, format: F });
     const html = await env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/hotbar/hotbar.hbs`, view);
+    // A newer render started while this one waited, or a drag began: this one is stale (R22).
+    if (seq !== renderSeq) return;
+    if (dragging) { renderQueued = true; return; }
     if (!root) {
       root = doc.createElement("div");
       root.id = "bxf-hotbar";
@@ -234,7 +239,8 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
     if (!a.items.get(itemId)) return report({ ok: false, reason: "other-actor" });
     if (!slotKey) return report(await store.act({ type: "add", actor: keyOf(a), itemId }));
     const h = store.view();
-    for (const p of slotsOf(h, keyOf(a)).filter((s) => s.itemId === itemId)) await store.act({ type: "remove", actor: keyOf(a), tab: h.active, key: p.key });
+    // One place per item (R13): clear it from every tab first, not only the open one.
+    if (placesOf(h, keyOf(a), itemId).length) await store.act({ type: "remove", actor: keyOf(a), itemId });
     return report(await store.act({ type: "assign", actor: keyOf(a), tab: h.active, key: slotKey, itemId }));
   }
 

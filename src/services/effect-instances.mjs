@@ -76,7 +76,9 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
   }
 
   /** Applies a template on an actor this client may write. o: { via, source, attachment, sourceItemId, by } */
-  async function applyLocal(actor, template, o) {
+  /** One apply at a time per actor: two at once would plan from the same stacks (lost stack or a double effect). */
+  function applyLocal(actor, template, o) { return queued(`apply:${actor.uuid}`, () => applyNow(actor, template, o)); }
+  async function applyNow(actor, template, o) {
     const next = makeInstance(template, { ...o, by: o.by ?? getUser().id, at: now() });
     const current = list(actor);
     const plan = planApply(current, next);
@@ -156,6 +158,9 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     const item = await docs.fromUuid(entry?.item);
     const att = attachedOf(readItemRules(item?._source?.flags?.[moduleId]?.item), "use").find((a) => a.id === entry?.attachment);
     if (!item || !att) return { ok: false, reason: "missing-effect" };
+    // The card's data could have been written by anyone: the user named in it must own the item.
+    const by = docs.user(entry.by);
+    if (!by || item.testUserPermission?.(by, "OWNER") !== true) return { ok: false, reason: "not-allowed" };
     const actor = await docs.fromUuid(entry.target);
     if (!actor || actor.documentName !== "Actor") return { ok: false, reason: "no-target" };
     const template = await loadTemplate(att.uuid);
@@ -174,6 +179,11 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     if (!att || att.target === "self") throw new AuthorityRejection("not-allowed");
     const actor = await docs.fromUuid(payload.actor);
     if (!actor || actor.documentName !== "Actor") throw new AuthorityRejection("no-target");
+    // A "targeted" effect lands only on an actor the sender has targeted (Foundry syncs User#targets).
+    if (att.target === "targeted" && !sender.isGM && sender.targets) {
+      const targeted = [...sender.targets].some((t) => (t.actor?.uuid ?? t.document?.actor?.uuid) === actor.uuid);
+      if (!targeted) throw new AuthorityRejection("no-target");
+    }
     const template = await loadTemplate(att.uuid);
     if (!template) throw new AuthorityRejection("missing-effect");
     const res = await applyLocal(actor, template, { via: "use", source: { item: item.uuid, name: item.name }, attachment: att.id, by: senderId });
@@ -182,7 +192,14 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
   }
 
   /** Ends an applied effect: its "when it ends" payload fires once, then it is deleted (R25). */
-  async function remove(actor, id, { reason = "manual", force = false } = {}) {
+  const removing = new Set();
+  async function remove(actor, id, o = {}) {
+    const key = `${actor.uuid}:${id}`;
+    if (removing.has(key)) return { ok: false, reason: "busy" };
+    removing.add(key);
+    try { return await removeNow(actor, id, o); } finally { removing.delete(key); }
+  }
+  async function removeNow(actor, id, { reason = "manual", force = false } = {}) {
     const found = list(actor).find((c) => c.id === id);
     if (!found) return { ok: false, reason: "missing" };
     const user = getUser();
@@ -315,13 +332,18 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     for (const { id, ae, instance } of list(actor)) {
       const t = passed ? passOf(instance, passed.n, passed.all) : tickOf(instance, phase, own);
       if (!t) continue;
+      let ran = null;
       try {
-        const ran = t.run ? await runTrigger(actor, instance, phase) : { lines: [] };
-        if (t.expires) await remove(actor, id, { reason: "expired", force: true });
-        else if (t.remaining !== instance.remaining) await docs.update(ae, { [`flags.${moduleId}.effect.remaining`]: t.remaining }, { buxa: { via: "effects" } });
+        ran = t.run ? await runTrigger(actor, instance, phase) : { lines: [] };
+        if (t.expires) {
+          const r = await remove(actor, id, { reason: "expired", force: true });
+          if (!r.ok) throw new Error(`could not expire (${r.reason})`);
+        } else if (t.remaining !== instance.remaining) await docs.update(ae, { [`flags.${moduleId}.effect.remaining`]: t.remaining }, { buxa: { via: "effects" } });
         if (ran.lines.length) announce("effectTicked", { actor, id, instance, phase, lines: ran.lines });
         out.push({ name: instance.name, lines: ran.lines, expired: t.expires });
       } catch (error) {
+        // The countdown was not saved: take this turn's damage or healing back, or it would run again next turn.
+        await ran?.undo?.().catch?.(() => {});
         logger.error(`effect ${instance.name} could not tick`, error);
       }
     }
