@@ -22,10 +22,14 @@ export function createShowcaseRun({ env, gateway, enabled = () => true, music = 
   const isBoss = (c) => c?.actor?.type === "npc" && readNpc(c.actor._source?.flags?.[MODULE_ID]?.npc).kind === "boss";
   const reduced = () => env.document.documentElement.classList.contains("bxf-reduced-motion") || env.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
 
-  function show(c) {
+  function show(c, preview = false) {
     const actor = c.actor;
     const s = showcaseOf(actor?._source?.flags?.[MODULE_ID]?.showcase, actor?.img ?? c.img ?? "");
-    if (s.music && music) { musicFor = c.id; music.start(s.music, { duck: s.duck, after: s.after }); }
+    if (s.music && music) {
+      if (!preview) musicFor = c.id;
+      music.start(s.music, { duck: s.duck, after: preview ? "back" : s.after });
+    }
+    if (preview && s.music && music) return Promise.resolve(playShowcase({ env }, { name: c.name, subtitle: s.subtitle || L("BUXA.Sc.SubtitleDefault"), img: s.img, fit: s.fit, reduced: reduced() })).finally(() => music.stop(true));
     return playShowcase({ env }, { name: c.name, subtitle: s.subtitle || L("BUXA.Sc.SubtitleDefault"), img: s.img, fit: s.fit, reduced: reduced() });
   }
 
@@ -86,6 +90,6 @@ export function createShowcaseRun({ env, gateway, enabled = () => true, music = 
       return gateway.updateFlag(c, "showcase", (cur) => withShowcase(cur, { only, look: wornOf(c), shown: false }), { context: { action: "showcase-only" } });
     },
     /** GM: play it now on this client only (to check how it looks). */
-    preview: (c) => show(c)
+    preview: (c) => show(c, true)
   };
 }

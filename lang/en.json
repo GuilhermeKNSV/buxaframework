@@ -3003,7 +3003,10 @@
       "YouTube": "YouTube",
       "YT": "YT",
       "Ad": "YouTube ad",
-      "AdHint": "· the table's music comes back right after, in sync."
+      "AdHint": "· the table's music comes back right after, in sync.",
+      "ErrEmbed": "{name} cannot be played outside YouTube; it was stopped.",
+      "ErrGone": "{name} is no longer on YouTube; it was stopped.",
+      "ErrPlay": "{name} could not be played; it was stopped."
     },
     "Mp": {
       "Title": "Choose music",

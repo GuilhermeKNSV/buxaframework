@@ -167,15 +167,19 @@ export const ACTOR_SHOWCASE_VERSION = 1;
 export const SHOWCASE_DUCK = Object.freeze(["quiet", "stop", "keep"]);
 export const SHOWCASE_AFTER = Object.freeze(["back", "keep"]);
 
+/** A music file: a Foundry data path, or an https link (The Forge, S3). */
+const musicPath = (p) => (typeof p === "string" && p.length <= 500 && !/^\s|[<>"]|^javascript:/i.test(p) && (/^https:\/\//i.test(p) || path(p)) ? (path(p) || p) : "");
+
 /** The showcase music, cleaned (null when there is none or it is broken). */
 export function readShowcaseMusic(m) {
   if (!isPlainObject(m)) return null;
   const t = readTrack({ ...m, schemaVersion: TRACK_VERSION });
   if (!t) return null;
   const file = t.source === "file";
-  if (file && !path(m.path)) return null;
+  const where = file ? musicPath(m.path) : null;
+  if (file && !where) return null;
   return {
-    ...t, path: file ? path(m.path) : null,
+    ...t, path: where,
     name: typeof m.name === "string" ? m.name.slice(0, 200) : "",
     volume: Number.isFinite(m.volume) ? Math.max(0, Math.min(1, m.volume)) : 0.5,
     repeat: m.repeat === true

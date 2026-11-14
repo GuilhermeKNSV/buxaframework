@@ -69,3 +69,38 @@ describe("waveform and Even out (board 58 A)", () => {
     expect(pctOf(30, 120)).toBe(25);
   });
 });
+
+import { installPlaylistTracks } from "../src/integrations/playlist-tracks.mjs";
+describe("YouTube sync stamp (bug hunt 2026-11-14)", () => {
+  const setup = () => {
+    const hooks = {};
+    const setProperty = (o, path, v) => { const k = path.split("."); let x = o; for (const p of k.slice(0, -1)) x = (x[p] ??= {}); x[k.at(-1)] = v; };
+    const env = { CONFIG: { PlaylistSound: { documentClass: class {} } }, Hooks: { on: (n, f) => { hooks[n] = f; } }, foundry: { utils: { setProperty } }, game: { time: { serverTime: 50000 }, audio: { locked: false }, users: {} } };
+    const Cls = installPlaylistTracks({ env, yt: { refreshVolumes() {} }, moduleId: "buxaframework" });
+    const s = new Cls();
+    s._source = { flags: { buxaframework: { track: { schemaVersion: 1, source: "youtube", videoId: "dQw4w9WgXcQ", start: 10, startedAt: 1 } } } };
+    s.playing = false;
+    s.pausedTime = null;
+    return { hooks, s, pl: { sounds: { get: () => s } } };
+  };
+  it("play / next through the playlist stamp when the part began (resume keeps the paused time)", () => {
+    const { hooks, s, pl } = setup();
+    const changed = { sounds: [{ _id: "x", playing: true }] };
+    hooks.preUpdatePlaylist(pl, changed, {});
+    expect(changed.sounds[0].flags.buxaframework.track.startedAt).toBe(50000);
+    s.pausedTime = 12;
+    const resumed = { sounds: [{ _id: "x", playing: true }] };
+    hooks.preUpdatePlaylist(pl, resumed, {});
+    expect(resumed.sounds[0].flags.buxaframework.track.startedAt).toBe(38000);
+  });
+  it("an update that does not start the track leaves the stamp alone; a forced replay restamps", () => {
+    const { hooks, s, pl } = setup();
+    s.playing = true;
+    const vol = { sounds: [{ _id: "x", playing: true, volume: 0.4 }] };
+    hooks.preUpdatePlaylist(pl, vol, {});
+    expect(vol.sounds[0].flags).toBeUndefined();
+    const again = { sounds: [{ _id: "x", playing: true }] };
+    hooks.preUpdatePlaylist(pl, again, { diff: false });
+    expect(again.sounds[0].flags.buxaframework.track.startedAt).toBe(50000);
+  });
+});

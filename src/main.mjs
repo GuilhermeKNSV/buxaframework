@@ -52,7 +52,7 @@ import { createBuxaSettingsClass } from "./ui/apps/buxa-settings.mjs";
 import { registerBuxaKeys } from "./ui/hud/keys.mjs";
 import { setupPrefs } from "./ui/hud/prefs-setup.mjs";
 import { createYouTube } from "./integrations/youtube.mjs";
-import { installPlaylistTracks, youtubeEnded } from "./integrations/playlist-tracks.mjs";
+import { installPlaylistTracks, youtubeEnded, youtubeFailed } from "./integrations/playlist-tracks.mjs";
 import { setupSound } from "./ui/sound/sound-setup.mjs";
 import { createNewDocumentClass } from "./ui/apps/new-document.mjs";
 import { createDocEditorClass } from "./ui/apps/doc-editor.mjs";
@@ -407,7 +407,7 @@ Hooks.once("init", () => {
   const prefsSetup = setupPrefs({ env: globalThis, runtime, BuxaAppMixin, moduleId: MODULE_ID }); // board 46: My settings
   prefsRef = prefsSetup.prefs;
   // Board 58 A: YouTube tracks and trimmed parts in Foundry's playlists, and Buxa's Playlists tab.
-  const yt = createYouTube({ env: globalThis, musicGain: () => game.settings.get("core", "globalPlaylistVolume"), onEnded: (k) => youtubeEnded(globalThis, k), labels: { get ad() { return game.i18n.localize("BUXA.Pl.Ad"); }, get adHint() { return game.i18n.localize("BUXA.Pl.AdHint"); } } });
+  const yt = createYouTube({ env: globalThis, musicGain: () => game.settings.get("core", "globalPlaylistVolume"), onEnded: (k) => youtubeEnded(globalThis, k), onError: (k, c) => youtubeFailed(globalThis, k, c), labels: { get ad() { return game.i18n.localize("BUXA.Pl.Ad"); }, get adHint() { return game.i18n.localize("BUXA.Pl.AdHint"); } } });
   installPlaylistTracks({ env: globalThis, yt, moduleId: MODULE_ID });
   const soundSetup = setupSound({ env: globalThis, BuxaAppMixin, openEqualizer: prefsSetup.openSound, yt });
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {

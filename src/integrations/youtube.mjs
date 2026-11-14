@@ -4,13 +4,13 @@
  * press Skip, and hides again. Volume = track volume × the player's music volume (Equalize sound).
  * The IFrame API is loaded from youtube.com the first time a YouTube track plays.
  *
- * deps: { env, musicGain() → 0–1, onEnded(key), onAd(key, on), labels: { ad, adHint } }
+ * deps: { env, musicGain() → 0–1, onEnded(key), onError(key, code), onAd(key, on), labels: { ad, adHint } }
  * → { play(key, { videoId, at, end, volume, loop, fadeIn }), stop(key), has(key), time(key), duration(key),
  *     setVolume(key, v), refreshVolumes(), onReady(key, fn) }
  */
 const API = "https://www.youtube.com/iframe_api";
 
-export function createYouTube({ env, musicGain = () => 1, onEnded = () => {}, onAd = () => {}, labels = {} }) {
+export function createYouTube({ env, musicGain = () => 1, onEnded = () => {}, onError = () => {}, onAd = () => {}, labels = {} }) {
   const doc = env.document;
   const players = new Map();
   let apiReady = null;
@@ -80,13 +80,15 @@ export function createYouTube({ env, musicGain = () => 1, onEnded = () => {}, on
 
   async function play(key, { videoId, at = 0, start = 0, end = null, volume = 1, loop = false, fadeIn = 0, resync = null }) {
     stop(key);
-    const YT = await loadApi();
     const box = doc.createElement("div");
     box.className = "bxf-ytdock__box";
     box.innerHTML = `<div class="bxf-ytdock__frame"></div><div class="bxf-ytdock__cap"><b>${labels.ad ?? "YouTube ad"}</b> ${labels.adHint ?? ""}</div>`;
-    dockEl().append(box);
     const p = { videoId, start, end, volume, loop, box, player: null, timer: null, lastT: -1, stuck: 0, ad: false, wasAd: false, done: false, ready: [], resync: resync ?? (() => at) };
     players.set(key, p);
+    let YT;
+    try { YT = await loadApi(); } catch { if (players.get(key) === p) { players.delete(key); onError(key, -1); } return null; }
+    if (players.get(key) !== p) return null;
+    dockEl().append(box);
     p.player = new YT.Player(box.querySelector(".bxf-ytdock__frame"), {
       width: 200, height: 112, videoId,
       playerVars: { autoplay: 1, controls: 1, disablekb: 1, playsinline: 1, rel: 0, start: Math.floor(at), ...(end ? { end: Math.ceil(end) } : {}) },
@@ -105,7 +107,7 @@ export function createYouTube({ env, musicGain = () => 1, onEnded = () => {}, on
           if (e.data !== YT.PlayerState.ENDED || p.ad) return;
           if (p.loop) { e.target.seekTo(p.start, true); e.target.playVideo(); } else finish(key);
         },
-        onError: () => finish(key)
+        onError: (e) => { if (players.get(key) !== p) return; p.done = true; stop(key); onError(key, e?.data); }
       }
     });
     return p;
@@ -138,7 +140,7 @@ export function createYouTube({ env, musicGain = () => 1, onEnded = () => {}, on
     has: (key) => players.has(key),
     time: (key) => players.get(key)?.player?.getCurrentTime?.() ?? null,
     duration: (key) => players.get(key)?.player?.getDuration?.() || null,
-    setVolume(key, v) { const p = players.get(key); if (!p) return; p.volume = v; p.player?.setVolume?.(gainOf(p)); },
+    setVolume(key, v) { const p = players.get(key); if (!p) return; p.volume = v; clearInterval(p.fadeTimer); p.player?.setVolume?.(gainOf(p)); },
     setLoop(key, loop) { const p = players.get(key); if (p) p.loop = loop; },
     refreshVolumes() { for (const p of players.values()) p.player?.setVolume?.(gainOf(p)); },
     onReady(key, fn) { const p = players.get(key); if (!p) return; if (p.isReady) fn(p.player); else p.ready.push(fn); },

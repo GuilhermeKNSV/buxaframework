@@ -59,6 +59,7 @@ export function installPlaylistTracks({ env, yt, moduleId }) {
 
     #syncYouTube(t) {
       const key = this.uuid;
+      if (env.game.audio.locked && this.playing) return;
       if (!this.playing) return yt.stop(key);
       if (yt.has(key)) { yt.setVolume(key, this.volume); yt.setLoop(key, this.repeat); return; }
       const pos = positionAt(t, now(), this.repeat);
@@ -75,6 +76,7 @@ export function installPlaylistTracks({ env, yt, moduleId }) {
     #syncPart(t) {
       clearInterval(this.bxfTimer);
       if (!this.playing) return super.sync();
+      if (env.game.audio.locked) return;
       this.sound ||= this._createSound();
       const sound = this.sound;
       if (!sound || sound.failed) return;
@@ -91,12 +93,18 @@ export function installPlaylistTracks({ env, yt, moduleId }) {
       let fading = false;
       this.bxfTimer = setInterval(() => {
         const s = this.sound;
-        if (!this.playing || !s?.playing) return clearInterval(this.bxfTimer);
+        if (!this.playing || !s) return clearInterval(this.bxfTimer);
+        if (!s.playing) { if (!this.bxfLooping) clearInterval(this.bxfTimer); return; }
         const end = t.end ?? s.duration;
         if (!end) return;
         if (!fading && t.fadeOut > 0 && !this.repeat && s.currentTime >= end - t.fadeOut) { fading = true; s.fade(0, { duration: t.fadeOut * 1000 }); }
         if (s.currentTime < end - 0.1) return;
-        if (this.repeat) { s.stop(); s.play({ offset: t.start, volume: this.volume }); return; }
+        if (this.repeat) {
+          if (this.bxfLooping) return;
+          this.bxfLooping = true;
+          Promise.resolve(s.stop()).then(() => s.play({ offset: t.start, volume: this.volume })).finally(() => { this.bxfLooping = false; });
+          return;
+        }
         clearInterval(this.bxfTimer);
         s.stop();
         this.#ended();
@@ -105,14 +113,36 @@ export function installPlaylistTracks({ env, yt, moduleId }) {
   }
 
   env.CONFIG.PlaylistSound.documentClass = BuxaPlaylistSound;
+  // Play / next / end go through Playlist#update({ sounds }), where PlaylistSound#_preUpdate does not run
+  // (client-backend runs it on the top document only): stamp when the part began there too, for everyone's sync.
+  env.Hooks.on("preUpdatePlaylist", (pl, changed, options) => {
+    for (const u of changed.sounds ?? []) {
+      const s = pl.sounds.get(u._id);
+      if (!s?.bxfTrack || u.playing !== true || (s.playing && options.diff !== false)) continue;
+      const paused = ("pausedTime" in u ? u.pausedTime : s.pausedTime) ?? 0;
+      env.foundry.utils.setProperty(u, `flags.${moduleId}.track.startedAt`, now() - paused * 1000);
+    }
+  });
   // Each player's music volume (Equalize sound) applies to YouTube too.
   env.Hooks.on("globalPlaylistVolumeChanged", () => yt.refreshVolumes());
   return BuxaPlaylistSound;
 }
 
+const soundAt = (env, key) => { try { return env.foundry.utils.fromUuidSync?.(key) ?? null; } catch { return null; } };
+
 /** The YouTube player's end: the active GM moves the playlist on. */
 export function youtubeEnded(env, key) {
-  if (env.game.users?.activeGM?.isSelf !== true) return;
-  const sound = env.foundry.utils.fromUuidSync?.(key);
+  if (env.game.users?.activeGM?.isSelf !== true || !String(key).includes(".")) return;
+  const sound = soundAt(env, key);
   sound?.parent?._onSoundEnd?.(sound);
+}
+
+/** A video that cannot play: the active GM stops that track and says why (never skips through the playlist). */
+export function youtubeFailed(env, key, code) {
+  if (env.game.users?.activeGM?.isSelf !== true || !String(key).includes(".")) return;
+  const sound = soundAt(env, key);
+  if (!sound?.playing) return;
+  sound.update({ playing: false, pausedTime: null });
+  const why = [101, 150].includes(code) ? "BUXA.Pl.ErrEmbed" : code === 100 ? "BUXA.Pl.ErrGone" : "BUXA.Pl.ErrPlay";
+  env.ui?.notifications?.warn(env.game.i18n.format(why, { name: sound.name }));
 }

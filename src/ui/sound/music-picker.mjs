@@ -19,17 +19,18 @@ export function createMusicPickerClass({ api }, BuxaAppMixin, { env }) {
   const { ApplicationV2, HandlebarsApplicationMixin } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
-  const decoded = new Map();
+  // Only the selected song is kept in memory (a long song decodes to tens of megabytes).
+  let last = null;
 
   async function decode(path) {
-    if (decoded.has(path)) return decoded.get(path);
+    if (last?.path === path) return last.job;
     const job = (async () => {
       const res = await env.fetch(path);
       const buf = await env.game.audio.music.decodeAudioData(await res.arrayBuffer());
       return { duration: buf.duration, samples: buf.getChannelData(0), rate: buf.sampleRate };
     })();
-    decoded.set(path, job);
-    job.catch(() => decoded.delete(path));
+    last = { path, job };
+    job.catch(() => { if (last?.job === job) last = null; });
     return job;
   }
 
@@ -306,7 +307,7 @@ export function createMusicPickerClass({ api }, BuxaAppMixin, { env }) {
       return this.close();
     }
 
-    async _onClose(options) { this.#stopPreview(); return super._onClose?.(options); }
+    async _onClose(options) { this.#stopPreview(); this.wave = null; last = null; return super._onClose?.(options); }
   }
   return MusicPicker;
 }

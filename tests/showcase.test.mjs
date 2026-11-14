@@ -66,7 +66,9 @@ describe("showcase music (board 58 A)", () => {
     expect(showcaseOf(f)).toMatchObject({ music: { source: "file", path: "music/iron.mp3", start: 42, end: 78.5, volume: 0.7 }, duck: "stop", after: "keep" });
     f = withActorShowcase(f, { music: null });
     expect(showcaseOf(f).music).toBeNull();
-    expect(readShowcaseMusic({ source: "file", path: "https://evil/x.mp3" })).toBeNull();
+    expect(readShowcaseMusic({ source: "file", path: "https://assets.forge-vtt.com/x/boss.mp3" })?.path).toBe("https://assets.forge-vtt.com/x/boss.mp3");
+    expect(readShowcaseMusic({ source: "file", path: "javascript:alert(1)" })).toBeNull();
+    expect(readShowcaseMusic({ source: "file", path: "" })).toBeNull();
     expect(readShowcaseMusic({ source: "youtube", videoId: "dQw4w9WgXcQ" })).toMatchObject({ videoId: "dQw4w9WgXcQ", path: null });
     expect(readShowcaseMusic({ source: "youtube", videoId: "nope" })).toBeNull();
     expect(withActorShowcase(undefined, { duck: "loud" }).duck).toBe("quiet");

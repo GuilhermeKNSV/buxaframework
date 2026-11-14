@@ -59,13 +59,20 @@ export function createShowcaseMusic({ env, yt = null }) {
     if (sound !== s) return;
     s.play({ offset: m.start ?? 0, volume, fade: (m.fadeIn ?? 0) * 1000 });
     let fading = false;
+    let looping = false;
     timer = setInterval(() => {
-      if (sound !== s || !s.playing) return clearInterval(timer);
+      if (sound !== s) return clearInterval(timer);
+      if (!s.playing) { if (!looping) clearInterval(timer); return; }
       const end = m.end ?? s.duration;
       if (!end) return;
       if (!loop && !fading && m.fadeOut > 0 && s.currentTime >= end - m.fadeOut) { fading = true; s.fade(0, { duration: m.fadeOut * 1000 }); }
       if (s.currentTime < end - 0.05) return;
-      if (loop) { s.stop(); s.play({ offset: m.start ?? 0, volume }); return; }
+      if (loop) {
+        if (looping) return;
+        looping = true;
+        Promise.resolve(s.stop()).then(() => { if (sound === s) s.play({ offset: m.start ?? 0, volume }); }).finally(() => { looping = false; });
+        return;
+      }
       stop();
     }, 100);
   }

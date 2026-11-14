@@ -17,7 +17,8 @@ export function installPlaylistPanel({ env, openEqualizer = () => {}, openEditor
   const F = (k, d) => env.game.i18n.format(k, d);
   const expanded = new Set();
   let classic = false;
-  let timer = null;
+  let drawSeq = 0;
+  const timers = new WeakMap();
   const modeKey = (m) => ({ [-1]: "off", 0: "sequential", 1: "shuffle", 2: "together" })[m] ?? "sequential";
   const soundOf = (el) => env.game.playlists.get(el?.dataset.playlist)?.sounds.get(el?.dataset.sound) ?? null;
   const elapsedOf = (s) => (typeof s.bxfElapsed === "function" ? s.bxfElapsed() : s.sound?.currentTime ?? 0);
@@ -37,7 +38,10 @@ export function installPlaylistPanel({ env, openEqualizer = () => {}, openEditor
     if (classic) { host.querySelector(":scope > .bxf-pl-back")?.remove(); return addBack(host, app); }
     host.querySelector(":scope > .bxf-pl-back")?.remove();
     const view = buildPlaylistView({ playlists: data(), expanded, isGM: env.game.user.isGM, localize: L, modeLabel: (m) => L(`BUXA.Pl.Mode.${modeKey(m)}`) });
+    const seq = ++drawSeq;
     const html = await env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/sound/playlist-panel.hbs`, view);
+    if (seq !== drawSeq) return;
+    host.querySelector(":scope > .bxf-pl")?.remove();
     host.insertAdjacentHTML("afterbegin", html);
     const root = host.querySelector(":scope > .bxf-pl");
     wire(root, app);
@@ -57,10 +61,11 @@ export function installPlaylistPanel({ env, openEqualizer = () => {}, openEditor
 
   /** Progress of what is playing, every half second. */
   function tick(root) {
-    clearInterval(timer);
+    const host = root.parentElement;
+    clearInterval(timers.get(host));
     const now = root.querySelector("[data-pl-now]");
     if (!now) return;
-    timer = setInterval(() => {
+    const timer = setInterval(() => {
       if (!now.isConnected) return clearInterval(timer);
       const s = soundOf(now);
       if (!s?.playing) return;
@@ -70,6 +75,7 @@ export function installPlaylistPanel({ env, openEqualizer = () => {}, openEditor
       now.querySelector("[data-pl-time]").textContent = `${m}:${String(Math.floor(e % 60)).padStart(2, "0")}`;
       if (len) now.querySelector("[data-pl-bar]").style.width = `${Math.min(100, (e / len) * 100)}%`;
     }, 500);
+    timers.set(host, timer);
   }
 
   async function pause(s) {
@@ -88,7 +94,7 @@ export function installPlaylistPanel({ env, openEqualizer = () => {}, openEditor
       switch (what) {
         case "track": { const s = soundOf(el); if (!s) return; if (s.playing) await pause(s); else await s.parent.playSound(s); break; }
         case "pause": await pause(soundOf(row)); break;
-        case "stop": { const s = soundOf(el.dataset.sound ? el : row); if (s) await s.update({ playing: false, pausedTime: null }); break; }
+        case "stop": { const s = soundOf(el.dataset.sound ? el : row); if (s) await s.parent.stopSound(s); break; }
         case "next": case "prev": { const s = soundOf(row); await s?.parent.playNext(s.id, { direction: what === "next" ? 1 : -1 }); break; }
         case "repeat": { const s = soundOf(row); await s?.update({ repeat: !s.repeat }); break; }
         case "toggle": if (e.target.closest("button")) return; if (expanded.has(pl.id)) expanded.delete(pl.id); else expanded.add(pl.id); el.closest(".bxf-pl__list").classList.toggle("is-open"); return;
