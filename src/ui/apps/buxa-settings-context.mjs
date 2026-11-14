@@ -8,7 +8,7 @@ import { safeFxPath } from "../../core/media/fx-path.mjs";
 
 export const SETTINGS_GROUPS = Object.freeze([
   { id: "sheet", rows: [{ kind: "editor", editor: "playerSheet" }] },
-  { id: "items", rows: [{ kind: "editor", editor: "itemDisplay" }, { kind: "toggle", key: "gmTags" }, { kind: "toggle", key: "dragGhost" }] },
+  { id: "items", rows: [{ kind: "editor", editor: "itemDisplay" }, { kind: "number", key: "skillSlots" }, { kind: "number", key: "passiveSlots" }, { kind: "toggle", key: "gmTags" }, { kind: "toggle", key: "dragGhost" }] },
   { id: "equipment", rows: [{ kind: "editor", editor: "equipmentLayout" }] },
   { id: "effects", rows: [
     { kind: "invert", key: "skipEffectConfirm", label: "BUXA.Set.EffectsWaitForGm" },

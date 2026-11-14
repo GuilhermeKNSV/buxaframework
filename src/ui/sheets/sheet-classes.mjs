@@ -18,15 +18,24 @@ import { readVersioned } from "../../core/versioned.mjs";
 import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mjs";
 import { createDropTable } from "./drop-table.mjs";
 import { createCorpseWindows } from "./corpse-window.mjs";
+import { createSkillsPanel } from "../skills/skills-panel.mjs";
 
 /**
  * Builds the sheet classes from Foundry's application namespace (passed in, so nothing
  * touches Foundry globals at import time). `env` supplies game/CONFIG access for context.
  */
-export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false, bagAccess = null, myActor = () => null, npc = null, kill = null, looks = null } = {}) {
+export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false, bagAccess = null, myActor = () => null, npc = null, kill = null, looks = null, skills = null } = {}) {
   // Set below, once the strip exists; the item sheet draws an Effect as an effect sheet (M5-7, board 16).
   let effectSheets = null;
   const fxInfo = createEffectInfo(env, { resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id });
+  /** A skill as the item card shows it (board 57 A). */
+  function skillInfo(uuid) {
+    const doc = env.foundry.utils.fromUuidSync?.(uuid);
+    if (!doc) return null;
+    const rules = doc._source?.flags?.[MODULE_ID]?.item ?? doc.flags?.[MODULE_ID]?.item;
+    return { name: doc.name, img: doc.img, kind: rules?.kind ?? null, rarity: rules?.rarity ?? "common", moves: Array.isArray(rules?.moves) ? rules.moves : [] };
+  }
+
   /** What an item shows (item sheet, inventory tooltip): one place, so both always match (items R98). */
   function itemContextFor(item) {
     const { game, CONFIG } = env;
@@ -50,6 +59,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
       defaults: itemDisplay?.(),
       resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id,
       materialName: (uuid) => env.foundry.utils.fromUuidSync(uuid)?.name ?? null,
+      skillInfo,
       // An attached effect, read from its world item (board 19).
       effectInfo: fxInfo.info,
       attributeLabel: fxInfo.attribute,
@@ -195,7 +205,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   // Config showcase (owner 2026-11-14): placing the boss showcase picture, opened from the Looks window.
   const ShowcaseConfig = looks ? createShowcaseConfigClass(applications, BuxaAppMixin, { env, looks }) : null;
   const LooksWindow = looks ? createLooksWindowClass(applications, BuxaAppMixin, { env, looks, openShowcase: (a, id) => ShowcaseConfig.open(a, id) }) : null;
-  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, env, npc, dropTable, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
+  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, env, npc, dropTable, skillsPanel: skills ? createSkillsPanel({ env, skills }) : null, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
     showcase: looks && ShowcaseConfig ? { read: (a) => looks.readShowcase(a), set: (a, p) => looks.setShowcase(a, p), config: (a) => ShowcaseConfig.open(a) } : null });
   // NPCs get the same sheet as their default (spec sheets R2, R16: one sheet, two presentations).
   class NpcSheet extends ActorSheet {}

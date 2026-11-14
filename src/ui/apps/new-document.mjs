@@ -49,7 +49,7 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
       super(options);
       const fx = options.mode === "effect";
       const mode = ["effect", "actor"].includes(options.mode) ? options.mode : "item";
-      this.d = { mode, folder: options.folder ?? null, name: "", img: "", rarity: fx ? "rare" : "common", kind: "weapon", magic: false, start: "dot", nature: "harmful", preset: options.preset ?? "player" };
+      this.d = { mode, folder: options.folder ?? null, name: "", img: "", rarity: fx ? "rare" : "common", kind: "weapon", skill: "", start: "dot", nature: "harmful", preset: options.preset ?? "player" };
     }
     get title() { return L({ effect: "BUXA.New.EffectTitle", actor: "BUXA.New.ActorTitle" }[this.d.mode] ?? "BUXA.New.ItemTitle"); }
 
@@ -68,7 +68,7 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
         rarityText: F("BUXA.New.RarityIs", { rarity: rarityName }),
         rarities: RARITIES.map((id) => ({ id, label: L(`BUXA.Rarity.${id}`), color: `var(--bxf-rarity-${id === "secret" ? "secret-edge" : id})`, on: id === d.rarity })),
         kinds: ITEM_KINDS.map((k) => ({ id: k.id, icon: k.icon, label: L(`BUXA.New.Kinds.${k.id}`), on: k.id === d.kind })),
-        magic: d.magic,
+        skillKinds: ["", "magic", "passive", "branch"].map((k) => ({ id: k, label: L(k ? `BUXA.Disc.ItemKind.${k}` : "BUXA.New.Plain"), on: (d.skill ?? "") === k })),
         say: F("BUXA.New.Say", { rarity: rarityName, kind: L(`BUXA.New.Kinds.${kind.id}`) }),
         starts: EFFECT_STARTS.map((id) => ({ id, label: L(`BUXA.New.Start.${id}`), parts: startParts(id, o), on: id === d.start })),
         natures: ["helpful", "harmful"].map((id) => ({ id, label: L(`BUXA.Fx.NatureIs.${id}`), on: id === d.nature })),
@@ -113,7 +113,7 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
     }
     static #rarity(_e, el) { this.d.rarity = el.dataset.value; this.#redraw(); }
     static #kind(_e, el) { this.d.kind = el.dataset.value; this.#redraw(); }
-    static #magic(_e, el) { this.d.magic = el.dataset.value === "1"; this.#redraw(); }
+    static #magic(_e, el) { this.d.skill = el.dataset.value ?? ""; this.#redraw(); }
     static #start(_e, el) {
       this.d.start = el.dataset.value;
       // A setup brings its own nature; the user can still change it.

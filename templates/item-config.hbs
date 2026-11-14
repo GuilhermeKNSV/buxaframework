@@ -50,6 +50,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V6a5 5 0 0 1 10 0v2M5 8h14l-1 13H6z"/></svg>{{localize "BUXA.Store.Group"}}
         {{#if st.rows.length}}<span class="bxf-badge">{{st.rows.length}}</span>{{/if}}
       </button>{{/if}}
+      {{#if skc}}<button type="button" class="bxf-config__group" role="tab" data-bxf-tab="skills">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>{{localize "BUXA.SkillCfg.Group"}}
+        {{#if skc.branch}}{{#if skc.moves.length}}<span class="bxf-badge">{{skc.moves.length}}</span>{{/if}}{{/if}}{{#if skc.learn}}<span class="bxf-badge">1</span>{{/if}}
+      </button>{{/if}}
     </nav>
   </aside>
 
@@ -491,6 +495,7 @@
     {{!-- EFFECTS (M5-6; design m5/AttachEffects) --}}
     {{#if att}}{{> bxf-attach-panel}}{{/if}}
     {{#if st}}{{> bxf-storage-panel}}{{/if}}
+    {{#if skc}}{{> bxf-skill-config}}{{/if}}
 
     {{!-- SHAPE & STACKING --}}
     <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="shape">

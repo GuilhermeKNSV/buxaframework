@@ -394,3 +394,13 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Items an NPC already had in the complex grid take the first free squares (nothing is rewritten until you move something).
 - Check: an existing NPC with items, dragging items in its grid, equip / drop from its right-click, the drop table.
 - Drag an item from an NPC's own inventory onto its drop table (same page): the table lights up; letting go adds a copy as a drop entry (the item stays in the inventory, as for any drop-table entry). Check this in Foundry (not covered by the browser previews).
+
+## Skills (board 57 A, 2026-11-14)
+- "Magic" is now **Skill** everywhere (kinds: Skill, Passive, Branch). Existing Magic items keep working (same stored kind).
+- Item configuration → **Skills** tab: on an item, drop the skill it teaches (Used up / Stays) and the extra skill / passive slots it gives; on a Branch, drop its moves (reorder, remove).
+- Using a Learn skill item asks first, then teaches (a branch comes with all its moves), says so, posts a chat line, and uses the item up (or not).
+- The item card shows "Teaches" (skill, a branch's move icons, "Used up when learned") and the extra slots.
+- Character sheet → Inventory: the gold arrow beside the inventory slides the Skills panel out (the window grows when there is no room, and shrinks back on close). Drag skills between Equipped / Passive / Not equipped; a branch's side arrow slides its moves out; drag an equipped skill or a move to the hotbar; double-click opens a skill's sheet.
+- A skill dragged from the sidebar or a compendium onto a character sheet is taught straight away (nothing used up) and never lands in the inventory.
+- Slot limits: Buxa settings → Items → Skill slots / Passive slots (0 = unlimited, the default).
+- Check in Foundry (browser previews only so far): learning from a book (with and without quantity), the panel drags (between sections, to the hotbar, a skill dropped on the inventory grid does nothing), the window growing/shrinking, a compendium skill dropped on the sheet.

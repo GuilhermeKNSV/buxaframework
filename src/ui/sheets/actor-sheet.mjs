@@ -17,7 +17,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Buxa player sheet (M3). Thin: every rule lives in the progression service / core; this class
  * turns clicks into service calls and renders. deps: { progression, uiState, env }.
  */
-export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, env, npc = null, dropTable = null, openLooks = null, showcase = null }) {
+export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, skillsPanel = null }) {
   const { HandlebarsApplicationMixin, DialogV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -81,7 +81,9 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         kindTag: ["boss", "mob"].includes(npc?.kindOf(actor)) ? { id: npc.kindOf(actor), text: L(`BUXA.Npc.Kind.${npc.kindOf(actor)}`) } : null,
         // Owner 2026-11-14: an NPC's inventory sits on Basic (no Inventory tab, no equipment slots).
         npcSheet: actor.type === "npc",
-        drops: dropTable?.context(actor) ?? null
+        drops: dropTable?.context(actor) ?? null,
+        // Board 57 A: the Skills panel beside the inventory.
+        sk: skillsPanel?.context(actor, this) ?? null
       };
     }
 
@@ -93,6 +95,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       fxStrip?.wire(this);
       npcTools?.wire(this);
       dropTable?.wire(this);
+      skillsPanel?.wire(this);
     }
 
     async _onRender(context, options) {
@@ -101,6 +104,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       this.element.classList.toggle("is-npc", this.actor.type === "npc");
       invTab?.afterRender(this);
       fxStrip?.afterRender(this);
+      skillsPanel?.afterRender(this);
     }
 
     /** The effect cards beside the sheet follow it: moved, resized, minimised, brought to the front (M5-7). */
@@ -311,6 +315,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
 
     /** Native drops (Items sidebar, compendiums, other sheets) go through the inventory (D1, R40, R51). */
     async _onDropItem(event, item) {
+      // Skills never land in the inventory (board 57 A): a new one is taught, its own ones stay in the Skills panel.
+      if (skillsPanel && await skillsPanel.dropNative(this, item)) return null;
       // Onto an NPC's drop table (M10-3): a copy of the item, never the item itself.
       if (dropTable && event.target?.closest?.("[data-bxf-drops]")) return dropTable.add(this.actor, item.toObject());
       // Without an inventory an Effect still becomes a condition, never an item (effects R34).

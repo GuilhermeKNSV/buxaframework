@@ -1,4 +1,5 @@
 import { MODULE_ID } from "../data/module.mjs";
+import { isSkillKind } from "../core/skills/skills.mjs";
 import { readItemRules } from "../core/items/rules.mjs";
 import { readPlacements } from "../core/inventory/board.mjs";
 import { compartmentsOf, readBags, modeOf, compartmentBoard, planIntoCompartment, planFirstFit, contentsOf, canHold } from "../core/storage/storage.mjs";
@@ -52,8 +53,13 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     };
   }
 
-  /** Items shown in the inventory (R34): everything except conditions (none yet in V2). */
-  const itemsOf = (actor) => [...(actor.items ?? [])].filter((i) => i._source?.flags?.[MODULE_ID]?.condition !== true).map(modelOf);
+  /**
+   * Items shown in the inventory (R34): everything except conditions, and skills (owner 2026-11-14, board 57 A: skills,
+   * passives and branches live in the Skills panel, not in the grid).
+   */
+  const itemsOf = (actor) => [...(actor.items ?? [])]
+    .filter((i) => i._source?.flags?.[MODULE_ID]?.condition !== true && !isSkillKind(i._source?.flags?.[MODULE_ID]?.item?.kind))
+    .map(modelOf);
 
   /**
    * The inventory settings for this actor. NPCs (NPC, Boss, Mob) always use the simple grid, one item per square

@@ -1,0 +1,91 @@
+import { describe, it, expect } from "vitest";
+import { validateSkillRules, readLoadout, loadoutView, moveSkill, toggleBranch, slotBonus, capacity, learnBlock, readSkillFlag } from "../src/core/skills/skills.mjs";
+import { validateItemRules, defaultItemRules } from "../src/core/items/rules.mjs";
+
+const errs = (rules) => { const out = []; validateSkillRules(rules, (f, m) => out.push(`${f}: ${m}`)); return out; };
+
+describe("skills (board 57 A)", () => {
+  it("rules: learn, moves and slots are checked; the new kinds are valid", () => {
+    expect(errs({ learn: { uuid: "Item.abc", consume: true }, moves: ["Item.a", "Item.b"], skillSlots: { skill: 1, passive: 2 } })).toEqual([]);
+    expect(errs({ learn: { uuid: "", consume: true } })).toEqual(["learn.uuid: drop a skill"]);
+    expect(errs({ moves: ["Item.a", "Item.a"] })).toEqual(["moves: a move is listed twice"]);
+    expect(errs({ skillSlots: { skill: 99 } })).toHaveLength(1);
+    for (const kind of ["magic", "passive", "branch"]) expect(validateItemRules({ ...defaultItemRules(), kind })).toEqual([]);
+  });
+
+  const skills = [
+    { id: "fm", kind: "branch" }, { id: "fb", kind: "magic", branchOf: "fm" }, { id: "fc", kind: "magic", branchOf: "fm" },
+    { id: "sun", kind: "magic" }, { id: "wind", kind: "passive" }, { id: "orphan", kind: "magic", branchOf: "gone" }
+  ];
+  it("the panel: moves sit inside their branch; the rest is equipped, passive or not equipped", () => {
+    const v = loadoutView(skills, readLoadout({ schemaVersion: 1, equipped: ["fm", "wind", "nope"], passive: ["wind"], open: ["fm"] }), { skill: null, passive: null });
+    expect(v.equipped).toEqual(["fm"]);
+    expect(v.passive).toEqual(["wind"]);
+    expect(v.unequipped).toEqual(["sun", "orphan"]);
+    expect(v.moves).toEqual({ fm: ["fb", "fc"] });
+    expect([...v.open]).toEqual(["fm"]);
+  });
+  it("equipping respects kinds and slot limits; unlimited by default", () => {
+    const v = loadoutView(skills, readLoadout(null), { skill: 1, passive: null });
+    const a = moveSkill(v, { id: "sun", kind: "magic" }, "equipped");
+    expect(a.ok).toBe(true);
+    const v2 = loadoutView(skills, a.loadout, { skill: 1, passive: null });
+    expect(moveSkill(v2, { id: "fm", kind: "branch" }, "equipped")).toEqual({ ok: false, reason: "full" });
+    expect(moveSkill(v2, { id: "wind", kind: "passive" }, "equipped")).toEqual({ ok: false, reason: "wrong-kind" });
+    expect(moveSkill(v2, { id: "sun", kind: "magic" }, "none").loadout.equipped).toEqual([]);
+    expect(moveSkill(v2, { id: "wind", kind: "passive" }, "passive").ok).toBe(true);
+    expect(toggleBranch(v2, "fm").open).toEqual(["fm"]);
+  });
+  it("slots from carried items; learning the same skill twice is refused", () => {
+    expect(slotBonus([{ rules: { skillSlots: { skill: 1 } } }, { rules: { skillSlots: { skill: 2, passive: 1 } } }, { rules: {} }])).toEqual({ skill: 3, passive: 1 });
+    expect(capacity(null, 5)).toBeNull();
+    expect(capacity(4, 2)).toBe(6);
+    expect(learnBlock("Item.x", ["Item.x"])).toBe("known");
+    expect(learnBlock("Item.y", ["Item.x"])).toBeNull();
+    expect(readSkillFlag({ schemaVersion: 1, source: "Item.x", branchOf: "fm" })).toEqual({ source: "Item.x", branchOf: "fm" });
+  });
+});
+
+import { createSkills } from "../src/services/skills.mjs";
+
+describe("skills service: learning", () => {
+  const mk = (id, rules, extra = {}) => ({ id, uuid: `Item.${id}`, name: id, _source: { flags: { buxaframework: { item: rules, ...(extra.flags ?? {}) } }, system: { quantity: extra.qty ?? 1 } }, toObject() { return { name: id, flags: { buxaframework: { item: rules } } }; } });
+  const world = { "Item.fm": mk("fm", { kind: "branch", moves: ["Item.fb", "Item.fc"] }), "Item.fb": mk("fb", { kind: "magic" }), "Item.fc": mk("fc", { kind: "magic" }) };
+  const setup = (bookQty = 1, failMoves = false) => {
+    const actor = { isOwner: true, items: [], _source: { flags: {} } };
+    const book = mk("book", { kind: "item", learn: { uuid: "Item.fm", consume: true } }, { qty: bookQty });
+    actor.items.push(book);
+    let n = 0;
+    const docs = {
+      create: async (_a, data) => {
+        if (failMoves && data.some((d) => d.flags.buxaframework.skill.branchOf)) throw new Error("nope");
+        const made = data.map((d) => { const it = { id: `n${++n}`, name: d.name, _source: { flags: d.flags, system: {} } }; actor.items.push(it); return it; });
+        return made;
+      },
+      remove: async (_a, ids) => { actor.items = actor.items.filter((i) => !ids.includes(i.id)); }
+    };
+    const updates = [];
+    const svc = createSkills({ gateway: { update: async (doc, ch) => { updates.push(ch); return { ok: true }; }, updateFlag: async () => ({ ok: true }) },
+      rulesOf: (i) => i._source.flags.buxaframework.item, resolve: async (u) => world[u] ?? null, docs });
+    return { actor, book, svc, updates };
+  };
+  it("a branch comes with its moves, inside it; the book is used up; learning again is refused", async () => {
+    const { actor, book, svc } = setup();
+    expect(await svc.learn(actor, book)).toEqual({ ok: true, skill: "fm", moves: 2, consumed: true });
+    const v = svc.view(actor);
+    expect(v.unequipped.map((id) => actor.items.find((i) => i.id === id).name)).toEqual(["fm"]);
+    expect(Object.values(v.moves)[0]).toHaveLength(2);
+    expect(actor.items.some((i) => i.id === "book")).toBe(false);
+    const again = mk("book2", { kind: "item", learn: { uuid: "Item.fm", consume: true } });
+    actor.items.push(again);
+    expect((await svc.learn(actor, again)).reason).toBe("known");
+  });
+  it("several books: one is spent; moves that fail undo the branch", async () => {
+    const a = setup(3);
+    await a.svc.learn(a.actor, a.book);
+    expect(a.updates).toEqual([{ "system.quantity": 2 }]);
+    const b = setup(1, true);
+    expect((await b.svc.learn(b.actor, b.book)).reason).toBe("failed");
+    expect(b.actor.items.map((i) => i.id)).toEqual(["book"]);
+  });
+});

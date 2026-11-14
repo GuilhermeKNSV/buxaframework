@@ -76,3 +76,5 @@ Next: rework M3 design to the new progression/sheets requirements → approval �
 
 
 - 2026-11-13 (owner): token bars removed (the hotbar orbs show the player their resources). Gone: integrations/token-bars.mjs, core/hud/bars.mjs, ui/apps/token-bars-settings.mjs, the sheet header button, the resource "track" toggle that fed them. Old flags (tokenBars, resourceHud) are left on actors, unused. Foundry's own token bars still work per token.
+
+- 2026-11-14 (board 57 A): Skills. Magic renamed Skill (+ Passive, Branch). core/skills/skills.mjs (rules, loadout, slots), services/skills.mjs (learn, teach, equip, branch toggle), ui/skills (learn dialog, Skills panel beside the inventory), Configure → Skills (ui/apps/skill-config.mjs), item card "Teaches" (ui/sheets/skill-card.mjs), settings skillSlots/passiveSlots. Tests 644; previews (config, items, inventory + skills panel) pass. Nothing verified in Foundry.

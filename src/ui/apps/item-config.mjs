@@ -9,6 +9,7 @@ import { wireEquipConfig } from "./equip-config.mjs";
 import { buildAttachView } from "./attach-config-context.mjs";
 import { buildStorageView, wireStorageConfig } from "./storage-config.mjs";
 import { wireAttachConfig } from "./attach-config.mjs";
+import { buildSkillConfigView, wireSkillConfig } from "./skill-config.mjs";
 import { deepClone } from "../../core/deep.mjs";
 import { readVersioned } from "../../core/versioned.mjs";
 import { getPath, setPath, unsetPath, coerce, errorsByPath } from "../../core/forms.mjs";
@@ -133,6 +134,13 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       };
     }
 
+    #skillInfo(uuid) {
+      const doc = env.foundry.utils.fromUuidSync?.(uuid);
+      if (!doc) return null;
+      const rules = readItemRules(doc._source?.flags?.[MODULE_ID]?.item ?? doc.flags?.[MODULE_ID]?.item);
+      return { name: doc.name, img: doc.img, kind: rules?.kind ?? null, rarity: rules?.rarity ?? "common", moves: rules?.moves ?? [] };
+    }
+
     #native() { return { type: this.item.type, subtype: this.item._source?.system?.type?.value }; }
 
     #attributes() {
@@ -150,6 +158,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         // Configure → Effects (M5-6): not for an item that is itself an effect.
         // Bags (M6, board 25): any item but an effect can carry compartments.
         st: this.draft.kind !== "effect" ? buildStorageView({ draft: this.draft, selected: this.bxfStoreSel, localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d), users: (env.game.users?.contents ?? []).filter((u) => !u.isGM).map((u) => ({ id: u.id, name: u.name })), itemChoices: (env.game.items?.contents ?? []).filter((i) => i.uuid !== this.item.uuid).map((i) => ({ value: i.uuid, label: i.name })).sort((a, b) => a.label.localeCompare(b.label)) }) : null,
+        // Configure → Skills (board 57 A): what an item teaches and the slots it gives; a branch's moves.
+        skc: buildSkillConfigView({ draft: this.draft, info: (uuid) => this.#skillInfo(uuid), localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }),
         att: effects && this.draft.kind !== "effect" ? buildAttachView({ draft: this.draft, effects: effects.list(), localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }) : null,
         disc: buildDiscoveryView({ draft: this.draft, attributes: this.#attributes(), copy: this.#copyInfo(), isGM: env.game.user.isGM, localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }),
         ...prepareItemConfigView({
@@ -186,6 +196,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         openArtEditor: (equipArt, apply) => openArtEditor?.({ name: this.draftName, img: this.draftImg ?? this.item.img, color: rarityColorVar(this.draft.rarity ?? "common"), equipArt, apply, weaponLike: this.item.type === "weapon" || ["rod", "wand"].includes(this.#native().subtype) }) });
       wireLooksDrag(this.element, { scope: this.bxfScope, get: () => this.draft, set });
       wireStorageConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, select: (id) => { this.bxfStoreSel = id; this.render(); }, selected: () => this.bxfStoreSel ?? null, warn: (k) => notices.warn(env.game.i18n.localize(k)), itemName: (uuid) => env.foundry.utils.fromUuidSync?.(uuid)?.name ?? null });
+      wireSkillConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, warn: (k) => notices.warn(env.game.i18n.localize(k)) });
       if (effects) wireAttachConfig(this.element, {
         scope: this.bxfScope, get: () => this.draft, set, effects: () => effects.list(), newId: () => env.foundry.utils.randomID(),
         renderPicker: (view) => env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/effects/attach-picker.hbs`, view),
@@ -320,7 +331,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         },
         defaults: itemDisplay?.(),
         // The effects this draft attaches show in the preview too (owner 2026-11-12).
-        effectInfo: fxInfo.info, attributeLabel: fxInfo.attribute,
+        effectInfo: fxInfo.info, attributeLabel: fxInfo.attribute, skillInfo: (uuid) => this.#skillInfo(uuid),
         gmTags: game.settings.get(MODULE_ID, "gmTags") !== false,
         localize: (k) => game.i18n.localize(k),
         format: (k, d) => game.i18n.format(k, d),

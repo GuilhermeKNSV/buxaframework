@@ -31,6 +31,7 @@
   {{/if}}
   {{!-- While the inventory floats in its own window the sheet shows equipment only (owner 2026-11-09). --}}
   {{#unless inv.floating}}{{> bxf-inv-grid}}{{/unless}}
+  {{#if sk}}{{> bxf-skills-panel}}{{/if}}
   {{#if drops}}{{> bxf-drop-table drops}}{{/if}}
   </div>
 </section>

@@ -33,13 +33,13 @@ export function effectStart(id, { resource = "hp", attribute = "str" } = {}) {
 }
 
 /**
- * Data for a new world item. d: { name, img, rarity, kind: ITEM_KINDS id, magic, folder }
+ * Data for a new world item. d: { name, img, rarity, kind: ITEM_KINDS id, skill: "" | "magic" | "passive" | "branch" (owner 2026-11-14), folder }
  * → { ok: true, data } | { ok: false, problems }
  */
 export function newItemData(d) {
   const kind = ITEM_KINDS.find((k) => k.id === d.kind) ?? ITEM_KINDS[0];
   const name = String(d.name ?? "").trim();
-  const rules = { ...defaultItemRules(), rarity: RARITIES.includes(d.rarity) ? d.rarity : "common", kind: d.magic ? "magic" : "item", schemaVersion: ITEM_RULES_VERSION };
+  const rules = { ...defaultItemRules(), rarity: RARITIES.includes(d.rarity) ? d.rarity : "common", kind: ["magic", "passive", "branch"].includes(d.skill) ? d.skill : d.magic ? "magic" : "item", schemaVersion: ITEM_RULES_VERSION };
   const problems = validateItemRules(rules);
   if (!name) problems.push("name");
   if (problems.length) return { ok: false, problems };

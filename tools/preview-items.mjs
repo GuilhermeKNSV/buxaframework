@@ -26,15 +26,24 @@ const fxInfo = (uuid) => ({
   "Item.keen": { name: "Keen Senses", img: pathToFileURL(foundryPublic + "icons/svg/eye.svg").href, rarity: "rare", effect: { ...defaultEffect(), mode: "passive", modifiers: [{ target: { kind: "attribute", key: "wis", field: "value" }, mode: "flat", value: 2 }] } },
   "Item.mark": { name: "Searing Mark", img: pathToFileURL(foundryPublic + "icons/svg/fire.svg").href, rarity: "epic", effect: (() => { const e = { ...defaultEffect(), turns: 3 }; e.triggers = { ...e.triggers, end: { on: true, payloads: [{ kind: "resource", op: "drain", resource: "hp", amount: { mode: "dice", value: "1d4" }, label: "" }] } }; return e; })() }
 })[uuid] ?? null;
+// Board 57 A: an item that teaches a branch (card 3).
+const icon = (p) => pathToFileURL(foundryPublic + p).href;
+const skillInfo = (uuid) => ({
+  "Item.flame": { name: "Flame Manipulation", img: icon("icons/svg/fire.svg"), kind: "branch", rarity: "epic", moves: ["Item.ball", "Item.cyc", "Item.wall"] },
+  "Item.ball": { name: "Flame Ball", img: icon("icons/svg/explosion.svg"), kind: "magic", rarity: "rare" },
+  "Item.cyc": { name: "Flame Cyclone", img: icon("icons/svg/wind.svg"), kind: "magic", rarity: "epic" },
+  "Item.wall": { name: "Wall of Embers", img: icon("icons/svg/fire-shield.svg"), kind: "magic", rarity: "uncommon" }
+})[uuid] ?? null;
 const rulesFor = (s, i) => {
   const r = sampleRules(s);
   if (i === 0) r.attached = [{ id: "1", uuid: "Item.keen", when: "equipped", target: "self" }, { id: "2", uuid: "Item.mark", when: "use", target: "targeted" }];
+  if (i === 2) Object.assign(r, { learn: { uuid: "Item.flame", consume: true }, skillSlots: { skill: 1, passive: 1 } });
   if (s.name === "Aegis Prism" && r.uses) r.uses = { ...r.uses, max: 60 };
   return r;
 };
 const cards = SAMPLES.map((s, i) => {
   const context = prepareItemSheetContext({
-    effectInfo: fxInfo, attributeLabel: (k) => labels[k] ?? k, resourceLabel: (id) => (id === "hp" ? "Health" : id),
+    effectInfo: fxInfo, skillInfo, attributeLabel: (k) => labels[k] ?? k, resourceLabel: (id) => (id === "hp" ? "Health" : id),
     item: { name: s.name, img: pathToFileURL(foundryPublic + s.img).href, typeName: "Loot", weight: 1, flagRules: rulesFor(s, i), usageFlag: usage[s.name], owned: true, actor: { abilities, level: 12 } },
     isGM: i === 5, framedArt: i === 1, localize, format,
     targetLabel: (t) => `${labels[t.key] ?? t.key}${t.field === "mod" ? " Modifier" : ""}`

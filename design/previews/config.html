@@ -55,6 +55,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V6a5 5 0 0 1 10 0v2M5 8h14l-1 13H6z"/></svg>Storage
         <span class="bxf-badge">2</span>
       </button>
+      <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="skills">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>Skills
+        <span class="bxf-badge">1</span>
+      </button>
     </nav>
   </aside>
 
@@ -64,7 +68,7 @@
       <header class="bxf-config__head"><div><h2 class="bxf-config__title">Overview</h2><p class="bxf-config__desc">Name, rarity, requirement and flavor.</p></div></header>
       <div class="bxf-card2">
         <div class="bxf-card2__body bxf-grid2">
-          <div class="bxf-field bxf-span3 bxf-kindrow"><span>Kind</span><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="kind" data-seg-value="item">Item</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="kind" data-seg-value="magic">Magic</button><button type="button" class="bxf-seg__opt" data-seg-path="kind" data-seg-value="effect">Effect</button></div><p class="bxf-config__desc bxf-kindrow__hint">Adds a “Magic” badge on the sheet and cards.</p></div>
+          <div class="bxf-field bxf-span3 bxf-kindrow"><span>Kind</span><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="kind" data-seg-value="item">Item</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="kind" data-seg-value="magic">Skill</button><button type="button" class="bxf-seg__opt" data-seg-path="kind" data-seg-value="passive">Passive</button><button type="button" class="bxf-seg__opt" data-seg-path="kind" data-seg-value="branch">Branch</button><button type="button" class="bxf-seg__opt" data-seg-path="kind" data-seg-value="effect">Effect</button></div><p class="bxf-config__desc bxf-kindrow__hint">A skill: learned, equipped in a skill slot, used from the Skills panel or the hotbar. Gets the Skill badge.</p></div>
           <label class="bxf-field bxf-span2"><span>Name</span><input type="text" data-path="name" value="Stormcaller&#x27;s Gauntlet" class=""></label>
           <div class="bxf-field bxf-span3 bxf-imgrow"><span>Picture</span>
             <div class="bxf-imgrow__row"><button type="button" class="bxf-imgrow__thumb" data-wr="pickImage" data-path="itemImg" data-current="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp" aria-label="Change the picture"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp" alt=""></button>
@@ -227,7 +231,7 @@
               <div class="bxf-field"><span>Count</span><div class="bxf-stepper"><button type="button" data-step-path="dice.0.count" data-step="-1" aria-label="−">−</button><input type="text" inputmode="numeric" data-path="dice.0.count" data-type="int" value="2" aria-label="Count"><button type="button" data-step-path="dice.0.count" data-step="1" aria-label="+">+</button></div></div>
               <div class="bxf-field"><span>Faces</span><div class="bxf-stepper is-invalid"><span class="bxf-stepper__pre">d</span><input type="text" inputmode="numeric" data-path="dice.0.faces" data-type="int" value="6" aria-label="Faces"></div></div>
               <div class="bxf-field"><span>Modifier</span><div class="bxf-inline">
-                <select data-path="dice.0.modifier.kind"><option value="none" >None</option><option value="attribute" selected>Attribute</option></select>
+                <select data-path="dice.0.modifier.kind" aria-label="Modifier kind"><option value="none" >None</option><option value="attribute" selected>Attribute</option></select>
                 <select data-path="dice.0.modifier.key" aria-label="Attribute"><option value="str" >Strength</option><option value="dex" selected>Dexterity</option><option value="con" >Constitution</option><option value="int" >Intelligence</option><option value="wis" >Wisdom</option><option value="cha" >Charisma</option></select>
               </div></div>
               
@@ -369,7 +373,7 @@
             </div>
           </div>
         </div>
-        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Main dice line</div></div><select data-path="display.mainDice"><option value="__default" selected>World default (First dice)</option><option value="first" >First dice</option><option value="none" >None</option><option value="d1" >Lightning Damage</option></select></div>
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Main dice line</div></div><select data-path="display.mainDice" aria-label="Main dice line"><option value="__default" selected>World default (First dice)</option><option value="first" >First dice</option><option value="none" >None</option><option value="d1" >Lightning Damage</option></select></div>
         <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Roll mode note</div></div><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="display.rollNote" data-seg-value="__default">World default (Full sentence)</button><button type="button" class="bxf-seg__opt" data-seg-path="display.rollNote" data-seg-value="full">Full sentence</button><button type="button" class="bxf-seg__opt" data-seg-path="display.rollNote" data-seg-value="tag">Short tag</button><button type="button" class="bxf-seg__opt" data-seg-path="display.rollNote" data-seg-value="hide">Hidden</button></div></div>
       </div>
       <div class="bxf-card2">
@@ -697,6 +701,27 @@
         <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-op="once" data-value="every" aria-pressed="false">Key every time</button><button type="button" class="bxf-seg__opt is-on" data-op="once" data-value="once" aria-pressed="true">Once unlocked</button></div>
         <span class="bxf-config__desc">Once unlocked: the key is only needed the first time; after that it opens for everyone allowed above.</span></div></div>
     </div>
+  </div>
+</section>
+
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="skills">
+  <header class="bxf-config__head"><div><h2 class="bxf-config__title">Learn skill</h2><p class="bxf-config__desc">Using this item teaches a skill (it asks first).</p></div></header>
+  <div class="bxf-skc">
+    <div class="bxf-skc__row is-big" data-skc-drop="learn" style="--r: var(--bxf-rarity-epic)">
+      <img src="icons/svg/fire.svg" alt=""><span class="bxf-skc__txt"><b>Flame Manipulation, the Ember Heart of the Old Sun</b><small>Branch · 3 moves · drop another to change</small></span>
+      <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet" data-skc="clear" aria-label="Stop teaching"><i class="fa-solid fa-xmark" inert></i></button>
+    </div>
+    <div class="bxf-seg" role="radiogroup" aria-label="After learning">
+      <button type="button" class="bxf-seg__opt is-on" data-skc="consume" data-value="1" aria-pressed="true">Used up</button>
+      <button type="button" class="bxf-seg__opt" data-skc="consume" data-value="0" aria-pressed="false">Stays</button>
+    </div>
+  </div>
+  <header class="bxf-config__head" style="margin-top: 18px"><div><h2 class="bxf-config__title">Extra slots</h2><p class="bxf-config__desc">Slots this item adds while carried.</p></div></header>
+  <div class="bxf-skc__slots">
+    <span>Skill slots</span>
+    <span class="bxf-skc__step"><button type="button" data-skc="slot" data-k="skill" data-step="-1" aria-label="−">−</button><b>+2</b><button type="button" data-skc="slot" data-k="skill" data-step="1" aria-label="+">+</button></span>
+    <span>Passive slots</span>
+    <span class="bxf-skc__step"><button type="button" data-skc="slot" data-k="passive" data-step="-1" aria-label="−">−</button><b>+0</b><button type="button" data-skc="slot" data-k="passive" data-step="1" aria-label="+">+</button></span>
   </div>
 </section>
 

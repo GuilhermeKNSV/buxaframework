@@ -1,0 +1,41 @@
+{{!-- Configure → Skills (board 57 A). Partial "bxf-skill-config": context `skc`. --}}
+<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="skills">
+  {{#if skc.branch}}
+  <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.SkillCfg.BranchTitle"}}</h2><p class="bxf-config__desc">{{localize "BUXA.SkillCfg.BranchDesc"}}</p></div><span class="bxf-config__desc">{{skc.count}}</span></header>
+  <div class="bxf-skc">
+    {{#each skc.moves}}
+    <div class="bxf-skc__row{{#if bad}} is-bad{{/if}}" style="--r: {{color}}">
+      <img src="{{img}}" alt=""><span class="bxf-skc__txt"><b>{{name}}</b><small>{{sub}}</small></span>
+      <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet" data-skc="up" data-i="{{i}}" {{#if first}}disabled{{/if}} aria-label="{{localize "BUXA.SkillCfg.Up"}}"><i class="fa-solid fa-chevron-up" inert></i></button>
+      <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet" data-skc="down" data-i="{{i}}" {{#if last}}disabled{{/if}} aria-label="{{localize "BUXA.SkillCfg.Down"}}"><i class="fa-solid fa-chevron-down" inert></i></button>
+      <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet" data-skc="remove" data-i="{{i}}" aria-label="{{localize "BUXA.SkillCfg.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button>
+    </div>
+    {{/each}}
+    <div class="bxf-skc__drop" data-skc-drop="move">{{localize "BUXA.SkillCfg.DropMove"}}</div>
+  </div>
+  {{/if}}
+  {{#if skc.item}}
+  <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.SkillCfg.LearnTitle"}}</h2><p class="bxf-config__desc">{{localize "BUXA.SkillCfg.LearnDesc"}}</p></div></header>
+  <div class="bxf-skc">
+    {{#if skc.learn}}
+    <div class="bxf-skc__row is-big{{#if skc.learn.bad}} is-bad{{/if}}" data-skc-drop="learn" style="--r: {{skc.learn.color}}">
+      <img src="{{skc.learn.img}}" alt=""><span class="bxf-skc__txt"><b>{{skc.learn.name}}</b><small>{{skc.learn.sub}} · {{localize "BUXA.SkillCfg.DropChange"}}</small></span>
+      <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet" data-skc="clear" aria-label="{{localize "BUXA.SkillCfg.Clear"}}"><i class="fa-solid fa-xmark" inert></i></button>
+    </div>
+    <div class="bxf-seg" role="radiogroup" aria-label="{{localize "BUXA.SkillCfg.After"}}">
+      <button type="button" class="bxf-seg__opt{{#if skc.learn.consume}} is-on{{/if}}" data-skc="consume" data-value="1" aria-pressed="{{skc.learn.consume}}">{{localize "BUXA.SkillCfg.UsedUp"}}</button>
+      <button type="button" class="bxf-seg__opt{{#unless skc.learn.consume}} is-on{{/unless}}" data-skc="consume" data-value="0" aria-pressed="{{#if skc.learn.consume}}false{{else}}true{{/if}}">{{localize "BUXA.SkillCfg.Stays"}}</button>
+    </div>
+    {{else}}
+    <div class="bxf-skc__drop is-tall" data-skc-drop="learn">{{localize "BUXA.SkillCfg.DropLearn"}}</div>
+    {{/if}}
+  </div>
+  <header class="bxf-config__head" style="margin-top: 18px"><div><h2 class="bxf-config__title">{{localize "BUXA.SkillCfg.SlotsTitle"}}</h2><p class="bxf-config__desc">{{localize "BUXA.SkillCfg.SlotsDesc"}}</p></div></header>
+  <div class="bxf-skc__slots">
+    <span>{{localize "BUXA.SkillCfg.SkillSlots"}}</span>
+    <span class="bxf-skc__step"><button type="button" data-skc="slot" data-k="skill" data-step="-1" aria-label="−">−</button><b>+{{skc.slots.skill}}</b><button type="button" data-skc="slot" data-k="skill" data-step="1" aria-label="+">+</button></span>
+    <span>{{localize "BUXA.SkillCfg.PassiveSlots"}}</span>
+    <span class="bxf-skc__step"><button type="button" data-skc="slot" data-k="passive" data-step="-1" aria-label="−">−</button><b>+{{skc.slots.passive}}</b><button type="button" data-skc="slot" data-k="passive" data-step="1" aria-label="+">+</button></span>
+  </div>
+  {{/if}}
+</section>

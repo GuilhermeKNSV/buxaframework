@@ -6,6 +6,7 @@ import Handlebars from "handlebars";
 import { chromium } from "playwright";
 import { defaultInventoryConfig, readBoard, emptyPlacements } from "../src/core/inventory/board.mjs";
 import { buildInventoryContext } from "../src/ui/sheets/inventory-context.mjs";
+import { buildSkillsPanelView } from "../src/ui/skills/skills-panel-context.mjs";
 import { foundryHead, foundryWindow, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -14,6 +15,7 @@ const localize = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
 const format = (key, data) => localize(key).replace(/\{(\w+)\}/g, (_, k) => data[k]);
 Handlebars.registerHelper("localize", localize);
 Handlebars.registerPartial("bxf-inv-grid", readFileSync(`${root}templates/actor/inventory-grid.hbs`, "utf8"));
+Handlebars.registerPartial("bxf-skills-panel", readFileSync(`${root}templates/actor/skills-panel.hbs`, "utf8"));
 Handlebars.registerPartial("bxf-inv-bags", readFileSync(`${root}templates/actor/inventory-bags.hbs`, "utf8"));
 const icon = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/${p}`).href;
 
@@ -48,6 +50,18 @@ const bagsView = buildBagsContext([{ bag: belt, boards: [compartmentBoard(vials,
   { shown: () => true, folded: new Set(), bagParent: () => null, editable: true, localize, format });
 views.complex.bags = bagsView;
 views.simple.bags = bagsView;
+// Board 57 A: the Skills panel (a branch with 3 moves, 4 of 6 slots, 2 passives, 3 not equipped).
+const skInfo = {
+  fm: ["Flame Manipulation of the Old Ember Court", "svg/fire.svg", "epic"], b1: ["Flame Ball", "svg/explosion.svg", "rare"], b2: ["Flame Cyclone", "svg/sun.svg", "epic"], b3: ["Wall of Embers", "svg/fire-shield.svg", "uncommon"],
+  sb: ["Sunbeam", "svg/sun.svg", "rare"], wd: ["Ward", "svg/shield.svg", "uncommon"], ff: ["Fleet Foot", "svg/wingfoot.svg", "uncommon"], sw: ["Second Wind", "svg/regen.svg", "rare"],
+  es: ["Ember Step", "svg/fire.svg", "common"], st: ["Storm Branch", "svg/lightning.svg", "legendary"], gs: ["Giant's Strength That Never Ends", "svg/combat.svg", "rare"]
+};
+const skKinds = { fm: "branch", st: "branch", ff: "passive", sw: "passive", gs: "passive" };
+const skView = {
+  skills: Object.keys(skInfo).map((id) => ({ id, kind: skKinds[id] ?? "magic", branchOf: ["b1", "b2", "b3"].includes(id) ? "fm" : null })),
+  equipped: ["fm", "sb", "wd"], passive: ["ff", "sw"], unequipped: ["es", "st", "gs"], moves: { fm: ["b1", "b2", "b3"] }, cap: { skill: 6, passive: null }, open: new Set(["fm"])
+};
+const sk = buildSkillsPanelView({ view: skView, info: (id) => skInfo[id] && { name: skInfo[id][0], img: icon(skInfo[id][1]), rarity: skInfo[id][2], uuid: `Actor.a.Item.${id}` }, open: false, localize });
 const tpl = Handlebars.compile(readFileSync(`${root}templates/actor/inventory.hbs`, "utf8"));
 const strip = (f) => readFileSync(`${root}${f}`, "utf8").replace(/^import .*$/gm, "").replace(/^export \{[^}]*\};?$/gm, "").replace(/^export /gm, "");
 const dragCode = strip("src/core/inventory/geometry.mjs") + "\nconst cellKey = (x, y) => `${x},${y}`;\n" + strip("src/ui/base/item-drag.mjs");
@@ -59,7 +73,7 @@ for (const mode of ["complex", "simple"]) {
   for (const [label, width, height] of [["", 860, 620], ["-narrow", 640, 700]]) {
     const body = `<section class="bxf-tab-panel bxf-ps__panel is-active" style="display:flex">${tpl({ inv: views[mode] }).replace(/<div class="bxf-ps__part">|<\/div>\s*$/g, "")}</section>`;
     const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
-<body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-player-sheet", title: "Aria Vel", body: tpl({ inv: views[mode] }), width, height })}
+<body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-player-sheet", title: "Aria Vel", body: tpl({ inv: views[mode], sk: mode === "complex" ? sk : null }), width, height })}
 <script>document.querySelector('[data-bxf-tab="inventory"]').classList.add('is-active');</script></body></html>`;
     void body;
     const file = `${root}design/previews/inventory-${mode}${label}.html`;
@@ -72,6 +86,20 @@ for (const mode of ["complex", "simple"]) {
     failures += problems.length;
     console.log(`${mode}${label || " (default)"}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);
     for (const p of problems) console.log(`   - ${p}`);
+    if (mode === "complex") {
+      // Opening grows the window by the panel when there is no room beside the inventory (as the sheet does).
+      await page.evaluate(() => { const w = document.querySelector(".application"); w.style.width = `${w.offsetWidth + 300}px`; document.querySelector("[data-sk-wrap]").classList.add("is-open"); });
+      await page.setViewportSize({ width: width + 340, height: height + 40 });
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: `${root}design/previews/skills-open${label}.png` });
+      const skp = await lintLayout(page, ".bxf-sk");
+      failures += skp.length;
+      console.log(`skills-open${label || " (default)"}: ${skp.length ? skp.length + " problem(s)" : "ok"}`);
+      for (const p of skp) console.log(`   - ${p}`);
+      await page.evaluate(() => { const w = document.querySelector(".application"); w.style.width = `${w.offsetWidth - 300}px`; document.querySelector("[data-sk-wrap]").classList.remove("is-open"); });
+      await page.setViewportSize({ width: width + 40, height: height + 40 });
+      await page.waitForTimeout(600);
+    }
     if (mode === "complex" && !label) {
       await page.addScriptTag({ content: `${dragCode}
 // Stands in for Foundry's keybinding system: the "rotateItem" keybinding (R) calls rotateActiveDrag.

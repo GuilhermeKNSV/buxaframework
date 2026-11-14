@@ -394,6 +394,13 @@
       "w": 1100,
       "h": 1000,
       "title": "56 \u00b7 Chat messages reworked"
+    },
+    "Skills.dc.html": {
+      "x": 0,
+      "y": 34000,
+      "w": 1400,
+      "h": 1500,
+      "title": "57 \u00b7 Skills"
     }
   },
   "order": [
@@ -451,7 +458,8 @@
     "TokenNumbers.dc.html",
     "HotbarNext.dc.html",
     "RollCards.dc.html",
-    "ChatMessages.dc.html"
+    "ChatMessages.dc.html",
+    "Skills.dc.html"
   ],
   "notes": {
     "title": {

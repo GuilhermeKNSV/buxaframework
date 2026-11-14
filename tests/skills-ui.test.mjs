@@ -1,0 +1,71 @@
+import { describe, it, expect } from "vitest";
+import { createSkills } from "../src/services/skills.mjs";
+import { buildSkillsPanelView } from "../src/ui/skills/skills-panel-context.mjs";
+import { buildSkillConfigView } from "../src/ui/apps/skill-config.mjs";
+import { skillBlocks } from "../src/ui/sheets/skill-card.mjs";
+import { loadoutView } from "../src/core/skills/skills.mjs";
+
+const L = (k) => k;
+const F = (k, d) => `${k}:${JSON.stringify(d)}`;
+
+describe("skills panel view (board 57 A)", () => {
+  const skills = [{ id: "fm", kind: "branch" }, { id: "b1", kind: "magic", branchOf: "fm" }, { id: "sb", kind: "magic" }, { id: "ff", kind: "passive" }, { id: "es", kind: "magic" }];
+  const info = (id) => ({ name: id, img: `${id}.png`, rarity: "rare", uuid: `Actor.a.Item.${id}` });
+  const make = (cap, open = []) => ({ ...loadoutView(skills, { equipped: ["fm", "sb"], passive: ["ff"], open }, cap), skills });
+
+  it("capped sections show their free slots and count; unlimited ones one empty slot", () => {
+    const v = buildSkillsPanelView({ view: make({ skill: 4, passive: null }), info, open: true, localize: L });
+    expect(v.equipped.map((s) => s.id)).toEqual(["fm", "sb"]);
+    expect(v.equippedCap).toBe("2 / 4");
+    expect(v.equippedFree.map((f) => f.at)).toEqual([2, 3]);
+    expect(v.passiveCap).toBe("1 / ∞");
+    expect(v.passiveFree).toHaveLength(1);
+    expect(v.unequipped.map((s) => s.id)).toEqual(["es"]);
+  });
+
+  it("an equipped branch carries its moves and its open state", () => {
+    const closed = buildSkillsPanelView({ view: make({ skill: null, passive: null }), info, open: false, localize: L });
+    expect(closed.equipped[0]).toMatchObject({ branch: true, count: 1, open: false });
+    expect(closed.equipped[0].moves.map((m) => m.id)).toEqual(["b1"]);
+    const open = buildSkillsPanelView({ view: make({ skill: null, passive: null }, ["fm"]), info, open: false, localize: L });
+    expect(open.equipped[0].open).toBe(true);
+  });
+});
+
+describe("Configure → Skills and the item card", () => {
+  const info = (u) => ({ "Item.fm": { name: "Flame", img: "f.png", kind: "branch", rarity: "epic", moves: ["Item.fb"] }, "Item.fb": { name: "Ball", img: "b.png", kind: "magic", rarity: "rare" } })[u] ?? null;
+
+  it("items teach and give slots; branches list moves; skills and effects get no section", () => {
+    const item = buildSkillConfigView({ draft: { kind: "item", learn: { uuid: "Item.fm", consume: false }, skillSlots: { skill: 2 } }, info, localize: L, format: F });
+    expect(item.learn).toMatchObject({ name: "Flame", consume: false, bad: false });
+    expect(item.slots).toEqual({ skill: 2, passive: 0 });
+    const branch = buildSkillConfigView({ draft: { kind: "branch", moves: ["Item.fb", "Item.gone"] }, info, localize: L, format: F });
+    expect(branch.moves.map((m) => [m.name, m.bad, m.first, m.last])).toEqual([["Ball", false, true, false], ["BUXA.SkillCfg.Unknown", true, false, true]]);
+    expect(buildSkillConfigView({ draft: { kind: "magic" }, info, localize: L, format: F })).toBeNull();
+    expect(buildSkillConfigView({ draft: { kind: "effect" }, info, localize: L, format: F })).toBeNull();
+  });
+
+  it("the card shows what an item teaches, with a branch's moves", () => {
+    const b = skillBlocks({ kind: "item", learn: { uuid: "Item.fm", consume: true }, skillSlots: { skill: 1, passive: 0 } }, info, { localize: L, format: F });
+    expect(b.teaches.name).toBe("Flame");
+    expect(b.teaches.moves.map((m) => m.name)).toEqual(["Ball"]);
+    expect(b.teaches.usedUp).toBe("BUXA.SkillCard.UsedUp");
+    expect(b.slotsText).toBe("+1 BUXA.SkillCfg.SkillSlots");
+    expect(skillBlocks({ kind: "item" }, info, { localize: L, format: F }).teaches).toBeNull();
+  });
+});
+
+describe("skills service: a skill dropped on a sheet", () => {
+  it("is taught with its moves, once; a non-skill is refused", async () => {
+    const mk = (id, rules) => ({ id, uuid: `Item.${id}`, name: id, _source: { flags: { buxaframework: { item: rules } }, system: {} }, toObject() { return { name: id, flags: { buxaframework: { item: rules } } }; } });
+    const world = { "Item.fm": mk("fm", { kind: "branch", moves: ["Item.fb"] }), "Item.fb": mk("fb", { kind: "magic" }), "Item.sw": mk("sw", { kind: "item" }) };
+    const actor = { isOwner: true, items: [], _source: { flags: {} } };
+    let n = 0;
+    const svc = createSkills({ gateway: {}, rulesOf: (i) => i._source.flags.buxaframework.item, resolve: async (u) => world[u] ?? null,
+      docs: { create: async (_a, data) => data.map((d) => { const it = { id: `n${++n}`, name: d.name, _source: { flags: d.flags, system: {} } }; actor.items.push(it); return it; }), remove: async () => {} } });
+    expect(await svc.teach(actor, "Item.fm")).toEqual({ ok: true, skill: "fm", moves: 1 });
+    expect(actor.items).toHaveLength(2);
+    expect((await svc.teach(actor, "Item.fm")).reason).toBe("known");
+    expect((await svc.teach(actor, "Item.sw")).reason).toBe("no-skill");
+  });
+});

@@ -69,6 +69,7 @@ import { createActorDirectoryClass, createSceneDirectoryClass } from "./ui/direc
 import { wireEffectConfirm } from "./ui/chat/effect-confirm.mjs";
 import { installRollCards } from "./ui/chat/roll-cards.mjs";
 import { createRollDrag } from "./ui/chat/roll-drag.mjs";
+import { setupSkills } from "./ui/skills/skills-setup.mjs";
 import { setImagePicker } from "./ui/base/image-pick.mjs";
 import { seedFromLegacySwitches } from "./core/items/display-defaults.mjs";
 import { createProgressionFx } from "./integrations/progression-fx.mjs";
@@ -146,8 +147,10 @@ Hooks.once("init", () => {
   // Board 55 B: roll cards in the chat; the GM drags a total onto a creature (damage, or hold for heal).
   installRollCards({ env: globalThis, enabled: () => runtime.registry.get("rollCards") !== false, drag: createRollDrag({ env: globalThis }) });
   Hooks.on("deleteActiveEffect", (ae, options, userId) => { effectRuntime.onNativeDelete(ae, options, userId); });
+  // Board 57 A: skills (learn from items, equip in the Skills panel).
+  const skillsSetup = setupSkills({ env: globalThis, gateway: runtime.gateway, registry: runtime.registry });
   const itemUse = createItemUse({
-    gateway: runtime.gateway,
+    gateway: runtime.gateway, learnFrom: (item) => skillsSetup.learnFrom(item),
     logger: runtime.logger,
     roll: rollDice,
     effects: effectRuntime,
@@ -398,7 +401,7 @@ Hooks.once("init", () => {
     actor.updateSource({ [`flags.${MODULE_ID}.npc`]: npc.initialFlag() });
   });
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
-    npc, kill: combatSvc.kill, looks: combatSvc.looks,
+    npc, kill: combatSvc.kill, looks: combatSvc.looks, skills: skillsSetup.skills,
     openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, equipment: equipmentRef, registry: runtime.registry, transfers, gateway: runtime.gateway, uiState,
     itemDisplay: () => runtime.registry.get("itemDisplay"),
     effects: effectRuntime, effectsUi, playersRemoveHarmful: () => runtime.registry.get("playersRemoveHarmful") === true,
@@ -459,7 +462,7 @@ Hooks.once("init", () => {
   const PlanWindow = createPlanWindowClass(foundry.applications, BuxaAppMixin, { env: globalThis, plans: combatSvc.plans });
   if (runtime.registry.get("combatPane") !== false) CONFIG.ui.combat = createCombatPaneClass(CONFIG.ui.combat, { env: globalThis, encounter: combatSvc.encounter, place: (c) => combatSvc.placement.place(c), itemUse, progression, showcase, plans: combatSvc.plans, startPlan, openPlanner: (id) => PlanWindow.open(id) });
   // The inventory grid is shared by the sheet and the pop-out window (partial "bxf-inv-grid").
-  foundry.applications.handlebars.loadTemplates({ "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs`, "bxf-inv-bags": `modules/${MODULE_ID}/templates/actor/inventory-bags.hbs`, "bxf-storage-panel": `modules/${MODULE_ID}/templates/storage-panel.hbs`, "bxf-npc-quick": `modules/${MODULE_ID}/templates/actor/npc-quick.hbs`, "bxf-drop-table": `modules/${MODULE_ID}/templates/actor/drop-table.hbs`, "bxf-cp-row": `modules/${MODULE_ID}/templates/combat/pane-row.hbs`, "bxf-cp-plans": `modules/${MODULE_ID}/templates/combat/plan-library.hbs`, "bxf-pl-plan": `modules/${MODULE_ID}/templates/combat/plan-row.hbs`, "bxf-hb-orb": `modules/${MODULE_ID}/templates/hotbar/orb.hbs`, "bxf-attach-panel": `modules/${MODULE_ID}/templates/effects/attach-panel.hbs`, "bxf-dir-folder": `modules/${MODULE_ID}/templates/directory/folder.hbs`, "bxf-dir-card": `modules/${MODULE_ID}/templates/directory/card.hbs` });
+  foundry.applications.handlebars.loadTemplates({ "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs`, "bxf-inv-bags": `modules/${MODULE_ID}/templates/actor/inventory-bags.hbs`, "bxf-storage-panel": `modules/${MODULE_ID}/templates/storage-panel.hbs`, "bxf-skill-config": `modules/${MODULE_ID}/templates/skill-config.hbs`, "bxf-skills-panel": `modules/${MODULE_ID}/templates/actor/skills-panel.hbs`, "bxf-npc-quick": `modules/${MODULE_ID}/templates/actor/npc-quick.hbs`, "bxf-drop-table": `modules/${MODULE_ID}/templates/actor/drop-table.hbs`, "bxf-cp-row": `modules/${MODULE_ID}/templates/combat/pane-row.hbs`, "bxf-cp-plans": `modules/${MODULE_ID}/templates/combat/plan-library.hbs`, "bxf-pl-plan": `modules/${MODULE_ID}/templates/combat/plan-row.hbs`, "bxf-hb-orb": `modules/${MODULE_ID}/templates/hotbar/orb.hbs`, "bxf-attach-panel": `modules/${MODULE_ID}/templates/effects/attach-panel.hbs`, "bxf-dir-folder": `modules/${MODULE_ID}/templates/directory/folder.hbs`, "bxf-dir-card": `modules/${MODULE_ID}/templates/directory/card.hbs` });
   const KitPreview = createKitPreviewClass(foundry.applications, BuxaAppMixin);
   // Items R86: Foundry's and dnd5e's own item windows get a "Configure (Buxa)" header button for the GM.
   // Hook name per class in the chain (client/applications/api/application.mjs #callHooks): getHeaderControls<Class>(app, controls).

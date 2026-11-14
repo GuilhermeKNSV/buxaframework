@@ -11,7 +11,7 @@ export function cardOf(d, L, F) {
   return {
     id: d.id, uuid: d.uuid, name: d.name, img: d.img, color: rarityColorVar(d.rarity), nameColor: `var(--bxf-rarity-${d.rarity}-name)`,
     sub: d.line ?? [L(`BUXA.Rarity.${d.rarity}`), d.typeLabel, d.level ? F("BUXA.Dir.Level", { n: d.level }) : ""].filter(Boolean).join(" · "),
-    badge: d.kind === "magic" ? L("BUXA.Dir.Magic") : d.harmful ? L("BUXA.Fx.NatureIs.harmful") : "",
+    badge: ["magic", "passive", "branch"].includes(d.kind) ? L(`BUXA.Disc.ItemKind.${d.kind}`) : d.harmful ? L("BUXA.Fx.NatureIs.harmful") : "",
     quantity: d.quantity > 1 ? `×${d.quantity}` : ""
   };
 }

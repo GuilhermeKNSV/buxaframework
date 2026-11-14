@@ -138,6 +138,9 @@ export const SETTING_DEFINITIONS = {
   turnMarkerStyle: { scope: "world", config: false, type: String, default: "pointer", choices: { pointer: "BUXA.Settings.TurnMarkerStyle.pointer", brackets: "BUXA.Settings.TurnMarkerStyle.brackets", bar: "BUXA.Settings.TurnMarkerStyle.bar", cell: "BUXA.Settings.TurnMarkerStyle.cell" }, name: "BUXA.Settings.TurnMarkerStyle.Name", hint: "BUXA.Settings.TurnMarkerStyle.Hint" },
   // Board 49 A (owner 2026-11-14): a Boss stands out in the carousel and with the turn marker.
   // Owner 2026-11-14: dnd5e's Bloodied / Dead and Foundry's skull on dying creatures. Off: Buxa's corpse look only.
+  // Board 57 A: skill and passive slots per character (0 = unlimited, the default); items can add more.
+  skillSlots: { scope: "world", config: false, type: Number, range: { min: 0, max: 20, step: 1 }, default: 0, name: "BUXA.Settings.SkillSlots.Name", hint: "BUXA.Settings.SkillSlots.Hint" },
+  passiveSlots: { scope: "world", config: false, type: Number, range: { min: 0, max: 20, step: 1 }, default: 0, name: "BUXA.Settings.PassiveSlots.Name", hint: "BUXA.Settings.PassiveSlots.Hint" },
   rollCards: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.RollCards.Name", hint: "BUXA.Settings.RollCards.Hint" },
   tokenNumbers: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.TokenNumbers.Name", hint: "BUXA.Settings.TokenNumbers.Hint" },
   deathMarks: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.DeathMarks.Name", hint: "BUXA.Settings.DeathMarks.Hint" },

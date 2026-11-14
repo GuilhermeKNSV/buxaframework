@@ -9,7 +9,7 @@
 import { deepEqual, deepClone, isPlainObject } from "../deep.mjs";
 import { DISCOVERY } from "./rules.mjs";
 
-export const ITEM_KINDS = Object.freeze(["item", "magic", "effect"]);
+export const ITEM_KINDS = Object.freeze(["item", "magic", "passive", "branch", "effect"]);
 const LISTS = ["dice", "increases", "effects"];
 const IGNORED = new Set(["schemaVersion", "rev"]);
 

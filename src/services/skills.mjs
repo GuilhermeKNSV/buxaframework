@@ -1,0 +1,110 @@
+import { MODULE_ID } from "../data/module.mjs";
+import { SKILL_VERSION, isSkillKind, readSkillFlag, readLoadout, loadoutView, moveSkill, toggleBranch, slotBonus, capacity, learnBlock } from "../core/skills/skills.mjs";
+
+/**
+ * Skills (board 57 A, owner 2026-11-14): a character's skills, its loadout (equipped / passive / not equipped) and
+ * learning a skill from an item. Skills are items of kind Skill ("magic"), Passive or Branch; they are not in the
+ * inventory grid. A branch's moves are skill items too, marked with the branch they belong to.
+ * deps: { gateway, rulesOf(item) → rules | null, limits() → { skill: n|null, passive: n|null },
+ *         resolve(uuid) → Promise<Item | null>, docs: { create(actor, data[]) → Item[], remove(actor, ids) } }
+ */
+export function createSkills({ gateway, rulesOf, limits = () => ({ skill: null, passive: null }), resolve, docs }) {
+  const flagOf = (item) => item?._source?.flags?.[MODULE_ID]?.skill;
+  const kindOf = (item) => rulesOf(item)?.kind;
+
+  /** The actor's skills: [{ id, kind, branchOf, source, item }] */
+  function skillsOf(actor) {
+    return [...(actor?.items ?? [])].filter((i) => isSkillKind(kindOf(i))).map((i) => ({ id: i.id, kind: kindOf(i), ...readSkillFlag(flagOf(i)), item: i }));
+  }
+
+  function view(actor) {
+    const skills = skillsOf(actor);
+    const carried = [...(actor?.items ?? [])].filter((i) => !isSkillKind(kindOf(i))).map((i) => ({ rules: rulesOf(i) ?? {} }));
+    const bonus = slotBonus(carried);
+    const lim = limits();
+    return { ...loadoutView(skills, readLoadout(actor?._source?.flags?.[MODULE_ID]?.skills), { skill: capacity(lim.skill, bonus.skill), passive: capacity(lim.passive, bonus.passive) }), skills };
+  }
+
+  /** Equip (to "equipped" / "passive", at an index) or unequip ("none"). */
+  async function move(actor, id, to, at = null) {
+    if (!actor?.isOwner) return { ok: false, reason: "not-allowed" };
+    const v = view(actor);
+    const s = v.skills.find((x) => x.id === id);
+    if (!s) return { ok: false, reason: "missing" };
+    const r = moveSkill(v, s, to, at);
+    if (!r.ok) return r;
+    return gateway.updateFlag(actor, "skills", () => r.loadout, { context: { action: "skill-equip" } });
+  }
+
+  async function toggle(actor, branchId) {
+    if (!actor?.isOwner) return { ok: false, reason: "not-allowed" };
+    return gateway.updateFlag(actor, "skills", () => toggleBranch(view(actor), branchId), { context: { action: "skill-branch" } });
+  }
+
+  /** What an item would teach: { uuid, consume, skill: Item, moves: [Item] } | null */
+  async function lesson(item) {
+    const learn = rulesOf(item)?.learn;
+    if (!learn?.uuid) return null;
+    const skill = await resolve(learn.uuid);
+    if (!skill || !isSkillKind(kindOf(skill))) return { uuid: learn.uuid, consume: learn.consume, skill: null, moves: [] };
+    const moves = kindOf(skill) === "branch" ? (await Promise.all((rulesOf(skill)?.moves ?? []).map(resolve))).filter((m) => m && isSkillKind(kindOf(m))) : [];
+    return { uuid: learn.uuid, consume: learn.consume, skill, moves };
+  }
+
+  const copy = (src, uuid, branchOf = null) => {
+    const data = src.toObject();
+    delete data._id;
+    data.flags = { ...(data.flags ?? {}), [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), skill: { schemaVersion: SKILL_VERSION, source: uuid, ...(branchOf ? { branchOf } : {}) } } };
+    return data;
+  };
+
+  /** Makes the skill (and a branch's moves) on the actor; nothing half done. */
+  async function make(actor, l) {
+    const why = learnBlock(l.uuid, skillsOf(actor).map((s) => s.source).filter(Boolean));
+    if (why) return { ok: false, reason: why };
+    const [made] = await docs.create(actor, [copy(l.skill, l.uuid)]);
+    if (!made) return { ok: false, reason: "failed" };
+    if (l.moves.length) {
+      try {
+        await docs.create(actor, l.moves.map((m) => copy(m, m.uuid, made.id)));
+      } catch {
+        await docs.remove(actor, [made.id]).catch(() => {});
+        return { ok: false, reason: "failed" };
+      }
+    }
+    return { ok: true, id: made.id };
+  }
+
+  /** A skill dropped straight on a sheet (sidebar, compendium): taught as it is, nothing used up. */
+  async function teach(actor, uuid) {
+    if (!actor?.isOwner) return { ok: false, reason: "not-allowed" };
+    const skill = await resolve(uuid);
+    if (!skill || !isSkillKind(kindOf(skill))) return { ok: false, reason: "no-skill" };
+    const moves = kindOf(skill) === "branch" ? (await Promise.all((rulesOf(skill)?.moves ?? []).map(resolve))).filter((m) => m && isSkillKind(kindOf(m))) : [];
+    const made = await make(actor, { uuid, skill, moves });
+    return made.ok ? { ok: true, skill: skill.name, moves: moves.length } : made;
+  }
+
+  /**
+   * Teach the skill an item holds; a branch comes with all its moves (owner default). Nothing half done: if the
+   * moves cannot be made, the branch goes again. Then one item is used up when the item says so.
+   * → { ok, skill: name, moves: n, consumed } | { ok: false, reason: "no-skill" | "known" | "failed" | "not-allowed" }
+   */
+  async function learn(actor, item) {
+    if (!actor?.isOwner) return { ok: false, reason: "not-allowed" };
+    const l = await lesson(item);
+    if (!l?.skill) return { ok: false, reason: "no-skill" };
+    const made = await make(actor, l);
+    if (!made.ok) return made;
+    let consumed = false;
+    if (l.consume) {
+      const qty = Number(item._source?.system?.quantity ?? 1);
+      if (qty > 1) await gateway.update(item, { "system.quantity": qty - 1 }, { context: { action: "skill-learn" } });
+      else await docs.remove(actor, [item.id]);
+      consumed = true;
+    }
+    return { ok: true, skill: l.skill.name, moves: l.moves.length, consumed };
+  }
+
+  return { skillsOf, view, move, toggle, lesson, learn, teach, kindOf };
+}

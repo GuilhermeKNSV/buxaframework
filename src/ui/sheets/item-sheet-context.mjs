@@ -1,3 +1,4 @@
+import { skillBlocks } from "./skill-card.mjs";
 import { chargesBlock, effectRows, storageRows } from "./item-sheet-extras.mjs";
 import { readVersioned } from "../../core/versioned.mjs";
 import { lineIconSvg } from "../base/line-icons.mjs";
@@ -13,7 +14,7 @@ import { chargeState } from "../../core/items/uses.mjs";
  * @param {object} a
  * @param {object} a.item  { name, img, typeName, weight, flagRules, actor: { abilities, level } | null }
  */
-export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null, effectInfo = () => null, attributeLabel = (k) => k }) {
+export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null, skillInfo = () => null, effectInfo = () => null, attributeLabel = (k) => k }) {
   const read = readVersioned(item.flagRules, [ITEM_RULES_VERSION]);
   let rules = defaultItemRules();
   let warning = "";
@@ -98,6 +99,7 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
   return {
     view,
     storage: storageRows(rules, { localize, format }),
+    skill: skillBlocks(rules, skillInfo, { localize, format }),
     charges: chargesView,
     effects,
     whenUsed,
@@ -108,7 +110,7 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
     plainIcon: view.display.plainIcon === true,
     rarityColor: rarityColorVar(view.rarity),
     nameColor: `var(--bxf-rarity-${view.rarity}-name)`,
-    kindBadge: view.kind === "magic" ? localize("BUXA.Disc.ItemKind.magic") : view.kind === "effect" ? localize("BUXA.Disc.EffectBadge") : "",
+    kindBadge: ["magic", "passive", "branch"].includes(view.kind) ? localize(`BUXA.Disc.ItemKind.${view.kind}`) : view.kind === "effect" ? localize("BUXA.Disc.EffectBadge") : "",
     kindText: (display.rarityInSubtitle ? `${rarityName} ${typeText}` : typeText).trim(),
     tintClass: `bxf-card--tint-${display.tint}`,
     mainNote: noteParts.join(" · "),

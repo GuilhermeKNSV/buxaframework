@@ -306,6 +306,14 @@
       "RollCards": {
         "Name": "Buxa roll cards",
         "Hint": "Rolls in the chat show each die, the bonuses and the total in a box; the GM can drag a total onto a creature to deal it as damage, or hold a moment and drop it in the green slot to heal. Off: Foundry's roll cards."
+      },
+      "SkillSlots": {
+        "Name": "Skill slots",
+        "Hint": "How many skills a character can have equipped. 0 = unlimited. Items can give more (item config → Skills)."
+      },
+      "PassiveSlots": {
+        "Name": "Passive slots",
+        "Hint": "How many passive skills a character can have on. 0 = unlimited. Items can give more."
       }
     },
     "SafeMode": {
@@ -1291,13 +1299,17 @@
       "KindLabel": "Kind",
       "ItemKind": {
         "item": "Item",
-        "magic": "Magic",
-        "effect": "Effect"
+        "magic": "Skill",
+        "effect": "Effect",
+        "passive": "Passive",
+        "branch": "Branch"
       },
       "KindHint": {
         "item": "An ordinary item.",
-        "magic": "Adds a “Magic” badge on the sheet and cards.",
-        "effect": "An effect template. What effects do arrives with effects (M5); the item keeps its rarity and rules."
+        "magic": "A skill: learned, equipped in a skill slot, used from the Skills panel or the hotbar. Gets the Skill badge.",
+        "effect": "An effect template. What effects do arrives with effects (M5); the item keeps its rarity and rules.",
+        "passive": "A passive skill: always on while it sits in a passive slot.",
+        "branch": "A branch: holds moves (other skills). Equipped, it opens sideways to use them."
       },
       "EffectBadge": "Effect template",
       "WorldItem": "World item: changes reach every copy that follows it.",
@@ -1758,7 +1770,7 @@
       "Main": "Main",
       "Entries": "{n} entries",
       "Level": "Lv {n}",
-      "Magic": "Magic",
+      "Magic": "Skill",
       "Tabs": "Directory tabs",
       "AddTab": "Add a tab",
       "Seg": {
@@ -1925,8 +1937,8 @@
       "WhatIsIt": "What is it?",
       "Kind": "Kind",
       "Plain": "Item",
-      "Magic": "Magic",
-      "MagicHint": " · gets the Magic badge",
+      "Magic": "Skill",
+      "MagicHint": " · gets the Skill badge",
       "Kinds": {
         "weapon": "Weapon",
         "gear": "Armor & gear",
@@ -2784,6 +2796,67 @@
         "empty": "This plan has no units."
       },
       "UnitOne": "1 unit"
+    },
+    "Skill": {
+      "AskTitle": "Learn {skill}?",
+      "Ask": "{actor} learns {skill}.",
+      "AskMoves": " It comes with its {n} moves.",
+      "AskUsed": " The {item} is used up.",
+      "LearnIt": "Learn it",
+      "Learned": "{actor} learned {skill}.",
+      "LearnedChat": "{actor} learned {skill}.",
+      "Why": {
+        "no-skill": "This item does not teach a skill (pick one in its configuration → Skills).",
+        "known": "Already knows this skill.",
+        "failed": "The skill could not be learned; nothing changed.",
+        "not-allowed": "Only the owner can do that.",
+        "full": "No free slot. Unequip a skill first, or find more slots.",
+        "wrong-kind": "That slot is for another kind of skill.",
+        "missing": "That skill is gone."
+      }
+    },
+    "SkillCfg": {
+      "Group": "Skills",
+      "Unknown": "Unknown skill",
+      "Gone": "Not found: drop it again",
+      "MovesN": "{n} moves",
+      "BranchTitle": "Moves",
+      "BranchDesc": "The skills inside this branch. Drop skills here; learning the branch teaches all of them.",
+      "DropMove": "Drop a skill here to add a move",
+      "AlreadyMove": "That move is already in this branch.",
+      "LearnTitle": "Learn skill",
+      "LearnDesc": "Using this item teaches a skill (it asks first).",
+      "DropLearn": "Drop a skill, passive or branch here",
+      "DropChange": "drop another to change",
+      "DropSkill": "Drop a skill item.",
+      "Clear": "Stop teaching",
+      "After": "After learning",
+      "UsedUp": "Used up",
+      "Stays": "Stays",
+      "SlotsTitle": "Extra slots",
+      "SlotsDesc": "Slots this item adds while carried.",
+      "SkillSlots": "Skill slots",
+      "PassiveSlots": "Passive slots",
+      "Up": "Move up",
+      "Down": "Move down",
+      "Remove": "Remove"
+    },
+    "SkillCard": {
+      "Teaches": "Teaches",
+      "Moves": "{n} moves",
+      "UsedUp": "Used up when learned"
+    },
+    "SkillPanel": {
+      "Open": "Skills",
+      "Close": "Back to inventory",
+      "Equipped": "Equipped",
+      "Passive": "Passive",
+      "Unequipped": "Not equipped",
+      "Empty": "No skills yet. Use an item that teaches one.",
+      "Free": "free",
+      "Moves": "Show moves",
+      "DropHere": "Drop here",
+      "None": "Nothing here"
     }
   }
 }

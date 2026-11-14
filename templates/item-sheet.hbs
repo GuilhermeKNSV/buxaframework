@@ -52,6 +52,23 @@
       {{#if (or charges.recharge charges.empty)}}<p class="bxf-charges__say">{{charges.recharge}}{{#if charges.recharge}} {{/if}}{{charges.empty}}</p>{{/if}}
     </div>
     {{/if}}
+    {{#if skill.teaches}}
+    <div class="bxf-rule"></div>
+    <div class="bxf-teach" style="--r: {{skill.teaches.color}}">
+      <span class="bxf-teach__cap">{{localize "BUXA.SkillCard.Teaches"}}</span>
+      <div class="bxf-teach__skill"><img src="{{skill.teaches.img}}" alt=""><span><b>{{skill.teaches.name}}</b><small>{{skill.teaches.sub}}</small></span></div>
+      {{#if skill.teaches.moves.length}}<div class="bxf-teach__moves">{{#each skill.teaches.moves}}<img src="{{img}}" alt="{{name}}" title="{{name}}" style="--r: {{color}}">{{/each}}</div>{{/if}}
+      {{#if skill.teaches.usedUp}}<small class="bxf-teach__note">{{skill.teaches.usedUp}}</small>{{/if}}
+    </div>
+    {{/if}}
+    {{#if skill.branchMoves.length}}
+    <div class="bxf-rule"></div>
+    <div class="bxf-teach">
+      <span class="bxf-teach__cap">{{localize "BUXA.SkillCfg.BranchTitle"}}</span>
+      {{#each skill.branchMoves}}<div class="bxf-teach__skill is-move" style="--r: {{color}}"><img src="{{img}}" alt=""><span><b>{{name}}</b></span></div>{{/each}}
+    </div>
+    {{/if}}
+    {{#if skill.slotsText}}<div class="bxf-teach__note">{{skill.slotsText}}</div>{{/if}}
     {{#if storage.length}}
     <div class="bxf-rule"></div>
     <div class="bxf-itemstore">{{#each storage}}<span class="bxf-itemstore__row{{#if bonus}} is-bonus{{/if}}">{{text}}</span>{{/each}}</div>

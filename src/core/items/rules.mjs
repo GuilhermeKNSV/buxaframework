@@ -9,6 +9,7 @@ import { validateEquipRules } from "../equipment/item-rules.mjs";
 import { validateEffect } from "../effects/template.mjs";
 import { validateAttached } from "../effects/attach.mjs";
 import { validateStorage } from "../storage/storage.mjs";
+import { validateSkillRules } from "../skills/skills.mjs";
 
 /**
  * Item rules record (flags.buxaframework.item), schema version 1. Pure.
@@ -84,8 +85,10 @@ export function validateItemRules(rules) {
   if (!RARITIES.includes(rules.rarity)) err("rarity", "unknown rarity");
   if (!isText(rules.typeLabel, TYPE_LABEL_MAX)) err("typeLabel", `text up to ${TYPE_LABEL_MAX} characters`);
   if (rules.typeLabelOn !== undefined && typeof rules.typeLabelOn !== "boolean") err("typeLabelOn", "on or off");
-  // Item kind (items R62): Item, Magic (badge), Effect (an effect template; its behaviour arrives with effects in M5).
-  if (rules.kind !== undefined && !["item", "magic", "effect"].includes(rules.kind)) err("kind", "item, magic or effect");
+  // Item kind (items R62): Item, Skill (stored as "magic"), Passive, Branch (owner 2026-11-14), Effect (a template).
+  if (rules.kind !== undefined && !["item", "magic", "passive", "branch", "effect"].includes(rules.kind)) err("kind", "item, skill, passive, branch or effect");
+  // Skills (board 57 A): what an item teaches, a branch's moves, slots an item gives.
+  validateSkillRules(rules, err);
   validateDescription(rules.description, err);
   validateDecorations(rules.decorations, err);
   // Visual extras (items R79-R80): stack artwork by quantity, the look on the map.

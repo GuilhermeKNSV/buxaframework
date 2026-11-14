@@ -33,7 +33,7 @@ function holdsContents(item) {
  *         journal, logger }
  * The chat card follows the user's roll mode (items R76): postChat is given everything the card shows.
  */
-export function createItemUse({ gateway, roll, postChat, deleteItem, createTransformed, transformInPlace = null, resources = null, effects = null, journal, logger }) {
+export function createItemUse({ gateway, roll, postChat, deleteItem, createTransformed, transformInPlace = null, resources = null, effects = null, learnFrom = null, journal, logger }) {
   const busy = new Set();
 
   const usageOf = (item) => item._source?.flags?.[MODULE_ID]?.usage;
@@ -125,6 +125,8 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
     if (busy.has(item.uuid)) return { ok: false, reason: "already-using" };
     busy.add(item.uuid);
     try {
+      // Learn skill (board 57 A): using the item teaches its skill (asks first); nothing else of the item runs.
+      if (rules?.learn?.uuid && learnFrom) return await learnFrom(item);
       // Attached effects: targets are settled before anything is charged (a closed picker or no target costs nothing).
       const prepared = effects ? await effects.prepareUse(item, rules) : { ok: true, plan: null };
       if (!prepared.ok) return prepared;
