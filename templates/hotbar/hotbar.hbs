@@ -8,13 +8,14 @@
   </div>
   <div class="bxf-hb__info">
     {{#if noActor}}<span class="bxf-hb__who is-none">—</span>
-    {{else}}<button type="button" class="bxf-hb__who" data-hb-act="drawer" aria-expanded="{{drawer}}" aria-label="{{localize "BUXA.Hotbar.Attributes"}}">{{actorName}}<i class="bxf-hb__chev{{#if drawer}} is-open{{/if}}" aria-hidden="true"></i></button>{{/if}}
+    {{else}}<span class="bxf-hb__who">{{actorName}}</span>{{/if}}
     {{#each orbs}}{{#unless empty}}
     <div class="bxf-hb__bar" style="--c: {{color}}; --f: {{pct}}%" role="img" aria-label="{{title}}"><i></i><span><b>{{label}}</b>{{#if value}}{{value}} {{max}}{{/if}}</span></div>
     {{/unless}}{{/each}}
   </div>
   <div class="bxf-hb__tabs" role="tablist">
     {{#each tabs}}<button type="button" class="bxf-hb__tab{{#if on}} is-on{{/if}}" role="tab" aria-selected="{{on}}" data-hb-tab="{{id}}" aria-label="{{label}}">{{num}}</button>{{/each}}
+    {{#unless noActor}}<button type="button" class="bxf-hb__tab is-dice{{#if drawer}} is-open{{/if}}" data-hb-act="drawer" aria-expanded="{{drawer}}" aria-label="{{localize "BUXA.Hotbar.Attributes"}}"><i class="fa-solid fa-dice-d20" inert></i></button>{{/unless}}
   </div>
   <div class="bxf-hb__dock{{#if selecting}} is-selecting{{/if}}">
     {{#if pageName}}<span class="bxf-hb__page">{{pageName}}</span>{{/if}}

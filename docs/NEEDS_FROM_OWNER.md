@@ -374,7 +374,7 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Check: chips follow the map when panning/zooming; players see nothing for hidden tokens; dynamic token rings still flash.
 
 ## Hotbar, board 54 B "Floating tiles" (2026-11-14)
-- Left: the character's picture in two rings (outer = left resource, inner = right resource, as chosen in hotbar settings), level badge; name (click: attributes) and a bar per resource with numbers.
+- Left: the character's picture with its level badge; the name and a bar per resource with numbers (no rings). Pages 1 2 3 as squares; a dice square under them opens the attributes to roll.
 - Page marks (short bars) instead of tabs; the open page's name sits over the strip. Lock / settings / hide are small at the strip's end and light up on hover.
 - Glassy tiles: rarity line at the bottom, uses top-right, quantity bottom-right, key number under each tile. End turn above the strip's right end.
 - Check: the hotbar size setting, 2+ rows, dragging items in/out, the attribute tray, picking a token as GM.
