@@ -2079,9 +2079,26 @@
       "OnGround": "on the ground",
       "DragHint": "Drag it to your token to pick it up"
     },
+    "Sc": {
+      "Title": "Config showcase · {name}",
+      "Picture": "Showcase picture",
+      "PictureOwn": "Click to change",
+      "PictureNone": "None yet: the full body is used",
+      "Size": "Size",
+      "Turn": "Turn",
+      "Subtitle": "Subtitle",
+      "SubtitleDefault": "Enters the battle!",
+      "Hint": "Drag the picture to move it. Wheel: size. Shift + wheel: turn.",
+      "Reset": "Reset",
+      "Play": "Play"
+    },
     "Npc": {
       "Settings": "NPC settings",
-      "Kind": { "npc": "NPC", "boss": "Boss", "mob": "Mob" },
+      "Kind": {
+        "npc": "NPC",
+        "boss": "Boss",
+        "mob": "Mob"
+      },
       "KindHint": "NPC: anyone the GM plays. Boss: stands out in combat. Mob: an enemy NPC (more to come; a label for now).",
       "Override": "{name} · GM override",
       "Value": "Value",
@@ -2594,7 +2611,10 @@
         "empty": "This look has no pictures yet.",
         "bad-anim": "Unknown animation.",
         "failed": "Could not change the look."
-      }
+      },
+      "Show": "Showcase",
+      "ShowHint": "boss entrance, a see-through PNG",
+      "ConfigShowcase": "Config showcase"
     },
     "Pref": {
       "carouselShow": {

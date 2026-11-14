@@ -1,0 +1,34 @@
+/* Config showcase window (owner 2026-11-14): a small live copy of the boss showcase beside its controls. Square edges. */
+@layer bxf.features {
+  .bxf .bxf-sc { display: grid; grid-template-columns: minmax(0, 1fr) 240px; grid-template-areas: "stage side" "ft ft"; gap: 14px; container-type: inline-size; }
+  @container (max-width: 640px) { .bxf .bxf-sc { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "side" "ft"; } }
+  .bxf .bxf-sc__stage {
+    grid-area: stage; position: relative; aspect-ratio: 16 / 9; min-width: 0; overflow: hidden; cursor: grab; touch-action: none;
+    background-color: var(--bxf-surface-2);
+    background-image: linear-gradient(rgba(0, 0, 0, 0.25) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 0, 0, 0.25) 1px, transparent 1px);
+    background-size: 5% 8.9%; box-shadow: inset 0 0 0 1px var(--bxf-line-strong);
+  }
+  .bxf .bxf-sc__stage.is-dragging { cursor: grabbing; }
+  /* The showcase inside the preview: fills the box instead of the screen; nothing in it catches the pointer. */
+  .bxf.bxf-show.is-preview { position: absolute; z-index: auto; pointer-events: none; cursor: inherit; }
+  .bxf .bxf-sc__side { grid-area: side; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .bxf .window-content button.bxf-sc__pic {
+    display: flex; align-items: center; gap: 10px; width: 100%; height: auto; min-height: 0; margin: 0; padding: 8px;
+    border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); box-shadow: none; transition: none; cursor: pointer; text-align: left;
+  }
+  .bxf .window-content button.bxf-sc__pic:hover { border-color: var(--bxf-accent); }
+  .bxf .bxf-sc__im { flex: none; width: 52px; height: 68px; background: repeating-conic-gradient(var(--bxf-surface-2) 0 25%, var(--bxf-surface-1) 0 50%) 0 0 / 10px 10px; }
+  .bxf .bxf-sc__im img { display: block; width: 100%; height: 100%; border: none; object-fit: contain; object-position: bottom; }
+  .bxf .bxf-sc__pn { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .bxf .bxf-sc__pn b { color: var(--bxf-text-strong); font: 600 13px var(--bxf-font-sans); }
+  .bxf .bxf-sc__pn small { color: var(--bxf-ink-muted); font: 500 11px var(--bxf-font-sans); }
+  .bxf .bxf-sc__row { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .bxf .bxf-sc__lbl { display: flex; justify-content: space-between; color: var(--bxf-ink-muted); font: 600 11px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; }
+  .bxf .bxf-sc__lbl em { color: var(--bxf-text-strong); font-style: normal; letter-spacing: 0; }
+  .bxf .window-content .bxf-sc__row input[type="range"] { width: 100%; margin: 0; accent-color: var(--bxf-accent); }
+  .bxf .window-content .bxf-sc__row input[type="text"] { width: 100%; height: 32px; margin: 0; padding: 0 9px; box-sizing: border-box; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-0); color: var(--bxf-text-strong); font: 600 13px var(--bxf-font-sans); }
+  .bxf .window-content .bxf-sc__row input[type="text"]:focus { border-color: var(--bxf-accent); outline: none; box-shadow: 0 0 0 1px var(--bxf-accent); }
+  .bxf .bxf-sc__hint { margin: 0; color: var(--bxf-ink-muted); font: 500 11.5px/1.45 var(--bxf-font-sans); }
+  .bxf .bxf-sc__ft { grid-area: ft; display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--bxf-line); }
+  .bxf .bxf-sc__gap { flex: 1; }
+}

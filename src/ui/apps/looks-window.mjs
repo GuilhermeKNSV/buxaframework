@@ -9,9 +9,9 @@ import { ANIMS, LOOK_LIMITS } from "../../core/looks/looks.mjs";
  * "Wear this look" switches now. One window per actor; it follows changes made elsewhere (another client, the token
  * right-click strip).
  *
- * deps: { env, looks (services/looks) }
+ * deps: { env, looks (services/looks), openShowcase(actor, cardId) (Config showcase, owner 2026-11-14) }
  */
-export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks }) {
+export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, openShowcase = null }) {
   const { HandlebarsApplicationMixin, ApplicationV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -31,7 +31,8 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks }) {
       actions: {
         bxfLookPick: LooksWindow.#pick, bxfLookAdd: LooksWindow.#add, bxfLookImage: LooksWindow.#image,
         bxfLookAnim: LooksWindow.#anim, bxfLookPlay: LooksWindow.#play, bxfLookDuplicate: LooksWindow.#duplicate,
-        bxfLookDelete: LooksWindow.#delete, bxfLookWear: LooksWindow.#wear, bxfLookClose: function () { return this.close(); }
+        bxfLookDelete: LooksWindow.#delete, bxfLookWear: LooksWindow.#wear,
+        bxfLookShowcase: function () { return this.selected ? openShowcase?.(this.actor, this.selected) : null; }, bxfLookClose: function () { return this.close(); }
       }
     };
     static PARTS = { body: { template: `${TEMPLATE_ROOT}/apps/looks.hbs` } };

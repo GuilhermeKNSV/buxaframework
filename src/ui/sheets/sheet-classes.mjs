@@ -4,6 +4,7 @@ import { explainUse } from "../base/use-why.mjs";
 import { prepareItemSheetContext } from "./item-sheet-context.mjs";
 import { createActorSheetClass } from "./actor-sheet.mjs";
 import { createLooksWindowClass } from "../apps/looks-window.mjs";
+import { createShowcaseConfigClass } from "../apps/showcase-config.mjs";
 import { createFloatingInventory } from "./inventory-float.mjs";
 import { createInventoryTab } from "./inventory-tab.mjs";
 import { createEffectsStrip } from "./effects-strip.mjs";
@@ -191,7 +192,9 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   const bagWindows = registry && invTab && bagAccess ? createBagWindows(applications, BuxaAppMixin, { env, registry, invTab, inventory, bagAccess, equipment, myActor }) : null;
   if (bagWindows) invTab.setBagWindows(bagWindows);
   // Board 43: the Looks window (the gold button on the portrait).
-  const LooksWindow = looks ? createLooksWindowClass(applications, BuxaAppMixin, { env, looks }) : null;
+  // Config showcase (owner 2026-11-14): placing the boss showcase picture, opened from the Looks window.
+  const ShowcaseConfig = looks ? createShowcaseConfigClass(applications, BuxaAppMixin, { env, looks }) : null;
+  const LooksWindow = looks ? createLooksWindowClass(applications, BuxaAppMixin, { env, looks, openShowcase: (a, id) => ShowcaseConfig.open(a, id) }) : null;
   const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, env, npc, dropTable, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null });
   // NPCs get the same sheet as their default (spec sheets R2, R16: one sheet, two presentations).
   class NpcSheet extends ActorSheet {}

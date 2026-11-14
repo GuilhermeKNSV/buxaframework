@@ -39,7 +39,11 @@
   .bxf .bxf-lk__lbl { display: block; margin-bottom: 6px; color: var(--bxf-ink-muted); font: 600 10.5px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; }
   .bxf .window-content input.bxf-lk__name { width: 100%; height: 34px; margin: 0; padding: 0 10px; box-sizing: border-box; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-0); color: var(--bxf-text-strong); font: 600 14px var(--bxf-font-sans); }
   .bxf .window-content input.bxf-lk__name:focus { border-color: var(--bxf-accent); outline: none; box-shadow: 0 0 0 1px var(--bxf-accent); }
-  .bxf .bxf-lk__pics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .bxf .bxf-lk__pics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  /* The showcase picture is a cut-out: shown whole on a checker, not cropped. */
+  .bxf .bxf-lk__im.is-cut { background: repeating-conic-gradient(var(--bxf-surface-2) 0 25%, var(--bxf-surface-1) 0 50%) 0 0 / 10px 10px; }
+  .bxf .bxf-lk__im.is-cut img { object-fit: contain; object-position: bottom; }
+  .bxf .window-content button.bxf-lk__sc { align-self: flex-start; margin-top: 8px; }
   .bxf .window-content button.bxf-lk__pic {
     display: flex; flex-direction: column; align-items: center; gap: 4px; width: auto; height: auto; min-width: 0; min-height: 0; margin: 0; padding: 10px 8px;
     border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); box-shadow: none; transition: none; cursor: pointer;

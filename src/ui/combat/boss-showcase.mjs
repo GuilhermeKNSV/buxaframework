@@ -12,13 +12,13 @@ export const INK_SRC = `modules/${MODULE_ID}/assets/showcase/ink.webp`;
  * Boss showcase v2 (owner 2026-11-14, reference: a fighting-game "new challenger" splash, without the background).
  * The boss's showcase picture big on the left in a light burst; the name plate (painted ink stroke, extruded chrome
  * name, gold subtitle) tilted in 3D, swinging in from the side and landing with a jolt; sparks drawn on a canvas.
- * The map stays visible. s: { name, subtitle, img, ink? }
+ * The map stays visible. s: { name, subtitle, img, ink?, fit?: { x, y, scale, rot } (looks FIT_LIMITS) }
  */
 export function showcaseHtml(s) {
   const name = esc(s.name);
   return `<div class="bxf-show__stage">
       <div class="bxf-show__burst"><i class="bxf-show__rays"></i><i class="bxf-show__glow"></i></div>
-      ${s.img ? `<img class="bxf-show__fig" src="${esc(s.img)}" alt="" draggable="false">` : ""}
+      <div class="bxf-show__figbox" style="${fitStyle(s.fit)}">${s.img ? `<img class="bxf-show__fig" src="${esc(s.img)}" alt="" draggable="false">` : ""}</div>
       <div class="bxf-show__plate">
         <img class="bxf-show__ink" src="${esc(s.ink ?? INK_SRC)}" alt="" draggable="false">
         <div class="bxf-show__streaks"><i></i><i></i><i></i></div>
@@ -31,10 +31,22 @@ export function showcaseHtml(s) {
     <canvas class="bxf-show__sparks"></canvas>`;
 }
 
-/** Long names shrink until they fit in 56 % of the screen width. */
+/** The placement as CSS variables on the picture's box. */
+export function fitStyle(fit) {
+  const f = fit ?? {};
+  const n = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);
+  return `--fx: ${n(f.x, 0)}; --fy: ${n(f.y, 0)}; --fs: ${n(f.scale, 100) / 100}; --fr: ${n(f.rot, 0)}`;
+}
+
+/** Hold every animation in `root` at `ms` (the Config showcase editor shows the moment after the entrance). */
+export function freeze(root, ms = 1500) {
+  for (const a of root.getAnimations?.({ subtree: true }) ?? []) { a.pause(); a.currentTime = ms; }
+}
+
+/** Long names shrink until they fit in 56 % of the showcase's width. */
 export function fitName(root, win) {
   const n = root.querySelector(".bxf-show__name");
-  const max = win.innerWidth * 0.56;
+  const max = (root.clientWidth || win.innerWidth) * 0.56;
   if (!n || n.scrollWidth <= max) return;
   n.style.fontSize = `${Math.floor(parseFloat(win.getComputedStyle(n).fontSize) * (max / n.scrollWidth))}px`;
 }

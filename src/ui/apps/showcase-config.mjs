@@ -1,0 +1,164 @@
+import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs";
+import { notices } from "../base/notices.mjs";
+import { pickImage } from "../base/image-pick.mjs";
+import { FIT_LIMITS, DEFAULT_FIT, readFit, SUBTITLE_MAX } from "../../core/looks/looks.mjs";
+import { showcaseHtml, fitName, fitStyle, freeze } from "../combat/boss-showcase.mjs";
+
+/**
+ * Config showcase (owner 2026-11-14): for one look, a live small copy of the boss showcase where the GM places the
+ * showcase picture. Drag the picture to move it; the wheel (or the slider) sizes it; Shift + wheel (or the slider)
+ * turns it. Play runs the whole entrance in the preview. Changes save when you let go (the look's `fit`).
+ *
+ * deps: { env, looks (services/looks) }
+ */
+export function createShowcaseConfigClass({ api }, BuxaAppMixin, { env, looks }) {
+  const { HandlebarsApplicationMixin, ApplicationV2 } = api;
+  const L = (k) => env.game.i18n.localize(k);
+  const F = (k, d) => env.game.i18n.format(k, d);
+  const open = new Map();
+  const clamp = (k, v) => Math.min(FIT_LIMITS[k][1], Math.max(FIT_LIMITS[k][0], v));
+
+  class ShowcaseConfig extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {
+    static DEFAULT_OPTIONS = {
+      classes: ["bxf", "bxf-sc-window"],
+      window: { resizable: true, icon: "fa-solid fa-crown" },
+      position: { width: 900, height: "auto" },
+      actions: {
+        bxfScImage: ShowcaseConfig.#image, bxfScReset: ShowcaseConfig.#reset, bxfScPlay: ShowcaseConfig.#play,
+        bxfScClose: function () { return this.close(); }
+      }
+    };
+    static PARTS = { body: { template: `${TEMPLATE_ROOT}/apps/showcase-config.hbs` } };
+
+    constructor(actor, cardId, options = {}) {
+      super({ id: `bxf-showcase-${actor.id}`, ...options });
+      this.actor = actor;
+      this.cardId = cardId;
+      this.fit = null;
+      this.hook = env.Hooks.on("updateActor", (a, changes) => {
+        if (a === this.actor && changes?.flags?.[MODULE_ID]?.looks !== undefined && !this.dragging) { this.fit = null; this.render(); }
+      });
+    }
+    get title() { return F("BUXA.Sc.Title", { name: this.card()?.name ?? this.actor.name }); }
+    card() { return looks.read(this.actor).cards.find((c) => c.id === this.cardId) ?? null; }
+
+    async _prepareContext() {
+      const c = this.card();
+      this.fit ??= readFit(c?.fit);
+      return {
+        has: Boolean(c), img: c?.show || c?.art || this.actor.img, own: Boolean(c?.show), subtitle: c?.subtitle ?? "",
+        placeholder: L("BUXA.Sc.SubtitleDefault"), max: SUBTITLE_MAX,
+        size: this.fit.scale, turn: this.fit.rot, lim: FIT_LIMITS
+      };
+    }
+
+    _onRender(context, options) {
+      super._onRender?.(context, options);
+      this.#draw(false);
+      const el = this.element;
+      const stage = el.querySelector("[data-sc-stage]");
+      el.querySelector("[data-sc-size]")?.addEventListener("input", (e) => this.#change({ scale: Number(e.target.value) }, false));
+      el.querySelector("[data-sc-turn]")?.addEventListener("input", (e) => this.#change({ rot: Number(e.target.value) }, false));
+      for (const r of el.querySelectorAll("[data-sc-size], [data-sc-turn]")) r.addEventListener("change", () => this.#save());
+      const sub = el.querySelector("[data-sc-subtitle]");
+      sub?.addEventListener("change", () => this.#set("subtitle", sub.value));
+      sub?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); sub.blur(); } });
+      if (!stage) return;
+      // Wheel: size; Shift + wheel: turn. Saved a moment after the wheel stops.
+      stage.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const d = Math.sign(e.deltaY || e.deltaX);
+        if (e.shiftKey) this.#change({ rot: this.fit.rot - d }, true);
+        else this.#change({ scale: this.fit.scale - d * 4 }, true);
+        clearTimeout(this.wheelTimer);
+        this.wheelTimer = setTimeout(() => this.#save(), 350);
+      }, { passive: false });
+      // Drag: move. Offsets are % of the preview, the same as % of the real screen.
+      stage.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        stage.setPointerCapture(e.pointerId);
+        const r = stage.getBoundingClientRect();
+        const from = { x: e.clientX, y: e.clientY, fx: this.fit.x, fy: this.fit.y };
+        this.dragging = true;
+        stage.classList.add("is-dragging");
+        const move = (ev) => this.#change({ x: from.fx + ((ev.clientX - from.x) / r.width) * 100, y: from.fy + ((ev.clientY - from.y) / r.height) * 100 }, true);
+        const up = () => {
+          stage.removeEventListener("pointermove", move);
+          stage.removeEventListener("pointerup", up);
+          stage.classList.remove("is-dragging");
+          this.dragging = false;
+          this.#save();
+        };
+        stage.addEventListener("pointermove", move);
+        stage.addEventListener("pointerup", up);
+      });
+    }
+
+    _onClose(options) {
+      super._onClose?.(options);
+      env.Hooks.off("updateActor", this.hook);
+      open.delete(this.actor.id);
+    }
+
+    /** Draw the preview: still at the end of the entrance, or playing it from the start. */
+    #draw(play) {
+      const stage = this.element?.querySelector("[data-sc-stage]");
+      const c = this.card();
+      if (!stage || !c) return;
+      stage.innerHTML = `<div class="bxf bxf-show is-preview">${showcaseHtml({
+        name: this.actor.name, subtitle: c.subtitle || L("BUXA.Sc.SubtitleDefault"), img: c.show || c.art || this.actor.img, fit: this.fit
+      })}</div>`;
+      const show = stage.firstElementChild;
+      fitName(show, env);
+      if (!play) freeze(show);
+    }
+
+    /** Apply a change to the placement on screen (and the readouts); `quiet` skips redrawing the sliders. */
+    #change(part, quiet) {
+      const next = { ...this.fit };
+      for (const [k, v] of Object.entries(part)) if (Number.isFinite(v)) next[k] = Math.round(clamp(k, v) * 10) / 10;
+      this.fit = next;
+      const box = this.element?.querySelector(".bxf-show__figbox");
+      if (box) box.setAttribute("style", fitStyle(next));
+      const el = this.element;
+      if (!el) return;
+      const sz = el.querySelector("[data-sc-size]");
+      const tn = el.querySelector("[data-sc-turn]");
+      if (quiet && sz) sz.value = next.scale;
+      if (quiet && tn) tn.value = next.rot;
+      el.querySelector("[data-sc-size-v]").textContent = `${Math.round(next.scale)}%`;
+      el.querySelector("[data-sc-turn-v]").textContent = `${Math.round(next.rot)}°`;
+    }
+
+    async #save() {
+      const r = await looks.act(this.actor, { type: "fit", id: this.cardId, value: this.fit });
+      if (!r.ok && r.reason !== "not-allowed") notices.warn(L("BUXA.Lk.Fail.failed"));
+    }
+    async #set(field, value) {
+      const r = await looks.act(this.actor, { type: "set", id: this.cardId, field, value });
+      if (!r.ok && r.reason !== "not-allowed") notices.warn(L("BUXA.Lk.Fail.failed"));
+    }
+
+    static async #image() {
+      const c = this.card();
+      if (!c) return;
+      const path = await pickImage({ current: c.show ?? "", allowNone: true });
+      if (path !== null) await this.#set("show", path);
+    }
+    static async #reset() { this.fit = { ...DEFAULT_FIT }; await this.#save(); this.render(); }
+    static #play() { this.#draw(true); }
+
+    /** Opens (or brings forward) the editor for one look of the actor. */
+    static open(actor, cardId) {
+      if (!actor?.isOwner) return null;
+      let w = open.get(actor.id);
+      if (w && w.cardId !== cardId) { w.cardId = cardId; w.fit = null; }
+      w ??= new ShowcaseConfig(actor, cardId);
+      open.set(actor.id, w);
+      return w.render({ force: true });
+    }
+  }
+
+  return ShowcaseConfig;
+}

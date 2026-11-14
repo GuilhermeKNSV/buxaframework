@@ -16,6 +16,7 @@
     <label class="bxf-ps__field{{#if isName}} is-name{{/if}}" style="grid-column: span {{width}}">
       <span>{{label}}</span>
       <input type="text" data-bxf-field="{{id}}" value="{{value}}" {{#unless ../editable}}disabled{{/unless}}>
+      {{#if isName}}{{#if ../kindTag}}<b class="bxf-kt is-{{../kindTag.id}}">{{../kindTag.text}}</b>{{/if}}{{/if}}
     </label>
     {{/each}}
   </div>

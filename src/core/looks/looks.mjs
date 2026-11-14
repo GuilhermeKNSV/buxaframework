@@ -1,7 +1,8 @@
 /**
  * Looks (board 43, owner 2026-11-13). Pure.
  * flag `looks` on an actor = { schemaVersion, worn: cardId | null, cards: [card] }
- * card = { id, name, token: image path, art: image path (full body: sheet portrait, combat carousel), anim }
+ * card = { id, name, token: image path, art: image path (full body: sheet portrait, combat carousel), anim,
+ *          show: image path (boss showcase, a see-through PNG), fit: { x, y, scale, rot } (showcase placement), subtitle }
  * Switching to a look sets the token picture and the full-body picture, and plays the look's animation on the map.
  */
 import { isPlainObject } from "../deep.mjs";
@@ -11,8 +12,22 @@ export const LOOK_LIMITS = Object.freeze({ cards: 24, name: 40 });
 export const ANIMS = Object.freeze(["fade", "flip", "spin", "pop", "shrink", "flash", "rise", "drop", "glitch", "swirl"]);
 export const DEFAULT_ANIM = "pop";
 export const ANIM_MS = 650;
+/** Showcase placement (owner 2026-11-14): offset in % of the screen, size in %, turn in degrees. */
+export const FIT_LIMITS = Object.freeze({ x: [-50, 50], y: [-50, 50], scale: [30, 250], rot: [-45, 45] });
+export const DEFAULT_FIT = Object.freeze({ x: 0, y: 0, scale: 100, rot: 0 });
+export const SUBTITLE_MAX = 60;
 
 const ID = /^[A-Za-z0-9_-]{1,32}$/;
+/** A showcase placement, each number clamped to its range; anything unreadable is the default. */
+export function readFit(f) {
+  const out = { ...DEFAULT_FIT };
+  if (!isPlainObject(f)) return out;
+  for (const [k, [lo, hi]] of Object.entries(FIT_LIMITS)) {
+    if (typeof f[k] === "number" && Number.isFinite(f[k])) out[k] = Math.round(Math.min(hi, Math.max(lo, f[k])) * 10) / 10;
+  }
+  return out;
+}
+
 const path = (v) => (typeof v === "string" && v.length <= 500 && !/(^|[\\/])\.\.([\\/]|$)/.test(v) && !/^[a-z][a-z0-9+.-]*:/i.test(v) ? v : "");
 
 /** A stored card, cleaned; null when it cannot be read. */
@@ -22,7 +37,9 @@ export function readCard(c) {
     id: c.id,
     name: (typeof c.name === "string" && c.name.trim() ? c.name.trim() : "Look").slice(0, LOOK_LIMITS.name),
     token: path(c.token), art: path(c.art),
-    anim: ANIMS.includes(c.anim) ? c.anim : DEFAULT_ANIM
+    anim: ANIMS.includes(c.anim) ? c.anim : DEFAULT_ANIM,
+    show: path(c.show), fit: readFit(c.fit),
+    subtitle: typeof c.subtitle === "string" ? c.subtitle.trim().slice(0, SUBTITLE_MAX) : ""
   };
 }
 
@@ -36,7 +53,8 @@ export function readLooks(flag) {
 
 /**
  * One change to the looks. a: { type: "add", id, name, token, art } | { type: "duplicate", from, id }
- *   | { type: "remove", id } | { type: "set", id, field: "name" | "token" | "art" | "anim", value } | { type: "wear", id }
+ *   | { type: "remove", id } | { type: "set", id, field: "name" | "token" | "art" | "anim" | "show" | "subtitle", value }
+ *   | { type: "fit", id, value: { x, y, scale, rot } } | { type: "wear", id }
  * → { ok, looks } | { ok: false, reason }
  */
 export function applyLook(flag, a) {
@@ -64,10 +82,16 @@ export function applyLook(flag, a) {
     }
     case "set": {
       const c = find(a.id);
-      if (!c || !["name", "token", "art", "anim"].includes(a.field)) return { ok: false, reason: "missing" };
+      if (!c || !["name", "token", "art", "anim", "show", "subtitle"].includes(a.field)) return { ok: false, reason: "missing" };
       const next = readCard({ ...c, [a.field]: a.value });
       if (a.field === "anim" && next.anim !== a.value) return { ok: false, reason: "bad-anim" };
       Object.assign(c, next);
+      return { ok: true, looks: { ...l, cards } };
+    }
+    case "fit": {
+      const c = find(a.id);
+      if (!c) return { ok: false, reason: "missing" };
+      c.fit = readFit(a.value);
       return { ok: true, looks: { ...l, cards } };
     }
     case "wear": {
@@ -118,4 +142,14 @@ export function animFrame(anim, t) {
     default: break;
   }
   return f;
+}
+
+/**
+ * What the boss showcase shows for an actor: the worn look (else the first), its showcase picture (else its full
+ * body, else `fallback`), its placement and subtitle. → { img, fit, subtitle }
+ */
+export function showcaseOf(flag, fallback = "") {
+  const l = readLooks(flag);
+  const c = l.cards.find((x) => x.id === l.worn) ?? l.cards[0] ?? null;
+  return { img: c?.show || c?.art || fallback, fit: c ? c.fit : { ...DEFAULT_FIT }, subtitle: c?.subtitle ?? "" };
 }

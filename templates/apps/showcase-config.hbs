@@ -1,0 +1,30 @@
+<div class="bxf-sc">
+  {{#if has}}
+  <div class="bxf-sc__stage" data-sc-stage></div>
+  <div class="bxf-sc__side">
+    <button type="button" class="bxf-sc__pic" data-action="bxfScImage">
+      <span class="bxf-sc__im"><img src="{{img}}" alt=""></span>
+      <span class="bxf-sc__pn"><b>{{localize "BUXA.Sc.Picture"}}</b><small>{{#if own}}{{localize "BUXA.Sc.PictureOwn"}}{{else}}{{localize "BUXA.Sc.PictureNone"}}{{/if}}</small></span>
+    </button>
+    <label class="bxf-sc__row">
+      <span class="bxf-sc__lbl">{{localize "BUXA.Sc.Size"}} <em data-sc-size-v>{{size}}%</em></span>
+      <input type="range" min="{{lim.scale.[0]}}" max="{{lim.scale.[1]}}" step="1" value="{{size}}" data-sc-size>
+    </label>
+    <label class="bxf-sc__row">
+      <span class="bxf-sc__lbl">{{localize "BUXA.Sc.Turn"}} <em data-sc-turn-v>{{turn}}°</em></span>
+      <input type="range" min="{{lim.rot.[0]}}" max="{{lim.rot.[1]}}" step="1" value="{{turn}}" data-sc-turn>
+    </label>
+    <label class="bxf-sc__row">
+      <span class="bxf-sc__lbl">{{localize "BUXA.Sc.Subtitle"}}</span>
+      <input type="text" value="{{subtitle}}" placeholder="{{placeholder}}" maxlength="{{max}}" data-sc-subtitle>
+    </label>
+    <p class="bxf-sc__hint">{{localize "BUXA.Sc.Hint"}}</p>
+  </div>
+  {{/if}}
+  <footer class="bxf-sc__ft">
+    <button type="button" class="bxf-btn bxf-btn--quiet" data-action="bxfScReset"><i class="fa-solid fa-rotate-left" inert></i> {{localize "BUXA.Sc.Reset"}}</button>
+    <button type="button" class="bxf-btn" data-action="bxfScPlay"><i class="fa-solid fa-play" inert></i> {{localize "BUXA.Sc.Play"}}</button>
+    <span class="bxf-sc__gap"></span>
+    <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfScClose">{{localize "BUXA.Common.Close"}}</button>
+  </footer>
+</div>
