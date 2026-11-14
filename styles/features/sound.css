@@ -141,4 +141,16 @@
     .bxf .bxf-pl__now, .bxf .bxf-pl__eq b, .bxf .bxf-ytdock__box.is-ad { animation: none; }
     .bxf .bxf-pl__tracks { transition: none; }
   }
+
+  /* Boss showcase settings → Music */
+  .bxf .bxf-sc__music { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--bxf-line); }
+  .bxf .bxf-sc__mchip { display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--bxf-line); background: var(--bxf-surface-1); }
+  .bxf .bxf-sc__mchip.is-empty { border-style: dashed; background: transparent; }
+  .bxf .bxf-sc__mchip .bxf-pl__cover { display: flex; align-items: center; justify-content: center; color: var(--bxf-text-strong); }
+  .bxf .bxf-sc__mtext { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+  .bxf .bxf-sc__mtext b { overflow: hidden; color: var(--bxf-text-strong); font: 600 13.5px var(--bxf-font-sans); white-space: nowrap; text-overflow: ellipsis; }
+  .bxf .bxf-sc__mtext small { overflow: hidden; color: var(--bxf-ink-muted); font-size: 11.5px; white-space: nowrap; text-overflow: ellipsis; }
+  .bxf .bxf-sc__mchip .bxf-btn { flex: none; width: auto; }
+  .bxf .bxf-sc__music .bxf-seg { flex-direction: column; height: auto; align-self: stretch; }
+  .bxf .bxf-sc__music .bxf-seg .bxf-seg__opt { justify-content: flex-start; width: 100%; height: 28px; padding: 0 10px; text-align: left; }
 }

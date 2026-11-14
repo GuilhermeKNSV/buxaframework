@@ -47,3 +47,25 @@ describe("YouTube tracks (board 58 A)", () => {
     expect(trimProblems({ start: 0, end: null, fadeIn: 40 })).toEqual(["fadeIn"]);
   });
 });
+
+import { peaks, rmsDb, evenVolume, secAt, pctOf } from "../src/core/sound/wave.mjs";
+describe("waveform and Even out (board 58 A)", () => {
+  it("peaks are scaled to the loudest slice", () => {
+    const s = new Float32Array(1000).map((_, i) => (i < 500 ? 0.25 : -0.5));
+    expect(peaks(s, 4)).toEqual([0.5, 0.5, 1, 1]);
+    expect(peaks(new Float32Array(0), 4)).toEqual([]);
+  });
+  it("loudness and the volume that evens it out", () => {
+    const loud = new Float32Array(1000).fill(0.5);
+    const quiet = new Float32Array(1000).fill(0.05);
+    expect(rmsDb(loud)).toBeCloseTo(-6.02, 1);
+    expect(evenVolume(rmsDb(loud))).toBeLessThan(evenVolume(rmsDb(quiet)));
+    expect(evenVolume(-Infinity)).toBe(0.5);
+    expect(evenVolume(-80)).toBe(1);
+  });
+  it("timeline maths", () => {
+    expect(secAt(50, 200, 120)).toBe(30);
+    expect(secAt(-5, 200, 120)).toBe(0);
+    expect(pctOf(30, 120)).toBe(25);
+  });
+});

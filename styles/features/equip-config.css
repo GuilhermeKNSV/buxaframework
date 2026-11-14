@@ -4,7 +4,8 @@
   .bxf .bxf-eqc__cards { flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
   .bxf .bxf-eqc__grid { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px 14px; align-items: center; }
   .bxf .bxf-eqc__cap { font: 600 11px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bxf-ink-muted); }
-  .bxf .bxf-eqc__modes { align-self: start; justify-self: start; max-width: 100%; }
+  .bxf .bxf-eqc__modes { align-self: start; justify-self: start; flex-wrap: wrap; height: auto; max-width: 100%; }
+  .bxf .bxf-eqc__modes .bxf-seg__opt { flex: 0 0 auto; height: 28px; }
   .bxf .bxf-eqc__row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
   .bxf .bxf-eqc__chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
   .bxf .window-content .bxf-eqc__chip {

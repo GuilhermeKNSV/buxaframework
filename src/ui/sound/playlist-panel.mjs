@@ -12,7 +12,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
  * Equalize sound button.
  * deps: { env, openEqualizer(), openEditor(sound) }
  */
-export function installPlaylistPanel({ env, openEqualizer = () => {}, openEditor = () => {} }) {
+export function installPlaylistPanel({ env, openEqualizer = () => {}, openEditor = () => {}, evenOut = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const expanded = new Set();
@@ -126,6 +126,7 @@ export function installPlaylistPanel({ env, openEqualizer = () => {}, openEditor
     ], { jQuery: false, fixed: true });
     new ContextMenu(root, ".bxf-pl__lhead", [
       { label: "BUXA.Pl.Menu.Mode", icon: '<i class="fa-solid fa-shuffle"></i>', onClick: (_e, el) => env.game.playlists.get(el.closest("[data-playlist]").dataset.playlist)?.cycleMode() },
+      { label: "BUXA.Pl.Menu.EvenOut", icon: '<i class="fa-solid fa-scale-balanced"></i>', visible: () => Boolean(evenOut), onClick: (_e, el) => { const p = env.game.playlists.get(el.closest("[data-playlist]").dataset.playlist); if (p) evenOut(p); } },
       { label: "BUXA.Pl.Menu.Settings", icon: '<i class="fa-solid fa-gear"></i>', onClick: (_e, el) => env.game.playlists.get(el.closest("[data-playlist]").dataset.playlist)?.sheet.render(true) },
       { label: "BUXA.Pl.Menu.DeletePlaylist", icon: '<i class="fa-solid fa-trash"></i>', onClick: (_e, el) => env.game.playlists.get(el.closest("[data-playlist]").dataset.playlist)?.deleteDialog() }
     ], { jQuery: false, fixed: true });

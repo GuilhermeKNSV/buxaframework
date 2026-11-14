@@ -36,6 +36,20 @@
       <input type="text" value="" placeholder="Enters the battle!" maxlength="60" data-sc-subtitle>
     </label>
     <p class="bxf-sc__hint">Drag the picture to move it. Wheel: size. Shift + wheel: turn.</p>
+    <div class="bxf-sc__music">
+      <span class="bxf-sc__lbl">Music</span>
+      <div class="bxf-sc__mchip">
+        <span class="bxf-pl__cover is-sm is-red"><i class="fa-solid fa-music" inert></i></span>
+        <span class="bxf-sc__mtext"><b>Iron Siege</b><small>iron-siege.mp3 · 0:42.0 → 1:18.5 · fade 2 s / 3 s</small></span>
+        <button type="button" class="bxf-btn" data-action="bxfScMusic">Change</button>
+        <button type="button" class="bxf-btn bxf-btn--quiet" data-action="bxfScMusicClear" aria-label="No music"><i class="fa-solid fa-xmark" inert></i></button>
+      </div>
+      <span class="bxf-sc__lbl">Meanwhile, the playlists</span>
+      <span class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-action="bxfScMusicOpt" data-key="duck" data-value="quiet" aria-pressed="true">Go quiet (20%)</button><button type="button" class="bxf-seg__opt" data-action="bxfScMusicOpt" data-key="duck" data-value="stop" aria-pressed="false">Go silent</button><button type="button" class="bxf-seg__opt" data-action="bxfScMusicOpt" data-key="duck" data-value="keep" aria-pressed="false">Keep playing</button></span>
+      <span class="bxf-sc__lbl">After the boss&#x27;s first turn</span>
+      <span class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-action="bxfScMusicOpt" data-key="after" data-value="back" aria-pressed="true">Back to the playlists</button><button type="button" class="bxf-seg__opt" data-action="bxfScMusicOpt" data-key="after" data-value="keep" aria-pressed="false">Boss music keeps going</button></span>
+      
+    </div>
   </div>
   <footer class="bxf-sc__ft">
     <button type="button" class="bxf-btn bxf-btn--quiet" data-action="bxfScReset"><i class="fa-solid fa-rotate-left" inert></i> Reset</button>

@@ -10,12 +10,14 @@ import { playShowcase } from "./boss-showcase.mjs";
  * active GM marks it shown so it never plays again, not even for someone who joins later. With "show again on a new
  * look", it plays again (at once, for everyone) whenever the boss changes to another look during the combat: actor and
  * token updates reach every client, and the look is marked worn after its pictures change (services/looks).
- * deps: { env, gateway, enabled() (world setting bossShowcase) }
+ * Board 58 A: the boss's showcase music starts with the entrance and ends with its first turn (or the combat).
+ * deps: { env, gateway, enabled() (world setting bossShowcase), music (ui/sound/showcase-music) }
  * → { start(), isBoss, state, looksOf, toggle, toggleAgain, setOnly(combatant, lookId | null), preview } (all take the combatant)
  */
-export function createShowcaseRun({ env, gateway, enabled = () => true }) {
+export function createShowcaseRun({ env, gateway, enabled = () => true, music = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const played = new Set();
+  let musicFor = null;
   const flagOf = (c) => c?._source?.flags?.[MODULE_ID]?.showcase;
   const isBoss = (c) => c?.actor?.type === "npc" && readNpc(c.actor._source?.flags?.[MODULE_ID]?.npc).kind === "boss";
   const reduced = () => env.document.documentElement.classList.contains("bxf-reduced-motion") || env.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
@@ -23,6 +25,7 @@ export function createShowcaseRun({ env, gateway, enabled = () => true }) {
   function show(c) {
     const actor = c.actor;
     const s = showcaseOf(actor?._source?.flags?.[MODULE_ID]?.showcase, actor?.img ?? c.img ?? "");
+    if (s.music && music) { musicFor = c.id; music.start(s.music, { duck: s.duck, after: s.after }); }
     return playShowcase({ env }, { name: c.name, subtitle: s.subtitle || L("BUXA.Sc.SubtitleDefault"), img: s.img, fit: s.fit, reduced: reduced() });
   }
 
@@ -47,6 +50,8 @@ export function createShowcaseRun({ env, gateway, enabled = () => true }) {
   function check(combat) {
     if (!enabled() || !combat?.started) return;
     const c = combat.combatant;
+    // The boss's first turn is over: its music ends (or goes on, as set).
+    if (musicFor && c?.id !== musicFor) { music?.release(); if (!music?.active()) musicFor = null; }
     if (c && shouldPlay(flagOf(c), played.has(c.id))) play(c);
   }
 
@@ -55,6 +60,7 @@ export function createShowcaseRun({ env, gateway, enabled = () => true }) {
       env.Hooks.on("combatTurnChange", (combat) => check(combat));
       env.Hooks.on("combatStart", (combat) => env.setTimeout(() => check(env.game.combats.get(combat.id)), 50));
       for (const h of ["updateActor", "updateToken"]) env.Hooks.on(h, recheck);
+      env.Hooks.on("deleteCombat", () => { music?.stop(true); musicFor = null; });
     },
     isBoss,
     state: (c) => readShowcase(flagOf(c)),

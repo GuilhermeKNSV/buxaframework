@@ -2149,7 +2149,28 @@
       "OnlyFirst": "On its first turn (usual)",
       "Chosen": "chosen",
       "NoLooks": "This boss has no looks yet",
-      "WillShowLook": "on · plays when it changes to the chosen look"
+      "WillShowLook": "on · plays when it changes to the chosen look",
+      "Music": {
+        "Title": "Music",
+        "None": "Plays when the boss appears. A file is best: no ads, exact timing.",
+        "NoneShort": "No music",
+        "Choose": "Choose music…",
+        "Change": "Change",
+        "Clear": "No music",
+        "Fades": "fade {a} s / {b} s",
+        "PickTitle": "Showcase music · {name}",
+        "DuckLabel": "Meanwhile, the playlists",
+        "AfterLabel": "After the boss's first turn",
+        "duck": {
+          "quiet": "Go quiet (20%)",
+          "stop": "Go silent",
+          "keep": "Keep playing"
+        },
+        "after": {
+          "back": "Back to the playlists",
+          "keep": "Boss music keeps going"
+        }
+      }
     },
     "Npc": {
       "Settings": "NPC settings",
@@ -2958,7 +2979,8 @@
         "Remove": "Remove",
         "Mode": "Change order",
         "Settings": "Playlist settings",
-        "DeletePlaylist": "Delete playlist"
+        "DeletePlaylist": "Delete playlist",
+        "EvenOut": "Even out (same loudness)"
       },
       "Name": "Name",
       "Create": "Create",
@@ -2978,9 +3000,53 @@
       "NoOther": "There is no other playlist.",
       "Copied": "Link copied.",
       "RemoveAsk": "Remove {name} from {playlist}?",
-      "YouTube": "YouTube", "YT": "YT",
-  "Ad": "YouTube ad",
+      "YouTube": "YouTube",
+      "YT": "YT",
+      "Ad": "YouTube ad",
       "AdHint": "· the table's music comes back right after, in sync."
+    },
+    "Mp": {
+      "Title": "Choose music",
+      "EditTitle": "Edit · {name}",
+      "Up": "Up one folder",
+      "Browse": "Browse (all sources)",
+      "Tab": {
+        "files": "Files",
+        "youtube": "YouTube",
+        "playlists": "Playlists"
+      },
+      "NoFiles": "No audio files here.",
+      "YtWarn": "YouTube may show an ad at that moment; files are safer for important moments.",
+      "Whole": "Whole track",
+      "Part": "Part",
+      "Start": "Start",
+      "End": "End",
+      "ToTheEnd": "to the end",
+      "FadeIn": "Fade in (s)",
+      "FadeOut": "Fade out (s)",
+      "PlayPart": "Play the part",
+      "PlayEnd": "Play 3 s before the end",
+      "Loop": "Loop the part",
+      "Once": "Once",
+      "EvenOut": "Even out",
+      "Evened": "Volume set to {n}% (same loudness as the others).",
+      "EvenedList": "{n} tracks evened out ({skipped} skipped: YouTube or unreadable).",
+      "Choose": "Pick a file, paste a YouTube link or choose a playlist track on the left.",
+      "Use": "Use this",
+      "Save": "Save",
+      "Saved": "{name} saved.",
+      "Plays": "plays {from} → {to} ({len} s)",
+      "PlaysFrom": "plays from {from}",
+      "NoLengthYt": "The video's length is known once it has played once; until then type the start and end.",
+      "NoWave": "This file could not be read for a waveform; type the start and end.",
+      "Loading": "Reading the file…",
+      "BadTime": "Write times like 1:23.4 or 83.4.",
+      "Problem": {
+        "start": "The start is after the end of the track.",
+        "end": "The end must be after the start (and inside the track).",
+        "fadeIn": "Fades are 0 to 30 seconds.",
+        "fadeOut": "Fades are 0 to 30 seconds."
+      }
     }
   }
 }

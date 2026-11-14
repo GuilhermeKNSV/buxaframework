@@ -50,11 +50,25 @@ describe("boss showcase (owner 2026-11-14)", () => {
   });
 
   it("the character's showcase picture, else its full body", () => {
-    expect(showcaseOf(undefined, "actor.webp")).toEqual({ img: "actor.webp", fit: DEFAULT_FIT, subtitle: "" });
+    expect(showcaseOf(undefined, "actor.webp")).toMatchObject({ img: "actor.webp", fit: DEFAULT_FIT, subtitle: "", music: null, duck: "quiet", after: "back" });
     let f = withActorShowcase(undefined, { img: "cut.png" });
     f = withActorShowcase(f, { fit: { x: 5, y: 0, scale: 300, rot: 0 }, subtitle: "The Ashen King" });
-    expect(showcaseOf(f, "actor.webp")).toEqual({ img: "cut.png", fit: { x: 5, y: 0, scale: 250, rot: 0 }, subtitle: "The Ashen King" });
+    expect(showcaseOf(f, "actor.webp")).toMatchObject({ img: "cut.png", fit: { x: 5, y: 0, scale: 250, rot: 0 }, subtitle: "The Ashen King" });
     expect(readActorShowcase(withActorShowcase(f, { img: "../evil.png" })).img).toBe("");
     expect(readActorShowcase({ schemaVersion: 2, img: "x.png" }).img).toBe("");
+  });
+});
+
+import { readShowcaseMusic } from "../src/core/looks/looks.mjs";
+describe("showcase music (board 58 A)", () => {
+  it("keeps a file or YouTube part, its choices, and drops broken music", () => {
+    let f = withActorShowcase(undefined, { music: { source: "file", path: "music/iron.mp3", name: "Iron Siege", start: 42, end: 78.5, fadeIn: 2, fadeOut: 3, volume: 0.7 }, duck: "stop", after: "keep" });
+    expect(showcaseOf(f)).toMatchObject({ music: { source: "file", path: "music/iron.mp3", start: 42, end: 78.5, volume: 0.7 }, duck: "stop", after: "keep" });
+    f = withActorShowcase(f, { music: null });
+    expect(showcaseOf(f).music).toBeNull();
+    expect(readShowcaseMusic({ source: "file", path: "https://evil/x.mp3" })).toBeNull();
+    expect(readShowcaseMusic({ source: "youtube", videoId: "dQw4w9WgXcQ" })).toMatchObject({ videoId: "dQw4w9WgXcQ", path: null });
+    expect(readShowcaseMusic({ source: "youtube", videoId: "nope" })).toBeNull();
+    expect(withActorShowcase(undefined, { duck: "loud" }).duck).toBe("quiet");
   });
 });

@@ -19,6 +19,24 @@
       <input type="text" value="{{subtitle}}" placeholder="{{placeholder}}" maxlength="{{max}}" data-sc-subtitle>
     </label>
     <p class="bxf-sc__hint">{{localize "BUXA.Sc.Hint"}}</p>
+    {{#if music}}
+    <div class="bxf-sc__music">
+      <span class="bxf-sc__lbl">{{localize "BUXA.Sc.Music.Title"}}</span>
+      <div class="bxf-sc__mchip{{#unless music.has}} is-empty{{/unless}}">
+        <span class="bxf-pl__cover is-sm is-red">{{#if music.yt}}<i class="fa-brands fa-youtube" inert></i>{{else}}<i class="fa-solid fa-music" inert></i>{{/if}}</span>
+        <span class="bxf-sc__mtext"><b>{{#if music.has}}{{music.name}}{{else}}{{localize "BUXA.Sc.Music.NoneShort"}}{{/if}}</b><small>{{music.sub}}</small></span>
+        <button type="button" class="bxf-btn" data-action="bxfScMusic">{{#if music.has}}{{localize "BUXA.Sc.Music.Change"}}{{else}}{{localize "BUXA.Sc.Music.Choose"}}{{/if}}</button>
+        {{#if music.has}}<button type="button" class="bxf-btn bxf-btn--quiet" data-action="bxfScMusicClear" aria-label="{{localize "BUXA.Sc.Music.Clear"}}"><i class="fa-solid fa-xmark" inert></i></button>{{/if}}
+      </div>
+      {{#if music.has}}
+      <span class="bxf-sc__lbl">{{localize "BUXA.Sc.Music.DuckLabel"}}</span>
+      <span class="bxf-seg bxf-seg--sm">{{#each music.duck}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-action="bxfScMusicOpt" data-key="{{key}}" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span>
+      <span class="bxf-sc__lbl">{{localize "BUXA.Sc.Music.AfterLabel"}}</span>
+      <span class="bxf-seg bxf-seg--sm">{{#each music.after}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-action="bxfScMusicOpt" data-key="{{key}}" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span>
+      {{#if music.yt}}<p class="bxf-sc__hint">{{localize "BUXA.Mp.YtWarn"}}</p>{{/if}}
+      {{/if}}
+    </div>
+    {{/if}}
   </div>
   {{/if}}
   <footer class="bxf-sc__ft">

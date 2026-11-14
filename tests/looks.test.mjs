@@ -116,7 +116,7 @@ describe("looks service", () => {
     await looks.act(actor, { type: "set", id: "s", field: "show", value: "boss.png" });
     await looks.act(actor, { type: "fit", id: "s", value: { x: 4, y: 2, scale: 130, rot: 5 } });
     await looks.wearOnActor(actor, "s");
-    expect(looks.readShowcase(actor)).toEqual({ img: "boss.png", fit: { x: 4, y: 2, scale: 130, rot: 5 }, subtitle: "" });
+    expect(looks.readShowcase(actor)).toMatchObject({ img: "boss.png", fit: { x: 4, y: 2, scale: 130, rot: 5 }, subtitle: "", music: null });
   });
   it("wearing from a token changes that token; an empty look is refused", async () => {
     const { actor, linked, looks } = world();

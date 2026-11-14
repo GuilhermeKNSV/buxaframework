@@ -2,6 +2,7 @@ import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 import { FIT_LIMITS, DEFAULT_FIT, readFit, SUBTITLE_MAX } from "../../core/looks/looks.mjs";
+import { fmtTime } from "../../core/sound/tracks.mjs";
 import { showcaseHtml, fitName, fitStyle, freeze } from "../combat/boss-showcase.mjs";
 
 /**
@@ -10,9 +11,11 @@ import { showcaseHtml, fitName, fitStyle, freeze } from "../combat/boss-showcase
  * turns it. Play runs the whole entrance in the preview. Changes save when you let go (cardId null: the character's
  * showcase flag; else that look's show / fit / subtitle, copied to the character when the look is worn).
  *
- * deps: { env, looks (services/looks) }
+ * Board 58 A: the character's showcase also has its music (a file or YouTube part, chosen in the music picker), what
+ * the playlists do meanwhile, and when it ends.
+ * deps: { env, looks (services/looks), pickMusic({ value, title, onPick }) }
  */
-export function createShowcaseConfigClass({ api }, BuxaAppMixin, { env, looks }) {
+export function createShowcaseConfigClass({ api }, BuxaAppMixin, { env, looks, pickMusic = null }) {
   const { HandlebarsApplicationMixin, ApplicationV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -26,7 +29,8 @@ export function createShowcaseConfigClass({ api }, BuxaAppMixin, { env, looks })
       position: { width: 900, height: "auto" },
       actions: {
         bxfScImage: ShowcaseConfig.#image, bxfScReset: ShowcaseConfig.#reset, bxfScPlay: ShowcaseConfig.#play,
-        bxfScClose: function () { return this.close(); }
+        bxfScClose: function () { return this.close(); },
+        bxfScMusic: ShowcaseConfig.#music, bxfScMusicClear: ShowcaseConfig.#musicClear, bxfScMusicOpt: ShowcaseConfig.#musicOpt
       }
     };
     static PARTS = { body: { template: `${TEMPLATE_ROOT}/apps/showcase-config.hbs` } };
@@ -49,13 +53,37 @@ export function createShowcaseConfigClass({ api }, BuxaAppMixin, { env, looks })
       return c ? { label: c.name, show: c.show, base: c.art || this.actor.img, fit: c.fit, subtitle: c.subtitle } : null;
     }
 
+    #musicView() {
+      const s = looks.readShowcase(this.actor);
+      const m = s.music;
+      const opt = (key, list, on) => list.map((id) => ({ id, key, label: L(`BUXA.Sc.Music.${key}.${id}`), on: on === id }));
+      return {
+        has: Boolean(m),
+        name: m?.name || L("BUXA.Pl.Untitled"),
+        yt: m?.source === "youtube",
+        sub: m ? [m.source === "youtube" ? "YouTube" : decodeURIComponent((m.path ?? "").split("/").pop()), `${fmtTime(m.start, true)} → ${m.end !== null ? fmtTime(m.end, true) : L("BUXA.Mp.ToTheEnd")}`, m.fadeIn || m.fadeOut ? F("BUXA.Sc.Music.Fades", { a: m.fadeIn, b: m.fadeOut }) : ""].filter(Boolean).join(" · ") : L("BUXA.Sc.Music.None"),
+        duck: opt("duck", ["quiet", "stop", "keep"], s.duck),
+        after: opt("after", ["back", "keep"], s.after)
+      };
+    }
+
+    static #music() {
+      const cur = looks.readShowcase(this.actor).music;
+      pickMusic?.({ value: cur, title: F("BUXA.Sc.Music.PickTitle", { name: this.actor.name }), onPick: (m) => looks.setShowcase(this.actor, { music: m }) });
+    }
+
+    static async #musicClear() { await looks.setShowcase(this.actor, { music: null }); }
+
+    static async #musicOpt(_e, el) { await looks.setShowcase(this.actor, { [el.dataset.key]: el.dataset.value }); }
+
     async _prepareContext() {
       const c = this.card();
       this.fit ??= readFit(c?.fit);
       return {
         has: Boolean(c), img: c?.show || c?.base, own: Boolean(c?.show), subtitle: c?.subtitle ?? "",
         placeholder: L("BUXA.Sc.SubtitleDefault"), max: SUBTITLE_MAX,
-        size: this.fit.scale, turn: this.fit.rot, lim: FIT_LIMITS
+        size: this.fit.scale, turn: this.fit.rot, lim: FIT_LIMITS,
+        music: !this.cardId && pickMusic ? this.#musicView() : null
       };
     }
 

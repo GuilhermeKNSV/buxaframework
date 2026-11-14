@@ -404,8 +404,14 @@ Hooks.once("init", () => {
     if (userId !== game.user.id || actor.type !== "npc" || actor._source.flags?.[MODULE_ID]?.npc) return;
     actor.updateSource({ [`flags.${MODULE_ID}.npc`]: npc.initialFlag() });
   });
+  const prefsSetup = setupPrefs({ env: globalThis, runtime, BuxaAppMixin, moduleId: MODULE_ID }); // board 46: My settings
+  prefsRef = prefsSetup.prefs;
+  // Board 58 A: YouTube tracks and trimmed parts in Foundry's playlists, and Buxa's Playlists tab.
+  const yt = createYouTube({ env: globalThis, musicGain: () => game.settings.get("core", "globalPlaylistVolume"), onEnded: (k) => youtubeEnded(globalThis, k), labels: { get ad() { return game.i18n.localize("BUXA.Pl.Ad"); }, get adHint() { return game.i18n.localize("BUXA.Pl.AdHint"); } } });
+  installPlaylistTracks({ env: globalThis, yt, moduleId: MODULE_ID });
+  const soundSetup = setupSound({ env: globalThis, BuxaAppMixin, openEqualizer: prefsSetup.openSound, yt });
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
-    npc, kill: combatSvc.kill, looks: combatSvc.looks, skills: skillsSetup.skills, skillsForget: skillsSetup.forget,
+    npc, kill: combatSvc.kill, looks: combatSvc.looks, skills: skillsSetup.skills, skillsForget: skillsSetup.forget, pickMusic: soundSetup.pickMusic,
     openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, equipment: equipmentRef, registry: runtime.registry, transfers, gateway: runtime.gateway, uiState,
     itemDisplay: () => runtime.registry.get("itemDisplay"),
     effects: effectRuntime, effectsUi, playersRemoveHarmful: () => runtime.registry.get("playersRemoveHarmful") === true,
@@ -456,15 +462,9 @@ Hooks.once("init", () => {
   // Board 38 A: Buxa's combat carousel above the map (settings carousel*); replaces the Combat Tracker Dock addon.
   Hooks.once("ready", () => createSidebarButtons({ env: globalThis, registry: runtime.registry }).start(runtime.events)); // M11b board 41
   createActorGhost({ env: globalThis }).start(); // M11b board 39: token footprint + distance while dragging an actor over the map.
-  const prefsSetup = setupPrefs({ env: globalThis, runtime, BuxaAppMixin, moduleId: MODULE_ID }); // board 46: My settings
-  prefsRef = prefsSetup.prefs;
-  // Board 58 A: YouTube tracks and trimmed parts in Foundry's playlists, and Buxa's Playlists tab.
-  const yt = createYouTube({ env: globalThis, musicGain: () => game.settings.get("core", "globalPlaylistVolume"), onEnded: (k) => youtubeEnded(globalThis, k), labels: { get ad() { return game.i18n.localize("BUXA.Pl.Ad"); }, get adHint() { return game.i18n.localize("BUXA.Pl.AdHint"); } } });
-  installPlaylistTracks({ env: globalThis, yt, moduleId: MODULE_ID });
-  setupSound({ env: globalThis, openEqualizer: prefsSetup.openSound });
   Hooks.once("ready", () => createCarousel({ env: globalThis, progression, effects: effectRuntime, registry: runtime.registry, events: runtime.events, prefs: prefsRef }).start());
   // Boss showcase (owner 2026-11-14): right-click a boss in the combat pane; plays on its first turn.
-  const showcase = createShowcaseRun({ env: globalThis, gateway: runtime.gateway, enabled: () => runtime.registry.get("bossShowcase") !== false });
+  const showcase = createShowcaseRun({ env: globalThis, gateway: runtime.gateway, enabled: () => runtime.registry.get("bossShowcase") !== false, music: soundSetup.showcaseMusic });
   showcase.start();
   // Board 52 B: encounter plans (Plan side of the pane, planner window, Start battle).
   const startPlan = createPlanStart({ env: globalThis, plans: combatSvc.plans, formation: combatSvc.formation });

@@ -16,7 +16,10 @@ const tpl = Handlebars.compile(readFileSync(`${root}templates/apps/showcase-conf
 const img = pathToFileURL("D:/Foundrydata/Data/modules/game-icons-net/whitetransparent/troll.svg").href;
 const ink = pathToFileURL(`${root}assets/showcase/ink.webp`).href;
 const fit = { x: 6, y: 4, scale: 120, rot: -8 };
-const ctx = { has: true, img, own: true, subtitle: "", placeholder: L("BUXA.Sc.SubtitleDefault"), max: 60, size: fit.scale, turn: fit.rot, lim: FIT_LIMITS };
+const ctx = { has: true, img, own: true, subtitle: "", placeholder: L("BUXA.Sc.SubtitleDefault"), max: 60, size: fit.scale, turn: fit.rot, lim: FIT_LIMITS,
+  music: { has: true, name: "Iron Siege", yt: false, sub: "iron-siege.mp3 · 0:42.0 → 1:18.5 · fade 2 s / 3 s",
+    duck: ["quiet", "stop", "keep"].map((id) => ({ id, key: "duck", label: L(`BUXA.Sc.Music.duck.${id}`), on: id === "quiet" })),
+    after: ["back", "keep"].map((id) => ({ id, key: "after", label: L(`BUXA.Sc.Music.after.${id}`), on: id === "back" })) } };
 const stage = `<div class="bxf bxf-show is-preview">${showcaseHtml({ name: "Ogre Warlord", subtitle: L("BUXA.Sc.SubtitleDefault"), img, ink, fit })}</div>`;
 
 mkdirSync(`${root}design/previews`, { recursive: true });

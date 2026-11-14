@@ -7,6 +7,7 @@
  * Switching to a look sets the token picture and the full-body picture, and plays the look's animation on the map.
  */
 import { isPlainObject } from "../deep.mjs";
+import { readTrack, TRACK_VERSION } from "../sound/tracks.mjs";
 
 export const LOOKS_VERSION = 1;
 export const LOOK_LIMITS = Object.freeze({ cards: 24, name: 40 });
@@ -157,23 +158,48 @@ export function animFrame(anim, t) {
 
 /**
  * The character's showcase (owner 2026-11-14), beside its full body and token pictures. Actor flag `showcase` =
- * { schemaVersion, img, fit, subtitle }. Wearing a look that has a showcase picture copies it here.
+ * { schemaVersion, img, fit, subtitle, music, duck, after }. Wearing a look that has a showcase picture copies it here.
+ * music (board 58 A) = a part of a file or a YouTube video: { source, path | videoId, name, start, end, fadeIn, fadeOut,
+ *   volume, repeat, thumb, duration } or null. duck: what the playlists do meanwhile ("quiet" | "stop" | "keep");
+ * after: "back" (ends with the boss's first turn) | "keep" (goes on until the combat ends).
  */
 export const ACTOR_SHOWCASE_VERSION = 1;
+export const SHOWCASE_DUCK = Object.freeze(["quiet", "stop", "keep"]);
+export const SHOWCASE_AFTER = Object.freeze(["back", "keep"]);
 
-export function readActorShowcase(flag) {
-  if (!isPlainObject(flag) || flag.schemaVersion !== ACTOR_SHOWCASE_VERSION) return { img: "", fit: { ...DEFAULT_FIT }, subtitle: "" };
-  return { img: path(flag.img), fit: readFit(flag.fit), subtitle: typeof flag.subtitle === "string" ? flag.subtitle.trim().slice(0, SUBTITLE_MAX) : "" };
+/** The showcase music, cleaned (null when there is none or it is broken). */
+export function readShowcaseMusic(m) {
+  if (!isPlainObject(m)) return null;
+  const t = readTrack({ ...m, schemaVersion: TRACK_VERSION });
+  if (!t) return null;
+  const file = t.source === "file";
+  if (file && !path(m.path)) return null;
+  return {
+    ...t, path: file ? path(m.path) : null,
+    name: typeof m.name === "string" ? m.name.slice(0, 200) : "",
+    volume: Number.isFinite(m.volume) ? Math.max(0, Math.min(1, m.volume)) : 0.5,
+    repeat: m.repeat === true
+  };
 }
 
-/** The stored flag after a change: patch { img?, fit?, subtitle? }. */
+export function readActorShowcase(flag) {
+  if (!isPlainObject(flag) || flag.schemaVersion !== ACTOR_SHOWCASE_VERSION) return { img: "", fit: { ...DEFAULT_FIT }, subtitle: "", music: null, duck: "quiet", after: "back" };
+  return {
+    img: path(flag.img), fit: readFit(flag.fit), subtitle: typeof flag.subtitle === "string" ? flag.subtitle.trim().slice(0, SUBTITLE_MAX) : "",
+    music: readShowcaseMusic(flag.music),
+    duck: SHOWCASE_DUCK.includes(flag.duck) ? flag.duck : "quiet",
+    after: SHOWCASE_AFTER.includes(flag.after) ? flag.after : "back"
+  };
+}
+
+/** The stored flag after a change: patch { img?, fit?, subtitle?, music?, duck?, after? }. */
 export function withActorShowcase(flag, patch) {
   const next = { ...readActorShowcase(flag), ...patch, schemaVersion: ACTOR_SHOWCASE_VERSION };
   return { schemaVersion: ACTOR_SHOWCASE_VERSION, ...readActorShowcase(next) };
 }
 
-/** What the boss showcase shows: the character's showcase picture (else `fallback`, its full body), placement, subtitle. */
+/** What the boss showcase shows: the character's showcase picture (else `fallback`, its full body), placement, subtitle, music. */
 export function showcaseOf(flag, fallback = "") {
   const s = readActorShowcase(flag);
-  return { img: s.img || fallback, fit: s.fit, subtitle: s.subtitle };
+  return { img: s.img || fallback, fit: s.fit, subtitle: s.subtitle, music: s.music, duck: s.duck, after: s.after };
 }

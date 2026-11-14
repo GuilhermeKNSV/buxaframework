@@ -1,0 +1,74 @@
+{{!-- Music picker (board 58 A). Context: ui/sound/music-picker. --}}
+<div class="bxf-mp{{#unless pick}} is-edit{{/unless}}">
+  {{#if pick}}
+  <aside class="bxf-mp__src">
+    <nav class="bxf-mp__tabs" role="tablist">
+      {{#each tabs}}<button type="button" class="bxf-mp__tab{{#if on}} is-on{{/if}}" role="tab" aria-selected="{{on}}" data-mp="tab" data-tab="{{id}}">{{label}}</button>{{/each}}
+    </nav>
+    {{#if isFiles}}
+    <div class="bxf-mp__folder"><button type="button" class="bxf-mp__up" data-mp="up" {{#unless canUp}}disabled{{/unless}} aria-label="{{localize "BUXA.Mp.Up"}}"><i class="fa-solid fa-arrow-up" inert></i></button><span>{{folder}}</span><button type="button" class="bxf-mp__up" data-mp="browse" aria-label="{{localize "BUXA.Mp.Browse"}}"><i class="fa-solid fa-folder-open" inert></i></button></div>
+    <div class="bxf-mp__items">
+      {{#each dirs}}<button type="button" class="bxf-mp__it is-dir" data-mp="dir" data-path="{{path}}"><i class="fa-solid fa-folder" inert></i><span>{{name}}</span></button>{{/each}}
+      {{#each files}}<button type="button" class="bxf-mp__it{{#if on}} is-on{{/if}}" data-mp="file" data-path="{{path}}"><i class="fa-solid fa-music" inert></i><span>{{name}}</span></button>{{/each}}
+      {{#unless any}}<p class="bxf-mp__none">{{localize "BUXA.Mp.NoFiles"}}</p>{{/unless}}
+    </div>
+    {{/if}}
+    {{#if isYouTube}}
+    <div class="bxf-mp__yt">
+      <input type="text" data-mp-link placeholder="{{localize "BUXA.Pl.PasteHint"}}" aria-label="{{localize "BUXA.Pl.PasteHint"}}">
+      <p class="bxf-mp__none">{{localize "BUXA.Mp.YtWarn"}}</p>
+    </div>
+    {{/if}}
+    {{#if isPlaylists}}
+    <div class="bxf-mp__items">
+      {{#each tracks}}<button type="button" class="bxf-mp__it{{#if on}} is-on{{/if}}" data-mp="track" data-playlist="{{playlistId}}" data-sound="{{id}}"><i class="fa-solid {{#if yt}}fa-play{{else}}fa-music{{/if}}" inert></i><span>{{name}}</span><em>{{playlistName}}</em></button>{{/each}}
+      {{#unless tracks.length}}<p class="bxf-mp__none">{{localize "BUXA.Pl.Empty"}}</p>{{/unless}}
+    </div>
+    {{/if}}
+  </aside>
+  {{/if}}
+
+  <section class="bxf-mp__ed">
+    {{#if sel}}
+    <header class="bxf-mp__head">
+      {{#if sel.thumb}}<img class="bxf-mp__thumb" src="{{sel.thumb}}" alt="">{{else}}<span class="bxf-pl__cover is-sm is-gold"></span>{{/if}}
+      <div class="bxf-mp__title"><input type="text" class="bxf-mp__name" data-mp-name value="{{sel.name}}" aria-label="{{localize "BUXA.Pl.Name"}}"><small>{{sel.sub}} · <span data-mp-says>{{says}}</span></small></div>
+      <span class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt{{#if whole}} is-on{{/if}}" data-mp="whole" aria-pressed="{{whole}}">{{localize "BUXA.Mp.Whole"}}</button><button type="button" class="bxf-seg__opt{{#unless whole}} is-on{{/unless}}" data-mp="part" aria-pressed="{{#if whole}}false{{else}}true{{/if}}">{{localize "BUXA.Mp.Part"}}</button></span>
+    </header>
+    {{#if sel.yt}}<div class="bxf-mp__video">{{#if embed}}<iframe src="{{embed}}" title="{{sel.name}}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>{{/if}}</div>{{/if}}
+    {{#if timeline}}
+    <div class="bxf-mp__wave{{#if sel.yt}} is-yt{{/if}}" data-mp-wave style="--a: {{a}}%; --b: {{b}}%; --fi: {{fi}}%; --fo: {{fo}}%">
+      {{#if bars.length}}<div class="bxf-mp__bars" aria-hidden="true">{{#each bars}}<i{{#if on}} class="is-in"{{/if}} style="height: {{h}}%"></i>{{/each}}</div>{{else}}<div class="bxf-mp__strip" aria-hidden="true"></div>{{/if}}
+      <span class="bxf-mp__dim is-a" aria-hidden="true"></span><span class="bxf-mp__dim is-b" aria-hidden="true"></span>
+      <span class="bxf-mp__fade is-in" aria-hidden="true"></span><span class="bxf-mp__fade is-out" aria-hidden="true"></span>
+      <span class="bxf-mp__h is-a" data-mp-h="a" role="slider" tabindex="0" aria-label="{{localize "BUXA.Mp.Start"}}" aria-valuetext="{{startText}}"><b data-mp-ht="a">{{startText}}</b></span>
+      <span class="bxf-mp__h is-b" data-mp-h="b" role="slider" tabindex="0" aria-label="{{localize "BUXA.Mp.End"}}" aria-valuetext="{{endText}}"><b data-mp-ht="b">{{endText}}</b></span>
+      <span class="bxf-mp__ph" data-mp-ph aria-hidden="true"></span>
+    </div>
+    <div class="bxf-mp__ruler" aria-hidden="true">{{#each ruler}}<span>{{this}}</span>{{/each}}</div>
+    {{else}}
+    <p class="bxf-mp__none">{{noTimeline}}</p>
+    {{/if}}
+    <div class="bxf-mp__times">
+      <label class="bxf-field"><span>{{localize "BUXA.Mp.Start"}}</span><input type="text" data-mp-t="start" value="{{startText}}"></label>
+      <label class="bxf-field"><span>{{localize "BUXA.Mp.End"}}</span><input type="text" data-mp-t="end" value="{{endText}}" placeholder="{{localize "BUXA.Mp.ToTheEnd"}}"></label>
+      <label class="bxf-field"><span>{{localize "BUXA.Mp.FadeIn"}}</span><input type="number" min="0" max="30" step="0.5" data-mp-t="fadeIn" value="{{fadeIn}}"></label>
+      <label class="bxf-field"><span>{{localize "BUXA.Mp.FadeOut"}}</span><input type="number" min="0" max="30" step="0.5" data-mp-t="fadeOut" value="{{fadeOut}}"></label>
+    </div>
+    <div class="bxf-mp__play">
+      <button type="button" class="bxf-btn{{#if previewing}} is-on{{/if}}" data-mp="preview"><i class="fa-solid {{#if previewing}}fa-stop{{else}}fa-play{{/if}}" inert></i> {{localize "BUXA.Mp.PlayPart"}}</button>
+      <button type="button" class="bxf-btn" data-mp="tail">{{localize "BUXA.Mp.PlayEnd"}}</button>
+      <span class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt{{#if repeat}} is-on{{/if}}" data-mp="loop" aria-pressed="{{repeat}}">{{localize "BUXA.Mp.Loop"}}</button><button type="button" class="bxf-seg__opt{{#unless repeat}} is-on{{/unless}}" data-mp="once" aria-pressed="{{#if repeat}}false{{else}}true{{/if}}">{{localize "BUXA.Mp.Once"}}</button></span>
+      <label class="bxf-mp__gain"><span>{{localize "BUXA.Pl.TrackVolume"}}</span><input type="range" min="0" max="100" step="1" value="{{volume}}" data-mp-vol style="--p: {{volume}}%"><b data-mp-volt>{{volume}}%</b></label>
+      {{#if canEven}}<button type="button" class="bxf-btn bxf-btn--quiet" data-mp="even">{{localize "BUXA.Mp.EvenOut"}}</button>{{/if}}
+    </div>
+    {{else}}
+    <p class="bxf-mp__empty">{{localize "BUXA.Mp.Choose"}}</p>
+    {{/if}}
+    <footer class="bxf-mp__ft">
+      {{#if problem}}<span class="bxf-mp__problem">{{problem}}</span>{{/if}}
+      <button type="button" class="bxf-btn bxf-btn--quiet" data-mp="cancel">{{localize "BUXA.Common.Cancel"}}</button>
+      <button type="button" class="bxf-btn bxf-btn--primary" data-mp="use" {{#unless sel}}disabled{{/unless}}>{{#if pick}}{{localize "BUXA.Mp.Use"}}{{else}}{{localize "BUXA.Mp.Save"}}{{/if}}</button>
+    </footer>
+  </section>
+</div>
