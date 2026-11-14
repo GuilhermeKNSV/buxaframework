@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Looks</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.wrap{box-sizing:border-box;padding:36px 40px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:16px}
+.tag{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:10px;padding:0 4px}
+.note{font-size:13px;color:#aab2c3;line-height:1.45}
+.note b{color:#e6e9f0}
+.win{background:#0d1220;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;color:#e6e9f0;position:relative}
+.bar{height:30px;flex:none;display:flex;align-items:center;padding:0 10px 0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tabs{display:flex;border-bottom:1px solid #1f2840;padding:0 18px}
+.tab{height:34px;padding:0 14px;display:flex;align-items:center;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8;position:relative}
+.tab.on{color:#f2f4f8}.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#d9b25a}
+.cap{font:600 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}
+.tool{height:28px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid #2a3450;background:#141b2d;font:600 12px Barlow,sans-serif;color:#c3cad8;white-space:nowrap}
+.tool.pri{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.tool.quiet{background:none;border-color:transparent;color:#9aa3b5}
+.grid{position:relative;background-color:#07090f;background-image:linear-gradient(#1a2236 1px,transparent 1px),linear-gradient(90deg,#1a2236 1px,transparent 1px);border:1px solid #2a3450;box-sizing:content-box}
+.it{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),color-mix(in srgb,var(--c) 6%,transparent) 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.it svg,.slot svg{width:56%;height:56%;fill:none;stroke:var(--c);stroke-width:1.6}
+.slot{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--s,#344052) 40%,#07090f);border:1px solid color-mix(in srgb,var(--s,#344052) 90%,#fff 10%)}
+.slot .sil{width:52%;height:52%;fill:none;stroke:#46526f;stroke-width:1.4;opacity:.8}
+.slot.has{--c:#9098a6;border-color:var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,#07090f),color-mix(in srgb,var(--c) 6%,#07090f) 70%)}
+.slot .lb{position:absolute;left:3px;top:2px;font:600 9px Barlow,sans-serif;letter-spacing:.08em;color:#7b8396}
+.slot.has .lb{display:none}
+.lo{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);display:flex;gap:2px}
+.lo span{width:18px;height:16px;display:flex;align-items:center;justify-content:center;font:700 10px 'Barlow Condensed',sans-serif;background:#0b0f1a;border:1px solid #2a3450;color:#8b95a8;position:relative}
+.lo span.on{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.lo span.full::after{content:"";position:absolute;right:1px;top:1px;width:4px;height:4px;border-radius:50%;background:#6fd683}
+.locked{border-style:dashed;border-color:#6b5a2a;background:repeating-linear-gradient(135deg,rgba(232,196,106,.06) 0 6px,transparent 6px 12px)}
+.ok{outline:2px solid #6fd683;outline-offset:1px;box-shadow:0 0 14px rgba(111,214,131,.35)}
+.bad{outline:2px solid #ff5c5c;outline-offset:1px}
+.ghost{position:absolute;box-sizing:border-box;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 8%,transparent));box-shadow:0 14px 28px rgba(0,0,0,.6),0 0 16px color-mix(in srgb,var(--c) 45%,transparent);transform:rotate(-3deg);display:flex;align-items:center;justify-content:center}
+.ghost svg{width:60%;height:60%;fill:none;stroke:var(--c);stroke-width:1.6}
+.lbl{position:absolute;font:600 11px Barlow,sans-serif;letter-spacing:.04em;color:#e6e9f0;background:#2b2f37;border:1px solid #46526f;padding:3px 7px;white-space:nowrap;z-index:5}
+.card{background:#10151f;border:1px solid #1f2840}
+.pop{position:absolute;z-index:6;min-width:230px;background:#10151f;border:1px solid #46526f;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.pop div{padding:8px 12px;border-top:1px solid #1a2236;font:600 13px Barlow,sans-serif}
+.pop div:first-child{border-top:none}
+.pop div span{display:block;font:500 11.5px Barlow,sans-serif;color:#8b95a8;margin-top:2px}
+.pop div.dis{color:#6b7488}
+.pop div.danger{color:#ff7a7a}
+.seg{display:inline-flex;border:1px solid #2a3450;background:#07090f;height:26px;flex:none}
+.seg span{display:flex;align-items:center;padding:0 9px;font:500 12px Barlow;color:#9aa3b5;border-left:1px solid #2a3450;white-space:nowrap}
+.seg span:first-child{border-left:none}
+.seg .on{background:#d9b25a;color:#1a1406;font-weight:600}
+.inp{height:28px;box-sizing:border-box;padding:0 9px;display:flex;align-items:center;background:#07090f;border:1px solid #2a3450;font:500 13px Barlow;color:#e6e9f0}
+.toggle{width:34px;height:18px;flex:none;position:relative;background:#1c2540;border:1px solid #2a3450;box-sizing:border-box;display:inline-block}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;background:#6b7488}
+.toggle.on{background:rgba(217,178,90,.25);border-color:#d9b25a}.toggle.on::after{left:18px;background:#d9b25a}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#10151f;border:1px solid #2a3450;border-left:3px solid var(--k,#d9b25a);box-shadow:0 10px 24px rgba(0,0,0,.5);font:500 13px Barlow;max-width:420px}
+.opt{display:flex;flex-direction:column;gap:8px}
+.pick{font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#d9b25a}
+.mini{position:relative;background:#0d1220;border:1px solid #2a3450}
+.mini i{position:absolute;display:block;box-sizing:border-box}
+</style>
+</helmet>
+<div class="wrap" style="width:1300px">
+<style>
+.stage{position:relative;height:300px;overflow:hidden;background:#5b6068;background-image:linear-gradient(#0002 1px,transparent 1px),linear-gradient(90deg,#0002 1px,transparent 1px);background-size:60px 60px}
+.sub{font:600 12px Barlow;color:#c3cad8;margin:6px 0 4px}
+/* ---------- A arc forge ---------- */
+.A{position:absolute;left:50%;bottom:16px;translate:-50% 0;display:flex;align-items:flex-end;gap:0}
+.A .orb{position:relative;z-index:2;width:128px;height:128px;border-radius:50%;padding:7px;box-sizing:border-box;
+ background:conic-gradient(from 200deg,#7a5a2a,#f0d48a,#8a6630,#e6c272,#6d4f22,#f0d48a,#7a5a2a);box-shadow:0 10px 24px #000a,inset 0 0 0 1px #000}
+.A .orb .g{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 3px #1a1208,inset 0 0 22px #000c;background:#140a0c}
+.A .orb .liq{position:absolute;left:-10%;right:-10%;bottom:0;height:var(--f);background:radial-gradient(ellipse at 50% 0,var(--hi),var(--c) 45%,var(--lo));}
+.A .orb .liq::before{content:"";position:absolute;left:0;right:0;top:-6px;height:12px;border-radius:50%;background:var(--hi);opacity:.7}
+.A .orb .glass{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 26%,#ffffff88,transparent 32%),radial-gradient(circle at 70% 80%,#ffffff1a,transparent 40%)}
+.A .orb .n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:700 26px/1 'Barlow Condensed';text-shadow:0 2px 3px #000}
+.A .orb .n small{font:600 11px Barlow;opacity:.8;margin-top:2px}
+.A .orb .lbl{position:absolute;left:50%;bottom:-10px;translate:-50% 0;padding:1px 10px;background:linear-gradient(180deg,#2a2014,#120c06);box-shadow:inset 0 0 0 1px #c9a14e;font:700 9px Barlow;letter-spacing:.2em;color:#e9cf8a}
+.A .deck{position:relative;margin:0 -18px 14px;padding:26px 30px 14px;background:linear-gradient(180deg,#1a1f2b,#0b0e15);box-shadow:inset 0 1px 0 #c9a14e,0 10px 24px #000a}
+.A .deck::before{content:"";position:absolute;left:18px;right:18px;top:0;height:2px;background:linear-gradient(90deg,transparent,#e9cf8a,transparent)}
+.A .plate{position:absolute;left:50%;top:-1px;translate:-50% -50%;display:flex;align-items:center;gap:10px;padding:3px 14px;background:linear-gradient(180deg,#2a2014,#120c06);box-shadow:inset 0 0 0 1px #c9a14e,0 6px 12px #000a;white-space:nowrap}
+.A .plate b{font:700 13px Barlow;color:#fff}.A .plate em{font:700 10px Barlow;font-style:normal;color:#e9cf8a;padding:0 5px;box-shadow:inset 0 0 0 1px #c9a14e}
+.A .pips{display:flex;gap:4px}.A .pips i{width:8px;height:8px;rotate:45deg;background:#3a2e1c;box-shadow:inset 0 0 0 1px #c9a14e}.A .pips i.on{background:#e9cf8a}
+.A .row{display:flex;gap:6px;align-items:flex-end}
+.A .s{position:relative;width:54px;height:54px;background:linear-gradient(180deg,#05070b,#121722);box-shadow:inset 0 0 0 1px #2c3446,inset 0 -3px 0 var(--r,#1c2230),inset 0 6px 10px #000c}
+.A .s img{position:absolute;inset:4px;width:46px;height:46px;box-shadow:0 0 0 1px #000}
+.A .s .k{position:absolute;left:3px;top:1px;font:700 9px Barlow;color:#9aa3b5;text-shadow:0 1px 1px #000}
+.A .s .u{position:absolute;right:2px;bottom:3px;padding:0 3px;background:#000c;font:700 9.5px Barlow;color:#fff}
+.A .s.on{box-shadow:inset 0 0 0 1px #e9cf8a,0 0 12px #e9cf8a66,inset 0 -3px 0 var(--r)}
+.A .xp{margin-top:9px;height:4px;background:#0b0e15;box-shadow:inset 0 0 0 1px #2c3446}.A .xp i{display:block;height:100%;width:62%;background:linear-gradient(90deg,#8a6630,#e9cf8a)}
+.A .ctl{position:absolute;right:20px;top:6px;display:flex;gap:6px;opacity:.55}.A .ctl i{width:14px;height:14px;display:block;background:#9aa3b5;clip-path:circle(40%)}
+/* ---------- B floating tiles ---------- */
+.B{position:absolute;left:50%;bottom:20px;translate:-50% 0;display:flex;align-items:center;gap:14px}
+.B .who{position:relative;width:96px;height:96px}
+.B .who .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#e5484d 0 calc(var(--hp)*1%),#2a1416 0)}
+.B .who .ring2{position:absolute;inset:8px;border-radius:50%;background:conic-gradient(#3a6fd8 0 calc(var(--mp)*1%),#141a2a 0)}
+.B .who .pic{position:absolute;inset:15px;border-radius:50%;background:center/cover;box-shadow:0 0 0 2px #0b0f1a}
+.B .who .lv{position:absolute;right:-2px;bottom:2px;width:24px;height:24px;border-radius:50%;background:#0b0f1a;box-shadow:inset 0 0 0 2px #e9cf8a;font:700 11px/24px Barlow;color:#fff;text-align:center}
+.B .bars{display:flex;flex-direction:column;gap:5px;width:150px}
+.B .bar{position:relative;height:16px;background:#0b0f1acc;box-shadow:inset 0 0 0 1px #ffffff22}.B .bar i{display:block;height:100%;width:var(--w);background:linear-gradient(180deg,var(--hi),var(--c))}
+.B .bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 6px;font:700 10.5px Barlow;color:#fff;text-shadow:0 1px 2px #000}
+.B .name{font:700 13px Barlow;color:#fff;text-shadow:0 1px 3px #000}
+.B .tiles{display:flex;gap:6px;padding:8px;background:#0b0f1a99;backdrop-filter:blur(6px);box-shadow:0 10px 24px #0008,inset 0 0 0 1px #ffffff14}
+.B .t{position:relative;width:52px;height:52px;background:linear-gradient(160deg,#ffffff14,#ffffff04);box-shadow:inset 0 0 0 1px #ffffff22}
+.B .t img{position:absolute;inset:3px;width:46px;height:46px}
+.B .t .k{position:absolute;left:50%;bottom:-15px;translate:-50% 0;font:700 10px Barlow;color:#c3cad8;text-shadow:0 1px 2px #000}
+.B .t .u{position:absolute;right:2px;top:2px;padding:0 3px;background:#000b;font:700 9.5px Barlow;color:#fff}
+.B .t::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--r,transparent)}
+.B .pages{display:flex;flex-direction:column;gap:4px}.B .pages i{width:6px;height:14px;background:#ffffff33}.B .pages i.on{background:#e9cf8a}
+/* ---------- C command deck ---------- */
+.C{position:absolute;left:50%;bottom:0;translate:-50% 0;width:980px;height:150px}
+.C .deck{position:absolute;left:90px;right:90px;bottom:0;height:96px;background:linear-gradient(180deg,#252b38,#0c0f16);clip-path:polygon(40px 0,calc(100% - 40px) 0,100% 100%,0 100%);box-shadow:inset 0 2px 0 #8b95a8}
+.C .trim{position:absolute;left:130px;right:130px;bottom:94px;height:2px;background:linear-gradient(90deg,transparent,#c3cad8,transparent)}
+.C .row{position:absolute;left:50%;bottom:18px;translate:-50% 0;display:flex;gap:5px}
+.C .s{position:relative;width:58px;height:58px;background:#05070b;box-shadow:inset 0 0 0 2px #3a4256,inset 0 0 0 3px #000}
+.C .s img{position:absolute;inset:4px;width:50px;height:50px}
+.C .s .k{position:absolute;left:50%;top:-11px;translate:-50% 0;padding:0 5px;background:#0c0f16;box-shadow:inset 0 0 0 1px #3a4256;font:700 9px Barlow;color:#c3cad8}
+.C .s .cd{position:absolute;inset:4px;background:conic-gradient(transparent 0 calc(var(--cd)*1%),#000a 0)}
+.C .s .u{position:absolute;right:3px;bottom:3px;font:700 10px Barlow;color:#fff;text-shadow:0 1px 2px #000}
+.C .vial{position:absolute;bottom:6px;width:70px;height:130px}
+.C .vial .b{position:absolute;left:12px;right:12px;top:18px;bottom:22px;border-radius:24px 24px 14px 14px;background:#0a0c12;box-shadow:inset 0 0 0 2px #8b95a8,0 8px 18px #000a;overflow:hidden}
+.C .vial .b i{position:absolute;left:0;right:0;bottom:0;height:var(--f);background:linear-gradient(90deg,var(--lo),var(--hi) 45%,var(--c))}
+.C .vial .neck{position:absolute;left:24px;right:24px;top:4px;height:16px;background:#8b95a8}
+.C .vial .p{position:absolute;left:50%;bottom:0;translate:-50% 0;padding:1px 8px;background:#0c0f16;box-shadow:inset 0 0 0 1px #8b95a8;font:700 12px 'Barlow Condensed';color:#fff;white-space:nowrap}
+.C .attrs{position:absolute;left:50%;bottom:100px;translate:-50% 0;display:flex;gap:4px}
+.C .attrs b{padding:2px 7px;background:#0c0f16e6;box-shadow:inset 0 0 0 1px #3a4256;font:700 10.5px Barlow;color:#fff}.C .attrs b em{font-style:normal;color:#9aa3b5;margin-right:4px}
+.C .end{position:absolute;right:120px;bottom:100px;padding:3px 12px;background:#d9b25a;font:700 11px Barlow;color:#1a1406}
+.C .name{position:absolute;left:120px;bottom:102px;font:700 13px Barlow;color:#fff;text-shadow:0 1px 3px #000}
+.C .pg{position:absolute;left:96px;bottom:24px;display:flex;flex-direction:column;gap:3px}.C .pg b{width:20px;height:16px;background:#05070b;box-shadow:inset 0 0 0 1px #3a4256;font:700 9px/16px Barlow;color:#9aa3b5;text-align:center}.C .pg b.on{color:#1a1406;background:#c3cad8}
+</style>
+<div class="tag"><b>54</b>Hotbar, next level (owner 2026-11-14: today's still looks plain)</div>
+<div class="note">Everything today's bar does stays: 10 slots with key numbers, uses and quantities, 3 pages, the character's name (click: attributes to roll), lock / settings / hide, End turn in combat, health and mana. What changes is the look and how it feels. Square edges except truly round things (orbs, portrait). Every option scales with the player's "hotbar size" setting.</div>
+<div class="sub" style="font-size:14px;color:#fff">A · Arc forge <span class="pick">RECOMMENDED</span></div><div class="stage"><div class="A"><div class="orb"><div class="g"><div class="liq" style="--c:#c7343f;--hi:#ff8a8a;--lo:#5a0d14;--f:72%"></div><div class="glass"></div><div class="n">343<small>/ 410</small></div></div><span class="lbl">HEALTH</span></div>
+<div class="deck"><div class="plate"><span class="pips"><i class="on"></i><i></i><i></i></span><b>Aria Vel</b><em>LV 12</em></div>
+<div class="ctl"><i></i><i></i><i></i></div><div class="row"><div class="s" style="--r:#4d98f0"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/swords/greatsword-blue.webp"><span class="k">1</span></div><div class="s" style="--r:#9098a6"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/shield/buckler-boss-iron-wood-brown.webp"><span class="k">2</span></div><div class="s on" style="--r:#9a68e8"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/magic/fire/barrier-shield-explosion-yellow.webp"><span class="k">3</span><span class="u">2/3</span></div><div class="s" style="--r:#55c86a"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/consumables/potions/bottle-bulb-corked-glowing-red.webp"><span class="k">4</span><span class="u">4</span></div><div class="s" style="--r:#f2ca43"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/magic/light/beam-deflect-path-yellow.webp"><span class="k">5</span><span class="u">1/1</span></div><div class="s" style="--r:#4d98f0"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/magic/control/buff-flight-wings-blue.webp"><span class="k">6</span></div><div class="s" style="--r:#1c2230"><span class="k">7</span></div><div class="s" style="--r:#1c2230"><span class="k">8</span></div><div class="s" style="--r:#1c2230"><span class="k">9</span></div><div class="s" style="--r:#1c2230"><span class="k">0</span></div></div><div class="xp"><i></i></div></div>
+<div class="orb"><div class="g"><div class="liq" style="--c:#3a6fd8;--hi:#9cc0ff;--lo:#0c1f4a;--f:56%"></div><div class="glass"></div><div class="n">140<small>/ 250</small></div></div><span class="lbl">MANA</span></div></div></div>
+<div class="note">Keeps today's idea (orbs at both ends) but finished: metal bezels, liquid with a wave line and glass shine, a named plaque under each orb; the slots sit in a dark deck with a gold rim; one name plate on top with page diamonds and the level; slots are deep wells with the rarity line at the bottom and a gold glow on the one in use; a thin XP line under the slots; the small controls fade until you hover. Most "RPG", most polish.</div>
+<div class="sub" style="font-size:14px;color:#fff;margin-top:10px">B · Floating tiles</div><div class="stage"><div class="B"><div class="who" style="--hp:72;--mp:56"><div class="ring"></div><div class="ring2"></div><div class="pic" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp')"></div><span class="lv">12</span></div>
+<div class="bars"><span class="name">Aria Vel</span><div class="bar" style="--c:#c7343f;--hi:#ff6a6a;--w:72%"><i></i><span><b>HP</b>343 / 410</span></div><div class="bar" style="--c:#3a6fd8;--hi:#6f9cff;--w:56%"><i></i><span><b>MANA</b>140 / 250</span></div></div>
+<div class="pages"><i class="on"></i><i></i><i></i></div><div class="tiles"><div class="t" style="--r:#4d98f0"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/swords/greatsword-blue.webp"><span class="k">1</span></div><div class="t" style="--r:#9098a6"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/shield/buckler-boss-iron-wood-brown.webp"><span class="k">2</span></div><div class="t" style="--r:#9a68e8"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/magic/fire/barrier-shield-explosion-yellow.webp"><span class="k">3</span><span class="u">2/3</span></div><div class="t" style="--r:#55c86a"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/consumables/potions/bottle-bulb-corked-glowing-red.webp"><span class="k">4</span><span class="u">4</span></div><div class="t" style="--r:#f2ca43"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/magic/light/beam-deflect-path-yellow.webp"><span class="k">5</span><span class="u">1/1</span></div><div class="t" style="--r:#4d98f0"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/magic/control/buff-flight-wings-blue.webp"><span class="k">6</span></div><div class="t" style="--r:transparent"><span class="k">7</span></div><div class="t" style="--r:transparent"><span class="k">8</span></div></div></div></div>
+<div class="note">Modern and light: the portrait wrapped in a health ring and a mana ring, two clear bars with numbers, then a glassy strip of tiles floating over the map. Takes the least space; less "fantasy".</div>
+<div class="sub" style="font-size:14px;color:#fff;margin-top:10px">C · Command deck</div><div class="stage"><div class="C"><div class="vial" style="left:10px"><div class="neck"></div><div class="b"><i style="--c:#c7343f;--hi:#ff8a8a;--lo:#5a0d14;--f:72%"></i></div><span class="p">343 / 410</span></div><div class="vial" style="right:10px"><div class="neck"></div><div class="b"><i style="--c:#3a6fd8;--hi:#9cc0ff;--lo:#0c1f4a;--f:56%"></i></div><span class="p">140 / 250</span></div>
+<div class="deck"></div><div class="trim"></div><span class="name">Aria Vel · Lv 12</span>
+<div class="attrs"><b><em>STR</em>+3</b><b><em>DEX</em>+4</b><b><em>CON</em>+2</b><b><em>INT</em>+1</b><b><em>WIS</em>+3</b><b><em>CHA</em>+0</b></div>
+<span class="end">End turn ▸</span><div class="pg"><b class="on">1</b><b>2</b><b>3</b></div><div class="row"><div class="s"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/swords/greatsword-blue.webp"><span class="k">1</span></div><div class="s"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/shield/buckler-boss-iron-wood-brown.webp"><span class="k">2</span></div><div class="s"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/magic/fire/barrier-shield-explosion-yellow.webp"><span class="cd" style="--cd:66"></span><span class="k">3</span><span class="u">2/3</span></div><div class="s"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/consumables/potions/bottle-bulb-corked-glowing-red.webp"><span class="k">4</span><span class="u">4</span></div><div class="s"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/magic/light/beam-deflect-path-yellow.webp"><span class="k">5</span><span class="u">1/1</span></div><div class="s"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/magic/control/buff-flight-wings-blue.webp"><span class="k">6</span></div><div class="s"><span class="k">7</span></div><div class="s"><span class="k">8</span></div><div class="s"><span class="k">9</span></div><div class="s"><span class="k">0</span></div></div></div></div>
+<div class="note">A wide steel deck; health and mana as glass vials at the ends with a number plaque; the attributes always shown above the slots (one click to roll); key numbers on top of each slot; charges show as a shaded sweep; pages on the left; End turn on the deck. Most information at a glance; heaviest on screen.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1240,"height":620}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

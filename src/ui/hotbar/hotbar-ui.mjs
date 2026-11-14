@@ -71,12 +71,14 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
     if (!a && env.game.user.isGM) { if (root) root.hidden = true; return; }
     let resources = [];
     let attributes = [];
+    let level = null;
     if (a) {
       const st = progression.state(a);
+      level = st.level ?? null;
       resources = st.resources.map((r) => ({ id: r.id, label: r.label, value: r.value, max: r.max, color: st.cfg.resources.find((d) => d.id === r.id)?.color ?? "var(--bxf-accent)" }));
       attributes = st.cfg.attributes.map((def) => { const s = st.attributes[def.id]; return { id: def.id, label: def.label, modifier: s.modifier, dice: s.dice, rarity: s.tier?.rarity ?? null }; });
     }
-    const view = buildHotbarView(h, a ? { uuid: keyOf(a), name: a.name } : null, { items: itemsOf(a), resources, attributes, isGM: env.game.user.isGM, selecting, drawer, localize: L, format: F });
+    const view = buildHotbarView(h, a ? { uuid: keyOf(a), name: a.name, img: a.img, level } : null, { items: itemsOf(a), resources, attributes, isGM: env.game.user.isGM, selecting, drawer, localize: L, format: F });
     // Owner 2026-11-13: "End turn" above the bar, only while it is this character's turn in a running combat.
     const turn = env.game.combat?.started ? env.game.combat.combatant : null;
     view.endTurn = Boolean(a && turn && turn.isOwner && (turn.actor === a || turn.actor?.id === a.id));

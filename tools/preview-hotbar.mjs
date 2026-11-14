@@ -32,7 +32,7 @@ const items = new Map([
 const resources = [{ id: "hp", label: "Health", value: 41, max: 64, color: "#c0434a" }, { id: "mana", label: "Mana of the Deep Woods", value: 18, max: 25, color: "#3b6fd1" }];
 const attributes = [["str", "Strength", 2, 1, null], ["dex", "Dexterity", 4, 2, "rare"], ["con", "Constitution", 3, 1, null], ["int", "Intelligence", -1, 1, null], ["wis", "Wisdom", 3, 2, "epic"], ["cha", "Charisma", 2, 1, null]]
   .map(([id, label, modifier, dice, rarity]) => ({ id, label, modifier, dice, rarity }));
-const view = (o = {}) => tpl({ ...buildHotbarView(h, o.none ? null : { uuid: A, name: "Aria Vel" }, { items, resources, attributes, isGM: true, localize, format, ...o }), endTurn: o.endTurn === true });
+const view = (o = {}) => tpl({ ...buildHotbarView(h, o.none ? null : { uuid: A, name: "Aria Vel", img: pathToFileURL("D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp").href, level: 12 }, { items, resources, attributes, isGM: true, localize, format, ...o }), endTurn: o.endTurn === true });
 
 mkdirSync(`${root}design/previews`, { recursive: true });
 const browser = await chromium.launch();
@@ -46,7 +46,7 @@ for (const [label, width, opts] of [["rest", 1400, {}], ["drawer", 1400, { drawe
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${root}design/previews/hotbar-${label}.png` });
-  const problems = await lintLayout(page, ".bxf-hb__plate");
+  const problems = await lintLayout(page, ".bxf-hb");
   failures += problems.length;
   console.log(`${label}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);
   for (const p of problems) console.log(`   - ${p}`);

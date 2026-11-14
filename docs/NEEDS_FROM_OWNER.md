@@ -372,3 +372,9 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Killing / 0 HP: no Bloodied, no dnd5e Dead effect, no Foundry skull (switch "dnd5e and Foundry death marks", off).
 - Damage / healing / temp HP / effects show as Buxa chips over the token (switch "Buxa numbers over tokens", on). Big hits (¼ of max HP) are bigger with a shake; several at once stack upward.
 - Check: chips follow the map when panning/zooming; players see nothing for hidden tokens; dynamic token rings still flash.
+
+## Hotbar, board 54 B "Floating tiles" (2026-11-14)
+- Left: the character's picture in two rings (outer = left resource, inner = right resource, as chosen in hotbar settings), level badge; name (click: attributes) and a bar per resource with numbers.
+- Page marks (short bars) instead of tabs; the open page's name sits over the strip. Lock / settings / hide are small at the strip's end and light up on hover.
+- Glassy tiles: rarity line at the bottom, uses top-right, quantity bottom-right, key number under each tile. End turn above the strip's right end.
+- Check: the hotbar size setting, 2+ rows, dragging items in/out, the attribute tray, picking a token as GM.

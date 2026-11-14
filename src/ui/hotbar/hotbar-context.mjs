@@ -3,7 +3,7 @@ import { rarityColorVar } from "../../core/rarity.mjs";
 
 /**
  * View of the hotbar (M8, board 31 A). Pure.
- * h: hotbar data · actor: { uuid, name } | null · items: Map(id → { name, img, rarity, quantity, uses: { remaining, max } | null, exhausted })
+ * h: hotbar data · actor: { uuid, name, img?, level? } | null (board 54 B: the portrait and level by the bars) · items: Map(id → { name, img, rarity, quantity, uses: { remaining, max } | null, exhausted })
  * resources: [{ id, label, value, max, color }] · attributes: [{ id, label, modifier, dice, rarity | null }]
  * o: { isGM, selecting, drawer, localize, format }
  */
@@ -31,9 +31,11 @@ export function buildHotbarView(h, actor, { items = new Map(), resources = [], a
   });
   return {
     enabled: h.enabled, locked: h.locked, accent: h.accent, cols: h.cols, rows: h.rows,
-    actorName: actor?.name ?? "", noActor: !actor, noActorText: L(isGM ? "BUXA.Hotbar.NoActorGm" : "BUXA.Hotbar.NoActorPlayer"),
+    actorName: actor?.name ?? "", noActor: !actor, portrait: actor?.img ?? "", level: Number.isFinite(actor?.level) && actor.level > 0 ? String(actor.level) : "", noActorText: L(isGM ? "BUXA.Hotbar.NoActorGm" : "BUXA.Hotbar.NoActorPlayer"),
     orbs: [orb(0), orb(1)], slots,
     tabs: h.tabs.map((t) => ({ id: t.id, label: tabLabel(h, t), on: t.id === h.active })),
+    // Board 54 B: the pages are short marks; the open page's name sits over the strip.
+    pageName: h.tabs.length > 1 ? tabLabel(h, h.tabs.find((t) => t.id === h.active) ?? h.tabs[0]) : "",
     isGM, selecting, selectLabel: selecting ? L("BUXA.Hotbar.Cancel") : (isGM && actor ? actor.name : L("BUXA.Hotbar.Select")),
     drawer, attributes: attributes.map((a) => ({ id: a.id, abbr: abbrOf(a.label), mod: sign(a.modifier), dice: `${a.dice}d20`, color: a.rarity ? rarityColorVar(a.rarity) : "" }))
   };

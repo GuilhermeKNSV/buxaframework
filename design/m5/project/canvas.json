@@ -373,6 +373,13 @@
       "w": 1500,
       "h": 1000,
       "title": "53 \u00b7 Numbers over tokens"
+    },
+    "HotbarNext.dc.html": {
+      "x": 0,
+      "y": 30300,
+      "w": 1300,
+      "h": 1300,
+      "title": "54 \u00b7 Hotbar, next level"
     }
   },
   "order": [
@@ -427,7 +434,8 @@
     "NpcKinds.dc.html",
     "BossShowcase.dc.html",
     "EncounterPlans.dc.html",
-    "TokenNumbers.dc.html"
+    "TokenNumbers.dc.html",
+    "HotbarNext.dc.html"
   ],
   "notes": {
     "title": {
