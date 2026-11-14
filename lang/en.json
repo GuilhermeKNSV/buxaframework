@@ -2895,7 +2895,8 @@
         "turn": "the key changes",
         "consume": "the key is used up",
         "turnTo": "the key turns into {name}"
-      }
+      },
+      "UnlockedWhile": "unlocked while equipped"
     }
   }
 }

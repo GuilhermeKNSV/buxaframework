@@ -62,6 +62,11 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
       resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id,
       materialName: (uuid) => env.foundry.utils.fromUuidSync(uuid)?.name ?? null,
       skillInfo,
+      // Hidden equipment slots an item unlocks, by the name the GM gave them.
+      slotName: (id) => {
+        const s = registry?.get("equipment")?.slots?.find((x) => x.id === id);
+        return s ? (s.label && s.label !== s.type.toUpperCase() ? s.label : game.i18n.localize(`BUXA.EqD.Type.${s.type}`)) : null;
+      },
       // An attached effect, read from its world item (board 19).
       effectInfo: fxInfo.info,
       attributeLabel: fxInfo.attribute,

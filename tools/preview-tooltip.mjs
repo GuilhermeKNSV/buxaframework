@@ -16,6 +16,7 @@ const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
 const localize = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
 const format = (key, d) => localize(key).replace(/\{(\w+)\}/g, (_, k) => d[k]);
 Handlebars.registerHelper("or", (...a) => a.slice(0, -1).some(Boolean));
+Handlebars.registerHelper("eq", (a, b) => a === b);
 Handlebars.registerHelper("localize", localize);
 const icon = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/${p}`).href;
 

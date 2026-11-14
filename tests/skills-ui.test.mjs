@@ -120,3 +120,17 @@ describe("item card: slot, lock and key", () => {
     expect(rows[2].note).toBe("BUXA.Grant.Then.break · BUXA.Grant.Once");
   });
 });
+
+import { effectRows } from "../src/ui/sheets/item-sheet-extras.mjs";
+describe("item card: hidden slot names, skill effect wording", () => {
+  it("names the hidden slots an item unlocks", () => {
+    const rows = grantRows({ grants: { cells: 0, unlocks: ["r3"] } }, { localize: L, format: F, slotName: (id) => (id === "r3" ? "Third Ring" : null) });
+    expect(rows[0]).toMatchObject({ value: "+1", text: "Third Ring", note: "BUXA.Grant.UnlockedWhile" });
+  });
+  it("a skill's while-equipped effect lands on yourself, not 'the wearer'", () => {
+    const info = () => ({ name: "Aura", img: "a.png", rarity: "rare", effect: { discovery: "revealed", mode: "passive", triggers: [], modifiers: [] } });
+    const opts = { isGM: true, localize: L, format: F, resource: (x) => x, attribute: (x) => x, field: (x) => x };
+    expect(effectRows([{ uuid: "Item.a", when: "equipped", target: "self" }], info, { ...opts, skill: true })[0].who).toBe("BUXA.Att.Who.self");
+    expect(effectRows([{ uuid: "Item.a", when: "equipped", target: "self" }], info, opts)[0].who).toBe("BUXA.Att.Who.wearer");
+  });
+});

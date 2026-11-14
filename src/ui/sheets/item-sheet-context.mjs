@@ -14,7 +14,7 @@ import { chargeState } from "../../core/items/uses.mjs";
  * @param {object} a
  * @param {object} a.item  { name, img, typeName, weight, flagRules, actor: { abilities, level } | null }
  */
-export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null, skillInfo = () => null, effectInfo = () => null, attributeLabel = (k) => k }) {
+export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null, skillInfo = () => null, slotName = null, effectInfo = () => null, attributeLabel = (k) => k }) {
   const read = readVersioned(item.flagRules, [ITEM_RULES_VERSION]);
   let rules = defaultItemRules();
   let warning = "";
@@ -87,7 +87,7 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
   const chargesView = chargesBlock(charges, rc, { localize, format, costText, materialName, onExhaust: rules.uses?.onExhaust, transformName: rules.uses?.transformTo ? materialName(rules.uses.transformTo) : null });
   if (chargesView) Object.assign(chargesView, { exhaust, methods: methods.map((m) => ({ text: m })) });
   // Effects attached to the item (board 19), as this viewer may see them.
-  const effects = effectRows(rules.attached ?? [], effectInfo, { isGM, localize, format, resource: resourceLabel, attribute: attributeLabel, field: (f) => localize(`BUXA.Fx.Field.${f}`) });
+  const effects = effectRows(rules.attached ?? [], effectInfo, { isGM, localize, format, skill: ["magic", "passive", "branch"].includes(rules.kind), resource: resourceLabel, attribute: attributeLabel, field: (f) => localize(`BUXA.Fx.Field.${f}`) });
   const whenUsed = (rules.onUse ?? []).map((u) => ({ resource: resourceLabel(u.resource), amount: u.amount.startsWith("-") || u.amount.startsWith("+") ? u.amount : `+${u.amount}`, down: u.amount.startsWith("-") }));
   const actions = {
     show: usable,
@@ -99,7 +99,7 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
 
   return {
     view,
-    grants: grantRows(rules, { localize, format, native: item.native ?? null }),
+    grants: grantRows(rules, { localize, format, native: item.native ?? null, slotName }),
     skill: skillBlocks(rules, skillInfo, { localize, format }),
     charges: chargesView,
     effects,

@@ -17,7 +17,8 @@ export function buildTooltipContext(sheet, { quantity = 1, weight = null, rarity
     ...(sheet.extraDice ?? []).map((d) => ({ formula: d.formula, label: d.label, range: d.range ?? "", style: d.style ?? "", tag: d.rollTag || d.tagText || "" }))
   ];
   const lines = (sheet.lines ?? []).map((l) => ({ ...l, passiveTag: l.passive ? L("BUXA.Sheet.Passive") : "" }));
-  const decorations = Object.values(sheet.decorations ?? {}).flat().filter((d) => d.text);
+  const deco = (at) => (sheet.decorations?.[at] ?? []).filter((d) => d.text || d.kind === "divider");
+  const decorations = [...deco("beforeDice"), ...deco("afterDice"), ...deco("beforeDescription")];
   const description = sheet.description ?? [];
   const charges = sheet.charges ?? null;
   const whenUsed = sheet.whenUsed ?? [];
@@ -44,6 +45,9 @@ export function buildTooltipContext(sheet, { quantity = 1, weight = null, rarity
     dice,
     lines,
     decorations,
+    decoBeforeDice: deco("beforeDice"),
+    decoAfterDice: deco("afterDice"),
+    decoBeforeDescription: deco("beforeDescription"),
     description,
     empty,
     emptyText: L("BUXA.Tip.Empty")

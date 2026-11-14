@@ -53,7 +53,7 @@ export function effectRows(attached = [], info, o) {
     if (seen === "none") continue;
     const hidden = seen === "hidden";
     const when = L(`BUXA.Att.When.${a.when}`);
-    const who = a.when === "equipped" ? L("BUXA.Att.Who.wearer") : L(`BUXA.Att.Who.${a.target}`);
+    const who = a.when === "equipped" ? L(o.skill ? "BUXA.Att.Who.self" : "BUXA.Att.Who.wearer") : L(`BUXA.Att.Who.${a.target}`);
     const timed = t.effect.mode === "timed" ? ` · ${o.format("BUXA.Fx.Turns", { n: t.effect.turns })}` : "";
     let does = [];
     if (seen === "full") {
@@ -100,7 +100,7 @@ export function equipSlotsText(rules, native, L) {
  * What an item gives, as styled lines (owner 2026-11-14: nothing on the card is bare text): icon, a highlighted
  * number, a label and a faint "while equipped / carried". Compartments, inventory cells, hidden slots, skill slots.
  */
-export function grantRows(rules, { localize: L, format: F, native = null }) {
+export function grantRows(rules, { localize: L, format: F, native = null, slotName = null }) {
   const comps = Array.isArray(rules?.storage?.compartments) ? rules.storage.compartments : [];
   const rows = [];
   // Where it is worn (owner 2026-11-14: the player should see the slot), skills excepted.
@@ -123,7 +123,8 @@ export function grantRows(rules, { localize: L, format: F, native = null }) {
   const cells = rules?.grants?.cells ?? 0;
   if (cells > 0) rows.push({ icon: grantSvg("cells"), value: `+${cells}`, text: L("BUXA.Grant.Cells"), note: L("BUXA.Grant.WhileEquipped") });
   const unlocks = rules?.grants?.unlocks?.length ?? 0;
-  if (unlocks > 0) rows.push({ icon: grantSvg("unlock"), value: `+${unlocks}`, text: L(unlocks === 1 ? "BUXA.Grant.Unlock" : "BUXA.Grant.Unlocks"), note: L("BUXA.Grant.WhileEquipped") });
+  const names = slotName ? (rules.grants?.unlocks ?? []).map(slotName).filter(Boolean) : [];
+  if (unlocks > 0) rows.push({ icon: grantSvg("unlock"), value: `+${unlocks}`, text: names.length ? names.join(", ") : L(unlocks === 1 ? "BUXA.Grant.Unlock" : "BUXA.Grant.Unlocks"), note: names.length ? L("BUXA.Grant.UnlockedWhile") : L("BUXA.Grant.WhileEquipped") });
   const s = rules?.skillSlots ?? {};
   if (s.skill > 0) rows.push({ icon: grantSvg("skill"), value: `+${s.skill}`, text: L("BUXA.SkillCfg.SkillSlots"), note: L("BUXA.Grant.WhileCarried") });
   if (s.passive > 0) rows.push({ icon: grantSvg("passive"), value: `+${s.passive}`, text: L("BUXA.SkillCfg.PassiveSlots"), note: L("BUXA.Grant.WhileCarried") });
