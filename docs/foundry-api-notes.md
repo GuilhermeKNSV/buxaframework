@@ -360,3 +360,9 @@ Status: VERIFIED (client/common source).
 ## Chat roll cards and applying a number (V14 build 369 + dnd5e 6.0.5, verified 2026-11-14)
 - `client/documents/chat-message.mjs` l.449: `Hooks.callAll("renderChatMessageHTML", message, html, messageData)` with an HTMLElement. Each roll renders as `.dice-roll[data-action="expandRoll"]` > `.dice-result` (`.dice-formula`, `.dice-tooltip`, `.dice-total`); clicking `.dice-roll` toggles `expanded` (chat.mjs ~l.668).
 - dnd5e `Actor5e#applyDamage(damages, options)` (dnd5e.mjs l.43237): a number becomes `[{ value }]` with `ignore: true`; a negative amount heals (deltaHP clamped to max). Fires `dnd5e.preApplyDamage` (Buxa damage reduction) and then the HP update (numbers over tokens).
+
+## Audio (V14, verified 2026-11-14)
+- Client volume settings: `core.globalPlaylistVolume`, `core.globalAmbientVolume`, `core.globalInterfaceVolume` (scope client, config false; client/audio/helper.mjs:293). The playlist sidebar shows them (playlist-directory.mjs:464).
+- `Sound#play({offset, loop, loopStart, loopEnd, volume, fade, delay})` and `Sound#fade(volume, {duration, from, type})` (client/audio/sound.mjs:413, :715). Trim = offset + loopStart/loopEnd.
+- PlaylistSound fields: name, description, path (FilePathField AUDIO), channel (CONST.AUDIO_CHANNELS: music/environment/interface), playing, pausedTime, repeat, volume (0-1), fade, sort, flags (common/documents/playlist-sound.mjs:41). A YouTube track would live in flags with its own playback.
+- Waveform: AudioContext.decodeAudioData is used by Sound (sound.mjs:934); a local file can be decoded for a waveform. YouTube gives no audio data (IFrame API only).
