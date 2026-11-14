@@ -1,5 +1,5 @@
 import { AuthorityRejection } from "./authority.mjs";
-import { readDrops, entryProblem, DROPS_VERSION, DROP_LIMITS, readKill, makeKill, killState, groundDrops, corpseLeft } from "../core/combat/drops.mjs";
+import { readDrops, entryProblem, DROPS_VERSION, DROP_LIMITS, readKill, makeKill, killState, groundDrops, corpseLeft, carriedLoot } from "../core/combat/drops.mjs";
 import { makeRecord, centerOf, clampInside, quickDropPoint, distanceUnits } from "../core/loot/records.mjs";
 import { isDown } from "../core/combat/turns.mjs";
 
@@ -15,11 +15,11 @@ import { isDown } from "../core/combat/turns.mjs";
  *
  * deps: { gateway, authority, inventory: { receive(actor, data) }, loot: { internals }, getRules() → { lootDistance },
  *         foundry: { scene(id), actor(uuid), user(id), tokensOf(actor, scene), grid(scene), combatantsOf(token) → Combatant[],
- *                    defeatedStatus }, rand(), now(), events?, logger }
+ *                    defeatedStatus }, rand(), now(), events?, logger, dropCarried() → boolean }
  */
 export const CORPSE_TINT = "#6f6f6f";
 
-export function createKill({ gateway, authority, inventory, loot, getRules, foundry: F, rand = Math.random, now = () => Date.now(), events, logger }) {
+export function createKill({ gateway, authority, inventory, loot, getRules, foundry: F, rand = Math.random, now = () => Date.now(), events, logger, dropCarried = () => false }) {
   const reject = (why) => { throw new AuthorityRejection(why); };
   const killOf = (token) => readKill(token._source?.flags?.buxaframework?.kill);
   const dropsOf = (actor) => readDrops(actor?._source?.flags?.buxaframework?.drops ?? actor?.flags?.buxaframework?.drops);
@@ -50,7 +50,13 @@ export function createKill({ gateway, authority, inventory, loot, getRules, foun
       if (!isDown(actor.system?.attributes?.hp) && payload.force !== true) reject("not-down");
       const { entries, problems } = dropsOf(actor);
       if (problems.length) logger.warn(`drop table of ${actor.name}: ${problems.join("; ")}`);
-      const fresh = makeKill(entries, { rand, at: now(), by: senderId, receipt: (i) => `${token.id}r${i}` });
+      // Owner 2026-11-14 (setting npcInventoryDrops): what the NPC carries goes on the corpse too, as copies (the NPC keeps
+      // its own). Bags stay (their contents are not copied).
+      // Only things (dnd5e physical items have a quantity; features and spells do not).
+      const carried = dropCarried() ? carriedLoot((inventory.itemsOf?.(actor) ?? []).filter((m) => !m.storage)
+        .map((m) => actor.items.get(m.id)).filter((it) => it && "quantity" in (it._source?.system ?? {}))
+        .map((it) => ({ id: it.id, data: it.toObject(), qty: Number(it._source.system.quantity) }))) : [];
+      const fresh = makeKill(entries, { rand, at: now(), by: senderId, receipt: (i) => `${token.id}r${i}`, carried });
       // If another kill of this token got there first, its roll stands (I2: never rolled twice).
       kill = await save(token, (cur) => readKill(cur) ?? fresh, "kill-roll");
     }

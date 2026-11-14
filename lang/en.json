@@ -274,6 +274,10 @@
         "brackets": "Corner brackets",
         "bar": "Bar under the token",
         "cell": "Lit square"
+      },
+      "NpcInventoryDrops": {
+        "Name": "NPCs drop what they carry",
+        "Hint": "On KILL, copies of the NPC's inventory go on the corpse with the drop table's roll (bags that hold something stay)."
       }
     },
     "SafeMode": {

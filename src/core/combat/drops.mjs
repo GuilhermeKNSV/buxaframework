@@ -100,13 +100,28 @@ export function rollEntry(entry, rand) {
   return entry.max;
 }
 
-/** The kill roll (R16 step 1), saved before anything else happens (I2). */
-export function makeKill(entries, { rand, at, by, receipt }) {
+/**
+ * What the NPC carries, as corpse loot (owner 2026-11-14): a copy of each item (never the item itself), taken off
+ * (not equipped), without Buxa bookkeeping a copy must not carry (a corpse receipt). items: [{ id, data, qty }].
+ */
+export function carriedLoot(items) {
+  return (items ?? []).filter((i) => isPlainObject(i?.data) && Number.isInteger(i.qty) && i.qty > 0).map((i) => {
+    const item = deepClone(i.data);
+    delete item._id;
+    if (isPlainObject(item.system) && "equipped" in item.system) item.system.equipped = false;
+    if (isPlainObject(item.flags?.buxaframework)) delete item.flags.buxaframework.receipt;
+    return { entryId: `carried:${i.id}`, qty: i.qty, dest: "corpse", item };
+  });
+}
+
+/** The kill roll (R16 step 1), saved before anything else happens (I2). carried: carriedLoot(…), added to the corpse. */
+export function makeKill(entries, { rand, at, by, receipt, carried = [] }) {
   const rolls = [];
   for (const e of entries) {
     const qty = rollEntry(e, rand);
     if (qty > 0) rolls.push({ entryId: e.id, qty, dest: e.dest, item: deepClone(e.item) });
   }
+  rolls.push(...carried);
   const corpse = {};
   rolls.forEach((r, i) => { if (r.dest === "corpse") corpse[receipt(i)] = { entryId: r.entryId, item: r.item, qty: r.qty, takenBy: null }; });
   return { schemaVersion: KILL_VERSION, at, by, rolls, done: { defeated: false, ground: false, look: false }, corpse };

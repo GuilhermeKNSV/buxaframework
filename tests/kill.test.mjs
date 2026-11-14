@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import fc from "fast-check";
-import { makeEntry, entryProblem, readDrops, withRange, presetWeights, quantityOdds, rollEntry, makeKill, killState, groundDrops, corpseLeft, DROPS_VERSION } from "../src/core/combat/drops.mjs";
+import { makeEntry, entryProblem, readDrops, withRange, presetWeights, quantityOdds, rollEntry, makeKill, killState, groundDrops, corpseLeft, carriedLoot, DROPS_VERSION } from "../src/core/combat/drops.mjs";
 import { createKill, CORPSE_TINT } from "../src/services/kill.mjs";
 import { AuthorityRejection } from "../src/services/authority.mjs";
 
@@ -64,10 +64,11 @@ describe("drop tables: core (M10-2)", () => {
   });
 });
 
-function world({ hp = 0 } = {}) {
+function world({ hp = 0, carried = false, npcItems = [] } = {}) {
   const flags = {};
   const token = { id: "T1", x: 0, y: 0, width: 1, height: 1, hidden: false, texture: {}, _source: { flags: { buxaframework: flags } }, parent: { id: "S1" } };
   const npc = { type: "npc", name: "Wolf", system: { attributes: { hp: { value: hp, max: 10 } } }, _source: { flags: { buxaframework: { drops: { schemaVersion: DROPS_VERSION, entries: [entry(), entry({ id: "e2", dest: "ground" })] } } } }, toggleStatusEffect: vi.fn(async () => {}) };
+  npc.items = { get: (id) => npcItems.find((i) => i.id === id) };
   token.actor = npc;
   const hero = { id: "H", uuid: "Actor.H", name: "Hero", documentName: "Actor", items: [], testUserPermission: () => true };
   const heroToken = { id: "HT", x: 100, y: 0, width: 1, height: 1, hidden: false };
@@ -86,13 +87,13 @@ function world({ hp = 0 } = {}) {
   };
   const handlers = new Map();
   const users = { gm: { id: "gm", isGM: true }, p: { id: "p", isGM: false, character: { id: "H" } } };
-  const inventory = { receive: vi.fn(async (actor, data) => { if (fail.receive) return { ok: false, reason: "full" }; const it = { id: `i${actor.items.length}`, _source: data }; actor.items.push(it); return { ok: true, id: it.id }; }) };
+  const inventory = { itemsOf: () => npcItems.map((i) => ({ id: i.id, storage: i.storage === true })), receive: vi.fn(async (actor, data) => { if (fail.receive) return { ok: false, reason: "full" }; const it = { id: `i${actor.items.length}`, _source: data }; actor.items.push(it); return { ok: true, id: it.id }; }) };
   const loot = { internals: { tokenCenter: (t, g) => ({ x: t.x + g.size / 2, y: t.y + g.size / 2 }), writeLoot: vi.fn(async (_s, produce) => { lootState = produce(lootState); }) } };
   const svc = createKill({
     gateway, inventory, loot, getRules: () => ({ lootDistance: 10 }),
     authority: { register: (op, fn) => handlers.set(op, fn), request: async (op, payload) => { try { return { ok: true, result: await handlers.get(op)({ payload, senderId: world.sender }) }; } catch (e) { if (e instanceof AuthorityRejection) return { ok: false, error: "rejected", message: e.message }; throw e; } } },
     foundry: { scene: () => scene, actor: async () => hero, user: (id) => users[id], tokensOf: () => [heroToken], grid: () => ({ size: 100, distance: 5, rect: { x: 0, y: 0, width: 2000, height: 2000 } }), combatantsOf: () => [combatant], defeatedStatus: "dead" },
-    rand: seq(0.5), now: () => 7, logger: { warn: vi.fn(), error: vi.fn() }
+    rand: seq(0.5), now: () => 7, logger: { warn: vi.fn(), error: vi.fn() }, dropCarried: () => carried
   });
   svc.register();
   const world = { svc, token, npc, hero, heroToken, fail, inventory, combatant, gateway, sender: "gm", loot: () => lootState };
@@ -183,5 +184,25 @@ describe("kill: races and hidden corpses (bug hunt 2026-11-13)", () => {
     w.token.hidden = true;
     w.sender = "p";
     expect(await w.svc.take({ sceneId: "S1", tokenId: "T1", receipt, actorUuid: "Actor.H" })).toEqual({ ok: false, reason: "gone" });
+  });
+});
+
+describe("kill: what the NPC carries goes on the corpse (owner 2026-11-14)", () => {
+  const thing = (id, system, more = {}) => ({ id, storage: false, ...more, _source: { system }, toObject: () => ({ _id: id, name: id, type: "weapon", system: structuredClone(system), flags: { buxaframework: { receipt: "old" } } }) });
+  it("copies things only (not features or bags), taken off, without an old receipt", () => {
+    const l = carriedLoot([{ id: "a", data: { _id: "a", name: "Axe", system: { quantity: 1, equipped: true }, flags: { buxaframework: { receipt: "x" } } }, qty: 1 }, { id: "b", data: null, qty: 1 }, { id: "c", data: { name: "Gold" }, qty: 0 }]);
+    expect(l).toEqual([{ entryId: "carried:a", qty: 1, dest: "corpse", item: { name: "Axe", system: { quantity: 1, equipped: false }, flags: { buxaframework: {} } } }]);
+  });
+  it("on KILL the corpse holds the table roll and the inventory; the NPC keeps its own items; off: table only", async () => {
+    const items = [thing("sword", { quantity: 1, equipped: true }), thing("coins", { quantity: 12 }), thing("bite", { activation: {} }), thing("bag", { quantity: 1 }, { storage: true })];
+    const w = world({ carried: true, npcItems: items });
+    await w.svc.kill({ sceneId: "S1", tokenId: "T1" });
+    const left = w.svc.corpse(w.token);
+    expect(left).toHaveLength(3);
+    expect(left.slice(1).map((c) => [c.item.name, c.qty])).toEqual([["sword", 1], ["coins", 12]]);
+    expect(left.find((c) => c.item.name === "sword").item.system.equipped).toBe(false);
+    const off = world({ carried: false, npcItems: items });
+    await off.svc.kill({ sceneId: "S1", tokenId: "T1" });
+    expect(off.svc.corpse(off.token)).toHaveLength(1);
   });
 });

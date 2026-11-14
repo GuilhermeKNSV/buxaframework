@@ -132,6 +132,7 @@ export const SETTING_DEFINITIONS = {
   myPrefs: { scope: "client", config: false, type: Object, default: { schemaVersion: 1, values: {} }, name: "BUXA.My.Title", hint: "" },
   turnMarkerStyle: { scope: "world", config: false, type: String, default: "pointer", choices: { pointer: "BUXA.Settings.TurnMarkerStyle.pointer", brackets: "BUXA.Settings.TurnMarkerStyle.brackets", bar: "BUXA.Settings.TurnMarkerStyle.bar", cell: "BUXA.Settings.TurnMarkerStyle.cell" }, name: "BUXA.Settings.TurnMarkerStyle.Name", hint: "BUXA.Settings.TurnMarkerStyle.Hint" },
   turnMarker: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.TurnMarker.Name", hint: "BUXA.Settings.TurnMarker.Hint" },
+  npcInventoryDrops: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.NpcInventoryDrops.Name", hint: "BUXA.Settings.NpcInventoryDrops.Hint" },
   autoKill: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.AutoKill.Name", hint: "BUXA.Settings.AutoKill.Hint" },
   newNpcMode: {
     scope: "world",

@@ -3,6 +3,7 @@
 ## Open — NPC sheet and creation (owner 2026-11-14): check in Foundry
 - [ ] New actor offers only Player, NPC · Quick, NPC · Visual.
 - [ ] An NPC sheet has no Inventory tab and no equipment: the inventory (and the GM's drop table) sit under Basic, one scroll.
+- [ ] KILL an NPC carrying things: its weapons/armor/potions/coins appear on the corpse next to the drop table's roll (copies; features and spells never). Buxa settings → Combat & death → "NPCs drop what they carry" off: table only.
 - [ ] Right-click an NPC item → Equip: gold edge + E; its bonuses / "while equipped" effects turn on; Take off turns them off.
 
 ## Open — My settings (board 46 A): check in Foundry

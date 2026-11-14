@@ -41,7 +41,7 @@ export function setupCombat({ env, runtime, inventory, loot, effects, notify }) 
       combatantsOf: (token) => game.combats.contents.flatMap((c) => c.combatants.filter((x) => x.tokenId === token.id && x.sceneId === token.parent?.id)),
       defeatedStatus: CONFIG.specialStatusEffects.DEFEATED
     },
-    events: runtime.events, logger: runtime.logger
+    events: runtime.events, logger: runtime.logger, dropCarried: () => runtime.registry.get("npcInventoryDrops") !== false
   });
   kill.register();
   runtime.events.on("combat:defeated", ({ combatant, defeated }) => {
