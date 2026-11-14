@@ -7,6 +7,7 @@ import { openItemMenu, closeItemMenu } from "./ui/base/item-menu.mjs";
 import { explainUse } from "./ui/base/use-why.mjs";
 import { createHotbarStore } from "./services/hotbar.mjs";
 import { createHotbarUi } from "./ui/hotbar/hotbar-ui.mjs";
+import { installHotbarFit } from "./ui/hotbar/hotbar-fit.mjs";
 import { openHotbarSettings } from "./ui/hotbar/hotbar-settings.mjs";
 import { createNpc } from "./services/npc.mjs";
 import { createBagAccess } from "./services/bag-access.mjs";
@@ -504,7 +505,9 @@ Hooks.once("ready", () => {
     env: globalThis, store: hotbarStore, progression: progressionRef, inventory: inventoryRef, itemUse: itemUseRef,
     explainUse: (res) => explainUse(res, (k) => game.i18n.localize(k)), openSettings: () => openHotbarSettings(hotbarStore)
   });
-  hotbarRef.render();
+  // Owner 2026-11-14: the bar keeps clear of the chat and the players list.
+  const hotbarFit = installHotbarFit({ env: globalThis });
+  Promise.resolve(hotbarRef.render()).then(() => hotbarFit.schedule());
   // GM drawer (board 35): map tools for ground items.
   if (game.user.isGM && lootCanvas) {
     const lootTools = createLootTools({ env: globalThis, loot: lootRef, sprites: () => lootCanvas.sprites(), hit: (x, y) => lootCanvas.hit(x, y), notify: notices.notify, L: (k) => game.i18n.localize(k), F: (k, d) => game.i18n.format(k, d) });

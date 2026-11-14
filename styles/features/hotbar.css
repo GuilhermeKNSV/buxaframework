@@ -1,7 +1,8 @@
 /* Buxa hotbar (M8) — approved design: design/m5/project/HotbarNext.dc.html, option B "Floating tiles" (board 54). */
 @layer bxf.features {
   body.bxf-hotbar-on #hotbar { display: none; }
-  .bxf.bxf-hotbar { position: fixed; left: 50%; bottom: 8px; z-index: 70; transform: translateX(-50%) scale(var(--bxf-hb-scale, 1)); transform-origin: bottom center; pointer-events: none; }
+  /* Placed by ui/hotbar/hotbar-fit.mjs: centred in the free space between the players list and the chat; smaller only if it must. */
+  .bxf.bxf-hotbar { position: fixed; left: var(--bxf-hb-x, 50%); bottom: 8px; z-index: 70; width: max-content; transform: translateX(-50%) scale(calc(var(--bxf-hb-scale, 1) * var(--bxf-hb-fit, 1))); transform-origin: bottom center; pointer-events: none; }
   .bxf.bxf-hotbar[hidden] { display: none; }
   .bxf .bxf-hb { --hb-gold: var(--hb-accent); --hb-iron: var(--bxf-surface-0); display: flex; align-items: flex-end; pointer-events: none; }
   .bxf .bxf-hb > * { pointer-events: auto; }
