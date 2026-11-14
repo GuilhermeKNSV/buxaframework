@@ -356,3 +356,7 @@ Status: VERIFIED (client/common source).
 ## Floating text over tokens (V14 build 369 + dnd5e 6.0.5, verified 2026-11-14)
 - dnd5e `Actor5e#_displayTokenEffect(changes)` (dnd5e.mjs ~l.45981): called from the HP update (`onUpdateHP`, all clients) with `{ hp, temp, total }`; skips tokens not visible or secret; draws `canvas.interface.createScrollingText`. Buxa replaces it on `CONFIG.Actor.documentClass.prototype` when `tokenNumbers` is on.
 - Foundry `ActiveEffect#_displayScrollingStatus(enabled)` (client/documents/active-effect.mjs l.1040; dnd5e override adds `if (this.isConcealed) return`): "+(Name)" / "−(Name)" when an effect that has statuses or changes is added, toggled or removed. Buxa replaces it on `CONFIG.ActiveEffect.documentClass.prototype` the same way.
+
+## Chat roll cards and applying a number (V14 build 369 + dnd5e 6.0.5, verified 2026-11-14)
+- `client/documents/chat-message.mjs` l.449: `Hooks.callAll("renderChatMessageHTML", message, html, messageData)` with an HTMLElement. Each roll renders as `.dice-roll[data-action="expandRoll"]` > `.dice-result` (`.dice-formula`, `.dice-tooltip`, `.dice-total`); clicking `.dice-roll` toggles `expanded` (chat.mjs ~l.668).
+- dnd5e `Actor5e#applyDamage(damages, options)` (dnd5e.mjs l.43237): a number becomes `[{ value }]` with `ignore: true`; a negative amount heals (deltaHP clamped to max). Fires `dnd5e.preApplyDamage` (Buxa damage reduction) and then the HP update (numbers over tokens).

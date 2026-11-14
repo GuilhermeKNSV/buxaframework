@@ -378,3 +378,8 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Page marks (short bars) instead of tabs; the open page's name sits over the strip. Lock / settings / hide are small at the strip's end and light up on hover.
 - Glassy tiles: rarity line at the bottom, uses top-right, quantity bottom-right, key number under each tile. End turn above the strip's right end.
 - Check: the hotbar size setting, 2+ rows, dragging items in/out, the attribute tray, picking a token as GM.
+
+## Roll cards and drag to damage/heal (board 55 B, 2026-11-14)
+- Rolls in the chat: dice as small die shapes with their faces (dropped advantage die faded), bonuses, "=", total in a box; a line for advantage / natural 20 / natural 1 / damage type. Click still opens the dice details. Switch "Buxa roll cards" (Combat & death).
+- GM: drag a total onto a token (or a combat-pane row): red corners + "−17 damage · Name"; let go = damage. Hold still ½ s: a green slot beside it; let go there = heal. Escape or elsewhere: nothing.
+- Check: dnd5e attack/damage cards with several rolls; blind/private rolls for players; temp HP and damage reduction; the drag over tokens at different zooms.

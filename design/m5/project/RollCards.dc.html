@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Looks</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.wrap{box-sizing:border-box;padding:36px 40px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:16px}
+.tag{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:10px;padding:0 4px}
+.note{font-size:13px;color:#aab2c3;line-height:1.45}
+.note b{color:#e6e9f0}
+.win{background:#0d1220;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;color:#e6e9f0;position:relative}
+.bar{height:30px;flex:none;display:flex;align-items:center;padding:0 10px 0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tabs{display:flex;border-bottom:1px solid #1f2840;padding:0 18px}
+.tab{height:34px;padding:0 14px;display:flex;align-items:center;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8;position:relative}
+.tab.on{color:#f2f4f8}.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#d9b25a}
+.cap{font:600 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}
+.tool{height:28px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid #2a3450;background:#141b2d;font:600 12px Barlow,sans-serif;color:#c3cad8;white-space:nowrap}
+.tool.pri{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.tool.quiet{background:none;border-color:transparent;color:#9aa3b5}
+.grid{position:relative;background-color:#07090f;background-image:linear-gradient(#1a2236 1px,transparent 1px),linear-gradient(90deg,#1a2236 1px,transparent 1px);border:1px solid #2a3450;box-sizing:content-box}
+.it{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),color-mix(in srgb,var(--c) 6%,transparent) 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.it svg,.slot svg{width:56%;height:56%;fill:none;stroke:var(--c);stroke-width:1.6}
+.slot{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--s,#344052) 40%,#07090f);border:1px solid color-mix(in srgb,var(--s,#344052) 90%,#fff 10%)}
+.slot .sil{width:52%;height:52%;fill:none;stroke:#46526f;stroke-width:1.4;opacity:.8}
+.slot.has{--c:#9098a6;border-color:var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,#07090f),color-mix(in srgb,var(--c) 6%,#07090f) 70%)}
+.slot .lb{position:absolute;left:3px;top:2px;font:600 9px Barlow,sans-serif;letter-spacing:.08em;color:#7b8396}
+.slot.has .lb{display:none}
+.lo{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);display:flex;gap:2px}
+.lo span{width:18px;height:16px;display:flex;align-items:center;justify-content:center;font:700 10px 'Barlow Condensed',sans-serif;background:#0b0f1a;border:1px solid #2a3450;color:#8b95a8;position:relative}
+.lo span.on{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.lo span.full::after{content:"";position:absolute;right:1px;top:1px;width:4px;height:4px;border-radius:50%;background:#6fd683}
+.locked{border-style:dashed;border-color:#6b5a2a;background:repeating-linear-gradient(135deg,rgba(232,196,106,.06) 0 6px,transparent 6px 12px)}
+.ok{outline:2px solid #6fd683;outline-offset:1px;box-shadow:0 0 14px rgba(111,214,131,.35)}
+.bad{outline:2px solid #ff5c5c;outline-offset:1px}
+.ghost{position:absolute;box-sizing:border-box;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 8%,transparent));box-shadow:0 14px 28px rgba(0,0,0,.6),0 0 16px color-mix(in srgb,var(--c) 45%,transparent);transform:rotate(-3deg);display:flex;align-items:center;justify-content:center}
+.ghost svg{width:60%;height:60%;fill:none;stroke:var(--c);stroke-width:1.6}
+.lbl{position:absolute;font:600 11px Barlow,sans-serif;letter-spacing:.04em;color:#e6e9f0;background:#2b2f37;border:1px solid #46526f;padding:3px 7px;white-space:nowrap;z-index:5}
+.card{background:#10151f;border:1px solid #1f2840}
+.pop{position:absolute;z-index:6;min-width:230px;background:#10151f;border:1px solid #46526f;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.pop div{padding:8px 12px;border-top:1px solid #1a2236;font:600 13px Barlow,sans-serif}
+.pop div:first-child{border-top:none}
+.pop div span{display:block;font:500 11.5px Barlow,sans-serif;color:#8b95a8;margin-top:2px}
+.pop div.dis{color:#6b7488}
+.pop div.danger{color:#ff7a7a}
+.seg{display:inline-flex;border:1px solid #2a3450;background:#07090f;height:26px;flex:none}
+.seg span{display:flex;align-items:center;padding:0 9px;font:500 12px Barlow;color:#9aa3b5;border-left:1px solid #2a3450;white-space:nowrap}
+.seg span:first-child{border-left:none}
+.seg .on{background:#d9b25a;color:#1a1406;font-weight:600}
+.inp{height:28px;box-sizing:border-box;padding:0 9px;display:flex;align-items:center;background:#07090f;border:1px solid #2a3450;font:500 13px Barlow;color:#e6e9f0}
+.toggle{width:34px;height:18px;flex:none;position:relative;background:#1c2540;border:1px solid #2a3450;box-sizing:border-box;display:inline-block}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;background:#6b7488}
+.toggle.on{background:rgba(217,178,90,.25);border-color:#d9b25a}.toggle.on::after{left:18px;background:#d9b25a}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#10151f;border:1px solid #2a3450;border-left:3px solid var(--k,#d9b25a);box-shadow:0 10px 24px rgba(0,0,0,.5);font:500 13px Barlow;max-width:420px}
+.opt{display:flex;flex-direction:column;gap:8px}
+.pick{font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#d9b25a}
+.mini{position:relative;background:#0d1220;border:1px solid #2a3450}
+.mini i{position:absolute;display:block;box-sizing:border-box}
+</style>
+</helmet>
+<div class="wrap" style="width:1400px">
+<style>
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sub{font:600 12px Barlow;color:#c3cad8;margin:6px 0 4px}
+.chat{background:#0e121c;padding:10px;display:flex;flex-direction:column;gap:10px}
+.card{background:#151a26;box-shadow:inset 0 0 0 1px #2a3142;font-family:Barlow;color:#e6e9f0}
+.hd{display:flex;align-items:center;gap:8px;padding:8px 10px 6px}
+.hd .av{width:30px;height:30px;border-radius:50%;background:center/cover;flex:none}
+.hd b{font:700 13px Barlow}.hd small{display:block;font:500 10.5px Barlow;color:#9aa3b5}.hd em{margin-left:auto;font:500 10px Barlow;font-style:normal;color:#6b7488}
+.ttl{padding:0 10px 6px;font:600 11px Barlow;letter-spacing:.12em;text-transform:uppercase;color:var(--c,#d9b25a)}
+/* A */
+.A .res{display:flex;align-items:center;gap:12px;padding:8px 10px 10px}
+.A .big{position:relative;width:64px;height:64px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#20283a,#0b0f1a);box-shadow:inset 0 0 0 2px var(--c,#d9b25a),0 6px 14px #000a;font:800 32px 'Barlow Condensed';color:#fff;cursor:grab}
+.A .big::after{content:"";position:absolute;right:-5px;bottom:-5px;width:12px;height:12px;background:var(--c,#d9b25a);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.A .meta{display:flex;flex-direction:column;gap:4px;font:600 12px Barlow;color:#c3cad8}.A .meta span{color:#9aa3b5;font-size:11px}
+/* B */
+.B .math{display:flex;align-items:center;gap:6px;padding:6px 10px 10px}
+.B .die{position:relative;width:34px;height:36px;display:flex;align-items:center;justify-content:center;font:800 15px 'Barlow Condensed';color:#fff}
+.B .die::before{content:"";position:absolute;inset:0;z-index:0;background:var(--d,#2a3346);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.B .die span{position:relative}
+.B .die.is-kept::before{background:#3a4560}.B .die.is-drop{opacity:.35}
+.B .mod{padding:2px 6px;box-shadow:inset 0 0 0 1px #3a4256;font:700 12px Barlow;color:#c3cad8}
+.B .eq{color:#6b7488;font:700 14px Barlow}
+.B .tot{margin-left:auto;min-width:54px;height:42px;padding:0 10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#20283a,#0b0f1a);box-shadow:inset 0 0 0 2px var(--c,#d9b25a),0 6px 14px #000a;font:800 26px 'Barlow Condensed';color:#fff;cursor:grab}
+.B .tag{padding:0 10px 8px;font:700 10px Barlow;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
+/* C */
+.C .line{display:flex;align-items:center;gap:8px;padding:8px 10px}
+.C .line .av{width:24px;height:24px;border-radius:50%;background:center/cover}
+.C .line b{font:700 12.5px Barlow}.C .line small{font:500 11px Barlow;color:#9aa3b5}
+.C .line .t{margin-left:auto;padding:2px 10px;box-shadow:inset 0 0 0 1px var(--c,#d9b25a);font:800 20px 'Barlow Condensed';cursor:grab}
+.map{position:relative;height:250px;overflow:hidden;background:#8b8f96;background-image:linear-gradient(#00000022 1px,transparent 1px),linear-gradient(90deg,#00000022 1px,transparent 1px);background-size:60px 60px}
+.tok{position:absolute;width:72px;height:72px;border-radius:50%;background:center/cover;box-shadow:0 0 0 3px #c9862a}
+.drag{position:absolute;display:flex;align-items:center;gap:6px;padding:3px 10px;background:#0b0f1a;box-shadow:inset 0 0 0 2px #d9b25a,0 10px 18px #000a;font:800 20px 'Barlow Condensed';color:#fff;rotate:-4deg}
+.br{position:absolute;width:12px;height:12px;border:0 solid var(--c)}
+.lbl{position:absolute;padding:2px 8px;background:#0b0f1aee;box-shadow:inset 3px 0 0 var(--c);font:700 12px Barlow;color:#fff;white-space:nowrap}
+.heal{position:absolute;width:72px;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:color-mix(in srgb,#46a758 22%,transparent);box-shadow:inset 0 0 0 2px #46a758,0 0 14px #46a75888;font:700 11px Barlow;color:#fff}
+.heal b{font:800 18px 'Barlow Condensed'}
+.ring{position:absolute;width:76px;height:76px;border-radius:50%;box-shadow:0 0 0 3px #46a758aa}
+.cap{position:absolute;left:6px;top:4px;font:600 10px Barlow;color:#fff;background:#0009;padding:0 5px}
+</style>
+<div class="tag"><b>55</b>Rolls in the chat, and dragging a result onto a creature (owner 2026-11-14)</div>
+<div class="note">Today: Foundry's plain roll card (name, flavor, formula bar, a small total). Each option replaces it for Buxa's rolls (attributes, items, the hotbar, the combat pane) and for dnd5e rolls. Square edges; the portrait stays round. Clicking the card still opens the full dice details.</div>
+<div class="row3"><div class="opt"><b>A · Big result</b><div class="chat A">
+<div class="card"><div class="hd"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp')"></span><span><b>Aria Vel</b><small>Strength check</small></span><em>now</em></div><div class="res"><span class="big">14</span><span class="meta">1d20 + 1<span>rolled 13 · +1 STR</span></span></div></div>
+<div class="card" style="--c:#f2ca43"><div class="hd"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp')"></span><span><b>Aria Vel</b><small>Dexterity check · advantage</small></span><em>now</em></div><div class="res"><span class="big">24</span><span class="meta">2d20kh + 4<span>20 (crit) · 7 · +4 DEX</span></span></div></div>
+<div class="card" style="--c:#e5484d"><div class="hd"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp')"></span><span><b>Ogre Warlord</b><small>Greataxe · damage</small></span><em>now</em></div><div class="res"><span class="big">17</span><span class="meta">2d12 + 5<span>8 · 4 · +5</span></span></div></div>
+</div><div class="note">One big number in a square, the formula and what each die rolled beside it. Gold edge for checks, red for damage, a bright gold for a natural 20.</div></div><div class="opt"><b>B · Dice and sum <span class="pick">RECOMMENDED</span></b><div class="chat B">
+<div class="card"><div class="hd"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp')"></span><span><b>Aria Vel</b><small>Strength check</small></span><em>now</em></div><div class="math"><span class="die " style="--d:#2a3346"><span>13</span></span><span class="mod">+1 STR</span><span class="eq">=</span><span class="tot" style="--c:#d9b25a">14</span></div></div>
+<div class="card" style="--c:#f2ca43"><div class="hd"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp')"></span><span><b>Aria Vel</b><small>Dexterity check</small></span><em>now</em></div><div class="math"><span class="die is-kept" style="--d:#8a6a1a"><span>20</span></span><span class="die is-drop" style="--d:#2a3346"><span>7</span></span><span class="mod">+4 DEX</span><span class="eq">=</span><span class="tot" style="--c:#f2ca43">24</span></div><div class="tag">Advantage · natural 20</div></div>
+<div class="card" style="--c:#e5484d"><div class="hd"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp')"></span><span><b>Ogre Warlord</b><small>Greataxe · damage</small></span><em>now</em></div><div class="math"><span class="die " style="--d:#5a1f22"><span>8</span></span><span class="die " style="--d:#5a1f22"><span>4</span></span><span class="mod">+5</span><span class="eq">=</span><span class="tot" style="--c:#e5484d">17</span></div><div class="tag">Slashing</div></div>
+</div><div class="note">Each die as a small die shape with its face, the bonus, then the total in a box. The dropped die of advantage/disadvantage fades. Shows the math at a glance; the total box is what you drag.</div></div><div class="opt"><b>C · One line</b><div class="chat C">
+<div class="card"><div class="line"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp')"></span><span><b>Strength</b> <small>1d20 + 1 · 13</small></span><span class="t">14</span></div></div>
+<div class="card" style="--c:#f2ca43"><div class="line"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp')"></span><span><b>Dexterity</b> <small>adv · 20 / 7 + 4</small></span><span class="t" style="--c:#f2ca43">24</span></div></div>
+<div class="card" style="--c:#e5484d"><div class="line"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/giant/Ettin.webp')"></span><span><b>Greataxe</b> <small>2d12 + 5 · 8, 4</small></span><span class="t" style="--c:#e5484d">17</span></div></div>
+</div><div class="note">One short line per roll: who, what, the math small, the total on the right. Best when lots of rolls come in; least showy.</div></div></div>
+<div class="sub" style="font-size:14px;color:#fff;margin-top:14px">Drag a result: damage or heal (same for every option)</div>
+<div class="row3">
+<div class="opt"><b>1 · Drag the total</b><div class="map"><span class="cap">GM drags the total out of the chat</span><div class="tok" style="left:150px;top:110px;background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Goblin.webp')"></div><div class="drag" style="left:40px;top:40px">⠿ 17</div></div></div>
+<div class="opt"><b>2 · Let go on a creature = damage</b><div class="map"><span class="cap">over the token: red corners and what will happen</span><div class="tok" style="left:150px;top:110px;background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Goblin.webp')"></div><i class="br" style="--c:#e5484d;left:144px;top:104px;border-left-width:3px;border-top-width:3px"></i><i class="br" style="--c:#e5484d;left:216px;top:104px;border-right-width:3px;border-top-width:3px"></i><i class="br" style="--c:#e5484d;left:144px;top:176px;border-left-width:3px;border-bottom-width:3px"></i><i class="br" style="--c:#e5484d;left:216px;top:176px;border-right-width:3px;border-bottom-width:3px"></i><div class="lbl" style="--c:#e5484d;left:140px;top:80px">−17 damage · Goblin</div><div class="drag" style="left:170px;top:140px">17</div></div></div>
+<div class="opt"><b>3 · Hold a moment = a heal slot appears</b><div class="map"><span class="cap">hold still ~½ s: a green slot beside it; let go there = heal</span><div class="tok" style="left:120px;top:110px;background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Goblin.webp')"></div><div class="ring" style="left:118px;top:108px"></div><div class="heal" style="left:210px;top:110px"><b>+17</b>heal</div><div class="drag" style="left:225px;top:140px">17</div></div></div>
+</div>
+<div class="note">GM only. Works on tokens on the map (and the rows of the combat pane). Damage goes through dnd5e, so temp HP and Buxa's damage reduction count, and the new numbers show over the token. Let go anywhere else: nothing happens. Escape cancels. Every roll card gets the handle, not only damage rolls (a heal potion's roll is dragged the same way).</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1240,"height":620}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

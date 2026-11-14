@@ -67,6 +67,8 @@ import { effectNotice } from "./ui/base/effect-notices.mjs";
 import { createItemDirectoryClass, ensureMainFolder } from "./ui/directory/item-directory.mjs";
 import { createActorDirectoryClass, createSceneDirectoryClass } from "./ui/directory/actor-scene-directories.mjs";
 import { wireEffectConfirm } from "./ui/chat/effect-confirm.mjs";
+import { installRollCards } from "./ui/chat/roll-cards.mjs";
+import { createRollDrag } from "./ui/chat/roll-drag.mjs";
 import { setImagePicker } from "./ui/base/image-pick.mjs";
 import { seedFromLegacySwitches } from "./core/items/display-defaults.mjs";
 import { createProgressionFx } from "./integrations/progression-fx.mjs";
@@ -141,6 +143,8 @@ Hooks.once("init", () => {
   });
   effectRuntime.register();
   wireEffectConfirm({ env: globalThis, effects: effectRuntime });
+  // Board 55 B: roll cards in the chat; the GM drags a total onto a creature (damage, or hold for heal).
+  installRollCards({ env: globalThis, enabled: () => runtime.registry.get("rollCards") !== false, drag: createRollDrag({ env: globalThis }) });
   Hooks.on("deleteActiveEffect", (ae, options, userId) => { effectRuntime.onNativeDelete(ae, options, userId); });
   const itemUse = createItemUse({
     gateway: runtime.gateway,

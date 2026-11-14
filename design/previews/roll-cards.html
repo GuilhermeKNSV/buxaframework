@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;display:flex;gap:30px;align-items:flex-start}
+.dice-roll.bxf-rolled .dice-formula,.dice-roll.bxf-rolled .dice-total{display:none}</style></head><body class="vtt game system-dnd5e theme-dark"><div style="display:flex;flex-direction:column"><section id="chat" class="sidebar-tab chat" style="width:300px"><ol class="chat-log plain"><li class="chat-message message flexcol"><header class="message-header flexrow"><img class="avatar" src="file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp" width="36" height="36"><h4 class="message-sender">Aria Vel</h4><span class="message-metadata"><time>now</time></span></header>
+<div class="message-content"><div class="dice-roll bxf-rolled" data-action="expandRoll"><div class="dice-flavor">Strength</div><div class="dice-result"><div class="bxf bxf-roll is-check">
+    <div class="bxf-roll__math"><span class="bxf-roll__die is-d20"><span>13</span></span><span class="bxf-roll__mod">+1</span><span class="bxf-roll__eq">=</span><span class="bxf-roll__total" data-bxf-total="14">14</span></div>
+    
+  </div><div class="dice-formula">1d20 + 1</div><div class="dice-tooltip"></div><h4 class="dice-total">14</h4></div></div></div></li><li class="chat-message message flexcol"><header class="message-header flexrow"><img class="avatar" src="file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp" width="36" height="36"><h4 class="message-sender">Aria Vel</h4><span class="message-metadata"><time>now</time></span></header>
+<div class="message-content"><div class="dice-roll bxf-rolled" data-action="expandRoll"><div class="dice-flavor">Dexterity · advantage</div><div class="dice-result"><div class="bxf bxf-roll is-check is-nat20">
+    <div class="bxf-roll__math"><span class="bxf-roll__die is-d20"><span>20</span></span><span class="bxf-roll__die is-d20 is-drop"><span>7</span></span><span class="bxf-roll__mod">+4</span><span class="bxf-roll__eq">=</span><span class="bxf-roll__total" data-bxf-total="24">24</span></div>
+    <div class="bxf-roll__tag">Advantage · Natural 20</div>
+  </div><div class="dice-formula">2d20kh + 4</div><div class="dice-tooltip"></div><h4 class="dice-total">24</h4></div></div></div></li><li class="chat-message message flexcol"><header class="message-header flexrow"><img class="avatar" src="file:///D:/Foundrydata/Data/systems/dnd5e/tokens/giant/Ettin.webp" width="36" height="36"><h4 class="message-sender">Ogre Warlord</h4><span class="message-metadata"><time>now</time></span></header>
+<div class="message-content"><div class="dice-roll bxf-rolled" data-action="expandRoll"><div class="dice-flavor">Greataxe</div><div class="dice-result"><div class="bxf bxf-roll is-damage">
+    <div class="bxf-roll__math"><span class="bxf-roll__die is-d12"><span>8</span></span><span class="bxf-roll__die is-d12"><span>4</span></span><span class="bxf-roll__mod">+5</span><span class="bxf-roll__eq">=</span><span class="bxf-roll__total" data-bxf-total="17">17</span></div>
+    <div class="bxf-roll__tag">Slashing</div>
+  </div><div class="dice-formula">2d12 + 5</div><div class="dice-tooltip"></div><h4 class="dice-total">17</h4></div></div></div></li></ol></section></div><section class="bxf bxf-cp" style="width:300px;margin-top:220px;background:#0b0f1a"><ol class="bxf-cp__rows"><li data-cid="C1" style="display:flex;align-items:center;gap:8px;height:52px;padding:0 10px;color:#fff;font:600 13px Barlow;list-style:none">Goblin · 7/7</li></ol></section><script type="module">
+import { createRollDrag } from "file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/src/ui/chat/roll-drag.mjs";
+window.applied = [];
+const actor = { system: { attributes: { hp: { value: 7, max: 7 } } }, applyDamage: async (n) => window.applied.push(n) };
+const env = Object.assign(window, { game: { user: { isGM: true }, i18n: { localize: (k) => k, format: (k, d) => k + ":" + JSON.stringify(d) },
+  combat: { combatants: { get: (id) => (id === "C1" ? { id, actor, name: "Goblin" } : null) } } } });
+const drag = createRollDrag({ env });
+document.addEventListener("pointerdown", (e) => { const t = e.target.closest("[data-bxf-total]"); if (t) drag.start(e, Number(t.dataset.bxfTotal), t); });
+</script></body></html>

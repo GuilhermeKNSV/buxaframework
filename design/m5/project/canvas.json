@@ -380,6 +380,13 @@
       "w": 1300,
       "h": 1300,
       "title": "54 \u00b7 Hotbar, next level"
+    },
+    "RollCards.dc.html": {
+      "x": 0,
+      "y": 31700,
+      "w": 1400,
+      "h": 1100,
+      "title": "55 \u00b7 Roll cards, drag to damage/heal"
     }
   },
   "order": [
@@ -435,7 +442,8 @@
     "BossShowcase.dc.html",
     "EncounterPlans.dc.html",
     "TokenNumbers.dc.html",
-    "HotbarNext.dc.html"
+    "HotbarNext.dc.html",
+    "RollCards.dc.html"
   ],
   "notes": {
     "title": {

@@ -302,6 +302,10 @@
       "TokenNumbers": {
         "Name": "Buxa numbers over tokens",
         "Hint": "Damage, healing, temp HP and effects show as small chips over the token. Off: dnd5e's floating numbers and Foundry's effect names."
+      },
+      "RollCards": {
+        "Name": "Buxa roll cards",
+        "Hint": "Rolls in the chat show each die, the bonuses and the total in a box; the GM can drag a total onto a creature to deal it as damage, or hold a moment and drop it in the green slot to heal. Off: Foundry's roll cards."
       }
     },
     "SafeMode": {
@@ -723,11 +727,14 @@
       "Image": "Picture"
     },
     "Roll": {
-      "Roll": "Roll",
-      "Advantage": "+ Advantage",
-      "Disadvantage": "− Disadvantage",
-      "KeepBest": "keep best",
-      "KeepWorst": "keep worst"
+      "advantage": "Advantage",
+      "disadvantage": "Disadvantage",
+      "nat20": "Natural 20",
+      "nat1": "Natural 1",
+      "Heal": "heal",
+      "HealWho": "+{n} heal · {name}",
+      "DamageWho": "−{n} damage · {name}",
+      "Failed": "That could not be applied."
     },
     "Common": {
       "Cancel": "Cancel",
