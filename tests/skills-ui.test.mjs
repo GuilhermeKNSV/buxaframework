@@ -108,3 +108,15 @@ describe("new skills", () => {
     expect(newItemData({ name: "Sword", kind: "weapon" }).data.type).not.toBe("feat");
   });
 });
+
+import { equipSlotsText } from "../src/ui/sheets/item-sheet-extras.mjs";
+describe("item card: slot, lock and key", () => {
+  it("shows where it is worn (not for skills) and who/what opens a bag", () => {
+    expect(equipSlotsText({ kind: "item", equip: { enabled: true, any: false, types: ["ring", "neck"] } }, null, L)).toBe("BUXA.EqD.Type.ring, BUXA.EqD.Type.neck");
+    expect(equipSlotsText({ kind: "item", equip: { enabled: false } }, null, L)).toBe("");
+    expect(equipSlotsText({ kind: "magic", equip: { enabled: true, any: true } }, null, L)).toBe("");
+    const rows = grantRows({ storage: { compartments: [{ label: "Chest", cols: 2, rows: 2, mask: [1, 2, 3, 4] }], opening: { who: "gm", key: { uuid: "Item.k", name: "Rusty Key", match: "item" }, then: "break", once: true } } }, { localize: L, format: F });
+    expect(rows.map((r) => r.value)).toEqual(["4", "BUXA.Grant.Who.gm", "Rusty Key"]);
+    expect(rows[2].note).toBe("BUXA.Grant.Then.break · BUXA.Grant.Once");
+  });
+});

@@ -17,7 +17,7 @@ describe("item tooltip (items R98)", () => {
   it("name ×N, rarity · type, unmet level, total weight", () => {
     const t = buildTooltipContext(sheetFor({ ...defaultItemRules(), typeLabel: "Gauntlet", requirement: { level: 8 } }), { quantity: 2, weight: 1.5, rarityLabel: "Common", localize: L, format: F });
     expect(t.name).toBe("Gauntlet ×2");
-    expect(t.kind).toBe("Common · Gauntlet");
+    expect(t.kind).toBe("Common Gauntlet");
     expect(t.level.unmet).toBe(true);
     expect(t.weightText).toBe("3 lb");
   });

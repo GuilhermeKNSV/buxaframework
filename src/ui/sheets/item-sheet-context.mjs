@@ -64,6 +64,7 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
   }
 
   const metaParts = typeText ? [typeText] : [];
+  if (rules.stack?.max > 1) metaParts.push(format("BUXA.Item.StacksTo", { n: rules.stack.max }));
   if (display.weight && !["magic", "passive", "branch"].includes(rules.kind) && Number.isFinite(item.weight) && item.weight > 0) {
     metaParts.push(format(display.weightUnit === "kg" ? "BUXA.Item.WeightKg" : "BUXA.Item.Weight", { weight: item.weight }));
   }
@@ -83,7 +84,7 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
   if (rc.material?.origin) methods.push(`${materialName(rc.material.origin) ?? localize("BUXA.Item.MethodMaterial")}: ${amount(rc.material.restore)}`);
   const exhaust = rules.uses ? localize(`BUXA.Item.WhenEmpty.${rules.uses.onExhaust}`) : "";
   // Owner pick board 19: a bar, "N of M charges" and one plain sentence (any number of charges).
-  const chargesView = chargesBlock(charges, rc, { localize, format, costText, materialName, onExhaust: rules.uses?.onExhaust });
+  const chargesView = chargesBlock(charges, rc, { localize, format, costText, materialName, onExhaust: rules.uses?.onExhaust, transformName: rules.uses?.transformTo ? materialName(rules.uses.transformTo) : null });
   if (chargesView) Object.assign(chargesView, { exhaust, methods: methods.map((m) => ({ text: m })) });
   // Effects attached to the item (board 19), as this viewer may see them.
   const effects = effectRows(rules.attached ?? [], effectInfo, { isGM, localize, format, resource: resourceLabel, attribute: attributeLabel, field: (f) => localize(`BUXA.Fx.Field.${f}`) });
@@ -98,7 +99,7 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
 
   return {
     view,
-    grants: grantRows(rules, { localize, format }),
+    grants: grantRows(rules, { localize, format, native: item.native ?? null }),
     skill: skillBlocks(rules, skillInfo, { localize, format }),
     charges: chargesView,
     effects,
@@ -122,7 +123,11 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
     mainRange: view.main?.range ? `[${view.main.range}]` : "",
     mainIconSvg: lineIconSvg(view.main?.icon),
     mainStyle: view.main?.color ? `--lc: ${view.main.color}` : "",
-    extraDice: view.extraDice.map((d) => ({ ...d, iconSvg: lineIconSvg(d.icon), range: d.range ? `[${d.range}]` : "", style: d.color ? `--lc: ${d.color}` : "" })),
+    extraDice: view.extraDice.map((d) => ({ ...d, iconSvg: lineIconSvg(d.icon), range: d.range ? `[${d.range}]` : "", style: d.color ? `--lc: ${d.color}` : "",
+      rollTag: d.rollMode === "advantage" ? localize("BUXA.Item.TagAdvantage") : d.rollMode === "disadvantage" ? localize("BUXA.Item.TagDisadvantage") : "",
+      tagText: d.tag ? localize(tagKeys[d.tag]) : "" })),
+    mainTag: view.main?.tag ?? "",
+    mainTagText: view.main?.tag ? localize(tagKeys[view.main.tag]) : "",
     meta: metaParts.join(" · "),
     requirementText,
     warning,

@@ -454,7 +454,8 @@
         "Empty": {
           "disable": "When empty it stays, but can't be used.",
           "destroy": "When empty one is used up.",
-          "transform": "When empty it changes form."
+          "transform": "When empty it changes form.",
+          "transformTo": "When empty it turns into {name}."
         }
       },
       "Fx": {
@@ -465,7 +466,8 @@
           "end": "at the end of its turns",
           "remove": "when it ends"
         }
-      }
+      },
+      "StacksTo": "Stacks to {n}"
     },
     "Config": {
       "Title": "Configure · {name}",
@@ -598,7 +600,7 @@
       "ConditionText": "Custom text",
       "NoLines": "Add bonuses or unique effects in Function first.",
       "GmTags": "Show visibility tags to the GM on the sheet",
-      "SecrecyPending": "Hidden and GM-only lines are hidden on the sheet, but players with technical skills could still read them until the secrecy test passes.",
+      "SecrecyPending": "Players never see Hidden or GM-only lines on the sheet. The item data still reaches their browser, so a player who digs into it could read them.",
       "Status": {
         "clean": "All changes saved",
         "dirty": "Unsaved changes",
@@ -2875,7 +2877,25 @@
       "Unlock": "Hidden slot unlocked",
       "Unlocks": "Hidden slots unlocked",
       "WhileEquipped": "while equipped",
-      "WhileCarried": "while carried"
+      "WhileCarried": "while carried",
+      "Slot": "equipment slot",
+      "CanOpen": "can open it",
+      "Opens": "opens it",
+      "Once": "first time only",
+      "Who": {
+        "owner": "Its owner",
+        "players": "Chosen players",
+        "gm": "GM only",
+        "reach": "Anyone nearby"
+      },
+      "Then": {
+        "stays": "the key stays",
+        "charge": "uses a charge of the key",
+        "break": "the key breaks",
+        "turn": "the key changes",
+        "consume": "the key is used up",
+        "turnTo": "the key turns into {name}"
+      }
     }
   }
 }

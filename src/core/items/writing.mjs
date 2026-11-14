@@ -144,7 +144,7 @@ export function decorationsAt(rules, place) {
     kind: d.kind,
     text: d.kind === "symbols" ? Array.from({ length: d.count }, () => d.glyph).join(" ") : d.kind === "text" ? d.text : "",
     color: colorCss(d.color ?? "neutral")
-  }));
+  })).filter((d) => d.kind === "divider" || d.text);
 }
 
 /** The type label for the subtitle: empty when switched off; never the system's item type (R91). */

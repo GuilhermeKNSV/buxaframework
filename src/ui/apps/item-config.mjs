@@ -329,6 +329,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         item: {
           img: this.draftImg ?? item.img,
           typeName: game.i18n.localize(CONFIG.Item.typeLabels?.[item.type] ?? item.type),
+          native: this.#native(),
           weight: typeof weight === "number" ? weight : null,
           usageFlag: item._source.flags?.[MODULE_ID]?.usage,
           actor: actor ? { abilities: Object.fromEntries(Object.entries(actor.system.abilities ?? {}).map(([k, a]) => [k, { value: a.value, mod: a.mod }])), level: actor.system.details?.level ?? null } : null

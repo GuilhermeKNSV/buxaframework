@@ -35,9 +35,10 @@ export function buildItemView({ rules, isGM, stats = null, actorLevel = null, ta
   const mainEntry = display.mainDice === "none" ? null
     : display.mainDice === "first" ? rules.dice[0] ?? null
     : rules.dice.find((d) => d.id === display.mainDice) ?? null;
-  const dl = (d) => diceLine(d, stats, showRanges, isGM, targetLabel);
-  const main = mainEntry && lineLook(mainEntry.style, "revealed", isGM).show ? dl(mainEntry) : null;
-  const extraDice = rules.dice.filter((d) => d !== mainEntry && lineLook(d.style, "revealed", isGM).show).map(dl);
+  const dl = (d) => diceLine(d, stats, showRanges, isGM, targetLabel, display.gmTags);
+  const seen = (d) => lineLook(d.style, "revealed", isGM).show && (isGM || !["hidden", "gmOnly"].includes(d.discovery ?? "revealed"));
+  const main = mainEntry && seen(mainEntry) ? dl(mainEntry) : null;
+  const extraDice = rules.dice.filter((d) => d !== mainEntry && seen(d)).map(dl);
 
   const level = rules.requirement?.level ?? null;
   const requirement = level === null ? null : {
@@ -73,19 +74,22 @@ export function buildItemView({ rules, isGM, stats = null, actorLevel = null, ta
 }
 
 /** Range shows when the entry says "show", or says "default" (or nothing) and the world setting is on. */
-function diceLine(entry, stats, showRanges, isGM, targetLabel) {
+function diceLine(entry, stats, showRanges, isGM, targetLabel, gmTags = true) {
+  const discovery = entry.discovery ?? "revealed";
+  const masked = !isGM && discovery === "locked";
   const modifierName = entry.modifier?.kind === "attribute" ? targetLabel({ kind: "attribute", key: entry.modifier.key, field: "mod" }) : entry.modifier?.key ?? null;
   const r = resolveDice(entry, stats, { modifierName });
   const wanted = entry.range === "show" || ((entry.range ?? "default") === "default" && showRanges);
   const look = lineLook(entry.style, "revealed", isGM);
   return {
-    formula: r.formula,
+    formula: masked ? "?" : r.formula,
     label: look.label ?? entry.label,
+    tag: discovery === "revealed" ? null : isGM ? (gmTags ? discovery : null) : "locked",
     icon: look.icon,
     color: look.color,
     name: entry.name,
     rollMode: entry.rollMode,
-    range: wanted && r.known ? `${r.min}–${r.max}` : null
+    range: wanted && r.known && !masked ? `${r.min}–${r.max}` : null
   };
 }
 

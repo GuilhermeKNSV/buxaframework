@@ -109,6 +109,15 @@ describe("item view (what each viewer sees)", () => {
     expect(JSON.stringify(view)).not.toContain("−1");
   });
 
+  it("dice follow their Discovery too: hidden/GM-only never reach players, locked shows ? (owner audit 2026-11-14)", () => {
+    const r = { ...rules, dice: [dice({ id: "m" }), dice({ id: "l", discovery: "locked" }), dice({ id: "h", discovery: "hidden" }), dice({ id: "g", discovery: "gmOnly" })] };
+    const player = buildItemView({ rules: r, isGM: false, stats, actorLevel: 9 });
+    expect(player.extraDice).toHaveLength(1);
+    expect(player.extraDice[0]).toMatchObject({ formula: "?", range: null, tag: "locked" });
+    const gm = buildItemView({ rules: r, isGM: true, stats, actorLevel: 9 });
+    expect(gm.extraDice.map((d) => d.tag)).toEqual(["locked", "hidden", "gmOnly"]);
+  });
+
   it("the GM sees everything, tagged", () => {
     const view = buildItemView({ rules, isGM: true, stats, actorLevel: 9 });
     expect(view.lines.map((l) => l.tag)).toEqual([null, "locked", "hidden", "gmOnly", null]);

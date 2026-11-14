@@ -1,4 +1,6 @@
 import { rarityColorVar } from "../../core/rarity.mjs";
+import { nativeEquipTypes } from "../../core/equipment/item-rules.mjs";
+import { openingOf } from "../../core/storage/opening.mjs";
 import { effectDoes } from "../../core/effects/template.mjs";
 import { seenAs } from "../../core/effects/display.mjs";
 
@@ -33,7 +35,7 @@ export function chargesBlock(charges, rc = {}, o) {
     segments: segmented ? Array.from({ length: max }, (_, i) => ({ on: i < charges.remaining })) : [],
     fill: Math.round((Math.max(0, Math.min(charges.remaining, max)) / max) * 100),
     recharge: list ? F("BUXA.Item.Ch.Recharges", { ways: list }) : "",
-    empty: o.onExhaust ? L(`BUXA.Item.Ch.Empty.${o.onExhaust}`) : ""
+    empty: o.onExhaust === "transform" && o.transformName ? F("BUXA.Item.Ch.Empty.transformTo", { name: o.transformName }) : o.onExhaust ? L(`BUXA.Item.Ch.Empty.${o.onExhaust}`) : ""
   };
 }
 
@@ -76,21 +78,48 @@ const GRANT_ICONS = {
   cells: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   unlock: "M7 11V7a5 5 0 0 1 9.9-1M5 11h14v10H5zM12 15v2",
   skill: "M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z",
-  passive: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 3"
+  passive: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 3",
+  worn: "M7 4l5 3 5-3 3 4-3 3v9H7v-9L4 8z",
+  lock: "M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5zM12 15v2",
+  key: "M14 10a4 4 0 1 0-1.2 2.8L20 20M17 17l2-2M15 19l1.5-1.5"
 };
 const grantSvg = (id) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${GRANT_ICONS[id]}"/></svg>`;
+
+/** "Hands", "Ring, Neck", "Any slot", or "" (not worn / a skill). Same rules as Configure → Equipment. */
+export function equipSlotsText(rules, native, L) {
+  if (["magic", "passive", "branch", "effect"].includes(rules?.kind)) return "";
+  const typeName = (t) => L(`BUXA.EqD.Type.${t}`);
+  const e = rules?.equip;
+  if (e && !e.enabled) return "";
+  if (e?.enabled) return e.any ? L("BUXA.EqC.AnySlot") : (e.types ?? []).map(typeName).join(", ");
+  const byType = native ? nativeEquipTypes(native.type, native.subtype) : null;
+  return byType === "any" ? L("BUXA.EqC.AnySlot") : Array.isArray(byType) ? byType.map(typeName).join(", ") : "";
+}
 
 /**
  * What an item gives, as styled lines (owner 2026-11-14: nothing on the card is bare text): icon, a highlighted
  * number, a label and a faint "while equipped / carried". Compartments, inventory cells, hidden slots, skill slots.
  */
-export function grantRows(rules, { localize: L, format: F }) {
+export function grantRows(rules, { localize: L, format: F, native = null }) {
   const comps = Array.isArray(rules?.storage?.compartments) ? rules.storage.compartments : [];
-  const rows = comps.map((c, i) => ({
+  const rows = [];
+  // Where it is worn (owner 2026-11-14: the player should see the slot), skills excepted.
+  const slots = equipSlotsText(rules, native, L);
+  if (slots) rows.push({ icon: grantSvg("worn"), value: slots, text: "", note: L("BUXA.Grant.Slot") });
+  rows.push(...comps.map((c, i) => ({
     icon: grantSvg("bag"), value: `${c.mask?.length ?? 0}`,
     text: c.label || (comps.length > 1 ? F("BUXA.Store.TipNth", { n: i + 1 }) : L("BUXA.Store.TipBag")),
     note: F("BUXA.Grant.Box", { w: c.cols, h: c.rows })
-  }));
+  })));
+  // Who can open it, and the key it needs.
+  if (comps.length && rules.storage?.opening) {
+    const o = openingOf(rules.storage);
+    if (o.who !== "reach") rows.push({ icon: grantSvg("lock"), value: L(`BUXA.Grant.Who.${o.who}`), text: "", note: L("BUXA.Grant.CanOpen") });
+    if (o.key?.name) {
+      const then = o.then === "turn" && o.turnInto?.name ? F("BUXA.Grant.Then.turnTo", { name: o.turnInto.name }) : L(`BUXA.Grant.Then.${o.then}`);
+      rows.push({ icon: grantSvg("key"), value: o.key.name, text: L("BUXA.Grant.Opens"), note: [then, o.once ? L("BUXA.Grant.Once") : ""].filter(Boolean).join(" · ") });
+    }
+  }
   const cells = rules?.grants?.cells ?? 0;
   if (cells > 0) rows.push({ icon: grantSvg("cells"), value: `+${cells}`, text: L("BUXA.Grant.Cells"), note: L("BUXA.Grant.WhileEquipped") });
   const unlocks = rules?.grants?.unlocks?.length ?? 0;

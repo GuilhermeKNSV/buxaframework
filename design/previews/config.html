@@ -548,7 +548,7 @@
         </div>
       </div>
             <div class="bxf-card2"><div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Show visibility tags to the GM on the sheet</div><div class="bxf-config__desc">HIDDEN / LOCKED / GM ONLY tags on your view of the sheet</div></div><label class="bxf-switch"><input type="checkbox" data-path="display.gmTags" data-type="bool"  aria-label="Show visibility tags to the GM on the sheet"><span></span></label></div></div>
-      <p class="bxf-config__warn">Hidden and GM-only lines are hidden on the sheet, but players with technical skills could still read them until the secrecy test passes.</p>
+      <p class="bxf-config__warn">Players never see Hidden or GM-only lines on the sheet. The item data still reaches their browser, so a player who digs into it could read them.</p>
     </section>
 
 
@@ -820,25 +820,30 @@
       <i></i>
       <span><b>+1</b> Dexterity Modifier</span>
       
+      
     </div>
     <div class="bxf-line bxf-line--stat is-styled" style="--lc: var(--c)">
       <svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
       <span><b>+10%</b> Mind of the Storm <em>while carried</em></span>
+      <span class="bxf-tag">PASSIVE</span>
       
     </div>
     <div class="bxf-line bxf-line--lock" style="">
       <i></i>
       <span><b>+2</b> Constitution</span>
+      
       <span class="bxf-tag bxf-tag--locked">Locked</span>
     </div>
     <div class="bxf-line bxf-line--hidden" style="">
       <i></i>
       <span>Unknown property</span>
       
+      
     </div>
     <div class="bxf-line bxf-line--star" style="">
       <span class="bxf-star">★</span>
       <span>Strikes against wet targets arc to one more enemy within 10 ft.</span>
+      
       
     </div>
 

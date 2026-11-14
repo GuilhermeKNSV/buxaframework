@@ -50,6 +50,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
         name: item.name,
         img: item.img,
         typeName: game.i18n.localize(CONFIG.Item.typeLabels?.[item.type] ?? item.type),
+        native: { type: item.type, subtype: item._source?.system?.type?.value },
         weight: typeof weight === "number" ? weight : null,
         flagRules: item._source.flags?.[MODULE_ID]?.item,
         usageFlag: item._source.flags?.[MODULE_ID]?.usage,

@@ -8,12 +8,13 @@
 export function buildTooltipContext(sheet, { quantity = 1, weight = null, rarityLabel = "", localize: L, format: F }) {
   const level = sheet.requirementText
     ? { text: sheet.requirementText, unmet: !sheet.view?.requirement?.met } : null;
-  const total = Number.isFinite(weight) && weight > 0 ? Math.round(weight * quantity * 100) / 100 : null;
+  const isSkill = ["magic", "passive", "branch"].includes(sheet.view?.kind);
+  const total = !isSkill && Number.isFinite(weight) && weight > 0 ? Math.round(weight * quantity * 100) / 100 : null;
   const weightText = total !== null && sheet.view?.display?.weight !== false
     ? F(sheet.view?.display?.weightUnit === "kg" ? "BUXA.Item.WeightKg" : "BUXA.Item.Weight", { weight: total }) : "";
   const dice = [
-    ...(sheet.view?.main ? [{ formula: sheet.view.main.formula, label: sheet.view.main.label, range: sheet.mainRange ?? "" }] : []),
-    ...(sheet.extraDice ?? []).map((d) => ({ formula: d.formula, label: d.label, range: d.range ?? "" }))
+    ...(sheet.view?.main ? [{ formula: sheet.view.main.formula, label: sheet.view.main.label, range: sheet.mainRange ?? "", style: sheet.mainStyle ?? "", tag: sheet.rollTag || sheet.mainTagText || "" }] : []),
+    ...(sheet.extraDice ?? []).map((d) => ({ formula: d.formula, label: d.label, range: d.range ?? "", style: d.style ?? "", tag: d.rollTag || d.tagText || "" }))
   ];
   const lines = (sheet.lines ?? []).map((l) => ({ ...l, passiveTag: l.passive ? L("BUXA.Sheet.Passive") : "" }));
   const decorations = Object.values(sheet.decorations ?? {}).flat().filter((d) => d.text);
@@ -21,10 +22,13 @@ export function buildTooltipContext(sheet, { quantity = 1, weight = null, rarity
   const charges = sheet.charges ?? null;
   const whenUsed = sheet.whenUsed ?? [];
   const storage = sheet.grants ?? [];
-  const empty = !dice.length && !lines.length && !charges && !whenUsed.length && !description.length && !decorations.length && !storage.length;
+  const effects = sheet.effects ?? [];
+  const teaches = sheet.skill?.teaches ?? null;
+  const empty = !dice.length && !lines.length && !charges && !whenUsed.length && !description.length && !decorations.length && !storage.length && !effects.length && !teaches;
   return {
     name: quantity > 1 ? `${sheet.name} ×${quantity}` : sheet.name,
-    kind: [rarityLabel, sheet.view?.typeLabel].filter(Boolean).join(" · "),
+    // Same subtitle as the card (respects "Rarity in subtitle").
+    kind: sheet.kindText ?? [rarityLabel, sheet.view?.typeLabel].filter(Boolean).join(" · "),
     kindBadge: sheet.kindBadge ?? "",
     color: sheet.rarityColor,
     nameColor: sheet.nameColor,
@@ -33,6 +37,9 @@ export function buildTooltipContext(sheet, { quantity = 1, weight = null, rarity
     meta: Boolean(level || weightText),
     charges,
     storage,
+    effects,
+    teaches,
+    teachesLabel: L("BUXA.SkillCard.Teaches"),
     whenUsed,
     dice,
     lines,
