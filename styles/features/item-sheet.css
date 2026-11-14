@@ -24,7 +24,8 @@
   .bxf .bxf-card--tint-strong { background: linear-gradient(180deg, color-mix(in srgb, var(--c) calc(42% * var(--bxf-look-k, 1)), var(--lk-surface)) 0%, color-mix(in srgb, var(--c) calc(20% * var(--bxf-look-k, 1)), var(--lk-surface)) 35%, color-mix(in srgb, var(--c) calc(6% * var(--bxf-look-k, 1)), var(--lk-surface)) 65%, var(--bxf-surface-0) 100%); }
   /* effects stay behind content: a faint shadow keeps every line readable over any tier's effect */
   .bxf .bxf-card__body { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
-  .bxf .bxf-card__body { position: relative; z-index: 2; padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .bxf .bxf-card__body { position: relative; z-index: 2; min-width: 0; padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 10px; overflow-wrap: anywhere; }
+  .bxf .bxf-card__body * { min-width: 0; }
   .bxf .bxf-card__head { position: relative; min-height: 104px; padding-right: 118px; }
   .bxf .bxf-card__name {
     margin: 0; border: none;
@@ -221,4 +222,6 @@
   .bxf-look-still .bxf .bxf-card .bxf-fx, .bxf-look-still .bxf .bxf-card .bxf-fx::before, .bxf-look-still .bxf .bxf-card .bxf-fx::after { animation: none; }
   /* Items R84: a monochrome icon on a flat dark square — the square disappears on dark Buxa surfaces. */
   .bxf img.bxf-plain-icon { mix-blend-mode: screen; }
+  /* Long words with no spaces wrap instead of running off the card (owner 2026-11-14). */
+  .bxf .bxf-card__name, .bxf .bxf-card__foot > span, .bxf .bxf-whenused span, .bxf .bxf-card__note, .bxf .bxf-card__warn { min-width: 0; overflow-wrap: anywhere; }
 }

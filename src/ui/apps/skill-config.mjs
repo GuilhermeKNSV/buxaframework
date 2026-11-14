@@ -16,7 +16,7 @@ export function buildSkillConfigView({ draft, info, localize: L, format: F }) {
     const i = info(uuid);
     return {
       uuid, name: i?.name ?? L("BUXA.SkillCfg.Unknown"), img: i?.img ?? "icons/svg/hazard.svg", color: rarityColorVar(i?.rarity ?? "common"),
-      sub: i ? [L(`BUXA.Disc.ItemKind.${i.kind ?? "magic"}`), i.kind === "branch" ? F("BUXA.SkillCfg.MovesN", { n: i.moves?.length ?? 0 }) : ""].filter(Boolean).join(" · ") : L("BUXA.SkillCfg.Gone"),
+      sub: i?.index ? L("BUXA.SkillCfg.FromPack") : i ? [L(`BUXA.Disc.ItemKind.${i.kind ?? "magic"}`), i.kind === "branch" ? F("BUXA.SkillCfg.MovesN", { n: i.moves?.length ?? 0 }) : ""].filter(Boolean).join(" · ") : L("BUXA.SkillCfg.Gone"),
       bad: !i || !isSkillKind(i.kind)
     };
   };

@@ -30,10 +30,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>{{localize "BUXA.Config.Group.charges"}}
         {{#if chargesError}}<span class="bxf-badge bxf-badge--err">!</span>{{else}}{{#if charges.limited}}<span class="bxf-badge">{{charges.max}}</span>{{/if}}{{/if}}
       </button>
-      <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="shape">
+      {{#unless isSkill}}<button type="button" class="bxf-config__group" role="tab" data-bxf-tab="shape">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM10 4h6v6h-6zM4 10h6v6H4zM4 16h6v4H4z"/></svg>{{localize "BUXA.Config.Group.shape"}}
         {{#if shapeError}}<span class="bxf-badge bxf-badge--err">!</span>{{else}}{{#if shape.stack.on}}<span class="bxf-badge">×{{shape.stack.max}}</span>{{/if}}{{/if}}
-      </button>
+      </button>{{/unless}}
       {{#if eqc}}<button type="button" class="bxf-config__group" role="tab" data-bxf-tab="equipment">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l5 3 5-3 3 4-3 3v9H7v-9L4 8z"/></svg>{{localize "BUXA.EqC.Group"}}
         {{#if eqc.adjusted}}<span class="bxf-badge">{{eqc.adjusted}}</span>{{/if}}

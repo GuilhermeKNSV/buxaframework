@@ -1,4 +1,5 @@
 import { readItemRules } from "../core/items/rules.mjs";
+import { readLoadout } from "../core/skills/skills.mjs";
 import { descriptionOf } from "../core/items/writing.mjs";
 import { effectOf } from "../core/effects/template.mjs";
 import { attachedOf, resolveTargets } from "../core/effects/attach.mjs";
@@ -244,13 +245,26 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     return run;
   }
 
+  /** Skills in the Skills panel count as equipped (board 57 A): equipped, passive, and the moves of an equipped branch. */
+  function equippedSkillIds(actor, mod) {
+    const lo = readLoadout(actor?._source?.flags?.[mod]?.skills);
+    const ids = new Set([...lo.equipped, ...lo.passive]);
+    for (const item of actor?.items ?? []) {
+      const b = item._source?.flags?.[mod]?.skill?.branchOf;
+      if (b && lo.equipped.includes(b)) ids.add(item.id);
+    }
+    return ids;
+  }
+
   /** Effects that are on while an item is worn follow the actor's worn items (owner answer 2026-11-09). */
   function syncEquipped(actor) {
     if (actor?.isOwner !== true) return Promise.resolve({ ok: true, added: 0, removed: 0 });
     return queued(actor.uuid, async () => {
       const worn = [];
+      const slotted = equippedSkillIds(actor, moduleId);
       for (const item of actor.items ?? []) {
-        if (item._source?.system?.equipped !== true || !((item._source?.system?.quantity ?? 1) > 0)) continue;
+        const on = slotted.has(item.id) || (item._source?.system?.equipped === true && (item._source?.system?.quantity ?? 1) > 0);
+        if (!on) continue;
         for (const attachment of attachedOf(readItemRules(item._source?.flags?.[moduleId]?.item), "equipped")) {
           worn.push({ itemId: item.id, itemUuid: item.uuid, itemName: item.name, attachment });
         }

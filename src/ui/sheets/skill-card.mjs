@@ -2,7 +2,7 @@ import { rarityColorVar } from "../../core/rarity.mjs";
 
 /**
  * The item card's skill blocks (board 57 A): "Teaches" on an item that teaches a skill (with a branch's moves as
- * icons), "Moves" on a branch, and the extra slots an item gives. Pure.
+ * icons) and "Moves" on a branch. Pure.
  * skillInfo(uuid) → { name, img, kind, rarity, moves: [uuid] } | null
  */
 export function skillBlocks(rules, skillInfo, { localize: L, format: F }) {
@@ -23,7 +23,5 @@ export function skillBlocks(rules, skillInfo, { localize: L, format: F }) {
     }
   }
   const moves = rules.kind === "branch" ? (rules.moves ?? []).map(icon).filter(Boolean) : [];
-  const s = rules.skillSlots ?? {};
-  const slots = [s.skill ? `+${s.skill} ${L("BUXA.SkillCfg.SkillSlots")}` : "", s.passive ? `+${s.passive} ${L("BUXA.SkillCfg.PassiveSlots")}` : ""].filter(Boolean).join(" · ");
-  return { teaches, branchMoves: moves, slotsText: slots };
+  return { teaches, branchMoves: moves };
 }

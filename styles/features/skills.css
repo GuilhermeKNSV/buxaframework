@@ -88,4 +88,13 @@
     .bxf .bxf-sk__clip, .bxf .bxf-sk, .bxf .bxf-sk__strip, .bxf .bxf-sk__slot.is-move { transition: none; }
     .bxf .bxf-sk__row, .bxf .bxf-sk__slot.is-pop, .bxf .bxf-skwrap.is-dragging .bxf-sk__slot.is-free { animation: none; }
   }
+
+  /* Item card: what an item gives (bags, cells, hidden slots, skill slots) */
+  .bxf .bxf-grants { display: flex; flex-direction: column; gap: 4px; }
+  .bxf .bxf-grant { display: grid; grid-template-columns: 22px auto minmax(0, 1fr); gap: 8px; align-items: center; font: 400 14px/20px var(--bxf-font-sans); color: var(--bxf-text-body); }
+  .bxf .bxf-grant__icon { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 1px solid color-mix(in srgb, var(--c) 55%, var(--bxf-line)); background: color-mix(in srgb, var(--c) 14%, transparent); }
+  .bxf .bxf-grant__icon svg { width: 14px; height: 14px; fill: none; stroke: var(--c); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+  .bxf .bxf-grant > b { color: var(--bxf-text-strong); font: 700 15px var(--bxf-font-display); }
+  .bxf .bxf-grant__text em { color: var(--bxf-ink-faint); font-size: 12.5px; font-style: normal; }
+  .bxf .bxf-teach__tag { align-self: flex-start; }
 }

@@ -32,6 +32,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   function skillInfo(uuid) {
     const doc = env.foundry.utils.fromUuidSync?.(uuid);
     if (!doc) return null;
+    if (doc.pack && !doc.flags && !doc._source?.flags) return { name: doc.name, img: doc.img, kind: "magic", rarity: "common", moves: [] };
     const rules = doc._source?.flags?.[MODULE_ID]?.item ?? doc.flags?.[MODULE_ID]?.item;
     return { name: doc.name, img: doc.img, kind: rules?.kind ?? null, rarity: rules?.rarity ?? "common", moves: Array.isArray(rules?.moves) ? rules.moves : [] };
   }

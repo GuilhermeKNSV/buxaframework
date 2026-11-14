@@ -50,7 +50,6 @@ describe("Configure → Skills and the item card", () => {
     expect(b.teaches.name).toBe("Flame");
     expect(b.teaches.moves.map((m) => m.name)).toEqual(["Ball"]);
     expect(b.teaches.usedUp).toBe("BUXA.SkillCard.UsedUp");
-    expect(b.slotsText).toBe("+1 BUXA.SkillCfg.SkillSlots");
     expect(skillBlocks({ kind: "item" }, info, { localize: L, format: F }).teaches).toBeNull();
   });
 });
@@ -67,5 +66,15 @@ describe("skills service: a skill dropped on a sheet", () => {
     expect(actor.items).toHaveLength(2);
     expect((await svc.teach(actor, "Item.fm")).reason).toBe("known");
     expect((await svc.teach(actor, "Item.sw")).reason).toBe("no-skill");
+  });
+});
+
+import { grantRows } from "../src/ui/sheets/item-sheet-extras.mjs";
+describe("item card: what an item gives", () => {
+  it("one styled row each: compartments, cells, hidden slots, skill and passive slots", () => {
+    const rows = grantRows({ storage: { compartments: [{ label: "Vials", cols: 3, rows: 2, mask: [1, 2, 3, 4, 5, 6] }] }, grants: { cells: 7, unlocks: ["a"] }, skillSlots: { skill: 2, passive: 0 } }, { localize: L, format: F });
+    expect(rows.map((r) => [r.value, r.text])).toEqual([["6", "Vials"], ["+7", "BUXA.Grant.Cells"], ["+1", "BUXA.Grant.Unlock"], ["+2", "BUXA.SkillCfg.SkillSlots"]]);
+    expect(rows.every((r) => r.icon.startsWith("<svg"))).toBe(true);
+    expect(grantRows({}, { localize: L, format: F })).toEqual([]);
   });
 });

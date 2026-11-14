@@ -37,7 +37,7 @@ const skillInfo = (uuid) => ({
 const rulesFor = (s, i) => {
   const r = sampleRules(s);
   if (i === 0) r.attached = [{ id: "1", uuid: "Item.keen", when: "equipped", target: "self" }, { id: "2", uuid: "Item.mark", when: "use", target: "targeted" }];
-  if (i === 2) Object.assign(r, { learn: { uuid: "Item.flame", consume: true }, skillSlots: { skill: 1, passive: 1 } });
+  if (i === 2) Object.assign(r, { learn: { uuid: "Item.flame", consume: true }, skillSlots: { skill: 2, passive: 3 }, grants: { cells: 7, unlocks: [] }, description: { mode: "standard", text: "a".repeat(300), pieces: [] } });
   if (s.name === "Aegis Prism" && r.uses) r.uses = { ...r.uses, max: 60 };
   return r;
 };

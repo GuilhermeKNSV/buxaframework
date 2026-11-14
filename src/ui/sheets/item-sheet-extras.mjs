@@ -71,6 +71,36 @@ export function effectRows(attached = [], info, o) {
   return rows;
 }
 
+const GRANT_ICONS = {
+  bag: "M7 8V6a5 5 0 0 1 10 0v2M5 8h14l-1 13H6z",
+  cells: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  unlock: "M7 11V7a5 5 0 0 1 9.9-1M5 11h14v10H5zM12 15v2",
+  skill: "M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z",
+  passive: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 3"
+};
+const grantSvg = (id) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${GRANT_ICONS[id]}"/></svg>`;
+
+/**
+ * What an item gives, as styled lines (owner 2026-11-14: nothing on the card is bare text): icon, a highlighted
+ * number, a label and a faint "while equipped / carried". Compartments, inventory cells, hidden slots, skill slots.
+ */
+export function grantRows(rules, { localize: L, format: F }) {
+  const comps = Array.isArray(rules?.storage?.compartments) ? rules.storage.compartments : [];
+  const rows = comps.map((c, i) => ({
+    icon: grantSvg("bag"), value: `${c.mask?.length ?? 0}`,
+    text: c.label || (comps.length > 1 ? F("BUXA.Store.TipNth", { n: i + 1 }) : L("BUXA.Store.TipBag")),
+    note: F("BUXA.Grant.Box", { w: c.cols, h: c.rows })
+  }));
+  const cells = rules?.grants?.cells ?? 0;
+  if (cells > 0) rows.push({ icon: grantSvg("cells"), value: `+${cells}`, text: L("BUXA.Grant.Cells"), note: L("BUXA.Grant.WhileEquipped") });
+  const unlocks = rules?.grants?.unlocks?.length ?? 0;
+  if (unlocks > 0) rows.push({ icon: grantSvg("unlock"), value: `+${unlocks}`, text: L(unlocks === 1 ? "BUXA.Grant.Unlock" : "BUXA.Grant.Unlocks"), note: L("BUXA.Grant.WhileEquipped") });
+  const s = rules?.skillSlots ?? {};
+  if (s.skill > 0) rows.push({ icon: grantSvg("skill"), value: `+${s.skill}`, text: L("BUXA.SkillCfg.SkillSlots"), note: L("BUXA.Grant.WhileCarried") });
+  if (s.passive > 0) rows.push({ icon: grantSvg("passive"), value: `+${s.passive}`, text: L("BUXA.SkillCfg.PassiveSlots"), note: L("BUXA.Grant.WhileCarried") });
+  return rows;
+}
+
 /**
  * Storage lines (M6; spec R27, R49, board 25): one row per compartment, "Vials · 6 slots · 6 × 1" (slots count the
  * painted cells, not the box), plus what wearing it adds. Empty when the item is neither a bag nor grants anything.

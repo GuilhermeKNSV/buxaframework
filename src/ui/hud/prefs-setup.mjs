@@ -10,7 +10,7 @@ import { installMyButton } from "./my-button.mjs";
  */
 export function setupPrefs({ env, runtime, BuxaAppMixin, moduleId }) {
   const prefs = createPrefs({
-    get: (k) => env.game.settings.get(moduleId, k),
+    get: (k) => env.game?.settings?.get(moduleId, k),
     set: (k, v) => env.game.settings.set(moduleId, k, v),
     events: runtime.events
   });

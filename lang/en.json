@@ -2839,7 +2839,8 @@
       "PassiveSlots": "Passive slots",
       "Up": "Move up",
       "Down": "Move down",
-      "Remove": "Remove"
+      "Remove": "Remove",
+      "FromPack": "From a compendium"
     },
     "SkillCard": {
       "Teaches": "Teaches",
@@ -2857,6 +2858,14 @@
       "Moves": "Show moves",
       "DropHere": "Drop here",
       "None": "Nothing here"
+    },
+    "Grant": {
+      "Box": "{w} × {h} slots",
+      "Cells": "Inventory cells",
+      "Unlock": "Hidden slot unlocked",
+      "Unlocks": "Hidden slots unlocked",
+      "WhileEquipped": "while equipped",
+      "WhileCarried": "while carried"
     }
   }
 }

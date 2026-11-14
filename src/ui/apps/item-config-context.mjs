@@ -202,7 +202,7 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
     firstProblem,
     header: { img, name: args.name, color: `var(--bxf-rarity-${rarity.value}-name)`, rarityColor: rarity.color, kind: [rarity.label, draft.typeLabel].filter(Boolean).join(" · ") },
     badges: {
-      function: base.groupErrors.function ? null : String(draft.dice.length + draft.increases.length + draft.effects.length),
+      function: base.groupErrors.function ? null : String(draft.dice.length + draft.increases.length + draft.effects.length || "") || null,
       access: base.groupErrors.access ? null : secretCount ? L("BUXA.Config.SecretCount").replace("{n}", secretCount) : null
     },
     counts: { dice: draft.dice.length, bonuses: draft.increases.length, effects: draft.effects.length },

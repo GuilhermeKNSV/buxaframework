@@ -10,6 +10,7 @@ import { buildAttachView } from "./attach-config-context.mjs";
 import { buildStorageView, wireStorageConfig } from "./storage-config.mjs";
 import { wireAttachConfig } from "./attach-config.mjs";
 import { buildSkillConfigView, wireSkillConfig } from "./skill-config.mjs";
+import { isSkillKind } from "../../core/skills/skills.mjs";
 import { deepClone } from "../../core/deep.mjs";
 import { readVersioned } from "../../core/versioned.mjs";
 import { getPath, setPath, unsetPath, coerce, errorsByPath } from "../../core/forms.mjs";
@@ -137,6 +138,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
     #skillInfo(uuid) {
       const doc = env.foundry.utils.fromUuidSync?.(uuid);
       if (!doc) return null;
+      // A compendium entry not loaded yet is only an index (no flags): trusted as a skill, details unknown.
+      if (doc.pack && !doc.flags && !doc._source?.flags) return { name: doc.name, img: doc.img, kind: "magic", rarity: "common", moves: [], index: true };
       const rules = readItemRules(doc._source?.flags?.[MODULE_ID]?.item ?? doc.flags?.[MODULE_ID]?.item);
       return { name: doc.name, img: doc.img, kind: rules?.kind ?? null, rarity: rules?.rarity ?? "common", moves: rules?.moves ?? [] };
     }
@@ -154,10 +157,11 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         ...context,
         previewHidden: this.previewHidden,
         // Configure → Equipment (M5-4).
-        eqc: getLayout ? buildEquipConfigView({ draft: this.draft, layout: getLayout(), native: this.#native(), img: this.draftImg ?? this.item.img, localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }) : null,
+        eqc: getLayout && !isSkillKind(this.draft.kind) ? buildEquipConfigView({ draft: this.draft, layout: getLayout(), native: this.#native(), img: this.draftImg ?? this.item.img, localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }) : null,
         // Configure → Effects (M5-6): not for an item that is itself an effect.
         // Bags (M6, board 25): any item but an effect can carry compartments.
-        st: this.draft.kind !== "effect" ? buildStorageView({ draft: this.draft, selected: this.bxfStoreSel, localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d), users: (env.game.users?.contents ?? []).filter((u) => !u.isGM).map((u) => ({ id: u.id, name: u.name })), itemChoices: (env.game.items?.contents ?? []).filter((i) => i.uuid !== this.item.uuid).map((i) => ({ value: i.uuid, label: i.name })).sort((a, b) => a.label.localeCompare(b.label)) }) : null,
+        isSkill: isSkillKind(this.draft.kind),
+        st: this.draft.kind !== "effect" && !isSkillKind(this.draft.kind) ? buildStorageView({ draft: this.draft, selected: this.bxfStoreSel, localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d), users: (env.game.users?.contents ?? []).filter((u) => !u.isGM).map((u) => ({ id: u.id, name: u.name })), itemChoices: (env.game.items?.contents ?? []).filter((i) => i.uuid !== this.item.uuid).map((i) => ({ value: i.uuid, label: i.name })).sort((a, b) => a.label.localeCompare(b.label)) }) : null,
         // Configure → Skills (board 57 A): what an item teaches and the slots it gives; a branch's moves.
         skc: buildSkillConfigView({ draft: this.draft, info: (uuid) => this.#skillInfo(uuid), localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }),
         att: effects && this.draft.kind !== "effect" ? buildAttachView({ draft: this.draft, effects: effects.list(), localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }) : null,
