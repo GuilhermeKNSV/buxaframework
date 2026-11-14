@@ -367,3 +367,8 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Planner window: plan name, formation board (drag tokens; onto another = trade places; 2×2 actors take 4 squares), units (copies − / +, eye = starts hidden, off by default, × remove), add by search, "The party", or drop from the Actors list; note. No Start battle here: only the plan's right-click starts one.
 - Start battle: new battle on the scene you are looking at, named after the plan; tokens of those actors already on the scene are used; the rest follow your pointer as the formation, one click drops them (red = cannot stand there; those wait in Place NPCs). Units not marked hidden show once placed. The plan stays saved.
 - Check: the formation lands where expected on gridded scenes of different grid sizes; large tokens; players never see the Plan switch.
+
+## Death marks and numbers over tokens (board 53 A, 2026-11-14)
+- Killing / 0 HP: no Bloodied, no dnd5e Dead effect, no Foundry skull (switch "dnd5e and Foundry death marks", off).
+- Damage / healing / temp HP / effects show as Buxa chips over the token (switch "Buxa numbers over tokens", on). Big hits (¼ of max HP) are bigger with a shake; several at once stack upward.
+- Check: chips follow the map when panning/zooming; players see nothing for hidden tokens; dynamic token rings still flash.

@@ -366,6 +366,13 @@
       "w": 1900,
       "h": 1000,
       "title": "52 \u00b7 Encounters: Plan and Battle"
+    },
+    "TokenNumbers.dc.html": {
+      "x": 0,
+      "y": 29200,
+      "w": 1500,
+      "h": 1000,
+      "title": "53 \u00b7 Numbers over tokens"
     }
   },
   "order": [
@@ -419,7 +426,8 @@
     "PickupMoment.dc.html",
     "NpcKinds.dc.html",
     "BossShowcase.dc.html",
-    "EncounterPlans.dc.html"
+    "EncounterPlans.dc.html",
+    "TokenNumbers.dc.html"
   ],
   "notes": {
     "title": {

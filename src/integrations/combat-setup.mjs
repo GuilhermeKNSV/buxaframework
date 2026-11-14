@@ -4,6 +4,7 @@ import { createEncounter } from "../services/encounter.mjs";
 import { createNpcPlacement } from "./npc-placement.mjs";
 import { createFormationPlacement } from "./formation-placement.mjs";
 import { installDeathMarks } from "./death-marks.mjs";
+import { installTokenNumbers } from "./token-numbers.mjs";
 import { createPlans } from "../services/plans.mjs";
 import { installMovementRuler } from "./movement-ruler.mjs";
 import { installTurnMarker } from "./turn-marker.mjs";
@@ -36,6 +37,8 @@ export function setupCombat({ env, runtime, inventory, loot, effects, notify }) 
   const marker = installTurnMarker({ env, enabled: () => runtime.registry.get("turnMarker") !== false, style: () => runtime.registry.get("turnMarkerStyle") ?? "pointer",
     boss: (token) => runtime.registry.get("bossLook") !== false && isBoss(token.actor) });
   runtime.events.on("setting.changed", (p) => { if (["turnMarker", "turnMarkerStyle", "bossLook"].includes(p?.key)) marker?.refreshAll(); });
+  // Board 53 A: Buxa chips for HP changes and effects over tokens (switch tokenNumbers).
+  installTokenNumbers({ env, enabled: () => runtime.registry.get("tokenNumbers") !== false });
   const marksWanted = () => runtime.registry.get("deathMarks") === true;
   const marks = installDeathMarks({ env, enabled: marksWanted });
   const turns = createCombatTurns({ env, events: runtime.events, effects, logger: runtime.logger, marks: marksWanted });

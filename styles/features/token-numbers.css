@@ -1,0 +1,46 @@
+/* Numbers over tokens (board 53 A, owner 2026-11-14): a dark chip edged in its color, a small icon, the number;
+   an effect shows its picture and name. Rises and fades in about 1.4 s. Square edges. */
+@layer bxf.features {
+  .bxf.bxf-tn {
+    --c: var(--bxf-invalid);
+    position: fixed; z-index: 70; display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 6px; pointer-events: none; white-space: nowrap;
+    background: linear-gradient(180deg, var(--bxf-surface-1), var(--bxf-surface-0));
+    box-shadow: inset 3px 0 0 var(--c), 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent), 0 8px 16px -6px black;
+    color: white; font: 700 20px/1 var(--bxf-font-display);
+    transform-origin: 50% 100%;
+    animation: bxf-tn-rise 1.4s cubic-bezier(.2, .9, .3, 1) both;
+  }
+  .bxf.bxf-tn.is-healing { --c: var(--bxf-valid); }
+  .bxf.bxf-tn.is-temp { --c: var(--bxf-rarity-rare); }
+  .bxf.bxf-tn.is-effect { --c: var(--bxf-rarity-epic); gap: 5px; padding: 2px 8px 2px 3px; font: 700 12.5px/1 var(--bxf-font-sans); }
+  .bxf.bxf-tn.is-big { padding: 4px 14px 4px 8px; font-size: 30px; animation-name: bxf-tn-rise-big; }
+  .bxf.bxf-tn i { display: block; width: 0.85em; height: 0.85em; background: var(--c); }
+  .bxf.bxf-tn.is-damage i { clip-path: polygon(70% 0, 100% 0, 100% 30%, 45% 85%, 55% 95%, 45% 100%, 30% 85%, 15% 100%, 0 85%, 15% 70%, 0 55%, 5% 45%, 15% 55%); }
+  .bxf.bxf-tn.is-healing i { clip-path: polygon(50% 100%, 0 40%, 0 15%, 20% 0, 50% 18%, 80% 0, 100% 15%, 100% 40%); }
+  .bxf.bxf-tn.is-temp i { clip-path: polygon(50% 0, 100% 15%, 95% 60%, 50% 100%, 5% 60%, 0 15%); }
+  .bxf.bxf-tn img { display: block; width: 18px; height: 18px; border: none; object-fit: cover; }
+  .bxf.bxf-tn.is-still { animation-name: bxf-tn-fade; }
+
+  @keyframes bxf-tn-rise {
+    0% { opacity: 0; transform: translate(-50%, -80%) scale(calc(var(--z, 1) * 0.6)); }
+    12% { opacity: 1; transform: translate(-50%, -110%) scale(calc(var(--z, 1) * 1.08)); }
+    22% { transform: translate(-50%, -115%) scale(var(--z, 1)); }
+    75% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -190%) scale(var(--z, 1)); }
+  }
+  @keyframes bxf-tn-rise-big {
+    0% { opacity: 0; transform: translate(-50%, -80%) scale(calc(var(--z, 1) * 0.5)); }
+    10% { opacity: 1; transform: translate(-50%, -110%) scale(calc(var(--z, 1) * 1.2)); }
+    14% { transform: translate(calc(-50% - 4px), -112%) scale(var(--z, 1)); }
+    18% { transform: translate(calc(-50% + 4px), -114%) scale(var(--z, 1)); }
+    22% { transform: translate(calc(-50% - 2px), -116%) scale(var(--z, 1)); }
+    26% { transform: translate(-50%, -118%) scale(var(--z, 1)); }
+    80% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -180%) scale(var(--z, 1)); }
+  }
+  @keyframes bxf-tn-fade {
+    0% { opacity: 0; transform: translate(-50%, -120%) scale(var(--z, 1)); }
+    15%, 75% { opacity: 1; transform: translate(-50%, -120%) scale(var(--z, 1)); }
+    100% { opacity: 0; transform: translate(-50%, -120%) scale(var(--z, 1)); }
+  }
+}

@@ -138,6 +138,7 @@ export const SETTING_DEFINITIONS = {
   turnMarkerStyle: { scope: "world", config: false, type: String, default: "pointer", choices: { pointer: "BUXA.Settings.TurnMarkerStyle.pointer", brackets: "BUXA.Settings.TurnMarkerStyle.brackets", bar: "BUXA.Settings.TurnMarkerStyle.bar", cell: "BUXA.Settings.TurnMarkerStyle.cell" }, name: "BUXA.Settings.TurnMarkerStyle.Name", hint: "BUXA.Settings.TurnMarkerStyle.Hint" },
   // Board 49 A (owner 2026-11-14): a Boss stands out in the carousel and with the turn marker.
   // Owner 2026-11-14: dnd5e's Bloodied / Dead and Foundry's skull on dying creatures. Off: Buxa's corpse look only.
+  tokenNumbers: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.TokenNumbers.Name", hint: "BUXA.Settings.TokenNumbers.Hint" },
   deathMarks: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.DeathMarks.Name", hint: "BUXA.Settings.DeathMarks.Hint" },
   bossShowcase: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.BossShowcase.Name", hint: "BUXA.Settings.BossShowcase.Hint" },
   bossLook: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.BossLook.Name", hint: "BUXA.Settings.BossLook.Hint" },
