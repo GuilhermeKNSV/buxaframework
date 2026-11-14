@@ -10,18 +10,20 @@ export const INK_SRC = `modules/${MODULE_ID}/assets/showcase/ink.webp`;
 
 /**
  * Boss showcase v2 (owner 2026-11-14, reference: a fighting-game "new challenger" splash, without the background).
- * The boss's showcase picture big on the left in a light burst; the name plate (painted ink stroke, extruded chrome
- * name, gold subtitle) tilted in 3D, swinging in from the side and landing with a jolt; sparks drawn on a canvas.
+ * Layers, back to front (owner 2026-11-14): light burst, ink stroke, the boss's showcase picture, the name. The name
+ * plate (painted ink stroke, extruded chrome name, gold subtitle; split in two layers around the picture) tilted in 3D, swinging in from the side and landing with a jolt; sparks drawn on a canvas.
  * The map stays visible. s: { name, subtitle, img, ink?, fit?: { x, y, scale, rot } (looks FIT_LIMITS) }
  */
 export function showcaseHtml(s) {
   const name = esc(s.name);
   return `<div class="bxf-show__stage">
       <div class="bxf-show__burst"><i class="bxf-show__rays"></i><i class="bxf-show__glow"></i></div>
-      <div class="bxf-show__figbox" style="${fitStyle(s.fit)}">${s.img ? `<img class="bxf-show__fig" src="${esc(s.img)}" alt="" draggable="false">` : ""}</div>
-      <div class="bxf-show__plate">
+      <div class="bxf-show__plate is-back">
         <img class="bxf-show__ink" src="${esc(s.ink ?? INK_SRC)}" alt="" draggable="false">
         <div class="bxf-show__streaks"><i></i><i></i><i></i></div>
+      </div>
+      <div class="bxf-show__figbox" style="${fitStyle(s.fit)}">${s.img ? `<img class="bxf-show__fig" src="${esc(s.img)}" alt="" draggable="false">` : ""}</div>
+      <div class="bxf-show__plate is-front">
         <div class="bxf-show__text">
           <b class="bxf-show__name" data-t="${name}"><span>${name}</span></b>
           ${s.subtitle ? `<span class="bxf-show__sub" data-t="${esc(s.subtitle)}"><span>${esc(s.subtitle)}</span></span>` : ""}
