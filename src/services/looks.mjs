@@ -39,12 +39,14 @@ export function createLooks({ gateway, scene = () => null }) {
     return w.ok ? { ok: true, looks } : { ok: false, reason: w.reason ?? "failed" };
   }
 
-  const setToken = (doc, card) => gateway.update(doc, { texture: { src: card.token } }, { context: { action: "look", look: card.anim }, options: { animation: { duration: 0 } } });
+  // A look may also rename the character (owner 2026-11-14): its tokens carry the new name too.
+  const setToken = (doc, card) => gateway.update(doc, { ...(card.token ? { texture: { src: card.token } } : {}), ...(card.charName ? { name: card.charName } : {}) },
+    { context: { action: "look", look: card.anim }, options: { animation: { duration: 0 } } });
 
   function cardOf(actor, id) {
     const card = read(actor).cards.find((c) => c.id === id);
     if (!card) return { ok: false, reason: "missing" };
-    if (!card.token && !card.art) return { ok: false, reason: "empty" };
+    if (!card.token && !card.art && !card.charName && !card.show) return { ok: false, reason: "empty" };
     return { ok: true, card };
   }
 
@@ -52,18 +54,20 @@ export function createLooks({ gateway, scene = () => null }) {
     const c = cardOf(actor, id);
     if (!c.ok) return c;
     const { card } = c;
-    const marked = await act(actor, { type: "wear", id });
-    if (!marked.ok) return marked;
+    // The pictures, name and showcase change first; the look is marked worn last, so anyone reacting to the change of
+    // look (the boss showcase) already sees the new pictures.
     const changes = {};
     if (card.art) changes.img = card.art;
-    if (card.token) changes.prototypeToken = { texture: { src: card.token } };
+    if (card.charName) changes.name = card.charName;
+    if (card.token || card.charName) changes.prototypeToken = { ...(card.token ? { texture: { src: card.token } } : {}), ...(card.charName ? { name: card.charName } : {}) };
     if (Object.keys(changes).length) await gateway.update(actor, changes, { context: { action: "look" } });
     await wearShowcase(actor, card);
-    if (card.token) {
+    if (card.token || card.charName) {
       const tokens = scene()?.tokens?.filter?.((t) => t.actorLink && t.actorId === actor.id) ?? [];
       for (const t of tokens) await setToken(t, card);
     }
-    return { ok: true, card };
+    const marked = await act(actor, { type: "wear", id });
+    return marked.ok ? { ok: true, card } : marked;
   }
 
   async function wearOnToken(tokenDoc, id) {
@@ -72,12 +76,14 @@ export function createLooks({ gateway, scene = () => null }) {
     const c = cardOf(actor, id);
     if (!c.ok) return c;
     const { card } = c;
-    const marked = await act(actor, { type: "wear", id });
-    if (!marked.ok) return marked;
-    if (card.art) await gateway.update(actor, { img: card.art }, { context: { action: "look" } });
+    const changes = {};
+    if (card.art) changes.img = card.art;
+    if (card.charName) changes.name = card.charName;
+    if (Object.keys(changes).length) await gateway.update(actor, changes, { context: { action: "look" } });
     await wearShowcase(actor, card);
-    if (card.token) await setToken(tokenDoc, card);
-    return { ok: true, card };
+    if (card.token || card.charName) await setToken(tokenDoc, card);
+    const marked = await act(actor, { type: "wear", id });
+    return marked.ok ? { ok: true, card } : marked;
   }
 
   return { read, act, wearOnActor, wearOnToken, readShowcase, setShowcase };

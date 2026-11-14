@@ -1,16 +1,28 @@
 import { describe, it, expect } from "vitest";
-import { readShowcase, withShowcase, shouldPlay } from "../src/core/combat/showcase.mjs";
+import { readShowcase, withShowcase, shouldPlay, shouldPlayAgain } from "../src/core/combat/showcase.mjs";
 import { readFit, applyLook, showcaseOf, readLooks, withActorShowcase, readActorShowcase, DEFAULT_FIT } from "../src/core/looks/looks.mjs";
 
 describe("boss showcase (owner 2026-11-14)", () => {
   it("combatant flag: off by default; on plays once", () => {
-    expect(readShowcase(undefined)).toEqual({ on: false, shown: false });
-    expect(readShowcase({ schemaVersion: 9, on: true })).toEqual({ on: false, shown: false });
+    expect(readShowcase(undefined)).toEqual({ on: false, shown: false, again: false, look: null });
+    expect(readShowcase({ schemaVersion: 9, on: true })).toEqual({ on: false, shown: false, again: false, look: null });
     const on = withShowcase(undefined, { on: true });
     expect(shouldPlay(on, false)).toBe(true);
     expect(shouldPlay(on, true)).toBe(false);
     expect(shouldPlay(withShowcase(on, { shown: true }), false)).toBe(false);
     expect(shouldPlay(withShowcase(on, { on: false }), false)).toBe(false);
+  });
+
+  it("show again on a new look: only once shown, only with the option, only for a different look", () => {
+    const shown = withShowcase(undefined, { on: true, shown: true, look: "a" });
+    expect(shouldPlayAgain(shown, "b", false)).toBe(false);
+    const again = withShowcase(shown, { again: true });
+    expect(shouldPlayAgain(again, "a", false)).toBe(false);
+    expect(shouldPlayAgain(again, "b", false)).toBe(true);
+    expect(shouldPlayAgain(again, "b", true)).toBe(false);
+    expect(shouldPlayAgain(again, null, false)).toBe(false);
+    expect(shouldPlayAgain(withShowcase(again, { look: "b" }), "b", false)).toBe(false);
+    expect(shouldPlayAgain(withShowcase(again, { on: false }), "b", false)).toBe(false);
   });
 
   it("placement is clamped; anything unreadable is the default", () => {

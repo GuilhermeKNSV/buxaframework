@@ -64,9 +64,11 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, open
 
     _onRender(context, options) {
       super._onRender?.(context, options);
-      const input = this.element.querySelector("[data-bxf-look-name]");
-      input?.addEventListener("change", () => this.#set("name", input.value));
-      input?.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); input.blur(); } });
+      for (const [sel, field] of [["[data-bxf-look-name]", "name"], ["[data-bxf-look-charname]", "charName"]]) {
+        const input = this.element.querySelector(sel);
+        input?.addEventListener("change", () => this.#set(field, input.value));
+        input?.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); input.blur(); } });
+      }
     }
 
     _onClose(options) {

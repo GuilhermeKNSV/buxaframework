@@ -92,6 +92,20 @@ describe("looks service", () => {
     expect(other._source.texture.src).toBe("x.webp");
     expect(looks.read(actor).worn).toBe("w");
   });
+  it("a look can rename the character: sheet, prototype token and linked tokens; empty keeps the name", async () => {
+    const { actor, linked, looks } = world();
+    actor._source.name = "Cam";
+    await looks.act(actor, { type: "add", id: "k", name: "Keep", art: "k.webp" });
+    await looks.wearOnActor(actor, "k");
+    expect(actor._source.name).toBe("Cam");
+    await looks.act(actor, { type: "add", id: "d", name: "Dragon form", art: "d.webp" });
+    await looks.act(actor, { type: "set", id: "d", field: "charName", value: "  Cam, the Ash Dragon  " });
+    expect((await looks.wearOnActor(actor, "d")).ok).toBe(true);
+    expect(actor._source.name).toBe("Cam, the Ash Dragon");
+    expect(actor._source.prototypeToken.name).toBe("Cam, the Ash Dragon");
+    expect(linked._source.name).toBe("Cam, the Ash Dragon");
+    expect(looks.read(actor).worn).toBe("d");
+  });
   it("wearing a look with a showcase picture makes it the character's showcase; without one it stays", async () => {
     const { actor, looks } = world();
     await looks.setShowcase(actor, { img: "own.png", subtitle: "Mine" });

@@ -2104,7 +2104,10 @@
       "WillShow": "on · plays on its first turn",
       "WasShown": "on · already played (turn off and on to play again)",
       "PlayNow": "Play now",
-      "PlayNowHint": "only on your screen, to check how it looks"
+      "PlayNowHint": "only on your screen, to check how it looks",
+      "AgainOn": "Show again on a new look: turn on",
+      "AgainOff": "Show again on a new look: turn off",
+      "AgainHint": "plays again for everyone when it changes to another look"
     },
     "Npc": {
       "Settings": "NPC settings",
@@ -2563,7 +2566,7 @@
       "NewName": "Look {n}",
       "Worn": "WORN",
       "WornShort": "worn",
-      "Name": "Name",
+      "Name": "Look name",
       "Pictures": "Pictures",
       "Token": "Token",
       "TokenHint": "on the map",
@@ -2629,7 +2632,9 @@
       },
       "Show": "Showcase",
       "ShowHint": "boss entrance",
-      "ConfigShowcase": "Config showcase"
+      "ConfigShowcase": "Config showcase",
+      "CharName": "Character name while worn",
+      "CharNameKeep": "Keep the current name"
     },
     "Pref": {
       "carouselShow": {

@@ -140,9 +140,11 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
       const st = showcase.state(c);
       const k = await openItemMenu({ doc: env.document, anchor, title: c.name, subtitle: L("BUXA.Npc.Kind.boss"), color: "var(--bxf-boss)", entries: [
         { key: "toggle", label: L(st.on ? "BUXA.Sc.Off" : "BUXA.Sc.On"), detail: L(st.on ? (st.shown ? "BUXA.Sc.WasShown" : "BUXA.Sc.WillShow") : "BUXA.Sc.OnHint") },
+        st.on ? { key: "again", label: L(st.again ? "BUXA.Sc.AgainOff" : "BUXA.Sc.AgainOn"), detail: L("BUXA.Sc.AgainHint") } : null,
         { key: "play", label: L("BUXA.Sc.PlayNow"), detail: L("BUXA.Sc.PlayNowHint") }
       ] });
       if (k === "toggle") await showcase.toggle(c);
+      if (k === "again") await showcase.toggleAgain(c);
       if (k === "play") await showcase.preview(c);
     }
 

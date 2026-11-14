@@ -2,7 +2,8 @@
  * Looks (board 43, owner 2026-11-13). Pure.
  * flag `looks` on an actor = { schemaVersion, worn: cardId | null, cards: [card] }
  * card = { id, name, token: image path, art: image path (full body: sheet portrait, combat carousel), anim,
- *          show: image path (boss showcase, a see-through PNG), fit: { x, y, scale, rot } (showcase placement), subtitle }
+ *          show: image path (boss showcase, a see-through PNG), fit: { x, y, scale, rot } (showcase placement), subtitle,
+ *          charName: the character's name while worn ("" keeps the name; owner 2026-11-14) }
  * Switching to a look sets the token picture and the full-body picture, and plays the look's animation on the map.
  */
 import { isPlainObject } from "../deep.mjs";
@@ -16,6 +17,7 @@ export const ANIM_MS = 650;
 export const FIT_LIMITS = Object.freeze({ x: [-50, 50], y: [-50, 50], scale: [30, 250], rot: [-45, 45] });
 export const DEFAULT_FIT = Object.freeze({ x: 0, y: 0, scale: 100, rot: 0 });
 export const SUBTITLE_MAX = 60;
+export const CHAR_NAME_MAX = 120;
 
 const ID = /^[A-Za-z0-9_-]{1,32}$/;
 /** A showcase placement, each number clamped to its range; anything unreadable is the default. */
@@ -39,7 +41,8 @@ export function readCard(c) {
     token: path(c.token), art: path(c.art),
     anim: ANIMS.includes(c.anim) ? c.anim : DEFAULT_ANIM,
     show: path(c.show), fit: readFit(c.fit),
-    subtitle: typeof c.subtitle === "string" ? c.subtitle.trim().slice(0, SUBTITLE_MAX) : ""
+    subtitle: typeof c.subtitle === "string" ? c.subtitle.trim().slice(0, SUBTITLE_MAX) : "",
+    charName: typeof c.charName === "string" ? c.charName.trim().slice(0, CHAR_NAME_MAX) : ""
   };
 }
 
@@ -53,7 +56,7 @@ export function readLooks(flag) {
 
 /**
  * One change to the looks. a: { type: "add", id, name, token, art } | { type: "duplicate", from, id }
- *   | { type: "remove", id } | { type: "set", id, field: "name" | "token" | "art" | "anim" | "show" | "subtitle", value }
+ *   | { type: "remove", id } | { type: "set", id, field: "name" | "token" | "art" | "anim" | "show" | "subtitle" | "charName", value }
  *   | { type: "fit", id, value: { x, y, scale, rot } } | { type: "wear", id }
  * → { ok, looks } | { ok: false, reason }
  */
@@ -82,7 +85,7 @@ export function applyLook(flag, a) {
     }
     case "set": {
       const c = find(a.id);
-      if (!c || !["name", "token", "art", "anim", "show", "subtitle"].includes(a.field)) return { ok: false, reason: "missing" };
+      if (!c || !["name", "token", "art", "anim", "show", "subtitle", "charName"].includes(a.field)) return { ok: false, reason: "missing" };
       const next = readCard({ ...c, [a.field]: a.value });
       if (a.field === "anim" && next.anim !== a.value) return { ok: false, reason: "bad-anim" };
       Object.assign(c, next);

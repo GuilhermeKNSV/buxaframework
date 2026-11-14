@@ -351,3 +351,7 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Combat pane, before starting: right-click a Boss → "Boss showcase: turn on". On its first turn everyone sees the entrance once; click or Esc skips it. "Play now" plays it only on your screen.
 - Switch: Buxa settings → Combat → Boss showcase.
 - Check: the picture placement matches the editor on a real screen size; it plays once for every player; a player who joins later does not see it again.
+
+## Looks rename + showcase again (2026-11-14)
+- Looks: "Character name while worn" (empty keeps the name). Wearing it renames the sheet, the prototype token and the linked tokens on the scene.
+- Combat pane, right-click a boss with the showcase on: "Show again on a new look". Changing the boss to another look during the combat plays the showcase again at once for everyone (with the new look's picture and name).
