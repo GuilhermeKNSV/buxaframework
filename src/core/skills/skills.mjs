@@ -106,6 +106,17 @@ export function moveSkill(view, skill, to, at = null) {
   return { ok: true, loadout: { schemaVersion: LOADOUT_VERSION, equipped, passive, open: to === "none" ? open.filter((id) => id !== skill.id) : open } };
 }
 
+/**
+ * Rules that do not fit the item's kind are dropped when it is saved, so a kind switch leaves nothing that still acts:
+ * skills do not teach, give slots or hold storage; only a branch keeps moves. → a new rules object
+ */
+export function stripForKind(rules) {
+  const out = { ...rules };
+  if (isSkillKind(out.kind)) { delete out.learn; delete out.skillSlots; delete out.storage; delete out.grants; }
+  if (out.kind !== "branch") delete out.moves;
+  return out;
+}
+
 /** Open or close an equipped branch's moves. */
 export function toggleBranch(view, branchId) {
   const open = new Set(view.open);

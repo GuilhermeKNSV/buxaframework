@@ -91,3 +91,20 @@ describe("skills: a copy from another character keeps its source", () => {
     expect((await svc.teach(actor, "Actor.b.Item.x")).reason).toBe("known");
   });
 });
+
+import { stripForKind } from "../src/core/skills/skills.mjs";
+import { newItemData } from "../src/core/creation/new-document.mjs";
+describe("kind switches leave nothing that still acts", () => {
+  it("skills drop teach/slots/storage; only branches keep moves", () => {
+    const all = { learn: { uuid: "Item.x", consume: true }, skillSlots: { skill: 1 }, storage: { compartments: [] }, grants: { cells: 2 }, moves: ["Item.m"] };
+    expect(Object.keys(stripForKind({ ...all, kind: "magic" }))).toEqual(["kind"]);
+    expect(Object.keys(stripForKind({ ...all, kind: "branch" })).sort()).toEqual(["kind", "moves"]);
+    expect(Object.keys(stripForKind({ ...all, kind: "item" })).sort()).toEqual(["grants", "kind", "learn", "skillSlots", "storage"]);
+  });
+});
+describe("new skills", () => {
+  it("are dnd5e features, not weapons", () => {
+    expect(newItemData({ name: "Flame", kind: "weapon", skill: "branch" }).data).toMatchObject({ type: "feat" });
+    expect(newItemData({ name: "Sword", kind: "weapon" }).data.type).not.toBe("feat");
+  });
+});

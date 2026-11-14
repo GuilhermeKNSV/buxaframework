@@ -43,7 +43,8 @@ export function newItemData(d) {
   const problems = validateItemRules(rules);
   if (!name) problems.push("name");
   if (problems.length) return { ok: false, problems };
-  const data = { name, type: kind.type, folder: d.folder ?? null, flags: { buxaframework: { item: rules } } };
+  // A skill is a dnd5e feature (no weapon or equipment data); board 57 A.
+  const data = { name, type: ["magic", "passive", "branch"].includes(d.skill) ? "feat" : kind.type, folder: d.folder ?? null, flags: { buxaframework: { item: rules } } };
   if (d.img) data.img = d.img;
   return { ok: true, data };
 }

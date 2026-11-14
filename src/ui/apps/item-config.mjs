@@ -10,7 +10,7 @@ import { buildAttachView } from "./attach-config-context.mjs";
 import { buildStorageView, wireStorageConfig } from "./storage-config.mjs";
 import { wireAttachConfig } from "./attach-config.mjs";
 import { buildSkillConfigView, wireSkillConfig } from "./skill-config.mjs";
-import { isSkillKind } from "../../core/skills/skills.mjs";
+import { isSkillKind, stripForKind } from "../../core/skills/skills.mjs";
 import { deepClone } from "../../core/deep.mjs";
 import { readVersioned } from "../../core/versioned.mjs";
 import { getPath, setPath, unsetPath, coerce, errorsByPath } from "../../core/forms.mjs";
@@ -412,7 +412,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         notices.warn(env.game.i18n.format("BUXA.Config.FixProblems", { count: problems.length }));
         return this.render({ parts: ["body", "preview"] });
       }
-      const rules = { ...this.draft, schemaVersion: ITEM_RULES_VERSION };
+      const rules = { ...stripForKind(this.draft), schemaVersion: ITEM_RULES_VERSION };
       const oldRules = readItemRules(this.item._source.flags?.[MODULE_ID]?.item);
       const res = await gateway.updateFlag(this.item, "item", () => rules, { context: { action: "item-config" } });
       if (!res.ok) return this.render({ parts: ["body", "preview"] });

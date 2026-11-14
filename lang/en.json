@@ -2814,7 +2814,10 @@
         "not-allowed": "Only the owner can do that.",
         "full": "No free slot. Unequip a skill first, or find more slots.",
         "wrong-kind": "That slot is for another kind of skill.",
-        "missing": "That skill is gone."
+        "missing": "That skill is gone.",
+        "stale": "Changed elsewhere, try again.",
+        "error": "Could not be saved.",
+        "invalid": "Could not be saved."
       }
     },
     "SkillCfg": {

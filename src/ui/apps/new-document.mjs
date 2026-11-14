@@ -68,6 +68,7 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
         rarityText: F("BUXA.New.RarityIs", { rarity: rarityName }),
         rarities: RARITIES.map((id) => ({ id, label: L(`BUXA.Rarity.${id}`), color: `var(--bxf-rarity-${id === "secret" ? "secret-edge" : id})`, on: id === d.rarity })),
         kinds: ITEM_KINDS.map((k) => ({ id: k.id, icon: k.icon, label: L(`BUXA.New.Kinds.${k.id}`), on: k.id === d.kind })),
+        isSkill: ["magic", "passive", "branch"].includes(d.skill),
         skillKinds: ["", "magic", "passive", "branch"].map((k) => ({ id: k, label: L(k ? `BUXA.Disc.ItemKind.${k}` : "BUXA.New.Plain"), on: (d.skill ?? "") === k })),
         say: F("BUXA.New.Say", { rarity: rarityName, kind: L(`BUXA.New.Kinds.${kind.id}`) }),
         starts: EFFECT_STARTS.map((id) => ({ id, label: L(`BUXA.New.Start.${id}`), parts: startParts(id, o), on: id === d.start })),

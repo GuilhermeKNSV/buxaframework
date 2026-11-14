@@ -55,6 +55,9 @@ export function createSkillsPanel({ env, skills, forget = null }) {
     let dragging = null;
     scope.listen(root, "click", async (e) => {
       if (e.target.closest("[data-sk-toggle]")) return setOpen(sheet, !sheet.bxfSkillsOpen);
+      // Leaving the inventory page closes the panel, so the window is not left wide.
+      const tab = e.target.closest("button.bxf-tab[data-bxf-tab]");
+      if (tab && tab.dataset.bxfTab !== "inventory" && sheet.bxfSkillsOpen) return setOpen(sheet, false);
       const br = e.target.closest("[data-sk-branch]");
       if (br) {
         e.stopPropagation();
