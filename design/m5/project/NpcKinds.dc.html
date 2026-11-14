@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Looks</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.wrap{box-sizing:border-box;padding:36px 40px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:16px}
+.tag{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:10px;padding:0 4px}
+.note{font-size:13px;color:#aab2c3;line-height:1.45}
+.note b{color:#e6e9f0}
+.win{background:#0d1220;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;color:#e6e9f0;position:relative}
+.bar{height:30px;flex:none;display:flex;align-items:center;padding:0 10px 0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tabs{display:flex;border-bottom:1px solid #1f2840;padding:0 18px}
+.tab{height:34px;padding:0 14px;display:flex;align-items:center;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8;position:relative}
+.tab.on{color:#f2f4f8}.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#d9b25a}
+.cap{font:600 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}
+.tool{height:28px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid #2a3450;background:#141b2d;font:600 12px Barlow,sans-serif;color:#c3cad8;white-space:nowrap}
+.tool.pri{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.tool.quiet{background:none;border-color:transparent;color:#9aa3b5}
+.grid{position:relative;background-color:#07090f;background-image:linear-gradient(#1a2236 1px,transparent 1px),linear-gradient(90deg,#1a2236 1px,transparent 1px);border:1px solid #2a3450;box-sizing:content-box}
+.it{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),color-mix(in srgb,var(--c) 6%,transparent) 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.it svg,.slot svg{width:56%;height:56%;fill:none;stroke:var(--c);stroke-width:1.6}
+.slot{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--s,#344052) 40%,#07090f);border:1px solid color-mix(in srgb,var(--s,#344052) 90%,#fff 10%)}
+.slot .sil{width:52%;height:52%;fill:none;stroke:#46526f;stroke-width:1.4;opacity:.8}
+.slot.has{--c:#9098a6;border-color:var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,#07090f),color-mix(in srgb,var(--c) 6%,#07090f) 70%)}
+.slot .lb{position:absolute;left:3px;top:2px;font:600 9px Barlow,sans-serif;letter-spacing:.08em;color:#7b8396}
+.slot.has .lb{display:none}
+.lo{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);display:flex;gap:2px}
+.lo span{width:18px;height:16px;display:flex;align-items:center;justify-content:center;font:700 10px 'Barlow Condensed',sans-serif;background:#0b0f1a;border:1px solid #2a3450;color:#8b95a8;position:relative}
+.lo span.on{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.lo span.full::after{content:"";position:absolute;right:1px;top:1px;width:4px;height:4px;border-radius:50%;background:#6fd683}
+.locked{border-style:dashed;border-color:#6b5a2a;background:repeating-linear-gradient(135deg,rgba(232,196,106,.06) 0 6px,transparent 6px 12px)}
+.ok{outline:2px solid #6fd683;outline-offset:1px;box-shadow:0 0 14px rgba(111,214,131,.35)}
+.bad{outline:2px solid #ff5c5c;outline-offset:1px}
+.ghost{position:absolute;box-sizing:border-box;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 8%,transparent));box-shadow:0 14px 28px rgba(0,0,0,.6),0 0 16px color-mix(in srgb,var(--c) 45%,transparent);transform:rotate(-3deg);display:flex;align-items:center;justify-content:center}
+.ghost svg{width:60%;height:60%;fill:none;stroke:var(--c);stroke-width:1.6}
+.lbl{position:absolute;font:600 11px Barlow,sans-serif;letter-spacing:.04em;color:#e6e9f0;background:#2b2f37;border:1px solid #46526f;padding:3px 7px;white-space:nowrap;z-index:5}
+.card{background:#10151f;border:1px solid #1f2840}
+.pop{position:absolute;z-index:6;min-width:230px;background:#10151f;border:1px solid #46526f;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.pop div{padding:8px 12px;border-top:1px solid #1a2236;font:600 13px Barlow,sans-serif}
+.pop div:first-child{border-top:none}
+.pop div span{display:block;font:500 11.5px Barlow,sans-serif;color:#8b95a8;margin-top:2px}
+.pop div.dis{color:#6b7488}
+.pop div.danger{color:#ff7a7a}
+.seg{display:inline-flex;border:1px solid #2a3450;background:#07090f;height:26px;flex:none}
+.seg span{display:flex;align-items:center;padding:0 9px;font:500 12px Barlow;color:#9aa3b5;border-left:1px solid #2a3450;white-space:nowrap}
+.seg span:first-child{border-left:none}
+.seg .on{background:#d9b25a;color:#1a1406;font-weight:600}
+.inp{height:28px;box-sizing:border-box;padding:0 9px;display:flex;align-items:center;background:#07090f;border:1px solid #2a3450;font:500 13px Barlow;color:#e6e9f0}
+.toggle{width:34px;height:18px;flex:none;position:relative;background:#1c2540;border:1px solid #2a3450;box-sizing:border-box;display:inline-block}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;background:#6b7488}
+.toggle.on{background:rgba(217,178,90,.25);border-color:#d9b25a}.toggle.on::after{left:18px;background:#d9b25a}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#10151f;border:1px solid #2a3450;border-left:3px solid var(--k,#d9b25a);box-shadow:0 10px 24px rgba(0,0,0,.5);font:500 13px Barlow;max-width:420px}
+.opt{display:flex;flex-direction:column;gap:8px}
+.pick{font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#d9b25a}
+.mini{position:relative;background:#0d1220;border:1px solid #2a3450}
+.mini i{position:absolute;display:block;box-sizing:border-box}
+</style>
+</helmet>
+<div class="wrap" style="width:1500px">
+<style>
+.strip{position:relative;height:250px;background:radial-gradient(ellipse at 50% 60%,#2f3a26,#141812);display:flex;align-items:flex-start;justify-content:center;gap:8px;padding-top:34px}
+.cc{position:relative;width:62px;height:84px;flex:none;background:linear-gradient(170deg,var(--p,#556),#0b0f1a 75%);box-shadow:0 0 0 1px #0008;font:700 10px Barlow;color:#fff}
+.cc span{position:absolute;left:4px;bottom:4px;text-shadow:0 1px 2px #000}
+.cc i{position:absolute;right:3px;top:2px;font:700 9px Barlow;font-style:normal}
+.cc.dim{opacity:.45}
+.cc.big{width:104px;height:140px;box-shadow:0 0 0 2px #d9a441,0 0 18px #d9a44166;font-size:14px}
+.round{position:absolute;top:8px;left:50%;translate:-50% 0;padding:3px 12px;background:#14110c;box-shadow:inset 0 0 0 1px #d9a441;font:700 10px Barlow;letter-spacing:.2em;color:#d9a441}
+.hp{position:absolute;top:186px;left:50%;translate:-50% 0;width:104px;height:12px;background:#111;box-shadow:inset 0 0 0 1px #000}
+.hp b{display:block;height:100%;width:62%;background:#c33}
+.boss{--b:#d23c3c}
+.A .cc.boss{box-shadow:0 0 0 2px var(--b),0 0 0 4px #0b0f1a,0 0 0 5px var(--b)}
+.A .cc.boss.big{width:116px;height:156px;box-shadow:0 0 0 2px var(--b),0 0 0 4px #0b0f1a,0 0 0 5px var(--b),0 0 26px #d23c3c88}
+.A .plate{position:absolute;left:50%;bottom:-9px;translate:-50% 0;padding:1px 8px;background:var(--b);font:700 9px 'Barlow Condensed';letter-spacing:.18em;color:#fff}
+.A .round.r{box-shadow:inset 0 0 0 1px #d23c3c;color:#ff8a8a}
+.A .hp.w{top:200px}
+.B .cc.boss{width:74px;height:100px;box-shadow:0 0 0 2px #d9a441}
+.B .cc.boss.big{width:124px;height:166px;box-shadow:0 0 0 2px #d9a441,0 0 22px #d9a44199}
+.B .crown{position:absolute;top:-15px;left:50%;translate:-50% 0;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:12px solid #d9a441}
+.B .cc.boss span{color:#ffd27a}
+.B .hp.w{top:210px}
+.C .cc.boss::after{content:"";position:absolute;right:0;top:0;border-left:16px solid transparent;border-top:16px solid var(--b)}
+.C .ban{position:absolute;top:206px;left:50%;translate:-50% 0;padding:4px 18px;background:linear-gradient(180deg,#5a1414,#2a0a0a);box-shadow:inset 0 0 0 1px #d23c3c;font:700 13px 'Barlow Condensed';letter-spacing:.14em;color:#fff;text-transform:uppercase;white-space:nowrap}
+.C .hp.w{width:170px}
+.marker{position:relative;height:120px;background:#8b8f96;background-image:linear-gradient(#00000022 1px,transparent 1px),linear-gradient(90deg,#00000022 1px,transparent 1px);background-size:60px 60px}
+.mt{position:absolute;left:50%;top:24px;translate:-50% 0;width:72px;height:72px;background:radial-gradient(circle at 50% 35%,#e8ecf3,#6f7684 60%,#3a3f4a)}
+.br{position:absolute;width:14px;height:14px;border:0 solid var(--c)}
+.tags{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sheetname{background:#0b0f1a;padding:12px 14px;font:600 10px Barlow;letter-spacing:.12em;color:#8a93a6}
+.sheetname b{display:block;margin:4px 0 10px;font:700 17px Barlow;letter-spacing:.04em;color:#fff;text-transform:uppercase}
+.kt{display:inline-block;margin-left:8px;padding:1px 6px;font:700 9.5px 'Barlow Condensed';letter-spacing:.16em;vertical-align:2px}
+.kt.boss{background:#d23c3c;color:#fff}.kt.mob{box-shadow:inset 0 0 0 1px #8a93a6;color:#c3cad8}
+.dir{background:#0b0f1a;padding:6px 0}
+.dir div{display:flex;align-items:center;gap:8px;padding:5px 12px;font:600 13px Barlow;color:#e6e9f0}
+.dir div::before{content:"";width:26px;height:26px;border-radius:50%;background:linear-gradient(160deg,#667,#223)}
+.dir .kt{margin-left:auto}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sub{font:600 12px Barlow;color:#c3cad8;margin:6px 0 4px}
+</style>
+<div class="tag"><b>49</b>NPC kinds: how a Boss stands out in combat, and the kind tag (owner 2026-11-14)</div>
+<div class="note">Every NPC now uses the quick sheet; the GM picks NPC, Boss or Mob when creating it (or later in the sheet's NPC settings). A Mob is only a label. A Boss also stands out in the turn tracker and with the turn marker on the map. Square edges; the boss colour is a deep red. A world switch turns the boss look off.</div>
+<div class="row3"><div class="opt"><b>A · Red double frame + BOSS plate <span class="pick">RECOMMENDED</span></b>
+<div class="sub">Not its turn (on the side)</div><div class="strip A"><div class="round">ROUND 3</div><div class="cc dim" style="--p:#556"><i>5</i><span>Wolf</span></div><div class="cc " style="--p:#556070"><i>9</i><span>Borin</span></div><div class="cc big" style="--p:#776a44"><i>21</i><span>Aria Vel</span></div><div class="cc boss" style="--p:#8a1f1f"><i>17</i><span>Ogre W…</span><b class="plate">BOSS</b></div><div class="cc " style="--p:#6a3a2a"><i>12</i><span>Bandit</span></div><div class="hp"><b style="width:64%;background:#3fa34d"></b></div></div>
+<div class="sub">Its turn (centre)</div><div class="strip A"><div class="round r">ROUND 3</div><div class="cc dim" style="--p:#556"><i>5</i><span>Wolf</span></div><div class="cc " style="--p:#776a44"><i>21</i><span>Aria Vel</span></div><div class="cc boss big" style="--p:#8a1f1f"><i>17</i><span>Ogre Warlord</span><b class="plate">BOSS</b></div><div class="cc " style="--p:#6a3a2a"><i>12</i><span>Bandit</span></div><div class="cc " style="--p:#556070"><i>9</i><span>Borin</span></div><div class="hp w"><b></b></div></div>
+<div class="sub">Turn marker on the map, its turn</div><div class="marker"><div class="mt"></div><i class="br" style="--c:#d23c3c;left:calc(50% - 44px);top:16px;border-left-width:5px;border-top-width:5px"></i><i class="br" style="--c:#d23c3c;left:calc(50% + 30px);top:16px;border-right-width:5px;border-top-width:5px"></i><i class="br" style="--c:#d23c3c;left:calc(50% - 44px);top:90px;border-left-width:5px;border-bottom-width:5px"></i><i class="br" style="--c:#d23c3c;left:calc(50% + 30px);top:90px;border-right-width:5px;border-bottom-width:5px"></i></div>
+<div class="note">A thin red double frame and a small BOSS plate under the card, wherever it is. On its turn the centre card is a little bigger, glows red, and the round tab turns red. Turn marker red and thicker. Easy to spot without changing the tracker's layout.</div></div><div class="opt"><b>B · Gold crown, always bigger</b>
+<div class="sub">Not its turn (on the side)</div><div class="strip B"><div class="round">ROUND 3</div><div class="cc dim" style="--p:#556"><i>5</i><span>Wolf</span></div><div class="cc " style="--p:#556070"><i>9</i><span>Borin</span></div><div class="cc big" style="--p:#776a44"><i>21</i><span>Aria Vel</span></div><div class="cc boss" style="--p:#8a1f1f"><b class="crown"></b><i>17</i><span>Ogre W…</span></div><div class="cc " style="--p:#6a3a2a"><i>12</i><span>Bandit</span></div><div class="hp"><b style="width:64%;background:#3fa34d"></b></div></div>
+<div class="sub">Its turn (centre)</div><div class="strip B"><div class="round">ROUND 3</div><div class="cc dim" style="--p:#556"><i>5</i><span>Wolf</span></div><div class="cc " style="--p:#776a44"><i>21</i><span>Aria Vel</span></div><div class="cc boss big" style="--p:#8a1f1f"><b class="crown"></b><i>17</i><span>Ogre Warlord</span></div><div class="cc " style="--p:#6a3a2a"><i>12</i><span>Bandit</span></div><div class="cc " style="--p:#556070"><i>9</i><span>Borin</span></div><div class="hp w"><b></b></div></div>
+<div class="sub">Turn marker on the map, its turn</div><div class="marker"><div class="mt"></div><i class="br" style="--c:#d9a441;left:calc(50% - 44px);top:16px;border-left-width:5px;border-top-width:5px"></i><i class="br" style="--c:#d9a441;left:calc(50% + 30px);top:16px;border-right-width:5px;border-top-width:5px"></i><i class="br" style="--c:#d9a441;left:calc(50% - 44px);top:90px;border-left-width:5px;border-bottom-width:5px"></i><i class="br" style="--c:#d9a441;left:calc(50% + 30px);top:90px;border-right-width:5px;border-bottom-width:5px"></i></div>
+<div class="note">The boss card is bigger than the others even on the side, with a gold crown notch on top and a gold name. Very visible, but the tracker gets uneven and the crown crowds the round tab in the centre.</div></div><div class="opt"><b>C · Red corner + boss banner</b>
+<div class="sub">Not its turn (on the side)</div><div class="strip C"><div class="round">ROUND 3</div><div class="cc dim" style="--p:#556"><i>5</i><span>Wolf</span></div><div class="cc " style="--p:#556070"><i>9</i><span>Borin</span></div><div class="cc big" style="--p:#776a44"><i>21</i><span>Aria Vel</span></div><div class="cc boss" style="--p:#8a1f1f"><i>17</i><span>Ogre W…</span></div><div class="cc " style="--p:#6a3a2a"><i>12</i><span>Bandit</span></div><div class="hp"><b style="width:64%;background:#3fa34d"></b></div></div>
+<div class="sub">Its turn (centre)</div><div class="strip C"><div class="round">ROUND 3</div><div class="cc dim" style="--p:#556"><i>5</i><span>Wolf</span></div><div class="cc " style="--p:#776a44"><i>21</i><span>Aria Vel</span></div><div class="cc boss big" style="--p:#8a1f1f"><i>17</i><span>Ogre Warlord</span></div><div class="cc " style="--p:#6a3a2a"><i>12</i><span>Bandit</span></div><div class="cc " style="--p:#556070"><i>9</i><span>Borin</span></div><div class="hp w"><b></b></div><div class="ban">Boss · Ogre Warlord</div></div>
+<div class="sub">Turn marker on the map, its turn</div><div class="marker"><div class="mt"></div><i class="br" style="--c:#d23c3c;left:calc(50% - 44px);top:16px;border-left-width:3px;border-top-width:3px"></i><i class="br" style="--c:#d23c3c;left:calc(50% + 30px);top:16px;border-right-width:3px;border-top-width:3px"></i><i class="br" style="--c:#d23c3c;left:calc(50% - 44px);top:90px;border-left-width:3px;border-bottom-width:3px"></i><i class="br" style="--c:#d23c3c;left:calc(50% + 30px);top:90px;border-right-width:3px;border-bottom-width:3px"></i></div>
+<div class="note">Only a red corner on its card on the side. On its turn a red 'Boss · Name' banner shows under the tracker and its health bar is wider. Calm most of the time, loud on its turn.</div></div></div>
+<div class="sub" style="margin-top:14px">The kind tag (same in every option): on the sheet next to the name, and in the Actors list. Plain NPCs get no tag.</div>
+<div class="tags">
+<div class="sheetname">NAME<b>Ogre Warlord <span class="kt boss">BOSS</span></b>NAME<b>Goblin Skulker <span class="kt mob">MOB</span></b></div>
+<div class="dir"><div>Bandit Captain</div><div>Ogre Warlord<span class="kt boss">BOSS</span></div><div>Goblin Skulker<span class="kt mob">MOB</span></div></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1240,"height":620}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

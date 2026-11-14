@@ -90,19 +90,16 @@ export function createNpcTools({ env, npc, progression }) {
     });
   }
 
-  /** NPC settings (header ⋮, GM): Quick or Visual. */
+  /** NPC settings (header ⋮, GM): NPC, Boss or Mob (owner 2026-11-14). */
   async function settings(sheet) {
     const actor = sheet.actor;
-    const mode = npc.modeOf(actor);
+    const kind = npc.kindOf(actor);
     const pick = await env.foundry.applications.api.DialogV2.wait({
       window: { title: L("BUXA.Npc.Settings") }, classes: ["bxf", "bxf-dialog"], position: { width: 320 },
-      content: `<p class="bxf-config__desc">${esc(L("BUXA.Npc.ModeHint"))}</p>`,
-      buttons: [
-        { action: "quick", label: L("BUXA.Npc.Quick"), default: mode === "quick" },
-        { action: "visual", label: L("BUXA.Npc.Visual"), default: mode === "visual" }
-      ]
+      content: `<p class="bxf-config__desc">${esc(L("BUXA.Npc.KindHint"))}</p>`,
+      buttons: ["npc", "boss", "mob"].map((k) => ({ action: k, label: L(`BUXA.Npc.Kind.${k}`), default: kind === k }))
     }).catch(() => null);
-    if (pick && pick !== mode) await npc.setMode(actor, pick);
+    if (pick && pick !== kind) await npc.setKind(actor, pick);
   }
 
   return { wire, settings };

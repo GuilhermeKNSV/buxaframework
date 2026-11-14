@@ -138,15 +138,6 @@ export const SETTING_DEFINITIONS = {
   turnMarker: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.TurnMarker.Name", hint: "BUXA.Settings.TurnMarker.Hint" },
   npcInventoryDrops: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.NpcInventoryDrops.Name", hint: "BUXA.Settings.NpcInventoryDrops.Hint" },
   autoKill: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.AutoKill.Name", hint: "BUXA.Settings.AutoKill.Hint" },
-  newNpcMode: {
-    scope: "world",
-    config: false,
-    type: String,
-    default: "quick",
-    choices: { quick: "BUXA.Settings.NewNpcMode.quick", visual: "BUXA.Settings.NewNpcMode.visual" },
-    name: "BUXA.Settings.NewNpcMode.Name",
-    hint: "BUXA.Settings.NewNpcMode.Hint"
-  },
   effectsCardsSide: {
     scope: "client",
     config: false,

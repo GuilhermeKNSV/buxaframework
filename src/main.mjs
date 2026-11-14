@@ -345,7 +345,7 @@ Hooks.once("init", () => {
     const DocEditor = createDocEditorClass(foundry.applications, BuxaAppMixin, { env: globalThis, gateway: runtime.gateway }); // Board 40 (GM)
     CONFIG.ui.items = createItemDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, effects, openEffectEditor: (item) => effectWindows.openEditor(item), openNew: (o) => NewDocument.open(o), edit: (docs) => DocEditor.open(docs) });
     // Board 22: Actors and Scenes get the same directory.
-    CONFIG.ui.actors = createActorDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, openNew: (o) => NewDocument.open({ ...o, mode: "actor" }), npcPreset: () => (runtime.registry.get("newNpcMode") === "visual" ? "npcVisual" : "npcQuick"), edit: (docs) => DocEditor.open(docs) });
+    CONFIG.ui.actors = createActorDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, openNew: (o) => NewDocument.open({ ...o, mode: "actor" }), edit: (docs) => DocEditor.open(docs) });
     CONFIG.ui.scenes = createSceneDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway });
   }
   Hooks.on("renderItemDirectory", (app, element) => {
@@ -377,14 +377,14 @@ Hooks.once("init", () => {
     icon: "fa-solid fa-gear", type: BuxaSettings.Menu, restricted: false
   });
   // NPC mode and GM overrides (M7). The guard below refuses other clients' writes to them (R34).
-  const npc = createNpc({ gateway: runtime.gateway, isGM: () => game.user.isGM, defaultMode: () => runtime.registry.get("newNpcMode") });
+  const npc = createNpc({ gateway: runtime.gateway, isGM: () => game.user.isGM });
   Hooks.on("preUpdateActor", (actor, changes, _options, userId) => {
     if (userId !== game.user.id || game.user.isGM) return true;
     const f = changes?.flags?.[MODULE_ID];
     if (f && Object.keys(f).some((k) => ["npc", "linkedUsers"].includes(k.replace(/^[^a-z]+/i, "")))) { notices.warn(game.i18n.localize("BUXA.Npc.Guard")); return false; }
     return true;
   });
-  // New NPCs start in the world's default mode (owner Q2).
+  // New NPCs made outside the Buxa window (e.g. imported) start as a plain NPC.
   Hooks.on("preCreateActor", (actor, _data, _options, userId) => {
     if (userId !== game.user.id || actor.type !== "npc" || actor._source.flags?.[MODULE_ID]?.npc) return;
     actor.updateSource({ [`flags.${MODULE_ID}.npc`]: npc.initialFlag() });

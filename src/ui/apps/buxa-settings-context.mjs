@@ -7,7 +7,7 @@
 import { safeFxPath } from "../../core/media/fx-path.mjs";
 
 export const SETTINGS_GROUPS = Object.freeze([
-  { id: "sheet", rows: [{ kind: "editor", editor: "playerSheet" }, { kind: "choice", key: "newNpcMode" }] },
+  { id: "sheet", rows: [{ kind: "editor", editor: "playerSheet" }] },
   { id: "items", rows: [{ kind: "editor", editor: "itemDisplay" }, { kind: "toggle", key: "gmTags" }, { kind: "toggle", key: "dragGhost" }] },
   { id: "equipment", rows: [{ kind: "editor", editor: "equipmentLayout" }] },
   { id: "effects", rows: [

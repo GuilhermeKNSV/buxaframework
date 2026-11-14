@@ -1,16 +1,18 @@
 import { describe, it, expect } from "vitest";
 import fc from "fast-check";
-import { readNpc, parseOverride, withOverride, withMode, applyOverride, OVERRIDE_LIMITS } from "../src/core/npc/npc.mjs";
+import { readNpc, parseOverride, withOverride, withKind, applyOverride, OVERRIDE_LIMITS } from "../src/core/npc/npc.mjs";
 
 const attr = { modifier: { enabled: true, every: 5 } };
 const st = { value: 16, modifier: 3, dice: 1, invested: 12, base: 12 };
 
-describe("NPC mode and overrides (M7, sheets R16, R22–R28)", () => {
-  it("missing or unknown mode reads as the world default (I6)", () => {
-    expect(readNpc(undefined).mode).toBe("quick");
-    expect(readNpc(undefined, "visual").mode).toBe("visual");
-    expect(readNpc({ schemaVersion: 1, mode: "odd" }).mode).toBe("quick");
-    expect(withMode(undefined, "visual").mode).toBe("visual");
+describe("NPC kind and overrides (M7, sheets R16, R22–R28; kinds owner 2026-11-14)", () => {
+  it("missing or unknown kind reads as NPC; the old Quick/Visual mode is dropped on write", () => {
+    expect(readNpc(undefined).kind).toBe("npc");
+    expect(readNpc({ schemaVersion: 1, kind: "odd" }).kind).toBe("npc");
+    expect(readNpc({ schemaVersion: 1, mode: "visual" }).kind).toBe("npc");
+    expect(withKind(undefined, "boss")).toEqual({ schemaVersion: 1, kind: "boss", overrides: {} });
+    expect(withKind({ schemaVersion: 1, kind: "mob", mode: "visual", overrides: { str: { value: 3 } } }, "nope")).toEqual({ schemaVersion: 1, kind: "mob", overrides: { str: { value: 3 } } });
+    expect(withOverride({ schemaVersion: 1, kind: "boss" }, "str", { value: 9 }).kind).toBe("boss");
   });
 
   it("blank clears, zero is valid, any bad field rejects the whole save naming it (R24)", () => {

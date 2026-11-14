@@ -146,14 +146,14 @@ describe("combat pane view (M10-4)", () => {
 
 import { actorPresets, newActorData } from "../src/core/creation/new-document.mjs";
 describe("new actor presets (M11b, R21, board 39 A)", () => {
-  it("Player, NPC Quick, NPC Visual only (owner 2026-11-14: no encounter, group, vehicle)", () => {
-    expect(actorPresets(["character", "npc", "vehicle", "group", "encounter"]).map((p) => p.id)).toEqual(["player", "npcQuick", "npcVisual"]);
-    expect(actorPresets(["npc"]).map((p) => p.id)).toEqual(["npcQuick", "npcVisual"]);
+  it("Player, NPC, Boss, Mob only (owner 2026-11-14)", () => {
+    expect(actorPresets(["character", "npc", "vehicle", "group", "encounter"]).map((p) => p.id)).toEqual(["player", "npc", "boss", "mob"]);
+    expect(actorPresets(["npc"]).map((p) => p.id)).toEqual(["npc", "boss", "mob"]);
   });
-  it("an NPC preset stores its sheet mode; a name is needed", () => {
+  it("an NPC preset stores its kind; a name is needed", () => {
     const presets = actorPresets(["character", "npc"]);
-    const r = newActorData({ name: "  Ogre ", preset: "npcVisual", folder: "F1" }, presets);
-    expect(r).toMatchObject({ ok: true, data: { name: "Ogre", type: "npc", folder: "F1", flags: { buxaframework: { npc: { mode: "visual" } } } } });
+    const r = newActorData({ name: "  Ogre ", preset: "boss", folder: "F1" }, presets);
+    expect(r).toMatchObject({ ok: true, data: { name: "Ogre", type: "npc", folder: "F1", flags: { buxaframework: { npc: { kind: "boss" } } } } });
     expect(newActorData({ name: "Aria", preset: "player" }, presets).data).toEqual({ name: "Aria", type: "character", folder: null });
     expect(newActorData({ name: " ", preset: "player" }, presets)).toEqual({ ok: false, reason: "name" });
     expect(newActorData({ name: "X", preset: "nope" }, presets)).toEqual({ ok: false, reason: "preset" });

@@ -4,7 +4,7 @@
 import { defaultItemRules, ITEM_RULES_VERSION, validateItemRules } from "../items/rules.mjs";
 import { defaultEffect } from "../effects/template.mjs";
 import { RARITIES } from "../rarity.mjs";
-import { withMode } from "../npc/npc.mjs";
+import { withKind } from "../npc/npc.mjs";
 
 /** "What is it?" in plain words → the dnd5e item type behind it (and, through it, where it equips). */
 export const ITEM_KINDS = Object.freeze([
@@ -50,14 +50,14 @@ export function newItemData(d) {
 
 /**
  * New actor presets (directories R21, board 39 A): creation-time choices, not new document types. Player is the
- * character type; NPC Quick / Visual are the npc type with its sheet mode stored. Owner 2026-11-14: nothing else
+ * character type; NPC, Boss and Mob are the npc type with its kind stored (owner 2026-11-14; no Visual sheet). Owner 2026-11-14: nothing else
  * (encounter, group, vehicle are left out).
  * types: the system's actor types (CONFIG.Actor.documentClass.TYPES without "base").
  */
 export function actorPresets(types) {
   const out = [];
   if (types.includes("character")) out.push({ id: "player", type: "character" });
-  if (types.includes("npc")) out.push({ id: "npcQuick", type: "npc", mode: "quick" }, { id: "npcVisual", type: "npc", mode: "visual" });
+  if (types.includes("npc")) out.push({ id: "npc", type: "npc", kind: "npc" }, { id: "boss", type: "npc", kind: "boss" }, { id: "mob", type: "npc", kind: "mob" });
   return out;
 }
 
@@ -69,6 +69,6 @@ export function newActorData(d, presets) {
   if (!name) return { ok: false, reason: "name" };
   const data = { name, type: p.type, folder: d.folder ?? null };
   if (d.img) data.img = d.img;
-  if (p.mode) data.flags = { buxaframework: { npc: withMode(null, p.mode) } };
+  if (p.kind) data.flags = { buxaframework: { npc: withKind(null, p.kind) } };
   return { ok: true, data };
 }

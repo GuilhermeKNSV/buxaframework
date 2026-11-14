@@ -197,12 +197,6 @@
         "Name": "NPCs die at 0 HP",
         "Hint": "Off: the GM presses Kill. On: an NPC in combat that drops to 0 HP is killed by itself (drops rolled, corpse left)."
       },
-      "NewNpcMode": {
-        "Name": "New NPCs start as",
-        "Hint": "How a new NPC's sheet starts. The GM can switch any NPC later in its settings.",
-        "quick": "Quick (stat block)",
-        "visual": "Visual (like players)"
-      },
       "LootBeams": {
         "Name": "Beams",
         "Hint": "The rarity beam of light over items on the map. Off: no beam ever, not even on right-click."
@@ -1936,13 +1930,15 @@
       "CreateOpen": "Create and open",
       "Preset": {
         "player": "Player",
-        "npcQuick": "NPC · Quick",
-        "npcVisual": "NPC · Visual"
+        "npc": "NPC",
+        "boss": "Boss",
+        "mob": "Mob"
       },
       "PresetHint": {
         "player": "a player's character",
-        "npcQuick": "stat block page",
-        "npcVisual": "looks like players"
+        "npc": "anyone the GM plays",
+        "boss": "stands out in combat",
+        "mob": "a crowd of weak foes"
       }
     },
     "Bag": {
@@ -2087,10 +2083,8 @@
     },
     "Npc": {
       "Settings": "NPC settings",
-      "Mode": "Sheet",
-      "Quick": "Quick",
-      "Visual": "Visual",
-      "ModeHint": "Quick: everything on one page, like a stat block. Visual: the same sheet as players.",
+      "Kind": { "npc": "NPC", "boss": "Boss", "mob": "Mob" },
+      "KindHint": "What kind of NPC this is. A Boss stands out in combat; a Mob is a label for crowds of weak foes.",
       "Override": "{name} · GM override",
       "Value": "Value",
       "Modifier": "Modifier",
@@ -2103,7 +2097,7 @@
       "Cancel": "Cancel",
       "BadField": "{field}: value 0 to 999999, modifier -99999 to 99999, dice 1 to 100.",
       "Locked": "Overridden by the GM: clear the override to change points.",
-      "Guard": "Only the GM can change an NPC's sheet mode or overrides.",
+      "Guard": "Only the GM can change an NPC's kind or overrides.",
       "Level": "Level · GM",
       "LevelHint": "{from} → {to}",
       "Apply": "Apply",

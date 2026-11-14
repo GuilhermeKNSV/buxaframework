@@ -345,6 +345,13 @@
       "w": 1240,
       "h": 820,
       "title": "48 \u00b7 Pickup moment over the token"
+    },
+    "NpcKinds.dc.html": {
+      "x": 0,
+      "y": 25700,
+      "w": 1500,
+      "h": 1340,
+      "title": "49 \u00b7 NPC kinds: boss in combat, kind tag"
     }
   },
   "order": [
@@ -395,7 +402,8 @@
     "CarouselCentre.dc.html",
     "PlayerSettings.dc.html",
     "LootDrag.dc.html",
-    "PickupMoment.dc.html"
+    "PickupMoment.dc.html",
+    "NpcKinds.dc.html"
   ],
   "notes": {
     "title": {
