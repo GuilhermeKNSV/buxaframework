@@ -8,13 +8,10 @@
   .bxf .bxf-hb > * { pointer-events: auto; }
   .bxf.bxf-hotbar button { width: auto; height: auto; min-height: 0; margin: 0; padding: 0; border: none; border-radius: 0; background: none; box-shadow: none; transition: none; font: inherit; color: inherit; line-height: 1; cursor: pointer; }
 
-  /* ---- Board 54 B "Floating tiles" (owner 2026-11-14): portrait in two resource rings, bars, glassy tiles ---- */
+  /* ---- Board 54 B "Floating tiles" (owner 2026-11-14): portrait, resource bars, glassy tiles ---- */
   .bxf .bxf-hb { gap: 12px; align-items: center; }
-  .bxf .bxf-hb__face { position: relative; flex: none; width: 92px; height: 92px; }
-  .bxf .bxf-hb__ring { position: absolute; border-radius: 50%; }
-  .bxf .bxf-hb__ring.is-outer { inset: 0; background: conic-gradient(var(--c0, var(--bxf-line-strong)) 0 var(--r0, 0%), color-mix(in srgb, var(--c0, var(--bxf-line-strong)) 18%, var(--bxf-surface-0)) 0); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6); }
-  .bxf .bxf-hb__ring.is-inner { inset: 7px; background: conic-gradient(var(--c1, var(--bxf-line-strong)) 0 var(--r1, 0%), color-mix(in srgb, var(--c1, var(--bxf-line-strong)) 18%, var(--bxf-surface-0)) 0); box-shadow: 0 0 0 2px var(--bxf-surface-0); }
-  .bxf .bxf-hb__pic { position: absolute; inset: 14px; overflow: hidden; border-radius: 50%; background: var(--bxf-surface-1); box-shadow: 0 0 0 2px var(--bxf-surface-0), inset 0 0 10px rgba(0, 0, 0, 0.6); }
+  .bxf .bxf-hb__face { position: relative; flex: none; width: 76px; height: 76px; }
+  .bxf .bxf-hb__pic { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; background: var(--bxf-surface-1); box-shadow: 0 0 0 2px var(--bxf-surface-0), 0 0 0 3px rgba(255, 255, 255, 0.18), 0 8px 18px rgba(0, 0, 0, 0.6); }
   .bxf .bxf-hb__pic img { display: block; width: 100%; height: 100%; border: none; object-fit: cover; object-position: top center; }
   .bxf .bxf-hb__face.is-none { filter: saturate(0.3) brightness(0.7); }
   .bxf .bxf-hb__lv { position: absolute; right: -2px; bottom: 2px; min-width: 24px; height: 24px; padding: 0 4px; box-sizing: border-box; border-radius: 12px; background: var(--bxf-surface-0); box-shadow: inset 0 0 0 2px var(--hb-accent); color: white; font: 700 11px/24px var(--bxf-font-display); text-align: center; }
@@ -30,12 +27,11 @@
   .bxf .bxf-hb__bar span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 6px; color: white; font: 700 10.5px var(--bxf-font-display); letter-spacing: 0.04em; text-shadow: 0 1px 2px black; white-space: nowrap; }
   .bxf .bxf-hb__bar b { overflow: hidden; text-overflow: ellipsis; font-weight: 700; letter-spacing: 0.1em; }
 
-  /* Page marks: one short bar per page, the open one lit. */
-  .bxf .bxf-hb__tabs { display: flex; flex-direction: column; gap: 4px; }
-  .bxf.bxf-hotbar button.bxf-hb__tab { position: relative; width: 18px; height: 22px; }
-  .bxf.bxf-hotbar button.bxf-hb__tab::before { content: ""; position: absolute; left: 6px; right: 6px; top: 3px; bottom: 3px; background: rgba(255, 255, 255, 0.28); transition: background 0.15s; }
-  .bxf.bxf-hotbar button.bxf-hb__tab:hover::before { background: rgba(255, 255, 255, 0.55); }
-  .bxf.bxf-hotbar button.bxf-hb__tab.is-on::before { background: var(--hb-accent); box-shadow: 0 0 8px color-mix(in srgb, var(--hb-accent) 60%, transparent); }
+  /* Pages: one numbered square each, the open one lit (owner 2026-11-14). */
+  .bxf .bxf-hb__tabs { display: flex; flex-direction: column; gap: 3px; }
+  .bxf.bxf-hotbar button.bxf-hb__tab { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; background: rgba(11, 15, 26, 0.7); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); color: var(--bxf-ink-muted); font: 700 11px var(--bxf-font-display); transition: background 0.15s, color 0.15s; }
+  .bxf.bxf-hotbar button.bxf-hb__tab:hover { color: white; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); }
+  .bxf.bxf-hotbar button.bxf-hb__tab.is-on { background: var(--hb-accent); color: var(--bxf-accent-ink); box-shadow: 0 0 8px color-mix(in srgb, var(--hb-accent) 50%, transparent); }
   .bxf.bxf-hotbar button.bxf-hb__tab:focus-visible, .bxf.bxf-hotbar button.bxf-hb__key:focus-visible, .bxf.bxf-hotbar button.bxf-hb__who:focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: 1px; }
 
   /* The dock: a strip of glass over the map. */
@@ -113,7 +109,7 @@
     .bxf .bxf-hb__bar i, .bxf .bxf-hb__tray, .bxf .bxf-hb__chev, .bxf .bxf-hb__slot { transition: none; }
   }
   @media (max-width: 1100px) {
-    .bxf .bxf-hb__face { width: 72px; height: 72px; }
+    .bxf .bxf-hb__face { width: 62px; height: 62px; }
     .bxf .bxf-hb__info { width: 130px; }
     .bxf .bxf-hb__wells { max-width: 58vw; overflow-x: auto; padding-bottom: 16px; margin-bottom: -16px; }
   }

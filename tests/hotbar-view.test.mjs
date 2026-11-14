@@ -13,12 +13,13 @@ describe("hotbar view, board 54 B (owner 2026-11-14)", () => {
     expect(v.orbs[0]).toMatchObject({ pct: 64, color: "red" });
     expect(buildHotbarView(h, { uuid: "A", name: "Aria" }, { localize: L, format: F }).level).toBe("");
   });
-  it("the open page's name shows only when there is more than one page", () => {
+  it("pages are numbered squares; a page's own name shows over the strip only when the player named it", () => {
     let h = readHotbar(defaultHotbar());
-    expect(buildHotbarView(h, null, { localize: L, format: F }).pageName).toBe(h.tabs.length > 1 ? "1" : "");
+    const v0 = buildHotbarView(h, null, { localize: L, format: F });
+    expect(v0.tabs.map((t) => t.num)).toEqual(h.tabs.map((_, i) => String(i + 1)));
+    expect(v0.pageName).toBe("");
     const r = applyAction(h, { type: "renameTab", tab: h.active, name: "Combat" });
     h = readHotbar(r.value ?? r);
-    const v = buildHotbarView(h, null, { localize: L, format: F });
-    expect(v.pageName === "Combat" || (h.tabs.length === 1 && v.pageName === "")).toBe(true);
+    expect(buildHotbarView(h, null, { localize: L, format: F }).pageName).toBe("Combat");
   });
 });

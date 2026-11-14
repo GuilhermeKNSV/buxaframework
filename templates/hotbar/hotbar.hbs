@@ -1,10 +1,8 @@
-{{!-- Buxa hotbar (M8; owner pick board 54 B "Floating tiles", 2026-11-14): the portrait in a ring for each of the two
-     chosen resources, the name (opens the attribute tray) and a bar per resource, page marks, then a glassy strip of
+{{!-- Buxa hotbar (M8; owner pick board 54 B "Floating tiles", 2026-11-14): the portrait (owner 2026-11-14: no rings), the two
+     chosen resources as bars, the name (opens the attribute tray) and a bar per resource, page marks, then a glassy strip of
      tiles floating over the map; lock / settings / hide at its end. Rendered into #bxf-hotbar by ui/hotbar/hotbar-ui.mjs. --}}
 <div class="bxf-hb{{#if locked}} is-locked{{/if}}" style="--hb-accent: {{accent}}; --hb-cols: {{cols}}">
-  <div class="bxf-hb__face{{#if noActor}} is-none{{/if}}" style="{{#each orbs}}{{#unless empty}}--r{{@index}}: {{pct}}%; --c{{@index}}: {{color}};{{/unless}}{{/each}}">
-    <span class="bxf-hb__ring is-outer" aria-hidden="true"></span>
-    <span class="bxf-hb__ring is-inner" aria-hidden="true"></span>
+  <div class="bxf-hb__face{{#if noActor}} is-none{{/if}}">
     <span class="bxf-hb__pic">{{#if portrait}}<img src="{{portrait}}" alt="" draggable="false">{{/if}}</span>
     {{#if level}}<span class="bxf-hb__lv">{{level}}</span>{{/if}}
   </div>
@@ -16,7 +14,7 @@
     {{/unless}}{{/each}}
   </div>
   <div class="bxf-hb__tabs" role="tablist">
-    {{#each tabs}}<button type="button" class="bxf-hb__tab{{#if on}} is-on{{/if}}" role="tab" aria-selected="{{on}}" data-hb-tab="{{id}}" aria-label="{{label}}"></button>{{/each}}
+    {{#each tabs}}<button type="button" class="bxf-hb__tab{{#if on}} is-on{{/if}}" role="tab" aria-selected="{{on}}" data-hb-tab="{{id}}" aria-label="{{label}}">{{num}}</button>{{/each}}
   </div>
   <div class="bxf-hb__dock{{#if selecting}} is-selecting{{/if}}">
     {{#if pageName}}<span class="bxf-hb__page">{{pageName}}</span>{{/if}}

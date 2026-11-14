@@ -33,9 +33,9 @@ export function buildHotbarView(h, actor, { items = new Map(), resources = [], a
     enabled: h.enabled, locked: h.locked, accent: h.accent, cols: h.cols, rows: h.rows,
     actorName: actor?.name ?? "", noActor: !actor, portrait: actor?.img ?? "", level: Number.isFinite(actor?.level) && actor.level > 0 ? String(actor.level) : "", noActorText: L(isGM ? "BUXA.Hotbar.NoActorGm" : "BUXA.Hotbar.NoActorPlayer"),
     orbs: [orb(0), orb(1)], slots,
-    tabs: h.tabs.map((t) => ({ id: t.id, label: tabLabel(h, t), on: t.id === h.active })),
-    // Board 54 B: the pages are short marks; the open page's name sits over the strip.
-    pageName: h.tabs.length > 1 ? tabLabel(h, h.tabs.find((t) => t.id === h.active) ?? h.tabs[0]) : "",
+    tabs: h.tabs.map((t, i) => ({ id: t.id, label: tabLabel(h, t), num: String(i + 1), on: t.id === h.active })),
+    // Pages are numbered squares (owner 2026-11-14); a page the player named shows its name over the strip.
+    pageName: h.tabs.find((t) => t.id === h.active)?.name ?? "",
     isGM, selecting, selectLabel: selecting ? L("BUXA.Hotbar.Cancel") : (isGM && actor ? actor.name : L("BUXA.Hotbar.Select")),
     drawer, attributes: attributes.map((a) => ({ id: a.id, abbr: abbrOf(a.label), mod: sign(a.modifier), dice: `${a.dice}d20`, color: a.rarity ? rarityColorVar(a.rarity) : "" }))
   };
