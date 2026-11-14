@@ -1,4 +1,4 @@
-/* Roll cards (board 55 B, owner 2026-11-14): dice as small die shapes with their faces, bonuses, "=", the total in a
+/* Roll cards (board 55 B, owner 2026-11-14): dice as small squares (owner: square, not die shapes) with their faces, bonuses, "=", the total in a
    box; and the GM's drag of a total onto a creature. Square edges. */
 @layer bxf.features {
   .dice-roll.bxf-rolled .dice-formula, .dice-roll.bxf-rolled .dice-total { display: none; }
@@ -7,14 +7,9 @@
   .bxf.bxf-roll.is-nat20 { --c: var(--bxf-rarity-legendary); }
   .bxf.bxf-roll.is-nat1 { --c: var(--bxf-invalid); }
   .bxf .bxf-roll__math { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-  .bxf .bxf-roll__die { margin: 0; padding: 0; border: none; background: none; box-shadow: none; position: relative; display: flex; align-items: center; justify-content: center; width: 30px; height: 32px; color: white; font: 800 14px var(--bxf-font-display); }
-  .bxf .bxf-roll__die::before { content: ""; position: absolute; inset: 0; background: var(--bxf-surface-3); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
-  .bxf .bxf-roll__die.is-d4::before { clip-path: polygon(50% 0, 100% 90%, 0 90%); }
-  .bxf .bxf-roll__die.is-d6::before { clip-path: inset(3px); }
-  .bxf .bxf-roll__die.is-d8::before { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-  .bxf.bxf-roll.is-damage .bxf-roll__die::before { background: color-mix(in srgb, var(--bxf-invalid) 45%, var(--bxf-surface-1)); }
-  .bxf.bxf-roll.is-nat20 .bxf-roll__die:not(.is-drop)::before { background: color-mix(in srgb, var(--bxf-rarity-legendary) 60%, var(--bxf-surface-1)); }
-  .bxf .bxf-roll__die span { position: relative; }
+  .bxf .bxf-roll__die { position: relative; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0; box-sizing: border-box; border: none; background: var(--bxf-surface-2); box-shadow: inset 0 0 0 1px var(--bxf-line-strong); color: white; font: 800 14px/1 var(--bxf-font-display); }
+  .bxf.bxf-roll.is-damage .bxf-roll__die { background: color-mix(in srgb, var(--bxf-invalid) 30%, var(--bxf-surface-1)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bxf-invalid) 60%, transparent); }
+  .bxf.bxf-roll.is-nat20 .bxf-roll__die:not(.is-drop) { background: color-mix(in srgb, var(--bxf-rarity-legendary) 35%, var(--bxf-surface-1)); box-shadow: inset 0 0 0 1px var(--bxf-rarity-legendary); }
   .bxf .bxf-roll__die.is-drop { opacity: 0.35; }
   .bxf .bxf-roll__die.is-minus span::before { content: "−"; }
   .bxf .bxf-roll__mod { padding: 1px 6px; box-shadow: inset 0 0 0 1px var(--bxf-line-strong); color: var(--bxf-ink-muted); font: 700 12px var(--bxf-font-sans); }

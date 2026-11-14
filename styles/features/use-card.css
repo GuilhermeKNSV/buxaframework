@@ -6,6 +6,10 @@
   .bxf .bxf-usecard__gm { display: flex; gap: 6px; width: 100%; justify-content: flex-end; }
   .bxf .bxf-usecard__gm button { width: auto; height: 24px; min-height: 0; margin: 0; padding: 0 10px; line-height: 1; font: 600 12px var(--bxf-font-sans); border-radius: var(--bxf-radius-0); transition: none; }
   .bxf .bxf-usecard__gm button[data-fx-confirm] { background: var(--bxf-accent); border-color: var(--bxf-accent); color: var(--bxf-accent-ink); }
+  /* dnd5e pulls a message's flavor 4px into the content and makes it italic (good for one line). Buxa's use card is a
+     block: it keeps its own room under it and stays upright (owner 2026-11-14: its last line slid under the roll). dnd5e's
+     rules are unlayered, so this is set on the card itself, which dnd5e does not style. */
+  .bxf.bxf-usecard { margin-bottom: 10px; font-style: normal; }
   .bxf.bxf-usecard { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px 6px 10px; border-left: 3px solid var(--c); font-size: 13px; }
   .bxf .bxf-usecard__title { font-weight: 700; color: var(--c); }
   .bxf .bxf-usecard__chg b { font-weight: 700; }

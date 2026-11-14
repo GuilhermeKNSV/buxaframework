@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { rollView } from "../src/core/dice/roll-view.mjs";
 import { rollCardHtml } from "../src/ui/chat/roll-cards.mjs";
+import { useCardHtml } from "../src/ui/chat/use-card.mjs";
 import { foundryHead, BODY_CLASSES } from "./ui-harness.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -18,13 +19,15 @@ const n = (number) => ({ class: "NumericTerm", number });
 const msgs = [
   { who: "Aria Vel", img: T("humanoid/Acolyte.webp"), flavor: "Strength", formula: "1d20 + 1", view: rollView([d(20, [13]), op("+"), n(1)], { total: 14 }) },
   { who: "Aria Vel", img: T("humanoid/Acolyte.webp"), flavor: "Dexterity · advantage", formula: "2d20kh + 4", view: rollView([d(20, [{ result: 20, active: true }, { result: 7, active: false, discarded: true }], ["kh"]), op("+"), n(4)], { total: 24 }) },
+  { who: "aaaaaaaaaaaaaaaaaaaaaa", img: T("humanoid/Acolyte.webp"), flavor: useCardHtml({ actorName: "aaaa", itemName: "Wand of Storms", rarity: "epic", charges: { remaining: 1, max: 2 }, localize: L, format: (k, d) => L(k).replace(/\{(\w+)\}/g, (_, x) => d[x]) }), formula: "5d20 + 40", view: rollView([d(20, [2, 13, 3, 11, 19]), op("+"), n(40)], { total: 88 }) },
   { who: "Ogre Warlord", img: T("giant/Ettin.webp"), flavor: "Greataxe", formula: "2d12 + 5", view: { ...rollView([d(12, [8, 4]), op("+"), n(5)], { total: 17, damage: true }), type: "Slashing" } }
 ];
-const card = (m) => `<li class="chat-message message flexcol"><header class="message-header flexrow"><img class="avatar" src="${m.img}" width="36" height="36"><h4 class="message-sender">${m.who}</h4><span class="message-metadata"><time>now</time></span></header>
-<div class="message-content"><div class="dice-roll bxf-rolled" data-action="expandRoll"><div class="dice-flavor">${m.flavor}</div><div class="dice-result">${rollCardHtml(m.view, { localize: L, isGM: true })}<div class="dice-formula">${m.formula}</div><div class="dice-tooltip"></div><h4 class="dice-total">${m.view.total}</h4></div></div></div></li>`;
+// The message as dnd5e draws it (avatar, name, subtitle, then the flavor in the header).
+const card = (m) => `<li class="chat-message message flexcol dnd5e2"><header class="message-header flexrow"><h4 class="message-sender"><span class="avatar"><img src="${m.img}" alt=""></span><span class="name-stacked"><span class="title">${m.who}</span><span class="subtitle">Gamemaster</span></span></h4><span class="message-metadata"><time class="message-timestamp">now</time></span><span class="flavor-text">${m.flavor}</span></header>
+<div class="message-content"><div class="dice-roll bxf-rolled" data-action="expandRoll"><div class="dice-result">${rollCardHtml(m.view, { localize: L, isGM: true })}<div class="dice-formula">${m.formula}</div><div class="dice-tooltip"></div><h4 class="dice-total">${m.view.total}</h4></div></div></div></li>`;
 const page = (body, extra = "") => `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;display:flex;gap:30px;align-items:flex-start}
 .dice-roll.bxf-rolled .dice-formula,.dice-roll.bxf-rolled .dice-total{display:none}</style></head><body class="${BODY_CLASSES}">${body}${extra}</body></html>`;
-const chat = `<section id="chat" class="sidebar-tab chat" style="width:300px"><ol class="chat-log plain">${msgs.map(card).join("")}</ol></section>`;
+const chat = `<section id="chat" class="sidebar-tab chat" style="width:300px"><ol id="chat-log" class="chat-log plain">${msgs.map(card).join("")}</ol></section>`;
 
 mkdirSync(`${root}design/previews`, { recursive: true });
 const file = `${root}design/previews/roll-cards.html`;
@@ -86,7 +89,7 @@ await p.mouse.move((row.x + row.width + slot3.x) / 2, slot3.y + slot3.height / 2
 await p.mouse.up();
 await p.waitForTimeout(100);
 const applied = await p.evaluate(() => window.applied);
-const ok = JSON.stringify(applied) === "[17,-17,-17]" && stillThere;
+const ok = applied.length === 3 && applied[0] > 0 && applied[1] === -applied[0] && applied[2] === -applied[0] && stillThere;
 console.log(`applied: ${JSON.stringify(applied)}, slot stayed on the detour: ${stillThere} → ${ok ? "ok (damage, heal, heal after a detour, nothing in the gap)" : "UNEXPECTED"}`);
 await browser.close();
 console.log("Preview with Foundry CSS, not Foundry itself.");
