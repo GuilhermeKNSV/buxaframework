@@ -140,6 +140,12 @@ const npcCtx = { ...buildActorSheetContext({ state: svc.state(npcActor), actor: 
   npcCtx.inv = buildInventoryContext(readBoard({ ...defaultInventoryConfig(), mode: "complex", columns: 10, rows: 4 }, its, { ...emptyPlacements(), cells: { sword: { x: 0, y: 0, rot: 0 }, pot: { x: 1, y: 0, rot: 0 }, ring: { x: 2, y: 0, rot: 0 } } }), { editable: true, localize, format });
   for (const it of npcCtx.inv.items) it.worn = it.id !== "pot";
   npcCtx.npcSheet = true;
+  // The GM's drop table under the inventory (M10-3, board 37), built by the real drop-table view.
+  const { createDropTable } = await import("../src/ui/sheets/drop-table.mjs");
+  const dropEnv = { game: { user: { isGM: true }, i18n: { localize, format } } };
+  const entries = [{ id: "d1", item: { name: "Rusty Dagger", img: ic("weapons/daggers/dagger-straight-blue.webp"), flags: {} }, chance: 60, min: 1, max: 2, dest: "corpse", weights: { on: false, list: [] } }];
+  npcCtx.drops = createDropTable({ env: dropEnv, kill: { drops: () => ({ entries, problems: [] }) } }).context({ type: "npc", name: "Bandit Captain" });
+  Handlebars.registerPartial("bxf-drop-table", readFileSync(`${root}templates/actor/drop-table.hbs`, "utf8"));
   Handlebars.registerPartial("bxf-inv-grid", readFileSync(`${root}templates/actor/inventory-grid.hbs`, "utf8"));
   Handlebars.registerPartial("bxf-inv-bags", readFileSync(`${root}templates/actor/inventory-bags.hbs`, "utf8"));
 }
@@ -154,6 +160,12 @@ for (const [label, width, height] of [["", 620, 640], ["-narrow", 460, 700]]) {
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${root}design/previews/npc-quick${label}.png` });
+  // The drop table must take real room (a zero-width box hid it, owner 2026-11-14).
+  const dropsW = await page.evaluate(() => document.querySelector(".bxf-drops")?.getBoundingClientRect().width ?? -1);
+  console.log(`npc drop table width${label}: ${Math.round(dropsW)}px`);
+  if (!(dropsW > 200)) failures += 1;
+  await page.evaluate(() => document.querySelector(".bxf-drops")?.scrollIntoView());
+  await page.screenshot({ path: `${root}design/previews/npc-drops${label}.png` });
   const problems = await lintLayout(page, ".window-content");
   failures += problems.length;
   console.log(`npc-quick${label || " (default)"}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);
