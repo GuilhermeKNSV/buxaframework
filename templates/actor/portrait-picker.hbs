@@ -2,7 +2,7 @@
   {{#each slots}}
   <div class="bxf-pick__slot">
     <span class="bxf-cap">{{label}}</span>
-    <div class="bxf-pick__img{{#if round}} is-round{{/if}}{{#if cut}} is-cut{{/if}}"><img src="{{path}}" alt="" data-bxf-preview="{{key}}"></div>
+    <div class="bxf-pick__img{{#if round}} is-round{{/if}}{{#if cut}} is-cut{{/if}}"><img src="{{path}}" alt="" data-bxf-preview="{{key}}"{{#unless path}} hidden{{/unless}}></div>
     <div class="bxf-pick__row">
       <input type="hidden" name="{{key}}" value="{{path}}" data-bxf-path="{{key}}">
       <button type="button" class="bxf-btn" data-bxf-browse="{{key}}">{{../browseLabel}}</button>

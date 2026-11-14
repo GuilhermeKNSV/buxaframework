@@ -399,8 +399,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       if (!actor.isOwner) return;
       const tokenImg = actor.prototypeToken?.texture?.src ?? actor.img;
       const slots = [
-        { key: "body", label: L("BUXA.Sheet.Pick.Body"), hint: L("BUXA.Sheet.Pick.BodyHint"), path: actor.img, round: true },
-        { key: "token", label: L("BUXA.Sheet.Pick.Token"), hint: L("BUXA.Sheet.Pick.TokenHint"), path: tokenImg }
+        { key: "body", label: L("BUXA.Sheet.Pick.Body"), hint: L("BUXA.Sheet.Pick.BodyHint"), path: actor.img },
+        { key: "token", label: L("BUXA.Sheet.Pick.Token"), hint: L("BUXA.Sheet.Pick.TokenHint"), path: tokenImg, round: true }
       ];
       const show = showcase?.read(actor) ?? null;
       if (show) slots.push({ key: "show", label: L("BUXA.Sheet.Pick.Show"), hint: L("BUXA.Sheet.Pick.ShowHint"), path: show.img, cut: true, config: L("BUXA.Lk.ConfigShowcase") });
@@ -422,7 +422,9 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
             pickImage({ current: input.value, allowNone: key === "show" }).then((path) => {
               if (path === null || (!path && key !== "show")) return;
               input.value = path;
-              root.querySelector(`[data-bxf-preview="${key}"]`).src = path;
+              const img = root.querySelector(`[data-bxf-preview="${key}"]`);
+              img.src = path;
+              img.hidden = !path;
             });
           });
           root.addEventListener("input", (ev) => {

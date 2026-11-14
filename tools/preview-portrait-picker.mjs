@@ -12,11 +12,10 @@ const L = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
 Handlebars.registerHelper("localize", L);
 const tpl = Handlebars.compile(readFileSync(`${root}templates/actor/portrait-picker.hbs`, "utf8"));
 const T = (p) => pathToFileURL(`D:/Foundrydata/Data/systems/dnd5e/tokens/${p}`).href;
-const cut = pathToFileURL("D:/Foundrydata/Data/modules/game-icons-net/whitetransparent/troll.svg").href;
 const slots = [
-  { key: "body", label: L("BUXA.Sheet.Pick.Body"), hint: L("BUXA.Sheet.Pick.BodyHint"), path: T("humanoid/Archmage.webp"), round: true },
-  { key: "token", label: L("BUXA.Sheet.Pick.Token"), hint: L("BUXA.Sheet.Pick.TokenHint"), path: T("humanoid/Archmage.webp") },
-  { key: "show", label: L("BUXA.Sheet.Pick.Show"), hint: L("BUXA.Sheet.Pick.ShowHint"), path: cut, cut: true, config: L("BUXA.Lk.ConfigShowcase") }
+  { key: "body", label: L("BUXA.Sheet.Pick.Body"), hint: L("BUXA.Sheet.Pick.BodyHint"), path: T("humanoid/Archmage.webp") },
+  { key: "token", label: L("BUXA.Sheet.Pick.Token"), hint: L("BUXA.Sheet.Pick.TokenHint"), path: T("humanoid/Archmage.webp"), round: true },
+  { key: "show", label: L("BUXA.Sheet.Pick.Show"), hint: L("BUXA.Sheet.Pick.ShowHint"), path: "", cut: true, config: L("BUXA.Lk.ConfigShowcase") }
 ];
 const body = `<form class="dialog-form standard-form"><div class="dialog-content standard-form">${tpl({ slots, browseLabel: L("BUXA.Sheet.Pick.Browse") })}</div>
   <footer class="form-footer"><button type="button" class="bxf-btn">${L("BUXA.Common.Cancel")}</button><button type="button" class="bxf-btn bxf-btn--primary">${L("BUXA.Sheet.Pick.Save")}</button></footer></form>`;
