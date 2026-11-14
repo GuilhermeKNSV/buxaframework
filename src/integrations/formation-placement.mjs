@@ -5,7 +5,7 @@ import { unplaced } from "../services/encounter.mjs";
  * Placing a planned group (board 52 B, owner 2026-11-14): every NPC of a plan that joined "not placed" follows the
  * pointer as one formation (each at its plan square, combatant flag `formation` { dx, dy }); one click places them
  * all. A square that is taken or outside the scene shows red; on the click that one stays "not placed" (Place NPCs
- * places it later). Copies the plan did not hide are shown once placed (flag `reveal`). Escape or Cancel stops.
+ * places it later). Copies the plan did not hide are placed visible (services/encounter, flag `reveal`). Escape stops.
  *
  * deps: { env, encounter: { place(combat, combatant, point, grid, rect, taken) }, notify: { warn } }
  */
@@ -107,11 +107,6 @@ export function createFormationPlacement({ env, encounter, notify }) {
           if (!res.ok) { blocked += 1; continue; }
           placed += 1;
           taken.push(res.rect);
-          // Not hidden in the plan: shown now that it stands on the map.
-          if (c.flags?.buxaframework?.reveal) {
-            await scene.tokens.get(res.tokenId)?.update({ hidden: false }).catch(() => {});
-            await c.update({ hidden: false }).catch(() => {});
-          }
         }
         busy = false;
         if (blocked) notify.warn(F("BUXA.Plan.SomeBlocked", { n: blocked }));

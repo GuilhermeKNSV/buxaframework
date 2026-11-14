@@ -6,7 +6,7 @@ import { isPlainObject } from "../deep.mjs";
  *
  * state = { schemaVersion, tabs: [{ id, name }], folders: [{ id, name, tab, color }], plans: [plan] }   ("main" tab is built in)
  * plan  = { id, name, tab, folder: id | null, note, units: [unit] }
- * unit  = { id, actor: actorId | "party", hidden (starts hidden), spots: [{ x, y }] }  one spot per copy, in grid
+ * unit  = { id, actor: actorId | "party", hidden (starts hidden; off unless chosen, owner 2026-11-14), spots: [{ x, y }] }  one spot per copy, in grid
  *         squares of the formation board; the number of copies is spots.length.
  */
 export const PLANS_VERSION = 1;
@@ -27,7 +27,7 @@ function readUnit(u) {
   const spots = (Array.isArray(u.spots) ? u.spots : []).filter(isPlainObject)
     .map((s) => ({ x: int(s.x, 0, w - 1, 0), y: int(s.y, 0, h - 1, 0) })).slice(0, PLAN_LIMITS.copies);
   if (!spots.length) return null;
-  return { id: u.id, actor: u.actor, hidden: u.hidden !== false, spots };
+  return { id: u.id, actor: u.actor, hidden: u.actor !== PARTY && u.hidden === true, spots };
 }
 
 function readPlan(p, tabs, folders) {
@@ -153,7 +153,7 @@ export function applyPlans(stored, a) {
       if (!newId(a.id, plan.units)) return fail("bad-id");
       const spot = freeSpot(spotsOf(plan), a.actor === PARTY ? { x: 1, y: Math.floor(PLAN_LIMITS.board.h / 2) } : null);
       if (!spot) return fail("board-full");
-      plan.units.push({ id: a.id, actor: a.actor, hidden: a.actor !== PARTY, spots: [spot] });
+      plan.units.push({ id: a.id, actor: a.actor, hidden: false, spots: [spot] });
       return out();
     }
     case "copies": {

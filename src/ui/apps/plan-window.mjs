@@ -8,9 +8,10 @@ import { buildPlanWindow } from "../combat/plan-window-context.mjs";
  * Planner window (board 52 B, owner 2026-11-14): one plan. Its name and note; its units (copies − / +, starts hidden,
  * remove); a formation board where each copy is a token you drag to where it stands (onto another: they trade places);
  * add actors by searching or by dropping them from the Actors list. Every change saves at once. GM only.
- * deps: { env, plans (services/plans), start(planId) (the library's Start battle) }
+ * A battle starts only from the plan's right-click in the pane (owner 2026-11-14), never from here.
+ * deps: { env, plans (services/plans) }
  */
-export function createPlanWindowClass({ api }, BuxaAppMixin, { env, plans, start }) {
+export function createPlanWindowClass({ api }, BuxaAppMixin, { env, plans }) {
   const { HandlebarsApplicationMixin, ApplicationV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -97,7 +98,6 @@ export function createPlanWindowClass({ api }, BuxaAppMixin, { env, plans, start
       const unit = b.closest("[data-unit]")?.dataset.unit;
       const u = this.plan()?.units.find((x) => x.id === unit);
       if (k === "close") return this.close();
-      if (k === "start") { await this.close(); return start(this.planId); }
       if (k === "dup") return this.#act({ type: "duplicatePlan", from: this.planId, id: env.foundry.utils.randomID(), name: F("BUXA.Plan.CopyName", { name: this.plan()?.name ?? "" }) });
       if (k === "add") return this.#add(b.dataset.actor);
       if (k === "party") return this.#add(PARTY);

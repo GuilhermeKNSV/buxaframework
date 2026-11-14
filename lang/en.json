@@ -2736,7 +2736,7 @@
       "WindowTitle": "Plan · {name}",
       "Name": "Plan name",
       "Formation": "Formation",
-      "FormationHint": "Drag a token to where it stands; onto another, they trade places. On Start battle the group follows your pointer and drops where you click.",
+      "FormationHint": "Drag a token to where it stands; onto another, they trade places. To fight: right-click the plan in the Plan list → Start battle; the group follows your pointer and drops where you click.",
       "UnitsLabel": "Units",
       "Party": "The party",
       "PartySub": "all player characters ({n})",

@@ -38,7 +38,7 @@ export function createPlans({ registry, encounter, isGM, partyIds, actorOf, toke
         used.add(free.id);
         data.push({ actorId: actor.id, tokenId: free.id, sceneId: scene.id, hidden: free.hidden, ...(u.of > 1 ? { name: copyName(actor.name, u.copy, u.of) } : {}) });
       } else if (u.party) data.push({ actorId: actor.id, hidden: false });
-      else data.push({ actorId: actor.id, name: copyName(actor.name, u.copy, u.of), hidden: true, flags: { buxaframework: { formation: { dx: u.dx, dy: u.dy }, reveal: !u.hidden } } });
+      else data.push({ actorId: actor.id, name: copyName(actor.name, u.copy, u.of), hidden: u.hidden, flags: { buxaframework: { formation: { dx: u.dx, dy: u.dy }, reveal: !u.hidden } } });
     }
     if (!data.length) return { ok: false, reason: "empty" };
     const combat = await encounter.create(scene, names, word, plan.name);

@@ -364,6 +364,6 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 ## Encounter plans (board 52 B, 2026-11-14)
 - Combat pane (GM): Plan / Battle switch at the top. Battle is the pane as before.
 - Plan: tabs (+ to add, right-click to rename/delete), search, folders (click to open, right-click: new plan here / rename / delete), plans (click: planner; right-click: Start battle / Edit / Rename / Duplicate / Move to… / Delete; drag a plan onto a folder).
-- Planner window: plan name, formation board (drag tokens; onto another = trade places; 2×2 actors take 4 squares), units (copies − / +, eye = starts hidden, × remove), add by search, "The party", or drop from the Actors list; note; Start battle.
+- Planner window: plan name, formation board (drag tokens; onto another = trade places; 2×2 actors take 4 squares), units (copies − / +, eye = starts hidden, off by default, × remove), add by search, "The party", or drop from the Actors list; note. No Start battle here: only the plan's right-click starts one.
 - Start battle: new battle on the scene you are looking at, named after the plan; tokens of those actors already on the scene are used; the rest follow your pointer as the formation, one click drops them (red = cannot stand there; those wait in Place NPCs). Units not marked hidden show once placed. The plan stays saved.
 - Check: the formation lands where expected on gridded scenes of different grid sizes; large tokens; players never see the Plan switch.

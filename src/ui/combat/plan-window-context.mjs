@@ -40,7 +40,6 @@ export function buildPlanWindow(input, { localize: L, format: F }) {
     hasParty: plan.units.some((u) => u.actor === PARTY),
     query: input.query ?? "",
     actors: hits.slice(0, PICK_SHOWN),
-    more: hits.length > PICK_SHOWN ? F("BUXA.Plan.More", { n: hits.length - PICK_SHOWN }) : "",
-    canStart: total > 0
+    more: hits.length > PICK_SHOWN ? F("BUXA.Plan.More", { n: hits.length - PICK_SHOWN }) : ""
   };
 }

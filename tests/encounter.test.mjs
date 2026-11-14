@@ -98,6 +98,11 @@ describe("encounters: service (M10-4)", () => {
     expect(w.tokens[0]).toMatchObject({ hidden: true, actorLink: false, x: 100, y: 100, flags: { buxaframework: { spawnedBy: "C1" } } });
     expect(c.update).toHaveBeenCalledWith({ tokenId: w.tokens[0].id, sceneId: "S1", hidden: true });
     expect(await w.svc.place(w.combat, c, { x: 150, y: 150 }, grid, rect, [{ x: 100, y: 100, w: 100, h: 100 }])).toEqual({ ok: false, reason: "blocked" });
+    // A plan's copy that is not hidden is placed visible (owner 2026-11-14).
+    c.flags = { buxaframework: { reveal: true } };
+    await w.svc.place(w.combat, c, { x: 350, y: 350 }, grid, rect, []);
+    expect(w.tokens.at(-1).hidden).toBe(false);
+    expect(c.update).toHaveBeenLastCalledWith(expect.objectContaining({ hidden: false }));
   });
   it("deleting an encounter removes only the tokens it placed (R30)", async () => {
     const w = world();

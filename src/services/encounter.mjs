@@ -76,11 +76,13 @@ export function createEncounter({ docs, defeatedStatus, logger }) {
     const size = { w: actor.prototypeToken?.width ?? 1, h: actor.prototypeToken?.height ?? 1 };
     const spot = placementSpot(point, size, grid, rect, taken);
     if (!spot) return { ok: false, reason: "blocked" };
-    const data = await docs.tokenData(actor, { ...spot, hidden: true, actorLink: false, flags: tag(combat) });
+    // Hidden, unless it came from a plan that did not hide it (owner 2026-11-14).
+    const hidden = combatant.flags?.buxaframework?.reveal !== true;
+    const data = await docs.tokenData(actor, { ...spot, hidden, actorLink: false, flags: tag(combat) });
     const [token] = await docs.createTokens(scene, [data]);
     if (!token) return { ok: false, reason: "failed" };
     try {
-      await combatant.update({ tokenId: token.id, sceneId: scene.id, hidden: true });
+      await combatant.update({ tokenId: token.id, sceneId: scene.id, hidden });
     } catch (error) {
       logger.error("placed token could not join its combatant; removing it", error);
       await docs.deleteTokens(scene, [token.id]).catch((e) => logger.error("placement rollback failed", e));

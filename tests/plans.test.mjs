@@ -29,7 +29,7 @@ describe("encounter plans (board 52 B)", () => {
     let u = readPlans(s).plans[0].units;
     expect(u).toHaveLength(1);
     expect(u[0].spots).toHaveLength(2);
-    expect(u[0].hidden).toBe(true);
+    expect(u[0].hidden).toBe(false);
     s = run(s, { type: "copies", plan: "p", unit: "u1", n: 4 });
     u = readPlans(s).plans[0].units[0];
     expect(new Set(u.spots.map((x) => `${x.x},${x.y}`)).size).toBe(4);
@@ -50,7 +50,7 @@ describe("encounter plans (board 52 B)", () => {
 
   it("battle: copies with names and offsets; the party becomes each character, shown", () => {
     const s = run(emptyPlans(), { type: "addPlan", id: "p", name: "x" }, { type: "addUnit", plan: "p", id: "g", actor: "GOB" }, { type: "copies", plan: "p", unit: "g", n: 2 },
-      { type: "addUnit", plan: "p", id: "pt", actor: PARTY });
+      { type: "hidden", plan: "p", unit: "g", value: true }, { type: "addUnit", plan: "p", id: "pt", actor: PARTY });
     const units = battleUnits(readPlans(s).plans[0], ["PC1", "PC2"]);
     expect(units.filter((u) => u.actorId === "GOB").map((u) => [u.copy, u.of, u.hidden])).toEqual([[1, 2, true], [2, 2, true]]);
     expect(units.filter((u) => u.party).map((u) => [u.actorId, u.hidden])).toEqual([["PC1", false], ["PC2", false]]);
@@ -91,7 +91,8 @@ describe("Start battle (services/plans)", () => {
     expect(r).toMatchObject({ ok: true, unplaced: 2 });
     expect(combat.name).toBe("Ambush");
     expect(made[0]).toMatchObject({ actorId: "GOB", tokenId: "T1", name: "Goblin 1" });
-    expect(made.slice(1, 3).map((d) => [d.name, d.hidden, Boolean(d.flags.buxaframework.formation)])).toEqual([["Goblin 2", true, true], ["Goblin 3", true, true]]);
+    // Not hidden unless chosen (owner 2026-11-14): shown in the battle and placed visible.
+    expect(made.slice(1, 3).map((d) => [d.name, d.hidden, d.flags.buxaframework.reveal, Boolean(d.flags.buxaframework.formation)])).toEqual([["Goblin 2", false, true, true], ["Goblin 3", false, true, true]]);
     expect(made[3]).toEqual({ actorId: "PC1", hidden: false });
   });
   it("refuses an empty plan, a missing one and no scene", async () => {
