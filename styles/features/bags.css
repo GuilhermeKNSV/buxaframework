@@ -53,6 +53,9 @@
   .bxf .bxf-bagwin__ground { display: block; margin-top: 6px; color: var(--bxf-ink-muted); font: 500 11px var(--bxf-font-sans); text-align: center; }
 
   /* Broken (board 27, Q3): greyed, with a red slash. */
+  /* An NPC's item marked equipped (no slots; owner 2026-11-14): gold edge and an E in the corner. */
+  .bxf .bxf-inv__item.is-worn { box-shadow: inset 0 0 0 2px var(--bxf-accent); }
+  .bxf .bxf-inv__item.is-worn::before { content: "E"; position: absolute; z-index: 2; left: 2px; top: 2px; padding: 0 3px; background: var(--bxf-accent); color: var(--bxf-accent-ink); font: 700 9px/12px var(--bxf-font-display); pointer-events: none; }
   .bxf .bxf-inv__item.is-broken img { filter: grayscale(1) brightness(0.6); }
   .bxf .bxf-inv__item.is-broken::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, transparent 47%, color-mix(in srgb, var(--bxf-invalid) 80%, transparent) 48% 52%, transparent 53%); pointer-events: none; }
 }

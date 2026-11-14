@@ -559,7 +559,7 @@ Hooks.once("ready", () => {
     progressionRef.sweep(game.actors.contents.filter((a) => types.has(a.type)));
     // Equipment check (M5, invariant I11): items dnd5e marks equipped that sit in no Buxa slot (worlds from before
     // M5) are reported to the GM, never changed silently. Equipping or taking them off through Buxa fixes them.
-    const drift = game.actors.contents.filter((a) => types.has(a.type)).map((a) => ({ a, n: equipmentRef.drift(a).length })).filter((x) => x.n);
+    const drift = game.actors.contents.filter((a) => types.has(a.type) && a.type !== "npc").map((a) => ({ a, n: equipmentRef.drift(a).length })).filter((x) => x.n);
     if (drift.length) {
       runtime.logger.warn("equipment: native equipped flags differ from Buxa equipment", drift.map((x) => `${x.a.name}: ${x.n}`));
       // The GM notice (BUXA.Equip.DriftNotice) turns on with the equipment page (M5-3), when it can be acted on.

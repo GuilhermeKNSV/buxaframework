@@ -2085,7 +2085,9 @@
       "Proficiencies": "Proficiencies",
       "Attributes": "Attributes",
       "LevelField": "Level",
-      "Equipped": "Equipped"
+      "Equipped": "Equipped",
+      "EquipDetail": "No slot: its bonuses and “while equipped” effects turn on.",
+      "UnequipDetail": "Its bonuses and “while equipped” effects turn off."
     },
     "Hotbar": {
       "Toggle": "Buxa hotbar",

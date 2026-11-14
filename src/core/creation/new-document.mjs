@@ -50,14 +50,14 @@ export function newItemData(d) {
 
 /**
  * New actor presets (directories R21, board 39 A): creation-time choices, not new document types. Player is the
- * character type; NPC Quick / Visual are the npc type with its sheet mode stored; any other system type follows.
+ * character type; NPC Quick / Visual are the npc type with its sheet mode stored. Owner 2026-11-14: nothing else
+ * (encounter, group, vehicle are left out).
  * types: the system's actor types (CONFIG.Actor.documentClass.TYPES without "base").
  */
 export function actorPresets(types) {
   const out = [];
   if (types.includes("character")) out.push({ id: "player", type: "character" });
   if (types.includes("npc")) out.push({ id: "npcQuick", type: "npc", mode: "quick" }, { id: "npcVisual", type: "npc", mode: "visual" });
-  for (const t of types) if (!["character", "npc", "base"].includes(t)) out.push({ id: `type:${t}`, type: t });
   return out;
 }
 

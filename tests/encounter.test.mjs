@@ -146,8 +146,8 @@ describe("combat pane view (M10-4)", () => {
 
 import { actorPresets, newActorData } from "../src/core/creation/new-document.mjs";
 describe("new actor presets (M11b, R21, board 39 A)", () => {
-  it("Player, NPC Quick, NPC Visual, then other system types", () => {
-    expect(actorPresets(["character", "npc", "vehicle", "group"]).map((p) => p.id)).toEqual(["player", "npcQuick", "npcVisual", "type:vehicle", "type:group"]);
+  it("Player, NPC Quick, NPC Visual only (owner 2026-11-14: no encounter, group, vehicle)", () => {
+    expect(actorPresets(["character", "npc", "vehicle", "group", "encounter"]).map((p) => p.id)).toEqual(["player", "npcQuick", "npcVisual"]);
     expect(actorPresets(["npc"]).map((p) => p.id)).toEqual(["npcQuick", "npcVisual"]);
   });
   it("an NPC preset stores its sheet mode; a name is needed", () => {

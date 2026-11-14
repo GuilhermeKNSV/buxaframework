@@ -9,7 +9,7 @@
     {{#each inv.slotCells}}<span class="bxf-inv__slot" style="left: {{left}}px; top: {{top}}px"></span>{{/each}}
     <div class="bxf-inv__foot" data-bxf-foot hidden></div>
     {{#each inv.items}}
-    <div class="bxf-inv__item{{#if cells}} is-shaped{{/if}}{{#if broken}} is-broken{{/if}}" data-item-id="{{id}}" data-shape="{{shape}}" data-rot="{{rot}}" data-stack="{{stackKey}}"{{#if bag}} data-bag="1"{{/if}}
+    <div class="bxf-inv__item{{#if cells}} is-shaped{{/if}}{{#if broken}} is-broken{{/if}}{{#if worn}} is-worn{{/if}}" data-item-id="{{id}}" data-shape="{{shape}}" data-rot="{{rot}}" data-stack="{{stackKey}}"{{#if bag}} data-bag="1"{{/if}}
       style="left: {{left}}px; top: {{top}}px; width: {{width}}px; height: {{height}}px; --c: {{color}}" aria-label="{{name}}" role="button" tabindex="0">
       <span class="bxf-inv__clip" style="clip-path: {{clip}}">
         {{#if cells}}{{#each cells}}<i class="bxf-inv__cellbg" style="left: {{left}}px; top: {{top}}px; border-width: {{edges}}"></i>{{/each}}{{/if}}

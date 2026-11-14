@@ -127,10 +127,26 @@ for (const [label, width, height] of [["", 860, 760], ["-narrow", 640, 720]]) {
 Handlebars.registerPartial("bxf-npc-quick", readFileSync(`${root}templates/actor/npc-quick.hbs`, "utf8"));
 const npcActor = { ...actor, type: "npc", _source: { ...actor._source, flags: { buxaframework: { ...actor._source.flags.buxaframework, npc: { schemaVersion: 1, mode: "quick", overrides: { dex: { value: 22 } } } } } } };
 const npcCtx = { ...buildActorSheetContext({ state: svc.state(npcActor), actor: { name: "Bandit Captain of the Red Hollow", img: actor.img, fields: {}, damageReduction: 0 }, ui: {}, isGM: true, isOwner: true, localize, format }), quick: true };
+// Owner 2026-11-14: an NPC's inventory sits on Basic (no Inventory tab, no equipment); two items marked equipped.
+{
+  const { defaultInventoryConfig, readBoard, emptyPlacements } = await import("../src/core/inventory/board.mjs");
+  const { buildInventoryContext } = await import("../src/ui/sheets/inventory-context.mjs");
+  const ic = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/${p}`).href;
+  const its = [
+    { id: "sword", name: "Longsword", img: ic("weapons/swords/sword-guard-blue.webp"), quantity: 1, rarity: "rare", shape: [[0, 0], [0, 1], [0, 2]] },
+    { id: "pot", name: "Healing Potion", img: ic("consumables/potions/bottle-round-corked-red.webp"), quantity: 3, rarity: "uncommon" },
+    { id: "ring", name: "Ring of Mist", img: ic("equipment/finger/ring-ball-gold.webp"), quantity: 1, rarity: "epic" }
+  ];
+  npcCtx.inv = buildInventoryContext(readBoard({ ...defaultInventoryConfig(), mode: "complex", columns: 10, rows: 4 }, its, { ...emptyPlacements(), cells: { sword: { x: 0, y: 0, rot: 0 }, pot: { x: 1, y: 0, rot: 0 }, ring: { x: 2, y: 0, rot: 0 } } }), { editable: true, localize, format });
+  for (const it of npcCtx.inv.items) it.worn = it.id !== "pot";
+  npcCtx.npcSheet = true;
+  Handlebars.registerPartial("bxf-inv-grid", readFileSync(`${root}templates/actor/inventory-grid.hbs`, "utf8"));
+  Handlebars.registerPartial("bxf-inv-bags", readFileSync(`${root}templates/actor/inventory-bags.hbs`, "utf8"));
+}
 const npcTpl = (n) => Handlebars.compile(readFileSync(`${root}templates/actor/${n}.hbs`, "utf8"))(npcCtx);
 for (const [label, width, height] of [["", 620, 640], ["-narrow", 460, 700]]) {
   const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
-<body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-player-sheet", title: "Bandit Captain", body: npcTpl("header") + npcTpl("basic"), width, height })}
+<body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-player-sheet", title: "Bandit Captain", body: npcTpl("header") + npcTpl("basic") + npcTpl("inventory"), width, height }).replace('class="application bxf bxf-player-sheet', 'class="application bxf bxf-player-sheet is-npc')}
 <script>${tabs}const m=createTabMemory();const r=document.querySelector('.application');applyTabs(r,m,'k');</script></body></html>`;
   const file = `${root}design/previews/npc-quick${label}.html`;
   writeFileSync(file, html);

@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
 <link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
 <link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
-<body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-player-sheet themed theme-dark" style="position:relative;width:460px;height:700px;display:flex;flex-direction:column">
+<body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-player-sheet is-npc themed theme-dark" style="position:relative;width:460px;height:700px;display:flex;flex-direction:column">
 <header class="window-header"><h1 class="window-title">Bandit Captain</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
 <section class="window-content"><div class="bxf-ps__part">
 <header class="bxf-ps__head">
@@ -44,7 +44,7 @@
 <nav class="bxf-tabs bxf-ps__tabs" data-bxf-tab-group="sheet" role="tablist">
   <button type="button" class="bxf-tab" role="tab" data-bxf-tab="basic">Basic</button>
   
-  <button type="button" class="bxf-tab" role="tab" data-bxf-tab="inventory">Inventory</button>
+  
 </nav>
 </div>
 <div class="bxf-ps__part">
@@ -127,6 +127,53 @@
   <div class="bxf-npcq__chips"><button type="button" class="bxf-npcq__chip" data-action="bxfRollMenu" data-kind="proficiency" data-id="archery">Archery <b>+7</b></button><button type="button" class="bxf-npcq__chip" data-action="bxfRollMenu" data-kind="proficiency" data-id="stealth">Stealth <b>+6</b></button><button type="button" class="bxf-npcq__chip" data-action="bxfRollMenu" data-kind="proficiency" data-id="survival">Survival <b>+4</b></button><button type="button" class="bxf-npcq__chip" data-action="bxfRollMenu" data-kind="proficiency" data-id="perception">Perception <b>+3</b></button><button type="button" class="bxf-npcq__chip" data-action="bxfRollMenu" data-kind="proficiency" data-id="athletics">Athletics <b>+3</b></button><button type="button" class="bxf-npcq__chip" data-action="bxfRollMenu" data-kind="proficiency" data-id="arcana">Arcana <b>+0</b></button><button type="button" class="bxf-npcq__chip" data-action="bxfRollMenu" data-kind="proficiency" data-id="persuasion">Persuasion <b>+2</b></button></div>
   
 </div>
+</section>
+</div>
+<div class="bxf-ps__part">
+<section class="bxf-tab-panel bxf-ps__panel is-npc-inv" data-bxf-tab-group="sheet" data-bxf-tab="basic">
+  <!-- Equipment and inventory side by side (owner 2026-11-09: Foundry windows are not made for long sheets); they wrap on a narrow window. -->
+  <div class="bxf-invpage">
+  <div class="bxf-inv__body">
+  <!-- Framed like the equipment panel above it (owner 2026-11-09): title plate on the frame, Sort on its corner. -->
+  <div class="bxf-inv__frame" style="width: 480px">
+  <span class="bxf-eq__title">Inventory</span>
+  
+  <button type="button" class="bxf-inv__sort" data-action="bxfInvSort">Sort ▾</button>
+  <div class="bxf-inv__grid" data-bxf-grid data-mode="complex" data-cell="48"
+    style="width: 480px; height: 192px; --cell: 48px">
+    
+    <div class="bxf-inv__foot" data-bxf-foot hidden></div>
+    <div class="bxf-inv__item" data-item-id="pot" data-shape="[[0,0]]" data-rot="0" data-stack=""
+      style="left: 48px; top: 0px; width: 48px; height: 48px; --c: var(--bxf-rarity-uncommon)" aria-label="Healing Potion" role="button" tabindex="0">
+      <span class="bxf-inv__clip" style="clip-path: none">
+        
+        <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/consumables/potions/bottle-round-corked-red.webp" alt="" draggable="false" class="" style="--rot: 0deg; width: 38px; height: 38px; transform: none">
+      </span>
+      <span class="bxf-inv__qty">×3</span>
+    </div>
+    <div class="bxf-inv__item is-worn" data-item-id="ring" data-shape="[[0,0]]" data-rot="0" data-stack=""
+      style="left: 96px; top: 0px; width: 48px; height: 48px; --c: var(--bxf-rarity-epic)" aria-label="Ring of Mist" role="button" tabindex="0">
+      <span class="bxf-inv__clip" style="clip-path: none">
+        
+        <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/equipment/finger/ring-ball-gold.webp" alt="" draggable="false" class="" style="--rot: 0deg; width: 38px; height: 38px; transform: none">
+      </span>
+      
+    </div>
+    <div class="bxf-inv__item is-worn" data-item-id="sword" data-shape="[[0,0],[0,1],[0,2]]" data-rot="0" data-stack=""
+      style="left: 0px; top: 0px; width: 48px; height: 144px; --c: var(--bxf-rarity-rare)" aria-label="Longsword" role="button" tabindex="0">
+      <span class="bxf-inv__clip" style="clip-path: none">
+        
+        <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/swords/sword-guard-blue.webp" alt="" draggable="false" class="" style="--rot: 0deg; width: 38px; height: 134px; transform: none">
+      </span>
+      
+    </div>
+  </div>
+  </div>
+  
+</div>
+
+  
+  </div>
 </section>
 </div>
 </section></div>

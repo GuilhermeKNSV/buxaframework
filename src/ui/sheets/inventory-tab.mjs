@@ -44,6 +44,12 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
   function context(actor, sheet = null) {
     const inv = buildInventoryContext(inventory.board(actor), { editable: actor.isOwner, localize: L, format: F, plainDefault: plainDefault() });
     inv.bags = bagsUi.context(actor, sheet);
+    // NPCs (owner 2026-11-14): no equipment slots; "Equip" in the right-click menu only sets the item's own equipped
+    // flag (bonuses and "while equipped" effects follow it), and the grid marks it.
+    if (actor.type === "npc") {
+      for (const it of inv.items ?? []) it.worn = actor.items.get(it.id)?._source?.system?.equipped === true;
+      return inv;
+    }
     if (!equipment) return inv;
     // Equipment panel on top of the Inventory tab (design m5/Sheet).
     const ctx = inventory.context(actor);
@@ -287,7 +293,9 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     const acts = itemContextFor ? itemContextFor(doc).actions : { canUse: true, showRecharge: false, why: "", rechargeLabel: L("BUXA.Item.RechargeAction") };
     const usable = rules && (rules.dice.length || rules.uses || rules.onUse?.length);
     const hasScene = Boolean(env.canvas?.scene);
-    const equipEntry = eqTab?.menuEntry(actor, id, model) ?? null;
+    const npcWorn = actor.type === "npc" ? doc._source.system?.equipped === true : null;
+    const equipEntry = npcWorn === null ? eqTab?.menuEntry(actor, id, model) ?? null
+      : actor.isOwner && "equipped" in (doc._source.system ?? {}) ? { key: npcWorn ? "unequip" : "equip", label: L(npcWorn ? "BUXA.Equip.Menu.TakeOff" : "BUXA.Equip.Menu.Equip"), detail: L(npcWorn ? "BUXA.Npc.UnequipDetail" : "BUXA.Npc.EquipDetail") } : null;
     const entries = [
       equipEntry,
       bagsUi.menuEntry(sheet, id, model),
@@ -315,7 +323,8 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
       {
         // Items R100: every action reports its result.
         if (key === "open") doc.sheet?.render({ force: true });
-        if (key === "equip" || key === "unequip") eqTab?.toggleEquip(sheet, id);
+        if ((key === "equip" || key === "unequip") && npcWorn !== null) await gateway?.update(doc, { system: { equipped: key === "equip" } }, { context: { action: `npc-${key}` } });
+        else if (key === "equip" || key === "unequip") eqTab?.toggleEquip(sheet, id);
         if (key === "use" && rules) {
           const res = await itemUse.use(doc, rules);
           if (res.ok) notices.info(F("BUXA.Inv.Done.Used", { item: doc.name })); else explainUse(res, L);

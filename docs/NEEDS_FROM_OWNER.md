@@ -1,5 +1,10 @@
 # Needs from owner (living checklist)
 
+## Open — NPC sheet and creation (owner 2026-11-14): check in Foundry
+- [ ] New actor offers only Player, NPC · Quick, NPC · Visual.
+- [ ] An NPC sheet has no Inventory tab and no equipment: the inventory (and the GM's drop table) sit under Basic, one scroll.
+- [ ] Right-click an NPC item → Equip: gold edge + E; its bonuses / "while equipped" effects turn on; Take off turns them off.
+
 ## Open — My settings (board 46 A): check in Foundry
 - [ ] As a player: the "My settings" button sits just above the players list (and follows it); it opens the window.
 - [ ] Carousel size / hotbar size sliders change them live; "changed ↺" puts one back; "Reset all to defaults" puts everything back (keys too).

@@ -41,6 +41,13 @@
   /* Vertical scroll only: nothing (tips, ghosts) may push the page sideways (owner 2026-11-09). */
   .bxf .bxf-ps__panel { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 14px 18px; }
   .bxf .bxf-ps__panel.is-active { display: flex; flex-direction: column; gap: 12px; }
+  /* NPC (owner 2026-11-14): Basic and the inventory are one page that scrolls together. */
+  .bxf.bxf-player-sheet.is-npc .window-content { overflow-x: hidden; overflow-y: auto; }
+  .bxf.bxf-player-sheet.is-npc .bxf-ps__panel.is-active { flex: none; overflow: visible; }
+  .bxf.bxf-player-sheet.is-npc .bxf-ps__panel.is-npc-inv.is-active { padding-top: 0; }
+  /* A window narrower than the grid scrolls the grid sideways instead of squeezing it. */
+  .bxf.bxf-player-sheet.is-npc .bxf-ps__panel.is-npc-inv .bxf-inv__body { max-width: 100%; overflow-x: auto; padding-bottom: 4px; }
+  .bxf.bxf-player-sheet.is-npc .bxf-ps__panel.is-npc-inv .bxf-inv__frame { max-width: none; }
 
   /* Buttons shared by rows */
   .bxf .window-content .bxf-ps__step {

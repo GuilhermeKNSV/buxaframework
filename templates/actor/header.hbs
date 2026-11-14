@@ -30,6 +30,6 @@
 <nav class="bxf-tabs bxf-ps__tabs" data-bxf-tab-group="sheet" role="tablist">
   <button type="button" class="bxf-tab" role="tab" data-bxf-tab="basic">{{tabLabel}}</button>
   {{#unless quick}}{{#if (or proficiencies.show otherStats.show)}}<button type="button" class="bxf-tab" role="tab" data-bxf-tab="stats">{{localize "BUXA.Sheet.Stats"}}</button>{{/if}}{{/unless}}
-  <button type="button" class="bxf-tab" role="tab" data-bxf-tab="inventory">{{localize "BUXA.Sheet.Inventory"}}</button>
+  {{#unless npcSheet}}<button type="button" class="bxf-tab" role="tab" data-bxf-tab="inventory">{{localize "BUXA.Sheet.Inventory"}}</button>{{/unless}}
 </nav>
 </div>

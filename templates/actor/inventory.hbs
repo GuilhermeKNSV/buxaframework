@@ -1,5 +1,5 @@
 <div class="bxf-ps__part">
-<section class="bxf-tab-panel bxf-ps__panel" data-bxf-tab-group="sheet" data-bxf-tab="inventory">
+<section class="bxf-tab-panel bxf-ps__panel{{#if npcSheet}} is-npc-inv{{/if}}" data-bxf-tab-group="sheet" data-bxf-tab="{{#if npcSheet}}basic{{else}}inventory{{/if}}">
   <!-- Equipment and inventory side by side (owner 2026-11-09: Foundry windows are not made for long sheets); they wrap on a narrow window. -->
   <div class="bxf-invpage">
   {{#if inv.eq}}

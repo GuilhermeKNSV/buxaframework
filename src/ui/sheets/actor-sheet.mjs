@@ -76,6 +76,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         fx: fxStrip?.context(actor),
         // Quick NPC (M7, board 29 A): one dense page, no Stats page, no level-up effects.
         quick: npc?.modeOf(actor) === "quick",
+        // Owner 2026-11-14: an NPC's inventory sits on Basic (no Inventory tab, no equipment slots).
+        npcSheet: actor.type === "npc",
         drops: dropTable?.context(actor) ?? null
       };
     }
@@ -93,6 +95,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
     async _onRender(context, options) {
       await super._onRender(context, options);
       this.#pulse(context);
+      this.element.classList.toggle("is-npc", this.actor.type === "npc");
       invTab?.afterRender(this);
       fxStrip?.afterRender(this);
     }
