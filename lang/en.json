@@ -2924,6 +2924,63 @@
         "showcase": "Music when a boss appears (a share of your music volume)"
       },
       "Showcase": "Boss showcase volume"
+    },
+    "Pl": {
+      "Title": "Playlists",
+      "NewPlaylist": "Playlist",
+      "Classic": "Classic list",
+      "BuxaView": "Buxa view",
+      "File": "File",
+      "Prev": "Previous",
+      "Next": "Next",
+      "Pause": "Pause",
+      "Stop": "Stop",
+      "Repeat": "Repeat",
+      "TrackVolume": "Track volume",
+      "Nothing": "Nothing is playing.",
+      "PasteHint": "Paste a YouTube link…",
+      "Files": "Files",
+      "Empty": "No playlists yet. Paste a YouTube link or pick a file to start.",
+      "NoTracks": "No tracks yet.",
+      "PlayAll": "Play",
+      "StopAll": "Stop",
+      "Mode": {
+        "off": "one at a time",
+        "sequential": "in order",
+        "shuffle": "shuffle",
+        "together": "all together"
+      },
+      "Menu": {
+        "Edit": "Edit (trim, fades, volume)",
+        "PlayNow": "Play now",
+        "Move": "Move to playlist…",
+        "CopyLink": "Copy link",
+        "Remove": "Remove",
+        "Mode": "Change order",
+        "Settings": "Playlist settings",
+        "DeletePlaylist": "Delete playlist"
+      },
+      "Name": "Name",
+      "Create": "Create",
+      "Singles": "Single tracks",
+      "Playlist": "Playlist",
+      "Kind": "Kind",
+      "Add": "Add",
+      "AddTitle": "Add music",
+      "Move": "Move",
+      "Untitled": "Untitled",
+      "NotYouTube": "That is not a YouTube link.",
+      "NotFound": "YouTube cannot find that video.",
+      "NoEmbed": "This video cannot be played outside YouTube (its owner blocks it).",
+      "Embeddable": "can be played inside Foundry",
+      "Unknown": "could not check; it will be tried when played",
+      "Added": "{name} added to {playlist}.",
+      "NoOther": "There is no other playlist.",
+      "Copied": "Link copied.",
+      "RemoveAsk": "Remove {name} from {playlist}?",
+      "YouTube": "YouTube", "YT": "YT",
+  "Ad": "YouTube ad",
+      "AdHint": "· the table's music comes back right after, in sync."
     }
   }
 }

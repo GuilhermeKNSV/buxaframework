@@ -14,3 +14,36 @@ describe("Equalize sound (board 58 A)", () => {
     expect(toGain("x")).toBe(0);
   });
 });
+
+import { parseYouTube, readTrack, positionAt, fmtTime, parseTime, trimProblems } from "../src/core/sound/tracks.mjs";
+describe("YouTube tracks (board 58 A)", () => {
+  it("reads every common link shape", () => {
+    const id = "dQw4w9WgXcQ";
+    for (const u of [`https://www.youtube.com/watch?v=${id}`, `youtu.be/${id}`, `https://m.youtube.com/watch?v=${id}&list=x`, `https://youtube.com/shorts/${id}`, `https://www.youtube.com/embed/${id}`, `https://music.youtube.com/watch?v=${id}`, id]) expect(parseYouTube(u)?.videoId).toBe(id);
+    expect(parseYouTube(`https://youtu.be/${id}?t=1m30s`).start).toBe(90);
+    expect(parseYouTube(`https://www.youtube.com/watch?v=${id}&t=75`).start).toBe(75);
+    expect(parseYouTube("https://vimeo.com/123")).toBeNull();
+    expect(parseYouTube("not a link")).toBeNull();
+  });
+  it("reads the flag safely", () => {
+    expect(readTrack({ schemaVersion: 2, source: "youtube", videoId: "dQw4w9WgXcQ" })).toBeNull();
+    expect(readTrack({ schemaVersion: 1, source: "youtube", videoId: "bad" })).toBeNull();
+    expect(readTrack({ schemaVersion: 1, source: "file", start: 10, end: 5 })).toMatchObject({ start: 10, end: null });
+  });
+  it("late joiners land where the table is; repeat wraps the part; a part ends", () => {
+    const t = readTrack({ schemaVersion: 1, source: "youtube", videoId: "dQw4w9WgXcQ", start: 40, end: 70, startedAt: 1000 });
+    expect(positionAt(t, 11000)).toEqual({ at: 50, ended: false });
+    expect(positionAt(t, 41000, true).at).toBeCloseTo(50);
+    expect(positionAt(t, 41000)).toEqual({ at: 70, ended: true });
+  });
+  it("times read and print both ways", () => {
+    expect(fmtTime(83.4)).toBe("1:23");
+    expect(fmtTime(83.45, true)).toBe("1:23.4");
+    expect(fmtTime(3725)).toBe("1:02:05");
+    expect(parseTime("1:23.4")).toBeCloseTo(83.4);
+    expect(parseTime("90")).toBe(90);
+    expect(parseTime("x:1")).toBeNull();
+    expect(trimProblems({ start: 10, end: 5 })).toEqual(["end"]);
+    expect(trimProblems({ start: 0, end: null, fadeIn: 40 })).toEqual(["fadeIn"]);
+  });
+});

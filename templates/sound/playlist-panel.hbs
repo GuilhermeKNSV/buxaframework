@@ -1,0 +1,68 @@
+{{!-- Playlists tab (board 58 A). Context: ui/sound/playlist-context. --}}
+<section class="bxf bxf-pl" aria-label="{{localize "BUXA.Pl.Title"}}">
+  <header class="bxf-pl__head">
+    <span class="bxf-pl__title">{{localize "BUXA.Pl.Title"}}</span>
+    {{#if isGM}}<button type="button" class="bxf-pl__link" data-pl="new">+ {{localize "BUXA.Pl.NewPlaylist"}}</button>
+    <button type="button" class="bxf-pl__link is-quiet" data-pl="classic">{{localize "BUXA.Pl.Classic"}}</button>{{/if}}
+  </header>
+
+  {{#if now}}
+  <div class="bxf-pl__now{{#if now.yt}} is-yt{{/if}}" data-pl-now data-sound="{{now.id}}" data-playlist="{{now.playlistId}}" data-length="{{now.lengthSec}}">
+    <span class="bxf-pl__cover is-{{now.cover}}">{{#if now.thumb}}<img src="{{now.thumb}}" alt="">{{/if}}<i class="bxf-pl__eq" aria-hidden="true"><b></b><b></b><b></b></i></span>
+    <div class="bxf-pl__nowbody">
+      <b class="bxf-pl__nowname">{{now.name}}</b>
+      <span class="bxf-pl__nowsub">{{#if now.yt}}<span class="bxf-pl__yt">{{localize "BUXA.Pl.YouTube"}}</span>{{else}}<span class="bxf-pl__file">{{localize "BUXA.Pl.File"}}</span>{{/if}}<span>{{now.playlistName}}</span>{{#if now.cut}}<span class="bxf-pl__cut">{{now.cut}}</span>{{/if}}</span>
+      <span class="bxf-pl__prog"><span data-pl-time>{{now.elapsedText}}</span><span class="bxf-pl__bar"><i data-pl-bar style="width: {{now.pct}}%"></i></span><span>{{now.lengthText}}</span></span>
+      {{#if isGM}}
+      <span class="bxf-pl__ctl">
+        <button type="button" class="bxf-pl__ico" data-pl="prev" aria-label="{{localize "BUXA.Pl.Prev"}}"><i class="fa-solid fa-backward-step" inert></i></button>
+        <button type="button" class="bxf-pl__ico is-main" data-pl="pause" aria-label="{{localize "BUXA.Pl.Pause"}}"><i class="fa-solid fa-pause" inert></i></button>
+        <button type="button" class="bxf-pl__ico" data-pl="next" aria-label="{{localize "BUXA.Pl.Next"}}"><i class="fa-solid fa-forward-step" inert></i></button>
+        <button type="button" class="bxf-pl__ico{{#if now.repeat}} is-on{{/if}}" data-pl="repeat" aria-pressed="{{now.repeat}}" aria-label="{{localize "BUXA.Pl.Repeat"}}"><i class="fa-solid fa-repeat" inert></i></button>
+        <button type="button" class="bxf-pl__ico" data-pl="stop" aria-label="{{localize "BUXA.Pl.Stop"}}"><i class="fa-solid fa-stop" inert></i></button>
+        <label class="bxf-pl__vol"><i class="fa-solid fa-volume-low" inert></i><input type="range" min="0" max="100" step="1" value="{{now.volume}}" data-pl-vol style="--p: {{now.volume}}%" aria-label="{{localize "BUXA.Pl.TrackVolume"}}"></label>
+      </span>
+      {{/if}}
+    </div>
+  </div>
+  {{#each others}}<div class="bxf-pl__also"><i class="fa-solid fa-volume-high" inert></i><span>{{name}}</span><em>{{playlistName}}</em>{{#if ../isGM}}<button type="button" class="bxf-pl__ico is-sm" data-pl="stop" data-sound="{{id}}" data-playlist="{{playlistId}}" aria-label="{{localize "BUXA.Pl.Stop"}}"><i class="fa-solid fa-stop" inert></i></button>{{/if}}</div>{{/each}}
+  {{else}}
+  <div class="bxf-pl__silent">{{localize "BUXA.Pl.Nothing"}}</div>
+  {{/if}}
+
+  {{#if isGM}}
+  <div class="bxf-pl__add">
+    <input type="text" class="bxf-pl__paste" data-pl-paste placeholder="{{hint}}" aria-label="{{hint}}">
+    <button type="button" class="bxf-btn" data-pl="files"><i class="fa-solid fa-file-audio" inert></i> {{localize "BUXA.Pl.Files"}}</button>
+  </div>
+  {{#if empty}}<p class="bxf-pl__silent">{{localize "BUXA.Pl.Empty"}}</p>{{/if}}
+  <div class="bxf-pl__lists">
+    {{#each playlists}}
+    <div class="bxf-pl__list{{#if open}} is-open{{/if}}{{#if playing}} is-playing{{/if}}" data-playlist="{{id}}">
+      <div class="bxf-pl__lhead" data-pl="toggle" role="button" tabindex="0" aria-expanded="{{open}}">
+        <span class="bxf-pl__cover is-sm is-{{cover}}"></span>
+        <b>{{name}}</b>
+        <small>{{count}} · {{mode}}</small>
+        <button type="button" class="bxf-pl__ico is-sm" data-pl="{{#if playing}}stopall{{else}}playall{{/if}}" aria-label="{{#if playing}}{{localize "BUXA.Pl.StopAll"}}{{else}}{{localize "BUXA.Pl.PlayAll"}}{{/if}}"><i class="fa-solid {{#if playing}}fa-stop{{else}}fa-play{{/if}}" inert></i></button>
+      </div>
+      <div class="bxf-pl__tracks">
+        <div class="bxf-pl__tracksin">
+          {{#each sounds}}
+          <div class="bxf-pl__tr{{#if playing}} is-on{{/if}}" data-sound="{{id}}" data-playlist="{{playlistId}}" data-pl="track" role="button" tabindex="0">
+            <span class="bxf-pl__n">{{#if playing}}<i class="fa-solid fa-volume-high" inert></i>{{else}}{{n}}{{/if}}</span>
+            <span class="bxf-pl__cover is-xs is-{{cover}}">{{#if thumb}}<img src="{{thumb}}" alt="" loading="lazy">{{/if}}</span>
+            <span class="bxf-pl__trname">{{name}}</span>
+            {{#if cut}}<span class="bxf-pl__cut">{{cut}}</span>{{/if}}
+            {{#if yt}}<span class="bxf-pl__yt">{{localize "BUXA.Pl.YT"}}</span>{{/if}}
+            <span class="bxf-pl__len">{{length}}</span>
+          </div>
+          {{else}}<p class="bxf-pl__silent">{{localize "BUXA.Pl.NoTracks"}}</p>{{/each}}
+        </div>
+      </div>
+    </div>
+    {{/each}}
+  </div>
+  {{else}}
+  <button type="button" class="bxf-btn bxf-pl__eqbtn" data-pl="equalize"><i class="fa-solid fa-sliders" inert></i> {{localize "BUXA.Sound.Title"}}</button>
+  {{/if}}
+</section>
