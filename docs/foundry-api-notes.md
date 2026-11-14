@@ -349,3 +349,6 @@ Status: VERIFIED (client/common source).
 
 ## Combatant fields used by encounter plans (V14 build 369, verified 2026-11-14)
 - `common/documents/combatant.mjs` schema: `actorId`, `tokenId` (ForeignDocumentField, idOnly), `name` (StringField), `hidden` (BooleanField), plus `flags`. A combatant may be created without a token (Buxa's "not placed") and given its own `name` ("Goblin 2").
+
+## Cancelling a document creation (V14 build 369, verified 2026-11-14)
+- `client/data/client-backend.mjs` ~l.104: `Hooks.call(\`preCreate${type}\`, doc, createData, options, userId)`; a `false` result skips that document ("creation prevented"). Runs on the client that asked. Buxa blocks dnd5e's Bloodied (`statuses: ["bloodied"]`, dnd5e `updateBloodied`) and automatic downed effects (`flags.dnd5e.autoDowned`, dnd5e `updateDowned`) this way when the world switch `deathMarks` is off.

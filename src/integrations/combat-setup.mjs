@@ -3,6 +3,7 @@ import { createCombatTurns } from "./combat-turns.mjs";
 import { createEncounter } from "../services/encounter.mjs";
 import { createNpcPlacement } from "./npc-placement.mjs";
 import { createFormationPlacement } from "./formation-placement.mjs";
+import { installDeathMarks } from "./death-marks.mjs";
 import { createPlans } from "../services/plans.mjs";
 import { installMovementRuler } from "./movement-ruler.mjs";
 import { installTurnMarker } from "./turn-marker.mjs";
@@ -35,7 +36,9 @@ export function setupCombat({ env, runtime, inventory, loot, effects, notify }) 
   const marker = installTurnMarker({ env, enabled: () => runtime.registry.get("turnMarker") !== false, style: () => runtime.registry.get("turnMarkerStyle") ?? "pointer",
     boss: (token) => runtime.registry.get("bossLook") !== false && isBoss(token.actor) });
   runtime.events.on("setting.changed", (p) => { if (["turnMarker", "turnMarkerStyle", "bossLook"].includes(p?.key)) marker?.refreshAll(); });
-  const turns = createCombatTurns({ env, events: runtime.events, effects, logger: runtime.logger });
+  const marksWanted = () => runtime.registry.get("deathMarks") === true;
+  const marks = installDeathMarks({ env, enabled: marksWanted });
+  const turns = createCombatTurns({ env, events: runtime.events, effects, logger: runtime.logger, marks: marksWanted });
   turns.start();
   const kill = createKill({
     gateway: runtime.gateway, authority: runtime.authority, inventory, loot, getRules: () => runtime.registry.get("lootRules"),
@@ -48,7 +51,8 @@ export function setupCombat({ env, runtime, inventory, loot, effects, notify }) 
       combatantsOf: (token) => game.combats.contents.flatMap((c) => c.combatants.filter((x) => x.tokenId === token.id && x.sceneId === token.parent?.id)),
       defeatedStatus: CONFIG.specialStatusEffects.DEFEATED
     },
-    events: runtime.events, logger: runtime.logger, dropCarried: () => runtime.registry.get("npcInventoryDrops") !== false
+    events: runtime.events, logger: runtime.logger, dropCarried: () => runtime.registry.get("npcInventoryDrops") !== false,
+    marks: { wanted: marksWanted, clear: (actor, status) => marks.clear(actor, status) }
   });
   kill.register();
   runtime.events.on("combat:defeated", ({ combatant, defeated }) => {

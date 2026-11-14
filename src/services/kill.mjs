@@ -15,11 +15,12 @@ import { isDown } from "../core/combat/turns.mjs";
  *
  * deps: { gateway, authority, inventory: { receive(actor, data) }, loot: { internals }, getRules() → { lootDistance },
  *         foundry: { scene(id), actor(uuid), user(id), tokensOf(actor, scene), grid(scene), combatantsOf(token) → Combatant[],
- *                    defeatedStatus }, rand(), now(), events?, logger, dropCarried() → boolean }
+ *                    defeatedStatus }, rand(), now(), events?, logger, dropCarried() → boolean,
+ *         marks: { wanted() → boolean, clear(actor, status) } (dnd5e / Foundry death marks, owner 2026-11-14) }
  */
 export const CORPSE_TINT = "#6f6f6f";
 
-export function createKill({ gateway, authority, inventory, loot, getRules, foundry: F, rand = Math.random, now = () => Date.now(), events, logger, dropCarried = () => false }) {
+export function createKill({ gateway, authority, inventory, loot, getRules, foundry: F, rand = Math.random, now = () => Date.now(), events, logger, dropCarried = () => false, marks = { wanted: () => true, clear: async () => {} } }) {
   const reject = (why) => { throw new AuthorityRejection(why); };
   const killOf = (token) => readKill(token._source?.flags?.buxaframework?.kill);
   const dropsOf = (actor) => readDrops(actor?._source?.flags?.buxaframework?.drops ?? actor?.flags?.buxaframework?.drops);
@@ -63,7 +64,9 @@ export function createKill({ gateway, authority, inventory, loot, getRules, foun
     if (!kill.done.defeated) {
       // Killed by the GM: defeated for good (no longer "marked by Buxa at 0 HP", so healing never revives it).
       for (const c of F.combatantsOf(token)) await c.update({ defeated: true, "flags.buxaframework.autoDefeated": false });
-      await actor.toggleStatusEffect?.(F.defeatedStatus, { overlay: true, active: true });
+      // Foundry's skull and dnd5e's Bloodied / Dead only when the world wants them; Buxa's corpse shows death.
+      if (marks.wanted()) await actor.toggleStatusEffect?.(F.defeatedStatus, { overlay: true, active: true });
+      else await marks.clear(actor, F.defeatedStatus);
       kill = await mark(token, "defeated");
     }
     if (!kill.done.ground) {

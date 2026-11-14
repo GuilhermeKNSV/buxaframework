@@ -19,7 +19,7 @@ import { turnSteps, turnKey, countFrom, isDown } from "../core/combat/turns.mjs"
  */
 export const HISTORY_SIZE = 50;
 
-export function createCombatTurns({ env, events, effects, logger }) {
+export function createCombatTurns({ env, events, effects, logger, marks = () => true }) {
   const seen = new Map();
   const queues = new Map();
   const history = [];
@@ -100,7 +100,8 @@ export function createCombatTurns({ env, events, effects, logger }) {
     if (down === c.isDefeated || (!down && !ours)) return;
     const status = env.CONFIG.specialStatusEffects.DEFEATED;
     await c.update({ defeated: down, [`flags.${MODULE_ID}.autoDefeated`]: down });
-    await c.actor.toggleStatusEffect?.(status, { overlay: true, active: down });
+    // The skull overlay only when the world wants Foundry's death marks (owner 2026-11-14).
+    if (marks() || !down) await c.actor.toggleStatusEffect?.(status, { overlay: true, active: down });
     events?.emit("combat:defeated", { combat, combatant: c, defeated: down });
     publish(down ? "combatantDefeated" : "combatantRevived", { combat, combatant: c, defeated: down });
   }

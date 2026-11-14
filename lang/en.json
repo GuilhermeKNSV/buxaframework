@@ -294,6 +294,10 @@
       "BossShowcase": {
         "Name": "Boss showcase",
         "Hint": "Right-click a boss in the combat pane to give it an entrance: a big animation for everyone on its first turn. Off: never plays."
+      },
+      "DeathMarks": {
+        "Name": "dnd5e and Foundry death marks",
+        "Hint": "The Bloodied effect (with its floating text) at half health, dnd5e's automatic Dead effect, and Foundry's skull on defeated creatures. Off: none of them; Buxa's corpse look shows who is dead."
       }
     },
     "SafeMode": {
