@@ -1,27 +1,54 @@
-/* Roll cards (board 55 B, owner 2026-11-14): dice as small squares (owner: square, not die shapes) with their faces, bonuses, "=", the total in a
-   box; and the GM's drag of a total onto a creature. Square edges. */
+/* Chat messages for rolls and item uses (board 56 C, owner 2026-11-14): the total in a tile down the left, the rest on
+   the right; and the GM's drag of a total onto a creature. Square edges, round portrait. */
 @layer bxf.features {
-  .dice-roll.bxf-rolled .dice-formula, .dice-roll.bxf-rolled .dice-total { display: none; }
-  .bxf.bxf-roll { --c: var(--bxf-accent); padding: 4px 0 2px; color: var(--bxf-ink); font: 600 12px var(--bxf-font-sans); }
-  .bxf.bxf-roll.is-damage { --c: var(--bxf-invalid); }
-  .bxf.bxf-roll.is-nat20 { --c: var(--bxf-rarity-legendary); }
-  .bxf.bxf-roll.is-nat1 { --c: var(--bxf-invalid); }
-  .bxf .bxf-roll__math { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-  .bxf .bxf-roll__die { position: relative; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0; box-sizing: border-box; border: none; background: var(--bxf-surface-2); box-shadow: inset 0 0 0 1px var(--bxf-line-strong); color: white; font: 800 14px/1 var(--bxf-font-display); }
-  .bxf.bxf-roll.is-damage .bxf-roll__die { background: color-mix(in srgb, var(--bxf-invalid) 30%, var(--bxf-surface-1)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bxf-invalid) 60%, transparent); }
-  .bxf.bxf-roll.is-nat20 .bxf-roll__die:not(.is-drop) { background: color-mix(in srgb, var(--bxf-rarity-legendary) 35%, var(--bxf-surface-1)); box-shadow: inset 0 0 0 1px var(--bxf-rarity-legendary); }
-  .bxf .bxf-roll__die.is-drop { opacity: 0.35; }
-  .bxf .bxf-roll__die.is-minus span::before { content: "−"; }
-  .bxf .bxf-roll__mod { padding: 1px 6px; box-shadow: inset 0 0 0 1px var(--bxf-line-strong); color: var(--bxf-ink-muted); font: 700 12px var(--bxf-font-sans); }
-  .bxf .bxf-roll__eq { color: var(--bxf-ink-faint); font: 700 14px var(--bxf-font-sans); }
-  .bxf .bxf-roll__total {
-    display: flex; align-items: center; justify-content: center; min-width: 50px; height: 38px; margin-left: auto; padding: 0 10px; box-sizing: border-box;
-    background: linear-gradient(160deg, var(--bxf-surface-2), var(--bxf-surface-0)); box-shadow: inset 0 0 0 2px var(--c), 0 6px 14px rgba(0, 0, 0, 0.5);
-    color: white; font: 800 24px var(--bxf-font-display);
+  /* Foundry's and dnd5e's own parts of a message Buxa draws: header and roll block hidden (the roll's details still
+     open from the tile); anything else in the message (dnd5e buttons, damage application) stays below the card. */
+  .chat-message.bxf-chatmsg .dice-roll.bxf-rolled .dice-flavor, .chat-message.bxf-chatmsg .dice-roll.bxf-rolled .dice-formula, .chat-message.bxf-chatmsg .dice-roll.bxf-rolled .dice-total { display: none; }
+
+  .bxf.bxf-msg {
+    --c: var(--bxf-accent);
+    display: flex; flex-direction: column; overflow: hidden; color: var(--bxf-ink); font: 600 12px var(--bxf-font-sans);
+    background: var(--bxf-surface-1); box-shadow: inset 0 0 0 1px var(--bxf-line);
   }
-  .bxf .bxf-roll__total[data-bxf-total] { cursor: grab; touch-action: none; }
-  .bxf .bxf-roll__total.is-dragging { opacity: 0.4; }
-  .bxf .bxf-roll__tag { margin-top: 5px; color: var(--c); font: 700 10px var(--bxf-font-sans); letter-spacing: 0.14em; text-transform: uppercase; }
+  .bxf.bxf-msg.is-damage { --c: var(--bxf-invalid); }
+  .bxf.bxf-msg.is-nat20 { --c: var(--bxf-rarity-legendary); }
+  .bxf.bxf-msg.is-nat1 { --c: var(--bxf-invalid); }
+  .bxf .bxf-msg__main, .bxf .bxf-msg__more { display: grid; grid-template-columns: 58px minmax(0, 1fr); }
+  .bxf .bxf-msg__more { border-top: 1px solid var(--bxf-line); }
+  .bxf .bxf-msg__tile {
+    --t: var(--c);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: auto; height: auto; min-height: 58px; margin: 0; padding: 6px 0; border: none; border-radius: 0;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--t) 24%, var(--bxf-surface-1)), var(--bxf-surface-0)); box-shadow: inset -1px 0 0 var(--bxf-line);
+    color: white; cursor: pointer; touch-action: none;
+  }
+  .bxf .bxf-msg__tile.is-damage { --t: var(--bxf-invalid); }
+  .bxf .bxf-msg__tile.is-check { --t: var(--bxf-accent); }
+  .bxf .bxf-msg__tile.is-nat20 { --t: var(--bxf-rarity-legendary); }
+  .bxf .bxf-msg__tile.is-nat1 { --t: var(--bxf-invalid); }
+  .bxf .bxf-msg__tile[data-bxf-total] { cursor: grab; }
+  .bxf .bxf-msg__tile.is-dragging { opacity: 0.4; }
+  .bxf .bxf-msg__tile b { font: 800 26px/1 var(--bxf-font-display); }
+  .bxf .bxf-msg__tile small { color: var(--t); font: 700 8.5px var(--bxf-font-sans); letter-spacing: 0.12em; }
+  .bxf .bxf-msg__tile img { width: 34px; height: 34px; border: none; object-fit: contain; }
+  .bxf .bxf-msg__right { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 6px 8px 7px; }
+  .bxf .bxf-msg__head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .bxf .bxf-msg__face { flex: none; width: 20px; height: 20px; border: none; border-radius: 50%; object-fit: cover; object-position: top; background: var(--bxf-surface-2); }
+  .bxf .bxf-msg__name { flex: 1; min-width: 0; overflow: hidden; color: var(--bxf-text-strong); font: 700 12.5px var(--bxf-font-sans); white-space: nowrap; text-overflow: ellipsis; }
+  .bxf .bxf-msg__meta { display: flex; align-items: center; gap: 6px; flex: none; color: var(--bxf-ink-faint); font: 500 10px var(--bxf-font-sans); }
+  .bxf .bxf-msg__meta .message-metadata { display: flex; align-items: center; gap: 5px; margin: 0; transform: none; font-size: 10px; }
+  .bxf .bxf-msg__meta .whisper-to { flex-basis: 100%; }
+  .bxf .bxf-msg__what { overflow: hidden; color: var(--c); font: 600 11px var(--bxf-font-sans); white-space: nowrap; text-overflow: ellipsis; }
+  .bxf .bxf-msg__more .bxf-msg__what { color: var(--bxf-ink-muted); }
+  .bxf .bxf-msg__dice { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+  .bxf .bxf-msg__die { display: flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 3px; box-sizing: border-box; background: var(--bxf-surface-2); box-shadow: inset 0 0 0 1px var(--bxf-line-strong); color: white; font: 800 13px/1 var(--bxf-font-display); }
+  .bxf.bxf-msg.is-damage .bxf-msg__die { background: color-mix(in srgb, var(--bxf-invalid) 28%, var(--bxf-surface-1)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bxf-invalid) 60%, transparent); }
+  .bxf.bxf-msg.is-nat20 .bxf-msg__die:not(.is-drop) { background: color-mix(in srgb, var(--bxf-rarity-legendary) 32%, var(--bxf-surface-1)); box-shadow: inset 0 0 0 1px var(--bxf-rarity-legendary); }
+  .bxf .bxf-msg__die.is-drop { opacity: 0.35; }
+  .bxf .bxf-msg__mod { padding: 0 5px; box-shadow: inset 0 0 0 1px var(--bxf-line-strong); color: var(--bxf-ink-muted); font: 700 11px/18px var(--bxf-font-sans); }
+  /* Buxa's item line inside the card: compact, upright. */
+  .bxf .bxf-msg__use .bxf.bxf-usecard { margin: 0; padding: 3px 0 3px 7px; border-left-width: 2px; font-size: 11.5px; font-style: normal; }
+  .bxf .bxf-msg__use .bxf-usecard__title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .bxf .bxf-msg__use .bxf-usecard__meta { font-size: 10.5px; }
 
   /* Dragging a total (GM) */
   .bxf.bxf-roll-ghost { position: fixed; z-index: 10001; translate: -50% -60%; rotate: -4deg; padding: 3px 12px; pointer-events: none; background: var(--bxf-surface-0); box-shadow: inset 0 0 0 2px var(--bxf-accent), 0 10px 20px rgba(0, 0, 0, 0.6); color: white; font: 800 22px var(--bxf-font-display); }

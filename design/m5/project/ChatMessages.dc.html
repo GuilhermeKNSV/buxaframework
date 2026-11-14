@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Looks</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+.wrap{box-sizing:border-box;padding:36px 40px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:16px}
+.tag{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:10px;padding:0 4px}
+.note{font-size:13px;color:#aab2c3;line-height:1.45}
+.note b{color:#e6e9f0}
+.win{background:#0d1220;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;color:#e6e9f0;position:relative}
+.bar{height:30px;flex:none;display:flex;align-items:center;padding:0 10px 0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tabs{display:flex;border-bottom:1px solid #1f2840;padding:0 18px}
+.tab{height:34px;padding:0 14px;display:flex;align-items:center;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8;position:relative}
+.tab.on{color:#f2f4f8}.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#d9b25a}
+.cap{font:600 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}
+.tool{height:28px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid #2a3450;background:#141b2d;font:600 12px Barlow,sans-serif;color:#c3cad8;white-space:nowrap}
+.tool.pri{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.tool.quiet{background:none;border-color:transparent;color:#9aa3b5}
+.grid{position:relative;background-color:#07090f;background-image:linear-gradient(#1a2236 1px,transparent 1px),linear-gradient(90deg,#1a2236 1px,transparent 1px);border:1px solid #2a3450;box-sizing:content-box}
+.it{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),color-mix(in srgb,var(--c) 6%,transparent) 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.it svg,.slot svg{width:56%;height:56%;fill:none;stroke:var(--c);stroke-width:1.6}
+.slot{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--s,#344052) 40%,#07090f);border:1px solid color-mix(in srgb,var(--s,#344052) 90%,#fff 10%)}
+.slot .sil{width:52%;height:52%;fill:none;stroke:#46526f;stroke-width:1.4;opacity:.8}
+.slot.has{--c:#9098a6;border-color:var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,#07090f),color-mix(in srgb,var(--c) 6%,#07090f) 70%)}
+.slot .lb{position:absolute;left:3px;top:2px;font:600 9px Barlow,sans-serif;letter-spacing:.08em;color:#7b8396}
+.slot.has .lb{display:none}
+.lo{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);display:flex;gap:2px}
+.lo span{width:18px;height:16px;display:flex;align-items:center;justify-content:center;font:700 10px 'Barlow Condensed',sans-serif;background:#0b0f1a;border:1px solid #2a3450;color:#8b95a8;position:relative}
+.lo span.on{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.lo span.full::after{content:"";position:absolute;right:1px;top:1px;width:4px;height:4px;border-radius:50%;background:#6fd683}
+.locked{border-style:dashed;border-color:#6b5a2a;background:repeating-linear-gradient(135deg,rgba(232,196,106,.06) 0 6px,transparent 6px 12px)}
+.ok{outline:2px solid #6fd683;outline-offset:1px;box-shadow:0 0 14px rgba(111,214,131,.35)}
+.bad{outline:2px solid #ff5c5c;outline-offset:1px}
+.ghost{position:absolute;box-sizing:border-box;border:1px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 8%,transparent));box-shadow:0 14px 28px rgba(0,0,0,.6),0 0 16px color-mix(in srgb,var(--c) 45%,transparent);transform:rotate(-3deg);display:flex;align-items:center;justify-content:center}
+.ghost svg{width:60%;height:60%;fill:none;stroke:var(--c);stroke-width:1.6}
+.lbl{position:absolute;font:600 11px Barlow,sans-serif;letter-spacing:.04em;color:#e6e9f0;background:#2b2f37;border:1px solid #46526f;padding:3px 7px;white-space:nowrap;z-index:5}
+.card{background:#10151f;border:1px solid #1f2840}
+.pop{position:absolute;z-index:6;min-width:230px;background:#10151f;border:1px solid #46526f;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.pop div{padding:8px 12px;border-top:1px solid #1a2236;font:600 13px Barlow,sans-serif}
+.pop div:first-child{border-top:none}
+.pop div span{display:block;font:500 11.5px Barlow,sans-serif;color:#8b95a8;margin-top:2px}
+.pop div.dis{color:#6b7488}
+.pop div.danger{color:#ff7a7a}
+.seg{display:inline-flex;border:1px solid #2a3450;background:#07090f;height:26px;flex:none}
+.seg span{display:flex;align-items:center;padding:0 9px;font:500 12px Barlow;color:#9aa3b5;border-left:1px solid #2a3450;white-space:nowrap}
+.seg span:first-child{border-left:none}
+.seg .on{background:#d9b25a;color:#1a1406;font-weight:600}
+.inp{height:28px;box-sizing:border-box;padding:0 9px;display:flex;align-items:center;background:#07090f;border:1px solid #2a3450;font:500 13px Barlow;color:#e6e9f0}
+.toggle{width:34px;height:18px;flex:none;position:relative;background:#1c2540;border:1px solid #2a3450;box-sizing:border-box;display:inline-block}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;background:#6b7488}
+.toggle.on{background:rgba(217,178,90,.25);border-color:#d9b25a}.toggle.on::after{left:18px;background:#d9b25a}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#10151f;border:1px solid #2a3450;border-left:3px solid var(--k,#d9b25a);box-shadow:0 10px 24px rgba(0,0,0,.5);font:500 13px Barlow;max-width:420px}
+.opt{display:flex;flex-direction:column;gap:8px}
+.pick{font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#d9b25a}
+.mini{position:relative;background:#0d1220;border:1px solid #2a3450}
+.mini i{position:absolute;display:block;box-sizing:border-box}
+</style>
+</helmet>
+<div class="wrap" style="width:1100px">
+<style>
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.col{display:flex;flex-direction:column;gap:8px;width:290px;padding:8px;background:#0b0e15}
+.today{width:290px}
+.m{position:relative;background:#141924;box-shadow:inset 0 0 0 1px #262d3d;font-family:Barlow;color:#e6e9f0;overflow:hidden}
+.dice{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.d{width:24px;height:24px;display:flex;align-items:center;justify-content:center;background:#1e2433;box-shadow:inset 0 0 0 1px #3a4256;font:800 13px 'Barlow Condensed';color:#fff}
+.d.k{background:#3a3016;box-shadow:inset 0 0 0 1px #f2ca43}.d.x{opacity:.35}.d.r{background:#3a1a1e;box-shadow:inset 0 0 0 1px #b33}
+.mod{padding:0 5px;box-shadow:inset 0 0 0 1px #3a4256;font:700 11px Barlow;color:#9aa3b5}
+.rtag{font:700 9.5px Barlow;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
+.nm{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.av{width:26px;height:26px;border-radius:50%;flex:none;background:center/cover #2a3142}
+.time{margin-left:auto;flex:none;font:500 10px Barlow;color:#6b7488}
+/* A compact */
+.A .m{border-top:2px solid var(--c)}
+.A .h{display:flex;align-items:center;gap:7px;padding:6px 8px 4px}
+.A .h b{display:block;font:700 12.5px Barlow}.A .h small{display:block;font:600 10.5px Barlow;color:var(--c)}
+.A .b{display:flex;align-items:center;gap:8px;padding:2px 8px 8px}
+.A .t{margin-left:auto;flex:none;min-width:46px;height:34px;padding:0 8px;display:flex;align-items:center;justify-content:center;background:#0b0f1a;box-shadow:inset 0 0 0 2px var(--c);font:800 22px 'Barlow Condensed';cursor:grab}
+.A .itm{display:flex;align-items:center;gap:6px;margin:0 8px 6px;padding:4px 6px;background:#0f131c;box-shadow:inset 2px 0 0 var(--r)}
+.A .itm img{width:20px;height:20px}.A .itm b{font:700 11.5px Barlow;color:var(--r)}.A .itm em{margin-left:auto;font:600 10px Barlow;font-style:normal;color:#9aa3b5}
+/* B banner */
+.B .bn{display:flex;align-items:center;gap:7px;padding:5px 8px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,#141924),#141924 80%);box-shadow:inset 3px 0 0 var(--c)}
+.B .bn b{font:700 13px 'Barlow Condensed';letter-spacing:.08em;text-transform:uppercase}
+.B .who{display:flex;align-items:center;gap:6px;padding:6px 8px 0;font:600 11px Barlow;color:#9aa3b5}
+.B .who .av{width:18px;height:18px}
+.B .big{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 8px 9px}
+.B .big .t{font:800 34px/1 'Barlow Condensed';color:#fff;text-shadow:0 0 12px color-mix(in srgb,var(--c) 50%,transparent);cursor:grab;padding:0 10px;box-shadow:inset 0 -2px 0 var(--c)}
+.B .bn img{width:18px;height:18px}
+/* C side tile */
+.C .m{display:grid;grid-template-columns:58px minmax(0,1fr)}
+.C .tl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,#141924),#0b0f1a);box-shadow:inset -1px 0 0 #262d3d;font:800 26px/1 'Barlow Condensed';cursor:grab}
+.C .tl small{font:700 8.5px Barlow;letter-spacing:.12em;color:var(--c)}
+.C .rt{display:flex;flex-direction:column;gap:4px;padding:6px 8px 7px;min-width:0}
+.C .rt .h{display:flex;align-items:center;gap:6px}.C .rt .h b{font:700 12px Barlow}.C .rt .h .av{width:18px;height:18px}
+.C .rt .w{font:600 11px Barlow;color:var(--c)}
+.C .itm{display:flex;align-items:center;gap:5px;font:600 10.5px Barlow;color:#9aa3b5}.C .itm img{width:16px;height:16px}.C .itm b{color:var(--r)}
+.sub{font:600 12px Barlow;color:#c3cad8;margin:6px 0 4px}
+</style>
+<div class="tag"><b>56</b>Chat messages for rolls and item uses, reworked (owner 2026-11-14: "it broke cuz of the username, and it's just bad")</div>
+<div class="note">What is wrong today: dnd5e's header (serif name that never cuts, so a long name with no spaces breaks it; a broken portrait shows as stray marks), its italic flavor line and thick side bar wrap Buxa's dice panel, so two styles fight and one number takes three blocks; the item card is a separate pink box. Each option below replaces the whole message for Buxa rolls, item uses and dnd5e rolls: one frame, one style, names cut with "…", a missing portrait shows the default one, square edges (round portrait). The total stays the handle the GM drags. The sidebar is 290 px wide, as here.</div>
+<div class="row3">
+<div class="opt"><b>A · Compact card <span class="pick">RECOMMENDED</span></b><div class="col A">
+<div class="m" style="--c:#d9b25a"><div class="h"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp')"></span><span class="nm"><b class="nm">aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</b><small>Strength check</small></span><span class="time">now</span></div>
+<div class="b"><span class="dice"><span class="d ">13</span><span class="mod">+1</span></span><span class="t">14</span></div></div>
+<div class="m" style="--c:#f2ca43"><div class="h"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp')"></span><span class="nm"><b class="nm">Aria Vel</b><small>Dexterity check</small></span><span class="time">now</span></div>
+<div class="b"><span class="dice"><span class="d k">20</span><span class="d x">7</span><span class="mod">+4</span></span><span class="t">24</span></div><div class="rtag" style="padding:0 8px 7px">Advantage · natural 20</div></div>
+<div class="m" style="--c:#d9b25a"><div class="h"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp')"></span><span class="nm"><b class="nm">Non-Player Character</b><small>Wand of Storms</small></span><span class="time">now</span></div><div class="itm" style="--r:#c06ad8"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/magic/light/beam-deflect-path-yellow.webp"><b>Wand of Storms</b><em>Charges 1 / 2</em></div>
+<div class="b"><span class="dice"><span class="d ">2</span><span class="d ">13</span><span class="d ">3</span><span class="d ">11</span><span class="d ">19</span><span class="mod">+40</span></span><span class="t">88</span></div></div>
+<div class="m" style="--c:#e5484d"><div class="h"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/giant/Ettin.webp')"></span><span class="nm"><b class="nm">Ogre Warlord</b><small>Greataxe · damage</small></span><span class="time">now</span></div>
+<div class="b"><span class="dice"><span class="d r">8</span><span class="d r">4</span><span class="mod">+5</span></span><span class="t">17</span></div><div class="rtag" style="padding:0 8px 7px">Slashing</div></div>
+</div><div class="note">A thin colored top line (gold check, red damage, bright gold for a natural 20). Portrait, name, and what was rolled in color under it; time on the right. An item use adds one slim line (icon, name in its rarity, charges). Then dice and bonus, with the total box on the right. Smallest, calmest, easiest to scan.</div></div>
+<div class="opt"><b>B · Title banner</b><div class="col B">
+<div class="m" style="--c:#d9b25a"><div class="bn"><b>Strength check</b><span class="time">now</span></div>
+<div class="who"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp')"></span><span class="nm">aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</span></div>
+<div class="big"><span class="t">14</span><span class="dice"><span class="d ">13</span><span class="mod">+1</span></span></div></div>
+<div class="m" style="--c:#f2ca43"><div class="bn"><b>Dexterity check</b><span class="time">now</span></div>
+<div class="who"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp')"></span><span class="nm">Aria Vel</span></div>
+<div class="big"><span class="t">24</span><span class="dice"><span class="d k">20</span><span class="d x">7</span><span class="mod">+4</span></span><span class="rtag">Advantage · natural 20</span></div></div>
+<div class="m" style="--c:#d9b25a"><div class="bn"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/magic/light/beam-deflect-path-yellow.webp"><b>Wand of Storms</b><span class="time">now</span></div>
+<div class="who"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp')"></span><span class="nm">Non-Player Character</span><span style='margin-left:auto;flex:none'>Charges 1 / 2</span></div>
+<div class="big"><span class="t">88</span><span class="dice"><span class="d ">2</span><span class="d ">13</span><span class="d ">3</span><span class="d ">11</span><span class="d ">19</span><span class="mod">+40</span></span></div></div>
+<div class="m" style="--c:#e5484d"><div class="bn"><b>Greataxe · damage</b><span class="time">now</span></div>
+<div class="who"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/giant/Ettin.webp')"></span><span class="nm">Ogre Warlord</span></div>
+<div class="big"><span class="t">17</span><span class="dice"><span class="d r">8</span><span class="d r">4</span><span class="mod">+5</span></span><span class="rtag">Slashing</span></div></div>
+</div><div class="note">A colored banner says what was rolled (or the item, with its icon); the roller is a small line under it; the total big in the middle, dice under it. Most "event"-like; taller.</div></div>
+<div class="opt"><b>C · Total tile on the side</b><div class="col C">
+<div class="m" style="--c:#d9b25a"><div class="tl">14<small>TOTAL</small></div><div class="rt">
+<div class="h"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp')"></span><b class="nm">aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</b><span class="time">now</span></div><div class="w">Strength check</div>
+<span class="dice"><span class="d ">13</span><span class="mod">+1</span></span></div></div>
+<div class="m" style="--c:#f2ca43"><div class="tl">24<small>TOTAL</small></div><div class="rt">
+<div class="h"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp')"></span><b class="nm">Aria Vel</b><span class="time">now</span></div><div class="w">Dexterity check · Advantage · natural 20</div>
+<span class="dice"><span class="d k">20</span><span class="d x">7</span><span class="mod">+4</span></span></div></div>
+<div class="m" style="--c:#d9b25a"><div class="tl">88<small>TOTAL</small></div><div class="rt">
+<div class="h"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Acolyte.webp')"></span><b class="nm">Non-Player Character</b><span class="time">now</span></div><div class="w">Wand of Storms</div><div class="itm" style="--r:#c06ad8"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/magic/light/beam-deflect-path-yellow.webp"><b>Wand of Storms</b> · charges 1 / 2</div>
+<span class="dice"><span class="d ">2</span><span class="d ">13</span><span class="d ">3</span><span class="d ">11</span><span class="d ">19</span><span class="mod">+40</span></span></div></div>
+<div class="m" style="--c:#e5484d"><div class="tl">17<small>DMG</small></div><div class="rt">
+<div class="h"><span class="av" style="background-image:url('file:///D:/Foundrydata/Data/systems/dnd5e/tokens/giant/Ettin.webp')"></span><b class="nm">Ogre Warlord</b><span class="time">now</span></div><div class="w">Greataxe · damage · Slashing</div>
+<span class="dice"><span class="d r">8</span><span class="d r">4</span><span class="mod">+5</span></span></div></div>
+</div><div class="note">The total in a tile down the left side, everything else to the right in small lines. Very scannable in a long chat; the dice get little room when there are many.</div></div>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1240,"height":620}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

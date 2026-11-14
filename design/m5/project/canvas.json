@@ -387,6 +387,13 @@
       "w": 1400,
       "h": 1100,
       "title": "55 \u00b7 Roll cards, drag to damage/heal"
+    },
+    "ChatMessages.dc.html": {
+      "x": 0,
+      "y": 32900,
+      "w": 1100,
+      "h": 1000,
+      "title": "56 \u00b7 Chat messages reworked"
     }
   },
   "order": [
@@ -443,7 +450,8 @@
     "EncounterPlans.dc.html",
     "TokenNumbers.dc.html",
     "HotbarNext.dc.html",
-    "RollCards.dc.html"
+    "RollCards.dc.html",
+    "ChatMessages.dc.html"
   ],
   "notes": {
     "title": {

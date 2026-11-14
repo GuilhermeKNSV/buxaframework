@@ -383,3 +383,8 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Rolls in the chat: dice as small die shapes with their faces (dropped advantage die faded), bonuses, "=", total in a box; a line for advantage / natural 20 / natural 1 / damage type. Click still opens the dice details. Switch "Buxa roll cards" (Combat & death).
 - GM: drag a total onto a token (or a combat-pane row): red corners + "−17 damage · Name"; let go = damage. Hold still ½ s: a green slot beside it; let go there = heal. Escape or elsewhere: nothing.
 - Check: dnd5e attack/damage cards with several rolls; blind/private rolls for players; temp HP and damage reduction; the drag over tokens at different zooms.
+
+## Chat messages reworked (board 56 C, 2026-11-14)
+- Messages with rolls or Buxa item uses are one card: the total in a tile on the left (click: dice details; GM: drag it onto a creature), portrait + name (long names cut with …, a broken portrait shows the default one), what was rolled with advantage / natural 20 / damage type, the item line, and the dice as squares with the bonus.
+- dnd5e's own buttons in a message (damage application, …) stay under the card. Players keep Foundry's card for rolls they may not see.
+- Check: dnd5e attack, damage and saving-throw messages; whispers ("To: …" shows in the card's head); the delete button and dnd5e's ⋮ menu in the card's head; timestamps update.

@@ -1,27 +1,55 @@
 import { rollView } from "../../core/dice/roll-view.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const FALLBACK_PORTRAIT = "icons/svg/mystery-man.svg";
 
 /**
- * Roll cards (board 55 B, owner 2026-11-14): each roll in a chat message shows its dice as small die shapes with
- * their faces (the dropped one of advantage faded), the bonuses, "=", and the total in a box; a line under it says
- * advantage, a natural 20 or 1, or the damage type. Foundry's own formula and total are hidden; clicking the card
- * still opens the dice details (Foundry's expandRoll). For the GM the total box is a handle to drag the result onto a
- * creature (ui/chat/roll-drag). Rolls a player may not see (blind) are left as Foundry shows them.
- * deps: { env, enabled() (world switch rollCards), drag?: { start(event, amount) } }
+ * Chat messages for rolls and item uses (board 56 C, owner 2026-11-14; replaces board 55's roll block). One frame per
+ * message: the total in a tile down the left side (the GM drags it onto a creature, ui/chat/roll-drag), and on the
+ * right the portrait and name (cut with "…"), what was rolled with its tags, Buxa's item line if any, and the dice as
+ * small squares with the bonus. Foundry's and dnd5e's header, flavor and roll block are hidden; the message's own
+ * buttons (dnd5e damage application, …) stay under it; clicking the tile opens the dice details. Rolls a player may
+ * not see keep Foundry's card.
  */
-export function rollCardHtml(view, { localize: L, isGM = false }) {
-  const tag = [
+
+/** One roll as a row: tile + dice. view: rollView(...) with { type? } */
+export function rollRowHtml(view, { localize: L, isGM = false, index = 0 }) {
+  const tags = [
     view.tag ? L(`BUXA.Roll.${view.tag}`) : "",
     view.nat === "20" ? L("BUXA.Roll.nat20") : view.nat === "1" ? L("BUXA.Roll.nat1") : "",
     view.type ?? ""
-  ].filter(Boolean).join(" · ");
-  const dice = view.dice.map((d) => `<span class="bxf-roll__die is-d${d.faces}${d.kept ? "" : " is-drop"}${d.minus ? " is-minus" : ""}"><span>${d.face}</span></span>`).join("");
-  const bonus = view.bonus.map((b) => `<span class="bxf-roll__mod">${esc(b)}</span>`).join("");
+  ].filter(Boolean);
+  const dice = view.dice.map((d) => `<span class="bxf-msg__die${d.kept ? "" : " is-drop"}">${d.minus ? "−" : ""}${d.face}</span>`).join("");
+  const bonus = view.bonus.map((b) => `<span class="bxf-msg__mod">${esc(b)}</span>`).join("");
   const handle = isGM && view.total !== null ? ` data-bxf-total="${view.total}"` : "";
-  return `<div class="bxf bxf-roll is-${view.kind}${view.nat ? ` is-nat${view.nat}` : ""}">
-    <div class="bxf-roll__math">${dice}${bonus}${dice || bonus ? '<span class="bxf-roll__eq">=</span>' : ""}<span class="bxf-roll__total"${handle}>${view.total ?? "?"}</span></div>
-    ${tag ? `<div class="bxf-roll__tag">${esc(tag)}</div>` : ""}
+  return {
+    tile: `<button type="button" class="bxf-msg__tile is-${view.kind}${view.nat ? ` is-nat${view.nat}` : ""}" data-bxf-roll="${index}"${handle}><b>${view.total ?? "?"}</b><small>${L(view.kind === "damage" ? "BUXA.Roll.Dmg" : "BUXA.Roll.Total")}</small></button>`,
+    tags,
+    dice: dice || bonus ? `<span class="bxf-msg__dice">${dice}${bonus}</span>` : ""
+  };
+}
+
+/**
+ * The whole card. m: { name, img, what, rolls: [view], use: html | "" (Buxa's item line), kind of the first roll }
+ * The header's own controls (time, delete, dnd5e menu) are moved in afterwards by the hook.
+ */
+export function messageCardHtml(m, { localize: L, isGM = false }) {
+  const rows = m.rolls.map((v, i) => rollRowHtml(v, { localize: L, isGM, index: i }));
+  const first = rows[0];
+  const kind = m.rolls[0]?.kind ?? "use";
+  const nat = m.rolls[0]?.nat ? ` is-nat${m.rolls[0].nat}` : "";
+  const what = [m.what, ...(first?.tags ?? [])].filter(Boolean).join(" · ");
+  const tile = first ? first.tile : `<span class="bxf-msg__tile is-use">${m.useImg ? `<img src="${esc(m.useImg)}" alt="">` : ""}</span>`;
+  const more = rows.slice(1).map((r) => `<div class="bxf-msg__more">${r.tile}<div class="bxf-msg__right">${r.tags.length ? `<span class="bxf-msg__what">${esc(r.tags.join(" · "))}</span>` : ""}${r.dice}</div></div>`).join("");
+  return `<div class="bxf bxf-msg is-${kind}${nat}">
+    <div class="bxf-msg__main">${tile}
+      <div class="bxf-msg__right">
+        <div class="bxf-msg__head"><img class="bxf-msg__face" src="${esc(m.img || FALLBACK_PORTRAIT)}" alt=""><b class="bxf-msg__name">${esc(m.name)}</b><span class="bxf-msg__meta"></span></div>
+        ${what ? `<span class="bxf-msg__what">${esc(what)}</span>` : ""}
+        ${m.use ? `<div class="bxf-msg__use"></div>` : ""}
+        ${first?.dice ?? ""}
+      </div>
+    </div>${more}
   </div>`;
 }
 
@@ -32,23 +60,53 @@ export function installRollCards({ env, enabled, drag = null }) {
     const label = t && env.CONFIG?.DND5E?.damageTypes?.[t]?.label;
     return label ? L(label) : "";
   };
+  const portraitOf = (message) => {
+    const s = message.speaker ?? {};
+    const actor = (s.token && env.game.scenes?.get(s.scene)?.tokens?.get(s.token)?.actor) || env.game.actors?.get(s.actor);
+    return actor?.img || message.author?.avatar || FALLBACK_PORTRAIT;
+  };
 
   env.Hooks.on("renderChatMessageHTML", (message, html) => {
-    if (!enabled() || !message.rolls?.length || !html?.querySelectorAll) return;
-    // A roll this user may not see keeps Foundry's "?" card.
+    if (!enabled() || !html?.querySelector || html.querySelector(".bxf-msg")) return;
+    const use = html.querySelector(".bxf-usecard");
+    const rolls = message.rolls ?? [];
+    if (!rolls.length && !use) return;
+    // A roll this user may not see keeps Foundry's card.
     if (message.isContentVisible === false || (message.blind && !env.game.user.isGM)) return;
-    const boxes = [...html.querySelectorAll(".dice-roll")];
-    message.rolls.forEach((roll, i) => {
-      const box = boxes[i];
-      const result = box?.querySelector(".dice-result");
-      if (!result || box.classList.contains("bxf-rolled")) return;
+    const header = html.querySelector(".message-header");
+    const flavor = header?.querySelector(".flavor-text");
+    const what = use ? "" : (flavor?.textContent ?? "").trim();
+    const views = rolls.map((roll) => {
       const damage = roll.constructor?.name === "DamageRoll" || message.flags?.dnd5e?.roll?.type === "damage";
-      const view = { ...rollView(roll.toJSON?.().terms ?? [], { total: roll.total, damage }), type: damage ? damageTypeOf(roll) : "" };
-      box.classList.add("bxf-rolled");
-      result.insertAdjacentHTML("afterbegin", rollCardHtml(view, { localize: L, isGM: env.game.user.isGM }));
+      return { ...rollView(roll.toJSON?.().terms ?? [], { total: roll.total, damage }), type: damage ? damageTypeOf(roll) : "" };
+    });
+    const card = messageCardHtml({ name: message.alias ?? message.speaker?.alias ?? "", img: portraitOf(message), what: use ? "" : what, rolls: views, use: Boolean(use), useImg: use?.querySelector("img")?.getAttribute("src") ?? "" }, { localize: L, isGM: env.game.user.isGM });
+    html.classList.add("bxf-chatmsg");
+    // The message's own box (Foundry and dnd5e style it unlayered): the card is the frame now.
+    Object.assign(html.style, { padding: "0", background: "none", border: "none", borderRadius: "0", boxShadow: "none" });
+    html.insertAdjacentHTML("afterbegin", card);
+    const box = html.querySelector(".bxf-msg");
+    // A portrait that does not load shows the default one (no broken-image marks).
+    box.querySelector(".bxf-msg__face")?.addEventListener("error", (e) => { if (!e.target.src.endsWith(FALLBACK_PORTRAIT)) e.target.src = FALLBACK_PORTRAIT; }, { once: true });
+    // Time, delete and dnd5e's menu move into the card's head; the item line moves into the card.
+    const meta = box.querySelector(".bxf-msg__meta");
+    for (const el of header?.querySelectorAll(":scope > .message-metadata, :scope > .chat-control, :scope > .whisper-to") ?? []) meta.append(el);
+    if (use) box.querySelector(".bxf-msg__use")?.append(use);
+    // Each tile opens its roll's dice details (Foundry's expandRoll on the hidden roll block).
+    // (Set on the elements: dnd5e's unlayered rules would win over Buxa's layered CSS.)
+    if (header) header.style.display = "none";
+    const blocks = [...html.querySelectorAll(".message-content .dice-roll")];
+    const show = (b) => { b.style.display = b.classList.contains("expanded") ? "" : "none"; };
+    blocks.forEach((b) => { b.classList.add("bxf-rolled"); show(b); });
+    box.addEventListener("click", (e) => {
+      const t = e.target.closest?.("[data-bxf-roll]");
+      const b = t && blocks[Number(t.dataset.bxfRoll)];
+      if (!b) return;
+      b.classList.toggle("expanded");
+      show(b);
     });
     if (drag && env.game.user.isGM) {
-      html.addEventListener("pointerdown", (e) => {
+      box.addEventListener("pointerdown", (e) => {
         const t = e.target.closest?.("[data-bxf-total]");
         if (!t || e.button !== 0) return;
         drag.start(e, Number(t.dataset.bxfTotal), t);

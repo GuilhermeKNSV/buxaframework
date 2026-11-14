@@ -734,7 +734,9 @@
       "Heal": "heal",
       "HealWho": "+{n} heal · {name}",
       "DamageWho": "−{n} damage · {name}",
-      "Failed": "That could not be applied."
+      "Failed": "That could not be applied.",
+      "Total": "TOTAL",
+      "Dmg": "DAMAGE"
     },
     "Common": {
       "Cancel": "Cancel",
