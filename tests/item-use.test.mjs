@@ -147,3 +147,13 @@ describe("use pipeline", () => {
     expect(logger.calls.userError).toHaveLength(1);
   });
 });
+
+describe("skills in the use pipeline (board 57 A)", () => {
+  it("a passive or a branch is never used: nothing rolls or is spent", async () => {
+    const roll = vi.fn(async () => ({ total: 1 }));
+    const { doc, uses } = setup({ roll });
+    for (const kind of ["passive", "branch"]) expect(await uses.use(doc, rulesWith({ max: 2, onExhaust: "disable" }, { kind }))).toEqual({ ok: false, reason: "not-usable" });
+    expect(roll).not.toHaveBeenCalled();
+    expect(used(doc)).toBe(0);
+  });
+});

@@ -284,6 +284,20 @@ describe("applied effects: service (M5-6)", () => {
     expect(await w.runtime.syncEquipped(hero)).toMatchObject({ removed: 1 });
     expect(hero.effects).toHaveLength(0);
   });
+  it("skills equipped in the Skills panel (and an equipped branch's moves) switch their effects on (board 57 A)", async () => {
+    const w = world();
+    const hero = w.mkActor("hero");
+    const aura = w.mkEffectItem("Aura", { mode: "passive" });
+    const rules = (kind) => ({ ...defaultItemRules(), schemaVersion: ITEM_RULES_VERSION, kind, attached: [{ id: "a", uuid: aura.uuid, when: "equipped", target: "self" }] });
+    const skill = (id, kind, branchOf) => ({ id, uuid: `Actor.hero.Item.${id}`, name: id, _source: { system: {}, flags: { [MOD]: { item: rules(kind), skill: { schemaVersion: 1, source: `Item.${id}`, ...(branchOf ? { branchOf } : {}) } } } } });
+    hero.items = [skill("fleet", "passive"), skill("fm", "branch"), skill("ball", "magic", "fm")];
+    hero._source = { flags: { [MOD]: { skills: { schemaVersion: 1, equipped: [], passive: [], open: [] } } } };
+    expect(await w.runtime.syncEquipped(hero)).toMatchObject({ added: 0 });
+    hero._source.flags[MOD].skills = { schemaVersion: 1, equipped: ["fm"], passive: ["fleet"], open: [] };
+    expect(await w.runtime.syncEquipped(hero)).toMatchObject({ added: 3 });
+    hero._source.flags[MOD].skills = { schemaVersion: 1, equipped: [], passive: [], open: [] };
+    expect(await w.runtime.syncEquipped(hero)).toMatchObject({ removed: 3 });
+  });
   it("a dropped Effect item becomes a condition; a missing template is reported", async () => {
     const w = world();
     const hero = w.mkActor("hero");

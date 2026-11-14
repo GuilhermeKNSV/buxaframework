@@ -58,7 +58,7 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
    * passives and branches live in the Skills panel, not in the grid).
    */
   const itemsOf = (actor) => [...(actor.items ?? [])]
-    .filter((i) => i._source?.flags?.[MODULE_ID]?.condition !== true && !isSkillKind(i._source?.flags?.[MODULE_ID]?.item?.kind))
+    .filter((i) => i._source?.flags?.[MODULE_ID]?.condition !== true && (actor.type === "npc" || !isSkillKind(i._source?.flags?.[MODULE_ID]?.item?.kind)))
     .map(modelOf);
 
   /**

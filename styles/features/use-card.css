@@ -9,7 +9,7 @@
   /* dnd5e pulls a message's flavor 4px into the content and makes it italic (good for one line). Buxa's use card is a
      block: it keeps its own room under it and stays upright (owner 2026-11-14: its last line slid under the roll). dnd5e's
      rules are unlayered, so this is set on the card itself, which dnd5e does not style. */
-  .bxf.bxf-usecard { margin-bottom: 10px; font-style: normal; }
+  .bxf.bxf-usecard { margin-bottom: 10px; font-style: normal; min-width: 0; overflow-wrap: anywhere; }
   .bxf.bxf-usecard { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px 6px 10px; border-left: 3px solid var(--c); font-size: 13px; }
   .bxf .bxf-usecard__title { font-weight: 700; color: var(--c); }
   .bxf .bxf-usecard__chg b { font-weight: 700; }

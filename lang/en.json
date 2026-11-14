@@ -411,7 +411,8 @@
         "no-gm": "A GM must be online to affect others.",
         "effect-failed": "The effect did not land.",
         "limit": "That character cannot hold more effects.",
-        "broken": "It is broken. The GM can repair it."
+        "broken": "It is broken. The GM can repair it.",
+        "not-usable": "A passive is always on; a branch is used through its moves."
       },
       "UsedOn": "{name} used",
       "RestoreN": "+{n}",
@@ -2217,7 +2218,8 @@
         "no-tab": "That tab is gone.",
         "bad-color": "Pick a colour.",
         "no-slot": "Drop it on a slot of the hotbar.",
-        "end-turn": "Your turn could not be ended."
+        "end-turn": "Your turn could not be ended.",
+        "skill-off": "Only equipped skills go on the hotbar (not passives or branches)."
       },
       "Unlock": "Unlock the shortcuts",
       "Locked": "Hotbar locked: shortcuts can't be moved or removed.",
@@ -2857,7 +2859,12 @@
       "Free": "free",
       "Moves": "Show moves",
       "DropHere": "Drop here",
-      "None": "Nothing here"
+      "None": "Nothing here",
+      "Forget": "Forget",
+      "ForgetTitle": "Forget {skill}?",
+      "ForgetAsk": "{actor} forgets {skill}",
+      "ForgetMoves": " and its {n} moves",
+      "Forgot": "{actor} forgot {skill}."
     },
     "Grant": {
       "Box": "{w} × {h} slots",

@@ -127,6 +127,8 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
     try {
       // Learn skill (board 57 A): using the item teaches its skill (asks first); nothing else of the item runs.
       if (rules?.learn?.uuid && learnFrom) return await learnFrom(item);
+      // A passive is always on; a branch is used through its moves (board 57 A).
+      if (rules?.kind === "passive" || rules?.kind === "branch") return { ok: false, reason: "not-usable" };
       // Attached effects: targets are settled before anything is charged (a closed picker or no target costs nothing).
       const prepared = effects ? await effects.prepareUse(item, rules) : { ok: true, plan: null };
       if (!prepared.ok) return prepared;

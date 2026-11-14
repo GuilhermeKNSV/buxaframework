@@ -3,7 +3,7 @@
   .bxf.bxf-itip {
     position: fixed; left: 0; top: 0; z-index: 10003; width: 300px; max-width: calc(100vw - 16px); overflow-y: auto; box-sizing: border-box;
     padding: 12px 14px; background: var(--bxf-surface-1); border: 1px solid var(--bxf-line-strong); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6);
-    color: var(--bxf-ink); font: 13px/1.4 var(--bxf-font-sans); outline: none;
+    color: var(--bxf-ink); font: 13px/1.4 var(--bxf-font-sans); outline: none; overflow-wrap: anywhere;
   }
   .bxf .bxf-itip__body { display: flex; flex-direction: column; gap: 5px; }
   .bxf .bxf-itip__name { font: 700 16px/1.15 var(--bxf-font-display); letter-spacing: 0.05em; text-transform: uppercase; color: var(--n, var(--c)); }

@@ -13,7 +13,7 @@ const PANEL_W = 300;
  * - A skill dropped from the sidebar or a compendium is taught straight away (nothing used up).
  * deps: { env, skills (service) } → { context(actor, sheet), wire(sheet), dropNative(sheet, item) → handled? }
  */
-export function createSkillsPanel({ env, skills }) {
+export function createSkillsPanel({ env, skills, forget = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const why = (r) => { if (r && r.ok === false && r.reason) notices.warn(L(`BUXA.Skill.Why.${r.reason}`)); return r; };
@@ -63,6 +63,13 @@ export function createSkillsPanel({ env, skills }) {
         why(await skills.toggle(sheet.actor, br.dataset.skBranch));
       }
     });
+    scope.listen(root, "contextmenu", (e) => {
+      const s = e.target.closest("[data-sk-id]");
+      if (!s || !forget || s.hasAttribute("data-sk-move")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      forget(sheet.actor, s.dataset.skId);
+    });
     scope.listen(root, "dblclick", (e) => {
       const s = e.target.closest("[data-sk-id]");
       if (s) sheet.actor.items.get(s.dataset.skId)?.sheet?.render(true);
@@ -71,7 +78,8 @@ export function createSkillsPanel({ env, skills }) {
       const s = e.target.closest?.("[data-sk-id]");
       if (!s) return;
       dragging = { id: s.dataset.skId, move: s.hasAttribute("data-sk-move") };
-      e.dataTransfer.setData("text/plain", JSON.stringify({ type: "Item", uuid: s.dataset.skUuid, bxfSkill: true }));
+      // Only skills you can use (equipped, or a move of an equipped branch) may go on the hotbar.
+      e.dataTransfer.setData("text/plain", JSON.stringify({ type: "Item", uuid: s.dataset.skUuid, bxfSkill: true, usable: s.hasAttribute("data-sk-use") }));
       e.dataTransfer.effectAllowed = "copyMove";
       s.classList.add("is-lifted");
       root.querySelector("[data-sk-wrap]")?.classList.add("is-dragging");
@@ -113,7 +121,8 @@ export function createSkillsPanel({ env, skills }) {
   /** A skill item dropped on the sheet. Its own skills are moved in the panel; others are taught. → handled */
   async function dropNative(sheet, item) {
     const kind = skills.kindOf(item);
-    if (!isSkillKind(kind)) return false;
+    // NPCs have no Skills panel: their skills are plain inventory items (and drop-table entries).
+    if (!isSkillKind(kind) || sheet.actor.type === "npc") return false;
     if (item.parent === sheet.actor) return true;
     const r = why(await skills.teach(sheet.actor, item.uuid));
     if (r.ok) { notices.info(F("BUXA.Skill.Learned", { actor: sheet.actor.name, skill: r.skill })); if (!sheet.bxfSkillsOpen) setOpen(sheet, true); }

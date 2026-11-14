@@ -24,9 +24,11 @@ export function setupSkills({ env, gateway, registry }) {
 
   async function learnFrom(item) {
     const actor = item.parent;
-    if (!actor) return { ok: false, reason: "no-actor" };
+    // Every refusal says why once, here; the caller stays quiet ("cancelled").
+    const refuse = (why) => { notices.warn(L(`BUXA.Skill.Why.${why}`)); return { ok: false, reason: "cancelled" }; };
+    if (!actor?.isOwner) return refuse("not-allowed");
     const l = await skills.lesson(item);
-    if (!l?.skill) { notices.warn(L("BUXA.Skill.Why.no-skill")); return { ok: false, reason: "no-skill" }; }
+    if (!l?.skill) return refuse("no-skill");
     const moves = l.moves.length ? F("BUXA.Skill.AskMoves", { n: l.moves.length }) : "";
     const used = l.consume ? F("BUXA.Skill.AskUsed", { item: `<b>${esc(item.name)}</b>` }) : "";
     const yes = await env.foundry.applications.api.DialogV2.confirm({
@@ -36,11 +38,34 @@ export function setupSkills({ env, gateway, registry }) {
     }).catch(() => false);
     if (!yes) return { ok: false, reason: "cancelled" };
     const r = await skills.learn(actor, item);
-    if (!r.ok) { notices.warn(L(`BUXA.Skill.Why.${r.reason}`)); return r; }
+    if (!r.ok) return refuse(r.reason);
     notices.info(F("BUXA.Skill.Learned", { actor: actor.name, skill: r.skill }));
     await env.CONFIG.ChatMessage.documentClass.create({ speaker: env.CONFIG.ChatMessage.documentClass.getSpeaker({ actor }), content: `<p class="bxf-learned">${F("BUXA.Skill.LearnedChat", { actor: esc(actor.name), skill: `<b>${esc(r.skill)}</b>` })}</p>` });
-    return { ok: true, learned: r };
+    return { ok: true, quiet: true, learned: r };
   }
 
-  return { skills, learnFrom };
+  // A deleted branch takes its moves with it (no loose moves left behind). Only the client that deleted it writes.
+  env.Hooks?.on?.("deleteItem", (item, _options, userId) => {
+    const actor = item.parent;
+    if (userId !== env.game.user.id || actor?.documentName !== "Actor" || rulesOf(item)?.kind !== "branch") return;
+    const ids = [...actor.items].filter((i) => i._source?.flags?.[MODULE_ID]?.skill?.branchOf === item.id).map((i) => i.id);
+    if (ids.length) actor.deleteEmbeddedDocuments("Item", ids).catch(() => {});
+  });
+
+  /** Forget a skill (right-click in the Skills panel): asks first; a branch goes with its moves. */
+  async function forget(actor, id) {
+    const item = actor?.items.get(id);
+    if (!item || !actor.isOwner) return;
+    const moves = [...actor.items].filter((i) => i._source?.flags?.[MODULE_ID]?.skill?.branchOf === id).length;
+    const yes = await env.foundry.applications.api.DialogV2.confirm({
+      window: { title: F("BUXA.SkillPanel.ForgetTitle", { skill: item.name }) }, classes: ["bxf", "bxf-dialog"],
+      content: `<div class="bxf bxf-learn"><img src="${esc(item.img)}" alt=""><p>${F("BUXA.SkillPanel.ForgetAsk", { actor: esc(actor.name), skill: `<b>${esc(item.name)}</b>` })}${moves ? F("BUXA.SkillPanel.ForgetMoves", { n: moves }) : ""}</p></div>`,
+      yes: { label: L("BUXA.SkillPanel.Forget") }, no: { label: L("BUXA.Common.Cancel") }
+    }).catch(() => false);
+    if (!yes) return;
+    await item.delete();
+    notices.info(F("BUXA.SkillPanel.Forgot", { actor: actor.name, skill: item.name }));
+  }
+
+  return { skills, learnFrom, forget };
 }

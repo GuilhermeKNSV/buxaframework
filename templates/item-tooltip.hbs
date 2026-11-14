@@ -8,7 +8,7 @@
     {{#each charges.methods}}<div class="bxf-itip__muted">↻ {{text}}</div>{{/each}}
   </div>
   {{/if}}
-  {{#if storage.length}}<div class="bxf-itip__sec">{{#each storage}}<div class="{{#if bonus}}bxf-itip__muted{{/if}}">{{text}}</div>{{/each}}</div>{{/if}}
+  {{#if storage.length}}<div class="bxf-itip__sec bxf-grants">{{#each storage}}<div class="bxf-grant"><span class="bxf-grant__icon">{{{icon}}}</span><b>{{value}}</b><span class="bxf-grant__text">{{text}}{{#if note}} <em>{{note}}</em>{{/if}}</span></div>{{/each}}</div>{{/if}}
   {{#if whenUsed.length}}
   <div class="bxf-itip__sec"><span class="bxf-itip__lbl">{{localize "BUXA.Item.WhenUsed"}}</span>{{#each whenUsed}}<span class="bxf-itip__chg">{{resource}} <b class="{{#if down}}is-down{{else}}is-up{{/if}}">{{amount}}</b></span>{{/each}}</div>
   {{/if}}

@@ -97,4 +97,6 @@
   .bxf .bxf-grant > b { color: var(--bxf-text-strong); font: 700 15px var(--bxf-font-display); }
   .bxf .bxf-grant__text em { color: var(--bxf-ink-faint); font-size: 12.5px; font-style: normal; }
   .bxf .bxf-teach__tag { align-self: flex-start; }
+  .bxf.bxf-itip .bxf-grant { font-size: 12.5px; line-height: 18px; }
+  .bxf.bxf-itip .bxf-grant > b { font-size: 13px; }
 }

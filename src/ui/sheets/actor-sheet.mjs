@@ -315,10 +315,10 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
 
     /** Native drops (Items sidebar, compendiums, other sheets) go through the inventory (D1, R40, R51). */
     async _onDropItem(event, item) {
-      // Skills never land in the inventory (board 57 A): a new one is taught, its own ones stay in the Skills panel.
-      if (skillsPanel && await skillsPanel.dropNative(this, item)) return null;
       // Onto an NPC's drop table (M10-3): a copy of the item, never the item itself.
       if (dropTable && event.target?.closest?.("[data-bxf-drops]")) return dropTable.add(this.actor, item.toObject());
+      // Skills never land in a character's inventory (board 57 A): a new one is taught, its own ones stay in the panel.
+      if (skillsPanel && await skillsPanel.dropNative(this, item)) return null;
       // Without an inventory an Effect still becomes a condition, never an item (effects R34).
       if (!invTab && fxStrip?.isEffect(item)) return fxStrip.drop(this, item);
       return invTab ? invTab.dropNative(this, event, item) : super._onDropItem(event, item);

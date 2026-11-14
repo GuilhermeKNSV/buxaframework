@@ -78,3 +78,16 @@ describe("item card: what an item gives", () => {
     expect(grantRows({}, { localize: L, format: F })).toEqual([]);
   });
 });
+
+describe("skills: a copy from another character keeps its source", () => {
+  it("is not learned twice", async () => {
+    const mk = (id, rules, skill) => ({ id, uuid: `Item.${id}`, name: id, _source: { flags: { buxaframework: { item: rules, ...(skill ? { skill } : {}) } }, system: {} }, toObject() { return { name: id, flags: { buxaframework: { item: rules } } }; } });
+    const world = { "Item.fb": mk("fb", { kind: "magic" }), "Actor.b.Item.x": mk("x", { kind: "magic" }, { schemaVersion: 1, source: "Item.fb" }) };
+    const actor = { isOwner: true, items: [], _source: { flags: {} } };
+    let n = 0;
+    const svc = createSkills({ gateway: {}, rulesOf: (i) => i._source.flags.buxaframework.item, resolve: async (u) => world[u] ?? null,
+      docs: { create: async (_a, data) => data.map((d) => { const it = { id: `n${++n}`, name: d.name, _source: { flags: d.flags, system: {} } }; actor.items.push(it); return it; }), remove: async () => {} } });
+    expect((await svc.teach(actor, "Item.fb")).ok).toBe(true);
+    expect((await svc.teach(actor, "Actor.b.Item.x")).reason).toBe("known");
+  });
+});

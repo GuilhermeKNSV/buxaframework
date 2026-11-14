@@ -44,7 +44,7 @@ function dropsHover(target) {
   litDrops = box;
 }
 
-export function createInventoryTab({ fxStrip = null, inventory, equipment = null, itemUse, transfers, env, outside = {}, ghost = null, gateway = null, itemContextFor = null, plainDefault = () => false }) {
+export function createInventoryTab({ fxStrip = null, inventory, equipment = null, itemUse, transfers, env, outside = {}, ghost = null, gateway = null, itemContextFor = null, plainDefault = () => false, skillDrop = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const render = (path, data) => env.foundry.applications.handlebars.renderTemplate(`${T}/${path}.hbs`, data);
@@ -338,7 +338,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
         else if (key === "equip" || key === "unequip") eqTab?.toggleEquip(sheet, id);
         if (key === "use" && rules) {
           const res = await itemUse.use(doc, rules);
-          if (res.ok) notices.info(F("BUXA.Inv.Done.Used", { item: doc.name })); else explainUse(res, L);
+          if (res.ok) { if (!res.quiet) notices.info(F("BUXA.Inv.Done.Used", { item: doc.name })); } else explainUse(res, L);
         }
         if (key === "recharge" && rules) {
           const res = await itemUse.recharge(doc, rules);
@@ -421,6 +421,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
   async function dropNative(sheet, event, item) {
     const actor = sheet.actor;
     const land = ghost?.claim() ?? (async () => {});
+    if (skillDrop && await skillDrop(sheet, item)) return land(null);
     // An Effect becomes a condition, never an inventory item (effects R34); also in the pop-out window.
     if (fxStrip?.isEffect(item)) { await fxStrip.drop(sheet, item); return land(null); }
     if (!actor.isOwner || item.parent?.uuid === actor.uuid) return land(null);

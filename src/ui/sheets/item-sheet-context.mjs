@@ -64,13 +64,13 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
   }
 
   const metaParts = typeText ? [typeText] : [];
-  if (display.weight && Number.isFinite(item.weight) && item.weight > 0) {
+  if (display.weight && !["magic", "passive", "branch"].includes(rules.kind) && Number.isFinite(item.weight) && item.weight > 0) {
     metaParts.push(format(display.weightUnit === "kg" ? "BUXA.Item.WeightKg" : "BUXA.Item.Weight", { weight: item.weight }));
   }
 
   // Charges and actions (spec R19–R26, R54): only actions that apply are offered.
   const charges = chargeState(rules, item.usageFlag);
-  const usable = Boolean(item.actor) && item.owned !== false;
+  const usable = Boolean(item.actor) && item.owned !== false && rules.kind !== "passive" && rules.kind !== "branch";
   // Use section (items R77): one line per recharge method with what it restores, the on-empty outcome, "When used".
   const rc = rules.uses?.recharge ?? {};
   const amount = (n) => (n ? format("BUXA.Item.RestoreN", { n }) : localize("BUXA.Item.RestoreAll"));

@@ -20,7 +20,7 @@ export function buildTooltipContext(sheet, { quantity = 1, weight = null, rarity
   const description = sheet.description ?? [];
   const charges = sheet.charges ?? null;
   const whenUsed = sheet.whenUsed ?? [];
-  const storage = sheet.storage ?? [];
+  const storage = sheet.grants ?? [];
   const empty = !dice.length && !lines.length && !charges && !whenUsed.length && !description.length && !decorations.length && !storage.length;
   return {
     name: quantity > 1 ? `${sheet.name} ×${quantity}` : sheet.name,

@@ -11,7 +11,7 @@
         <div class="bxf-sk__slots">
           {{#each sk.equipped}}
           <div class="bxf-sk__slotwrap{{#if branch}} is-branch{{/if}}" data-sk-slot data-sk-at="{{@index}}">
-            <div class="bxf-sk__slot" style="--r: {{color}}" data-sk-id="{{id}}" data-sk-uuid="{{uuid}}" draggable="true" role="button" tabindex="0" aria-label="{{name}}">
+            <div class="bxf-sk__slot" style="--r: {{color}}" data-sk-id="{{id}}" data-sk-uuid="{{uuid}}"{{#unless branch}} data-sk-use{{/unless}} draggable="true" role="button" tabindex="0" aria-label="{{name}}">
               <img src="{{img}}" alt="" draggable="false">
               {{#if branch}}<span class="bxf-sk__n">{{count}}</span>{{/if}}
             </div>
@@ -20,7 +20,7 @@
             <div class="bxf-sk__strip{{#if open}} is-open{{/if}}" style="--r: {{color}}; --n: {{count}}">
               <div class="bxf-sk__stripin">
                 <span class="bxf-sk__stripname">{{name}}</span>
-                {{#each moves}}<div class="bxf-sk__slot is-move" style="--r: {{color}}; --i: {{@index}}" data-sk-id="{{id}}" data-sk-uuid="{{uuid}}" data-sk-move draggable="true" role="button" tabindex="0" aria-label="{{name}}"><img src="{{img}}" alt="" draggable="false"></div>{{/each}}
+                {{#each moves}}<div class="bxf-sk__slot is-move" style="--r: {{color}}; --i: {{@index}}" data-sk-id="{{id}}" data-sk-uuid="{{uuid}}" data-sk-move data-sk-use draggable="true" role="button" tabindex="0" aria-label="{{name}}"><img src="{{img}}" alt="" draggable="false"></div>{{/each}}
               </div>
             </div>
             {{/if}}

@@ -81,7 +81,8 @@ export function createSkills({ gateway, rulesOf, limits = () => ({ skill: null, 
     const skill = await resolve(uuid);
     if (!skill || !isSkillKind(kindOf(skill))) return { ok: false, reason: "no-skill" };
     const moves = kindOf(skill) === "branch" ? (await Promise.all((rulesOf(skill)?.moves ?? []).map(resolve))).filter((m) => m && isSkillKind(kindOf(m))) : [];
-    const made = await make(actor, { uuid, skill, moves });
+    const src = readSkillFlag(flagOf(skill)).source ?? uuid;
+    const made = await make(actor, { uuid: src, skill, moves });
     return made.ok ? { ok: true, skill: skill.name, moves: moves.length } : made;
   }
 

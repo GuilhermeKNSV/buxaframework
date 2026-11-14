@@ -311,6 +311,8 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
       if (data?.type !== "Item") return;
       const item = env.foundry.utils.fromUuidSync?.(data.uuid);
       if (!item?.parent) return report({ ok: false, reason: "world-item" });
+      const kind = item._source?.flags?.[MODULE_ID]?.item?.kind;
+      if ((data.bxfSkill && !data.usable) || kind === "passive" || kind === "branch") return report({ ok: false, reason: "skill-off" });
       bind(item.parent, item.id, slot.dataset.hbSlot);
     });
     doc.addEventListener("pointerdown", pickToken, true);
