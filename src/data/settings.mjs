@@ -135,6 +135,9 @@ export const SETTING_DEFINITIONS = {
   pdNoticeSeconds: { scope: "world", config: false, type: Number, range: { min: 1, max: 10, step: 1 }, default: 3, name: "BUXA.Pref.noticeSeconds.Name", hint: "BUXA.Pref.noticeSeconds.Hint" },
   pdMotion: { scope: "world", config: false, type: String, default: "full", choices: { full: "BUXA.Pref.motion.full", reduced: "BUXA.Pref.motion.reduced" }, name: "BUXA.Pref.motion.Name", hint: "BUXA.Pref.motion.Hint" },
   myPrefs: { scope: "client", config: false, type: Object, default: { schemaVersion: 1, values: {} }, name: "BUXA.My.Title", hint: "" },
+  // Board 58 A: the boss showcase music volume (compared with the player's music volume), and whether Equalize sound was done.
+  showcaseVolume: { scope: "client", config: false, type: Number, range: { min: 0, max: 1, step: 0.01 }, default: 1, name: "BUXA.Sound.Showcase", hint: "" },
+  soundEqualized: { scope: "client", config: false, type: Boolean, default: false, name: "BUXA.Sound.Title", hint: "" },
   turnMarkerStyle: { scope: "world", config: false, type: String, default: "pointer", choices: { pointer: "BUXA.Settings.TurnMarkerStyle.pointer", brackets: "BUXA.Settings.TurnMarkerStyle.brackets", bar: "BUXA.Settings.TurnMarkerStyle.bar", cell: "BUXA.Settings.TurnMarkerStyle.cell" }, name: "BUXA.Settings.TurnMarkerStyle.Name", hint: "BUXA.Settings.TurnMarkerStyle.Hint" },
   // Board 49 A (owner 2026-11-14): a Boss stands out in the carousel and with the turn marker.
   // Owner 2026-11-14: dnd5e's Bloodied / Dead and Foundry's skull on dying creatures. Off: Buxa's corpse look only.

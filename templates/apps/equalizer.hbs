@@ -1,0 +1,22 @@
+{{!-- Equalize sound (board 58 A). Context: ui/sound/equalizer. --}}
+<div class="bxf-eqz">
+  <p class="bxf-eqz__say">{{{localize "BUXA.Sound.Say"}}}</p>
+  <div class="bxf-eqz__cards">
+    {{#each cards}}
+    <section class="bxf-eqc{{#if playing}} is-playing{{/if}}" aria-label="{{name}}">
+      <header class="bxf-eqc__head"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{icon}}"/></svg><span>{{name}}</span></header>
+      <p class="bxf-eqc__hint">{{hint}}</p>
+      <div class="bxf-eqc__meter" aria-hidden="true" style="--lvl: {{pct}}"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i></div>
+      <div class="bxf-eqc__row">
+        <button type="button" class="bxf-eqc__play" data-action="bxfSndTest" data-snd="{{id}}" aria-pressed="{{playing}}" aria-label="{{#if playing}}{{localize "BUXA.Sound.Stop"}}{{else}}{{localize "BUXA.Sound.Play"}}{{/if}} · {{name}}">{{#if playing}}<i class="fa-solid fa-pause" inert></i>{{else}}<i class="fa-solid fa-play" inert></i>{{/if}}</button>
+        <b data-snd-pct>{{pct}}%</b>
+      </div>
+      <input type="range" class="bxf-eqc__slider" data-snd="{{id}}" min="0" max="100" step="1" value="{{pct}}" style="--p: {{pct}}%" aria-label="{{name}}">
+    </section>
+    {{/each}}
+  </div>
+  <footer class="bxf-eqz__ft">
+    <button type="button" class="bxf-btn bxf-btn--quiet" data-action="bxfSndReset">{{localize "BUXA.Sound.Reset"}}</button>
+    <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfSndDone">{{localize "BUXA.Sound.Done"}}</button>
+  </footer>
+</div>

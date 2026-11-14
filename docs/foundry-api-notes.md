@@ -366,3 +366,53 @@ Status: VERIFIED (client/common source).
 - `Sound#play({offset, loop, loopStart, loopEnd, volume, fade, delay})` and `Sound#fade(volume, {duration, from, type})` (client/audio/sound.mjs:413, :715). Trim = offset + loopStart/loopEnd.
 - PlaylistSound fields: name, description, path (FilePathField AUDIO), channel (CONST.AUDIO_CHANNELS: music/environment/interface), playing, pausedTime, repeat, volume (0-1), fade, sort, flags (common/documents/playlist-sound.mjs:41). A YouTube track would live in flags with its own playback.
 - Waveform: AudioContext.decodeAudioData is used by Sound (sound.mjs:934); a local file can be decoded for a waveform. YouTube gives no audio data (IFrame API only).
+
+## Playlists for board 58 (verified 2026-11-14, V14 build 369; paths under resources/app/)
+**Playback is document-driven on every client.**
+- `PlaylistSound#sync()` (client/documents/playlist-sound.mjs:141) runs on each client: `playing:false` stops the Sound; `playing:true` lazily creates it (`_createSound`, :53) and `sound.load({autoplay, autoplayOptions:{loop:repeat, volume, fade, offset: pausedTime}})` (:166).
+- sync is called from `PlaylistSound#_onUpdate` (:218) and `Playlist#_onUpdate` when `sounds` change or `options.forceSync` (client/documents/playlist.mjs:319).
+- `_createSound` returns **null when `path` is empty** (:57); sync then returns early (:152). No error.
+- Schema: `path` is a FilePathField `{nullable:true, blank:false, initial:null}` (common/data/fields.mjs:3678; field at common/documents/playlist-sound.mjs:46). A YouTube track can be a PlaylistSound with `path: null` and the video in `flags.buxaframework.youtube` (other fields: name, channel, playing, pausedTime, repeat, volume 0–1, fade, sort, flags).
+- Sequencing lives on Playlist: `playAll` (:91), `playNext(soundId,{direction})` (:136), `playSound` (:161), `stopSound` (:185), `stopAll` (:198), `cycleMode` (:213), modes DISABLED/SEQUENTIAL/SHUFFLE/SIMULTANEOUS.
+- Natural end → `PlaylistSound#_onEnd` (only the playlist owner, :264) → `Playlist#_onSoundEnd` (:367) → `playNext`. A YouTube track must call `sound.parent._onSoundEnd(sound)` itself (owner/GM client only) when its video ends; that keeps shuffle, repeat and modes for free.
+
+**Pitfalls for a null-path track**
+- `PlaylistSound#load()` (:183) does `this.sound.load()` with sound null, which throws. Playlist auto-preload calls `next.load()` (playlist.mjs:406) when a file track precedes a YouTube one.
+  - Fix: subclass PlaylistSound and set `CONFIG.PlaylistSound.documentClass` (client/config.mjs:2136) at init.
+  - The subclass overrides `load()` (no-op for YouTube) and `sync()` (YouTube: drive the Buxa player; files: `super.sync()`).
+- Sidebar "pause" does `sound.update({playing:false, pausedTime: sound.sound.currentTime})` (playlist-directory.mjs:683), which breaks for YouTube. Our UI uses its own pause, with pausedTime taken from the YouTube player.
+- The "currently playing" list only includes sounds with a live `sound.sound` (:402–423), so YouTube rows don't crash `updateTimestamps` (:765). They are simply not listed there.
+
+**Sidebar**
+- `PlaylistDirectory extends DocumentDirectory` (client/applications/sidebar/tabs/playlist-directory.mjs:98).
+  - tabName "playlists".
+  - PARTS: header, controls (`templates/sidebar/tabs/playlist/controls.hbs`), directory, playing (`playing.hbs` + `sound-partial.hbs`), footer (:123).
+  - Entry partial: `playlist-partial.hbs` (:160).
+  - Actions: playlistPlay/Stop/Forward/Backward/Mode, soundPlay/Pause/Stop/Repeat/Create, volumeExpand, pinCurrentlyPlaying (:103).
+- Context menus come from hooks `getFolderContextOptions`, `getPlaylistContextOptions` (".playlist > header") and `getPlaylistSoundContextOptions` (".playlist .sound") (:215–233). A module adds items there.
+- Render hook: `renderPlaylistDirectory`. To replace the list, render our own markup in that hook (or a CONFIG.ui.playlists subclass) and keep using the documents and Playlist methods.
+- Volume sliders (:462–505): `volumeToInput`/`inputToVolume` with a 1.5 power curve (audio/helper.mjs:464, :478). Show percent with `volumeToPercentage` (:493).
+
+**Volumes and channels**
+- `game.audio.music|environment|interface` are AudioContexts (helper.mjs:105–117).
+- Each client setting sets `ctx.gainNode.gain` (`#onChangeMusicVolume` etc., :329–371) and fires the hooks `globalPlaylistVolumeChanged`, `globalAmbientVolumeChanged`, `globalInterfaceVolumeChanged`.
+- Setting `game.settings.set("core","globalPlaylistVolume",v)` therefore applies at once.
+- Per track: `PlaylistSound.context = game.audio[channel || parent.channel || "music"]` (playlist-sound.mjs:91).
+- YouTube is not inside these AudioContexts. Its `player.setVolume(0–100)` must be computed as track volume × music setting, and re-applied when `globalPlaylistVolumeChanged` fires.
+- One-shots:
+  - `AudioHelper.play({src, channel:"interface"|"music"|"environment", volume, loop}, socketOptions)` (helper.mjs:413; `true` = all clients).
+  - `game.audio.play(src, {context, ...playOptions})` (:246).
+  - `game.audio.create({src, context, singleton, preload, autoplay, autoplayOptions})` (:189).
+  - Play options: `{offset, loop, loopStart, loopEnd, volume, fade, delay}`; `Sound#fade(volume,{duration, from, type})` (audio/sound.mjs:413, :715). These give the trim.
+
+**Sync and time**
+- `game.time.serverTime` = last server sync + local elapsed (client/helpers/time.mjs:80).
+- Foundry itself does not catch a late joiner up. A playing sound starts from `pausedTime` or 0 (playlist-sound.mjs:172).
+- For YouTube sync, store `startedAt` (serverTime) in the sound flags. Each client seeks to `(serverTime − startedAt)/1000 + trimStart`.
+
+**Bundled test sounds** (public/sounds/):
+- `dice.wav`, `drums.wav`, `lock.wav`, `notify.wav`.
+- `combat/epic-*`, `combat/mc-*` (start, turn, next) .ogg.
+- `doors/{futuristic,industrial,jail,magic,metal,shutter,sliding,stone,wood}/`.
+- `impulse-responses/`.
+- Good test picks: Music = `drums.wav`; Ambience/effects = a doors sound; Interface = `dice.wav`/`notify.wav`; Boss = `combat/epic-start-horn.ogg`.

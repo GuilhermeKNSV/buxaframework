@@ -2897,6 +2897,33 @@
         "turnTo": "the key turns into {name}"
       },
       "UnlockedWhile": "unlocked while equipped"
+    },
+    "Sound": {
+      "Title": "Equalize sound",
+      "Section": "Sound",
+      "Equalize": "Equalize",
+      "Later": "Later",
+      "RowHint": "Your own volume for music, effects, interface and the boss showcase.",
+      "Say": "Press <b>▶</b> on each card and move the slider until it feels right. This becomes <b>your</b> volume for every sound of that kind, whatever the GM plays.",
+      "Play": "Play a test sound",
+      "Stop": "Stop",
+      "Reset": "Reset",
+      "Done": "Done",
+      "OfferTitle": "Set your sound once?",
+      "OfferText": "30 seconds, and nothing will be too loud or too quiet again.",
+      "Ch": {
+        "music": "Music",
+        "ambience": "Ambience & effects",
+        "interface": "Interface",
+        "showcase": "Boss showcase"
+      },
+      "ChHint": {
+        "music": "Playlists, YouTube, combat music",
+        "ambience": "Scene sounds and sound effects",
+        "interface": "Dice, notices, clicks",
+        "showcase": "Music when a boss appears (a share of your music volume)"
+      },
+      "Showcase": "Boss showcase volume"
     }
   }
 }

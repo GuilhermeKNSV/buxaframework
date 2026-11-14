@@ -11,7 +11,7 @@ import { MY_KEYS, bindingFromEvent, bindingLabel, sameBindings } from "../../cor
  *
  * deps: { env, prefs (services/prefs) }
  */
-export function createMySettingsClass({ api }, BuxaAppMixin, { env, prefs }) {
+export function createMySettingsClass({ api }, BuxaAppMixin, { env, prefs, openSound = null }) {
   const { ApplicationV2, HandlebarsApplicationMixin } = api;
   const L = (k) => env.game.i18n.localize(k);
   const kb = () => env.game.keybindings;
@@ -26,7 +26,7 @@ export function createMySettingsClass({ api }, BuxaAppMixin, { env, prefs }) {
       position: { width: 560, height: "auto" },
       actions: {
         bxfMyReset: MySettings.#reset, bxfMyResetAll: MySettings.#resetAll, bxfMyKey: MySettings.#listen,
-        bxfMyKeyReset: MySettings.#keyReset, bxfMyControls: MySettings.#controls, bxfMyClose: function () { return this.close(); }
+        bxfMyKeyReset: MySettings.#keyReset, bxfMyControls: MySettings.#controls, bxfMyClose: function () { return this.close(); }, bxfMySound: function () { return openSound?.(); }
       }
     };
     static PARTS = { body: { template: `${TEMPLATE_ROOT}/apps/my-settings.hbs` } };
@@ -55,6 +55,7 @@ export function createMySettingsClass({ api }, BuxaAppMixin, { env, prefs }) {
       const slots = registered({ ns: "buxaframework", action: "hotbarSlot1" }) ? [bindingLabel(slot(1), display) || "—", "…", bindingLabel(slot(10), display) || "—"] : null;
       return {
         user: env.game.user.character?.name ?? env.game.user.name,
+        sound: Boolean(openSound),
         rows, keys, slots,
         anyChanged: prefs.anyChanged() || keys.some((k) => k.changed)
       };

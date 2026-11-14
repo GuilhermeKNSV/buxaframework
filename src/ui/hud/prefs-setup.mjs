@@ -1,6 +1,7 @@
 import { createPrefs } from "../../services/prefs.mjs";
 import { createMySettingsClass } from "../apps/my-settings.mjs";
 import { installMyButton } from "./my-button.mjs";
+import { createEqualizerClass, offerEqualizer } from "../sound/equalizer.mjs";
 
 /**
  * Board 46 (owner 2026-11-14): player settings. Builds the prefs service, the My settings window and its on-screen
@@ -24,10 +25,16 @@ export function setupPrefs({ env, runtime, BuxaAppMixin, moduleId }) {
   runtime.events.on("prefs.changed", apply);
   // The GM changed a world default: everyone who did not change it follows.
   runtime.events.on("setting.changed", (p) => { if (String(p?.key).startsWith("pd")) { apply(); runtime.events.emit("prefs.changed", { id: null }); } });
-  const MySettings = createMySettingsClass(env.foundry.applications, BuxaAppMixin, { env, prefs });
+  // Board 58 A: Equalize sound (from My settings, and offered once on first login).
+  const Equalizer = createEqualizerClass(env.foundry.applications, BuxaAppMixin, { env });
+  const openSound = () => Equalizer.open();
+  const MySettings = createMySettingsClass(env.foundry.applications, BuxaAppMixin, { env, prefs, openSound });
   const open = () => MySettings.open();
-  env.Hooks.once("ready", () => installMyButton({ env, open, label: env.game.i18n.localize("BUXA.My.Title") }));
-  return { prefs, open };
+  env.Hooks.once("ready", () => {
+    installMyButton({ env, open, label: env.game.i18n.localize("BUXA.My.Title") });
+    offerEqualizer({ env, open: openSound });
+  });
+  return { prefs, open, openSound };
 }
 
 /** Reduced animations: the player's choice (My settings) or the system's. */

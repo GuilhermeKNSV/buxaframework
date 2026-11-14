@@ -15,6 +15,15 @@
     </div>
     {{/each}}
 
+    {{#if sound}}
+    <h3 class="bxf-my__sec">{{localize "BUXA.Sound.Section"}}</h3>
+    <div class="bxf-my__row">
+      <span class="bxf-my__text"><span class="bxf-my__name">{{localize "BUXA.Sound.Title"}}</span><span class="bxf-my__hint">{{localize "BUXA.Sound.RowHint"}}</span></span>
+      <span class="bxf-my__ctl"><button type="button" class="bxf-btn" data-action="bxfMySound"><i class="fa-solid fa-sliders" inert></i> {{localize "BUXA.Sound.Equalize"}}</button></span>
+      <span class="bxf-my__tag"></span>
+    </div>
+    {{/if}}
+
     <h3 class="bxf-my__sec">{{localize "BUXA.My.Keys"}}<small>{{localize "BUXA.My.KeysHint"}}</small></h3>
     {{#each keys}}
     <div class="bxf-my__row">
