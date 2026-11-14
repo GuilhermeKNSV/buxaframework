@@ -203,8 +203,20 @@
         "quick": "Quick (stat block)",
         "visual": "Visual (like players)"
       },
+      "LootBeams": {
+        "Name": "Beams",
+        "Hint": "The rarity beam of light over items on the map. Off: no beam ever, not even on right-click."
+      },
+      "LootNameTags": {
+        "Name": "Name tags",
+        "Hint": "The item's name banner over items on the map (on right-click, hover or always, as set in the loot rules). Off: no names."
+      },
+      "LootShadows": {
+        "Name": "Shadows",
+        "Hint": "The soft shadow under items on the map."
+      },
       "LootFxOn": {
-        "Name": "Effects on the map",
+        "Name": "Sequencer animations",
         "Hint": "Play a short Sequencer animation when an item lands, is picked up, or a bag on the ground is opened. Needs the Sequencer module; nothing happens without it."
       },
       "LootFxPlaced": {
@@ -1833,7 +1845,7 @@
         "effects": "Effects",
         "directories": "Directories",
         "advanced": "Safe mode & debug",
-        "mapfx": "Effects on the map",
+        "mapfx": "Items on the map",
         "combat": "Combat & death",
         "players": "Player defaults"
       },
@@ -1844,7 +1856,7 @@
         "effects": "How effects are applied, removed and shown.",
         "directories": "Buxa's Items, Actors and Scenes lists in the sidebar.",
         "advanced": "Help when something goes wrong.",
-        "mapfx": "Optional animations for items on the map, played by the Sequencer module.",
+        "mapfx": "What items lying on the map show: beam, name tag, shadow, and optional Sequencer animations.",
         "combat": "The combat pane, the carousel above the map, and what happens at 0 HP.",
         "players": "What every player starts with. Players can change these for themselves in My settings; “Reset” brings them back here."
       },

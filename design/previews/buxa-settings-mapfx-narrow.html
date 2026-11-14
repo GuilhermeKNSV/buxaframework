@@ -4,19 +4,55 @@
 <header class="window-header"><h1 class="window-title">Buxa settings</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
 <section class="window-content"><div class="bxf-set">
   <nav class="bxf-set__nav" aria-label="Buxa settings">
-    <button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="sheet" aria-pressed="false">Character sheet</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="items" aria-pressed="false">Items</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="equipment" aria-pressed="false">Inventory &amp; equipment</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="effects" aria-pressed="false">Effects</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="directories" aria-pressed="false">Directories</button><button type="button" class="bxf-set__navbtn is-on" data-action="bxfGroup" data-group="mapfx" aria-pressed="true">Effects on the map</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="combat" aria-pressed="false">Combat &amp; death</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="players" aria-pressed="false">Player defaults</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="advanced" aria-pressed="false">Safe mode &amp; debug</button>
+    <button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="sheet" aria-pressed="false">Character sheet</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="items" aria-pressed="false">Items</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="equipment" aria-pressed="false">Inventory &amp; equipment</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="effects" aria-pressed="false">Effects</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="directories" aria-pressed="false">Directories</button><button type="button" class="bxf-set__navbtn is-on" data-action="bxfGroup" data-group="mapfx" aria-pressed="true">Items on the map</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="combat" aria-pressed="false">Combat &amp; death</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="players" aria-pressed="false">Player defaults</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="advanced" aria-pressed="false">Safe mode &amp; debug</button>
   </nav>
   <section class="bxf-set__main" data-bxf-keep-scroll="settings">
-    <h2 class="bxf-set__title">Effects on the map</h2>
-    <p class="bxf-set__desc">Optional animations for items on the map, played by the Sequencer module.</p>
+    <h2 class="bxf-set__title">Items on the map</h2>
+    <p class="bxf-set__desc">What items lying on the map show: beam, name tag, shadow, and optional Sequencer animations.</p>
     <div class="bxf-card2 bxf-set__card">
       <div class="bxf-set__row">
         <span class="bxf-set__text">
-          <span class="bxf-set__name">Effects on the map<span class="bxf-set__scope is-world">World</span></span>
+          <span class="bxf-set__name">Beams<span class="bxf-set__scope is-world">World</span></span>
+          <span class="bxf-set__hint">The rarity beam of light over items on the map. Off: no beam ever, not even on right-click.</span>
+        </span>
+        
+        <label class="bxf-switch"><input type="checkbox" data-set-key="lootBeams" data-set-kind="toggle" checked aria-label="Beams"><span></span></label>
+        
+        
+        
+        
+      </div>
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">Name tags<span class="bxf-set__scope is-world">World</span></span>
+          <span class="bxf-set__hint">The item&#x27;s name banner over items on the map (on right-click, hover or always, as set in the loot rules). Off: no names.</span>
+        </span>
+        
+        <label class="bxf-switch"><input type="checkbox" data-set-key="lootNameTags" data-set-kind="toggle"  aria-label="Name tags"><span></span></label>
+        
+        
+        
+        
+      </div>
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">Shadows<span class="bxf-set__scope is-world">World</span></span>
+          <span class="bxf-set__hint">The soft shadow under items on the map.</span>
+        </span>
+        
+        <label class="bxf-switch"><input type="checkbox" data-set-key="lootShadows" data-set-kind="toggle" checked aria-label="Shadows"><span></span></label>
+        
+        
+        
+        
+      </div>
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">Sequencer animations<span class="bxf-set__scope is-world">World</span></span>
           <span class="bxf-set__hint">Play a short Sequencer animation when an item lands, is picked up, or a bag on the ground is opened. Needs the Sequencer module; nothing happens without it.</span>
         </span>
         
-        <label class="bxf-switch"><input type="checkbox" data-set-key="lootFxOn" data-set-kind="toggle" checked aria-label="Effects on the map"><span></span></label>
+        <label class="bxf-switch"><input type="checkbox" data-set-key="lootFxOn" data-set-kind="toggle" checked aria-label="Sequencer animations"><span></span></label>
         
         
         

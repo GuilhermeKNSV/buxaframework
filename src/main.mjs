@@ -271,6 +271,7 @@ Hooks.once("init", () => {
     env: globalThis, loot, inventory, getRules: () => runtime.registry.get("lootRules"), logger: runtime.logger,
     beamStrength: (rarity) => beamOpacityOf(runtime.registry.get("itemDisplay").look, rarity),
     plainDefault: () => runtime.registry.get("itemDisplay").item?.plainIcon === true,
+    show: () => ({ beams: runtime.registry.get("lootBeams"), names: runtime.registry.get("lootNameTags"), shadows: runtime.registry.get("lootShadows") }),
     effectDrop: createEffectDrops({ env: globalThis, effects: effectRuntime, notify: notices.notify }).onCanvasDrop,
     openBag: (scene, recordId, actor, at) => bagWindowsRef?.openGround(scene, recordId, actor, at),
     equip: (actor, itemId, slot, pos) => equipmentRef?.equip(actor, itemId, slot, pos),

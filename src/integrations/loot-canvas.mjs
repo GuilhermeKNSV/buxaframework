@@ -16,7 +16,7 @@ import { createDropRange } from "./loot-range.mjs";
  *
  * deps: { env, loot, inventory, getRules, logger, notify(kind, text), pickupNotice({ actor, token, name, quantity, rarity }) }
  */
-export function createLootCanvas({ env, loot, inventory, getRules, logger, notify, pickupNotice, beamStrength = () => 1, plainDefault = () => false, effectDrop = null, openBag = null, equip = null, stowInto = null, openMenu = null, fx = null }) {
+export function createLootCanvas({ env, loot, inventory, getRules, logger, notify, pickupNotice, beamStrength = () => 1, plainDefault = () => false, effectDrop = null, openBag = null, equip = null, stowInto = null, openMenu = null, fx = null, show = () => ({ beams: true, names: true, shadows: true }) }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const reduced = () => env.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
@@ -93,7 +93,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     shadow.position.set(rec.size / 2, rec.size * 0.86);
     shadow.filters = [new P.BlurFilter(4)];
     // Hidden by the GM (board 35): no shadow, no beam; it looks like part of the scene.
-    shadow.visible = rec.quiet !== true;
+    shadow.visible = rec.quiet !== true && show().shadows !== false; // world switch (owner 2026-11-14)
     box.addChild(shadow);
     // Items R79-R80: the item's own map image, else its stack art for this quantity, else its image;
     // a composite stack draws its copies as layers. Size, turn and opacity from the item's scene look.
@@ -125,7 +125,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     art.position.set(rec.size / 2 + ((look.x ?? 0) / 100) * rec.size, rec.size / 2 + ((look.y ?? 0) / 100) * rec.size);
     const ay = art.y; // the picture's resting height (its map look may move it off-centre)
     const rules = getRules();
-    const beam = rules.look === "pillar" && rec.quiet !== true
+    const beam = rules.look === "pillar" && rec.quiet !== true && show().beams !== false
       ? beams.make({ rarity: rec.rarity, size: rec.size, grid: env.canvas.grid?.size || rec.size, height: rules.beamHeight, strength: beamStrength(rec.rarity) })
       : null;
     if (beam) {
@@ -212,7 +212,8 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     overlayOnly = only;
     overlay = env.document.createElement("div");
     overlay.className = "bxf bxf-loot-overlay";
-    for (const { rec } of sprites.values()) {
+    // World switch (owner 2026-11-14): name tags off means no banner at all; right-click still shows the beams.
+    for (const { rec } of show().names === false ? [] : sprites.values()) {
       if (only && rec.id !== only) continue;
       const tag = env.document.createElement("button");
       tag.type = "button";
@@ -408,7 +409,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
         refreshBeams();
       }
     }, { passive: true });
-    H.on("updateSetting", (setting) => { if (setting.key === `${MODULE_ID}.lootRules` || setting.key === `${MODULE_ID}.itemDisplay`) rebuild(); });
+    H.on("updateSetting", (setting) => { if ([`${MODULE_ID}.lootRules`, `${MODULE_ID}.itemDisplay`, `${MODULE_ID}.lootBeams`, `${MODULE_ID}.lootNameTags`, `${MODULE_ID}.lootShadows`].includes(setting.key)) rebuild(); });
     env.addEventListener?.("blur", hideOverlay);
     createLootDrag({ env, loot, inventory, reduced, hit, spriteOf: (id) => sprites.get(id), rules: getRules, notify, pickupNotice, L, F, colorOf: (r) => beams.colorOf(r), plainDefault, equip, stowInto,
       onLift: (id) => { hideOverlay(); const s = sprites.get(id); if (s?.beam) s.beam.visible = false; },

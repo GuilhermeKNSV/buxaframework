@@ -104,6 +104,10 @@ export const SETTING_DEFINITIONS = {
     hint: "BUXA.Settings.EffectsShow.Hint"
   },
   // Sequencer effects on ground items (scene-items R30, R48). Off by default; the files default to the free JB2A pack.
+  // Owner 2026-11-14: each part of an item on the map can be switched off for the whole world.
+  lootBeams: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.LootBeams.Name", hint: "BUXA.Settings.LootBeams.Hint" },
+  lootNameTags: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.LootNameTags.Name", hint: "BUXA.Settings.LootNameTags.Hint" },
+  lootShadows: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.LootShadows.Name", hint: "BUXA.Settings.LootShadows.Hint" },
   lootFxOn: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.LootFxOn.Name", hint: "BUXA.Settings.LootFxOn.Hint" },
   lootFxPlaced: { scope: "world", config: false, type: String, default: "modules/JB2A_DnD5e/Library/Generic/Item/GlintFew01_01_Regular_Yellow_200x200.webm", name: "BUXA.Settings.LootFxPlaced.Name", hint: "BUXA.Settings.LootFxPlaced.Hint" },
   lootFxLooted: { scope: "world", config: false, type: String, default: "modules/JB2A_DnD5e/Library/Generic/Energy/SwirlingSparkles_01_Regular_Blue_400x400.webm", name: "BUXA.Settings.LootFxLooted.Name", hint: "BUXA.Settings.LootFxLooted.Hint" },

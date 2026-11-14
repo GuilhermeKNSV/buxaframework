@@ -28,20 +28,20 @@
         <div class="bxf-pset__row bxf-pset__row--field is-head"><span></span><span>Label</span><span>Width (2–12)</span><span></span></div>
         <div class="bxf-pset__row bxf-pset__row--field">
           <span class="bxf-pset__move"><button type="button" data-action="move" data-list="fields" data-id="name" data-delta="-1" aria-label="↑">↑</button><button type="button" data-action="move" data-list="fields" data-id="name" data-delta="1" aria-label="↓">↓</button></span>
-          <span class="bxf-pset__in"><input type="text" data-path="fields.0.label" value="Name"><small>actor name · always shown</small></span>
-          <input type="number" min="2" max="12" data-path="fields.0.width" data-type="int" value="6">
+          <span class="bxf-pset__in"><input type="text" data-path="fields.0.label" value="Name" aria-label="Label"><small>actor name · always shown</small></span>
+          <input type="number" min="2" max="12" data-path="fields.0.width" data-type="int" value="6" aria-label="Width">
           <span></span>
         </div>
         <div class="bxf-pset__row bxf-pset__row--field">
           <span class="bxf-pset__move"><button type="button" data-action="move" data-list="fields" data-id="race" data-delta="-1" aria-label="↑">↑</button><button type="button" data-action="move" data-list="fields" data-id="race" data-delta="1" aria-label="↓">↓</button></span>
-          <span class="bxf-pset__in"><input type="text" data-path="fields.1.label" value="Race"></span>
-          <input type="number" min="2" max="12" data-path="fields.1.width" data-type="int" value="3">
+          <span class="bxf-pset__in"><input type="text" data-path="fields.1.label" value="Race" aria-label="Label"></span>
+          <input type="number" min="2" max="12" data-path="fields.1.width" data-type="int" value="3" aria-label="Width">
           <button type="button" class="bxf-pset__del" data-action="remove" data-list="fields" data-id="race" aria-label="Remove">✕</button>
         </div>
         <div class="bxf-pset__row bxf-pset__row--field">
           <span class="bxf-pset__move"><button type="button" data-action="move" data-list="fields" data-id="class" data-delta="-1" aria-label="↑">↑</button><button type="button" data-action="move" data-list="fields" data-id="class" data-delta="1" aria-label="↓">↓</button></span>
-          <span class="bxf-pset__in"><input type="text" data-path="fields.2.label" value="Class with a rather long label"></span>
-          <input type="number" min="2" max="12" data-path="fields.2.width" data-type="int" value="3">
+          <span class="bxf-pset__in"><input type="text" data-path="fields.2.label" value="Class with a rather long label" aria-label="Label"></span>
+          <input type="number" min="2" max="12" data-path="fields.2.width" data-type="int" value="3" aria-label="Width">
           <button type="button" class="bxf-pset__del" data-action="remove" data-list="fields" data-id="class" aria-label="Remove">✕</button>
         </div>
         <div class="bxf-pset__fieldbar"><i class="is-name" style="grid-column: span 6"></i><i class="" style="grid-column: span 3"></i><i class="" style="grid-column: span 3"></i></div>
@@ -66,7 +66,7 @@
           <div class="bxf-pset__row bxf-pset__row--res">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="resources" data-id="hp" data-delta="-1">↑</button><button type="button" data-action="move" data-list="resources" data-id="hp" data-delta="1">↓</button></span>
             <input type="color" data-path="resources.0.color" value="#b84d5b" aria-label="Colour">
-            <span class="bxf-pset__in"><input type="text" data-path="resources.0.label" value="Health"></span>
+            <span class="bxf-pset__in"><input type="text" data-path="resources.0.label" value="Health" aria-label="Label"></span>
             <span class="bxf-pset__pill">🔗 dnd5e HP</span>
             
             <button type="button" class="bxf-pset__open" data-action="open" data-list="resources" data-id="hp" aria-expanded="false">›</button>
@@ -77,7 +77,7 @@
           <div class="bxf-pset__row bxf-pset__row--res">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="resources" data-id="mp" data-delta="-1">↑</button><button type="button" data-action="move" data-list="resources" data-id="mp" data-delta="1">↓</button></span>
             <input type="color" data-path="resources.1.color" value="#4f7fdb" aria-label="Colour">
-            <span class="bxf-pset__in"><input type="text" data-path="resources.1.label" value="Mana"></span>
+            <span class="bxf-pset__in"><input type="text" data-path="resources.1.label" value="Mana" aria-label="Label"></span>
             <span class="bxf-pset__pill">🔗 dnd5e Primary</span>
             
             <button type="button" class="bxf-pset__open" data-action="open" data-list="resources" data-id="mp" aria-expanded="true">⌄</button>
@@ -97,8 +97,8 @@
           <div class="bxf-pset__row bxf-pset__row--res">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="resources" data-id="st" data-delta="-1">↑</button><button type="button" data-action="move" data-list="resources" data-id="st" data-delta="1">↓</button></span>
             <input type="color" data-path="resources.2.color" value="#55c86a" aria-label="Colour">
-            <span class="bxf-pset__in"><input type="text" data-path="resources.2.label" value="Stamina"></span>
-            <span class="bxf-pset__in"><select data-path="resources.2.link"><option value="primary"  disabled>dnd5e Primary</option><option value="secondary" selected >dnd5e Secondary</option><option value="tertiary"  >dnd5e Tertiary</option><option value="buxa"  >Buxa only</option></select></span>
+            <span class="bxf-pset__in"><input type="text" data-path="resources.2.label" value="Stamina" aria-label="Label"></span>
+            <span class="bxf-pset__in"><select data-path="resources.2.link" aria-label="Linked to"><option value="primary"  disabled>dnd5e Primary</option><option value="secondary" selected >dnd5e Secondary</option><option value="tertiary"  >dnd5e Tertiary</option><option value="buxa"  >Buxa only</option></select></span>
             <button type="button" class="bxf-pset__open" data-action="open" data-list="resources" data-id="st" aria-expanded="false">›</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="resources" data-id="st" aria-label="Remove">✕</button>
           </div>
@@ -124,8 +124,8 @@
         <div class="bxf-pset__entry is-open">
           <div class="bxf-pset__row bxf-pset__row--attr">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="attributes" data-id="str" data-delta="-1">↑</button><button type="button" data-action="move" data-list="attributes" data-id="str" data-delta="1">↓</button></span>
-            <span class="bxf-pset__in"><input type="text" data-path="attributes.0.label" value="Força"></span>
-            <select data-path="attributes.0.ability"><option value="str" selected>Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" >Charisma (cha)</option></select>
+            <span class="bxf-pset__in"><input type="text" data-path="attributes.0.label" value="Força" aria-label="Label"></span>
+            <select data-path="attributes.0.ability" aria-label="D&amp;D ability"><option value="str" selected>Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" >Charisma (cha)</option></select>
             <span class="bxf-pset__muted">+1 / 5</span>
             <button type="button" class="bxf-pset__open" data-action="open" data-list="attributes" data-id="str" aria-expanded="true">⌄</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="attributes" data-id="str" aria-label="Remove">✕</button>
@@ -141,8 +141,8 @@
         <div class="bxf-pset__entry">
           <div class="bxf-pset__row bxf-pset__row--attr">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="attributes" data-id="dex" data-delta="-1">↑</button><button type="button" data-action="move" data-list="attributes" data-id="dex" data-delta="1">↓</button></span>
-            <span class="bxf-pset__in"><input type="text" data-path="attributes.1.label" value="Dexterity"></span>
-            <select data-path="attributes.1.ability"><option value="str" >Strength (str)</option><option value="dex" selected>Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" >Charisma (cha)</option></select>
+            <span class="bxf-pset__in"><input type="text" data-path="attributes.1.label" value="Dexterity" aria-label="Label"></span>
+            <select data-path="attributes.1.ability" aria-label="D&amp;D ability"><option value="str" >Strength (str)</option><option value="dex" selected>Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" >Charisma (cha)</option></select>
             <span class="bxf-pset__muted">+1 / 5</span>
             <button type="button" class="bxf-pset__open" data-action="open" data-list="attributes" data-id="dex" aria-expanded="false">›</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="attributes" data-id="dex" aria-label="Remove">✕</button>
@@ -151,8 +151,8 @@
         <div class="bxf-pset__entry">
           <div class="bxf-pset__row bxf-pset__row--attr">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="attributes" data-id="con" data-delta="-1">↑</button><button type="button" data-action="move" data-list="attributes" data-id="con" data-delta="1">↓</button></span>
-            <span class="bxf-pset__in"><input type="text" data-path="attributes.2.label" value="Constitution"></span>
-            <select data-path="attributes.2.ability"><option value="str" >Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" selected>Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" >Charisma (cha)</option></select>
+            <span class="bxf-pset__in"><input type="text" data-path="attributes.2.label" value="Constitution" aria-label="Label"></span>
+            <select data-path="attributes.2.ability" aria-label="D&amp;D ability"><option value="str" >Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" selected>Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" >Charisma (cha)</option></select>
             <span class="bxf-pset__muted">+1 / 5</span>
             <button type="button" class="bxf-pset__open" data-action="open" data-list="attributes" data-id="con" aria-expanded="false">›</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="attributes" data-id="con" aria-label="Remove">✕</button>
@@ -161,8 +161,8 @@
         <div class="bxf-pset__entry">
           <div class="bxf-pset__row bxf-pset__row--attr">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="attributes" data-id="int" data-delta="-1">↑</button><button type="button" data-action="move" data-list="attributes" data-id="int" data-delta="1">↓</button></span>
-            <span class="bxf-pset__in"><input type="text" data-path="attributes.3.label" value="Intelligence"></span>
-            <select data-path="attributes.3.ability"><option value="str" >Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" selected>Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" >Charisma (cha)</option></select>
+            <span class="bxf-pset__in"><input type="text" data-path="attributes.3.label" value="Intelligence" aria-label="Label"></span>
+            <select data-path="attributes.3.ability" aria-label="D&amp;D ability"><option value="str" >Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" selected>Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" >Charisma (cha)</option></select>
             <span class="bxf-pset__muted">+1 / 5</span>
             <button type="button" class="bxf-pset__open" data-action="open" data-list="attributes" data-id="int" aria-expanded="false">›</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="attributes" data-id="int" aria-label="Remove">✕</button>
@@ -171,8 +171,8 @@
         <div class="bxf-pset__entry">
           <div class="bxf-pset__row bxf-pset__row--attr">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="attributes" data-id="wis" data-delta="-1">↑</button><button type="button" data-action="move" data-list="attributes" data-id="wis" data-delta="1">↓</button></span>
-            <span class="bxf-pset__in"><input type="text" data-path="attributes.4.label" value="Wisdom"></span>
-            <select data-path="attributes.4.ability"><option value="str" >Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" selected>Wisdom (wis)</option><option value="cha" >Charisma (cha)</option></select>
+            <span class="bxf-pset__in"><input type="text" data-path="attributes.4.label" value="Wisdom" aria-label="Label"></span>
+            <select data-path="attributes.4.ability" aria-label="D&amp;D ability"><option value="str" >Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" selected>Wisdom (wis)</option><option value="cha" >Charisma (cha)</option></select>
             <span class="bxf-pset__muted">+1 / 5</span>
             <button type="button" class="bxf-pset__open" data-action="open" data-list="attributes" data-id="wis" aria-expanded="false">›</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="attributes" data-id="wis" aria-label="Remove">✕</button>
@@ -181,8 +181,8 @@
         <div class="bxf-pset__entry">
           <div class="bxf-pset__row bxf-pset__row--attr">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="attributes" data-id="cha" data-delta="-1">↑</button><button type="button" data-action="move" data-list="attributes" data-id="cha" data-delta="1">↓</button></span>
-            <span class="bxf-pset__in"><input type="text" data-path="attributes.5.label" value="Charisma"></span>
-            <select data-path="attributes.5.ability"><option value="str" >Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" selected>Charisma (cha)</option></select>
+            <span class="bxf-pset__in"><input type="text" data-path="attributes.5.label" value="Charisma" aria-label="Label"></span>
+            <select data-path="attributes.5.ability" aria-label="D&amp;D ability"><option value="str" >Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" selected>Charisma (cha)</option></select>
             <span class="bxf-pset__muted">+1 / 5</span>
             <button type="button" class="bxf-pset__open" data-action="open" data-list="attributes" data-id="cha" aria-expanded="false">›</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="attributes" data-id="cha" aria-label="Remove">✕</button>
@@ -210,8 +210,8 @@
           <div class="bxf-pset__row bxf-pset__row--prof">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="proficiencies" data-id="archery" data-delta="-1">↑</button><button type="button" data-action="move" data-list="proficiencies" data-id="archery" data-delta="1">↓</button></span>
             <span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.0.enabled" data-type="bool" checked aria-label="Enabled"><span></span></span>
-            <span class="bxf-pset__in"><input type="text" data-path="proficiencies.entries.0.label" value="Archery"></span>
-            <select data-path="proficiencies.entries.0.attributeId"><option value="" >None</option><option value="str" >Força</option><option value="dex" selected>Dexterity</option><option value="con" >Constitution</option><option value="int" >Intelligence</option><option value="wis" >Wisdom</option><option value="cha" >Charisma</option></select>
+            <span class="bxf-pset__in"><input type="text" data-path="proficiencies.entries.0.label" value="Archery" aria-label="Label"></span>
+            <select data-path="proficiencies.entries.0.attributeId" aria-label="Attribute"><option value="" >None</option><option value="str" >Força</option><option value="dex" selected>Dexterity</option><option value="con" >Constitution</option><option value="int" >Intelligence</option><option value="wis" >Wisdom</option><option value="cha" >Charisma</option></select>
             <button type="button" class="bxf-pset__open" data-action="open" data-list="proficiencies" data-id="archery" aria-expanded="true">⌄</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="proficiencies" data-id="archery" aria-label="Remove">✕</button>
           </div>
@@ -227,8 +227,8 @@
           <div class="bxf-pset__row bxf-pset__row--prof">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="proficiencies" data-id="arcana" data-delta="-1">↑</button><button type="button" data-action="move" data-list="proficiencies" data-id="arcana" data-delta="1">↓</button></span>
             <span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.1.enabled" data-type="bool" checked aria-label="Enabled"><span></span></span>
-            <span class="bxf-pset__in"><input type="text" data-path="proficiencies.entries.1.label" value="Arcana"></span>
-            <select data-path="proficiencies.entries.1.attributeId"><option value="" selected>None</option><option value="str" >Força</option><option value="dex" >Dexterity</option><option value="con" >Constitution</option><option value="int" >Intelligence</option><option value="wis" >Wisdom</option><option value="cha" >Charisma</option></select>
+            <span class="bxf-pset__in"><input type="text" data-path="proficiencies.entries.1.label" value="Arcana" aria-label="Label"></span>
+            <select data-path="proficiencies.entries.1.attributeId" aria-label="Attribute"><option value="" selected>None</option><option value="str" >Força</option><option value="dex" >Dexterity</option><option value="con" >Constitution</option><option value="int" >Intelligence</option><option value="wis" >Wisdom</option><option value="cha" >Charisma</option></select>
             <button type="button" class="bxf-pset__open" data-action="open" data-list="proficiencies" data-id="arcana" aria-expanded="false">›</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="proficiencies" data-id="arcana" aria-label="Remove">✕</button>
           </div>
@@ -270,29 +270,29 @@
       <div class="bxf-pset__card">
         <div class="bxf-pset__row bxf-pset__row--tier">
           <b>1</b>
-          <select data-path="rebirthTiers.0.rarity"><option value="junk" >Junk</option><option value="common" >Common</option><option value="uncommon" selected>Uncommon</option><option value="rare" >Rare</option><option value="epic" >Epic</option><option value="legendary" >Legendary</option><option value="mythical" >Mythical</option><option value="relic" >Relic</option><option value="masterwork" >Masterwork</option><option value="secret" >Secret</option><option value="divine" >Divine</option><option value="special" >Special</option></select>
-          <input type="text" maxlength="10" data-path="rebirthTiers.0.tag" value="I">
+          <select data-path="rebirthTiers.0.rarity" aria-label="Rarity"><option value="junk" >Junk</option><option value="common" >Common</option><option value="uncommon" selected>Uncommon</option><option value="rare" >Rare</option><option value="epic" >Epic</option><option value="legendary" >Legendary</option><option value="mythical" >Mythical</option><option value="relic" >Relic</option><option value="masterwork" >Masterwork</option><option value="secret" >Secret</option><option value="divine" >Divine</option><option value="special" >Special</option></select>
+          <input type="text" maxlength="10" data-path="rebirthTiers.0.tag" value="I" aria-label="Tag">
           <span class="bxf-pset__badge-preview" style="--c: var(--bxf-rarity-uncommon)">1</span>
           <button type="button" class="bxf-pset__del" data-action="remove" data-list="tiers" data-id="0" aria-label="Remove">✕</button>
         </div>
         <div class="bxf-pset__row bxf-pset__row--tier">
           <b>2</b>
-          <select data-path="rebirthTiers.1.rarity"><option value="junk" >Junk</option><option value="common" >Common</option><option value="uncommon" >Uncommon</option><option value="rare" selected>Rare</option><option value="epic" >Epic</option><option value="legendary" >Legendary</option><option value="mythical" >Mythical</option><option value="relic" >Relic</option><option value="masterwork" >Masterwork</option><option value="secret" >Secret</option><option value="divine" >Divine</option><option value="special" >Special</option></select>
-          <input type="text" maxlength="10" data-path="rebirthTiers.1.tag" value="II">
+          <select data-path="rebirthTiers.1.rarity" aria-label="Rarity"><option value="junk" >Junk</option><option value="common" >Common</option><option value="uncommon" >Uncommon</option><option value="rare" selected>Rare</option><option value="epic" >Epic</option><option value="legendary" >Legendary</option><option value="mythical" >Mythical</option><option value="relic" >Relic</option><option value="masterwork" >Masterwork</option><option value="secret" >Secret</option><option value="divine" >Divine</option><option value="special" >Special</option></select>
+          <input type="text" maxlength="10" data-path="rebirthTiers.1.tag" value="II" aria-label="Tag">
           <span class="bxf-pset__badge-preview" style="--c: var(--bxf-rarity-rare)">2</span>
           <button type="button" class="bxf-pset__del" data-action="remove" data-list="tiers" data-id="1" aria-label="Remove">✕</button>
         </div>
         <div class="bxf-pset__row bxf-pset__row--tier">
           <b>3</b>
-          <select data-path="rebirthTiers.2.rarity"><option value="junk" >Junk</option><option value="common" >Common</option><option value="uncommon" >Uncommon</option><option value="rare" >Rare</option><option value="epic" selected>Epic</option><option value="legendary" >Legendary</option><option value="mythical" >Mythical</option><option value="relic" >Relic</option><option value="masterwork" >Masterwork</option><option value="secret" >Secret</option><option value="divine" >Divine</option><option value="special" >Special</option></select>
-          <input type="text" maxlength="10" data-path="rebirthTiers.2.tag" value="III">
+          <select data-path="rebirthTiers.2.rarity" aria-label="Rarity"><option value="junk" >Junk</option><option value="common" >Common</option><option value="uncommon" >Uncommon</option><option value="rare" >Rare</option><option value="epic" selected>Epic</option><option value="legendary" >Legendary</option><option value="mythical" >Mythical</option><option value="relic" >Relic</option><option value="masterwork" >Masterwork</option><option value="secret" >Secret</option><option value="divine" >Divine</option><option value="special" >Special</option></select>
+          <input type="text" maxlength="10" data-path="rebirthTiers.2.tag" value="III" aria-label="Tag">
           <span class="bxf-pset__badge-preview" style="--c: var(--bxf-rarity-epic)">3</span>
           <button type="button" class="bxf-pset__del" data-action="remove" data-list="tiers" data-id="2" aria-label="Remove">✕</button>
         </div>
         <div class="bxf-pset__row bxf-pset__row--tier">
           <b>4</b>
-          <select data-path="rebirthTiers.3.rarity"><option value="junk" >Junk</option><option value="common" >Common</option><option value="uncommon" >Uncommon</option><option value="rare" >Rare</option><option value="epic" >Epic</option><option value="legendary" selected>Legendary</option><option value="mythical" >Mythical</option><option value="relic" >Relic</option><option value="masterwork" >Masterwork</option><option value="secret" >Secret</option><option value="divine" >Divine</option><option value="special" >Special</option></select>
-          <input type="text" maxlength="10" data-path="rebirthTiers.3.tag" value="IV">
+          <select data-path="rebirthTiers.3.rarity" aria-label="Rarity"><option value="junk" >Junk</option><option value="common" >Common</option><option value="uncommon" >Uncommon</option><option value="rare" >Rare</option><option value="epic" >Epic</option><option value="legendary" selected>Legendary</option><option value="mythical" >Mythical</option><option value="relic" >Relic</option><option value="masterwork" >Masterwork</option><option value="secret" >Secret</option><option value="divine" >Divine</option><option value="special" >Special</option></select>
+          <input type="text" maxlength="10" data-path="rebirthTiers.3.tag" value="IV" aria-label="Tag">
           <span class="bxf-pset__badge-preview" style="--c: var(--bxf-rarity-legendary)">4</span>
           <button type="button" class="bxf-pset__del" data-action="remove" data-list="tiers" data-id="3" aria-label="Remove">✕</button>
         </div>
