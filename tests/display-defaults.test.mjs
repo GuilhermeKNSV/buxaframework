@@ -61,15 +61,16 @@ describe("item display world setting", () => {
 });
 
 describe("item config: World default (X) is the first choice", () => {
-  const world = { ...defaultItemDisplay(), item: { ...defaultItemDisplay().item, flavor: false, tint: "subtle" } };
+  const world = { ...defaultItemDisplay(), item: { ...defaultItemDisplay().item, weight: false, tint: "subtle" } };
   it("says what the world default is and is selected when the item has no choice", () => {
     const c = itemDisplayChoices({ draft: { dice: [] }, world, localize: L, format: F });
-    expect(c.flavor[0]).toMatchObject({ value: DEFAULT_VALUE, selected: true, label: "World default (Off)" });
+    expect(c.weight[0]).toMatchObject({ value: DEFAULT_VALUE, selected: true, label: "World default (Off)" });
     expect(c.tint[0].label).toBe("World default (Subtle)");
   });
   it("selects the item's own value when it has one", () => {
-    const c = itemDisplayChoices({ draft: { dice: [], display: { flavor: true } }, world, localize: L, format: F });
-    expect(c.flavor.find((o) => o.selected).value).toBe("true");
+    const c = itemDisplayChoices({ draft: { dice: [], display: { weight: true } }, world, localize: L, format: F });
+    expect(c.flavor).toBeUndefined();
+    expect(c.weight.find((o) => o.selected).value).toBe("true");
   });
   it("lines offer Default (X) first", () => {
     const c = lineDisplayChoices({ entry: { show: {} }, world, localize: L, format: F });

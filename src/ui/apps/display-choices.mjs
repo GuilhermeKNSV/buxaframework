@@ -29,7 +29,6 @@ export function itemDisplayChoices({ draft, world = defaultItemDisplay(), locali
   ];
   return {
     rarityInSubtitle: tri("rarityInSubtitle"),
-    flavor: tri("flavor"),
     weight: tri("weight"),
     actorLevelOnRequirement: tri("actorLevelOnRequirement"),
     framedArt: tri("framedArt"),

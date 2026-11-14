@@ -108,6 +108,11 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       if (!this.draft.description) {
         this.draft.description = read.ok ? descriptionOf(this.draft) : { mode: itemDisplay?.()?.newItem?.descriptionMode ?? "standard", text: "", pieces: [] };
       }
+      if (this.draft.display && "flavor" in this.draft.display) {
+        if (this.draft.display.flavor === false) this.draft.description = { ...this.draft.description, mode: "off" };
+        const { flavor: _f, ...display } = this.draft.display;
+        this.draft.display = display;
+      }
       this.styleOpen = null;
       this.draftName = this.item.name;
       this.draftImg = this.item.img;
