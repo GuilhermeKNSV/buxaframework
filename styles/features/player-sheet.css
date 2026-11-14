@@ -36,6 +36,9 @@
     width: 100%; min-width: 0; height: 26px; box-sizing: border-box; padding: 0 8px;
     background: var(--bxf-surface-0); border: none; border-bottom: 1px solid var(--bxf-line-strong); color: var(--bxf-ink); font: 500 14px/1 var(--bxf-font-sans);
   }
+  .bxf .window-content .bxf-ps__field.is-name { position: relative; }
+  .bxf .window-content .bxf-ps__field.is-name:has(.bxf-kt) input { padding-right: 52px; }
+  .bxf .bxf-ps__field.is-name .bxf-kt { position: absolute; right: 6px; bottom: 7px; }
   .bxf .window-content .bxf-ps__field.is-name input { font: 700 18px/1 var(--bxf-font-display); letter-spacing: 0.05em; text-transform: uppercase; }
   .bxf .bxf-ps__tabs { padding: 0 18px; }
   /* Vertical scroll only: nothing (tips, ghosts) may push the page sideways (owner 2026-11-09). */

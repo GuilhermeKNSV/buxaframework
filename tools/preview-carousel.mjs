@@ -21,7 +21,7 @@ const mana = (v) => ({ id: "mana", label: "Mana", value: v, max: 20, color: "#8c
 const fx = [{ name: "Haste", img: icon("svg/lightning.svg"), color: rarityColorVar("epic"), left: 3 }, { name: "Blessed", img: icon("svg/sun.svg"), color: rarityColorVar("legendary"), left: null }];
 const turns = [
   { id: "a", name: "Aria Vel", initiative: 21, enemy: false, mine: true, bars: [hp(41, 64), mana(14)], effects: fx, current: true },
-  { id: "b", name: "Bandit Captain of the Crimson Road", initiative: 17, enemy: true, bars: [hp(22, 65, true)], effects: [] },
+  { id: "b", name: "Bandit Captain of the Crimson Road", initiative: 17, enemy: true, bars: [hp(22, 65, true)], effects: [], boss: true },
   { id: "c", name: "Bandit", initiative: 12, enemy: true, bars: [hp(4, 11, true)], effects: [{ ...fx[0], left: 1 }], hidden: true },
   { id: "d", name: "Borin", initiative: 9, enemy: false, bars: [hp(58, 70), mana(5)], effects: [] },
   { id: "e", name: "Wolf", initiative: 5, enemy: true, bars: [hp(0, 11, true)], effects: [], defeated: true }

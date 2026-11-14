@@ -51,7 +51,7 @@ export function buildCarouselView({ isGM, combat, turns, settings }, { format: F
       id: t.id, name: t.name, img: t.img,
       ini: secret || typeof t.initiative !== "number" ? null : String(Math.round(t.initiative)),
       on: combat.started && t.current, done: combat.started && currentIndex >= 0 && i < currentIndex && !t.defeated,
-      dead: t.defeated, faded: t.hidden, enemy: t.enemy,
+      dead: t.defeated, faded: t.hidden, enemy: t.enemy, boss: t.boss === true,
       bars,
       effects: settings.effects ? t.effects.slice(0, MAX_EFFECTS).map((e) => ({ ...e, left: e.left ?? "∞" })) : [],
       more: settings.effects && t.effects.length > MAX_EFFECTS ? t.effects.length - MAX_EFFECTS : 0

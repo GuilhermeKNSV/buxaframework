@@ -1,6 +1,8 @@
 import { buildCarouselView } from "./carousel-context.mjs";
 import { isPlayerActor } from "../../services/encounter.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
+import { readNpc } from "../../core/npc/npc.mjs";
+import { MODULE_ID } from "../../data/module.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -9,14 +11,14 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
  * big centre card; bars and effects only on the centre card; side cards are pictures and names.
  */
 export function carouselHtml(v, { localize: L, format: F }) {
-  const card = (c, big) => `<button type="button" class="bxf-cr__card${big ? " is-centre" : ""}${c.on ? " is-on" : ""}${c.past ? " is-done" : ""}${c.dead ? " is-dead" : ""}${c.faded ? " is-faded" : ""}" data-cid="${c.id}" aria-label="${esc(c.name)}">
+  const card = (c, big) => `<button type="button" class="bxf-cr__card${big ? " is-centre" : ""}${c.on ? " is-on" : ""}${c.past ? " is-done" : ""}${c.dead ? " is-dead" : ""}${c.faded ? " is-faded" : ""}${c.boss ? " is-boss" : ""}" data-cid="${c.id}" aria-label="${esc(c.name)}">
     <span class="bxf-cr__art"><img src="${esc(c.img)}" alt="" draggable="false">${c.ini !== null ? `<em>${c.ini}</em>` : ""}<b>${esc(c.name)}</b></span>
     ${big ? c.bars.map((b) => `<span class="bxf-cr__bar" style="--b: ${b.color}">${b.pct ? `<u style="width: ${b.pct}%"></u>` : ""}${b.text ? `<i>${b.text}</i>` : ""}</span>`).join("") : ""}
     ${big && c.effects.length ? `<span class="bxf-cr__fx">${c.effects.map((e) => `<span style="--f: ${e.color}" data-tooltip="${esc(e.name)} · ${esc(e.left === "∞" ? L("BUXA.Carousel.Lasting") : F("BUXA.Carousel.TurnsLeft", { n: e.left }))}"><img src="${esc(e.img)}" alt="" draggable="false"><i>${e.left}</i></span>`).join("")}${c.more ? `<span class="is-more"><i>+${c.more}</i></span>` : ""}</span>` : ""}
   </button>`;
   const side = (list, cls) => `<div class="bxf-cr__side ${cls}">${list.map((c) => card(c, false)).join("")}</div>`;
   return `${side(v.left ?? [], "is-left")}
-    <div class="bxf-cr__centre"><div class="bxf-cr__tab">${L("BUXA.Carousel.Round")} <b>${v.round}</b></div>${v.centre ? card(v.centre, true) : ""}${v.plate ? `<div class="bxf-cr__plate">${esc(v.plate)}</div>` : ""}</div>
+    <div class="bxf-cr__centre${v.centre?.boss && v.centre.on ? " is-boss" : ""}"><div class="bxf-cr__tab">${L("BUXA.Carousel.Round")} <b>${v.round}</b></div>${v.centre ? card(v.centre, true) : ""}${v.plate ? `<div class="bxf-cr__plate">${esc(v.plate)}</div>` : ""}</div>
     ${side(v.right ?? [], "is-right")}`;
 }
 
@@ -87,12 +89,14 @@ export function createCarousel({ env, progression, effects, registry, events = n
     const turns = combat.turns.map((c) => {
       const actor = c.actor;
       const enemy = !isPlayerActor(actor);
+      // Board 49 A: a Boss stands out (setting bossLook).
+      const boss = set("bossLook") !== false && actor?.type === "npc" && readNpc(actor._source?.flags?.[MODULE_ID]?.npc).kind === "boss";
       if (c.isDefeated && !fellIn.has(c.id)) fellIn.set(c.id, combat.round);
       if (!c.isDefeated) fellIn.delete(c.id);
       return {
         id: c.id, name: c.name, img: actor?.img || c.img, initiative: c.initiative, enemy, mine: c.isOwner, hidden: c.hidden,
         defeated: c.isDefeated, gone: c.isDefeated && combat.round > fellIn.get(c.id), current: combat.combatant?.id === c.id,
-        bars: bars(actor, enemy), effects: fx(actor)
+        bars: bars(actor, enemy), effects: fx(actor), boss
       };
     });
     return buildCarouselView({

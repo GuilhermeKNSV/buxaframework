@@ -338,3 +338,9 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - [x] Decisions: own combat pane; own turn; corpses visible, 10 ft; Dock portraits.
 - [x] **Board 36**: approved.
 - [x] **Board 37**: approved.
+
+## NPC kinds: NPC, Boss, Mob (board 49 A without plate, 2026-11-14)
+- New actor window: Player, NPC, Boss, Mob. Every NPC opens on the quick sheet (Visual is gone).
+- Sheet ⋮ NPC settings (GM): switch NPC / Boss / Mob.
+- Boss: red double frame in the turn tracker; on its turn the card is bigger with a red glow and the round tab turns red; the turn marker on the map is red and thicker. Switch: Buxa settings → Combat → Bosses stand out.
+- Tags: BOSS (red) and MOB (outlined) beside the name on the sheet and in the Actors → NPCs list.

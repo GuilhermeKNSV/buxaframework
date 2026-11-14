@@ -1,4 +1,6 @@
 import { createDirectoryClass } from "./directory-class.mjs";
+import { readNpc } from "../../core/npc/npc.mjs";
+import { MODULE_ID } from "../../data/module.mjs";
 
 /**
  * Buxa Actors and Scenes directories (M11a; design m5/ActorsScenes, approved 2026-11-12 with the recommended
@@ -6,7 +8,7 @@ import { createDirectoryClass } from "./directory-class.mjs";
  * show their background colour). Same frame as the Items directory; only the cards differ.
  */
 
-/** Actor card fields. o: { isGM, isOwner, mine, ownerColor, typeLabel } */
+/** Actor card fields. a.kind: "npc" | "boss" | "mob" (board 49: Boss and Mob get a tag). o: { isGM, isOwner, mine, ownerColor, typeLabel, kindLabel } */
 export function actorCard(a, o) {
   const hp = a.hp && (o.isGM || o.isOwner) && a.hp.max > 0
     ? { text: `${a.hp.value}/${a.hp.max}`, pct: Math.max(0, Math.min(100, Math.round((a.hp.value / a.hp.max) * 100))) } : null;
@@ -14,7 +16,8 @@ export function actorCard(a, o) {
   const lvl = a.npc ? "" : (a.level ? `Level ${a.level}` : "");
   return {
     img: a.img, round: true, color: o.ownerColor ?? "var(--bxf-line-strong)", nameColor: "var(--bxf-text-strong)",
-    sub: [o.typeLabel, lvl].filter(Boolean).join(" · "), badge: o.mine ? o.youLabel : "", hp
+    sub: [o.typeLabel, lvl].filter(Boolean).join(" · "), badge: o.mine ? o.youLabel : "", hp,
+    kind: a.kind === "boss" || a.kind === "mob" ? { id: a.kind, text: o.kindLabel?.(a.kind) ?? a.kind } : null
   };
 }
 
@@ -42,12 +45,13 @@ export function createActorDirectoryClass(applications, { env, gateway, openNew 
       const hpRaw = actor.system?.attributes?.hp;
       const a = {
         img: actor.img, npc, level: actor.system?.details?.level ?? null, cr: actor.system?.details?.cr ?? null,
+        kind: npc ? readNpc(actor._source.flags?.[MODULE_ID]?.npc).kind : null,
         hp: hpRaw && Number.isFinite(hpRaw.max) ? { value: hpRaw.value ?? 0, max: hpRaw.max } : null
       };
       const typeLabel = L(env.CONFIG.Actor.typeLabels?.[actor.type] ?? actor.type);
       return {
         id: actor.id, uuid: actor.uuid, name: actor.name, folder: actor._source.folder ?? null, sort: actor.sort ?? 0, npc, label: typeLabel,
-        card: actorCard(a, { isGM: env.game.user.isGM, isOwner: actor.isOwner === true, mine: env.game.user.character?.id === actor.id, ownerColor: ownerColor(actor), typeLabel, youLabel: L("BUXA.Dir.You") })
+        card: actorCard(a, { isGM: env.game.user.isGM, isOwner: actor.isOwner === true, mine: env.game.user.character?.id === actor.id, ownerColor: ownerColor(actor), typeLabel, youLabel: L("BUXA.Dir.You"), kindLabel: (k) => L(`BUXA.Npc.Kind.${k}`) })
       };
     },
     // Board 39 A (R21): the New actor form with presets; the Characters / NPCs switch picks the default.

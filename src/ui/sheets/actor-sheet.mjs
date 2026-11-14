@@ -76,7 +76,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         fx: fxStrip?.context(actor),
         // Quick NPC (M7, board 29 A): one dense page, no Stats page, no level-up effects. Every NPC (owner 2026-11-14).
         quick: actor.type === "npc",
-        npcKind: npc?.kindOf(actor) ?? null,
+        // Board 49: Boss and Mob carry a tag beside the name.
+        kindTag: ["boss", "mob"].includes(npc?.kindOf(actor)) ? { id: npc.kindOf(actor), text: L(`BUXA.Npc.Kind.${npc.kindOf(actor)}`) } : null,
         // Owner 2026-11-14: an NPC's inventory sits on Basic (no Inventory tab, no equipment slots).
         npcSheet: actor.type === "npc",
         drops: dropTable?.context(actor) ?? null

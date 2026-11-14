@@ -50,6 +50,7 @@
   .bxf .bxf-dir__name { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; color: var(--n); font: 600 13px/1.3 var(--bxf-font-sans); white-space: nowrap; text-overflow: ellipsis; text-decoration: none; cursor: pointer; text-shadow: none; }
   .bxf .bxf-dir__nm { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .bxf .bxf-dir__name:hover { text-decoration: underline; text-underline-offset: 2px; }
+  .bxf .bxf-dir__name .bxf-kt { margin-left: 6px; font-size: 9px; line-height: 14px; }
   .bxf .bxf-dir__badge { flex: none; padding: 0 5px; border: 1px solid var(--c); color: var(--c); font: 600 9.5px/14px var(--bxf-font-sans); letter-spacing: 0.06em; text-transform: uppercase; }
   .bxf .bxf-dir__sub { overflow: hidden; color: var(--bxf-ink-muted); font: 500 11.5px/1.3 var(--bxf-font-sans); white-space: nowrap; text-overflow: ellipsis; }
   .bxf .bxf-dir__qty { color: var(--bxf-text-body); font: 700 12px var(--bxf-font-display); }

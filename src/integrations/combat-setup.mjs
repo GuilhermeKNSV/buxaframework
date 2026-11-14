@@ -8,6 +8,7 @@ import { installTokenHud } from "./token-hud.mjs";
 import { installLookAnim } from "./look-anim.mjs";
 import { createLooks } from "../services/looks.mjs";
 import { MODULE_ID } from "../data/module.mjs";
+import { readNpc } from "../core/npc/npc.mjs";
 
 /**
  * M10-1: starts the combat turn stream (active GM): effect ticks and durations, recharge, automatic defeat at 0 HP.
@@ -26,8 +27,11 @@ export function setupCombat({ env, runtime, inventory, loot, effects, notify }) 
   const looks = createLooks({ gateway: runtime.gateway, scene: () => env.canvas?.scene ?? null });
   installLookAnim({ env });
   installTokenHud({ env, enabled: () => runtime.registry.get("tokenHudLean") !== false, looks });
-  const marker = installTurnMarker({ env, enabled: () => runtime.registry.get("turnMarker") !== false, style: () => runtime.registry.get("turnMarkerStyle") ?? "pointer" });
-  runtime.events.on("setting.changed", (p) => { if (p?.key === "turnMarker" || p?.key === "turnMarkerStyle") marker?.refreshAll(); });
+  // Board 49 A: a Boss's turn marker is red and thicker (setting bossLook).
+  const isBoss = (actor) => actor?.type === "npc" && readNpc(actor._source?.flags?.[MODULE_ID]?.npc).kind === "boss";
+  const marker = installTurnMarker({ env, enabled: () => runtime.registry.get("turnMarker") !== false, style: () => runtime.registry.get("turnMarkerStyle") ?? "pointer",
+    boss: (token) => runtime.registry.get("bossLook") !== false && isBoss(token.actor) });
+  runtime.events.on("setting.changed", (p) => { if (["turnMarker", "turnMarkerStyle", "bossLook"].includes(p?.key)) marker?.refreshAll(); });
   const turns = createCombatTurns({ env, events: runtime.events, effects, logger: runtime.logger });
   turns.start();
   const kill = createKill({

@@ -140,6 +140,7 @@ const npcCtx = { ...buildActorSheetContext({ state: svc.state(npcActor), actor: 
   npcCtx.inv = buildInventoryContext(readBoard({ ...defaultInventoryConfig(), mode: "complex", columns: 10, rows: 4 }, its, { ...emptyPlacements(), cells: { sword: { x: 0, y: 0, rot: 0 }, pot: { x: 1, y: 0, rot: 0 }, ring: { x: 2, y: 0, rot: 0 } } }), { editable: true, localize, format });
   for (const it of npcCtx.inv.items) it.worn = it.id !== "pot";
   npcCtx.npcSheet = true;
+  npcCtx.kindTag = { id: "boss", text: "Boss" };
   // The GM's drop table under the inventory (M10-3, board 37), built by the real drop-table view.
   const { createDropTable } = await import("../src/ui/sheets/drop-table.mjs");
   const dropEnv = { game: { user: { isGM: true }, i18n: { localize, format } } };

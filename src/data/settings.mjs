@@ -135,6 +135,8 @@ export const SETTING_DEFINITIONS = {
   pdMotion: { scope: "world", config: false, type: String, default: "full", choices: { full: "BUXA.Pref.motion.full", reduced: "BUXA.Pref.motion.reduced" }, name: "BUXA.Pref.motion.Name", hint: "BUXA.Pref.motion.Hint" },
   myPrefs: { scope: "client", config: false, type: Object, default: { schemaVersion: 1, values: {} }, name: "BUXA.My.Title", hint: "" },
   turnMarkerStyle: { scope: "world", config: false, type: String, default: "pointer", choices: { pointer: "BUXA.Settings.TurnMarkerStyle.pointer", brackets: "BUXA.Settings.TurnMarkerStyle.brackets", bar: "BUXA.Settings.TurnMarkerStyle.bar", cell: "BUXA.Settings.TurnMarkerStyle.cell" }, name: "BUXA.Settings.TurnMarkerStyle.Name", hint: "BUXA.Settings.TurnMarkerStyle.Hint" },
+  // Board 49 A (owner 2026-11-14): a Boss stands out in the carousel and with the turn marker.
+  bossLook: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.BossLook.Name", hint: "BUXA.Settings.BossLook.Hint" },
   turnMarker: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.TurnMarker.Name", hint: "BUXA.Settings.TurnMarker.Hint" },
   npcInventoryDrops: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.NpcInventoryDrops.Name", hint: "BUXA.Settings.NpcInventoryDrops.Hint" },
   autoKill: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.AutoKill.Name", hint: "BUXA.Settings.AutoKill.Hint" },

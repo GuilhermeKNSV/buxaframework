@@ -197,6 +197,10 @@
         "Name": "NPCs die at 0 HP",
         "Hint": "Off: the GM presses Kill. On: an NPC in combat that drops to 0 HP is killed by itself (drops rolled, corpse left)."
       },
+      "BossLook": {
+        "Name": "Bosses stand out",
+        "Hint": "A Boss gets a red frame in the turn tracker, a bigger card on its turn, and a red, thicker turn marker on the map."
+      },
       "LootBeams": {
         "Name": "Beams",
         "Hint": "The rarity beam of light over items on the map. Off: no beam ever, not even on right-click."
