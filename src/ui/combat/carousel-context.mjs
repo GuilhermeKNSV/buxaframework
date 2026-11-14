@@ -12,6 +12,27 @@
  * - Defeated: greyed, then gone once the round they fell in is over (default), or stay grey.
  */
 export const MAX_EFFECTS = 4;
+/** Cards on each side of the big centre card (board 45). */
+export const SIDE = 2;
+
+/**
+ * Board 45 (owner 2026-11-14): the acting card always in the centre; the strip around it is cyclic (turn order wraps
+ * into the next round). Who's next gets the room first (right), then who just acted (left).
+ * → { left: [card], centre: card | null, right: [card] }
+ */
+export function centreWindow(cards, side = SIDE) {
+  const n = cards.length;
+  if (!n) return { left: [], centre: null, right: [] };
+  const at = Math.max(0, cards.findIndex((c) => c.on));
+  const right = Math.min(side, n - 1);
+  const left = Math.min(side, n - 1 - right);
+  const pick = (k) => cards[(((at + k) % n) + n) % n];
+  return {
+    left: Array.from({ length: left }, (_, i) => ({ ...pick(i - left), past: true })),
+    centre: pick(0),
+    right: Array.from({ length: right }, (_, i) => pick(i + 1))
+  };
+}
 
 export function buildCarouselView({ isGM, combat, turns, settings }, { format: F }) {
   if (!combat || (!combat.started && settings.beforeStart)) return { show: false, cards: [] };
@@ -39,7 +60,7 @@ export function buildCarouselView({ isGM, combat, turns, settings }, { format: F
   const current = cards.find((c) => c.on);
   const mine = turns.find((t) => t.current)?.mine === true;
   return {
-    show: cards.length > 0, round: combat.round, cards,
+    show: cards.length > 0, round: combat.round, cards, ...centreWindow(cards),
     plate: plateFor(settings.plate ?? "mine", current, mine && !isGM, F)
   };
 }

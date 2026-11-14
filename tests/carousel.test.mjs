@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildCarouselView } from "../src/ui/combat/carousel-context.mjs";
+import { buildCarouselView, centreWindow } from "../src/ui/combat/carousel-context.mjs";
 
 const F = (k, d) => `${k}:${Object.values(d).join(",")}`;
 const S = { beforeStart: true, enemies: "bars", effects: true, defeated: "fade" };
@@ -48,5 +48,21 @@ describe("combat carousel view (board 38 A)", () => {
   });
   it("empty bars (no maximum) are left out", () => {
     expect(run([t({ bars: [{ id: "x", label: "X", value: 0, max: 0, color: "c" }] })]).cards[0].bars).toEqual([]);
+  });
+});
+
+describe("centred carousel (board 45 A)", () => {
+  const cards = (n, on) => Array.from({ length: n }, (_, i) => ({ id: `c${i}`, on: i === on }));
+  const ids = (w) => [w.left.map((c) => c.id), w.centre?.id, w.right.map((c) => c.id)];
+  it("the acting card is the centre; two each side, wrapping into the next round", () => {
+    expect(ids(centreWindow(cards(6, 0)))).toEqual([["c4", "c5"], "c0", ["c1", "c2"]]);
+    expect(ids(centreWindow(cards(6, 5)))).toEqual([["c3", "c4"], "c5", ["c0", "c1"]]);
+    expect(centreWindow(cards(6, 0)).left.every((c) => c.past)).toBe(true);
+  });
+  it("few cards: who is next first, never the same card twice", () => {
+    expect(ids(centreWindow(cards(1, 0)))).toEqual([[], "c0", []]);
+    expect(ids(centreWindow(cards(2, 1)))).toEqual([[], "c1", ["c0"]]);
+    expect(ids(centreWindow(cards(4, 1)))).toEqual([["c0"], "c1", ["c2", "c3"]]);
+    expect(ids(centreWindow(cards(3, -1)))).toEqual([[], "c0", ["c1", "c2"]]);
   });
 });

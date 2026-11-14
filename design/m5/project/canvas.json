@@ -317,6 +317,13 @@
       "w": 1240,
       "h": 560,
       "title": "44 \u00b7 Turn marker (square options)"
+    },
+    "CarouselCentre.dc.html": {
+      "x": 1320,
+      "y": 22600,
+      "w": 1240,
+      "h": 640,
+      "title": "45 \u00b7 Combat carousel, centred"
     }
   },
   "order": [
@@ -363,7 +370,8 @@
     "SidebarButtons.dc.html",
     "MovementRuler.dc.html",
     "Looks.dc.html",
-    "TurnMarker.dc.html"
+    "TurnMarker.dc.html",
+    "CarouselCentre.dc.html"
   ],
   "notes": {
     "title": {

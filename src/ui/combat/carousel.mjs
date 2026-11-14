@@ -4,20 +4,47 @@ import { rarityColorVar } from "../../core/rarity.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-/** The carousel's markup for a view (also used by tools/preview-carousel.mjs). */
+/**
+ * The carousel's markup for a view (also used by tools/preview-carousel.mjs). Board 45 A: a gold round tab over the
+ * big centre card; bars and effects only on the centre card; side cards are pictures and names.
+ */
 export function carouselHtml(v, { localize: L, format: F }) {
-  const card = (c) => `<button type="button" class="bxf-cr__card${c.on ? " is-on" : ""}${c.done ? " is-done" : ""}${c.dead ? " is-dead" : ""}${c.faded ? " is-faded" : ""}" data-cid="${c.id}" aria-label="${esc(c.name)}">
+  const card = (c, big) => `<button type="button" class="bxf-cr__card${big ? " is-centre" : ""}${c.on ? " is-on" : ""}${c.past ? " is-done" : ""}${c.dead ? " is-dead" : ""}${c.faded ? " is-faded" : ""}" data-cid="${c.id}" aria-label="${esc(c.name)}">
     <span class="bxf-cr__art"><img src="${esc(c.img)}" alt="" draggable="false">${c.ini !== null ? `<em>${c.ini}</em>` : ""}<b>${esc(c.name)}</b></span>
-    ${c.bars.map((b) => `<span class="bxf-cr__bar" style="--b: ${b.color}">${b.pct ? `<u style="width: ${b.pct}%"></u>` : ""}${b.text ? `<i>${b.text}</i>` : ""}</span>`).join("")}
-    ${c.effects.length ? `<span class="bxf-cr__fx">${c.effects.map((e) => `<span style="--f: ${e.color}" data-tooltip="${esc(e.name)} · ${esc(e.left === "∞" ? L("BUXA.Carousel.Lasting") : F("BUXA.Carousel.TurnsLeft", { n: e.left }))}"><img src="${esc(e.img)}" alt="" draggable="false"><i>${e.left}</i></span>`).join("")}${c.more ? `<span class="is-more"><i>+${c.more}</i></span>` : ""}</span>` : ""}
+    ${big ? c.bars.map((b) => `<span class="bxf-cr__bar" style="--b: ${b.color}">${b.pct ? `<u style="width: ${b.pct}%"></u>` : ""}${b.text ? `<i>${b.text}</i>` : ""}</span>`).join("") : ""}
+    ${big && c.effects.length ? `<span class="bxf-cr__fx">${c.effects.map((e) => `<span style="--f: ${e.color}" data-tooltip="${esc(e.name)} · ${esc(e.left === "∞" ? L("BUXA.Carousel.Lasting") : F("BUXA.Carousel.TurnsLeft", { n: e.left }))}"><img src="${esc(e.img)}" alt="" draggable="false"><i>${e.left}</i></span>`).join("")}${c.more ? `<span class="is-more"><i>+${c.more}</i></span>` : ""}</span>` : ""}
   </button>`;
-
-  return `<div class="bxf-cr__round"><small>${L("BUXA.Carousel.Round")}</small>${v.round}</div>
-    <div class="bxf-cr__row">${v.cards.map(card).join("")}</div>${v.plate ? `<div class="bxf-cr__plate">${esc(v.plate)}</div>` : ""}`;
+  const side = (list, cls) => `<div class="bxf-cr__side ${cls}">${list.map((c) => card(c, false)).join("")}</div>`;
+  return `${side(v.left ?? [], "is-left")}
+    <div class="bxf-cr__centre"><div class="bxf-cr__tab">${L("BUXA.Carousel.Round")} <b>${v.round}</b></div>${v.centre ? card(v.centre, true) : ""}${v.plate ? `<div class="bxf-cr__plate">${esc(v.plate)}</div>` : ""}</div>
+    ${side(v.right ?? [], "is-right")}`;
 }
 
 /**
+ * Slide (board 45): each card moves from where it was to where it is now (FLIP: measure, redraw, play the difference),
+ * so on End turn the strip slides one place and the next card grows into the centre. New cards fade in.
+ */
+export function slide(root, before, { reduced = false } = {}) {
+  if (reduced || !before?.size) return;
+  for (const el of root.querySelectorAll("[data-cid]")) {
+    const was = before.get(el.dataset.cid);
+    const art = el.querySelector(".bxf-cr__art") ?? el;
+    if (!was) { el.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: "ease-out" }); continue; }
+    const now = art.getBoundingClientRect();
+    if (!now.width) continue;
+    const dx = was.left - now.left;
+    const dy = was.top - now.top;
+    const s = was.width / now.width;
+    if (Math.abs(dx) < 1 && Math.abs(s - 1) < 0.01) continue;
+    el.animate?.([{ transformOrigin: "top left", transform: `translate(${dx}px, ${dy}px) scale(${s})` }, { transformOrigin: "top left", transform: "none" }], { duration: 450, easing: "cubic-bezier(.16, 1, .3, 1)" });
+  }
+}
+
+const rects = (root) => new Map([...root.querySelectorAll("[data-cid]")].map((el) => [el.dataset.cid, (el.querySelector(".bxf-cr__art") ?? el).getBoundingClientRect()]));
+
+/**
  * Buxa's combat carousel (board 38 A "Crown"; owner 2026-11-13: our own instead of the Combat Tracker Dock).
+ * Board 45 A (owner 2026-11-14): the acting card always big in the centre, the strip slides past it, round tab on top.
  * Above the map while the scene's combat runs, for everyone: full-body art (the sheet portrait), who acts now and who
  * already acted, the round, HP and Buxa resources, and effects with turns left. It reads the native Combat, like the
  * combat pane, so both always agree. Clicking a card pans to its token (the GM also selects it and opens its row).
@@ -82,7 +109,9 @@ export function createCarousel({ env, progression, effects, registry, events = n
     root.dataset.pos = set("carouselPosition") === "bottom" ? "bottom" : "top";
     root.dataset.size = ["s", "m", "l"].includes(set("carouselSize")) ? set("carouselSize") : "m";
     if (!v.show) { root.innerHTML = ""; return; }
+    const before = rects(root);
     root.innerHTML = carouselHtml(v, { localize: L, format: F });
+    slide(root, before, { reduced: env.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true });
   }
   const refresh = () => { if (!frame) frame = (env.requestAnimationFrame ?? ((f) => setTimeout(f, 16)))(draw); };
 

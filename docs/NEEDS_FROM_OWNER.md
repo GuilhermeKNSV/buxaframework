@@ -1,5 +1,10 @@
 # Needs from owner (living checklist)
 
+## Open — centred combat carousel (board 45 A): check in Foundry
+- [ ] The acting card is big in the centre with the gold ROUND tab; two cards each side (left dimmed: just acted; right: next, wrapping into the next round).
+- [ ] End turn: the strip slides one place and the next card grows into the centre (players see it too).
+- [ ] Size setting s / m / l still works; position bottom still works.
+
 ## Open — turn marker (board 44, B) and square UI: check in Foundry
 - [ ] In combat, a gold arrow bobs above the token whose turn it is (no ring, no spinning); it moves to the next token on End turn.
 - [ ] Buxa settings → Combat → Turn marker style: brackets / bar / lit square also work.
