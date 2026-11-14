@@ -145,11 +145,24 @@ export function animFrame(anim, t) {
 }
 
 /**
- * What the boss showcase shows for an actor: the worn look (else the first), its showcase picture (else its full
- * body, else `fallback`), its placement and subtitle. → { img, fit, subtitle }
+ * The character's showcase (owner 2026-11-14), beside its full body and token pictures. Actor flag `showcase` =
+ * { schemaVersion, img, fit, subtitle }. Wearing a look that has a showcase picture copies it here.
  */
+export const ACTOR_SHOWCASE_VERSION = 1;
+
+export function readActorShowcase(flag) {
+  if (!isPlainObject(flag) || flag.schemaVersion !== ACTOR_SHOWCASE_VERSION) return { img: "", fit: { ...DEFAULT_FIT }, subtitle: "" };
+  return { img: path(flag.img), fit: readFit(flag.fit), subtitle: typeof flag.subtitle === "string" ? flag.subtitle.trim().slice(0, SUBTITLE_MAX) : "" };
+}
+
+/** The stored flag after a change: patch { img?, fit?, subtitle? }. */
+export function withActorShowcase(flag, patch) {
+  const next = { ...readActorShowcase(flag), ...patch, schemaVersion: ACTOR_SHOWCASE_VERSION };
+  return { schemaVersion: ACTOR_SHOWCASE_VERSION, ...readActorShowcase(next) };
+}
+
+/** What the boss showcase shows: the character's showcase picture (else `fallback`, its full body), placement, subtitle. */
 export function showcaseOf(flag, fallback = "") {
-  const l = readLooks(flag);
-  const c = l.cards.find((x) => x.id === l.worn) ?? l.cards[0] ?? null;
-  return { img: c?.show || c?.art || fallback, fit: c ? c.fit : { ...DEFAULT_FIT }, subtitle: c?.subtitle ?? "" };
+  const s = readActorShowcase(flag);
+  return { img: s.img || fallback, fit: s.fit, subtitle: s.subtitle };
 }

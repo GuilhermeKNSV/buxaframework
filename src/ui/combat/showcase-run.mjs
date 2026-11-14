@@ -19,7 +19,7 @@ export function createShowcaseRun({ env, gateway, enabled = () => true }) {
 
   function show(c) {
     const actor = c.actor;
-    const s = showcaseOf(actor?._source?.flags?.[MODULE_ID]?.looks, actor?.img ?? c.img ?? "");
+    const s = showcaseOf(actor?._source?.flags?.[MODULE_ID]?.showcase, actor?.img ?? c.img ?? "");
     return playShowcase({ env }, { name: c.name, subtitle: s.subtitle || L("BUXA.Sc.SubtitleDefault"), img: s.img, fit: s.fit, reduced: reduced() });
   }
 

@@ -346,7 +346,8 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Tags: BOSS (red) and MOB (outlined) beside the name on the sheet and in the Actors → NPCs list.
 
 ## Boss showcase (2026-11-14)
-- Sheet → Looks: a third picture, Showcase (a see-through PNG), and "Config showcase": drag to move, wheel / slider to size, Shift + wheel / slider to turn, subtitle, Reset, Play.
+- Sheet → click the portrait (Character images): a third picture, Showcase, with "Config showcase". Looks also have their own Showcase; wearing a look with one makes it the character's.
+- Config showcase: drag to move, wheel / slider to size, Shift + wheel / slider to turn, subtitle, Reset, Play.
 - Combat pane, before starting: right-click a Boss → "Boss showcase: turn on". On its first turn everyone sees the entrance once; click or Esc skips it. "Play now" plays it only on your screen.
 - Switch: Buxa settings → Combat → Boss showcase.
 - Check: the picture placement matches the editor on a real screen size; it plays once for every player; a player who joins later does not see it again.

@@ -5,9 +5,10 @@ import { FIT_LIMITS, DEFAULT_FIT, readFit, SUBTITLE_MAX } from "../../core/looks
 import { showcaseHtml, fitName, fitStyle, freeze } from "../combat/boss-showcase.mjs";
 
 /**
- * Config showcase (owner 2026-11-14): for one look, a live small copy of the boss showcase where the GM places the
+ * Config showcase (owner 2026-11-14): for the character (sheet → its pictures) or one look, a live small copy of the boss showcase where the GM places the
  * showcase picture. Drag the picture to move it; the wheel (or the slider) sizes it; Shift + wheel (or the slider)
- * turns it. Play runs the whole entrance in the preview. Changes save when you let go (the look's `fit`).
+ * turns it. Play runs the whole entrance in the preview. Changes save when you let go (cardId null: the character's
+ * showcase flag; else that look's show / fit / subtitle, copied to the character when the look is worn).
  *
  * deps: { env, looks (services/looks) }
  */
@@ -36,17 +37,23 @@ export function createShowcaseConfigClass({ api }, BuxaAppMixin, { env, looks })
       this.cardId = cardId;
       this.fit = null;
       this.hook = env.Hooks.on("updateActor", (a, changes) => {
-        if (a === this.actor && changes?.flags?.[MODULE_ID]?.looks !== undefined && !this.dragging) { this.fit = null; this.render(); }
+        const f = changes?.flags?.[MODULE_ID];
+        if (a === this.actor && (f?.looks !== undefined || f?.showcase !== undefined) && !this.dragging) { this.fit = null; this.render(); }
       });
     }
-    get title() { return F("BUXA.Sc.Title", { name: this.card()?.name ?? this.actor.name }); }
-    card() { return looks.read(this.actor).cards.find((c) => c.id === this.cardId) ?? null; }
+    get title() { return F("BUXA.Sc.Title", { name: this.card()?.label ?? this.actor.name }); }
+    /** What is being placed: { label, show, base (picture used when there is no showcase picture), fit, subtitle }. */
+    card() {
+      if (!this.cardId) { const s = looks.readShowcase(this.actor); return { label: this.actor.name, show: s.img, base: this.actor.img, fit: s.fit, subtitle: s.subtitle }; }
+      const c = looks.read(this.actor).cards.find((x) => x.id === this.cardId);
+      return c ? { label: c.name, show: c.show, base: c.art || this.actor.img, fit: c.fit, subtitle: c.subtitle } : null;
+    }
 
     async _prepareContext() {
       const c = this.card();
       this.fit ??= readFit(c?.fit);
       return {
-        has: Boolean(c), img: c?.show || c?.art || this.actor.img, own: Boolean(c?.show), subtitle: c?.subtitle ?? "",
+        has: Boolean(c), img: c?.show || c?.base, own: Boolean(c?.show), subtitle: c?.subtitle ?? "",
         placeholder: L("BUXA.Sc.SubtitleDefault"), max: SUBTITLE_MAX,
         size: this.fit.scale, turn: this.fit.rot, lim: FIT_LIMITS
       };
@@ -107,7 +114,7 @@ export function createShowcaseConfigClass({ api }, BuxaAppMixin, { env, looks })
       const c = this.card();
       if (!stage || !c) return;
       stage.innerHTML = `<div class="bxf bxf-show is-preview">${showcaseHtml({
-        name: this.actor.name, subtitle: c.subtitle || L("BUXA.Sc.SubtitleDefault"), img: c.show || c.art || this.actor.img, fit: this.fit
+        name: this.actor.name, subtitle: c.subtitle || L("BUXA.Sc.SubtitleDefault"), img: c.show || c.base, fit: this.fit
       })}</div>`;
       const show = stage.firstElementChild;
       fitName(show, env);
@@ -131,14 +138,12 @@ export function createShowcaseConfigClass({ api }, BuxaAppMixin, { env, looks })
       el.querySelector("[data-sc-turn-v]").textContent = `${Math.round(next.rot)}°`;
     }
 
-    async #save() {
-      const r = await looks.act(this.actor, { type: "fit", id: this.cardId, value: this.fit });
+    async #write(cardAction, patch) {
+      const r = this.cardId ? await looks.act(this.actor, { ...cardAction, id: this.cardId }) : await looks.setShowcase(this.actor, patch);
       if (!r.ok && r.reason !== "not-allowed") notices.warn(L("BUXA.Lk.Fail.failed"));
     }
-    async #set(field, value) {
-      const r = await looks.act(this.actor, { type: "set", id: this.cardId, field, value });
-      if (!r.ok && r.reason !== "not-allowed") notices.warn(L("BUXA.Lk.Fail.failed"));
-    }
+    #save() { return this.#write({ type: "fit", value: this.fit }, { fit: this.fit }); }
+    #set(field, value) { return this.#write({ type: "set", field, value }, field === "show" ? { img: value } : { [field]: value }); }
 
     static async #image() {
       const c = this.card();
@@ -149,8 +154,8 @@ export function createShowcaseConfigClass({ api }, BuxaAppMixin, { env, looks })
     static async #reset() { this.fit = { ...DEFAULT_FIT }; await this.#save(); this.render(); }
     static #play() { this.#draw(true); }
 
-    /** Opens (or brings forward) the editor for one look of the actor. */
-    static open(actor, cardId) {
+    /** Opens (or brings forward) the editor for the character (cardId null) or one of its looks. */
+    static open(actor, cardId = null) {
       if (!actor?.isOwner) return null;
       let w = open.get(actor.id);
       if (w && w.cardId !== cardId) { w.cardId = cardId; w.fit = null; }

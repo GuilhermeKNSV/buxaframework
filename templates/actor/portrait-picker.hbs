@@ -1,13 +1,14 @@
-<div class="bxf-dlg bxf-pick">
+<div class="bxf-dlg bxf-pick" style="--n: {{slots.length}}">
   {{#each slots}}
   <div class="bxf-pick__slot">
     <span class="bxf-cap">{{label}}</span>
-    <div class="bxf-pick__img{{#if round}} is-round{{/if}}"><img src="{{path}}" alt="" data-bxf-preview="{{key}}"></div>
+    <div class="bxf-pick__img{{#if round}} is-round{{/if}}{{#if cut}} is-cut{{/if}}"><img src="{{path}}" alt="" data-bxf-preview="{{key}}"></div>
     <div class="bxf-pick__row">
-      <input type="text" name="{{key}}" value="{{path}}" data-bxf-path="{{key}}" aria-label="{{label}}">
+      <input type="hidden" name="{{key}}" value="{{path}}" data-bxf-path="{{key}}">
       <button type="button" class="bxf-btn" data-bxf-browse="{{key}}">{{../browseLabel}}</button>
     </div>
     <small>{{hint}}</small>
+    {{#if config}}<button type="button" class="bxf-btn" data-bxf-showcase><i class="fa-solid fa-crown" inert></i> {{config}}</button>{{/if}}
   </div>
   {{/each}}
 </div>

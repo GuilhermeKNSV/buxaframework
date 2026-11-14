@@ -195,7 +195,8 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   // Config showcase (owner 2026-11-14): placing the boss showcase picture, opened from the Looks window.
   const ShowcaseConfig = looks ? createShowcaseConfigClass(applications, BuxaAppMixin, { env, looks }) : null;
   const LooksWindow = looks ? createLooksWindowClass(applications, BuxaAppMixin, { env, looks, openShowcase: (a, id) => ShowcaseConfig.open(a, id) }) : null;
-  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, env, npc, dropTable, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null });
+  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, env, npc, dropTable, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
+    showcase: looks && ShowcaseConfig ? { read: (a) => looks.readShowcase(a), set: (a, p) => looks.setShowcase(a, p), config: (a) => ShowcaseConfig.open(a) } : null });
   // NPCs get the same sheet as their default (spec sheets R2, R16: one sheet, two presentations).
   class NpcSheet extends ActorSheet {}
   // Corpse windows (M10-3, board 37): what is left on a dead NPC, taken through the GM.

@@ -114,7 +114,9 @@
         "Token": "Token",
         "TokenHint": "Used by the token on the scene (new tokens and this scene).",
         "Browse": "Browse",
-        "Save": "Save images"
+        "Save": "Save images",
+        "Show": "Showcase",
+        "ShowHint": "The boss entrance in combat: a picture with a see-through background. Empty: the full body is used."
       },
       "Award": {
         "Title": "Give points",
@@ -1817,7 +1819,8 @@
           "items": "New item here",
           "actors": "New actor here",
           "scenes": "New scene here"
-        }
+        },
+        "OpenSheet": "Open sheet"
       },
       "Sel": {
         "One": "1 selected",
@@ -2512,7 +2515,8 @@
       "Why": {
         "gm": "Only the GM can edit documents here.",
         "bad": "Check: {fields}."
-      }
+      },
+      "QuickEdit": "Quick edit"
     },
     "Sb": {
       "Title": "Sidebar buttons",

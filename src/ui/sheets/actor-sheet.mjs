@@ -16,7 +16,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Buxa player sheet (M3). Thin: every rule lives in the progression service / core; this class
  * turns clicks into service calls and renders. deps: { progression, uiState, env }.
  */
-export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, env, npc = null, dropTable = null, openLooks = null }) {
+export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, env, npc = null, dropTable = null, openLooks = null, showcase = null }) {
   const { HandlebarsApplicationMixin, DialogV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -390,8 +390,9 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
     }
 
     /**
-     * Two images (sheets R43): full body (sheet, combat carousel) and token (prototype token
-     * plus this scene's tokens of the actor). An empty path keeps the image (decision E4).
+     * Images (sheets R43): full body (sheet, combat carousel), token (prototype token plus this scene's tokens of the
+     * actor) and showcase (owner 2026-11-14: the boss entrance, a see-through PNG; "Config showcase" places it).
+     * An empty path keeps the full body and token; an empty showcase means none (the full body is used).
      */
     static async #portrait() {
       const actor = this.actor;
@@ -401,17 +402,25 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         { key: "body", label: L("BUXA.Sheet.Pick.Body"), hint: L("BUXA.Sheet.Pick.BodyHint"), path: actor.img, round: true },
         { key: "token", label: L("BUXA.Sheet.Pick.Token"), hint: L("BUXA.Sheet.Pick.TokenHint"), path: tokenImg }
       ];
+      const show = showcase?.read(actor) ?? null;
+      if (show) slots.push({ key: "show", label: L("BUXA.Sheet.Pick.Show"), hint: L("BUXA.Sheet.Pick.ShowHint"), path: show.img, cut: true, config: L("BUXA.Lk.ConfigShowcase") });
       const picked = await DialogV2.wait({
-        window: { title: L("BUXA.Sheet.Pick.Title") }, classes: ["bxf", "bxf-dialog"], position: { width: 520 },
-        content: await render("portrait-picker", { slots, browseLabel: L("BUXA.Sheet.Pick.Browse") }),
+        window: { title: L("BUXA.Sheet.Pick.Title") }, classes: ["bxf", "bxf-dialog"],
+        content: await render("portrait-picker", { slots, browseLabel: L("BUXA.Sheet.Pick.Browse") }), position: { width: show ? 760 : 520 },
         render: (_e, dialog) => {
           const root = dialog.element;
           root.addEventListener("click", (ev) => {
+            if (ev.target.closest?.("[data-bxf-showcase]")) {
+              // Keep a showcase picture chosen here, then place it.
+              const v = root.querySelector('[data-bxf-path="show"]')?.value.trim() ?? "";
+              Promise.resolve(v !== (show?.img ?? "") ? showcase.set(actor, { img: v }) : null).then(() => showcase.config(actor));
+              return;
+            }
             const key = ev.target.closest?.("[data-bxf-browse]")?.dataset.bxfBrowse;
             if (!key) return;
             const input = root.querySelector(`[data-bxf-path="${key}"]`);
-            pickImage({ current: input.value }).then((path) => {
-              if (!path) return;
+            pickImage({ current: input.value, allowNone: key === "show" }).then((path) => {
+              if (path === null || (!path && key !== "show")) return;
               input.value = path;
               root.querySelector(`[data-bxf-preview="${key}"]`).src = path;
             });
@@ -422,11 +431,12 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
           });
         },
         buttons: [
-          { action: "save", label: L("BUXA.Sheet.Pick.Save"), default: true, callback: (_e, button) => ({ body: button.form.elements.body.value.trim(), token: button.form.elements.token.value.trim() }) },
+          { action: "save", label: L("BUXA.Sheet.Pick.Save"), default: true, callback: (_e, button) => ({ body: button.form.elements.body.value.trim(), token: button.form.elements.token.value.trim(), show: button.form.elements.show?.value.trim() }) },
           { action: "cancel", label: L("BUXA.Common.Cancel") }
         ]
       });
       if (!picked || typeof picked !== "object") return;
+      if (show && picked.show !== undefined && picked.show !== show.img) await showcase.set(actor, { img: picked.show });
       if (picked.body && picked.body !== actor.img) await gateway.update(actor, { img: picked.body }, { context: { action: "portrait" } });
       if (picked.token && picked.token !== tokenImg) {
         await gateway.update(actor, { prototypeToken: { texture: { src: picked.token } } }, { context: { action: "portrait-token" } });

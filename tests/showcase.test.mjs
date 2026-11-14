@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readShowcase, withShowcase, shouldPlay } from "../src/core/combat/showcase.mjs";
-import { readFit, applyLook, showcaseOf, readLooks, DEFAULT_FIT } from "../src/core/looks/looks.mjs";
+import { readFit, applyLook, showcaseOf, readLooks, withActorShowcase, readActorShowcase, DEFAULT_FIT } from "../src/core/looks/looks.mjs";
 
 describe("boss showcase (owner 2026-11-14)", () => {
   it("combatant flag: off by default; on plays once", () => {
@@ -28,13 +28,12 @@ describe("boss showcase (owner 2026-11-14)", () => {
     expect(applyLook(f, { type: "set", id: "a1", field: "show", value: "https://x/y.png" }).looks.cards[0].show).toBe("");
   });
 
-  it("the worn look's showcase picture, else its full body, else the actor's picture", () => {
+  it("the character's showcase picture, else its full body", () => {
     expect(showcaseOf(undefined, "actor.webp")).toEqual({ img: "actor.webp", fit: DEFAULT_FIT, subtitle: "" });
-    let f = applyLook(undefined, { type: "add", id: "a1", name: "A", art: "full.webp" }).looks;
-    f = applyLook(f, { type: "add", id: "b2", name: "B", art: "b.webp" }).looks;
-    expect(showcaseOf(f, "actor.webp").img).toBe("full.webp");
-    f = applyLook(f, { type: "set", id: "b2", field: "show", value: "b-cut.png" }).looks;
-    f = applyLook(f, { type: "wear", id: "b2" }).looks;
-    expect(showcaseOf(f, "actor.webp").img).toBe("b-cut.png");
+    let f = withActorShowcase(undefined, { img: "cut.png" });
+    f = withActorShowcase(f, { fit: { x: 5, y: 0, scale: 300, rot: 0 }, subtitle: "The Ashen King" });
+    expect(showcaseOf(f, "actor.webp")).toEqual({ img: "cut.png", fit: { x: 5, y: 0, scale: 250, rot: 0 }, subtitle: "The Ashen King" });
+    expect(readActorShowcase(withActorShowcase(f, { img: "../evil.png" })).img).toBe("");
+    expect(readActorShowcase({ schemaVersion: 2, img: "x.png" }).img).toBe("");
   });
 });

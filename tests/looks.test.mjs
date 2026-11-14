@@ -92,6 +92,18 @@ describe("looks service", () => {
     expect(other._source.texture.src).toBe("x.webp");
     expect(looks.read(actor).worn).toBe("w");
   });
+  it("wearing a look with a showcase picture makes it the character's showcase; without one it stays", async () => {
+    const { actor, looks } = world();
+    await looks.setShowcase(actor, { img: "own.png", subtitle: "Mine" });
+    await looks.act(actor, { type: "add", id: "p", name: "Plain", art: "p.webp" });
+    await looks.wearOnActor(actor, "p");
+    expect(looks.readShowcase(actor).img).toBe("own.png");
+    await looks.act(actor, { type: "add", id: "s", name: "Boss form", art: "s.webp" });
+    await looks.act(actor, { type: "set", id: "s", field: "show", value: "boss.png" });
+    await looks.act(actor, { type: "fit", id: "s", value: { x: 4, y: 2, scale: 130, rot: 5 } });
+    await looks.wearOnActor(actor, "s");
+    expect(looks.readShowcase(actor)).toEqual({ img: "boss.png", fit: { x: 4, y: 2, scale: 130, rot: 5 }, subtitle: "" });
+  });
   it("wearing from a token changes that token; an empty look is refused", async () => {
     const { actor, linked, looks } = world();
     await looks.act(actor, { type: "add", id: "e", name: "Empty" });

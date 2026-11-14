@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../data/module.mjs";
-import { readLooks, applyLook } from "../core/looks/looks.mjs";
+import { readLooks, applyLook, readActorShowcase, withActorShowcase } from "../core/looks/looks.mjs";
 
 /**
  * Looks (board 43): edit an actor's cards and wear one. Wearing sets the full-body picture (actor image: sheet and
@@ -13,6 +13,16 @@ export function createLooks({ gateway, scene = () => null }) {
   const flagOf = (actor) => actor?._source?.flags?.[MODULE_ID]?.looks;
 
   const read = (actor) => readLooks(flagOf(actor));
+  const showFlagOf = (actor) => actor?._source?.flags?.[MODULE_ID]?.showcase;
+
+  /** The character's showcase picture, placement and subtitle (owner 2026-11-14). */
+  const readShowcase = (actor) => readActorShowcase(showFlagOf(actor));
+  async function setShowcase(actor, patch) {
+    if (!actor?.isOwner) return { ok: false, reason: "not-allowed" };
+    return gateway.updateFlag(actor, "showcase", (cur) => withActorShowcase(cur, patch), { context: { action: "showcase" } });
+  }
+  // Wearing a look that has a showcase picture makes it the character's showcase.
+  const wearShowcase = (actor, card) => (card.show ? setShowcase(actor, { img: card.show, fit: card.fit, subtitle: card.subtitle }) : null);
 
   /** One change to the cards (owner of the actor). → { ok, looks } | { ok: false, reason } */
   async function act(actor, action) {
@@ -48,6 +58,7 @@ export function createLooks({ gateway, scene = () => null }) {
     if (card.art) changes.img = card.art;
     if (card.token) changes.prototypeToken = { texture: { src: card.token } };
     if (Object.keys(changes).length) await gateway.update(actor, changes, { context: { action: "look" } });
+    await wearShowcase(actor, card);
     if (card.token) {
       const tokens = scene()?.tokens?.filter?.((t) => t.actorLink && t.actorId === actor.id) ?? [];
       for (const t of tokens) await setToken(t, card);
@@ -64,9 +75,10 @@ export function createLooks({ gateway, scene = () => null }) {
     const marked = await act(actor, { type: "wear", id });
     if (!marked.ok) return marked;
     if (card.art) await gateway.update(actor, { img: card.art }, { context: { action: "look" } });
+    await wearShowcase(actor, card);
     if (card.token) await setToken(tokenDoc, card);
     return { ok: true, card };
   }
 
-  return { read, act, wearOnActor, wearOnToken };
+  return { read, act, wearOnActor, wearOnToken, readShowcase, setShowcase };
 }

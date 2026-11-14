@@ -252,13 +252,16 @@
   .bxf .bxf-dlg__dot.is-on { background: var(--bxf-valid); }
 
   /* Two-image portrait picker */
-  .bxf .bxf-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .bxf .bxf-pick { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 14px; }
   .bxf .bxf-pick__slot { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .bxf .bxf-pick__img { width: 100%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: var(--bxf-surface-0); border: 1px solid var(--bxf-line-strong); overflow: hidden; }
   .bxf .bxf-pick__img.is-round { border-radius: 50%; }
+  /* The showcase picture is a cut-out: whole, on a checker (owner 2026-11-14). */
+  .bxf .bxf-pick__img.is-cut { background: repeating-conic-gradient(var(--bxf-surface-2) 0 25%, var(--bxf-surface-1) 0 50%) 0 0 / 14px 14px; }
+  .bxf .bxf-pick__img.is-cut img { object-fit: contain; object-position: bottom; }
+  .bxf .bxf-pick__slot > .bxf-btn { align-self: flex-start; }
   .bxf .bxf-pick__img img { width: 100%; height: 100%; object-fit: cover; border: none; }
   .bxf .bxf-pick__row { display: flex; gap: 6px; }
-  .bxf .bxf-pick__row input { flex: 1; min-width: 0; }
   .bxf .bxf-pick small { color: var(--bxf-ink-muted); font-size: 11px; }
 
   .bxf .bxf-award { display: flex; flex-direction: column; gap: 10px; }
