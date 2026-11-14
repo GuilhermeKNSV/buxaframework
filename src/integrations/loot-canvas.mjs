@@ -398,7 +398,14 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
       if (id === hovered) return;
       hovered = id;
       if (id) drawOverlay(id);
-      else { cancelAnimationFrame(overlayRaf); overlay?.remove(); overlay = null; }
+      else {
+        // Owner 2026-11-14: the hovered item's beam stayed up after the hover. Leaving it puts the beams back as set.
+        cancelAnimationFrame(overlayRaf);
+        overlay?.remove();
+        overlay = null;
+        overlayOnly = null;
+        refreshBeams();
+      }
     }, { passive: true });
     H.on("updateSetting", (setting) => { if (setting.key === `${MODULE_ID}.lootRules` || setting.key === `${MODULE_ID}.itemDisplay`) rebuild(); });
     env.addEventListener?.("blur", hideOverlay);
