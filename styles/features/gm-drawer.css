@@ -68,7 +68,7 @@
   .bxf.bxf-gmbar button:disabled { opacity: 0.45; cursor: default; }
 
   /* Resize and rotate handles. */
-  .bxf.bxf-gmrz { position: fixed; z-index: 67; outline: 1px solid var(--bxf-accent); pointer-events: none; }
+  .bxf.bxf-gmrz { position: fixed; z-index: 67; outline: 1px solid var(--bxf-accent); pointer-events: auto; cursor: move; }
   .bxf.bxf-gmrz[hidden] { display: none; }
   .bxf .bxf-gmrz__h { position: absolute; width: 11px; height: 11px; background: color-mix(in srgb, var(--bxf-accent) 70%, white); border: 1px solid var(--bxf-surface-0); pointer-events: auto; cursor: nwse-resize; }
   .bxf .bxf-gmrz__h[data-h="nw"] { left: -6px; top: -6px; }

@@ -48,6 +48,9 @@ export function validateSceneLook(look, err) {
   if (look.scale !== undefined && !between(look.scale, 20, 400)) err("scene.scale", "20 to 400 %");
   if (look.rot !== undefined && !between(look.rot, -180, 180)) err("scene.rot", "-180 to 180°");
   if (look.opacity !== undefined && !between(look.opacity, 0, 100)) err("scene.opacity", "0 to 100 %");
+  // Owner 2026-11-14: the picture can sit off-centre (so a long sword stands on its shadow).
+  if (look.x !== undefined && !between(look.x, -100, 100)) err("scene.x", "-100 to 100 %");
+  if (look.y !== undefined && !between(look.y, -100, 100)) err("scene.y", "-100 to 100 %");
   for (const part of ["beam", "name"]) {
     const p = look[part];
     if (p === undefined) continue;
@@ -81,7 +84,7 @@ export function sceneLookOf(rules) {
   const s = isPlainObject(rules?.scene) ? rules.scene : {};
   return {
     img: s.img || "",
-    scale: s.scale ?? 100, rot: s.rot ?? 0, opacity: s.opacity ?? 100,
+    scale: s.scale ?? 100, rot: s.rot ?? 0, opacity: s.opacity ?? 100, x: s.x ?? 0, y: s.y ?? 0,
     beam: { ...SCENE_DEFAULT.beam, ...(s.beam ?? {}) },
     name: { ...SCENE_DEFAULT.name, ...(s.name ?? {}) }
   };

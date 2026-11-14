@@ -197,11 +197,13 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     lootOf(scene);
     const scale = Math.round(Number(payload.scale));
     const rot = Math.round(Number(payload.rot));
-    if (!(scale >= 20 && scale <= 400) || !(rot >= -180 && rot <= 180)) reject("bad-look");
+    const x = Math.round(Number(payload.x ?? 0));
+    const y = Math.round(Number(payload.y ?? 0));
+    if (!(scale >= 20 && scale <= 400) || !(rot >= -180 && rot <= 180) || !(x >= -100 && x <= 100) || !(y >= -100 && y <= 100)) reject("bad-look");
     await writeLoot(scene, (l) => {
       const rec = l.items[payload.recordId] ?? reject("gone");
       const f = rec.data.flags?.buxaframework ?? {};
-      const item = f.item ? { ...f.item, scene: { ...(f.item.scene ?? {}), scale, rot } } : f.item;
+      const item = f.item ? { ...f.item, scene: { ...(f.item.scene ?? {}), scale, rot, x, y } } : f.item;
       if (!item) reject("not-buxa");
       const data = { ...rec.data, flags: { ...rec.data.flags, buxaframework: { ...f, item } } };
       return { ...l, items: { ...l.items, [rec.id]: { ...rec, data, rev: (rec.rev ?? 0) + 1 } } };

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { stackArtFor, sceneLookOf, autoLayers, layerStyle } from "../src/core/items/looks.mjs";
+import { stackArtFor, sceneLookOf, autoLayers, layerStyle, validateSceneLook } from "../src/core/items/looks.mjs";
 import { lookStyle, beamOpacityOf, normalizeItemDisplay, resolveItemDisplay } from "../src/core/items/display-defaults.mjs";
 import { validateItemRules, defaultItemRules } from "../src/core/items/rules.mjs";
 import { publicView } from "../src/core/loot/records.mjs";
@@ -26,6 +26,13 @@ describe("stack artwork (items R79)", () => {
 });
 
 describe("look on the map (items R80)", () => {
+  it("the picture can sit off-centre within the item's square (owner 2026-11-14)", () => {
+    expect(sceneLookOf(rules({}))).toMatchObject({ x: 0, y: 0 });
+    expect(sceneLookOf(rules({ scene: { x: -12, y: 30 } }))).toMatchObject({ x: -12, y: 30 });
+    const errs = [];
+    validateSceneLook({ x: 140, y: -20 }, (f) => errs.push(f));
+    expect(errs).toEqual(["scene.x"]);
+  });
   it("fills defaults and travels with ground records (public)", () => {
     expect(sceneLookOf(rules({ scene: { scale: 150 } }))).toMatchObject({ img: "", scale: 150, rot: 0, beam: { scale: 100 } });
     const rec = { id: "r", x: 0, y: 0, size: 100, rot: 0, quantity: 6, name: "Coins", img: "c.webp", rarity: "common",

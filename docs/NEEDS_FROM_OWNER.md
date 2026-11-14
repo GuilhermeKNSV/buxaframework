@@ -1,5 +1,8 @@
 # Needs from owner (living checklist)
 
+## Open — move the picture in the GM resize tool
+- [ ] GM drawer → Resize: right-click a ground item; drag inside the frame to move its picture (Shift snaps 5 %); Save. The sword stands on its shadow; dragging it, dropping it and picking it up keep the offset.
+
 ## Open — shared drag of ground items: check in Foundry with two players
 - [ ] Player A drags an item: player B sees it lifted and following A, with A's name over it in A's colour.
 - [ ] Player B tries to grab it meanwhile: "Aria Vel is holding that."; nothing moves.

@@ -153,25 +153,31 @@ export function createLootTools({ env, loot, sprites, hit, notify, L, F }) {
       if (!edit || edit.s.art?.destroyed) return;
       const s = edit.s;
       s.art.scale.set(edit.scale / 100);
+      s.art.position.set(s.rec.size / 2 + (edit.x / 100) * s.rec.size, s.rec.size / 2 + (edit.y / 100) * s.rec.size);
       const inner = s.art.children[0];
       if (inner) inner.angle = edit.rot;
       const r = rectOf(s);
       const size = r.width * (edit.scale / 100);
-      Object.assign(frame.style, { left: `${r.left + r.width / 2 - size / 2}px`, top: `${r.top + r.height / 2 - size / 2}px`, width: `${size}px`, height: `${size}px`, transform: `rotate(${edit.rot}deg)` });
-      frame.querySelector(".bxf-gmrz__val").textContent = `${Math.round(edit.scale)}% · ${Math.round(edit.rot)}°`;
+      const cx = r.left + r.width / 2 + (edit.x / 100) * r.width;
+      const cy = r.top + r.height / 2 + (edit.y / 100) * r.height;
+      Object.assign(frame.style, { left: `${cx - size / 2}px`, top: `${cy - size / 2}px`, width: `${size}px`, height: `${size}px`, transform: `rotate(${edit.rot}deg)` });
+      frame.querySelector(".bxf-gmrz__val").textContent = `${Math.round(edit.scale)}% · ${Math.round(edit.rot)}°${edit.x || edit.y ? ` · ${edit.x}, ${edit.y}` : ""}`;
       raf = requestAnimationFrame(apply);
     };
     const restore = () => {
       if (!edit || edit.s.art?.destroyed) return;
       edit.s.art.scale.set(edit.from.scale / 100);
+      edit.s.art.position.set(edit.s.rec.size / 2 + (edit.from.x / 100) * edit.s.rec.size, edit.s.rec.size / 2 + (edit.from.y / 100) * edit.s.rec.size);
       if (edit.s.art.children[0]) edit.s.art.children[0].angle = edit.from.rot;
     };
     const open = (s) => {
       restore();
       const look = s.rec.look ?? { scale: 100, rot: 0 };
-      edit = { s, scale: look.scale, rot: look.rot, from: { scale: look.scale, rot: look.rot } };
+      const x = look.x ?? 0;
+      const y = look.y ?? 0;
+      edit = { s, scale: look.scale, rot: look.rot, x, y, from: { scale: look.scale, rot: look.rot, x, y } };
       frame.hidden = false;
-      b.innerHTML = `<span class="bxf-gmbar__t">${L("BUXA.Gm.Tool.resize")} · <b>${esc(s.rec.name)}</b></span><button type="button" data-gm="reset">${L("BUXA.Gm.Reset")}</button><button type="button" data-gm="cancel">${L("BUXA.Gm.Cancel")}</button><button type="button" class="is-primary" data-gm="save">${L("BUXA.Gm.Save")}</button>`;
+      b.innerHTML = `<span class="bxf-gmbar__t">${L("BUXA.Gm.Tool.resize")} · <b>${esc(s.rec.name)}</b></span><span class="bxf-gmbar__k">${L("BUXA.Gm.MoveHint")}</span><button type="button" data-gm="reset">${L("BUXA.Gm.Reset")}</button><button type="button" data-gm="cancel">${L("BUXA.Gm.Cancel")}</button><button type="button" class="is-primary" data-gm="save">${L("BUXA.Gm.Save")}</button>`;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(apply);
     };
@@ -186,21 +192,27 @@ export function createLootTools({ env, loot, sprites, hit, notify, L, F }) {
       e.stopPropagation();
       open(s);
     };
-    // Corners scale from the centre; the dot on top turns it (Shift snaps: 5 % and 15°).
+    // Corners scale from the centre; the dot on top turns it; dragging inside the frame moves the picture within the
+    // item's square (owner 2026-11-14), so it can stand on its shadow. Shift snaps: 5 %, 15°, 5 %.
     let drag = null;
     frame.addEventListener("pointerdown", (e) => {
       const h = e.target.closest("[data-h]");
-      if (!h || !edit) return;
+      if (!edit || e.button !== 0) return;
       e.preventDefault();
       e.stopPropagation();
       const r = rectOf(edit.s);
-      drag = { h: h.dataset.h, cx: r.left + r.width / 2, cy: r.top + r.height / 2, base: r.width / 2 };
+      drag = { h: h?.dataset.h ?? "move", cx: r.left + r.width / 2, cy: r.top + r.height / 2, base: r.width / 2, w: r.width, from: { x: e.clientX, y: e.clientY, ox: edit.x, oy: edit.y } };
     });
     const move = (e) => {
       if (!drag || !edit) return;
       const dx = e.clientX - drag.cx;
       const dy = e.clientY - drag.cy;
-      if (drag.h === "rot") {
+      if (drag.h === "move") {
+        const snap = (v) => (e.shiftKey ? Math.round(v / 5) * 5 : Math.round(v));
+        const pct = (d) => (d / Math.max(1, drag.w)) * 100;
+        edit.x = Math.max(-100, Math.min(100, snap(drag.from.ox + pct(e.clientX - drag.from.x))));
+        edit.y = Math.max(-100, Math.min(100, snap(drag.from.oy + pct(e.clientY - drag.from.y))));
+      } else if (drag.h === "rot") {
         let a = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
         if (a > 180) a -= 360;
         edit.rot = e.shiftKey ? Math.round(a / 15) * 15 : Math.round(a);
@@ -218,17 +230,17 @@ export function createLootTools({ env, loot, sprites, hit, notify, L, F }) {
       if (k === "done") return stop();
       if (!edit) return;
       if (k === "cancel") return close();
-      if (k === "reset") { edit.scale = 100; edit.rot = 0; return; }
+      if (k === "reset") { edit.scale = 100; edit.rot = 0; edit.x = 0; edit.y = 0; return; }
       if (k === "save") {
         // The edit can be closed (Esc, Cancel) or saved twice while the request is out.
         const cur = edit;
         if (cur.saving) return;
         cur.saving = true;
-        const res = await loot.mapLook({ sceneId: scene().id, recordId: cur.s.rec.id, scale: cur.scale, rot: cur.rot });
+        const res = await loot.mapLook({ sceneId: scene().id, recordId: cur.s.rec.id, scale: cur.scale, rot: cur.rot, x: cur.x, y: cur.y });
         cur.saving = false;
         if (edit !== cur) return;
         if (!res.ok) return notify("warn", tr(`BUXA.Gm.Why.${res.reason}`, res.reason));
-        edit.from = { scale: edit.scale, rot: edit.rot };
+        edit.from = { scale: edit.scale, rot: edit.rot, x: edit.x, y: edit.y };
         notify("info", L("BUXA.Gm.Done.resize"));
         close();
       }

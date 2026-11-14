@@ -144,7 +144,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
   /** Lifted look: art raised and slightly larger, turned with the speed; shadow smaller and lighter below. */
   function pose(s, lift, angle) {
     const size = s.rec.size;
-    s.art.y = size / 2 - lift * size * 0.14;
+    s.art.y = (s.ay ?? size / 2) - lift * size * 0.14;
     s.art.rotation = (angle * Math.PI) / 180;
     s.art.scale.set(s.fit * (1 + lift * 0.08));
     s.shadow.scale.set(1 - lift * 0.2);

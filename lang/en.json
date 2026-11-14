@@ -2285,7 +2285,8 @@
         "empty": "Quantity 0.",
         "stacked": "On the same spot as another item."
       },
-      "SomeFailed": "{n} could not be done (see the console)."
+      "SomeFailed": "{n} could not be done (see the console).",
+      "MoveHint": "corners: size · dot: turn · drag inside: move the picture"
     },
     "Drops": {
       "Title": "Drops · {name}",

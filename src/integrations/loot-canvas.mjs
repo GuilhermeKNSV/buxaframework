@@ -122,7 +122,8 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     }
     const fit = look.scale / 100;
     art.scale.set(fit);
-    art.position.set(rec.size / 2, rec.size / 2);
+    art.position.set(rec.size / 2 + ((look.x ?? 0) / 100) * rec.size, rec.size / 2 + ((look.y ?? 0) / 100) * rec.size);
+    const ay = art.y; // the picture's resting height (its map look may move it off-centre)
     const rules = getRules();
     const beam = rules.look === "pillar" && rec.quiet !== true
       ? beams.make({ rarity: rec.rarity, size: rec.size, grid: env.canvas.grid?.size || rec.size, height: rules.beamHeight, strength: beamStrength(rec.rarity) })
@@ -137,14 +138,14 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     box.addChild(art);
     box.position.set(rec.x, rec.y);
     ensureLayer().addChild(box);
-    sprites.set(rec.id, { box, art, shadow, beam, rec, fit });
+    sprites.set(rec.id, { box, art, shadow, beam, rec, fit, ay });
     // Optional Sequencer effect where it lands (R30), never on a hidden one (board 35).
     if (animate && !rec.quiet) fx?.play("placed", { x: rec.x + rec.size / 2, y: rec.y + rec.size / 2 }, rec.size);
     if (animate) {
       // Falls in from above, squashes on landing, settles.
       await tween(520, (t) => {
         const drop = 1 - easeOutBack(t);
-        art.y = rec.size / 2 - drop * rec.size * 0.6;
+        art.y = ay - drop * rec.size * 0.6;
         art.alpha = Math.min(1, t * 3);
         const squash = t > 0.55 ? Math.sin(((t - 0.55) / 0.45) * Math.PI) * 0.12 : 0;
         art.scale.set(fit * (1 + squash), fit * (1 - squash));
@@ -161,7 +162,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     if (collected && !s.rec.quiet) fx?.play("looted", { x: s.rec.x + s.rec.size / 2, y: s.rec.y + s.rec.size / 2 }, s.rec.size);
     if (collected && !s.silent) {
       await tween(420, (t) => {
-        s.art.y = s.rec.size / 2 - t * s.rec.size * 0.5;
+        s.art.y = (s.ay ?? s.rec.size / 2) - t * s.rec.size * 0.5;
         s.art.alpha = 1 - t;
         s.art.scale.set(s.fit * (1 + t * 0.25));
         s.shadow.alpha = 1 - t;
