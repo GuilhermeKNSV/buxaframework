@@ -1,31 +1,83 @@
+import { MODULE_ID } from "../../data/module.mjs";
+
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /** How long the showcase stays on screen (ms), then it slides away. Reduced motion: a short fade. */
-export const SHOWCASE_MS = 3200;
+export const SHOWCASE_MS = 3400;
 export const SHOWCASE_REDUCED_MS = 1800;
-
-// A fat dry brush stroke: a point on the left, wide with a ragged, splashed end on the right (viewBox 1000 × 300).
-const INK = "M0 214C120 150 270 112 430 92L838 62l42-22 8 26 48-12-16 30 42 8-28 22 36 22-40 8 26 28-46-2 18 32-48-14 4 32-40-22-10 26-30-26"
-  + "L430 266C270 272 120 262 0 214z";
+/** The painted brush stroke behind the name (made in Figma for Buxa, black ink on transparent). */
+export const INK_SRC = `modules/${MODULE_ID}/assets/showcase/ink.webp`;
 
 /**
- * Boss showcase (owner 2026-11-14, reference: a fighting-game "new challenger" splash, without the background):
- * the boss's showcase picture big on the left, a dark ink stroke behind, the name in huge chrome letters and a gold
- * subtitle, light streaks across. Over the map; the map stays visible. s: { name, subtitle, img }
+ * Boss showcase v2 (owner 2026-11-14, reference: a fighting-game "new challenger" splash, without the background).
+ * The boss's showcase picture big on the left in a light burst; the name plate (painted ink stroke, extruded chrome
+ * name, gold subtitle) tilted in 3D, swinging in from the side and landing with a jolt; sparks drawn on a canvas.
+ * The map stays visible. s: { name, subtitle, img, ink? }
  */
 export function showcaseHtml(s) {
-  return `<div class="bxf-show__streaks"><i></i><i></i><i></i></div>
-    <svg class="bxf-show__ink" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="${INK}"/></svg>
-    ${s.img ? `<img class="bxf-show__fig" src="${esc(s.img)}" alt="" draggable="false">` : ""}
-    <div class="bxf-show__text"><b class="bxf-show__name">${esc(s.name)}</b>${s.subtitle ? `<span class="bxf-show__sub">${esc(s.subtitle)}</span>` : ""}</div>`;
+  const name = esc(s.name);
+  return `<div class="bxf-show__stage">
+      <div class="bxf-show__burst"><i class="bxf-show__rays"></i><i class="bxf-show__glow"></i></div>
+      ${s.img ? `<img class="bxf-show__fig" src="${esc(s.img)}" alt="" draggable="false">` : ""}
+      <div class="bxf-show__plate">
+        <img class="bxf-show__ink" src="${esc(s.ink ?? INK_SRC)}" alt="" draggable="false">
+        <div class="bxf-show__streaks"><i></i><i></i><i></i></div>
+        <div class="bxf-show__text">
+          <b class="bxf-show__name" data-t="${name}"><span>${name}</span></b>
+          ${s.subtitle ? `<span class="bxf-show__sub" data-t="${esc(s.subtitle)}"><span>${esc(s.subtitle)}</span></span>` : ""}
+        </div>
+      </div>
+    </div>
+    <canvas class="bxf-show__sparks"></canvas>`;
 }
 
-/** Long names shrink until they fit in 60 % of the screen width. */
+/** Long names shrink until they fit in 56 % of the screen width. */
 export function fitName(root, win) {
   const n = root.querySelector(".bxf-show__name");
-  const max = win.innerWidth * 0.6;
+  const max = win.innerWidth * 0.56;
   if (!n || n.scrollWidth <= max) return;
   n.style.fontSize = `${Math.floor(parseFloat(win.getComputedStyle(n).fontSize) * (max / n.scrollWidth))}px`;
+}
+
+/**
+ * Sparks: gold and white specks blown from the boss across the name, plus a burst when the name lands (at `hitAt` ms).
+ * Plain 2D canvas, no library. → stop()
+ */
+export function sparks(canvas, win, { hitAt = 560, rand = Math.random } = {}) {
+  const ctx = canvas?.getContext?.("2d");
+  if (!ctx) return () => {};
+  const W = (canvas.width = win.innerWidth);
+  const H = (canvas.height = win.innerHeight);
+  const list = [];
+  const add = (n, x, y, spread, speed) => {
+    for (let i = 0; i < n; i++) {
+      const a = (rand() - 0.5) * spread;
+      const v = speed * (0.4 + rand());
+      list.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - rand() * 1.2, life: 0, max: 50 + rand() * 70, r: 0.8 + rand() * 2.2, gold: rand() < 0.7 });
+    }
+  };
+  const now = () => win.performance?.now?.() ?? Date.now();
+  const t0 = now();
+  let hit = false;
+  let raf = 0;
+  const step = () => {
+    const t = now() - t0;
+    if (t < 2600 && rand() < 0.7) add(2, W * 0.18, H * (0.35 + rand() * 0.4), 0.9, 6);
+    if (!hit && t >= hitAt) { hit = true; add(70, W * 0.42, H * 0.5, Math.PI * 2, 9); }
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = list.length - 1; i >= 0; i--) {
+      const p = list[i];
+      p.life++; p.x += p.vx; p.y += p.vy; p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.03;
+      if (p.life > p.max) { list.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, 1 - p.life / p.max);
+      ctx.fillStyle = p.gold ? "rgb(255, 214, 120)" : "rgb(255, 255, 255)";
+      ctx.fillRect(p.x, p.y, p.r * 2.4, p.r);
+    }
+    raf = win.requestAnimationFrame(step);
+  };
+  raf = win.requestAnimationFrame(step);
+  return () => win.cancelAnimationFrame(raf);
 }
 
 /**
@@ -40,6 +92,7 @@ export function playShowcase({ env }, s) {
   root.innerHTML = showcaseHtml(s);
   doc.body.append(root);
   fitName(root, env);
+  const stop = s.reduced ? () => {} : sparks(root.querySelector(".bxf-show__sparks"), env);
   return new Promise((resolve) => {
     let done = false;
     const end = () => {
@@ -47,7 +100,7 @@ export function playShowcase({ env }, s) {
       done = true;
       doc.removeEventListener("keydown", key, true);
       root.classList.add("is-out");
-      env.setTimeout(() => { root.remove(); resolve(); }, s.reduced ? 200 : 420);
+      env.setTimeout(() => { stop(); root.remove(); resolve(); }, s.reduced ? 200 : 460);
     };
     const key = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); end(); } };
     root.addEventListener("pointerdown", end);
