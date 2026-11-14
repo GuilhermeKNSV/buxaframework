@@ -137,7 +137,8 @@ const npcCtx = { ...buildActorSheetContext({ state: svc.state(npcActor), actor: 
     { id: "pot", name: "Healing Potion", img: ic("consumables/potions/bottle-round-corked-red.webp"), quantity: 3, rarity: "uncommon" },
     { id: "ring", name: "Ring of Mist", img: ic("equipment/finger/ring-ball-gold.webp"), quantity: 1, rarity: "epic" }
   ];
-  npcCtx.inv = buildInventoryContext(readBoard({ ...defaultInventoryConfig(), mode: "complex", columns: 10, rows: 4 }, its, { ...emptyPlacements(), cells: { sword: { x: 0, y: 0, rot: 0 }, pot: { x: 1, y: 0, rot: 0 }, ring: { x: 2, y: 0, rot: 0 } } }), { editable: true, localize, format });
+  // Owner 2026-11-14: NPCs always get the simple grid; positions from the complex grid fill the first free squares.
+  npcCtx.inv = buildInventoryContext(readBoard({ ...defaultInventoryConfig(), mode: "simple", autoFill: true, slots: 20 }, its, { ...emptyPlacements(), cells: { sword: { x: 0, y: 0, rot: 0 }, pot: { x: 1, y: 0, rot: 0 }, ring: { x: 2, y: 0, rot: 0 } } }), { editable: true, localize, format });
   for (const it of npcCtx.inv.items) it.worn = it.id !== "pot";
   npcCtx.npcSheet = true;
   npcCtx.kindTag = { id: "boss", text: "Boss" };

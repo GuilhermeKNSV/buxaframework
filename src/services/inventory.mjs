@@ -55,11 +55,17 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   /** Items shown in the inventory (R34): everything except conditions (none yet in V2). */
   const itemsOf = (actor) => [...(actor.items ?? [])].filter((i) => i._source?.flags?.[MODULE_ID]?.condition !== true).map(modelOf);
 
+  /**
+   * The inventory settings for this actor. NPCs (NPC, Boss, Mob) always use the simple grid, one item per square
+   * (owner 2026-11-14: only the GM manages them, several at a time; no shapes to fit).
+   */
+  const cfgFor = (actor) => (actor?.type === "npc" ? { ...getConfig(), mode: "simple", autoFill: true } : getConfig());
+
   /** Everything the equipment plans need for this actor (spec equipment; core/equipment/plans). */
   function context(actor, placements = readPlacements(flagOf(actor))) {
     // The actor's level is only needed when an item has a level requirement: read once, on first use.
     let level;
-    return { layout: getLayout(), cfg: getConfig(), items: itemsOf(actor), placements, get level() { return (level ??= levelOf(actor)); } };
+    return { layout: getLayout(), cfg: cfgFor(actor), items: itemsOf(actor), placements, get level() { return (level ??= levelOf(actor)); } };
   }
 
   /** The grid: worn items are off it, equipped items' bonus cells are on it (equipment R10, D5). */
@@ -268,7 +274,7 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     if (!bag?.storage) return [];
     const bags = readBags(readPlacements(flagOf(actor)).bags);
     const items = itemsOf(actor);
-    return bag.compartments.map((comp) => compartmentBoard(comp, modeOf(comp, getConfig().mode), items.filter((i) => bags[i.id]?.bag === bagId && bags[i.id]?.comp === comp.id), bags));
+    return bag.compartments.map((comp) => compartmentBoard(comp, modeOf(comp, cfgFor(actor).mode), items.filter((i) => bags[i.id]?.bag === bagId && bags[i.id]?.comp === comp.id), bags));
   }
 
   /** Every bag on the actor and what is in it (sheet). */

@@ -85,6 +85,20 @@ export function readBoard(cfg, items, placements, { bonus = 0, worn = null } = {
     for (const [x, y] of cells) occupancy.set(cellKey(x, y), item.id);
     placed.push({ ...item, shape, ...pos, cells });
   }
+  // NPCs (cfg.autoFill, owner 2026-11-14): an item with no square yet takes the first free one, so nothing waits aside
+  // (e.g. items placed when the world used the complex grid). Only the view; nothing is written.
+  if (!complex && cfg.autoFill) {
+    let next = 0;
+    for (const item of overflow.filter((o) => o.reason === "new")) {
+      while (next < slotsTotal && occupancy.has(cellKey(next % cols, Math.floor(next / cols)))) next += 1;
+      if (next >= slotsTotal) break;
+      const pos = { x: next % cols, y: Math.floor(next / cols), rot: 0, slot: next };
+      occupancy.set(cellKey(pos.x, pos.y), item.id);
+      const { reason: _r, ...it } = item;
+      placed.push({ ...it, shape: [[0, 0]], ...pos, cells: [[pos.x, pos.y]] });
+      overflow.splice(overflow.indexOf(item), 1);
+    }
+  }
   const used = complex ? occupancy.size : placed.length;
   const capacity = complex ? cols * rows - blockedCount : slotsTotal;
   const weight = items.reduce((s, i) => s + (Number(i.weight) || 0) * (Number(i.quantity) || 0), 0);
