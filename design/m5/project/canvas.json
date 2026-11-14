@@ -352,6 +352,13 @@
       "w": 1500,
       "h": 1340,
       "title": "49 \u00b7 NPC kinds: boss in combat, kind tag"
+    },
+    "BossShowcase.dc.html": {
+      "x": 0,
+      "y": 27100,
+      "w": 1500,
+      "h": 900,
+      "title": "50 \u00b7 Carousel names, boss showcase"
     }
   },
   "order": [
@@ -403,7 +410,8 @@
     "PlayerSettings.dc.html",
     "LootDrag.dc.html",
     "PickupMoment.dc.html",
-    "NpcKinds.dc.html"
+    "NpcKinds.dc.html",
+    "BossShowcase.dc.html"
   ],
   "notes": {
     "title": {

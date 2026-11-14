@@ -40,7 +40,7 @@
   .bxf .bxf-cr__art img { display: block; width: 100%; height: 100%; border: none; object-fit: cover; object-position: top center; }
   .bxf .bxf-cr__art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.8)); pointer-events: none; }
   .bxf .bxf-cr__art em { position: absolute; z-index: 1; right: 3px; top: 3px; padding: 0 4px; border-radius: 0; background: rgba(0, 0, 0, 0.65); color: var(--bxf-text-strong); font: 700 10px var(--bxf-font-display); font-style: normal; }
-  .bxf .bxf-cr__art b { position: absolute; z-index: 1; left: 5px; right: 5px; bottom: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: white; font: 700 11.5px var(--bxf-font-sans); text-align: left; text-shadow: 0 1px 2px black; }
+  .bxf .bxf-cr__art b { position: absolute; z-index: 1; left: 5px; right: 5px; bottom: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: white; font: 700 11.5px var(--bxf-font-sans); text-align: center; text-shadow: 0 1px 2px black; } /* centred (owner 2026-11-14) */
   .bxf .bxf-cr__card.is-centre .bxf-cr__art b { left: 8px; right: 8px; bottom: 7px; font-size: 15px; }
   .bxf .bxf-cr__card.is-centre .bxf-cr__art em { font-size: 12px; }
   /* Board 49 A (owner 2026-11-14, no plate): a Boss has a red double frame wherever it is; on its turn it is a little
