@@ -62,6 +62,15 @@ export function createRollDrag({ env }) {
     let still = { x: sx, y: sy };
 
     const inHeal = (x, y) => healRect && x >= healRect.left && x <= healRect.right && y >= healRect.top && y <= healRect.bottom;
+    // Owner 2026-11-14: on the way from the creature to its green slot nothing changes (the slot used to vanish as
+    // soon as the pointer left the token). The area covers both and the gap, with a margin.
+    const ZONE = 28;
+    const inZone = (x, y) => {
+      if (!healRect || !target) return false;
+      const r = target.rect;
+      return x >= Math.min(r.left, healRect.left) - ZONE && x <= Math.max(r.right, healRect.right) + ZONE
+        && y >= Math.min(r.top, healRect.top) - ZONE && y <= Math.max(r.bottom, healRect.bottom) + ZONE;
+    };
     function showHeal() {
       if (!target) return;
       const r = target.rect;
@@ -74,6 +83,9 @@ export function createRollDrag({ env }) {
     }
     function paint(x, y) {
       const heal = inHeal(x, y);
+      // In the gap between the creature and the slot: nothing would happen if let go there.
+      const between = inZone(x, y) && !heal && targetAt(x, y)?.key !== target?.key;
+      ghost.classList.toggle("is-idle", between);
       slot.classList.toggle("is-on", heal);
       if (!target) { mark.hidden = true; label.hidden = true; return; }
       const r = target.rect;
@@ -90,8 +102,8 @@ export function createRollDrag({ env }) {
       if (!moved) { moved = true; doc.body.append(ghost, mark, label, slot); fromEl?.classList.add("is-dragging"); }
       ghost.style.left = `${ev.clientX}px`;
       ghost.style.top = `${ev.clientY}px`;
-      // Inside the green slot the creature stays the target.
-      if (!inHeal(ev.clientX, ev.clientY)) {
+      // Inside the green slot, or between it and the creature, the creature stays the target.
+      if (!inZone(ev.clientX, ev.clientY)) {
         const next = targetAt(ev.clientX, ev.clientY);
         if (next?.key !== target?.key) { target = next; healRect = null; slot.hidden = true; }
         else if (next) target = next;
@@ -114,7 +126,8 @@ export function createRollDrag({ env }) {
     }
     async function up(ev) {
       const heal = inHeal(ev.clientX, ev.clientY);
-      const who = target;
+      // Damage only when let go on the creature itself (not in the gap on the way to the slot).
+      const who = heal ? target : (targetAt(ev.clientX, ev.clientY)?.key === target?.key ? target : null);
       const wasDrag = moved;
       stop();
       if (!wasDrag || !who) return;
