@@ -2,7 +2,7 @@
  * One Buxa settings window (M11a; design m5/SettingsWindow, approved 2026-11-12; vision pillar 2). Pure.
  * Every Buxa setting lives in one group; each row says World (GM, everyone) or Just me (this browser).
  * Row kinds: toggle (Boolean), invert (Boolean shown the other way round), choice (String with choices),
- * number (Number with min/max), editor (opens one of Buxa's big editors; GM only).
+ * number (Number with min/max), range (the same as a slider), editor (opens one of Buxa's big editors; GM only).
  */
 import { safeFxPath } from "../../core/media/fx-path.mjs";
 
@@ -16,10 +16,10 @@ export const SETTINGS_GROUPS = Object.freeze([
     { kind: "choice", key: "effectsShow" },
     { kind: "editor", editor: "effects" }
   ] },
-  { id: "notices", rows: [{ kind: "number", key: "noticeSeconds" }] },
   { id: "directories", rows: [{ kind: "toggle", key: "buxaDirectories" }] },
   { id: "mapfx", rows: [{ kind: "toggle", key: "lootFxOn" }, { kind: "path", key: "lootFxPlaced" }, { kind: "path", key: "lootFxLooted" }, { kind: "path", key: "lootFxOpened" }] },
-  { id: "combat", rows: [{ kind: "toggle", key: "combatPane" }, { kind: "toggle", key: "movementRuler" }, { kind: "toggle", key: "turnMarker" }, { kind: "choice", key: "turnMarkerStyle" }, { kind: "toggle", key: "tokenHudLean" }, { kind: "toggle", key: "autoKill" }, { kind: "toggle", key: "carouselOn" }, { kind: "choice", key: "carouselBars" }, { kind: "choice", key: "carouselEnemies" }, { kind: "toggle", key: "carouselEffects" }, { kind: "toggle", key: "carouselBeforeStart" }, { kind: "choice", key: "carouselDefeated" }, { kind: "choice", key: "carouselPlate" }, { kind: "choice", key: "carouselPosition" }, { kind: "choice", key: "carouselSize" }] },
+  { id: "combat", rows: [{ kind: "toggle", key: "combatPane" }, { kind: "toggle", key: "movementRuler" }, { kind: "toggle", key: "turnMarker" }, { kind: "choice", key: "turnMarkerStyle" }, { kind: "toggle", key: "tokenHudLean" }, { kind: "toggle", key: "autoKill" }, { kind: "toggle", key: "carouselOn" }, { kind: "choice", key: "carouselBars" }, { kind: "choice", key: "carouselEnemies" }, { kind: "toggle", key: "carouselEffects" }, { kind: "toggle", key: "carouselBeforeStart" }, { kind: "choice", key: "carouselDefeated" }] },
+  { id: "players", rows: [{ kind: "toggle", key: "pdCarouselShow" }, { kind: "range", key: "pdCarouselSize" }, { kind: "choice", key: "pdCarouselPosition" }, { kind: "choice", key: "pdCarouselPlate" }, { kind: "range", key: "pdHotbarSize" }, { kind: "number", key: "pdNoticeSeconds" }, { kind: "choice", key: "pdMotion" }] },
   { id: "advanced", rows: [{ kind: "toggle", key: "debug" }] }
 ]);
 
@@ -47,6 +47,7 @@ export function buildSettingsView(defs, value, { isGM, localize: L, group }) {
     if (r.kind === "invert") row.on = v !== true;
     if (r.kind === "choice") row.options = Object.entries(def.choices ?? {}).map(([id, label]) => ({ id, label: L(label), on: v === id }));
     if (r.kind === "path") Object.assign(row, { value: v ?? "", bad: Boolean(v) && !safeFxPath(v) });
+    if (r.kind === "range") Object.assign(row, { value: v, min: def.range?.min ?? 0, max: def.range?.max ?? 100, step: def.range?.step ?? 1 });
     if (r.kind === "number") Object.assign(row, { value: v, min: def.range?.min ?? 0, max: def.range?.max ?? 999, step: def.range?.step ?? 1 });
     return row;
   });
@@ -64,7 +65,7 @@ export function settingValue(def, kind, raw) {
   if (kind === "choice") return Object.hasOwn(def.choices ?? {}, raw) ? { ok: true, value: raw } : { ok: false };
   // A media file for Sequencer (R30): relative, no scheme, no ".."; empty means none.
   if (kind === "path") return raw === "" || safeFxPath(raw) ? { ok: true, value: String(raw).trim() } : { ok: false };
-  if (kind === "number") {
+  if (kind === "number" || kind === "range") {
     const n = Number(raw);
     const min = def.range?.min ?? -Infinity;
     const max = def.range?.max ?? Infinity;

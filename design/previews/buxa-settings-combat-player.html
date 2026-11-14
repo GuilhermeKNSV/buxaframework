@@ -4,31 +4,33 @@
 <header class="window-header"><h1 class="window-title">Buxa settings</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
 <section class="window-content"><div class="bxf-set">
   <nav class="bxf-set__nav" aria-label="Buxa settings">
-    <button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="items" aria-pressed="false">Items</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="effects" aria-pressed="false">Effects</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="notices" aria-pressed="false">Notices</button><button type="button" class="bxf-set__navbtn is-on" data-action="bxfGroup" data-group="combat" aria-pressed="true">Combat &amp; death</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="advanced" aria-pressed="false">Safe mode &amp; debug</button>
+    <button type="button" class="bxf-set__navbtn is-on" data-action="bxfGroup" data-group="items" aria-pressed="true">Items</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="effects" aria-pressed="false">Effects</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="advanced" aria-pressed="false">Safe mode &amp; debug</button>
   </nav>
   <section class="bxf-set__main" data-bxf-keep-scroll="settings">
-    <h2 class="bxf-set__title">Combat &amp; death</h2>
-    <p class="bxf-set__desc">The combat pane, the carousel above the map, and what happens at 0 HP.</p>
+    <h2 class="bxf-set__title">Items</h2>
+    <p class="bxf-set__desc">How items look and what the GM sees on them.</p>
     <div class="bxf-card2 bxf-set__card">
       <div class="bxf-set__row">
         <span class="bxf-set__text">
-          <span class="bxf-set__name">Carousel position<span class="bxf-set__scope">Just me</span></span>
-          <span class="bxf-set__hint">Where the portraits sit on your screen.</span>
+          <span class="bxf-set__name">GM tags on item sheets<span class="bxf-set__scope">Just me</span></span>
+          <span class="bxf-set__hint">Show “Locked”, “Hidden” and “GM only” tags on lines when you are the GM. Your own choice; other GMs keep theirs.</span>
         </span>
         
+        <label class="bxf-switch"><input type="checkbox" data-set-key="gmTags" data-set-kind="toggle" checked aria-label="GM tags on item sheets"><span></span></label>
         
-        <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-set-key="carouselPosition" data-set-kind="choice" data-value="top" aria-pressed="true">Top</button><button type="button" class="bxf-seg__opt" data-set-key="carouselPosition" data-set-kind="choice" data-value="bottom" aria-pressed="false">Bottom</button></div>
+        
         
         
       </div>
       <div class="bxf-set__row">
         <span class="bxf-set__text">
-          <span class="bxf-set__name">Carousel size<span class="bxf-set__scope">Just me</span></span>
-          <span class="bxf-set__hint">How big the portraits are on your screen.</span>
+          <span class="bxf-set__name">Lifted item when dragging from Foundry<span class="bxf-set__scope">Just me</span></span>
+          <span class="bxf-set__hint">Items dragged from the Items sidebar, compendiums or other sheets show the same lifted, tilting item as in the inventory, and fly into place when dropped on a character&#x27;s inventory. Turn off to keep Foundry&#x27;s own drag picture.</span>
         </span>
         
+        <label class="bxf-switch"><input type="checkbox" data-set-key="dragGhost" data-set-kind="toggle" checked aria-label="Lifted item when dragging from Foundry"><span></span></label>
         
-        <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-set-key="carouselSize" data-set-kind="choice" data-value="s" aria-pressed="false">Small</button><button type="button" class="bxf-seg__opt is-on" data-set-key="carouselSize" data-set-kind="choice" data-value="m" aria-pressed="true">Medium</button><button type="button" class="bxf-seg__opt" data-set-key="carouselSize" data-set-kind="choice" data-value="l" aria-pressed="false">Large</button></div>
+        
         
         
       </div>

@@ -154,10 +154,6 @@
         "Name": "Lifted item when dragging from Foundry",
         "Hint": "Items dragged from the Items sidebar, compendiums or other sheets show the same lifted, tilting item as in the inventory, and fly into place when dropped on a character's inventory. Turn off to keep Foundry's own drag picture."
       },
-      "NoticeSeconds": {
-        "Name": "How long Buxa notices stay (seconds)",
-        "Hint": "Pickups float over the token that got them and warnings appear next to the pointer for this long. Errors stay until clicked."
-      },
       "GmTags": {
         "Name": "GM tags on item sheets",
         "Hint": "Show “Locked”, “Hidden” and “GM only” tags on lines when you are the GM. Your own choice; other GMs keep theirs."
@@ -259,19 +255,6 @@
         "fade": "Greyed, then gone at the end of the round",
         "stay": "Stay grey"
       },
-      "CarouselPosition": {
-        "Name": "Carousel position",
-        "Hint": "Where the portraits sit on your screen.",
-        "top": "Top",
-        "bottom": "Bottom"
-      },
-      "CarouselSize": {
-        "Name": "Carousel size",
-        "Hint": "How big the portraits are on your screen.",
-        "s": "Small",
-        "m": "Medium",
-        "l": "Large"
-      },
       "MovementRuler": {
         "Name": "Buxa movement ruler",
         "Hint": "Dragging or selecting a token shows one green line and how far it moved this turn against its speed, without coloured squares. Off: the system ruler."
@@ -283,13 +266,6 @@
       "TokenHudLean": {
         "Name": "Simpler token right-click menu",
         "Hint": "Leaves out elevation, lock, status effects and movement action. Off: Foundry's full menu (close and reopen it)."
-      },
-      "CarouselPlate": {
-        "Name": "Line under the combat carousel",
-        "Hint": "The cards already show names.",
-        "mine": "Only “Your turn”",
-        "always": "Whose turn it is",
-        "never": "Nothing"
       },
       "TurnMarkerStyle": {
         "Name": "Turn marker style",
@@ -1133,6 +1109,10 @@
       },
       "Slot": {
         "Name": "Hotbar slot {n}"
+      },
+      "Inventory": {
+        "Name": "Open / close my inventory",
+        "Hint": "Your sheet on its Inventory tab; press again to close."
       }
     },
     "IDS": {
@@ -1838,22 +1818,22 @@
         "items": "Items",
         "equipment": "Inventory & equipment",
         "effects": "Effects",
-        "notices": "Notices",
         "directories": "Directories",
         "advanced": "Safe mode & debug",
         "mapfx": "Effects on the map",
-        "combat": "Combat & death"
+        "combat": "Combat & death",
+        "players": "Player defaults"
       },
       "Desc": {
         "sheet": "Attributes, points, levels, resources and the look of the character sheet.",
         "items": "How items look and what the GM sees on them.",
         "equipment": "Equipment slots and their layout.",
         "effects": "How effects are applied, removed and shown.",
-        "notices": "The small messages in the corner of the screen.",
         "directories": "Buxa's Items, Actors and Scenes lists in the sidebar.",
         "advanced": "Help when something goes wrong.",
         "mapfx": "Optional animations for items on the map, played by the Sequencer module.",
-        "combat": "The combat pane, the carousel above the map, and what happens at 0 HP."
+        "combat": "The combat pane, the carousel above the map, and what happens at 0 HP.",
+        "players": "What every player starts with. Players can change these for themselves in My settings; “Reset” brings them back here."
       },
       "EffectsWaitForGm": {
         "Name": "Effects on others wait for the GM",
@@ -2594,6 +2574,64 @@
         "empty": "This look has no pictures yet.",
         "bad-anim": "Unknown animation.",
         "failed": "Could not change the look."
+      }
+    },
+    "Pref": {
+      "carouselShow": {
+        "Name": "Combat carousel",
+        "Hint": ""
+      },
+      "carouselSize": {
+        "Name": "Carousel size",
+        "Hint": "Smaller screens: smaller."
+      },
+      "carouselPosition": {
+        "Name": "Carousel position",
+        "Hint": "",
+        "top": "Top",
+        "bottom": "Bottom"
+      },
+      "carouselPlate": {
+        "Name": "Line under the carousel",
+        "Hint": "",
+        "mine": "Your turn",
+        "always": "Always",
+        "never": "Never"
+      },
+      "hotbarSize": {
+        "Name": "Hotbar size",
+        "Hint": ""
+      },
+      "noticeSeconds": {
+        "Name": "Pickup notices stay",
+        "Hint": ""
+      },
+      "motion": {
+        "Name": "Animations",
+        "Hint": "Reduced: no slides or bounces.",
+        "full": "Full",
+        "reduced": "Reduced"
+      }
+    },
+    "My": {
+      "Title": "My settings",
+      "Display": "Display",
+      "OnlyYou": "only for you",
+      "Keys": "Keys",
+      "KeysHint": "click a key, then press the new one (Esc cancels)",
+      "PressKey": "Press a key…",
+      "NoKey": "none",
+      "Default": "default",
+      "Changed": "changed",
+      "ResetOne": "Back to the default",
+      "ResetAll": "Reset all to defaults",
+      "AllKeys": "All keys…",
+      "Key": {
+        "sheet": "Open / close my sheet",
+        "inventory": "Open / close my inventory",
+        "swapSet": "Swap weapon set",
+        "rotate": "Rotate item while dragging",
+        "slots": "Hotbar slots"
       }
     }
   }

@@ -2,15 +2,13 @@
 @layer bxf.features {
   /* Board 45 A (owner 2026-11-14): the acting card always big in the centre; the strip slides past it. */
   .bxf.bxf-cr {
-    --w: 96px; --big: calc(var(--w) * 1.66); --gap: 10px; --bxf-cr-enemy: color-mix(in srgb, var(--bxf-invalid) 85%, black);
+    --w: calc(72px * var(--bxf-cr-scale, 1)); --big: calc(var(--w) * 1.66); --gap: 10px; --bxf-cr-enemy: color-mix(in srgb, var(--bxf-invalid) 85%, black);
     position: fixed; z-index: 35; left: 50%; top: 14px; translate: -50% 0; display: grid; align-items: start; gap: var(--gap);
     grid-template-columns: calc(var(--w) * 2 + var(--gap)) var(--big) calc(var(--w) * 2 + var(--gap));
     pointer-events: none; font-family: var(--bxf-font-sans);
   }
   .bxf.bxf-cr[hidden] { display: none; }
   .bxf.bxf-cr[data-pos="bottom"] { top: auto; bottom: 120px; align-items: end; }
-  .bxf.bxf-cr[data-size="s"] { --w: 76px; }
-  .bxf.bxf-cr[data-size="l"] { --w: 116px; }
 
   .bxf .bxf-cr__side { display: flex; gap: var(--gap); min-width: 0; padding-top: calc(var(--w) * 0.3); }
   .bxf.bxf-cr[data-pos="bottom"] .bxf-cr__side { padding-top: 0; }

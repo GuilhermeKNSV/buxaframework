@@ -1,0 +1,101 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b}</style></head><body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-settings themed theme-dark" style="position:relative;width:860px;height:600px;display:flex;flex-direction:column">
+<header class="window-header"><h1 class="window-title">Buxa settings</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
+<section class="window-content"><div class="bxf-set">
+  <nav class="bxf-set__nav" aria-label="Buxa settings">
+    <button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="sheet" aria-pressed="false">Character sheet</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="items" aria-pressed="false">Items</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="equipment" aria-pressed="false">Inventory &amp; equipment</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="effects" aria-pressed="false">Effects</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="directories" aria-pressed="false">Directories</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="mapfx" aria-pressed="false">Effects on the map</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="combat" aria-pressed="false">Combat &amp; death</button><button type="button" class="bxf-set__navbtn is-on" data-action="bxfGroup" data-group="players" aria-pressed="true">Player defaults</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="advanced" aria-pressed="false">Safe mode &amp; debug</button>
+  </nav>
+  <section class="bxf-set__main" data-bxf-keep-scroll="settings">
+    <h2 class="bxf-set__title">Player defaults</h2>
+    <p class="bxf-set__desc">What every player starts with. Players can change these for themselves in My settings; “Reset” brings them back here.</p>
+    <div class="bxf-card2 bxf-set__card">
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">Combat carousel<span class="bxf-set__scope is-world">World</span></span>
+          <span class="bxf-set__hint"></span>
+        </span>
+        
+        <label class="bxf-switch"><input type="checkbox" data-set-key="pdCarouselShow" data-set-kind="toggle" checked aria-label="Combat carousel"><span></span></label>
+        
+        
+        
+        
+      </div>
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">Carousel size<span class="bxf-set__scope is-world">World</span></span>
+          <span class="bxf-set__hint">Smaller screens: smaller.</span>
+        </span>
+        
+        
+        
+        
+        <span class="bxf-range"><input type="range" data-set-key="pdCarouselSize" data-set-kind="range" value="100" min="50" max="150" step="5" aria-label="Carousel size"><output>100%</output></span>
+        
+      </div>
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">Carousel position<span class="bxf-set__scope is-world">World</span></span>
+          <span class="bxf-set__hint"></span>
+        </span>
+        
+        
+        <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-set-key="pdCarouselPosition" data-set-kind="choice" data-value="top" aria-pressed="true">Top</button><button type="button" class="bxf-seg__opt" data-set-key="pdCarouselPosition" data-set-kind="choice" data-value="bottom" aria-pressed="false">Bottom</button></div>
+        
+        
+        
+      </div>
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">Line under the carousel<span class="bxf-set__scope is-world">World</span></span>
+          <span class="bxf-set__hint"></span>
+        </span>
+        
+        
+        <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-set-key="pdCarouselPlate" data-set-kind="choice" data-value="mine" aria-pressed="true">Your turn</button><button type="button" class="bxf-seg__opt" data-set-key="pdCarouselPlate" data-set-kind="choice" data-value="always" aria-pressed="false">Always</button><button type="button" class="bxf-seg__opt" data-set-key="pdCarouselPlate" data-set-kind="choice" data-value="never" aria-pressed="false">Never</button></div>
+        
+        
+        
+      </div>
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">Hotbar size<span class="bxf-set__scope is-world">World</span></span>
+          <span class="bxf-set__hint"></span>
+        </span>
+        
+        
+        
+        
+        <span class="bxf-range"><input type="range" data-set-key="pdHotbarSize" data-set-kind="range" value="100" min="60" max="140" step="5" aria-label="Hotbar size"><output>100%</output></span>
+        
+      </div>
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">Pickup notices stay<span class="bxf-set__scope is-world">World</span></span>
+          <span class="bxf-set__hint"></span>
+        </span>
+        
+        
+        
+        
+        
+        <input class="bxf-set__num" type="number" data-set-key="pdNoticeSeconds" data-set-kind="number" value="3" min="1" max="10" step="1" aria-label="Pickup notices stay">
+      </div>
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">Animations<span class="bxf-set__scope is-world">World</span></span>
+          <span class="bxf-set__hint">Reduced: no slides or bounces.</span>
+        </span>
+        
+        
+        <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-set-key="pdMotion" data-set-kind="choice" data-value="full" aria-pressed="true">Full</button><button type="button" class="bxf-seg__opt" data-set-key="pdMotion" data-set-kind="choice" data-value="reduced" aria-pressed="false">Reduced</button></div>
+        
+        
+        
+      </div>
+      
+    </div>
+  </section>
+</div>
+</section></div></body></html>

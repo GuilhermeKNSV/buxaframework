@@ -45,6 +45,8 @@ import { createLootCanvas } from "./integrations/loot-canvas.mjs";
 import { createProgressionSettingsClass } from "./ui/apps/progression-settings.mjs";
 import { createItemDisplaySettingsClass } from "./ui/apps/item-display-settings.mjs";
 import { createBuxaSettingsClass } from "./ui/apps/buxa-settings.mjs";
+import { registerBuxaKeys } from "./ui/hud/keys.mjs";
+import { setupPrefs } from "./ui/hud/prefs-setup.mjs";
 import { createNewDocumentClass } from "./ui/apps/new-document.mjs";
 import { createDocEditorClass } from "./ui/apps/doc-editor.mjs";
 import { SETTING_DEFINITIONS } from "./data/settings.mjs";
@@ -70,42 +72,19 @@ let runtime, sceneFx, dnd5eLink;
 let progressionRef, equipmentRef, floatingRef, bagAccessRef, bagWindowsRef, hotbarRef, lootRef;
 let openEquipmentLayout = null, inventoryRef, itemUseRef, equipArtEditorRef, effectRuntime, effectsRef, effectWindowsRef;
 let openEffectsList = () => effectWindowsRef?.openList();
-let lootCanvas;
+let lootCanvas, prefsRef;
 
 Hooks.once("init", () => {
-  // Inventory R50: turning a dragged item is a keybinding the user can change. It only acts while an item is
-  // being dragged (and then wins over Foundry's own R ruler); otherwise R does what it always did.
-  game.keybindings.register("buxaframework", "rotateItem", {
-    name: "BUXA.Keys.Rotate.Name",
-    hint: "BUXA.Keys.Rotate.Hint",
-    editable: [{ key: "KeyR" }],
-    precedence: foundry.CONST.KEYBINDING_PRECEDENCE.PRIORITY,
-    onDown: () => rotateActiveDrag(1)
-  });
-  // Swap loadouts: X by default, changeable. Every slot with loadouts moves to its next position, for the selected
-  // token's character, else the user's own character; only owners.
-  // Hotbar number keys (M8, owner Q1): 1–0 use the open tab's first ten slots while the Buxa bar is on; otherwise
-  // the key does what it always did (Foundry's own macro bar).
-  for (let n = 1; n <= 10; n++) {
-    game.keybindings.register("buxaframework", `hotbarSlot${n}`, {
-      name: game.i18n.format?.("BUXA.Keys.Slot.Name", { n }) ?? `Hotbar slot ${n}`,
-      editable: [{ key: `Digit${n % 10}` }],
-      precedence: foundry.CONST.KEYBINDING_PRECEDENCE.PRIORITY,
-      onDown: () => hotbarRef?.useNumber(n - 1) ?? false
-    });
-  }
-  game.keybindings.register("buxaframework", "swapWeaponSet", {
-    name: "BUXA.Keys.SwapSet.Name",
-    hint: "BUXA.Keys.SwapSet.Hint",
-    editable: [{ key: "KeyX" }],
-    onDown: () => {
+  // Buxa's keys (ui/hud/keys): rotate a dragged item, hotbar 1–0, swap weapon set, open/close inventory.
+  registerBuxaKeys({ game, foundry, handlers: {
+    rotate: () => rotateActiveDrag(1), slot: (i) => hotbarRef?.useNumber(i),
+    swap: () => {
       const actor = canvas?.tokens?.controlled?.[0]?.actor ?? game.user.character;
-      if (!actor?.isOwner || !equipmentRef) return false;
-      if (!runtime.registry.get("equipment").slots.some((s) => s.capacity > 1)) return false;
+      if (!actor?.isOwner || !equipmentRef || !runtime.registry.get("equipment").slots.some((s) => s.capacity > 1)) return false;
       equipmentRef.switchAll(actor);
       return true;
     }
-  });
+  } });
   // Escape closes one thing at a time: Buxa panels and selections, then only the front window (owner 2026-11-12).
   installEscapeStack(globalThis);
   runtime = createRuntime(globalThis, { notifyError: (m) => notices.error(m) });
@@ -461,7 +440,8 @@ Hooks.once("init", () => {
   // Board 38 A: Buxa's combat carousel above the map (settings carousel*); replaces the Combat Tracker Dock addon.
   Hooks.once("ready", () => createSidebarButtons({ env: globalThis, registry: runtime.registry }).start(runtime.events)); // M11b board 41
   createActorGhost({ env: globalThis }).start(); // M11b board 39: token footprint + distance while dragging an actor over the map.
-  Hooks.once("ready", () => createCarousel({ env: globalThis, progression, effects: effectRuntime, registry: runtime.registry, events: runtime.events }).start());
+  prefsRef = setupPrefs({ env: globalThis, runtime, BuxaAppMixin, moduleId: MODULE_ID }).prefs; // board 46: My settings
+  Hooks.once("ready", () => createCarousel({ env: globalThis, progression, effects: effectRuntime, registry: runtime.registry, events: runtime.events, prefs: prefsRef }).start());
   if (runtime.registry.get("combatPane") !== false) CONFIG.ui.combat = createCombatPaneClass(CONFIG.ui.combat, { env: globalThis, encounter: combatSvc.encounter, place: (c) => combatSvc.placement.place(c), itemUse, progression });
   // The inventory grid is shared by the sheet and the pop-out window (partial "bxf-inv-grid").
   foundry.applications.handlebars.loadTemplates({ "bxf-inv-grid": `modules/${MODULE_ID}/templates/actor/inventory-grid.hbs`, "bxf-inv-bags": `modules/${MODULE_ID}/templates/actor/inventory-bags.hbs`, "bxf-storage-panel": `modules/${MODULE_ID}/templates/storage-panel.hbs`, "bxf-npc-quick": `modules/${MODULE_ID}/templates/actor/npc-quick.hbs`, "bxf-drop-table": `modules/${MODULE_ID}/templates/actor/drop-table.hbs`, "bxf-cp-row": `modules/${MODULE_ID}/templates/combat/pane-row.hbs`, "bxf-hb-orb": `modules/${MODULE_ID}/templates/hotbar/orb.hbs`, "bxf-attach-panel": `modules/${MODULE_ID}/templates/effects/attach-panel.hbs`, "bxf-dir-folder": `modules/${MODULE_ID}/templates/directory/folder.hbs`, "bxf-dir-card": `modules/${MODULE_ID}/templates/directory/card.hbs` });
@@ -548,7 +528,7 @@ Hooks.once("ready", () => {
   applyLook(document, runtime.registry.get("itemDisplay").look);
   Hooks.on("updateSetting", (setting) => { if (setting.key === `${MODULE_ID}.itemDisplay`) applyLook(document, runtime.registry.get("itemDisplay").look); });
   notices.install(globalThis, {
-    seconds: () => game.settings.get("buxaframework", "noticeSeconds"),
+    seconds: () => prefsRef?.value("noticeSeconds") ?? 3,
     // Top centre of the token that got the item: the given one, else a controlled one, else any on this scene.
     tokenPoint: (actor, token) => {
       if (!canvas?.ready) return null;

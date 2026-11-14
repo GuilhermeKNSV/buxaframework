@@ -335,3 +335,10 @@ Status: VERIFIED (client/common source).
 - `Token#_refreshMesh` (scale/anchor/alpha/tint), `#_refreshPosition` (`mesh.position = center`), `#_refreshRotation` (`mesh.angle`); render flags `refreshMesh`, `refreshPosition`, `refreshRotation`.
 - Buxa: the gateway's `update(doc, changes, { context, options })` passes Foundry options along; Looks sends `options.buxa.look` (broadcast) and `animation.duration: 0`, then animates the redrawn mesh on `canvas.app.ticker`.
 - `foundry.utils.escapeHTML` exists (common/utils/helpers.mjs).
+
+## Keys and the players list (board 46, verified in V14 client source)
+- `game.keybindings.get(ns, action)` → current bindings; `set(ns, action, bindings)` saves them in core setting `keybindings` (bindings `undefined` → back to the default); `actions.get("ns.action").editable` = the registered defaults (helpers/interaction/client-keybindings.mjs). Register only during init.
+- Core already has `core.characterSheet` (KeyC, PRIORITY) → `Game#toggleCharacterSheet()`: one controlled token's actor, else the user's character; open → close (minimized → maximize). Buxa shows it in My settings; it adds `buxaframework.toggleInventory` (KeyI, free in core).
+- `KeyboardManager.getKeycodeDisplayString(code)`; `KeyboardManager.MODIFIER_KEYS` = Control / Shift / Alt.
+- `foundry.applications.sidebar.apps.ControlsConfig` = Foundry's Controls window.
+- Players list: `Players` ApplicationV2, id `players`, tag `aside`, frameless, in `#ui-left-column-1` (templates/views/game.hbs); hook `renderPlayers`.

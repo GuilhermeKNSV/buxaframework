@@ -1,5 +1,12 @@
 # Needs from owner (living checklist)
 
+## Open — My settings (board 46 A): check in Foundry
+- [ ] As a player: the "My settings" button sits just above the players list (and follows it); it opens the window.
+- [ ] Carousel size / hotbar size sliders change them live; "changed ↺" puts one back; "Reset all to defaults" puts everything back (keys too).
+- [ ] Keys: I opens your sheet on Inventory, I again closes it; C (Foundry's) opens/closes the sheet. Click a key in the window, press another: it changes.
+- [ ] As GM: Buxa settings → Player defaults changes what players see unless they changed it themselves.
+- [ ] The carousel is smaller by default now (100% ≈ 25% smaller than before).
+
 ## Open — centred combat carousel (board 45 A): check in Foundry
 - [ ] The acting card is big in the centre with the gold ROUND tab; two cards each side (left dimmed: just acted; right: next, wrapping into the next round).
 - [ ] End turn: the strip slides one place and the next card grows into the centre (players see it too).

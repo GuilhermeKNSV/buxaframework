@@ -10,4 +10,12 @@
       transition-delay: 0s;
     }
   }
+  /* The same when a player picks "Reduced" in My settings (board 46): class on <html>. */
+  .bxf-reduced-motion .bxf, .bxf-reduced-motion .bxf *, .bxf-reduced-motion .bxf *::before, .bxf-reduced-motion .bxf *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    animation-delay: 0s;
+    transition-duration: 0.01ms;
+    transition-delay: 0s;
+  }
 }

@@ -68,7 +68,7 @@ export function installTurnMarker({ env, enabled, style = () => "pointer" }) {
   const proto = env.CONFIG.Token.objectClass?.prototype;
   if (!proto?._refreshTurnMarker) return null;
   const original = proto._refreshTurnMarker;
-  const still = () => env.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+  const still = () => env.document?.documentElement?.classList?.contains("bxf-reduced-motion") || env.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
 
   function drop(token) {
     env.canvas.tokens?.turnMarkers?.delete(token);

@@ -3,7 +3,7 @@ import { buildSettingsView, settingValue, WINDOW_KEYS, SETTINGS_GROUPS } from ".
 import { SETTING_DEFINITIONS } from "../src/data/settings.mjs";
 
 const L = (k) => k;
-const values = { skipEffectConfirm: false, playersRemoveHarmful: false, effectsShow: "auto", noticeSeconds: 3, debug: false, gmTags: true, dragGhost: true, buxaDirectories: true };
+const values = { skipEffectConfirm: false, playersRemoveHarmful: false, effectsShow: "auto", pdNoticeSeconds: 3, debug: false, gmTags: true, dragGhost: true, buxaDirectories: true };
 const view = (isGM, group) => buildSettingsView(SETTING_DEFINITIONS, (k) => values[k], { isGM, localize: L, format: L, group });
 
 describe("one Buxa settings window (board 21)", () => {
@@ -32,7 +32,7 @@ describe("one Buxa settings window (board 21)", () => {
     expect(settingValue(SETTING_DEFINITIONS.skipEffectConfirm, "invert", true)).toEqual({ ok: true, value: false });
     expect(settingValue(SETTING_DEFINITIONS.effectsShow, "choice", "cards")).toEqual({ ok: true, value: "cards" });
     expect(settingValue(SETTING_DEFINITIONS.effectsShow, "choice", "nope")).toEqual({ ok: false });
-    expect(settingValue(SETTING_DEFINITIONS.noticeSeconds, "number", "11")).toEqual({ ok: false });
-    expect(settingValue(SETTING_DEFINITIONS.noticeSeconds, "number", "5")).toEqual({ ok: true, value: 5 });
+    expect(settingValue(SETTING_DEFINITIONS.pdNoticeSeconds, "number", "11")).toEqual({ ok: false });
+    expect(settingValue(SETTING_DEFINITIONS.pdNoticeSeconds, "number", "5")).toEqual({ ok: true, value: 5 });
   });
 });

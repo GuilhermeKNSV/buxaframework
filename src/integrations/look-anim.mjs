@@ -13,7 +13,7 @@ import { animFrame, ANIMS, ANIM_MS } from "../core/looks/looks.mjs";
  */
 export function installLookAnim({ env }) {
   const pending = new Map();
-  const reduced = () => env.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
+  const reduced = () => env.document?.documentElement?.classList?.contains("bxf-reduced-motion") || env.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
 
   env.Hooks.on("updateToken", (doc, changes, options) => {
     const anim = options?.buxa?.look;

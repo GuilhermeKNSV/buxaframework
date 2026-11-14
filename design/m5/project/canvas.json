@@ -324,6 +324,13 @@
       "w": 1240,
       "h": 640,
       "title": "45 \u00b7 Combat carousel, centred"
+    },
+    "PlayerSettings.dc.html": {
+      "x": 0,
+      "y": 23400,
+      "w": 1240,
+      "h": 1180,
+      "title": "46 \u00b7 My settings (player window, world defaults, keys)"
     }
   },
   "order": [
@@ -371,7 +378,8 @@
     "MovementRuler.dc.html",
     "Looks.dc.html",
     "TurnMarker.dc.html",
-    "CarouselCentre.dc.html"
+    "CarouselCentre.dc.html",
+    "PlayerSettings.dc.html"
   ],
   "notes": {
     "title": {

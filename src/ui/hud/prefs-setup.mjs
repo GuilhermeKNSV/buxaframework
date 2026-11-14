@@ -1,0 +1,35 @@
+import { createPrefs } from "../../services/prefs.mjs";
+import { createMySettingsClass } from "../apps/my-settings.mjs";
+import { installMyButton } from "./my-button.mjs";
+
+/**
+ * Board 46 (owner 2026-11-14): player settings. Builds the prefs service, the My settings window and its on-screen
+ * button, and applies the page-wide ones: hotbar and carousel size (CSS variables on <html>) and reduced animations
+ * (class bxf-reduced-motion on <html>; Buxa's animations check it, motion.css stops CSS ones).
+ * deps: { env, runtime: { events }, BuxaAppMixin, moduleId } → { prefs, open }
+ */
+export function setupPrefs({ env, runtime, BuxaAppMixin, moduleId }) {
+  const prefs = createPrefs({
+    get: (k) => env.game.settings.get(moduleId, k),
+    set: (k, v) => env.game.settings.set(moduleId, k, v),
+    events: runtime.events
+  });
+  const root = env.document.documentElement;
+  function apply() {
+    root.style.setProperty("--bxf-hb-scale", String(prefs.value("hotbarSize") / 100));
+    root.style.setProperty("--bxf-cr-scale", String(prefs.value("carouselSize") / 100));
+    root.classList.toggle("bxf-reduced-motion", prefs.value("motion") === "reduced");
+  }
+  apply();
+  runtime.events.on("prefs.changed", apply);
+  // The GM changed a world default: everyone who did not change it follows.
+  runtime.events.on("setting.changed", (p) => { if (String(p?.key).startsWith("pd")) { apply(); runtime.events.emit("prefs.changed", { id: null }); } });
+  const MySettings = createMySettingsClass(env.foundry.applications, BuxaAppMixin, { env, prefs });
+  const open = () => MySettings.open();
+  env.Hooks.once("ready", () => installMyButton({ env, open, label: env.game.i18n.localize("BUXA.My.Title") }));
+  return { prefs, open };
+}
+
+/** Reduced animations: the player's choice (My settings) or the system's. */
+export const reducedMotion = (env) => env.document?.documentElement?.classList?.contains("bxf-reduced-motion") === true
+  || env.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;

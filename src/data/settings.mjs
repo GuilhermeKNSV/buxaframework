@@ -68,15 +68,6 @@ export const SETTING_DEFINITIONS = {
     name: "BUXA.Settings.BuxaDirectories.Name",
     hint: "BUXA.Settings.BuxaDirectories.Hint"
   },
-  noticeSeconds: {
-    scope: "client",
-    config: false,
-    type: Number,
-    range: { min: 1, max: 10, step: 1 },
-    default: 3,
-    name: "BUXA.Settings.NoticeSeconds.Name",
-    hint: "BUXA.Settings.NoticeSeconds.Hint"
-  },
   showDiceRanges: {
     scope: "world",
     config: false,
@@ -123,16 +114,22 @@ export const SETTING_DEFINITIONS = {
   // Combat carousel (board 38 A, owner 2026-11-13): Buxa's own, instead of the Combat Tracker Dock addon.
   carouselOn: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.CarouselOn.Name", hint: "BUXA.Settings.CarouselOn.Hint" },
   carouselBars: { scope: "world", config: false, type: String, default: "hp1", choices: { hp: "BUXA.Settings.CarouselBars.hp", hp1: "BUXA.Settings.CarouselBars.hp1", hp2: "BUXA.Settings.CarouselBars.hp2" }, name: "BUXA.Settings.CarouselBars.Name", hint: "BUXA.Settings.CarouselBars.Hint" },
-  carouselPlate: { scope: "client", config: false, type: String, default: "mine", choices: { mine: "BUXA.Settings.CarouselPlate.mine", always: "BUXA.Settings.CarouselPlate.always", never: "BUXA.Settings.CarouselPlate.never" }, name: "BUXA.Settings.CarouselPlate.Name", hint: "BUXA.Settings.CarouselPlate.Hint" },
   carouselEnemies: { scope: "world", config: false, type: String, default: "bars", choices: { bars: "BUXA.Settings.CarouselEnemies.bars", none: "BUXA.Settings.CarouselEnemies.none", exact: "BUXA.Settings.CarouselEnemies.exact" }, name: "BUXA.Settings.CarouselEnemies.Name", hint: "BUXA.Settings.CarouselEnemies.Hint" },
   carouselEffects: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.CarouselEffects.Name", hint: "BUXA.Settings.CarouselEffects.Hint" },
   carouselBeforeStart: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.CarouselBeforeStart.Name", hint: "BUXA.Settings.CarouselBeforeStart.Hint" },
   carouselDefeated: { scope: "world", config: false, type: String, default: "fade", choices: { fade: "BUXA.Settings.CarouselDefeated.fade", stay: "BUXA.Settings.CarouselDefeated.stay" }, name: "BUXA.Settings.CarouselDefeated.Name", hint: "BUXA.Settings.CarouselDefeated.Hint" },
-  carouselPosition: { scope: "client", config: false, type: String, default: "top", choices: { top: "BUXA.Settings.CarouselPosition.top", bottom: "BUXA.Settings.CarouselPosition.bottom" }, name: "BUXA.Settings.CarouselPosition.Name", hint: "BUXA.Settings.CarouselPosition.Hint" },
-  carouselSize: { scope: "client", config: false, type: String, default: "m", choices: { s: "BUXA.Settings.CarouselSize.s", m: "BUXA.Settings.CarouselSize.m", l: "BUXA.Settings.CarouselSize.l" }, name: "BUXA.Settings.CarouselSize.Name", hint: "BUXA.Settings.CarouselSize.Hint" },
   // Board 42 (owner 2026-11-13): Buxa's movement ruler (no colours, walked this turn) and turn marker. Off: Foundry's.
   movementRuler: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.MovementRuler.Name", hint: "BUXA.Settings.MovementRuler.Hint" },
   tokenHudLean: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.TokenHudLean.Name", hint: "BUXA.Settings.TokenHudLean.Hint" },
+  // Board 46 (owner 2026-11-14): what every player starts with; each player can change them in My settings.
+  pdCarouselShow: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Pref.carouselShow.Name", hint: "BUXA.Pref.carouselShow.Hint" },
+  pdCarouselSize: { scope: "world", config: false, type: Number, range: { min: 50, max: 150, step: 5 }, default: 100, name: "BUXA.Pref.carouselSize.Name", hint: "BUXA.Pref.carouselSize.Hint" },
+  pdCarouselPosition: { scope: "world", config: false, type: String, default: "top", choices: { top: "BUXA.Pref.carouselPosition.top", bottom: "BUXA.Pref.carouselPosition.bottom" }, name: "BUXA.Pref.carouselPosition.Name", hint: "BUXA.Pref.carouselPosition.Hint" },
+  pdCarouselPlate: { scope: "world", config: false, type: String, default: "mine", choices: { mine: "BUXA.Pref.carouselPlate.mine", always: "BUXA.Pref.carouselPlate.always", never: "BUXA.Pref.carouselPlate.never" }, name: "BUXA.Pref.carouselPlate.Name", hint: "BUXA.Pref.carouselPlate.Hint" },
+  pdHotbarSize: { scope: "world", config: false, type: Number, range: { min: 60, max: 140, step: 5 }, default: 100, name: "BUXA.Pref.hotbarSize.Name", hint: "BUXA.Pref.hotbarSize.Hint" },
+  pdNoticeSeconds: { scope: "world", config: false, type: Number, range: { min: 1, max: 10, step: 1 }, default: 3, name: "BUXA.Pref.noticeSeconds.Name", hint: "BUXA.Pref.noticeSeconds.Hint" },
+  pdMotion: { scope: "world", config: false, type: String, default: "full", choices: { full: "BUXA.Pref.motion.full", reduced: "BUXA.Pref.motion.reduced" }, name: "BUXA.Pref.motion.Name", hint: "BUXA.Pref.motion.Hint" },
+  myPrefs: { scope: "client", config: false, type: Object, default: { schemaVersion: 1, values: {} }, name: "BUXA.My.Title", hint: "" },
   turnMarkerStyle: { scope: "world", config: false, type: String, default: "pointer", choices: { pointer: "BUXA.Settings.TurnMarkerStyle.pointer", brackets: "BUXA.Settings.TurnMarkerStyle.brackets", bar: "BUXA.Settings.TurnMarkerStyle.bar", cell: "BUXA.Settings.TurnMarkerStyle.cell" }, name: "BUXA.Settings.TurnMarkerStyle.Name", hint: "BUXA.Settings.TurnMarkerStyle.Hint" },
   turnMarker: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.TurnMarker.Name", hint: "BUXA.Settings.TurnMarker.Hint" },
   autoKill: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.AutoKill.Name", hint: "BUXA.Settings.AutoKill.Hint" },

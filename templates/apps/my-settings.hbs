@@ -1,0 +1,42 @@
+{{!-- My settings (board 46). Context: ui/apps/my-settings. --}}
+<div class="bxf-my">
+  <div class="bxf-my__body">
+    <h3 class="bxf-my__sec">{{localize "BUXA.My.Display"}}<small>{{localize "BUXA.My.OnlyYou"}} · {{user}}</small></h3>
+    {{#each rows}}
+    <div class="bxf-my__row">
+      <span class="bxf-my__text"><span class="bxf-my__name">{{name}}</span>{{#if hint}}<span class="bxf-my__hint">{{hint}}</span>{{/if}}</span>
+      <span class="bxf-my__ctl">
+        {{#if (eq kind "toggle")}}<label class="bxf-switch"><input type="checkbox" data-pref-id="{{id}}" {{#if on}}checked{{/if}} aria-label="{{name}}"><span></span></label>{{/if}}
+        {{#if (eq kind "choice")}}<span class="bxf-seg bxf-seg--sm">{{#each options}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-pref-id="{{../id}}" data-pref-choice="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span>{{/if}}
+        {{#if (eq kind "range")}}<span class="bxf-range"><input type="range" data-pref-id="{{id}}" value="{{value}}" min="{{min}}" max="{{max}}" step="{{step}}" aria-label="{{name}}"><output>{{value}}%</output></span>{{/if}}
+        {{#if (eq kind "number")}}<span class="bxf-my__num"><input type="number" data-pref-id="{{id}}" value="{{value}}" min="{{min}}" max="{{max}}" step="{{step}}" aria-label="{{name}}"><em>s</em></span>{{/if}}
+      </span>
+      {{#if changed}}<button type="button" class="bxf-my__tag is-changed" data-action="bxfMyReset" data-pref-id="{{id}}" aria-label="{{localize "BUXA.My.ResetOne"}}">{{localize "BUXA.My.Changed"}} <i class="fa-solid fa-rotate-left" inert></i></button>{{else}}<span class="bxf-my__tag">{{localize "BUXA.My.Default"}}</span>{{/if}}
+    </div>
+    {{/each}}
+
+    <h3 class="bxf-my__sec">{{localize "BUXA.My.Keys"}}<small>{{localize "BUXA.My.KeysHint"}}</small></h3>
+    {{#each keys}}
+    <div class="bxf-my__row">
+      <span class="bxf-my__text"><span class="bxf-my__name">{{name}}</span></span>
+      <span class="bxf-my__ctl">
+        <button type="button" class="bxf-my__key{{#if listening}} is-listening{{/if}}" data-action="bxfMyKey" data-key-id="{{id}}" aria-label="{{name}}">{{#if listening}}{{localize "BUXA.My.PressKey"}}{{else}}{{#each chips}}<kbd>{{this}}</kbd>{{/each}}{{/if}}</button>
+      </span>
+      {{#if changed}}<button type="button" class="bxf-my__tag is-changed" data-action="bxfMyKeyReset" data-ns="{{ns}}" data-key-action="{{action}}" aria-label="{{localize "BUXA.My.ResetOne"}}">{{localize "BUXA.My.Changed"}} <i class="fa-solid fa-rotate-left" inert></i></button>{{else}}<span class="bxf-my__tag">{{localize "BUXA.My.Default"}}</span>{{/if}}
+    </div>
+    {{/each}}
+    {{#if slots}}
+    <div class="bxf-my__row">
+      <span class="bxf-my__text"><span class="bxf-my__name">{{localize "BUXA.My.Key.slots"}}</span></span>
+      <span class="bxf-my__ctl"><span class="bxf-my__key is-static">{{#each slots}}<kbd>{{this}}</kbd>{{/each}}</span></span>
+      <span class="bxf-my__tag"></span>
+    </div>
+    {{/if}}
+  </div>
+  <footer class="bxf-my__ft">
+    <button type="button" class="bxf-btn" data-action="bxfMyResetAll"{{#unless anyChanged}} disabled{{/unless}}>{{localize "BUXA.My.ResetAll"}}</button>
+    <button type="button" class="bxf-btn bxf-btn--quiet" data-action="bxfMyControls">{{localize "BUXA.My.AllKeys"}}</button>
+    <span class="bxf-my__gap"></span>
+    <button type="button" class="bxf-btn" data-action="bxfMyClose">{{localize "BUXA.Common.Close"}}</button>
+  </footer>
+</div>

@@ -49,9 +49,11 @@ const rects = (root) => new Map([...root.querySelectorAll("[data-cid]")].map((el
  * already acted, the round, HP and Buxa resources, and effects with turns left. It reads the native Combat, like the
  * combat pane, so both always agree. Clicking a card pans to its token (the GM also selects it and opens its row).
  *
- * deps: { env, progression: { state(actor) }, effects: { list(actor) }, registry, events? }
+ * deps: { env, progression: { state(actor) }, effects: { list(actor) }, registry, events?, prefs? (board 46: show, position, line;
+ *         the size is the CSS variable --bxf-cr-scale) }
  */
-export function createCarousel({ env, progression, effects, registry, events = null }) {
+export function createCarousel({ env, progression, effects, registry, events = null, prefs = null }) {
+  const pref = (id, d) => prefs?.value(id) ?? d;
   const doc = env.document;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -81,7 +83,7 @@ export function createCarousel({ env, progression, effects, registry, events = n
 
   function view() {
     const combat = env.game?.combat;
-    if (!combat || set("carouselOn") === false) return { show: false, cards: [] };
+    if (!combat || set("carouselOn") === false || pref("carouselShow", true) === false) return { show: false, cards: [] };
     const turns = combat.turns.map((c) => {
       const actor = c.actor;
       const enemy = !isPlayerActor(actor);
@@ -95,7 +97,7 @@ export function createCarousel({ env, progression, effects, registry, events = n
     });
     return buildCarouselView({
       isGM: env.game.user.isGM, combat: { started: combat.started, round: combat.round }, turns,
-      settings: { beforeStart: set("carouselBeforeStart") !== false, enemies: set("carouselEnemies") ?? "bars", effects: set("carouselEffects") !== false, plate: set("carouselPlate") ?? "mine", defeated: set("carouselDefeated") ?? "fade" }
+      settings: { beforeStart: set("carouselBeforeStart") !== false, enemies: set("carouselEnemies") ?? "bars", effects: set("carouselEffects") !== false, plate: pref("carouselPlate", "mine"), defeated: set("carouselDefeated") ?? "fade" }
     }, { format: F });
   }
 
@@ -106,12 +108,11 @@ export function createCarousel({ env, progression, effects, registry, events = n
     // A drawing error must never escape the animation frame (it would repeat on every change).
     try { v = view(); } catch (error) { console.error("Buxa | combat carousel could not draw", error); v = { show: false, cards: [] }; }
     root.hidden = !v.show;
-    root.dataset.pos = set("carouselPosition") === "bottom" ? "bottom" : "top";
-    root.dataset.size = ["s", "m", "l"].includes(set("carouselSize")) ? set("carouselSize") : "m";
+    root.dataset.pos = pref("carouselPosition", "top") === "bottom" ? "bottom" : "top";
     if (!v.show) { root.innerHTML = ""; return; }
     const before = rects(root);
     root.innerHTML = carouselHtml(v, { localize: L, format: F });
-    slide(root, before, { reduced: env.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true });
+    slide(root, before, { reduced: env.document.documentElement.classList.contains("bxf-reduced-motion") || env.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true });
   }
   const refresh = () => { if (!frame) frame = (env.requestAnimationFrame ?? ((f) => setTimeout(f, 16)))(draw); };
 
@@ -135,6 +136,7 @@ export function createCarousel({ env, progression, effects, registry, events = n
       "updateActor", "createActiveEffect", "updateActiveEffect", "deleteActiveEffect", "canvasReady", "updateToken"]) H.on(h, refresh);
     events?.on("setting.changed", (p) => { if (String(p?.key).startsWith("carousel")) refresh(); });
     events?.on("effects:changed", refresh);
+    events?.on("prefs.changed", refresh);
     refresh();
   }
 

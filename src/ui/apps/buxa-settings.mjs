@@ -37,6 +37,11 @@ export function createBuxaSettingsClass({ api }, BuxaAppMixin, { env, definition
         const el = e.target.closest?.("[data-set-key]");
         if (el) this.#write(el.dataset.setKey, el.dataset.setKind, el.type === "checkbox" ? el.checked : el.value);
       });
+      // A slider shows its value while it moves; it saves when let go ("change").
+      this.bxfScope.listen(this.element, "input", (e) => {
+        const out = e.target.matches?.("input[type=range]") ? e.target.nextElementSibling : null;
+        if (out) out.textContent = `${e.target.value}%`;
+      });
       this.bxfScope.listen(this.element, "click", (e) => {
         const el = e.target.closest?.("button[data-set-kind=choice]");
         if (el) this.#write(el.dataset.setKey, "choice", el.dataset.value);
