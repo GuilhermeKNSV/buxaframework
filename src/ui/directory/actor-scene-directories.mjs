@@ -10,7 +10,8 @@ import { createDirectoryClass } from "./directory-class.mjs";
 export function actorCard(a, o) {
   const hp = a.hp && (o.isGM || o.isOwner) && a.hp.max > 0
     ? { text: `${a.hp.value}/${a.hp.max}`, pct: Math.max(0, Math.min(100, Math.round((a.hp.value / a.hp.max) * 100))) } : null;
-  const lvl = a.npc ? (a.cr !== null && a.cr !== undefined ? `CR ${a.cr}` : "") : (a.level ? `Level ${a.level}` : "");
+  // Owner 2026-11-14: no dnd5e CR on NPCs (Buxa NPCs have their own level on the sheet).
+  const lvl = a.npc ? "" : (a.level ? `Level ${a.level}` : "");
   return {
     img: a.img, round: true, color: o.ownerColor ?? "var(--bxf-line-strong)", nameColor: "var(--bxf-text-strong)",
     sub: [o.typeLabel, lvl].filter(Boolean).join(" · "), badge: o.mine ? o.youLabel : "", hp

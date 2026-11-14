@@ -186,11 +186,11 @@ describe("deleting a tab (R5)", () => {
 
 import { actorCard, sceneCard } from "../src/ui/directory/actor-scene-directories.mjs";
 describe("actor and scene cards (board 22)", () => {
-  it("health shows for the GM and on actors you own; NPCs show CR; your character says You", () => {
+  it("health shows for the GM and on actors you own; NPCs show no CR (owner 2026-11-14); your character says You", () => {
     const a = { img: "a.png", npc: false, level: 8, hp: { value: 41, max: 64 } };
     expect(actorCard(a, { isGM: false, isOwner: false, typeLabel: "Character" }).hp).toBeNull();
     expect(actorCard(a, { isGM: false, isOwner: true, typeLabel: "Character", mine: true, youLabel: "You" })).toMatchObject({ hp: { text: "41/64", pct: 64 }, badge: "You", sub: "Character · Level 8", round: true });
-    expect(actorCard({ img: "", npc: true, cr: 2, hp: { value: 0, max: 0 } }, { isGM: true, typeLabel: "NPC" })).toMatchObject({ hp: null, sub: "NPC · CR 2" });
+    expect(actorCard({ img: "", npc: true, cr: 2, hp: { value: 0, max: 0 } }, { isGM: true, typeLabel: "NPC" })).toMatchObject({ hp: null, sub: "NPC" });
   });
   it("scenes: tags for active and navigation, size in squares, background colour when there is no thumbnail", () => {
     const c = sceneCard({ thumb: "", bg: "#223344", active: true, navigation: true, width: 4000, height: 3000, gridSize: 100 }, { activeLabel: "Active", navLabel: "Nav" });

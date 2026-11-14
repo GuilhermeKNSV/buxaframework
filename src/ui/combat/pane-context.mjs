@@ -1,4 +1,4 @@
-import { crText, startBlock } from "../../core/combat/encounter.mjs";
+import { startBlock } from "../../core/combat/encounter.mjs";
 
 /**
  * What the combat pane shows (M10-4, board 36; combat-death R7, R29–R32). Plain data in, view out; no Foundry here.
@@ -24,7 +24,7 @@ export function buildPaneView(input, { localize: L, format: F }) {
     return {
       id: t.id, name: t.name, img: t.img, side: pc ? "pc" : "npc",
       ini: typeof t.initiative === "number" ? String(Math.round(t.initiative)) : "–",
-      sub: pc ? F("BUXA.Cp.SubPlayer", { level: t.level ?? "–" }) : F("BUXA.Cp.SubNpc", { cr: crText(t.cr) || "–" }),
+      sub: pc ? F("BUXA.Cp.SubPlayer", { level: t.level ?? "–" }) : L("BUXA.Cp.SubNpc"),
       hp: hp && t.showHp ? { pct, text: `${hp.value}/${hp.max}`, low: pct <= 33 } : null,
       on: combat.started && t.current, hidden: t.hidden, unplaced: t.unplaced,
       open: t.id === input.open.row || (combat.started && t.current && input.open.row === null),

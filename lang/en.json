@@ -2375,7 +2375,7 @@
       "Shortcuts": "Shortcuts",
       "AllItems": "All items ({n})",
       "SubPlayer": "Player · Level {level}",
-      "SubNpc": "NPC · CR {cr}",
+      "SubNpc": "NPC",
       "Search": "Search actors…",
       "ShowMore": "Show more ({n} / {total})",
       "OpenSheet": "Open sheet",

@@ -127,7 +127,7 @@ describe("combat pane view (M10-4)", () => {
     expect(v.rows).toHaveLength(1);
     expect(v.rows[0]).toMatchObject({ on: true, open: true, ini: "21", sub: "BUXA.Cp.SubPlayer:12", hp: { pct: 64, text: "41/64" } });
     expect(v.dead).toMatchObject({ count: 1 });
-    expect(v.dead.rows[0].sub).toBe("BUXA.Cp.SubNpc:1/8");
+    expect(v.dead.rows[0].sub).toBe(L("BUXA.Cp.SubNpc")); // no CR (owner 2026-11-14)
   });
   it("preparing: unplaced NPCs block Start (R30); players never see HP they may not see", () => {
     const v = buildPaneView({ ...base, combat: { ...base.combat, started: false }, turns: [turn({ initiative: null }), turn({ id: "g", actorType: "npc", unplaced: true, showHp: false })] }, { localize: L, format: F });
