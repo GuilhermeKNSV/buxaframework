@@ -6,6 +6,8 @@ import { readItemRules } from "../../core/items/rules.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { rollMenu } from "../sheets/actor-sheet-context.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
+import { createPlanLibrary } from "./plan-library.mjs";
+import { PLAN_STARTED } from "./plan-start.mjs";
 
 /**
  * Buxa's combat pane (M10-4, board 36; combat-death R2–R9, R29–R32). It replaces the sidebar's combat tab by
@@ -13,9 +15,10 @@ import { openItemMenu } from "../base/item-menu.mjs";
  * Foundry keeps re-rendering it on every combat change. Only the parts and the behaviour are Buxa's.
  *
  * deps: { env, encounter, place(combat), itemUse: { use(item, rules) }, progression: { state(actor) },
- *         showcase? (ui/combat/showcase-run: right-click a boss → Boss showcase, owner 2026-11-14) }
+ *         showcase? (ui/combat/showcase-run: right-click a boss → Boss showcase, owner 2026-11-14),
+ *         plans?, startPlan?(planId), openPlanner?(planId) (board 52 B: the Plan side, GM) }
  */
-export function createCombatPaneClass(Base, { env, encounter, place, itemUse, progression, showcase = null }) {
+export function createCombatPaneClass(Base, { env, encounter, place, itemUse, progression, showcase = null, plans = null, startPlan = null, openPlanner = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const why = (code) => { const k = `BUXA.Cp.Why.${code}`; return env.game.i18n.has?.(k) ? L(k) : code; };
@@ -26,12 +29,17 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
   // Hooks are registered once for every pane (the sidebar one and pop-outs), never once per window (M12 leak pass).
   const panes = new Set();
   let wired = false;
+  // Board 52 B: Plan or Battle, the same for every pane of this client; players only ever see Battle.
+  let mode = "battle";
   function wireHooks() {
     if (wired) return;
     wired = true;
     env.Hooks.on("updateActor", (actor) => { for (const p of panes) p.bxfActorChanged(actor); });
     env.Hooks.on("updateItem", (item) => { for (const p of panes) p.bxfActorChanged(item.parent); });
     env.Hooks.on("updateCombatant", (c, changes) => { if (changes?.defeated === true) for (const p of panes) p.bxfDefeated(c); });
+    // A plan became a battle (from any window): every pane shows Battle and that encounter.
+    env.Hooks.on(PLAN_STARTED, (combat) => { mode = "battle"; for (const p of panes) if (p.rendered) p.render({ combat }); });
+    env.Hooks.on("updateSetting", (s) => { if (s.key === `${MODULE_ID}.encounterPlans` && mode === "plan") for (const p of panes) if (p.rendered) p.render({ parts: ["pane"] }); });
   }
 
   class BuxaCombatPane extends Base {
@@ -66,6 +74,7 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
     }
 
     #view() {
+      if (mode === "plan" && env.game.user.isGM && this.lib) return { isGM: true, planMode: true, plans: this.lib.view() };
       const combat = this.viewed;
       const user = env.game.user;
       const sceneId = env.canvas?.scene?.id ?? null;
@@ -94,6 +103,10 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
     async _onFirstRender(context, options) {
       await super._onFirstRender(context, options);
       const el = this.element;
+      if (plans && startPlan) {
+        this.lib = createPlanLibrary({ env, plans, start: startPlan, openPlanner: (id) => openPlanner?.(id), redraw: () => this.render({ parts: ["pane"] }) });
+        this.lib.wire(el);
+      }
       el.addEventListener("click", (e) => this.#click(e));
       el.addEventListener("contextmenu", (e) => {
         const b = e.target.closest("[data-cp='roll']");
@@ -176,6 +189,7 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
       const gm = env.game.user.isGM;
       const run = async (task) => { try { const r = await task(); if (r?.ok === false) notices.warn(why(r.reason)); return r; } catch (err) { notices.warn(why("failed")); console.error(err); return null; } };
       if (k === "dead") { this.#open.dead = !this.#open.dead; return this.render({ parts: ["pane"] }); }
+      if (k === "mode") { mode = b.dataset.mode === "plan" ? "plan" : "battle"; for (const p of panes) if (p.rendered) p.render({ parts: ["pane"] }); return; }
       if (k === "endTurn") return run(() => combat?.nextTurn());
       if (k === "roll" || k === "use") return this.#act(k, b);
       if (!gm) return;
@@ -243,7 +257,7 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
       let data = null;
       try { data = JSON.parse(e.dataTransfer?.getData("text/plain") || "null"); } catch { data = null; }
       const combat = this.viewed;
-      if (!data || !combat) return;
+      if (!data || !combat || data.type === "BuxaPlan") return;
       e.preventDefault();
       if (data.type === "BuxaCombatant") {
         const rows = [...this.element.querySelectorAll(".bxf-cp__rows:not(.bxf-cp__dead *) > [data-cid]")];

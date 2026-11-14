@@ -346,3 +346,6 @@ Status: VERIFIED (client/common source).
 ## combatTurnChange (V14 build 369, verified 2026-11-14)
 - `client/documents/combat.mjs` `_manageTurnEvents()`: after the active GM's turn events, `Hooks.callAll("combatTurnChange", combat, previous, current)` runs on **all clients**; `current` = { round, turn, combatantId, tokenId }. Only while `combat.started`.
 - `combatStart` (`Hooks.callAll("combatStart", combat, updateData)`) also runs on all clients; Buxa's boss showcase checks the current combatant on both and plays once per client.
+
+## Combatant fields used by encounter plans (V14 build 369, verified 2026-11-14)
+- `common/documents/combatant.mjs` schema: `actorId`, `tokenId` (ForeignDocumentField, idOnly), `name` (StringField), `hidden` (BooleanField), plus `flags`. A combatant may be created without a token (Buxa's "not placed") and given its own `name` ("Goblin 2").

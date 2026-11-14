@@ -2,6 +2,8 @@ import { createKill } from "../services/kill.mjs";
 import { createCombatTurns } from "./combat-turns.mjs";
 import { createEncounter } from "../services/encounter.mjs";
 import { createNpcPlacement } from "./npc-placement.mjs";
+import { createFormationPlacement } from "./formation-placement.mjs";
+import { createPlans } from "../services/plans.mjs";
 import { installMovementRuler } from "./movement-ruler.mjs";
 import { installTurnMarker } from "./turn-marker.mjs";
 import { installTokenHud } from "./token-hud.mjs";
@@ -16,7 +18,8 @@ import { readNpc } from "../core/npc/npc.mjs";
  * only when the world setting is on, by the active GM, for NPCs the combat stream just marked defeated.
  * M10-4: the encounter service (native Combat documents) and the NPC placement ghost for the combat pane.
  * deps: { env, runtime: { gateway, authority, registry, events, logger }, inventory, loot, effects, notify: { warn } }
- * → { kill, encounter, placement, turns, looks }
+ * Board 52 B: encounter plans (fights made ahead) and the group placement that drops a plan's formation.
+ * → { kill, encounter, placement, formation, plans, turns, looks }
  */
 export function setupCombat({ env, runtime, inventory, loot, effects, notify }) {
   const { game, foundry, CONFIG } = env;
@@ -64,5 +67,11 @@ export function setupCombat({ env, runtime, inventory, loot, effects, notify }) 
   });
   const why = (c) => (game.i18n.has(`BUXA.Cp.Why.${c}`) ? game.i18n.localize(`BUXA.Cp.Why.${c}`) : c);
   const placement = createNpcPlacement({ env, encounter, notify, why });
-  return { kill, encounter, placement, turns, looks };
+  const formation = createFormationPlacement({ env, encounter, notify });
+  const plans = createPlans({
+    registry: runtime.registry, encounter, isGM: () => game.user.isGM,
+    partyIds: () => game.actors.filter((a) => a.type === "character" && a.hasPlayerOwner).map((a) => a.id),
+    actorOf: (id) => game.actors.get(id), tokensOf: (scene, actorId) => scene.tokens.filter((t) => t.actorId === actorId)
+  });
+  return { kill, encounter, placement, formation, plans, turns, looks };
 }

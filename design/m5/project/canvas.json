@@ -359,6 +359,13 @@
       "w": 1500,
       "h": 900,
       "title": "50 \u00b7 Carousel names, boss showcase"
+    },
+    "EncounterPlans.dc.html": {
+      "x": 0,
+      "y": 28100,
+      "w": 1900,
+      "h": 1000,
+      "title": "52 \u00b7 Encounters: Plan and Battle"
     }
   },
   "order": [
@@ -411,7 +418,8 @@
     "LootDrag.dc.html",
     "PickupMoment.dc.html",
     "NpcKinds.dc.html",
-    "BossShowcase.dc.html"
+    "BossShowcase.dc.html",
+    "EncounterPlans.dc.html"
   ],
   "notes": {
     "title": {

@@ -1,0 +1,6 @@
+{{!-- One plan in the library (board 52 B). Partial "bxf-pl-plan". --}}
+<button type="button" class="bxf-pl__plan" data-pl="open" data-plan="{{id}}" draggable="true">
+  <span class="bxf-pl__faces">{{#each faces}}<img src="{{this}}" alt="" draggable="false">{{/each}}</span>
+  <b>{{name}}</b>{{#if boss}}<span class="bxf-kt is-boss">{{localize "BUXA.Npc.Kind.boss"}}</span>{{/if}}
+  <small>{{count}}</small>
+</button>

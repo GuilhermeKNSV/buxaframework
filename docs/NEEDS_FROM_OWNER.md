@@ -360,3 +360,10 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Combat pane, right-click a boss (showcase on) → "Show only on a look…": pick a look. Then it does not play on the first turn; it plays once, for everyone, when the boss changes to that look. "On its first turn (usual)" goes back.
 - Picture slots (Character images and Looks): Browse opens the Image Library in the folder used last. There, Ctrl + click up to three pictures (numbered) → "Use 3 pictures" fills the slots in screen order. Drag a picture onto another slot to swap them (they fly across).
 - Check in Foundry: Ctrl + click is not caught by anything else; drag-swap works in both windows; the library really reopens in the last folder.
+
+## Encounter plans (board 52 B, 2026-11-14)
+- Combat pane (GM): Plan / Battle switch at the top. Battle is the pane as before.
+- Plan: tabs (+ to add, right-click to rename/delete), search, folders (click to open, right-click: new plan here / rename / delete), plans (click: planner; right-click: Start battle / Edit / Rename / Duplicate / Move to… / Delete; drag a plan onto a folder).
+- Planner window: plan name, formation board (drag tokens; onto another = trade places; 2×2 actors take 4 squares), units (copies − / +, eye = starts hidden, × remove), add by search, "The party", or drop from the Actors list; note; Start battle.
+- Start battle: new battle on the scene you are looking at, named after the plan; tokens of those actors already on the scene are used; the rest follow your pointer as the formation, one click drops them (red = cannot stand there; those wait in Place NPCs). Units not marked hidden show once placed. The plan stays saved.
+- Check: the formation lands where expected on gridded scenes of different grid sizes; large tokens; players never see the Plan switch.

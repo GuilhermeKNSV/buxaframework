@@ -1,5 +1,15 @@
 {{!-- Combat pane (M10-4, board 36). Replaces the sidebar's combat tab; the encounter stays a native Combat. --}}
 <div class="bxf bxf-cp">
+  {{#if planMode}}
+  <header class="bxf-cp__head"><b class="bxf-cp__name">{{localize "BUXA.Plan.Title"}}</b></header>
+  {{#if isGM}}
+  <div class="bxf-cp__mode" role="tablist">
+    <button type="button" role="tab" data-cp="mode" data-mode="plan" aria-selected="{{#if planMode}}true{{else}}false{{/if}}" class="{{#if planMode}}is-on{{/if}}">{{localize "BUXA.Plan.Plan"}}</button>
+    <button type="button" role="tab" data-cp="mode" data-mode="battle" aria-selected="{{#if planMode}}false{{else}}true{{/if}}" class="{{#unless planMode}}is-on{{/unless}}">{{localize "BUXA.Plan.Battle"}}</button>
+  </div>
+  {{/if}}
+  {{> bxf-cp-plans}}
+  {{else}}
   <header class="bxf-cp__head">
     {{#if combat}}
     <b class="bxf-cp__name">{{combat.name}}</b>
@@ -10,6 +20,12 @@
     {{#if combat}}<button type="button" class="bxf-cp__icon is-danger" data-cp="delete" aria-label="{{localize "BUXA.Cp.Delete"}}"><i class="fa-solid fa-trash" inert></i></button>{{/if}}
     {{/if}}
   </header>
+  {{#if isGM}}
+  <div class="bxf-cp__mode" role="tablist">
+    <button type="button" role="tab" data-cp="mode" data-mode="plan" aria-selected="{{#if planMode}}true{{else}}false{{/if}}" class="{{#if planMode}}is-on{{/if}}">{{localize "BUXA.Plan.Plan"}}</button>
+    <button type="button" role="tab" data-cp="mode" data-mode="battle" aria-selected="{{#if planMode}}false{{else}}true{{/if}}" class="{{#unless planMode}}is-on{{/unless}}">{{localize "BUXA.Plan.Battle"}}</button>
+  </div>
+  {{/if}}
 
   {{#if combats.[1]}}
   <nav class="bxf-cp__combats">
@@ -64,5 +80,6 @@
   {{/if}}
   {{else}}
   <p class="bxf-cp__empty">{{empty}}</p>
+  {{/if}}
   {{/if}}
 </div>

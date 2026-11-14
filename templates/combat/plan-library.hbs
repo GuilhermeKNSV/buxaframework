@@ -1,0 +1,22 @@
+{{!-- Plan side of the combat pane (board 52 B). Partial "bxf-cp-plans". --}}
+<div class="bxf-pl">
+  <nav class="bxf-pl__tabs">
+    {{#each plans.tabs}}<button type="button" class="bxf-pl__tab{{#if on}} is-on{{/if}}" data-pl="tab" data-id="{{id}}" aria-pressed="{{on}}">{{name}}</button>{{/each}}
+    <button type="button" class="bxf-pl__tab is-add" data-pl="addTab" aria-label="{{localize "BUXA.Plan.AddTab"}}"><i class="fa-solid fa-plus" inert></i></button>
+  </nav>
+  <input class="bxf-input bxf-pl__search" type="search" data-pl-search value="{{plans.query}}" placeholder="{{localize "BUXA.Plan.Search"}}" aria-label="{{localize "BUXA.Plan.Search"}}">
+  <div class="bxf-pl__list" data-pl-drop="">
+    {{#each plans.folders}}
+    <section class="bxf-pl__folder{{#if open}} is-open{{/if}}" data-pl-drop="{{id}}" style="--c: {{color}}">
+      <button type="button" class="bxf-pl__fhead" data-pl="folder" data-id="{{id}}" aria-expanded="{{open}}"><i class="fa-solid fa-caret-right" inert></i><b>{{name}}</b><small>{{count}}</small></button>
+      {{#if open}}{{#each plans}}{{> bxf-pl-plan}}{{/each}}{{/if}}
+    </section>
+    {{/each}}
+    {{#each plans.loose}}{{> bxf-pl-plan}}{{/each}}
+    {{#if plans.empty}}<p class="bxf-pl__empty">{{plans.empty}}</p>{{/if}}
+  </div>
+  <div class="bxf-pl__foot">
+    <button type="button" class="is-primary" data-pl="newPlan"><i class="fa-solid fa-plus" inert></i>{{localize "BUXA.Plan.New"}}</button>
+    <button type="button" data-pl="newFolder"><i class="fa-solid fa-folder-plus" inert></i>{{localize "BUXA.Plan.NewFolder"}}</button>
+  </div>
+</div>

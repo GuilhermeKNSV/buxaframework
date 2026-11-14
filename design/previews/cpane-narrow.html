@@ -9,6 +9,10 @@
     <button type="button" class="bxf-cp__icon" data-cp="new" aria-label="New encounter"><i class="fa-solid fa-plus" inert></i></button>
     <button type="button" class="bxf-cp__icon is-danger" data-cp="delete" aria-label="Delete encounter"><i class="fa-solid fa-trash" inert></i></button>
   </header>
+  <div class="bxf-cp__mode" role="tablist">
+    <button type="button" role="tab" data-cp="mode" data-mode="plan" aria-selected="false" class="">Plan</button>
+    <button type="button" role="tab" data-cp="mode" data-mode="battle" aria-selected="true" class="is-on">Battle</button>
+  </div>
 
   <nav class="bxf-cp__combats">
     <button type="button" class="bxf-cp__combat is-on" data-cp="view" data-id="C2" aria-pressed="true"><b>Combat 2</b><small>In progress</small></button><button type="button" class="bxf-cp__combat" data-cp="view" data-id="C3" aria-pressed="false"><b>Combat 3</b><small>Preparing</small></button>
@@ -102,6 +106,10 @@
     <button type="button" class="bxf-cp__icon" data-cp="new" aria-label="New encounter"><i class="fa-solid fa-plus" inert></i></button>
     <button type="button" class="bxf-cp__icon is-danger" data-cp="delete" aria-label="Delete encounter"><i class="fa-solid fa-trash" inert></i></button>
   </header>
+  <div class="bxf-cp__mode" role="tablist">
+    <button type="button" role="tab" data-cp="mode" data-mode="plan" aria-selected="false" class="">Plan</button>
+    <button type="button" role="tab" data-cp="mode" data-mode="battle" aria-selected="true" class="is-on">Battle</button>
+  </div>
 
 
   <div class="bxf-cp__ctl">
@@ -175,5 +183,55 @@
     
   </ol>
 
+</div>
+</section><section id="l" class="tab sidebar-tab combat-sidebar active bxf-cpane" style="width:250px;height:640px;display:flex;flex-direction:column;background:var(--color-cool-5, #0b0f1a)"><div class="bxf bxf-cp">
+  <header class="bxf-cp__head"><b class="bxf-cp__name">Encounters</b></header>
+  <div class="bxf-cp__mode" role="tablist">
+    <button type="button" role="tab" data-cp="mode" data-mode="plan" aria-selected="true" class="is-on">Plan</button>
+    <button type="button" role="tab" data-cp="mode" data-mode="battle" aria-selected="false" class="">Battle</button>
+  </div>
+  <div class="bxf-pl">
+    <nav class="bxf-pl__tabs">
+      <button type="button" class="bxf-pl__tab is-on" data-pl="tab" data-id="main" aria-pressed="true">Main</button><button type="button" class="bxf-pl__tab" data-pl="tab" data-id="t1" aria-pressed="false">Act 1</button><button type="button" class="bxf-pl__tab" data-pl="tab" data-id="t2" aria-pressed="false">Act 2</button>
+      <button type="button" class="bxf-pl__tab is-add" data-pl="addTab" aria-label="New tab"><i class="fa-solid fa-plus" inert></i></button>
+    </nav>
+    <input class="bxf-input bxf-pl__search" type="search" data-pl-search value="" placeholder="Search plans…" aria-label="Search plans…">
+    <div class="bxf-pl__list" data-pl-drop="">
+      <section class="bxf-pl__folder is-open" data-pl-drop="f1" style="--c: #d23c3c">
+        <button type="button" class="bxf-pl__fhead" data-pl="folder" data-id="f1" aria-expanded="true"><i class="fa-solid fa-caret-right" inert></i><b>Boss fights</b><small>2</small></button>
+        <button type="button" class="bxf-pl__plan" data-pl="open" data-plan="p1" draggable="true">
+    <span class="bxf-pl__faces"><img src="file:///D:/Foundrydata/Data/systems/dnd5e/tokens/giant/Ettin.webp" alt="" draggable="false"><img src="file:///D:/Foundrydata/Data/systems/dnd5e/tokens/humanoid/Goblin.webp" alt="" draggable="false"></span>
+    <b>Ogre&#x27;s lair</b><span class="bxf-kt is-boss">Boss</span>
+    <small>4 units</small>
+  </button>
+  <button type="button" class="bxf-pl__plan" data-pl="open" data-plan="p2" draggable="true">
+    <span class="bxf-pl__faces"><img src="file:///D:/Foundrydata/Data/systems/dnd5e/tokens/beast/DireWolf.webp" alt="" draggable="false"></span>
+    <b>The Ashen King and his very long title</b>
+    <small>1 unit</small>
+  </button>
+  
+      </section>
+      <section class="bxf-pl__folder" data-pl-drop="f2" style="--c: #55c86a">
+        <button type="button" class="bxf-pl__fhead" data-pl="folder" data-id="f2" aria-expanded="false"><i class="fa-solid fa-caret-right" inert></i><b>Road ambushes of the long ashen valley</b><small>0</small></button>
+        
+      </section>
+      <button type="button" class="bxf-pl__plan" data-pl="open" data-plan="p3" draggable="true">
+    <span class="bxf-pl__faces"></span>
+    <b>Toll guards</b>
+    <small>no units yet</small>
+  </button>
+  <button type="button" class="bxf-pl__plan" data-pl="open" data-plan="p4" draggable="true">
+    <span class="bxf-pl__faces"><img src="file:///D:/Foundrydata/Data/systems/dnd5e/tokens/beast/DireWolf.webp" alt="" draggable="false"></span>
+    <b>Wolf pack</b>
+    <small>4 units</small>
+  </button>
+  
+      
+    </div>
+    <div class="bxf-pl__foot">
+      <button type="button" class="is-primary" data-pl="newPlan"><i class="fa-solid fa-plus" inert></i>New plan</button>
+      <button type="button" data-pl="newFolder"><i class="fa-solid fa-folder-plus" inert></i>New folder</button>
+    </div>
+  </div>
 </div>
 </section><div class="bxf bxf-place-bar" style="position:relative;left:0;bottom:0;translate:none;width:max-content"><span>Place NPCs · <b>Goblin 1 of 2</b></span><small>click to place · Escape stops</small><button type="button">Cancel</button></div></body></html>

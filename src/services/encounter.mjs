@@ -17,8 +17,9 @@ export const isPlayerActor = (actor) => actor?.type === "character" || actor?.ha
 export function createEncounter({ docs, defeatedStatus, logger }) {
   const tag = (combat) => ({ buxaframework: { spawnedBy: combat.id } });
 
-  function create(scene, names, word) {
-    return docs.createCombat({ scene: scene?.id ?? null, active: true, name: encounterName(names, word) });
+  /** A new encounter on the scene; `name` (a plan's) is used as is, else "Combat N". */
+  function create(scene, names, word, name = null) {
+    return docs.createCombat({ scene: scene?.id ?? null, active: true, name: name || encounterName(names, word) });
   }
 
   /** Tokens this encounter placed (by tag). */

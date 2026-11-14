@@ -1,0 +1,52 @@
+{{!-- Planner window (board 52 B): formation board, units, adding actors. --}}
+<div class="bxf-pw">
+  {{#if missing}}<p class="bxf-pw__empty">{{localize "BUXA.Plan.Missing"}}</p>{{else}}
+  <div class="bxf-pw__top">
+    <label class="bxf-pw__field"><span class="bxf-pw__lbl">{{localize "BUXA.Plan.Name"}}</span><input type="text" value="{{name}}" maxlength="60" data-pw-name></label>
+    <span class="bxf-pw__total">{{total}}</span>
+  </div>
+  <div class="bxf-pw__body">
+    <section class="bxf-pw__formation">
+      <span class="bxf-pw__lbl">{{localize "BUXA.Plan.Formation"}}</span>
+      <div class="bxf-pw__board" data-pw-board style="--w: {{board.w}}; --h: {{board.h}}">
+        {{#each tokens}}
+        <span class="bxf-pw__tok{{#if hidden}} is-hidden{{/if}}{{#if boss}} is-boss{{/if}}{{#if party}} is-party{{/if}}{{#if gone}} is-gone{{/if}}" data-pw-tok data-unit="{{unit}}" data-index="{{index}}" style="--x: {{x}}; --y: {{y}}; --tw: {{w}}; --th: {{h}}" aria-label="{{name}}">
+          <img src="{{img}}" alt="" draggable="false">{{#if more}}<em>{{more}}</em>{{/if}}
+        </span>
+        {{/each}}
+      </div>
+      <small class="bxf-pw__hint">{{localize "BUXA.Plan.FormationHint"}}</small>
+    </section>
+    <section class="bxf-pw__side">
+      <span class="bxf-pw__lbl">{{localize "BUXA.Plan.UnitsLabel"}}</span>
+      <ol class="bxf-pw__units" data-pw-drop>
+        {{#each units}}
+        <li class="bxf-pw__unit{{#if gone}} is-gone{{/if}}" data-unit="{{id}}">
+          <img src="{{img}}" alt="" draggable="false">
+          <span class="bxf-pw__uname"><span class="bxf-pw__urow"><b>{{name}}</b>{{#if boss}}<span class="bxf-kt is-boss">{{localize "BUXA.Npc.Kind.boss"}}</span>{{/if}}</span><small>{{sub}}</small></span>
+          {{#unless party}}
+          <button type="button" class="bxf-pw__eye{{#if hidden}} is-on{{/if}}" data-pw="hidden" aria-pressed="{{hidden}}" aria-label="{{localize "BUXA.Plan.StartsHidden"}}"><i class="fa-solid {{#if hidden}}fa-eye-slash{{else}}fa-eye{{/if}}" inert></i></button>
+          <span class="bxf-pw__step"><button type="button" data-pw="less" {{#unless canLess}}disabled{{/unless}} aria-label="−">−</button><b>{{copies}}</b><button type="button" data-pw="more" {{#unless canMore}}disabled{{/unless}} aria-label="+">+</button></span>
+          {{/unless}}
+          <button type="button" class="bxf-pw__x" data-pw="remove" aria-label="{{localize "BUXA.Plan.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button>
+        </li>
+        {{/each}}
+        {{#unless units.length}}<li class="bxf-pw__none">{{localize "BUXA.Plan.DropHint"}}</li>{{/unless}}
+      </ol>
+      <div class="bxf-pw__add">
+        <input class="bxf-input" type="search" value="{{query}}" placeholder="{{localize "BUXA.Plan.AddSearch"}}" aria-label="{{localize "BUXA.Plan.AddSearch"}}" data-pw-search>
+        {{#unless hasParty}}<button type="button" class="bxf-pw__pick is-party" data-pw="party"><i class="fa-solid fa-users" inert></i><span>{{localize "BUXA.Plan.Party"}}</span><em>{{localize "BUXA.Cp.AddOne"}}</em></button>{{/unless}}
+        {{#each actors}}<button type="button" class="bxf-pw__pick" data-pw="add" data-actor="{{id}}"><img src="{{img}}" alt="" draggable="false"><span>{{name}}</span>{{#if boss}}<span class="bxf-kt is-boss">{{localize "BUXA.Npc.Kind.boss"}}</span>{{/if}}<em>{{localize "BUXA.Cp.AddOne"}}</em></button>{{/each}}
+        {{#if more}}<small class="bxf-pw__hint">{{more}}</small>{{/if}}
+      </div>
+    </section>
+  </div>
+  <label class="bxf-pw__field"><span class="bxf-pw__lbl">{{localize "BUXA.Plan.Note"}}</span><textarea rows="2" maxlength="2000" data-pw-note placeholder="{{localize "BUXA.Plan.NoteHint"}}">{{note}}</textarea></label>
+  {{/if}}
+  <footer class="bxf-pw__ft">
+    {{#unless missing}}<button type="button" class="bxf-btn bxf-btn--quiet" data-pw="dup"><i class="fa-solid fa-clone" inert></i> {{localize "BUXA.Plan.Duplicate"}}</button>{{/unless}}
+    <span class="bxf-pw__gap"></span>
+    <button type="button" class="bxf-btn" data-pw="close">{{localize "BUXA.Common.Close"}}</button>
+    {{#unless missing}}<button type="button" class="bxf-btn bxf-btn--primary" data-pw="start" {{#unless canStart}}disabled{{/unless}}><i class="fa-solid fa-play" inert></i> {{localize "BUXA.Plan.Start"}}</button>{{/unless}}
+  </footer>
+</div>
