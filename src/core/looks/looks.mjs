@@ -57,7 +57,7 @@ export function readLooks(flag) {
 /**
  * One change to the looks. a: { type: "add", id, name, token, art } | { type: "duplicate", from, id }
  *   | { type: "remove", id } | { type: "set", id, field: "name" | "token" | "art" | "anim" | "show" | "subtitle" | "charName", value }
- *   | { type: "fit", id, value: { x, y, scale, rot } } | { type: "wear", id }
+ *   | { type: "fit", id, value: { x, y, scale, rot } } | { type: "pictures", id, value: { token?, art?, show? } } | { type: "wear", id }
  * → { ok, looks } | { ok: false, reason }
  */
 export function applyLook(flag, a) {
@@ -89,6 +89,14 @@ export function applyLook(flag, a) {
       const next = readCard({ ...c, [a.field]: a.value });
       if (a.field === "anim" && next.anim !== a.value) return { ok: false, reason: "bad-anim" };
       Object.assign(c, next);
+      return { ok: true, looks: { ...l, cards } };
+    }
+    case "pictures": {
+      // Several pictures at once (several picked together, or two swapped by dragging): one write.
+      const c = find(a.id);
+      if (!c || !isPlainObject(a.value)) return { ok: false, reason: "missing" };
+      const pick = Object.fromEntries(["token", "art", "show"].filter((k) => typeof a.value[k] === "string").map((k) => [k, a.value[k]]));
+      Object.assign(c, readCard({ ...c, ...pick }));
       return { ok: true, looks: { ...l, cards } };
     }
     case "fit": {

@@ -28,17 +28,17 @@
         <div class="bxf-lk__field">
           <span class="bxf-lk__lbl">{{localize "BUXA.Lk.Pictures"}}</span>
           <div class="bxf-lk__pics">
-            <button type="button" class="bxf-lk__pic" data-action="bxfLookImage" data-field="token">
+            <button type="button" class="bxf-lk__pic" data-action="bxfLookImage" data-field="token" data-slot="token">
               <span class="bxf-lk__im is-round">{{#if card.token}}<img src="{{card.token}}" alt="">{{else}}<i class="fa-solid fa-image" inert></i>{{/if}}</span>
               <span class="bxf-lk__pn">{{localize "BUXA.Lk.Token"}}</span>
               <small>{{localize "BUXA.Lk.TokenHint"}}</small>
             </button>
-            <button type="button" class="bxf-lk__pic" data-action="bxfLookImage" data-field="art">
+            <button type="button" class="bxf-lk__pic" data-action="bxfLookImage" data-field="art" data-slot="art">
               <span class="bxf-lk__im is-tall">{{#if card.art}}<img src="{{card.art}}" alt="">{{else}}<i class="fa-solid fa-image" inert></i>{{/if}}</span>
               <span class="bxf-lk__pn">{{localize "BUXA.Lk.Art"}}</span>
               <small>{{localize "BUXA.Lk.ArtHint"}}</small>
             </button>
-            <button type="button" class="bxf-lk__pic" data-action="bxfLookImage" data-field="show">
+            <button type="button" class="bxf-lk__pic" data-action="bxfLookImage" data-field="show" data-slot="show">
               <span class="bxf-lk__im is-tall is-cut">{{#if card.show}}<img src="{{card.show}}" alt="">{{else}}<i class="fa-solid fa-image" inert></i>{{/if}}</span>
               <span class="bxf-lk__pn">{{localize "BUXA.Lk.Show"}}</span>
               <small>{{localize "BUXA.Lk.ShowHint"}}</small>

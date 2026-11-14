@@ -121,8 +121,10 @@ export function isFolderFavorite(prefs, source, path) {
 }
 
 /** Where the library opens: your "always open here" folder, else the current picture's folder, else the last folder, else home. */
-export function openingFolder(prefs, current, home) {
+export function openingFolder(prefs, current, home, { last = false } = {}) {
   if (prefs.start) return prefs.start;
+  // Character pictures (owner 2026-11-14): always the folder used last, not the folder of the picture already set.
+  if (last && prefs.last) return prefs.last;
   if (current) return { source: guessSource(current), path: folderOf(current) };
   return prefs.last ?? home;
 }

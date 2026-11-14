@@ -1,6 +1,7 @@
 import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
+import { fillSlots, swapSlots, wirePictureSlots } from "../base/picture-slots.mjs";
 import { ANIMS, LOOK_LIMITS } from "../../core/looks/looks.mjs";
 
 /**
@@ -64,6 +65,13 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, open
 
     _onRender(context, options) {
       super._onRender?.(context, options);
+      // Drag a picture onto another slot to swap them (owner 2026-11-14).
+      this.slotStop?.();
+      this.slotStop = wirePictureSlots({
+        root: this.element, slot: ".bxf-lk__pics [data-slot]", reduced: () => env.document.documentElement.classList.contains("bxf-reduced-motion"),
+        picture: (el) => el.querySelector(".bxf-lk__im img"), frame: (el) => el.querySelector(".bxf-lk__im"),
+        onSwap: (a, b) => this.#pictures(swapSlots(this.#current(), a, b))
+      });
       for (const [sel, field] of [["[data-bxf-look-name]", "name"], ["[data-bxf-look-charname]", "charName"]]) {
         const input = this.element.querySelector(sel);
         input?.addEventListener("change", () => this.#set(field, input.value));
@@ -83,6 +91,8 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, open
       return r;
     }
     #set(field, value) { return this.selected ? this.#run({ type: "set", id: this.selected, field, value }) : null; }
+    #current() { const c = looks.read(this.actor).cards.find((x) => x.id === this.selected); return c ? { token: c.token, art: c.art, show: c.show } : {}; }
+    #pictures(value) { return this.selected ? this.#run({ type: "pictures", id: this.selected, value }) : null; }
 
     /** Plays the chosen animation on the preview token (CSS keyframes bxf-lk-<anim>, motion.css respects reduced motion). */
     #preview() {
@@ -109,8 +119,10 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, open
       const field = el.dataset.field;
       const card = looks.read(this.actor).cards.find((c) => c.id === this.selected);
       if (!card) return;
-      const path = await pickImage({ current: card[field] ?? "", allowNone: true });
-      if (path !== null) await this.#set(field, path);
+      // The folder used last; Ctrl + click picks all three at once, in the order token, full body, showcase.
+      const path = await pickImage({ current: card[field] ?? "", allowNone: true, last: true, multi: 3 });
+      if (Array.isArray(path)) await (path.length === 1 ? this.#set(field, path[0]) : this.#pictures(fillSlots(["token", "art", "show"], path)));
+      else if (path !== null) await this.#set(field, path);
     }
 
     static async #anim(_e, el) {

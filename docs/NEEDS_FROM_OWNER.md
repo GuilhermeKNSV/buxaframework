@@ -355,3 +355,8 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 ## Looks rename + showcase again (2026-11-14)
 - Looks: "Character name while worn" (empty keeps the name). Wearing it renames the sheet, the prototype token and the linked tokens on the scene.
 - Combat pane, right-click a boss with the showcase on: "Show again on a new look". Changing the boss to another look during the combat plays the showcase again at once for everyone (with the new look's picture and name).
+
+## Showcase on a chosen look + faster pictures (2026-11-14)
+- Combat pane, right-click a boss (showcase on) → "Show only on a look…": pick a look. Then it does not play on the first turn; it plays once, for everyone, when the boss changes to that look. "On its first turn (usual)" goes back.
+- Picture slots (Character images and Looks): Browse opens the Image Library in the folder used last. There, Ctrl + click up to three pictures (numbered) → "Use 3 pictures" fills the slots in screen order. Drag a picture onto another slot to swap them (they fly across).
+- Check in Foundry: Ctrl + click is not caught by anything else; drag-swap works in both windows; the library really reopens in the last folder.

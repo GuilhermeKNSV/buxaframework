@@ -9,6 +9,7 @@ import { makeSortable } from "../base/sortable.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { tierStyle } from "../../core/progression/config.mjs";
 import { linkedOwnership } from "../../core/ownership.mjs";
+import { wirePortraitPicker } from "./portrait-picker.mjs";
 
 const T = `${TEMPLATE_ROOT}/actor`;
 
@@ -407,31 +408,11 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       const picked = await DialogV2.wait({
         window: { title: L("BUXA.Sheet.Pick.Title") }, classes: ["bxf", "bxf-dialog"],
         content: await render("portrait-picker", { slots, browseLabel: L("BUXA.Sheet.Pick.Browse") }), position: { width: show ? 760 : 520 },
-        render: (_e, dialog) => {
-          const root = dialog.element;
-          root.addEventListener("click", (ev) => {
-            if (ev.target.closest?.("[data-bxf-showcase]")) {
-              // Keep a showcase picture chosen here, then place it.
-              const v = root.querySelector('[data-bxf-path="show"]')?.value.trim() ?? "";
-              Promise.resolve(v !== (show?.img ?? "") ? showcase.set(actor, { img: v }) : null).then(() => showcase.config(actor));
-              return;
-            }
-            const key = ev.target.closest?.("[data-bxf-browse]")?.dataset.bxfBrowse;
-            if (!key) return;
-            const input = root.querySelector(`[data-bxf-path="${key}"]`);
-            pickImage({ current: input.value, allowNone: key === "show" }).then((path) => {
-              if (path === null || (!path && key !== "show")) return;
-              input.value = path;
-              const img = root.querySelector(`[data-bxf-preview="${key}"]`);
-              img.src = path;
-              img.hidden = !path;
-            });
-          });
-          root.addEventListener("input", (ev) => {
-            const key = ev.target.dataset?.bxfPath;
-            if (key) root.querySelector(`[data-bxf-preview="${key}"]`).src = ev.target.value;
-          });
-        },
+        render: (_e, dialog) => wirePortraitPicker(dialog.element, {
+          pickImage, reduced: () => env.document.documentElement.classList.contains("bxf-reduced-motion"),
+          // Keep a showcase picture chosen here, then place it.
+          onConfig: (v) => Promise.resolve(v !== (show?.img ?? "") ? showcase.set(actor, { img: v }) : null).then(() => showcase.config(actor))
+        }),
         buttons: [
           { action: "save", label: L("BUXA.Sheet.Pick.Save"), default: true, callback: (_e, button) => ({ body: button.form.elements.body.value.trim(), token: button.form.elements.token.value.trim(), show: button.form.elements.show?.value.trim() }) },
           { action: "cancel", label: L("BUXA.Common.Cancel") }

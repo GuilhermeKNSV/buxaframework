@@ -50,17 +50,17 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
     #searchTimer = null;
     #scanToken = null;
 
-    constructor({ current = "", type = "image", allowNone = false, title, resolve, ...rest } = {}) {
+    constructor({ current = "", type = "image", allowNone = false, title, resolve, last = false, multi = 0, ...rest } = {}) {
       const prefs = deepClone(registry.get("imageLibraryPrefs"));
       super({ ...rest, ...(prefs.size ? { position: { width: prefs.size.w, height: prefs.size.h } } : {}) });
       this.#resolve = resolve ?? (() => {});
       const home = registry.get("imageLibrary").home;
       const cur = typeof current === "string" && !/^[a-z]+:/i.test(current) ? current.trim() : "";
-      const start = openingFolder(prefs, cur, home);
+      const start = openingFolder(prefs, cur, home, { last });
       this.s = {
         source: start.source, path: start.path, query: "", collection: "all", selected: type === "folder" ? null : (isImagePath(cur) ? cur : null),
         shown: LIMITS.shown, scan: null, prefs, used: type === "folder" ? new Map() : io.inUse(), home, expanded: new Set(),
-        folderMode: type === "folder", allowNone, isGM: env.game.user?.isGM === true, title: title ?? L("BUXA.Lib.Title"), error: null
+        folderMode: type === "folder", allowNone, multi: type === "folder" ? 0 : Math.max(0, Math.min(6, multi | 0)), picked: [], isGM: env.game.user?.isGM === true, title: title ?? L("BUXA.Lib.Title"), error: null
       };
       this.#expandTo(this.s.path);
     }
@@ -71,7 +71,7 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
     async _prepareContext(options) {
       const context = await super._prepareContext(options);
       const s = this.s;
-      return { ...context, ...buildLibraryView({ ...s, listings: io.cached(s.source), canUpload: !s.folderMode && io.canUpload(s.source, s.path) }, { localize: L, format: F }) };
+      return { ...context, ...buildLibraryView({ ...s, listings: io.cached(s.source), canUpload: !s.folderMode && io.canUpload(s.source, s.path) }, { localize: L, format: F }), multi: s.multi > 1 };
     }
 
     async _onFirstRender(context, options) {
@@ -79,6 +79,13 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
       const sc = this.bxfScope;
       const root = this.element;
       sc.listen(root, "click", (e) => this.#onClick(e));
+      // Ctrl (⌘) + click picks several pictures at once (owner 2026-11-14), when the caller allows it.
+      sc.listen(root, "click", (e) => {
+        const t = (e.ctrlKey || e.metaKey) && this.s.multi ? e.target.closest?.("[data-lib-tile]") : null;
+        if (!t) return;
+        e.stopImmediatePropagation();
+        this.#togglePicked(t.dataset.libTile);
+      }, { capture: true });
       sc.listen(root, "dblclick", (e) => { const t = e.target.closest?.("[data-lib-tile]"); if (t) this.#finish(t.dataset.libTile); });
       sc.listen(root, "pointerover", (e) => { const t = e.target.closest?.("[data-lib-tile]"); if (t) this.#peek(t.dataset.libTile); });
       sc.listen(root, "pointerout", (e) => {
@@ -107,6 +114,7 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
 
     async _onRender(context, options) {
       await super._onRender(context, options);
+      this.#markPicked();
       // The picture's real size, once it has loaded.
       const img = this.element.querySelector("[data-lib-pimg]");
       if (img) {
@@ -270,9 +278,30 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
     #finish(path) {
       if (this.#settled) return;
       this.#settled = true;
-      if (path) this.s.prefs = pushRecent(this.s.prefs, path);
+      for (const p of (Array.isArray(path) ? path : [path]).filter(Boolean).reverse()) this.s.prefs = pushRecent(this.s.prefs, p);
       this.#resolve(path);
       this.close();
+    }
+
+    /** Ctrl + click: add or remove a picture from the several being picked (numbered in the order clicked). */
+    #togglePicked(path) {
+      const s = this.s;
+      if (s.picked.includes(path)) s.picked = s.picked.filter((p) => p !== path);
+      else if (s.picked.length < s.multi) s.picked = [...s.picked, path];
+      else return notices.info(F("BUXA.Lib.MultiFull", { n: s.multi }));
+      this.#markPicked();
+    }
+
+    #markPicked() {
+      const s = this.s;
+      if (!s.multi || !this.element) return;
+      for (const t of this.element.querySelectorAll("[data-lib-tile]")) {
+        const i = s.picked.indexOf(t.dataset.libTile);
+        t.classList.toggle("is-picked", i >= 0);
+        if (i >= 0) t.dataset.n = String(i + 1); else delete t.dataset.n;
+      }
+      const b = this.element.querySelector('[data-lib="pick"]');
+      if (b && s.picked.length) { b.disabled = false; b.textContent = F("BUXA.Lib.UseMany", { n: s.picked.length }); }
     }
 
     // ---------- events
@@ -299,7 +328,7 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
         case "upload": this.element.querySelector("[data-lib-file]")?.click(); break;
         case "none": this.#finish(""); break;
         case "cancel": this.close(); break;
-        case "pick": this.#finish(s.folderMode ? s.path : s.selected); break;
+        case "pick": this.#finish(s.folderMode ? s.path : s.picked.length ? [...s.picked] : s.selected); break;
       }
     }
 
@@ -307,7 +336,7 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
       const inInput = e.target.matches?.("input, textarea");
       if (e.key === "Enter" && !inInput && (this.s.selected || this.s.folderMode)) {
         e.preventDefault();
-        return this.#finish(this.s.folderMode ? this.s.path : this.s.selected);
+        return this.#finish(this.s.folderMode ? this.s.path : this.s.picked.length ? [...this.s.picked] : this.s.selected);
       }
       if (inInput) {
         if (e.key === "ArrowDown") { e.preventDefault(); this.element.querySelector(".bxf-lib__grid")?.focus(); }

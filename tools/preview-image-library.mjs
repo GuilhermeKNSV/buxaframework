@@ -44,7 +44,7 @@ const browser = await chromium.launch();
 let failures = 0;
 for (const [label, width, height] of [["", 1060, 700], ["-narrow", 760, 640]]) {
   for (const [name, s] of Object.entries(states)) {
-    const ctx = buildLibraryView(s, { localize, format });
+    const ctx = { ...buildLibraryView(s, { localize, format }), multi: name === "pick" };
     const body = parts.map((t) => t(ctx)).join("\n");
     const html = `<!doctype html><html><head><meta charset="utf-8"><base href="${pathToFileURL(PUBLIC).href}">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
 <body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-image-library", title: ctx.title, body, width, height })}</body></html>`;
@@ -55,6 +55,12 @@ for (const [label, width, height] of [["", 1060, 700], ["-narrow", 760, 640]]) {
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${root}design/previews/image-library-${name}${label}.png` });
     if (name === "pick") {
+      // Ctrl + click: three pictures picked, numbered (owner 2026-11-14).
+      await page.evaluate((label) => {
+        [...document.querySelectorAll("[data-lib-tile]")].slice(0, 3).forEach((t, i) => { t.classList.add("is-picked"); t.dataset.n = String(i + 1); });
+        const b = document.querySelector('[data-lib="pick"]'); if (b) { b.disabled = false; b.textContent = label; }
+      }, format("BUXA.Lib.UseMany", { n: 3 }));
+      await page.screenshot({ path: `${root}design/previews/image-library-multi${label}.png` });
       // Right-click menu on a folder (same markup as the inventory menu, positioned like openPopover).
       const menu = Handlebars.compile(readFileSync(`${root}templates/actor/inv-menu.hbs`, "utf8"))({ entries: [
         { key: "start", label: localize("BUXA.Lib.Menu.Start"), detail: localize("BUXA.Lib.Menu.StartDetail") },

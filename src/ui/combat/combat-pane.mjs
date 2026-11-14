@@ -139,12 +139,22 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
     async #bossMenu(c, anchor) {
       const st = showcase.state(c);
       const k = await openItemMenu({ doc: env.document, anchor, title: c.name, subtitle: L("BUXA.Npc.Kind.boss"), color: "var(--bxf-boss)", entries: [
-        { key: "toggle", label: L(st.on ? "BUXA.Sc.Off" : "BUXA.Sc.On"), detail: L(st.on ? (st.shown ? "BUXA.Sc.WasShown" : "BUXA.Sc.WillShow") : "BUXA.Sc.OnHint") },
+        { key: "toggle", label: L(st.on ? "BUXA.Sc.Off" : "BUXA.Sc.On"), detail: L(st.on ? (st.only ? "BUXA.Sc.WillShowLook" : st.shown ? "BUXA.Sc.WasShown" : "BUXA.Sc.WillShow") : "BUXA.Sc.OnHint") },
         st.on ? { key: "again", label: L(st.again ? "BUXA.Sc.AgainOff" : "BUXA.Sc.AgainOn"), detail: L("BUXA.Sc.AgainHint") } : null,
+        st.on ? { key: "only", label: L("BUXA.Sc.Only"), detail: st.only ? F("BUXA.Sc.OnlyIs", { look: showcase.looksOf(c).find((x) => x.id === st.only)?.name ?? "?" }) : L("BUXA.Sc.OnlyNone") } : null,
         { key: "play", label: L("BUXA.Sc.PlayNow"), detail: L("BUXA.Sc.PlayNowHint") }
       ] });
       if (k === "toggle") await showcase.toggle(c);
       if (k === "again") await showcase.toggleAgain(c);
+      if (k === "only") {
+        // Which look triggers it; "First turn" goes back to the usual.
+        const list = showcase.looksOf(c);
+        const pick = await openItemMenu({ doc: env.document, anchor, title: L("BUXA.Sc.Only"), subtitle: c.name, color: "var(--bxf-boss)", entries: [
+          { key: "-first", label: L("BUXA.Sc.OnlyFirst"), detail: st.only ? "" : L("BUXA.Sc.Chosen") },
+          ...(list.length ? list.map((x) => ({ key: x.id, label: x.name, detail: x.id === st.only ? L("BUXA.Sc.Chosen") : "" })) : [{ key: "-none", label: L("BUXA.Sc.NoLooks"), disabled: true }])
+        ] });
+        if (pick && pick !== "-none") await showcase.setOnly(c, pick === "-first" ? null : pick);
+      }
       if (k === "play") await showcase.preview(c);
     }
 

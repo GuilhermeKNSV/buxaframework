@@ -97,6 +97,11 @@
     .bxf .bxf-orb__liquid::before { animation: none; }
   }
 
+  /* Picture slots (owner 2026-11-14): drag a picture onto another slot to swap. */
+  .bxf [data-slot] { touch-action: none; }
+  .bxf [data-slot].is-lifted { opacity: 0.45; }
+  .bxf [data-slot].is-drop { outline: 2px solid var(--bxf-accent); outline-offset: 2px; }
+  .bxf-slot-ghost { box-shadow: 0 14px 28px rgba(0, 0, 0, 0.6); object-fit: cover; opacity: 0.95; }
   /* NPC kind tag (board 49 A, owner 2026-11-14): Boss solid red, Mob outlined. Plain NPCs have none. */
   .bxf .bxf-kt { flex: none; display: inline-block; padding: 0 6px; border-radius: 0; font: 700 9.5px/15px var(--bxf-font-display); font-style: normal; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; }
   .bxf .bxf-kt.is-boss { background: var(--bxf-boss); color: white; }

@@ -1434,7 +1434,10 @@
         "HomeDetail": "⌂ goes here for every player.",
         "Fav": "Add to favorite folders",
         "Unfav": "Remove from favorite folders"
-      }
+      },
+      "UseMany": "Use {n} pictures",
+      "MultiFull": "Up to {n} pictures at once.",
+      "MultiHint": "Ctrl + click: pick several"
     },
     "Equip": {
       "DriftNotice": "{count} item(s) on {actors} character(s) are marked equipped by dnd5e but sit in no Buxa slot. Equip them through Buxa (double-click) to wear them.",
@@ -2107,7 +2110,14 @@
       "PlayNowHint": "only on your screen, to check how it looks",
       "AgainOn": "Show again on a new look: turn on",
       "AgainOff": "Show again on a new look: turn off",
-      "AgainHint": "plays again for everyone when it changes to another look"
+      "AgainHint": "plays again for everyone when it changes to another look",
+      "Only": "Show only on a look…",
+      "OnlyIs": "only when it changes to {look}",
+      "OnlyNone": "now: on its first turn",
+      "OnlyFirst": "On its first turn (usual)",
+      "Chosen": "chosen",
+      "NoLooks": "This boss has no looks yet",
+      "WillShowLook": "on · plays when it changes to the chosen look"
     },
     "Npc": {
       "Settings": "NPC settings",

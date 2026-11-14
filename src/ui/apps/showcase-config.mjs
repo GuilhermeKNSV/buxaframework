@@ -148,7 +148,7 @@ export function createShowcaseConfigClass({ api }, BuxaAppMixin, { env, looks })
     static async #image() {
       const c = this.card();
       if (!c) return;
-      const path = await pickImage({ current: c.show ?? "", allowNone: true });
+      const path = await pickImage({ current: c.show ?? "", allowNone: true, last: true });
       if (path !== null) await this.#set("show", path);
     }
     static async #reset() { this.fit = { ...DEFAULT_FIT }; await this.#save(); this.render(); }

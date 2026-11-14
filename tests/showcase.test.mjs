@@ -4,8 +4,8 @@ import { readFit, applyLook, showcaseOf, readLooks, withActorShowcase, readActor
 
 describe("boss showcase (owner 2026-11-14)", () => {
   it("combatant flag: off by default; on plays once", () => {
-    expect(readShowcase(undefined)).toEqual({ on: false, shown: false, again: false, look: null });
-    expect(readShowcase({ schemaVersion: 9, on: true })).toEqual({ on: false, shown: false, again: false, look: null });
+    expect(readShowcase(undefined)).toEqual({ on: false, shown: false, again: false, look: null, only: null });
+    expect(readShowcase({ schemaVersion: 9, on: true })).toEqual({ on: false, shown: false, again: false, look: null, only: null });
     const on = withShowcase(undefined, { on: true });
     expect(shouldPlay(on, false)).toBe(true);
     expect(shouldPlay(on, true)).toBe(false);
@@ -23,6 +23,15 @@ describe("boss showcase (owner 2026-11-14)", () => {
     expect(shouldPlayAgain(again, null, false)).toBe(false);
     expect(shouldPlayAgain(withShowcase(again, { look: "b" }), "b", false)).toBe(false);
     expect(shouldPlayAgain(withShowcase(again, { on: false }), "b", false)).toBe(false);
+  });
+
+  it("only on a chosen look: never on the first turn; once, when that look is put on", () => {
+    const only = withShowcase(undefined, { on: true, only: "dragon" });
+    expect(shouldPlay(only, false)).toBe(false);
+    expect(shouldPlayAgain(only, "human", false)).toBe(false);
+    expect(shouldPlayAgain(only, "dragon", false)).toBe(true);
+    expect(shouldPlayAgain(withShowcase(only, { look: "dragon", shown: true }), "dragon", false)).toBe(false);
+    expect(shouldPlayAgain(withShowcase(only, { on: false }), "dragon", false)).toBe(false);
   });
 
   it("placement is clamped; anything unreadable is the default", () => {

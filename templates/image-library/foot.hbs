@@ -3,6 +3,7 @@
   {{#unless folderMode}}
   <span class="bxf-lib__sizes"><span>{{localize "BUXA.Lib.TileSize"}}</span><span class="bxf-seg bxf-seg--sm">{{#each tileSizes}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-lib="tile" data-value="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span></span>
   {{/unless}}
+  {{#if multi}}<span class="bxf-lib__multi">{{localize "BUXA.Lib.MultiHint"}}</span>{{/if}}
   <span class="bxf-lib__actions">
     {{#if allowNone}}<button type="button" class="bxf-btn bxf-btn--quiet" data-lib="none">{{localize "BUXA.Lib.None"}}</button>{{/if}}
     <button type="button" class="bxf-btn bxf-btn--quiet" data-lib="cancel">{{localize "BUXA.Common.Cancel"}}</button>

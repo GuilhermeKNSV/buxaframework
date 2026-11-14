@@ -11,7 +11,7 @@ import { playShowcase } from "./boss-showcase.mjs";
  * look", it plays again (at once, for everyone) whenever the boss changes to another look during the combat: actor and
  * token updates reach every client, and the look is marked worn after its pictures change (services/looks).
  * deps: { env, gateway, enabled() (world setting bossShowcase) }
- * → { start(), isBoss(combatant), state(combatant), toggle(combatant), toggleAgain(combatant), preview(combatant) }
+ * → { start(), isBoss, state, looksOf, toggle, toggleAgain, setOnly(combatant, lookId | null), preview } (all take the combatant)
  */
 export function createShowcaseRun({ env, gateway, enabled = () => true }) {
   const L = (k) => env.game.i18n.localize(k);
@@ -70,6 +70,14 @@ export function createShowcaseRun({ env, gateway, enabled = () => true }) {
       if (!env.game.user.isGM) return Promise.resolve({ ok: false, reason: "not-allowed" });
       const again = !readShowcase(flagOf(c)).again;
       return gateway.updateFlag(c, "showcase", (cur) => withShowcase(cur, { again, look: readShowcase(cur).look ?? wornOf(c) }), { context: { action: "showcase-again" } });
+    },
+    /** The boss's looks, for choosing the one that triggers it. → [{ id, name }] */
+    looksOf: (c) => readLooks(c?.actor?._source?.flags?.[MODULE_ID]?.looks).cards.map((x) => ({ id: x.id, name: x.name })),
+    /** GM: play only when the boss changes to this look (null: on its first turn, as usual). */
+    setOnly(c, only) {
+      if (!env.game.user.isGM) return Promise.resolve({ ok: false, reason: "not-allowed" });
+      for (const k of [...played]) if (k.startsWith(`${c.id}:`)) played.delete(k);
+      return gateway.updateFlag(c, "showcase", (cur) => withShowcase(cur, { only, look: wornOf(c), shown: false }), { context: { action: "showcase-only" } });
     },
     /** GM: play it now on this client only (to check how it looks). */
     preview: (c) => show(c)
