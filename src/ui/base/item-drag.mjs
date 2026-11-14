@@ -51,8 +51,12 @@ export function makeItemDrag(root, o) {
    * A grid in another window this drag may land in (M6, board 26: a bag window, the same character's pop-out):
    * the owner decides with o.foreignOk(grid). It then works like a grid of this window (preview, snap, fly-in).
    */
+  // Places inside this window that still count as "outside" (owner 2026-11-14: an NPC's drop table sits on the same
+  // page as its inventory; dropping an item there copies it into the table).
+  const OUT_INSIDE = "[data-bxf-drops]";
+  const inRoot = (el) => Boolean(el && root.contains(el) && !el.closest?.(OUT_INSIDE));
   const foreignGrid = (under) => {
-    if (!under || root.contains(under) || !o.foreignOk) return null;
+    if (!under || inRoot(under) || under.closest?.(OUT_INSIDE) || !o.foreignOk) return null;
     const g = under.closest?.("[data-bxf-grid]");
     return g && o.foreignOk(g) ? g : null;
   };
@@ -174,13 +178,13 @@ export function makeItemDrag(root, o) {
   function evaluate(d) {
     const under = doc.elementFromPoint(d.ptr.x, d.ptr.y);
     const foreign = foreignGrid(under);
-    const grid = foreign || (under && root.contains(under) && under.closest?.("[data-bxf-grid]")) || gridOf();
+    const grid = foreign || (inRoot(under) && under.closest?.("[data-bxf-grid]")) || gridOf();
     d.grid = grid;
     if (!under) return { key: "out" };
     // Equipment slots (M5) come first, in this window or another window of the same character (pop-out inventory).
     const slotEv = o.slotAt?.(d.id, under);
     if (slotEv) return slotEv;
-    if (!root.contains(under) && !foreign) return { key: "out" };
+    if (!inRoot(under) && !foreign) return { key: "out" };
     if (!grid) return { key: "out" };
     const other = foreign ? null : under.closest?.(".bxf-inv__item:not(.is-lifted)");
     // Material recharge (items R73) is checked before stacking: dropping the material on the item it recharges.
@@ -410,7 +414,7 @@ export function makeItemDrag(root, o) {
       finish(d);
       return;
     }
-    if (under && root.contains(under)) return goHome(d, true);
+    if (inRoot(under)) return goHome(d, true);
     clearHover(d);
     const ok = await o.onDropOutside({ id: d.id, clientX: e.clientX, clientY: e.clientY, target: under });
     if (!ok) return goHome(d, false);
@@ -442,7 +446,7 @@ export function makeItemDrag(root, o) {
       hover(drag);
       // Outside the sheet (e.g. over the map): let the owner show things there, like the drop-range ring.
       const under = doc.elementFromPoint(e.clientX, e.clientY);
-      const out = Boolean(under && !root.contains(under) && !foreignGrid(under));
+      const out = Boolean(under && !inRoot(under) && !foreignGrid(under));
       // Off the sheet it is a bare picture, unless it is over an equipment slot (then it fits into the slot).
       loose(drag, out && !drag.snap);
       if (out) { drag.outside = true; o.onOutside?.({ id: drag.id, clientX: e.clientX, clientY: e.clientY, target: under }); }

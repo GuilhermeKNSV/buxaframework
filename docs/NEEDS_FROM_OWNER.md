@@ -393,3 +393,4 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - NPC, Boss and Mob always use the simple grid (one item per square, no shapes or turning), whatever the world's inventory setting; players keep the world setting.
 - Items an NPC already had in the complex grid take the first free squares (nothing is rewritten until you move something).
 - Check: an existing NPC with items, dragging items in its grid, equip / drop from its right-click, the drop table.
+- Drag an item from an NPC's own inventory onto its drop table (same page): the table lights up; letting go adds a copy as a drop entry (the item stays in the inventory, as for any drop-table entry). Check this in Foundry (not covered by the browser previews).

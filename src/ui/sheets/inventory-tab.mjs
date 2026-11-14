@@ -34,6 +34,16 @@ function readItemDrag(e) {
   }
 }
 
+/** An NPC's drop table lights up while an inventory item is over it (owner 2026-11-14). */
+let litDrops = null;
+function dropsHover(target) {
+  const box = target?.closest?.("[data-bxf-drops]") ?? null;
+  if (box === litDrops) return;
+  litDrops?.classList.remove("is-drop-target");
+  box?.classList.add("is-drop-target");
+  litDrops = box;
+}
+
 export function createInventoryTab({ fxStrip = null, inventory, equipment = null, itemUse, transfers, env, outside = {}, ghost = null, gateway = null, itemContextFor = null, plainDefault = () => false }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -229,6 +239,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
         return res.ok;
       },
       onDropOutside: async (drop) => {
+        dropsHover(null);
         // Onto an NPC's drop table (M10-3): copied in, the item itself stays.
         if (drop.target?.closest?.("[data-bxf-drops]") && outside.drops) return outside.drops(sheet, drop);
         // Another window of the same character (pop-out inventory ↔ sheet): an equipment slot equips, the grid moves.
@@ -245,8 +256,8 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
         if (!where || !outside[where]) return false;
         return outside[where](sheet, drop);
       },
-      onOutside: (drag) => { outside.rangeShow?.(sheet, drag); outside.hotbar?.hover?.(drag.target); },
-      onOutsideEnd: () => { outside.rangeHide?.(); outside.hotbar?.hover?.(null); },
+      onOutside: (drag) => { outside.rangeShow?.(sheet, drag); outside.hotbar?.hover?.(drag.target); dropsHover(drag.target); },
+      onOutsideEnd: () => { outside.rangeHide?.(); outside.hotbar?.hover?.(null); dropsHover(null); },
       onOpen: (id) => sheet.actor.items.get(id)?.sheet?.render({ force: true }),
       onMenu: (id, el) => menu(sheet, id, el)
     });
