@@ -1,5 +1,6 @@
 import { makeCarry } from "./loot-carry.mjs";
 import { createDragMark } from "./loot-drag-mark.mjs";
+import { createLootShare } from "./loot-share.mjs";
 
 /**
  * Dragging ground items (owner feedback M4; spec scene-items R20, R40). Left-press an item on the map
@@ -25,6 +26,11 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
   const doc = env.document;
   let press = null;
   let drag = null;
+  // Owner 2026-11-14: everyone sees an item someone is dragging, and only one player holds it at a time.
+  const share = createLootShare({
+    env, channel: "module.buxaframework", spriteOf,
+    onLost: (id, name) => { if (drag?.rec.id === id) { notify("info", F("BUXA.Loot.HeldBy", { name })); goHome(); } }
+  });
 
   const board = () => doc.getElementById("board");
   const onBoard = (el) => Boolean(el) && (el === board() || board()?.contains(el));
@@ -79,6 +85,8 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
     const { rec } = press;
     const s = spriteOf(rec.id);
     if (!s) { press = null; return; }
+    const claim = share.hold(rec);
+    if (!claim.ok) { press = null; notify("info", F("BUXA.Loot.HeldBy", { name: claim.name })); return; }
     const p = toCanvas(press.x, press.y);
     // Bring it above the other ground items while it is held.
     const parent = s.box.parent;
@@ -117,8 +125,10 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
       pose(s, d.lift, d.angle);
       d.carry.hide();
       markOn(d, targetAt(d.ptr.x, d.ptr.y));
+      share.move(d.rec, d.pos.x, d.pos.y, true);
     } else {
       markOn(d, null);
+      share.move(d.rec, d.start.x, d.start.y, false);
       d.carry.update(d.ptr, d.under, d.angle);
       // It is in your hand: the map spot stays empty until it lands or comes back.
       s.box.visible = false;
@@ -172,6 +182,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
     if (!d) return null;
     cancelAnimationFrame(d.raf);
     markOn(d, null);
+    share.release(d.rec);
     onSettle?.(d.rec.id);
     return d;
   }
@@ -296,6 +307,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
   }
 
   function start() {
+    share.start();
     doc.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 || drag || !env.canvas?.ready || !board()?.contains(e.target)) return;
       if (env.document.body.classList.contains("bxf-gm-tool")) return; // a GM drawer tool owns the clicks

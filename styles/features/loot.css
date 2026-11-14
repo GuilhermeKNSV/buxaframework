@@ -33,4 +33,12 @@
   .bxf.bxf-loot-chip b { color: var(--k); font-weight: 700; }
   .bxf.bxf-loot-chip small { color: var(--bxf-ink-muted); font: 500 10.5px var(--bxf-font-sans); }
   .bxf.bxf-loot-chip small[hidden] { display: none; }
+
+  /* Shared drag: the name of whoever is holding a ground item, over it, in their player colour. */
+  .bxf.bxf-loot-held {
+    position: fixed; z-index: 79; translate: -50% -100%; padding: 2px 8px; pointer-events: none; white-space: nowrap;
+    background: color-mix(in srgb, var(--bxf-surface-0) 92%, transparent); box-shadow: inset 3px 0 0 var(--u), 0 0 0 1px color-mix(in srgb, var(--u) 55%, transparent), 0 6px 12px -6px black;
+    color: var(--bxf-text-strong); font: 600 11px var(--bxf-font-sans);
+  }
+  .bxf.bxf-loot-held[hidden] { display: none; }
 }

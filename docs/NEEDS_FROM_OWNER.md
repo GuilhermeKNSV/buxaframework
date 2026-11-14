@@ -1,5 +1,10 @@
 # Needs from owner (living checklist)
 
+## Open — shared drag of ground items: check in Foundry with two players
+- [ ] Player A drags an item: player B sees it lifted and following A, with A's name over it in A's colour.
+- [ ] Player B tries to grab it meanwhile: "Aria Vel is holding that."; nothing moves.
+- [ ] A lets go on the map (slides back) or picks it up: B sees it go home / disappear. If A closes the browser mid-drag, the hold ends after ~3 s.
+
 ## Open — loot drag onto a token (board 47 A): check in Foundry
 - [ ] Drag a ground item over your token: gold corners + "→ name / fits"; drop: it flies in, square flash in its rarity colour, "+1 item".
 - [ ] As a player, over a token too far away: red corners + "Too far · 35 ft · pick-up 10 ft"; drop: it slides back. Over someone else's token: red "Not your character".

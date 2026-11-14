@@ -1108,7 +1108,8 @@
         "FarDetail": "{at} {units} · pick-up {max} {units}",
         "NotYours": "Not your character",
         "LootingOff": "Looting is off"
-      }
+      },
+      "HeldBy": "{name} is holding that."
     },
     "Keys": {
       "Rotate": {
