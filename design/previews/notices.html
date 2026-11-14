@@ -90,16 +90,31 @@ function createNotices() {
   }
 
   /**
-   * Floating text over a token (or at the pointer when the character has no token on this scene).
-   * The text follows the token if the map pans or zooms while it rises.
+   * Board 48 A (owner 2026-11-14): an item card rises over the token (or at the pointer when the character has no
+   * token on this scene): the item's picture, ×count and name, the rarity word, edged in the rarity's colour.
+   * It follows the token if the map pans or zooms while it rises; several stack.
    */
-  function pickup({ actor = null, token = null, name, quantity = 1, rarity = "common" }) {
+  function pickup({ actor = null, token = null, name, quantity = 1, rarity = "common", img = "" }) {
     const text = quantity > 1 ? `+${quantity} ${name}` : `+ ${name}`;
     if (!env) return fallback("info", text);
     const el = doc().createElement("div");
     el.className = "bxf bxf-notice-float";
     el.style.setProperty("--c", `var(--bxf-rarity-${rarity})`);
-    el.textContent = text;
+    el.setAttribute("role", "status");
+    el.setAttribute("aria-label", text);
+    const pic = doc().createElement("span");
+    pic.className = "bxf-notice-float__pic";
+    if (img) { const im = doc().createElement("img"); im.src = img; im.alt = ""; pic.append(im); }
+    const words = doc().createElement("span");
+    words.className = "bxf-notice-float__text";
+    const b = doc().createElement("b");
+    if (quantity > 1) { const q = doc().createElement("em"); q.textContent = `×${quantity}`; b.append(q); }
+    b.append(doc().createTextNode(name));
+    const small = doc().createElement("small");
+    const key = `BUXA.Rarity.${rarity}`;
+    small.textContent = env.game?.i18n?.has?.(key) ? env.game.i18n.localize(key) : rarity;
+    words.append(b, small);
+    el.append(pic, words);
     doc().body.append(el);
     const now = performance.now();
     floats = floats.filter((f) => f.el.isConnected);
@@ -116,7 +131,7 @@ function createNotices() {
       const p = opts.tokenPoint(actor, token) ?? fixed;
       const rise = still ? 0 : 46 * (1 - (1 - t) ** 2);
       f.shown += (f.lane - f.shown) * (still ? 1 : 0.25);
-      el.style.transform = `translate(${p.x}px, ${p.y - 8 - f.shown * 22 - rise}px) translate(-50%, -100%) scale(${still ? 1 : 0.9 + 0.1 * Math.min(1, t * 6)})`;
+      el.style.transform = `translate(${p.x}px, ${p.y - 12 - f.shown * 50 - rise}px) translate(-50%, -100%) scale(${still ? 1 : 0.9 + 0.1 * Math.min(1, t * 6)})`;
       el.style.opacity = String(t < 0.7 ? Math.min(1, t * 8) : 1 - (t - 0.7) / 0.3);
       if (t < 1) env.requestAnimationFrame(frame);
       else el.remove();
@@ -209,10 +224,11 @@ function createNotices() {
 
 const notices = createNotices();
 
+window.game = { i18n: { has: () => true, localize: (k) => ({ "BUXA.Rarity.uncommon": "Uncommon", "BUXA.Rarity.epic": "Epic" })[k] ?? k } };
 notices.install(window, { seconds: () => 3, tokenPoint: () => ({ x: 335, y: 300 }) });
 window.run = () => {
-  notices.pickup({ actor: "a", name: "Silver Ingot", quantity: 3, rarity: "uncommon" });
-  setTimeout(() => notices.pickup({ actor: "a", name: "Dick Dickquerson", rarity: "epic" }), 250);
+  notices.pickup({ actor: "a", name: "Silver Ingot", quantity: 3, rarity: "uncommon", img: "file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/commodities/metal/ingot-stamped-silver.webp" });
+  setTimeout(() => notices.pickup({ actor: "a", name: "Dick Dickquerson", rarity: "epic", img: "file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/swords/sword-guard-blue.webp" }), 250);
   document.dispatchEvent(new PointerEvent("pointermove", { clientX: 620, clientY: 160 }));
   notices.warn("Too far from your token");
   notices.info("Marina now owns Aria");

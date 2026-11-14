@@ -214,7 +214,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
       s.silent = true; // carried into the sheet; no second "collected" animation on the map
       const res = await loot.pickup({ sceneId: env.canvas.scene.id, actorUuid: sheet.app.actor.uuid, recordId: d.rec.id, expectQuantity: d.rec.quantity, prefer: sheet.prefer });
       if (!res.ok) { s.silent = false; notify("warn", why(res)); return goHome(); }
-      pickupNotice({ actor: sheet.app.actor, name: res.name, quantity: res.quantity, rarity: d.rec.rarity });
+      pickupNotice({ actor: sheet.app.actor, name: res.name, quantity: res.quantity, rarity: d.rec.rarity, img: d.rec.data?.img });
       // Released over an equipment slot: picked up, then worn there (it stays in the inventory if it can't be).
       if (sheet.slot && equip) {
         const worn = await equip(sheet.app.actor, res.itemId, sheet.slot, sheet.pos);
@@ -276,7 +276,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
         return undefined;
       }
       pulse(token, colorOf(d.rec.rarity));
-      pickupNotice({ actor, token, name: res.name, quantity: res.quantity, rarity: d.rec.rarity });
+      pickupNotice({ actor, token, name: res.name, quantity: res.quantity, rarity: d.rec.rarity, img: d.rec.data?.img });
       return undefined;
     }
     if (onBoard(under)) {

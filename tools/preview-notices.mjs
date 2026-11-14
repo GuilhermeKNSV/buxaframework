@@ -13,10 +13,11 @@ const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(roo
 <style>body{margin:0;background:#8c8c8c;background-image:linear-gradient(rgba(0,0,0,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.18) 1px,transparent 1px);background-size:70px 70px}
 .tok{position:fixed;left:300px;top:300px;width:70px;height:70px;border-radius:50%;background:#3a4256;border:3px solid #e6e9f0;box-sizing:border-box}</style></head>
 <body class="${BODY_CLASSES}"><div class="tok"></div><script>${src}
+window.game = { i18n: { has: () => true, localize: (k) => ({ "BUXA.Rarity.uncommon": "Uncommon", "BUXA.Rarity.epic": "Epic" })[k] ?? k } };
 notices.install(window, { seconds: () => 3, tokenPoint: () => ({ x: 335, y: 300 }) });
 window.run = () => {
-  notices.pickup({ actor: "a", name: "Silver Ingot", quantity: 3, rarity: "uncommon" });
-  setTimeout(() => notices.pickup({ actor: "a", name: "Dick Dickquerson", rarity: "epic" }), 250);
+  notices.pickup({ actor: "a", name: "Silver Ingot", quantity: 3, rarity: "uncommon", img: "${pathToFileURL("D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/commodities/metal/ingot-stamped-silver.webp").href}" });
+  setTimeout(() => notices.pickup({ actor: "a", name: "Dick Dickquerson", rarity: "epic", img: "${pathToFileURL("D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/weapons/swords/sword-guard-blue.webp").href}" }), 250);
   document.dispatchEvent(new PointerEvent("pointermove", { clientX: 620, clientY: 160 }));
   notices.warn("Too far from your token");
   notices.info("Marina now owns Aria");

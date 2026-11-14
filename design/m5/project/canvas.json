@@ -338,6 +338,13 @@
       "w": 1240,
       "h": 1050,
       "title": "47 \u00b7 Loot drag onto a token"
+    },
+    "PickupMoment.dc.html": {
+      "x": 0,
+      "y": 24800,
+      "w": 1240,
+      "h": 820,
+      "title": "48 \u00b7 Pickup moment over the token"
     }
   },
   "order": [
@@ -387,7 +394,8 @@
     "TurnMarker.dc.html",
     "CarouselCentre.dc.html",
     "PlayerSettings.dc.html",
-    "LootDrag.dc.html"
+    "LootDrag.dc.html",
+    "PickupMoment.dc.html"
   ],
   "notes": {
     "title": {

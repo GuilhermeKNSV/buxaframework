@@ -4,7 +4,7 @@ import { centerOf, distanceUnits } from "../core/loot/records.mjs";
 /**
  * Board 47 A (owner 2026-11-14): what a ground item dragged over a token shows. Square corner brackets on the token
  * (gold: its character will get it; red: it won't), a chip under it (who gets it and if it fits, or why not), and on
- * release a square flash in the item's rarity colour. The verdict uses the GM's own pickup rules (core/loot/drag-verdict).
+ * release the corners blink once in the item's rarity colour (board 48 A). The verdict uses the GM's own pickup rules (core/loot/drag-verdict).
  * deps: { env, inventory: { modelOf, previewSpot }, rules() → { looting, lootDistance }, reduced(), L, F }
  */
 export function createDragMark({ env, inventory, rules, reduced, L, F }) {
@@ -69,19 +69,20 @@ export function createDragMark({ env, inventory, rules, reduced, L, F }) {
   }
 
   /** On release (board 47 A): a square flash in the item's rarity colour that grows a little and fades. */
+  /** On release (board 48 A): the token's corners blink once in the item's rarity colour (the item card rises above). */
   function pulse(token, color) {
     if (!env.canvas.interface || reduced()) return;
     const g = new env.PIXI.Graphics();
     g.eventMode = "none";
     env.canvas.interface.addChild(g);
+    const rects = bracketRects(token.x, token.y, token.w, token.h, { thick: Math.max(3, token.w * 0.04) });
     const t0 = performance.now();
     const ticker = env.canvas.app.ticker;
     const fn = () => {
-      const t = Math.min(1, (performance.now() - t0) / 520);
-      const grow = 4 + t * Math.max(token.w, token.h) * 0.22;
-      g.clear().beginFill(color, 0.18 * (1 - t)).lineStyle(5 * (1 - t) + 1, color, 1 - t)
-        .drawRect(token.x - grow, token.y - grow, token.w + grow * 2, token.h + grow * 2).endFill();
-      if (t >= 1) { ticker.remove(fn); g.destroy(); }
+      const t = Math.min(1, (performance.now() - t0) / 600);
+      g.clear();
+      for (const q of rects) g.beginFill(color, Math.sin(t * Math.PI)).drawRect(q.x, q.y, q.w, q.h).endFill();
+      if (t >= 1 || token.destroyed) { ticker.remove(fn); g.destroy(); }
     };
     ticker.add(fn);
   }
