@@ -40,6 +40,7 @@ zero-width boxes). This check exists so those never reach the owner again.
 - Movement ruler label (board 42): `node tools/preview-movement.mjs`
 - Looks window, sheet portrait button, token right-click strip (board 43): `node tools/preview-looks.mjs`
 - My settings window and its on-screen button (board 46): `node tools/preview-my-settings.mjs`
+- Loot drag onto a token, brackets and chip (board 47): `node tools/preview-loot-drag.mjs`
 - Item display defaults window: `node tools/preview-item-display.mjs`
 - Item tooltip and right-click menu: `node tools/preview-tooltip.mjs` (timing, placement, content)
 - Image Library: `node tools/preview-image-library.mjs` (pick, search, empty, upload, folder mode)

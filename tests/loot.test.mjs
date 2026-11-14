@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { createWriteGateway } from "../src/services/write-gateway.mjs";
 import { createLoot } from "../src/services/loot.mjs";
+import { lootVerdict, bracketRects } from "../src/core/loot/drag-verdict.mjs";
 import { AuthorityRejection } from "../src/services/authority.mjs";
 import { readLoot, makeRecord, distanceUnits, clampInside, quickDropPoint, publicView, defaultLootRules } from "../src/core/loot/records.mjs";
 import { makeDoc, silentLogger, ForcedDeletion } from "./stubs.mjs";
@@ -163,5 +164,25 @@ describe("scene check (R59)", () => {
     expect(kinds("d")).toEqual(["no-image"]);
     expect(kinds("e")).toEqual(["empty"]);
     expect(diagnoseLoot({ schemaVersion: 1, rev: 0, items: { x: { id: "y" } } }, null, 100).problems[0].kind).toBe("damaged");
+  });
+});
+
+describe("loot drag verdict (board 47 A)", () => {
+  const base = { isGM: false, owner: true, looting: true, distance: 5, lootDistance: 10, fits: true, units: "ft" };
+  it("yes for your own character in reach; a full inventory is still a yes", () => {
+    expect(lootVerdict(base)).toEqual({ ok: true, reason: null, room: "fits" });
+    expect(lootVerdict({ ...base, fits: false })).toMatchObject({ ok: true, room: "full" });
+  });
+  it("no, and why: not yours, looting off, too far (with the numbers); the GM is never too far", () => {
+    expect(lootVerdict({ ...base, owner: false }).reason).toBe("not-yours");
+    expect(lootVerdict({ ...base, looting: false }).reason).toBe("looting-off");
+    expect(lootVerdict({ ...base, distance: 34.6 })).toMatchObject({ ok: false, reason: "too-far", far: { at: 35, max: 10, units: "ft" } });
+    expect(lootVerdict({ ...base, isGM: true, distance: 500, looting: false }).ok).toBe(true);
+  });
+  it("eight bracket bars hug the token's square", () => {
+    const r = bracketRects(100, 100, 100, 100, { pad: 6, len: 20, thick: 4 });
+    expect(r).toHaveLength(8);
+    expect(Math.min(...r.map((q) => q.x))).toBe(94);
+    expect(Math.max(...r.map((q) => q.x + q.w))).toBe(206);
   });
 });

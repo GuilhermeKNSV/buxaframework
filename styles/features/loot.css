@@ -21,4 +21,16 @@
   .bxf .bxf-loot-menu button:hover, .bxf .bxf-loot-menu button:focus-visible { background: var(--bxf-surface-2); box-shadow: inset 3px 0 0 var(--bxf-accent); outline: none; }
   .bxf .bxf-loot-menu__lock { display: flex; align-items: center; gap: 6px; padding: 5px 12px; border-bottom: 1px solid var(--bxf-line); color: var(--bxf-accent); font: 700 11px var(--bxf-font-sans); letter-spacing: 0.06em; text-transform: uppercase; }
   @media (prefers-reduced-motion: reduce) { .bxf .bxf-loot-tag { animation: none; } }
+
+  /* Board 47 A: the chip under the token a ground item is dragged over (gold: will work, red: won't, and why). */
+  .bxf.bxf-loot-chip {
+    --k: var(--bxf-accent);
+    position: fixed; z-index: 80; translate: -50% 0; display: flex; flex-direction: column; gap: 1px; padding: 3px 9px; pointer-events: none;
+    background: color-mix(in srgb, var(--bxf-surface-0) 94%, transparent); box-shadow: inset 0 0 0 1px var(--k), 0 6px 12px -6px black;
+    color: var(--bxf-text-strong); font: 600 11.5px var(--bxf-font-sans); white-space: nowrap;
+  }
+  .bxf.bxf-loot-chip.is-no { --k: var(--bxf-invalid); }
+  .bxf.bxf-loot-chip b { color: var(--k); font-weight: 700; }
+  .bxf.bxf-loot-chip small { color: var(--bxf-ink-muted); font: 500 10.5px var(--bxf-font-sans); }
+  .bxf.bxf-loot-chip small[hidden] { display: none; }
 }

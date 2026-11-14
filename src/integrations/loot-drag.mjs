@@ -1,4 +1,5 @@
 import { makeCarry } from "./loot-carry.mjs";
+import { createDragMark } from "./loot-drag-mark.mjs";
 
 /**
  * Dragging ground items (owner feedback M4; spec scene-items R20, R40). Left-press an item on the map
@@ -7,7 +8,9 @@ import { makeCarry } from "./loot-carry.mjs";
  * inventory grid as the inventory tile with the cells it will take, elsewhere as its icon; the map spot is empty
  * while it is carried and the item slides back in only if the drop is cancelled or fails. Release:
  * - on a token: it goes into that character's inventory, flying into the token (GM: any token with a character;
- *   players: their own characters, pick-up distance); the token under the pointer is ringed while dragging;
+ *   players: their own characters, pick-up distance). Board 47 A: the token under the pointer gets square corner
+ *   brackets (gold: it will work; red: it won't) and a chip under it that says who gets it and if it fits, or why
+ *   not; on release a square flash in the item's rarity colour;
  * - on the map: it stays there (GM; players see it slide back);
  * - on a character sheet: picked up into the cell under the pointer (players: own characters, pick-up distance);
  * - on the Items sidebar: becomes a world item and leaves the map (needs permission to create items, GM by default);
@@ -34,35 +37,18 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
     return (env.canvas.tokens?.placeables ?? []).some((t) => t.visible && t.bounds?.contains?.(p.x, p.y));
   }
 
-  /** The token under a client point that can receive this item (has a character the user owns), if any. */
-  function receiverAt(clientX, clientY) {
+  /** The topmost visible token with a character under a client point, if any. */
+  function targetAt(clientX, clientY) {
     const p = toCanvas(clientX, clientY);
     const all = env.canvas.tokens?.placeables ?? [];
     for (let i = all.length - 1; i >= 0; i--) {
       const t = all[i];
-      if (t.visible && t.actor?.isOwner && t.bounds?.contains?.(p.x, p.y)) return t;
+      if (t.visible && t.actor && t.bounds?.contains?.(p.x, p.y)) return t;
     }
     return null;
   }
 
-  /** Gold ring around the token that would receive the item (drawn in the interface group, above tokens). */
-  function ringOn(d, token) {
-    if (d.ringFor === token) return;
-    d.ringFor = token;
-    d.ring?.destroy();
-    d.ring = null;
-    if (!token || !env.canvas.interface) return;
-    const g = new env.PIXI.Graphics();
-    const c = token.center;
-    const r = Math.max(token.w, token.h) / 2 + 6;
-    const gold = colorOf(d.rec.rarity);
-    g.lineStyle(4, gold, 0.95).drawCircle(0, 0, r);
-    g.lineStyle(10, gold, 0.25).drawCircle(0, 0, r + 4);
-    g.position.set(c.x, c.y);
-    g.eventMode = "none";
-    env.canvas.interface.addChild(g);
-    d.ring = g;
-  }
+  const { verdictFor, markOn, pulse } = createDragMark({ env, inventory, rules, reduced, L, F });
 
   /** The item drops into the token: it flies to the token's centre and shrinks away; a ring pulses out. */
   function intoToken(s, token) {
@@ -87,23 +73,6 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
       };
       ticker.add(fn);
     });
-  }
-
-  function pulse(token, color) {
-    if (!env.canvas.interface || reduced()) return;
-    const g = new env.PIXI.Graphics();
-    g.position.set(token.center.x, token.center.y);
-    g.eventMode = "none";
-    env.canvas.interface.addChild(g);
-    const r0 = Math.max(token.w, token.h) / 2;
-    const t0 = performance.now();
-    const ticker = env.canvas.app.ticker;
-    const fn = () => {
-      const t = Math.min(1, (performance.now() - t0) / 520);
-      g.clear().lineStyle(6 * (1 - t) + 1, color, 1 - t).drawCircle(0, 0, r0 * (0.8 + t * 0.7));
-      if (t >= 1) { ticker.remove(fn); g.destroy(); }
-    };
-    ticker.add(fn);
   }
 
   function begin(e) {
@@ -147,9 +116,9 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
       s.box.visible = true;
       pose(s, d.lift, d.angle);
       d.carry.hide();
-      ringOn(d, receiverAt(d.ptr.x, d.ptr.y));
+      markOn(d, targetAt(d.ptr.x, d.ptr.y));
     } else {
-      ringOn(d, null);
+      markOn(d, null);
       d.carry.update(d.ptr, d.under, d.angle);
       // It is in your hand: the map spot stays empty until it lands or comes back.
       s.box.visible = false;
@@ -202,7 +171,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
     drag = null;
     if (!d) return null;
     cancelAnimationFrame(d.raf);
-    ringOn(d, null);
+    markOn(d, null);
     onSettle?.(d.rec.id);
     return d;
   }
@@ -284,7 +253,13 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
       await d.carry.vanish();
       return undefined;
     }
-    const token = onBoard(under) ? receiverAt(e.clientX, e.clientY) : null;
+    const token = onBoard(under) ? targetAt(e.clientX, e.clientY) : null;
+    // Released on a token that can't take it: say why (the chip already did) and slide back.
+    if (token && !(d.verdict ?? verdictFor(d.rec, token)).ok) {
+      const v = d.verdict ?? verdictFor(d.rec, token);
+      notify("warn", v.reason === "too-far" ? L("BUXA.Loot.Why.too-far") : v.reason === "looting-off" ? L("BUXA.Loot.Why.looting-off") : L("BUXA.Loot.Why.not-allowed"));
+      return goHome();
+    }
     if (token) {
       const s = d.s;
       const actor = token.actor;

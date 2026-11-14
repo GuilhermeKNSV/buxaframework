@@ -1100,7 +1100,15 @@
         "move-gm": "Only the GM can move items on the map. Drop it on your inventory to pick it up.",
         "select-token": "Select a token first"
       },
-      "ToWorld": "{item} moved to the Items sidebar."
+      "ToWorld": "{item} moved to the Items sidebar.",
+      "Drag": {
+        "Fits": "fits",
+        "Full": "no room · waits beside the grid",
+        "TooFar": "Too far",
+        "FarDetail": "{at} {units} · pick-up {max} {units}",
+        "NotYours": "Not your character",
+        "LootingOff": "Looting is off"
+      }
     },
     "Keys": {
       "Rotate": {

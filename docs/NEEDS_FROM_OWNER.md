@@ -1,5 +1,9 @@
 # Needs from owner (living checklist)
 
+## Open — loot drag onto a token (board 47 A): check in Foundry
+- [ ] Drag a ground item over your token: gold corners + "→ name / fits"; drop: it flies in, square flash in its rarity colour, "+1 item".
+- [ ] As a player, over a token too far away: red corners + "Too far · 35 ft · pick-up 10 ft"; drop: it slides back. Over someone else's token: red "Not your character".
+
 ## Open — NPC sheet and creation (owner 2026-11-14): check in Foundry
 - [ ] New actor offers only Player, NPC · Quick, NPC · Visual.
 - [ ] An NPC sheet has no Inventory tab and no equipment: the inventory (and the GM's drop table) sit under Basic, one scroll.

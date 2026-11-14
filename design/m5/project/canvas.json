@@ -331,6 +331,13 @@
       "w": 1240,
       "h": 1180,
       "title": "46 \u00b7 My settings (player window, world defaults, keys)"
+    },
+    "LootDrag.dc.html": {
+      "x": 1320,
+      "y": 23800,
+      "w": 1240,
+      "h": 1050,
+      "title": "47 \u00b7 Loot drag onto a token"
     }
   },
   "order": [
@@ -379,7 +386,8 @@
     "Looks.dc.html",
     "TurnMarker.dc.html",
     "CarouselCentre.dc.html",
-    "PlayerSettings.dc.html"
+    "PlayerSettings.dc.html",
+    "LootDrag.dc.html"
   ],
   "notes": {
     "title": {
