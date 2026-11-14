@@ -26,6 +26,8 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
   const doc = env.document;
   let press = null;
   let drag = null;
+  // The pickup card's picture: the item's own image, else what the map shows for it (look, stack art), else a bag.
+  const picOf = (rec) => rec.img || rec.data?.img || rec.look?.img || rec.stack?.img || "icons/svg/item-bag.svg";
   // Owner 2026-11-14: everyone sees an item someone is dragging, and only one player holds it at a time.
   const share = createLootShare({
     env, channel: "module.buxaframework", spriteOf,
@@ -225,7 +227,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
       s.silent = true; // carried into the sheet; no second "collected" animation on the map
       const res = await loot.pickup({ sceneId: env.canvas.scene.id, actorUuid: sheet.app.actor.uuid, recordId: d.rec.id, expectQuantity: d.rec.quantity, prefer: sheet.prefer });
       if (!res.ok) { s.silent = false; notify("warn", why(res)); return goHome(); }
-      pickupNotice({ actor: sheet.app.actor, name: res.name, quantity: res.quantity, rarity: d.rec.rarity, img: d.rec.data?.img });
+      pickupNotice({ actor: sheet.app.actor, name: res.name, quantity: res.quantity, rarity: d.rec.rarity, img: picOf(d.rec) });
       // Released over an equipment slot: picked up, then worn there (it stays in the inventory if it can't be).
       if (sheet.slot && equip) {
         const worn = await equip(sheet.app.actor, res.itemId, sheet.slot, sheet.pos);
@@ -287,7 +289,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
         return undefined;
       }
       pulse(token, colorOf(d.rec.rarity));
-      pickupNotice({ actor, token, name: res.name, quantity: res.quantity, rarity: d.rec.rarity, img: d.rec.data?.img });
+      pickupNotice({ actor, token, name: res.name, quantity: res.quantity, rarity: d.rec.rarity, img: picOf(d.rec) });
       return undefined;
     }
     if (onBoard(under)) {

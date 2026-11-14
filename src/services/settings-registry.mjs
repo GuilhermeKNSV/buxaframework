@@ -43,8 +43,8 @@ export function createSettingsRegistry({ settings, moduleId, definitions, locali
       if (read.reason !== "missing") logger?.debug(`setting "${key}" ignored (${read.reason}); using default`);
       return deepFreeze(defaultOf(def));
     }
-    const { value, errors } = def.normalize(deepClone(read.value));
-    if (errors.length) {
+    const { value, errors = [] } = def.normalize(deepClone(read.value)) ?? {};
+    if (errors.length || value === undefined) {
       problems.set(key, errors);
       logger?.error(`setting "${key}" is damaged; safe mode uses defaults`, errors);
       return deepFreeze(defaultOf(def));
