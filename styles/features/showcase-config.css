@@ -1,6 +1,8 @@
 /* Config showcase window (owner 2026-11-14): a small live copy of the boss showcase beside its controls. Square edges. */
 @layer bxf.features {
-  .bxf .bxf-sc { display: grid; grid-template-columns: minmax(0, 1fr) 240px; grid-template-areas: "stage side" "ft ft"; gap: 14px; container-type: inline-size; }
+  .bxf .bxf-sc { display: grid; grid-template-columns: minmax(0, 1fr) 240px; grid-template-areas: "stage side" "ft ft"; gap: 14px; }
+  /* The size container is the window content: a container cannot query its own size. */
+  .bxf.bxf-sc-window .window-content { container-type: inline-size; }
   @container (max-width: 640px) { .bxf .bxf-sc { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "side" "ft"; } }
   .bxf .bxf-sc__stage {
     grid-area: stage; position: relative; aspect-ratio: 16 / 9; min-width: 0; overflow: hidden; cursor: grab; touch-action: none;

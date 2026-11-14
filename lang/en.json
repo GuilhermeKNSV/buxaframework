@@ -288,6 +288,10 @@
       "NpcInventoryDrops": {
         "Name": "NPCs drop what they carry",
         "Hint": "On KILL, copies of the NPC's inventory go on the corpse with the drop table's roll (bags that hold something stay)."
+      },
+      "BossShowcase": {
+        "Name": "Boss showcase",
+        "Hint": "Right-click a boss in the combat pane to give it an entrance: a big animation for everyone on its first turn. Off: never plays."
       }
     },
     "SafeMode": {
@@ -2090,7 +2094,14 @@
       "SubtitleDefault": "Enters the battle!",
       "Hint": "Drag the picture to move it. Wheel: size. Shift + wheel: turn.",
       "Reset": "Reset",
-      "Play": "Play"
+      "Play": "Play",
+      "On": "Boss showcase: turn on",
+      "Off": "Boss showcase: turn off",
+      "OnHint": "plays for everyone on its first turn",
+      "WillShow": "on · plays on its first turn",
+      "WasShown": "on · already played (turn off and on to play again)",
+      "PlayNow": "Play now",
+      "PlayNowHint": "only on your screen, to check how it looks"
     },
     "Npc": {
       "Settings": "NPC settings",
@@ -2553,7 +2564,7 @@
       "Token": "Token",
       "TokenHint": "on the map",
       "Art": "Full body",
-      "ArtHint": "sheet and combat carousel",
+      "ArtHint": "sheet, tracker",
       "Anim": "Change animation",
       "Play": "Play preview",
       "Duplicate": "Duplicate",
@@ -2613,7 +2624,7 @@
         "failed": "Could not change the look."
       },
       "Show": "Showcase",
-      "ShowHint": "boss entrance, a see-through PNG",
+      "ShowHint": "boss entrance",
       "ConfigShowcase": "Config showcase"
     },
     "Pref": {

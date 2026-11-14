@@ -342,3 +342,7 @@ Status: VERIFIED (client/common source).
 - `KeyboardManager.getKeycodeDisplayString(code)`; `KeyboardManager.MODIFIER_KEYS` = Control / Shift / Alt.
 - `foundry.applications.sidebar.apps.ControlsConfig` = Foundry's Controls window.
 - Players list: `Players` ApplicationV2, id `players`, tag `aside`, frameless, in `#ui-left-column-1` (templates/views/game.hbs); hook `renderPlayers`.
+
+## combatTurnChange (V14 build 369, verified 2026-11-14)
+- `client/documents/combat.mjs` `_manageTurnEvents()`: after the active GM's turn events, `Hooks.callAll("combatTurnChange", combat, previous, current)` runs on **all clients**; `current` = { round, turn, combatantId, tokenId }. Only while `combat.started`.
+- `combatStart` (`Hooks.callAll("combatStart", combat, updateData)`) also runs on all clients; Buxa's boss showcase checks the current combatant on both and plays once per client.

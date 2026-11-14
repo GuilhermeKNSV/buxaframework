@@ -12,9 +12,10 @@ import { openItemMenu } from "../base/item-menu.mjs";
  * extending the tracker class the system set up (CONFIG.ui.combat), so the encounter stays a native Combat and
  * Foundry keeps re-rendering it on every combat change. Only the parts and the behaviour are Buxa's.
  *
- * deps: { env, encounter, place(combat), itemUse: { use(item, rules) }, progression: { state(actor) } }
+ * deps: { env, encounter, place(combat), itemUse: { use(item, rules) }, progression: { state(actor) },
+ *         showcase? (ui/combat/showcase-run: right-click a boss → Boss showcase, owner 2026-11-14) }
  */
-export function createCombatPaneClass(Base, { env, encounter, place, itemUse, progression }) {
+export function createCombatPaneClass(Base, { env, encounter, place, itemUse, progression, showcase = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const why = (code) => { const k = `BUXA.Cp.Why.${code}`; return env.game.i18n.has?.(k) ? L(k) : code; };
@@ -96,9 +97,10 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
       el.addEventListener("click", (e) => this.#click(e));
       el.addEventListener("contextmenu", (e) => {
         const b = e.target.closest("[data-cp='roll']");
-        if (!b) return;
-        e.preventDefault();
-        this.#act("roll", b, e);
+        if (b) { e.preventDefault(); this.#act("roll", b, e); return; }
+        const row = e.target.closest("[data-cid]");
+        const c = row && this.#combatant(row);
+        if (c && env.game.user.isGM && showcase?.isBoss(c)) { e.preventDefault(); this.#bossMenu(c, row); }
       });
       el.addEventListener("dblclick", (e) => {
         const c = this.#combatant(e.target.closest("[data-cid]"));
@@ -132,6 +134,17 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
     bxfActorChanged(actor) { if (this.rendered && this.viewed?.combatants.some((c) => c.actor === actor)) this.render({ parts: ["pane"] }); }
     /** R29: someone going down opens the Defeated drawer. */
     bxfDefeated(c) { if (c.parent === this.viewed) { this.#open.dead = true; if (this.rendered) this.render({ parts: ["pane"] }); } }
+
+    /** Right-click a boss (GM): turn its showcase on or off, or play it now on this screen only. */
+    async #bossMenu(c, anchor) {
+      const st = showcase.state(c);
+      const k = await openItemMenu({ doc: env.document, anchor, title: c.name, subtitle: L("BUXA.Npc.Kind.boss"), color: "var(--bxf-boss)", entries: [
+        { key: "toggle", label: L(st.on ? "BUXA.Sc.Off" : "BUXA.Sc.On"), detail: L(st.on ? (st.shown ? "BUXA.Sc.WasShown" : "BUXA.Sc.WillShow") : "BUXA.Sc.OnHint") },
+        { key: "play", label: L("BUXA.Sc.PlayNow"), detail: L("BUXA.Sc.PlayNowHint") }
+      ] });
+      if (k === "toggle") await showcase.toggle(c);
+      if (k === "play") await showcase.preview(c);
+    }
 
     #combatant(rowEl) { return rowEl ? this.viewed?.combatants.get(rowEl.dataset.cid ?? rowEl.dataset.id) ?? null : null; }
 

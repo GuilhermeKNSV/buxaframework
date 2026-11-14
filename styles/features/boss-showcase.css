@@ -50,10 +50,10 @@
     -webkit-text-stroke: 0.06em black;
   }
   /* Italic letters lean past their box: padding gives the last letter room, or its right edge is cut. */
-  .bxf .bxf-show__name > span, .bxf .bxf-show__sub > span { position: relative; z-index: 1; display: inline-block; padding: 0 0.22em 0.04em 0.06em; margin: 0 -0.22em -0.04em -0.06em; -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .bxf .bxf-show__name { font: 700 clamp(56px, 9.5cqw, 180px)/0.98 var(--bxf-font-display); font-style: italic; letter-spacing: 0.005em; padding-right: 0.12em; animation: bxf-show-name 0.4s 0.4s cubic-bezier(.16, 1, .3, 1) both; }
+  .bxf .bxf-show__name > span, .bxf .bxf-show__sub > span { position: relative; z-index: 1; display: inline-block; padding: 0 0.22em 0.04em 0.06em; -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .bxf .bxf-show__name { font: 700 min(9.5cqw, 180px)/0.98 var(--bxf-font-display); font-style: italic; letter-spacing: 0.005em; padding-right: 0.12em; animation: bxf-show-name 0.4s 0.4s cubic-bezier(.16, 1, .3, 1) both; }
   .bxf .bxf-show__name > span { background-image: linear-gradient(180deg, white 0%, color-mix(in srgb, var(--bxf-ink) 70%, white) 40%, var(--bxf-metal) 54%, color-mix(in srgb, var(--bxf-ink) 85%, white) 68%, white 100%); }
-  .bxf .bxf-show__sub { margin: 0.02em 0 0 1.1em; font: 700 clamp(26px, 4cqw, 76px)/1 var(--bxf-font-display); font-style: italic; padding-right: 0.2em; animation: bxf-show-sub 0.4s 0.62s cubic-bezier(.16, 1, .3, 1) both; }
+  .bxf .bxf-show__sub { margin: 0.02em 0 0 1.1em; font: 700 min(4cqw, 76px)/1 var(--bxf-font-display); font-style: italic; padding-right: 0.2em; animation: bxf-show-sub 0.4s 0.62s cubic-bezier(.16, 1, .3, 1) both; }
   .bxf .bxf-show__sub > span { background-image: linear-gradient(180deg, color-mix(in srgb, var(--bxf-rarity-legendary) 30%, white) 0%, var(--bxf-rarity-legendary) 48%, var(--bxf-warning) 100%); }
 
   .bxf .bxf-show__streaks i {
