@@ -1937,12 +1937,6 @@
         "npc": "NPC",
         "boss": "Boss",
         "mob": "Mob"
-      },
-      "PresetHint": {
-        "player": "a player's character",
-        "npc": "anyone the GM plays",
-        "boss": "stands out in combat",
-        "mob": "a crowd of weak foes"
       }
     },
     "Bag": {
@@ -2088,7 +2082,7 @@
     "Npc": {
       "Settings": "NPC settings",
       "Kind": { "npc": "NPC", "boss": "Boss", "mob": "Mob" },
-      "KindHint": "What kind of NPC this is. A Boss stands out in combat; a Mob is a label for crowds of weak foes.",
+      "KindHint": "NPC: anyone the GM plays. Boss: stands out in combat. Mob: an enemy NPC (more to come; a label for now).",
       "Override": "{name} · GM override",
       "Value": "Value",
       "Modifier": "Modifier",

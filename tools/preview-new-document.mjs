@@ -33,8 +33,7 @@ mkdirSync(`${root}design/previews`, { recursive: true });
 const browser = await chromium.launch();
 let failures = 0;
 const actor = { actor: true, color: "var(--bxf-rarity-rare)", nameColor: "var(--bxf-text-strong)", img: icon("svg/mystery-man.svg"), name: "Bandit Captain of the Crimson Road", placeholder: L("BUXA.New.ActorPlaceholder"),
-  presets: [["player", true], ["npc", false], ["boss", false], ["mob", false]].map(([id]) => ({ id, label: L(`BUXA.New.Preset.${id}`), hint: L(`BUXA.New.PresetHint.${id}`), on: id === "npcQuick" }))
-    .concat([{ id: "type:vehicle", label: "Vehicle", hint: "", on: false }, { id: "type:group", label: "Group", hint: "", on: false }]),
+  presets: [["player", true], ["npc", false], ["boss", false], ["mob", false]].map(([id]) => ({ id, label: L(`BUXA.New.Preset.${id}`), hint: "", on: id === "npc" })),
   where: "In: Bandits", primary: L("BUXA.New.CreateOpen") };
 for (const [name, n, w, h] of [["new-actor", actor, 560, 330], ["new-actor-narrow", actor, 420, 400], ["new-item", item, 560, 470], ["new-effect", effect, 560, 560], ["new-effect-narrow", effect, 420, 660]]) {
   const file = `${root}design/previews/${name}.html`;

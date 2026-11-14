@@ -87,7 +87,7 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
         actor: true, color: "var(--bxf-rarity-rare)", nameColor: "var(--bxf-text-strong)",
         img: d.img || (env.CONFIG.Actor.documentClass.DEFAULT_ICON ?? "icons/svg/mystery-man.svg"),
         name: d.name, placeholder: L("BUXA.New.ActorPlaceholder"),
-        presets: list.map((p) => ({ id: p.id, label: presetLabel(p), hint: p.id.startsWith("type:") ? "" : L(`BUXA.New.PresetHint.${p.id}`), on: p.id === d.preset })),
+        presets: list.map((p) => ({ id: p.id, label: presetLabel(p), hint: "", on: p.id === d.preset })),
         where: folder ? F("BUXA.New.In", { folder }) : L("BUXA.New.NoFolder"),
         primary: L("BUXA.New.CreateOpen")
       };
