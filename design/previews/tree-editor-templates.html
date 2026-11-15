@@ -178,7 +178,7 @@ function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView
       const b = data.tree.nodes[l.b];
       if (!a || !b || !shown(a.id) || !shown(b.id)) continue;
       if (!ids.has(a.id) && !ids.has(b.id) && !crosses(a, b, box)) continue;
-      if (l.or) paintOr(a, b, s); else if (paintLink(a, b, s, l.both, t)) flowing = true;
+      if (l.or) paintOr(a, b, s); else if (paintLink(a, b, s, t)) flowing = true;
     }
     const detail = s * 44;
     let pulsing = false;
@@ -331,7 +331,7 @@ function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView
   }
 
   /** → true when the line flows (asks for another frame). */
-  function paintLink(a, b, s, both = false, t = 0) {
+  function paintLink(a, b, s, t = 0) {
     const sa = stateOf(a.id);
     const sb = stateOf(b.id);
     const on = (st) => st === "learned" || st === "maxed";
@@ -371,26 +371,6 @@ function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView
       ctx.arc(ax + (bx - ax) * k, ay + (by - ay) * k, Math.max(1.5, 2.5 * s), 0, Math.PI * 2);
       ctx.fill();
       flows = len > 8;
-    }
-    // In the editor, a one-way line ends in an arrowhead touching the node it leads to (board 61).
-    if (editing && !both && s > 0.2) {
-      const ang = Math.atan2(by - ay, bx - ax);
-      const half = (SIZE[b.size] / 2) * s;
-      const c = Math.cos(ang);
-      const sn = Math.sin(ang);
-      // Where the line meets the node's edge (a circle, or a square seen at this angle), plus its frame.
-      const edge = (b.shape === "round" ? half : half / Math.max(Math.abs(c), Math.abs(sn))) + 3;
-      const tx = bx - c * edge;
-      const ty = by - sn * edge;
-      const k = Math.max(9, 13 * s);
-      ctx.setLineDash([]);
-      ctx.fillStyle = ctx.strokeStyle;
-      ctx.beginPath();
-      ctx.moveTo(tx, ty);
-      ctx.lineTo(tx - Math.cos(ang - 0.42) * k, ty - Math.sin(ang - 0.42) * k);
-      ctx.lineTo(tx - Math.cos(ang + 0.42) * k, ty - Math.sin(ang + 0.42) * k);
-      ctx.closePath();
-      ctx.fill();
     }
     ctx.restore();
     return flows;
