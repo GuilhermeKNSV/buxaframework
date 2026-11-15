@@ -6,11 +6,11 @@
   
   <div class="bxf-tc__top">
     <button type="button" class="bxf-tc__img" data-tc="img" aria-label="Picture" style="--c: #c9a8ff"><i class="fa-solid fa-diagram-project" inert></i></button>
-    <label class="bxf-field"><span>Name</span><input type="text" data-tcf="name" value="Mage"></label>
-    <label class="bxf-field bxf-tc__color"><span>Colour</span><input type="color" data-tcf="color" value="#c9a8ff"></label>
+    <label class="bxf-field"><span>Name</span><input type="text" name="tc-name" data-tcf="name" value="Mage"></label>
+    <label class="bxf-field bxf-tc__color"><span>Colour</span><input type="color" name="tc-color" data-tcf="color" value="#c9a8ff"></label>
   </div>
   <span class="bxf-tc__lbl">Points come from</span>
-  <div class="bxf-tc__row"><button type="button" class="bxf-tc__sw is-on" data-tc="levels" aria-pressed="true" aria-label="Levels:"></button><span>Levels:</span><input type="number" class="bxf-tc__num" data-tcf="points" min="1" max="20" value="1" aria-label="Points"><span>point(s) every</span><input type="number" class="bxf-tc__num" data-tcf="every" min="1" max="100" value="5" aria-label="Levels"><span>levels</span></div>
+  <div class="bxf-tc__row"><button type="button" class="bxf-tc__sw is-on" data-tc="levels" aria-pressed="true" aria-label="Levels:"></button><span>Levels:</span><input type="number" class="bxf-tc__num" name="tc-points" data-tcf="points" min="1" max="20" value="1" aria-label="Points"><span>point(s) every</span><input type="number" class="bxf-tc__num" name="tc-every" data-tcf="every" min="1" max="100" value="5" aria-label="Levels"><span>levels</span></div>
   <div class="bxf-tc__row"><button type="button" class="bxf-tc__sw is-on" data-tc="gm" aria-pressed="true" aria-label="The GM gives them"></button><span>The GM gives them</span></div>
   <div class="bxf-tc__row is-wrap"><button type="button" class="bxf-tc__sw is-on" data-tc="item" aria-pressed="true" aria-label="Using an item"></button><span>Using an item</span>
     <div class="bxf-tc__items" data-tc-drop="earn"><span class="bxf-tc__chip">Demon Heart<button type="button" data-tc="unitem" data-list="earn" data-value="Item.h" aria-label="Remove"><i class="fa-solid fa-xmark" inert></i></button></span><em>drop the items here</em></div>
@@ -19,11 +19,11 @@
   <div class="bxf-tc__cur" style="--c: #e07a7a">
     <div class="bxf-tc__row">
       <button type="button" class="bxf-tc__img is-sm" data-tc="curImg" data-value="ess" aria-label="Picture"><i class="fa-solid fa-gem" inert></i></button>
-      <input type="text" class="bxf-tc__curname" data-tcf="curName" data-cur="ess" value="Demon Essence" aria-label="Name">
-      <input type="color" class="bxf-tc__curcolor" data-tcf="curColor" data-cur="ess" value="#e07a7a" aria-label="Colour">
+      <input type="text" class="bxf-tc__curname" name="tc-curName-ess" data-tcf="curName" data-cur="ess" value="Demon Essence" aria-label="Name">
+      <input type="color" class="bxf-tc__curcolor" name="tc-curColor-ess" data-tcf="curColor" data-cur="ess" value="#e07a7a" aria-label="Colour">
       <button type="button" class="bxf-tc__del" data-tc="delCur" data-value="ess" aria-label="Remove"><i class="fa-solid fa-trash" inert></i></button>
     </div>
-    <div class="bxf-tc__row"><button type="button" class="bxf-tc__sw" data-tc="curLevels" data-value="ess" aria-pressed="false" aria-label="Levels:"></button><span>Levels:</span><input type="number" class="bxf-tc__num" data-tcf="curPoints" data-cur="ess" min="1" max="20" value="1" aria-label="Points"><span>point(s) every</span><input type="number" class="bxf-tc__num" data-tcf="curEvery" data-cur="ess" min="1" max="100" value="1" aria-label="Levels"><span>levels</span></div>
+    <div class="bxf-tc__row"><button type="button" class="bxf-tc__sw" data-tc="curLevels" data-value="ess" aria-pressed="false" aria-label="Levels:"></button><span>Levels:</span><input type="number" class="bxf-tc__num" name="tc-curPoints-ess" data-tcf="curPoints" data-cur="ess" min="1" max="20" value="1" aria-label="Points"><span>point(s) every</span><input type="number" class="bxf-tc__num" name="tc-curEvery-ess" data-tcf="curEvery" data-cur="ess" min="1" max="100" value="1" aria-label="Levels"><span>levels</span></div>
     <div class="bxf-tc__row"><button type="button" class="bxf-tc__sw is-on" data-tc="curGm" data-value="ess" aria-pressed="true" aria-label="The GM gives them"></button><span>The GM gives them</span></div>
     <div class="bxf-tc__items" data-tc-drop="cur:ess"><span class="bxf-tc__chip">Demon Heart of the Ninth Circle<button type="button" data-tc="unitem" data-list="cur:ess" data-value="Item.h2" aria-label="Remove"><i class="fa-solid fa-xmark" inert></i></button></span><em>Drop items that give one</em></div>
   </div>
