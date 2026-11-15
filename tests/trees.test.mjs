@@ -82,3 +82,44 @@ describe("skill trees: points and learning", () => {
     expect(canRefund(big, p, "n200").ok).toBe(false);
   });
 });
+
+import { createTrees } from "../src/services/trees.mjs";
+describe("trees service", () => {
+  const world = (progress = "individual") => {
+    const flags = { buxaframework: { tree: { ...defaultTree("Mage"), progress, assigned: ["hero", "pal"], earn: { levels: { on: true, every: 5, points: 1 }, gm: true, item: { on: true, uuids: ["Item.heart"] } },
+      nodes: { s: n({ start: true }), a: n({ ranks: [{ cost: 1, rewards: [{ kind: "item", uuid: "Item.sword" }] }] }) }, links: [{ a: "s", b: "a" }] } } };
+    const doc = { id: "t1", _source: { flags } };
+    const actors = { hero: { id: "hero", isOwner: true, _source: { flags: {} } }, pal: { id: "pal", _source: { flags: {} } } };
+    const write = (target, key, produce) => { const f = (target._source.flags.buxaframework ??= {}); f[key] = produce(f[key]); return { ok: true }; };
+    const gateway = { updateFlag: async (target, key, produce) => write(target, key, produce) };
+    const applied = [];
+    const rewards = { apply: async (actor, reward) => { applied.push(reward.uuid); return { made: reward.uuid }; }, undo: async (actor, rec) => { applied.splice(applied.indexOf(rec.made), 1); } };
+    const svc = createTrees({ gateway, docs: { all: () => [doc], create: async () => null, remove: async () => {}, actor: (id) => actors[id] }, levelOf: (a) => (a.id === "hero" ? 10 : 5), isGM: () => true, rewards });
+    return { svc, actors, applied, doc };
+  };
+  it("points from levels, the GM and items; learning applies rewards and records them; refund undoes them", async () => {
+    const { svc, actors, applied } = world();
+    const hero = actors.hero;
+    expect(svc.view("t1", hero).points.left).toBe(2);
+    await svc.givePoints("t1", hero, 1);
+    await svc.itemPoint("t1", hero, "Item.heart");
+    expect((await svc.itemPoint("t1", hero, "Item.rock")).reason).toBe("not-accepted");
+    expect(svc.view("t1", hero).points.left).toBe(4);
+    expect((await svc.learn("t1", hero, "a")).reason).toBe("path");
+    await svc.learn("t1", hero, "s");
+    expect(await svc.learn("t1", hero, "a")).toEqual({ ok: true, rank: 1 });
+    expect(applied).toEqual(["Item.sword"]);
+    expect(svc.view("t1", hero).points.left).toBe(2);
+    expect((await svc.refund("t1", hero, "s")).reason).toBe("needed");
+    await svc.refund("t1", hero, "a");
+    expect(applied).toEqual([]);
+    expect(svc.view("t1", actors.pal).prog.ranks).toEqual({});
+  });
+  it("shared trees: one progress, the lowest level earns", async () => {
+    const { svc, actors, doc } = world("shared");
+    expect(svc.view("t1", actors.hero).points.left).toBe(1);
+    await svc.learn("t1", actors.hero, "s");
+    expect(svc.view("t1", actors.pal).prog.ranks).toEqual({ s: 1 });
+    expect(doc._source.flags.buxaframework.shared.ranks).toEqual({ s: 1 });
+  });
+});
