@@ -7,6 +7,7 @@ import { notices } from "../base/notices.mjs";
 import { createEditorShare } from "./editor-share.mjs";
 import { openMenu, closeMenu } from "./editor-menu.mjs";
 import { createEditorMenus } from "./editor-context.mjs";
+import { createEditorLibrary } from "./editor-library.mjs";
 import { createPanelInput } from "./editor-panel.mjs";
 
 const HISTORY = 60;
@@ -29,6 +30,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
   // Board 60 E: templates, one clipboard for every editor window, .json export / import.
   const share = createEditorShare({ env, newId });
   const menus = createEditorMenus({ env, trees, share, newId });
+  const library = createEditorLibrary({ env, share });
   const panel = createPanelInput({ env, share, newId, abilities });
   const info = (uuid) => { try { const d = env.foundry.utils.fromUuidSync?.(uuid); return d ? { name: d.name, img: d.img } : null; } catch { return null; } };
 
@@ -368,13 +370,21 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       return {
         treeId: this.options.treeId, draft: () => this.draft, commit: (t, o) => this.#commit(t, o), select: (ids) => this.#select(ids),
         addAt: (x, y, o) => this.#addAt(x, y, o), tool: (name) => this.#tool(name), previewAs: () => this.previewAs ?? null, snapOn: () => this.snapOn,
-        setPreview: (id) => { this.previewAs = id; this.#asChip(); this.#paint(false); }
+        setPreview: (id) => { this.previewAs = id; this.#asChip(); this.#paint(false); },
+        // Board 62: drops from the library (and Foundry's own sidebars).
+        hitAt: (x, y) => this.canvas.hitAt(x, y), worldAt: (x, y) => this.canvas.worldAt(x, y), flash: (id) => this.canvas.celebrate(id),
+        rankOf: (id) => (this.sel.nodes.length === 1 && this.sel.nodes[0] === id ? this.rankAt : 0),
+        showRanks: (rank) => { this.tab = "ranks"; this.rankAt = rank; this.#inspector(); }
       };
     }
 
     // --- toolbar, keys, side panel --------------------------------------------------------------------------------
     #wire() {
       const root = this.element;
+      const stage = root.querySelector("[data-te-stage]");
+      stage.addEventListener("dragover", (e) => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; });
+      stage.addEventListener("drop", (e) => { e.preventDefault(); library.drop(e, this.#api()); });
+      library.show(root, library.isOpen());
       root.addEventListener("click", (e) => {
         const b = e.target.closest("[data-te]");
         if (b) this.#tool(b.dataset.te, b);
@@ -413,6 +423,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
     async #tool(what, b) {
       const [cx, cy] = this.#center();
       switch (what) {
+        case "library": return library.show(this.element);
         case "add": case "more": return this.#toolMenu(what, b);
         case "unpreview": this.previewAs = null; this.#asChip(); return this.#paint(false);
         case "templates": {

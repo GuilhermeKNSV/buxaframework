@@ -39,16 +39,24 @@ const ctx = { localize: L, format: F, info, trees: [{ id: "d", name: "Ancient De
 const states = Object.fromEntries(Object.values(tree.nodes).map((n) => [n.id, { state: "learned", rank: n.ranks.length, max: n.ranks.length }]));
 mkdirSync(`${root}design/previews`, { recursive: true });
 const { createEditorShare } = await import("../src/ui/trees/editor-share.mjs");
+const { drawerHtml } = await import("../src/ui/trees/editor-library.mjs");
+const libHtml = drawerHtml({ tab: "skill", source: "all", query: "" }, [
+  { uuid: "Item.a", name: "Fireball", img: icon("svg/fire.svg"), rarity: "rare", kind: "magic" },
+  { uuid: "Item.b", name: "Frost Nova", img: icon("svg/frozen.svg"), rarity: "uncommon", kind: "magic" },
+  { uuid: "Item.c", name: "Arcane Shield", img: icon("svg/shield.svg"), rarity: "epic", kind: "passive" },
+  { uuid: "Item.d", name: "Chain Lightning of the Storm Lord", img: icon("svg/lightning.svg"), rarity: "legendary", kind: "magic" }
+], { L, F });
 const tplList = [{ id: "t1", name: "+1% HP node", node: { ...tree.nodes.iw, label: "+1% HP", size: "sm" } }, { id: "t2", name: "Keystone of the Burning Ninth Circle (fire)", node: { ...tree.nodes.b, size: "lg" } }];
 const tplHtml = createEditorShare({ env: { game: { i18n: { localize: L, format: F }, settings: { get: () => ({ schemaVersion: 1, list: tplList }) } } }, newId: () => "x" }).panelHtml();
 const browser = await chromium.launch();
 let failures = 0;
-for (const [name, sel, tab, rank] of [["ranks", ["iw"], "ranks", 4], ["node", ["iw"], "node", 0], ["needs", ["iw"], "needs", 0], ["empty", [], "node", 0], ["group", [], "node", 0], ["templates", [], "node", 0], ["menu", ["b"], "node", 0], ["menu-line", [], "node", 0], ["node-narrow", ["iw"], "node", 0], ["ranks-narrow", ["iw"], "ranks", 4], ["menu-line-narrow", [], "node", 0]]) {
+for (const [name, sel, tab, rank] of [["ranks", ["iw"], "ranks", 4], ["node", ["iw"], "node", 0], ["needs", ["iw"], "needs", 0], ["empty", [], "node", 0], ["group", [], "node", 0], ["templates", [], "node", 0], ["menu", ["b"], "node", 0], ["menu-line", [], "node", 0], ["library", ["iw"], "node", 0], ["node-narrow", ["iw"], "node", 0], ["ranks-narrow", ["iw"], "ranks", 4], ["menu-line-narrow", [], "node", 0]]) {
   // Narrow: the skill asks for a second, narrow width (~760 px).
   const kind = name.replace(/-narrow$/, "");
   const width = name.endsWith("-narrow") ? 760 : 1240;
   const panel = ins(inspectorView(tree, { nodes: sel, group: kind === "group" ? "g1" : null }, tab, rank, ctx));
   let body = shell({}).replace('<aside class="bxf-te__ins" data-te-ins></aside>', `<aside class="bxf-te__ins" data-te-ins>${panel}</aside>`);
+  if (kind === "library") body = body.replace('<aside class="bxf-te__lib" data-te-lib hidden', `<aside class="bxf-te__lib" data-te-lib`).replace('<div class="bxf-te">', '<div class="bxf-te has-lib">').replace(/(<aside class="bxf-te__lib" data-te-lib[^>]*>)<\/aside>/, `$1${libHtml}</aside>`);
   if (kind === "templates") body = body.replace('<div class="bxf-te__tpls" data-te-tpls hidden></div>', `<div class="bxf-te__tpls" data-te-tpls>${tplHtml}</div>`);
   const file = `${root}design/previews/tree-editor-${name}.html`;
   writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;display:block}#w .window-content{height:740px;padding:0}</style></head><body class="${BODY_CLASSES}"><div id="w">${foundryWindow({ classes: "bxf bxf-tree-editor", title: "Edit tree · Mage", body, width, height: 780 })}</div>

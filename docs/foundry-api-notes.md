@@ -428,3 +428,6 @@ Status: VERIFIED (client/common source).
 ## Files to and from the user (V14 build 369, verified 2026-11-15, board 60 E)
 - `foundry.utils.saveDataToFile(data, type, filename)` (client/utils/helpers.mjs:118): makes a Blob and clicks a download link.
 - `foundry.utils.readTextFromFile(file)` (client/utils/helpers.mjs:138): FileReader → Promise<string>. A file comes from an `<input type="file">` the module creates and clicks.
+
+## Compendium index for the tree library (V14 build 369, verified 2026-11-15, board 62)
+- `CompendiumCollection#getIndex({ fields })` (client/documents/collections/compendium-collection.mjs:336) reuses the index when the fields are already indexed; each entry gets `uuid = this.getUuid(_id)` (:356). Fields used: `img`, `flags.buxaframework.item`.

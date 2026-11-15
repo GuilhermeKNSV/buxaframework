@@ -522,3 +522,17 @@ describe("board 61: line menu", () => {
     expect(E.setLinkType(t, 5, "or")).toBe(t);
   });
 });
+
+describe("board 62: things dragged in", () => {
+  it("a skill, an item and an effect become finished nodes; a drop on a node adds a reward", () => {
+    expect([E.rewardKindOf("magic"), E.rewardKindOf("passive"), E.rewardKindOf("effect"), E.rewardKindOf("item"), E.rewardKindOf(undefined)]).toEqual(["skill", "skill", "effect", "item", "item"]);
+    const fire = E.nodeFromThing("f", 110, 220, { uuid: "Item.fire", name: "Fireball", img: "fire.webp", rarity: "rare", kind: "magic" });
+    expect(fire).toMatchObject({ id: "f", x: 110, y: 220, label: "Fireball", img: "fire.webp", rarity: "rare", size: "sm", ranks: [{ cost: 1, rewards: [{ kind: "skill", uuid: "Item.fire" }] }] });
+    expect(E.nodeFromThing("l", 0, 0, { uuid: "Item.l", name: "Bolt", rarity: "legendary", kind: "item" }).size).toBe("lg");
+    expect(E.nodeFromThing("x", 0, 0, { uuid: "Item.x", name: "X", rarity: "bogus", kind: "effect" })).toMatchObject({ rarity: "common", ranks: [{ rewards: [{ kind: "effect" }] }] });
+    const t = E.addNode(readTree(defaultTree("T")), fire);
+    const two = E.addThing(t, "f", 5, { uuid: "Item.cold", kind: "item" });
+    expect(two.nodes.f.ranks[0].rewards).toEqual([{ kind: "skill", uuid: "Item.fire" }, { kind: "item", uuid: "Item.cold" }]);
+    expect(readTree({ ...two, schemaVersion: 1 }).nodes.f.ranks[0].rewards).toHaveLength(2);
+  });
+});

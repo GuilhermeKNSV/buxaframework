@@ -1,8 +1,10 @@
 {{!-- Tree editor (board 59, phase 3). The canvas lives in [data-te-stage]; the side panel is drawn into [data-te-ins]. --}}
 <div class="bxf-te">
+  <aside class="bxf-te__lib" data-te-lib hidden aria-label="{{localize "BUXA.TreeEd.Lib.Title"}}"></aside>
   <div class="bxf-te__main">
     <div class="bxf-te__tools" role="toolbar">
       <button type="button" class="bxf-te__tool is-add" data-te="add" aria-haspopup="menu"><i class="fa-solid fa-plus" inert></i> {{localize "BUXA.TreeEd.Add"}} <i class="fa-solid fa-caret-down bxf-te__car" inert></i></button>
+      <button type="button" class="bxf-te__tool is-lib" data-te="library" aria-pressed="false"><i class="fa-solid fa-book-open" inert></i> {{localize "BUXA.TreeEd.Lib.Title"}}</button>
       <span class="bxf-te__sep"></span>
       <div class="bxf-te__links" role="radiogroup" aria-label="{{localize "BUXA.TreeEd.LinkType"}}">
         <button type="button" class="bxf-te__tool is-icon" role="radio" aria-checked="true" data-te="link" data-mode="to" aria-label="{{localize "BUXA.TreeEd.Link.to"}}"><i class="fa-solid fa-arrow-right-long" inert></i></button>

@@ -1,4 +1,5 @@
 import { TREE_LIMITS } from "./tree.mjs";
+import { RARITIES } from "../rarity.mjs";
 
 /**
  * Tree editor operations (board 59, phase 3). Pure: each takes a tree draft and returns a new one (the editor keeps
@@ -163,3 +164,21 @@ export function addNeed(tree, id, need) {
 }
 export const patchNeed = (tree, id, i, patch) => { const n = tree.nodes[id]; return n?.needs[i] ? patchNode(tree, id, { needs: n.needs.map((x, j) => (j === i ? { ...x, ...patch } : x)) }) : tree; };
 export const removeNeed = (tree, id, i) => { const n = tree.nodes[id]; return n ? patchNode(tree, id, { needs: n.needs.filter((_, j) => j !== i) }) : tree; };
+
+// --- things dragged in (board 62) ----------------------------------------------------------------------------------
+/** The reward a dragged thing gives: Buxa skills (and passives, branches) are learned, effects gained, the rest given. */
+export const rewardKindOf = (itemKind) => (["magic", "passive", "branch"].includes(itemKind) ? "skill" : itemKind === "effect" ? "effect" : "item");
+
+/**
+ * A finished node from a thing (an item, skill or effect): its picture, name and rarity, big from Legendary up, one
+ * rank for 1 point that gives the thing. thing = { uuid, name, img, rarity, kind }
+ */
+export function nodeFromThing(id, x, y, thing) {
+  const rarity = RARITIES.includes(thing.rarity) ? thing.rarity : "common";
+  const big = RARITIES.indexOf(rarity) >= RARITIES.indexOf("legendary") && rarity !== "special";
+  const node = newNode(id, x, y, { size: big ? "lg" : "sm", img: thing.img ?? "", label: String(thing.name ?? "").slice(0, TREE_LIMITS.name), rarity });
+  return { ...node, ranks: [{ cost: 1, rewards: [{ kind: rewardKindOf(thing.kind), uuid: thing.uuid }] }] };
+}
+
+/** One more reward on a node's rank: the dragged thing. */
+export const addThing = (tree, id, rank, thing) => addReward(tree, id, Math.max(0, Math.min(rank, (tree.nodes[id]?.ranks.length ?? 1) - 1)), { kind: rewardKindOf(thing.kind), uuid: thing.uuid });

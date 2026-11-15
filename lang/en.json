@@ -3489,6 +3489,22 @@
         "zoom": "zoom",
         "rclick": "Right-click",
         "menu": "menu"
+      },
+      "Lib": {
+        "Title": "Library",
+        "skill": "Skills",
+        "item": "Items",
+        "effect": "Effects",
+        "template": "Templates",
+        "world": "World",
+        "packs": "Compendiums",
+        "all": "All",
+        "Find": "Find…",
+        "Loading": "Looking…",
+        "None": "Nothing here. Try All or another tab.",
+        "More": "…and {n} more: search to narrow it down.",
+        "Template": "Template",
+        "Foot": "Drag onto empty space: a new node. Onto a node: one more reward (Shift: a new node beside it)."
       }
     },
     "TreeOverview": {
