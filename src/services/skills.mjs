@@ -51,39 +51,47 @@ export function createSkills({ gateway, rulesOf, limits = () => ({ skill: null, 
     return { uuid: learn.uuid, consume: learn.consume, skill, moves };
   }
 
-  const copy = (src, uuid, branchOf = null) => {
+  const copy = (src, uuid, branchOf = null, extra = null) => {
     const data = src.toObject();
     delete data._id;
-    data.flags = { ...(data.flags ?? {}), [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), skill: { schemaVersion: SKILL_VERSION, source: uuid, ...(branchOf ? { branchOf } : {}) } } };
+    data.flags = { ...(data.flags ?? {}), [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), ...(extra ?? {}), skill: { schemaVersion: SKILL_VERSION, source: uuid, ...(branchOf ? { branchOf } : {}) } } };
     return data;
   };
 
   /** Makes the skill (and a branch's moves) on the actor; nothing half done. */
-  async function make(actor, l) {
+  async function make(actor, l, { extra = null, branchOf = null } = {}) {
     const why = learnBlock(l.uuid, skillsOf(actor).map((s) => s.source).filter(Boolean));
     if (why) return { ok: false, reason: why };
-    const [made] = await docs.create(actor, [copy(l.skill, l.uuid)]);
+    const [made] = await docs.create(actor, [copy(l.skill, l.uuid, branchOf, extra)]);
     if (!made) return { ok: false, reason: "failed" };
+    const ids = [made.id];
     if (l.moves.length) {
       try {
-        await docs.create(actor, l.moves.map((m) => copy(m, m.uuid, made.id)));
+        const moves = await docs.create(actor, l.moves.map((m) => copy(m, m.uuid, made.id, extra)));
+        ids.push(...(moves ?? []).map((m) => m.id));
       } catch {
         await docs.remove(actor, [made.id]).catch(() => {});
         return { ok: false, reason: "failed" };
       }
     }
-    return { ok: true, id: made.id };
+    return { ok: true, id: made.id, ids };
   }
 
-  /** A skill dropped straight on a sheet (sidebar, compendium): taught as it is, nothing used up. */
-  async function teach(actor, uuid) {
+  /**
+   * A skill dropped straight on a sheet (sidebar, compendium): taught as it is, nothing used up.
+   * Skill trees (board 59) also teach this way: `extra` flags mark it granted; `intoBranch` (a branch's source uuid)
+   * puts it inside the character's branch learned from that source. → { ok, skill, moves, ids }
+   */
+  async function teach(actor, uuid, { extra = null, intoBranch = null } = {}) {
     if (!actor?.isOwner) return { ok: false, reason: "not-allowed" };
     const skill = await resolve(uuid);
     if (!skill || !isSkillKind(kindOf(skill))) return { ok: false, reason: "no-skill" };
     const moves = kindOf(skill) === "branch" ? (await Promise.all((rulesOf(skill)?.moves ?? []).map(resolve))).filter((m) => m && isSkillKind(kindOf(m))) : [];
     const src = readSkillFlag(flagOf(skill)).source ?? uuid;
-    const made = await make(actor, { uuid: src, skill, moves });
-    return made.ok ? { ok: true, skill: skill.name, moves: moves.length } : made;
+    const branch = intoBranch ? skillsOf(actor).find((s) => s.kind === "branch" && s.source === intoBranch) : null;
+    if (intoBranch && !branch) return { ok: false, reason: "no-branch" };
+    const made = await make(actor, { uuid: src, skill, moves }, { extra, branchOf: branch?.id ?? null });
+    return made.ok ? { ok: true, skill: skill.name, moves: moves.length, ids: made.ids } : made;
   }
 
   /**

@@ -51,6 +51,8 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
         img: item.img,
         typeName: game.i18n.localize(CONFIG.Item.typeLabels?.[item.type] ?? item.type),
         native: { type: item.type, subtype: item._source?.system?.type?.value },
+        // Board 59: given by a skill tree node ("Mage · Iron Will").
+        grantedBy: (() => { const g = item._source.flags?.[MODULE_ID]?.granted; const t = g ? game.journal?.get(g.tree)?._source?.flags?.[MODULE_ID]?.tree : null; return t ? [t.name, t.nodes?.[g.node]?.label].filter(Boolean).join(" · ") : null; })(),
         weight: typeof weight === "number" ? weight : null,
         flagRules: item._source.flags?.[MODULE_ID]?.item,
         usageFlag: item._source.flags?.[MODULE_ID]?.usage,

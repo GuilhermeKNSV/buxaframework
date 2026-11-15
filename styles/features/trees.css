@@ -175,4 +175,6 @@
   .bxf .window-content textarea.bxf-ti__lore { width: 100%; min-height: 180px; padding: 8px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-text-flavor); font: italic 400 13.5px/1.5 var(--bxf-font-sans); resize: vertical; }
   .bxf .bxf-btn.bxf-ti__danger { border-color: color-mix(in srgb, var(--bxf-invalid) 60%, var(--bxf-line)); color: var(--bxf-invalid); }
   .bxf .bxf-btn.bxf-ti__mini { align-self: flex-end; height: 30px; }
+  /* Item card: given by a skill tree node. */
+  .bxf .bxf-card__granted { grid-column: 1; display: inline-flex; align-items: center; gap: 6px; align-self: start; color: var(--bxf-accent); font: 600 12px var(--bxf-font-sans); }
 }

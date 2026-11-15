@@ -87,3 +87,14 @@ describe("progression service", () => {
     expect(res).toEqual({ checked: 1, failed: 1 });
   });
 });
+
+describe("extra bonus sources (board 59: skill trees)", () => {
+  it("a tree's stat counts in the attribute's total and lists its source", () => {
+    const { actor, svc } = setup();
+    svc.addBonusSource(() => [{ inc: { target: { kind: "attribute", key: "wis", field: "value" }, mode: "flat", value: 2, activation: "always", discovery: "revealed" }, from: { uuid: "tree:t:iw", name: "Mage · Iron Will", img: "" } }]);
+    const before = setup().svc.state(setup().actor).attributes.wis.value;
+    const wis = svc.state(actor).attributes.wis;
+    expect(wis.value).toBe(before + 2);
+    expect(wis.sources.map((s) => s.name)).toContain("Mage · Iron Will");
+  });
+});

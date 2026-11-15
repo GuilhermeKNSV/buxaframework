@@ -21,6 +21,7 @@
     <header class="bxf-card__head">
       <h2 class="bxf-card__name">{{name}}</h2>
       <div class="bxf-card__kind">{{kindText}}{{#if kindBadge}} <span class="bxf-card__badge">✦ {{kindBadge}}</span>{{/if}}</div>
+      {{#if granted}}<div class="bxf-card__granted"><i class="fa-solid fa-diagram-project" inert></i> {{granted}}</div>{{/if}}
       <div class="bxf-card__art{{#if framedArt}} is-framed{{/if}}"><img src="{{img}}" alt="" class="{{#if plainIcon}}bxf-plain-icon{{/if}}"></div>
     </header>
     <div class="bxf-rule"></div>

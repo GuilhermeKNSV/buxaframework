@@ -73,7 +73,8 @@
         "no-rebirth": "This attribute has no rebirths.",
         "not-ready": "Not ready to rebirth yet.",
         "write-failed": "Could not save. Try again.",
-        "busy": "Someone else changed this character at the same time. Try again."
+        "busy": "Someone else changed this character at the same time. Try again.",
+        "granted": "This came from a skill tree: it stays with the character (only the GM can remove it)."
       },
       "InvestedShort": "Invested",
       "LinkPlayers": "Link players",
@@ -467,7 +468,8 @@
           "remove": "when it ends"
         }
       },
-      "StacksTo": "Stacks to {n}"
+      "StacksTo": "Stacks to {n}",
+      "GrantedBy": "From {source}"
     },
     "Config": {
       "Title": "Configure · {name}",
@@ -1070,7 +1072,8 @@
         "no-gm": "A GM must be online for that",
         "too-far": "Too far from your token",
         "no-token": "Your character has no token on this scene",
-        "not-allowed": "You are not allowed to do that"
+        "not-allowed": "You are not allowed to do that",
+        "granted": "This came from a skill tree: it stays with the character (only the GM can remove it)."
       },
       "Menu": {
         "Use": "Use",
@@ -1142,7 +1145,8 @@
         "unknown-operation": "The GM is running an older version of the module.",
         "same-actor": "That is already this character's item.",
         "move-gm": "Only the GM can move items on the map. Drop it on your inventory to pick it up.",
-        "select-token": "Select a token first"
+        "select-token": "Select a token first",
+        "granted": "This came from a skill tree: it stays with the character (only the GM can remove it)."
       },
       "ToWorld": "{item} moved to the Items sidebar.",
       "Drag": {
@@ -2012,7 +2016,8 @@
         "gone": "It is no longer there.",
         "not-allowed": "You can't do that.",
         "no-token": "Your character needs a token on this scene.",
-        "bad-amount": "Wrong amount."
+        "bad-amount": "Wrong amount.",
+        "granted": "This came from a skill tree: it stays with the character (only the GM can remove it)."
       },
       "PopOut": "Open in its own window",
       "InWindow": "Open in its own window.",
@@ -2357,7 +2362,8 @@
         "write-failed": "It could not be saved.",
         "no-selection": "Select tokens on the map first.",
         "bad-amount": "Type a whole number.",
-        "no-effect": "Pick an effect."
+        "no-effect": "Pick an effect.",
+        "granted": "This came from a skill tree: it stays with the character (only the GM can remove it)."
       },
       "NoSelection": "Select tokens on the map first.",
       "Apply": "Apply",
@@ -3136,7 +3142,10 @@
       "Learn": "Learn",
       "LearnNext": "Learn the next rank",
       "Refund": "Refund",
-      "Maxed": "All ranks learned."
+      "Maxed": "All ranks learned.",
+      "PointTitle": "A skill tree point",
+      "PointAsk": "Which tree gets the point from {item}?",
+      "PointGot": "+1 point in {tree}."
     },
     "TreeNode": {
       "Unnamed": "Node",
@@ -3176,7 +3185,12 @@
         "no-gm": "A GM must be connected for a shared tree.",
         "failed": "That did not work; nothing changed.",
         "reward-failed": "A reward could not be given; nothing changed.",
-        "not-allowed": "Only the owner can do that."
+        "not-allowed": "Only the owner can do that.",
+        "granted": "This came from a skill tree: only the GM (or a refund) can remove it.",
+        "needs-item": "You need the item this node changes.",
+        "no-branch": "Learn the branch first: this move goes inside it.",
+        "reward-missing": "A reward of this node no longer exists; tell the GM.",
+        "not-accepted": "This tree does not take points from this item."
       }
     },
     "TreeEd": {

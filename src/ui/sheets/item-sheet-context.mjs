@@ -113,6 +113,7 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
     nameColor: `var(--bxf-rarity-${view.rarity}-name)`,
     kindBadge: ["magic", "passive", "branch"].includes(view.kind) ? localize(`BUXA.Disc.ItemKind.${view.kind}`) : view.kind === "effect" ? localize("BUXA.Disc.EffectBadge") : "",
     kindText: (display.rarityInSubtitle ? `${rarityName} ${typeText}` : typeText).trim(),
+    granted: item.grantedBy ? format("BUXA.Item.GrantedBy", { source: item.grantedBy }) : "",
     tintClass: `bxf-card--tint-${display.tint}`,
     mainNote: noteParts.join(" · "),
     rollTag,

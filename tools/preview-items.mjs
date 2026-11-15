@@ -44,7 +44,7 @@ const rulesFor = (s, i) => {
 const cards = SAMPLES.map((s, i) => {
   const context = prepareItemSheetContext({
     effectInfo: fxInfo, skillInfo, attributeLabel: (k) => labels[k] ?? k, resourceLabel: (id) => (id === "hp" ? "Health" : id),
-    item: { name: s.name, img: pathToFileURL(foundryPublic + s.img).href, typeName: "Loot", weight: 1, flagRules: rulesFor(s, i), usageFlag: usage[s.name], owned: true, actor: { abilities, level: 12 } },
+    item: { name: s.name, img: pathToFileURL(foundryPublic + s.img).href, typeName: "Loot", weight: 1, grantedBy: i === 3 ? "Mage · Iron Will" : null, flagRules: rulesFor(s, i), usageFlag: usage[s.name], owned: true, actor: { abilities, level: 12 } },
     isGM: i === 5, framedArt: i === 1, localize, format,
     targetLabel: (t) => `${labels[t.key] ?? t.key}${t.field === "mod" ? " Modifier" : ""}`
   });

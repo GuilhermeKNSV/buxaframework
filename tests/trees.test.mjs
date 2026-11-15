@@ -195,3 +195,58 @@ describe("tree editor operations (phase 3)", () => {
     expect(readTree(t).nodes.a.ranks[4].rewards[0].value).toBe(1);
   });
 });
+
+import { createTreeRewards, isGranted } from "../src/services/tree-rewards.mjs";
+import { statIncreases, increaseTarget } from "../src/core/trees/rewards.mjs";
+describe("tree rewards (phase 4)", () => {
+  const setup = () => {
+    let k = 0;
+    const actor = { items: [{ id: "old", uuid: "Actor.a.Item.old", flags: { buxaframework: { origin: "Item.rusty" } }, data: { name: "Rusty Sword" } }], effects: [] };
+    const world = { "Item.sword": { name: "Sword" }, "Item.rusty": { name: "Rusty Sword" }, "Item.fine": { name: "Fine Sword" } };
+    const docs = {
+      resolve: async (u) => (world[u] ? { parent: null, toObject: () => ({ _id: "w", name: world[u].name, flags: {} }) } : null),
+      items: (a) => a.items.map((i) => ({ id: i.id, uuid: i.uuid, flags: i.flags, stats: {} })),
+      data: (a, id) => { const i = a.items.find((x) => x.id === id); return { _id: id, ...i.data, flags: i.flags }; },
+      create: async (a, data) => data.map((d) => { const it = { id: `i${++k}`, uuid: `Actor.a.Item.i${k}`, flags: d.flags ?? {}, data: d }; a.items.push(it); return it; }),
+      remove: async (a, ids) => { a.items = a.items.filter((i) => !ids.includes(i.id)); },
+      markEffect: async (a, id, flags) => { a.effects.find((e) => e.id === id).flags = flags; },
+      removeEffect: async (a, id) => { a.effects = a.effects.filter((e) => e.id !== id); }
+    };
+    const skills = { teach: async (a, uuid, o) => (uuid === "Item.known" ? { ok: false, reason: "known" } : { ok: true, ids: (await docs.create(a, [{ name: uuid, flags: { buxaframework: o.extra } }])).map((x) => x.id) }) };
+    const effects = { dropCondition: async (a) => { const id = `e${++k}`; a.effects.push({ id }); return { ok: true, id }; } };
+    return { actor, svc: createTreeRewards({ moduleId: "buxaframework", docs, skills, effects }) };
+  };
+  const ctx = { treeId: "t", nodeId: "n", rank: 1 };
+  it("items and skills come marked granted; effects are applied and marked; refunds undo them", async () => {
+    const { actor, svc } = setup();
+    const a = await svc.apply(actor, { kind: "item", uuid: "Item.sword" }, ctx);
+    expect(actor.items.at(-1).flags.buxaframework).toMatchObject({ granted: { tree: "t", node: "n", rank: 1 }, origin: "Item.sword" });
+    const s = await svc.apply(actor, { kind: "skill", uuid: "Item.fireball" }, ctx);
+    expect(await svc.apply(actor, { kind: "skill", uuid: "Item.known" }, ctx)).toBeNull();
+    const e = await svc.apply(actor, { kind: "effect", uuid: "Item.aura" }, ctx);
+    expect(actor.effects[0].flags.granted.node).toBe("n");
+    expect(await svc.apply(actor, { kind: "item", uuid: "Item.nope" }, ctx)).toMatchObject({ ok: false, reason: "reward-missing" });
+    for (const r of [e, s, a]) await svc.undo(actor, r);
+    expect(actor.items.map((i) => i.id)).toEqual(["old"]);
+    expect(actor.effects).toEqual([]);
+  });
+  it("exchange takes the old item and gives the new one; refund brings the old one back; it needs the old one", async () => {
+    const { actor, svc } = setup();
+    const r = await svc.apply(actor, { kind: "exchange", uuid: "Item.rusty", to: "Item.fine" }, ctx);
+    expect(actor.items.map((i) => i.data.name)).toEqual(["Fine Sword"]);
+    await svc.undo(actor, r);
+    expect(actor.items.map((i) => i.data.name)).toEqual(["Rusty Sword"]);
+    expect(await svc.apply(actor, { kind: "upgrade", uuid: "Item.sword", to: "Item.fine" }, ctx)).toMatchObject({ ok: false, reason: "needs-item" });
+    const rm = await svc.apply(actor, { kind: "remove", uuid: "Item.rusty" }, ctx);
+    expect(actor.items).toHaveLength(0);
+    await svc.undo(actor, rm);
+    expect(actor.items).toHaveLength(1);
+    expect(isGranted({ flags: { buxaframework: { granted: {} } } })).toBe(true);
+  });
+  it("stats count live from learned ranks, mapped to Buxa's increase targets", () => {
+    const t = readTree({ ...defaultTree("T"), nodes: { iw: n({ start: true, label: "Iron Will", ranks: [1, 2, 3].map(() => ({ cost: 1, rewards: [{ kind: "stat", target: { kind: "resource", key: "hp", field: "max" }, mode: "percent", value: 1 }] })) }), dr: n({ ranks: [{ cost: 1, rewards: [{ kind: "stat", target: { kind: "other", key: "damageReduction", field: "value" }, mode: "flat", value: 2 }] }] }) } });
+    const inc = statIncreases(t, { ranks: { iw: 2, dr: 1 } });
+    expect(inc.map((x) => [x.inc.target.kind, x.inc.target.key, x.inc.mode, x.inc.value])).toEqual([["resource", "hp", "percent", 1], ["resource", "hp", "percent", 1], ["stat", "damageReduction", "flat", 2]]);
+    expect(increaseTarget({ kind: "attribute", key: "con", field: "mod" })).toEqual({ kind: "attribute", key: "con", field: "mod" });
+  });
+});

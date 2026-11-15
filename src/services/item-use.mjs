@@ -35,6 +35,8 @@ function holdsContents(item) {
  */
 export function createItemUse({ gateway, roll, postChat, deleteItem, createTransformed, transformInPlace = null, resources = null, effects = null, learnFrom = null, journal, logger }) {
   const busy = new Set();
+  // Board 59: an item that gives a skill tree point (set by the trees once they exist). fn(item) → result | null
+  let treePoint = null;
 
   const usageOf = (item) => item._source?.flags?.[MODULE_ID]?.usage;
   const quantityOf = (item) => item._source?.system?.quantity ?? 1;
@@ -127,6 +129,8 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
     try {
       // Learn skill (board 57 A): using the item teaches its skill (asks first); nothing else of the item runs.
       if (rules?.learn?.uuid && learnFrom && (rules.kind ?? "item") === "item") return await learnFrom(item);
+      // A skill tree point: the player picks which tree gets it, and one item is used up.
+      if (treePoint) { const r = await treePoint(item); if (r) return r; }
       // A passive is always on; a branch is used through its moves (board 57 A).
       if (rules?.kind === "passive" || rules?.kind === "branch") return { ok: false, reason: "not-usable" };
       // Attached effects: targets are settled before anything is charged (a closed picker or no target costs nothing).
@@ -225,5 +229,5 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
     return res.ok ? { ...res, cost } : res;
   }
 
-  return { use, recharge: rechargeItem, restore };
+  return { use, recharge: rechargeItem, restore, setTreePoint: (fn) => { treePoint = fn; } };
 }

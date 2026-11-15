@@ -1,6 +1,7 @@
 import { MODULE_ID } from "../data/module.mjs";
 import { TREE_VERSION, defaultTree, readTree } from "../core/trees/tree.mjs";
 import { PROGRESS_VERSION, readProgress, pointsOf, nodeState, withRank, canRefund, withoutRank } from "../core/trees/progress.mjs";
+import { statIncreases } from "../core/trees/rewards.mjs";
 
 /**
  * Skill trees (board 59, owner 2026-11-14). Trees live on JournalEntry documents (flag `tree`) in a Buxa folder, so
@@ -146,5 +147,8 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     return writeProgress(t, actor, (p) => withoutRank(p, nodeId), "tree-refund");
   }
 
-  return { list, get, create, edit, duplicate, remove, treesOf, view, givePoints, itemPoint, treesForItem, learn, refund, progressOf, treeOf };
+  /** Stat rewards of every tree a character has (they count live, like item increases). → [{ inc, treeId, tree, label }] */
+  const increasesOf = (actor) => treesOf(actor).flatMap((t) => statIncreases(t.tree, progressOf(t, actor)).map((x) => ({ ...x, treeId: t.id, tree: t.tree })));
+
+  return { list, get, create, edit, duplicate, remove, treesOf, view, givePoints, itemPoint, treesForItem, learn, refund, progressOf, treeOf, increasesOf };
 }

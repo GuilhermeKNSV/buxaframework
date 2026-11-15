@@ -206,6 +206,8 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   async function takeOut(actor, itemId, quantity) {
     const item = find(actor, itemId);
     if (!item) return { ok: false, reason: "missing" };
+    // Board 59: what a skill tree gave stays (only the GM or a refund removes it).
+    if (docOf(actor, itemId)?._source?.flags?.[MODULE_ID]?.granted) return { ok: false, reason: "granted" };
     if (!(Number.isInteger(quantity) && quantity >= 1 && quantity <= item.quantity)) return { ok: false, reason: "bad-amount" };
     const data = docOf(actor, itemId).toObject();
     data.system = { ...data.system, quantity, equipped: false };

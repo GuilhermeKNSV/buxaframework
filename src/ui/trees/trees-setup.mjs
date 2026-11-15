@@ -5,15 +5,20 @@ import { createTreeConfigClass } from "./tree-config.mjs";
 import { createSheetTrees } from "./sheet-trees.mjs";
 import { createTreeEditorClass } from "./tree-editor.mjs";
 import { AuthorityRejection } from "../../services/authority.mjs";
+import { createTreeRewards, isGranted } from "../../services/tree-rewards.mjs";
+import { notices } from "../base/notices.mjs";
 
 /**
  * Skill trees (board 59, owner 2026-11-14), wired at init: the service (trees on JournalEntry documents in a Buxa
  * folder that the Journal sidebar hides), the Skill Trees sidebar tab and its windows.
  * Learning and refunding: on the player's own character directly; in a shared tree (stored on the Journal entry, which
  * players cannot write) through the active GM (authority relay), checked for the asking user.
- * deps: { env, gateway, authority, BuxaAppMixin, levelOf(actor), statLabel(target) } → { trees, open, sheetTab }
+ * Rewards (phase 4): items, skills and effects are made on the character and marked granted (players cannot give,
+ * drop or delete them; the GM can, and a refund does); stats feed Buxa's increase sums (progression bonus source).
+ * deps: { env, gateway, authority, BuxaAppMixin, levelOf(actor), statLabel(target), progression, skills, effects }
+ *   → { trees, open, sheetTab }
  */
-export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, levelOf, statLabel = null }) {
+export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, levelOf, statLabel = null, progression = null, skills = null, effects = null, itemUse = null }) {
   // What a stat reward changes, in words: dnd5e's ability names, else the key.
   statLabel ??= (t) => targets().find((x) => x.value === `${t?.kind}:${t?.key}:${t?.field}`)?.label ?? t?.key ?? "";
   const L = (k) => env.game.i18n.localize(k);
@@ -22,8 +27,23 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     const found = env.game.folders.find((f) => f.type === "JournalEntry" && isFolder(f));
     return found ?? env.getDocumentClass("Folder").create({ name: L("BUXA.Tree.FolderName"), type: "JournalEntry", flags: { [MODULE_ID]: { treesFolder: true } } });
   }
+  const refundOpt = { buxaTreeRefund: true };
+  const rewards = createTreeRewards({
+    moduleId: MODULE_ID,
+    skills: skills ?? { teach: async () => ({ ok: false, reason: "no-skill" }) },
+    effects: effects ?? { dropCondition: async () => ({ ok: false }) },
+    docs: {
+      resolve: (uuid) => env.foundry.utils.fromUuid(uuid).catch(() => null),
+      items: (actor) => [...actor.items].map((i) => ({ id: i.id, uuid: i.uuid, flags: i._source.flags, stats: i._source._stats })),
+      data: (actor, id) => actor.items.get(id)?.toObject(),
+      create: (actor, data) => actor.createEmbeddedDocuments("Item", data),
+      remove: (actor, ids) => actor.deleteEmbeddedDocuments("Item", ids, refundOpt),
+      markEffect: (actor, id, flags) => actor.effects.get(id)?.update({ [`flags.${MODULE_ID}`]: flags }),
+      removeEffect: (actor, id) => actor.effects.get(id)?.delete(refundOpt)
+    }
+  });
   const trees = createTrees({
-    gateway,
+    gateway, rewards,
     docs: {
       all: () => (env.game.journal ? [...env.game.journal].filter((j) => j._source?.flags?.[MODULE_ID]?.tree) : []),
       create: async (data) => env.getDocumentClass("JournalEntry").create({ ...data, folder: (await folder())?.id ?? null, ownership: { default: 1 } }),
@@ -43,8 +63,7 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
       const name = env.game.i18n.localize(a.label ?? key);
       out.push({ value: `attribute:${key}:value`, label: name }, { value: `attribute:${key}:mod`, label: env.game.i18n.format("BUXA.TreeEd.Target.mod", { name }) });
     }
-    out.push({ value: "resource:hp:max", label: L("BUXA.TreeEd.Target.hp") });
-    for (const r of env.game.settings.get(MODULE_ID, "progression")?.resources ?? []) if (r?.id && r.id !== "hp") out.push({ value: `resource:${r.id}:max`, label: env.game.i18n.format("BUXA.TreeEd.Target.res", { name: r.label ?? r.id }) });
+    for (const r of env.game.settings.get(MODULE_ID, "progression")?.resources ?? []) if (r?.id) out.push({ value: `resource:${r.id}:max`, label: env.game.i18n.format("BUXA.TreeEd.Target.res", { name: r.label ?? r.id }) });
     out.push({ value: "other:damageReduction:value", label: L("BUXA.TreeEd.Target.dr") });
     return out;
   };
@@ -62,19 +81,69 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
       const user = env.game.users.get(senderId);
       const actor = env.foundry.utils.fromUuidSync?.(payload.actorUuid);
       if (!actor || !user || !actor.testUserPermission(user, "OWNER")) throw new AuthorityRejection("not-allowed");
-      return ops[op]({ ...payload, actor }, user.isGM);
+      const r = await ops[op]({ ...payload, actor }, user.isGM);
+      if (r?.ok !== false) recalc(trees.get(payload.treeId), actor);
+      return r;
     });
   }
+  // Stats from trees count in Buxa's sums, shown with their tree and node as the source.
+  progression?.addBonusSource((actor) => trees.increasesOf(actor).map((x) => ({ inc: x.inc, from: { uuid: `tree:${x.treeId}:${x.nodeId}`, name: `${x.tree.name} · ${x.label || L("BUXA.TreeNode.Unnamed")}`, img: x.tree.img } })));
+  // What a tree gave stays: players cannot delete it (the GM can; a refund does).
+  const guard = (doc, options, userId) => {
+    if (!isGranted(doc, MODULE_ID) || options?.buxaTreeRefund || env.game.users.get(userId)?.isGM) return true;
+    if (userId === env.game.user.id) notices.warn(L("BUXA.TreeNode.Why.granted"));
+    return false;
+  };
+  env.Hooks.on("preDeleteItem", guard);
+  env.Hooks.on("preDeleteActiveEffect", guard);
+  /** After learning or refunding: resources linked to dnd5e follow the new maxima (shared: every character of it). */
+  const recalc = (t, actor) => { for (const a of t?.tree.progress === "shared" ? t.tree.assigned.map((id) => env.game.actors.get(id)).filter(Boolean) : [actor]) progression?.recalc?.(a); };
+
   /** Learn / refund: shared trees (or a character this user may not write) go through the GM. */
   async function act(op, payload) {
     const actor = env.foundry.utils.fromUuidSync?.(payload.actorUuid);
     const t = trees.get(payload.treeId);
     if (!actor || !t) return { ok: false, reason: "missing" };
-    if (t.tree.progress !== "shared" || env.game.user.isGM) return ops[op]({ ...payload, actor }, env.game.user.isGM);
+    if (t.tree.progress !== "shared" || env.game.user.isGM) { const r = await ops[op]({ ...payload, actor }, env.game.user.isGM); if (r?.ok !== false) recalc(trees.get(payload.treeId), actor); return r; }
     if (!authority) return { ok: false, reason: "no-gm" };
     const r = await authority.request(`tree-${op}`, payload);
     return r.ok ? r.result : { ok: false, reason: r.error === "no-gm" || r.error === "NO_GM" ? "no-gm" : "failed" };
   }
+  /**
+   * Using an item that trees accept (Settings → points from an item): which tree gets the point (asked when more than
+   * one), then one item is used up. → result, or null when no tree of this character takes this item.
+   */
+  async function pointFrom(item) {
+    const actor = item.parent;
+    if (!actor || actor.documentName !== "Actor") return null;
+    const source = item._source.flags?.[MODULE_ID]?.origin ?? item._source._stats?.compendiumSource ?? null;
+    const list = trees.treesForItem(actor, item.uuid, source);
+    if (!list.length) return null;
+    let id = list[0].id;
+    if (list.length > 1) {
+      const buttons = list.map((t) => ({ action: t.id, label: t.tree.name }));
+      id = await env.foundry.applications.api.DialogV2.wait({ window: { title: L("BUXA.TreeSheet.PointTitle") }, classes: ["bxf", "bxf-dialog"], content: `<p>${env.game.i18n.format("BUXA.TreeSheet.PointAsk", { item: item.name })}</p>`, buttons, rejectClose: false }).catch(() => null);
+      if (!id) return { ok: false, reason: "cancelled" };
+    }
+    const t = trees.get(id);
+    const accepted = t.tree.earn.item.uuids.length ? (t.tree.earn.item.uuids.includes(item.uuid) ? item.uuid : source) : item.uuid;
+    const r = t.tree.progress === "shared" && !env.game.user.isGM && authority
+      ? await authority.request("tree-point", { treeId: id, actorUuid: actor.uuid, itemUuid: accepted }).then((x) => (x.ok ? x.result : { ok: false, reason: "failed" }))
+      : await trees.itemPoint(id, actor, accepted);
+    if (r?.ok === false) { notices.warn(L(`BUXA.TreeNode.Why.${r.reason}`)); return { ok: false, reason: "cancelled" }; }
+    const q = Number(item._source.system?.quantity ?? 1);
+    if (q > 1) await item.update({ "system.quantity": q - 1 }); else await item.delete();
+    notices.info(env.game.i18n.format("BUXA.TreeSheet.PointGot", { tree: t.tree.name }));
+    return { ok: true, quiet: true };
+  }
+  authority?.register("tree-point", async ({ payload, senderId }) => {
+    const user = env.game.users.get(senderId);
+    const actor = env.foundry.utils.fromUuidSync?.(payload.actorUuid);
+    if (!actor || !user || !actor.testUserPermission(user, "OWNER")) throw new AuthorityRejection("not-allowed");
+    return trees.itemPoint(payload.treeId, actor, payload.itemUuid);
+  });
+  itemUse?.setTreePoint?.(pointFrom);
+
   const sheetTab = createSheetTrees({ env, trees, act, statLabel, openAssign: (id) => open.assign(id) });
   // The trees' folder stays out of the Journal sidebar.
   env.Hooks.on("renderJournalDirectory", (_app, html) => {

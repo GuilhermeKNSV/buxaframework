@@ -62,7 +62,7 @@ describe("skills service: a skill dropped on a sheet", () => {
     let n = 0;
     const svc = createSkills({ gateway: {}, rulesOf: (i) => i._source.flags.buxaframework.item, resolve: async (u) => world[u] ?? null,
       docs: { create: async (_a, data) => data.map((d) => { const it = { id: `n${++n}`, name: d.name, _source: { flags: d.flags, system: {} } }; actor.items.push(it); return it; }), remove: async () => {} } });
-    expect(await svc.teach(actor, "Item.fm")).toEqual({ ok: true, skill: "fm", moves: 1 });
+    expect(await svc.teach(actor, "Item.fm")).toMatchObject({ ok: true, skill: "fm", moves: 1, ids: ["n1", "n2"] });
     expect(actor.items).toHaveLength(2);
     expect((await svc.teach(actor, "Item.fm")).reason).toBe("known");
     expect((await svc.teach(actor, "Item.sw")).reason).toBe("no-skill");

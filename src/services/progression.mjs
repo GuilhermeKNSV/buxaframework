@@ -18,6 +18,8 @@ import { readInstance, instanceIncreases } from "../core/effects/instances.mjs";
  */
 export function createProgression({ gateway, getConfig, getUser, now = () => Date.now(), events, logger }) {
   const ledgerOf = (actor) => readLedger(actor._source?.flags?.[MODULE_ID]?.progression).ledger;
+  // Other features that add increases (board 59: skill tree stat rewards). fn(actor) → [{ inc, from: { uuid, name, img } }]
+  const sources = [];
 
   /** Active item increases on an actor, keyed by "kind:id" (value field only). */
   function bonusIndex(actor) {
@@ -47,6 +49,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
       if (!inst) continue;
       for (const inc of instanceIncreases(inst)) add(inc, { uuid: ae.uuid, name: inst.name, img: inst.img, effect: true });
     }
+    for (const fn of sources) for (const e of fn(actor) ?? []) add(e.inc, { ...e.from, effect: true });
     return {
       bonusFor: (kind, id) => (index.get(`${kind}:${id}`) ?? []).map((e) => e.inc),
       listFor: (kind, id) => (index.get(`${kind}:${id}`) ?? []).map((e) => ({
@@ -251,7 +254,8 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
   const impactInput = (actor) => ({ name: actor.name, ledger: ledgerOf(actor), bonusFor: bonusIndex(actor).bonusFor });
 
   if (!logger) throw new Error("progression service needs a logger");
-  return { sweep, bonusFor, impactInput, sourcesFor, state, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
+  const addBonusSource = (fn) => { sources.push(fn); };
+  return { addBonusSource, sweep, bonusFor, impactInput, sourcesFor, state, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
 }
 
 function setNested(obj, path, value) {
