@@ -3162,7 +3162,10 @@
       },
       "DropSwapItem": "Drop the item a swap uses up",
       "ImportNew": "Import a tree",
-      "Imported": "Imported {name}."
+      "Imported": "Imported {name}.",
+      "DelCurTitle": "Delete a point type",
+      "DelCurAsk": "Delete {name}?",
+      "DelCurAskUsed": "Delete {name}? {n} ranks are paid in it: they will cost the tree's points instead."
     },
     "TreeSheet": {
       "Tab": "Skill trees",

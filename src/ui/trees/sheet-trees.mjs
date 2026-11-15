@@ -151,9 +151,13 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
     const v = trees.view(s.treeId, sheet.actor);
     const plan = (s.plans.get(s.treeId) ?? []).filter((id) => v?.tree.nodes[id]);
     if (!plan.length) { bar.hidden = true; return; }
-    const cost = plan.reduce((n, id) => n + (v.tree.nodes[id].ranks[v.prog.ranks[id] ?? 0]?.cost ?? 0), 0);
+    // Each rank is paid in the tree's points or in its point type: the plan needs enough of each.
+    const need = {};
+    for (const id of plan) { const r = v.tree.nodes[id].ranks[v.prog.ranks[id] ?? 0]; if (r) need[r.cur || ""] = (need[r.cur || ""] ?? 0) + r.cost; }
+    const cost = Object.values(need).reduce((n, x) => n + x, 0);
+    const short = Object.entries(need).some(([cur, n]) => n > (cur ? v.currencies?.[cur]?.left ?? 0 : v.points.left));
     bar.hidden = false;
-    bar.innerHTML = `<span>${F("BUXA.TreeSheet.PlanSize", { n: plan.length, cost })}</span><button type="button" class="bxf-btn bxf-btn--primary" data-tt="learnplan"${cost > v.points.left ? " disabled" : ""}>${L("BUXA.TreeSheet.LearnPlan")}</button><button type="button" class="bxf-tt__tool" data-tt="clearplan" aria-label="${L("BUXA.TreeSheet.ClearPlan")}"><i class="fa-solid fa-xmark" inert></i></button>`;
+    bar.innerHTML = `<span>${F("BUXA.TreeSheet.PlanSize", { n: plan.length, cost })}</span><button type="button" class="bxf-btn bxf-btn--primary" data-tt="learnplan"${short ? " disabled" : ""}>${L("BUXA.TreeSheet.LearnPlan")}</button><button type="button" class="bxf-tt__tool" data-tt="clearplan" aria-label="${L("BUXA.TreeSheet.ClearPlan")}"><i class="fa-solid fa-xmark" inert></i></button>`;
   }
 
   function search(sheet, text, next = false) {

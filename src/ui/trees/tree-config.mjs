@@ -92,7 +92,14 @@ export function createTreeConfigClass({ api }, BuxaAppMixin, { env, trees }) {
           case "item": return edit((t) => ({ ...t, earn: { ...t.earn, item: { ...t.earn.item, on: !t.earn.item.on } } }));
           case "unitem": return edit((t) => dropFrom(t, b.dataset.list ?? "earn", v));
           case "addCur": return edit((t) => ({ ...t, currencies: [...t.currencies, { id: env.foundry.utils.randomID(8), name: L("BUXA.Tree.NewCurrency"), img: "", color: "#e07a7a", levels: { on: false, every: 1, points: 1 }, gm: true, items: [] }] }));
-          case "delCur": return edit((t) => ({ ...t, currencies: t.currencies.filter((c) => c.id !== v) }));
+          case "delCur": {
+            // Ranks priced in it go back to the tree's points (the tree reader does that); ask first.
+            const t0 = trees.get(id)?.tree;
+            const used = Object.values(t0?.nodes ?? {}).reduce((n, x) => n + x.ranks.filter((r) => r.cur === v).length, 0);
+            const name = t0?.currencies.find((c) => c.id === v)?.name ?? "";
+            const sure = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Tree.DelCurTitle") }, classes: ["bxf", "bxf-dialog"], content: `<p>${F(used ? "BUXA.Tree.DelCurAskUsed" : "BUXA.Tree.DelCurAsk", { name, n: used })}</p>`, rejectClose: false }).catch(() => false);
+            return sure ? edit((t) => ({ ...t, currencies: t.currencies.filter((c) => c.id !== v) })) : null;
+          }
           case "curLevels": return edit((t) => patchCur(t, v, (c) => ({ levels: { ...c.levels, on: !c.levels.on } })));
           case "curGm": return edit((t) => patchCur(t, v, (c) => ({ gm: !c.gm })));
           case "curImg": {

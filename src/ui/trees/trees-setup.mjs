@@ -52,7 +52,8 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
       all: () => (env.game.journal ? [...env.game.journal].filter((j) => j._source?.flags?.[MODULE_ID]?.tree) : []),
       create: async (data) => env.getDocumentClass("JournalEntry").create({ ...data, folder: (await folder())?.id ?? null, ownership: { default: 1 } }),
       remove: (doc) => doc.delete(),
-      actor: (id) => env.game.actors?.get(id) ?? null
+      actor: (id) => env.game.actors?.get(id) ?? null,
+      actors: () => [...(env.game.actors ?? [])]
     },
     levelOf,
     attrOf: (actor, key) => Number(actor?.system?.abilities?.[key]?.value) || 0,
