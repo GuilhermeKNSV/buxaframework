@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skill Trees Tab</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+*{box-sizing:border-box}
+.wrap{width:1660px;padding:40px 44px 48px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:18px}
+.tag{font:700 24px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:32px;height:32px;line-height:32px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:12px;padding:0 5px}
+.lead{font-size:16px;color:#c9d1e0;line-height:1.5;max-width:1200px}
+.lead b{color:#fff}
+.h2{font:700 19px 'Barlow Condensed',sans-serif;letter-spacing:.06em;margin-top:22px;display:flex;align-items:center;gap:10px}
+.h2 i{font-style:normal;display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;border:1px solid #d9b25a;color:#d9b25a;font-size:14px}
+.note{font-size:14.5px;color:#aab2c3;line-height:1.5}
+.note b{color:#f2f4f8}
+.row{display:flex;gap:26px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:12px}
+/* window */
+.win{background:#0d1220;border:1px solid #46526f;box-shadow:0 22px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden}
+.bar{height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 16px;background:#07090f;border-bottom:1px solid #1c2438;font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.bar i{font-style:normal;color:#8b95a8}
+.body{display:flex;flex:1;min-height:0}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+/* toolbar */
+.tb{height:52px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid #1c2438;background:linear-gradient(180deg,#111829,#0d1220)}
+.tbtn{height:34px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;border:1px solid #2c3652;background:#141b2c;font:600 14px Barlow,sans-serif;color:#e6e9f0;white-space:nowrap}
+.tbtn.ic{width:34px;padding:0;justify-content:center;font-size:16px}
+.tbtn.gold{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.tbtn .car{font-size:10px;opacity:.7}
+.sep{width:1px;height:26px;background:#2c3652;margin:0 4px}
+.lines{display:inline-flex;border:1px solid #2c3652}
+.lines span{width:40px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;color:#aab2c3;border-right:1px solid #2c3652;background:#141b2c}
+.lines span:last-child{border-right:none}
+.lines span.on{background:#2a2414;color:#d9b25a;box-shadow:inset 0 -2px 0 #d9b25a}
+.lines span.or.on{color:#e07a7a}
+.grow{flex:1}
+/* canvas */
+.cv{position:relative;flex:1;background:radial-gradient(circle at 45% 40%,#1a1630,#0a0c16 72%);overflow:hidden}
+.cv::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:24px 24px}
+.cv svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px}
+.node .im{width:100%;height:100%;border:2px solid var(--c);background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 45%,#1a1f2e),#0b0e18 75%);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 16px color-mix(in srgb,var(--c) 55%,transparent)}
+.node.lg{width:66px;height:66px}.node.lg .im{border-width:3px;font-size:28px}
+.node.round .im{border-radius:50%}
+.node.sel::after{content:"";position:absolute;inset:-7px;border:2px dashed #fff}
+.node .start{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border:6px solid transparent;border-bottom:8px solid #d9b25a}
+.box{position:absolute;border:1.5px dashed #d9b25a;background:rgba(217,178,90,.08)}
+.grp{position:absolute;border:2px solid #c96bd8;background:rgba(201,107,216,.05)}
+.grp b{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:#0d1220;padding:0 8px;font:700 15px 'Barlow Condensed',sans-serif;color:#c96bd8}
+.hint{position:absolute;left:14px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap}
+.key{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;background:rgba(7,9,15,.82);border:1px solid #2c3652;font-size:12.5px;color:#aab2c3}
+.key b{color:#f2f4f8;font-weight:600}
+.callout{position:absolute;font:600 13px Barlow,sans-serif;color:#d9b25a;background:rgba(7,9,15,.85);padding:4px 9px;border:1px solid #d9b25a55}
+/* menus */
+.menu{width:230px;background:#0b0f1a;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.6);padding:5px;display:flex;flex-direction:column;gap:1px}
+.menu .t{font:600 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8;padding:6px 10px 4px}
+.mi{height:34px;display:flex;align-items:center;gap:10px;padding:0 10px;font-size:14px;color:#e6e9f0}
+.mi .k{margin-left:auto;font-size:12px;color:#9aa3b5}
+.mi .ico{width:18px;text-align:center;color:#aab2c3}
+.mi.on{background:#1c2236;box-shadow:inset 2px 0 0 #d9b25a}
+.mi.red{color:#e07a7a}.mi.red .ico{color:#e07a7a}
+.mi .sub{margin-left:auto;color:#9aa3b5}
+.msep{height:1px;background:#1f2840;margin:4px 6px}
+/* side panel */
+.side{width:300px;flex:none;border-left:1px solid #1c2438;background:#0a0e19;display:flex;flex-direction:column}
+.stabs{display:flex;border-bottom:1px solid #1f2840}
+.stabs span{flex:1;height:40px;display:flex;align-items:center;justify-content:center;font:600 13px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8}
+.stabs span.on{color:#f2f4f8;box-shadow:inset 0 -2px 0 #d9b25a}
+.sbody{padding:14px;display:flex;flex-direction:column;gap:12px}
+.lbl{font:600 11.5px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}
+.input{height:34px;border:1px solid #46526f;background:#07090f;display:flex;align-items:center;padding:0 10px;font-size:14px;color:#e6e9f0}
+.seg{display:inline-flex;border:1px solid #46526f}
+.seg span{padding:0 12px;height:30px;display:inline-flex;align-items:center;font-size:13px;color:#aab2c3;border-right:1px solid #46526f}
+.seg span:last-child{border-right:none}
+.seg span.on{background:#d9b25a;color:#1a1406;font-weight:600}
+.foot{height:50px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;border-top:1px solid #1c2438}
+.foot .st{color:#d9b25a;font-size:13.5px}
+.btn{display:inline-flex;align-items:center;height:32px;padding:0 16px;border:1px solid #46526f;background:#141b2c;font:600 14px Barlow,sans-serif;color:#e6e9f0}
+.btn.p{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.btn.q{background:none;border-color:transparent;color:#aab2c3}
+/* cards */
+.card{background:#0d1220;border:1px solid #2c3652;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font:700 17px 'Barlow Condensed',sans-serif;letter-spacing:.05em}
+.pick{display:flex;align-items:center;gap:10px;font:700 18px 'Barlow Condensed',sans-serif}
+.pick b{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;background:#d9b25a;color:#1a1406}
+.pick.alt b{background:#46526f;color:#f2f4f8}
+.pick em{font:600 12px Barlow,sans-serif;font-style:normal;color:#d9b25a;margin-left:auto;border:1px solid #d9b25a;padding:2px 8px}
+.mini{position:relative;height:150px;background:radial-gradient(circle at 50% 40%,#1a1630,#0a0c16 75%);overflow:hidden}
+.mini svg{position:absolute;inset:0;width:100%;height:100%}
+.verdict{display:flex;align-items:center;gap:8px;font:600 14px Barlow,sans-serif}
+.verdict.no{color:#e07a7a}.verdict.ok{color:#5fd08a}
+.fl{position:absolute;display:flex;gap:4px;padding:5px;background:rgba(11,15,26,.92);border:1px solid #2c3652;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.fl span{width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#c9d1e0;border:1px solid transparent}
+.fl span.on{border-color:#d9b25a;color:#d9b25a;background:#2a2414}
+.handle{position:absolute;width:12px;height:12px;background:#d9b25a;border:2px solid #0a0c16;border-radius:50%;transform:translate(-50%,-50%)}
+</style>
+<style>
+*{border-radius:0 !important}
+.sb{width:320px;height:760px;flex:none;background:#0b0a13;border:1px solid #2c3652;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 22px 50px rgba(0,0,0,.55)}
+.sbh{display:flex;align-items:center;gap:8px;padding:12px 12px 10px}
+.sbh h4{margin:0;flex:1;font:700 17px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.ib{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #2c3652;background:#141b2c;color:#c9d1e0;font-size:14px}
+.gb{height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;background:#d9b25a;color:#1a1406;font:700 13.5px Barlow,sans-serif}
+.find{margin:0 12px 10px;height:32px;border:1px solid #2c3652;background:#07090f;display:flex;align-items:center;padding:0 10px;font-size:13px;color:#6b7488}
+.sec{padding:0 12px;font:600 11px Barlow,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8b95a8;margin:6px 0 6px;display:flex;justify-content:space-between}
+.sec em{font-style:normal;color:#d9b25a;letter-spacing:.04em;text-transform:none;font-size:12px}
+.tc{margin:0 12px 8px;border:1px solid #2c3652;background:#111829;position:relative;overflow:hidden}
+.tc .ban{height:64px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,#0b0e18),#0b0e18 85%);position:relative}
+.tc .ban::after{content:"";position:absolute;inset:0;background:radial-gradient(1px 1px at 20% 40%,#fff9,transparent),radial-gradient(1px 1px at 60% 25%,#fff7,transparent),radial-gradient(1.5px 1.5px at 80% 70%,#fff6,transparent),radial-gradient(1px 1px at 35% 75%,#fff6,transparent)}
+.tc .pic{position:absolute;left:10px;top:12px;width:40px;height:40px;border:2px solid var(--c);background:#0b0e18;display:flex;align-items:center;justify-content:center;font-size:20px;z-index:1}
+.tc .nm{position:absolute;left:60px;top:12px;right:10px;z-index:1}
+.tc .nm b{display:block;font:700 15.5px Barlow,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc .nm small{font-size:12px;color:#c9d1e0}
+.tc .bd{padding:8px 10px 10px;display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chip{height:22px;padding:0 7px;display:inline-flex;align-items:center;gap:4px;border:1px solid #2c3652;font-size:11.5px;color:#aab2c3}
+.ppl{display:flex;gap:6px;align-items:center}
+.av{width:28px;height:28px;border:1px solid #46526f;background:#2a3043;position:relative;display:flex;align-items:center;justify-content:center;font-size:13px}
+.av b{position:absolute;right:-5px;top:-6px;min-width:16px;height:16px;padding:0 3px;background:#d9b25a;color:#1a1406;font:700 10.5px Barlow,sans-serif;display:flex;align-items:center;justify-content:center}
+.acts{display:flex;gap:4px}
+.acts span{flex:1;height:28px;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid #2c3652;background:#141b2c;font:600 12px Barlow,sans-serif;color:#c9d1e0}
+.acts span.p{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.feed{margin:0 12px;display:flex;flex-direction:column;gap:3px}
+.feed div{display:flex;gap:8px;padding:5px 8px;border-left:2px solid #46526f;background:#111829;font-size:12px;color:#c9d1e0}
+.feed div.l{border-left-color:#d9b25a}.feed time{color:#8b95a8}
+.empty{margin:4px 12px;display:flex;flex-direction:column;gap:10px}
+.hero{border:1px solid #2c3652;background:radial-gradient(circle at 50% 0,#2a2350,#0b0e18 75%);padding:18px 14px;text-align:center}
+.hero .tree{height:90px;position:relative;margin-bottom:6px}
+.hero .tree i{position:absolute;width:20px;height:20px;border:2px solid #d9b25a;background:#1d1a10;transform:translate(-50%,-50%)}
+.hero .tree s{position:absolute;height:2px;background:#d9b25a88;transform-origin:0 0}
+.hero b{display:block;font:700 18px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.hero p{margin:6px 0 0;font-size:13px;color:#aab2c3;line-height:1.45}
+.start{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #2c3652;background:#111829}
+.start .si{width:38px;height:38px;flex:none;border:1px solid var(--c);display:flex;align-items:center;justify-content:center;font-size:18px;background:color-mix(in srgb,var(--c) 18%,#0b0e18)}
+.start b{display:block;font:600 14px Barlow,sans-serif;color:#f2f4f8}
+.start small{font-size:12px;color:#8b95a8}
+.row2{display:flex;gap:6px;align-items:center;padding:6px 8px;border:1px solid #2c3652;background:#111829;margin:0 12px 4px}
+.row2 .pic2{width:30px;height:30px;border:2px solid var(--c);display:flex;align-items:center;justify-content:center;font-size:14px;background:#0b0e18}
+.row2 .t{flex:1;min-width:0}.row2 .t b{display:block;font:600 13.5px Barlow,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row2 .t small{font-size:11.5px;color:#8b95a8}
+.party{margin:0 12px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.pc{display:flex;align-items:center;gap:8px;padding:6px;border:1px solid #2c3652;background:#111829}
+.pc .av{width:26px;height:26px}
+.pc b{font:600 12.5px Barlow,sans-serif}.pc small{display:block;font-size:11px;color:#d9b25a}
+</style>
+</helmet>
+
+
+<div class="wrap">
+  <div class="tag"><b>63</b>Skill trees sidebar tab (owner review 2026-11-15)</div>
+  <div class="lead">Today the tab is a plain list with two buttons. It should be the GM's <b>home for skill trees</b>: a good first step when there are none, and when there are, each tree at a glance (who has it, who has points to spend) with the actions you use most one click away. <b>Everything square.</b></div>
+
+  <div class="h2"><i>1</i>No trees yet: a real start</div>
+  <div class="row">
+    <div class="sb">
+      <div class="sbh"><h4>Skill trees</h4></div>
+      <div class="empty">
+        <div class="hero">
+          <div class="tree">
+            <s style="left:50%;top:22%;width:58px;transform:rotate(140deg)"></s><s style="left:50%;top:22%;width:58px;transform:rotate(40deg)"></s>
+            <i style="left:50%;top:22%"></i><i style="left:32%;top:66%"></i><i style="left:68%;top:66%"></i>
+          </div>
+          <b>Build your first skill tree</b>
+          <p>Characters spend points on nodes that give skills, items, effects and stats. Pick a start:</p>
+        </div>
+        <div class="start" style="--c:#d9b25a"><span class="si">＋</span><span><b>Blank tree</b><small>An empty canvas and the editor</small></span></div>
+        <div class="start" style="--c:#c96bd8"><span class="si">⛬</span><span><b>Class tree</b><small>3 branches of 5, a capstone each</small></span></div>
+        <div class="start" style="--c:#7cc8ff"><span class="si">✺</span><span><b>Passive web</b><small>A ring of small bonuses, like big ARPG trees</small></span></div>
+        <div class="start" style="--c:#5fd08a"><span class="si">⇩</span><span><b>Import a file</b><small>A tree exported from another world</small></span></div>
+      </div>
+    </div>
+    <div class="col" style="width:380px">
+      <div class="card"><h3>Starters</h3>
+        <div class="note">The two shapes are ready layouts with placeholder nodes (no rewards yet): you drop skills on them from the Library. They open straight in the editor.</div>
+        <div class="note">The empty state explains the idea in one line, so a new GM knows what this tab is for.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="h2"><i>2</i>With trees (pick A or B)</div>
+  <div class="row">
+    <div class="col"><div class="pick"><b>A</b>Tree cards<em>recommended</em></div>
+    <div class="sb">
+      <div class="sbh"><h4>Skill trees</h4><span class="ib">⇩</span><span class="gb">＋ Tree</span></div>
+      <div class="find">🔍 Find a tree…</div>
+      <div class="tc" style="--c:#c96bd8">
+        <div class="ban"><span class="pic">✺</span><span class="nm"><b>Mage</b><small>Individual · 34 nodes · 1 pt / level</small></span></div>
+        <div class="bd">
+          <div class="ppl"><span class="av">🧝<b>3</b></span><span class="av">🧔</span><span class="av">🧙<b>1</b></span><span class="chip" style="margin-left:auto">2 with points</span></div>
+          <div class="acts"><span class="p">✎ Edit</span><span>👥 Assign</span><span>▦ Overview</span><span>⋯</span></div>
+        </div>
+      </div>
+      <div class="tc" style="--c:#e07a7a">
+        <div class="ban"><span class="pic">☠</span><span class="nm"><b>Ancient Demon Magic of the Ninth Circle</b><small>Individual · 12 nodes · from items</small></span></div>
+        <div class="bd">
+          <div class="ppl"><span class="av">🧝</span><span class="chip" style="margin-left:auto">nobody has points</span></div>
+          <div class="acts"><span class="p">✎ Edit</span><span>👥 Assign</span><span>▦ Overview</span><span>⋯</span></div>
+        </div>
+      </div>
+      <div class="tc" style="--c:#5fd08a">
+        <div class="ban"><span class="pic">⚑</span><span class="nm"><b>Party Banner</b><small>Shared · 9 nodes · GM gives points</small></span></div>
+        <div class="bd">
+          <div class="ppl"><span class="av">🧝</span><span class="av">🧔</span><span class="av">🧙</span><span class="av">🧕</span><span class="chip" style="margin-left:auto">party: 2 pts</span></div>
+          <div class="acts"><span class="p">✎ Edit</span><span>👥 Assign</span><span>▦ Overview</span><span>⋯</span></div>
+        </div>
+      </div>
+      <div class="sec">Recent</div>
+      <div class="feed"><div class="l"><time>21:04</time>Aria learned Iron Will (3)</div><div><time>20:58</time>GM gave Borin +2 Mage</div></div>
+    </div></div>
+    <div class="col"><div class="pick alt"><b>B</b>Compact list + party</div>
+    <div class="sb">
+      <div class="sbh"><h4>Skill trees</h4><span class="ib">⇩</span><span class="gb">＋ Tree</span></div>
+      <div class="find">🔍 Find a tree…</div>
+      <div class="sec">Party <em>points to spend</em></div>
+      <div class="party">
+        <div class="pc"><span class="av">🧝</span><span><b>Aria</b><small>3 Mage · 1 Banner</small></span></div>
+        <div class="pc"><span class="av">🧔</span><span><b>Borin</b><small>—</small></span></div>
+        <div class="pc"><span class="av">🧙</span><span><b>Sela</b><small>1 Mage</small></span></div>
+        <div class="pc"><span class="av">🧕</span><span><b>Nyx</b><small>1 Banner</small></span></div>
+      </div>
+      <div class="sec" style="margin-top:12px">Trees</div>
+      <div class="row2" style="--c:#c96bd8"><span class="pic2">✺</span><span class="t"><b>Mage</b><small>3 characters · 34 nodes</small></span><span class="ib">✎</span><span class="ib">⋯</span></div>
+      <div class="row2" style="--c:#e07a7a"><span class="pic2">☠</span><span class="t"><b>Ancient Demon Magic of the Ninth Circle</b><small>1 character · 12 nodes</small></span><span class="ib">✎</span><span class="ib">⋯</span></div>
+      <div class="row2" style="--c:#5fd08a"><span class="pic2">⚑</span><span class="t"><b>Party Banner</b><small>Shared · 9 nodes</small></span><span class="ib">✎</span><span class="ib">⋯</span></div>
+      <div class="sec" style="margin-top:12px">Recent</div>
+      <div class="feed"><div class="l"><time>21:04</time>Aria learned Iron Will (3)</div><div><time>20:58</time>GM gave Borin +2 Mage</div></div>
+    </div></div>
+    <div class="col" style="width:380px">
+      <div class="card"><h3>A · Tree cards</h3>
+        <div class="note">Each tree is a card with its colour, picture, how it earns points, and the portraits of who has it. A gold number on a portrait: points to spend.</div>
+        <div class="note"><b>Edit · Assign · Overview</b> one click away; <b>⋯</b> holds the rest (Settings, Give points to the table, Export, Duplicate, Delete). Click the card itself to edit.</div>
+        <div class="note"><b>Recent</b>: the last few learns and gifts across all trees.</div>
+      </div>
+      <div class="card"><h3>B · List + party</h3>
+        <div class="note">Shorter rows; a <b>Party</b> block on top says who has points in which tree. Better with many trees, less pretty.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</x-dc>
+</body>
+</html>
