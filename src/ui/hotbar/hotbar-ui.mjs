@@ -5,6 +5,7 @@ import { notices } from "../base/notices.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { chargeState } from "../../core/items/uses.mjs";
 import { placesOf } from "../../core/hotbar/hotbar.mjs";
+import { readLoadout, readSkillFlag, skillUsable } from "../../core/skills/skills.mjs";
 import { buildHotbarView } from "./hotbar-context.mjs";
 import { rollMenu } from "../sheets/actor-sheet-context.mjs";
 
@@ -126,6 +127,9 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
     busyUse = Date.now() + 400;
     const rules = readItemRules(item._source.flags?.[MODULE_ID]?.item);
     if (!rules) return item.sheet?.render({ force: true });
+    // A skill unequipped after it was put on the bar keeps its shortcut, but only an equipped one is used.
+    const lo = readLoadout(a._source?.flags?.[MODULE_ID]?.skills);
+    if (!skillUsable({ id: item.id, kind: rules.kind, branchOf: readSkillFlag(item._source.flags?.[MODULE_ID]?.skill).branchOf }, lo)) return notices.warn(L("BUXA.Hotbar.Why.skill-unequipped"));
     slotEl.classList.remove("is-used");
     void slotEl.offsetWidth;
     slotEl.classList.add("is-used");
