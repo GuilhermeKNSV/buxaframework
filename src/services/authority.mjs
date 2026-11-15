@@ -55,11 +55,20 @@ export function createAuthority({ socket, channel, getUser, getActiveGM, newId, 
         waiting.delete(requestId);
         resolve({ ok: false, error: AUTHORITY_ERRORS.TIMEOUT });
       }, timeoutMs);
-      waiting.set(requestId, (response) => {
+      const settle = (response) => {
         env.clearTimeout(timer);
         resolve(response);
-      });
-      socket.emit(channel, { kind: "request", requestId, operation, payload }, { recipients: [gm.id] });
+      };
+      // Only the GM that was asked may answer (another client could send a forged "response").
+      settle.from = gm.id;
+      waiting.set(requestId, settle);
+      try {
+        socket.emit(channel, { kind: "request", requestId, operation, payload }, { recipients: [gm.id] });
+      } catch (err) {
+        waiting.delete(requestId);
+        logger?.error(`authority request "${operation}" could not be sent`, err);
+        settle({ ok: false, error: AUTHORITY_ERRORS.FAILED });
+      }
     });
   }
 
@@ -71,7 +80,7 @@ export function createAuthority({ socket, channel, getUser, getActiveGM, newId, 
       socket.emit(channel, { kind: "response", requestId: message.requestId, response }, { recipients: [senderId] });
     } else if (message.kind === "response") {
       const settle = waiting.get(message.requestId);
-      if (!settle) return;
+      if (!settle || senderId !== settle.from) return;
       waiting.delete(message.requestId);
       settle(message.response);
     }

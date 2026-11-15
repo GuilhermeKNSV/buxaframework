@@ -1,6 +1,7 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { readTrack, parseYouTube, fmtTime, parseTime, trimProblems, TRACK_VERSION } from "../../core/sound/tracks.mjs";
 import { peaks, rmsDb, evenVolume, secAt, pctOf } from "../../core/sound/wave.mjs";
+import { toGain, percentOf } from "../../core/sound/channels.mjs";
 import { notices } from "../base/notices.mjs";
 
 const AUDIO = /\.(mp3|ogg|oga|wav|webm|flac|m4a|aac|opus)$/i;
@@ -51,7 +52,7 @@ export function createMusicPickerClass({ api }, BuxaAppMixin, { env }) {
     sel = null;
     trim = { start: 0, end: null, fadeIn: 0, fadeOut: 0 };
     repeat = false;
-    volume = 50;
+    volume = percentOf(0.5); // slider percent (Foundry's curve); the track stores the gain
     wave = null;
     previewing = false;
     #sound = null;
@@ -74,7 +75,7 @@ export function createMusicPickerClass({ api }, BuxaAppMixin, { env }) {
       this.sel = { source: yt ? "youtube" : "file", path: s.path, videoId: t?.videoId ?? null, name: s.name, thumb: yt ? (t.thumb || `https://i.ytimg.com/vi/${t.videoId}/mqdefault.jpg`) : "", duration: t?.duration ?? null, yt };
       this.trim = { start: t?.start ?? 0, end: t?.end ?? null, fadeIn: t?.fadeIn ?? 0, fadeOut: t?.fadeOut ?? 0 };
       this.repeat = s.repeat;
-      this.volume = Math.round((s.volume ?? 0.5) * 100);
+      this.volume = percentOf(s.volume ?? 0.5);
     }
 
     #fromValue(v) {
@@ -82,7 +83,7 @@ export function createMusicPickerClass({ api }, BuxaAppMixin, { env }) {
       this.sel = { source: v.source, path: v.path ?? null, videoId: v.videoId ?? null, name: v.name ?? "", thumb: v.thumb ?? (yt ? `https://i.ytimg.com/vi/${v.videoId}/mqdefault.jpg` : ""), duration: v.duration ?? null, yt };
       this.trim = { start: v.start ?? 0, end: v.end ?? null, fadeIn: v.fadeIn ?? 0, fadeOut: v.fadeOut ?? 0 };
       this.repeat = v.repeat === true;
-      this.volume = Math.round((v.volume ?? 0.5) * 100);
+      this.volume = percentOf(v.volume ?? 0.5);
       this.tab = yt ? "youtube" : "files";
     }
 
@@ -145,7 +146,7 @@ export function createMusicPickerClass({ api }, BuxaAppMixin, { env }) {
       root.querySelector(".bxf-mp")?.addEventListener("click", (e) => this.#click(e));
       for (const input of root.querySelectorAll("[data-mp-t]")) input.addEventListener("change", (e) => this.#typed(e.target));
       root.querySelector("[data-mp-name]")?.addEventListener("input", (e) => { if (this.sel) this.sel.name = e.target.value; });
-      root.querySelector("[data-mp-vol]")?.addEventListener("input", (e) => { this.volume = Number(e.target.value); e.target.style.setProperty("--p", `${this.volume}%`); root.querySelector("[data-mp-volt]").textContent = `${this.volume}%`; if (this.#sound) this.#sound.volume = this.volume / 100; });
+      root.querySelector("[data-mp-vol]")?.addEventListener("input", (e) => { this.volume = Number(e.target.value); e.target.style.setProperty("--p", `${this.volume}%`); root.querySelector("[data-mp-volt]").textContent = `${this.volume}%`; if (this.#sound) this.#sound.volume = toGain(this.volume / 100); });
       root.querySelector("[data-mp-link]")?.addEventListener("change", (e) => this.#link(e.target.value));
       root.querySelector("[data-mp-link]")?.addEventListener("paste", (e) => { const t = e.clipboardData?.getData("text"); if (t) { e.preventDefault(); e.target.value = t; this.#link(t); } });
       this.#wireHandles(root.querySelector("[data-mp-wave]"));
@@ -259,7 +260,7 @@ export function createMusicPickerClass({ api }, BuxaAppMixin, { env }) {
       this.#sound = sound;
       await sound.load();
       if (this.#sound !== sound) return;
-      sound.play({ offset: from, volume: this.volume / 100, fade: from <= this.trim.start + 0.05 ? this.trim.fadeIn * 1000 : 0 });
+      sound.play({ offset: from, volume: toGain(this.volume / 100), fade: from <= this.trim.start + 0.05 ? this.trim.fadeIn * 1000 : 0 });
       this.previewing = true;
       this.render();
       let fading = false;
@@ -283,7 +284,7 @@ export function createMusicPickerClass({ api }, BuxaAppMixin, { env }) {
       const w = this.wave;
       if (!w?.samples) return;
       const end = this.trim.end ?? w.duration;
-      this.volume = Math.round(evenVolume(rmsDb(w.samples, Math.floor(this.trim.start * w.rate), Math.floor(end * w.rate))) * 100);
+      this.volume = percentOf(evenVolume(rmsDb(w.samples, Math.floor(this.trim.start * w.rate), Math.floor(end * w.rate))));
       notices.info(F("BUXA.Mp.Evened", { n: this.volume }));
     }
 
@@ -299,10 +300,10 @@ export function createMusicPickerClass({ api }, BuxaAppMixin, { env }) {
       };
       if (!this.pick) {
         const s = this.options.sound;
-        await s.update({ name, volume: this.volume / 100, repeat: this.repeat, [`flags.${MODULE_ID}.track`]: { ...(s._source.flags?.[MODULE_ID]?.track ?? {}), ...track } });
+        await s.update({ name, volume: toGain(this.volume / 100), repeat: this.repeat, [`flags.${MODULE_ID}.track`]: { ...(s._source.flags?.[MODULE_ID]?.track ?? {}), ...track } });
         notices.info(F("BUXA.Mp.Saved", { name }));
       } else {
-        this.options.onPick?.({ ...track, path: this.sel.path ?? null, name, volume: this.volume / 100, repeat: this.repeat });
+        this.options.onPick?.({ ...track, path: this.sel.path ?? null, name, volume: toGain(this.volume / 100), repeat: this.repeat });
       }
       return this.close();
     }

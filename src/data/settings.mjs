@@ -34,7 +34,7 @@ export const SETTING_DEFINITIONS = {
   },
   // Board 60 A: the learn moment. Who sees a chat line when a node is learned, and the sound it plays (empty: none).
   treeLearnChat: { scope: "world", config: false, type: String, default: "all", choices: { all: "BUXA.Settings.TreeLearnChat.all", gm: "BUXA.Settings.TreeLearnChat.gm", off: "BUXA.Settings.TreeLearnChat.off" }, name: "BUXA.Settings.TreeLearnChat.Name", hint: "BUXA.Settings.TreeLearnChat.Hint" },
-  treeLearnSound: { scope: "world", config: false, type: String, default: "sounds/notify.wav", name: "BUXA.Settings.TreeLearnSound.Name", hint: "BUXA.Settings.TreeLearnSound.Hint" },
+  treeLearnSound: { scope: "world", config: false, type: String, media: "sound", default: "sounds/notify.wav", name: "BUXA.Settings.TreeLearnSound.Name", hint: "BUXA.Settings.TreeLearnSound.Hint" },
   dragGhost: {
     scope: "client",
     config: false,

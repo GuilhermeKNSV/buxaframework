@@ -1,4 +1,5 @@
 import { readTrack, partLength, fmtTime } from "../../core/sound/tracks.mjs";
+import { percentOf } from "../../core/sound/channels.mjs";
 
 const COVERS = ["violet", "red", "blue", "green", "gold"];
 /** A steady colour per playlist (no picture of its own): its id picks one. */
@@ -19,7 +20,7 @@ export function buildPlaylistView({ playlists, expanded, isGM, localize: L, mode
       const len = t ? partLength(t) : null;
       const trimmed = t && (t.start > 0 || t.end !== null);
       const row = {
-        id: s.id, playlistId: pl.id, n: i + 1, name: s.name, playing: s.playing, repeat: s.repeat, volume: Math.round((s.volume ?? 0.5) * 100),
+        id: s.id, playlistId: pl.id, n: i + 1, name: s.name, playing: s.playing, repeat: s.repeat, volume: percentOf(s.volume ?? 0.5),
         source: yt ? "youtube" : "file", yt, thumb: yt ? (t.thumb || `https://i.ytimg.com/vi/${t.videoId}/mqdefault.jpg`) : "", cover,
         cut: trimmed ? `${fmtTime(t.start)}–${t.end !== null ? fmtTime(t.end) : fmtTime(t.duration ?? NaN)}` : "",
         length: len !== null ? fmtTime(len) : t?.duration ? fmtTime(t.duration) : "",

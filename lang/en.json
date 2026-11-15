@@ -1951,7 +1951,8 @@
           "Button": "Show the effects"
         }
       },
-      "BadPath": "Not used: it must be a video or image file inside your Foundry data (no web address, no \"..\")."
+      "BadPath": "Not used: it must be a video or image file inside your Foundry data (no web address, no \"..\").",
+      "BadSound": "Not used: it must be a sound file inside your Foundry data (no web address, no \"..\")."
     },
     "New": {
       "ItemTitle": "New item",

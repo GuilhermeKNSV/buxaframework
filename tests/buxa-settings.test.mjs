@@ -35,4 +35,14 @@ describe("one Buxa settings window (board 21)", () => {
     expect(settingValue(SETTING_DEFINITIONS.pdNoticeSeconds, "number", "11")).toEqual({ ok: false });
     expect(settingValue(SETTING_DEFINITIONS.pdNoticeSeconds, "number", "5")).toEqual({ ok: true, value: 5 });
   });
+  it("the learn sound takes a sound file (its default is not flagged); effect paths still need a video or image", () => {
+    const def = SETTING_DEFINITIONS.treeLearnSound;
+    expect(settingValue(def, "path", "sounds/notify.wav")).toEqual({ ok: true, value: "sounds/notify.wav" });
+    expect(settingValue(def, "path", "music/fanfare.ogg")).toEqual({ ok: true, value: "music/fanfare.ogg" });
+    expect(settingValue(def, "path", "https://x/y.mp3")).toEqual({ ok: false });
+    expect(settingValue(def, "path", "modules/a.png")).toEqual({ ok: false });
+    expect(settingValue(SETTING_DEFINITIONS.lootFxPlaced, "path", "sounds/notify.wav")).toEqual({ ok: false });
+    const row = buildSettingsView(SETTING_DEFINITIONS, (k) => (k === "treeLearnSound" ? def.default : values[k]), { isGM: true, localize: L, group: "items" }).rows.find((r) => r.key === "treeLearnSound");
+    expect(row).toMatchObject({ kind: "path", bad: false, sound: true });
+  });
 });
