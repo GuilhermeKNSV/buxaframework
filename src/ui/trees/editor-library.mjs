@@ -23,8 +23,11 @@ export function createEditorLibrary({ env, share }) {
   const F = (k, d) => env.game.i18n.format(k, d);
   const remembered = () => { try { return JSON.parse(env.localStorage?.getItem(STORE) ?? "null") ?? {}; } catch { return {}; } };
   const remember = (v) => { try { env.localStorage?.setItem(STORE, JSON.stringify(v)); } catch { /* private window: fine */ } };
-  const state = { tab: "skill", source: "all", query: "", open: false, ...remembered() };
-  let packs = null; // Promise<[thing]> (indexed once per session)
+  // What was remembered is checked: a tab or source that no longer exists falls back to the default.
+  const saved = remembered();
+  const state = { tab: TABS.includes(saved.tab) ? saved.tab : "skill", source: SOURCES.includes(saved.source) ? saved.source : "all", query: typeof saved.query === "string" ? saved.query : "", open: saved.open === true };
+  let packs = null; // Promise<[thing]> (indexed again each time the drawer opens: new compendiums, one that failed)
+  let turn = 0; // only the newest list is drawn (a slow compendium list must not replace a newer tab's)
 
   /** What a document or an index entry is, for the library and for a drop. */
   function thingOf(d) {
@@ -48,12 +51,13 @@ export function createEditorLibrary({ env, share }) {
     return [...world, ...fromPacks].filter((t) => tabOf(t.kind) === state.tab && (!q || t.name.toLowerCase().includes(q))).sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  /** Draw the drawer (the list fills in once the compendiums are indexed). */
-  async function render(box) {
-    box.innerHTML = drawerHtml(state, null, { L, F });
+  /** Draw the drawer (the list fills in once the compendiums are indexed); listOnly: keep the tabs and the search field. */
+  async function render(box, listOnly = false) {
+    const mine = ++turn;
+    if (!listOnly) box.innerHTML = drawerHtml(state, null, { L, F });
     const list = await things();
     const ul = box.querySelector("[data-tl-list]");
-    if (ul) ul.outerHTML = drawerHtml(state, list, { L, F }, true);
+    if (ul && mine === turn) ul.outerHTML = drawerHtml(state, list, { L, F }, true);
   }
 
   /** Bind the drawer once (it is redrawn inside the same element). */
@@ -72,7 +76,8 @@ export function createEditorLibrary({ env, share }) {
       if (!e.target.matches("[data-tl-find]")) return;
       state.query = e.target.value;
       clearTimeout(typing);
-      typing = setTimeout(async () => { await render(box); const f = box.querySelector("[data-tl-find]"); f?.focus(); f?.setSelectionRange(f.value.length, f.value.length); }, 200);
+      // Only the list is redrawn: the field keeps the focus, the caret and what is typed meanwhile.
+      typing = setTimeout(() => render(box, true), 200);
     });
     box.addEventListener("dragstart", (e) => {
       const row = e.target.closest(".bxf-tl__row");
@@ -93,28 +98,34 @@ export function createEditorLibrary({ env, share }) {
     if (!box) return;
     box.hidden = !open;
     if (open && !box.dataset.wired) { box.dataset.wired = "1"; wire(box); }
-    if (open) render(box);
+    if (open) { packs = null; render(box); }
   }
 
   /**
    * A drop on the canvas. api: { draft(), commit(tree, o?), select(ids), snapOn(), hitAt(x, y), worldAt(x, y),
-   * rankOf(nodeId), flash(nodeId), showRanks(rank) } → true when it was ours.
+   * rankOf(nodeId), flash(nodeId), showRanks(rank), isAlive(), whenIdle() → Promise | null } → true when it was ours.
+   * The item loads first (a compendium can be slow): by then the editor may be closed, the node gone, or a drag going
+   * on (a change made in the middle of it would be lost when it ends), so all of that is checked after the wait.
    */
   async function drop(e, api) {
     let data;
     try { data = JSON.parse(e.dataTransfer.getData("text/plain")); } catch { return false; }
     const grid = api.snapOn() ? E.GRID : 0;
     const [wx, wy] = api.worldAt(e.clientX, e.clientY);
-    const on = api.hitAt(e.clientX, e.clientY);
+    let on = api.hitAt(e.clientX, e.clientY);
     if (data?.type === "BuxaTreeTemplate") {
       const node = share.place(data.id, E.snap(wx, grid), E.snap(wy, grid));
-      if (node) { api.commit(E.addNode(api.draft(), node)); api.select([node.id]); }
+      const next = node ? E.addNode(api.draft(), node) : null;
+      if (next?.nodes[node.id]) { api.commit(next); api.select([node.id]); }
       return true;
     }
     if (data?.type !== "Item" || !data.uuid) return false;
     const doc = await env.foundry.utils.fromUuid(data.uuid).catch(() => null);
-    if (!doc) return true;
+    if (!doc || doc.documentName !== "Item") return true;
+    for (let w = api.whenIdle?.(); w; w = api.whenIdle?.()) await w;
+    if (api.isAlive && !api.isAlive()) return true;
     const thing = thingOf(doc);
+    if (on && !api.draft().nodes[on]) on = null;
     if (on && !e.shiftKey) {
       // One more reward of the rank open in the side panel.
       const rank = api.rankOf(on);
@@ -127,6 +138,7 @@ export function createEditorLibrary({ env, share }) {
     const at = on ? [api.draft().nodes[on].x + 88, api.draft().nodes[on].y] : [wx, wy];
     const id = env.foundry.utils.randomID(12);
     let next = E.addNode(api.draft(), E.nodeFromThing(id, E.snap(at[0], grid), E.snap(at[1], grid), thing));
+    if (!next.nodes[id]) return true; // the tree is full
     if (on) next = E.connect(next, on, id, "to");
     api.commit(next);
     api.select([id]);

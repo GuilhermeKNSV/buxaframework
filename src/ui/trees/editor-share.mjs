@@ -74,6 +74,8 @@ export function createEditorShare({ env, newId }) {
         if (!r.ok) { notices.warn(L(`BUXA.TreeEd.Import.${r.reason}`)); return resolve(null); }
         resolve(r.tree);
       }, { once: true });
+      // The file window closed without a file: settle instead of waiting forever (HTMLInputElement "cancel" event).
+      input.addEventListener("cancel", () => resolve(null), { once: true });
       input.click();
     });
   }

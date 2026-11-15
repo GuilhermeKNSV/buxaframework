@@ -36,7 +36,7 @@ export function createPanelInput({ env, share, newId, abilities = () => [] }) {
         case "noColor": return ed.commit(E.patchNode(t, id, { color: "" }), { reindex: false });
         case "img": { const FP = env.foundry.applications.apps.FilePicker.implementation; return new FP({ type: "image", current: t.nodes[id]?.img, callback: (path) => ed.commit(E.patchNode(ed.draft, id, { img: path }), { reindex: false }) }).render(true); }
         case "rankMore": return ed.commit(E.setRanks(t, id, t.nodes[id].ranks.length + 1), { reindex: false });
-        case "rankLess": ed.rankAt = Math.min(ed.rankAt, t.nodes[id].ranks.length - 2); return ed.commit(E.setRanks(t, id, t.nodes[id].ranks.length - 1), { reindex: false });
+        case "rankLess": if (t.nodes[id].ranks.length <= 1) return null; ed.rankAt = Math.min(ed.rankAt, t.nodes[id].ranks.length - 2); return ed.commit(E.setRanks(t, id, t.nodes[id].ranks.length - 1), { reindex: false });
         case "reward": return ed.commit(E.addReward(t, id, ed.rankAt, b.dataset.kind === "stat" ? { kind: "stat", target: { kind: "attribute", key: "con", field: "value" }, mode: "flat", value: 1 } : { kind: b.dataset.kind }), { reindex: false });
         case "unreward": return ed.commit(E.removeReward(t, id, ed.rankAt, i), { reindex: false });
         case "statFlat": return ed.commit(E.patchReward(t, id, ed.rankAt, i, { mode: "flat" }), { reindex: false });

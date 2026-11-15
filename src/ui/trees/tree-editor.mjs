@@ -61,6 +61,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
     clip = null;
     canvas = null;
     op = null;
+    idlers = [];
 
     get title() { return F("BUXA.TreeEd.Title", { name: this.draft?.name ?? trees.get(this.options.treeId)?.tree.name ?? "" }); }
 
@@ -222,6 +223,8 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
     }
 
     #select(nodes, group = null) {
+      // Only nodes that exist (an add refused by a full tree must not leave a phantom selection behind).
+      nodes = nodes.filter((id) => this.draft.nodes[id]);
       this.sel = { nodes, group };
       this.rankAt = 0;
       this.canvas.select(nodes);
@@ -254,7 +257,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       if (this.sel.nodes.length === 1) {
         const n = this.draft.nodes[this.sel.nodes[0]];
         const r = this.canvas.el.getBoundingClientRect();
-        const [dx, dy] = this.#dotOf(n);
+        const [dx, dy] = n ? this.#dotOf(n) : [-1e9, -1e9];
         if (n && Math.hypot(e.clientX - r.left - dx, e.clientY - r.top - dy) < 11) return this.#start(e, { kind: "link", from: n.id, at });
       }
       if (id) {
@@ -275,7 +278,8 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       const el = this.canvas.el;
       el.setPointerCapture(e.pointerId);
       const move = (ev) => { if (ev.pointerId === e.pointerId) this.#move(ev); };
-      const done = () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", cancel); };
+      // (Drops that waited for the drag to end go on once it has: library.drop → whenIdle.)
+      const done = () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", cancel); for (const r of this.idlers.splice(0)) r(); };
       const up = (ev) => { if (ev.pointerId !== e.pointerId) return; done(); this.#up(ev); };
       // The press was taken away (touch scroll, a dialog, the window lost focus): drop what it was doing.
       const cancel = (ev) => { if (ev.pointerId !== e.pointerId) return; done(); this.#cancel(); };
@@ -374,7 +378,8 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
         // Board 62: drops from the library (and Foundry's own sidebars).
         hitAt: (x, y) => this.canvas.hitAt(x, y), worldAt: (x, y) => this.canvas.worldAt(x, y), flash: (id) => this.canvas.celebrate(id),
         rankOf: (id) => (this.sel.nodes.length === 1 && this.sel.nodes[0] === id ? this.rankAt : 0),
-        showRanks: (rank) => { this.tab = "ranks"; this.rankAt = rank; this.#inspector(); }
+        showRanks: (rank) => { this.tab = "ranks"; this.rankAt = rank; this.#inspector(); },
+        isAlive: () => this.rendered, whenIdle: () => (this.op ? new Promise((r) => this.idlers.push(r)) : null)
       };
     }
 
