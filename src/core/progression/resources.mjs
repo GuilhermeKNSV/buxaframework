@@ -51,18 +51,20 @@ const crossed = (from, to, every) => Math.floor(to / every) - Math.floor(from / 
 
 /**
  * Base max and current changes for a level change (R46): max first, then restore (only going up).
- * Going down reverses the max growth; current is clamped.
+ * Going down reverses the max growth; current is clamped to the effective max (base plus item bonuses), so the
+ * part of current that bonuses pay for is kept and a full restore fills it too.
  */
-export function levelResourceChange(res, stored, from, to) {
+export function levelResourceChange(res, stored, from, to, bonus = []) {
   const l = res.levelUp;
-  const st = resourceState(res, stored, []);
+  const st = resourceState(res, stored, bonus);
   const gain = l.maxGain * crossed(from, to, l.maxEvery);
   const baseMax = Math.max(0, st.baseMax + gain);
-  let value = Math.min(st.value, baseMax);
+  const max = Math.max(0, applyIncreases(baseMax, bonus).value);
+  let value = Math.min(st.value, max);
   if (to > from && l.restore !== "none" && crossed(from, to, l.restoreEvery) > 0) {
-    if (l.restore === "full") value = baseMax;
-    else if (l.restore === "flat") value = Math.min(baseMax, value + l.restoreAmount);
-    else if (l.restore === "percent") value = Math.min(baseMax, value + Math.ceil((baseMax * l.restoreAmount) / 100));
+    if (l.restore === "full") value = max;
+    else if (l.restore === "flat") value = Math.min(max, value + l.restoreAmount);
+    else if (l.restore === "percent") value = Math.min(max, value + Math.ceil((max * l.restoreAmount) / 100));
   }
   if (baseMax === st.baseMax && value === st.value) return null;
   return { max: baseMax, value, maxDelta: baseMax - st.baseMax };

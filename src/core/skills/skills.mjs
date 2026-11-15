@@ -117,6 +117,27 @@ export function stripForKind(rules) {
   return out;
 }
 
+/**
+ * Can this item be used now (a hotbar shortcut stays when its skill is unequipped later)? Skills only while equipped,
+ * moves only while their branch is equipped; passives and branches are never used; other items always.
+ * skill: { id, kind, branchOf } · loadout: readLoadout
+ */
+export function skillUsable({ id, kind, branchOf }, loadout) {
+  if (!isSkillKind(kind)) return true;
+  if (kind !== "magic") return false;
+  return loadout.equipped.includes(id) || (Boolean(branchOf) && loadout.equipped.includes(branchOf));
+}
+
+/**
+ * Skills that count as equipped (board 57 A): the equipped and passive slots and the moves of an equipped branch.
+ * Their "while equipped" effects and increases are on. loadout: readLoadout · items: [{ id, branchOf }] → Set of ids
+ */
+export function slottedSkillIds(loadout, items) {
+  const ids = new Set([...loadout.equipped, ...loadout.passive]);
+  for (const it of items) if (it.branchOf && loadout.equipped.includes(it.branchOf)) ids.add(it.id);
+  return ids;
+}
+
 /** Open or close an equipped branch's moves. */
 export function toggleBranch(view, branchId) {
   const open = new Set(view.open);

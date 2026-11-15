@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildCarouselView, centreWindow } from "../src/ui/combat/carousel-context.mjs";
+import { buildCarouselView, centreWindow, carouselEffects } from "../src/ui/combat/carousel-context.mjs";
 
 const F = (k, d) => `${k}:${Object.values(d).join(",")}`;
 const S = { beforeStart: true, enemies: "bars", effects: true, defeated: "fade" };
@@ -64,5 +64,15 @@ describe("centred carousel (board 45 A)", () => {
     expect(ids(centreWindow(cards(2, 1)))).toEqual([[], "c1", ["c0"]]);
     expect(ids(centreWindow(cards(4, 1)))).toEqual([["c0"], "c1", ["c2", "c3"]]);
     expect(ids(centreWindow(cards(3, -1)))).toEqual([[], "c0", ["c1", "c2"]]);
+  });
+});
+
+describe("carousel effects follow discovery (effects R29)", () => {
+  const inst = (name, discovery, remaining = 2) => ({ name, img: `${name}.webp`, rarity: "rare", remaining, effect: { discovery } });
+  const list = [inst("Open", "revealed"), inst("Lock", "locked", null), inst("Hide", "hidden"), inst("Gm", "gmOnly")];
+  it("players never see hidden or GM-only effects; the GM sees all", () => {
+    expect(carouselEffects(list, false).map((e) => e.name)).toEqual(["Open", "Lock"]);
+    expect(carouselEffects(list, true).map((e) => e.name)).toEqual(["Open", "Lock", "Hide", "Gm"]);
+    expect(carouselEffects(list, false)[1]).toMatchObject({ img: "Lock.webp", left: null });
   });
 });

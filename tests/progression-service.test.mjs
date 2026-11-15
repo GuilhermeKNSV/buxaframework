@@ -61,6 +61,20 @@ describe("progression service", () => {
     expect(r.revoked).toEqual([{ attribute: "wis", count: 1 }]);
     expect(svc.state(actor).attributes.wis.claimed).toBe(0);
   });
+  it("a skill's 'while equipped' increase follows the Skills panel loadout, like its equipped effects (board 57 A)", () => {
+    const skill = (id, kind, extra = {}) => ({
+      id, uuid: `Actor.test.Item.${id}`, name: id,
+      _source: { system: { quantity: 1 }, flags: { [M]: { ...extra, item: { ...defaultItemRules(), kind, schemaVersion: ITEM_RULES_VERSION,
+        increases: [{ id: "i1", target: { kind: "attribute", key: "wis", field: "value" }, mode: "flat", value: 2, activation: "equipped", discovery: "revealed" }] } } } }
+    });
+    const items = [skill("tough", "passive"), skill("br", "branch"), skill("move", "magic", { skill: { schemaVersion: 1, branchOf: "br" } }), skill("idle", "magic")];
+    const { actor, svc } = setup({ items });
+    expect(svc.state(actor).attributes.wis.effective).toBe(0);
+    actor._source.flags = { ...(actor._source.flags ?? {}) };
+    actor._source.flags[M] = { ...(actor._source.flags[M] ?? {}), skills: { schemaVersion: 1, equipped: ["br"], passive: ["tough"], open: [] } };
+    // passive slot (2) + equipped branch (2) + its move (2); the unequipped skill gives nothing.
+    expect(svc.state(actor).attributes.wis.effective).toBe(6);
+  });
   it("typed max on a linked resource writes the dnd5e path; same value writes nothing (R59)", async () => {
     const { actor, svc } = setup();
     await svc.editResource(actor, "mp", "max", 8);

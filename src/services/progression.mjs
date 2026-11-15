@@ -7,6 +7,7 @@ import { attributeState, proficiencyState } from "../core/progression/stats.mjs"
 import { resourceState, editResource as editResourceMath, levelResourceChange, LINK_PATHS } from "../core/progression/resources.mjs";
 import { getPath } from "../core/forms.mjs";
 import { readInstance, instanceIncreases } from "../core/effects/instances.mjs";
+import { readLoadout, slottedSkillIds, isSkillKind } from "../core/skills/skills.mjs";
 
 /**
  * Progression on actors (ADR 0007, spec progression). All writes go through the gateway:
@@ -32,11 +33,14 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
       if (!index.has(key)) index.set(key, []);
       index.get(key).push({ inc, item });
     };
+    // Skills in the Skills panel count as equipped (board 57 A), as for their equipped effects (effect-instances).
+    const slotted = slottedSkillIds(readLoadout(actor._source?.flags?.[MODULE_ID]?.skills),
+      [...(actor.items ?? [])].map((it) => ({ id: it.id, branchOf: it._source?.flags?.[MODULE_ID]?.skill?.branchOf })));
     for (const item of actor.items ?? []) {
       const rules = readItemRules(item._source?.flags?.[MODULE_ID]?.item);
       const quantity = item._source?.system?.quantity ?? 1;
       if (!rules || !(quantity > 0)) continue;
-      const equipped = item._source?.system?.equipped === true;
+      const equipped = item._source?.system?.equipped === true || (isSkillKind(rules.kind) && slotted.has(item.id));
       for (const inc of rules.increases) {
         if (inc.activation === "equipped" && !equipped) continue;
         add(inc, item);
@@ -156,8 +160,9 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
   async function applyResourceGrowth(actor, from, to) {
     const cfg = getConfig();
     const changes = {};
+    const { bonusFor } = bonusIndex(actor);
     for (const r of cfg.resources) {
-      const ch = levelResourceChange(r, storedResource(actor, r), from, to);
+      const ch = levelResourceChange(r, storedResource(actor, r), from, to, bonusFor("resource", r.id));
       if (!ch) continue;
       if (r.link === "buxa") {
         await gateway.updateFlag(actor, "resources", (cur) => ({ ...(cur ?? {}), [r.id]: { max: ch.max, value: ch.value } }), { context: { action: "progression-resource" } });

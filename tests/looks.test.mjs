@@ -80,6 +80,15 @@ describe("looks service", () => {
     actor.isOwner = false;
     expect((await looks.act(actor, { type: "add", id: "b" })).reason).toBe("not-allowed");
   });
+  it("a non-owner wearing a look from the sheet writes nothing (refused before any picture changes)", async () => {
+    const { actor, linked, looks } = world();
+    await looks.act(actor, { type: "add", id: "w", name: "Wolf", token: "wolf.webp", art: "wolf-art.webp" });
+    actor.isOwner = false;
+    const writes = actor.writes.length;
+    expect((await looks.wearOnActor(actor, "w")).reason).toBe("not-allowed");
+    expect(actor.writes.length).toBe(writes);
+    expect(linked._source.texture.src).toBe("old-tok.webp");
+  });
   it("wearing from the sheet sets the full body, prototype token and linked tokens, with the animation", async () => {
     const { actor, linked, other, looks } = world();
     await looks.act(actor, { type: "add", id: "w", name: "Wolf", token: "wolf.webp", art: "wolf-art.webp" });

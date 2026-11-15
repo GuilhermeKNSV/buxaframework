@@ -1,6 +1,5 @@
-import { buildCarouselView } from "./carousel-context.mjs";
+import { buildCarouselView, carouselEffects } from "./carousel-context.mjs";
 import { isPlayerActor } from "../../services/encounter.mjs";
-import { rarityColorVar } from "../../core/rarity.mjs";
 import { readNpc } from "../../core/npc/npc.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
 
@@ -79,7 +78,7 @@ export function createCarousel({ env, progression, effects, registry, events = n
 
   function fx(actor) {
     try {
-      return effects.list(actor).map(({ instance }) => ({ name: instance.name, img: instance.img, color: rarityColorVar(instance.rarity), left: Number.isInteger(instance.remaining) ? instance.remaining : null }));
+      return carouselEffects(effects.list(actor).map(({ instance }) => instance), env.game.user.isGM);
     } catch { return []; }
   }
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { validateSkillRules, readLoadout, loadoutView, moveSkill, toggleBranch, slotBonus, capacity, learnBlock, readSkillFlag } from "../src/core/skills/skills.mjs";
+import { validateSkillRules, readLoadout, loadoutView, moveSkill, toggleBranch, slotBonus, capacity, learnBlock, readSkillFlag, skillUsable } from "../src/core/skills/skills.mjs";
 import { validateItemRules, defaultItemRules } from "../src/core/items/rules.mjs";
 
 const errs = (rules) => { const out = []; validateSkillRules(rules, (f, m) => out.push(`${f}: ${m}`)); return out; };
@@ -87,5 +87,18 @@ describe("skills service: learning", () => {
     const b = setup(1, true);
     expect((await b.svc.learn(b.actor, b.book)).reason).toBe("failed");
     expect(b.actor.items.map((i) => i.id)).toEqual(["book"]);
+  });
+});
+
+describe("skill use (hotbar shortcut of a skill that was unequipped later)", () => {
+  const lo = readLoadout({ schemaVersion: 1, equipped: ["fire", "br"], passive: ["tough"], open: [] });
+  it("only an equipped skill, or a move of an equipped branch, can be used", () => {
+    expect(skillUsable({ id: "fire", kind: "magic", branchOf: null }, lo)).toBe(true);
+    expect(skillUsable({ id: "ice", kind: "magic", branchOf: null }, lo)).toBe(false);
+    expect(skillUsable({ id: "m1", kind: "magic", branchOf: "br" }, lo)).toBe(true);
+    expect(skillUsable({ id: "m2", kind: "magic", branchOf: "other" }, lo)).toBe(false);
+    expect(skillUsable({ id: "tough", kind: "passive", branchOf: null }, lo)).toBe(false);
+    expect(skillUsable({ id: "br", kind: "branch", branchOf: null }, lo)).toBe(false);
+    expect(skillUsable({ id: "sword", kind: "weapon", branchOf: null }, lo)).toBe(true);
   });
 });

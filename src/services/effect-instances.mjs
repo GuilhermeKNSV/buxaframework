@@ -1,5 +1,5 @@
 import { readItemRules } from "../core/items/rules.mjs";
-import { readLoadout } from "../core/skills/skills.mjs";
+import { readLoadout, slottedSkillIds } from "../core/skills/skills.mjs";
 import { descriptionOf } from "../core/items/writing.mjs";
 import { effectOf } from "../core/effects/template.mjs";
 import { attachedOf, resolveTargets } from "../core/effects/attach.mjs";
@@ -247,13 +247,8 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
 
   /** Skills in the Skills panel count as equipped (board 57 A): equipped, passive, and the moves of an equipped branch. */
   function equippedSkillIds(actor, mod) {
-    const lo = readLoadout(actor?._source?.flags?.[mod]?.skills);
-    const ids = new Set([...lo.equipped, ...lo.passive]);
-    for (const item of actor?.items ?? []) {
-      const b = item._source?.flags?.[mod]?.skill?.branchOf;
-      if (b && lo.equipped.includes(b)) ids.add(item.id);
-    }
-    return ids;
+    const items = [...(actor?.items ?? [])].map((item) => ({ id: item.id, branchOf: item._source?.flags?.[mod]?.skill?.branchOf }));
+    return slottedSkillIds(readLoadout(actor?._source?.flags?.[mod]?.skills), items);
   }
 
   /** Effects that are on while an item is worn follow the actor's worn items (owner answer 2026-11-09). */

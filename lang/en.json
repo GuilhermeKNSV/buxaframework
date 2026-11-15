@@ -2272,7 +2272,8 @@
         "bad-color": "Pick a colour.",
         "no-slot": "Drop it on a slot of the hotbar.",
         "end-turn": "Your turn could not be ended.",
-        "skill-off": "Only equipped skills go on the hotbar (not passives or branches)."
+        "skill-off": "Only equipped skills go on the hotbar (not passives or branches).",
+        "skill-unequipped": "This skill is not equipped. Equip it in the Skills panel to use it."
       },
       "Unlock": "Unlock the shortcuts",
       "Locked": "Hotbar locked: shortcuts can't be moved or removed.",
