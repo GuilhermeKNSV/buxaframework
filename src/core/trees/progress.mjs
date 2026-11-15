@@ -244,7 +244,9 @@ export function pathTo(tree, prog, target) {
   const learned = (id) => (prog.ranks[id] ?? 0) > 0;
   const blocked = (id) => !learned(id) && (excl.get(id) ?? []).some(learned);
   if (learned(target)) return { ids: [], cost: 0 };
-  if (blocked(target)) return null;
+  // A capstone is never bought (it comes with its group); an "or" choice already made locks the other end.
+  const capstone = (id) => !learned(id) && Boolean(capstoneGroup(tree, id));
+  if (blocked(target) || capstone(target)) return null;
   const cost = (id) => tree.nodes[id].ranks[0]?.cost ?? 0;
   // Cheapest path backwards from the target to something learnable from (Dijkstra; small arrays are enough).
   const dist = new Map([[target, cost(target)]]);
@@ -258,8 +260,12 @@ export function pathTo(tree, prog, target) {
     if (best && d >= best.d) break;
     const from = into.get(id) ?? [];
     if (tree.nodes[id].start || from.some(learned)) { if (!best || d < best.d) best = { id, d }; continue; }
+    // The nodes already on this way to the target: the path may hold only one end of each "or" line.
+    const chain = new Set();
+    for (let x = id; x; x = next.get(x)) chain.add(x);
     for (const p of from) {
-      if (learned(p) || blocked(p) || !tree.nodes[p]) continue;
+      if (learned(p) || blocked(p) || capstone(p) || !tree.nodes[p]) continue;
+      if ((excl.get(p) ?? []).some((o) => chain.has(o))) continue;
       const nd = d + cost(p);
       if (nd < (dist.get(p) ?? Infinity)) { dist.set(p, nd); next.set(p, id); open.push(p); }
     }

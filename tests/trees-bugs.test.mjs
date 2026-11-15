@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { defaultTree, readTree } from "../src/core/trees/tree.mjs";
-import { emptyProgress, readProgress, withRank, canRefund, spentPoints, pointsOf } from "../src/core/trees/progress.mjs";
+import { emptyProgress, readProgress, withRank, canRefund, spentPoints, pointsOf, pathTo } from "../src/core/trees/progress.mjs";
 import { clipOf, pasteClip, importTree } from "../src/core/trees/share.mjs";
 import { createTrees } from "../src/services/trees.mjs";
 import { createTreeBuilds } from "../src/services/tree-builds.mjs";
@@ -210,5 +210,43 @@ describe("tree reading: small leftovers", () => {
   it("the active build points at a build that exists", () => {
     expect(readProgress({ ...emptyProgress(), builds: [{ name: "A", nodes: [] }], active: 2 }).active).toBe(-1);
     expect(readProgress({ ...emptyProgress(), builds: [{ name: "A", nodes: [] }], active: 0 }).active).toBe(0);
+  });
+});
+
+describe("follow-up fixes: GM take-back, path planner, tree delete", () => {
+  const n = (o = {}) => ({ x: 0, y: 0, ranks: [{ cost: 1, rewards: [] }], ...o });
+  const world = (extra = {}) => {
+    const tree = { ...defaultTree("T"), assigned: ["hero"], ...extra };
+    const doc = { id: "t1", _source: { flags: { buxaframework: { tree } } } };
+    const hero = { id: "hero", uuid: "Actor.hero", _source: { flags: {} } };
+    const write = (target, key, produce) => { const f = (target._source.flags.buxaframework ??= {}); f[key] = produce(f[key]); return { ok: true }; };
+    const given = [];
+    let gone = false;
+    const trees = createTrees({ gateway: { updateFlag: async (t, k, p) => write(t, k, p) }, docs: { all: () => (gone ? [] : [doc]), create: async () => null, remove: async () => { gone = true; }, actor: () => hero }, levelOf: () => 9, isGM: () => true,
+      rewards: { apply: async (_a, r) => { given.push(r.uuid); return { made: r.uuid }; }, undo: async (_a, rec) => { given.splice(given.indexOf(rec.made), 1); } } });
+    return { trees, hero, given, isGone: () => gone };
+  };
+  it("the GM taking a group node back also takes the capstone back", async () => {
+    const { trees, hero } = world({ groups: [{ id: "g", x: -10, y: -10, w: 300, h: 300, capstone: "c" }],
+      nodes: { s: n({ start: true }), a: n({ x: 100 }), c: n({ x: 200 }) }, links: [{ a: "s", b: "a" }] });
+    await trees.learn("t1", hero, "s");
+    expect((await trees.learn("t1", hero, "a")).free).toEqual(["c"]);
+    await trees.gmRank("t1", hero, "a", false);
+    expect(trees.view("t1", hero).prog.ranks).toEqual({ s: 1 });
+  });
+  it("the planner never routes through a capstone or both ends of an or line", () => {
+    const tree = readTree({ ...defaultTree("T"), groups: [{ id: "g", x: 90, y: -10, w: 30, h: 30, capstone: "c" }],
+      nodes: { s: n({ start: true }), c: n({ x: 100 }), p: n({ x: 400, ranks: [{ cost: 1, rewards: [] }] }), q: n({ x: 500 }), z: n({ x: 600, ranks: [{ cost: 9, rewards: [] }] }), t: n({ x: 700 }) },
+      links: [{ a: "s", b: "c" }, { a: "c", b: "t" }, { a: "s", b: "p" }, { a: "p", b: "q" }, { a: "q", b: "t" }, { a: "s", b: "z" }, { a: "z", b: "t" }, { a: "p", b: "t", or: true }] });
+    expect(pathTo(tree, emptyProgress(), "c")).toBeNull();
+    expect(pathTo(tree, emptyProgress(), "t").ids).toEqual(["s", "z", "t"]);
+  });
+  it("deleting a tree takes back everything it gave first", async () => {
+    const { trees, hero, given, isGone } = world({ nodes: { s: n({ start: true, ranks: [{ cost: 1, rewards: [{ kind: "item", uuid: "Item.sword" }] }] }) } });
+    await trees.learn("t1", hero, "s");
+    expect(given).toEqual(["Item.sword"]);
+    expect((await trees.remove("t1")).ok).toBe(true);
+    expect(given).toEqual([]);
+    expect(isGone()).toBe(true);
   });
 });

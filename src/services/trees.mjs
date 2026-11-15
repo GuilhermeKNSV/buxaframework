@@ -1,6 +1,6 @@
 import { MODULE_ID } from "../data/module.mjs";
 import { TREE_VERSION, defaultTree, readTree } from "../core/trees/tree.mjs";
-import { PROGRESS_VERSION, readProgress, pointsOf, currencyPoints, capstonesReady, nodeState, withRank, canRefund, withoutRank, withLog } from "../core/trees/progress.mjs";
+import { PROGRESS_VERSION, readProgress, pointsOf, currencyPoints, capstonesReady, capstonesLost, nodeState, withRank, canRefund, withoutRank, withLog } from "../core/trees/progress.mjs";
 import { statIncreases } from "../core/trees/rewards.mjs";
 
 /**
@@ -59,10 +59,20 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     return doc ? { ok: true, id: doc.id } : { ok: false, reason: "failed" };
   }
 
+  /**
+   * Delete a tree (GM). Everything its ranks gave is taken back first (items, skills, effects; stats stop counting
+   * with the tree), newest first, so nothing it granted stays behind. A failure stops before the tree is deleted.
+   */
   async function remove(id) {
     const t = get(id);
     if (!t || !isGM()) return { ok: false, reason: "not-allowed" };
-    await docs.remove(t.doc);
+    for (const { actor } of progressesOf(t)) {
+      const who = actor ?? docs.actor(t.tree.assigned[0]);
+      if (!who) continue;
+      const r = await reset(id, who, { byGM: true });
+      if (r?.ok === false && r.reason !== "none") return r;
+    }
+    await docs.remove(get(id)?.doc ?? t.doc);
     return { ok: true };
   }
 
@@ -235,7 +245,16 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
       return r?.ok === false ? r : { ok: true, free: await capstones(id, actor) };
     }
     if (rank === 0) return { ok: false, reason: "none" };
-    return dropRank(t, actor, nodeId, "gmtake");
+    // Taking a group's node out takes its capstone back too (every rank), or the next learn would give it again.
+    if (rank === 1) {
+      for (const c of capstonesLost(t.tree, progressOf(t, actor), nodeId)) {
+        while ((progressOf(get(id), actor).ranks[c] ?? 0) > 0) {
+          const res = await dropRank(get(id), actor, c, "gmtake");
+          if (res?.ok === false) return res;
+        }
+      }
+    }
+    return dropRank(get(id), actor, nodeId, "gmtake");
   });
 
   /** Give one rank: rewards first, then the rank with what they did (nothing half done). free: costs nothing. */

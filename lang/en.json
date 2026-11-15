@@ -3111,7 +3111,7 @@
         "GiveTable": "Give points to the table",
         "Export": "Export as a file"
       },
-      "DeleteAsk": "Delete the tree {name}? Characters lose it (what it gave stays until refunded by the GM).",
+      "DeleteAsk": "Delete the tree {name}? Everything it gave (items, skills, effects, stats) is taken back from every character, and the tree is gone. This cannot be undone.",
       "AssignTitle": "Assign · {name}",
       "SettingsTitle": "Settings · {name}",
       "Gone": "This tree no longer exists.",
