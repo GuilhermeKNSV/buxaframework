@@ -52,6 +52,20 @@ describe("authority channel", () => {
     expect(await player.request("crash", {})).toEqual({ ok: false, error: AUTHORITY_ERRORS.FAILED });
   });
 
+  it("only the GM that was asked can answer a request (a forged answer from a player is ignored)", async () => {
+    const hub = makeSocketHub();
+    const users = { gm: { id: "gm", isActiveGM: true }, p1: { id: "p1", isActiveGM: false }, p2: { id: "p2", isActiveGM: false } };
+    const player = createAuthority({ socket: hub.connect("p1"), channel: "c", getUser: () => users.p1, getActiveGM: () => users.gm, newId: () => "fixed", logger: silentLogger(), timeoutMs: 50 });
+    player.start();
+    const gmSocket = hub.connect("gm");
+    const p2Socket = hub.connect("p2");
+    gmSocket.on("c", (msg) => { if (msg.kind === "request") setTimeout(() => gmSocket.emit("c", { kind: "response", requestId: msg.requestId, response: { ok: false, error: "rejected", message: "no" } }, { recipients: ["p1"] }), 10); });
+    p2Socket.on("c", () => {});
+    const pending = player.request("op", {});
+    p2Socket.emit("c", { kind: "response", requestId: "fixed", response: { ok: true, result: "forged" } }, { recipients: ["p1"] });
+    expect(await pending).toEqual({ ok: false, error: "rejected", message: "no" });
+  });
+
   it("times out instead of hanging and leaves nothing pending", async () => {
     const { player } = makeWorld();
     const res = await player.request("never.answered.unknown", {});

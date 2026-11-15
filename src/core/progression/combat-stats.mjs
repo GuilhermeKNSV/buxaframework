@@ -16,12 +16,17 @@ export function damageReductionOf(base, bonus = []) {
  */
 export function reduceDamageUpdates({ amount, dr, hp, updates }) {
   if (!(amount > 0) || !(dr > 0)) return null;
+  const temp = hp.temp ?? 0;
   const reduced = Math.max(0, amount - dr);
-  const deltaTemp = Math.min(hp.temp ?? 0, reduced);
+  const deltaTemp = Math.min(temp, reduced);
   const rest = reduced - deltaTemp;
+  // dnd5e raises updates.temp to temp HP granted in the same application; that grant stays.
+  const granted = Number(updates?.["system.attributes.hp.temp"]);
+  const wasLeft = temp - Math.min(temp, amount);
+  const left = Number.isFinite(granted) && granted > wasLeft ? Math.max(temp - deltaTemp, granted) : temp - deltaTemp;
   return {
     ...updates,
-    "system.attributes.hp.temp": (hp.temp ?? 0) - deltaTemp,
+    "system.attributes.hp.temp": left,
     "system.attributes.hp.value": Math.max(0, hp.value - rest)
   };
 }

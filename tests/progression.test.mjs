@@ -246,6 +246,14 @@ describe("resources", () => {
     expect(levelResourceChange(mp, { max: 10, value: 3 }, 1, 3)).toEqual({ max: 14, value: 14, maxDelta: 4 });
     expect(levelResourceChange(mp, { max: 14, value: 14 }, 3, 1)).toEqual({ max: 10, value: 10, maxDelta: -4 });
   });
+  it("a level change keeps the current that item bonuses pay for, and a full restore fills the effective max", () => {
+    const bonus = [{ ...flat(5) }];
+    const keep = { ...mp, levelUp: { ...mp.levelUp, restore: "none" } };
+    // Base 10 + 5 from items, current 14: going up must not cut current down to the base max.
+    expect(levelResourceChange(keep, { max: 10, value: 14 }, 1, 2, bonus)).toEqual({ max: 12, value: 14, maxDelta: 2 });
+    expect(levelResourceChange(mp, { max: 10, value: 3 }, 1, 2, bonus)).toEqual({ max: 12, value: 17, maxDelta: 2 });
+    expect(levelResourceChange(keep, { max: 12, value: 17 }, 2, 1, bonus)).toEqual({ max: 10, value: 15, maxDelta: -2 });
+  });
   it("current is clamped to 0..max with bonuses (R33)", () => {
     expect(resourceState(mp, { max: 10, value: 50 }, [])).toMatchObject({ value: 10, clamped: true });
   });

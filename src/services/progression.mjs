@@ -156,8 +156,9 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
   async function applyResourceGrowth(actor, from, to) {
     const cfg = getConfig();
     const changes = {};
+    const { bonusFor } = bonusIndex(actor);
     for (const r of cfg.resources) {
-      const ch = levelResourceChange(r, storedResource(actor, r), from, to);
+      const ch = levelResourceChange(r, storedResource(actor, r), from, to, bonusFor("resource", r.id));
       if (!ch) continue;
       if (r.link === "buxa") {
         await gateway.updateFlag(actor, "resources", (cur) => ({ ...(cur ?? {}), [r.id]: { max: ch.max, value: ch.value } }), { context: { action: "progression-resource" } });
