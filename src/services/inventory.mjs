@@ -132,8 +132,23 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     return res;
   }
 
+  // Merges on one actor run one at a time and read the stacks inside the queue: two arrivals joining the same
+  // partial stack at once (two gives, a give and a pickup) would otherwise both write "5 + 3" and lose items.
+  const merging = new Map();
+  function serial(key, task) {
+    const run = (merging.get(key) ?? Promise.resolve()).then(task, task);
+    const tail = run.catch(() => {});
+    merging.set(key, tail);
+    tail.then(() => { if (merging.get(key) === tail) merging.delete(key); });
+    return run;
+  }
+
   /** Merge one stack into another (R11-R14). */
-  async function merge(actor, sourceId, targetId) {
+  function merge(actor, sourceId, targetId) {
+    return serial(actor.uuid ?? actor.id, () => mergeNow(actor, sourceId, targetId));
+  }
+
+  async function mergeNow(actor, sourceId, targetId) {
     const source = find(actor, sourceId);
     const target = find(actor, targetId);
     if (!source || !target) return { ok: false, reason: "missing" };
@@ -169,7 +184,8 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     let created = null;
     const tx = await runTransaction("inventory-split", [
       { name: "create new stack", run: async () => { [created] = await docs.create(actor, [data]); return created; }, undo: () => created && docs.remove(actor, [created.id]) },
-      { name: "reduce original", run: () => setQty(actor, itemId, plan.oldQty) }
+      // Checked: an unreduced original next to the new stack would be duplicated items.
+      { name: "reduce original", run: () => must(setQty(actor, itemId, plan.oldQty)) }
     ], { journal, logger });
     if (!tx.ok) return { ok: false, reason: "write-failed" };
     await writePlacements(actor, (b, p) => planMove(b, p, find(actor, created.id) ?? { id: created.id, shape: item.shape ?? [[0, 0]] }, plan.spot), "inventory-split");
@@ -189,7 +205,15 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     if (packed) { clean.flags = { ...clean.flags, [MODULE_ID]: { ...clean.flags[MODULE_ID] } }; delete clean.flags[MODULE_ID].bagContents; }
     const [created] = await docs.create(actor, [clean]);
     if (!created) return { ok: false, reason: "create-failed" };
-    if (Array.isArray(packed) && packed.length) await unpack(actor, created.id, packed);
+    if (Array.isArray(packed) && packed.length) {
+      // Half a bag never stays behind: the caller's rollback puts the whole bag back at its source (else a copy).
+      try { await unpack(actor, created.id, packed); } catch (error) {
+        logger.warn("receive: the bag's contents could not be unpacked", error);
+        const ids = [created.id, ...contentsOf(readBags(readPlacements(flagOf(actor)).bags), created.id)].filter((id) => actor.items.get(id));
+        await docs.remove(actor, ids).catch((e) => logger.error("receive: cleanup failed", e));
+        return { ok: false, reason: "create-failed" };
+      }
+    }
     const res = await writePlacements(actor, (b, p) => planReceive(b, p, find(actor, created.id), { prefer, rot }), "inventory-receive");
     // join: false (loot, ground bags): the caller joins after its own write succeeded, so a rollback can still
     // remove exactly what arrived (a merged stack could not be taken back apart).
@@ -203,7 +227,13 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   }
 
   /** Take `quantity` out of an item (drop, give): reduce the stack or delete it. Returns the item data that left. */
-  async function takeOut(actor, itemId, quantity) {
+  // One at a time per actor, each reading the stack fresh: two quick drops of the same stack must not both shrink
+  // it from the same old quantity (the second would be a free copy).
+  function takeOut(actor, itemId, quantity) {
+    return serial(`take:${actor.uuid ?? actor.id}`, () => takeOutNow(actor, itemId, quantity));
+  }
+
+  async function takeOutNow(actor, itemId, quantity) {
     const item = find(actor, itemId);
     if (!item) return { ok: false, reason: "missing" };
     // Board 59: what a skill tree gave stays (only the GM or a refund removes it).
@@ -217,13 +247,23 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     if (inside.length) {
       data.flags = { ...(data.flags ?? {}), [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), bagContents: inside.map((id) => ({ id, place: { ...bags[id], bag: bags[id].bag === itemId ? "__outer__" : bags[id].bag }, data: docOf(actor, id).toObject() })) } };
       const contents = inside.map((id) => docOf(actor, id).toObject());
-      await docs.remove(actor, inside);
       const restoreContents = () => docs.create(actor, contents);
       if (quantity < item.quantity) {
         const r = await setQty(actor, itemId, item.quantity - quantity);
         // The stack did not shrink: nothing may leave (else the receiver gets a copy).
-        if (r?.ok === false) { await restoreContents(); return { ok: false, reason: "write-failed" }; }
-      } else await docs.remove(actor, [itemId]);
+        if (r?.ok === false) return { ok: false, reason: "write-failed" };
+        try { await docs.remove(actor, inside); } catch (error) {
+          logger.warn("take out: the bag's contents could not leave", error);
+          await setQty(actor, itemId, item.quantity);
+          return { ok: false, reason: "write-failed" };
+        }
+      } else {
+        // The bag and everything in it in one deletion: a failure leaves all of it in place (never contents lost).
+        try { await docs.remove(actor, [...inside, itemId]); } catch (error) {
+          logger.warn("take out: the bag could not leave", error);
+          return { ok: false, reason: "write-failed" };
+        }
+      }
       events?.emit?.("inventory:changed", { actor, action: "inventory-take" });
       // Rollback: the bag comes back with its contents inside it (receive unpacks them into their places). Only when
       // there is no room does it come back as loose items, and then without its packed copy (no ghost contents later).
@@ -244,7 +284,9 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     if (quantity < item.quantity) {
       const r = await setQty(actor, itemId, item.quantity - quantity);
       if (r?.ok === false) return { ok: false, reason: "write-failed" };
-    } else await docs.remove(actor, [itemId]);
+    } else {
+      try { await docs.remove(actor, [itemId]); } catch (error) { logger.warn("take out: the item could not leave", error); return { ok: false, reason: "write-failed" }; }
+    }
     events?.emit?.("inventory:changed", { actor, action: "inventory-take" });
     return { ok: true, data, restore: () => (quantity < item.quantity ? setQty(actor, itemId, item.quantity) : docs.create(actor, [{ ...data, system: { ...data.system, quantity: item.quantity } }])) };
   }
@@ -269,7 +311,9 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   /** Auto-pack in sort order (R17, R18): only when asked. */
   async function autoPack(actor, by = "name") {
     return writePlacements(actor, (b, p) => {
-      const { placements, overflow } = planAutoPack(b, itemsOf(actor), by);
+      // Only what is on the grid (placed or waiting): worn and bagged items keep their place and take no cells.
+      const onGrid = new Set([...b.placed, ...b.overflow].map((i) => i.id));
+      const { placements, overflow } = planAutoPack(b, itemsOf(actor).filter((i) => onGrid.has(i.id)), by);
       return { ok: true, placements: { ...p, ...placements }, overflow };
     }, "inventory-sort");
   }
@@ -295,6 +339,8 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     const item = find(actor, itemId);
     const bag = find(actor, bagId);
     if (!item || !bag?.storage) return { ok: false, reason: "missing" };
+    // A worn item is taken off first (its native equipped flag would stay on inside the bag).
+    if (equipment(actor).worn.has(itemId)) return { ok: false, reason: "worn" };
     return writePlacements(actor, (_b, p) => {
       const bags = readBags(p.bags);
       if (!canHold(bags, bagId, itemId)) return { ok: false, reason: "bag-cycle" };

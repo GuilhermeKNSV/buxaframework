@@ -133,7 +133,8 @@ describe("ground bags (boards 26, 27)", () => {
     const out = await w.call("handleDropOut", { entryId: ropeEntry.id, point: { x: 700, y: 450 } });
     expect(items()[out.recordId].name).toBe("Rope");
     expect(packedOf(w.rec().data).map((c) => c.data.name)).toEqual(["Gem"]);
-    await w.call("handlePlaceWorld", { itemUuid: "Item.bent" });
-    expect(packedOf(w.rec().data).map((c) => c.data.name).sort()).toEqual(["Bent Key", "Gem"]);
+    // Copying a sidebar item in is the GM's tool (tests/inventory-safety covers the GM path).
+    await expect(w.call("handlePlaceWorld", { itemUuid: "Item.bent" })).rejects.toThrow("not-allowed");
+    expect(packedOf(w.rec().data).map((c) => c.data.name)).toEqual(["Gem"]);
   });
 });

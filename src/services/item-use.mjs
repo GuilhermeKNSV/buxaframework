@@ -186,7 +186,8 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
         changes.push({ resource: u.resource, label: resources.get(actor, u.resource)?.label ?? u.resource, delta, ok: res?.ok !== false });
       }
 
-      const outcome = spent.after ? exhaustOutcome(rules, spent.after) : { action: "none" };
+      // The card tells what really happens next (a bag with items inside is disabled, not destroyed).
+      const outcome = spent.after ? exhaustOutcome(rules, spent.after, { holdsContents: holdsContents(item) }) : { action: "none" };
       const charges = spent.after ? chargeState(rules, spent.after) : null;
       try {
         await postChat(item, { roll: result, changes, charges, outcome, dice: entry ?? null, effects: applied });
