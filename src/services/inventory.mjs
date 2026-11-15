@@ -227,7 +227,13 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   }
 
   /** Take `quantity` out of an item (drop, give): reduce the stack or delete it. Returns the item data that left. */
-  async function takeOut(actor, itemId, quantity) {
+  // One at a time per actor, each reading the stack fresh: two quick drops of the same stack must not both shrink
+  // it from the same old quantity (the second would be a free copy).
+  function takeOut(actor, itemId, quantity) {
+    return serial(`take:${actor.uuid ?? actor.id}`, () => takeOutNow(actor, itemId, quantity));
+  }
+
+  async function takeOutNow(actor, itemId, quantity) {
     const item = find(actor, itemId);
     if (!item) return { ok: false, reason: "missing" };
     // Board 59: what a skill tree gave stays (only the GM or a refund removes it).

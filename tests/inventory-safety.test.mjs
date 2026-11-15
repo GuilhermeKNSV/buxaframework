@@ -95,6 +95,15 @@ describe("inventory writes that fail never duplicate or lose items", () => {
     expect(map.get(pot.id)._source.system.quantity).toBe(10);
   });
 
+  it("two quick take-outs from the same stack: what left plus what stayed is what there was", async () => {
+    const { actor, inv, addItem, map } = setup();
+    const gem = addItem("Gem", { system: { quantity: 5 } });
+    const outs = await Promise.all([inv.takeOut(actor, gem.id, 2), inv.takeOut(actor, gem.id, 2)]);
+    const left = map.get(gem.id)?._source.system.quantity ?? 0;
+    const taken = outs.filter((o) => o.ok).reduce((s, o) => s + o.data.system.quantity, 0);
+    expect(left + taken).toBe(5);
+  });
+
   it("a worn item cannot go into a bag before it is taken off (its equipped flag would stay on)", async () => {
     const { actor, inv, addItem } = setup();
     const pack = addItem("Pack", { flags: bagFlags([defaultCompartment("m", "Main", 2, 2)]) });
