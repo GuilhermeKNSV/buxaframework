@@ -203,7 +203,7 @@
   /* Board 60 B: point types, item lists, reset (tree settings / assign) */
   .bxf .bxf-tc__cur { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--bxf-line); border-left: 3px solid var(--c); background: var(--bxf-surface-1); }
   .bxf .window-content button.bxf-tc__img.is-sm { width: 30px; height: 30px; }
-  .bxf .window-content input.bxf-tc__curname { flex: 1 1 120px; min-width: 0; height: 30px; padding: 0 8px; }
+  .bxf .window-content input.bxf-tc__curname { flex: 1 1 120px; min-width: 0; height: 30px; padding: 0 8px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-0); color: var(--bxf-text-strong); font: 600 13.5px var(--bxf-font-sans); }
   .bxf .window-content button.bxf-tc__del { flex: none; width: 30px; height: 30px; padding: 0; border: 1px solid var(--bxf-line); border-radius: 0; background: none; color: var(--bxf-ink-muted); cursor: pointer; }
   .bxf .window-content button.bxf-tc__del:hover { border-color: var(--bxf-invalid); color: var(--bxf-invalid); }
   .bxf .bxf-tc__add.bxf-btn, .bxf .bxf-tc__reset.bxf-btn { align-self: flex-start; width: auto; height: 28px; }
@@ -313,5 +313,9 @@
   .bxf .bxf-tm__more { flex: none; color: var(--bxf-ink-muted); font-weight: 400; }
   .bxf .bxf-tm--sub { display: none; top: -6px; left: calc(100% - 2px); }
   .bxf .bxf-tm__item.has-sub:hover > .bxf-tm--sub, .bxf .bxf-tm__item.has-sub:focus-within > .bxf-tm--sub { display: flex; }
+  .bxf .bxf-tm--sub.is-left { right: calc(100% - 2px); left: auto; }
+  .bxf .window-content button.bxf-te__tool:disabled { border-color: var(--bxf-line); color: var(--bxf-ink-faint); cursor: default; }
+  .bxf .window-content button.bxf-te__tool[aria-expanded="true"]:not(.is-add) { border-color: var(--bxf-accent); color: var(--bxf-accent); }
+  .bxf .window-content button.bxf-te__tool.is-add[aria-expanded="true"] { filter: brightness(1.08); }
   @media (prefers-reduced-motion: reduce) { .bxf .bxf-tm { animation: none; } }
 }

@@ -1,0 +1,116 @@
+import * as E from "../../core/trees/edit.mjs";
+import { notices } from "../base/notices.mjs";
+
+/**
+ * The tree editor's side panel input (board 59 / 60): clicks, field changes and item drops on [data-te-ins].
+ * ed (from the editor): { draft, sel, rankAt (get / set), tab (set), node(), commit(tree, o?), select(ids), inspector() }
+ * deps: { env, share (editor-share), newId, abilities() }
+ */
+// New needs start with a sensible value (board 60 B).
+const NEW_NEED = {
+  level: () => ({ kind: "level", min: 5 }),
+  attribute: (abilities) => ({ kind: "attribute", key: abilities[0]?.value ?? "str", min: 13 }),
+  class: () => ({ kind: "class", names: [] }),
+  node: () => ({ kind: "node", treeId: "", nodeId: "" }),
+  spent: () => ({ kind: "spent", min: 5, groupId: "" })
+};
+
+export function createPanelInput({ env, share, newId, abilities = () => [] }) {
+  const L = (k) => env.game.i18n.localize(k);
+  return {
+    click(ed, e) {
+      const tab = e.target.closest("[data-ins-tab]");
+      if (tab) { ed.tab = tab.dataset.insTab; return ed.inspector(); }
+      const rank = e.target.closest("[data-ins-rank]");
+      if (rank) { ed.rankAt = Number(rank.dataset.insRank); return ed.inspector(); }
+      const seg = e.target.closest("[data-ins-seg]");
+      const id = ed.node();
+      if (seg && id) return ed.commit(E.patchNode(ed.draft, id, { [seg.dataset.insSeg]: seg.dataset.value }), { reindex: false });
+      const b = e.target.closest("[data-ins-do]");
+      if (!b) return null;
+      const i = Number(b.dataset.i);
+      const t = ed.draft;
+      const all = (patch) => ed.sel.nodes.reduce((acc, x) => E.patchNode(acc, x, patch), t);
+      switch (b.dataset.insDo) {
+        case "start": return ed.commit(E.patchNode(t, id, { start: !t.nodes[id].start }), { reindex: false });
+        case "noColor": return ed.commit(E.patchNode(t, id, { color: "" }), { reindex: false });
+        case "img": { const FP = env.foundry.applications.apps.FilePicker.implementation; return new FP({ type: "image", current: t.nodes[id]?.img, callback: (path) => ed.commit(E.patchNode(ed.draft, id, { img: path }), { reindex: false }) }).render(true); }
+        case "rankMore": return ed.commit(E.setRanks(t, id, t.nodes[id].ranks.length + 1), { reindex: false });
+        case "rankLess": ed.rankAt = Math.min(ed.rankAt, t.nodes[id].ranks.length - 2); return ed.commit(E.setRanks(t, id, t.nodes[id].ranks.length - 1), { reindex: false });
+        case "reward": return ed.commit(E.addReward(t, id, ed.rankAt, b.dataset.kind === "stat" ? { kind: "stat", target: { kind: "attribute", key: "con", field: "value" }, mode: "flat", value: 1 } : { kind: b.dataset.kind }), { reindex: false });
+        case "unreward": return ed.commit(E.removeReward(t, id, ed.rankAt, i), { reindex: false });
+        case "statFlat": return ed.commit(E.patchReward(t, id, ed.rankAt, i, { mode: "flat" }), { reindex: false });
+        case "statPct": return ed.commit(E.patchReward(t, id, ed.rankAt, i, { mode: "percent" }), { reindex: false });
+        case "copyAll": notices.info(L("BUXA.TreeEd.Copied")); return ed.commit(E.copyRewardsToAll(t, id, ed.rankAt), { reindex: false });
+        case "need": return ed.commit(E.addNeed(t, id, NEW_NEED[b.dataset.kind]?.(abilities()) ?? { kind: b.dataset.kind }), { reindex: false });
+        case "unneed": return ed.commit(E.removeNeed(t, id, i), { reindex: false });
+        case "deleteGroup": return ed.commit(E.deleteGroup(t, ed.sel.group));
+        case "saveTemplate": return share.saveTemplate(t.nodes[id]);
+        case "bg": case "groupBg": {
+          // Background art (board 60): the tree's or the selected group's picture, faded behind the nodes.
+          const g = ed.sel.group;
+          const FP = env.foundry.applications.apps.FilePicker.implementation;
+          return new FP({ type: "image", current: b.dataset.insDo === "bg" ? t.bg : t.groups.find((x) => x.id === g)?.bg, callback: (path) => ed.commit(b.dataset.insDo === "bg" ? { ...ed.draft, bg: path } : E.patchGroup(ed.draft, g, { bg: path }), { reindex: false }) }).render(true);
+        }
+        case "noBg": return ed.commit({ ...t, bg: "" }, { reindex: false });
+        case "noGroupBg": return ed.commit(E.patchGroup(t, ed.sel.group, { bg: "" }), { reindex: false });
+        case "flow": return ed.commit({ ...t, flow: t.flow === false }, { reindex: false });
+        case "allSm": return ed.commit(all({ size: "sm" }), { reindex: false });
+        case "allLg": return ed.commit(all({ size: "lg" }), { reindex: false });
+        case "allSquare": return ed.commit(all({ shape: "square" }), { reindex: false });
+        case "allRound": return ed.commit(all({ shape: "round" }), { reindex: false });
+        case "duplicate": { const d = E.duplicate(t, ed.sel.nodes, newId); ed.commit(d.tree); return ed.select(d.ids); }
+        case "delete": return ed.commit(E.deleteNodes(t, ed.sel.nodes));
+        default: return null;
+      }
+    },
+
+    change(ed, e) {
+      const f = e.target.dataset.ins;
+      if (!f) return;
+      const id = ed.node();
+      const t = ed.draft;
+      const v = e.target.value;
+      const i = Number(e.target.dataset.i);
+      const num = Number(v);
+      const keep = { reindex: false };
+      switch (f) {
+        case "label": return ed.commit(E.patchNode(t, id, { label: v.slice(0, 80) }), keep);
+        case "rarity": return ed.commit(E.patchNode(t, id, { rarity: v }), keep);
+        case "color": return ed.commit(E.patchNode(t, id, { color: v }), keep);
+        case "lore": return ed.commit(E.patchNode(t, id, { lore: v.slice(0, 4000) }), keep);
+        case "cost": return ed.commit(E.patchRank(t, id, ed.rankAt, { cost: Math.max(0, Math.min(99, Math.round(num) || 0)) }), keep);
+        case "statValue": return ed.commit(E.patchReward(t, id, ed.rankAt, i, { value: Number.isFinite(num) ? num : 0 }), keep);
+        case "statTarget": { const [kind, key, field] = v.split(":"); return ed.commit(E.patchReward(t, id, ed.rankAt, i, { target: { kind, key, field } }), keep); }
+        case "needMin": return ed.commit(E.patchNeed(t, id, i, { min: Math.max(1, Math.round(num) || 1) }), keep);
+        case "needTree": return ed.commit(E.patchNeed(t, id, i, { treeId: v }), keep);
+        case "needKey": return ed.commit(E.patchNeed(t, id, i, { key: v }), keep);
+        case "needScore": return ed.commit(E.patchNeed(t, id, i, { min: Math.max(0, Math.round(num) || 0) }), keep);
+        case "needClass": return ed.commit(E.patchNeed(t, id, i, { names: v.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean).slice(0, 8) }), keep);
+        case "needNodeTree": return ed.commit(E.patchNeed(t, id, i, { treeId: v, nodeId: "" }), keep);
+        case "needNode": return ed.commit(E.patchNeed(t, id, i, { nodeId: v }), keep);
+        case "needGroup": return ed.commit(E.patchNeed(t, id, i, { groupId: v }), keep);
+        case "rankCur": return ed.commit(E.patchRank(t, id, ed.rankAt, { cur: v }), keep);
+        case "rewardTree": return ed.commit(E.patchReward(t, id, ed.rankAt, i, { treeId: v }), keep);
+        case "groupCap": return ed.commit(E.patchGroup(t, ed.sel.group, { capstone: v }), keep);
+        case "groupName": return ed.commit(E.patchGroup(t, ed.sel.group, { name: v.slice(0, 80) }), keep);
+        case "groupColor": return ed.commit(E.patchGroup(t, ed.sel.group, { color: v }), keep);
+        case "allColor": return ed.commit(ed.sel.nodes.reduce((acc, x) => E.patchNode(acc, x, { color: v }), t), keep);
+        default: return null;
+      }
+    },
+
+    drop(ed, e) {
+      const zone = e.target.closest("[data-ins-drop]");
+      if (!zone) return;
+      e.preventDefault();
+      let data = null;
+      try { data = JSON.parse(e.dataTransfer.getData("text/plain")); } catch { /* not ours */ }
+      if (data?.type !== "Item" || !data.uuid) return notices.warn(L("BUXA.TreeEd.DropItem"));
+      const id = ed.node();
+      const [what, i, field] = zone.dataset.insDrop.split(":");
+      if (what === "reward") ed.commit(E.patchReward(ed.draft, id, ed.rankAt, Number(i), { [field]: data.uuid }), { reindex: false });
+      if (what === "need") ed.commit(E.patchNeed(ed.draft, id, Number(i), { uuid: data.uuid }), { reindex: false });
+    }
+  };
+}

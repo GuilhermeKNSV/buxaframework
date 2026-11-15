@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
 <link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
-<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;display:block}#w .window-content{height:740px;padding:0}</style></head><body class="vtt game system-dnd5e theme-dark"><div id="w"><div class="application bxf bxf-tree-editor themed theme-dark" style="position:relative;width:1240px;height:780px;display:flex;flex-direction:column">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/.claude/worktrees/agent-a9b90ea7248781728/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;display:block}#w .window-content{height:740px;padding:0}</style></head><body class="vtt game system-dnd5e theme-dark"><div id="w"><div class="application bxf bxf-tree-editor themed theme-dark" style="position:relative;width:1240px;height:780px;display:flex;flex-direction:column">
 <header class="window-header"><h1 class="window-title">Edit tree · Mage</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
 <section class="window-content"><div class="bxf-te">
   <div class="bxf-te__main">
@@ -32,7 +32,7 @@
   </div>
   <aside class="bxf-te__ins" data-te-ins><div class="bxf-ti__sec">
   <span class="bxf-ti__cap">This tree</span>
-  <p class="bxf-ti__say">6 nodes · 5 lines · 1 groups</p>
+  <p class="bxf-ti__say">Nodes: 6 · Lines: 5 · Groups: 1</p>
   <ul class="bxf-ti__help">
     <li>Double-click empty space, or Add, to add a node.</li><li>Drag a node to move it; drag on empty space to select several (Shift adds).</li><li>Drag a selected node&#x27;s gold dot onto another: it draws the line type picked in the toolbar.</li>
     <li>Right-drag, middle-drag or Space + drag moves the view; the wheel zooms.</li><li>Right-click a node, a line or empty space for its menu.</li><li>Delete removes · Ctrl+C / Ctrl+V copy · Ctrl+D duplicate · arrows nudge · Ctrl+Z undo.</li>
@@ -515,6 +515,8 @@ function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView
   if (editing) {
     host.addEventListener("keydown", (e) => { if (e.code === "Space") { e.preventDefault(); e.stopPropagation(); if (!space) { space = true; canvas.style.cursor = "grab"; } } });
     host.addEventListener("keyup", (e) => { if (e.code === "Space") { e.stopPropagation(); space = false; canvas.style.cursor = "default"; } });
+    // Space let go while the focus was elsewhere (another window, a field): never stay in "pan" mode.
+    host.addEventListener("focusout", (e) => { if (!host.contains(e.relatedTarget)) { space = false; canvas.style.cursor = "default"; } });
   }
   canvas.addEventListener("pointerdown", (e) => {
     const pan = editing ? e.button === 1 || e.button === 2 || (e.button === 0 && space) : e.button === 0 || e.button === 1;
@@ -534,7 +536,7 @@ function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView
       const dx = e.clientX - drag.x;
       const dy = e.clientY - drag.y;
       if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
-      if (drag.moved) { view = { ...view, x: drag.vx - dx / view.scale, y: drag.vy - dy / view.scale }; onHover(null); draw(); onView(view); return; }
+      if (drag.moved) { canvas.style.cursor = "grabbing"; view = { ...view, x: drag.vx - dx / view.scale, y: drag.vy - dy / view.scale }; onHover(null); draw(); onView(view); return; }
     }
     const [sx, sy] = local(e);
     const id = hit(sx, sy);
@@ -550,6 +552,7 @@ function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView
     if (was.button === 2) onContext?.(e, hit(sx, sy), toWorld(sx, sy));
     else if (was.button === 0) onClick(hit(sx, sy), e.clientX, e.clientY, e);
   });
+  canvas.addEventListener("pointercancel", () => { drag = null; });
   canvas.addEventListener("pointerleave", () => { if (!drag) { hover = null; onHover(null); draw(); } });
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();

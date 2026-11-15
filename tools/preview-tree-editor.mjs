@@ -43,12 +43,15 @@ const tplList = [{ id: "t1", name: "+1% HP node", node: { ...tree.nodes.iw, labe
 const tplHtml = createEditorShare({ env: { game: { i18n: { localize: L, format: F }, settings: { get: () => ({ schemaVersion: 1, list: tplList }) } } }, newId: () => "x" }).panelHtml();
 const browser = await chromium.launch();
 let failures = 0;
-for (const [name, sel, tab, rank] of [["ranks", ["iw"], "ranks", 4], ["node", ["iw"], "node", 0], ["needs", ["iw"], "needs", 0], ["empty", [], "node", 0], ["group", [], "node", 0], ["templates", [], "node", 0], ["menu", ["b"], "node", 0], ["menu-line", [], "node", 0]]) {
-  const panel = ins(inspectorView(tree, { nodes: sel, group: name === "group" ? "g1" : null }, tab, rank, ctx));
+for (const [name, sel, tab, rank] of [["ranks", ["iw"], "ranks", 4], ["node", ["iw"], "node", 0], ["needs", ["iw"], "needs", 0], ["empty", [], "node", 0], ["group", [], "node", 0], ["templates", [], "node", 0], ["menu", ["b"], "node", 0], ["menu-line", [], "node", 0], ["node-narrow", ["iw"], "node", 0], ["ranks-narrow", ["iw"], "ranks", 4], ["menu-line-narrow", [], "node", 0]]) {
+  // Narrow: the skill asks for a second, narrow width (~760 px).
+  const kind = name.replace(/-narrow$/, "");
+  const width = name.endsWith("-narrow") ? 760 : 1240;
+  const panel = ins(inspectorView(tree, { nodes: sel, group: kind === "group" ? "g1" : null }, tab, rank, ctx));
   let body = shell({}).replace('<aside class="bxf-te__ins" data-te-ins></aside>', `<aside class="bxf-te__ins" data-te-ins>${panel}</aside>`);
-  if (name === "templates") body = body.replace('<div class="bxf-te__tpls" data-te-tpls hidden></div>', `<div class="bxf-te__tpls" data-te-tpls>${tplHtml}</div>`);
+  if (kind === "templates") body = body.replace('<div class="bxf-te__tpls" data-te-tpls hidden></div>', `<div class="bxf-te__tpls" data-te-tpls>${tplHtml}</div>`);
   const file = `${root}design/previews/tree-editor-${name}.html`;
-  writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;display:block}#w .window-content{height:740px;padding:0}</style></head><body class="${BODY_CLASSES}"><div id="w">${foundryWindow({ classes: "bxf bxf-tree-editor", title: "Edit tree · Mage", body, width: 1240, height: 780 })}</div>
+  writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;display:block}#w .window-content{height:740px;padding:0}</style></head><body class="${BODY_CLASSES}"><div id="w">${foundryWindow({ classes: "bxf bxf-tree-editor", title: "Edit tree · Mage", body, width, height: 780 })}</div>
 <script>${canvasCode}
 const data = ${JSON.stringify({ tree, states })};
 const sel = ${JSON.stringify(sel)};
@@ -58,10 +61,10 @@ const c = createTreeCanvas(document.querySelector("[data-te-stage]"), { editing:
 c.set({ tree: data.tree, states: data.states, look: "framed" });
 c.select(sel);
 c.fit();
-${name.startsWith("menu") ? `${menuCode}
+${kind.startsWith("menu") ? `${menuCode}
 const host = document.querySelector(".bxf-te__main");
 const hb = host.getBoundingClientRect();
-const items = ${JSON.stringify(name === "menu" ? [
+const items = ${JSON.stringify(kind === "menu" ? [
   { label: "Duplicate", icon: "fa-solid fa-clone", key: "Ctrl D" }, { label: "Copy", icon: "fa-solid fa-copy", key: "Ctrl C" }, { label: "Starting node", icon: "fa-solid fa-flag" },
   { label: "Save as template", icon: "fa-solid fa-bookmark" }, { sep: true }, { label: "Delete", icon: "fa-solid fa-trash", key: "Del", danger: true }
 ] : [
@@ -69,9 +72,9 @@ const items = ${JSON.stringify(name === "menu" ? [
   { label: "Template here", icon: "x", sub: [{ label: "+1% HP node", icon: "x" }, { label: "Keystone (fire)", icon: "x" }] }, { sep: true }, { label: "Remove line", icon: "x", danger: true }
 ])};
 const m = openMenu(host, hb.left + 480, hb.top + 260, items);
-${name === "menu-line" ? `m.querySelector(".has-sub").classList.add("is-open"); m.querySelector(".bxf-tm--sub").style.display = "flex";` : ""}` : ""}
+${kind === "menu-line" ? `m.querySelector(".has-sub").classList.add("is-open"); m.querySelector(".bxf-tm--sub").style.display = "flex";` : ""}` : ""}
 </script></body></html>`);
-  const p = await browser.newPage({ viewport: { width: 1280, height: 820 } });
+  const p = await browser.newPage({ viewport: { width: width + 40, height: 820 } });
   await p.goto(pathToFileURL(file).href);
   await p.waitForTimeout(700);
   await p.screenshot({ path: `${root}design/previews/tree-editor-${name}.png` });

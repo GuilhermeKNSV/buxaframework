@@ -3321,7 +3321,7 @@
       "SaveFailed": "The tree could not be saved; nothing changed.",
       "CloseTitle": "Close without saving?",
       "CloseAsk": "The tree has changes that are not saved. Close and lose them?",
-      "Counts": "{nodes} nodes · {links} lines · {groups} groups",
+      "Counts": "Nodes: {nodes} · Lines: {links} · Groups: {groups}",
       "Selected": "{n} nodes selected",
       "TreeCap": "This tree",
       "GroupCap": "Group",

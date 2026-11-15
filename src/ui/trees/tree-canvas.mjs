@@ -460,6 +460,8 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
   if (editing) {
     host.addEventListener("keydown", (e) => { if (e.code === "Space") { e.preventDefault(); e.stopPropagation(); if (!space) { space = true; canvas.style.cursor = "grab"; } } });
     host.addEventListener("keyup", (e) => { if (e.code === "Space") { e.stopPropagation(); space = false; canvas.style.cursor = "default"; } });
+    // Space let go while the focus was elsewhere (another window, a field): never stay in "pan" mode.
+    host.addEventListener("focusout", (e) => { if (!host.contains(e.relatedTarget)) { space = false; canvas.style.cursor = "default"; } });
   }
   canvas.addEventListener("pointerdown", (e) => {
     const pan = editing ? e.button === 1 || e.button === 2 || (e.button === 0 && space) : e.button === 0 || e.button === 1;
@@ -479,7 +481,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
       const dx = e.clientX - drag.x;
       const dy = e.clientY - drag.y;
       if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
-      if (drag.moved) { view = { ...view, x: drag.vx - dx / view.scale, y: drag.vy - dy / view.scale }; onHover(null); draw(); onView(view); return; }
+      if (drag.moved) { canvas.style.cursor = "grabbing"; view = { ...view, x: drag.vx - dx / view.scale, y: drag.vy - dy / view.scale }; onHover(null); draw(); onView(view); return; }
     }
     const [sx, sy] = local(e);
     const id = hit(sx, sy);
@@ -495,6 +497,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     if (was.button === 2) onContext?.(e, hit(sx, sy), toWorld(sx, sy));
     else if (was.button === 0) onClick(hit(sx, sy), e.clientX, e.clientY, e);
   });
+  canvas.addEventListener("pointercancel", () => { drag = null; });
   canvas.addEventListener("pointerleave", () => { if (!drag) { hover = null; onHover(null); draw(); } });
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
