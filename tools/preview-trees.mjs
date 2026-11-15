@@ -13,6 +13,7 @@ Handlebars.registerHelper("localize", L);
 Handlebars.registerHelper("or", (...a) => a.slice(0, -1).some(Boolean));
 const tab = Handlebars.compile(readFileSync(`${root}templates/trees/tab.hbs`, "utf8"));
 const cfg = Handlebars.compile(readFileSync(`${root}templates/trees/config.hbs`, "utf8"));
+const ovw = Handlebars.compile(readFileSync(`${root}templates/trees/overview.hbs`, "utf8"));
 const face = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/${p}`).href;
 const people = [{ name: "Aria", img: face("svg/mystery-man.svg") }, { name: "Borin", img: face("svg/mystery-man.svg") }];
 const tabCtx = { rows: [
@@ -30,6 +31,10 @@ const assign = { assign: true, progress: settings.progress, shared: false, chara
   { id: "b", name: "Borin Stonehand of the Deep Halls", img: face("svg/mystery-man.svg"), on: true, info: "0 pts left · 2 nodes", gm: 0 },
   { id: "c", name: "Sela Moonwhisper", img: face("svg/mystery-man.svg"), on: false, unlocked: true, info: "1 pts left · 1 nodes", cur: [{ id: "ess", name: "Demon Essence", gm: 0 }], canReset: true }
 ] };
+const cell = (r, max) => ({ actor: "a", rank: r, max, text: r ? `${r}/${max}` : "—", full: r >= max });
+const overview = { cols: [{ id: "a", name: "Aria Vel", img: face("svg/mystery-man.svg"), left: 3 }, { id: "b", name: "Borin Stonehand of the Deep Halls", img: face("svg/mystery-man.svg"), left: 5 }, { id: "c", name: "Sela", img: face("svg/mystery-man.svg"), left: 2 }],
+  rows: [["Spark", [1, 1], [1, 1], [0, 1]], ["Iron Will", [3, 5], [0, 5], [0, 5]], ["Pyromancer of the Ninth Circle", [1, 1], [0, 1], [0, 1]], ["Fireball", [0, 3], [0, 3], [2, 3]]].map(([name, ...c], i) => ({ id: `n${i}`, name, img: face("svg/fire.svg"), cells: c.map(([r, m]) => cell(r, m)) })),
+  query: "", history: [["21:04", "Aria learned Iron Will (3)", "learn"], ["20:58", "GM gave Borin +2 points", "give"], ["20:40", "Sela refunded Spark", "refund"], ["20:31", "Aria swapped to the build Battle Healer", "swap"]].map(([time, text, kind]) => ({ time, text, kind })) };
 mkdirSync(`${root}design/previews`, { recursive: true });
 const browser = await chromium.launch();
 let failures = 0;
@@ -37,6 +42,8 @@ const shots = [
   ["tab", 300, `<section id="w" class="tab sidebar-tab bxf bxf-trees-tab" style="width:300px;height:520px;background:#0b0a13">${tab(tabCtx)}</section>`, "#w"],
   ["tab-empty", 300, `<section id="w" class="tab sidebar-tab bxf bxf-trees-tab" style="width:300px;height:220px;background:#0b0a13">${tab({ rows: [], empty: true })}</section>`, "#w"],
   ["settings", 480, `<div id="w">${foundryWindow({ classes: "bxf bxf-tree-config", title: "Settings · Mage", body: cfg(settings), width: 480, height: 0 }).replace(/height:0px;/, "height:auto;")}</div>`, "#w .window-content"],
+  ["overview", 640, `<div id="w">${foundryWindow({ classes: "bxf bxf-tree-overview", title: "Overview · Mage", body: ovw(overview), width: 640, height: 600 })}</div>`, "#w .window-content"],
+  ["overview-narrow", 420, `<div id="w">${foundryWindow({ classes: "bxf bxf-tree-overview", title: "Overview · Mage", body: ovw(overview), width: 420, height: 600 })}</div>`, "#w .window-content"],
   ["assign", 480, `<div id="w">${foundryWindow({ classes: "bxf bxf-tree-config", title: "Assign · Mage", body: cfg(assign), width: 480, height: 0 }).replace(/height:0px;/, "height:auto;")}</div>`, "#w .window-content"]
 ];
 for (const [name, width, body, sel] of shots) {

@@ -3102,7 +3102,9 @@
         "Settings": "Settings",
         "Assign": "Assign to characters…",
         "Duplicate": "Duplicate",
-        "Delete": "Delete"
+        "Delete": "Delete",
+        "Overview": "Overview and history",
+        "GiveTable": "Give points to the table"
       },
       "DeleteAsk": "Delete the tree {name}? Characters lose it (what it gave stays until refunded by the GM).",
       "AssignTitle": "Assign · {name}",
@@ -3222,7 +3224,10 @@
       "SwapPeace": "Swapping only works out of combat.",
       "SwapItem": "Swapping uses up {item}.",
       "Swapped": "Now using {name}.",
-      "SwapStopped": "Swapped to {name}: {n} of {of} ranks learned again. Stopped: {why}"
+      "SwapStopped": "Swapped to {name}: {n} of {of} ranks learned again. Stopped: {why}",
+      "Suggest": "Suggest to the party",
+      "Unsuggest": "Take my suggestion back",
+      "SuggestedBy": "Suggested by"
     },
     "TreeNode": {
       "Unnamed": "Node",
@@ -3421,7 +3426,51 @@
       "ThisTree": "This tree",
       "SpentIn": "in",
       "WholeTree": "the whole tree",
-      "Learned": "Learned"
+      "Learned": "Learned",
+      "PreviewAs": "Preview as…"
+    },
+    "TreeOverview": {
+      "Title": "Overview · {name}",
+      "Search": "Show a node…",
+      "Give": "Give points",
+      "Node": "Node",
+      "Party": "Party",
+      "Left": "Points left",
+      "Empty": "Nothing learned yet. Search to show a node.",
+      "Hint": "Click a cell to give a rank, right-click to take one back (with its rewards).",
+      "History": "History",
+      "NoHistory": "Nothing happened in this tree yet.",
+      "Who": "Who gets it",
+      "WhoAsk": "Which character gets the rewards of this rank?",
+      "Everyone": "Everyone",
+      "ResetAsk": "Whose progress goes back to the start? Every point comes back and every reward is taken away."
+    },
+    "TreeLog": {
+      "learn": "{who} learned {node}",
+      "learnRank": "{who} learned {node} ({rank})",
+      "capstone": "{who} completed a group: {node}",
+      "refund": "{who} refunded {node}",
+      "gmrank": "GM gave {who} {node} ({rank})",
+      "gmtake": "GM took {node} from {who}",
+      "give": "GM gave {who} +{n} {what}",
+      "take": "GM took {n} {what} from {who}",
+      "item": "{who} used an item: +{n} {what}",
+      "reset": "{who}'s tree was reset",
+      "swap": "{who} swapped to the build {name}",
+      "point": "point",
+      "points": "points"
+    },
+    "TreeChat": {
+      "Title": "Give points to the table",
+      "HowMany": "How many",
+      "Of": "Of",
+      "Give": "Give",
+      "PointOf": "{tree} point",
+      "PointsOf": "{tree} points",
+      "Line": "+{n} {what} to everyone at the table.",
+      "Undo": "Undo",
+      "Undone": "Taken back.",
+      "Gm": "GM"
     }
   }
 }

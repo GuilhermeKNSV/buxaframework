@@ -60,10 +60,10 @@ export function createTreeBuilds({ trees, inCombat = () => false, takeItem = asy
     if (v.prog.active >= 0) await save(id, actor, v.prog.active);
     const r = await trees.reset(id, actor, { viaBuild: true });
     if (r?.ok === false && r.reason !== "none") return r;
-    await trees.updateProgress(id, actor, (p) => ({ ...p, active: index }), "tree-build-swap");
+    await trees.updateProgress(id, actor, (p) => trees.log({ ...p, active: index }, "swap", { a: actor.id, name: target.name }), "tree-build-swap");
     let learned = 0;
     for (const node of target.nodes) {
-      const x = await trees.learn(id, actor, node);
+      const x = await trees.learn(id, actor, node, { quiet: true });
       if (x?.ok === false) return { ok: true, learned, of: target.nodes.length, stopped: x.reason, at: node };
       learned += 1;
     }

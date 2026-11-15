@@ -438,3 +438,45 @@ describe("board 60 C: builds", () => {
     expect((await w.builds.swap("t1", w.hero, 1)).reason).toBe("swap-item");
   });
 });
+
+describe("board 60 D: history, GM ranks, suggestions", () => {
+  const setup = (progress = "individual") => {
+    const tree = { ...defaultTree("Mage"), progress, assigned: ["hero", "pal"], nodes: { s: n({ start: true }), a: n({ ranks: [{ cost: 1, rewards: [] }, { cost: 1, rewards: [] }] }) }, links: [{ a: "s", b: "a" }] };
+    const doc = { id: "t1", _source: { flags: { buxaframework: { tree } } } };
+    const actors = { hero: { id: "hero", uuid: "Actor.hero", _source: { flags: {} } }, pal: { id: "pal", uuid: "Actor.pal", _source: { flags: {} } } };
+    const write = (target, key, produce) => { const f = (target._source.flags.buxaframework ??= {}); f[key] = produce(f[key]); return { ok: true }; };
+    let clock = 0;
+    const trees = createTrees({ gateway: { updateFlag: async (t, k, p) => write(t, k, p) }, docs: { all: () => [doc], create: async () => null, remove: async () => {}, actor: (id) => actors[id] }, levelOf: () => 3, isGM: () => true, now: () => ++clock });
+    return { trees, actors };
+  };
+  it("logs learns, refunds, gifts and resets; the GM gives and takes ranks for free", async () => {
+    const { trees, actors: { hero, pal } } = setup();
+    await trees.learn("t1", hero, "s");
+    await trees.givePoints("t1", pal, 2);
+    await trees.gmRank("t1", pal, "a", true);
+    expect(trees.view("t1", pal)).toMatchObject({ prog: { ranks: { a: 1 } }, points: { left: 5 } });
+    await trees.gmRank("t1", pal, "a", false);
+    await trees.refund("t1", hero, "s");
+    expect(trees.historyOf("t1")[0]).toMatchObject({ k: "refund", a: "hero", node: "s" });
+    expect(trees.historyOf("t1").map((e) => e.k).sort()).toEqual(["give", "gmrank", "gmtake", "learn", "refund"]);
+  });
+  it("shared trees: suggestions toggle per character and clear once learned", async () => {
+    const { trees, actors: { hero, pal } } = setup("shared");
+    await trees.suggest("t1", hero, "s"); await trees.suggest("t1", pal, "s");
+    expect(trees.view("t1", hero).prog.votes).toEqual({ s: ["hero", "pal"] });
+    await trees.suggest("t1", pal, "s");
+    expect(trees.view("t1", hero).prog.votes).toEqual({ s: ["hero"] });
+    await trees.learn("t1", pal, "s");
+    expect(trees.view("t1", hero).prog.votes).toEqual({});
+  });
+});
+
+import { historyLine } from "../src/ui/trees/tree-history.mjs";
+describe("board 60 D: history lines", () => {
+  const ctx = { format: (k, d) => `${k.split(".").pop()}:${Object.values(d).join("|")}`, actorName: (id) => ({ hero: "Aria" })[id] ?? null, nodeName: () => "Iron Will", curName: () => "Essence", time: () => "21:04" };
+  it("says who did what", () => {
+    expect(historyLine({ t: 1, k: "learn", a: "hero", node: "iw", rank: 3 }, ctx)).toEqual({ time: "21:04", text: "learnRank:Aria|Iron Will|3", kind: "learn" });
+    expect(historyLine({ t: 1, k: "give", a: "hero", n: -2, cur: "ess" }, ctx).text).toBe("take:Aria|2|Essence");
+    expect(historyLine({ t: 1, k: "reset", a: "ghost" }, ctx).text).toBe("reset:?");
+  });
+});

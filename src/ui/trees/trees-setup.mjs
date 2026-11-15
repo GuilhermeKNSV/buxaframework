@@ -5,6 +5,8 @@ import { createTreesTabClass, registerTreesTab } from "./trees-tab.mjs";
 import { createTreeConfigClass } from "./tree-config.mjs";
 import { createSheetTrees } from "./sheet-trees.mjs";
 import { createTreeEditorClass } from "./tree-editor.mjs";
+import { createTreeOverviewClass } from "./tree-overview.mjs";
+import { setupTreeChat } from "./tree-chat.mjs";
 import { AuthorityRejection } from "../../services/authority.mjs";
 import { createTreeRewards, isGranted } from "../../services/tree-rewards.mjs";
 import { notices } from "../base/notices.mjs";
@@ -74,10 +76,15 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
   const abilities = () => Object.entries(env.CONFIG.DND5E?.abilities ?? {}).map(([value, a]) => ({ value, label: env.game.i18n.localize(a.label ?? value) }));
   const classes = () => [...new Set([...(env.game.items ?? []), ...[...(env.game.actors ?? [])].flatMap((x) => [...x.items])].filter((i) => i.type === "class").map((i) => i.system?.identifier).filter(Boolean))].sort();
   const TreeEditor = createTreeEditorClass(env.foundry.applications, BuxaAppMixin, { env, trees, targets, abilities, classes });
+  // Board 60 D: the GM's overview table (with history) and "give points to the table" in chat.
+  const TreeOverview = createTreeOverviewClass(env.foundry.applications, BuxaAppMixin, { env, trees, openAssign: (id) => TreeConfig.open(id, "assign") });
+  const chat = setupTreeChat({ env, trees });
   const open = {
     settings: (id) => TreeConfig.open(id, "settings"),
     assign: (id) => TreeConfig.open(id, "assign"),
-    editor: (id) => TreeEditor.open(id)
+    editor: (id) => TreeEditor.open(id),
+    overview: (id) => TreeOverview.open(id),
+    giveTable: (id) => chat.giveTable(id)
   };
   registerTreesTab(env, createTreesTabClass({ env, trees, open }));
 
@@ -113,7 +120,8 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     learn: (p) => trees.learn(p.treeId, p.actor, p.nodeId),
     refund: (p, byGM) => trees.refund(p.treeId, p.actor, p.nodeId, { byGM }),
     reset: (p, byGM) => trees.reset(p.treeId, p.actor, { byGM, viaItem: resetItemOk(p) }),
-    build: (p, byGM) => buildOp(p, byGM)
+    build: (p, byGM) => buildOp(p, byGM),
+    suggest: (p) => trees.suggest(p.treeId, p.actor, p.nodeId)
   };
   for (const op of Object.keys(ops)) {
     authority?.register(`tree-${op}`, async ({ payload, senderId }) => {

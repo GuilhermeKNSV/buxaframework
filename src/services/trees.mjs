@@ -1,6 +1,6 @@
 import { MODULE_ID } from "../data/module.mjs";
 import { TREE_VERSION, defaultTree, readTree } from "../core/trees/tree.mjs";
-import { PROGRESS_VERSION, readProgress, pointsOf, currencyPoints, capstonesReady, nodeState, withRank, canRefund, withoutRank } from "../core/trees/progress.mjs";
+import { PROGRESS_VERSION, readProgress, pointsOf, currencyPoints, capstonesReady, nodeState, withRank, canRefund, withoutRank, withLog } from "../core/trees/progress.mjs";
 import { capstoneGroup, groupNodes } from "../core/trees/tree.mjs";
 import { statIncreases } from "../core/trees/rewards.mjs";
 
@@ -17,7 +17,9 @@ import { statIncreases } from "../core/trees/rewards.mjs";
  *         hasItem(actor, uuid), attrOf(actor, key) → score, hasClass(actor, identifier), isGM(),
  *         rewards?: { apply(actor, reward, ctx) → record, undo(actor, record) } }
  */
-export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => false, attrOf = () => 0, hasClass = () => false, isGM = () => false, rewards = null }) {
+export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => false, attrOf = () => 0, hasClass = () => false, isGM = () => false, rewards = null, now = () => Date.now() }) {
+  // History (board 60 D): every change writes a line with the progress it changes.
+  const log = (p, k, extra = {}) => withLog(p, { t: now(), k, ...extra });
   const treeOf = (doc) => readTree(doc?._source?.flags?.[MODULE_ID]?.tree);
   // One learn / refund at a time per tree and character (two quick clicks cannot learn twice).
   const queues = new Map();
@@ -97,10 +99,12 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     }, { context: { action } });
   }
 
-  /** Everything a character sees about one tree: points and every node's state. */
-  function view(id, actor) {
-    const t = get(id);
-    if (!t) return null;
+  /** Everything a character sees about one tree: points and every node's state. tree: draw another version of it
+   * (the editor's draft, board 60 D: preview as a character). */
+  function view(id, actor, tree = null) {
+    const saved = get(id);
+    if (!saved) return null;
+    const t = tree ? { ...saved, tree } : saved;
     const prog = progressOf(t, actor);
     const level = levelFor(t, actor);
     const points = pointsOf(t.tree, prog, level);
@@ -127,11 +131,11 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
   const addCur = (p, cur, key, n) => ({ ...p, cur: { ...p.cur, [cur]: { gm: 0, item: 0, ...p.cur?.[cur], [key]: (p.cur?.[cur]?.[key] ?? 0) + n } } });
 
   /** The GM gives (or takes) points, or a currency of the tree (cur: its id). */
-  function givePoints(id, actor, n, cur = "") {
+  function givePoints(id, actor, n, cur = "", kind = "give") {
     const t = get(id);
     if (!t || !isGM()) return Promise.resolve({ ok: false, reason: "not-allowed" });
     if (cur && !t.tree.currencies.some((c) => c.id === cur)) return Promise.resolve({ ok: false, reason: "missing" });
-    return writeProgress(t, actor, (p) => (cur ? addCur(p, cur, "gm", n) : { ...p, gm: p.gm + n }), "tree-give");
+    return writeProgress(t, actor, (p) => log(cur ? addCur(p, cur, "gm", n) : { ...p, gm: p.gm + n }, kind, { a: actor?.id, n, cur }), "tree-give");
   }
 
   /** Which pool an item feeds in a tree: a currency that lists it, else the tree's points (when it takes items). */
@@ -147,7 +151,7 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     if (t && !isMember(t, actor)) return Promise.resolve({ ok: false, reason: "not-assigned" });
     const pool = t ? poolFor(t, itemUuid) : null;
     if (pool === null) return Promise.resolve({ ok: false, reason: "not-accepted" });
-    return writeProgress(t, actor, (p) => (pool ? addCur(p, pool, "item", n) : { ...p, item: p.item + n }), "tree-item-point");
+    return writeProgress(t, actor, (p) => log(pool ? addCur(p, pool, "item", n) : { ...p, item: p.item + n }, "item", { a: actor?.id, n, cur: pool }), "tree-item-point");
   }
 
   /** The trees an item can give a point (or a currency) to (for "which tree gets the point?"). */
@@ -183,33 +187,56 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
   }
 
   /** Learn the next rank of a node: rewards first, then the rank with what they did (nothing half done). */
-  const learn = (id, actor, nodeId) => queued(`${id}:${actor?.uuid}`, () => learnNow(id, actor, nodeId));
+  const learn = (id, actor, nodeId, o) => queued(`${id}:${actor?.uuid}`, () => learnNow(id, actor, nodeId, o));
   const refund = (id, actor, nodeId, o) => queued(`${id}:${actor?.uuid}`, () => refundNow(id, actor, nodeId, o));
   const reset = (id, actor, o) => queued(`${id}:${actor?.uuid}`, () => resetNow(id, actor, o));
 
-  async function learnNow(id, actor, nodeId) {
+  async function learnNow(id, actor, nodeId, { quiet = false } = {}) {
     const v = view(id, actor);
     if (!v) return { ok: false, reason: "missing" };
     if (!isMember(v, actor)) return { ok: false, reason: "not-assigned" };
     const s = v.states[nodeId];
     if (!s?.canLearn) return { ok: false, reason: s?.reason ?? "missing" };
-    const res = await grant(id, actor, nodeId, v.prog.ranks[nodeId] ?? 0, false);
+    const res = await grant(id, actor, nodeId, v.prog.ranks[nodeId] ?? 0, false, quiet ? null : "learn");
     if (res?.ok === false) return res;
-    // Capstones (board 60 B): a group just completed gives its capstone for free (and that may complete another).
+    return { ok: true, rank: (v.prog.ranks[nodeId] ?? 0) + 1, free: await capstones(id, actor, quiet) };
+  }
+
+  /** Capstones (board 60 B): a group just completed gives its capstone for free (and that may complete another). */
+  async function capstones(id, actor, quiet = false) {
     const free = [];
     for (let guard = 0; guard < 20; guard++) {
       const t = get(id);
       const ready = capstonesReady(t.tree, progressOf(t, actor));
       if (!ready.length) break;
-      const r = await grant(id, actor, ready[0], 0, true);
+      const r = await grant(id, actor, ready[0], 0, true, quiet ? null : "capstone");
       if (r?.ok === false) break;
       free.push(ready[0]);
     }
-    return { ok: true, rank: (v.prog.ranks[nodeId] ?? 0) + 1, free };
+    return free;
   }
 
+  /**
+   * The GM gives or takes one rank (board 60 D: the overview table), with its rewards, whatever the path, needs and
+   * points say. A given rank costs nothing and is not part of builds.
+   */
+  const gmRank = (id, actor, nodeId, give) => queued(`${id}:${actor?.uuid}`, async () => {
+    const t = get(id);
+    if (!t || !isGM()) return { ok: false, reason: "not-allowed" };
+    const node = t.tree.nodes[nodeId];
+    const rank = progressOf(t, actor).ranks[nodeId] ?? 0;
+    if (!node) return { ok: false, reason: "missing" };
+    if (give) {
+      if (rank >= node.ranks.length) return { ok: false, reason: "max" };
+      const r = await grant(id, actor, nodeId, rank, true, "gmrank");
+      return r?.ok === false ? r : { ok: true, free: await capstones(id, actor) };
+    }
+    if (rank === 0) return { ok: false, reason: "none" };
+    return dropRank(t, actor, nodeId, "gmtake");
+  });
+
   /** Give one rank: rewards first, then the rank with what they did (nothing half done). free: costs nothing. */
-  async function grant(id, actor, nodeId, rank, free) {
+  async function grant(id, actor, nodeId, rank, free, kind = "learn") {
     const t = get(id);
     const r0 = t.tree.nodes[nodeId].ranks[rank];
     const did = [];
@@ -219,7 +246,13 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
       if (rec) did.push(rec);
     }
     // The entry keeps who learned it (shared trees: rewards went to that character), what it cost and in what.
-    const res = await writeProgress(get(id), actor, (p) => withRank(p, nodeId, did, { actor: actor.id, cost: free ? 0 : r0.cost, cur: free ? "" : r0.cur, ...(free ? { free: true } : {}) }), free ? "tree-capstone" : "tree-learn");
+    const res = await writeProgress(get(id), actor, (p) => {
+      const next = withRank(p, nodeId, did, { actor: actor.id, cost: free ? 0 : r0.cost, cur: free ? "" : r0.cur, ...(free ? { free: true } : {}) });
+      // Learned: its suggestions are done (board 60 D).
+      const votes = { ...next.votes };
+      delete votes[nodeId];
+      return kind ? log({ ...next, votes }, kind, { a: actor.id, node: nodeId, rank: rank + 1 }) : { ...next, votes };
+    }, free ? "tree-capstone" : "tree-learn");
     if (res?.ok === false) for (const r of did.reverse()) await undoReward(actor, r);
     return res?.ok === false ? res : { ok: true };
   }
@@ -236,7 +269,7 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     if ((prog.ranks[nodeId] ?? 0) === 1) {
       for (const g of t.tree.groups) {
         if (!g.capstone || g.capstone === nodeId || !(prog.ranks[g.capstone] > 0) || !groupNodes(t.tree, g).includes(nodeId) || capstoneGroup(t.tree, nodeId)) continue;
-        const res = await dropRank(t, actor, g.capstone);
+        const res = await dropRank(t, actor, g.capstone, null);
         if (res?.ok === false) return res;
       }
     }
@@ -244,11 +277,11 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
   }
 
   /** Forget the last rank of a node, then undo what it did on the character who got it. */
-  async function dropRank(t, actor, nodeId) {
+  async function dropRank(t, actor, nodeId, kind = "refund") {
     const prog = progressOf(t, actor);
     const rank = prog.ranks[nodeId] ?? 0;
     const entry = [...prog.ledger].reverse().find((e) => e.node === nodeId && e.rank === rank) ?? null;
-    const res = await writeProgress(t, actor, (p) => withoutRank(p, nodeId), "tree-refund");
+    const res = await writeProgress(t, actor, (p) => (kind ? log(withoutRank(p, nodeId), kind, { a: actor.id, node: nodeId, rank }) : withoutRank(p, nodeId)), "tree-refund");
     if (res?.ok === false) return res;
     const owner = (entry?.actor && docs.actor(entry.actor)) || actor;
     for (const rec of [...(entry?.did ?? [])].reverse()) await undoReward(owner, rec);
@@ -265,7 +298,7 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     if (!byGM && !viaItem && !viaBuild) return { ok: false, reason: "not-allowed" };
     const prog = progressOf(t, actor);
     if (!Object.keys(prog.ranks).length) return { ok: false, reason: "none" };
-    const res = await writeProgress(t, actor, (p) => ({ ...p, ranks: {}, ledger: [] }), "tree-reset");
+    const res = await writeProgress(t, actor, (p) => (viaBuild ? { ...p, ranks: {}, ledger: [] } : log({ ...p, ranks: {}, ledger: [] }, "reset", { a: actor?.id })), "tree-reset");
     if (res?.ok === false) return res;
     for (const e of [...prog.ledger].reverse()) {
       const owner = (e.actor && docs.actor(e.actor)) || actor;
@@ -304,11 +337,27 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
   /** Stat rewards of every tree a character has (they count live, like item increases). → [{ inc, treeId, tree, label }] */
   const increasesOf = (actor) => treesOf(actor).flatMap((t) => statIncreases(t.tree, progressOf(t, actor)).map((x) => ({ ...x, treeId: t.id, tree: t.tree })));
 
+  /** Shared trees (board 60 D): a character suggests a node to the party, or takes the suggestion back. */
+  function suggest(id, actor, nodeId) {
+    const t = get(id);
+    if (!t || t.tree.progress !== "shared" || !t.tree.nodes[nodeId] || !isMember(t, actor)) return Promise.resolve({ ok: false, reason: "missing" });
+    return writeProgress(t, actor, (p) => {
+      const now = p.votes?.[nodeId] ?? [];
+      const next = now.includes(actor.id) ? now.filter((x) => x !== actor.id) : [...now, actor.id];
+      const votes = { ...p.votes, [nodeId]: next };
+      if (!next.length) delete votes[nodeId];
+      return { ...p, votes };
+    }, "tree-suggest");
+  }
+
+  /** History of a tree, newest first, from every progress (individual: each character's). → [{ ...entry, actor }] */
+  const historyOf = (id) => { const t = get(id); return t ? progressesOf(t).flatMap(({ prog }) => prog.log).sort((a, b) => b.t - a.t) : []; };
+
   /** Change a character's progress in a tree (builds, board 60 C). produce(progress) → progress. */
   function updateProgress(id, actor, produce, action = "tree-progress") {
     const t = get(id);
     return t ? writeProgress(t, actor, produce, action) : Promise.resolve({ ok: false, reason: "missing" });
   }
 
-  return { list, get, create, edit, duplicate, remove, treesOf, isMember, view, updateProgress, givePoints, itemPoint, treesForItem, treesToUnlock, treesToReset, unlock, learn, refund, reset, progressOf, treeOf, increasesOf, orphans, refundRemoved };
+  return { list, get, create, edit, duplicate, remove, treesOf, isMember, view, updateProgress, gmRank, suggest, historyOf, log, progressesOf, givePoints, itemPoint, treesForItem, treesToUnlock, treesToReset, unlock, learn, refund, reset, progressOf, treeOf, increasesOf, orphans, refundRemoved };
 }

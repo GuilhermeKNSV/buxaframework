@@ -19,6 +19,8 @@ const F = (k, d) => L(k).replace(/\{(\w+)\}/g, (_, x) => d[x]);
 Handlebars.registerHelper("localize", L);
 const tpl = Handlebars.compile(readFileSync(`${root}templates/actor/trees.hbs`, "utf8"));
 const canvasCode = readFileSync(`${root}src/ui/trees/tree-canvas.mjs`, "utf8").replace(/^export /gm, "");
+const partyCode = readFileSync(`${root}src/ui/trees/sheet-party.mjs`, "utf8").replace(/^export /gm, "");
+const face = pathToFileURL("D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/svg/mystery-man.svg").href;
 const icon = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/${p}`).href;
 const ic = ["svg/fire.svg", "svg/frozen.svg", "svg/lightning.svg", "svg/shield.svg", "svg/sword.svg", "svg/eye.svg", "svg/skull.svg", "svg/regen.svg", "svg/explosion.svg", "svg/sun.svg"];
 
@@ -76,7 +78,10 @@ for (const [name, tree, states, on, width, height, showCard] of [["small", small
 <script>${canvasCode}
 const data = ${JSON.stringify({ tree, states })};
 const t0 = performance.now();
-const c = createTreeCanvas(document.querySelector("[data-tt-stage]"), {});
+${name === "small" ? `${partyCode}
+const party = createSheetParty({ env: { Image, game: { actors: { get: (id) => ({ id, name: id, img: ${JSON.stringify(face)} }) } } } });
+const pv = { tree: { ...data.tree, progress: "shared" }, prog: { ledger: [["a6", "aria"], ["a6", "borin"], ["a7", "aria"], ["a8", "sela"], ["c1", "aria"], ["c2", "borin"]].map(([node, actor]) => ({ node, actor })), votes: { b1: ["aria", "borin"], a9: ["sela"] } } };
+const c = createTreeCanvas(document.querySelector("[data-tt-stage]"), { decorate: (ctx, g) => party.decorate(ctx, g, pv, () => c.redraw()) });` : `const c = createTreeCanvas(document.querySelector("[data-tt-stage]"), {});`}
 c.set({ tree: data.tree, states: data.states, look: data.tree.look });
 c.fit();
 ${name.startsWith("small") ? "c.plan([\"c3\", \"c4\", \"c7\"]); const bar = document.querySelector(\"[data-tt-planbar]\"); bar.innerHTML = " + JSON.stringify(`<span>${F("BUXA.TreeSheet.PlanSize", { n: 3, cost: 3 })}</span><button type="button" class="bxf-btn bxf-btn--primary" data-tt="learnplan">${L("BUXA.TreeSheet.LearnPlan")}</button><button type="button" class="bxf-tt__tool" data-tt="clearplan" aria-label="x"><i class="fa-solid fa-xmark" inert></i></button>`) + "; bar.hidden = false;" : ""}

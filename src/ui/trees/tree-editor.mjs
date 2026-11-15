@@ -71,6 +71,10 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
         onDouble: (_e, id, at) => { if (!id) this.#addAt(at[0], at[1]); },
         decorate: (ctx, g) => this.#decorate(ctx, g)
       });
+      const as = this.element.querySelector("[data-te-as]");
+      const t = trees.get(this.options.treeId);
+      for (const a of [...env.game.actors].filter((x) => t && trees.isMember(t, x))) as?.append(new Option(a.name, a.id));
+      as?.addEventListener("change", () => { this.previewAs = as.value || null; as.classList.toggle("is-on", Boolean(this.previewAs)); this.#paint(false); });
       this.#paint(true);
       this.canvas.fit();
       this.#wire();
@@ -79,6 +83,9 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
 
     // --- drawing --------------------------------------------------------------------------------------------------
     #states() {
+      // Preview as a character (board 60 D): the draft drawn with that character's progress, needs and points.
+      const who = this.previewAs ? env.game.actors.get(this.previewAs) : null;
+      if (who) return trees.view(this.options.treeId, who, this.draft)?.states ?? {};
       const out = {};
       for (const n of Object.values(this.draft.nodes)) out[n.id] = { state: "learned", rank: n.ranks.length, max: n.ranks.length };
       return out;

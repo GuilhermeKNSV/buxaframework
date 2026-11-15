@@ -6,17 +6,24 @@ import { graphOf, groupNodes, capstoneGroup } from "./tree.mjs";
  * progress = { schemaVersion, gm: points the GM gave, item: points from items, ranks: { nodeId: n },
  *              cur: { currencyId: { gm, item } } (board 60 B: point types),
  *              builds: [{ name, nodes: [nodeId, one per learned rank, in order] }] (up to 3), active: index | -1 (board 60 C),
+ *              log: [{ t, k, a?, node?, rank?, n?, cur?, name? }] (the last 60 events, board 60 D: history),
+ *              votes: { nodeId: [actorId] } (shared trees: who suggests a node, board 60 D),
  *              ledger: [{ node, rank, did: [record], cost, cur }] }  (did: what a rank's rewards changed, for an exact refund)
  * Individual trees keep it per character (actor flag `trees.by[treeId]`); shared trees keep one on the tree.
  */
 export const PROGRESS_VERSION = 1;
 export const BUILDS_MAX = 3;
+export const LOG_MAX = 60;
+export const LOG_KINDS = Object.freeze(["learn", "capstone", "refund", "give", "item", "reset", "swap", "gmrank", "gmtake", "table"]);
+
+/** One more history line (the oldest goes past LOG_MAX). */
+export const withLog = (prog, entry) => ({ ...prog, log: [...(prog.log ?? []), entry].slice(-LOG_MAX) });
 
 /** What a build saves: every rank bought, in the order it was learned (free capstones come back on their own). */
 export const buildNodes = (prog) => prog.ledger.filter((e) => !e.free).map((e) => e.node);
 
 export function emptyProgress() {
-  return { schemaVersion: PROGRESS_VERSION, gm: 0, item: 0, ranks: {}, cur: {}, builds: [], active: -1, ledger: [] };
+  return { schemaVersion: PROGRESS_VERSION, gm: 0, item: 0, ranks: {}, cur: {}, builds: [], active: -1, log: [], votes: {}, ledger: [] };
 }
 
 export function readProgress(p) {
@@ -36,6 +43,8 @@ export function readProgress(p) {
       nodes: (Array.isArray(b.nodes) ? b.nodes : []).filter((x) => typeof x === "string" && x.length <= 32).slice(0, 2000)
     })),
     active: Number.isInteger(p.active) && p.active >= 0 && p.active < BUILDS_MAX ? p.active : -1,
+    log: (Array.isArray(p.log) ? p.log : []).filter((e) => isPlainObject(e) && Number.isFinite(e.t) && LOG_KINDS.includes(e.k)).slice(-LOG_MAX),
+    votes: Object.fromEntries(Object.entries(isPlainObject(p.votes) ? p.votes : {}).slice(0, 500).map(([k, v]) => [k, (Array.isArray(v) ? v : []).filter((x) => typeof x === "string").slice(0, 50)]).filter(([, v]) => v.length)),
     ledger: Array.isArray(p.ledger) ? p.ledger.filter((e) => isPlainObject(e) && typeof e.node === "string" && Number.isInteger(e.rank)) : []
   };
 }

@@ -1,0 +1,29 @@
+{{!-- The GM's overview of a tree (board 60 D). Context: ui/trees/tree-overview. --}}
+<div class="bxf-to">
+  {{#if gone}}<p class="bxf-to__say">{{localize "BUXA.Tree.Gone"}}</p>{{else}}
+  <div class="bxf-to__top">
+    <input type="search" class="bxf-to__search" data-to-search value="{{query}}" placeholder="{{localize "BUXA.TreeOverview.Search"}}" aria-label="{{localize "BUXA.TreeOverview.Search"}}">
+    <button type="button" class="bxf-btn" data-to="give">{{localize "BUXA.TreeOverview.Give"}}</button>
+    <button type="button" class="bxf-btn" data-to="reset">{{localize "BUXA.Tree.Reset"}}</button>
+  </div>
+  {{#if none}}<p class="bxf-to__say">{{localize "BUXA.Tree.NoCharacters"}}</p>{{else}}
+  <div class="bxf-to__scroll">
+    <div class="bxf-to__wide">
+    <table class="bxf-to__table">
+      <thead><tr><th>{{localize "BUXA.TreeOverview.Node"}}</th>{{#each cols}}<th><span class="bxf-to__who">{{#if img}}<img src="{{img}}" alt="">{{/if}}<span>{{name}}</span></span></th>{{/each}}</tr></thead>
+      <tbody>
+        {{#each rows}}<tr data-node="{{id}}"><th><span class="bxf-to__node">{{#if img}}<img src="{{img}}" alt="">{{/if}}<span>{{name}}</span></span></th>{{#each cells}}<td><button type="button" class="bxf-to__cell{{#if rank}} is-on{{/if}}{{#if full}} is-full{{/if}}" data-to-cell data-actor="{{actor}}">{{text}}</button></td>{{/each}}</tr>
+        {{else}}<tr><td class="bxf-to__empty" colspan="99">{{localize "BUXA.TreeOverview.Empty"}}</td></tr>{{/each}}
+      </tbody>
+      <tfoot><tr><th>{{localize "BUXA.TreeOverview.Left"}}</th>{{#each cols}}<td>{{left}}</td>{{/each}}</tr></tfoot>
+    </table>
+    </div>
+    <p class="bxf-to__say">{{localize "BUXA.TreeOverview.Hint"}}</p>
+    <span class="bxf-to__cap">{{localize "BUXA.TreeOverview.History"}}</span>
+    <ol class="bxf-to__log">
+      {{#each history}}<li class="is-{{kind}}"><time>{{time}}</time><span>{{text}}</span></li>{{else}}<li class="is-none"><span>{{localize "BUXA.TreeOverview.NoHistory"}}</span></li>{{/each}}
+    </ol>
+  </div>
+  {{/if}}
+  {{/if}}
+</div>

@@ -47,6 +47,8 @@ export function createTreesTabClass({ env, trees, open }) {
         { label: "BUXA.Tree.Menu.Edit", icon: '<i class="fa-solid fa-diagram-project"></i>', onClick: (_e, el) => open.editor(id(el)) },
         { label: "BUXA.Tree.Menu.Settings", icon: '<i class="fa-solid fa-gear"></i>', onClick: (_e, el) => open.settings(id(el)) },
         { label: "BUXA.Tree.Menu.Assign", icon: '<i class="fa-solid fa-user-plus"></i>', onClick: (_e, el) => open.assign(id(el)) },
+        { label: "BUXA.Tree.Menu.Overview", icon: '<i class="fa-solid fa-table-cells"></i>', onClick: (_e, el) => open.overview(id(el)) },
+        { label: "BUXA.Tree.Menu.GiveTable", icon: '<i class="fa-solid fa-gift"></i>', onClick: (_e, el) => open.giveTable(id(el)) },
         { label: "BUXA.Tree.Menu.Duplicate", icon: '<i class="fa-solid fa-clone"></i>', onClick: (_e, el) => trees.duplicate(id(el)) },
         { label: "BUXA.Tree.Menu.Delete", icon: '<i class="fa-solid fa-trash"></i>', onClick: (_e, el) => SkillTreesTab.#delete(id(el)) }
       ], { jQuery: false, fixed: true });
