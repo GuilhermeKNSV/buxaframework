@@ -51,6 +51,8 @@ export function createLooks({ gateway, scene = () => null }) {
   }
 
   async function wearOnActor(actor, id) {
+    // Refused before anything is written (the look is only marked worn at the end, after the pictures).
+    if (!actor?.isOwner) return { ok: false, reason: "not-allowed" };
     const c = cardOf(actor, id);
     if (!c.ok) return c;
     const { card } = c;
