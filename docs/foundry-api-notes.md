@@ -416,3 +416,7 @@ Status: VERIFIED (client/common source).
 - `doors/{futuristic,industrial,jail,magic,metal,shutter,sliding,stone,wood}/`.
 - `impulse-responses/`.
 - Good test picks: Music = `drums.wav`; Ambience/effects = a doors sound; Interface = `dice.wav`/`notify.wav`; Boss = `combat/epic-start-horn.ogg`.
+
+## Sidebar tabs (V14, verified 2026-11-14, for board 59)
+- `foundry.applications.sidebar.Sidebar.TABS` (client/applications/sidebar/sidebar.mjs:41) lists tabs `{ documentName?, gmOnly?, tooltip?, icon? }`; key order = button order. `_configureRenderOptions` adds a part per key (:129) and `_prepareTabContext` hides gmOnly tabs from players (:167).
+- Every `CONFIG.ui[key]` class is instantiated as `ui[key]` during setup (client/game.mjs:1029). A module adds a tab at init: `Sidebar.TABS.myTab = {...}` and `CONFIG.ui.myTab = class extends AbstractSidebarTab { static tabName = "myTab" }` (client/applications/sidebar/sidebar-tab.mjs:13).

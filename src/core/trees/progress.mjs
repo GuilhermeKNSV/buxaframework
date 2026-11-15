@@ -1,0 +1,125 @@
+import { isPlainObject } from "../deep.mjs";
+import { graphOf } from "./tree.mjs";
+
+/**
+ * Progress in a skill tree (board 59). Pure.
+ * progress = { schemaVersion, gm: points the GM gave, item: points from items, ranks: { nodeId: n },
+ *              ledger: [{ node, rank, did: [record] }] }  (did: what a rank's rewards changed, for an exact refund)
+ * Individual trees keep it per character (actor flag `trees.by[treeId]`); shared trees keep one on the tree.
+ */
+export const PROGRESS_VERSION = 1;
+
+export function emptyProgress() {
+  return { schemaVersion: PROGRESS_VERSION, gm: 0, item: 0, ranks: {}, ledger: [] };
+}
+
+export function readProgress(p) {
+  if (!isPlainObject(p) || p.schemaVersion !== PROGRESS_VERSION) return emptyProgress();
+  const ranks = {};
+  for (const [k, v] of Object.entries(isPlainObject(p.ranks) ? p.ranks : {})) if (Number.isInteger(v) && v > 0 && v <= 20) ranks[k] = v;
+  return {
+    schemaVersion: PROGRESS_VERSION,
+    gm: Number.isInteger(p.gm) ? Math.max(-9999, Math.min(9999, p.gm)) : 0,
+    item: Number.isInteger(p.item) && p.item >= 0 ? Math.min(9999, p.item) : 0,
+    ranks,
+    ledger: Array.isArray(p.ledger) ? p.ledger.filter((e) => isPlainObject(e) && typeof e.node === "string" && Number.isInteger(e.rank)) : []
+  };
+}
+
+/** Points from levels: `points` every `every` levels (level 5 with every 5 → 1). */
+export const levelPoints = (tree, level) => (tree.earn.levels.on && Number.isInteger(level) && level > 0 ? Math.floor(level / tree.earn.levels.every) * tree.earn.levels.points : 0);
+
+/** Points spent: the cost of every learned rank (a node or rank that no longer exists costs nothing). */
+export function spentPoints(tree, prog) {
+  let total = 0;
+  for (const [id, n] of Object.entries(prog.ranks)) {
+    const node = tree.nodes[id];
+    if (!node) continue;
+    for (let r = 0; r < Math.min(n, node.ranks.length); r++) total += node.ranks[r].cost;
+  }
+  return total;
+}
+
+/** Points earned and left. level: the character's level (shared trees: the lowest level among the assigned). */
+export function pointsOf(tree, prog, level) {
+  const earned = levelPoints(tree, level) + (tree.earn.gm ? prog.gm : 0) + prog.item;
+  const spent = spentPoints(tree, prog);
+  return { earned, spent, left: earned - spent };
+}
+
+/** Is a node on a learned path? A start node always is; otherwise one node leading to it must be learned. */
+export function onPath(tree, prog, id) {
+  const node = tree.nodes[id];
+  if (!node) return false;
+  if (node.start) return true;
+  return (graphOf(tree).into.get(id) ?? []).some((a) => (prog.ranks[a] ?? 0) > 0);
+}
+
+/**
+ * Do the node's needs hold? ctx: { level, hasItem(uuid), learnedTree(treeId) } → [{ need, ok }]
+ */
+export function needsOf(node, ctx) {
+  return node.needs.map((need) => ({
+    need,
+    ok: need.kind === "level" ? (ctx.level ?? 0) >= need.min
+      : need.kind === "item" ? ctx.hasItem?.(need.uuid) === true
+        : ctx.learnedTree?.(need.treeId) === true
+  }));
+}
+
+/**
+ * How a node shows and whether its next rank can be learned.
+ * → { state: "learned" | "maxed" | "can" | "locked" | "hidden", rank, max, next: { cost } | null, reason, needs }
+ * reason: "max" | "path" | "needs" | "points" | null
+ */
+export function nodeState(tree, prog, id, ctx) {
+  const node = tree.nodes[id];
+  const rank = prog.ranks[id] ?? 0;
+  const max = node.ranks.length;
+  const needs = needsOf(node, ctx);
+  const needsOk = needs.every((n) => n.ok);
+  const path = onPath(tree, prog, id);
+  if (rank === 0 && node.hidden !== "no" && !(needsOk && path)) return { state: "hidden", rank, max, next: null, reason: "needs", needs, show: node.hidden === "shape" };
+  if (rank >= max) return { state: "maxed", rank, max, next: null, reason: "max", needs };
+  const next = { cost: node.ranks[rank].cost };
+  const left = ctx.pointsLeft ?? Infinity;
+  const reason = !path ? "path" : !needsOk ? "needs" : left < next.cost ? "points" : null;
+  return { state: reason ? (rank > 0 ? "learned" : "locked") : rank > 0 ? "learned" : "can", rank, max, next, reason, needs, canLearn: !reason };
+}
+
+/** One more rank of a node (the caller has checked nodeState). → new progress */
+export function withRank(prog, id, did = []) {
+  const rank = (prog.ranks[id] ?? 0) + 1;
+  return { ...prog, ranks: { ...prog.ranks, [id]: rank }, ledger: [...prog.ledger, { node: id, rank, did }] };
+}
+
+/**
+ * Can the last rank of a node be refunded? Not if a learned node would be cut off from every start node.
+ * → { ok: true, entry } | { ok: false, reason: "none" | "needed" }
+ */
+export function canRefund(tree, prog, id) {
+  const rank = prog.ranks[id] ?? 0;
+  if (rank === 0) return { ok: false, reason: "none" };
+  if (rank > 1) return { ok: true, entry: lastEntry(prog, id, rank) };
+  const learned = new Set(Object.keys(prog.ranks).filter((k) => k !== id && tree.nodes[k]));
+  const { out } = graphOf(tree);
+  const reached = new Set();
+  const queue = [...learned].filter((k) => tree.nodes[k].start);
+  for (const k of queue) reached.add(k);
+  while (queue.length) {
+    const k = queue.shift();
+    for (const n of out.get(k) ?? []) if (learned.has(n) && !reached.has(n)) { reached.add(n); queue.push(n); }
+  }
+  return reached.size === learned.size ? { ok: true, entry: lastEntry(prog, id, rank) } : { ok: false, reason: "needed" };
+}
+
+const lastEntry = (prog, id, rank) => [...prog.ledger].reverse().find((e) => e.node === id && e.rank === rank) ?? null;
+
+/** The progress after refunding the last rank of a node (its ledger entry goes too). */
+export function withoutRank(prog, id) {
+  const rank = prog.ranks[id] ?? 0;
+  const ranks = { ...prog.ranks };
+  if (rank <= 1) delete ranks[id]; else ranks[id] = rank - 1;
+  const at = prog.ledger.map((e) => e.node === id && e.rank === rank).lastIndexOf(true);
+  return { ...prog, ranks, ledger: at < 0 ? prog.ledger : [...prog.ledger.slice(0, at), ...prog.ledger.slice(at + 1)] };
+}

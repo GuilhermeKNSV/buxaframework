@@ -1,0 +1,84 @@
+import { describe, it, expect } from "vitest";
+import { defaultTree, readTree, graphOf, boundsOf, treeProblems } from "../src/core/trees/tree.mjs";
+import { readProgress, emptyProgress, levelPoints, pointsOf, nodeState, withRank, canRefund, withoutRank } from "../src/core/trees/progress.mjs";
+
+const mk = (nodes, links, extra = {}) => readTree({ ...defaultTree("Mage"), nodes, links, ...extra });
+const n = (o = {}) => ({ x: 0, y: 0, ranks: [{ cost: 1, rewards: [] }], ...o });
+const ctx = (o = {}) => ({ level: 5, hasItem: () => false, learnedTree: () => false, pointsLeft: 10, ...o });
+
+describe("skill trees: data (board 59)", () => {
+  it("reads a tree and drops what is broken", () => {
+    const t = mk({ a: n({ start: true, ranks: [{ cost: 1, rewards: [{ kind: "item", uuid: "Item.x" }, { kind: "item" }, { kind: "nope" }] }] }), "bad id!": n(), b: n({ size: "huge", shape: "round" }) },
+      [{ a: "a", b: "b" }, { a: "b", b: "a" }, { a: "a", b: "ghost" }, { a: "a", b: "a" }]);
+    expect(Object.keys(t.nodes)).toEqual(["a", "b"]);
+    expect(t.nodes.a.ranks[0].rewards).toEqual([{ kind: "item", uuid: "Item.x" }]);
+    expect(t.nodes.b).toMatchObject({ size: "sm", shape: "round" });
+    expect(t.links).toEqual([{ a: "a", b: "b", both: false }]);
+    expect(readTree({ schemaVersion: 2 })).toBeNull();
+    expect(treeProblems(mk({ a: n() }, []))).toEqual(["no-start"]);
+  });
+  it("graph and bounds", () => {
+    const t = mk({ a: n({ x: -10, y: 5, start: true }), b: n({ x: 30, y: 40 }), c: n({ x: 0, y: -20 }) }, [{ a: "a", b: "b" }, { a: "b", b: "c", both: true }]);
+    const g = graphOf(t);
+    expect(g.into.get("b").sort()).toEqual(["a", "c"]);
+    expect(g.out.get("c")).toEqual(["b"]);
+    expect(boundsOf(t)).toEqual({ x: -10, y: -20, w: 40, h: 60 });
+  });
+});
+
+describe("skill trees: points and learning", () => {
+  const t = mk({
+    s: n({ start: true }), a: n({ ranks: [{ cost: 1, rewards: [] }, { cost: 2, rewards: [] }] }), b: n({ needs: [{ kind: "level", min: 10 }] }),
+    h: n({ hidden: "shape", needs: [{ kind: "item", uuid: "Item.heart" }] })
+  }, [{ a: "s", b: "a" }, { a: "a", b: "b" }, { a: "s", b: "h" }], { earn: { levels: { on: true, every: 5, points: 1 }, gm: true, item: { on: false, uuids: [] } } });
+
+  it("one point every 5 levels, plus the GM's and items'", () => {
+    expect(levelPoints(t, 4)).toBe(0);
+    expect(levelPoints(t, 10)).toBe(2);
+    const p = { ...emptyProgress(), gm: 2, item: 1, ranks: { s: 1, a: 2 } };
+    expect(pointsOf(t, p, 10)).toEqual({ earned: 5, spent: 4, left: 1 });
+  });
+  it("start nodes first, then along the lines; needs and points are checked", () => {
+    let p = emptyProgress();
+    expect(nodeState(t, p, "s", ctx()).state).toBe("can");
+    expect(nodeState(t, p, "a", ctx()).reason).toBe("path");
+    p = withRank(p, "s");
+    expect(nodeState(t, p, "a", ctx()).state).toBe("can");
+    expect(nodeState(t, p, "a", ctx({ pointsLeft: 0 })).reason).toBe("points");
+    p = withRank(withRank(p, "a"), "a");
+    expect(nodeState(t, p, "a", ctx()).state).toBe("maxed");
+    expect(nodeState(t, p, "b", ctx()).reason).toBe("needs");
+    expect(nodeState(t, p, "b", ctx({ level: 10 })).state).toBe("can");
+  });
+  it("hidden until its needs are met (a shape, or nothing)", () => {
+    const p = withRank(emptyProgress(), "s");
+    expect(nodeState(t, p, "h", ctx())).toMatchObject({ state: "hidden", show: true });
+    expect(nodeState(t, p, "h", ctx({ hasItem: (u) => u === "Item.heart" })).state).toBe("can");
+  });
+  it("refunds: last rank first, and never cutting a learned node off", () => {
+    let p = withRank(withRank(withRank(emptyProgress(), "s", ["did-s"]), "a", ["did-a1"]), "a", ["did-a2"]);
+    expect(canRefund(t, p, "s")).toEqual({ ok: false, reason: "needed" });
+    const r = canRefund(t, p, "a");
+    expect(r.entry.did).toEqual(["did-a2"]);
+    p = withoutRank(p, "a");
+    expect(p.ranks.a).toBe(1);
+    expect(p.ledger.map((e) => e.did[0])).toEqual(["did-s", "did-a1"]);
+    p = withoutRank(p, "a");
+    expect(canRefund(t, p, "s").ok).toBe(true);
+    expect(readProgress(p).ranks).toEqual({ s: 1 });
+  });
+  it("stays fast on a very big tree (3000 nodes)", () => {
+    const nodes = {};
+    const links = [];
+    for (let i = 0; i < 3000; i++) { nodes[`n${i}`] = n({ x: i % 60, y: Math.floor(i / 60), start: i === 0 }); if (i) links.push({ a: `n${i - 1}`, b: `n${i}`, both: true }); }
+    const big = mk(nodes, links);
+    let p = emptyProgress();
+    for (let i = 0; i < 400; i++) p = withRank(p, `n${i}`);
+    const t0 = performance.now();
+    for (const id of Object.keys(big.nodes)) nodeState(big, p, id, ctx({ pointsLeft: 999 }));
+    const r = canRefund(big, p, "n399");
+    expect(performance.now() - t0).toBeLessThan(400);
+    expect(r.ok).toBe(true);
+    expect(canRefund(big, p, "n200").ok).toBe(false);
+  });
+});
