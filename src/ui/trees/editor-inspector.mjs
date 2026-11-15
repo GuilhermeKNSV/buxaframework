@@ -12,13 +12,14 @@ export function inspectorView(draft, sel, tab, rankAt, ctx) {
   const nodes = sel.nodes.map((id) => draft.nodes[id]).filter(Boolean);
   if (sel.group) {
     const g = draft.groups.find((x) => x.id === sel.group);
-    if (g) return { mode: "group", group: { name: g.name, color: g.color } };
+    if (g) return { mode: "group", group: { name: g.name, color: g.color, bg: g.bg ?? "" } };
   }
   if (!nodes.length) {
     return {
       mode: "tree",
       counts: F("BUXA.TreeEd.Counts", { nodes: Object.keys(draft.nodes).length, links: draft.links.length, groups: draft.groups.length }),
-      problems: treeProblems(draft).map((p) => L(`BUXA.TreeEd.Problem.${p}`))
+      problems: treeProblems(draft).map((p) => L(`BUXA.TreeEd.Problem.${p}`)),
+      bg: draft.bg ?? "", flow: draft.flow !== false
     };
   }
   if (nodes.length > 1) return { mode: "many", count: F("BUXA.TreeEd.Selected", { n: nodes.length }) };

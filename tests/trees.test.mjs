@@ -294,3 +294,34 @@ describe("skill tree bug hunt (2026-11-15)", () => {
     expect(svc.view("t1", actors.hero).points.left).toBe(5);
   });
 });
+
+import { pathTo } from "../src/core/trees/progress.mjs";
+describe("board 60 A: or links and path planning", () => {
+  const t = readTree({ ...defaultTree("T"),
+    nodes: { s: n({ start: true }), a: n(), p: n(), q: n(), x: n({ ranks: [{ cost: 3, rewards: [] }] }), y: n(), z: n() },
+    links: [{ a: "s", b: "a" }, { a: "a", b: "p" }, { a: "a", b: "q" }, { a: "p", b: "q", or: true }, { a: "s", b: "x" }, { a: "x", b: "z" }, { a: "a", b: "y" }, { a: "y", b: "z" }] });
+  it("or links lock the other choice and are not paths", () => {
+    let p = withRank(withRank(emptyProgress(), "s"), "a");
+    expect(nodeState(t, p, "q", ctx()).state).toBe("can");
+    p = withRank(p, "p");
+    expect(nodeState(t, p, "q", ctx())).toMatchObject({ state: "locked", reason: "excluded", excludedBy: "p" });
+    expect(t.links.find((l) => l.or)).toEqual({ a: "p", b: "q", both: false, or: true });
+    expect(E.connect(t, "p", "q", "or").links.some((l) => l.or)).toBe(false);
+    expect(E.connect(t, "s", "y", "both").links.at(-1)).toEqual({ a: "s", b: "y", both: true });
+  });
+  it("the cheapest path to a far node, in learning order", () => {
+    const p = emptyProgress();
+    expect(pathTo(t, p, "z")).toEqual({ ids: ["s", "a", "y", "z"], cost: 4 });
+    expect(pathTo(t, withRank(p, "s"), "z").ids).toEqual(["a", "y", "z"]);
+    const chose = withRank(withRank(withRank(p, "s"), "a"), "p");
+    expect(pathTo(t, chose, "q")).toBeNull();
+  });
+  it("copies keep the line type; a new type changes a line, the same type removes it", () => {
+    const d = E.duplicate(t, ["p", "q"], (() => { let i = 0; return () => `n${i++}`; })());
+    expect(d.tree.links.at(-1)).toEqual({ a: "n0", b: "n1", both: false, or: true });
+    const both = E.connect(t, "a", "p", "both");
+    expect(both.links.find((l) => l.a === "a" && l.b === "p").both).toBe(true);
+    expect(E.connect(both, "a", "p", "both").links.some((l) => l.a === "a" && l.b === "p")).toBe(false);
+    expect(readTree({ ...t, bg: "art.webp", flow: false })).toMatchObject({ bg: "art.webp", flow: false });
+  });
+});

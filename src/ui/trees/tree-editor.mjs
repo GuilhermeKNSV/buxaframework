@@ -255,7 +255,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       if (!op) return;
       if (op.kind === "link") {
         const to = this.canvas.hitAt(e.clientX, e.clientY);
-        if (to && to !== op.from) this.#commit(E.connect(this.draft, op.from, to), { reindex: false });
+        if (to && to !== op.from) this.#commit(E.connect(this.draft, op.from, to, this.linkMode ?? "to"), { reindex: false });
         else this.canvas.redraw();
         return;
       }
@@ -292,9 +292,15 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       ins.addEventListener("drop", (e) => this.#insDrop(e));
     }
 
-    async #tool(what) {
+    async #tool(what, b) {
       const [cx, cy] = this.#center();
       switch (what) {
+        case "link": {
+          // Board 60: which line a drag draws (leads to · both ways · exclusive "or").
+          this.linkMode = b.dataset.mode;
+          for (const x of this.element.querySelectorAll('[data-te="link"]')) { const on = x === b; x.classList.toggle("is-on", on); x.setAttribute("aria-checked", String(on)); }
+          return null;
+        }
         case "node": return this.#addAt(cx, cy);
         case "big": return this.#addAt(cx, cy, { size: "lg" });
         case "group": { const id = newId(); this.#commit(E.addGroup(this.draft, { id, x: cx - 160, y: cy - 160, w: 320, h: 320, color: this.draft.color, name: L("BUXA.TreeEd.NewGroup") })); return this.#select([], id); }
@@ -390,6 +396,15 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
         case "need": return this.#commit(E.addNeed(t, id, b.dataset.kind === "level" ? { kind: "level", min: 5 } : { kind: b.dataset.kind }), { reindex: false });
         case "unneed": return this.#commit(E.removeNeed(t, id, i), { reindex: false });
         case "deleteGroup": return this.#commit(E.deleteGroup(t, this.sel.group));
+        case "bg": case "groupBg": {
+          // Background art (board 60): the tree's or the selected group's picture, faded behind the nodes.
+          const g = this.sel.group;
+          const FP = env.foundry.applications.apps.FilePicker.implementation;
+          return new FP({ type: "image", current: b.dataset.insDo === "bg" ? t.bg : t.groups.find((x) => x.id === g)?.bg, callback: (path) => this.#commit(b.dataset.insDo === "bg" ? { ...this.draft, bg: path } : E.patchGroup(this.draft, g, { bg: path }), { reindex: false }) }).render(true);
+        }
+        case "noBg": return this.#commit({ ...t, bg: "" }, { reindex: false });
+        case "noGroupBg": return this.#commit(E.patchGroup(t, this.sel.group, { bg: "" }), { reindex: false });
+        case "flow": return this.#commit({ ...t, flow: t.flow === false }, { reindex: false });
         case "allSm": return this.#commit(all({ size: "sm" }), { reindex: false });
         case "allLg": return this.#commit(all({ size: "lg" }), { reindex: false });
         case "allSquare": return this.#commit(all({ shape: "square" }), { reindex: false });

@@ -83,7 +83,7 @@ let runtime, sceneFx, dnd5eLink;
 let progressionRef, equipmentRef, floatingRef, bagAccessRef, bagWindowsRef, hotbarRef, lootRef;
 let openEquipmentLayout = null, inventoryRef, itemUseRef, equipArtEditorRef, effectRuntime, effectsRef, effectWindowsRef;
 let openEffectsList = () => effectWindowsRef?.openList();
-let lootCanvas, prefsRef;
+let lootCanvas, prefsRef, treesRef;
 
 Hooks.once("init", () => {
   // Buxa's keys (ui/hud/keys): rotate a dragged item, hotbar 1–0, swap weapon set, open/close inventory.
@@ -411,7 +411,7 @@ Hooks.once("init", () => {
   const yt = createYouTube({ env: globalThis, musicGain: () => game.settings.get("core", "globalPlaylistVolume"), onEnded: (k) => youtubeEnded(globalThis, k), onError: (k, c) => youtubeFailed(globalThis, k, c), labels: { get ad() { return game.i18n.localize("BUXA.Pl.Ad"); }, get adHint() { return game.i18n.localize("BUXA.Pl.AdHint"); } } });
   installPlaylistTracks({ env: globalThis, yt, moduleId: MODULE_ID });
   const soundSetup = setupSound({ env: globalThis, BuxaAppMixin, openEqualizer: prefsSetup.openSound, yt });
-  const treesSetup = setupTrees({ env: globalThis, gateway: runtime.gateway, authority: runtime.authority, BuxaAppMixin, progression, skills: skillsSetup.skills, effects: effectRuntime, itemUse, levelOf: (a) => (a?.type === "character" ? progression.state(a)?.level ?? 0 : 0) }); // board 59
+  const treesSetup = treesRef = setupTrees({ env: globalThis, gateway: runtime.gateway, authority: runtime.authority, BuxaAppMixin, progression, skills: skillsSetup.skills, effects: effectRuntime, itemUse, levelOf: (a) => (a?.type === "character" ? progression.state(a)?.level ?? 0 : 0) }); // board 59
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
     npc, kill: combatSvc.kill, looks: combatSvc.looks, skills: skillsSetup.skills, skillsForget: skillsSetup.forget, pickMusic: soundSetup.pickMusic, treesTab: treesSetup.sheetTab,
     openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, equipment: equipmentRef, registry: runtime.registry, transfers, gateway: runtime.gateway, uiState,
@@ -521,7 +521,7 @@ Hooks.once("ready", () => {
   });
   hotbarRef = createHotbarUi({
     env: globalThis, store: hotbarStore, progression: progressionRef, inventory: inventoryRef, itemUse: itemUseRef,
-    explainUse: (res) => explainUse(res, (k) => game.i18n.localize(k)), openSettings: () => openHotbarSettings(hotbarStore)
+    explainUse: (res) => explainUse(res, (k) => game.i18n.localize(k)), openSettings: () => openHotbarSettings(hotbarStore), alertOf: (a) => treesRef?.unspent(a)
   });
   // Owner 2026-11-14: the bar keeps clear of the chat and the players list.
   const hotbarFit = installHotbarFit({ env: globalThis });

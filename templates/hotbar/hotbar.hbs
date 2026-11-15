@@ -3,7 +3,7 @@
      tiles floating over the map; lock / settings / hide at its end. Rendered into #bxf-hotbar by ui/hotbar/hotbar-ui.mjs. --}}
 <div class="bxf-hb{{#if locked}} is-locked{{/if}}" style="--hb-accent: {{accent}}; --hb-cols: {{cols}}">
   <div class="bxf-hb__face{{#if noActor}} is-none{{/if}}">
-    <span class="bxf-hb__pic">{{#if portrait}}<img src="{{portrait}}" alt="" draggable="false">{{/if}}</span>
+    <span class="bxf-hb__pic{{#if alert}} has-alert{{/if}}">{{#if portrait}}<img src="{{portrait}}" alt="" draggable="false">{{/if}}</span>
     {{#if level}}<span class="bxf-hb__lv">{{level}}</span>{{/if}}
   </div>
   <div class="bxf-hb__info">

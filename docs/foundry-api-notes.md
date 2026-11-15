@@ -420,3 +420,7 @@ Status: VERIFIED (client/common source).
 ## Sidebar tabs (V14, verified 2026-11-14, for board 59)
 - `foundry.applications.sidebar.Sidebar.TABS` (client/applications/sidebar/sidebar.mjs:41) lists tabs `{ documentName?, gmOnly?, tooltip?, icon? }`; key order = button order. `_configureRenderOptions` adds a part per key (:129) and `_prepareTabContext` hides gmOnly tabs from players (:167).
 - Every `CONFIG.ui[key]` class is instantiated as `ui[key]` during setup (client/game.mjs:1029). A module adds a tab at init: `Sidebar.TABS.myTab = {...}` and `CONFIG.ui.myTab = class extends AbstractSidebarTab { static tabName = "myTab" }` (client/applications/sidebar/sidebar-tab.mjs:13).
+
+## One-off sounds (V14 build 369, verified 2026-11-15, board 60)
+- `foundry.audio.AudioHelper.play(data, socketOptions)` (client/audio/helper.mjs:413): data merges over `{ src, volume: 1, loop: false, channel: "interface" }`; `socketOptions` false/omitted plays only on this client. Core sounds ship in `public/sounds/` (`notify.wav`, `dice.wav`, `lock.wav`, `drums.wav`).
+- `ChatMessage.getWhisperRecipients("GM")` (client/documents/chat-message.mjs:373) → the GM users; `getSpeaker({ actor })` at line 231.

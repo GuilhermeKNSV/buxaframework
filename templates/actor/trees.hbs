@@ -6,7 +6,7 @@
   {{else}}
   <header class="bxf-tt__bar">
     <div class="bxf-tt__chips" role="tablist">
-      {{#each tt.trees}}<button type="button" class="bxf-tt__chip{{#if on}} is-on{{/if}}" role="tab" aria-selected="{{on}}" data-tt-tree="{{id}}" style="--c: {{color}}"><span class="bxf-tt__chipic">{{#if img}}<img src="{{img}}" alt="">{{/if}}</span><span class="bxf-tt__chipname">{{name}}</span>{{#if left}}<b>{{left}}</b>{{/if}}</button>{{/each}}
+      {{#each tt.trees}}<button type="button" class="bxf-tt__chip{{#if on}} is-on{{/if}}{{#if ready}} is-ready{{/if}}" role="tab" aria-selected="{{on}}" data-tt-tree="{{id}}" style="--c: {{color}}"><span class="bxf-tt__chipic">{{#if img}}<img src="{{img}}" alt="">{{/if}}</span><span class="bxf-tt__chipname">{{name}}</span>{{#if left}}<b>{{left}}</b>{{/if}}</button>{{/each}}
     </div>
     {{#if tt.points}}<span class="bxf-tt__pts"><b>{{tt.points.left}}</b><small>{{localize "BUXA.TreeSheet.ToSpend"}}{{#if tt.points.text}} · {{tt.points.text}}{{/if}}</small></span>{{/if}}
     {{#if tt.isGM}}<button type="button" class="bxf-btn bxf-tt__manage" data-tt="manage">{{localize "BUXA.TreeSheet.Manage"}}</button>{{/if}}
@@ -21,6 +21,7 @@
     </div>
     <canvas class="bxf-tt__mini" data-tt-mini width="180" height="120" hidden></canvas>
     <div class="bxf-tt__card" data-tt-card hidden role="dialog"></div>
+    <div class="bxf-tt__plan" data-tt-planbar hidden></div>
   </div>
   {{/if}}
 </section>

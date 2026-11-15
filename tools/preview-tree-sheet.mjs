@@ -25,14 +25,14 @@ const ic = ["svg/fire.svg", "svg/frozen.svg", "svg/lightning.svg", "svg/shield.s
 const col = { a: "#ff8a3d", b: "#5fd08a", c: "#c96bd8" };
 const nd = (x, y, c, o = {}) => ({ x, y, color: col[c], img: icon(ic[(x + y) % ic.length]), label: o.label ?? "Node", ranks: Array.from({ length: o.r ?? 1 }, () => ({ cost: 1, rewards: [{ kind: "stat", target: { kind: "attribute", key: "con", field: "value" }, mode: "flat", value: 1 }] })), ...o });
 const small = readTree({ ...defaultTree("Mage"), color: "#c96bd8", look: "framed",
-  groups: [{ id: "g1", x: 20, y: 20, w: 300, h: 640, color: "#ff8a3d", name: "Agility" }, { id: "g2", x: 340, y: 20, w: 260, h: 640, color: "#5fd08a", name: "Cunning" }, { id: "g3", x: 620, y: 20, w: 300, h: 640, color: "#c96bd8", name: "Magic" }],
+  groups: [{ id: "g1", x: 20, y: 20, w: 300, h: 640, color: "#ff8a3d", name: "Agility" }, { id: "g2", x: 340, y: 20, w: 260, h: 640, color: "#5fd08a", name: "Cunning" }, { id: "g3", x: 620, y: 20, w: 300, h: 640, color: "#c96bd8", name: "Magic", bg: icon(ic[0]) }],
   nodes: {
     a1: nd(80, 90, "a", { start: true, r: 2, label: "Quickstep" }), a2: nd(80, 230, "a"), a3: nd(80, 370, "a"), a4: nd(170, 370, "a", { r: 1 }), a5: nd(170, 500, "a", { size: "lg", label: "Firestorm" }),
     a6: nd(260, 90, "a", { start: true, r: 2 }), a7: nd(260, 230, "a"), a8: nd(260, 370, "a", { r: 3 }), a9: nd(170, 610, "a", { hidden: "shape", needs: [{ kind: "level", min: 20 }] }),
     b1: nd(470, 90, "b", { start: true, r: 3 }), b2: nd(400, 230, "b"), b3: nd(540, 230, "b"), b4: nd(400, 400, "b", { r: 2 }), b5: nd(540, 400, "b", { size: "lg" }),
     c1: nd(680, 90, "c", { start: true, r: 2 }), c2: nd(680, 230, "c", { size: "lg", r: 5, label: "Iron Will", rarity: "rare", lore: "The mind is the last wall to fall." }), c3: nd(680, 400, "c", { r: 2 }), c4: nd(790, 400, "c"), c5: nd(860, 90, "c", { start: true, r: 2 }), c6: nd(860, 230, "c"), c7: nd(790, 580, "c", { size: "lg", r: 8 })
   },
-  links: [["a1", "a2"], ["a2", "a3"], ["a3", "a4"], ["a4", "a5"], ["a6", "a7"], ["a7", "a8"], ["a8", "a5"], ["a5", "a9"], ["b1", "b2"], ["b1", "b3"], ["b2", "b4"], ["b3", "b5"], ["c1", "c2"], ["c2", "c3"], ["c3", "c4"], ["c5", "c6"], ["c6", "c4"], ["c4", "c7"]].map(([a, b]) => ({ a, b }))
+  links: [["a1", "a2"], ["a2", "a3"], ["a3", "a4"], ["a4", "a5"], ["a6", "a7"], ["a7", "a8"], ["a8", "a5"], ["a5", "a9"], ["b1", "b2"], ["b1", "b3"], ["b2", "b4"], ["b3", "b5"], ["c1", "c2"], ["c2", "c3"], ["c3", "c4"], ["c5", "c6"], ["c6", "c4"], ["c4", "c7"]].map(([a, b]) => ({ a, b })).concat([{ a: "b2", b: "b3", or: true }])
 });
 let prog = emptyProgress();
 for (const id of ["a6", "a6", "a7", "a8", "a8", "a8", "a5", "c1", "c2", "c2"]) prog = withRank(prog, id);
@@ -40,7 +40,7 @@ prog = { ...prog, gm: 3 };
 const ctxOf = (tree, p, left) => ({ level: 12, hasItem: () => false, learnedTree: () => false, pointsLeft: left });
 const statesOf = (tree, p) => { const left = pointsOf(tree, p, 12).left; return Object.fromEntries(Object.keys(tree.nodes).map((id) => [id, nodeState(tree, p, id, ctxOf(tree, p, left))])); };
 const smallStates = statesOf(small, prog);
-const card = nodeCard(small.nodes.c2, smallStates.c2, small, { localize: L, format: F, info: () => null, statLabel: () => "Constitution", treeName: () => "", canRefund: true });
+const card = { ...nodeCard(small.nodes.c2, smallStates.c2, small, { localize: L, format: F, info: () => null, statLabel: () => "Constitution", treeName: () => "", canRefund: true }), path: "Path: 3 nodes · 3 points", canPlan: true };
 
 // --- very big constellation tree ---
 const nodes = {};
@@ -62,7 +62,7 @@ for (let i = 0; i < 60; i++) bp = withRank(bp, `n${i}`);
 bp = { ...bp, gm: 40 };
 const bigStates = statesOf(big, bp);
 
-const view = (tree, p, on) => ({ tt: { none: false, isGM: true, trees: [{ id: "m", name: "Mage", color: "#c96bd8", on: on === "m", left: 3 }, { id: "d", name: "Ancient Demon Magic", color: "#e07a7a", on: on === "d", left: 1 }, { id: "a", name: "Atlas of the Thousand Stars", color: "#d9b25a", on: on === "a", left: 40 }], points: { left: pointsOf(tree, p, 12).left, text: "next at level 15" } } });
+const view = (tree, p, on) => ({ tt: { none: false, isGM: true, trees: [{ id: "m", name: "Mage", color: "#c96bd8", on: on === "m", left: 3, ready: true }, { id: "d", name: "Ancient Demon Magic", color: "#e07a7a", on: on === "d", left: 1 }, { id: "a", name: "Atlas of the Thousand Stars", color: "#d9b25a", on: on === "a", left: 40 }], points: { left: pointsOf(tree, p, 12).left, text: "next at level 15" } } });
 mkdirSync(`${root}design/previews`, { recursive: true });
 const browser = await chromium.launch();
 let failures = 0;
@@ -76,6 +76,7 @@ const t0 = performance.now();
 const c = createTreeCanvas(document.querySelector("[data-tt-stage]"), {});
 c.set({ tree: data.tree, states: data.states, look: data.tree.look });
 c.fit();
+${name.startsWith("small") ? "c.plan([\"c3\", \"c4\", \"c7\"]); const bar = document.querySelector(\"[data-tt-planbar]\"); bar.innerHTML = " + JSON.stringify(`<span>${F("BUXA.TreeSheet.PlanSize", { n: 3, cost: 3 })}</span><button type="button" class="bxf-btn bxf-btn--primary" data-tt="learnplan">${L("BUXA.TreeSheet.LearnPlan")}</button><button type="button" class="bxf-tt__tool" data-tt="clearplan" aria-label="x"><i class="fa-solid fa-xmark" inert></i></button>`) + "; bar.hidden = false;" : ""}
 window.drawMs = performance.now() - t0;
 ${showCard ? `const box = document.querySelector("[data-tt-card]"); box.innerHTML = ${JSON.stringify(cardHtml(card, "c2", true, L))}; box.style.setProperty("--c", "#c96bd8"); box.style.left = "540px"; box.style.top = "60px"; box.hidden = false;` : ""}
 </script></body></html>`);

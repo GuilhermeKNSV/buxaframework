@@ -105,10 +105,26 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     const actor = env.foundry.utils.fromUuidSync?.(payload.actorUuid);
     const t = trees.get(payload.treeId);
     if (!actor || !t) return { ok: false, reason: "missing" };
-    if (t.tree.progress !== "shared" || env.game.user.isGM) { const r = await ops[op]({ ...payload, actor }, env.game.user.isGM); if (r?.ok !== false) recalc(trees.get(payload.treeId), actor); return r; }
-    if (!authority) return { ok: false, reason: "no-gm" };
-    const r = await authority.request(`tree-${op}`, payload);
-    return r.ok ? r.result : { ok: false, reason: r.error === "no-gm" || r.error === "NO_GM" ? "no-gm" : "failed" };
+    let r;
+    if (t.tree.progress !== "shared" || env.game.user.isGM) { r = await ops[op]({ ...payload, actor }, env.game.user.isGM); if (r?.ok !== false) recalc(trees.get(payload.treeId), actor); }
+    else if (!authority) return { ok: false, reason: "no-gm" };
+    else { const x = await authority.request(`tree-${op}`, payload); r = x.ok ? x.result : { ok: false, reason: x.error === "no-gm" || x.error === "NO_GM" ? "no-gm" : "failed" }; }
+    if (op === "learn" && r?.ok !== false) learned(t, actor, payload.nodeId);
+    return r;
+  }
+  /** The learn moment (board 60): a sound for whoever learned it, and a chat line (Settings → items: everyone, GM, off). */
+  function learned(t, actor, nodeId) {
+    const node = trees.get(t.id)?.tree.nodes[nodeId];
+    if (!node) return;
+    const get = (k) => { try { return env.game.settings.get(MODULE_ID, k); } catch { return null; } };
+    const src = get("treeLearnSound");
+    if (src) env.foundry.audio.AudioHelper.play({ src, volume: 0.8, channel: "interface" }, false);
+    const who = get("treeLearnChat") ?? "all";
+    if (who === "off") return;
+    const CM = env.CONFIG.ChatMessage.documentClass;
+    const esc = env.foundry.utils.escapeHTML ?? ((x) => x);
+    const content = `<div class="bxf-tt-chat">${node.img ? `<img src="${esc(node.img)}" alt="">` : ""}<p>${env.game.i18n.format("BUXA.TreeSheet.LearnChat", { actor: esc(actor.name), node: esc(node.label || L("BUXA.TreeNode.Unnamed")), tree: esc(t.tree.name) })}</p></div>`;
+    CM.create({ content, speaker: CM.getSpeaker({ actor }), ...(who === "gm" ? { whisper: CM.getWhisperRecipients("GM").map((u) => u.id) } : {}) }).catch(() => {});
   }
   /**
    * Using an item that trees accept (Settings → points from an item): which tree gets the point (asked when more than
@@ -151,5 +167,7 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     const root = html instanceof HTMLElement ? html : html?.[0];
     for (const f of env.game.folders.filter((x) => x.type === "JournalEntry" && isFolder(x))) root?.querySelector(`[data-folder-id="${f.id}"]`)?.classList.add("bxf-hidden-folder");
   });
-  return { trees, open, sheetTab };
+  /** Points left in any tree of this character (the hotbar portrait mark). */
+  const unspent = (actor) => trees.treesOf(actor).some((t) => (trees.view(t.id, actor)?.points.left ?? 0) > 0);
+  return { trees, open, sheetTab, unspent };
 }

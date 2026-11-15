@@ -9,6 +9,14 @@
   </ul>
   {{#each problems}}<p class="bxf-ti__problem">{{this}}</p>{{/each}}
 </div>
+<div class="bxf-ti__sec">
+  <span class="bxf-ti__cap">{{localize "BUXA.TreeEd.LookCap"}}</span>
+  <div class="bxf-ti__art">
+    <button type="button" class="bxf-ti__bg" data-ins-do="bg" aria-label="{{localize "BUXA.TreeEd.Background"}}">{{#if bg}}<img src="{{bg}}" alt="">{{else}}<i class="fa-solid fa-image" inert></i><span>{{localize "BUXA.TreeEd.Background"}}</span>{{/if}}</button>
+    {{#if bg}}<button type="button" class="bxf-btn bxf-btn--quiet" data-ins-do="noBg">{{localize "BUXA.TreeEd.NoBackground"}}</button>{{/if}}
+  </div>
+  <button type="button" class="bxf-ti__check" role="switch" aria-checked="{{flow}}" data-ins-do="flow"><i class="fa-{{#if flow}}solid fa-square-check{{else}}regular fa-square{{/if}}" inert></i> {{localize "BUXA.TreeEd.Flow"}}</button>
+</div>
 {{/if}}
 
 {{#if (eq mode "group")}}
@@ -16,6 +24,10 @@
   <span class="bxf-ti__cap">{{localize "BUXA.TreeEd.GroupCap"}}</span>
   <label class="bxf-field"><span>{{localize "BUXA.Tree.Name"}}</span><input type="text" data-ins="groupName" value="{{group.name}}"></label>
   <label class="bxf-field"><span>{{localize "BUXA.Tree.Color"}}</span><input type="color" data-ins="groupColor" value="{{group.color}}"></label>
+  <div class="bxf-ti__art">
+    <button type="button" class="bxf-ti__bg" data-ins-do="groupBg" aria-label="{{localize "BUXA.TreeEd.Background"}}">{{#if group.bg}}<img src="{{group.bg}}" alt="">{{else}}<i class="fa-solid fa-image" inert></i><span>{{localize "BUXA.TreeEd.Background"}}</span>{{/if}}</button>
+    {{#if group.bg}}<button type="button" class="bxf-btn bxf-btn--quiet" data-ins-do="noGroupBg">{{localize "BUXA.TreeEd.NoBackground"}}</button>{{/if}}
+  </div>
   <p class="bxf-ti__say">{{localize "BUXA.TreeEd.GroupHint"}}</p>
   <button type="button" class="bxf-btn bxf-ti__danger" data-ins-do="deleteGroup"><i class="fa-solid fa-trash" inert></i> {{localize "BUXA.TreeEd.DeleteGroup"}}</button>
 </div>

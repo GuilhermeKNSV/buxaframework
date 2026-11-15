@@ -21,5 +21,7 @@ describe("hotbar view, board 54 B (owner 2026-11-14)", () => {
     const r = applyAction(h, { type: "renameTab", tab: h.active, name: "Combat" });
     h = readHotbar(r.value ?? r);
     expect(buildHotbarView(h, null, { localize: L, format: F }).pageName).toBe("Combat");
+    expect(buildHotbarView(h, { uuid: "A", name: "Aria", alert: true }, { localize: L, format: F }).alert).toBe(true);
+    expect(buildHotbarView(h, { uuid: "A", name: "Aria" }, { localize: L, format: F }).alert).toBe(false);
   });
 });

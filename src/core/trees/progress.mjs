@@ -88,6 +88,9 @@ export function nodeState(tree, prog, id, ctx) {
   const needs = needsOf(node, ctx);
   const needsOk = needs.every((n) => n.ok);
   const path = onPath(tree, prog, id);
+  // Board 60: an exclusive choice already made on the other end of an "or" link.
+  const chosen = rank === 0 ? (graphOf(tree).excl.get(id) ?? []).find((o) => (prog.ranks[o] ?? 0) > 0) ?? null : null;
+  if (chosen) return { state: "locked", rank, max, next: { cost: node.ranks[0].cost }, reason: "excluded", excludedBy: chosen, needs };
   if (rank === 0 && node.hidden !== "no" && !(needsOk && path)) return { state: "hidden", rank, max, next: null, reason: "needs", needs, show: node.hidden === "shape" };
   if (rank >= max) return { state: "maxed", rank, max, next: null, reason: "max", needs };
   const next = { cost: node.ranks[rank].cost };
@@ -131,4 +134,41 @@ export function withoutRank(prog, id) {
   if (rank <= 1) delete ranks[id]; else ranks[id] = rank - 1;
   const at = prog.ledger.map((e) => e.node === id && e.rank === rank).lastIndexOf(true);
   return { ...prog, ranks, ledger: at < 0 ? prog.ledger : [...prog.ledger.slice(0, at), ...prog.ledger.slice(at + 1)] };
+}
+
+/**
+ * The cheapest way to reach a node (board 60, path planning): the nodes still to learn, in order, from a learned node
+ * or a start node, avoiding nodes an exclusive choice has locked. Cost counts each node's next rank.
+ * → { ids: [nodeId], cost } | null (unreachable)
+ */
+export function pathTo(tree, prog, target) {
+  if (!tree.nodes[target]) return null;
+  const { into, excl } = graphOf(tree);
+  const learned = (id) => (prog.ranks[id] ?? 0) > 0;
+  const blocked = (id) => !learned(id) && (excl.get(id) ?? []).some(learned);
+  if (learned(target)) return { ids: [], cost: 0 };
+  if (blocked(target)) return null;
+  const cost = (id) => tree.nodes[id].ranks[0]?.cost ?? 0;
+  // Cheapest path backwards from the target to something learnable from (Dijkstra; small arrays are enough).
+  const dist = new Map([[target, cost(target)]]);
+  const next = new Map();
+  const open = [target];
+  let best = null;
+  while (open.length) {
+    open.sort((a, b) => dist.get(a) - dist.get(b));
+    const id = open.shift();
+    const d = dist.get(id);
+    if (best && d >= best.d) break;
+    const from = into.get(id) ?? [];
+    if (tree.nodes[id].start || from.some(learned)) { if (!best || d < best.d) best = { id, d }; continue; }
+    for (const p of from) {
+      if (learned(p) || blocked(p) || !tree.nodes[p]) continue;
+      const nd = d + cost(p);
+      if (nd < (dist.get(p) ?? Infinity)) { dist.set(p, nd); next.set(p, id); open.push(p); }
+    }
+  }
+  if (!best) return null;
+  const ids = [];
+  for (let id = best.id; id; id = next.get(id)) ids.push(id);
+  return { ids, cost: best.d };
 }

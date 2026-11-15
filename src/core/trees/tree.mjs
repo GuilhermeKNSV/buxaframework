@@ -6,10 +6,12 @@ import { isPlainObject } from "../deep.mjs";
  * { schemaVersion, name, img, color, look: "framed" | "stars", refunds: "players" | "gm", progress: "individual" | "shared",
  *   earn: { levels: { on, every, points }, gm: bool, item: { on, uuids: [uuid] } },
  *   assigned: [actorId],
- *   nodes: { [id]: node }, links: [{ a, b, both }], groups: [{ id, x, y, w, h, color, name }] }
+ *   nodes: { [id]: node }, links: [{ a, b, both, or }], groups: [{ id, x, y, w, h, color, name, bg }],
+ *   bg: picture behind the tree, flow: learned lines glow and flow }
  * node = { id, x, y, size: "sm" | "lg", shape: "square" | "round", img, label, color, rarity, start,
  *          lore, ranks: [{ cost, rewards: [reward] }], needs: [need], hidden: "no" | "shape" | "none" }
  * A link a → b: b can be learned once a is learned ("both": either way, like big passive trees).
+ * An "or" link (board 60) is an exclusive choice: learning one end locks the other; it is not a path.
  * reward kinds: item | skill | effect | stat | exchange | upgrade | remove (applied by the trees service, phase 4).
  * need kinds: level { min } · item { uuid } · tree { treeId } (the path itself comes from the links).
  */
@@ -34,7 +36,7 @@ const color = (v, def = "") => (typeof v === "string" && /^#[0-9a-fA-F]{6}$/.tes
 
 export function defaultTree(name = "Skill tree") {
   return {
-    schemaVersion: TREE_VERSION, name: str(name, TREE_LIMITS.name) || "Skill tree", img: "", color: "#d9b25a",
+    schemaVersion: TREE_VERSION, name: str(name, TREE_LIMITS.name) || "Skill tree", img: "", color: "#d9b25a", bg: "", flow: true,
     look: "framed", refunds: "players", progress: "individual",
     earn: { levels: { on: true, every: 1, points: 1 }, gm: true, item: { on: false, uuids: [] } },
     assigned: [], nodes: {}, links: [], groups: []
@@ -95,13 +97,14 @@ export function readTree(flag) {
     if (seen.has(k)) return false;
     seen.add(k);
     return true;
-  }).map((l) => ({ a: l.a, b: l.b, both: l.both === true }));
+  }).map((l) => (l.or === true ? { a: l.a, b: l.b, both: false, or: true } : { a: l.a, b: l.b, both: l.both === true }));
   const groups = (Array.isArray(flag.groups) ? flag.groups : []).slice(0, TREE_LIMITS.groups).filter((g) => isPlainObject(g) && ID.test(g.id ?? "")).map((g) => ({
-    id: g.id, x: num(g.x), y: num(g.y), w: Math.max(40, num(g.w, 200)), h: Math.max(40, num(g.h, 200)), color: color(g.color, "#d9b25a"), name: str(g.name, TREE_LIMITS.name)
+    id: g.id, x: num(g.x), y: num(g.y), w: Math.max(40, num(g.w, 200)), h: Math.max(40, num(g.h, 200)), color: color(g.color, "#d9b25a"), name: str(g.name, TREE_LIMITS.name), bg: str(g.bg, 400)
   }));
   const e = isPlainObject(flag.earn) ? flag.earn : {};
   return {
     schemaVersion: TREE_VERSION, name: str(flag.name, TREE_LIMITS.name) || "Skill tree", img: str(flag.img, 400), color: color(flag.color, "#d9b25a"),
+    bg: str(flag.bg, 400), flow: flag.flow !== false,
     look: pick(flag.look, LOOKS, "framed"), refunds: pick(flag.refunds, REFUNDS, "players"), progress: pick(flag.progress, PROGRESS, "individual"),
     earn: {
       levels: { on: e.levels?.on !== false, every: int(e.levels?.every, 1, TREE_LIMITS.every, 1), points: int(e.levels?.points, 1, TREE_LIMITS.points, 1) },
@@ -125,19 +128,21 @@ export function treeProblems(tree) {
 const graphs = new WeakMap();
 /**
  * The tree's links as lookups (built once per tree object; fast on thousands of nodes):
- * → { into: Map(id → [ids that lead to it]), out: Map(id → [ids it leads to]) }
+ * → { into: Map(id → [ids that lead to it]), out: Map(id → [ids it leads to]), excl: Map(id → [ids it excludes]) }
  */
 export function graphOf(tree) {
   let g = graphs.get(tree);
   if (g) return g;
   const into = new Map();
   const out = new Map();
+  const excl = new Map();
   const add = (m, k, v) => { const l = m.get(k); if (l) l.push(v); else m.set(k, [v]); };
   for (const l of tree.links) {
+    if (l.or) { add(excl, l.a, l.b); add(excl, l.b, l.a); continue; }
     add(into, l.b, l.a); add(out, l.a, l.b);
     if (l.both) { add(into, l.a, l.b); add(out, l.b, l.a); }
   }
-  g = { into, out };
+  g = { into, out, excl };
   graphs.set(tree, g);
   return g;
 }

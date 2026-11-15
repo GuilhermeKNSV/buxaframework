@@ -13,7 +13,8 @@ import { rollMenu } from "../sheets/actor-sheet-context.mjs";
  * orb · centre · orb at the bottom of the screen, swapped with Foundry's hotbar by a small toggle.
  * deps: { env, store, progression, itemUse, explainUse(res), openSettings() }
  */
-export function createHotbarUi({ env, store, progression, itemUse, explainUse = () => {}, openSettings = () => {} }) {
+/** alertOf(actor) → true marks the portrait (board 60: skill tree points to spend). */
+export function createHotbarUi({ env, store, progression, itemUse, explainUse = () => {}, openSettings = () => {}, alertOf = () => false }) {
   const doc = env.document;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -78,7 +79,7 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
       resources = st.resources.map((r) => ({ id: r.id, label: r.label, value: r.value, max: r.max, color: st.cfg.resources.find((d) => d.id === r.id)?.color ?? "var(--bxf-accent)" }));
       attributes = st.cfg.attributes.map((def) => { const s = st.attributes[def.id]; return { id: def.id, label: def.label, modifier: s.modifier, dice: s.dice, rarity: s.tier?.rarity ?? null }; });
     }
-    const view = buildHotbarView(h, a ? { uuid: keyOf(a), name: a.name, img: a.img, level } : null, { items: itemsOf(a), resources, attributes, isGM: env.game.user.isGM, selecting, drawer, localize: L, format: F });
+    const view = buildHotbarView(h, a ? { uuid: keyOf(a), name: a.name, img: a.img, level, alert: Boolean(alertOf(a)) } : null, { items: itemsOf(a), resources, attributes, isGM: env.game.user.isGM, selecting, drawer, localize: L, format: F });
     // Owner 2026-11-13: "End turn" above the bar, only while it is this character's turn in a running combat.
     const turn = env.game.combat?.started ? env.game.combat.combatant : null;
     view.endTurn = Boolean(a && turn && turn.isOwner && (turn.actor === a || turn.actor?.id === a.id));

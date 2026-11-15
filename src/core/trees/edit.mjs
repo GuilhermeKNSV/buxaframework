@@ -28,10 +28,21 @@ export function patchNode(tree, id, patch) {
   return { ...tree, nodes: { ...tree.nodes, [id]: { ...tree.nodes[id], ...patch } } };
 }
 
-/** Link a → b (one way); linking the same pair again flips it to "both ways", a third time removes it. */
-export function connect(tree, a, b) {
+const linkOf = (a, b, mode) => (mode === "or" ? { a, b, both: false, or: true } : { a, b, both: mode === "both" });
+const modeOf = (l) => (l.or ? "or" : l.both ? "both" : "to");
+
+/**
+ * Link a → b with the editor's link type: "to" (one way), "both" or "or" (exclusive, board 60). Linking a pair that
+ * already has that type removes the line; another type changes it. Without a type, the old cycle: one way → both → none.
+ */
+export function connect(tree, a, b, mode = null) {
   if (a === b || !tree.nodes[a] || !tree.nodes[b]) return tree;
   const i = tree.links.findIndex((l) => (l.a === a && l.b === b) || (l.a === b && l.b === a));
+  if (mode) {
+    if (i < 0) return tree.links.length >= TREE_LIMITS.links ? tree : { ...tree, links: [...tree.links, linkOf(a, b, mode)] };
+    if (modeOf(tree.links[i]) === mode) return { ...tree, links: tree.links.filter((_, j) => j !== i) };
+    return { ...tree, links: tree.links.map((x, j) => (j === i ? linkOf(a, b, mode) : x)) };
+  }
   if (i < 0) return tree.links.length >= TREE_LIMITS.links ? tree : { ...tree, links: [...tree.links, { a, b, both: false }] };
   const l = tree.links[i];
   if (!l.both) return { ...tree, links: tree.links.map((x, j) => (j === i ? { ...x, both: true } : x)) };
@@ -53,7 +64,7 @@ export function duplicate(tree, ids, newId, dx = 44, dy = 44) {
   const map = new Map(ids.filter((id) => tree.nodes[id]).map((id) => [id, newId()]));
   let next = tree;
   for (const [old, id] of map) next = addNode(next, { ...structuredClone(tree.nodes[old]), id, x: tree.nodes[old].x + dx, y: tree.nodes[old].y + dy, start: false });
-  const links = tree.links.filter((l) => map.has(l.a) && map.has(l.b)).map((l) => ({ a: map.get(l.a), b: map.get(l.b), both: l.both }));
+  const links = tree.links.filter((l) => map.has(l.a) && map.has(l.b)).map((l) => ({ ...l, a: map.get(l.a), b: map.get(l.b) }));
   return { tree: { ...next, links: [...next.links, ...links] }, ids: [...map.values()] };
 }
 

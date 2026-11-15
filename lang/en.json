@@ -315,6 +315,17 @@
       "PassiveSlots": {
         "Name": "Passive slots",
         "Hint": "How many passive skills a character can have on. 0 = unlimited. Items can give more."
+      },
+      "TreeLearnChat": {
+        "Name": "Chat line when a skill tree node is learned",
+        "Hint": "Who sees a short line in chat when someone learns a node.",
+        "all": "Everyone",
+        "gm": "Only the GM",
+        "off": "Nobody"
+      },
+      "TreeLearnSound": {
+        "Name": "Sound when a skill tree node is learned",
+        "Hint": "Plays for the one who learned it. Leave empty for no sound."
       }
     },
     "SafeMode": {
@@ -3145,7 +3156,19 @@
       "Maxed": "All ranks learned.",
       "PointTitle": "A skill tree point",
       "PointAsk": "Which tree gets the point from {item}?",
-      "PointGot": "+1 point in {tree}."
+      "PointGot": "+1 point in {tree}.",
+      "Unspent": "Points to spend",
+      "Path": "Path: {n} nodes · {cost} points",
+      "Plan": "Plan",
+      "Unplan": "Take out of the plan",
+      "PlanSize": "Plan: {n} nodes · {cost} points",
+      "LearnPlan": "Learn the plan",
+      "ClearPlan": "Clear the plan",
+      "PlanDone": "Learned {n} nodes of the plan.",
+      "PlanStopped": "The plan stopped after {n} nodes: {why}",
+      "NoPath": "No way to reach that node from what you have.",
+      "Chose": "You chose {name}: this one is locked.",
+      "LearnChat": "{actor} learned {node} in {tree}."
     },
     "TreeNode": {
       "Unnamed": "Node",
@@ -3190,7 +3213,8 @@
         "needs-item": "You need the item this node changes.",
         "no-branch": "Learn the branch first: this move goes inside it.",
         "reward-missing": "A reward of this node no longer exists; tell the GM.",
-        "not-accepted": "This tree does not take points from this item."
+        "not-accepted": "This tree does not take points from this item.",
+        "excluded": "You already chose the other side of this choice."
       }
     },
     "TreeEd": {
@@ -3223,7 +3247,7 @@
       "Help": {
         "add": "Double-click empty space, or + Node, to add a node.",
         "move": "Drag nodes to move them (Shift-click to pick several).",
-        "link": "Drag a selected node's gold dot onto another: one way; again: both ways; again: no line.",
+        "link": "Drag a selected node's gold dot onto another to draw the line type picked above (Leads to, Both ways, Or). The same line again removes it.",
         "box": "Shift+drag on empty space to select many.",
         "unlink": "Right-click a line to remove it.",
         "keys": "Delete removes · Ctrl+C / Ctrl+V copy · Ctrl+D duplicate · arrows nudge · Ctrl+Z undo."
@@ -3299,7 +3323,17 @@
       "LostTitle": "Learned nodes are going away",
       "LostAsk": "Some removed nodes were learned: {who}. Refund them (their rewards are taken back and their points return), or keep their points spent?",
       "LostRefund": "Save and refund them",
-      "LostKeep": "Save, keep points spent"
+      "LostKeep": "Save, keep points spent",
+      "LinkType": "Line type",
+      "Link": {
+        "to": "Leads to",
+        "both": "Both ways",
+        "or": "Or"
+      },
+      "LookCap": "Look",
+      "Background": "Background picture",
+      "NoBackground": "Remove",
+      "Flow": "Learned lines glow and flow"
     }
   }
 }

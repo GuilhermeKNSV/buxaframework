@@ -41,7 +41,7 @@ function needLines(needs = [], ctx) {
 
 function rewardLine(r, ctx) {
   const { localize: L, format: F } = ctx;
-  const ref = (uuid) => { const i = ctx.info(uuid); return { uuid, name: i?.name ?? "?", img: i?.img ?? "", color: i ? rarityColorVar(i.rarity ?? "common") : "" }; };
+  const ref = (uuid) => { const i = ctx.info(uuid); return { uuid, name: i?.name ?? "?", img: i?.img ?? "", sub: i?.sub ?? "", color: i ? rarityColorVar(i.rarity ?? "common") : "" }; };
   switch (r.kind) {
     case "stat": return { kind: "stat", value: r.value, mode: r.mode, target: ctx.statLabel(r.target), key: `${r.target.kind}:${r.target.key}:${r.target.field}` };
     case "exchange": { const a = ref(r.uuid); const b = r.to ? ref(r.to) : null; return { kind: "exchange", text: F("BUXA.TreeNode.Exchange", { a: a.name, b: b?.name ?? "?" }), ...b }; }

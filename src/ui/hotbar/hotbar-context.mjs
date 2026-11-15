@@ -31,7 +31,7 @@ export function buildHotbarView(h, actor, { items = new Map(), resources = [], a
   });
   return {
     enabled: h.enabled, locked: h.locked, accent: h.accent, cols: h.cols, rows: h.rows,
-    actorName: actor?.name ?? "", noActor: !actor, portrait: actor?.img ?? "", level: Number.isFinite(actor?.level) && actor.level > 0 ? String(actor.level) : "", noActorText: L(isGM ? "BUXA.Hotbar.NoActorGm" : "BUXA.Hotbar.NoActorPlayer"),
+    actorName: actor?.name ?? "", noActor: !actor, portrait: actor?.img ?? "", alert: actor?.alert === true, level: Number.isFinite(actor?.level) && actor.level > 0 ? String(actor.level) : "", noActorText: L(isGM ? "BUXA.Hotbar.NoActorGm" : "BUXA.Hotbar.NoActorPlayer"),
     orbs: [orb(0), orb(1)], slots,
     tabs: h.tabs.map((t, i) => ({ id: t.id, label: tabLabel(h, t), num: String(i + 1), on: t.id === h.active })),
     // Pages are numbered squares (owner 2026-11-14); a page the player named shows its name over the strip.

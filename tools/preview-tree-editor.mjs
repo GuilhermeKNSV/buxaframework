@@ -37,8 +37,8 @@ const states = Object.fromEntries(Object.values(tree.nodes).map((n) => [n.id, { 
 mkdirSync(`${root}design/previews`, { recursive: true });
 const browser = await chromium.launch();
 let failures = 0;
-for (const [name, sel, tab, rank] of [["ranks", ["iw"], "ranks", 4], ["node", ["iw"], "node", 0], ["needs", ["iw"], "needs", 0], ["empty", [], "node", 0]]) {
-  const panel = ins(inspectorView(tree, { nodes: sel, group: null }, tab, rank, ctx));
+for (const [name, sel, tab, rank] of [["ranks", ["iw"], "ranks", 4], ["node", ["iw"], "node", 0], ["needs", ["iw"], "needs", 0], ["empty", [], "node", 0], ["group", [], "node", 0]]) {
+  const panel = ins(inspectorView(tree, { nodes: sel, group: name === "group" ? "g1" : null }, tab, rank, ctx));
   const body = shell({}).replace('<aside class="bxf-te__ins" data-te-ins></aside>', `<aside class="bxf-te__ins" data-te-ins>${panel}</aside>`);
   const file = `${root}design/previews/tree-editor-${name}.html`;
   writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;display:block}#w .window-content{height:740px;padding:0}</style></head><body class="${BODY_CLASSES}"><div id="w">${foundryWindow({ classes: "bxf bxf-tree-editor", title: "Edit tree · Mage", body, width: 1240, height: 780 })}</div>

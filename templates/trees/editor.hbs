@@ -8,6 +8,12 @@
       <button type="button" class="bxf-te__tool" data-te="ring"><i class="fa-regular fa-circle" inert></i> {{localize "BUXA.TreeEd.Ring"}}</button>
       <button type="button" class="bxf-te__tool" data-te="chain"><i class="fa-solid fa-ellipsis" inert></i> {{localize "BUXA.TreeEd.Chain"}}</button>
       <span class="bxf-te__sep"></span>
+      <div class="bxf-te__links" role="radiogroup" aria-label="{{localize "BUXA.TreeEd.LinkType"}}">
+        <button type="button" class="bxf-te__tool is-on" role="radio" aria-checked="true" data-te="link" data-mode="to"><i class="fa-solid fa-arrow-right-long" inert></i> {{localize "BUXA.TreeEd.Link.to"}}</button>
+        <button type="button" class="bxf-te__tool" role="radio" aria-checked="false" data-te="link" data-mode="both"><i class="fa-solid fa-arrows-left-right" inert></i> {{localize "BUXA.TreeEd.Link.both"}}</button>
+        <button type="button" class="bxf-te__tool is-or" role="radio" aria-checked="false" data-te="link" data-mode="or"><i class="fa-solid fa-code-fork" inert></i> {{localize "BUXA.TreeEd.Link.or"}}</button>
+      </div>
+      <span class="bxf-te__sep"></span>
       <button type="button" class="bxf-te__tool is-icon" data-te="undo" aria-label="{{localize "BUXA.TreeEd.Undo"}}"><i class="fa-solid fa-rotate-left" inert></i></button>
       <button type="button" class="bxf-te__tool is-icon" data-te="redo" aria-label="{{localize "BUXA.TreeEd.Redo"}}"><i class="fa-solid fa-rotate-right" inert></i></button>
       <button type="button" class="bxf-te__tool is-icon" data-te="snap" data-te-snap aria-pressed="true" aria-label="{{localize "BUXA.TreeEd.Snap"}}"><i class="fa-solid fa-border-all" inert></i></button>

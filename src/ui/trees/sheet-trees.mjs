@@ -1,7 +1,8 @@
 import { MODULE_ID } from "../../data/module.mjs";
 import { createTreeCanvas } from "./tree-canvas.mjs";
 import { nodeCard } from "./node-card.mjs";
-import { canRefund } from "../../core/trees/progress.mjs";
+import { canRefund, pathTo } from "../../core/trees/progress.mjs";
+import { readItemRules } from "../../core/items/rules.mjs";
 import { notices } from "../base/notices.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -18,11 +19,21 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
   const F = (k, d) => env.game.i18n.format(k, d);
   const state = new WeakMap(); // sheet → { treeId, views: Map(treeId → view), canvas, pinned }
   const reduced = () => env.document.documentElement.classList.contains("bxf-reduced-motion") || env.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
-  const info = (uuid) => { try { const d = env.foundry.utils.fromUuidSync?.(uuid); return d ? { name: d.name, img: d.img, rarity: d._source?.flags?.[MODULE_ID]?.item?.rarity ?? d.flags?.[MODULE_ID]?.item?.rarity } : null; } catch { return null; } };
+  const info = (uuid) => {
+    try {
+      const d = env.foundry.utils.fromUuidSync?.(uuid);
+      if (!d) return null;
+      const rules = readItemRules(d._source?.flags?.[MODULE_ID]?.item ?? d.flags?.[MODULE_ID]?.item);
+      // A small preview line (board 60): its kind and its main dice, e.g. "Skill · 3d6 Fire".
+      const dice = rules?.dice?.[0];
+      const sub = [rules?.kind ? L(`BUXA.Disc.ItemKind.${rules.kind}`) : "", dice ? `${dice.mode === "fixed" ? dice.count : ""}d${dice.faces}${dice.bonus ? ` + ${dice.bonus}` : ""} ${dice.name ?? ""}`.trim() : ""].filter(Boolean).join(" · ");
+      return { name: d.name, img: d.img, rarity: rules?.rarity, sub };
+    } catch { return null; }
+  };
 
   function stOf(sheet) {
     let s = state.get(sheet);
-    if (!s) { s = { treeId: null, views: new Map(), canvas: null, pinned: null }; state.set(sheet, s); }
+    if (!s) { s = { treeId: null, views: new Map(), canvas: null, pinned: null, plans: new Map(), celebrate: null }; state.set(sheet, s); }
     return s;
   }
 
@@ -35,7 +46,8 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
     const cur = s.treeId ? trees.view(s.treeId, actor) : null;
     return {
       none: !mine.length, isGM: env.game.user.isGM,
-      trees: mine.map((t) => ({ id: t.id, name: t.tree.name, color: t.tree.color, img: t.tree.img, on: t.id === s.treeId, left: trees.view(t.id, actor)?.points.left ?? 0 })),
+      trees: mine.map((t) => { const left = trees.view(t.id, actor)?.points.left ?? 0; return { id: t.id, name: t.tree.name, color: t.tree.color, img: t.tree.img, on: t.id === s.treeId, left, ready: left > 0 }; }),
+      unspent: mine.some((t) => (trees.view(t.id, actor)?.points.left ?? 0) > 0),
       points: cur ? { left: cur.points.left, text: cur.nextAt ? F("BUXA.TreeSheet.NextAt", { level: cur.nextAt }) : "" } : null
     };
   }
@@ -56,6 +68,9 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
         case "start": { const v = trees.view(s.treeId, sheet.actor); const start = Object.values(v?.tree.nodes ?? {}).find((n) => n.start && (v.prog.ranks[n.id] ?? 0) > 0) ?? Object.values(v?.tree.nodes ?? {}).find((n) => n.start); if (start) c?.focus(start.id); break; }
         case "manage": openAssign(s.treeId); break;
         case "learn": run(sheet, "learn", tool.dataset.node); break;
+        case "plan": togglePlan(sheet, tool.dataset.node); showCard(sheet, tool.dataset.node); break;
+        case "learnplan": learnPlan(sheet); break;
+        case "clearplan": s.plans.delete(s.treeId); s.canvas?.plan([]); planBar(sheet); break;
         case "refund": run(sheet, "refund", tool.dataset.node); break;
         case "close": s.pinned = null; hideCard(sheet); break;
         case "open": { const d = env.foundry.utils.fromUuidSync?.(tool.dataset.uuid); d?.sheet?.render(true); break; }
@@ -66,11 +81,63 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
     root.addEventListener("keydown", (e) => { if (e.target.matches("[data-tt-search]") && e.key === "Enter") { e.preventDefault(); search(sheet, e.target.value, true); } });
   }
 
-  async function run(sheet, op, nodeId) {
+  async function run(sheet, op, nodeId, quiet = false) {
     const s = stOf(sheet);
+    // The learn moment plays on the canvas the next render draws (the update re-renders the sheet).
+    if (op === "learn") s.celebrate = nodeId;
     const r = await act(op, { treeId: s.treeId, actorUuid: sheet.actor.uuid, nodeId });
-    if (r?.ok === false) notices.warn(L(`BUXA.TreeNode.Why.${r.reason}`));
-    else s.pinned = nodeId;
+    if (r?.ok === false) { s.celebrate = null; if (!quiet) notices.warn(L(`BUXA.TreeNode.Why.${r.reason}`)); return r; }
+    s.pinned = quiet ? null : nodeId;
+    if (op === "learn") { const plan = (s.plans.get(s.treeId) ?? []).filter((x) => x !== nodeId || !maxed(sheet, x)); s.plans.set(s.treeId, plan); }
+    return r;
+  }
+
+  const maxed = (sheet, id) => { const v = trees.view(stOf(sheet).treeId, sheet.actor); return !v || (v.prog.ranks[id] ?? 0) >= (v.tree.nodes[id]?.ranks.length ?? 0); };
+
+  /** Plan (board 60): add the path to a node to the ghost plan, or take that node out. */
+  function togglePlan(sheet, id) {
+    const s = stOf(sheet);
+    const v = trees.view(s.treeId, sheet.actor);
+    if (!v) return;
+    const plan = s.plans.get(s.treeId) ?? [];
+    if (plan.includes(id)) s.plans.set(s.treeId, plan.filter((x) => x !== id));
+    else {
+      const ahead = { ...v.prog, ranks: { ...v.prog.ranks, ...Object.fromEntries(plan.map((x) => [x, 1])) } };
+      const p = pathTo(v.tree, ahead, id);
+      if (!p) return notices.warn(L("BUXA.TreeSheet.NoPath"));
+      s.plans.set(s.treeId, [...plan, ...p.ids.filter((x) => !plan.includes(x))]);
+    }
+    s.canvas?.plan(s.plans.get(s.treeId));
+    planBar(sheet);
+  }
+
+  /** Learn the plan in order; stop at the first node that cannot be learned and say why. */
+  async function learnPlan(sheet) {
+    const s = stOf(sheet);
+    const plan = [...(s.plans.get(s.treeId) ?? [])];
+    let done = 0;
+    for (const id of plan) {
+      const r = await run(sheet, "learn", id, true);
+      if (r?.ok === false) { notices.warn(F("BUXA.TreeSheet.PlanStopped", { n: done, why: L(`BUXA.TreeNode.Why.${r.reason}`) })); break; }
+      done += 1;
+      s.plans.set(s.treeId, (s.plans.get(s.treeId) ?? []).filter((x) => x !== id));
+    }
+    if (done) notices.info(F("BUXA.TreeSheet.PlanDone", { n: done }));
+    s.canvas?.plan(s.plans.get(s.treeId) ?? []);
+    planBar(sheet);
+  }
+
+  /** The bar under the tree while there is a plan: its size, its cost, Learn the plan, clear. */
+  function planBar(sheet) {
+    const s = stOf(sheet);
+    const bar = sheet.element.querySelector("[data-tt-planbar]");
+    if (!bar) return;
+    const v = trees.view(s.treeId, sheet.actor);
+    const plan = (s.plans.get(s.treeId) ?? []).filter((id) => v?.tree.nodes[id]);
+    if (!plan.length) { bar.hidden = true; return; }
+    const cost = plan.reduce((n, id) => n + (v.tree.nodes[id].ranks[v.prog.ranks[id] ?? 0]?.cost ?? 0), 0);
+    bar.hidden = false;
+    bar.innerHTML = `<span>${F("BUXA.TreeSheet.PlanSize", { n: plan.length, cost })}</span><button type="button" class="bxf-btn bxf-btn--primary" data-tt="learnplan"${cost > v.points.left ? " disabled" : ""}>${L("BUXA.TreeSheet.LearnPlan")}</button><button type="button" class="bxf-tt__tool" data-tt="clearplan" aria-label="${L("BUXA.TreeSheet.ClearPlan")}"><i class="fa-solid fa-xmark" inert></i></button>`;
   }
 
   function search(sheet, text, next = false) {
@@ -93,14 +160,26 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
     s.canvas?.destroy();
     const c = createTreeCanvas(host, {
       reduced,
-      onHover: (id, x, y) => { if (s.pinned) return; if (id) showCard(sheet, id, x, y); else hideCard(sheet); },
-      onClick: (id, x, y) => { s.pinned = id; if (id) showCard(sheet, id, x, y); else hideCard(sheet); },
+      onHover: (id, x, y) => {
+        const p = id && !(v.prog.ranks[id] > 0) ? pathTo(trees.view(s.treeId, sheet.actor)?.tree ?? v.tree, trees.view(s.treeId, sheet.actor)?.prog ?? v.prog, id) : null;
+        c.preview(p && p.ids.length > 1 ? p.ids : []);
+        if (s.pinned) return;
+        if (id) showCard(sheet, id, x, y); else hideCard(sheet);
+      },
+      onClick: (id, x, y, e) => {
+        if (id && e?.shiftKey) { togglePlan(sheet, id); return; }
+        s.pinned = id;
+        if (id) showCard(sheet, id, x, y); else hideCard(sheet);
+      },
       onView: (view) => { s.views.set(s.treeId, view); mini(sheet); }
     });
     s.canvas = c;
     c.set({ tree: v.tree, states: v.states, look: v.tree.look });
     const saved = s.views.get(s.treeId);
     if (saved) c.setView(saved); else c.fit();
+    c.plan(s.plans.get(s.treeId) ?? []);
+    planBar(sheet);
+    if (s.celebrate) { c.celebrate(s.celebrate); s.celebrate = null; }
     mini(sheet);
     if (s.pinned) showCard(sheet, s.pinned);
   }
@@ -114,6 +193,12 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
     const st = v.states[id];
     const refundOk = (v.prog.ranks[id] ?? 0) > 0 && (v.tree.refunds === "players" || env.game.user.isGM) && canRefund(v.tree, v.prog, id).ok;
     const card = nodeCard(node, st, v.tree, { localize: L, format: F, info, statLabel, treeName: (tid) => trees.get(tid)?.tree.name, canRefund: refundOk });
+    if (card.why && st.reason === "excluded") card.why = F("BUXA.TreeSheet.Chose", { name: v.tree.nodes[st.excludedBy]?.label || L("BUXA.TreeNode.Unnamed") });
+    const plan = s.plans.get(s.treeId) ?? [];
+    const path = !(v.prog.ranks[id] > 0) ? pathTo(v.tree, v.prog, id) : null;
+    card.path = path && path.ids.length > 1 ? F("BUXA.TreeSheet.Path", { n: path.ids.length, cost: path.cost }) : "";
+    card.planned = plan.includes(id);
+    card.canPlan = Boolean(path) && !card.maxed;
     box.innerHTML = cardHtml(card, id, Boolean(s.pinned), L);
     box.style.setProperty("--c", card.color ?? "var(--bxf-accent)");
     box.hidden = false;
@@ -192,7 +277,7 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
 }
 
 function line(l) {
-  const inner = `${l.img ? `<img src="${esc(l.img)}" alt="">` : ""}<span>${esc(l.text)}</span>${l.tag ? `<em>${esc(l.tag)}</em>` : ""}`;
+  const inner = `${l.img ? `<img src="${esc(l.img)}" alt="">` : ""}<span>${esc(l.text)}${l.sub ? `<small>${esc(l.sub)}</small>` : ""}</span>${l.tag ? `<em>${esc(l.tag)}</em>` : ""}`;
   return l.uuid ? `<button type="button" class="bxf-tt__line" data-tt="open" data-uuid="${esc(l.uuid)}" style="--r: ${l.color || "var(--bxf-line-strong)"}">${inner}</button>` : `<div class="bxf-tt__line is-stat">${inner}</div>`;
 }
 
@@ -204,6 +289,8 @@ export function cardHtml(c, id, pinned, L) {
   const next = c.next ? `<div class="bxf-tt__sec"><span class="bxf-tt__cap">${L(c.now.length ? "BUXA.TreeSheet.NextRank" : "BUXA.TreeSheet.Gives")} · ${esc(c.next.costText)}</span>${c.next.lines.map(line).join("") || `<div class="bxf-tt__line is-stat"><span>${L("BUXA.TreeSheet.Nothing")}</span></div>`}</div>` : "";
   const needs = c.needs.length ? `<div class="bxf-tt__sec">${c.needs.map((n) => `<div class="bxf-tt__need ${n.ok ? "is-ok" : "is-no"}">${n.ok ? "✓" : "✕"} ${esc(n.text)}</div>`).join("")}</div>` : "";
   const lore = c.lore ? `<p class="bxf-tt__lore">${esc(c.lore)}</p>` : "";
-  const buttons = `<div class="bxf-tt__btns">${c.canLearn ? `<button type="button" class="bxf-btn bxf-btn--primary" data-tt="learn" data-node="${esc(id)}">${L(c.now.length ? "BUXA.TreeSheet.LearnNext" : "BUXA.TreeSheet.Learn")}</button>` : c.why ? `<span class="bxf-tt__why">${esc(c.why)}</span>` : ""}${c.canRefund ? `<button type="button" class="bxf-btn" data-tt="refund" data-node="${esc(id)}">${L("BUXA.TreeSheet.Refund")}</button>` : ""}${pinned ? `<button type="button" class="bxf-btn bxf-btn--quiet" data-tt="close">${L("BUXA.Common.Close")}</button>` : ""}</div>`;
-  return `<header class="bxf-tt__head">${c.img ? `<img src="${esc(c.img)}" alt="">` : ""}<div><h3>${esc(c.name)}</h3><p class="bxf-tt__sub">${esc(c.sub)}</p></div></header>${ranks}${now}${next}${needs}${lore}${c.maxed ? `<p class="bxf-tt__max">${L("BUXA.TreeSheet.Maxed")}</p>` : ""}${buttons}`;
+  const pathLine = c.path ? `<p class="bxf-tt__path"><i class="fa-solid fa-route" inert></i> ${esc(c.path)}</p>` : "";
+  const planBtn = c.canPlan ? `<button type="button" class="bxf-btn bxf-btn--quiet" data-tt="plan" data-node="${esc(id)}">${L(c.planned ? "BUXA.TreeSheet.Unplan" : "BUXA.TreeSheet.Plan")}</button>` : "";
+  const buttons = `<div class="bxf-tt__btns">${c.canLearn ? `<button type="button" class="bxf-btn bxf-btn--primary" data-tt="learn" data-node="${esc(id)}">${L(c.now.length ? "BUXA.TreeSheet.LearnNext" : "BUXA.TreeSheet.Learn")}</button>` : c.why ? `<span class="bxf-tt__why">${esc(c.why)}</span>` : ""}${c.canRefund ? `<button type="button" class="bxf-btn" data-tt="refund" data-node="${esc(id)}">${L("BUXA.TreeSheet.Refund")}</button>` : ""}${planBtn}${pinned ? `<button type="button" class="bxf-btn bxf-btn--quiet" data-tt="close">${L("BUXA.Common.Close")}</button>` : ""}</div>`;
+  return `<header class="bxf-tt__head">${c.img ? `<img src="${esc(c.img)}" alt="">` : ""}<div><h3>${esc(c.name)}</h3><p class="bxf-tt__sub">${esc(c.sub)}</p></div></header>${ranks}${now}${next}${needs}${lore}${c.maxed ? `<p class="bxf-tt__max">${L("BUXA.TreeSheet.Maxed")}</p>` : ""}${pathLine}${buttons}`;
 }

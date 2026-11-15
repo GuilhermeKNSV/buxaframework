@@ -30,6 +30,9 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
   let grid = new Map();
   let lit = new Set();
   let picked = new Set();
+  let plan = new Set();
+  let preview = new Set();
+  let bursts = [];
   let view = { x: 0, y: 0, scale: 1 };
   let w = 0;
   let h = 0;
@@ -108,17 +111,19 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     if (editing) paintGrid();
     const { nodes, box } = visibleNodes();
     const s = view.scale;
+    paintArt(s);
     // Groups (framed look): glowing frames with their names on the top edge.
     if (!stars) for (const g of data.tree.groups) paintGroup(g, s);
     // Links: only those touching the screen.
     const ids = new Set(nodes.map((n) => n.id));
     ctx.lineCap = "round";
+    let flowing = false;
     for (const l of data.tree.links) {
       const a = data.tree.nodes[l.a];
       const b = data.tree.nodes[l.b];
       if (!a || !b || !shown(a.id) || !shown(b.id)) continue;
       if (!ids.has(a.id) && !ids.has(b.id) && !crosses(a, b, box)) continue;
-      paintLink(a, b, s, l.both);
+      if (l.or) paintOr(a, b, s); else if (paintLink(a, b, s, l.both, t)) flowing = true;
     }
     const detail = s * 44;
     let pulsing = false;
@@ -126,9 +131,10 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
       if (!shown(n.id)) continue;
       if (paintNode(n, s, detail, t)) pulsing = true;
     }
+    const bursting = paintBursts(t, s);
     if (decorate) decorate(ctx, { toScreen, toWorld, scale: view.scale, size: (n) => SIZE[n.size] * view.scale });
-    // The pulse only runs while the canvas is on screen (a hidden tab or a closed sheet stops it).
-    if (pulsing && !reduced() && !editing && canvas.isConnected && canvas.offsetParent !== null) { anim = win.requestAnimationFrame(paint); frame = anim; }
+    // Pulse, flow and bursts only run while the canvas is on screen (a hidden tab or a closed sheet stops them).
+    if ((pulsing || flowing || bursting) && !reduced() && !editing && canvas.isConnected && canvas.offsetParent !== null) { anim = win.requestAnimationFrame(paint); frame = anim; }
   }
 
   function paintGrid() {
@@ -186,14 +192,103 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     return !(Math.max(a.x, b.x) < x0 || Math.min(a.x, b.x) > x1 || Math.max(a.y, b.y) < y0 || Math.min(a.y, b.y) > y1);
   }
 
-  function paintLink(a, b, s, both = false) {
+  /** Background art (board 60): the tree's picture behind everything, each group's inside its frame; faded. */
+  function paintArt(s) {
+    const art = (src, x0, y0, ww, hh, alpha) => {
+      const im = img(src);
+      if (!im) return;
+      const [x, y] = toScreen(x0, y0);
+      const k = Math.max((ww * s) / im.naturalWidth, (hh * s) / im.naturalHeight);
+      const dw = im.naturalWidth * k;
+      const dh = im.naturalHeight * k;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, ww * s, hh * s);
+      ctx.clip();
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(im, x + (ww * s - dw) / 2, y + (hh * s - dh) / 2, dw, dh);
+      ctx.restore();
+    };
+    if (data.tree.bg) {
+      const ns = Object.values(data.tree.nodes);
+      if (ns.length) {
+        let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
+        for (const n of ns) { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x); y1 = Math.max(y1, n.y); }
+        art(data.tree.bg, x0 - 200, y0 - 200, x1 - x0 + 400, y1 - y0 + 400, 0.32);
+      }
+    }
+    for (const g of data.tree.groups) if (g.bg) art(g.bg, g.x, g.y, g.w, g.h, 0.28);
+  }
+
+  /** An exclusive choice: a red dotted line with a diamond in the middle. */
+  function paintOr(a, b, s) {
+    const [ax, ay] = toScreen(a.x, a.y);
+    const [bx, by] = toScreen(b.x, b.y);
+    ctx.save();
+    ctx.strokeStyle = "#e07a7a";
+    ctx.lineWidth = Math.max(1, 2 * s);
+    ctx.setLineDash([3 * Math.max(0.6, s), 4 * Math.max(0.6, s)]);
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(bx, by);
+    ctx.stroke();
+    if (s > 0.15) {
+      const k = Math.max(5, 8 * s);
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#e07a7a";
+      ctx.translate((ax + bx) / 2, (ay + by) / 2);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-k / 2, -k / 2, k, k);
+    }
+    ctx.restore();
+  }
+
+  /** The learn moment: a ring bursting out of the node and sparks, in its colour (about 0.9 s). */
+  function paintBursts(t, s) {
+    if (!bursts.length) return false;
+    const now = win.performance.now();
+    bursts = bursts.filter((b) => now - b.at < 900);
+    for (const b of bursts) {
+      const n = data.tree.nodes[b.id];
+      if (!n) continue;
+      const k = (now - b.at) / 900;
+      const [x, y] = toScreen(n.x, n.y);
+      const r = (SIZE[n.size] / 2) * s;
+      const c = colorOf(n);
+      ctx.save();
+      ctx.globalAlpha = 1 - k;
+      ctx.strokeStyle = c;
+      ctx.lineWidth = Math.max(1, 6 * (1 - k));
+      ctx.shadowColor = c;
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.arc(x, y, r + k * 60 * Math.max(0.5, s), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2 + b.seed;
+        const d = r + k * (40 + (i % 3) * 18) * Math.max(0.5, s);
+        ctx.fillRect(x + Math.cos(a) * d - 1.5, y + Math.sin(a) * d - 1.5, 3, 3);
+      }
+      ctx.restore();
+    }
+    return bursts.length > 0;
+  }
+
+  /** → true when the line flows (asks for another frame). */
+  function paintLink(a, b, s, both = false, t = 0) {
     const sa = stateOf(a.id);
     const sb = stateOf(b.id);
     const on = (st) => st === "learned" || st === "maxed";
     const [ax, ay] = toScreen(a.x, a.y);
     const [bx, by] = toScreen(b.x, b.y);
+    let flows = false;
     ctx.save();
-    if (on(sa) && on(sb)) {
+    if ((plan.has(b.id) && (plan.has(a.id) || on(sa))) || (plan.has(a.id) && (plan.has(b.id) || on(sb))) || (preview.has(b.id) && (preview.has(a.id) || on(sa))) || (preview.has(a.id) && (preview.has(b.id) || on(sb)))) {
+      ctx.strokeStyle = "#d9b25a";
+      ctx.lineWidth = Math.max(1.5, 3 * s);
+      ctx.setLineDash([7 * Math.max(0.5, s), 5 * Math.max(0.5, s)]);
+    } else if (on(sa) && on(sb)) {
       ctx.strokeStyle = colorOf(b);
       ctx.lineWidth = Math.max(1.5, 4 * s);
       if (data.look === "stars" && s > 0.25) { ctx.shadowColor = colorOf(b); ctx.shadowBlur = 8; }
@@ -209,6 +304,19 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     ctx.moveTo(ax, ay);
     ctx.lineTo(bx, by);
     ctx.stroke();
+    // Learned lines carry a slow light (tree setting "flow").
+    if (data.tree.flow !== false && !editing && on(sa) && on(sb) && s > 0.2 && !reduced()) {
+      const len = Math.hypot(bx - ax, by - ay);
+      const k = ((t / 2400) + ((a.x + b.y) % 97) / 97) % 1;
+      ctx.setLineDash([]);
+      ctx.shadowColor = "#ffffff";
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(ax + (bx - ax) * k, ay + (by - ay) * k, Math.max(1.5, 2.5 * s), 0, Math.PI * 2);
+      ctx.fill();
+      flows = len > 8;
+    }
     // In the editor, a one-way line shows where it leads.
     if (editing && !both && s > 0.2) {
       const ang = Math.atan2(by - ay, bx - ax);
@@ -224,6 +332,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
       ctx.fill();
     }
     ctx.restore();
+    return flows;
   }
 
   /** → true when the node pulses (asks for another frame). */
@@ -288,6 +397,13 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
       ctx.stroke();
       ctx.globalAlpha = 1;
       pulsing = true;
+    }
+    if (plan.has(n.id) || preview.has(n.id)) {
+      ctx.strokeStyle = "#d9b25a";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      if (round) { ctx.beginPath(); ctx.arc(x, y, half + 8, 0, Math.PI * 2); ctx.stroke(); } else ctx.strokeRect(x - half - 8, y - half - 8, size + 16, size + 16);
+      ctx.setLineDash([]);
     }
     if (picked.has(n.id)) {
       ctx.strokeStyle = "#ffffff";
@@ -379,7 +495,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
   canvas.addEventListener("pointerup", (e) => {
     const was = drag;
     drag = null;
-    if (was && !was.moved) { const [sx, sy] = local(e); onClick(hit(sx, sy), e.clientX, e.clientY); }
+    if (was && !was.moved) { const [sx, sy] = local(e); onClick(hit(sx, sy), e.clientX, e.clientY, e); }
   });
   canvas.addEventListener("pointerleave", () => { if (!drag) { hover = null; onHover(null); draw(); } });
   canvas.addEventListener("wheel", (e) => {
@@ -431,6 +547,9 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     setView(v) { view = { ...v }; draw(); onView(view); },
     highlight(ids) { lit = new Set(ids); draw(); },
     select(ids) { picked = new Set(ids); draw(); },
+    plan(ids) { plan = new Set(ids); draw(); },
+    preview(ids) { const next = new Set(ids); if (next.size === preview.size && [...next].every((x) => preview.has(x))) return; preview = next; draw(); },
+    celebrate(id) { if (reduced()) return; bursts.push({ id, at: win.performance.now(), seed: Math.random() * 6 }); draw(); },
     reindex() { if (data) index(); draw(); },
     hitAt(cx, cy) { const r = canvas.getBoundingClientRect(); return hit(cx - r.left, cy - r.top); },
     worldAt(cx, cy) { const r = canvas.getBoundingClientRect(); return toWorld(cx - r.left, cy - r.top); },
