@@ -1,0 +1,35 @@
+{{!-- A tree's Settings / Assign window (board 59). Context: ui/trees/tree-config. --}}
+<div class="bxf-tc">
+  {{#if gone}}<p class="bxf-tc__empty">{{localize "BUXA.Tree.Gone"}}</p>{{else}}
+  {{#if assign}}
+  <span class="bxf-tc__lbl">{{localize "BUXA.Tree.ProgressLabel"}}</span>
+  <span class="bxf-seg bxf-seg--sm bxf-tc__seg">{{#each progress}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-tc="{{key}}" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span>
+  <span class="bxf-tc__lbl">{{localize "BUXA.Tree.Characters"}}</span>
+  {{#if shared}}<div class="bxf-tc__row"><span>{{localize "BUXA.Tree.SharedGm"}}</span><span class="bxf-tc__step"><button type="button" data-tc="give" data-value="-1" aria-label="−1">−</button><b>{{sharedGm}}</b><button type="button" data-tc="give" data-value="1" aria-label="+1">+</button></span></div>{{/if}}
+  <div class="bxf-tc__people">
+    {{#each characters}}
+    <div class="bxf-tc__person{{#if on}} is-on{{/if}}">
+      <button type="button" class="bxf-tc__who" data-tc="who" data-value="{{id}}" aria-pressed="{{on}}"><img src="{{img}}" alt=""><span><b>{{name}}</b>{{#if info}}<small>{{info}}</small>{{/if}}</span><i class="fa-solid {{#if on}}fa-check{{else}}fa-plus{{/if}}" inert></i></button>
+      {{#if on}}{{#unless ../shared}}<span class="bxf-tc__step" title="{{localize "BUXA.Tree.GmPoints"}}"><button type="button" data-tc="give" data-actor="{{id}}" data-value="-1" aria-label="−1">−</button><b>{{gm}}</b><button type="button" data-tc="give" data-actor="{{id}}" data-value="1" aria-label="+1">+</button></span>{{/unless}}{{/if}}
+    </div>
+    {{else}}<p class="bxf-tc__empty">{{localize "BUXA.Tree.NoCharacters"}}</p>{{/each}}
+  </div>
+  {{else}}
+  <div class="bxf-tc__top">
+    <button type="button" class="bxf-tc__img" data-tc="img" aria-label="{{localize "BUXA.Tree.Picture"}}" style="--c: {{color}}">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-diagram-project" inert></i>{{/if}}</button>
+    <label class="bxf-field"><span>{{localize "BUXA.Tree.Name"}}</span><input type="text" data-tcf="name" value="{{name}}"></label>
+    <label class="bxf-field bxf-tc__color"><span>{{localize "BUXA.Tree.Color"}}</span><input type="color" data-tcf="color" value="{{color}}"></label>
+  </div>
+  <span class="bxf-tc__lbl">{{localize "BUXA.Tree.PointsFrom"}}</span>
+  <div class="bxf-tc__row"><button type="button" class="bxf-tc__sw{{#if levelsOn}} is-on{{/if}}" data-tc="levels" aria-pressed="{{levelsOn}}" aria-label="{{localize "BUXA.Tree.FromLevels"}}"></button><span>{{localize "BUXA.Tree.FromLevels"}}</span><input type="number" class="bxf-tc__num" data-tcf="points" min="1" max="{{max.points}}" value="{{points}}" aria-label="{{localize "BUXA.Tree.PointsN"}}"><span>{{localize "BUXA.Tree.Every"}}</span><input type="number" class="bxf-tc__num" data-tcf="every" min="1" max="{{max.every}}" value="{{every}}" aria-label="{{localize "BUXA.Tree.EveryN"}}"><span>{{localize "BUXA.Tree.LevelsWord"}}</span></div>
+  <div class="bxf-tc__row"><button type="button" class="bxf-tc__sw{{#if gmOn}} is-on{{/if}}" data-tc="gm" aria-pressed="{{gmOn}}" aria-label="{{localize "BUXA.Tree.FromGm"}}"></button><span>{{localize "BUXA.Tree.FromGm"}}</span></div>
+  <div class="bxf-tc__row is-wrap"><button type="button" class="bxf-tc__sw{{#if itemOn}} is-on{{/if}}" data-tc="item" aria-pressed="{{itemOn}}" aria-label="{{localize "BUXA.Tree.FromItem"}}"></button><span>{{localize "BUXA.Tree.FromItem"}}</span>
+    <div class="bxf-tc__items" data-tc-drop>{{#each items}}<span class="bxf-tc__chip">{{name}}<button type="button" data-tc="unitem" data-value="{{uuid}}" aria-label="{{localize "BUXA.Tree.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button></span>{{/each}}<em>{{localize "BUXA.Tree.DropItemHere"}}</em></div>
+  </div>
+  <span class="bxf-tc__lbl">{{localize "BUXA.Tree.RefundsLabel"}}</span>
+  <span class="bxf-seg bxf-seg--sm bxf-tc__seg">{{#each refunds}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-tc="{{key}}" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span>
+  <span class="bxf-tc__lbl">{{localize "BUXA.Tree.LookLabel"}}</span>
+  <span class="bxf-seg bxf-seg--sm bxf-tc__seg">{{#each look}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-tc="{{key}}" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span>
+  {{/if}}
+  {{/if}}
+</div>

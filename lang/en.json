@@ -2561,10 +2561,10 @@
         "canEquip": "Can be equipped"
       },
       "Disposition": {
-        "-2": "Secret",
-        "-1": "Hostile",
         "0": "Neutral",
-        "1": "Friendly"
+        "1": "Friendly",
+        "-2": "Secret",
+        "-1": "Hostile"
       },
       "Display": {
         "0": "Never",
@@ -3055,6 +3055,67 @@
         "end": "The end must be after the start (and inside the track).",
         "fadeIn": "Fades are 0 to 30 seconds.",
         "fadeOut": "Fades are 0 to 30 seconds."
+      }
+    },
+    "Tree": {
+      "Title": "Skill trees",
+      "New": "Tree",
+      "Name": "Name",
+      "Create": "Create",
+      "Empty": "No skill trees yet. Make one with + Tree.",
+      "FolderName": "Buxa · Skill trees",
+      "Nodes": "{n} nodes",
+      "EarnLevels": "{n} pt / {every} levels",
+      "EarnItem": "from an item",
+      "EarnGm": "GM gives points",
+      "Progress": {
+        "individual": "Individual — each has their own",
+        "shared": "Shared — learned together"
+      },
+      "Refunds": {
+        "players": "Players can refund",
+        "gm": "Only the GM"
+      },
+      "Look": {
+        "framed": "Framed groups",
+        "stars": "Constellation"
+      },
+      "Menu": {
+        "Edit": "Edit tree",
+        "Settings": "Settings",
+        "Assign": "Assign to characters…",
+        "Duplicate": "Duplicate",
+        "Delete": "Delete"
+      },
+      "DeleteAsk": "Delete the tree {name}? Characters lose it (what it gave stays until refunded by the GM).",
+      "AssignTitle": "Assign · {name}",
+      "SettingsTitle": "Settings · {name}",
+      "Gone": "This tree no longer exists.",
+      "ProgressLabel": "Progress",
+      "Characters": "Characters",
+      "SharedGm": "Points from the GM (whole group)",
+      "GmPoints": "Points from the GM",
+      "AssignInfo": "{left} pts left · {n} nodes",
+      "NoCharacters": "No characters yet.",
+      "NoOne": "Assign a character first.",
+      "Picture": "Picture",
+      "Color": "Colour",
+      "PointsFrom": "Points come from",
+      "FromLevels": "Levels:",
+      "PointsN": "Points",
+      "Every": "point(s) every",
+      "EveryN": "Levels",
+      "LevelsWord": "levels",
+      "FromGm": "The GM gives them",
+      "FromItem": "Using an item",
+      "DropItemHere": "drop the items here",
+      "DropItem": "Drop an item.",
+      "Remove": "Remove",
+      "RefundsLabel": "Refunds",
+      "LookLabel": "Look",
+      "ProgressShort": {
+        "individual": "Individual",
+        "shared": "Shared"
       }
     }
   }

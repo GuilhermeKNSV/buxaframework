@@ -1,0 +1,17 @@
+{{!-- Skill Trees sidebar tab (board 59). Context: ui/trees/trees-tab. --}}
+<div class="bxf-trees">
+  <header class="bxf-trees__head">
+    <span class="bxf-trees__title">{{localize "BUXA.Tree.Title"}}</span>
+    <button type="button" class="bxf-trees__new" data-action="bxfTreeNew"><i class="fa-solid fa-plus" inert></i> {{localize "BUXA.Tree.New"}}</button>
+  </header>
+  {{#if empty}}<p class="bxf-trees__empty">{{localize "BUXA.Tree.Empty"}}</p>{{/if}}
+  <div class="bxf-trees__list">
+    {{#each rows}}
+    <div class="bxf-trees__row" data-tree="{{id}}" data-action="bxfTreeOpen" role="button" tabindex="0" style="--c: {{color}}">
+      <span class="bxf-trees__ic">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-diagram-project" inert></i>{{/if}}</span>
+      <span class="bxf-trees__text"><b>{{name}}</b><small>{{sub}}</small></span>
+      <span class="bxf-trees__people">{{#each people}}<img src="{{img}}" alt="{{name}}" title="{{name}}">{{/each}}</span>
+    </div>
+    {{/each}}
+  </div>
+</div>
