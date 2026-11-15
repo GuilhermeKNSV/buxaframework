@@ -2,3 +2,5 @@ node_modules/
 dist/
 *.zip
 .render-check.json
+# Foundry builds these LevelDB folders from packs/*.db on first load
+packs/*/

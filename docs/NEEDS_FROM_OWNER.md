@@ -432,3 +432,8 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - The combat carousel no longer shows players hidden or GM-only effects (they are left out, not shown as "unknown").
 - Decisions: extra skills stay equipped when the item giving the extra slots is removed (drop them?); damage over time does not use temp HP first (should it?); Foundry's classic playlist pause with YouTube tracks / trimmed parts (route through Buxa?).
 
+
+## Starter compendiums (2026-11-15)
+- Return to Setup and launch the world again (module.json changed: Foundry reads new packs only on launch). Compendium tab → folder "Buxa Framework": Materials (38), Food & Drink (17), Potions & Remedies (12), Bags & Storage (11), Adventuring Gear (28), Weapons (26), Armor & Accessories (28). GM only by default (players: none).
+- Check: the packs open with items listed; dragging a few onto a character works (backpack opens as a bag, food heals on use and leaves the stack one shorter, a sword rolls its dice, a ring adds its bonus when worn); they show in the tree editor's Library.
+- To change the list: edit tools/starter-items.mjs, run `node tools/build-packs.mjs --fresh` with Foundry closed, then relaunch.
