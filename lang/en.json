@@ -3178,6 +3178,110 @@
         "reward-failed": "A reward could not be given; nothing changed.",
         "not-allowed": "Only the owner can do that."
       }
+    },
+    "TreeEd": {
+      "Title": "Edit tree · {name}",
+      "AddNode": "Node",
+      "AddBig": "Big node",
+      "AddGroup": "Group",
+      "Ring": "Ring",
+      "Chain": "Chain",
+      "Undo": "Undo (Ctrl+Z)",
+      "Redo": "Redo (Ctrl+Y)",
+      "Snap": "Snap to the grid",
+      "Canvas": "Tree canvas",
+      "Hint": "Drag the gold dot onto another node to link · Shift+drag to select many · right-click a line to remove it",
+      "Save": "Save",
+      "Discard": "Discard changes",
+      "Unsaved": "Unsaved changes",
+      "Saved": "All saved",
+      "SavedNote": "{name} saved.",
+      "SaveFailed": "The tree could not be saved; nothing changed.",
+      "CloseTitle": "Close without saving?",
+      "CloseAsk": "The tree has changes that are not saved. Close and lose them?",
+      "Counts": "{nodes} nodes · {links} lines · {groups} groups",
+      "Selected": "{n} nodes selected",
+      "TreeCap": "This tree",
+      "GroupCap": "Group",
+      "GroupHint": "Drag the group's name to move it; drag its corner to resize it.",
+      "NewGroup": "Group",
+      "DeleteGroup": "Delete group",
+      "Help": {
+        "add": "Double-click empty space, or + Node, to add a node.",
+        "move": "Drag nodes to move them (Shift-click to pick several).",
+        "link": "Drag a selected node's gold dot onto another: one way; again: both ways; again: no line.",
+        "box": "Shift+drag on empty space to select many.",
+        "unlink": "Right-click a line to remove it.",
+        "keys": "Delete removes · Ctrl+C / Ctrl+V copy · Ctrl+D duplicate · arrows nudge · Ctrl+Z undo."
+      },
+      "Problem": {
+        "no-start": "No starting node yet: mark at least one (Node → Starting node).",
+        "too-many": "Too many nodes for one tree."
+      },
+      "Duplicate": "Duplicate",
+      "Delete": "Delete",
+      "ColorAll": "Border colour for all",
+      "Tab": {
+        "node": "Node",
+        "ranks": "Ranks",
+        "needs": "Needs",
+        "lore": "Lore"
+      },
+      "Size": {
+        "sm": "Small",
+        "lg": "Big"
+      },
+      "Shape": {
+        "square": "Square",
+        "round": "Round"
+      },
+      "Hidden": {
+        "no": "Always shown",
+        "shape": "Hidden: a shape",
+        "none": "Hidden: nothing"
+      },
+      "HiddenCap": "Until its needs are met",
+      "Look": "Look",
+      "Rarity": "Rarity",
+      "Border": "Border",
+      "TreeColor": "Tree colour",
+      "Start": "Starting node (can be learned first)",
+      "RankCount": "Ranks",
+      "RankCost": "Cost of rank",
+      "Cost": "Cost (points)",
+      "Rewards": "Rewards of this rank",
+      "NoRewards": "No rewards yet: add one below.",
+      "CopyAll": "Same rewards on every rank",
+      "Copied": "Copied to every rank.",
+      "StatTarget": "What it changes",
+      "Value": "Value",
+      "Flat": "Flat",
+      "Drop": {
+        "item": "Drop an item here",
+        "skill": "Drop a skill here",
+        "effect": "Drop an effect here",
+        "from": "Drop what it changes",
+        "to": "Drop what it becomes"
+      },
+      "Gone": "Not found",
+      "DropItem": "Drop an item, skill or effect from the sidebar or a sheet.",
+      "Need": {
+        "level": "Level",
+        "item": "Has an item",
+        "tree": "Has learned a tree"
+      },
+      "NeedsSay": "The lines already ask for the node before. Add more needs here.",
+      "LoreSay": "Lore shown on the node card (a vanity node can have only lore).",
+      "Target": {
+        "mod": "{name} modifier",
+        "hp": "Hit points (max)",
+        "res": "{name} (max)",
+        "dr": "Damage reduction"
+      },
+      "RingAsk": "A ring of nodes",
+      "ChainAsk": "A chain of nodes",
+      "HowMany": "How many nodes",
+      "Make": "Make"
     }
   }
 }

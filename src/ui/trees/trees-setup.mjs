@@ -3,6 +3,7 @@ import { createTrees } from "../../services/trees.mjs";
 import { createTreesTabClass, registerTreesTab } from "./trees-tab.mjs";
 import { createTreeConfigClass } from "./tree-config.mjs";
 import { createSheetTrees } from "./sheet-trees.mjs";
+import { createTreeEditorClass } from "./tree-editor.mjs";
 import { AuthorityRejection } from "../../services/authority.mjs";
 
 /**
@@ -14,7 +15,7 @@ import { AuthorityRejection } from "../../services/authority.mjs";
  */
 export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, levelOf, statLabel = null }) {
   // What a stat reward changes, in words: dnd5e's ability names, else the key.
-  statLabel ??= (t) => (t?.kind === "attribute" ? env.game.i18n.localize(env.CONFIG.DND5E?.abilities?.[t.key]?.label ?? t.key) : t?.key ?? "");
+  statLabel ??= (t) => targets().find((x) => x.value === `${t?.kind}:${t?.key}:${t?.field}`)?.label ?? t?.key ?? "";
   const L = (k) => env.game.i18n.localize(k);
   const isFolder = (f) => f?.getFlag?.(MODULE_ID, "treesFolder") === true;
   async function folder() {
@@ -35,11 +36,23 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
   });
 
   const TreeConfig = createTreeConfigClass(env.foundry.applications, BuxaAppMixin, { env, trees });
+  // What a stat reward can change: abilities (score, modifier), Buxa resources (max), HP max, damage reduction.
+  const targets = () => {
+    const out = [];
+    for (const [key, a] of Object.entries(env.CONFIG.DND5E?.abilities ?? {})) {
+      const name = env.game.i18n.localize(a.label ?? key);
+      out.push({ value: `attribute:${key}:value`, label: name }, { value: `attribute:${key}:mod`, label: env.game.i18n.format("BUXA.TreeEd.Target.mod", { name }) });
+    }
+    out.push({ value: "resource:hp:max", label: L("BUXA.TreeEd.Target.hp") });
+    for (const r of env.game.settings.get(MODULE_ID, "progression")?.resources ?? []) if (r?.id && r.id !== "hp") out.push({ value: `resource:${r.id}:max`, label: env.game.i18n.format("BUXA.TreeEd.Target.res", { name: r.label ?? r.id }) });
+    out.push({ value: "other:damageReduction:value", label: L("BUXA.TreeEd.Target.dr") });
+    return out;
+  };
+  const TreeEditor = createTreeEditorClass(env.foundry.applications, BuxaAppMixin, { env, trees, targets });
   const open = {
     settings: (id) => TreeConfig.open(id, "settings"),
     assign: (id) => TreeConfig.open(id, "assign"),
-    // The editor arrives in phase 3; until then Edit opens the settings.
-    editor: (id) => TreeConfig.open(id, "settings")
+    editor: (id) => TreeEditor.open(id)
   };
   registerTreesTab(env, createTreesTabClass({ env, trees, open }));
 

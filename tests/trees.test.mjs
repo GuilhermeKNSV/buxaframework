@@ -148,3 +148,50 @@ describe("tree node card", () => {
     expect(c.needs[0].text).toContain("Heart");
   });
 });
+
+import * as E from "../src/core/trees/edit.mjs";
+describe("tree editor operations (phase 3)", () => {
+  let k = 0;
+  const id = () => `x${++k}`;
+  const base = () => readTree({ ...defaultTree("T"), nodes: { a: n({ x: 0, y: 0, start: true }), b: n({ x: 100, y: 0 }), c: n({ x: 200, y: 50 }) }, links: [{ a: "a", b: "b" }] });
+  it("connect cycles one way → both ways → removed", () => {
+    let t = E.connect(base(), "b", "c");
+    expect(t.links.at(-1)).toEqual({ a: "b", b: "c", both: false });
+    t = E.connect(t, "c", "b");
+    expect(t.links.at(-1).both).toBe(true);
+    t = E.connect(t, "b", "c");
+    expect(t.links).toHaveLength(1);
+  });
+  it("move snaps; delete takes the lines; duplicate keeps inner lines with new ids", () => {
+    let t = E.moveNodes(base(), ["a", "b"], 10, 13, E.GRID);
+    expect([t.nodes.a.x, t.nodes.a.y, t.nodes.b.x]).toEqual([0, 22, 110]);
+    const d = E.duplicate(t, ["a", "b"], id);
+    expect(d.ids).toHaveLength(2);
+    expect(d.tree.links.at(-1)).toMatchObject({ a: d.ids[0], b: d.ids[1] });
+    expect(d.tree.nodes[d.ids[0]].start).toBe(false);
+    t = E.deleteNodes(d.tree, ["b"]);
+    expect(t.nodes.b).toBeUndefined();
+    expect(t.links.some((l) => l.a === "b" || l.b === "b")).toBe(false);
+  });
+  it("ring and chain shapes, box select, line under the pointer", () => {
+    const r = E.ring(base(), 6, 0, 0, 100, id);
+    expect(r.ids).toHaveLength(6);
+    expect(r.tree.links.filter((l) => r.ids.includes(l.a))).toHaveLength(6);
+    const c = E.chain(base(), 4, 0, 300, 80, id);
+    expect(c.tree.links.filter((l) => c.ids.includes(l.b))).toHaveLength(3);
+    expect(E.nodesIn(base(), -10, -10, 150, 10).sort()).toEqual(["a", "b"]);
+    expect(E.linkAt(base(), 50, 3, 10)).toBe(0);
+    expect(E.linkAt(base(), 50, 40, 10)).toBe(-1);
+  });
+  it("ranks, rewards and needs", () => {
+    let t = E.setRanks(base(), "a", 5);
+    expect(t.nodes.a.ranks).toHaveLength(5);
+    t = E.addReward(t, "a", 0, { kind: "stat", target: { kind: "attribute", key: "con", field: "value" }, mode: "percent", value: 1 });
+    t = E.copyRewardsToAll(t, "a", 0);
+    expect(t.nodes.a.ranks.every((r) => r.rewards.length === 1)).toBe(true);
+    t = E.addNeed(t, "a", { kind: "level", min: 5 });
+    t = E.patchNeed(t, "a", 0, { min: 9 });
+    expect(t.nodes.a.needs).toEqual([{ kind: "level", min: 9 }]);
+    expect(readTree(t).nodes.a.ranks[4].rewards[0].value).toBe(1);
+  });
+});

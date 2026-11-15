@@ -1,0 +1,150 @@
+import { TREE_LIMITS } from "./tree.mjs";
+
+/**
+ * Tree editor operations (board 59, phase 3). Pure: each takes a tree draft and returns a new one (the editor keeps
+ * the old ones for undo). newId() makes ids. Positions snap to `grid` when given.
+ */
+export const GRID = 22;
+export const snap = (v, grid) => (grid ? Math.round(v / grid) * grid : Math.round(v));
+
+export function newNode(id, x, y, o = {}) {
+  return { id, x, y, size: o.size ?? "sm", shape: o.shape ?? "square", img: o.img ?? "", label: o.label ?? "", color: o.color ?? "", rarity: o.rarity ?? "common", start: o.start === true, lore: "", ranks: [{ cost: 1, rewards: [] }], needs: [], hidden: "no" };
+}
+
+export function addNode(tree, node) {
+  if (Object.keys(tree.nodes).length >= TREE_LIMITS.nodes) return tree;
+  return { ...tree, nodes: { ...tree.nodes, [node.id]: node } };
+}
+
+/** Move nodes by dx/dy (from their positions in `from`, the tree when the drag began). */
+export function moveNodes(tree, ids, dx, dy, grid = 0, from = tree) {
+  const nodes = { ...tree.nodes };
+  for (const id of ids) { const n = from.nodes[id]; if (n) nodes[id] = { ...nodes[id], x: snap(n.x + dx, grid), y: snap(n.y + dy, grid) }; }
+  return { ...tree, nodes };
+}
+
+export function patchNode(tree, id, patch) {
+  if (!tree.nodes[id]) return tree;
+  return { ...tree, nodes: { ...tree.nodes, [id]: { ...tree.nodes[id], ...patch } } };
+}
+
+/** Link a → b (one way); linking the same pair again flips it to "both ways", a third time removes it. */
+export function connect(tree, a, b) {
+  if (a === b || !tree.nodes[a] || !tree.nodes[b]) return tree;
+  const i = tree.links.findIndex((l) => (l.a === a && l.b === b) || (l.a === b && l.b === a));
+  if (i < 0) return tree.links.length >= TREE_LIMITS.links ? tree : { ...tree, links: [...tree.links, { a, b, both: false }] };
+  const l = tree.links[i];
+  if (!l.both) return { ...tree, links: tree.links.map((x, j) => (j === i ? { ...x, both: true } : x)) };
+  return { ...tree, links: tree.links.filter((_, j) => j !== i) };
+}
+
+export const disconnect = (tree, index) => ({ ...tree, links: tree.links.filter((_, j) => j !== index) });
+
+/** Remove nodes and every line touching them. */
+export function deleteNodes(tree, ids) {
+  const gone = new Set(ids);
+  const nodes = {};
+  for (const [k, n] of Object.entries(tree.nodes)) if (!gone.has(k)) nodes[k] = n;
+  return { ...tree, nodes, links: tree.links.filter((l) => !gone.has(l.a) && !gone.has(l.b)) };
+}
+
+/** Copy nodes (and the lines between them) with new ids, shifted. → { tree, ids } */
+export function duplicate(tree, ids, newId, dx = 44, dy = 44) {
+  const map = new Map(ids.filter((id) => tree.nodes[id]).map((id) => [id, newId()]));
+  let next = tree;
+  for (const [old, id] of map) next = addNode(next, { ...structuredClone(tree.nodes[old]), id, x: tree.nodes[old].x + dx, y: tree.nodes[old].y + dy, start: false });
+  const links = tree.links.filter((l) => map.has(l.a) && map.has(l.b)).map((l) => ({ a: map.get(l.a), b: map.get(l.b), both: l.both }));
+  return { tree: { ...next, links: [...next.links, ...links] }, ids: [...map.values()] };
+}
+
+/** A ring of n connected nodes around (cx, cy) (both ways, like big passive trees). → { tree, ids } */
+export function ring(tree, n, cx, cy, radius, newId, o = {}) {
+  const count = Math.max(3, Math.min(64, n));
+  const ids = [];
+  let next = tree;
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2 - Math.PI / 2;
+    const id = newId();
+    ids.push(id);
+    next = addNode(next, newNode(id, Math.round(cx + Math.cos(a) * radius), Math.round(cy + Math.sin(a) * radius), o));
+  }
+  const links = ids.map((id, i) => ({ a: id, b: ids[(i + 1) % count], both: true }));
+  return { tree: { ...next, links: [...next.links, ...links] }, ids };
+}
+
+/** A chain of n nodes from (x, y) going right (or down), each leading to the next. → { tree, ids } */
+export function chain(tree, n, x, y, step, newId, { down = false, ...o } = {}) {
+  const count = Math.max(2, Math.min(64, n));
+  const ids = [];
+  let next = tree;
+  for (let i = 0; i < count; i++) {
+    const id = newId();
+    ids.push(id);
+    next = addNode(next, newNode(id, down ? x : x + i * step, down ? y + i * step : y, o));
+  }
+  const links = ids.slice(1).map((id, i) => ({ a: ids[i], b: id, both: false }));
+  return { tree: { ...next, links: [...next.links, ...links] }, ids };
+}
+
+export function addGroup(tree, group) {
+  if (tree.groups.length >= TREE_LIMITS.groups) return tree;
+  return { ...tree, groups: [...tree.groups, group] };
+}
+export const patchGroup = (tree, id, patch) => ({ ...tree, groups: tree.groups.map((g) => (g.id === id ? { ...g, ...patch } : g)) });
+export const deleteGroup = (tree, id) => ({ ...tree, groups: tree.groups.filter((g) => g.id !== id) });
+
+/** Nodes inside a world rectangle (box select). */
+export function nodesIn(tree, x0, y0, x1, y1) {
+  const [ax, bx] = x0 < x1 ? [x0, x1] : [x1, x0];
+  const [ay, by] = y0 < y1 ? [y0, y1] : [y1, y0];
+  return Object.values(tree.nodes).filter((n) => n.x >= ax && n.x <= bx && n.y >= ay && n.y <= by).map((n) => n.id);
+}
+
+/** The line closest to a world point (within `tol`), for right-click remove. → index | -1 */
+export function linkAt(tree, x, y, tol) {
+  let best = -1;
+  let bd = tol;
+  tree.links.forEach((l, i) => {
+    const a = tree.nodes[l.a];
+    const b = tree.nodes[l.b];
+    if (!a || !b) return;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len2 = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / len2));
+    const d = Math.hypot(a.x + t * dx - x, a.y + t * dy - y);
+    if (d < bd) { bd = d; best = i; }
+  });
+  return best;
+}
+
+// --- ranks, rewards, needs (inspector) ----------------------------------------------------------------------------
+export function setRanks(tree, id, count) {
+  const n = tree.nodes[id];
+  if (!n) return tree;
+  const k = Math.max(1, Math.min(TREE_LIMITS.ranks, count));
+  const ranks = n.ranks.slice(0, k);
+  while (ranks.length < k) ranks.push({ cost: ranks.at(-1)?.cost ?? 1, rewards: [] });
+  return patchNode(tree, id, { ranks });
+}
+export function patchRank(tree, id, r, patch) {
+  const n = tree.nodes[id];
+  if (!n?.ranks[r]) return tree;
+  return patchNode(tree, id, { ranks: n.ranks.map((x, i) => (i === r ? { ...x, ...patch } : x)) });
+}
+export function addReward(tree, id, r, reward) {
+  const n = tree.nodes[id];
+  if (!n?.ranks[r] || n.ranks[r].rewards.length >= TREE_LIMITS.rewards) return tree;
+  return patchRank(tree, id, r, { rewards: [...n.ranks[r].rewards, reward] });
+}
+export const patchReward = (tree, id, r, i, patch) => { const n = tree.nodes[id]; return n?.ranks[r]?.rewards[i] ? patchRank(tree, id, r, { rewards: n.ranks[r].rewards.map((x, j) => (j === i ? { ...x, ...patch } : x)) }) : tree; };
+export const removeReward = (tree, id, r, i) => { const n = tree.nodes[id]; return n?.ranks[r] ? patchRank(tree, id, r, { rewards: n.ranks[r].rewards.filter((_, j) => j !== i) }) : tree; };
+/** The same rewards on every rank (e.g. "+1% HP" for each of 5 ranks). */
+export const copyRewardsToAll = (tree, id, r) => { const n = tree.nodes[id]; return n?.ranks[r] ? patchNode(tree, id, { ranks: n.ranks.map((x) => ({ ...x, rewards: structuredClone(n.ranks[r].rewards) })) }) : tree; };
+export function addNeed(tree, id, need) {
+  const n = tree.nodes[id];
+  if (!n || n.needs.length >= TREE_LIMITS.needs) return tree;
+  return patchNode(tree, id, { needs: [...n.needs, need] });
+}
+export const patchNeed = (tree, id, i, patch) => { const n = tree.nodes[id]; return n?.needs[i] ? patchNode(tree, id, { needs: n.needs.map((x, j) => (j === i ? { ...x, ...patch } : x)) }) : tree; };
+export const removeNeed = (tree, id, i) => { const n = tree.nodes[id]; return n ? patchNode(tree, id, { needs: n.needs.filter((_, j) => j !== i) }) : tree; };

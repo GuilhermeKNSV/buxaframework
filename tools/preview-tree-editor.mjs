@@ -1,0 +1,67 @@
+// Preview + layout check of the tree editor (board 59, phase 3): canvas in edit mode (grid, a selected node with its
+// gold link dot) and the side panel on the Ranks tab, plus the Node and Needs tabs and the empty-selection panel.
+// Usage: node tools/preview-tree-editor.mjs → design/previews/tree-editor-*.png
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import Handlebars from "handlebars";
+import { chromium } from "playwright";
+import { defaultTree, readTree } from "../src/core/trees/tree.mjs";
+import { inspectorView } from "../src/ui/trees/editor-inspector.mjs";
+import { foundryHead, foundryWindow, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
+const L = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
+const F = (k, d) => L(k).replace(/\{(\w+)\}/g, (_, x) => d[x]);
+Handlebars.registerHelper("localize", L);
+Handlebars.registerHelper("eq", (a, b) => a === b);
+const shell = Handlebars.compile(readFileSync(`${root}templates/trees/editor.hbs`, "utf8"));
+const ins = Handlebars.compile(readFileSync(`${root}templates/trees/inspector.hbs`, "utf8"));
+const canvasCode = readFileSync(`${root}src/ui/trees/tree-canvas.mjs`, "utf8").replace(/^export /gm, "");
+const icon = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/${p}`).href;
+const tree = readTree({ ...defaultTree("Mage"), color: "#c96bd8",
+  groups: [{ id: "g1", x: -40, y: -60, w: 500, h: 420, color: "#c96bd8", name: "Magic" }],
+  nodes: {
+    s: { x: 0, y: 0, start: true, img: icon("svg/sun.svg"), label: "Spark" },
+    iw: { x: 176, y: 0, size: "lg", img: icon("svg/shield.svg"), label: "Iron Will", rarity: "rare", color: "#c96bd8", lore: "The mind is the last wall to fall.",
+      ranks: [1, 2, 3, 4].map(() => ({ cost: 1, rewards: [{ kind: "stat", target: { kind: "resource", key: "hp", field: "max" }, mode: "percent", value: 1 }] })).concat([{ cost: 2, rewards: [{ kind: "stat", target: { kind: "resource", key: "hp", field: "max" }, mode: "percent", value: 1 }, { kind: "skill", uuid: "Item.fireball" }] }]),
+      needs: [{ kind: "level", min: 5 }, { kind: "item", uuid: "Item.heart" }] },
+    a: { x: 352, y: 0, img: icon("svg/eye.svg") }, b: { x: 176, y: 176, img: icon("svg/fire.svg") }, c: { x: 352, y: 176, img: icon("svg/frozen.svg"), shape: "round" }, d: { x: 0, y: 264, img: icon("svg/skull.svg"), hidden: "shape" }
+  },
+  links: [{ a: "s", b: "iw" }, { a: "iw", b: "a" }, { a: "iw", b: "b", both: true }, { a: "b", b: "c" }, { a: "b", b: "d" }]
+});
+const targets = [{ value: "attribute:con:value", label: "Constitution" }, { value: "resource:hp:max", label: "Hit points (max)" }, { value: "other:damageReduction:value", label: "Damage reduction" }];
+const info = (u) => ({ "Item.fireball": { name: "Fireball", img: icon("svg/fire.svg") }, "Item.heart": { name: "Demon Heart", img: icon("svg/heal.svg") } })[u] ?? null;
+const ctx = { localize: L, format: F, info, trees: [{ id: "d", name: "Ancient Demon Magic" }], targets };
+const states = Object.fromEntries(Object.values(tree.nodes).map((n) => [n.id, { state: "learned", rank: n.ranks.length, max: n.ranks.length }]));
+mkdirSync(`${root}design/previews`, { recursive: true });
+const browser = await chromium.launch();
+let failures = 0;
+for (const [name, sel, tab, rank] of [["ranks", ["iw"], "ranks", 4], ["node", ["iw"], "node", 0], ["needs", ["iw"], "needs", 0], ["empty", [], "node", 0]]) {
+  const panel = ins(inspectorView(tree, { nodes: sel, group: null }, tab, rank, ctx));
+  const body = shell({}).replace('<aside class="bxf-te__ins" data-te-ins></aside>', `<aside class="bxf-te__ins" data-te-ins>${panel}</aside>`);
+  const file = `${root}design/previews/tree-editor-${name}.html`;
+  writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;display:block}#w .window-content{height:740px;padding:0}</style></head><body class="${BODY_CLASSES}"><div id="w">${foundryWindow({ classes: "bxf bxf-tree-editor", title: "Edit tree · Mage", body, width: 1240, height: 780 })}</div>
+<script>${canvasCode}
+const data = ${JSON.stringify({ tree, states })};
+const sel = ${JSON.stringify(sel)};
+const c = createTreeCanvas(document.querySelector("[data-te-stage]"), { editing: true, decorate: (ctx, g) => {
+  for (const id of sel) { const n = data.tree.nodes[id]; const [x, y] = g.toScreen(n.x, n.y); const half = (n.size === "lg" ? 64 : 44) * g.scale / 2; ctx.fillStyle = "#d9b25a"; ctx.strokeStyle = "#0a0c16"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x + half + 6, y - half - 6, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+} });
+c.set({ tree: data.tree, states: data.states, look: "framed" });
+c.select(sel);
+c.fit();
+</script></body></html>`);
+  const p = await browser.newPage({ viewport: { width: 1280, height: 820 } });
+  await p.goto(pathToFileURL(file).href);
+  await p.waitForTimeout(700);
+  await p.screenshot({ path: `${root}design/previews/tree-editor-${name}.png` });
+  const problems = await lintLayout(p, "#w .window-content");
+  failures += problems.length;
+  console.log(`tree-editor-${name}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);
+  for (const x of problems) console.log(`   - ${x}`);
+  await p.close();
+}
+await browser.close();
+console.log(failures ? `Layout check: ${failures} problem(s). Browser preview with Foundry CSS, not Foundry itself.` : "Layout check passed. Browser preview with Foundry CSS, not Foundry itself.");
+process.exit(failures ? 1 : 0);

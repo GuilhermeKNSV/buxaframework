@@ -6,15 +6,19 @@
  * - States: learned (full colour, glow), can (dashed ring that pulses), locked (grey), hidden shape (dashed "?").
  * World units: a small node is 44 wide, a big one 64 (the editor places nodes in the same units).
  *
- * createTreeCanvas(host, { onHover(id, x, y), onClick(id), onView(view) }) →
- *   { set({ tree, states, look }), fit(), focus(id), view, setView(v), highlight(ids), destroy() }
+ * Editing (phase 3): `editing` shows a grid; onPointerDown(e, id, [wx, wy]) → true takes the press (the canvas does not
+ * pan); onContext / onDouble for right-click and double-click; decorate(ctx, api) draws over the tree (selection,
+ * the line being dragged, the selection box).
+ * createTreeCanvas(host, { onHover(id, x, y), onClick(id), onView(view), editing, onPointerDown, onContext, onDouble, decorate }) →
+ *   { set({ tree, states, look }), fit(), focus(id), view, setView(v), highlight(ids), select(ids), reindex(), hitAt(cx, cy),
+ *     worldAt(cx, cy), screenOf(x, y), destroy() }
  */
 const SIZE = { sm: 44, lg: 64 };
 const CELL = 256;
 const MIN = 0.06;
 const MAX = 3;
 
-export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView = () => {}, reduced = () => false } = {}) {
+export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView = () => {}, reduced = () => false, editing = false, onPointerDown = null, onContext = null, onDouble = null, decorate = null } = {}) {
   const doc = host.ownerDocument;
   const win = doc.defaultView;
   const canvas = doc.createElement("canvas");
@@ -25,6 +29,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
   let data = null;
   let grid = new Map();
   let lit = new Set();
+  let picked = new Set();
   let view = { x: 0, y: 0, scale: 1 };
   let w = 0;
   let h = 0;
@@ -98,6 +103,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
     if (stars) paintStars();
+    if (editing) paintGrid();
     const { nodes, box } = visibleNodes();
     const s = view.scale;
     // Groups (framed look): glowing frames with their names on the top edge.
@@ -110,7 +116,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
       const b = data.tree.nodes[l.b];
       if (!a || !b || !shown(a.id) || !shown(b.id)) continue;
       if (!ids.has(a.id) && !ids.has(b.id) && !crosses(a, b, box)) continue;
-      paintLink(a, b, s);
+      paintLink(a, b, s, l.both);
     }
     const detail = s * 44;
     let pulsing = false;
@@ -118,7 +124,22 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
       if (!shown(n.id)) continue;
       if (paintNode(n, s, detail, t)) pulsing = true;
     }
-    if (pulsing && !reduced()) { anim = win.requestAnimationFrame(paint); frame = anim; }
+    if (decorate) decorate(ctx, { toScreen, toWorld, scale: view.scale, size: (n) => SIZE[n.size] * view.scale });
+    if (pulsing && !reduced() && !editing) { anim = win.requestAnimationFrame(paint); frame = anim; }
+  }
+
+  function paintGrid() {
+    const step = 22 * view.scale;
+    if (step < 7) return;
+    const [wx, wy] = toWorld(0, 0);
+    const ox = -((((wx % 22) + 22) % 22) * view.scale);
+    const oy = -((((wy % 22) + 22) % 22) * view.scale);
+    ctx.strokeStyle = "rgba(70,82,111,.22)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = ox; x < w; x += step) { ctx.moveTo(Math.round(x) + 0.5, 0); ctx.lineTo(Math.round(x) + 0.5, h); }
+    for (let y = oy; y < h; y += step) { ctx.moveTo(0, Math.round(y) + 0.5); ctx.lineTo(w, Math.round(y) + 0.5); }
+    ctx.stroke();
   }
 
   function paintStars() {
@@ -162,7 +183,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     return !(Math.max(a.x, b.x) < x0 || Math.min(a.x, b.x) > x1 || Math.max(a.y, b.y) < y0 || Math.min(a.y, b.y) > y1);
   }
 
-  function paintLink(a, b, s) {
+  function paintLink(a, b, s, both = false) {
     const sa = stateOf(a.id);
     const sb = stateOf(b.id);
     const on = (st) => st === "learned" || st === "maxed";
@@ -185,6 +206,20 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     ctx.moveTo(ax, ay);
     ctx.lineTo(bx, by);
     ctx.stroke();
+    // In the editor, a one-way line shows where it leads.
+    if (editing && !both && s > 0.2) {
+      const ang = Math.atan2(by - ay, bx - ax);
+      const mx = (ax + bx) / 2;
+      const my = (ay + by) / 2;
+      const k = Math.max(6, 9 * s);
+      ctx.setLineDash([]);
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.beginPath();
+      ctx.moveTo(mx + Math.cos(ang) * k, my + Math.sin(ang) * k);
+      ctx.lineTo(mx + Math.cos(ang + 2.5) * k, my + Math.sin(ang + 2.5) * k);
+      ctx.lineTo(mx + Math.cos(ang - 2.5) * k, my + Math.sin(ang - 2.5) * k);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -251,6 +286,13 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
       ctx.globalAlpha = 1;
       pulsing = true;
     }
+    if (picked.has(n.id)) {
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeRect(x - half - 7, y - half - 7, size + 14, size + 14);
+      ctx.setLineDash([]);
+    }
     if (hover === n.id || lit.has(n.id)) {
       ctx.strokeStyle = hover === n.id ? "#ffffff" : "#d9b25a";
       ctx.lineWidth = 2;
@@ -307,7 +349,17 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
   // --- input -------------------------------------------------------------------------------------------------------
   let drag = null;
   const local = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false }; });
+  canvas.addEventListener("pointerdown", (e) => {
+    if (onPointerDown && e.button === 0) {
+      const [sx, sy] = local(e);
+      if (onPointerDown(e, hit(sx, sy), toWorld(sx, sy)) === true) return;
+    }
+    if (e.button === 2) return;
+    canvas.setPointerCapture(e.pointerId);
+    drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false };
+  });
+  canvas.addEventListener("contextmenu", (e) => { if (!onContext) return; e.preventDefault(); const [sx, sy] = local(e); onContext(e, hit(sx, sy), toWorld(sx, sy)); });
+  canvas.addEventListener("dblclick", (e) => { if (!onDouble) return; const [sx, sy] = local(e); onDouble(e, hit(sx, sy), toWorld(sx, sy)); });
   canvas.addEventListener("pointermove", (e) => {
     if (drag) {
       const dx = e.clientX - drag.x;
@@ -373,6 +425,12 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     get view() { return view; },
     setView(v) { view = { ...v }; draw(); onView(view); },
     highlight(ids) { lit = new Set(ids); draw(); },
+    select(ids) { picked = new Set(ids); draw(); },
+    reindex() { if (data) index(); draw(); },
+    hitAt(cx, cy) { const r = canvas.getBoundingClientRect(); return hit(cx - r.left, cy - r.top); },
+    worldAt(cx, cy) { const r = canvas.getBoundingClientRect(); return toWorld(cx - r.left, cy - r.top); },
+    screenOf: (x, y) => toScreen(x, y),
+    el: canvas,
     redraw: draw,
     worldOf: (sx, sy) => toWorld(sx, sy),
     destroy() { ro.disconnect(); win.cancelAnimationFrame(frame); canvas.remove(); }
