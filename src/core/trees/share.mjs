@@ -20,7 +20,7 @@ export function importTree(text) {
   if (typeof text !== "string" || text.length > 20_000_000) return { ok: false, reason: "too-big" };
   let data;
   try { data = JSON.parse(text); } catch { return { ok: false, reason: "not-json" }; }
-  if (!isPlainObject(data) || data.format !== TREE_FILE) return { ok: false, reason: "not-a-tree" };
+  if (!isPlainObject(data) || data.format !== TREE_FILE || !isPlainObject(data.tree)) return { ok: false, reason: "not-a-tree" };
   const tree = readTree({ ...data.tree, schemaVersion: TREE_VERSION });
   return tree ? { ok: true, tree: { ...tree, assigned: [] } } : { ok: false, reason: "not-a-tree" };
 }
@@ -59,7 +59,9 @@ export function pasteClip(tree, clip, newId, { dx = 66, dy = 66, at = null } = {
   const added = {};
   for (const n of nodes) {
     const id = map.get(n.id);
-    const needs = (n.needs ?? []).map((x) => (x.kind === "node" && !x.treeId ? { ...x, nodeId: map.get(x.nodeId) ?? x.nodeId } : x));
+    // A "node" need outside the clip keeps pointing at the tree it came from (pasted in another tree).
+    const needs = (n.needs ?? []).map((x) => (x.kind !== "node" || x.treeId ? x : map.has(x.nodeId) ? { ...x, nodeId: map.get(x.nodeId) }
+      : !tree.nodes[x.nodeId] && clip.from ? { ...x, treeId: clip.from } : x));
     added[id] = { ...structuredClone(n), id, x: Math.round(n.x + ox), y: Math.round(n.y + oy), start: false, needs };
   }
   const links = (clip.links ?? []).filter((l) => map.has(l.a) && map.has(l.b)).map((l) => ({ ...l, a: map.get(l.a), b: map.get(l.b) }));
