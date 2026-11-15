@@ -387,3 +387,54 @@ describe("board 60 B: needs, point types, capstones, unlock, reset", () => {
     expect(svc.treesToUnlock(hero, ["Item.x"])).toEqual([]);
   });
 });
+
+import { createTreeBuilds } from "../src/services/tree-builds.mjs";
+describe("board 60 C: builds", () => {
+  const setup = (price = { on: true, swap: "free" }) => {
+    const tree = { ...defaultTree("Mage"), assigned: ["hero"], builds: price,
+      nodes: { s: n({ start: true }), a: n(), b: n() }, links: [{ a: "s", b: "a" }, { a: "s", b: "b" }] };
+    const doc = { id: "t1", _source: { flags: { buxaframework: { tree } } } };
+    const hero = { id: "hero", uuid: "Actor.hero", _source: { flags: {} } };
+    const write = (target, key, produce) => { const f = (target._source.flags.buxaframework ??= {}); f[key] = produce(f[key]); return { ok: true }; };
+    const applied = [];
+    const trees = createTrees({ gateway: { updateFlag: async (t, k, p) => write(t, k, p) }, docs: { all: () => [doc], create: async () => null, remove: async () => {}, actor: () => hero }, levelOf: () => 3, isGM: () => false,
+      rewards: { apply: async (_a, r) => { applied.push(r.uuid); return { made: r.uuid }; }, undo: async (_a, rec) => { applied.splice(applied.indexOf(rec.made), 1); } } });
+    let fight = false;
+    let tomes = 1;
+    const builds = createTreeBuilds({ trees, inCombat: () => fight, takeItem: async () => (tomes > 0 ? (tomes--, true) : false) });
+    return { trees, builds, hero, setFight: (v) => { fight = v; } };
+  };
+  it("saves, swaps (reset + learn in order) and keeps the build it leaves", async () => {
+    const { trees, builds, hero } = setup();
+    await trees.learn("t1", hero, "s"); await trees.learn("t1", hero, "a");
+    await builds.save("t1", hero, -1, "Fire");
+    await trees.reset("t1", hero, { viaBuild: true });
+    await trees.learn("t1", hero, "s"); await trees.learn("t1", hero, "b");
+    await builds.save("t1", hero, -1, "Ice");
+    expect(builds.of("t1", hero).list.map((b) => [b.name, b.size, b.active])).toEqual([["Fire", 2, false], ["Ice", 2, true]]);
+    expect(await builds.swap("t1", hero, 0)).toEqual({ ok: true, learned: 2, of: 2 });
+    expect(trees.view("t1", hero).prog.ranks).toEqual({ s: 1, a: 1 });
+    expect(trees.view("t1", hero).points.left).toBe(1);
+    expect((await builds.swap("t1", hero, 0)).reason).toBe("same-build");
+    await builds.swap("t1", hero, 1);
+    expect(trees.view("t1", hero).prog.ranks).toEqual({ s: 1, b: 1 });
+    await builds.rename("t1", hero, 1, "Frost");
+    await builds.remove("t1", hero, 0);
+    expect(builds.of("t1", hero).list).toEqual([{ name: "Frost", size: 2, active: true }]);
+  });
+  it("the price: out of combat only, or an item used up", async () => {
+    let w = setup({ on: true, swap: "peace" });
+    await w.builds.save("t1", w.hero, -1, "Empty");
+    await w.trees.learn("t1", w.hero, "s");
+    await w.builds.save("t1", w.hero, -1, "Start");
+    w.setFight(true);
+    expect((await w.builds.swap("t1", w.hero, 0)).reason).toBe("in-combat");
+    expect((await w.builds.swap("t1", w.hero, 0, { byGM: true })).ok).toBe(true);
+    w = setup({ on: true, swap: "item", items: ["Item.tome"] });
+    await w.builds.save("t1", w.hero, -1, "A");
+    await w.trees.learn("t1", w.hero, "s");
+    await w.builds.save("t1", w.hero, -1, "B");
+    expect((await w.builds.swap("t1", w.hero, 0)).ok).toBe(true);
+    expect((await w.builds.swap("t1", w.hero, 1)).reason).toBe("swap-item");
+  });
+});

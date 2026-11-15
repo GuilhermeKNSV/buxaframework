@@ -23,7 +23,8 @@ const tabCtx = { rows: [
 const seg = (key, list, on) => list.map((id) => ({ id, key, label: L(`BUXA.Tree.${key}.${id}`), on: on === id }));
 const settings = { assign: false, name: "Mage", img: "", color: "#c9a8ff", progress: seg("Progress", ["individual", "shared"], "individual"), refunds: seg("Refunds", ["players", "gm"], "players"), look: seg("Look", ["framed", "stars"], "framed"), levelsOn: true, every: 5, points: 1, gmOn: true, itemOn: true, items: [{ uuid: "Item.h", name: "Demon Heart" }], max: { points: 20, every: 100 },
   currencies: [{ id: "ess", name: "Demon Essence", img: "", color: "#e07a7a", levels: { on: false, every: 1, points: 1 }, gm: true, items: [{ uuid: "Item.h2", name: "Demon Heart of the Ninth Circle" }] }], canAddCurrency: true,
-  unlockItems: [{ uuid: "Item.t", name: "Tome of the Archmage" }], resetItems: [] };
+  unlockItems: [{ uuid: "Item.t", name: "Tome of the Archmage" }], resetItems: [],
+  buildsOn: true, swap: seg("Swap", ["free", "peace", "item"], "item"), swapItem: true, swapItems: [{ uuid: "Item.r", name: "Tome of Respec" }] };
 const assign = { assign: true, progress: settings.progress, shared: false, characters: [
   { id: "a", name: "Aria Vel", img: face("svg/mystery-man.svg"), on: true, info: "3 pts left · 7 nodes", gm: 1, cur: [{ id: "ess", name: "Demon Essence", gm: 2 }], canReset: true },
   { id: "b", name: "Borin Stonehand of the Deep Halls", img: face("svg/mystery-man.svg"), on: true, info: "0 pts left · 2 nodes", gm: 0 },

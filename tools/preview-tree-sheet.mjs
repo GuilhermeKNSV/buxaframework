@@ -9,6 +9,7 @@ import { defaultTree, readTree } from "../src/core/trees/tree.mjs";
 import { emptyProgress, withRank, nodeState, pointsOf } from "../src/core/trees/progress.mjs";
 import { nodeCard } from "../src/ui/trees/node-card.mjs";
 import { cardHtml } from "../src/ui/trees/sheet-trees.mjs";
+import { createSheetBuilds } from "../src/ui/trees/sheet-builds.mjs";
 import { foundryHead, foundryWindow, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -62,7 +63,9 @@ for (let i = 0; i < 60; i++) bp = withRank(bp, `n${i}`);
 bp = { ...bp, gm: 40 };
 const bigStates = statesOf(big, bp);
 
-const view = (tree, p, on) => ({ tt: { none: false, isGM: true, trees: [{ id: "m", name: "Mage", color: "#c96bd8", on: on === "m", left: 3, ready: true }, { id: "d", name: "Ancient Demon Magic", color: "#e07a7a", on: on === "d", left: 1 }, { id: "a", name: "Atlas of the Thousand Stars", color: "#d9b25a", on: on === "a", left: 40 }], points: { left: pointsOf(tree, p, 12).left, text: "next at level 15" }, currencies: [{ name: "Demon Essence", img: "", color: "#e07a7a", left: 2 }] } });
+const view = (tree, p, on) => ({ tt: { none: false, isGM: true, trees: [{ id: "m", name: "Mage", color: "#c96bd8", on: on === "m", left: 3, ready: true }, { id: "d", name: "Ancient Demon Magic", color: "#e07a7a", on: on === "d", left: 1 }, { id: "a", name: "Atlas of the Thousand Stars", color: "#d9b25a", on: on === "a", left: 40 }], points: { left: pointsOf(tree, p, 12).left, text: "next at level 15" }, currencies: [{ name: "Demon Essence", img: "", color: "#e07a7a", left: 2 }], build: { name: "Battle Healer" } } });
+const buildMenu = createSheetBuilds({ env: { game: { i18n: { localize: L, format: F } }, foundry: { utils: { fromUuidSync: () => ({ name: "Tome of Respec" }) } } }, act: async () => null,
+  builds: { of: () => ({ on: true, swap: "item", items: ["Item.tome"], canAdd: true, list: [{ name: "Battle Healer", size: 9, active: true }, { name: "Glass Cannon of the Burning Ninth Circle", size: 14, active: false }] }) } }).menuHtml("m", null);
 mkdirSync(`${root}design/previews`, { recursive: true });
 const browser = await chromium.launch();
 let failures = 0;
@@ -78,6 +81,7 @@ c.set({ tree: data.tree, states: data.states, look: data.tree.look });
 c.fit();
 ${name.startsWith("small") ? "c.plan([\"c3\", \"c4\", \"c7\"]); const bar = document.querySelector(\"[data-tt-planbar]\"); bar.innerHTML = " + JSON.stringify(`<span>${F("BUXA.TreeSheet.PlanSize", { n: 3, cost: 3 })}</span><button type="button" class="bxf-btn bxf-btn--primary" data-tt="learnplan">${L("BUXA.TreeSheet.LearnPlan")}</button><button type="button" class="bxf-tt__tool" data-tt="clearplan" aria-label="x"><i class="fa-solid fa-xmark" inert></i></button>`) + "; bar.hidden = false;" : ""}
 window.drawMs = performance.now() - t0;
+${name === "small-narrow" ? `const bm = document.querySelector("[data-tt-builds]"); bm.innerHTML = ${JSON.stringify(buildMenu)}; bm.hidden = false;` : ""}
 ${showCard ? `const box = document.querySelector("[data-tt-card]"); box.innerHTML = ${JSON.stringify(cardHtml(card, "c2", true, L))}; box.style.setProperty("--c", "#c96bd8"); box.style.left = "540px"; box.style.top = "60px"; box.hidden = false;` : ""}
 </script></body></html>`);
   const p = await browser.newPage({ viewport: { width: width + 40, height: height + 40 } });

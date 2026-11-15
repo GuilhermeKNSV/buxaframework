@@ -10,6 +10,7 @@
     </div>
     {{#if tt.points}}<span class="bxf-tt__pts"><b>{{tt.points.left}}</b><small>{{localize "BUXA.TreeSheet.ToSpend"}}{{#if tt.points.text}} · {{tt.points.text}}{{/if}}</small></span>{{/if}}
     {{#each tt.currencies}}<span class="bxf-tt__cur" style="--c: {{color}}">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-gem" inert></i>{{/if}}<b>{{left}}</b><small>{{name}}</small></span>{{/each}}
+    {{#if tt.build}}<div class="bxf-tt__build" data-tt-buildbox><button type="button" class="bxf-tt__buildbtn" data-tt="builds" aria-expanded="false" aria-haspopup="true"><span>{{localize "BUXA.TreeSheet.Build"}}</span><b>{{tt.build.name}}</b><i class="fa-solid fa-chevron-down" inert></i></button><div class="bxf-tt__builds" data-tt-builds hidden></div></div>{{/if}}
     {{#if tt.isGM}}<button type="button" class="bxf-btn bxf-tt__manage" data-tt="manage">{{localize "BUXA.TreeSheet.Manage"}}</button>{{/if}}
   </header>
   <div class="bxf-tt__stage" data-tt-stage>

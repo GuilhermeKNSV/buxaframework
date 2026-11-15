@@ -3144,7 +3144,16 @@
       "Reset": "Reset tree",
       "ResetTitle": "Reset the tree",
       "ResetAsk": "Refund everything {who} learned in this tree? Every point comes back and every reward is taken away.",
-      "Unlocked": "Unlocked"
+      "Unlocked": "Unlocked",
+      "BuildsLabel": "Builds",
+      "BuildsOn": "Players can save up to 3 builds and swap between them",
+      "SwapLabel": "Swapping costs",
+      "Swap": {
+        "free": "Nothing",
+        "peace": "Out of combat only",
+        "item": "An item, used up"
+      },
+      "DropSwapItem": "Drop the item a swap uses up"
     },
     "TreeSheet": {
       "Tab": "Skill trees",
@@ -3193,7 +3202,27 @@
       "ChoiceUnlock": "Unlock {tree}",
       "ChoiceReset": "Reset {tree}",
       "UseIt": "Use it",
-      "CurGot": "+1 {cur} in {tree}."
+      "CurGot": "+1 {cur} in {tree}.",
+      "Build": "Build",
+      "NoBuild": "Not saved",
+      "NoBuilds": "No builds yet: save what you have learned to come back to it later.",
+      "SaveHere": "Save what I have now here",
+      "SaveNew": "Save as a new build",
+      "SaveIt": "Save",
+      "BuildName": "Name",
+      "BuildN": "Build {n}",
+      "Ranks": "{n} ranks",
+      "Rename": "Rename",
+      "Saved": "Saved {name}.",
+      "DeleteBuild": "Delete the build",
+      "DeleteAsk": "Delete the build {name}? What you have learned now stays.",
+      "SwapTitle": "Swap builds",
+      "SwapAsk": "Swap to {name}? Everything learned now is refunded (and kept in its build), then {name} is learned again in order.",
+      "SwapFree": "Swapping is free.",
+      "SwapPeace": "Swapping only works out of combat.",
+      "SwapItem": "Swapping uses up {item}.",
+      "Swapped": "Now using {name}.",
+      "SwapStopped": "Swapped to {name}: {n} of {of} ranks learned again. Stopped: {why}"
     },
     "TreeNode": {
       "Unnamed": "Node",
@@ -3248,7 +3277,12 @@
         "excluded": "You already chose the other side of this choice.",
         "capstone": "A capstone comes free once its whole group is learned.",
         "has-tree": "This character already has that tree.",
-        "none-learned": "Nothing learned in this tree."
+        "none-learned": "Nothing learned in this tree.",
+        "builds-off": "Builds are turned off for this tree.",
+        "same-build": "That build is already in use.",
+        "in-combat": "Builds can only be swapped out of combat.",
+        "swap-item": "Swapping builds needs an item you do not have.",
+        "busy": "A swap is already running."
       },
       "Unlocks": "Unlocks the {name} tree",
       "CapstoneOf": "Capstone of {name}",

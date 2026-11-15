@@ -63,6 +63,8 @@ export function createTreeConfigClass({ api }, BuxaAppMixin, { env, trees }) {
         sharedCur: sharedProg ? curGm(sharedProg) : [], sharedReset: Boolean(sharedProg && Object.keys(sharedProg.ranks).length),
         currencies: tree.currencies.map((c) => ({ ...c, items: c.items.map((u) => ({ uuid: u, name: nameOf(u) })) })),
         canAddCurrency: tree.currencies.length < TREE_LIMITS.currencies,
+        buildsOn: tree.builds.on, swap: seg("Swap", ["free", "peace", "item"], tree.builds.swap), swapItem: tree.builds.swap === "item",
+        swapItems: tree.builds.items.map((u) => ({ uuid: u, name: nameOf(u) })),
         unlockItems: tree.unlockItems.map((u) => ({ uuid: u, name: nameOf(u) })), resetItems: tree.resetItems.map((u) => ({ uuid: u, name: nameOf(u) }))
       };
     }
@@ -83,6 +85,8 @@ export function createTreeConfigClass({ api }, BuxaAppMixin, { env, trees }) {
           case "Progress": return edit((t) => ({ ...t, progress: v }));
           case "Refunds": return edit((t) => ({ ...t, refunds: v }));
           case "Look": return edit((t) => ({ ...t, look: v }));
+          case "Swap": return edit((t) => ({ ...t, builds: { ...t.builds, swap: v } }));
+          case "builds": return edit((t) => ({ ...t, builds: { ...t.builds, on: !t.builds.on } }));
           case "levels": return edit((t) => ({ ...t, earn: { ...t.earn, levels: { ...t.earn.levels, on: !t.earn.levels.on } } }));
           case "gm": return edit((t) => ({ ...t, earn: { ...t.earn, gm: !t.earn.gm } }));
           case "item": return edit((t) => ({ ...t, earn: { ...t.earn, item: { ...t.earn.item, on: !t.earn.item.on } } }));
@@ -156,6 +160,7 @@ export function createTreeConfigClass({ api }, BuxaAppMixin, { env, trees }) {
   function addTo(t, where, u) {
     if (where === "unlock") return { ...t, unlockItems: add(t.unlockItems, u) };
     if (where === "reset") return { ...t, resetItems: add(t.resetItems, u) };
+    if (where === "swap") return { ...t, builds: { ...t.builds, items: add(t.builds.items, u) } };
     if (where.startsWith("cur:")) return patchCur(t, where.slice(4), (c) => ({ items: add(c.items, u) }));
     return { ...t, earn: { ...t.earn, item: { on: true, uuids: add(t.earn.item.uuids, u) } } };
   }
@@ -163,6 +168,7 @@ export function createTreeConfigClass({ api }, BuxaAppMixin, { env, trees }) {
     const out = (list) => list.filter((x) => x !== u);
     if (where === "unlock") return { ...t, unlockItems: out(t.unlockItems) };
     if (where === "reset") return { ...t, resetItems: out(t.resetItems) };
+    if (where === "swap") return { ...t, builds: { ...t.builds, items: out(t.builds.items) } };
     if (where.startsWith("cur:")) return patchCur(t, where.slice(4), (c) => ({ items: out(c.items) }));
     return { ...t, earn: { ...t.earn, item: { ...t.earn.item, uuids: out(t.earn.item.uuids) } } };
   }

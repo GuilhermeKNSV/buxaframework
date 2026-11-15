@@ -9,7 +9,8 @@ import { isPlainObject } from "../deep.mjs";
  *   nodes: { [id]: node }, links: [{ a, b, both, or }], groups: [{ id, x, y, w, h, color, name, bg }],
  *   bg: picture behind the tree, flow: learned lines glow and flow,
  *   currencies: [{ id, name, img, color, levels: { on, every, points }, gm, items: [uuid] }]  (board 60 B: point types),
- *   unlockItems: [uuid] (using one adds this tree to the character), resetItems: [uuid] (using one resets it) }
+ *   unlockItems: [uuid] (using one adds this tree to the character), resetItems: [uuid] (using one resets it),
+ *   builds: { on, swap: "free" | "peace" (out of combat) | "item" (one used up), items: [uuid] } (board 60 C) }
  * A group may have a capstone (a node inside it, learned for free once every other node of the group is learned).
  * A rank may cost a currency (`cur`: its id) instead of the tree's points.
  * node = { id, x, y, size: "sm" | "lg", shape: "square" | "round", img, label, color, rarity, start,
@@ -30,6 +31,7 @@ export const SIZES = Object.freeze(["sm", "lg"]);
 export const SHAPES = Object.freeze(["square", "round"]);
 export const HIDDEN = Object.freeze(["no", "shape", "none"]);
 export const REWARD_KINDS = Object.freeze(["item", "skill", "effect", "stat", "exchange", "upgrade", "remove", "tree"]);
+export const SWAPS = Object.freeze(["free", "peace", "item"]);
 export const NEED_KINDS = Object.freeze(["level", "item", "tree", "attribute", "class", "node", "spent"]);
 
 const ID = /^[A-Za-z0-9_-]{1,32}$/;
@@ -45,7 +47,8 @@ export function defaultTree(name = "Skill tree") {
     schemaVersion: TREE_VERSION, name: str(name, TREE_LIMITS.name) || "Skill tree", img: "", color: "#d9b25a", bg: "", flow: true,
     look: "framed", refunds: "players", progress: "individual",
     earn: { levels: { on: true, every: 1, points: 1 }, gm: true, item: { on: false, uuids: [] } },
-    assigned: [], nodes: {}, links: [], groups: [], currencies: [], unlockItems: [], resetItems: []
+    assigned: [], nodes: {}, links: [], groups: [], currencies: [], unlockItems: [], resetItems: [],
+    builds: { on: true, swap: "free", items: [] }
   };
 }
 
@@ -137,7 +140,8 @@ export function readTree(flag) {
       item: { on: e.item?.on === true, uuids: (Array.isArray(e.item?.uuids) ? e.item.uuids : []).filter(uuid).slice(0, 20) }
     },
     assigned: (Array.isArray(flag.assigned) ? flag.assigned : []).filter((x) => typeof x === "string" && x).slice(0, 200),
-    nodes, links, groups, currencies, unlockItems: uuids(flag.unlockItems), resetItems: uuids(flag.resetItems)
+    nodes, links, groups, currencies, unlockItems: uuids(flag.unlockItems), resetItems: uuids(flag.resetItems),
+    builds: { on: flag.builds?.on !== false, swap: pick(flag.builds?.swap, SWAPS, "free"), items: uuids(flag.builds?.items) }
   };
 }
 

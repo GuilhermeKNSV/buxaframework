@@ -27,7 +27,7 @@ Next: rework M3 design to the new progression/sheets requirements → approval �
 - Phase 1 audits (2026-11-07): 10 legacy slices + handoff intent in `docs/legacy-audit/`, feature matrix drafted. Audits were partial reads (sampled files) — confidence noted in each file.
 
 ## Next
-- 2026-11-15 board 60 part A done (skill tree extras): "or" links, path planning (hover path, Plan / Shift-click, Learn the plan), learn moment (burst, sound, chat line; settings treeLearnChat / treeLearnSound), unspent cues (tab dot, chip glow, hotbar portrait mark), mini previews, flowing lines, tree and group background art, editor line-type picker. Part B done the same day: needs (attribute, class, node in a tree, points spent), point types, capstones, tree unlock (reward and item), reset (GM and item). Next: C (builds), D, E.
+- 2026-11-15 board 60 part A done (skill tree extras): "or" links, path planning (hover path, Plan / Shift-click, Learn the plan), learn moment (burst, sound, chat line; settings treeLearnChat / treeLearnSound), unspent cues (tab dot, chip glow, hotbar portrait mark), mini previews, flowing lines, tree and group background art, editor line-type picker. Part B done the same day: needs (attribute, class, node in a tree, points spent), point types, capstones, tree unlock (reward and item), reset (GM and item). Part C (builds: save up to 3, swap with a GM-set price) done too. Next: D (GM overview, history, preview as player, chat grant, party view), then E.
 - Owner answers FEATURE_MATRIX decisions → turn audits into `docs/spec/*.md` per feature → Phase 2 (architecture, data model, design system).
 
 ## Open questions

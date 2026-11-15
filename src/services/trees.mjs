@@ -219,7 +219,7 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
       if (rec) did.push(rec);
     }
     // The entry keeps who learned it (shared trees: rewards went to that character), what it cost and in what.
-    const res = await writeProgress(get(id), actor, (p) => withRank(p, nodeId, did, { actor: actor.id, cost: free ? 0 : r0.cost, cur: free ? "" : r0.cur }), free ? "tree-capstone" : "tree-learn");
+    const res = await writeProgress(get(id), actor, (p) => withRank(p, nodeId, did, { actor: actor.id, cost: free ? 0 : r0.cost, cur: free ? "" : r0.cur, ...(free ? { free: true } : {}) }), free ? "tree-capstone" : "tree-learn");
     if (res?.ok === false) for (const r of did.reverse()) await undoReward(actor, r);
     return res?.ok === false ? res : { ok: true };
   }
@@ -259,10 +259,10 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
    * Reset a tree (board 60 B: the GM, or an item): every learned rank is forgotten in one write and every point comes
    * back; then what the ranks did is undone, newest first. Points given by the GM or by items stay.
    */
-  async function resetNow(id, actor, { byGM = isGM(), viaItem = false } = {}) {
+  async function resetNow(id, actor, { byGM = isGM(), viaItem = false, viaBuild = false } = {}) {
     const t = get(id);
     if (!t) return { ok: false, reason: "missing" };
-    if (!byGM && !viaItem) return { ok: false, reason: "not-allowed" };
+    if (!byGM && !viaItem && !viaBuild) return { ok: false, reason: "not-allowed" };
     const prog = progressOf(t, actor);
     if (!Object.keys(prog.ranks).length) return { ok: false, reason: "none" };
     const res = await writeProgress(t, actor, (p) => ({ ...p, ranks: {}, ledger: [] }), "tree-reset");
@@ -304,5 +304,11 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
   /** Stat rewards of every tree a character has (they count live, like item increases). → [{ inc, treeId, tree, label }] */
   const increasesOf = (actor) => treesOf(actor).flatMap((t) => statIncreases(t.tree, progressOf(t, actor)).map((x) => ({ ...x, treeId: t.id, tree: t.tree })));
 
-  return { list, get, create, edit, duplicate, remove, treesOf, isMember, view, givePoints, itemPoint, treesForItem, treesToUnlock, treesToReset, unlock, learn, refund, reset, progressOf, treeOf, increasesOf, orphans, refundRemoved };
+  /** Change a character's progress in a tree (builds, board 60 C). produce(progress) → progress. */
+  function updateProgress(id, actor, produce, action = "tree-progress") {
+    const t = get(id);
+    return t ? writeProgress(t, actor, produce, action) : Promise.resolve({ ok: false, reason: "missing" });
+  }
+
+  return { list, get, create, edit, duplicate, remove, treesOf, isMember, view, updateProgress, givePoints, itemPoint, treesForItem, treesToUnlock, treesToReset, unlock, learn, refund, reset, progressOf, treeOf, increasesOf, orphans, refundRemoved };
 }

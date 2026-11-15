@@ -1,4 +1,5 @@
 import { MODULE_ID } from "../../data/module.mjs";
+import { createTreeBuilds } from "../../services/tree-builds.mjs";
 import { createTrees } from "../../services/trees.mjs";
 import { createTreesTabClass, registerTreesTab } from "./trees-tab.mjs";
 import { createTreeConfigClass } from "./tree-config.mjs";
@@ -80,6 +81,26 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
   };
   registerTreesTab(env, createTreesTabClass({ env, trees, open }));
 
+  // Builds (board 60 C): swapping is out of combat only or uses up an item, when the tree says so.
+  const inCombat = (actor) => [...(env.game.combats ?? [])].some((c) => c.started && c.combatants.some((x) => x.actor?.id === actor.id));
+  async function takeItem(actor, uuids) {
+    const item = [...actor.items].find((x) => [x.uuid, x._source.flags?.[MODULE_ID]?.origin, x._source._stats?.compendiumSource].some((u) => u && uuids.includes(u)));
+    if (!item) return false;
+    const q = Number(item._source.system?.quantity ?? 1);
+    if (q > 1) await item.update({ "system.quantity": q - 1 }); else await item.delete({ buxa: { via: "tree-build" } });
+    return true;
+  }
+  const builds = createTreeBuilds({ trees, inCombat, takeItem });
+  function buildOp(p, byGM) {
+    const i = Number.isInteger(p.index) ? p.index : -1;
+    switch (p.action) {
+      case "save": return builds.save(p.treeId, p.actor, i, p.name ?? "");
+      case "rename": return builds.rename(p.treeId, p.actor, i, p.name ?? "");
+      case "remove": return builds.remove(p.treeId, p.actor, i);
+      case "swap": return builds.swap(p.treeId, p.actor, i, { byGM });
+      default: return { ok: false, reason: "failed" };
+    }
+  }
   // A reset asked by a player for a shared tree: only with an item of theirs that resets this tree (board 60 B).
   const resetItemOk = (p) => {
     const item = env.foundry.utils.fromUuidSync?.(p.itemUuid);
@@ -91,7 +112,8 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
   const ops = {
     learn: (p) => trees.learn(p.treeId, p.actor, p.nodeId),
     refund: (p, byGM) => trees.refund(p.treeId, p.actor, p.nodeId, { byGM }),
-    reset: (p, byGM) => trees.reset(p.treeId, p.actor, { byGM, viaItem: resetItemOk(p) })
+    reset: (p, byGM) => trees.reset(p.treeId, p.actor, { byGM, viaItem: resetItemOk(p) }),
+    build: (p, byGM) => buildOp(p, byGM)
   };
   for (const op of Object.keys(ops)) {
     authority?.register(`tree-${op}`, async ({ payload, senderId }) => {
@@ -205,7 +227,7 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
   });
   itemUse?.setTreePoint?.(pointFrom);
 
-  const sheetTab = createSheetTrees({ env, trees, act, statLabel, openAssign: (id) => open.assign(id) });
+  const sheetTab = createSheetTrees({ env, trees, act, statLabel, openAssign: (id) => open.assign(id), builds });
   // The trees' folder stays out of the Journal sidebar.
   env.Hooks.on("renderJournalDirectory", (_app, html) => {
     const root = html instanceof HTMLElement ? html : html?.[0];

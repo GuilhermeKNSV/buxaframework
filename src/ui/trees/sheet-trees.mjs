@@ -4,6 +4,7 @@ import { nodeCard } from "./node-card.mjs";
 import { canRefund, pathTo } from "../../core/trees/progress.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { notices } from "../base/notices.mjs";
+import { createSheetBuilds } from "./sheet-builds.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -12,9 +13,11 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
  * tree drawn on a canvas (pan, zoom, search, minimap, fit, jump to a start node) and the node card on hover: what the
  * node gives now, its next rank and cost, its needs, its lore; Learn and Refund. Click a node to keep its card open.
  * Shared trees are written by the GM (players ask through the authority relay).
- * deps: { env, trees (services/trees), act(op, { treeId, actorUuid, nodeId }) → result, statLabel(target), openAssign(id) }
+ * deps: { env, trees (services/trees), act(op, { treeId, actorUuid, nodeId }) → result, statLabel(target), openAssign(id),
+ *         builds? (services/tree-builds, board 60 C) }
  */
-export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ?? "", openAssign = () => {} }) {
+export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ?? "", openAssign = () => {}, builds = null }) {
+  const buildUi = builds ? createSheetBuilds({ env, builds, act }) : null;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const state = new WeakMap(); // sheet → { treeId, views: Map(treeId → view), canvas, pinned }
@@ -52,7 +55,8 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
       unspent: mine.some((t) => leftIn(t.id, actor) > 0),
       points: cur ? { left: cur.points.left, text: cur.nextAt ? F("BUXA.TreeSheet.NextAt", { level: cur.nextAt }) : "" } : null,
       // Board 60 B: the tree's point types beside its points.
-      currencies: cur ? cur.tree.currencies.map((c) => ({ name: c.name, img: c.img, color: c.color, left: cur.currencies?.[c.id]?.left ?? 0 })) : []
+      currencies: cur ? cur.tree.currencies.map((c) => ({ name: c.name, img: c.img, color: c.color, left: cur.currencies?.[c.id]?.left ?? 0 })) : [],
+      build: cur ? buildUi?.context(s.treeId, actor) ?? null : null
     };
   }
 
@@ -62,8 +66,11 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
       const chip = e.target.closest("[data-tt-tree]");
       if (chip) { stOf(sheet).treeId = chip.dataset.ttTree; stOf(sheet).pinned = null; sheet.render({ parts: ["trees"] }); return; }
       const tool = e.target.closest("[data-tt]");
-      if (!tool) return;
       const s = stOf(sheet);
+      // A click outside the build menu closes it.
+      if (!e.target.closest("[data-tt-buildbox]")) buildUi?.close(sheet, s.treeId);
+      if (!tool) return;
+      if (buildUi && tool.closest("[data-tt-buildbox]")) { buildUi.handle(sheet, s.treeId, tool); return; }
       const c = s.canvas;
       switch (tool.dataset.tt) {
         case "fit": c?.fit(); break;

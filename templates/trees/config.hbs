@@ -51,6 +51,11 @@
   <div class="bxf-tc__items" data-tc-drop="unlock">{{#each unlockItems}}<span class="bxf-tc__chip">{{name}}<button type="button" data-tc="unitem" data-list="unlock" data-value="{{uuid}}" aria-label="{{localize "BUXA.Tree.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button></span>{{/each}}<em>{{localize "BUXA.Tree.DropItemHere"}}</em></div>
   <span class="bxf-tc__sub">{{localize "BUXA.Tree.ResetItems"}}</span>
   <div class="bxf-tc__items" data-tc-drop="reset">{{#each resetItems}}<span class="bxf-tc__chip">{{name}}<button type="button" data-tc="unitem" data-list="reset" data-value="{{uuid}}" aria-label="{{localize "BUXA.Tree.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button></span>{{/each}}<em>{{localize "BUXA.Tree.DropItemHere"}}</em></div>
+  <span class="bxf-tc__lbl">{{localize "BUXA.Tree.BuildsLabel"}}</span>
+  <div class="bxf-tc__row"><button type="button" class="bxf-tc__sw{{#if buildsOn}} is-on{{/if}}" data-tc="builds" aria-pressed="{{buildsOn}}" aria-label="{{localize "BUXA.Tree.BuildsOn"}}"></button><span>{{localize "BUXA.Tree.BuildsOn"}}</span></div>
+  {{#if buildsOn}}<span class="bxf-tc__sub">{{localize "BUXA.Tree.SwapLabel"}}</span>
+  <span class="bxf-seg bxf-seg--sm bxf-tc__seg">{{#each swap}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-tc="{{key}}" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span>
+  {{#if swapItem}}<div class="bxf-tc__items" data-tc-drop="swap">{{#each swapItems}}<span class="bxf-tc__chip">{{name}}<button type="button" data-tc="unitem" data-list="swap" data-value="{{uuid}}" aria-label="{{localize "BUXA.Tree.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button></span>{{/each}}<em>{{localize "BUXA.Tree.DropSwapItem"}}</em></div>{{/if}}{{/if}}
   <span class="bxf-tc__lbl">{{localize "BUXA.Tree.RefundsLabel"}}</span>
   <span class="bxf-seg bxf-seg--sm bxf-tc__seg">{{#each refunds}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-tc="{{key}}" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span>
   <span class="bxf-tc__lbl">{{localize "BUXA.Tree.LookLabel"}}</span>
