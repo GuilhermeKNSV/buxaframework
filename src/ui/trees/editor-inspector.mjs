@@ -1,18 +1,23 @@
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
-import { treeProblems } from "../../core/trees/tree.mjs";
+import { treeProblems, groupNodes } from "../../core/trees/tree.mjs";
 
 /**
  * The tree editor's side panel (board 59, phase 3). Pure. What shows depends on the selection:
  * nothing → the tree (counts, how to edit, problems) · a group → its name, colour · several nodes → apply to all ·
  * one node → tabs Node / Ranks / Needs / Lore.
- * ctx: { localize, format, info(uuid) → { name, img } | null, trees: [{ id, name }], targets: [{ value, label }] }
+ * ctx: { localize, format, info(uuid) → { name, img } | null, trees: [{ id, name }], targets: [{ value, label }],
+ *        abilities: [{ value, label }], classes: [identifier], nodesOf(treeId) → [{ id, label }] (board 60 B) }
  */
 export function inspectorView(draft, sel, tab, rankAt, ctx) {
   const { localize: L, format: F } = ctx;
   const nodes = sel.nodes.map((id) => draft.nodes[id]).filter(Boolean);
   if (sel.group) {
     const g = draft.groups.find((x) => x.id === sel.group);
-    if (g) return { mode: "group", group: { name: g.name, color: g.color, bg: g.bg ?? "" } };
+    if (g) {
+      // Capstone (board 60 B): one node inside the frame, learned for free once the rest of the group is.
+      const inside = groupNodes(draft, g).map((id) => ({ id, label: draft.nodes[id].label || id, on: id === g.capstone }));
+      return { mode: "group", group: { name: g.name, color: g.color, bg: g.bg ?? "", inside, hasInside: inside.length > 0 } };
+    }
   }
   if (!nodes.length) {
     return {
@@ -27,6 +32,8 @@ export function inspectorView(draft, sel, tab, rankAt, ctx) {
   const seg = (key, list, on) => list.map((id) => ({ id, key, label: L(`BUXA.TreeEd.${key}.${id}`), on: on === id }));
   const ref = (uuid) => { const i = uuid ? ctx.info(uuid) : null; return uuid ? { uuid, name: i?.name ?? L("BUXA.TreeEd.Gone"), img: i?.img ?? "", gone: !i } : null; };
   const r = Math.min(rankAt, n.ranks.length - 1);
+  const nodesHere = Object.values(draft.nodes).filter((x) => x.id !== n.id).map((x) => ({ id: x.id, label: x.label || x.id }));
+  const opt = (list, on) => list.map((o) => ({ ...o, on: o.id === on }));
   const rank = n.ranks[r];
   return {
     mode: "node",
@@ -41,20 +48,28 @@ export function inspectorView(draft, sel, tab, rankAt, ctx) {
     rankCount: n.ranks.length, multi: n.ranks.length > 1,
     rank: {
       i: r, n: r + 1, cost: rank.cost,
+      curs: (draft.currencies ?? []).length ? [{ id: "", name: L("BUXA.TreeEd.Points"), on: !rank.cur }, ...draft.currencies.map((c) => ({ id: c.id, name: c.name, on: c.id === rank.cur }))] : null,
       rewards: rank.rewards.map((w, i) => ({
         i, kind: w.kind, kindLabel: L(`BUXA.TreeNode.Kind.${w.kind}`),
-        isStat: w.kind === "stat", isPair: w.kind === "exchange" || w.kind === "upgrade",
+        isStat: w.kind === "stat", isPair: w.kind === "exchange" || w.kind === "upgrade", isTree: w.kind === "tree",
+        trees: ctx.trees.map((t) => ({ ...t, on: t.id === w.treeId })),
         a: ref(w.uuid), b: ref(w.to),
         aHint: L(`BUXA.TreeEd.Drop.${w.kind === "skill" ? "skill" : w.kind === "effect" ? "effect" : w.kind === "item" ? "item" : "from"}`),
         targets: ctx.targets.map((t) => ({ ...t, on: w.target && `${w.target.kind}:${w.target.key}:${w.target.field}` === t.value })),
         flat: w.mode !== "percent", value: w.value ?? 0
       }))
     },
-    rewardKinds: ["item", "skill", "effect", "stat", "exchange", "upgrade", "remove"].map((k) => ({ id: k, label: L(`BUXA.TreeNode.Kind.${k}`) })),
+    rewardKinds: ["item", "skill", "effect", "stat", "exchange", "upgrade", "remove", "tree"].map((k) => ({ id: k, label: L(`BUXA.TreeNode.Kind.${k}`) })),
     needs: n.needs.map((x, i) => ({
       i, kind: x.kind, isLevel: x.kind === "level", isItem: x.kind === "item", isTree: x.kind === "tree",
-      min: x.min, item: ref(x.uuid), trees: ctx.trees.map((t) => ({ ...t, on: t.id === x.treeId }))
+      isAttr: x.kind === "attribute", isClass: x.kind === "class", isNode: x.kind === "node", isSpent: x.kind === "spent",
+      min: x.min, item: ref(x.uuid), trees: ctx.trees.map((t) => ({ ...t, on: t.id === x.treeId })),
+      abilities: (ctx.abilities ?? []).map((a) => ({ ...a, on: a.value === x.key })),
+      names: (x.names ?? []).join(", "),
+      nodes: x.kind === "node" ? opt(x.treeId ? ctx.nodesOf?.(x.treeId) ?? [] : nodesHere, x.nodeId) : [],
+      groups: x.kind === "spent" ? opt(draft.groups.map((g) => ({ id: g.id, label: g.name || g.id })), x.groupId) : []
     })),
-    needKinds: ["level", "item", "tree"].map((k) => ({ id: k, label: L(`BUXA.TreeEd.Need.${k}`) }))
+    classes: ctx.classes ?? [],
+    needKinds: ["level", "attribute", "class", "item", "tree", "node", "spent"].map((k) => ({ id: k, label: L(`BUXA.TreeEd.Need.${k}`) }))
   };
 }

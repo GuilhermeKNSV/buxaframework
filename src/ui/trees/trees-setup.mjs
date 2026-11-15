@@ -51,6 +51,8 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
       actor: (id) => env.game.actors?.get(id) ?? null
     },
     levelOf,
+    attrOf: (actor, key) => Number(actor?.system?.abilities?.[key]?.value) || 0,
+    hasClass: (actor, id) => Boolean(actor?.classes?.[id]),
     hasItem: (actor, uuid) => [...(actor?.items ?? [])].some((i) => i.uuid === uuid || i._source?.flags?.[MODULE_ID]?.origin === uuid || i._source?._stats?.compendiumSource === uuid),
     isGM: () => env.game.user?.isGM === true
   });
@@ -67,7 +69,10 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     out.push({ value: "other:damageReduction:value", label: L("BUXA.TreeEd.Target.dr") });
     return out;
   };
-  const TreeEditor = createTreeEditorClass(env.foundry.applications, BuxaAppMixin, { env, trees, targets });
+  // Needs (board 60 B): the system's abilities, and the class identifiers this world knows (world items and characters).
+  const abilities = () => Object.entries(env.CONFIG.DND5E?.abilities ?? {}).map(([value, a]) => ({ value, label: env.game.i18n.localize(a.label ?? value) }));
+  const classes = () => [...new Set([...(env.game.items ?? []), ...[...(env.game.actors ?? [])].flatMap((x) => [...x.items])].filter((i) => i.type === "class").map((i) => i.system?.identifier).filter(Boolean))].sort();
+  const TreeEditor = createTreeEditorClass(env.foundry.applications, BuxaAppMixin, { env, trees, targets, abilities, classes });
   const open = {
     settings: (id) => TreeConfig.open(id, "settings"),
     assign: (id) => TreeConfig.open(id, "assign"),
@@ -75,7 +80,19 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
   };
   registerTreesTab(env, createTreesTabClass({ env, trees, open }));
 
-  const ops = { learn: (p) => trees.learn(p.treeId, p.actor, p.nodeId), refund: (p, byGM) => trees.refund(p.treeId, p.actor, p.nodeId, { byGM }) };
+  // A reset asked by a player for a shared tree: only with an item of theirs that resets this tree (board 60 B).
+  const resetItemOk = (p) => {
+    const item = env.foundry.utils.fromUuidSync?.(p.itemUuid);
+    const t = trees.get(p.treeId);
+    if (!item || item.parent !== p.actor || !t) return false;
+    const ids = [item.uuid, item._source.flags?.[MODULE_ID]?.origin, item._source._stats?.compendiumSource].filter(Boolean);
+    return t.tree.resetItems.some((u) => ids.includes(u));
+  };
+  const ops = {
+    learn: (p) => trees.learn(p.treeId, p.actor, p.nodeId),
+    refund: (p, byGM) => trees.refund(p.treeId, p.actor, p.nodeId, { byGM }),
+    reset: (p, byGM) => trees.reset(p.treeId, p.actor, { byGM, viaItem: resetItemOk(p) })
+  };
   for (const op of Object.keys(ops)) {
     authority?.register(`tree-${op}`, async ({ payload, senderId }) => {
       const user = env.game.users.get(senderId);
@@ -109,7 +126,7 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     if (t.tree.progress !== "shared" || env.game.user.isGM) { r = await ops[op]({ ...payload, actor }, env.game.user.isGM); if (r?.ok !== false) recalc(trees.get(payload.treeId), actor); }
     else if (!authority) return { ok: false, reason: "no-gm" };
     else { const x = await authority.request(`tree-${op}`, payload); r = x.ok ? x.result : { ok: false, reason: x.error === "no-gm" || x.error === "NO_GM" ? "no-gm" : "failed" }; }
-    if (op === "learn" && r?.ok !== false) learned(t, actor, payload.nodeId);
+    if (op === "learn" && r?.ok !== false) for (const id of [payload.nodeId, ...(r.free ?? [])]) learned(t, actor, id);
     return r;
   }
   /** The learn moment (board 60): a sound for whoever learned it, and a chat line (Settings → items: everyone, GM, off). */
@@ -127,30 +144,57 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     CM.create({ content, speaker: CM.getSpeaker({ actor }), ...(who === "gm" ? { whisper: CM.getWhisperRecipients("GM").map((u) => u.id) } : {}) }).catch(() => {});
   }
   /**
-   * Using an item that trees accept (Settings → points from an item): which tree gets the point (asked when more than
-   * one), then one item is used up. → result, or null when no tree of this character takes this item.
+   * Using an item that trees know (board 59 / 60 B): a point or a point type for a tree, unlocking a tree the character
+   * lacks, or resetting one it has. Several choices → the player picks; unlock and reset always ask first. One item is
+   * used up when it worked. → result, or null when no tree takes this item.
    */
   async function pointFrom(item) {
     const actor = item.parent;
     if (!actor || actor.documentName !== "Actor") return null;
     const source = item._source.flags?.[MODULE_ID]?.origin ?? item._source._stats?.compendiumSource ?? null;
-    const list = trees.treesForItem(actor, item.uuid, source);
-    if (!list.length) return null;
-    let id = list[0].id;
-    if (list.length > 1) {
-      const buttons = list.map((t) => ({ action: t.id, label: t.tree.name }));
-      id = await env.foundry.applications.api.DialogV2.wait({ window: { title: L("BUXA.TreeSheet.PointTitle") }, classes: ["bxf", "bxf-dialog"], content: `<p>${env.game.i18n.format("BUXA.TreeSheet.PointAsk", { item: item.name })}</p>`, buttons, rejectClose: false }).catch(() => null);
-      if (!id) return { ok: false, reason: "cancelled" };
+    const ids = [item.uuid, source].filter(Boolean);
+    const F = (k, d) => env.game.i18n.format(k, d);
+    const choices = [
+      ...trees.treesToUnlock(actor, ids).map((t) => ({ kind: "unlock", t, label: F("BUXA.TreeSheet.ChoiceUnlock", { tree: t.tree.name }) })),
+      ...trees.treesToReset(actor, ids).map((t) => ({ kind: "reset", t, label: F("BUXA.TreeSheet.ChoiceReset", { tree: t.tree.name }) })),
+      ...trees.treesForItem(actor, item.uuid, source).map((t) => ({ kind: "point", t, label: t.tree.name }))
+    ];
+    if (!choices.length) return null;
+    let pick = choices[0];
+    const ask = (title, content, buttons) => env.foundry.applications.api.DialogV2.wait({ window: { title: L(title) }, classes: ["bxf", "bxf-dialog"], content: `<p>${content}</p>`, buttons, rejectClose: false }).catch(() => null);
+    if (choices.length > 1) {
+      const onlyPoints = choices.every((c) => c.kind === "point");
+      const at = await ask(onlyPoints ? "BUXA.TreeSheet.PointTitle" : "BUXA.TreeSheet.ItemTitle", F(onlyPoints ? "BUXA.TreeSheet.PointAsk" : "BUXA.TreeSheet.ItemAsk", { item: item.name }), choices.map((c, i) => ({ action: String(i), label: c.label })));
+      if (at === null || at === undefined) return { ok: false, reason: "cancelled" };
+      pick = choices[Number(at)];
+    } else if (pick.kind !== "point") {
+      const yes = await ask(pick.kind === "unlock" ? "BUXA.TreeSheet.UnlockTitle" : "BUXA.TreeSheet.ResetTitle", F(pick.kind === "unlock" ? "BUXA.TreeSheet.UnlockAsk" : "BUXA.TreeSheet.ResetAsk", { item: item.name, tree: pick.t.tree.name }), [{ action: "yes", label: L("BUXA.TreeSheet.UseIt"), default: true }, { action: "no", label: L("BUXA.Common.Cancel") }]);
+      if (yes !== "yes") return { ok: false, reason: "cancelled" };
     }
-    const t = trees.get(id);
-    const accepted = t.tree.earn.item.uuids.length ? (t.tree.earn.item.uuids.includes(item.uuid) ? item.uuid : source) : item.uuid;
-    const r = t.tree.progress === "shared" && !env.game.user.isGM && authority
-      ? await authority.request("tree-point", { treeId: id, actorUuid: actor.uuid, itemUuid: accepted }).then((x) => (x.ok ? x.result : { ok: false, reason: "failed" }))
-      : await trees.itemPoint(id, actor, accepted);
+    const t = pick.t;
+    const viaGm = t.tree.progress === "shared" && !env.game.user.isGM && authority;
+    const relay = (op, payload) => authority.request(op, payload).then((x) => (x.ok ? x.result : { ok: false, reason: "failed" }));
+    let r;
+    let done;
+    if (pick.kind === "unlock") {
+      r = await trees.unlock(t.id, actor);
+      done = F("BUXA.TreeSheet.Unlocked", { tree: t.tree.name });
+    } else if (pick.kind === "reset") {
+      const payload = { treeId: t.id, actorUuid: actor.uuid, itemUuid: item.uuid };
+      r = viaGm ? await relay("tree-reset", payload) : await trees.reset(t.id, actor, { viaItem: true });
+      if (r?.ok !== false) recalc(trees.get(t.id), actor);
+      done = F("BUXA.TreeSheet.WasReset", { tree: t.tree.name });
+    } else {
+      // A point type that lists this item wins over the tree's points.
+      const cur = t.tree.currencies.find((c) => ids.some((u) => c.items.includes(u)));
+      const accepted = cur ? ids.find((u) => cur.items.includes(u)) : t.tree.earn.item.uuids.length ? (t.tree.earn.item.uuids.includes(item.uuid) ? item.uuid : source) : item.uuid;
+      r = viaGm ? await relay("tree-point", { treeId: t.id, actorUuid: actor.uuid, itemUuid: accepted }) : await trees.itemPoint(t.id, actor, accepted);
+      done = cur ? F("BUXA.TreeSheet.CurGot", { cur: cur.name, tree: t.tree.name }) : F("BUXA.TreeSheet.PointGot", { tree: t.tree.name });
+    }
     if (r?.ok === false) { notices.warn(L(`BUXA.TreeNode.Why.${r.reason}`)); return { ok: false, reason: "cancelled" }; }
     const q = Number(item._source.system?.quantity ?? 1);
     if (q > 1) await item.update({ "system.quantity": q - 1 }); else await item.delete({ buxa: { via: "tree-point" } });
-    notices.info(env.game.i18n.format("BUXA.TreeSheet.PointGot", { tree: t.tree.name }));
+    notices.info(done);
     return { ok: true, quiet: true };
   }
   authority?.register("tree-point", async ({ payload, senderId }) => {
@@ -168,6 +212,6 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     for (const f of env.game.folders.filter((x) => x.type === "JournalEntry" && isFolder(x))) root?.querySelector(`[data-folder-id="${f.id}"]`)?.classList.add("bxf-hidden-folder");
   });
   /** Points left in any tree of this character (the hotbar portrait mark). */
-  const unspent = (actor) => trees.treesOf(actor).some((t) => (trees.view(t.id, actor)?.points.left ?? 0) > 0);
+  const unspent = (actor) => trees.treesOf(actor).some((t) => { const v = trees.view(t.id, actor); return (v?.points.left ?? 0) > 0 || Object.values(v?.currencies ?? {}).some((c) => c.left > 0); });
   return { trees, open, sheetTab, unspent };
 }

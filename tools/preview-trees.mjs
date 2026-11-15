@@ -10,6 +10,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
 const L = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
 Handlebars.registerHelper("localize", L);
+Handlebars.registerHelper("or", (...a) => a.slice(0, -1).some(Boolean));
 const tab = Handlebars.compile(readFileSync(`${root}templates/trees/tab.hbs`, "utf8"));
 const cfg = Handlebars.compile(readFileSync(`${root}templates/trees/config.hbs`, "utf8"));
 const face = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/${p}`).href;
@@ -20,11 +21,13 @@ const tabCtx = { rows: [
   { id: "p", name: "Party Banner", color: "#5fd08a", img: "", sub: "Shared — learned together · GM gives points · 9 nodes", people: [...people, ...people] }
 ] };
 const seg = (key, list, on) => list.map((id) => ({ id, key, label: L(`BUXA.Tree.${key}.${id}`), on: on === id }));
-const settings = { assign: false, name: "Mage", img: "", color: "#c9a8ff", progress: seg("Progress", ["individual", "shared"], "individual"), refunds: seg("Refunds", ["players", "gm"], "players"), look: seg("Look", ["framed", "stars"], "framed"), levelsOn: true, every: 5, points: 1, gmOn: true, itemOn: true, items: [{ uuid: "Item.h", name: "Demon Heart" }], max: { points: 20, every: 100 } };
+const settings = { assign: false, name: "Mage", img: "", color: "#c9a8ff", progress: seg("Progress", ["individual", "shared"], "individual"), refunds: seg("Refunds", ["players", "gm"], "players"), look: seg("Look", ["framed", "stars"], "framed"), levelsOn: true, every: 5, points: 1, gmOn: true, itemOn: true, items: [{ uuid: "Item.h", name: "Demon Heart" }], max: { points: 20, every: 100 },
+  currencies: [{ id: "ess", name: "Demon Essence", img: "", color: "#e07a7a", levels: { on: false, every: 1, points: 1 }, gm: true, items: [{ uuid: "Item.h2", name: "Demon Heart of the Ninth Circle" }] }], canAddCurrency: true,
+  unlockItems: [{ uuid: "Item.t", name: "Tome of the Archmage" }], resetItems: [] };
 const assign = { assign: true, progress: settings.progress, shared: false, characters: [
-  { id: "a", name: "Aria Vel", img: face("svg/mystery-man.svg"), on: true, info: "3 pts left · 7 nodes", gm: 1 },
+  { id: "a", name: "Aria Vel", img: face("svg/mystery-man.svg"), on: true, info: "3 pts left · 7 nodes", gm: 1, cur: [{ id: "ess", name: "Demon Essence", gm: 2 }], canReset: true },
   { id: "b", name: "Borin Stonehand of the Deep Halls", img: face("svg/mystery-man.svg"), on: true, info: "0 pts left · 2 nodes", gm: 0 },
-  { id: "c", name: "Sela Moonwhisper", img: face("svg/mystery-man.svg"), on: false, info: "" }
+  { id: "c", name: "Sela Moonwhisper", img: face("svg/mystery-man.svg"), on: false, unlocked: true, info: "1 pts left · 1 nodes", cur: [{ id: "ess", name: "Demon Essence", gm: 0 }], canReset: true }
 ] };
 mkdirSync(`${root}design/previews`, { recursive: true });
 const browser = await chromium.launch();

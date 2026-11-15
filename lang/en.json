@@ -3133,7 +3133,18 @@
       "ProgressShort": {
         "individual": "Individual",
         "shared": "Shared"
-      }
+      },
+      "Currencies": "Point types",
+      "NewCurrency": "Essence",
+      "AddCurrency": "Point type",
+      "DropCurrencyItem": "Drop items that give one",
+      "ItemsLabel": "Items",
+      "UnlockItems": "Using one of these adds this tree to the character",
+      "ResetItems": "Using one of these resets this tree (every point back)",
+      "Reset": "Reset tree",
+      "ResetTitle": "Reset the tree",
+      "ResetAsk": "Refund everything {who} learned in this tree? Every point comes back and every reward is taken away.",
+      "Unlocked": "Unlocked"
     },
     "TreeSheet": {
       "Tab": "Skill trees",
@@ -3168,7 +3179,21 @@
       "PlanStopped": "The plan stopped after {n} nodes: {why}",
       "NoPath": "No way to reach that node from what you have.",
       "Chose": "You chose {name}: this one is locked.",
-      "LearnChat": "{actor} learned {node} in {tree}."
+      "LearnChat": "{actor} learned {node} in {tree}.",
+      "UnlockTitle": "A new skill tree",
+      "UnlockAsk": "Use {item} to unlock {tree}?",
+      "UnlockWhich": "Which tree does {item} unlock?",
+      "Unlocked": "{tree} unlocked.",
+      "ResetTitle": "Reset a skill tree",
+      "ResetWhich": "Which tree does {item} reset? Every point comes back.",
+      "ResetAsk": "Use {item} to reset {tree}? Every point comes back.",
+      "WasReset": "{tree} was reset.",
+      "ItemTitle": "Skill trees",
+      "ItemAsk": "What should {item} do?",
+      "ChoiceUnlock": "Unlock {tree}",
+      "ChoiceReset": "Reset {tree}",
+      "UseIt": "Use it",
+      "CurGot": "+1 {cur} in {tree}."
     },
     "TreeNode": {
       "Unnamed": "Node",
@@ -3188,12 +3213,18 @@
         "stat": "stat",
         "exchange": "exchange",
         "upgrade": "upgrade",
-        "remove": "remove"
+        "remove": "remove",
+        "tree": "tree"
       },
       "Need": {
         "level": "Level {n}",
         "item": "Has {name}",
-        "tree": "Has learned {name}"
+        "tree": "Has learned {name}",
+        "attribute": "{name} {min} or higher",
+        "class": "Class: {names}",
+        "node": "Has learned {name}",
+        "nodeIn": "Has learned {name} in {tree}",
+        "spent": "{n} points spent in {where}"
       },
       "Why": {
         "path": "Learn a node that leads here first.",
@@ -3214,8 +3245,15 @@
         "no-branch": "Learn the branch first: this move goes inside it.",
         "reward-missing": "A reward of this node no longer exists; tell the GM.",
         "not-accepted": "This tree does not take points from this item.",
-        "excluded": "You already chose the other side of this choice."
-      }
+        "excluded": "You already chose the other side of this choice.",
+        "capstone": "A capstone comes free once its whole group is learned.",
+        "has-tree": "This character already has that tree.",
+        "none-learned": "Nothing learned in this tree."
+      },
+      "Unlocks": "Unlocks the {name} tree",
+      "CapstoneOf": "Capstone of {name}",
+      "LearnAll": "Learn all of {name}",
+      "CostCur": "{n} {cur}"
     },
     "TreeEd": {
       "Title": "Edit tree · {name}",
@@ -3306,7 +3344,11 @@
       "Need": {
         "level": "Level",
         "item": "Has an item",
-        "tree": "Has learned a tree"
+        "tree": "Has learned a tree",
+        "attribute": "Attribute",
+        "class": "Class",
+        "node": "Node",
+        "spent": "Points spent"
       },
       "NeedsSay": "The lines already ask for the node before. Add more needs here.",
       "LoreSay": "Lore shown on the node card (a vanity node can have only lore).",
@@ -3333,7 +3375,19 @@
       "LookCap": "Look",
       "Background": "Background picture",
       "NoBackground": "Remove",
-      "Flow": "Learned lines glow and flow"
+      "Flow": "Learned lines glow and flow",
+      "Points": "Points",
+      "PaidIn": "Paid in",
+      "Capstone": "Capstone",
+      "NoCapstone": "No capstone",
+      "CapstoneSay": "Learned for free, with its burst, once every other node of the group is learned.",
+      "TreeRewardSay": "Learning this adds that tree to the character. A refund takes it away again if nothing in it was learned.",
+      "MinScore": "Lowest score",
+      "ClassHint": "wizard, sorcerer",
+      "ThisTree": "This tree",
+      "SpentIn": "in",
+      "WholeTree": "the whole tree",
+      "Learned": "Learned"
     }
   }
 }

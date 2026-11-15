@@ -9,6 +9,7 @@
       {{#each tt.trees}}<button type="button" class="bxf-tt__chip{{#if on}} is-on{{/if}}{{#if ready}} is-ready{{/if}}" role="tab" aria-selected="{{on}}" data-tt-tree="{{id}}" style="--c: {{color}}"><span class="bxf-tt__chipic">{{#if img}}<img src="{{img}}" alt="">{{/if}}</span><span class="bxf-tt__chipname">{{name}}</span>{{#if left}}<b>{{left}}</b>{{/if}}</button>{{/each}}
     </div>
     {{#if tt.points}}<span class="bxf-tt__pts"><b>{{tt.points.left}}</b><small>{{localize "BUXA.TreeSheet.ToSpend"}}{{#if tt.points.text}} · {{tt.points.text}}{{/if}}</small></span>{{/if}}
+    {{#each tt.currencies}}<span class="bxf-tt__cur" style="--c: {{color}}">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-gem" inert></i>{{/if}}<b>{{left}}</b><small>{{name}}</small></span>{{/each}}
     {{#if tt.isGM}}<button type="button" class="bxf-btn bxf-tt__manage" data-tt="manage">{{localize "BUXA.TreeSheet.Manage"}}</button>{{/if}}
   </header>
   <div class="bxf-tt__stage" data-tt-stage>

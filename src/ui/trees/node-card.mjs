@@ -3,7 +3,7 @@ import { rarityColorVar } from "../../core/rarity.mjs";
 /**
  * The card shown when hovering a tree node (board 59): like the item card. Pure.
  * node · st (nodeState) · tree · ctx: { info(uuid) → { name, img, rarity } | null, statLabel(target), treeName(id),
- *   localize, format, canRefund, refundsByPlayers }
+ *   localize, format, canRefund, refundsByPlayers, attrName(key)?, nodeName(treeId, nodeId)? }
  * → { name, sub, color, ranks: [{ on }], now: [line], next: { cost, lines } | null, needs: [{ text, ok }], lore, img,
  *     canLearn, canRefund, why, hidden }
  * A line = { text, kind, uuid?, img?, color? } (uuid lines are hoverable / clickable: the granted item, skill, effect).
@@ -14,7 +14,14 @@ export function nodeCard(node, st, tree, ctx) {
   const lines = (rank) => (node.ranks[rank]?.rewards ?? []).map((r) => rewardLine(r, ctx));
   const now = [];
   for (let r = 0; r < st.rank; r++) now.push(...lines(r));
-  const next = st.rank < st.max ? { cost: node.ranks[st.rank].cost, costText: F(node.ranks[st.rank].cost === 1 ? "BUXA.TreeNode.CostOne" : "BUXA.TreeNode.Cost", { n: node.ranks[st.rank].cost }), lines: lines(st.rank) } : null;
+  // Board 60 B: a rank may cost a point type; a capstone costs nothing (it comes with its group).
+  const cap = st.reason === "capstone" ? tree.groups?.find((g) => g.id === st.capstoneOf) : null;
+  const costText = (r) => {
+    const cur = r.cur ? tree.currencies?.find((c) => c.id === r.cur) : null;
+    if (cur) return F("BUXA.TreeNode.CostCur", { n: r.cost, cur: cur.name });
+    return F(r.cost === 1 ? "BUXA.TreeNode.CostOne" : "BUXA.TreeNode.Cost", { n: r.cost });
+  };
+  const next = st.rank < st.max ? { cost: node.ranks[st.rank].cost, costText: cap ? F("BUXA.TreeNode.CapstoneOf", { name: cap.name }) : costText(node.ranks[st.rank]), lines: lines(st.rank) } : null;
   const rarity = node.rarity || "common";
   return {
     name: node.label || L("BUXA.TreeNode.Unnamed"),
@@ -24,19 +31,28 @@ export function nodeCard(node, st, tree, ctx) {
     now: statText(mergeLines(now), F), next: next ? { ...next, lines: statText(next.lines, F) } : null, needs: needLines(st.needs, ctx), lore: node.lore,
     canLearn: st.canLearn === true,
     canRefund: ctx.canRefund === true,
-    why: st.canLearn || !next ? "" : L(`BUXA.TreeNode.Why.${st.reason}`),
+    why: st.canLearn || !next ? "" : cap ? F("BUXA.TreeNode.LearnAll", { name: cap.name || tree.name }) : L(`BUXA.TreeNode.Why.${st.reason}`),
     maxed: st.state === "maxed"
   };
 }
 
 function needLines(needs = [], ctx) {
   const { format: F } = ctx;
-  return needs.map(({ need, ok }) => ({
-    ok,
-    text: need.kind === "level" ? F("BUXA.TreeNode.Need.level", { n: need.min })
-      : need.kind === "item" ? F("BUXA.TreeNode.Need.item", { name: ctx.info(need.uuid)?.name ?? "?" })
-        : F("BUXA.TreeNode.Need.tree", { name: ctx.treeName(need.treeId) ?? "?" })
-  }));
+  const text = (need) => {
+    switch (need.kind) {
+      case "level": return F("BUXA.TreeNode.Need.level", { n: need.min });
+      case "item": return F("BUXA.TreeNode.Need.item", { name: ctx.info(need.uuid)?.name ?? "?" });
+      case "attribute": return F("BUXA.TreeNode.Need.attribute", { name: ctx.attrName?.(need.key) ?? need.key, min: need.min });
+      case "class": return F("BUXA.TreeNode.Need.class", { names: need.names.map((x) => x.charAt(0).toUpperCase() + x.slice(1)).join(" / ") || "?" });
+      case "node": {
+        const name = ctx.nodeName?.(need.treeId, need.nodeId) ?? "?";
+        return need.treeId ? F("BUXA.TreeNode.Need.nodeIn", { name, tree: ctx.treeName(need.treeId) ?? "?" }) : F("BUXA.TreeNode.Need.node", { name });
+      }
+      case "spent": return F("BUXA.TreeNode.Need.spent", { n: need.min, where: ctx.groupName?.(need.groupId) ?? "?" });
+      default: return F("BUXA.TreeNode.Need.tree", { name: ctx.treeName(need.treeId) ?? "?" });
+    }
+  };
+  return needs.map(({ need, ok }) => ({ ok, text: text(need) }));
 }
 
 function rewardLine(r, ctx) {
@@ -46,6 +62,7 @@ function rewardLine(r, ctx) {
     case "stat": return { kind: "stat", value: r.value, mode: r.mode, target: ctx.statLabel(r.target), key: `${r.target.kind}:${r.target.key}:${r.target.field}` };
     case "exchange": { const a = ref(r.uuid); const b = r.to ? ref(r.to) : null; return { kind: "exchange", text: F("BUXA.TreeNode.Exchange", { a: a.name, b: b?.name ?? "?" }), ...b }; }
     case "remove": { const a = ref(r.uuid); return { kind: "remove", text: F("BUXA.TreeNode.Remove", { name: a.name }), ...a }; }
+    case "tree": return { kind: "tree", text: F("BUXA.TreeNode.Unlocks", { name: ctx.treeName(r.treeId) ?? "?" }), tag: L("BUXA.TreeNode.Kind.tree") };
     case "upgrade": { const b = r.to ? ref(r.to) : ref(r.uuid); return { kind: "upgrade", text: F("BUXA.TreeNode.Upgrade", { a: ref(r.uuid).name, b: b.name }), ...b }; }
     default: { const a = ref(r.uuid); return { kind: r.kind, text: a.name, tag: L(`BUXA.TreeNode.Kind.${r.kind}`), ...a }; }
   }

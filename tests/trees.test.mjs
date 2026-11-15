@@ -107,7 +107,7 @@ describe("trees service", () => {
     expect(svc.view("t1", hero).points.left).toBe(4);
     expect((await svc.learn("t1", hero, "a")).reason).toBe("path");
     await svc.learn("t1", hero, "s");
-    expect(await svc.learn("t1", hero, "a")).toEqual({ ok: true, rank: 1 });
+    expect(await svc.learn("t1", hero, "a")).toEqual({ ok: true, rank: 1, free: [] });
     expect(applied).toEqual(["Item.sword"]);
     expect(svc.view("t1", hero).points.left).toBe(2);
     expect((await svc.refund("t1", hero, "s")).reason).toBe("needed");
@@ -323,5 +323,67 @@ describe("board 60 A: or links and path planning", () => {
     expect(both.links.find((l) => l.a === "a" && l.b === "p").both).toBe(true);
     expect(E.connect(both, "a", "p", "both").links.some((l) => l.a === "a" && l.b === "p")).toBe(false);
     expect(readTree({ ...t, bg: "art.webp", flow: false })).toMatchObject({ bg: "art.webp", flow: false });
+  });
+});
+
+import { currencyPoints, spentIn, capstonesReady } from "../src/core/trees/progress.mjs";
+describe("board 60 B: needs, point types, capstones, unlock, reset", () => {
+  const tree = readTree({ ...defaultTree("Pyro"),
+    currencies: [{ id: "ess", name: "Demon Essence", levels: { on: true, every: 5, points: 1 }, items: ["Item.heart"] }, { id: "bad id" }],
+    groups: [{ id: "g", x: 0, y: 0, w: 300, h: 300, name: "Pyromancy", capstone: "cap" }],
+    nodes: {
+      s: n({ x: 10, y: 10, start: true }), a: n({ x: 100, y: 10, ranks: [{ cost: 2, cur: "ess", rewards: [] }] }), cap: n({ x: 200, y: 200 }),
+      far: n({ x: 900, y: 900, needs: [{ kind: "attribute", key: "int", min: 15 }, { kind: "class", names: ["Wizard", "sorcerer"] }, { kind: "spent", min: 3, groupId: "g" }, { kind: "node", treeId: "", nodeId: "a" }] })
+    },
+    links: [{ a: "s", b: "a" }, { a: "s", b: "far" }, { a: "a", b: "cap" }] });
+  it("reads currencies, rank currencies, capstones and new needs", () => {
+    expect(tree.currencies.map((c) => c.id)).toEqual(["ess"]);
+    expect(tree.nodes.a.ranks[0].cur).toBe("ess");
+    expect(tree.groups[0].capstone).toBe("cap");
+    expect(tree.nodes.far.needs[1].names).toEqual(["wizard", "sorcerer"]);
+  });
+  it("currency points, spent per group, needs and capstones", () => {
+    let p = withRank(emptyProgress(), "s", [], { cost: 1, cur: "" });
+    const c = (o = {}) => ctx({ curLeft: currencyPoints(tree, p, 10) && { ess: currencyPoints(tree, p, 10).ess.left }, attr: () => 16, hasClass: (x) => x === "sorcerer", ...o });
+    expect(currencyPoints(tree, p, 10).ess).toEqual({ earned: 2, spent: 0, left: 2 });
+    expect(nodeState(tree, p, "a", c()).canLearn).toBe(true);
+    expect(nodeState(tree, p, "a", c({ curLeft: { ess: 1 } })).reason).toBe("points");
+    expect(nodeState(tree, p, "cap", c())).toMatchObject({ state: "locked", reason: "capstone", capstoneOf: "g" });
+    expect(capstonesReady(tree, p)).toEqual([]);
+    p = withRank(p, "a", [], { cost: 2, cur: "ess" });
+    expect(currencyPoints(tree, p, 10).ess.left).toBe(0);
+    expect(spentIn(tree, p, "g")).toBe(3);
+    expect(capstonesReady(tree, p)).toEqual(["cap"]);
+    expect(nodeState(tree, p, "far", c()).needs.every((x) => x.ok)).toBe(true);
+    expect(nodeState(tree, p, "far", c({ attr: () => 10 })).reason).toBe("needs");
+    p = withRank(p, "cap", [], { cost: 0 });
+    expect(canRefund(tree, p, "cap").reason).toBe("capstone");
+  });
+  it("service: free capstone, refund takes it back, tree reward unlocks, reset gives every point back", async () => {
+    const flags = { buxaframework: { tree: { ...tree, assigned: ["hero"], nodes: { ...tree.nodes, a: { ...tree.nodes.a, ranks: [{ cost: 1, rewards: [{ kind: "tree", treeId: "t2" }] }] } } } } };
+    const doc = { id: "t1", _source: { flags } };
+    const doc2 = { id: "t2", _source: { flags: { buxaframework: { tree: { ...defaultTree("Archmage"), nodes: { x: n({ start: true }) } } } } } };
+    const hero = { id: "hero", _source: { flags: {} } };
+    const write = (target, key, produce) => { const f = (target._source.flags.buxaframework ??= {}); f[key] = produce(f[key]); return { ok: true }; };
+    const svc = createTrees({ gateway: { updateFlag: async (t, k, p) => write(t, k, p) }, docs: { all: () => [doc, doc2], create: async () => null, remove: async () => {}, actor: () => hero }, levelOf: () => 10, isGM: () => true, rewards: { apply: async () => null, undo: async () => {} } });
+    await svc.learn("t1", hero, "s");
+    expect(svc.treesOf(hero).map((t) => t.id)).toEqual(["t1"]);
+    const r = await svc.learn("t1", hero, "a");
+    expect(r.free).toEqual(["cap"]);
+    expect(svc.treesOf(hero).map((t) => t.id)).toEqual(["t1", "t2"]);
+    await svc.refund("t1", hero, "a");
+    expect(svc.view("t1", hero).prog.ranks).toEqual({ s: 1 });
+    expect(svc.treesOf(hero).map((t) => t.id)).toEqual(["t1"]);
+    await svc.givePoints("t1", hero, 2, "ess");
+    expect(svc.view("t1", hero).currencies.ess.left).toBe(4);
+    await svc.itemPoint("t1", hero, "Item.heart");
+    expect(svc.view("t1", hero).currencies.ess.left).toBe(5);
+    await svc.learn("t1", hero, "a");
+    expect((await svc.reset("t1", hero, { byGM: false })).reason).toBe("not-allowed");
+    expect(await svc.reset("t1", hero, { byGM: false, viaItem: true })).toMatchObject({ ok: true });
+    const after = svc.view("t1", hero);
+    expect(after.prog.ranks).toEqual({}); expect(after.points.left).toBe(10); expect(after.currencies.ess.left).toBe(5);
+    expect(svc.treesOf(hero).map((t) => t.id)).toEqual(["t1"]);
+    expect(svc.treesToUnlock(hero, ["Item.x"])).toEqual([]);
   });
 });

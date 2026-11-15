@@ -15,7 +15,16 @@ const HISTORY = 60;
  * to remove it, drag a group's name to move it or its corner to resize it.
  * deps: { env, trees (services/trees), targets() → [{ value, label }] (stat rewards) }
  */
-export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targets = () => [] }) {
+// New needs start with a sensible value (board 60 B).
+const NEW_NEED = {
+  level: () => ({ kind: "level", min: 5 }),
+  attribute: (abilities) => ({ kind: "attribute", key: abilities[0]?.value ?? "str", min: 13 }),
+  class: () => ({ kind: "class", names: [] }),
+  node: () => ({ kind: "node", treeId: "", nodeId: "" }),
+  spent: () => ({ kind: "spent", min: 5, groupId: "" })
+};
+
+export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targets = () => [], abilities = () => [], classes = () => [] }) {
   const { ApplicationV2, HandlebarsApplicationMixin } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -362,7 +371,8 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       const view = inspectorView(this.draft, this.sel, this.tab, this.rankAt, {
         localize: L, format: F, info,
         trees: trees.list().filter((t) => t.id !== this.options.treeId).map((t) => ({ id: t.id, name: t.tree.name })),
-        targets: targets()
+        targets: targets(), abilities: abilities(), classes: classes(),
+        nodesOf: (tid) => Object.values(trees.get(tid)?.tree.nodes ?? {}).map((x) => ({ id: x.id, label: x.label || x.id }))
       });
       box.innerHTML = await env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/trees/inspector.hbs`, view);
     }
@@ -393,7 +403,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
         case "statFlat": return this.#commit(E.patchReward(t, id, this.rankAt, i, { mode: "flat" }), { reindex: false });
         case "statPct": return this.#commit(E.patchReward(t, id, this.rankAt, i, { mode: "percent" }), { reindex: false });
         case "copyAll": notices.info(L("BUXA.TreeEd.Copied")); return this.#commit(E.copyRewardsToAll(t, id, this.rankAt), { reindex: false });
-        case "need": return this.#commit(E.addNeed(t, id, b.dataset.kind === "level" ? { kind: "level", min: 5 } : { kind: b.dataset.kind }), { reindex: false });
+        case "need": return this.#commit(E.addNeed(t, id, NEW_NEED[b.dataset.kind]?.(abilities()) ?? { kind: b.dataset.kind }), { reindex: false });
         case "unneed": return this.#commit(E.removeNeed(t, id, i), { reindex: false });
         case "deleteGroup": return this.#commit(E.deleteGroup(t, this.sel.group));
         case "bg": case "groupBg": {
@@ -434,6 +444,15 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
         case "statTarget": { const [kind, key, field] = v.split(":"); return this.#commit(E.patchReward(t, id, this.rankAt, i, { target: { kind, key, field } }), keep); }
         case "needMin": return this.#commit(E.patchNeed(t, id, i, { min: Math.max(1, Math.round(num) || 1) }), keep);
         case "needTree": return this.#commit(E.patchNeed(t, id, i, { treeId: v }), keep);
+        case "needKey": return this.#commit(E.patchNeed(t, id, i, { key: v }), keep);
+        case "needScore": return this.#commit(E.patchNeed(t, id, i, { min: Math.max(0, Math.round(num) || 0) }), keep);
+        case "needClass": return this.#commit(E.patchNeed(t, id, i, { names: v.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean).slice(0, 8) }), keep);
+        case "needNodeTree": return this.#commit(E.patchNeed(t, id, i, { treeId: v, nodeId: "" }), keep);
+        case "needNode": return this.#commit(E.patchNeed(t, id, i, { nodeId: v }), keep);
+        case "needGroup": return this.#commit(E.patchNeed(t, id, i, { groupId: v }), keep);
+        case "rankCur": return this.#commit(E.patchRank(t, id, this.rankAt, { cur: v }), keep);
+        case "rewardTree": return this.#commit(E.patchReward(t, id, this.rankAt, i, { treeId: v }), keep);
+        case "groupCap": return this.#commit(E.patchGroup(t, this.sel.group, { capstone: v }), keep);
         case "groupName": return this.#commit(E.patchGroup(t, this.sel.group, { name: v.slice(0, 80) }), keep);
         case "groupColor": return this.#commit(E.patchGroup(t, this.sel.group, { color: v }), keep);
         case "allColor": return this.#commit(this.sel.nodes.reduce((acc, x) => E.patchNode(acc, x, { color: v }), t), keep);

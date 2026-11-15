@@ -20,19 +20,21 @@ const ins = Handlebars.compile(readFileSync(`${root}templates/trees/inspector.hb
 const canvasCode = readFileSync(`${root}src/ui/trees/tree-canvas.mjs`, "utf8").replace(/^export /gm, "");
 const icon = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/${p}`).href;
 const tree = readTree({ ...defaultTree("Mage"), color: "#c96bd8",
-  groups: [{ id: "g1", x: -40, y: -60, w: 500, h: 420, color: "#c96bd8", name: "Magic" }],
+  groups: [{ id: "g1", x: -40, y: -60, w: 500, h: 420, color: "#c96bd8", name: "Magic", capstone: "c" }],
+  currencies: [{ id: "ess", name: "Demon Essence" }],
   nodes: {
     s: { x: 0, y: 0, start: true, img: icon("svg/sun.svg"), label: "Spark" },
     iw: { x: 176, y: 0, size: "lg", img: icon("svg/shield.svg"), label: "Iron Will", rarity: "rare", color: "#c96bd8", lore: "The mind is the last wall to fall.",
-      ranks: [1, 2, 3, 4].map(() => ({ cost: 1, rewards: [{ kind: "stat", target: { kind: "resource", key: "hp", field: "max" }, mode: "percent", value: 1 }] })).concat([{ cost: 2, rewards: [{ kind: "stat", target: { kind: "resource", key: "hp", field: "max" }, mode: "percent", value: 1 }, { kind: "skill", uuid: "Item.fireball" }] }]),
-      needs: [{ kind: "level", min: 5 }, { kind: "item", uuid: "Item.heart" }] },
+      ranks: [1, 2, 3, 4].map(() => ({ cost: 1, rewards: [{ kind: "stat", target: { kind: "resource", key: "hp", field: "max" }, mode: "percent", value: 1 }] })).concat([{ cost: 2, cur: "ess", rewards: [{ kind: "stat", target: { kind: "resource", key: "hp", field: "max" }, mode: "percent", value: 1 }, { kind: "skill", uuid: "Item.fireball" }, { kind: "tree", treeId: "d" }] }]),
+      needs: [{ kind: "level", min: 5 }, { kind: "item", uuid: "Item.heart" }, { kind: "attribute", key: "int", min: 15 }, { kind: "class", names: ["wizard", "sorcerer"] }, { kind: "node", treeId: "d", nodeId: "p" }, { kind: "spent", min: 6, groupId: "g1" }] },
     a: { x: 352, y: 0, img: icon("svg/eye.svg") }, b: { x: 176, y: 176, img: icon("svg/fire.svg") }, c: { x: 352, y: 176, img: icon("svg/frozen.svg"), shape: "round" }, d: { x: 0, y: 264, img: icon("svg/skull.svg"), hidden: "shape" }
   },
   links: [{ a: "s", b: "iw" }, { a: "iw", b: "a" }, { a: "iw", b: "b", both: true }, { a: "b", b: "c" }, { a: "b", b: "d" }]
 });
 const targets = [{ value: "attribute:con:value", label: "Constitution" }, { value: "resource:hp:max", label: "Hit points (max)" }, { value: "other:damageReduction:value", label: "Damage reduction" }];
 const info = (u) => ({ "Item.fireball": { name: "Fireball", img: icon("svg/fire.svg") }, "Item.heart": { name: "Demon Heart", img: icon("svg/heal.svg") } })[u] ?? null;
-const ctx = { localize: L, format: F, info, trees: [{ id: "d", name: "Ancient Demon Magic" }], targets };
+const ctx = { localize: L, format: F, info, trees: [{ id: "d", name: "Ancient Demon Magic" }], targets,
+  abilities: [{ value: "str", label: "Strength" }, { value: "int", label: "Intelligence" }], classes: ["sorcerer", "wizard"], nodesOf: () => [{ id: "p", label: "Demon Pact" }] };
 const states = Object.fromEntries(Object.values(tree.nodes).map((n) => [n.id, { state: "learned", rank: n.ranks.length, max: n.ranks.length }]));
 mkdirSync(`${root}design/previews`, { recursive: true });
 const browser = await chromium.launch();

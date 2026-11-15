@@ -62,7 +62,7 @@ for (let i = 0; i < 60; i++) bp = withRank(bp, `n${i}`);
 bp = { ...bp, gm: 40 };
 const bigStates = statesOf(big, bp);
 
-const view = (tree, p, on) => ({ tt: { none: false, isGM: true, trees: [{ id: "m", name: "Mage", color: "#c96bd8", on: on === "m", left: 3, ready: true }, { id: "d", name: "Ancient Demon Magic", color: "#e07a7a", on: on === "d", left: 1 }, { id: "a", name: "Atlas of the Thousand Stars", color: "#d9b25a", on: on === "a", left: 40 }], points: { left: pointsOf(tree, p, 12).left, text: "next at level 15" } } });
+const view = (tree, p, on) => ({ tt: { none: false, isGM: true, trees: [{ id: "m", name: "Mage", color: "#c96bd8", on: on === "m", left: 3, ready: true }, { id: "d", name: "Ancient Demon Magic", color: "#e07a7a", on: on === "d", left: 1 }, { id: "a", name: "Atlas of the Thousand Stars", color: "#d9b25a", on: on === "a", left: 40 }], points: { left: pointsOf(tree, p, 12).left, text: "next at level 15" }, currencies: [{ name: "Demon Essence", img: "", color: "#e07a7a", left: 2 }] } });
 mkdirSync(`${root}design/previews`, { recursive: true });
 const browser = await chromium.launch();
 let failures = 0;

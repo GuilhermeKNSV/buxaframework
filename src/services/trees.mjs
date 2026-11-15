@@ -1,6 +1,7 @@
 import { MODULE_ID } from "../data/module.mjs";
 import { TREE_VERSION, defaultTree, readTree } from "../core/trees/tree.mjs";
-import { PROGRESS_VERSION, readProgress, pointsOf, nodeState, withRank, canRefund, withoutRank } from "../core/trees/progress.mjs";
+import { PROGRESS_VERSION, readProgress, pointsOf, currencyPoints, capstonesReady, nodeState, withRank, canRefund, withoutRank } from "../core/trees/progress.mjs";
+import { capstoneGroup, groupNodes } from "../core/trees/tree.mjs";
 import { statIncreases } from "../core/trees/rewards.mjs";
 
 /**
@@ -10,10 +11,13 @@ import { statIncreases } from "../core/trees/rewards.mjs";
  * Every write goes through the gateway. Rewards (phase 4) plug in through `rewards.apply/undo`; each learned rank keeps
  * what it did in the ledger so a refund undoes exactly that.
  *
+ * Board 60 B: a character also has the trees it unlocked (actor flag `trees.unlocked`: by a "tree" reward or an item).
+ *
  * deps: { gateway, docs: { all() → JournalEntry[], create(data) → doc, remove(doc), actor(id) }, levelOf(actor),
- *         hasItem(actor, uuid), isGM(), rewards?: { apply(actor, reward, ctx) → record, undo(actor, record) } }
+ *         hasItem(actor, uuid), attrOf(actor, key) → score, hasClass(actor, identifier), isGM(),
+ *         rewards?: { apply(actor, reward, ctx) → record, undo(actor, record) } }
  */
-export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => false, isGM = () => false, rewards = null }) {
+export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => false, attrOf = () => 0, hasClass = () => false, isGM = () => false, rewards = null }) {
   const treeOf = (doc) => readTree(doc?._source?.flags?.[MODULE_ID]?.tree);
   // One learn / refund at a time per tree and character (two quick clicks cannot learn twice).
   const queues = new Map();
@@ -59,8 +63,15 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     return { ok: true };
   }
 
-  /** The trees a character has. */
-  const treesOf = (actor) => list().filter((t) => t.tree.assigned.includes(actor?.id));
+  /** The trees a character has: assigned by the GM, or unlocked (board 60 B). */
+  const unlockedOf = (actor) => { const f = actor?._source?.flags?.[MODULE_ID]?.trees; return f?.schemaVersion === 1 && Array.isArray(f.unlocked) ? f.unlocked : []; };
+  const isMember = (t, actor) => Boolean(actor) && (t.tree.assigned.includes(actor.id) || unlockedOf(actor).includes(t.id));
+  const treesOf = (actor) => list().filter((t) => isMember(t, actor));
+  const setUnlocked = (actor, treeId, on) => gateway.updateFlag(actor, "trees", (cur) => {
+    const base = cur?.schemaVersion === 1 ? cur : { schemaVersion: 1, by: {} };
+    const now = (Array.isArray(base.unlocked) ? base.unlocked : []).filter((x) => x !== treeId);
+    return { ...base, unlocked: on ? [...now, treeId] : now };
+  }, { context: { action: on ? "tree-unlock" : "tree-lock" } });
 
   // --- progress -------------------------------------------------------------------------------------------------
   const sharedOf = (t) => readProgress(t.doc._source?.flags?.[MODULE_ID]?.shared);
@@ -79,9 +90,10 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
       return gateway.updateFlag(t.doc, "shared", (cur) => ({ ...produce(readProgress(cur)), schemaVersion: PROGRESS_VERSION }), { context: { action } });
     }
     return gateway.updateFlag(actor, "trees", (cur) => {
-      const by = { ...(cur?.schemaVersion === 1 ? cur.by ?? {} : {}) };
+      const base = cur?.schemaVersion === 1 ? cur : {};
+      const by = { ...(base.by ?? {}) };
       by[t.id] = { ...produce(readProgress(by[t.id])), schemaVersion: PROGRESS_VERSION };
-      return { schemaVersion: 1, by };
+      return { ...base, schemaVersion: 1, by };
     }, { context: { action } });
   }
 
@@ -92,10 +104,16 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     const prog = progressOf(t, actor);
     const level = levelFor(t, actor);
     const points = pointsOf(t.tree, prog, level);
-    const ctx = { level: levelOf(actor) ?? 0, hasItem: (u) => hasItem(actor, u), learnedTree: (tid) => learnedAny(tid, actor), pointsLeft: points.left };
+    const currencies = currencyPoints(t.tree, prog, level);
+    const ctx = {
+      level: levelOf(actor) ?? 0, hasItem: (u) => hasItem(actor, u), learnedTree: (tid) => learnedAny(tid, actor), pointsLeft: points.left,
+      curLeft: Object.fromEntries(Object.entries(currencies).map(([k, v]) => [k, v.left])),
+      attr: (key) => attrOf(actor, key), hasClass: (c) => hasClass(actor, c),
+      nodeRank: (tid, nid) => { const o = get(tid); return o ? progressOf(o, actor).ranks[nid] ?? 0 : 0; }
+    };
     const states = {};
     for (const nid of Object.keys(t.tree.nodes)) states[nid] = nodeState(t.tree, prog, nid, ctx);
-    return { id, tree: t.tree, prog, points, states, level, nextAt: nextLevelPoint(t.tree, level) };
+    return { id, tree: t.tree, prog, points, currencies, states, level, nextAt: nextLevelPoint(t.tree, level) };
   }
 
   const nextLevelPoint = (tree, level) => (tree.earn.levels.on ? (Math.floor(level / tree.earn.levels.every) + 1) * tree.earn.levels.every : null);
@@ -106,48 +124,104 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     return Object.keys(progressOf(t, actor).ranks).length > 0;
   }
 
-  /** The GM gives (or takes) points. */
-  function givePoints(id, actor, n) {
+  const addCur = (p, cur, key, n) => ({ ...p, cur: { ...p.cur, [cur]: { gm: 0, item: 0, ...p.cur?.[cur], [key]: (p.cur?.[cur]?.[key] ?? 0) + n } } });
+
+  /** The GM gives (or takes) points, or a currency of the tree (cur: its id). */
+  function givePoints(id, actor, n, cur = "") {
     const t = get(id);
     if (!t || !isGM()) return Promise.resolve({ ok: false, reason: "not-allowed" });
-    return writeProgress(t, actor, (p) => ({ ...p, gm: p.gm + n }), "tree-give");
+    if (cur && !t.tree.currencies.some((c) => c.id === cur)) return Promise.resolve({ ok: false, reason: "missing" });
+    return writeProgress(t, actor, (p) => (cur ? addCur(p, cur, "gm", n) : { ...p, gm: p.gm + n }), "tree-give");
+  }
+
+  /** Which pool an item feeds in a tree: a currency that lists it, else the tree's points (when it takes items). */
+  function poolFor(t, itemUuid) {
+    const c = t.tree.currencies.find((x) => x.items.includes(itemUuid));
+    if (c) return c.id;
+    return t.tree.earn.item.on && (!t.tree.earn.item.uuids.length || t.tree.earn.item.uuids.includes(itemUuid)) ? "" : null;
   }
 
   /** A point from an item (the item's use calls this after the player picked the tree). */
   function itemPoint(id, actor, itemUuid, n = 1) {
     const t = get(id);
-    if (t && !t.tree.assigned.includes(actor?.id)) return Promise.resolve({ ok: false, reason: "not-assigned" });
-    if (!t?.tree.earn.item.on || (t.tree.earn.item.uuids.length && !t.tree.earn.item.uuids.includes(itemUuid))) return Promise.resolve({ ok: false, reason: "not-accepted" });
-    return writeProgress(t, actor, (p) => ({ ...p, item: p.item + n }), "tree-item-point");
+    if (t && !isMember(t, actor)) return Promise.resolve({ ok: false, reason: "not-assigned" });
+    const pool = t ? poolFor(t, itemUuid) : null;
+    if (pool === null) return Promise.resolve({ ok: false, reason: "not-accepted" });
+    return writeProgress(t, actor, (p) => (pool ? addCur(p, pool, "item", n) : { ...p, item: p.item + n }), "tree-item-point");
   }
 
-  /** The trees an item can give a point to (for "which tree gets the point?"). */
-  const treesForItem = (actor, itemUuid, sourceUuid = null) => treesOf(actor).filter((t) => t.tree.earn.item.on && (!t.tree.earn.item.uuids.length || t.tree.earn.item.uuids.includes(itemUuid) || (sourceUuid && t.tree.earn.item.uuids.includes(sourceUuid))));
+  /** The trees an item can give a point (or a currency) to (for "which tree gets the point?"). */
+  const treesForItem = (actor, itemUuid, sourceUuid = null) => treesOf(actor).filter((t) => poolFor(t, itemUuid) !== null || (sourceUuid && poolFor(t, sourceUuid) !== null));
+
+  /** What an item does to trees (board 60 B): unlock trees the character lacks, reset trees it has. */
+  const treesToUnlock = (actor, uuids) => list().filter((t) => !isMember(t, actor) && t.tree.unlockItems.some((u) => uuids.includes(u)));
+  const treesToReset = (actor, uuids) => treesOf(actor).filter((t) => t.tree.resetItems.some((u) => uuids.includes(u)));
+
+  /** Unlock a tree for a character (an item, or the GM). */
+  async function unlock(id, actor) {
+    const t = get(id);
+    if (!t || !actor) return { ok: false, reason: "missing" };
+    if (isMember(t, actor)) return { ok: false, reason: "has-tree" };
+    const r = await setUnlocked(actor, id, true);
+    return r?.ok === false ? r : { ok: true };
+  }
+
+  // A "tree" reward unlocks a tree; its undo locks it again only if nothing in it was learned (board 60 B).
+  async function applyReward(actor, reward, ctx) {
+    if (reward.kind !== "tree") return rewards ? rewards.apply(actor, reward, ctx) : null;
+    const t = get(reward.treeId);
+    if (!t) return { ok: false, reason: "reward-missing" };
+    if (isMember(t, actor)) return { kind: "tree", treeId: reward.treeId, added: false };
+    const r = await setUnlocked(actor, reward.treeId, true);
+    return r?.ok === false ? { ok: false, reason: "reward-failed" } : { kind: "tree", treeId: reward.treeId, added: true };
+  }
+  async function undoReward(actor, rec) {
+    if (rec?.kind !== "tree") return rewards?.undo(actor, rec);
+    const t = get(rec.treeId);
+    if (!rec.added || !t || Object.keys(progressOf(t, actor).ranks).length) return null;
+    return setUnlocked(actor, rec.treeId, false);
+  }
 
   /** Learn the next rank of a node: rewards first, then the rank with what they did (nothing half done). */
   const learn = (id, actor, nodeId) => queued(`${id}:${actor?.uuid}`, () => learnNow(id, actor, nodeId));
   const refund = (id, actor, nodeId, o) => queued(`${id}:${actor?.uuid}`, () => refundNow(id, actor, nodeId, o));
+  const reset = (id, actor, o) => queued(`${id}:${actor?.uuid}`, () => resetNow(id, actor, o));
 
   async function learnNow(id, actor, nodeId) {
     const v = view(id, actor);
     if (!v) return { ok: false, reason: "missing" };
-    if (!v.tree.assigned.includes(actor?.id)) return { ok: false, reason: "not-assigned" };
+    if (!isMember(v, actor)) return { ok: false, reason: "not-assigned" };
     const s = v.states[nodeId];
     if (!s?.canLearn) return { ok: false, reason: s?.reason ?? "missing" };
-    const rank = v.prog.ranks[nodeId] ?? 0;
-    const did = [];
-    if (rewards) {
-      for (const reward of v.tree.nodes[nodeId].ranks[rank].rewards) {
-        const rec = await rewards.apply(actor, reward, { treeId: id, nodeId, rank: rank + 1 });
-        if (rec?.ok === false) { for (const r of did.reverse()) await rewards.undo(actor, r); return { ok: false, reason: rec.reason ?? "reward-failed" }; }
-        if (rec) did.push(rec);
-      }
+    const res = await grant(id, actor, nodeId, v.prog.ranks[nodeId] ?? 0, false);
+    if (res?.ok === false) return res;
+    // Capstones (board 60 B): a group just completed gives its capstone for free (and that may complete another).
+    const free = [];
+    for (let guard = 0; guard < 20; guard++) {
+      const t = get(id);
+      const ready = capstonesReady(t.tree, progressOf(t, actor));
+      if (!ready.length) break;
+      const r = await grant(id, actor, ready[0], 0, true);
+      if (r?.ok === false) break;
+      free.push(ready[0]);
     }
-    // The entry keeps who learned it (shared trees: rewards went to that character) and what it cost.
-    const cost = v.tree.nodes[nodeId].ranks[rank].cost;
-    const res = await writeProgress(get(id), actor, (p) => withRank(p, nodeId, did, { actor: actor.id, cost }), "tree-learn");
-    if (res?.ok === false && rewards) for (const r of did.reverse()) await rewards.undo(actor, r);
-    return res?.ok === false ? res : { ok: true, rank: rank + 1 };
+    return { ok: true, rank: (v.prog.ranks[nodeId] ?? 0) + 1, free };
+  }
+
+  /** Give one rank: rewards first, then the rank with what they did (nothing half done). free: costs nothing. */
+  async function grant(id, actor, nodeId, rank, free) {
+    const t = get(id);
+    const r0 = t.tree.nodes[nodeId].ranks[rank];
+    const did = [];
+    for (const reward of r0.rewards) {
+      const rec = await applyReward(actor, reward, { treeId: id, nodeId, rank: rank + 1 });
+      if (rec?.ok === false) { for (const r of did.reverse()) await undoReward(actor, r); return { ok: false, reason: rec.reason ?? "reward-failed" }; }
+      if (rec) did.push(rec);
+    }
+    // The entry keeps who learned it (shared trees: rewards went to that character), what it cost and in what.
+    const res = await writeProgress(get(id), actor, (p) => withRank(p, nodeId, did, { actor: actor.id, cost: free ? 0 : r0.cost, cur: free ? "" : r0.cur }), free ? "tree-capstone" : "tree-learn");
+    if (res?.ok === false) for (const r of did.reverse()) await undoReward(actor, r);
+    return res?.ok === false ? res : { ok: true };
   }
 
   /** Refund the last rank of a node: forget the rank first, then undo what it did (on the character who got it). */
@@ -158,11 +232,46 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     const prog = progressOf(t, actor);
     const r = canRefund(t.tree, prog, nodeId);
     if (!r.ok) return r;
+    // Taking a node out of a completed group takes its capstone back first (board 60 B).
+    if ((prog.ranks[nodeId] ?? 0) === 1) {
+      for (const g of t.tree.groups) {
+        if (!g.capstone || g.capstone === nodeId || !(prog.ranks[g.capstone] > 0) || !groupNodes(t.tree, g).includes(nodeId) || capstoneGroup(t.tree, nodeId)) continue;
+        const res = await dropRank(t, actor, g.capstone);
+        if (res?.ok === false) return res;
+      }
+    }
+    return dropRank(get(id), actor, nodeId);
+  }
+
+  /** Forget the last rank of a node, then undo what it did on the character who got it. */
+  async function dropRank(t, actor, nodeId) {
+    const prog = progressOf(t, actor);
+    const rank = prog.ranks[nodeId] ?? 0;
+    const entry = [...prog.ledger].reverse().find((e) => e.node === nodeId && e.rank === rank) ?? null;
     const res = await writeProgress(t, actor, (p) => withoutRank(p, nodeId), "tree-refund");
     if (res?.ok === false) return res;
-    const owner = (r.entry?.actor && docs.actor(r.entry.actor)) || actor;
-    if (rewards) for (const rec of [...(r.entry?.did ?? [])].reverse()) await rewards.undo(owner, rec);
+    const owner = (entry?.actor && docs.actor(entry.actor)) || actor;
+    for (const rec of [...(entry?.did ?? [])].reverse()) await undoReward(owner, rec);
     return { ok: true };
+  }
+
+  /**
+   * Reset a tree (board 60 B: the GM, or an item): every learned rank is forgotten in one write and every point comes
+   * back; then what the ranks did is undone, newest first. Points given by the GM or by items stay.
+   */
+  async function resetNow(id, actor, { byGM = isGM(), viaItem = false } = {}) {
+    const t = get(id);
+    if (!t) return { ok: false, reason: "missing" };
+    if (!byGM && !viaItem) return { ok: false, reason: "not-allowed" };
+    const prog = progressOf(t, actor);
+    if (!Object.keys(prog.ranks).length) return { ok: false, reason: "none" };
+    const res = await writeProgress(t, actor, (p) => ({ ...p, ranks: {}, ledger: [] }), "tree-reset");
+    if (res?.ok === false) return res;
+    for (const e of [...prog.ledger].reverse()) {
+      const owner = (e.actor && docs.actor(e.actor)) || actor;
+      for (const rec of [...(e.did ?? [])].reverse()) await undoReward(owner, rec);
+    }
+    return { ok: true, count: prog.ledger.length };
   }
 
   /** Every progress of a tree: the shared one, or each assigned character's. → [{ actor | null, prog }] */
@@ -187,7 +296,7 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
       if (!gone.length && Object.keys(prog.ranks).every((n) => t.tree.nodes[n])) continue;
       const target = actor ?? docs.actor(t.tree.assigned[0]);
       await writeProgress(t, target, (p) => ({ ...p, ranks: Object.fromEntries(Object.entries(p.ranks).filter(([n]) => t.tree.nodes[n])), ledger: p.ledger.filter((e) => t.tree.nodes[e.node]) }), "tree-refund-removed");
-      if (rewards) for (const e of [...gone].reverse()) { const owner = (e.actor && docs.actor(e.actor)) || target; for (const rec of [...(e.did ?? [])].reverse()) await rewards.undo(owner, rec); }
+      for (const e of [...gone].reverse()) { const owner = (e.actor && docs.actor(e.actor)) || target; for (const rec of [...(e.did ?? [])].reverse()) await undoReward(owner, rec); }
     }
     return { ok: true };
   }
@@ -195,5 +304,5 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
   /** Stat rewards of every tree a character has (they count live, like item increases). → [{ inc, treeId, tree, label }] */
   const increasesOf = (actor) => treesOf(actor).flatMap((t) => statIncreases(t.tree, progressOf(t, actor)).map((x) => ({ ...x, treeId: t.id, tree: t.tree })));
 
-  return { list, get, create, edit, duplicate, remove, treesOf, view, givePoints, itemPoint, treesForItem, learn, refund, progressOf, treeOf, increasesOf, orphans, refundRemoved };
+  return { list, get, create, edit, duplicate, remove, treesOf, isMember, view, givePoints, itemPoint, treesForItem, treesToUnlock, treesToReset, unlock, learn, refund, reset, progressOf, treeOf, increasesOf, orphans, refundRemoved };
 }

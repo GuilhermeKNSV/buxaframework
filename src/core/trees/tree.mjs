@@ -7,24 +7,30 @@ import { isPlainObject } from "../deep.mjs";
  *   earn: { levels: { on, every, points }, gm: bool, item: { on, uuids: [uuid] } },
  *   assigned: [actorId],
  *   nodes: { [id]: node }, links: [{ a, b, both, or }], groups: [{ id, x, y, w, h, color, name, bg }],
- *   bg: picture behind the tree, flow: learned lines glow and flow }
+ *   bg: picture behind the tree, flow: learned lines glow and flow,
+ *   currencies: [{ id, name, img, color, levels: { on, every, points }, gm, items: [uuid] }]  (board 60 B: point types),
+ *   unlockItems: [uuid] (using one adds this tree to the character), resetItems: [uuid] (using one resets it) }
+ * A group may have a capstone (a node inside it, learned for free once every other node of the group is learned).
+ * A rank may cost a currency (`cur`: its id) instead of the tree's points.
  * node = { id, x, y, size: "sm" | "lg", shape: "square" | "round", img, label, color, rarity, start,
  *          lore, ranks: [{ cost, rewards: [reward] }], needs: [need], hidden: "no" | "shape" | "none" }
  * A link a → b: b can be learned once a is learned ("both": either way, like big passive trees).
  * An "or" link (board 60) is an exclusive choice: learning one end locks the other; it is not a path.
- * reward kinds: item | skill | effect | stat | exchange | upgrade | remove (applied by the trees service, phase 4).
- * need kinds: level { min } · item { uuid } · tree { treeId } (the path itself comes from the links).
+ * reward kinds: item | skill | effect | stat | exchange | upgrade | remove (applied by the trees service, phase 4)
+ *   | tree { treeId } (board 60: unlocks another tree for the character).
+ * need kinds: level { min } · item { uuid } · tree { treeId } · attribute { key, min } · class { names: [identifier] }
+ *   · node { treeId ("" = this tree), nodeId } · spent { min, groupId ("" = the whole tree) } (the path comes from the links).
  */
 export const TREE_VERSION = 1;
-export const TREE_LIMITS = Object.freeze({ nodes: 4000, links: 8000, groups: 400, ranks: 20, rewards: 12, needs: 8, text: 4000, name: 80, cost: 99, every: 100, points: 20, coord: 100000 });
+export const TREE_LIMITS = Object.freeze({ nodes: 4000, links: 8000, groups: 400, ranks: 20, rewards: 12, needs: 8, text: 4000, name: 80, cost: 99, every: 100, points: 20, coord: 100000, currencies: 6, items: 20 });
 export const LOOKS = Object.freeze(["framed", "stars"]);
 export const REFUNDS = Object.freeze(["players", "gm"]);
 export const PROGRESS = Object.freeze(["individual", "shared"]);
 export const SIZES = Object.freeze(["sm", "lg"]);
 export const SHAPES = Object.freeze(["square", "round"]);
 export const HIDDEN = Object.freeze(["no", "shape", "none"]);
-export const REWARD_KINDS = Object.freeze(["item", "skill", "effect", "stat", "exchange", "upgrade", "remove"]);
-export const NEED_KINDS = Object.freeze(["level", "item", "tree"]);
+export const REWARD_KINDS = Object.freeze(["item", "skill", "effect", "stat", "exchange", "upgrade", "remove", "tree"]);
+export const NEED_KINDS = Object.freeze(["level", "item", "tree", "attribute", "class", "node", "spent"]);
 
 const ID = /^[A-Za-z0-9_-]{1,32}$/;
 const str = (v, max) => (typeof v === "string" ? v.slice(0, max) : "");
@@ -39,8 +45,15 @@ export function defaultTree(name = "Skill tree") {
     schemaVersion: TREE_VERSION, name: str(name, TREE_LIMITS.name) || "Skill tree", img: "", color: "#d9b25a", bg: "", flow: true,
     look: "framed", refunds: "players", progress: "individual",
     earn: { levels: { on: true, every: 1, points: 1 }, gm: true, item: { on: false, uuids: [] } },
-    assigned: [], nodes: {}, links: [], groups: []
+    assigned: [], nodes: {}, links: [], groups: [], currencies: [], unlockItems: [], resetItems: []
   };
+}
+
+const uuids = (v) => (Array.isArray(v) ? v : []).filter(uuid).slice(0, TREE_LIMITS.items);
+const levelsOf = (l, on = true) => ({ on: on ? l?.on !== false : l?.on === true, every: int(l?.every, 1, TREE_LIMITS.every, 1), points: int(l?.points, 1, TREE_LIMITS.points, 1) });
+function readCurrency(c) {
+  if (!isPlainObject(c) || !ID.test(c.id ?? "")) return null;
+  return { id: c.id, name: str(c.name, TREE_LIMITS.name) || "Essence", img: str(c.img, 400), color: color(c.color, "#e07a7a"), levels: levelsOf(c.levels, false), gm: c.gm !== false, items: uuids(c.items) };
 }
 
 function readReward(r) {
@@ -54,6 +67,9 @@ function readReward(r) {
     out.mode = r.mode === "percent" ? "percent" : "flat";
     out.value = Number.isFinite(r.value) ? r.value : 0;
     if (!out.target?.kind) return null;
+  } else if (r.kind === "tree") {
+    if (typeof r.treeId !== "string" || !r.treeId) return null;
+    out.treeId = r.treeId.slice(0, 64);
   } else if (!out.uuid) return null;
   return out;
 }
@@ -62,13 +78,17 @@ function readNeed(n) {
   if (!isPlainObject(n) || !NEED_KINDS.includes(n.kind)) return null;
   if (n.kind === "level") return { kind: "level", min: int(n.min, 1, 1000, 1) };
   if (n.kind === "item") return uuid(n.uuid) ? { kind: "item", uuid: n.uuid } : null;
+  if (n.kind === "attribute") return { kind: "attribute", key: str(n.key, 40) || "str", min: int(n.min, 0, 1000, 10) };
+  if (n.kind === "class") return { kind: "class", names: (Array.isArray(n.names) ? n.names : []).map((x) => str(x, 40).trim().toLowerCase()).filter(Boolean).slice(0, 8) };
+  if (n.kind === "node") return { kind: "node", treeId: str(n.treeId, 64), nodeId: ID.test(n.nodeId ?? "") ? n.nodeId : "" };
+  if (n.kind === "spent") return { kind: "spent", min: int(n.min, 1, 9999, 5), groupId: ID.test(n.groupId ?? "") ? n.groupId : "" };
   return typeof n.treeId === "string" && n.treeId ? { kind: "tree", treeId: n.treeId } : null;
 }
 
 export function readNode(id, n) {
   if (!ID.test(id) || !isPlainObject(n)) return null;
   const ranks = (Array.isArray(n.ranks) ? n.ranks : []).slice(0, TREE_LIMITS.ranks).map((r) => ({
-    cost: int(r?.cost, 0, TREE_LIMITS.cost, 1),
+    cost: int(r?.cost, 0, TREE_LIMITS.cost, 1), cur: typeof r?.cur === "string" && ID.test(r.cur) ? r.cur : "",
     rewards: (Array.isArray(r?.rewards) ? r.rewards : []).slice(0, TREE_LIMITS.rewards).map(readReward).filter(Boolean)
   }));
   return {
@@ -99,8 +119,13 @@ export function readTree(flag) {
     return true;
   }).map((l) => (l.or === true ? { a: l.a, b: l.b, both: false, or: true } : { a: l.a, b: l.b, both: l.both === true }));
   const groups = (Array.isArray(flag.groups) ? flag.groups : []).slice(0, TREE_LIMITS.groups).filter((g) => isPlainObject(g) && ID.test(g.id ?? "")).map((g) => ({
-    id: g.id, x: num(g.x), y: num(g.y), w: Math.max(40, num(g.w, 200)), h: Math.max(40, num(g.h, 200)), color: color(g.color, "#d9b25a"), name: str(g.name, TREE_LIMITS.name), bg: str(g.bg, 400)
+    id: g.id, x: num(g.x), y: num(g.y), w: Math.max(40, num(g.w, 200)), h: Math.max(40, num(g.h, 200)), color: color(g.color, "#d9b25a"), name: str(g.name, TREE_LIMITS.name), bg: str(g.bg, 400),
+    capstone: nodes[g.capstone] ? g.capstone : ""
   }));
+  const currencies = (Array.isArray(flag.currencies) ? flag.currencies : []).slice(0, TREE_LIMITS.currencies).map(readCurrency).filter(Boolean);
+  // A rank priced in a currency the tree no longer has costs the tree's points.
+  const curIds = new Set(currencies.map((c) => c.id));
+  for (const node of Object.values(nodes)) for (const r of node.ranks) if (r.cur && !curIds.has(r.cur)) r.cur = "";
   const e = isPlainObject(flag.earn) ? flag.earn : {};
   return {
     schemaVersion: TREE_VERSION, name: str(flag.name, TREE_LIMITS.name) || "Skill tree", img: str(flag.img, 400), color: color(flag.color, "#d9b25a"),
@@ -112,7 +137,7 @@ export function readTree(flag) {
       item: { on: e.item?.on === true, uuids: (Array.isArray(e.item?.uuids) ? e.item.uuids : []).filter(uuid).slice(0, 20) }
     },
     assigned: (Array.isArray(flag.assigned) ? flag.assigned : []).filter((x) => typeof x === "string" && x).slice(0, 200),
-    nodes, links, groups
+    nodes, links, groups, currencies, unlockItems: uuids(flag.unlockItems), resetItems: uuids(flag.resetItems)
   };
 }
 
@@ -156,3 +181,9 @@ export function boundsOf(tree) {
   for (const g of tree.groups) { x0 = Math.min(x0, g.x); y0 = Math.min(y0, g.y); x1 = Math.max(x1, g.x + g.w); y1 = Math.max(y1, g.y + g.h); }
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
+
+/** The nodes inside a group's frame (by position). */
+export const groupNodes = (tree, g) => Object.values(tree.nodes).filter((n) => n.x >= g.x && n.x <= g.x + g.w && n.y >= g.y && n.y <= g.y + g.h).map((n) => n.id);
+
+/** The group whose capstone a node is, or null. */
+export const capstoneGroup = (tree, id) => tree.groups.find((g) => g.capstone === id) ?? null;

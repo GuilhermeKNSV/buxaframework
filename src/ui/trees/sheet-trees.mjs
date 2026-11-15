@@ -19,6 +19,8 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
   const F = (k, d) => env.game.i18n.format(k, d);
   const state = new WeakMap(); // sheet → { treeId, views: Map(treeId → view), canvas, pinned }
   const reduced = () => env.document.documentElement.classList.contains("bxf-reduced-motion") || env.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
+  /** Points and point types left in a tree (the unspent cues). */
+  const leftIn = (id, actor) => { const v = trees.view(id, actor); return v ? Math.max(0, v.points.left) + Object.values(v.currencies ?? {}).reduce((n, c) => n + Math.max(0, c.left), 0) : 0; };
   const info = (uuid) => {
     try {
       const d = env.foundry.utils.fromUuidSync?.(uuid);
@@ -46,9 +48,11 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
     const cur = s.treeId ? trees.view(s.treeId, actor) : null;
     return {
       none: !mine.length, isGM: env.game.user.isGM,
-      trees: mine.map((t) => { const left = trees.view(t.id, actor)?.points.left ?? 0; return { id: t.id, name: t.tree.name, color: t.tree.color, img: t.tree.img, on: t.id === s.treeId, left, ready: left > 0 }; }),
-      unspent: mine.some((t) => (trees.view(t.id, actor)?.points.left ?? 0) > 0),
-      points: cur ? { left: cur.points.left, text: cur.nextAt ? F("BUXA.TreeSheet.NextAt", { level: cur.nextAt }) : "" } : null
+      trees: mine.map((t) => { const left = leftIn(t.id, actor); return { id: t.id, name: t.tree.name, color: t.tree.color, img: t.tree.img, on: t.id === s.treeId, left, ready: left > 0 }; }),
+      unspent: mine.some((t) => leftIn(t.id, actor) > 0),
+      points: cur ? { left: cur.points.left, text: cur.nextAt ? F("BUXA.TreeSheet.NextAt", { level: cur.nextAt }) : "" } : null,
+      // Board 60 B: the tree's point types beside its points.
+      currencies: cur ? cur.tree.currencies.map((c) => ({ name: c.name, img: c.img, color: c.color, left: cur.currencies?.[c.id]?.left ?? 0 })) : []
     };
   }
 
@@ -88,6 +92,8 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
     const r = await act(op, { treeId: s.treeId, actorUuid: sheet.actor.uuid, nodeId });
     if (r?.ok === false) { s.celebrate = null; if (!quiet) notices.warn(L(`BUXA.TreeNode.Why.${r.reason}`)); return r; }
     s.pinned = quiet ? null : nodeId;
+    // A completed group gives its capstone: it bursts too (board 60 B).
+    for (const f of r?.free ?? []) s.canvas?.celebrate(f);
     if (op === "learn") { const plan = (s.plans.get(s.treeId) ?? []).filter((x) => x !== nodeId || !maxed(sheet, x)); s.plans.set(s.treeId, plan); }
     return r;
   }
@@ -192,7 +198,10 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
     if (!node || !box) return;
     const st = v.states[id];
     const refundOk = (v.prog.ranks[id] ?? 0) > 0 && (v.tree.refunds === "players" || env.game.user.isGM) && canRefund(v.tree, v.prog, id).ok;
-    const card = nodeCard(node, st, v.tree, { localize: L, format: F, info, statLabel, treeName: (tid) => trees.get(tid)?.tree.name, canRefund: refundOk });
+    const nodeName = (tid, nid) => { const n = (tid ? trees.get(tid)?.tree : v.tree)?.nodes[nid]; return n ? n.label || L("BUXA.TreeNode.Unnamed") : null; };
+    const groupName = (gid) => (gid ? v.tree.groups.find((g) => g.id === gid)?.name || L("BUXA.TreeEd.NewGroup") : v.tree.name);
+    const attrName = (k) => { const a = env.CONFIG.DND5E?.abilities?.[k]; return a ? L(a.label ?? k) : k; };
+    const card = nodeCard(node, st, v.tree, { localize: L, format: F, info, statLabel, treeName: (tid) => trees.get(tid)?.tree.name, canRefund: refundOk, nodeName, groupName, attrName });
     if (card.why && st.reason === "excluded") card.why = F("BUXA.TreeSheet.Chose", { name: v.tree.nodes[st.excludedBy]?.label || L("BUXA.TreeNode.Unnamed") });
     const plan = s.plans.get(s.treeId) ?? [];
     const path = !(v.prog.ranks[id] > 0) ? pathTo(v.tree, v.prog, id) : null;

@@ -28,6 +28,8 @@
     <button type="button" class="bxf-ti__bg" data-ins-do="groupBg" aria-label="{{localize "BUXA.TreeEd.Background"}}">{{#if group.bg}}<img src="{{group.bg}}" alt="">{{else}}<i class="fa-solid fa-image" inert></i><span>{{localize "BUXA.TreeEd.Background"}}</span>{{/if}}</button>
     {{#if group.bg}}<button type="button" class="bxf-btn bxf-btn--quiet" data-ins-do="noGroupBg">{{localize "BUXA.TreeEd.NoBackground"}}</button>{{/if}}
   </div>
+  {{#if group.hasInside}}<label class="bxf-field"><span>{{localize "BUXA.TreeEd.Capstone"}}</span><select data-ins="groupCap"><option value="">{{localize "BUXA.TreeEd.NoCapstone"}}</option>{{#each group.inside}}<option value="{{id}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+  <p class="bxf-ti__say">{{localize "BUXA.TreeEd.CapstoneSay"}}</p>{{/if}}
   <p class="bxf-ti__say">{{localize "BUXA.TreeEd.GroupHint"}}</p>
   <button type="button" class="bxf-btn bxf-ti__danger" data-ins-do="deleteGroup"><i class="fa-solid fa-trash" inert></i> {{localize "BUXA.TreeEd.DeleteGroup"}}</button>
 </div>
@@ -68,7 +70,7 @@
 <div class="bxf-ti__sec">
   <div class="bxf-ti__row"><span class="bxf-ti__cap bxf-ti__grow">{{localize "BUXA.TreeEd.RankCount"}}</span><span class="bxf-ti__step"><button type="button" data-ins-do="rankLess" aria-label="−">−</button><b>{{rankCount}}</b><button type="button" data-ins-do="rankMore" aria-label="+">+</button></span></div>
   {{#if multi}}<div class="bxf-ti__ranks">{{#each ranks}}<button type="button" class="bxf-ti__rank{{#if on}} is-on{{/if}}" data-ins-rank="{{i}}" aria-pressed="{{on}}">{{label}}{{#if count}}<i aria-hidden="true"></i>{{/if}}</button>{{/each}}</div>{{/if}}
-  <div class="bxf-ti__row"><span class="bxf-ti__grow">{{#if multi}}{{localize "BUXA.TreeEd.RankCost"}} {{rank.n}}{{else}}{{localize "BUXA.TreeEd.Cost"}}{{/if}}</span><input type="number" class="bxf-ti__num" min="0" max="99" data-ins="cost" value="{{rank.cost}}" aria-label="{{localize "BUXA.TreeEd.Cost"}}"></div>
+  <div class="bxf-ti__row"><span class="bxf-ti__grow">{{#if multi}}{{localize "BUXA.TreeEd.RankCost"}} {{rank.n}}{{else}}{{localize "BUXA.TreeEd.Cost"}}{{/if}}</span><input type="number" class="bxf-ti__num" min="0" max="99" data-ins="cost" value="{{rank.cost}}" aria-label="{{localize "BUXA.TreeEd.Cost"}}">{{#if rank.curs}}<select class="bxf-ti__cur" data-ins="rankCur" aria-label="{{localize "BUXA.TreeEd.PaidIn"}}">{{#each rank.curs}}<option value="{{id}}" {{#if on}}selected{{/if}}>{{name}}</option>{{/each}}</select>{{/if}}</div>
   <span class="bxf-ti__cap">{{localize "BUXA.TreeEd.Rewards"}}</span>
   {{#each rank.rewards}}
   <div class="bxf-ti__reward">
@@ -76,6 +78,9 @@
     {{#if isStat}}
     <div class="bxf-ti__row"><select data-ins="statTarget" data-i="{{i}}" class="bxf-ti__grow" aria-label="{{localize "BUXA.TreeEd.StatTarget"}}">{{#each targets}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
     <div class="bxf-ti__row"><input type="number" class="bxf-ti__num" step="0.5" data-ins="statValue" data-i="{{i}}" value="{{value}}" aria-label="{{localize "BUXA.TreeEd.Value"}}"><span class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt{{#if flat}} is-on{{/if}}" data-ins-do="statFlat" data-i="{{i}}">{{localize "BUXA.TreeEd.Flat"}}</button><button type="button" class="bxf-seg__opt{{#unless flat}} is-on{{/unless}}" data-ins-do="statPct" data-i="{{i}}">%</button></span></div>
+    {{else if isTree}}
+    <div class="bxf-ti__row"><select data-ins="rewardTree" data-i="{{i}}" class="bxf-ti__grow" aria-label="{{localize "BUXA.TreeNode.Kind.tree"}}"><option value="">—</option>{{#each trees}}<option value="{{id}}" {{#if on}}selected{{/if}}>{{name}}</option>{{/each}}</select></div>
+    <p class="bxf-ti__say">{{localize "BUXA.TreeEd.TreeRewardSay"}}</p>
     {{else}}
     <div class="bxf-ti__drop{{#if a.gone}} is-bad{{/if}}" data-ins-drop="reward:{{i}}:uuid">{{#if a}}{{#if a.img}}<img src="{{a.img}}" alt="">{{/if}}<span>{{a.name}}</span>{{else}}<em>{{aHint}}</em>{{/if}}</div>
     {{#if isPair}}<i class="fa-solid fa-arrow-down bxf-ti__arrow" inert></i><div class="bxf-ti__drop{{#if b.gone}} is-bad{{/if}}" data-ins-drop="reward:{{i}}:to">{{#if b}}{{#if b.img}}<img src="{{b.img}}" alt="">{{/if}}<span>{{b.name}}</span>{{else}}<em>{{localize "BUXA.TreeEd.Drop.to"}}</em>{{/if}}</div>{{/if}}
@@ -91,13 +96,18 @@
 <div class="bxf-ti__sec">
   <p class="bxf-ti__say">{{localize "BUXA.TreeEd.NeedsSay"}}</p>
   {{#each needs}}
-  <div class="bxf-ti__need">
+  <div class="bxf-ti__need{{#if isSpent}} is-wrap{{/if}}">
     {{#if isLevel}}<span>{{localize "BUXA.TreeEd.Need.level"}}</span><input type="number" class="bxf-ti__num" min="1" max="1000" data-ins="needMin" data-i="{{i}}" value="{{min}}" aria-label="{{localize "BUXA.TreeEd.Need.level"}}">{{/if}}
     {{#if isItem}}<div class="bxf-ti__drop bxf-ti__grow{{#if item.gone}} is-bad{{/if}}" data-ins-drop="need:{{i}}">{{#if item}}{{#if item.img}}<img src="{{item.img}}" alt="">{{/if}}<span>{{item.name}}</span>{{else}}<em>{{localize "BUXA.TreeEd.Drop.item"}}</em>{{/if}}</div>{{/if}}
     {{#if isTree}}<select class="bxf-ti__grow" data-ins="needTree" data-i="{{i}}" aria-label="{{localize "BUXA.TreeEd.Need.tree"}}"><option value="">—</option>{{#each trees}}<option value="{{id}}" {{#if on}}selected{{/if}}>{{name}}</option>{{/each}}</select>{{/if}}
+    {{#if isAttr}}<select class="bxf-ti__grow" data-ins="needKey" data-i="{{i}}" aria-label="{{localize "BUXA.TreeEd.Need.attribute"}}">{{#each abilities}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select><span>≥</span><input type="number" class="bxf-ti__num" min="0" max="1000" data-ins="needScore" data-i="{{i}}" value="{{min}}" aria-label="{{localize "BUXA.TreeEd.MinScore"}}">{{/if}}
+    {{#if isClass}}<span>{{localize "BUXA.TreeEd.Need.class"}}</span><input type="text" class="bxf-ti__grow" list="bxf-ti-classes" data-ins="needClass" data-i="{{i}}" value="{{names}}" placeholder="{{localize "BUXA.TreeEd.ClassHint"}}" aria-label="{{localize "BUXA.TreeEd.Need.class"}}">{{/if}}
+    {{#if isNode}}<span>{{localize "BUXA.TreeEd.Learned"}}</span><div class="bxf-ti__col bxf-ti__grow"><select data-ins="needNodeTree" data-i="{{i}}" aria-label="{{localize "BUXA.TreeEd.Need.tree"}}"><option value="">{{localize "BUXA.TreeEd.ThisTree"}}</option>{{#each trees}}<option value="{{id}}" {{#if on}}selected{{/if}}>{{name}}</option>{{/each}}</select><select data-ins="needNode" data-i="{{i}}" aria-label="{{localize "BUXA.TreeEd.Need.node"}}"><option value="">—</option>{{#each nodes}}<option value="{{id}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>{{/if}}
+    {{#if isSpent}}<span>{{localize "BUXA.TreeEd.Need.spent"}}</span><input type="number" class="bxf-ti__num" min="1" max="9999" data-ins="needMin" data-i="{{i}}" value="{{min}}" aria-label="{{localize "BUXA.TreeEd.Need.spent"}}"><i class="bxf-ti__break" aria-hidden="true"></i><span class="bxf-ti__in">{{localize "BUXA.TreeEd.SpentIn"}}</span><select class="bxf-ti__grow bxf-ti__in" data-ins="needGroup" data-i="{{i}}" aria-label="{{localize "BUXA.TreeEd.SpentIn"}}"><option value="">{{localize "BUXA.TreeEd.WholeTree"}}</option>{{#each groups}}<option value="{{id}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
     <button type="button" class="bxf-ti__x" data-ins-do="unneed" data-i="{{i}}" aria-label="{{localize "BUXA.Tree.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button>
   </div>
   {{/each}}
+  <datalist id="bxf-ti-classes">{{#each classes}}<option value="{{this}}"></option>{{/each}}</datalist>
   <div class="bxf-ti__adds">{{#each needKinds}}<button type="button" class="bxf-ti__add" data-ins-do="need" data-kind="{{id}}">+ {{label}}</button>{{/each}}</div>
 </div>
 {{/if}}
