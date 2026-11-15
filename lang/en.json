@@ -3170,7 +3170,8 @@
       "Imported": "Imported {name}.",
       "DelCurTitle": "Delete a point type",
       "DelCurAsk": "Delete {name}?",
-      "DelCurAskUsed": "Delete {name}? {n} ranks are paid in it: they will cost the tree's points instead."
+      "DelCurAskUsed": "Delete {name}? {n} ranks are paid in it: they will cost the tree's points instead.",
+      "EarnLevel1": "{n} pt / level"
     },
     "TreeSheet": {
       "Tab": "Skill trees",
@@ -3554,6 +3555,30 @@
       "Undo": "Undo",
       "Undone": "Taken back.",
       "Gm": "GM"
+    },
+    "TreeTab": {
+      "HeroTitle": "Build your first skill tree",
+      "HeroText": "Characters spend points on nodes that give skills, items, effects and stats. Pick a start:",
+      "Start": {
+        "blank": "Blank tree",
+        "blankSub": "An empty canvas and the editor",
+        "class": "Class tree",
+        "classSub": "3 branches of 5, a capstone each",
+        "web": "Passive web",
+        "webSub": "Rings of small bonuses, like big ARPG trees",
+        "import": "Import a file",
+        "importSub": "A tree exported from another world"
+      },
+      "Find": "Find a tree…",
+      "NoMatch": "No tree matches.",
+      "Recent": "Recent",
+      "Edit": "Edit",
+      "Assign": "Assign",
+      "Overview": "Overview",
+      "PartyPoints": "party: {n} pts",
+      "NoOne": "not assigned yet",
+      "WithPoints": "{n} with points",
+      "NoPoints": "nobody has points"
     }
   }
 }

@@ -1,13 +1,19 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
 <link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
-<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/.claude/worktrees/agent-a9b90ea7248781728/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;display:block}</style></head><body class="vtt game system-dnd5e theme-dark"><section id="w" class="tab sidebar-tab bxf bxf-trees-tab" style="width:300px;height:220px;background:#0b0a13"><div class="bxf-trees">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;display:block}</style></head><body class="vtt game system-dnd5e theme-dark"><section id="w" class="tab sidebar-tab bxf bxf-trees-tab" style="width:300px;height:620px;background:#0b0a13"><div class="bxf-trees">
   <header class="bxf-trees__head">
     <span class="bxf-trees__title">Skill trees</span>
-    <button type="button" class="bxf-trees__new" data-action="bxfTreeImport" aria-label="Import a tree"><i class="fa-solid fa-file-import" inert></i></button>
-    <button type="button" class="bxf-trees__new" data-action="bxfTreeNew"><i class="fa-solid fa-plus" inert></i> Tree</button>
   </header>
-  <p class="bxf-trees__empty">No skill trees yet. Make one with + Tree.</p>
-  <div class="bxf-trees__list">
+  <div class="bxf-trees__hero">
+    <svg class="bxf-trees__art" viewBox="0 0 120 70" aria-hidden="true"><path d="M60 14 L30 52 M60 14 L90 52" /><rect x="51" y="5" width="18" height="18" /><rect x="21" y="43" width="18" height="18" /><rect x="81" y="43" width="18" height="18" /></svg>
+    <b>Build your first skill tree</b>
+    <p>Characters spend points on nodes that give skills, items, effects and stats. Pick a start:</p>
+  </div>
+  <div class="bxf-trees__starts">
+    <button type="button" class="bxf-trees__start" data-action="bxfTreeStart" data-kind="blank" style="--c: #d9b25a"><span class="bxf-trees__si"><i class="fa-solid fa-plus" inert></i></span><span class="bxf-trees__st"><b>Blank tree</b><small>An empty canvas and the editor</small></span></button>
+    <button type="button" class="bxf-trees__start" data-action="bxfTreeStart" data-kind="class" style="--c: #c96bd8"><span class="bxf-trees__si"><i class="fa-solid fa-sitemap" inert></i></span><span class="bxf-trees__st"><b>Class tree</b><small>3 branches of 5, a capstone each</small></span></button>
+    <button type="button" class="bxf-trees__start" data-action="bxfTreeStart" data-kind="web" style="--c: #7cc8ff"><span class="bxf-trees__si"><i class="fa-solid fa-circle-nodes" inert></i></span><span class="bxf-trees__st"><b>Passive web</b><small>Rings of small bonuses, like big ARPG trees</small></span></button>
+    <button type="button" class="bxf-trees__start" data-action="bxfTreeStart" data-kind="import" style="--c: #5fd08a"><span class="bxf-trees__si"><i class="fa-solid fa-file-import" inert></i></span><span class="bxf-trees__st"><b>Import a file</b><small>A tree exported from another world</small></span></button>
   </div>
 </div>
 </section></body></html>

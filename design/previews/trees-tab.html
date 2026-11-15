@@ -1,28 +1,69 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
 <link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
-<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/.claude/worktrees/agent-a9b90ea7248781728/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;display:block}</style></head><body class="vtt game system-dnd5e theme-dark"><section id="w" class="tab sidebar-tab bxf bxf-trees-tab" style="width:300px;height:520px;background:#0b0a13"><div class="bxf-trees">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;display:block}</style></head><body class="vtt game system-dnd5e theme-dark"><section id="w" class="tab sidebar-tab bxf bxf-trees-tab" style="width:300px;height:760px;background:#0b0a13"><div class="bxf-trees">
   <header class="bxf-trees__head">
     <span class="bxf-trees__title">Skill trees</span>
-    <button type="button" class="bxf-trees__new" data-action="bxfTreeImport" aria-label="Import a tree"><i class="fa-solid fa-file-import" inert></i></button>
+    <button type="button" class="bxf-trees__ib" data-action="bxfTreeImport" aria-label="Import a tree"><i class="fa-solid fa-file-import" inert></i></button>
     <button type="button" class="bxf-trees__new" data-action="bxfTreeNew"><i class="fa-solid fa-plus" inert></i> Tree</button>
   </header>
-  
+  <input type="search" class="bxf-trees__find" data-trees-find value="" placeholder="Find a tree…" aria-label="Find a tree…">
   <div class="bxf-trees__list">
-    <div class="bxf-trees__row" data-tree="m" data-action="bxfTreeOpen" role="button" tabindex="0" style="--c: #c9a8ff">
-      <span class="bxf-trees__ic"><i class="fa-solid fa-diagram-project" inert></i></span>
-      <span class="bxf-trees__text"><b>Mage</b><small>Individual — each has their own · 1 pt / 5 levels · 34 nodes</small></span>
-      <span class="bxf-trees__people"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="Aria" title="Aria"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="Borin" title="Borin"></span>
-    </div>
-    <div class="bxf-trees__row" data-tree="d" data-action="bxfTreeOpen" role="button" tabindex="0" style="--c: #e07a7a">
-      <span class="bxf-trees__ic"><i class="fa-solid fa-diagram-project" inert></i></span>
-      <span class="bxf-trees__text"><b>Ancient Demon Magic of the Forgotten Ninth Circle</b><small>Individual — each has their own · from an item · 12 nodes</small></span>
-      <span class="bxf-trees__people"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="Aria" title="Aria"></span>
-    </div>
-    <div class="bxf-trees__row" data-tree="p" data-action="bxfTreeOpen" role="button" tabindex="0" style="--c: #5fd08a">
-      <span class="bxf-trees__ic"><i class="fa-solid fa-diagram-project" inert></i></span>
-      <span class="bxf-trees__text"><b>Party Banner</b><small>Shared — learned together · GM gives points · 9 nodes</small></span>
-      <span class="bxf-trees__people"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="Aria" title="Aria"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="Borin" title="Borin"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="Aria" title="Aria"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="Borin" title="Borin"></span>
-    </div>
+    <article class="bxf-trees__card is-ready" data-tree="m" style="--c: #c96bd8">
+      <button type="button" class="bxf-trees__ban" data-action="bxfTreeOpen">
+        <span class="bxf-trees__pic"><i class="fa-solid fa-diagram-project" inert></i></span>
+        <span class="bxf-trees__nm"><b>Mage</b><small>Individual · 34 nodes · 1 pt / level</small></span>
+      </button>
+      <div class="bxf-trees__ppl">
+        <span class="bxf-trees__av" title="Aria"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="Aria"><b>3</b></span><span class="bxf-trees__av" title="Borin"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="Borin"></span><span class="bxf-trees__av" title="Sela"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="Sela"><b>1</b></span>
+        
+        <span class="bxf-trees__status">2 with points</span>
+      </div>
+      <div class="bxf-trees__acts">
+        <button type="button" class="is-main" data-action="bxfTreeOpen"><i class="fa-solid fa-pen" inert></i> Edit</button>
+        <button type="button" data-action="bxfTreeAssign"><i class="fa-solid fa-user-plus" inert></i> Assign</button>
+        <button type="button" data-action="bxfTreeOverview"><i class="fa-solid fa-table-cells" inert></i> Overview</button>
+        <button type="button" class="is-icon" data-action="bxfTreeMore" aria-label="More"><i class="fa-solid fa-ellipsis" inert></i></button>
+      </div>
+    </article>
+    <article class="bxf-trees__card" data-tree="d" style="--c: #e07a7a">
+      <button type="button" class="bxf-trees__ban" data-action="bxfTreeOpen">
+        <span class="bxf-trees__pic"><i class="fa-solid fa-diagram-project" inert></i></span>
+        <span class="bxf-trees__nm"><b>Ancient Demon Magic of the Forgotten Ninth Circle</b><small>Individual · 12 nodes · from an item</small></span>
+      </button>
+      <div class="bxf-trees__ppl">
+        <span class="bxf-trees__av" title="Aria"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="Aria"></span>
+        
+        <span class="bxf-trees__status">nobody has points</span>
+      </div>
+      <div class="bxf-trees__acts">
+        <button type="button" class="is-main" data-action="bxfTreeOpen"><i class="fa-solid fa-pen" inert></i> Edit</button>
+        <button type="button" data-action="bxfTreeAssign"><i class="fa-solid fa-user-plus" inert></i> Assign</button>
+        <button type="button" data-action="bxfTreeOverview"><i class="fa-solid fa-table-cells" inert></i> Overview</button>
+        <button type="button" class="is-icon" data-action="bxfTreeMore" aria-label="More"><i class="fa-solid fa-ellipsis" inert></i></button>
+      </div>
+    </article>
+    <article class="bxf-trees__card is-ready" data-tree="p" style="--c: #5fd08a">
+      <button type="button" class="bxf-trees__ban" data-action="bxfTreeOpen">
+        <span class="bxf-trees__pic"><i class="fa-solid fa-diagram-project" inert></i></span>
+        <span class="bxf-trees__nm"><b>Party Banner</b><small>Shared · 9 nodes · 1 pt / level</small></span>
+      </button>
+      <div class="bxf-trees__ppl">
+        <span class="bxf-trees__av" title="Aria"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="Aria"></span><span class="bxf-trees__av" title="Borin"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="Borin"></span><span class="bxf-trees__av" title="Sela"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="Sela"></span><span class="bxf-trees__av" title="Nyx"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="Nyx"></span>
+        
+        <span class="bxf-trees__status">party: 2 pts</span>
+      </div>
+      <div class="bxf-trees__acts">
+        <button type="button" class="is-main" data-action="bxfTreeOpen"><i class="fa-solid fa-pen" inert></i> Edit</button>
+        <button type="button" data-action="bxfTreeAssign"><i class="fa-solid fa-user-plus" inert></i> Assign</button>
+        <button type="button" data-action="bxfTreeOverview"><i class="fa-solid fa-table-cells" inert></i> Overview</button>
+        <button type="button" class="is-icon" data-action="bxfTreeMore" aria-label="More"><i class="fa-solid fa-ellipsis" inert></i></button>
+      </div>
+    </article>
+    
   </div>
+  <span class="bxf-trees__cap">Recent</span>
+  <ol class="bxf-trees__feed">
+    <li class="is-learn"><time>21:04</time><span>Aria learned Iron Will (3)</span></li><li class="is-give"><time>20:58</time><span>GM gave Borin +2 points</span></li>
+  </ol>
 </div>
 </section></body></html>

@@ -15,12 +15,20 @@ const tab = Handlebars.compile(readFileSync(`${root}templates/trees/tab.hbs`, "u
 const cfg = Handlebars.compile(readFileSync(`${root}templates/trees/config.hbs`, "utf8"));
 const ovw = Handlebars.compile(readFileSync(`${root}templates/trees/overview.hbs`, "utf8"));
 const face = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/${p}`).href;
-const people = [{ name: "Aria", img: face("svg/mystery-man.svg") }, { name: "Borin", img: face("svg/mystery-man.svg") }];
-const tabCtx = { rows: [
-  { id: "m", name: "Mage", color: "#c9a8ff", img: "", sub: "Individual — each has their own · 1 pt / 5 levels · 34 nodes", people },
-  { id: "d", name: "Ancient Demon Magic of the Forgotten Ninth Circle", color: "#e07a7a", img: "", sub: "Individual — each has their own · from an item · 12 nodes", people: people.slice(0, 1) },
-  { id: "p", name: "Party Banner", color: "#5fd08a", img: "", sub: "Shared — learned together · GM gives points · 9 nodes", people: [...people, ...people] }
-] };
+const { tabView } = await import("../src/ui/trees/tab-context.mjs");
+const { defaultTree } = await import("../src/core/trees/tree.mjs");
+const F = (k, d = {}) => L(k).replace(/\{(\w+)\}/g, (_, x) => d[x] ?? "");
+const mk = (id, name, color, o = {}) => ({ id, tree: { ...defaultTree(name), color, nodes: Object.fromEntries(Array.from({ length: o.n ?? 9 }, (_, i) => [`n${i}`, {}])), ...o.tree } });
+const who = (list) => list.map(([name, left], i) => ({ id: `a${i}`, name, img: face("svg/mystery-man.svg"), left }));
+const sample = [
+  mk("m", "Mage", "#c96bd8", { n: 34 }),
+  mk("d", "Ancient Demon Magic of the Forgotten Ninth Circle", "#e07a7a", { n: 12, tree: { earn: { levels: { on: false, every: 1, points: 1 }, gm: true, item: { on: true, uuids: [] } } } }),
+  mk("p", "Party Banner", "#5fd08a", { tree: { progress: "shared" } })
+];
+const ppl = { m: who([["Aria", 3], ["Borin", 0], ["Sela", 1]]), d: who([["Aria", 0]]), p: who([["Aria", 2], ["Borin", 2], ["Sela", 2], ["Nyx", 2]]) };
+const recentLines = [{ time: "21:04", text: "Aria learned Iron Will (3)", kind: "learn" }, { time: "20:58", text: "GM gave Borin +2 points", kind: "give" }];
+const tabCtx = tabView({ trees: sample, people: (t) => ppl[t.id], recent: recentLines, query: "", L, F });
+const emptyCtx = tabView({ trees: [], people: () => [], recent: [], query: "", L, F });
 const seg = (key, list, on) => list.map((id) => ({ id, key, label: L(`BUXA.Tree.${key}.${id}`), on: on === id }));
 const settings = { assign: false, name: "Mage", img: "", color: "#c9a8ff", progress: seg("Progress", ["individual", "shared"], "individual"), refunds: seg("Refunds", ["players", "gm"], "players"), look: seg("Look", ["framed", "stars"], "framed"), levelsOn: true, every: 5, points: 1, gmOn: true, itemOn: true, items: [{ uuid: "Item.h", name: "Demon Heart" }], max: { points: 20, every: 100 },
   currencies: [{ id: "ess", name: "Demon Essence", img: "", color: "#e07a7a", levels: { on: false, every: 1, points: 1 }, gm: true, items: [{ uuid: "Item.h2", name: "Demon Heart of the Ninth Circle" }] }], canAddCurrency: true,
@@ -39,8 +47,8 @@ mkdirSync(`${root}design/previews`, { recursive: true });
 const browser = await chromium.launch();
 let failures = 0;
 const shots = [
-  ["tab", 300, `<section id="w" class="tab sidebar-tab bxf bxf-trees-tab" style="width:300px;height:520px;background:#0b0a13">${tab(tabCtx)}</section>`, "#w"],
-  ["tab-empty", 300, `<section id="w" class="tab sidebar-tab bxf bxf-trees-tab" style="width:300px;height:220px;background:#0b0a13">${tab({ rows: [], empty: true })}</section>`, "#w"],
+  ["tab", 300, `<section id="w" class="tab sidebar-tab bxf bxf-trees-tab" style="width:300px;height:760px;background:#0b0a13">${tab(tabCtx)}</section>`, "#w"],
+  ["tab-empty", 300, `<section id="w" class="tab sidebar-tab bxf bxf-trees-tab" style="width:300px;height:620px;background:#0b0a13">${tab(emptyCtx)}</section>`, "#w"],
   ["settings", 480, `<div id="w">${foundryWindow({ classes: "bxf bxf-tree-config", title: "Settings · Mage", body: cfg(settings), width: 480, height: 0 }).replace(/height:0px;/, "height:auto;")}</div>`, "#w .window-content"],
   ["overview", 640, `<div id="w">${foundryWindow({ classes: "bxf bxf-tree-overview", title: "Overview · Mage", body: ovw(overview), width: 640, height: 600 })}</div>`, "#w .window-content"],
   ["overview-narrow", 420, `<div id="w">${foundryWindow({ classes: "bxf bxf-tree-overview", title: "Overview · Mage", body: ovw(overview), width: 420, height: 600 })}</div>`, "#w .window-content"],

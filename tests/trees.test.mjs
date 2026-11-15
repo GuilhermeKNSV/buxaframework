@@ -536,3 +536,33 @@ describe("board 62: things dragged in", () => {
     expect(readTree({ ...two, schemaVersion: 1 }).nodes.f.ranks[0].rewards).toHaveLength(2);
   });
 });
+
+import { tabView } from "../src/ui/trees/tab-context.mjs";
+import { starterTree } from "../src/core/trees/starters.mjs";
+describe("board 63: sidebar tab", () => {
+  const L = (k) => k;
+  const F = (k, d) => `${k}:${JSON.stringify(d)}`;
+  it("starts when empty; cards say who has points; search filters", () => {
+    expect(tabView({ trees: [], people: () => [], L, F })).toMatchObject({ empty: true, cards: [] });
+    expect(tabView({ trees: [], people: () => [], L, F }).starters.map((s) => s.id)).toEqual(["blank", "class", "web", "import"]);
+    const trees = [{ id: "m", tree: { ...defaultTree("Mage") } }, { id: "p", tree: { ...defaultTree("Banner"), progress: "shared" } }];
+    const people = (t) => (t.id === "m" ? [{ id: "a", name: "Aria", img: "", left: 3 }, { id: "b", name: "Borin", img: "", left: 0 }] : [{ id: "a", name: "Aria", img: "", left: 2 }]);
+    const v = tabView({ trees, people, L, F });
+    expect(v.cards[0]).toMatchObject({ ready: true, status: 'BUXA.TreeTab.WithPoints:{"n":1}' });
+    expect(v.cards[0].people.map((p) => p.badge)).toEqual(["3", ""]);
+    expect(v.cards[1]).toMatchObject({ ready: true, status: 'BUXA.TreeTab.PartyPoints:{"n":2}' });
+    expect(v.cards[1].people[0].badge).toBe("");
+    expect(tabView({ trees, people, query: "ban", L, F }).cards.map((c) => c.id)).toEqual(["p"]);
+    expect(tabView({ trees, people, query: "zzz", L, F }).none).toBe(true);
+  });
+  it("starter shapes are valid trees", () => {
+    let i = 0;
+    const cls = readTree(starterTree("class", "C", () => `n${i++}`));
+    expect(Object.keys(cls.nodes)).toHaveLength(19);
+    expect(cls.groups.every((g) => g.capstone)).toBe(true);
+    expect(Object.values(cls.nodes).filter((n) => n.start)).toHaveLength(1);
+    const web = readTree(starterTree("web", "W", () => `w${i++}`));
+    expect(Object.keys(web.nodes)).toHaveLength(31);
+    expect(treeProblems(web)).toEqual([]);
+  });
+});
