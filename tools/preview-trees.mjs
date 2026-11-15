@@ -47,8 +47,8 @@ mkdirSync(`${root}design/previews`, { recursive: true });
 const browser = await chromium.launch();
 let failures = 0;
 const shots = [
-  ["tab", 300, `<section id="w" class="tab sidebar-tab bxf bxf-trees-tab" style="width:300px;height:760px;background:#0b0a13">${tab(tabCtx)}</section>`, "#w"],
-  ["tab-empty", 300, `<section id="w" class="tab sidebar-tab bxf bxf-trees-tab" style="width:300px;height:620px;background:#0b0a13">${tab(emptyCtx)}</section>`, "#w"],
+  ["tab", 300, `<section id="w" class="app application tab sidebar-tab bxf bxf-trees-tab active" style="display:flex;flex-direction:column;width:300px;height:760px;background:#0b0a13">${tab(tabCtx)}</section>`, "#w"],
+  ["tab-empty", 300, `<section id="w" class="app application tab sidebar-tab bxf bxf-trees-tab active" style="display:flex;flex-direction:column;width:300px;height:620px;background:#0b0a13">${tab(emptyCtx)}</section>`, "#w"],
   ["settings", 480, `<div id="w">${foundryWindow({ classes: "bxf bxf-tree-config", title: "Settings · Mage", body: cfg(settings), width: 480, height: 0 }).replace(/height:0px;/, "height:auto;")}</div>`, "#w .window-content"],
   ["overview", 640, `<div id="w">${foundryWindow({ classes: "bxf bxf-tree-overview", title: "Overview · Mage", body: ovw(overview), width: 640, height: 600 })}</div>`, "#w .window-content"],
   ["overview-narrow", 420, `<div id="w">${foundryWindow({ classes: "bxf bxf-tree-overview", title: "Overview · Mage", body: ovw(overview), width: 420, height: 600 })}</div>`, "#w .window-content"],

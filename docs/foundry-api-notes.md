@@ -431,3 +431,7 @@ Status: VERIFIED (client/common source).
 
 ## Compendium index for the tree library (V14 build 369, verified 2026-11-15, board 62)
 - `CompendiumCollection#getIndex({ fields })` (client/documents/collections/compendium-collection.mjs:336) reuses the index when the fields are already indexed; each entry gets `uuid = this.getUuid(_id)` (:356). Fields used: `img`, `flags.buxaframework.item`.
+
+## Root template parts drop their outer element (V14 build 369, verified 2026-11-15)
+- `HandlebarsApplicationMixin#_replaceHTML` (client/applications/api/handlebars-application.mjs:213): for a `root: true` part, `element.replaceChildren(...htmlElement.children)`. The template's own outer element is thrown away; only its children land in the application element (a sidebar tab: `section.app.tab.sidebar-tab` with the app's classes). Style a root part through the app's classes (e.g. `.bxf.bxf-trees-tab`), never through a wrapper class, and build previews with the same structure.
+- Sidebar tabs: `body.game .app.tab:not(.active, .sidebar-popout) { display: none }` (foundry2.css); never set `display` on the tab element.

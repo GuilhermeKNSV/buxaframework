@@ -1,5 +1,6 @@
-{{!-- Skill Trees sidebar tab (board 63, owner pick A). Context: ui/trees/tab-context (tabView). --}}
-<div class="bxf-trees">
+{{!-- Skill Trees sidebar tab (board 63, owner pick A). Context: ui/trees/tab-context (tabView).
+     A root part: Foundry puts these elements straight into the tab element (section.bxf.bxf-trees-tab); there is no
+     wrapper, so styles hang off .bxf-trees-tab (handlebars-application.mjs:213). --}}
   <header class="bxf-trees__head">
     <span class="bxf-trees__title">{{localize "BUXA.Tree.Title"}}</span>
     {{#unless empty}}
@@ -49,4 +50,3 @@
   </ol>
   {{/if}}
   {{/if}}
-</div>
