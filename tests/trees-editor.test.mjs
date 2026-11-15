@@ -3,6 +3,9 @@ import { describe, it, expect } from "vitest";
 import { createEditorLibrary } from "../src/ui/trees/editor-library.mjs";
 import { createPanelInput } from "../src/ui/trees/editor-panel.mjs";
 import { defaultTree, readTree } from "../src/core/trees/tree.mjs";
+import { defaultItemRules } from "../src/core/items/rules.mjs";
+// Buxa items only (owner): test items carry a Buxa item configuration.
+const buxa = () => ({ buxaframework: { item: defaultItemRules() } });
 
 // Editor bug hunt (2026-11-15, library drawer and side panel): each test failed before its fix.
 const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
@@ -18,7 +21,7 @@ function makeEnv({ docs = {}, items = [], packs = [], localStorage = store(), de
   };
 }
 const share = { list: () => [{ id: "t1", name: "Tpl", node: { img: "", rarity: "common" } }], place: () => null };
-const item = (uuid, name = "Sword") => ({ uuid, name, img: "", documentName: "Item", flags: {} });
+const item = (uuid, name = "Sword") => ({ uuid, name, img: "", documentName: "Item", flags: buxa() });
 
 function makeApi(tree) {
   const api = {
@@ -135,7 +138,7 @@ describe("tree editor library: drawer", () => {
     lib.show(root, true); // "skill" tab, waits for the pack
     root.querySelector('[data-tl-tab="template"]').click();
     await wait();
-    finish([{ uuid: "Compendium.x.Item.1", name: "Fire", img: "", flags: {} }]);
+    finish([{ uuid: "Compendium.x.Item.1", name: "Fire", img: "", flags: buxa() }]);
     await wait();
     expect(root.querySelector(".bxf-tl__tab.is-on").dataset.tlTab).toBe("template");
     expect(root.querySelector("[data-tl-tpl]")).not.toBeNull();
@@ -158,7 +161,7 @@ describe("tree editor library: drawer", () => {
 
   it("a compendium that failed to index is asked again when the drawer opens again", async () => {
     let calls = 0;
-    const pack = { documentName: "Item", getIndex: async () => { calls++; if (calls === 1) throw new Error("offline"); return [{ uuid: "Compendium.x.Item.1", name: "Fire", img: "", flags: {} }]; } };
+    const pack = { documentName: "Item", getIndex: async () => { calls++; if (calls === 1) throw new Error("offline"); return [{ uuid: "Compendium.x.Item.1", name: "Fire", img: "", flags: buxa() }]; } };
     const lib = createEditorLibrary({ env: makeEnv({ packs: [pack] }), share });
     const root = mount();
     lib.show(root, true);
@@ -183,5 +186,28 @@ describe("tree editor side panel", () => {
     panel.click(ed, { target: b });
     expect(ed.rankAt).toBe(0);
     expect(ed.commits).toBe(0);
+  });
+});
+
+describe("Buxa items only (owner 2026-11-15)", () => {
+  it("a plain dnd5e item (no Buxa configuration) is refused on drop", async () => {
+    const env = makeEnv({ docs: { "Item.plain": { uuid: "Item.plain", name: "Acid", img: "", documentName: "Item", flags: { dnd5e: {} } } } });
+    const lib = createEditorLibrary({ env, share });
+    const api = makeApi(tree());
+    expect(await lib.drop(dropOf({ type: "Item", uuid: "Item.plain" }), api)).toBe(true);
+    expect(api.commits).toEqual([]);
+  });
+  it("plain items never show in the library, from the world or a compendium", async () => {
+    const plain = { uuid: "Item.p", name: "Acid", img: "", flags: {} };
+    const pack = { documentName: "Item", getIndex: async () => [{ uuid: "Compendium.x.Item.1", name: "Abyssal Glaive", img: "", flags: {} }, { uuid: "Compendium.x.Item.2", name: "Fire", img: "", flags: buxa() }] };
+    const env = makeEnv({ items: [plain, item("Item.s", "Sword")], packs: [pack] });
+    const root = document.createElement("div");
+    root.innerHTML = '<div class="bxf-te"><aside data-te-lib hidden></aside></div>';
+    const lib = createEditorLibrary({ env, share });
+    lib.show(root, true);
+    root.querySelector('[data-tl-tab="item"]').click();
+    await wait(20);
+    const names = [...root.querySelectorAll(".bxf-tl__name b")].map((b) => b.textContent);
+    expect(names).toEqual(["Fire", "Sword"]);
   });
 });

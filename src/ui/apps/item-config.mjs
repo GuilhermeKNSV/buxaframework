@@ -2,6 +2,7 @@ import { wireLooksDrag } from "./looks-drag.mjs";
 import { createEffectInfo } from "../base/effect-info.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
+import { isBuxaItem } from "../base/buxa-items.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 import { buildEquipConfigView } from "./equip-config-context.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
@@ -176,13 +177,13 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
           format: (k, d) => env.game.i18n.format(k, d),
           img: this.draftImg ?? this.item.img,
           transformChoices: (env.game.items?.contents ?? [])
-            .filter((i) => i.type === this.item.type && i.uuid !== this.item.uuid)
+            .filter((i) => i.type === this.item.type && i.uuid !== this.item.uuid && isBuxaItem(i))
             .map((i) => ({ value: i.uuid, label: i.name }))
             .sort((a, b) => a.label.localeCompare(b.label)),
           draft: this.draft,
           styleOpen: this.styleOpen,
           resources: resourceChoices?.() ?? [],
-          materialChoices: (env.game.items?.contents ?? []).filter((i) => i.uuid !== this.item.uuid).map((i) => ({ value: i.uuid, label: i.name })).sort((a, b) => a.label.localeCompare(b.label)),
+          materialChoices: (env.game.items?.contents ?? []).filter((i) => i.uuid !== this.item.uuid && isBuxaItem(i)).map((i) => ({ value: i.uuid, label: i.name })).sort((a, b) => a.label.localeCompare(b.label)),
           name: this.draftName,
           attributes: this.#attributes(),
           errors: this.errors,
@@ -280,7 +281,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         const n = coerce(raw, "int");
         if (Number.isFinite(n)) this.draft = { ...this.draft, art: { ...ART_DEFAULT, ...(this.draft.art ?? {}), [path.slice(4)]: n } };
       }
-      else if (chargeEdit(this.draft, path, raw)) this.draft = chargeEdit(this.draft, path, raw, { resources: resourceChoices?.() ?? [], itemChoices: (env.game.items?.contents ?? []).map((i) => ({ value: i.uuid, label: i.name })) });
+      else if (chargeEdit(this.draft, path, raw)) this.draft = chargeEdit(this.draft, path, raw, { resources: resourceChoices?.() ?? [], itemChoices: (env.game.items?.contents ?? []).filter(isBuxaItem).map((i) => ({ value: i.uuid, label: i.name })) });
       else if (path === "stack.on") {
         // The stack identity is generated once and kept; copies of this item share it (items R78).
         const key = this.draft.stack?.key ?? `stk${env.foundry.utils.randomID(12)}`;

@@ -1,5 +1,6 @@
 import * as E from "../../core/trees/edit.mjs";
 import { notices } from "../base/notices.mjs";
+import { pickedBuxaItem } from "../base/buxa-items.mjs";
 
 /**
  * The tree editor's side panel input (board 59 / 60): clicks, field changes and item drops on [data-te-ins].
@@ -100,14 +101,17 @@ export function createPanelInput({ env, share, newId, abilities = () => [] }) {
       }
     },
 
-    drop(ed, e) {
+    async drop(ed, e) {
       const zone = e.target.closest("[data-ins-drop]");
       if (!zone) return;
       e.preventDefault();
       let data = null;
       try { data = JSON.parse(e.dataTransfer.getData("text/plain")); } catch { /* not ours */ }
       if (data?.type !== "Item" || !data.uuid) return notices.warn(L("BUXA.TreeEd.DropItem"));
+      // Buxa items only (owner): a plain dnd5e item is refused with a short reason.
+      if (!(await pickedBuxaItem(env, data))) return;
       const id = ed.node();
+      if (!id) return;
       const [what, i, field] = zone.dataset.insDrop.split(":");
       if (what === "reward") ed.commit(E.patchReward(ed.draft, id, ed.rankAt, Number(i), { [field]: data.uuid }), { reindex: false });
       if (what === "need") ed.commit(E.patchNeed(ed.draft, id, Number(i), { uuid: data.uuid }), { reindex: false });

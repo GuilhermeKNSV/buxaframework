@@ -1,6 +1,7 @@
 import { TEMPLATE_ROOT } from "../../data/module.mjs";
 import { TREE_LIMITS } from "../../core/trees/tree.mjs";
 import { notices } from "../base/notices.mjs";
+import { pickedBuxaItem } from "../base/buxa-items.mjs";
 
 /**
  * A tree's Settings and Assign windows (board 59, owner 2026-11-14). GM only. Changes save at once.
@@ -151,11 +152,12 @@ export function createTreeConfigClass({ api }, BuxaAppMixin, { env, trees }) {
       // Drop an item: a point giver (earn), a point type's giver (cur:<id>), or an item that unlocks / resets the tree.
       for (const zone of this.element.querySelectorAll("[data-tc-drop]")) {
         zone.addEventListener("dragover", (e) => e.preventDefault());
-        zone.addEventListener("drop", (e) => {
+        zone.addEventListener("drop", async (e) => {
           e.preventDefault();
           let data = null;
           try { data = JSON.parse(e.dataTransfer.getData("text/plain")); } catch { /* not ours */ }
           if (data?.type !== "Item" || !data.uuid) return notices.warn(L("BUXA.Tree.DropItem"));
+          if (!(await pickedBuxaItem(env, data))) return;
           edit((t) => addTo(t, zone.dataset.tcDrop || "earn", data.uuid));
         });
       }

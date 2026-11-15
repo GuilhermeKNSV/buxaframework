@@ -1,7 +1,8 @@
 import { MODULE_ID } from "../../data/module.mjs";
-import { readItemRules } from "../../core/items/rules.mjs";
 import * as E from "../../core/trees/edit.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
+import { buxaRulesOf } from "../base/buxa-items.mjs";
+import { notices } from "../base/notices.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const TABS = ["skill", "item", "effect", "template"];
@@ -30,22 +31,22 @@ export function createEditorLibrary({ env, share }) {
   let turn = 0; // only the newest list is drawn (a slow compendium list must not replace a newer tab's)
 
   /** What a document or an index entry is, for the library and for a drop. */
+  /** What a Buxa item is, for the library and for a drop; null for a plain item (no Buxa configuration). */
   function thingOf(d) {
-    const flags = d?._source?.flags ?? d?.flags;
-    const rules = readItemRules(flags?.[MODULE_ID]?.item);
-    const kind = rules?.kind ?? "item";
-    return { uuid: d.uuid, name: d.name ?? "?", img: d.img ?? "", rarity: rules?.rarity ?? "common", kind };
+    const rules = buxaRulesOf(d);
+    if (!rules) return null;
+    return { uuid: d.uuid, name: d.name ?? "?", img: d.img ?? "", rarity: rules.rarity ?? "common", kind: rules.kind ?? "item" };
   }
   const tabOf = (kind) => (E.rewardKindOf(kind) === "skill" ? "skill" : kind === "effect" ? "effect" : "item");
 
   function packThings() {
-    packs ??= Promise.all([...(env.game.packs ?? [])].filter((p) => p.documentName === "Item").map((p) => p.getIndex({ fields: ["img", `flags.${MODULE_ID}.item`] }).then((ix) => [...ix].map(thingOf)).catch(() => []))).then((x) => x.flat());
+    packs ??= Promise.all([...(env.game.packs ?? [])].filter((p) => p.documentName === "Item").map((p) => p.getIndex({ fields: ["img", `flags.${MODULE_ID}.item`] }).then((ix) => [...ix].map(thingOf).filter(Boolean)).catch(() => []))).then((x) => x.flat());
     return packs;
   }
 
   async function things() {
     if (state.tab === "template") return share.list().map((t) => ({ template: t.id, name: t.name, img: t.node.img, rarity: t.node.rarity, kind: "template" }));
-    const world = state.source === "packs" ? [] : [...(env.game.items ?? [])].map(thingOf);
+    const world = state.source === "packs" ? [] : [...(env.game.items ?? [])].map(thingOf).filter(Boolean);
     const fromPacks = state.source === "world" ? [] : await packThings();
     const q = state.query.trim().toLowerCase();
     return [...world, ...fromPacks].filter((t) => tabOf(t.kind) === state.tab && (!q || t.name.toLowerCase().includes(q))).sort((a, b) => a.name.localeCompare(b.name));
@@ -125,6 +126,7 @@ export function createEditorLibrary({ env, share }) {
     for (let w = api.whenIdle?.(); w; w = api.whenIdle?.()) await w;
     if (api.isAlive && !api.isAlive()) return true;
     const thing = thingOf(doc);
+    if (!thing) { notices.warn(L("BUXA.Item.OnlyBuxa")); return true; }
     if (on && !api.draft().nodes[on]) on = null;
     if (on && !e.shiftKey) {
       // One more reward of the rank open in the side panel.
