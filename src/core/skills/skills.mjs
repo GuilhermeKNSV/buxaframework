@@ -128,6 +128,16 @@ export function skillUsable({ id, kind, branchOf }, loadout) {
   return loadout.equipped.includes(id) || (Boolean(branchOf) && loadout.equipped.includes(branchOf));
 }
 
+/**
+ * Skills that count as equipped (board 57 A): the equipped and passive slots and the moves of an equipped branch.
+ * Their "while equipped" effects and increases are on. loadout: readLoadout · items: [{ id, branchOf }] → Set of ids
+ */
+export function slottedSkillIds(loadout, items) {
+  const ids = new Set([...loadout.equipped, ...loadout.passive]);
+  for (const it of items) if (it.branchOf && loadout.equipped.includes(it.branchOf)) ids.add(it.id);
+  return ids;
+}
+
 /** Open or close an equipped branch's moves. */
 export function toggleBranch(view, branchId) {
   const open = new Set(view.open);
