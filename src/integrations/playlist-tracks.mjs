@@ -53,6 +53,19 @@ export function installPlaylistTracks({ env, yt, moduleId }) {
       return super.sync();
     }
 
+    /**
+     * The file reached its natural end before the part watcher saw it (a background tab slows timers to once a
+     * second): a repeating part loops back to its start, where Foundry would move the playlist on.
+     */
+    async _onEnd() {
+      const t = this.bxfTrack;
+      if (t && t.source !== "youtube" && (t.start > 0 || t.end !== null || t.fadeOut > 0) && this.repeat && this.playing && this.sound) {
+        await this.sound.play({ offset: t.start, volume: this.volume });
+        return this.#watchPart(t);
+      }
+      return super._onEnd?.();
+    }
+
     #ended() {
       if (isActiveGM()) this.parent._onSoundEnd(this);
     }

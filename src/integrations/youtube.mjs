@@ -5,7 +5,7 @@
  * The IFrame API is loaded from youtube.com the first time a YouTube track plays.
  *
  * deps: { env, musicGain() → 0–1, onEnded(key), onError(key, code), onAd(key, on), labels: { ad, adHint } }
- * → { play(key, { videoId, at, end, volume, loop, fadeIn }), stop(key), has(key), time(key), duration(key),
+ * → { play(key, { videoId, at, end, volume, loop, fadeIn, onEnded?, onError? }) (per-play callbacks replace the shared ones), stop(key), has(key), time(key), duration(key),
  *     setVolume(key, v), refreshVolumes(), onReady(key, fn) }
  */
 const API = "https://www.youtube.com/iframe_api";
@@ -75,18 +75,18 @@ export function createYouTube({ env, musicGain = () => 1, onEnded = () => {}, on
     if (!p || p.done) return;
     p.done = true;
     stop(key);
-    onEnded(key);
+    (p.onEnded ?? onEnded)(key);
   }
 
-  async function play(key, { videoId, at = 0, start = 0, end = null, volume = 1, loop = false, fadeIn = 0, resync = null }) {
+  async function play(key, { videoId, at = 0, start = 0, end = null, volume = 1, loop = false, fadeIn = 0, resync = null, onEnded: endedFn = null, onError: errorFn = null }) {
     stop(key);
     const box = doc.createElement("div");
     box.className = "bxf-ytdock__box";
     box.innerHTML = `<div class="bxf-ytdock__frame"></div><div class="bxf-ytdock__cap"><b>${labels.ad ?? "YouTube ad"}</b> ${labels.adHint ?? ""}</div>`;
-    const p = { videoId, start, end, volume, loop, box, player: null, timer: null, lastT: -1, stuck: 0, ad: false, wasAd: false, done: false, ready: [], resync: resync ?? (() => at) };
+    const p = { videoId, start, end, volume, loop, box, player: null, timer: null, lastT: -1, stuck: 0, ad: false, wasAd: false, done: false, ready: [], resync: resync ?? (() => at), onEnded: endedFn, onError: errorFn };
     players.set(key, p);
     let YT;
-    try { YT = await loadApi(); } catch { if (players.get(key) === p) { players.delete(key); onError(key, -1); } return null; }
+    try { YT = await loadApi(); } catch { if (players.get(key) === p) { players.delete(key); (p.onError ?? onError)(key, -1); } return null; }
     if (players.get(key) !== p) return null;
     dockEl().append(box);
     p.player = new YT.Player(box.querySelector(".bxf-ytdock__frame"), {
@@ -107,7 +107,7 @@ export function createYouTube({ env, musicGain = () => 1, onEnded = () => {}, on
           if (e.data !== YT.PlayerState.ENDED || p.ad) return;
           if (p.loop) { e.target.seekTo(p.start, true); e.target.playVideo(); } else finish(key);
         },
-        onError: (e) => { if (players.get(key) !== p) return; p.done = true; stop(key); onError(key, e?.data); }
+        onError: (e) => { if (players.get(key) !== p) return; p.done = true; stop(key); (p.onError ?? onError)(key, e?.data); }
       }
     });
     return p;

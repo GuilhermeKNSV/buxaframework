@@ -1,6 +1,7 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { buildPlaylistView } from "./playlist-context.mjs";
 import { parseYouTube, TRACK_VERSION } from "../../core/sound/tracks.mjs";
+import { toGain } from "../../core/sound/channels.mjs";
 import { notices } from "../base/notices.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -119,7 +120,8 @@ export function installPlaylistPanel({ env, openEqualizer = () => {}, openEditor
     root.querySelector("[data-pl-vol]")?.addEventListener("input", (e) => {
       e.target.style.setProperty("--p", `${e.target.value}%`);
       const s = soundOf(root.querySelector("[data-pl-now]"));
-      s?.debounceVolume?.(Number(e.target.value) / 100);
+      // The slider follows Foundry's volume curve (its playlist list and Equalize sound do too); the track stores the gain.
+      s?.debounceVolume?.(toGain(Number(e.target.value) / 100));
     });
     if (!env.game.user.isGM) return;
     const ContextMenu = env.foundry.applications.ux.ContextMenu.implementation;

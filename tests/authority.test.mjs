@@ -58,4 +58,30 @@ describe("authority channel", () => {
     expect(res.ok).toBe(false);
     expect(player.pendingCount()).toBe(0);
   });
+
+  it("only the GM that was asked can answer (bug hunt 2026-11-15: a forged response was accepted)", async () => {
+    const listeners = [];
+    const sent = [];
+    const a = createAuthority({
+      socket: { on: (_c, fn) => listeners.push(fn), emit: (_c, msg) => sent.push(msg) },
+      channel: "module.buxaframework", getUser: () => ({ id: "p1", isActiveGM: false }), getActiveGM: () => ({ id: "gm" }),
+      newId: () => "fixed", logger: silentLogger(), timeoutMs: 50
+    });
+    a.start();
+    const pending = a.request("loot.take", {});
+    listeners[0]({ kind: "response", requestId: "fixed", response: { ok: true, result: "forged" } }, "p2");
+    await Promise.resolve();
+    listeners[0]({ kind: "response", requestId: "fixed", response: { ok: true, result: "real" } }, "gm");
+    expect(await pending).toEqual({ ok: true, result: "real" });
+  });
+
+  it("a request the socket cannot send fails at once instead of throwing", async () => {
+    const a = createAuthority({
+      socket: { on: () => {}, emit: () => { throw new Error("socket closed"); } },
+      channel: "module.buxaframework", getUser: () => ({ id: "p1", isActiveGM: false }), getActiveGM: () => ({ id: "gm" }),
+      newId: () => "x", logger: silentLogger(), timeoutMs: 50
+    });
+    expect(await a.request("op", {})).toEqual({ ok: false, error: AUTHORITY_ERRORS.FAILED });
+    expect(a.pendingCount()).toBe(0);
+  });
 });

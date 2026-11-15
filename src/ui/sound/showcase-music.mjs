@@ -16,6 +16,7 @@ export function createShowcaseMusic({ env, yt = null }) {
   let timer = null;
   let ducked = [];
   let mode = null;
+  let runs = 0;
   const share = () => env.game.settings.get(MODULE_ID, "showcaseVolume") ?? 1;
 
   function playingTracks() {
@@ -49,7 +50,10 @@ export function createShowcaseMusic({ env, yt = null }) {
     const volume = Math.max(0, Math.min(1, (m.volume ?? 0.5) * share()));
     if (m.source === "youtube") {
       if (!yt || !m.videoId) return;
-      yt.play(KEY, { videoId: m.videoId, at: m.start ?? 0, start: m.start ?? 0, end: m.end ?? null, volume, loop, fadeIn: m.fadeIn ?? 0 });
+      // When the part ends (or cannot play), the playlists come back up, as they do after a file.
+      const run = ++runs;
+      const over = () => { if (runs === run) stop(); };
+      yt.play(KEY, { videoId: m.videoId, at: m.start ?? 0, start: m.start ?? 0, end: m.end ?? null, volume, loop, fadeIn: m.fadeIn ?? 0, onEnded: over, onError: over });
       return;
     }
     if (!m.path) return;
