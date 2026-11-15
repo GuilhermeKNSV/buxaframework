@@ -33,16 +33,16 @@ export function readProgress(p) {
   const cur = {};
   const n = (v, min) => (Number.isInteger(v) && v >= min ? Math.min(9999, v) : 0);
   for (const [k, v] of Object.entries(isPlainObject(p.cur) ? p.cur : {}).slice(0, 12)) if (isPlainObject(v)) cur[k] = { gm: n(v.gm, -9999), item: n(v.item, 0) };
+  const builds = (Array.isArray(p.builds) ? p.builds : []).filter(isPlainObject).slice(0, BUILDS_MAX).map((b) => ({
+    name: typeof b.name === "string" && b.name.trim() ? b.name.slice(0, 40) : "Build",
+    nodes: (Array.isArray(b.nodes) ? b.nodes : []).filter((x) => typeof x === "string" && x.length <= 32).slice(0, 2000)
+  }));
   return {
     schemaVersion: PROGRESS_VERSION,
     gm: Number.isInteger(p.gm) ? Math.max(-9999, Math.min(9999, p.gm)) : 0,
     item: Number.isInteger(p.item) && p.item >= 0 ? Math.min(9999, p.item) : 0,
-    ranks, cur,
-    builds: (Array.isArray(p.builds) ? p.builds : []).filter(isPlainObject).slice(0, BUILDS_MAX).map((b) => ({
-      name: typeof b.name === "string" && b.name.trim() ? b.name.slice(0, 40) : "Build",
-      nodes: (Array.isArray(b.nodes) ? b.nodes : []).filter((x) => typeof x === "string" && x.length <= 32).slice(0, 2000)
-    })),
-    active: Number.isInteger(p.active) && p.active >= 0 && p.active < BUILDS_MAX ? p.active : -1,
+    ranks, cur, builds,
+    active: Number.isInteger(p.active) && p.active >= 0 && p.active < builds.length ? p.active : -1,
     log: (Array.isArray(p.log) ? p.log : []).filter((e) => isPlainObject(e) && Number.isFinite(e.t) && LOG_KINDS.includes(e.k)).slice(-LOG_MAX),
     votes: Object.fromEntries(Object.entries(isPlainObject(p.votes) ? p.votes : {}).slice(0, 500).map(([k, v]) => [k, (Array.isArray(v) ? v : []).filter((x) => typeof x === "string").slice(0, 50)]).filter(([, v]) => v.length)),
     ledger: Array.isArray(p.ledger) ? p.ledger.filter((e) => isPlainObject(e) && typeof e.node === "string" && Number.isInteger(e.rank)) : []

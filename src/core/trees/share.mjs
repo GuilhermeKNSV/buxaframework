@@ -20,7 +20,7 @@ export function importTree(text) {
   if (typeof text !== "string" || text.length > 20_000_000) return { ok: false, reason: "too-big" };
   let data;
   try { data = JSON.parse(text); } catch { return { ok: false, reason: "not-json" }; }
-  if (!isPlainObject(data) || data.format !== TREE_FILE) return { ok: false, reason: "not-a-tree" };
+  if (!isPlainObject(data) || data.format !== TREE_FILE || !isPlainObject(data.tree)) return { ok: false, reason: "not-a-tree" };
   const tree = readTree({ ...data.tree, schemaVersion: TREE_VERSION });
   return tree ? { ok: true, tree: { ...tree, assigned: [] } } : { ok: false, reason: "not-a-tree" };
 }

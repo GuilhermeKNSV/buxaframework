@@ -135,7 +135,7 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
   function givePoints(id, actor, n, cur = "", kind = "give") {
     const t = get(id);
     if (!t || !isGM()) return Promise.resolve({ ok: false, reason: "not-allowed" });
-    if (!Number.isInteger(n) || n === 0 || Math.abs(n) > 9999) return Promise.resolve({ ok: false, reason: "bad-number" });
+    if (!Number.isInteger(n) || n === 0 || Math.abs(n) > 9999) return Promise.resolve({ ok: false, reason: "failed" });
     if (cur && !t.tree.currencies.some((c) => c.id === cur)) return Promise.resolve({ ok: false, reason: "missing" });
     return writeProgress(t, actor, (p) => log(cur ? addCur(p, cur, "gm", n) : { ...p, gm: p.gm + n }, kind, { a: actor?.id, n, cur }), "tree-give");
   }
@@ -151,7 +151,7 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
   function itemPoint(id, actor, itemUuid, n = 1) {
     const t = get(id);
     if (t && !isMember(t, actor)) return Promise.resolve({ ok: false, reason: "not-assigned" });
-    if (!Number.isInteger(n) || n < 1 || n > 9999) return Promise.resolve({ ok: false, reason: "bad-number" });
+    if (!Number.isInteger(n) || n < 1 || n > 9999) return Promise.resolve({ ok: false, reason: "failed" });
     const pool = t ? poolFor(t, itemUuid) : null;
     if (pool === null) return Promise.resolve({ ok: false, reason: "not-accepted" });
     return writeProgress(t, actor, (p) => log(pool ? addCur(p, pool, "item", n) : { ...p, item: p.item + n }, "item", { a: actor?.id, n, cur: pool }), "tree-item-point");

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { defaultTree, readTree } from "../src/core/trees/tree.mjs";
-import { emptyProgress, withRank, canRefund, spentPoints, pointsOf } from "../src/core/trees/progress.mjs";
+import { emptyProgress, readProgress, withRank, canRefund, spentPoints, pointsOf } from "../src/core/trees/progress.mjs";
 import { clipOf, pasteClip, importTree } from "../src/core/trees/share.mjs";
 import { createTrees } from "../src/services/trees.mjs";
 import { createTreeBuilds } from "../src/services/tree-builds.mjs";
@@ -199,5 +199,16 @@ describe("tree builds: bug hunt", () => {
     const [r1, r2] = await Promise.all([w.builds.swap("t1", w.actors.hero, 0), w.builds.swap("t1", w.actors.pal, 0)]);
     expect([r1.ok, r2.ok].filter(Boolean).length).toBe(1);
     expect(w.svc.view("t1", w.actors.hero).prog.ranks).toEqual({ s: 1, a: 1 });
+  });
+});
+
+describe("tree reading: small leftovers", () => {
+  it("a file whose tree is not an object is not a tree", () => {
+    expect(importTree(JSON.stringify({ format: "buxa-skill-tree", tree: "hello" })).ok).toBe(false);
+    expect(importTree(JSON.stringify({ format: "buxa-skill-tree", tree: [1, 2] })).ok).toBe(false);
+  });
+  it("the active build points at a build that exists", () => {
+    expect(readProgress({ ...emptyProgress(), builds: [{ name: "A", nodes: [] }], active: 2 }).active).toBe(-1);
+    expect(readProgress({ ...emptyProgress(), builds: [{ name: "A", nodes: [] }], active: 0 }).active).toBe(0);
   });
 });
