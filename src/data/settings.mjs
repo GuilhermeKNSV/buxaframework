@@ -146,6 +146,8 @@ export const SETTING_DEFINITIONS = {
   // Board 49 A (owner 2026-11-14): a Boss stands out in the carousel and with the turn marker.
   // Owner 2026-11-14: dnd5e's Bloodied / Dead and Foundry's skull on dying creatures. Off: Buxa's corpse look only.
   // Board 57 A: skill and passive slots per character (0 = unlimited, the default); items can add more.
+  // Board 60 E: node templates for every skill tree (saved from the editor).
+  treeTemplates: { scope: "world", config: false, type: Object, default: { schemaVersion: 1, list: [] }, name: "BUXA.Settings.TreeTemplates.Name", hint: "BUXA.Settings.TreeTemplates.Hint" },
   skillSlots: { scope: "world", config: false, type: Number, range: { min: 0, max: 20, step: 1 }, default: 0, name: "BUXA.Settings.SkillSlots.Name", hint: "BUXA.Settings.SkillSlots.Hint" },
   passiveSlots: { scope: "world", config: false, type: Number, range: { min: 0, max: 20, step: 1 }, default: 0, name: "BUXA.Settings.PassiveSlots.Name", hint: "BUXA.Settings.PassiveSlots.Hint" },
   rollCards: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.RollCards.Name", hint: "BUXA.Settings.RollCards.Hint" },

@@ -37,11 +37,15 @@ const ctx = { localize: L, format: F, info, trees: [{ id: "d", name: "Ancient De
   abilities: [{ value: "str", label: "Strength" }, { value: "int", label: "Intelligence" }], classes: ["sorcerer", "wizard"], nodesOf: () => [{ id: "p", label: "Demon Pact" }] };
 const states = Object.fromEntries(Object.values(tree.nodes).map((n) => [n.id, { state: "learned", rank: n.ranks.length, max: n.ranks.length }]));
 mkdirSync(`${root}design/previews`, { recursive: true });
+const { createEditorShare } = await import("../src/ui/trees/editor-share.mjs");
+const tplList = [{ id: "t1", name: "+1% HP node", node: { ...tree.nodes.iw, label: "+1% HP", size: "sm" } }, { id: "t2", name: "Keystone of the Burning Ninth Circle (fire)", node: { ...tree.nodes.b, size: "lg" } }];
+const tplHtml = createEditorShare({ env: { game: { i18n: { localize: L, format: F }, settings: { get: () => ({ schemaVersion: 1, list: tplList }) } } }, newId: () => "x" }).panelHtml();
 const browser = await chromium.launch();
 let failures = 0;
-for (const [name, sel, tab, rank] of [["ranks", ["iw"], "ranks", 4], ["node", ["iw"], "node", 0], ["needs", ["iw"], "needs", 0], ["empty", [], "node", 0], ["group", [], "node", 0]]) {
+for (const [name, sel, tab, rank] of [["ranks", ["iw"], "ranks", 4], ["node", ["iw"], "node", 0], ["needs", ["iw"], "needs", 0], ["empty", [], "node", 0], ["group", [], "node", 0], ["templates", [], "node", 0]]) {
   const panel = ins(inspectorView(tree, { nodes: sel, group: name === "group" ? "g1" : null }, tab, rank, ctx));
-  const body = shell({}).replace('<aside class="bxf-te__ins" data-te-ins></aside>', `<aside class="bxf-te__ins" data-te-ins>${panel}</aside>`);
+  let body = shell({}).replace('<aside class="bxf-te__ins" data-te-ins></aside>', `<aside class="bxf-te__ins" data-te-ins>${panel}</aside>`);
+  if (name === "templates") body = body.replace('<div class="bxf-te__tpls" data-te-tpls hidden></div>', `<div class="bxf-te__tpls" data-te-tpls>${tplHtml}</div>`);
   const file = `${root}design/previews/tree-editor-${name}.html`;
   writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;display:block}#w .window-content{height:740px;padding:0}</style></head><body class="${BODY_CLASSES}"><div id="w">${foundryWindow({ classes: "bxf bxf-tree-editor", title: "Edit tree · Mage", body, width: 1240, height: 780 })}</div>
 <script>${canvasCode}

@@ -326,6 +326,10 @@
       "TreeLearnSound": {
         "Name": "Sound when a skill tree node is learned",
         "Hint": "Plays for the one who learned it. Leave empty for no sound."
+      },
+      "TreeTemplates": {
+        "Name": "Skill tree node templates",
+        "Hint": "Nodes saved as templates in the tree editor."
       }
     },
     "SafeMode": {
@@ -3104,7 +3108,8 @@
         "Duplicate": "Duplicate",
         "Delete": "Delete",
         "Overview": "Overview and history",
-        "GiveTable": "Give points to the table"
+        "GiveTable": "Give points to the table",
+        "Export": "Export as a file"
       },
       "DeleteAsk": "Delete the tree {name}? Characters lose it (what it gave stays until refunded by the GM).",
       "AssignTitle": "Assign · {name}",
@@ -3155,7 +3160,9 @@
         "peace": "Out of combat only",
         "item": "An item, used up"
       },
-      "DropSwapItem": "Drop the item a swap uses up"
+      "DropSwapItem": "Drop the item a swap uses up",
+      "ImportNew": "Import a tree",
+      "Imported": "Imported {name}."
     },
     "TreeSheet": {
       "Tab": "Skill trees",
@@ -3427,7 +3434,26 @@
       "SpentIn": "in",
       "WholeTree": "the whole tree",
       "Learned": "Learned",
-      "PreviewAs": "Preview as…"
+      "PreviewAs": "Preview as…",
+      "Templates": "Templates",
+      "Export": "Export this tree as a file",
+      "ImportBtn": "Import a tree file into this one",
+      "SaveTemplate": "Save as template",
+      "Place": "Place",
+      "TemplateSaved": "Saved the template {name}.",
+      "TemplatesFull": "There are already {n} templates; delete one first.",
+      "NoTemplates": "No templates yet.",
+      "TemplatesSay": "Right-click a node (or Node → Save as template) to add one. Templates work in every tree.",
+      "OneRank": "1 rank",
+      "NRewards": "{n} rewards",
+      "CopiedN": "Copied {n} nodes: paste them here or in another tree (Ctrl+V).",
+      "ImportTitle": "Import a tree",
+      "ImportAsk": "Replace everything in this tree with {name} from the file? You can undo it until you save; the name and who has the tree stay.",
+      "Import": {
+        "not-json": "That file is not readable JSON.",
+        "not-a-tree": "That file is not a Buxa skill tree.",
+        "too-big": "That file is too big."
+      }
     },
     "TreeOverview": {
       "Title": "Overview · {name}",

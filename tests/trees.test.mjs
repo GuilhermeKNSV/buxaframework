@@ -480,3 +480,34 @@ describe("board 60 D: history lines", () => {
     expect(historyLine({ t: 1, k: "reset", a: "ghost" }, ctx).text).toBe("reset:?");
   });
 });
+
+import { exportTree, importTree, readTemplates, templateOf, clipOf, pasteClip } from "../src/core/trees/share.mjs";
+describe("board 60 E: export / import, templates, copy / paste", () => {
+  const src = readTree({ ...defaultTree("Pyro"), assigned: ["hero"], bg: "art/pyro.webp",
+    nodes: { s: n({ start: true, label: "Spark" }), a: n({ x: 100, needs: [{ kind: "node", treeId: "", nodeId: "s" }] }), b: n({ x: 200 }) },
+    links: [{ a: "s", b: "a" }, { a: "a", b: "b", or: true }] });
+  it("a tree survives the file and never carries who has it", () => {
+    const back = importTree(JSON.stringify(exportTree(src)));
+    expect(back.ok).toBe(true);
+    expect(back.tree).toEqual({ ...src, assigned: [] });
+    expect(importTree("{oops").reason).toBe("not-json");
+    expect(importTree(JSON.stringify({ format: "other" })).reason).toBe("not-a-tree");
+  });
+  it("templates keep a node's ranks and look, not its place", () => {
+    const t = templateOf({ ...src.nodes.a, label: "+1% HP" }, "t1", "");
+    expect(t).toMatchObject({ id: "t1", name: "+1% HP" });
+    expect(t.node.x).toBeUndefined();
+    const list = readTemplates({ schemaVersion: 1, list: [t, { id: 5 }] }).list;
+    expect(list).toHaveLength(1);
+    expect(list[0].node.needs).toHaveLength(1);
+  });
+  it("paste keeps lines and inner node needs, with new ids, into another tree", () => {
+    let i = 0;
+    const other = readTree({ ...defaultTree("Other"), nodes: { z: n({ start: true }) } });
+    const r = pasteClip(other, clipOf(src, ["s", "a", "b"]), () => `p${i++}`, { at: [500, 500] });
+    expect(r.ids).toEqual(["p0", "p1", "p2"]);
+    expect(r.tree.nodes.p0).toMatchObject({ x: 500, y: 500, start: false, label: "Spark" });
+    expect(r.tree.nodes.p1.needs[0].nodeId).toBe("p0");
+    expect(r.tree.links).toEqual([{ a: "p0", b: "p1", both: false }, { a: "p1", b: "p2", both: false, or: true }]);
+  });
+});

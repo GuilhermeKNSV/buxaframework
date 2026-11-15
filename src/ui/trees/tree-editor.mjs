@@ -4,6 +4,7 @@ import { inspectorView } from "./editor-inspector.mjs";
 import * as E from "../../core/trees/edit.mjs";
 import { readTree, treeProblems } from "../../core/trees/tree.mjs";
 import { notices } from "../base/notices.mjs";
+import { createEditorShare } from "./editor-share.mjs";
 
 const HISTORY = 60;
 
@@ -29,6 +30,8 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const newId = () => env.foundry.utils.randomID(12);
+  // Board 60 E: templates, one clipboard for every editor window, .json export / import.
+  const share = createEditorShare({ env, newId });
   const info = (uuid) => { try { const d = env.foundry.utils.fromUuidSync?.(uuid); return d ? { name: d.name, img: d.img } : null; } catch { return null; } };
 
   class TreeEditor extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {
@@ -288,7 +291,8 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
     }
 
     #context(id, at) {
-      if (id) return;
+      // Right-click a node: save it as a template (board 60 E).
+      if (id) return share.saveTemplate(this.draft.nodes[id]);
       const i = E.linkAt(this.draft, at[0], at[1], 10 / this.canvas.view.scale);
       if (i >= 0) this.#commit(E.disconnect(this.draft, i), { reindex: false });
     }
@@ -301,6 +305,17 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
         if (b) this.#tool(b.dataset.te, b);
       });
       root.querySelector("[data-te-stage]").addEventListener("keydown", (e) => this.#key(e));
+      root.querySelector("[data-te-tpls]")?.addEventListener("click", async (e) => {
+        const b = e.target.closest("[data-te-tpl]");
+        if (!b) return;
+        const box = root.querySelector("[data-te-tpls]");
+        if (b.dataset.teTpl === "delete") { await share.removeTemplate(b.dataset.id); box.innerHTML = share.panelHtml(); return; }
+        const [cx, cy] = this.#center();
+        const node = share.place(b.dataset.id, cx, cy);
+        if (!node) return;
+        this.#commit(E.addNode(this.draft, node));
+        this.#select([node.id]);
+      });
       const ins = root.querySelector("[data-te-ins]");
       ins.addEventListener("click", (e) => this.#insClick(e));
       ins.addEventListener("change", (e) => this.#insChange(e));
@@ -311,6 +326,24 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
     async #tool(what, b) {
       const [cx, cy] = this.#center();
       switch (what) {
+        case "templates": {
+          const box = this.element.querySelector("[data-te-tpls]");
+          box.hidden = !box.hidden;
+          box.style.top = `${this.element.querySelector(".bxf-te__tools").offsetHeight + 6}px`;
+          b.setAttribute("aria-expanded", String(!box.hidden));
+          if (!box.hidden) box.innerHTML = share.panelHtml();
+          return null;
+        }
+        case "export": return share.download(this.draft);
+        case "import": {
+          const tree = await share.pickFile();
+          if (!tree) return null;
+          const sure = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.TreeEd.ImportTitle") }, classes: ["bxf", "bxf-dialog"], content: `<p>${F("BUXA.TreeEd.ImportAsk", { name: tree.name })}</p>`, rejectClose: false }).catch(() => false);
+          if (!sure) return null;
+          // Undoable until Save; the tree keeps its name and who has it.
+          this.#commit({ ...tree, name: this.draft.name, assigned: this.draft.assigned });
+          return this.canvas.fit();
+        }
         case "link": {
           // Board 60: which line a drag draws (leads to · both ways · exclusive "or").
           this.linkMode = b.dataset.mode;
@@ -354,12 +387,13 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       if (ctrl && e.key.toLowerCase() === "z") { e.preventDefault(); return this.#undo(!e.shiftKey); }
       if (ctrl && e.key.toLowerCase() === "y") { e.preventDefault(); return this.#undo(false); }
       if (ctrl && e.key.toLowerCase() === "a") { e.preventDefault(); return this.#select(Object.keys(this.draft.nodes)); }
-      if (ctrl && e.key.toLowerCase() === "c" && ids.length) { this.clip = ids.map((id) => this.draft.nodes[id]).filter(Boolean); this.clipLinks = this.draft.links.filter((l) => ids.includes(l.a) && ids.includes(l.b)); return null; }
+      if (ctrl && e.key.toLowerCase() === "c" && ids.length) return share.copy(this.draft, ids, this.options.treeId);
       if (ctrl && (e.key.toLowerCase() === "v" || e.key.toLowerCase() === "d")) {
         e.preventDefault();
         const source = e.key.toLowerCase() === "d" ? ids : null;
         if (source?.length) { const d = E.duplicate(this.draft, source, newId); this.#commit(d.tree); return this.#select(d.ids); }
-        if (this.clip?.length) { const tmp = { ...this.draft, nodes: { ...this.draft.nodes, ...Object.fromEntries(this.clip.map((n) => [n.id, n])) }, links: [...this.draft.links, ...this.clipLinks] }; const d = E.duplicate(tmp, this.clip.map((n) => n.id), newId, 66, 66); const keep = { ...d.tree, nodes: { ...d.tree.nodes } }; for (const n of this.clip) if (!this.draft.nodes[n.id]) delete keep.nodes[n.id]; keep.links = keep.links.filter((l) => keep.nodes[l.a] && keep.nodes[l.b]); this.#commit(keep); return this.#select(d.ids); }
+        const d = share.paste(this.draft, this.options.treeId, this.#center());
+        if (d?.ids.length) { this.#commit(d.tree); return this.#select(d.ids); }
         return null;
       }
       if ((e.key === "Delete" || e.key === "Backspace") && (ids.length || this.sel.group)) {
@@ -413,6 +447,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
         case "need": return this.#commit(E.addNeed(t, id, NEW_NEED[b.dataset.kind]?.(abilities()) ?? { kind: b.dataset.kind }), { reindex: false });
         case "unneed": return this.#commit(E.removeNeed(t, id, i), { reindex: false });
         case "deleteGroup": return this.#commit(E.deleteGroup(t, this.sel.group));
+        case "saveTemplate": return share.saveTemplate(t.nodes[id]);
         case "bg": case "groupBg": {
           // Background art (board 60): the tree's or the selected group's picture, faded behind the nodes.
           const g = this.sel.group;

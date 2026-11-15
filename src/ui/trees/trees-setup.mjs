@@ -7,6 +7,7 @@ import { createSheetTrees } from "./sheet-trees.mjs";
 import { createTreeEditorClass } from "./tree-editor.mjs";
 import { createTreeOverviewClass } from "./tree-overview.mjs";
 import { setupTreeChat } from "./tree-chat.mjs";
+import { createEditorShare } from "./editor-share.mjs";
 import { AuthorityRejection } from "../../services/authority.mjs";
 import { createTreeRewards, isGranted } from "../../services/tree-rewards.mjs";
 import { notices } from "../base/notices.mjs";
@@ -79,12 +80,25 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
   // Board 60 D: the GM's overview table (with history) and "give points to the table" in chat.
   const TreeOverview = createTreeOverviewClass(env.foundry.applications, BuxaAppMixin, { env, trees, openAssign: (id) => TreeConfig.open(id, "assign") });
   const chat = setupTreeChat({ env, trees });
+  // Board 60 E: a tree to / from a .json file (an imported tree is a new tree, assigned to no one).
+  const files = createEditorShare({ env, newId: () => env.foundry.utils.randomID(12) });
+  async function importNew() {
+    const tree = await files.pickFile();
+    if (!tree) return;
+    const r = await trees.create(tree.name);
+    if (!r.ok) return notices.warn(L(`BUXA.TreeNode.Why.${r.reason}`));
+    await trees.edit(r.id, () => ({ ...tree, assigned: [] }), "tree-import");
+    notices.info(env.game.i18n.format("BUXA.Tree.Imported", { name: tree.name }));
+    TreeEditor.open(r.id);
+  }
   const open = {
     settings: (id) => TreeConfig.open(id, "settings"),
     assign: (id) => TreeConfig.open(id, "assign"),
     editor: (id) => TreeEditor.open(id),
     overview: (id) => TreeOverview.open(id),
-    giveTable: (id) => chat.giveTable(id)
+    giveTable: (id) => chat.giveTable(id),
+    exportFile: (id) => { const t = trees.get(id); if (t) files.download(t.tree); },
+    importNew
   };
   registerTreesTab(env, createTreesTabClass({ env, trees, open }));
 

@@ -2,6 +2,7 @@
 <div class="bxf-trees">
   <header class="bxf-trees__head">
     <span class="bxf-trees__title">{{localize "BUXA.Tree.Title"}}</span>
+    <button type="button" class="bxf-trees__new" data-action="bxfTreeImport" aria-label="{{localize "BUXA.Tree.ImportNew"}}"><i class="fa-solid fa-file-import" inert></i></button>
     <button type="button" class="bxf-trees__new" data-action="bxfTreeNew"><i class="fa-solid fa-plus" inert></i> {{localize "BUXA.Tree.New"}}</button>
   </header>
   {{#if empty}}<p class="bxf-trees__empty">{{localize "BUXA.Tree.Empty"}}</p>{{/if}}
