@@ -29,7 +29,12 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
 
   async function writeLoot(scene, produce, action) {
     const rev = flagOf(scene)?.rev ?? 0;
-    const res = await gateway.updateFlag(scene, "loot", (cur) => produce(readLoot(cur).loot), { expectedRev: rev, context: { action } });
+    // A refusal raised while producing (record gone or changed at write time) keeps its own reason.
+    let refused = null;
+    const res = await gateway.updateFlag(scene, "loot", (cur) => {
+      try { return produce(readLoot(cur).loot); } catch (err) { if (err instanceof AuthorityRejection) refused = err; throw err; }
+    }, { expectedRev: rev, context: { action } });
+    if (refused) throw refused;
     if (!res.ok) reject(res.reason === "stale" ? "busy" : "write-failed");
     events?.emit?.("loot:changed", { sceneId: scene.id, action });
     return res;
@@ -57,7 +62,8 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     const item = inventory.itemsOf(actor).find((i) => i.id === payload.itemId) ?? reject("missing");
     const quantity = payload.quantity ?? item.quantity;
     if (!(Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= item.quantity)) reject("bad-amount");
-    let point = payload.point;
+    // A named point is checked like every other one (NaN in the scene flag would damage all its loot).
+    let point = payload.point == null ? null : validPoint(payload.point);
     const loot = lootOf(scene);
     if (!point) {
       if (!token) reject("no-token");
@@ -101,7 +107,10 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     try {
       await writeLoot(scene, (l) => {
         const items = { ...l.items };
-        const left = (items[record.id]?.quantity ?? 0) - quantity;
+        // Checked again at write time: a second pickup of the same record (double click, two players, a ground bag
+        // changed meanwhile) must not take what already left; the item that arrived is removed again below.
+        if (!items[record.id] || (items[record.id].rev ?? 0) !== (record.rev ?? 0) || items[record.id].quantity < quantity) reject("changed");
+        const left = items[record.id].quantity - quantity;
         if (left > 0) items[record.id] = { ...items[record.id], quantity: left, rev: (items[record.id].rev ?? 0) + 1 };
         else delete items[record.id];
         return { ...l, items };
@@ -162,6 +171,8 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     try {
       await writeLoot(scene, (l) => {
         const items = { ...l.items };
+        // Already gone or changed (a double click): the new world item is deleted again below.
+        if (!items[record.id] || (items[record.id].rev ?? 0) !== (record.rev ?? 0)) reject("changed");
         delete items[record.id];
         return { ...l, items };
       }, "loot-to-world");

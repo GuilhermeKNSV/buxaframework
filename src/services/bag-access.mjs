@@ -199,6 +199,8 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     const model = { ...inventory.modelOf(fake(item.data, "__new__")), quantity: item.quantity };
     const place = placeFor(record, model, payload.target).bags.__new__;
     await writeBoth(scene, record, (packed, items) => {
+      // Picked up or changed meanwhile: storing the old copy would duplicate it.
+      if (!items[item.id] || (items[item.id].rev ?? 0) !== (item.rev ?? 0)) reject("changed");
       delete items[item.id];
       return { packed: insertEntry(packed, { ...item.data, system: { ...item.data.system, quantity: item.quantity } }, place, newId).packed, items };
     }, "bag-stow");
@@ -212,7 +214,10 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     const out = extractEntry(packedOf(record.data), payload.entryId);
     if (!out.ok) reject(out.reason);
     const grid = F.grid(scene);
-    const point = clampInside(payload.point ?? centerOf(record), grid.size, grid.rect);
+    const p = payload.point;
+    // A map point from a request: two finite numbers (NaN saved in the scene would damage all its loot).
+    if (p != null && !(Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)))) reject("bad-point");
+    const point = clampInside(p != null ? { x: Number(p.x), y: Number(p.y) } : centerOf(record), grid.size, grid.rect);
     const rec = makeRecord({ id: newId(), data: out.data, quantity: out.data.system?.quantity ?? 1, point, size: grid.size, origin: null, at: Date.now() });
     await writeBoth(scene, record, (_packed, items) => ({ packed: out.rest, items: { ...items, [rec.id]: rec } }), "bag-drop-out");
     return { recordId: rec.id, name: rec.name };
@@ -222,6 +227,9 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
   async function handlePlaceWorld({ payload, senderId }) {
     const scene = F.scene(payload.sceneId) ?? reject("no-scene");
     const user = F.user(senderId) ?? reject("not-allowed");
+    // A copy of a world or compendium item is the GM's tool (like loot.place): a player could otherwise copy
+    // anything they can see into the bag and take it out, again and again.
+    if (!user.isGM) reject("not-allowed");
     const record = lootOf(scene).items[payload.recordId] ?? reject("gone");
     if (!rulesOfData(record.data)?.storage?.compartments?.length) reject("not-a-bag");
     mustBeOpen(user, scene, record);
