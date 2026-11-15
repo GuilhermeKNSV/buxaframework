@@ -424,3 +424,7 @@ Status: VERIFIED (client/common source).
 ## One-off sounds (V14 build 369, verified 2026-11-15, board 60)
 - `foundry.audio.AudioHelper.play(data, socketOptions)` (client/audio/helper.mjs:413): data merges over `{ src, volume: 1, loop: false, channel: "interface" }`; `socketOptions` false/omitted plays only on this client. Core sounds ship in `public/sounds/` (`notify.wav`, `dice.wav`, `lock.wav`, `drums.wav`).
 - `ChatMessage.getWhisperRecipients("GM")` (client/documents/chat-message.mjs:373) → the GM users; `getSpeaker({ actor })` at line 231.
+
+## Files to and from the user (V14 build 369, verified 2026-11-15, board 60 E)
+- `foundry.utils.saveDataToFile(data, type, filename)` (client/utils/helpers.mjs:118): makes a Blob and clicks a download link.
+- `foundry.utils.readTextFromFile(file)` (client/utils/helpers.mjs:138): FileReader → Promise<string>. A file comes from an `<input type="file">` the module creates and clicks.
