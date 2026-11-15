@@ -250,3 +250,47 @@ describe("tree rewards (phase 4)", () => {
     expect(increaseTarget({ kind: "attribute", key: "con", field: "mod" })).toEqual({ kind: "attribute", key: "con", field: "mod" });
   });
 });
+
+describe("skill tree bug hunt (2026-11-15)", () => {
+  const world = (progress = "individual") => {
+    const flags = { buxaframework: { tree: { ...defaultTree("Mage"), progress, assigned: ["hero", "pal"], earn: { levels: { on: false, every: 1, points: 1 }, gm: true, item: { on: false, uuids: [] } },
+      nodes: { s: n({ start: true, ranks: [{ cost: 1, rewards: [{ kind: "item", uuid: "Item.sword" }] }] }), a: n({ ranks: [{ cost: 2, rewards: [] }] }) }, links: [{ a: "s", b: "a" }] } } };
+    const doc = { id: "t1", _source: { flags } };
+    const actors = { hero: { id: "hero", uuid: "Actor.hero", _source: { flags: { buxaframework: { trees: { schemaVersion: 1, by: { t1: { schemaVersion: 1, gm: 5, item: 0, ranks: {}, ledger: [] } } } } } } }, pal: { id: "pal", uuid: "Actor.pal", _source: { flags: {} } } };
+    const write = (target, key, produce) => { const f = (target._source.flags.buxaframework ??= {}); f[key] = produce(f[key]); return { ok: true }; };
+    const given = { hero: [], pal: [] };
+    const rewards = { apply: async (actor, r) => { await new Promise((ok) => setTimeout(ok, 5)); given[actor.id].push(r.uuid); return { made: r.uuid }; }, undo: async (actor, rec) => { given[actor.id].splice(given[actor.id].indexOf(rec.made), 1); } };
+    const svc = createTrees({ gateway: { updateFlag: async (t, k, p) => write(t, k, p) }, docs: { all: () => [doc], create: async () => null, remove: async () => {}, actor: (id) => actors[id] }, levelOf: () => 1, isGM: () => true, rewards });
+    if (progress === "shared") flags.buxaframework.shared = { schemaVersion: 1, gm: 5, item: 0, ranks: {}, ledger: [] };
+    return { svc, actors, given, doc, flags };
+  };
+  it("two quick learns do not learn twice", async () => {
+    const { svc, actors, given } = world();
+    const [a, b] = await Promise.all([svc.learn("t1", actors.hero, "s"), svc.learn("t1", actors.hero, "s")]);
+    expect([a.ok, b.ok]).toEqual([true, false]);
+    expect(given.hero).toEqual(["Item.sword"]);
+  });
+  it("a cost changed later does not give or take points (the ledger keeps what was paid)", async () => {
+    const { svc, actors, flags } = world();
+    await svc.learn("t1", actors.hero, "s");
+    flags.buxaframework.tree.nodes.s.ranks[0].cost = 4;
+    expect(svc.view("t1", actors.hero).points.left).toBe(4);
+  });
+  it("shared trees: a refund undoes on the character who got the reward", async () => {
+    const { svc, actors, given } = world("shared");
+    await svc.learn("t1", actors.hero, "s");
+    expect(given.hero).toEqual(["Item.sword"]);
+    await svc.refund("t1", actors.pal, "s");
+    expect(given.hero).toEqual([]);
+  });
+  it("removed nodes: who learned them, and refunding them gives points back", async () => {
+    const { svc, actors, given, flags } = world();
+    await svc.learn("t1", actors.hero, "s");
+    const next = { ...flags.buxaframework.tree, nodes: { a: flags.buxaframework.tree.nodes.a } };
+    expect(svc.orphans("t1", next)).toEqual([{ name: "Mage", nodes: 1 }]);
+    flags.buxaframework.tree = next;
+    await svc.refundRemoved("t1");
+    expect(given.hero).toEqual([]);
+    expect(svc.view("t1", actors.hero).points.left).toBe(5);
+  });
+});

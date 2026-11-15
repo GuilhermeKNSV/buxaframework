@@ -195,7 +195,7 @@ Hooks.once("init", () => {
       }, { buxa: { via: "gateway", action: "item-transform" } });
     },
     resources: resourceAccess,
-    deleteItem: async (item) => item.delete(),
+    deleteItem: async (item) => item.delete({ buxa: { via: "item-use" } }),
     journal: runtime.journal,
     createTransformed: async (item, uuid) => {
       const source = await foundry.utils.fromUuid(uuid);

@@ -90,7 +90,8 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
   progression?.addBonusSource((actor) => trees.increasesOf(actor).map((x) => ({ inc: x.inc, from: { uuid: `tree:${x.treeId}:${x.nodeId}`, name: `${x.tree.name} · ${x.label || L("BUXA.TreeNode.Unnamed")}`, img: x.tree.img } })));
   // What a tree gave stays: players cannot delete it (the GM can; a refund does).
   const guard = (doc, options, userId) => {
-    if (!isGranted(doc, MODULE_ID) || options?.buxaTreeRefund || env.game.users.get(userId)?.isGM) return true;
+    // Buxa's own flows (inventory moves and merges, item use, effects, skills, refunds) tag their deletes and pass.
+    if (!isGranted(doc, MODULE_ID) || options?.buxaTreeRefund || options?.buxa || env.game.users.get(userId)?.isGM) return true;
     if (userId === env.game.user.id) notices.warn(L("BUXA.TreeNode.Why.granted"));
     return false;
   };
@@ -132,7 +133,7 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
       : await trees.itemPoint(id, actor, accepted);
     if (r?.ok === false) { notices.warn(L(`BUXA.TreeNode.Why.${r.reason}`)); return { ok: false, reason: "cancelled" }; }
     const q = Number(item._source.system?.quantity ?? 1);
-    if (q > 1) await item.update({ "system.quantity": q - 1 }); else await item.delete();
+    if (q > 1) await item.update({ "system.quantity": q - 1 }); else await item.delete({ buxa: { via: "tree-point" } });
     notices.info(env.game.i18n.format("BUXA.TreeSheet.PointGot", { tree: t.tree.name }));
     return { ok: true, quiet: true };
   }

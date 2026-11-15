@@ -3295,7 +3295,11 @@
       "RingAsk": "A ring of nodes",
       "ChainAsk": "A chain of nodes",
       "HowMany": "How many nodes",
-      "Make": "Make"
+      "Make": "Make",
+      "LostTitle": "Learned nodes are going away",
+      "LostAsk": "Some removed nodes were learned: {who}. Refund them (their rewards are taken back and their points return), or keep their points spent?",
+      "LostRefund": "Save and refund them",
+      "LostKeep": "Save, keep points spent"
     }
   }
 }

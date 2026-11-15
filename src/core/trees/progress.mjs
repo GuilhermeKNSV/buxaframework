@@ -29,13 +29,22 @@ export function readProgress(p) {
 /** Points from levels: `points` every `every` levels (level 5 with every 5 → 1). */
 export const levelPoints = (tree, level) => (tree.earn.levels.on && Number.isInteger(level) && level > 0 ? Math.floor(level / tree.earn.levels.every) * tree.earn.levels.points : 0);
 
-/** Points spent: the cost of every learned rank (a node or rank that no longer exists costs nothing). */
+/**
+ * Points spent: what each learned rank cost when it was learned (kept in the ledger), so a later change of a node's
+ * cost, or a node removed by the GM, never gives or takes points silently. Ranks with no ledger cost use today's.
+ */
 export function spentPoints(tree, prog) {
   let total = 0;
+  const counted = new Map();
+  for (const e of prog.ledger) {
+    if (!Number.isInteger(e.cost)) continue;
+    total += e.cost;
+    counted.set(e.node, (counted.get(e.node) ?? 0) + 1);
+  }
   for (const [id, n] of Object.entries(prog.ranks)) {
     const node = tree.nodes[id];
     if (!node) continue;
-    for (let r = 0; r < Math.min(n, node.ranks.length); r++) total += node.ranks[r].cost;
+    for (let r = counted.get(id) ?? 0; r < Math.min(n, node.ranks.length); r++) total += node.ranks[r].cost;
   }
   return total;
 }
@@ -88,9 +97,9 @@ export function nodeState(tree, prog, id, ctx) {
 }
 
 /** One more rank of a node (the caller has checked nodeState). → new progress */
-export function withRank(prog, id, did = []) {
+export function withRank(prog, id, did = [], extra = {}) {
   const rank = (prog.ranks[id] ?? 0) + 1;
-  return { ...prog, ranks: { ...prog.ranks, [id]: rank }, ledger: [...prog.ledger, { node: id, rank, did }] };
+  return { ...prog, ranks: { ...prog.ranks, [id]: rank }, ledger: [...prog.ledger, { node: id, rank, did, ...extra }] };
 }
 
 /**

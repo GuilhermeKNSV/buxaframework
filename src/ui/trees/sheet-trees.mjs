@@ -124,9 +124,10 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
       let top = y - stage.top - 20;
       if (left + r.width > stage.width - 8) left = x - stage.left - r.width - 18;
       top = Math.max(8, Math.min(top, stage.height - r.height - 8));
-      box.style.left = `${Math.max(8, left)}px`;
-      box.style.top = `${top}px`;
+      s.cardPos = { left: Math.max(8, left), top };
     }
+    // A redraw (after Learn / Refund) keeps the pinned card where it was.
+    if (s.cardPos) { box.style.left = `${s.cardPos.left}px`; box.style.top = `${s.cardPos.top}px`; }
   }
 
   function hideCard(sheet) {
@@ -180,7 +181,14 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
     for (const app of env.foundry.applications.instances.values()) if (app.document?.documentName === "Actor" && app.rendered && trees.get(doc.id)?.tree.assigned.includes(app.document.id)) app.render({ parts: ["trees"] });
   });
 
-  return { context, wire, afterRender };
+  /** The sheet closed: free its canvas (its observer and animation). */
+  function close(sheet) {
+    const s = state.get(sheet);
+    s?.canvas?.destroy();
+    if (s) s.canvas = null;
+  }
+
+  return { context, wire, afterRender, close };
 }
 
 function line(l) {

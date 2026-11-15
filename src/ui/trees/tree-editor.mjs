@@ -325,6 +325,8 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
     }
 
     #key(e) {
+      // Keys used here never reach Foundry (they would act on the map: delete tokens, move them, copy them).
+      if (["Delete", "Backspace", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key) || ((e.ctrlKey || e.metaKey) && /^[zyacvd]$/i.test(e.key))) e.stopPropagation();
       const ctrl = e.ctrlKey || e.metaKey;
       const ids = this.sel.nodes;
       if (ctrl && e.key.toLowerCase() === "z") { e.preventDefault(); return this.#undo(!e.shiftKey); }
@@ -440,8 +442,21 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
     async #save() {
       const clean = readTree(this.draft);
       if (!clean) return notices.warn(L("BUXA.TreeEd.SaveFailed"));
+      // Nodes someone learned are going away: refund them, or keep their points spent.
+      const lost = trees.orphans(this.options.treeId, clean);
+      let refundLost = false;
+      if (lost.length) {
+        const choice = await env.foundry.applications.api.DialogV2.wait({
+          window: { title: L("BUXA.TreeEd.LostTitle") }, classes: ["bxf", "bxf-dialog"], rejectClose: false,
+          content: `<p>${F("BUXA.TreeEd.LostAsk", { who: lost.map((x) => `${x.name} (${x.nodes})`).join(", ") })}</p>`,
+          buttons: [{ action: "refund", label: L("BUXA.TreeEd.LostRefund"), default: true }, { action: "keep", label: L("BUXA.TreeEd.LostKeep") }, { action: "cancel", label: L("BUXA.Common.Cancel") }]
+        }).catch(() => "cancel");
+        if (!choice || choice === "cancel") return null;
+        refundLost = choice === "refund";
+      }
       const r = await trees.edit(this.options.treeId, () => clean, "tree-editor");
       if (r?.ok === false) return notices.warn(L("BUXA.TreeEd.SaveFailed"));
+      if (refundLost) await trees.refundRemoved(this.options.treeId);
       this.dirty = false;
       this.#paint(false);
       notices.info(F("BUXA.TreeEd.SavedNote", { name: clean.name }));

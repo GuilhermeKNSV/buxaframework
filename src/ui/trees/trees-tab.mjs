@@ -21,6 +21,9 @@ export function createTreesTabClass({ env, trees, open }) {
     };
     static PARTS = { list: { template: `${TEMPLATE_ROOT}/trees/tab.hbs`, root: true } };
 
+    /** GM only: players never build this hidden tab. */
+    _canRender(options) { return env.game.user?.isGM ? super._canRender?.(options) : false; }
+
     async _prepareContext(options) {
       const context = await super._prepareContext(options);
       const rows = trees.list().map(({ id, tree }) => {

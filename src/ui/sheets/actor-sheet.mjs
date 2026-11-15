@@ -112,6 +112,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       treesTab?.afterRender(this);
     }
 
+    async _onClose(options) { treesTab?.close?.(this); return super._onClose?.(options); }
+
     /** The effect cards beside the sheet follow it: moved, resized, minimised, brought to the front (M5-7). */
     _onPosition(position) { super._onPosition(position); fxStrip?.place(this); }
     minimize() { const done = super.minimize(); fxStrip?.place(this); return done; }

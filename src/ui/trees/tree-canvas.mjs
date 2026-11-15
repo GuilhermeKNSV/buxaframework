@@ -36,6 +36,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
   let frame = 0;
   let hover = null;
   let anim = 0;
+  let pendingFit = false;
   const images = new Map();
   const stars = Array.from({ length: 220 }, (_, i) => ({ x: (Math.sin(i * 12.9898) * 43758.5453) % 1, y: (Math.sin(i * 78.233) * 12543.123) % 1, r: (i % 7) / 7 }));
 
@@ -84,7 +85,8 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     canvas.style.width = `${w}px`;
     canvas.style.height = `${h}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    draw();
+    // A tree drawn while its tab was hidden fits once it gets a size.
+    if (pendingFit && w > 1 && h > 1) fit(); else draw();
   }
 
   function draw() {
@@ -125,7 +127,8 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
       if (paintNode(n, s, detail, t)) pulsing = true;
     }
     if (decorate) decorate(ctx, { toScreen, toWorld, scale: view.scale, size: (n) => SIZE[n.size] * view.scale });
-    if (pulsing && !reduced() && !editing) { anim = win.requestAnimationFrame(paint); frame = anim; }
+    // The pulse only runs while the canvas is on screen (a hidden tab or a closed sheet stops it).
+    if (pulsing && !reduced() && !editing && canvas.isConnected && canvas.offsetParent !== null) { anim = win.requestAnimationFrame(paint); frame = anim; }
   }
 
   function paintGrid() {
@@ -394,6 +397,8 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
 
   function fit(pad = 60) {
     if (!data) return;
+    if (w <= 1 || h <= 1) { pendingFit = true; return; }
+    pendingFit = false;
     const ns = Object.values(data.tree.nodes).filter((n) => shown(n.id));
     if (!ns.length) { view = { x: 0, y: 0, scale: 1 }; draw(); return; }
     let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;

@@ -19,7 +19,7 @@ export function setupSkills({ env, gateway, registry }) {
   const skills = createSkills({
     gateway, rulesOf, limits: () => ({ skill: lim("skillSlots"), passive: lim("passiveSlots") }),
     resolve: (uuid) => env.foundry.utils.fromUuid(uuid).catch(() => null),
-    docs: { create: (actor, data) => actor.createEmbeddedDocuments("Item", data), remove: (actor, ids) => actor.deleteEmbeddedDocuments("Item", ids) }
+    docs: { create: (actor, data) => actor.createEmbeddedDocuments("Item", data), remove: (actor, ids) => actor.deleteEmbeddedDocuments("Item", ids, { buxa: { via: "skills" } }) }
   });
 
   async function learnFrom(item) {

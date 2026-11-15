@@ -17,7 +17,7 @@
       <button type="button" class="bxf-te__tool is-icon" data-te="fit" aria-label="Show the whole tree"><i class="fa-solid fa-expand" inert></i></button>
       <span class="bxf-te__hint">Drag the gold dot onto another node to link · Shift+drag to select many · right-click a line to remove it</span>
     </div>
-    <div class="bxf-te__stage" data-te-stage tabindex="0" aria-label="Tree canvas"></div>
+    <div class="bxf-te__stage" data-te-stage data-keyboard-focus="true" tabindex="0" aria-label="Tree canvas"></div>
     <footer class="bxf-te__ft">
       <span class="bxf-te__status" data-te-status></span>
       <button type="button" class="bxf-btn bxf-btn--quiet" data-te="discard">Discard changes</button>
@@ -77,6 +77,7 @@ function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView
   let frame = 0;
   let hover = null;
   let anim = 0;
+  let pendingFit = false;
   const images = new Map();
   const stars = Array.from({ length: 220 }, (_, i) => ({ x: (Math.sin(i * 12.9898) * 43758.5453) % 1, y: (Math.sin(i * 78.233) * 12543.123) % 1, r: (i % 7) / 7 }));
 
@@ -125,7 +126,8 @@ function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView
     canvas.style.width = `${w}px`;
     canvas.style.height = `${h}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    draw();
+    // A tree drawn while its tab was hidden fits once it gets a size.
+    if (pendingFit && w > 1 && h > 1) fit(); else draw();
   }
 
   function draw() {
@@ -166,7 +168,8 @@ function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView
       if (paintNode(n, s, detail, t)) pulsing = true;
     }
     if (decorate) decorate(ctx, { toScreen, toWorld, scale: view.scale, size: (n) => SIZE[n.size] * view.scale });
-    if (pulsing && !reduced() && !editing) { anim = win.requestAnimationFrame(paint); frame = anim; }
+    // The pulse only runs while the canvas is on screen (a hidden tab or a closed sheet stops it).
+    if (pulsing && !reduced() && !editing && canvas.isConnected && canvas.offsetParent !== null) { anim = win.requestAnimationFrame(paint); frame = anim; }
   }
 
   function paintGrid() {
@@ -435,6 +438,8 @@ function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView
 
   function fit(pad = 60) {
     if (!data) return;
+    if (w <= 1 || h <= 1) { pendingFit = true; return; }
+    pendingFit = false;
     const ns = Object.values(data.tree.nodes).filter((n) => shown(n.id));
     if (!ns.length) { view = { x: 0, y: 0, scale: 1 }; draw(); return; }
     let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
