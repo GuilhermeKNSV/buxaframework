@@ -1,0 +1,101 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/.claude/worktrees/agent-a5114242fcd2c9aec/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b}</style></head><body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-settings themed theme-dark" style="position:relative;width:520px;height:1500px;display:flex;flex-direction:column">
+<header class="window-header"><h1 class="window-title">Buxa settings</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
+<section class="window-content"><div class="bxf-set">
+  <nav class="bxf-set__nav" aria-label="Buxa settings">
+    <button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="sheet" aria-pressed="false">Character sheet</button><button type="button" class="bxf-set__navbtn is-on" data-action="bxfGroup" data-group="items" aria-pressed="true">Items</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="equipment" aria-pressed="false">Inventory &amp; equipment</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="effects" aria-pressed="false">Effects</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="directories" aria-pressed="false">Directories</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="mapfx" aria-pressed="false">Items on the map</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="combat" aria-pressed="false">Combat &amp; death</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="players" aria-pressed="false">Player defaults</button><button type="button" class="bxf-set__navbtn" data-action="bxfGroup" data-group="advanced" aria-pressed="false">Safe mode &amp; debug</button>
+  </nav>
+  <section class="bxf-set__main" data-bxf-keep-scroll="settings">
+    <h2 class="bxf-set__title">Items</h2>
+    <p class="bxf-set__desc">How items look and what the GM sees on them.</p>
+    <div class="bxf-card2 bxf-set__card">
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">Item display</span>
+          <span class="bxf-set__hint">World defaults for how items look: rarity look, frames, dice ranges.</span>
+        </span>
+        <button type="button" class="bxf-btn" data-action="bxfEditor" data-editor="itemDisplay">Open item display</button>
+        
+        
+        
+        
+        
+      </div>
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">Skill slots<span class="bxf-set__scope is-world">World</span></span>
+          <span class="bxf-set__hint">How many skills a character can have equipped. 0 &#x3D; unlimited. Items can give more (item config → Skills).</span>
+        </span>
+        
+        
+        
+        
+        
+        <input class="bxf-set__num" type="number" data-set-key="skillSlots" data-set-kind="number" value="" min="0" max="20" step="1" aria-label="Skill slots">
+      </div>
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">Passive slots<span class="bxf-set__scope is-world">World</span></span>
+          <span class="bxf-set__hint">How many passive skills a character can have on. 0 &#x3D; unlimited. Items can give more.</span>
+        </span>
+        
+        
+        
+        
+        
+        <input class="bxf-set__num" type="number" data-set-key="passiveSlots" data-set-kind="number" value="" min="0" max="20" step="1" aria-label="Passive slots">
+      </div>
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">GM tags on item sheets<span class="bxf-set__scope">Just me</span></span>
+          <span class="bxf-set__hint">Show “Locked”, “Hidden” and “GM only” tags on lines when you are the GM. Your own choice; other GMs keep theirs.</span>
+        </span>
+        
+        <label class="bxf-switch"><input type="checkbox" data-set-key="gmTags" data-set-kind="toggle" checked aria-label="GM tags on item sheets"><span></span></label>
+        
+        
+        
+        
+      </div>
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">Lifted item when dragging from Foundry<span class="bxf-set__scope">Just me</span></span>
+          <span class="bxf-set__hint">Items dragged from the Items sidebar, compendiums or other sheets show the same lifted, tilting item as in the inventory, and fly into place when dropped on a character&#x27;s inventory. Turn off to keep Foundry&#x27;s own drag picture.</span>
+        </span>
+        
+        <label class="bxf-switch"><input type="checkbox" data-set-key="dragGhost" data-set-kind="toggle" checked aria-label="Lifted item when dragging from Foundry"><span></span></label>
+        
+        
+        
+        
+      </div>
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">Chat line when a skill tree node is learned<span class="bxf-set__scope is-world">World</span></span>
+          <span class="bxf-set__hint">Who sees a short line in chat when someone learns a node.</span>
+        </span>
+        
+        
+        <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-set-key="treeLearnChat" data-set-kind="choice" data-value="all" aria-pressed="true">Everyone</button><button type="button" class="bxf-seg__opt" data-set-key="treeLearnChat" data-set-kind="choice" data-value="gm" aria-pressed="false">Only the GM</button><button type="button" class="bxf-seg__opt" data-set-key="treeLearnChat" data-set-kind="choice" data-value="off" aria-pressed="false">Nobody</button></div>
+        
+        
+        
+      </div>
+      <div class="bxf-set__row">
+        <span class="bxf-set__text">
+          <span class="bxf-set__name">Sound when a skill tree node is learned<span class="bxf-set__scope is-world">World</span></span>
+          <span class="bxf-set__hint">Plays for the one who learned it. Leave empty for no sound.</span>
+        </span>
+        
+        
+        
+        <input class="bxf-input bxf-set__path is-invalid" type="text" data-set-key="treeLearnSound" data-set-kind="path" value="https://example.com/ding.mp3" placeholder="sounds/…/sound.ogg" aria-label="Sound when a skill tree node is learned"><span class="bxf-set__bad">Not used: it must be a sound file inside your Foundry data (no web address, no &quot;..&quot;).</span>
+        
+        
+      </div>
+      
+    </div>
+  </section>
+</div>
+</section></div></body></html>
