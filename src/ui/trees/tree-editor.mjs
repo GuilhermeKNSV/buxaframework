@@ -5,6 +5,8 @@ import * as E from "../../core/trees/edit.mjs";
 import { readTree, treeProblems } from "../../core/trees/tree.mjs";
 import { notices } from "../base/notices.mjs";
 import { createEditorShare } from "./editor-share.mjs";
+import { openMenu, closeMenu } from "./editor-menu.mjs";
+import { createEditorMenus } from "./editor-context.mjs";
 
 const HISTORY = 60;
 
@@ -32,6 +34,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
   const newId = () => env.foundry.utils.randomID(12);
   // Board 60 E: templates, one clipboard for every editor window, .json export / import.
   const share = createEditorShare({ env, newId });
+  const menus = createEditorMenus({ env, trees, share, newId });
   const info = (uuid) => { try { const d = env.foundry.utils.fromUuidSync?.(uuid); return d ? { name: d.name, img: d.img } : null; } catch { return null; } };
 
   class TreeEditor extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {
@@ -70,14 +73,10 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
         editing: true,
         onPointerDown: (e, id, at) => this.#down(e, id, at),
         onClick: (id) => { if (!id && !this.op) this.#select([], null); },
-        onContext: (_e, id, at) => this.#context(id, at),
+        onContext: (e, id, at) => this.#context(e, id, at),
         onDouble: (_e, id, at) => { if (!id) this.#addAt(at[0], at[1]); },
         decorate: (ctx, g) => this.#decorate(ctx, g)
       });
-      const as = this.element.querySelector("[data-te-as]");
-      const t = trees.get(this.options.treeId);
-      for (const a of [...env.game.actors].filter((x) => t && trees.isMember(t, x))) as?.append(new Option(a.name, a.id));
-      as?.addEventListener("change", () => { this.previewAs = as.value || null; as.classList.toggle("is-on", Boolean(this.previewAs)); this.#paint(false); });
       this.#paint(true);
       this.canvas.fit();
       this.#wire();
@@ -92,6 +91,15 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       const out = {};
       for (const n of Object.values(this.draft.nodes)) out[n.id] = { state: "learned", rank: n.ranks.length, max: n.ranks.length };
       return out;
+    }
+
+    /** "Previewing as Aria ✕" beside More (board 61: Preview as lives in the More menu). */
+    #asChip() {
+      const chip = this.element.querySelector("[data-te-as]");
+      if (!chip) return;
+      const who = this.previewAs ? env.game.actors.get(this.previewAs) : null;
+      chip.hidden = !who;
+      chip.innerHTML = who ? `<span>${F("BUXA.TreeEd.PreviewingAs", { name: who.name })}</span><button type="button" data-te="unpreview" aria-label="${L("BUXA.TreeEd.StopPreview")}"><i class="fa-solid fa-xmark" inert></i></button>` : "";
     }
 
     #paint(reindex = false) {
@@ -233,8 +241,8 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       }
       const hit = this.#groupAt(at);
       if (hit) { this.#select([], hit.g.id); return this.#start(e, { kind: hit.part === "corner" ? "size" : "group", from: at, base: this.draft, g: { ...hit.g } }); }
-      if (e.shiftKey) return this.#start(e, { kind: "box", from: at, at });
-      return false;
+      // Board 61: a drag on empty space selects (Shift adds to the selection).
+      return this.#start(e, { kind: "box", from: at, at, add: e.shiftKey });
     }
 
     #start(e, op) {
@@ -279,8 +287,9 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
         return;
       }
       if (op.kind === "box") {
-        const ids = E.nodesIn(this.draft, op.from[0], op.from[1], op.at[0], op.at[1]);
-        this.#select([...new Set([...this.sel.nodes, ...ids])]);
+        const tiny = Math.hypot(op.at[0] - op.from[0], op.at[1] - op.from[1]) * this.canvas.view.scale < 4;
+        const ids = tiny ? [] : E.nodesIn(this.draft, op.from[0], op.from[1], op.at[0], op.at[1]);
+        this.#select(op.add ? [...new Set([...this.sel.nodes, ...ids])] : ids);
         return;
       }
       if ((op.kind === "move" && op.moved) || op.kind === "group" || op.kind === "size") {
@@ -290,11 +299,34 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       }
     }
 
-    #context(id, at) {
-      // Right-click a node: save it as a template (board 60 E).
-      if (id) return share.saveTemplate(this.draft.nodes[id]);
+    /** Board 61: right-click opens the menu of what is under the mouse: a node, a line, or empty space. */
+    #context(e, id, at) {
+      const host = this.element.querySelector(".bxf-te__main");
+      if (id) {
+        const ids = this.sel.nodes.includes(id) ? this.sel.nodes : [id];
+        if (!this.sel.nodes.includes(id)) this.#select([id]);
+        return openMenu(host, e.clientX, e.clientY, menus.node(this.#api(), id, ids));
+      }
       const i = E.linkAt(this.draft, at[0], at[1], 10 / this.canvas.view.scale);
-      if (i >= 0) this.#commit(E.disconnect(this.draft, i), { reindex: false });
+      if (i >= 0) return openMenu(host, e.clientX, e.clientY, menus.line(this.#api(), i));
+      const grid = this.snapOn ? E.GRID : 0;
+      return openMenu(host, e.clientX, e.clientY, menus.empty(this.#api(), [E.snap(at[0], grid), E.snap(at[1], grid)]));
+    }
+
+    /** Toolbar menus (board 61): Add and More, opened under their button. */
+    #toolMenu(what, b) {
+      const host = this.element.querySelector(".bxf-te__main");
+      const r = b.getBoundingClientRect();
+      return what === "add" ? openMenu(host, r.left, r.bottom + 4, menus.add(this.#api(), this.#center())) : openMenu(host, r.right - 240, r.bottom + 4, menus.more(this.#api()));
+    }
+
+    /** What the menus may do to this editor. */
+    #api() {
+      return {
+        treeId: this.options.treeId, draft: () => this.draft, commit: (t, o) => this.#commit(t, o), select: (ids) => this.#select(ids),
+        addAt: (x, y, o) => this.#addAt(x, y, o), tool: (name) => this.#tool(name), previewAs: () => this.previewAs ?? null, snapOn: () => this.snapOn,
+        setPreview: (id) => { this.previewAs = id; this.#asChip(); this.#paint(false); }
+      };
     }
 
     // --- toolbar, keys, side panel --------------------------------------------------------------------------------
@@ -326,11 +358,12 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
     async #tool(what, b) {
       const [cx, cy] = this.#center();
       switch (what) {
+        case "add": case "more": return this.#toolMenu(what, b);
+        case "unpreview": this.previewAs = null; this.#asChip(); return this.#paint(false);
         case "templates": {
           const box = this.element.querySelector("[data-te-tpls]");
           box.hidden = !box.hidden;
           box.style.top = `${this.element.querySelector(".bxf-te__tools").offsetHeight + 6}px`;
-          b.setAttribute("aria-expanded", String(!box.hidden));
           if (!box.hidden) box.innerHTML = share.panelHtml();
           return null;
         }
@@ -362,7 +395,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
         }
         case "undo": return this.#undo(true);
         case "redo": return this.#undo(false);
-        case "snap": { this.snapOn = !this.snapOn; const b = this.element.querySelector("[data-te-snap]"); b.setAttribute("aria-pressed", String(this.snapOn)); b.classList.toggle("is-on", this.snapOn); return null; }
+        case "snap": this.snapOn = !this.snapOn; return null;
         case "fit": return this.canvas.fit();
         case "save": return this.#save();
         case "discard": { this.draft = structuredClone(trees.get(this.options.treeId)?.tree ?? this.draft); this.past = []; this.future = []; this.dirty = false; this.#select([]); return this.#paint(true); }
@@ -544,6 +577,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
         const yes = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.TreeEd.CloseTitle") }, classes: ["bxf", "bxf-dialog"], content: `<p>${L("BUXA.TreeEd.CloseAsk")}</p>` }).catch(() => false);
         if (!yes) return this;
       }
+      closeMenu();
       this.canvas?.destroy();
       return super.close(options);
     }

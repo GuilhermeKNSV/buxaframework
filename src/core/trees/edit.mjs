@@ -50,6 +50,10 @@ export function connect(tree, a, b, mode = null) {
 }
 
 export const disconnect = (tree, index) => ({ ...tree, links: tree.links.filter((_, j) => j !== index) });
+/** Board 61 (line menu): give a line a type, or flip which way it leads. */
+export const setLinkType = (tree, index, mode) => (tree.links[index] ? { ...tree, links: tree.links.map((l, j) => (j === index ? linkOf(l.a, l.b, mode) : l)) } : tree);
+export const flipLink = (tree, index) => (tree.links[index] ? { ...tree, links: tree.links.map((l, j) => (j === index ? { ...l, a: l.b, b: l.a } : l)) } : tree);
+export const modeOfLink = (l) => modeOf(l);
 
 /** Remove nodes and every line touching them. */
 export function deleteNodes(tree, ids) {

@@ -3310,7 +3310,7 @@
       "Chain": "Chain",
       "Undo": "Undo (Ctrl+Z)",
       "Redo": "Redo (Ctrl+Y)",
-      "Snap": "Snap to the grid",
+      "Snap": "Snap to grid",
       "Canvas": "Tree canvas",
       "Hint": "Drag the gold dot onto another node to link · Shift+drag to select many · right-click a line to remove it",
       "Save": "Save",
@@ -3329,11 +3329,11 @@
       "NewGroup": "Group",
       "DeleteGroup": "Delete group",
       "Help": {
-        "add": "Double-click empty space, or + Node, to add a node.",
-        "move": "Drag nodes to move them (Shift-click to pick several).",
-        "link": "Drag a selected node's gold dot onto another to draw the line type picked above (Leads to, Both ways, Or). The same line again removes it.",
-        "box": "Shift+drag on empty space to select many.",
-        "unlink": "Right-click a line to remove it.",
+        "add": "Double-click empty space, or Add, to add a node.",
+        "move": "Drag a node to move it; drag on empty space to select several (Shift adds).",
+        "link": "Drag a selected node's gold dot onto another: it draws the line type picked in the toolbar.",
+        "box": "Right-drag, middle-drag or Space + drag moves the view; the wheel zooms.",
+        "unlink": "Right-click a node, a line or empty space for its menu.",
         "keys": "Delete removes · Ctrl+C / Ctrl+V copy · Ctrl+D duplicate · arrows nudge · Ctrl+Z undo."
       },
       "Problem": {
@@ -3416,7 +3416,8 @@
       "Link": {
         "to": "Leads to",
         "both": "Both ways",
-        "or": "Or"
+        "or": "Or",
+        "orLong": "Or (pick one)"
       },
       "LookCap": "Look",
       "Background": "Background picture",
@@ -3453,6 +3454,38 @@
         "not-json": "That file is not readable JSON.",
         "not-a-tree": "That file is not a Buxa skill tree.",
         "too-big": "That file is too big."
+      },
+      "Add": "Add",
+      "More": "More",
+      "Copy": "Copy",
+      "StartNode": "Starting node",
+      "DeleteN": "Delete {n} nodes",
+      "Flip": "Flip direction",
+      "RemoveLine": "Remove line",
+      "NodeHere": "Node here",
+      "BigHere": "Big node here",
+      "TemplateHere": "Template here",
+      "PasteHere": "Paste here",
+      "SelectAll": "Select all",
+      "RingMenu": "Ring of nodes…",
+      "ChainMenu": "Chain of nodes…",
+      "ExportFile": "Export as a file",
+      "ImportFile": "Import a file…",
+      "ManageTemplates": "Manage templates…",
+      "NoPreview": "Nobody (editing)",
+      "PreviewingAs": "Previewing as {name}",
+      "StopPreview": "Stop previewing",
+      "On": "on",
+      "Off": "off",
+      "Keys": {
+        "drag": "Drag",
+        "select": "select",
+        "rdrag": "Right-drag",
+        "pan": "move view",
+        "wheel": "Wheel",
+        "zoom": "zoom",
+        "rclick": "Right-click",
+        "menu": "menu"
       }
     },
     "TreeOverview": {

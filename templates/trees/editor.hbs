@@ -2,31 +2,25 @@
 <div class="bxf-te">
   <div class="bxf-te__main">
     <div class="bxf-te__tools" role="toolbar">
-      <button type="button" class="bxf-te__tool" data-te="node"><i class="fa-solid fa-square-plus" inert></i> {{localize "BUXA.TreeEd.AddNode"}}</button>
-      <button type="button" class="bxf-te__tool" data-te="big"><i class="fa-solid fa-square-plus" inert></i> {{localize "BUXA.TreeEd.AddBig"}}</button>
-      <button type="button" class="bxf-te__tool" data-te="group"><i class="fa-regular fa-object-group" inert></i> {{localize "BUXA.TreeEd.AddGroup"}}</button>
-      <button type="button" class="bxf-te__tool" data-te="ring"><i class="fa-regular fa-circle" inert></i> {{localize "BUXA.TreeEd.Ring"}}</button>
-      <button type="button" class="bxf-te__tool" data-te="chain"><i class="fa-solid fa-ellipsis" inert></i> {{localize "BUXA.TreeEd.Chain"}}</button>
+      <button type="button" class="bxf-te__tool is-add" data-te="add" aria-haspopup="menu"><i class="fa-solid fa-plus" inert></i> {{localize "BUXA.TreeEd.Add"}} <i class="fa-solid fa-caret-down bxf-te__car" inert></i></button>
       <span class="bxf-te__sep"></span>
       <div class="bxf-te__links" role="radiogroup" aria-label="{{localize "BUXA.TreeEd.LinkType"}}">
-        <button type="button" class="bxf-te__tool is-on" role="radio" aria-checked="true" data-te="link" data-mode="to"><i class="fa-solid fa-arrow-right-long" inert></i> {{localize "BUXA.TreeEd.Link.to"}}</button>
-        <button type="button" class="bxf-te__tool" role="radio" aria-checked="false" data-te="link" data-mode="both"><i class="fa-solid fa-arrows-left-right" inert></i> {{localize "BUXA.TreeEd.Link.both"}}</button>
-        <button type="button" class="bxf-te__tool is-or" role="radio" aria-checked="false" data-te="link" data-mode="or"><i class="fa-solid fa-code-fork" inert></i> {{localize "BUXA.TreeEd.Link.or"}}</button>
+        <button type="button" class="bxf-te__tool is-icon" role="radio" aria-checked="true" data-te="link" data-mode="to" aria-label="{{localize "BUXA.TreeEd.Link.to"}}"><i class="fa-solid fa-arrow-right-long" inert></i></button>
+        <button type="button" class="bxf-te__tool is-icon" role="radio" aria-checked="false" data-te="link" data-mode="both" aria-label="{{localize "BUXA.TreeEd.Link.both"}}"><i class="fa-solid fa-arrows-left-right" inert></i></button>
+        <button type="button" class="bxf-te__tool is-icon is-or" role="radio" aria-checked="false" data-te="link" data-mode="or" aria-label="{{localize "BUXA.TreeEd.Link.or"}}"><i class="fa-solid fa-diamond" inert></i></button>
       </div>
       <span class="bxf-te__sep"></span>
       <button type="button" class="bxf-te__tool is-icon" data-te="undo" aria-label="{{localize "BUXA.TreeEd.Undo"}}"><i class="fa-solid fa-rotate-left" inert></i></button>
       <button type="button" class="bxf-te__tool is-icon" data-te="redo" aria-label="{{localize "BUXA.TreeEd.Redo"}}"><i class="fa-solid fa-rotate-right" inert></i></button>
-      <button type="button" class="bxf-te__tool is-icon" data-te="snap" data-te-snap aria-pressed="true" aria-label="{{localize "BUXA.TreeEd.Snap"}}"><i class="fa-solid fa-border-all" inert></i></button>
       <button type="button" class="bxf-te__tool is-icon" data-te="fit" aria-label="{{localize "BUXA.TreeSheet.Fit"}}"><i class="fa-solid fa-expand" inert></i></button>
-      <span class="bxf-te__sep"></span>
-      <button type="button" class="bxf-te__tool" data-te="templates" aria-expanded="false"><i class="fa-solid fa-bookmark" inert></i> {{localize "BUXA.TreeEd.Templates"}}</button>
-      <button type="button" class="bxf-te__tool is-icon" data-te="export" aria-label="{{localize "BUXA.TreeEd.Export"}}"><i class="fa-solid fa-file-export" inert></i></button>
-      <button type="button" class="bxf-te__tool is-icon" data-te="import" aria-label="{{localize "BUXA.TreeEd.ImportBtn"}}"><i class="fa-solid fa-file-import" inert></i></button>
-      <select class="bxf-te__as" data-te-as aria-label="{{localize "BUXA.TreeEd.PreviewAs"}}"><option value="">{{localize "BUXA.TreeEd.PreviewAs"}}</option></select>
-      <span class="bxf-te__hint">{{localize "BUXA.TreeEd.Hint"}}</span>
+      <span class="bxf-te__grow"></span>
+      <span class="bxf-te__as" data-te-as hidden></span>
+      <button type="button" class="bxf-te__tool" data-te="more" aria-haspopup="menu"><i class="fa-solid fa-ellipsis" inert></i> {{localize "BUXA.TreeEd.More"}}</button>
     </div>
     <div class="bxf-te__tpls" data-te-tpls hidden></div>
-    <div class="bxf-te__stage" data-te-stage data-keyboard-focus="true" tabindex="0" aria-label="{{localize "BUXA.TreeEd.Canvas"}}"></div>
+    <div class="bxf-te__stage" data-te-stage data-keyboard-focus="true" tabindex="0" aria-label="{{localize "BUXA.TreeEd.Canvas"}}">
+      <div class="bxf-te__keys" aria-hidden="true"><span><b>{{localize "BUXA.TreeEd.Keys.drag"}}</b> {{localize "BUXA.TreeEd.Keys.select"}}</span><span><b>{{localize "BUXA.TreeEd.Keys.rdrag"}}</b> {{localize "BUXA.TreeEd.Keys.pan"}}</span><span><b>{{localize "BUXA.TreeEd.Keys.wheel"}}</b> {{localize "BUXA.TreeEd.Keys.zoom"}}</span><span><b>{{localize "BUXA.TreeEd.Keys.rclick"}}</b> {{localize "BUXA.TreeEd.Keys.menu"}}</span></div>
+    </div>
     <footer class="bxf-te__ft">
       <span class="bxf-te__status" data-te-status></span>
       <button type="button" class="bxf-btn bxf-btn--quiet" data-te="discard">{{localize "BUXA.TreeEd.Discard"}}</button>

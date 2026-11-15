@@ -511,3 +511,14 @@ describe("board 60 E: export / import, templates, copy / paste", () => {
     expect(r.tree.links).toEqual([{ a: "p0", b: "p1", both: false }, { a: "p1", b: "p2", both: false, or: true }]);
   });
 });
+
+describe("board 61: line menu", () => {
+  const t = readTree({ ...defaultTree("T"), nodes: { a: n({ start: true }), b: n() }, links: [{ a: "a", b: "b" }] });
+  it("sets a line's type and flips it", () => {
+    expect(E.setLinkType(t, 0, "or").links[0]).toEqual({ a: "a", b: "b", both: false, or: true });
+    expect(E.setLinkType(t, 0, "both").links[0]).toEqual({ a: "a", b: "b", both: true });
+    expect(E.flipLink(t, 0).links[0]).toEqual({ a: "b", b: "a", both: false });
+    expect(E.modeOfLink(t.links[0])).toBe("to");
+    expect(E.setLinkType(t, 5, "or")).toBe(t);
+  });
+});

@@ -317,18 +317,24 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
       ctx.fill();
       flows = len > 8;
     }
-    // In the editor, a one-way line shows where it leads.
+    // In the editor, a one-way line ends in an arrowhead touching the node it leads to (board 61).
     if (editing && !both && s > 0.2) {
       const ang = Math.atan2(by - ay, bx - ax);
-      const mx = (ax + bx) / 2;
-      const my = (ay + by) / 2;
-      const k = Math.max(6, 9 * s);
+      const half = (SIZE[b.size] / 2) * s;
+      const c = Math.cos(ang);
+      const sn = Math.sin(ang);
+      // Where the line meets the node's edge (a circle, or a square seen at this angle), plus its frame.
+      const edge = (b.shape === "round" ? half : half / Math.max(Math.abs(c), Math.abs(sn))) + 3;
+      const tx = bx - c * edge;
+      const ty = by - sn * edge;
+      const k = Math.max(9, 13 * s);
       ctx.setLineDash([]);
       ctx.fillStyle = ctx.strokeStyle;
       ctx.beginPath();
-      ctx.moveTo(mx + Math.cos(ang) * k, my + Math.sin(ang) * k);
-      ctx.lineTo(mx + Math.cos(ang + 2.5) * k, my + Math.sin(ang + 2.5) * k);
-      ctx.lineTo(mx + Math.cos(ang - 2.5) * k, my + Math.sin(ang - 2.5) * k);
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(tx - Math.cos(ang - 0.42) * k, ty - Math.sin(ang - 0.42) * k);
+      ctx.lineTo(tx - Math.cos(ang + 0.42) * k, ty - Math.sin(ang + 0.42) * k);
+      ctx.closePath();
       ctx.fill();
     }
     ctx.restore();
@@ -468,16 +474,25 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
   // --- input -------------------------------------------------------------------------------------------------------
   let drag = null;
   const local = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  // Board 61 (editor): left-drag belongs to the editor (select, move, link); right-drag, middle-drag or Space + drag
+  // move the view; a right-click that did not move opens the menu. Outside the editor a left-drag moves the view.
+  let space = false;
+  if (editing) {
+    host.addEventListener("keydown", (e) => { if (e.code === "Space") { e.preventDefault(); e.stopPropagation(); if (!space) { space = true; canvas.style.cursor = "grab"; } } });
+    host.addEventListener("keyup", (e) => { if (e.code === "Space") { e.stopPropagation(); space = false; canvas.style.cursor = "default"; } });
+  }
   canvas.addEventListener("pointerdown", (e) => {
-    if (onPointerDown && e.button === 0) {
+    const pan = editing ? e.button === 1 || e.button === 2 || (e.button === 0 && space) : e.button === 0 || e.button === 1;
+    if (!pan && onPointerDown && e.button === 0) {
       const [sx, sy] = local(e);
       if (onPointerDown(e, hit(sx, sy), toWorld(sx, sy)) === true) return;
     }
-    if (e.button === 2) return;
+    if (!pan) return;
+    if (e.button === 1) e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
-    drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false };
+    drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false, button: e.button };
   });
-  canvas.addEventListener("contextmenu", (e) => { if (!onContext) return; e.preventDefault(); const [sx, sy] = local(e); onContext(e, hit(sx, sy), toWorld(sx, sy)); });
+  canvas.addEventListener("contextmenu", (e) => { if (onContext || editing) e.preventDefault(); });
   canvas.addEventListener("dblclick", (e) => { if (!onDouble) return; const [sx, sy] = local(e); onDouble(e, hit(sx, sy), toWorld(sx, sy)); });
   canvas.addEventListener("pointermove", (e) => {
     if (drag) {
@@ -489,13 +504,16 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     const [sx, sy] = local(e);
     const id = hit(sx, sy);
     if (id !== hover) { hover = id; draw(); }
-    canvas.style.cursor = id ? "pointer" : drag ? "grabbing" : "grab";
+    canvas.style.cursor = id ? "pointer" : drag ? "grabbing" : editing ? (space ? "grab" : "default") : "grab";
     onHover(id, e.clientX, e.clientY);
   });
   canvas.addEventListener("pointerup", (e) => {
     const was = drag;
     drag = null;
-    if (was && !was.moved) { const [sx, sy] = local(e); onClick(hit(sx, sy), e.clientX, e.clientY, e); }
+    if (!was || was.moved) return;
+    const [sx, sy] = local(e);
+    if (was.button === 2) onContext?.(e, hit(sx, sy), toWorld(sx, sy));
+    else if (was.button === 0) onClick(hit(sx, sy), e.clientX, e.clientY, e);
   });
   canvas.addEventListener("pointerleave", () => { if (!drag) { hover = null; onHover(null); draw(); } });
   canvas.addEventListener("wheel", (e) => {

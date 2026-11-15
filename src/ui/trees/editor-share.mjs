@@ -18,7 +18,7 @@ export function createEditorShare({ env, newId }) {
   // --- clipboard ---
   const copy = (draft, ids, treeId) => { if (ids.length) { clip = { ...clipOf(draft, ids), from: treeId }; notices.info(F("BUXA.TreeEd.CopiedN", { n: clip.nodes.length })); } };
   /** Paste: in the same tree a little lower right; in another tree at the middle of the view. → { tree, ids } | null */
-  const paste = (draft, treeId, center) => (clip?.nodes.length ? pasteClip(draft, clip, newId, clip.from === treeId ? {} : { at: center }) : null);
+  const paste = (draft, treeId, center, here = false) => (clip?.nodes.length ? pasteClip(draft, clip, newId, here || clip.from !== treeId ? { at: center } : {}) : null);
 
   // --- templates ---
   const templates = () => readTemplates(env.game.settings.get(MODULE_ID, "treeTemplates")).list;
@@ -78,5 +78,5 @@ export function createEditorShare({ env, newId }) {
     });
   }
 
-  return { copy, paste, hasClip: () => Boolean(clip?.nodes.length), saveTemplate, panelHtml, place, removeTemplate, download, pickFile };
+  return { list: templates, copy, paste, hasClip: () => Boolean(clip?.nodes.length), saveTemplate, panelHtml, place, removeTemplate, download, pickFile };
 }
