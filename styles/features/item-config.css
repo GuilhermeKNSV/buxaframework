@@ -212,6 +212,7 @@
   .bxf .bxf-kindrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
   .bxf .bxf-kindrow { flex-direction: row; justify-content: flex-start; text-align: left; }
   .bxf .bxf-kindrow > span:first-child { flex-basis: 100%; text-align: left; }
+  .bxf .bxf-kindrow__sub { color: var(--bxf-ink-muted); font: 600 11px var(--bxf-font-sans); letter-spacing: .1em; text-transform: uppercase; }
   .bxf .bxf-kindrow__hint { flex: 1 1 220px; min-width: 0; margin: 0; text-align: left; }
   .bxf .bxf-disc { flex-wrap: wrap; }
   .bxf .bxf-disc__label { flex: 1 1 200px; min-width: 0; font-size: 14px; }

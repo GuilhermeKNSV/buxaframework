@@ -1325,7 +1325,13 @@
       "CopiesUpdated": "{n} copies on characters were brought up to date.",
       "UsesSpent": "Uses already spent",
       "UsesSpentHint": "GM only, on this character's copy. Saved at once.",
-      "ResetUses": "Reset to 0"
+      "ResetUses": "Reset to 0",
+      "SkillTypeLabel": "Type",
+      "SkillType": {
+        "magic": "Active",
+        "passive": "Passive",
+        "branch": "Branch"
+      }
     },
     "Use": {
       "Title": "{actor} uses {item}",

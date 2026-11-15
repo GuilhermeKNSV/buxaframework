@@ -1,6 +1,7 @@
 import { DISCOVERY } from "../../core/items/rules.mjs";
-import { discoveryEntries, ownRuleKeys, ITEM_KINDS } from "../../core/items/template.mjs";
+import { discoveryEntries, ownRuleKeys } from "../../core/items/template.mjs";
 import { formatIncrease } from "../../core/items/increases.mjs";
+const SKILL_TYPES = ["magic", "passive", "branch"];
 
 /**
  * Discovery group, item kind, world item vs. copy, spent uses (items R62-R63, R69, R71; design m2d/Discovery). Pure.
@@ -25,7 +26,13 @@ export function buildDiscoveryView({ draft, attributes = [], copy = null, isGM =
   return {
     entries,
     secretCount: entries.filter((e) => e.state !== "revealed").length,
-    kinds: ITEM_KINDS.map((k) => ({ value: k, label: L(`BUXA.Disc.ItemKind.${k}`), selected: k === kind })),
+    // Owner 2026-11-14: Passive and Branch are types of skill, not kinds of their own.
+    kinds: ["item", "skill", "effect"].map((k) => ({
+      value: k === "skill" ? (SKILL_TYPES.includes(kind) ? kind : "magic") : k,
+      label: L(k === "skill" ? "BUXA.Disc.ItemKind.magic" : `BUXA.Disc.ItemKind.${k}`),
+      selected: k === "skill" ? SKILL_TYPES.includes(kind) : k === (kind ?? "item")
+    })),
+    skillTypes: SKILL_TYPES.includes(kind) ? SKILL_TYPES.map((k) => ({ value: k, label: L(`BUXA.Disc.SkillType.${k}`), selected: k === kind })) : null,
     kindHint: L(`BUXA.Disc.KindHint.${kind}`),
     copy: copy ? {
       text: copy.templateRules
