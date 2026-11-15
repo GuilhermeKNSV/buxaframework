@@ -123,3 +123,28 @@ describe("trees service", () => {
     expect(doc._source.flags.buxaframework.shared.ranks).toEqual({ s: 1 });
   });
 });
+
+import { nodeCard } from "../src/ui/trees/node-card.mjs";
+describe("tree node card", () => {
+  const L = (k) => k;
+  const F = (k, d) => `${k}:${JSON.stringify(d)}`;
+  const ctx = { localize: L, format: F, info: (u) => ({ name: u.slice(5), img: "x.png", rarity: "rare" }), statLabel: (t) => t.key, treeName: () => "Demon", canRefund: true };
+  const node = readTree({ ...defaultTree("Mage"), nodes: { iw: { x: 0, y: 0, label: "Iron Will", rarity: "rare", ranks: [1, 2, 3].map(() => ({ cost: 1, rewards: [{ kind: "stat", target: { kind: "resource", key: "hp", field: "max" }, mode: "percent", value: 1 }] })).concat([{ cost: 2, rewards: [{ kind: "effect", uuid: "Item.Unbreakable" }] }]) } } }).nodes.iw;
+  it("sums the learned ranks, shows the next one and why it cannot be learned", () => {
+    const c = nodeCard(node, { state: "learned", rank: 2, max: 4, canLearn: false, reason: "points", needs: [{ need: { kind: "level", min: 5 }, ok: true }] }, { name: "Mage" }, ctx);
+    expect(c.now).toHaveLength(1);
+    expect(c.now[0].text).toContain('+2%');
+    expect(c.next.cost).toBe(1);
+    expect(c.ranks.map((r) => r.on)).toEqual([true, true, false, false]);
+    expect(c.why).toBe("BUXA.TreeNode.Why.points");
+    expect(c.needs[0].ok).toBe(true);
+    const last = nodeCard(node, { state: "learned", rank: 3, max: 4, canLearn: true, needs: [] }, { name: "Mage" }, ctx);
+    expect(last.next.lines[0]).toMatchObject({ kind: "effect", uuid: "Item.Unbreakable", text: "Unbreakable" });
+  });
+  it("hidden nodes say nothing but their needs", () => {
+    const c = nodeCard(node, { state: "hidden", needs: [{ need: { kind: "item", uuid: "Item.Heart" }, ok: false }] }, { name: "Mage" }, ctx);
+    expect(c).toMatchObject({ hidden: true });
+    expect(c.now).toBeUndefined();
+    expect(c.needs[0].text).toContain("Heart");
+  });
+});

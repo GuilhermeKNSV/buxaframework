@@ -1,0 +1,425 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;display:block}#w .window-content{display:flex;flex-direction:column;height:720px}#w .bxf-ps__part{display:flex;flex-direction:column;flex:1;min-height:0}</style></head><body class="vtt game system-dnd5e theme-dark"><div id="w"><div class="application bxf bxf-player-sheet themed theme-dark" style="position:relative;width:620px;height:760px;display:flex;flex-direction:column">
+<header class="window-header"><h1 class="window-title">Aria Vel</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
+<section class="window-content"><div class="bxf-ps__part">
+<section class="bxf-tab-panel bxf-ps__panel bxf-tt is-active" data-bxf-tab-group="sheet" data-bxf-tab="trees">
+  <header class="bxf-tt__bar">
+    <div class="bxf-tt__chips" role="tablist">
+      <button type="button" class="bxf-tt__chip is-on" role="tab" aria-selected="true" data-tt-tree="m" style="--c: #c96bd8"><span class="bxf-tt__chipic"></span><span class="bxf-tt__chipname">Mage</span><b>3</b></button><button type="button" class="bxf-tt__chip" role="tab" aria-selected="false" data-tt-tree="d" style="--c: #e07a7a"><span class="bxf-tt__chipic"></span><span class="bxf-tt__chipname">Ancient Demon Magic</span><b>1</b></button><button type="button" class="bxf-tt__chip" role="tab" aria-selected="false" data-tt-tree="a" style="--c: #d9b25a"><span class="bxf-tt__chipic"></span><span class="bxf-tt__chipname">Atlas of the Thousand Stars</span><b>40</b></button>
+    </div>
+    <span class="bxf-tt__pts"><b>5</b><small>points to spend · next at level 15</small></span>
+    <button type="button" class="bxf-btn bxf-tt__manage" data-tt="manage">Manage skill trees</button>
+  </header>
+  <div class="bxf-tt__stage" data-tt-stage>
+    <div class="bxf-tt__tools">
+      <input type="search" class="bxf-tt__search" data-tt-search placeholder="Find a node…" aria-label="Find a node…">
+      <button type="button" class="bxf-tt__tool" data-tt="out" aria-label="Zoom out"><i class="fa-solid fa-minus" inert></i></button>
+      <button type="button" class="bxf-tt__tool" data-tt="in" aria-label="Zoom in"><i class="fa-solid fa-plus" inert></i></button>
+      <button type="button" class="bxf-tt__tool" data-tt="fit" aria-label="Show the whole tree"><i class="fa-solid fa-expand" inert></i></button>
+      <button type="button" class="bxf-tt__tool" data-tt="start" aria-label="Go to my start"><i class="fa-solid fa-location-crosshairs" inert></i></button>
+    </div>
+    <canvas class="bxf-tt__mini" data-tt-mini width="180" height="120" hidden></canvas>
+    <div class="bxf-tt__card" data-tt-card hidden role="dialog"></div>
+  </div>
+</section>
+</div>
+</section></div></div>
+<script>/**
+ * The skill tree drawing (board 59, owner 2026-11-14): one <canvas>, so very big trees (thousands of nodes) stay fast.
+ * - Pan (drag), zoom (wheel, around the pointer), fit, focus a node.
+ * - Only what is on screen is drawn (a grid index of the nodes); far out, nodes are plain dots and pictures are skipped.
+ * - Looks: "framed" (group frames with names) and "stars" (round glow on a star field).
+ * - States: learned (full colour, glow), can (dashed ring that pulses), locked (grey), hidden shape (dashed "?").
+ * World units: a small node is 44 wide, a big one 64 (the editor places nodes in the same units).
+ *
+ * createTreeCanvas(host, { onHover(id, x, y), onClick(id), onView(view) }) →
+ *   { set({ tree, states, look }), fit(), focus(id), view, setView(v), highlight(ids), destroy() }
+ */
+const SIZE = { sm: 44, lg: 64 };
+const CELL = 256;
+const MIN = 0.06;
+const MAX = 3;
+
+function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView = () => {}, reduced = () => false } = {}) {
+  const doc = host.ownerDocument;
+  const win = doc.defaultView;
+  const canvas = doc.createElement("canvas");
+  canvas.className = "bxf-tcv__canvas";
+  canvas.setAttribute("aria-hidden", "true");
+  host.append(canvas);
+  const ctx = canvas.getContext("2d");
+  let data = null;
+  let grid = new Map();
+  let lit = new Set();
+  let view = { x: 0, y: 0, scale: 1 };
+  let w = 0;
+  let h = 0;
+  let frame = 0;
+  let hover = null;
+  let anim = 0;
+  const images = new Map();
+  const stars = Array.from({ length: 220 }, (_, i) => ({ x: (Math.sin(i * 12.9898) * 43758.5453) % 1, y: (Math.sin(i * 78.233) * 12543.123) % 1, r: (i % 7) / 7 }));
+
+  const img = (src) => {
+    if (!src) return null;
+    let im = images.get(src);
+    if (!im) { im = new win.Image(); im.onload = () => draw(); im.src = src; images.set(src, im); }
+    return im.complete && im.naturalWidth ? im : null;
+  };
+
+  function index() {
+    grid = new Map();
+    for (const n of Object.values(data.tree.nodes)) {
+      const k = `${Math.floor(n.x / CELL)},${Math.floor(n.y / CELL)}`;
+      const l = grid.get(k);
+      if (l) l.push(n); else grid.set(k, [n]);
+    }
+  }
+
+  const toScreen = (x, y) => [(x - view.x) * view.scale + w / 2, (y - view.y) * view.scale + h / 2];
+  const toWorld = (sx, sy) => [(sx - w / 2) / view.scale + view.x, (sy - h / 2) / view.scale + view.y];
+
+  function visibleNodes(margin = 80) {
+    const [x0, y0] = toWorld(-margin, -margin);
+    const [x1, y1] = toWorld(w + margin, h + margin);
+    const out = [];
+    for (let cx = Math.floor(x0 / CELL); cx <= Math.floor(x1 / CELL); cx++) {
+      for (let cy = Math.floor(y0 / CELL); cy <= Math.floor(y1 / CELL); cy++) {
+        for (const n of grid.get(`${cx},${cy}`) ?? []) if (n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1) out.push(n);
+      }
+    }
+    return { nodes: out, box: [x0, y0, x1, y1] };
+  }
+
+  const stateOf = (id) => data.states[id]?.state ?? "locked";
+  const shown = (id) => { const s = data.states[id]; return !(s?.state === "hidden" && !s.show); };
+  const colorOf = (n) => n.color || data.tree.color || "#d9b25a";
+
+  function resize() {
+    const r = host.getBoundingClientRect();
+    const dpr = win.devicePixelRatio || 1;
+    w = Math.max(1, r.width);
+    h = Math.max(1, r.height);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function draw() {
+    if (frame) return;
+    frame = win.requestAnimationFrame(paint);
+  }
+
+  function paint(t = 0) {
+    frame = 0;
+    if (!data) return;
+    const stars = data.look === "stars";
+    ctx.clearRect(0, 0, w, h);
+    const bg = ctx.createRadialGradient(w / 2, h * 0.4, 0, w / 2, h * 0.4, Math.max(w, h) * 0.8);
+    bg.addColorStop(0, stars ? "#171a33" : "#16132a");
+    bg.addColorStop(1, "#07080f");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    if (stars) paintStars();
+    const { nodes, box } = visibleNodes();
+    const s = view.scale;
+    // Groups (framed look): glowing frames with their names on the top edge.
+    if (!stars) for (const g of data.tree.groups) paintGroup(g, s);
+    // Links: only those touching the screen.
+    const ids = new Set(nodes.map((n) => n.id));
+    ctx.lineCap = "round";
+    for (const l of data.tree.links) {
+      const a = data.tree.nodes[l.a];
+      const b = data.tree.nodes[l.b];
+      if (!a || !b || !shown(a.id) || !shown(b.id)) continue;
+      if (!ids.has(a.id) && !ids.has(b.id) && !crosses(a, b, box)) continue;
+      paintLink(a, b, s);
+    }
+    const detail = s * 44;
+    let pulsing = false;
+    for (const n of nodes) {
+      if (!shown(n.id)) continue;
+      if (paintNode(n, s, detail, t)) pulsing = true;
+    }
+    if (pulsing && !reduced()) { anim = win.requestAnimationFrame(paint); frame = anim; }
+  }
+
+  function paintStars() {
+    for (const st of stars) {
+      const x = ((((st.x - view.x * 0.00004) % 1) + 1) % 1) * w;
+      const y = ((((st.y - view.y * 0.00004) % 1) + 1) % 1) * h;
+      ctx.fillStyle = `rgba(255,255,255,${0.15 + st.r * 0.45})`;
+      ctx.fillRect(x, y, 1 + (st.r > 0.8 ? 1 : 0), 1 + (st.r > 0.8 ? 1 : 0));
+    }
+  }
+
+  function paintGroup(g, s) {
+    const [x, y] = toScreen(g.x, g.y);
+    const gw = g.w * s;
+    const gh = g.h * s;
+    if (x > w || y > h || x + gw < 0 || y + gh < 0) return;
+    ctx.save();
+    ctx.strokeStyle = g.color;
+    ctx.lineWidth = Math.max(1, 2 * Math.min(1, s * 1.5));
+    ctx.shadowColor = g.color;
+    ctx.shadowBlur = 14;
+    ctx.strokeRect(x, y, gw, gh);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = `${g.color}10`;
+    ctx.fillRect(x, y, gw, gh);
+    if (g.name && gw > 60) {
+      const size = Math.max(11, Math.min(30, 24 * s));
+      ctx.font = `700 ${size}px "Barlow Condensed", sans-serif`;
+      const tw = ctx.measureText(g.name).width;
+      ctx.fillStyle = "#0a0c16";
+      ctx.fillRect(x + gw / 2 - tw / 2 - 8, y - size / 2 - 2, tw + 16, size + 4);
+      ctx.fillStyle = g.color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(g.name, x + gw / 2, y);
+    }
+    ctx.restore();
+  }
+
+  function crosses(a, b, [x0, y0, x1, y1]) {
+    return !(Math.max(a.x, b.x) < x0 || Math.min(a.x, b.x) > x1 || Math.max(a.y, b.y) < y0 || Math.min(a.y, b.y) > y1);
+  }
+
+  function paintLink(a, b, s) {
+    const sa = stateOf(a.id);
+    const sb = stateOf(b.id);
+    const on = (st) => st === "learned" || st === "maxed";
+    const [ax, ay] = toScreen(a.x, a.y);
+    const [bx, by] = toScreen(b.x, b.y);
+    ctx.save();
+    if (on(sa) && on(sb)) {
+      ctx.strokeStyle = colorOf(b);
+      ctx.lineWidth = Math.max(1.5, 4 * s);
+      if (data.look === "stars" && s > 0.25) { ctx.shadowColor = colorOf(b); ctx.shadowBlur = 8; }
+    } else if ((on(sa) && sb === "can") || (on(sb) && sa === "can")) {
+      ctx.strokeStyle = "#8b95a8";
+      ctx.lineWidth = Math.max(1, 3 * s);
+      ctx.setLineDash([6 * Math.max(0.5, s), 5 * Math.max(0.5, s)]);
+    } else {
+      ctx.strokeStyle = lit.size && (lit.has(a.id) || lit.has(b.id)) ? "#d9b25a" : "#2c3652";
+      ctx.lineWidth = Math.max(1, 3 * s);
+    }
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(bx, by);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /** → true when the node pulses (asks for another frame). */
+  function paintNode(n, s, detail, t) {
+    const st = data.states[n.id] ?? { state: "locked" };
+    const size = SIZE[n.size] * s;
+    const [x, y] = toScreen(n.x, n.y);
+    const c = colorOf(n);
+    const round = data.look === "stars" || n.shape === "round";
+    const learned = st.state === "learned" || st.state === "maxed";
+    // Far out: a dot.
+    if (detail < 9) {
+      ctx.fillStyle = learned ? c : st.state === "can" ? "#8b95a8" : st.state === "hidden" ? "#2c3652" : "#3a4258";
+      const r = Math.max(1.5, size / 2);
+      if (round) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); } else ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      if (lit.has(n.id)) { ctx.strokeStyle = "#d9b25a"; ctx.lineWidth = 2; ctx.strokeRect(x - r - 3, y - r - 3, r * 2 + 6, r * 2 + 6); }
+      return false;
+    }
+    const half = size / 2;
+    const path = () => { ctx.beginPath(); if (round) ctx.arc(x, y, half, 0, Math.PI * 2); else ctx.rect(x - half, y - half, size, size); };
+    ctx.save();
+    // Fill.
+    const fill = ctx.createRadialGradient(x, y - half * 0.3, 0, x, y, half * 1.2);
+    fill.addColorStop(0, st.state === "hidden" ? "#0b0e18" : mix(c, learned ? 0.5 : 0.18));
+    fill.addColorStop(1, "#0b0e18");
+    if (learned && detail > 16) { ctx.shadowColor = c; ctx.shadowBlur = Math.min(24, 18 * s); }
+    path();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    // Picture (when close enough).
+    const pic = st.state !== "hidden" && detail >= 14 ? img(n.img) : null;
+    if (pic) {
+      ctx.save();
+      path();
+      ctx.clip();
+      if (!learned) ctx.filter = st.state === "can" ? "saturate(.55) brightness(.85)" : "grayscale(1) brightness(.5)";
+      const pad = size * 0.08;
+      ctx.drawImage(pic, x - half + pad, y - half + pad, size - pad * 2, size - pad * 2);
+      ctx.restore();
+    } else if (st.state === "hidden" && detail >= 14) {
+      ctx.fillStyle = "#3a4258";
+      ctx.font = `700 ${Math.round(half)}px "Barlow", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("?", x, y + 1);
+    }
+    // Border.
+    path();
+    ctx.lineWidth = Math.max(1, (n.size === "lg" ? 3 : 2) * Math.min(1.4, s));
+    ctx.strokeStyle = st.state === "hidden" ? "#3a4258" : learned || st.state === "can" ? c : "#3a4258";
+    if (st.state === "can" || st.state === "hidden") ctx.setLineDash([5 * Math.max(0.6, s), 4 * Math.max(0.6, s)]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    let pulsing = false;
+    if (st.state === "can") {
+      const p = reduced() ? 0.5 : (Math.sin(t / 380) + 1) / 2;
+      ctx.globalAlpha = 0.25 + p * 0.45;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      if (round) ctx.arc(x, y, half + 4 + p * 3, 0, Math.PI * 2); else ctx.rect(x - half - 4 - p * 3, y - half - 4 - p * 3, size + 8 + p * 6, size + 8 + p * 6);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      pulsing = true;
+    }
+    if (hover === n.id || lit.has(n.id)) {
+      ctx.strokeStyle = hover === n.id ? "#ffffff" : "#d9b25a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (round) ctx.arc(x, y, half + 6, 0, Math.PI * 2); else ctx.rect(x - half - 6, y - half - 6, size + 12, size + 12);
+      ctx.stroke();
+    }
+    // Start mark and rank badge (when close enough).
+    if (n.start && detail >= 18) {
+      ctx.fillStyle = "#d9b25a";
+      ctx.beginPath();
+      ctx.moveTo(x, y - half - 14);
+      ctx.lineTo(x - 5, y - half - 6);
+      ctx.lineTo(x + 5, y - half - 6);
+      ctx.fill();
+    }
+    if (st.max > 1 && st.state !== "hidden" && detail >= 22) {
+      const label = `${st.rank}/${st.max}`;
+      ctx.font = `700 ${Math.max(10, Math.min(13, 11 * s + 2))}px "Barlow", sans-serif`;
+      const tw = ctx.measureText(label).width + 8;
+      const bx = x + half - tw + 8;
+      const by = y + half - 6;
+      ctx.fillStyle = "#07090f";
+      ctx.fillRect(bx, by, tw, 16);
+      ctx.strokeStyle = learned ? c : "#46526f";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx + 0.5, by + 0.5, tw - 1, 15);
+      ctx.fillStyle = "#e6e9f0";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, bx + tw / 2, by + 8.5);
+    }
+    ctx.restore();
+    return pulsing;
+  }
+
+  function hit(sx, sy) {
+    const [x, y] = toWorld(sx, sy);
+    const cx = Math.floor(x / CELL);
+    const cy = Math.floor(y / CELL);
+    let best = null;
+    let bd = Infinity;
+    for (let i = cx - 1; i <= cx + 1; i++) for (let j = cy - 1; j <= cy + 1; j++) {
+      for (const n of grid.get(`${i},${j}`) ?? []) {
+        if (!shown(n.id)) continue;
+        const r = Math.max(SIZE[n.size] / 2, 6 / view.scale);
+        const d = Math.hypot(n.x - x, n.y - y);
+        if (d <= r + 4 / view.scale && d < bd) { best = n.id; bd = d; }
+      }
+    }
+    return best;
+  }
+
+  // --- input -------------------------------------------------------------------------------------------------------
+  let drag = null;
+  const local = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false }; });
+  canvas.addEventListener("pointermove", (e) => {
+    if (drag) {
+      const dx = e.clientX - drag.x;
+      const dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+      if (drag.moved) { view = { ...view, x: drag.vx - dx / view.scale, y: drag.vy - dy / view.scale }; onHover(null); draw(); onView(view); return; }
+    }
+    const [sx, sy] = local(e);
+    const id = hit(sx, sy);
+    if (id !== hover) { hover = id; draw(); }
+    canvas.style.cursor = id ? "pointer" : drag ? "grabbing" : "grab";
+    onHover(id, e.clientX, e.clientY);
+  });
+  canvas.addEventListener("pointerup", (e) => {
+    const was = drag;
+    drag = null;
+    if (was && !was.moved) { const [sx, sy] = local(e); onClick(hit(sx, sy), e.clientX, e.clientY); }
+  });
+  canvas.addEventListener("pointerleave", () => { if (!drag) { hover = null; onHover(null); draw(); } });
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const [sx, sy] = local(e);
+    const [wx, wy] = toWorld(sx, sy);
+    const scale = Math.max(MIN, Math.min(MAX, view.scale * Math.exp(-e.deltaY * 0.0015)));
+    view = { scale, x: wx - (sx - w / 2) / scale, y: wy - (sy - h / 2) / scale };
+    onHover(null);
+    draw();
+    onView(view);
+  }, { passive: false });
+  const ro = new win.ResizeObserver(() => resize());
+  ro.observe(host);
+
+  function fit(pad = 60) {
+    if (!data) return;
+    const ns = Object.values(data.tree.nodes).filter((n) => shown(n.id));
+    if (!ns.length) { view = { x: 0, y: 0, scale: 1 }; draw(); return; }
+    let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
+    for (const n of ns) { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x); y1 = Math.max(y1, n.y); }
+    for (const g of data.look === "framed" ? data.tree.groups : []) { x0 = Math.min(x0, g.x); y0 = Math.min(y0, g.y - 20); x1 = Math.max(x1, g.x + g.w); y1 = Math.max(y1, g.y + g.h); }
+    const scale = Math.max(MIN, Math.min(1.4, Math.min((w - pad * 2) / Math.max(1, x1 - x0 + 64), (h - pad * 2) / Math.max(1, y1 - y0 + 64))));
+    view = { scale, x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
+    draw();
+    onView(view);
+  }
+
+  function focus(id, scale = Math.max(view.scale, 0.9)) {
+    const n = data?.tree.nodes[id];
+    if (!n) return;
+    view = { scale, x: n.x, y: n.y };
+    draw();
+    onView(view);
+  }
+
+  resize();
+  return {
+    set(next) {
+      const fresh = data?.tree !== next.tree;
+      data = next;
+      if (fresh) index();
+      draw();
+    },
+    fit, focus,
+    get view() { return view; },
+    setView(v) { view = { ...v }; draw(); onView(view); },
+    highlight(ids) { lit = new Set(ids); draw(); },
+    redraw: draw,
+    worldOf: (sx, sy) => toWorld(sx, sy),
+    destroy() { ro.disconnect(); win.cancelAnimationFrame(frame); canvas.remove(); }
+  };
+}
+
+/** A colour darkened toward the background (amount 0–1 of the colour kept). */
+function mix(hex, amount) {
+  const n = Number.parseInt(String(hex).slice(1), 16);
+  if (!Number.isFinite(n)) return "#1a1f2e";
+  const bg = [11, 14, 24];
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v, i) => Math.round(bg[i] + (v - bg[i]) * amount));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+
+const data = {"tree":{"schemaVersion":1,"name":"Mage","img":"","color":"#c96bd8","look":"framed","refunds":"players","progress":"individual","earn":{"levels":{"on":true,"every":1,"points":1},"gm":true,"item":{"on":false,"uuids":[]}},"assigned":[],"nodes":{"a1":{"id":"a1","x":80,"y":90,"size":"sm","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Quickstep","color":"#ff8a3d","rarity":"common","start":true,"lore":"","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[],"hidden":"no"},"a2":{"id":"a2","x":80,"y":230,"size":"sm","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Node","color":"#ff8a3d","rarity":"common","start":false,"lore":"","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[],"hidden":"no"},"a3":{"id":"a3","x":80,"y":370,"size":"sm","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Node","color":"#ff8a3d","rarity":"common","start":false,"lore":"","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[],"hidden":"no"},"a4":{"id":"a4","x":170,"y":370,"size":"sm","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Node","color":"#ff8a3d","rarity":"common","start":false,"lore":"","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[],"hidden":"no"},"a5":{"id":"a5","x":170,"y":500,"size":"lg","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Firestorm","color":"#ff8a3d","rarity":"common","start":false,"lore":"","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[],"hidden":"no"},"a6":{"id":"a6","x":260,"y":90,"size":"sm","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Node","color":"#ff8a3d","rarity":"common","start":true,"lore":"","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[],"hidden":"no"},"a7":{"id":"a7","x":260,"y":230,"size":"sm","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Node","color":"#ff8a3d","rarity":"common","start":false,"lore":"","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[],"hidden":"no"},"a8":{"id":"a8","x":260,"y":370,"size":"sm","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Node","color":"#ff8a3d","rarity":"common","start":false,"lore":"","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[],"hidden":"no"},"a9":{"id":"a9","x":170,"y":610,"size":"sm","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Node","color":"#ff8a3d","rarity":"common","start":false,"lore":"","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[{"kind":"level","min":20}],"hidden":"shape"},"b1":{"id":"b1","x":470,"y":90,"size":"sm","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Node","color":"#5fd08a","rarity":"common","start":true,"lore":"","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[],"hidden":"no"},"b2":{"id":"b2","x":400,"y":230,"size":"sm","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Node","color":"#5fd08a","rarity":"common","start":false,"lore":"","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[],"hidden":"no"},"b3":{"id":"b3","x":540,"y":230,"size":"sm","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Node","color":"#5fd08a","rarity":"common","start":false,"lore":"","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[],"hidden":"no"},"b4":{"id":"b4","x":400,"y":400,"size":"sm","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Node","color":"#5fd08a","rarity":"common","start":false,"lore":"","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[],"hidden":"no"},"b5":{"id":"b5","x":540,"y":400,"size":"lg","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Node","color":"#5fd08a","rarity":"common","start":false,"lore":"","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[],"hidden":"no"},"c1":{"id":"c1","x":680,"y":90,"size":"sm","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Node","color":"#c96bd8","rarity":"common","start":true,"lore":"","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[],"hidden":"no"},"c2":{"id":"c2","x":680,"y":230,"size":"lg","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Iron Will","color":"#c96bd8","rarity":"rare","start":false,"lore":"The mind is the last wall to fall.","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[],"hidden":"no"},"c3":{"id":"c3","x":680,"y":400,"size":"sm","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Node","color":"#c96bd8","rarity":"common","start":false,"lore":"","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[],"hidden":"no"},"c4":{"id":"c4","x":790,"y":400,"size":"sm","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Node","color":"#c96bd8","rarity":"common","start":false,"lore":"","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[],"hidden":"no"},"c5":{"id":"c5","x":860,"y":90,"size":"sm","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Node","color":"#c96bd8","rarity":"common","start":true,"lore":"","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[],"hidden":"no"},"c6":{"id":"c6","x":860,"y":230,"size":"sm","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Node","color":"#c96bd8","rarity":"common","start":false,"lore":"","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[],"hidden":"no"},"c7":{"id":"c7","x":790,"y":580,"size":"lg","shape":"square","img":"file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg","label":"Node","color":"#c96bd8","rarity":"common","start":false,"lore":"","ranks":[{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]},{"cost":1,"rewards":[{"kind":"stat","target":{"kind":"attribute","key":"con","field":"value"},"mode":"flat","value":1}]}],"needs":[],"hidden":"no"}},"links":[{"a":"a1","b":"a2","both":false},{"a":"a2","b":"a3","both":false},{"a":"a3","b":"a4","both":false},{"a":"a4","b":"a5","both":false},{"a":"a6","b":"a7","both":false},{"a":"a7","b":"a8","both":false},{"a":"a8","b":"a5","both":false},{"a":"a5","b":"a9","both":false},{"a":"b1","b":"b2","both":false},{"a":"b1","b":"b3","both":false},{"a":"b2","b":"b4","both":false},{"a":"b3","b":"b5","both":false},{"a":"c1","b":"c2","both":false},{"a":"c2","b":"c3","both":false},{"a":"c3","b":"c4","both":false},{"a":"c5","b":"c6","both":false},{"a":"c6","b":"c4","both":false},{"a":"c4","b":"c7","both":false}],"groups":[{"id":"g1","x":20,"y":20,"w":300,"h":640,"color":"#ff8a3d","name":"Agility"},{"id":"g2","x":340,"y":20,"w":260,"h":640,"color":"#5fd08a","name":"Cunning"},{"id":"g3","x":620,"y":20,"w":300,"h":640,"color":"#c96bd8","name":"Magic"}]},"states":{"a1":{"state":"can","rank":0,"max":2,"next":{"cost":1},"reason":null,"needs":[],"canLearn":true},"a2":{"state":"locked","rank":0,"max":1,"next":{"cost":1},"reason":"path","needs":[],"canLearn":false},"a3":{"state":"locked","rank":0,"max":1,"next":{"cost":1},"reason":"path","needs":[],"canLearn":false},"a4":{"state":"locked","rank":0,"max":1,"next":{"cost":1},"reason":"path","needs":[],"canLearn":false},"a5":{"state":"maxed","rank":1,"max":1,"next":null,"reason":"max","needs":[]},"a6":{"state":"maxed","rank":2,"max":2,"next":null,"reason":"max","needs":[]},"a7":{"state":"maxed","rank":1,"max":1,"next":null,"reason":"max","needs":[]},"a8":{"state":"maxed","rank":3,"max":3,"next":null,"reason":"max","needs":[]},"a9":{"state":"hidden","rank":0,"max":1,"next":null,"reason":"needs","needs":[{"need":{"kind":"level","min":20},"ok":false}],"show":true},"b1":{"state":"can","rank":0,"max":3,"next":{"cost":1},"reason":null,"needs":[],"canLearn":true},"b2":{"state":"locked","rank":0,"max":1,"next":{"cost":1},"reason":"path","needs":[],"canLearn":false},"b3":{"state":"locked","rank":0,"max":1,"next":{"cost":1},"reason":"path","needs":[],"canLearn":false},"b4":{"state":"locked","rank":0,"max":2,"next":{"cost":1},"reason":"path","needs":[],"canLearn":false},"b5":{"state":"locked","rank":0,"max":1,"next":{"cost":1},"reason":"path","needs":[],"canLearn":false},"c1":{"state":"learned","rank":1,"max":2,"next":{"cost":1},"reason":null,"needs":[],"canLearn":true},"c2":{"state":"learned","rank":2,"max":5,"next":{"cost":1},"reason":null,"needs":[],"canLearn":true},"c3":{"state":"can","rank":0,"max":2,"next":{"cost":1},"reason":null,"needs":[],"canLearn":true},"c4":{"state":"locked","rank":0,"max":1,"next":{"cost":1},"reason":"path","needs":[],"canLearn":false},"c5":{"state":"can","rank":0,"max":2,"next":{"cost":1},"reason":null,"needs":[],"canLearn":true},"c6":{"state":"locked","rank":0,"max":1,"next":{"cost":1},"reason":"path","needs":[],"canLearn":false},"c7":{"state":"locked","rank":0,"max":8,"next":{"cost":1},"reason":"path","needs":[],"canLearn":false}}};
+const t0 = performance.now();
+const c = createTreeCanvas(document.querySelector("[data-tt-stage]"), {});
+c.set({ tree: data.tree, states: data.states, look: data.tree.look });
+c.fit();
+window.drawMs = performance.now() - t0;
+
+</script></body></html>

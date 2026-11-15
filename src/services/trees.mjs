@@ -135,10 +135,10 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
   }
 
   /** Refund the last rank of a node: undo what it did, then forget the rank. */
-  async function refund(id, actor, nodeId) {
+  async function refund(id, actor, nodeId, { byGM = isGM() } = {}) {
     const t = get(id);
     if (!t) return { ok: false, reason: "missing" };
-    if (t.tree.refunds === "gm" && !isGM()) return { ok: false, reason: "gm-only" };
+    if (t.tree.refunds === "gm" && !byGM) return { ok: false, reason: "gm-only" };
     const prog = progressOf(t, actor);
     const r = canRefund(t.tree, prog, nodeId);
     if (!r.ok) return r;

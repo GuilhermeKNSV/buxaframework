@@ -2,13 +2,19 @@ import { MODULE_ID } from "../../data/module.mjs";
 import { createTrees } from "../../services/trees.mjs";
 import { createTreesTabClass, registerTreesTab } from "./trees-tab.mjs";
 import { createTreeConfigClass } from "./tree-config.mjs";
+import { createSheetTrees } from "./sheet-trees.mjs";
+import { AuthorityRejection } from "../../services/authority.mjs";
 
 /**
  * Skill trees (board 59, owner 2026-11-14), wired at init: the service (trees on JournalEntry documents in a Buxa
  * folder that the Journal sidebar hides), the Skill Trees sidebar tab and its windows.
- * deps: { env, gateway, BuxaAppMixin, levelOf(actor) } → { trees, open }
+ * Learning and refunding: on the player's own character directly; in a shared tree (stored on the Journal entry, which
+ * players cannot write) through the active GM (authority relay), checked for the asking user.
+ * deps: { env, gateway, authority, BuxaAppMixin, levelOf(actor), statLabel(target) } → { trees, open, sheetTab }
  */
-export function setupTrees({ env, gateway, BuxaAppMixin, levelOf }) {
+export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, levelOf, statLabel = null }) {
+  // What a stat reward changes, in words: dnd5e's ability names, else the key.
+  statLabel ??= (t) => (t?.kind === "attribute" ? env.game.i18n.localize(env.CONFIG.DND5E?.abilities?.[t.key]?.label ?? t.key) : t?.key ?? "");
   const L = (k) => env.game.i18n.localize(k);
   const isFolder = (f) => f?.getFlag?.(MODULE_ID, "treesFolder") === true;
   async function folder() {
@@ -36,10 +42,31 @@ export function setupTrees({ env, gateway, BuxaAppMixin, levelOf }) {
     editor: (id) => TreeConfig.open(id, "settings")
   };
   registerTreesTab(env, createTreesTabClass({ env, trees, open }));
+
+  const ops = { learn: (p) => trees.learn(p.treeId, p.actor, p.nodeId), refund: (p, byGM) => trees.refund(p.treeId, p.actor, p.nodeId, { byGM }) };
+  for (const op of Object.keys(ops)) {
+    authority?.register(`tree-${op}`, async ({ payload, senderId }) => {
+      const user = env.game.users.get(senderId);
+      const actor = env.foundry.utils.fromUuidSync?.(payload.actorUuid);
+      if (!actor || !user || !actor.testUserPermission(user, "OWNER")) throw new AuthorityRejection("not-allowed");
+      return ops[op]({ ...payload, actor }, user.isGM);
+    });
+  }
+  /** Learn / refund: shared trees (or a character this user may not write) go through the GM. */
+  async function act(op, payload) {
+    const actor = env.foundry.utils.fromUuidSync?.(payload.actorUuid);
+    const t = trees.get(payload.treeId);
+    if (!actor || !t) return { ok: false, reason: "missing" };
+    if (t.tree.progress !== "shared" || env.game.user.isGM) return ops[op]({ ...payload, actor }, env.game.user.isGM);
+    if (!authority) return { ok: false, reason: "no-gm" };
+    const r = await authority.request(`tree-${op}`, payload);
+    return r.ok ? r.result : { ok: false, reason: r.error === "no-gm" || r.error === "NO_GM" ? "no-gm" : "failed" };
+  }
+  const sheetTab = createSheetTrees({ env, trees, act, statLabel, openAssign: (id) => open.assign(id) });
   // The trees' folder stays out of the Journal sidebar.
   env.Hooks.on("renderJournalDirectory", (_app, html) => {
     const root = html instanceof HTMLElement ? html : html?.[0];
     for (const f of env.game.folders.filter((x) => x.type === "JournalEntry" && isFolder(x))) root?.querySelector(`[data-folder-id="${f.id}"]`)?.classList.add("bxf-hidden-folder");
   });
-  return { trees, open };
+  return { trees, open, sheetTab };
 }

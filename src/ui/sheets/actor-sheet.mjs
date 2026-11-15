@@ -17,7 +17,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Buxa player sheet (M3). Thin: every rule lives in the progression service / core; this class
  * turns clicks into service calls and renders. deps: { progression, uiState, env }.
  */
-export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, skillsPanel = null }) {
+export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, skillsPanel = null, treesTab = null }) {
   const { HandlebarsApplicationMixin, DialogV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -48,7 +48,9 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       // Each tab panel keeps its scroll position when the sheet redraws (owner 2026-11-09: no jump to the top).
       basic: { template: `${T}/basic.hbs`, scrollable: [".bxf-ps__panel"] },
       stats: { template: `${T}/stats.hbs`, scrollable: [".bxf-ps__panel"] },
-      inventory: { template: `${T}/inventory.hbs`, scrollable: [".bxf-ps__panel"] }
+      inventory: { template: `${T}/inventory.hbs`, scrollable: [".bxf-ps__panel"] },
+      // Board 59: skill trees.
+      trees: { template: `${T}/trees.hbs` }
     };
 
     // The header (effects strip) redraws when the user changes how effects are shown.
@@ -83,7 +85,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         npcSheet: actor.type === "npc",
         drops: dropTable?.context(actor) ?? null,
         // Board 57 A: the Skills panel beside the inventory.
-        sk: skillsPanel?.context(actor, this) ?? null
+        sk: skillsPanel?.context(actor, this) ?? null,
+        tt: treesTab?.context(actor, this) ?? null
       };
     }
 
@@ -96,6 +99,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       npcTools?.wire(this);
       dropTable?.wire(this);
       skillsPanel?.wire(this);
+      treesTab?.wire(this);
     }
 
     async _onRender(context, options) {
@@ -105,6 +109,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       invTab?.afterRender(this);
       fxStrip?.afterRender(this);
       skillsPanel?.afterRender(this);
+      treesTab?.afterRender(this);
     }
 
     /** The effect cards beside the sheet follow it: moved, resized, minimised, brought to the front (M5-7). */

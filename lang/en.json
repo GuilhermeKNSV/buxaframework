@@ -3117,6 +3117,67 @@
         "individual": "Individual",
         "shared": "Shared"
       }
+    },
+    "TreeSheet": {
+      "Tab": "Skill trees",
+      "None": "No skill trees yet. The GM assigns them (Skill trees in the sidebar → Assign).",
+      "ToSpend": "points to spend",
+      "NextAt": "next at level {level}",
+      "Manage": "Manage skill trees",
+      "Search": "Find a node…",
+      "ZoomIn": "Zoom in",
+      "ZoomOut": "Zoom out",
+      "Fit": "Show the whole tree",
+      "Start": "Go to my start",
+      "Now": "Now",
+      "NextRank": "Next rank",
+      "Gives": "Gives",
+      "Nothing": "Nothing yet (the GM adds rewards in the editor)",
+      "Learn": "Learn",
+      "LearnNext": "Learn the next rank",
+      "Refund": "Refund",
+      "Maxed": "All ranks learned."
+    },
+    "TreeNode": {
+      "Unnamed": "Node",
+      "HiddenName": "Unknown",
+      "HiddenSub": "Something waits here.",
+      "RankOf": "Rank {n} of {max}",
+      "Cost": "{n} points",
+      "CostOne": "1 point",
+      "Stat": "{value} {target}",
+      "Exchange": "{a} becomes {b}",
+      "Remove": "Removes {name}",
+      "Upgrade": "{a} improves to {b}",
+      "Kind": {
+        "item": "item",
+        "skill": "skill",
+        "effect": "effect",
+        "stat": "stat",
+        "exchange": "exchange",
+        "upgrade": "upgrade",
+        "remove": "remove"
+      },
+      "Need": {
+        "level": "Level {n}",
+        "item": "Has {name}",
+        "tree": "Has learned {name}"
+      },
+      "Why": {
+        "path": "Learn a node that leads here first.",
+        "needs": "Its needs are not met yet.",
+        "points": "Not enough points.",
+        "max": "All ranks learned.",
+        "missing": "This node no longer exists.",
+        "not-assigned": "This tree is not yours.",
+        "needed": "Other learned nodes depend on this one.",
+        "none": "Nothing to refund.",
+        "gm-only": "Only the GM can refund in this tree.",
+        "no-gm": "A GM must be connected for a shared tree.",
+        "failed": "That did not work; nothing changed.",
+        "reward-failed": "A reward could not be given; nothing changed.",
+        "not-allowed": "Only the owner can do that."
+      }
     }
   }
 }

@@ -1,0 +1,27 @@
+{{!-- Skill Trees tab on the character sheet (board 59). Context `tt`: ui/trees/sheet-trees. --}}
+<div class="bxf-ps__part">
+<section class="bxf-tab-panel bxf-ps__panel bxf-tt" data-bxf-tab-group="sheet" data-bxf-tab="trees">
+  {{#if tt.none}}
+  <p class="bxf-tt__none">{{localize "BUXA.TreeSheet.None"}}</p>
+  {{else}}
+  <header class="bxf-tt__bar">
+    <div class="bxf-tt__chips" role="tablist">
+      {{#each tt.trees}}<button type="button" class="bxf-tt__chip{{#if on}} is-on{{/if}}" role="tab" aria-selected="{{on}}" data-tt-tree="{{id}}" style="--c: {{color}}"><span class="bxf-tt__chipic">{{#if img}}<img src="{{img}}" alt="">{{/if}}</span><span class="bxf-tt__chipname">{{name}}</span>{{#if left}}<b>{{left}}</b>{{/if}}</button>{{/each}}
+    </div>
+    {{#if tt.points}}<span class="bxf-tt__pts"><b>{{tt.points.left}}</b><small>{{localize "BUXA.TreeSheet.ToSpend"}}{{#if tt.points.text}} · {{tt.points.text}}{{/if}}</small></span>{{/if}}
+    {{#if tt.isGM}}<button type="button" class="bxf-btn bxf-tt__manage" data-tt="manage">{{localize "BUXA.TreeSheet.Manage"}}</button>{{/if}}
+  </header>
+  <div class="bxf-tt__stage" data-tt-stage>
+    <div class="bxf-tt__tools">
+      <input type="search" class="bxf-tt__search" data-tt-search placeholder="{{localize "BUXA.TreeSheet.Search"}}" aria-label="{{localize "BUXA.TreeSheet.Search"}}">
+      <button type="button" class="bxf-tt__tool" data-tt="out" aria-label="{{localize "BUXA.TreeSheet.ZoomOut"}}"><i class="fa-solid fa-minus" inert></i></button>
+      <button type="button" class="bxf-tt__tool" data-tt="in" aria-label="{{localize "BUXA.TreeSheet.ZoomIn"}}"><i class="fa-solid fa-plus" inert></i></button>
+      <button type="button" class="bxf-tt__tool" data-tt="fit" aria-label="{{localize "BUXA.TreeSheet.Fit"}}"><i class="fa-solid fa-expand" inert></i></button>
+      <button type="button" class="bxf-tt__tool" data-tt="start" aria-label="{{localize "BUXA.TreeSheet.Start"}}"><i class="fa-solid fa-location-crosshairs" inert></i></button>
+    </div>
+    <canvas class="bxf-tt__mini" data-tt-mini width="180" height="120" hidden></canvas>
+    <div class="bxf-tt__card" data-tt-card hidden role="dialog"></div>
+  </div>
+  {{/if}}
+</section>
+</div>
