@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skill Trees</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+*{box-sizing:border-box}
+.wrap{width:1660px;padding:36px 40px 44px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:16px}
+.tag{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:10px;padding:0 4px}
+.h2{font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.06em;margin-top:14px}
+.h2 em{font-style:normal;color:#d9b25a;margin-left:6px}
+.cap{font:600 12px Barlow,sans-serif;color:#aab2c3;margin-bottom:6px}
+.note{font-size:13px;color:#aab2c3;line-height:1.45}
+.note b{color:#e6e9f0}
+.row{display:flex;gap:22px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px}
+.win{background:#0d1220;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.bar{height:30px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.bar i{font-style:normal;color:#8b95a8}
+.tabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid #1f2840}
+.tab{height:34px;padding:0 14px;display:flex;align-items:center;font:600 13px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8}
+.tab.on{color:#f2f4f8;box-shadow:inset 0 -2px 0 #d9b25a}
+.lbl{font:600 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}
+.btn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;height:30px;padding:0 14px;border:1px solid #46526f;background:#141b2c;font:600 13px Barlow,sans-serif;color:#e6e9f0}
+.btn.p{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.btn.q{background:none;border-color:transparent;color:#aab2c3}
+.btn.sm{height:24px;padding:0 9px;font-size:12px}
+.seg{display:inline-flex;border:1px solid #46526f}
+.seg span{padding:0 11px;height:28px;display:inline-flex;align-items:center;font-size:12.5px;color:#aab2c3;border-right:1px solid #46526f;white-space:nowrap}
+.seg span:last-child{border-right:none}
+.seg span.on{background:#d9b25a;color:#1a1406;font-weight:600}
+.input{height:30px;border:1px solid #46526f;background:#07090f;display:flex;align-items:center;padding:0 10px;font-size:13px;color:#e6e9f0}
+.chipt{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 6px;border:1px solid #2c3652;background:#111829;font:600 13px Barlow,sans-serif}
+.chipt.on{border-color:#d9b25a;box-shadow:inset 0 -2px 0 #d9b25a;background:linear-gradient(180deg,#1b1a12,#111829)}
+.chipt .ic{width:24px;height:24px;border:1px solid currentColor}
+.chipt b{font:700 12px Barlow,sans-serif;padding:1px 6px;background:#d9b25a;color:#1a1406}
+.pts{display:flex;align-items:center;gap:8px;font:700 20px 'Barlow Condensed',sans-serif}
+.pts small{font:500 12px Barlow,sans-serif;color:#8b95a8}
+/* canvas */
+.cv{position:relative;background:radial-gradient(circle at 50% 40%,#1a1630,#0a0c16 70%);overflow:hidden}
+.cv.stars::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 20% 30%,#fff8,transparent),radial-gradient(1px 1px at 70% 20%,#fff6,transparent),radial-gradient(1px 1px at 40% 80%,#fff5,transparent),radial-gradient(1px 1px at 85% 65%,#fff7,transparent),radial-gradient(1px 1px at 10% 70%,#fff5,transparent),radial-gradient(1.5px 1.5px at 55% 50%,#fff4,transparent);opacity:.8}
+.cv svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}
+.node .im{width:100%;height:100%;border:2px solid var(--c);background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 45%,#1a1f2e),#0b0e18 75%);display:flex;align-items:center;justify-content:center;font-size:20px}
+.node.round .im{border-radius:50%}
+.node.sm{width:42px;height:42px}.node.lg{width:62px;height:62px}.node.lg .im{border-width:3px;font-size:26px}
+.node.own .im{box-shadow:0 0 0 1px #000,0 0 18px color-mix(in srgb,var(--c) 70%,transparent)}
+.node.can .im{border-style:dashed;filter:saturate(.6)}
+.node.can::after{content:"";position:absolute;inset:-6px;border:1px solid var(--c);opacity:.6}
+.node.round.can::after{border-radius:50%}
+.node.lock .im{filter:grayscale(1) brightness(.55);border-color:#3a4258}
+.node.hid .im{border:2px dashed #3a4258;background:#0b0e18;color:#3a4258;filter:none}
+.node .rk{position:absolute;right:-8px;bottom:-8px;font:700 11px Barlow,sans-serif;padding:1px 5px;background:#07090f;border:1px solid #46526f;color:#e6e9f0}
+.node.own .rk{border-color:var(--c);color:#fff}
+.node.start::before{content:"▲";position:absolute;top:-18px;font-size:10px;color:#d9b25a}
+.group{position:absolute;border:2px solid var(--g);box-shadow:0 0 18px color-mix(in srgb,var(--g) 45%,transparent),inset 0 0 22px color-mix(in srgb,var(--g) 15%,transparent)}
+.group b{position:absolute;top:-16px;left:50%;transform:translateX(-50%);padding:0 10px;background:#0a0c16;color:var(--g);font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-shadow:0 0 12px var(--g);white-space:nowrap}
+/* hover card */
+.card{width:300px;border:1px solid #6b4fa0;background:linear-gradient(180deg,#1d1530,#0d1220);box-shadow:0 18px 40px rgba(0,0,0,.6);padding:14px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font:700 18px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#c9a8ff}
+.card .sub{font-size:12.5px;color:#9a86c4}
+.card .rule{height:1px;background:linear-gradient(90deg,transparent,#6b4fa0,transparent)}
+.card .ln{font-size:13.5px;display:flex;gap:6px;align-items:center}
+.card .ln b{color:#fff}
+.card .ok{color:#5fd08a}.card .no{color:#e07a7a}
+.card .lore{font-style:italic;color:#b9b2cc;font-size:13px;line-height:1.45}
+.gr{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid #2c3652;background:#111829;font-size:12.5px}
+.gr i{width:22px;height:22px;flex:none;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 30%,#0b0e18)}
+.gr em{font-style:normal;color:#8b95a8;margin-left:auto;font-size:11.5px}
+.ranks{display:flex;gap:3px}.ranks i{flex:1;height:6px;background:#2c3652}.ranks i.on{background:#c9a8ff}
+/* sidebar */
+.sb{width:300px}
+.tree{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid #1a2134}
+.tree .ic{width:44px;height:44px;border:1px solid var(--c);background:radial-gradient(circle,color-mix(in srgb,var(--c) 40%,#0b0e18),#0b0e18)}
+.tree b{display:block;font:700 14px Barlow,sans-serif}
+.tree small{color:#8b95a8;font-size:11.5px}
+.avs{display:flex}.avs i{width:20px;height:20px;border-radius:50%;border:1px solid #0d1220;margin-left:-5px;background:#3a4560}
+.menu{position:absolute;background:#0a0f1b;border:1px solid #46526f;box-shadow:0 10px 26px rgba(0,0,0,.6);width:200px;font-size:13px;z-index:3}
+.menu div{padding:7px 12px;border-bottom:1px solid #161d30}
+.menu div.h{background:rgba(217,178,90,.12);color:#e8c877}
+/* editor */
+.ed{display:grid;grid-template-columns:1fr 330px;height:560px}
+.tools{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid #1f2840;background:#0a0e18;align-items:center}
+.grid{background-color:#0a0c16;background-image:linear-gradient(#141a2a 1px,transparent 1px),linear-gradient(90deg,#141a2a 1px,transparent 1px);background-size:24px 24px}
+.sel .im{outline:2px solid #fff;outline-offset:4px}
+.handle{position:absolute;width:12px;height:12px;border-radius:50%;background:#d9b25a;border:2px solid #0a0c16;box-shadow:0 0 8px #d9b25a}
+.insp{border-left:1px solid #1f2840;display:flex;flex-direction:column;min-height:0}
+.insp .body{padding:12px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.rk2{display:grid;grid-template-columns:30px 52px 1fr;gap:8px;align-items:center;font-size:12.5px;padding:6px 8px;border:1px solid #2c3652;background:#111829}
+.rk2 b{font:700 13px Barlow,sans-serif;color:#d9b25a}
+.pill{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border:1px solid var(--c);color:var(--c);font:600 11.5px Barlow,sans-serif;margin:2px 3px 2px 0}
+.cond{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:6px 8px;border:1px solid #2c3652;background:#111829}
+.sw{width:30px;height:16px;background:#d9b25a;position:relative;flex:none}.sw::after{content:"";position:absolute;right:2px;top:2px;width:12px;height:12px;background:#1a1406}
+.sw.off{background:#2c3652}.sw.off::after{left:2px;right:auto;background:#8b95a8}
+.opt{font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.05em}
+.opt em{font-style:normal;color:#d9b25a;font-size:13px;margin-left:6px}
+</style>
+</helmet>
+<div class="wrap">
+  <div class="tag"><b>59</b>Skill trees: player tab, Skill Trees sidebar, visual editor, earning points (owner 2026-11-14)</div>
+  <div class="note">A character can have several trees (Mage + Ancient Demon Magic). Nodes have <b>ranks</b> (each with its cost and rewards), <b>conditions</b> (level, an item, another tree, the node before) and can stay <b>hidden</b> until met. Rewards reuse what Buxa already has: <b>items</b> and <b>skills</b> (protected: only the GM removes them), <b>effects</b> (permanent passives), <b>stats</b> (effect modifiers: attributes, resource max, %, damage reduction), <b>exchange</b> (A becomes B), <b>upgrade / remove</b>. Every rank keeps a record of what it did, so a refund undoes exactly that. Trees live as Journal entries in a hidden folder (export, compendiums, permissions for free).</div>
+
+  <div class="h2">1 · Player sheet → Skill Trees tab <em>(two looks for the same tree; the GM picks one per tree)</em></div>
+  <div class="row">
+    <div class="col" style="width:900px">
+      <div class="opt">A · Framed groups <em>like the Agility / Cunning / Magic picture</em></div>
+      <div class="win">
+        <div class="bar">Aria Vel <i>✕</i></div>
+        <div class="tabs"><span class="tab">Basic</span><span class="tab">Stats</span><span class="tab">Inventory</span><span class="tab on">Skill trees</span></div>
+        <div style="display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid #1f2840">
+          <span class="chipt on" style="color:#c9a8ff"><i class="ic"></i>Mage <b>3</b></span>
+          <span class="chipt" style="color:#e07a7a"><i class="ic"></i>Ancient Demon Magic <b>1</b></span>
+          <span style="margin-left:auto" class="pts">3 <small>points to spend · next at level 10</small></span>
+          <span class="btn sm">Manage skill trees</span>
+        </div>
+        <div class="cv" id="cvA" style="height:520px"></div>
+      </div>
+    </div>
+    <div class="col" style="width:640px">
+      <div class="cap">Hover a node: a card like the item card (rank, next rank, rewards, needs, lore)</div>
+      <div class="card">
+        <h3>Iron Will</h3><div class="sub">Rare · Mage tree · Rank 2 of 5</div>
+        <div class="ranks"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="rule"></div>
+        <div class="ln">Now: <b>+2%</b> HP</div>
+        <div class="ln">Next rank: <b>+1%</b> HP · costs <b>1 point</b></div>
+        <div class="ln">Rank 5 also: <span class="gr" style="--c:#7cc8ff;padding:2px 6px"><i></i>Unbreakable <em>passive effect</em></span></div>
+        <div class="rule"></div>
+        <div class="ln ok">✓ Level 5</div><div class="ln ok">✓ After Arcane Focus</div><div class="ln no">✗ Has a Demon Heart</div>
+        <div class="rule"></div>
+        <div class="lore">“The mind is the last wall to fall.”</div>
+        <div style="display:flex;gap:8px"><span class="btn p">Learn rank 3 · 1 pt</span><span class="btn">Refund</span></div>
+      </div>
+      <div class="cap" style="margin-top:6px">A vanity node with a reward: hover the granted skill to see it, click to open its sheet</div>
+      <div class="card" style="border-color:#d9b25a;background:linear-gradient(180deg,#241a0c,#0d1220)">
+        <h3 style="color:#e8c877">Fire Lord</h3><div class="sub" style="color:#c9a467">Legendary · keystone</div>
+        <div class="rule" style="background:linear-gradient(90deg,transparent,#d9b25a,transparent)"></div>
+        <div class="lore">Those who walk the ash roads learn that fire does not obey — it remembers.</div>
+        <div class="gr" style="--c:#ff8a3d"><i></i>Fireball <em>skill · hover / click</em></div>
+        <div class="gr" style="--c:#ff8a3d"><i></i>Ember Aura <em>passive effect</em></div>
+      </div>
+      <div class="note" style="margin-top:4px">States: <b>learned</b> (full colour, glow, rank badge) · <b>can learn</b> (dashed, pulsing ring) · <b>locked</b> (grey) · <b>hidden</b> (empty dashed shape, or not shown at all — GM choice). ▲ = a starting node.</div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col" style="width:900px">
+      <div class="opt">B · Constellation <em>like the starry passive tree picture</em></div>
+      <div class="win"><div class="cv stars" id="cvB" style="height:420px"></div></div>
+    </div>
+    <div class="col" style="width:640px">
+      <div class="note" style="margin-top:28px">Same tree, round glowing nodes on a star field, lines lighting up as you learn. Big trees pan and zoom (wheel, drag). Small vs big node is only a look; any node can do anything.</div>
+    </div>
+  </div>
+
+  <div class="h2">2 · Skill Trees in the sidebar <em>(new tab button under the others — the arrow in your screenshot)</em></div>
+  <div class="row">
+    <div class="win sb">
+      <div class="bar">Skill trees <i>+ Tree</i></div>
+      <div class="tree" style="--c:#c9a8ff"><span class="ic"></span><div><b>Mage</b><small>Individual · 1 pt / 5 levels · 34 nodes</small></div><span class="avs"><i></i><i></i><i></i></span></div>
+      <div class="tree" style="--c:#e07a7a"><span class="ic"></span><div><b>Ancient Demon Magic</b><small>Individual · Demon Heart · 12 nodes</small></div><span class="avs"><i></i></span></div>
+      <div class="tree" style="--c:#5fd08a"><span class="ic"></span><div><b>Party Banner</b><small>Shared · GM grants · 9 nodes</small></div><span class="avs"><i></i><i></i><i></i><i></i></span></div>
+      <div class="menu" style="left:150px;top:96px"><div class="h">✎ Edit tree</div><div>⚙ Settings</div><div>👥 Assign to characters…</div><div>⧉ Duplicate</div><div style="color:#e07a7a;border-bottom:none">Delete</div></div>
+    </div>
+    <div class="win" style="width:420px">
+      <div class="bar">Assign · Mage <i>✕</i></div>
+      <div style="padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div class="lbl">Progress</div><span class="seg"><span class="on">Individual — each has their own</span><span>Shared — learned together</span></span>
+        <div class="lbl">Characters</div>
+        <div class="cond"><span class="sw"></span>Aria Vel <span class="note" style="margin-left:auto;font-size:11.5px">3 pts · 7 nodes</span></div>
+        <div class="cond"><span class="sw"></span>Borin Stonehand</div>
+        <div class="cond"><span class="sw off"></span>Sela Moonwhisper</div>
+        <div style="display:flex;justify-content:flex-end;gap:8px"><span class="btn q">Cancel</span><span class="btn p">Save</span></div>
+      </div>
+    </div>
+    <div class="win" style="width:440px">
+      <div class="bar">Settings · Mage <i>✕</i></div>
+      <div style="padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div class="lbl">Points come from</div>
+        <div class="cond"><span class="sw"></span>Levels: <span class="input" style="width:44px;height:24px">1</span> point every <span class="input" style="width:44px;height:24px">5</span> levels</div>
+        <div class="cond"><span class="sw"></span>The GM gives them (right-click a character → Give tree points)</div>
+        <div class="cond"><span class="sw off"></span>Using an item: <span class="input" style="height:24px;flex:1">Demon Heart</span></div>
+        <div class="lbl">Refunds</div><span class="seg"><span class="on">Players can refund</span><span>Only the GM</span></span>
+        <div class="lbl">Look</div><span class="seg"><span class="on">Framed groups</span><span>Constellation</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="h2">3 · Tree editor <em>(GM: Edit tree)</em></div>
+  <div class="win">
+    <div class="bar">Edit tree · Mage <i>✕</i></div>
+    <div class="ed">
+      <div style="display:flex;flex-direction:column;min-height:0">
+        <div class="tools"><span class="btn sm">+ Node</span><span class="btn sm">+ Big node</span><span class="btn sm">+ Group frame</span><span class="btn sm">✦ Lore</span><span style="margin-left:8px" class="note">Drag a node to move · drag its gold dot onto another to connect · right-click a line to remove it</span><span style="margin-left:auto" class="btn sm">− 100% +</span></div>
+        <div class="cv grid" id="cvE" style="flex:1"></div>
+      </div>
+      <div class="insp">
+        <div class="tabs" style="padding:0 8px"><span class="tab on">Node</span><span class="tab">Ranks</span><span class="tab">Needs</span><span class="tab">Lore</span></div>
+        <div class="body">
+          <div style="display:flex;gap:10px;align-items:center"><span class="node lg" style="position:relative;transform:none;--c:#c9a8ff"><span class="im">🛡</span></span><div><div class="input" style="width:200px">Iron Will</div><div class="note" style="font-size:11.5px;margin-top:4px">picture · click to change</div></div></div>
+          <div class="lbl">Size · Shape</div><div style="display:flex;gap:6px"><span class="seg"><span>Small</span><span class="on">Big</span></span><span class="seg"><span class="on">Square</span><span>Round</span></span></div>
+          <div class="lbl">Rarity · Border</div><div style="display:flex;gap:6px"><span class="seg"><span>Common</span><span class="on">Rare</span><span>Epic</span></span><span class="btn sm" style="border-color:#c9a8ff;color:#c9a8ff">■ Colour</span></div>
+          <div class="cond"><span class="sw"></span>Starting node (can be learned first)</div>
+          <div class="lbl" style="margin-top:4px">Ranks (tab)</div>
+          <div class="rk2"><b>1–4</b><span>1 pt</span><span><span class="pill" style="--c:#7cc8ff">+1% HP</span></span></div>
+          <div class="rk2"><b>5</b><span>2 pt</span><span><span class="pill" style="--c:#7cc8ff">+1% HP</span><span class="pill" style="--c:#c9a8ff">Effect · Unbreakable</span></span></div>
+          <div class="note" style="font-size:12px">Rewards: Item · Skill (or add to a branch) · Effect · Stat · Exchange A→B · Upgrade · Remove</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col" style="width:520px">
+      <div class="cap">Needs (tab): what reveals the node, what lets it be learned</div>
+      <div class="win"><div style="padding:12px;display:flex;flex-direction:column;gap:8px">
+        <div class="cond">After <b>Arcane Focus</b> <span class="note" style="margin-left:auto;font-size:11.5px">from the lines</span></div>
+        <div class="cond">Level <span class="input" style="width:50px;height:24px">5</span> or higher</div>
+        <div class="cond">Has the item <b>Demon Heart</b></div>
+        <div class="cond">Has learned the tree <b>Ancient Demon Magic</b> (any node)</div>
+        <div class="cond"><span class="sw"></span>Hidden until the needs are met <span class="seg" style="margin-left:auto"><span class="on">Show a shape</span><span>Show nothing</span></span></div>
+      </div></div>
+    </div>
+    <div class="col" style="width:520px">
+      <div class="cap">An item that gives a point (Configure → Function → On use)</div>
+      <div class="win"><div style="padding:12px;display:flex;flex-direction:column;gap:8px">
+        <div class="cond">Using it gives <span class="input" style="width:40px;height:24px">1</span> tree point to <span class="seg"><span class="on">a tree the player picks</span><span>Ancient Demon Magic</span></span></div>
+        <div class="note" style="font-size:12px">On use: “Which tree gets the point?” lists only the trees that accept this item.</div>
+      </div></div>
+    </div>
+    <div class="col" style="width:520px">
+      <div class="cap">Protected rewards</div>
+      <div class="note">Items and skills from a tree carry a lock: players cannot drop, give, sell or delete them; only the GM (or a refund) removes them. Effects from a tree cannot be removed by players. The item card shows <b>From: Mage · Iron Will</b>.</div>
+    </div>
+  </div>
+  <div class="note">Phases if approved: <b>1</b> data + sidebar + assign + points (levels / GM / item) · <b>2</b> player tab (look A and B, hover card, learn / refund with exact undo) · <b>3</b> editor (place, connect, groups, inspector) · <b>4</b> rewards (item, skill, effect, stat, exchange, upgrade, remove) · <b>5</b> needs and hidden nodes. Each phase ships with tests and previews.</div>
+</div>
+<script>
+const T = {
+  nodes: [
+    { id:"a1", x:14, y:12, c:"#ff8a3d", st:"can", s:"sm", ic:"🜂", start:1, rk:"0/2" }, { id:"a2", x:14, y:32, c:"#ff8a3d", st:"lock", s:"sm", ic:"🐉" }, { id:"a3", x:14, y:52, c:"#ff8a3d", st:"lock", s:"sm", ic:"✋" }, { id:"a4", x:24, y:52, c:"#ff8a3d", st:"can", s:"sm", ic:"✊", rk:"0/1" }, { id:"a5", x:24, y:72, c:"#ff8a3d", st:"own", s:"lg", ic:"💥" }, { id:"a6", x:33, y:12, c:"#ff8a3d", st:"own", s:"sm", ic:"👹", start:1, rk:"2/2" }, { id:"a7", x:33, y:32, c:"#ff8a3d", st:"own", s:"sm", ic:"🔥" }, { id:"a8", x:33, y:52, c:"#ff8a3d", st:"own", s:"sm", ic:"✨", rk:"3/3" }, { id:"a9", x:24, y:90, c:"#ff8a3d", st:"hid", s:"sm", ic:"?" },
+    { id:"b1", x:50, y:12, c:"#5fd08a", st:"can", s:"sm", ic:"🖐", start:1, rk:"0/3" }, { id:"b2", x:42, y:32, c:"#5fd08a", st:"lock", s:"sm", ic:"🍃" }, { id:"b3", x:58, y:32, c:"#5fd08a", st:"lock", s:"sm", ic:"🌑" }, { id:"b4", x:42, y:56, c:"#5fd08a", st:"lock", s:"sm", ic:"💧", rk:"0/2" }, { id:"b5", x:58, y:56, c:"#5fd08a", st:"lock", s:"lg", ic:"🌳" }, { id:"b6", x:50, y:82, c:"#5fd08a", st:"hid", s:"sm", ic:"?" },
+    { id:"c1", x:69, y:12, c:"#c9a8ff", st:"own", s:"sm", ic:"🛡", start:1, rk:"1/2" }, { id:"c2", x:69, y:32, c:"#c9a8ff", st:"own", s:"lg", ic:"🛡", rk:"2/5" }, { id:"c3", x:69, y:56, c:"#c9a8ff", st:"can", s:"sm", ic:"👁", rk:"0/2" }, { id:"c4", x:80, y:56, c:"#c9a8ff", st:"lock", s:"sm", ic:"🌀" }, { id:"c5", x:86, y:12, c:"#c9a8ff", st:"lock", s:"sm", ic:"🧿", start:1, rk:"0/2" }, { id:"c6", x:86, y:32, c:"#c9a8ff", st:"lock", s:"sm", ic:"💀" }, { id:"c7", x:80, y:82, c:"#c9a8ff", st:"lock", s:"lg", ic:"⛓", rk:"0/8" }
+  ],
+  links: [["a1","a2"],["a2","a3"],["a3","a4"],["a4","a5"],["a6","a7"],["a7","a8"],["a8","a5"],["a5","a9"],["b1","b2"],["b1","b3"],["b2","b4"],["b3","b5"],["b4","b6"],["b5","b6"],["c1","c2"],["c2","c3"],["c3","c4"],["c5","c6"],["c6","c4"],["c4","c7"]]
+};
+const groups = [{ x:9, y:4, w:30, h:93, g:"#ff8a3d", n:"Agility" }, { x:38, y:4, w:24, h:93, g:"#5fd08a", n:"Cunning" }, { x:64, y:4, w:28, h:93, g:"#d24fd8", n:"Magic" }];
+function draw(id, { round = false, frames = true, editor = false } = {}) {
+  const el = document.getElementById(id); const W = el.clientWidth, H = el.clientHeight;
+  const by = Object.fromEntries(T.nodes.map((n) => [n.id, n]));
+  let svg = `<svg viewBox="0 0 ${W} ${H}">`;
+  for (const [a, b] of T.links) { const A = by[a], B = by[b]; const lit = A.st === "own" && B.st === "own"; const half = A.st === "own" && B.st === "can"; svg += `<line x1="${A.x * W / 100}" y1="${A.y * H / 100}" x2="${B.x * W / 100}" y2="${B.y * H / 100}" stroke="${lit ? A.c : half ? "#8b95a8" : "#2c3652"}" stroke-width="${lit ? 4 : 3}" ${half ? 'stroke-dasharray="6 5"' : ""} ${lit && round ? `style="filter:drop-shadow(0 0 6px ${A.c})"` : ""}/>`; }
+  svg += "</svg>";
+  let html = frames ? groups.map((g) => `<div class="group" style="--g:${g.g};left:${g.x}%;top:${g.y}%;width:${g.w}%;height:${g.h}%"><b>${g.n}</b></div>`).join("") : "";
+  html += svg;
+  for (const n of T.nodes) html += `<div class="node ${n.s} ${round ? "round" : ""} ${n.st} ${n.start ? "start" : ""} ${editor && n.id === "c2" ? "sel" : ""}" style="--c:${n.c};left:${n.x}%;top:${n.y}%"><span class="im">${n.st === "hid" ? "?" : n.ic}</span>${n.rk && n.st !== "hid" ? `<span class="rk">${n.rk}</span>` : ""}</div>`;
+  if (editor) html += `<div class="handle" style="left:calc(69% + 26px);top:calc(32% - 6px)"></div><svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><path d="M ${0.69 * W + 32} ${0.32 * H} Q ${0.8 * W} ${0.2 * H} ${0.86 * W} ${0.32 * H - 30}" stroke="#d9b25a" stroke-width="2" stroke-dasharray="5 4" fill="none"/></svg>`;
+  el.innerHTML = html;
+}
+draw("cvA"); draw("cvB", { round: true, frames: false }); draw("cvE", { editor: true });
+</script>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1660,"height":2200}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>
