@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tree Editor Rework</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+*{box-sizing:border-box}
+.wrap{width:1660px;padding:40px 44px 48px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:18px}
+.tag{font:700 24px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:32px;height:32px;line-height:32px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:12px;padding:0 5px}
+.lead{font-size:16px;color:#c9d1e0;line-height:1.5;max-width:1200px}
+.lead b{color:#fff}
+.h2{font:700 19px 'Barlow Condensed',sans-serif;letter-spacing:.06em;margin-top:22px;display:flex;align-items:center;gap:10px}
+.h2 i{font-style:normal;display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;border:1px solid #d9b25a;color:#d9b25a;font-size:14px}
+.note{font-size:14.5px;color:#aab2c3;line-height:1.5}
+.note b{color:#f2f4f8}
+.row{display:flex;gap:26px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:12px}
+/* window */
+.win{background:#0d1220;border:1px solid #46526f;box-shadow:0 22px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden}
+.bar{height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 16px;background:#07090f;border-bottom:1px solid #1c2438;font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.bar i{font-style:normal;color:#8b95a8}
+.body{display:flex;flex:1;min-height:0}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+/* toolbar */
+.tb{height:52px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid #1c2438;background:linear-gradient(180deg,#111829,#0d1220)}
+.tbtn{height:34px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;border:1px solid #2c3652;background:#141b2c;font:600 14px Barlow,sans-serif;color:#e6e9f0;white-space:nowrap}
+.tbtn.ic{width:34px;padding:0;justify-content:center;font-size:16px}
+.tbtn.gold{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.tbtn .car{font-size:10px;opacity:.7}
+.sep{width:1px;height:26px;background:#2c3652;margin:0 4px}
+.lines{display:inline-flex;border:1px solid #2c3652}
+.lines span{width:40px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;color:#aab2c3;border-right:1px solid #2c3652;background:#141b2c}
+.lines span:last-child{border-right:none}
+.lines span.on{background:#2a2414;color:#d9b25a;box-shadow:inset 0 -2px 0 #d9b25a}
+.lines span.or.on{color:#e07a7a}
+.grow{flex:1}
+/* canvas */
+.cv{position:relative;flex:1;background:radial-gradient(circle at 45% 40%,#1a1630,#0a0c16 72%);overflow:hidden}
+.cv::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:24px 24px}
+.cv svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px}
+.node .im{width:100%;height:100%;border:2px solid var(--c);background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 45%,#1a1f2e),#0b0e18 75%);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 16px color-mix(in srgb,var(--c) 55%,transparent)}
+.node.lg{width:66px;height:66px}.node.lg .im{border-width:3px;font-size:28px}
+.node.round .im{border-radius:50%}
+.node.sel::after{content:"";position:absolute;inset:-7px;border:2px dashed #fff}
+.node .start{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border:6px solid transparent;border-bottom:8px solid #d9b25a}
+.box{position:absolute;border:1.5px dashed #d9b25a;background:rgba(217,178,90,.08)}
+.grp{position:absolute;border:2px solid #c96bd8;background:rgba(201,107,216,.05)}
+.grp b{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:#0d1220;padding:0 8px;font:700 15px 'Barlow Condensed',sans-serif;color:#c96bd8}
+.hint{position:absolute;left:14px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap}
+.key{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;background:rgba(7,9,15,.82);border:1px solid #2c3652;font-size:12.5px;color:#aab2c3}
+.key b{color:#f2f4f8;font-weight:600}
+.callout{position:absolute;font:600 13px Barlow,sans-serif;color:#d9b25a;background:rgba(7,9,15,.85);padding:4px 9px;border:1px solid #d9b25a55}
+/* menus */
+.menu{width:230px;background:#0b0f1a;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.6);padding:5px;display:flex;flex-direction:column;gap:1px}
+.menu .t{font:600 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8;padding:6px 10px 4px}
+.mi{height:34px;display:flex;align-items:center;gap:10px;padding:0 10px;font-size:14px;color:#e6e9f0}
+.mi .k{margin-left:auto;font-size:12px;color:#9aa3b5}
+.mi .ico{width:18px;text-align:center;color:#aab2c3}
+.mi.on{background:#1c2236;box-shadow:inset 2px 0 0 #d9b25a}
+.mi.red{color:#e07a7a}.mi.red .ico{color:#e07a7a}
+.mi .sub{margin-left:auto;color:#9aa3b5}
+.msep{height:1px;background:#1f2840;margin:4px 6px}
+/* side panel */
+.side{width:300px;flex:none;border-left:1px solid #1c2438;background:#0a0e19;display:flex;flex-direction:column}
+.stabs{display:flex;border-bottom:1px solid #1f2840}
+.stabs span{flex:1;height:40px;display:flex;align-items:center;justify-content:center;font:600 13px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8}
+.stabs span.on{color:#f2f4f8;box-shadow:inset 0 -2px 0 #d9b25a}
+.sbody{padding:14px;display:flex;flex-direction:column;gap:12px}
+.lbl{font:600 11.5px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}
+.input{height:34px;border:1px solid #46526f;background:#07090f;display:flex;align-items:center;padding:0 10px;font-size:14px;color:#e6e9f0}
+.seg{display:inline-flex;border:1px solid #46526f}
+.seg span{padding:0 12px;height:30px;display:inline-flex;align-items:center;font-size:13px;color:#aab2c3;border-right:1px solid #46526f}
+.seg span:last-child{border-right:none}
+.seg span.on{background:#d9b25a;color:#1a1406;font-weight:600}
+.foot{height:50px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;border-top:1px solid #1c2438}
+.foot .st{color:#d9b25a;font-size:13.5px}
+.btn{display:inline-flex;align-items:center;height:32px;padding:0 16px;border:1px solid #46526f;background:#141b2c;font:600 14px Barlow,sans-serif;color:#e6e9f0}
+.btn.p{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.btn.q{background:none;border-color:transparent;color:#aab2c3}
+/* cards */
+.card{background:#0d1220;border:1px solid #2c3652;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font:700 17px 'Barlow Condensed',sans-serif;letter-spacing:.05em}
+.pick{display:flex;align-items:center;gap:10px;font:700 18px 'Barlow Condensed',sans-serif}
+.pick b{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;background:#d9b25a;color:#1a1406}
+.pick.alt b{background:#46526f;color:#f2f4f8}
+.pick em{font:600 12px Barlow,sans-serif;font-style:normal;color:#d9b25a;margin-left:auto;border:1px solid #d9b25a;padding:2px 8px}
+.mini{position:relative;height:150px;background:radial-gradient(circle at 50% 40%,#1a1630,#0a0c16 75%);overflow:hidden}
+.mini svg{position:absolute;inset:0;width:100%;height:100%}
+.verdict{display:flex;align-items:center;gap:8px;font:600 14px Barlow,sans-serif}
+.verdict.no{color:#e07a7a}.verdict.ok{color:#5fd08a}
+.fl{position:absolute;display:flex;gap:4px;padding:5px;background:rgba(11,15,26,.92);border:1px solid #2c3652;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.fl span{width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#c9d1e0;border:1px solid transparent}
+.fl span.on{border-color:#d9b25a;color:#d9b25a;background:#2a2414}
+.handle{position:absolute;width:12px;height:12px;background:#d9b25a;border:2px solid #0a0c16;border-radius:50%;transform:translate(-50%,-50%)}
+</style>
+</helmet>
+
+<div class="wrap">
+  <div class="tag"><b>61</b>Tree editor, simpler (owner review 2026-11-15)</div>
+  <div class="lead">The editor works like any drawing tool now. <b>Drag on empty space selects</b>, <b>right-click opens a menu</b> for whatever is under the mouse, the toolbar is <b>one short row</b>, and every arrow points <b>at the node it leads to</b>. Everything the old toolbar had is still here, just inside menus.</div>
+
+  <!-- 1 · the new editor -->
+  <div class="h2"><i>1</i>The editor</div>
+  <div class="row">
+    <div class="win" style="width:1160px;height:640px">
+      <div class="bar"><span>Edit tree · Mage</span><i>⋮ ✕</i></div>
+      <div class="body">
+        <div class="main">
+          <div class="tb">
+            <span class="tbtn gold">＋ Add <span class="car">▼</span></span>
+            <span class="sep"></span>
+            <span class="lines"><span class="on">→</span><span>↔</span><span class="or">⋄</span></span>
+            <span class="sep"></span>
+            <span class="tbtn ic">↶</span><span class="tbtn ic">↷</span><span class="tbtn ic">⤢</span>
+            <span class="grow"></span>
+            <span class="tbtn">⋯ More</span>
+          </div>
+          <div class="cv">
+            <div class="grp" style="left:110px;top:60px;width:500px;height:390px"><b>Pyromancy</b></div>
+            <svg>
+              <defs>
+                <marker id="ah" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L12,6 L0,12 z" fill="#d9b25a"/></marker>
+                <marker id="ahp" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L12,6 L0,12 z" fill="#c96bd8"/></marker>
+              </defs>
+              <!-- spark -> fire (ends at the node edge) -->
+              <line x1="200" y1="140" x2="317" y2="140" stroke="#c96bd8" stroke-width="3" marker-end="url(#ahp)"/>
+              <line x1="350" y1="163" x2="350" y2="262" stroke="#c96bd8" stroke-width="3" marker-end="url(#ahp)"/>
+              <line x1="373" y1="140" x2="487" y2="140" stroke="#c96bd8" stroke-width="3" marker-end="url(#ahp)"/>
+              <line x1="373" y1="290" x2="487" y2="290" stroke="#c96bd8" stroke-width="3"/>
+              <line x1="230" y1="370" x2="325" y2="303" stroke="#c96bd8" stroke-width="3" marker-end="url(#ahp)"/>
+              <line x1="520" y1="163" x2="520" y2="267" stroke="#e07a7a" stroke-width="2.5" stroke-dasharray="3 5"/>
+              <rect x="514" y="209" width="12" height="12" fill="#e07a7a" transform="rotate(45 520 215)"/>
+              <!-- link being drawn from the selected node -->
+              <line x1="680" y1="140" x2="790" y2="210" stroke="#d9b25a" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#ah)"/>
+            </svg>
+            <div class="node" style="left:180px;top:140px;--c:#c96bd8"><span class="start"></span><div class="im">✺</div></div>
+            <div class="node lg" style="left:350px;top:140px;--c:#c96bd8"><div class="im">⛨</div></div>
+            <div class="node" style="left:510px;top:140px;--c:#c96bd8"><div class="im">👁</div></div>
+            <div class="node" style="left:350px;top:290px;--c:#c96bd8"><div class="im">🔥</div></div>
+            <div class="node round" style="left:510px;top:290px;--c:#c96bd8"><div class="im">❄</div></div>
+            <div class="node" style="left:210px;top:385px;--c:#c96bd8"><div class="im">☠</div></div>
+            <div class="node sel" style="left:660px;top:140px;--c:#d9b25a"><div class="im">✦</div></div>
+            <span class="handle" style="left:690px;top:110px"></span>
+            <div class="node" style="left:810px;top:224px;--c:#d9b25a;opacity:.85"><div class="im">✦</div></div>
+            <!-- box select in progress -->
+            <div class="box" style="left:640px;top:330px;width:220px;height:150px"></div>
+            <div class="node sel" style="left:700px;top:380px;--c:#7cc8ff"><div class="im">💧</div></div>
+            <div class="node sel" style="left:800px;top:430px;--c:#7cc8ff"><div class="im">🌊</div></div>
+            <span class="callout" style="left:640px;top:296px">Drag on empty space: select</span>
+            <span class="callout" style="left:700px;top:82px">Drag the gold dot to link</span>
+            <!-- right-click menu on the fire node -->
+            <div class="menu" style="position:absolute;left:378px;top:300px">
+              <div class="mi"><span class="ico">⧉</span>Duplicate<span class="k">Ctrl D</span></div>
+              <div class="mi"><span class="ico">⚑</span>Starting node</div>
+              <div class="mi on"><span class="ico">🔖</span>Save as template</div>
+              <div class="msep"></div>
+              <div class="mi red"><span class="ico">🗑</span>Delete<span class="k">Del</span></div>
+            </div>
+            <div class="hint"><span class="key"><b>Drag</b> select</span><span class="key"><b>Right-drag</b> move view</span><span class="key"><b>Wheel</b> zoom</span><span class="key"><b>Right-click</b> menu</span></div>
+          </div>
+          <div class="foot"><span class="st">Unsaved changes</span><span class="grow"></span><span class="btn q">Discard changes</span><span class="btn p">Save</span></div>
+        </div>
+        <div class="side">
+          <div class="stabs"><span class="on">Node</span><span>Ranks</span><span>Needs</span><span>Lore</span></div>
+          <div class="sbody">
+            <div class="lbl">Name</div><div class="input">Firestorm</div>
+            <div class="lbl">Look</div>
+            <div style="display:flex;gap:8px"><span class="seg"><span class="on">Small</span><span>Big</span></span><span class="seg"><span class="on">Square</span><span>Round</span></span></div>
+            <div class="lbl">Rarity</div><div class="input">Rare ▾</div>
+            <div class="note">The side panel stays as it is: it only shows what you picked.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col" style="width:380px">
+      <div class="card"><h3>What changed</h3>
+        <div class="note"><b>Toolbar:</b> 12 buttons on two rows → <b>Add ▾</b>, the 3 line types, undo / redo / fit, <b>⋯ More</b>.</div>
+        <div class="note"><b>Mouse:</b> drag on empty space draws a selection box. <b>Right-drag</b> (or middle-drag, or Space + drag) moves the view.</div>
+        <div class="note"><b>Right-click</b> anything: a node, a line or empty space opens its own menu (below).</div>
+        <div class="note"><b>Arrows</b> sit at the end of the line, touching the node they lead to.</div>
+        <div class="note"><b>The help line</b> is gone from the toolbar: four small keys sit in the corner of the canvas (option C).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 · menus -->
+  <div class="h2"><i>2</i>Right-click menus and the two toolbar menus</div>
+  <div class="row">
+    <div class="col"><div class="note"><b>On a node</b></div>
+      <div class="menu">
+        <div class="mi"><span class="ico">⧉</span>Duplicate<span class="k">Ctrl D</span></div>
+        <div class="mi"><span class="ico">⎘</span>Copy<span class="k">Ctrl C</span></div>
+        <div class="mi"><span class="ico">⚑</span>Starting node</div>
+        <div class="mi"><span class="ico">🔖</span>Save as template</div>
+        <div class="msep"></div>
+        <div class="mi red"><span class="ico">🗑</span>Delete<span class="k">Del</span></div>
+      </div></div>
+    <div class="col"><div class="note"><b>On a line</b></div>
+      <div class="menu">
+        <div class="t">Line type</div>
+        <div class="mi on"><span class="ico">→</span>Leads to</div>
+        <div class="mi"><span class="ico">↔</span>Both ways</div>
+        <div class="mi"><span class="ico" style="color:#e07a7a">⋄</span>Or (pick one)</div>
+        <div class="mi"><span class="ico">⇄</span>Flip direction</div>
+        <div class="msep"></div>
+        <div class="mi red"><span class="ico">✕</span>Remove line</div>
+      </div></div>
+    <div class="col"><div class="note"><b>On empty space</b></div>
+      <div class="menu">
+        <div class="mi"><span class="ico">＋</span>Node here</div>
+        <div class="mi"><span class="ico">⊞</span>Big node here</div>
+        <div class="mi"><span class="ico">🔖</span>Template here<span class="sub">▸</span></div>
+        <div class="mi"><span class="ico">⎗</span>Paste here<span class="k">Ctrl V</span></div>
+        <div class="msep"></div>
+        <div class="mi"><span class="ico">⬚</span>Select all<span class="k">Ctrl A</span></div>
+      </div></div>
+    <div class="col"><div class="note"><b>＋ Add ▾</b> (toolbar)</div>
+      <div class="menu">
+        <div class="mi"><span class="ico">＋</span>Node</div>
+        <div class="mi"><span class="ico">⊞</span>Big node</div>
+        <div class="mi"><span class="ico">▭</span>Group frame</div>
+        <div class="mi"><span class="ico">◯</span>Ring of nodes…</div>
+        <div class="mi"><span class="ico">⋯</span>Chain of nodes…</div>
+        <div class="msep"></div>
+        <div class="t">Templates</div>
+        <div class="mi"><span class="ico">🔖</span>+1% HP node</div>
+        <div class="mi"><span class="ico">🔖</span>Keystone (fire)</div>
+      </div></div>
+    <div class="col"><div class="note"><b>⋯ More</b> (toolbar)</div>
+      <div class="menu">
+        <div class="mi"><span class="ico">👁</span>Preview as…<span class="sub">▸</span></div>
+        <div class="mi"><span class="ico">▦</span>Snap to grid<span class="k">on</span></div>
+        <div class="msep"></div>
+        <div class="mi"><span class="ico">⇩</span>Export as a file</div>
+        <div class="mi"><span class="ico">⇧</span>Import a file…</div>
+        <div class="msep"></div>
+        <div class="mi"><span class="ico">🔖</span>Manage templates…</div>
+      </div></div>
+  </div>
+
+  <!-- 3 · lines -->
+  <div class="h2"><i>3</i>Lines</div>
+  <div class="row">
+    <div class="card" style="width:360px"><h3>Before</h3>
+      <div class="mini"><svg>
+        <line x1="70" y1="110" x2="290" y2="40" stroke="#d9b25a" stroke-width="3"/>
+        <path d="M172,74 L188,70 L176,84 z" fill="#d9b25a"/>
+        <rect x="48" y="88" width="44" height="44" fill="#1d1a10" stroke="#d9b25a" stroke-width="2"/>
+        <rect x="268" y="18" width="44" height="44" fill="#1d1a10" stroke="#d9b25a" stroke-width="2"/>
+      </svg></div>
+      <div class="verdict no">✕ The arrow floats in the middle</div></div>
+    <div class="card" style="width:360px"><h3>Leads to</h3>
+      <div class="mini"><svg>
+        <defs><marker id="a1" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L12,6 L0,12 z" fill="#d9b25a"/></marker></defs>
+        <line x1="92" y1="103" x2="264" y2="48" stroke="#d9b25a" stroke-width="3" marker-end="url(#a1)"/>
+        <rect x="48" y="88" width="44" height="44" fill="#1d1a10" stroke="#d9b25a" stroke-width="2"/>
+        <rect x="268" y="18" width="44" height="44" fill="#1d1a10" stroke="#d9b25a" stroke-width="2"/>
+      </svg></div>
+      <div class="verdict ok">✓ The tip touches the node it unlocks</div></div>
+    <div class="card" style="width:360px"><h3>Both ways</h3>
+      <div class="mini"><svg>
+        <line x1="92" y1="103" x2="268" y2="48" stroke="#d9b25a" stroke-width="3"/>
+        <rect x="48" y="88" width="44" height="44" fill="#1d1a10" stroke="#d9b25a" stroke-width="2"/>
+        <rect x="268" y="18" width="44" height="44" fill="#1d1a10" stroke="#d9b25a" stroke-width="2"/>
+      </svg></div>
+      <div class="verdict ok">✓ A plain line: either end unlocks the other</div></div>
+    <div class="card" style="width:360px"><h3>Or (pick one)</h3>
+      <div class="mini"><svg>
+        <line x1="92" y1="103" x2="268" y2="48" stroke="#e07a7a" stroke-width="2.5" stroke-dasharray="3 5"/>
+        <rect x="174" y="69" width="12" height="12" fill="#e07a7a" transform="rotate(45 180 75)"/>
+        <rect x="48" y="88" width="44" height="44" fill="#1d1a10" stroke="#d9b25a" stroke-width="2"/>
+        <rect x="268" y="18" width="44" height="44" fill="#1d1a10" stroke="#d9b25a" stroke-width="2"/>
+      </svg></div>
+      <div class="verdict ok">✓ Red dots and a diamond: learning one locks the other</div></div>
+  </div>
+
+  <!-- 4 · picks -->
+  <div class="h2"><i>4</i>Your picks</div>
+  <div class="row">
+    <div class="card" style="width:500px">
+      <div class="pick"><b>A1</b>Toolbar on top<em>recommended</em></div>
+      <div class="win" style="height:70px"><div class="tb" style="border:none"><span class="tbtn gold">＋ Add <span class="car">▼</span></span><span class="lines"><span class="on">→</span><span>↔</span><span class="or">⋄</span></span><span class="tbtn ic">↶</span><span class="tbtn ic">↷</span><span class="tbtn ic">⤢</span><span class="grow"></span><span class="tbtn">⋯ More</span></div></div>
+      <div class="note">Like the rest of Buxa's windows. Words on the two menus, icons for the rest.</div>
+      <div class="pick alt" style="margin-top:10px"><b>A2</b>Floating bar on the canvas</div>
+      <div class="mini" style="height:110px"><div class="fl" style="left:50%;bottom:12px;transform:translateX(-50%)"><span class="on">＋</span><span>→</span><span>↔</span><span>⋄</span><span>↶</span><span>↷</span><span>⤢</span><span>⋯</span></div></div>
+      <div class="note">More room for the tree, like Figma. Icons only, so it relies on knowing them.</div>
+    </div>
+    <div class="card" style="width:500px">
+      <div class="pick"><b>B1</b>Linking: the gold dot<em>recommended</em></div>
+      <div class="mini" style="height:120px">
+        <svg><defs><marker id="a2" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L12,6 L0,12 z" fill="#d9b25a"/></marker></defs>
+          <line x1="132" y1="50" x2="300" y2="70" stroke="#d9b25a" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#a2)"/></svg>
+        <div class="node sel" style="left:100px;top:62px;--c:#d9b25a"><div class="im">✦</div></div>
+        <span class="handle" style="left:130px;top:32px"></span>
+        <div class="node" style="left:330px;top:72px;--c:#c96bd8"><div class="im">✺</div></div>
+      </div>
+      <div class="note">Select a node, drag its gold dot onto another. What you have now, kept.</div>
+      <div class="pick alt" style="margin-top:10px"><b>B2</b>Linking: drag from any edge</div>
+      <div class="mini" style="height:120px">
+        <div class="node" style="left:100px;top:62px;--c:#d9b25a"><div class="im">✦</div></div>
+        <span class="handle" style="left:100px;top:32px"></span><span class="handle" style="left:130px;top:62px"></span><span class="handle" style="left:100px;top:92px"></span><span class="handle" style="left:70px;top:62px"></span>
+        <div class="node" style="left:330px;top:72px;--c:#c96bd8"><div class="im">✺</div></div>
+      </div>
+      <div class="note">Hover any node: four dots appear, drag one. No need to select first, but busier on dense trees.</div>
+    </div>
+    <div class="card" style="width:500px">
+      <div class="pick"><b>C1</b>Mouse keys in the corner<em>recommended</em></div>
+      <div class="mini" style="height:110px"><div class="hint"><span class="key"><b>Drag</b> select</span><span class="key"><b>Right-drag</b> move view</span><span class="key"><b>Wheel</b> zoom</span><span class="key"><b>Right-click</b> menu</span></div></div>
+      <div class="note">Always there, small and quiet, so nobody has to guess that right-drag moves the view.</div>
+      <div class="pick alt" style="margin-top:10px"><b>C2</b>A "?" button</div>
+      <div class="mini" style="height:110px"><div class="fl" style="right:12px;bottom:12px"><span>?</span></div></div>
+      <div class="note">Nothing on the canvas until you press "?". Cleaner, but new users will not find right-drag.</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+</body>
+</html>
