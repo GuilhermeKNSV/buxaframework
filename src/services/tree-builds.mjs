@@ -45,7 +45,7 @@ export function createTreeBuilds({ trees, inCombat = () => false, takeItem = asy
   }), "tree-build-delete");
 
   /** Swap to another build. → { ok, learned, of } | { ok: false, reason } (stopped: { ok: true, stopped: reason, ... }) */
-  const swap = (id, actor, index, { byGM = false } = {}) => once(`${id}:${actor?.uuid}`, async () => {
+  const swap = (id, actor, index, { byGM = false } = {}) => once(trees.queueKey?.(id, actor) ?? `${id}:${actor?.uuid}`, async () => {
     const t = trees.get(id);
     const v = trees.view(id, actor);
     if (!t || !v) return { ok: false, reason: "missing" };
@@ -55,12 +55,17 @@ export function createTreeBuilds({ trees, inCombat = () => false, takeItem = asy
     if (!target) return { ok: false, reason: "missing" };
     if (index === v.prog.active) return { ok: false, reason: "same-build" };
     if (!byGM && b.swap === "peace" && inCombat(actor)) return { ok: false, reason: "in-combat" };
-    if (!byGM && b.swap === "item" && !(await takeItem(actor, b.items))) return { ok: false, reason: "swap-item" };
-    // Keep the build being left as it is now.
-    if (v.prog.active >= 0) await save(id, actor, v.prog.active);
-    const r = await trees.reset(id, actor, { viaBuild: true });
-    if (r?.ok === false && r.reason !== "none") return r;
-    await trees.updateProgress(id, actor, (p) => trees.log({ ...p, active: index }, "swap", { a: actor.id, name: target.name }), "tree-build-swap");
+    const price = !byGM && b.swap === "item";
+    // The price is taken only once the build being left is safely saved.
+    // Keep the build being left as it is now (if that fails, nothing else happens: it would be lost).
+    if (v.prog.active >= 0) {
+      const s = await save(id, actor, v.prog.active);
+      if (s?.ok === false) return s;
+    }
+    if (price && !(await takeItem(actor, b.items))) return { ok: false, reason: "swap-item" };
+    // One write forgets every rank and makes the other build active (a half swap would save over the wrong slot).
+    const r = await trees.reset(id, actor, { viaBuild: true, build: { index, name: target.name } });
+    if (r?.ok === false) return r;
     let learned = 0;
     for (const node of target.nodes) {
       const x = await trees.learn(id, actor, node, { quiet: true });

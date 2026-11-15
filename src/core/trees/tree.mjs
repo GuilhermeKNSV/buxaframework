@@ -34,7 +34,9 @@ export const REWARD_KINDS = Object.freeze(["item", "skill", "effect", "stat", "e
 export const SWAPS = Object.freeze(["free", "peace", "item"]);
 export const NEED_KINDS = Object.freeze(["level", "item", "tree", "attribute", "class", "node", "spent"]);
 
-const ID = /^[A-Za-z0-9_-]{1,32}$/;
+const ID_RE = /^[A-Za-z0-9_-]{1,32}$/;
+// An id is a key of plain objects (nodes, ranks, currencies): never one that is already there on every object.
+const ID = { test: (v) => typeof v === "string" && ID_RE.test(v) && !(v in Object.prototype) };
 const str = (v, max) => (typeof v === "string" ? v.slice(0, max) : "");
 const int = (v, min, max, def) => (Number.isInteger(v) && v >= min && v <= max ? v : def);
 const num = (v, def = 0) => (Number.isFinite(v) && Math.abs(v) <= TREE_LIMITS.coord ? v : def);
@@ -115,7 +117,7 @@ export function readTree(flag) {
   }
   const seen = new Set();
   const links = (Array.isArray(flag.links) ? flag.links : []).slice(0, TREE_LIMITS.links).filter((l) => {
-    if (!isPlainObject(l) || !nodes[l.a] || !nodes[l.b] || l.a === l.b) return false;
+    if (!isPlainObject(l) || !ID.test(l.a) || !ID.test(l.b) || !nodes[l.a] || !nodes[l.b] || l.a === l.b) return false;
     const k = [l.a, l.b].sort().join(">");
     if (seen.has(k)) return false;
     seen.add(k);
@@ -123,7 +125,7 @@ export function readTree(flag) {
   }).map((l) => (l.or === true ? { a: l.a, b: l.b, both: false, or: true } : { a: l.a, b: l.b, both: l.both === true }));
   const groups = (Array.isArray(flag.groups) ? flag.groups : []).slice(0, TREE_LIMITS.groups).filter((g) => isPlainObject(g) && ID.test(g.id ?? "")).map((g) => ({
     id: g.id, x: num(g.x), y: num(g.y), w: Math.max(40, num(g.w, 200)), h: Math.max(40, num(g.h, 200)), color: color(g.color, "#d9b25a"), name: str(g.name, TREE_LIMITS.name), bg: str(g.bg, 400),
-    capstone: nodes[g.capstone] ? g.capstone : ""
+    capstone: ID.test(g.capstone) && nodes[g.capstone] ? g.capstone : ""
   }));
   const currencies = (Array.isArray(flag.currencies) ? flag.currencies : []).slice(0, TREE_LIMITS.currencies).map(readCurrency).filter(Boolean);
   // A rank priced in a currency the tree no longer has costs the tree's points.

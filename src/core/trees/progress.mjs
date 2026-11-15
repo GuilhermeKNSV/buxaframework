@@ -57,17 +57,17 @@ export const levelPoints = (tree, level) => (tree.earn.levels.on && Number.isInt
  * cost, or a node removed by the GM, never gives or takes points silently. Ranks with no ledger cost use today's.
  */
 export function spentPoints(tree, prog, cur = "", only = null) {
+  // Each learned rank counts once: its ledger entry's cost, else today's (a stale or doubled entry counts nothing).
+  const paid = new Map();
+  for (const e of prog.ledger) if (Number.isInteger(e.cost)) paid.set(`${e.node} ${e.rank}`, e);
   let total = 0;
-  const counted = new Map();
-  for (const e of prog.ledger) {
-    if (!Number.isInteger(e.cost)) continue;
-    counted.set(e.node, (counted.get(e.node) ?? 0) + 1);
-    if ((e.cur ?? "") === cur && (!only || only.has(e.node))) total += e.cost;
-  }
   for (const [id, n] of Object.entries(prog.ranks)) {
-    const node = tree.nodes[id];
-    if (!node || (only && !only.has(id))) continue;
-    for (let r = counted.get(id) ?? 0; r < Math.min(n, node.ranks.length); r++) if ((node.ranks[r].cur ?? "") === cur) total += node.ranks[r].cost;
+    if (only && !only.has(id)) continue;
+    const node = Object.hasOwn(tree.nodes, id) ? tree.nodes[id] : null;
+    for (let r = 1; r <= n; r++) {
+      const e = paid.get(`${id} ${r}`);
+      if (e) { if ((e.cur ?? "") === cur) total += e.cost; } else if (node && r <= node.ranks.length && (node.ranks[r - 1].cur ?? "") === cur) total += node.ranks[r - 1].cost;
+    }
   }
   return total;
 }
@@ -147,7 +147,8 @@ export function nodeState(tree, prog, id, ctx) {
   const max = node.ranks.length;
   const needs = needsOf(node, ctx, tree, prog);
   const needsOk = needs.every((n) => n.ok);
-  const path = onPath(tree, prog, id);
+  // A learned node is on its path (a free capstone or a rank the GM gave has no line in: its next rank can still be bought).
+  const path = rank > 0 || onPath(tree, prog, id);
   // Board 60: an exclusive choice already made on the other end of an "or" link.
   const chosen = rank === 0 ? (graphOf(tree).excl.get(id) ?? []).find((o) => (prog.ranks[o] ?? 0) > 0) ?? null : null;
   if (chosen) return { state: "locked", rank, max, next: { cost: node.ranks[0].cost }, reason: "excluded", excludedBy: chosen, needs };
@@ -174,19 +175,51 @@ export function withRank(prog, id, did = [], extra = {}) {
  */
 export function canRefund(tree, prog, id) {
   const rank = prog.ranks[id] ?? 0;
-  if (rank === 0) return { ok: false, reason: "none" };
+  if (!Number.isInteger(rank) || rank === 0) return { ok: false, reason: "none" };
   if (rank === 1 && capstoneGroup(tree, id)) return { ok: false, reason: "capstone" };
-  if (rank > 1) return { ok: true, entry: lastEntry(prog, id, rank) };
-  const learned = new Set(Object.keys(prog.ranks).filter((k) => k !== id && tree.nodes[k]));
+  const entry = lastEntry(prog, id, rank);
+  // What the refund takes: this rank, and (its last rank) the capstones of the groups it leaves incomplete.
+  const lost = rank === 1 ? capstonesLost(tree, prog, id) : [];
+  let after = withoutRank(prog, id);
+  for (const c of lost) while ((after.ranks[c] ?? 0) > 0) after = withoutRank(after, c);
+  const gone = (k) => !((after.ranks[k] ?? 0) > 0);
+  // A learned node still on a path must stay on one (or-links are no path; nodes the GM gave are roots).
+  if (rank === 1) {
+    const before = reachable(tree, prog);
+    const now = reachable(tree, after);
+    for (const k of before) if (!gone(k) && !now.has(k)) return { ok: false, reason: "needed" };
+  }
+  // A learned node whose needs hold must keep them: a "node" need in this tree, a "points spent" need.
+  const spent = new Map();
+  const spentOf = (p, g) => { const key = `${p === prog ? 0 : 1}:${g}`; if (!spent.has(key)) spent.set(key, spentIn(tree, p, g)); return spent.get(key); };
+  for (const k of Object.keys(after.ranks)) {
+    const node = Object.hasOwn(tree.nodes, k) ? tree.nodes[k] : null;
+    for (const need of node?.needs ?? []) {
+      if (need.kind === "node" && !need.treeId && need.nodeId !== k && gone(need.nodeId) && (prog.ranks[need.nodeId] ?? 0) > 0) return { ok: false, reason: "needed" };
+      if (need.kind === "spent" && spentOf(prog, need.groupId) >= need.min && spentOf(after, need.groupId) < need.min) return { ok: false, reason: "needed" };
+    }
+  }
+  return { ok: true, entry, capstones: lost };
+}
+
+/** The learned capstones taken back when the last rank of a node goes (it leaves their group incomplete). */
+export function capstonesLost(tree, prog, id) {
+  if (capstoneGroup(tree, id)) return [];
+  return [...new Set(tree.groups.filter((g) => g.capstone && g.capstone !== id && (prog.ranks[g.capstone] ?? 0) > 0 && groupNodes(tree, g).includes(id)).map((g) => g.capstone))];
+}
+
+/** The learned nodes a path reaches: from start nodes, capstones and nodes given for free (by the GM). */
+function reachable(tree, prog) {
+  const learned = new Set(Object.keys(prog.ranks).filter((k) => prog.ranks[k] > 0 && Object.hasOwn(tree.nodes, k)));
+  const freeFirst = new Set(prog.ledger.filter((e) => e.rank === 1 && e.free === true).map((e) => e.node));
   const { out } = graphOf(tree);
-  const reached = new Set();
-  const queue = [...learned].filter((k) => tree.nodes[k].start || capstoneGroup(tree, k));
-  for (const k of queue) reached.add(k);
+  const queue = [...learned].filter((k) => tree.nodes[k].start || capstoneGroup(tree, k) || freeFirst.has(k));
+  const reached = new Set(queue);
   while (queue.length) {
     const k = queue.shift();
     for (const n of out.get(k) ?? []) if (learned.has(n) && !reached.has(n)) { reached.add(n); queue.push(n); }
   }
-  return reached.size === learned.size ? { ok: true, entry: lastEntry(prog, id, rank) } : { ok: false, reason: "needed" };
+  return reached;
 }
 
 const lastEntry = (prog, id, rank) => [...prog.ledger].reverse().find((e) => e.node === id && e.rank === rank) ?? null;
