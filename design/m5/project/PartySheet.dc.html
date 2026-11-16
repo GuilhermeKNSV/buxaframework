@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Party Sheet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#2b2f37}
+*{box-sizing:border-box}
+.wrap{width:1660px;padding:40px 44px 48px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:18px}
+.tag{font:700 24px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:32px;height:32px;line-height:32px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:12px;padding:0 5px}
+.lead{font-size:16px;color:#c9d1e0;line-height:1.5;max-width:1200px}
+.lead b{color:#fff}
+.h2{font:700 19px 'Barlow Condensed',sans-serif;letter-spacing:.06em;margin-top:22px;display:flex;align-items:center;gap:10px}
+.h2 i{font-style:normal;display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;border:1px solid #d9b25a;color:#d9b25a;font-size:14px}
+.note{font-size:14.5px;color:#aab2c3;line-height:1.5}
+.note b{color:#f2f4f8}
+.row{display:flex;gap:26px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:12px}
+/* window */
+.win{background:#0d1220;border:1px solid #46526f;box-shadow:0 22px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden}
+.bar{height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 16px;background:#07090f;border-bottom:1px solid #1c2438;font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.bar i{font-style:normal;color:#8b95a8}
+.body{display:flex;flex:1;min-height:0}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+/* toolbar */
+.tb{height:52px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid #1c2438;background:linear-gradient(180deg,#111829,#0d1220)}
+.tbtn{height:34px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;border:1px solid #2c3652;background:#141b2c;font:600 14px Barlow,sans-serif;color:#e6e9f0;white-space:nowrap}
+.tbtn.ic{width:34px;padding:0;justify-content:center;font-size:16px}
+.tbtn.gold{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.tbtn .car{font-size:10px;opacity:.7}
+.sep{width:1px;height:26px;background:#2c3652;margin:0 4px}
+.lines{display:inline-flex;border:1px solid #2c3652}
+.lines span{width:40px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;color:#aab2c3;border-right:1px solid #2c3652;background:#141b2c}
+.lines span:last-child{border-right:none}
+.lines span.on{background:#2a2414;color:#d9b25a;box-shadow:inset 0 -2px 0 #d9b25a}
+.lines span.or.on{color:#e07a7a}
+.grow{flex:1}
+/* canvas */
+.cv{position:relative;flex:1;background:radial-gradient(circle at 45% 40%,#1a1630,#0a0c16 72%);overflow:hidden}
+.cv::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:24px 24px}
+.cv svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px}
+.node .im{width:100%;height:100%;border:2px solid var(--c);background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 45%,#1a1f2e),#0b0e18 75%);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 16px color-mix(in srgb,var(--c) 55%,transparent)}
+.node.lg{width:66px;height:66px}.node.lg .im{border-width:3px;font-size:28px}
+.node.round .im{border-radius:50%}
+.node.sel::after{content:"";position:absolute;inset:-7px;border:2px dashed #fff}
+.node .start{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border:6px solid transparent;border-bottom:8px solid #d9b25a}
+.box{position:absolute;border:1.5px dashed #d9b25a;background:rgba(217,178,90,.08)}
+.grp{position:absolute;border:2px solid #c96bd8;background:rgba(201,107,216,.05)}
+.grp b{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:#0d1220;padding:0 8px;font:700 15px 'Barlow Condensed',sans-serif;color:#c96bd8}
+.hint{position:absolute;left:14px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap}
+.key{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;background:rgba(7,9,15,.82);border:1px solid #2c3652;font-size:12.5px;color:#aab2c3}
+.key b{color:#f2f4f8;font-weight:600}
+.callout{position:absolute;font:600 13px Barlow,sans-serif;color:#d9b25a;background:rgba(7,9,15,.85);padding:4px 9px;border:1px solid #d9b25a55}
+/* menus */
+.menu{width:230px;background:#0b0f1a;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.6);padding:5px;display:flex;flex-direction:column;gap:1px}
+.menu .t{font:600 11px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8;padding:6px 10px 4px}
+.mi{height:34px;display:flex;align-items:center;gap:10px;padding:0 10px;font-size:14px;color:#e6e9f0}
+.mi .k{margin-left:auto;font-size:12px;color:#9aa3b5}
+.mi .ico{width:18px;text-align:center;color:#aab2c3}
+.mi.on{background:#1c2236;box-shadow:inset 2px 0 0 #d9b25a}
+.mi.red{color:#e07a7a}.mi.red .ico{color:#e07a7a}
+.mi .sub{margin-left:auto;color:#9aa3b5}
+.msep{height:1px;background:#1f2840;margin:4px 6px}
+/* side panel */
+.side{width:300px;flex:none;border-left:1px solid #1c2438;background:#0a0e19;display:flex;flex-direction:column}
+.stabs{display:flex;border-bottom:1px solid #1f2840}
+.stabs span{flex:1;height:40px;display:flex;align-items:center;justify-content:center;font:600 13px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8}
+.stabs span.on{color:#f2f4f8;box-shadow:inset 0 -2px 0 #d9b25a}
+.sbody{padding:14px;display:flex;flex-direction:column;gap:12px}
+.lbl{font:600 11.5px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}
+.input{height:34px;border:1px solid #46526f;background:#07090f;display:flex;align-items:center;padding:0 10px;font-size:14px;color:#e6e9f0}
+.seg{display:inline-flex;border:1px solid #46526f}
+.seg span{padding:0 12px;height:30px;display:inline-flex;align-items:center;font-size:13px;color:#aab2c3;border-right:1px solid #46526f}
+.seg span:last-child{border-right:none}
+.seg span.on{background:#d9b25a;color:#1a1406;font-weight:600}
+.foot{height:50px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;border-top:1px solid #1c2438}
+.foot .st{color:#d9b25a;font-size:13.5px}
+.btn{display:inline-flex;align-items:center;height:32px;padding:0 16px;border:1px solid #46526f;background:#141b2c;font:600 14px Barlow,sans-serif;color:#e6e9f0}
+.btn.p{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.btn.q{background:none;border-color:transparent;color:#aab2c3}
+/* cards */
+.card{background:#0d1220;border:1px solid #2c3652;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font:700 17px 'Barlow Condensed',sans-serif;letter-spacing:.05em}
+.pick{display:flex;align-items:center;gap:10px;font:700 18px 'Barlow Condensed',sans-serif}
+.pick b{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;background:#d9b25a;color:#1a1406}
+.pick.alt b{background:#46526f;color:#f2f4f8}
+.pick em{font:600 12px Barlow,sans-serif;font-style:normal;color:#d9b25a;margin-left:auto;border:1px solid #d9b25a;padding:2px 8px}
+.mini{position:relative;height:150px;background:radial-gradient(circle at 50% 40%,#1a1630,#0a0c16 75%);overflow:hidden}
+.mini svg{position:absolute;inset:0;width:100%;height:100%}
+.verdict{display:flex;align-items:center;gap:8px;font:600 14px Barlow,sans-serif}
+.verdict.no{color:#e07a7a}.verdict.ok{color:#5fd08a}
+.fl{position:absolute;display:flex;gap:4px;padding:5px;background:rgba(11,15,26,.92);border:1px solid #2c3652;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.fl span{width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#c9d1e0;border:1px solid transparent}
+.fl span.on{border-color:#d9b25a;color:#d9b25a;background:#2a2414}
+.handle{position:absolute;width:12px;height:12px;background:#d9b25a;border:2px solid #0a0c16;border-radius:50%;transform:translate(-50%,-50%)}
+</style>
+<style>
+*{border-radius:0 !important}
+.ps{background:#0d1220;border:1px solid #46526f;box-shadow:0 22px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden}
+.ps .ban{height:74px;flex:none;display:flex;align-items:center;gap:14px;padding:0 16px;background:linear-gradient(90deg,color-mix(in srgb,#d9b25a 30%,#0b0e18),#0b0e18 70%);border-bottom:1px solid #2c3652}
+.ps .crest{width:48px;height:48px;border:2px solid #d9b25a;background:#1d1a10;display:flex;align-items:center;justify-content:center;font-size:22px}
+.ps .ban b{display:block;font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:.05em}
+.ps .ban small{font-size:12.5px;color:#c9d1e0}
+.ps .gold{margin-left:auto;display:flex;gap:8px;align-items:center;font:700 18px 'Barlow Condensed',sans-serif;color:#d9b25a}
+.ptabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid #1f2840;flex:none}
+.ptabs span{height:38px;padding:0 16px;display:flex;align-items:center;gap:8px;font:600 13.5px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8}
+.ptabs span.on{color:#f2f4f8;box-shadow:inset 0 -2px 0 #d9b25a}
+.ptabs .gm{margin-left:auto;color:#8b95a8}
+.pbody{flex:1;display:flex;min-height:0}
+.grid{display:grid;width:max-content;gap:2px;background:#07090f;padding:2px;border:1px solid #2c3652}
+.grid i{width:34px;height:34px;background:#111829;display:block}
+.it{position:absolute;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 18%,#0b0e18);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:inset 0 0 0 1px #000}
+.it b{position:absolute;right:2px;bottom:1px;font:700 11px Barlow,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
+.cap{font:600 11.5px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8b95a8;display:flex;align-items:center;gap:8px}
+.cap em{font-style:normal;color:#d9b25a;letter-spacing:.02em;text-transform:none}
+.slot{width:52px;height:52px;border:1px dashed #46526f;background:#0b0e18;display:flex;align-items:center;justify-content:center;font-size:11px;color:#6b7488;position:relative}
+.slot.full{border:1px solid var(--c);background:color-mix(in srgb,var(--c) 16%,#0b0e18);font-size:20px;color:#fff}
+.side{width:300px;flex:none;border-right:1px solid #2c3652;background:#0a0e19;display:flex;flex-direction:column}
+.side .h{height:40px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid #1f2840;font:600 13px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.arrow{position:absolute;left:-1px;top:50%;transform:translateY(-50%);width:26px;height:72px;background:#d9b25a;color:#1a1406;display:flex;align-items:center;justify-content:center;font-weight:700}
+.dlg{position:absolute;width:280px;background:#0b0f1a;border:1px solid #d9b25a;box-shadow:0 18px 40px rgba(0,0,0,.7);padding:14px;display:flex;flex-direction:column;gap:10px}
+.dlg b{font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.slider{height:6px;background:#2c3652;position:relative}.slider i{position:absolute;left:0;top:0;bottom:0;width:58%;background:#d9b25a}.slider s{position:absolute;left:58%;top:-6px;width:12px;height:18px;background:#fff;transform:translateX(-50%)}
+.qrow{display:flex;gap:6px;align-items:center}
+.qrow span{height:28px;padding:0 10px;display:inline-flex;align-items:center;border:1px solid #2c3652;font-size:12.5px;color:#c9d1e0}
+.qrow span.on{border-color:#d9b25a;color:#d9b25a}
+.menu2{position:absolute;width:200px;background:#0b0f1a;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.6);padding:5px}
+.menu2 div{height:32px;display:flex;align-items:center;gap:10px;padding:0 10px;font-size:13.5px}
+.menu2 div.on{background:#1c2236;box-shadow:inset 2px 0 0 #d9b25a}
+.menu2 div.d{color:#8b95a8;font-size:12px;height:24px}
+.pgrp{border:1px solid #2c3652;border-left:3px solid var(--c);background:#0f1524;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.pgrp .gh{display:flex;align-items:center;gap:8px}
+.pgrp .gh b{font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.05em;color:var(--c);text-transform:uppercase}
+.pgrp .gh small{color:#8b95a8;font-size:12px}
+.pgrp .gh .ed{margin-left:auto;display:flex;gap:4px}
+.ed span{width:26px;height:26px;border:1px solid #2c3652;display:flex;align-items:center;justify-content:center;font-size:12px;color:#aab2c3}
+.faces{display:flex;gap:10px;flex-wrap:wrap}
+.face{width:72px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.face .pic{width:64px;height:64px;border:2px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,#1a1f2e),#0b0e18);display:flex;align-items:center;justify-content:center;font-size:28px}
+.face span{font-size:12px;color:#c9d1e0;text-align:center;max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.face.add .pic{border:1px dashed #46526f;background:none;color:#6b7488;font-size:20px}
+.subt{display:flex;gap:4px}
+.subt span{height:28px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;border:1px solid #2c3652;font:600 12.5px Barlow,sans-serif;color:#aab2c3}
+.subt span.on{border-color:#d9b25a;color:#d9b25a;background:#2a2414}
+.subt em{font-style:normal;font-size:10.5px;padding:1px 5px;border:1px solid currentColor;opacity:.8}
+.arow{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid #2c3652;background:#0f1524}
+.arow .pic{width:56px;height:56px;border:2px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,#1a1f2e),#0b0e18);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.arow .who{width:150px;flex:none}.arow .who b{display:block;font:700 15px Barlow,sans-serif}.arow .who small{font-size:12px;color:#8b95a8}
+.arow .slots{display:flex;gap:6px;flex-wrap:wrap}
+.arow .slot{width:46px;height:46px}
+.pk{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #1f2840;background:#111829;margin:0 10px 4px}
+.pk .p{width:32px;height:32px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 22%,#0b0e18);display:flex;align-items:center;justify-content:center}
+.pk b{font:600 13px Barlow,sans-serif}.pk small{display:block;font-size:11.5px;color:#8b95a8}
+.req{width:330px;background:#0b0f1a;border:1px solid #2c3652;border-left:3px solid #7cc8ff;padding:12px;display:flex;flex-direction:column;gap:8px}
+.req .r1{display:flex;gap:10px;align-items:center}
+.req .p{width:38px;height:38px;border:1px solid #7cc8ff;display:flex;align-items:center;justify-content:center;font-size:18px}
+.btn2{height:30px;padding:0 14px;display:inline-flex;align-items:center;border:1px solid #46526f;background:#141b2c;font:600 13px Barlow,sans-serif;color:#e6e9f0}
+.btn2.gd{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.tcard{border:1px solid #2c3652;background:#0f1524;display:flex;flex-direction:column}
+.tcard .tb{display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 40%,#0b0e18),#0b0e18 80%)}
+.tcard .tb .p{width:40px;height:40px;border:2px solid var(--c);display:flex;align-items:center;justify-content:center;background:#0b0e18;font-size:18px}
+.tcard .tb b{font:700 16px Barlow,sans-serif}.tcard .tb small{display:block;font-size:12px;color:#c9d1e0}
+.kv2{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;padding:12px;font-size:13px;align-items:center}
+.kv2 span{color:#8b95a8}
+.chipsel{display:flex;gap:4px;flex-wrap:wrap}
+.chipsel i{font-style:normal;height:26px;padding:0 9px;display:inline-flex;align-items:center;border:1px solid #2c3652;font-size:12px;color:#aab2c3}
+.chipsel i.on{border-color:#d9b25a;color:#1a1406;background:#d9b25a;font-weight:600}
+.hud{position:relative;width:240px;height:200px;background:#2b2f37;border:1px solid #46526f}
+.hudbtn{position:absolute;left:12px;height:30px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#0d1220;border:1px solid #46526f;font:600 13px Barlow,sans-serif}
+.hudbtn.new{border-color:#d9b25a;color:#d9b25a;box-shadow:0 0 0 1px #d9b25a55}
+.plist{position:absolute;left:12px;bottom:12px;width:200px;height:62px;background:#0d1220cc;border:1px solid #2c3652;padding:6px 10px;font-size:12px;color:#c9d1e0;line-height:1.6}
+</style>
+</helmet>
+
+
+<div class="wrap">
+  <div class="tag"><b>64</b>Party Sheet (owner 2026-11-16)</div>
+  <div class="lead">One shared sheet for the whole party, opened from a <b>Party</b> button right above My settings. Three tabs: <b>Inventory</b> (party storage and party equipment, drag to and from your own inventory), <b>People</b> (players, and groups the GM builds for NPCs, mobs, bosses, with subtabs), <b>Skill Trees</b> (trees the party shares). Players use it; the GM shapes it. Everything square.</div>
+
+  <div class="h2"><i>1</i>The button</div>
+  <div class="row">
+    <div class="hud"><span class="hudbtn new" style="bottom:122px">⚑ Party</span><span class="hudbtn" style="bottom:84px">⚙ My settings</span><div class="plist">● Gamemaster [GM]<br>● Aria · ● Borin · ● Sela</div></div>
+    <div class="col" style="width:520px"><div class="card"><h3>Party, above My settings</h3><div class="note">Same look as My settings, in the party colour. It opens the one Party Sheet of the world (for everyone the same; there is never one per character).</div></div></div>
+  </div>
+
+  <div class="h2"><i>2</i>Inventory tab: party storage, party equipment, your own inventory beside it</div>
+  <div class="row">
+    <div style="position:relative;display:flex">
+      <div class="side" style="height:600px;border:1px solid #46526f;border-right:none">
+        <div class="h">◂ My inventory · Aria</div>
+        <div style="padding:12px;position:relative">
+          <div class="grid" style="grid-template-columns:repeat(7,34px)">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="it" style="left:14px;top:14px;width:35px;height:71px;--c:#9098a6">⚔</div>
+          <div class="it" style="left:50px;top:14px;width:35px;height:35px;--c:#e07a7a">🍷<b>3</b></div>
+          <div class="it" style="left:86px;top:50px;width:71px;height:35px;--c:#55c86a">🌿<b>12</b></div>
+        </div>
+        <div class="note" style="padding:0 12px">Drag items across. A stack asks how many.</div>
+      </div>
+      <div class="ps" style="width:820px;height:600px;position:relative">
+        <div class="ban"><span class="crest">⚑</span><span><b>The Iron Wolves</b><small>4 adventurers · level 5</small></span><span class="gold">◉ 1,240 gp</span></div>
+        <div class="ptabs"><span class="on">▦ Inventory</span><span>☺ People</span><span>✺ Skill trees</span><span class="gm">⚙ Party settings</span></div>
+        <div class="pbody" style="padding:14px;gap:16px;position:relative">
+          <span class="arrow">◂</span>
+          <div class="col" style="margin-left:22px">
+            <div class="cap">Party storage <em>12 × 8 · set by the GM</em></div>
+            <div style="position:relative">
+              <div class="grid" style="grid-template-columns:repeat(12,34px)">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+              <div class="it" style="left:2px;top:2px;width:70px;height:106px;--c:#b06cff">🎒</div>
+              <div class="it" style="left:74px;top:2px;width:34px;height:34px;--c:#e07a7a">🧪<b>7</b></div>
+              <div class="it" style="left:110px;top:2px;width:70px;height:34px;--c:#9098a6">🪵<b>40</b></div>
+              <div class="it" style="left:182px;top:2px;width:34px;height:142px;--c:#9098a6">🗡</div>
+              <div class="it" style="left:74px;top:38px;width:34px;height:34px;--c:#d9b25a">🍞<b>20</b></div>
+              <div class="it" style="left:254px;top:74px;width:70px;height:70px;--c:#4f7fdb">🛡</div>
+              <div class="menu2" style="left:110px;top:44px"><div class="d">Healing Potion ×7</div><div class="on">⬇ Pick up</div><div>⬇ Pick up some…</div><div>✂ Split</div><div style="color:#e07a7a">🗑 Delete (GM)</div></div>
+            </div>
+            <div class="cap" style="margin-top:6px">Party equipment</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;width:420px">
+              <div class="slot full" style="--c:#4f7fdb">🛡</div><div class="slot full" style="--c:#9098a6">⛺</div><div class="slot">Banner</div><div class="slot">Mount</div><div class="slot">Wagon</div><div class="slot">Tool</div><div class="slot">Tool</div>
+            </div>
+            <div class="note">The same equipment slots as a character's Equipment tab (the GM picks the layout), for gear the party carries together.</div>
+          </div>
+          <div class="dlg" style="left:470px;top:250px"><b>How many Healing Potions?</b><div class="slider"><i></i><s></s></div><div class="qrow"><span>1</span><span>Half</span><span class="on">4</span><span>All 7</span><span style="margin-left:auto;border-color:#d9b25a;background:#d9b25a;color:#1a1406;font-weight:600">Move 4</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="h2"><i>3</i>People tab: players and the GM's groups, with an actor picker</div>
+  <div class="row">
+    <div class="ps" style="width:900px;height:560px">
+      <div class="ban"><span class="crest">⚑</span><span><b>The Iron Wolves</b><small>4 adventurers · level 5</small></span></div>
+      <div class="ptabs"><span>▦ Inventory</span><span class="on">☺ People</span><span>✺ Skill trees</span><span class="gm">⚙ Party settings</span></div>
+      <div class="pbody">
+        <div class="side">
+          <div class="h">Actors <span style="margin-left:auto;font-size:11px;color:#8b95a8">GM</span></div>
+          <div style="margin:10px;height:32px;border:1px solid #2c3652;background:#07090f;display:flex;align-items:center;padding:0 10px;font-size:13px;color:#6b7488">🔍 Find an actor…</div>
+          <div class="pk" style="--c:#e07a7a"><span class="p">👹</span><span><b>Goblin Boss</b><small>NPC · CR 1</small></span></div>
+          <div class="pk" style="--c:#7cc8ff"><span class="p">🧝</span><span><b>Mira the Healer</b><small>NPC</small></span></div>
+          <div class="pk" style="--c:#5fd08a"><span class="p">🧔</span><span><b>Old Tom, Smith</b><small>NPC</small></span></div>
+          <div class="note" style="padding:6px 12px">Drag an actor into a group.</div>
+        </div>
+        <div style="flex:1;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:hidden">
+          <div class="subt"><span class="on">All</span><span>Town <em>normal</em></span><span>Services <em>advanced</em></span><span style="border-style:dashed">＋ Subtab</span></div>
+          <div class="pgrp" style="--c:#d9b25a"><div class="gh"><b>Players</b><small>always here</small></div>
+            <div class="faces"><div class="face" style="--c:#d9b25a"><span class="pic">🧝</span><span>Aria</span></div><div class="face" style="--c:#d9b25a"><span class="pic">🧔</span><span>Borin</span></div><div class="face" style="--c:#d9b25a"><span class="pic">🧙</span><span>Sela</span></div><div class="face" style="--c:#d9b25a"><span class="pic">🧕</span><span>Nyx</span></div></div></div>
+          <div class="pgrp" style="--c:#e07a7a"><div class="gh"><b>Bosses</b><small>3</small><span class="ed"><span>✎</span><span>🎨</span><span>⋯</span></span></div>
+            <div class="faces"><div class="face" style="--c:#e07a7a"><span class="pic">👹</span><span>Goblin Boss</span></div><div class="face" style="--c:#e07a7a"><span class="pic">🐉</span><span>Ashen Drake</span></div><div class="face add"><span class="pic">＋</span><span>Drop here</span></div></div></div>
+          <div class="pgrp" style="--c:#5fd08a"><div class="gh"><b>Allies</b><small>2</small><span class="ed"><span>✎</span><span>🎨</span><span>⋯</span></span></div>
+            <div class="faces"><div class="face" style="--c:#5fd08a"><span class="pic">🧝</span><span>Mira</span></div><div class="face" style="--c:#5fd08a"><span class="pic">🧔</span><span>Old Tom</span></div></div></div>
+          <span class="btn2" style="align-self:flex-start;border-style:dashed">＋ Group</span>
+        </div>
+      </div>
+    </div>
+    <div class="col" style="width:380px">
+      <div class="card"><h3>Groups</h3><div class="note"><b>Players</b> is automatic (every player character). The GM adds groups (NPCs, mobs, bosses…) and sets each one's <b>name, colour, icon size</b> and whether players can see it. Click a portrait: opens the actor (if you may see it).</div></div>
+      <div class="card"><h3>Subtabs</h3><div class="note"><b>Normal</b>: portraits, like the main tab. <b>Advanced</b>: one actor per row with item, skill and effect slots (below). The GM names them, orders them and hides them from players.</div></div>
+    </div>
+  </div>
+
+  <div class="h2"><i>4</i>Advanced subtab: what an NPC offers, and asking to use it</div>
+  <div class="row">
+    <div class="ps" style="width:900px;height:330px">
+      <div class="ptabs" style="padding-top:8px"><span>☺ People</span><span style="margin-left:12px" class="on">Services</span></div>
+      <div style="padding:14px;display:flex;flex-direction:column;gap:8px;position:relative">
+        <div class="arow" style="--c:#7cc8ff"><span class="pic">🧝</span><span class="who"><b>Mira the Healer</b><small>Temple of Dawn</small></span>
+          <span class="slots"><span class="slot full" style="--c:#55c86a">✚</span><span class="slot full" style="--c:#4f7fdb">✨</span><span class="slot full" style="--c:#e07a7a">🧪</span><span class="slot">＋</span></span></div>
+        <div class="arow" style="--c:#5fd08a"><span class="pic">🧔</span><span class="who"><b>Old Tom, Smith</b><small>The Anvil</small></span>
+          <span class="slots"><span class="slot full" style="--c:#9098a6">🔨</span><span class="slot full" style="--c:#d9b25a">⚒</span><span class="slot">＋</span></span></div>
+        <div class="menu2" style="left:300px;top:70px"><div class="d">Healing Word · Mira</div><div class="on">✋ Ask to use</div><div>ⓘ Details</div></div>
+      </div>
+    </div>
+    <div class="col" style="width:380px">
+      <div class="req"><div class="r1"><span class="p">✚</span><span><b>Aria asks Mira to use Healing Word</b><br><small style="color:#8b95a8">on Aria</small></span></div><div style="display:flex;gap:6px"><span class="btn2 gd">Allow</span><span class="btn2">Deny</span></div></div>
+      <div class="card"><h3>How it works</h3><div class="note">The GM fills each row's slots by dragging Buxa skills, items or effects onto them (like a branch's moves). Players <b>right-click → Ask to use</b>; the GM gets this card (chat, GM only). <b>Allow</b> uses it as that NPC on the asking character; <b>Deny</b> tells the player.</div></div>
+    </div>
+  </div>
+
+  <div class="h2"><i>5</i>Skill trees tab: trees the party shares, and who does what</div>
+  <div class="row">
+    <div class="ps" style="width:900px;height:430px">
+      <div class="ptabs" style="padding-top:8px"><span>▦ Inventory</span><span>☺ People</span><span class="on">✺ Skill trees</span><span class="gm">＋ Assign a tree</span></div>
+      <div style="padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="tcard" style="--c:#5fd08a"><div class="tb"><span class="p">⚑</span><span><b>Party Banner</b><small>9 nodes · 2 points to spend</small></span><span class="btn2 gd" style="margin-left:auto">Open</span></div>
+          <div class="kv2"><span>Who can spend points</span><span class="chipsel"><i class="on">Everyone</i><i>Only the GM</i><i>Chosen</i></span>
+          <span>Who gets the rewards</span><span class="chipsel"><i class="on">The whole party</i><i>Who learned it</i><i>Chosen</i></span>
+          <span>Players can refund</span><span class="chipsel"><i>Yes</i><i class="on">No</i></span></div></div>
+        <div class="tcard" style="--c:#c96bd8"><div class="tb"><span class="p">✺</span><span><b>Arcane Pact</b><small>14 nodes · 0 points</small></span><span class="btn2 gd" style="margin-left:auto">Open</span></div>
+          <div class="kv2"><span>Who can spend points</span><span class="chipsel"><i>Everyone</i><i>Only the GM</i><i class="on">Chosen</i></span>
+          <span></span><span class="chipsel"><i class="on">Sela</i><i>Aria</i><i>Borin</i><i>Nyx</i></span>
+          <span>Who gets the rewards</span><span class="chipsel"><i>The whole party</i><i class="on">Who learned it</i><i>Chosen</i></span></div></div>
+      </div>
+      <div class="note" style="padding:0 14px">"Open" shows the tree right here (the same canvas as the character sheet). The settings above are GM only; players see who can spend and who gets what.</div>
+    </div>
+  </div>
+
+  <div class="h2"><i>6</i>Your picks</div>
+  <div class="row">
+    <div class="card" style="width:520px"><div class="pick"><b>A</b>Your inventory slides out on the left<em>recommended</em></div><div class="note">The ◂ arrow opens a panel glued to the Party Sheet, so both move together and drags are short. Closes with the same arrow.</div>
+      <div class="pick alt" style="margin-top:6px"><b>B</b>Your own sheet opens next to it</div><div class="note">Opens your character sheet on its Inventory tab, snapped beside the Party Sheet. Two windows to move around.</div></div>
+    <div class="card" style="width:520px"><div class="pick"><b>C</b>Party storage size: columns × rows<em>recommended</em></div><div class="note">The GM sets it in Party settings (e.g. 12 × 8), like a bag. Simple and visible.</div>
+      <div class="pick alt" style="margin-top:6px"><b>D</b>Grows with the party</div><div class="note">A base size plus cells per player character. Less to set, less predictable.</div></div>
+  </div>
+</div>
+
+</x-dc>
+</body>
+</html>
