@@ -1,2 +1,100 @@
-{{!-- Party Sheet: Skill trees tab (board 64). Context: ui/party/party-trees. --}}
-<div class="bxf-pt"></div>
+{{!-- Party Sheet: Skill trees tab (board 64, section 5). Context: ui/party/party-trees. --}}
+{{#if open}}
+<div class="bxf-pt bxf-pt--open">
+  <header class="bxf-pt__bar" style="--c: {{color}}">
+    <button type="button" class="bxf-pt__back" data-pt="back"><i class="fa-solid fa-arrow-left" inert></i> {{localize "BUXA.PartyTrees.Back"}}</button>
+    <span class="bxf-pt__pic">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-diagram-project" inert></i>{{/if}}</span>
+    <span class="bxf-pt__nm"><b>{{name}}</b><small>{{line}}</small></span>
+    <span class="bxf-pt__pts"><b>{{left}}</b><small>{{localize "BUXA.TreeSheet.ToSpend"}}{{#if next}} · {{next}}{{/if}}</small></span>
+    {{#each currencies}}<span class="bxf-tt__cur" style="--c: {{color}}">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-gem" inert></i>{{/if}}<b>{{left}}</b><small>{{name}}</small></span>{{/each}}
+  </header>
+  {{#if many}}
+  <div class="bxf-pt__as">
+    <span class="bxf-pt__cap">{{localize "BUXA.PartyTrees.As"}}</span>
+    {{#each as}}<button type="button" class="bxf-pt__who{{#if on}} is-on{{/if}}" data-pt="as" data-actor="{{id}}" aria-pressed="{{on}}"><img src="{{img}}" alt=""><span>{{name}}</span></button>{{/each}}
+  </div>
+  {{/if}}
+  {{#if noOne}}
+  <p class="bxf-pt__empty">{{localize "BUXA.PartyTrees.NoLearner"}}</p>
+  {{else}}
+  <div class="bxf-tt bxf-pt__tt">
+    <div class="bxf-tt__stage" data-tt-stage>
+      <div class="bxf-tt__tools">
+        <input type="search" class="bxf-tt__search" data-tt-search placeholder="{{localize "BUXA.TreeSheet.Search"}}" aria-label="{{localize "BUXA.TreeSheet.Search"}}">
+        <button type="button" class="bxf-tt__tool" data-tt="out" aria-label="{{localize "BUXA.TreeSheet.ZoomOut"}}"><i class="fa-solid fa-minus" inert></i></button>
+        <button type="button" class="bxf-tt__tool" data-tt="in" aria-label="{{localize "BUXA.TreeSheet.ZoomIn"}}"><i class="fa-solid fa-plus" inert></i></button>
+        <button type="button" class="bxf-tt__tool" data-tt="fit" aria-label="{{localize "BUXA.TreeSheet.Fit"}}"><i class="fa-solid fa-expand" inert></i></button>
+        <button type="button" class="bxf-tt__tool" data-tt="start" aria-label="{{localize "BUXA.TreeSheet.Start"}}"><i class="fa-solid fa-location-crosshairs" inert></i></button>
+      </div>
+      <canvas class="bxf-tt__mini" data-tt-mini width="180" height="120" hidden></canvas>
+      <div class="bxf-tt__card" data-tt-card hidden role="dialog"></div>
+      <div class="bxf-tt__plan" data-tt-planbar hidden></div>
+    </div>
+  </div>
+  {{/if}}
+</div>
+{{else}}
+<div class="bxf-pt">
+  {{#if off}}
+  <p class="bxf-pt__empty">{{localize "BUXA.PartyTrees.Off"}}</p>
+  {{else}}
+  <header class="bxf-pt__head">
+    <span class="bxf-pt__cap">{{localize "BUXA.PartyTrees.Title"}}</span>
+    {{#if isGM}}<button type="button" class="bxf-pt__add{{#if picking}} is-on{{/if}}" data-pt="pick" aria-expanded="{{#if picking}}true{{else}}false{{/if}}"><i class="fa-solid {{#if picking}}fa-xmark{{else}}fa-plus{{/if}}" inert></i> {{localize (ifThen picking "BUXA.Common.Cancel" "BUXA.PartyTrees.Assign")}}</button>{{/if}}
+  </header>
+  {{#if picking}}
+  <section class="bxf-pt__pick">
+    <span class="bxf-pt__cap">{{localize "BUXA.PartyTrees.PickTitle"}}</span>
+    {{#if choices.length}}
+    <div class="bxf-pt__choices">
+      {{#each choices}}<button type="button" class="bxf-pt__choice" data-pt="assign" data-tree="{{id}}" style="--c: {{color}}"><span class="bxf-pt__pic">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-diagram-project" inert></i>{{/if}}</span><span class="bxf-pt__nm"><b>{{name}}</b><small>{{sub}}</small></span></button>{{/each}}
+    </div>
+    {{else}}
+    <p class="bxf-pt__say">{{localize (ifThen noTrees "BUXA.PartyTrees.NoTrees" "BUXA.PartyTrees.AllAssigned")}}</p>
+    {{/if}}
+  </section>
+  {{/if}}
+  {{#if none}}
+  <p class="bxf-pt__empty">{{localize (ifThen isGM "BUXA.PartyTrees.EmptyGm" "BUXA.PartyTrees.Empty")}}</p>
+  {{else}}
+  <div class="bxf-pt__grid">
+    {{#each cards}}
+    <article class="bxf-pt__card{{#if ready}} is-ready{{/if}}" data-pt-tree="{{id}}" style="--c: {{color}}">
+      <header class="bxf-pt__top">
+        <span class="bxf-pt__pic">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-diagram-project" inert></i>{{/if}}</span>
+        <span class="bxf-pt__nm"><b>{{name}}</b><small>{{sub}}</small></span>
+        <button type="button" class="bxf-pt__open" data-pt="open">{{localize "BUXA.PartyTrees.Open"}}</button>
+      </header>
+      {{#if ../isGM}}
+      <div class="bxf-pt__rules">
+        <div class="bxf-pt__row">
+          <span class="bxf-pt__lbl">{{localize "BUXA.PartyTrees.SpendLabel"}}</span>
+          <div class="bxf-pt__opts">
+            <div class="bxf-pt__seg" role="group">{{#each spend}}<button type="button" class="bxf-pt__o{{#if on}} is-on{{/if}}" data-pt="rule" data-key="spend" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
+            {{#if showSpenders}}<div class="bxf-pt__chips">{{#each spenders}}<button type="button" class="bxf-pt__o is-chip{{#if on}} is-on{{/if}}" data-pt="rule" data-key="spenders" data-value="{{id}}" aria-pressed="{{on}}">{{name}}</button>{{else}}<span class="bxf-pt__say">{{localize "BUXA.PartyTrees.NoMembers"}}</span>{{/each}}</div>{{/if}}
+          </div>
+        </div>
+        <div class="bxf-pt__row">
+          <span class="bxf-pt__lbl">{{localize "BUXA.PartyTrees.RewardsLabel"}}</span>
+          <div class="bxf-pt__opts">
+            <div class="bxf-pt__seg" role="group">{{#each rewards}}<button type="button" class="bxf-pt__o{{#if on}} is-on{{/if}}" data-pt="rule" data-key="rewards" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
+            {{#if showReceivers}}<div class="bxf-pt__chips">{{#each receivers}}<button type="button" class="bxf-pt__o is-chip{{#if on}} is-on{{/if}}" data-pt="rule" data-key="receivers" data-value="{{id}}" aria-pressed="{{on}}">{{name}}</button>{{else}}<span class="bxf-pt__say">{{localize "BUXA.PartyTrees.NoMembers"}}</span>{{/each}}</div>{{/if}}
+          </div>
+        </div>
+        <div class="bxf-pt__row">
+          <span class="bxf-pt__lbl">{{localize "BUXA.PartyTrees.RefundsLabel"}}</span>
+          <div class="bxf-pt__opts"><div class="bxf-pt__seg" role="group">{{#each refunds}}<button type="button" class="bxf-pt__o{{#if on}} is-on{{/if}}" data-pt="rule" data-key="refunds" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div></div>
+        </div>
+      </div>
+      <footer class="bxf-pt__foot"><button type="button" class="bxf-pt__drop" data-pt="unassign"><i class="fa-solid fa-link-slash" inert></i> {{localize "BUXA.PartyTrees.Unassign"}}</button></footer>
+      {{else}}
+      <p class="bxf-pt__line">{{line}}</p>
+      {{/if}}
+    </article>
+    {{/each}}
+  </div>
+  {{#if isGM}}<p class="bxf-pt__say">{{localize "BUXA.PartyTrees.Say"}}</p>{{/if}}
+  {{/if}}
+  {{/if}}
+</div>
+{{/if}}

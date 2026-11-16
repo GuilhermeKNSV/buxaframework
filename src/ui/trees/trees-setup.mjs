@@ -132,7 +132,7 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     return t.tree.resetItems.some((u) => ids.includes(u));
   };
   const ops = {
-    learn: (p) => trees.learn(p.treeId, p.actor, p.nodeId),
+    learn: (p, byGM) => trees.learn(p.treeId, p.actor, p.nodeId, { byGM }),
     refund: (p, byGM) => trees.refund(p.treeId, p.actor, p.nodeId, { byGM }),
     reset: (p, byGM) => trees.reset(p.treeId, p.actor, { byGM, viaItem: resetItemOk(p) }),
     build: (p, byGM) => buildOp(p, byGM),

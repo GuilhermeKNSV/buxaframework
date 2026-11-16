@@ -49,6 +49,9 @@ export function createTreeBuilds({ trees, inCombat = () => false, takeItem = asy
     const t = trees.get(id);
     const v = trees.view(id, actor);
     if (!t || !v) return { ok: false, reason: "missing" };
+    // Party trees (board 64): only those who may spend points swap builds.
+    const block = trees.spendBlockOf?.(id, actor, byGM);
+    if (block) return { ok: false, reason: block };
     const b = t.tree.builds;
     if (!b.on) return { ok: false, reason: "builds-off" };
     const target = v.prog.builds[index];
@@ -68,7 +71,7 @@ export function createTreeBuilds({ trees, inCombat = () => false, takeItem = asy
     if (r?.ok === false) return r;
     let learned = 0;
     for (const node of target.nodes) {
-      const x = await trees.learn(id, actor, node, { quiet: true });
+      const x = await trees.learn(id, actor, node, { quiet: true, byGM: true });
       if (x?.ok === false) return { ok: true, learned, of: target.nodes.length, stopped: x.reason, at: node };
       learned += 1;
     }

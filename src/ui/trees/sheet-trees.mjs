@@ -213,7 +213,7 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
     const box = sheet.element.querySelector("[data-tt-card]");
     if (!node || !box) return;
     const st = v.states[id];
-    const refundOk = (v.prog.ranks[id] ?? 0) > 0 && (v.tree.refunds === "players" || env.game.user.isGM) && canRefund(v.tree, v.prog, id).ok;
+    const refundOk = (v.prog.ranks[id] ?? 0) > 0 && (v.mayRefund ?? (v.tree.refunds === "players" || env.game.user.isGM)) && canRefund(v.tree, v.prog, id).ok;
     const nodeName = (tid, nid) => { const n = (tid ? trees.get(tid)?.tree : v.tree)?.nodes[nid]; return n ? n.label || L("BUXA.TreeNode.Unnamed") : null; };
     const groupName = (gid) => (gid ? v.tree.groups.find((g) => g.id === gid)?.name || L("BUXA.TreeEd.NewGroup") : v.tree.name);
     const attrName = (k) => { const a = env.CONFIG.DND5E?.abilities?.[k]; return a ? L(a.label ?? k) : k; };
@@ -299,7 +299,10 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
     if (s) s.canvas = null;
   }
 
-  return { context, wire, afterRender, close };
+  /** Show this tree (the Party Sheet draws one tree, board 64). */
+  const select = (sheet, treeId) => { const s = stOf(sheet); if (s.treeId !== treeId) { s.treeId = treeId; s.pinned = null; } };
+
+  return { context, wire, afterRender, close, select };
 }
 
 function line(l) {
