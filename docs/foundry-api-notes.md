@@ -435,3 +435,6 @@ Status: VERIFIED (client/common source).
 ## Root template parts drop their outer element (V14 build 369, verified 2026-11-15)
 - `HandlebarsApplicationMixin#_replaceHTML` (client/applications/api/handlebars-application.mjs:213): for a `root: true` part, `element.replaceChildren(...htmlElement.children)`. The template's own outer element is thrown away; only its children land in the application element (a sidebar tab: `section.app.tab.sidebar-tab` with the app's classes). Style a root part through the app's classes (e.g. `.bxf.bxf-trees-tab`), never through a wrapper class, and build previews with the same structure.
 - Sidebar tabs: `body.game .app.tab:not(.active, .sidebar-popout) { display: none }` (foundry2.css); never set `display` on the tab element.
+
+## Party actor (dnd5e 6.0.5, verified 2026-11-16, board 64)
+- dnd5e system.json `documentTypes.Actor`: character, encounter, group, npc, vehicle. The Party Sheet's storage lives on a hidden `group` actor (flag `buxaframework.party`) made by the GM at ready with `ownership: { default: 3 }` (every player owns it), so the inventory, equipment, stacks and "how many?" prompt work unchanged; GM-only settings are enforced by the party service (`edit` refuses non-GMs) and the sheet's UI.

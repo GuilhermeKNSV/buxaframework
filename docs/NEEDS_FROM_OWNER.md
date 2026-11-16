@@ -437,3 +437,9 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Return to Setup and launch the world again (module.json changed: Foundry reads new packs only on launch). Compendium tab → folder "Buxa Framework": Materials (38), Food & Drink (17), Potions & Remedies (12), Bags & Storage (11), Adventuring Gear (28), Weapons (26), Armor & Accessories (28). GM only by default (players: none).
 - Check: the packs open with items listed; dragging a few onto a character works (backpack opens as a bag, food heals on use and leaves the stack one shorter, a sword rolls its dice, a ring adds its bonus when worn); they show in the tree editor's Library.
 - To change the list: edit tools/starter-items.mjs, run `node tools/build-packs.mjs --fresh` with Foundry closed, then relaunch.
+
+## Party Sheet (board 64, picks A and C, 2026-11-16)
+- Log in as GM once: a hidden "The Party" actor (dnd5e group, owned by every player) is made. A **Party** button sits above My settings for everyone.
+- Inventory tab: drag items between your inventory (the gold tab on the left opens it beside the sheet) and the party storage; a stack asks how many. Right-click an item in the party storage → Pick up. Party equipment uses the same slots as a character's Equipment. Party settings (GM): name, colour, crest (click it), storage columns × rows.
+- People tab: Players is automatic; the GM adds groups (✎ colour, size, hidden), opens Actors to drag actors in, adds subtabs (normal / advanced). Advanced: drag an actor in, then drag Buxa skills/items/effects onto its row (copied onto that NPC). A player right-clicks one → Ask; the GM gets a chat card with Allow / Deny.
+- Check in Foundry above all: two players moving items at the same time, a player without a GM connected (asking needs a GM), and that the Party button sits right above My settings.
