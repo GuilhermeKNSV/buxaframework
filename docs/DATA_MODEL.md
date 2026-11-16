@@ -20,3 +20,8 @@ All keys under `flags.buxaframework.*` / settings `buxaframework.*`. Every objec
 UI state (active tab, scroll) is client-side, never stored on documents.
 
 Native dnd5e fields we write (gateway only): `system.uses.spent`, `system.quantity`, `system.equipped`, `system.container`, ActiveEffects. Never `system.uses.value`.
+
+### Party trees (board 64)
+- Rules: party actor flag `party.trees` = `[{ treeId, spend: "all"|"gm"|"chosen", spenders: [actorId], rewards: "party"|"learner"|"chosen", receivers: [actorId], refunds: bool }]` (core/party). The one source of truth; the trees service reads it through `trees.setPartyRules(treeId → rules | null)`, set by ui/party/party-trees.
+- Assigning sets the tree's `progress: "shared"` and `assigned` = the party's player characters (kept in line by the active GM). Unassigning removes the rules only.
+- Shared-progress ledger entries of a party tree carry `to: [actorId]` (who received that rank); each reward record in `did` carries `to: actorId`. Refunds, resets, build swaps and removed-node refunds undo each record on its `to` actor; stat rewards count for the actors in the entry's `to` (entries without `to` count for every member, as before).

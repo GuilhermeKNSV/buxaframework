@@ -438,3 +438,8 @@ Status: VERIFIED (client/common source).
 
 ## Party actor (dnd5e 6.0.5, verified 2026-11-16, board 64)
 - dnd5e system.json `documentTypes.Actor`: character, encounter, group, npc, vehicle. The Party Sheet's storage lives on a hidden `group` actor (flag `buxaframework.party`) made by the GM at ready with `ownership: { default: 3 }` (every player owns it), so the inventory, equipment, stacks and "how many?" prompt work unchanged; GM-only settings are enforced by the party service (`edit` refuses non-GMs) and the sheet's UI.
+
+## ApplicationV2 instance events; Document.hasPlayerOwner (V14 build 369, verified 2026-11-17)
+- `ApplicationV2` extends `EventEmitterMixin`; `static emittedEvents = ["prerender", "render", "close", "position"]` (client/applications/api/application.mjs:140, dispatched in `#dispatchEvent`). So `app.addEventListener("render" | "close", fn)` runs after each render / on close, per instance. The Party Sheet's Skill trees tab uses it to free the tree canvas.
+- `ClientDocument#hasPlayerOwner` (client/documents/abstract/client-document.mjs:163); `game.user.isActiveGM` (client/documents/collections/users.mjs:70 `activeGM`). The party's members = actors of type "character" with `hasPlayerOwner`.
+- `DialogV2.confirm({ window, content, classes })` (client/applications/api/dialog.mjs:346).

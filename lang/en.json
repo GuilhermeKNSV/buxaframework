@@ -3304,7 +3304,9 @@
         "same-build": "That build is already in use.",
         "in-combat": "Builds can only be swapped out of combat.",
         "swap-item": "Swapping builds needs an item you do not have.",
-        "busy": "A swap is already running."
+        "busy": "A swap is already running.",
+        "gm-spends": "Only the GM spends points in this tree.",
+        "not-spender": "You are not one of the characters chosen to spend points in this tree."
       },
       "Unlocks": "Unlocks the {name} tree",
       "CapstoneOf": "Capstone of {name}",
@@ -3680,6 +3682,65 @@
         "ToldYes": "The GM allowed it: {npc} uses {item} for {who}.",
         "ToldNo": "The GM said no: {npc} will not use {item} for {who} now."
       }
+    },
+    "PartyTrees": {
+      "Title": "Party skill trees",
+      "Assign": "Assign a tree",
+      "PickTitle": "Pick a tree for the party",
+      "Nodes": "{nodes} nodes",
+    "OneNode": "1 node",
+      "Sub": "{nodes} nodes · {left} points to spend",
+      "Open": "Open",
+      "Back": "All trees",
+      "As": "Learning as",
+      "Unassign": "Unassign",
+      "SpendLabel": "Who can spend points",
+      "RewardsLabel": "Who gets the rewards",
+      "RefundsLabel": "Players can refund",
+      "Spend": {
+        "all": "Everyone",
+        "gm": "Only the GM",
+        "chosen": "Chosen"
+      },
+      "Rewards": {
+        "party": "The whole party",
+        "learner": "Who learned it",
+        "chosen": "Chosen"
+      },
+      "Refunds": {
+        "yes": "Yes",
+        "no": "No"
+      },
+      "Line": {
+        "spend": {
+          "all": "Everyone can spend points",
+          "gm": "Only the GM spends points",
+          "chosen": "{names} can spend points",
+          "none": "No one is chosen to spend points yet"
+        },
+        "rewards": {
+          "party": "the whole party gets the rewards",
+          "learner": "who learns a node gets its rewards",
+          "chosen": "{names} get the rewards",
+          "none": "no one is chosen to get the rewards yet"
+        },
+        "refunds": {
+          "yes": "players can refund",
+          "no": "only the GM refunds"
+        }
+      },
+      "NoMembers": "The party has no player characters yet.",
+      "NoLearner": "You have no character in the party to learn with.",
+      "NoTrees": "There are no skill trees yet. Make one in the Skill Trees sidebar tab.",
+      "AllAssigned": "Every skill tree is already assigned to the party.",
+      "EmptyGm": "No skill trees for the party yet. Assign one: its progress becomes shared, and every player character can use it here.",
+      "Empty": "The GM has not given the party a skill tree yet.",
+      "Say": "“Open” shows the tree right here, the same canvas as the character sheet. The settings above are yours; players see who can spend and who gets what.",
+      "Off": "Skill trees are not available.",
+      "AskTitle": "Assign {tree} to the party?",
+      "AskOwn": "Some characters already learned nodes in this tree on their own. That progress stays saved on them, but the tree will now show the party's shared progress instead.",
+      "Assigned": "{tree} is now a party tree.",
+      "Unassigned": "{tree} is no longer a party tree. Its progress and what it gave stay."
     }
   }
 }

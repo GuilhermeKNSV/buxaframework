@@ -456,7 +456,7 @@ Hooks.once("init", () => {
   });
   floatingRef = sheets.floating;
   bagWindowsRef = sheets.bagWindows;
-  setupParty({ env: globalThis, gateway: runtime.gateway, authority: runtime.authority, BuxaAppMixin, registry: runtime.registry, inventory, sheets, transfers, askQuantity: (i) => lootCanvas.askQuantity(i), trees: treesSetup.trees, itemUse }); // board 64
+  setupParty({ env: globalThis, gateway: runtime.gateway, authority: runtime.authority, BuxaAppMixin, registry: runtime.registry, inventory, sheets, transfers, askQuantity: (i) => lootCanvas.askQuantity(i), trees: treesSetup.trees, treeSheet: treesSetup.sheetTab, itemUse }); // board 64
   // M10-3: KILL / LOOT over NPC tokens (GM) and double-click a corpse to open it (everyone).
   sheets.corpse?.start();
   createKillCanvas({ env: globalThis, kill: combatSvc.kill, openCorpse: (t, at) => sheets.corpse?.open(t, at), notify: notices, why: (c) => (game.i18n.has(`BUXA.Kill.Why.${c}`) ? game.i18n.localize(`BUXA.Kill.Why.${c}`) : c) }).start();

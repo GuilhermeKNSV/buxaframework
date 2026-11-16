@@ -101,7 +101,7 @@ function fakeFoundry() {
   return {
     hooks, menus, settings, sheets, module,
     globals: {
-      game, foundry, CONFIG: anything(), ui: anything(), canvas: withRest({ ready: false, scene: null }), PIXI: anything(),
+      game, foundry, CONFIG: anything(), ui: anything(), getDocumentClass: () => ({ create: async () => null }), canvas: withRest({ ready: false, scene: null }), PIXI: anything(),
       Hooks: {
         // Several "ready" (or "init") handlers may be registered: keep them all and run them all, in order.
         once: (name, fn) => {

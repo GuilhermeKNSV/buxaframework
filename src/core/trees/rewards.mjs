@@ -16,15 +16,17 @@ export function increaseTarget(t) {
 }
 
 /**
- * The stat increases a tree gives with this progress. → [{ inc, nodeId, label }]
+ * The stat increases a tree gives with this progress. only(nodeId, rank) → bool: count just these ranks (party trees:
+ * the ranks this character received). → [{ inc, nodeId, label }]
  * inc = { target, mode, value, activation: "always", discovery: "revealed" } (the shape item increases have; sums count only known discovery states).
  */
-export function statIncreases(tree, prog) {
+export function statIncreases(tree, prog, only = null) {
   const out = [];
   for (const [id, rank] of Object.entries(prog.ranks)) {
     const node = tree.nodes[id];
     if (!node) continue;
     for (let r = 0; r < Math.min(rank, node.ranks.length); r++) {
+      if (only && !only(id, r + 1)) continue;
       for (const w of node.ranks[r].rewards) {
         if (w.kind !== "stat") continue;
         const target = increaseTarget(w.target);

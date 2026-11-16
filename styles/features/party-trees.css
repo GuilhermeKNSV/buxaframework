@@ -1,0 +1,70 @@
+/* Party Sheet → Skill trees tab (board 64, section 5): one card per party tree, the GM's rules, the tree opened here.
+   Square, in the party colour (--party); each card in its tree's colour (--c). */
+@layer bxf.features {
+  .bxf .bxf-pt { display: flex; flex-direction: column; gap: 12px; min-height: 100%; padding: 14px; }
+  .bxf .bxf-pt__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .bxf .bxf-pt__cap { color: var(--bxf-ink-muted); font: 600 11.5px var(--bxf-font-sans); letter-spacing: .1em; text-transform: uppercase; }
+  .bxf .bxf-pt__say { margin: 0; color: var(--bxf-ink-muted); font-size: 12.5px; line-height: 1.45; }
+  .bxf .bxf-pt__empty { align-self: center; max-width: 420px; margin: 24px auto; padding: 20px; border: 1px dashed var(--bxf-line); color: var(--bxf-ink-muted); text-align: center; line-height: 1.5; }
+
+  /* Buttons of this tab: Foundry's defaults never apply (height, width, radius, transitions). */
+  .bxf .window-content button:is(.bxf-pt__add, .bxf-pt__choice, .bxf-pt__open, .bxf-pt__o, .bxf-pt__drop, .bxf-pt__back, .bxf-pt__who) { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; width: auto; min-width: 0; margin: 0; border-radius: 0; font-family: var(--bxf-font-sans); line-height: 1; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
+  .bxf .window-content button:is(.bxf-pt__add, .bxf-pt__choice, .bxf-pt__open, .bxf-pt__o, .bxf-pt__drop, .bxf-pt__back, .bxf-pt__who):focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: 1px; }
+  .bxf .window-content button.bxf-pt__add { height: 30px; padding: 0 12px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-1); color: var(--bxf-text-strong); font: 600 12px var(--bxf-font-display); letter-spacing: .08em; text-transform: uppercase; }
+  .bxf .window-content button.bxf-pt__add:hover, .bxf .window-content button.bxf-pt__add.is-on { border-color: var(--party); color: var(--party); }
+
+  /* Picking a tree to assign. */
+  .bxf .bxf-pt__pick { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid color-mix(in srgb, var(--party) 45%, var(--bxf-line)); background: var(--bxf-surface-1); }
+  .bxf .bxf-pt__choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+  .bxf .window-content button.bxf-pt__choice { justify-content: flex-start; gap: 10px; height: 48px; padding: 0 10px 0 6px; border: 1px solid var(--bxf-line); border-left: 3px solid var(--c); background: var(--bxf-surface-0); color: var(--bxf-text-body); text-align: left; }
+  .bxf .window-content button.bxf-pt__choice:hover { border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, var(--bxf-surface-0)); }
+
+  /* Picture and name, shared by cards, choices and the open bar. */
+  .bxf .bxf-pt__pic { display: flex; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px; overflow: hidden; border: 2px solid var(--c); background: radial-gradient(circle, color-mix(in srgb, var(--c) 35%, var(--bxf-surface-0)), var(--bxf-surface-0)); color: var(--c); font-size: 16px; }
+  .bxf .bxf-pt__pic img { width: 100%; height: 100%; object-fit: cover; border: 0; }
+  .bxf .bxf-pt__nm { display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px; min-width: 0; }
+  .bxf .bxf-pt__nm b { overflow: hidden; color: var(--bxf-text-strong); font: 700 15px var(--bxf-font-display); letter-spacing: .03em; white-space: nowrap; text-overflow: ellipsis; }
+  .bxf .bxf-pt__nm small { overflow: hidden; color: var(--bxf-ink-muted); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+
+  /* Cards. */
+  .bxf .bxf-pt__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); align-items: start; gap: 12px; }
+  .bxf .bxf-pt__card { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--bxf-line); background: var(--bxf-surface-1); }
+  .bxf .bxf-pt__top { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; border-bottom: 1px solid var(--bxf-line); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 22%, var(--bxf-surface-1)), var(--bxf-surface-1) 75%); }
+  .bxf .bxf-pt__card.is-ready .bxf-pt__nm small { color: var(--bxf-accent); }
+  .bxf .window-content button.bxf-pt__open { height: 30px; padding: 0 16px; border: 1px solid var(--party); background: var(--party); color: var(--bxf-accent-ink); font: 700 12.5px var(--bxf-font-display); letter-spacing: .06em; }
+  .bxf .window-content button.bxf-pt__open:hover { background: color-mix(in srgb, var(--party) 85%, var(--bxf-text-strong)); }
+  .bxf .bxf-pt__rules { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+  .bxf .bxf-pt__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 12px; }
+  .bxf .bxf-pt__lbl { flex: 0 0 150px; min-width: 0; padding-top: 6px; color: var(--bxf-text-body); font-size: 12.5px; }
+  .bxf .bxf-pt__opts { display: flex; flex: 1 1 200px; flex-direction: column; gap: 6px; min-width: 0; }
+  .bxf .bxf-pt__seg, .bxf .bxf-pt__chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+  .bxf .window-content button.bxf-pt__o { height: 26px; padding: 0 10px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-0); color: var(--bxf-text-body); font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .bxf .window-content button.bxf-pt__o:hover { border-color: var(--party); color: var(--bxf-text-strong); }
+  .bxf .window-content button.bxf-pt__o.is-on { border-color: var(--party); background: var(--party); color: var(--bxf-accent-ink); }
+  .bxf .window-content button.bxf-pt__o.is-chip { height: 24px; padding: 0 8px; font-weight: 500; }
+  .bxf .window-content button.bxf-pt__o.is-chip.is-on { background: color-mix(in srgb, var(--party) 24%, var(--bxf-surface-0)); color: var(--bxf-text-strong); }
+  .bxf .bxf-pt__foot { display: flex; justify-content: flex-end; padding: 0 12px 10px; }
+  .bxf .window-content button.bxf-pt__drop { height: 24px; padding: 0 6px; border: 0; background: none; color: var(--bxf-ink-muted); font-size: 12px; }
+  .bxf .window-content button.bxf-pt__drop:hover { color: var(--bxf-invalid); }
+  .bxf .bxf-pt__line { margin: 0; padding: 10px 12px 12px; color: var(--bxf-text-body); font-size: 12.5px; line-height: 1.5; }
+
+  /* A tree opened here: the character sheet's canvas and node card fill the tab. */
+  .bxf .bxf-pt--open { height: 100%; gap: 10px; padding: 10px 12px; }
+  .bxf .bxf-pt__bar { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+  .bxf .window-content button.bxf-pt__back { height: 30px; padding: 0 10px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-1); color: var(--bxf-text-body); font-size: 12.5px; font-weight: 600; }
+  .bxf .window-content button.bxf-pt__back:hover { border-color: var(--party); color: var(--bxf-text-strong); }
+  .bxf .bxf-pt__bar .bxf-pt__nm { flex: 1 1 220px; }
+  .bxf .bxf-pt__bar .bxf-pt__nm small { white-space: normal; }
+  .bxf .bxf-pt__pts { display: flex; flex: none; align-items: baseline; gap: 6px; }
+  .bxf .bxf-pt__pts b { color: var(--bxf-text-strong); font: 700 22px var(--bxf-font-display); }
+  .bxf .bxf-pt__pts small { color: var(--bxf-ink-muted); font-size: 12px; }
+  .bxf .bxf-pt__as { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .bxf .window-content button.bxf-pt__who { height: 30px; padding: 0 10px 0 3px; border: 1px solid var(--bxf-line); background: var(--bxf-surface-1); color: var(--bxf-text-body); font-size: 12.5px; font-weight: 600; }
+  .bxf .window-content button.bxf-pt__who img { width: 24px; height: 24px; object-fit: cover; border: 0; }
+  .bxf .window-content button.bxf-pt__who span { max-width: 140px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .bxf .window-content button.bxf-pt__who:hover { border-color: var(--party); }
+  .bxf .window-content button.bxf-pt__who.is-on { border-color: var(--party); box-shadow: inset 0 -2px 0 var(--party); color: var(--bxf-text-strong); }
+  .bxf .bxf-pt__tt { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+
+  @media (prefers-reduced-motion: reduce) { .bxf .window-content .bxf-pt button[data-pt] { transition: none; } }
+}

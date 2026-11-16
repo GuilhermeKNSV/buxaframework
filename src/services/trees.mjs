@@ -2,6 +2,7 @@ import { MODULE_ID } from "../data/module.mjs";
 import { TREE_VERSION, defaultTree, readTree } from "../core/trees/tree.mjs";
 import { PROGRESS_VERSION, readProgress, pointsOf, currencyPoints, capstonesReady, capstonesLost, nodeState, withRank, canRefund, withoutRank, withLog } from "../core/trees/progress.mjs";
 import { statIncreases } from "../core/trees/rewards.mjs";
+import { maySpend, receiversOf } from "../core/party/party.mjs";
 
 /**
  * Skill trees (board 59, owner 2026-11-14). Trees live on JournalEntry documents (flag `tree`) in a Buxa folder, so
@@ -11,6 +12,14 @@ import { statIncreases } from "../core/trees/rewards.mjs";
  * what it did in the ledger so a refund undoes exactly that.
  *
  * Board 60 B: a character also has the trees it unlocked (actor flag `trees.unlocked`: by a "tree" reward or an item).
+ *
+ * Party trees (board 64): the Party Sheet assigns trees to the party. Their rules (who spends, who gets the rewards,
+ * whether players refund) live in one place, the party flag `trees` (core/party); the Party Sheet hands this service a
+ * reader with setPartyRules(treeId → rules | null), so the service never depends on the party. With rules:
+ *   learning (and builds) only by characters who may spend (the GM always may), refunds only when players may refund;
+ *   shared progress: each rank's items, skills and effects go to every receiver, each record keeps who got it (`to`) and
+ *   the ledger entry keeps the receivers (`to`), so refunds, resets and build swaps undo exactly on that character and
+ *   stat rewards count for exactly those characters. Entries without `to` (before party rules) count for everyone.
  *
  * deps: { gateway, docs: { all() → JournalEntry[], create(data) → doc, remove(doc), actor(id) }, levelOf(actor),
  *         hasItem(actor, uuid), attrOf(actor, key) → score, hasClass(actor, identifier), isGM(),
@@ -31,6 +40,28 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
   };
   // A shared tree has one progress: every character waits in the same line for it.
   const queueKey = (id, actor) => (get(id)?.tree.progress === "shared" ? `${id}:shared` : `${id}:${actor?.uuid}`);
+  // --- party trees (board 64) ----------------------------------------------------------------------------------
+  let partyRules = () => null;
+  const setPartyRules = (fn) => { partyRules = typeof fn === "function" ? fn : () => null; };
+  const rulesOf = (t) => { try { return t ? partyRules(t.id) ?? null : null; } catch (err) { console.error(err); return null; } };
+  /** Why this character may not spend points in this tree, or null. */
+  function spendBlock(t, actor, byGM) {
+    const r = rulesOf(t);
+    if (!r || byGM || maySpend(r, actor?.id)) return null;
+    return r.spend === "gm" ? "gm-spends" : "not-spender";
+  }
+  /** Who gets a rank's rewards: the party's rules (shared progress), else the learner. → actors */
+  function receiversFor(t, actor) {
+    const r = rulesOf(t);
+    if (!r || t.tree.progress !== "shared") return [actor];
+    return receiversOf(r, t.tree.assigned, actor.id).map((id) => (id === actor.id ? actor : docs.actor(id))).filter(Boolean);
+  }
+  /** The character a reward record belongs to: the one it went to (party trees), else the entry's learner. */
+  const ownerOf = (rec, entry, fallback) => (rec?.to ? docs.actor(rec.to) : (entry?.actor && docs.actor(entry.actor)) || fallback);
+  const undoRecords = async (entry, fallback) => {
+    for (const rec of [...(entry?.did ?? [])].reverse()) { const who = ownerOf(rec, entry, fallback); if (who) await undoReward(who, rec); }
+  };
+
   const list = () => docs.all().map((doc) => ({ doc, id: doc.id, tree: treeOf(doc) })).filter((t) => t.tree);
   const get = (id) => list().find((t) => t.id === id) ?? null;
 
@@ -111,8 +142,8 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
   }
 
   /** Everything a character sees about one tree: points and every node's state. tree: draw another version of it
-   * (the editor's draft, board 60 D: preview as a character). */
-  function view(id, actor, tree = null) {
+   * (the editor's draft, board 60 D: preview as a character). asGM: may spend whatever the party rules say (board 64). */
+  function view(id, actor, tree = null, { asGM = isGM() } = {}) {
     const saved = get(id);
     if (!saved) return null;
     const t = tree ? { ...saved, tree } : saved;
@@ -128,7 +159,12 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     };
     const states = {};
     for (const nid of Object.keys(t.tree.nodes)) states[nid] = nodeState(t.tree, prog, nid, ctx);
-    return { id, tree: t.tree, prog, points, currencies, states, level, nextAt: nextLevelPoint(t.tree, level) };
+    // Party trees (board 64): a character who may not spend still sees what could be learned, and why it cannot.
+    const block = spendBlock(t, actor, asGM);
+    if (block) for (const s of Object.values(states)) if (s.canLearn) { s.canLearn = false; s.reason = block; }
+    const rules = rulesOf(t);
+    const mayRefund = asGM || (rules ? rules.refunds && !block : t.tree.refunds === "players");
+    return { id, tree: t.tree, prog, points, currencies, states, level, nextAt: nextLevelPoint(t.tree, level), mayRefund, party: rules };
   }
 
   const nextLevelPoint = (tree, level) => (tree.earn.levels.on ? (Math.floor(level / tree.earn.levels.every) + 1) * tree.earn.levels.every : null);
@@ -204,10 +240,12 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
   const refund = (id, actor, nodeId, o) => queued(queueKey(id, actor), () => refundNow(id, actor, nodeId, o));
   const reset = (id, actor, o) => queued(queueKey(id, actor), () => resetNow(id, actor, o));
 
-  async function learnNow(id, actor, nodeId, { quiet = false } = {}) {
-    const v = view(id, actor);
+  async function learnNow(id, actor, nodeId, { quiet = false, byGM = isGM() } = {}) {
+    const v = view(id, actor, null, { asGM: byGM });
     if (!v) return { ok: false, reason: "missing" };
     if (!isMember(v, actor)) return { ok: false, reason: "not-assigned" };
+    const block = spendBlock(v, actor, byGM);
+    if (block) return { ok: false, reason: block };
     const s = v.states[nodeId];
     if (!s?.canLearn) return { ok: false, reason: s?.reason ?? "missing" };
     const res = await grant(id, actor, nodeId, v.prog.ranks[nodeId] ?? 0, false, quiet ? null : "learn");
@@ -262,18 +300,23 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     const t = get(id);
     const r0 = t.tree.nodes[nodeId].ranks[rank];
     const did = [];
-    const undoAll = async () => { for (const r of [...did].reverse()) { try { await undoReward(actor, r); } catch (err) { console.error(err); } } };
-    for (const reward of r0.rewards) {
-      let rec;
-      try { rec = await applyReward(actor, reward, { treeId: id, nodeId, rank: rank + 1 }); } catch (err) { console.error(err); rec = { ok: false, reason: "reward-failed" }; }
-      if (rec?.ok === false) { await undoAll(); return { ok: false, reason: rec.reason ?? "reward-failed" }; }
-      if (rec) did.push(rec);
+    // Party trees (board 64): every receiver gets the rewards; each record says whom it went to.
+    const party = Boolean(rulesOf(t)) && t.tree.progress === "shared";
+    const to = receiversFor(t, actor);
+    const undoAll = async () => { for (const r of [...did].reverse()) { try { const who = ownerOf(r, null, actor); if (who) await undoReward(who, r); } catch (err) { console.error(err); } } };
+    for (const who of to) {
+      for (const reward of r0.rewards) {
+        let rec;
+        try { rec = await applyReward(who, reward, { treeId: id, nodeId, rank: rank + 1 }); } catch (err) { console.error(err); rec = { ok: false, reason: "reward-failed" }; }
+        if (rec?.ok === false) { await undoAll(); return { ok: false, reason: rec.reason ?? "reward-failed" }; }
+        if (rec) did.push(party && typeof rec === "object" ? { ...rec, to: who.id } : rec);
+      }
     }
     // The entry keeps who learned it (shared trees: rewards went to that character), what it cost and in what.
     let res;
     try {
       res = await writeProgress(get(id), actor, (p) => {
-      const next = withRank(p, nodeId, did, { actor: actor.id, cost: free ? 0 : r0.cost, cur: free ? "" : r0.cur, ...(free ? { free: true } : {}) });
+      const next = withRank(p, nodeId, did, { actor: actor.id, cost: free ? 0 : r0.cost, cur: free ? "" : r0.cur, ...(free ? { free: true } : {}), ...(party ? { to: to.map((a) => a.id) } : {}) });
       // Learned: its suggestions are done (board 60 D).
       const votes = { ...next.votes };
       delete votes[nodeId];
@@ -288,8 +331,11 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
   async function refundNow(id, actor, nodeId, { byGM = isGM() } = {}) {
     const t = get(id);
     if (!t) return { ok: false, reason: "missing" };
-    if (t.tree.refunds === "gm" && !byGM) return { ok: false, reason: "gm-only" };
+    const rules = rulesOf(t);
+    if (!byGM && (rules ? !rules.refunds : t.tree.refunds === "gm")) return { ok: false, reason: "gm-only" };
     if (!byGM && !isMember(t, actor)) return { ok: false, reason: "not-assigned" };
+    const block = spendBlock(t, actor, byGM);
+    if (block) return { ok: false, reason: block };
     const prog = progressOf(t, actor);
     const r = canRefund(t.tree, prog, nodeId);
     if (!r.ok) return r;
@@ -315,8 +361,7 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     const entry = [...prog.ledger].reverse().find((e) => e.node === nodeId && e.rank === rank) ?? null;
     const res = await writeProgress(t, actor, (p) => (kind ? log(withoutRank(p, nodeId), kind, { a: actor.id, node: nodeId, rank }) : withoutRank(p, nodeId)), "tree-refund");
     if (res?.ok === false) return res;
-    const owner = (entry?.actor && docs.actor(entry.actor)) || actor;
-    for (const rec of [...(entry?.did ?? [])].reverse()) await undoReward(owner, rec);
+    await undoRecords(entry, actor);
     return { ok: true };
   }
 
@@ -334,10 +379,7 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     const res = await writeProgress(t, actor, (p) => (build ? log({ ...p, ranks: {}, ledger: [], active: build.index }, "swap", { a: actor?.id, name: build.name })
       : viaBuild ? { ...p, ranks: {}, ledger: [] } : log({ ...p, ranks: {}, ledger: [] }, "reset", { a: actor?.id })), "tree-reset");
     if (res?.ok === false) return res;
-    for (const e of [...prog.ledger].reverse()) {
-      const owner = (e.actor && docs.actor(e.actor)) || actor;
-      for (const rec of [...(e.did ?? [])].reverse()) await undoReward(owner, rec);
-    }
+    for (const e of [...prog.ledger].reverse()) await undoRecords(e, actor);
     return { ok: true, count: prog.ledger.length };
   }
 
@@ -371,7 +413,7 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
         if (!gone.length && Object.keys(prog.ranks).every(has)) return { ok: true };
         const w = await writeProgress(t, target, (p) => ({ ...p, ranks: Object.fromEntries(Object.entries(p.ranks).filter(([n]) => has(n))), ledger: p.ledger.filter((e) => has(e.node)) }), "tree-refund-removed");
         if (w?.ok === false) return w;
-        for (const e of [...gone].reverse()) { const owner = (e.actor && docs.actor(e.actor)) || target; for (const rec of [...(e.did ?? [])].reverse()) await undoReward(owner, rec); }
+        for (const e of [...gone].reverse()) await undoRecords(e, target);
         return { ok: true };
       });
       if (res?.ok === false) return res;
@@ -380,7 +422,13 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
   }
 
   /** Stat rewards of every tree a character has (they count live, like item increases). → [{ inc, treeId, tree, label }] */
-  const increasesOf = (actor) => treesOf(actor).flatMap((t) => statIncreases(t.tree, progressOf(t, actor)).map((x) => ({ ...x, treeId: t.id, tree: t.tree })));
+  const increasesOf = (actor) => treesOf(actor).flatMap((t) => {
+    const prog = progressOf(t, actor);
+    // Shared progress: a rank whose entry lists its receivers (party trees, board 64) counts only for them.
+    const to = new Map(t.tree.progress === "shared" ? prog.ledger.filter((e) => Array.isArray(e.to)).map((e) => [`${e.node} ${e.rank}`, e.to]) : []);
+    const only = to.size ? (nodeId, rank) => to.get(`${nodeId} ${rank}`)?.includes(actor.id) ?? true : null;
+    return statIncreases(t.tree, prog, only).map((x) => ({ ...x, treeId: t.id, tree: t.tree }));
+  });
 
   /** Shared trees (board 60 D): a character suggests a node to the party, or takes the suggestion back. */
   function suggest(id, actor, nodeId) {
@@ -404,5 +452,8 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     return t ? writeProgress(t, actor, produce, action) : Promise.resolve({ ok: false, reason: "missing" });
   }
 
-  return { queueKey, list, get, create, edit, duplicate, remove, treesOf, isMember, view, updateProgress, gmRank, suggest, historyOf, log, progressesOf, givePoints, itemPoint, treesForItem, treesToUnlock, treesToReset, unlock, learn, refund, reset, progressOf, treeOf, increasesOf, orphans, refundRemoved };
+  /** Why this character may not spend points in a tree (party rules, board 64), or null. */
+  const spendBlockOf = (id, actor, byGM = isGM()) => spendBlock(get(id), actor, byGM);
+
+  return { setPartyRules, spendBlockOf, queueKey, list, get, create, edit, duplicate, remove, treesOf, isMember, view, updateProgress, gmRank, suggest, historyOf, log, progressesOf, givePoints, itemPoint, treesForItem, treesToUnlock, treesToReset, unlock, learn, refund, reset, progressOf, treeOf, increasesOf, orphans, refundRemoved };
 }

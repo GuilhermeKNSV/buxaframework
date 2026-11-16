@@ -10,9 +10,9 @@ import { createPartyTrees } from "./party-trees.mjs";
  * The shared Party Sheet (board 64): the party service, the party storage's own size, "Pick up" in the party storage's
  * item menu, the Party button above My settings, and the sheet's tabs.
  * deps: { env, gateway, authority, BuxaAppMixin, registry, inventory, sheets ({ invTab, floating }), transfers,
- *         askQuantity(item), trees (services/trees, optional), itemUse (optional) }
+ *         askQuantity(item), trees (services/trees, optional), treeSheet (ui/trees/sheet-trees, optional), itemUse (optional) }
  */
-export function setupParty({ env, gateway, authority = null, BuxaAppMixin, registry, inventory, sheets, transfers, askQuantity, trees = null, itemUse = null }) {
+export function setupParty({ env, gateway, authority = null, BuxaAppMixin, registry, inventory, sheets, transfers, askQuantity, trees = null, treeSheet = null, itemUse = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const party = createParty({
@@ -46,7 +46,7 @@ export function setupParty({ env, gateway, authority = null, BuxaAppMixin, regis
 
   const built = {
     people: createPartyPeople({ env, party, authority, itemUse }),
-    trees: createPartyTrees({ env, party, trees })
+    trees: createPartyTrees({ env, party, trees, treeSheet })
   };
   const PartySheet = createPartySheetClass(env.foundry.applications, BuxaAppMixin, { env, party, invTab: sheets.invTab, floating: sheets.floating, tabs: built });
   const open = () => PartySheet.open();
