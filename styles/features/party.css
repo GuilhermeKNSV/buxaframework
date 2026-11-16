@@ -20,15 +20,18 @@
   .bxf .bxf-party__inv { position: relative; padding: 14px 14px 14px 40px; }
   .bxf .window-content button.bxf-party__side { position: absolute; top: 14px; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 28px; height: 120px; padding: 0; border: 0; border-radius: 0; background: var(--party); color: var(--bxf-accent-ink); cursor: pointer; }
   .bxf .bxf-party__side span { font: 700 11px var(--bxf-font-sans); letter-spacing: .06em; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); max-height: 80px; overflow: hidden; }
-  .bxf .bxf-party__invpage { align-items: flex-start; }
+  .bxf .bxf-party__invpage { align-items: flex-start; justify-content: flex-start; gap: 16px 24px; }
   .bxf .bxf-party__store, .bxf .bxf-party__eq { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .bxf .bxf-party__eq { flex: 1 1 270px; max-width: 420px; }
+  .bxf .bxf-party__eq .bxf-eq { flex: none; width: 100%; padding-top: 0; }
   .bxf .bxf-party__cap { color: var(--bxf-ink-muted); font: 600 11.5px var(--bxf-font-sans); letter-spacing: .1em; text-transform: uppercase; }
   .bxf .bxf-party__set { display: flex; flex-direction: column; gap: 12px; max-width: 520px; padding: 18px; }
   .bxf .bxf-party__setrow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
   .bxf .bxf-party__setrow .bxf-party__cap { flex: 1 1 100%; }
+  .bxf .window-content .bxf-party__set input[type="text"], .bxf .window-content .bxf-party__set input[type="number"] { height: 32px; padding: 0 10px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-text-strong); }
   .bxf .bxf-party__setrow .bxf-field input { width: 90px; }
   .bxf .bxf-party__x { padding-bottom: 8px; color: var(--bxf-ink-muted); }
-  .bxf .bxf-party__setcolor input { width: 60px; height: 32px; padding: 2px; }
+  .bxf .window-content .bxf-party__setcolor input { width: 60px; height: 32px; padding: 2px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); }
   .bxf .bxf-party__say { margin: 0; color: var(--bxf-ink-muted); font-size: 12.5px; }
   .bxf.bxf-my-btn.bxf-party-btn i { color: var(--bxf-accent); }
   @media (prefers-reduced-motion: reduce) { .bxf .window-content button.bxf-party__tab { transition: none; } }

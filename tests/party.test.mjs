@@ -50,3 +50,31 @@ describe("party (board 64)", () => {
     expect((await svc.edit((p) => p)).reason).toBe("not-allowed");
   });
 });
+
+import { peopleView } from "../src/ui/party/people-context.mjs";
+describe("party People tab view", () => {
+  const L = (k) => k;
+  const p = P.readParty({ ...P.defaultParty(), groups: [{ id: "g1", name: "Bosses", actors: ["Actor.b", "Actor.gone"] }, { id: "g2", name: "Secret", hidden: true, actors: [] }],
+    subtabs: [{ id: "s1", name: "Services", kind: "advanced", rows: [{ actor: "Actor.m", slots: ["Item.h", "Item.gone"] }] }, { id: "s2", name: "Plot", hidden: true }] });
+  const actorOf = (u) => ({ "Actor.b": { uuid: u, name: "Boss" }, "Actor.m": { uuid: u, name: "Mira" } })[u] ?? null;
+  const itemOf = (u) => (u === "Item.h" ? { uuid: u, name: "Heal" } : null);
+  const players = [{ uuid: "Actor.a", name: "Aria" }];
+  it("players see Players and visible groups only; missing actors are skipped", () => {
+    const v = peopleView({ p, isGM: false, players, actorOf, itemOf, picker: { open: true, query: "", actors: [] }, L });
+    expect(v.groups.map((g) => g.id)).toEqual(["players", "g1"]);
+    expect(v.groups[1].faces.map((f) => f.name)).toEqual(["Boss"]);
+    expect(v.subs.map((s) => s.id)).toEqual(["", "s1"]);
+    expect(v.picker).toBeNull();
+    expect(v.canAddGroup).toBe(false);
+  });
+  it("the GM sees hidden groups and subtabs, the picker, and an advanced subtab's rows", () => {
+    const v = peopleView({ p, isGM: true, players, actorOf, itemOf, picker: { open: true, query: "", actors: [{ uuid: "Actor.x" }] }, L });
+    expect(v.groups.map((g) => g.id)).toEqual(["players", "g1", "g2"]);
+    expect(v.subs.map((s) => s.id)).toEqual(["", "s1", "s2"]);
+    expect(v.picker.actors).toHaveLength(1);
+    const adv = peopleView({ p, sub: "s1", isGM: false, players, actorOf, itemOf, L });
+    expect(adv.kind).toBe("advanced");
+    expect(adv.rows).toEqual([{ uuid: "Actor.m", name: "Mira", slots: [{ uuid: "Item.h", name: "Heal" }] }]);
+    expect(peopleView({ p, sub: "s2", isGM: false, players, actorOf, itemOf, L }).sub).toBeNull();
+  });
+});

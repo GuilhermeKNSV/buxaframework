@@ -17,12 +17,10 @@
       {{#if side}}<button type="button" class="bxf-party__side{{#if sideOpen}} is-open{{/if}}" data-action="bxfPartySide" aria-pressed="{{sideOpen}}" aria-label="{{localize (ifThen sideOpen "BUXA.Party.SideClose" "BUXA.Party.SideOpen")}}"><i class="fa-solid {{#if sideOpen}}fa-caret-right{{else}}fa-caret-left{{/if}}" inert></i><span>{{sideName}}</span></button>{{/if}}
       <div class="bxf-invpage bxf-party__invpage">
         <section class="bxf-party__store">
-          <span class="bxf-party__cap">{{localize "BUXA.Party.Storage"}}</span>
           {{> bxf-inv-grid}}
         </section>
         {{#if inv.eq}}
         <section class="bxf-party__eq">
-          <span class="bxf-party__cap">{{localize "BUXA.Party.Equipment"}}</span>
           {{> bxf-inv-eq}}
         </section>
         {{/if}}

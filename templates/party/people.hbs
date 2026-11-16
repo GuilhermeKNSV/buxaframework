@@ -1,2 +1,63 @@
-{{!-- Party Sheet: People tab (board 64). Context: ui/party/party-people. --}}
-<div class="bxf-pp"></div>
+{{!-- Party Sheet: People tab (board 64). Context: ui/party/people-context (peopleView). --}}
+<div class="bxf-pp{{#if picker}} has-picker{{/if}}">
+  {{#if picker}}
+  <aside class="bxf-pp__picker">
+    <span class="bxf-pp__cap">{{localize "BUXA.PartyPeople.Actors"}}</span>
+    <input type="search" class="bxf-pp__find" data-pp-find value="{{picker.query}}" placeholder="{{localize "BUXA.PartyPeople.Find"}}" aria-label="{{localize "BUXA.PartyPeople.Find"}}">
+    <ul class="bxf-pp__pool">
+      {{#each picker.actors}}<li class="bxf-pp__pick" draggable="true" data-pp-pick="{{uuid}}"><img src="{{img}}" alt="" draggable="false"><span><b>{{name}}</b><small>{{sub}}</small></span></li>{{else}}<li class="bxf-pp__say">{{localize "BUXA.PartyPeople.NoActors"}}</li>{{/each}}
+    </ul>
+    <p class="bxf-pp__say">{{localize "BUXA.PartyPeople.PickerSay"}}</p>
+  </aside>
+  {{/if}}
+  <div class="bxf-pp__main">
+    <div class="bxf-pp__bar">
+      <div class="bxf-pp__subs" role="tablist">
+        {{#each subs}}<button type="button" class="bxf-pp__sub{{#if on}} is-on{{/if}}{{#if hidden}} is-hidden{{/if}}" role="tab" aria-selected="{{on}}" data-pp-sub="{{id}}">{{name}}{{#if kindLabel}}<em>{{kindLabel}}</em>{{/if}}</button>{{/each}}
+        {{#if canAddSub}}<button type="button" class="bxf-pp__sub is-add" data-pp="addSub"><i class="fa-solid fa-plus" inert></i> {{localize "BUXA.PartyPeople.Subtab"}}</button>{{/if}}
+      </div>
+      {{#if isGM}}
+      <span class="bxf-pp__gm">
+        {{#if current}}<button type="button" class="bxf-pp__ib" data-pp="editSub" aria-label="{{localize "BUXA.PartyPeople.EditSub"}}"><i class="fa-solid fa-pen" inert></i></button><button type="button" class="bxf-pp__ib" data-pp="delSub" aria-label="{{localize "BUXA.PartyPeople.RemoveSub"}}"><i class="fa-solid fa-trash" inert></i></button>{{/if}}
+        <button type="button" class="bxf-pp__pickbtn{{#if picker}} is-on{{/if}}" data-pp="picker" aria-pressed="{{#if picker}}true{{else}}false{{/if}}"><i class="fa-solid fa-user-plus" inert></i> {{localize "BUXA.PartyPeople.Actors"}}</button>
+      </span>
+      {{/if}}
+    </div>
+    {{#if (eq kind "advanced")}}
+    <div class="bxf-pp__rows" data-pp-rows>
+      {{#each rows}}
+      <div class="bxf-pp__row" data-pp-row="{{uuid}}">
+        <span class="bxf-pp__rpic"><img src="{{img}}" alt="" draggable="false"></span>
+        <span class="bxf-pp__rname"><b>{{name}}</b></span>
+        <span class="bxf-pp__slots">
+          {{#each slots}}<span class="bxf-pp__slot" data-pp-slot="{{uuid}}" style="--c: {{color}}" tabindex="0" aria-label="{{name}}"><img src="{{img}}" alt="" draggable="false"><span>{{name}}</span></span>{{/each}}
+          {{#if ../isGM}}<span class="bxf-pp__slot is-add" aria-hidden="true"><i class="fa-solid fa-plus" inert></i></span>{{/if}}
+        </span>
+      </div>
+      {{else}}<p class="bxf-pp__empty">{{localize (ifThen isGM "BUXA.PartyPeople.NoRowsGm" "BUXA.PartyPeople.NoRows")}}</p>{{/each}}
+      <p class="bxf-pp__say">{{rowsSay}}</p>
+    </div>
+    {{else}}
+    <div class="bxf-pp__groups">
+      {{#each groups}}
+      <section class="bxf-pp__group size-{{size}}{{#if hidden}} is-hidden{{/if}}" data-pp-group="{{id}}" style="--c: {{color}}">
+        <header class="bxf-pp__gh">
+          <b>{{name}}</b><small>{{count}}</small>{{#if hidden}}<em>{{localize "BUXA.PartyPeople.Hidden"}}</em>{{/if}}
+          {{#if ../isGM}}{{#unless fixed}}<span class="bxf-pp__ged">
+            <button type="button" class="bxf-pp__ib" data-pp="upGroup" data-group="{{id}}" aria-label="{{localize "BUXA.PartyPeople.Up"}}"><i class="fa-solid fa-arrow-up" inert></i></button>
+            <button type="button" class="bxf-pp__ib" data-pp="downGroup" data-group="{{id}}" aria-label="{{localize "BUXA.PartyPeople.Down"}}"><i class="fa-solid fa-arrow-down" inert></i></button>
+            <button type="button" class="bxf-pp__ib" data-pp="editGroup" data-group="{{id}}" aria-label="{{localize "BUXA.PartyPeople.EditGroup"}}"><i class="fa-solid fa-pen" inert></i></button>
+            <button type="button" class="bxf-pp__ib" data-pp="delGroup" data-group="{{id}}" aria-label="{{localize "BUXA.PartyPeople.RemoveGroup"}}"><i class="fa-solid fa-trash" inert></i></button>
+          </span>{{/unless}}{{/if}}
+        </header>
+        <div class="bxf-pp__faces">
+          {{#each faces}}<button type="button" class="bxf-pp__face{{#unless canOpen}} is-locked{{/unless}}" data-pp-face="{{uuid}}"><span class="bxf-pp__pic"><img src="{{img}}" alt="" draggable="false"></span><span class="bxf-pp__fn">{{name}}</span></button>{{/each}}
+          {{#if ../isGM}}{{#unless fixed}}<span class="bxf-pp__face is-drop"><span class="bxf-pp__pic"><i class="fa-solid fa-plus" inert></i></span><span class="bxf-pp__fn">{{localize "BUXA.PartyPeople.DropHere"}}</span></span>{{/unless}}{{/if}}
+        </div>
+      </section>
+      {{/each}}
+      {{#if canAddGroup}}<button type="button" class="bxf-pp__addg" data-pp="addGroup"><i class="fa-solid fa-plus" inert></i> {{localize "BUXA.PartyPeople.Group"}}</button>{{/if}}
+    </div>
+    {{/if}}
+  </div>
+</div>

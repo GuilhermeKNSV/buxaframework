@@ -27,7 +27,7 @@ export function createPartySheetClass({ api }, BuxaAppMixin, { env, party, invTa
       id: "bxf-party-sheet",
       classes: ["bxf", "bxf-player-sheet", "bxf-party"],
       window: { title: "BUXA.Party.Title", icon: "fa-solid fa-flag", resizable: true },
-      position: { width: 940, height: 720 },
+      position: { width: 980, height: 740 },
       actions: {
         bxfPartyTab: function (_e, el) { this.tab = el.dataset.tab; return this.render(); },
         bxfPartySide: function () { return this.toggleSide(); },
@@ -70,12 +70,18 @@ export function createPartySheetClass({ api }, BuxaAppMixin, { env, party, invTa
         gold: gp ? gp.toLocaleString() : "",
         tabs: list.map((t) => ({ ...t, label: L(`BUXA.Party.Tab.${t.id}`), on: t.id === this.tab })),
         tab: Object.fromEntries(list.map((t) => [t.id, t.id === this.tab])),
-        inv: this.tab === "inventory" ? { ...invTab.context(actor, this), floating: false, canFloat: false } : null,
+        inv: this.tab === "inventory" ? this.#inv(actor) : null,
         side: this.tab === "inventory" && Boolean(mine()), sideOpen: this.sideOpen, sideName: mine()?.name ?? "",
         people: this.tab === "people" ? tabs.people?.context(this) ?? null : null,
         trees: this.tab === "trees" ? tabs.trees?.context(this) ?? null : null,
         settings: this.tab === "settings" ? { name: p.name, columns: p.storage.columns, rows: p.storage.rows, color: p.color, img: p.img, limits: PARTY_LIMITS } : null
       };
+    }
+
+    /** The party storage and equipment, titled as the party's (the same grid and slots as a character's). */
+    #inv(actor) {
+      const inv = invTab.context(actor, this);
+      return { ...inv, title: L("BUXA.Party.Storage"), floating: false, canFloat: false, eq: inv.eq ? { ...inv.eq, title: L("BUXA.Party.Equipment") } : null };
     }
 
     async _onFirstRender(context, options) {

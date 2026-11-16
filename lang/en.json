@@ -3610,6 +3610,76 @@
         "SizeSay": "Columns × rows of the party storage. Items that no longer fit wait in the overflow tray.",
         "CrestSay": "Click the crest in the banner to pick its picture."
       }
+    },
+    "PartyPeople": {
+      "Players": "Players",
+      "All": "All",
+      "Kind": {
+        "normal": "normal",
+        "advanced": "advanced"
+      },
+      "KindSay": {
+        "normal": "portraits in groups",
+        "advanced": "one actor per row, with what it offers"
+      },
+      "Subtab": "Subtab",
+      "Group": "Group",
+      "Actors": "Actors",
+      "Find": "Find an actor…",
+      "NoActors": "No actor matches.",
+      "PickerSay": "Drag an actor onto a group (or onto an advanced subtab).",
+      "Character": "Character",
+      "Npc": "NPC",
+      "DropHere": "Drop here",
+      "Hidden": "hidden",
+      "Up": "Move up",
+      "Down": "Move down",
+      "NewGroup": "New group",
+      "EditGroup": "Edit the group",
+      "RemoveGroup": "Remove the group",
+      "NewSub": "New subtab",
+      "EditSub": "Edit the subtab",
+      "RemoveSub": "Remove the subtab",
+      "Name": "Name",
+      "Color": "Colour",
+      "Size": "Portrait size",
+      "Sizes": {
+        "sm": "Small",
+        "md": "Medium",
+        "lg": "Large"
+      },
+      "HideGroup": "Hide this group from players",
+      "HideSub": "Hide this subtab from players",
+      "SubKind": "Kind",
+      "Save": "Save",
+      "Remove": "Remove",
+      "RemoveGroupAsk": "Remove the group {name}? The actors stay in the world.",
+      "RemoveSubAsk": "Remove the subtab {name} and everything placed in it? The actors and their items stay.",
+      "Open": "Open",
+      "RemoveFromGroup": "Remove from this group",
+      "RemoveRow": "Remove this row",
+      "RemoveSlot": "Remove from what it offers",
+      "Details": "Details",
+      "AskUse": "Ask {npc} to use it",
+      "NoRows": "Nothing offered here yet.",
+      "NoRowsGm": "Drag an actor here, then drag skills, items or effects onto its row.",
+      "RowsSay": "Right-click something an NPC offers to ask the GM to use it.",
+      "RowsSayGm": "Drag Buxa skills, items or effects onto a row: they are copied onto that NPC. Players ask; you allow or deny.",
+      "CopyFailed": "That could not be copied onto the NPC; nothing changed.",
+      "Ask": {
+        "Card": "<b>{who}</b> asks <b>{npc}</b> to use <b>{item}</b>.",
+        "Allow": "Allow",
+        "Deny": "Deny",
+        "Allowed": "Allowed",
+        "Denied": "Denied",
+        "Sent": "Asked the GM.",
+        "NoGm": "No GM is connected to answer.",
+        "Failed": "That request could not be sent.",
+        "NoCharacter": "You need a character to ask.",
+        "CannotUse": "It cannot be used right now (uses, cost or a missing item).",
+        "ToldYes": "The GM allowed it: {npc} uses {item} for {who}.",
+        "ToldNo": "The GM said no: {npc} will not use {item} for {who} now."
+      }
     }
   }
 }

@@ -1,7 +1,7 @@
 <div class="bxf-inv__body">
   <!-- Framed like the equipment panel above it (owner 2026-11-09): title plate on the frame, Sort on its corner. -->
   <div class="bxf-inv__frame{{#unless inv.complex}} is-simple{{/unless}}" style="width: {{inv.gridWidth}}px">
-  <span class="bxf-eq__title{{#if inv.canFloat}} is-grab{{/if}}"{{#if inv.canFloat}} data-inv-popout{{/if}}>{{localize "BUXA.Sheet.Inventory"}}</span>
+  <span class="bxf-eq__title{{#if inv.canFloat}} is-grab{{/if}}"{{#if inv.canFloat}} data-inv-popout{{/if}}>{{#if inv.title}}{{inv.title}}{{else}}{{localize "BUXA.Sheet.Inventory"}}{{/if}}</span>
   {{#if inv.weight}}<span class="bxf-inv__weight{{#if inv.weight.over}} is-over{{/if}}">{{localize "BUXA.Inv.Weight"}} <b>{{inv.weight.text}}</b></span>{{/if}}
   {{#if inv.editable}}<button type="button" class="bxf-inv__sort" data-action="bxfInvSort">{{localize "BUXA.Inv.Sort"}} ▾</button>{{/if}}
   <div class="bxf-inv__grid{{#unless inv.complex}} is-simple{{/unless}}" data-bxf-grid data-mode="{{#if inv.complex}}complex{{else}}simple{{/if}}" data-cell="{{inv.cell}}"
