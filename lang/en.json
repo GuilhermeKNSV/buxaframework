@@ -3618,6 +3618,7 @@
       "Assign": "Assign a tree",
       "PickTitle": "Pick a tree for the party",
       "Nodes": "{nodes} nodes",
+    "OneNode": "1 node",
       "Sub": "{nodes} nodes · {left} points to spend",
       "Open": "Open",
       "Back": "All trees",

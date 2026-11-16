@@ -435,3 +435,8 @@ Status: VERIFIED (client/common source).
 ## Root template parts drop their outer element (V14 build 369, verified 2026-11-15)
 - `HandlebarsApplicationMixin#_replaceHTML` (client/applications/api/handlebars-application.mjs:213): for a `root: true` part, `element.replaceChildren(...htmlElement.children)`. The template's own outer element is thrown away; only its children land in the application element (a sidebar tab: `section.app.tab.sidebar-tab` with the app's classes). Style a root part through the app's classes (e.g. `.bxf.bxf-trees-tab`), never through a wrapper class, and build previews with the same structure.
 - Sidebar tabs: `body.game .app.tab:not(.active, .sidebar-popout) { display: none }` (foundry2.css); never set `display` on the tab element.
+
+## ApplicationV2 instance events; Document.hasPlayerOwner (V14 build 369, verified 2026-11-17)
+- `ApplicationV2` extends `EventEmitterMixin`; `static emittedEvents = ["prerender", "render", "close", "position"]` (client/applications/api/application.mjs:140, dispatched in `#dispatchEvent`). So `app.addEventListener("render" | "close", fn)` runs after each render / on close, per instance. The Party Sheet's Skill trees tab uses it to free the tree canvas.
+- `ClientDocument#hasPlayerOwner` (client/documents/abstract/client-document.mjs:163); `game.user.isActiveGM` (client/documents/collections/users.mjs:70 `activeGM`). The party's members = actors of type "character" with `hasPlayerOwner`.
+- `DialogV2.confirm({ window, content, classes })` (client/applications/api/dialog.mjs:346).

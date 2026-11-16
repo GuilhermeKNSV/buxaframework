@@ -68,7 +68,7 @@ export function createPartyTrees({ env, party, trees = null, treeSheet = null })
       isGM: gm, open: false, picking: gm && s.picking,
       cards: rules.map((r) => partyTreeCard(trees.get(r.treeId), r, { members: people, left: leftIn(r.treeId, as), L, F })),
       none: !rules.length, noMembers: !people.length,
-      choices: gm && s.picking ? trees.list().filter((t) => !assigned.has(t.id)).map((t) => ({ id: t.id, name: t.tree.name, color: t.tree.color, img: t.tree.img, sub: F("BUXA.PartyTrees.Nodes", { nodes: Object.keys(t.tree.nodes).length }) })) : [],
+      choices: gm && s.picking ? trees.list().filter((t) => !assigned.has(t.id)).map((t) => ({ id: t.id, name: t.tree.name, color: t.tree.color, img: t.tree.img, sub: Object.keys(t.tree.nodes).length === 1 ? L("BUXA.PartyTrees.OneNode") : F("BUXA.PartyTrees.Nodes", { nodes: Object.keys(t.tree.nodes).length }) })) : [],
       noTrees: !trees.list().length
     };
   }
