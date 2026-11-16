@@ -294,6 +294,9 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     return res.ok;
   }
 
+  // Board 64: other modules add item menu entries here (the party storage's Pick up). { entries(sheet, doc, model), run(sheet, key, doc, model) }
+  let extraMenu = null;
+
   async function menu(sheet, id, el) {
     const actor = sheet.actor;
     const doc = actor.items.get(id);
@@ -316,11 +319,12 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
       outside.quickDrop && actor.isOwner ? { key: "drop", label: L("BUXA.Inv.Menu.Drop"), detail: hasScene ? L("BUXA.Inv.Menu.DropDetail") : L("BUXA.Inv.Menu.NoScene"), disabled: !hasScene } : null,
       model.broken && env.game.user.isGM ? { key: "repair", label: L("BUXA.Open.Repair"), detail: L("BUXA.Open.RepairDetail") } : null,
       outside.hotbar && actor.isOwner ? outside.hotbar.menuEntry(actor, id) : null,
+      ...(extraMenu?.entries(sheet, doc, model) ?? []),
       { key: "open", label: L("BUXA.Inv.Menu.Open"), detail: L("BUXA.Inv.Menu.OpenDetail") },
       actor.isOwner && (env.game.user.isGM || !doc._source?.flags?.[MODULE_ID]?.granted) ? { key: "delete", label: L("BUXA.Inv.Menu.Delete"), detail: F("BUXA.Inv.Menu.DeleteFrom", { actor: actor.name }), danger: true } : null
     ].filter(Boolean);
     // The one right-click menu (board 34 B): the item's name and rarity over its actions, dangerous last.
-    const ICON = { equip: "equip", unequip: "unequip", use: "use", recharge: "recharge", split: "split", drop: "drop", repair: "repair", open: "open", delete: "delete", "hotbar-add": "hotbar", "hotbar-remove": "unhotbar", "bag-open": "bag", "bag-close": "bag" };
+    const ICON = { pickup: "unequip", "pickup-some": "split", equip: "equip", unequip: "unequip", use: "use", recharge: "recharge", split: "split", drop: "drop", repair: "repair", open: "open", delete: "delete", "hotbar-add": "hotbar", "hotbar-remove": "unhotbar", "bag-open": "bag", "bag-close": "bag" };
     const danger = entries.filter((e) => e.danger);
     const items = [...entries.filter((e) => !e.danger), ...(danger.length ? ["-", ...danger] : [])]
       .map((e) => (e === "-" ? e : { ...e, icon: ICON[e.key] ?? (e.key.startsWith("equip") ? "equip" : null), kbd: e.key === "open" ? L("BUXA.Menu.DoubleClick") : "" }));
@@ -353,6 +357,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
         if (key.startsWith("hotbar-")) await outside.hotbar?.onMenu(key, actor, id);
         if (key === "repair" && gateway) await gateway.update(doc, { flags: { [MODULE_ID]: { broken: false } } }, { context: { action: "item-repair" } });
         bagsUi.onMenu(sheet, key, id);
+        await extraMenu?.run(sheet, key, doc, model);
       }
     }
   }
@@ -507,5 +512,5 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     }
   }
 
-  return { context, wire, sort, check, canStack, dropNative, afterRender, setFloating: (f) => { floating = f; }, setBagWindows: (w) => { bagWindows = w; bagsUi.setWindows(w); }, wireNativeDrop };
+  return { setExtraMenu: (m) => { extraMenu = m; }, menu, context, wire, sort, check, canStack, dropNative, afterRender, setFloating: (f) => { floating = f; }, setBagWindows: (w) => { bagWindows = w; bagsUi.setWindows(w); }, wireNativeDrop };
 }

@@ -221,7 +221,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   class NpcSheet extends ActorSheet {}
   // Corpse windows (M10-3, board 37): what is left on a dead NPC, taken through the GM.
   const corpse = kill ? createCorpseWindows(applications, BuxaAppMixin, { env, kill, myActor }) : null;
-  return { ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows, corpse };
+  return { ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows, corpse, invTab };
 }
 
 function targetLabel(target, CONFIG, game) {

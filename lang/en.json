@@ -3580,6 +3580,36 @@
       "NoOne": "not assigned yet",
       "WithPoints": "{n} with points",
       "NoPoints": "nobody has points"
+    },
+    "Party": {
+      "Button": "Party",
+      "Title": "Party",
+      "Crest": "Party crest",
+      "Missing": "The party is not set up yet: the GM has to log in once.",
+      "MissingGm": "Setting the party up… reopen this window in a moment.",
+      "OneMember": "1 adventurer",
+      "Members": "{n} adventurers",
+      "Tab": {
+        "inventory": "Inventory",
+        "people": "People",
+        "trees": "Skill trees",
+        "settings": "Party settings"
+      },
+      "Storage": "Party storage",
+      "Equipment": "Party equipment",
+      "SideOpen": "Show my inventory beside it",
+      "SideClose": "Hide my inventory",
+      "PickUp": "Pick up",
+      "PickUpDetail": "Move it to {name}'s inventory (a stack asks how many)",
+      "Set": {
+        "Name": "Party name",
+        "Color": "Party colour",
+        "Size": "Party storage size",
+        "Columns": "Columns",
+        "Rows": "Rows",
+        "SizeSay": "Columns × rows of the party storage. Items that no longer fit wait in the overflow tray.",
+        "CrestSay": "Click the crest in the banner to pick its picture."
+      }
     }
   }
 }

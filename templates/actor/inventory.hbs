@@ -2,33 +2,7 @@
 <section class="bxf-tab-panel bxf-ps__panel{{#if npcSheet}} is-npc-inv{{/if}}" data-bxf-tab-group="sheet" data-bxf-tab="{{#if npcSheet}}basic{{else}}inventory{{/if}}">
   <!-- Equipment and inventory side by side (owner 2026-11-09: Foundry windows are not made for long sheets); they wrap on a narrow window. -->
   <div class="bxf-invpage">
-  {{#if inv.eq}}
-  <div class="bxf-eq" data-bxf-eq style="max-width: {{inv.eq.width}}px">
-    {{#if inv.eq.tabs}}<div class="bxf-eq__tabs" role="tablist">{{#each inv.eq.tabs}}<button type="button" class="bxf-eq__tab{{#if on}} is-on{{/if}}" data-eq-action="tab" data-tab="{{id}}" role="tab" aria-selected="{{on}}">{{label}}</button>{{/each}}</div>{{/if}}
-    <div class="bxf-eq__panel{{#if inv.eq.fade}} is-fade{{/if}}" style="width: 100%; aspect-ratio: {{inv.eq.ratio}}{{#if inv.eq.bg}}; --eq-bg: url('{{inv.eq.bg}}'){{/if}}; --eq-dim: {{inv.eq.dim}}">
-      <span class="bxf-eq__title">{{inv.eq.title}}</span>
-      {{#each inv.eq.slots}}
-      <div class="bxf-eq__slot{{#if item}} has-item{{/if}}" data-eq-slot="{{id}}" data-eq-pos="{{pos}}" data-eq-type="{{type}}" role="group"
-        style="left: {{left}}; top: {{top}}; width: {{width}}; height: {{height}}; --s: {{color}}{{#if item}}; --c: {{item.color}}{{/if}}{{#if bg}}; --slot-bg: url('{{bg}}'){{/if}}" aria-label="{{label}}">
-        {{{icon}}}
-        {{#if item}}
-        <div class="bxf-inv__item is-worn" data-item-id="{{item.id}}" data-shape="{{item.shape}}" data-rot="0" data-stack="{{item.stackKey}}" style="--c: {{item.color}}" aria-label="{{item.name}}" role="button" tabindex="0">
-          <img src="{{item.img}}" alt="" draggable="false" class="{{#if item.plain}}bxf-plain-icon{{/if}}" style="{{item.artStyle}}">
-          {{#if item.qty}}<span class="bxf-eq__qty">{{item.qty}}</span>{{/if}}
-        </div>
-        {{/if}}
-      </div>
-      {{#if loadouts}}<div class="bxf-eq__lo" style="left: {{left}}; top: {{top}}; width: {{width}}; height: {{height}}">{{#each loadouts}}<button type="button" class="bxf-eq__lopos{{#if on}} is-on{{/if}}{{#if full}} is-full{{/if}}" data-eq-action="pos" data-slot="{{../id}}" data-pos="{{i}}" aria-pressed="{{on}}" aria-label="{{aria}}" {{#if disabled}}disabled{{/if}}>{{label}}</button>{{/each}}</div>{{/if}}
-      {{/each}}
-    </div>
-    {{#if inv.eq.recovery.length}}
-    <aside class="bxf-eq__recovery">
-      <span class="bxf-cap">{{inv.eq.recoveryHint}}</span>
-      {{#each inv.eq.recovery}}<div class="bxf-eq__rec"><div class="bxf-inv__item is-tray" data-item-id="{{id}}" data-shape="[[0,0]]" data-rot="0" style="--c: {{color}}" aria-label="{{name}}" role="button" tabindex="0"><img src="{{img}}" alt="" draggable="false"></div><span><b>{{name}}</b>{{why}}</span></div>{{/each}}
-    </aside>
-    {{/if}}
-  </div>
-  {{/if}}
+  {{> bxf-inv-eq}}
   {{!-- While the inventory floats in its own window the sheet shows equipment only (owner 2026-11-09). --}}
   {{#unless inv.floating}}{{> bxf-inv-grid}}{{/unless}}
   {{#if sk}}{{> bxf-skills-panel}}{{/if}}

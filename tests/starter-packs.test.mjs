@@ -26,7 +26,9 @@ describe("starter compendiums", () => {
       expect(entry, pack.name).toMatchObject({ type: "Item", system: "dnd5e", path: `packs/${pack.name}` });
       expect(manifest.packFolders[0].packs).toContain(pack.name);
       expect(existsSync(`packs/${pack.name}.db`), `${pack.name}.db (run node tools/build-packs.mjs)`).toBe(true);
-      expect(readFileSync(`packs/${pack.name}.db`, "utf8")).toBe(built.map(({ doc }) => JSON.stringify(doc)).join("\n") + "\n");
+      // Foundry rewrites the file in its own order when it first imports it: compare the items, not the order.
+      const lines = (t) => t.split(/\r?\n/).filter(Boolean).sort();
+      expect(lines(readFileSync(`packs/${pack.name}.db`, "utf8"))).toEqual(lines(built.map(({ doc }) => JSON.stringify(doc)).join("\n")));
     }
   });
 });

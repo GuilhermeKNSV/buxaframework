@@ -65,7 +65,12 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
    * The inventory settings for this actor. NPCs (NPC, Boss, Mob) always use the simple grid, one item per square
    * (owner 2026-11-14: only the GM manages them, several at a time; no shapes to fit).
    */
-  const cfgFor = (actor) => (actor?.type === "npc" ? { ...getConfig(), mode: "simple", autoFill: true } : getConfig());
+  // Board 64: one actor may use its own settings (the party storage's columns × rows), set by the party service.
+  let actorConfig = null;
+  const cfgFor = (actor) => {
+    const base = actor?.type === "npc" ? { ...getConfig(), mode: "simple", autoFill: true } : getConfig();
+    return actorConfig?.(actor, base) ?? base;
+  };
 
   /** Everything the equipment plans need for this actor (spec equipment; core/equipment/plans). */
   function context(actor, placements = readPlacements(flagOf(actor))) {
@@ -373,5 +378,5 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   const previewSpot = (actor, model, prefer) => findSpot(board(actor), model, { prefer, rot: 0 });
 
   if (!logger) throw new Error("inventory service needs a logger");
-  return { board, equipment, context, flagOf, revOf, itemsOf, modelOf, move, merge, split, receive, takeOut, autoPack, previewSpot, bagBoards, bagsOf, moveToBag, packedView };
+  return { setActorConfig: (fn) => { actorConfig = fn; }, board, equipment, context, flagOf, revOf, itemsOf, modelOf, move, merge, split, receive, takeOut, autoPack, previewSpot, bagBoards, bagsOf, moveToBag, packedView };
 }

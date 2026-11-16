@@ -1,0 +1,35 @@
+/* The shared Party Sheet (board 64, owner picks A and C): square, in the party colour (--party). */
+@layer bxf.features {
+  .bxf.bxf-party .window-content { padding: 0; }
+  .bxf .bxf-party__wrap { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .bxf .bxf-party__missing { margin: 24px; color: var(--bxf-ink-muted); text-align: center; }
+  .bxf .bxf-party__ban { display: flex; flex: none; align-items: center; gap: 14px; height: 74px; padding: 0 16px; border-bottom: 1px solid var(--bxf-line); background: linear-gradient(90deg, color-mix(in srgb, var(--party) 30%, var(--bxf-surface-0)), var(--bxf-surface-0) 70%); }
+  .bxf .window-content button.bxf-party__crest { display: flex; flex: none; align-items: center; justify-content: center; width: 50px; height: 50px; padding: 0; overflow: hidden; border: 2px solid var(--party); border-radius: 0; background: var(--bxf-surface-0); color: var(--party); font-size: 22px; cursor: pointer; }
+  .bxf .window-content button.bxf-party__crest:disabled { cursor: default; opacity: 1; }
+  .bxf .bxf-party__crest img { width: 100%; height: 100%; object-fit: cover; border: 0; }
+  .bxf .bxf-party__nm { display: flex; flex-direction: column; min-width: 0; }
+  .bxf .bxf-party__nm b { overflow: hidden; color: var(--bxf-text-strong); font: 700 22px var(--bxf-font-display); letter-spacing: .05em; white-space: nowrap; text-overflow: ellipsis; }
+  .bxf .bxf-party__nm small { color: var(--bxf-text-body); font-size: 12.5px; }
+  .bxf .bxf-party__gold { flex: none; margin-left: auto; color: var(--bxf-accent); font: 700 18px var(--bxf-font-display); }
+  .bxf .bxf-party__tabs { display: flex; flex: none; gap: 2px; padding: 0 14px; border-bottom: 1px solid var(--bxf-line); }
+  .bxf .window-content button.bxf-party__tab { display: inline-flex; align-items: center; gap: 8px; width: auto; height: 40px; padding: 0 16px; border: 0; border-radius: 0; background: none; color: var(--bxf-ink-muted); font: 600 13.5px var(--bxf-font-display); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; transition: color 120ms ease, box-shadow 120ms ease; }
+  .bxf .window-content button.bxf-party__tab:hover { color: var(--bxf-text-strong); }
+  .bxf .window-content button.bxf-party__tab.is-on { color: var(--bxf-text-strong); box-shadow: inset 0 -2px 0 var(--party); }
+  .bxf .window-content button.bxf-party__tab.is-gm { margin-left: auto; }
+  .bxf .bxf-party__body { flex: 1; min-height: 0; overflow: auto; }
+  .bxf .bxf-party__inv { position: relative; padding: 14px 14px 14px 40px; }
+  .bxf .window-content button.bxf-party__side { position: absolute; top: 14px; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 28px; height: 120px; padding: 0; border: 0; border-radius: 0; background: var(--party); color: var(--bxf-accent-ink); cursor: pointer; }
+  .bxf .bxf-party__side span { font: 700 11px var(--bxf-font-sans); letter-spacing: .06em; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); max-height: 80px; overflow: hidden; }
+  .bxf .bxf-party__invpage { align-items: flex-start; }
+  .bxf .bxf-party__store, .bxf .bxf-party__eq { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .bxf .bxf-party__cap { color: var(--bxf-ink-muted); font: 600 11.5px var(--bxf-font-sans); letter-spacing: .1em; text-transform: uppercase; }
+  .bxf .bxf-party__set { display: flex; flex-direction: column; gap: 12px; max-width: 520px; padding: 18px; }
+  .bxf .bxf-party__setrow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+  .bxf .bxf-party__setrow .bxf-party__cap { flex: 1 1 100%; }
+  .bxf .bxf-party__setrow .bxf-field input { width: 90px; }
+  .bxf .bxf-party__x { padding-bottom: 8px; color: var(--bxf-ink-muted); }
+  .bxf .bxf-party__setcolor input { width: 60px; height: 32px; padding: 2px; }
+  .bxf .bxf-party__say { margin: 0; color: var(--bxf-ink-muted); font-size: 12.5px; }
+  .bxf.bxf-my-btn.bxf-party-btn i { color: var(--bxf-accent); }
+  @media (prefers-reduced-motion: reduce) { .bxf .window-content button.bxf-party__tab { transition: none; } }
+}

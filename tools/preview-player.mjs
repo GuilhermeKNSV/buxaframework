@@ -149,6 +149,7 @@ const npcCtx = { ...buildActorSheetContext({ state: svc.state(npcActor), actor: 
   npcCtx.drops = createDropTable({ env: dropEnv, kill: { drops: () => ({ entries, problems: [] }) } }).context({ type: "npc", name: "Bandit Captain" });
   Handlebars.registerPartial("bxf-drop-table", readFileSync(`${root}templates/actor/drop-table.hbs`, "utf8"));
   Handlebars.registerPartial("bxf-inv-grid", readFileSync(`${root}templates/actor/inventory-grid.hbs`, "utf8"));
+  Handlebars.registerPartial("bxf-inv-eq", readFileSync(`${root}templates/actor/inventory-eq.hbs`, "utf8"));
   Handlebars.registerPartial("bxf-inv-bags", readFileSync(`${root}templates/actor/inventory-bags.hbs`, "utf8"));
 }
 const npcTpl = (n) => Handlebars.compile(readFileSync(`${root}templates/actor/${n}.hbs`, "utf8"))(npcCtx);

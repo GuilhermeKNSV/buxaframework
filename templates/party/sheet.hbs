@@ -1,0 +1,50 @@
+{{!-- The shared Party Sheet (board 64, owner picks A and C). Context: ui/party/party-sheet. --}}
+<div class="bxf-party__wrap">
+  {{#if missing}}
+  <p class="bxf-party__missing">{{localize (ifThen isGM "BUXA.Party.MissingGm" "BUXA.Party.Missing")}}</p>
+  {{else}}
+  <header class="bxf-party__ban">
+    <button type="button" class="bxf-party__crest" {{#if isGM}}data-action="bxfPartyCrest"{{else}}disabled{{/if}} aria-label="{{localize "BUXA.Party.Crest"}}">{{#if crest}}<img src="{{crest}}" alt="">{{else}}<i class="fa-solid fa-flag" inert></i>{{/if}}</button>
+    <span class="bxf-party__nm"><b>{{p.name}}</b><small>{{sub}}</small></span>
+    {{#if gold}}<span class="bxf-party__gold"><i class="fa-solid fa-coins" inert></i> {{gold}} gp</span>{{/if}}
+  </header>
+  <nav class="bxf-party__tabs" role="tablist">
+    {{#each tabs}}<button type="button" class="bxf-party__tab{{#if on}} is-on{{/if}}{{#if gm}} is-gm{{/if}}" role="tab" aria-selected="{{on}}" data-action="bxfPartyTab" data-tab="{{id}}"><i class="{{icon}}" inert></i> {{label}}</button>{{/each}}
+  </nav>
+  <div class="bxf-party__body">
+    {{#if tab.inventory}}
+    <div class="bxf-party__inv">
+      {{#if side}}<button type="button" class="bxf-party__side{{#if sideOpen}} is-open{{/if}}" data-action="bxfPartySide" aria-pressed="{{sideOpen}}" aria-label="{{localize (ifThen sideOpen "BUXA.Party.SideClose" "BUXA.Party.SideOpen")}}"><i class="fa-solid {{#if sideOpen}}fa-caret-right{{else}}fa-caret-left{{/if}}" inert></i><span>{{sideName}}</span></button>{{/if}}
+      <div class="bxf-invpage bxf-party__invpage">
+        <section class="bxf-party__store">
+          <span class="bxf-party__cap">{{localize "BUXA.Party.Storage"}}</span>
+          {{> bxf-inv-grid}}
+        </section>
+        {{#if inv.eq}}
+        <section class="bxf-party__eq">
+          <span class="bxf-party__cap">{{localize "BUXA.Party.Equipment"}}</span>
+          {{> bxf-inv-eq}}
+        </section>
+        {{/if}}
+      </div>
+    </div>
+    {{/if}}
+    {{#if tab.people}}{{> bxf-party-people people}}{{/if}}
+    {{#if tab.trees}}{{> bxf-party-trees trees}}{{/if}}
+    {{#if tab.settings}}
+    <div class="bxf-party__set">
+      <label class="bxf-field"><span>{{localize "BUXA.Party.Set.Name"}}</span><input type="text" name="partyName" data-party-set="name" value="{{settings.name}}" maxlength="{{settings.limits.name}}"></label>
+      <label class="bxf-field bxf-party__setcolor"><span>{{localize "BUXA.Party.Set.Color"}}</span><input type="color" name="partyColor" data-party-set="color" value="{{settings.color}}"></label>
+      <div class="bxf-party__setrow">
+        <span class="bxf-party__cap">{{localize "BUXA.Party.Set.Size"}}</span>
+        <label class="bxf-field"><span>{{localize "BUXA.Party.Set.Columns"}}</span><input type="number" name="partyColumns" data-party-set="columns" min="{{settings.limits.columns.[0]}}" max="{{settings.limits.columns.[1]}}" value="{{settings.columns}}"></label>
+        <span class="bxf-party__x">×</span>
+        <label class="bxf-field"><span>{{localize "BUXA.Party.Set.Rows"}}</span><input type="number" name="partyRows" data-party-set="rows" min="{{settings.limits.rows.[0]}}" max="{{settings.limits.rows.[1]}}" value="{{settings.rows}}"></label>
+      </div>
+      <p class="bxf-party__say">{{localize "BUXA.Party.Set.SizeSay"}}</p>
+      <p class="bxf-party__say">{{localize "BUXA.Party.Set.CrestSay"}}</p>
+    </div>
+    {{/if}}
+  </div>
+  {{/if}}
+</div>

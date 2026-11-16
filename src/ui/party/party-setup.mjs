@@ -1,0 +1,59 @@
+import { MODULE_ID } from "../../data/module.mjs";
+import { createParty } from "../../services/party.mjs";
+import { createPartySheetClass } from "./party-sheet.mjs";
+import { installMyButton } from "../hud/my-button.mjs";
+import { notices } from "../base/notices.mjs";
+import { createPartyPeople } from "./party-people.mjs";
+import { createPartyTrees } from "./party-trees.mjs";
+
+/**
+ * The shared Party Sheet (board 64): the party service, the party storage's own size, "Pick up" in the party storage's
+ * item menu, the Party button above My settings, and the sheet's tabs.
+ * deps: { env, gateway, authority, BuxaAppMixin, registry, inventory, sheets ({ invTab, floating }), transfers,
+ *         askQuantity(item), trees (services/trees, optional), itemUse (optional) }
+ */
+export function setupParty({ env, gateway, authority = null, BuxaAppMixin, registry, inventory, sheets, transfers, askQuantity, trees = null, itemUse = null }) {
+  const L = (k) => env.game.i18n.localize(k);
+  const F = (k, d) => env.game.i18n.format(k, d);
+  const party = createParty({
+    gateway,
+    docs: {
+      find: () => [...(env.game.actors ?? [])].find((a) => a._source?.flags?.[MODULE_ID]?.party) ?? null,
+      create: (data) => env.getDocumentClass("Actor").create(data)
+    },
+    isGM: () => env.game.user?.isGM === true,
+    getConfig: () => registry.get("inventory")
+  });
+  inventory.setActorConfig(party.inventoryConfig);
+
+  // Right-click an item in the party storage → Pick up (to your own character; a stack asks how many).
+  sheets.invTab?.setExtraMenu({
+    entries(sheet) {
+      const me = env.game.user?.character;
+      if (!party.isParty(sheet.actor) || !me) return [];
+      return [{ key: "pickup", label: L("BUXA.Party.PickUp"), detail: F("BUXA.Party.PickUpDetail", { name: me.name }) }];
+    },
+    async run(sheet, key, doc) {
+      if (key !== "pickup") return;
+      const me = env.game.user?.character;
+      if (!me) return;
+      const quantity = await askQuantity(doc);
+      if (!quantity) return;
+      const r = await transfers.give({ itemUuid: doc.uuid, targetUuid: me.uuid, quantity });
+      if (!r.ok) notices.warn(L(`BUXA.Loot.Why.${r.reason}`));
+    }
+  });
+
+  const built = {
+    people: createPartyPeople({ env, party, authority, itemUse }),
+    trees: createPartyTrees({ env, party, trees })
+  };
+  const PartySheet = createPartySheetClass(env.foundry.applications, BuxaAppMixin, { env, party, invTab: sheets.invTab, floating: sheets.floating, tabs: built });
+  const open = () => PartySheet.open();
+
+  env.Hooks.once("ready", async () => {
+    await party.ensure();
+    installMyButton({ env, open, label: L("BUXA.Party.Button"), icon: "fa-flag", above: 1, cls: "bxf-party-btn" });
+  });
+  return { party, open, PartySheet };
+}
