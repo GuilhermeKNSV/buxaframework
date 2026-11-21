@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset="utf-8"><base href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<!doctype html><html><head><meta charset="utf-8"><base href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
 <link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
 <link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
 <body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-image-library themed theme-dark" style="position:relative;width:1060px;height:700px;display:flex;flex-direction:column">
@@ -8,32 +9,38 @@
     <div class="bxf-seg bxf-seg--sm" role="group" aria-label="Image source">
       <button type="button" class="bxf-seg__opt is-on" data-lib="source" data-value="data" aria-pressed="true">User data</button><button type="button" class="bxf-seg__opt" data-lib="source" data-value="public" aria-pressed="false">Core data</button>
     </div>
-    <label class="bxf-lib__search"><span aria-hidden="true">⌕</span><input type="search" data-lib-search value="" placeholder="Search this folder and its subfolders…" aria-label="Search this folder and its subfolders…" autocomplete="off" spellcheck="false"></label>
+    <label class="bxf-lib__search"><span aria-hidden="true">⌕</span><input type="search" data-lib-search value="" placeholder="Search portraits and inside" aria-label="Search portraits and inside" autocomplete="off" spellcheck="false"></label>
     <div class="bxf-seg bxf-seg--sm" role="group" aria-label="Show">
       <button type="button" class="bxf-seg__opt is-on" data-lib="collection" data-value="all" aria-pressed="true">All</button><button type="button" class="bxf-seg__opt" data-lib="collection" data-value="favorites" aria-pressed="false"><span class="bxf-lib__star" aria-hidden="true">★</span>Favorites</button><button type="button" class="bxf-seg__opt" data-lib="collection" data-value="recent" aria-pressed="false">Recent</button><button type="button" class="bxf-seg__opt" data-lib="collection" data-value="used" aria-pressed="false">In use</button>
     </div>
-    <button type="button" class="bxf-btn" data-lib="upload"><span aria-hidden="true">⇪</span>Upload</button><input type="file" accept="image/*" multiple hidden data-lib-file aria-label="Upload">
   </div>
 
   <div class="bxf-lib__crumbs">
-    <button type="button" class="bxf-btn bxf-btn--icon" data-lib="home" aria-label="Home folder">⌂</button>
-    <button type="button" class="bxf-btn bxf-btn--icon" data-lib="up" aria-label="Parent folder" >↑</button>
+    <span class="bxf-lib__nav">
+      <button type="button" class="bxf-btn bxf-btn--icon" data-lib="back" aria-label="Back" disabled><i class="fa-solid fa-arrow-left" inert></i></button>
+      <button type="button" class="bxf-btn bxf-btn--icon" data-lib="forward" aria-label="Forward" disabled><i class="fa-solid fa-arrow-right" inert></i></button>
+      <button type="button" class="bxf-btn bxf-btn--icon" data-lib="up" aria-label="Parent folder" ><i class="fa-solid fa-arrow-up" inert></i></button>
+      <button type="button" class="bxf-btn bxf-btn--icon" data-lib="home" aria-label="Home folder"><i class="fa-solid fa-house" inert></i></button>
+    </span>
     <nav class="bxf-lib__path" aria-label="Current folder">
-      <button type="button" class="bxf-lib__crumb" data-lib="go" data-path="">User data</button><span class="bxf-lib__sep" aria-hidden="true">/</span><button type="button" class="bxf-lib__crumb" data-lib="go" data-path="worlds">worlds</button><span class="bxf-lib__sep" aria-hidden="true">/</span><button type="button" class="bxf-lib__crumb" data-lib="go" data-path="worlds/test">test</button><span class="bxf-lib__sep" aria-hidden="true">/</span><button type="button" class="bxf-lib__crumb is-last" data-lib="go" data-path="worlds/test/portraits">portraits</button>
+      <button type="button" class="bxf-lib__crumb" data-lib="go" data-path="">User data</button><span class="bxf-lib__sep" aria-hidden="true">/</span><button type="button" class="bxf-lib__crumb" data-lib="go" data-path="worlds">worlds</button><span class="bxf-lib__sep" aria-hidden="true">/</span><button type="button" class="bxf-lib__crumb" data-lib="go" data-path="worlds/test">test</button><span class="bxf-lib__sep" aria-hidden="true">/</span><button type="button" class="bxf-lib__crumb is-last" data-lib="go" data-path="worlds/test/portraits">portraits</button><button type="button" class="bxf-lib__caret" data-lib="crumbMenu" data-path="worlds/test/portraits" aria-label="Subfolders"><i class="fa-solid fa-caret-down" inert></i></button>
     </nav>
-    
     <button type="button" class="bxf-lib__fav is-on" data-lib="favFolder" data-path="" aria-pressed="true" aria-label="Favorite folder">★</button>
+    
+    <button type="button" class="bxf-btn" data-lib="upload"><i class="fa-solid fa-upload" inert></i>Upload</button><input type="file" accept="image/*" multiple hidden data-lib-file aria-label="Upload">
   </div>
 </div>
 
 <aside class="bxf-lib__tree">
-  <span class="bxf-lib__cap">Favorite folders</span>
-  <button type="button" class="bxf-lib__node" data-lib="goFav" data-source="public" data-path="icons/weapons/swords" title="icons/weapons/swords"><span class="bxf-lib__star" aria-hidden="true">★</span><span class="bxf-lib__name">swords</span></button><button type="button" class="bxf-lib__node is-on" data-lib="goFav" data-source="data" data-path="worlds/test/portraits" title="worlds/test/portraits"><span class="bxf-lib__star" aria-hidden="true">★</span><span class="bxf-lib__name">portraits</span></button>
-  <span class="bxf-lib__cap">Folders</span>
   <div class="bxf-lib__nodes" role="tree">
-    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 8px">
+    <span class="bxf-lib__cap">Favorite folders</span>
+    <button type="button" class="bxf-lib__node bxf-lib__favnode" data-lib="goFav" data-source="public" data-path="icons/weapons/swords" data-lib-folder="icons/weapons/swords" title="icons/weapons/swords"><span class="bxf-lib__star" aria-hidden="true">★</span><span class="bxf-lib__name">swords</span></button><button type="button" class="bxf-lib__node bxf-lib__favnode is-on" data-lib="goFav" data-source="data" data-path="worlds/test/portraits" data-lib-folder="worlds/test/portraits" title="worlds/test/portraits"><span class="bxf-lib__star" aria-hidden="true">★</span><span class="bxf-lib__name">portraits</span></button>
+    <span class="bxf-lib__cap">Albums</span>
+    <button type="button" class="bxf-lib__node bxf-lib__add" data-lib="newAlbum"><i class="fa-solid fa-plus" inert></i><span class="bxf-lib__name">New album</span></button>
+    <span class="bxf-lib__cap">Folders</span>
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 8px" data-lib-folder="worlds">
       <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="worlds" tabindex="-1" aria-hidden="true">▸</button>
-      <button type="button" class="bxf-lib__node" data-lib="go" data-path="worlds"><span class="bxf-lib__name">worlds</span></button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="worlds"><i class="fa-solid fa-folder bxf-lib__fic" inert></i><span class="bxf-lib__name">worlds</span></button>
       
     </div>
   </div>
@@ -41,8 +48,8 @@
 </aside>
 
 <main class="bxf-lib__main" data-lib-drop style="--tile: 96px">
-  <div class="bxf-lib__empty"><b>No images here</b><span>Drop image files here or use Upload.</span></div>
-</main>
+    <div class="bxf-lib__empty"><b>No images here</b><span>Drop image files here or use Upload.</span></div>
+  </main>
 
 <aside class="bxf-lib__preview is-blank" data-lib-preview>
   <span class="bxf-lib__cap">Preview</span>
@@ -54,7 +61,7 @@
 </aside>
 
 <footer class="bxf-lib__foot">
-  <span class="bxf-lib__status" data-lib-status aria-live="polite">0 images · 0 subfolders</span>
+  <span class="bxf-lib__status" data-lib-status aria-live="polite">0 pictures · 0 folders</span>
   <span class="bxf-lib__sizes"><span>Tile size</span><span class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-lib="tile" data-value="s" aria-pressed="false">S</button><button type="button" class="bxf-seg__opt is-on" data-lib="tile" data-value="m" aria-pressed="true">M</button><button type="button" class="bxf-seg__opt" data-lib="tile" data-value="l" aria-pressed="false">L</button></span></span>
   
   <span class="bxf-lib__actions">

@@ -12,6 +12,7 @@ import { PROGRESSION_CONFIG_VERSION, defaultProgressionConfig, normalizeProgress
 import { emptyLayout, readLayout } from "../core/sidebar/layout.mjs";
 import { PLANS_VERSION, emptyPlans, readPlans } from "../core/combat/plans.mjs";
 import { readGiveIcons } from "../core/gives/catalog.mjs";
+import { ALBUMS_VERSION, emptyAlbums, readAlbums } from "../core/media/albums.mjs";
 
 export const JOURNAL_LIMIT = 50;
 
@@ -228,6 +229,15 @@ export const SETTING_DEFINITIONS = {
     versions: [IMAGE_LIBRARY_VERSION],
     default: defaultImageLibrary,
     normalize: normalizeImageLibrary
+  },
+  // Albums (board 66 C + E): Buxa folders of pictures, one set for the world, made by the GM.
+  imageAlbums: {
+    scope: "world",
+    config: false,
+    type: Object,
+    versions: [ALBUMS_VERSION],
+    default: emptyAlbums,
+    normalize: (raw) => ({ value: readAlbums(raw), errors: [] })
   },
   imageLibraryPrefs: {
     scope: "user",

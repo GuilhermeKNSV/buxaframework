@@ -454,3 +454,10 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Things (built 2026-11-21): item configuration → Function → Gives → "+ Give" → Things → Item / Skill / Effect, then drop a Buxa item, skill or effect on the row; choose Equipped or Carried. A skill counts as equipped while it is in the Skills panel.
   - What is given is made on the character, marked like tree rewards (players cannot drop, trade or delete it), and taken back when the item is unequipped, dropped or deleted. A given item never gives things itself (no chains).
   - Check in Foundry: equip a ring that gives a torch, a skill and an effect, then unequip it (all three go); a player doing the same; a skill already known is left alone (and not taken back).
+
+## Image library folders (board 66, picks A + C + E, 2026-11-21)
+- Folders show as tiles (a peek of 4 pictures and a count) above the pictures; click one to open it. Back / forward / up / home buttons; Backspace or Alt + ← goes back, Alt + → forward. The ▾ after the folder's name lists its subfolders. A folder shows its own pictures; "Also from subfolders" brings back the old mixed view (remembered per person). Search still looks in every subfolder.
+- New folder (button, tile, or right-click a folder → New folder inside), Upload pictures here, Add rarity folders. Drop files from your computer onto a folder tile or a tree folder to upload there. Drag pictures from the grid onto a folder to copy them there (Foundry cannot move files).
+- Albums (GM makes them, everyone sees them): + New album in the tree; drag pictures onto an album, or right-click a picture → Add to album; right-click an album → Rename, Colour, Move into…, New album inside, Delete (albums inside move up; pictures stay on disk). In an album, right-click a picture → Remove from this album.
+- Check in Foundry: a big folder (peeks load as you look), making a folder in your world's folder, copying a picture, an album seen by a player.
+- Not possible from inside Foundry: renaming or deleting real folders and files (Foundry's server has no way to do it).

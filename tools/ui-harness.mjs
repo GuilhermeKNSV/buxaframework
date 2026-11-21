@@ -9,9 +9,11 @@ import { existsSync } from "node:fs";
 
 const FOUNDRY_CSS = "D:/Foundry/Foundry Virtual Tabletop/resources/app/public/css/foundry2.css";
 const DND5E_CSS = "D:/Foundrydata/Data/systems/dnd5e/dnd5e.css";
+// Foundry ships Font Awesome and loads it in every client; previews load the same copy so icons show.
+const FA_CSS = "D:/Foundry/Foundry Virtual Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css";
 
 export function foundryHead(root) {
-  const links = [FOUNDRY_CSS, DND5E_CSS]
+  const links = [FA_CSS, FOUNDRY_CSS, DND5E_CSS]
     .filter((f) => existsSync(f))
     .map((f) => `<link rel="stylesheet" href="${pathToFileURL(f)}">`);
   links.push(`<link rel="stylesheet" href="${pathToFileURL(`${root}styles/buxa.css`)}">`);

@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset="utf-8"><base href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<!doctype html><html><head><meta charset="utf-8"><base href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
 <link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
 <link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
 <body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-image-library themed theme-dark" style="position:relative;width:760px;height:640px;display:flex;flex-direction:column">
@@ -8,88 +9,92 @@
     <div class="bxf-seg bxf-seg--sm" role="group" aria-label="Image source">
       <button type="button" class="bxf-seg__opt" data-lib="source" data-value="data" aria-pressed="false">User data</button><button type="button" class="bxf-seg__opt is-on" data-lib="source" data-value="public" aria-pressed="true">Core data</button>
     </div>
-    
   </div>
 
   <div class="bxf-lib__crumbs">
-    <button type="button" class="bxf-btn bxf-btn--icon" data-lib="home" aria-label="Home folder">⌂</button>
-    <button type="button" class="bxf-btn bxf-btn--icon" data-lib="up" aria-label="Parent folder" >↑</button>
+    <span class="bxf-lib__nav">
+      <button type="button" class="bxf-btn bxf-btn--icon" data-lib="back" aria-label="Back" disabled><i class="fa-solid fa-arrow-left" inert></i></button>
+      <button type="button" class="bxf-btn bxf-btn--icon" data-lib="forward" aria-label="Forward" disabled><i class="fa-solid fa-arrow-right" inert></i></button>
+      <button type="button" class="bxf-btn bxf-btn--icon" data-lib="up" aria-label="Parent folder" ><i class="fa-solid fa-arrow-up" inert></i></button>
+      <button type="button" class="bxf-btn bxf-btn--icon" data-lib="home" aria-label="Home folder"><i class="fa-solid fa-house" inert></i></button>
+    </span>
     <nav class="bxf-lib__path" aria-label="Current folder">
-      <button type="button" class="bxf-lib__crumb" data-lib="go" data-path="">Core data</button><span class="bxf-lib__sep" aria-hidden="true">/</span><button type="button" class="bxf-lib__crumb" data-lib="go" data-path="icons">icons</button><span class="bxf-lib__sep" aria-hidden="true">/</span><button type="button" class="bxf-lib__crumb" data-lib="go" data-path="icons/weapons">weapons</button><span class="bxf-lib__sep" aria-hidden="true">/</span><button type="button" class="bxf-lib__crumb is-last" data-lib="go" data-path="icons/weapons/swords">swords</button>
+      <button type="button" class="bxf-lib__crumb" data-lib="go" data-path="">Core data</button><span class="bxf-lib__sep" aria-hidden="true">/</span><button type="button" class="bxf-lib__crumb" data-lib="go" data-path="icons">icons</button><span class="bxf-lib__sep" aria-hidden="true">/</span><button type="button" class="bxf-lib__crumb" data-lib="go" data-path="icons/weapons">weapons</button><span class="bxf-lib__sep" aria-hidden="true">/</span><button type="button" class="bxf-lib__crumb is-last" data-lib="go" data-path="icons/weapons/swords">swords</button><button type="button" class="bxf-lib__caret" data-lib="crumbMenu" data-path="icons/weapons/swords" aria-label="Subfolders"><i class="fa-solid fa-caret-down" inert></i></button>
     </nav>
-    
     <button type="button" class="bxf-lib__fav is-on" data-lib="favFolder" data-path="" aria-pressed="true" aria-label="Favorite folder">★</button>
+    
+    
   </div>
 </div>
 
 <aside class="bxf-lib__tree">
-  <span class="bxf-lib__cap">Favorite folders</span>
-  <button type="button" class="bxf-lib__node is-on" data-lib="goFav" data-source="public" data-path="icons/weapons/swords" title="icons/weapons/swords"><span class="bxf-lib__star" aria-hidden="true">★</span><span class="bxf-lib__name">swords</span></button><button type="button" class="bxf-lib__node" data-lib="goFav" data-source="data" data-path="worlds/test/portraits" title="worlds/test/portraits"><span class="bxf-lib__star" aria-hidden="true">★</span><span class="bxf-lib__name">portraits</span></button>
-  <span class="bxf-lib__cap">Folders</span>
   <div class="bxf-lib__nodes" role="tree">
-    <div class="bxf-lib__row" role="treeitem" aria-expanded="true" style="--indent: 8px">
+    <span class="bxf-lib__cap">Favorite folders</span>
+    <button type="button" class="bxf-lib__node bxf-lib__favnode is-on" data-lib="goFav" data-source="public" data-path="icons/weapons/swords" data-lib-folder="icons/weapons/swords" title="icons/weapons/swords"><span class="bxf-lib__star" aria-hidden="true">★</span><span class="bxf-lib__name">swords</span></button><button type="button" class="bxf-lib__node bxf-lib__favnode" data-lib="goFav" data-source="data" data-path="worlds/test/portraits" data-lib-folder="worlds/test/portraits" title="worlds/test/portraits"><span class="bxf-lib__star" aria-hidden="true">★</span><span class="bxf-lib__name">portraits</span></button>
+    <span class="bxf-lib__cap">Folders</span>
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="true" style="--indent: 8px" data-lib-folder="icons">
       <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons" tabindex="-1" aria-hidden="true">▾</button>
-      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons"><span class="bxf-lib__name">icons</span></button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons"><i class="fa-solid fa-folder-open bxf-lib__fic" inert></i><span class="bxf-lib__name">icons</span></button>
       
     </div>
-    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 22px">
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 22px" data-lib-folder="icons/commodities">
       <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons/commodities" tabindex="-1" aria-hidden="true">▸</button>
-      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/commodities"><span class="bxf-lib__name">commodities</span></button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/commodities"><i class="fa-solid fa-folder bxf-lib__fic" inert></i><span class="bxf-lib__name">commodities</span></button>
       
     </div>
-    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 22px">
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 22px" data-lib-folder="icons/consumables">
       <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons/consumables" tabindex="-1" aria-hidden="true">▸</button>
-      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/consumables"><span class="bxf-lib__name">consumables</span></button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/consumables"><i class="fa-solid fa-folder bxf-lib__fic" inert></i><span class="bxf-lib__name">consumables</span></button>
       
     </div>
-    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 22px">
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 22px" data-lib-folder="icons/equipment">
       <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons/equipment" tabindex="-1" aria-hidden="true">▸</button>
-      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/equipment"><span class="bxf-lib__name">equipment</span></button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/equipment"><i class="fa-solid fa-folder bxf-lib__fic" inert></i><span class="bxf-lib__name">equipment</span></button>
       
     </div>
-    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 22px">
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 22px" data-lib-folder="icons/magic">
       <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons/magic" tabindex="-1" aria-hidden="true">▸</button>
-      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/magic"><span class="bxf-lib__name">magic</span></button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/magic"><i class="fa-solid fa-folder bxf-lib__fic" inert></i><span class="bxf-lib__name">magic</span></button>
       
     </div>
-    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 22px">
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 22px" data-lib-folder="icons/Legendary">
       <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons/Legendary" tabindex="-1" aria-hidden="true">▸</button>
       <button type="button" class="bxf-lib__node is-rar" data-lib="go" data-path="icons/Legendary" style="--rar: var(--bxf-rarity-legendary)"><span class="bxf-lib__rar" aria-hidden="true"></span><span class="bxf-lib__name">Legendary</span></button>
       
     </div>
-    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 22px">
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 22px" data-lib-folder="icons/Epic">
       <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons/Epic" tabindex="-1" aria-hidden="true">▸</button>
       <button type="button" class="bxf-lib__node is-rar" data-lib="go" data-path="icons/Epic" style="--rar: var(--bxf-rarity-epic)"><span class="bxf-lib__rar" aria-hidden="true"></span><span class="bxf-lib__name">Epic</span></button>
       
     </div>
-    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 22px">
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 22px" data-lib-folder="icons/Uncommon">
       <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons/Uncommon" tabindex="-1" aria-hidden="true">▸</button>
       <button type="button" class="bxf-lib__node is-rar" data-lib="go" data-path="icons/Uncommon" style="--rar: var(--bxf-rarity-uncommon)"><span class="bxf-lib__rar" aria-hidden="true"></span><span class="bxf-lib__name">Uncommon</span></button>
       
     </div>
-    <div class="bxf-lib__row" role="treeitem" aria-expanded="true" style="--indent: 22px">
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="true" style="--indent: 22px" data-lib-folder="icons/weapons">
       <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons/weapons" tabindex="-1" aria-hidden="true">▾</button>
-      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/weapons"><span class="bxf-lib__name">weapons</span></button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/weapons"><i class="fa-solid fa-folder-open bxf-lib__fic" inert></i><span class="bxf-lib__name">weapons</span></button>
       
     </div>
-    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 36px">
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 36px" data-lib-folder="icons/weapons/axes">
       <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons/weapons/axes" tabindex="-1" aria-hidden="true">▸</button>
-      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/weapons/axes"><span class="bxf-lib__name">axes</span></button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/weapons/axes"><i class="fa-solid fa-folder bxf-lib__fic" inert></i><span class="bxf-lib__name">axes</span></button>
       
     </div>
-    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 36px">
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 36px" data-lib-folder="icons/weapons/bows">
       <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons/weapons/bows" tabindex="-1" aria-hidden="true">▸</button>
-      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/weapons/bows"><span class="bxf-lib__name">bows</span></button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/weapons/bows"><i class="fa-solid fa-folder bxf-lib__fic" inert></i><span class="bxf-lib__name">bows</span></button>
       
     </div>
-    <div class="bxf-lib__row is-on" role="treeitem" aria-expanded="true" style="--indent: 36px">
+    <div class="bxf-lib__row is-on" role="treeitem" aria-expanded="true" style="--indent: 36px" data-lib-folder="icons/weapons/swords" data-lib-current>
       <button type="button" class="bxf-lib__twist is-leaf" data-lib="toggle" data-path="icons/weapons/swords" tabindex="-1" aria-hidden="true">▾</button>
-      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/weapons/swords"><span class="bxf-lib__name">swords</span></button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/weapons/swords"><i class="fa-solid fa-folder-open bxf-lib__fic" inert></i><span class="bxf-lib__name">swords</span></button>
       <span class="bxf-lib__star" aria-hidden="true">★</span>
     </div>
-    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 36px">
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 36px" data-lib-folder="icons/weapons/a-very-long-folder-name-for-wrapping">
       <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="icons/weapons/a-very-long-folder-name-for-wrapping" tabindex="-1" aria-hidden="true">▸</button>
-      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/weapons/a-very-long-folder-name-for-wrapping"><span class="bxf-lib__name">a-very-long-folder-name-for-wrapping</span></button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="icons/weapons/a-very-long-folder-name-for-wrapping"><i class="fa-solid fa-folder bxf-lib__fic" inert></i><span class="bxf-lib__name">a-very-long-folder-name-for-wrapping</span></button>
       
     </div>
   </div>
@@ -97,8 +102,8 @@
 </aside>
 
 <main class="bxf-lib__main" data-lib-drop style="--tile: 96px">
-  <div class="bxf-lib__empty"><b>Choose a folder</b><span>Open the folder in the tree or the path above, then use it.</span></div>
-  </main>
+    <div class="bxf-lib__empty"><b>Choose a folder</b><span>Open the folder in the tree or the path above, then use it.</span></div>
+    </main>
 
 <aside class="bxf-lib__preview is-hidden is-blank" data-lib-preview>
   <span class="bxf-lib__cap">Preview</span>

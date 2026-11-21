@@ -452,3 +452,7 @@ Status: VERIFIED (client/common source).
 - dnd5e computes AC in derived data: `ac.bonus = simplifyBonus(ac.bonus, rollData)`; `ac.value = max(ac.min, ac.base + ac.shield + ac.bonus + ac.cover)` (dnd5e.mjs:9887-9889). Speed: `prepareMovement` reads `attributes.movement.bonus` (formula) (dnd5e.mjs:10076+).
 - dnd5e has no prepare-data hook, so Buxa wraps `CONFIG.Actor.documentClass.prototype.applyActiveEffects` once (integrations/dnd5e-progression `patchActors`, at init after dnd5e set the class): after the "initial" phase it adds the flat "stat:ac" / "stat:speed" increases to `ac.bonus` / `movement.bonus`. Nothing is written to the database; errors are caught and logged.
 - Initiative: `dnd5e.preConfigureInitiative` (already used) also adds flat "stat:initiative".
+
+## What Foundry's file server lets a module do (V14 build 369, verified 2026-11-21, board 66)
+- The server's file actions (resources/app/dist/files/files.mjs, local.mjs): `browseFiles`, `configurePath`, `createDirectory`, plus uploads (`FilePicker.upload`). There is no rename, move or delete of files or folders: Foundry's own file picker cannot either.
+- So the Image Library makes real folders (`FilePicker.createDirectory`), uploads into any writable folder, and "copies" a picture by fetching it and uploading the copy (the original stays). Renaming, nesting, moving and deleting happen in **albums**, a Buxa world setting ("imageAlbums") that only lists picture paths.

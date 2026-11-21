@@ -52,9 +52,9 @@
   .bxf .window-content .bxf-lib__twist { flex: none; width: 18px; height: 28px; display: inline-flex; align-items: center; justify-content: center; color: var(--bxf-ink-faint); font-size: 11px; }
   .bxf .window-content .bxf-lib__twist.is-leaf { visibility: hidden; }
   .bxf .window-content .bxf-lib__node { flex: 1 1 auto; min-width: 0; height: 28px; display: flex; align-items: center; gap: 2px; padding: 0 4px; color: inherit; font: 500 13px var(--bxf-font-sans); }
-  .bxf .bxf-lib__tree > .bxf-lib__node { padding: 0 8px; color: var(--bxf-ink-muted); flex: none; }
-  .bxf .bxf-lib__tree > .bxf-lib__node:hover { background: var(--bxf-surface-1); color: var(--bxf-ink); }
-  .bxf .bxf-lib__tree > .bxf-lib__node.is-on { background: var(--bxf-surface-2); color: var(--bxf-ink); box-shadow: inset 3px 0 0 var(--bxf-accent); }
+  .bxf :is(.bxf-lib__tree, .bxf-lib__nodes) > .bxf-lib__node { padding: 0 8px; color: var(--bxf-ink-muted); flex: none; }
+  .bxf :is(.bxf-lib__tree, .bxf-lib__nodes) > .bxf-lib__node:hover { background: var(--bxf-surface-1); color: var(--bxf-ink); }
+  .bxf :is(.bxf-lib__tree, .bxf-lib__nodes) > .bxf-lib__node.is-on { background: var(--bxf-surface-2); color: var(--bxf-ink); box-shadow: inset 3px 0 0 var(--bxf-accent); }
   .bxf .bxf-lib__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bxf .bxf-lib__row > .bxf-lib__star { margin: 0 0 0 auto; font-size: 12px; }
   .bxf .bxf-lib__homeline { display: flex; flex-direction: column; gap: 2px; padding: 8px; border-top: 1px solid var(--bxf-line); }
@@ -109,6 +109,55 @@
   .bxf .bxf-lib__status { min-width: 0; font-size: 12px; color: var(--bxf-ink-muted); }
   .bxf .bxf-lib__sizes { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--bxf-ink-muted); }
   .bxf .bxf-lib__actions { margin-left: auto; display: inline-flex; gap: 8px; }
+
+  /* Board 66 (owner 2026-11-21): back / forward / up / home, the path with its subfolder menu, new folder and upload. */
+  .bxf .bxf-lib__nav { flex: none; display: inline-flex; gap: 4px; }
+  .bxf .window-content .bxf-lib__nav .bxf-btn--icon { width: 30px; height: 30px; padding: 0; justify-content: center; font-size: 12px; }
+  .bxf .window-content .bxf-lib__crumbs > .bxf-btn { flex: none; height: 30px; gap: 7px; padding: 0 10px; }
+  .bxf .window-content .bxf-lib__caret { flex: none; width: 22px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--bxf-line); background: var(--bxf-surface-2); color: var(--bxf-ink-muted); font-size: 11px; }
+  .bxf .window-content .bxf-lib__caret:hover { color: var(--bxf-ink); border-color: var(--bxf-line-strong); }
+
+  /* Tree: folder icons, albums with their colour and count, "New album". */
+  .bxf .bxf-lib__fic { flex: none; width: 16px; color: var(--bxf-accent); font-size: 12px; }
+  .bxf .bxf-lib__node:has(.bxf-lib__fic, .bxf-lib__aic, .bxf-lib__rar) { gap: 6px; }
+  .bxf .bxf-lib__aic { flex: none; width: 16px; color: var(--ac); font-size: 12px; }
+  .bxf .bxf-lib__albumrow.is-on { box-shadow: inset 3px 0 0 var(--ac); }
+  .bxf .bxf-lib__n { margin-left: auto; padding-left: 6px; color: var(--bxf-ink-faint); font: 600 11px var(--bxf-font-sans); }
+  .bxf .window-content .bxf-lib__add { flex: none; height: 28px; gap: 6px; padding: 0 8px 0 26px; color: var(--bxf-ink-faint); }
+  .bxf .window-content .bxf-lib__add:hover { color: var(--bxf-ink); background: var(--bxf-surface-1); }
+  .bxf .bxf-lib__add i { color: var(--bxf-accent); font-size: 11px; }
+  .bxf .is-dropover { outline: 2px solid var(--bxf-accent); outline-offset: -2px; background: color-mix(in srgb, var(--bxf-accent) 12%, transparent); }
+
+  /* Folder tiles: a peek of 4 pictures, the name, how many pictures. */
+  .bxf .bxf-lib__sub { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 24px; font: 600 11px var(--bxf-font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--bxf-ink-faint); }
+  .bxf .bxf-lib__folders { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--tile) + 8px), 1fr)); gap: 10px; }
+  .bxf .window-content .bxf-lib__folder { min-width: 0; height: auto; display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 6px; text-align: left;
+    background: var(--bxf-surface-2); border: 1px solid var(--bxf-line); color: var(--bxf-ink); cursor: pointer; transition: border-color 0.12s, background-color 0.12s; }
+  .bxf .window-content .bxf-lib__folder:hover { border-color: var(--bxf-line-strong); background: var(--bxf-surface-3); }
+  .bxf .bxf-lib__peek { position: relative; aspect-ratio: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; background: var(--bxf-surface-0); overflow: hidden; }
+  .bxf .bxf-lib__peek img { width: 100%; height: 100%; min-height: 0; object-fit: cover; border: none; pointer-events: none; }
+  .bxf .bxf-lib__peek.is-empty { display: flex; align-items: center; justify-content: center; }
+  .bxf .bxf-lib__fo { position: absolute; left: 5px; top: 4px; color: var(--rar, var(--bxf-accent)); font-size: 15px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.8)); }
+  .bxf .bxf-lib__peek.is-empty .bxf-lib__fo { position: static; font-size: 30px; filter: none; opacity: 0.8; }
+  .bxf .bxf-lib__fname { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 12.5px var(--bxf-font-sans); text-transform: none; }
+  .bxf .bxf-lib__fcount { min-height: 14px; font: 500 11px var(--bxf-font-sans); color: var(--bxf-ink-faint); }
+  .bxf .window-content .bxf-lib__folder.is-new { align-items: center; justify-content: center; gap: 8px; min-height: calc(var(--tile) + 44px); border-style: dashed; color: var(--bxf-ink-muted); font: 600 12.5px var(--bxf-font-sans); }
+  .bxf .bxf-lib__folder.is-new i { color: var(--bxf-accent); font-size: 20px; }
+  .bxf .window-content .bxf-lib__subtoggle { display: inline-flex; align-items: center; gap: 8px; height: 24px; padding: 0 2px; border: 0; background: none; color: var(--bxf-ink-muted); font: 600 12px var(--bxf-font-sans); letter-spacing: 0; text-transform: none; }
+  .bxf .window-content .bxf-lib__subtoggle:hover { color: var(--bxf-ink); }
+  .bxf .bxf-lib__sw { position: relative; width: 28px; height: 16px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-2); transition: background-color 0.12s; }
+  .bxf .bxf-lib__sw::after { content: ""; position: absolute; left: 2px; top: 2px; width: 10px; height: 10px; background: var(--bxf-ink-faint); transition: transform 0.12s; }
+  .bxf .bxf-lib__subtoggle.is-on .bxf-lib__sw { background: var(--bxf-accent); border-color: var(--bxf-accent); }
+  .bxf .bxf-lib__subtoggle.is-on .bxf-lib__sw::after { transform: translateX(12px); background: var(--bxf-accent-ink); }
+  .bxf .bxf-lib__nopics { margin: 0; color: var(--bxf-ink-muted); font-size: 12.5px; }
+
+  /* Small forms and colour swatches in popovers. */
+  .bxf .bxf-lib__ask { display: flex; flex-direction: column; gap: 8px; padding: 10px; min-width: 240px; }
+  .bxf .bxf-lib__ask .bxf-lib__cap { padding: 0; }
+  .bxf .window-content .bxf-lib__ask input { height: 30px; padding: 0 8px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-0); color: var(--bxf-ink); font: 500 13px var(--bxf-font-sans); }
+  .bxf .window-content .bxf-lib__ask .bxf-btn { align-self: flex-end; height: 30px; }
+  .bxf .window-content .bxf-pop__opt:has(.bxf-pop__sw) { flex-direction: row; align-items: center; gap: 10px; }
+  .bxf .bxf-pop__sw { flex: none; width: 14px; height: 14px; background: var(--c); }
 
   /* Folder mode: no preview column. Narrow windows: the preview goes away, then the tree narrows. */
   .bxf.bxf-image-library .window-content:has(.bxf-lib__preview.is-hidden) { grid-template-columns: 220px minmax(0, 1fr) 0; }

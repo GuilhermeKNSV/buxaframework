@@ -4,23 +4,27 @@
       {{#each sources}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-lib="source" data-value="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}
     </div>
     {{#unless folderMode}}
-    <label class="bxf-lib__search"><span aria-hidden="true">⌕</span><input type="search" data-lib-search value="{{query}}" placeholder="{{localize "BUXA.Lib.Search"}}" aria-label="{{localize "BUXA.Lib.Search"}}" autocomplete="off" spellcheck="false"></label>
+    <label class="bxf-lib__search"><span aria-hidden="true">⌕</span><input type="search" data-lib-search value="{{query}}" placeholder="{{searchHint}}" aria-label="{{searchHint}}" autocomplete="off" spellcheck="false"></label>
     {{/unless}}
     {{#if showCollections}}
     <div class="bxf-seg bxf-seg--sm" role="group" aria-label="{{localize "BUXA.Lib.CollectionLabel"}}">
       {{#each collections}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-lib="collection" data-value="{{value}}" aria-pressed="{{on}}">{{#if star}}<span class="bxf-lib__star" aria-hidden="true">★</span>{{/if}}{{label}}</button>{{/each}}
     </div>
     {{/if}}
-    {{#if canUpload}}<button type="button" class="bxf-btn" data-lib="upload"><span aria-hidden="true">⇪</span>{{localize "BUXA.Lib.Upload"}}</button><input type="file" accept="image/*" multiple hidden data-lib-file aria-label="{{localize "BUXA.Lib.Upload"}}">{{/if}}
   </div>
 
   <div class="bxf-lib__crumbs">
-    <button type="button" class="bxf-btn bxf-btn--icon" data-lib="home" aria-label="{{localize "BUXA.Lib.Home"}}">⌂</button>
-    <button type="button" class="bxf-btn bxf-btn--icon" data-lib="up" aria-label="{{localize "BUXA.Lib.Up"}}" {{#unless canUp}}disabled{{/unless}}>↑</button>
+    <span class="bxf-lib__nav">
+      <button type="button" class="bxf-btn bxf-btn--icon" data-lib="back" aria-label="{{localize "BUXA.Lib.Back"}}" {{#unless canBack}}disabled{{/unless}}><i class="fa-solid fa-arrow-left" inert></i></button>
+      <button type="button" class="bxf-btn bxf-btn--icon" data-lib="forward" aria-label="{{localize "BUXA.Lib.Forward"}}" {{#unless canForward}}disabled{{/unless}}><i class="fa-solid fa-arrow-right" inert></i></button>
+      <button type="button" class="bxf-btn bxf-btn--icon" data-lib="up" aria-label="{{localize "BUXA.Lib.Up"}}" {{#unless canUp}}disabled{{/unless}}><i class="fa-solid fa-arrow-up" inert></i></button>
+      <button type="button" class="bxf-btn bxf-btn--icon" data-lib="home" aria-label="{{localize "BUXA.Lib.Home"}}"><i class="fa-solid fa-house" inert></i></button>
+    </span>
     <nav class="bxf-lib__path" aria-label="{{localize "BUXA.Lib.Location"}}">
-      {{#each crumbs}}{{#if @index}}<span class="bxf-lib__sep" aria-hidden="true">/</span>{{/if}}<button type="button" class="bxf-lib__crumb{{#if last}} is-last{{/if}}" data-lib="go" data-path="{{path}}">{{label}}</button>{{/each}}
+      {{#each crumbs}}{{#if @index}}<span class="bxf-lib__sep" aria-hidden="true">/</span>{{/if}}{{#if ../inAlbum}}<button type="button" class="bxf-lib__crumb{{#if last}} is-last{{/if}}" data-lib="goAlbum" data-album="{{album}}">{{label}}</button>{{else}}<button type="button" class="bxf-lib__crumb{{#if last}} is-last{{/if}}" data-lib="go" data-path="{{path}}">{{label}}</button>{{#if last}}<button type="button" class="bxf-lib__caret" data-lib="crumbMenu" data-path="{{path}}" aria-label="{{localize "BUXA.Lib.Subfolders"}}"><i class="fa-solid fa-caret-down" inert></i></button>{{/if}}{{/if}}{{/each}}
     </nav>
-    
     {{#if canFav}}<button type="button" class="bxf-lib__fav{{#if folderFav}} is-on{{/if}}" data-lib="favFolder" data-path="" aria-pressed="{{folderFav}}" aria-label="{{localize "BUXA.Lib.FavFolder"}}">★</button>{{/if}}
+    {{#if canNewFolder}}<button type="button" class="bxf-btn" data-lib="newFolder"><i class="fa-solid fa-folder-plus" inert></i>{{localize "BUXA.Lib.NewFolder"}}</button>{{/if}}
+    {{#if canUpload}}<button type="button" class="bxf-btn" data-lib="upload"><i class="fa-solid fa-upload" inert></i>{{localize "BUXA.Lib.Upload"}}</button><input type="file" accept="image/*" multiple hidden data-lib-file aria-label="{{localize "BUXA.Lib.Upload"}}">{{/if}}
   </div>
 </div>

@@ -1,14 +1,24 @@
 <aside class="bxf-lib__tree">
-  {{#if favFolders.length}}
-  <span class="bxf-lib__cap">{{localize "BUXA.Lib.FavFolders"}}</span>
-  {{#each favFolders}}<button type="button" class="bxf-lib__node{{#if on}} is-on{{/if}}" data-lib="goFav" data-source="{{source}}" data-path="{{path}}" title="{{path}}"><span class="bxf-lib__star" aria-hidden="true">★</span><span class="bxf-lib__name">{{name}}</span></button>{{/each}}
-  {{/if}}
-  <span class="bxf-lib__cap">{{localize "BUXA.Lib.FoldersCap"}}</span>
   <div class="bxf-lib__nodes" role="tree">
+    {{#if favFolders.length}}
+    <span class="bxf-lib__cap">{{localize "BUXA.Lib.FavFolders"}}</span>
+    {{#each favFolders}}<button type="button" class="bxf-lib__node bxf-lib__favnode{{#if on}} is-on{{/if}}" data-lib="goFav" data-source="{{source}}" data-path="{{path}}" data-lib-folder="{{path}}" title="{{path}}"><span class="bxf-lib__star" aria-hidden="true">★</span><span class="bxf-lib__name">{{name}}</span></button>{{/each}}
+    {{/if}}
+    {{#if showAlbums}}
+    <span class="bxf-lib__cap">{{localize "BUXA.Lib.Albums"}}</span>
+    {{#each albums}}
+    <div class="bxf-lib__row bxf-lib__albumrow{{#if on}} is-on{{/if}}" role="treeitem" aria-expanded="{{open}}" style="--indent: {{indent}}px; --ac: {{color}}" data-lib-album-drop="{{id}}">
+      <button type="button" class="bxf-lib__twist{{#if leaf}} is-leaf{{/if}}" data-lib="albumToggle" data-album="{{id}}" tabindex="-1" aria-hidden="true">{{#if open}}▾{{else}}▸{{/if}}</button>
+      <button type="button" class="bxf-lib__node" data-lib="goAlbum" data-album="{{id}}"><i class="fa-solid fa-book-bookmark bxf-lib__aic" inert></i><span class="bxf-lib__name">{{name}}</span><small class="bxf-lib__n">{{count}}</small></button>
+    </div>
+    {{/each}}
+    {{#if canEditAlbums}}<button type="button" class="bxf-lib__node bxf-lib__add" data-lib="newAlbum"><i class="fa-solid fa-plus" inert></i><span class="bxf-lib__name">{{localize "BUXA.Lib.NewAlbum"}}</span></button>{{/if}}
+    {{/if}}
+    <span class="bxf-lib__cap">{{localize "BUXA.Lib.FoldersCap"}}</span>
     {{#each tree}}
-    <div class="bxf-lib__row{{#if on}} is-on{{/if}}" role="treeitem" aria-expanded="{{open}}" style="--indent: {{indent}}px">
+    <div class="bxf-lib__row{{#if on}} is-on{{/if}}" role="treeitem" aria-expanded="{{open}}" style="--indent: {{indent}}px" data-lib-folder="{{path}}"{{#if on}} data-lib-current{{/if}}>
       <button type="button" class="bxf-lib__twist{{#if leaf}} is-leaf{{/if}}" data-lib="toggle" data-path="{{path}}" tabindex="-1" aria-hidden="true">{{#if open}}▾{{else}}▸{{/if}}</button>
-      <button type="button" class="bxf-lib__node{{#if rarity}} is-rar{{/if}}" data-lib="go" data-path="{{path}}"{{#if rarity}} style="--rar: {{rarity}}"{{/if}}>{{#if rarity}}<span class="bxf-lib__rar" aria-hidden="true"></span>{{/if}}<span class="bxf-lib__name">{{name}}</span></button>
+      <button type="button" class="bxf-lib__node{{#if rarity}} is-rar{{/if}}" data-lib="go" data-path="{{path}}"{{#if rarity}} style="--rar: {{rarity}}"{{/if}}>{{#if rarity}}<span class="bxf-lib__rar" aria-hidden="true"></span>{{else}}<i class="fa-solid {{#if open}}fa-folder-open{{else}}fa-folder{{/if}} bxf-lib__fic" inert></i>{{/if}}<span class="bxf-lib__name">{{name}}</span></button>
       {{#if fav}}<span class="bxf-lib__star" aria-hidden="true">★</span>{{/if}}
     </div>
     {{/each}}

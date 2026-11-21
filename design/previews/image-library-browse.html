@@ -1,0 +1,160 @@
+<!doctype html><html><head><meta charset="utf-8"><base href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
+<body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-image-library themed theme-dark" style="position:relative;width:1060px;height:700px;display:flex;flex-direction:column">
+<header class="window-header"><h1 class="window-title">Image library</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
+<section class="window-content"><div class="bxf-lib__head">
+  <div class="bxf-lib__top">
+    <div class="bxf-seg bxf-seg--sm" role="group" aria-label="Image source">
+      <button type="button" class="bxf-seg__opt is-on" data-lib="source" data-value="data" aria-pressed="true">User data</button><button type="button" class="bxf-seg__opt" data-lib="source" data-value="public" aria-pressed="false">Core data</button>
+    </div>
+    <label class="bxf-lib__search"><span aria-hidden="true">⌕</span><input type="search" data-lib-search value="" placeholder="Search art and inside" aria-label="Search art and inside" autocomplete="off" spellcheck="false"></label>
+    <div class="bxf-seg bxf-seg--sm" role="group" aria-label="Show">
+      <button type="button" class="bxf-seg__opt is-on" data-lib="collection" data-value="all" aria-pressed="true">All</button><button type="button" class="bxf-seg__opt" data-lib="collection" data-value="favorites" aria-pressed="false"><span class="bxf-lib__star" aria-hidden="true">★</span>Favorites</button><button type="button" class="bxf-seg__opt" data-lib="collection" data-value="recent" aria-pressed="false">Recent</button><button type="button" class="bxf-seg__opt" data-lib="collection" data-value="used" aria-pressed="false">In use</button>
+    </div>
+  </div>
+
+  <div class="bxf-lib__crumbs">
+    <span class="bxf-lib__nav">
+      <button type="button" class="bxf-btn bxf-btn--icon" data-lib="back" aria-label="Back" ><i class="fa-solid fa-arrow-left" inert></i></button>
+      <button type="button" class="bxf-btn bxf-btn--icon" data-lib="forward" aria-label="Forward" disabled><i class="fa-solid fa-arrow-right" inert></i></button>
+      <button type="button" class="bxf-btn bxf-btn--icon" data-lib="up" aria-label="Parent folder" ><i class="fa-solid fa-arrow-up" inert></i></button>
+      <button type="button" class="bxf-btn bxf-btn--icon" data-lib="home" aria-label="Home folder"><i class="fa-solid fa-house" inert></i></button>
+    </span>
+    <nav class="bxf-lib__path" aria-label="Current folder">
+      <button type="button" class="bxf-lib__crumb" data-lib="go" data-path="">User data</button><span class="bxf-lib__sep" aria-hidden="true">/</span><button type="button" class="bxf-lib__crumb" data-lib="go" data-path="worlds">worlds</button><span class="bxf-lib__sep" aria-hidden="true">/</span><button type="button" class="bxf-lib__crumb" data-lib="go" data-path="worlds/test">test</button><span class="bxf-lib__sep" aria-hidden="true">/</span><button type="button" class="bxf-lib__crumb is-last" data-lib="go" data-path="worlds/test/art">art</button><button type="button" class="bxf-lib__caret" data-lib="crumbMenu" data-path="worlds/test/art" aria-label="Subfolders"><i class="fa-solid fa-caret-down" inert></i></button>
+    </nav>
+    <button type="button" class="bxf-lib__fav" data-lib="favFolder" data-path="" aria-pressed="false" aria-label="Favorite folder">★</button>
+    <button type="button" class="bxf-btn" data-lib="newFolder"><i class="fa-solid fa-folder-plus" inert></i>New folder</button>
+    <button type="button" class="bxf-btn" data-lib="upload"><i class="fa-solid fa-upload" inert></i>Upload</button><input type="file" accept="image/*" multiple hidden data-lib-file aria-label="Upload">
+  </div>
+</div>
+
+<aside class="bxf-lib__tree">
+  <div class="bxf-lib__nodes" role="tree">
+    <span class="bxf-lib__cap">Favorite folders</span>
+    <button type="button" class="bxf-lib__node bxf-lib__favnode" data-lib="goFav" data-source="public" data-path="icons/weapons/swords" data-lib-folder="icons/weapons/swords" title="icons/weapons/swords"><span class="bxf-lib__star" aria-hidden="true">★</span><span class="bxf-lib__name">swords</span></button><button type="button" class="bxf-lib__node bxf-lib__favnode" data-lib="goFav" data-source="data" data-path="worlds/test/portraits" data-lib-folder="worlds/test/portraits" title="worlds/test/portraits"><span class="bxf-lib__star" aria-hidden="true">★</span><span class="bxf-lib__name">portraits</span></button>
+    <span class="bxf-lib__cap">Albums</span>
+    <button type="button" class="bxf-lib__node bxf-lib__add" data-lib="newAlbum"><i class="fa-solid fa-plus" inert></i><span class="bxf-lib__name">New album</span></button>
+    <span class="bxf-lib__cap">Folders</span>
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="true" style="--indent: 8px" data-lib-folder="worlds">
+      <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="worlds" tabindex="-1" aria-hidden="true">▾</button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="worlds"><i class="fa-solid fa-folder-open bxf-lib__fic" inert></i><span class="bxf-lib__name">worlds</span></button>
+      
+    </div>
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="true" style="--indent: 22px" data-lib-folder="worlds/test">
+      <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="worlds/test" tabindex="-1" aria-hidden="true">▾</button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="worlds/test"><i class="fa-solid fa-folder-open bxf-lib__fic" inert></i><span class="bxf-lib__name">test</span></button>
+      
+    </div>
+    <div class="bxf-lib__row is-on" role="treeitem" aria-expanded="true" style="--indent: 36px" data-lib-folder="worlds/test/art" data-lib-current>
+      <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="worlds/test/art" tabindex="-1" aria-hidden="true">▾</button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="worlds/test/art"><i class="fa-solid fa-folder-open bxf-lib__fic" inert></i><span class="bxf-lib__name">art</span></button>
+      
+    </div>
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 50px" data-lib-folder="worlds/test/art/Weapons">
+      <button type="button" class="bxf-lib__twist is-leaf" data-lib="toggle" data-path="worlds/test/art/Weapons" tabindex="-1" aria-hidden="true">▸</button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="worlds/test/art/Weapons"><i class="fa-solid fa-folder bxf-lib__fic" inert></i><span class="bxf-lib__name">Weapons</span></button>
+      
+    </div>
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 50px" data-lib-folder="worlds/test/art/Legendary">
+      <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="worlds/test/art/Legendary" tabindex="-1" aria-hidden="true">▸</button>
+      <button type="button" class="bxf-lib__node is-rar" data-lib="go" data-path="worlds/test/art/Legendary" style="--rar: var(--bxf-rarity-legendary)"><span class="bxf-lib__rar" aria-hidden="true"></span><span class="bxf-lib__name">Legendary</span></button>
+      
+    </div>
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 50px" data-lib-folder="worlds/test/art/Portraits%20of%20the%20Northern%20Reaches">
+      <button type="button" class="bxf-lib__twist is-leaf" data-lib="toggle" data-path="worlds/test/art/Portraits%20of%20the%20Northern%20Reaches" tabindex="-1" aria-hidden="true">▸</button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="worlds/test/art/Portraits%20of%20the%20Northern%20Reaches"><i class="fa-solid fa-folder bxf-lib__fic" inert></i><span class="bxf-lib__name">Portraits of the Northern Reaches</span></button>
+      
+    </div>
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 50px" data-lib-folder="worlds/test/art/empty">
+      <button type="button" class="bxf-lib__twist is-leaf" data-lib="toggle" data-path="worlds/test/art/empty" tabindex="-1" aria-hidden="true">▸</button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="worlds/test/art/empty"><i class="fa-solid fa-folder bxf-lib__fic" inert></i><span class="bxf-lib__name">empty</span></button>
+      
+    </div>
+    <div class="bxf-lib__row" role="treeitem" aria-expanded="false" style="--indent: 36px" data-lib-folder="worlds/test/maps">
+      <button type="button" class="bxf-lib__twist" data-lib="toggle" data-path="worlds/test/maps" tabindex="-1" aria-hidden="true">▸</button>
+      <button type="button" class="bxf-lib__node" data-lib="go" data-path="worlds/test/maps"><i class="fa-solid fa-folder bxf-lib__fic" inert></i><span class="bxf-lib__name">maps</span></button>
+      
+    </div>
+  </div>
+  <div class="bxf-lib__homeline"><span class="bxf-lib__cap">Opens here first</span><span class="bxf-lib__hometext" title="Core data / icons/weapons">Core data / icons/weapons</span></div>
+</aside>
+
+<main class="bxf-lib__main" data-lib-drop style="--tile: 96px">
+    <div class="bxf-lib__sub"><span>Folders · 4</span></div>
+  <div class="bxf-lib__folders">
+    <button type="button" class="bxf-lib__folder" data-lib="go" data-path="worlds/test/art/Weapons" data-lib-folder="worlds/test/art/Weapons">
+      <span class="bxf-lib__peek"><img src="icons/weapons/swords/greatsword-blue.webp" alt="" loading="lazy" decoding="async" draggable="false"><img src="icons/weapons/swords/greatsword-crossguard-barbed.webp" alt="" loading="lazy" decoding="async" draggable="false"><img src="icons/weapons/swords/greatsword-crossguard-blue.webp" alt="" loading="lazy" decoding="async" draggable="false"><img src="icons/weapons/swords/greatsword-crossguard-curved.webp" alt="" loading="lazy" decoding="async" draggable="false"><i class="fa-solid fa-folder bxf-lib__fo" inert></i></span>
+      <span class="bxf-lib__fname"><span class="bxf-lib__name">Weapons</span></span>
+      <small class="bxf-lib__fcount">9 pictures</small>
+    </button>
+    <button type="button" class="bxf-lib__folder" data-lib="go" data-path="worlds/test/art/Legendary" data-lib-folder="worlds/test/art/Legendary" style="--rar: var(--bxf-rarity-legendary)">
+      <span class="bxf-lib__peek"><img src="icons/weapons/swords/greatsword-crossguard-silver.webp" alt="" loading="lazy" decoding="async" draggable="false"><img src="icons/weapons/swords/greatsword-crossguard-steel.webp" alt="" loading="lazy" decoding="async" draggable="false"><img src="icons/weapons/swords/greatsword-evil-green.webp" alt="" loading="lazy" decoding="async" draggable="false"><i class="fa-solid fa-folder bxf-lib__fo" inert></i></span>
+      <span class="bxf-lib__fname"><span class="bxf-lib__rar" aria-hidden="true"></span><span class="bxf-lib__name">Legendary</span></span>
+      <small class="bxf-lib__fcount">3 pictures</small>
+    </button>
+    <button type="button" class="bxf-lib__folder" data-lib="go" data-path="worlds/test/art/Portraits%20of%20the%20Northern%20Reaches" data-lib-folder="worlds/test/art/Portraits%20of%20the%20Northern%20Reaches">
+      <span class="bxf-lib__peek"><img src="icons/weapons/swords/greatsword-flamberge.webp" alt="" loading="lazy" decoding="async" draggable="false"><i class="fa-solid fa-folder bxf-lib__fo" inert></i></span>
+      <span class="bxf-lib__fname"><span class="bxf-lib__name">Portraits of the Northern Reaches</span></span>
+      <small class="bxf-lib__fcount">1 picture</small>
+    </button>
+    <button type="button" class="bxf-lib__folder" data-lib="go" data-path="worlds/test/art/empty" data-lib-folder="worlds/test/art/empty">
+      <span class="bxf-lib__peek is-empty"><i class="fa-solid fa-folder bxf-lib__fo" inert></i></span>
+      <span class="bxf-lib__fname"><span class="bxf-lib__name">empty</span></span>
+      <small class="bxf-lib__fcount">0 pictures</small>
+    </button>
+    <button type="button" class="bxf-lib__folder is-new" data-lib="newFolder"><i class="fa-solid fa-folder-plus" inert></i><span>New folder</span></button>
+  </div>
+    <div class="bxf-lib__sub"><span>Pictures in art · 4</span><button type="button" class="bxf-lib__subtoggle" data-lib="subfolders" aria-pressed="false"><span class="bxf-lib__sw" aria-hidden="true"></span>Also from subfolders</button></div>
+  
+  <div class="bxf-lib__grid" role="listbox" aria-label="Images" tabindex="0">
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/machete.webp" aria-label="machete.webp" tabindex="-1" draggable="true">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/machete.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">machete.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/scimitar-blue.webp" aria-label="scimitar-blue.webp" tabindex="-1" draggable="true">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/scimitar-blue.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">scimitar-blue.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/scimitar-bone.webp" aria-label="scimitar-bone.webp" tabindex="-1" draggable="true">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/scimitar-bone.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">scimitar-bone.webp</span>
+    </button>
+    <button type="button" class="bxf-lib__tile" role="option" aria-selected="false" data-lib-tile="icons/weapons/swords/scimitar-broad.webp" aria-label="scimitar-broad.webp" tabindex="-1" draggable="true">
+      
+      
+      <span class="bxf-lib__thumb"><img src="icons/weapons/swords/scimitar-broad.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="bxf-lib__tname">scimitar-broad.webp</span>
+    </button>
+  </div>
+  
+    </main>
+
+<aside class="bxf-lib__preview is-blank" data-lib-preview>
+  <span class="bxf-lib__cap">Preview</span>
+  <div class="bxf-lib__stage"><img src="" alt="" data-lib-pimg><span class="bxf-lib__hint">Point at or click an image</span></div>
+  <div class="bxf-lib__pname"><b data-lib-pname></b></div>
+  <div class="bxf-lib__ppath" data-lib-ppath></div>
+  <div class="bxf-lib__psize" data-lib-psize></div>
+  
+</aside>
+
+<footer class="bxf-lib__foot">
+  <span class="bxf-lib__status" data-lib-status aria-live="polite">4 pictures · 4 folders</span>
+  <span class="bxf-lib__sizes"><span>Tile size</span><span class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-lib="tile" data-value="s" aria-pressed="false">S</button><button type="button" class="bxf-seg__opt is-on" data-lib="tile" data-value="m" aria-pressed="true">M</button><button type="button" class="bxf-seg__opt" data-lib="tile" data-value="l" aria-pressed="false">L</button></span></span>
+  
+  <span class="bxf-lib__actions">
+    <button type="button" class="bxf-btn bxf-btn--quiet" data-lib="none">None</button>
+    <button type="button" class="bxf-btn bxf-btn--quiet" data-lib="cancel">Cancel</button>
+    <button type="button" class="bxf-btn bxf-btn--primary" data-lib="pick" disabled>Use image</button>
+  </span>
+</footer>
+</section></div></body></html>

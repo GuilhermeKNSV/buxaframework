@@ -2,13 +2,14 @@ import { TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { openPopover } from "../base/popover.mjs";
 import { deepClone } from "../../core/deep.mjs";
-import { RARITIES } from "../../core/rarity.mjs";
+import { readAlbums, albumById } from "../../core/media/albums.mjs";
 import {
   parentOf, isImagePath, fileName, decodeName, toggleImageFavorite, toggleFolderFavorite,
   pushRecent, openingFolder, scanFolder, moveIndex, visibleFiles, LIMITS, TILE_SIZES
 } from "../../core/media/library.mjs";
 import { buildLibraryView } from "./image-library-context.mjs";
 import { createLibraryIo } from "./image-library-io.mjs";
+import { createLibraryManage } from "./image-library-manage.mjs";
 
 /**
  * Buxa Image Library (design m2d/ImageLibrary, approved 2026-11-09): replaces Foundry's image browser for every
@@ -51,6 +52,8 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
     #searchTimer = null;
     #scanToken = null;
     #endWatch = null;
+    #albumHook = null;
+    #peeking = false;
 
     constructor({ current = "", type = "image", allowNone = false, title, resolve, last = false, multi = 0, ...rest } = {}) {
       const prefs = deepClone(registry.get("imageLibraryPrefs"));
@@ -62,9 +65,15 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
       this.s = {
         source: start.source, path: start.path, query: "", collection: "all", selected: type === "folder" ? null : (isImagePath(cur) ? cur : null),
         shown: LIMITS.shown, scan: null, prefs, used: type === "folder" ? new Map() : io.inUse(), home, expanded: new Set(),
+        album: null, back: [], forward: [], albumOpen: new Set(),
         folderMode: type === "folder", allowNone, multi: type === "folder" ? 0 : Math.max(0, Math.min(6, multi | 0)), picked: [], isGM: env.game.user?.isGM === true, title: title ?? L("BUXA.Lib.Title"), error: null
       };
       this.#expandTo(this.s.path);
+      this.manage = createLibraryManage({
+        s: this.s, io, env, registry, templateRoot: TEMPLATE_ROOT, newId: () => env.foundry.utils.randomID(),
+        root: () => this.element, scope: () => this.bxfScope, render: (parts) => this.rendered && this.render({ parts }),
+        afterFolderChange: (source, path) => this.#afterFolderChange(source, path)
+      });
     }
 
     get bxfStateKey() { return "image-library"; }
@@ -73,7 +82,8 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
     async _prepareContext(options) {
       const context = await super._prepareContext(options);
       const s = this.s;
-      return { ...context, ...buildLibraryView({ ...s, listings: io.cached(s.source), canUpload: !s.folderMode && io.canUpload(s.source, s.path) }, { localize: L, format: F }), multi: s.multi > 1 };
+      const canWrite = io.canUpload(s.source, s.path);
+      return { ...context, ...buildLibraryView({ ...s, albums: readAlbums(registry.get("imageAlbums")), listings: io.cached(s.source), canWrite, canUpload: !s.folderMode && !s.album && canWrite }, { localize: L, format: F }), multi: s.multi > 1 };
     }
 
     async _onFirstRender(context, options) {
@@ -96,19 +106,55 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
       sc.listen(root, "input", (e) => { if (e.target.matches?.("[data-lib-search]")) this.#onSearch(e.target.value); });
       sc.listen(root, "change", (e) => { if (e.target.matches?.("[data-lib-file]")) this.#upload([...e.target.files]); });
       sc.listen(root, "keydown", (e) => this.#onKey(e));
+      // Right-click: a folder (tree, favorites, tiles), an album (GM), a picture (GM: albums).
       sc.listen(root, "contextmenu", (e) => {
-        const b = e.target.closest?.('[data-lib="go"], [data-lib="goFav"]');
-        if (!b) return;
+        const album = e.target.closest?.('[data-lib="goAlbum"][data-album]');
+        const folder = e.target.closest?.('[data-lib="go"], [data-lib="goFav"]');
+        const tile = e.target.closest?.("[data-lib-tile]");
+        if (!album && !folder && !tile) return;
         e.preventDefault();
-        this.#folderMenu(b, b.dataset.source ?? this.s.source, b.dataset.path ?? "");
+        if (album?.dataset.album) return this.manage.albumMenu(album, album.dataset.album);
+        if (folder) return this.#folderMenu(folder, folder.dataset.source ?? this.s.source, folder.dataset.path ?? "");
+        const p = tile.dataset.libTile;
+        this.manage.pictureMenu(tile, this.s.picked.includes(p) ? [...this.s.picked] : [p]);
       });
-      sc.listen(root, "dragover", (e) => { if (e.target.closest?.("[data-lib-drop]") && e.dataTransfer?.types?.includes("Files") && io.canUpload(this.s.source, this.s.path)) e.preventDefault(); });
+      // Pictures drag onto a folder (copied there) or an album (added, GM); files from the computer upload.
+      sc.listen(root, "dragstart", (e) => {
+        const t = e.target.closest?.("[data-lib-tile]");
+        if (!t) return;
+        const p = t.dataset.libTile;
+        e.dataTransfer.setData("text/plain", JSON.stringify({ type: "BuxaLibImages", paths: this.s.picked.includes(p) ? [...this.s.picked] : [p] }));
+        e.dataTransfer.effectAllowed = "copy";
+      });
+      const dropAt = (e) => {
+        const files = e.dataTransfer?.types?.includes("Files");
+        const album = e.target.closest?.("[data-lib-album-drop]");
+        if (album) return !files && this.s.isGM ? album : null;
+        const folder = e.target.closest?.("[data-lib-folder]");
+        if (folder) return io.canUpload(folder.dataset.source ?? this.s.source, folder.dataset.libFolder) ? folder : null;
+        const main = e.target.closest?.("[data-lib-drop]");
+        return main && files && !this.s.album && io.canUpload(this.s.source, this.s.path) ? main : null;
+      };
+      const clearOver = () => { for (const x of root.querySelectorAll(".is-dropover")) x.classList.remove("is-dropover"); };
+      sc.listen(root, "dragover", (e) => { const z = dropAt(e); if (!z) return; e.preventDefault(); if (!z.classList.contains("is-dropover")) { clearOver(); z.classList.add("is-dropover"); } });
+      sc.listen(root, "dragleave", (e) => { if (!root.contains(e.relatedTarget)) clearOver(); });
       sc.listen(root, "drop", (e) => {
-        if (!e.target.closest?.("[data-lib-drop]") || !e.dataTransfer?.files?.length) return;
+        const z = dropAt(e);
+        clearOver();
+        if (!z) return;
         e.preventDefault();
         e.stopPropagation();
-        if (io.canUpload(this.s.source, this.s.path)) this.#upload([...e.dataTransfer.files]);
+        const files = [...(e.dataTransfer?.files ?? [])];
+        let data;
+        try { data = JSON.parse(e.dataTransfer?.getData("text/plain") || "null"); } catch { data = null; }
+        const paths = data?.type === "BuxaLibImages" && Array.isArray(data.paths) ? data.paths.filter((x) => typeof x === "string") : [];
+        if (z.dataset.libAlbumDrop) return paths.length && this.manage.addToAlbum(z.dataset.libAlbumDrop, paths);
+        const source = z.dataset.source ?? this.s.source;
+        const target = z.dataset.libFolder ?? this.s.path;
+        if (files.length) return this.#upload(files, source, target);
+        if (paths.length && !(source === this.s.source && target === this.s.path)) return this.manage.copyInto(paths, source, target);
       });
+      this.#albumHook = env.Hooks.on("updateSetting", (setting) => { if (setting.key?.endsWith(".imageAlbums") && this.rendered) this.render({ parts: ["tree", "grid", "foot", "head"] }); });
       // Opening reads the folder fresh: pictures added since (by Foundry's file picker, another user, on disk) show up.
       scans.delete(`${this.s.source}:${this.s.path}`);
       this.#load({ fresh: true });
@@ -118,6 +164,9 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
       await super._onRender(context, options);
       this.#markPicked();
       this.#watchEnd();
+      this.#loadPeeks();
+      // The tree follows where you are.
+      if (options.parts?.includes?.("tree")) this.element.querySelector("[data-lib-current]")?.scrollIntoView({ block: "nearest" });
       // The picture's real size, once it has loaded.
       const img = this.element.querySelector("[data-lib-pimg]");
       if (img) {
@@ -131,6 +180,7 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
       this.#savePrefs(true);
       if (this.#scanToken) this.#scanToken.aborted = true;
       this.#endWatch?.disconnect();
+      if (this.#albumHook) env.Hooks.off("updateSetting", this.#albumHook);
       clearTimeout(this.#searchTimer);
       if (!this.#settled) { this.#settled = true; this.#resolve(null); }
       super._onClose(options);
@@ -159,14 +209,81 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
       }
       if (`${s.source}:${s.path}` !== want && !s.error) return;
       if (this.rendered) await this.render({ parts: ["head", "tree", "grid", "foot"] });
-      // A folder shows every image in it and in all its subfolders (owner feedback 2026-11-09).
-      if (!s.folderMode && !s.error) this.#startScan();
+      // Board 66: a folder shows its own pictures; its subfolders' too when the switch is on or when searching.
+      if (!s.folderMode && !s.error && this.#deep()) this.#startScan();
     }
 
-    async #go(source, path) {
+    #deep() { return Boolean(this.s.query.trim()) || this.s.prefs.subfolders === true; }
+
+    /** Where you are, for back and forward. */
+    #here() { return { source: this.s.source, path: this.s.path, album: this.s.album }; }
+    #remember() {
+      const s = this.s;
+      const now = this.#here();
+      const last = s.back.at(-1);
+      if (!last || last.source !== now.source || last.path !== now.path || last.album !== now.album) s.back = [...s.back, now].slice(-50);
+      s.forward = [];
+    }
+    #travel(dir) {
+      const s = this.s;
+      const from = dir === "back" ? s.back : s.forward;
+      const to = from.at(-1);
+      if (!to) return;
+      const here = this.#here();
+      if (dir === "back") { s.back = s.back.slice(0, -1); s.forward = [...s.forward, here]; } else { s.forward = s.forward.slice(0, -1); s.back = [...s.back, here]; }
+      if (to.album && albumById(readAlbums(registry.get("imageAlbums")), to.album)) return this.#openAlbum(to.album, false);
+      return this.#go(to.source, to.path, false);
+    }
+
+    /** An album (board 66 C + E): its pictures in the grid; the folder stays where it was underneath. */
+    async #openAlbum(id, remember = true) {
+      const s = this.s;
+      if (remember) this.#remember();
+      if (this.#scanToken) this.#scanToken.aborted = true;
+      s.album = id || null;
+      s.shown = LIMITS.shown;
+      if (s.collection !== "all") s.collection = "all";
+      await this.render({ parts: ["head", "tree", "grid", "foot"] });
+      const grid = this.element?.querySelector(".bxf-lib__main");
+      if (grid) grid.scrollTop = 0;
+      if (!s.album) return this.#load();
+    }
+
+    /** Subfolder tiles show a peek of their pictures: read the folders not read yet, a few at a time. */
+    async #loadPeeks() {
+      const s = this.s;
+      if (this.#peeking || s.album || !this.element) return;
+      const known = io.cached(s.source);
+      const dirs = (known.get(`${s.source}:${s.path}`)?.dirs ?? []).slice(0, LIMITS.folderTiles).filter((d) => !known.has(`${s.source}:${d}`));
+      if (!dirs.length) return;
+      this.#peeking = true;
+      const where = `${s.source}:${s.path}`;
+      try {
+        for (let i = 0; i < dirs.length; i += 6) {
+          await Promise.all(dirs.slice(i, i + 6).map((d) => io.list(s.source, d).catch(() => null)));
+          if (`${s.source}:${s.path}` !== where || !this.rendered) return;
+        }
+      } finally { this.#peeking = false; }
+      if (`${s.source}:${s.path}` === where && this.rendered) this.render({ parts: ["grid", "tree"] });
+    }
+
+    /** After a new folder, an upload or a copy: read the folder again and redraw. */
+    async #afterFolderChange(source, path) {
+      io.forget(source, path);
+      scans.clear();
+      if (this.s.source === source && this.s.path === path) this.s.scan = null;
+      await io.list(source, path, { fresh: true }).catch(() => null);
+      if (path) this.s.expanded.add(path);
+      if (this.rendered) await this.render({ parts: ["tree", "grid", "foot"] });
+      if (this.#deep() && this.s.source === source && this.s.path === path) this.#startScan();
+    }
+
+    async #go(source, path, remember = true) {
       // The scan of the folder being left must stop writing into this one.
       if (this.#scanToken) this.#scanToken.aborted = true;
+      if (remember) this.#remember();
       const s = this.s;
+      s.album = null;
       s.source = source;
       s.path = path;
       s.shown = LIMITS.shown;
@@ -198,7 +315,7 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
       clearTimeout(this.#searchTimer);
       this.#searchTimer = setTimeout(() => {
         this.s.shown = LIMITS.shown;
-        if (!this.s.scan && !this.s.folderMode) this.#startScan();
+        if (!this.s.scan && !this.s.folderMode && !this.s.album && this.#deep()) this.#startScan();
         else this.#redrawGrid();
       }, 220);
     }
@@ -268,8 +385,10 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
 
     #visible() {
       const s = this.s;
-      const files = s.scan?.images ?? io.cached(s.source).get(`${s.source}:${s.path}`)?.files ?? [];
-      return visibleFiles({ files, query: s.query, collection: s.collection, prefs: s.prefs, used: s.used }).slice(0, s.shown);
+      const own = io.cached(s.source).get(`${s.source}:${s.path}`)?.files ?? [];
+      const album = s.album ? albumById(readAlbums(registry.get("imageAlbums")), s.album) : null;
+      const files = album ? album.images : this.#deep() ? s.scan?.images ?? own : own;
+      return visibleFiles({ files, query: s.query, collection: album ? "all" : s.collection, prefs: s.prefs, used: s.used }).slice(0, s.shown);
     }
 
     #select(path) {
@@ -337,11 +456,18 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
       const v = b.dataset.value;
       switch (b.dataset.lib) {
         case "source": if (v !== s.source) this.#go(v, ""); break;
-        case "collection": s.collection = v; s.shown = LIMITS.shown; if (v === "all" && !s.scan) this.#startScan(); else this.#redrawGrid(); break;
+        case "collection": s.collection = v; s.shown = LIMITS.shown; if (s.album) { s.album = null; this.render({ parts: ["head", "tree"] }); } if (v !== "all" || !this.#deep() || s.scan) this.#redrawGrid(); else this.#startScan(); break;
         case "go": this.#go(s.source, b.dataset.path); break;
         case "goFav": this.#go(b.dataset.source, b.dataset.path); break;
         case "home": this.#go(s.home.source, s.home.path); break;
-        case "up": this.#go(s.source, parentOf(s.path)); break;
+        case "up": if (s.album) this.#openAlbum(albumById(readAlbums(registry.get("imageAlbums")), s.album)?.parent ?? null); else this.#go(s.source, parentOf(s.path)); break;
+        case "back": case "forward": this.#travel(b.dataset.lib); break;
+        case "newFolder": this.manage.newFolder(b, s.source, s.path); break;
+        case "crumbMenu": this.#subfolderMenu(b, b.dataset.path); break;
+        case "subfolders": s.prefs = { ...s.prefs, subfolders: !s.prefs.subfolders }; this.#savePrefs(); s.shown = LIMITS.shown; if (this.#deep() && !s.scan) this.#startScan(); else this.#redrawGrid(); break;
+        case "goAlbum": this.#openAlbum(b.dataset.album || null); break;
+        case "albumToggle": { const id = b.dataset.album; if (s.albumOpen.has(id)) s.albumOpen.delete(id); else s.albumOpen.add(id); this.render({ parts: ["tree"] }); break; }
+        case "newAlbum": this.manage.newAlbum(b); break;
         case "toggle": this.#toggle(b.dataset.path); break;
         case "tile": s.prefs = { ...s.prefs, tile: v in TILE_SIZES ? v : "m" }; this.#savePrefs(); this.render({ parts: ["grid", "foot"] }); break;
         case "favFolder": s.prefs = toggleFolderFavorite(s.prefs, s.source, s.path); this.#savePrefs(); this.render({ parts: ["head", "tree"] }); break;
@@ -363,6 +489,9 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
         if (e.key === "ArrowDown") { e.preventDefault(); this.element.querySelector(".bxf-lib__grid")?.focus(); }
         return;
       }
+      // Board 66: Backspace or Alt + ← goes back, Alt + → forward.
+      if (e.key === "Backspace" || (e.altKey && e.key === "ArrowLeft")) { e.preventDefault(); return this.#travel("back"); }
+      if (e.altKey && e.key === "ArrowRight") { e.preventDefault(); return this.#travel("forward"); }
       if (e.target.closest?.(".bxf-lib__grid") || e.target.closest?.("[data-lib-tile]")) {
         const list = this.#visible();
         const grid = this.element.querySelector(".bxf-lib__grid");
@@ -377,24 +506,17 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
       }
     }
 
-    async #upload(files) {
-      const s = this.s;
-      const images = files.filter((f) => isImagePath(f.name));
-      if (!images.length) return notices.warn(L("BUXA.Lib.UploadNotImage"));
-      let last = null;
-      let ok = 0;
-      for (const f of images) {
-        // Foundry's upload answers no path on failure instead of throwing: count only real uploads.
-        let path;
-        try { path = await io.upload(s.source, s.path, f); } catch { path = null; }
-        if (path) { ok += 1; last = path; } else notices.error(F("BUXA.Lib.UploadFailed", { name: f.name }));
-      }
-      scans.clear();
-      s.scan = null;
-      await io.list(s.source, s.path, { fresh: true }).catch(() => null);
-      if (last) { s.selected = last; notices.info(F("BUXA.Lib.Uploaded", { n: ok })); }
-      await this.render({ parts: ["preview"] });
-      this.#startScan();
+    /** Files from the computer into a folder (the open one by default); the last one is selected. */
+    async #upload(files, source = this.s.source, target = this.s.path) {
+      const last = await this.manage.uploadTo(files, source, target);
+      if (last && source === this.s.source && target === this.s.path) { this.s.selected = last; await this.render({ parts: ["preview", "grid"] }); }
+    }
+
+    /** The ▾ next to the folder's name: its subfolders, to jump into one. */
+    async #subfolderMenu(anchor, path) {
+      const dirs = (await io.list(this.s.source, path).catch(() => null))?.dirs ?? [];
+      const key = await this.manage.askMenu(anchor, dirs.length ? dirs.map((d) => ({ key: d, label: decodeName(d.split("/").pop()) })) : [{ key: "", label: L("BUXA.Lib.NoSubfolders"), disabled: true }]);
+      if (key) this.#go(this.s.source, key);
     }
 
     /** Right-click a folder: always open here (you), home for everyone (GM), favorite. */
@@ -407,6 +529,8 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
         isStart ? { key: "unstart", label: L("BUXA.Lib.Menu.Unstart"), detail: L("BUXA.Lib.Menu.UnstartDetail") }
           : { key: "start", label: L("BUXA.Lib.Menu.Start"), detail: L("BUXA.Lib.Menu.StartDetail") },
         s.isGM && !isHome ? { key: "home", label: L("BUXA.Lib.Menu.Home"), detail: L("BUXA.Lib.Menu.HomeDetail") } : null,
+        io.canUpload(source, path) ? { key: "newFolder", label: L("BUXA.Lib.Menu.NewFolder") } : null,
+        io.canUpload(source, path) ? { key: "uploadHere", label: L("BUXA.Lib.Menu.UploadHere") } : null,
         path ? { key: "fav", label: L(fav ? "BUXA.Lib.Menu.Unfav" : "BUXA.Lib.Menu.Fav") } : null,
         io.canUpload(source, path) ? { key: "rarities", label: L("BUXA.Lib.Menu.Rarities"), detail: L("BUXA.Lib.Menu.RaritiesDetail") } : null
       ].filter(Boolean);
@@ -423,28 +547,11 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
             this.render({ parts: ["tree"] });
           } else if (key === "home") this.#setHome(source, path);
           else if (key === "fav") { s.prefs = toggleFolderFavorite(s.prefs, source, path); this.#savePrefs(); this.render({ parts: ["head", "tree"] }); }
-          else if (key === "rarities") this.#addRarityFolders(source, path);
+          else if (key === "rarities") this.manage.rarityFolders(source, path);
+          else if (key === "newFolder") this.manage.newFolder(anchor, source, path);
+          else if (key === "uploadHere") this.manage.pickFiles((files) => this.#upload(files, source, path));
         }
       });
-    }
-
-    /** One folder per rarity (its shown name) inside this one; folders already there are kept. */
-    async #addRarityFolders(source, path) {
-      const s = this.s;
-      const have = new Set(((await io.list(source, path, { fresh: true }).catch(() => null))?.dirs ?? []).map((d) => decodeName(d.split("/").pop()).toLowerCase()));
-      const names = RARITIES.map((r) => L(`BUXA.Rarity.${r}`)).filter((n) => !have.has(n.toLowerCase()));
-      if (!names.length) return notices.info(L("BUXA.Lib.RaritiesNone"));
-      let made = 0;
-      let error = null;
-      for (const n of names) {
-        try { await io.makeFolder(source, path ? `${path}/${n}` : n); made++; } catch (err) { error ??= String(err?.message ?? err); }
-      }
-      io.forget(source, path);
-      await io.list(source, path, { fresh: true }).catch(() => null);
-      if (path) s.expanded.add(path);
-      if (error) notices.warn(F("BUXA.Lib.RaritiesFailed", { error }));
-      if (made) notices.info(F("BUXA.Lib.RaritiesMade", { n: made }));
-      this.render({ parts: ["tree"] });
     }
 
     async #setHome(source, path) {

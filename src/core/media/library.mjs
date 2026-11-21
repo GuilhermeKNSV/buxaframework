@@ -9,7 +9,7 @@ export const IMAGE_EXTENSIONS = Object.freeze(["apng", "avif", "bmp", "gif", "jp
 export const SOURCES = Object.freeze(["data", "public"]);
 export const COLLECTIONS = Object.freeze(["all", "favorites", "recent", "used"]);
 export const TILE_SIZES = Object.freeze({ s: 76, m: 96, l: 132 });
-export const LIMITS = Object.freeze({ favImages: 500, favFolders: 50, recent: 40, scanFolders: 400, shown: 200 });
+export const LIMITS = Object.freeze({ favImages: 500, favFolders: 50, recent: 40, scanFolders: 400, shown: 200, folderTiles: 120 });
 
 const isStr = (v) => typeof v === "string";
 const cleanPath = (p) => (isStr(p) ? p.trim().replace(/\\/g, "/").replace(/^\/+|\/+$/g, "") : "");
@@ -75,7 +75,7 @@ export function normalizeImageLibrary(raw) {
 // ---------- per-user preferences: favorites, recent, tile size, last place
 
 export function defaultPrefs() {
-  return { favImages: [], favFolders: [], recent: [], tile: "m", last: null, start: null, size: null };
+  return { favImages: [], favFolders: [], recent: [], tile: "m", last: null, start: null, size: null, subfolders: false };
 }
 
 /** Never throws, never refuses: bad entries are dropped so one broken value never loses the rest. */
@@ -90,6 +90,8 @@ export function normalizePrefs(raw) {
     .filter((f, i, all) => all.findIndex((g) => g.source === f.source && g.path === f.path) === i)
     .slice(0, LIMITS.favFolders);
   if (raw?.tile in TILE_SIZES) v.tile = raw.tile;
+  // Board 66: a folder shows its own pictures; this switch adds the pictures of its subfolders (as before).
+  v.subfolders = raw?.subfolders === true;
   if (SOURCES.includes(raw?.last?.source) && safe(raw?.last?.path ?? "")) v.last = { source: raw.last.source, path: cleanPath(raw.last.path) };
   // "Always open here" (right-click a folder): wins over the current picture's folder and the last folder.
   if (SOURCES.includes(raw?.start?.source) && safe(raw?.start?.path ?? "")) v.start = { source: raw.start.source, path: cleanPath(raw.start.path) };
@@ -222,4 +224,23 @@ export function moveIndex(index, key, count, perRow) {
   if (step === undefined) return index;
   if (index < 0) return 0;
   return Math.max(0, Math.min(count - 1, i + step));
+}
+
+/**
+ * Folder tiles (board 66 A): each subfolder with a peek of up to 4 of its own pictures and how many it holds.
+ * listing(path) → { dirs, files } | undefined (not read yet: no peek, count unknown).
+ * → [{ path, name, peek: [path], count (number | null), folders (number | null) }]
+ */
+export function folderTiles(dirs, listing) {
+  return (dirs ?? []).map((d) => {
+    const l = listing(d);
+    const pics = l ? l.files.filter(isImagePath) : null;
+    return { path: d, name: decodeName(cleanPath(d).split("/").pop() ?? ""), peek: pics ? pics.slice(0, 4) : [], count: pics ? pics.length : null, folders: l ? l.dirs.length : null };
+  });
+}
+
+/** A new folder name: no slashes, no dots at the ends, nothing the server refuses; "" when unusable. */
+export function folderName(raw) {
+  const n = String(raw ?? "").trim().replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").replace(/^\.+|\.+$/g, "").trim();
+  return n.length > 80 ? n.slice(0, 80).trim() : n;
 }

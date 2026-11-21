@@ -1,12 +1,28 @@
 <main class="bxf-lib__main" data-lib-drop style="--tile: {{tileSize}}px">
   {{#if error}}<div class="bxf-lib__empty" role="alert"><b>{{localize "BUXA.Lib.Error"}}</b><span>{{error}}</span></div>
   {{else if loading}}<div class="bxf-lib__empty"><b>{{localize "BUXA.Lib.Loading"}}</b></div>
-  {{else if folderMode}}<div class="bxf-lib__empty"><b>{{localize "BUXA.Lib.FolderModeTitle"}}</b><span>{{localize "BUXA.Lib.FolderModeHint"}}</span></div>
+  {{else}}
+  {{#if showFolderHead}}
+  <div class="bxf-lib__sub"><span>{{foldersCap}}</span></div>
+  <div class="bxf-lib__folders">
+    {{#each folders}}
+    <button type="button" class="bxf-lib__folder" data-lib="go" data-path="{{path}}" data-lib-folder="{{path}}"{{#if rarity}} style="--rar: {{rarity}}"{{/if}}>
+      <span class="bxf-lib__peek{{#unless peek.length}} is-empty{{/unless}}">{{#each peek}}<img src="{{this}}" alt="" loading="lazy" decoding="async" draggable="false">{{/each}}<i class="fa-solid fa-folder bxf-lib__fo" inert></i></span>
+      <span class="bxf-lib__fname">{{#if rarity}}<span class="bxf-lib__rar" aria-hidden="true"></span>{{/if}}<span class="bxf-lib__name">{{name}}</span></span>
+      <small class="bxf-lib__fcount">{{countText}}</small>
+    </button>
+    {{/each}}
+    {{#if canNewFolderTile}}<button type="button" class="bxf-lib__folder is-new" data-lib="newFolder"><i class="fa-solid fa-folder-plus" inert></i><span>{{localize "BUXA.Lib.NewFolder"}}</span></button>{{/if}}
+  </div>
+  {{/if}}
+  {{#if folderMode}}<div class="bxf-lib__empty"><b>{{localize "BUXA.Lib.FolderModeTitle"}}</b><span>{{localize "BUXA.Lib.FolderModeHint"}}</span></div>
   {{else if empty}}<div class="bxf-lib__empty"><b>{{empty.title}}</b><span>{{empty.hint}}</span></div>
   {{else}}
+  <div class="bxf-lib__sub"><span>{{picturesCap}}</span>{{#if showSubToggle}}<button type="button" class="bxf-lib__subtoggle{{#if subfolders}} is-on{{/if}}" data-lib="subfolders" aria-pressed="{{subfolders}}"><span class="bxf-lib__sw" aria-hidden="true"></span>{{localize "BUXA.Lib.SubToggle"}}</button>{{/if}}</div>
+  {{#if noPictures}}<p class="bxf-lib__nopics">{{localize "BUXA.Lib.NoPicturesHere"}}</p>{{/if}}
   <div class="bxf-lib__grid" role="listbox" aria-label="{{localize "BUXA.Lib.Images"}}" tabindex="0">
     {{#each tiles}}
-    <button type="button" class="bxf-lib__tile{{#if sel}} is-sel{{/if}}" role="option" aria-selected="{{sel}}" data-lib-tile="{{path}}" aria-label="{{name}}" tabindex="-1">
+    <button type="button" class="bxf-lib__tile{{#if sel}} is-sel{{/if}}" role="option" aria-selected="{{sel}}" data-lib-tile="{{path}}" aria-label="{{name}}" tabindex="-1" draggable="true">
       {{#if used}}<span class="bxf-lib__use">{{localize "BUXA.Lib.InUse"}}</span>{{/if}}
       {{#if fav}}<span class="bxf-lib__tfav" aria-hidden="true">★</span>{{/if}}
       <span class="bxf-lib__thumb"><img src="{{src}}" alt="" loading="lazy" decoding="async" draggable="false"></span>
@@ -15,5 +31,6 @@
     {{/each}}
   </div>
   {{#if more}}<div class="bxf-lib__end" data-lib-end aria-hidden="true"></div>{{/if}}
+  {{/if}}
   {{/if}}
 </main>

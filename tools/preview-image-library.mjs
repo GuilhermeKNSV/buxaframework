@@ -6,6 +6,7 @@ import Handlebars from "handlebars";
 import { chromium } from "playwright";
 import { defaultPrefs, usedImages, defaultImageLibrary } from "../src/core/media/library.mjs";
 import { buildLibraryView } from "../src/ui/apps/image-library-context.mjs";
+import { readAlbums } from "../src/core/media/albums.mjs";
 import { foundryHead, foundryWindow, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -36,7 +37,18 @@ const states = {
   search: { ...base, query: "blade", scan: { busy: true, images: files.slice(0, 6), folders: 12, partial: false } },
   empty: { ...base, collection: "favorites", prefs: { ...prefs, favImages: [] }, selected: null },
   upload: { ...base, source: "data", path: "worlds/test/portraits", listings: new Map([["data:", { dirs: ["worlds"], files: [] }], ["data:worlds/test/portraits", { dirs: [], files: [] }]]), canUpload: true, selected: null, expanded: new Set() },
-  folder: { ...base, folderMode: true, selected: null, home: defaultImageLibrary().home }
+  folder: { ...base, folderMode: true, selected: null, home: defaultImageLibrary().home },
+  // Board 66 A: a folder with subfolder tiles (peeks of 4), its own pictures, back available, writable (New folder).
+  browse: { ...base, source: "data", path: "worlds/test/art", selected: null, back: [{ source: "data", path: "worlds/test", album: null }], canWrite: true, canUpload: true,
+    expanded: new Set(["worlds", "worlds/test", "worlds/test/art"]),
+    listings: new Map([["data:", { dirs: ["worlds"], files: [] }], ["data:worlds", { dirs: ["worlds/test"], files: [] }], ["data:worlds/test", { dirs: ["worlds/test/art", "worlds/test/maps"], files: [] }],
+      ["data:worlds/test/art", { dirs: ["worlds/test/art/Weapons", "worlds/test/art/Legendary", "worlds/test/art/Portraits%20of%20the%20Northern%20Reaches", "worlds/test/art/empty"], files: files.slice(20, 24) }],
+      ["data:worlds/test/art/Weapons", { dirs: [], files: files.slice(0, 9) }], ["data:worlds/test/art/Legendary", { dirs: ["x"], files: files.slice(9, 12) }],
+      ["data:worlds/test/art/Portraits%20of%20the%20Northern%20Reaches", { dirs: [], files: files.slice(12, 13) }], ["data:worlds/test/art/empty", { dirs: [], files: [] }]]) },
+  // Board 66 C + E: an album open (GM), nested albums in the tree.
+  album: { ...base, album: "a2", selected: files[4], back: [{ source: "public", path: "icons", album: null }], albumOpen: new Set(["a2"]),
+    albums: readAlbums({ albums: [{ id: "a1", name: "Legendary loot", color: "#f2ca43", images: files.slice(0, 2) }, { id: "a2", name: "Campaign 2", color: "#e07a7a", images: files.slice(2, 10) },
+      { id: "a3", name: "Act I bosses", color: "#7cc8ff", parent: "a2", images: [] }, { id: "a4", name: "Shops", color: "#5fd08a", parent: "a2", images: files.slice(0, 1) }] }) }
 };
 
 mkdirSync(`${root}design/previews`, { recursive: true });
