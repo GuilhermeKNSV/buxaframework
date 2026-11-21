@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Gives and default icons</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+body{margin:0;background:#2b2f37}*{box-sizing:border-box}
+.wrap{width:1660px;padding:40px 44px 48px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:16px}
+.tag{font:700 24px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:32px;height:32px;line-height:32px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:12px;padding:0 5px}
+.lead{font-size:16px;color:#c9d1e0;line-height:1.5;max-width:1260px}.lead b{color:#fff}
+.h2{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.06em;margin-top:18px;display:flex;align-items:center;gap:10px}
+.h2 i{font-style:normal;display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;background:#d9b25a;color:#1a1406;font-size:15px}
+.h2 em{font-style:normal;font:600 13px Barlow,sans-serif;color:#1a1406;background:#7fd68f;padding:2px 8px;letter-spacing:.04em}
+.note{font-size:14.5px;color:#aab2c3;line-height:1.5}.note b{color:#f2f4f8}
+.row{display:flex;gap:26px;align-items:flex-start}.col{display:flex;flex-direction:column;gap:12px}
+.win{background:#0d1220;border:1px solid #46526f;box-shadow:0 22px 50px rgba(0,0,0,.55);display:flex;flex-direction:column}
+.bar{height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.bar i{color:#8b95a8}
+.pad{padding:16px;display:flex;flex-direction:column;gap:12px}
+.cap{font:600 12px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8}
+.btn{height:32px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;border:1px solid #2c3652;background:#141b2c;font:600 14px Barlow,sans-serif;color:#e6e9f0;white-space:nowrap}
+.btn.gold{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.btn.q{background:none;border-color:transparent;color:#aab2c3}
+.seg{display:inline-flex;border:1px solid #2c3652}.seg span{padding:5px 10px;font:600 13px Barlow,sans-serif;color:#c9d1e0}.seg span.on{background:#d9b25a;color:#1a1406}
+.ic{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid var(--c,#46526f);background:color-mix(in srgb,var(--c,#46526f) 14%,#0b0f1a);color:var(--c,#c9d1e0);font-size:16px}
+.ic img{width:100%;height:100%;object-fit:cover}
+.give{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #1f2840;background:#10172a}
+.give .what{flex:1;min-width:0;display:flex;flex-direction:column}.give .what b{font-size:14.5px}.give .what small{color:#8b95a8;font-size:12.5px}
+.num{width:64px;height:30px;border:1px solid #2c3652;background:#0a0f1c;display:flex;align-items:center;justify-content:flex-end;padding:0 8px;font:700 15px Barlow,sans-serif;color:#7fd68f}
+.x{color:#8b95a8;font-size:14px;padding:0 4px}
+.pop{position:absolute;background:#0b1020;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.6);width:470px}
+.pop .srch{margin:10px;height:32px;border:1px solid #2c3652;background:#070b15;display:flex;align-items:center;gap:8px;padding:0 10px;color:#8b95a8;font-size:14px}
+.pop .grp{padding:4px 10px 10px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.tile{display:flex;align-items:center;gap:7px;padding:5px 6px;border:1px solid #1f2840;background:#10172a;font:500 13px Barlow,sans-serif;min-width:0}
+.tile .ic{width:26px;height:26px;font-size:12px}.tile span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tile.hov{border-color:#d9b25a;background:#1a2133}
+.card{width:330px;border:1px solid #55c86a;background:linear-gradient(180deg,#132719,#0d1220 60%);padding:16px;display:flex;flex-direction:column;gap:9px}
+.card h3{margin:0;font:700 26px 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#55c86a}
+.card .k{color:#55c86a;font-size:15px}
+.gl{display:flex;align-items:center;gap:9px;font-size:14.5px}.gl .ic{width:24px;height:24px;font-size:11px}.gl b{color:#7fd68f;min-width:30px}
+.rule{height:1px;background:linear-gradient(90deg,transparent,#3c6b48 18%,#3c6b48 82%,transparent)}
+.flav{font-style:italic;color:#aab2c3;font-size:14px;line-height:1.45}
+.opt{border:2px solid #46526f;padding:14px 16px;background:#22262e;display:flex;flex-direction:column;gap:12px}
+.opt.rec{border-color:#d9b25a}
+.opt h4{margin:0;font:700 18px 'Barlow Condensed',sans-serif;letter-spacing:.05em;display:flex;align-items:center;gap:10px}
+.opt h4 b{background:#e6e9f0;color:#1a1406;padding:1px 8px}.opt.rec h4 b{background:#d9b25a}
+.opt h4 small{font:600 13px Barlow,sans-serif;color:#d9b25a;letter-spacing:.04em}
+.ig{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.it{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 8px;border:1px solid #1f2840;background:#10172a;font:500 13px Barlow,sans-serif;position:relative}
+.it .ic{width:52px;height:52px;font-size:22px}
+.it small{color:#8b95a8;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.it.set small{color:#7fd68f}
+.it.empty .ic{border-style:dashed;color:#8b95a8;background:#0b0f1a}
+.tr{display:flex;align-items:center;gap:10px;padding:6px 8px;border-bottom:1px solid #1a2235;font-size:14px}
+.tr .ic{width:30px;height:30px;font-size:13px}.tr>span:not(.ic){flex:1}
+.tr small{color:#8b95a8}
+.side{width:180px;flex:none;border-right:1px solid #1c2438;padding:10px 0;display:flex;flex-direction:column}
+.side span{padding:8px 14px;font:600 14px Barlow,sans-serif;color:#aab2c3}.side span.on{color:#fff;background:#1a2133;box-shadow:inset 3px 0 #d9b25a}
+.node{width:58px;height:58px;border:2px solid #4d98f0;box-shadow:0 0 14px #4d98f080;display:flex;align-items:center;justify-content:center;background:#0b1326;color:#4d98f0;font-size:24px}
+</style></head><body><div class="wrap">
+<div class="tag"><b>65</b>Items and skills give anything · default icons</div>
+<div class="lead">Two of your notes in one board. <b>1.</b> Items and skills get the same <b>Gives</b> list that skill tree nodes already have, so an item or skill can raise attributes, proficiencies, resources, combat stats, or give another item, skill or effect. <b>2.</b> A new <b>Icons</b> page in world settings: one picture per attribute, proficiency, resource and stat. A node, a card line or a tooltip with no picture of its own uses it; with none set, a built-in symbol shows (never an empty box). Pictures can be PNG, WEBP or <b>SVG</b>.</div>
+
+<div class="h2"><i>1</i>The Gives list (items, skills, tree nodes) <em>ONE LIST, SAME EVERYWHERE</em></div>
+<div class="note">Today an item's bonuses can only target attributes; tree nodes can also target resources, HP and damage reduction. Both move to one list of what can be given. Every row: <b>icon · what · amount · when</b> (worn / always / while known for skills). Pick how a row is added:</div>
+<div class="row">
+  <div class="opt rec" style="width:800px">
+    <h4><b>A</b>“+ Give” opens a picker of everything, with icons <small>RECOMMENDED</small></h4>
+    <div style="position:relative;height:470px">
+      <div class="win" style="width:470px">
+        <div class="bar">Configure item · Ring of Vigor <i class="fa-solid fa-xmark"></i></div>
+        <div class="pad">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span class="cap">Gives</span><span class="btn gold"><i class="fa-solid fa-plus"></i>Give</span></div>
+          <div class="give"><span class="ic" style="--c:#e07a7a"><i class="fa-solid fa-hand-fist"></i></span><span class="what"><b>Strength</b><small>Score</small></span><span class="num">+2</span><span class="seg"><span class="on">Worn</span><span>Always</span></span><span class="x"><i class="fa-solid fa-xmark"></i></span></div>
+          <div class="give"><span class="ic" style="--c:#3a6fd8"><i class="fa-solid fa-droplet"></i></span><span class="what"><b>Mana</b><small>Maximum</small></span><span class="num">+10</span><span class="seg"><span class="on">Worn</span><span>Always</span></span><span class="x"><i class="fa-solid fa-xmark"></i></span></div>
+          <div class="give"><span class="ic" style="--c:#d9b25a"><i class="fa-solid fa-feather"></i></span><span class="what"><b>Stealth</b><small>Proficiency</small></span><span class="num" style="color:#d9b25a">Prof.</span><span class="seg"><span class="on">Worn</span><span>Always</span></span><span class="x"><i class="fa-solid fa-xmark"></i></span></div>
+          <div class="give"><span class="ic" style="--c:#9a68e8"><i class="fa-solid fa-wand-sparkles"></i></span><span class="what"><b>Spin</b><small>Skill · while worn</small></span><span class="num" style="color:#9a68e8">Skill</span><span class="seg"><span class="on">Worn</span><span>Always</span></span><span class="x"><i class="fa-solid fa-xmark"></i></span></div>
+        </div>
+      </div>
+      <div class="pop" style="left:310px;top:96px">
+        <div class="srch"><i class="fa-solid fa-magnifying-glass"></i>Search what to give…</div>
+        <div class="grp"><span class="cap">Attributes</span><div class="tiles">
+          <div class="tile"><span class="ic" style="--c:#e07a7a"><i class="fa-solid fa-hand-fist"></i></span><span>Strength</span></div>
+          <div class="tile hov"><span class="ic" style="--c:#5fd08a"><i class="fa-solid fa-person-running"></i></span><span>Agility</span></div>
+          <div class="tile"><span class="ic" style="--c:#e0a35a"><i class="fa-solid fa-heart"></i></span><span>Vitality</span></div>
+          <div class="tile"><span class="ic" style="--c:#7cc8ff"><i class="fa-solid fa-brain"></i></span><span>Intellect</span></div></div></div>
+        <div class="grp"><span class="cap">Proficiencies</span><div class="tiles">
+          <div class="tile"><span class="ic" style="--c:#d9b25a"><i class="fa-solid fa-feather"></i></span><span>Stealth</span></div>
+          <div class="tile"><span class="ic" style="--c:#d9b25a"><i class="fa-solid fa-hammer"></i></span><span>Smithing</span></div>
+          <div class="tile"><span class="ic" style="--c:#d9b25a"><i class="fa-solid fa-eye"></i></span><span>Perception</span></div>
+          <div class="tile"><span class="ic" style="--c:#d9b25a"><i class="fa-solid fa-star"></i></span><span>+4 more</span></div></div></div>
+        <div class="grp"><span class="cap">Resources and combat</span><div class="tiles">
+          <div class="tile"><span class="ic" style="--c:#c7343f"><i class="fa-solid fa-heart-pulse"></i></span><span>HP max</span></div>
+          <div class="tile"><span class="ic" style="--c:#3a6fd8"><i class="fa-solid fa-droplet"></i></span><span>Mana max</span></div>
+          <div class="tile"><span class="ic" style="--c:#9098a6"><i class="fa-solid fa-shield-halved"></i></span><span>Armor (AC)</span></div>
+          <div class="tile"><span class="ic" style="--c:#9098a6"><i class="fa-solid fa-shield"></i></span><span>Dmg. reduction</span></div></div></div>
+        <div class="grp"><span class="cap">Things</span><div class="tiles">
+          <div class="tile"><span class="ic"><i class="fa-solid fa-gem"></i></span><span>An item</span></div>
+          <div class="tile"><span class="ic"><i class="fa-solid fa-wand-sparkles"></i></span><span>A skill</span></div>
+          <div class="tile"><span class="ic"><i class="fa-solid fa-bolt"></i></span><span>An effect</span></div>
+          <div class="tile"><span class="ic"><i class="fa-solid fa-person-walking"></i></span><span>Speed</span></div></div></div>
+      </div>
+    </div>
+    <div class="note">The icons come from the Icons page (part 2), so the picker teaches itself: you see what you give. Typing filters at once. The same picker is used by tree node rewards, so one way to learn.</div>
+  </div>
+  <div class="col" style="width:380px">
+    <div class="opt" style="width:380px">
+      <h4><b>B</b>A kind dropdown, then a target dropdown</h4>
+      <div class="win"><div class="pad">
+        <div class="give"><span class="seg"><span class="on">Attribute</span></span><span class="btn" style="flex:1;justify-content:space-between">Strength <i class="fa-solid fa-caret-down"></i></span><span class="num">+2</span></div>
+        <div class="give"><span class="seg"><span class="on">Resource</span></span><span class="btn" style="flex:1;justify-content:space-between">Mana · max <i class="fa-solid fa-caret-down"></i></span><span class="num">+10</span></div>
+      </div></div>
+      <div class="note">Smaller, but two steps per row and no pictures: harder to scan.</div>
+    </div>
+    <span class="cap" style="margin-top:6px">What the player sees on the card</span>
+    <div class="card">
+      <h3>RING OF VIGOR</h3><span class="k">Uncommon</span>
+      <div class="rule"></div>
+      <div class="gl"><span class="ic" style="--c:#e07a7a"><i class="fa-solid fa-hand-fist"></i></span><b>+2</b>Strength</div>
+      <div class="gl"><span class="ic" style="--c:#3a6fd8"><i class="fa-solid fa-droplet"></i></span><b>+10</b>Mana max</div>
+      <div class="gl"><span class="ic" style="--c:#d9b25a"><i class="fa-solid fa-feather"></i></span><b>✦</b>Proficient in Stealth</div>
+      <div class="gl"><span class="ic" style="--c:#9a68e8"><i class="fa-solid fa-wand-sparkles"></i></span><b>✦</b>Spin while worn</div>
+      <div class="rule"></div>
+      <div class="flav">A plain band that hums when it is cold.</div>
+    </div>
+  </div>
+  <div class="col" style="width:330px">
+    <span class="cap">Scope I propose (pushback welcome)</span>
+    <div class="note"><b>In:</b> attribute score or modifier · proficiency (become proficient, or + to it) · any resource max · HP max · AC · damage reduction · speed · initiative · an item, skill or effect given while worn / known (taken back when removed, like tree rewards).</div>
+    <div class="note"><b>Out for now:</b> free-form dnd5e paths (“any other stuff” typed by hand): powerful but breaks pillar 2, one typo silently does nothing. If something is missing, tell me the stat and it joins the picker.</div>
+    <div class="note"><b>Existing items keep working:</b> today's attribute bonuses become rows of this list.</div>
+  </div>
+</div>
+
+<div class="h2"><i>2</i>Default icons (world settings → Icons) <em>NEW PAGE</em></div>
+<div class="note">Every givable thing gets an icon slot. Click a slot → the image library (SVG allowed). Empty slot = the built-in symbol, shown dimmed with “Built-in”. Where it is used: a tree node with no picture shows the icon of what it gives (a node giving +2 Agility shows the Agility icon), Gives rows, card lines, tooltips. Pick a layout:</div>
+<div class="row">
+  <div class="opt rec" style="width:940px">
+    <h4><b>C</b>Groups on the left, big icon tiles <small>RECOMMENDED</small></h4>
+    <div class="win"><div class="bar">Buxa settings · Icons <i class="fa-solid fa-xmark"></i></div>
+      <div style="display:flex">
+        <div class="side"><span class="on">Attributes</span><span>Proficiencies</span><span>Resources</span><span>Combat stats</span><span>Things</span></div>
+        <div class="pad" style="flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span class="cap">Attributes · 6</span><span class="btn q"><i class="fa-solid fa-rotate-left"></i>All back to built-in</span></div>
+          <div class="ig">
+            <div class="it set"><span class="ic" style="--c:#e07a7a"><i class="fa-solid fa-hand-fist"></i></span>Strength<small>Your picture</small></div>
+            <div class="it set"><span class="ic" style="--c:#5fd08a"><i class="fa-solid fa-person-running"></i></span>Agility<small>Your picture</small></div>
+            <div class="it"><span class="ic" style="--c:#e0a35a"><i class="fa-solid fa-heart"></i></span>Vitality<small>Built-in</small></div>
+            <div class="it"><span class="ic" style="--c:#7cc8ff"><i class="fa-solid fa-brain"></i></span>Intellect<small>Built-in</small></div>
+            <div class="it"><span class="ic" style="--c:#c8a0ff"><i class="fa-solid fa-eye"></i></span>Wisdom<small>Built-in</small></div>
+            <div class="it"><span class="ic" style="--c:#ff9ec8"><i class="fa-solid fa-comment"></i></span>Charisma<small>Built-in</small></div>
+          </div>
+          <div class="note">Click: pick a picture · right-click: back to built-in. Colours come from the attribute or resource itself (set where you made it).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="opt" style="width:420px">
+    <h4><b>D</b>One long table</h4>
+    <div class="win"><div class="pad" style="gap:0">
+      <div class="tr"><span class="ic" style="--c:#e07a7a"><i class="fa-solid fa-hand-fist"></i></span><span>Strength</span><small>Your picture</small></div>
+      <div class="tr"><span class="ic" style="--c:#5fd08a"><i class="fa-solid fa-person-running"></i></span><span>Agility</span><small>Your picture</small></div>
+      <div class="tr"><span class="ic" style="--c:#e0a35a"><i class="fa-solid fa-heart"></i></span><span>Vitality</span><small>Built-in</small></div>
+      <div class="tr"><span class="ic" style="--c:#3a6fd8"><i class="fa-solid fa-droplet"></i></span><span>Mana</span><small>Built-in</small></div>
+      <div class="tr"><span class="ic" style="--c:#d9b25a"><i class="fa-solid fa-feather"></i></span><span>Stealth</span><small>Built-in</small></div>
+    </div></div>
+    <div class="note">Compact, but icons are small: hard to judge how a picture will look.</div>
+    <span class="cap" style="margin-top:6px">On the tree: node with no picture, giving +2 Agility</span>
+    <div style="display:flex;gap:16px;align-items:center"><div class="node" style="border-color:#55c86a;color:#55c86a;box-shadow:0 0 14px #55c86a80"><i class="fa-solid fa-person-running"></i></div><span class="note">Uses the Agility icon. Its own picture always wins.</span></div>
+  </div>
+</div>
+<div class="note" style="margin-top:6px"><b>Pick:</b> A or B for the Gives list, C or D for the Icons page. My recommendation: <b>A + C</b>.</div>
+</div></body></html>
