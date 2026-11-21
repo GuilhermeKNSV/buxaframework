@@ -1,6 +1,7 @@
 import {
   crumbs, fileName, decodeName, visibleFiles, usedLabel, isFolderFavorite, TILE_SIZES, LIMITS, COLLECTIONS, SOURCES
 } from "../../core/media/library.mjs";
+import { RARITIES, rarityOfName, rarityColorVar } from "../../core/rarity.mjs";
 
 /**
  * View for the Buxa Image Library window (design m2d/ImageLibrary). Pure.
@@ -21,11 +22,14 @@ export function buildLibraryView(s, { localize: L, format: F }) {
 
   // Tree: the source's folders, opened ones show their children.
   const tree = [];
+  const labels = Object.fromEntries(RARITIES.map((r) => [r, L(`BUXA.Rarity.${r}`)]));
   const walk = (parent, depth) => {
     for (const d of s.listings.get(key(parent))?.dirs ?? []) {
       const open = s.expanded.has(d);
       const known = s.listings.get(key(d));
-      tree.push({ path: d, name: decodeName(d.split("/").pop()), indent: 8 + depth * 14, open, leaf: Boolean(known) && !known.dirs.length, on: d === s.path, fav: isFolderFavorite(s.prefs, s.source, d) });
+      const name = decodeName(d.split("/").pop());
+      const rar = rarityOfName(name, labels);
+      tree.push({ path: d, name, rarity: rar ? rarityColorVar(rar) : "", indent: 8 + depth * 14, open, leaf: Boolean(known) && !known.dirs.length, on: d === s.path, fav: isFolderFavorite(s.prefs, s.source, d) });
       if (open) walk(d, depth + 1);
     }
   };

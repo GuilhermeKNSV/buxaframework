@@ -21,4 +21,23 @@ export function rarityColorVar(id) {
   return resolved === "secret" ? "var(--bxf-rarity-secret-edge)" : `var(--bxf-rarity-${resolved})`;
 }
 
+/**
+ * The rarity a folder name stands for ("Legendary", "legendary", " Epic "), or null.
+ * labels: { [rarity id]: shown name } (the localized names), so "Lendário" matches too in another language.
+ */
+export function rarityOfName(name, labels = {}) {
+  const n = String(name ?? "").trim().toLowerCase();
+  if (!n) return null;
+  return RARITIES.find((r) => r === n || String(labels[r] ?? "").trim().toLowerCase() === n) ?? null;
+}
+
+/**
+ * The rarity colours as hex, for drawing on a canvas (which cannot read CSS variables cheaply). Must match
+ * `--bxf-rarity-<id>` in styles/tokens.css (a test holds them equal); `secret` uses its edge colour.
+ */
+export const RARITY_HEX = Object.freeze({
+  junk: "#59616d", common: "#9098a6", uncommon: "#55c86a", rare: "#4d98f0", epic: "#9a68e8", legendary: "#f2ca43",
+  mythical: "#ffca43", relic: "#f060b8", masterwork: "#df4e56", secret: "#b8c0d0", divine: "#78ddff", special: "#ff202c"
+});
+
 export const compareRarity = (a, b) => resolveRarity(a).rank - resolveRarity(b).rank;

@@ -1,4 +1,5 @@
 import { isPlainObject } from "../deep.mjs";
+import { RARITY_HEX } from "../rarity.mjs";
 
 /**
  * Skill trees (board 59, owner 2026-11-14). Pure. Built for small trees and very large ones (thousands of nodes).
@@ -108,6 +109,16 @@ export function readNode(id, n) {
 }
 
 /** The tree flag, cleaned (unknown version → null). Broken nodes, links and groups are dropped, never misread. */
+/**
+ * A node's border colour: its own colour, else its rarity's (owner 2026-11-21: picking a rarity changes the border),
+ * else the tree's. Common is the plain tier, so a common node keeps the tree's colour.
+ */
+export function nodeColor(node, treeColor = "#d9b25a") {
+  if (node?.color) return node.color;
+  const r = node?.rarity;
+  return r && r !== "common" && RARITY_HEX[r] ? RARITY_HEX[r] : treeColor || "#d9b25a";
+}
+
 export function readTree(flag) {
   if (!isPlainObject(flag) || flag.schemaVersion !== TREE_VERSION) return null;
   const nodes = {};

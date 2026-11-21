@@ -182,3 +182,18 @@ export function nodeFromThing(id, x, y, thing) {
 
 /** One more reward on a node's rank: the dragged thing. */
 export const addThing = (tree, id, rank, thing) => addReward(tree, id, Math.max(0, Math.min(rank, (tree.nodes[id]?.ranks.length ?? 1) - 1)), { kind: rewardKindOf(thing.kind), uuid: thing.uuid });
+
+/**
+ * Where a new group goes: around the given nodes (owner 2026-11-21: a group's name sits centred over its nodes),
+ * with room for big nodes and the name; with no nodes, a 320 square centred on (cx, cy).
+ */
+export function groupBox(tree, ids, cx, cy, pad = 60) {
+  const nodes = ids.map((id) => tree.nodes[id]).filter(Boolean);
+  if (!nodes.length) return { x: cx - 160, y: cy - 160, w: 320, h: 320 };
+  const xs = nodes.map((n) => n.x);
+  const ys = nodes.map((n) => n.y);
+  const [ax, bx, ay, by] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const w = Math.max(160, bx - ax + 2 * pad);
+  const h = Math.max(140, by - ay + 2 * pad);
+  return { x: (ax + bx) / 2 - w / 2, y: (ay + by) / 2 - h / 2, w, h };
+}

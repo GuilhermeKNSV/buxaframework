@@ -46,6 +46,9 @@
     background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 55%, var(--bxf-line-strong)) 18%, color-mix(in srgb, var(--c) 55%, var(--bxf-line-strong)) 82%, transparent); }
   .bxf .bxf-rule::after { content: ""; position: absolute; left: 50%; top: -3px; width: 5px; height: 5px; margin-left: -3px; transform: rotate(45deg);
     background: var(--bxf-surface-1); border: 1px solid color-mix(in srgb, var(--c) 70%, var(--bxf-metal)); }
+  /* A rule with nothing under it (the next block is another rule, a divider, or nothing) is not drawn:
+     a plain item showed two dividers stacked under its header (owner 2026-11-21). */
+  .bxf .bxf-rule:is(:has(+ .bxf-rule), :has(+ .bxf-deco--divider), :last-child) { display: none; }
 
   .bxf .bxf-card__main { display: flex; align-items: baseline; gap: 8px; }
   .bxf .bxf-card__main b { font: 600 26px/1 var(--bxf-font-display); color: var(--bxf-text-strong); }

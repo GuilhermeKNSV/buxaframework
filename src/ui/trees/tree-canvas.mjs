@@ -1,3 +1,4 @@
+import { nodeColor } from "../../core/trees/tree.mjs";
 /**
  * The skill tree drawing (board 59, owner 2026-11-14): one <canvas>, so very big trees (thousands of nodes) stay fast.
  * - Pan (drag), zoom (wheel, around the pointer), fit, focus a node.
@@ -76,7 +77,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
 
   const stateOf = (id) => data.states[id]?.state ?? "locked";
   const shown = (id) => { const s = data.states[id]; return !(s?.state === "hidden" && !s.show); };
-  const colorOf = (n) => n.color || data.tree.color || "#d9b25a";
+  const colorOf = (n) => nodeColor(n, data.tree.color);
 
   function resize() {
     const r = host.getBoundingClientRect();

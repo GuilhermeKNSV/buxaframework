@@ -1,4 +1,5 @@
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
+import { nodeColor } from "../../core/trees/tree.mjs";
 import { treeProblems, groupNodes } from "../../core/trees/tree.mjs";
 
 /**
@@ -40,7 +41,7 @@ export function inspectorView(draft, sel, tab, rankAt, ctx) {
     tabs: ["node", "ranks", "needs", "lore"].map((id) => ({ id, label: L(`BUXA.TreeEd.Tab.${id}`), on: tab === id, badge: id === "ranks" ? String(n.ranks.length) : id === "needs" && n.needs.length ? String(n.needs.length) : "" })),
     tab: { node: tab === "node", ranks: tab === "ranks", needs: tab === "needs", lore: tab === "lore" },
     node: {
-      label: n.label, img: n.img, color: n.color || "#d9b25a", hasColor: Boolean(n.color), start: n.start, lore: n.lore,
+      label: n.label, img: n.img, color: nodeColor(n, draft.color), hasColor: Boolean(n.color), start: n.start, lore: n.lore,
       size: seg("Size", ["sm", "lg"], n.size), shape: seg("Shape", ["square", "round"], n.shape), hidden: seg("Hidden", ["no", "shape", "none"], n.hidden),
       rarities: RARITIES.map((id) => ({ id, label: L(`BUXA.Rarity.${id}`), on: id === n.rarity, color: rarityColorVar(id) }))
     },

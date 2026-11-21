@@ -9,7 +9,7 @@ export const IMAGE_EXTENSIONS = Object.freeze(["apng", "avif", "bmp", "gif", "jp
 export const SOURCES = Object.freeze(["data", "public"]);
 export const COLLECTIONS = Object.freeze(["all", "favorites", "recent", "used"]);
 export const TILE_SIZES = Object.freeze({ s: 76, m: 96, l: 132 });
-export const LIMITS = Object.freeze({ favImages: 500, favFolders: 50, recent: 40, scanFolders: 400, shown: 300 });
+export const LIMITS = Object.freeze({ favImages: 500, favFolders: 50, recent: 40, scanFolders: 400, shown: 200 });
 
 const isStr = (v) => typeof v === "string";
 const cleanPath = (p) => (isStr(p) ? p.trim().replace(/\\/g, "/").replace(/^\/+|\/+$/g, "") : "");
@@ -185,21 +185,30 @@ export function visibleFiles({ files = [], query = "", collection = "all", prefs
  * browse(target) → { dirs, files }. Stops at LIMITS.scanFolders folders or when signal.aborted.
  * onProgress({ folders, images, found }) after each folder (found: the images so far, read-only). Unreadable folders are skipped.
  */
-export async function scanFolder(browse, target, { maxFolders = LIMITS.scanFolders, onProgress, signal } = {}) {
+export async function scanFolder(browse, target, { maxFolders = LIMITS.scanFolders, onProgress, signal, parallel = 6 } = {}) {
   const queue = [cleanPath(target)];
   const seen = new Set();
   const images = [];
   let partial = false;
+  // Several folders are read at once (one server round trip each); results are added in queue order, so the
+  // order stays the same as a one-by-one breadth-first walk.
   while (queue.length) {
     if (signal?.aborted) return { images, folders: seen.size, partial: true, aborted: true };
     if (seen.size >= maxFolders) { partial = true; break; }
-    const dir = queue.shift();
-    if (seen.has(dir)) continue;
-    seen.add(dir);
-    let res;
-    try { res = await browse(dir); } catch { continue; }
-    for (const f of res?.files ?? []) if (isImagePath(f)) images.push(f);
-    for (const d of res?.dirs ?? []) queue.push(cleanPath(d));
+    const batch = [];
+    while (queue.length && batch.length < parallel && seen.size < maxFolders) {
+      const dir = queue.shift();
+      if (seen.has(dir)) continue;
+      seen.add(dir);
+      batch.push(dir);
+    }
+    if (!batch.length) continue;
+    const results = await Promise.all(batch.map((dir) => Promise.resolve().then(() => browse(dir)).catch(() => null)));
+    if (signal?.aborted) return { images, folders: seen.size, partial: true, aborted: true };
+    for (const res of results) {
+      for (const f of res?.files ?? []) if (isImagePath(f)) images.push(f);
+      for (const d of res?.dirs ?? []) queue.push(cleanPath(d));
+    }
     onProgress?.({ folders: seen.size, images: images.length, found: images });
   }
   return { images, folders: seen.size, partial, aborted: false };

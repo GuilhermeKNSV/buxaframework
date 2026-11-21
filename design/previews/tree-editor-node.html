@@ -47,7 +47,7 @@
   <div class="bxf-ti__row">
     <label class="bxf-field bxf-ti__grow"><span>Rarity</span><select data-ins="rarity"><option value="junk" >Junk</option><option value="common" >Common</option><option value="uncommon" >Uncommon</option><option value="rare" selected>Rare</option><option value="epic" >Epic</option><option value="legendary" >Legendary</option><option value="mythical" >Mythical</option><option value="relic" >Relic</option><option value="masterwork" >Masterwork</option><option value="secret" >Secret</option><option value="divine" >Divine</option><option value="special" >Special</option></select></label>
     <label class="bxf-field"><span>Border</span><input type="color" data-ins="color" value="#c96bd8"></label>
-    <button type="button" class="bxf-btn bxf-btn--quiet bxf-ti__mini" data-ins-do="noColor">Tree colour</button>
+    <button type="button" class="bxf-btn bxf-btn--quiet bxf-ti__mini" data-ins-do="noColor">Use the rarity colour</button>
   </div>
   <button type="button" class="bxf-ti__switch" data-ins-do="start" aria-pressed="false"><i></i><span>Starting node (can be learned first)</span></button>
   <span class="bxf-ti__cap">Until its needs are met</span>
@@ -61,7 +61,8 @@
 </aside>
 </div>
 </section></div></div>
-<script>/**
+<script>import { nodeColor } from "../../core/trees/tree.mjs";
+/**
  * The skill tree drawing (board 59, owner 2026-11-14): one <canvas>, so very big trees (thousands of nodes) stay fast.
  * - Pan (drag), zoom (wheel, around the pointer), fit, focus a node.
  * - Only what is on screen is drawn (a grid index of the nodes); far out, nodes are plain dots and pictures are skipped.
@@ -139,7 +140,7 @@ function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView
 
   const stateOf = (id) => data.states[id]?.state ?? "locked";
   const shown = (id) => { const s = data.states[id]; return !(s?.state === "hidden" && !s.show); };
-  const colorOf = (n) => n.color || data.tree.color || "#d9b25a";
+  const colorOf = (n) => nodeColor(n, data.tree.color);
 
   function resize() {
     const r = host.getBoundingClientRect();

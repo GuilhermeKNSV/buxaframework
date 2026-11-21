@@ -8,7 +8,7 @@
     {{#each tree}}
     <div class="bxf-lib__row{{#if on}} is-on{{/if}}" role="treeitem" aria-expanded="{{open}}" style="--indent: {{indent}}px">
       <button type="button" class="bxf-lib__twist{{#if leaf}} is-leaf{{/if}}" data-lib="toggle" data-path="{{path}}" tabindex="-1" aria-hidden="true">{{#if open}}▾{{else}}▸{{/if}}</button>
-      <button type="button" class="bxf-lib__node" data-lib="go" data-path="{{path}}"><span class="bxf-lib__name">{{name}}</span></button>
+      <button type="button" class="bxf-lib__node{{#if rarity}} is-rar{{/if}}" data-lib="go" data-path="{{path}}"{{#if rarity}} style="--rar: {{rarity}}"{{/if}}>{{#if rarity}}<span class="bxf-lib__rar" aria-hidden="true"></span>{{/if}}<span class="bxf-lib__name">{{name}}</span></button>
       {{#if fav}}<span class="bxf-lib__star" aria-hidden="true">★</span>{{/if}}
     </div>
     {{/each}}

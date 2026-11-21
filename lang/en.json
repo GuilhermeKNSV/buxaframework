@@ -1492,8 +1492,13 @@
         "Home": "Home folder for everyone",
         "HomeDetail": "⌂ goes here for every player.",
         "Fav": "Add to favorite folders",
-        "Unfav": "Remove from favorite folders"
+        "Unfav": "Remove from favorite folders",
+        "Rarities": "Add rarity folders",
+        "RaritiesDetail": "One folder per rarity inside this one, shown in that rarity's colour."
       },
+      "RaritiesMade": "{n} rarity folders added.",
+      "RaritiesNone": "Every rarity folder is already here.",
+      "RaritiesFailed": "Some folders could not be made: {error}",
       "UseMany": "Use {n} pictures",
       "MultiFull": "Up to {n} pictures at once.",
       "MultiHint": "Ctrl + click: pick several"
@@ -3378,7 +3383,7 @@
       "Look": "Look",
       "Rarity": "Rarity",
       "Border": "Border",
-      "TreeColor": "Tree colour",
+      "TreeColor": "Use the rarity colour",
       "Start": "Starting node (can be learned first)",
       "RankCount": "Ranks",
       "RankCost": "Cost of rank",

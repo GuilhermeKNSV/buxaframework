@@ -443,3 +443,6 @@ Status: VERIFIED (client/common source).
 - `ApplicationV2` extends `EventEmitterMixin`; `static emittedEvents = ["prerender", "render", "close", "position"]` (client/applications/api/application.mjs:140, dispatched in `#dispatchEvent`). So `app.addEventListener("render" | "close", fn)` runs after each render / on close, per instance. The Party Sheet's Skill trees tab uses it to free the tree canvas.
 - `ClientDocument#hasPlayerOwner` (client/documents/abstract/client-document.mjs:163); `game.user.isActiveGM` (client/documents/collections/users.mjs:70 `activeGM`). The party's members = actors of type "character" with `hasPlayerOwner`.
 - `DialogV2.confirm({ window, content, classes })` (client/applications/api/dialog.mjs:346).
+
+## FilePicker.createDirectory (V14 build 369, verified 2026-11-21)
+- `FilePicker.createDirectory(source, target, options)` (client/applications/apps/file-picker.mjs:400) sends `manageFiles` `{action:"createDirectory", storage, target}` over the socket; rejects with the server's error. The Image Library's "Add rarity folders" uses it only where uploading is allowed (`io.canUpload`, the same rule as FilePicker#canCreateFolder).

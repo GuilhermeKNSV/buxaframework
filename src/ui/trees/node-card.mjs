@@ -1,4 +1,5 @@
 import { rarityColorVar } from "../../core/rarity.mjs";
+import { nodeColor } from "../../core/trees/tree.mjs";
 
 /**
  * The card shown when hovering a tree node (board 59): like the item card. Pure.
@@ -26,7 +27,7 @@ export function nodeCard(node, st, tree, ctx) {
   return {
     name: node.label || L("BUXA.TreeNode.Unnamed"),
     sub: [L(`BUXA.Rarity.${rarity}`), tree.name, st.max > 1 ? F("BUXA.TreeNode.RankOf", { n: st.rank, max: st.max }) : ""].filter(Boolean).join(" · "),
-    color: node.color || rarityColorVar(rarity), img: node.img,
+    color: nodeColor(node, tree.color), img: node.img,
     ranks: st.max > 1 ? Array.from({ length: st.max }, (_, i) => ({ on: i < st.rank })) : [],
     now: statText(mergeLines(now), F), next: next ? { ...next, lines: statText(next.lines, F) } : null, needs: needLines(st.needs, ctx), lore: node.lore,
     canLearn: st.canLearn === true,

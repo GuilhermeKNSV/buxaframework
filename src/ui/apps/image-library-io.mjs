@@ -72,7 +72,12 @@ export function createLibraryIo(env) {
     return usedImages(owners);
   }
 
-  return { list, forget, cached, canUpload, upload, inUse };
+  /** A new folder (FilePicker.createDirectory, the server's file API; same rule as uploading). */
+  async function makeFolder(source, target) {
+    await FP().createDirectory(source, target, {});
+  }
+
+  return { list, forget, cached, canUpload, upload, makeFolder, inUse };
 }
 
 function byName(a, b) {

@@ -2,6 +2,7 @@ import { TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { openPopover } from "../base/popover.mjs";
 import { deepClone } from "../../core/deep.mjs";
+import { RARITIES } from "../../core/rarity.mjs";
 import {
   parentOf, isImagePath, fileName, decodeName, toggleImageFavorite, toggleFolderFavorite,
   pushRecent, openingFolder, scanFolder, moveIndex, visibleFiles, LIMITS, TILE_SIZES
@@ -49,6 +50,7 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
     #saveTimer = null;
     #searchTimer = null;
     #scanToken = null;
+    #endWatch = null;
 
     constructor({ current = "", type = "image", allowNone = false, title, resolve, last = false, multi = 0, ...rest } = {}) {
       const prefs = deepClone(registry.get("imageLibraryPrefs"));
@@ -115,6 +117,7 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
     async _onRender(context, options) {
       await super._onRender(context, options);
       this.#markPicked();
+      this.#watchEnd();
       // The picture's real size, once it has loaded.
       const img = this.element.querySelector("[data-lib-pimg]");
       if (img) {
@@ -127,6 +130,7 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
       this.s.prefs = { ...this.s.prefs, last: { source: this.s.source, path: this.s.path }, size: { w: this.position.width, h: this.position.height } };
       this.#savePrefs(true);
       if (this.#scanToken) this.#scanToken.aborted = true;
+      this.#endWatch?.disconnect();
       clearTimeout(this.#searchTimer);
       if (!this.#settled) { this.#settled = true; this.#resolve(null); }
       super._onClose(options);
@@ -218,7 +222,10 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
           if (Date.now() - shownAt > 400 && found.length !== s.scan.images.length) {
             shownAt = Date.now();
             s.scan = { busy: true, images: [...found], folders, partial: false };
-            this.#redrawGrid();
+            // Redraw only while the grid still has room: once it is full, new finds wait below (seamless scroll),
+            // so the pictures already shown are not rebuilt and loaded again every 400 ms.
+            const drawn = this.element?.querySelectorAll("[data-lib-tile]").length ?? 0;
+            if (drawn < s.shown) this.#redrawGrid();
           }
           const out = this.element?.querySelector("[data-lib-status]");
           if (out) out.textContent = F("BUXA.Lib.Scanning", { folders, images });
@@ -240,6 +247,21 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
         input?.focus();
         input?.setSelectionRange?.(input.value.length, input.value.length);
       }
+    }
+
+    /** Seamless scroll (owner 2026-11-21): nearing the end of the grid draws the next pictures, no button. */
+    #watchEnd() {
+      this.#endWatch?.disconnect();
+      const end = this.element?.querySelector("[data-lib-end]");
+      const box = this.element?.querySelector(".bxf-lib__main");
+      if (!end || !box || typeof IntersectionObserver === "undefined") return;
+      this.#endWatch = new IntersectionObserver((seen) => {
+        if (!seen.some((x) => x.isIntersecting)) return;
+        this.#endWatch.disconnect();
+        this.s.shown += LIMITS.shown;
+        this.render({ parts: ["grid", "foot"] });
+      }, { root: box, rootMargin: "0px 0px 800px 0px" });
+      this.#endWatch.observe(end);
     }
 
     // ---------- choosing
@@ -321,7 +343,6 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
         case "home": this.#go(s.home.source, s.home.path); break;
         case "up": this.#go(s.source, parentOf(s.path)); break;
         case "toggle": this.#toggle(b.dataset.path); break;
-        case "more": s.shown += LIMITS.shown; this.render({ parts: ["grid", "foot"] }); break;
         case "tile": s.prefs = { ...s.prefs, tile: v in TILE_SIZES ? v : "m" }; this.#savePrefs(); this.render({ parts: ["grid", "foot"] }); break;
         case "favFolder": s.prefs = toggleFolderFavorite(s.prefs, s.source, s.path); this.#savePrefs(); this.render({ parts: ["head", "tree"] }); break;
         case "favImage": if (s.selected) { s.prefs = toggleImageFavorite(s.prefs, s.selected); this.#savePrefs(); this.render({ parts: ["grid", "preview"] }); } break;
@@ -386,7 +407,8 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
         isStart ? { key: "unstart", label: L("BUXA.Lib.Menu.Unstart"), detail: L("BUXA.Lib.Menu.UnstartDetail") }
           : { key: "start", label: L("BUXA.Lib.Menu.Start"), detail: L("BUXA.Lib.Menu.StartDetail") },
         s.isGM && !isHome ? { key: "home", label: L("BUXA.Lib.Menu.Home"), detail: L("BUXA.Lib.Menu.HomeDetail") } : null,
-        path ? { key: "fav", label: L(fav ? "BUXA.Lib.Menu.Unfav" : "BUXA.Lib.Menu.Fav") } : null
+        path ? { key: "fav", label: L(fav ? "BUXA.Lib.Menu.Unfav" : "BUXA.Lib.Menu.Fav") } : null,
+        io.canUpload(source, path) ? { key: "rarities", label: L("BUXA.Lib.Menu.Rarities"), detail: L("BUXA.Lib.Menu.RaritiesDetail") } : null
       ].filter(Boolean);
       const html = await env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/actor/inv-menu.hbs`, { entries });
       openPopover(this.element, anchor, html, {
@@ -401,8 +423,28 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
             this.render({ parts: ["tree"] });
           } else if (key === "home") this.#setHome(source, path);
           else if (key === "fav") { s.prefs = toggleFolderFavorite(s.prefs, source, path); this.#savePrefs(); this.render({ parts: ["head", "tree"] }); }
+          else if (key === "rarities") this.#addRarityFolders(source, path);
         }
       });
+    }
+
+    /** One folder per rarity (its shown name) inside this one; folders already there are kept. */
+    async #addRarityFolders(source, path) {
+      const s = this.s;
+      const have = new Set(((await io.list(source, path, { fresh: true }).catch(() => null))?.dirs ?? []).map((d) => decodeName(d.split("/").pop()).toLowerCase()));
+      const names = RARITIES.map((r) => L(`BUXA.Rarity.${r}`)).filter((n) => !have.has(n.toLowerCase()));
+      if (!names.length) return notices.info(L("BUXA.Lib.RaritiesNone"));
+      let made = 0;
+      let error = null;
+      for (const n of names) {
+        try { await io.makeFolder(source, path ? `${path}/${n}` : n); made++; } catch (err) { error ??= String(err?.message ?? err); }
+      }
+      io.forget(source, path);
+      await io.list(source, path, { fresh: true }).catch(() => null);
+      if (path) s.expanded.add(path);
+      if (error) notices.warn(F("BUXA.Lib.RaritiesFailed", { error }));
+      if (made) notices.info(F("BUXA.Lib.RaritiesMade", { n: made }));
+      this.render({ parts: ["tree"] });
     }
 
     async #setHome(source, path) {

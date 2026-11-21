@@ -20,7 +20,7 @@ const dir = "icons/weapons/swords";
 const files = readdirSync(`${PUBLIC}${dir}`).filter((f) => /\.(webp|png|svg)$/.test(f)).map((f) => `${dir}/${encodeURIComponent(f)}`);
 const listings = new Map([
   ["public:", { dirs: ["icons"], files: [] }],
-  ["public:icons", { dirs: ["icons/commodities", "icons/consumables", "icons/equipment", "icons/magic", "icons/weapons"], files: [] }],
+  ["public:icons", { dirs: ["icons/commodities", "icons/consumables", "icons/equipment", "icons/magic", "icons/Legendary", "icons/Epic", "icons/Uncommon", "icons/weapons"], files: [] }],
   ["public:icons/weapons", { dirs: ["icons/weapons/axes", "icons/weapons/bows", "icons/weapons/swords", "icons/weapons/a-very-long-folder-name-for-wrapping"], files: [] }],
   ["public:icons/weapons/swords", { dirs: [], files }]
 ]);

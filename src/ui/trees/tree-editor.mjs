@@ -456,7 +456,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
         }
         case "node": return this.#addAt(cx, cy);
         case "big": return this.#addAt(cx, cy, { size: "lg" });
-        case "group": { const id = newId(); this.#commit(E.addGroup(this.draft, { id, x: cx - 160, y: cy - 160, w: 320, h: 320, color: this.draft.color, name: L("BUXA.TreeEd.NewGroup") })); return this.#select([], id); }
+        case "group": { const id = newId(); this.#commit(E.addGroup(this.draft, { id, ...E.groupBox(this.draft, this.sel.nodes, cx, cy), color: this.draft.color, name: L("BUXA.TreeEd.NewGroup") })); return this.#select([], id); }
         case "ring": case "chain": {
           const n = await this.#ask(L(`BUXA.TreeEd.${what === "ring" ? "RingAsk" : "ChainAsk"}`), what === "ring" ? 8 : 5);
           if (!n) return null;
