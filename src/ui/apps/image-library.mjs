@@ -54,6 +54,9 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
     #endWatch = null;
     #albumHook = null;
     #peeking = false;
+    // Folders whose peek could not be read: not asked again (a failing folder must not loop render → read → render).
+    #peekFailed = new Set();
+    #treeAt = "";
 
     constructor({ current = "", type = "image", allowNone = false, title, resolve, last = false, multi = 0, ...rest } = {}) {
       const prefs = deepClone(registry.get("imageLibraryPrefs"));
@@ -165,8 +168,12 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
       this.#markPicked();
       this.#watchEnd();
       this.#loadPeeks();
-      // The tree follows where you are.
-      if (options.parts?.includes?.("tree")) this.element.querySelector("[data-lib-current]")?.scrollIntoView({ block: "nearest" });
+      // The tree follows where you are: only when that changed, so opening a branch does not jump back.
+      const at = `${this.s.source}:${this.s.path}:${this.s.album ?? ""}`;
+      if (options.parts?.includes?.("tree") && at !== this.#treeAt) {
+        this.#treeAt = at;
+        this.element.querySelector("[data-lib-current]")?.scrollIntoView({ block: "nearest" });
+      }
       // The picture's real size, once it has loaded.
       const img = this.element.querySelector("[data-lib-pimg]");
       if (img) {
@@ -254,13 +261,13 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
       const s = this.s;
       if (this.#peeking || s.album || !this.element) return;
       const known = io.cached(s.source);
-      const dirs = (known.get(`${s.source}:${s.path}`)?.dirs ?? []).slice(0, LIMITS.folderTiles).filter((d) => !known.has(`${s.source}:${d}`));
+      const dirs = (known.get(`${s.source}:${s.path}`)?.dirs ?? []).slice(0, LIMITS.folderTiles).filter((d) => !known.has(`${s.source}:${d}`) && !this.#peekFailed.has(`${s.source}:${d}`));
       if (!dirs.length) return;
       this.#peeking = true;
       const where = `${s.source}:${s.path}`;
       try {
         for (let i = 0; i < dirs.length; i += 6) {
-          await Promise.all(dirs.slice(i, i + 6).map((d) => io.list(s.source, d).catch(() => null)));
+          await Promise.all(dirs.slice(i, i + 6).map((d) => io.list(s.source, d).catch(() => { this.#peekFailed.add(`${s.source}:${d}`); })));
           if (`${s.source}:${s.path}` !== where || !this.rendered) return;
         }
       } finally { this.#peeking = false; }

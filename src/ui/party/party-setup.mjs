@@ -52,7 +52,8 @@ export function setupParty({ env, gateway, authority = null, BuxaAppMixin, regis
   const open = () => PartySheet.open();
 
   env.Hooks.once("ready", async () => {
-    await party.ensure();
+    // Only the active GM makes the party actor: two GMs logged in at once must not make two.
+    if (env.game.user?.isActiveGM === true) await party.ensure();
     installMyButton({ env, open, label: L("BUXA.Party.Button"), icon: "fa-flag", above: 1, cls: "bxf-party-btn" });
   });
   return { party, open, PartySheet };

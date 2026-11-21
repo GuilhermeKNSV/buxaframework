@@ -5,7 +5,8 @@ import { IMAGE_EXTENSIONS, usedImages } from "../../core/media/library.mjs";
  * Foundry side of the Image Library: folder listings (cached), upload, images in use.
  * Listing goes through FilePicker.browse (the server's file API), the same one Foundry's own browser uses.
  */
-const CACHE_MAX = 256;
+// Board 66: folder tiles read every subfolder for its peek, so the cache holds many folders (each is small).
+const CACHE_MAX = 2000;
 const cache = new Map();
 
 export function createLibraryIo(env) {
@@ -15,7 +16,8 @@ export function createLibraryIo(env) {
   /** { dirs, files } of a folder; served from the cache unless fresh. */
   async function list(source, target, { fresh = false } = {}) {
     const k = `${source}:${target}`;
-    if (!fresh && cache.has(k)) return cache.get(k);
+    // A folder read again moves to the newest end, so the one you are in is never the one dropped (it would stay "Loading").
+    if (!fresh && cache.has(k)) { const v = cache.get(k); cache.delete(k); cache.set(k, v); return v; }
     const res = await FP().browse(source, target, { extensions });
     const value = { dirs: [...(res.dirs ?? [])].sort(byName), files: [...(res.files ?? [])].sort(byName) };
     cache.set(k, value);

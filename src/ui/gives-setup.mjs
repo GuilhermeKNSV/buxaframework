@@ -1,4 +1,4 @@
-import { setGives } from "./base/gives.mjs";
+import { setGives, invalidateGives } from "./base/gives.mjs";
 import { createGiveIconsClass } from "./apps/give-icons.mjs";
 
 /**
@@ -7,6 +7,7 @@ import { createGiveIconsClass } from "./apps/give-icons.mjs";
  */
 export function setupGives({ env, registry, BuxaAppMixin }) {
   setGives(() => ({ cfg: registry.get("progression"), icons: registry.get("giveIcons"), L: (k) => env.game.i18n.localize(k) }));
+  env.Hooks.on("updateSetting", (setting) => { if (/\.(progression|giveIcons)$/.test(setting.key ?? "")) invalidateGives(); });
   const GiveIcons = createGiveIconsClass(env.foundry.applications, BuxaAppMixin, { env, registry });
   return { openIcons: () => (env.foundry.applications.instances.get("bxf-give-icons") ?? new GiveIcons()).render({ force: true }) };
 }

@@ -3,22 +3,23 @@ import { increaseTarget } from "../../core/trees/rewards.mjs";
 
 /**
  * The world's give catalog (board 65), for every window: the item configuration and cards, the tree editor and
- * canvas, the Icons page. Set once at init with how to read the world (setGives); rebuilt when it is asked for after
- * a settings change (cheap: a few dozen entries).
+ * canvas, the Icons page. Set once at init with how to read the world (setGives); rebuilt after a settings change
+ * (invalidateGives, called from the updateSetting hook in gives-setup).
  */
 let read = null;
 let cached = null;
-let stamp = "";
 
 /** source() → { cfg (normalized progression config), icons (giveIcons setting), L } */
-export function setGives(source) { read = source; cached = null; stamp = ""; }
+export function setGives(source) { read = source; cached = null; }
 
+/** The world changed what can be given (progression or icon settings): build the catalog again on next use. */
+export function invalidateGives() { cached = null; }
+
+/** Built once and kept: the tree canvas asks for icons every frame, so this must stay a plain lookup. */
 export function catalog() {
   if (!read) return giveCatalog(null, null, (k) => k);
+  if (cached) return cached;
   const { cfg, icons, L } = read();
-  const key = JSON.stringify([cfg?.attributes, cfg?.proficiencies, cfg?.resources, icons]);
-  if (cached && key === stamp) return cached;
-  stamp = key;
   cached = giveCatalog(cfg, icons, L);
   return cached;
 }

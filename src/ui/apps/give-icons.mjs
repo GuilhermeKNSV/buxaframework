@@ -1,7 +1,7 @@
 import { TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
-import { catalog } from "../base/gives.mjs";
+import { catalog, invalidateGives } from "../base/gives.mjs";
 import { giveIconsView, withIcon } from "./give-icons-context.mjs";
 
 /**
@@ -65,6 +65,7 @@ export function createGiveIconsClass({ api }, BuxaAppMixin, { env, registry }) {
       const next = withIcon(before, key, path);
       const res = next.prog !== before.prog ? await registry.set("progression", next.prog) : next.icons !== before.icons ? await registry.set("giveIcons", next.icons) : { ok: true };
       if (!res?.ok) return notices.error(L("BUXA.Gives.Icons.Failed"));
+      invalidateGives();
       if (redraw) this.render();
     }
   };
