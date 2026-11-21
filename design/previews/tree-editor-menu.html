@@ -61,7 +61,9 @@
 </aside>
 </div>
 </section></div></div>
-<script>import { nodeColor } from "../../core/trees/tree.mjs";
+<script>const nodeColor = (n, c) => n.color || c || "#d9b25a"; const nodeIcon = (n) => n.img;
+
+
 /**
  * The skill tree drawing (board 59, owner 2026-11-14): one <canvas>, so very big trees (thousands of nodes) stay fast.
  * - Pan (drag), zoom (wheel, around the pointer), fit, focus a node.
@@ -414,7 +416,7 @@ function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView
     ctx.fill();
     ctx.shadowBlur = 0;
     // Picture (when close enough).
-    const pic = st.state !== "hidden" && detail >= 14 ? img(n.img) : null;
+    const pic = st.state !== "hidden" && detail >= 14 ? img(nodeIcon(n)) : null;
     if (pic) {
       ctx.save();
       path();

@@ -27,19 +27,65 @@ export function createDnd5eProgression({ env, progression, getConfig, logger }) 
     try {
       const cfg = getConfig();
       const init = cfg.otherStats.initiative;
-      if (!init.enabled || !init.attributeId) return;
-      const mod = progression.state(actor).attributes[init.attributeId]?.modifier ?? 0;
-      if (!mod) return;
+      const mod = init.enabled && init.attributeId ? progression.state(actor).attributes[init.attributeId]?.modifier ?? 0 : 0;
+      // Board 65: items, skills and tree nodes can give initiative directly (flat).
+      const total = mod + flatOf(progression.bonusFor(actor, "stat", "initiative"));
+      if (!total) return;
       rollConfig.parts.push("@buxaInitiative");
-      rollConfig.data.buxaInitiative = mod;
+      rollConfig.data.buxaInitiative = total;
     } catch (err) {
       logger.error("initiative bonus failed; roll unchanged", err);
     }
+  }
+
+  /**
+   * Board 65: AC and speed given by items, skills and tree nodes. dnd5e reads `attributes.ac.bonus` and
+   * `attributes.movement.bonus` (formulas) when it prepares derived data, which runs after the "initial" active effect
+   * phase (Foundry Actor#prepareEmbeddedDocuments → applyActiveEffects("initial"), then prepareDerivedData). So the
+   * Buxa amounts are added to those two bonuses right after that phase, every preparation; nothing is written.
+   */
+  function addDerivedBonuses(actor) {
+    const attr = actor.system?.attributes;
+    if (!attr?.ac || !attr?.movement) return;
+    const { bonusFor } = progression.impactInput(actor);
+    const ac = flatOf(bonusFor("stat", "ac"));
+    const speed = flatOf(bonusFor("stat", "speed"));
+    if (ac) attr.ac.bonus = plus(attr.ac.bonus, ac);
+    if (speed) attr.movement.bonus = plus(attr.movement.bonus, speed);
+  }
+
+  function patchActors() {
+    const proto = env.CONFIG?.Actor?.documentClass?.prototype;
+    if (!proto?.applyActiveEffects || proto.applyActiveEffects.bxfWrapped) return;
+    const original = proto.applyActiveEffects;
+    const wrapped = function (phase, ...rest) {
+      const out = original.call(this, phase, ...rest);
+      if (phase === "initial") {
+        try { addDerivedBonuses(this); } catch (err) { logger.error("AC/speed bonus failed; actor unchanged", err); }
+      }
+      return out;
+    };
+    wrapped.bxfWrapped = true;
+    proto.applyActiveEffects = wrapped;
   }
 
   function start() {
     env.Hooks.on("dnd5e.preApplyDamage", onPreApplyDamage);
     env.Hooks.on("dnd5e.preConfigureInitiative", onInitiative);
   }
-  return { start, onPreApplyDamage, onInitiative };
+  return { start, patchActors, addDerivedBonuses, onPreApplyDamage, onInitiative };
+}
+
+/** Flat amounts only (percent of AC, speed or initiative has no clear base). */
+function flatOf(incs) {
+  let n = 0;
+  for (const i of incs ?? []) if (i.mode === "flat" && Number.isFinite(i.value) && ["revealed", "locked"].includes(i.discovery ?? "revealed")) n += i.value;
+  return n;
+}
+
+/** A dnd5e bonus formula plus a number ("" + 2 → 2; "1d4" + 2 → "1d4 + 2"; 1 + 2 → 3). */
+function plus(bonus, n) {
+  if (typeof bonus === "number") return bonus + n;
+  const b = String(bonus ?? "").trim();
+  return b ? `${b} + ${n}` : n;
 }

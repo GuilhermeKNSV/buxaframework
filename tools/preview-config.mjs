@@ -17,6 +17,12 @@ import { defaultEquipmentLayout } from "../src/core/equipment/layout.mjs";
 import { buildAttachView } from "../src/ui/apps/attach-config-context.mjs";
 import { effectRows } from "./effect-fixtures.mjs";
 import { foundryHead, foundryWindow, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
+import { setGives } from "../src/ui/base/gives.mjs";
+import { defaultProgressionConfig } from "../src/core/progression/config.mjs";
+import { readGiveIcons } from "../src/core/gives/catalog.mjs";
+// Board 65: the give catalog as in a fresh world; Foundry's "icons/…" point at its public folder.
+setGives(() => ({ cfg: defaultProgressionConfig(), icons: readGiveIcons(null), L: (k) => k.split(".").pop() }));
+const PUBLIC_ICONS = (h) => h.replace(/src="icons\//g, 'src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/');
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
@@ -87,7 +93,7 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
 <body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-item-config", title: localize("BUXA.Config.Title").replace("{name}", SAMPLES[4].name), body, width, height })}
 <script>${tabs}const m=createTabMemory();const r=document.querySelector('.application');applyTabs(r,m,'k');window.selectTab=(t)=>{m.set('k','config',t);applyTabs(r,m,'k');};</script></body></html>`;
   const file = `${root}design/previews/config${label}.html`;
-  writeFileSync(file, html);
+  writeFileSync(file, PUBLIC_ICONS(html));
   const page = await browser.newPage({ viewport: { width: width + 40, height: height + 40 } });
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(600);

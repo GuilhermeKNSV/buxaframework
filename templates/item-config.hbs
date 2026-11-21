@@ -234,9 +234,9 @@
           {{/if}}
           {{#each bonuses}}
           <div class="bxf-brow">
-            <span class="bxf-icon-tile bxf-icon-tile--sm">{{initial}}</span>
-            <select data-path="{{path}}.target.combo" aria-label="{{localize "BUXA.Config.Target"}}">{{#each targetCombo}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
-            <div class="bxf-seg bxf-seg--sm">{{#each mode}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{../path}}.mode" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>
+            <span class="bxf-giveic" style="--gc: {{give.color}}">{{#if give.icon}}<img src="{{give.icon}}" alt="">{{else}}?{{/if}}</span>
+            <button type="button" class="bxf-givebtn" data-action="giveTarget" data-path="{{path}}" aria-label="{{localize "BUXA.Config.Target"}}"><span class="bxf-give__name"><b>{{give.label}}</b><small>{{give.sub}}</small></span><i class="fa-solid fa-caret-down" inert></i></button>
+            {{#if give.flatOnly}}<span class="bxf-give__flat">{{localize "BUXA.Gives.FlatOnly"}}</span>{{else}}<div class="bxf-seg bxf-seg--sm">{{#each mode}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{../path}}.mode" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>{{/if}}
             <input type="text" inputmode="decimal" class="bxf-num{{#if err.value}} is-invalid{{/if}}" data-path="{{path}}.value" data-type="number" value="{{value}}" aria-label="{{localize "BUXA.Config.Value"}}">
             <div class="bxf-seg bxf-seg--sm">{{#each activation}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{../path}}.activation" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>
             <button type="button" class="bxf-chip bxf-chip--{{discoveryValue}}" data-action="gotoAccess"><span class="bxf-chip__dot"></span>{{discoveryLabel}}</button>
@@ -245,7 +245,7 @@
           {{#if err.value}}<p class="bxf-field-error bxf-pad">{{localize "BUXA.Config.Value"}}: {{err.value}}</p>{{/if}}
           {{#if err.target}}<p class="bxf-field-error bxf-pad">{{localize "BUXA.Config.Target"}}: {{err.target}}</p>{{/if}}
           {{/each}}
-          <button type="button" class="bxf-addrow bxf-addrow--inside" data-action="addBonus"><span>+</span>{{localize "BUXA.Config.AddBonusHint"}}</button>
+          <button type="button" class="bxf-addrow bxf-addrow--inside" data-action="addBonus"><span>+</span>{{localize "BUXA.Gives.Add"}}</button>
         </div>
 
         <div class="bxf-card2 bxf-fn-effects">

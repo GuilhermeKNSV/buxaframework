@@ -1,6 +1,9 @@
 import * as E from "../../core/trees/edit.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickedBuxaItem } from "../base/buxa-items.mjs";
+import { catalog, treeTargetOf } from "../base/gives.mjs";
+import { openGivePicker } from "../base/give-picker.mjs";
+import { increaseTarget } from "../../core/trees/rewards.mjs";
 
 /**
  * The tree editor's side panel input (board 59 / 60): clicks, field changes and item drops on [data-te-ins].
@@ -38,7 +41,18 @@ export function createPanelInput({ env, share, newId, abilities = () => [] }) {
         case "img": { const FP = env.foundry.applications.apps.FilePicker.implementation; return new FP({ type: "image", current: t.nodes[id]?.img, callback: (path) => ed.commit(E.patchNode(ed.draft, id, { img: path }), { reindex: false }) }).render(true); }
         case "rankMore": return ed.commit(E.setRanks(t, id, t.nodes[id].ranks.length + 1), { reindex: false });
         case "rankLess": if (t.nodes[id].ranks.length <= 1) return null; ed.rankAt = Math.min(ed.rankAt, t.nodes[id].ranks.length - 2); return ed.commit(E.setRanks(t, id, t.nodes[id].ranks.length - 1), { reindex: false });
-        case "reward": return ed.commit(E.addReward(t, id, ed.rankAt, b.dataset.kind === "stat" ? { kind: "stat", target: { kind: "attribute", key: "con", field: "value" }, mode: "flat", value: 1 } : { kind: b.dataset.kind }), { reindex: false });
+        case "reward": {
+          const first = catalog().groups[0]?.entries[0]?.target ?? { kind: "attribute", key: "con", field: "value" };
+          return ed.commit(E.addReward(t, id, ed.rankAt, b.dataset.kind === "stat" ? { kind: "stat", target: treeTargetOf(first), mode: "flat", value: 1 } : { kind: b.dataset.kind }), { reindex: false });
+        }
+        // Board 65 A: the same Give picker as the item configuration.
+        case "statPick": {
+          const w = t.nodes[id]?.ranks[ed.rankAt]?.rewards[i];
+          return openGivePicker({
+            root: b.closest(".application") ?? document.body, anchor: b, scope: null, current: increaseTarget(w?.target), title: L("BUXA.Gives.Search"),
+            onPick: (entry) => ed.commit(E.patchReward(ed.draft, id, ed.rankAt, i, { target: treeTargetOf(entry.target), ...(entry.flatOnly ? { mode: "flat" } : {}) }), { reindex: false })
+          });
+        }
         case "unreward": return ed.commit(E.removeReward(t, id, ed.rankAt, i), { reindex: false });
         case "statFlat": return ed.commit(E.patchReward(t, id, ed.rankAt, i, { mode: "flat" }), { reindex: false });
         case "statPct": return ed.commit(E.patchReward(t, id, ed.rankAt, i, { mode: "percent" }), { reindex: false });

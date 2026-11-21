@@ -8,6 +8,12 @@ import { chromium } from "playwright";
 import { prepareItemSheetContext } from "../src/ui/sheets/item-sheet-context.mjs";
 import { SAMPLES, sampleRules } from "../src/services/dev-samples.mjs";
 import { foundryHead, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
+import { setGives } from "../src/ui/base/gives.mjs";
+import { defaultProgressionConfig } from "../src/core/progression/config.mjs";
+import { readGiveIcons } from "../src/core/gives/catalog.mjs";
+// Board 65: the give catalog as in a fresh world; Foundry's "icons/…" point at its public folder.
+setGives(() => ({ cfg: defaultProgressionConfig(), icons: readGiveIcons(null), L: (k) => k.split(".").pop() }));
+const PUBLIC_ICONS = (h) => h.replace(/src="icons\//g, 'src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/');
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const foundryPublic = "D:/Foundry/Foundry Virtual Tabletop/resources/app/public/";
@@ -55,7 +61,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(roo
 <style>body{margin:0;padding:24px;background:#1d2027;display:grid;grid-template-columns:repeat(6,360px);gap:28px;align-items:start}.application{width:360px}.window-content{display:block}</style>
 </head><body class="${BODY_CLASSES}">${cards}</body></html>`;
 mkdirSync(`${root}design/previews`, { recursive: true });
-writeFileSync(`${root}design/previews/items.html`, html);
+writeFileSync(`${root}design/previews/items.html`, PUBLIC_ICONS(html));
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 2380, height: 1500 } });
 await page.goto(pathToFileURL(`${root}design/previews/items.html`).href);

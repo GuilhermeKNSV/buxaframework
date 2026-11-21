@@ -19,6 +19,7 @@ import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mj
 import { createDropTable } from "./drop-table.mjs";
 import { createCorpseWindows } from "./corpse-window.mjs";
 import { createSkillsPanel } from "../skills/skills-panel.mjs";
+import { giveLabel } from "../base/gives.mjs";
 
 /**
  * Builds the sheet classes from Foundry's application namespace (passed in, so nothing
@@ -75,7 +76,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
       gmTags: game.settings.get(MODULE_ID, "gmTags") !== false,
       localize: (key) => game.i18n.localize(key),
       format: (key, data) => game.i18n.format(key, data),
-      targetLabel: (target) => targetLabel(target, CONFIG, game)
+      targetLabel: (target) => targetLabel(target)
     });
   }
 
@@ -224,11 +225,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   return { ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows, corpse, invTab };
 }
 
-function targetLabel(target, CONFIG, game) {
-  const field = target.field ? game.i18n.localize(`BUXA.Item.Field.${target.field}`) : "";
-  if (target.kind === "attribute") {
-    const label = CONFIG.DND5E?.abilities?.[target.key]?.label ?? target.key;
-    return `${game.i18n.localize(label)}${field ? ` ${field}` : ""}`;
-  }
-  return `${target.key}${field ? ` ${field}` : ""}`;
+/** What an increase targets, named from the give catalog (board 65); the raw key when the world lost it. */
+function targetLabel(target) {
+  return giveLabel(target);
 }

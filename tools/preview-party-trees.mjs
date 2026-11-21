@@ -20,7 +20,9 @@ Handlebars.registerHelper("ifThen", (a, b, c) => (a ? b : c));
 Handlebars.registerPartial("bxf-party-trees", readFileSync(`${root}templates/party/trees.hbs`, "utf8"));
 Handlebars.registerPartial("bxf-party-people", "");
 const sheet = Handlebars.compile(readFileSync(`${root}templates/party/sheet.hbs`, "utf8"));
-const canvasCode = readFileSync(`${root}src/ui/trees/tree-canvas.mjs`, "utf8").replace(/^export /gm, "");
+// The canvas runs as a plain script here: its two imports become small stand-ins.
+const canvasCode = `const nodeColor = (n, c) => n.color || c || "#d9b25a"; const nodeIcon = (n) => n.img;
+` + readFileSync(`${root}src/ui/trees/tree-canvas.mjs`, "utf8").replace(/^import .*$/gm, "").replace(/^export /gm, "");
 const icon = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/${p}`).href;
 const face = icon("svg/mystery-man.svg");
 

@@ -1,0 +1,100 @@
+/**
+ * Everything an item, a skill or a skill tree node can give (board 65 A, owner 2026-11-21). Pure.
+ * One catalog, built from the world's progression config, so the item configuration, the tree editor and the
+ * Icons page (board 65 C) list the same things with the same names, colours and icons.
+ *
+ * A target is what Buxa sums (services/progression bonusIndex): { kind, key, field }
+ *   attribute:<id>:value | attribute:<id>:mod · proficiency:<id>:value · resource:<id>:value (its max)
+ *   stat:<STAT_KEYS>:value
+ * A value is the same target written "kind:key:field", the form selects and picker tiles carry.
+ * Icons: attributes, proficiencies and resources use the picture set on them in the progression settings; the stats
+ * use the "giveIcons" world setting; with none, a Foundry core symbol (never an empty box).
+ */
+export const STAT_KEYS = Object.freeze(["ac", "speed", "initiative", "damageReduction"]);
+/** Stats where only a flat amount makes sense (a percent of AC or speed has no clear base). */
+export const FLAT_ONLY = new Set(["stat:ac", "stat:speed", "stat:initiative"]);
+
+const SVG = (n) => `icons/svg/${n}.svg`;
+const ABILITY_ICON = { str: "sword", dex: "wingfoot", con: "regen", int: "book", wis: "eye", cha: "sound" };
+const ABILITY_COLOR = { str: "#e07a7a", dex: "#5fd08a", con: "#e0a35a", int: "#7cc8ff", wis: "#c8a0ff", cha: "#ff9ec8" };
+export const BUILTIN_STAT = Object.freeze({
+  ac: { icon: SVG("shield"), color: "#9098a6" },
+  speed: { icon: SVG("walk"), color: "#5fd08a" },
+  initiative: { icon: SVG("lightning"), color: "#f2ca43" },
+  damageReduction: { icon: SVG("mage-shield"), color: "#9098a6" }
+});
+const PROF_COLOR = "#d9b25a";
+const isHex = (c) => typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c);
+const pathOf = (icon) => (typeof icon?.path === "string" && icon.path.trim() ? icon.path.trim() : "");
+
+export const valueOf = (t) => (t ? `${t.kind}:${t.key}:${t.field || "value"}` : "");
+export function targetOf(value) {
+  const [kind, key, field = "value"] = String(value ?? "").split(":");
+  if (!kind || !key) return null;
+  if (kind === "attribute") return { kind, key, field: field === "mod" ? "mod" : "value" };
+  if (["proficiency", "resource", "stat"].includes(kind)) return { kind, key, field: "value" };
+  return null;
+}
+/** The icon slot a target uses (score and modifier share one). */
+export const iconKey = (t) => (t ? `${t.kind}:${t.key}` : "");
+
+/**
+ * cfg: normalized progression config · stats: the "giveIcons" setting ({ stats: { [key]: path } }) · L(key) → text
+ * → { groups: [{ id, label, entries }], find(target) → entry | null }
+ * entry = { value, target, key, label, sub, color, icon, own (a picture the GM set), builtin, flatOnly }
+ */
+export function giveCatalog(cfg, stats, L) {
+  const groups = [];
+  const all = [];
+  const push = (group, e) => { group.entries.push(e); all.push(e); };
+  const entry = (target, label, sub, color, own, builtin) => ({
+    value: valueOf(target), target, key: iconKey(target), label, sub, color, icon: own || builtin, own: Boolean(own), builtin, flatOnly: FLAT_ONLY.has(iconKey(target))
+  });
+
+  const attrs = { id: "attributes", label: L("BUXA.Gives.Group.attributes"), entries: [] };
+  for (const a of cfg?.attributes ?? []) {
+    const color = isHex(a.accent) ? a.accent : ABILITY_COLOR[a.ability] ?? "#e6e9f0";
+    const builtin = SVG(ABILITY_ICON[a.ability] ?? "upgrade");
+    push(attrs, entry({ kind: "attribute", key: a.id, field: "value" }, a.label, L("BUXA.Gives.Sub.score"), color, pathOf(a.icon), builtin));
+    push(attrs, entry({ kind: "attribute", key: a.id, field: "mod" }, a.label, L("BUXA.Gives.Sub.mod"), color, pathOf(a.icon), builtin));
+  }
+  const profs = { id: "proficiencies", label: L("BUXA.Gives.Group.proficiencies"), entries: [] };
+  if (cfg?.proficiencies?.enabled !== false) {
+    for (const p of cfg?.proficiencies?.entries ?? []) {
+      if (p.enabled === false) continue;
+      push(profs, entry({ kind: "proficiency", key: p.id, field: "value" }, p.label, L("BUXA.Gives.Sub.prof"), PROF_COLOR, pathOf(p.icon), SVG("target")));
+    }
+  }
+  const res = { id: "resources", label: L("BUXA.Gives.Group.resources"), entries: [] };
+  for (const r of cfg?.resources ?? []) {
+    push(res, entry({ kind: "resource", key: r.id, field: "value" }, r.label, L("BUXA.Gives.Sub.max"), isHex(r.color) ? r.color : "#8c65c6", pathOf(r.icon), SVG(r.link === "hp" ? "heal" : "aura")));
+  }
+  const combat = { id: "combat", label: L("BUXA.Gives.Group.combat"), entries: [] };
+  for (const k of STAT_KEYS) {
+    const b = BUILTIN_STAT[k];
+    const own = typeof stats?.stats?.[k] === "string" ? stats.stats[k].trim() : "";
+    push(combat, entry({ kind: "stat", key: k, field: "value" }, L(`BUXA.Gives.Stat.${k}`), L(`BUXA.Gives.StatSub.${k}`), b.color, own, b.icon));
+  }
+  for (const g of [attrs, profs, res, combat]) if (g.entries.length) groups.push(g);
+
+  const byValue = new Map(all.map((e) => [e.value, e]));
+  return {
+    groups,
+    find: (t) => byValue.get(valueOf(t)) ?? null,
+    /** Entries whose name matches every typed word. */
+    search: (q) => {
+      const words = String(q ?? "").toLowerCase().split(/\s+/).filter(Boolean);
+      return groups.map((g) => ({ ...g, entries: g.entries.filter((e) => words.every((w) => `${e.label} ${e.sub}`.toLowerCase().includes(w))) })).filter((g) => g.entries.length);
+    }
+  };
+}
+
+/** The "giveIcons" world setting, read safely (unknown keys and non-text dropped). */
+export function readGiveIcons(raw) {
+  const stats = {};
+  for (const k of STAT_KEYS) {
+    const v = raw?.stats?.[k];
+    if (typeof v === "string" && v.trim()) stats[k] = v.trim().slice(0, 400);
+  }
+  return { schemaVersion: 1, stats };
+}

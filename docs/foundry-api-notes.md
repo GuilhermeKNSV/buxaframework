@@ -446,3 +446,9 @@ Status: VERIFIED (client/common source).
 
 ## FilePicker.createDirectory (V14 build 369, verified 2026-11-21)
 - `FilePicker.createDirectory(source, target, options)` (client/applications/apps/file-picker.mjs:400) sends `manageFiles` `{action:"createDirectory", storage, target}` over the socket; rejects with the server's error. The Image Library's "Add rarity folders" uses it only where uploading is allowed (`io.canUpload`, the same rule as FilePicker#canCreateFolder).
+
+## Actor preparation order; AC and speed bonuses (V14 build 369 + dnd5e 6.0.5, verified 2026-11-21, board 65)
+- Foundry `Actor#prepareData` (client/documents/actor.mjs:428-436): `super.prepareData()` (base data → `prepareEmbeddedDocuments` which calls `applyActiveEffects("initial")` at :473 → derived data), then `applyActiveEffects("final")`.
+- dnd5e computes AC in derived data: `ac.bonus = simplifyBonus(ac.bonus, rollData)`; `ac.value = max(ac.min, ac.base + ac.shield + ac.bonus + ac.cover)` (dnd5e.mjs:9887-9889). Speed: `prepareMovement` reads `attributes.movement.bonus` (formula) (dnd5e.mjs:10076+).
+- dnd5e has no prepare-data hook, so Buxa wraps `CONFIG.Actor.documentClass.prototype.applyActiveEffects` once (integrations/dnd5e-progression `patchActors`, at init after dnd5e set the class): after the "initial" phase it adds the flat "stat:ac" / "stat:speed" increases to `ac.bonus` / `movement.bonus`. Nothing is written to the database; errors are caught and logged.
+- Initiative: `dnd5e.preConfigureInitiative` (already used) also adds flat "stat:initiative".

@@ -445,3 +445,10 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Check in Foundry above all: two players moving items at the same time, a player without a GM connected (asking needs a GM), and that the Party button sits right above My settings.
 - Skill trees tab: GM → Assign a tree, then per tree set who can spend points (everyone / only the GM / chosen players), who gets the rewards (whole party / who learned it / chosen) and whether players can refund. Open shows the shared tree canvas. Check: a player who is not allowed cannot spend; rewards land on the right characters; Unassign keeps progress.
 - Known trade-off: players own the hidden party actor (so storage drags need no GM), which means a player could edit its flags from the browser console.
+
+## Gives and Icons (board 65, picks A and C, 2026-11-21)
+- Item configuration → Function → Bonuses: "+ Give" opens a picker (search, icons): attribute score or modifier, proficiency, any resource max, armor class, speed, initiative, damage reduction. Click a row's name to change it. AC, speed and initiative are flat only.
+- Skill tree editor → a node → Ranks → + stat: the same picker.
+- Buxa settings → Items → Icons: a picture per attribute, proficiency, resource and combat stat (click: image library, SVG allowed; right-click: back to built-in). A tree node with no picture shows the icon of the first stat it gives.
+- Check in Foundry: an item giving +2 AC (equipped) raises the sheet's AC; +10 speed raises walking speed; +3 initiative shows in the initiative roll; a proficiency bonus shows on the sheet.
+- Not built yet (said so on the board as "Things"): an item giving another item, skill or effect while worn. Tree nodes already can. Tell me if you want it for items too; it needs care (no duplicates, taken back on unequip).

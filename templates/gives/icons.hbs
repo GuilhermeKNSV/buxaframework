@@ -1,0 +1,25 @@
+{{!-- Buxa settings → Icons (board 65 C). Context: ui/apps/give-icons-context. --}}
+<div class="bxf-gicons">
+  <nav class="bxf-gicons__side" aria-label="{{localize "BUXA.Gives.Icons.Groups"}}">
+    {{#each groups}}<button type="button" class="bxf-gicons__grp{{#if on}} is-on{{/if}}" data-action="bxfIconGroup" data-group="{{id}}" aria-pressed="{{on}}"><span>{{label}}</span><small>{{count}}</small></button>{{/each}}
+  </nav>
+  <section class="bxf-gicons__main">
+    {{#if group}}
+    <header class="bxf-gicons__head">
+      <span class="bxf-gicons__cap">{{group.label}} · {{group.count}}</span>
+      {{#if group.anyOwn}}<button type="button" class="bxf-btn bxf-btn--quiet" data-action="bxfIconsReset"><i class="fa-solid fa-rotate-left" inert></i> {{localize "BUXA.Gives.Icons.ResetAll"}}</button>{{/if}}
+    </header>
+    <div class="bxf-gicons__tiles">
+      {{#each tiles}}
+      <button type="button" class="bxf-gicons__tile{{#if own}} is-own{{/if}}" data-action="bxfIconPick" data-key="{{key}}" style="--gc: {{color}}">
+        <span class="bxf-giveic bxf-gicons__ic"><img src="{{icon}}" alt=""></span>
+        <b>{{label}}</b><small>{{ownText}}</small>
+      </button>
+      {{/each}}
+    </div>
+    {{else}}
+    <p class="bxf-gicons__say">{{localize "BUXA.Gives.Icons.Empty"}}</p>
+    {{/if}}
+    <p class="bxf-gicons__say">{{localize "BUXA.Gives.Icons.Say"}}</p>
+  </section>
+</div>

@@ -1,3 +1,4 @@
+import { nodeIcon } from "../base/gives.mjs";
 import { nodeColor } from "../../core/trees/tree.mjs";
 /**
  * The skill tree drawing (board 59, owner 2026-11-14): one <canvas>, so very big trees (thousands of nodes) stay fast.
@@ -351,7 +352,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     ctx.fill();
     ctx.shadowBlur = 0;
     // Picture (when close enough).
-    const pic = st.state !== "hidden" && detail >= 14 ? img(n.img) : null;
+    const pic = st.state !== "hidden" && detail >= 14 ? img(nodeIcon(n)) : null;
     if (pic) {
       ctx.save();
       path();

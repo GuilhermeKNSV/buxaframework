@@ -38,7 +38,7 @@
 
     {{#each lines}}
     <div class="bxf-line bxf-line--{{kind}}{{#if style}} is-styled{{/if}}" style="{{style}}">
-      {{#if iconSvg}}{{{iconSvg}}}{{else}}{{#if star}}<span class="bxf-star">★</span>{{else}}<i></i>{{/if}}{{/if}}
+      {{#if iconSvg}}{{{iconSvg}}}{{else if give}}<span class="bxf-giveic" style="--gc: {{give.color}}"><img src="{{give.src}}" alt=""></span>{{else}}{{#if star}}<span class="bxf-star">★</span>{{else}}<i></i>{{/if}}{{/if}}
       <span>{{#if value}}<b>{{value}}</b> {{/if}}{{text}}{{#if condition}} <em>{{condition}}</em>{{/if}}</span>
       {{#if passive}}<span class="bxf-tag">{{localize "BUXA.Sheet.Passive"}}</span>{{/if}}
       {{#if tagText}}<span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}

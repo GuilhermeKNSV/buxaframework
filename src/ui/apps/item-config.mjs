@@ -27,6 +27,8 @@ import { chargeEdit } from "./charges-context.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { descriptionOf } from "../../core/items/writing.mjs";
 import { ART_DEFAULT } from "./shape-context.mjs";
+import { openGivePicker } from "../base/give-picker.mjs";
+import { giveLabel } from "../base/gives.mjs";
 
 /** Unsaved drafts survive closing the window (until saved or discarded), keyed by item uuid. */
 const drafts = new Map();
@@ -48,6 +50,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       actions: {
         addDice: BuxaItemConfig.#addDice,
         addBonus: BuxaItemConfig.#addBonus,
+        giveTarget: BuxaItemConfig.#giveTarget,
         addEffect: BuxaItemConfig.#addEffect,
         removeRow: BuxaItemConfig.#removeRow,
         fnFilter: BuxaItemConfig.#fnFilter,
@@ -271,10 +274,6 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       } else if (path === "uses.recharge.turns.on") {
         this.draft = setPath(this.draft, "uses.recharge.turns", raw ? { every: 3, rule: "own" } : null);
       }
-      else if (path.endsWith(".target.combo")) {
-        const [key, field] = String(raw).split(":");
-        this.draft = setPath(this.draft, path.slice(0, -".combo".length), { kind: "attribute", key, field });
-      }
       else if (path === "requirement.on") this.draft = { ...this.draft, requirement: raw ? { level: 1 } : null };
       else if (path.startsWith("art.")) {
         // Art starts from the default transform; a field left empty while typing keeps the old value.
@@ -346,7 +345,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         gmTags: game.settings.get(MODULE_ID, "gmTags") !== false,
         localize: (k) => game.i18n.localize(k),
         format: (k, d) => game.i18n.format(k, d),
-        targetLabel: (t) => `${game.i18n.localize(CONFIG.DND5E?.abilities?.[t.key]?.label ?? t.key)}${t.field === "mod" ? ` ${game.i18n.localize("BUXA.Item.Field.mod")}` : ""}`
+        targetLabel: giveLabel
       });
       if (!preview.stale) this.lastValid = deepClone(this.draft);
       const sheetHtml = await foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/item-sheet.hbs`, preview.sheet);
@@ -368,11 +367,29 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       this.render({ parts: ["body", "preview"] });
     }
 
-    static #addBonus() {
-      const key = this.#attributes()[0]?.key ?? "str";
-      this.draft = { ...this.draft, increases: [...this.draft.increases, newIncrease(this.#newId(), key)] };
-      this.#remember();
-      this.render({ parts: ["body", "preview"] });
+    /** Board 65 A: "+ Give" opens the picker of everything an item can give; picking adds the row. */
+    static #addBonus(_e, target) {
+      this.#pickGive(target, null, (entry) => {
+        const row = { ...newIncrease(this.#newId(), entry.target.key), target: entry.target };
+        this.draft = { ...this.draft, increases: [...this.draft.increases, row] };
+      });
+    }
+
+    /** Clicking a row's target opens the same picker to change it (a stat that is flat only drops a percent). */
+    static #giveTarget(_e, target) {
+      const path = target.dataset.path;
+      const cur = getPath(this.draft, `${path}.target`);
+      this.#pickGive(target, cur, (entry) => {
+        this.draft = setPath(this.draft, `${path}.target`, entry.target);
+        if (entry.flatOnly) this.draft = setPath(this.draft, `${path}.mode`, "flat");
+      });
+    }
+
+    #pickGive(anchor, current, apply) {
+      openGivePicker({
+        root: this.element, anchor, scope: this.bxfScope, current, title: env.game.i18n.localize("BUXA.Gives.Search"),
+        onPick: (entry) => { apply(entry); this.#remember(); this.render({ parts: ["body", "preview"] }); }
+      });
     }
 
     static #addEffect() {

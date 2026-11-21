@@ -6,6 +6,7 @@ import { rarityColorVar } from "../../core/rarity.mjs";
 import { ITEM_RULES_VERSION, defaultItemRules, validateItemRules } from "../../core/items/rules.mjs";
 import { buildItemView } from "../../core/items/view.mjs";
 import { chargeState } from "../../core/items/uses.mjs";
+import { giveIcon } from "../base/gives.mjs";
 
 /**
  * Turns an item document's plain data into the item sheet's template context.
@@ -43,6 +44,8 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
     tag: line.tag,
     tagText: line.tag ? localize(tagKeys[line.tag]) : "",
     iconSvg: lineIconSvg(line.icon),
+    // Board 65: a stat line without its own icon shows the icon of what it gives.
+    give: line.target && !line.icon ? giveIcon(line.target) : null,
     passive: line.passive === true,
     style: line.color ? `--lc: ${line.color}` : ""
   }));

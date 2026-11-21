@@ -11,6 +11,7 @@ import { IMAGE_LIBRARY_VERSION, PREFS_VERSION, defaultImageLibrary, normalizeIma
 import { PROGRESSION_CONFIG_VERSION, defaultProgressionConfig, normalizeProgressionConfig } from "../core/progression/config.mjs";
 import { emptyLayout, readLayout } from "../core/sidebar/layout.mjs";
 import { PLANS_VERSION, emptyPlans, readPlans } from "../core/combat/plans.mjs";
+import { readGiveIcons } from "../core/gives/catalog.mjs";
 
 export const JOURNAL_LIMIT = 50;
 
@@ -208,6 +209,16 @@ export const SETTING_DEFINITIONS = {
     versions: [EQUIPMENT_LAYOUT_VERSION],
     default: defaultEquipmentLayout,
     normalize: normalizeEquipmentLayout
+  },
+  // Default icons of the combat stats an item can give (board 65 C). Attributes, proficiencies and resources keep
+  // theirs in the progression settings (one picture per thing).
+  giveIcons: {
+    scope: "world",
+    config: false,
+    type: Object,
+    versions: [1],
+    default: () => readGiveIcons(null),
+    normalize: (raw) => ({ value: readGiveIcons(raw), errors: [] })
   },
   // Image Library (design m2d/ImageLibrary): the world's home folder (GM) and each user's favorites and recent images.
   imageLibrary: {

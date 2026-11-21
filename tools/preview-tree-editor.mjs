@@ -8,6 +8,12 @@ import { chromium } from "playwright";
 import { defaultTree, readTree } from "../src/core/trees/tree.mjs";
 import { inspectorView } from "../src/ui/trees/editor-inspector.mjs";
 import { foundryHead, foundryWindow, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
+import { setGives } from "../src/ui/base/gives.mjs";
+import { defaultProgressionConfig } from "../src/core/progression/config.mjs";
+import { readGiveIcons } from "../src/core/gives/catalog.mjs";
+// Board 65: the give catalog as in a fresh world; Foundry's "icons/…" point at its public folder.
+setGives(() => ({ cfg: defaultProgressionConfig(), icons: readGiveIcons(null), L: (k) => k.split(".").pop() }));
+const PUBLIC_ICONS = (h) => h.replace(/src="icons\//g, 'src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/');
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
@@ -17,7 +23,9 @@ Handlebars.registerHelper("localize", L);
 Handlebars.registerHelper("eq", (a, b) => a === b);
 const shell = Handlebars.compile(readFileSync(`${root}templates/trees/editor.hbs`, "utf8"));
 const ins = Handlebars.compile(readFileSync(`${root}templates/trees/inspector.hbs`, "utf8"));
-const canvasCode = readFileSync(`${root}src/ui/trees/tree-canvas.mjs`, "utf8").replace(/^export /gm, "");
+// The canvas runs as a plain script here: its two imports become small stand-ins.
+const canvasCode = `const nodeColor = (n, c) => n.color || c || "#d9b25a"; const nodeIcon = (n) => n.img;
+` + readFileSync(`${root}src/ui/trees/tree-canvas.mjs`, "utf8").replace(/^import .*$/gm, "").replace(/^export /gm, "");
 const menuCode = readFileSync(`${root}src/ui/trees/editor-menu.mjs`, "utf8").replace(/^export /gm, "");
 const icon = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/${p}`).href;
 const tree = readTree({ ...defaultTree("Mage"), color: "#c96bd8",
@@ -59,7 +67,7 @@ for (const [name, sel, tab, rank] of [["ranks", ["iw"], "ranks", 4], ["node", ["
   if (kind === "library") body = body.replace('<aside class="bxf-te__lib" data-te-lib hidden', `<aside class="bxf-te__lib" data-te-lib`).replace('<div class="bxf-te">', '<div class="bxf-te has-lib">').replace(/(<aside class="bxf-te__lib" data-te-lib[^>]*>)<\/aside>/, `$1${libHtml}</aside>`);
   if (kind === "templates") body = body.replace('<div class="bxf-te__tpls" data-te-tpls hidden></div>', `<div class="bxf-te__tpls" data-te-tpls>${tplHtml}</div>`);
   const file = `${root}design/previews/tree-editor-${name}.html`;
-  writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;display:block}#w .window-content{height:740px;padding:0}</style></head><body class="${BODY_CLASSES}"><div id="w">${foundryWindow({ classes: "bxf bxf-tree-editor", title: "Edit tree · Mage", body, width, height: 780 })}</div>
+  writeFileSync(file, PUBLIC_ICONS(`<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;display:block}#w .window-content{height:740px;padding:0}</style></head><body class="${BODY_CLASSES}"><div id="w">${foundryWindow({ classes: "bxf bxf-tree-editor", title: "Edit tree · Mage", body, width, height: 780 })}</div>
 <script>${canvasCode}
 const data = ${JSON.stringify({ tree, states })};
 const sel = ${JSON.stringify(sel)};
@@ -81,7 +89,7 @@ const items = ${JSON.stringify(kind === "menu" ? [
 ])};
 const m = openMenu(host, hb.left + 480, hb.top + 260, items);
 ${kind === "menu-line" ? `m.querySelector(".has-sub").classList.add("is-open"); m.querySelector(".bxf-tm--sub").style.display = "flex";` : ""}` : ""}
-</script></body></html>`);
+</script></body></html>`));
   const p = await browser.newPage({ viewport: { width: width + 40, height: 820 } });
   await p.goto(pathToFileURL(file).href);
   await p.waitForTimeout(700);

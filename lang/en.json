@@ -1424,6 +1424,26 @@
       "NameSize": "Name size %",
       "Reset": "Reset"
     },
+    "Gives": {
+      "Add": "Give",
+      "Search": "Search what to give…",
+      "Unknown": "Not in this world",
+      "FlatOnly": "Flat",
+      "Group": { "attributes": "Attributes", "proficiencies": "Proficiencies", "resources": "Resources", "combat": "Combat" },
+      "Sub": { "score": "Score", "mod": "Modifier", "prof": "Proficiency", "max": "Max" },
+      "Stat": { "ac": "Armor class", "speed": "Speed", "initiative": "Initiative", "damageReduction": "Damage reduction" },
+      "StatSub": { "ac": "AC bonus", "speed": "Walking speed", "initiative": "Initiative roll", "damageReduction": "Less damage taken" },
+      "Icons": {
+        "Title": "Icons",
+        "Groups": "Icon groups",
+        "Own": "Your picture",
+        "Builtin": "Built-in",
+        "ResetAll": "All back to built-in",
+        "Failed": "That icon could not be saved.",
+        "Empty": "Nothing to show yet: add attributes or resources in the player sheet settings.",
+        "Say": "Click: pick a picture (PNG, WEBP or SVG) · right-click: back to built-in. Shown on Gives rows, item cards and skill tree nodes without their own picture. Colours come from the attribute or resource itself."
+      }
+    },
     "Lib": {
       "Title": "Image library",
       "SourceLabel": "Image source",
@@ -1946,6 +1966,11 @@
           "Name": "Item display",
           "Hint": "World defaults for how items look: rarity look, frames, dice ranges.",
           "Button": "Open item display"
+        },
+        "giveIcons": {
+          "Name": "Icons",
+          "Hint": "A picture for every attribute, proficiency, resource and combat stat that items, skills and skill trees give.",
+          "Button": "Open icons"
         },
         "equipmentLayout": {
           "Name": "Equipment layout",

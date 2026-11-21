@@ -18,7 +18,9 @@ const L = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
 const F = (k, d) => L(k).replace(/\{(\w+)\}/g, (_, x) => d[x]);
 Handlebars.registerHelper("localize", L);
 const tpl = Handlebars.compile(readFileSync(`${root}templates/actor/trees.hbs`, "utf8"));
-const canvasCode = readFileSync(`${root}src/ui/trees/tree-canvas.mjs`, "utf8").replace(/^export /gm, "");
+// The canvas runs as a plain script here: its two imports become small stand-ins.
+const canvasCode = `const nodeColor = (n, c) => n.color || c || "#d9b25a"; const nodeIcon = (n) => n.img;
+` + readFileSync(`${root}src/ui/trees/tree-canvas.mjs`, "utf8").replace(/^import .*$/gm, "").replace(/^export /gm, "");
 const partyCode = readFileSync(`${root}src/ui/trees/sheet-party.mjs`, "utf8").replace(/^export /gm, "");
 const face = pathToFileURL("D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/svg/mystery-man.svg").href;
 const icon = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/${p}`).href;

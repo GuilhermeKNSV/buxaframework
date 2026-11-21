@@ -1,3 +1,4 @@
+import { STAT_KEYS } from "../gives/catalog.mjs";
 /**
  * Skill tree rewards (board 59, phase 4). Pure.
  * Stat rewards are not written anywhere: they count live, like item increases, from every learned rank (so a GM change
@@ -11,7 +12,9 @@ export function increaseTarget(t) {
   if (!t) return null;
   if (t.kind === "attribute") return { kind: "attribute", key: t.key, field: t.field === "mod" ? "mod" : "value" };
   if (t.kind === "resource") return { kind: "resource", key: t.key, field: "value" };
-  if (t.kind === "other" && t.key === "damageReduction") return { kind: "stat", key: "damageReduction", field: "value" };
+  // Board 65: proficiencies and the combat stats (core/gives/catalog STAT_KEYS).
+  if (t.kind === "proficiency" && t.key) return { kind: "proficiency", key: t.key, field: "value" };
+  if (t.kind === "other" && STAT_KEYS.includes(t.key)) return { kind: "stat", key: t.key, field: "value" };
   return null;
 }
 

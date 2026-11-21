@@ -39,7 +39,10 @@
 
   </div>
 </div>
-</section></div></div><script>/**
+</section></div></div><script>const nodeColor = (n, c) => n.color || c || "#d9b25a"; const nodeIcon = (n) => n.img;
+
+
+/**
  * The skill tree drawing (board 59, owner 2026-11-14): one <canvas>, so very big trees (thousands of nodes) stay fast.
  * - Pan (drag), zoom (wheel, around the pointer), fit, focus a node.
  * - Only what is on screen is drawn (a grid index of the nodes); far out, nodes are plain dots and pictures are skipped.
@@ -117,7 +120,7 @@ function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView
 
   const stateOf = (id) => data.states[id]?.state ?? "locked";
   const shown = (id) => { const s = data.states[id]; return !(s?.state === "hidden" && !s.show); };
-  const colorOf = (n) => n.color || data.tree.color || "#d9b25a";
+  const colorOf = (n) => nodeColor(n, data.tree.color);
 
   function resize() {
     const r = host.getBoundingClientRect();
@@ -391,7 +394,7 @@ function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView
     ctx.fill();
     ctx.shadowBlur = 0;
     // Picture (when close enough).
-    const pic = st.state !== "hidden" && detail >= 14 ? img(n.img) : null;
+    const pic = st.state !== "hidden" && detail >= 14 ? img(nodeIcon(n)) : null;
     if (pic) {
       ctx.save();
       path();

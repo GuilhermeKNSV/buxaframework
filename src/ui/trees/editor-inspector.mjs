@@ -1,3 +1,5 @@
+import { catalog } from "../base/gives.mjs";
+import { increaseTarget } from "../../core/trees/rewards.mjs";
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
 import { nodeColor } from "../../core/trees/tree.mjs";
 import { treeProblems, groupNodes } from "../../core/trees/tree.mjs";
@@ -56,7 +58,7 @@ export function inspectorView(draft, sel, tab, rankAt, ctx) {
         trees: ctx.trees.map((t) => ({ ...t, on: t.id === w.treeId })),
         a: ref(w.uuid), b: ref(w.to),
         aHint: L(`BUXA.TreeEd.Drop.${w.kind === "skill" ? "skill" : w.kind === "effect" ? "effect" : w.kind === "item" ? "item" : "from"}`),
-        targets: ctx.targets.map((t) => ({ ...t, on: w.target && `${w.target.kind}:${w.target.key}:${w.target.field}` === t.value })),
+        give: giveOf(w.target, ctx.localize),
         flat: w.mode !== "percent", value: w.value ?? 0
       }))
     },
@@ -73,4 +75,10 @@ export function inspectorView(draft, sel, tab, rankAt, ctx) {
     classes: ctx.classes ?? [],
     needKinds: ["level", "attribute", "class", "item", "tree", "node", "spent"].map((k) => ({ id: k, label: L(`BUXA.TreeEd.Need.${k}`) }))
   };
+}
+
+/** Board 65 A: a stat reward shows what it gives with its icon; clicking opens the Give picker. */
+function giveOf(target, L) {
+  const e = catalog().find(increaseTarget(target));
+  return e ? { label: e.label, sub: e.sub, icon: e.icon, color: e.color, flatOnly: e.flatOnly } : { label: target?.key ?? "?", sub: L("BUXA.Gives.Unknown"), icon: "", color: "", flatOnly: false };
 }

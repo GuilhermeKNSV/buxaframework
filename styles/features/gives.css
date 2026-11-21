@@ -1,0 +1,59 @@
+/* Board 65: what items, skills and tree nodes give: the icon square, the target button, the Give picker,
+   and the Icons page. Square corners everywhere (owner). */
+@layer bxf.features {
+  .bxf .bxf-giveic { flex: none; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid color-mix(in srgb, var(--gc, var(--bxf-line-strong)) 70%, transparent);
+    background: color-mix(in srgb, var(--gc, var(--bxf-surface-2)) 16%, var(--bxf-surface-0));
+    color: var(--bxf-ink-muted); font: 700 13px var(--bxf-font-sans); overflow: hidden; }
+  .bxf .bxf-giveic img { width: 100%; height: 100%; object-fit: cover; border: 0; }
+  .bxf .bxf-giveic img[src$=".svg"] { width: 70%; height: 70%; object-fit: contain; }
+  .bxf .window-content .bxf-givebtn { min-width: 0; height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px;
+    border: 1px solid var(--bxf-line); background: var(--bxf-surface-1); color: var(--bxf-ink); text-align: left; transition: border-color 0.12s; }
+  .bxf .window-content .bxf-givebtn:hover { border-color: var(--bxf-accent); }
+  .bxf .window-content .bxf-givebtn > i { color: var(--bxf-ink-faint); font-size: 11px; }
+  .bxf .bxf-give__name { min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+  .bxf .bxf-give__name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 13.5px var(--bxf-font-sans); color: var(--bxf-text-strong); }
+  .bxf .bxf-give__name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 11.5px var(--bxf-font-sans); color: var(--bxf-ink-faint); }
+  .bxf .bxf-give__flat { font: 600 11px var(--bxf-font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--bxf-ink-faint); text-align: center; }
+
+  /* The picker */
+  .bxf .bxf-pop.bxf-pop--give { width: min(480px, calc(100% - 16px)); max-width: none; padding: 0; }
+  .bxf .bxf-give { display: flex; flex-direction: column; max-height: 440px; }
+  .bxf .bxf-give__search { flex: none; display: flex; align-items: center; gap: 8px; margin: 10px; padding: 0 10px; height: 34px;
+    border: 1px solid var(--bxf-line); background: var(--bxf-surface-0); color: var(--bxf-ink-faint); }
+  .bxf .window-content .bxf-give__search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--bxf-ink); font: 500 14px var(--bxf-font-sans); outline: none; box-shadow: none; }
+  .bxf .bxf-give__list { min-height: 0; overflow-y: auto; padding: 0 10px 10px; display: flex; flex-direction: column; gap: 10px; }
+  .bxf .bxf-give__grp[hidden], .bxf .bxf-give__tile[hidden] { display: none; }
+  .bxf .bxf-give__cap { display: block; margin-bottom: 6px; font: 600 11px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bxf-ink-faint); }
+  .bxf .bxf-give__tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+  .bxf .window-content .bxf-give__tile { min-width: 0; height: auto; display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 6px;
+    border: 1px solid var(--bxf-line); background: var(--bxf-surface-1); color: var(--bxf-ink); text-align: left; transition: border-color 0.12s, background-color 0.12s; }
+  .bxf .window-content .bxf-give__tile:is(:hover, :focus-visible) { border-color: var(--bxf-accent); background: var(--bxf-surface-2); }
+  .bxf .window-content .bxf-give__tile.is-on { border-color: var(--gc, var(--bxf-accent)); }
+  .bxf .bxf-give__tile .bxf-giveic { width: 26px; height: 26px; --gc: inherit; }
+
+  /* Card lines: the icon of what is given */
+  .bxf .bxf-line > .bxf-giveic { width: 20px; height: 20px; }
+
+  /* The Icons page (board 65 C) */
+  .bxf.bxf-give-icons .window-content { display: grid; grid-template-columns: 190px minmax(0, 1fr); padding: 0; overflow: hidden; }
+  .bxf .bxf-gicons { display: contents; }
+  .bxf .bxf-gicons__side { display: flex; flex-direction: column; padding: 10px 0; border-right: 1px solid var(--bxf-line); background: var(--bxf-surface-0); overflow-y: auto; }
+  .bxf .window-content .bxf-gicons__grp { height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 14px;
+    border: 0; background: none; color: var(--bxf-ink-muted); font: 600 14px var(--bxf-font-sans); text-align: left; transition: background-color 0.12s, color 0.12s; }
+  .bxf .window-content .bxf-gicons__grp small { color: var(--bxf-ink-faint); font: 600 12px var(--bxf-font-sans); }
+  .bxf .window-content .bxf-gicons__grp:hover { background: var(--bxf-surface-1); color: var(--bxf-ink); }
+  .bxf .window-content .bxf-gicons__grp.is-on { background: var(--bxf-surface-2); color: var(--bxf-text-strong); box-shadow: inset 3px 0 var(--bxf-accent); }
+  .bxf .bxf-gicons__main { min-width: 0; min-height: 0; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .bxf .bxf-gicons__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
+  .bxf .bxf-gicons__cap { font: 600 12px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bxf-ink-faint); }
+  .bxf .bxf-gicons__tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+  .bxf .window-content .bxf-gicons__tile { min-width: 0; height: auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; padding: 12px 8px 10px;
+    border: 1px solid var(--bxf-line); background: var(--bxf-surface-1); color: var(--bxf-ink); transition: border-color 0.12s, background-color 0.12s; }
+  .bxf .window-content .bxf-gicons__tile:is(:hover, :focus-visible) { border-color: var(--bxf-accent); background: var(--bxf-surface-2); }
+  .bxf .bxf-gicons__tile b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 13.5px var(--bxf-font-sans); }
+  .bxf .bxf-gicons__tile small { font: 600 10.5px var(--bxf-font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--bxf-ink-faint); }
+  .bxf .bxf-gicons__tile.is-own small { color: var(--bxf-valid); }
+  .bxf .bxf-gicons__ic { width: 56px; height: 56px; }
+  .bxf .bxf-gicons__say { margin: 0; font: 500 13px var(--bxf-font-sans); color: var(--bxf-ink-muted); line-height: 1.45; }
+}
