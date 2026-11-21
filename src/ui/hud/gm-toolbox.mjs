@@ -66,7 +66,9 @@ export function createGmToolbox({ env, moduleId, effectRuntime, effects, progres
     const rules = readItemRules(item._source?.flags?.[moduleId]?.item);
     if (!rules) return [];
     const things = (Array.isArray(rules.things) ? rules.things : []).filter((t) => t.kind === "effect").map((t) => t.uuid);
-    return [...attachedOf(rules, "use"), ...attachedOf(rules, "equipped")].map((a) => a.uuid).concat(things).filter(Boolean);
+    // Board 68 C: the stacks an item gives, needs, uses up or checks.
+    const stackRows = (Array.isArray(rules.stacks) ? rules.stacks : []).flatMap((r) => [r.uuid, r.then?.uuid]);
+    return [...attachedOf(rules, "use"), ...attachedOf(rules, "equipped")].map((a) => a.uuid).concat(things, stackRows).filter(Boolean);
   };
   function sources(actor) {
     const out = [];
@@ -85,7 +87,7 @@ export function createGmToolbox({ env, moduleId, effectRuntime, effects, progres
       seen.add(a.id);
       for (const item of a.items ?? []) {
         const rules = readItemRules(item._source?.flags?.[moduleId]?.item);
-        const u = rules ? attachedOf(rules, "use").filter((x) => x.target !== "self").map((x) => x.uuid) : [];
+        const u = rules ? attachedOf(rules, "use").filter((x) => x.target !== "self").map((x) => x.uuid).concat((rules.stacks ?? []).filter((r) => r.who === "target" && r.kind === "give").map((r) => r.uuid)) : [];
         if (u.length) out.push({ from: "scene", label: F("BUXA.GmShortcut.FromItem", { who: a.name, item: item.name }), uuids: u });
       }
     }

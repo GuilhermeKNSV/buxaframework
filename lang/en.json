@@ -432,7 +432,8 @@
         "effect-failed": "The effect did not land.",
         "limit": "That character cannot hold more effects.",
         "broken": "It is broken. The GM can repair it.",
-        "not-usable": "A passive is always on; a branch is used through its moves."
+        "not-usable": "A passive is always on; a branch is used through its moves.",
+        "stack-needs": "Not enough stacks to use this."
       },
       "UsedOn": "{name} used",
       "RestoreN": "+{n}",
@@ -1509,7 +1510,9 @@
       "FxApply": "Apply",
       "FxMissed": "Missed",
       "FxDismissed": "{effect} → {target}: not applied",
-      "FxStale": "This effect was already settled."
+      "FxStale": "This effect was already settled.",
+      "StackMissed": "{name}: {chance}% → {roll}, not this time ({target})",
+      "StackTook": "−{n} from {target}"
     },
     "Charges": {
       "Restores": "Restores",
@@ -4078,6 +4081,81 @@
       "Pinned": "{item} pinned for {actor}.",
       "Unpinned": "{item} unpinned from {actor}.",
       "PinFailed": "The pin could not be saved."
+    },
+    "ItemStacks": {
+      "Title": "Stacks",
+      "Desc": "What it does with stacks when used, top to bottom: needs, uses up, gives, checks. Things on the target wait for the GM’s Apply on the chat card (“on hit”).",
+      "Kind": {
+        "need": "Needs",
+        "take": "Use up",
+        "give": "Give",
+        "if": "If"
+      },
+      "Add": {
+        "need": "+ Needs",
+        "take": "+ Use up",
+        "give": "+ Give",
+        "if": "+ If"
+      },
+      "Who": {
+        "user": "user",
+        "target": "target"
+      },
+      "Cmp": {
+        "min": "at least",
+        "exact": "exactly",
+        "max": "at most"
+      },
+      "IfNot": {
+        "block": "can’t be used",
+        "skip": "works without the rest"
+      },
+      "IfNotCap": "if not:",
+      "On": {
+        "use": "on use",
+        "hit": "on hit"
+      },
+      "Then": {
+        "damage": "+ damage",
+        "give": "give",
+        "take": "use them up"
+      },
+      "Has": "has",
+      "From": "from",
+      "To": "to",
+      "Chance": "chance",
+      "Count": "How many",
+      "ZeroAll": "(0 = all)",
+      "PerStack": "per stack",
+      "Up": "Move up",
+      "Pick": "Pick a stack…",
+      "Search": "Search every stack…",
+      "NoStacks": "No stacks yet. Make one in the Effects window (Type: Stack).",
+      "Why": {
+        "min": "Needs at least {n} {name}.",
+        "exact": "Needs exactly {n} {name}.",
+        "max": "Needs at most {n} {name}."
+      },
+      "Says": {
+        "need": {
+          "min": "Needs at least {n} {name} on the {who}",
+          "exact": "Needs exactly {n} {name} on the {who}",
+          "max": "Needs at most {n} {name} on the {who}"
+        },
+        "take": "Uses up {n} {name} from the {who}",
+        "takeAll": "Uses up all {name} from the {who}",
+        "give": "Gives {name} ×{n} to the {who} ({on})",
+        "giveChance": "{chance}% to give {name} ×{n} to the {who} ({on})",
+        "if": {
+          "min": "If the {who} has at least {n} {name}",
+          "exact": "If the {who} has exactly {n} {name}",
+          "max": "If the {who} has at most {n} {name}"
+        },
+        "thenDamage": "+{formula} damage",
+        "thenDamagePer": "+{formula} damage per stack",
+        "thenGive": "gives {name} ×{n}",
+        "thenTake": "uses them all up"
+      }
     }
   }
 }

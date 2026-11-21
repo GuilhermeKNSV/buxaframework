@@ -147,7 +147,7 @@ Hooks.once("init", () => {
     }
   });
   effectRuntime.register();
-  wireEffectConfirm({ env: globalThis, effects: effectRuntime });
+  wireEffectConfirm({ env: globalThis, effects: { confirm: (entry) => (entry?.stack ? itemUseRef.confirmStack(entry) : effectRuntime.confirm(entry)) } });
   // Board 55 B: roll cards in the chat; the GM drags a total onto a creature (damage, or hold for heal).
   installRollCards({ env: globalThis, enabled: () => runtime.registry.get("rollCards") !== false, drag: createRollDrag({ env: globalThis }) });
   Hooks.on("deleteActiveEffect", (ae, options, userId) => { effectRuntime.onNativeDelete(ae, options, userId); });
@@ -157,7 +157,7 @@ Hooks.once("init", () => {
     gateway: runtime.gateway, learnFrom: (item) => skillsSetup.learnFrom(item),
     logger: runtime.logger,
     roll: rollDice,
-    effects: effectRuntime,
+    effects: effectRuntime, stackDocs: { targets: () => [...(game.user.targets ?? [])].map((t) => t.actor).filter(Boolean), fromUuid: (u) => foundry.utils.fromUuid(u), user: () => game.user },
     // Items R75-R76: one card per use (changes, charges left, outcome); the roll is attached when there is one.
     // It follows the user's chosen message mode (public, private GM, blind, self).
     postChat: async (item, card) => {
@@ -170,7 +170,7 @@ Hooks.once("init", () => {
       });
       const messageMode = game.settings.get("core", "messageMode");
       // Effects waiting for the GM travel with the message (owner 2026-11-12; ui/chat/effect-confirm).
-      const pending = (card.effects ?? []).filter((e) => e.pending).map(({ id, name, rarity, target, targetName, item: it, attachment, by }) => ({ id, name, rarity, target, targetName, item: it, attachment, by }));
+      const pending = (card.effects ?? []).filter((e) => e.pending).map(({ id, name, rarity, target, targetName, item: it, attachment, by, stack }) => ({ id, name, rarity, target, targetName, item: it, attachment, by, ...(stack ? { stack } : {}) }));
       const flags = pending.length ? { [MODULE_ID]: { pending } } : {};
       if (card.roll) return card.roll.toMessage({ speaker, flavor: content, flags }, { messageMode });
       return Message.create({ speaker, content, flags }, { messageMode });

@@ -46,7 +46,9 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
       ? Object.fromEntries(Object.entries(actor.system.abilities ?? {}).map(([k, a]) => [k, { value: a.value, mod: a.mod }]))
       : null;
     const weight = item.system.weight?.value ?? item.system.weight;
-    return prepareItemSheetContext({
+    // Board 68 C: an item that needs stacks its user does not have is locked, and says why.
+    const need = itemUse?.stackCheck?.(item, readItemRules(item._source.flags?.[MODULE_ID]?.item)) ?? { ok: true };
+    const ctx = prepareItemSheetContext({
       item: {
         name: item.name,
         img: item.img,
@@ -78,6 +80,11 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
       format: (key, data) => game.i18n.format(key, data),
       targetLabel: (target) => targetLabel(target)
     });
+    if (!need.ok && ctx.actions?.show) {
+      const name = env.foundry.utils.fromUuidSync?.(need.row.uuid)?.name ?? "?";
+      ctx.actions = { ...ctx.actions, canUse: false, why: game.i18n.format(`BUXA.ItemStacks.Why.${need.row.cmp}`, { n: need.row.n, name }) };
+    }
+    return ctx;
   }
 
   const { api, sheets } = applications;

@@ -5,6 +5,7 @@ import { rollableDice } from "../core/items/template.mjs";
 import { runTransaction } from "./transactions.mjs";
 import { readPlacements } from "../core/inventory/board.mjs";
 import { readBags, contentsOf } from "../core/storage/storage.mjs";
+import { createItemStacks } from "./item-stacks.mjs";
 
 /** A bag that still holds items is never destroyed or transformed when its charges run out (uses R: holdsContents). */
 function holdsContents(item) {
@@ -33,8 +34,10 @@ function holdsContents(item) {
  *         journal, logger }
  * The chat card follows the user's roll mode (items R76): postChat is given everything the card shows.
  */
-export function createItemUse({ gateway, roll, postChat, deleteItem, createTransformed, transformInPlace = null, resources = null, effects = null, learnFrom = null, journal, logger }) {
+export function createItemUse({ gateway, roll, postChat, deleteItem, createTransformed, transformInPlace = null, resources = null, effects = null, learnFrom = null, stackDocs = null, journal, logger }) {
   const busy = new Set();
+  // Board 68 C: what the item does with stacks (needs, use up, give, if), around the use below.
+  const stacks = effects?.list && stackDocs ? createItemStacks({ effects, docs: stackDocs, roll }) : null;
   // Board 59: an item that gives a skill tree point (set by the trees once they exist). fn(item) → result | null
   let treePoint = null;
 
@@ -133,6 +136,9 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
       if (treePoint) { const r = await treePoint(item); if (r) return r; }
       // A passive is always on; a branch is used through its moves (board 57 A).
       if (rules?.kind === "passive" || rules?.kind === "branch") return { ok: false, reason: "not-usable" };
+      // Stack needs (board 68 C): an unmet "can't be used" need stops here, before anything is spent.
+      const need = stacks && rules?.stacks?.length ? stacks.check(item, rules) : { ok: true, until: Infinity };
+      if (!need.ok) return { ok: false, reason: "stack-needs", row: need.row };
       // Attached effects: targets are settled before anything is charged (a closed picker or no target costs nothing).
       const prepared = effects ? await effects.prepareUse(item, rules) : { ok: true, plan: null };
       if (!prepared.ok) return prepared;
@@ -167,6 +173,10 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
           return { ok: false, reason: "effect-failed", effects: fx.results };
         }
         applied = fx.results;
+      }
+      // Board 68 C: stacks given, used up and checked, in the order the GM listed them (some wait for the GM's Apply).
+      if (stacks && rules?.stacks?.length) {
+        try { applied = [...applied, ...(await stacks.run(item, rules, need.until))]; } catch (error) { logger?.error("item stacks failed", error); }
       }
 
       // "When used" (items R75): resource changes, rolled when they are dice.
@@ -230,5 +240,10 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
     return res.ok ? { ...res, cost } : res;
   }
 
-  return { use, recharge: rechargeItem, restore, setTreePoint: (fn) => { treePoint = fn; } };
+  /** GM: Apply on a stack row that waited in a use card (ui/chat/effect-confirm). */
+  const confirmStack = (entry) => (stacks ? stacks.confirm(entry) : Promise.resolve({ ok: false, reason: "missing-effect" }));
+  /** Can this item be used now, as far as stacks on its user go (the lock on its button)? → { ok } | { ok: false, row } */
+  const stackCheck = (item, rules) => (stacks && rules?.stacks?.length ? stacks.check(item, { ...rules, stacks: rules.stacks.filter((r) => r.who === "user") }) : { ok: true });
+
+  return { use, recharge: rechargeItem, restore, setTreePoint: (fn) => { treePoint = fn; }, confirmStack, stackCheck };
 }

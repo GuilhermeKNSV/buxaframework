@@ -3,6 +3,7 @@ import { nativeEquipTypes } from "../../core/equipment/item-rules.mjs";
 import { openingOf } from "../../core/storage/opening.mjs";
 import { effectDoes } from "../../core/effects/template.mjs";
 import { seenAs } from "../../core/effects/display.mjs";
+import { rowWords } from "../../core/items/stack-rows.mjs";
 
 /**
  * Item sheet: the charges block and the Effects section (owner pick board 19: A, with a bar instead of gems). Pure.
@@ -133,6 +134,11 @@ export function grantRows(rules, { localize: L, format: F, native = null, slotNa
     const name = t?.uuid ? thingName(t.uuid) : null;
     if (!name) continue;
     rows.push({ icon: grantSvg({ item: "bag", skill: "skill", effect: "passive" }[t.kind] ?? "bag"), value: name, text: L(`BUXA.Gives.Thing.${t.kind}`), note: L(t.activation === "passive" ? "BUXA.Grant.WhileCarried" : "BUXA.Grant.WhileEquipped") });
+  }
+  // Board 68 C: what it does with stacks, in its order ("Needs 3 Holy Power on you", "Gives Bleed ×1 to the target, 20% on a hit").
+  for (const r of Array.isArray(rules?.stacks) ? rules.stacks : []) {
+    if (!r?.uuid) continue;
+    rows.push({ icon: grantSvg(r.kind === "need" ? "lock" : r.kind === "take" ? "passive" : "skill"), value: "", text: rowWords(r, { L, F, nameOf: thingName }), note: "" });
   }
   return rows;
 }

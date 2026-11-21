@@ -21,6 +21,7 @@ import { setGives } from "../src/ui/base/gives.mjs";
 import { defaultProgressionConfig } from "../src/core/progression/config.mjs";
 import { readGiveIcons } from "../src/core/gives/catalog.mjs";
 import { buildThingsView } from "../src/ui/apps/item-things-config.mjs";
+import { buildStackRowsView } from "../src/ui/apps/item-stack-config.mjs";
 // Board 65: the give catalog as in a fresh world; Foundry's "icons/…" point at its public folder.
 setGives(() => ({ cfg: defaultProgressionConfig(), icons: readGiveIcons(null), L: (k) => k.split(".").pop() }));
 const PUBLIC_ICONS = (h) => h.replace(/src="icons\//g, 'src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/');
@@ -83,6 +84,12 @@ Handlebars.registerPartial("bxf-skill-config", readFileSync(`${root}templates/sk
 Handlebars.registerPartial("bxf-attach-panel", readFileSync(`${root}templates/effects/attach-panel.hbs`, "utf8"));
 context.att = buildAttachView({ draft: { attached: [{ id: "a1", uuid: "Item.a", when: "use", target: "targeted" }, { id: "a2", uuid: "Item.c", when: "equipped", target: "self" }, { id: "a3", uuid: "Item.gone", when: "use", target: "self" }] }, effects: effectRows, localize, format });
 context.disc = buildDiscoveryView({ draft: { ...written, kind: "magic" }, attributes, copy: { actorName: "Aria Vel", templateRules, usageUsed: 1 }, isGM: true, localize, format });
+// Board 68 C: needs 3 Holy Power, uses them up, gives Holy Blessing ×2 on hit, 20% Bleed, if the target has 3 Bleed +1d6 per stack.
+context.stk = buildStackRowsView({ draft: { stacks: [
+  { id: "a", kind: "need", who: "user", uuid: "Item.hp", cmp: "min", n: 3, ifNot: "block" }, { id: "b", kind: "take", who: "user", uuid: "Item.hp", n: 3 },
+  { id: "c", kind: "give", who: "target", uuid: "Item.hb", n: 2, chance: 100, on: "hit" }, { id: "d", kind: "give", who: "target", uuid: "Item.bl", n: 1, chance: 20, on: "hit" },
+  { id: "e", kind: "if", who: "target", uuid: "Item.bl", cmp: "min", n: 3, then: { kind: "damage", formula: "1d6", per: true } }] },
+  info: (u) => ({ "Item.hp": { name: "Holy Power", img: "icons/svg/sun.svg", rarity: "legendary" }, "Item.hb": { name: "Holy Blessing of the Dawn", img: "icons/svg/angel.svg", rarity: "epic" }, "Item.bl": { name: "Bleed", img: "icons/svg/blood.svg", rarity: "rare" } })[u] ?? null, localize });
 // Board 65: things this item gives while worn: a skill, an empty effect row, and an item no longer in the world.
 context.things = buildThingsView({ draft: { things: [{ id: "t1", kind: "skill", uuid: "Item.spin", activation: "equipped" }, { id: "t2", kind: "effect", uuid: "", activation: "passive" }, { id: "t3", kind: "item", uuid: "Item.gone", activation: "equipped" }] },
   info: (u) => (u === "Item.spin" ? { name: "Spin, the Perfect Rotation of the Golden Ball", img: "icons/svg/aura.svg", rarity: "uncommon" } : null), localize });
@@ -107,6 +114,8 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
     if (group === "function") {
       await page.evaluate(() => document.querySelector('.bxf-fn-bonuses')?.scrollIntoView({ block: "start" }));
       await page.screenshot({ path: `${root}design/previews/config-function-gives${label}.png` });
+      await page.evaluate(() => document.querySelector('.bxf-fn-stacks')?.scrollIntoView({ block: "start" }));
+      await page.screenshot({ path: `${root}design/previews/config-function-stacks${label}.png` });
       await page.evaluate(() => { const p = document.querySelector('.bxf-config__panel.is-active'); if (p) p.scrollTop = 0; });
     }
     if (group === "visuals") {

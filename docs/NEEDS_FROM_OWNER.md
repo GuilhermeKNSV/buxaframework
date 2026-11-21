@@ -482,3 +482,13 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - A rule's result shows as a corner notice on the client that ran it (usually the GM's); a burst plays on the token for everyone who can see the stack.
 - Check in Foundry: Bleed with "each time it reaches 3: drain 2d6 Health + burst"; Rage with "while at or above 3: give Fury"; a stack with "takes damage" (apply damage from a chat card).
 - Next: part 4, the Stacks card on items and skills (give with a chance on hit, needs, use up, if…).
+
+## Stacks on items and skills, part 4 of 4 (board 68 C, 2026-11-21)
+- Configure an item or skill → Function → Stacks. Rows run top to bottom when it is used:
+  - Needs: user or target has a stack at least / exactly / at most N; if not: can't be used (nothing spent, its menu entry is locked and says why), or works without the rows after it.
+  - Use up: N of a stack (0 = all) from the user or the target.
+  - Give: N of a stack to the user or the target, with a chance %, on use or on hit.
+  - If: the user or target has a stack at least / exactly / at most N → + damage (dice, per stack if you want), give another, or use them all up.
+- On the user (or a target you own, on use) rows happen at once. On someone else, and every "on hit" row, they wait in the chat card for your Apply / Missed, like effects; the chance is rolled when you press Apply ("Bleed: 20% → 64, not this time").
+- The item card lists what it does with stacks; GM Shortcut's Related now includes the stacks items give, need, use up or check.
+- Check in Foundry: Holy Power (needs 3 → use up 3 → give Holy Blessing ×2 on hit); a sword with 20% Bleed on hit (press Apply several times); a finisher "if user has 5 Combo → +1d6 per stack, then use up all Combo" (put the If row before the Use up row).

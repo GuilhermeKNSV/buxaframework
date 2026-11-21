@@ -157,3 +157,38 @@ describe("skills in the use pipeline (board 57 A)", () => {
     expect(used(doc)).toBe(0);
   });
 });
+
+describe("stacks in the use pipeline (board 68 C)", () => {
+  const setupStacks = (stacksOnUser, extraRows = []) => {
+    const logger = silentLogger();
+    const gateway = createWriteGateway({ moduleId: M, deleteOperator: () => new ForcedDeletion(), logger });
+    const doc = makeDoc({ system: { quantity: 1 } }, { uuid: "Actor.a.Item.i" });
+    doc.isOwner = true;
+    doc.actor = { uuid: "Actor.a", name: "Aria", isOwner: true };
+    const effects = {
+      list: () => [{ id: "e1", instance: { template: "Item.holy", stacks: stacksOnUser } }],
+      takeStacks: vi.fn(async () => ({ ok: true, stacks: 0 })), apply: vi.fn(), prepareUse: async () => ({ ok: true, plan: null })
+    };
+    const postChat = vi.fn(async () => {});
+    const uses = createItemUse({ gateway, roll: async (f) => ({ total: 8, formula: f }), postChat, deleteItem: vi.fn(), createTransformed: vi.fn(), effects, logger,
+      stackDocs: { targets: () => [], fromUuid: async () => ({ name: "Holy Power" }), user: () => ({ id: "u", isGM: false }) } });
+    const rules = rulesWith({ max: 3, onExhaust: "disable" }, { stacks: [{ id: "n", kind: "need", who: "user", uuid: "Item.holy", cmp: "min", n: 3, ifNot: "block" }, { id: "t", kind: "take", who: "user", uuid: "Item.holy", n: 3 }, ...extraRows] });
+    return { doc, uses, effects, postChat, rules };
+  };
+
+  it("not enough stacks: refused before anything is spent", async () => {
+    const { doc, uses, effects, rules } = setupStacks(2);
+    expect(await uses.use(doc, rules)).toMatchObject({ ok: false, reason: "stack-needs" });
+    expect(used(doc)).toBe(0);
+    expect(effects.takeStacks).not.toHaveBeenCalled();
+    expect(uses.stackCheck(doc, rules)).toMatchObject({ ok: false });
+  });
+
+  it("enough: the charge is spent, the stacks are used up, the card says so", async () => {
+    const { doc, uses, effects, postChat, rules } = setupStacks(4);
+    expect(await uses.use(doc, rules)).toMatchObject({ ok: true });
+    expect(used(doc)).toBe(1);
+    expect(effects.takeStacks).toHaveBeenCalledWith(doc.actor, "e1", 3, { force: true, reason: "used" });
+    expect(postChat.mock.calls[0][1].effects).toEqual([expect.objectContaining({ ok: true, took: 3, name: "Holy Power" })]);
+  });
+});

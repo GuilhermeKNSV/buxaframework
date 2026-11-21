@@ -306,7 +306,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     const rules = readItemRules(doc._source.flags?.[MODULE_ID]?.item);
     // Items R99: entries that do not apply right now stay, greyed, and say why.
     const acts = itemContextFor ? itemContextFor(doc).actions : { canUse: true, showRecharge: false, why: "", rechargeLabel: L("BUXA.Item.RechargeAction") };
-    const usable = rules && (rules.dice.length || rules.uses || rules.onUse?.length);
+    const usable = rules && (rules.dice.length || rules.uses || rules.onUse?.length || rules.stacks?.length);
     const hasScene = Boolean(env.canvas?.scene);
     const npcWorn = actor.type === "npc" ? doc._source.system?.equipped === true : null;
     const equipEntry = npcWorn === null ? eqTab?.menuEntry(actor, id, model) ?? null

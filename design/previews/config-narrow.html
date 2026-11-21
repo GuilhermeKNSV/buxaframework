@@ -316,6 +316,59 @@
           <button type="button" class="bxf-addrow bxf-addrow--inside" data-action="addBonus"><span>+</span>Give</button>
         </div>
 
+
+        <div class="bxf-card2 bxf-fn-stacks">
+          <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">Stacks</div><div class="bxf-config__desc">What it does with stacks when used, top to bottom: needs, uses up, gives, checks. Things on the target wait for the GM’s Apply on the chat card (“on hit”).</div></div></div>
+          <div class="bxf-stkrow bxf-stkrow--need">
+            <span class="bxf-stkrow__k">Needs</span>
+            <div class="bxf-stkrow__body">
+              <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="stacks.0.who" data-seg-value="user">user</button><button type="button" class="bxf-seg__opt" data-seg-path="stacks.0.who" data-seg-value="target">target</button></div><span class="bxf-fx__note">has</span><button type="button" class="bxf-fx__into" data-stk="pick" data-path="stacks.0.uuid" style="--gc: var(--bxf-rarity-legendary)"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/sun.svg" alt=""><span>Holy Power</span></button><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="stacks.0.cmp" data-seg-value="min">at least</button><button type="button" class="bxf-seg__opt" data-seg-path="stacks.0.cmp" data-seg-value="exact">exactly</button><button type="button" class="bxf-seg__opt" data-seg-path="stacks.0.cmp" data-seg-value="max">at most</button></div><input type="text" class="bxf-num" data-path="stacks.0.n" data-type="int" value="3" inputmode="numeric" aria-label="How many"><span class="bxf-fx__note">if not:</span><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="stacks.0.ifNot" data-seg-value="block">can’t be used</button><button type="button" class="bxf-seg__opt" data-seg-path="stacks.0.ifNot" data-seg-value="skip">works without the rest</button></div>
+              
+              
+                          </div>
+            <span class="bxf-stkrow__acts"><button type="button" class="bxf-ibtn" data-stk="remove" data-i="0" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></span>
+          </div>
+          <div class="bxf-stkrow bxf-stkrow--take">
+            <span class="bxf-stkrow__k">Use up</span>
+            <div class="bxf-stkrow__body">
+              
+              <input type="text" class="bxf-num" data-path="stacks.1.n" data-type="int" value="3" inputmode="numeric" aria-label="How many"><button type="button" class="bxf-fx__into" data-stk="pick" data-path="stacks.1.uuid" style="--gc: var(--bxf-rarity-legendary)"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/sun.svg" alt=""><span>Holy Power</span></button><span class="bxf-fx__note">from</span><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="stacks.1.who" data-seg-value="user">user</button><button type="button" class="bxf-seg__opt" data-seg-path="stacks.1.who" data-seg-value="target">target</button></div><span class="bxf-fx__note">(0 &#x3D; all)</span>
+              
+                          </div>
+            <span class="bxf-stkrow__acts"><button type="button" class="bxf-ibtn" data-stk="up" data-i="1" aria-label="Move up"><i class="fa-solid fa-arrow-up" inert></i></button><button type="button" class="bxf-ibtn" data-stk="remove" data-i="1" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></span>
+          </div>
+          <div class="bxf-stkrow bxf-stkrow--give">
+            <span class="bxf-stkrow__k">Give</span>
+            <div class="bxf-stkrow__body">
+              
+              
+              <input type="text" class="bxf-num" data-path="stacks.2.n" data-type="int" value="2" inputmode="numeric" aria-label="How many"><button type="button" class="bxf-fx__into" data-stk="pick" data-path="stacks.2.uuid" style="--gc: var(--bxf-rarity-epic)"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/angel.svg" alt=""><span>Holy Blessing of the Dawn</span></button><span class="bxf-fx__note">to</span><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="stacks.2.who" data-seg-value="user">user</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="stacks.2.who" data-seg-value="target">target</button></div><span class="bxf-fx__note">chance</span><input type="text" class="bxf-num" data-path="stacks.2.chance" data-type="int" value="100" inputmode="numeric" aria-label="chance"><span class="bxf-fx__note">%</span><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="stacks.2.on" data-seg-value="use">on use</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="stacks.2.on" data-seg-value="hit">on hit</button></div>
+                          </div>
+            <span class="bxf-stkrow__acts"><button type="button" class="bxf-ibtn" data-stk="up" data-i="2" aria-label="Move up"><i class="fa-solid fa-arrow-up" inert></i></button><button type="button" class="bxf-ibtn" data-stk="remove" data-i="2" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></span>
+          </div>
+          <div class="bxf-stkrow bxf-stkrow--give">
+            <span class="bxf-stkrow__k">Give</span>
+            <div class="bxf-stkrow__body">
+              
+              
+              <input type="text" class="bxf-num" data-path="stacks.3.n" data-type="int" value="1" inputmode="numeric" aria-label="How many"><button type="button" class="bxf-fx__into" data-stk="pick" data-path="stacks.3.uuid" style="--gc: var(--bxf-rarity-rare)"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/blood.svg" alt=""><span>Bleed</span></button><span class="bxf-fx__note">to</span><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="stacks.3.who" data-seg-value="user">user</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="stacks.3.who" data-seg-value="target">target</button></div><span class="bxf-fx__note">chance</span><input type="text" class="bxf-num" data-path="stacks.3.chance" data-type="int" value="20" inputmode="numeric" aria-label="chance"><span class="bxf-fx__note">%</span><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="stacks.3.on" data-seg-value="use">on use</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="stacks.3.on" data-seg-value="hit">on hit</button></div>
+                          </div>
+            <span class="bxf-stkrow__acts"><button type="button" class="bxf-ibtn" data-stk="up" data-i="3" aria-label="Move up"><i class="fa-solid fa-arrow-up" inert></i></button><button type="button" class="bxf-ibtn" data-stk="remove" data-i="3" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></span>
+          </div>
+          <div class="bxf-stkrow bxf-stkrow--if">
+            <span class="bxf-stkrow__k">If</span>
+            <div class="bxf-stkrow__body">
+              
+              
+              
+              <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="stacks.4.who" data-seg-value="user">user</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="stacks.4.who" data-seg-value="target">target</button></div><span class="bxf-fx__note">has</span><button type="button" class="bxf-fx__into" data-stk="pick" data-path="stacks.4.uuid" style="--gc: var(--bxf-rarity-rare)"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/blood.svg" alt=""><span>Bleed</span></button><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="stacks.4.cmp" data-seg-value="min">at least</button><button type="button" class="bxf-seg__opt" data-seg-path="stacks.4.cmp" data-seg-value="exact">exactly</button><button type="button" class="bxf-seg__opt" data-seg-path="stacks.4.cmp" data-seg-value="max">at most</button></div><input type="text" class="bxf-num" data-path="stacks.4.n" data-type="int" value="3" inputmode="numeric" aria-label="How many"><span class="bxf-fx__note">→</span><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="stacks.4.then.kind" data-seg-value="damage">+ damage</button><button type="button" class="bxf-seg__opt" data-seg-path="stacks.4.then.kind" data-seg-value="give">give</button><button type="button" class="bxf-seg__opt" data-seg-path="stacks.4.then.kind" data-seg-value="take">use them up</button></div>
+              <input type="text" class="bxf-fx__dice" data-path="stacks.4.then.formula" value="1d6" maxlength="20" aria-label="Dice formula"><button type="button" class="bxf-seg__opt bxf-stkrow__per is-on" data-stk="per" data-i="4" aria-pressed="true">per stack</button>
+              
+            </div>
+            <span class="bxf-stkrow__acts"><button type="button" class="bxf-ibtn" data-stk="up" data-i="4" aria-label="Move up"><i class="fa-solid fa-arrow-up" inert></i></button><button type="button" class="bxf-ibtn" data-stk="remove" data-i="4" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></span>
+          </div>
+          <div class="bxf-stkrow__add"><button type="button" class="bxf-btn bxf-btn--quiet" data-stk="add" data-kind="need">+ Needs</button><button type="button" class="bxf-btn bxf-btn--quiet" data-stk="add" data-kind="take">+ Use up</button><button type="button" class="bxf-btn bxf-btn--quiet" data-stk="add" data-kind="give">+ Give</button><button type="button" class="bxf-btn bxf-btn--quiet" data-stk="add" data-kind="if">+ If</button></div>
+        </div>
         <div class="bxf-card2 bxf-fn-effects">
           <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">Unique effects</div><div class="bxf-config__desc">Shown as ★ lines on the sheet.</div></div></div>
           <div class="bxf-trow">
