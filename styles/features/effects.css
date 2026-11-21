@@ -51,6 +51,21 @@
   .bxf .bxf-fx__pl input[type="text"] { flex: 1 1 90px; min-width: 0; }
   .bxf .bxf-config .bxf-fx__pl input.bxf-fx__dice { flex: 0 1 80px; font: 600 14px var(--bxf-font-display); }
   .bxf .bxf-fx__tag { flex: none; padding: 0 8px; color: var(--bxf-accent); font: 600 12px var(--bxf-font-sans); }
+  /* Board 68: stack rules, "When … → Do …". */
+  .bxf .bxf-fx__rulesay { margin: -4px 0 2px; }
+  .bxf .bxf-fx__rule { display: flex; flex-direction: column; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-1); }
+  .bxf .bxf-fx__rh, .bxf .bxf-fx__ra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; padding: 8px 12px; }
+  .bxf .bxf-fx__ra { border-top: 1px solid var(--bxf-line); }
+  .bxf .bxf-fx__rh select { flex: 1 1 160px; min-width: 0; }
+  .bxf .bxf-fx__ra select { flex: 1 1 120px; min-width: 0; }
+  .bxf .bxf-config .bxf-fx__ra input.bxf-fx__dice { flex: 0 1 80px; font: 600 14px var(--bxf-font-display); }
+  .bxf .bxf-fx__rw { flex: none; min-width: 46px; color: var(--bxf-accent); font: 700 11px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; }
+  .bxf .bxf-fx__rw.is-do { color: var(--bxf-rarity-rare); }
+  .bxf .bxf-fx__rh, .bxf .bxf-fx__ra { position: relative; min-height: 48px; padding-right: 44px; }
+  .bxf .window-content .bxf-fx__rx { position: absolute; right: 8px; top: 9px; }
+  .bxf .bxf-fx__rule > .bxf-fx__add { padding: 4px 8px 8px; border-top: 1px solid var(--bxf-line); flex-wrap: wrap; }
+  .bxf .bxf-fx__rule > .bxf-field-error { padding: 0 12px 8px; }
+
   /* Board 68: how an amount grows per stack, on its own line under the amount. */
   .bxf .bxf-fx__scale { flex-basis: 100%; display: flex; align-items: center; gap: 8px; min-width: 0; }
   .bxf .bxf-fx__pl .bxf-fx__scale select, .bxf .bxf-fx__mod .bxf-fx__scale select { flex: 0 1 180px; }

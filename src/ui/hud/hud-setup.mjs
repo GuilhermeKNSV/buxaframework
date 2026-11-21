@@ -17,5 +17,8 @@ export function setupHud({ env, registry, gateway, effectRuntime, effects, progr
   const toolbox = createGmToolbox({ env, moduleId: MODULE_ID, effectRuntime, effects, progression, giveIcon, float: (token, text, color, kind) => stacks.floatAt(token, text, color, kind) });
   const gms = setupGmShortcut({ env, moduleId: MODULE_ID, layer, toolbox, gateway, itemUse, explainUse, badgesUnder: (id) => stacks.hasBadges(id) });
   invTab?.setExtraMenu(gms.menu);
+  // Board 68: "takes damage" / "is healed" stack rules follow damage applied through dnd5e (chat buttons, token bars,
+  // Buxa effects), on the client that applied it.
+  env.Hooks.on("dnd5e.applyDamage", (actor, amount) => { if (Number.isFinite(amount) && amount !== 0) effectRuntime.react(actor, amount > 0 ? "damaged" : "healed"); });
   return { layer, stacks, toolbox, gms };
 }

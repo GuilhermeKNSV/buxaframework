@@ -19,6 +19,7 @@
  */
 import { isPlainObject, deepClone } from "../deep.mjs";
 import { validateCounter, validateScale, isStack } from "./stacks.mjs";
+import { validateRules, describeRule } from "./rules.mjs";
 
 export const EFFECT_MODES = Object.freeze(["timed", "passive", "permanent"]);
 export const TRIGGERS = Object.freeze(["apply", "start", "end", "remove"]);
@@ -61,6 +62,7 @@ export function validateEffect(e, err, f = "effect") {
   else if (!isInt(e.stack.max, 1, EFFECT_LIMITS.stacks)) err(`${f}.stack.max`, `1 to ${EFFECT_LIMITS.stacks}`);
   if (!isText(e.tickLabel ?? "", EFFECT_LIMITS.label)) err(`${f}.tickLabel`, `up to ${EFFECT_LIMITS.label} characters`);
   validateCounter(e, err, f);
+  validateRules(e.rules, err, f);
   if (!DISCOVERY.includes(e.discovery)) err(`${f}.discovery`, "revealed, locked, hidden or GM only");
   if (e.nature !== undefined && !NATURES.includes(e.nature)) err(`${f}.nature`, "helpful or harmful");
   if (!isPlainObject(e.triggers)) err(`${f}.triggers`, "the four moments");
@@ -159,7 +161,9 @@ function describeStack(e, o) {
   if (timed && c.timers === "shared" && c.again !== "keep") lines.push({ parts: [{ text: L(`BUXA.Fx.Say.againStack.${c.again}`) }] });
   if (c.atMax === "turn" && c.into?.uuid) lines.push({ parts: [{ text: `${L("BUXA.Fx.Say.atMax")}: ` }, { text: F("BUXA.Fx.Say.becomes", { name: o.nameOf?.(c.into.uuid) ?? "?", n: c.into.count }), tone: "strong" }, ...(c.consume !== false ? [{ text: ` ${L("BUXA.Fx.Say.usesUp")}` }] : [])] });
   else if (c.atMax === "refresh" && timed) lines.push({ parts: [{ text: `${L("BUXA.Fx.Say.atMax")}: ` }, { text: L("BUXA.Fx.Say.restarts") }] });
-  if (c.does !== true) { lines.push({ parts: [{ text: L("BUXA.Fx.Say.onlyCounts") }] }); return lines; }
+  // Rules work whether or not the stack "does something" by itself (board 68: Rage is a counter with rules).
+  for (const r of e.rules ?? []) lines.push({ parts: describeRule(r, o) });
+  if (c.does !== true) { if (!(e.rules ?? []).length) lines.push({ parts: [{ text: L("BUXA.Fx.Say.onlyCounts") }] }); return lines; }
   const does = effectDoes(e, o);
   for (const { trigger: t, payloads } of does.triggers) {
     const parts = [{ text: `${L(`BUXA.Fx.Say.when.${t}`)}: ` }];

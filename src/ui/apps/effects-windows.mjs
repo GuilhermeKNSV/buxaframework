@@ -8,6 +8,7 @@ import { newPayload } from "../../core/effects/template.mjs";
 import { descriptionOf } from "../../core/items/writing.mjs";
 import { buildEffectListView, buildEffectEditorView } from "./effects-context.mjs";
 import { defaultCounter } from "../../core/effects/stacks.mjs";
+import { newRule, newAction } from "../../core/effects/rules.mjs";
 import { openPopover } from "../base/popover.mjs";
 
 /**
@@ -90,6 +91,8 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
         }
         if (!t.dataset?.path) return;
         if (t.type === "checkbox") return this.#change(t.dataset.path, t.checked);
+        // A rule's "when" changes as a whole: "count reaches" comes with a count and a mode.
+        if (t.tagName === "SELECT" && t.dataset.path.endsWith(".when.kind")) return this.#change(t.dataset.path.slice(0, -5), t.value === "reaches" ? { kind: t.value, n: 3, mode: "every" } : { kind: t.value });
         if (t.tagName === "SELECT") return this.#change(t.dataset.path, t.value);
         this.render({ parts: ["page"] });
       });
@@ -127,6 +130,19 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
         case "maxOn": return this.#change("effect.counter.max", e2.counter?.max > 0 ? e2.counter.max : 3);
         case "maxOff": return this.#change("effect.counter.max", 0);
         case "pickInto": return this.#pickInto(act);
+        // Board 68: stack rules ("When … → Do …").
+        case "addRule": return this.#change("effect.rules", [...(e2.rules ?? []), newRule(env.foundry.utils.randomID(8))]);
+        case "removeRule": return this.#change("effect.rules", (e2.rules ?? []).filter((_, i) => i !== Number(index)));
+        case "addAction": {
+          const i = Number(index);
+          const r = e2.rules[i];
+          return this.#change(`effect.rules.${i}.do`, [...(r.do ?? []), newAction(act.dataset.kind, resourceChoices()[0]?.id ?? "hp")]);
+        }
+        case "removeAction": {
+          const i = Number(index);
+          return this.#change(`effect.rules.${i}.do`, e2.rules[i].do.filter((_, j) => j !== Number(act.dataset.action)));
+        }
+        case "pickRuleEffect": return this.#pickEffect(act, (uuid) => this.#change(act.dataset.path, uuid));
         case "save": return this.#save();
         case "discard": this.#reset(); return this.render();
         case "delete": return this.#delete();
@@ -166,13 +182,17 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
 
     /** What a stack turns into at its max: a small picker of every other effect, with pictures. */
     #pickInto(anchor) {
+      return this.#pickEffect(anchor, (uuid) => this.#change("effect.counter.into", { uuid, count: this.d.effect.counter?.into?.count ?? 1 }));
+    }
+
+    #pickEffect(anchor, onPick) {
       const esc = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
       const rows = effects.list().filter((r) => r.id !== this.item.id).sort((a, b) => a.name.localeCompare(b.name));
       const tiles = rows.map((r) => `<button type="button" class="bxf-give__tile" data-pop="${esc(r.uuid)}" data-words="${esc(r.name.toLowerCase())}"><span class="bxf-giveic"><img src="${esc(r.img)}" alt=""></span><span class="bxf-give__name"><b>${esc(r.name)}</b><small>${esc(r.line ?? "")}</small></span></button>`).join("");
       const html = `<div class="bxf-give"><label class="bxf-give__search"><i class="fa-solid fa-magnifying-glass" inert></i><input type="search" data-give-search placeholder="${esc(L("BUXA.Fx.PickInto"))}" aria-label="${esc(L("BUXA.Fx.PickInto"))}"></label><div class="bxf-give__list"><div class="bxf-give__tiles">${tiles || `<p class="bxf-fx__note">${esc(L("BUXA.Fx.NoOtherEffects"))}</p>`}</div></div></div>`;
       openPopover(this.element, anchor, html, {
         scope: this.bxfScope, className: "bxf-pop--give",
-        onClick: (b, close) => { close(); this.#change("effect.counter.into", { uuid: b.dataset.pop, count: this.d.effect.counter?.into?.count ?? 1 }); }
+        onClick: (b, close) => { close(); onPick(b.dataset.pop); }
       });
       const pop = this.element.querySelector(".bxf-pop--give");
       const input = pop?.querySelector("[data-give-search]");

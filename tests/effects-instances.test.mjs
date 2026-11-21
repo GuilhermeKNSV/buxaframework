@@ -403,3 +403,46 @@ describe("GM Shortcut overrides (board 67)", () => {
     expect(bleed._source.flags[MOD].item.effect.turns).toBe(2);
   });
 });
+
+describe("stack rules: service (board 68)", () => {
+  const stackOf = (c, rules) => ({ kind: "stack", mode: "permanent", turns: 1, countAt: "end", turnRule: "own", counter: { max: 5, timers: "none", again: "keep", atMax: "ignore", into: null, consume: true, does: false, ...c }, rules });
+  const drainHp = (n) => ({ kind: "resource", op: "drain", resource: "hp", amount: { mode: "flat", value: n } });
+
+  it("each time it reaches 3: damage on the actor, the rule is announced", async () => {
+    const w = world();
+    const boss = w.mkActor("boss");
+    const bleed = w.mkEffectItem("Bleed", stackOf({ max: 3 }, [{ id: "r", when: { kind: "reaches", n: 3, mode: "every" }, do: [drainHp(4)] }]));
+    await w.runtime.apply(boss, bleed.uuid, { count: 2 });
+    expect(boss.hp.value).toBe(20);
+    await w.runtime.apply(boss, bleed.uuid);
+    expect(boss.hp.value).toBe(16);
+    expect(w.announced.some(([n]) => n === "effectRule")).toBe(true);
+  });
+
+  it("Rage: at 3 or more a buff is on; spending stacks below 3 takes it off", async () => {
+    const w = world();
+    const hero = w.mkActor("hero");
+    const buff = w.mkEffectItem("Fury", { mode: "permanent" });
+    const rage = w.mkEffectItem("Rage", stackOf({}, [{ id: "r", when: { kind: "reaches", n: 3, mode: "while" }, do: [{ kind: "give", uuid: buff.uuid, count: 1 }] }]));
+    await w.runtime.apply(hero, rage.uuid, { count: 3 });
+    expect(w.runtime.list(hero).map((x) => x.instance.name).sort()).toEqual(["Fury", "Rage"]);
+    const id = w.runtime.list(hero).find((x) => x.instance.name === "Rage").id;
+    await w.runtime.takeStacks(hero, id, 2, { force: true });
+    expect(w.runtime.list(hero).map((x) => x.instance.name)).toEqual(["Rage"]);
+  });
+
+  it("takes damage / its turn ends: the matching rules run", async () => {
+    const w = world();
+    const hero = w.mkActor("hero");
+    const thorns = w.mkEffectItem("Thorns", stackOf({}, [{ id: "a", when: { kind: "damaged" }, do: [drainHp(1)] }, { id: "b", when: { kind: "turnEnd" }, do: [drainHp(2)] }]));
+    await w.runtime.apply(hero, thorns.uuid);
+    await w.runtime.react(hero, "damaged");
+    expect(hero.hp.value).toBe(19);
+    await w.runtime.react(hero, "healed");
+    expect(hero.hp.value).toBe(19);
+    await w.runtime.tick(hero, "end", true);
+    expect(hero.hp.value).toBe(17);
+    await w.runtime.tick(hero, "end", false);
+    expect(hero.hp.value).toBe(17);
+  });
+});

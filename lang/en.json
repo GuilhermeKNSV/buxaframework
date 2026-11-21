@@ -1045,7 +1045,8 @@
         "behaviour": "Behaviour",
         "triggers": "Triggers",
         "modifiers": "Modifiers",
-        "description": "Description & discovery"
+        "description": "Description & discovery",
+        "rules": "Rules"
       },
       "Kind": "Kind",
       "Lasts": "Lasts",
@@ -1127,6 +1128,77 @@
         "dice": "+1 die each",
         "die": "Bigger die",
         "percent": "+% each"
+      },
+      "Rule": {
+        "Say": "Optional. When something happens to this stack, do something. Nothing runs unless you set it up here.",
+        "WhenCap": "When",
+        "Count": "Count",
+        "Pick": "Pick an effect or stack…",
+        "TakeSay": "stacks of this one (0 = all of them)",
+        "AddRule": "+ Rule",
+        "WhenPick": {
+          "applied": "It is first applied",
+          "added": "One is added",
+          "reaches": "Count reaches",
+          "atMax": "It reaches its max",
+          "overMax": "One more arrives at the max",
+          "removed": "Stacks are taken off",
+          "expires": "A timer runs out",
+          "zero": "The last one is gone",
+          "turnStart": "Its turn starts",
+          "turnEnd": "Its turn ends",
+          "damaged": "It takes damage",
+          "healed": "It is healed"
+        },
+        "Mode": {
+          "once": "Once",
+          "every": "Every time",
+          "while": "While at or above",
+          "below": "Drops below"
+        },
+        "Do": {
+          "resource": "Resource",
+          "roll": "Roll",
+          "give": "Give",
+          "remove": "Remove",
+          "take": "Use up",
+          "burst": "Burst"
+        },
+        "Add": {
+          "resource": "+ Damage or heal",
+          "roll": "+ Roll",
+          "give": "+ Give an effect",
+          "remove": "+ Remove an effect",
+          "take": "+ Use up stacks",
+          "burst": "+ Burst"
+        },
+        "When": {
+          "applied": "When first applied",
+          "added": "Each time one is added",
+          "atMax": "At its max",
+          "overMax": "One more at the max",
+          "removed": "When stacks are taken off",
+          "expires": "When a timer runs out",
+          "zero": "When the last one is gone",
+          "turnStart": "At the start of its turn",
+          "turnEnd": "At the end of its turn",
+          "damaged": "When it takes damage",
+          "healed": "When it is healed"
+        },
+        "Reaches": {
+          "once": "The first time it reaches {n}",
+          "every": "Each time it reaches {n}",
+          "while": "While at {n} or more",
+          "below": "When it drops below {n}"
+        },
+        "Says": {
+          "give": "gives {name} ×{n}",
+          "remove": "removes {name}",
+          "take": "uses up {n}",
+          "takeAll": "uses all of it up",
+          "burst": "a burst on the token",
+          "nothing": "nothing yet"
+        }
       }
     },
     "Inv": {
@@ -1923,7 +1995,9 @@
       "On": "{name} on {target}",
       "Equipped": "{name} while {item} is equipped",
       "Removed": "{name} removed",
-      "Capped": "{name} is already at {n} stacks. Its time restarts."
+      "Capped": "{name} is already at {n} stacks. Its time restarts.",
+      "Rule": "{name}: {lines}",
+      "RuleRan": "{name}: its rule ran"
     },
     "FxChip": {
       "Cap": "Effects",

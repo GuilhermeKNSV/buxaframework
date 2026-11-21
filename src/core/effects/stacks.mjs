@@ -75,7 +75,8 @@ export function addStacks(cur, next, count) {
   const room = Math.max(0, max - have);
   const added = Math.min(room, count);
   const over = count - added;
-  const keep = { at: cur.at, by: cur.by };
+  // What the stack remembers: when and by whom it started, rules that ran "only the first time".
+  const keep = { at: cur.at, by: cur.by, ...(Array.isArray(cur.fired) ? { fired: cur.fired } : {}) };
   // Timers of the stacks already there, then fresh ones for the new stacks.
   const t = c.timers;
   const timed = e.mode === "timed" && t !== "none";

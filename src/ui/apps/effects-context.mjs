@@ -1,6 +1,7 @@
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
 import { EFFECT_MODES, TRIGGERS, STACK_RULES, NATURES, describeEffect } from "../../core/effects/template.mjs";
 import { isStack, SCALES } from "../../core/effects/stacks.mjs";
+import { RULE_WHEN, REACH_MODES, RULE_DO } from "../../core/effects/rules.mjs";
 
 /**
  * Effects window views (M5-5; design m5/EffectWindow, board 11). Pure.
@@ -97,6 +98,7 @@ export function buildEffectEditorView(d, errors, o) {
     isStack: stack,
     counter: stack ? counterView(e, o) : null,
     showDoes: !stack || e.counter?.does === true,
+    rules: stack ? rulesView(e, o, err) : null,
     problems: Object.keys(errors).length,
     summary: { name: d.name || L("BUXA.Fx.Unnamed"), sub: `${L(`BUXA.Rarity.${d.rarity}`)} · ${stack ? L("BUXA.Fx.Type.stack") : L(`BUXA.Fx.Mode.${e.mode}`)}`, lines: describeEffect(e, sayOpts(o)) }
   };
@@ -116,5 +118,37 @@ function counterView(e, o) {
     atMax: seg("effect.counter.atMax", timed ? ["ignore", "refresh", "turn"] : ["ignore", "turn"], c.atMax, (v) => L(`BUXA.Fx.AtMax.${v}`)),
     turn: c.atMax === "turn", into: into ? { name: into.name, img: into.img } : null, intoCount: c.into?.count ?? 1, consume: c.consume !== false,
     does: c.does === true
+  };
+}
+
+/** The Rules section of a stack (board 68 A): "When … → Do …" rows. */
+function rulesView(e, o, err) {
+  const { L } = o;
+  const resOpts = (cur) => o.resources.map((r) => ({ value: r.id, label: r.label, selected: r.id === cur }));
+  const name = (uuid) => (uuid ? o.effectInfo?.(uuid) : null);
+  return {
+    list: (e.rules ?? []).map((r, i) => {
+      const base = `effect.rules.${i}`;
+      const w = r.when ?? {};
+      return {
+        i, base,
+        when: RULE_WHEN.map((v) => ({ value: v, label: L(`BUXA.Fx.Rule.WhenPick.${v}`), selected: v === w.kind })),
+        reaches: w.kind === "reaches", n: w.n ?? 3,
+        modes: seg(`${base}.when.mode`, REACH_MODES, w.mode ?? "every", (v) => L(`BUXA.Fx.Rule.Mode.${v}`)),
+        err: err(`${base}.when.n`) || err(`${base}.when`) || err(`${base}.do`),
+        actions: (r.do ?? []).map((a, j) => {
+          const ab = `${base}.do.${j}`;
+          const row = { j, ab, kind: a.kind, label: L(`BUXA.Fx.Rule.Do.${a.kind}`), err: err(`${ab}.amount.value`) || err(`${ab}.formula`) || err(`${ab}.uuid`) || err(`${ab}.resource`) };
+          if (a.kind === "resource") Object.assign(row, { isRes: true, ops: seg(`${ab}.op`, ["fill", "drain"], a.op, (v) => L(`BUXA.Fx.Op.${v}`)), resources: resOpts(a.resource), modes: seg(`${ab}.amount.mode`, ["flat", "percent", "dice"], a.amount?.mode, (v) => L(`BUXA.Fx.Amt.${v}`)), value: a.amount?.value, dice: a.amount?.mode === "dice",
+            scale: { opts: SCALES.map((v) => ({ value: v, label: L(`BUXA.Fx.Scale.${v}`), selected: v === (a.scale ?? "once") })), percent: a.scale === "percent", pct: a.pct ?? 10 } });
+          if (a.kind === "roll") Object.assign(row, { isRoll: true, formula: a.formula });
+          if (a.kind === "give" || a.kind === "remove") Object.assign(row, { isPick: true, give: a.kind === "give", picked: name(a.uuid), count: a.count ?? 1 });
+          if (a.kind === "take") Object.assign(row, { isTake: true, n: a.n ?? 0 });
+          return row;
+        }),
+        add: RULE_DO.map((k) => ({ kind: k, label: L(`BUXA.Fx.Rule.Add.${k}`) }))
+      };
+    }),
+    can: (e.rules ?? []).length < 12
   };
 }

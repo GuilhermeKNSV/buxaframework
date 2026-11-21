@@ -475,3 +475,10 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - While on, right-click a token: Give stack (S), Give effect (E), Manage resources (R). Give: click +1, Shift+click −1, right-click for how many / how long / running timers. Resources: type an amount, − or + (Enter adds, Shift+Enter takes away); the pencil on hover changes the max.
 - Check in Foundry: Alt+Tab and holding Alt to highlight do not toggle it; players see nothing; pins on two tokens close together do not overlap; using a pinned attack makes the same chat card as the sheet.
 - Pinning skills from the Skills panel is not there yet (it has no right-click menu); skills can be pinned from the inventory menu if they are listed there.
+
+## Stack rules, part 3 of 4 (board 68 A, 2026-11-21)
+- A stack's window → Rules → + Rule. When: first applied, one added, count reaches N (once / every time / while at or above / drops below), at its max, one more at the max, stacks taken off, a timer runs out, the last one gone, its turn starts / ends, it takes damage, it is healed. Do (several): damage or heal (grows with the count if you choose), roll, give an effect or stack, remove one, use up stacks of this one, a burst on the token.
+- "While at or above": what it gives is taken off again when the count drops below (Rage: at 3, a Fury buff; spend 2 and it goes).
+- A rule's result shows as a corner notice on the client that ran it (usually the GM's); a burst plays on the token for everyone who can see the stack.
+- Check in Foundry: Bleed with "each time it reaches 3: drain 2d6 Health + burst"; Rage with "while at or above 3: give Fury"; a stack with "takes damage" (apply damage from a chat card).
+- Next: part 4, the Stacks card on items and skills (give with a chance on hit, needs, use up, if…).

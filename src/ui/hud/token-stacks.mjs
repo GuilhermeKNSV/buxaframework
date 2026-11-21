@@ -13,6 +13,7 @@ export function setupTokenStacks({ env, moduleId, layer, enabled = () => true })
   const L = (k) => env.game.i18n.localize(k);
   const isGM = () => env.game.user?.isGM === true;
   const last = new Map(); // ActiveEffect uuid → stacks seen last (for "+1 / −1")
+  const bursts = new Map(); // ActiveEffect uuid → the last rule burst seen
   const instanceOf = (ae) => readInstance(ae._source?.flags?.[moduleId]?.effect ?? ae.flags?.[moduleId]?.effect);
 
   /** The stacks of an actor this viewer may see. → [{ id, name, img, color, stacks, atMax }] */
@@ -92,7 +93,12 @@ export function setupTokenStacks({ env, moduleId, layer, enabled = () => true })
         });
       }
     }
-    if (gone) last.delete(ae.uuid); else if (i) last.set(ae.uuid, now);
+    // A rule's "burst" (board 68): the stack writes when; every client that sees the stack plays it once.
+    if (i && !gone && i.burst && bursts.has(ae.uuid) && bursts.get(ae.uuid) !== i.burst && enabled()) {
+      const face = faceOf(i, { isGM: isGM(), localize: L });
+      if (face && !face.hidden) float(actor, face.name, face.color, "burst");
+    }
+    if (gone) { last.delete(ae.uuid); bursts.delete(ae.uuid); } else if (i) { last.set(ae.uuid, now); bursts.set(ae.uuid, i.burst ?? 0); }
     drawActor(actor);
   }
 
@@ -111,7 +117,7 @@ export function setupTokenStacks({ env, moduleId, layer, enabled = () => true })
     ["canvasReady", () => {
       boxes.clear();
       // Remember what is there now, so opening a scene does not float "+3" for every stack.
-      for (const t of env.canvas.tokens.placeables) for (const ae of t.actor?.effects ?? []) { const i = instanceOf(ae); if (i) last.set(ae.uuid, i.stacks); }
+      for (const t of env.canvas.tokens.placeables) for (const ae of t.actor?.effects ?? []) { const i = instanceOf(ae); if (i) { last.set(ae.uuid, i.stacks); bursts.set(ae.uuid, i.burst ?? 0); } }
       drawAll();
     }]
   ].map(([name, fn]) => [name, env.Hooks.on(name, fn)]);

@@ -104,6 +104,60 @@
   </div>
   <div class="bxf-fx__add"><button type="button" class="bxf-btn bxf-btn--quiet" data-fx="addModifier">+ Modifier</button></div>
 
+
+  <h3 class="bxf-fx__sect">Rules</h3>
+  <p class="bxf-fx__note bxf-fx__rulesay">Optional. When something happens to this stack, do something. Nothing runs unless you set it up here.</p>
+  <div class="bxf-fx__rule">
+    <div class="bxf-fx__rh">
+      <span class="bxf-fx__rw">When</span>
+      <select data-path="effect.rules.0.when.kind" aria-label="When"><option value="applied" >It is first applied</option><option value="added" >One is added</option><option value="reaches" selected>Count reaches</option><option value="atMax" >It reaches its max</option><option value="overMax" >One more arrives at the max</option><option value="removed" >Stacks are taken off</option><option value="expires" >A timer runs out</option><option value="zero" >The last one is gone</option><option value="turnStart" >Its turn starts</option><option value="turnEnd" >Its turn ends</option><option value="damaged" >It takes damage</option><option value="healed" >It is healed</option></select>
+      <input type="text" class="bxf-num" data-path="effect.rules.0.when.n" data-type="int" value="3" inputmode="numeric" aria-label="Count">
+      <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="effect.rules.0.when.mode" data-seg-value="once">Once</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="effect.rules.0.when.mode" data-seg-value="every">Every time</button><button type="button" class="bxf-seg__opt" data-seg-path="effect.rules.0.when.mode" data-seg-value="while">While at or above</button><button type="button" class="bxf-seg__opt" data-seg-path="effect.rules.0.when.mode" data-seg-value="below">Drops below</button></div>
+      <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet bxf-fx__rx" data-fx="removeRule" data-index="0" aria-label="Remove"><i class="fa-solid fa-xmark" inert></i></button>
+    </div>
+    <div class="bxf-fx__ra">
+      <span class="bxf-fx__rw is-do">Resource</span>
+      <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="effect.rules.0.do.0.op" data-seg-value="fill">Fill</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="effect.rules.0.do.0.op" data-seg-value="drain">Drain</button></div>
+      <select data-path="effect.rules.0.do.0.resource" aria-label="Resource"><option value="hp" selected>Health</option><option value="mana" >Mana</option></select>
+      <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="effect.rules.0.do.0.amount.mode" data-seg-value="flat">Flat</button><button type="button" class="bxf-seg__opt" data-seg-path="effect.rules.0.do.0.amount.mode" data-seg-value="percent">%</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="effect.rules.0.do.0.amount.mode" data-seg-value="dice">Dice</button></div>
+      <input type="text" data-path="effect.rules.0.do.0.amount.value" data-type="text" value="2d6" class="bxf-fx__dice" aria-label="Amount">
+      <span class="bxf-fx__scale"><span class="bxf-fx__note">per stack</span><select data-path="effect.rules.0.do.0.scale" aria-label="per stack"><option value="once" selected>Once</option><option value="times" >× stacks</option><option value="dice" >+1 die each</option><option value="die" >Bigger die</option><option value="percent" >+% each</option></select></span>
+      
+      
+      <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet bxf-fx__rx" data-fx="removeAction" data-index="0" data-action="0" aria-label="Remove"><i class="fa-solid fa-xmark" inert></i></button>
+      
+    </div>
+    <div class="bxf-fx__ra">
+      <span class="bxf-fx__rw is-do">Burst</span>
+      
+      
+      <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet bxf-fx__rx" data-fx="removeAction" data-index="0" data-action="1" aria-label="Remove"><i class="fa-solid fa-xmark" inert></i></button>
+      
+    </div>
+    <div class="bxf-fx__add"><button type="button" class="bxf-btn bxf-btn--quiet" data-fx="addAction" data-index="0" data-kind="resource">+ Damage or heal</button><button type="button" class="bxf-btn bxf-btn--quiet" data-fx="addAction" data-index="0" data-kind="roll">+ Roll</button><button type="button" class="bxf-btn bxf-btn--quiet" data-fx="addAction" data-index="0" data-kind="give">+ Give an effect</button><button type="button" class="bxf-btn bxf-btn--quiet" data-fx="addAction" data-index="0" data-kind="remove">+ Remove an effect</button><button type="button" class="bxf-btn bxf-btn--quiet" data-fx="addAction" data-index="0" data-kind="take">+ Use up stacks</button><button type="button" class="bxf-btn bxf-btn--quiet" data-fx="addAction" data-index="0" data-kind="burst">+ Burst</button></div>
+    
+  </div>
+  <div class="bxf-fx__rule">
+    <div class="bxf-fx__rh">
+      <span class="bxf-fx__rw">When</span>
+      <select data-path="effect.rules.1.when.kind" aria-label="When"><option value="applied" >It is first applied</option><option value="added" >One is added</option><option value="reaches" >Count reaches</option><option value="atMax" >It reaches its max</option><option value="overMax" >One more arrives at the max</option><option value="removed" >Stacks are taken off</option><option value="expires" >A timer runs out</option><option value="zero" >The last one is gone</option><option value="turnStart" >Its turn starts</option><option value="turnEnd" >Its turn ends</option><option value="damaged" selected>It takes damage</option><option value="healed" >It is healed</option></select>
+      
+      <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet bxf-fx__rx" data-fx="removeRule" data-index="1" aria-label="Remove"><i class="fa-solid fa-xmark" inert></i></button>
+    </div>
+    <div class="bxf-fx__ra">
+      <span class="bxf-fx__rw is-do">Give</span>
+      
+      <button type="button" class="bxf-fx__into" data-fx="pickRuleEffect" data-path="effect.rules.1.do.0.uuid"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/blood.svg" alt=""><span>Severe Blood Loss</span></button>
+      <span class="bxf-fx__note">×</span><input type="text" class="bxf-num" data-path="effect.rules.1.do.0.count" data-type="int" value="1" inputmode="numeric" aria-label="How many">
+      
+      <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet bxf-fx__rx" data-fx="removeAction" data-index="1" data-action="0" aria-label="Remove"><i class="fa-solid fa-xmark" inert></i></button>
+      
+    </div>
+    <div class="bxf-fx__add"><button type="button" class="bxf-btn bxf-btn--quiet" data-fx="addAction" data-index="1" data-kind="resource">+ Damage or heal</button><button type="button" class="bxf-btn bxf-btn--quiet" data-fx="addAction" data-index="1" data-kind="roll">+ Roll</button><button type="button" class="bxf-btn bxf-btn--quiet" data-fx="addAction" data-index="1" data-kind="give">+ Give an effect</button><button type="button" class="bxf-btn bxf-btn--quiet" data-fx="addAction" data-index="1" data-kind="remove">+ Remove an effect</button><button type="button" class="bxf-btn bxf-btn--quiet" data-fx="addAction" data-index="1" data-kind="take">+ Use up stacks</button><button type="button" class="bxf-btn bxf-btn--quiet" data-fx="addAction" data-index="1" data-kind="burst">+ Burst</button></div>
+    
+  </div>
+  <div class="bxf-fx__add"><button type="button" class="bxf-btn bxf-btn--quiet" data-fx="addRule">+ Rule</button></div>
+
   <h3 class="bxf-fx__sect">Description &amp; discovery</h3>
   <textarea class="bxf-config__textarea" data-path="description" maxlength="2000" rows="3" placeholder="What players read about this effect." aria-label="Description &amp; discovery">A brand of living flame.</textarea>
   <div class="bxf-fx__grid">
@@ -116,7 +170,7 @@
   <div class="bxf-fx__card" style="--c: var(--bxf-rarity-rare)">
     <h4>Bleed</h4>
     <span class="bxf-fx__sub">Rare · Stack</span>
-    <ul class="bxf-fx__say"><li><span class="is-strong">Stack · up to 3</span></li><li><span>Each stack lasts 2 turns on its own</span></li><li><span>One more at the max: </span><span class="is-strong">becomes Severe Blood Loss ×1</span><span> (uses up the stacks)</span></li><li><span>At the end of its turns: </span><span class="is-dmg">−1d1 Health</span><span class="is-strong"> (+1 die per stack)</span></li><li><span class="is-debuff">-1 Dexterity modifier</span><span> while it lasts</span></li></ul>
+    <ul class="bxf-fx__say"><li><span class="is-strong">Stack · up to 3</span></li><li><span>Each stack lasts 2 turns on its own</span></li><li><span>One more at the max: </span><span class="is-strong">becomes Severe Blood Loss ×1</span><span> (uses up the stacks)</span></li><li><span>Each time it reaches 3: </span><span class="is-dmg">−2d6 Health</span><span>, </span><span>a burst on the token</span></li><li><span>When it takes damage: </span><span class="is-strong">gives Severe Blood Loss ×1</span></li><li><span>At the end of its turns: </span><span class="is-dmg">−1d1 Health</span><span class="is-strong"> (+1 die per stack)</span></li><li><span class="is-debuff">-1 Dexterity modifier</span><span> while it lasts</span></li></ul>
   </div>
   <p class="bxf-fx__later">Turn ticks run in combat (M10). Until then the effect applies, shows and can be removed; its turns don&#x27;t count down yet.</p>
 </aside>

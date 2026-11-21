@@ -7,8 +7,16 @@ import { rarityColorVar } from "../../core/rarity.mjs";
  * name: "effectApplied" | "effectAppliedElsewhere" | "effectRemoved" · o: { localize, format }
  */
 export function effectNotice(name, payload, { format: F }) {
-  // Turn ticks run on the GM's client every turn; a toast each time would be noise.
-  if (name === "effectTicked") return;
+  // Board 68: a stack's rule ran ("Bleed reached 3: −7 Health"), on the client that ran it (the GM's, as a rule).
+  if (name === "effectRule") {
+    const i = payload.instance;
+    const said = (payload.lines ?? []).map((l) => (l.kind === "resource" ? `${l.delta > 0 ? "+" : ""}${l.delta} ${l.name}` : l.kind === "roll" ? `${l.formula} → ${l.total}` : "")).filter(Boolean).join(", ");
+    notices.toast({ text: said ? F("BUXA.FxNote.Rule", { name: "{name}", lines: said }) : F("BUXA.FxNote.RuleRan", { name: "{name}" }), name: i.name, color: rarityColorVar(i.rarity), img: i.img, framed: true });
+    return;
+  }
+  // Only these three have a toast; turn ticks (every turn on the GM's client), stacks falling off and stacks turning
+  // into another (the token shows those) would be noise, and they do not carry what the toast below reads.
+  if (!["effectApplied", "effectAppliedElsewhere", "effectRemoved"].includes(name)) return;
   const target = payload.actor?.name ?? "";
   if (name === "effectRemoved") {
     // A replaced effect is followed by its replacement's own notice; an undone one never really started.
