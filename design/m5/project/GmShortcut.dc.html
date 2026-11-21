@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>GM Shortcut</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+body{margin:0;background:#2b2f37}*{box-sizing:border-box}
+.wrap{width:1660px;padding:40px 44px 48px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:16px}
+.tag{font:700 24px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:32px;height:32px;line-height:32px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:12px;padding:0 5px}
+.lead{font-size:16px;color:#c9d1e0;line-height:1.5;max-width:1320px}.lead b{color:#fff}
+.h2{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.06em;margin-top:14px;display:flex;align-items:center;gap:10px}
+.h2 i{font-style:normal;display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;background:#d9b25a;color:#1a1406;font-size:15px}
+.note{font-size:14.5px;color:#aab2c3;line-height:1.5}.note b{color:#f2f4f8}
+.warn{border:1px solid #c98a3a;background:#2a2318;padding:12px 14px;font-size:14.5px;color:#e8d3b0;line-height:1.5}.warn b{color:#ffd79a}
+.row{display:flex;gap:24px;align-items:flex-start}
+.opt{border:2px solid #46526f;padding:14px 16px;background:#22262e;display:flex;flex-direction:column;gap:12px}
+.opt.rec{border-color:#d9b25a}
+.opt h4{margin:0;font:700 18px 'Barlow Condensed',sans-serif;letter-spacing:.05em;display:flex;align-items:center;gap:10px}
+.opt h4 b{background:#e6e9f0;color:#1a1406;padding:1px 8px}.opt.rec h4 b{background:#d9b25a}
+.opt h4 small{font:600 13px Barlow,sans-serif;color:#d9b25a;letter-spacing:.04em}
+/* scene */
+.scene{position:relative;background:radial-gradient(ellipse at 40% 40%,#3a4a3a,#1d261d 70%);overflow:hidden;border:1px solid #46526f}
+.scene::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);background-size:56px 56px}
+.scene.on{box-shadow:inset 0 0 0 3px #d9b25a,inset 0 0 60px #d9b25a40}
+.chip{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 12px;background:#0b1020ee;border:1px solid #d9b25a;font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#d9b25a;z-index:5}
+.chip small{font:500 12.5px Barlow;letter-spacing:0;text-transform:none;color:#aab2c3}
+.tok{position:absolute;width:56px;height:56px;border:2px solid var(--c);background:#111 center/cover;box-shadow:0 4px 12px #0008}
+.tok img{width:100%;height:100%;object-fit:cover;display:block}
+.pins{position:absolute;display:flex;gap:3px;padding:3px;background:#0b1020e6;border:1px solid var(--c);z-index:3}
+.pins .p{width:30px;height:30px;border:1px solid #46526f;background:#141b2c;display:flex;align-items:center;justify-content:center;color:#e6e9f0;font-size:13px;position:relative}
+.pins .p img{width:100%;height:100%;object-fit:cover}
+.pins .p.hov{border-color:#d9b25a;box-shadow:0 0 0 1px #d9b25a}
+.pins .nm{position:absolute;left:0;bottom:100%;margin-bottom:2px;font:700 11px Barlow;color:var(--c);background:#0b1020e6;padding:0 5px;white-space:nowrap}
+.tipcard{position:absolute;width:190px;background:#0b1020;border:1px solid #46526f;padding:8px 10px;font-size:12.5px;color:#c9d1e0;z-index:6}
+.tipcard b{display:block;color:#fff;font-size:13.5px}
+.menu{position:absolute;width:230px;background:#0b1020;border:1px solid #46526f;box-shadow:0 18px 40px #000a;z-index:6}
+.menu .hd{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #1f2840}
+.menu .hd img{width:32px;height:32px;border:1px solid var(--c);object-fit:cover}
+.menu .hd b{font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.menu .hd small{display:block;color:#8b95a8;font-size:12px}
+.menu span.it{display:flex;align-items:center;gap:10px;padding:9px 12px;font:600 14px Barlow;border-top:1px solid #1a2235}
+.menu span.it i{width:18px;color:#d9b25a}
+.menu span.it em{margin-left:auto;font-style:normal;color:#8b95a8;font-size:12px}
+/* panels */
+.win{background:#0d1220;border:1px solid #46526f;box-shadow:0 22px 50px rgba(0,0,0,.55);display:flex;flex-direction:column}
+.bar{height:34px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.bar img{width:22px;height:22px;object-fit:cover;border:1px solid #e07a7a}
+.bar .x{margin-left:auto;color:#8b95a8}
+.pad{padding:12px;display:flex;flex-direction:column;gap:10px}
+.cap{font:600 11px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8;display:flex;align-items:center;gap:8px}
+.cap em{font-style:normal;color:#8b95a8;letter-spacing:0;text-transform:none;font-weight:500}
+.srch{height:32px;border:1px solid #2c3652;background:#070b15;display:flex;align-items:center;gap:8px;padding:0 10px;color:#8b95a8;font-size:13.5px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.t{position:relative;border:1px solid #1f2840;background:#10172a;padding:6px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 11.5px Barlow;color:#c9d1e0;text-align:center}
+.t .ic{width:40px;height:40px;border:1px solid var(--c);display:flex;align-items:center;justify-content:center;color:var(--c);font-size:18px;background:color-mix(in srgb,var(--c) 14%,#0b0f1a)}
+.t .n{position:absolute;top:3px;right:3px;min-width:18px;height:18px;padding:0 4px;background:var(--c);color:#111;font:800 11px/18px Barlow;text-align:center}
+.t small{color:#8b95a8;font-weight:500;font-size:10.5px;line-height:1.1}
+.t.hov{border-color:#d9b25a;background:#1a2133}
+.from{display:flex;gap:6px;flex-wrap:wrap}
+.from span{font:600 11.5px Barlow;padding:2px 8px;border:1px solid #2c3652;color:#aab2c3}
+.from span.on{border-color:#d9b25a;color:#d9b25a}
+.float{position:absolute;font:800 16px 'Barlow Condensed';letter-spacing:.04em;color:#e07a7a;text-shadow:0 2px 6px #000;z-index:7}
+.cfg{position:absolute;width:250px;background:#0b1020;border:1px solid #d9b25a;box-shadow:0 18px 40px #000a;padding:10px;display:flex;flex-direction:column;gap:8px;z-index:6;font-size:13px}
+.cfg .r{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#c9d1e0}
+.step{display:inline-flex;border:1px solid #2c3652}.step span{width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#141b2c;font:700 14px Barlow}.step span.v{width:38px;background:#070b15}
+.seg{display:inline-flex;border:1px solid #2c3652}.seg span{padding:4px 8px;font:600 12px Barlow;color:#c9d1e0}.seg span.on{background:#d9b25a;color:#1a1406}
+.btn{height:30px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;border:1px solid #2c3652;background:#141b2c;font:600 13.5px Barlow;color:#e6e9f0}
+.btn.gold{background:#d9b25a;border-color:#d9b25a;color:#1a1406}
+.res{display:grid;grid-template-columns:26px 1fr auto;gap:8px 10px;align-items:center;padding:8px 0;border-top:1px solid #1a2235}
+.res .ic{width:26px;height:26px;border:1px solid var(--c);color:var(--c);display:flex;align-items:center;justify-content:center;font-size:12px}
+.res .nm{display:flex;flex-direction:column;gap:3px;font:600 13.5px Barlow}
+.res .bar2{height:6px;background:#1a2235;position:relative}.res .bar2 i{position:absolute;left:0;top:0;bottom:0;background:var(--c)}
+.res .nm small{color:#8b95a8;font-weight:500}
+.res .ctl{display:flex;gap:4px}
+.res .ctl span{height:28px;min-width:28px;display:flex;align-items:center;justify-content:center;border:1px solid #2c3652;background:#141b2c;font:700 13px Barlow;padding:0 6px}
+.res .ctl span.in{width:52px;background:#070b15;justify-content:flex-end;color:#fff}
+.res .ctl span.minus{color:#e07a7a}.res .ctl span.plus{color:#5fd08a}
+.res .q{grid-column:2/4;display:flex;gap:4px}
+.res .q span{font:600 11.5px Barlow;padding:2px 7px;border:1px solid #2c3652;color:#aab2c3}
+</style></head><body><div class="wrap">
+<div class="tag"><b>67</b>GM Shortcut</div>
+<div class="lead">GM only. One key turns it on: <b>pinned actions appear around their actors</b>, and <b>right-clicking a token</b> opens a small toolbox (Give stack, Give effect, Manage resources). Off: Foundry behaves exactly as now. Players never see any of it.</div>
+<div class="warn"><b>About Alt:</b> Foundry already uses Alt (hold it to highlight tokens and objects), and Windows uses Alt+Tab. If Alt toggled on every press, Alt+Tab or Alt+click would switch GM Shortcut by accident. My proposal: <b>a quick tap of Alt on its own</b> toggles it; Alt held with another key or a click does nothing (Foundry's highlight keeps working). The key is a normal Foundry keybinding, so you can change it in Configure Controls.</div>
+
+<div class="h2"><i>1</i>On, and pinned actions around tokens</div>
+<div class="row">
+  <div class="opt rec" style="width:820px">
+    <h4><b>A</b>Gold frame on the scene, a small chip, a pin bar under each token <small>RECOMMENDED</small></h4>
+    <div class="scene on" style="height:430px">
+      <div class="chip"><i class="fa-solid fa-bolt"></i>GM Shortcut <small>· tap Alt to close</small></div>
+      <div class="tok" style="--c:#e07a7a;left:300px;top:120px;width:84px;height:84px"><img id="boss"></div>
+      <div class="pins" style="--c:#e07a7a;left:270px;top:212px"><span class="nm">Ashen Drake</span><span class="p"><img data-i="magic/fire/beam-jet-stream-embers.webp"></span><span class="p hov"><img data-i="creatures/abilities/mouth-teeth-fire-orange.webp"></span><span class="p"><img data-i="creatures/claws/claw-curved-jagged-yellow.webp"></span><span class="p"><img data-i="magic/control/fear-fright-monster-grin-red-orange.webp"></span></div>
+      <div class="tipcard" style="left:430px;top:248px"><b>Fire Breath</b>3d6 fire · 15 ft cone · click to use, right-click to unpin</div>
+      <div class="tok" style="--c:#7cc8ff;left:150px;top:250px"><img id="m1"></div>
+      <div class="pins" style="--c:#7cc8ff;left:138px;top:312px"><span class="nm">Goblin 1</span><span class="p"><img data-i="weapons/swords/greatsword-crossguard-flanged-purple.webp"></span><span class="p"><img data-i="weapons/bows/shortbow-recurve.webp"></span></div>
+      <div class="tok" style="--c:#5fd08a;left:236px;top:296px"><img id="m2"></div>
+      <div class="pins" style="--c:#5fd08a;left:224px;top:358px"><span class="nm">Goblin 2</span><span class="p"><img data-i="weapons/swords/greatsword-crossguard-flanged-purple.webp"></span><span class="p"><img data-i="weapons/bows/shortbow-recurve.webp"></span></div>
+      <div class="tok" style="--c:#d9b25a;left:620px;top:200px"><img id="pc"></div>
+    </div>
+    <div class="note">Each actor's pins sit in one bar <b>under its token</b>, framed in a colour of its own, with its name on the bar, so close tokens never mix up. Bars that would overlap slide apart. Hovering a pin shows what it does; <b>click uses it</b> exactly like from the sheet (same chat card, same targeting); right-click → Unpin. Player characters can have pins too (the GM can still act on them).</div>
+  </div>
+  <div class="opt" style="width:520px">
+    <h4><b>B</b>Chip only, pins in an arc above the token</h4>
+    <div class="scene" style="height:300px">
+      <div class="chip"><i class="fa-solid fa-bolt"></i>GM Shortcut</div>
+      <div class="tok" style="--c:#e07a7a;left:210px;top:130px;width:84px;height:84px"><img id="boss2"></div>
+      <div class="pins" style="--c:#e07a7a;left:186px;top:80px;border:none;background:none;gap:6px"><span class="p"><img data-i="magic/fire/beam-jet-stream-embers.webp"></span><span class="p"><img data-i="creatures/abilities/mouth-teeth-fire-orange.webp"></span><span class="p"><img data-i="creatures/claws/claw-curved-jagged-yellow.webp"></span><span class="p"><img data-i="magic/control/fear-fright-monster-grin-red-orange.webp"></span></div>
+    </div>
+    <div class="note">Lighter, but without the frame it's easy to forget it is on, and loose icons over a crowd are hard to tell apart.</div>
+    <div class="note"><b>Pinning</b> (both): right-click an item or skill on an NPC's sheet → <b>Pin to GM Shortcut</b>. GM only; it never shows on player sheets.</div>
+  </div>
+</div>
+
+<div class="h2"><i>2</i>Right-click a token: the toolbox</div>
+<div class="row">
+  <div style="position:relative;width:300px;height:180px">
+    <div class="menu" style="--c:#e07a7a;left:0;top:0">
+      <div class="hd"><img id="boss3"><div><b>Ashen Drake</b><small>Bleed 2 · Poison 1 · Burning</small></div></div>
+      <span class="it"><i class="fa-solid fa-layer-group"></i>Give stack<em>S</em></span>
+      <span class="it"><i class="fa-solid fa-wand-sparkles"></i>Give effect<em>E</em></span>
+      <span class="it"><i class="fa-solid fa-heart-pulse"></i>Manage resources<em>R</em></span>
+    </div>
+  </div>
+  <div class="note" style="width:360px">The menu names the actor and shows what it has right now. Letters are shortcuts while the menu is open. Each choice opens a small panel <b>next to the token</b>, not a big window; Esc or clicking the scene closes it.</div>
+</div>
+
+<div class="h2"><i>3</i>Give stack / Give effect (same panel, two tabs)</div>
+<div class="row">
+  <div class="opt rec" style="width:640px">
+    <h4><b>C</b>Related first, then all, as tiles <small>RECOMMENDED</small></h4>
+    <div style="position:relative;height:380px">
+      <div class="win" style="width:470px">
+        <div class="bar"><img id="boss4">Ashen Drake <span class="seg" style="margin-left:10px"><span class="on">Stacks</span><span>Effects</span></span><span class="x"><i class="fa-solid fa-xmark"></i></span></div>
+        <div class="pad">
+          <div class="srch"><i class="fa-solid fa-magnifying-glass"></i>Search every stack…</div>
+          <div class="cap">Related <em>· on it, its items, the players' items</em></div>
+          <div class="from"><span class="on">All related</span><span>On it · 2</span><span>Players · 3</span><span>Its items · 2</span></div>
+          <div class="tiles" id="rel"></div>
+          <div class="cap">All stacks · 24</div>
+          <div class="tiles" id="all"></div>
+        </div>
+      </div>
+      <div class="float" style="left:70px;top:112px">+1 Bleed</div>
+      <div class="cfg" style="left:340px;top:120px">
+        <div class="r"><b style="color:#e07a7a">Bleed</b><span style="color:#8b95a8">now 2 / 3</span></div>
+        <div class="r">How many<span class="step"><span>−</span><span class="v">1</span><span>+</span></span></div>
+        <div class="r">Lasts<span class="seg"><span class="on">Default · 2 turns</span><span>Custom</span></span></div>
+        <div class="r">Others' timers<span class="seg"><span class="on">As set</span><span>Refresh</span><span>Keep</span></span></div>
+        <div class="r" style="color:#8b95a8;font-size:12px">At 3, the next one turns into Severe Blood Loss.</div>
+        <span class="btn gold">Give 1 Bleed</span>
+      </div>
+    </div>
+    <div class="note"><b>Left-click</b> a tile: +1 at once, a short “+1 Bleed” rises from the token and the tile's count goes up. <b>Right-click</b>: the small form (how many, duration, what happens to the timers already running, and only the options this stack has). The Effects tab works the same way. Related = on the actor now, in its items and skills, what other actors' items can put on it, and <b>what the player characters' items and skills use</b>; the chips filter it.</div>
+  </div>
+  <div class="opt" style="width:300px">
+    <h4><b>D</b>One searchable list</h4>
+    <div class="win"><div class="pad" style="gap:0">
+      <div class="srch" style="margin-bottom:8px"><i class="fa-solid fa-magnifying-glass"></i>Search…</div>
+      <div class="note" style="padding:6px 0;border-top:1px solid #1a2235">Bleed · 2</div><div class="note" style="padding:6px 0;border-top:1px solid #1a2235">Poison · 1</div><div class="note" style="padding:6px 0;border-top:1px solid #1a2235">Holy Power</div><div class="note" style="padding:6px 0;border-top:1px solid #1a2235">Rage</div>
+    </div></div>
+    <div class="note">Simple, but a plain list; you asked for a visual collection.</div>
+  </div>
+
+  <div class="opt rec" style="width:440px">
+    <h4><b>E</b>Manage resources <small>RECOMMENDED</small></h4>
+    <div class="win"><div class="bar"><img id="boss5">Ashen Drake · Resources<span class="x"><i class="fa-solid fa-xmark"></i></span></div>
+      <div class="pad" style="gap:0">
+        <div class="res" style="--c:#c7343f"><span class="ic"><i class="fa-solid fa-heart"></i></span><span class="nm">Health <small>142 / 210</small><span class="bar2"><i style="width:68%"></i></span></span><span class="ctl"><span class="minus">−</span><span class="in">20</span><span class="plus">+</span></span></div>
+        <div class="res" style="--c:#3a6fd8"><span class="ic"><i class="fa-solid fa-droplet"></i></span><span class="nm">Cursed Energy <small>40 / 60</small><span class="bar2"><i style="width:66%"></i></span></span><span class="ctl"><span class="minus">−</span><span class="in">15</span><span class="plus">+</span></span></div>
+        <div class="res" style="--c:#5fd08a"><span class="ic"><i class="fa-solid fa-bolt"></i></span><span class="nm">Stamina <small>8 / 8</small><span class="bar2"><i style="width:100%"></i></span></span><span class="ctl"><span class="minus">−</span><span class="in">1</span><span class="plus">+</span></span></div>
+      </div></div>
+    <div class="note">Type an amount, then <b>−</b> or <b>+</b> (Enter = +, Shift+Enter = −); the bar moves and the change floats over the token. Every Buxa resource the actor has, not only HP. Max stays as it is; a small “edit max” appears only on hover.</div>
+  </div>
+</div>
+<div class="note" style="margin-top:6px"><b>Pick:</b> A or B (on / pins), C or D (give stack / effect). E is the only design for resources (tell me if you want it different). My recommendation: <b>A + C + E</b>.</div>
+</div>
+<script>
+const I = (p) => `file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/${p}`;
+for (const img of document.querySelectorAll("img[data-i]")) img.src = I(img.dataset.i);
+const drake = I("creatures/reptiles/dragon-horned-blue.webp"), gob = I("svg/mystery-man.svg");
+for (const id of ["boss", "boss2", "boss3", "boss4", "boss5"]) { const e = document.getElementById(id); if (e) e.src = drake; }
+document.getElementById("m1").src = gob; document.getElementById("m2").src = gob; document.getElementById("pc").src = I("svg/mystery-man-black.svg");
+const T = (name, c, icon, n, sub) => `<div class="t" style="--c:${c}">${n ? `<span class="n">${n}</span>` : ""}<span class="ic"><i class="fa-solid ${icon}"></i></span>${name}${sub ? `<small>${sub}</small>` : ""}</div>`;
+document.getElementById("rel").innerHTML = [T("Bleed", "#e07a7a", "fa-droplet", 2, "Aria's sword"), T("Poison", "#5fd08a", "fa-skull", 1, "Nyx"), T("Ignite", "#f2a03d", "fa-fire", 0, "Borin"), T("Scorch", "#e0a35a", "fa-fire-flame-curved", 0, "its breath"), T("Dread", "#9a68e8", "fa-ghost", 0, "its roar")].join("");
+document.getElementById("all").innerHTML = [T("Holy Power", "#f2ca43", "fa-sun"), T("Rage", "#df4e56", "fa-face-angry"), T("Combo", "#7cc8ff", "fa-hand-fist"), T("Cursed Mark", "#c8a0ff", "fa-crosshairs"), T("Strength", "#e07a7a", "fa-dumbbell")].join("");
+</script>
+</body></html>

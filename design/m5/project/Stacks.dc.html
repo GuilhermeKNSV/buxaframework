@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Stacks</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+body{margin:0;background:#2b2f37}*{box-sizing:border-box}
+.wrap{width:1660px;padding:40px 44px 48px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:16px}
+.tag{font:700 24px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:32px;height:32px;line-height:32px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:12px;padding:0 5px}
+.lead{font-size:16px;color:#c9d1e0;line-height:1.5;max-width:1340px}.lead b{color:#fff}
+.h2{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.06em;margin-top:14px;display:flex;align-items:center;gap:10px}
+.h2 i{font-style:normal;display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;background:#d9b25a;color:#1a1406;font-size:15px}
+.note{font-size:14.5px;color:#aab2c3;line-height:1.5}.note b{color:#f2f4f8}
+.warn{border:1px solid #c98a3a;background:#2a2318;padding:12px 14px;font-size:14.5px;color:#e8d3b0;line-height:1.5}.warn b{color:#ffd79a}
+.row{display:flex;gap:24px;align-items:flex-start}
+.opt{border:2px solid #46526f;padding:14px 16px;background:#22262e;display:flex;flex-direction:column;gap:12px}
+.opt.rec{border-color:#d9b25a}
+.opt h4{margin:0;font:700 18px 'Barlow Condensed',sans-serif;letter-spacing:.05em;display:flex;align-items:center;gap:10px}
+.opt h4 b{background:#e6e9f0;color:#1a1406;padding:1px 8px}.opt.rec h4 b{background:#d9b25a}
+.opt h4 small{font:600 13px Barlow,sans-serif;color:#d9b25a;letter-spacing:.04em}
+.win{background:#0d1220;border:1px solid #46526f;box-shadow:0 22px 50px rgba(0,0,0,.55);display:flex;flex-direction:column}
+.bar{height:34px;display:flex;align-items:center;padding:0 12px;background:#07090f;border-bottom:1px solid #1c2438;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.bar .x{margin-left:auto;color:#8b95a8}
+.body{display:flex}
+.main{flex:1;padding:14px 16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.side{width:300px;flex:none;border-left:1px solid #1c2438;padding:14px;display:flex;flex-direction:column;gap:10px}
+.sec{display:flex;align-items:center;gap:10px;font:700 12px Barlow;letter-spacing:.1em;text-transform:uppercase;color:#d9b25a}
+.sec::after{content:"";flex:1;height:1px;background:#2c3652}
+.f{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:10px;font-size:13.5px;color:#aab2c3}
+.f > span:first-child{font:600 11.5px Barlow;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8}
+.ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#c9d1e0}
+.seg{display:inline-flex;border:1px solid #2c3652}.seg span{padding:5px 10px;font:600 12.5px Barlow;color:#c9d1e0;white-space:nowrap}.seg span.on{background:#d9b25a;color:#1a1406}
+.in{height:30px;min-width:56px;padding:0 8px;border:1px solid #2c3652;background:#070b15;display:inline-flex;align-items:center;justify-content:flex-end;font:700 14px Barlow;color:#fff}
+.in.l{justify-content:flex-start;font-weight:500;min-width:180px}
+.pick{height:30px;display:inline-flex;align-items:center;gap:8px;padding:0 10px;border:1px solid var(--c,#2c3652);background:#141b2c;font:600 13px Barlow;color:#e6e9f0}
+.pick i{color:var(--c)}
+.sw{width:34px;height:18px;border:1px solid #46526f;background:#141b2c;position:relative;display:inline-block}.sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;background:#8b95a8}
+.sw.on{background:#d9b25a;border-color:#d9b25a}.sw.on::after{left:18px;background:#1a1406}
+.box{border:1px solid #1f2840;background:#10172a;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.box h5{margin:0;display:flex;align-items:center;justify-content:space-between;font:600 14px Barlow;color:#e6e9f0}
+.rule{border:1px solid #2c3652;background:#0d1426;display:grid;grid-template-columns:auto 1fr;gap:8px 10px;padding:8px 10px;align-items:center;font-size:13px}
+.rule .w{font:700 11px Barlow;letter-spacing:.08em;text-transform:uppercase;color:#d9b25a}
+.rule .w.d{color:#7cc8ff}
+.add{font:600 13px Barlow;color:#aab2c3}.add i{color:#d9b25a;margin-right:6px}
+.sum{border:1px solid #e07a7a;background:linear-gradient(180deg,#2a1418,#0d1220 60%);padding:12px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:#c9d1e0}
+.sum h3{margin:0;font:700 22px 'Barlow Condensed';letter-spacing:.06em;color:#e07a7a}
+.sum li{margin-left:16px;line-height:1.45}.sum b{color:#fff}.sum .r{color:#ff8d8d;font-weight:700}
+.pips{display:flex;gap:3px}.pips i{width:16px;height:6px;background:#e07a7a}.pips i.o{background:#3a2530}
+.card{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--c);background:#0d1220;position:relative;min-width:220px}
+.card .ic{width:40px;height:40px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 18%,#0b0f1a);display:flex;align-items:center;justify-content:center;color:var(--c);font-size:18px;position:relative}
+.card .ic b{position:absolute;right:-6px;bottom:-6px;min-width:20px;height:20px;padding:0 4px;background:var(--c);color:#111;font:800 12px/20px Barlow;text-align:center}
+.card .t{display:flex;flex-direction:column;gap:4px;font:600 13.5px Barlow;color:var(--c)}
+.card .t small{color:#aab2c3;font-weight:500;font-size:12px}
+.card.max{box-shadow:0 0 0 1px var(--c)}
+.card .mx{position:absolute;right:6px;top:6px;font:700 10.5px Barlow;letter-spacing:.06em;color:#111;background:var(--c);padding:1px 5px}
+.tok{position:relative;width:110px;height:110px;border:2px solid #e07a7a;background:#111}
+.tok img{width:100%;height:100%;object-fit:cover;display:block}
+.tb{position:absolute;display:flex;gap:2px}
+.tb span{min-width:22px;height:22px;display:flex;align-items:center;gap:2px;padding:0 3px;background:#0b1020e6;border:1px solid var(--c);color:var(--c);font:800 11px Barlow}
+.irow{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center;padding:8px 10px;border-top:1px solid #1a2235;font-size:13px;color:#c9d1e0}
+.irow .k{font:700 11px Barlow;letter-spacing:.08em;text-transform:uppercase}
+.k.give{color:#5fd08a}.k.take{color:#e07a7a}.k.need{color:#d9b25a}.k.if{color:#7cc8ff}
+.irow .ctl{gap:6px}
+.pct{color:#d9b25a;font-weight:700}
+</style></head><body><div class="wrap">
+<div class="tag"><b>68</b>Stacks: an effect with a counter</div>
+<div class="lead">No second system. Every Buxa effect already counts how many times it is on someone. A <b>Stack</b> is an effect where that count is the point: it is shown big, it can scale what the effect does, it can have its own timers, thresholds, what happens at the max, and simple <b>When → Do</b> rules. Turn "Does something" off and it is just a counter (Combo Points, Holy Power). Nothing happens on its own unless you set it up; GM Shortcut gives stacks by hand.</div>
+<div class="warn"><b>Two honest limits:</b> “+X% damage dealt” can only change <b>Buxa item and skill rolls</b> (plain dnd5e attacks don't pass through Buxa). “When it takes damage / healing” reacts to damage applied through dnd5e (chat card buttons, Buxa effects), not to someone typing a new HP value by hand.</div>
+
+<div class="h2"><i>1</i>Making a stack (the effect window, type “Stack”)</div>
+<div class="row">
+  <div class="opt rec" style="width:1110px">
+    <h4><b>A</b>One page, sections appear only when switched on, live summary on the right <small>RECOMMENDED</small></h4>
+    <div class="win"><div class="bar">Effect · Bleed<span class="x"><i class="fa-solid fa-xmark"></i></span></div>
+      <div class="body">
+        <div class="main">
+          <div class="f"><span>Type</span><span class="ctl"><span class="seg"><span>Effect</span><span class="on">Stack</span></span><span style="color:#8b95a8;font-size:12.5px">a counter first; what it does is optional</span></span></div>
+          <div class="sec">Counter</div>
+          <div class="f"><span>Max</span><span class="ctl"><span class="in">3</span><span class="seg"><span class="on">Up to</span><span>No max</span></span></span></div>
+          <div class="f"><span>Timers</span><span class="ctl"><span class="seg"><span>None</span><span>Shared</span><span class="on">Each stack its own</span></span><span class="in">2</span>turns, at its turn end</span></div>
+          <div class="f"><span>One more arrives</span><span class="ctl"><span class="seg"><span class="on">Others keep theirs</span><span>Refresh all</span><span>Add turns</span></span></span></div>
+          <div class="f"><span>At the max, one more</span><span class="ctl"><span class="seg"><span>Ignore</span><span>Refresh</span><span class="on">Turn into</span></span><span class="pick" style="--c:#b0303a"><i class="fa-solid fa-droplet"></i>Severe Blood Loss ×1</span><span class="sw on"></span>uses up the 3</span></div>
+          <div class="sec">Does something <span class="sw on" style="margin-left:6px"></span></div>
+          <div class="box"><h5>At its turn end <span class="sw on"></span></h5>
+            <div class="ctl"><span class="seg"><span>Fill</span><span class="on">Drain</span></span><span class="pick" style="--c:#c7343f"><i class="fa-solid fa-heart"></i>Health</span><span class="in">1d1</span><span style="color:#8b95a8">per stack:</span><span class="seg"><span>Once</span><span class="on">+1 die each (2d1, 3d1)</span><span>Bigger die (1d2, 1d3)</span><span>× stacks</span><span>+% each</span></span></div></div>
+          <div class="box"><h5>While it lasts: modifiers <span class="sw"></span></h5></div>
+          <div class="sec">Rules <span style="font:500 12.5px Barlow;letter-spacing:0;text-transform:none;color:#8b95a8">optional · when something happens, do something</span></div>
+          <div class="rule"><span class="w">When</span><span class="ctl"><span class="pick">Count reaches</span><span class="in">3</span><span class="seg"><span>Once</span><span class="on">Every time</span><span>While at or above</span><span>Drops below</span></span></span>
+            <span class="w d">Do</span><span class="ctl"><span class="pick" style="--c:#c7343f"><i class="fa-solid fa-heart"></i>Drain Health 2d6</span><span class="pick"><i class="fa-solid fa-wand-magic-sparkles"></i>Show a burst</span><span class="add"><i class="fa-solid fa-plus"></i>action</span></span></div>
+          <span class="add"><i class="fa-solid fa-plus"></i>Rule (applied, added, reaches N, at max, removed, used up, expires, hits zero, turn start/end, takes damage, is healed, an item or skill is used)</span>
+        </div>
+        <div class="side">
+          <span class="sec" style="color:#8b95a8">Live summary</span>
+          <div class="sum"><h3>BLEED</h3><span style="color:#e07a7a">Stack · up to 3 · harmful</span>
+            <ul style="margin:4px 0 0;padding:0"><li>Each stack lasts <b>2 turns</b> on its own</li><li>At its turn end: <span class="r">−1d1 Health per stack</span> (2 stacks: −2d1)</li><li>Every time it reaches 3: <span class="r">−2d6 Health</span>, a burst</li><li>One more at 3: becomes <b>Severe Blood Loss</b></li></ul></div>
+          <div class="note">The summary reads the settings back in plain words, as the effect window does today.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="opt" style="width:400px">
+    <h4><b>B</b>Tabs: Counter · Does · Rules</h4>
+    <div class="win"><div class="bar"><span class="seg"><span class="on">Counter</span><span>Does</span><span>Rules</span></span></div><div class="main"><div class="f"><span>Max</span><span class="ctl"><span class="in">3</span></span></div><div class="f"><span>Timers</span><span class="ctl"><span class="seg"><span class="on">Each</span><span>Shared</span></span></span></div></div></div>
+    <div class="note">Less on screen, but you lose the full picture of one stack at a glance, and rules often refer to the counter settings.</div>
+    <div class="note"><b>Scaling, in words:</b> Once (same at 1 or 5) · +1 die each (1d1, 2d1, 3d1) · Bigger die (1d1, 1d2, 1d3) · × stacks (+5 → +15) · +% each (+10% → +30%). Works for damage, healing, resources, attributes, damage reduction.</div>
+    <div class="note"><b>Examples, all by settings:</b> Combo Points = counter, max 5, no timers. Strength = modifier +1 attribute × stacks. Rage = rule “reaches 3, while at or above → +2 Strength”. Holy Power = counter that items spend.</div>
+  </div>
+</div>
+
+<div class="h2"><i>2</i>Items and skills: a “Stacks” card in Configure → Function</div>
+<div class="row">
+  <div class="opt rec" style="width:860px">
+    <h4><b>C</b>One list of rows: Give · Use up · Needs · If <small>RECOMMENDED</small></h4>
+    <div class="win"><div class="bar">Configure · Stormcaller's Gauntlet · Stacks</div>
+      <div class="irow"><span class="k need">Needs</span><span class="ctl">user has<span class="pick" style="--c:#f2ca43"><i class="fa-solid fa-sun"></i>Holy Power</span><span class="seg"><span class="on">at least</span><span>exactly</span><span>at most</span></span><span class="in">3</span>· if not:<span class="seg"><span class="on">can't be used</span><span>works without the rest</span></span></span></div>
+      <div class="irow"><span class="k take">Use up</span><span class="ctl"><span class="in">3</span><span class="pick" style="--c:#f2ca43"><i class="fa-solid fa-sun"></i>Holy Power</span>from<span class="seg"><span class="on">user</span><span>target</span></span></span></div>
+      <div class="irow"><span class="k give">Give</span><span class="ctl"><span class="in">2</span><span class="pick" style="--c:#e0a35a"><i class="fa-solid fa-hand-sparkles"></i>Holy Blessing</span>to<span class="seg"><span>user</span><span class="on">target</span></span>chance<span class="in">100%</span><span class="seg"><span>on use</span><span class="on">on hit</span></span></span></div>
+      <div class="irow"><span class="k give">Give</span><span class="ctl"><span class="in">1</span><span class="pick" style="--c:#e07a7a"><i class="fa-solid fa-droplet"></i>Bleed</span>to target · chance <span class="in">20%</span> · on hit</span></div>
+      <div class="irow"><span class="k if">If</span><span class="ctl">target has<span class="pick" style="--c:#e07a7a"><i class="fa-solid fa-droplet"></i>Bleed</span>at least<span class="in">3</span>→<span class="seg"><span class="on">+ damage</span><span>instead give…</span><span>use up and…</span></span><span class="in">1d6</span>per stack</span></div>
+      <div class="irow" style="grid-template-columns:1fr"><span class="add"><i class="fa-solid fa-plus"></i>Give · Use up · Needs · If (as many as you want, in this order)</span></div>
+    </div>
+    <div class="note"><b>On hit</b> = when you press <b>Apply</b> on the chat card (as for effects today); the chance is rolled then and shown on the card (“Bleed: 20% → 14, applied”). <b>On use</b> = when it is used. An item that “Needs” shows a lock on its button and on the hotbar while the need is not met. GM Pin uses the same item, so all of this works from GM Shortcut too.</div>
+  </div>
+  <div class="opt" style="width:420px">
+    <h4><b>D</b>Separate cards (Requirements, Applies, Conditions)</h4>
+    <div class="note">Easier to scan when there are few rows, but the order (“needs 3, use them up, then give 2”) is spread over three places, which is exactly what makes combos hard to read.</div>
+  </div>
+</div>
+
+<div class="h2"><i>3</i>Seeing stacks in play</div>
+<div class="row">
+  <div class="opt rec" style="width:820px">
+    <h4><b>E</b>Count badges on tokens + stack cards on sheets <small>RECOMMENDED</small></h4>
+    <div class="row" style="gap:30px;align-items:center">
+      <div class="tok"><img id="drake"><div class="tb" style="left:-2px;bottom:-26px"><span style="--c:#e07a7a"><i class="fa-solid fa-droplet"></i>3</span><span style="--c:#5fd08a"><i class="fa-solid fa-skull"></i>1</span><span style="--c:#c8a0ff"><i class="fa-solid fa-crosshairs"></i>2</span></div></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="card max" style="--c:#e07a7a"><span class="ic"><i class="fa-solid fa-droplet"></i><b>3</b></span><span class="t">Bleed<small>at max · next one: Severe Blood Loss</small><span class="pips"><i></i><i class="o"></i></span></span><span class="mx">MAX</span></div>
+        <div class="card" style="--c:#5fd08a"><span class="ic"><i class="fa-solid fa-skull"></i><b>1</b></span><span class="t">Poison<small>3 turns</small><span class="pips"><i style="background:#5fd08a"></i><i style="background:#5fd08a"></i><i style="background:#5fd08a"></i></span></span></div>
+        <div class="card" style="--c:#7cc8ff"><span class="ic"><i class="fa-solid fa-hand-fist"></i><b>4</b></span><span class="t">Combo Points<small>counter · 4 / 5</small></span></div>
+      </div>
+    </div>
+    <div class="note"><b>Tokens:</b> a small badge per stack with its count under the token (visibility follows the stack: GM only stays GM only). <b>Sheets:</b> stacks join the effect cards with a big count, a pip per turn left (each stack's own timer shows as its own row of pips on hover), and MAX / threshold marks. <b>Feedback:</b> “+1 Bleed” rises from the token; reaching a threshold pulses the badge; a transformation plays a short burst and the new stack fades in; using up stacks shows “−5 Combo”. Calm, no flashing.</div>
+  </div>
+  <div class="opt" style="width:460px">
+    <h4><b>F</b>Sheets and the combat pane only</h4>
+    <div class="note">Cleaner scene, but you'd open a sheet to know how much Bleed the boss has, which is what GM Shortcut tries to avoid.</div>
+    <div class="note"><b>How I'd build it</b> (after your picks), one piece at a time with a check-in after each: <b>1.</b> Stack type, counter, timers, scaling, at-max, display. <b>2.</b> GM Shortcut (toggle, pins, menu, give stack/effect, resources). <b>3.</b> Rules (When → Do) and thresholds. <b>4.</b> Item and skill Stacks card.</div>
+  </div>
+</div>
+<div class="note" style="margin-top:6px"><b>Pick:</b> A or B (making a stack), C or D (items and skills), E or F (in play). My recommendation: <b>A + C + E</b>, built in the order above.</div>
+</div>
+<script>document.getElementById("drake").src = "file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/creatures/reptiles/dragon-horned-blue.webp";</script>
+</body></html>
