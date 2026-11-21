@@ -451,4 +451,6 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Skill tree editor → a node → Ranks → + stat: the same picker.
 - Buxa settings → Items → Icons: a picture per attribute, proficiency, resource and combat stat (click: image library, SVG allowed; right-click: back to built-in). A tree node with no picture shows the icon of the first stat it gives.
 - Check in Foundry: an item giving +2 AC (equipped) raises the sheet's AC; +10 speed raises walking speed; +3 initiative shows in the initiative roll; a proficiency bonus shows on the sheet.
-- Not built yet (said so on the board as "Things"): an item giving another item, skill or effect while worn. Tree nodes already can. Tell me if you want it for items too; it needs care (no duplicates, taken back on unequip).
+- Things (built 2026-11-21): item configuration → Function → Gives → "+ Give" → Things → Item / Skill / Effect, then drop a Buxa item, skill or effect on the row; choose Equipped or Carried. A skill counts as equipped while it is in the Skills panel.
+  - What is given is made on the character, marked like tree rewards (players cannot drop, trade or delete it), and taken back when the item is unequipped, dropped or deleted. A given item never gives things itself (no chains).
+  - Check in Foundry: equip a ring that gives a torch, a skill and an effect, then unequip it (all three go); a player doing the same; a skill already known is left alone (and not taken back).

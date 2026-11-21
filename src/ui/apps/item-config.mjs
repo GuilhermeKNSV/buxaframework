@@ -28,6 +28,7 @@ import { readItemRules } from "../../core/items/rules.mjs";
 import { descriptionOf } from "../../core/items/writing.mjs";
 import { ART_DEFAULT } from "./shape-context.mjs";
 import { openGivePicker } from "../base/give-picker.mjs";
+import { buildThingsView, wireThingsConfig, newThing } from "./item-things-config.mjs";
 import { giveLabel } from "../base/gives.mjs";
 
 /** Unsaved drafts survive closing the window (until saved or discarded), keyed by item uuid. */
@@ -174,6 +175,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         // Configure → Skills (board 57 A): what an item teaches and the slots it gives; a branch's moves.
         skc: buildSkillConfigView({ draft: this.draft, info: (uuid) => this.#skillInfo(uuid), localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }),
         att: effects && this.draft.kind !== "effect" ? buildAttachView({ draft: this.draft, effects: effects.list(), localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }) : null,
+        things: buildThingsView({ draft: this.draft, info: (uuid) => this.#skillInfo(uuid), localize: (k) => env.game.i18n.localize(k) }),
         disc: buildDiscoveryView({ draft: this.draft, attributes: this.#attributes(), copy: this.#copyInfo(), isGM: env.game.user.isGM, localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }),
         ...prepareItemConfigView({
           defaults: itemDisplay?.(),
@@ -210,6 +212,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       wireLooksDrag(this.element, { scope: this.bxfScope, get: () => this.draft, set });
       wireStorageConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, select: (id) => { this.bxfStoreSel = id; this.render(); }, selected: () => this.bxfStoreSel ?? null, warn: (k) => notices.warn(env.game.i18n.localize(k)), itemName: (uuid) => env.foundry.utils.fromUuidSync?.(uuid)?.name ?? null });
       wireSkillConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, warn: (k) => notices.warn(env.game.i18n.localize(k)) });
+      wireThingsConfig(this.element, { scope: this.bxfScope, env, get: () => this.draft, set, warn: (k) => notices.warn(env.game.i18n.localize(k)) });
       if (effects) wireAttachConfig(this.element, {
         scope: this.bxfScope, get: () => this.draft, set, effects: () => effects.list(), newId: () => env.foundry.utils.randomID(),
         renderPicker: (view) => env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/effects/attach-picker.hbs`, view),
@@ -370,9 +373,10 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
     /** Board 65 A: "+ Give" opens the picker of everything an item can give; picking adds the row. */
     static #addBonus(_e, target) {
       this.#pickGive(target, null, (entry) => {
+        if (entry.thing) { this.draft = { ...this.draft, things: [...(this.draft.things ?? []), newThing(this.#newId(), entry.thing)] }; return; }
         const row = { ...newIncrease(this.#newId(), entry.target.key), target: entry.target };
         this.draft = { ...this.draft, increases: [...this.draft.increases, row] };
-      });
+      }, true);
     }
 
     /** Clicking a row's target opens the same picker to change it (a stat that is flat only drops a percent). */
@@ -385,9 +389,11 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       });
     }
 
-    #pickGive(anchor, current, apply) {
+    #pickGive(anchor, current, apply, withThings = false) {
+      const L = (k) => env.game.i18n.localize(k);
       openGivePicker({
-        root: this.element, anchor, scope: this.bxfScope, current, title: env.game.i18n.localize("BUXA.Gives.Search"),
+        root: this.element, anchor, scope: this.bxfScope, current, title: L("BUXA.Gives.Search"),
+        things: withThings && this.draft.kind !== "effect" ? { cap: L("BUXA.Gives.Group.things"), item: L("BUXA.Gives.Thing.item"), skill: L("BUXA.Gives.Thing.skill"), effect: L("BUXA.Gives.Thing.effect"), sub: L("BUXA.Gives.ThingSub") } : null,
         onPick: (entry) => { apply(entry); this.#remember(); this.render({ parts: ["body", "preview"] }); }
       });
     }

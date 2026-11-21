@@ -236,14 +236,22 @@
           <div class="bxf-brow">
             <span class="bxf-giveic" style="--gc: {{give.color}}">{{#if give.icon}}<img src="{{give.icon}}" alt="">{{else}}?{{/if}}</span>
             <button type="button" class="bxf-givebtn" data-action="giveTarget" data-path="{{path}}" aria-label="{{localize "BUXA.Config.Target"}}"><span class="bxf-give__name"><b>{{give.label}}</b><small>{{give.sub}}</small></span><i class="fa-solid fa-caret-down" inert></i></button>
-            {{#if give.flatOnly}}<span class="bxf-give__flat">{{localize "BUXA.Gives.FlatOnly"}}</span>{{else}}<div class="bxf-seg bxf-seg--sm">{{#each mode}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{../path}}.mode" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>{{/if}}
+            {{#if give.flatOnly}}<span class="bxf-give__flat bxf-brow__mode">{{localize "BUXA.Gives.FlatOnly"}}</span>{{else}}<div class="bxf-seg bxf-seg--sm bxf-brow__mode">{{#each mode}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{../path}}.mode" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>{{/if}}
             <input type="text" inputmode="decimal" class="bxf-num{{#if err.value}} is-invalid{{/if}}" data-path="{{path}}.value" data-type="number" value="{{value}}" aria-label="{{localize "BUXA.Config.Value"}}">
-            <div class="bxf-seg bxf-seg--sm">{{#each activation}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{../path}}.activation" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>
+            <div class="bxf-seg bxf-seg--sm bxf-brow__act">{{#each activation}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{../path}}.activation" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>
             <button type="button" class="bxf-chip bxf-chip--{{discoveryValue}}" data-action="gotoAccess"><span class="bxf-chip__dot"></span>{{discoveryLabel}}</button>
             <button type="button" class="bxf-ibtn" data-wr="openStyle" data-path="{{path}}" aria-label="{{localize "BUXA.Writing.LineStyle"}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg></button><button type="button" class="bxf-ibtn" data-action="removeRow" data-list="increases" data-id="{{id}}" aria-label="{{localize "BUXA.Config.Remove"}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
           </div>
           {{#if err.value}}<p class="bxf-field-error bxf-pad">{{localize "BUXA.Config.Value"}}: {{err.value}}</p>{{/if}}
           {{#if err.target}}<p class="bxf-field-error bxf-pad">{{localize "BUXA.Config.Target"}}: {{err.target}}</p>{{/if}}
+          {{/each}}
+          {{#each things}}
+          <div class="bxf-thing">
+            <span class="bxf-giveic" style="--gc: {{color}}">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="{{icon}}" inert></i>{{/if}}</span>
+            <div class="bxf-thing__drop{{#if empty}} is-empty{{/if}}{{#if gone}} is-bad{{/if}}" data-thing-drop="{{i}}"><span class="bxf-give__name"><b>{{#if empty}}{{hint}}{{else}}{{#if gone}}{{localize "BUXA.Gives.ThingGone"}}{{else}}{{name}}{{/if}}{{/if}}</b><small>{{kindLabel}}</small></span></div>
+            <div class="bxf-seg bxf-seg--sm bxf-thing__act">{{#each activation}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-thing="activation" data-i="{{../i}}" data-value="{{value}}">{{label}}</button>{{/each}}</div>
+            <button type="button" class="bxf-ibtn" data-thing="remove" data-i="{{i}}" aria-label="{{localize "BUXA.Config.Remove"}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+          </div>
           {{/each}}
           <button type="button" class="bxf-addrow bxf-addrow--inside" data-action="addBonus"><span>+</span>{{localize "BUXA.Gives.Add"}}</button>
         </div>

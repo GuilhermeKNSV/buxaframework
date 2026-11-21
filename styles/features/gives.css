@@ -32,6 +32,27 @@
   .bxf .window-content .bxf-give__tile.is-on { border-color: var(--gc, var(--bxf-accent)); }
   .bxf .bxf-give__tile .bxf-giveic { width: 26px; height: 26px; --gc: inherit; }
 
+  /* Things an item gives (board 65): icon · drop zone · worn/always · remove */
+  /* Same columns as the bonus rows above (item-config .bxf-brow): the drop spans target to value, worn/always sits under "Active". */
+  .bxf .bxf-thing { display: grid; grid-template-columns: 30px minmax(0, 1fr) 84px 64px 148px 98px 30px 30px; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border-top: 1px solid var(--bxf-line); }
+  .bxf .bxf-thing > .bxf-thing__drop { grid-column: 2 / 5; }
+  .bxf .bxf-thing > .bxf-thing__act { grid-column: 5; }
+  .bxf .bxf-thing > .bxf-ibtn { grid-column: 8; }
+  @container (max-width: 700px) {
+    .bxf .bxf-thing { grid-template-columns: 30px minmax(0, 1fr) 30px; padding: 10px 14px; row-gap: 8px; }
+    .bxf .bxf-thing > .bxf-thing__drop { grid-column: 2; grid-row: 1; }
+    .bxf .bxf-thing > .bxf-thing__act { grid-column: 2; grid-row: 2; }
+    .bxf .bxf-thing > .bxf-ibtn { grid-column: 3; grid-row: 1; }
+  }
+  .bxf .bxf-thing .bxf-giveic > i { font-size: 13px; color: var(--bxf-accent); }
+  .bxf .bxf-thing__drop { min-width: 0; height: 36px; display: flex; align-items: center; padding: 0 10px; border: 1px solid var(--bxf-line); background: var(--bxf-surface-1); transition: border-color 0.12s, background-color 0.12s; }
+  .bxf .bxf-thing__drop.is-empty { border-style: dashed; }
+  .bxf .bxf-thing__drop.is-empty .bxf-give__name b { color: var(--bxf-ink-muted); font-weight: 500; }
+  .bxf .bxf-thing__drop.is-bad { border-color: var(--bxf-invalid); }
+  .bxf .bxf-thing__drop.is-over { border-color: var(--bxf-accent); background: var(--bxf-surface-2); }
+  .bxf .bxf-thing .bxf-seg { width: 100%; }
+  .bxf .bxf-thing .bxf-seg__opt { flex: 1; justify-content: center; padding: 0 6px; }
+
   /* Card lines: the icon of what is given */
   .bxf .bxf-line > .bxf-giveic { width: 20px; height: 20px; }
 

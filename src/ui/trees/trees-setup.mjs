@@ -11,6 +11,8 @@ import { createEditorShare } from "./editor-share.mjs";
 import { AuthorityRejection } from "../../services/authority.mjs";
 import { createTreeRewards, isGranted } from "../../services/tree-rewards.mjs";
 import { notices } from "../base/notices.mjs";
+import { createItemThings } from "../../services/item-things.mjs";
+import { readItemRules } from "../../core/items/rules.mjs";
 
 /**
  * Skill trees (board 59, owner 2026-11-14), wired at init: the service (trees on JournalEntry documents in a Buxa
@@ -159,6 +161,28 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
   };
   env.Hooks.on("preDeleteItem", guard);
   env.Hooks.on("preDeleteActiveEffect", guard);
+  // Board 65: items that give other items, skills and effects while worn. The client that made the change syncs.
+  const things = createItemThings({
+    moduleId: MODULE_ID, readRules: readItemRules, logger: { error: (m, e) => console.error(`Buxa | ${m}`, e) },
+    skills: skills ?? { teach: async () => ({ ok: false }) }, effects: effects ?? { dropCondition: async () => ({ ok: false }) },
+    docs: {
+      resolve: (uuid) => env.foundry.utils.fromUuid(uuid).catch(() => null),
+      create: (actor, data) => actor.createEmbeddedDocuments("Item", data),
+      removeItems: (actor, ids) => actor.deleteEmbeddedDocuments("Item", ids.filter((id) => actor.items.has(id)), { buxa: true }),
+      removeEffects: (actor, ids) => actor.deleteEmbeddedDocuments("ActiveEffect", ids.filter((id) => actor.effects.has(id)), { buxa: true }),
+      markEffect: (actor, id, flags) => actor.effects.get(id)?.update({ [`flags.${MODULE_ID}`]: flags })
+    }
+  });
+  const thingsHook = (doc, userId) => {
+    const actor = doc?.parent;
+    if (userId !== env.game.user.id || actor?.documentName !== "Actor" || !actor.isOwner || !things.involved(actor)) return;
+    things.sync(actor);
+  };
+  env.Hooks.on("createItem", (doc, _o, userId) => thingsHook(doc, userId));
+  env.Hooks.on("updateItem", (doc, _c, _o, userId) => thingsHook(doc, userId));
+  env.Hooks.on("deleteItem", (doc, _o, userId) => thingsHook(doc, userId));
+  // Slotting or unslotting a skill (the Skills panel loadout) wears or takes off what it gives.
+  env.Hooks.on("updateActor", (actor, changes, _o, userId) => { if (changes?.flags?.[MODULE_ID]?.skills !== undefined) thingsHook({ parent: actor }, userId); });
   /** After learning or refunding: resources linked to dnd5e follow the new maxima (shared: every character of it). */
   const recalc = (t, actor) => { for (const a of t?.tree.progress === "shared" ? t.tree.assigned.map((id) => env.game.actors.get(id)).filter(Boolean) : [actor]) progression?.recalc?.(a); };
 

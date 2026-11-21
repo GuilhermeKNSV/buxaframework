@@ -100,7 +100,7 @@ export function equipSlotsText(rules, native, L) {
  * What an item gives, as styled lines (owner 2026-11-14: nothing on the card is bare text): icon, a highlighted
  * number, a label and a faint "while equipped / carried". Compartments, inventory cells, hidden slots, skill slots.
  */
-export function grantRows(rules, { localize: L, format: F, native = null, slotName = null }) {
+export function grantRows(rules, { localize: L, format: F, native = null, slotName = null, thingName = defaultThingName }) {
   const comps = Array.isArray(rules?.storage?.compartments) ? rules.storage.compartments : [];
   const rows = [];
   // Where it is worn (owner 2026-11-14: the player should see the slot), skills excepted.
@@ -128,6 +128,12 @@ export function grantRows(rules, { localize: L, format: F, native = null, slotNa
   const s = rules?.skillSlots ?? {};
   if (s.skill > 0) rows.push({ icon: grantSvg("skill"), value: `+${s.skill}`, text: L("BUXA.SkillCfg.SkillSlots"), note: L("BUXA.Grant.WhileCarried") });
   if (s.passive > 0) rows.push({ icon: grantSvg("passive"), value: `+${s.passive}`, text: L("BUXA.SkillCfg.PassiveSlots"), note: L("BUXA.Grant.WhileCarried") });
+  // Board 65: another item, a skill or an effect given while worn (or carried).
+  for (const t of Array.isArray(rules?.things) ? rules.things : []) {
+    const name = t?.uuid ? thingName(t.uuid) : null;
+    if (!name) continue;
+    rows.push({ icon: grantSvg({ item: "bag", skill: "skill", effect: "passive" }[t.kind] ?? "bag"), value: name, text: L(`BUXA.Gives.Thing.${t.kind}`), note: L(t.activation === "passive" ? "BUXA.Grant.WhileCarried" : "BUXA.Grant.WhileEquipped") });
+  }
   return rows;
 }
 
@@ -145,4 +151,9 @@ export function storageRows(rules, { localize: L, format: F }) {
   const unlocks = rules?.grants?.unlocks?.length ?? 0;
   if (unlocks > 0) rows.push({ text: F(unlocks === 1 ? "BUXA.Store.TipUnlock" : "BUXA.Store.TipUnlocks", { n: unlocks }), bonus: true });
   return rows;
+}
+
+/** A given thing's name (world items and loaded compendium entries); null when it cannot be found. */
+function defaultThingName(uuid) {
+  try { return globalThis.foundry?.utils?.fromUuidSync?.(uuid)?.name ?? null; } catch { return null; }
 }

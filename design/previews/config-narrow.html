@@ -248,14 +248,14 @@
         </div>
 
         <div class="bxf-card2 bxf-fn-bonuses">
-          <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">Bonuses</div><div class="bxf-config__desc">Stat changes while the item is equipped or carried.</div></div></div>
+          <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">Gives</div><div class="bxf-config__desc">Stats, and other items, skills or effects, while the item is equipped or carried.</div></div></div>
           <div class="bxf-brow bxf-brow--head"><span></span><span>Target</span><span>Type</span><span>Value</span><span>Active</span><span>Players see</span><span></span></div>
           <div class="bxf-brow">
             <span class="bxf-giveic" style="--gc: #5fd08a"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/wingfoot.svg" alt=""></span>
             <button type="button" class="bxf-givebtn" data-action="giveTarget" data-path="increases.0" aria-label="Target"><span class="bxf-give__name"><b>Dexterity</b><small>mod</small></span><i class="fa-solid fa-caret-down" inert></i></button>
-            <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="increases.0.mode" data-seg-value="flat">Flat</button><button type="button" class="bxf-seg__opt" data-seg-path="increases.0.mode" data-seg-value="percent">%</button></div>
+            <div class="bxf-seg bxf-seg--sm bxf-brow__mode"><button type="button" class="bxf-seg__opt is-on" data-seg-path="increases.0.mode" data-seg-value="flat">Flat</button><button type="button" class="bxf-seg__opt" data-seg-path="increases.0.mode" data-seg-value="percent">%</button></div>
             <input type="text" inputmode="decimal" class="bxf-num" data-path="increases.0.value" data-type="number" value="1" aria-label="Value">
-            <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="increases.0.activation" data-seg-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt" data-seg-path="increases.0.activation" data-seg-value="passive">Carried</button></div>
+            <div class="bxf-seg bxf-seg--sm bxf-brow__act"><button type="button" class="bxf-seg__opt is-on" data-seg-path="increases.0.activation" data-seg-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt" data-seg-path="increases.0.activation" data-seg-value="passive">Carried</button></div>
             <button type="button" class="bxf-chip bxf-chip--revealed" data-action="gotoAccess"><span class="bxf-chip__dot"></span>Revealed</button>
             <button type="button" class="bxf-ibtn" data-wr="openStyle" data-path="increases.0" aria-label="Line style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg></button><button type="button" class="bxf-ibtn" data-action="removeRow" data-list="increases" data-id="a" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
           </div>
@@ -264,9 +264,9 @@
           <div class="bxf-brow">
             <span class="bxf-giveic" style="--gc: #7cc8ff"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/book.svg" alt=""></span>
             <button type="button" class="bxf-givebtn" data-action="giveTarget" data-path="increases.1" aria-label="Target"><span class="bxf-give__name"><b>Intelligence</b><small>score</small></span><i class="fa-solid fa-caret-down" inert></i></button>
-            <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="increases.1.mode" data-seg-value="flat">Flat</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="increases.1.mode" data-seg-value="percent">%</button></div>
+            <div class="bxf-seg bxf-seg--sm bxf-brow__mode"><button type="button" class="bxf-seg__opt" data-seg-path="increases.1.mode" data-seg-value="flat">Flat</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="increases.1.mode" data-seg-value="percent">%</button></div>
             <input type="text" inputmode="decimal" class="bxf-num" data-path="increases.1.value" data-type="number" value="10" aria-label="Value">
-            <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="increases.1.activation" data-seg-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="increases.1.activation" data-seg-value="passive">Carried</button></div>
+            <div class="bxf-seg bxf-seg--sm bxf-brow__act"><button type="button" class="bxf-seg__opt" data-seg-path="increases.1.activation" data-seg-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="increases.1.activation" data-seg-value="passive">Carried</button></div>
             <button type="button" class="bxf-chip bxf-chip--revealed" data-action="gotoAccess"><span class="bxf-chip__dot"></span>Revealed</button>
             <button type="button" class="bxf-ibtn" data-wr="openStyle" data-path="increases.1" aria-label="Line style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg></button><button type="button" class="bxf-ibtn" data-action="removeRow" data-list="increases" data-id="b" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
           </div>
@@ -275,9 +275,9 @@
           <div class="bxf-brow">
             <span class="bxf-giveic" style="--gc: #e0a35a"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/regen.svg" alt=""></span>
             <button type="button" class="bxf-givebtn" data-action="giveTarget" data-path="increases.2" aria-label="Target"><span class="bxf-give__name"><b>Constitution</b><small>score</small></span><i class="fa-solid fa-caret-down" inert></i></button>
-            <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="increases.2.mode" data-seg-value="flat">Flat</button><button type="button" class="bxf-seg__opt" data-seg-path="increases.2.mode" data-seg-value="percent">%</button></div>
+            <div class="bxf-seg bxf-seg--sm bxf-brow__mode"><button type="button" class="bxf-seg__opt is-on" data-seg-path="increases.2.mode" data-seg-value="flat">Flat</button><button type="button" class="bxf-seg__opt" data-seg-path="increases.2.mode" data-seg-value="percent">%</button></div>
             <input type="text" inputmode="decimal" class="bxf-num" data-path="increases.2.value" data-type="number" value="2" aria-label="Value">
-            <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="increases.2.activation" data-seg-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt" data-seg-path="increases.2.activation" data-seg-value="passive">Carried</button></div>
+            <div class="bxf-seg bxf-seg--sm bxf-brow__act"><button type="button" class="bxf-seg__opt is-on" data-seg-path="increases.2.activation" data-seg-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt" data-seg-path="increases.2.activation" data-seg-value="passive">Carried</button></div>
             <button type="button" class="bxf-chip bxf-chip--locked" data-action="gotoAccess"><span class="bxf-chip__dot"></span>Locked</button>
             <button type="button" class="bxf-ibtn" data-wr="openStyle" data-path="increases.2" aria-label="Line style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg></button><button type="button" class="bxf-ibtn" data-action="removeRow" data-list="increases" data-id="c" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
           </div>
@@ -286,14 +286,32 @@
           <div class="bxf-brow">
             <span class="bxf-giveic" style="--gc: #c8a0ff"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/eye.svg" alt=""></span>
             <button type="button" class="bxf-givebtn" data-action="giveTarget" data-path="increases.3" aria-label="Target"><span class="bxf-give__name"><b>Wisdom</b><small>score</small></span><i class="fa-solid fa-caret-down" inert></i></button>
-            <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="increases.3.mode" data-seg-value="flat">Flat</button><button type="button" class="bxf-seg__opt" data-seg-path="increases.3.mode" data-seg-value="percent">%</button></div>
+            <div class="bxf-seg bxf-seg--sm bxf-brow__mode"><button type="button" class="bxf-seg__opt is-on" data-seg-path="increases.3.mode" data-seg-value="flat">Flat</button><button type="button" class="bxf-seg__opt" data-seg-path="increases.3.mode" data-seg-value="percent">%</button></div>
             <input type="text" inputmode="decimal" class="bxf-num" data-path="increases.3.value" data-type="number" value="1" aria-label="Value">
-            <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="increases.3.activation" data-seg-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt" data-seg-path="increases.3.activation" data-seg-value="passive">Carried</button></div>
+            <div class="bxf-seg bxf-seg--sm bxf-brow__act"><button type="button" class="bxf-seg__opt is-on" data-seg-path="increases.3.activation" data-seg-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt" data-seg-path="increases.3.activation" data-seg-value="passive">Carried</button></div>
             <button type="button" class="bxf-chip bxf-chip--hidden" data-action="gotoAccess"><span class="bxf-chip__dot"></span>Hidden</button>
             <button type="button" class="bxf-ibtn" data-wr="openStyle" data-path="increases.3" aria-label="Line style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg></button><button type="button" class="bxf-ibtn" data-action="removeRow" data-list="increases" data-id="d" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
           </div>
           
           
+          <div class="bxf-thing">
+            <span class="bxf-giveic" style="--gc: var(--bxf-rarity-uncommon)"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/aura.svg" alt=""></span>
+            <div class="bxf-thing__drop" data-thing-drop="0"><span class="bxf-give__name"><b>Spin, the Perfect Rotation of the Golden Ball</b><small>Skill</small></span></div>
+            <div class="bxf-seg bxf-seg--sm bxf-thing__act"><button type="button" class="bxf-seg__opt is-on" data-thing="activation" data-i="0" data-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt" data-thing="activation" data-i="0" data-value="passive">Carried</button></div>
+            <button type="button" class="bxf-ibtn" data-thing="remove" data-i="0" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+          </div>
+          <div class="bxf-thing">
+            <span class="bxf-giveic" style="--gc: "><i class="fa-solid fa-bolt" inert></i></span>
+            <div class="bxf-thing__drop is-empty" data-thing-drop="1"><span class="bxf-give__name"><b>Drop an effect here</b><small>Effect</small></span></div>
+            <div class="bxf-seg bxf-seg--sm bxf-thing__act"><button type="button" class="bxf-seg__opt" data-thing="activation" data-i="1" data-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt is-on" data-thing="activation" data-i="1" data-value="passive">Carried</button></div>
+            <button type="button" class="bxf-ibtn" data-thing="remove" data-i="1" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+          </div>
+          <div class="bxf-thing">
+            <span class="bxf-giveic" style="--gc: "><i class="fa-solid fa-gem" inert></i></span>
+            <div class="bxf-thing__drop is-bad" data-thing-drop="2"><span class="bxf-give__name"><b>Not found in this world</b><small>Item</small></span></div>
+            <div class="bxf-seg bxf-seg--sm bxf-thing__act"><button type="button" class="bxf-seg__opt is-on" data-thing="activation" data-i="2" data-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt" data-thing="activation" data-i="2" data-value="passive">Carried</button></div>
+            <button type="button" class="bxf-ibtn" data-thing="remove" data-i="2" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+          </div>
           <button type="button" class="bxf-addrow bxf-addrow--inside" data-action="addBonus"><span>+</span>Give</button>
         </div>
 

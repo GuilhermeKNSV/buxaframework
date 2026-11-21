@@ -10,6 +10,7 @@ import { validateEffect } from "../effects/template.mjs";
 import { validateAttached } from "../effects/attach.mjs";
 import { validateStorage } from "../storage/storage.mjs";
 import { validateSkillRules } from "../skills/skills.mjs";
+import { thingErrors } from "./things.mjs";
 
 /**
  * Item rules record (flags.buxaframework.item), schema version 1. Pure.
@@ -139,6 +140,8 @@ export function validateItemRules(rules) {
     if (!DISCOVERY.includes(e.discovery)) err(`${f}.discovery`, "revealed, locked, hidden or GM only");
   });
 
+  // Board 65: other items, skills and effects the item gives while worn or carried (core/items/things).
+  errors.push(...thingErrors(rules.things, ACTIVATIONS));
   if (rules.display !== undefined) validateDisplay(rules.display, rules.dice, err);
   for (const [name, list] of [["increases", rules.increases], ["effects", rules.effects]]) {
     if (!Array.isArray(list)) continue;
