@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Library folders</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+body{margin:0;background:#2b2f37}*{box-sizing:border-box}
+.wrap{width:1660px;padding:40px 44px 48px;font-family:Barlow,sans-serif;color:#e6e9f0;display:flex;flex-direction:column;gap:16px}
+.tag{font:700 24px 'Barlow Condensed',sans-serif;letter-spacing:.04em}
+.tag b{display:inline-block;min-width:32px;height:32px;line-height:32px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:12px;padding:0 5px}
+.lead{font-size:16px;color:#c9d1e0;line-height:1.5;max-width:1300px}.lead b{color:#fff}
+.h2{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.06em;margin-top:16px;display:flex;align-items:center;gap:10px}
+.h2 i{font-style:normal;display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;background:#d9b25a;color:#1a1406;font-size:15px}
+.note{font-size:14.5px;color:#aab2c3;line-height:1.5}.note b{color:#f2f4f8}
+.warn{border:1px solid #c98a3a;background:#2a2318;padding:12px 14px;font-size:14.5px;color:#e8d3b0;line-height:1.5}.warn b{color:#ffd79a}
+.row{display:flex;gap:26px;align-items:flex-start}
+.opt{border:2px solid #46526f;padding:14px 16px;background:#22262e;display:flex;flex-direction:column;gap:12px}
+.opt.rec{border-color:#d9b25a}
+.opt h4{margin:0;font:700 18px 'Barlow Condensed',sans-serif;letter-spacing:.05em;display:flex;align-items:center;gap:10px}
+.opt h4 b{background:#e6e9f0;color:#1a1406;padding:1px 8px}.opt.rec h4 b{background:#d9b25a}
+.opt h4 small{font:600 13px Barlow,sans-serif;color:#d9b25a;letter-spacing:.04em}
+.win{background:#0d1220;border:1px solid #46526f;box-shadow:0 22px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;position:relative}
+.bar{height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#07090f;border-bottom:1px solid #1c2438;font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.bar i{color:#8b95a8}
+.head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #1c2438}
+.btn{height:32px;display:inline-flex;align-items:center;gap:8px;padding:0 11px;border:1px solid #2c3652;background:#141b2c;font:600 14px Barlow,sans-serif;color:#e6e9f0;white-space:nowrap}
+.btn.ic{width:32px;padding:0;justify-content:center}.btn.gold{background:#d9b25a;border-color:#d9b25a;color:#1a1406}.btn.q{background:none;border-color:transparent;color:#aab2c3}
+.btn.dim{opacity:.4}
+.crumbs{display:flex;align-items:center;gap:2px;flex:1;min-width:0;font:600 14px Barlow,sans-serif}
+.crumbs span{padding:6px 8px;color:#aab2c3;display:inline-flex;align-items:center;gap:6px}.crumbs span.on{color:#fff}
+.crumbs em{color:#555f75;font-style:normal}
+.crumbs .dd{border:1px solid #2c3652;background:#141b2c}
+.srch{height:32px;width:250px;border:1px solid #2c3652;background:#070b15;display:flex;align-items:center;gap:8px;padding:0 10px;color:#8b95a8;font-size:14px}
+.body{display:flex;min-height:0}
+.tree{width:200px;flex:none;border-right:1px solid #1c2438;padding:10px 0;display:flex;flex-direction:column;font:500 14px Barlow,sans-serif;background:#0a0e19}
+.tree .cap{padding:8px 14px 4px;font:600 11px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8}
+.tree .n{display:flex;align-items:center;gap:6px;padding:6px 14px;color:#c9d1e0}
+.tree .n i{width:12px;color:#8b95a8;font-size:11px}
+.tree .n.on{background:#1a2133;color:#fff;box-shadow:inset 3px 0 #d9b25a}
+.tree .n .fi{color:#d9b25a}
+.tree .n.alb .fi{color:var(--c)}
+.main{flex:1;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.sub{display:flex;align-items:center;justify-content:space-between;font:600 12px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8}
+.sub .tg{display:inline-flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;color:#c9d1e0}
+.sw{width:30px;height:16px;border:1px solid #46526f;background:#141b2c;position:relative}.sw::after{content:"";position:absolute;left:2px;top:2px;width:10px;height:10px;background:#8b95a8}
+.sw.on{background:#d9b25a;border-color:#d9b25a}.sw.on::after{left:16px;background:#1a1406}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}#album{grid-template-columns:repeat(4,1fr)}#album .p img{aspect-ratio:1.3}
+.f{border:1px solid #2c3652;background:#141b2c;padding:8px;display:flex;flex-direction:column;gap:6px;font:600 13px Barlow,sans-serif;position:relative}
+.f .pv{display:grid;grid-template-columns:1fr 1fr;gap:2px;aspect-ratio:1;background:#0a0e19;position:relative}
+.f .pv img{width:100%;height:100%;object-fit:cover;opacity:.9}
+.f .pv .fo{position:absolute;left:6px;top:4px;color:#d9b25a;font-size:16px;text-shadow:0 1px 3px #000}
+.f small{color:#8b95a8;font-weight:500;font-size:11.5px}
+.f.over{border-color:#d9b25a;box-shadow:0 0 0 2px #d9b25a55}
+.f.new{border-style:dashed;align-items:center;justify-content:center;color:#aab2c3;min-height:140px}
+.f.new i{font-size:20px;color:#d9b25a}
+.p{border:1px solid #1f2840;background:#10172a;padding:5px;display:flex;flex-direction:column;gap:4px;font:500 11.5px Barlow,sans-serif;color:#aab2c3;overflow:hidden}
+.p img{width:100%;aspect-ratio:1;object-fit:cover;background:#0a0e19}
+.p span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p.sel{border-color:#d9b25a}
+.p.drag{opacity:.45}
+.ghost{position:absolute;width:70px;border:1px solid #d9b25a;background:#10172a;padding:4px;box-shadow:0 10px 24px #000a;transform:rotate(-4deg)}
+.ghost img{width:100%;display:block}
+.ghost b{position:absolute;right:-8px;top:-8px;background:#d9b25a;color:#1a1406;font:700 12px Barlow;padding:1px 6px}
+.menu{position:absolute;width:250px;background:#0b1020;border:1px solid #46526f;box-shadow:0 18px 40px rgba(0,0,0,.6);display:flex;flex-direction:column}
+.menu span{padding:8px 12px;font:600 14px Barlow,sans-serif;border-top:1px solid #1a2235;display:flex;align-items:center;gap:10px}
+.menu span:first-child{border-top:0}
+.menu span i{width:16px;color:#8b95a8}
+.menu span small{display:block;font:500 12px Barlow;color:#8b95a8}
+.menu span.off{color:#6b7488}
+.menu span.danger{color:#e07a7a}
+.list{display:flex;flex-direction:column}
+.lr{display:flex;align-items:center;gap:10px;padding:7px 10px;border-bottom:1px solid #1a2235;font:600 14px Barlow,sans-serif}
+.lr i{color:#d9b25a}.lr small{margin-left:auto;color:#8b95a8;font-weight:500}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid #2c3652;background:#141b2c;font:600 13px Barlow,sans-serif}
+.chip i{color:#d9b25a}
+</style></head><body><div class="wrap">
+<div class="tag"><b>66</b>Image library: folders</div>
+<div class="lead">Your three pains: <b>you can't manage folders</b>, <b>navigating is hard</b>, and <b>folders aren't in the grid</b>. Part 1 is navigation (folders become tiles, back/forward, a clearer path). Part 2 is managing them.</div>
+<div class="warn"><b>A Foundry limit, honestly:</b> Foundry's file server only lets modules <b>list</b> folders, <b>upload</b> pictures and <b>make new folders</b>. It cannot rename, move or delete files or folders (Foundry's own file picker can't either). So from inside Foundry, a real folder can be made but never renamed or removed. What I can do: real <b>new folders</b>, <b>upload into</b> any folder, <b>copy</b> pictures into another folder (a copy, the original stays), and, if you want, <b>albums</b>: Buxa folders that only exist in Buxa, so you can rename, colour, nest, move and delete them freely (Part 2, option C).</div>
+
+<div class="h2"><i>1</i>Navigating: folders as tiles in the grid</div>
+<div class="row">
+  <div class="opt rec" style="width:1060px">
+    <h4><b>A</b>Folders first as tiles with a peek of 4 pictures, then the pictures <small>RECOMMENDED</small></h4>
+    <div class="win" style="height:560px">
+      <div class="bar">Image library <i class="fa-solid fa-xmark"></i></div>
+      <div class="head">
+        <span class="btn ic"><i class="fa-solid fa-arrow-left"></i></span><span class="btn ic dim"><i class="fa-solid fa-arrow-right"></i></span><span class="btn ic"><i class="fa-solid fa-arrow-up"></i></span>
+        <div class="crumbs"><span><i class="fa-solid fa-house"></i>Core data</span><em>/</em><span>icons</span><em>/</em><span class="on dd">weapons <i class="fa-solid fa-caret-down" style="font-size:11px;color:#8b95a8"></i></span></div>
+        <div class="srch"><i class="fa-solid fa-magnifying-glass"></i>Search weapons and inside</div>
+        <span class="btn"><i class="fa-solid fa-folder-plus"></i>New folder</span><span class="btn"><i class="fa-solid fa-upload"></i>Upload</span>
+      </div>
+      <div class="body" style="flex:1">
+        <div class="tree">
+          <span class="cap">Favorites</span>
+          <span class="n"><i></i><i class="fa-solid fa-star fi"></i>swords</span>
+          <span class="cap">Folders</span>
+          <span class="n"><i class="fa-solid fa-caret-down"></i><i class="fa-solid fa-folder-open fi"></i>icons</span>
+          <span class="n" style="padding-left:28px"><i class="fa-solid fa-caret-right"></i><i class="fa-solid fa-folder fi"></i>commodities</span>
+          <span class="n" style="padding-left:28px"><i class="fa-solid fa-caret-right"></i><i class="fa-solid fa-folder fi"></i>magic</span>
+          <span class="n on" style="padding-left:28px"><i class="fa-solid fa-caret-down"></i><i class="fa-solid fa-folder-open fi"></i>weapons</span>
+          <span class="n" style="padding-left:42px"><i></i><i class="fa-solid fa-folder fi"></i>axes</span>
+          <span class="n" style="padding-left:42px"><i></i><i class="fa-solid fa-folder fi"></i>swords</span>
+          <span class="n" style="padding-left:42px"><i></i><i class="fa-solid fa-folder fi"></i>polearms</span>
+        </div>
+        <div class="main">
+          <div class="sub">Folders · 5</div>
+          <div class="grid" id="folders"></div>
+          <div class="sub">Pictures in weapons · 4 <span class="tg"><span class="sw"></span>Also from subfolders</span></div>
+          <div class="grid" id="pics"></div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><b>Double-click</b> a folder tile to open it, <b>Backspace</b> or ← to go back. The path at the top: click a part to jump; the ▾ lists that folder's subfolders. The tree follows where you are and scrolls to it. Pictures show <b>this folder only</b> (the switch brings back pictures from subfolders, as now); search still looks inside every subfolder.</div>
+  </div>
+  <div class="opt" style="width:470px">
+    <h4><b>B</b>Folders as a compact list above the pictures</h4>
+    <div class="win"><div class="list" style="padding:8px">
+      <div class="lr"><i class="fa-solid fa-folder"></i>axes<small>48 pictures</small></div>
+      <div class="lr"><i class="fa-solid fa-folder"></i>bows<small>31</small></div>
+      <div class="lr"><i class="fa-solid fa-folder"></i>swords<small>91</small></div>
+      <div class="lr"><i class="fa-solid fa-folder"></i>polearms<small>27</small></div>
+    </div></div>
+    <div class="note">Takes less room, but you can't see what's inside a folder before opening it, and long folders push the pictures down.</div>
+  </div>
+</div>
+
+<div class="h2"><i>2</i>Managing folders and pictures</div>
+<div class="row">
+  <div class="opt rec" style="width:800px">
+    <h4><b>C</b>Real folders where Foundry allows it, plus Buxa albums <small>RECOMMENDED</small></h4>
+    <div class="win" style="height:470px">
+      <div class="bar">Image library <i class="fa-solid fa-xmark"></i></div>
+      <div class="body" style="flex:1">
+        <div class="tree" style="width:210px">
+          <span class="cap">Albums</span>
+          <span class="n alb" style="--c:#f2ca43"><i></i><i class="fa-solid fa-book-bookmark fi"></i>Legendary loot</span>
+          <span class="n alb on" style="--c:#e07a7a"><i class="fa-solid fa-caret-down"></i><i class="fa-solid fa-book-bookmark fi"></i>Campaign 2</span>
+          <span class="n alb" style="--c:#7cc8ff;padding-left:28px"><i></i><i class="fa-solid fa-book-bookmark fi"></i>Act I bosses</span>
+          <span class="n alb" style="--c:#5fd08a;padding-left:28px"><i></i><i class="fa-solid fa-book-bookmark fi"></i>Shops</span>
+          <span class="n" style="color:#aab2c3"><i></i><i class="fa-solid fa-plus fi"></i>New album</span>
+          <span class="cap">Folders</span>
+          <span class="n"><i class="fa-solid fa-caret-right"></i><i class="fa-solid fa-folder fi"></i>icons</span>
+          <span class="n"><i class="fa-solid fa-caret-right"></i><i class="fa-solid fa-folder fi"></i>worlds</span>
+        </div>
+        <div class="main">
+          <div class="sub">Album · Campaign 2 · 8 pictures</div>
+          <div class="grid" id="album"></div>
+        </div>
+      </div>
+      <div class="ghost" style="left:132px;top:150px"><img id="gimg" alt=""><b>3</b></div>
+      <div class="menu" style="left:520px;top:120px">
+        <span><i class="fa-solid fa-pen"></i>Rename album</span>
+        <span><i class="fa-solid fa-palette"></i>Colour</span>
+        <span><i class="fa-solid fa-folder-tree"></i>Move into…</span>
+        <span><i class="fa-solid fa-plus"></i>New album inside</span>
+        <span class="danger"><i class="fa-solid fa-trash"></i><span style="padding:0;border:0;display:block">Delete album<small>The pictures stay on disk</small></span></span>
+      </div>
+    </div>
+    <div class="note"><b>Albums</b> are Buxa folders: drag pictures (Ctrl+click several) onto an album to add them; a picture can be in many albums; rename, colour, nest, move, delete all work, because nothing on disk changes. Shared with the whole world (the GM's albums) or just yours: your pick, see below.</div>
+  </div>
+  <div class="col" style="display:flex;flex-direction:column;gap:12px;width:500px">
+    <div class="opt">
+      <h4><b>D</b>Real folders only (no albums)</h4>
+      <div style="position:relative;height:250px">
+        <div class="menu" style="left:0;top:0;width:290px">
+          <span><i class="fa-solid fa-folder-plus"></i>New folder inside</span>
+          <span><i class="fa-solid fa-upload"></i>Upload pictures here</span>
+          <span><i class="fa-solid fa-copy"></i>Copy selected pictures here</span>
+          <span><i class="fa-solid fa-star"></i>Add to favorite folders</span>
+          <span class="off"><i class="fa-solid fa-pen"></i>Rename <small>Foundry does not allow it</small></span>
+          <span class="off"><i class="fa-solid fa-trash"></i>Delete <small>Foundry does not allow it</small></span>
+        </div>
+      </div>
+      <div class="note">Honest but limited: renaming, moving and deleting still need your file manager outside Foundry.</div>
+    </div>
+    <div class="note"><b>In both C and D:</b> right-click a folder (tree or tile) for New folder, Upload here, Add rarity folders, favorites. Drag pictures from your computer onto a folder tile to upload straight into it. Drag pictures in the grid onto a folder tile to <b>copy</b> them there.</div>
+    <div class="note"><b>Albums for whom?</b> If C: <b>E</b> one set of albums for the world, made by the GM, players see them · <b>F</b> each person has their own.</div>
+  </div>
+</div>
+<div class="note" style="margin-top:6px"><b>Pick:</b> A or B (navigation), C or D (managing), and if C, E or F. My recommendation: <b>A + C + E</b>.</div>
+</div>
+<script>
+const I = (p) => `file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/${p}`;
+const sw = ["greatsword-blue","greatsword-crossguard-barbed","greatsword-crossguard-blue","greatsword-crossguard-curved","greatsword-crossguard-embossed-gold","greatsword-crossguard-engraved-green","greatsword-crossguard-flanged-purple","greatsword-crossguard-flanged-red","greatsword-crossguard-silver","greatsword-crossguard-steel","greatsword-evil-green","greatsword-crossguard-flanged"].map((n) => I(`weapons/swords/${n}.webp`));
+const folders = [["axes", 48], ["bows", 31], ["swords", 91], ["polearms", 27], ["shields", 40]];
+document.getElementById("folders").innerHTML = folders.map(([n, c], i) => `<div class="f${i === 2 ? " over" : ""}"><div class="pv">${[0,1,2,3].map((k) => `<img src="${sw[(i * 3 + k) % sw.length]}">`).join("")}<i class="fa-solid fa-folder fo"></i></div>${n}<small>${c} pictures</small></div>`).join("") + `<div class="f new"><i class="fa-solid fa-folder-plus"></i>New folder</div>`;
+document.getElementById("pics").innerHTML = sw.slice(0, 4).map((s, i) => `<div class="p${i === 1 ? " sel" : ""}"><img src="${s}"><span>${s.split("/").pop()}</span></div>`).join("");
+document.getElementById("album").innerHTML = sw.slice(2, 10).map((s, i) => `<div class="p${i < 3 ? " drag" : ""}"><img src="${s}"><span>${s.split("/").pop()}</span></div>`).join("");
+document.getElementById("gimg").src = sw[2];
+</script>
+</body></html>
