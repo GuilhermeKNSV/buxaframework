@@ -345,3 +345,47 @@ describe("applied effects: turn ticks (M10-1)", () => {
     expect(hero.effects).toHaveLength(0);
   });
 });
+
+describe("stacks: service (board 68)", () => {
+  const counter = (c) => ({ kind: "stack", mode: "timed", turns: 2, countAt: "end", turnRule: "own", counter: { max: 3, timers: "each", again: "keep", atMax: "ignore", into: null, consume: true, does: false, ...c } });
+
+  it("gives several at once, and one more at the max turns it into another (consumed)", async () => {
+    const w = world();
+    const boss = w.mkActor("boss");
+    const severe = w.mkEffectItem("Severe", { kind: "stack", mode: "permanent", counter: { max: 0, timers: "none", again: "keep", atMax: "ignore", into: null, consume: true, does: false } });
+    const bleed = w.mkEffectItem("Bleed", counter({ atMax: "turn", into: { uuid: severe.uuid, count: 1 } }));
+    w.user = { id: "gm", isGM: true };
+    expect(await w.runtime.apply(boss, bleed.uuid, { count: 2 })).toMatchObject({ ok: true, action: "create", stacks: 2, added: 2 });
+    expect(await w.runtime.apply(boss, bleed.uuid)).toMatchObject({ stacks: 3, added: 1 });
+    const r = await w.runtime.apply(boss, bleed.uuid);
+    expect(r.turned).toMatchObject({ name: "Severe", stacks: 1 });
+    expect(w.runtime.list(boss).map((x) => [x.instance.name, x.instance.stacks])).toEqual([["Severe", 1]]);
+    expect(w.announced.some(([n]) => n === "effectTransformed")).toBe(true);
+  });
+
+  it("ignores more at the max without writing; stacks are taken off, the effect ends at zero", async () => {
+    const w = world();
+    const hero = w.mkActor("hero");
+    const combo = w.mkEffectItem("Combo", counter({ max: 5, timers: "none" }));
+    await w.runtime.apply(hero, combo.uuid, { count: 5 });
+    expect(await w.runtime.apply(hero, combo.uuid)).toMatchObject({ ok: true, action: "same", capped: true, added: 0 });
+    const [{ id }] = w.runtime.list(hero);
+    expect(await w.runtime.takeStacks(hero, id, 2)).toEqual({ ok: true, stacks: 3 });
+    expect(await w.runtime.takeStacks(hero, id, 9, { force: true })).toEqual({ ok: true, stacks: 0 });
+    expect(w.runtime.list(hero)).toEqual([]);
+  });
+
+  it("each stack's own timer: one falls off at its turn end, the rest stay", async () => {
+    const w = world();
+    const hero = w.mkActor("hero");
+    const poison = w.mkEffectItem("Poison", counter({ max: 5, timers: "each" }));
+    await w.runtime.apply(hero, poison.uuid);
+    const [{ id }] = w.runtime.list(hero);
+    hero.effects[0]._source.flags[MOD].effect.timers = [1, 2];
+    hero.effects[0]._source.flags[MOD].effect.stacks = 2;
+    await w.runtime.tick(hero, "end", true);
+    expect(w.runtime.list(hero)[0].instance).toMatchObject({ stacks: 1, timers: [1] });
+    await w.runtime.tick(hero, "end", true);
+    expect(w.runtime.list(hero).find((x) => x.id === id)).toBeUndefined();
+  });
+});

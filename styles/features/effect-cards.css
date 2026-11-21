@@ -66,6 +66,17 @@
   .bxf.bxf-fxcards[data-compact="true"] button.bxf-fxcard__x { display: none; }
   .bxf.bxf-fxcards[data-compact="true"] .bxf-fxcard__st { left: auto; right: 0; top: 0; }
 
+  /* Stacks (board 68 E): the count is the point, big on the picture's corner, in the stack's colour; at its max the
+     card gets a MAX mark and a firmer frame. */
+  .bxf .bxf-fxcard__count { position: absolute; left: 31px; top: 33px; z-index: 1; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+    background: var(--c); color: var(--bxf-surface-0); font: 700 13px/1 var(--bxf-font-display); pointer-events: none; }
+  .bxf .bxf-fxcard.is-max { border-color: var(--c); }
+  .bxf .bxf-fxcard.is-max .bxf-fxcard__text b { padding-right: 34px; }
+  .bxf .bxf-fxcard__max { text-transform: uppercase; position: absolute; right: 6px; top: 8px; padding: 0 4px; background: var(--c); color: var(--bxf-surface-0); font: 700 9px/13px var(--bxf-font-sans); letter-spacing: 0.08em; pointer-events: none; }
+  .bxf .bxf-fxcard.is-max:has(.bxf-fxcard__x):is(:hover, :focus-within) .bxf-fxcard__max { display: none; }
+  .bxf.bxf-fxcards[data-compact="true"] .bxf-fxcard__count { left: auto; right: 0; top: auto; bottom: 3px; }
+  .bxf.bxf-fxcards[data-compact="true"] .bxf-fxcard__max { display: none; }
+
   /* Arriving and leaving (R41). */
   @keyframes bxf-fxcard-in { from { opacity: 0; transform: translateX(var(--dx)); } }
   @keyframes bxf-fxcard-out { to { opacity: 0; transform: translateX(var(--dx)); } }

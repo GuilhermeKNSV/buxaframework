@@ -111,6 +111,8 @@ export const SETTING_DEFINITIONS = {
   },
   // Sequencer effects on ground items (scene-items R30, R48). Off by default; the files default to the free JB2A pack.
   // Owner 2026-11-14: each part of an item on the map can be switched off for the whole world.
+  // Board 68 E: stack counts as small badges under tokens.
+  stackBadges: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.StackBadges.Name", hint: "BUXA.Settings.StackBadges.Hint" },
   lootBeams: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.LootBeams.Name", hint: "BUXA.Settings.LootBeams.Hint" },
   lootNameTags: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.LootNameTags.Name", hint: "BUXA.Settings.LootNameTags.Hint" },
   lootShadows: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.LootShadows.Name", hint: "BUXA.Settings.LootShadows.Hint" },

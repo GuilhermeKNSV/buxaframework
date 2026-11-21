@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
 <link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
 <link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b}</style></head><body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-fx-editor themed theme-dark" style="position:relative;width:640px;height:860px;display:flex;flex-direction:column">
 <header class="window-header"><h1 class="window-title">Effect · Searing Mark</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
@@ -11,6 +12,8 @@
 
   <h3 class="bxf-fx__sect">Behaviour</h3>
   <div class="bxf-fx__grid">
+    <span class="bxf-fx__cap">Type</span>
+    <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="effect.kind" data-seg-value="effect">Effect</button><button type="button" class="bxf-seg__opt" data-seg-path="effect.kind" data-seg-value="stack">Stack</button></div>
     <span class="bxf-fx__cap">Kind</span>
     <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="effect.mode" data-seg-value="timed">Timed</button><button type="button" class="bxf-seg__opt" data-seg-path="effect.mode" data-seg-value="passive">Passive</button><button type="button" class="bxf-seg__opt" data-seg-path="effect.mode" data-seg-value="permanent">Permanent</button></div>
     <span class="bxf-fx__cap">Lasts</span>
@@ -48,6 +51,7 @@
       <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="effect.triggers.apply.payloads.0.amount.mode" data-seg-value="flat">Flat</button><button type="button" class="bxf-seg__opt" data-seg-path="effect.triggers.apply.payloads.0.amount.mode" data-seg-value="percent">%</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="effect.triggers.apply.payloads.0.amount.mode" data-seg-value="dice">Dice</button></div>
       <input type="text" data-path="effect.triggers.apply.payloads.0.amount.value" data-type="text" value="2d6" class="bxf-fx__dice" aria-label="Amount">
       <input type="text" data-path="effect.triggers.apply.payloads.0.label" value="fire" maxlength="40" placeholder="label (optional)" aria-label="Label">
+      
       <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet" data-fx="removePayload" data-trigger="apply" data-index="0" aria-label="Remove"><i class="fa-solid fa-xmark" inert></i></button>
       
     </div>
@@ -73,6 +77,7 @@
       <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="effect.triggers.end.payloads.0.amount.mode" data-seg-value="flat">Flat</button><button type="button" class="bxf-seg__opt" data-seg-path="effect.triggers.end.payloads.0.amount.mode" data-seg-value="percent">%</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="effect.triggers.end.payloads.0.amount.mode" data-seg-value="dice">Dice</button></div>
       <input type="text" data-path="effect.triggers.end.payloads.0.amount.value" data-type="text" value="1d4" class="bxf-fx__dice is-invalid" aria-label="Amount">
       <input type="text" data-path="effect.triggers.end.payloads.0.label" value="fire" maxlength="40" placeholder="label (optional)" aria-label="Label">
+      
       <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet" data-fx="removePayload" data-trigger="end" data-index="0" aria-label="Remove"><i class="fa-solid fa-xmark" inert></i></button>
       <span class="bxf-field-error bxf-fx__plerr">dice like 1d4</span>
     </div>
@@ -80,6 +85,7 @@
       <span class="bxf-fx__tag">Roll</span>
       <input type="text" data-path="effect.triggers.end.payloads.1.formula" value="1d20" maxlength="40" class="bxf-fx__dice" aria-label="Dice formula">
       <input type="text" data-path="effect.triggers.end.payloads.1.label" value="Burn check" maxlength="40" placeholder="label (optional)" aria-label="Label">
+      
       <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet" data-fx="removePayload" data-trigger="end" data-index="1" aria-label="Remove"><i class="fa-solid fa-xmark" inert></i></button>
       
     </div>
@@ -100,6 +106,7 @@
     <select data-mod-target="0" aria-label="What it changes"><option value="str:value" >Strength score</option><option value="str:mod" >Strength modifier</option><option value="dex:value" >Dexterity score</option><option value="dex:mod" selected>Dexterity modifier</option></select>
     <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="effect.modifiers.0.mode" data-seg-value="flat">Flat</button><button type="button" class="bxf-seg__opt" data-seg-path="effect.modifiers.0.mode" data-seg-value="percent">%</button></div>
     <input type="text" class="bxf-num" data-path="effect.modifiers.0.value" data-type="number" value="-1" aria-label="Amount">
+    
     <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet" data-fx="removeModifier" data-index="0" aria-label="Remove"><i class="fa-solid fa-xmark" inert></i></button>
     
   </div>

@@ -7,6 +7,8 @@ import { getPath, setPath, coerce, errorsByPath } from "../../core/forms.mjs";
 import { newPayload } from "../../core/effects/template.mjs";
 import { descriptionOf } from "../../core/items/writing.mjs";
 import { buildEffectListView, buildEffectEditorView } from "./effects-context.mjs";
+import { defaultCounter } from "../../core/effects/stacks.mjs";
+import { openPopover } from "../base/popover.mjs";
 
 /**
  * The Effects windows (M5-5; owner pick board 10 B, design m5/EffectWindow board 11): a list of every effect and a
@@ -18,7 +20,8 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const attributes = () => Object.entries(env.CONFIG.DND5E?.abilities ?? {}).map(([key, a]) => ({ key, label: L(a.label ?? key) }));
-  const opts = () => ({ L, F, resources: resourceChoices(), attributes: attributes() });
+  const info = (uuid) => { const r = effects.list().find((x) => x.uuid === uuid); return r ? { name: r.name, img: r.img } : null; };
+  const opts = () => ({ L, F, resources: resourceChoices(), attributes: attributes(), effectInfo: info, effectName: (uuid) => info(uuid)?.name });
   const watchItems = (app, fn) => {
     for (const hook of ["createItem", "updateItem", "deleteItem"]) {
       const id = env.Hooks.on(hook, (item) => { if (!item.parent) fn(item, hook); });
@@ -120,6 +123,10 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
           return this.#change("effect.modifiers", [...e2.modifiers, { target: { kind: "attribute", key: a.key, field: "mod" }, mode: "flat", value: 1 }]);
         }
         case "removeModifier": return this.#change("effect.modifiers", e2.modifiers.filter((_, i) => i !== Number(index)));
+        // Board 68: a stack's max (or none), and what it turns into at the max.
+        case "maxOn": return this.#change("effect.counter.max", e2.counter?.max > 0 ? e2.counter.max : 3);
+        case "maxOff": return this.#change("effect.counter.max", 0);
+        case "pickInto": return this.#pickInto(act);
         case "save": return this.#save();
         case "discard": this.#reset(); return this.render();
         case "delete": return this.#delete();
@@ -129,12 +136,51 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
 
     /** Segmented choices; changing how an amount is given resets its value to something valid for it. */
     #seg(path, value) {
+      // Board 68: a stack is an effect with a counter; its timers decide whether it is timed.
+      if (path === "effect.kind") {
+        const e = this.d.effect;
+        if ((e.kind ?? "effect") === value) return undefined;
+        if (value === "stack") {
+          const counter = e.counter ?? { ...defaultCounter(), max: e.stack?.rule === "stack" ? e.stack.max : 3 };
+          return this.#change("effect", { ...e, kind: "stack", counter, mode: counter.timers === "none" ? "permanent" : "timed", stack: { ...e.stack, rule: "stack" } });
+        }
+        return this.#change("effect", { ...e, kind: "effect" });
+      }
+      if (path === "effect.counter.timers") {
+        const c = this.d.effect.counter;
+        const counter = { ...c, timers: value, again: value === "each" && c.again === "extend" ? "keep" : c.again, atMax: value === "none" && c.atMax === "refresh" ? "ignore" : c.atMax };
+        return this.#change("effect", { ...this.d.effect, counter, mode: value === "none" ? "permanent" : "timed", turns: this.d.effect.turns || 2 });
+      }
+      if (path === "effect.counter.atMax" && value === "turn" && !this.d.effect.counter?.into?.uuid) {
+        this.#change(path, value);
+        const b = this.element.querySelector('[data-fx="pickInto"]');
+        return b ? this.#pickInto(b) : undefined;
+      }
       if (path.endsWith(".amount.mode")) {
         const start = { dice: "1d4", flat: 1, percent: 10 }[value];
         return this.#change(path.replace(/\.mode$/, ""), { mode: value, value: start });
       }
       if (getPath(this.d, path) === value) return undefined;
       return this.#change(path, value);
+    }
+
+    /** What a stack turns into at its max: a small picker of every other effect, with pictures. */
+    #pickInto(anchor) {
+      const esc = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+      const rows = effects.list().filter((r) => r.id !== this.item.id).sort((a, b) => a.name.localeCompare(b.name));
+      const tiles = rows.map((r) => `<button type="button" class="bxf-give__tile" data-pop="${esc(r.uuid)}" data-words="${esc(r.name.toLowerCase())}"><span class="bxf-giveic"><img src="${esc(r.img)}" alt=""></span><span class="bxf-give__name"><b>${esc(r.name)}</b><small>${esc(r.line ?? "")}</small></span></button>`).join("");
+      const html = `<div class="bxf-give"><label class="bxf-give__search"><i class="fa-solid fa-magnifying-glass" inert></i><input type="search" data-give-search placeholder="${esc(L("BUXA.Fx.PickInto"))}" aria-label="${esc(L("BUXA.Fx.PickInto"))}"></label><div class="bxf-give__list"><div class="bxf-give__tiles">${tiles || `<p class="bxf-fx__note">${esc(L("BUXA.Fx.NoOtherEffects"))}</p>`}</div></div></div>`;
+      openPopover(this.element, anchor, html, {
+        scope: this.bxfScope, className: "bxf-pop--give",
+        onClick: (b, close) => { close(); this.#change("effect.counter.into", { uuid: b.dataset.pop, count: this.d.effect.counter?.into?.count ?? 1 }); }
+      });
+      const pop = this.element.querySelector(".bxf-pop--give");
+      const input = pop?.querySelector("[data-give-search]");
+      input?.addEventListener("input", () => {
+        const q = input.value.toLowerCase().trim();
+        for (const t of pop.querySelectorAll(".bxf-give__tile")) t.hidden = Boolean(q) && !t.dataset.words.includes(q);
+      });
+      input?.focus();
     }
 
     async #save() {

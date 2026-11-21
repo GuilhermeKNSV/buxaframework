@@ -79,11 +79,17 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
   /** Applies a template on an actor this client may write. o: { via, source, attachment, sourceItemId, by } */
   /** One apply at a time per actor: two at once would plan from the same stacks (lost stack or a double effect). */
   function applyLocal(actor, template, o) { return queued(`apply:${actor.uuid}`, () => applyNow(actor, template, o)); }
-  async function applyNow(actor, template, o) {
-    const next = makeInstance(template, { ...o, by: o.by ?? getUser().id, at: now() });
+  async function applyNow(actor, template, o, depth = 0) {
+    const count = Math.max(1, Math.min(9999, Number.isInteger(o.count) ? o.count : 1));
+    const next = makeInstance(template, { ...o, count, by: o.by ?? getUser().id, at: now() });
     const current = list(actor);
-    const plan = planApply(current, next);
+    const plan = planApply(current, next, count);
     if (plan.action === "refuse") return { ok: false, reason: plan.reason };
+    // Board 68: a stack already at its max that ignores more: nothing is written, the caller still hears about it.
+    if (plan.action === "same") {
+      announce("effectApplied", { actor, id: plan.id, instance: plan.instance, action: "same", capped: true, added: 0, lines: [] });
+      return { ok: true, action: "same", id: plan.id, name: plan.instance.name, img: plan.instance.img, rarity: plan.instance.rarity, stacks: plan.instance.stacks, turns: plan.instance.remaining, capped: true, added: 0, lines: [] };
+    }
     const old = plan.id ? current.find((c) => c.id === plan.id) : null;
     const lines = [];
     const steps = [];
@@ -125,11 +131,24 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
       }
     ], { journal, logger });
     if (!tx.ok) return { ok: false, reason: "failed" };
-    const result = { ok: true, action: plan.action, id: tx.ctx.id, name: plan.instance.name, img: plan.instance.img, rarity: plan.instance.rarity, stacks: plan.instance.stacks, turns: plan.instance.remaining, capped: plan.capped === true, lines };
+    const added = plan.action === "create" ? plan.instance.stacks : plan.added ?? (plan.action === "update" ? plan.instance.stacks - (old?.instance.stacks ?? 0) : 1);
+    const result = { ok: true, action: plan.action, id: tx.ctx.id, name: plan.instance.name, img: plan.instance.img, rarity: plan.instance.rarity, stacks: plan.instance.stacks, turns: plan.instance.remaining, capped: plan.capped === true, added, lines };
     if (plan.action === "replace") announce("effectRemoved", { actor, id: old.id, instance: old.instance, reason: "replaced" });
-    announce("effectApplied", { actor, id: result.id, instance: plan.instance, action: plan.action, capped: result.capped, lines });
+    announce("effectApplied", { actor, id: result.id, instance: plan.instance, action: plan.action, capped: result.capped, added, lines });
+    // Board 68: one more at the max turns the stack into another (Bleed → Severe Blood Loss). Never deeper than 3
+    // steps, so two stacks that turn into each other cannot loop.
+    if (plan.turn && depth < 3) result.turned = await turnInto(actor, tx.ctx.id, plan.instance, plan.turn, o, depth);
     changed(actor);
     return result;
+  }
+
+  async function turnInto(actor, id, instance, turn, o, depth) {
+    const template = await loadTemplate(turn.into.uuid);
+    if (!template) { logger.warn(`"${instance.name}" turns into an effect that no longer exists`); return null; }
+    if (turn.consume) await removeNow(actor, id, { reason: "transformed", force: true });
+    const res = await applyNow(actor, template, { via: o.via ?? "api", source: o.source ?? null, count: turn.into.count, by: o.by }, depth + 1);
+    if (res?.ok) announce("effectTransformed", { actor, from: instance, to: res });
+    return res?.ok ? { name: res.name, stacks: res.stacks } : null;
   }
 
   /**
@@ -140,7 +159,7 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     if (actor.isOwner === true) {
       const template = await loadTemplate(templateUuid);
       if (!template) return { ok: false, reason: "missing-effect" };
-      return applyLocal(actor, template, { via: o.via ?? "api", source: o.source ?? null, attachment: o.attachment ?? null, sourceItemId: o.sourceItemId ?? null });
+      return applyLocal(actor, template, { via: o.via ?? "api", source: o.source ?? null, attachment: o.attachment ?? null, sourceItemId: o.sourceItemId ?? null, count: o.count });
     }
     if (!o.item || !o.attachment) return { ok: false, reason: "not-allowed" };
     const res = await authority.request(APPLY_OPERATION, { actor: actor.uuid, item: o.item, attachment: o.attachment });
@@ -347,6 +366,10 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
         if (t.expires) {
           const r = await remove(actor, id, { reason: "expired", force: true });
           if (!r.ok) throw new Error(`could not expire (${r.reason})`);
+        } else if (Array.isArray(t.timers)) {
+          // Board 68: each stack's own timer; the ones that ran out fall off.
+          await docs.update(ae, { [`flags.${moduleId}.effect.remaining`]: t.remaining, [`flags.${moduleId}.effect.timers`]: t.timers, [`flags.${moduleId}.effect.stacks`]: t.stacks }, { buxa: { via: "effects" } });
+          if (t.stacks < instance.stacks) announce("stacksLost", { actor, id, instance, lost: instance.stacks - t.stacks });
         } else if (t.remaining !== instance.remaining) await docs.update(ae, { [`flags.${moduleId}.effect.remaining`]: t.remaining }, { buxa: { via: "effects" } });
         if (ran.lines.length) announce("effectTicked", { actor, id, instance, phase, lines: ran.lines });
         out.push({ name: instance.name, lines: ran.lines, expired: t.expires });
@@ -364,5 +387,24 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     authority.register(APPLY_OPERATION, onApplyRequest);
   }
 
-  return { register, confirm, list: (actor) => list(actor).map(({ id, instance }) => ({ id, instance })), apply, remove, syncEquipped, prepareUse, runUse, dropCondition, onNativeDelete, loadTemplate, tick };
+  /**
+   * Board 68: take stacks off (GM Shortcut, items using them up). At zero the effect ends (its "when it ends" fires).
+   * → { ok, stacks (left) }
+   */
+  async function takeStacks(actor, id, n = 1, o = {}) {
+    return queued(`apply:${actor.uuid}`, async () => {
+      const found = list(actor).find((c) => c.id === id);
+      if (!found) return { ok: false, reason: "missing" };
+      const left = Math.max(0, found.instance.stacks - Math.max(1, n));
+      if (left === 0) { const r = await removeNow(actor, id, { reason: o.reason ?? "used", force: o.force === true }); return r.ok ? { ok: true, stacks: 0 } : r; }
+      const timers = Array.isArray(found.instance.timers) ? [...found.instance.timers].sort((a, b) => b - a).slice(0, left) : null;
+      const res = await gateway.updateFlag(found.ae, "effect", (cur) => ({ ...cur, stacks: left, ...(timers ? { timers, remaining: Math.max(...timers) } : {}) }), { context: { action: "effect-stacks-taken" } });
+      if (!res.ok) return { ok: false, reason: "failed" };
+      announce("stacksLost", { actor, id, instance: found.instance, lost: found.instance.stacks - left });
+      changed(actor);
+      return { ok: true, stacks: left };
+    });
+  }
+
+  return { register, confirm, list: (actor) => list(actor).map(({ id, instance }) => ({ id, instance })), apply, remove, takeStacks, syncEquipped, prepareUse, runUse, dropCondition, onNativeDelete, loadTemplate, tick };
 }

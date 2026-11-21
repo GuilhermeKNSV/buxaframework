@@ -16,6 +16,7 @@ export const SETTINGS_GROUPS = Object.freeze([
   { id: "effects", rows: [
     { kind: "invert", key: "skipEffectConfirm", label: "BUXA.Set.EffectsWaitForGm" },
     { kind: "toggle", key: "playersRemoveHarmful" },
+    { kind: "toggle", key: "stackBadges" },
     { kind: "choice", key: "effectsShow" },
     { kind: "editor", editor: "effects" }
   ] },

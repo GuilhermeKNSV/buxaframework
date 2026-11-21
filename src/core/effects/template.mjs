@@ -11,11 +11,14 @@
  *   modifiers: [{ target: { kind: "attribute", key, field: "value" | "mod" }, mode: "flat" | "percent", value }],
  *   discovery: "revealed" | "locked" | "hidden" | "gmOnly",
  *   nature: "helpful" | "harmful"                (who may remove it: owner answer 2026-11-09; absent = helpful)
+ *   kind: "effect" | "stack", counter              (board 68: a Stack is an effect with a counter, core/effects/stacks)
  * }
+ * payloads and modifiers may carry scale ("once" | "times" | "dice" | "die" | "percent") and pct (stacks.mjs).
  * payload = { kind: "resource", op: "fill" | "drain", resource, amount: { mode: "flat" | "percent" | "dice", value }, label }
  *         | { kind: "roll", formula, label }
  */
 import { isPlainObject, deepClone } from "../deep.mjs";
+import { validateCounter, validateScale, isStack } from "./stacks.mjs";
 
 export const EFFECT_MODES = Object.freeze(["timed", "passive", "permanent"]);
 export const TRIGGERS = Object.freeze(["apply", "start", "end", "remove"]);
@@ -57,6 +60,7 @@ export function validateEffect(e, err, f = "effect") {
   if (!isPlainObject(e.stack) || !STACK_RULES.includes(e.stack.rule)) err(`${f}.stack.rule`, "refresh, stack or replace");
   else if (!isInt(e.stack.max, 1, EFFECT_LIMITS.stacks)) err(`${f}.stack.max`, `1 to ${EFFECT_LIMITS.stacks}`);
   if (!isText(e.tickLabel ?? "", EFFECT_LIMITS.label)) err(`${f}.tickLabel`, `up to ${EFFECT_LIMITS.label} characters`);
+  validateCounter(e, err, f);
   if (!DISCOVERY.includes(e.discovery)) err(`${f}.discovery`, "revealed, locked, hidden or GM only");
   if (e.nature !== undefined && !NATURES.includes(e.nature)) err(`${f}.nature`, "helpful or harmful");
   if (!isPlainObject(e.triggers)) err(`${f}.triggers`, "the four moments");
@@ -68,6 +72,7 @@ export function validateEffect(e, err, f = "effect") {
     tr.payloads.forEach((p, i) => {
       const pf = `${tf}.payloads.${i}`;
       if (!isText(p?.label ?? "", 40)) err(`${pf}.label`, "up to 40 characters");
+      validateScale(p, err, pf);
       if (p?.kind === "roll") { if (!DICE.test(p.formula ?? "")) err(`${pf}.formula`, "dice like 1d20 or 2d6+1"); return; }
       if (p?.kind !== "resource") return err(`${pf}.kind`, "resource change or dice roll");
       if (!["fill", "drain"].includes(p.op)) err(`${pf}.op`, "fill or drain");
@@ -85,6 +90,7 @@ export function validateEffect(e, err, f = "effect") {
     if (!isPlainObject(m?.target) || m.target.kind !== "attribute" || typeof m.target.key !== "string" || !m.target.key || !["value", "mod"].includes(m.target.field)) err(`${mf}.target`, "pick what it changes");
     if (!["flat", "percent"].includes(m?.mode)) err(`${mf}.mode`, "flat or percent");
     if (!(typeof m?.value === "number" && Number.isFinite(m.value))) err(`${mf}.value`, "a number");
+    validateScale(m, err, mf);
   });
 }
 
@@ -124,6 +130,7 @@ export function effectDoes(e, o) {
 export function describeEffect(e, o) {
   const { L, F } = o;
   const lines = [];
+  if (isStack(e)) return describeStack(e, o);
   const does = effectDoes(e, o);
   if (e.mode === "timed") {
     lines.push({ parts: [{ text: F(e.turnRule === "own" ? "BUXA.Fx.Say.timedOwn" : "BUXA.Fx.Say.timedEvery", { n: e.turns }), tone: "strong" }] });
@@ -139,4 +146,36 @@ export function describeEffect(e, o) {
   lines.push({ parts: [{ text: `${L("BUXA.Fx.Say.again")}: ` }, { text: F(`BUXA.Fx.Say.stack.${s.rule}`, { max: s.max }), tone: "strong" }] });
   if (lines.length === 2 && !(e.modifiers ?? []).length) lines.splice(1, 0, { parts: [{ text: L("BUXA.Fx.Say.nothing") }] });
   return lines;
+}
+
+/** The summary of a Stack (board 68): the counter first, then what it does (when "Does something" is on). */
+function describeStack(e, o) {
+  const { L, F } = o;
+  const c = e.counter ?? {};
+  const lines = [];
+  lines.push({ parts: [{ text: c.max > 0 ? F("BUXA.Fx.Say.stackUpTo", { max: c.max }) : L("BUXA.Fx.Say.stackNoMax"), tone: "strong" }] });
+  const timed = e.mode === "timed" && c.timers !== "none";
+  lines.push({ parts: [{ text: timed ? F(`BUXA.Fx.Say.timers.${c.timers}`, { n: e.turns }) : L("BUXA.Fx.Say.timers.none") }] });
+  if (timed && c.timers === "shared" && c.again !== "keep") lines.push({ parts: [{ text: L(`BUXA.Fx.Say.againStack.${c.again}`) }] });
+  if (c.atMax === "turn" && c.into?.uuid) lines.push({ parts: [{ text: `${L("BUXA.Fx.Say.atMax")}: ` }, { text: F("BUXA.Fx.Say.becomes", { name: o.nameOf?.(c.into.uuid) ?? "?", n: c.into.count }), tone: "strong" }, ...(c.consume !== false ? [{ text: ` ${L("BUXA.Fx.Say.usesUp")}` }] : [])] });
+  else if (c.atMax === "refresh" && timed) lines.push({ parts: [{ text: `${L("BUXA.Fx.Say.atMax")}: ` }, { text: L("BUXA.Fx.Say.restarts") }] });
+  if (c.does !== true) { lines.push({ parts: [{ text: L("BUXA.Fx.Say.onlyCounts") }] }); return lines; }
+  const does = effectDoes(e, o);
+  for (const { trigger: t, payloads } of does.triggers) {
+    const parts = [{ text: `${L(`BUXA.Fx.Say.when.${t}`)}: ` }];
+    const raw = e.triggers[t].payloads;
+    payloads.forEach((p, i) => { if (i) parts.push({ text: ", " }); parts.push(...p, ...scaleParts(raw[i], t, o)); });
+    lines.push({ parts });
+  }
+  (e.modifiers ?? []).forEach((m, i) => lines.push({ parts: [...does.modifiers[i], ...scaleParts(m, null, o), { text: ` ${L("BUXA.Fx.Say.whileActive")}` }] }));
+  if (!does.triggers.length && !(e.modifiers ?? []).length) lines.push({ parts: [{ text: L("BUXA.Fx.Say.nothing") }] });
+  return lines;
+}
+
+/** " per stack" / " (+1 die each)" after a payload or modifier. */
+function scaleParts(p, trigger, o) {
+  const legacy = p?.scale === undefined && (trigger === "start" || trigger === "end" || trigger === null);
+  const scale = p?.scale ?? (legacy ? "times" : "once");
+  if (scale === "once") return [];
+  return [{ text: ` ${o.F(`BUXA.Fx.Say.scale.${scale}`, { pct: p.pct ?? 0 })}`, tone: "strong" }];
 }

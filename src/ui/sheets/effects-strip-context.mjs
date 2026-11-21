@@ -1,6 +1,7 @@
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { TRIGGERS, describeEffect } from "../../core/effects/template.mjs";
 import { seenAs, timeState } from "../../core/effects/display.mjs";
+import { isStack, maxOf } from "../../core/effects/stacks.mjs";
 
 const TAGS = { locked: "Locked", hidden: "Hidden", gmOnly: "GmOnly" };
 const UNKNOWN_COLOR = "var(--bxf-ink-faint)";
@@ -20,7 +21,10 @@ export function faceOf(instance, { isGM, localize: L }) {
     name: hidden ? L("BUXA.FxChip.Unknown") : instance.name,
     img: hidden ? "" : instance.img,
     color: hidden ? UNKNOWN_COLOR : rarityColorVar(instance.rarity),
-    stacks: !hidden && instance.stacks > 1 ? instance.stacks : 0,
+    // Board 68: a stack always shows its count (even 1); a plain effect only from 2.
+    stacks: !hidden && (isStack(instance.effect) || instance.stacks > 1) ? instance.stacks : 0,
+    stack: isStack(instance.effect),
+    atMax: !hidden && isStack(instance.effect) && instance.effect.counter?.max > 0 && instance.stacks >= maxOf(instance.effect),
     // Helpful or harmful is part of what it does: shown only when the viewer may read the effect.
     harmful: seen === "full" && instance.effect.nature === "harmful",
     // The GM sees everything, tagged with what players do not.
@@ -69,18 +73,32 @@ export function buildCardsView(list, { isGM, localize: L, format: F, allowed = (
     if (!face) continue;
     const t = timeState(instance);
     const card = {
-      // A tagged card (GM) has less room for the time: it is said short.
-      id, ...face, label: titled(face), time: timeLabel(t, { localize: L, format: F }, face.tag ? "short" : "card"),
+      // A tagged card (GM) has less room for the time: it is said short. A stack says its count or its next timer.
+      id, ...face, label: titled(face), time: stackTime(instance, face, { localize: L, format: F }) ?? timeLabel(t, { localize: L, format: F }, face.tag ? "short" : "card"),
       hasBar: typeof t.fraction === "number", bar: Math.round((t.fraction ?? 0) * 100), expiring: t.kind === "last",
       // A worn item's effect ends by taking the item off; what a player cannot read, a player cannot remove.
       canRemove: face.seen === "full" && instance.via !== "equipped" && allowed(instance) === true
     };
     card.removeLabel = F("BUXA.FxCard.Remove", { name: face.name });
+    card.maxTag = L("BUXA.FxCard.Max");
     // Anything that changes what the card shows: an unchanged card is left alone on redraw (R41).
-    card.sig = [card.name, card.img, card.color, card.stacks, card.harmful, card.tag, card.time, card.bar, card.expiring, card.canRemove].join("|");
+    card.sig = [card.name, card.img, card.color, card.stacks, card.harmful, card.tag, card.time, card.bar, card.expiring, card.canRemove, card.atMax].join("|");
     cards.push(card);
   }
   return { cards, count: cards.length };
+}
+
+/** A stack's line on its card (board 68): "4 / 5" for a counter, "Next one ends in 2 turns" with a timer per stack. */
+function stackTime(instance, face, { localize: L, format: F }) {
+  if (!face.stack || face.hidden) return null;
+  const e = instance.effect;
+  const c = e.counter ?? {};
+  if (Array.isArray(instance.timers) && instance.timers.length) {
+    const next = Math.min(...instance.timers);
+    return next <= 1 ? L("BUXA.FxCard.NextLast") : F("BUXA.FxCard.NextEnds", { n: next });
+  }
+  if (e.mode !== "timed" || c.timers === "none") return c.max > 0 ? F("BUXA.FxCard.Count", { n: instance.stacks, max: c.max }) : F("BUXA.FxCard.CountNoMax", { n: instance.stacks });
+  return null;
 }
 
 /**

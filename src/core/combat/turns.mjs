@@ -71,6 +71,11 @@ export function tickOf(instance, phase, own) {
   const run = e.triggers?.[phase]?.on === true;
   const counts = timed && e.countAt === phase;
   if (!run && !counts) return null;
+  // Board 68: a stack whose stacks each have their own timer loses the ones that run out; it ends at zero stacks.
+  if (counts && Array.isArray(instance.timers)) {
+    const timers = instance.timers.map((t) => t - 1).filter((t) => t > 0);
+    return { run, remaining: timers.length ? Math.max(...timers) : 0, timers, stacks: timers.length, expires: !timers.length };
+  }
   const remaining = counts ? Math.max(0, instance.remaining - 1) : instance.remaining ?? null;
   return { run, remaining, expires: counts && remaining <= 0 };
 }
@@ -81,6 +86,10 @@ export function passOf(instance, n, all) {
   if (e.mode !== "timed" || instance.via === "equipped" || !Number.isInteger(instance.remaining)) return null;
   const k = e.turnRule === "every" ? all : n;
   if (k < 1) return null;
+  if (Array.isArray(instance.timers)) {
+    const timers = instance.timers.map((t) => t - k).filter((t) => t > 0);
+    return { remaining: timers.length ? Math.max(...timers) : 0, timers, stacks: timers.length, expires: !timers.length };
+  }
   const remaining = Math.max(0, instance.remaining - k);
   return { remaining, expires: remaining <= 0 };
 }

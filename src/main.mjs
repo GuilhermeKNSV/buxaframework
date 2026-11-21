@@ -55,7 +55,7 @@ import { createYouTube } from "./integrations/youtube.mjs";
 import { installPlaylistTracks, youtubeEnded, youtubeFailed } from "./integrations/playlist-tracks.mjs";
 import { setupSound } from "./ui/sound/sound-setup.mjs";
 import { setupTrees } from "./ui/trees/trees-setup.mjs";
-import { setupParty } from "./ui/party/party-setup.mjs"; import { setupGives } from "./ui/gives-setup.mjs";
+import { setupParty } from "./ui/party/party-setup.mjs"; import { setupGives } from "./ui/gives-setup.mjs"; import { setupHud } from "./ui/hud/hud-setup.mjs";
 import { createNewDocumentClass } from "./ui/apps/new-document.mjs";
 import { createDocEditorClass } from "./ui/apps/doc-editor.mjs";
 import { SETTING_DEFINITIONS } from "./data/settings.mjs";
@@ -377,7 +377,7 @@ Hooks.once("init", () => {
   openEquipmentLayout = () => new EquipmentDesigner().render(true);
   const EquipmentDesigner = createEquipmentDesignerClass(foundry.applications, BuxaAppMixin, { registry: runtime.registry, env: globalThis });
   // M11a (board 21): one Buxa settings window; Foundry's list keeps a single button. The big editors open from it.
-  const gives = setupGives({ env: globalThis, registry: runtime.registry, BuxaAppMixin }); const BuxaSettings = createBuxaSettingsClass(foundry.applications, BuxaAppMixin, {
+  const gives = setupGives({ env: globalThis, registry: runtime.registry, BuxaAppMixin }); setupHud({ env: globalThis, registry: runtime.registry }); const BuxaSettings = createBuxaSettingsClass(foundry.applications, BuxaAppMixin, {
     env: globalThis, definitions: SETTING_DEFINITIONS,
     editors: {
       playerSheet: () => new ProgressionSettings().render(true),

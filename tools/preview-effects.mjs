@@ -30,6 +30,17 @@ const d = { name: "Searing Mark", img: icon("svg/fire.svg"), rarity: "epic", eff
 const ed = buildEffectEditorView(d, {}, o);
 const edErr = buildEffectEditorView({ ...d, effect: { ...searing, turns: 0 } }, { "effect.turns": "1 to 100,000 turns", "effect.triggers.end.payloads.0.amount.value": "dice like 1d4" }, o);
 const editor = (v) => T("editor-page")(v) + T("editor-summary")(v) + T("editor-footer")(v);
+// Board 68: Bleed as a stack: up to 3, each stack its own 2 turns, drains 1d1 per stack at its turn end, turns into
+// Severe Blood Loss at the max. The second view is a plain counter (Combo Points).
+const bleed = { ...searing, kind: "stack", mode: "timed", turns: 2, countAt: "end", turnRule: "own",
+  counter: { max: 3, timers: "each", again: "keep", atMax: "turn", into: { uuid: "Item.sbl", count: 1 }, consume: true, does: true },
+  triggers: { apply: { on: false, payloads: [] }, start: { on: false, payloads: [] }, remove: { on: false, payloads: [] },
+    end: { on: true, payloads: [{ kind: "resource", op: "drain", resource: "hp", amount: { mode: "dice", value: "1d1" }, label: "", scale: "dice" }] } },
+  modifiers: [{ target: { kind: "attribute", key: "dex", field: "mod" }, mode: "flat", value: -1, scale: "once" }] };
+const oStack = { ...o, effectInfo: (u) => (u === "Item.sbl" ? { name: "Severe Blood Loss", img: icon("svg/blood.svg") } : null), effectName: (u) => (u === "Item.sbl" ? "Severe Blood Loss" : null) };
+const edStack = buildEffectEditorView({ ...d, name: "Bleed", img: icon("svg/blood.svg"), rarity: "rare", effect: bleed }, {}, oStack);
+const combo = { ...bleed, mode: "permanent", counter: { max: 5, timers: "none", again: "keep", atMax: "ignore", into: null, consume: true, does: false } };
+const edCounter = buildEffectEditorView({ ...d, name: "Combo Points", img: icon("svg/combat.svg"), rarity: "uncommon", effect: combo }, {}, oStack);
 
 // M5-6 pieces: the "who gets it?" picker, the attach list, chip hover cards, the use card and corner notices.
 const token = icon("svg/mystery-man.svg");
@@ -78,7 +89,10 @@ const cardList = [
   { id: "e2", instance: { ...appliedEffects[1].instance, remaining: 1 } },
   appliedEffects[2], appliedEffects[3],
   { id: "e5", instance: { ...appliedEffects[0].instance, name: "Hex of Ruin", stacks: 1, effect: { ...searing, mode: "permanent", discovery: "gmOnly" } } },
-  { id: "e6", instance: { ...appliedEffects[1].instance, effect: { ...appliedEffects[1].instance.effect, discovery: "hidden" } } }
+  { id: "e6", instance: { ...appliedEffects[1].instance, effect: { ...appliedEffects[1].instance.effect, discovery: "hidden" } } },
+  // Board 68: Bleed at its max (each stack its own timer), Combo Points as a plain counter.
+  { id: "s1", instance: { ...appliedEffects[0].instance, name: "Bleed", img: icon("svg/blood.svg"), rarity: "rare", stacks: 3, remaining: 2, timers: [2, 1, 2], effect: { ...bleed, discovery: "revealed" } } },
+  { id: "s2", instance: { ...appliedEffects[0].instance, name: "Combo Points", img: icon("svg/combat.svg"), rarity: "uncommon", stacks: 4, remaining: null, timers: null, effect: { ...combo, discovery: "revealed" } } }
 ];
 const cardsHtml = (isGM, allowed) => T("cards")(buildCardsView(cardList, { isGM, localize: L, format: F, allowed }));
 const column = (label, attrs, html, width) => `<div style="display:flex;flex-direction:column;gap:8px"><b style="color:#c3cad8;font:600 12px sans-serif">${label}</b><div class="bxf bxf-fxcards" ${attrs} style="position:static;width:${width}px">${html}</div></div>`;
@@ -102,7 +116,10 @@ const shots = [
   ["effects-list-empty", "bxf bxf-fx-list", L("BUXA.Fx.Window"), emptyBody, 420, 400],
   ["effects-editor", "bxf bxf-fx-editor", F("BUXA.Fx.EditorTitle", { name: d.name }), editor(ed), 980, 760],
   ["effects-target-picker", "bxf bxf-dialog bxf-pick", "Flame Brand · Searing Mark", pickBody, 380, 400],
-  ["effects-editor-narrow", "bxf bxf-fx-editor", F("BUXA.Fx.EditorTitle", { name: d.name }), editor(edErr), 640, 860]
+  ["effects-editor-narrow", "bxf bxf-fx-editor", F("BUXA.Fx.EditorTitle", { name: d.name }), editor(edErr), 640, 860],
+  ["effects-editor-stack", "bxf bxf-fx-editor", F("BUXA.Fx.EditorTitle", { name: "Bleed" }), editor(edStack), 980, 900],
+  ["effects-editor-stack-narrow", "bxf bxf-fx-editor", F("BUXA.Fx.EditorTitle", { name: "Bleed" }), editor(edStack), 640, 1000],
+  ["effects-editor-counter", "bxf bxf-fx-editor", F("BUXA.Fx.EditorTitle", { name: "Combo Points" }), editor(edCounter), 980, 620]
 ];
 for (const [name, classes, title, body, width, height] of shots) {
   const file = `${root}design/previews/${name}.html`;

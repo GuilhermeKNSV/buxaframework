@@ -14,6 +14,7 @@
 import { isPlainObject, deepClone } from "../deep.mjs";
 import { EFFECT_LIMITS, TRIGGERS, validateEffect } from "./template.mjs";
 import { RARITIES } from "../rarity.mjs";
+import { isStack, maxOf, doesSomething, timersFor, addStacks, payloadScale, modifierValue } from "./stacks.mjs";
 
 export const INSTANCE_VERSION = 1;
 export const MAX_EFFECTS_PER_ACTOR = 40;
@@ -40,7 +41,9 @@ export function makeInstance(t, o) {
     description: t.description ?? "", effect: deepClone(t.effect),
     source: o.source ?? null, via: o.via, attachment: o.attachment ?? null,
     by: o.by ?? null, at: o.at ?? 0,
-    stacks: 1, remaining: t.effect.mode === "timed" ? t.effect.turns : null
+    // Board 68: a stack can arrive several at once (GM Shortcut, items giving 3); its timers follow its settings.
+    stacks: isStack(t.effect) ? firstCount(t.effect, o.count) : 1,
+    ...(isStack(t.effect) ? timersFor(t.effect, firstCount(t.effect, o.count)) : { remaining: t.effect.mode === "timed" ? t.effect.turns : null })
   };
 }
 
@@ -51,10 +54,21 @@ export function makeInstance(t, o) {
  *   { action: "replace", id, old, instance }        the old one ends (its "when it ends" fires), the new one starts
  *   { action: "refuse", reason: "limit" }
  */
-export function planApply(current, next) {
+export function planApply(current, next, count = 1) {
   const same = current.find((c) => c.instance.key === next.key);
   if (!same) {
-    return current.length >= MAX_EFFECTS_PER_ACTOR ? { action: "refuse", reason: "limit" } : { action: "create", instance: next };
+    if (current.length >= MAX_EFFECTS_PER_ACTOR) return { action: "refuse", reason: "limit" };
+    // A stack given more than its max at once: the extra ones follow its "at the max" rule (turn into…).
+    const c = next.effect.counter;
+    const over = isStack(next.effect) && count > maxOf(next.effect) && c?.atMax === "turn" && c.into?.uuid;
+    return { action: "create", instance: next, ...(over ? { turn: { into: { ...c.into }, consume: c.consume !== false } } : {}) };
+  }
+  // Board 68: stacks add `count` and follow their timer and "at the max" settings.
+  if (isStack(next.effect)) {
+    const r = addStacks(same.instance, next, Math.max(1, count));
+    if (r.action === "same") return { action: "same", id: same.id, instance: same.instance, capped: true };
+    if (r.action === "turn") return { action: "update", id: same.id, instance: r.instance, capped: true, turn: { into: r.into, consume: r.consume } };
+    return { action: "update", id: same.id, instance: r.instance, capped: r.capped, added: r.added };
   }
   const rule = next.effect.stack.rule;
   if (rule === "replace") return { action: "replace", id: same.id, old: same.instance, instance: next };
@@ -70,8 +84,10 @@ export function planApply(current, next) {
 
 /** Modifiers as item-increase entries, scaled by stacks (R9, R10, I6). Applied effects always count. */
 export function instanceIncreases(instance) {
+  // A stack with "Does something" off is only a counter (board 68).
+  if (!doesSomething(instance.effect)) return [];
   return (instance.effect.modifiers ?? []).map((m) => ({
-    target: { ...m.target }, mode: m.mode, value: m.value * instance.stacks, activation: "passive", discovery: "revealed"
+    target: { ...m.target }, mode: m.mode, value: modifierValue(m, instance.stacks), activation: "passive", discovery: "revealed"
   }));
 }
 
@@ -85,17 +101,23 @@ export function triggerSteps(instance, trigger) {
   // triggers would fire on every equip and loadout switch (a free, repeatable heal or hit).
   if (instance.via === "equipped" && (trigger === "apply" || trigger === "remove")) return [];
   const tr = instance.effect.triggers?.[trigger];
-  if (!tr?.on) return [];
-  const times = trigger === "start" || trigger === "end" ? instance.stacks : 1;
-  return tr.payloads.map((p) => (p.kind === "roll"
-    ? { kind: "roll", formula: p.formula, label: p.label ?? "" }
-    : { kind: "resource", resource: p.resource, sign: p.op === "fill" ? 1 : -1, mode: p.amount.mode, value: p.amount.value, times, label: p.label ?? "" }));
+  if (!tr?.on || !doesSomething(instance.effect)) return [];
+  // Turn ticks grow x stacks unless the payload says how it scales (board 68: once, x stacks, +1 die, bigger die, +%).
+  const legacy = trigger === "start" || trigger === "end";
+  return tr.payloads.map((p) => {
+    if (p.kind === "roll") {
+      const f = p.scale === "dice" || p.scale === "die" ? payloadScale({ ...p, amount: { mode: "dice", value: p.formula } }, instance.stacks, false).formula : p.formula;
+      return { kind: "roll", formula: f, label: p.label ?? "" };
+    }
+    const sc = payloadScale(p, instance.stacks, legacy);
+    return { kind: "resource", resource: p.resource, sign: p.op === "fill" ? 1 : -1, mode: p.amount.mode, value: sc.formula ?? p.amount.value, times: sc.factor, label: p.label ?? "" };
+  });
 }
 
 /** The change a resource step really makes: wanted amount, then clamped to 0..max (I8: reported = applied). */
 export function resourceDelta(step, rolled, res) {
   const raw = step.mode === "dice" ? rolled : step.mode === "percent" ? Math.round((res.max * step.value) / 100) : step.value;
-  const wanted = step.sign * Math.max(0, raw) * step.times;
+  const wanted = step.sign * Math.round(Math.max(0, raw) * step.times);
   const next = Math.max(0, Math.min(res.max, res.value + wanted));
   return { wanted, delta: next - res.value };
 }
@@ -121,4 +143,9 @@ export function planEquipped(worn, current) {
     else remove.push(c.id);
   }
   return { add: [...wanted].filter(([key]) => !have.has(key)).map(([, w]) => w), remove };
+}
+
+/** How many stacks a new stack starts with (at least 1, at most its max). */
+function firstCount(e, count) {
+  return Math.max(1, Math.min(maxOf(e), Number.isInteger(count) ? count : 1));
 }

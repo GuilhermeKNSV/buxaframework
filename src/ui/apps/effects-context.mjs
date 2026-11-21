@@ -1,5 +1,6 @@
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
 import { EFFECT_MODES, TRIGGERS, STACK_RULES, NATURES, describeEffect } from "../../core/effects/template.mjs";
+import { isStack, SCALES } from "../../core/effects/stacks.mjs";
 
 /**
  * Effects window views (M5-5; design m5/EffectWindow, board 11). Pure.
@@ -9,11 +10,18 @@ const sayOpts = (o) => ({
   L: o.L, F: o.F,
   resource: (id) => o.resources.find((r) => r.id === id)?.label ?? id,
   attribute: (k) => o.attributes.find((a) => a.key === k)?.label ?? k,
-  field: (f) => o.L(`BUXA.Fx.Field.${f}`)
+  field: (f) => o.L(`BUXA.Fx.Field.${f}`),
+  nameOf: (uuid) => o.effectName?.(uuid) ?? "?"
 });
 
 /** One short line under a name in the list: "Timed · 3 turns · stacks ×3". */
 export function shortLine(e, { L, F }) {
+  // Board 68: a stack reads "Stack · up to 3 · 2 turns each".
+  if (isStack(e)) {
+    const c = e.counter ?? {};
+    const t = e.mode === "timed" && c.timers !== "none" ? F(c.timers === "each" ? "BUXA.Fx.TurnsEach" : "BUXA.Fx.Turns", { n: e.turns }) : "";
+    return [L("BUXA.Fx.Type.stack"), c.max > 0 ? F("BUXA.Fx.UpTo", { n: c.max }) : L("BUXA.Fx.NoMax"), t].filter(Boolean).join(" · ");
+  }
   const bits = [L(`BUXA.Fx.Mode.${e.mode}`)];
   if (e.mode === "timed") bits.push(F("BUXA.Fx.Turns", { n: e.turns }));
   bits.push(e.stack.rule === "stack" ? F("BUXA.Fx.StacksX", { n: e.stack.max }) : L(`BUXA.Fx.Stack.${e.stack.rule}`).toLowerCase());
@@ -23,11 +31,11 @@ export function shortLine(e, { L, F }) {
 export function buildEffectListView(rows, s, o) {
   const q = (s.search ?? "").trim().toLowerCase();
   const shown = rows
-    .filter((r) => (s.filter === "all" || r.effect.mode === s.filter) && (!q || r.name.toLowerCase().includes(q)))
+    .filter((r) => (s.filter === "all" || (s.filter === "stack" ? isStack(r.effect) : !isStack(r.effect) && r.effect.mode === s.filter)) && (!q || r.name.toLowerCase().includes(q)))
     .sort((a, b) => a.name.localeCompare(b.name));
   return {
     search: s.search ?? "",
-    filters: ["all", ...EFFECT_MODES].map((v) => ({ value: v, label: o.L(`BUXA.Fx.Filter.${v}`), on: s.filter === v })),
+    filters: ["all", ...EFFECT_MODES, "stack"].map((v) => ({ value: v, label: o.L(`BUXA.Fx.Filter.${v}`), on: s.filter === v })),
     rows: shown.map((r) => ({ id: r.id, uuid: r.uuid, name: r.name, img: r.img, color: rarityColorVar(r.rarity), line: shortLine(r.effect, o), on: r.id === s.selected })),
     empty: !rows.length, noMatch: rows.length > 0 && !shown.length,
     count: o.F("BUXA.Fx.Count", { n: rows.length })
@@ -42,18 +50,25 @@ export function buildEffectEditorView(d, errors, o) {
   const e = d.effect;
   const err = (p) => errors[p] ?? "";
   const resOpts = (cur) => o.resources.map((r) => ({ value: r.id, label: r.label, selected: r.id === cur }));
+  const stack = isStack(e);
+  // Board 68: on a stack, every amount says how it grows with the count.
+  const scaleOf = (p, t) => {
+    if (!stack) return null;
+    const cur = p.scale ?? (t === "start" || t === "end" || t === null ? "times" : "once");
+    return { opts: SCALES.map((v) => ({ value: v, label: L(`BUXA.Fx.Scale.${v}`), selected: v === cur })), percent: cur === "percent", pct: p.pct ?? 10 };
+  };
   const triggers = TRIGGERS.map((t) => {
     const tr = e.triggers[t];
     return {
       id: t, label: L(`BUXA.Fx.When.${t}`), on: tr.on, open: tr.on,
       payloads: tr.payloads.map((p, i) => {
         const base = `effect.triggers.${t}.payloads.${i}`;
-        if (p.kind === "roll") return { roll: true, i, t, base, formula: p.formula, label: p.label ?? "", err: err(`${base}.formula`) };
+        if (p.kind === "roll") return { roll: true, i, t, base, formula: p.formula, label: p.label ?? "", err: err(`${base}.formula`), scale: scaleOf(p, t) };
         return {
           roll: false, i, t, base, label: p.label ?? "",
           ops: seg(`${base}.op`, ["fill", "drain"], p.op, (v) => L(`BUXA.Fx.Op.${v}`)),
           modes: seg(`${base}.amount.mode`, ["flat", "percent", "dice"], p.amount.mode, (v) => L(`BUXA.Fx.Amt.${v}`)),
-          resources: resOpts(p.resource), value: p.amount.value, dice: p.amount.mode === "dice",
+          resources: resOpts(p.resource), value: p.amount.value, dice: p.amount.mode === "dice", scale: scaleOf(p, t),
           err: err(`${base}.amount.value`) || err(`${base}.resource`)
         };
       })
@@ -73,12 +88,33 @@ export function buildEffectEditorView(d, errors, o) {
     natureHint: L(`BUXA.Fx.NatureHint.${e.nature ?? "helpful"}`),
     tickLabel: e.tickLabel,
     triggers,
-    modifiers: e.modifiers.map((m, i) => ({ i, targets: attrs(`${m.target.key}:${m.target.field}`), modes: seg(`effect.modifiers.${i}.mode`, ["flat", "percent"], m.mode, (v) => L(`BUXA.Fx.Amt.${v}`)), value: m.value, err: err(`effect.modifiers.${i}.value`) || err(`effect.modifiers.${i}.target`) })),
+    modifiers: e.modifiers.map((m, i) => ({ i, scale: scaleOf(m, null), targets: attrs(`${m.target.key}:${m.target.field}`), modes: seg(`effect.modifiers.${i}.mode`, ["flat", "percent"], m.mode, (v) => L(`BUXA.Fx.Amt.${v}`)), value: m.value, err: err(`effect.modifiers.${i}.value`) || err(`effect.modifiers.${i}.target`) })),
     canModify: o.attributes.length > 0,
     description: d.description,
     discovery: seg("effect.discovery", ["revealed", "locked", "hidden", "gmOnly"], e.discovery, (v) => L(`BUXA.Config.Discovery.${v}`)),
-    err: { name: err("name"), turns: err("effect.turns"), max: err("effect.stack.max"), tickLabel: err("effect.tickLabel") },
+    err: { name: err("name"), turns: err("effect.turns"), max: err("effect.stack.max"), tickLabel: err("effect.tickLabel"), cmax: err("effect.counter.max"), into: err("effect.counter.into") },
+    kinds: seg("effect.kind", ["effect", "stack"], stack ? "stack" : "effect", (v) => L(`BUXA.Fx.Type.${v}`)),
+    isStack: stack,
+    counter: stack ? counterView(e, o) : null,
+    showDoes: !stack || e.counter?.does === true,
     problems: Object.keys(errors).length,
-    summary: { name: d.name || L("BUXA.Fx.Unnamed"), sub: `${L(`BUXA.Rarity.${d.rarity}`)} · ${L(`BUXA.Fx.Mode.${e.mode}`)}`, lines: describeEffect(e, sayOpts(o)) }
+    summary: { name: d.name || L("BUXA.Fx.Unnamed"), sub: `${L(`BUXA.Rarity.${d.rarity}`)} · ${stack ? L("BUXA.Fx.Type.stack") : L(`BUXA.Fx.Mode.${e.mode}`)}`, lines: describeEffect(e, sayOpts(o)) }
+  };
+}
+
+/** The Counter section of a stack (board 68 A): max, timers, one more arrives, at the max, does something. */
+function counterView(e, o) {
+  const { L } = o;
+  const c = e.counter;
+  const timed = c.timers !== "none";
+  const into = c.into?.uuid ? o.effectInfo?.(c.into.uuid) : null;
+  return {
+    max: c.max > 0 ? c.max : "", noMax: c.max === 0,
+    timers: seg("effect.counter.timers", ["none", "shared", "each"], c.timers, (v) => L(`BUXA.Fx.Timers.${v}`)),
+    timed, turns: e.turns,
+    again: seg("effect.counter.again", c.timers === "shared" ? ["keep", "refresh", "extend"] : ["keep", "refresh"], c.again, (v) => L(`BUXA.Fx.AgainStack.${v}`)),
+    atMax: seg("effect.counter.atMax", timed ? ["ignore", "refresh", "turn"] : ["ignore", "turn"], c.atMax, (v) => L(`BUXA.Fx.AtMax.${v}`)),
+    turn: c.atMax === "turn", into: into ? { name: into.name, img: into.img } : null, intoCount: c.into?.count ?? 1, consume: c.consume !== false,
+    does: c.does === true
   };
 }

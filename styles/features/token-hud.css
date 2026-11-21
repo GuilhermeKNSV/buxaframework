@@ -1,0 +1,32 @@
+/* Over the scene (boards 67 / 68): a layer aligned with the canvas like Foundry's HUD; sizes are in scene pixels,
+   so badges grow and shrink with the zoom like token names do. Square corners (owner). */
+@layer bxf.features {
+  .bxf.bxf-token-layer { position: absolute; transform-origin: 0 0; pointer-events: none; overflow: visible; }
+  .bxf.bxf-token-layer[hidden] { display: none; }
+
+  /* Stack badges under a token: icon + count, in the stack's colour. */
+  .bxf .bxf-tstacks { position: absolute; display: flex; gap: 3px; transform: translate(-50%, 6px); white-space: nowrap; }
+  .bxf .bxf-tstack { display: inline-flex; align-items: center; gap: 2px; height: 24px; padding: 0 5px 0 2px;
+    border: 1px solid var(--c); background: color-mix(in srgb, var(--bxf-surface-0) 88%, transparent);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.6); }
+  .bxf .bxf-tstack img { width: 18px; height: 18px; object-fit: cover; border: none; }
+  .bxf .bxf-tstack b { min-width: 10px; color: var(--c); font: 700 15px/1 var(--bxf-font-display); text-align: center; }
+  .bxf .bxf-tstack.is-max { background: color-mix(in srgb, var(--c) 30%, var(--bxf-surface-0)); }
+  .bxf .bxf-tstack.is-max b { color: var(--bxf-text-strong); }
+  .bxf .bxf-tstack.is-pulse { animation: bxf-tstack-pulse 0.9s ease-out 1; }
+
+  /* "+1 Bleed" rising from the token. */
+  .bxf .bxf-tfloat { position: absolute; transform: translate(-50%, -100%); padding: 0 4px; color: var(--c); font: 700 22px/1 var(--bxf-font-display); letter-spacing: 0.04em;
+    text-shadow: 0 2px 4px rgb(0 0 0 / 0.9), 0 0 2px rgb(0 0 0 / 0.9); white-space: nowrap; animation: bxf-tfloat-rise 1.6s ease-out forwards; }
+  .bxf .bxf-tfloat.is-down { color: var(--bxf-ink-muted); }
+  .bxf .bxf-tfloat.is-burst { font-size: 28px; animation: bxf-tfloat-burst 1.8s ease-out forwards; }
+
+  @keyframes bxf-tfloat-rise { 0% { opacity: 0; translate: 0 6px; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; translate: 0 -46px; } }
+  @keyframes bxf-tfloat-burst { 0% { opacity: 0; scale: 0.6; } 20% { opacity: 1; scale: 1.15; } 35% { scale: 1; } 80% { opacity: 1; } 100% { opacity: 0; translate: 0 -30px; } }
+  @keyframes bxf-tstack-pulse { 0% { box-shadow: 0 0 0 0 var(--c); } 60% { box-shadow: 0 0 0 6px transparent; } 100% { box-shadow: 0 2px 6px rgb(0 0 0 / 0.6); } }
+  @media (prefers-reduced-motion: reduce) {
+    .bxf .bxf-tfloat, .bxf .bxf-tfloat.is-burst { animation: bxf-tfloat-fade 1.4s linear forwards; }
+    .bxf .bxf-tstack.is-pulse { animation: none; }
+  }
+  @keyframes bxf-tfloat-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+}

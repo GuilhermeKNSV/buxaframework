@@ -51,6 +51,17 @@
   .bxf .bxf-fx__pl input[type="text"] { flex: 1 1 90px; min-width: 0; }
   .bxf .bxf-config .bxf-fx__pl input.bxf-fx__dice { flex: 0 1 80px; font: 600 14px var(--bxf-font-display); }
   .bxf .bxf-fx__tag { flex: none; padding: 0 8px; color: var(--bxf-accent); font: 600 12px var(--bxf-font-sans); }
+  /* Board 68: how an amount grows per stack, on its own line under the amount. */
+  .bxf .bxf-fx__scale { flex-basis: 100%; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .bxf .bxf-fx__pl .bxf-fx__scale select, .bxf .bxf-fx__mod .bxf-fx__scale select { flex: 0 1 180px; }
+  .bxf .bxf-config .bxf-fx__scale input.bxf-num { flex: 0 0 64px; width: 64px; }
+  .bxf .window-content .bxf-fx__into { height: 30px; display: inline-flex; align-items: center; gap: 8px; max-width: 260px; min-width: 0; padding: 0 10px 0 3px;
+    border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-1); color: var(--bxf-ink); font: 600 13px var(--bxf-font-sans); }
+  .bxf .window-content .bxf-fx__into:hover { border-color: var(--bxf-accent); }
+  .bxf .window-content .bxf-fx__into.is-invalid { border-color: var(--bxf-invalid); }
+  .bxf .bxf-fx__into img { width: 24px; height: 24px; object-fit: cover; border: none; }
+  .bxf .bxf-fx__into i { width: 24px; text-align: center; color: var(--bxf-accent); }
+  .bxf .bxf-fx__into span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bxf .bxf-fx__plerr { flex-basis: 100%; }
   .bxf .bxf-fx__add { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
   .bxf .bxf-fx__mod + .bxf-fx__add, .bxf .bxf-fx__sect + .bxf-fx__add { padding: 0; }

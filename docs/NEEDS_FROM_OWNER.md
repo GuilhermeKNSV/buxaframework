@@ -461,3 +461,10 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Albums (GM makes them, everyone sees them): + New album in the tree; drag pictures onto an album, or right-click a picture → Add to album; right-click an album → Rename, Colour, Move into…, New album inside, Delete (albums inside move up; pictures stay on disk). In an album, right-click a picture → Remove from this album.
 - Check in Foundry: a big folder (peeks load as you look), making a folder in your world's folder, copying a picture, an album seen by a player.
 - Not possible from inside Foundry: renaming or deleting real folders and files (Foundry's server has no way to do it).
+
+## Stacks, part 1 of 4 (board 68 A + E, 2026-11-21)
+- Effects window → an effect → Type: **Stack**. Max (or No max), Timers (None / Shared / Each stack its own, with turns), One more arrives (others keep theirs / refresh all / add turns), At the max one more (ignore / refresh / turn into another effect, ×count, uses up the stacks), Does something (off = only a counter). With Does something on, every amount and modifier has "per stack": Once, × stacks, +1 die each (1d1, 2d1, 3d1), Bigger die (1d1, 1d2, 1d3), +% each.
+- Sheets: stack cards show the count big, "4 / 5" for counters, "Next one ends in 2 turns" with timers per stack, a MAX mark at the max.
+- Tokens: a badge per stack under the token (Buxa settings → Effects → Show stacks on tokens), "+1 Bleed" rising when it changes, a pulse at the max, a burst when it turns into another.
+- Check in Foundry: make Bleed (max 3, each stack 2 turns, turn into Severe Blood Loss), drop it on a token 4 times (it should turn); end turns in combat (stacks fall off one by one); Combo Points as a counter (no timers).
+- Next parts: 2 GM Shortcut, 3 rules and thresholds, 4 the Stacks card on items and skills.
