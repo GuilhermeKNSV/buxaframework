@@ -33,6 +33,7 @@ zero-width boxes). This check exists so those never reach the owner again.
 - Item configuration: `node tools/preview-config.mjs` (exit 1 on layout problems)
 - Item sheets (12 tiers): `node tools/preview-items.mjs`
 - Gives picker and Icons page (board 65): `node tools/preview-gives.mjs`
+- GM Shortcut (board 67): `node tools/preview-gm-shortcut.mjs`
 - Stack badges on tokens (board 68): `node tools/preview-token-stacks.mjs` (stack editor and cards: `node tools/preview-effects.mjs`)
 - KILL, corpse window, drop table and rule dialog: `node tools/preview-kill.mjs`
 - Combat pane (sidebar, running and preparing, placing bar): `node tools/preview-combat-pane.mjs`

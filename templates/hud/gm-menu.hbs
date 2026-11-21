@@ -1,0 +1,7 @@
+{{!-- GM Shortcut: right-click a token (board 67, section 2). Context: ui/hud/gm-toolbox. --}}
+<div class="bxf-gmt__menu" role="menu" style="--c: {{color}}">
+  <div class="bxf-gmt__who">{{#if img}}<img src="{{img}}" alt="">{{/if}}<span><b>{{name}}</b>{{#if now}}<small>{{now}}</small>{{/if}}</span></div>
+  <button type="button" class="bxf-gmt__it" role="menuitem" data-gmt="stacks"><i class="fa-solid fa-layer-group" inert></i><span>{{localize "BUXA.GmShortcut.GiveStack"}}</span><kbd>S</kbd></button>
+  <button type="button" class="bxf-gmt__it" role="menuitem" data-gmt="effects"><i class="fa-solid fa-wand-sparkles" inert></i><span>{{localize "BUXA.GmShortcut.GiveEffect"}}</span><kbd>E</kbd></button>
+  <button type="button" class="bxf-gmt__it" role="menuitem" data-gmt="resources"><i class="fa-solid fa-heart-pulse" inert></i><span>{{localize "BUXA.GmShortcut.Resources"}}</span><kbd>R</kbd></button>
+</div>

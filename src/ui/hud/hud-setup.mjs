@@ -1,14 +1,21 @@
 import { MODULE_ID } from "../../data/module.mjs";
 import { createTokenLayer } from "./token-layer.mjs";
 import { setupTokenStacks } from "./token-stacks.mjs";
+import { createGmToolbox } from "./gm-toolbox.mjs";
+import { setupGmShortcut } from "./gm-shortcut.mjs";
+import { giveIcon } from "../base/gives.mjs";
 
 /**
- * Things drawn over the scene (boards 67 / 68): one HTML layer that follows the canvas, stack badges under tokens.
- * Call at init. → { layer, stacks }
+ * Things drawn over the scene (boards 67 / 68): one HTML layer that follows the canvas, stack badges under tokens,
+ * and GM Shortcut (Alt tap, pins under tokens, the right-click toolbox). Call at init, once the services exist.
+ * deps: { env, registry, gateway, effectRuntime, effects, progression, itemUse, explainUse(res), invTab }
  */
-export function setupHud({ env, registry }) {
+export function setupHud({ env, registry, gateway, effectRuntime, effects, progression, itemUse, explainUse, invTab }) {
   const layer = createTokenLayer(env);
   const stacks = setupTokenStacks({ env, moduleId: MODULE_ID, layer, enabled: () => registry.get("stackBadges") !== false });
   env.Hooks.on("updateSetting", (s) => { if (s.key === `${MODULE_ID}.stackBadges`) stacks.drawAll(); });
-  return { layer, stacks };
+  const toolbox = createGmToolbox({ env, moduleId: MODULE_ID, effectRuntime, effects, progression, giveIcon, float: (token, text, color, kind) => stacks.floatAt(token, text, color, kind) });
+  const gms = setupGmShortcut({ env, moduleId: MODULE_ID, layer, toolbox, gateway, itemUse, explainUse, badgesUnder: (id) => stacks.hasBadges(id) });
+  invTab?.setExtraMenu(gms.menu);
+  return { layer, stacks, toolbox, gms };
 }

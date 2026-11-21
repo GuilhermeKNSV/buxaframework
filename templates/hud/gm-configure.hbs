@@ -1,0 +1,15 @@
+{{!-- GM Shortcut: right-click a tile (board 67 C): how many, how long, the timers already running. --}}
+<form class="bxf-gmt__cfg" style="--tc: {{color}}">
+  <div class="bxf-gmt__cfgh"><b>{{name}}</b>{{#if now}}<span>{{now}}</span>{{/if}}</div>
+  {{#if stack}}
+  <div class="bxf-gmt__row"><span>{{localize "BUXA.GmShortcut.HowMany"}}</span><span class="bxf-gmt__step"><button type="button" data-step="-1" aria-label="−">−</button><input type="text" name="count" value="1" inputmode="numeric" aria-label="{{localize "BUXA.GmShortcut.HowMany"}}"><button type="button" data-step="1" aria-label="+">+</button></span></div>
+  {{/if}}
+  {{#if timed}}
+  <div class="bxf-gmt__row"><span>{{localize "BUXA.GmShortcut.Lasts"}}</span><span class="bxf-gmt__step"><input type="text" name="turns" value="{{turns}}" inputmode="numeric" aria-label="{{localize "BUXA.GmShortcut.Lasts"}}"><em>{{localize "BUXA.GmShortcut.Turns"}}</em></span></div>
+  {{/if}}
+  {{#if timers}}
+  <div class="bxf-gmt__row"><span>{{localize "BUXA.GmShortcut.Running"}}</span><span class="bxf-seg bxf-seg--sm">{{#each again}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-again="{{value}}">{{label}}</button>{{/each}}</span></div>
+  {{/if}}
+  {{#if note}}<p class="bxf-gmt__note">{{note}}</p>{{/if}}
+  <button type="submit" class="bxf-btn bxf-btn--primary">{{give}}</button>
+</form>

@@ -157,7 +157,7 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
    */
   async function apply(actor, templateUuid, o = {}) {
     if (actor.isOwner === true) {
-      const template = await loadTemplate(templateUuid);
+      const template = withOverrides(await loadTemplate(templateUuid), o);
       if (!template) return { ok: false, reason: "missing-effect" };
       return applyLocal(actor, template, { via: o.via ?? "api", source: o.source ?? null, attachment: o.attachment ?? null, sourceItemId: o.sourceItemId ?? null, count: o.count });
     }
@@ -167,6 +167,18 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     // The GM's client announced it there; this client only tells its own user.
     announce("effectAppliedElsewhere", { actor, result: res.result });
     return res.result;
+  }
+
+  /**
+   * Board 67: the GM may change one application (GM Shortcut, right-click a tile): how long it lasts and what the
+   * timers already running do. The template itself is not changed. o: { turns?, again? }
+   */
+  function withOverrides(template, o) {
+    if (!template) return null;
+    const e = { ...template.effect };
+    if (Number.isInteger(o.turns) && o.turns >= 1 && e.mode === "timed") e.turns = Math.min(100000, o.turns);
+    if (["keep", "refresh", "extend"].includes(o.again) && e.kind === "stack" && e.counter) e.counter = { ...e.counter, again: o.again === "extend" && e.counter.timers === "each" ? "keep" : o.again };
+    return { ...template, effect: e };
   }
 
   /**

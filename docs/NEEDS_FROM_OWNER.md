@@ -468,3 +468,10 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Tokens: a badge per stack under the token (Buxa settings → Effects → Show stacks on tokens), "+1 Bleed" rising when it changes, a pulse at the max, a burst when it turns into another.
 - Check in Foundry: make Bleed (max 3, each stack 2 turns, turn into Severe Blood Loss), drop it on a token 4 times (it should turn); end turns in combat (stacks fall off one by one); Combo Points as a counter (no timers).
 - Next parts: 2 GM Shortcut, 3 rules and thresholds, 4 the Stacks card on items and skills.
+
+## GM Shortcut, part 2 of 4 (board 67 A + C + E, 2026-11-21)
+- Tap Alt alone: gold frame and "GM Shortcut" chip; tap again to leave. (Configure Controls → Buxa Framework → GM Shortcut to change the key.)
+- Pin: right-click an item on any sheet (GM) → Pin to GM Shortcut. While on, pins sit in a bar under the token (named, coloured); click uses it as from the sheet, right-click unpins.
+- While on, right-click a token: Give stack (S), Give effect (E), Manage resources (R). Give: click +1, Shift+click −1, right-click for how many / how long / running timers. Resources: type an amount, − or + (Enter adds, Shift+Enter takes away); the pencil on hover changes the max.
+- Check in Foundry: Alt+Tab and holding Alt to highlight do not toggle it; players see nothing; pins on two tokens close together do not overlap; using a pinned attack makes the same chat card as the sheet.
+- Pinning skills from the Skills panel is not there yet (it has no right-click menu); skills can be pinned from the inventory menu if they are listed there.

@@ -3944,6 +3944,66 @@
       "AskOwn": "Some characters already learned nodes in this tree on their own. That progress stays saved on them, but the tree will now show the party's shared progress instead.",
       "Assigned": "{tree} is now a party tree.",
       "Unassigned": "{tree} is no longer a party tree. Its progress and what it gave stay."
+    },
+    "GmShortcut": {
+      "Title": "GM Shortcut",
+      "TapToClose": "tap Alt to close",
+      "Key": "GM Shortcut",
+      "KeyHint": "Tap it alone to turn GM Shortcut on or off. Held with another key or a click, it does nothing, so Foundry's highlight and Alt+Tab keep working.",
+      "GiveStack": "Give stack",
+      "GiveEffect": "Give effect",
+      "Resources": "Manage resources",
+      "Tab": {
+        "stacks": "Stacks",
+        "effects": "Effects"
+      },
+      "SearchStacks": "Search every stack…",
+      "SearchEffects": "Search every effect…",
+      "Chip": {
+        "all": "All related",
+        "on": "On it · {n}",
+        "players": "Players · {n}",
+        "self": "Its items · {n}",
+        "scene": "On this scene · {n}"
+      },
+      "AllStacks": "All stacks · {n}",
+      "AllEffects": "All effects · {n}",
+      "Related": "Related",
+      "NoneYet": "No stacks or effects yet. Make them in the Effects window.",
+      "NoMatch": "Nothing matches.",
+      "GiveHint": "Click: give one · Shift+click: take one off · right-click: how many and how long",
+      "FromItem": "{who} · {item}",
+      "Gm": "GM",
+      "AtMax": "{name} is already at its max.",
+      "CannotTake": "That could not be taken off.",
+      "HowMany": "How many",
+      "Lasts": "Lasts",
+      "Turns": "turns",
+      "Running": "Timers running",
+      "Again": {
+        "set": "As set",
+        "refresh": "Refresh",
+        "keep": "Keep"
+      },
+      "NowOf": "now {n} / {max}",
+      "Now": "now {n}",
+      "TurnsInto": "At {max}, the next one turns into {name}.",
+      "Give": "Give",
+      "Apply": "Apply",
+      "EditMax": "Change the max",
+      "Minus": "Take away",
+      "Plus": "Add",
+      "Amount": "Amount",
+      "NoResources": "This actor has no resources.",
+      "ResHint": "Type an amount · Enter adds, Shift+Enter takes away",
+      "ResFailed": "That resource could not be changed.",
+      "Pin": "Pin to GM Shortcut",
+      "Unpin": "Unpin from GM Shortcut",
+      "PinDetail": "Shown under its token while GM Shortcut is on (tap Alt).",
+      "UnpinDetail": "No longer shown under its token.",
+      "Pinned": "{item} pinned for {actor}.",
+      "Unpinned": "{item} unpinned from {actor}.",
+      "PinFailed": "The pin could not be saved."
     }
   }
 }

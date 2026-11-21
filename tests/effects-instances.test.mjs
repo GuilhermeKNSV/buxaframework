@@ -389,3 +389,17 @@ describe("stacks: service (board 68)", () => {
     expect(w.runtime.list(hero).find((x) => x.id === id)).toBeUndefined();
   });
 });
+
+describe("GM Shortcut overrides (board 67)", () => {
+  it("one application may last longer and refresh running timers; the template is unchanged", async () => {
+    const w = world();
+    const boss = w.mkActor("boss");
+    const bleed = w.mkEffectItem("Bleed", { kind: "stack", mode: "timed", turns: 2, countAt: "end", turnRule: "own", counter: { max: 3, timers: "shared", again: "keep", atMax: "ignore", into: null, consume: true, does: false } });
+    const r = await w.runtime.apply(boss, bleed.uuid, { count: 2, turns: 5 });
+    expect(r).toMatchObject({ ok: true, stacks: 2, turns: 5 });
+    boss.effects[0]._source.flags[MOD].effect.remaining = 1;
+    const again = await w.runtime.apply(boss, bleed.uuid, { again: "refresh" });
+    expect(again).toMatchObject({ stacks: 3, turns: 2 });
+    expect(bleed._source.flags[MOD].item.effect.turns).toBe(2);
+  });
+});

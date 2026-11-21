@@ -1,0 +1,21 @@
+{{!-- GM Shortcut: Give stack / Give effect (board 67 C). Context: ui/hud/gm-toolbox-context giveView. --}}
+<div class="bxf-gmt__win bxf-gmt__give" style="--c: {{color}}">
+  <header class="bxf-gmt__bar">{{#if img}}<img src="{{img}}" alt="">{{/if}}<b>{{name}}</b>
+    <span class="bxf-seg bxf-seg--sm">{{#each tabs}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-gmt-tab="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span>
+    <button type="button" class="bxf-gmt__x" data-gmt="close" aria-label="{{localize "BUXA.Common.Close"}}"><i class="fa-solid fa-xmark" inert></i></button>
+  </header>
+  <div class="bxf-gmt__body">
+    <label class="bxf-gmt__search"><i class="fa-solid fa-magnifying-glass" inert></i><input type="search" data-gmt-search value="{{query}}" placeholder="{{searchHint}}" aria-label="{{searchHint}}" autocomplete="off" spellcheck="false"></label>
+    {{#if none}}<p class="bxf-gmt__say">{{localize "BUXA.GmShortcut.NoneYet"}}</p>{{else}}
+    {{#unless noRelated}}
+    <div class="bxf-gmt__cap">{{localize "BUXA.GmShortcut.Related"}}</div>
+    <div class="bxf-gmt__chips">{{#each chips}}<button type="button" class="bxf-gmt__chip{{#if on}} is-on{{/if}}" data-gmt-chip="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
+    <div class="bxf-gmt__tiles">{{#each related}}{{> bxf-gmt-tile}}{{/each}}</div>
+    {{/unless}}
+    <div class="bxf-gmt__cap">{{allCap}}</div>
+    <div class="bxf-gmt__tiles">{{#each all}}{{> bxf-gmt-tile}}{{/each}}</div>
+    {{#if noMatch}}<p class="bxf-gmt__say">{{localize "BUXA.GmShortcut.NoMatch"}}</p>{{/if}}
+    {{/if}}
+  </div>
+  <footer class="bxf-gmt__foot">{{localize "BUXA.GmShortcut.GiveHint"}}</footer>
+</div>

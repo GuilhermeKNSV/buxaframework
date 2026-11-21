@@ -294,8 +294,9 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     return res.ok;
   }
 
-  // Board 64: other modules add item menu entries here (the party storage's Pick up). { entries(sheet, doc, model), run(sheet, key, doc, model) }
-  let extraMenu = null;
+  // Other features add item menu entries here (board 64: the party storage's Pick up; board 67: Pin to GM Shortcut).
+  // Each: { entries(sheet, doc, model) → [entry], run(sheet, key, doc, model) }
+  const extraMenus = [];
 
   async function menu(sheet, id, el) {
     const actor = sheet.actor;
@@ -319,7 +320,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
       outside.quickDrop && actor.isOwner ? { key: "drop", label: L("BUXA.Inv.Menu.Drop"), detail: hasScene ? L("BUXA.Inv.Menu.DropDetail") : L("BUXA.Inv.Menu.NoScene"), disabled: !hasScene } : null,
       model.broken && env.game.user.isGM ? { key: "repair", label: L("BUXA.Open.Repair"), detail: L("BUXA.Open.RepairDetail") } : null,
       outside.hotbar && actor.isOwner ? outside.hotbar.menuEntry(actor, id) : null,
-      ...(extraMenu?.entries(sheet, doc, model) ?? []),
+      ...extraMenus.flatMap((m) => m.entries(sheet, doc, model) ?? []),
       { key: "open", label: L("BUXA.Inv.Menu.Open"), detail: L("BUXA.Inv.Menu.OpenDetail") },
       actor.isOwner && (env.game.user.isGM || !doc._source?.flags?.[MODULE_ID]?.granted) ? { key: "delete", label: L("BUXA.Inv.Menu.Delete"), detail: F("BUXA.Inv.Menu.DeleteFrom", { actor: actor.name }), danger: true } : null
     ].filter(Boolean);
@@ -357,7 +358,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
         if (key.startsWith("hotbar-")) await outside.hotbar?.onMenu(key, actor, id);
         if (key === "repair" && gateway) await gateway.update(doc, { flags: { [MODULE_ID]: { broken: false } } }, { context: { action: "item-repair" } });
         bagsUi.onMenu(sheet, key, id);
-        await extraMenu?.run(sheet, key, doc, model);
+        for (const m of extraMenus) await m.run(sheet, key, doc, model);
       }
     }
   }
@@ -512,5 +513,5 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     }
   }
 
-  return { setExtraMenu: (m) => { extraMenu = m; }, menu, context, wire, sort, check, canStack, dropNative, afterRender, setFloating: (f) => { floating = f; }, setBagWindows: (w) => { bagWindows = w; bagsUi.setWindows(w); }, wireNativeDrop };
+  return { setExtraMenu: (m) => { extraMenus.push(m); }, menu, context, wire, sort, check, canStack, dropNative, afterRender, setFloating: (f) => { floating = f; }, setBagWindows: (w) => { bagWindows = w; bagsUi.setWindows(w); }, wireNativeDrop };
 }

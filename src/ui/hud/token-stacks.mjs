@@ -55,18 +55,20 @@ export function setupTokenStacks({ env, moduleId, layer, enabled = () => true })
   const drawActor = (actor) => { for (const t of tokensOf(actor)) drawToken(t); };
   const drawAll = () => { if (!env.canvas?.ready) return; for (const t of env.canvas.tokens.placeables) drawToken(t); };
 
-  /** "+1 Bleed" rising from the token (everyone who may see the stack). */
+  /** Text rising from one token ("+1 Bleed", "−20 Health"). */
+  function floatAt(t, text, color, kind = "") {
+    if (!t?.visible) return;
+    const el = document.createElement("div");
+    el.className = `bxf-tfloat${kind ? ` is-${kind}` : ""}`;
+    el.style.setProperty("--c", color);
+    el.textContent = text;
+    layer.place(el, t, "above");
+    el.addEventListener("animationend", () => el.remove(), { once: true });
+    setTimeout(() => el.remove(), 2500);
+  }
+  /** "+1 Bleed" rising from the actor's tokens (everyone who may see the stack). */
   function float(actor, text, color, kind = "") {
-    for (const t of tokensOf(actor)) {
-      if (!t.visible) continue;
-      const el = document.createElement("div");
-      el.className = `bxf-tfloat${kind ? ` is-${kind}` : ""}`;
-      el.style.setProperty("--c", color);
-      el.textContent = text;
-      layer.place(el, t, "above");
-      el.addEventListener("animationend", () => el.remove(), { once: true });
-      setTimeout(() => el.remove(), 2500);
-    }
+    for (const t of tokensOf(actor)) floatAt(t, text, color, kind);
   }
 
   function onChange(ae, gone = false, options = {}) {
@@ -75,6 +77,11 @@ export function setupTokenStacks({ env, moduleId, layer, enabled = () => true })
     const i = instanceOf(ae);
     const before = last.get(ae.uuid) ?? 0;
     const now = gone || !i ? 0 : i.stacks;
+    // A plain effect arriving says its name once (board 67: clear feedback when the GM gives something).
+    if (i && !isStack(i.effect) && !gone && !before && enabled()) {
+      const face = faceOf(i, { isGM: isGM(), localize: L });
+      if (face && !face.hidden) float(actor, face.name, face.color, "up");
+    }
     if (i && isStack(i.effect)) {
       const face = faceOf(i, { isGM: isGM(), localize: L });
       if (face && !face.hidden && now !== before && enabled()) {
@@ -109,5 +116,5 @@ export function setupTokenStacks({ env, moduleId, layer, enabled = () => true })
     }]
   ].map(([name, fn]) => [name, env.Hooks.on(name, fn)]);
 
-  return { drawAll, stacksOf, destroy() { for (const [n, id] of ids) env.Hooks.off(n, id); } };
+  return { drawAll, stacksOf, floatAt, hasBadges: (tokenId) => boxes.has(tokenId), destroy() { for (const [n, id] of ids) env.Hooks.off(n, id); } };
 }

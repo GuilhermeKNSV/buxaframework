@@ -77,8 +77,7 @@ import { createRollDrag } from "./ui/chat/roll-drag.mjs";
 import { setupSkills } from "./ui/skills/skills-setup.mjs";
 import { setImagePicker } from "./ui/base/image-pick.mjs";
 import { seedFromLegacySwitches } from "./core/items/display-defaults.mjs";
-import { createProgressionFx } from "./integrations/progression-fx.mjs";
-import { createDnd5eProgression } from "./integrations/dnd5e-progression.mjs";
+import { createProgressionFx } from "./integrations/progression-fx.mjs"; import { createDnd5eProgression } from "./integrations/dnd5e-progression.mjs";
 
 let runtime, sceneFx, dnd5eLink;
 let progressionRef, equipmentRef, floatingRef, bagAccessRef, bagWindowsRef, hotbarRef, lootRef;
@@ -377,7 +376,7 @@ Hooks.once("init", () => {
   openEquipmentLayout = () => new EquipmentDesigner().render(true);
   const EquipmentDesigner = createEquipmentDesignerClass(foundry.applications, BuxaAppMixin, { registry: runtime.registry, env: globalThis });
   // M11a (board 21): one Buxa settings window; Foundry's list keeps a single button. The big editors open from it.
-  const gives = setupGives({ env: globalThis, registry: runtime.registry, BuxaAppMixin }); setupHud({ env: globalThis, registry: runtime.registry }); const BuxaSettings = createBuxaSettingsClass(foundry.applications, BuxaAppMixin, {
+  const gives = setupGives({ env: globalThis, registry: runtime.registry, BuxaAppMixin }); const BuxaSettings = createBuxaSettingsClass(foundry.applications, BuxaAppMixin, {
     env: globalThis, definitions: SETTING_DEFINITIONS,
     editors: {
       playerSheet: () => new ProgressionSettings().render(true),
@@ -457,6 +456,7 @@ Hooks.once("init", () => {
   floatingRef = sheets.floating;
   bagWindowsRef = sheets.bagWindows;
   setupParty({ env: globalThis, gateway: runtime.gateway, authority: runtime.authority, BuxaAppMixin, registry: runtime.registry, inventory, sheets, transfers, askQuantity: (i) => lootCanvas.askQuantity(i), trees: treesSetup.trees, treeSheet: treesSetup.sheetTab, itemUse }); // board 64
+  setupHud({ env: globalThis, registry: runtime.registry, gateway: runtime.gateway, effectRuntime, effects, progression, itemUse, explainUse: (res) => explainUse(res, (k) => game.i18n.localize(k)), invTab: sheets.invTab }); // boards 67 / 68
   // M10-3: KILL / LOOT over NPC tokens (GM) and double-click a corpse to open it (everyone).
   sheets.corpse?.start();
   createKillCanvas({ env: globalThis, kill: combatSvc.kill, openCorpse: (t, at) => sheets.corpse?.open(t, at), notify: notices, why: (c) => (game.i18n.has(`BUXA.Kill.Why.${c}`) ? game.i18n.localize(`BUXA.Kill.Why.${c}`) : c) }).start();

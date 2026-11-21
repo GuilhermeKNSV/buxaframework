@@ -1,0 +1,16 @@
+{{!-- GM Shortcut: Manage resources (board 67 E). Context: ui/hud/gm-toolbox-context resourcesView. --}}
+<div class="bxf-gmt__win bxf-gmt__res" style="--c: {{color}}">
+  <header class="bxf-gmt__bar">{{#if img}}<img src="{{img}}" alt="">{{/if}}<b>{{name}}</b><span class="bxf-gmt__barsub">{{localize "BUXA.GmShortcut.Resources"}}</span>
+    <button type="button" class="bxf-gmt__x" data-gmt="close" aria-label="{{localize "BUXA.Common.Close"}}"><i class="fa-solid fa-xmark" inert></i></button>
+  </header>
+  <div class="bxf-gmt__body">
+    {{#each rows}}
+    <div class="bxf-gmt__res-row" data-res="{{id}}" style="--rc: {{color}}">
+      <span class="bxf-gmt__ric">{{#if icon}}<img src="{{icon}}" alt="">{{/if}}</span>
+      <span class="bxf-gmt__rname"><b>{{label}}</b><small><span data-res-value>{{value}}</span> / <span data-res-max>{{max}}</span><button type="button" class="bxf-gmt__maxed" data-res-maxedit aria-label="{{../editMax}}"><i class="fa-solid fa-pen" inert></i></button></small><span class="bxf-gmt__rbar"><i style="width: {{pct}}%"></i></span></span>
+      <span class="bxf-gmt__rctl"><button type="button" class="is-minus" data-res-op="-1" aria-label="{{../minus}}">−</button><input type="text" data-res-amount value="1" inputmode="numeric" aria-label="{{../amount}}"><button type="button" class="is-plus" data-res-op="1" aria-label="{{../plus}}">+</button></span>
+    </div>
+    {{else}}<p class="bxf-gmt__say">{{localize "BUXA.GmShortcut.NoResources"}}</p>{{/each}}
+  </div>
+  <footer class="bxf-gmt__foot">{{localize "BUXA.GmShortcut.ResHint"}}</footer>
+</div>
