@@ -1,4 +1,4 @@
-<div class="bxf-config">
+<div class="bxf-config{{#if rewardEdit}} is-reward{{#if rewardEdit.branch}} is-reward-branch{{/if}}{{/if}}">
   <aside class="bxf-config__side">
     <div class="bxf-config__item" style="--r: {{header.rarityColor}}">
       <div class="bxf-config__item-art"><img src="{{header.img}}" alt=""></div>
@@ -50,6 +50,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V6a5 5 0 0 1 10 0v2M5 8h14l-1 13H6z"/></svg>{{localize "BUXA.Store.Group"}}
         {{#if st.rows.length}}<span class="bxf-badge">{{st.rows.length}}</span>{{/if}}
       </button>{{/if}}
+      {{#if evoc}}<button type="button" class="bxf-config__group" role="tab" data-bxf-tab="evolutions">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3c0 6 10 6 10 12M17 3c0 6-10 6-10 12M7 21c0-2 1-3 2-4M17 21c0-2-1-3-2-4M8 7h8M8 17h8"/></svg>{{localize "BUXA.Evo.Cfg.group"}}
+        {{#if evoc.count}}<span class="bxf-badge">{{evoc.count}}</span>{{/if}}
+      </button>{{/if}}
       {{#if skc}}<button type="button" class="bxf-config__group" role="tab" data-bxf-tab="skills">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>{{localize "BUXA.SkillCfg.Group"}}
         {{#if skc.branch}}{{#if skc.moves.length}}<span class="bxf-badge">{{skc.moves.length}}</span>{{/if}}{{/if}}{{#if skc.learn}}<span class="bxf-badge">1</span>{{/if}}
@@ -58,6 +62,11 @@
   </aside>
 
   <div class="bxf-config__main">
+    {{#if rewardEdit}}<div class="bxf-rewardbar" role="note"><i class="fa-solid fa-gift" inert></i><span>{{localize "BUXA.Evo.Cfg.rewardOf"}} <b>{{rewardEdit.name}}</b>. {{localize "BUXA.Evo.Cfg.rewardSay"}}</span><button type="button" class="bxf-btn bxf-btn--primary" data-evo-reward-done>{{localize "BUXA.Evo.Cfg.done"}}</button></div>{{/if}}
+    {{#if evoc}}<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="evolutions">
+      <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Evo.Cfg.group"}}</h2><p class="bxf-config__desc">{{localize "BUXA.Evo.Cfg.desc"}}</p></div></header>
+      {{> bxf-evo-config evoc}}
+    </section>{{/if}}
     {{!-- OVERVIEW --}}
     {{#if disc.copy}}
     <div class="bxf-copybar" role="note"><span class="bxf-chip bxf-chip--copy">{{disc.copy.chip}}</span><span class="bxf-copybar__text">{{disc.copy.text}}</span>{{#if disc.copy.canFollow}}<button type="button" class="bxf-btn" data-follow-template>{{localize "BUXA.Disc.Follow"}}</button>{{/if}}</div>

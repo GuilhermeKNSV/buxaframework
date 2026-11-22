@@ -77,7 +77,7 @@ export function evolutionErrors(list, validateLayer) {
         else {
           if (lk.name !== undefined && !isText(lk.name, EVO_LIMITS.name)) err(`${f}.reward.look.name`, "a name");
           if (lk.img !== undefined && !isText(lk.img, EVO_LIMITS.path)) err(`${f}.reward.look.img`, "a picture path");
-          if (lk.rarity !== undefined && !RARITIES.includes(lk.rarity)) err(`${f}.reward.look.rarity`, "a rarity");
+          if (lk.rarity !== undefined && lk.rarity !== "" && !RARITIES.includes(lk.rarity)) err(`${f}.reward.look.rarity`, "a rarity");
         }
       }
     }

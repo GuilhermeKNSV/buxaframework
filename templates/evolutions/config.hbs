@@ -1,0 +1,114 @@
+{{!-- Configure → Evolutions (board 70 D). Partial "bxf-evo-config"; context = evoc (evolution-config.mjs). --}}
+<div class="bxf-evc">
+  <div class="bxf-evc__tabs">
+    {{#each tabs}}<button type="button" class="bxf-evc__tab{{#if on}} is-on{{/if}}" style="--q: {{color}}" data-evo-cfg="pick" data-i="{{i}}">{{name}}</button>{{/each}}
+    <button type="button" class="bxf-evc__tab is-add" data-evo-cfg="add"><i class="fa-solid fa-plus" inert></i>{{localize "BUXA.Evo.Cfg.add"}}</button>
+  </div>
+  {{#unless sel}}
+  <p class="bxf-evc__empty">{{localize "BUXA.Evo.Cfg.empty"}}</p>
+  {{else}}{{#with sel}}
+  <div class="bxf-evc__cols">
+    <div class="bxf-evc__main">
+      <div class="bxf-card2" style="--c: {{color}}">
+        <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.Evo.Cfg.evolution"}}</div></div>
+          <button type="button" class="bxf-btn bxf-btn--quiet bxf-evc__del" data-evo-cfg="remove"><i class="fa-solid fa-trash" inert></i>{{localize "BUXA.Evo.Cfg.remove"}}</button></div>
+        <div class="bxf-card2__body bxf-grid2">
+          <label class="bxf-field"><span>{{localize "BUXA.Config.Name"}}</span><input type="text" maxlength="80" data-path="{{base}}.name" value="{{name}}" class="{{#if err.name}}is-invalid{{/if}}"></label>
+          <label class="bxf-field"><span>{{localize "BUXA.Evo.Cfg.rarity"}}</span><select data-path="{{base}}.rarity">{{#each rarities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <div class="bxf-field bxf-span2"><span>{{localize "BUXA.Evo.Cfg.picture"}}</span>
+            <div class="bxf-evc__imgrow"><button type="button" class="bxf-evc__thumb" data-evo-cfg="img" aria-label="{{localize "BUXA.Evo.Cfg.picture"}}">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-dna" inert></i>{{/if}}</button>
+              <input type="text" data-path="{{base}}.img" value="{{img}}" aria-label="{{localize "BUXA.Evo.Cfg.picture"}}"></div></div>
+          <label class="bxf-field bxf-span2"><span>{{localize "BUXA.Evo.Cfg.story"}}</span><textarea class="bxf-config__textarea" rows="2" maxlength="4000" data-path="{{base}}.text">{{text}}</textarea></label>
+        </div>
+      </div>
+
+      <div class="bxf-card2">
+        <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.Evo.Cfg.rules"}}</div></div></div>
+        <div class="bxf-card2__body bxf-evc__rules">
+          <div class="bxf-evc__row"><span class="bxf-evc__lbl">{{localize "BUXA.Evo.Cfg.playersSee"}}</span><div class="bxf-seg bxf-seg--sm">{{#each show}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div></div>
+          <div class="bxf-evc__row"><span class="bxf-evc__lbl">{{localize "BUXA.Evo.Cfg.needsLbl"}}</span><div class="bxf-seg bxf-seg--sm">{{#each needs}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>
+            {{#if needsCount}}<input type="text" class="bxf-num{{#if err.needs}} is-invalid{{/if}}" data-path="{{base}}.needs.n" data-type="int" value="{{needsN}}" aria-label="{{localize "BUXA.Evo.Cfg.needs.count"}}"><span class="bxf-evc__hint">{{needsOf}}</span>{{/if}}</div>
+          <div class="bxf-evc__row"><span class="bxf-evc__lbl">{{localize "BUXA.Evo.Cfg.inOrder"}}</span><label class="bxf-switch"><input type="checkbox" data-path="{{base}}.inOrder" data-type="bool" {{#if inOrder}}checked{{/if}}><span></span></label><span class="bxf-evc__hint">{{localize "BUXA.Evo.Cfg.inOrderHint"}}</span></div>
+          <div class="bxf-evc__row"><span class="bxf-evc__lbl">{{localize "BUXA.Evo.Cfg.after"}}</span><select data-path="{{base}}.after" class="{{#if err.after}}is-invalid{{/if}}">{{#each after}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+          {{#if excludes.length}}<div class="bxf-evc__row"><span class="bxf-evc__lbl">{{localize "BUXA.Evo.Cfg.notWith"}}</span><div class="bxf-evc__chips">{{#each excludes}}<button type="button" class="bxf-evc__chip{{#if on}} is-on{{/if}}" data-evo-cfg="exclude" data-id="{{id}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{name}}</button>{{/each}}</div></div>{{/if}}
+        </div>
+      </div>
+
+      <div class="bxf-card2">
+        <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.Evo.Cfg.quests"}}</div></div></div>
+        <div class="bxf-evc__qlist">
+          {{#each quests}}
+          <div class="bxf-evc__q{{#if on}} is-on{{/if}}{{#if bad}} is-bad{{/if}}" style="--q: {{color}}">
+            <button type="button" class="bxf-evc__qpick" data-evo-cfg="pickQuest" data-i="{{j}}"><span class="bxf-evc__qsw"></span><b>{{name}}</b><span class="bxf-evc__qr">{{rarity}}</span><span class="bxf-evc__qt">{{type}}</span>{{#if optional}}<span class="bxf-evc__qo">{{localize "BUXA.Evo.Sheet.optional"}}</span>{{/if}}</button>
+            <button type="button" class="bxf-ibtn" data-evo-cfg="up" data-i="{{j}}" aria-label="{{localize "BUXA.Evo.Cfg.up"}}" {{#if first}}disabled{{/if}}><i class="fa-solid fa-arrow-up" inert></i></button>
+            <button type="button" class="bxf-ibtn" data-evo-cfg="down" data-i="{{j}}" aria-label="{{localize "BUXA.Evo.Cfg.down"}}" {{#if last}}disabled{{/if}}><i class="fa-solid fa-arrow-down" inert></i></button>
+            <button type="button" class="bxf-ibtn" data-evo-cfg="removeQuest" data-i="{{j}}" aria-label="{{localize "BUXA.Evo.Cfg.removeQuest"}}"><i class="fa-solid fa-xmark" inert></i></button>
+          </div>
+          {{/each}}
+          <div class="bxf-evc__adds"><button type="button" class="bxf-btn bxf-btn--quiet" data-evo-cfg="addQuest" data-type="counter"><i class="fa-solid fa-plus" inert></i>{{localize "BUXA.Evo.Cfg.addCounter"}}</button><button type="button" class="bxf-btn bxf-btn--quiet" data-evo-cfg="addQuest" data-type="check"><i class="fa-solid fa-plus" inert></i>{{localize "BUXA.Evo.Cfg.addCheck"}}</button></div>
+        </div>
+      </div>
+
+      <div class="bxf-card2">
+        <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.Evo.Cfg.reward"}}</div></div>
+          <button type="button" class="bxf-btn bxf-btn--primary" data-evo-cfg="reward"><i class="fa-solid fa-pen" inert></i>{{localize "BUXA.Evo.Cfg.editReward"}}</button></div>
+        <div class="bxf-card2__body bxf-evc__reward">
+          <p class="bxf-evc__words{{#if reward.empty}} is-empty{{/if}}">{{#if reward.empty}}{{localize "BUXA.Evo.Cfg.rewardEmpty"}}{{else}}<i class="fa-solid fa-gift" inert></i>{{reward.text}}{{/if}}</p>
+          {{#if err.reward}}<p class="bxf-field-error">{{err.reward}}</p>{{/if}}
+          <div class="bxf-evc__looks">
+            <label class="bxf-field"><span>{{localize "BUXA.Evo.Cfg.lookName"}}</span><input type="text" maxlength="80" data-path="{{base}}.reward.look.name" value="{{reward.look.name}}" placeholder="{{localize "BUXA.Evo.Cfg.keepName"}}"></label>
+            <label class="bxf-field"><span>{{localize "BUXA.Evo.Cfg.newRarity"}}</span><select data-path="{{base}}.reward.look.rarity">{{#each reward.look.rarities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            <div class="bxf-field"><span>{{localize "BUXA.Evo.Cfg.newPicture"}}</span>
+              <div class="bxf-evc__imgrow"><button type="button" class="bxf-evc__thumb" data-evo-cfg="lookImg" aria-label="{{localize "BUXA.Evo.Cfg.newPicture"}}">{{#if reward.look.img}}<img src="{{reward.look.img}}" alt="">{{else}}<i class="fa-regular fa-image" inert></i>{{/if}}</button>
+                <span class="bxf-evc__hint">{{#if reward.look.img}}{{reward.look.img}}{{else}}{{localize "BUXA.Evo.Cfg.keepPicture"}}{{/if}}</span>{{#if reward.look.img}}<button type="button" class="bxf-ibtn" data-evo-cfg="clearImg" data-what="lookImg" aria-label="{{localize "BUXA.Evo.Cfg.clear"}}"><i class="fa-solid fa-xmark" inert></i></button>{{/if}}</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bxf-evc__side">
+      {{#with quest}}
+      <div class="bxf-card2">
+        <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.Evo.Cfg.quest"}}</div></div></div>
+        <div class="bxf-card2__body bxf-evc__qform">
+          <label class="bxf-field"><span>{{localize "BUXA.Config.Name"}}</span><input type="text" maxlength="80" data-path="{{base}}.name" value="{{name}}" class="{{#if err.name}}is-invalid{{/if}}"></label>
+          <div class="bxf-evc__row"><span class="bxf-evc__lbl">{{localize "BUXA.Evo.Cfg.typeLbl"}}</span><div class="bxf-seg bxf-seg--sm">{{#each type}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div></div>
+          {{#if counter}}<div class="bxf-evc__row"><span class="bxf-evc__lbl">{{localize "BUXA.Evo.Cfg.goal"}}</span><input type="text" class="bxf-num{{#if err.need}} is-invalid{{/if}}" data-path="{{base}}.need" data-type="int" value="{{need}}" aria-label="{{localize "BUXA.Evo.Cfg.goal"}}"><span class="bxf-evc__hint">{{localize "BUXA.Evo.Cfg.startsAt"}}</span><input type="text" class="bxf-num{{#if err.start}} is-invalid{{/if}}" data-path="{{base}}.start" data-type="int" value="{{start}}" aria-label="{{localize "BUXA.Evo.Cfg.startsAt"}}"></div>{{/if}}
+          <div class="bxf-evc__row"><span class="bxf-evc__lbl">{{localize "BUXA.Evo.Cfg.rarity"}}</span><select data-path="{{base}}.rarity">{{#each rarities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+          <div class="bxf-evc__row"><span class="bxf-evc__lbl">{{localize "BUXA.Evo.Cfg.look"}}</span>
+            <input type="color" class="bxf-evc__color" data-path="{{base}}.look.accent" value="{{#if hasAccent}}{{accent}}{{else}}#c9a227{{/if}}" aria-label="{{localize "BUXA.Evo.Cfg.accent"}}">{{#if hasAccent}}<button type="button" class="bxf-ibtn" data-evo-cfg="clearImg" data-what="accent" aria-label="{{localize "BUXA.Evo.Cfg.clear"}}"><i class="fa-solid fa-xmark" inert></i></button>{{/if}}
+            <select data-path="{{base}}.look.frame" aria-label="{{localize "BUXA.Evo.Cfg.frame"}}">{{#each frames}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+          <div class="bxf-evc__row"><span class="bxf-evc__lbl">{{localize "BUXA.Evo.Cfg.pictures"}}</span>
+            <button type="button" class="bxf-evc__thumb" data-evo-cfg="qimg" aria-label="{{localize "BUXA.Evo.Cfg.picture"}}">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-flag" inert></i>{{/if}}</button>
+            <button type="button" class="bxf-evc__thumb is-banner" data-evo-cfg="banner" aria-label="{{localize "BUXA.Evo.Cfg.banner"}}">{{#if banner}}<img src="{{banner}}" alt="">{{else}}<i class="fa-regular fa-image" inert></i>{{/if}}</button>
+            {{#if banner}}<button type="button" class="bxf-ibtn" data-evo-cfg="clearImg" data-what="banner" aria-label="{{localize "BUXA.Evo.Cfg.clear"}}"><i class="fa-solid fa-xmark" inert></i></button>{{/if}}</div>
+          <div class="bxf-evc__row"><span class="bxf-evc__lbl">{{localize "BUXA.Evo.Cfg.optional"}}</span><label class="bxf-switch"><input type="checkbox" data-path="{{base}}.optional" data-type="bool" {{#if optional}}checked{{/if}}><span></span></label><span class="bxf-evc__hint">{{localize "BUXA.Evo.Cfg.optionalHint"}}</span></div>
+          <label class="bxf-field"><span>{{localize "BUXA.Evo.Cfg.story"}}</span><textarea class="bxf-config__textarea" rows="4" maxlength="4000" data-path="{{base}}.text">{{text}}</textarea></label>
+        </div>
+      </div>
+      {{/with}}
+
+      {{#if progress}}
+      <div class="bxf-card2 bxf-evc__gm">
+        <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.Evo.Cfg.thisCopy"}}</div><div class="bxf-config__desc">{{progress.state}} · {{progress.approved}}</div></div></div>
+        <div class="bxf-card2__body bxf-evc__gmrows">
+          {{#each progress.quests}}
+          <div class="bxf-evc__gmq{{#if approved}} is-ok{{/if}}"><b>{{name}}</b>
+            {{#if counter}}<input type="text" class="bxf-num" data-evo-gm-value="{{id}}" value="{{value}}" aria-label="{{name}}"><span class="bxf-evc__hint">/ {{max}}</span>{{else}}<span class="bxf-evc__hint">{{#if value}}{{localize "BUXA.Evo.Done"}}{{else}}{{localize "BUXA.Evo.Sheet.notYet"}}{{/if}}</span>{{/if}}
+            <span class="bxf-evc__qs">{{state}}</span>
+            {{#unless approved}}<button type="button" class="bxf-btn bxf-btn--quiet" data-evo-cfg="gm" data-act="approve" data-quest="{{id}}">{{localize "BUXA.Evo.Act.approve"}}</button>{{/unless}}
+            <button type="button" class="bxf-btn bxf-btn--quiet" data-evo-cfg="gm" data-act="reset" data-quest="{{id}}">{{localize "BUXA.Evo.Cfg.reset"}}</button>
+          </div>
+          {{/each}}
+          <div class="bxf-evc__gmbar">
+            {{#if progress.canUnlock}}<button type="button" class="bxf-btn bxf-btn--primary" data-evo-cfg="gm" data-act="unlock">{{localize "BUXA.Evo.Cfg.unlockNow"}}</button>{{/if}}
+            {{#if progress.canLock}}<button type="button" class="bxf-btn" data-evo-cfg="gm" data-act="lock">{{localize "BUXA.Evo.Cfg.lockAgain"}}</button>{{/if}}
+            {{#if progress.secret}}<button type="button" class="bxf-btn" data-evo-cfg="gm" data-act="{{#if progress.revealed}}hide{{else}}reveal{{/if}}">{{#if progress.revealed}}{{localize "BUXA.Evo.Cfg.hide"}}{{else}}{{localize "BUXA.Evo.Cfg.reveal"}}{{/if}}</button>{{/if}}
+          </div>
+        </div>
+      </div>
+      {{else if unsaved}}<p class="bxf-evc__hint bxf-evc__note">{{localize "BUXA.Evo.Cfg.saveFirst"}}</p>{{/if}}
+    </div>
+  </div>
+  {{/with}}{{/unless}}
+</div>

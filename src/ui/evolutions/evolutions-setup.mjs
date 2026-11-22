@@ -19,7 +19,7 @@ export function setupEvolutions({ env, gateway, registry }) {
   });
   wireEvolutionCards({ env, progress, cards });
   env.Hooks.once("setup", () => env.foundry.applications.handlebars.loadTemplates({
-    "bxf-evo-quest": `${TEMPLATE_ROOT}/evolutions/quest.hbs`, "bxf-evo-section": `${TEMPLATE_ROOT}/evolutions/section.hbs`
+    "bxf-evo-quest": `${TEMPLATE_ROOT}/evolutions/quest.hbs`, "bxf-evo-section": `${TEMPLATE_ROOT}/evolutions/section.hbs`, "bxf-evo-config": `${TEMPLATE_ROOT}/evolutions/config.hbs`
   }));
   const pins = createQuestTracker({ env, gateway, act: (card, target, item) => questAction(env, card, target, item) });
   setEvolutionService({ progress, resourceLabel, pins });

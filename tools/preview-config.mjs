@@ -1,6 +1,8 @@
 // Preview + layout check of the item configuration window with Foundry's real CSS loaded.
 // Usage: node tools/preview-config.mjs → design/previews/config-<group>[-narrow].png and a lint report.
 // Exit code 1 when the layout check finds problems.
+import { buildEvolutionConfigView } from "../src/ui/apps/evolution-config.mjs";
+import { readProgress, judgeQuest, setEvolution, setQuestValue } from "../src/core/items/evolutions.mjs";
 import { buildStorageView } from "../src/ui/apps/storage-config.mjs";
 import { buildSkillConfigView } from "../src/ui/apps/skill-config.mjs";
 import { defaultCompartment } from "../src/core/storage/storage.mjs";
@@ -9,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import Handlebars from "handlebars";
 import { chromium } from "playwright";
 import { prepareItemConfigView, previewSheetContext } from "../src/ui/apps/item-config-context.mjs";
-import { SAMPLES, sampleRules } from "../src/services/dev-samples.mjs";
+import { SAMPLES, sampleRules, EVOLUTION_SAMPLE } from "../src/services/dev-samples.mjs";
 import { errorsByPath } from "../src/core/forms.mjs";
 import { buildDiscoveryView } from "../src/ui/apps/discovery-context.mjs";
 import { buildEquipConfigView } from "../src/ui/apps/equip-config-context.mjs";
@@ -82,6 +84,7 @@ context.eqc = buildEquipConfigView({ draft: { ...written, requirement: { level: 
 Handlebars.registerPartial("bxf-storage-panel", readFileSync(`${root}templates/storage-panel.hbs`, "utf8"));
 Handlebars.registerPartial("bxf-skill-config", readFileSync(`${root}templates/skill-config.hbs`, "utf8"));
 Handlebars.registerPartial("bxf-attach-panel", readFileSync(`${root}templates/effects/attach-panel.hbs`, "utf8"));
+Handlebars.registerPartial("bxf-evo-config", readFileSync(`${root}templates/evolutions/config.hbs`, "utf8"));
 context.att = buildAttachView({ draft: { attached: [{ id: "a1", uuid: "Item.a", when: "use", target: "targeted" }, { id: "a2", uuid: "Item.c", when: "equipped", target: "self" }, { id: "a3", uuid: "Item.gone", when: "use", target: "self" }] }, effects: effectRows, localize, format });
 context.disc = buildDiscoveryView({ draft: { ...written, kind: "magic" }, attributes, copy: { actorName: "Aria Vel", templateRules, usageUsed: 1 }, isGM: true, localize, format });
 // Board 68 C: needs 3 Holy Power, uses them up, gives Holy Blessing ×2 on hit, 20% Bleed, if the target has 3 Bleed +1d6 per stack.
@@ -93,6 +96,20 @@ context.stk = buildStackRowsView({ draft: { stacks: [
 // Board 65: things this item gives while worn: a skill, an empty effect row, and an item no longer in the world.
 context.things = buildThingsView({ draft: { things: [{ id: "t1", kind: "skill", uuid: "Item.spin", activation: "equipped" }, { id: "t2", kind: "effect", uuid: "", activation: "passive" }, { id: "t3", kind: "item", uuid: "Item.gone", activation: "equipped" }] },
   info: (u) => (u === "Item.spin" ? { name: "Spin, the Perfect Rotation of the Golden Ball", img: "icons/svg/aura.svg", rarity: "uncommon" } : null), localize });
+// Board 70 D: the sample sword's evolutions, Divine Awakening and its second quest selected, on a copy Aria owns.
+{
+  const evoRules = sampleRules(EVOLUTION_SAMPLE);
+  let prog = readProgress(null);
+  prog = judgeQuest(evoRules, prog, "awk", "first", "approve").progress;
+  prog = setEvolution(evoRules, prog, "awk", "unlock").progress;
+  prog = judgeQuest(evoRules, prog, "div", "gob", "approve").progress;
+  prog = setQuestValue(evoRules, prog, "div", "frag", 6).progress;
+  evoRules.evolutions[1].excludes = ["blood"];
+  evoRules.evolutions[2].excludes = ["div"];
+  evoRules.evolutions[1].quests[1].look = { accent: "#9b4dff", banner: "icons/svg/aura.svg" };
+  context.evoc = buildEvolutionConfigView(evoRules, { e: 1, q: 1 }, { L: localize, F: (k, d) => localize(k).replace(/\{(\w+)\}/g, (_, x) => d[x]), errors: {},
+    resourceLabel: (id) => (id === "hp" ? "Health" : id), progressFlag: { ...prog, schemaVersion: 1 }, savedIds: new Set(["awk", "div", "blood"]) });
+}
 const body = Handlebars.compile(readFileSync(`${root}templates/item-config.hbs`, "utf8"))(context) + previewHtml;
 const tabs = readFileSync(`${root}src/ui/base/tab-state.mjs`, "utf8").replace(/export /g, "");
 
@@ -108,7 +125,7 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
   const page = await browser.newPage({ viewport: { width: width + 40, height: height + 40 } });
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(600);
-  for (const group of ["overview", "function", "discovery", "charges", "visuals", "access", "shape", "equipment", "worn", "effects", "storage", "skills"]) {
+  for (const group of ["evolutions", "overview", "function", "discovery", "charges", "visuals", "access", "shape", "equipment", "worn", "effects", "storage", "skills"]) {
     await page.evaluate((g) => window.selectTab(g), group);
     await page.screenshot({ path: `${root}design/previews/config-${group}${label}.png` });
     if (group === "function") {
@@ -116,6 +133,13 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
       await page.screenshot({ path: `${root}design/previews/config-function-gives${label}.png` });
       await page.evaluate(() => document.querySelector('.bxf-fn-stacks')?.scrollIntoView({ block: "start" }));
       await page.screenshot({ path: `${root}design/previews/config-function-stacks${label}.png` });
+      await page.evaluate(() => { const p = document.querySelector('.bxf-config__panel.is-active'); if (p) p.scrollTop = 0; });
+    }
+    if (group === "evolutions") {
+      await page.evaluate(() => document.querySelector(".bxf-evc__qlist")?.scrollIntoView({ block: "start" }));
+      await page.screenshot({ path: `${root}design/previews/config-evolutions-quests${label}.png` });
+      await page.evaluate(() => { const p = document.querySelector('.bxf-config__panel.is-active'); if (p) p.scrollTop = p.scrollHeight; });
+      await page.screenshot({ path: `${root}design/previews/config-evolutions-reward${label}.png` });
       await page.evaluate(() => { const p = document.querySelector('.bxf-config__panel.is-active'); if (p) p.scrollTop = 0; });
     }
     if (group === "visuals") {

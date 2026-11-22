@@ -56,6 +56,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V6a5 5 0 0 1 10 0v2M5 8h14l-1 13H6z"/></svg>Storage
         <span class="bxf-badge">2</span>
       </button>
+      <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="evolutions">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3c0 6 10 6 10 12M17 3c0 6-10 6-10 12M7 21c0-2 1-3 2-4M17 21c0-2-1-3-2-4M8 7h8M8 17h8"/></svg>Evolutions
+        <span class="bxf-badge">3</span>
+      </button>
       <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="skills">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>Skills
         <span class="bxf-badge">1</span>
@@ -64,6 +68,150 @@
   </aside>
 
   <div class="bxf-config__main">
+    
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="evolutions">
+      <header class="bxf-config__head"><div><h2 class="bxf-config__title">Evolutions</h2><p class="bxf-config__desc">Hidden upgrades unlocked by quests. Players count their own progress; you approve each quest, then unlock the evolution.</p></div></header>
+      <div class="bxf-evc">
+        <div class="bxf-evc__tabs">
+          <button type="button" class="bxf-evc__tab" style="--q: var(--bxf-rarity-uncommon)" data-evo-cfg="pick" data-i="0">Awakened Blade</button><button type="button" class="bxf-evc__tab is-on" style="--q: var(--bxf-rarity-divine)" data-evo-cfg="pick" data-i="1">Divine Awakening</button><button type="button" class="bxf-evc__tab" style="--q: var(--bxf-rarity-mythical)" data-evo-cfg="pick" data-i="2">Bloodthirst</button>
+          <button type="button" class="bxf-evc__tab is-add" data-evo-cfg="add"><i class="fa-solid fa-plus" inert></i>Evolution</button>
+        </div>
+      
+        <div class="bxf-evc__cols">
+          <div class="bxf-evc__main">
+            <div class="bxf-card2" style="--c: var(--bxf-rarity-divine)">
+              <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">The evolution</div></div>
+                <button type="button" class="bxf-btn bxf-btn--quiet bxf-evc__del" data-evo-cfg="remove"><i class="fa-solid fa-trash" inert></i>Remove</button></div>
+              <div class="bxf-card2__body bxf-grid2">
+                <label class="bxf-field"><span>Name</span><input type="text" maxlength="80" data-path="evolutions.1.name" value="Divine Awakening" class=""></label>
+                <label class="bxf-field"><span>Rarity</span><select data-path="evolutions.1.rarity"><option value="junk" >Junk</option><option value="common" >Common</option><option value="uncommon" >Uncommon</option><option value="rare" >Rare</option><option value="epic" >Epic</option><option value="legendary" >Legendary</option><option value="mythical" >Mythical</option><option value="relic" >Relic</option><option value="masterwork" >Masterwork</option><option value="secret" >Secret</option><option value="divine" selected>Divine</option><option value="special" >Special</option></select></label>
+                <div class="bxf-field bxf-span2"><span>Picture</span>
+                  <div class="bxf-evc__imgrow"><button type="button" class="bxf-evc__thumb" data-evo-cfg="img" aria-label="Picture"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/sun.svg" alt=""></button>
+                    <input type="text" data-path="evolutions.1.img" value="icons/svg/sun.svg" aria-label="Picture"></div></div>
+                <label class="bxf-field bxf-span2"><span>Story</span><textarea class="bxf-config__textarea" rows="2" maxlength="4000" data-path="evolutions.1.text">The weapon has absorbed the power of countless battles. Its true form is almost ready to awaken.</textarea></label>
+              </div>
+            </div>
+      
+            <div class="bxf-card2">
+              <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">How it unlocks</div></div></div>
+              <div class="bxf-card2__body bxf-evc__rules">
+                <div class="bxf-evc__row"><span class="bxf-evc__lbl">Players see</span><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="evolutions.1.show" data-seg-value="all">Everything</button><button type="button" class="bxf-seg__opt" data-seg-path="evolutions.1.show" data-seg-value="noReward">No reward</button><button type="button" class="bxf-seg__opt" data-seg-path="evolutions.1.show" data-seg-value="nameOnly">Name only</button><button type="button" class="bxf-seg__opt" data-seg-path="evolutions.1.show" data-seg-value="secret">Secret</button></div></div>
+                <div class="bxf-evc__row"><span class="bxf-evc__lbl">Needs</span><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="evolutions.1.needs.mode" data-seg-value="all">All quests</button><button type="button" class="bxf-seg__opt" data-seg-path="evolutions.1.needs.mode" data-seg-value="count">Any</button></div>
+                  </div>
+                <div class="bxf-evc__row"><span class="bxf-evc__lbl">In order</span><label class="bxf-switch"><input type="checkbox" data-path="evolutions.1.inOrder" data-type="bool" ><span></span></label><span class="bxf-evc__hint">Each quest opens when the ones above it are approved.</span></div>
+                <div class="bxf-evc__row"><span class="bxf-evc__lbl">After</span><select data-path="evolutions.1.after" class=""><option value="" >Nothing first</option><option value="awk" selected>Awakened Blade</option><option value="blood" >Bloodthirst</option></select></div>
+                <div class="bxf-evc__row"><span class="bxf-evc__lbl">Not with</span><div class="bxf-evc__chips"><button type="button" class="bxf-evc__chip" data-evo-cfg="exclude" data-id="awk" aria-pressed="false">Awakened Blade</button><button type="button" class="bxf-evc__chip is-on" data-evo-cfg="exclude" data-id="blood" aria-pressed="true">Bloodthirst</button></div></div>
+              </div>
+            </div>
+      
+            <div class="bxf-card2">
+              <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">Quests</div></div></div>
+              <div class="bxf-evc__qlist">
+                <div class="bxf-evc__q" style="--q: var(--bxf-rarity-rare)">
+                  <button type="button" class="bxf-evc__qpick" data-evo-cfg="pickQuest" data-i="0"><span class="bxf-evc__qsw"></span><b>Goblin Slayer</b><span class="bxf-evc__qr">Rare</span><span class="bxf-evc__qt">counter · 20</span></button>
+                  <button type="button" class="bxf-ibtn" data-evo-cfg="up" data-i="0" aria-label="Move up" disabled><i class="fa-solid fa-arrow-up" inert></i></button>
+                  <button type="button" class="bxf-ibtn" data-evo-cfg="down" data-i="0" aria-label="Move down" ><i class="fa-solid fa-arrow-down" inert></i></button>
+                  <button type="button" class="bxf-ibtn" data-evo-cfg="removeQuest" data-i="0" aria-label="Remove quest"><i class="fa-solid fa-xmark" inert></i></button>
+                </div>
+                <div class="bxf-evc__q is-on" style="--q: #9b4dff">
+                  <button type="button" class="bxf-evc__qpick" data-evo-cfg="pickQuest" data-i="1"><span class="bxf-evc__qsw"></span><b>Ancient Fragments</b><span class="bxf-evc__qr">Epic</span><span class="bxf-evc__qt">counter · 10</span></button>
+                  <button type="button" class="bxf-ibtn" data-evo-cfg="up" data-i="1" aria-label="Move up" ><i class="fa-solid fa-arrow-up" inert></i></button>
+                  <button type="button" class="bxf-ibtn" data-evo-cfg="down" data-i="1" aria-label="Move down" ><i class="fa-solid fa-arrow-down" inert></i></button>
+                  <button type="button" class="bxf-ibtn" data-evo-cfg="removeQuest" data-i="1" aria-label="Remove quest"><i class="fa-solid fa-xmark" inert></i></button>
+                </div>
+                <div class="bxf-evc__q" style="--q: var(--bxf-rarity-legendary)">
+                  <button type="button" class="bxf-evc__qpick" data-evo-cfg="pickQuest" data-i="2"><span class="bxf-evc__qsw"></span><b>Unbreakable</b><span class="bxf-evc__qr">Legendary</span><span class="bxf-evc__qt">checkbox</span></button>
+                  <button type="button" class="bxf-ibtn" data-evo-cfg="up" data-i="2" aria-label="Move up" ><i class="fa-solid fa-arrow-up" inert></i></button>
+                  <button type="button" class="bxf-ibtn" data-evo-cfg="down" data-i="2" aria-label="Move down" ><i class="fa-solid fa-arrow-down" inert></i></button>
+                  <button type="button" class="bxf-ibtn" data-evo-cfg="removeQuest" data-i="2" aria-label="Remove quest"><i class="fa-solid fa-xmark" inert></i></button>
+                </div>
+                <div class="bxf-evc__q" style="--q: var(--bxf-rarity-divine)">
+                  <button type="button" class="bxf-evc__qpick" data-evo-cfg="pickQuest" data-i="3"><span class="bxf-evc__qsw"></span><b>The Final Trial</b><span class="bxf-evc__qr">Divine</span><span class="bxf-evc__qt">checkbox</span></button>
+                  <button type="button" class="bxf-ibtn" data-evo-cfg="up" data-i="3" aria-label="Move up" ><i class="fa-solid fa-arrow-up" inert></i></button>
+                  <button type="button" class="bxf-ibtn" data-evo-cfg="down" data-i="3" aria-label="Move down" disabled><i class="fa-solid fa-arrow-down" inert></i></button>
+                  <button type="button" class="bxf-ibtn" data-evo-cfg="removeQuest" data-i="3" aria-label="Remove quest"><i class="fa-solid fa-xmark" inert></i></button>
+                </div>
+                <div class="bxf-evc__adds"><button type="button" class="bxf-btn bxf-btn--quiet" data-evo-cfg="addQuest" data-type="counter"><i class="fa-solid fa-plus" inert></i>Counter quest</button><button type="button" class="bxf-btn bxf-btn--quiet" data-evo-cfg="addQuest" data-type="check"><i class="fa-solid fa-plus" inert></i>Checkbox quest</button></div>
+              </div>
+            </div>
+      
+            <div class="bxf-card2">
+              <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">Reward</div></div>
+                <button type="button" class="bxf-btn bxf-btn--primary" data-evo-cfg="reward"><i class="fa-solid fa-pen" inert></i>Edit reward</button></div>
+              <div class="bxf-card2__body bxf-evc__reward">
+                <p class="bxf-evc__words"><i class="fa-solid fa-gift" inert></i>+20% Health max</p>
+                
+                <div class="bxf-evc__looks">
+                  <label class="bxf-field"><span>New name</span><input type="text" maxlength="80" data-path="evolutions.1.reward.look.name" value="" placeholder="Keep its name"></label>
+                  <label class="bxf-field"><span>New rarity</span><select data-path="evolutions.1.reward.look.rarity"><option value="" selected>Keep its rarity</option><option value="junk" >Junk</option><option value="common" >Common</option><option value="uncommon" >Uncommon</option><option value="rare" >Rare</option><option value="epic" >Epic</option><option value="legendary" >Legendary</option><option value="mythical" >Mythical</option><option value="relic" >Relic</option><option value="masterwork" >Masterwork</option><option value="secret" >Secret</option><option value="divine" >Divine</option><option value="special" >Special</option></select></label>
+                  <div class="bxf-field"><span>New picture</span>
+                    <div class="bxf-evc__imgrow"><button type="button" class="bxf-evc__thumb" data-evo-cfg="lookImg" aria-label="New picture"><i class="fa-regular fa-image" inert></i></button>
+                      <span class="bxf-evc__hint">Keeps its picture</span></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+      
+          <div class="bxf-evc__side">
+            <div class="bxf-card2">
+              <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">Quest</div></div></div>
+              <div class="bxf-card2__body bxf-evc__qform">
+                <label class="bxf-field"><span>Name</span><input type="text" maxlength="80" data-path="evolutions.1.quests.1.name" value="Ancient Fragments" class=""></label>
+                <div class="bxf-evc__row"><span class="bxf-evc__lbl">Type</span><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="evolutions.1.quests.1.type" data-seg-value="check">Checkbox</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="evolutions.1.quests.1.type" data-seg-value="counter">Counter</button></div></div>
+                <div class="bxf-evc__row"><span class="bxf-evc__lbl">Goal</span><input type="text" class="bxf-num" data-path="evolutions.1.quests.1.need" data-type="int" value="10" aria-label="Goal"><span class="bxf-evc__hint">starts at</span><input type="text" class="bxf-num" data-path="evolutions.1.quests.1.start" data-type="int" value="0" aria-label="starts at"></div>
+                <div class="bxf-evc__row"><span class="bxf-evc__lbl">Rarity</span><select data-path="evolutions.1.quests.1.rarity"><option value="junk" >Junk</option><option value="common" >Common</option><option value="uncommon" >Uncommon</option><option value="rare" >Rare</option><option value="epic" selected>Epic</option><option value="legendary" >Legendary</option><option value="mythical" >Mythical</option><option value="relic" >Relic</option><option value="masterwork" >Masterwork</option><option value="secret" >Secret</option><option value="divine" >Divine</option><option value="special" >Special</option></select></div>
+                <div class="bxf-evc__row"><span class="bxf-evc__lbl">Look</span>
+                  <input type="color" class="bxf-evc__color" data-path="evolutions.1.quests.1.look.accent" value="#9b4dff" aria-label="Accent colour"><button type="button" class="bxf-ibtn" data-evo-cfg="clearImg" data-what="accent" aria-label="Clear"><i class="fa-solid fa-xmark" inert></i></button>
+                  <select data-path="evolutions.1.quests.1.look.frame" aria-label="Frame"><option value="" selected>Its rarity&#x27;s frame</option><option value="junk" >Junk</option><option value="common" >Common</option><option value="uncommon" >Uncommon</option><option value="rare" >Rare</option><option value="epic" >Epic</option><option value="legendary" >Legendary</option><option value="mythical" >Mythical</option><option value="relic" >Relic</option><option value="masterwork" >Masterwork</option><option value="secret" >Secret</option><option value="divine" >Divine</option><option value="special" >Special</option></select></div>
+                <div class="bxf-evc__row"><span class="bxf-evc__lbl">Pictures</span>
+                  <button type="button" class="bxf-evc__thumb" data-evo-cfg="qimg" aria-label="Picture"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/aura.svg" alt=""></button>
+                  <button type="button" class="bxf-evc__thumb is-banner" data-evo-cfg="banner" aria-label="Banner"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/aura.svg" alt=""></button>
+                  <button type="button" class="bxf-ibtn" data-evo-cfg="clearImg" data-what="banner" aria-label="Clear"><i class="fa-solid fa-xmark" inert></i></button></div>
+                <div class="bxf-evc__row"><span class="bxf-evc__lbl">Optional</span><label class="bxf-switch"><input type="checkbox" data-path="evolutions.1.quests.1.optional" data-type="bool" ><span></span></label><span class="bxf-evc__hint">Never counted for the unlock.</span></div>
+                <label class="bxf-field"><span>Story</span><textarea class="bxf-config__textarea" rows="4" maxlength="4000" data-path="evolutions.1.quests.1.text">Collect 10 fragments of the shattered hilt from the Ashen Vaults.</textarea></label>
+              </div>
+            </div>
+      
+            <div class="bxf-card2 bxf-evc__gm">
+              <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">This copy</div><div class="bxf-config__desc">Locked · 1 of 4 approved</div></div></div>
+              <div class="bxf-card2__body bxf-evc__gmrows">
+                <div class="bxf-evc__gmq is-ok"><b>Goblin Slayer</b>
+                  <input type="text" class="bxf-num" data-evo-gm-value="gob" value="20" aria-label="Goblin Slayer"><span class="bxf-evc__hint">/ 20</span>
+                  <span class="bxf-evc__qs">approved</span>
+                  
+                  <button type="button" class="bxf-btn bxf-btn--quiet" data-evo-cfg="gm" data-act="reset" data-quest="gob">Reset</button>
+                </div>
+                <div class="bxf-evc__gmq"><b>Ancient Fragments</b>
+                  <input type="text" class="bxf-num" data-evo-gm-value="frag" value="6" aria-label="Ancient Fragments"><span class="bxf-evc__hint">/ 10</span>
+                  <span class="bxf-evc__qs">open</span>
+                  <button type="button" class="bxf-btn bxf-btn--quiet" data-evo-cfg="gm" data-act="approve" data-quest="frag">Approve</button>
+                  <button type="button" class="bxf-btn bxf-btn--quiet" data-evo-cfg="gm" data-act="reset" data-quest="frag">Reset</button>
+                </div>
+                <div class="bxf-evc__gmq"><b>Unbreakable</b>
+                  <span class="bxf-evc__hint">Not yet</span>
+                  <span class="bxf-evc__qs">open</span>
+                  <button type="button" class="bxf-btn bxf-btn--quiet" data-evo-cfg="gm" data-act="approve" data-quest="unb">Approve</button>
+                  <button type="button" class="bxf-btn bxf-btn--quiet" data-evo-cfg="gm" data-act="reset" data-quest="unb">Reset</button>
+                </div>
+                <div class="bxf-evc__gmq"><b>The Final Trial</b>
+                  <span class="bxf-evc__hint">Not yet</span>
+                  <span class="bxf-evc__qs">open</span>
+                  <button type="button" class="bxf-btn bxf-btn--quiet" data-evo-cfg="gm" data-act="approve" data-quest="trial">Approve</button>
+                  <button type="button" class="bxf-btn bxf-btn--quiet" data-evo-cfg="gm" data-act="reset" data-quest="trial">Reset</button>
+                </div>
+                <div class="bxf-evc__gmbar">
+                  <button type="button" class="bxf-btn bxf-btn--primary" data-evo-cfg="gm" data-act="unlock">Unlock now</button>
+                  
+                  
+                </div>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+        
+      </div>
+    </section>
     <div class="bxf-copybar" role="note"><span class="bxf-chip bxf-chip--copy">Aria Vel&#x27;s copy</span><span class="bxf-copybar__text">This copy has its own rules for 3 things and no longer follows the world item for those.</span><button type="button" class="bxf-btn" data-follow-template>Follow the world item again</button></div>
     <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="overview">
       <header class="bxf-config__head"><div><h2 class="bxf-config__title">Overview</h2><p class="bxf-config__desc">Name, rarity, requirement and flavor.</p></div></header>

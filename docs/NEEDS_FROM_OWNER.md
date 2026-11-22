@@ -525,3 +525,11 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 
 ## Evolutions on their own page (board 71 pick A, 2026-11-22)
 - An item or skill with evolutions you may see gets two tabs at the bottom: Item (or Skill) and Evolutions n / m. The item page looks exactly as before; the quests are on the Evolutions page. The sheet remembers the page per item while Foundry is open.
+
+## Evolution Quests, part 6 of 6: the GM editor (board 70 D, 2026-11-22)
+- Configure → Evolutions (side menu, under Storage): "+ Evolution" adds one with a first quest. Name, rarity, picture, story; Players see (Everything / No reward / Name only / Secret); Needs (All quests, or Any N); In order; After; Not with (both ways: Holy Blade and Cursed Blade).
+- Quests: click one to edit it on the right (name, Checkbox or Counter, goal and start, rarity, look: accent colour, frame, picture, banner; Optional; story). Arrows reorder, ✕ removes, "+ Counter quest" / "+ Checkbox quest" add.
+- Reward: "Edit reward" switches the window to the Function and Effects pages (and Skills on a branch) with a gold bar "Editing the reward of …": everything added there is the reward. "Done" (or Save) brings you back. A new name, rarity or picture is set on the Evolutions page.
+- On a world item, Save updates every copy players own (a goal changed from 20 to 10 shows on their sheets; progress over the goal is capped).
+- On a copy a player owns ("This copy"): set a counter, Approve, Reset, Unlock now, Lock again, Reveal / Hide a secret evolution. These act at once (no Save).
+- Check: closing the window while editing a reward and reopening it keeps both the item and the reward edits.
