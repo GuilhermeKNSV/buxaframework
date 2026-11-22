@@ -505,3 +505,8 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Short text is a note with a rarity accent bar; a longer one is plain body text.
 - Hover a taught move's icon on an item that teaches a branch: the Buxa hover card opens.
 - Check the inventory hover card shows "when used" once.
+
+## Evolution Quests, part 3 of 6: progress and GM approvals (board 70 C, 2026-11-22)
+- Nothing to click yet on the sheet (part 4 adds it). What exists: Finish sends a "Quest finished" card to the GMs with Approve / Reject; when enough quests are approved the GMs get "Evolution ready" with Unlock / Not yet; Unlock posts "Evolution unlocked" for everyone and the reward starts counting at once.
+- Reject keeps the progress; Not yet keeps every approval; the asking player gets a short whispered answer. A card can be settled only once (a second click says "Already settled").
+- Test in part 4, when the sheet has the buttons.

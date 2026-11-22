@@ -4165,6 +4165,60 @@
         "thenGive": "gives {name} ×{n}",
         "thenTake": "uses them all up"
       }
+    },
+    "Evo": {
+      "Card": {
+        "quest": "Quest finished",
+        "ready": "Evolution ready",
+        "unlocked": "Evolution unlocked"
+      },
+      "Act": {
+        "approve": "Approve",
+        "reject": "Reject",
+        "unlock": "Unlock",
+        "decline": "Not yet"
+      },
+      "Res": {
+        "approved": "Approved by {gm}",
+        "rejected": "Rejected by {gm}; the progress is kept",
+        "unlocked": "Unlocked by {gm}",
+        "declined": "Not yet ({gm}); the approved quests stay approved",
+        "stale": "Already settled"
+      },
+      "Tell": {
+        "approve": "The GM approved “{name}”.",
+        "reject": "The GM did not approve “{name}” yet. Your progress is kept.",
+        "decline": "The GM is not unlocking “{name}” yet. Your approved quests stay approved."
+      },
+      "Approved": "{n} of {m} approved",
+      "Done": "Done",
+      "Words": {
+        "onUse": "{amount} {resource} when used",
+        "effects": "{n} effects",
+        "things": "gives {n} items",
+        "stacks": "{n} stack rules",
+        "moves": "{n} new moves",
+        "name": "becomes {name}",
+        "rarity": "becomes {rarity}",
+        "img": "a new look",
+        "effectsOne": "an effect",
+        "thingsOne": "gives an item",
+        "stacksOne": "a stack rule",
+        "movesOne": "a new move"
+      },
+      "Why": {
+        "missing": "That item or evolution is gone.",
+        "not-owner": "Only its owner can do that.",
+        "gm-only": "Only the GM can do that.",
+        "closed": "This quest can't be changed now.",
+        "not-done": "The goal isn't reached yet.",
+        "not-ready": "Not enough quests are approved yet.",
+        "after": "Another evolution must be unlocked first.",
+        "excludes": "It can't be had together with an unlocked evolution.",
+        "already": "Already unlocked.",
+        "busy": "Someone else changed it; try again.",
+        "write-failed": "The change could not be saved."
+      }
     }
   }
 }

@@ -1,0 +1,35 @@
+/* Evolution Quests (board 70). Chat cards (C). Square corners; the rarity colour carries the identity. */
+@layer bxf.features {
+  .bxf-evocard { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 2px; padding: 9px 11px;
+    border: 1px solid color-mix(in srgb, var(--q) 55%, var(--bxf-line)); background: linear-gradient(160deg, color-mix(in srgb, var(--q) 14%, var(--bxf-surface-0)), var(--bxf-surface-0) 70%);
+    font-family: var(--bxf-font-sans); color: var(--bxf-ink); }
+  .bxf-evocard__k { font: 600 11px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--q); }
+  .bxf-evocard__row { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .bxf-evocard__q { flex: 1; min-width: 0; font: 600 16px var(--bxf-font-display); letter-spacing: 0.04em; text-transform: uppercase; color: var(--qn); overflow-wrap: anywhere; }
+  .bxf-evocard__p { flex: none; font: 600 14px var(--bxf-font-sans); color: var(--bxf-valid); }
+  .bxf-evocard__r { font-size: 13px; font-weight: 600; color: var(--bxf-valid); }
+  .bxf-evocard__m { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; font-size: 12.5px; color: var(--bxf-ink-muted); }
+  .bxf-evocard__m i { width: 16px; margin-right: 4px; color: var(--bxf-ink-faint); }
+  .bxf-evocard__b { display: flex; gap: 6px; margin-top: 8px; }
+  /* Chat is outside Buxa windows: the buttons set everything themselves (as the use card's GM buttons). */
+  .bxf-evocard__b button { flex: 1; width: auto; height: 28px; min-height: 0; margin: 0; padding: 0 10px; line-height: 1; font: 600 13px var(--bxf-font-sans);
+    border: 1px solid var(--bxf-line-strong); border-radius: var(--bxf-radius-0); background: var(--bxf-surface-1); color: var(--bxf-ink); transition: border-color 0.12s, background-color 0.12s; }
+  .bxf-evocard__b button:hover { border-color: var(--bxf-accent); }
+  .bxf-evocard__b button.bxf-btn--primary { background: var(--bxf-accent); border-color: var(--bxf-accent); color: var(--bxf-accent-ink); }
+  .bxf-evocard__res { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--bxf-line); font-size: 12.5px; font-weight: 600; }
+  .bxf-evocard__res.is-good { color: var(--bxf-valid); }
+  .bxf-evocard__res.is-bad { color: var(--bxf-ink-muted); }
+  .bxf-evocard--evolution:not(.is-unlocked) { box-shadow: 0 0 16px -6px var(--q); }
+  .bxf-evocard.is-unlocked { align-items: center; text-align: center; padding: 14px 12px; border-color: var(--q);
+    background: radial-gradient(80% 120% at 50% 0%, color-mix(in srgb, var(--q) 35%, transparent), var(--bxf-surface-0) 70%); }
+  .bxf-evocard.is-unlocked > :not(.bxf-evocard__rays) { position: relative; }
+  .bxf-evocard.is-unlocked .bxf-evocard__q { flex: none; font-size: 21px; text-shadow: 0 0 12px color-mix(in srgb, var(--q) 70%, transparent); }
+  .bxf-evocard.is-unlocked .bxf-evocard__row { justify-content: center; }
+  .bxf-evocard.is-unlocked .bxf-evocard__m { align-items: center; }
+  .bxf-evocard__rays { position: absolute; left: 50%; top: -70px; width: 220px; height: 220px; margin-left: -110px; pointer-events: none;
+    background: repeating-conic-gradient(color-mix(in srgb, var(--q) 22%, transparent) 0 6deg, transparent 6deg 18deg); opacity: 0.6;
+    animation: bxf-evo-rays 24s linear infinite; }
+  @keyframes bxf-evo-rays { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .bxf-evocard__rays { animation: none; } }
+  .bxf-evocard__tell { margin: 0; font-size: 13px; color: var(--bxf-ink); }
+}
