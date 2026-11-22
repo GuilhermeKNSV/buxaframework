@@ -1,0 +1,25 @@
+{{!-- One quest (board 70 A/B): its rarity's look, story, progress and controls. Partial "bxf-evo-quest"; the pinned
+     tracker uses it compact. --}}
+<div class="bxf-q bxf-q--{{frame}}{{#if custom}} is-custom{{/if}} is-{{state}}{{#if done}} is-full{{/if}}{{#if compact}} is-compact{{/if}}" style="--q: {{color}}" data-evo-quest="{{evo}}/{{id}}"{{#if item}} data-evo-item="{{item}}"{{/if}}>
+  {{#if banner}}<span class="bxf-q__banner" style="background-image: url('{{banner}}')" aria-hidden="true"></span>{{/if}}
+  <div class="bxf-q__head">
+    <span class="bxf-q__ic">{{#if locked}}<i class="fa-solid fa-lock" inert></i>{{else if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-flag" inert></i>{{/if}}</span>
+    <span class="bxf-q__name"><b>{{name}}</b><small>{{#if compact}}{{evoName}}{{else}}{{rarityLabel}}{{#if optional}} · {{localize "BUXA.Evo.Sheet.optional"}}{{/if}}{{/if}}</small></span>
+    {{#if canPin}}<button type="button" class="bxf-q__pin{{#if pinned}} is-on{{/if}}" data-evo-pin aria-pressed="{{#if pinned}}true{{else}}false{{/if}}" aria-label="{{localize "BUXA.Evo.Sheet.pin"}}"><i class="fa-solid fa-thumbtack" inert></i></button>{{/if}}
+  </div>
+  {{#unless locked}}{{#unless compact}}{{#if text}}<p class="bxf-q__text">{{text}}</p>{{/if}}{{/unless}}{{/unless}}
+  <div class="bxf-q__prog">
+    {{#if locked}}<span class="bxf-q__say"><i class="fa-solid fa-lock" inert></i>{{lockedSay}}</span>
+    {{else}}
+      {{#if counter}}<span class="bxf-q__bar" aria-hidden="true"><i style="width: {{pct}}%"></i></span><b class="bxf-q__num">{{value}} / {{max}}</b>
+      {{else if canCheck}}<button type="button" class="bxf-q__check" data-evo-check aria-pressed="{{#if checked}}true{{else}}false{{/if}}"><i class="fa-{{#if checked}}solid fa-square-check{{else}}regular fa-square{{/if}}" inert></i>{{#if checked}}{{localize "BUXA.Evo.Done"}}{{else}}{{localize "BUXA.Evo.Sheet.markDone"}}{{/if}}</button>
+      {{else}}<b class="bxf-q__num"><i class="fa-{{#if checked}}solid fa-square-check{{else}}regular fa-square{{/if}}" inert></i>{{#if checked}}{{localize "BUXA.Evo.Done"}}{{else}}{{localize "BUXA.Evo.Sheet.notYet"}}{{/if}}</b>{{/if}}
+      <span class="bxf-q__ctl">
+        {{#if approved}}<span class="bxf-q__stamp"><i class="fa-solid fa-check" inert></i>{{localize "BUXA.Evo.Sheet.approved"}}</span>
+        {{else if asked}}<span class="bxf-q__wait"><i class="fa-solid fa-hourglass-half" inert></i>{{localize "BUXA.Evo.Sheet.waiting"}}</span>
+        {{else if canFinish}}<button type="button" class="bxf-q__finish" data-evo-finish>{{localize "BUXA.Evo.Sheet.finish"}}</button>
+        {{else if canStep}}<button type="button" class="bxf-q__step" data-evo-step="-1" aria-label="−1"{{#unless canDown}} disabled{{/unless}}><i class="fa-solid fa-minus" inert></i></button><button type="button" class="bxf-q__step" data-evo-step="1" aria-label="+1"{{#unless canUp}} disabled{{/unless}}><i class="fa-solid fa-plus" inert></i></button>{{/if}}
+      </span>
+    {{/if}}
+  </div>
+</div>

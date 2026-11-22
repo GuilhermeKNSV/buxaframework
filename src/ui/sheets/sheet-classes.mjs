@@ -21,6 +21,7 @@ import { createCorpseWindows } from "./corpse-window.mjs";
 import { createSkillsPanel } from "../skills/skills-panel.mjs";
 import { giveLabel } from "../base/gives.mjs";
 import { wireItemTooltip } from "../base/item-tooltip.mjs";
+import { evolutionContext, wireEvolutionSheet } from "./evolution-sheet.mjs";
 import { buildTooltipContext } from "./item-tooltip-context.mjs";
 
 /**
@@ -90,6 +91,8 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
       const name = env.foundry.utils.fromUuidSync?.(need.row.uuid)?.name ?? "?";
       ctx.actions = { ...ctx.actions, canUse: false, why: game.i18n.format(`BUXA.ItemStacks.Why.${need.row.cmp}`, { n: need.row.n, name }) };
     }
+    // Board 70: the Evolutions section (this viewer's view).
+    ctx.evolutions = evolutionContext(env, item);
     return ctx;
   }
 
@@ -130,6 +133,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
     async _onFirstRender(context, options) {
       await super._onFirstRender(context, options);
       fxInfo.wire(this.element, this.bxfScope);
+      wireEvolutionSheet(env, this);
       // Board 69 (F3): a taught move's icon opens the same Buxa hover card as items in the inventory.
       wireItemTooltip(this.element, { scope: this.bxfScope, selector: "[data-item-move]", delay: 250, build: async (el) => {
         const move = foundry.utils.fromUuidSync(el.dataset.itemMove);

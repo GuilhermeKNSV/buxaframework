@@ -93,6 +93,7 @@
     <div class="bxf-card__flavor {{#if descriptionLong}}is-body{{else}}is-note{{/if}}">{{#each description}}{{#if newline}}<br>{{else}}{{#if space}} {{/if}}{{/if}}<span class="{{#if locked}}is-locked{{/if}}{{#if gmOnly}} is-gm{{/if}}">{{text}}</span>{{#if locked}}<span class="bxf-card__lock" aria-hidden="true">🔒</span>{{/if}}{{/each}}</div>
     {{/if}}
 
+    {{#if evolutions}}<div class="bxf-rule"></div>{{> bxf-evo-section evolutions}}{{/if}}
     {{#if requirementText}}<div class="bxf-card__req{{#unless view.requirement.met}} is-unmet{{/unless}}">{{requirementText}}</div>{{/if}}
     {{!-- Board 69: Use sits in the footer row, only when using the item does something. --}}
     {{#if (or meta actions.show)}}

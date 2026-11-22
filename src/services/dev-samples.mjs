@@ -26,6 +26,31 @@ export const SAMPLES = [
   { name: "Heart of the Wyrm", img: `${I}/commodities/biological/organ-heart-black.webp`, rarity: "special", typeLabel: "Artifact", increases: [inc("a", "str", 6), inc("b", "con", 50, { mode: "percent" })], effects: [fx("e", "Breathe fire for 10d6 once per day.")], requirement: { level: 20 }, flavor: "It still beats. It is still angry." }
 ];
 
+/**
+ * Board 70: an item with evolutions to try the quests before the GM editor exists (owner's example A):
+ * Awakened Blade (one quest), Divine Awakening (+20% Health max, four quests, all needed), and a secret one.
+ */
+const quest = (id, name, type, need, rarity, text, icon) => ({ id, name, text, img: `icons/svg/${icon}.svg`, rarity, look: {}, type, need: type === "counter" ? need : 1, start: 0, optional: false });
+const evolution = (id, name, rarity, extra) => ({ id, name, text: "", img: "", rarity, look: {}, show: "all", needs: { mode: "all", n: 1 }, inOrder: false, after: "", excludes: [], reward: {}, quests: [], ...extra });
+export const EVOLUTION_SAMPLE = {
+  name: "Ancient Sword", img: `${I}/weapons/swords/greatsword-guard-gold-worn.webp`, rarity: "rare", typeLabel: "Longsword",
+  dice: [dice("Slashing Damage", 1, 8)],
+  evolutions: [
+    evolution("awk", "Awakened Blade", "uncommon", { img: "icons/svg/sword.svg", quests: [quest("first", "First Blood", "check", 1, "common", "Draw blood with this blade in a real fight.", "blood")],
+      reward: { increases: [{ id: "dd", target: { kind: "stat", key: "damageDealt", field: "value" }, mode: "flat", value: 2, activation: "equipped", discovery: "revealed" }] } }),
+    evolution("div", "Divine Awakening", "divine", { img: "icons/svg/sun.svg", after: "awk", text: "The weapon has absorbed the power of countless battles. Its true form is almost ready to awaken.",
+      quests: [
+        quest("gob", "Goblin Slayer", "counter", 20, "rare", "Your weapon has tasted the blood of countless enemies, but it still hasn't reached its true potential. Defeat 20 goblins with it.", "skull"),
+        quest("frag", "Ancient Fragments", "counter", 10, "epic", "Collect 10 fragments of the shattered hilt from the Ashen Vaults.", "aura"),
+        quest("unb", "Unbreakable", "check", 1, "legendary", "Survive the Warden's onslaught without falling.", "shield"),
+        quest("trial", "The Final Trial", "check", 1, "divine", "Kneel before the Dawn Altar and offer the blade.", "sun")
+      ],
+      reward: { increases: [{ id: "hp", target: { kind: "resource", key: "hp", field: "value" }, mode: "percent", value: 20, activation: "equipped", discovery: "revealed" }] } }),
+    evolution("blood", "Bloodthirst", "mythical", { show: "secret", quests: [quest("feed", "Feed the Blade", "counter", 3, "mythical", "Let the blade drink three times.", "blood")],
+      reward: { effects: [{ id: "bt", text: "Heals you for 1d4 when it drops a creature to 0 HP.", discovery: "revealed" }] } })
+  ]
+};
+
 export function sampleRules(sample) {
   return {
     schemaVersion: ITEM_RULES_VERSION,
@@ -36,7 +61,8 @@ export function sampleRules(sample) {
     dice: sample.dice ?? [],
     increases: sample.increases ?? [],
     effects: sample.effects ?? [],
-    uses: sample.uses ?? null
+    uses: sample.uses ?? null,
+    ...(sample.evolutions ? { evolutions: sample.evolutions } : {})
   };
 }
 
@@ -44,7 +70,7 @@ export function createDevTools({ game, CONFIG }) {
   async function createSampleItems() {
     if (!game.user.isGM) return "Run this as the GM.";
     const folder = await CONFIG.Folder.documentClass.create({ name: "Buxa Samples", type: "Item" });
-    const data = SAMPLES.map((s) => {
+    const data = [...SAMPLES, EVOLUTION_SAMPLE].map((s) => {
       const rules = sampleRules(s);
       const errors = validateItemRules(rules);
       if (errors.length) throw new Error(`sample "${s.name}" is invalid: ${errors.join("; ")}`);
@@ -57,7 +83,7 @@ export function createDevTools({ game, CONFIG }) {
       };
     });
     const created = await CONFIG.Item.documentClass.createDocuments(data);
-    return `Created ${created.length} sample items in the "Buxa Samples" folder.`;
+    return `Created ${created.length} sample items in the "Buxa Samples" folder (the last, Ancient Sword, has Evolution Quests).`;
   }
   return { createSampleItems };
 }

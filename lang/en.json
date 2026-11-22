@@ -4218,6 +4218,30 @@
         "already": "Already unlocked.",
         "busy": "Someone else changed it; try again.",
         "write-failed": "The change could not be saved."
+      },
+      "Sheet": {
+        "cap": "Evolutions",
+        "count": "{n} of {m} unlocked",
+        "needsAll": "needs all {n}",
+        "needsAny": "needs any {n} of {m}",
+        "unlocked": "Unlocked",
+        "asked": "Waiting for the GM to unlock",
+        "after": "After “{name}”",
+        "excluded": "Can't be had with an unlocked evolution",
+        "questsHidden": "Quests hidden",
+        "reward": "Reward: {reward}",
+        "rewardHidden": "Reward hidden",
+        "customLook": "Quest",
+        "optional": "optional",
+        "opensAfter": "Opens when “{name}” is approved",
+        "markDone": "Mark done",
+        "notYet": "Not yet",
+        "approved": "Approved",
+        "waiting": "Waiting for the GM",
+        "finish": "Finish",
+        "pin": "Pin to the screen",
+        "secret": "Secret",
+        "sent": "Sent to the GM."
       }
     }
   }

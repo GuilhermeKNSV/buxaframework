@@ -1,6 +1,10 @@
-import { MODULE_ID } from "../../data/module.mjs";
 import { createEvolutionProgress } from "../../services/evolution-progress.mjs";
 import { createEvolutionCards, wireEvolutionCards } from "../chat/evolution-cards.mjs";
+import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
+
+let current = null;
+/** The running service and labels, for the sheet section and the tracker: { progress, resourceLabel } | null. */
+export const evolutionService = () => current;
 
 /**
  * Evolution Quests (board 70): the progress service and its chat cards. Returns the service, which the sheet
@@ -15,5 +19,9 @@ export function setupEvolutions({ env, gateway, registry }) {
     logger: { warn: (m, e) => console.warn(`Buxa | ${m}`, e) }
   });
   wireEvolutionCards({ env, progress, cards });
+  env.Hooks.once("setup", () => env.foundry.applications.handlebars.loadTemplates({
+    "bxf-evo-quest": `${TEMPLATE_ROOT}/evolutions/quest.hbs`, "bxf-evo-section": `${TEMPLATE_ROOT}/evolutions/section.hbs`
+  }));
+  current = { progress, resourceLabel };
   return progress;
 }

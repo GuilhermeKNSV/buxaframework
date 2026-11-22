@@ -32,4 +32,94 @@
   @keyframes bxf-evo-rays { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .bxf-evocard__rays { animation: none; } }
   .bxf-evocard__tell { margin: 0; font-size: 13px; color: var(--bxf-ink); }
+
+  /* The sheet section (A): one row per evolution, open rows list their quests. */
+  .bxf .bxf-evos { display: flex; flex-direction: column; gap: 8px; }
+  .bxf .bxf-evos__cap { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font: 600 11px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bxf-ink-muted); }
+  .bxf .bxf-evos__cap small { font-size: 12px; letter-spacing: 0.02em; text-transform: none; color: var(--bxf-ink-faint); }
+  .bxf .bxf-evo { border: 1px solid color-mix(in srgb, var(--q) 45%, var(--bxf-line)); background: color-mix(in srgb, var(--q) 7%, color-mix(in srgb, var(--bxf-surface-0) 55%, transparent)); }
+  .bxf .bxf-evo.is-secret { border-style: dashed; }
+  .bxf .bxf-evo.is-open { box-shadow: 0 0 18px -10px var(--q); }
+  .bxf .window-content .bxf-evo__head, .bxf .bxf-evo__head { width: 100%; height: auto; min-height: 0; margin: 0; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto 12px; gap: 9px; align-items: center;
+    padding: 7px 9px; border: 0; border-radius: 0; background: none; color: inherit; text-align: left; font: inherit; line-height: 1.2; cursor: pointer; transition: background-color 0.12s; }
+  .bxf .bxf-evo__head:hover { background: color-mix(in srgb, var(--q) 8%, transparent); }
+  .bxf .bxf-evo__head:focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: -2px; }
+  .bxf .bxf-evo__ic { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--q); background: color-mix(in srgb, var(--q) 18%, var(--bxf-surface-0)); color: var(--q); font-size: 13px; }
+  .bxf .bxf-evo__ic img { width: 76%; height: 76%; object-fit: contain; border: 0; }
+  .bxf .bxf-evo__name { min-width: 0; display: flex; flex-direction: column; }
+  .bxf .bxf-evo__name b { font: 600 15px var(--bxf-font-display); letter-spacing: 0.04em; text-transform: uppercase; color: var(--qn); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf .bxf-evo__name small { font-size: 12px; color: var(--bxf-ink-faint); overflow-wrap: anywhere; }
+  .bxf .bxf-evo__secret { color: var(--bxf-warning); font-weight: 600; }
+  .bxf .bxf-evo__count { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+  .bxf .bxf-evo__count b { font: 600 13px var(--bxf-font-sans); color: var(--bxf-text-strong); white-space: nowrap; }
+  .bxf .bxf-evo__segs { display: flex; gap: 2px; }
+  .bxf .bxf-evo__segs i { width: 10px; height: 4px; background: color-mix(in srgb, var(--q) 22%, transparent); }
+  .bxf .bxf-evo__segs i.is-on { background: var(--q); }
+  .bxf .bxf-evo__chev { color: var(--bxf-ink-faint); font-size: 11px; transition: transform 0.15s; }
+  .bxf .bxf-evo.is-open .bxf-evo__chev { transform: rotate(180deg); }
+  .bxf .bxf-evo__reward { padding: 0 9px 8px 48px; font-size: 13px; color: var(--bxf-ink-muted); }
+  .bxf .bxf-evo__reward i { margin-right: 6px; color: var(--q); }
+  .bxf .bxf-evo__reward.is-got { color: var(--bxf-valid); font-weight: 600; }
+  .bxf .bxf-evo__reward.is-got i { color: var(--bxf-valid); }
+  .bxf .bxf-evo__reward.is-hidden { color: var(--bxf-ink-faint); font-style: italic; }
+  .bxf .bxf-evo__text { margin: 0 9px 8px; padding-left: 10px; border-left: 2px solid color-mix(in srgb, var(--q) 70%, transparent); font-style: italic; font-size: 13.5px; line-height: 19px; color: var(--bxf-text-flavor); }
+  .bxf .bxf-evo__quests { display: flex; flex-direction: column; gap: 6px; padding: 0 8px 9px; }
+
+  /* A quest (A/B): the rarity gives the look; accent, frame and banner can be set per quest. */
+  .bxf .bxf-q { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px 10px 9px 12px; overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--q) 40%, var(--bxf-line)); background: linear-gradient(100deg, color-mix(in srgb, var(--q) 12%, var(--bxf-surface-0)), var(--bxf-surface-0) 70%); }
+  .bxf .bxf-q::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--q); }
+  .bxf .bxf-q:is(.bxf-q--common, .bxf-q--junk)::before { background: var(--bxf-line-strong); }
+  .bxf .bxf-q:is(.bxf-q--legendary, .bxf-q--relic, .bxf-q--masterwork) { box-shadow: inset 0 0 14px -4px color-mix(in srgb, var(--q) 60%, transparent); }
+  .bxf .bxf-q:is(.bxf-q--legendary, .bxf-q--relic, .bxf-q--masterwork, .bxf-q--divine, .bxf-q--mythical, .bxf-q--special)::after { content: ""; position: absolute; inset: 3px; pointer-events: none;
+    background: linear-gradient(var(--q), var(--q)) left top / 10px 1px no-repeat, linear-gradient(var(--q), var(--q)) left top / 1px 10px no-repeat,
+      linear-gradient(var(--q), var(--q)) right top / 10px 1px no-repeat, linear-gradient(var(--q), var(--q)) right top / 1px 10px no-repeat,
+      linear-gradient(var(--q), var(--q)) left bottom / 10px 1px no-repeat, linear-gradient(var(--q), var(--q)) left bottom / 1px 10px no-repeat,
+      linear-gradient(var(--q), var(--q)) right bottom / 10px 1px no-repeat, linear-gradient(var(--q), var(--q)) right bottom / 1px 10px no-repeat; }
+  .bxf .bxf-q:is(.bxf-q--divine, .bxf-q--mythical, .bxf-q--special) { margin: 2px; border-color: var(--q);
+    background: radial-gradient(120% 90% at 85% 0%, color-mix(in srgb, var(--q) 26%, transparent), transparent 60%), linear-gradient(100deg, color-mix(in srgb, var(--q) 14%, var(--bxf-surface-0)), var(--bxf-surface-0) 75%);
+    box-shadow: 0 0 0 1px var(--bxf-surface-0), 0 0 0 2px color-mix(in srgb, var(--q) 55%, transparent), 0 0 20px -6px var(--q); }
+  .bxf .bxf-q:is(.bxf-q--divine, .bxf-q--mythical, .bxf-q--special) .bxf-q__name b { text-shadow: 0 0 10px color-mix(in srgb, var(--q) 60%, transparent); }
+  .bxf .bxf-q.is-custom { border-color: color-mix(in srgb, var(--q) 70%, transparent); background: linear-gradient(100deg, color-mix(in srgb, var(--q) 22%, var(--bxf-surface-0)), var(--bxf-surface-0) 75%); }
+  .bxf .bxf-q__banner { position: absolute; right: -10px; top: -10px; width: 90px; height: 90px; background-size: contain; background-repeat: no-repeat; opacity: 0.14; pointer-events: none; }
+  .bxf .bxf-q__head { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 9px; align-items: center; }
+  .bxf .bxf-q__ic { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border: 1px solid color-mix(in srgb, var(--q) 70%, transparent);
+    background: color-mix(in srgb, var(--q) 16%, var(--bxf-surface-0)); color: var(--q); font-size: 12px; }
+  .bxf .bxf-q__ic img { width: 72%; height: 72%; object-fit: contain; border: 0; }
+  .bxf .bxf-q__name { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+  .bxf .bxf-q__name b { font: 600 14.5px var(--bxf-font-sans); color: var(--bxf-text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf .bxf-q__name small { font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em; color: var(--q); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf .bxf-q:is(.bxf-q--common, .bxf-q--junk, .is-compact) .bxf-q__name small { color: var(--bxf-ink-faint); font-weight: 500; }
+  .bxf .bxf-q__text { position: relative; margin: 0; font-size: 13.5px; line-height: 19px; color: var(--bxf-text-body); }
+  .bxf .bxf-q__prog { position: relative; display: flex; align-items: center; gap: 8px; min-height: 26px; }
+  .bxf .bxf-q__bar { flex: 1; min-width: 30px; height: 6px; background: color-mix(in srgb, var(--q) 16%, var(--bxf-surface-0)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--q) 35%, transparent); }
+  .bxf .bxf-q__bar i { display: block; height: 100%; background: var(--q); transition: width 0.2s; }
+  .bxf .bxf-q.is-full .bxf-q__bar i { background: linear-gradient(90deg, var(--q), color-mix(in srgb, var(--q) 30%, var(--bxf-text-strong))); }
+  .bxf .bxf-q.is-approved .bxf-q__bar i { background: var(--bxf-valid); }
+  .bxf .bxf-q__num { font: 600 13px var(--bxf-font-sans); color: var(--bxf-text-strong); white-space: nowrap; }
+  .bxf .bxf-q__num i, .bxf .bxf-q__check i { margin-right: 5px; color: var(--q); }
+  .bxf .bxf-q__ctl { margin-left: auto; display: flex; gap: 4px; align-items: center; }
+  :is(.bxf .window-content, .bxf) .bxf-q :is(.bxf-q__step, .bxf-q__check, .bxf-q__finish, .bxf-q__pin) {
+    width: auto; height: 26px; min-height: 0; margin: 0; line-height: 1; border-radius: 0; box-shadow: none; font: 600 12.5px var(--bxf-font-sans);
+    transition: border-color 0.12s, background-color 0.12s, color 0.12s; cursor: pointer; }
+  :is(.bxf .window-content, .bxf) .bxf-q .bxf-q__step { width: 26px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-1); color: var(--bxf-ink); font-size: 11px; }
+  :is(.bxf .window-content, .bxf) .bxf-q .bxf-q__step:hover:not(:disabled) { border-color: var(--q); }
+  :is(.bxf .window-content, .bxf) .bxf-q .bxf-q__step:disabled { opacity: 0.4; cursor: default; }
+  :is(.bxf .window-content, .bxf) .bxf-q .bxf-q__check { padding: 0 10px; display: inline-flex; align-items: center; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-1); color: var(--bxf-ink); }
+  :is(.bxf .window-content, .bxf) .bxf-q .bxf-q__check:hover { border-color: var(--q); }
+  :is(.bxf .window-content, .bxf) .bxf-q .bxf-q__finish { padding: 0 14px; border: 1px solid var(--bxf-accent); background: var(--bxf-accent); color: var(--bxf-accent-ink); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  :is(.bxf .window-content, .bxf) .bxf-q .bxf-q__finish:hover { filter: brightness(1.08); }
+  :is(.bxf .window-content, .bxf) .bxf-q .bxf-q__pin { width: 22px; height: 22px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--bxf-ink-faint); font-size: 11px; }
+  :is(.bxf .window-content, .bxf) .bxf-q .bxf-q__pin:hover { color: var(--bxf-ink); }
+  :is(.bxf .window-content, .bxf) .bxf-q .bxf-q__pin.is-on { color: var(--bxf-accent); }
+  .bxf .bxf-q__stamp { font: 700 11.5px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bxf-valid); border: 1px solid color-mix(in srgb, var(--bxf-valid) 55%, transparent); padding: 3px 7px; white-space: nowrap; }
+  .bxf .bxf-q__wait { font: 600 12px var(--bxf-font-sans); color: var(--bxf-warning); white-space: nowrap; }
+  .bxf .bxf-q :is(.bxf-q__stamp, .bxf-q__wait, .bxf-q__say) i { margin-right: 5px; }
+  .bxf .bxf-q__say { font-size: 12.5px; color: var(--bxf-ink-faint); }
+  .bxf .bxf-q.is-approved { opacity: 0.85; }
+  .bxf .bxf-q.is-locked { border-style: dashed; box-shadow: none; background: repeating-linear-gradient(135deg, var(--bxf-surface-0) 0 6px, color-mix(in srgb, var(--bxf-surface-1) 60%, var(--bxf-surface-0)) 6px 12px); }
+  .bxf .bxf-q.is-locked::before { opacity: 0.35; }
+  .bxf .bxf-q.is-locked .bxf-q__name b { color: var(--bxf-ink-muted); }
+  .bxf .bxf-q.is-closed { opacity: 0.6; }
+  @media (prefers-reduced-motion: reduce) { .bxf .bxf-q__bar i, .bxf .bxf-evo__chev { transition: none; } }
 }

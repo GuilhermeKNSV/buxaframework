@@ -510,3 +510,9 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Nothing to click yet on the sheet (part 4 adds it). What exists: Finish sends a "Quest finished" card to the GMs with Approve / Reject; when enough quests are approved the GMs get "Evolution ready" with Unlock / Not yet; Unlock posts "Evolution unlocked" for everyone and the reward starts counting at once.
 - Reject keeps the progress; Not yet keeps every approval; the asking player gets a short whispered answer. A card can be settled only once (a second click says "Already settled").
 - Test in part 4, when the sheet has the buttons.
+
+## Evolution Quests, part 4 of 6: on the sheet (board 70 A/B, 2026-11-22)
+- To try it now (the GM editor is part 6): as GM run `game.modules.get("buxaframework").api.dev.createSampleItems()`; the last item, **Ancient Sword**, has three evolutions: Awakened Blade (one checkbox quest, +2% damage dealt), Divine Awakening (after Awakened Blade; +20% Health max; four quests, all needed) and a secret Bloodthirst. Give it to a player's actor.
+- As the player: open the sword. Awakened Blade is open: Mark done, then Finish. As GM: Approve in chat, then Unlock on the "Evolution ready" card. Divine Awakening opens up (its quests stop saying "After Awakened Blade"): count with − / +, Finish, Approve / Reject, Unlock; the sheet shows "+20% Health max" as gained and Health max rises.
+- Check the looks: rare / epic / legendary (corner brackets) / divine (double frame and glow) quests; the secret Bloodthirst is invisible to the player and dashed with "Secret" for the GM.
+- The pin in each quest's corner arrives with part 5 (it is hidden until then).
