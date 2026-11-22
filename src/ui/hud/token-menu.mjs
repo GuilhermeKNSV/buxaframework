@@ -1,0 +1,200 @@
+import { TEMPLATE_ROOT } from "../../data/module.mjs";
+import { parseAmount, planChange, quickSteps } from "../../core/hud/amounts.mjs";
+import { buildTokenCard } from "./token-menu-context.mjs";
+import { notices } from "../base/notices.mjs";
+
+const MODE_KEY = "bxf.tokenMenu.mode";
+const pathOf = (icon) => (typeof icon?.path === "string" && icon.path.trim() ? icon.path.trim() : typeof icon === "string" ? icon : "");
+
+/**
+ * The token card (board 72 A, owner pick 2026-11-22). Right-clicking a token opens it beside the token instead of
+ * Foundry's token HUD: name, Damage / Set, one bar per Buxa resource with quick buttons, a field to type in (−12, +5,
+ * =30, 2d6) and the mouse wheel (±1). "⋯" opens Foundry's own HUD. The GM gets it on every token; a player on the
+ * tokens they own. Several selected tokens: one card, changes go to all of them.
+ * Damage / heal on a resource linked to dnd5e HP goes through Actor5e#applyDamage (temp HP, damage reduction,
+ * "damage taken %", stack rules); everything else (and Set) writes the value through progression.editResource.
+ * deps: { env, progression, float(token, text, color, kind), steps() → [n], options(tokens) → chips (later parts) }
+ */
+export function createTokenMenu({ env, progression, float = () => {}, steps = () => null, chips = () => [], onChip = () => {}, killOf = () => null, onKill = () => {} }) {
+  const L = (k) => env.game.i18n.localize(k);
+  const F = (k, d) => env.game.i18n.format(k, d);
+  const doc = env.document;
+  const box = doc.createElement("div");
+  box.className = "bxf bxf-tm";
+  box.hidden = true;
+  box.setAttribute("role", "dialog");
+  let state = null;
+  let wheel = null;
+
+  const isGM = () => env.game.user?.isGM === true;
+  const readMode = () => { try { return env.localStorage?.getItem(MODE_KEY) === "set" ? "set" : "damage"; } catch { return "damage"; } };
+  const saveMode = (m) => { try { env.localStorage?.setItem(MODE_KEY, m); } catch { /* private window: per session */ } };
+
+  /** The actors behind the tokens (a linked actor on two tokens counts once), with what this user may change. */
+  function entriesOf(tokens) {
+    const seen = new Set();
+    const out = [];
+    for (const t of tokens) {
+      const actor = t.actor;
+      if (!actor || seen.has(actor.uuid) || !(isGM() || actor.isOwner)) continue;
+      seen.add(actor.uuid);
+      const st = progression.state(actor);
+      const cfg = st.cfg?.resources ?? [];
+      out.push({
+        token: t, actor, name: t.document?.name ?? t.name ?? actor.name,
+        sub: actor.type === "character" ? F("BUXA.TokenMenu.Level", { n: st.level ?? 1 }) : L(`BUXA.TokenMenu.Type.${actor.type}`),
+        color: "var(--bxf-text-strong)",
+        resources: st.resources.map((r) => {
+          const c = cfg.find((x) => x.id === r.id) ?? {};
+          return { id: r.id, label: r.label, color: r.color, icon: pathOf(c.icon), value: r.value, max: r.max, hp: c.link === "hp",
+            temp: c.link === "hp" ? Number(actor.system?.attributes?.hp?.temp) || 0 : 0 };
+        })
+      });
+    }
+    return out;
+  }
+
+  /** Beside the token's right edge (left of it when there is no room), never off screen. */
+  function placeAt(token) {
+    const c = env.canvas;
+    if (!c?.ready || !token?.document) return;
+    const view = c.app.view.getBoundingClientRect();
+    const a = c.stage.worldTransform.apply({ x: token.x, y: token.y });
+    const b = c.stage.worldTransform.apply({ x: token.x + token.w, y: token.y + token.h });
+    const r = box.getBoundingClientRect();
+    let left = view.left + b.x + 12;
+    if (left + r.width > env.innerWidth - 8) left = view.left + a.x - r.width - 12;
+    const top = Math.min(Math.max(8, view.top + a.y), env.innerHeight - r.height - 8);
+    Object.assign(box.style, { left: `${Math.max(8, left)}px`, top: `${top}px` });
+  }
+
+  async function render({ focus = false } = {}) {
+    if (!state) return;
+    const entries = entriesOf(state.tokens);
+    if (!entries.length) return close();
+    state.entries = entries;
+    const view = buildTokenCard(entries, {
+      L, F, isGM: isGM(), canHud: true, mode: state.mode, open: state.open, typed: state.typed, steps: quickSteps(steps()),
+      chips: chips(state.tokens, state.panel), kill: killOf(state.tokens)
+    });
+    state.open = view.bars.find((b) => b.open)?.id ?? null;
+    const had = doc.activeElement?.matches?.("[data-tm-in]") ? doc.activeElement.selectionStart : null;
+    box.innerHTML = await env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/hud/token-menu.hbs`, view);
+    if (!box.parentElement) doc.body.append(box);
+    box.hidden = false;
+    placeAt(state.tokens[0]);
+    const input = box.querySelector("[data-tm-in]");
+    if (input && (focus || had !== null)) {
+      input.focus({ preventScroll: true });
+      const at = had ?? input.value.length;
+      input.setSelectionRange?.(at, at);
+    }
+  }
+
+  function open(token) {
+    const sel = (env.canvas?.tokens?.controlled ?? []).filter((t) => t.actor);
+    const tokens = sel.includes(token) ? [token, ...sel.filter((t) => t !== token)] : [token];
+    if (!entriesOf(tokens).length) return false;
+    state = { tokens, mode: readMode(), open: state?.tokens?.[0] === token ? state.open : null, typed: "", panel: null };
+    render();
+    return true;
+  }
+
+  function close() {
+    state = null;
+    box.hidden = true;
+    box.replaceChildren();
+  }
+
+  /** One change on the open (or a given) resource of every selected actor. */
+  async function apply(id, parsed) {
+    if (!state || !parsed?.ok) return;
+    let amount = parsed.number;
+    if (parsed.dice) {
+      try { amount = (await new env.Roll(parsed.dice).evaluate()).total; } catch { return notices.warn(L("BUXA.TokenMenu.BadAmount")); }
+    }
+    for (const e of state.entries ?? []) {
+      const r = e.resources.find((x) => x.id === id);
+      if (!r) continue;
+      const plan = planChange(r, parsed, amount, state.mode);
+      try {
+        if (plan.via === "damage") {
+          await e.actor.applyDamage(plan.amount);
+          float(e.token, `${plan.amount > 0 ? "−" : "+"}${Math.abs(plan.amount)} ${r.label}`, r.color || "#e05a5a", plan.amount > 0 ? "down" : "up");
+        } else if (plan.via === "set") {
+          const res = await progression.editResource(e.actor, id, "value", plan.value);
+          if (res?.ok === false) { notices.warn(L("BUXA.TokenMenu.Failed")); continue; }
+          const d = plan.value - r.value;
+          float(e.token, `${d > 0 ? "+" : "−"}${Math.abs(d)} ${r.label}`, r.color || "#8c65c6", d > 0 ? "up" : "down");
+        }
+      } catch (error) {
+        console.error("Buxa | token card change failed", error);
+        notices.warn(L("BUXA.TokenMenu.Failed"));
+      }
+    }
+    if (state) { state.typed = ""; render({ focus: true }); }
+  }
+
+  box.addEventListener("click", (e) => {
+    if (!state) return;
+    const t = e.target;
+    const mode = t.closest("[data-tm-mode]");
+    if (mode) { state.mode = mode.dataset.tmMode; saveMode(state.mode); return render(); }
+    const step = t.closest("[data-tm-step]");
+    if (step) {
+      const n = Number(step.dataset.tmStep);
+      const id = step.closest("[data-tm-res]")?.dataset.tmRes;
+      return apply(id, { ok: true, kind: "delta", sign: Math.sign(n), number: Math.abs(n) });
+    }
+    if (t.closest("[data-tm='hud']")) {
+      const token = state.tokens[0];
+      close();
+      return token?.layer?.hud?.bind(token);
+    }
+    if (t.closest("[data-tm='kill']")) return onKill(state.tokens, close);
+    const opt = t.closest("[data-tm-opt]");
+    if (opt) { state.panel = state.panel === opt.dataset.tmOpt ? null : opt.dataset.tmOpt; onChip(state.tokens, state.panel, box); return render(); }
+    const bar = t.closest("[data-tm-res]");
+    if (bar && !t.closest("input, button") && bar.dataset.tmRes !== state.open) { state.open = bar.dataset.tmRes; state.typed = ""; return render({ focus: true }); }
+    return undefined;
+  });
+  box.addEventListener("input", (e) => {
+    if (!state || !e.target.matches?.("[data-tm-in]")) return;
+    state.typed = e.target.value;
+    render();
+  });
+  box.addEventListener("keydown", (e) => {
+    if (!state) return;
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (state.typed) { state.typed = ""; render({ focus: true }); } else close(); return; }
+    if (e.key === "Enter" && e.target.matches?.("[data-tm-in]")) { e.preventDefault(); apply(state.open, parseAmount(state.typed, state.mode)); }
+  });
+  // Mouse wheel over a bar: ±1 each notch, written once the wheel stops (no write per notch).
+  box.addEventListener("wheel", (e) => {
+    const bar = e.target.closest?.("[data-tm-res]");
+    if (!state || !bar) return;
+    e.preventDefault();
+    const id = bar.dataset.tmRes;
+    if (wheel && wheel.id !== id) { clearTimeout(wheel.timer); wheel = null; }
+    wheel ??= { id, n: 0, timer: null };
+    wheel.n += e.deltaY < 0 ? 1 : -1;
+    clearTimeout(wheel.timer);
+    wheel.timer = setTimeout(() => {
+      const { n } = wheel;
+      wheel = null;
+      if (n) apply(id, { ok: true, kind: "delta", sign: Math.sign(n), number: Math.abs(n) });
+    }, 350);
+  }, { passive: false });
+
+  // Closes on a click elsewhere (not on the card), Esc, a scene change or the token going.
+  doc.addEventListener("pointerdown", (e) => { if (state && !box.contains(e.target) && !e.target.closest?.(".bxf-tm-panel")) close(); }, true);
+  doc.addEventListener("keydown", (e) => { if (state && e.key === "Escape" && !box.contains(e.target)) close(); });
+  env.Hooks.on("canvasPan", () => { if (state) placeAt(state.tokens[0]); });
+  env.Hooks.on("canvasTearDown", close);
+  env.Hooks.on("deleteToken", (d) => { if (state?.tokens.some((t) => t.id === d.id)) close(); });
+  env.Hooks.on("refreshToken", (t) => { if (state?.tokens[0] === t) placeAt(t); });
+  const redraw = (actor) => { if (state?.entries?.some((e) => e.actor === actor || e.actor?.uuid === actor?.uuid)) render(); };
+  env.Hooks.on("updateActor", redraw);
+  env.Hooks.on("updateItem", (item) => redraw(item.parent));
+
+  return { open, close, isOpen: () => Boolean(state), tokens: () => state?.tokens ?? [], render, box };
+}

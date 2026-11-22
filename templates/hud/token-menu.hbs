@@ -1,0 +1,26 @@
+{{!-- The token card (board 72 A): replaces Foundry's token HUD. --}}
+<div class="bxf-tm__h" style="--n: {{color}}">
+  <span class="bxf-tm__name">{{name}}</span>
+  <span class="bxf-tm__sub">{{sub}}</span>
+  {{#if showMore}}<button type="button" class="bxf-tm__more" data-tm="hud" aria-label="{{localize "BUXA.TokenMenu.FoundryTools"}}"><i class="fa-solid fa-ellipsis" inert></i></button>{{/if}}
+</div>
+{{#if kill}}<button type="button" class="bxf-tm__kill is-{{kill.kind}}" data-tm="kill"><i class="fa-solid fa-{{kill.icon}}" inert></i>{{kill.label}}</button>{{/if}}
+{{#unless empty}}
+<div class="bxf-tm__mode"><span class="bxf-tm__seg">{{#each modes}}<button type="button" class="{{#if on}}is-on{{/if}}" data-tm-mode="{{value}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{label}}</button>{{/each}}</span><span class="bxf-tm__hint">{{hint}}</span></div>
+{{/unless}}
+<div class="bxf-tm__bars">
+  {{#each bars}}
+  <div class="bxf-tm__rb{{#if open}} is-open{{/if}}{{#if zero}} is-zero{{/if}}" style="--rc: {{color}}" data-tm-res="{{id}}">
+    <div class="bxf-tm__top">
+      <span class="bxf-tm__ic">{{#if icon}}<img src="{{icon}}" alt="">{{/if}}</span>
+      <span class="bxf-tm__label">{{label}}</span>{{#if temp}}<span class="bxf-tm__temp">{{temp}}</span>{{/if}}
+      {{#if open}}<input type="text" class="bxf-tm__in{{#if bad}} is-bad{{/if}}" data-tm-in value="{{typed}}" placeholder="{{value}}" aria-label="{{label}}" autocomplete="off" spellcheck="false"><span class="bxf-tm__max">/ {{max}}</span>
+      {{else}}<span class="bxf-tm__val"><b>{{value}}</b> / {{max}}</span>{{/if}}
+    </div>
+    <div class="bxf-tm__bar"><i style="width: {{pct}}%"></i>{{#if prev}}<i class="is-prev" style="left: {{prev.left}}%; width: {{prev.width}}%"></i>{{/if}}{{#if gain}}<i class="is-gain" style="left: {{gain.left}}%; width: {{gain.width}}%"></i>{{/if}}</div>
+    {{#if open}}<div class="bxf-tm__q">{{#each ../down}}<button type="button" class="is-down" data-tm-step="-{{n}}">{{label}}</button>{{/each}}<span class="bxf-tm__gap"></span>{{#each ../up}}<button type="button" class="is-up" data-tm-step="{{n}}">{{label}}</button>{{/each}}</div>{{/if}}
+  </div>
+  {{/each}}
+  {{#if empty}}<p class="bxf-tm__none">{{localize "BUXA.TokenMenu.NoResources"}}</p>{{/if}}
+</div>
+{{#if chips.length}}<div class="bxf-tm__opts">{{#each chips}}<button type="button" class="bxf-tm__opt{{#if on}} is-on{{/if}}{{#if gm}} is-gm{{/if}}" data-tm-opt="{{id}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}"><i class="fa-solid fa-{{icon}}" inert></i><span>{{label}}</span>{{#if n}}<b>{{n}}</b>{{/if}}</button>{{/each}}</div>{{/if}}

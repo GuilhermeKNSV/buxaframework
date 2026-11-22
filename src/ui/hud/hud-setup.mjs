@@ -4,6 +4,7 @@ import { setupTokenStacks } from "./token-stacks.mjs";
 import { createGmToolbox } from "./gm-toolbox.mjs";
 import { setupGmShortcut } from "./gm-shortcut.mjs";
 import { giveIcon } from "../base/gives.mjs";
+import { createTokenMenu } from "./token-menu.mjs";
 
 /**
  * Things drawn over the scene (boards 67 / 68): one HTML layer that follows the canvas, stack badges under tokens,
@@ -17,8 +18,26 @@ export function setupHud({ env, registry, gateway, effectRuntime, effects, progr
   const toolbox = createGmToolbox({ env, moduleId: MODULE_ID, effectRuntime, effects, progression, giveIcon, float: (token, text, color, kind) => stacks.floatAt(token, text, color, kind) });
   const gms = setupGmShortcut({ env, moduleId: MODULE_ID, layer, toolbox, gateway, itemUse, explainUse, badgesUnder: (id) => stacks.hasBadges(id) });
   invTab?.setExtraMenu(gms.menu);
+  // Board 72 A: right-clicking a token opens the Buxa card instead of Foundry's token HUD (GM: every token; a player:
+  // the tokens they own). While GM Shortcut is on, its toolbox keeps the right-click. "⋯" on the card opens Foundry's HUD.
+  const tokenMenu = createTokenMenu({ env, progression, float: (token, text, color, kind) => stacks.floatAt(token, text, color, kind) });
+  const proto = env.CONFIG?.Token?.objectClass?.prototype;
+  if (proto?._onClickRight && !proto._onClickRight.bxfCard) {
+    const original = proto._onClickRight;
+    const wrapped = function (event, ...rest) {
+      const mine = this.actor && (env.game.user?.isGM === true || this.actor.isOwner);
+      if (!mine || (gms.isOn() && env.game.user?.isGM === true)) return original.call(this, event, ...rest);
+      // As Foundry does: right-click also selects the token (Shift keeps the others selected).
+      if (!this.controlled) this.control({ releaseOthers: !event?.shiftKey });
+      event?.stopPropagation?.();
+      if (!tokenMenu.open(this)) return original.call(this, event, ...rest);
+      return undefined;
+    };
+    wrapped.bxfCard = true;
+    proto._onClickRight = wrapped;
+  }
   // Board 68: "takes damage" / "is healed" stack rules follow damage applied through dnd5e (chat buttons, token bars,
   // Buxa effects), on the client that applied it.
   env.Hooks.on("dnd5e.applyDamage", (actor, amount) => { if (Number.isFinite(amount) && amount !== 0) effectRuntime.react(actor, amount > 0 ? "damaged" : "healed"); });
-  return { layer, stacks, toolbox, gms };
+  return { layer, stacks, toolbox, gms, tokenMenu };
 }

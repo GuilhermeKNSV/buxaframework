@@ -476,3 +476,7 @@ Status: VERIFIED (client/common source).
 ## Drops between actors (Foundry 14.369 + dnd5e 6.0.5, verified 2026-11-22, no-dupes audit)
 - Core `ActorSheetV2#_onDrop` calls `Hooks.call("dropActorSheetData", actor, sheet, data)` first; `false` cancels the drop (client/applications/sheets/actor-sheet.mjs:260).
 - dnd5e's actor sheets create a dropped item with `_onDropCreateItems(event, items, behavior)` (dnd5e.mjs:66280) and only delete the source when `behavior === "move"` (line +36): with "copy" the original stays (a duplicate). Buxa turns a player's actor-to-actor drop onto a non-Buxa sheet into a Buxa give (ui/sheets/item-drop-guard.mjs).
+
+## Token right-click (Foundry 14.369, verified 2026-11-22, board 72 token card)
+- `PlaceableObject#_onClickRight(event)` (client/canvas/placeables/placeable-object.mjs:1280): selects the token (`control({releaseOthers: !controlled && !shift})`) then `layer.hud.bind(this)` (or `close()` if it is open). Token does not override it. Buxa wraps it on `CONFIG.Token.objectClass.prototype` (after GM Shortcut's wrapper) and opens its card; "⋯" calls `token.layer.hud.bind(token)` for Foundry's HUD.
+- Damage / heal on a resource linked to HP: `Actor5e#applyDamage(amount)` (> 0 damage, < 0 healing), so dnd5e.preApplyDamage (damage reduction, damage taken %) and dnd5e.applyDamage (stack rules) run.

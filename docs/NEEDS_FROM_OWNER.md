@@ -562,3 +562,10 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 ## No dupes, third pass: the party's storage (2026-11-22)
 - Every player owns the party actor, so two players could split or merge the same party stack at the same moment from their own computers (or one split while another took it): the stack could double. Splits and merges on any actor several players own now go through the GM, in the same queue as gives and drops.
 - Try with two players: both split the same party stack at once, or one splits while the other drags it to their character: the total never grows. (A GM must be online for party splits, like for gives.)
+
+## Token card, part 1 of 3 (board 72 A, 2026-11-22)
+- Right-click a token (GM: any; player: their own): the Buxa card opens beside it instead of Foundry's HUD. "⋯" opens Foundry's HUD. Click elsewhere or Esc closes it. With GM Shortcut on (Alt), the right-click still opens the GM toolbox (part 2 merges them).
+- Each Buxa resource is a bar; click one to open it. Quick buttons −10 −5 −1 / +1 +5 +10; or type −12, +5, =30, 2d6 and press Enter (the bar stripes what will go); mouse wheel over a bar: ±1 (written when the wheel stops).
+- Damage / heal on Health goes through dnd5e (temp HP first, damage reduction, damage taken %, stack rules "takes damage"); Set writes the number. The choice is remembered.
+- Select several tokens and right-click one: one card, changes go to all.
+- Not yet: the option chips (Effects, Give, Pins, GM), Kill in the card, the setting to keep Foundry's HUD (parts 2 and 3).

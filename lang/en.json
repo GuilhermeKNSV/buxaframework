@@ -4352,6 +4352,28 @@
         "done": "Done",
         "lookName": "New name"
       }
+    },
+    "TokenMenu": {
+      "Temp": "+{n} temp",
+      "Many": "{n} × {name}",
+      "ManySub": "selected · changes go to all",
+      "Level": "Level {n}",
+      "Type": {
+        "npc": "NPC",
+        "character": "Character",
+        "vehicle": "Vehicle",
+        "group": "Group",
+        "encounter": "Encounter"
+      },
+      "Mode": {
+        "damage": "Damage / heal",
+        "set": "Set"
+      },
+      "Hint": "type −12, +5, =30 or 2d6 · wheel ±1",
+      "FoundryTools": "Foundry's token tools",
+      "NoResources": "No Buxa resources on this token.",
+      "BadAmount": "That amount can't be read.",
+      "Failed": "The change could not be saved."
     }
   }
 }
