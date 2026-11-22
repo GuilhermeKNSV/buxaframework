@@ -1,4 +1,5 @@
-import { ITEM_RULES_VERSION, defaultItemRules, readItemRules, validateItemRules } from "../core/items/rules.mjs";
+import { readPlayedRules } from "../core/items/played.mjs";
+import { ITEM_RULES_VERSION, defaultItemRules, validateItemRules } from "../core/items/rules.mjs";
 import { defaultEffect, effectOf } from "../core/effects/template.mjs";
 
 /**
@@ -11,7 +12,7 @@ export const EFFECT_ITEM_TYPE = "loot";
 export const EFFECT_IMG = "icons/svg/aura.svg";
 
 export function createEffects({ moduleId, gateway, docs, logger }) {
-  const rulesOf = (item) => readItemRules(item._source?.flags?.[moduleId]?.item);
+  const rulesOf = (item) => readPlayedRules(item._source?.flags?.[moduleId]);
 
   function list() {
     return docs.items().flatMap((item) => {

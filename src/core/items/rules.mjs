@@ -12,6 +12,7 @@ import { validateStorage } from "../storage/storage.mjs";
 import { validateSkillRules } from "../skills/skills.mjs";
 import { thingErrors } from "./things.mjs";
 import { stackRowErrors } from "./stack-rows.mjs";
+import { evolutionErrors, LAYER_LISTS } from "./evolutions.mjs";
 
 /**
  * Item rules record (flags.buxaframework.item), schema version 1. Pure.
@@ -145,6 +146,12 @@ export function validateItemRules(rules) {
   errors.push(...thingErrors(rules.things, ACTIVATIONS));
   // Board 68 C: what the item does with stacks (core/items/stack-rows).
   errors.push(...stackRowErrors(rules.stacks));
+  // Evolution Quests (board 70): each reward is checked as the same entries the item itself can have.
+  errors.push(...evolutionErrors(rules.evolutions, (layer) => {
+    const part = { ...defaultItemRules(), kind: rules.kind };
+    for (const key of [...LAYER_LISTS, "moves"]) if (layer[key] !== undefined) part[key] = layer[key];
+    return validateItemRules(part);
+  }));
   if (rules.display !== undefined) validateDisplay(rules.display, rules.dice, err);
   for (const [name, list] of [["increases", rules.increases], ["effects", rules.effects]]) {
     if (!Array.isArray(list)) continue;

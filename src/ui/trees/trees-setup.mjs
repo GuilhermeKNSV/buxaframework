@@ -1,3 +1,4 @@
+import { readPlayedRules } from "../../core/items/played.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
 import { createTreeBuilds } from "../../services/tree-builds.mjs";
 import { createTrees } from "../../services/trees.mjs";
@@ -12,7 +13,6 @@ import { AuthorityRejection } from "../../services/authority.mjs";
 import { createTreeRewards, isGranted } from "../../services/tree-rewards.mjs";
 import { notices } from "../base/notices.mjs";
 import { createItemThings } from "../../services/item-things.mjs";
-import { readItemRules } from "../../core/items/rules.mjs";
 
 /**
  * Skill trees (board 59, owner 2026-11-14), wired at init: the service (trees on JournalEntry documents in a Buxa
@@ -163,7 +163,7 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
   env.Hooks.on("preDeleteActiveEffect", guard);
   // Board 65: items that give other items, skills and effects while worn. The client that made the change syncs.
   const things = createItemThings({
-    moduleId: MODULE_ID, readRules: readItemRules, logger: { error: (m, e) => console.error(`Buxa | ${m}`, e) },
+    moduleId: MODULE_ID, readRules: readPlayedRules, logger: { error: (m, e) => console.error(`Buxa | ${m}`, e) },
     skills: skills ?? { teach: async () => ({ ok: false }) }, effects: effects ?? { dropCondition: async () => ({ ok: false }) },
     docs: {
       resolve: (uuid) => env.foundry.utils.fromUuid(uuid).catch(() => null),

@@ -6,7 +6,7 @@ import { readLoadout, slottedSkillIds, isSkillKind } from "../core/skills/skills
  * worn (or carried) items give and takes back what they no longer give. Runs one at a time per actor, so a burst of
  * changes (equip, then a hook from what was just made) never gives twice. Made documents carry the "granted" mark
  * { item, thing }: players cannot drop, give or delete them; only this sync (and the GM) removes them.
- * deps: { moduleId, readRules(flag) → rules | null,
+ * deps: { moduleId, readRules(moduleFlags) → the played rules | null (board 70: unlocked evolutions give things too),
  *   docs: { resolve(uuid), create(actor, [data]) → [doc], removeItems(actor, ids), removeEffects(actor, ids),
  *           markEffect(actor, id, flags) },
  *   skills: { teach(actor, uuid, { extra }) → { ok, reason? } }, effects: { dropCondition(actor, uuid) → { ok, id } },
@@ -31,7 +31,7 @@ export function createItemThings({ moduleId, readRules, docs, skills, effects, l
       const src = it._source ?? {};
       const key = givenKey(src.flags);
       if (key) have.push({ key, docId: it.id, type: "Item" });
-      const rules = readRules(src.flags?.[moduleId]?.item);
+      const rules = readRules(src.flags?.[moduleId]);
       items.push({
         id: it.id, given: Boolean(src.flags?.[moduleId]?.granted), quantity: src.system?.quantity ?? 1,
         equipped: src.system?.equipped === true || (isSkillKind(rules?.kind) && slotted.has(it.id)), things: rules?.things ?? null
@@ -101,7 +101,7 @@ export function createItemThings({ moduleId, readRules, docs, skills, effects, l
   function involved(actor) {
     for (const it of actor?.items ?? []) {
       const f = it._source?.flags?.[moduleId];
-      if (f?.granted?.item || (Array.isArray(f?.item?.things) && f.item.things.length)) return true;
+      if (f?.granted?.item || (Array.isArray(f?.item?.things) && f.item.things.length) || (f?.item?.evolutions ?? []).some((e) => e?.reward?.things?.length)) return true;
     }
     for (const ae of actor?.effects ?? []) if (ae._source?.flags?.[moduleId]?.granted?.item) return true;
     return false;

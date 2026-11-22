@@ -1,4 +1,4 @@
-import { readItemRules } from "../../core/items/rules.mjs";
+import { readPlayedRules } from "../../core/items/played.mjs";
 import { notices } from "../base/notices.mjs";
 import { spreadBars } from "./gm-toolbox-context.mjs";
 
@@ -129,7 +129,7 @@ export function setupGmShortcut({ env, moduleId, layer, toolbox, gateway, itemUs
   async function usePin(token, itemId) {
     const item = token.actor?.items.get(itemId);
     if (!item) return;
-    const rules = readItemRules(item._source?.flags?.[moduleId]?.item);
+    const rules = readPlayedRules(item._source?.flags?.[moduleId]);
     // Exactly as from the sheet: Buxa's use (charges, dice, effects, chat card), or the system's own.
     if (rules) { const res = await itemUse.use(item, rules); if (!res?.ok) explainUse(res); return; }
     await item.use?.({ legacy: false });

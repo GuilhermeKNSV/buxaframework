@@ -1,6 +1,6 @@
+import { readPlayedRules } from "../core/items/played.mjs";
 import { readNpc, applyOverride } from "../core/npc/npc.mjs";
 import { MODULE_ID } from "../data/module.mjs";
-import { readItemRules } from "../core/items/rules.mjs";
 import { readLedger, levelOf, availableOf, awardsOf, spentOf, POOLS, addAward } from "../core/progression/ledger.mjs";
 import { spendPoints, refundPoints, changeLevel, claimRebirth, recalculate } from "../core/progression/actions.mjs";
 import { attributeState, proficiencyState } from "../core/progression/stats.mjs";
@@ -37,7 +37,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     const slotted = slottedSkillIds(readLoadout(actor._source?.flags?.[MODULE_ID]?.skills),
       [...(actor.items ?? [])].map((it) => ({ id: it.id, branchOf: it._source?.flags?.[MODULE_ID]?.skill?.branchOf })));
     for (const item of actor.items ?? []) {
-      const rules = readItemRules(item._source?.flags?.[MODULE_ID]?.item);
+      const rules = readPlayedRules(item._source?.flags?.[MODULE_ID]);
       const quantity = item._source?.system?.quantity ?? 1;
       if (!rules || !(quantity > 0)) continue;
       const equipped = item._source?.system?.equipped === true || (isSkillKind(rules.kind) && slotted.has(item.id));

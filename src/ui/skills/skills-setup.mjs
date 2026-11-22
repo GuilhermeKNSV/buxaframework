@@ -1,5 +1,5 @@
+import { readPlayedRules } from "../../core/items/played.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
-import { readItemRules } from "../../core/items/rules.mjs";
 import { createSkills } from "../../services/skills.mjs";
 import { notices } from "../base/notices.mjs";
 
@@ -14,7 +14,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 export function setupSkills({ env, gateway, registry }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
-  const rulesOf = (item) => readItemRules(item?._source?.flags?.[MODULE_ID]?.item ?? item?.flags?.[MODULE_ID]?.item);
+  const rulesOf = (item) => readPlayedRules(item?._source?.flags?.[MODULE_ID] ?? item?.flags?.[MODULE_ID]);
   const lim = (k) => { const n = registry.get(k); return Number.isInteger(n) && n > 0 ? n : null; };
   const skills = createSkills({
     gateway, rulesOf, limits: () => ({ skill: lim("skillSlots"), passive: lim("passiveSlots") }),

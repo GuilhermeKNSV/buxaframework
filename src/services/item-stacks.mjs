@@ -1,3 +1,4 @@
+import { readPlayedRules } from "../core/items/played.mjs";
 import { MODULE_ID } from "../data/module.mjs";
 import { readItemRules } from "../core/items/rules.mjs";
 import { checkNeeds, compare, chanceHits, ifDamageFormula } from "../core/items/stack-rows.mjs";
@@ -86,7 +87,7 @@ export function createItemStacks({ effects, docs, roll, now = () => Date.now() }
   async function confirm(entry) {
     if (docs.user().isGM !== true) return { ok: false, reason: "not-allowed" };
     const item = await docs.fromUuid(entry?.item);
-    const rules = readItemRules(item?._source?.flags?.[MODULE_ID]?.item);
+    const rules = readPlayedRules(item?._source?.flags?.[MODULE_ID]);
     const row = rules?.stacks?.find((r) => r.id === entry?.stack?.row);
     if (!item || !row) return { ok: false, reason: "missing-effect" };
     const actor = await docs.fromUuid(entry.target);

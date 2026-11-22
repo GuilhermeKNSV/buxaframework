@@ -44,7 +44,7 @@ describe("things an item gives (service)", () => {
   function setup(actor) {
     const log = [];
     const svc = createItemThings({
-      moduleId: M, readRules: (f) => f ?? null, logger: { error: () => {} },
+      moduleId: M, readRules: (f) => f?.item ?? null, logger: { error: () => {} },
       skills: { teach: async (_a, uuid, { extra }) => { log.push(["teach", uuid, extra.granted]); return { ok: true }; } },
       effects: { dropCondition: async (_a, uuid) => { log.push(["effect", uuid]); return { ok: true, id: "fx1" }; } },
       docs: {

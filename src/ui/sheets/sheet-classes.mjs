@@ -1,3 +1,5 @@
+import { readPlayedRules } from "../../core/items/played.mjs";
+import { evolvedLook, readProgress } from "../../core/items/evolutions.mjs";
 import { createBagWindows } from "./bag-window.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { explainUse } from "../base/use-why.mjs";
@@ -14,8 +16,6 @@ import { normalizeShape, sizeOf } from "../../core/inventory/geometry.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { createEffectInfo } from "../base/effect-info.mjs";
-import { readVersioned } from "../../core/versioned.mjs";
-import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mjs";
 import { createDropTable } from "./drop-table.mjs";
 import { createCorpseWindows } from "./corpse-window.mjs";
 import { createSkillsPanel } from "../skills/skills-panel.mjs";
@@ -49,18 +49,21 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
       : null;
     const weight = item.system.weight?.value ?? item.system.weight;
     // Board 68 C: an item that needs stacks its user does not have is locked, and says why.
-    const need = itemUse?.stackCheck?.(item, readItemRules(item._source.flags?.[MODULE_ID]?.item)) ?? { ok: true };
+    const need = itemUse?.stackCheck?.(item, readPlayedRules(item._source.flags?.[MODULE_ID])) ?? { ok: true };
+    // Board 70: an unlocked evolution may give the item a new name or picture.
+    const played = readPlayedRules(item._source.flags?.[MODULE_ID]);
+    const look = evolvedLook(played, readProgress(item._source.flags?.[MODULE_ID]?.evolution));
     const ctx = prepareItemSheetContext({
       usedElsewhere: itemUse?.usedElsewhere?.(item) === true,
       item: {
-        name: item.name,
-        img: item.img,
+        name: look.name ?? item.name,
+        img: look.img ?? item.img,
         typeName: game.i18n.localize(CONFIG.Item.typeLabels?.[item.type] ?? item.type),
         native: { type: item.type, subtype: item._source?.system?.type?.value },
         // Board 59: given by a skill tree node ("Mage · Iron Will").
         grantedBy: (() => { const g = item._source.flags?.[MODULE_ID]?.granted; const t = g ? game.journal?.get(g.tree)?._source?.flags?.[MODULE_ID]?.tree : null; return t ? [t.name, t.nodes?.[g.node]?.label].filter(Boolean).join(" · ") : null; })(),
         weight: typeof weight === "number" ? weight : null,
-        flagRules: item._source.flags?.[MODULE_ID]?.item,
+        flagRules: played ?? item._source.flags?.[MODULE_ID]?.item,
         usageFlag: item._source.flags?.[MODULE_ID]?.usage,
         owned: item.isOwner,
         actor: actor ? { abilities, level: actor.system.details?.level ?? null } : null
@@ -139,8 +142,8 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
 
     /** Valid rules of this item, or null (damaged/legacy rules are never used). */
     #rules() {
-      const read = readVersioned(this.document._source.flags?.[MODULE_ID]?.item, [ITEM_RULES_VERSION]);
-      return read.ok && validateItemRules(read.value).length === 0 ? read.value : null;
+      // Board 70: the item as it plays (its unlocked evolutions included).
+      return readPlayedRules(this.document._source.flags?.[MODULE_ID]);
     }
 
     #stats() {

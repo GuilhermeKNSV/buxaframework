@@ -1,8 +1,8 @@
+import { readPlayedRules } from "../../core/items/played.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
-import { readItemRules } from "../../core/items/rules.mjs";
 import { chargeState } from "../../core/items/uses.mjs";
 import { placesOf } from "../../core/hotbar/hotbar.mjs";
 import { readLoadout, readSkillFlag, skillUsable } from "../../core/skills/skills.mjs";
@@ -52,7 +52,7 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
   function itemsOf(a) {
     const map = new Map();
     for (const it of a?.items ?? []) {
-      const rules = readItemRules(it._source.flags?.[MODULE_ID]?.item);
+      const rules = readPlayedRules(it._source.flags?.[MODULE_ID]);
       const ch = rules ? chargeState(rules, it._source.flags?.[MODULE_ID]?.usage) : { limited: false };
       map.set(it.id, { name: it.name, img: it.img, rarity: rules?.rarity ?? "common", quantity: it._source.system?.quantity ?? 1, uses: ch.limited ? { remaining: ch.remaining, max: ch.max } : null, exhausted: ch.limited && ch.exhausted });
     }
@@ -125,7 +125,7 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
     const item = a?.items.get(slotEl.dataset.itemId);
     if (!item || Date.now() < busyUse) return;
     busyUse = Date.now() + 400;
-    const rules = readItemRules(item._source.flags?.[MODULE_ID]?.item);
+    const rules = readPlayedRules(item._source.flags?.[MODULE_ID]);
     if (!rules) return item.sheet?.render({ force: true });
     // A skill unequipped after it was put on the bar keeps its shortcut, but only an equipped one is used.
     const lo = readLoadout(a._source?.flags?.[MODULE_ID]?.skills);
@@ -145,7 +145,7 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
     const item = a?.items.get(slotEl.dataset.itemId);
     if (!item) return;
     // The one right-click menu (board 34 B), opened beside the slot.
-    const rarity = readItemRules(item._source.flags?.[MODULE_ID]?.item)?.rarity ?? "common";
+    const rarity = readPlayedRules(item._source.flags?.[MODULE_ID])?.rarity ?? "common";
     const pick = await openItemMenu({
       doc, anchor: slotEl, title: item.name, subtitle: L(`BUXA.Rarity.${rarity}`), color: rarityColorVar(rarity),
       entries: [

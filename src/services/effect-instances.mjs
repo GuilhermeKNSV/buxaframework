@@ -1,4 +1,4 @@
-import { readItemRules } from "../core/items/rules.mjs";
+import { readPlayedRules } from "../core/items/played.mjs";
 import { readLoadout, slottedSkillIds } from "../core/skills/skills.mjs";
 import { descriptionOf } from "../core/items/writing.mjs";
 import { effectOf } from "../core/effects/template.mjs";
@@ -43,7 +43,7 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
   /** The template behind an effect item, read fresh; null when it is gone or not an effect. */
   async function loadTemplate(uuid) {
     const item = await docs.fromUuid(uuid);
-    const rules = readItemRules(item?._source?.flags?.[moduleId]?.item);
+    const rules = readPlayedRules(item?._source?.flags?.[moduleId]);
     const effect = effectOf(rules);
     return effect ? { uuid, name: item.name, img: item.img, rarity: rules.rarity, description: descriptionOf(rules).text, effect } : null;
   }
@@ -213,7 +213,7 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
   async function confirm(entry) {
     if (getUser().isGM !== true) return { ok: false, reason: "not-allowed" };
     const item = await docs.fromUuid(entry?.item);
-    const att = attachedOf(readItemRules(item?._source?.flags?.[moduleId]?.item), "use").find((a) => a.id === entry?.attachment);
+    const att = attachedOf(readPlayedRules(item?._source?.flags?.[moduleId]), "use").find((a) => a.id === entry?.attachment);
     if (!item || !att) return { ok: false, reason: "missing-effect" };
     // The card's data could have been written by anyone: the user named in it must own the item.
     const by = docs.user(entry.by);
@@ -232,7 +232,7 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     const sender = docs.user(senderId);
     const item = await docs.fromUuid(payload?.item);
     if (!sender || !item || item.testUserPermission?.(sender, "OWNER") !== true) throw new AuthorityRejection("not-allowed");
-    const att = attachedOf(readItemRules(item._source?.flags?.[moduleId]?.item), "use").find((a) => a.id === payload.attachment);
+    const att = attachedOf(readPlayedRules(item._source?.flags?.[moduleId]), "use").find((a) => a.id === payload.attachment);
     if (!att || att.target === "self") throw new AuthorityRejection("not-allowed");
     const actor = await docs.fromUuid(payload.actor);
     if (!actor || actor.documentName !== "Actor") throw new AuthorityRejection("no-target");
@@ -318,7 +318,7 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
       for (const item of actor.items ?? []) {
         const on = slotted.has(item.id) || (item._source?.system?.equipped === true && (item._source?.system?.quantity ?? 1) > 0);
         if (!on) continue;
-        for (const attachment of attachedOf(readItemRules(item._source?.flags?.[moduleId]?.item), "equipped")) {
+        for (const attachment of attachedOf(readPlayedRules(item._source?.flags?.[moduleId]), "equipped")) {
           worn.push({ itemId: item.id, itemUuid: item.uuid, itemName: item.name, attachment });
         }
       }

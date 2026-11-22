@@ -1,8 +1,8 @@
+import { readPlayedRules } from "../../core/items/played.mjs";
 import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { buildPaneView, PICKER_PAGE } from "./pane-context.mjs";
 import { unplaced, isPlayerActor } from "../../services/encounter.mjs";
-import { readItemRules } from "../../core/items/rules.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { rollMenu } from "../sheets/actor-sheet-context.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
@@ -24,7 +24,7 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
   const why = (code) => { const k = `BUXA.Cp.Why.${code}`; return env.game.i18n.has?.(k) ? L(k) : code; };
   const sign = (n) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`);
 
-  const itemView = (item) => ({ id: item.id, img: item.img, name: item.name, color: rarityColorVar(readItemRules(item._source?.flags?.[MODULE_ID]?.item)?.rarity ?? "common") });
+  const itemView = (item) => ({ id: item.id, img: item.img, name: item.name, color: rarityColorVar(readPlayedRules(item._source?.flags?.[MODULE_ID])?.rarity ?? "common") });
 
   // Hooks are registered once for every pane (the sidebar one and pop-outs), never once per window (M12 leak pass).
   const panes = new Set();
@@ -234,7 +234,7 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
       if (!actor || !env.game.user.isGM) return;
       if (k === "use") {
         const item = actor.items.get(b.dataset.item);
-        if (item) await itemUse.use(item, readItemRules(item._source?.flags?.[MODULE_ID]?.item));
+        if (item) await itemUse.use(item, readPlayedRules(item._source?.flags?.[MODULE_ID]));
         return;
       }
       const src = progression.state(actor).attributes[b.dataset.attr];

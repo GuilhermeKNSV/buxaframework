@@ -1,3 +1,4 @@
+import { readPlayedRules } from "../../core/items/played.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { createInventoryBags } from "./inventory-bags.mjs";
@@ -303,7 +304,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     const doc = actor.items.get(id);
     const model = inventory.itemsOf(actor).find((i) => i.id === id);
     if (!doc || !model) return;
-    const rules = readItemRules(doc._source.flags?.[MODULE_ID]?.item);
+    const rules = readPlayedRules(doc._source.flags?.[MODULE_ID]);
     // Items R99: entries that do not apply right now stay, greyed, and say why.
     const acts = itemContextFor ? itemContextFor(doc).actions : { canUse: true, showRecharge: false, why: "", rechargeLabel: L("BUXA.Item.RechargeAction") };
     const usable = rules && (rules.dice.length || rules.uses || rules.onUse?.length || rules.stacks?.length);

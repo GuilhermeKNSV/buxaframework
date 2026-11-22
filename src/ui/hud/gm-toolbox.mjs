@@ -1,5 +1,5 @@
+import { readPlayedRules } from "../../core/items/played.mjs";
 import { TEMPLATE_ROOT } from "../../data/module.mjs";
-import { readItemRules } from "../../core/items/rules.mjs";
 import { attachedOf } from "../../core/effects/attach.mjs";
 import { isStack, maxOf } from "../../core/effects/stacks.mjs";
 import { shortLine } from "../apps/effects-context.mjs";
@@ -63,7 +63,7 @@ export function createGmToolbox({ env, moduleId, effectRuntime, effects, progres
 
   // ---- related stacks and effects -------------------------------------------------------------------------
   const effectUuids = (item) => {
-    const rules = readItemRules(item._source?.flags?.[moduleId]?.item);
+    const rules = readPlayedRules(item._source?.flags?.[moduleId]);
     if (!rules) return [];
     const things = (Array.isArray(rules.things) ? rules.things : []).filter((t) => t.kind === "effect").map((t) => t.uuid);
     // Board 68 C: the stacks an item gives, needs, uses up or checks.
@@ -86,7 +86,7 @@ export function createGmToolbox({ env, moduleId, effectRuntime, effects, progres
       if (!a || seen.has(a.id) || (a.type === "character" && a.hasPlayerOwner)) continue;
       seen.add(a.id);
       for (const item of a.items ?? []) {
-        const rules = readItemRules(item._source?.flags?.[moduleId]?.item);
+        const rules = readPlayedRules(item._source?.flags?.[moduleId]);
         const u = rules ? attachedOf(rules, "use").filter((x) => x.target !== "self").map((x) => x.uuid).concat((rules.stacks ?? []).filter((r) => r.who === "target" && r.kind === "give").map((r) => r.uuid)) : [];
         if (u.length) out.push({ from: "scene", label: F("BUXA.GmShortcut.FromItem", { who: a.name, item: item.name }), uuids: u });
       }
