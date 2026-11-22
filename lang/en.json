@@ -4248,6 +4248,11 @@
         "title": "Quests",
         "fold": "Fold the quests",
         "pinned": "Pinned to the screen. Drag a card by its name to move it."
+      },
+      "Tab": {
+        "item": "Item",
+        "skill": "Skill",
+        "evolutions": "Evolutions"
       }
     }
   }

@@ -1,6 +1,5 @@
 {{!-- The Evolutions section of an item or skill sheet (board 70 A). Partial "bxf-evo-section". --}}
 <div class="bxf-evos">
-  <div class="bxf-evos__cap"><span>{{cap}}</span><small>{{count}}</small></div>
   {{#each evolutions}}
   <div class="bxf-evo{{#if open}} is-open{{/if}}{{#if gmSecret}} is-secret{{/if}}{{#if unlocked}} is-unlocked{{/if}}" style="--q: {{color}}; --qn: {{nameColor}}">
     <button type="button" class="bxf-evo__head" data-evo-toggle="{{id}}" aria-expanded="{{#if open}}true{{else}}false{{/if}}">

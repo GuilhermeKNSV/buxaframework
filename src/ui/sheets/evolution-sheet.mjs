@@ -7,11 +7,17 @@ import { notices } from "../base/notices.mjs";
 
 /** Which evolutions are open on which item, for this client (missing: the first one still in progress). */
 const openState = new Map();
+/** Board 71: which page each item's sheet shows here ("item" unless "evolutions" was picked). */
+const pageState = new Map();
 
 /**
  * The Evolutions section on an item or skill sheet (board 70 A): its view for this viewer, and the clicks
  * (open / close, − / +, Mark done, Finish, pin). Progress changes go through the evolution-progress service; the
  * sheet and the pinned tracker redraw when the item's flag changes, so both always agree.
+ */
+/**
+ * → null (no evolutions this viewer may see) | { tab, view }. Board 71 (owner pick A): the evolutions live on their own
+ * page of the sheet, behind two tabs at the bottom (Item / Evolutions n / m); view is built only on that page.
  */
 export function evolutionContext(env, item) {
   const rules = readItemRules(item._source?.flags?.[MODULE_ID]?.item);
@@ -19,10 +25,17 @@ export function evolutionContext(env, item) {
   const svc = evolutionService();
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
-  return buildEvolutionView(rules, readProgress(item._source.flags?.[MODULE_ID]?.evolution), {
+  const view = buildEvolutionView(rules, readProgress(item._source.flags?.[MODULE_ID]?.evolution), {
     L, F, isGM: env.game.user.isGM === true, isOwner: item.isOwner === true, resourceLabel: svc?.resourceLabel,
     open: openState.get(item.uuid), pinned: svc?.pins?.setFor(item.uuid), canPin: Boolean(svc?.pins) && Boolean(item.actor)
   });
+  if (!view) return null;
+  const on = pageState.get(item.uuid) === "evolutions";
+  const skill = ["magic", "passive", "branch"].includes(rules.kind);
+  return {
+    view: on ? view : null,
+    tab: { on, count: view.count, itemLabel: L(skill ? "BUXA.Evo.Tab.skill" : "BUXA.Evo.Tab.item"), itemIcon: skill ? "wand-sparkles" : "khanda", evoLabel: L("BUXA.Evo.Tab.evolutions") }
+  };
 }
 
 /** − / +, Mark done and Finish on one quest card (the sheet and the tracker share this). */
@@ -47,6 +60,11 @@ export async function questAction(env, card, target, item) {
 export function wireEvolutionSheet(env, sheet) {
   sheet.bxfScope.listen(sheet.element, "click", async (e) => {
     const item = sheet.document;
+    const page = e.target.closest?.("[data-evo-page]");
+    if (page) {
+      pageState.set(item.uuid, page.dataset.evoPage);
+      return sheet.render();
+    }
     const toggle = e.target.closest?.("[data-evo-toggle]");
     if (toggle) {
       const id = toggle.dataset.evoToggle;

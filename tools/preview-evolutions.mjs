@@ -64,7 +64,10 @@ p2 = askQuest(r2, p2, "div", "unb").progress;
 function sheet(r, prog, o, width) {
   const ctx = prepareItemSheetContext({ item: { name: "Ancient Sword", img: icon("icons/weapons/swords/greatsword-guard-gold-worn.webp"), typeName: "Weapon", weight: 3, flagRules: r, owned: true, actor: { abilities: {}, level: 5 } },
     isGM: o.isGM, localize, format, targetLabel: () => "Strength", resourceLabel: (id) => (id === "hp" ? "Health" : id) });
-  ctx.evolutions = buildEvolutionView(r, prog, opts(o));
+  const view = buildEvolutionView(r, prog, opts(o));
+  // Board 71: the evolutions are a page of their own behind the bottom tabs.
+  ctx.evolutions = o.page === "item" ? null : view;
+  ctx.evoTab = { on: o.page !== "item", count: view.count, itemLabel: "Item", itemIcon: "khanda", evoLabel: "Evolutions" };
   return `<div class="application bxf bxf-item-sheet themed theme-dark" style="position:relative;left:auto;top:auto;width:${width}px;max-height:none"><section class="window-content">${sheetTpl(ctx)}</section></div>`;
 }
 const looks = ["common", "uncommon", "rare", "epic", "legendary", "divine", "mythical"].map((r, i) => {
@@ -82,6 +85,7 @@ for (const [suffix, width] of [["", 380], ["-narrow", 300]]) {
   const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}
 <style>body{margin:0;padding:20px;background:#1d2027;display:flex;gap:24px;align-items:flex-start}.application{width:${width}px}.window-content{display:block}.cap{color:#9aa3b5;font:600 12px sans-serif;margin-bottom:6px;text-transform:uppercase}.looks{width:${width}px;display:flex;flex-direction:column;gap:8px}</style>
 </head><body class="${BODY_CLASSES}">
+${col("Owner · item page", sheet(r1, p, { isOwner: true, page: "item" }, width))}
 ${col("Owner · in order", sheet(r1, p, { isOwner: true }, width))}
 ${col("Owner · full and waiting", sheet(r2, p2, { isOwner: true, open: new Set(["div"]) }, width))}
 ${col("GM · secret shown", sheet(r1, p, { isGM: true, isOwner: true, open: new Set(["blood"]) }, width))}
@@ -89,7 +93,7 @@ ${col("Quest looks", `<div class="bxf looks">${looks.map((v) => questTpl(v)).joi
 </body></html>`;
   const file = `${root}design/previews/evolutions${suffix}.html`;
   writeFileSync(file, html);
-  const page = await browser.newPage({ viewport: { width: 4 * (width + 24) + 40, height: 1300 } });
+  const page = await browser.newPage({ viewport: { width: 5 * (width + 24) + 40, height: 1300 } });
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${root}design/previews/evolutions${suffix}.png`, fullPage: true });

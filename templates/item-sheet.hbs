@@ -1,4 +1,4 @@
-<article class="bxf-card bxf-card--{{view.rarity}} {{tintClass}}" style="--c: {{rarityColor}}; --n0: {{nameColor}}">
+<article class="bxf-card bxf-card--{{view.rarity}} {{tintClass}}{{#if evoTab}} has-ctabs{{/if}}{{#if evoTab.on}} is-evo-page{{/if}}" style="--c: {{rarityColor}}; --n0: {{nameColor}}">
   <div class="bxf-fx bxf-fx--scratch"></div><div class="bxf-fx bxf-fx--growth"></div><div class="bxf-fx bxf-fx--smoke"></div>
   <div class="bxf-fx bxf-fx--beam"></div><div class="bxf-fx bxf-fx--rayswrap"><div class="bxf-fx--rays"></div></div><div class="bxf-fx bxf-fx--rune"></div>
   {{#if fx.mythical}}
@@ -108,4 +108,10 @@
     {{/if}}
     {{#if warning}}<div class="bxf-card__warn">{{warning}}</div>{{/if}}
   </div>
+  {{#if evoTab}}
+  <nav class="bxf-ctabs">
+    <button type="button" class="{{#unless evoTab.on}}is-on{{/unless}}" data-evo-page="item" aria-pressed="{{#if evoTab.on}}false{{else}}true{{/if}}"><i class="fa-solid fa-{{evoTab.itemIcon}}" inert></i>{{evoTab.itemLabel}}</button>
+    <button type="button" class="{{#if evoTab.on}}is-on{{/if}}" data-evo-page="evolutions" aria-pressed="{{#if evoTab.on}}true{{else}}false{{/if}}"><i class="fa-solid fa-dna" inert></i>{{evoTab.evoLabel}}<b>{{evoTab.count}}</b></button>
+  </nav>
+  {{/if}}
 </article>

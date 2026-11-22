@@ -92,7 +92,9 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
       ctx.actions = { ...ctx.actions, canUse: false, why: game.i18n.format(`BUXA.ItemStacks.Why.${need.row.cmp}`, { n: need.row.n, name }) };
     }
     // Board 70: the Evolutions section (this viewer's view).
-    ctx.evolutions = evolutionContext(env, item);
+    const evo = evolutionContext(env, item);
+    ctx.evolutions = evo?.view ?? null;
+    ctx.evoTab = evo?.tab ?? null;
     return ctx;
   }
 

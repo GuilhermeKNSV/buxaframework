@@ -522,3 +522,6 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - − / +, Mark done and Finish work from the stack; the sheet follows at once (and the other way round).
 - Drag the stack by its header; fold it to one bar with the arrow. Drag a card by its name out of the stack: it stays alone where dropped; drag it back onto the stack to rejoin. Positions are remembered per player (also after a reload).
 - Pin quests from two items; unpin from the stack's pin or the sheet's. Delete the item: its pinned quests disappear.
+
+## Evolutions on their own page (board 71 pick A, 2026-11-22)
+- An item or skill with evolutions you may see gets two tabs at the bottom: Item (or Skill) and Evolutions n / m. The item page looks exactly as before; the quests are on the Evolutions page. The sheet remembers the page per item while Foundry is open.

@@ -47,7 +47,7 @@ export function buildEvolutionView(rules, progress, o) {
       quests: open && parts.quests ? evo.quests.map((q, i) => questView(evo, q, i, progress, { ...o, unlocked, blocked: Boolean(st.blocked) })) : []
     };
   });
-  return { cap: L("BUXA.Evo.Sheet.cap"), count: F("BUXA.Evo.Sheet.count", { n: unlockedCount, m: list.length }), evolutions };
+  return { cap: L("BUXA.Evo.Sheet.cap"), count: `${unlockedCount} / ${list.length}`, countText: F("BUXA.Evo.Sheet.count", { n: unlockedCount, m: list.length }), evolutions };
 }
 
 /** One quest card. Also used by the pinned tracker (compact). */

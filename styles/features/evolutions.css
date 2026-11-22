@@ -35,8 +35,6 @@
 
   /* The sheet section (A): one row per evolution, open rows list their quests. */
   .bxf .bxf-evos { display: flex; flex-direction: column; gap: 8px; }
-  .bxf .bxf-evos__cap { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font: 600 11px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bxf-ink-muted); }
-  .bxf .bxf-evos__cap small { font-size: 12px; letter-spacing: 0.02em; text-transform: none; color: var(--bxf-ink-faint); }
   .bxf .bxf-evo { border: 1px solid color-mix(in srgb, var(--q) 45%, var(--bxf-line)); background: color-mix(in srgb, var(--q) 7%, color-mix(in srgb, var(--bxf-surface-0) 55%, transparent)); }
   .bxf .bxf-evo.is-secret { border-style: dashed; }
   .bxf .bxf-evo.is-open { box-shadow: 0 0 18px -10px var(--q); }
@@ -140,4 +138,19 @@
   .bxf .bxf-q.is-compact .bxf-q__head { cursor: grab; user-select: none; }
   .bxf .bxf-q.is-ghost { opacity: 0.85; pointer-events: none; z-index: 1; }
   @media (prefers-reduced-motion: reduce) { .bxf .bxf-q.is-ghost { opacity: 1; } }
+
+  /* Board 71 (owner pick A): Item / Evolutions tabs at the bottom of the sheet, above the rarity frame's effects. */
+  .bxf .bxf-ctabs { position: relative; z-index: 3; display: flex; border-top: 1px solid color-mix(in srgb, var(--c) 35%, var(--bxf-line)); background: var(--bxf-surface-0); }
+  .bxf .window-content .bxf-ctabs button { flex: 1; min-width: 0; height: 38px; min-height: 0; margin: 0; padding: 0 8px; display: flex; align-items: center; justify-content: center; gap: 7px;
+    border: 0; border-radius: 0; background: none; box-shadow: inset 0 2px 0 transparent; color: var(--bxf-ink-muted); font: 600 13px var(--bxf-font-sans); letter-spacing: 0.04em; line-height: 1;
+    white-space: nowrap; cursor: pointer; transition: color 0.12s, background-color 0.12s; }
+  .bxf .window-content .bxf-ctabs button:hover { color: var(--bxf-ink); }
+  .bxf .window-content .bxf-ctabs button.is-on { color: var(--bxf-text-strong); box-shadow: inset 0 2px 0 var(--bxf-accent); background: color-mix(in srgb, var(--c) 10%, var(--bxf-surface-0)); }
+  .bxf .window-content .bxf-ctabs button:focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: -2px; }
+  .bxf .bxf-ctabs i { font-size: 12px; color: var(--bxf-ink-faint); }
+  .bxf .bxf-ctabs .is-on i { color: var(--bxf-accent); }
+  .bxf .bxf-ctabs b { margin-left: 2px; font-weight: 600; color: var(--bxf-accent); }
+  /* The Evolutions page: the name and picture stay; the item's own lines, footer and Use step aside. */
+  .bxf .bxf-card.is-evo-page .bxf-card__body > :not(.bxf-card__head, .bxf-rule, .bxf-evos, .bxf-card__warn) { display: none; }
+  .bxf .bxf-card.is-evo-page .bxf-card__body > .bxf-rule ~ .bxf-rule { display: none; }
 }
