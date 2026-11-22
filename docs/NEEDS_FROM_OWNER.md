@@ -569,3 +569,10 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Damage / heal on Health goes through dnd5e (temp HP first, damage reduction, damage taken %, stack rules "takes damage"); Set writes the number. The choice is remembered.
 - Select several tokens and right-click one: one card, changes go to all.
 - Not yet: the option chips (Effects, Give, Pins, GM), Kill in the card, the setting to keep Foundry's HUD (parts 2 and 3).
+
+## Token card, part 2 of 3: options (board 72 A, 2026-11-22)
+- Under the bars: Effects (count), Give, Pins (count), GM for the GM; Effects, Pins, Sheet for a player. Each opens a small panel beside the card (Give opens the GM toolbox beside the card).
+- Effects: what is on; a stack has − / + (GM); ✕ takes one off (GM: any; a player: a helpful one on their own token).
+- Pins: click to use, as from the sheet. Players can now pin their own items and skills too (right-click on the sheet: Pin).
+- GM: Add to / Leave combat, Roll initiative, Hide / Show (all selected tokens), To front / To back, Elevation − / + (one grid step), Target, Looks, Open sheet, Token settings.
+- With GM Shortcut on (Alt), right-click now opens the same card (one menu); the pins bar under tokens stays.

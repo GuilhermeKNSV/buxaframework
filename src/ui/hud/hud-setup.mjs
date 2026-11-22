@@ -5,13 +5,14 @@ import { createGmToolbox } from "./gm-toolbox.mjs";
 import { setupGmShortcut } from "./gm-shortcut.mjs";
 import { giveIcon } from "../base/gives.mjs";
 import { createTokenMenu } from "./token-menu.mjs";
+import { createTokenPanels } from "./token-menu-panels.mjs";
 
 /**
  * Things drawn over the scene (boards 67 / 68): one HTML layer that follows the canvas, stack badges under tokens,
  * and GM Shortcut (Alt tap, pins under tokens, the right-click toolbox). Call at init, once the services exist.
  * deps: { env, registry, gateway, effectRuntime, effects, progression, itemUse, explainUse(res), invTab }
  */
-export function setupHud({ env, registry, gateway, effectRuntime, effects, progression, itemUse, explainUse, invTab }) {
+export function setupHud({ env, registry, gateway, effectRuntime, effects, progression, itemUse, explainUse, invTab, openLooks = null }) {
   const layer = createTokenLayer(env);
   const stacks = setupTokenStacks({ env, moduleId: MODULE_ID, layer, enabled: () => registry.get("stackBadges") !== false });
   env.Hooks.on("updateSetting", (s) => { if (s.key === `${MODULE_ID}.stackBadges`) stacks.drawAll(); });
@@ -19,14 +20,16 @@ export function setupHud({ env, registry, gateway, effectRuntime, effects, progr
   const gms = setupGmShortcut({ env, moduleId: MODULE_ID, layer, toolbox, gateway, itemUse, explainUse, badgesUnder: (id) => stacks.hasBadges(id) });
   invTab?.setExtraMenu(gms.menu);
   // Board 72 A: right-clicking a token opens the Buxa card instead of Foundry's token HUD (GM: every token; a player:
-  // the tokens they own). While GM Shortcut is on, its toolbox keeps the right-click. "⋯" on the card opens Foundry's HUD.
-  const tokenMenu = createTokenMenu({ env, progression, float: (token, text, color, kind) => stacks.floatAt(token, text, color, kind) });
+  // the tokens they own), also while GM Shortcut is on (one menu: its toolbox opens from the card's Give). "⋯" on the
+  // card opens Foundry's HUD.
+  const panels = createTokenPanels({ env, moduleId: MODULE_ID, effectRuntime, gms, toolbox, itemUse, explainUse, openLooks });
+  const tokenMenu = createTokenMenu({ env, progression, panels, float: (token, text, color, kind) => stacks.floatAt(token, text, color, kind) });
   const proto = env.CONFIG?.Token?.objectClass?.prototype;
   if (proto?._onClickRight && !proto._onClickRight.bxfCard) {
     const original = proto._onClickRight;
     const wrapped = function (event, ...rest) {
       const mine = this.actor && (env.game.user?.isGM === true || this.actor.isOwner);
-      if (!mine || (gms.isOn() && env.game.user?.isGM === true)) return original.call(this, event, ...rest);
+      if (!mine) return original.call(this, event, ...rest);
       // As Foundry does: right-click also selects the token (Shift keeps the others selected).
       if (!this.controlled) this.control({ releaseOthers: !event?.shiftKey });
       event?.stopPropagation?.();

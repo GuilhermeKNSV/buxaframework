@@ -30,7 +30,8 @@ export function createGmToolbox({ env, moduleId, effectRuntime, effects, progres
     box.replaceChildren();
   }
 
-  /** Screen point at the token's right edge (the toolbox opens beside it, never off screen). */
+  /** Screen point at the token's right edge, or beside an anchor (the token card): never off screen. */
+  let anchor = null;
   function placeAt(token) {
     if (!box.parentElement) document.body.append(box);
     const c = env.canvas;
@@ -38,8 +39,11 @@ export function createGmToolbox({ env, moduleId, effectRuntime, effects, progres
     const p = c.stage.worldTransform.apply({ x: token.x + token.w, y: token.y });
     box.hidden = false;
     const r = box.getBoundingClientRect();
-    const left = Math.min(view.left + p.x + 10, window.innerWidth - r.width - 8);
-    const top = Math.min(Math.max(8, view.top + p.y), window.innerHeight - r.height - 8);
+    const a = anchor?.isConnected && !anchor.hidden ? anchor.getBoundingClientRect() : null;
+    let left = a ? a.right + 8 : view.left + p.x + 10;
+    if (a && left + r.width > window.innerWidth - 8) left = a.left - r.width - 8;
+    left = Math.min(left, window.innerWidth - r.width - 8);
+    const top = Math.min(Math.max(8, a ? a.top : view.top + p.y), window.innerHeight - r.height - 8);
     Object.assign(box.style, { left: `${Math.max(8, left)}px`, top: `${top}px` });
   }
 
@@ -55,6 +59,7 @@ export function createGmToolbox({ env, moduleId, effectRuntime, effects, progres
   // ---- the menu ---------------------------------------------------------------------------------------------
   async function openMenu(token) {
     if (!token?.actor) return;
+    anchor = null;
     current = { token, view: "menu" };
     box.innerHTML = await render("gm-menu", head(token.actor));
     placeAt(token);
@@ -96,7 +101,8 @@ export function createGmToolbox({ env, moduleId, effectRuntime, effects, progres
   const templates = () => effects.list().map((r) => ({ uuid: r.uuid, name: r.name, img: r.img, rarity: r.rarity, stack: isStack(r.effect), max: r.effect.counter?.max ?? 0, line: shortLine(r.effect, { L, F }), effect: r.effect }));
 
   // ---- Give stack / Give effect ---------------------------------------------------------------------------
-  async function openGive(token, tab = "stacks") {
+  async function openGive(token, tab = "stacks", { anchor: at = null } = {}) {
+    anchor = at;
     current = { token, view: "give", tab, query: "", chip: "all" };
     await drawGive(true);
   }

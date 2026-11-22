@@ -4091,9 +4091,9 @@
       "NoResources": "This actor has no resources.",
       "ResHint": "Type an amount · Enter adds, Shift+Enter takes away",
       "ResFailed": "That resource could not be changed.",
-      "Pin": "Pin to GM Shortcut",
+      "Pin": "Pin",
       "Unpin": "Unpin from GM Shortcut",
-      "PinDetail": "Shown under its token while GM Shortcut is on (tap Alt).",
+      "PinDetail": "On this token's card (and under the token with GM Shortcut)",
       "UnpinDetail": "No longer shown under its token.",
       "Pinned": "{item} pinned for {actor}.",
       "Unpinned": "{item} unpinned from {actor}.",
@@ -4373,7 +4373,42 @@
       "FoundryTools": "Foundry's token tools",
       "NoResources": "No Buxa resources on this token.",
       "BadAmount": "That amount can't be read.",
-      "Failed": "The change could not be saved."
+      "Failed": "The change could not be saved.",
+      "Opt": {
+        "effects": "Effects",
+        "give": "Give",
+        "pins": "Pins",
+        "gm": "GM",
+        "sheet": "Sheet"
+      },
+      "Fx": {
+        "title": "Effects · {n}",
+        "stack": "stack",
+        "turns": "{n} turns",
+        "untilRemoved": "until removed",
+        "remove": "Take it off",
+        "none": "No effects."
+      },
+      "Pins": {
+        "title": "Pinned · {n}",
+        "none": "Nothing pinned. Right-click an item or skill on the sheet: Pin."
+      },
+      "Gm": {
+        "title": "GM",
+        "combat": "Add to combat",
+        "leaveCombat": "Leave combat",
+        "initiative": "Roll initiative",
+        "hide": "Hide from players",
+        "show": "Show to players",
+        "front": "To front",
+        "back": "To back",
+        "elevation": "Elevation",
+        "target": "Target",
+        "untarget": "Stop targeting",
+        "looks": "Looks",
+        "sheet": "Open sheet",
+        "settings": "Token settings"
+      }
     }
   }
 }

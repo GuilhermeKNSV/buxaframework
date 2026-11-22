@@ -13,9 +13,9 @@ const pathOf = (icon) => (typeof icon?.path === "string" && icon.path.trim() ? i
  * tokens they own. Several selected tokens: one card, changes go to all of them.
  * Damage / heal on a resource linked to dnd5e HP goes through Actor5e#applyDamage (temp HP, damage reduction,
  * "damage taken %", stack rules); everything else (and Set) writes the value through progression.editResource.
- * deps: { env, progression, float(token, text, color, kind), steps() → [n], options(tokens) → chips (later parts) }
+ * deps: { env, progression, float(token, text, color, kind), steps() → [n], panels (token-menu-panels), killOf(tokens), onKill(tokens, close) }
  */
-export function createTokenMenu({ env, progression, float = () => {}, steps = () => null, chips = () => [], onChip = () => {}, killOf = () => null, onKill = () => {} }) {
+export function createTokenMenu({ env, progression, float = () => {}, steps = () => null, panels = null, killOf = () => null, onKill = () => {} }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const doc = env.document;
@@ -23,6 +23,10 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
   box.className = "bxf bxf-tm";
   box.hidden = true;
   box.setAttribute("role", "dialog");
+  // The open option's panel sits beside the card.
+  const side = doc.createElement("div");
+  side.className = "bxf bxf-tm-side";
+  side.hidden = true;
   let state = null;
   let wheel = null;
 
@@ -75,7 +79,7 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
     state.entries = entries;
     const view = buildTokenCard(entries, {
       L, F, isGM: isGM(), canHud: true, mode: state.mode, open: state.open, typed: state.typed, steps: quickSteps(steps()),
-      chips: chips(state.tokens, state.panel), kill: killOf(state.tokens)
+      chips: panels?.chips(state.tokens, state.panel) ?? [], kill: killOf(state.tokens)
     });
     state.open = view.bars.find((b) => b.open)?.id ?? null;
     const had = doc.activeElement?.matches?.("[data-tm-in]") ? doc.activeElement.selectionStart : null;
@@ -83,6 +87,7 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
     if (!box.parentElement) doc.body.append(box);
     box.hidden = false;
     placeAt(state.tokens[0]);
+    await drawPanel();
     const input = box.querySelector("[data-tm-in]");
     if (input && (focus || had !== null)) {
       input.focus({ preventScroll: true });
@@ -104,6 +109,22 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
     state = null;
     box.hidden = true;
     box.replaceChildren();
+    side.hidden = true;
+    side.replaceChildren();
+  }
+
+  /** The open option's panel, beside the card (left of it when there is no room). */
+  async function drawPanel() {
+    const html = state?.panel ? panels?.html(state.panel, state.tokens) : null;
+    if (!html) { side.hidden = true; side.replaceChildren(); return; }
+    side.innerHTML = html;
+    if (!side.parentElement) doc.body.append(side);
+    side.hidden = false;
+    const c = box.getBoundingClientRect();
+    const r = side.getBoundingClientRect();
+    const left = c.right + 8 + r.width > env.innerWidth - 8 ? c.left - r.width - 8 : c.right + 8;
+    const top = Math.min(Math.max(8, c.top), env.innerHeight - r.height - 8);
+    Object.assign(side.style, { left: `${Math.max(8, left)}px`, top: `${top}px` });
   }
 
   /** One change on the open (or a given) resource of every selected actor. */
@@ -153,7 +174,12 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
     }
     if (t.closest("[data-tm='kill']")) return onKill(state.tokens, close);
     const opt = t.closest("[data-tm-opt]");
-    if (opt) { state.panel = state.panel === opt.dataset.tmOpt ? null : opt.dataset.tmOpt; onChip(state.tokens, state.panel, box); return render(); }
+    if (opt) {
+      const id = opt.dataset.tmOpt;
+      const keep = panels?.chip(id, state.tokens, box) !== false;
+      state.panel = keep && state.panel !== id ? id : null;
+      return render();
+    }
     const bar = t.closest("[data-tm-res]");
     if (bar && !t.closest("input, button") && bar.dataset.tmRes !== state.open) { state.open = bar.dataset.tmRes; state.typed = ""; return render({ focus: true }); }
     return undefined;
@@ -185,8 +211,9 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
     }, 350);
   }, { passive: false });
 
-  // Closes on a click elsewhere (not on the card), Esc, a scene change or the token going.
-  doc.addEventListener("pointerdown", (e) => { if (state && !box.contains(e.target) && !e.target.closest?.(".bxf-tm-panel")) close(); }, true);
+  side.addEventListener("click", async (e) => { if (state && panels && (await panels.act(e, state.tokens))) render(); });
+  // Closes on a click elsewhere (not on the card, its panel or the Give toolbox), Esc, a scene change or the token going.
+  doc.addEventListener("pointerdown", (e) => { if (state && !box.contains(e.target) && !side.contains(e.target) && !e.target.closest?.(".bxf-gmt")) close(); }, true);
   doc.addEventListener("keydown", (e) => { if (state && e.key === "Escape" && !box.contains(e.target)) close(); });
   env.Hooks.on("canvasPan", () => { if (state) placeAt(state.tokens[0]); });
   env.Hooks.on("canvasTearDown", close);

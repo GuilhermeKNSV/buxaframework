@@ -2,9 +2,132 @@
 <link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
 <link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
 <link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css">
-<style>body{margin:0;padding:20px;background:#8a8d90;background-image:linear-gradient(rgba(0,0,0,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.2) 1px,transparent 1px);background-size:100px 100px;display:grid;grid-template-columns:repeat(4,300px);gap:22px;align-items:start}
+<style>body{margin:0;padding:20px;background:#8a8d90;background-image:linear-gradient(rgba(0,0,0,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.2) 1px,transparent 1px);background-size:100px 100px;display:grid;grid-template-columns:repeat(3,560px);gap:22px;align-items:start}
 .cap{font:600 12px sans-serif;color:#111;margin-bottom:6px}.bxf.bxf-tm{position:relative;z-index:auto}</style></head>
-<body class="vtt game system-dnd5e theme-dark"><div><div class="cap">HP open, −12 typed</div><div class="bxf bxf-tm"><div class="bxf-tm__h" style="--n: var(--bxf-text-strong)">
+<body class="vtt game system-dnd5e theme-dark"><div><div class="cap">Options: GM open</div><div style="display:flex;gap:8px;align-items:flex-start"><div class="bxf bxf-tm"><div class="bxf-tm__h" style="--n: var(--bxf-text-strong)">
+  <span class="bxf-tm__name">Aria Vell</span>
+  <span class="bxf-tm__sub">Level 5</span>
+  <button type="button" class="bxf-tm__more" data-tm="hud" aria-label="Foundry&#x27;s token tools"><i class="fa-solid fa-ellipsis" inert></i></button>
+</div>
+
+<div class="bxf-tm__mode"><span class="bxf-tm__seg"><button type="button" class="is-on" data-tm-mode="damage" aria-pressed="true">Damage / heal</button><button type="button" class="" data-tm-mode="set" aria-pressed="false">Set</button></span><span class="bxf-tm__hint">type −12, +5, &#x3D;30 or 2d6 · wheel ±1</span></div>
+<div class="bxf-tm__bars">
+  <div class="bxf-tm__rb is-open" style="--rc: #d9534f" data-tm-res="hp">
+    <div class="bxf-tm__top">
+      <span class="bxf-tm__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/heal.svg" alt=""></span>
+      <span class="bxf-tm__label">Health</span><span class="bxf-tm__temp">+5 temp</span>
+      <input type="text" class="bxf-tm__in" data-tm-in value="" placeholder="34" aria-label="Health" autocomplete="off" spellcheck="false"><span class="bxf-tm__max">/ 52</span>
+      
+    </div>
+    <div class="bxf-tm__bar"><i style="width: 65%"></i></div>
+    <div class="bxf-tm__q"><button type="button" class="is-down" data-tm-step="-10">−10</button><button type="button" class="is-down" data-tm-step="-5">−5</button><button type="button" class="is-down" data-tm-step="-1">−1</button><span class="bxf-tm__gap"></span><button type="button" class="is-up" data-tm-step="1">+1</button><button type="button" class="is-up" data-tm-step="5">+5</button><button type="button" class="is-up" data-tm-step="10">+10</button></div>
+  </div>
+  <div class="bxf-tm__rb" style="--rc: #4a7dd8" data-tm-res="mana">
+    <div class="bxf-tm__top">
+      <span class="bxf-tm__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/aura.svg" alt=""></span>
+      <span class="bxf-tm__label">Mana</span>
+      <span class="bxf-tm__val"><b>18</b> / 30</span>
+    </div>
+    <div class="bxf-tm__bar"><i style="width: 60%"></i></div>
+    
+  </div>
+  <div class="bxf-tm__rb" style="--rc: #5fd08a" data-tm-res="stam">
+    <div class="bxf-tm__top">
+      <span class="bxf-tm__ic"></span>
+      <span class="bxf-tm__label">Stamina of the Long Road</span>
+      <span class="bxf-tm__val"><b>9</b> / 12</span>
+    </div>
+    <div class="bxf-tm__bar"><i style="width: 75%"></i></div>
+    
+  </div>
+  
+</div>
+<div class="bxf-tm__opts"><button type="button" class="bxf-tm__opt" data-tm-opt="effects" aria-pressed="false"><i class="fa-solid fa-wand-sparkles" inert></i><span>Effects</span><b>3</b></button><button type="button" class="bxf-tm__opt" data-tm-opt="give" aria-pressed="false"><i class="fa-solid fa-gift" inert></i><span>Give</span></button><button type="button" class="bxf-tm__opt" data-tm-opt="pins" aria-pressed="false"><i class="fa-solid fa-thumbtack" inert></i><span>Pins</span><b>3</b></button><button type="button" class="bxf-tm__opt is-on is-gm" data-tm-opt="gm" aria-pressed="true"><i class="fa-solid fa-crown" inert></i><span>GM</span></button></div>
+</div><div class="bxf bxf-tm-side" style="position:relative;z-index:auto"><div class="bxf-tmp__h">GM</div><button type="button" class="bxf-tmp__row" data-tmp="combat"><i class="fa-solid fa-swords" inert></i><span>Add to combat</span></button><button type="button" class="bxf-tmp__row" data-tmp="initiative"><i class="fa-solid fa-dice-d20" inert></i><span>Roll initiative</span></button><button type="button" class="bxf-tmp__row" data-tmp="hide"><i class="fa-solid fa-eye-slash" inert></i><span>Hide from players</span></button><div class="bxf-tmp__pair"><button type="button" class="bxf-tmp__row" data-tmp="front"><i class="fa-solid fa-arrow-up" inert></i><span>To front</span></button><button type="button" class="bxf-tmp__row" data-tmp="back"><i class="fa-solid fa-arrow-down" inert></i><span>To back</span></button></div><div class="bxf-tmp__step"><i class="fa-solid fa-up-down" inert></i><span>Elevation</span><button type="button" data-tmp="lower" aria-label="−">−</button><b>10 ft</b><button type="button" data-tmp="higher" aria-label="+">+</button></div><button type="button" class="bxf-tmp__row" data-tmp="target"><i class="fa-solid fa-crosshairs" inert></i><span>Target</span></button><button type="button" class="bxf-tmp__row" data-tmp="looks"><i class="fa-solid fa-masks-theater" inert></i><span>Looks</span></button><button type="button" class="bxf-tmp__row" data-tmp="sheet"><i class="fa-solid fa-id-card" inert></i><span>Open sheet</span></button><button type="button" class="bxf-tmp__row" data-tmp="settings"><i class="fa-solid fa-gear" inert></i><span>Token settings</span></button></div></div></div><div><div class="cap">Options: Effects open</div><div style="display:flex;gap:8px;align-items:flex-start"><div class="bxf bxf-tm"><div class="bxf-tm__h" style="--n: var(--bxf-text-strong)">
+  <span class="bxf-tm__name">Aria Vell</span>
+  <span class="bxf-tm__sub">Level 5</span>
+  <button type="button" class="bxf-tm__more" data-tm="hud" aria-label="Foundry&#x27;s token tools"><i class="fa-solid fa-ellipsis" inert></i></button>
+</div>
+
+<div class="bxf-tm__mode"><span class="bxf-tm__seg"><button type="button" class="is-on" data-tm-mode="damage" aria-pressed="true">Damage / heal</button><button type="button" class="" data-tm-mode="set" aria-pressed="false">Set</button></span><span class="bxf-tm__hint">type −12, +5, &#x3D;30 or 2d6 · wheel ±1</span></div>
+<div class="bxf-tm__bars">
+  <div class="bxf-tm__rb is-open" style="--rc: #d9534f" data-tm-res="hp">
+    <div class="bxf-tm__top">
+      <span class="bxf-tm__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/heal.svg" alt=""></span>
+      <span class="bxf-tm__label">Health</span><span class="bxf-tm__temp">+5 temp</span>
+      <input type="text" class="bxf-tm__in" data-tm-in value="" placeholder="34" aria-label="Health" autocomplete="off" spellcheck="false"><span class="bxf-tm__max">/ 52</span>
+      
+    </div>
+    <div class="bxf-tm__bar"><i style="width: 65%"></i></div>
+    <div class="bxf-tm__q"><button type="button" class="is-down" data-tm-step="-10">−10</button><button type="button" class="is-down" data-tm-step="-5">−5</button><button type="button" class="is-down" data-tm-step="-1">−1</button><span class="bxf-tm__gap"></span><button type="button" class="is-up" data-tm-step="1">+1</button><button type="button" class="is-up" data-tm-step="5">+5</button><button type="button" class="is-up" data-tm-step="10">+10</button></div>
+  </div>
+  <div class="bxf-tm__rb" style="--rc: #4a7dd8" data-tm-res="mana">
+    <div class="bxf-tm__top">
+      <span class="bxf-tm__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/aura.svg" alt=""></span>
+      <span class="bxf-tm__label">Mana</span>
+      <span class="bxf-tm__val"><b>18</b> / 30</span>
+    </div>
+    <div class="bxf-tm__bar"><i style="width: 60%"></i></div>
+    
+  </div>
+  <div class="bxf-tm__rb" style="--rc: #5fd08a" data-tm-res="stam">
+    <div class="bxf-tm__top">
+      <span class="bxf-tm__ic"></span>
+      <span class="bxf-tm__label">Stamina of the Long Road</span>
+      <span class="bxf-tm__val"><b>9</b> / 12</span>
+    </div>
+    <div class="bxf-tm__bar"><i style="width: 75%"></i></div>
+    
+  </div>
+  
+</div>
+<div class="bxf-tm__opts"><button type="button" class="bxf-tm__opt is-on" data-tm-opt="effects" aria-pressed="true"><i class="fa-solid fa-wand-sparkles" inert></i><span>Effects</span><b>3</b></button><button type="button" class="bxf-tm__opt" data-tm-opt="give" aria-pressed="false"><i class="fa-solid fa-gift" inert></i><span>Give</span></button><button type="button" class="bxf-tm__opt" data-tm-opt="pins" aria-pressed="false"><i class="fa-solid fa-thumbtack" inert></i><span>Pins</span><b>3</b></button><button type="button" class="bxf-tm__opt is-gm" data-tm-opt="gm" aria-pressed="false"><i class="fa-solid fa-crown" inert></i><span>GM</span></button></div>
+</div><div class="bxf bxf-tm-side" style="position:relative;z-index:auto"><div class="bxf-tmp__h">Effects · 3</div><div class="bxf-tmp__fx" style="--e: var(--bxf-rarity-epic)"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg" alt=""><span class="bxf-tmp__fxn"><b>Burning</b><small>2 turns</small></span>
+          
+          <button type="button" class="bxf-tmp__x" data-tmp="off" data-fx="a" aria-label="Take it off"><i class="fa-solid fa-xmark" inert></i></button></div><div class="bxf-tmp__fx" style="--e: var(--bxf-rarity-rare)"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/blood.svg" alt=""><span class="bxf-tmp__fxn"><b>Bleed</b><small>stack · 2 turns</small></span>
+          <span class="bxf-tmp__st"><button type="button" data-tmp="less" data-fx="b" aria-label="−1">−</button><b>3</b><button type="button" data-tmp="more" data-fx="b" data-tpl="Item.bleed" aria-label="+1">+</button></span>
+          <button type="button" class="bxf-tmp__x" data-tmp="off" data-fx="b" aria-label="Take it off"><i class="fa-solid fa-xmark" inert></i></button></div><div class="bxf-tmp__fx" style="--e: var(--bxf-rarity-uncommon)"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/regen.svg" alt=""><span class="bxf-tmp__fxn"><b>Blessed by the Dawn Choir</b><small>until removed</small></span>
+          
+          <button type="button" class="bxf-tmp__x" data-tmp="off" data-fx="c" aria-label="Take it off"><i class="fa-solid fa-xmark" inert></i></button></div></div></div></div><div><div class="cap">Options: Pins open</div><div style="display:flex;gap:8px;align-items:flex-start"><div class="bxf bxf-tm"><div class="bxf-tm__h" style="--n: var(--bxf-text-strong)">
+  <span class="bxf-tm__name">Aria Vell</span>
+  <span class="bxf-tm__sub">Level 5</span>
+  <button type="button" class="bxf-tm__more" data-tm="hud" aria-label="Foundry&#x27;s token tools"><i class="fa-solid fa-ellipsis" inert></i></button>
+</div>
+
+<div class="bxf-tm__mode"><span class="bxf-tm__seg"><button type="button" class="is-on" data-tm-mode="damage" aria-pressed="true">Damage / heal</button><button type="button" class="" data-tm-mode="set" aria-pressed="false">Set</button></span><span class="bxf-tm__hint">type −12, +5, &#x3D;30 or 2d6 · wheel ±1</span></div>
+<div class="bxf-tm__bars">
+  <div class="bxf-tm__rb is-open" style="--rc: #d9534f" data-tm-res="hp">
+    <div class="bxf-tm__top">
+      <span class="bxf-tm__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/heal.svg" alt=""></span>
+      <span class="bxf-tm__label">Health</span><span class="bxf-tm__temp">+5 temp</span>
+      <input type="text" class="bxf-tm__in" data-tm-in value="" placeholder="34" aria-label="Health" autocomplete="off" spellcheck="false"><span class="bxf-tm__max">/ 52</span>
+      
+    </div>
+    <div class="bxf-tm__bar"><i style="width: 65%"></i></div>
+    <div class="bxf-tm__q"><button type="button" class="is-down" data-tm-step="-10">−10</button><button type="button" class="is-down" data-tm-step="-5">−5</button><button type="button" class="is-down" data-tm-step="-1">−1</button><span class="bxf-tm__gap"></span><button type="button" class="is-up" data-tm-step="1">+1</button><button type="button" class="is-up" data-tm-step="5">+5</button><button type="button" class="is-up" data-tm-step="10">+10</button></div>
+  </div>
+  <div class="bxf-tm__rb" style="--rc: #4a7dd8" data-tm-res="mana">
+    <div class="bxf-tm__top">
+      <span class="bxf-tm__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/aura.svg" alt=""></span>
+      <span class="bxf-tm__label">Mana</span>
+      <span class="bxf-tm__val"><b>18</b> / 30</span>
+    </div>
+    <div class="bxf-tm__bar"><i style="width: 60%"></i></div>
+    
+  </div>
+  <div class="bxf-tm__rb" style="--rc: #5fd08a" data-tm-res="stam">
+    <div class="bxf-tm__top">
+      <span class="bxf-tm__ic"></span>
+      <span class="bxf-tm__label">Stamina of the Long Road</span>
+      <span class="bxf-tm__val"><b>9</b> / 12</span>
+    </div>
+    <div class="bxf-tm__bar"><i style="width: 75%"></i></div>
+    
+  </div>
+  
+</div>
+<div class="bxf-tm__opts"><button type="button" class="bxf-tm__opt" data-tm-opt="effects" aria-pressed="false"><i class="fa-solid fa-wand-sparkles" inert></i><span>Effects</span><b>3</b></button><button type="button" class="bxf-tm__opt" data-tm-opt="give" aria-pressed="false"><i class="fa-solid fa-gift" inert></i><span>Give</span></button><button type="button" class="bxf-tm__opt is-on" data-tm-opt="pins" aria-pressed="true"><i class="fa-solid fa-thumbtack" inert></i><span>Pins</span><b>3</b></button><button type="button" class="bxf-tm__opt is-gm" data-tm-opt="gm" aria-pressed="false"><i class="fa-solid fa-crown" inert></i><span>GM</span></button></div>
+</div><div class="bxf bxf-tm-side" style="position:relative;z-index:auto"><div class="bxf-tmp__h">Pinned · 3</div><div class="bxf-tmp__pins"><button type="button" class="bxf-tmp__pin" data-tmp="use" data-item="p1" style="--e: var(--bxf-rarity-common)"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/fire.svg" alt=""><span>Fire Bolt</span></button><button type="button" class="bxf-tmp__pin" data-tmp="use" data-item="p2" style="--e: var(--bxf-rarity-common)"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/heal.svg" alt=""><span>Healing Word of the Old Faith</span></button><button type="button" class="bxf-tmp__pin" data-tmp="use" data-item="p3" style="--e: var(--bxf-rarity-common)"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/shield.svg" alt=""><span>Shield</span></button></div></div></div></div><div><div class="cap">HP open, −12 typed</div><div style="display:flex;gap:8px;align-items:flex-start"><div class="bxf bxf-tm"><div class="bxf-tm__h" style="--n: var(--bxf-text-strong)">
   <span class="bxf-tm__name">Aria Vell</span>
   <span class="bxf-tm__sub">Level 5</span>
   <button type="button" class="bxf-tm__more" data-tm="hud" aria-label="Foundry&#x27;s token tools"><i class="fa-solid fa-ellipsis" inert></i></button>
@@ -43,7 +166,7 @@
   
 </div>
 
-</div></div><div><div class="cap">Mana open, Set mode</div><div class="bxf bxf-tm"><div class="bxf-tm__h" style="--n: var(--bxf-text-strong)">
+</div></div></div><div><div class="cap">Mana open, Set mode</div><div style="display:flex;gap:8px;align-items:flex-start"><div class="bxf bxf-tm"><div class="bxf-tm__h" style="--n: var(--bxf-text-strong)">
   <span class="bxf-tm__name">Aria Vell</span>
   <span class="bxf-tm__sub">Level 5</span>
   <button type="button" class="bxf-tm__more" data-tm="hud" aria-label="Foundry&#x27;s token tools"><i class="fa-solid fa-ellipsis" inert></i></button>
@@ -82,7 +205,7 @@
   
 </div>
 
-</div></div><div><div class="cap">3 bears selected</div><div class="bxf bxf-tm"><div class="bxf-tm__h" style="--n: var(--bxf-text-strong)">
+</div></div></div><div><div class="cap">3 bears selected</div><div style="display:flex;gap:8px;align-items:flex-start"><div class="bxf bxf-tm"><div class="bxf-tm__h" style="--n: var(--bxf-text-strong)">
   <span class="bxf-tm__name">3 × Brown Bear</span>
   <span class="bxf-tm__sub">selected · changes go to all</span>
   <button type="button" class="bxf-tm__more" data-tm="hud" aria-label="Foundry&#x27;s token tools"><i class="fa-solid fa-ellipsis" inert></i></button>
@@ -103,7 +226,7 @@
   
 </div>
 
-</div></div><div><div class="cap">No resources</div><div class="bxf bxf-tm"><div class="bxf-tm__h" style="--n: var(--bxf-text-strong)">
+</div></div></div><div><div class="cap">No resources</div><div style="display:flex;gap:8px;align-items:flex-start"><div class="bxf bxf-tm"><div class="bxf-tm__h" style="--n: var(--bxf-text-strong)">
   <span class="bxf-tm__name">Old Door</span>
   <span class="bxf-tm__sub">NPC</span>
   <button type="button" class="bxf-tm__more" data-tm="hud" aria-label="Foundry&#x27;s token tools"><i class="fa-solid fa-ellipsis" inert></i></button>
@@ -113,4 +236,4 @@
   <p class="bxf-tm__none">No Buxa resources on this token.</p>
 </div>
 
-</div></div></body></html>
+</div></div></div></body></html>
