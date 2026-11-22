@@ -1,3 +1,4 @@
+import { FLAT_ONLY } from "../../core/gives/catalog.mjs";
 import { TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
@@ -86,8 +87,11 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
       sc.listen(this.element, "change", (e) => {
         const t = e.target;
         if (t.dataset?.modTarget !== undefined) {
-          const [key, field] = t.value.split(":");
-          return this.#change(`effect.modifiers.${t.dataset.modTarget}.target`, { kind: "attribute", key, field });
+          const [kind, key, field = "value"] = t.value.split(":");
+          const i = Number(t.dataset.modTarget);
+          // AC, speed, initiative and damage dealt/taken take a flat amount only.
+          const mods = this.d.effect.modifiers.map((m, j) => (j === i ? { ...m, target: { kind, key, field }, mode: FLAT_ONLY.has(`${kind}:${key}`) ? "flat" : m.mode } : m));
+          return this.#change("effect.modifiers", mods);
         }
         if (!t.dataset?.path) return;
         if (t.type === "checkbox") return this.#change(t.dataset.path, t.checked);

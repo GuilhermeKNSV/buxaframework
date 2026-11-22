@@ -10,9 +10,14 @@
  * Icons: attributes, proficiencies and resources use the picture set on them in the progression settings; the stats
  * use the "giveIcons" world setting; with none, a Foundry core symbol (never an empty box).
  */
-export const STAT_KEYS = Object.freeze(["ac", "speed", "initiative", "damageReduction"]);
-/** Stats where only a flat amount makes sense (a percent of AC or speed has no clear base). */
-export const FLAT_ONLY = new Set(["stat:ac", "stat:speed", "stat:initiative"]);
+export const STAT_KEYS = Object.freeze(["ac", "speed", "initiative", "damageReduction", "damageDealt", "damageTaken"]);
+/**
+ * Stats where only a flat amount makes sense (a percent of AC or speed has no clear base). Damage dealt and taken are
+ * already percents: their amount is "+5" = 5% more (negative = less); they change hits applied through dnd5e.
+ */
+export const FLAT_ONLY = new Set(["stat:ac", "stat:speed", "stat:initiative", "stat:damageDealt", "stat:damageTaken"]);
+/** Stats whose amount reads as a percent. */
+export const PERCENT_STAT = new Set(["stat:damageDealt", "stat:damageTaken"]);
 
 const SVG = (n) => `icons/svg/${n}.svg`;
 const ABILITY_ICON = { str: "sword", dex: "wingfoot", con: "regen", int: "book", wis: "eye", cha: "sound" };
@@ -21,7 +26,9 @@ export const BUILTIN_STAT = Object.freeze({
   ac: { icon: SVG("shield"), color: "#9098a6" },
   speed: { icon: SVG("walk"), color: "#5fd08a" },
   initiative: { icon: SVG("lightning"), color: "#f2ca43" },
-  damageReduction: { icon: SVG("mage-shield"), color: "#9098a6" }
+  damageReduction: { icon: SVG("mage-shield"), color: "#9098a6" },
+  damageDealt: { icon: SVG("sword"), color: "#e07a7a" },
+  damageTaken: { icon: SVG("blood"), color: "#c04848" }
 });
 const PROF_COLOR = "#d9b25a";
 const isHex = (c) => typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c);

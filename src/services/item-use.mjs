@@ -206,6 +206,8 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
       }
 
       const exhausted = spent.after ? await applyExhaust(item, rules, spent.after) : { action: "none" };
+      // Stack rules "when it uses an item or skill" (board 68 A) on the user's own stacks.
+      if (item.actor && effects?.react) { try { await effects.react(item.actor, "used"); } catch (error) { logger?.warn("used rules failed", error); } }
       return { ok: true, result, outcome: exhausted, changes, effects: applied };
     } finally {
       busy.delete(item.uuid);

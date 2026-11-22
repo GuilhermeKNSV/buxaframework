@@ -172,8 +172,9 @@ export function setupGmShortcut({ env, moduleId, layer, toolbox, gateway, itemUs
   env.Hooks.on("updateActor", (actor, changes) => { if (changes?.flags?.[moduleId]?.gmPins !== undefined || changes?.name) redraw(); });
   for (const h of ["createItem", "updateItem", "deleteItem", "createToken", "deleteToken", "createActiveEffect", "deleteActiveEffect"]) env.Hooks.on(h, redraw);
 
-  /** The item's right-click menu on a sheet (GM): Pin / Unpin. */
+  /** The item's right-click menu on a sheet (GM): Pin / Unpin. Skills too (the Skills panel). */
   const menu = {
+    skills: true,
     entries: (sheet, doc) => {
       if (!isGM() || !sheet?.actor || sheet.actor.documentName !== "Actor") return [];
       const pinned = pinsOf(sheet.actor).includes(doc.id);

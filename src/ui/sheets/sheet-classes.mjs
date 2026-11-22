@@ -212,7 +212,9 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   const dropTable = kill ? createDropTable({ env, kill }) : null;
   if (dropTable) outside = { ...outside, drops: (sheet, drop) => dropTable.dropFromSheet(sheet, drop) };
   const skillsPanel = skills ? createSkillsPanel({ env, skills, forget: skillsForget }) : null;
-  const invTab = inventory ? createInventoryTab({ skillDrop: skillsPanel ? (sheet, item) => skillsPanel.dropNative(sheet, item) : null, fxStrip, inventory, equipment, itemUse, transfers, env, outside, ghost, gateway, itemContextFor, plainDefault: () => itemDisplay?.()?.item?.plainIcon === true }) : null;
+  // Board 67: Pin to GM Shortcut also from the Skills panel (hud-setup adds the menu through invTab.setExtraMenu).
+  const invTabOf = (t) => (t && skillsPanel ? { ...t, setExtraMenu: (m) => { t.setExtraMenu(m); if (m.skills) skillsPanel.setExtraMenu(m); } } : t);
+  const invTab = inventory ? invTabOf(createInventoryTab({ skillDrop: skillsPanel ? (sheet, item) => skillsPanel.dropNative(sheet, item) : null, fxStrip, inventory, equipment, itemUse, transfers, env, outside, ghost, gateway, itemContextFor, plainDefault: () => itemDisplay?.()?.item?.plainIcon === true })) : null;
   // Pop-out inventory windows (owner 2026-11-09).
   const floating = registry ? createFloatingInventory(applications, BuxaAppMixin, { env, registry, invTab }) : null;
   if (floating) invTab?.setFloating(floating);

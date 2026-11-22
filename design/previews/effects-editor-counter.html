@@ -47,9 +47,9 @@
   <div class="bxf-fx__rule">
     <div class="bxf-fx__rh">
       <span class="bxf-fx__rw">When</span>
-      <select data-path="effect.rules.0.when.kind" aria-label="When"><option value="applied" >It is first applied</option><option value="added" >One is added</option><option value="reaches" selected>Count reaches</option><option value="atMax" >It reaches its max</option><option value="overMax" >One more arrives at the max</option><option value="removed" >Stacks are taken off</option><option value="expires" >A timer runs out</option><option value="zero" >The last one is gone</option><option value="turnStart" >Its turn starts</option><option value="turnEnd" >Its turn ends</option><option value="damaged" >It takes damage</option><option value="healed" >It is healed</option></select>
+      <select data-path="effect.rules.0.when.kind" aria-label="When"><option value="applied" >It is first applied</option><option value="added" >One is added</option><option value="reaches" selected>Count reaches</option><option value="atMax" >It reaches its max</option><option value="overMax" >One more arrives at the max</option><option value="removed" >Stacks are taken off</option><option value="expires" >A timer runs out</option><option value="zero" >The last one is gone</option><option value="turnStart" >Its turn starts</option><option value="turnEnd" >Its turn ends</option><option value="damaged" >It takes damage</option><option value="healed" >It is healed</option><option value="used" >It uses an item or skill</option></select>
       <input type="text" class="bxf-num" data-path="effect.rules.0.when.n" data-type="int" value="3" inputmode="numeric" aria-label="Count">
-      <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="effect.rules.0.when.mode" data-seg-value="once">Once</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="effect.rules.0.when.mode" data-seg-value="every">Every time</button><button type="button" class="bxf-seg__opt" data-seg-path="effect.rules.0.when.mode" data-seg-value="while">While at or above</button><button type="button" class="bxf-seg__opt" data-seg-path="effect.rules.0.when.mode" data-seg-value="below">Drops below</button></div>
+      <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="effect.rules.0.when.mode" data-seg-value="once">Once</button><button type="button" class="bxf-seg__opt" data-seg-path="effect.rules.0.when.mode" data-seg-value="every">Every time</button><button type="button" class="bxf-seg__opt" data-seg-path="effect.rules.0.when.mode" data-seg-value="while">While at or above</button><button type="button" class="bxf-seg__opt" data-seg-path="effect.rules.0.when.mode" data-seg-value="below">Drops below</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="effect.rules.0.when.mode" data-seg-value="change">Any change at or above</button></div>
       <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet bxf-fx__rx" data-fx="removeRule" data-index="0" aria-label="Remove"><i class="fa-solid fa-xmark" inert></i></button>
     </div>
     <div class="bxf-fx__ra">
@@ -77,7 +77,7 @@
   <div class="bxf-fx__rule">
     <div class="bxf-fx__rh">
       <span class="bxf-fx__rw">When</span>
-      <select data-path="effect.rules.1.when.kind" aria-label="When"><option value="applied" >It is first applied</option><option value="added" >One is added</option><option value="reaches" >Count reaches</option><option value="atMax" >It reaches its max</option><option value="overMax" >One more arrives at the max</option><option value="removed" >Stacks are taken off</option><option value="expires" >A timer runs out</option><option value="zero" >The last one is gone</option><option value="turnStart" >Its turn starts</option><option value="turnEnd" >Its turn ends</option><option value="damaged" selected>It takes damage</option><option value="healed" >It is healed</option></select>
+      <select data-path="effect.rules.1.when.kind" aria-label="When"><option value="applied" >It is first applied</option><option value="added" >One is added</option><option value="reaches" >Count reaches</option><option value="atMax" >It reaches its max</option><option value="overMax" >One more arrives at the max</option><option value="removed" >Stacks are taken off</option><option value="expires" >A timer runs out</option><option value="zero" >The last one is gone</option><option value="turnStart" >Its turn starts</option><option value="turnEnd" >Its turn ends</option><option value="damaged" selected>It takes damage</option><option value="healed" >It is healed</option><option value="used" >It uses an item or skill</option></select>
       
       <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet bxf-fx__rx" data-fx="removeRule" data-index="1" aria-label="Remove"><i class="fa-solid fa-xmark" inert></i></button>
     </div>
@@ -107,7 +107,7 @@
   <div class="bxf-fx__card" style="--c: var(--bxf-rarity-uncommon)">
     <h4>Combo Points</h4>
     <span class="bxf-fx__sub">Uncommon · Stack</span>
-    <ul class="bxf-fx__say"><li><span class="is-strong">Stack · up to 5</span></li><li><span>Lasts until removed</span></li><li><span>Each time it reaches 3: </span><span class="is-dmg">−2d6 Health</span><span>, </span><span>a burst on the token</span></li><li><span>When it takes damage: </span><span class="is-strong">gives Severe Blood Loss ×1</span></li></ul>
+    <ul class="bxf-fx__say"><li><span class="is-strong">Stack · up to 5</span></li><li><span>Lasts until removed</span></li><li><span>Each time the count changes while at 3 or more: </span><span class="is-dmg">−2d6 Health</span><span>, </span><span>a burst on the token</span></li><li><span>When it takes damage: </span><span class="is-strong">gives Severe Blood Loss ×1</span></li></ul>
   </div>
   
 </aside>

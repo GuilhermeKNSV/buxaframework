@@ -8,7 +8,9 @@
  *   stack: { rule: "refresh" | "stack" | "replace", max: 1..9999 },
  *   tickLabel: text ≤ 80,
  *   triggers: { apply, start, end, remove: { on: bool, payloads: [payload] } },
- *   modifiers: [{ target: { kind: "attribute", key, field: "value" | "mod" }, mode: "flat" | "percent", value }],
+ *   modifiers: [{ target, mode: "flat" | "percent", value }], target = { kind: "attribute", key, field: "value" | "mod" }
+ *              | { kind: "stat", key: STAT_KEYS, field: "value" } | { kind: "resource", key, field: "value" } (its max)
+ *              (the same targets items give, core/gives/catalog; AC, speed, initiative, damage dealt/taken are flat only)
  *   discovery: "revealed" | "locked" | "hidden" | "gmOnly",
  *   nature: "helpful" | "harmful"                (who may remove it: owner answer 2026-11-09; absent = helpful)
  *   kind: "effect" | "stack", counter              (board 68: a Stack is an effect with a counter, core/effects/stacks)
@@ -17,6 +19,7 @@
  * payload = { kind: "resource", op: "fill" | "drain", resource, amount: { mode: "flat" | "percent" | "dice", value }, label }
  *         | { kind: "roll", formula, label }
  */
+import { STAT_KEYS, FLAT_ONLY, PERCENT_STAT } from "../gives/catalog.mjs";
 import { isPlainObject, deepClone } from "../deep.mjs";
 import { validateCounter, validateScale, isStack } from "./stacks.mjs";
 import { validateRules, describeRule } from "./rules.mjs";
@@ -89,8 +92,9 @@ export function validateEffect(e, err, f = "effect") {
   if (!Array.isArray(e.modifiers) || e.modifiers.length > EFFECT_LIMITS.modifiers) err(`${f}.modifiers`, `up to ${EFFECT_LIMITS.modifiers}`);
   else e.modifiers.forEach((m, i) => {
     const mf = `${f}.modifiers.${i}`;
-    if (!isPlainObject(m?.target) || m.target.kind !== "attribute" || typeof m.target.key !== "string" || !m.target.key || !["value", "mod"].includes(m.target.field)) err(`${mf}.target`, "pick what it changes");
+    if (!modTargetOk(m?.target)) err(`${mf}.target`, "pick what it changes");
     if (!["flat", "percent"].includes(m?.mode)) err(`${mf}.mode`, "flat or percent");
+    else if (m.mode === "percent" && FLAT_ONLY.has(`${m.target?.kind}:${m.target?.key}`)) err(`${mf}.mode`, "a flat amount");
     if (!(typeof m?.value === "number" && Number.isFinite(m.value))) err(`${mf}.value`, "a number");
     validateScale(m, err, mf);
   });
@@ -107,9 +111,22 @@ function payloadParts(p, o) {
   const tone = p.op === "fill" ? "heal" : "dmg";
   return [{ text: o.F(`BUXA.Fx.Say.${p.op}`, { amount: amountText(p.amount), resource: o.resource(p.resource) }), tone }, ...(p.label ? [{ text: ` (${p.label})` }] : [])];
 }
+function modTargetOk(t) {
+  if (!isPlainObject(t) || typeof t.key !== "string" || !t.key) return false;
+  if (t.kind === "attribute") return ["value", "mod"].includes(t.field);
+  if (t.kind === "stat") return STAT_KEYS.includes(t.key) && t.field === "value";
+  return t.kind === "resource" && t.field === "value";
+}
+/** What a modifier changes, in words ("STR modifier", "Damage dealt", "Mana max"). */
+export function modTargetLabel(t, o) {
+  if (t.kind === "stat") return o.L(`BUXA.Gives.Stat.${t.key}`);
+  if (t.kind === "resource") return `${o.resource(t.key)} ${o.L("BUXA.Gives.Sub.max").toLowerCase()}`;
+  return `${o.attribute(t.key)} ${o.field(t.field)}`;
+}
 function modifierParts(m, o) {
-  const v = m.mode === "percent" ? `${m.value > 0 ? "+" : ""}${m.value}%` : `${m.value > 0 ? "+" : ""}${m.value}`;
-  return [{ text: `${v} ${o.attribute(m.target.key)} ${o.field(m.target.field)}`, tone: m.value < 0 ? "debuff" : "buff" }];
+  const pct = m.mode === "percent" || PERCENT_STAT.has(`${m.target.kind}:${m.target.key}`);
+  const v = `${m.value > 0 ? "+" : ""}${m.value}${pct ? "%" : ""}`;
+  return [{ text: `${v} ${modTargetLabel(m.target, o)}`, tone: m.value < 0 ? "debuff" : "buff" }];
 }
 
 /**

@@ -109,7 +109,7 @@ export function installRollCards({ env, enabled, drag = null }) {
       box.addEventListener("pointerdown", (e) => {
         const t = e.target.closest?.("[data-bxf-total]");
         if (!t || e.button !== 0) return;
-        drag.start(e, Number(t.dataset.bxfTotal), t);
+        drag.start(e, Number(t.dataset.bxfTotal), t, message);
       });
     }
   });

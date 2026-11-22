@@ -1,3 +1,4 @@
+import { STAT_KEYS, FLAT_ONLY, PERCENT_STAT } from "../../core/gives/catalog.mjs";
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
 import { EFFECT_MODES, TRIGGERS, STACK_RULES, NATURES, describeEffect } from "../../core/effects/template.mjs";
 import { isStack, SCALES } from "../../core/effects/stacks.mjs";
@@ -75,7 +76,13 @@ export function buildEffectEditorView(d, errors, o) {
       })
     };
   });
-  const attrs = (cur) => o.attributes.flatMap((a) => ["value", "mod"].map((f) => ({ value: `${a.key}:${f}`, label: `${a.label} ${L(`BUXA.Fx.Field.${f}`)}`, selected: cur === `${a.key}:${f}` })));
+  // What a modifier can change (the same targets items give): attributes, combat stats, resource maxima.
+  const attrs = (cur) => [
+    { label: L("BUXA.Gives.Group.attributes"), opts: o.attributes.flatMap((a) => ["value", "mod"].map((f) => ({ value: `attribute:${a.key}:${f}`, label: `${a.label} ${L(`BUXA.Fx.Field.${f}`)}` }))) },
+    { label: L("BUXA.Gives.Group.combat"), opts: STAT_KEYS.map((k) => ({ value: `stat:${k}:value`, label: L(`BUXA.Gives.Stat.${k}`) })) },
+    { label: L("BUXA.Gives.Group.resources"), opts: o.resources.map((r) => ({ value: `resource:${r.id}:value`, label: `${r.label} ${L("BUXA.Gives.Sub.max").toLowerCase()}` })) }
+  ].filter((g) => g.opts.length).map((g) => ({ ...g, opts: g.opts.map((x) => ({ ...x, selected: x.value === cur })) }));
+  const tKey = (t) => `${t.kind}:${t.key}`;
   return {
     name: d.name, img: d.img, color: rarityColorVar(d.rarity), dirty: d.dirty,
     rarities: RARITIES.map((r) => ({ value: r, label: L(`BUXA.Rarity.${r}`), selected: r === d.rarity })),
@@ -89,7 +96,7 @@ export function buildEffectEditorView(d, errors, o) {
     natureHint: L(`BUXA.Fx.NatureHint.${e.nature ?? "helpful"}`),
     tickLabel: e.tickLabel,
     triggers,
-    modifiers: e.modifiers.map((m, i) => ({ i, scale: scaleOf(m, null), targets: attrs(`${m.target.key}:${m.target.field}`), modes: seg(`effect.modifiers.${i}.mode`, ["flat", "percent"], m.mode, (v) => L(`BUXA.Fx.Amt.${v}`)), value: m.value, err: err(`effect.modifiers.${i}.value`) || err(`effect.modifiers.${i}.target`) })),
+    modifiers: e.modifiers.map((m, i) => ({ i, scale: scaleOf(m, null), targets: attrs(`${m.target.kind}:${m.target.key}:${m.target.field}`), flatOnly: FLAT_ONLY.has(tKey(m.target)), pctStat: PERCENT_STAT.has(tKey(m.target)), modes: seg(`effect.modifiers.${i}.mode`, ["flat", "percent"], m.mode, (v) => L(`BUXA.Fx.Amt.${v}`)), value: m.value, err: err(`effect.modifiers.${i}.value`) || err(`effect.modifiers.${i}.target`) })),
     canModify: o.attributes.length > 0,
     description: d.description,
     discovery: seg("effect.discovery", ["revealed", "locked", "hidden", "gmOnly"], e.discovery, (v) => L(`BUXA.Config.Discovery.${v}`)),

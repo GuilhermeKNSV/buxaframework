@@ -37,7 +37,7 @@ export function createRollDrag({ env }) {
     return { key: `t:${t.id}`, actor: t.actor, name: t.document?.name ?? t.name, rect: { left: a.x, top: a.y, right: b.x, bottom: b.y, width: b.x - a.x, height: b.y - a.y } };
   }
 
-  function start(e, amount, fromEl) {
+  function start(e, amount, fromEl, message = null) {
     if (active || !env.game.user.isGM || !Number.isFinite(amount) || amount <= 0) return;
     e.preventDefault();
     const sx = e.clientX;
@@ -136,7 +136,8 @@ export function createRollDrag({ env }) {
       doc.addEventListener("click", eat, { capture: true, once: true });
       env.setTimeout(() => doc.removeEventListener("click", eat, { capture: true }), 0);
       try {
-        await who.actor.applyDamage(heal ? -amount : amount);
+        // The card goes along so dnd5e hooks (Buxa damage dealt %) know who dealt it.
+        await who.actor.applyDamage(heal ? -amount : amount, message ? { originatingMessage: message } : {});
       } catch (err) {
         console.error(err);
         notices.warn(L("BUXA.Roll.Failed"));

@@ -103,7 +103,7 @@
 
   <h3 class="bxf-fx__sect">Modifiers</h3>
   <div class="bxf-fx__mod">
-    <select data-mod-target="0" aria-label="What it changes"><option value="str:value" >Strength score</option><option value="str:mod" >Strength modifier</option><option value="dex:value" >Dexterity score</option><option value="dex:mod" selected>Dexterity modifier</option></select>
+    <select data-mod-target="0" aria-label="What it changes"><optgroup label="Attributes"><option value="attribute:str:value" >Strength score</option><option value="attribute:str:mod" >Strength modifier</option><option value="attribute:dex:value" >Dexterity score</option><option value="attribute:dex:mod" selected>Dexterity modifier</option></optgroup><optgroup label="Combat"><option value="stat:ac:value" >Armor class</option><option value="stat:speed:value" >Speed</option><option value="stat:initiative:value" >Initiative</option><option value="stat:damageReduction:value" >Damage reduction</option><option value="stat:damageDealt:value" >Damage dealt</option><option value="stat:damageTaken:value" >Damage taken</option></optgroup><optgroup label="Resources"><option value="resource:hp:value" >Health max</option><option value="resource:mana:value" >Mana max</option></optgroup></select>
     <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="effect.modifiers.0.mode" data-seg-value="flat">Flat</button><button type="button" class="bxf-seg__opt" data-seg-path="effect.modifiers.0.mode" data-seg-value="percent">%</button></div>
     <input type="text" class="bxf-num" data-path="effect.modifiers.0.value" data-type="number" value="-1" aria-label="Amount">
     

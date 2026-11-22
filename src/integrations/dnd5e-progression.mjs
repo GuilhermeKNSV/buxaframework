@@ -1,24 +1,30 @@
 import { MODULE_ID } from "../data/module.mjs";
-import { damageReductionOf, reduceDamageUpdates } from "../core/progression/combat-stats.mjs";
+import { damageReductionOf, reduceDamageUpdates, damageAfter } from "../core/progression/combat-stats.mjs";
 
 /**
  * Feeds Buxa progression into real dnd5e rolls and damage (spec progression R34, R68):
- * - damage reduction comes off each damage application made through dnd5e (not typed HP edits);
+ * - damage dealt % (the attacker: the speaker of the damage card it was applied from) and damage taken % (the target),
+ *   then damage reduction, change each damage application made through dnd5e (not typed HP edits);
  * - the initiative attribute's modifier is added to the dnd5e initiative roll.
  * deps: { env, progression, getConfig, logger }
  */
 export function createDnd5eProgression({ env, progression, getConfig, logger }) {
-  function onPreApplyDamage(actor, amount, updates) {
+  function onPreApplyDamage(actor, amount, updates, options) {
     try {
+      if (!(amount > 0)) return true;
       const cfg = getConfig();
-      const dr = cfg.otherStats.damageReduction;
-      if (!dr.enabled || dr.resourceId !== "hp") return true;
+      const drCfg = cfg.otherStats.damageReduction;
       const base = actor._source?.flags?.[MODULE_ID]?.otherStats?.damageReduction;
-      const value = damageReductionOf(base, progression.bonusFor(actor, "stat", "damageReduction"));
-      const next = reduceDamageUpdates({ amount, dr: value, hp: actor.system.attributes.hp, updates });
+      const dr = drCfg.enabled && drCfg.resourceId === "hp" ? damageReductionOf(base, progression.bonusFor(actor, "stat", "damageReduction")) : 0;
+      // dnd5e passes the damage card as options.originatingMessage; its speaker is the one who dealt it.
+      const by = options?.originatingMessage?.speakerActor ?? null;
+      const dealtPct = by ? flatOf(progression.bonusFor(by, "stat", "damageDealt")) : 0;
+      const takenPct = flatOf(progression.bonusFor(actor, "stat", "damageTaken"));
+      const final = damageAfter({ amount, dealtPct, takenPct, dr });
+      const next = reduceDamageUpdates({ amount, dr: amount - final, hp: actor.system.attributes.hp, updates });
       if (next) Object.assign(updates, next);
     } catch (err) {
-      logger.error("damage reduction failed; damage applied unchanged", err);
+      logger.error("damage changes failed; damage applied unchanged", err);
     }
     return true;
   }

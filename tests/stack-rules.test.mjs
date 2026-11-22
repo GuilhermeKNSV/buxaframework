@@ -15,6 +15,19 @@ describe("stack rules: when (board 68)", () => {
     expect(rulesFor(rules, { kind: "added", before: 2, after: 3 })).toEqual([]);
   });
 
+  it("any change at or above n: every count change at n or more, down too; nothing below", () => {
+    const rules = [reach("chg", 3, "change")];
+    expect(rulesFor(rules, ev(2, 3)).length).toBe(1);
+    expect(rulesFor(rules, ev(4, 5)).length).toBe(1);
+    expect(rulesFor(rules, ev(5, 4)).length).toBe(1);
+    expect(rulesFor(rules, ev(3, 2))).toEqual([]);
+    expect(rulesFor(rules, ev(1, 2))).toEqual([]);
+  });
+
+  it("'uses an item or skill' matches the used event", () => {
+    expect(rulesFor([{ id: "u", when: { kind: "used" }, do: [] }], { kind: "used" }).length).toBe(1);
+  });
+
   it("other moments match their kind", () => {
     const rules = [{ id: "a", when: { kind: "damaged" }, do: [] }, { id: "b", when: { kind: "turnEnd" }, do: [] }];
     expect(rulesFor(rules, { kind: "damaged" }).map((r) => r.rule.id)).toEqual(["a"]);

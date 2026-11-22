@@ -43,3 +43,22 @@ describe("effect templates (M5-5)", () => {
     expect(empty.map((l) => l.parts.map((p) => p.text).join("")).join("|")).toContain("nothing");
   });
 });
+
+describe("modifiers change any given stat (board 68 spec)", () => {
+  it("combat stats and resource maxima are valid targets; flat-only stats refuse percent", () => {
+    const e = defaultEffect();
+    e.modifiers = [{ target: { kind: "stat", key: "damageDealt", field: "value" }, mode: "flat", value: 5 }, { target: { kind: "resource", key: "mana", field: "value" }, mode: "percent", value: 10 }];
+    expect(errs(e)).toEqual([]);
+    e.modifiers[0].mode = "percent";
+    expect(errs(e).join()).toMatch(/modifiers\.0\.mode/);
+    e.modifiers[0] = { target: { kind: "stat", key: "luck", field: "value" }, mode: "flat", value: 1 };
+    expect(errs(e).join()).toMatch(/modifiers\.0\.target/);
+  });
+  it("reads as a percent for damage dealt", () => {
+    const e = defaultEffect();
+    e.modifiers = [{ target: { kind: "stat", key: "damageDealt", field: "value" }, mode: "flat", value: 5 }];
+    const L = (k) => (k === "BUXA.Gives.Stat.damageDealt" ? "Damage dealt" : k);
+    const d = describeEffect(e, { L, F: (k) => k, resource: (r) => r, attribute: (a) => a, field: (f) => f });
+    expect(JSON.stringify(d)).toContain("+5% Damage dealt");
+  });
+});

@@ -467,3 +467,8 @@ Status: VERIFIED (client/common source).
 
 ## dnd5e: damage and healing landed (dnd5e 6.0.5, verified 2026-11-21, board 68 rules)
 - `Actor5e#applyDamage` ends with `Hooks.callAll("dnd5e.applyDamage", actor, amount, options)` (dnd5e.mjs:43293): amount > 0 is damage, < 0 healing. Token bar edits go through `modifyTokenAttribute` → `applyDamage` too. It fires on the client that applied it; Buxa runs the "takes damage" / "is healed" stack rules there when that client owns the actor (effect-instances `react`).
+
+## dnd5e: who dealt the damage (dnd5e 6.0.5 + Foundry 14.369, verified 2026-11-21, damage dealt %)
+- `Hooks.call("dnd5e.preApplyDamage", actor, amount, updates, options)` (dnd5e.mjs:43271): the 4th argument is the applyDamage options. Chat damage buttons pass `{ multiplier, isDelta: true, originatingMessage: message }` (dnd5e.mjs:55892).
+- `options.originatingMessage?.system?.isHealing` is the only other read (calculateDamages, dnd5e.mjs:43325); a plain message with no system data reads as damage, so Buxa's roll drag can pass its card safely.
+- `ChatMessage#speakerActor` (client/documents/chat-message.mjs:115) gives the speaker's actor (token actor when there is one).

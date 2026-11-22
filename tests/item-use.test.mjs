@@ -191,4 +191,11 @@ describe("stacks in the use pipeline (board 68 C)", () => {
     expect(effects.takeStacks).toHaveBeenCalledWith(doc.actor, "e1", 3, { force: true, reason: "used" });
     expect(postChat.mock.calls[0][1].effects).toEqual([expect.objectContaining({ ok: true, took: 3, name: "Holy Power" })]);
   });
+
+  it("a use tells the user's stack rules 'used'", async () => {
+    const { doc, uses, effects, rules } = setupStacks(4);
+    effects.react = vi.fn(async () => []);
+    await uses.use(doc, rules);
+    expect(effects.react).toHaveBeenCalledWith(doc.actor, "used");
+  });
 });

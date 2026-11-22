@@ -1149,13 +1149,15 @@
           "turnStart": "Its turn starts",
           "turnEnd": "Its turn ends",
           "damaged": "It takes damage",
-          "healed": "It is healed"
+          "healed": "It is healed",
+          "used": "It uses an item or skill"
         },
         "Mode": {
           "once": "Once",
           "every": "Every time",
           "while": "While at or above",
-          "below": "Drops below"
+          "below": "Drops below",
+          "change": "Any change at or above"
         },
         "Do": {
           "resource": "Resource",
@@ -1184,13 +1186,15 @@
           "turnStart": "At the start of its turn",
           "turnEnd": "At the end of its turn",
           "damaged": "When it takes damage",
-          "healed": "When it is healed"
+          "healed": "When it is healed",
+          "used": "When it uses an item or skill"
         },
         "Reaches": {
           "once": "The first time it reaches {n}",
           "every": "Each time it reaches {n}",
           "while": "While at {n} or more",
-          "below": "When it drops below {n}"
+          "below": "When it drops below {n}",
+          "change": "Each time the count changes while at {n} or more"
         },
         "Says": {
           "give": "gives {name} ×{n}",
@@ -1607,13 +1611,17 @@
         "ac": "Armor class",
         "speed": "Speed",
         "initiative": "Initiative",
-        "damageReduction": "Damage reduction"
+        "damageReduction": "Damage reduction",
+        "damageDealt": "Damage dealt",
+        "damageTaken": "Damage taken"
       },
       "StatSub": {
         "ac": "AC bonus",
         "speed": "Walking speed",
         "initiative": "Initiative roll",
-        "damageReduction": "Less damage taken"
+        "damageReduction": "Less damage taken",
+        "damageDealt": "% more damage done",
+        "damageTaken": "% more damage received"
       },
       "Icons": {
         "Title": "Icons",

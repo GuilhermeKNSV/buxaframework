@@ -492,3 +492,9 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - On the user (or a target you own, on use) rows happen at once. On someone else, and every "on hit" row, they wait in the chat card for your Apply / Missed, like effects; the chance is rolled when you press Apply ("Bleed: 20% → 64, not this time").
 - The item card lists what it does with stacks; GM Shortcut's Related now includes the stacks items give, need, use up or check.
 - Check in Foundry: Holy Power (needs 3 → use up 3 → give Holy Blessing ×2 on hit); a sword with 20% Bleed on hit (press Apply several times); a finisher "if user has 5 Combo → +1d6 per stack, then use up all Combo" (put the If row before the Use up row).
+
+## Spec gaps closed (boards 67 / 68 follow-up, 2026-11-21)
+- Rules: new "When it uses an item or skill" and the reach mode "Any change at or above" (Count reaches 3 → every +1 or −1 while at 3+). Try: Rage stack, rule "uses an item or skill → Burst".
+- Damage dealt % and Damage taken % are new combat stats (Gives picker, tree rewards, Icons page). An effect modifier can now change any combat stat or a resource max (Modifiers select is grouped). Try: Rage stack with modifier "Damage dealt +5, × stacks"; at 3 stacks, a hit applied from that actor's dnd5e damage card (or a Buxa roll dragged onto a token) does 15% more. Cursed Mark: "Damage taken +20" on the target. Order: both percents, then damage reduction; rounded down.
+- The attacker is the speaker of the damage card the hit was applied from. A hit typed in by hand or from a token bar has no attacker, so only "damage taken" counts.
+- Skills panel (GM): right-click a skill → Pin to GM Shortcut / Open / Forget. Players keep right-click = Forget.

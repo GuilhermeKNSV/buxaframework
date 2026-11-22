@@ -2,6 +2,8 @@ import { buildSkillsPanelView } from "./skills-panel-context.mjs";
 import { isSkillKind } from "../../core/skills/skills.mjs";
 import { notices } from "../base/notices.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
+import { openItemMenu } from "../base/item-menu.mjs";
+import { rarityColorVar } from "../../core/rarity.mjs";
 
 const PANEL_W = 300;
 
@@ -18,6 +20,9 @@ export function createSkillsPanel({ env, skills, forget = null }) {
   const F = (k, d) => env.game.i18n.format(k, d);
   const why = (r) => { if (r && r.ok === false && r.reason) notices.warn(L(`BUXA.Skill.Why.${r.reason}`)); return r; };
   const reduced = () => env.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+  // Other features add right-click entries for skills (board 67: the GM's Pin to GM Shortcut). With none, a right-click
+  // forgets the skill as before.
+  const menus = [];
 
   function context(actor, sheet) {
     if (actor.type === "npc") return null;
@@ -66,12 +71,24 @@ export function createSkillsPanel({ env, skills, forget = null }) {
         why(await skills.toggle(sheet.actor, br.dataset.skBranch));
       }
     });
-    scope.listen(root, "contextmenu", (e) => {
+    scope.listen(root, "contextmenu", async (e) => {
       const s = e.target.closest("[data-sk-id]");
-      if (!s || !forget || s.hasAttribute("data-sk-move")) return;
+      if (!s || s.hasAttribute("data-sk-move")) return;
+      const item = sheet.actor.items.get(s.dataset.skId);
+      const extra = item ? menus.flatMap((m) => m.entries(sheet, item) ?? []) : [];
+      if (!extra.length && !forget) return;
       e.preventDefault();
       e.stopPropagation();
-      forget(sheet.actor, s.dataset.skId);
+      if (!extra.length) return forget(sheet.actor, s.dataset.skId);
+      const rarity = item._source?.flags?.[MODULE_ID]?.item?.rarity ?? "common";
+      const key = await openItemMenu({
+        doc: env.document, anchor: s, title: item.name, color: rarityColorVar(rarity), subtitle: L(`BUXA.Rarity.${rarity}`),
+        entries: [...extra, { key: "open", label: L("BUXA.Inv.Menu.Open"), icon: "open", kbd: L("BUXA.Menu.DoubleClick") }, ...(forget ? ["-", { key: "forget", label: L("BUXA.SkillPanel.Forget"), icon: "delete", danger: true }] : [])]
+      });
+      if (!key) return;
+      if (key === "open") return item.sheet?.render(true);
+      if (key === "forget") return forget(sheet.actor, item.id);
+      for (const m of menus) await m.run(sheet, key, item);
     });
     scope.listen(root, "dblclick", (e) => {
       const s = e.target.closest("[data-sk-id]");
@@ -132,5 +149,5 @@ export function createSkillsPanel({ env, skills, forget = null }) {
     return true;
   }
 
-  return { context, wire, afterRender, dropNative };
+  return { context, wire, afterRender, dropNative, setExtraMenu: (m) => { menus.push(m); } };
 }

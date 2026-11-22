@@ -36,8 +36,8 @@ const bleed = { ...searing, kind: "stack", mode: "timed", turns: 2, countAt: "en
   counter: { max: 3, timers: "each", again: "keep", atMax: "turn", into: { uuid: "Item.sbl", count: 1 }, consume: true, does: true },
   triggers: { apply: { on: false, payloads: [] }, start: { on: false, payloads: [] }, remove: { on: false, payloads: [] },
     end: { on: true, payloads: [{ kind: "resource", op: "drain", resource: "hp", amount: { mode: "dice", value: "1d1" }, label: "", scale: "dice" }] } },
-  modifiers: [{ target: { kind: "attribute", key: "dex", field: "mod" }, mode: "flat", value: -1, scale: "once" }],
-  rules: [{ id: "r1", when: { kind: "reaches", n: 3, mode: "every" }, do: [{ kind: "resource", op: "drain", resource: "hp", amount: { mode: "dice", value: "2d6" } }, { kind: "burst" }] },
+  modifiers: [{ target: { kind: "attribute", key: "dex", field: "mod" }, mode: "flat", value: -1, scale: "once" }, { target: { kind: "stat", key: "damageDealt", field: "value" }, mode: "flat", value: 5, scale: "times" }],
+  rules: [{ id: "r1", when: { kind: "reaches", n: 3, mode: "change" }, do: [{ kind: "resource", op: "drain", resource: "hp", amount: { mode: "dice", value: "2d6" } }, { kind: "burst" }] },
     { id: "r2", when: { kind: "damaged" }, do: [{ kind: "give", uuid: "Item.sbl", count: 1 }] }] };
 const oStack = { ...o, effectInfo: (u) => (u === "Item.sbl" ? { name: "Severe Blood Loss", img: icon("svg/blood.svg") } : null), effectName: (u) => (u === "Item.sbl" ? "Severe Blood Loss" : null) };
 const edStack = buildEffectEditorView({ ...d, name: "Bleed", img: icon("svg/blood.svg"), rarity: "rare", effect: bleed }, {}, oStack);
@@ -123,7 +123,9 @@ const shots = [
   ["effects-editor-stack-narrow", "bxf bxf-fx-editor", F("BUXA.Fx.EditorTitle", { name: "Bleed" }), editor(edStack), 640, 1000],
   ["effects-editor-counter", "bxf bxf-fx-editor", F("BUXA.Fx.EditorTitle", { name: "Combo Points" }), editor(edCounter), 980, 620],
   ["effects-editor-stack-rules", "bxf bxf-fx-editor", F("BUXA.Fx.EditorTitle", { name: "Bleed" }), editor(edStack), 980, 900],
-  ["effects-editor-stack-rules-narrow", "bxf bxf-fx-editor", F("BUXA.Fx.EditorTitle", { name: "Bleed" }), editor(edStack), 640, 1000]
+  ["effects-editor-stack-rules-narrow", "bxf bxf-fx-editor", F("BUXA.Fx.EditorTitle", { name: "Bleed" }), editor(edStack), 640, 1000],
+  ["effects-editor-stack-mods", "bxf bxf-fx-editor", F("BUXA.Fx.EditorTitle", { name: "Bleed" }), editor(edStack), 980, 760],
+  ["effects-editor-stack-mods-narrow", "bxf bxf-fx-editor", F("BUXA.Fx.EditorTitle", { name: "Bleed" }), editor(edStack), 640, 860]
 ];
 for (const [name, classes, title, body, width, height] of shots) {
   const file = `${root}design/previews/${name}.html`;
@@ -132,6 +134,7 @@ for (const [name, classes, title, body, width, height] of shots) {
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(500);
   // Board 68: the Rules section is at the bottom of a stack's page.
+  if (name.includes("-mods")) await page.evaluate(() => { const m = document.querySelector(".bxf-fx__mod"); m?.scrollIntoView({ block: "center" }); });
   if (name.includes("-rules")) await page.evaluate(() => { const p = document.querySelector(".bxf-fx__page"); if (p) p.scrollTop = p.scrollHeight; });
   await page.screenshot({ path: `${root}design/previews/${name}.png` });
   const problems = await lintLayout(page, ".window-content");

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { damageReductionOf, reduceDamageUpdates } from "../src/core/progression/combat-stats.mjs";
+import { damageReductionOf, reduceDamageUpdates, damageAfter } from "../src/core/progression/combat-stats.mjs";
 import { createDnd5eProgression } from "../src/integrations/dnd5e-progression.mjs";
 import { defaultProgressionConfig } from "../src/core/progression/config.mjs";
 
@@ -44,5 +44,28 @@ describe("dnd5e hooks", () => {
     link.onInitiative({}, rollConfig);
     expect(rollConfig.parts).toContain("@buxaInitiative");
     expect(rollConfig.data.buxaInitiative).toBe(3);
+  });
+});
+
+describe("damage dealt % and damage taken % (board 68 spec)", () => {
+  it("percents first (added together), then flat reduction; floor; never negative; healing untouched", () => {
+    expect(damageAfter({ amount: 20, dealtPct: 10 })).toBe(22);
+    expect(damageAfter({ amount: 20, dealtPct: 10, takenPct: 25 })).toBe(27);
+    expect(damageAfter({ amount: 10, takenPct: -50, dr: 2 })).toBe(3);
+    expect(damageAfter({ amount: 10, dealtPct: -300 })).toBe(0);
+    expect(damageAfter({ amount: -5, dealtPct: 50 })).toBe(-5);
+  });
+  it("the hook reads the attacker from the damage card and the target's own taken %", () => {
+    const cfg = defaultProgressionConfig();
+    const attacker = { id: "atk" };
+    const bonusFor = (a, kind, key) => (a === attacker && key === "damageDealt" ? [{ mode: "flat", value: 50 }] : a !== attacker && key === "damageTaken" ? [{ mode: "flat", value: 50 }] : []);
+    const link = createDnd5eProgression({ env: {}, progression: { bonusFor, state: () => ({ attributes: {} }) }, getConfig: () => cfg, logger: { error: vi.fn() } });
+    const target = { _source: {}, system: { attributes: { hp: { value: 50, temp: 0 } } } };
+    const updates = upd({ value: 50, temp: 0 }, 10);
+    link.onPreApplyDamage(target, 10, updates, { originatingMessage: { speakerActor: attacker } });
+    expect(updates["system.attributes.hp.value"]).toBe(30);
+    const plain = upd({ value: 50, temp: 0 }, 10);
+    link.onPreApplyDamage(target, 10, plain, {});
+    expect(plain["system.attributes.hp.value"]).toBe(35);
   });
 });

@@ -114,8 +114,8 @@
   <h3 class="bxf-fx__sect">{{localize "BUXA.Fx.Sect.modifiers"}}</h3>
   {{#each modifiers}}
   <div class="bxf-fx__mod">
-    <select data-mod-target="{{i}}" aria-label="{{localize "BUXA.Fx.Changes"}}">{{#each targets}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
-    <div class="bxf-seg bxf-seg--sm">{{#each modes}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>
+    <select data-mod-target="{{i}}" aria-label="{{localize "BUXA.Fx.Changes"}}">{{#each targets}}<optgroup label="{{label}}">{{#each opts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</optgroup>{{/each}}</select>
+    {{#if flatOnly}}<span class="bxf-fx__note bxf-fx__unit">{{#if pctStat}}%{{else}}{{localize "BUXA.Fx.Amt.flat"}}{{/if}}</span>{{else}}<div class="bxf-seg bxf-seg--sm">{{#each modes}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>{{/if}}
     <input type="text" class="bxf-num{{#if err}} is-invalid{{/if}}" data-path="effect.modifiers.{{i}}.value" data-type="number" value="{{value}}" aria-label="{{localize "BUXA.Fx.Amount"}}">
     {{#if scale}}<span class="bxf-fx__scale"><span class="bxf-fx__note">{{localize "BUXA.Fx.PerStack"}}</span><select data-path="effect.modifiers.{{i}}.scale" aria-label="{{localize "BUXA.Fx.PerStack"}}">{{#each scale.opts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{#if scale.percent}}<input type="text" class="bxf-num" data-path="effect.modifiers.{{i}}.pct" data-type="number" value="{{scale.pct}}" aria-label="%"><span class="bxf-fx__note">%</span>{{/if}}</span>{{/if}}
     <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet" data-fx="removeModifier" data-index="{{i}}" aria-label="{{localize "BUXA.Fx.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button>
