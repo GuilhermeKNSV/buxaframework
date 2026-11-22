@@ -1,7 +1,7 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { readProgress, evolutionStatus, visibleParts } from "../../core/items/evolutions.mjs";
-import { readPins, togglePin, placePin, moveDock, collapseDock, pinKey, clampTo } from "../../core/items/quest-pins.mjs";
+import { readPins, togglePin, placePin, moveDock, collapseDock, prunePins, pinKey, clampTo } from "../../core/items/quest-pins.mjs";
 import { questView } from "../sheets/evolution-view.mjs";
 import { notices } from "../base/notices.mjs";
 
@@ -29,6 +29,13 @@ export function createQuestTracker({ env, gateway, act }) {
   };
   const itemOf = (uuid) => { try { return env.foundry.utils.fromUuidSync(uuid); } catch { return null; } };
 
+  /** Whether a pinned quest still exists (its item, evolution and quest). A hidden one still exists. */
+  function exists(pin) {
+    const item = itemOf(pin.item);
+    const evo = item ? readItemRules(item._source?.flags?.[MODULE_ID]?.item)?.evolutions?.find((e) => e.id === pin.evo) : null;
+    return Boolean(evo?.quests.some((q) => q.id === pin.quest));
+  }
+
   /** One pinned quest as this player sees it now, or null (gone, hidden, or locked away). */
   function cardFor(pin) {
     const item = itemOf(pin.item);
@@ -54,6 +61,9 @@ export function createQuestTracker({ env, gateway, act }) {
     drawing = true;
     try {
       const s = state();
+      // A pin whose item was deleted or given away, or whose quest the GM removed, would sit unseen in the list
+      // (and count toward the limit): it is dropped from this player's pins.
+      if (env.game.ready && s.pins.some((p) => !exists(p))) { save(prunePins(s, exists)); return; }
       const cards = s.pins.map((p) => ({ pin: p, card: cardFor(p) })).filter((c) => c.card);
       if (!cards.length) { root?.remove(); root = null; return; }
       const vw = env.innerWidth;

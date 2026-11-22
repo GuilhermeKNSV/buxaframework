@@ -73,6 +73,14 @@ export function wireEvolutionSheet(env, sheet) {
       openState.set(item.uuid, set);
       return sheet.render();
     }
+    const ask = e.target.closest?.("[data-evo-ask], [data-evo-unlock]");
+    if (ask) {
+      const svc = evolutionService()?.progress;
+      const res = ask.dataset.evoAsk ? await svc?.askUnlock(item, ask.dataset.evoAsk) : await svc?.decide(item, ask.dataset.evoUnlock, "unlock");
+      if (res?.ok && ask.dataset.evoAsk) notices.info(env.game.i18n.localize("BUXA.Evo.Sheet.sent"));
+      else if (res && !res.ok) notices.warn(env.game.i18n.localize(`BUXA.Evo.Why.${res.reason}`));
+      return;
+    }
     const card = e.target.closest?.("[data-evo-quest]");
     if (card) await questAction(env, card, e.target, item);
   });

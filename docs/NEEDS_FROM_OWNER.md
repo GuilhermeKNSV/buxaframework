@@ -533,3 +533,11 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - On a world item, Save updates every copy players own (a goal changed from 20 to 10 shows on their sheets; progress over the goal is capped).
 - On a copy a player owns ("This copy"): set a counter, Approve, Reset, Unlock now, Lock again, Reveal / Hide a secret evolution. These act at once (no Save).
 - Check: closing the window while editing a reward and reopening it keeps both the item and the reward edits.
+
+## Multiplayer check for Evolution Quests (2026-11-22) — two browsers: GM + a player
+- Player: count, Finish → the GM sees the card at once; GM Approve → the player's sheet and pinned tracker update without reopening.
+- GM: "Not yet" on the ready card → the player's sheet shows "Ready to unlock. Ask the GM" → the GM gets the Unlock card again. GM's own sheet shows "Unlock now" instead.
+- GM Unlock → every client sees the reward (player sheet, Health max on the player's actor, chat card for all).
+- GM: Configure on the world item, change a goal 20 → 10, Save → the player's copy shows / 10 at once.
+- Player: pin a quest, then the GM deletes that item → the pin leaves the tracker (it no longer sits invisible in the list).
+- Two GMs: only one "Evolution ready" card should appear per unlock (if two GMs click Approve at the exact same moment a second card can appear; tell me if you see it).

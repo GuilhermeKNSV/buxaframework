@@ -101,5 +101,16 @@ export function createEvolutionProgress({ moduleId, gateway, user, cards, logger
     }
   }
 
-  return { step, set, finish, judge, decide, progressOf, setupOf };
+  /**
+   * The owner asks for the unlock of an evolution that is ready but nobody was asked: the GM said "Not yet" before,
+   * lowered what it needs, or its "After" evolution was unlocked later. Sends the GM the Unlock card again.
+   */
+  async function askUnlock(item, evoId) {
+    if (!isOwner(item)) return { ok: false, reason: "not-owner" };
+    const res = await write(item, (rules, p) => setEvolution(rules, p, evoId, "ask"), "evolution-ask");
+    if (res.ok) await post("ask", { kind: "evolution", item, evo: evoId, res });
+    return res;
+  }
+
+  return { step, set, finish, judge, decide, askUnlock, progressOf, setupOf };
 }

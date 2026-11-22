@@ -9,6 +9,8 @@
       <i class="fa-solid fa-chevron-down bxf-evo__chev" inert></i>
     </button>
     {{#if reward}}<div class="bxf-evo__reward{{#if reward.got}} is-got{{/if}}{{#if reward.hidden}} is-hidden{{/if}}"><i class="fa-solid fa-{{#if reward.got}}check{{else if reward.hidden}}eye-slash{{else}}gift{{/if}}" inert></i>{{reward.text}}</div>{{/if}}
+    {{#if canAsk}}<div class="bxf-evo__ask"><span>{{localize "BUXA.Evo.Sheet.ready"}}</span><button type="button" class="bxf-evo__askbtn" data-evo-ask="{{id}}">{{localize "BUXA.Evo.Sheet.askUnlock"}}</button></div>{{/if}}
+    {{#if canUnlock}}<div class="bxf-evo__ask"><span>{{localize "BUXA.Evo.Sheet.ready"}}</span><button type="button" class="bxf-evo__askbtn" data-evo-unlock="{{id}}">{{localize "BUXA.Evo.Cfg.unlockNow"}}</button></div>{{/if}}
     {{#if open}}
     {{#if text}}<p class="bxf-evo__text">{{text}}</p>{{/if}}
     {{#if quests.length}}<div class="bxf-evo__quests">{{#each quests}}{{> bxf-evo-quest}}{{/each}}</div>{{/if}}

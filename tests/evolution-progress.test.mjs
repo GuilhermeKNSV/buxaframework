@@ -81,4 +81,25 @@ describe("evolution progress (board 70, part 3)", () => {
     who.isGM = false;
     expect((await svc.decide(item, "div", "unlock")).reason).toBe("gm-only");
   });
+
+  it("Reset through the real gateway takes the quest back to its start (a nested key is deleted, not left behind)", async () => {
+    const { svc, item } = setup({ gm: true });
+    await svc.set(item, "div", "frag", 2);
+    await svc.judge(item, "div", "frag", "approve");
+    expect(prog(item).evolutions.div.quests.frag.state).toBe("approved");
+    expect((await svc.judge(item, "div", "frag", "reset")).ok).toBe(true);
+    expect(prog(item).evolutions.div.quests.frag).toBeUndefined();
+  });
+
+  it("after Not yet, the owner can ask again (the GM gets the Unlock card once more)", async () => {
+    const { svc, item, cards, who } = setup({ gm: true });
+    await svc.judge(item, "div", "frag", "approve");
+    await svc.judge(item, "div", "trial", "approve");
+    await svc.decide(item, "div", "decline");
+    who.isGM = false;
+    expect((await svc.askUnlock(item, "div")).ok).toBe(true);
+    expect(prog(item).evolutions.div.state).toBe("asked");
+    expect(cards.ask).toHaveBeenLastCalledWith(expect.objectContaining({ kind: "evolution" }));
+    expect((await svc.askUnlock(item, "div")).ok).toBe(false);
+  });
 });

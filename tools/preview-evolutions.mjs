@@ -61,6 +61,9 @@ p2 = setQuestValue(r2, p2, "div", "frag", 10).progress;
 p2 = setQuestValue(r2, p2, "div", "unb", 1).progress;
 p2 = askQuest(r2, p2, "div", "unb").progress;
 
+// Ready but nobody asked (after a "Not yet"): the owner sees "Ask the GM".
+const p3 = ["gob", "frag", "unb", "trial"].reduce((acc, id) => judgeQuest(r2, acc, "div", id, "approve").progress, readProgress(null));
+
 function sheet(r, prog, o, width) {
   const ctx = prepareItemSheetContext({ item: { name: "Ancient Sword", img: icon("icons/weapons/swords/greatsword-guard-gold-worn.webp"), typeName: "Weapon", weight: 3, flagRules: r, owned: true, actor: { abilities: {}, level: 5 } },
     isGM: o.isGM, localize, format, targetLabel: () => "Strength", resourceLabel: (id) => (id === "hp" ? "Health" : id) });
@@ -88,12 +91,13 @@ for (const [suffix, width] of [["", 380], ["-narrow", 300]]) {
 ${col("Owner · item page", sheet(r1, p, { isOwner: true, page: "item" }, width))}
 ${col("Owner · in order", sheet(r1, p, { isOwner: true }, width))}
 ${col("Owner · full and waiting", sheet(r2, p2, { isOwner: true, open: new Set(["div"]) }, width))}
+${col("Owner · ready, not asked", sheet(r2, p3, { isOwner: true, open: new Set() }, width))}
 ${col("GM · secret shown", sheet(r1, p, { isGM: true, isOwner: true, open: new Set(["blood"]) }, width))}
 ${col("Quest looks", `<div class="bxf looks">${looks.map((v) => questTpl(v)).join("")}</div>`)}
 </body></html>`;
   const file = `${root}design/previews/evolutions${suffix}.html`;
   writeFileSync(file, html);
-  const page = await browser.newPage({ viewport: { width: 5 * (width + 24) + 40, height: 1300 } });
+  const page = await browser.newPage({ viewport: { width: 6 * (width + 24) + 40, height: 1300 } });
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${root}design/previews/evolutions${suffix}.png`, fullPage: true });

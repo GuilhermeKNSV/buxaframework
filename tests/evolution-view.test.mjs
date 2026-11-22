@@ -54,4 +54,12 @@ describe("evolutions on the sheet (board 70 A)", () => {
     expect(buildEvolutionView(rules(evo()), empty, { L, F, open: new Set() }).evolutions[0].quests).toEqual([]);
     expect(buildEvolutionView(defaultItemRules(), empty, { L, F })).toBeNull();
   });
+
+  it("ready with nobody asked: the owner may ask, the GM may unlock", () => {
+    const r = rules(evo());
+    let p = judgeQuest(r, empty, "div", "a", "approve").progress;
+    p = judgeQuest(r, p, "div", "b", "approve").progress;
+    expect(buildEvolutionView(r, p, { L, F, isOwner: true }).evolutions[0]).toMatchObject({ canAsk: true, canUnlock: false });
+    expect(buildEvolutionView(r, p, { L, F, isOwner: true, isGM: true }).evolutions[0]).toMatchObject({ canAsk: false, canUnlock: true });
+  });
 });

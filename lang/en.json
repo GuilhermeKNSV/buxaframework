@@ -4242,7 +4242,9 @@
         "finish": "Finish",
         "pin": "Pin to the screen",
         "secret": "Secret",
-        "sent": "Sent to the GM."
+        "sent": "Sent to the GM.",
+        "ready": "Ready to unlock.",
+        "askUnlock": "Ask the GM"
       },
       "Track": {
         "title": "Quests",

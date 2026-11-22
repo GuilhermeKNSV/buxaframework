@@ -43,6 +43,10 @@ export function buildEvolutionView(rules, progress, o) {
       gmSecret: secret && isGM, color: rarityColorVar(evo.rarity), nameColor: `var(--bxf-rarity-${evo.rarity}-name)`,
       showCount: parts.quests, approved: st.approved, needed: st.needed,
       segs: Array.from({ length: st.needed }, (_, i) => ({ on: i < st.approved })),
+      // Ready but nobody asked (a "Not yet" before, fewer needed now, its "After" unlocked later): the owner asks
+      // again; the GM can unlock at once.
+      canAsk: st.ready && st.state === "locked" && o.isOwner === true && !isGM,
+      canUnlock: st.ready && st.state !== "unlocked" && isGM,
       reward: parts.reward && words ? (unlocked ? { got: true, text: words } : { text: F("BUXA.Evo.Sheet.reward", { reward: words }) }) : (words ? { hidden: true, text: L("BUXA.Evo.Sheet.rewardHidden") } : null),
       quests: open && parts.quests ? evo.quests.map((q, i) => questView(evo, q, i, progress, { ...o, unlocked, blocked: Boolean(st.blocked) })) : []
     };
