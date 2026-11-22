@@ -88,6 +88,26 @@ describe("skills service: learning", () => {
     expect((await b.svc.learn(b.actor, b.book)).reason).toBe("failed");
     expect(b.actor.items.map((i) => i.id)).toEqual(["book"]);
   });
+
+  it("two books of the same skill used at once teach it once (the second says known)", async () => {
+    const { actor, book, svc } = setup();
+    const second = mk("book2", { kind: "item", learn: { uuid: "Item.fm", consume: true } });
+    actor.items.push(second);
+    const [r1, r2] = await Promise.all([svc.learn(actor, book), svc.learn(actor, second)]);
+    expect([r1.ok, r2.ok]).toEqual([true, false]);
+    expect(r2.reason).toBe("known");
+    expect(actor.items.filter((i) => i.name === "fm")).toHaveLength(1);
+    expect(actor.items.some((i) => i.id === "book2")).toBe(true);
+  });
+
+  it("if the book can't be used up, the skill is taken back (the same book can't teach everyone)", async () => {
+    const a = setup(3);
+    a.svc = createSkills({ gateway: { update: async () => ({ ok: false, reason: "error" }), updateFlag: async () => ({ ok: true }) },
+      rulesOf: (i) => i._source.flags.buxaframework.item, resolve: async (u) => world[u] ?? null,
+      docs: { create: async (_x, data) => data.map((d, k) => { const it = { id: `m${k}`, name: d.name, _source: { flags: d.flags, system: {} } }; a.actor.items.push(it); return it; }), remove: async (_x, ids) => { a.actor.items = a.actor.items.filter((i) => !ids.includes(i.id)); } } });
+    expect((await a.svc.learn(a.actor, a.book)).reason).toBe("failed");
+    expect(a.actor.items.map((i) => i.id)).toEqual(["book"]);
+  });
 });
 
 describe("skill use (hotbar shortcut of a skill that was unequipped later)", () => {

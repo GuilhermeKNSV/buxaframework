@@ -82,8 +82,11 @@ export function createSkills({ gateway, rulesOf, limits = () => ({ skill: null, 
    * Skill trees (board 59) also teach this way: `extra` flags mark it granted; `intoBranch` (a branch's source uuid)
    * puts it inside the character's branch learned from that source. → { ok, skill, moves, ids }
    */
-  async function teach(actor, uuid, { extra = null, intoBranch = null } = {}) {
-    if (!actor?.isOwner) return { ok: false, reason: "not-allowed" };
+  function teach(actor, uuid, opts = {}) {
+    if (!actor?.isOwner) return Promise.resolve({ ok: false, reason: "not-allowed" });
+    return queued(actor.uuid ?? actor.id, () => teachNow(actor, uuid, opts));
+  }
+  async function teachNow(actor, uuid, { extra = null, intoBranch = null } = {}) {
     const skill = await resolve(uuid);
     if (!skill || !isSkillKind(kindOf(skill))) return { ok: false, reason: "no-skill" };
     const moves = kindOf(skill) === "branch" ? (await Promise.all((rulesOf(skill)?.moves ?? []).map(resolve))).filter((m) => m && isSkillKind(kindOf(m))) : [];
@@ -99,20 +102,42 @@ export function createSkills({ gateway, rulesOf, limits = () => ({ skill: null, 
    * moves cannot be made, the branch goes again. Then one item is used up when the item says so.
    * → { ok, skill: name, moves: n, consumed } | { ok: false, reason: "no-skill" | "known" | "failed" | "not-allowed" }
    */
-  async function learn(actor, item) {
-    if (!actor?.isOwner) return { ok: false, reason: "not-allowed" };
+  function learn(actor, item) {
+    if (!actor?.isOwner) return Promise.resolve({ ok: false, reason: "not-allowed" });
+    // One learning at a time per actor: two scrolls of the same skill used at once must not teach it twice.
+    return queued(actor.uuid ?? actor.id, () => learnNow(actor, item));
+  }
+  async function learnNow(actor, item) {
+    if (!actor.items?.get?.(item.id) && item.parent === actor) return { ok: false, reason: "no-skill" };
     const l = await lesson(item);
     if (!l?.skill) return { ok: false, reason: "no-skill" };
     const made = await make(actor, l);
     if (!made.ok) return made;
     let consumed = false;
     if (l.consume) {
+      // The item must really be used up, or the skill is taken back (else the same scroll teaches everyone).
       const qty = Number(item._source?.system?.quantity ?? 1);
-      if (qty > 1) await gateway.update(item, { "system.quantity": qty - 1 }, { context: { action: "skill-learn" } });
-      else await docs.remove(actor, [item.id]);
+      let used;
+      try {
+        if (qty > 1) used = (await gateway.update(item, { "system.quantity": qty - 1 }, { context: { action: "skill-learn" } }))?.ok !== false;
+        else { await docs.remove(actor, [item.id]); used = true; }
+      } catch { used = false; }
+      if (!used) {
+        await docs.remove(actor, made.ids).catch(() => {});
+        return { ok: false, reason: "failed" };
+      }
       consumed = true;
     }
     return { ok: true, skill: l.skill.name, moves: l.moves.length, consumed };
+  }
+
+  const queues = new Map();
+  function queued(key, task) {
+    const run = (queues.get(key) ?? Promise.resolve()).then(task, task);
+    const tail = run.catch(() => {});
+    queues.set(key, tail);
+    tail.then(() => { if (queues.get(key) === tail) queues.delete(key); });
+    return run;
   }
 
   return { skillsOf, view, move, toggle, lesson, learn, teach, kindOf };

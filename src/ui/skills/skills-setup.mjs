@@ -56,14 +56,19 @@ export function setupSkills({ env, gateway, registry }) {
   async function forget(actor, id) {
     const item = actor?.items.get(id);
     if (!item || !actor.isOwner) return;
+    // A skill a skill tree or a worn item gives is not the player's to forget (the tree node or the item would still
+    // say it is there); the GM can.
+    const given = item._source?.flags?.[MODULE_ID]?.granted;
+    if (given && !env.game.user.isGM) return notices.warn(L(given.item ? "BUXA.SkillPanel.WhyFromItem" : "BUXA.SkillPanel.WhyFromTree"));
     const moves = [...actor.items].filter((i) => i._source?.flags?.[MODULE_ID]?.skill?.branchOf === id).length;
     const yes = await env.foundry.applications.api.DialogV2.confirm({
       window: { title: F("BUXA.SkillPanel.ForgetTitle", { skill: item.name }) }, classes: ["bxf", "bxf-dialog"],
       content: `<div class="bxf bxf-learn"><img src="${esc(item.img)}" alt=""><p>${F("BUXA.SkillPanel.ForgetAsk", { actor: esc(actor.name), skill: `<b>${esc(item.name)}</b>` })}${moves ? F("BUXA.SkillPanel.ForgetMoves", { n: moves }) : ""}</p></div>`,
       yes: { label: L("BUXA.SkillPanel.Forget") }, no: { label: L("BUXA.Common.Cancel") }
     }).catch(() => false);
-    if (!yes) return;
-    await item.delete();
+    // The skill may be gone by now (another window, the GM): nothing to do then.
+    if (!yes || !actor.items.get(id)) return;
+    try { await item.delete(); } catch (error) { console.error("Buxa | forget failed", error); return notices.warn(L("BUXA.SkillPanel.ForgetFailed")); }
     notices.info(F("BUXA.SkillPanel.Forgot", { actor: actor.name, skill: item.name }));
   }
 

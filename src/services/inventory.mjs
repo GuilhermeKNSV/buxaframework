@@ -149,8 +149,14 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   }
 
   /** Merge one stack into another (R11-R14). */
+  /**
+   * One queue per actor for everything that changes a stack's size (take out, merge, split): two of them must never
+   * read the same quantity (a double click, a give while the stack merges), or items would be duplicated.
+   * Nothing run in it waits for the same actor's queue (receive and join run outside it), so it cannot stall.
+   */
+  const stackKey = (actor) => `stack:${actor.uuid ?? actor.id}`;
   function merge(actor, sourceId, targetId) {
-    return serial(actor.uuid ?? actor.id, () => mergeNow(actor, sourceId, targetId));
+    return serial(stackKey(actor), () => mergeNow(actor, sourceId, targetId));
   }
 
   async function mergeNow(actor, sourceId, targetId) {
@@ -178,7 +184,10 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   }
 
   /** Split a stack (R15): the new stack is created first, then the original reduced; failure removes the new one. */
-  async function split(actor, itemId, amount) {
+  function split(actor, itemId, amount) {
+    return serial(stackKey(actor), () => splitNow(actor, itemId, amount));
+  }
+  async function splitNow(actor, itemId, amount) {
     const item = find(actor, itemId);
     if (!item) return { ok: false, reason: "missing" };
     const plan = planSplit(board(actor), item, amount);
@@ -235,7 +244,7 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   // One at a time per actor, each reading the stack fresh: two quick drops of the same stack must not both shrink
   // it from the same old quantity (the second would be a free copy).
   function takeOut(actor, itemId, quantity) {
-    return serial(`take:${actor.uuid ?? actor.id}`, () => takeOutNow(actor, itemId, quantity));
+    return serial(stackKey(actor), () => takeOutNow(actor, itemId, quantity));
   }
 
   async function takeOutNow(actor, itemId, quantity) {

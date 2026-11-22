@@ -1,5 +1,5 @@
+import { readPlayedRules } from "../../core/items/played.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
-import { readItemRules } from "../../core/items/rules.mjs";
 import { AuthorityRejection } from "../../services/authority.mjs";
 import { notices } from "../base/notices.mjs";
 
@@ -64,7 +64,7 @@ export function setupPartyAsk({ env, party, authority, itemUse }) {
       const who = fromUuid(a.requester);
       const names = { npc: esc(npc?.name ?? "?"), item: esc(item?.name ?? "?"), who: esc(who?.name ?? "?") };
       if (choice === "allow") {
-        const rules = item ? readItemRules(item._source?.flags?.[MODULE_ID]?.item) : null;
+        const rules = item ? readPlayedRules(item._source?.flags?.[MODULE_ID]) : null;
         const r = rules ? await itemUse.use(item, rules) : { ok: false };
         if (!r?.ok) { notices.warn(L("BUXA.PartyPeople.Ask.CannotUse")); for (const b of acts.querySelectorAll("button")) b.disabled = false; return; }
         await tell(a.user, F("BUXA.PartyPeople.Ask.ToldYes", names));

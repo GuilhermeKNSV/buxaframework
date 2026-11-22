@@ -44,7 +44,7 @@ import { createUiState } from "./services/ui-state.mjs";
 import { createInventory } from "./services/inventory.mjs";
 import { createItemDevHelpers } from "./services/item-dev-helpers.mjs";
 import { createLoot } from "./services/loot.mjs";
-import { createTransfers } from "./services/transfers.mjs";
+import { createTransfers } from "./services/transfers.mjs"; import { installDropGuard } from "./ui/sheets/item-drop-guard.mjs";
 import { createLootCanvas } from "./integrations/loot-canvas.mjs";
 import { createProgressionSettingsClass } from "./ui/apps/progression-settings.mjs";
 import { createItemDisplaySettingsClass } from "./ui/apps/item-display-settings.mjs";
@@ -279,7 +279,7 @@ Hooks.once("init", () => {
     },
     logger: runtime.logger
   });
-  transfers.register();
+  transfers.register(); installDropGuard({ env: globalThis, transfers }); // no copies between actors (2026-11-22)
   lootCanvas = createLootCanvas({
     env: globalThis, loot, inventory, getRules: () => runtime.registry.get("lootRules"), logger: runtime.logger,
     beamStrength: (rarity) => beamOpacityOf(runtime.registry.get("itemDisplay").look, rarity),

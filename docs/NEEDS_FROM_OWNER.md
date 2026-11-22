@@ -541,3 +541,12 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - GM: Configure on the world item, change a goal 20 → 10, Save → the player's copy shows / 10 at once.
 - Player: pin a quest, then the GM deletes that item → the pin leaves the tracker (it no longer sits invisible in the list).
 - Two GMs: only one "Evolution ready" card should appear per unlock (if two GMs click Approve at the exact same moment a second card can appear; tell me if you see it).
+
+## Items and skills: no dupes (2026-11-22) — please try with a player
+- Split a stack twice very fast (or with two split windows): the total never grows.
+- Give a stack to another character while splitting/merging it: the total stays the same.
+- Two scrolls of the same skill used one right after the other: the skill is learned once, the second scroll stays.
+- If a scroll can't be used up (no permission, disconnect), the skill is not kept.
+- As a player, forget a skill given by a skill tree or by a worn item: refused with a reason (the GM can still do it).
+- As a player, drag an item from your character onto another actor that uses dnd5e's own sheet (a vehicle, a dnd5e character sheet): it moves (asks the GM), never copies.
+- Known limit: a player's own action on a stack (use, split) at the exact same instant as a GM-side give of that stack can still race (two computers); hard to hit.

@@ -3212,7 +3212,10 @@
       "ForgetTitle": "Forget {skill}?",
       "ForgetAsk": "{actor} forgets {skill}",
       "ForgetMoves": " and its {n} moves",
-      "Forgot": "{actor} forgot {skill}."
+      "Forgot": "{actor} forgot {skill}.",
+      "WhyFromTree": "This skill came from a skill tree: only the GM (or a refund) can remove it.",
+      "WhyFromItem": "This skill comes from an item you wear: take the item off to lose it.",
+      "ForgetFailed": "The skill could not be forgotten. Try again."
     },
     "Grant": {
       "Box": "{w} × {h} slots",

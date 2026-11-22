@@ -52,5 +52,14 @@ export function wantedThings(items) {
 export function thingsDiff(wanted, have) {
   const want = new Set(wanted.map((w) => w.key));
   const seen = new Set(have.map((h) => h.key));
-  return { add: wanted.filter((w) => !seen.has(w.key)), remove: have.filter((h) => !want.has(h.key)) };
+  // One copy per gift: a second copy (two clients synced the same character at the same moment) goes again.
+  const kept = new Set();
+  const remove = have.filter((h) => {
+    if (!want.has(h.key)) return true;
+    if (h.move) return false; // a given branch's moves share its key; they go with their branch
+    if (kept.has(h.key)) return true;
+    kept.add(h.key);
+    return false;
+  });
+  return { add: wanted.filter((w) => !seen.has(w.key)), remove };
 }

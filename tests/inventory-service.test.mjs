@@ -128,4 +128,24 @@ describe("bags on actors (M6; storage R15–R24)", () => {
     // The bag's own data no longer carries the packed copy once unpacked.
     expect(to.actor.items.get(newPack)._source.flags[M].bagContents).toBeUndefined();
   });
+
+  it("two splits at once never make more than the stack had (no duplicate)", async () => {
+    const { actor, inv, addItem, map } = setup("simple");
+    const arrows = addItem("Arrows", { system: { quantity: 5 }, flags: stackRules("arrk2", 50) });
+    await inv.move(actor, arrows.id, { slot: 0 });
+    await Promise.all([inv.split(actor, arrows.id, 2), inv.split(actor, arrows.id, 2)]);
+    const total = [...map.values()].reduce((n, d) => n + d._source.system.quantity, 0);
+    expect(total).toBe(5);
+  });
+
+  it("a stack given away while it is split is not counted twice", async () => {
+    const { actor, inv, addItem, map } = setup("simple");
+    const a = addItem("Arrows", { system: { quantity: 6 }, flags: stackRules("arrk3", 50) });
+    await inv.move(actor, a.id, { slot: 0 });
+    const [split, taken] = await Promise.all([inv.split(actor, a.id, 2), inv.takeOut(actor, a.id, 6)]);
+    const left = [...map.values()].reduce((n, d) => n + d._source.system.quantity, 0);
+    expect(split.ok).toBe(true);
+    expect(taken).toMatchObject({ ok: false, reason: "bad-amount" });
+    expect(left).toBe(6);
+  });
 });

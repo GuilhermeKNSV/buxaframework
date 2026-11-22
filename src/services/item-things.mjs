@@ -30,7 +30,7 @@ export function createItemThings({ moduleId, readRules, docs, skills, effects, l
     for (const it of actor.items ?? []) {
       const src = it._source ?? {};
       const key = givenKey(src.flags);
-      if (key) have.push({ key, docId: it.id, type: "Item" });
+      if (key) have.push({ key, docId: it.id, type: "Item", move: Boolean(src.flags?.[moduleId]?.skill?.branchOf) });
       const rules = readRules(src.flags?.[moduleId]);
       items.push({
         id: it.id, given: Boolean(src.flags?.[moduleId]?.granted), quantity: src.system?.quantity ?? 1,

@@ -28,10 +28,16 @@ describe("things an item gives (core)", () => {
 
   it("diffs: adds what is missing, removes what is no longer wanted, keeps a skill's moves", () => {
     const wanted = [{ key: "ring:t1" }, { key: "ring:t2" }];
-    const have = [{ key: "ring:t2", docId: "s", type: "Item" }, { key: "ring:t2", docId: "m", type: "Item" }, { key: "old:t9", docId: "x", type: "ActiveEffect" }];
+    const have = [{ key: "ring:t2", docId: "s", type: "Item" }, { key: "ring:t2", docId: "m", type: "Item", move: true }, { key: "old:t9", docId: "x", type: "ActiveEffect" }];
     const d = thingsDiff(wanted, have);
     expect(d.add.map((w) => w.key)).toEqual(["ring:t1"]);
     expect(d.remove.map((h) => h.docId)).toEqual(["x"]);
+  });
+
+  it("a gift given twice (two clients at once) keeps one copy; the other goes", () => {
+    const d = thingsDiff([{ key: "ring:t1" }], [{ key: "ring:t1", docId: "a", type: "Item" }, { key: "ring:t1", docId: "b", type: "Item" }]);
+    expect(d.add).toEqual([]);
+    expect(d.remove.map((h) => h.docId)).toEqual(["b"]);
   });
 });
 

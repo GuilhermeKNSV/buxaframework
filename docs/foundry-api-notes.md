@@ -472,3 +472,7 @@ Status: VERIFIED (client/common source).
 - `Hooks.call("dnd5e.preApplyDamage", actor, amount, updates, options)` (dnd5e.mjs:43271): the 4th argument is the applyDamage options. Chat damage buttons pass `{ multiplier, isDelta: true, originatingMessage: message }` (dnd5e.mjs:55892).
 - `options.originatingMessage?.system?.isHealing` is the only other read (calculateDamages, dnd5e.mjs:43325); a plain message with no system data reads as damage, so Buxa's roll drag can pass its card safely.
 - `ChatMessage#speakerActor` (client/documents/chat-message.mjs:115) gives the speaker's actor (token actor when there is one).
+
+## Drops between actors (Foundry 14.369 + dnd5e 6.0.5, verified 2026-11-22, no-dupes audit)
+- Core `ActorSheetV2#_onDrop` calls `Hooks.call("dropActorSheetData", actor, sheet, data)` first; `false` cancels the drop (client/applications/sheets/actor-sheet.mjs:260).
+- dnd5e's actor sheets create a dropped item with `_onDropCreateItems(event, items, behavior)` (dnd5e.mjs:66280) and only delete the source when `behavior === "move"` (line +36): with "copy" the original stays (a duplicate). Buxa turns a player's actor-to-actor drop onto a non-Buxa sheet into a Buxa give (ui/sheets/item-drop-guard.mjs).
