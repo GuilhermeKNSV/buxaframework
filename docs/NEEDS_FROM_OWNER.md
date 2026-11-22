@@ -558,3 +558,7 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Turning an item into a world item (sidebar) drops its evolution progress, so new copies start fresh.
 - Try: learn a tree node that gives a potion, pick up a normal potion (no merge), refund the node (only the given potion goes).
 - Known: the GM-side "tree point" request trusts the player's client that an item was used up (only reachable from the browser console, not from the UI).
+
+## No dupes, third pass: the party's storage (2026-11-22)
+- Every player owns the party actor, so two players could split or merge the same party stack at the same moment from their own computers (or one split while another took it): the stack could double. Splits and merges on any actor several players own now go through the GM, in the same queue as gives and drops.
+- Try with two players: both split the same party stack at once, or one splits while the other drags it to their character: the total never grows. (A GM must be online for party splits, like for gives.)

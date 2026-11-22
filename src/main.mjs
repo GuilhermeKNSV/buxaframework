@@ -226,9 +226,9 @@ Hooks.once("init", () => {
       create: (actor, data) => actor.createEmbeddedDocuments("Item", data, { buxa: { via: "inventory" } }),
       remove: (actor, ids) => actor.deleteEmbeddedDocuments("Item", ids, { buxa: { via: "inventory" } })
     },
-    journal: runtime.journal,
-    events: runtime.events,
-    logger: runtime.logger
+    journal: runtime.journal, authority: runtime.authority, resolveActor: (u) => foundry.utils.fromUuidSync(u), userOf: (id) => game.users.get(id),
+    isShared: (a) => game.users.filter((u) => !u.isGM && a.testUserPermission(u, "OWNER")).length > 1, // party storage: split/merge via the GM
+    events: runtime.events, logger: runtime.logger
   });
   // Equipment (M5-1): equip / take off / loadouts / grants, one transaction with the native equipped flag.
   const equipment = createEquipment({ gateway: runtime.gateway, inventory, journal: runtime.journal, events: runtime.events, logger: runtime.logger });
@@ -279,7 +279,7 @@ Hooks.once("init", () => {
     },
     logger: runtime.logger
   });
-  transfers.register(); installDropGuard({ env: globalThis, transfers }); // no copies between actors (2026-11-22)
+  transfers.register(); inventory.register(); installDropGuard({ env: globalThis, transfers }); // no copies between actors (2026-11-22)
   lootCanvas = createLootCanvas({
     env: globalThis, loot, inventory, getRules: () => runtime.registry.get("lootRules"), logger: runtime.logger,
     beamStrength: (rarity) => beamOpacityOf(runtime.registry.get("itemDisplay").look, rarity),

@@ -17,7 +17,7 @@ import { defaultEquipmentLayout } from "../core/equipment/layout.mjs";
  * deps: { gateway, getConfig() → normalized inventory config, getLayout?() → equipment layout, levelOf?(actor), docs: { create(actor, data[]) → docs[],
  *         remove(actor, ids[]) }, journal?, events?, logger }
  */
-export function createInventory({ gateway, getConfig, getLayout = defaultEquipmentLayout, levelOf = () => null, docs, journal, events, logger }) {
+export function createInventory({ gateway, getConfig, getLayout = defaultEquipmentLayout, levelOf = () => null, docs, journal, events, logger, authority = null, isShared = () => false, resolveActor = null, userOf = () => null }) {
   const flagOf = (actor) => actor._source?.flags?.[MODULE_ID]?.inventory;
   const revOf = (actor) => flagOf(actor)?.rev ?? 0;
 
@@ -158,7 +158,36 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
    */
   const stackKey = (actor) => `stack:${actor.uuid ?? actor.id}`;
   function merge(actor, sourceId, targetId) {
+    if (sharedViaGm(actor)) return askGm("inventory.merge", { actorUuid: actor.uuid, sourceId, targetId });
     return serial(stackKey(actor), () => mergeNow(actor, sourceId, targetId));
+  }
+
+  /**
+   * An actor several players own (the party's storage): each of them changes it from their own computer, where this
+   * queue cannot see the others. Its splits and merges go to the active GM, into the same queue as everything that
+   * takes from it (gives, drops), so two players can never split or take the same stack twice.
+   */
+  const sharedViaGm = (actor) => Boolean(authority && resolveActor && actor?.uuid && isShared(actor));
+  async function askGm(op, payload) {
+    const res = await authority.request(op, payload);
+    return res.ok ? res.result : { ok: false, reason: res.error === "rejected" ? res.message : (res.error ?? "failed") };
+  }
+  function register() {
+    if (!authority || !resolveActor) return;
+    const own = (payload, senderId) => {
+      const actor = resolveActor(payload.actorUuid);
+      const user = userOf(senderId);
+      if (!actor || !user || actor.documentName !== "Actor" || !actor.testUserPermission?.(user, "OWNER")) return null;
+      return actor;
+    };
+    authority.register("inventory.split", ({ payload, senderId }) => {
+      const actor = own(payload, senderId);
+      return actor ? serial(stackKey(actor), () => splitNow(actor, payload.itemId, payload.amount)) : { ok: false, reason: "not-allowed" };
+    });
+    authority.register("inventory.merge", ({ payload, senderId }) => {
+      const actor = own(payload, senderId);
+      return actor ? serial(stackKey(actor), () => mergeNow(actor, payload.sourceId, payload.targetId)) : { ok: false, reason: "not-allowed" };
+    });
   }
 
   async function mergeNow(actor, sourceId, targetId) {
@@ -187,6 +216,7 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
 
   /** Split a stack (R15): the new stack is created first, then the original reduced; failure removes the new one. */
   function split(actor, itemId, amount) {
+    if (sharedViaGm(actor)) return askGm("inventory.split", { actorUuid: actor.uuid, itemId, amount });
     return serial(stackKey(actor), () => splitNow(actor, itemId, amount));
   }
   async function splitNow(actor, itemId, amount) {
@@ -392,5 +422,5 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   const previewSpot = (actor, model, prefer) => findSpot(board(actor), model, { prefer, rot: 0 });
 
   if (!logger) throw new Error("inventory service needs a logger");
-  return { setActorConfig: (fn) => { actorConfig = fn; }, board, equipment, context, flagOf, revOf, itemsOf, modelOf, move, merge, split, receive, takeOut, autoPack, previewSpot, bagBoards, bagsOf, moveToBag, packedView };
+  return { register, setActorConfig: (fn) => { actorConfig = fn; }, board, equipment, context, flagOf, revOf, itemsOf, modelOf, move, merge, split, receive, takeOut, autoPack, previewSpot, bagBoards, bagsOf, moveToBag, packedView };
 }

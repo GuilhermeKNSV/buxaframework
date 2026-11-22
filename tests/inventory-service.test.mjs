@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { createWriteGateway } from "../src/services/write-gateway.mjs";
 import { createInventory } from "../src/services/inventory.mjs";
 import { defaultInventoryConfig } from "../src/core/inventory/board.mjs";
@@ -157,5 +157,25 @@ describe("bags on actors (M6; storage R15–R24)", () => {
     expect(await inv.split(actor, arrows.id, 2)).toEqual({ ok: false, reason: "evolving" });
     expect(await inv.takeOut(actor, arrows.id, 1)).toEqual({ ok: false, reason: "evolving" });
     expect((await inv.takeOut(actor, arrows.id, 4)).ok).toBe(true);
+  });
+
+  it("an actor several players own (party storage): splits go through the GM and still never duplicate", async () => {
+    const logger = silentLogger();
+    const gateway = createWriteGateway({ moduleId: M, deleteOperator: () => new ForcedDeletion(), logger });
+    const base = setup("simple");
+    const handlers = {};
+    const authority = { register: (op, fn) => { handlers[op] = fn; }, request: async (op, payload) => ({ ok: true, result: await handlers[op]({ payload, senderId: "p1" }) }) };
+    base.actor.testUserPermission = () => true;
+    base.actor.documentName = "Actor";
+    const inv = createInventory({ gateway, getConfig: () => ({ ...defaultInventoryConfig(), mode: "simple", columns: 4, rows: 3, slots: 8 }),
+      docs: { create: async (_a, list) => list.map((d) => base.addItem(d.name, d)), remove: async (_a, ids) => ids.forEach((id) => base.map.delete(id)) },
+      logger, authority, isShared: () => true, resolveActor: () => base.actor, userOf: () => ({ id: "p1" }) });
+    inv.register();
+    const arrows = base.addItem("Arrows", { system: { quantity: 5 }, flags: stackRules("arrkS", 50) });
+    await inv.move(base.actor, arrows.id, { slot: 0 });
+    const spy = vi.spyOn(authority, "request");
+    await Promise.all([inv.split(base.actor, arrows.id, 2), inv.split(base.actor, arrows.id, 2)]);
+    expect(spy).toHaveBeenCalledWith("inventory.split", expect.objectContaining({ itemId: arrows.id }));
+    expect([...base.map.values()].reduce((n, d) => n + d._source.system.quantity, 0)).toBe(5);
   });
 });
