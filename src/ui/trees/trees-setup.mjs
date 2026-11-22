@@ -241,28 +241,52 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
       if (yes !== "yes") return { ok: false, reason: "cancelled" };
     }
     const t = pick.t;
+    // The item is used up first, then the tree changes; if the tree change fails, the item comes back. (The other way
+    // round, a failed use-up left the point AND the item: the same item could give points again and again.)
+    // A reset keeps the old order: the GM checks the item is still there, and resetting twice gains nothing.
+    const q = Number(item._source.system?.quantity ?? 1);
+    const before = item.toObject();
+    const useUp = async () => {
+      if (q > 1) { const u = await item.update({ "system.quantity": q - 1 }); if (!u) throw new Error("not updated"); }
+      else await item.delete({ buxa: { via: "tree-point" } });
+    };
+    const first = pick.kind !== "reset";
+    if (first) {
+      try { await useUp(); } catch (error) {
+        console.error("Buxa | tree item could not be used up", error);
+        notices.warn(L("BUXA.TreeNode.Why.failed"));
+        return { ok: false, reason: "cancelled" };
+      }
+    }
+    const giveBack = async () => {
+      try {
+        if (q > 1) await item.update({ "system.quantity": q });
+        else await actor.createEmbeddedDocuments("Item", [before], { keepId: true });
+      } catch (error) { console.error("Buxa | tree item could not be given back", error); }
+    };
     const viaGm = t.tree.progress === "shared" && !env.game.user.isGM && authority;
     const relay = (op, payload) => authority.request(op, payload).then((x) => (x.ok ? x.result : { ok: false, reason: "failed" }));
     let r;
     let done;
-    if (pick.kind === "unlock") {
-      r = await trees.unlock(t.id, actor);
-      done = F("BUXA.TreeSheet.Unlocked", { tree: t.tree.name });
-    } else if (pick.kind === "reset") {
-      const payload = { treeId: t.id, actorUuid: actor.uuid, itemUuid: item.uuid };
-      r = viaGm ? await relay("tree-reset", payload) : await trees.reset(t.id, actor, { viaItem: true });
-      if (r?.ok !== false) recalc(trees.get(t.id), actor);
-      done = F("BUXA.TreeSheet.WasReset", { tree: t.tree.name });
-    } else {
-      // A point type that lists this item wins over the tree's points.
-      const cur = t.tree.currencies.find((c) => ids.some((u) => c.items.includes(u)));
-      const accepted = cur ? ids.find((u) => cur.items.includes(u)) : t.tree.earn.item.uuids.length ? (t.tree.earn.item.uuids.includes(item.uuid) ? item.uuid : source) : item.uuid;
-      r = viaGm ? await relay("tree-point", { treeId: t.id, actorUuid: actor.uuid, itemUuid: accepted }) : await trees.itemPoint(t.id, actor, accepted);
-      done = cur ? F("BUXA.TreeSheet.CurGot", { cur: cur.name, tree: t.tree.name }) : F("BUXA.TreeSheet.PointGot", { tree: t.tree.name });
-    }
-    if (r?.ok === false) { notices.warn(L(`BUXA.TreeNode.Why.${r.reason}`)); return { ok: false, reason: "cancelled" }; }
-    const q = Number(item._source.system?.quantity ?? 1);
-    if (q > 1) await item.update({ "system.quantity": q - 1 }); else await item.delete({ buxa: { via: "tree-point" } });
+    try {
+      if (pick.kind === "unlock") {
+        r = await trees.unlock(t.id, actor);
+        done = F("BUXA.TreeSheet.Unlocked", { tree: t.tree.name });
+      } else if (pick.kind === "reset") {
+        const payload = { treeId: t.id, actorUuid: actor.uuid, itemUuid: item.uuid };
+        r = viaGm ? await relay("tree-reset", payload) : await trees.reset(t.id, actor, { viaItem: true });
+        if (r?.ok !== false) recalc(trees.get(t.id), actor);
+        done = F("BUXA.TreeSheet.WasReset", { tree: t.tree.name });
+      } else {
+        // A point type that lists this item wins over the tree's points.
+        const cur = t.tree.currencies.find((c) => ids.some((u) => c.items.includes(u)));
+        const accepted = cur ? ids.find((u) => cur.items.includes(u)) : t.tree.earn.item.uuids.length ? (t.tree.earn.item.uuids.includes(item.uuid) ? item.uuid : source) : item.uuid;
+        r = viaGm ? await relay("tree-point", { treeId: t.id, actorUuid: actor.uuid, itemUuid: accepted }) : await trees.itemPoint(t.id, actor, accepted);
+        done = cur ? F("BUXA.TreeSheet.CurGot", { cur: cur.name, tree: t.tree.name }) : F("BUXA.TreeSheet.PointGot", { tree: t.tree.name });
+      }
+    } catch (error) { console.error("Buxa | tree item use failed", error); r = { ok: false, reason: "failed" }; }
+    if (r?.ok === false) { if (first) await giveBack(); notices.warn(L(`BUXA.TreeNode.Why.${r.reason}`)); return { ok: false, reason: "cancelled" }; }
+    if (!first) { try { await useUp(); } catch (error) { console.error("Buxa | tree item could not be used up", error); } }
     notices.info(done);
     return { ok: true, quiet: true };
   }

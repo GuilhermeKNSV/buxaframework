@@ -36,10 +36,15 @@ export function planMove(board, placements, item, target) {
   return { ok: true, placements: out, swapped: occupant.id };
 }
 
-/** Explicit stack identity only (R12, R13): same key, both valid, neither equipped, not the same item. */
+/**
+ * Explicit stack identity only (R12, R13): same key, both valid, neither equipped, not the same item.
+ * Never stacked (2026-11-22): what a skill tree or an item gave (a refund removes exactly it; merged, it would leave
+ * copies behind or take the player's own), and a copy with evolution progress (its quests would be lost).
+ */
 export function canStack(a, b) {
   if (!a?.stackKey || a.stackKey !== b?.stackKey || a.id === b.id) return false;
   if (a.equipped || b.equipped || a.storage || b.storage) return false;
+  if (a.given || b.given || a.evolving || b.evolving) return false;
   return Number.isInteger(a.quantity) && a.quantity > 0 && Number.isInteger(b.quantity) && b.quantity >= 0;
 }
 

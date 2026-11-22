@@ -72,6 +72,9 @@ describe("plans", () => {
     expect(planMerge(a, b)).toEqual({ ok: true, moved: 4, targetQty: 10, sourceQty: 3 });
     expect(canStack(a, item("c", { quantity: 1 }))).toBe(false);
     expect(canStack(a, { ...b, equipped: true })).toBe(false);
+    // 2026-11-22: what a tree or an item gave, and a copy with evolution progress, never stack (no dupes on refund, no lost quests).
+    expect(canStack(a, { ...b, given: true })).toBe(false);
+    expect(canStack({ ...a, evolving: true }, b)).toBe(false);
   });
   it("arrivals land nearest the drop point, else first fit, else overflow (R20, R40)", () => {
     const pl = { ...emptyPlacements(), cells: { a: { x: 0, y: 0, rot: 0 } } };

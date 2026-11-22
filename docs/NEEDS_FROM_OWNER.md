@@ -550,3 +550,11 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - As a player, forget a skill given by a skill tree or by a worn item: refused with a reason (the GM can still do it).
 - As a player, drag an item from your character onto another actor that uses dnd5e's own sheet (a vehicle, a dnd5e character sheet): it moves (asks the GM), never copies.
 - Known limit: a player's own action on a stack (use, split) at the exact same instant as a GM-side give of that stack can still race (two computers); hard to hit.
+
+## Skill trees and more: no dupes, second pass (2026-11-22)
+- A tree point / unlock item is used up before the point or unlock lands; if the tree change fails, the item comes back. (Before, a failed use-up kept both: the same item could give points again.) Resetting a tree with an item keeps the old order (the GM checks the item is there; resetting twice gains nothing).
+- Items a skill tree or a worn item gave never stack with other items (a refund removed the wrong amount: copies left behind, or your own items taken).
+- An item with evolution progress never stacks, can't be split, and only moves as a whole (each part would have carried the same quests and could unlock the reward twice).
+- Turning an item into a world item (sidebar) drops its evolution progress, so new copies start fresh.
+- Try: learn a tree node that gives a potion, pick up a normal potion (no merge), refund the node (only the given potion goes).
+- Known: the GM-side "tree point" request trusts the player's client that an item was used up (only reachable from the browser console, not from the UI).

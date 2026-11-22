@@ -39,6 +39,8 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
       // Drawn diagonally like Foundry's weapon icons (the world "diagonal" picture style applies to these).
       weaponLike: item.type === "weapon" || ["rod", "wand"].includes(sys.type?.value),
       stackKey: rules?.stack?.key ?? null,
+      given: Boolean(item._source?.flags?.[MODULE_ID]?.granted),
+      evolving: Object.keys(item._source?.flags?.[MODULE_ID]?.evolution?.evolutions ?? {}).length > 0,
       maxStack: rules?.stack?.max ?? null,
       equipped: sys.equipped === true,
       nativeEquipped: sys.equipped === true,
@@ -190,6 +192,8 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   async function splitNow(actor, itemId, amount) {
     const item = find(actor, itemId);
     if (!item) return { ok: false, reason: "missing" };
+    // Its evolution progress would be on both halves (each could unlock the reward): it moves only whole.
+    if (item.evolving) return { ok: false, reason: "evolving" };
     const plan = planSplit(board(actor), item, amount);
     if (!plan.ok) return plan;
     const data = docOf(actor, itemId).toObject();
@@ -253,6 +257,7 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     // Board 59: what a skill tree gave stays (only the GM or a refund removes it).
     if (docOf(actor, itemId)?._source?.flags?.[MODULE_ID]?.granted) return { ok: false, reason: "granted" };
     if (!(Number.isInteger(quantity) && quantity >= 1 && quantity <= item.quantity)) return { ok: false, reason: "bad-amount" };
+    if (item.evolving && quantity < item.quantity) return { ok: false, reason: "evolving" };
     const data = docOf(actor, itemId).toObject();
     data.system = { ...data.system, quantity, equipped: false };
     // A bag never leaves without what is in it (R17): the contents travel inside the bag's data, in place.

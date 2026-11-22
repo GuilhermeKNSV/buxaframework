@@ -74,7 +74,8 @@
         "not-ready": "Not ready to rebirth yet.",
         "write-failed": "Could not save. Try again.",
         "busy": "Someone else changed this character at the same time. Try again.",
-        "granted": "This came from a skill tree: it stays with the character (only the GM can remove it)."
+        "granted": "This came from a skill tree: it stays with the character (only the GM can remove it).",
+        "evolving": "This has evolution progress: it can only move as a whole stack."
       },
       "InvestedShort": "Invested",
       "LinkPlayers": "Link players",
@@ -1236,7 +1237,8 @@
         "too-far": "Too far from your token",
         "no-token": "Your character has no token on this scene",
         "not-allowed": "You are not allowed to do that",
-        "granted": "This came from a skill tree: it stays with the character (only the GM can remove it)."
+        "granted": "This came from a skill tree: it stays with the character (only the GM can remove it).",
+        "evolving": "This has evolution progress: it can only move as a whole stack."
       },
       "Menu": {
         "Use": "Use",
@@ -1310,7 +1312,8 @@
         "same-actor": "That is already this character's item.",
         "move-gm": "Only the GM can move items on the map. Drop it on your inventory to pick it up.",
         "select-token": "Select a token first",
-        "granted": "This came from a skill tree: it stays with the character (only the GM can remove it)."
+        "granted": "This came from a skill tree: it stays with the character (only the GM can remove it).",
+        "evolving": "This has evolution progress: it can only move as a whole stack."
       },
       "ToWorld": "{item} moved to the Items sidebar.",
       "Drag": {
@@ -2326,7 +2329,8 @@
         "bad-amount": "Wrong amount.",
         "changed": "It changed meanwhile. Try again.",
         "bad-point": "That is not a place on the map.",
-        "granted": "This came from a skill tree: it stays with the character (only the GM can remove it)."
+        "granted": "This came from a skill tree: it stays with the character (only the GM can remove it).",
+        "evolving": "This has evolution progress: it can only move as a whole stack."
       },
       "PopOut": "Open in its own window",
       "InWindow": "Open in its own window.",
@@ -2673,7 +2677,8 @@
         "no-selection": "Select tokens on the map first.",
         "bad-amount": "Type a whole number.",
         "no-effect": "Pick an effect.",
-        "granted": "This came from a skill tree: it stays with the character (only the GM can remove it)."
+        "granted": "This came from a skill tree: it stays with the character (only the GM can remove it).",
+        "evolving": "This has evolution progress: it can only move as a whole stack."
       },
       "NoSelection": "Select tokens on the map first.",
       "Apply": "Apply",

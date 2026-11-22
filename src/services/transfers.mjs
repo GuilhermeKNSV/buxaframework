@@ -73,6 +73,10 @@ export function createTransfers({ authority, inventory, foundry: F, logger }) {
     const data = { ...out.data };
     delete data._id;
     data.system = { ...data.system, quantity: q, equipped: false };
+    // A world item is the template copies are made from: one character's evolution progress must not start every
+    // future copy part-way (each owned copy keeps its own progress, board 70).
+    const mod = data.flags?.buxaframework;
+    if (mod?.evolution) data.flags = { ...data.flags, buxaframework: Object.fromEntries(Object.entries(mod).filter(([k]) => k !== "evolution")) };
     try {
       await F.createWorldItem(data, folderId);
     } catch (err) {

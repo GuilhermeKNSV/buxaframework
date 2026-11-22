@@ -148,4 +148,14 @@ describe("bags on actors (M6; storage R15–R24)", () => {
     expect(taken).toMatchObject({ ok: false, reason: "bad-amount" });
     expect(left).toBe(6);
   });
+
+  it("an item with evolution progress only moves whole (split or part of it would copy its quests)", async () => {
+    const { actor, inv, addItem } = setup("simple");
+    const evo = { schemaVersion: 1, rev: 1, evolutions: { div: { state: "locked", quests: { q: { value: 3, state: "open" } } } } };
+    const arrows = addItem("Arrows", { system: { quantity: 4 }, flags: { [M]: { ...stackRules("arrk9", 50)[M], evolution: evo } } });
+    await inv.move(actor, arrows.id, { slot: 0 });
+    expect(await inv.split(actor, arrows.id, 2)).toEqual({ ok: false, reason: "evolving" });
+    expect(await inv.takeOut(actor, arrows.id, 1)).toEqual({ ok: false, reason: "evolving" });
+    expect((await inv.takeOut(actor, arrows.id, 4)).ok).toBe(true);
+  });
 });
