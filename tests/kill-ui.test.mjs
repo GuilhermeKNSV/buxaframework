@@ -46,10 +46,20 @@ describe("KILL button and corpse double-click (M10-3)", () => {
     };
     const kill = { state: () => docState.s, kill: vi.fn(async () => { docState.s = "loot"; return { ok: true, corpse: 1, ground: 0 }; }) };
     const openCorpse = vi.fn();
-    const ui = createKillCanvas({ env, kill, openCorpse, notify: { info: vi.fn(), warn: vi.fn() } });
+    const ui = createKillCanvas({ env, kill, openCorpse, notify: { info: vi.fn(), warn: vi.fn() }, hover: true });
     ui.start();
     return { ui, hooks, token, kill, openCorpse, proto, docState, orig };
   }
+  it("board 72 A: the token card asks what to offer and runs it (kill, then loot opens the corpse)", async () => {
+    const w = setup();
+    expect(w.ui.stateFor(w.token)).toBe("kill");
+    expect((await w.ui.run(w.token)).ok).toBe(true);
+    expect(w.kill.kill).toHaveBeenCalledWith({ sceneId: "S1", tokenId: "T1" });
+    expect(w.ui.stateFor(w.token)).toBe("loot");
+    expect(await w.ui.run(w.token)).toEqual({ ok: true, opened: true });
+    expect(w.openCorpse).toHaveBeenCalledOnce();
+    expect(setup({ hp: 5 }).ui.stateFor(setup({ hp: 5 }).token)).toBeNull();
+  });
   it("hovering an NPC at 0 HP shows KILL above it; pressing kills and turns it to LOOT", async () => {
     const w = setup();
     w.hooks.hoverToken(w.token, true);

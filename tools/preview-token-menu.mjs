@@ -45,6 +45,8 @@ const cards = [
   ["HP open, −12 typed", buildTokenCard([aria], o({ typed: "−12" }))],
   ["Mana open, Set mode", buildTokenCard([aria], o({ open: "mana", mode: "set" }))],
   ["3 bears selected", buildTokenCard([bear(12), bear(34), bear(25)], o({}))],
+  ["Downed boss (GM): Kill", buildTokenCard([{ name: "Young Drake", sub: "NPC", color: "var(--bxf-rarity-legendary-name)", resources: [{ id: "hp", label: "Health", color: "#d9534f", value: 0, max: 136, hp: true }] }], o({ kill: { kind: "kill", icon: "skull", label: localize("BUXA.Kill.kill") }, chips: panels.chips([sampleToken], null) }))],
+  ["Killed: Loot", buildTokenCard([{ name: "Young Drake", sub: "NPC", color: "var(--bxf-rarity-legendary-name)", resources: [{ id: "hp", label: "Health", color: "#d9534f", value: 0, max: 136, hp: true }] }], o({ kill: { kind: "loot", icon: "sack", label: localize("BUXA.Kill.loot") } }))],
   ["No resources", buildTokenCard([{ name: "Old Door", sub: "NPC", color: "var(--bxf-text-strong)", resources: [] }], o({}))]
 ];
 

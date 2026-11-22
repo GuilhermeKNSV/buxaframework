@@ -15,7 +15,9 @@ export const PREFS = Object.freeze([
   { id: "carouselPlate", kind: "choice", world: "pdCarouselPlate", def: "mine", choices: ["mine", "always", "never"], section: "display" },
   { id: "hotbarSize", kind: "range", world: "pdHotbarSize", def: 100, min: 60, max: 140, step: 5, section: "display" },
   { id: "noticeSeconds", kind: "number", world: "pdNoticeSeconds", def: 3, min: 1, max: 10, step: 1, section: "display" },
-  { id: "motion", kind: "choice", world: "pdMotion", def: "full", choices: ["full", "reduced"], section: "display" }
+  { id: "motion", kind: "choice", world: "pdMotion", def: "full", choices: ["full", "reduced"], section: "display" },
+  // Board 72 A: right-clicking a token opens Buxa's card, or Foundry's own HUD.
+  { id: "tokenMenu", kind: "choice", world: "pdTokenMenu", def: "buxa", choices: ["buxa", "foundry"], section: "display" }
 ].map((p) => Object.freeze(p)));
 
 export const prefDef = (id) => PREFS.find((p) => p.id === id) ?? null;

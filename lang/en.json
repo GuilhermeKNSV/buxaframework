@@ -3062,6 +3062,12 @@
         "Hint": "Reduced: no slides or bounces.",
         "full": "Full",
         "reduced": "Reduced"
+      },
+      "tokenMenu": {
+        "Name": "Right-click a token",
+        "Hint": "Buxa's card (resources, effects, pins, GM tools) or Foundry's own token HUD.",
+        "buxa": "Buxa card",
+        "foundry": "Foundry's HUD"
       }
     },
     "My": {

@@ -13,7 +13,7 @@ import { isDown } from "../core/combat/turns.mjs";
  */
 export const LINGER_MS = 700;
 
-export function createKillCanvas({ env, kill, openCorpse, notify, why = (c) => c }) {
+export function createKillCanvas({ env, kill, openCorpse, notify, why = (c) => c, hover = false }) {
   const doc = env.document;
   const L = (k) => env.game.i18n.localize(k);
   let btn = null;
@@ -62,6 +62,21 @@ export function createKillCanvas({ env, kill, openCorpse, notify, why = (c) => c
   }
   const linger = () => { clearTimeout(timer); timer = setTimeout(() => { if (!busy) hide(); }, LINGER_MS); };
 
+  /** Board 72 A: what the token card offers for this token (GM): "kill" | "retry" | "loot" | null. */
+  const stateFor = (token) => (env.game.user?.isGM === true && wanted(token) ? stateOf(token) : null);
+  /** The card's button: loot opens the corpse window; kill / retry run the kill (one at a time). */
+  async function run(token) {
+    if (!token || busy) return { ok: false, reason: "busy" };
+    if (stateOf(token) === "loot") { openCorpse(token.document, besideOf(token)); return { ok: true, opened: true }; }
+    busy = true;
+    try {
+      const res = await kill.kill({ sceneId: token.document.parent.id, tokenId: token.id });
+      if (res.ok) notify.info(env.game.i18n.format("BUXA.Kill.Done", { name: token.name, corpse: res.corpse, ground: res.ground }));
+      else notify.warn(why(res.reason));
+      return res;
+    } finally { busy = false; }
+  }
+
   async function press() {
     if (!target || busy) return;
     const token = target;
@@ -89,8 +104,9 @@ export function createKillCanvas({ env, kill, openCorpse, notify, why = (c) => c
 
   function start() {
     const H = env.Hooks;
+    // Board 72 A (owner 2026-11-22): Kill / Retry / Loot live in the token card; the hover button is off.
     H.on("hoverToken", (token, hovered) => {
-      if (!env.game.user.isGM) return;
+      if (!hover || !env.game.user.isGM) return;
       if (hovered && wanted(token)) show(token);
       else if (!hovered && token === target) linger();
     });
@@ -114,5 +130,5 @@ export function createKillCanvas({ env, kill, openCorpse, notify, why = (c) => c
     });
   }
 
-  return { start, hide, corpseAt, press, show, target: () => target };
+  return { start, hide, corpseAt, press, show, stateFor, run, target: () => target };
 }

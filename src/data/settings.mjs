@@ -141,6 +141,7 @@ export const SETTING_DEFINITIONS = {
   pdHotbarSize: { scope: "world", config: false, type: Number, range: { min: 60, max: 140, step: 5 }, default: 100, name: "BUXA.Pref.hotbarSize.Name", hint: "BUXA.Pref.hotbarSize.Hint" },
   pdNoticeSeconds: { scope: "world", config: false, type: Number, range: { min: 1, max: 10, step: 1 }, default: 3, name: "BUXA.Pref.noticeSeconds.Name", hint: "BUXA.Pref.noticeSeconds.Hint" },
   pdMotion: { scope: "world", config: false, type: String, default: "full", choices: { full: "BUXA.Pref.motion.full", reduced: "BUXA.Pref.motion.reduced" }, name: "BUXA.Pref.motion.Name", hint: "BUXA.Pref.motion.Hint" },
+  pdTokenMenu: { scope: "world", config: false, type: String, default: "buxa", choices: { buxa: "BUXA.Pref.tokenMenu.buxa", foundry: "BUXA.Pref.tokenMenu.foundry" }, name: "BUXA.Pref.tokenMenu.Name", hint: "BUXA.Pref.tokenMenu.Hint" },
   myPrefs: { scope: "client", config: false, type: Object, default: { schemaVersion: 1, values: {} }, name: "BUXA.My.Title", hint: "" },
   // Board 58 A: the boss showcase music volume (compared with the player's music volume), and whether Equalize sound was done.
   showcaseVolume: { scope: "client", config: false, type: Number, range: { min: 0, max: 1, step: 0.01 }, default: 1, name: "BUXA.Sound.Showcase", hint: "" },

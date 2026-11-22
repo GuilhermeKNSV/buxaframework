@@ -576,3 +576,8 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Pins: click to use, as from the sheet. Players can now pin their own items and skills too (right-click on the sheet: Pin).
 - GM: Add to / Leave combat, Roll initiative, Hide / Show (all selected tokens), To front / To back, Elevation − / + (one grid step), Target, Looks, Open sheet, Token settings.
 - With GM Shortcut on (Alt), right-click now opens the same card (one menu); the pins bar under tokens stays.
+
+## Token card, part 3 of 3 (board 72 A, 2026-11-22)
+- Kill / Retry / Loot are only in the card now (GM, one NPC selected): at 0 HP the card leads with a red KILL; after the kill, LOOT opens the corpse window. The hover button on the map is gone; double-clicking a corpse still opens it.
+- My settings → Display → "Right-click a token": Buxa card (default) or Foundry's HUD. The GM sets the world default in Buxa settings → Player defaults.
+- Players: right-click their own token → their resources, Effects (take off helpful ones), Pins, Sheet, and "⋯" for Foundry's HUD. No GM tools, no Give, no Kill.
