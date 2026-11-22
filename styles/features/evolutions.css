@@ -122,4 +122,22 @@
   .bxf .bxf-q.is-locked .bxf-q__name b { color: var(--bxf-ink-muted); }
   .bxf .bxf-q.is-closed { opacity: 0.6; }
   @media (prefers-reduced-motion: reduce) { .bxf .bxf-q__bar i, .bxf .bxf-evo__chev { transition: none; } }
+
+  /* The pinned tracker (C): a stack under the top edge, left of the sidebar; cards pulled out sit alone. Under windows. */
+  .bxf.bxf-qtrack { position: fixed; inset: 0; z-index: 26; pointer-events: none; font-family: var(--bxf-font-sans); color: var(--bxf-ink); }
+  .bxf .bxf-qdock, .bxf .bxf-qloose { position: absolute; width: 270px; pointer-events: auto; }
+  .bxf .bxf-qdock { display: flex; flex-direction: column; gap: 5px; }
+  .bxf .bxf-qdock__head { display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 4px 0 9px; cursor: grab; user-select: none;
+    border: 1px solid var(--bxf-line-strong); background: color-mix(in srgb, var(--bxf-surface-0) 92%, transparent);
+    font: 600 12px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bxf-ink-muted); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); }
+  .bxf .bxf-qdock__head > i { color: var(--bxf-accent); font-size: 11px; }
+  .bxf .bxf-qdock__head b { color: var(--bxf-accent); }
+  .bxf .bxf-qdock .bxf-qdock__fold { margin: 0 0 0 auto; width: 24px; height: 24px; min-height: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--bxf-ink-faint); font-size: 11px; line-height: 1; cursor: pointer; transition: color 0.12s; }
+  .bxf .bxf-qdock .bxf-qdock__fold:hover { color: var(--bxf-ink); }
+  .bxf .bxf-qdock__list { display: flex; flex-direction: column; gap: 5px; }
+  .bxf .bxf-q.is-compact { padding: 7px 8px 8px 11px; gap: 5px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5); }
+  .bxf .bxf-q.is-compact .bxf-q__head { cursor: grab; user-select: none; }
+  .bxf .bxf-q.is-ghost { opacity: 0.85; pointer-events: none; z-index: 1; }
+  @media (prefers-reduced-motion: reduce) { .bxf .bxf-q.is-ghost { opacity: 1; } }
 }

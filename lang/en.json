@@ -4217,7 +4217,8 @@
         "excludes": "It can't be had together with an unlocked evolution.",
         "already": "Already unlocked.",
         "busy": "Someone else changed it; try again.",
-        "write-failed": "The change could not be saved."
+        "write-failed": "The change could not be saved.",
+        "full": "At most 12 quests can be pinned."
       },
       "Sheet": {
         "cap": "Evolutions",
@@ -4242,6 +4243,11 @@
         "pin": "Pin to the screen",
         "secret": "Secret",
         "sent": "Sent to the GM."
+      },
+      "Track": {
+        "title": "Quests",
+        "fold": "Fold the quests",
+        "pinned": "Pinned to the screen. Drag a card by its name to move it."
       }
     }
   }

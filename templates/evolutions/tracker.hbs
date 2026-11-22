@@ -1,0 +1,11 @@
+{{!-- Pinned quests on screen (board 70 C): one movable stack, and cards pulled out of it. --}}
+{{#if docked.length}}
+<div class="bxf-qdock{{#if collapsed}} is-collapsed{{/if}}" style="left: {{dock.x}}px; top: {{dock.y}}px" data-qdock>
+  <div class="bxf-qdock__head" data-qdock-drag>
+    <i class="fa-solid fa-thumbtack" inert></i><span>{{localize "BUXA.Evo.Track.title"}}</span><b>{{docked.length}}</b>
+    <button type="button" class="bxf-qdock__fold" data-qdock-fold aria-expanded="{{#if collapsed}}false{{else}}true{{/if}}" aria-label="{{localize "BUXA.Evo.Track.fold"}}"><i class="fa-solid fa-chevron-{{#if collapsed}}down{{else}}up{{/if}}" inert></i></button>
+  </div>
+  {{#unless collapsed}}<div class="bxf-qdock__list">{{#each docked}}{{> bxf-evo-quest}}{{/each}}</div>{{/unless}}
+</div>
+{{/if}}
+{{#each loose}}<div class="bxf-qloose" style="left: {{x}}px; top: {{y}}px" data-qloose>{{> bxf-evo-quest quest}}</div>{{/each}}

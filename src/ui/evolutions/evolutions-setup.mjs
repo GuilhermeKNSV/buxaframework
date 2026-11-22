@@ -1,10 +1,9 @@
 import { createEvolutionProgress } from "../../services/evolution-progress.mjs";
 import { createEvolutionCards, wireEvolutionCards } from "../chat/evolution-cards.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
-
-let current = null;
-/** The running service and labels, for the sheet section and the tracker: { progress, resourceLabel } | null. */
-export const evolutionService = () => current;
+import { setEvolutionService } from "./evolution-service.mjs";
+import { createQuestTracker } from "./quest-tracker.mjs";
+import { questAction } from "../sheets/evolution-sheet.mjs";
 
 /**
  * Evolution Quests (board 70): the progress service and its chat cards. Returns the service, which the sheet
@@ -22,6 +21,7 @@ export function setupEvolutions({ env, gateway, registry }) {
   env.Hooks.once("setup", () => env.foundry.applications.handlebars.loadTemplates({
     "bxf-evo-quest": `${TEMPLATE_ROOT}/evolutions/quest.hbs`, "bxf-evo-section": `${TEMPLATE_ROOT}/evolutions/section.hbs`
   }));
-  current = { progress, resourceLabel };
+  const pins = createQuestTracker({ env, gateway, act: (card, target, item) => questAction(env, card, target, item) });
+  setEvolutionService({ progress, resourceLabel, pins });
   return progress;
 }

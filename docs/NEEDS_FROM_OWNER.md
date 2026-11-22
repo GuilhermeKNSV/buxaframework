@@ -516,3 +516,9 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - As the player: open the sword. Awakened Blade is open: Mark done, then Finish. As GM: Approve in chat, then Unlock on the "Evolution ready" card. Divine Awakening opens up (its quests stop saying "After Awakened Blade"): count with − / +, Finish, Approve / Reject, Unlock; the sheet shows "+20% Health max" as gained and Health max rises.
 - Check the looks: rare / epic / legendary (corner brackets) / divine (double frame and glow) quests; the secret Bloodthirst is invisible to the player and dashed with "Secret" for the GM.
 - The pin in each quest's corner arrives with part 5 (it is hidden until then).
+
+## Evolution Quests, part 5 of 6: pinned tracker (board 70 C, 2026-11-22)
+- On the Ancient Sword, click the pin in a quest's corner: it turns gold and the quest appears on screen in a "Quests" stack left of the sidebar, near the top (under windows).
+- − / +, Mark done and Finish work from the stack; the sheet follows at once (and the other way round).
+- Drag the stack by its header; fold it to one bar with the arrow. Drag a card by its name out of the stack: it stays alone where dropped; drag it back onto the stack to rejoin. Positions are remembered per player (also after a reload).
+- Pin quests from two items; unpin from the stack's pin or the sheet's. Delete the item: its pinned quests disappear.
