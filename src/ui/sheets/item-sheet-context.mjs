@@ -15,7 +15,7 @@ import { giveIcon } from "../base/gives.mjs";
  * @param {object} a
  * @param {object} a.item  { name, img, typeName, weight, flagRules, actor: { abilities, level } | null }
  */
-export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null, skillInfo = () => null, slotName = null, effectInfo = () => null, attributeLabel = (k) => k }) {
+export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null, skillInfo = () => null, slotName = null, effectInfo = () => null, attributeLabel = (k) => k }) {
   const read = readVersioned(item.flagRules, [ITEM_RULES_VERSION]);
   let rules = defaultItemRules();
   let warning = "";
@@ -47,6 +47,8 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
     // Board 65: a stat line without its own icon shows the icon of what it gives.
     give: line.target && !line.icon ? giveIcon(line.target) : null,
     passive: line.passive === true,
+    // Board 69: gains and losses read at a glance (value first, its colour).
+    tone: toneOf(line.value),
     style: line.color ? `--lc: ${line.color}` : ""
   }));
 
@@ -66,7 +68,8 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
     if (!req.met && Number.isInteger(req.actorLevel)) requirementText += ` · ${format("BUXA.Item.YouAre", { level: req.actorLevel })}`;
   }
 
-  const metaParts = typeText ? [typeText] : [];
+  // Board 69: the type is already under the name; the footer keeps only what is not said elsewhere.
+  const metaParts = [];
   if (rules.stack?.max > 1) metaParts.push(format("BUXA.Item.StacksTo", { n: rules.stack.max }));
   if (display.weight && !["magic", "passive", "branch"].includes(rules.kind) && Number.isFinite(item.weight) && item.weight > 0) {
     metaParts.push(format(display.weightUnit === "kg" ? "BUXA.Item.WeightKg" : "BUXA.Item.Weight", { weight: item.weight }));
@@ -92,8 +95,14 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
   // Effects attached to the item (board 19), as this viewer may see them.
   const effects = effectRows(rules.attached ?? [], effectInfo, { isGM, localize, format, skill: ["magic", "passive", "branch"].includes(rules.kind), resource: resourceLabel, attribute: attributeLabel, field: (f) => localize(`BUXA.Fx.Field.${f}`) });
   const whenUsed = (rules.onUse ?? []).map((u) => ({ resource: resourceLabel(u.resource), amount: u.amount.startsWith("-") || u.amount.startsWith("+") ? u.amount : `+${u.amount}`, down: u.amount.startsWith("-") }));
+  // Board 69: "when used" changes read like every other line: value first, then what, then when.
+  for (const [i, u] of whenUsed.entries()) {
+    lines.push({ kind: "use", value: u.amount, text: u.resource, condition: localize("BUXA.Item.WhenUsedLine"), tone: u.down ? "down" : "up",
+      give: giveIcon({ kind: "resource", key: rules.onUse[i].resource, field: "value" }), iconSvg: "", style: "" });
+  }
   const actions = {
-    show: usable,
+    // Board 69 (F1): Use only when using the item does something.
+    show: usable && (usedElsewhere || doesSomethingOnUse(rules)),
     canUse: usable && !charges.exhausted,
     showRecharge: usable && charges.limited && rc.button === true && charges.used > 0,
     rechargeLabel: costText ? format("BUXA.Item.RechargeFor", { cost: costText }) : localize("BUXA.Item.RechargeAction"),
@@ -106,6 +115,7 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
     skill: skillBlocks(rules, skillInfo, { localize, format }),
     charges: chargesView,
     effects,
+    effectsCap: effects.length > 1,
     whenUsed,
     actions,
     name: item.name,
@@ -123,6 +133,8 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
     lines,
     flavor: view.flavor,
     description: view.description.map((p) => ({ ...p, newline: p.sep === "\n", space: p.sep === " " })),
+    // Board 69: a short text is a note (italic, accent bar); a longer one is body text that is easy to read.
+    descriptionLong: view.description.reduce((n, p) => n + String(p.text ?? "").length, 0) > 90 || view.description.some((p) => p.sep === "\n"),
     decorations: view.decorations,
     mainRange: view.main?.range ? `[${view.main.range}]` : "",
     mainIconSvg: lineIconSvg(view.main?.icon),
@@ -137,4 +149,17 @@ export function prepareItemSheetContext({ item, isGM, defaults = undefined, gmTa
     warning,
     fx: Object.fromEntries(["mythical", "special", "masterwork", "relic"].map((t) => [t, view.rarity === t]))
   };
+}
+
+const toneOf = (value) => (/^\s*[-−]/.test(String(value ?? "")) ? "down" : /^\s*\+/.test(String(value ?? "")) ? "up" : "");
+
+/**
+ * Whether pressing Use does anything (board 69, F1): dice, "when used" changes, effects on use, charges, a skill it
+ * teaches, stack rows, or a used skill. A ring with only a passive bonus, a letter, a belt with a ★ line: no Use.
+ */
+export function doesSomethingOnUse(rules) {
+  if (!rules) return false;
+  if (rules.kind === "magic") return true;
+  return Boolean(rules.dice?.length || rules.onUse?.length || rules.uses || rules.learn?.uuid || rules.stacks?.length
+    || (rules.attached ?? []).some((a) => a.when === "use"));
 }

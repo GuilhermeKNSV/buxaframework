@@ -498,3 +498,10 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Damage dealt % and Damage taken % are new combat stats (Gives picker, tree rewards, Icons page). An effect modifier can now change any combat stat or a resource max (Modifiers select is grouped). Try: Rage stack with modifier "Damage dealt +5, × stacks"; at 3 stacks, a hit applied from that actor's dnd5e damage card (or a Buxa roll dragged onto a token) does 15% more. Cursed Mark: "Damage taken +20" on the target. Order: both percents, then damage reduction; rounded down.
 - The attacker is the speaker of the damage card the hit was applied from. A hit typed in by hand or from a token bar has no attacker, so only "damage taken" counts.
 - Skills panel (GM): right-click a skill → Pin to GM Shortcut / Open / Forget. Players keep right-click = Forget.
+
+## Item sheet, small items (board 69 pick 1, 2026-11-22)
+- Open a ring with only a bonus, a letter with only text, a potion with "when used", an amulet with one effect: compact header, no lonely dividers, the type only under the name, no Use button unless using does something (dice, when used, effects on use, charges, teaches a skill, stack rows, a skill-tree point).
+- Gains read green and losses red, value first ("+2d4 Health when used"). "Effects" heading only for two or more.
+- Short text is a note with a rarity accent bar; a longer one is plain body text.
+- Hover a taught move's icon on an item that teaches a branch: the Buxa hover card opens.
+- Check the inventory hover card shows "when used" once.

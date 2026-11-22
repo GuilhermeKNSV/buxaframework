@@ -888,19 +888,19 @@
     <div class="bxf-card__note">Rolled with advantage</div>
     <div class="bxf-deco bxf-deco--symbols" style="--dc: var(--bxf-rarity-legendary)"><span>✦ ✦ ✦ ✦ ✦</span></div>
 
-    <div class="bxf-line bxf-line--stat" style="">
+    <div class="bxf-line bxf-line--stat is-up" style="">
       <span class="bxf-giveic" style="--gc: #5fd08a"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/wingfoot.svg" alt=""></span>
       <span><b>+1</b> Dexterity Modifier</span>
       
       
     </div>
-    <div class="bxf-line bxf-line--stat is-styled" style="--lc: var(--c)">
+    <div class="bxf-line bxf-line--stat is-styled is-up" style="--lc: var(--c)">
       <svg class="bxf-licon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
       <span><b>+10%</b> Mind of the Storm <em>while carried</em></span>
       <span class="bxf-tag">PASSIVE</span>
       
     </div>
-    <div class="bxf-line bxf-line--lock" style="">
+    <div class="bxf-line bxf-line--lock is-up" style="">
       <span class="bxf-giveic" style="--gc: #e0a35a"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/regen.svg" alt=""></span>
       <span><b>+2</b> Constitution</span>
       
@@ -918,6 +918,18 @@
       
       
     </div>
+    <div class="bxf-line bxf-line--use is-up" style="">
+      <span class="bxf-giveic" style="--gc: #b84d5b"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/heal.svg" alt=""></span>
+      <span><b>+2d4</b> HP <em>when used</em></span>
+      
+      
+    </div>
+    <div class="bxf-line bxf-line--use is-down" style="">
+      <span class="bxf-giveic" style="--gc: #4f7fdb"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/aura.svg" alt=""></span>
+      <span><b>-5</b> Mana <em>when used</em></span>
+      
+      
+    </div>
 
     <div class="bxf-rule"></div>
     <div class="bxf-charges">
@@ -926,23 +938,22 @@
       
       <p class="bxf-charges__say">Recharges fully every 3 of your turns in combat, fully after a long rest, +1 with the Recharge button (5 Mana) or +2 with Storm Crystal. When empty it stays, but can&#x27;t be used.</p>
     </div>
-    <div class="bxf-whenused"><span class="bxf-whenused__lbl">When used</span><span>HP <b class="is-up">+2d4</b></span><span>Mana <b class="is-down">-5</b></span></div>
 
     <div class="bxf-deco bxf-deco--text"><span>Bound to the storm</span></div>
     <div class="bxf-rule"></div>
-    <div class="bxf-card__flavor"><span class="">Forged in the eye of a dying storm.</span> <span class="is-locked">It hums faintly.</span><span class="bxf-card__lock" aria-hidden="true">🔒</span></div>
+    <div class="bxf-card__flavor is-note"><span class="">Forged in the eye of a dying storm.</span> <span class="is-locked">It hums faintly.</span><span class="bxf-card__lock" aria-hidden="true">🔒</span></div>
 
+    <div class="bxf-card__req">Requires Level 8</div>
     <footer class="bxf-card__foot">
-      <span>Gauntlet · 1.5 lb</span>
-      <span class="bxf-card__req">Requires Level 8</span>
+      <span class="bxf-card__meta">1.5 lb</span>
+      <span class="bxf-card__acts">
+        
+        <button type="button" class="bxf-btn" data-action="bxfRecharge">Recharge (5 Mana)</button>
+        <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfUse" >Use</button>
+      </span>
     </footer>
     
   </div>
-  <footer class="bxf-card__bar">
-    <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfUse" >Use</button>
-    <button type="button" class="bxf-btn" data-action="bxfRecharge">Recharge (5 Mana)</button>
-    
-  </footer>
 </article>
 </div>
   <p class="bxf-config-preview__hint">Unsaved changes appear here as you edit. Nothing is saved until you press Save.</p>

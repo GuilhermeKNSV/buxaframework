@@ -41,7 +41,7 @@ const pin = (on) => `<button class="q-pin${on ? " is-on" : ""}"><i class="fa-sol
 function quest(q, { compact = false } = {}) {
   const pct = q.type === "counter" ? Math.round((q.v / q.need) * 100) : q.v ? 100 : 0;
   const done = pct >= 100;
-  let ctl = "";
+  let ctl;
   if (q.state === "locked") ctl = `<span class="q-say"><i class="fa-solid fa-lock"></i> Opens when “${q.after}” is approved</span>`;
   else if (q.state === "approved") ctl = `<span class="q-stamp"><i class="fa-solid fa-check"></i> Approved</span>`;
   else if (q.state === "asked") ctl = `<span class="q-wait"><i class="fa-solid fa-hourglass-half"></i> Waiting for the GM</span>`;

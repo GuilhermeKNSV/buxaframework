@@ -21,11 +21,10 @@ export function buildTooltipContext(sheet, { quantity = 1, weight = null, rarity
   const decorations = [...deco("beforeDice"), ...deco("afterDice"), ...deco("beforeDescription")];
   const description = sheet.description ?? [];
   const charges = sheet.charges ?? null;
-  const whenUsed = sheet.whenUsed ?? [];
   const storage = sheet.grants ?? [];
   const effects = sheet.effects ?? [];
   const teaches = sheet.skill?.teaches ?? null;
-  const empty = !dice.length && !lines.length && !charges && !whenUsed.length && !description.length && !decorations.length && !storage.length && !effects.length && !teaches;
+  const empty = !dice.length && !lines.length && !charges && !description.length && !decorations.length && !storage.length && !effects.length && !teaches;
   return {
     name: quantity > 1 ? `${sheet.name} ×${quantity}` : sheet.name,
     // Same subtitle as the card (respects "Rarity in subtitle").
@@ -41,7 +40,6 @@ export function buildTooltipContext(sheet, { quantity = 1, weight = null, rarity
     effects,
     teaches,
     teachesLabel: L("BUXA.SkillCard.Teaches"),
-    whenUsed,
     dice,
     lines,
     decorations,

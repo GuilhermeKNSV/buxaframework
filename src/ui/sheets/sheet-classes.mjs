@@ -20,6 +20,8 @@ import { createDropTable } from "./drop-table.mjs";
 import { createCorpseWindows } from "./corpse-window.mjs";
 import { createSkillsPanel } from "../skills/skills-panel.mjs";
 import { giveLabel } from "../base/gives.mjs";
+import { wireItemTooltip } from "../base/item-tooltip.mjs";
+import { buildTooltipContext } from "./item-tooltip-context.mjs";
 
 /**
  * Builds the sheet classes from Foundry's application namespace (passed in, so nothing
@@ -49,6 +51,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
     // Board 68 C: an item that needs stacks its user does not have is locked, and says why.
     const need = itemUse?.stackCheck?.(item, readItemRules(item._source.flags?.[MODULE_ID]?.item)) ?? { ok: true };
     const ctx = prepareItemSheetContext({
+      usedElsewhere: itemUse?.usedElsewhere?.(item) === true,
       item: {
         name: item.name,
         img: item.img,
@@ -124,6 +127,14 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
     async _onFirstRender(context, options) {
       await super._onFirstRender(context, options);
       fxInfo.wire(this.element, this.bxfScope);
+      // Board 69 (F3): a taught move's icon opens the same Buxa hover card as items in the inventory.
+      wireItemTooltip(this.element, { scope: this.bxfScope, selector: "[data-item-move]", delay: 250, build: async (el) => {
+        const move = foundry.utils.fromUuidSync(el.dataset.itemMove);
+        if (!move) return null;
+        const ctx = itemContextFor(move);
+        const data = buildTooltipContext(ctx, { rarityLabel: game.i18n.localize(`BUXA.Rarity.${ctx.view.rarity}`), localize: (k) => game.i18n.localize(k), format: (k, d) => game.i18n.format(k, d) });
+        return foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/item-tooltip.hbs`, data);
+      } });
     }
 
     /** Valid rules of this item, or null (damaged/legacy rules are never used). */

@@ -40,6 +40,7 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
   const stacks = effects?.list && stackDocs ? createItemStacks({ effects, docs: stackDocs, roll }) : null;
   // Board 59: an item that gives a skill tree point (set by the trees once they exist). fn(item) → result | null
   let treePoint = null;
+  let pointCheck = null;
 
   const usageOf = (item) => item._source?.flags?.[MODULE_ID]?.usage;
   const quantityOf = (item) => item._source?.system?.quantity ?? 1;
@@ -247,5 +248,5 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
   /** Can this item be used now, as far as stacks on its user go (the lock on its button)? → { ok } | { ok: false, row } */
   const stackCheck = (item, rules) => (stacks && rules?.stacks?.length ? stacks.check(item, { ...rules, stacks: rules.stacks.filter((r) => r.who === "user") }) : { ok: true });
 
-  return { use, recharge: rechargeItem, restore, setTreePoint: (fn) => { treePoint = fn; }, confirmStack, stackCheck };
+  return { use, recharge: rechargeItem, restore, setTreePoint: (fn, isPoint = null) => { treePoint = fn; pointCheck = isPoint; }, usedElsewhere: (item) => { try { return pointCheck?.(item) === true; } catch { return false; } }, confirmStack, stackCheck };
 }

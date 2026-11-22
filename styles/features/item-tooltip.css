@@ -13,12 +13,12 @@
   .bxf .bxf-itip__sec { display: flex; flex-wrap: wrap; gap: 2px 10px; padding-top: 6px; border-top: 1px solid var(--bxf-line); }
   .bxf .bxf-itip__sec > div { flex-basis: 100%; }
   .bxf .bxf-itip__lbl { flex-basis: 100%; font: 600 10.5px/1.2 var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bxf-ink-faint); }
-  .bxf .bxf-itip__chg b.is-up { color: var(--bxf-valid); }
-  .bxf .bxf-itip__chg b.is-down { color: var(--bxf-penalty); }
   .bxf .bxf-itip__muted { color: var(--bxf-ink-muted); }
   .bxf .bxf-itip__dice { padding-top: 4px; font-size: 14px; }
   .bxf .bxf-itip__dice b { font: 700 16px var(--bxf-font-display); color: var(--bxf-text-strong); }
   .bxf .bxf-itip__line b { color: var(--bxf-text-strong); }
+  .bxf .bxf-itip__line.is-up:not([style*="--lc"]) b { color: var(--bxf-valid); }
+  .bxf .bxf-itip__line.is-down:not([style*="--lc"]) b { color: var(--bxf-penalty); }
   .bxf .bxf-itip__line em { font-style: normal; font-size: 12px; color: var(--bxf-ink-faint); }
   .bxf .bxf-itip__line.bxf-line--lock, .bxf .bxf-itip__line.bxf-line--hidden { color: var(--bxf-ink-faint); }
   .bxf .bxf-itip__deco { text-align: center; color: var(--bxf-ink-muted); letter-spacing: 4px; }

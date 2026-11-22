@@ -11,13 +11,10 @@
   {{#if storage.length}}<div class="bxf-itip__sec bxf-grants">{{#each storage}}<div class="bxf-grant"><span class="bxf-grant__icon">{{{icon}}}</span><b>{{value}}</b><span class="bxf-grant__text">{{text}}{{#if note}} <em>{{note}}</em>{{/if}}</span></div>{{/each}}</div>{{/if}}
   {{#if teaches}}<div class="bxf-itip__sec bxf-itip__teach" style="--r: {{teaches.color}}"><span class="bxf-itip__lbl">{{teachesLabel}}</span><img src="{{teaches.img}}" alt=""><b>{{teaches.name}}</b> <span class="bxf-itip__muted">{{teaches.sub}}</span></div>{{/if}}
   {{#if effects.length}}<div class="bxf-itip__sec">{{#each effects}}<div class="bxf-itip__fx" style="--e: {{color}}"><b>{{name}}</b> <span class="bxf-itip__muted">{{when}} · {{who}}</span></div>{{/each}}</div>{{/if}}
-  {{#if whenUsed.length}}
-  <div class="bxf-itip__sec"><span class="bxf-itip__lbl">{{localize "BUXA.Item.WhenUsed"}}</span>{{#each whenUsed}}<span class="bxf-itip__chg">{{resource}} <b class="{{#if down}}is-down{{else}}is-up{{/if}}">{{amount}}</b></span>{{/each}}</div>
-  {{/if}}
   {{#each decoBeforeDice}}<div class="bxf-itip__deco{{#if (eq kind "divider")}} is-divider{{/if}}"{{#if color}} style="color: {{color}}"{{/if}}>{{text}}</div>{{/each}}
   {{#each dice}}<div class="bxf-itip__dice" style="{{style}}"><b>{{formula}}</b> <span>{{label}}</span>{{#if range}} <span class="bxf-itip__muted">{{range}}</span>{{/if}}{{#if tag}} <span class="bxf-tag">{{tag}}</span>{{/if}}</div>{{/each}}
   {{#each lines}}
-  <div class="bxf-itip__line bxf-line--{{kind}}" style="{{style}}">{{#if iconSvg}}{{{iconSvg}}}{{else}}{{#if star}}★{{else}}◇{{/if}}{{/if}} {{#if value}}<b>{{value}}</b> {{/if}}{{text}}{{#if condition}} <em>{{condition}}</em>{{/if}}{{#if passiveTag}} <span class="bxf-tag">{{passiveTag}}</span>{{/if}}{{#if tagText}} <span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}</div>
+  <div class="bxf-itip__line bxf-line--{{kind}}{{#if tone}} is-{{tone}}{{/if}}" style="{{style}}">{{#if iconSvg}}{{{iconSvg}}}{{else}}{{#if star}}★{{else}}◇{{/if}}{{/if}} {{#if value}}<b>{{value}}</b> {{/if}}{{text}}{{#if condition}} <em>{{condition}}</em>{{/if}}{{#if passiveTag}} <span class="bxf-tag">{{passiveTag}}</span>{{/if}}{{#if tagText}} <span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}</div>
   {{/each}}
   {{#each decoAfterDice}}<div class="bxf-itip__deco{{#if (eq kind "divider")}} is-divider{{/if}}"{{#if color}} style="color: {{color}}"{{/if}}>{{text}}</div>{{/each}}
   {{#each decoBeforeDescription}}<div class="bxf-itip__deco{{#if (eq kind "divider")}} is-divider{{/if}}"{{#if color}} style="color: {{color}}"{{/if}}>{{text}}</div>{{/each}}

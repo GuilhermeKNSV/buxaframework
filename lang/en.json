@@ -490,7 +490,8 @@
       },
       "StacksTo": "Stacks to {n}",
       "GrantedBy": "From {source}",
-      "OnlyBuxa": "Only Buxa items work here: set this item up with Configure first."
+      "OnlyBuxa": "Only Buxa items work here: set this item up with Configure first.",
+      "WhenUsedLine": "when used"
     },
     "Config": {
       "Title": "Configure · {name}",

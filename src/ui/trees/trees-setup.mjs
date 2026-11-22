@@ -272,7 +272,14 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     if (!actor || !user || !actor.testUserPermission(user, "OWNER")) throw new AuthorityRejection("not-allowed");
     return trees.itemPoint(payload.treeId, actor, payload.itemUuid);
   });
-  itemUse?.setTreePoint?.(pointFrom);
+  // Board 69: an item that is a tree point keeps its Use button although its own rules do nothing on use.
+  const isPoint = (item) => {
+    const actor = item.parent;
+    if (!actor || actor.documentName !== "Actor") return false;
+    const ids = [item.uuid, item._source.flags?.[MODULE_ID]?.origin ?? item._source._stats?.compendiumSource ?? null].filter(Boolean);
+    return trees.treesToUnlock(actor, ids).length > 0 || trees.treesToReset(actor, ids).length > 0;
+  };
+  itemUse?.setTreePoint?.(pointFrom, isPoint);
 
   const sheetTab = createSheetTrees({ env, trees, act, statLabel, openAssign: (id) => open.assign(id), builds });
   // The trees' folder stays out of the Journal sidebar.

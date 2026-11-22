@@ -37,7 +37,7 @@
     {{#each decorations.afterDice}}<div class="bxf-deco bxf-deco--{{kind}}"{{#if color}} style="--dc: {{color}}"{{/if}}>{{#if text}}<span>{{text}}</span>{{/if}}</div>{{/each}}
 
     {{#each lines}}
-    <div class="bxf-line bxf-line--{{kind}}{{#if style}} is-styled{{/if}}" style="{{style}}">
+    <div class="bxf-line bxf-line--{{kind}}{{#if style}} is-styled{{/if}}{{#if tone}} is-{{tone}}{{/if}}" style="{{style}}">
       {{#if iconSvg}}{{{iconSvg}}}{{else if give}}<span class="bxf-giveic" style="--gc: {{give.color}}"><img src="{{give.src}}" alt=""></span>{{else}}{{#if star}}<span class="bxf-star">★</span>{{else}}<i></i>{{/if}}{{/if}}
       <span>{{#if value}}<b>{{value}}</b> {{/if}}{{text}}{{#if condition}} <em>{{condition}}</em>{{/if}}</span>
       {{#if passive}}<span class="bxf-tag">{{localize "BUXA.Sheet.Passive"}}</span>{{/if}}
@@ -59,7 +59,7 @@
     <div class="bxf-teach" style="--r: {{skill.teaches.color}}">
       <span class="bxf-teach__cap">{{localize "BUXA.SkillCard.Teaches"}}</span>
       <div class="bxf-teach__skill"><img src="{{skill.teaches.img}}" alt=""><span><b>{{skill.teaches.name}}</b><small>{{skill.teaches.sub}}</small></span></div>
-      {{#if skill.teaches.moves.length}}<div class="bxf-teach__moves">{{#each skill.teaches.moves}}<img src="{{img}}" alt="{{name}}" title="{{name}}" style="--r: {{color}}">{{/each}}</div>{{/if}}
+      {{#if skill.teaches.moves.length}}<div class="bxf-teach__moves">{{#each skill.teaches.moves}}<img src="{{img}}" alt="{{name}}" data-item-move="{{uuid}}" tabindex="0" style="--r: {{color}}">{{/each}}</div>{{/if}}
       {{#if skill.teaches.usedUp}}<span class="bxf-tag bxf-teach__tag">{{skill.teaches.usedUp}}</span>{{/if}}
     </div>
     {{/if}}
@@ -67,7 +67,7 @@
     <div class="bxf-rule"></div>
     <div class="bxf-teach">
       <span class="bxf-teach__cap">{{localize "BUXA.SkillCfg.BranchTitle"}}</span>
-      {{#each skill.branchMoves}}<div class="bxf-teach__skill is-move" style="--r: {{color}}"><img src="{{img}}" alt=""><span><b>{{name}}</b></span></div>{{/each}}
+      {{#each skill.branchMoves}}<div class="bxf-teach__skill is-move" data-item-move="{{uuid}}" tabindex="0" style="--r: {{color}}"><img src="{{img}}" alt=""><span><b>{{name}}</b></span></div>{{/each}}
     </div>
     {{/if}}
     {{#if grants.length}}
@@ -77,7 +77,7 @@
     {{#if effects.length}}
     <div class="bxf-rule"></div>
     <div class="bxf-itemfx">
-      <span class="bxf-itemfx__cap">{{localize "BUXA.Item.Fx.Cap"}}</span>
+      {{#if effectsCap}}<span class="bxf-itemfx__cap">{{localize "BUXA.Item.Fx.Cap"}}</span>{{/if}}
       {{#each effects}}
       <div class="bxf-itemfx__row" style="--e: {{color}}" data-item-fx="{{uuid}}" tabindex="0" aria-label="{{name}}">
         <span class="bxf-itemfx__icon">{{#if img}}<img src="{{img}}" alt="">{{else}}<span aria-hidden="true">?</span>{{/if}}</span>
@@ -86,27 +86,25 @@
       {{/each}}
     </div>
     {{/if}}
-    {{#if whenUsed.length}}
-    <div class="bxf-whenused"><span class="bxf-whenused__lbl">{{localize "BUXA.Item.WhenUsed"}}</span>{{#each whenUsed}}<span>{{resource}} <b class="{{#if down}}is-down{{else}}is-up{{/if}}">{{amount}}</b></span>{{/each}}</div>
-    {{/if}}
 
     {{#each decorations.beforeDescription}}<div class="bxf-deco bxf-deco--{{kind}}"{{#if color}} style="--dc: {{color}}"{{/if}}>{{#if text}}<span>{{text}}</span>{{/if}}</div>{{/each}}
     {{#if description.length}}
     <div class="bxf-rule"></div>
-    <div class="bxf-card__flavor">{{#each description}}{{#if newline}}<br>{{else}}{{#if space}} {{/if}}{{/if}}<span class="{{#if locked}}is-locked{{/if}}{{#if gmOnly}} is-gm{{/if}}">{{text}}</span>{{#if locked}}<span class="bxf-card__lock" aria-hidden="true">🔒</span>{{/if}}{{/each}}</div>
+    <div class="bxf-card__flavor {{#if descriptionLong}}is-body{{else}}is-note{{/if}}">{{#each description}}{{#if newline}}<br>{{else}}{{#if space}} {{/if}}{{/if}}<span class="{{#if locked}}is-locked{{/if}}{{#if gmOnly}} is-gm{{/if}}">{{text}}</span>{{#if locked}}<span class="bxf-card__lock" aria-hidden="true">🔒</span>{{/if}}{{/each}}</div>
     {{/if}}
 
+    {{#if requirementText}}<div class="bxf-card__req{{#unless view.requirement.met}} is-unmet{{/unless}}">{{requirementText}}</div>{{/if}}
+    {{!-- Board 69: Use sits in the footer row, only when using the item does something. --}}
+    {{#if (or meta actions.show)}}
     <footer class="bxf-card__foot">
-      <span>{{meta}}</span>
-      {{#if requirementText}}<span class="bxf-card__req{{#unless view.requirement.met}} is-unmet{{/unless}}">{{requirementText}}</span>{{/if}}
+      {{#if meta}}<span class="bxf-card__meta">{{meta}}</span>{{/if}}
+      {{#if actions.show}}<span class="bxf-card__acts">
+        {{#if actions.why}}<span class="bxf-card__why">{{actions.why}}</span>{{/if}}
+        {{#if actions.showRecharge}}<button type="button" class="bxf-btn" data-action="bxfRecharge">{{actions.rechargeLabel}}</button>{{/if}}
+        <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfUse" {{#unless actions.canUse}}disabled{{/unless}}>{{localize "BUXA.Item.Use"}}</button>
+      </span>{{/if}}
     </footer>
+    {{/if}}
     {{#if warning}}<div class="bxf-card__warn">{{warning}}</div>{{/if}}
   </div>
-  {{#if actions.show}}
-  <footer class="bxf-card__bar">
-    <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfUse" {{#unless actions.canUse}}disabled{{/unless}}>{{localize "BUXA.Item.Use"}}</button>
-    {{#if actions.showRecharge}}<button type="button" class="bxf-btn" data-action="bxfRecharge">{{actions.rechargeLabel}}</button>{{/if}}
-    {{#if actions.why}}<span class="bxf-card__why">{{actions.why}}</span>{{/if}}
-  </footer>
-  {{/if}}
 </article>

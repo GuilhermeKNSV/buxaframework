@@ -8,7 +8,7 @@ import { rarityColorVar } from "../../core/rarity.mjs";
 export function skillBlocks(rules, skillInfo, { localize: L, format: F }) {
   const icon = (uuid) => {
     const i = skillInfo(uuid);
-    return i ? { name: i.name, img: i.img, color: rarityColorVar(i.rarity ?? "common") } : null;
+    return i ? { uuid, name: i.name, img: i.img, color: rarityColorVar(i.rarity ?? "common") } : null;
   };
   let teaches = null;
   if (rules.learn?.uuid) {

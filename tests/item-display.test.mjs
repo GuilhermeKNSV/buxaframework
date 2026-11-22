@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { prepareItemSheetContext } from "../src/ui/sheets/item-sheet-context.mjs";
 import { SAMPLES, sampleRules } from "../src/services/dev-samples.mjs";
-import { validateItemRules } from "../src/core/items/rules.mjs";
+import { validateItemRules, defaultItemRules } from "../src/core/items/rules.mjs";
 import { defaultItemDisplay } from "../src/core/items/display-defaults.mjs";
 
 const en = JSON.parse(readFileSync(new URL("../lang/en.json", import.meta.url), "utf8"));
@@ -24,7 +24,7 @@ describe("per-item display options (R60)", () => {
   it("defaults keep today's look", () => {
     const c = ctx(gauntlet());
     expect(c.kindText).toBe("Epic Gauntlet");
-    expect(c.meta).toBe("Gauntlet · 1.5 lb");
+    expect(c.meta).toBe("1.5 lb");
     expect(c.flavor).not.toBe("");
     expect(c.tintClass).toBe("bxf-card--tint-normal");
   });
@@ -32,10 +32,10 @@ describe("per-item display options (R60)", () => {
   it("each item option changes only its own part", () => {
     expect(ctx(withDisplay({ rarityInSubtitle: false })).kindText).toBe("Gauntlet");
     expect(ctx(withDisplay({ flavor: false })).flavor).toBe("");
-    expect(ctx(withDisplay({ weight: false })).meta).toBe("Gauntlet");
+    expect(ctx(withDisplay({ weight: false })).meta).toBe("");
     // Weight unit is world-only now (ADR 0015): an item's own weightUnit is ignored, the world's is used.
-    expect(ctx(withDisplay({ weightUnit: "kg" })).meta).toBe("Gauntlet · 1.5 lb");
-    expect(ctx(gauntlet(), { defaults: { ...defaultItemDisplay(), weightUnit: "kg" } }).meta).toBe("Gauntlet · 1.5 kg");
+    expect(ctx(withDisplay({ weightUnit: "kg" })).meta).toBe("1.5 lb");
+    expect(ctx(gauntlet(), { defaults: { ...defaultItemDisplay(), weightUnit: "kg" } }).meta).toBe("1.5 kg");
     expect(ctx(withDisplay({ tint: "strong" })).tintClass).toBe("bxf-card--tint-strong");
   });
 
@@ -91,5 +91,18 @@ describe("per-line options for secrets (R61)", () => {
     expect(ctx(gauntlet()).lines[1].condition).toBe("while carried");
     expect(ctx(withLine(1, { condition: "hide" })).lines[1].condition).toBe("");
     expect(ctx(withLine(1, { condition: "in your pack" })).lines[1].condition).toBe("in your pack");
+  });
+});
+
+describe("board 69: small items", () => {
+  it("Use shows only when using does something; the type is said once; when used reads as a line", async () => {
+    const { doesSomethingOnUse } = await import("../src/ui/sheets/item-sheet-context.mjs");
+    const base = defaultItemRules();
+    expect(doesSomethingOnUse(base)).toBe(false);
+    expect(doesSomethingOnUse({ ...base, increases: [{}] })).toBe(false);
+    expect(doesSomethingOnUse({ ...base, onUse: [{ id: "u", resource: "hp", amount: "2d4" }] })).toBe(true);
+    expect(doesSomethingOnUse({ ...base, attached: [{ when: "equipped" }] })).toBe(false);
+    expect(doesSomethingOnUse({ ...base, attached: [{ when: "use" }] })).toBe(true);
+    expect(doesSomethingOnUse({ ...base, kind: "magic" })).toBe(true);
   });
 });
