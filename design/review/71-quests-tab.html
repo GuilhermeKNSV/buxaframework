@@ -1,0 +1,404 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css">
+<style>body{margin:0;background:#2b2f37}.wrap{padding:34px 40px 44px;font-family:var(--bxf-font-sans);color:#e6e9f0;display:flex;flex-direction:column;gap:14px}
+.tag{font:700 26px var(--bxf-font-display);letter-spacing:.04em}.tag b{display:inline-block;min-width:34px;height:34px;line-height:34px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:12px;padding:0 6px}
+.lead,.note{font-size:15px;color:#c9d1e0;line-height:1.5;max-width:1640px}.lead b,.note b{color:#fff}.note{font-size:14px;color:#aab2c3}
+.h2{font:700 21px var(--bxf-font-display);letter-spacing:.06em;margin-top:14px;display:flex;align-items:center;gap:10px}.h2 i{font-style:normal;display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;background:#d9b25a;color:#1a1406;font-size:16px}
+.rec{color:#d9b25a;font:600 13px var(--bxf-font-sans);letter-spacing:.06em}.row{display:flex;gap:26px;align-items:flex-start}
+.cap{color:#9aa3b5;font:600 12.5px var(--bxf-font-sans);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}.application{width:380px}.window-content{display:block}
+.bxf .bxf-ctabs{position:relative;z-index:2;display:flex;border-top:1px solid color-mix(in srgb,var(--c) 35%,var(--bxf-line));background:color-mix(in srgb,var(--bxf-surface-0) 75%,transparent)}
+.bxf .window-content .bxf-ctabs button{flex:1;height:38px;min-height:0;margin:0;display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:0;background:none;color:var(--bxf-ink-muted);font:600 13px var(--bxf-font-sans);letter-spacing:.04em;box-shadow:inset 0 2px 0 transparent;transition:none}
+.bxf .window-content .bxf-ctabs button.is-on{color:var(--bxf-text-strong);box-shadow:inset 0 2px 0 var(--bxf-accent);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.bxf .bxf-ctabs button i{font-size:12px;color:var(--bxf-ink-faint)}.bxf .bxf-ctabs button.is-on i{color:var(--bxf-accent)}
+.bxf .bxf-ctabs button b{font-weight:600;color:var(--bxf-accent);margin-left:2px}
+/* quests page: only the head, then the evolutions */
+.bxf[data-page=quests] .bxf-card__body > :not(.bxf-card__head):not(.bxf-rule):not(.bxf-evos){display:none}
+.bxf[data-page=quests] .bxf-card__body > .bxf-rule ~ .bxf-rule{display:none}
+.bxf[data-page=quests] .bxf-evos__cap{display:none}
+.bxf .window-content .bxf-chint{width:100%;height:auto;min-height:0;margin:0;display:grid;grid-template-columns:26px minmax(0,1fr) 12px;gap:9px;align-items:center;padding:6px 8px;border:1px solid color-mix(in srgb,var(--q) 40%,var(--bxf-line));border-radius:0;background:color-mix(in srgb,var(--q) 8%,transparent);color:inherit;text-align:left;font:inherit;line-height:1.2;transition:none}
+.bxf .bxf-chint__ic{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border:1px solid var(--q);background:color-mix(in srgb,var(--q) 18%,var(--bxf-surface-0))}.bxf .bxf-chint__ic img{width:76%;height:76%;border:0;object-fit:contain}
+.bxf .bxf-chint__t{min-width:0;display:flex;flex-direction:column}.bxf .bxf-chint__t b{font:600 13.5px var(--bxf-font-display);letter-spacing:.04em;text-transform:uppercase;color:var(--qn)}.bxf .bxf-chint__t small{font-size:12px;color:var(--bxf-ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bxf .bxf-chint > i{color:var(--bxf-ink-faint);font-size:11px}
+</style>
+</head><body class="vtt game system-dnd5e theme-dark"><div class="wrap">
+<div class="tag"><b>71</b>Evolutions on their own page</div>
+<div class="lead">The item page shows only what the item does; its Evolutions move to a second page. Two tabs sit at the <b>bottom</b> of the sheet (only when the item has evolutions the player may see): <b>Item</b> and <b>Evolutions 1 / 3</b>. The sheet remembers the page per item; a quest's pin, the tracker and the GM cards work the same.</div>
+<div class="h2"><i>A</i>Tabs only <span class="rec">RECOMMENDED</span></div>
+<div class="note">The item page is exactly as it was before Evolutions existed; the tab's "1 / 3" is the only hint.</div>
+<div class="row"><div><div class="cap">Item page</div><div class="application bxf bxf-item-sheet themed theme-dark" data-page="item" style="position:relative;left:auto;top:auto;width:380px;max-height:none"><section class="window-content"><article class="bxf-card bxf-card--rare bxf-card--tint-normal" style="--c: var(--bxf-rarity-rare); --n0: var(--bxf-rarity-rare-name)">
+  <div class="bxf-fx bxf-fx--scratch"></div><div class="bxf-fx bxf-fx--growth"></div><div class="bxf-fx bxf-fx--smoke"></div>
+  <div class="bxf-fx bxf-fx--beam"></div><div class="bxf-fx bxf-fx--rayswrap"><div class="bxf-fx--rays"></div></div><div class="bxf-fx bxf-fx--rune"></div>
+  <div class="bxf-fx bxf-fx--double"></div><div class="bxf-fx bxf-fx--brackets"></div>
+  <div class="bxf-fx bxf-fx--ring bxf-fx--pearl"></div><div class="bxf-fx bxf-fx--ring bxf-fx--comet"></div>
+
+  <div class="bxf-card__body">
+    <header class="bxf-card__head">
+      <h2 class="bxf-card__name">Ancient Sword</h2>
+      <div class="bxf-card__kind">Rare Longsword</div>
+      
+      <div class="bxf-card__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/swords/greatsword-guard-gold-worn.webp" alt="" class=""></div>
+    </header>
+    <div class="bxf-rule"></div>
+
+    
+    <div class="bxf-card__main" style=""><b>1d8</b><span>Slashing Damage</span><span class="bxf-card__range">[1–8]</span></div>
+    
+    
+
+    <div class="bxf-line bxf-line--stat is-up" style="">
+      <span class="bxf-giveic" style="--gc: #e07a7a"><img src="icons/svg/sword.svg" alt=""></span>
+      <span><b>+1</b> Strength</span>
+      
+      
+    </div>
+    <div class="bxf-line bxf-line--star" style="">
+      <span class="bxf-star">★</span>
+      <span>Glows faintly near the undead.</span>
+      
+      
+    </div>
+
+
+    
+
+    
+    
+    <footer class="bxf-card__foot">
+      <span class="bxf-card__meta">3 lb</span>
+      <span class="bxf-card__acts">
+        
+        
+        <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfUse" >Use</button>
+      </span>
+    </footer>
+    
+  </div>
+<nav class="bxf-ctabs"><button type="button" class="is-on"><i class="fa-solid fa-khanda" inert></i>Item</button><button type="button" class=""><i class="fa-solid fa-dna" inert></i>Evolutions<b>1 / 3</b></button></nav></article></section></div></div><div><div class="cap">Evolutions page</div><div class="application bxf bxf-item-sheet themed theme-dark" data-page="quests" style="position:relative;left:auto;top:auto;width:380px;max-height:none"><section class="window-content"><article class="bxf-card bxf-card--rare bxf-card--tint-normal" style="--c: var(--bxf-rarity-rare); --n0: var(--bxf-rarity-rare-name)">
+  <div class="bxf-fx bxf-fx--scratch"></div><div class="bxf-fx bxf-fx--growth"></div><div class="bxf-fx bxf-fx--smoke"></div>
+  <div class="bxf-fx bxf-fx--beam"></div><div class="bxf-fx bxf-fx--rayswrap"><div class="bxf-fx--rays"></div></div><div class="bxf-fx bxf-fx--rune"></div>
+  <div class="bxf-fx bxf-fx--double"></div><div class="bxf-fx bxf-fx--brackets"></div>
+  <div class="bxf-fx bxf-fx--ring bxf-fx--pearl"></div><div class="bxf-fx bxf-fx--ring bxf-fx--comet"></div>
+
+  <div class="bxf-card__body">
+    <header class="bxf-card__head">
+      <h2 class="bxf-card__name">Ancient Sword</h2>
+      <div class="bxf-card__kind">Rare Longsword</div>
+      
+      <div class="bxf-card__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/swords/greatsword-guard-gold-worn.webp" alt="" class=""></div>
+    </header>
+    <div class="bxf-rule"></div>
+
+    
+    <div class="bxf-card__main" style=""><b>1d8</b><span>Slashing Damage</span><span class="bxf-card__range">[1–8]</span></div>
+    
+    
+
+    <div class="bxf-line bxf-line--stat is-up" style="">
+      <span class="bxf-giveic" style="--gc: #e07a7a"><img src="icons/svg/sword.svg" alt=""></span>
+      <span><b>+1</b> Strength</span>
+      
+      
+    </div>
+    <div class="bxf-line bxf-line--star" style="">
+      <span class="bxf-star">★</span>
+      <span>Glows faintly near the undead.</span>
+      
+      
+    </div>
+
+
+    
+
+    <div class="bxf-rule"></div><div class="bxf-evos">
+  <div class="bxf-evos__cap"><span>Evolutions</span><small>1 of 3 unlocked</small></div>
+  <div class="bxf-evo is-unlocked" style="--q: var(--bxf-rarity-uncommon); --qn: var(--bxf-rarity-uncommon-name)">
+    <button type="button" class="bxf-evo__head" data-evo-toggle="awk" aria-expanded="false">
+      <span class="bxf-evo__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/sword.svg" alt=""></span>
+      <span class="bxf-evo__name"><b>Awakened Blade</b><small>Unlocked</small></span>
+      <span class="bxf-evo__count"><b>1 / 1</b><span class="bxf-evo__segs" aria-hidden="true"><i class="is-on"></i></span></span>
+      <i class="fa-solid fa-chevron-down bxf-evo__chev" inert></i>
+    </button>
+    <div class="bxf-evo__reward is-got"><i class="fa-solid fa-check" inert></i>+2 Damage dealt</div>
+  </div>
+  <div class="bxf-evo is-open" style="--q: var(--bxf-rarity-divine); --qn: var(--bxf-rarity-divine-name)">
+    <button type="button" class="bxf-evo__head" data-evo-toggle="div" aria-expanded="true">
+      <span class="bxf-evo__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/sun.svg" alt=""></span>
+      <span class="bxf-evo__name"><b>Divine Awakening</b><small>Divine · needs all 4</small></span>
+      <span class="bxf-evo__count"><b>1 / 4</b><span class="bxf-evo__segs" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i></span></span>
+      <i class="fa-solid fa-chevron-down bxf-evo__chev" inert></i>
+    </button>
+    <div class="bxf-evo__reward"><i class="fa-solid fa-gift" inert></i>Reward: +20% Health max</div>
+    <p class="bxf-evo__text">The weapon has absorbed the power of countless battles. Its true form is almost ready to awaken.</p>
+    <div class="bxf-evo__quests"><div class="bxf-q bxf-q--rare is-approved is-full" style="--q: var(--bxf-rarity-rare)" data-evo-quest="div/gob">
+  
+  <div class="bxf-q__head">
+    <span class="bxf-q__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/skull.svg" alt=""></span>
+    <span class="bxf-q__name"><b>Goblin Slayer</b><small>Rare</small></span>
+    <button type="button" class="bxf-q__pin" data-evo-pin aria-pressed="false" aria-label="Pin to the screen"><i class="fa-solid fa-thumbtack" inert></i></button>
+  </div>
+  <p class="bxf-q__text">Defeat 20 goblins with this blade.</p>
+  <div class="bxf-q__prog">
+          <span class="bxf-q__bar" aria-hidden="true"><i style="width: 100%"></i></span><b class="bxf-q__num">20 / 20</b>
+            <span class="bxf-q__ctl">
+        <span class="bxf-q__stamp"><i class="fa-solid fa-check" inert></i>Approved</span>
+              </span>
+  </div>
+</div>
+<div class="bxf-q bxf-q--epic is-open" style="--q: var(--bxf-rarity-epic)" data-evo-quest="div/frag">
+  
+  <div class="bxf-q__head">
+    <span class="bxf-q__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/aura.svg" alt=""></span>
+    <span class="bxf-q__name"><b>Ancient Fragments</b><small>Epic</small></span>
+    <button type="button" class="bxf-q__pin is-on" data-evo-pin aria-pressed="true" aria-label="Pin to the screen"><i class="fa-solid fa-thumbtack" inert></i></button>
+  </div>
+  <p class="bxf-q__text">Collect 10 fragments of the shattered hilt from the Ashen Vaults.</p>
+  <div class="bxf-q__prog">
+          <span class="bxf-q__bar" aria-hidden="true"><i style="width: 60%"></i></span><b class="bxf-q__num">6 / 10</b>
+            <span class="bxf-q__ctl">
+        <button type="button" class="bxf-q__step" data-evo-step="-1" aria-label="−1"><i class="fa-solid fa-minus" inert></i></button><button type="button" class="bxf-q__step" data-evo-step="1" aria-label="+1"><i class="fa-solid fa-plus" inert></i></button>      </span>
+  </div>
+</div>
+<div class="bxf-q bxf-q--legendary is-open" style="--q: var(--bxf-rarity-legendary)" data-evo-quest="div/unb">
+  
+  <div class="bxf-q__head">
+    <span class="bxf-q__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/shield.svg" alt=""></span>
+    <span class="bxf-q__name"><b>Unbreakable</b><small>Legendary</small></span>
+    <button type="button" class="bxf-q__pin" data-evo-pin aria-pressed="false" aria-label="Pin to the screen"><i class="fa-solid fa-thumbtack" inert></i></button>
+  </div>
+  <p class="bxf-q__text">Survive the Warden&#x27;s onslaught without falling.</p>
+  <div class="bxf-q__prog">
+          <button type="button" class="bxf-q__check" data-evo-check aria-pressed="false"><i class="fa-regular fa-square" inert></i>Mark done</button>
+            <span class="bxf-q__ctl">
+              </span>
+  </div>
+</div>
+<div class="bxf-q bxf-q--divine is-open" style="--q: var(--bxf-rarity-divine)" data-evo-quest="div/trial">
+  
+  <div class="bxf-q__head">
+    <span class="bxf-q__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/sun.svg" alt=""></span>
+    <span class="bxf-q__name"><b>The Final Trial</b><small>Divine</small></span>
+    <button type="button" class="bxf-q__pin" data-evo-pin aria-pressed="false" aria-label="Pin to the screen"><i class="fa-solid fa-thumbtack" inert></i></button>
+  </div>
+  <p class="bxf-q__text">Kneel before the Dawn Altar and offer the blade.</p>
+  <div class="bxf-q__prog">
+          <button type="button" class="bxf-q__check" data-evo-check aria-pressed="false"><i class="fa-regular fa-square" inert></i>Mark done</button>
+            <span class="bxf-q__ctl">
+              </span>
+  </div>
+</div>
+</div>
+  </div>
+  <div class="bxf-evo" style="--q: var(--bxf-rarity-mythical); --qn: var(--bxf-rarity-mythical-name)">
+    <button type="button" class="bxf-evo__head" data-evo-toggle="blood" aria-expanded="false">
+      <span class="bxf-evo__ic"><i class="fa-solid fa-dna" inert></i></span>
+      <span class="bxf-evo__name"><b>Bloodthirst</b><small>Mythical · needs all 1</small></span>
+      <span class="bxf-evo__count"><b>0 / 1</b><span class="bxf-evo__segs" aria-hidden="true"><i></i></span></span>
+      <i class="fa-solid fa-chevron-down bxf-evo__chev" inert></i>
+    </button>
+    <div class="bxf-evo__reward"><i class="fa-solid fa-gift" inert></i>Reward: a new move</div>
+  </div>
+</div>
+
+    
+    <footer class="bxf-card__foot">
+      <span class="bxf-card__meta">3 lb</span>
+      <span class="bxf-card__acts">
+        
+        
+        <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfUse" >Use</button>
+      </span>
+    </footer>
+    
+  </div>
+<nav class="bxf-ctabs"><button type="button" class=""><i class="fa-solid fa-khanda" inert></i>Item</button><button type="button" class="is-on"><i class="fa-solid fa-dna" inert></i>Evolutions<b>1 / 3</b></button></nav></article></section></div></div></div>
+<div class="h2"><i>B</i>Tabs, plus one line on the item page</div>
+<div class="note">Same tabs; the item page also keeps one small line for the evolution in progress (its next quest and progress). Clicking it opens the Evolutions page.</div>
+<div class="row"><div><div class="cap">Item page</div><div class="application bxf bxf-item-sheet themed theme-dark" data-page="item" style="position:relative;left:auto;top:auto;width:380px;max-height:none"><section class="window-content"><article class="bxf-card bxf-card--rare bxf-card--tint-normal" style="--c: var(--bxf-rarity-rare); --n0: var(--bxf-rarity-rare-name)">
+  <div class="bxf-fx bxf-fx--scratch"></div><div class="bxf-fx bxf-fx--growth"></div><div class="bxf-fx bxf-fx--smoke"></div>
+  <div class="bxf-fx bxf-fx--beam"></div><div class="bxf-fx bxf-fx--rayswrap"><div class="bxf-fx--rays"></div></div><div class="bxf-fx bxf-fx--rune"></div>
+  <div class="bxf-fx bxf-fx--double"></div><div class="bxf-fx bxf-fx--brackets"></div>
+  <div class="bxf-fx bxf-fx--ring bxf-fx--pearl"></div><div class="bxf-fx bxf-fx--ring bxf-fx--comet"></div>
+
+  <div class="bxf-card__body">
+    <header class="bxf-card__head">
+      <h2 class="bxf-card__name">Ancient Sword</h2>
+      <div class="bxf-card__kind">Rare Longsword</div>
+      
+      <div class="bxf-card__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/swords/greatsword-guard-gold-worn.webp" alt="" class=""></div>
+    </header>
+    <div class="bxf-rule"></div>
+
+    
+    <div class="bxf-card__main" style=""><b>1d8</b><span>Slashing Damage</span><span class="bxf-card__range">[1–8]</span></div>
+    
+    
+
+    <div class="bxf-line bxf-line--stat is-up" style="">
+      <span class="bxf-giveic" style="--gc: #e07a7a"><img src="icons/svg/sword.svg" alt=""></span>
+      <span><b>+1</b> Strength</span>
+      
+      
+    </div>
+    <div class="bxf-line bxf-line--star" style="">
+      <span class="bxf-star">★</span>
+      <span>Glows faintly near the undead.</span>
+      
+      
+    </div>
+
+
+    
+
+    
+    
+    <button type="button" class="bxf-chint" style="--q: var(--bxf-rarity-divine); --qn: var(--bxf-rarity-divine-name)"><span class="bxf-chint__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/sun.svg" alt=""></span><span class="bxf-chint__t"><b>Divine Awakening</b><small>1 / 4 quests · next: Ancient Fragments 6 / 10</small></span><i class="fa-solid fa-chevron-right" inert></i></button><footer class="bxf-card__foot">
+      <span class="bxf-card__meta">3 lb</span>
+      <span class="bxf-card__acts">
+        
+        
+        <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfUse" >Use</button>
+      </span>
+    </footer>
+    
+  </div>
+<nav class="bxf-ctabs"><button type="button" class="is-on"><i class="fa-solid fa-khanda" inert></i>Item</button><button type="button" class=""><i class="fa-solid fa-dna" inert></i>Evolutions<b>1 / 3</b></button></nav></article></section></div></div><div><div class="cap">Evolutions page</div><div class="application bxf bxf-item-sheet themed theme-dark" data-page="quests" style="position:relative;left:auto;top:auto;width:380px;max-height:none"><section class="window-content"><article class="bxf-card bxf-card--rare bxf-card--tint-normal" style="--c: var(--bxf-rarity-rare); --n0: var(--bxf-rarity-rare-name)">
+  <div class="bxf-fx bxf-fx--scratch"></div><div class="bxf-fx bxf-fx--growth"></div><div class="bxf-fx bxf-fx--smoke"></div>
+  <div class="bxf-fx bxf-fx--beam"></div><div class="bxf-fx bxf-fx--rayswrap"><div class="bxf-fx--rays"></div></div><div class="bxf-fx bxf-fx--rune"></div>
+  <div class="bxf-fx bxf-fx--double"></div><div class="bxf-fx bxf-fx--brackets"></div>
+  <div class="bxf-fx bxf-fx--ring bxf-fx--pearl"></div><div class="bxf-fx bxf-fx--ring bxf-fx--comet"></div>
+
+  <div class="bxf-card__body">
+    <header class="bxf-card__head">
+      <h2 class="bxf-card__name">Ancient Sword</h2>
+      <div class="bxf-card__kind">Rare Longsword</div>
+      
+      <div class="bxf-card__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/weapons/swords/greatsword-guard-gold-worn.webp" alt="" class=""></div>
+    </header>
+    <div class="bxf-rule"></div>
+
+    
+    <div class="bxf-card__main" style=""><b>1d8</b><span>Slashing Damage</span><span class="bxf-card__range">[1–8]</span></div>
+    
+    
+
+    <div class="bxf-line bxf-line--stat is-up" style="">
+      <span class="bxf-giveic" style="--gc: #e07a7a"><img src="icons/svg/sword.svg" alt=""></span>
+      <span><b>+1</b> Strength</span>
+      
+      
+    </div>
+    <div class="bxf-line bxf-line--star" style="">
+      <span class="bxf-star">★</span>
+      <span>Glows faintly near the undead.</span>
+      
+      
+    </div>
+
+
+    
+
+    <div class="bxf-rule"></div><div class="bxf-evos">
+  <div class="bxf-evos__cap"><span>Evolutions</span><small>1 of 3 unlocked</small></div>
+  <div class="bxf-evo is-unlocked" style="--q: var(--bxf-rarity-uncommon); --qn: var(--bxf-rarity-uncommon-name)">
+    <button type="button" class="bxf-evo__head" data-evo-toggle="awk" aria-expanded="false">
+      <span class="bxf-evo__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/sword.svg" alt=""></span>
+      <span class="bxf-evo__name"><b>Awakened Blade</b><small>Unlocked</small></span>
+      <span class="bxf-evo__count"><b>1 / 1</b><span class="bxf-evo__segs" aria-hidden="true"><i class="is-on"></i></span></span>
+      <i class="fa-solid fa-chevron-down bxf-evo__chev" inert></i>
+    </button>
+    <div class="bxf-evo__reward is-got"><i class="fa-solid fa-check" inert></i>+2 Damage dealt</div>
+  </div>
+  <div class="bxf-evo is-open" style="--q: var(--bxf-rarity-divine); --qn: var(--bxf-rarity-divine-name)">
+    <button type="button" class="bxf-evo__head" data-evo-toggle="div" aria-expanded="true">
+      <span class="bxf-evo__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/sun.svg" alt=""></span>
+      <span class="bxf-evo__name"><b>Divine Awakening</b><small>Divine · needs all 4</small></span>
+      <span class="bxf-evo__count"><b>1 / 4</b><span class="bxf-evo__segs" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i></span></span>
+      <i class="fa-solid fa-chevron-down bxf-evo__chev" inert></i>
+    </button>
+    <div class="bxf-evo__reward"><i class="fa-solid fa-gift" inert></i>Reward: +20% Health max</div>
+    <p class="bxf-evo__text">The weapon has absorbed the power of countless battles. Its true form is almost ready to awaken.</p>
+    <div class="bxf-evo__quests"><div class="bxf-q bxf-q--rare is-approved is-full" style="--q: var(--bxf-rarity-rare)" data-evo-quest="div/gob">
+  
+  <div class="bxf-q__head">
+    <span class="bxf-q__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/skull.svg" alt=""></span>
+    <span class="bxf-q__name"><b>Goblin Slayer</b><small>Rare</small></span>
+    <button type="button" class="bxf-q__pin" data-evo-pin aria-pressed="false" aria-label="Pin to the screen"><i class="fa-solid fa-thumbtack" inert></i></button>
+  </div>
+  <p class="bxf-q__text">Defeat 20 goblins with this blade.</p>
+  <div class="bxf-q__prog">
+          <span class="bxf-q__bar" aria-hidden="true"><i style="width: 100%"></i></span><b class="bxf-q__num">20 / 20</b>
+            <span class="bxf-q__ctl">
+        <span class="bxf-q__stamp"><i class="fa-solid fa-check" inert></i>Approved</span>
+              </span>
+  </div>
+</div>
+<div class="bxf-q bxf-q--epic is-open" style="--q: var(--bxf-rarity-epic)" data-evo-quest="div/frag">
+  
+  <div class="bxf-q__head">
+    <span class="bxf-q__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/aura.svg" alt=""></span>
+    <span class="bxf-q__name"><b>Ancient Fragments</b><small>Epic</small></span>
+    <button type="button" class="bxf-q__pin is-on" data-evo-pin aria-pressed="true" aria-label="Pin to the screen"><i class="fa-solid fa-thumbtack" inert></i></button>
+  </div>
+  <p class="bxf-q__text">Collect 10 fragments of the shattered hilt from the Ashen Vaults.</p>
+  <div class="bxf-q__prog">
+          <span class="bxf-q__bar" aria-hidden="true"><i style="width: 60%"></i></span><b class="bxf-q__num">6 / 10</b>
+            <span class="bxf-q__ctl">
+        <button type="button" class="bxf-q__step" data-evo-step="-1" aria-label="−1"><i class="fa-solid fa-minus" inert></i></button><button type="button" class="bxf-q__step" data-evo-step="1" aria-label="+1"><i class="fa-solid fa-plus" inert></i></button>      </span>
+  </div>
+</div>
+<div class="bxf-q bxf-q--legendary is-open" style="--q: var(--bxf-rarity-legendary)" data-evo-quest="div/unb">
+  
+  <div class="bxf-q__head">
+    <span class="bxf-q__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/shield.svg" alt=""></span>
+    <span class="bxf-q__name"><b>Unbreakable</b><small>Legendary</small></span>
+    <button type="button" class="bxf-q__pin" data-evo-pin aria-pressed="false" aria-label="Pin to the screen"><i class="fa-solid fa-thumbtack" inert></i></button>
+  </div>
+  <p class="bxf-q__text">Survive the Warden&#x27;s onslaught without falling.</p>
+  <div class="bxf-q__prog">
+          <button type="button" class="bxf-q__check" data-evo-check aria-pressed="false"><i class="fa-regular fa-square" inert></i>Mark done</button>
+            <span class="bxf-q__ctl">
+              </span>
+  </div>
+</div>
+<div class="bxf-q bxf-q--divine is-open" style="--q: var(--bxf-rarity-divine)" data-evo-quest="div/trial">
+  
+  <div class="bxf-q__head">
+    <span class="bxf-q__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/sun.svg" alt=""></span>
+    <span class="bxf-q__name"><b>The Final Trial</b><small>Divine</small></span>
+    <button type="button" class="bxf-q__pin" data-evo-pin aria-pressed="false" aria-label="Pin to the screen"><i class="fa-solid fa-thumbtack" inert></i></button>
+  </div>
+  <p class="bxf-q__text">Kneel before the Dawn Altar and offer the blade.</p>
+  <div class="bxf-q__prog">
+          <button type="button" class="bxf-q__check" data-evo-check aria-pressed="false"><i class="fa-regular fa-square" inert></i>Mark done</button>
+            <span class="bxf-q__ctl">
+              </span>
+  </div>
+</div>
+</div>
+  </div>
+  <div class="bxf-evo" style="--q: var(--bxf-rarity-mythical); --qn: var(--bxf-rarity-mythical-name)">
+    <button type="button" class="bxf-evo__head" data-evo-toggle="blood" aria-expanded="false">
+      <span class="bxf-evo__ic"><i class="fa-solid fa-dna" inert></i></span>
+      <span class="bxf-evo__name"><b>Bloodthirst</b><small>Mythical · needs all 1</small></span>
+      <span class="bxf-evo__count"><b>0 / 1</b><span class="bxf-evo__segs" aria-hidden="true"><i></i></span></span>
+      <i class="fa-solid fa-chevron-down bxf-evo__chev" inert></i>
+    </button>
+    <div class="bxf-evo__reward"><i class="fa-solid fa-gift" inert></i>Reward: a new move</div>
+  </div>
+</div>
+
+    
+    <footer class="bxf-card__foot">
+      <span class="bxf-card__meta">3 lb</span>
+      <span class="bxf-card__acts">
+        
+        
+        <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfUse" >Use</button>
+      </span>
+    </footer>
+    
+  </div>
+<nav class="bxf-ctabs"><button type="button" class=""><i class="fa-solid fa-khanda" inert></i>Item</button><button type="button" class="is-on"><i class="fa-solid fa-dna" inert></i>Evolutions<b>1 / 3</b></button></nav></article></section></div></div></div>
+</div></body></html>
