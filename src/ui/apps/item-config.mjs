@@ -206,7 +206,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         skc: buildSkillConfigView({ draft: this.draft, info: (uuid) => this.#skillInfo(uuid), localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }),
         att: effects && this.draft.kind !== "effect" ? buildAttachView({ draft: this.draft, effects: effects.list(), localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }) : null,
         stk: buildStackRowsView({ draft: this.draft, info: (uuid) => this.#skillInfo(uuid), localize: (k) => env.game.i18n.localize(k) }),
-        things: buildThingsView({ draft: this.draft, info: (uuid) => this.#skillInfo(uuid), localize: (k) => env.game.i18n.localize(k) }),
+        things: buildThingsView({ draft: this.draft, info: (uuid) => this.#skillInfo(uuid), localize: (k) => env.game.i18n.localize(k), resources: resourceChoices?.() ?? [] }),
         disc: buildDiscoveryView({ draft: this.draft, attributes: this.#attributes(), copy: this.#copyInfo(), isGM: env.game.user.isGM, localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }),
         ...prepareItemConfigView({
           defaults: itemDisplay?.(),
@@ -453,7 +453,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       const L = (k) => env.game.i18n.localize(k);
       openGivePicker({
         root: this.element, anchor, scope: this.bxfScope, current, title: L("BUXA.Gives.Search"),
-        things: withThings && this.draft.kind !== "effect" ? { cap: L("BUXA.Gives.Group.things"), item: L("BUXA.Gives.Thing.item"), skill: L("BUXA.Gives.Thing.skill"), effect: L("BUXA.Gives.Thing.effect"), sub: L("BUXA.Gives.ThingSub") } : null,
+        things: withThings && this.draft.kind !== "effect" ? { cap: L("BUXA.Gives.Group.things"), item: L("BUXA.Gives.Thing.item"), skill: L("BUXA.Gives.Thing.skill"), effect: L("BUXA.Gives.Thing.effect"), resource: L("BUXA.Gives.Thing.resource"), sub: L("BUXA.Gives.ThingSub") } : null,
         onPick: (entry) => { apply(entry); this.#remember(); this.render({ parts: ["body", "preview"] }); }
       });
     }

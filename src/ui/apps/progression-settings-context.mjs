@@ -1,6 +1,7 @@
 import { RARITIES } from "../../core/rarity.mjs";
 import { ABILITIES, RESOURCE_LINKS, RESTORE_MODES, NUMBER_DISPLAY } from "../../core/progression/config.mjs";
 import { canRemove, takenLinks } from "../../core/progression/config-edit.mjs";
+import { HOLDER_MODES, holdersOf } from "../../core/progression/holders.mjs";
 
 export const SECTIONS = Object.freeze(["general", "fields", "level", "resources", "attributes", "proficiencies", "rebirths", "other", "effects", "inventory", "loot"]);
 
@@ -11,7 +12,7 @@ const opts = (values, selected, label, disabled = () => false) =>
  * View model for the Player Sheet settings window (spec progression R44-R64). Pure.
  * @param {{ draft, errors: Record<string,string>, dirty: boolean, open: Record<string,string>, localize }} a
  */
-export function prepareSettingsView({ draft, inv = null, loot = null, errors = {}, dirty, open = {}, localize: L }) {
+export function prepareSettingsView({ draft, inv = null, loot = null, errors = {}, dirty, open = {}, localize: L, actors = [] }) {
   const err = (path) => errors[path] ?? "";
   const abilityLabel = (a) => `${L(`BUXA.PS.AbilityName.${a}`)} (${a})`;
   const attrOpts = (selected, none = true) => [
@@ -36,7 +37,21 @@ export function prepareSettingsView({ draft, inv = null, loot = null, errors = {
         linkText: L(`BUXA.PS.Link.${r.link}`),
         links: opts(RESOURCE_LINKS.filter((x) => x !== "hp"), r.link, (v) => L(`BUXA.PS.Link.${v}`), (v) => taken.has(v)),
         restore: opts(RESTORE_MODES, r.levelUp.restore, (v) => L(`BUXA.PS.RestoreMode.${v}`)),
-        errLink: err(`resources[${i}].link`), errLabel: err(`resources[${i}].label`)
+        errLink: err(`resources[${i}].link`), errLabel: err(`resources[${i}].label`),
+        // Owner 2026-11-23: who has it (everyone / chosen / no one; items and skills can enable it). Health: everyone.
+        who: (() => {
+          const h = holdersOf(r);
+          const chosen = new Set(h.actors);
+          return {
+            fixed: r.id === "hp", mode: h.mode, some: h.mode === "some", summary: L(`BUXA.PS.Who.sum.${h.mode}`),
+            modes: HOLDER_MODES.map((m) => ({ value: m, label: L(`BUXA.PS.Who.${m}`), on: m === h.mode })),
+            chosen: h.actors.map((id) => ({ id, name: actors.find((a) => a.id === id)?.name ?? L("BUXA.PS.Who.gone") })),
+            groups: [["character", L("BUXA.PS.Who.characters")], ["npc", L("BUXA.PS.Who.npcs")]].map(([type, label]) => ({
+              label, options: actors.filter((a) => a.type === type && !chosen.has(a.id)).map((a) => ({ value: a.id, label: a.name }))
+            })).filter((g) => g.options.length),
+            hint: L(`BUXA.PS.Who.hint.${h.mode}`)
+          };
+        })()
       };
     }),
     attributes: draft.attributes.map((a, i) => ({

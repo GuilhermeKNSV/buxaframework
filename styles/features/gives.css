@@ -47,6 +47,10 @@
   .bxf .bxf-thing .bxf-giveic > i { font-size: 13px; color: var(--bxf-accent); }
   .bxf .bxf-thing__drop { min-width: 0; height: 36px; display: flex; align-items: center; padding: 0 10px; border: 1px solid var(--bxf-line); background: var(--bxf-surface-1); transition: border-color 0.12s, background-color 0.12s; }
   .bxf .bxf-thing__drop.is-empty { border-style: dashed; }
+  /* "Enables resource" (owner 2026-11-23): a resource picked from a list instead of a drop. */
+  .bxf .bxf-thing__res { gap: 10px; padding-right: 4px; }
+  .bxf .bxf-thing__reslbl { flex: none; font: 600 11px var(--bxf-font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--bxf-ink-faint); }
+  .bxf .bxf-config .bxf-thing__res select { flex: 1; min-width: 0; height: 28px; border: 0; background: none; }
   .bxf .bxf-thing__drop.is-empty .bxf-give__name b { color: var(--bxf-ink-muted); font-weight: 500; }
   .bxf .bxf-thing__drop.is-bad { border-color: var(--bxf-invalid); }
   .bxf .bxf-thing__drop.is-over { border-color: var(--bxf-accent); background: var(--bxf-surface-2); }

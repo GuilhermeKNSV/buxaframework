@@ -17,12 +17,14 @@ const draft = defaultProgressionConfig();
 draft.fields.push({ id: "race", label: "Race", width: 3 }, { id: "class", label: "Class with a rather long label", width: 3 });
 draft.fields[0].width = 6;
 draft.resources.push({ ...newResource("st", "Stamina", "secondary", "#55c86a"), startMax: 30 });
+// Owner 2026-11-23: a resource only some have (open in the preview, "Chosen", two characters).
+draft.resources.push({ ...newResource("san", "Sanity", "buxa", "#9b7bd8"), startMax: 10, holders: { mode: "some", actors: ["a1", "a2"] } });
 draft.attributes[0].label = "Força";
 draft.attributes[1].rebirth.enabled = true;
 draft.proficiencies.enabled = true;
 draft.proficiencies.entries = [newProficiency("archery", "Archery", "dex"), newProficiency("arcana", "Arcana", "")];
 draft.rebirthTiers = draft.rebirthTiers.slice(0, 4);
-const context = prepareSettingsView({ draft, inv: { mode: "complex", slots: 50, columns: 10, rows: 5, weight: { enabled: false, capacity: 100 } }, loot: { looting: true, lootDistance: 10, look: "pillar", beamFrom: "none", beamHeight: 6, names: "held", dropRange: { enabled: false, distance: 30 } }, errors: { "fields.2.label": "1 to 40 characters" }, dirty: true, open: { attributes: "str", resources: "mp", proficiencies: "archery" }, localize });
+const context = prepareSettingsView({ draft, inv: { mode: "complex", slots: 50, columns: 10, rows: 5, weight: { enabled: false, capacity: 100 } }, loot: { looting: true, lootDistance: 10, look: "pillar", beamFrom: "none", beamHeight: 6, names: "held", dropRange: { enabled: false, distance: 30 } }, errors: { "fields.2.label": "1 to 40 characters" }, dirty: true, open: { attributes: "str", resources: "san", proficiencies: "archery" }, actors: [{ id: "a1", name: "Aria Vell", type: "character" }, { id: "a2", name: "Bram the Unbroken of the Ashen Vale", type: "character" }, { id: "a3", name: "Corin", type: "character" }, { id: "n1", name: "Young Drake", type: "npc" }], localize });
 const body = Handlebars.compile(readFileSync(`${root}templates/progression-settings.hbs`, "utf8"))(context);
 const tabs = readFileSync(`${root}src/ui/base/tab-state.mjs`, "utf8").replace(/export /g, "");
 

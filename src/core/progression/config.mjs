@@ -3,6 +3,7 @@
  * Stored as one versioned world setting; `normalizeProgressionConfig` fills defaults and
  * reports problems by path, never silently fixing a value it does not understand.
  */
+import { validateHolders } from "./holders.mjs";
 import { isPlainObject, deepClone } from "../deep.mjs";
 import { RARITIES } from "../rarity.mjs";
 
@@ -23,8 +24,8 @@ export const newAttribute = (id, label, ability = "str") => ({
   rebirth: { enabled: false, maxPoints: 20, dieEvery: 1, baseCap: 2, capPer: 1, lockModifier: false }
 });
 
-export const newResource = (id, label, link = "buxa", color = "#8c65c6") => ({
-  id, label, color, link, startMax: 0, refillOnMax: true, icon: { enabled: false, path: "" },
+export const newResource = (id, label, link = "buxa", color = "#8c65c6", holders = { mode: "none", actors: [] }) => ({
+  id, label, color, link, startMax: 0, refillOnMax: true, icon: { enabled: false, path: "" }, holders,
   levelUp: { maxGain: 0, maxEvery: 1, restore: "none", restoreAmount: 0, restoreEvery: 1 }
 });
 
@@ -50,7 +51,7 @@ export function defaultProgressionConfig() {
     attributes: ABILITIES.map((a) => newAttribute(a, ABILITY_LABELS[a], a)),
     collapse: true,
     proficiencies: { enabled: false, label: "Proficiencies", mode: "attribute", points: pointsDefaults(true, "Proficiency points"), entries: [] },
-    resources: [newResource("hp", "Health", "hp", "#b84d5b"), newResource("mp", "Mana", "primary", "#4f7fdb")],
+    resources: [newResource("hp", "Health", "hp", "#b84d5b", { mode: "all", actors: [] }), newResource("mp", "Mana", "primary", "#4f7fdb", { mode: "all", actors: [] })],
     otherStats: { damageReduction: { enabled: false, resourceId: "hp" }, initiative: { enabled: false, attributeId: "" } },
     rebirthTiers: defaultTiers(),
     fx: { levelUp: true, rebirth: true, pulses: true }
@@ -157,6 +158,7 @@ export function normalizeProgressionConfig(stored) {
       if (r.id === "hp" && r.link !== "hp") err(`${p}.link`, "Health is always linked to dnd5e HP");
       if (r.id === "mp" && r.link !== "primary") err(`${p}.link`, "Mana is always linked to dnd5e Primary");
       if (!inRange(r.startMax, 0, 999999)) err(`${p}.startMax`, "0 to 999999");
+      validateHolders(r, p, err);
       const l = r.levelUp ?? {};
       if (!inRange(l.maxGain, 0, 99999)) err(`${p}.levelUp.maxGain`, "0 to 99999");
       if (!inRange(l.maxEvery, 1, 999)) err(`${p}.levelUp.maxEvery`, "1 to 999");

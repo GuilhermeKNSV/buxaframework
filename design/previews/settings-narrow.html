@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
 <link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
 <link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
 <body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-progression-settings themed theme-dark" style="position:relative;width:760px;height:700px;display:flex;flex-direction:column">
@@ -6,7 +7,7 @@
 <section class="window-content"><div class="bxf-pset">
   <aside class="bxf-pset__side">
     <nav class="bxf-pset__nav" data-bxf-tab-group="ps" role="tablist" aria-orientation="vertical">
-      <button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="general">General</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="fields">Header fields<span class="bxf-pset__badge">3</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="level">Level</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="resources">Resources<span class="bxf-pset__badge">3</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="attributes">Attributes<span class="bxf-pset__badge">6</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="proficiencies">Proficiencies<span class="bxf-pset__badge">2</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="rebirths">Rebirths</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="other">Other stats</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="effects">Effects</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="inventory">Inventory</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="loot">Loot</button>
+      <button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="general">General</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="fields">Header fields<span class="bxf-pset__badge">3</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="level">Level</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="resources">Resources<span class="bxf-pset__badge">4</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="attributes">Attributes<span class="bxf-pset__badge">6</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="proficiencies">Proficiencies<span class="bxf-pset__badge">2</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="rebirths">Rebirths</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="other">Other stats</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="effects">Effects</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="inventory">Inventory</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="loot">Loot</button>
     </nav>
     <p class="bxf-pset__note">Saving recalculates every character and refreshes open sheets. You see who is affected first.</p>
   </aside>
@@ -73,24 +74,15 @@
             <span></span>
           </div>
         </div>
-        <div class="bxf-pset__entry is-open">
+        <div class="bxf-pset__entry">
           <div class="bxf-pset__row bxf-pset__row--res">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="resources" data-id="mp" data-delta="-1">↑</button><button type="button" data-action="move" data-list="resources" data-id="mp" data-delta="1">↓</button></span>
             <input type="color" data-path="resources.1.color" value="#4f7fdb" aria-label="Colour">
             <span class="bxf-pset__in"><input type="text" data-path="resources.1.label" value="Mana" aria-label="Label"></span>
             <span class="bxf-pset__pill">🔗 dnd5e Primary</span>
             
-            <button type="button" class="bxf-pset__open" data-action="open" data-list="resources" data-id="mp" aria-expanded="true">⌄</button>
+            <button type="button" class="bxf-pset__open" data-action="open" data-list="resources" data-id="mp" aria-expanded="false">›</button>
             <span></span>
-          </div>
-          <div class="bxf-pset__more bxf-pset__grid">
-            <label><span class="bxf-pset__lbl">Starting max</span><input type="number" min="0" data-path="resources.1.startMax" data-type="int" value="0"></label>
-            <label><span class="bxf-pset__lbl">Max + on level up</span><input type="number" min="0" data-path="resources.1.levelUp.maxGain" data-type="int" value="0"></label>
-            <label><span class="bxf-pset__lbl">Every … levels</span><input type="number" min="1" data-path="resources.1.levelUp.maxEvery" data-type="int" value="1"></label>
-            <label><span class="bxf-pset__lbl">Restore on level up</span><select data-path="resources.1.levelUp.restore"><option value="none" selected>None</option><option value="flat" >Flat</option><option value="percent" >Percent</option><option value="full" >Full</option></select></label>
-            <label><span class="bxf-pset__lbl">Amount / %</span><input type="number" min="0" data-path="resources.1.levelUp.restoreAmount" data-type="int" value="0"></label>
-            <label><span class="bxf-pset__lbl">Every … levels</span><input type="number" min="1" data-path="resources.1.levelUp.restoreEvery" data-type="int" value="1"></label>
-            <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="resources.1.refillOnMax" data-type="bool" checked><span></span></span><span>Changing max refills current</span></label>
           </div>
         </div>
         <div class="bxf-pset__entry">
@@ -101,6 +93,34 @@
             <span class="bxf-pset__in"><select data-path="resources.2.link" aria-label="Linked to"><option value="primary"  disabled>dnd5e Primary</option><option value="secondary" selected >dnd5e Secondary</option><option value="tertiary"  >dnd5e Tertiary</option><option value="buxa"  >Buxa only</option></select></span>
             <button type="button" class="bxf-pset__open" data-action="open" data-list="resources" data-id="st" aria-expanded="false">›</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="resources" data-id="st" aria-label="Remove">✕</button>
+          </div>
+        </div>
+        <div class="bxf-pset__entry is-open">
+          <div class="bxf-pset__row bxf-pset__row--res">
+            <span class="bxf-pset__move"><button type="button" data-action="move" data-list="resources" data-id="san" data-delta="-1">↑</button><button type="button" data-action="move" data-list="resources" data-id="san" data-delta="1">↓</button></span>
+            <input type="color" data-path="resources.3.color" value="#9b7bd8" aria-label="Colour">
+            <span class="bxf-pset__in"><input type="text" data-path="resources.3.label" value="Sanity" aria-label="Label"></span>
+            <span class="bxf-pset__in"><select data-path="resources.3.link" aria-label="Linked to"><option value="primary"  disabled>dnd5e Primary</option><option value="secondary"  disabled>dnd5e Secondary</option><option value="tertiary"  >dnd5e Tertiary</option><option value="buxa" selected >Buxa only</option></select></span>
+            <button type="button" class="bxf-pset__open" data-action="open" data-list="resources" data-id="san" aria-expanded="true">⌄</button>
+            <button type="button" class="bxf-pset__del" data-action="remove" data-list="resources" data-id="san" aria-label="Remove">✕</button>
+          </div>
+          <div class="bxf-pset__who">
+            <span class="bxf-pset__lbl">Who has it</span>
+            <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-action="who" data-i="3" data-mode="all" aria-pressed="false">Everyone</button><button type="button" class="bxf-seg__opt is-on" data-action="who" data-i="3" data-mode="some" aria-pressed="true">Chosen</button><button type="button" class="bxf-seg__opt" data-action="who" data-i="3" data-mode="none" aria-pressed="false">No one</button></div>
+            <span class="bxf-pset__whohint">Only the chosen ones, and anyone whose item or skill enables it.</span>
+            <div class="bxf-pset__whochips">
+              <span class="bxf-pset__whochip">Aria Vell<button type="button" data-action="whoRemove" data-i="3" data-actor="a1" aria-label="Remove">✕</button></span><span class="bxf-pset__whochip">Bram the Unbroken of the Ashen Vale<button type="button" data-action="whoRemove" data-i="3" data-actor="a2" aria-label="Remove">✕</button></span>
+              <select data-who-add="3" aria-label="+ Add a character or NPC"><option value="">+ Add a character or NPC</option><optgroup label="Characters"><option value="a3">Corin</option></optgroup><optgroup label="NPCs"><option value="n1">Young Drake</option></optgroup></select>
+            </div>
+          </div>
+          <div class="bxf-pset__more bxf-pset__grid">
+            <label><span class="bxf-pset__lbl">Starting max</span><input type="number" min="0" data-path="resources.3.startMax" data-type="int" value="10"></label>
+            <label><span class="bxf-pset__lbl">Max + on level up</span><input type="number" min="0" data-path="resources.3.levelUp.maxGain" data-type="int" value="0"></label>
+            <label><span class="bxf-pset__lbl">Every … levels</span><input type="number" min="1" data-path="resources.3.levelUp.maxEvery" data-type="int" value="1"></label>
+            <label><span class="bxf-pset__lbl">Restore on level up</span><select data-path="resources.3.levelUp.restore"><option value="none" selected>None</option><option value="flat" >Flat</option><option value="percent" >Percent</option><option value="full" >Full</option></select></label>
+            <label><span class="bxf-pset__lbl">Amount / %</span><input type="number" min="0" data-path="resources.3.levelUp.restoreAmount" data-type="int" value="0"></label>
+            <label><span class="bxf-pset__lbl">Every … levels</span><input type="number" min="1" data-path="resources.3.levelUp.restoreEvery" data-type="int" value="1"></label>
+            <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="resources.3.refillOnMax" data-type="bool" checked><span></span></span><span>Changing max refills current</span></label>
           </div>
         </div>
         <p class="bxf-pset__hint">Health and Mana are built in. Each dnd5e slot (primary, secondary, tertiary) can link one resource; taken slots are greyed. Names are copied to dnd5e&#x27;s resource labels.</p>
@@ -304,7 +324,7 @@
       <h2>Other stats</h2>
       <div class="bxf-pset__card bxf-pset__grid">
         <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="otherStats.damageReduction.enabled" data-type="bool" ><span></span></span><span>Damage reduction</span></label>
-        <label><span class="bxf-pset__lbl">Protects resource</span><select data-path="otherStats.damageReduction.resourceId"><option value="hp" selected>Health</option><option value="mp" >Mana</option><option value="st" >Stamina</option></select></label>
+        <label><span class="bxf-pset__lbl">Protects resource</span><select data-path="otherStats.damageReduction.resourceId"><option value="hp" selected>Health</option><option value="mp" >Mana</option><option value="st" >Stamina</option><option value="san" >Sanity</option></select></label>
         <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="otherStats.initiative.enabled" data-type="bool" ><span></span></span><span>Initiative bonus</span></label>
         <label><span class="bxf-pset__lbl">Initiative attribute</span><select data-path="otherStats.initiative.attributeId"><option value="" selected>None</option><option value="str" >Força</option><option value="dex" >Dexterity</option><option value="con" >Constitution</option><option value="int" >Intelligence</option><option value="wis" >Wisdom</option><option value="cha" >Charisma</option></select></label>
       </div>

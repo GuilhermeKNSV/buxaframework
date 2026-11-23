@@ -3,11 +3,15 @@
  * character while the item is worn (or simply carried, "passive"), and taken back when it no longer is. Pure.
  *
  * rules.things = [{ id, kind: "item" | "skill" | "effect", uuid, activation: "equipped" | "passive" }]
+ *   or { id, kind: "resource", resource: <resource id>, activation } (owner 2026-11-23: "enables resource": the
+ *   character has that resource while it is worn; nothing is made, see core/progression/holders.mjs)
  * What was given is marked on the made document: flags.<module>.granted = { schemaVersion: 1, item: <source item id>,
  * thing: <thing id> } (the same "granted" mark tree rewards use, so players cannot drop, give or delete it).
  * A given document never gives things itself (no chains, no loops).
  */
-export const THING_KINDS = Object.freeze(["item", "skill", "effect"]);
+export const THING_KINDS = Object.freeze(["item", "skill", "effect", "resource"]);
+/** Kinds that make a document on the character (the others only change what it has). */
+export const MADE_KINDS = Object.freeze(["item", "skill", "effect"]);
 export const THING_LIMIT = 12;
 
 export const thingKey = (itemId, thingId) => `${itemId}:${thingId}`;
@@ -21,8 +25,9 @@ export function thingErrors(things, activations) {
   things.forEach((t, i) => {
     const f = `things[${i}]`;
     if (!(typeof t?.id === "string" && t.id)) errors.push(`${f}.id: missing`);
-    if (!THING_KINDS.includes(t?.kind)) errors.push(`${f}.kind: item, skill or effect`);
-    if (!(typeof t?.uuid === "string" && t.uuid)) errors.push(`${f}.uuid: drop something here`);
+    if (!THING_KINDS.includes(t?.kind)) errors.push(`${f}.kind: item, skill, effect or resource`);
+    else if (t.kind === "resource") { if (!(typeof t.resource === "string" && t.resource)) errors.push(`${f}.resource: pick a resource`); }
+    else if (!(typeof t?.uuid === "string" && t.uuid)) errors.push(`${f}.uuid: drop something here`);
     if (!activations.includes(t?.activation)) errors.push(`${f}.activation: worn or always`);
   });
   return errors;
@@ -37,7 +42,7 @@ export function wantedThings(items) {
   for (const it of items) {
     if (it.given || !(it.quantity > 0) || !Array.isArray(it.things)) continue;
     for (const t of it.things) {
-      if (!THING_KINDS.includes(t?.kind) || !t.uuid) continue;
+      if (!MADE_KINDS.includes(t?.kind) || !t.uuid) continue;
       if (t.activation === "equipped" && !it.equipped) continue;
       out.push({ key: thingKey(it.id, t.id), item: it.id, thing: t });
     }
@@ -62,4 +67,17 @@ export function thingsDiff(wanted, have) {
     return false;
   });
   return { add: wanted.filter((w) => !seen.has(w.key)), remove };
+}
+
+/**
+ * Resources the character's items and skills enable now (kind "resource"). items: [{ things, equipped, quantity }].
+ * Unlike made things, a given item or skill (a skill tree's) enables its resource too: nothing is made, no loop.
+ */
+export function enabledResources(items) {
+  const out = new Set();
+  for (const it of items) {
+    if (!(it.quantity > 0) || !Array.isArray(it.things)) continue;
+    for (const t of it.things) if (t?.kind === "resource" && t.resource && (t.activation !== "equipped" || it.equipped)) out.add(t.resource);
+  }
+  return out;
 }

@@ -11,7 +11,7 @@ const thing = (id, kind, activation = "equipped") => ({ id, kind, uuid: `Item.${
 describe("things an item gives (core)", () => {
   it("validates the list; a missing list is fine", () => {
     expect(thingErrors(undefined, ["equipped", "passive"])).toEqual([]);
-    expect(thingErrors([{ id: "a", kind: "spell", uuid: "", activation: "x" }], ["equipped", "passive"]).length).toBe(3);
+    expect(thingErrors([{ id: "a", kind: "spell", uuid: "", activation: "x" }], ["equipped", "passive"]).length).toBe(2);
     expect(validateItemRules({ ...defaultItemRules(), things: [thing("a", "item")] })).toEqual([]);
     expect(validateItemRules({ ...defaultItemRules(), things: [{ id: "a" }] }).length).toBeGreaterThan(0);
   });

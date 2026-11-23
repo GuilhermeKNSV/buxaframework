@@ -45,6 +45,14 @@
   .bxf .bxf-pset__entry.is-open { background: var(--bxf-surface-0); box-shadow: inset 3px 0 0 var(--bxf-accent); }
   .bxf .bxf-pset__entry.is-open .bxf-pset__open { color: var(--bxf-accent); }
   .bxf .bxf-pset__more { padding-left: 68px; }
+  /* Who has a resource (owner 2026-11-23): Everyone / Chosen / No one, the chosen actors as chips. */
+  .bxf .bxf-pset__who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 14px 4px 68px; }
+  .bxf .bxf-pset__whohint { flex-basis: 100%; font-size: 12px; color: var(--bxf-ink-muted); }
+  .bxf .bxf-pset__whochips { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .bxf .bxf-pset__whochip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 4px 0 9px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-1); font: 600 12.5px/1 var(--bxf-font-sans); }
+  .bxf .window-content .bxf-pset__whochip button { width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--bxf-ink-faint); line-height: 1; transition: color 0.12s; }
+  .bxf .window-content .bxf-pset__whochip button:hover { color: var(--bxf-invalid); }
+  .bxf .bxf-pset__whochips select { max-width: 240px; }
   .bxf .bxf-pset__pill { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border: 1px solid var(--bxf-line-strong); font: 600 12px/1 var(--bxf-font-sans); color: var(--bxf-ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .bxf .bxf-pset__muted { font-size: 13px; color: var(--bxf-ink-muted); }
   .bxf .bxf-pset__hint { margin: 0; padding: 8px 14px 0; font-size: 12px; color: var(--bxf-ink-muted); }
@@ -65,6 +73,7 @@
     .bxf .bxf-pset__row--res, .bxf .bxf-pset__row--attr, .bxf .bxf-pset__row--prof { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 120px) 28px 28px; }
     .bxf .bxf-pset__row--res input[type="color"], .bxf .bxf-pset__row--attr .bxf-pset__muted, .bxf .bxf-pset__row--attr.is-head span:nth-child(4), .bxf .bxf-pset__row--prof .bxf-switch { display: none; }
     .bxf .bxf-pset__more { padding-left: 14px; }
+    .bxf .bxf-pset__who { padding-left: 14px; }
   }
   /* Item display defaults (ADR 0015; design m2d/WorldDefaults). */
   .bxf .bxf-pset__cap { padding: 10px 10px 6px; font: 600 11px/1 var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bxf-ink-faint); }

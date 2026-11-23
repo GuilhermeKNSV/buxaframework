@@ -934,7 +934,27 @@
         "hover": "On hover",
         "always": "Always"
       },
-      "BeamNever": "Never (right-click only)"
+      "BeamNever": "Never (right-click only)",
+      "Who": {
+        "title": "Who has it",
+        "all": "Everyone",
+        "some": "Chosen",
+        "none": "No one",
+        "add": "+ Add a character or NPC",
+        "characters": "Characters",
+        "npcs": "NPCs",
+        "gone": "(deleted actor)",
+        "sum": {
+          "all": "Everyone",
+          "some": "Chosen",
+          "none": "No one"
+        },
+        "hint": {
+          "all": "Every character and NPC has it.",
+          "some": "Only the chosen ones, and anyone whose item or skill enables it.",
+          "none": "Only someone whose item or skill enables it (Configure → Function → Things)."
+        }
+      }
     },
     "Fx": {
       "Say": {
@@ -1591,13 +1611,15 @@
       "Thing": {
         "item": "Item",
         "skill": "Skill",
-        "effect": "Effect"
+        "effect": "Effect",
+        "resource": "Enables resource"
       },
       "ThingSub": "Given while worn",
       "ThingDrop": {
         "item": "Drop a Buxa item here",
         "skill": "Drop a skill here",
-        "effect": "Drop an effect here"
+        "effect": "Drop an effect here",
+        "resource": "Pick a resource"
       },
       "ThingWrong": {
         "item": "Drop an item here (not a skill or an effect).",

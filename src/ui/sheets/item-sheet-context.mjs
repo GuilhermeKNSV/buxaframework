@@ -111,7 +111,7 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
 
   return {
     view,
-    grants: grantRows(rules, { localize, format, native: item.native ?? null, slotName }),
+    grants: grantRows(rules, { localize, format, native: item.native ?? null, slotName, resourceName: resourceLabel }),
     skill: skillBlocks(rules, skillInfo, { localize, format }),
     charges: chargesView,
     effects,

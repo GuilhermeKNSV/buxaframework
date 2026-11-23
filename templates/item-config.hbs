@@ -257,7 +257,8 @@
           {{#each things}}
           <div class="bxf-thing">
             <span class="bxf-giveic" style="--gc: {{color}}">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="{{icon}}" inert></i>{{/if}}</span>
-            <div class="bxf-thing__drop{{#if empty}} is-empty{{/if}}{{#if gone}} is-bad{{/if}}" data-thing-drop="{{i}}"><span class="bxf-give__name"><b>{{#if empty}}{{hint}}{{else}}{{#if gone}}{{localize "BUXA.Gives.ThingGone"}}{{else}}{{name}}{{/if}}{{/if}}</b><small>{{kindLabel}}</small></span></div>
+            {{#if isResource}}<label class="bxf-thing__drop bxf-thing__res{{#if empty}} is-empty{{/if}}{{#if gone}} is-bad{{/if}}"><span class="bxf-thing__reslbl">{{kindLabel}}</span><select data-thing-resource="{{i}}" aria-label="{{kindLabel}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            {{else}}<div class="bxf-thing__drop{{#if empty}} is-empty{{/if}}{{#if gone}} is-bad{{/if}}" data-thing-drop="{{i}}"><span class="bxf-give__name"><b>{{#if empty}}{{hint}}{{else}}{{#if gone}}{{localize "BUXA.Gives.ThingGone"}}{{else}}{{name}}{{/if}}{{/if}}</b><small>{{kindLabel}}</small></span></div>{{/if}}
             <div class="bxf-seg bxf-seg--sm bxf-thing__act">{{#each activation}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-thing="activation" data-i="{{../i}}" data-value="{{value}}">{{label}}</button>{{/each}}</div>
             <button type="button" class="bxf-ibtn" data-thing="remove" data-i="{{i}}" aria-label="{{localize "BUXA.Config.Remove"}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
           </div>

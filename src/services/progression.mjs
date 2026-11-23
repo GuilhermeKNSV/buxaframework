@@ -1,3 +1,5 @@
+import { hasResource } from "../core/progression/holders.mjs";
+import { enabledResources } from "../core/items/things.mjs";
 import { readPlayedRules } from "../core/items/played.mjs";
 import { readNpc, applyOverride } from "../core/npc/npc.mjs";
 import { MODULE_ID } from "../data/module.mjs";
@@ -25,6 +27,8 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
   /** Active item increases on an actor, keyed by "kind:id" (value field only). */
   function bonusIndex(actor) {
     const index = new Map();
+    // Resources this actor's items and skills enable (owner 2026-11-23).
+    const enabled = new Set();
     // Increases of an attribute's modifier are kept apart ("mod:<id>"): they change the modifier, not the value.
     const add = (inc, item) => {
       const field = inc.target.field ?? "value";
@@ -45,6 +49,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
         if (inc.activation === "equipped" && !equipped) continue;
         add(inc, item);
       }
+      for (const r of enabledResources([{ things: rules.things, equipped, quantity }])) enabled.add(r);
     }
     // Applied effects (M5-6): their modifiers count like item increases, times their stacks; a disabled one is off.
     for (const ae of actor.effects ?? []) {
@@ -55,6 +60,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     }
     for (const fn of sources) for (const e of fn(actor) ?? []) add(e.inc, { ...e.from, effect: true });
     return {
+      enabled,
       bonusFor: (kind, id) => (index.get(`${kind}:${id}`) ?? []).map((e) => e.inc),
       listFor: (kind, id) => (index.get(`${kind}:${id}`) ?? []).map((e) => ({
         uuid: e.item.uuid, name: e.item.name, img: e.item.img ?? e.item._source?.img ?? "", passive: e.inc.activation === "passive" && !e.item.effect, effect: e.item.effect === true, mode: e.inc.mode, value: e.inc.value,
@@ -77,14 +83,15 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
   function state(actor) {
     const cfg = getConfig();
     const ledger = ledgerOf(actor);
-    const { bonusFor, listFor } = bonusIndex(actor);
+    const { bonusFor, listFor, enabled } = bonusIndex(actor);
     const attributes = {};
     // GM overrides on NPCs (M7, sheets R22–R23): applied before proficiencies so linked modifiers follow them.
     const overrides = actor.type === "npc" ? readNpc(actor._source?.flags?.[MODULE_ID]?.npc).overrides : {};
     for (const a of cfg.attributes) attributes[a.id] = { ...applyOverride(attributeState(cfg, a, ledger, bonusFor("attribute", a.id), bonusFor("mod", a.id)), overrides[a.id], a), sources: listFor("attribute", a.id), modSources: listFor("mod", a.id) };
     const proficiencies = cfg.proficiencies.entries.filter((p) => p.enabled)
       .map((p) => proficiencyState(cfg, p, ledger, attributes, bonusFor("proficiency", p.id)));
-    const resources = cfg.resources.map((r) => ({ ...resourceState(r, storedResource(actor, r), bonusFor("resource", r.id)), sources: listFor("resource", r.id) }));
+    // Only the resources this actor has (everyone's, chosen for it, or enabled by what it wears).
+    const resources = cfg.resources.filter((r) => hasResource(r, actor.id, enabled)).map((r) => ({ ...resourceState(r, storedResource(actor, r), bonusFor("resource", r.id)), sources: listFor("resource", r.id) }));
     const pools = {};
     for (const pool of POOLS) pools[pool] = { awards: awardsOf(ledger, cfg, pool), spent: spentOf(ledger, pool), available: availableOf(ledger, cfg, pool) };
     return { cfg, ledger, level: levelOf(ledger, cfg), attributes, proficiencies, resources, pools };

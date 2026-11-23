@@ -1,3 +1,4 @@
+import { holdersOf } from "../../core/progression/holders.mjs";
 import { TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { deepClone, deepEqual } from "../../core/deep.mjs";
@@ -28,7 +29,7 @@ export function createProgressionSettingsClass({ api }, BuxaAppMixin, { registry
       actions: {
         add: BuxaProgressionSettings.#add, remove: BuxaProgressionSettings.#remove, move: BuxaProgressionSettings.#move,
         open: BuxaProgressionSettings.#open, save: BuxaProgressionSettings.#save, discard: BuxaProgressionSettings.#discard,
-        reset: BuxaProgressionSettings.#reset
+        reset: BuxaProgressionSettings.#reset, who: BuxaProgressionSettings.#who, whoRemove: BuxaProgressionSettings.#whoRemove
       }
     };
     static PARTS = { body: { template: `${TEMPLATE_ROOT}/progression-settings.hbs` } };
@@ -53,12 +54,19 @@ export function createProgressionSettingsClass({ api }, BuxaAppMixin, { registry
 
     async _prepareContext(options) {
       const context = await super._prepareContext(options);
-      return { ...context, ...prepareSettingsView({ draft: this.draft, inv: this.inv, loot: this.loot, errors: this.errors, dirty: this.#dirty, open: this.openEntry, localize: L }) };
+      const actors = (env.game.actors?.contents ?? []).filter((a) => a.type === "character" || a.type === "npc").map((a) => ({ id: a.id, name: a.name, type: a.type })).sort((a, b) => a.name.localeCompare(b.name));
+      return { ...context, ...prepareSettingsView({ draft: this.draft, inv: this.inv, loot: this.loot, errors: this.errors, dirty: this.#dirty, open: this.openEntry, localize: L, actors }) };
     }
 
     async _onFirstRender(context, options) {
       await super._onFirstRender(context, options);
       const onEdit = (event) => {
+        // "Who has it" → add a character or NPC (a select that adds and resets).
+        const add = event.target.closest?.("[data-who-add]");
+        if (add && event.type === "change" && add.value) {
+          this.#setHolders(Number(add.dataset.whoAdd), (h) => ({ ...h, actors: [...new Set([...h.actors, add.value])] }));
+          return;
+        }
         const el = event.target.closest?.("[data-path]");
         if (!el || !this.element.contains(el)) return;
         const isChoice = el.tagName === "SELECT" || el.type === "checkbox" || el.type === "color";
@@ -79,8 +87,19 @@ export function createProgressionSettingsClass({ api }, BuxaAppMixin, { registry
 
     static #add(_e, el) {
       this.draft = addEntry(this.draft, el.dataset.list);
+      // A new resource opens at once: its "Who has it" (no one yet) is the first thing to set.
+      if (el.dataset.list === "resources") this.openEntry = { ...this.openEntry, resources: this.draft.resources.at(-1)?.id ?? null };
       this.render({ parts: ["body"] });
     }
+
+    #setHolders(i, fn) {
+      const r = this.draft.resources[i];
+      if (!r) return;
+      this.draft = setPath(this.draft, `resources.${i}.holders`, fn(holdersOf(r)));
+      this.render({ parts: ["body"] });
+    }
+    static #who(_e, el) { this.#setHolders(Number(el.dataset.i), (h) => ({ ...h, mode: el.dataset.mode })); }
+    static #whoRemove(_e, el) { this.#setHolders(Number(el.dataset.i), (h) => ({ ...h, actors: h.actors.filter((a) => a !== el.dataset.actor) })); }
 
     static #remove(_e, el) {
       this.draft = removeEntry(this.draft, el.dataset.list, el.dataset.id);

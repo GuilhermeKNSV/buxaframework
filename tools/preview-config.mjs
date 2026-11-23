@@ -94,7 +94,7 @@ context.stk = buildStackRowsView({ draft: { stacks: [
   { id: "e", kind: "if", who: "target", uuid: "Item.bl", cmp: "min", n: 3, then: { kind: "damage", formula: "1d6", per: true } }] },
   info: (u) => ({ "Item.hp": { name: "Holy Power", img: "icons/svg/sun.svg", rarity: "legendary" }, "Item.hb": { name: "Holy Blessing of the Dawn", img: "icons/svg/angel.svg", rarity: "epic" }, "Item.bl": { name: "Bleed", img: "icons/svg/blood.svg", rarity: "rare" } })[u] ?? null, localize });
 // Board 65: things this item gives while worn: a skill, an empty effect row, and an item no longer in the world.
-context.things = buildThingsView({ draft: { things: [{ id: "t1", kind: "skill", uuid: "Item.spin", activation: "equipped" }, { id: "t2", kind: "effect", uuid: "", activation: "passive" }, { id: "t3", kind: "item", uuid: "Item.gone", activation: "equipped" }] },
+context.things = buildThingsView({ resources: [{ id: "hp", label: "Health" }, { id: "st", label: "Stamina", color: "#55c86a" }, { id: "san", label: "Sanity" }], draft: { things: [{ id: "t0", kind: "resource", resource: "st", activation: "equipped" }, { id: "t1", kind: "skill", uuid: "Item.spin", activation: "equipped" }, { id: "t2", kind: "effect", uuid: "", activation: "passive" }, { id: "t3", kind: "item", uuid: "Item.gone", activation: "equipped" }] },
   info: (u) => (u === "Item.spin" ? { name: "Spin, the Perfect Rotation of the Golden Ball", img: "icons/svg/aura.svg", rarity: "uncommon" } : null), localize });
 // Board 70 D: the sample sword's evolutions, Divine Awakening and its second quest selected, on a copy Aria owns.
 {

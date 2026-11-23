@@ -7,11 +7,21 @@ import { pickedBuxaItem, buxaRulesOf } from "../base/buxa-items.mjs";
  * (or simply carried). Each row is a drop zone for a Buxa item of its kind (plain dnd5e items are refused).
  */
 const kindOf = (rules) => (!rules ? null : rules.kind === "effect" ? "effect" : isSkillKind(rules.kind) ? "skill" : "item");
-export const THING_ICON = { item: "fa-solid fa-gem", skill: "fa-solid fa-wand-sparkles", effect: "fa-solid fa-bolt" };
+export const THING_ICON = { item: "fa-solid fa-gem", skill: "fa-solid fa-wand-sparkles", effect: "fa-solid fa-bolt", resource: "fa-solid fa-droplet" };
 
-/** info(uuid) → { name, img, rarity } | null (sync). → rows for the template */
-export function buildThingsView({ draft, info, localize: L }) {
+/** info(uuid) → { name, img, rarity } | null (sync) · resources: [{ id, label, color }] (the world's). → rows */
+export function buildThingsView({ draft, info, localize: L, resources = [] }) {
   return (draft.things ?? []).map((t, i) => {
+    if (t.kind === "resource") {
+      // Owner 2026-11-23: "Enables resource": the character has it while this is worn (or always).
+      const r = resources.find((x) => x.id === t.resource);
+      return {
+        i, id: t.id, kind: t.kind, isResource: true, icon: THING_ICON.resource, kindLabel: L("BUXA.Gives.Thing.resource"), color: r?.color ?? "",
+        empty: !t.resource, gone: Boolean(t.resource) && !r,
+        options: [{ value: "", label: L("BUXA.Gives.ThingDrop.resource"), selected: !t.resource }, ...resources.filter((x) => x.id !== "hp").map((x) => ({ value: x.id, label: x.label, selected: x.id === t.resource }))],
+        activation: ["equipped", "passive"].map((v) => ({ value: v, label: L(`BUXA.Config.ShortActivation.${v}`), on: t.activation === v }))
+      };
+    }
     const d = t.uuid ? info(t.uuid) : null;
     return {
       i, id: t.id, kind: t.kind, icon: THING_ICON[t.kind], kindLabel: L(`BUXA.Gives.Thing.${t.kind}`),
@@ -23,7 +33,7 @@ export function buildThingsView({ draft, info, localize: L }) {
 }
 
 /** A new row of this kind (empty until something is dropped on it). */
-export const newThing = (id, kind) => ({ id, kind, uuid: "", activation: "equipped" });
+export const newThing = (id, kind) => (kind === "resource" ? { id, kind, resource: "", activation: "equipped" } : { id, kind, uuid: "", activation: "equipped" });
 
 export function wireThingsConfig(root, { scope, env, get, set, warn }) {
   const zone = (e) => e.target.closest?.("[data-thing-drop]");
@@ -43,6 +53,10 @@ export function wireThingsConfig(root, { scope, env, get, set, warn }) {
     if (!doc) return;
     if (kindOf(buxaRulesOf(doc)) !== want) return warn(`BUXA.Gives.ThingWrong.${want}`);
     patch(i, (t) => ({ ...t, uuid: doc.uuid }));
+  });
+  scope.listen(root, "change", (e) => {
+    const sel = e.target.closest?.("[data-thing-resource]");
+    if (sel) patch(Number(sel.dataset.thingResource), (t) => ({ ...t, resource: sel.value }));
   });
   scope.listen(root, "click", (e) => {
     const b = e.target.closest?.("[data-thing]");

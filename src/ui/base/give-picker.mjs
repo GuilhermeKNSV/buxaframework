@@ -47,5 +47,5 @@ export function givePickerHtml(cat, current, title, extra = []) {
 /** labels: { cap, item, skill, effect, sub } */
 export function thingsGroup(labels) {
   const e = (kind, icon) => ({ value: `thing:${kind}`, thing: kind, label: labels[kind], sub: labels.sub, icon: `icons/svg/${icon}.svg`, color: "#d9b25a" });
-  return { id: "things", label: labels.cap, entries: [e("item", "item-bag"), e("skill", "upgrade"), e("effect", "daze")] };
+  return { id: "things", label: labels.cap, entries: [e("item", "item-bag"), e("skill", "upgrade"), e("effect", "daze"), ...(labels.resource ? [e("resource", "aura")] : [])] };
 }

@@ -444,22 +444,29 @@
           
           
           <div class="bxf-thing">
-            <span class="bxf-giveic" style="--gc: var(--bxf-rarity-uncommon)"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/aura.svg" alt=""></span>
-            <div class="bxf-thing__drop" data-thing-drop="0"><span class="bxf-give__name"><b>Spin, the Perfect Rotation of the Golden Ball</b><small>Skill</small></span></div>
+            <span class="bxf-giveic" style="--gc: #55c86a"><i class="fa-solid fa-droplet" inert></i></span>
+            <label class="bxf-thing__drop bxf-thing__res"><span class="bxf-thing__reslbl">Enables resource</span><select data-thing-resource="0" aria-label="Enables resource"><option value="" >Pick a resource</option><option value="st" selected>Stamina</option><option value="san" >Sanity</option></select></label>
+            
             <div class="bxf-seg bxf-seg--sm bxf-thing__act"><button type="button" class="bxf-seg__opt is-on" data-thing="activation" data-i="0" data-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt" data-thing="activation" data-i="0" data-value="passive">Carried</button></div>
             <button type="button" class="bxf-ibtn" data-thing="remove" data-i="0" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
           </div>
           <div class="bxf-thing">
-            <span class="bxf-giveic" style="--gc: "><i class="fa-solid fa-bolt" inert></i></span>
-            <div class="bxf-thing__drop is-empty" data-thing-drop="1"><span class="bxf-give__name"><b>Drop an effect here</b><small>Effect</small></span></div>
-            <div class="bxf-seg bxf-seg--sm bxf-thing__act"><button type="button" class="bxf-seg__opt" data-thing="activation" data-i="1" data-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt is-on" data-thing="activation" data-i="1" data-value="passive">Carried</button></div>
+            <span class="bxf-giveic" style="--gc: var(--bxf-rarity-uncommon)"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/aura.svg" alt=""></span>
+            <div class="bxf-thing__drop" data-thing-drop="1"><span class="bxf-give__name"><b>Spin, the Perfect Rotation of the Golden Ball</b><small>Skill</small></span></div>
+            <div class="bxf-seg bxf-seg--sm bxf-thing__act"><button type="button" class="bxf-seg__opt is-on" data-thing="activation" data-i="1" data-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt" data-thing="activation" data-i="1" data-value="passive">Carried</button></div>
             <button type="button" class="bxf-ibtn" data-thing="remove" data-i="1" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
           </div>
           <div class="bxf-thing">
-            <span class="bxf-giveic" style="--gc: "><i class="fa-solid fa-gem" inert></i></span>
-            <div class="bxf-thing__drop is-bad" data-thing-drop="2"><span class="bxf-give__name"><b>Not found in this world</b><small>Item</small></span></div>
-            <div class="bxf-seg bxf-seg--sm bxf-thing__act"><button type="button" class="bxf-seg__opt is-on" data-thing="activation" data-i="2" data-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt" data-thing="activation" data-i="2" data-value="passive">Carried</button></div>
+            <span class="bxf-giveic" style="--gc: "><i class="fa-solid fa-bolt" inert></i></span>
+            <div class="bxf-thing__drop is-empty" data-thing-drop="2"><span class="bxf-give__name"><b>Drop an effect here</b><small>Effect</small></span></div>
+            <div class="bxf-seg bxf-seg--sm bxf-thing__act"><button type="button" class="bxf-seg__opt" data-thing="activation" data-i="2" data-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt is-on" data-thing="activation" data-i="2" data-value="passive">Carried</button></div>
             <button type="button" class="bxf-ibtn" data-thing="remove" data-i="2" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+          </div>
+          <div class="bxf-thing">
+            <span class="bxf-giveic" style="--gc: "><i class="fa-solid fa-gem" inert></i></span>
+            <div class="bxf-thing__drop is-bad" data-thing-drop="3"><span class="bxf-give__name"><b>Not found in this world</b><small>Item</small></span></div>
+            <div class="bxf-seg bxf-seg--sm bxf-thing__act"><button type="button" class="bxf-seg__opt is-on" data-thing="activation" data-i="3" data-value="equipped">Equipped</button><button type="button" class="bxf-seg__opt" data-thing="activation" data-i="3" data-value="passive">Carried</button></div>
+            <button type="button" class="bxf-ibtn" data-thing="remove" data-i="3" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
           </div>
           <button type="button" class="bxf-addrow bxf-addrow--inside" data-action="addBonus"><span>+</span>Give</button>
         </div>

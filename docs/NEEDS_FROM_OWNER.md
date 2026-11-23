@@ -581,3 +581,8 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Kill / Retry / Loot are only in the card now (GM, one NPC selected): at 0 HP the card leads with a red KILL; after the kill, LOOT opens the corpse window. The hover button on the map is gone; double-clicking a corpse still opens it.
 - My settings → Display → "Right-click a token": Buxa card (default) or Foundry's HUD. The GM sets the world default in Buxa settings → Player defaults.
 - Players: right-click their own token → their resources, Effects (take off helpful ones), Pins, Sheet, and "⋯" for Foundry's HUD. No GM tools, no Give, no Kill.
+
+## Who has a resource; items and skills that enable one (owner 2026-11-23)
+- Player Sheet settings → Resources → open a resource (›): "Who has it": Everyone / Chosen / No one. Chosen: add characters or NPCs as chips (✕ removes). Health is always everyone's. Health and Mana start with everyone; a NEW resource starts with no one (it opens at once so you pick). Resources made before today stay "Everyone" until you change them.
+- Configure an item or skill → Function → Gives → "+ Give" → Things → "Enables resource": pick the resource; Worn / Always. The item sheet says "Stamina · Enables resource · while equipped". A skill counts as worn while it is in the Skills panel loadout; a skill a skill tree gave still enables its resource.
+- Try: make "Spin" (No one), a skill "Spin" that enables it: the Spin bar shows on the sheet, the token card and the hotbar only while the skill is slotted. Effects or items that change Spin do nothing to someone without it.

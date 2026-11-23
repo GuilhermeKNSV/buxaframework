@@ -59,6 +59,18 @@
             {{#if canRemove}}<button type="button" class="bxf-pset__del" data-action="remove" data-list="resources" data-id="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}">✕</button>{{else}}<span></span>{{/if}}
           </div>
           {{#if open}}
+          <div class="bxf-pset__who">
+            <span class="bxf-pset__lbl">{{localize "BUXA.PS.Who.title"}}</span>
+            {{#if who.fixed}}<span class="bxf-pset__pill">{{who.summary}}</span>
+            {{else}}<div class="bxf-seg bxf-seg--sm">{{#each who.modes}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-action="who" data-i="{{../i}}" data-mode="{{value}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{label}}</button>{{/each}}</div>{{/if}}
+            <span class="bxf-pset__whohint">{{who.hint}}</span>
+            {{#if who.some}}
+            <div class="bxf-pset__whochips">
+              {{#each who.chosen}}<span class="bxf-pset__whochip">{{name}}<button type="button" data-action="whoRemove" data-i="{{../i}}" data-actor="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}">✕</button></span>{{/each}}
+              {{#if who.groups.length}}<select data-who-add="{{i}}" aria-label="{{localize "BUXA.PS.Who.add"}}"><option value="">{{localize "BUXA.PS.Who.add"}}</option>{{#each who.groups}}<optgroup label="{{label}}">{{#each options}}<option value="{{value}}">{{label}}</option>{{/each}}</optgroup>{{/each}}</select>{{/if}}
+            </div>
+            {{/if}}
+          </div>
           <div class="bxf-pset__more bxf-pset__grid">
             <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.StartMax"}}</span><input type="number" min="0" data-path="resources.{{i}}.startMax" data-type="int" value="{{startMax}}"></label>
             <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.MaxGain"}}</span><input type="number" min="0" data-path="resources.{{i}}.levelUp.maxGain" data-type="int" value="{{levelUp.maxGain}}"></label>
