@@ -93,7 +93,9 @@ export async function lintLayout(page, rootSelector) {
       const p = el.parentElement;
       if (p && p !== root && visible(p) && s.position !== "absolute" && s.position !== "fixed") {
         const pr = p.getBoundingClientRect();
-        if (r.right > pr.right + 2 && getComputedStyle(p).overflowX !== "auto" && getComputedStyle(p).overflowX !== "scroll") {
+        // A moved or zoomed picture inside a clipping stage is meant to go past its edges (zoom and pan).
+        const panned = s.transform !== "none" && getComputedStyle(p).overflowX === "hidden";
+        if (!panned && r.right > pr.right + 2 && getComputedStyle(p).overflowX !== "auto" && getComputedStyle(p).overflowX !== "scroll") {
           problems.push(`sticks out of its container by ${Math.round(r.right - pr.right)}px: ${name(el)}`);
         }
       }

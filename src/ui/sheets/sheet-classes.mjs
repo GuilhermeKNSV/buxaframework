@@ -23,6 +23,9 @@ import { giveLabel } from "../base/gives.mjs";
 import { wireItemTooltip } from "../base/item-tooltip.mjs";
 import { evolutionContext, wireEvolutionSheet } from "./evolution-sheet.mjs";
 import { buildTooltipContext } from "./item-tooltip-context.mjs";
+import { roleplayImage, roleplayTitle } from "../../core/items/roleplay.mjs";
+import { fitWindowToPicture, wireZoom, syncZoomBar } from "../roleplay/picture-view.mjs";
+import { createTableShow } from "../roleplay/table-show.mjs";
 
 /**
  * Builds the sheet classes from Foundry's application namespace (passed in, so nothing
@@ -100,6 +103,9 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
 
   const { api, sheets } = applications;
   const { HandlebarsApplicationMixin } = api;
+  // Board 73 A: an item with a Roleplay picture shows the picture instead of its card; "Show to the table" shares it.
+  const tableShow = createTableShow(applications, BuxaAppMixin, { env });
+  const RP_TEMPLATE = `${TEMPLATE_ROOT}/roleplay/picture.hbs`;
 
   class BuxaItemSheet extends BuxaAppMixin(HandlebarsApplicationMixin(sheets.ItemSheetV2)) {
     static DEFAULT_OPTIONS = {
@@ -108,7 +114,8 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
       // screen height and the card scrolls beyond that.
       position: { width: 380, height: "auto" },
       window: { resizable: true },
-      actions: { bxfConfigure: BuxaItemSheet.#configure, bxfUse: BuxaItemSheet.#use, bxfRecharge: BuxaItemSheet.#recharge }
+      actions: { bxfConfigure: BuxaItemSheet.#configure, bxfUse: BuxaItemSheet.#use, bxfRecharge: BuxaItemSheet.#recharge,
+        bxfFlip: BuxaItemSheet.#flip, bxfShowTable: BuxaItemSheet.#showTable, bxfZoomIn: BuxaItemSheet.#zoomIn, bxfZoomOut: BuxaItemSheet.#zoomOut, bxfZoomFit: BuxaItemSheet.#zoomFit }
     };
     static PARTS = { body: { template: `${TEMPLATE_ROOT}/item-sheet.hbs` } };
 
@@ -123,18 +130,71 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
     _configureRenderParts(options) {
       const parts = super._configureRenderParts(options);
       if (this.#fx) parts.body.template = EFFECT_SHEET_TEMPLATE;
+      else if (this.#showPicture) parts.body.template = RP_TEMPLATE;
       return parts;
     }
+
+    /** The Roleplay picture (board 73 A), or null. Not for an effect. */
+    get #picture() { return this.#fx ? null : roleplayImage(this.#rules()); }
+    /** Picture or card: the picture unless someone allowed flipped to the card. */
+    get #showPicture() { return Boolean(this.#picture) && !this.bxfCard; }
+    get #canFlip() { return env.game.user.isGM || this.#picture?.card === true; }
+    get title() {
+      const img = this.#showPicture ? this.#picture : null;
+      return img ? roleplayTitle(img, this.document.name) : super.title;
+    }
+
+    static #flip() {
+      if (!this.#picture || (!this.bxfCard && !this.#canFlip)) return;
+      this.bxfCard = !this.bxfCard;
+      this.render({ force: true });
+    }
+    static #showTable() {
+      const img = this.#picture;
+      if (!img?.table || !(env.game.user.isGM || this.document.isOwner)) return;
+      tableShow.show(this.document, img, roleplayTitle(img, this.document.name));
+    }
+    static #zoomIn() { this.bxfZoomer?.step(1); }
+    static #zoomOut() { this.bxfZoomer?.step(-1); }
+    static #zoomFit() { this.bxfZoomer?.reset(); }
 
     async _onRender(context, options) {
       await super._onRender(context, options);
       this.element.classList.toggle("bxf-fx-sheet", this.#fx);
+      const img = this.#showPicture ? this.#picture : null;
+      this.element.classList.toggle("bxf-rp-sheet", Boolean(img));
+      if (this.window?.title) this.window.title.innerText = this.title;
+      syncZoomBar(this, img?.zoom === true, (k) => env.game.i18n.localize(k));
+      this.#syncBackButton();
+      this.bxfZoomer?.paint();
+      // The window takes the picture's shape once (and again after a flip); the card goes back to its own width.
+      const sized = img ? `p:${img.src}:${img.size}` : "card";
+      if (this.bxfSized !== sized) {
+        const first = this.bxfSized === undefined;
+        this.bxfSized = sized;
+        if (img) fitWindowToPicture(this, img.size);
+        else if (!first) this.setPosition({ width: 380, height: "auto" });
+      }
+    }
+
+    /** On the card of an item that has a picture: a "Picture" button in the window bar flips back. */
+    #syncBackButton() {
+      const header = this.element.querySelector(".window-header");
+      header?.querySelector(".bxf-rp-back")?.remove();
+      if (!header || !this.#picture || this.#showPicture) return;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "header-control bxf-rp-back";
+      b.dataset.action = "bxfFlip";
+      b.innerHTML = `<i class="fa-solid fa-image" inert></i>${env.foundry.utils.escapeHTML(env.game.i18n.localize("BUXA.Rp.Picture"))}`;
+      (header.querySelector(".bxf-configure-btn") ?? header.querySelector("[data-action=toggleControls]"))?.before(b);
     }
 
     /** Hovering an attached effect says what it does (owner 2026-11-12). */
     async _onFirstRender(context, options) {
       await super._onFirstRender(context, options);
       fxInfo.wire(this.element, this.bxfScope);
+      this.bxfZoomer = wireZoom(this, this.bxfScope);
       wireEvolutionSheet(env, this);
       // Board 69 (F3): a taught move's icon opens the same Buxa hover card as items in the inventory.
       wireItemTooltip(this.element, { scope: this.bxfScope, selector: "[data-item-move]", delay: 250, build: async (el) => {
@@ -200,7 +260,15 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
 
     async _prepareContext(options) {
       const context = await super._prepareContext(options);
-      return this.#fx ? { ...context, fxs: effectSheets.viewForItem(this.document) } : { ...context, ...itemContextFor(this.document) };
+      if (this.#fx) return { ...context, fxs: effectSheets.viewForItem(this.document) };
+      const img = this.#showPicture ? this.#picture : null;
+      if (img) {
+        const L = (k) => env.game.i18n.localize(k);
+        const canShow = img.table && (env.game.user.isGM || this.document.isOwner);
+        return { ...context, src: img.src, alt: this.document.name, fit: img.fit, zoom: img.zoom, hint: L("BUXA.Rp.ZoomHint"),
+          canShow, canFlip: this.#canFlip, tools: canShow || this.#canFlip, showLabel: L("BUXA.Rp.ShowTable"), flipLabel: L("BUXA.Rp.Item") };
+      }
+      return { ...context, ...itemContextFor(this.document) };
     }
   }
 
@@ -251,7 +319,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   class NpcSheet extends ActorSheet {}
   // Corpse windows (M10-3, board 37): what is left on a dead NPC, taken through the GM.
   const corpse = kill ? createCorpseWindows(applications, BuxaAppMixin, { env, kill, myActor }) : null;
-  return { ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows, corpse, invTab, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null };
+  return { tableShow, ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows, corpse, invTab, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null };
 }
 
 /** What an increase targets, named from the give catalog (board 65); the raw key when the world lost it. */

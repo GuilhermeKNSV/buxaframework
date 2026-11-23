@@ -24,9 +24,10 @@ import { defaultProgressionConfig } from "../src/core/progression/config.mjs";
 import { readGiveIcons } from "../src/core/gives/catalog.mjs";
 import { buildThingsView } from "../src/ui/apps/item-things-config.mjs";
 import { buildStackRowsView } from "../src/ui/apps/item-stack-config.mjs";
+import { buildRoleplayView } from "../src/ui/apps/roleplay-config.mjs";
 // Board 65: the give catalog as in a fresh world; Foundry's "icons/…" point at its public folder.
 setGives(() => ({ cfg: defaultProgressionConfig(), icons: readGiveIcons(null), L: (k) => k.split(".").pop() }));
-const PUBLIC_ICONS = (h) => h.replace(/src="icons\//g, 'src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/');
+const PUBLIC_ICONS = (h) => h.replace(/src="(icons|ui)\//g, 'src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/$1/');
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
@@ -110,6 +111,9 @@ context.things = buildThingsView({ resources: [{ id: "hp", label: "Health" }, { 
   context.evoc = buildEvolutionConfigView(evoRules, { e: 1, q: 1 }, { L: localize, F: (k, d) => localize(k).replace(/\{(\w+)\}/g, (_, x) => d[x]), errors: {},
     resourceLabel: (id) => (id === "hp" ? "Health" : id), progressFlag: { ...prog, schemaVersion: 1 }, savedIds: new Set(["awk", "div", "blood"]) });
 }
+// Board 73 A: Configure → Roleplay, a letter picture with a custom title and Show to the table on.
+Handlebars.registerPartial("bxf-rp-config", readFileSync(`${root}templates/roleplay/config.hbs`, "utf8"));
+context.rpc = buildRoleplayView({ roleplay: { image: { src: "ui/parchment.jpg", zoom: false, fit: "contain", size: "auto", card: true, title: "custom", titleText: "A letter sealed in red wax", table: true } } }, { L: localize, errors: {} });
 const body = Handlebars.compile(readFileSync(`${root}templates/item-config.hbs`, "utf8"))(context) + previewHtml;
 const tabs = readFileSync(`${root}src/ui/base/tab-state.mjs`, "utf8").replace(/export /g, "");
 
@@ -125,7 +129,7 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
   const page = await browser.newPage({ viewport: { width: width + 40, height: height + 40 } });
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(600);
-  for (const group of ["evolutions", "overview", "function", "discovery", "charges", "visuals", "access", "shape", "equipment", "worn", "effects", "storage", "skills"]) {
+  for (const group of ["roleplay", "evolutions", "overview", "function", "discovery", "charges", "visuals", "access", "shape", "equipment", "worn", "effects", "storage", "skills"]) {
     await page.evaluate((g) => window.selectTab(g), group);
     await page.screenshot({ path: `${root}design/previews/config-${group}${label}.png` });
     if (group === "function") {

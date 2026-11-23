@@ -35,6 +35,7 @@ import { shortLine } from "./effects-context.mjs";
 import { giveLabel } from "../base/gives.mjs";
 import { buildEvolutionConfigView, wireEvolutionConfig, rewardDraft, rewardBack } from "./evolution-config.mjs";
 import { evolutionService } from "../evolutions/evolution-service.mjs";
+import { buildRoleplayView, roleplayEdit, wireRoleplayConfig } from "./roleplay-config.mjs";
 
 /** Unsaved drafts survive closing the window (until saved or discarded), keyed by item uuid. */
 const drafts = new Map();
@@ -195,6 +196,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
           progressFlag: this.item.parent ? (this.item._source.flags?.[MODULE_ID]?.evolution ?? {}) : null,
           savedIds: new Set((readItemRules(this.item._source.flags?.[MODULE_ID]?.item)?.evolutions ?? []).map((x) => x.id))
         }) : null,
+        // Configure → Roleplay (board 73 A): not for an effect.
+        rpc: this.draft.kind !== "effect" ? buildRoleplayView(this.draft, { L: (k) => env.game.i18n.localize(k), errors: this.errors }) : null,
         rewardEdit: this.rewardEdit ? { name: this.rewardEdit.base.evolutions?.[this.rewardEdit.e]?.name ?? "", branch: this.draft.kind === "branch" } : null,
         // Configure → Equipment (M5-4).
         eqc: getLayout && !isSkillKind(this.draft.kind) ? buildEquipConfigView({ draft: this.draft, layout: getLayout(), native: this.#native(), img: this.draftImg ?? this.item.img, localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }) : null,
@@ -270,6 +273,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         this.#remember();
         this.render({ parts: ["body", "preview"] }).then(() => this.element?.querySelector('.bxf-config__group[data-bxf-tab="evolutions"]')?.click());
       });
+      wireRoleplayConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, pickImage: (current) => pickImage({ current }) });
       wireStackRows(this.element, { scope: this.bxfScope, get: () => this.draft, set, newId: () => env.foundry.utils.randomID(8), L: (k) => env.game.i18n.localize(k),
         stacks: () => (effects?.list?.() ?? []).filter((r) => isStack(r.effect)).map((r) => ({ uuid: r.uuid, name: r.name, img: r.img, rarity: r.rarity, line: shortLine(r.effect, { L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d) }) })) });
       wireThingsConfig(this.element, { scope: this.bxfScope, env, get: () => this.draft, set, warn: (k) => notices.warn(env.game.i18n.localize(k)) });
@@ -337,6 +341,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       } else if (path === "uses.recharge.turns.on") {
         this.draft = setPath(this.draft, "uses.recharge.turns", raw ? { every: 3, rule: "own" } : null);
       }
+      else if (roleplayEdit(this.draft, path, raw)) this.draft = roleplayEdit(this.draft, path, raw);
       else if (path === "requirement.on") this.draft = { ...this.draft, requirement: raw ? { level: 1 } : null };
       else if (path.startsWith("art.")) {
         // Art starts from the default transform; a field left empty while typing keeps the old value.

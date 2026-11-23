@@ -4437,6 +4437,50 @@
         "sheet": "Open sheet",
         "settings": "Token settings"
       }
+    },
+    "Rp": {
+      "Group": "Roleplay",
+      "Desc": "The item as a thing in the story. A picture replaces its sheet: a letter, a written page, a map.",
+      "Image": "Image",
+      "ImageHint": "Opening the item shows this picture instead of its card.",
+      "SrcPlaceholder": "Pick a picture",
+      "Browse": "Browse",
+      "ShownAs": "Shown as",
+      "Shown": {
+        "false": "The picture",
+        "true": "Zoom and pan"
+      },
+      "FitLabel": "Fit",
+      "Fit": {
+        "contain": "Whole picture",
+        "cover": "Fill the window"
+      },
+      "SizeLabel": "Window",
+      "Size": {
+        "auto": "Picture's size",
+        "small": "Small",
+        "large": "Large"
+      },
+      "TitleLabel": "Title",
+      "Title": {
+        "name": "Item name",
+        "none": "None",
+        "custom": "Custom"
+      },
+      "Card": "Players can see the item card",
+      "CardHint": "An Item button flips to the card. The GM always can.",
+      "Table": "Show to the table",
+      "TableHint": "Whoever has the item can put the picture on everyone's screen. Each player closes it.",
+      "ShowTable": "Show to the table",
+      "Item": "Item",
+      "Picture": "Picture",
+      "ZoomHint": "drag to move · wheel to zoom",
+      "ZoomIn": "Zoom in",
+      "ZoomOut": "Zoom out",
+      "ZoomFit": "Fit",
+      "ShownBy": "{name} shows: {title}",
+      "ShownByNoTitle": "{name} shows a picture",
+      "ShownNotice": "Shown to the table."
     }
   }
 }

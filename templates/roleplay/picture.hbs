@@ -1,0 +1,8 @@
+<div class="bxf-rp bxf-rp--{{fit}}">
+  <div class="bxf-rp__stage{{#if zoom}} is-zoom{{/if}}"><img class="bxf-rp__img" src="{{src}}" alt="{{alt}}" draggable="false"></div>
+  {{#if zoom}}<div class="bxf-rp__hint"><i class="fa-solid fa-hand" inert></i>{{hint}}</div>{{/if}}
+  {{#if tools}}<div class="bxf-rp__tools">
+    {{#if canShow}}<button type="button" class="bxf-rp__btn" data-action="bxfShowTable"><i class="fa-solid fa-users" inert></i>{{showLabel}}</button>{{/if}}
+    {{#if canFlip}}<button type="button" class="bxf-rp__btn" data-action="bxfFlip"><i class="fa-solid fa-rotate" inert></i>{{flipLabel}}</button>{{/if}}
+  </div>{{/if}}
+</div>

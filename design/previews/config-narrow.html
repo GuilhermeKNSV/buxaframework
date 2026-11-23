@@ -56,6 +56,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V6a5 5 0 0 1 10 0v2M5 8h14l-1 13H6z"/></svg>Storage
         <span class="bxf-badge">2</span>
       </button>
+      <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="roleplay">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 9h8M8 13h8M8 17h5"/></svg>Roleplay
+        <span class="bxf-badge">1</span>
+      </button>
       <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="evolutions">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3c0 6 10 6 10 12M17 3c0 6-10 6-10 12M7 21c0-2 1-3 2-4M17 21c0-2-1-3-2-4M8 7h8M8 17h8"/></svg>Evolutions
         <span class="bxf-badge">3</span>
@@ -69,6 +73,31 @@
 
   <div class="bxf-config__main">
     
+    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="roleplay"><header class="bxf-config__head"><div><h2 class="bxf-config__title">Roleplay</h2><p class="bxf-config__desc">The item as a thing in the story. A picture replaces its sheet: a letter, a written page, a map.</p></div></header>
+<div class="bxf-card2 bxf-rpc">
+  <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Image</div><div class="bxf-config__desc">Opening the item shows this picture instead of its card.</div></div>
+    <label class="bxf-switch"><input type="checkbox" data-path="roleplay.image.on" data-type="bool" checked aria-label="Image"><span></span></label></div>
+  <div class="bxf-trow bxf-rpc__pick">
+    <span class="bxf-rpc__thumb"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/ui/parchment.jpg" alt=""></span>
+    <input type="text" class="bxf-rpc__src" data-path="roleplay.image.src" value="ui/parchment.jpg" maxlength="500" placeholder="Pick a picture" aria-label="Image">
+    <button type="button" class="bxf-btn" data-rp-browse>Browse</button>
+  </div>
+  
+  <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Shown as</div></div>
+    <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="roleplay.image.zoom" data-seg-value="false" data-seg-type="bool">The picture</button><button type="button" class="bxf-seg__opt" data-seg-path="roleplay.image.zoom" data-seg-value="true" data-seg-type="bool">Zoom and pan</button></div></div>
+  <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Fit</div></div>
+    <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="roleplay.image.fit" data-seg-value="contain">Whole picture</button><button type="button" class="bxf-seg__opt" data-seg-path="roleplay.image.fit" data-seg-value="cover">Fill the window</button></div></div>
+  <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Window</div></div>
+    <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-seg-path="roleplay.image.size" data-seg-value="auto">Picture&#x27;s size</button><button type="button" class="bxf-seg__opt" data-seg-path="roleplay.image.size" data-seg-value="small">Small</button><button type="button" class="bxf-seg__opt" data-seg-path="roleplay.image.size" data-seg-value="large">Large</button></div></div>
+  <div class="bxf-trow bxf-trow--stack"><div class="bxf-trow__title">Title</div>
+    <div class="bxf-rpc__title"><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-seg-path="roleplay.image.title" data-seg-value="name">Item name</button><button type="button" class="bxf-seg__opt" data-seg-path="roleplay.image.title" data-seg-value="none">None</button><button type="button" class="bxf-seg__opt is-on" data-seg-path="roleplay.image.title" data-seg-value="custom">Custom</button></div>
+    <input type="text" class="" data-path="roleplay.image.titleText" value="A letter sealed in red wax" maxlength="80" aria-label="Title"></div></div>
+  <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Players can see the item card</div><div class="bxf-config__desc">An Item button flips to the card. The GM always can.</div></div>
+    <label class="bxf-switch"><input type="checkbox" data-path="roleplay.image.card" data-type="bool" checked aria-label="Players can see the item card"><span></span></label></div>
+  <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">Show to the table</div><div class="bxf-config__desc">Whoever has the item can put the picture on everyone&#x27;s screen. Each player closes it.</div></div>
+    <label class="bxf-switch"><input type="checkbox" data-path="roleplay.image.table" data-type="bool" checked aria-label="Show to the table"><span></span></label></div>
+</div>
+</section>
     <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="evolutions">
       <header class="bxf-config__head"><div><h2 class="bxf-config__title">Evolutions</h2><p class="bxf-config__desc">Hidden upgrades unlocked by quests. Players count their own progress; you approve each quest, then unlock the evolution.</p></div></header>
       <div class="bxf-evc">

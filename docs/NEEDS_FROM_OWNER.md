@@ -586,3 +586,10 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Player Sheet settings → Resources → open a resource (›): "Who has it": Everyone / Chosen / No one. Chosen: add characters or NPCs as chips (✕ removes). Health is always everyone's. Health and Mana start with everyone; a NEW resource starts with no one (it opens at once so you pick). Resources made before today stay "Everyone" until you change them.
 - Configure an item or skill → Function → Gives → "+ Give" → Things → "Enables resource": pick the resource; Worn / Always. The item sheet says "Stamina · Enables resource · while equipped". A skill counts as worn while it is in the Skills panel loadout; a skill a skill tree gave still enables its resource.
 - Try: make "Spin" (No one), a skill "Spin" that enables it: the Spin bar shows on the sheet, the token card and the hotbar only while the skill is slotted. Effects or items that change Spin do nothing to someone without it.
+
+## Roleplay → Image, and Show to the table (board 73 A + C, 2026-11-23)
+- Configure an item → Roleplay → Image on → Browse a picture (a letter, a page, a map). Shown as: The picture / Zoom and pan. Fit, Window (picture's size / small / large), Title (item name / none / custom).
+- Opening the item now shows only the picture. The GM always has an "Item" button to flip to the card (and "Picture" in the window bar to flip back); players get it only with "Players can see the item card" on.
+- Zoom and pan: mouse wheel zooms around the cursor, drag moves, the window bar has − / % / + / fit.
+- "Show to the table" on: whoever has the item (and the GM) gets a "Show to the table" button; every other connected player gets a window "Aria shows: Sealed Letter" and closes it themselves. Showing it again replaces their window. Nothing is saved; players who log in later do not get it.
+- Check: the window takes the picture's shape on open; a very big map stays on screen; the item tooltip in the inventory still shows the normal card.

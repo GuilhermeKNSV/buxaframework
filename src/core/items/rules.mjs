@@ -13,6 +13,7 @@ import { validateSkillRules } from "../skills/skills.mjs";
 import { thingErrors } from "./things.mjs";
 import { stackRowErrors } from "./stack-rows.mjs";
 import { evolutionErrors, LAYER_LISTS } from "./evolutions.mjs";
+import { validateRoleplay } from "./roleplay.mjs";
 
 /**
  * Item rules record (flags.buxaframework.item), schema version 1. Pure.
@@ -104,6 +105,8 @@ export function validateItemRules(rules) {
   validateAttached(rules, err);
   // Bags (M6): compartments (storage R12–R14, R48).
   validateStorage(rules.storage, err);
+  // Roleplay (board 73 A): a picture in place of the sheet.
+  validateRoleplay(rules.roleplay, err);
   if (!isText(rules.flavor, LIMITS.text)) err("flavor", `text up to ${LIMITS.text} characters`);
   if (rules.requirement !== null) {
     if (!isPlainObject(rules.requirement) || !isInt(rules.requirement.level) || rules.requirement.level < 1) {

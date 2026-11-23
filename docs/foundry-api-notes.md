@@ -480,3 +480,9 @@ Status: VERIFIED (client/common source).
 ## Token right-click (Foundry 14.369, verified 2026-11-22, board 72 token card)
 - `PlaceableObject#_onClickRight(event)` (client/canvas/placeables/placeable-object.mjs:1280): selects the token (`control({releaseOthers: !controlled && !shift})`) then `layer.hud.bind(this)` (or `close()` if it is open). Token does not override it. Buxa wraps it on `CONFIG.Token.objectClass.prototype` (after GM Shortcut's wrapper) and opens its card; "⋯" calls `token.layer.hud.bind(token)` for Foundry's HUD.
 - Damage / heal on a resource linked to HP: `Actor5e#applyDamage(amount)` (> 0 damage, < 0 healing), so dnd5e.preApplyDamage (damage reduction, damage taken %) and dnd5e.applyDamage (stack rules) run.
+
+## Window title changes and per-render templates (V14 build 369, read 2026-11-23)
+- `ApplicationV2._updateFrame` only rewrites the title when `options.window.title` is passed; the item sheet sets `this.window.title.innerText = this.title` in `_onRender` when it flips between picture and card.
+- `HandlebarsApplicationMixin._configureRenderOptions` calls `_configureRenderParts` on every render, so a sheet may swap its part template between renders (effect sheet, Roleplay picture).
+- Clicks anywhere in the application element (window header included) go through `data-action`, so buttons added to `.window-header` use the app's actions (zoom bar, "Picture").
+- "Show to the table" uses the module socket (`module.buxaframework`, kind `rp-show`) emitted by any user; receivers check it with `readTableShow` (picture paths and http(s)/data:image only).

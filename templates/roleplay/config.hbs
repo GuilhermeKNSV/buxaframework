@@ -1,0 +1,26 @@
+<header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Rp.Group"}}</h2><p class="bxf-config__desc">{{localize "BUXA.Rp.Desc"}}</p></div></header>
+<div class="bxf-card2 bxf-rpc">
+  <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Rp.Image"}}</div><div class="bxf-config__desc">{{localize "BUXA.Rp.ImageHint"}}</div></div>
+    <label class="bxf-switch"><input type="checkbox" data-path="roleplay.image.on" data-type="bool" {{#if on}}checked{{/if}} aria-label="{{localize "BUXA.Rp.Image"}}"><span></span></label></div>
+  {{#if on}}
+  <div class="bxf-trow bxf-rpc__pick">
+    <span class="bxf-rpc__thumb">{{#if thumb}}<img src="{{thumb}}" alt="">{{else}}<i class="fa-solid fa-image" inert></i>{{/if}}</span>
+    <input type="text" class="bxf-rpc__src{{#if err.src}} is-invalid{{/if}}" data-path="roleplay.image.src" value="{{src}}" maxlength="{{srcMax}}" placeholder="{{localize "BUXA.Rp.SrcPlaceholder"}}" aria-label="{{localize "BUXA.Rp.Image"}}">
+    <button type="button" class="bxf-btn" data-rp-browse>{{localize "BUXA.Rp.Browse"}}</button>
+  </div>
+  {{#if err.src}}<p class="bxf-field-error bxf-pad">{{err.src}}</p>{{/if}}
+  <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Rp.ShownAs"}}</div></div>
+    <div class="bxf-seg bxf-seg--sm">{{#each shown}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}" data-seg-type="{{type}}">{{label}}</button>{{/each}}</div></div>
+  <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Rp.FitLabel"}}</div></div>
+    <div class="bxf-seg bxf-seg--sm">{{#each fit}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div></div>
+  <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Rp.SizeLabel"}}</div></div>
+    <div class="bxf-seg bxf-seg--sm">{{#each size}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div></div>
+  <div class="bxf-trow bxf-trow--stack"><div class="bxf-trow__title">{{localize "BUXA.Rp.TitleLabel"}}</div>
+    <div class="bxf-rpc__title"><div class="bxf-seg bxf-seg--sm">{{#each title}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>
+    {{#if custom}}<input type="text" class="{{#if err.titleText}}is-invalid{{/if}}" data-path="roleplay.image.titleText" value="{{titleText}}" maxlength="{{titleMax}}" aria-label="{{localize "BUXA.Rp.TitleLabel"}}">{{/if}}</div></div>
+  <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Rp.Card"}}</div><div class="bxf-config__desc">{{localize "BUXA.Rp.CardHint"}}</div></div>
+    <label class="bxf-switch"><input type="checkbox" data-path="roleplay.image.card" data-type="bool" {{#if card}}checked{{/if}} aria-label="{{localize "BUXA.Rp.Card"}}"><span></span></label></div>
+  <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Rp.Table"}}</div><div class="bxf-config__desc">{{localize "BUXA.Rp.TableHint"}}</div></div>
+    <label class="bxf-switch"><input type="checkbox" data-path="roleplay.image.table" data-type="bool" {{#if table}}checked{{/if}} aria-label="{{localize "BUXA.Rp.Table"}}"><span></span></label></div>
+  {{/if}}
+</div>
