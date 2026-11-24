@@ -9,7 +9,7 @@ import { increaseTarget } from "../../core/trees/rewards.mjs";
 let read = null;
 let cached = null;
 
-/** source() → { cfg (normalized progression config), icons (giveIcons setting), L } */
+/** source() → { cfg (normalized progression config), icons (giveIcons setting), treeIcons (world switch), L } */
 export function setGives(source) { read = source; cached = null; }
 
 /** The world changed what can be given (progression or icon settings): build the catalog again on next use. */
@@ -19,9 +19,30 @@ export function invalidateGives() { cached = null; }
 export function catalog() {
   if (!read) return giveCatalog(null, null, (k) => k);
   if (cached) return cached;
-  const { cfg, icons, L } = read();
+  const { cfg, icons, L, treeIcons = true } = read();
   cached = giveCatalog(cfg, icons, L);
+  cached.treeIcons = treeIcons !== false;
   return cached;
+}
+
+/** Board 75: the world switch "Icons on skill tree nodes" (on unless the GM turned it off). */
+export const treeIconsOn = () => catalog().treeIcons !== false;
+
+/**
+ * Board 75: a stat node without a picture, as short text: { value: "+2", short: "STR", color } from the first stat it
+ * gives, or null. The short name is the stat's first three letters (HP / MP keep their key).
+ */
+export function nodeStatText(node) {
+  for (const rank of node?.ranks ?? []) {
+    for (const w of rank.rewards ?? []) {
+      if (w.kind !== "stat" || !Number.isFinite(w.value)) continue;
+      const e = catalog().find(increaseTarget(w.target));
+      if (!e) continue;
+      const short = e.target.kind === "resource" ? String(e.target.key).toUpperCase().slice(0, 3) : String(e.label).replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase();
+      return { value: `${w.value > 0 ? "+" : ""}${w.value}${w.mode === "percent" ? "%" : ""}`, short, color: e.color };
+    }
+  }
+  return null;
 }
 
 /** "Strength", "Strength modifier", "Mana max"… or the raw key when the world no longer has it. */

@@ -25,7 +25,9 @@ export function prepareItemDisplayView({ draft, counts = {}, errors = [], dirty 
       choice("mainDice", "BUXA.Config.MainDiceLabel", "BUXA.IDS.MainDiceHint", "BUXA.Config.MainDice"),
       choice("rollNote", "BUXA.Config.RollNoteLabel", "BUXA.IDS.RollNoteHint", "BUXA.Config.RollNote"),
       sw("ranges", "BUXA.IDS.Ranges", "BUXA.IDS.RangesHint", "Lines"),
-      sw("framedArt", "BUXA.Config.FramedArt", "BUXA.Config.Explain.framedArt")
+      sw("framedArt", "BUXA.Config.FramedArt", "BUXA.Config.Explain.framedArt"),
+      sw("giveIcons", "BUXA.Config.GiveIcons", "BUXA.Config.Explain.giveIcons"),
+      { isSwitch: true, path: "treeIcons", title: L("BUXA.IDS.TreeIcons"), hint: L("BUXA.IDS.TreeIconsHint"), on: draft.treeIcons !== false, differ: "" }
     ],
     lineRows: [
       { kind: "seg", title: L("BUXA.Config.LockedValueLabel"), hint: L("BUXA.IDS.LockedHint"), options: seg("line.lockedValue", LINE_CHOICES.lockedValue, draft.line.lockedValue, "BUXA.Config.LockedValue"), differ: differ("line.lockedValue", "Lines") },

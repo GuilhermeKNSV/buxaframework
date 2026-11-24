@@ -20,7 +20,9 @@ export const BUILTIN_ITEM = Object.freeze({
   ranges: true,
   framedArt: false,
   // Items R84: remove the flat dark square behind monochrome icons on Buxa surfaces.
-  plainIcon: false
+  plainIcon: false,
+  // Board 75 (1A): Gives lines with the icon of what they give, or text only.
+  giveIcons: true
 });
 export const BUILTIN_LINE = Object.freeze({ lockedValue: "show", hiddenStyle: "placeholder", placeholder: "", condition: "auto" });
 export const BUILTIN_NEW_ITEM = Object.freeze({ rarity: "common", descriptionMode: "standard", stackSize: 99 });
@@ -44,7 +46,9 @@ export const defaultItemDisplay = () => ({
   line: { ...BUILTIN_LINE },
   newItem: { ...BUILTIN_NEW_ITEM },
   look: { ...BUILTIN_LOOK, beamOpacity: {} },
-  weightUnit: "lb"
+  weightUnit: "lb",
+  // Board 75: stat nodes in skill trees show the stat's icon, or what they give as short text.
+  treeIcons: true
 });
 
 /** Fills missing parts with built-ins and reports bad values ("path: message"). */
@@ -57,7 +61,8 @@ export function normalizeItemDisplay(stored) {
     line: { ...d.line, ...(isPlainObject(s.line) ? s.line : {}) },
     newItem: { ...d.newItem, ...(isPlainObject(s.newItem) ? s.newItem : {}) },
     look: { ...d.look, ...(isPlainObject(s.look) ? s.look : {}), beamOpacity: isPlainObject(s.look?.beamOpacity) ? { ...s.look.beamOpacity } : {} },
-    weightUnit: s.weightUnit ?? d.weightUnit
+    weightUnit: s.weightUnit ?? d.weightUnit,
+    treeIcons: s.treeIcons ?? d.treeIcons
   };
   const errors = [];
   for (const key of Object.keys(v.item)) {
@@ -75,6 +80,7 @@ export function normalizeItemDisplay(stored) {
   if (!DESCRIPTION_MODES.includes(v.newItem.descriptionMode)) errors.push("newItem.descriptionMode: off, standard or modular");
   if (!(Number.isInteger(v.newItem.stackSize) && v.newItem.stackSize >= 1 && v.newItem.stackSize <= 999999)) errors.push("newItem.stackSize: 1 to 999999");
   if (!WEIGHT_UNITS.includes(v.weightUnit)) errors.push("weightUnit: lb or kg");
+  if (typeof v.treeIcons !== "boolean") errors.push("treeIcons: on or off");
   const pct = (n) => Number.isInteger(n) && n >= 0 && n <= 200;
   if (typeof v.look.animated !== "boolean") errors.push("look.animated: on or off");
   if (typeof v.look.nameColor !== "boolean") errors.push("look.nameColor: on or off");

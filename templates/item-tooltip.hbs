@@ -14,7 +14,7 @@
   {{#each decoBeforeDice}}<div class="bxf-itip__deco{{#if (eq kind "divider")}} is-divider{{/if}}"{{#if color}} style="color: {{color}}"{{/if}}>{{text}}</div>{{/each}}
   {{#each dice}}<div class="bxf-itip__dice" style="{{style}}"><b>{{formula}}</b> <span>{{label}}</span>{{#if range}} <span class="bxf-itip__muted">{{range}}</span>{{/if}}{{#if tag}} <span class="bxf-tag">{{tag}}</span>{{/if}}</div>{{/each}}
   {{#each lines}}
-  <div class="bxf-itip__line bxf-line--{{kind}}{{#if tone}} is-{{tone}}{{/if}}" style="{{style}}">{{#if iconSvg}}{{{iconSvg}}}{{else}}{{#if star}}★{{else}}◇{{/if}}{{/if}} {{#if value}}<b>{{value}}</b> {{/if}}{{text}}{{#if condition}} <em>{{condition}}</em>{{/if}}{{#if passiveTag}} <span class="bxf-tag">{{passiveTag}}</span>{{/if}}{{#if tagText}} <span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}</div>
+  <div class="bxf-itip__line bxf-line--{{kind}}{{#if tone}} is-{{tone}}{{/if}}" style="{{style}}">{{#unless bare}}{{#if iconSvg}}{{{iconSvg}}}{{else}}{{#if star}}★{{else}}◇{{/if}}{{/if}} {{/unless}}{{#if value}}<b>{{value}}</b> {{/if}}{{#if nameColor}}<span style="color: {{nameColor}}">{{text}}</span>{{else}}{{text}}{{/if}}{{#if condition}} <em>{{condition}}</em>{{/if}}{{#if passiveTag}} <span class="bxf-tag">{{passiveTag}}</span>{{/if}}{{#if tagText}} <span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}</div>
   {{/each}}
   {{#each decoAfterDice}}<div class="bxf-itip__deco{{#if (eq kind "divider")}} is-divider{{/if}}"{{#if color}} style="color: {{color}}"{{/if}}>{{text}}</div>{{/each}}
   {{#each decoBeforeDescription}}<div class="bxf-itip__deco{{#if (eq kind "divider")}} is-divider{{/if}}"{{#if color}} style="color: {{color}}"{{/if}}>{{text}}</div>{{/each}}

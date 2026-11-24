@@ -46,6 +46,9 @@ export const DISPLAY_DEFAULTS = Object.freeze({
   mainDice: "first",
   rollNote: "full",
   framedArt: false,
+  plainIcon: false,
+  // Board 75 (1A): stat lines show what they give as an icon, or as text in the stat's colour.
+  giveIcons: true,
   gmTags: true
 });
 export const DISPLAY_CHOICES = Object.freeze({

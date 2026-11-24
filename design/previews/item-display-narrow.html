@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
 <link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
 <link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
 <body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-progression-settings bxf-item-display-settings themed theme-dark" style="position:relative;width:700px;height:680px;display:flex;flex-direction:column">
@@ -65,6 +66,18 @@
           <div class="bxf-trow__text"><div class="bxf-trow__title">Frame the image</div><div class="bxf-config__desc">A framed square instead of free art with a glow.</div></div>
           
           <label class="bxf-switch"><input type="checkbox" data-path="item.framedArt" data-type="bool"  aria-label="Frame the image"><span></span></label>
+          
+        </div>
+        <div class="bxf-trow">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">Gives icons</div><div class="bxf-config__desc">Stat lines (+2 Wisdom…) show the icon of what they give. Off: text only, the name in that stat&#x27;s colour.</div></div>
+          
+          <label class="bxf-switch"><input type="checkbox" data-path="item.giveIcons" data-type="bool" checked aria-label="Gives icons"><span></span></label>
+          
+        </div>
+        <div class="bxf-trow">
+          <div class="bxf-trow__text"><div class="bxf-trow__title">Icons on skill tree nodes</div><div class="bxf-config__desc">Stat nodes show the stat&#x27;s icon. Off: what they give as short text (+2 STR). A node with its own picture keeps it.</div></div>
+          
+          <label class="bxf-switch"><input type="checkbox" data-path="treeIcons" data-type="bool" checked aria-label="Icons on skill tree nodes"><span></span></label>
           
         </div>
       </div>

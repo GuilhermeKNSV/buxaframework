@@ -691,7 +691,8 @@
         "actorLevel": "\"Requires Level 14 · you are 9\"",
         "gmTags": "HIDDEN / LOCKED / GM ONLY tags on your view of the sheet",
         "framedArt": "A framed square instead of free art with a glow.",
-        "plainIcon": "Removes the flat dark square behind a monochrome icon on Buxa sheets, tiles and tooltips."
+        "plainIcon": "Removes the flat dark square behind a monochrome icon on Buxa sheets, tiles and tooltips.",
+        "giveIcons": "Stat lines (+2 Wisdom…) show the icon of what they give. Off: text only, the name in that stat's colour."
       },
       "ShortMode": {
         "flat": "Flat",
@@ -760,7 +761,8 @@
       "WeightUnitWorld": "Weight is shown in {unit} — the unit is set for the whole world in Item display defaults.",
       "PlainIcon": "Plain icon",
       "ConfigureBuxa": "Configure (Buxa)",
-      "Image": "Picture"
+      "Image": "Picture",
+      "GiveIcons": "Gives icons"
     },
     "Roll": {
       "advantage": "Advantage",
@@ -1420,7 +1422,9 @@
       "BgStrength": "Background strength",
       "BgBrightness": "Background brightness",
       "BeamOpacity": "Beam opacity per rarity",
-      "BeamOpacityHint": "How strong each rarity's loot beam is on the map (0 = no beam)."
+      "BeamOpacityHint": "How strong each rarity's loot beam is on the map (0 = no beam).",
+      "TreeIcons": "Icons on skill tree nodes",
+      "TreeIconsHint": "Stat nodes show the stat's icon. Off: what they give as short text (+2 STR). A node with its own picture keeps it."
     },
     "Writing": {
       "ShowType": "Show the type label",

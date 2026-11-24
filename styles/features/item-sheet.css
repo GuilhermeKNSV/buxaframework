@@ -42,6 +42,13 @@
   }
   .bxf .bxf-card__art.is-framed { right: 2px; top: 0; width: 88px; height: 88px; background: var(--bxf-surface-2); outline: 1px solid var(--c); outline-offset: -1px; }
   .bxf .bxf-card__art.is-framed img { inset: 8px; width: 72px; height: 72px; }
+  /* Board 75 (B + C): the pile's count on the picture's corner; the most a pile holds as a small label. */
+  .bxf .bxf-card__count { position: absolute; right: 4px; bottom: 4px; z-index: 1; padding: 2px 7px; background: var(--bxf-surface-0);
+    border: 1px solid var(--c, var(--bxf-line-strong)); color: var(--bxf-text-strong); font: 700 15px/1.2 var(--bxf-font-display); letter-spacing: .02em; }
+  .bxf .bxf-card__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .bxf .bxf-card__chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border: 1px solid color-mix(in srgb, var(--c, var(--bxf-accent)) 45%, transparent);
+    color: var(--bxf-text-body); font: 500 12px/1.3 var(--bxf-font-sans); }
+  .bxf .bxf-card__chip i { color: var(--c, var(--bxf-accent)); font-size: 11px; }
 
   .bxf .bxf-rule { position: relative; height: 1px; margin: 2px 0;
     background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 55%, var(--bxf-line-strong)) 18%, color-mix(in srgb, var(--c) 55%, var(--bxf-line-strong)) 82%, transparent); }

@@ -92,3 +92,52 @@ describe("charges on the sheet", () => {
     expect(sheet(undefined, { owned: false }).actions.show).toBe(false);
   });
 });
+
+import { defaultItemRules as freshRules } from "../src/core/items/rules.mjs";
+import { normalizeItemDisplay, defaultItemDisplay } from "../src/core/items/display-defaults.mjs";
+import { setGives, treeIconsOn, nodeStatText } from "../src/ui/base/gives.mjs";
+describe("board 75: gives icons off, and the stack look", () => {
+  const withGive = (display) => ({ ...freshRules(), rarity: "rare", display,
+    increases: [{ id: "i0", target: { kind: "attribute", key: "wis", field: "value" }, mode: "flat", value: 2, activation: "equipped", discovery: "revealed" }] });
+  it("an item may set gives icons and plain icon on its own (both valid)", () => {
+    expect(validateItemRules(withGive({ giveIcons: false, plainIcon: true }))).toEqual([]);
+    expect(validateItemRules(withGive({ giveIcons: "no" }))[0]).toMatch(/^display\.giveIcons/);
+  });
+  it("icons off: the stat line keeps its words with no icon, the name in its colour", () => {
+    setGives(() => ({ cfg: { attributes: [{ id: "wis", ability: "wis", label: "Wisdom" }] }, icons: null, L: (k) => k }));
+    const on = ctx(withGive(undefined)).lines.find((l) => l.value === "+2");
+    const off = ctx(withGive({ giveIcons: false })).lines.find((l) => l.value === "+2");
+    expect(on.bare).toBeUndefined();
+    expect(off).toMatchObject({ bare: true, give: null });
+    expect(on.give.color).toBeTruthy();
+    expect(off.nameColor).toBe(on.give.color);
+    setGives(null);
+  });
+  it("tree nodes as text: +2 WIS in the stat's colour", () => {
+    setGives(() => ({ cfg: { attributes: [{ id: "wis", ability: "wis", label: "Wisdom" }] }, icons: null, L: (k) => k, treeIcons: false }));
+    expect(treeIconsOn()).toBe(false);
+    expect(nodeStatText({ ranks: [{ rewards: [{ kind: "stat", target: { kind: "attribute", key: "wis" }, value: 2, mode: "flat" }] }] })).toMatchObject({ value: "+2", short: "WIS" });
+    expect(nodeStatText({ ranks: [{ rewards: [{ kind: "item" }] }] })).toBeNull();
+    setGives(null);
+  });
+  it("the world switch is the default; the item's own choice wins", () => {
+    const world = { ...defaultItemDisplay(), item: { ...defaultItemDisplay().item, giveIcons: false } };
+    const c = prepareItemSheetContext({ item: { name: "T", img: "x", typeName: "Loot", weight: 1, flagRules: withGive(undefined), actor: null }, isGM: false, defaults: world, localize, format, targetLabel: (t) => t.key });
+    expect(c.view.display.giveIcons).toBe(false);
+    const own = prepareItemSheetContext({ item: { name: "T", img: "x", typeName: "Loot", weight: 1, flagRules: withGive({ giveIcons: true }), actor: null }, isGM: false, defaults: world, localize, format, targetLabel: (t) => t.key });
+    expect(own.view.display.giveIcons).toBe(true);
+  });
+  it("tree icons are a world switch, on by default", () => {
+    expect(normalizeItemDisplay({}).value.treeIcons).toBe(true);
+    expect(normalizeItemDisplay({ treeIcons: false }).value.treeIcons).toBe(false);
+    expect(normalizeItemDisplay({ treeIcons: 1 }).errors).toContain("treeIcons: on or off");
+  });
+  it("a stack: count on the picture when there are several, the most as a label, no longer in the footer", () => {
+    const rules = { ...freshRules(), stack: { key: "bx-p", max: 50 } };
+    const c = ctx(rules, { item: { quantity: 12, weight: 0.1 } });
+    expect(c.stack).toEqual({ max: "Stacks to 50", count: "×12" });
+    expect(c.meta).not.toMatch(/Stacks/);
+    expect(ctx(rules, { item: { quantity: 1 } }).stack.count).toBe("");
+    expect(ctx(freshRules()).stack).toBeNull();
+  });
+});

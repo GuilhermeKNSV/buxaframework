@@ -70,7 +70,6 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
 
   // Board 69: the type is already under the name; the footer keeps only what is not said elsewhere.
   const metaParts = [];
-  if (rules.stack?.max > 1) metaParts.push(format("BUXA.Item.StacksTo", { n: rules.stack.max }));
   if (display.weight && !["magic", "passive", "branch"].includes(rules.kind) && Number.isFinite(item.weight) && item.weight > 0) {
     metaParts.push(format(display.weightUnit === "kg" ? "BUXA.Item.WeightKg" : "BUXA.Item.Weight", { weight: item.weight }));
   }
@@ -100,6 +99,8 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     lines.push({ kind: "use", value: u.amount, text: u.resource, condition: localize("BUXA.Item.WhenUsedLine"), tone: u.down ? "down" : "up",
       give: giveIcon({ kind: "resource", key: rules.onUse[i].resource, field: "value" }), iconSvg: "", style: "" });
   }
+  // Board 75 (1A): icons off → the line keeps its words, the name in the colour of what it gives.
+  if (display.giveIcons === false) for (const l of lines) if (l.give) { l.nameColor = l.give.color; l.give = null; l.bare = true; }
   const actions = {
     // Board 69 (F1): Use only when using the item does something.
     show: usable && (usedElsewhere || doesSomethingOnUse(rules)),
@@ -120,6 +121,8 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     actions,
     name: item.name,
     img: item.img,
+    // Board 75 (B + C): how many are in this pile on the picture's corner, and the most a pile holds as a label.
+    stack: rules.stack?.max > 1 ? { max: format("BUXA.Item.StacksTo", { n: rules.stack.max }), count: Number(item.quantity) > 1 ? `×${item.quantity}` : "" } : null,
     framedArt: Boolean(framedArt ?? view.display.framedArt),
     plainIcon: view.display.plainIcon === true,
     rarityColor: rarityColorVar(view.rarity),

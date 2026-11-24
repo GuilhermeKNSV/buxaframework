@@ -68,7 +68,8 @@ export function buildItemView({ rules, isGM, stats = null, actorLevel = null, ta
       tint: display.tint,
       rollNote: display.rollNote,
       framedArt: display.framedArt,
-      plainIcon: display.plainIcon
+      plainIcon: display.plainIcon,
+      giveIcons: display.giveIcons !== false
     },
     uses: rules.uses ? { max: rules.uses.max } : null
   };

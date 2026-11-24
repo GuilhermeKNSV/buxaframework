@@ -22,7 +22,7 @@
       <h2 class="bxf-card__name">{{name}}</h2>
       <div class="bxf-card__kind">{{kindText}}{{#if kindBadge}} <span class="bxf-card__badge">✦ {{kindBadge}}</span>{{/if}}</div>
       {{#if granted}}<div class="bxf-card__granted"><i class="fa-solid fa-diagram-project" inert></i> {{granted}}</div>{{/if}}
-      <div class="bxf-card__art{{#if framedArt}} is-framed{{/if}}"><img src="{{img}}" alt="" class="{{#if plainIcon}}bxf-plain-icon{{/if}}"></div>
+      <div class="bxf-card__art{{#if framedArt}} is-framed{{/if}}"><img src="{{img}}" alt="" class="{{#if plainIcon}}bxf-plain-icon{{/if}}">{{#if stack.count}}<span class="bxf-card__count">{{stack.count}}</span>{{/if}}</div>
     </header>
     <div class="bxf-rule"></div>
 
@@ -38,12 +38,13 @@
 
     {{#each lines}}
     <div class="bxf-line bxf-line--{{kind}}{{#if style}} is-styled{{/if}}{{#if tone}} is-{{tone}}{{/if}}" style="{{style}}">
-      {{#if iconSvg}}{{{iconSvg}}}{{else if give}}<span class="bxf-giveic" style="--gc: {{give.color}}"><img src="{{give.src}}" alt=""></span>{{else}}{{#if star}}<span class="bxf-star">★</span>{{else}}<i></i>{{/if}}{{/if}}
-      <span>{{#if value}}<b>{{value}}</b> {{/if}}{{text}}{{#if condition}} <em>{{condition}}</em>{{/if}}</span>
+      {{#if bare}}{{else if iconSvg}}{{{iconSvg}}}{{else if give}}<span class="bxf-giveic" style="--gc: {{give.color}}"><img src="{{give.src}}" alt=""></span>{{else}}{{#if star}}<span class="bxf-star">★</span>{{else}}<i></i>{{/if}}{{/if}}
+      <span>{{#if value}}<b>{{value}}</b> {{/if}}{{#if nameColor}}<span class="bxf-line__name" style="color: {{nameColor}}">{{text}}</span>{{else}}{{text}}{{/if}}{{#if condition}} <em>{{condition}}</em>{{/if}}</span>
       {{#if passive}}<span class="bxf-tag">{{localize "BUXA.Sheet.Passive"}}</span>{{/if}}
       {{#if tagText}}<span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}
     </div>
     {{/each}}
+    {{#if stack}}<div class="bxf-card__chips"><span class="bxf-card__chip"><i class="fa-solid fa-layer-group" inert></i>{{stack.max}}</span></div>{{/if}}
 
     {{#if charges}}
     <div class="bxf-rule"></div>
