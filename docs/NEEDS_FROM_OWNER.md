@@ -593,3 +593,13 @@ Reload Foundry once (new settings and templates). Settings → Combat & death ha
 - Zoom and pan: mouse wheel zooms around the cursor, drag moves, the window bar has − / % / + / fit.
 - "Show to the table" on: whoever has the item (and the GM) gets a "Show to the table" button; every other connected player gets a window "Aria shows: Sealed Letter" and closes it themselves. Showing it again replaces their window. Nothing is saved; players who log in later do not get it.
 - Check: the window takes the picture's shape on open; a very big map stays on screen; the item tooltip in the inventory still shows the normal card.
+
+## Buxa AI Bridge add-on (board 74 A, 2026-11-23)
+Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, linked into `Data/modules`). Codex's folder: `D:\Foundrydata\Data\buxa-ai`.
+- Restart Foundry, enable **Buxa AI Bridge** in Manage Modules (it needs Buxa Framework on).
+- Compendium sidebar → **AI Bridge** (GM only). Setup tab: Copy the folder and the first message.
+- Open Codex with `D:\Foundrydata\Data\buxa-ai` as its project folder, and keep its permission to writing inside that folder only (not full access). Ask it for a few items.
+- Back in Foundry: refresh (↻). Check the list, the hover-card preview, an item with an error. Import. The compendium appears; open an item.
+- Ask Codex to change one item (same key): it shows as Changed; import; a backup appears in `Data/buxa-ai-backups`.
+- History → Undo: the added items go, the changed one comes back.
+- Check `Data/buxa-ai/reports/last.json` is written (Codex reads it). UNVERIFIED: that Foundry's upload overwrites the old report.

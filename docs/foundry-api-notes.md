@@ -486,3 +486,8 @@ Status: VERIFIED (client/common source).
 - `HandlebarsApplicationMixin._configureRenderOptions` calls `_configureRenderParts` on every render, so a sheet may swap its part template between renders (effect sheet, Roleplay picture).
 - Clicks anywhere in the application element (window header included) go through `data-action`, so buttons added to `.window-header` use the app's actions (zoom bar, "Picture").
 - "Show to the table" uses the module socket (`module.buxaframework`, kind `rp-show`) emitted by any user; receivers check it with `readTableShow` (picture paths and http(s)/data:image only).
+
+## Files and compendiums from a module (V14 build 369, read 2026-11-23, for the AI Bridge add-on)
+- `FilePicker.implementation.browse("data", dir)` → `{ dirs, files }` (socket `manageFiles`, GM); `createDirectory("data", path)` rejects if it exists; `upload("data", dir, File, {}, { notify:false })` posts to the upload URL. `.json` is uploadable (`CONST.TEXT_FILE_EXTENSIONS`). Overwrite of an existing file: UNVERIFIED.
+- `CompendiumCollection.createCompendium({ label, name, type: "Item" })` (GM only; the sidebar's own create passes `{label, type}`); `pack.deleteCompendium()`.
+- DataModel constructor `strict` defaults to true: `new Item.implementation(data)` throws on invalid data, so data can be checked before any write.

@@ -55,7 +55,7 @@ import { createYouTube } from "./integrations/youtube.mjs";
 import { installPlaylistTracks, youtubeEnded, youtubeFailed } from "./integrations/playlist-tracks.mjs";
 import { setupSound } from "./ui/sound/sound-setup.mjs";
 import { setupTrees } from "./ui/trees/trees-setup.mjs";
-import { setupParty } from "./ui/party/party-setup.mjs"; import { setupGives } from "./ui/gives-setup.mjs"; import { setupHud } from "./ui/hud/hud-setup.mjs"; import { setupEvolutions } from "./ui/evolutions/evolutions-setup.mjs";
+import { setupParty } from "./ui/party/party-setup.mjs"; import { createBridgeApi } from "./services/bridge-api.mjs"; import { setupGives } from "./ui/gives-setup.mjs"; import { setupHud } from "./ui/hud/hud-setup.mjs"; import { setupEvolutions } from "./ui/evolutions/evolutions-setup.mjs";
 import { createNewDocumentClass } from "./ui/apps/new-document.mjs";
 import { createDocEditorClass } from "./ui/apps/doc-editor.mjs";
 import { SETTING_DEFINITIONS } from "./data/settings.mjs";
@@ -458,7 +458,7 @@ Hooks.once("init", () => {
   setupParty({ env: globalThis, gateway: runtime.gateway, authority: runtime.authority, BuxaAppMixin, registry: runtime.registry, inventory, sheets, transfers, askQuantity: (i) => lootCanvas.askQuantity(i), trees: treesSetup.trees, treeSheet: treesSetup.sheetTab, itemUse }); // board 64
   const hudApi = setupHud({ env: globalThis, registry: runtime.registry, gateway: runtime.gateway, effectRuntime, effects, progression, itemUse, explainUse: (res) => explainUse(res, (k) => game.i18n.localize(k)), invTab: sheets.invTab, openLooks: sheets.openLooks }); runtime.evolutions = setupEvolutions({ env: globalThis, gateway: runtime.gateway, registry: runtime.registry }); // boards 67 / 68 / 70
   // M10-3: KILL / LOOT over NPC tokens (GM) and double-click a corpse to open it (everyone).
-  sheets.corpse?.start(); Hooks.once("ready", () => sheets.tableShow.start());
+  sheets.corpse?.start(); Hooks.once("ready", () => sheets.tableShow.start()); game.modules.get(MODULE_ID).api = createBridgeApi({ cardHtml: sheets.cardHtml }); // board 74: the AI Bridge add-on
   hudApi.setKill(createKillCanvas({ env: globalThis, kill: combatSvc.kill, openCorpse: (t, at) => sheets.corpse?.open(t, at), notify: notices, why: (c) => (game.i18n.has(`BUXA.Kill.Why.${c}`) ? game.i18n.localize(`BUXA.Kill.Why.${c}`) : c) })).start();
   // M10-4 (board 36): Buxa's combat pane in the sidebar; the world setting "combatPane" off keeps Foundry's tracker.
   // Board 38 A: Buxa's combat carousel above the map (settings carousel*); replaces the Combat Tracker Dock addon.

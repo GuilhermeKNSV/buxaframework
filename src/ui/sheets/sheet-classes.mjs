@@ -319,7 +319,14 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   class NpcSheet extends ActorSheet {}
   // Corpse windows (M10-3, board 37): what is left on a dead NPC, taken through the GM.
   const corpse = kill ? createCorpseWindows(applications, BuxaAppMixin, { env, kill, myActor }) : null;
-  return { tableShow, ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows, corpse, invTab, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null };
+  /** The Buxa hover card of any item, saved or not (the AI Bridge add-on previews items before they exist). */
+  async function cardHtml(item) {
+    const L = (k) => env.game.i18n.localize(k);
+    const ctx = itemContextFor(item);
+    const data = buildTooltipContext(ctx, { quantity: item._source?.system?.quantity ?? 1, rarityLabel: L(`BUXA.Rarity.${ctx.view.rarity}`), localize: L, format: (k, d) => env.game.i18n.format(k, d) });
+    return env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/item-tooltip.hbs`, data);
+  }
+  return { cardHtml, tableShow, ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows, corpse, invTab, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null };
 }
 
 /** What an increase targets, named from the give catalog (board 65); the raw key when the world lost it. */
