@@ -16,7 +16,7 @@ export function createItemDirectoryClass(applications, { env, gateway, effects =
     env, gateway, type: "Item", key: "items",
     Base: (apps) => apps.sidebar.tabs.ItemDirectory,
     segments: [{ id: "items", test: (d) => !d.effect }, { id: "effects", test: (d) => d.effect }],
-    sorts: ["manual", "name", "rarity"],
+    sorts: ["manual", "name", "rarity", "newest"],
     docOf: (item, { L, F }) => {
       const rules = readItemRules(item._source?.flags?.[MODULE_ID]?.item);
       const effect = effectOf(rules);

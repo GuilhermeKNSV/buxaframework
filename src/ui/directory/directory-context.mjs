@@ -76,6 +76,6 @@ export function buildPanelView(folders, docs, folderId, s, o) {
     entries: c.entries.map((d) => cardOf(d, L, F)),
     count: entriesText(F, descendants(ix, docs, folderId).entries.length),
     empty: !c.folders.length && !c.entries.length, emptyText: L("BUXA.Dir.FolderEmpty"),
-    canCreate: o.canCreate === true
+    canCreate: o.canCreate === true, sortLabel: o.sortLabel ?? "", sortIcon: o.sortIcon ?? ""
   };
 }

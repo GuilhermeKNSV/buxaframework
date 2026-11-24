@@ -13,7 +13,9 @@ import { RARITIES } from "../rarity.mjs";
 
 export const DIRECTORY_VERSION = 1;
 export const ROLES = Object.freeze(["main", "tab"]);
-export const SORTS = Object.freeze(["manual", "name", "rarity"]);
+export const SORTS = Object.freeze(["manual", "name", "rarity", "newest"]);
+/** Folders have no rarity or creation time of their own: those sorts show folders by name. */
+const folderSort = (sort) => (sort === "rarity" || sort === "newest" ? "name" : sort);
 /** The view of the Main tab (Main folder plus everything not under a custom tab). */
 export const MAIN_TAB = "main";
 
@@ -63,6 +65,8 @@ export function sortEntries(list, mode = "manual") {
   const out = [...list];
   if (mode === "name") return out.sort(byName);
   if (mode === "rarity") return out.sort((a, b) => rank(b.rarity) - rank(a.rarity) || byName(a, b));
+  // Newest first (owner 2026-11-24): by when the document was made; unknown times go last.
+  if (mode === "newest") return out.sort((a, b) => (b.created ?? 0) - (a.created ?? 0) || byName(a, b));
   return out.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || byName(a, b));
 }
 
@@ -79,7 +83,7 @@ export function viewOf(ix, docs, tab, { sort = "manual" } = {}) {
   const entries = docs.filter((d) => (d.folder && ix.byId.has(d.folder) ? d.folder : null) === parent);
   return {
     tab: active, main: ix.main,
-    folders: sortEntries(folders, sort === "rarity" ? "name" : sort),
+    folders: sortEntries(folders, folderSort(sort)),
     entries: sortEntries(entries, sort)
   };
 }
@@ -87,7 +91,7 @@ export function viewOf(ix, docs, tab, { sort = "manual" } = {}) {
 /** Folders and entries directly inside one folder (a panel, design option A). */
 export function contentsOf(ix, docs, folderId, { sort = "manual" } = {}) {
   return {
-    folders: sortEntries(ix.kids.get(folderId) ?? [], sort === "rarity" ? "name" : sort),
+    folders: sortEntries(ix.kids.get(folderId) ?? [], folderSort(sort)),
     entries: sortEntries(docs.filter((d) => d.folder === folderId), sort)
   };
 }

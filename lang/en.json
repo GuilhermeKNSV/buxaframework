@@ -2122,7 +2122,8 @@
         "manual": "Sort: your order",
         "name": "Sort: name",
         "rarity": "Sort: rarity",
-        "level": "Sort: level"
+        "level": "Sort: level",
+        "newest": "Sort: newest first"
       },
       "NewFolder": "+ New folder",
       "CreateHere": "Create here",
@@ -2202,6 +2203,15 @@
         "Ask": "Delete {n} documents for good? {names}. This cannot be undone.",
         "Failed": "Some could not be deleted.",
         "Left": "{n} could not be deleted (you may not have the right to)."
+      },
+      "SortTitle": "Sort items",
+      "SortEvery": "Every folder",
+      "SortBy": {
+        "manual": "Your order",
+        "name": "Name (A–Z)",
+        "rarity": "Rarity (highest first)",
+        "newest": "Newest first",
+        "level": "Level"
       }
     },
     "Set": {

@@ -39,7 +39,7 @@ export function createActorDirectoryClass(applications, { env, gateway, openNew 
     env, gateway, type: "Actor", key: "actors", edit,
     Base: (apps) => apps.sidebar.tabs.ActorDirectory,
     segments: [{ id: "characters", test: (d) => !d.npc }, { id: "npcs", test: (d) => d.npc }],
-    sorts: ["manual", "name"],
+    sorts: ["manual", "name", "newest"],
     docOf: (actor, { L }) => {
       const npc = actor.type === "npc";
       const hpRaw = actor.system?.attributes?.hp;
@@ -66,7 +66,7 @@ export function createSceneDirectoryClass(applications, { env, gateway }) {
     env, gateway, type: "Scene", key: "scenes",
     Base: (apps) => apps.sidebar.tabs.SceneDirectory,
     segments: [{ id: "scenes", test: () => true }],
-    sorts: ["manual", "name"],
+    sorts: ["manual", "name", "newest"],
     docOf: (scene, { L }) => ({
       id: scene.id, uuid: scene.uuid, name: scene.name, folder: scene._source.folder ?? null, sort: scene.sort ?? 0, label: "",
       card: sceneCard({ thumb: scene.thumb, bg: scene.firstLevel?.background?.color?.css ?? "", active: scene.active, navigation: scene.navigation, width: scene.width, height: scene.height, gridSize: scene.grid?.size ?? 100 },

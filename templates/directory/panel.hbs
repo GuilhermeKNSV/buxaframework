@@ -2,6 +2,7 @@
 <section class="bxf-dir__pane" data-panel="{{id}}" style="--f: {{color}}">
   <header class="bxf-dir__phead">
     <span class="bxf-dir__ptitle">{{name}}</span>
+    {{#if sortIcon}}<button type="button" class="bxf-dir__ibtn" data-panel-sort="{{id}}" aria-label="{{sortLabel}}"><i class="fa-solid {{sortIcon}}" inert></i></button>{{/if}}
     {{#if canCreate}}<button type="button" class="bxf-dir__ibtn" data-panel-create="{{id}}" aria-label="{{localize "BUXA.Dir.CreateHere"}}"><i class="fa-solid fa-plus" inert></i></button>{{/if}}
     <button type="button" class="bxf-dir__ibtn" data-panel-close="{{id}}" aria-label="{{localize "BUXA.Common.Close"}}"><i class="fa-solid fa-xmark" inert></i></button>
   </header>

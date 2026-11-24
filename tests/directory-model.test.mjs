@@ -198,3 +198,15 @@ describe("actor and scene cards (board 22)", () => {
     expect(c.tags.map((t) => t.text)).toEqual(["Active", "Nav"]);
   });
 });
+
+import { sortEntries as sortBy, contentsOf as inside, indexFolders as index } from "../src/core/directory/model.mjs";
+describe("newest first (owner 2026-11-24)", () => {
+  it("puts the most recently made first; unknown times last; ties by name", () => {
+    const docs = [{ id: "a", name: "Apple", created: 10 }, { id: "b", name: "Bread", created: 30 }, { id: "c", name: "Cheese" }, { id: "d", name: "Ale", created: 30 }];
+    expect(sortBy(docs, "newest").map((d) => d.id)).toEqual(["d", "b", "a", "c"]);
+  });
+  it("folders in a panel stay by name", () => {
+    const ix = index([{ id: "p", name: "Root", parent: null, type: "Item", sort: 0 }, { id: "z", name: "Zeta", parent: "p", type: "Item", sort: 0 }, { id: "y", name: "Alpha", parent: "p", type: "Item", sort: 1 }], "Item");
+    expect(inside(ix, [], "p", { sort: "newest" }).folders.map((f) => f.name)).toEqual(["Alpha", "Zeta"]);
+  });
+});

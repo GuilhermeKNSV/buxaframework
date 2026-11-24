@@ -4,6 +4,7 @@ import { onEscape } from "../base/escape-stack.mjs";
 import { indexFolders, dropFolder, canMoveFolder, nextTabName, planDeleteTab, roleOf, roleFlag, tabOfFolder, MAIN_TAB, SORTS } from "../../core/directory/model.mjs";
 import { buildDirectoryView } from "./directory-context.mjs";
 import { createFolderPanels } from "./folder-panels.mjs";
+import { openItemMenu } from "../base/item-menu.mjs";
 
 const T = `${TEMPLATE_ROOT}/directory`;
 
@@ -24,7 +25,8 @@ export function createDirectoryClass(applications, cfg) {
   const F = (k, d) => env.game.i18n.format(k, d);
   const read = () => { try { return JSON.parse(env.localStorage?.getItem(STORE) ?? "{}") ?? {}; } catch { return {}; } };
   const write = (s) => { try { env.localStorage?.setItem(STORE, JSON.stringify(s)); } catch { /* private window: per-session only */ } };
-  const docOf = (d) => cfg.docOf(d, { L, F });
+  const docOf = (d) => ({ created: d._stats?.createdTime ?? 0, ...cfg.docOf(d, { L, F }) });
+  const SORT_ICONS = { manual: "fa-arrow-down-short-wide", name: "fa-arrow-down-a-z", rarity: "fa-gem", newest: "fa-clock-rotate-left", level: "fa-arrow-down-9-1" };
   const segmentOf = (id) => cfg.segments.find((x) => x.id === id) ?? cfg.segments[0] ?? null;
   const folderOf = (f) => ({ id: f.id, uuid: f.uuid, name: f.name, parent: f._source.folder ?? null, type: f.type, sort: f.sort ?? 0, color: f.color?.css ?? "", flag: f._source.flags?.[MODULE_ID]?.directory });
 
@@ -80,7 +82,7 @@ export function createDirectoryClass(applications, cfg) {
       Object.assign(context, {
         segments: cfg.segments.length > 1 ? cfg.segments.map(({ id }) => ({ id, label: L(`BUXA.Dir.Seg.${id}`), on: seg === id })) : [],
         placeholder: L(`BUXA.Dir.Search.${seg}`),
-        sortLabel: L(`BUXA.Dir.Sort.${this.s.sort}`), sortIcon: { manual: "fa-arrow-down-short-wide", name: "fa-arrow-down-a-z", rarity: "fa-gem" }[this.s.sort],
+        sortLabel: L(`BUXA.Dir.Sort.${this.s.sort}`), sortIcon: SORT_ICONS[this.s.sort],
         createLabel: L(`BUXA.Dir.New.${seg}`),
         canCreateEntry: this._canCreateEntry(), canCreateFolder: this._canCreateFolder()
       });
@@ -374,7 +376,17 @@ export function createDirectoryClass(applications, cfg) {
     }
 
     static #segment(_e, el) { this.sel.clear(); this.s.segment = el.dataset.segment; this.s.query = ""; this.#panels?.closeAll(); this.#remember(); this.render(); }
-    static #sort() { this.s.sort = SORT_LIST[(SORT_LIST.indexOf(this.s.sort) + 1) % SORT_LIST.length]; this.#remember(); this.render(); }
+    static #sort(_e, target) { return this.pickSort(target); }
+    /** One sort for the whole directory and every open folder panel (owner 2026-11-24): a short menu of the choices. */
+    async pickSort(anchor) {
+      const key = await openItemMenu({ anchor, title: L("BUXA.Dir.SortTitle"), subtitle: L("BUXA.Dir.SortEvery"),
+        entries: SORT_LIST.map((k) => ({ key: k, label: L(`BUXA.Dir.SortBy.${k}`), icon: k === this.s.sort ? "use" : "" })) });
+      if (!key || key === this.s.sort || !SORT_LIST.includes(key)) return;
+      this.s.sort = key;
+      this.#remember();
+      this.render();
+    }
+    get sortView() { return { sortLabel: L(`BUXA.Dir.Sort.${this.s.sort}`), sortIcon: SORT_ICONS[this.s.sort] }; }
     static #tab(_e, el) { this.s.tab = el.dataset.tab; this.#panels?.closeAll(); this.#remember(); this.render({ parts: ["directory", "footer"] }); }
     static #openFolder(_e, el) { this.#toggle(el.closest("[data-folder-id]").dataset.folderId, 0); }
     static async #addTab() {

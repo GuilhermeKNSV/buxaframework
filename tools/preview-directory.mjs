@@ -40,7 +40,7 @@ const s = { tab: MAIN_TAB, sort: "manual", query: "", segment: "items", openFold
 const v = buildDirectoryView(folders, docs, s, o);
 const head = { segments: [{ id: "items", label: "Items", on: true }, { id: "effects", label: "Effects", on: false }], placeholder: "Search items", sortLabel: "Sort: your order", sortIcon: "fa-arrow-down-short-wide", createLabel: "New item", canCreateEntry: true, canCreateFolder: true };
 const sidebarHtml = (view, selection = null) => `<section class="tab sidebar-tab directory flexcol bxf bxf-dir active" style="width:300px;height:640px">${tpl("header")(head)}${tpl("list")({ v: view }).replace(/(data-entry-id="(?:e|f)")/g, '$1 data-sel').replace(/class="directory-item entry document bxf-dir__card"([^>]*data-sel)/g, 'class="directory-item entry document bxf-dir__card is-selected"$1')}${tpl("footer")({ tabs: view.tabs, total: view.total, canAddTab: true, selection })}</section>`;
-const panels = s.openFolders.map((id) => tpl("panel")(buildPanelView(folders, docs, id, s, o))).reverse().join("");
+const panels = s.openFolders.map((id) => tpl("panel")(buildPanelView(folders, docs, id, s, { ...o, sortLabel: "Sort: rarity", sortIcon: "fa-gem" }))).reverse().join("");
 const searchView = buildDirectoryView(folders, docs, { ...s, query: "sword" }, o);
 const emptyView = buildDirectoryView([], [], { ...s, openFolders: [] }, { ...o, allDocs: [] });
 

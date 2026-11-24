@@ -38,7 +38,7 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
     menus.forEach((m) => { try { m.close?.({ animate: false }); } catch { /* its menu element is already gone */ } });
     if (!s.openFolders.length || directory.active === false) { host.replaceChildren(); return; }
     const { folders, docs } = data();
-    const o = { type: directory.documentName, localize: L, format: F, canCreate: directory._canCreateEntry() };
+    const o = { type: directory.documentName, localize: L, format: F, canCreate: directory._canCreateEntry(), ...directory.sortView };
     const html = [];
     for (const id of s.openFolders) {
       const v = buildPanelView(folders, docs, id, s, o);
@@ -83,6 +83,8 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
     const depth = panel ? state().openFolders.indexOf(panel.dataset.panel) + 1 : 0;
     const close = t.closest("[data-panel-close]");
     if (close) { const s = state(); s.openFolders = s.openFolders.slice(0, s.openFolders.indexOf(close.dataset.panelClose)); directory.render({ parts: ["directory"] }); return draw(); }
+    const sortBtn = t.closest("[data-panel-sort]");
+    if (sortBtn) return directory.pickSort(sortBtn);
     const add = t.closest("[data-panel-create]");
     if (add) return create(add.dataset.panelCreate);
     const nf = t.closest("[data-panel-folder]");
