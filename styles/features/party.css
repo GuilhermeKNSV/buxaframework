@@ -33,6 +33,14 @@
   .bxf .bxf-party__x { padding-bottom: 8px; color: var(--bxf-ink-muted); }
   .bxf .window-content .bxf-party__setcolor input { width: 60px; height: 32px; padding: 2px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); }
   .bxf .bxf-party__say { margin: 0; color: var(--bxf-ink-muted); font-size: 12.5px; }
+  /* Board 81: the party starts with no storage; one line says how to get some instead of an empty grid. */
+  .bxf .bxf-party__nostore { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 220px; justify-content: center; padding: 34px 24px 24px; text-align: center; border: 1px solid color-mix(in srgb, var(--bxf-accent) 35%, var(--bxf-line)); color: var(--bxf-ink-muted); font-size: 13px; }
+  .bxf .bxf-party__nostore > i { font-size: 30px; color: var(--bxf-ink-faint); }
+  .bxf .bxf-party__nostore > b { color: var(--bxf-text-strong); font-size: 14.5px; }
+  .bxf .bxf-party__nostore > span:not(.bxf-eq__title) { max-width: 280px; }
+  .bxf .bxf-party__sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; padding: 8px 10px; border: 1px solid var(--bxf-line); background: var(--bxf-surface-1); font-size: 13px; color: var(--bxf-text-body); width: fit-content; max-width: 100%; }
+  .bxf .bxf-party__sum > span { color: var(--bxf-ink-faint); }
+  .bxf .bxf-party__sum .is-total { color: var(--bxf-valid); }
   .bxf.bxf-my-btn.bxf-party-btn i { color: var(--bxf-accent); }
   @media (prefers-reduced-motion: reduce) { .bxf .window-content button.bxf-party__tab { transition: none; } }
 }

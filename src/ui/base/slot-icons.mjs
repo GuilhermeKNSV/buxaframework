@@ -19,7 +19,11 @@ const P = {
   potion: "M10 3h4M11 3v5l-4 7a4 4 0 004 6h2a4 4 0 004-6l-4-7V3",
   scroll: "M7 4h11v14a2 2 0 01-2 2H6M7 4a2 2 0 00-2 2v2h2M7 4v14a2 2 0 01-2 2M10 8h5M10 12h5",
   backpack: "M7 7a5 5 0 0110 0v13H7zM9 13h6M10 4V3h4v1",
-  gold: "M12 15a6 3 0 100-6 6 3 0 000 6zM6 12v4c0 1.7 2.7 3 6 3s6-1.3 6-3v-4"
+  gold: "M12 15a6 3 0 100-6 6 3 0 000 6zM6 12v4c0 1.7 2.7 3 6 3s6-1.3 6-3v-4",
+  vehicle: "M3 15V8h12v7M15 10h3l3 3v2h-6M6 18a2 2 0 100-4 2 2 0 000 4zM17 18a2 2 0 100-4 2 2 0 000 4z",
+  mount: "M5 20v-6l-2-3 3-4 3 1 4-3h4l3 4v3l-3 1v7M16 9h.01",
+  base: "M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6",
+  cargo: "M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9M8 6l8 4"
 };
 
 /** Faint outline for an empty slot of this type ("" for unknown types). */

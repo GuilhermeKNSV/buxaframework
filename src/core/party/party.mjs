@@ -11,7 +11,7 @@ import { isPlainObject } from "../deep.mjs";
  * spend: "all" | "gm" | "chosen" (spenders: actor ids) · rewards: "party" | "learner" | "chosen" (receivers: actor ids)
  */
 export const PARTY_VERSION = 1;
-export const PARTY_LIMITS = Object.freeze({ columns: [2, 20], rows: [1, 40], groups: 30, subtabs: 12, actors: 60, rows2: 40, slots: 12, trees: 20, name: 60 });
+export const PARTY_LIMITS = Object.freeze({ columns: [2, 20], rows: [0, 40], groups: 30, subtabs: 12, actors: 60, rows2: 40, slots: 12, trees: 20, name: 60 });
 export const GROUP_SIZES = Object.freeze(["sm", "md", "lg"]);
 export const SUBTAB_KINDS = Object.freeze(["normal", "advanced"]);
 export const SPEND = Object.freeze(["all", "gm", "chosen"]);
@@ -26,7 +26,7 @@ const ids = (v, max = 60) => [...new Set((Array.isArray(v) ? v : []).filter((x) 
 const pick = (v, list, def) => (list.includes(v) ? v : def);
 
 export function defaultParty(name = "The Party") {
-  return { schemaVersion: PARTY_VERSION, name, img: "", color: "#d9b25a", storage: { columns: 12, rows: 8 }, groups: [], subtabs: [], trees: [] };
+  return { schemaVersion: PARTY_VERSION, name, img: "", color: "#d9b25a", storage: { columns: 10, rows: 0 }, groups: [], subtabs: [], trees: [] };
 }
 
 export function readGroup(g) {

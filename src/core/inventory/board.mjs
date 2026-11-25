@@ -58,7 +58,8 @@ export function readBoard(cfg, items, placements, { bonus = 0, worn = null } = {
   const complex = cfg.mode === "complex";
   // Bonus cells: Simple adds slots; Complex adds rows, the unused end of the last row is blocked (D5).
   const slotsTotal = cfg.slots + (complex ? 0 : bonus);
-  const cols = complex ? cfg.columns : Math.min(10, slotsTotal);
+  // Board 81: a party may start with no cells at all (simple mode: one column, no rows; nothing divides by zero).
+  const cols = complex ? cfg.columns : Math.max(1, Math.min(10, slotsTotal));
   const extraRows = complex ? Math.ceil(bonus / cols) : 0;
   const rows = complex ? cfg.rows + extraRows : Math.ceil(slotsTotal / cols);
   const blockedCount = complex ? extraRows * cols - bonus : 0;

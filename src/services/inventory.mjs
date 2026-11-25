@@ -69,6 +69,8 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
    */
   // Board 64: one actor may use its own settings (the party storage's columns × rows), set by the party service.
   let actorConfig = null;
+  // Board 81: one actor may use its own equipment layout (the party's), set by the party service.
+  let actorLayout = null;
   const cfgFor = (actor) => {
     const base = actor?.type === "npc" ? { ...getConfig(), mode: "simple", autoFill: true } : getConfig();
     return actorConfig?.(actor, base) ?? base;
@@ -78,7 +80,7 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   function context(actor, placements = readPlacements(flagOf(actor))) {
     // The actor's level is only needed when an item has a level requirement: read once, on first use.
     let level;
-    return { layout: getLayout(), cfg: cfgFor(actor), items: itemsOf(actor), placements, get level() { return (level ??= levelOf(actor)); } };
+    return { layout: actorLayout?.(actor) ?? getLayout(), cfg: cfgFor(actor), items: itemsOf(actor), placements, get level() { return (level ??= levelOf(actor)); } };
   }
 
   /** The grid: worn items are off it, equipped items' bonus cells are on it (equipment R10, D5). */
@@ -422,5 +424,5 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   const previewSpot = (actor, model, prefer) => findSpot(board(actor), model, { prefer, rot: 0 });
 
   if (!logger) throw new Error("inventory service needs a logger");
-  return { register, setActorConfig: (fn) => { actorConfig = fn; }, board, equipment, context, flagOf, revOf, itemsOf, modelOf, move, merge, split, receive, takeOut, autoPack, previewSpot, bagBoards, bagsOf, moveToBag, packedView };
+  return { register, setActorConfig: (fn) => { actorConfig = fn; }, setActorLayout: (fn) => { actorLayout = typeof fn === "function" ? fn : null; }, board, equipment, context, flagOf, revOf, itemsOf, modelOf, move, merge, split, receive, takeOut, autoPack, previewSpot, bagBoards, bagsOf, moveToBag, packedView };
 }

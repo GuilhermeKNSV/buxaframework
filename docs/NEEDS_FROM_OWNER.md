@@ -608,3 +608,10 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - A weapon with no owner (sidebar or compendium): the dice show "1d6" with a "+STR" chip; the damage type is written under the roll in its colour (Portuguese names too, from dnd5e).
 - Footer: weight · "Lv 8" (red when your level is too low). Charges read "2/3 charges".
 - Icons on rows are now off by default; Buxa Settings → Item display → "Gives icons" brings them back.
+
+## The party starts with nothing (board 81, 2026-11-25)
+- Buxa settings → Equipment layout: a Character / Party switch at the top. The party layout starts empty. Add a Vehicle slot (new types: Vehicle, Mount, Base, Cargo, shown first in gold) and Cargo slots set to Hidden. Apply layout.
+- Make a carriage item: Configure → Equipment → it goes in a Vehicle slot; While worn: +20 inventory cells and unlock the Cargo slots.
+- Party sheet → Party settings → Starting storage: Width and Starting rows (0 rows = no storage). The line under it adds up starting cells and what equipped items give. An existing party keeps its old size (12 × 8) until you set rows to 0.
+- With 0 cells the party storage shows "Nothing to carry things in yet". Equip the carriage on the party: 20 cells (rows of your width) and the Cargo slots appear.
+- Anything the party had equipped in the old character slots goes back to its storage or "Needs a place" (the party now wears the party layout).

@@ -2,12 +2,13 @@
   <aside class="bxf-eqd__palette">
     <span class="bxf-eqd__cap">{{localize "BUXA.EqD.AddSlot"}}</span>
     <div class="bxf-eqd__types">
-      {{#each palette}}<button type="button" class="bxf-eqd__type" data-d-add="{{type}}"><span class="bxf-eqd__tname">{{label}}</span><span class="bxf-eqd__tsize">{{size}}</span><span class="bxf-eqd__plus" aria-hidden="true">+</span></button>{{/each}}
+      {{#each palette}}<button type="button" class="bxf-eqd__type{{#if gold}} is-party{{/if}}" data-d-add="{{type}}"><span class="bxf-eqd__tname">{{label}}</span><span class="bxf-eqd__tsize">{{size}}</span><span class="bxf-eqd__plus" aria-hidden="true">+</span></button>{{/each}}
     </div>
   </aside>
 
   <main class="bxf-eqd__main">
     <div class="bxf-eqd__bar">
+      <div class="bxf-seg bxf-seg--sm">{{#each layouts}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-d-layout="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
       <div class="bxf-seg bxf-seg--sm" role="tablist">{{#each tabs}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-d-tab="{{id}}" role="tab" aria-selected="{{on}}">{{label}}</button>{{/each}}</div>
       {{#if canAddTab}}<button type="button" class="bxf-btn" data-d="addTab">+ {{localize "BUXA.EqD.Tab"}}</button>{{/if}}
       <span class="bxf-eqd__spacer"></span>
@@ -19,6 +20,7 @@
       <span class="bxf-eqd__cap">{{localize "BUXA.EqD.Snap"}}</span>
       <label class="bxf-switch"><input type="checkbox" data-d-field="snap" {{#if snap}}checked{{/if}} aria-label="{{localize "BUXA.EqD.Snap"}}"><span></span></label></span>
     </div>
+    {{#if isParty}}<p class="bxf-eqd__hint">{{localize "BUXA.EqD.PartyHint"}}</p>{{/if}}
     {{#if artDiagonal}}<p class="bxf-eqd__hint">{{localize "BUXA.EqD.PicturesHint"}}</p>{{/if}}
     <div class="bxf-eqd__stage">
       <div class="bxf-eqd__grid{{#if copying}} is-copying{{/if}}" data-d-grid data-cell="{{grid.cell}}" style="width: {{grid.width}}px; height: {{grid.height}}px; --cell: {{grid.cell}}px{{#if grid.bg}}; --eq-bg: url('{{grid.bg}}'){{/if}}; --eq-dim: {{grid.dim}}">

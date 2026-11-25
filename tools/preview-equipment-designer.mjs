@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import Handlebars from "handlebars";
 import { chromium } from "playwright";
-import { defaultEquipmentLayout } from "../src/core/equipment/layout.mjs";
+import { emptyEquipmentLayout, defaultEquipmentLayout } from "../src/core/equipment/layout.mjs";
 import { addTab, editTab } from "../src/core/equipment/designer.mjs";
 import { buildDesignerView } from "../src/ui/apps/equipment-designer-context.mjs";
 import { foundryHead, foundryWindow, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
@@ -17,10 +17,15 @@ Handlebars.registerHelper("localize", localize);
 const tpl = Handlebars.compile(readFileSync(`${root}templates/equipment-designer.hbs`, "utf8"));
 
 const base = defaultEquipmentLayout();
+const partyLayout = { ...emptyEquipmentLayout(), slots: [
+  { id: "vehicle-1", type: "vehicle", label: "VEHICLE", size: "body", capacity: 1, tab: "main", x: 0.5, y: 0.5, color: "#344052", bg: "", hidden: false },
+  ...[[3, 0.5], [5, 0.5], [3, 2.5], [5, 2.5]].map(([x, y], i) => ({ id: `cargo-${i + 1}`, type: "cargo", label: "CARGO", size: "large", capacity: 1, tab: "main", x, y, color: "#344052", bg: "", hidden: true }))] };
 const withTab = editTab(addTab(base, "Tab").layout, "tab-2", { label: "Accessories with a long name" });
 const states = {
   slot: { draft: withTab, tab: "main", selected: "chestplate-1", copying: null, errors: [], dirty: true },
-  tab: { draft: withTab, tab: "main", selected: null, copying: "belt-1", errors: ["slots.3.label: up to 40 characters"], dirty: false }
+  tab: { draft: withTab, tab: "main", selected: null, copying: "belt-1", errors: ["slots.3.label: up to 40 characters"], dirty: false },
+  // Board 81: the party layout (a Vehicle slot and hidden Cargo slots).
+  party: { which: "party", draft: partyLayout, tab: "main", selected: "vehicle-1", copying: null, errors: [], dirty: true }
 };
 
 mkdirSync(`${root}design/previews`, { recursive: true });

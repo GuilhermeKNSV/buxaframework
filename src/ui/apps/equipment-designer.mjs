@@ -3,7 +3,7 @@ import { notices } from "../base/notices.mjs";
 import { openPopover } from "../base/popover.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 import { deepClone, deepEqual } from "../../core/deep.mjs";
-import { defaultEquipmentLayout, normalizeEquipmentLayout, SLOT_TYPES } from "../../core/equipment/layout.mjs";
+import { defaultEquipmentLayout, emptyEquipmentLayout, normalizeEquipmentLayout, SLOT_TYPES } from "../../core/equipment/layout.mjs";
 import { addSlot, moveSlot, editSlot, copySlot, deleteSlot, addTab, editTab, deleteTab } from "../../core/equipment/designer.mjs";
 import { buildDesignerView, DESIGN_CELL } from "./equipment-designer-context.mjs";
 
@@ -27,6 +27,9 @@ export function createEquipmentDesignerClass({ api }, BuxaAppMixin, { registry, 
     };
     static PARTS = { body: { template: `${TEMPLATE_ROOT}/equipment-designer.hbs`, scrollable: [".bxf-eqd__stage", ".bxf-eqd__types", ".bxf-eqd__side"] } };
 
+    // Board 81: "equipment" (characters) or "partyEquipment"; each keeps its unsaved draft while you switch.
+    which = "equipment";
+    stash = {};
     saved = deepClone(registry.get("equipment"));
     draft = deepClone(this.saved);
     tab = this.draft.tabs[0]?.id;
@@ -38,7 +41,7 @@ export function createEquipmentDesignerClass({ api }, BuxaAppMixin, { registry, 
 
     async _prepareContext(options) {
       const context = await super._prepareContext(options);
-      return { ...context, ...buildDesignerView({ draft: this.draft, tab: this.tab, selected: this.selected, copying: this.copying, errors: this.errors, dirty: !deepEqual(this.draft, this.saved) }, { localize: L, format: F }) };
+      return { ...context, ...buildDesignerView({ which: this.which === "partyEquipment" ? "party" : "character", draft: this.draft, tab: this.tab, selected: this.selected, copying: this.copying, errors: this.errors, dirty: !deepEqual(this.draft, this.saved) }, { localize: L, format: F }) };
     }
 
     #set(next, { select } = {}) {
@@ -107,6 +110,8 @@ export function createEquipmentDesignerClass({ api }, BuxaAppMixin, { registry, 
       const t = e.target;
       const add = t.closest?.("[data-d-add]");
       if (add) { const r = addSlot(this.draft, add.dataset.dAdd, this.tab); return r.id && this.#set(r.layout, { select: r.id }); }
+      const forBtn = t.closest?.("[data-d-layout]");
+      if (forBtn) return this.#switchLayout(forBtn.dataset.dLayout === "party" ? "partyEquipment" : "equipment");
       const tabBtn = t.closest?.("[data-d-tab]");
       if (tabBtn) { this.tab = tabBtn.dataset.dTab; this.selected = null; return this.render({ parts: ["body"] }); }
       const art = t.closest?.("[data-d-art]");
@@ -185,13 +190,27 @@ export function createEquipmentDesignerClass({ api }, BuxaAppMixin, { registry, 
       this.#set(next, { select: null });
     }
 
+    #switchLayout(key) {
+      if (key === this.which) return;
+      this.stash[this.which] = { saved: this.saved, draft: this.draft, tab: this.tab };
+      const next = this.stash[key] ?? { saved: deepClone(registry.get(key)), draft: null, tab: null };
+      this.which = key;
+      this.saved = next.saved;
+      this.draft = next.draft ?? deepClone(next.saved);
+      this.tab = next.tab ?? this.draft.tabs[0]?.id;
+      this.selected = null;
+      this.copying = null;
+      this.errors = [];
+      this.render({ parts: ["body"] });
+    }
+
     async #reset() {
       const ok = await env.foundry.applications.api.DialogV2.confirm({
         window: { title: L("BUXA.EqD.Reset") }, classes: ["bxf", "bxf-dialog"],
         content: `<p>${L("BUXA.EqD.ResetText")}</p>`, yes: { label: L("BUXA.EqD.Reset"), icon: "" }, no: { label: L("BUXA.Common.Cancel"), icon: "" }
       });
       if (!ok) return;
-      const next = defaultEquipmentLayout();
+      const next = this.which === "partyEquipment" ? emptyEquipmentLayout() : defaultEquipmentLayout();
       this.tab = next.tabs[0].id;
       this.#set(next, { select: null });
     }
@@ -207,7 +226,7 @@ export function createEquipmentDesignerClass({ api }, BuxaAppMixin, { registry, 
         return `${owner ?? m[1]}${field ? ` · ${field}` : ""}: ${m[4]}`;
       });
       if (errors.length) return this.render({ parts: ["body"] });
-      const res = await registry.set("equipment", value);
+      const res = await registry.set(this.which, value);
       if (!res.ok) return notices.error(L("BUXA.PS.SaveFailed"));
       this.saved = deepClone(value);
       this.draft = deepClone(value);

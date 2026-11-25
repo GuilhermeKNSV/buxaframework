@@ -17,7 +17,11 @@
       {{#if side}}<button type="button" class="bxf-party__side{{#if sideOpen}} is-open{{/if}}" data-action="bxfPartySide" aria-pressed="{{sideOpen}}" aria-label="{{localize (ifThen sideOpen "BUXA.Party.SideClose" "BUXA.Party.SideOpen")}}"><i class="fa-solid {{#if sideOpen}}fa-caret-right{{else}}fa-caret-left{{/if}}" inert></i><span>{{sideName}}</span></button>{{/if}}
       <div class="bxf-invpage bxf-party__invpage">
         <section class="bxf-party__store">
+          {{#if inv.noStorage}}
+          <div class="bxf-party__nostore"><span class="bxf-eq__title">{{inv.title}}</span><i class="fa-solid fa-wagon-covered" inert></i><b>{{localize "BUXA.Party.NoStorage"}}</b><span>{{localize "BUXA.Party.NoStorageSay"}}</span></div>
+          {{else}}
           {{> bxf-inv-grid}}
+          {{/if}}
         </section>
         {{#if inv.eq}}
         <section class="bxf-party__eq">
@@ -34,12 +38,14 @@
       <label class="bxf-field"><span>{{localize "BUXA.Party.Set.Name"}}</span><input type="text" name="partyName" data-party-set="name" value="{{settings.name}}" maxlength="{{settings.limits.name}}"></label>
       <label class="bxf-field bxf-party__setcolor"><span>{{localize "BUXA.Party.Set.Color"}}</span><input type="color" name="partyColor" data-party-set="color" value="{{settings.color}}"></label>
       <div class="bxf-party__setrow">
-        <span class="bxf-party__cap">{{localize "BUXA.Party.Set.Size"}}</span>
-        <label class="bxf-field"><span>{{localize "BUXA.Party.Set.Columns"}}</span><input type="number" name="partyColumns" data-party-set="columns" min="{{settings.limits.columns.[0]}}" max="{{settings.limits.columns.[1]}}" value="{{settings.columns}}"></label>
+        <span class="bxf-party__cap">{{localize "BUXA.Party.Set.Start"}}</span>
+        <label class="bxf-field"><span>{{localize "BUXA.Party.Set.Width"}}</span><input type="number" name="partyColumns" data-party-set="columns" min="{{settings.limits.columns.[0]}}" max="{{settings.limits.columns.[1]}}" value="{{settings.columns}}"></label>
         <span class="bxf-party__x">×</span>
-        <label class="bxf-field"><span>{{localize "BUXA.Party.Set.Rows"}}</span><input type="number" name="partyRows" data-party-set="rows" min="{{settings.limits.rows.[0]}}" max="{{settings.limits.rows.[1]}}" value="{{settings.rows}}"></label>
+        <label class="bxf-field"><span>{{localize "BUXA.Party.Set.StartRows"}}</span><input type="number" name="partyRows" data-party-set="rows" min="{{settings.limits.rows.[0]}}" max="{{settings.limits.rows.[1]}}" value="{{settings.rows}}"></label>
       </div>
-      <p class="bxf-party__say">{{localize "BUXA.Party.Set.SizeSay"}}</p>
+      <p class="bxf-party__say">{{localize "BUXA.Party.Set.StartSay"}}</p>
+      <div class="bxf-party__sum"><span>{{localize "BUXA.Party.Set.Now"}}</span><b>{{settings.sum.start}}</b>{{localize "BUXA.Party.Set.Starting"}}<span>+</span><b>{{settings.sum.bonus}}</b>{{localize "BUXA.Party.Set.FromItems"}}<span>=</span><b class="is-total">{{settings.sum.total}}</b>{{localize "BUXA.Party.Set.Cells"}}</div>
+      <p class="bxf-party__say">{{localize "BUXA.Party.Set.SlotsSay"}}</p>
       <p class="bxf-party__say">{{localize "BUXA.Party.Set.CrestSay"}}</p>
     </div>
     {{/if}}

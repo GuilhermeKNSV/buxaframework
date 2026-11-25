@@ -70,7 +70,9 @@ const views = {
   "people-gm": base("people", true, { people: peopleView({ p, isGM: true, players: people, actorOf, itemOf, picker: { open: true, query: "", actors: pickerActors }, L }) }),
   "people-player": base("people", false, { people: peopleView({ p, isGM: false, players: people, actorOf, itemOf, L }) }),
   services: base("people", false, { people: peopleView({ p, sub: "s2", isGM: false, players: people, actorOf, itemOf, L }) }),
-  settings: base("settings", true, { settings: { name: p.name, columns: 12, rows: 8, color: p.color, img: "", limits: PARTY_LIMITS } })
+  settings: base("settings", true, { settings: { name: p.name, columns: 10, rows: 0, color: p.color, img: "", limits: PARTY_LIMITS, sum: { start: 0, bonus: 20, total: 20 } } }),
+  // Board 81: start of the game, nothing equipped → no storage.
+  "inventory-empty": base("inventory", false, { inv: { ...inv, noStorage: true } })
 };
 
 mkdirSync(`${root}design/previews`, { recursive: true });

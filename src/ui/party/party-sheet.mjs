@@ -11,7 +11,7 @@ import { pickImage } from "../base/image-pick.mjs";
  * deps: { env, party (services/party), invTab, floating (pop-out inventories), tabs: { people?, trees? } }
  *   each tab: { context(sheet) → object, wire?(sheet) (once), afterRender?(sheet) }
  */
-export function createPartySheetClass({ api }, BuxaAppMixin, { env, party, invTab, floating, tabs = {} }) {
+export function createPartySheetClass({ api }, BuxaAppMixin, { env, party, invTab, floating, tabs = {}, inventory = null }) {
   const { ApplicationV2, HandlebarsApplicationMixin } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -74,14 +74,31 @@ export function createPartySheetClass({ api }, BuxaAppMixin, { env, party, invTa
         side: this.tab === "inventory" && Boolean(mine()), sideOpen: this.sideOpen, sideName: mine()?.name ?? "",
         people: this.tab === "people" ? tabs.people?.context(this) ?? null : null,
         trees: this.tab === "trees" ? tabs.trees?.context(this) ?? null : null,
-        settings: this.tab === "settings" ? { name: p.name, columns: p.storage.columns, rows: p.storage.rows, color: p.color, img: p.img, limits: PARTY_LIMITS } : null
+        settings: this.tab === "settings" ? { name: p.name, columns: p.storage.columns, rows: p.storage.rows, color: p.color, img: p.img, limits: PARTY_LIMITS, sum: this.#sum(actor, p) } : null
       };
     }
 
     /** The party storage and equipment, titled as the party's (the same grid and slots as a character's). */
     #inv(actor) {
       const inv = invTab.context(actor, this);
-      return { ...inv, title: L("BUXA.Party.Storage"), floating: false, canFloat: false, eq: inv.eq ? { ...inv.eq, title: L("BUXA.Party.Equipment") } : null };
+      // Board 81: no cells at all (start of the game, nothing equipped) → one line saying how to get storage.
+      const noStorage = this.#cells(actor) === 0 && !(inv.overflow?.length);
+      return { ...inv, title: L("BUXA.Party.Storage"), floating: false, canFloat: false, noStorage,
+        eq: inv.eq ? { ...inv.eq, title: L("BUXA.Party.Equipment") } : null };
+    }
+
+    /** Storage cells the party has now (starting cells and what equipped items give). */
+    #cells(actor) {
+      const b = inventory?.board(actor);
+      if (!b) return null;
+      return b.mode === "complex" ? b.cols * b.rows - (b.blocked?.size ?? 0) : b.slots;
+    }
+
+    /** Board 81: "0 starting + 20 from equipped items = 20 cells", under Starting storage. */
+    #sum(actor, p) {
+      const bonus = inventory?.equipment(actor)?.bonus ?? 0;
+      const start = p.storage.columns * p.storage.rows;
+      return { start, bonus, total: start + bonus };
     }
 
     async _onFirstRender(context, options) {

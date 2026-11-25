@@ -8,7 +8,7 @@ import { isPlainObject, deepClone } from "../deep.mjs";
 export const EQUIPMENT_LAYOUT_VERSION = 1;
 
 /** Footprints in layout cells (legacy sizes). */
-export const SLOT_SIZES = Object.freeze({ small: [1, 1], wide: [2, 1], tall: [1, 2], long: [1, 3], large: [2, 2], body: [2, 3], huge: [2, 4] });
+export const SLOT_SIZES = Object.freeze({ small: [1, 1], wide: [2, 1], tall: [1, 2], long: [1, 3], large: [2, 2], body: [2, 3], huge: [2, 4], broad: [3, 2] });
 
 /** Slot types with their default size and loadout count (R2, R34). */
 export const SLOT_TYPES = Object.freeze({
@@ -17,7 +17,9 @@ export const SLOT_TYPES = Object.freeze({
   gloves: { size: "small", capacity: 1 }, belt: { size: "wide", capacity: 1 }, mask: { size: "small", capacity: 1 },
   cape: { size: "tall", capacity: 1 }, ring: { size: "small", capacity: 1 }, necklace: { size: "small", capacity: 1 },
   misc: { size: "small", capacity: 1 }, potion: { size: "small", capacity: 1 }, scroll: { size: "tall", capacity: 1 },
-  backpack: { size: "large", capacity: 1 }, gold: { size: "small", capacity: 1 }
+  backpack: { size: "large", capacity: 1 }, gold: { size: "small", capacity: 1 },
+  // Board 81 (owner 2026-11-25): the party's things. A carriage goes in a Vehicle slot and unlocks Cargo slots.
+  vehicle: { size: "body", capacity: 1 }, mount: { size: "large", capacity: 1 }, base: { size: "broad", capacity: 1 }, cargo: { size: "large", capacity: 1 }
 });
 
 export const LAYOUT_LIMITS = Object.freeze({ tabs: 16, slots: 200, capacity: [1, 12], cols: [4, 24], rows: [1, 24], slotLabel: 40, tabLabel: 32 });
@@ -50,6 +52,14 @@ export function defaultEquipmentLayout() {
       slot("misc-1", "misc", 0.4, 7.5), slot("misc-2", "misc", 1.45, 7.5)
     ]
   };
+}
+
+/**
+ * Board 81: the party is not a person, so its own layout starts with no slots at all; the GM adds a Vehicle slot,
+ * hidden Cargo slots and so on in the designer (Party).
+ */
+export function emptyEquipmentLayout() {
+  return { ...defaultEquipmentLayout(), tabs: [{ id: "main", label: "Main", cols: 10, rows: 5, bg: "", dim: 40 }], slots: [] };
 }
 
 const isId = (v) => typeof v === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(v);

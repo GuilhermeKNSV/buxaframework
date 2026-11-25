@@ -25,6 +25,8 @@ export function setupParty({ env, gateway, authority = null, BuxaAppMixin, regis
     getConfig: () => registry.get("inventory")
   });
   inventory.setActorConfig(party.inventoryConfig);
+  // Board 81: the party wears its own layout (Vehicle, Cargo…), not a person's.
+  inventory.setActorLayout((a) => (party.isParty(a) ? registry.get("partyEquipment") : null));
 
   // Right-click an item in the party storage → Pick up (to your own character; a stack asks how many).
   sheets.invTab?.setExtraMenu({
@@ -48,7 +50,7 @@ export function setupParty({ env, gateway, authority = null, BuxaAppMixin, regis
     people: createPartyPeople({ env, party, authority, itemUse }),
     trees: createPartyTrees({ env, party, trees, treeSheet })
   };
-  const PartySheet = createPartySheetClass(env.foundry.applications, BuxaAppMixin, { env, party, invTab: sheets.invTab, floating: sheets.floating, tabs: built });
+  const PartySheet = createPartySheetClass(env.foundry.applications, BuxaAppMixin, { env, party, inventory, invTab: sheets.invTab, floating: sheets.floating, tabs: built });
   const open = () => PartySheet.open();
 
   env.Hooks.once("ready", async () => {

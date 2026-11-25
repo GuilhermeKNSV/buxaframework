@@ -1861,6 +1861,8 @@
       "MenuLabel": "Design the layout",
       "MenuHint": "Equipment slots, weapon sets and panel art for every character's Inventory tab.",
       "AddSlot": "Add a slot",
+      "For": { "character": "Character", "party": "Party" },
+      "PartyHint": "The party has its own layout and starts with none. Add a Vehicle or a Base; set Cargo slots to Hidden so an equipped carriage unlocks them.",
       "Tab": "Tab",
       "Snap": "Snap",
       "Selected": "Selected slot",
@@ -1882,7 +1884,11 @@
         "potion": "Potion",
         "scroll": "Scroll",
         "backpack": "Backpack",
-        "gold": "Gold"
+        "gold": "Gold",
+        "vehicle": "Vehicle",
+        "mount": "Mount",
+        "base": "Base",
+        "cargo": "Cargo"
       },
       "SizeLabel": "Size",
       "Sets": "Weapon sets",
@@ -1918,7 +1924,8 @@
         "long": "Long",
         "large": "Large",
         "body": "Body",
-        "huge": "Huge"
+        "huge": "Huge",
+        "broad": "Broad"
       },
       "TypeLabel": "Type",
       "Field": {
@@ -3941,6 +3948,8 @@
       },
       "Storage": "Party storage",
       "Equipment": "Party equipment",
+      "NoStorage": "Nothing to carry things in yet",
+      "NoStorageSay": "Equip a vehicle, a mount or a base in Party equipment to get storage.",
       "SideOpen": "Show my inventory beside it",
       "SideClose": "Hide my inventory",
       "PickUp": "Pick up",
@@ -3952,6 +3961,15 @@
         "Columns": "Columns",
         "Rows": "Rows",
         "SizeSay": "Columns × rows of the party storage. Items that no longer fit wait in the overflow tray.",
+        "Start": "Starting storage",
+        "Width": "Width",
+        "StartRows": "Starting rows",
+        "StartSay": "Cells the party has with nothing equipped. 0 rows: no storage until they equip something that gives cells (a carriage, a mount). Extra cells add rows of this width. Items that no longer fit wait in the overflow tray.",
+        "Now": "Now",
+        "Starting": "starting",
+        "FromItems": "from equipped items",
+        "Cells": "cells",
+        "SlotsSay": "Equipment slots come from the party layout: Buxa settings → Equipment layout → Party.",
         "CrestSay": "Click the crest in the banner to pick its picture."
       }
     },

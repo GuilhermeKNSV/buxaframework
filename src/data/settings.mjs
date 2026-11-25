@@ -6,7 +6,7 @@
 import { LOOT_RULES_VERSION, defaultLootRules, normalizeLootRules } from "../core/loot/records.mjs";
 import { ITEM_DISPLAY_VERSION, defaultItemDisplay, normalizeItemDisplay } from "../core/items/display-defaults.mjs";
 import { INVENTORY_CONFIG_VERSION, defaultInventoryConfig, normalizeInventoryConfig } from "../core/inventory/board.mjs";
-import { EQUIPMENT_LAYOUT_VERSION, defaultEquipmentLayout, normalizeEquipmentLayout } from "../core/equipment/layout.mjs";
+import { EQUIPMENT_LAYOUT_VERSION, defaultEquipmentLayout, emptyEquipmentLayout, normalizeEquipmentLayout } from "../core/equipment/layout.mjs";
 import { IMAGE_LIBRARY_VERSION, PREFS_VERSION, defaultImageLibrary, normalizeImageLibrary, defaultPrefs, normalizePrefs } from "../core/media/library.mjs";
 import { PROGRESSION_CONFIG_VERSION, defaultProgressionConfig, normalizeProgressionConfig } from "../core/progression/config.mjs";
 import { emptyLayout, readLayout } from "../core/sidebar/layout.mjs";
@@ -213,6 +213,15 @@ export const SETTING_DEFINITIONS = {
     versions: [EQUIPMENT_LAYOUT_VERSION],
     default: defaultEquipmentLayout,
     normalize: normalizeEquipmentLayout
+  },
+  // Board 81: the party's own equipment layout, edited in the same designer (Character / Party). Starts empty.
+  partyEquipment: {
+    scope: "world",
+    config: false,
+    type: Object,
+    versions: [EQUIPMENT_LAYOUT_VERSION],
+    default: emptyEquipmentLayout,
+    normalize: (v) => (v && typeof v === "object" ? normalizeEquipmentLayout(v) : { value: emptyEquipmentLayout(), errors: [] })
   },
   // Default icons of the combat stats an item can give (board 65 C). Attributes, proficiencies and resources keep
   // theirs in the progression settings (one picture per thing).

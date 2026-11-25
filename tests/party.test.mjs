@@ -7,11 +7,14 @@ describe("party (board 64)", () => {
     expect(P.readParty(null)).toBeNull();
     const p = P.readParty({ schemaVersion: 1, name: "Wolves", storage: { columns: 99, rows: 6 }, groups: [{ id: "g1", name: "Bosses", actors: ["Actor.a", "Actor.a", 5] }, { id: "bad id!" }],
       subtabs: [{ id: "s1", kind: "advanced", rows: [{ actor: "Actor.m", slots: ["Item.x"] }, { actor: "Actor.m" }] }], trees: [{ treeId: "t1", spend: "chosen", spenders: ["a1"] }, { treeId: "t1" }] });
-    expect(p.storage).toEqual({ columns: 12, rows: 6 });
+    expect(p.storage).toEqual({ columns: 10, rows: 6 }); // out of range → the default width (board 81: 10)
     expect(p.groups).toEqual([{ id: "g1", name: "Bosses", color: "#7cc8ff", size: "md", hidden: false, actors: ["Actor.a"] }]);
     expect(p.subtabs[0].rows).toEqual([{ actor: "Actor.m", slots: ["Item.x"] }]);
     expect(p.trees).toHaveLength(1);
-    expect(P.partyInventoryConfig({ mode: "simple", columns: 10, rows: 5, slots: 50 }, p)).toMatchObject({ columns: 12, rows: 6, slots: 72 });
+    expect(P.partyInventoryConfig({ mode: "simple", columns: 10, rows: 5, slots: 50 }, p)).toMatchObject({ columns: 10, rows: 6, slots: 60 });
+    // Board 81: a new party starts with no storage at all; zero rows is allowed.
+    expect(P.defaultParty().storage).toEqual({ columns: 10, rows: 0 });
+    expect(P.readParty({ schemaVersion: 1, storage: { columns: 5, rows: 0 } }).storage).toEqual({ columns: 5, rows: 0 });
   });
   it("edits groups, subtabs, rows and tree rules", () => {
     let p = P.defaultParty();
@@ -76,5 +79,34 @@ describe("party People tab view", () => {
     expect(adv.kind).toBe("advanced");
     expect(adv.rows).toEqual([{ uuid: "Actor.m", name: "Mira", slots: [{ uuid: "Item.h", name: "Heal" }] }]);
     expect(peopleView({ p, sub: "s2", isGM: false, players, actorOf, itemOf, L }).sub).toBeNull();
+  });
+});
+
+import { readBoard } from "../src/core/inventory/board.mjs";
+import { emptyEquipmentLayout, normalizeEquipmentLayout, SLOT_TYPES } from "../src/core/equipment/layout.mjs";
+import { buildDesignerView } from "../src/ui/apps/equipment-designer-context.mjs";
+
+const W = { enabled: false, capacity: 100 };
+describe("board 81: the party starts with nothing", () => {
+  it("a grid with no cells is empty, and equipped cells add rows of its width", () => {
+    const empty = readBoard({ mode: "complex", columns: 10, rows: 0, slots: 0, weight: W }, [], {});
+    expect(empty.rows).toBe(0);
+    const carriage = readBoard({ mode: "complex", columns: 5, rows: 0, slots: 0, weight: W }, [], {}, { bonus: 20 });
+    expect([carriage.cols, carriage.rows, carriage.blocked.size]).toEqual([5, 4, 0]);
+    const simple = readBoard({ mode: "simple", columns: 10, rows: 0, slots: 0, weight: W }, [], {});
+    expect([simple.slots, simple.rows]).toEqual([0, 0]);
+  });
+  it("the party layout starts with no slots and is a valid layout; party slot types exist", () => {
+    expect(emptyEquipmentLayout().slots).toEqual([]);
+    expect(normalizeEquipmentLayout(emptyEquipmentLayout()).errors).toEqual([]);
+    for (const t of ["vehicle", "mount", "base", "cargo"]) expect(SLOT_TYPES[t]).toBeTruthy();
+  });
+  it("the designer shows which layout is edited, party types first and gold", () => {
+    const L = (k) => k;
+    const v = buildDesignerView({ which: "party", draft: emptyEquipmentLayout(), tab: "main", selected: null, copying: null, errors: [], dirty: false }, { localize: L, format: L });
+    expect(v.layouts.find((x) => x.on).id).toBe("party");
+    expect(v.palette.slice(0, 4).every((p) => p.gold)).toBe(true);
+    const c = buildDesignerView({ which: "character", draft: emptyEquipmentLayout(), tab: "main", selected: null, copying: null, errors: [], dirty: false }, { localize: L, format: L });
+    expect(c.palette.some((p) => p.gold)).toBe(false);
   });
 });

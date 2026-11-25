@@ -2,10 +2,12 @@ import { SLOT_TYPES, SLOT_SIZES, slotFootprint, outOfRange } from "../../core/eq
 import { slotIconSvg } from "../base/slot-icons.mjs";
 
 export const DESIGN_CELL = 44;
+/** Board 81: slot types made for the party (shown first and in gold when editing the party layout). */
+export const PARTY_TYPES = new Set(["vehicle", "mount", "base", "cargo"]);
 
 /**
  * View for the equipment layout designer (spec equipment R1-R3, R31-R34; design m5/Designer). Pure.
- * s: { draft, tab, selected, copying, errors, dirty }
+ * s: { draft, tab, selected, copying, errors, dirty, which: "character" | "party" }
  */
 export function buildDesignerView(s, { localize: L, format: F }) {
   const layout = s.draft;
@@ -15,7 +17,11 @@ export function buildDesignerView(s, { localize: L, format: F }) {
   const sel = layout.slots.find((x) => x.id === s.selected && x.tab === tab.id) ?? null;
   const D = DESIGN_CELL;
   return {
-    palette: Object.entries(SLOT_TYPES).map(([type, d]) => ({ type, label: L(`BUXA.EqD.Type.${type}`), size: sizeText(d.size) })),
+    // Board 81: which layout is edited (characters or the party); the party's own slot types come first for it.
+    layouts: ["character", "party"].map((id) => ({ id, label: L(`BUXA.EqD.For.${id}`), on: (s.which === "party") === (id === "party") })),
+    isParty: s.which === "party",
+    palette: Object.entries(SLOT_TYPES).map(([type, d]) => ({ type, label: L(`BUXA.EqD.Type.${type}`), size: sizeText(d.size), party: PARTY_TYPES.has(type), gold: s.which === "party" && PARTY_TYPES.has(type) }))
+      .sort((a, b) => (s.which === "party" ? Number(b.party) - Number(a.party) : 0)),
     tabs: layout.tabs.map((t) => ({ id: t.id, label: t.label, on: t.id === tab.id })),
     canAddTab: layout.tabs.length < 16,
     tab: { size: F("BUXA.EqD.TabSize", { cols: tab.cols, rows: tab.rows }), id: tab.id, label: tab.label, cols: tab.cols, rows: tab.rows, bg: tab.bg ?? "", dim: tab.dim ?? 40, canDelete: layout.tabs.length > 1 },
