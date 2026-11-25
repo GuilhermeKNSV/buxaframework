@@ -76,6 +76,35 @@
   .bxf .bxf-tag { flex: none; align-self: center; padding: 1px 4px; border: 1px solid var(--bxf-ink-faint); color: var(--bxf-ink-muted); font: 600 9px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; }
   .bxf .bxf-tag--gmOnly { border-color: var(--bxf-warning); color: var(--bxf-warning); }
 
+  /* Board 80 (ledger, no icons): the roll big with its damage type under it; rows with names left, values right. */
+  .bxf .bxf-roll { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .bxf .bxf-roll__f { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font: 600 26px/1 var(--bxf-font-display); color: var(--bxf-text-strong); }
+  .bxf .bxf-roll__chip { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border: 1px solid var(--mc); color: var(--mc); background: color-mix(in srgb, var(--mc) 14%, transparent); font: 700 12px var(--bxf-font-sans); letter-spacing: 0.04em; }
+  .bxf .bxf-roll__sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; color: var(--bxf-ink-faint); }
+  .bxf .bxf-roll__sub > span + span:not(.bxf-tag)::before { content: "·"; margin-right: 6px; color: var(--bxf-ink-faint); }
+  .bxf .bxf-roll__type { font-weight: 600; font-size: 14px; color: var(--bxf-text-body); }
+  .bxf .bxf-roll.is-styled .bxf-roll__type { color: var(--lc); }
+  .bxf .bxf-roll__adv { font-weight: 600; color: var(--bxf-valid); }
+  .bxf .bxf-ledger { display: flex; flex-direction: column; min-width: 0; }
+  .bxf .bxf-ledger__row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 4px 0; font-size: 15px; line-height: 20px; border-bottom: 1px solid color-mix(in srgb, var(--bxf-line) 60%, transparent); }
+  .bxf .bxf-ledger__row:last-child { border-bottom: 0; }
+  .bxf .bxf-ledger__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; min-width: 0; color: var(--bxf-text-body); }
+  .bxf .bxf-ledger__name em { font-style: normal; font-size: 12.5px; color: var(--bxf-ink-faint); }
+  .bxf .bxf-ledger__name .bxf-tag, .bxf .bxf-ledger__name .bxf-giveic { align-self: center; }
+  .bxf .bxf-ledger__val { flex: none; font: 600 16px var(--bxf-font-display); color: var(--bxf-text-strong); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .bxf .bxf-ledger__row.is-up .bxf-ledger__val { color: var(--bxf-valid); }
+  .bxf .bxf-ledger__row.is-down .bxf-ledger__val { color: var(--bxf-penalty); }
+  .bxf .bxf-ledger__row.is-grant .bxf-ledger__name > span:first-child { color: color-mix(in srgb, var(--bxf-accent) 45%, var(--bxf-text-body)); }
+  .bxf .bxf-ledger__row.is-unknown, .bxf .bxf-ledger__row.is-unknown .bxf-ledger__val { color: var(--bxf-ink-faint); font-style: italic; }
+  .bxf .bxf-ledger__row.is-styled .bxf-ledger__name > span { color: var(--lc); }
+  .bxf .bxf-power { padding-left: 10px; border-left: 2px solid color-mix(in srgb, var(--bxf-accent) 55%, transparent); font-size: 14.5px; line-height: 21px; color: color-mix(in srgb, var(--bxf-accent) 70%, var(--bxf-text-strong)); overflow-wrap: anywhere; }
+  .bxf .bxf-power em { font-style: normal; font-size: 12.5px; color: var(--bxf-ink-faint); }
+  .bxf .bxf-power.is-styled { color: var(--lc); border-left-color: var(--lc); }
+  .bxf .bxf-card__lv { font-weight: 600; color: var(--bxf-metal); }
+  .bxf .bxf-card__lv.is-unmet { color: var(--bxf-penalty); }
+  .bxf .bxf-charges__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+  .bxf .bxf-charges__head .bxf-charges__say { color: var(--bxf-ink-faint); }
+
   /* Board 69: a short text is a note (italic, an accent bar in the rarity); a long one is plain body text. */
   .bxf .bxf-card__flavor { font-style: italic; font-size: 14px; line-height: 20px; color: var(--bxf-text-flavor); }
   .bxf .bxf-card__flavor.is-note { padding-left: 10px; border-left: 2px solid color-mix(in srgb, var(--c) 70%, transparent); }

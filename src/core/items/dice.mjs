@@ -19,7 +19,9 @@ export function resolveDice(entry, stats, { modifierName = null } = {}) {
     known,
     min: known ? count + flat : null,
     max: known ? count * entry.faces + flat : null,
-    formula: formatFormula(count, entry.faces, flat, modifier === null ? { name: modifierName, bonus } : null)
+    formula: formatFormula(count, entry.faces, flat, modifier === null ? { name: modifierName, bonus } : null),
+    // Board 80: the dice without the modifier nobody can resolve yet (no owner); the card adds it as a small chip.
+    base: modifier === null ? formatFormula(count, entry.faces, bonus, null) : null
   };
 }
 

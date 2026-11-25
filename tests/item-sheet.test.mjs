@@ -73,7 +73,7 @@ describe("charges on the sheet", () => {
 
   it("shows a bar, the count and one sentence for how it recharges (board 19)", () => {
     const c = sheet({ schemaVersion: 1, used: 1 });
-    expect(c.charges.text).toBe("2 of 3 charges");
+    expect(c.charges.text).toBe("2/3 charges");
     expect(c.charges.segmented).toBe(true);
     expect(c.charges.segments.map((p) => p.on)).toEqual([true, true, false]);
     // "Restores 0" means all: it reads "fully".
@@ -105,7 +105,9 @@ describe("board 75: gives icons off, and the stack look", () => {
   });
   it("icons off: the stat line keeps its words with no icon, the name in its colour", () => {
     setGives(() => ({ cfg: { attributes: [{ id: "wis", ability: "wis", label: "Wisdom" }] }, icons: null, L: (k) => k }));
-    const on = ctx(withGive(undefined)).lines.find((l) => l.value === "+2");
+    // Board 80: icons are off by default now; on is an explicit choice.
+    expect(ctx(withGive(undefined)).lines.find((l) => l.value === "+2").bare).toBe(true);
+    const on = ctx(withGive({ giveIcons: true })).lines.find((l) => l.value === "+2");
     const off = ctx(withGive({ giveIcons: false })).lines.find((l) => l.value === "+2");
     expect(on.bare).toBeUndefined();
     expect(off).toMatchObject({ bare: true, give: null });
@@ -139,5 +141,34 @@ describe("board 75: gives icons off, and the stack look", () => {
     expect(c.meta).not.toMatch(/Stacks/);
     expect(ctx(rules, { item: { quantity: 1 } }).stack.count).toBe("");
     expect(ctx(freshRules()).stack).toBeNull();
+  });
+});
+
+import { damageTypeOf, damageColorOf, DAMAGE_COLORS } from "../src/core/items/damage-types.mjs";
+import { ledgerOf } from "../src/ui/sheets/item-sheet-context.mjs";
+import { resolveDice } from "../src/core/items/dice.mjs";
+
+describe("board 80: ledger card without icons", () => {
+  it("recognises the damage type in free text, in any language the names come in", () => {
+    expect(damageTypeOf("Piercing Damage")).toBe("piercing");
+    expect(damageTypeOf("Perfurante", { piercing: "Perfurante" })).toBe("piercing");
+    expect(damageTypeOf("Dano Elétrico", { lightning: "Elétrico" })).toBe("lightning");
+    expect(damageTypeOf("Some flavour")).toBeNull();
+    expect(damageColorOf("fire damage")).toBe(DAMAGE_COLORS.fire);
+    expect(damageColorOf("")).toBe("");
+  });
+  it("splits lines into rows (value, unknown, grants) and powers (words only)", () => {
+    const lines = [{ kind: "stat", value: "+1", text: "Dex" }, { kind: "star", value: "", text: "Arc" }, { kind: "hidden", value: "", text: "Unknown" }];
+    const { rows, powers } = ledgerOf(lines, [{ value: "Weapon", text: "", note: "equipment slot" }, { value: "+7", text: "Inventory cells", note: "equipped" }]);
+    expect(rows.map((r) => r.value)).toEqual(["+1", "?", "Weapon", "+7"]);
+    expect(rows[1].unknown).toBe(true);
+    expect(rows[2]).toMatchObject({ grant: true, text: "equipment slot", condition: "" });
+    expect(rows[3]).toMatchObject({ text: "Inventory cells", condition: "equipped" });
+    expect(powers.map((p) => p.text)).toEqual(["Arc"]);
+  });
+  it("with no owner the dice keep a base formula without the modifier, for the +STR chip", () => {
+    const e = { mode: "fixed", count: 1, faces: 6, modifier: { kind: "attribute", key: "str" }, bonus: 0 };
+    expect(resolveDice(e, null, { modifierName: "Strength modifier" })).toMatchObject({ formula: "1d6 + Strength modifier", base: "1d6" });
+    expect(resolveDice(e, { attributes: { str: { value: 14, mod: 2 } } }).base).toBeNull();
   });
 });

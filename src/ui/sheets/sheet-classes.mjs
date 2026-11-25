@@ -86,6 +86,8 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
       // An attached effect, read from its world item (board 19).
       effectInfo: fxInfo.info,
       attributeLabel: fxInfo.attribute,
+      // Board 80: dnd5e's damage type names (this language) so "Perfurante" or "Piercing Damage" gets its colour.
+      damageNames: Object.fromEntries(Object.entries(CONFIG.DND5E?.damageTypes ?? {}).map(([k, v]) => [k, game.i18n.localize(v?.label ?? "")])),
       gmTags: game.settings.get(MODULE_ID, "gmTags") !== false,
       localize: (key) => game.i18n.localize(key),
       format: (key, data) => game.i18n.format(key, data),

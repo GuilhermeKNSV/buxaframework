@@ -1,0 +1,31 @@
+/**
+ * Damage type colours for the dice line (board 80: the damage type written under the roll, in its colour). Pure.
+ * A dice line stores free text ("Piercing Damage", "Perfurante"); the type is recognised from that text by dnd5e's
+ * type keys and the type names the caller passes (localized), so any language works.
+ */
+export const DAMAGE_COLORS = Object.freeze({
+  acid: "#b5e04a", bludgeoning: "#c9ced8", cold: "#9fe3ff", fire: "#ff8a4c", force: "#d27cff", lightning: "#7cc8ff",
+  necrotic: "#a68cff", piercing: "#c9ced8", poison: "#8fd14f", psychic: "#ff8ad8", radiant: "#ffd36a", slashing: "#c9ced8",
+  thunder: "#a0b4ff", healing: "#5fd08a", temphp: "#7cc8ff"
+});
+
+const norm = (s) => String(s ?? "").toLocaleLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+/**
+ * label: the dice line's text · names: { [typeKey]: localized name } (may be empty)
+ * → the dnd5e type key the text names, or null. The first whole word that matches wins.
+ */
+export function damageTypeOf(label, names = {}) {
+  const words = norm(label).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  if (!words.length) return null;
+  const byWord = new Map();
+  for (const key of Object.keys(DAMAGE_COLORS)) {
+    byWord.set(key, key);
+    for (const w of norm(names[key]).split(/[^\p{L}\p{N}]+/u).filter((x) => x.length > 2)) if (!byWord.has(w)) byWord.set(w, key);
+  }
+  for (const w of words) if (byWord.has(w)) return byWord.get(w);
+  return null;
+}
+
+/** The colour for a dice line's text, or "" when it names no known type. */
+export const damageColorOf = (label, names) => DAMAGE_COLORS[damageTypeOf(label, names)] ?? "";

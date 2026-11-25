@@ -22,7 +22,8 @@ export const BUILTIN_ITEM = Object.freeze({
   // Items R84: remove the flat dark square behind monochrome icons on Buxa surfaces.
   plainIcon: false,
   // Board 75 (1A): Gives lines with the icon of what they give, or text only.
-  giveIcons: true
+  // Board 80 (owner: "no more icons"): rows are text; the icon stays an opt-in per world or item.
+  giveIcons: false
 });
 export const BUILTIN_LINE = Object.freeze({ lockedValue: "show", hiddenStyle: "placeholder", placeholder: "", condition: "auto" });
 export const BUILTIN_NEW_ITEM = Object.freeze({ rarity: "common", descriptionMode: "standard", stackSize: 99 });

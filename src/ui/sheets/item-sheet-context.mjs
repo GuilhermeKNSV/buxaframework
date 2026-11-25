@@ -7,6 +7,7 @@ import { ITEM_RULES_VERSION, defaultItemRules, validateItemRules } from "../../c
 import { buildItemView } from "../../core/items/view.mjs";
 import { chargeState } from "../../core/items/uses.mjs";
 import { giveIcon } from "../base/gives.mjs";
+import { damageColorOf } from "../../core/items/damage-types.mjs";
 
 /**
  * Turns an item document's plain data into the item sheet's template context.
@@ -15,7 +16,7 @@ import { giveIcon } from "../base/gives.mjs";
  * @param {object} a
  * @param {object} a.item  { name, img, typeName, weight, flagRules, actor: { abilities, level } | null }
  */
-export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null, skillInfo = () => null, slotName = null, effectInfo = () => null, attributeLabel = (k) => k }) {
+export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null, skillInfo = () => null, slotName = null, effectInfo = () => null, attributeLabel = (k) => k, damageNames = {} }) {
   const read = readVersioned(item.flagRules, [ITEM_RULES_VERSION]);
   let rules = defaultItemRules();
   let warning = "";
@@ -99,8 +100,8 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     lines.push({ kind: "use", value: u.amount, text: u.resource, condition: localize("BUXA.Item.WhenUsedLine"), tone: u.down ? "down" : "up",
       give: giveIcon({ kind: "resource", key: rules.onUse[i].resource, field: "value" }), iconSvg: "", style: "" });
   }
-  // Board 75 (1A): icons off → the line keeps its words, the name in the colour of what it gives.
-  if (display.giveIcons === false) for (const l of lines) if (l.give) { l.nameColor = l.give.color; l.give = null; l.bare = true; }
+  // Board 80 (ledger): the name always takes the colour of what it gives; the icon only when it is switched on.
+  for (const l of lines) if (l.give) { l.nameColor = l.give.color; if (display.giveIcons === false) { l.give = null; l.bare = true; } }
   const actions = {
     // Board 69 (F1): Use only when using the item does something.
     show: usable && (usedElsewhere || doesSomethingOnUse(rules)),
@@ -110,9 +111,31 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     why: usable && charges.exhausted ? localize("BUXA.Item.NoCharges") : ""
   };
 
+  const grants = grantRows(rules, { localize, format, native: item.native ?? null, slotName, resourceName: resourceLabel });
+  const ledger = ledgerOf(lines, grants);
+  const rollWord = (m) => (display.rollNote === "hide" ? "" : m === "advantage" ? localize("BUXA.Item.RollAdv") : m === "disadvantage" ? localize("BUXA.Item.RollDis") : "");
+  const chipOf = (u) => {
+    if (!u) return null;
+    const look = u.kind === "attribute" ? giveIcon({ kind: "attribute", key: u.key, field: "mod" }) : null;
+    const name = u.kind === "attribute" ? attributeLabel(u.key) : u.key;
+    return { text: `+${String(name).replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase()}`, color: look?.color ?? "var(--bxf-ink-muted)" };
+  };
+  // Board 80: one roll block per dice line: the dice big (+STR chip with no owner), the type in its colour under it.
+  const rollOf = (d, tag) => {
+    const chip = chipOf(d.unresolved);
+    return { formula: chip && d.base ? d.base : d.formula, chip, type: d.label, typeColor: d.color || damageColorOf(d.label, damageNames),
+      range: d.range ?? "", roll: rollWord(d.rollMode), tag, tagText: tag ? localize(tagKeys[tag]) : "", style: d.color ? `--lc: ${d.color}` : "" };
+  };
+  const rolls = [...(view.main ? [rollOf(view.main, view.main.tag)] : []), ...view.extraDice.map((d) => rollOf(d, d.tag))];
+  const levelBadge = req ? { text: format("BUXA.Item.LevelShort", { level: req.level }), unmet: !req.met } : null;
+
   return {
     view,
-    grants: grantRows(rules, { localize, format, native: item.native ?? null, slotName, resourceName: resourceLabel }),
+    rolls,
+    rows: ledger.rows,
+    powers: ledger.powers,
+    levelBadge,
+    grants,
     skill: skillBlocks(rules, skillInfo, { localize, format }),
     charges: chargesView,
     effects,
@@ -152,6 +175,17 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     warning,
     fx: Object.fromEntries(["mythical", "special", "masterwork", "relic"].map((t) => [t, view.rarity === t]))
   };
+}
+
+/**
+ * Board 80 (ledger): lines with a value, unknown lines and grant rows become rows (name left, value right); lines
+ * that are only words (★ powers) are written as text under them.
+ */
+export function ledgerOf(lines, grants = []) {
+  const isRow = (l) => l.kind === "hidden" || (l.value !== "" && l.value !== null && l.value !== undefined);
+  const rows = lines.filter(isRow).map((l) => ({ ...l, unknown: l.kind === "hidden", value: l.kind === "hidden" ? "?" : l.value }));
+  for (const g of grants) rows.push({ grant: true, text: g.text || g.note, condition: g.text ? g.note : "", value: g.value, tone: "" });
+  return { rows, powers: lines.filter((l) => !isRow(l)) };
 }
 
 const toneOf = (value) => (/^\s*[-−]/.test(String(value ?? "")) ? "down" : /^\s*\+/.test(String(value ?? "")) ? "up" : "");

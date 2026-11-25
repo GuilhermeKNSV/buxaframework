@@ -2,7 +2,7 @@
 // Boxed icons stay; the words stay and take colour (like the damage type). Based on board 78: picked B without the die tile; "icons without borders and coloured
 // background, just the icon — can you change their colours?". Yes: a CSS mask paints any one-colour SVG in any colour.
 // Shows the whole card with bare coloured icons, at two colour rules. → design/review/79-words-and-icons.png
-import { writeFileSync, readFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { foundryHead, BODY_CLASSES } from "./ui-harness.mjs";
@@ -11,12 +11,9 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const pub = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources/app/public/${p}`).href;
 const sys = (p) => pathToFileURL(`D:/Foundrydata/Data/systems/dnd5e/icons/svg/${p}.svg`).href;
 const S = { str: "#e07a7a", dex: "#5fd08a", con: "#e0a35a", int: "#7cc8ff", wis: "#c8a0ff" };
-const GOLD = "#d9b25a", STEEL = "#aeb6c4", MUTED = "#8b95a8";
+const GOLD = "#d9b25a", STEEL = "#aeb6c4";
 
 // Bare icon: the glyph alone, painted through a mask in any colour.
-// Masks need same-origin pictures; in Foundry they are, here the SVG is inlined as a data URL.
-const dataUrl = (src) => `data:image/svg+xml;base64,${readFileSync(fileURLToPath(src)).toString("base64")}`;
-const bare = (src0, c, src = dataUrl(src0)) => `<span class="bi" style="--c:${c};-webkit-mask-image:url('${src}');mask-image:url('${src}')"></span>`;
 const boxed = (src, c) => `<span class="ic" style="--c:${c}"><img src="${src}"></span>`;
 const head = (name, sub, art, rar) => `<div class="ch"><div><b class="cn" style="color:var(--bxf-rarity-${rar}-name)">${name}</b><span class="cs" style="color:var(--bxf-rarity-${rar}-name)">${sub}</span></div><img class="ca" src="${pub(art)}"></div><div class="sep"></div>`;
 const dice = (f, type, color, rest) => `<div class="dl"><b>${f}</b><span><i style="color:${color}">${type}</i>${rest}</span></div>`;

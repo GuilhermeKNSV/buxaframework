@@ -85,6 +85,9 @@ function diceLine(entry, stats, showRanges, isGM, targetLabel, gmTags = true) {
   const look = lineLook(entry.style, "revealed", isGM);
   return {
     formula: masked ? "?" : r.formula,
+    // Board 80: no owner → the dice alone plus the unresolved modifier, so the card can show it as a "+STR" chip.
+    base: masked || r.base === null ? null : r.base,
+    unresolved: masked || r.modifier !== null || !entry.modifier || entry.modifier.kind === "none" ? null : { kind: entry.modifier.kind, key: entry.modifier.key },
     label: look.label ?? entry.label,
     tag: discovery === "revealed" ? null : isGM ? (gmTags ? discovery : null) : "locked",
     icon: look.icon,

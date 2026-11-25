@@ -408,6 +408,9 @@
       },
       "WeightKg": "{weight} kg",
       "TagAdvantage": "ADV",
+      "RollAdv": "Advantage",
+      "RollDis": "Disadvantage",
+      "LevelShort": "Lv {level}",
       "TagDisadvantage": "DIS",
       "Use": "Use",
       "RechargeAction": "Recharge",
@@ -459,7 +462,7 @@
         "limit": ""
       },
       "Ch": {
-        "Count": "{n} of {max} charges",
+        "Count": "{n}/{max} charges",
         "Plus": "+{n}",
         "Fully": "fully",
         "Or": "or",

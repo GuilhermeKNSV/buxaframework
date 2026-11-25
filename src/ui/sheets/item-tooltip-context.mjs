@@ -7,7 +7,7 @@
  */
 export function buildTooltipContext(sheet, { quantity = 1, weight = null, rarityLabel = "", localize: L, format: F }) {
   const level = sheet.requirementText
-    ? { text: sheet.requirementText, unmet: !sheet.view?.requirement?.met } : null;
+    ? { text: sheet.levelBadge?.text ?? sheet.requirementText, unmet: !sheet.view?.requirement?.met } : null;
   const isSkill = ["magic", "passive", "branch"].includes(sheet.view?.kind);
   const total = !isSkill && Number.isFinite(weight) && weight > 0 ? Math.round(weight * quantity * 100) / 100 : null;
   const weightText = total !== null && sheet.view?.display?.weight !== false
@@ -24,7 +24,7 @@ export function buildTooltipContext(sheet, { quantity = 1, weight = null, rarity
   const storage = sheet.grants ?? [];
   const effects = sheet.effects ?? [];
   const teaches = sheet.skill?.teaches ?? null;
-  const empty = !dice.length && !lines.length && !charges && !description.length && !decorations.length && !storage.length && !effects.length && !teaches;
+  const empty = !dice.length && !lines.length && !(sheet.rows ?? []).length && !charges && !description.length && !decorations.length && !storage.length && !effects.length && !teaches;
   return {
     name: quantity > 1 ? `${sheet.name} ×${quantity}` : sheet.name,
     // Same subtitle as the card (respects "Rarity in subtitle").
@@ -42,6 +42,10 @@ export function buildTooltipContext(sheet, { quantity = 1, weight = null, rarity
     teachesLabel: L("BUXA.SkillCard.Teaches"),
     dice,
     lines,
+    // Board 80: the same roll blocks and ledger rows as the card.
+    rolls: sheet.rolls ?? [],
+    rows: (sheet.rows ?? []).map((r) => ({ ...r, passiveTag: r.passive ? L("BUXA.Sheet.Passive") : "" })),
+    powers: sheet.powers ?? [],
     decorations,
     decoBeforeDice: deco("beforeDice"),
     decoAfterDice: deco("afterDice"),

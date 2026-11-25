@@ -27,32 +27,37 @@
     <div class="bxf-rule"></div>
 
     {{#each decorations.beforeDice}}<div class="bxf-deco bxf-deco--{{kind}}"{{#if color}} style="--dc: {{color}}"{{/if}}>{{#if text}}<span>{{text}}</span>{{/if}}</div>{{/each}}
-    {{#if view.main}}
-    <div class="bxf-card__main{{#if mainStyle}} is-styled{{/if}}" style="{{mainStyle}}">{{{mainIconSvg}}}<b>{{view.main.formula}}</b><span>{{view.main.label}}</span>{{#if mainRange}}<span class="bxf-card__range">{{mainRange}}</span>{{/if}}{{#if rollTag}}<span class="bxf-tag">{{rollTag}}</span>{{/if}}{{#if mainTagText}}<span class="bxf-tag bxf-tag--{{mainTag}}">{{mainTagText}}</span>{{/if}}</div>
-    {{#if mainNote}}<div class="bxf-card__note">{{mainNote}}</div>{{/if}}
-    {{/if}}
-    {{#each extraDice}}
-    <div class="bxf-line bxf-line--dice{{#if style}} is-styled{{/if}}" style="{{style}}">{{#if iconSvg}}{{{iconSvg}}}{{else}}<i></i>{{/if}}<span><b>{{formula}}</b> {{label}}{{#if range}} <em>{{range}}</em>{{/if}}</span>{{#if rollTag}}<span class="bxf-tag">{{rollTag}}</span>{{/if}}{{#if tagText}}<span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}</div>
+    {{!-- Board 80: the dice big (a +STR chip with no owner), the damage type written under it in its colour. --}}
+    {{#each rolls}}
+    <div class="bxf-roll{{#if style}} is-styled{{/if}}" style="{{style}}">
+      <b class="bxf-roll__f">{{formula}}{{#if chip}}<span class="bxf-roll__chip" style="--mc: {{chip.color}}">{{chip.text}}</span>{{/if}}</b>
+      <span class="bxf-roll__sub">{{#if type}}<span class="bxf-roll__type"{{#if typeColor}} style="color: {{typeColor}}"{{/if}}>{{type}}</span>{{/if}}{{#if range}}<span>{{range}}</span>{{/if}}{{#if roll}}<span class="bxf-roll__adv">{{roll}}</span>{{/if}}{{#if tagText}}<span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}</span>
+    </div>
     {{/each}}
     {{#each decorations.afterDice}}<div class="bxf-deco bxf-deco--{{kind}}"{{#if color}} style="--dc: {{color}}"{{/if}}>{{#if text}}<span>{{text}}</span>{{/if}}</div>{{/each}}
 
-    {{#each lines}}
-    <div class="bxf-line bxf-line--{{kind}}{{#if style}} is-styled{{/if}}{{#if tone}} is-{{tone}}{{/if}}" style="{{style}}">
-      {{#if bare}}{{else if iconSvg}}{{{iconSvg}}}{{else if give}}<span class="bxf-giveic" style="--gc: {{give.color}}"><img src="{{give.src}}" alt=""></span>{{else}}{{#if star}}<span class="bxf-star">★</span>{{else}}<i></i>{{/if}}{{/if}}
-      <span>{{#if value}}<b>{{value}}</b> {{/if}}{{#if nameColor}}<span class="bxf-line__name" style="color: {{nameColor}}">{{text}}</span>{{else}}{{text}}{{/if}}{{#if condition}} <em>{{condition}}</em>{{/if}}</span>
-      {{#if passive}}<span class="bxf-tag">{{localize "BUXA.Sheet.Passive"}}</span>{{/if}}
-      {{#if tagText}}<span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}
+    {{!-- Board 80 (ledger): name left in the colour of what it gives, value right; words-only lines as gold text. --}}
+    {{#if rows.length}}
+    <div class="bxf-ledger">
+      {{#each rows}}
+      <div class="bxf-ledger__row{{#if unknown}} is-unknown{{/if}}{{#if grant}} is-grant{{/if}}{{#if tone}} is-{{tone}}{{/if}}" style="{{style}}">
+        <span class="bxf-ledger__name">{{#if iconSvg}}{{{iconSvg}}}{{else if give}}<span class="bxf-giveic" style="--gc: {{give.color}}"><img src="{{give.src}}" alt=""></span>{{/if}}<span{{#if nameColor}} style="color: {{nameColor}}"{{/if}}>{{text}}</span>{{#if condition}} <em>{{condition}}</em>{{/if}}{{#if passive}} <span class="bxf-tag">{{localize "BUXA.Sheet.Passive"}}</span>{{/if}}{{#if tagText}} <span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}</span>
+        {{#if value}}<b class="bxf-ledger__val">{{value}}</b>{{/if}}
+      </div>
+      {{/each}}
     </div>
+    {{/if}}
+    {{#each powers}}
+    <div class="bxf-power{{#if style}} is-styled{{/if}}" style="{{style}}">{{text}}{{#if condition}} <em>{{condition}}</em>{{/if}}{{#if tagText}} <span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}</div>
     {{/each}}
     {{#if stack}}<div class="bxf-card__chips"><span class="bxf-card__chip"><i class="fa-solid fa-layer-group" inert></i>{{stack.max}}</span></div>{{/if}}
 
     {{#if charges}}
     <div class="bxf-rule"></div>
     <div class="bxf-charges{{#if charges.exhausted}} is-empty{{/if}}">
-      <b class="bxf-charges__count">{{charges.text}}</b>
+      <div class="bxf-charges__head"><b class="bxf-charges__count">{{charges.text}}</b>{{#if (or charges.recharge charges.empty)}}<span class="bxf-charges__say">{{charges.recharge}}{{#if charges.recharge}} {{/if}}{{charges.empty}}</span>{{/if}}</div>
       {{#if charges.segmented}}<span class="bxf-charges__bar" aria-hidden="true">{{#each charges.segments}}<i{{#unless on}} class="is-off"{{/unless}}></i>{{/each}}</span>
       {{else}}<span class="bxf-charges__bar is-fill" aria-hidden="true"><i style="width: {{charges.fill}}%"></i></span>{{/if}}
-      {{#if (or charges.recharge charges.empty)}}<p class="bxf-charges__say">{{charges.recharge}}{{#if charges.recharge}} {{/if}}{{charges.empty}}</p>{{/if}}
     </div>
     {{/if}}
     {{#if skill.teaches}}
@@ -70,10 +75,6 @@
       <span class="bxf-teach__cap">{{localize "BUXA.SkillCfg.BranchTitle"}}</span>
       {{#each skill.branchMoves}}<div class="bxf-teach__skill is-move" data-item-move="{{uuid}}" tabindex="0" style="--r: {{color}}"><img src="{{img}}" alt=""><span><b>{{name}}</b></span></div>{{/each}}
     </div>
-    {{/if}}
-    {{#if grants.length}}
-    <div class="bxf-rule"></div>
-    <div class="bxf-grants">{{#each grants}}<div class="bxf-grant"><span class="bxf-grant__icon">{{{icon}}}</span><b>{{value}}</b><span class="bxf-grant__text">{{text}}{{#if note}} <em>{{note}}</em>{{/if}}</span></div>{{/each}}</div>
     {{/if}}
     {{#if effects.length}}
     <div class="bxf-rule"></div>
@@ -95,11 +96,10 @@
     {{/if}}
 
     {{#if evolutions}}<div class="bxf-rule"></div>{{> bxf-evo-section evolutions}}{{/if}}
-    {{#if requirementText}}<div class="bxf-card__req{{#unless view.requirement.met}} is-unmet{{/unless}}">{{requirementText}}</div>{{/if}}
     {{!-- Board 69: Use sits in the footer row, only when using the item does something. --}}
-    {{#if (or meta actions.show)}}
+    {{#if (or meta levelBadge actions.show)}}
     <footer class="bxf-card__foot">
-      {{#if meta}}<span class="bxf-card__meta">{{meta}}</span>{{/if}}
+      {{#if (or meta levelBadge)}}<span class="bxf-card__meta">{{meta}}{{#if levelBadge}}{{#if meta}} · {{/if}}<b class="bxf-card__lv{{#if levelBadge.unmet}} is-unmet{{/if}}">{{levelBadge.text}}</b>{{/if}}</span>{{/if}}
       {{#if actions.show}}<span class="bxf-card__acts">
         {{#if actions.why}}<span class="bxf-card__why">{{actions.why}}</span>{{/if}}
         {{#if actions.showRecharge}}<button type="button" class="bxf-btn" data-action="bxfRecharge">{{actions.rechargeLabel}}</button>{{/if}}

@@ -602,3 +602,9 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - Ask Codex to change one item (same key): it shows as Changed; import; a backup appears in `Data/buxa-ai-backups`.
 - History → Undo: the added items go, the changed one comes back.
 - Check `Data/buxa-ai/reports/last.json` is written (Codex reads it). UNVERIFIED: that Foundry's upload overwrites the old report.
+
+## Item cards without icons (board 80, ledger, 2026-11-24)
+- Open a few item sheets and hover cards: stats are rows (name left in its stat colour, value right), item mechanics (inventory cells, slot) are rows too, ★ powers are gold text with a bar, unknown properties are grey "?" rows.
+- A weapon with no owner (sidebar or compendium): the dice show "1d6" with a "+STR" chip; the damage type is written under the roll in its colour (Portuguese names too, from dnd5e).
+- Footer: weight · "Lv 8" (red when your level is too low). Charges read "2/3 charges".
+- Icons on rows are now off by default; Buxa Settings → Item display → "Gives icons" brings them back.

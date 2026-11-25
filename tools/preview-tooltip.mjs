@@ -10,6 +10,11 @@ import { prepareItemSheetContext } from "../src/ui/sheets/item-sheet-context.mjs
 import { buildTooltipContext } from "../src/ui/sheets/item-tooltip-context.mjs";
 import { SAMPLES, sampleRules } from "../src/services/dev-samples.mjs";
 import { foundryHead, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
+import { setGives } from "../src/ui/base/gives.mjs";
+import { defaultProgressionConfig } from "../src/core/progression/config.mjs";
+import { readGiveIcons } from "../src/core/gives/catalog.mjs";
+// Stat colours, as in Foundry (board 80: names take the colour of what they give).
+setGives(() => ({ cfg: defaultProgressionConfig(), icons: readGiveIcons(null), L: (k) => k.split(".").pop() }));
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
