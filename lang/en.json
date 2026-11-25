@@ -777,7 +777,12 @@
       "DamageWho": "−{n} damage · {name}",
       "Failed": "That could not be applied.",
       "Total": "TOTAL",
-      "Dmg": "DAMAGE"
+      "Dmg": "DAMAGE",
+      "Roll": "Roll",
+      "Advantage": "Advantage",
+      "Disadvantage": "Disadvantage",
+      "KeepBest": "keep the best",
+      "KeepWorst": "keep the worst"
     },
     "Common": {
       "Cancel": "Cancel",
@@ -1231,7 +1236,9 @@
           "burst": "a burst on the token",
           "nothing": "nothing yet"
         }
-      }
+      },
+      "Level": "Level",
+      "Rebirth": "Rebirth"
     },
     "Inv": {
       "Cells": "{used} / {total} cells",
@@ -1861,7 +1868,10 @@
       "MenuLabel": "Design the layout",
       "MenuHint": "Equipment slots, weapon sets and panel art for every character's Inventory tab.",
       "AddSlot": "Add a slot",
-      "For": { "character": "Character", "party": "Party" },
+      "For": {
+        "character": "Character",
+        "party": "Party"
+      },
       "PartyHint": "The party has its own layout and starts with none. Add a Vehicle or a Base; set Cargo slots to Hidden so an equipped carriage unlocks them.",
       "Tab": "Tab",
       "Snap": "Snap",

@@ -128,6 +128,11 @@ export function createDirectoryClass(applications, cfg) {
           e.stopImmediatePropagation();
           this.#select(card.dataset.entryId);
         }, true);
+        // Owner 2026-11-25: double-click anywhere on a card (picture, subtitle) opens its sheet, not only on the name.
+        this.element.addEventListener("dblclick", (e) => {
+          const card = e.target.closest?.(".directory-list [data-entry-id]");
+          if (card && !e.target.closest("[data-action=activateEntry]")) this.collection.get(card.dataset.entryId)?.sheet?.render(true);
+        });
         // A plain click anywhere outside this list, its panels and Buxa's confirm dialog clears the selection (owner 2026-11-12).
         env.document.addEventListener("pointerdown", (e) => {
           if (!this.sel.size || e.button !== 0 || e.ctrlKey || e.metaKey) return;

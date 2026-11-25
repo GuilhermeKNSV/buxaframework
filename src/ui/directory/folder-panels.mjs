@@ -35,7 +35,8 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
     if (dragging) return;
     const s = state();
     // The right-click menus are made once (each one adds a listener on the panel host that is never removed).
-    menus.forEach((m) => { try { m.close?.({ animate: false }); } catch { /* its menu element is already gone */ } });
+    // close() is async and fails when the menu is not open (owner's console 2026-11-25): only close an open one, and swallow a late failure.
+    menus.forEach((m) => { if (m.element?.isConnected) Promise.resolve().then(() => m.close?.({ animate: false })).catch(() => {}); });
     if (!s.openFolders.length || directory.active === false) { host.replaceChildren(); return; }
     const { folders, docs } = data();
     const o = { type: directory.documentName, localize: L, format: F, canCreate: directory._canCreateEntry(), ...directory.sortView };
