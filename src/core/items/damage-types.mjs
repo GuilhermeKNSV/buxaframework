@@ -1,15 +1,15 @@
 /**
- * Damage type colours for the dice line (board 80: the damage type written under the roll, in its colour). Pure.
+ * Damage type colours for the dice line (physical types warm, owner 2026-11-24: grey read as "not coloured") (board 80: the damage type written under the roll, in its colour). Pure.
  * A dice line stores free text ("Piercing Damage", "Perfurante"); the type is recognised from that text by dnd5e's
  * type keys and the type names the caller passes (localized), so any language works.
  */
 export const DAMAGE_COLORS = Object.freeze({
-  acid: "#b5e04a", bludgeoning: "#c9ced8", cold: "#9fe3ff", fire: "#ff8a4c", force: "#d27cff", lightning: "#7cc8ff",
-  necrotic: "#a68cff", piercing: "#c9ced8", poison: "#8fd14f", psychic: "#ff8ad8", radiant: "#ffd36a", slashing: "#c9ced8",
+  acid: "#b5e04a", bludgeoning: "#c8a27a", cold: "#9fe3ff", fire: "#ff8a4c", force: "#d27cff", lightning: "#7cc8ff",
+  necrotic: "#a68cff", piercing: "#e0b25a", poison: "#8fd14f", psychic: "#ff8ad8", radiant: "#ffd36a", slashing: "#e08a7a",
   thunder: "#a0b4ff", healing: "#5fd08a", temphp: "#7cc8ff"
 });
 
-const norm = (s) => String(s ?? "").toLocaleLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const norm = (s) => String(s ?? "").toLocaleLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 
 /**
  * label: the dice line's text · names: { [typeKey]: localized name } (may be empty)

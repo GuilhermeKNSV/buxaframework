@@ -3274,9 +3274,9 @@
       "Unlocks": "Hidden slots unlocked",
       "WhileEquipped": "while equipped",
       "WhileCarried": "while carried",
-      "Slot": "equipment slot",
-      "CanOpen": "can open it",
-      "Opens": "opens it",
+      "Slot": "Slot",
+      "CanOpen": "Who can open",
+      "Opens": "Opens",
       "Once": "first time only",
       "Who": {
         "owner": "Its owner",

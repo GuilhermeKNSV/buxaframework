@@ -46,14 +46,18 @@ const CASES = [
   ["One ★ line", "icons/equipment/waist/belt-buckle-gold.webp", base({ rarity: "rare", typeLabel: "Belt", effects: [{ id: "e", text: "You can't be knocked prone.", discovery: "revealed" }] })],
   ["Two small", "icons/equipment/feet/boots-leather-brown.webp", base({ rarity: "uncommon", typeLabel: "Boots", increases: [inc("dex", 1)], effects: [{ id: "e", text: "Your steps make no sound.", discovery: "revealed" }] })],
   ["Bonus + text", "icons/equipment/head/hat-belted-grey.webp", base({ rarity: "uncommon", typeLabel: "Hat", increases: [inc("cha", 1)], description: { mode: "standard", text: "A little too big. Smells of pipe smoke.", pieces: [] } })],
+  // Owner 2026-11-24 (board 80 in Foundry): a weapon nobody holds, dnd5e names in Portuguese, worn in the weapon slot.
+  ["No owner (bow)", "icons/weapons/bows/longbow-recurve-brown.webp", base({ rarity: "common", typeLabel: "Arma simples", dice: [{ ...die("Perfurante", 1, 6), modifier: { kind: "attribute", key: "dex" } }],
+    description: { mode: "standard", text: "Arco curto de madeira e corda.", pieces: [] } }), { actor: null, native: { type: "weapon", subtype: "simpleR" } }],
   ["Rich (good)", crown.img.replace(/^.*?icons\//, "icons/"), sampleRules(crown)]
 ];
 
-function card(name, img, rules, width) {
+function card(name, img, rules, width, over = {}) {
   const context = prepareItemSheetContext({
     effectInfo: fxInfo, skillInfo: () => null, attributeLabel: (k) => labels[k] ?? k, resourceLabel: (id) => (id === "hp" ? "Health" : id),
-    item: { name, img: pathToFileURL(foundryPublic + img).href, typeName: "Loot", weight: 1, grantedBy: null, flagRules: rules, usageFlag: null, owned: true, actor: { abilities: { str: { value: 16, mod: 3 } }, level: 5 } },
+    item: { name, img: pathToFileURL(foundryPublic + img).href, typeName: "Loot", weight: 1, grantedBy: null, flagRules: rules, usageFlag: null, owned: true, actor: { abilities: { str: { value: 16, mod: 3 } }, level: 5 }, ...over },
     isGM: false, framedArt: false, localize, format,
+    damageNames: { piercing: "Perfurante" },
     targetLabel: (t) => `${labels[t.key] ?? t.key}${t.field === "mod" ? " Modifier" : ""}`
   });
   return `<div class="application bxf bxf-item-sheet themed theme-dark" style="position:relative;left:auto;top:auto;width:${width}px;max-height:none"><section class="window-content">${template(context)}</section></div>`;
@@ -65,7 +69,7 @@ mkdirSync(`${root}design/previews`, { recursive: true });
 for (const [suffix, width, cols] of [["", 360, 6], ["-narrow", 300, 6]]) {
   const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}
 <style>body{margin:0;padding:24px;background:#1d2027;display:grid;grid-template-columns:repeat(${cols},${width}px);gap:28px;align-items:start}.application{width:${width}px}.window-content{display:block}.cap{color:#9aa;font:600 12px sans-serif;margin-bottom:6px}</style>
-</head><body class="${BODY_CLASSES}">${CASES.map(([n, img, r]) => `<div><div class="cap">${n}</div>${card(n, img, r, width)}</div>`).join("")}</body></html>`;
+</head><body class="${BODY_CLASSES}">${CASES.map(([n, img, r, over]) => `<div><div class="cap">${n}</div>${card(n, img, r, width, over)}</div>`).join("")}</body></html>`;
   writeFileSync(`${root}design/previews/items-sparse${suffix}.html`, PUBLIC_ICONS(html));
   const page = await browser.newPage({ viewport: { width: cols * (width + 28) + 48, height: 1200 } });
   await page.goto(pathToFileURL(`${root}design/previews/items-sparse${suffix}.html`).href);
