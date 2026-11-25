@@ -44,6 +44,7 @@ export function buildTooltipContext(sheet, { quantity = 1, weight = null, rarity
     lines,
     // Board 80: the same roll blocks and ledger rows as the card.
     rolls: sheet.rolls ?? [],
+    facts: sheet.headFacts ?? [],
     rows: (sheet.rows ?? []).map((r) => ({ ...r, passiveTag: r.passive ? L("BUXA.Sheet.Passive") : "" })),
     powers: sheet.powers ?? [],
     decorations,

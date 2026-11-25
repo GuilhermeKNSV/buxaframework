@@ -106,11 +106,13 @@ export function grantRows(rules, { localize: L, format: F, native = null, slotNa
   const rows = [];
   // Where it is worn (owner 2026-11-14: the player should see the slot), skills excepted.
   const slots = equipSlotsText(rules, native, L);
-  if (slots) rows.push({ icon: grantSvg("worn"), value: slots, text: "", note: L("BUXA.Grant.Slot") });
+  // Owner 2026-11-25: where it is worn and its storage read best right under the name (head: true), not as rows.
+  if (slots) rows.push({ icon: grantSvg("worn"), value: slots, text: "", note: L("BUXA.Grant.Slot"), head: F("BUXA.Grant.HeadSlot", { slot: slots }) });
   rows.push(...comps.map((c, i) => ({
     icon: grantSvg("bag"), value: `${c.mask?.length ?? 0}`,
     text: c.label || (comps.length > 1 ? F("BUXA.Store.TipNth", { n: i + 1 }) : L("BUXA.Store.TipBag")),
-    note: F("BUXA.Grant.Box", { w: c.cols, h: c.rows })
+    note: F("BUXA.Grant.Box", { w: c.cols, h: c.rows }),
+    head: F("BUXA.Grant.HeadBag", { name: c.label || (comps.length > 1 ? F("BUXA.Store.TipNth", { n: i + 1 }) : L("BUXA.Store.TipBag")), w: c.cols, h: c.rows })
   })));
   // Who can open it, and the key it needs.
   if (comps.length && rules.storage?.opening) {

@@ -135,6 +135,7 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     rows: ledger.rows,
     powers: ledger.powers,
     levelBadge,
+    headFacts: grants.filter((g) => g.head).map((g) => g.head),
     grants,
     skill: skillBlocks(rules, skillInfo, { localize, format }),
     charges: chargesView,
@@ -184,7 +185,7 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
 export function ledgerOf(lines, grants = []) {
   const isRow = (l) => l.kind === "hidden" || (l.value !== "" && l.value !== null && l.value !== undefined);
   const rows = lines.filter(isRow).map((l) => ({ ...l, unknown: l.kind === "hidden", value: l.kind === "hidden" ? "?" : l.value }));
-  for (const g of grants) rows.push({ grant: true, text: g.text || g.note, condition: g.text ? g.note : "", value: g.value, tone: "" });
+  for (const g of grants) if (!g.head) rows.push({ grant: true, text: g.text || g.note, condition: g.text ? g.note : "", value: g.value, tone: "" });
   return { rows, powers: lines.filter((l) => !isRow(l)) };
 }
 

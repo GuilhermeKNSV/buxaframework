@@ -35,6 +35,9 @@
     color: var(--n);
   }
   .bxf .bxf-card__kind { margin-top: 4px; font-size: 15px; color: color-mix(in srgb, var(--n) 70%, var(--bxf-ink-muted)); }
+  /* Owner 2026-11-25: where it is worn and its storage, right under the name and rarity. */
+  .bxf .bxf-card__facts { display: flex; flex-wrap: wrap; gap: 2px 0; margin-top: 3px; font-size: 13px; color: var(--bxf-ink-muted); min-width: 0; }
+  .bxf .bxf-card__facts > span + span::before { content: "·"; margin: 0 6px; color: var(--bxf-ink-faint); }
   .bxf .bxf-card__art { position: absolute; right: -4px; top: -4px; width: 96px; height: 96px; }
   .bxf .bxf-card__art img {
     position: absolute; inset: 6px; width: 84px; height: 84px; object-fit: contain; border: none;

@@ -3309,7 +3309,9 @@
         "consume": "the key is used up",
         "turnTo": "the key turns into {name}"
       },
-      "UnlockedWhile": "unlocked while equipped"
+      "UnlockedWhile": "unlocked while equipped",
+      "HeadSlot": "{slot} slot",
+      "HeadBag": "{name} {w}×{h}"
     },
     "Sound": {
       "Title": "Equalize sound",
