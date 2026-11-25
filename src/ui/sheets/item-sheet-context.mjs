@@ -118,7 +118,7 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     if (!u) return null;
     const look = u.kind === "attribute" ? giveIcon({ kind: "attribute", key: u.key, field: "mod" }) : null;
     const name = u.kind === "attribute" ? attributeLabel(u.key) : u.key;
-    return { text: `+${String(name).replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase()}`, color: look?.color ?? "var(--bxf-ink-muted)" };
+    return { text: `+ ${String(name).replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase()}`, color: look?.color ?? "var(--bxf-ink-muted)" };
   };
   // Board 80: one roll block per dice line: the dice big (+STR chip with no owner), the type in its colour under it.
   const rollOf = (d, tag) => {

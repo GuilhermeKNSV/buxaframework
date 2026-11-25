@@ -78,8 +78,9 @@
 
   /* Board 80 (ledger, no icons): the roll big with its damage type under it; rows with names left, values right. */
   .bxf .bxf-roll { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .bxf .bxf-roll__f { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font: 600 26px/1 var(--bxf-font-display); color: var(--bxf-text-strong); }
-  .bxf .bxf-roll__chip { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border: 1px solid var(--mc); color: var(--mc); background: color-mix(in srgb, var(--mc) 14%, transparent); font: 700 12px var(--bxf-font-sans); letter-spacing: 0.04em; }
+  .bxf .bxf-roll__f { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 0.3em; font: 600 26px/1 var(--bxf-font-display); color: var(--bxf-text-strong); }
+  /* Owner 2026-11-25: with no owner the formula reads "1d6 + DEX" in the same type, the stat in its colour (no box). */
+  .bxf .bxf-roll__chip { color: var(--mc); }
   .bxf .bxf-roll__sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; color: var(--bxf-ink-faint); }
   .bxf .bxf-roll__sub > span + span:not(.bxf-tag)::before { content: "·"; margin-right: 6px; color: var(--bxf-ink-faint); }
   .bxf .bxf-roll__type { font-weight: 600; font-size: 14px; color: var(--bxf-text-body); }
