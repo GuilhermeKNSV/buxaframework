@@ -11,16 +11,6 @@
   "esmodules": ["src/main.mjs"],
   "styles": [{ "src": "styles/buxa.css" }],
   "languages": [{ "lang": "en", "name": "English", "path": "lang/en.json" }],
-  "packs": [
-    { "name": "buxa-materials", "label": "Buxa · Materials", "path": "packs/buxa-materials", "type": "Item", "system": "dnd5e", "ownership": { "PLAYER": "NONE", "ASSISTANT": "OWNER" } },
-    { "name": "buxa-food", "label": "Buxa · Food & Drink", "path": "packs/buxa-food", "type": "Item", "system": "dnd5e", "ownership": { "PLAYER": "NONE", "ASSISTANT": "OWNER" } },
-    { "name": "buxa-potions", "label": "Buxa · Potions & Remedies", "path": "packs/buxa-potions", "type": "Item", "system": "dnd5e", "ownership": { "PLAYER": "NONE", "ASSISTANT": "OWNER" } },
-    { "name": "buxa-bags", "label": "Buxa · Bags & Storage", "path": "packs/buxa-bags", "type": "Item", "system": "dnd5e", "ownership": { "PLAYER": "NONE", "ASSISTANT": "OWNER" } },
-    { "name": "buxa-gear", "label": "Buxa · Adventuring Gear", "path": "packs/buxa-gear", "type": "Item", "system": "dnd5e", "ownership": { "PLAYER": "NONE", "ASSISTANT": "OWNER" } },
-    { "name": "buxa-weapons", "label": "Buxa · Weapons", "path": "packs/buxa-weapons", "type": "Item", "system": "dnd5e", "ownership": { "PLAYER": "NONE", "ASSISTANT": "OWNER" } },
-    { "name": "buxa-armor", "label": "Buxa · Armor & Accessories", "path": "packs/buxa-armor", "type": "Item", "system": "dnd5e", "ownership": { "PLAYER": "NONE", "ASSISTANT": "OWNER" } }
-  ],
-  "packFolders": [{ "name": "Buxa Framework", "sorting": "m", "color": "#d9b25a", "packs": ["buxa-materials", "buxa-food", "buxa-potions", "buxa-bags", "buxa-gear", "buxa-weapons", "buxa-armor"] }],
   "socket": true,
   "flags": {
     "hotReload": { "extensions": ["css", "hbs", "json"], "paths": ["styles", "templates", "lang"] }
