@@ -94,7 +94,7 @@ function diceLine(entry, stats, showRanges, isGM, targetLabel, gmTags = true) {
     color: look.color,
     name: entry.name,
     rollMode: entry.rollMode,
-    range: wanted && r.known && !masked ? `${r.min}–${r.max}` : null
+    range: !wanted || masked ? null : r.known ? `${r.min}–${r.max}` : r.baseMin !== null ? `${r.baseMin}–${r.baseMax}` : null
   };
 }
 

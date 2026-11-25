@@ -9,6 +9,17 @@ export const DAMAGE_COLORS = Object.freeze({
   thunder: "#a0b4ff", healing: "#5fd08a", temphp: "#7cc8ff"
 });
 
+/**
+ * Common names in other languages (owner 2026-11-24: a Portuguese item in an English Foundry stayed white). Written
+ * without accents; the text is compared without accents too. Foundry's own names for the current language are added.
+ */
+const ALIASES = Object.freeze({
+  acid: ["acido"], bludgeoning: ["contundente", "concusion", "contundencia"], cold: ["frio"], fire: ["fogo", "fuego"],
+  force: ["energia", "fuerza"], lightning: ["eletrico", "relampago", "eletricidade", "electrico"], necrotic: ["necrotico"],
+  piercing: ["perfurante", "perforante"], poison: ["veneno"], psychic: ["psiquico"], radiant: ["radiante"],
+  slashing: ["cortante"], thunder: ["trovejante", "trovao", "trueno"], healing: ["cura", "curacao"]
+});
+
 const norm = (s) => String(s ?? "").toLocaleLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 
 /**
@@ -21,6 +32,7 @@ export function damageTypeOf(label, names = {}) {
   const byWord = new Map();
   for (const key of Object.keys(DAMAGE_COLORS)) {
     byWord.set(key, key);
+    for (const w of ALIASES[key] ?? []) if (!byWord.has(w)) byWord.set(w, key);
     for (const w of norm(names[key]).split(/[^\p{L}\p{N}]+/u).filter((x) => x.length > 2)) if (!byWord.has(w)) byWord.set(w, key);
   }
   for (const w of words) if (byWord.has(w)) return byWord.get(w);

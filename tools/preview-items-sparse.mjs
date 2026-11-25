@@ -57,7 +57,7 @@ function card(name, img, rules, width, over = {}) {
     effectInfo: fxInfo, skillInfo: () => null, attributeLabel: (k) => labels[k] ?? k, resourceLabel: (id) => (id === "hp" ? "Health" : id),
     item: { name, img: pathToFileURL(foundryPublic + img).href, typeName: "Loot", weight: 1, grantedBy: null, flagRules: rules, usageFlag: null, owned: true, actor: { abilities: { str: { value: 16, mod: 3 } }, level: 5 }, ...over },
     isGM: false, framedArt: false, localize, format,
-    damageNames: { piercing: "Perfurante" },
+    damageNames: { piercing: "Piercing" },
     targetLabel: (t) => `${labels[t.key] ?? t.key}${t.field === "mod" ? " Modifier" : ""}`
   });
   return `<div class="application bxf bxf-item-sheet themed theme-dark" style="position:relative;left:auto;top:auto;width:${width}px;max-height:none"><section class="window-content">${template(context)}</section></div>`;

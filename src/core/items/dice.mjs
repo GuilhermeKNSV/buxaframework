@@ -21,7 +21,10 @@ export function resolveDice(entry, stats, { modifierName = null } = {}) {
     max: known ? count * entry.faces + flat : null,
     formula: formatFormula(count, entry.faces, flat, modifier === null ? { name: modifierName, bonus } : null),
     // Board 80: the dice without the modifier nobody can resolve yet (no owner); the card adds it as a small chip.
-    base: modifier === null ? formatFormula(count, entry.faces, bonus, null) : null
+    base: modifier === null ? formatFormula(count, entry.faces, bonus, null) : null,
+    // The range of those dice alone (no owner yet), so the card still says 1–6 next to the +DEX chip.
+    baseMin: modifier === null && count !== null ? count + bonus : null,
+    baseMax: modifier === null && count !== null ? count * entry.faces + bonus : null
   };
 }
 

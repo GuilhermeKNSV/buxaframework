@@ -154,6 +154,8 @@ describe("board 80: ledger card without icons", () => {
     expect(damageTypeOf("Perfurante", { piercing: "Perfurante" })).toBe("piercing");
     expect(damageTypeOf("Dano Elétrico", { lightning: "Elétrico" })).toBe("lightning");
     expect(damageTypeOf("Some flavour")).toBeNull();
+    // A Portuguese item in an English Foundry (owner 2026-11-24).
+    expect(damageTypeOf("Perfurante", { piercing: "Piercing" })).toBe("piercing");
     expect(damageColorOf("fire damage")).toBe(DAMAGE_COLORS.fire);
     expect(damageColorOf("")).toBe("");
   });
@@ -170,5 +172,6 @@ describe("board 80: ledger card without icons", () => {
     const e = { mode: "fixed", count: 1, faces: 6, modifier: { kind: "attribute", key: "str" }, bonus: 0 };
     expect(resolveDice(e, null, { modifierName: "Strength modifier" })).toMatchObject({ formula: "1d6 + Strength modifier", base: "1d6" });
     expect(resolveDice(e, { attributes: { str: { value: 14, mod: 2 } } }).base).toBeNull();
+    expect(resolveDice(e, null)).toMatchObject({ baseMin: 1, baseMax: 6 });
   });
 });
