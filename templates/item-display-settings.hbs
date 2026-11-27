@@ -79,6 +79,12 @@
           {{#each look.beams}}<label class="bxf-ids__beam"><span class="bxf-swatch" style="background: {{color}}"></span><span class="bxf-ids__beamname">{{label}}</span><input type="number" min="0" max="100" class="bxf-ids__num" data-path="look.beamOpacity.{{id}}" data-type="int" value="{{value}}" aria-label="{{label}}"><span class="bxf-ids__unit">%</span></label>{{/each}}
         </div>
       </div>
+      <div class="bxf-card2">
+        <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.IDS.DamageColors"}}</div><div class="bxf-config__desc">{{localize "BUXA.IDS.DamageColorsHint"}}</div></div></div>
+        <div class="bxf-ids__beams">
+          {{#each look.damage}}<label class="bxf-ids__beam"><span class="bxf-ids__beamname" style="color: {{value}}">{{label}}</span><input type="color" class="bxf-ids__color" data-path="look.damageColors.{{id}}" value="{{value}}" aria-label="{{label}}"></label>{{/each}}
+        </div>
+      </div>
     </section>
 
     <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ids" data-bxf-tab="units">

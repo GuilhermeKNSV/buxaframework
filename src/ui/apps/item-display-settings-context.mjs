@@ -1,6 +1,7 @@
 import { ITEM_CHOICES, LINE_CHOICES, DESCRIPTION_MODES, WEIGHT_UNITS } from "../../core/items/display-defaults.mjs";
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
 import { LOOK_BACKGROUNDS } from "../../core/items/display-defaults.mjs";
+import { DAMAGE_COLORS } from "../../core/items/damage-types.mjs";
 
 export const DISPLAY_SECTIONS = Object.freeze(["item", "line", "newItem", "look", "units"]);
 
@@ -47,7 +48,9 @@ export function prepareItemDisplayView({ draft, counts = {}, errors = [], dirty 
       animated: draft.look.animated, nameColor: draft.look.nameColor,
       backgrounds: seg("look.background", LOOK_BACKGROUNDS, draft.look.background, "BUXA.IDS.Background"),
       bgOpacity: draft.look.bgOpacity, bgBrightness: draft.look.bgBrightness,
-      beams: RARITIES.map((id) => ({ id, label: L(`BUXA.Rarity.${id}`), color: rarityColorVar(id), value: draft.look.beamOpacity[id] ?? 100 }))
+      beams: RARITIES.map((id) => ({ id, label: L(`BUXA.Rarity.${id}`), color: rarityColorVar(id), value: draft.look.beamOpacity[id] ?? 100 })),
+      // Owner 2026-11-27: the damage type written under a roll, in its colour; each one changeable.
+      damage: Object.keys(DAMAGE_COLORS).map((id) => ({ id, label: L(`BUXA.Dmg.${id}`), value: draft.look.damageColors?.[id] ?? DAMAGE_COLORS[id], own: Boolean(draft.look.damageColors?.[id]) }))
     },
     errors,
     errorCount: errors.length,

@@ -85,6 +85,8 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
       // The bag left the character (dropped, given, deleted): its window goes too.
       if (!this.#actor.items.get(this.#bagId)) this.close();
       if (context.inv.bags[0]) this.element.style.setProperty("--c", context.inv.bags[0].color);
+      // Board 82 A: a party bag's item someone else is moving shows greyed with their name.
+      invTab.markClaims?.(this);
     }
     _onPosition(position) {
       super._onPosition?.(position);

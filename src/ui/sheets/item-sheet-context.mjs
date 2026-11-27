@@ -123,7 +123,7 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
   // Board 80: one roll block per dice line: the dice big (+STR chip with no owner), the type in its colour under it.
   const rollOf = (d, tag) => {
     const chip = chipOf(d.unresolved);
-    return { formula: chip && d.base ? d.base : d.formula, chip, type: d.label, typeColor: d.color || damageColorOf(d.label, damageNames),
+    return { formula: chip && d.base ? d.base : d.formula, chip, type: d.label, typeColor: d.color || damageColorOf(d.label, damageNames, defaults?.look?.damageColors),
       range: d.range ?? "", roll: rollWord(d.rollMode), tag, tagText: tag ? localize(tagKeys[tag]) : "", style: d.color ? `--lc: ${d.color}` : "" };
   };
   const rolls = [...(view.main ? [rollOf(view.main, view.main.tag)] : []), ...view.extraDice.map((d) => rollOf(d, d.tag))];

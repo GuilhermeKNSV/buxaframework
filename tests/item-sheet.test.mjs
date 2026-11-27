@@ -175,3 +175,13 @@ describe("board 80: ledger card without icons", () => {
     expect(resolveDice(e, null)).toMatchObject({ baseMin: 1, baseMax: 6 });
   });
 });
+
+describe("damage type colours per world (owner 2026-11-27)", () => {
+  it("the world's colour wins; a bad one is reported; missing ones use the built-in", () => {
+    expect(damageColorOf("Fire damage", {}, { fire: "#123456" })).toBe("#123456");
+    expect(damageColorOf("Cold", {}, { fire: "#123456" })).toBe(DAMAGE_COLORS.cold);
+    const r = normalizeItemDisplay({ look: { damageColors: { fire: "#ff0000", nope: "#000000", cold: "blue" } } });
+    expect(r.errors).toEqual(expect.arrayContaining(["look.damageColors.nope: unknown damage type", "look.damageColors.cold: a colour"]));
+    expect(normalizeItemDisplay({}).value.look.damageColors).toEqual({});
+  });
+});

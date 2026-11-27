@@ -522,5 +522,5 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     }
   }
 
-  return { setClaims: (c) => { claims = c; }, setExtraMenu: (m) => { extraMenus.push(m); }, menu, context, wire, sort, check, canStack, dropNative, afterRender, setFloating: (f) => { floating = f; }, setBagWindows: (w) => { bagWindows = w; bagsUi.setWindows(w); }, wireNativeDrop };
+  return { setClaims: (c) => { claims = c; }, markClaims: (sheet) => claims?.mark(sheet.element, sheet.actor), setExtraMenu: (m) => { extraMenus.push(m); }, menu, context, wire, sort, check, canStack, dropNative, afterRender, setFloating: (f) => { floating = f; }, setBagWindows: (w) => { bagWindows = w; bagsUi.setWindows(w); }, wireNativeDrop };
 }

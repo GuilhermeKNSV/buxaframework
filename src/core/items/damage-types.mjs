@@ -39,5 +39,6 @@ export function damageTypeOf(label, names = {}) {
   return null;
 }
 
-/** The colour for a dice line's text, or "" when it names no known type. */
-export const damageColorOf = (label, names) => DAMAGE_COLORS[damageTypeOf(label, names)] ?? "";
+/** The colour for a dice line's text, or "" when it names no known type (owner 2026-11-27: changeable per world). */
+// The world's own colours (Item display → Rarity look → Damage types) win over the built-in ones.
+export const damageColorOf = (label, names, own = {}) => { const k = damageTypeOf(label, names); return (k && own?.[k]) || DAMAGE_COLORS[k] || ""; };

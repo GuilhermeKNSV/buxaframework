@@ -1466,7 +1466,9 @@
       "BeamOpacity": "Beam opacity per rarity",
       "BeamOpacityHint": "How strong each rarity's loot beam is on the map (0 = no beam).",
       "TreeIcons": "Icons on skill tree nodes",
-      "TreeIconsHint": "Stat nodes show the stat's icon. Off: what they give as short text (+2 STR). A node with its own picture keeps it."
+      "TreeIconsHint": "Stat nodes show the stat's icon. Off: what they give as short text (+2 STR). A node with its own picture keeps it.",
+      "DamageColors": "Damage types",
+      "DamageColorsHint": "The colour of the damage type written under a roll on item cards (Piercing, Fire…). Recognised from the dice line's text, in any language."
     },
     "Writing": {
       "ShowType": "Show the type label",
@@ -4583,6 +4585,23 @@
       "Done": "{name}: saved to {n} copies.",
       "Partly": "Saved to {n} copies; {failed} could not be changed (see the console).",
       "Failed": "The world item could not be saved. Nothing else was changed."
+    },
+    "Dmg": {
+      "acid": "Acid",
+      "bludgeoning": "Bludgeoning",
+      "cold": "Cold",
+      "fire": "Fire",
+      "force": "Force",
+      "lightning": "Lightning",
+      "necrotic": "Necrotic",
+      "piercing": "Piercing",
+      "poison": "Poison",
+      "psychic": "Psychic",
+      "radiant": "Radiant",
+      "slashing": "Slashing",
+      "thunder": "Thunder",
+      "healing": "Healing",
+      "temphp": "Temp HP"
     }
   }
 }

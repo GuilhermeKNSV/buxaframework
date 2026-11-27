@@ -88,5 +88,8 @@
   .bxf .bxf-ids__beam { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; }
   .bxf .bxf-ids__beamname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bxf .window-content .bxf-pset .bxf-ids__beam input.bxf-ids__num[type] { width: 70px; flex: none; }
+  /* Damage type colours (owner 2026-11-27): a colour swatch per type, the name in its colour. */
+  .bxf .window-content .bxf-pset .bxf-ids__beam input.bxf-ids__color[type] { width: 44px; height: 26px; flex: none; padding: 2px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-1); cursor: pointer; }
+  .bxf .bxf-ids__beam .bxf-ids__beamname { flex: 1; min-width: 0; }
   .bxf .bxf-swatch { flex: none; width: 14px; height: 14px; border: 1px solid var(--bxf-line-strong); }
 }
