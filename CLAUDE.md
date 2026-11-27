@@ -56,6 +56,7 @@ For every feature ask: does it look and feel polished? can a non-programmer unde
 - **ui-reviewer** — after any UI change and before calling UI done (with rule 11): renders with Foundry CSS, compares to the approved board, ranked findings with exact fixes. Edits only when told to fix.
 - **feature-guardian** — at milestone start and end (and when asked): checks legacy behaviours against V2 code and specs, reports what is missing/partial/deferred and which milestone owns it.
 - **legacy-auditor** (one legacy slice → requirements) and **api-verifier** (Foundry/dnd5e API facts with evidence).
+- **multiplayer-auditor** — after changes to item moves, drops, loot, transfers, the party actor or socket/authority code: traces each path across clients (GM routing, races, one mover at a time, every client redraws). Read-only unless told to fix.
 
 ## Memory files
 `docs/VISION.md` (owner's vision; a copy of `../../BuxaFramework_Vision.md`, the owner's file wins if they differ), `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/spec/`, `docs/legacy-audit/`, `docs/foundry-api-notes.md`, `docs/DATA_MODEL.md`, `docs/KNOWN_PITFALLS.md`. Update PROGRESS after every meaningful unit; commit at green checkpoints; tag milestones.
