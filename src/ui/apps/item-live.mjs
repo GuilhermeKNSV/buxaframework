@@ -3,14 +3,14 @@ import { notices } from "../base/notices.mjs";
 import { deepClone } from "../../core/deep.mjs";
 import { getPath, setPath } from "../../core/forms.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
-import { setAllDiscovery, pushTemplate } from "../../core/items/template.mjs";
+import { setAllDiscovery } from "../../core/items/template.mjs";
 
 /**
  * Item configuration edits that apply at once (items R69, R71; decision D10):
  * - Discovery states: saved straight to the item (no Save button), with an Undo notice. The draft follows,
  *   without becoming "unsaved". An entry that only exists in the draft (not saved yet) changes in the draft.
  * - Uses already spent on a character's copy (GM): − / + and "Reset to 0", saved at once.
- * And, after the GM saves a world item: bring its copies along (items R63, pushToCopies).
+ * (Saving a world item brings its copies along: ui/apps/save-for-all.mjs, items R63.)
  *
  * o: { scope, item, gateway, env, getDraft(), setDraftQuiet(draft), render() }
  */
@@ -85,25 +85,4 @@ export function wireLiveEdits(root, { scope, item, gateway, env, getDraft, setDr
       setUsed(u.dataset.usage === "reset" ? 0 : used + Number(u.dataset.usage));
     }
   });
-}
-
-/**
- * The GM saved a world item: every copy made from it (flag `origin`) takes the new value of each rule it had not
- * changed itself; its own changes and discovery states stay. Returns how many copies changed.
- */
-export async function pushToCopies({ item, oldRules, newRules, gateway, env }) {
-  if (item.parent || !oldRules) return 0;
-  let n = 0;
-  for (const actor of env.game.actors?.contents ?? []) {
-    for (const copy of actor.items.contents) {
-      if (copy._source?.flags?.[MODULE_ID]?.origin !== item.uuid) continue;
-      const rules = readItemRules(copy._source.flags[MODULE_ID].item);
-      if (!rules) continue;
-      const { rules: next, changed } = pushTemplate(rules, oldRules, newRules);
-      if (!changed) continue;
-      const res = await gateway.updateFlag(copy, "item", () => next, { context: { action: "item-follow-template" } });
-      if (res.ok) n += 1;
-    }
-  }
-  return n;
 }

@@ -20,7 +20,7 @@ import { newDice, newIncrease, newEffect, removeEntry } from "../../core/items/r
 import { prepareItemConfigView, previewSheetContext } from "./item-config-context.mjs";
 import { wireShapeEditor } from "./shape-editor.mjs";
 import { wireWritingEditor } from "./writing-editor.mjs";
-import { wireLiveEdits, pushToCopies } from "./item-live.mjs";
+import { wireLiveEdits } from "./item-live.mjs";
 import { buildDiscoveryView } from "./discovery-context.mjs";
 import { followTemplate } from "../../core/items/template.mjs";
 import { findCopies, saveForAll, askSaveForAll } from "./save-for-all.mjs";
@@ -519,10 +519,11 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       const oldRules = readItemRules(this.item._source.flags?.[MODULE_ID]?.item);
       const res = await gateway.updateFlag(this.item, "item", () => rules, { context: { action: "item-config" } });
       if (!res.ok) return this.render({ parts: ["body", "preview"] });
-      // A world item: its copies follow every rule they did not change themselves (items R63).
-      if (!this.item.parent && env.game.user.isGM) {
-        const n = await pushToCopies({ item: this.item, oldRules, newRules: rules, gateway, env });
-        if (n) notices.info(env.game.i18n.format("BUXA.Disc.CopiesUpdated", { n }));
+      // A world item: its copies follow every rule they did not change themselves (items R63), wherever they are
+      // (owner 2026-11-27: inventories, tokens, loot on the map, bags, corpses — the same finder as Save for all).
+      if (!this.item.parent && !this.item.pack && env.game.user.isGM && oldRules) {
+        const r = await saveForAll({ env, gateway, template: this.item, next: { rules, name: this.draftName, img: this.draftImg || this.item.img }, oldRules, force: false });
+        if (r.changed) notices.info(env.game.i18n.format("BUXA.Disc.CopiesUpdated", { n: r.changed }));
       }
       const docChanges = {};
       if (this.draftName !== this.item.name) docChanges.name = this.draftName;

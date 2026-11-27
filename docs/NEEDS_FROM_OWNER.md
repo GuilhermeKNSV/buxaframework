@@ -637,3 +637,4 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - Damage type colours (2026-11-27): Buxa settings → Item display → Rarity look → Damage types. Change Piercing's colour, Save, open a weapon card: the type under the roll uses the new colour.
 - Party bag windows (board 82 A): a bag of the party opened in its own window also shows items another player is moving greyed with their name.
 - All stat colours (2026-11-27): Buxa settings → Icons. Each tile (attributes, proficiencies, resources, combat stats) has a colour swatch under it; change one and an item card's matching row name (and "+ DEX", skill tree text) takes the new colour.
+- Plain "Save changes" on a world item (2026-11-27) now also updates its copies on unlinked tokens, loot on the map, bags on the ground and corpses (copies keep their own changes; following copies also take the new name and picture).

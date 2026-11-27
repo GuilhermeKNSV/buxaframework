@@ -142,5 +142,5 @@ describe("module startup", () => {
     const ready = f.hooks.once.get("ready");
     expect(typeof ready).toBe("function");
     expect(() => ready()).not.toThrow();
-  });
+  }, 30000); // imports the whole module: slow when every test file runs at once
 });
