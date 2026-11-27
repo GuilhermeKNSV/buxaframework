@@ -30,7 +30,7 @@ export const newResource = (id, label, link = "buxa", color = "#8c65c6", holders
 });
 
 export const newProficiency = (id, label, attributeId = "") => ({
-  id, label, enabled: true, attributeId, icon: { enabled: false, path: "" }, modEvery: 2,
+  id, label, enabled: true, attributeId, icon: { enabled: false, path: "" }, accent: "", modEvery: 2,
   features: { dice: true, rollModes: true, number: true, modifier: true }
 });
 
@@ -140,6 +140,7 @@ export function normalizeProgressionConfig(stored) {
     prof.entries.forEach((e, i) => {
       if (e.attributeId && !attrIds.has(e.attributeId)) err(`proficiencies.entries[${i}].attributeId`, "unknown attribute");
       if (!inRange(e.modEvery, 1, 999)) err(`proficiencies.entries[${i}].modEvery`, "1 to 999");
+      if (e.accent !== undefined && e.accent !== "" && !/^#[0-9a-fA-F]{6}$/.test(e.accent)) err(`proficiencies.entries[${i}].accent`, "a colour like #d9b25a");
     });
   }
 

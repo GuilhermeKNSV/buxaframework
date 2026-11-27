@@ -35,7 +35,7 @@ describe("give catalog (board 65)", () => {
   });
 
   it("the stat icons setting keeps only known stats", () => {
-    expect(readGiveIcons({ stats: { ac: " a.svg ", bogus: "b", speed: 3 } })).toEqual({ schemaVersion: 1, stats: { ac: "a.svg" } });
+    expect(readGiveIcons({ stats: { ac: " a.svg ", bogus: "b", speed: 3 } })).toEqual({ schemaVersion: 1, stats: { ac: "a.svg" }, colors: {} });
   });
 
   it("tree rewards reach the new targets", () => {

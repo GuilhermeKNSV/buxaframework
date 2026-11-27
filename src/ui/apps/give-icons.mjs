@@ -2,11 +2,11 @@ import { TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 import { catalog, invalidateGives } from "../base/gives.mjs";
-import { giveIconsView, withIcon } from "./give-icons-context.mjs";
+import { giveIconsView, withIcon, withColor } from "./give-icons-context.mjs";
 
 /**
- * Buxa settings → Icons (board 65 C, owner 2026-11-21): a picture for every attribute, proficiency, resource and
- * combat stat. Click a tile: the image library (PNG, WEBP, SVG…); right-click: back to the built-in symbol.
+ * Buxa settings → Icons (board 65 C, owner 2026-11-21): a picture and a colour for every attribute, proficiency,
+ * resource and combat stat. Click a tile: the image library (PNG, WEBP, SVG…); right-click: back to the built-in symbol.
  * Attributes, proficiencies and resources keep their picture in the progression settings (the same field the
  * player sheet uses); the combat stats in the "giveIcons" setting. Each choice saves at once.
  * deps: { env, registry }
@@ -44,6 +44,11 @@ export function createGiveIconsClass({ api }, BuxaAppMixin, { env, registry }) {
         e.preventDefault();
         this.#save(t.dataset.key, "");
       });
+      // Owner 2026-11-27: each thing's colour (names on item cards, "+ DEX", skill tree text), saved on change.
+      this.bxfScope.listen(this.element, "change", (e) => {
+        const c = e.target.closest?.("[data-color-key]");
+        if (c) this.#saveColor(c.dataset.colorKey, c.value);
+      });
     }
 
     async #pick(key) {
@@ -56,6 +61,16 @@ export function createGiveIconsClass({ api }, BuxaAppMixin, { env, registry }) {
     async #resetGroup() {
       const g = catalog().groups.find((x) => x.id === this.group);
       for (const key of new Set((g?.entries ?? []).filter((e) => e.own).map((e) => e.key))) await this.#save(key, "", false);
+      this.render();
+    }
+
+    async #saveColor(key, hex) {
+      if (!env.game.user.isGM) return;
+      const before = { prog: registry.get("progression"), icons: registry.get("giveIcons") };
+      const next = withColor(before, key, hex);
+      const res = next.prog !== before.prog ? await registry.set("progression", next.prog) : next.icons !== before.icons ? await registry.set("giveIcons", next.icons) : { ok: true };
+      if (!res?.ok) return notices.error(L("BUXA.Gives.Icons.Failed"));
+      invalidateGives();
       this.render();
     }
 

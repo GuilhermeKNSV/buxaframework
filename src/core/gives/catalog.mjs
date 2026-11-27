@@ -69,7 +69,7 @@ export function giveCatalog(cfg, stats, L) {
   if (cfg?.proficiencies?.enabled !== false) {
     for (const p of cfg?.proficiencies?.entries ?? []) {
       if (p.enabled === false) continue;
-      push(profs, entry({ kind: "proficiency", key: p.id, field: "value" }, p.label, L("BUXA.Gives.Sub.prof"), PROF_COLOR, pathOf(p.icon), SVG("target")));
+      push(profs, entry({ kind: "proficiency", key: p.id, field: "value" }, p.label, L("BUXA.Gives.Sub.prof"), isHex(p.accent) ? p.accent : PROF_COLOR, pathOf(p.icon), SVG("target")));
     }
   }
   const res = { id: "resources", label: L("BUXA.Gives.Group.resources"), entries: [] };
@@ -80,7 +80,7 @@ export function giveCatalog(cfg, stats, L) {
   for (const k of STAT_KEYS) {
     const b = BUILTIN_STAT[k];
     const own = typeof stats?.stats?.[k] === "string" ? stats.stats[k].trim() : "";
-    push(combat, entry({ kind: "stat", key: k, field: "value" }, L(`BUXA.Gives.Stat.${k}`), L(`BUXA.Gives.StatSub.${k}`), b.color, own, b.icon));
+    push(combat, entry({ kind: "stat", key: k, field: "value" }, L(`BUXA.Gives.Stat.${k}`), L(`BUXA.Gives.StatSub.${k}`), isHex(stats?.colors?.[k]) ? stats.colors[k] : b.color, own, b.icon));
   }
   for (const g of [attrs, profs, res, combat]) if (g.entries.length) groups.push(g);
 
@@ -103,5 +103,8 @@ export function readGiveIcons(raw) {
     const v = raw?.stats?.[k];
     if (typeof v === "string" && v.trim()) stats[k] = v.trim().slice(0, 400);
   }
-  return { schemaVersion: 1, stats };
+  // Owner 2026-11-27: the combat stats' colours, changeable in Buxa settings → Icons.
+  const colors = {};
+  for (const k of STAT_KEYS) if (isHex(raw?.colors?.[k])) colors[k] = raw.colors[k];
+  return { schemaVersion: 1, stats, colors };
 }

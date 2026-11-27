@@ -1705,7 +1705,7 @@
         "ResetAll": "All back to built-in",
         "Failed": "That icon could not be saved.",
         "Empty": "Nothing to show yet: add attributes or resources in the player sheet settings.",
-        "Say": "Click: pick a picture (PNG, WEBP or SVG) · right-click: back to built-in. Shown on Gives rows, item cards and skill tree nodes without their own picture. Colours come from the attribute or resource itself."
+        "Say": "Click: pick a picture (PNG, WEBP or SVG) · right-click: back to built-in · the swatch under it sets its colour. Shown on item cards, Gives rows and skill tree nodes."
       }
     },
     "Lib": {

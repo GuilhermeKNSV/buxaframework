@@ -11,10 +11,13 @@
     </header>
     <div class="bxf-gicons__tiles">
       {{#each tiles}}
-      <button type="button" class="bxf-gicons__tile{{#if own}} is-own{{/if}}" data-action="bxfIconPick" data-key="{{key}}" style="--gc: {{color}}">
-        <span class="bxf-giveic bxf-gicons__ic"><img src="{{icon}}" alt=""></span>
-        <b>{{label}}</b><small>{{ownText}}</small>
-      </button>
+      <div class="bxf-gicons__cell" style="--gc: {{color}}">
+        <button type="button" class="bxf-gicons__tile{{#if own}} is-own{{/if}}" data-action="bxfIconPick" data-key="{{key}}">
+          <span class="bxf-giveic bxf-gicons__ic"><img src="{{icon}}" alt=""></span>
+          <b>{{label}}</b><small>{{ownText}}</small>
+        </button>
+        <input type="color" class="bxf-gicons__color" data-color-key="{{key}}" value="{{hex}}" aria-label="{{label}}">
+      </div>
       {{/each}}
     </div>
     {{else}}
