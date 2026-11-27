@@ -101,4 +101,22 @@ export async function saveForAll({ env, gateway, template, next, oldRules, force
   return { ok: failed === 0, changed, failed };
 }
 
+/** The "Save for all copies?" dialog: where they are, what each keeps, the own-changes switch. → { force } | false */
+export function askSaveForAll(env, { name, where }) {
+  const L = (k) => env.game.i18n.localize(k);
+  const F = (k, d) => env.game.i18n.format(k, d);
+  const esc = (t) => env.foundry.utils.escapeHTML?.(String(t)) ?? String(t);
+  const tile = (n, label, sub) => (n ? `<div><b>${n}</b> ${label}${sub ? `<span>${esc(sub)}</span>` : ""}</div>` : "");
+  const list = (names) => (names.length > 3 ? `${names.slice(0, 3).join(", ")} +${names.length - 3}` : names.join(", "));
+  const content = `<div class="bxf-sfa"><p>${F("BUXA.SaveAll.Intro", { name: `<b>${esc(name)}</b>` })}</p>
+    <div class="bxf-sfa__where">${tile(1, L("BUXA.SaveAll.World"))}${tile(where.inventories, L("BUXA.SaveAll.Inventories"), list(where.actors))}${tile(where.map, L("BUXA.SaveAll.Map"), list(where.scenes))}${tile(where.corpses, L("BUXA.SaveAll.Corpses"))}</div>
+    <p class="bxf-sfa__keep"><b>${L("BUXA.SaveAll.KeepTitle")}</b> ${L("BUXA.SaveAll.Keep")}</p>
+    ${where.own ? `<label class="bxf-sfa__own"><input type="checkbox" name="force"> ${F("BUXA.SaveAll.Own", { n: where.own })}</label>` : ""}</div>`;
+  return env.foundry.applications.api.DialogV2.confirm({
+    window: { title: L("BUXA.SaveAll.Title") }, classes: ["bxf", "bxf-dialog"], content,
+    yes: { label: F("BUXA.SaveAll.Go", { n: where.total + 1 }), icon: "", callback: (_e, b) => ({ force: b.form?.elements?.force?.checked === true }) },
+    no: { label: L("BUXA.Common.Cancel"), icon: "" }
+  });
+}
+
 export { hasOwnChanges };

@@ -173,6 +173,8 @@
   .bxf .bxf-config__status-dot--errors { background: var(--bxf-invalid); }
   .bxf .bxf-config__foot { flex-wrap: wrap; }
   .bxf .bxf-config__status { flex: 1 1 240px; min-width: 0; font-size: 13px; color: var(--bxf-text-body); }
+  /* The buttons stay together on one row; the status line goes above them when there is no room. */
+  .bxf .bxf-config__acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto; }
   .bxf .bxf-config__status strong { color: var(--bxf-accent); font-weight: 600; }
   .bxf .bxf-config__foot .bxf-btn { height: 34px; padding: 0 16px; font-size: 13px; font-weight: 600; }
 
@@ -279,4 +281,42 @@
   .bxf .bxf-sfa__keep { padding-left: 9px; border-left: 2px solid var(--bxf-valid); font-size: 12.5px; color: var(--bxf-ink-muted); }
   .bxf .bxf-sfa__keep b { color: var(--bxf-valid); }
   .bxf .bxf-sfa__own { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+}
+
+@layer bxf.features {
+  /* Board 84 A: used sections first with what is set; the rest dimmed under "Not used"; Find a setting. */
+  .bxf .bxf-config__group.is-used { height: auto; min-height: 38px; padding: 6px 10px; }
+  .bxf .bxf-config__gl { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .bxf .bxf-config__gl b { font-weight: 600; color: var(--bxf-text-body); }
+  .bxf .bxf-config__gl em { font-style: normal; font-size: 11.5px; line-height: 1.35; color: var(--bxf-ink-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf .bxf-config__group.is-active .bxf-config__gl b { color: var(--bxf-text-strong); }
+  .bxf .bxf-config__notused { margin: 10px 10px 2px; padding-top: 8px; border-top: 1px solid var(--bxf-line); font: 700 10.5px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bxf-ink-faint); }
+  .bxf .bxf-config__group.is-unused { height: 30px; font-size: 13px; }
+  .bxf .bxf-config__group.is-unused .bxf-config__gl b { font-weight: 500; color: var(--bxf-ink-faint); }
+  .bxf .bxf-config__group.is-unused:hover .bxf-config__gl b, .bxf .bxf-config__group.is-unused.is-active .bxf-config__gl b { color: var(--bxf-text-body); }
+  .bxf .bxf-config__plus { color: var(--bxf-ink-faint); }
+
+  .bxf .bxf-cfgfind { position: relative; display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 0 9px; height: 32px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-1); }
+  .bxf .bxf-cfgfind > i { color: var(--bxf-ink-faint); font-size: 12px; }
+  .bxf .bxf-cfgfind input[data-cfg-find] { flex: 1; min-width: 0; height: 28px; border: 0; background: none; padding: 0; color: var(--bxf-text-strong); font: 13px var(--bxf-font-sans); box-shadow: none; }
+  .bxf .bxf-cfgfind kbd { font: 600 10px var(--bxf-font-sans); color: var(--bxf-ink-faint); border: 1px solid var(--bxf-line-strong); padding: 0 4px; }
+  .bxf .bxf-cfgfind__res { position: absolute; left: -1px; right: -1px; top: 100%; z-index: 20; display: flex; flex-direction: column; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-0); box-shadow: var(--bxf-shadow-window); }
+  .bxf .window-content .bxf-cfgfind__row { display: block; width: 100%; height: auto; padding: 7px 9px; border: 0; border-bottom: 1px solid var(--bxf-line); background: none; text-align: left; font: 12.5px var(--bxf-font-sans); color: var(--bxf-text-body); overflow-wrap: anywhere; }
+  .bxf .window-content .bxf-cfgfind__row:hover { background: var(--bxf-surface-2); }
+  .bxf .bxf-cfgfind__row b { color: var(--bxf-accent); }
+  .bxf .bxf-cfgfind__none { padding: 8px 9px; font-size: 12.5px; color: var(--bxf-ink-faint); }
+  .bxf .bxf-cfgfind__flash { outline: 2px solid var(--bxf-accent); outline-offset: 2px; transition: outline-color 1.2s; }
+
+  /* One Function panel, four entries: show the part (and title) of the entry picked. */
+  .bxf .bxf-config__head [class*="bxf-fnt-"] { display: none; }
+  .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-dice"].is-active) .bxf-fnt-dice,
+  .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-bonuses"].is-active) .bxf-fnt-bonuses,
+  .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-stacks"].is-active) .bxf-fnt-stacks,
+  .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-powers"].is-active) .bxf-fnt-powers { display: inline; }
+  .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-dice"].is-active) .bxf-config__fn :is(.bxf-fn-bonuses, .bxf-fn-stacks, .bxf-fn-effects),
+  .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-bonuses"].is-active) .bxf-config__fn :is(.bxf-fn-dice, .bxf-fn-stacks, .bxf-fn-effects),
+  .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-stacks"].is-active) .bxf-config__fn :is(.bxf-fn-dice, .bxf-fn-bonuses, .bxf-fn-effects),
+  .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-powers"].is-active) .bxf-config__fn :is(.bxf-fn-dice, .bxf-fn-bonuses, .bxf-fn-stacks) { display: none; }
+  /* A line's look editor belongs to dice and bonus lines. */
+  .bxf .bxf-config:has(.bxf-config__nav :is([data-bxf-tab="fn-stacks"], [data-bxf-tab="fn-powers"]).is-active) .bxf-config__main .bxf-style-panel { display: none; }
 }

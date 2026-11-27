@@ -629,3 +629,8 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - Check a copy in a character's inventory, one on the map, one inside a bag on the ground, and one in a corpse: all show the new rules, name and picture; quantities, charges used and places stay.
 - A copy someone changed on purpose keeps its own changes unless you tick "Also overwrite the copies with their own changes".
 - Not covered: the separate Effects editor, compendium items, and NPC drop tables (what drops later).
+
+## Configure as a tool (board 84 A, 2026-11-27)
+- Open Configure on a plain item: only Overview is in the top list; every other section sits dimmed under "Not used" (click one to open it).
+- On a rich item the used sections come first, each with one line of what is set ("2d6 Lightning", "4 bonuses", "3 charges"). Function is now four entries: Dice, Bonuses, Stacks, Powers.
+- Ctrl F inside the window (or the box at the top of the list): type "charg", "slot", "rarity"… and pick a result; it opens that section and flashes the setting. Enter takes the first match, Esc clears.

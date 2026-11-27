@@ -28,7 +28,8 @@ export function applyTabs(root, memory, key) {
     let active = memory.get(key, group, ids[0]);
     if (!ids.includes(active)) active = ids[0];
     for (const el of root.querySelectorAll(`[data-bxf-tab-group="${group}"] [data-bxf-tab], [data-bxf-tab-group="${group}"][data-bxf-tab]`)) {
-      const on = el.dataset.bxfTab === active;
+      // A panel may also stand for other tabs (data-bxf-tab-also, board 84: Dice/Bonuses/Stacks/Powers share one).
+      const on = el.dataset.bxfTab === active || (!el.matches("[role=tab]") && (el.dataset.bxfTabAlso ?? "").split(" ").includes(active));
       el.classList.toggle("is-active", on);
       if (el.matches("[role=tab]")) el.setAttribute("aria-selected", String(on));
     }

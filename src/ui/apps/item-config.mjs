@@ -23,7 +23,9 @@ import { wireWritingEditor } from "./writing-editor.mjs";
 import { wireLiveEdits, pushToCopies } from "./item-live.mjs";
 import { buildDiscoveryView } from "./discovery-context.mjs";
 import { followTemplate } from "../../core/items/template.mjs";
-import { findCopies, saveForAll } from "./save-for-all.mjs";
+import { findCopies, saveForAll, askSaveForAll } from "./save-for-all.mjs";
+import { buildConfigNav } from "./config-nav.mjs";
+import { wireConfigFind } from "./config-find.mjs";
 import { chargeEdit } from "./charges-context.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { descriptionOf } from "../../core/items/writing.mjs";
@@ -61,7 +63,6 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         giveTarget: BuxaItemConfig.#giveTarget,
         addEffect: BuxaItemConfig.#addEffect,
         removeRow: BuxaItemConfig.#removeRow,
-        fnFilter: BuxaItemConfig.#fnFilter,
         gotoAccess: BuxaItemConfig.#gotoAccess,
         previewViewer: BuxaItemConfig.#previewViewer,
         togglePreview: BuxaItemConfig.#togglePreview,
@@ -146,7 +147,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       if (this.rewardEdit) this.#rewardDone();
       this.rewardEdit = { e, base: this.draft };
       this.draft = rewardDraft(this.draft, e);
-      this.render({ parts: ["body", "preview"] }).then(() => this.element?.querySelector('.bxf-config__group[data-bxf-tab="function"]')?.click());
+      this.render({ parts: ["body", "preview"] }).then(() => this.element?.querySelector('.bxf-config__group[data-bxf-tab^="fn-"]')?.click());
     }
     #rewardDone() {
       if (!this.rewardEdit) return;
@@ -188,6 +189,13 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
 
     async _prepareContext(options) {
       const context = await super._prepareContext(options);
+      const out = this.#context(context);
+      // Board 84 A: the left list from what this item uses.
+      out.nav = buildConfigNav(out, this.draft, { L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), errors: this.errors });
+      return out;
+    }
+
+    #context(context) {
       return {
         ...context,
         previewHidden: this.previewHidden,
@@ -243,6 +251,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       this.bxfScope.listen(this.element, "input", onEdit);
       this.bxfScope.listen(this.element, "change", onEdit);
       this.bxfScope.listen(this.element, "click", (event) => this.#onClick(event));
+      // Board 84 A: Find a setting (Ctrl F in this window).
+      wireConfigFind(this.element, this.bxfScope, { L: (k) => env.game.i18n.localize(k) });
       const set = (next) => { this.draft = next; this.#remember(); this.render({ parts: ["body", "preview"] }); };
       wireShapeEditor(this.element, { scope: this.bxfScope, get: () => this.draft, set });
       wireEquipConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, native: () => this.#native(),
@@ -479,13 +489,6 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       this.render({ parts: ["body", "preview"] });
     }
 
-    /** Filters the Function group by section; pure DOM, keeps every input as typed. */
-    static #fnFilter(event, target) {
-      const filter = target.dataset.filter;
-      this.element.querySelector(".bxf-config__fn")?.setAttribute("data-filter", filter);
-      for (const b of this.element.querySelectorAll("[data-action=fnFilter]")) b.classList.toggle("is-on", b === target);
-    }
-
     /** A "Players see" chip jumps to the Access group. */
     static #gotoAccess() {
       this.element.querySelector('[data-bxf-tab-group="config"][role=tablist] [data-bxf-tab="access"]')?.click();
@@ -557,20 +560,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       }
       const L = (k) => env.game.i18n.localize(k);
       const F = (k, d) => env.game.i18n.format(k, d);
-      const esc = (t) => env.foundry.utils.escapeHTML?.(String(t)) ?? String(t);
       const oldRules = readItemRules(template._source.flags?.[MODULE_ID]?.item);
-      const where = findCopies(env, template.uuid, oldRules);
-      const tile = (n, label, sub) => (n ? `<div><b>${n}</b> ${label}${sub ? `<span>${esc(sub)}</span>` : ""}</div>` : "");
-      const list = (names) => (names.length > 3 ? `${names.slice(0, 3).join(", ")} +${names.length - 3}` : names.join(", "));
-      const content = `<div class="bxf-sfa"><p>${F("BUXA.SaveAll.Intro", { name: `<b>${esc(this.draftName)}</b>` })}</p>
-        <div class="bxf-sfa__where">${tile(1, L("BUXA.SaveAll.World"))}${tile(where.inventories, L("BUXA.SaveAll.Inventories"), list(where.actors))}${tile(where.map, L("BUXA.SaveAll.Map"), list(where.scenes))}${tile(where.corpses, L("BUXA.SaveAll.Corpses"))}</div>
-        <p class="bxf-sfa__keep"><b>${L("BUXA.SaveAll.KeepTitle")}</b> ${L("BUXA.SaveAll.Keep")}</p>
-        ${where.own ? `<label class="bxf-sfa__own"><input type="checkbox" name="force"> ${F("BUXA.SaveAll.Own", { n: where.own })}</label>` : ""}</div>`;
-      const pick = await env.foundry.applications.api.DialogV2.confirm({
-        window: { title: L("BUXA.SaveAll.Title") }, classes: ["bxf", "bxf-dialog"], content,
-        yes: { label: F("BUXA.SaveAll.Go", { n: where.total + 1 }), icon: "", callback: (_e, b) => ({ force: b.form?.elements?.force?.checked === true }) },
-        no: { label: L("BUXA.Common.Cancel"), icon: "" }
-      });
+      const pick = await askSaveForAll(env, { name: this.draftName, where: findCopies(env, template.uuid, oldRules) });
       if (!pick) return;
       const rules = { ...stripForKind(this.draft), schemaVersion: ITEM_RULES_VERSION };
       // The world item first, then every copy (this one included when it is a copy).

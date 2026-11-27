@@ -5,63 +5,14 @@
       <div class="bxf-config__item-text"><div class="bxf-config__item-name" style="color: {{header.color}}">{{header.name}}</div><div class="bxf-config__item-kind">{{header.kind}}</div></div>
     </div>
     <div class="bxf-config__cap">{{localize "BUXA.Config.GroupItem"}}</div>
+    {{!-- Board 84 A: find any setting by name (Ctrl F). --}}
+    <div class="bxf-cfgfind"><i class="fa-solid fa-magnifying-glass" inert></i><input type="search" data-cfg-find placeholder="{{localize "BUXA.Config.Nav.find"}}" aria-label="{{localize "BUXA.Config.Nav.find"}}"><kbd>{{localize "BUXA.Config.Nav.key"}}</kbd>
+      <div class="bxf-cfgfind__res" data-cfg-find-res hidden></div></div>
+    {{!-- Board 84 A: what this item uses first, with what is set; the rest dimmed under "Not used". --}}
     <nav class="bxf-config__nav" data-bxf-tab-group="config" role="tablist" aria-orientation="vertical">
-      <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="overview">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><circle cx="9" cy="11" r="2.2"/><path d="M14 10h4M14 14h4M6 16h6"/></svg>{{localize "BUXA.Config.Group.overview"}}
-        {{#if groupErrors.overview}}<span class="bxf-badge bxf-badge--err">!</span>{{/if}}
-      </button>
-      <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="function">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg>{{localize "BUXA.Config.Group.function"}}
-        {{#if groupErrors.function}}<span class="bxf-badge bxf-badge--err">!</span>{{else}}{{#if badges.function}}<span class="bxf-badge">{{badges.function}}</span>{{/if}}{{/if}}
-      </button>
-      <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="discovery">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 21 21"/></svg>{{localize "BUXA.Disc.Group"}}
-        {{#if disc.secretCount}}<span class="bxf-badge">{{disc.secretCount}}</span>{{/if}}
-      </button>
-      <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="visuals">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>{{localize "BUXA.Config.Group.visuals"}}
-        {{#if groupErrors.visuals}}<span class="bxf-badge bxf-badge--err">!</span>{{/if}}
-      </button>
-      <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="access">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>{{localize "BUXA.Config.Group.access"}}
-        {{#if groupErrors.access}}<span class="bxf-badge bxf-badge--err">!</span>{{else}}{{#if badges.access}}<span class="bxf-badge">{{badges.access}}</span>{{/if}}{{/if}}
-      </button>
-          <button type="button" class="bxf-config__group" role="tab" data-bxf-tab="charges">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>{{localize "BUXA.Config.Group.charges"}}
-        {{#if chargesError}}<span class="bxf-badge bxf-badge--err">!</span>{{else}}{{#if charges.limited}}<span class="bxf-badge">{{charges.max}}</span>{{/if}}{{/if}}
-      </button>
-      {{#unless isSkill}}<button type="button" class="bxf-config__group" role="tab" data-bxf-tab="shape">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM10 4h6v6h-6zM4 10h6v6H4zM4 16h6v4H4z"/></svg>{{localize "BUXA.Config.Group.shape"}}
-        {{#if shapeError}}<span class="bxf-badge bxf-badge--err">!</span>{{else}}{{#if shape.stack.on}}<span class="bxf-badge">×{{shape.stack.max}}</span>{{/if}}{{/if}}
-      </button>{{/unless}}
-      {{#if eqc}}<button type="button" class="bxf-config__group" role="tab" data-bxf-tab="equipment">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l5 3 5-3 3 4-3 3v9H7v-9L4 8z"/></svg>{{localize "BUXA.EqC.Group"}}
-        {{#if eqc.adjusted}}<span class="bxf-badge">{{eqc.adjusted}}</span>{{/if}}
-      </button>{{/if}}
-      {{#if eqc}}<button type="button" class="bxf-config__group" role="tab" data-bxf-tab="worn">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 12h16M12 4v16"/></svg>{{localize "BUXA.EqC.While"}}
-        {{#if eqc.wornCount}}<span class="bxf-badge">{{eqc.wornCount}}</span>{{/if}}
-      </button>{{/if}}
-      {{#if att}}<button type="button" class="bxf-config__group" role="tab" data-bxf-tab="effects">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 3-5 6-5 8 0 4 3 7 7 7z"/></svg>{{localize "BUXA.Att.Group"}}
-        {{#if att.count}}<span class="bxf-badge">{{att.count}}</span>{{/if}}
-      </button>{{/if}}
-      {{#if st}}<button type="button" class="bxf-config__group" role="tab" data-bxf-tab="storage">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V6a5 5 0 0 1 10 0v2M5 8h14l-1 13H6z"/></svg>{{localize "BUXA.Store.Group"}}
-        {{#if st.rows.length}}<span class="bxf-badge">{{st.rows.length}}</span>{{/if}}
-      </button>{{/if}}
-      {{#if rpc}}<button type="button" class="bxf-config__group" role="tab" data-bxf-tab="roleplay">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 9h8M8 13h8M8 17h5"/></svg>{{localize "BUXA.Rp.Group"}}
-        {{#if rpc.count}}<span class="bxf-badge">1</span>{{/if}}
-      </button>{{/if}}
-      {{#if evoc}}<button type="button" class="bxf-config__group" role="tab" data-bxf-tab="evolutions">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3c0 6 10 6 10 12M17 3c0 6-10 6-10 12M7 21c0-2 1-3 2-4M17 21c0-2-1-3-2-4M8 7h8M8 17h8"/></svg>{{localize "BUXA.Evo.Cfg.group"}}
-        {{#if evoc.count}}<span class="bxf-badge">{{evoc.count}}</span>{{/if}}
-      </button>{{/if}}
-      {{#if skc}}<button type="button" class="bxf-config__group" role="tab" data-bxf-tab="skills">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>{{localize "BUXA.SkillCfg.Group"}}
-        {{#if skc.branch}}{{#if skc.moves.length}}<span class="bxf-badge">{{skc.moves.length}}</span>{{/if}}{{/if}}{{#if skc.learn}}<span class="bxf-badge">1</span>{{/if}}
-      </button>{{/if}}
+      {{#each nav.used}}<button type="button" class="bxf-config__group is-used" role="tab" data-bxf-tab="{{tab}}"><span class="bxf-config__gl"><b>{{label}}</b>{{#if sub}}<em>{{sub}}</em>{{/if}}</span>{{#if err}}<span class="bxf-badge bxf-badge--err">!</span>{{/if}}</button>{{/each}}
+      {{#if nav.unused.length}}<span class="bxf-config__notused">{{localize "BUXA.Config.Nav.notUsed"}}</span>
+      {{#each nav.unused}}<button type="button" class="bxf-config__group is-unused" role="tab" data-bxf-tab="{{tab}}"><span class="bxf-config__gl"><b>{{label}}</b></span><span class="bxf-config__plus" aria-hidden="true">+</span></button>{{/each}}{{/if}}
     </nav>
   </aside>
 
@@ -163,15 +114,10 @@
     </section>
 
     {{!-- FUNCTION --}}
-    <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="function">
+    {{!-- Board 84 A: one panel, four entries in the list (Dice, Bonuses, Stacks, Powers); CSS shows the part picked. --}}
+    <section class="bxf-tab-panel bxf-config__panel bxf-config__fnpanel" data-bxf-tab-group="config" data-bxf-tab="fn-dice" data-bxf-tab-also="fn-bonuses fn-stacks fn-powers">
       <header class="bxf-config__head">
-        <div><h2 class="bxf-config__title">{{localize "BUXA.Config.Group.function"}}</h2><p class="bxf-config__desc">{{localize "BUXA.Config.Desc.function"}}</p></div>
-        <div class="bxf-seg" data-bxf-filter-bar>
-          <button type="button" class="bxf-seg__opt is-on" data-action="fnFilter" data-filter="all">{{localize "BUXA.Config.Filter.all"}}</button>
-          <button type="button" class="bxf-seg__opt" data-action="fnFilter" data-filter="dice">{{localize "BUXA.Config.Filter.dice"}} {{counts.dice}}</button>
-          <button type="button" class="bxf-seg__opt" data-action="fnFilter" data-filter="bonuses">{{localize "BUXA.Config.Filter.bonuses"}} {{counts.bonuses}}</button>
-          <button type="button" class="bxf-seg__opt" data-action="fnFilter" data-filter="effects">{{localize "BUXA.Config.Filter.effects"}} {{counts.effects}}</button>
-        </div>
+        <div><h2 class="bxf-config__title"><span class="bxf-fnt-dice">{{localize "BUXA.Config.Nav.dice"}}</span><span class="bxf-fnt-bonuses">{{localize "BUXA.Config.Nav.bonuses"}}</span><span class="bxf-fnt-stacks">{{localize "BUXA.Config.Nav.stacks"}}</span><span class="bxf-fnt-powers">{{localize "BUXA.Config.Nav.powers"}}</span></h2></div>
       </header>
       {{#with writing.lineStyle}}
       <div class="bxf-card2 bxf-style-panel" style="--c: {{rarityColor}}">
@@ -599,10 +545,12 @@
     <footer class="bxf-config__foot">
       <span class="bxf-config__status-dot bxf-config__status-dot--{{status}}"></span>
       <span class="bxf-config__status" data-bxf-status>{{statusText}}{{#if firstProblem}} · <strong>{{firstProblem}}</strong>{{/if}}</span>
+      <span class="bxf-config__acts">
       <button type="button" class="bxf-btn bxf-btn--quiet" data-action="togglePreview">{{#if previewHidden}}{{localize "BUXA.Config.Preview.show"}}{{else}}{{localize "BUXA.Config.Preview.hide"}}{{/if}}</button>
       <button type="button" class="bxf-btn bxf-btn--quiet" data-action="discard">{{localize "BUXA.Config.Discard"}}</button>
       {{#if canSaveForAll}}<button type="button" class="bxf-btn" data-action="saveForAll">{{localize "BUXA.SaveAll.Button"}}</button>{{/if}}
       <button type="button" class="bxf-btn bxf-btn--primary" data-action="save">{{localize "BUXA.Config.SaveChanges"}}</button>
+      </span>
     </footer>
   </div>
 </div>
