@@ -615,3 +615,10 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - Party sheet → Party settings → Starting storage: Width and Starting rows (0 rows = no storage). The line under it adds up starting cells and what equipped items give. An existing party keeps its old size (12 × 8) until you set rows to 0.
 - With 0 cells the party storage shows "Nothing to carry things in yet". Equip the carriage on the party: 20 cells (rows of your width) and the Cargo slots appear.
 - Anything the party had equipped in the old character slots goes back to its storage or "Needs a place" (the party now wears the party layout).
+
+## Multiplayer item fixes (audit 2026-11-27, needs two clients: GM + a player, ideally two players)
+- Party storage: two players drag different items into the same square at the same time → one lands, the other swaps or snaps back with a reason; never two items on one square. Same for party bags and party equipment.
+- A player drags ground loot onto the open party sheet, and a party item onto the map: both work now (the player's own character token is used for the range).
+- Loot a corpse item while another player loots the same one: only one gets it.
+- Token card and combat pane redraw when someone else uses up, gives away or loots a pinned/listed item.
+- Error notices for timeouts and conflicts now read as sentences instead of BUXA.… keys.

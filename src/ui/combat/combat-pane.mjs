@@ -35,7 +35,8 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
     if (wired) return;
     wired = true;
     env.Hooks.on("updateActor", (actor) => { for (const p of panes) p.bxfActorChanged(actor); });
-    env.Hooks.on("updateItem", (item) => { for (const p of panes) p.bxfActorChanged(item.parent); });
+    // Items looted off or added to an NPC redraw its list too (multiplayer audit 2026-11-27).
+    for (const h of ["updateItem", "createItem", "deleteItem"]) env.Hooks.on(h, (item) => { for (const p of panes) p.bxfActorChanged(item.parent); });
     env.Hooks.on("updateCombatant", (c, changes) => { if (changes?.defeated === true) for (const p of panes) p.bxfDefeated(c); });
     // A plan became a battle (from any window): every pane shows Battle and that encounter.
     env.Hooks.on(PLAN_STARTED, (combat) => { mode = "battle"; for (const p of panes) if (p.rendered) p.render({ combat }); });

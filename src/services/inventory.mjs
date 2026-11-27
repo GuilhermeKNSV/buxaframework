@@ -127,8 +127,24 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     return gateway.update(docOf(actor, id), { system: { quantity: qty } }, { context: { action: "inventory-qty" } });
   }
 
+  /**
+   * Owner 2026-11-27 ("no more than one player moving an item at a time"): on an actor several players own (the party),
+   * every placement write (move, bag, equip) goes to the active GM and runs there one at a time per actor, so its
+   * revision check is real and two players can never land two items in the same cells or move one item twice.
+   */
+  const sharedOps = new Map();
+  const placeKey = (actor) => `place:${actor.uuid ?? actor.id}`;
+  function routed(op, actor, payload, local) {
+    return sharedViaGm(actor) ? askGm(op, { actorUuid: actor.uuid, ...payload }) : local();
+  }
+  /** Another service's placement work on shared actors (equipment): fn(actor, payload) runs on the GM, in the queue. */
+  function onShared(op, fn) { sharedOps.set(op, fn); }
+
   /** Move (or swap) within the board, then join partial stacks (R10, R38). */
-  async function move(actor, itemId, target) {
+  function move(actor, itemId, target) {
+    return routed("inventory.move", actor, { itemId, target }, () => moveNow(actor, itemId, target));
+  }
+  async function moveNow(actor, itemId, target) {
     const item = find(actor, itemId);
     if (!item) return { ok: false, reason: "missing" };
     const res = await writePlacements(actor, (b, p) => {
@@ -190,6 +206,14 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
       const actor = own(payload, senderId);
       return actor ? serial(stackKey(actor), () => mergeNow(actor, payload.sourceId, payload.targetId)) : { ok: false, reason: "not-allowed" };
     });
+    onShared("inventory.move", (actor, p) => moveNow(actor, p.itemId, p.target));
+    onShared("inventory.bag", (actor, p) => moveToBagNow(actor, p.itemId, p.bagId, p.compId, p.target));
+    for (const [op, fn] of sharedOps) {
+      authority.register(op, ({ payload, senderId }) => {
+        const actor = own(payload, senderId);
+        return actor ? serial(placeKey(actor), () => fn(actor, payload)) : { ok: false, reason: "not-allowed" };
+      });
+    }
   }
 
   async function mergeNow(actor, sourceId, targetId) {
@@ -292,6 +316,12 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     if (item.evolving && quantity < item.quantity) return { ok: false, reason: "evolving" };
     const data = docOf(actor, itemId).toObject();
     data.system = { ...data.system, quantity, equipped: false };
+    // Rollback of a partial take: add the amount back to the stack as it is now, in the same queue (multiplayer audit
+    // 2026-11-27: writing back the old total could undo another drop made meanwhile and duplicate what it took).
+    const addBack = () => serial(stackKey(actor), async () => {
+      const cur = find(actor, itemId);
+      return cur ? setQty(actor, itemId, cur.quantity + quantity) : docs.create(actor, [{ ...data, system: { ...data.system, quantity } }]);
+    });
     // A bag never leaves without what is in it (R17): the contents travel inside the bag's data, in place.
     const bags = readBags(readPlacements(flagOf(actor)).bags);
     const inside = item.storage ? contentsOf(bags, itemId).filter((id) => actor.items.get(id)) : [];
@@ -305,7 +335,7 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
         if (r?.ok === false) return { ok: false, reason: "write-failed" };
         try { await docs.remove(actor, inside); } catch (error) {
           logger.warn("take out: the bag's contents could not leave", error);
-          await setQty(actor, itemId, item.quantity);
+          await addBack();
           return { ok: false, reason: "write-failed" };
         }
       } else {
@@ -319,7 +349,7 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
       // Rollback: the bag comes back with its contents inside it (receive unpacks them into their places). Only when
       // there is no room does it come back as loose items, and then without its packed copy (no ghost contents later).
       const restore = async () => {
-        if (quantity < item.quantity) { await setQty(actor, itemId, item.quantity); await restoreContents(); return; }
+        if (quantity < item.quantity) { await addBack(); await restoreContents(); return; }
         const back = { ...data, system: { ...data.system, quantity: item.quantity } };
         const r = await receive(actor, back).catch(() => null);
         if (r?.ok) return;
@@ -339,7 +369,7 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
       try { await docs.remove(actor, [itemId]); } catch (error) { logger.warn("take out: the item could not leave", error); return { ok: false, reason: "write-failed" }; }
     }
     events?.emit?.("inventory:changed", { actor, action: "inventory-take" });
-    return { ok: true, data, restore: () => (quantity < item.quantity ? setQty(actor, itemId, item.quantity) : docs.create(actor, [{ ...data, system: { ...data.system, quantity: item.quantity } }])) };
+    return { ok: true, data, restore: () => (quantity < item.quantity ? addBack() : docs.create(actor, [{ ...data, system: { ...data.system, quantity: item.quantity } }])) };
   }
 
   /** Recreate a bag's contents on this actor and put each back where it was (new ids, same places). */
@@ -386,7 +416,10 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   }
 
   /** Put an item in a compartment at a target ({ x, y, rot } or { slot }), or the first one it fits (R23, R24). */
-  async function moveToBag(actor, itemId, bagId, compId = null, target = null) {
+  function moveToBag(actor, itemId, bagId, compId = null, target = null) {
+    return routed("inventory.bag", actor, { itemId, bagId, compId, target }, () => moveToBagNow(actor, itemId, bagId, compId, target));
+  }
+  async function moveToBagNow(actor, itemId, bagId, compId = null, target = null) {
     const item = find(actor, itemId);
     const bag = find(actor, bagId);
     if (!item || !bag?.storage) return { ok: false, reason: "missing" };
@@ -424,5 +457,5 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   const previewSpot = (actor, model, prefer) => findSpot(board(actor), model, { prefer, rot: 0 });
 
   if (!logger) throw new Error("inventory service needs a logger");
-  return { register, setActorConfig: (fn) => { actorConfig = fn; }, setActorLayout: (fn) => { actorLayout = typeof fn === "function" ? fn : null; }, board, equipment, context, flagOf, revOf, itemsOf, modelOf, move, merge, split, receive, takeOut, autoPack, previewSpot, bagBoards, bagsOf, moveToBag, packedView };
+  return { register, routed, onShared, setActorConfig: (fn) => { actorConfig = fn; }, setActorLayout: (fn) => { actorLayout = typeof fn === "function" ? fn : null; }, board, equipment, context, flagOf, revOf, itemsOf, modelOf, move, merge, split, receive, takeOut, autoPack, previewSpot, bagBoards, bagsOf, moveToBag, packedView };
 }

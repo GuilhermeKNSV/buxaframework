@@ -1270,7 +1270,11 @@
         "no-token": "Your character has no token on this scene",
         "not-allowed": "You are not allowed to do that",
         "granted": "This came from a skill tree: it stays with the character (only the GM can remove it).",
-        "evolving": "This has evolution progress: it can only move as a whole stack."
+        "evolving": "This has evolution progress: it can only move as a whole stack.",
+        "timeout": "The GM did not answer in time. It may still have happened: check before trying again.",
+        "failed": "That did not work. Nothing was changed.",
+        "changed": "Someone changed it at the same moment. Try again.",
+        "gone": "It is no longer there."
       },
       "Menu": {
         "Use": "Use",
@@ -2386,7 +2390,9 @@
         "changed": "It changed meanwhile. Try again.",
         "bad-point": "That is not a place on the map.",
         "granted": "This came from a skill tree: it stays with the character (only the GM can remove it).",
-        "evolving": "This has evolution progress: it can only move as a whole stack."
+        "evolving": "This has evolution progress: it can only move as a whole stack.",
+        "no-gm": "No GM is connected right now.",
+        "timeout": "The GM did not answer in time. It may still have happened: check before trying again."
       },
       "PopOut": "Open in its own window",
       "InWindow": "Open in its own window.",
@@ -2824,7 +2830,9 @@
         "not-allowed": "You cannot take that.",
         "no-gm": "Looting needs a GM online.",
         "full": "No room in that inventory.",
-        "write-failed": "It could not be saved; try again."
+        "write-failed": "It could not be saved; try again.",
+        "timeout": "The GM did not answer in time. It may still have happened: check before trying again.",
+        "failed": "That did not work. Nothing was changed."
       }
     },
     "Kill": {

@@ -119,17 +119,21 @@ export function createKill({ gateway, authority, inventory, loot, getRules, foun
     const stamped = actor.items.find((i) => i._source?.flags?.buxaframework?.receipt === payload.receipt);
     if (entry.takenBy && !stamped) reject("taken");
     let itemId = stamped?.id ?? null;
+    let got = null;
     if (!stamped) {
       const data = structuredClone(entry.item);
       data.system = { ...(data.system ?? {}), quantity: entry.qty };
       data.flags = { ...(data.flags ?? {}), buxaframework: { ...(data.flags?.buxaframework ?? {}), receipt: payload.receipt } };
-      const got = await inventory.receive(actor, data);
+      // Not joined yet: the receipt stamp must stay findable until the corpse records who took it (multiplayer audit
+      // 2026-11-27: joining first could hide the stamp, and a retry after a failed save would hand it out twice).
+      got = await inventory.receive(actor, data, { join: false });
       if (!got.ok) reject(got.reason);
       itemId = got.id;
     }
     if (!entry.takenBy) {
       await save(token, (k) => ({ ...k, corpse: { ...k.corpse, [payload.receipt]: { ...k.corpse[payload.receipt], takenBy: actor.uuid } } }), "corpse-take");
     }
+    await got?.join?.();
     return { itemId, name: entry.item.name, quantity: entry.qty, actorName: actor.name };
   }
 

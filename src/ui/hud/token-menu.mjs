@@ -221,7 +221,8 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
   env.Hooks.on("refreshToken", (t) => { if (state?.tokens[0] === t) placeAt(t); });
   const redraw = (actor) => { if (state?.entries?.some((e) => e.actor === actor || e.actor?.uuid === actor?.uuid)) render(); };
   env.Hooks.on("updateActor", redraw);
-  env.Hooks.on("updateItem", (item) => redraw(item.parent));
+  // A pinned item used up, given away or dropped by anyone redraws the card (multiplayer audit 2026-11-27).
+  for (const h of ["updateItem", "createItem", "deleteItem"]) env.Hooks.on(h, (item) => redraw(item.parent));
 
   return { open, close, isOpen: () => Boolean(state), tokens: () => state?.tokens ?? [], render, box };
 }

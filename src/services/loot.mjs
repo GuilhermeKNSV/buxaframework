@@ -46,7 +46,11 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     if (!user) reject("not-allowed");
     const actor = await F.actor(payload.actorUuid);
     if (!actor || !actor.testUserPermission(user, "OWNER")) reject("not-allowed");
-    const token = F.tokensOf(actor, scene)[0] ?? null;
+    // An actor with no token of its own (the party's storage) acts from the player's own character on this scene
+    // (multiplayer audit 2026-11-27: players could not drop to or pick up into the party storage).
+    const own = F.tokensOf(actor, scene)[0] ?? null;
+    const mine = !own && user.character && user.character.id !== actor.id ? F.tokensOf(user.character, scene)[0] ?? null : null;
+    const token = own ?? mine;
     if (!user.isGM && !token) reject("no-token");
     return { user, actor, token };
   }

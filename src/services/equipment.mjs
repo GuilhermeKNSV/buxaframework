@@ -59,18 +59,29 @@ export function createEquipment({ gateway, inventory, journal, events, logger })
     return { ok: false, reason: "busy" };
   }
 
+  // Owner 2026-11-27: on a shared actor (the party) every equipment change runs on the GM, one at a time (see inventory).
+  const ops = {
+    equip: (actor, itemId, slot, pos = null) => commit(actor, (ctx) => planEquip(ctx, itemId, { slot, pos }), "equip"),
+    autoEquip: (actor, itemId) => commit(actor, (ctx) => planAutoEquip(ctx, itemId), "equip-auto"),
+    unequip: (actor, itemId, target = null) => commit(actor, (ctx) => planUnequip(ctx, itemId, target), "unequip"),
+    cycle: (actor, slot, pos) => commit(actor, (ctx) => planCycle(ctx, slot, pos), "equip-cycle"),
+    switchAll: (actor) => commit(actor, (ctx) => planSwitchAll(ctx), "equip-cycle-all")
+  };
+  inventory.onShared?.("equipment.run", (actor, p) => (ops[p.kind] ? ops[p.kind](actor, ...(p.args ?? [])) : { ok: false, reason: "unknown" }));
+  const run = (kind) => (actor, ...args) => (inventory.routed ? inventory.routed("equipment.run", actor, { kind, args }, () => ops[kind](actor, ...args)) : ops[kind](actor, ...args));
+
   return {
     state: (actor) => inventory.equipment(actor),
     /** Drop onto a slot position (drag): swaps with the occupant (R6). */
-    equip: (actor, itemId, slot, pos = null) => commit(actor, (ctx) => planEquip(ctx, itemId, { slot, pos }), "equip"),
+    equip: run("equip"),
     /** Double-click / menu: first free fitting position, the slot's active position first (R8). */
-    autoEquip: (actor, itemId) => commit(actor, (ctx) => planAutoEquip(ctx, itemId), "equip-auto"),
+    autoEquip: run("autoEquip"),
     /** Back to the grid (at a dropped cell, or the nearest free spot). */
-    unequip: (actor, itemId, target = null) => commit(actor, (ctx) => planUnequip(ctx, itemId, target), "unequip"),
+    unequip: run("unequip"),
     /** Switch one slot's loadout position (R5, R35). */
-    cycle: (actor, slot, pos) => commit(actor, (ctx) => planCycle(ctx, slot, pos), "equip-cycle"),
+    cycle: run("cycle"),
     /** The swap key: every loadout slot to its next position. */
-    switchAll: (actor) => commit(actor, (ctx) => planSwitchAll(ctx), "equip-cycle-all"),
+    switchAll: run("switchAll"),
     /** Items that no longer qualify go back to the grid (R38); run by the owner's client after level/rule changes. */
     pushOut: (actor) => commit(actor, (ctx) => planPushOut(ctx), "equip-pushout"),
     /** Native equipped flags that disagree with the equipment state (startup check, I11). Pure read. */

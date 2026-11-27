@@ -178,4 +178,44 @@ describe("bags on actors (M6; storage R15–R24)", () => {
     expect(spy).toHaveBeenCalledWith("inventory.split", expect.objectContaining({ itemId: arrows.id }));
     expect([...base.map.values()].reduce((n, d) => n + d._source.system.quantity, 0)).toBe(5);
   });
+
+  it("owner 2026-11-27: on the party, moves go through the GM one at a time, so two players never land in the same square", async () => {
+    const logger = silentLogger();
+    const gateway = createWriteGateway({ moduleId: M, deleteOperator: () => new ForcedDeletion(), logger });
+    const base = setup("simple");
+    const handlers = {};
+    const authority = { register: (op, fn) => { handlers[op] = fn; }, request: async (op, payload) => ({ ok: true, result: await handlers[op]({ payload, senderId: "p1" }) }) };
+    base.actor.testUserPermission = () => true;
+    base.actor.documentName = "Actor";
+    const inv = createInventory({ gateway, getConfig: () => ({ ...defaultInventoryConfig(), mode: "simple", columns: 4, rows: 3, slots: 8 }),
+      docs: { create: async (_a, list) => list.map((d) => base.addItem(d.name, d)), remove: async (_a, ids) => ids.forEach((id) => base.map.delete(id)) },
+      logger, authority, isShared: () => true, resolveActor: () => base.actor, userOf: () => ({ id: "p1" }) });
+    inv.register();
+    const a = base.addItem("Rope");
+    const b = base.addItem("Torch");
+    const spy = vi.spyOn(authority, "request");
+    const [ra, rb] = await Promise.all([inv.move(base.actor, a.id, { slot: 5 }), inv.move(base.actor, b.id, { slot: 5 })]);
+    expect(spy).toHaveBeenCalledWith("inventory.move", expect.objectContaining({ itemId: a.id }));
+    expect(ra.ok).toBe(true);
+    // The second one is planned on the board after the first: it swaps or is refused, never lands on top of it.
+    const placed = inv.board(base.actor).placed;
+    expect(placed.filter((p) => p.slot === 5).length).toBe(1);
+    expect(new Set(placed.map((p) => p.slot)).size).toBe(placed.length);
+    expect(typeof rb.ok).toBe("boolean");
+  });
+
+  it("a failed partial take adds the amount back to the stack as it is now", async () => {
+    const logger = silentLogger();
+    const gateway = createWriteGateway({ moduleId: M, deleteOperator: () => new ForcedDeletion(), logger });
+    const base = setup("simple");
+    const inv = createInventory({ gateway, getConfig: () => ({ ...defaultInventoryConfig(), mode: "simple", columns: 4, rows: 3, slots: 8 }),
+      docs: { create: async (_a, list) => list.map((d) => base.addItem(d.name, d)), remove: async (_a, ids) => ids.forEach((id) => base.map.delete(id)) }, logger });
+    const arrows = base.addItem("Arrows", { system: { quantity: 10 }, flags: stackRules("arrkR", 50) });
+    const first = await inv.takeOut(base.actor, arrows.id, 3);
+    const second = await inv.takeOut(base.actor, arrows.id, 2);
+    expect(first.ok && second.ok).toBe(true);
+    await first.restore();
+    // 10 − 3 − 2 = 5 left; undoing the first gives 8, not the old 10 (which would copy the 2 that left).
+    expect(base.map.get(arrows.id)._source.system.quantity).toBe(8);
+  });
 });
