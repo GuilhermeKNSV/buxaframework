@@ -8,7 +8,6 @@ import { chromium } from "playwright";
 import { foundryHead, BODY_CLASSES } from "./ui-harness.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const pub = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources/app/public/${p}`).href;
 const GOLD = "#d9b25a";
 
 const navNow = ["Overview", "Function", "Discovery", "Visuals", "Access", "Charges", "Shape & stacking", "Equipment", "While equipped", "Effects", "Storage", "Roleplay", "Evolutions", "Skills"]

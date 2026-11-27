@@ -76,6 +76,7 @@ const eqLayout = defaultEquipmentLayout();
 // Configure → Storage (M6-4): a belt with a long-named, L-shaped compartment selected.
 const belt = defaultCompartment("c1", "Potion loops along the left hip of the belt", 6, 3);
 belt.mask = belt.mask.filter(([x, y]) => !(y > 0 && x > 1));
+context.canSaveForAll = true; // board 83: GM on a world item
 context.st = buildStorageView({ draft: { ...written, storage: { compartments: [belt, { ...defaultCompartment("c2", "Vials", 6, 1), mode: "simple" }], opening: { who: "players", players: ["u1"], key: { uuid: "Item.k", name: "Rusty Iron Key", match: "item" }, then: "turn", turnInto: { uuid: "Item.b", name: "Bent Key" }, once: true } } }, selected: "c1", localize, format, users: [{ id: "u1", name: "Aria Vel" }, { id: "u2", name: "Borin Stonehand of the Deep Halls" }], itemChoices: [{ value: "Item.k", label: "Rusty Iron Key" }, { value: "Item.b", label: "Bent Key" }] });
 context.skc = buildSkillConfigView({ draft: { kind: "item", learn: { uuid: "Item.flame", consume: true }, skillSlots: { skill: 2, passive: 0 } }, info: (u) => (u === "Item.flame" ? { name: "Flame Manipulation, the Ember Heart of the Old Sun", img: "icons/svg/fire.svg", kind: "branch", rarity: "epic", moves: ["a", "b", "c"] } : null), localize, format });
 eqLayout.slots.push({ ...eqLayout.slots.find((x) => x.id === "ring-1"), id: "ring-3", label: "RING (HIDDEN)", hidden: true });

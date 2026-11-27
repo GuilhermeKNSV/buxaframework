@@ -266,3 +266,17 @@
   .bxf .bxf-looks__slide em { font-style: normal; color: var(--bxf-text-strong); letter-spacing: 0; }
   .bxf .bxf-looks__slide input[type=range] { width: 100%; accent-color: var(--bxf-accent); }
 }
+
+@layer bxf.features {
+  /* Save for all (owner 2026-11-27, board 83): where the copies are, what each keeps, and the "own changes" switch. */
+  .bxf .bxf-sfa { display: flex; flex-direction: column; gap: 10px; min-width: 0; font-size: 13.5px; color: var(--bxf-text-body); }
+  .bxf .bxf-sfa p { margin: 0; }
+  .bxf .bxf-sfa b { color: var(--bxf-text-strong); }
+  .bxf .bxf-sfa__where { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+  .bxf .bxf-sfa__where > div { min-width: 0; padding: 7px 9px; border: 1px solid var(--bxf-line); background: var(--bxf-surface-1); }
+  .bxf .bxf-sfa__where b { margin-right: 4px; font: 700 16px var(--bxf-font-display); }
+  .bxf .bxf-sfa__where span { display: block; font-size: 11.5px; color: var(--bxf-ink-faint); overflow-wrap: anywhere; }
+  .bxf .bxf-sfa__keep { padding-left: 9px; border-left: 2px solid var(--bxf-valid); font-size: 12.5px; color: var(--bxf-ink-muted); }
+  .bxf .bxf-sfa__keep b { color: var(--bxf-valid); }
+  .bxf .bxf-sfa__own { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+}

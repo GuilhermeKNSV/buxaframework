@@ -4539,6 +4539,22 @@
     },
     "Claim": {
       "Busy": "{name} is moving the {item}"
+    },
+    "SaveAll": {
+      "Button": "Save for all",
+      "Title": "Save for all copies?",
+      "Intro": "Every {name} gets these rules, name and picture:",
+      "World": "world item",
+      "Inventories": "in inventories",
+      "Map": "on the map",
+      "Corpses": "in corpse loot",
+      "KeepTitle": "Each copy keeps",
+      "Keep": "its quantity, charges used, where it sits or is worn, and what its owner has found out (secrets).",
+      "Own": "Also overwrite the {n} copies with their own changes",
+      "Go": "Save for all {n}",
+      "Done": "{name}: saved to {n} copies.",
+      "Partly": "Saved to {n} copies; {failed} could not be changed (see the console).",
+      "Failed": "The world item could not be saved. Nothing else was changed."
     }
   }
 }

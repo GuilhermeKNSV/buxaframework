@@ -623,3 +623,9 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - Token card and combat pane redraw when someone else uses up, gives away or loots a pinned/listed item.
 - Error notices for timeouts and conflicts now read as sentences instead of BUXA.… keys.
 - Board 82 A (needs two players on the party sheet): while one drags a party item, the other sees it greyed with a frame in the mover's player colour and their name under it, and pressing it says "Aria is moving the …". It frees on drop, after about 12 s if the mover's game freezes, or when they disconnect.
+
+## Save for all (board 83 part 3, 2026-11-27)
+- Configure a world item (or a copy of one), change something, press "Save for all". The dialog lists where the copies are (inventories with names, map scenes, corpse loot). Confirm.
+- Check a copy in a character's inventory, one on the map, one inside a bag on the ground, and one in a corpse: all show the new rules, name and picture; quantities, charges used and places stay.
+- A copy someone changed on purpose keeps its own changes unless you tick "Also overwrite the copies with their own changes".
+- Not covered: the separate Effects editor, compendium items, and NPC drop tables (what drops later).

@@ -23,6 +23,7 @@ import { wireWritingEditor } from "./writing-editor.mjs";
 import { wireLiveEdits, pushToCopies } from "./item-live.mjs";
 import { buildDiscoveryView } from "./discovery-context.mjs";
 import { followTemplate } from "../../core/items/template.mjs";
+import { findCopies, saveForAll } from "./save-for-all.mjs";
 import { chargeEdit } from "./charges-context.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { descriptionOf } from "../../core/items/writing.mjs";
@@ -65,6 +66,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         previewViewer: BuxaItemConfig.#previewViewer,
         togglePreview: BuxaItemConfig.#togglePreview,
         save: BuxaItemConfig.#save,
+        saveForAll: BuxaItemConfig.#saveForAll,
         discard: BuxaItemConfig.#discard
       }
     };
@@ -189,6 +191,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       return {
         ...context,
         previewHidden: this.previewHidden,
+        // Owner 2026-11-27 (board 83): GM, on a world item or a copy of one.
+        canSaveForAll: env.game.user.isGM && Boolean(this.#templateFor()),
         // Configure → Evolutions (board 70 D): not for an effect. On a copy someone owns, the GM also sees its progress.
         evoc: this.draft.kind !== "effect" ? buildEvolutionConfigView(this.rewardEdit?.base ?? this.draft, this.evoUi, {
           L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), errors: this.errors,
@@ -524,6 +528,64 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       drafts.delete(this.item.uuid);
       this.dirty = false;
       notices.info(env.game.i18n.format("BUXA.Config.Saved", { name: this.draftName }));
+      return this.render({ parts: ["body", "preview"] });
+    }
+
+    /** The world item behind this window: the item itself, or the one this copy came from. */
+    #templateFor() {
+      if (!this.item.parent) return this.item.pack ? null : this.item;
+      const origin = this.item._source.flags?.[MODULE_ID]?.origin;
+      const t = origin ? env.foundry.utils.fromUuidSync(origin) : null;
+      return t && !t.parent && !t.pack ? t : null;
+    }
+
+    /**
+     * Save for all (owner 2026-11-27, board 83): these rules, name and picture go to the world item and every copy of
+     * it (inventories, tokens, loot on the map, bags, corpses). Asks first, with where they are; copies with their own
+     * changes are only overwritten when the GM ticks it.
+     */
+    static async #saveForAll() {
+      const template = this.#templateFor();
+      if (!template || !env.game.user.isGM) return;
+      this.#rewardDone();
+      const problems = validateItemRules({ ...this.draft, schemaVersion: ITEM_RULES_VERSION });
+      if (!this.draftName.trim()) problems.push("name: the item needs a name");
+      this.errors = errorsByPath(problems);
+      if (problems.length) {
+        notices.warn(env.game.i18n.format("BUXA.Config.FixProblems", { count: problems.length }));
+        return this.render({ parts: ["body", "preview"] });
+      }
+      const L = (k) => env.game.i18n.localize(k);
+      const F = (k, d) => env.game.i18n.format(k, d);
+      const esc = (t) => env.foundry.utils.escapeHTML?.(String(t)) ?? String(t);
+      const oldRules = readItemRules(template._source.flags?.[MODULE_ID]?.item);
+      const where = findCopies(env, template.uuid, oldRules);
+      const tile = (n, label, sub) => (n ? `<div><b>${n}</b> ${label}${sub ? `<span>${esc(sub)}</span>` : ""}</div>` : "");
+      const list = (names) => (names.length > 3 ? `${names.slice(0, 3).join(", ")} +${names.length - 3}` : names.join(", "));
+      const content = `<div class="bxf-sfa"><p>${F("BUXA.SaveAll.Intro", { name: `<b>${esc(this.draftName)}</b>` })}</p>
+        <div class="bxf-sfa__where">${tile(1, L("BUXA.SaveAll.World"))}${tile(where.inventories, L("BUXA.SaveAll.Inventories"), list(where.actors))}${tile(where.map, L("BUXA.SaveAll.Map"), list(where.scenes))}${tile(where.corpses, L("BUXA.SaveAll.Corpses"))}</div>
+        <p class="bxf-sfa__keep"><b>${L("BUXA.SaveAll.KeepTitle")}</b> ${L("BUXA.SaveAll.Keep")}</p>
+        ${where.own ? `<label class="bxf-sfa__own"><input type="checkbox" name="force"> ${F("BUXA.SaveAll.Own", { n: where.own })}</label>` : ""}</div>`;
+      const pick = await env.foundry.applications.api.DialogV2.confirm({
+        window: { title: L("BUXA.SaveAll.Title") }, classes: ["bxf", "bxf-dialog"], content,
+        yes: { label: F("BUXA.SaveAll.Go", { n: where.total + 1 }), icon: "", callback: (_e, b) => ({ force: b.form?.elements?.force?.checked === true }) },
+        no: { label: L("BUXA.Common.Cancel"), icon: "" }
+      });
+      if (!pick) return;
+      const rules = { ...stripForKind(this.draft), schemaVersion: ITEM_RULES_VERSION };
+      // The world item first, then every copy (this one included when it is a copy).
+      const w = await gateway.updateFlag(template, "item", () => rules, { context: { action: "item-save-for-all" } });
+      if (!w.ok) return notices.error(L("BUXA.SaveAll.Failed"));
+      const doc = {};
+      if (this.draftName !== template.name) doc.name = this.draftName;
+      if (this.draftImg && this.draftImg !== template.img) doc.img = this.draftImg;
+      if (Object.keys(doc).length) await gateway.update(template, doc);
+      const res = await saveForAll({ env, gateway, template, next: { rules, name: this.draftName, img: this.draftImg || template.img }, oldRules, force: pick.force });
+      drafts.delete(this.item.uuid);
+      this.dirty = false;
+      if (res.failed) notices.warn(F("BUXA.SaveAll.Partly", { n: res.changed + 1, failed: res.failed }));
+      else notices.info(F("BUXA.SaveAll.Done", { n: res.changed + 1, name: this.draftName }));
+      this.#resetDraft();
       return this.render({ parts: ["body", "preview"] });
     }
 
