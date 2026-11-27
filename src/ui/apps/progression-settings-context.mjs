@@ -1,3 +1,4 @@
+import { ABILITY_COLOR } from "../../core/gives/catalog.mjs";
 import { RARITIES } from "../../core/rarity.mjs";
 import { ABILITIES, RESOURCE_LINKS, RESTORE_MODES, NUMBER_DISPLAY } from "../../core/progression/config.mjs";
 import { canRemove, takenLinks } from "../../core/progression/config-edit.mjs";
@@ -23,7 +24,7 @@ export function prepareSettingsView({ draft, inv = null, loot = null, errors = {
   return {
     dirty,
     errorCount: Object.keys(errors).length,
-    errorList: Object.entries(errors).map(([path, msg]) => `${path}: ${msg}`),
+    errorList: Object.entries(errors).map(([path, msg]) => errorInWords(path, msg, draft, L)),
     nav: SECTIONS.map((id) => ({ id, label: L(`BUXA.PS.Section.${id}`), count: counts[id] ?? null })),
     d: draft,
     numberDisplay: opts(NUMBER_DISPLAY, draft.general.numberDisplay, (v) => L(`BUXA.PS.Number.${v}`)),
@@ -57,7 +58,9 @@ export function prepareSettingsView({ draft, inv = null, loot = null, errors = {
     attributes: draft.attributes.map((a, i) => ({
       ...a, i, open: open.attributes === a.id,
       abilities: opts(ABILITIES, a.ability, abilityLabel),
-      modText: a.modifier.enabled ? `+1 / ${a.modifier.every}` : L("BUXA.PS.NoModifier"),
+      // Board 85: "+1 per 5 points", not a bare fraction; the swatch shows the colour cards really use.
+      modText: a.modifier.enabled ? L("BUXA.PS.ModPer").replace("{n}", a.modifier.every) : L("BUXA.PS.NoModifier"),
+      accentShown: /^#[0-9a-fA-F]{6}$/.test(a.accent ?? "") ? a.accent : ABILITY_COLOR[a.ability] ?? "#e6e9f0",
       errLabel: err(`attributes[${i}].label`), errTag: err(`attributes[${i}].tag`)
     })),
     profMode: opts(["attribute", "modifier"], draft.proficiencies.mode, (v) => L(`BUXA.PS.ProfMode.${v}`)),
@@ -73,9 +76,29 @@ export function prepareSettingsView({ draft, inv = null, loot = null, errors = {
     initAttrs: attrOpts(draft.otherStats.initiative.attributeId),
     inv,
     invModes: inv ? opts(["simple", "complex"], inv.mode, (v) => L(`BUXA.PS.InvMode.${v}`)) : [],
+    invComplex: inv?.mode === "complex",
     loot,
     lootLooks: loot ? opts(["pillar", "off"], loot.look, (v) => L(`BUXA.PS.LootLook.${v}`)) : [],
     lootBeamFrom: loot ? opts(["none", ...RARITIES], loot.beamFrom, (v) => (v === "none" ? L("BUXA.PS.BeamNever") : L(`BUXA.Rarity.${v}`))) : [],
     lootNames: loot ? opts(["held", "hover", "always"], loot.names, (v) => L(`BUXA.PS.LootNames.${v}`)) : []
   };
+}
+
+/**
+ * Board 85 (owner 2026-11-27): a settings problem in words — "Header fields · Mana · Label: 1 to 40 characters"
+ * instead of "fields.2.label: …". Section from the nav, the row by its own name, the field by its label.
+ */
+const FIELD_KEYS = { label: "Label", tag: "Tag", width: "Width", modEvery: "ModEvery", startMax: "StartMax", starting: "Starting", grant: "Gain", every: "EveryLevels", accent: "Color", maxValue: "MaxValue", color: "Color", mode: "Mode" };
+export function errorInWords(path, msg, draft, L) {
+  const has = (k) => { const t = L(k); return t && t !== k ? t : ""; };
+  const parts = String(path).replace(/\[(\d+)\]/g, ".$1").split(".").filter(Boolean);
+  const top = parts[0];
+  const section = has(`BUXA.PS.Section.${top}`) || top;
+  const at = parts.findIndex((p) => /^\d+$/.test(p));
+  const list = top === "proficiencies" ? draft?.proficiencies?.entries : draft?.[top];
+  const row = at >= 0 && Array.isArray(list) ? list[Number(parts[at])] : null;
+  const rowName = at >= 0 ? (row?.label || row?.name || `#${Number(parts[at]) + 1}`) : "";
+  const last = parts[parts.length - 1];
+  const field = /^\d+$/.test(last) || last === top ? "" : (FIELD_KEYS[last] && has(`BUXA.PS.${FIELD_KEYS[last]}`)) || last.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+  return `${[section, rowName, field].filter(Boolean).join(" · ")}: ${msg}`;
 }

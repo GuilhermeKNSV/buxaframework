@@ -948,9 +948,9 @@
         "simple": "Simple · one slot per item",
         "complex": "Complex · shaped items on a grid"
       },
-      "InvSlots": "Slots (Simple)",
-      "InvColumns": "Columns (Complex)",
-      "InvRows": "Rows (Complex)",
+      "InvSlots": "Slots",
+      "InvColumns": "Columns",
+      "InvRows": "Rows",
       "InvWeight": "Track weight",
       "InvCapacity": "Carry capacity",
       "InvHint": "Changing the mode or size never moves items by itself: items that no longer fit wait in the \"Needs a place\" tray.",
@@ -992,7 +992,8 @@
           "some": "Only the chosen ones, and anyone whose item or skill enables it.",
           "none": "Only someone whose item or skill enables it (Configure → Function → Things)."
         }
-      }
+      },
+      "ModPer": "+1 per {n} points"
     },
     "Fx": {
       "Say": {
@@ -4027,8 +4028,8 @@
       "Players": "Players",
       "All": "All",
       "Kind": {
-        "normal": "normal",
-        "advanced": "advanced"
+        "normal": "groups",
+        "advanced": "offers"
       },
       "KindSay": {
         "normal": "portraits in groups",
@@ -4482,7 +4483,7 @@
         "damage": "Damage / heal",
         "set": "Set"
       },
-      "Hint": "type −12, +5, =30 or 2d6 · wheel ±1",
+      "Hint": "−12 damage · +5 heal · =30 set · 2d6 roll · wheel ±1",
       "FoundryTools": "Foundry's token tools",
       "NoResources": "No Buxa resources on this token.",
       "BadAmount": "That amount can't be read.",

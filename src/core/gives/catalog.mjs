@@ -21,7 +21,7 @@ export const PERCENT_STAT = new Set(["stat:damageDealt", "stat:damageTaken"]);
 
 const SVG = (n) => `icons/svg/${n}.svg`;
 const ABILITY_ICON = { str: "sword", dex: "wingfoot", con: "regen", int: "book", wis: "eye", cha: "sound" };
-const ABILITY_COLOR = { str: "#e07a7a", dex: "#5fd08a", con: "#e0a35a", int: "#7cc8ff", wis: "#c8a0ff", cha: "#ff9ec8" };
+export const ABILITY_COLOR = { str: "#e07a7a", dex: "#5fd08a", con: "#e0a35a", int: "#7cc8ff", wis: "#c8a0ff", cha: "#ff9ec8" };
 export const BUILTIN_STAT = Object.freeze({
   ac: { icon: SVG("shield"), color: "#9098a6" },
   speed: { icon: SVG("walk"), color: "#5fd08a" },

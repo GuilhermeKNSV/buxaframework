@@ -114,7 +114,7 @@
           {{#if open}}
           <div class="bxf-pset__more bxf-pset__grid">
             <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.Tag"}}</span><input type="text" maxlength="10" data-path="attributes.{{i}}.tag" value="{{tag}}">{{#if errTag}}<em>{{errTag}}</em>{{/if}}</label>
-            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.Color"}}</span><input type="color" data-path="attributes.{{i}}.accent" value="{{accent}}"></label>
+            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.Color"}}</span><input type="color" data-path="attributes.{{i}}.accent" value="{{accentShown}}"></label>
             <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.MaxValue"}}</span><input type="number" min="0" data-path="attributes.{{i}}.maxValue" data-type="int" value="{{maxValue}}"></label>
             <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="attributes.{{i}}.modifier.enabled" data-type="bool" {{#if modifier.enabled}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.HasModifier"}}</span></label>
             <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.ModEvery"}}</span><input type="number" min="1" data-path="attributes.{{i}}.modifier.every" data-type="int" value="{{modifier.every}}"></label>
@@ -222,10 +222,14 @@
     <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="inventory">
       <h2>{{localize "BUXA.PS.Section.inventory"}}</h2>
       <div class="bxf-pset__card bxf-pset__grid">
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.InvModeLabel"}}</span><select data-path="inv.mode">{{#each invModes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.InvSlots"}}</span><input type="number" min="1" max="200" data-path="inv.slots" data-type="int" value="{{inv.slots}}"></label>
+        <label class="bxf-pset__wide"><span class="bxf-pset__lbl">{{localize "BUXA.PS.InvModeLabel"}}</span><select data-path="inv.mode">{{#each invModes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        {{!-- Board 85: only the size fields of the chosen mode. --}}
+        {{#if invComplex}}
         <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.InvColumns"}}</span><input type="number" min="2" max="20" data-path="inv.columns" data-type="int" value="{{inv.columns}}"></label>
         <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.InvRows"}}</span><input type="number" min="1" max="40" data-path="inv.rows" data-type="int" value="{{inv.rows}}"></label>
+        {{else}}
+        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.InvSlots"}}</span><input type="number" min="1" max="200" data-path="inv.slots" data-type="int" value="{{inv.slots}}"></label>
+        {{/if}}
         <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="inv.weight.enabled" data-type="bool" {{#if inv.weight.enabled}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.InvWeight"}}</span></label>
         <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.InvCapacity"}}</span><input type="number" min="0" data-path="inv.weight.capacity" data-type="number" value="{{inv.weight.capacity}}"></label>
         <p class="bxf-pset__hint bxf-pset__full">{{localize "BUXA.PS.InvHint"}}</p>

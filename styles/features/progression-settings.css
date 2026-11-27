@@ -17,6 +17,8 @@
   .bxf .bxf-pset__card { display: flex; flex-direction: column; background: var(--bxf-surface-1); border: 1px solid var(--bxf-line); }
   .bxf .bxf-pset__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; padding: 14px; align-items: end; }
   .bxf .bxf-pset__full { grid-column: 1 / -1; }
+  /* Board 85: a choice whose words need two columns (the inventory mode). */
+  .bxf .bxf-pset__wide { grid-column: span 2; }
   .bxf .bxf-pset__lbl { display: block; margin-bottom: 4px; font: 500 11px/1 var(--bxf-font-sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--bxf-ink-muted); }
   .bxf .window-content .bxf-pset :is(input[type="text"], input[type="number"], select) {
     width: 100%; min-width: 0; height: 32px; box-sizing: border-box; padding: 0 10px;
