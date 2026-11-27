@@ -4536,6 +4536,9 @@
       "ShownBy": "{name} shows: {title}",
       "ShownByNoTitle": "{name} shows a picture",
       "ShownNotice": "Shown to the table."
+    },
+    "Claim": {
+      "Busy": "{name} is moving the {item}"
     }
   }
 }

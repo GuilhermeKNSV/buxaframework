@@ -622,3 +622,4 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - Loot a corpse item while another player loots the same one: only one gets it.
 - Token card and combat pane redraw when someone else uses up, gives away or loots a pinned/listed item.
 - Error notices for timeouts and conflicts now read as sentences instead of BUXA.… keys.
+- Board 82 A (needs two players on the party sheet): while one drags a party item, the other sees it greyed with a frame in the mover's player colour and their name under it, and pressing it says "Aria is moving the …". It frees on drop, after about 12 s if the mover's game freezes, or when they disconnect.

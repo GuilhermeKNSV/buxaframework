@@ -21,7 +21,9 @@ import { artTransform } from "../../core/items/looks.mjs";
  *      onDropOutside({ id, clientX, clientY, target }) → Promise<boolean>, onOutside?({ id, clientX, clientY, target }), onOutsideEnd?(),
  *      onOpen(id), onMenu(id, el), explain(reason), onDouble?(id) (double-click; default onOpen),
  *      slotAt?(id, under) → { key, slot: { el, id, pos }, verdict } | null (equipment slots, M5),
- *      canDrag(), scope }
+ *      canDrag(), scope,
+ *      blocked?(id) → truthy when someone else is moving it (board 82: the drag does not start; onBlocked(id, who)),
+ *      onStart?(id) → Promise<boolean> (false: the GM gave it to someone else first, the item goes back), onEnd?(id) }
  */
 /** The drag in progress on this client, if any: the "rotate" keybinding (main.mjs) turns it. */
 let rotateCurrent = null;
@@ -109,6 +111,9 @@ export function makeItemDrag(root, o) {
     drag = d;
     tick(d);
     hover(d, true);
+    // Board 82: claim it for this player; if someone else got it first, it goes back with their name.
+    const claim = o.onStart?.(id);
+    if (claim?.then) claim.then((ok) => { if (ok === false && drag === d && !d.dropping) { d.claimLost = true; goHome(d, true); } }).catch(() => {});
   }
 
   /** Inventory-tile markup for an item lifted from outside the grid (its shape, picture and art at grid size). */
@@ -317,6 +322,7 @@ export function makeItemDrag(root, o) {
 
   /** End this drag (only this one) and tidy everything it touched. */
   function finish(d) {
+    if (!d.ended) { d.ended = true; if (!d.claimLost) o.onEnd?.(d.id); }
     if (d.outside) { d.outside = false; o.onOutsideEnd?.(); }
     cancelAnimationFrame(d.raf);
     for (const a of d.anims) a.cancel();
@@ -432,6 +438,8 @@ export function makeItemDrag(root, o) {
     // Grabbing again while the last drop is still animating: end that animation now.
     if (drag?.dropping) finish(drag);
     if (drag) return;
+    const who = o.blocked?.(el.dataset.itemId);
+    if (who) { o.onBlocked?.(el.dataset.itemId, who); return; }
     press = { el, id: el.dataset.itemId, startX: e.clientX, startY: e.clientY };
   });
   scope.listen(doc, "pointermove", (e) => {

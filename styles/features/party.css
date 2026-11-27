@@ -44,3 +44,10 @@
   .bxf.bxf-my-btn.bxf-party-btn i { color: var(--bxf-accent); }
   @media (prefers-reduced-motion: reduce) { .bxf .window-content button.bxf-party__tab { transition: none; } }
 }
+
+@layer bxf.features {
+  /* Board 82 (A): an item another player is moving — greyed, framed in their colour, their name under it. */
+  .bxf .bxf-inv__item.is-claimed, .bxf .bxf-eq__slot .is-claimed { outline: 2px solid var(--claim); outline-offset: -2px; cursor: not-allowed; }
+  .bxf .bxf-inv__item.is-claimed img, .bxf .bxf-eq__slot .is-claimed img { filter: grayscale(1) brightness(0.55); }
+  .bxf .bxf-claim { position: absolute; left: 50%; bottom: -8px; z-index: 3; translate: -50% 0; padding: 1px 6px; max-width: 120%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--claim); color: var(--bxf-surface-0); font: 700 10.5px/1.3 var(--bxf-font-sans); letter-spacing: 0.04em; pointer-events: none; }
+}

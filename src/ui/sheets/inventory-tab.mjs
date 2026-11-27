@@ -49,6 +49,8 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const render = (path, data) => env.foundry.applications.handlebars.renderTemplate(`${T}/${path}.hbs`, data);
+  // Board 82: who is moving what on shared actors (set by the party setup); null elsewhere.
+  let claims = null;
   const warn = (reason) => reason && notices.warn(L(`BUXA.Inv.Why.${reason}`));
   const warnItem = (reason) => reason && notices.warn(L(`BUXA.Item.Why.${reason}`));
 
@@ -210,6 +212,11 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     makeItemDrag(sheet.element, {
       scope: sheet.bxfScope,
       canDrag: () => sheet.actor.isOwner,
+      // Board 82 (A): on the party, one player moves an item at a time; the others see who.
+      blocked: (id) => claims?.holder(sheet.actor, id) ?? null,
+      onBlocked: (id, who) => notices.warn(F("BUXA.Claim.Busy", { name: who.name, item: sheet.actor.items.get(id)?.name ?? "" })),
+      onStart: (id) => (claims ? claims.claim(sheet.actor, id).then((r) => { if (!r.ok && r.who) notices.warn(F("BUXA.Claim.Busy", { name: r.who.name, item: sheet.actor.items.get(id)?.name ?? "" })); return r.ok; }) : null),
+      onEnd: (id) => claims?.release(sheet.actor, id),
       modelOf: (id) => {
         const inBag = bagsUi.modelOf(sheet.actor, id);
         if (inBag) return inBag;
@@ -485,6 +492,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
 
   function afterRender(sheet) {
     requestAnimationFrame(() => fitHeight(sheet));
+    claims?.mark(sheet.element, sheet.actor);
     const actor = sheet.actor;
     // (Decision D8, the sheet tinted by the best equipped item, was removed by the owner on 2026-11-09.)
     // Newly equipped items (drag, double-click, menu) pop into their slot with a rarity ring.
@@ -514,5 +522,5 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     }
   }
 
-  return { setExtraMenu: (m) => { extraMenus.push(m); }, menu, context, wire, sort, check, canStack, dropNative, afterRender, setFloating: (f) => { floating = f; }, setBagWindows: (w) => { bagWindows = w; bagsUi.setWindows(w); }, wireNativeDrop };
+  return { setClaims: (c) => { claims = c; }, setExtraMenu: (m) => { extraMenus.push(m); }, menu, context, wire, sort, check, canStack, dropNative, afterRender, setFloating: (f) => { floating = f; }, setBagWindows: (w) => { bagWindows = w; bagsUi.setWindows(w); }, wireNativeDrop };
 }

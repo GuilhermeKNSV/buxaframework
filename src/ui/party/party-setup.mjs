@@ -5,6 +5,7 @@ import { installMyButton } from "../hud/my-button.mjs";
 import { notices } from "../base/notices.mjs";
 import { createPartyPeople } from "./party-people.mjs";
 import { createPartyTrees } from "./party-trees.mjs";
+import { setupPartyClaims } from "./party-claims.mjs";
 
 /**
  * The shared Party Sheet (board 64): the party service, the party storage's own size, "Pick up" in the party storage's
@@ -25,6 +26,8 @@ export function setupParty({ env, gateway, authority = null, BuxaAppMixin, regis
     getConfig: () => registry.get("inventory")
   });
   inventory.setActorConfig(party.inventoryConfig);
+  // Board 82 (A): one player moves a party item at a time; the others see who.
+  if (authority) sheets.invTab?.setClaims?.(setupPartyClaims({ env, authority, party }));
   // Board 81: the party wears its own layout (Vehicle, Cargo…), not a person's.
   inventory.setActorLayout((a) => (party.isParty(a) ? registry.get("partyEquipment") : null));
 
