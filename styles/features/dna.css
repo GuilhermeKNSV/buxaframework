@@ -1,0 +1,49 @@
+/* DNA (board 86 A, ADR 0017): header DNA fields on Basic, and the DNA tab (fields on top, collection below). */
+@layer bxf.features {
+  /* Basic tab: a DNA field looks like the other fields — a small picture and the name (owner 2026-11-28). */
+  .bxf .window-content .bxf-ps__dnaval {
+    display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; height: 26px; padding: 0 8px 0 2px; box-sizing: border-box;
+    background: var(--bxf-surface-0); border: none; border-bottom: 1px solid var(--bxf-line-strong); border-radius: 0; text-align: left; cursor: pointer;
+  }
+  .bxf .window-content .bxf-ps__dnaval:hover { border-bottom-color: var(--bxf-accent); }
+  .bxf .bxf-ps__dnaval img { flex: none; width: 20px; height: 20px; border: 1px solid var(--r); object-fit: cover; }
+  .bxf .bxf-ps__dnaval b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/1 var(--bxf-font-sans); }
+  .bxf .bxf-ps__dnaval b.is-none, .bxf .bxf-dna b.is-none { color: var(--bxf-ink-faint); font-weight: 500; }
+
+  .bxf .bxf-dna { display: flex; flex-direction: column; gap: 12px; padding: 14px; min-width: 0; }
+  .bxf .bxf-dna__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 8px; padding-top: 6px; }
+  .bxf .window-content .bxf-dna__field {
+    position: relative; display: flex; align-items: center; gap: 10px; width: 100%; height: auto; min-width: 0; padding: 8px 10px 8px 8px;
+    border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); text-align: left; cursor: pointer;
+  }
+  .bxf .window-content .bxf-dna__field.is-on { border-color: color-mix(in srgb, var(--r) 70%, var(--bxf-line-strong)); background: linear-gradient(90deg, color-mix(in srgb, var(--r) 16%, var(--bxf-surface-1)), var(--bxf-surface-1) 70%); }
+  .bxf .window-content .bxf-dna__field.is-locked { cursor: default; }
+  .bxf .window-content .bxf-dna__field:not(.is-locked):hover { border-color: var(--bxf-accent); }
+  .bxf .bxf-dna__flabel { position: absolute; top: -8px; left: 8px; padding: 0 5px; background: var(--bxf-surface-0); font: 700 10px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bxf-ink-muted); }
+  .bxf .bxf-dna__field img { flex: none; width: 40px; height: 40px; border: 1px solid var(--r); object-fit: cover; }
+  .bxf .bxf-dna__empty { flex: none; width: 40px; height: 40px; border: 1px dashed var(--bxf-line-strong); }
+  .bxf .bxf-dna__ftext { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .bxf .bxf-dna__ftext b { font: 700 15px var(--bxf-font-display); letter-spacing: 0.04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf .bxf-dna__ftext em { font-style: normal; font-size: 11.5px; color: var(--bxf-ink-faint); }
+  .bxf .bxf-dna__field > i { flex: none; font-size: 11px; color: var(--bxf-ink-faint); }
+
+  .bxf .bxf-dna__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+  .bxf .bxf-dna__cap { font: 600 11px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bxf-ink-muted); }
+  .bxf .bxf-dna__find { flex: 1 1 160px; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 9px; height: 28px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-1); }
+  .bxf .bxf-dna__find i { font-size: 12px; color: var(--bxf-ink-faint); }
+  .bxf .bxf-dna__find input[data-dna-find] { flex: 1; min-width: 0; height: 26px; border: 0; background: none; padding: 0; color: var(--bxf-text-strong); font: 13px var(--bxf-font-sans); box-shadow: none; }
+  .bxf .bxf-dna__say { margin: 0; font-size: 13px; color: var(--bxf-ink-muted); }
+
+  .bxf .bxf-dna__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .bxf .bxf-dna__card {
+    display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 10px 8px; text-align: center; cursor: default;
+    border: 1px solid color-mix(in srgb, var(--r) 45%, var(--bxf-line)); background: radial-gradient(ellipse at top, color-mix(in srgb, var(--r) 14%, var(--bxf-surface-1)), var(--bxf-surface-0) 75%);
+  }
+  .bxf .bxf-dna__card.is-active { box-shadow: inset 0 0 0 1px var(--r), 0 0 12px color-mix(in srgb, var(--r) 35%, transparent); }
+  .bxf .bxf-dna__card:focus-visible { outline: 2px solid var(--bxf-accent); outline-offset: 1px; }
+  .bxf .bxf-dna__card img { width: 56px; height: 56px; margin-bottom: 4px; border: 1px solid var(--r); object-fit: cover; }
+  .bxf .bxf-dna__card b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px var(--bxf-font-display); letter-spacing: 0.04em; }
+  .bxf .bxf-dna__rar { font-size: 11px; color: var(--bxf-ink-faint); }
+  .bxf .bxf-dna__fits { font-size: 11px; color: var(--bxf-ink-muted); overflow-wrap: anywhere; }
+  .bxf .bxf-dna__act { margin-top: 3px; padding: 1px 6px; border: 1px solid var(--r); background: color-mix(in srgb, var(--r) 30%, var(--bxf-surface-0)); font: 700 10px var(--bxf-font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--bxf-text-strong); }
+}

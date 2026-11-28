@@ -31,6 +31,7 @@ import { createTableShow } from "../roleplay/table-show.mjs";
  * Builds the sheet classes from Foundry's application namespace (passed in, so nothing
  * touches Foundry globals at import time). `env` supplies game/CONFIG access for context.
  */
+import { createDnaTab } from "../dna/dna-tab.mjs";
 export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false, bagAccess = null, myActor = () => null, npc = null, kill = null, looks = null, skills = null, skillsForget = null, pickMusic = null, treesTab = null } = {}) {
   // Set below, once the strip exists; the item sheet draws an Effect as an effect sheet (M5-7, board 16).
   let effectSheets = null;
@@ -316,7 +317,9 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   // Config showcase (owner 2026-11-14): placing the boss showcase picture, opened from the Looks window.
   const ShowcaseConfig = looks ? createShowcaseConfigClass(applications, BuxaAppMixin, { env, looks, pickMusic }) : null;
   const LooksWindow = looks ? createLooksWindowClass(applications, BuxaAppMixin, { env, looks, openShowcase: (a, id) => ShowcaseConfig.open(a, id) }) : null;
-  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, env, npc, dropTable, skillsPanel, treesTab, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
+  // ADR 0017 / board 86: the DNA tab and the DNA header fields.
+  const dnaTab = registry ? createDnaTab({ env, gateway, registry }) : null;
+  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, env, npc, dropTable, skillsPanel, treesTab, dnaTab, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
     showcase: looks && ShowcaseConfig ? { read: (a) => looks.readShowcase(a), set: (a, p) => looks.setShowcase(a, p), config: (a) => ShowcaseConfig.open(a) } : null });
   // NPCs get the same sheet as their default (spec sheets R2, R16: one sheet, two presentations).
   class NpcSheet extends ActorSheet {}

@@ -54,7 +54,7 @@ export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, l
   });
 
   const fields = cfg.fields.map((f) => ({
-    id: f.id, label: f.label, width: f.width, isName: f.id === "name",
+    id: f.id, label: f.label, width: f.width, isName: f.id === "name", isDna: f.type === "dna",
     value: f.id === "name" ? actor.name : actor.fields?.[f.id] ?? ""
   }));
 

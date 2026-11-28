@@ -15,7 +15,8 @@
     {{#each fields}}
     <label class="bxf-ps__field{{#if isName}} is-name{{/if}}" style="grid-column: span {{width}}">
       <span>{{label}}</span>
-      <input type="text" data-bxf-field="{{id}}" value="{{value}}" {{#unless ../editable}}disabled{{/unless}}>
+      {{#if isDna}}<button type="button" class="bxf-ps__dnaval" data-dna-head="{{id}}">{{#if dna}}<img src="{{dna.img}}" alt="" style="--r: {{dna.color}}"><b style="color: {{dna.nameColor}}">{{dna.name}}</b>{{else}}<b class="is-none">{{localize "BUXA.Dna.None"}}</b>{{/if}}</button>
+      {{else}}<input type="text" data-bxf-field="{{id}}" value="{{value}}" {{#unless ../editable}}disabled{{/unless}}>{{/if}}
       {{#if isName}}{{#if ../kindTag}}<b class="bxf-kt is-{{../kindTag.id}}">{{../kindTag.text}}</b>{{/if}}{{/if}}
     </label>
     {{/each}}
@@ -32,6 +33,7 @@
   <button type="button" class="bxf-tab" role="tab" data-bxf-tab="basic">{{tabLabel}}</button>
   {{#unless quick}}{{#if (or proficiencies.show otherStats.show)}}<button type="button" class="bxf-tab" role="tab" data-bxf-tab="stats">{{localize "BUXA.Sheet.Stats"}}</button>{{/if}}{{/unless}}
   {{#unless npcSheet}}<button type="button" class="bxf-tab" role="tab" data-bxf-tab="inventory">{{localize "BUXA.Sheet.Inventory"}}</button>{{/unless}}
+  {{#if dna.show}}<button type="button" class="bxf-tab" role="tab" data-bxf-tab="dna">{{localize "BUXA.Dna.Tab"}}</button>{{/if}}
   {{#if tt}}<button type="button" class="bxf-tab" role="tab" data-bxf-tab="trees">{{localize "BUXA.TreeSheet.Tab"}}{{#if tt.unspent}}<span class="bxf-tab__dot" aria-label="{{localize "BUXA.TreeSheet.Unspent"}}"></span>{{/if}}</button>{{/if}}
 </nav>
 </div>

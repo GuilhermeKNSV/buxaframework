@@ -4623,6 +4623,35 @@
       "thunder": "Thunder",
       "healing": "Healing",
       "temphp": "Temp HP"
+    },
+    "Dna": {
+      "Tab": "DNA",
+      "Mark": "DNA",
+      "None": "None",
+      "All": "All",
+      "Collection": "Collection",
+      "Find": "Find DNA…",
+      "Empty": "No DNA yet. The GM drags a DNA onto this character to give it.",
+      "NoMatch": "No DNA by that name.",
+      "Fits": "{n} owned fit",
+      "FitsOne": "1 owned fits",
+      "NoneFits": "Nothing owned fits yet",
+      "PickSub": "Pick the active DNA",
+      "MakeActive": "Make active in {field}",
+      "OpenSheet": "Open its sheet",
+      "Remove": "Remove DNA",
+      "RemoveDetail": "Gone from this character and every field",
+      "RemoveAsk": "Remove {name} from {actor}? It leaves every field it is active in. This cannot be undone.",
+      "Removed": "{name} removed.",
+      "Locked": {
+        "gm": "Only the GM can change this field.",
+        "effect": "This field changes through items and skills only.",
+        "player": ""
+      },
+      "Why": {
+        "does-not-fit": "That DNA does not fit this field.",
+        "failed": "That did not work. Nothing was changed."
+      }
     }
   }
 }

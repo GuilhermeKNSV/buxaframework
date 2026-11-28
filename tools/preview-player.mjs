@@ -9,6 +9,7 @@ import { defaultProgressionConfig, newProficiency, newResource } from "../src/co
 import { emptyLedger, addSpend, addClaim } from "../src/core/progression/ledger.mjs";
 import { ITEM_RULES_VERSION, defaultItemRules } from "../src/core/items/rules.mjs";
 import { buildActorSheetContext } from "../src/ui/sheets/actor-sheet-context.mjs";
+import { buildDnaView } from "../src/ui/dna/dna-view.mjs";
 import { buildStripView, buildCardsView } from "../src/ui/sheets/effects-strip-context.mjs";
 import { placeCards } from "../src/core/effects/display.mjs";
 import { appliedEffects } from "./effect-fixtures.mjs";
@@ -23,7 +24,8 @@ Handlebars.registerHelper("or", (...a) => a.slice(0, -1).some(Boolean));
 
 const cfg = defaultProgressionConfig();
 cfg.attributePoints = { ...cfg.attributePoints, enabled: true, starting: 120, grant: 2, every: 1, playersCanRefund: true };
-cfg.fields = [{ id: "name", label: "Name", width: 6, locked: true }, { id: "race", label: "Race", width: 3 }, { id: "class", label: "Class", width: 3 },
+cfg.fields = [{ id: "name", label: "Name", width: 6, locked: true }, { id: "race", label: "Race", width: 3, type: "dna", switch: "player" }, { id: "class", label: "Class", width: 3, type: "dna", switch: "gm" },
+  { id: "subrace", label: "Subrace", width: 4, type: "dna", switch: "effect" },
   { id: "bg", label: "Background", width: 4 }, { id: "faction", label: "Faction", width: 4 }, { id: "deity", label: "Deity", width: 4 }];
 for (const id of ["dex", "wis"]) Object.assign(cfg.attributes.find((a) => a.id === id).rebirth, { enabled: true, maxPoints: 20, lockModifier: true });
 cfg.attributes.find((a) => a.id === "cha").label = "Charisma of an unusually long attribute name";
@@ -52,12 +54,20 @@ const context = buildActorSheetContext({
   actor: { name: actor.name, img: actor.img, fields: { race: "Half-elf", class: "Ranger", bg: "Outlander", faction: "Grey Wardens" }, damageReduction: 3 },
   ui: { open: ["dex"] }, isGM: true, isOwner: true, localize, format
 });
-// Effects strip under the header (M5-6, board 14 A).
+// ADR 0017 / board 86: DNA fields on Basic and the DNA tab.
+const icon = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/${p}`).href;
+const dnaItem = (id, name, img, rarity, fields) => ({ id, name, img: icon(img), rules: { kind: "dna", rarity, dna: { fields } } });
+context.dna = buildDnaView({ cfg, isGM: false, isOwner: true, L: localize,
+  owned: [dnaItem("h", "Human", "environment/people/commoner.webp", "common", ["race"]), dnaItem("w", "Werewolf", "creatures/mammals/humanoid-wolf-dog-blue.webp", "epic", ["race", "subrace"]),
+    dnaItem("v", "Vampire of the Crimson Court", "creatures/abilities/fang-tooth-blood-red.webp", "legendary", ["race", "subrace"]), dnaItem("d", "Dragonkin", "creatures/reptiles/dragon-horned-blue.webp", "divine", ["race"]),
+    dnaItem("s", "Swordsman", "environment/people/infantry.webp", "uncommon", ["class"]), dnaItem("m", "Mage", "magic/symbols/circle-ouroboros.webp", "rare", ["class"])],
+  flag: { schemaVersion: 1, active: { race: "w", class: "s" } } });
+for (const f of context.fields) if (f.isDna) f.dna = context.dna.header[f.id] ?? null;
 context.fx = buildStripView(appliedEffects, { canDrop: true, localize, format });
 const cards = buildCardsView(appliedEffects, { isGM: false, localize, format, allowed: (i) => i.effect.nature !== "harmful" });
 const cardsHtml = Handlebars.compile(readFileSync(`${root}templates/effects/cards.hbs`, "utf8"))(cards);
 const tpl = (n) => Handlebars.compile(readFileSync(`${root}templates/actor/${n}.hbs`, "utf8"))(context);
-const body = tpl("header") + tpl("basic") + tpl("stats");
+const body = tpl("header") + tpl("basic") + tpl("stats") + tpl("dna");
 const tabs = readFileSync(`${root}src/ui/base/tab-state.mjs`, "utf8").replace(/export /g, "");
 
 mkdirSync(`${root}design/previews`, { recursive: true });
@@ -72,7 +82,7 @@ for (const [label, width, height] of [["", 860, 760], ["-narrow", 640, 720]]) {
   const page = await browser.newPage({ viewport: { width: width + 40, height: height + 40 } });
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(600);
-  for (const tab of ["basic", "stats"]) {
+  for (const tab of ["basic", "stats", "dna"]) {
     await page.evaluate((t) => window.selectTab(t), tab);
     await page.screenshot({ path: `${root}design/previews/player-${tab}${label}.png` });
     const problems = await lintLayout(page, ".window-content");

@@ -17,7 +17,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Buxa player sheet (M3). Thin: every rule lives in the progression service / core; this class
  * turns clicks into service calls and renders. deps: { progression, uiState, env }.
  */
-export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, skillsPanel = null, treesTab = null }) {
+export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, skillsPanel = null, treesTab = null, dnaTab = null }) {
   const { HandlebarsApplicationMixin, DialogV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -50,7 +50,9 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       stats: { template: `${T}/stats.hbs`, scrollable: [".bxf-ps__panel"] },
       inventory: { template: `${T}/inventory.hbs`, scrollable: [".bxf-ps__panel"] },
       // Board 59: skill trees.
-      trees: { template: `${T}/trees.hbs` }
+      trees: { template: `${T}/trees.hbs` },
+      // ADR 0017 / board 86: DNA (the character's collection and its Equippable header fields).
+      dna: { template: `${T}/dna.hbs`, scrollable: [".bxf-ps__panel"] }
     };
 
     // The header (effects strip) redraws when the user changes how effects are shown.
@@ -64,8 +66,10 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       const context = await super._prepareContext(options);
       const actor = this.actor;
       const flags = actor._source.flags?.[MODULE_ID] ?? {};
-      return {
+      const dna = dnaTab?.context(actor, this) ?? null;
+      const out = {
         ...context,
+        dna,
         ...buildActorSheetContext({
           state: progression.state(actor),
           actor: { name: actor.name, img: actor.img, fields: flags.profile?.fields, damageReduction: flags.otherStats?.damageReduction },
@@ -88,6 +92,9 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         sk: skillsPanel?.context(actor, this) ?? null,
         tt: treesTab?.context(actor, this) ?? null
       };
+      // Owner 2026-11-28: on Basic a DNA field reads like the others, a small picture and the name of the active DNA.
+      for (const f of out.fields ?? []) if (f.isDna) f.dna = dna?.header?.[f.id] ?? null;
+      return out;
     }
 
     async _onFirstRender(context, options) {
@@ -100,6 +107,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       dropTable?.wire(this);
       skillsPanel?.wire(this);
       treesTab?.wire(this);
+      dnaTab?.wire(this);
     }
 
     async _onRender(context, options) {

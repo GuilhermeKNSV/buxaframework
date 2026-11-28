@@ -1,0 +1,37 @@
+{{!-- DNA tab (board 86 A, ADR 0017). Context `dna`: ui/dna/dna-view. --}}
+<div class="bxf-ps__part">
+{{#if dna.show}}
+<section class="bxf-tab-panel bxf-ps__panel" data-bxf-tab-group="sheet" data-bxf-tab="dna">
+  <div class="bxf-dna">
+  <div class="bxf-dna__fields">
+    {{#each dna.fields}}
+    <button type="button" class="bxf-dna__field{{#if active}} is-on{{/if}}{{#if locked}} is-locked{{/if}}" data-dna-field="{{id}}"{{#if active}} style="--r: {{active.color}}"{{/if}}>
+      <span class="bxf-dna__flabel">{{label}}</span>
+      {{#if active}}<img src="{{active.img}}" alt="">{{else}}<span class="bxf-dna__empty" aria-hidden="true"></span>{{/if}}
+      <span class="bxf-dna__ftext">{{#if active}}<b style="color: {{active.nameColor}}">{{active.name}}</b>{{else}}<b class="is-none">{{localize "BUXA.Dna.None"}}</b>{{/if}}<em>{{hint}}</em></span>
+      {{#if locked}}<i class="fa-solid fa-lock" inert></i>{{else}}<i class="fa-solid fa-chevron-down" inert></i>{{/if}}
+    </button>
+    {{/each}}
+  </div>
+  <div class="bxf-dna__bar">
+    <span class="bxf-dna__cap">{{localize "BUXA.Dna.Collection"}} · {{dna.count}}</span>
+    <label class="bxf-dna__find"><i class="fa-solid fa-magnifying-glass" inert></i><input type="search" data-dna-find value="{{dna.query}}" placeholder="{{localize "BUXA.Dna.Find"}}" aria-label="{{localize "BUXA.Dna.Find"}}"></label>
+    <span class="bxf-seg bxf-seg--sm">{{#each dna.filters}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-dna-filter="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span>
+  </div>
+  {{#if dna.empty}}<p class="bxf-dna__say">{{localize "BUXA.Dna.Empty"}}</p>{{/if}}
+  {{#if dna.noMatch}}<p class="bxf-dna__say">{{localize "BUXA.Dna.NoMatch"}}</p>{{/if}}
+  <div class="bxf-dna__grid">
+    {{#each dna.cards}}
+    <div class="bxf-dna__card{{#if activeIn}} is-active{{/if}}" data-dna-own="{{id}}" data-item-id="{{id}}" style="--r: {{color}}" tabindex="0">
+      <img src="{{img}}" alt="">
+      <b style="color: {{nameColor}}">{{name}}</b>
+      <span class="bxf-dna__rar">{{rarityLabel}}</span>
+      {{#if fits}}<span class="bxf-dna__fits">{{fits}}</span>{{/if}}
+      {{#if activeIn}}<span class="bxf-dna__act">{{activeIn}}</span>{{/if}}
+    </div>
+    {{/each}}
+  </div>
+  </div>
+</section>
+{{/if}}
+</div>
