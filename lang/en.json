@@ -3936,7 +3936,8 @@
         "More": "…and {n} more: search to narrow it down.",
         "Template": "Template",
         "Foot": "Drag onto empty space: a new node. Onto a node: one more reward (Shift: a new node beside it)."
-      }
+      },
+      "KeysOpen": "Mouse and keys"
     },
     "TreeOverview": {
       "Title": "Overview · {name}",

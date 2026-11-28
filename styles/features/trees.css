@@ -278,7 +278,12 @@
   .bxf .bxf-te__as { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 4px 0 10px; border: 1px solid var(--bxf-accent); color: var(--bxf-accent); font: 600 12.5px var(--bxf-font-sans); }
   .bxf .bxf-te__as[hidden] { display: none; }
   .bxf .window-content .bxf-te__as button { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--bxf-accent); cursor: pointer; }
-  .bxf .bxf-te__keys { position: absolute; left: 12px; bottom: 12px; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+  .bxf .bxf-te__help { position: absolute; left: 12px; bottom: 12px; z-index: 1; display: flex; align-items: center; gap: 6px; }
+  .bxf .bxf-te__help > summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 1px solid var(--bxf-line); background: color-mix(in srgb, var(--bxf-surface-0) 85%, transparent); color: var(--bxf-ink-muted); font: 700 13px var(--bxf-font-sans); cursor: pointer; }
+  .bxf .bxf-te__help > summary::-webkit-details-marker { display: none; }
+  .bxf .bxf-te__help[open] > summary, .bxf .bxf-te__help > summary:hover { color: var(--bxf-accent); border-color: var(--bxf-accent); }
+  .bxf .bxf-te__keys { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+  .bxf .bxf-te__help:not([open]) .bxf-te__keys { display: none; }
   .bxf .bxf-te__keys span { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1px solid var(--bxf-line); background: color-mix(in srgb, var(--bxf-surface-0) 85%, transparent); color: var(--bxf-ink-muted); font-size: 12px; }
   .bxf .bxf-te__keys b { color: var(--bxf-text-strong); font-weight: 600; }
   .bxf .bxf-tm { position: absolute; z-index: 20; display: flex; flex-direction: column; gap: 1px; min-width: 220px; padding: 5px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-0); box-shadow: 0 16px 36px rgba(0, 0, 0, .6); animation: bxf-tt-in 120ms ease-out both; }

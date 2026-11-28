@@ -39,7 +39,7 @@ export function createGmDrawer({ env, tools, reveal, act = async () => null, sel
   let pull = null;
 
   const TABS = [["items", "Items"], ["chars", "Characters"], ["fx", "Effects"], ["scene", "Scene"], ["more", "More"]];
-  const tool = (k, held = false) => `<button type="button" class="bxf-gmd__tool" data-gmt="${k}"${held ? " data-held=\"1\"" : ""}>${svg(k)}<span><b>${L(`BUXA.Gm.Tool.${k}`)}</b><small>${L(`BUXA.Gm.ToolHint.${k}`)}</small></span></button>`;
+  const tool = (k, held = false) => `<button type="button" class="bxf-gmd__tool" data-gmt="${k}"${held ? " data-held=\"1\"" : ""}><span><b>${L(`BUXA.Gm.Tool.${k}`)}</b><small>${L(`BUXA.Gm.ToolHint.${k}`)}</small></span></button>`;
 
   // Tabs that act on the selected tokens say which ones (or that none are selected) at the top.
   function picked() {
@@ -62,7 +62,7 @@ export function createGmDrawer({ env, tools, reveal, act = async () => null, sel
     if (tab === "fx") return `${picked()}${row("applyFx")}${row("clearFx")}`;
     if (tab === "scene") {
       const s = sceneState();
-      return `<span class="bxf-gmd__cap">${L("BUXA.Gm.Rules")}</span><button type="button" class="bxf-gmd__tool" data-gmt="looting" aria-pressed="${s.looting === true}">${svg("looting")}<span><b>${L("BUXA.Gm.Tool.looting")}</b><small>${L(s.looting ? "BUXA.Gm.On" : "BUXA.Gm.Off")}</small></span><i class="bxf-gmd__switch${s.looting ? " is-on" : ""}" aria-hidden="true"></i></button>${row("distance")}<span class="bxf-gmd__cap">${L("BUXA.Gm.Check")}</span>${tool("checkScene")}`;
+      return `<span class="bxf-gmd__cap">${L("BUXA.Gm.Rules")}</span><button type="button" class="bxf-gmd__tool" data-gmt="looting" aria-pressed="${s.looting === true}"><span><b>${L("BUXA.Gm.Tool.looting")}</b><small>${L(s.looting ? "BUXA.Gm.On" : "BUXA.Gm.Off")}</small></span><i class="bxf-gmd__switch${s.looting ? " is-on" : ""}" aria-hidden="true"></i></button>${row("distance")}<span class="bxf-gmd__cap">${L("BUXA.Gm.Check")}</span>${tool("checkScene")}`;
     }
     return `<span class="bxf-gmd__cap">${L("BUXA.Gm.Open")}</span>${tool("settings")}${tool("effects")}${tool("layout")}`;
   }

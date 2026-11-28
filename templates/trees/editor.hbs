@@ -21,7 +21,8 @@
     </div>
     <div class="bxf-te__tpls" data-te-tpls hidden></div>
     <div class="bxf-te__stage" data-te-stage data-keyboard-focus="true" tabindex="0" aria-label="{{localize "BUXA.TreeEd.Canvas"}}">
-      <div class="bxf-te__keys" aria-hidden="true"><span><b>{{localize "BUXA.TreeEd.Keys.drag"}}</b> {{localize "BUXA.TreeEd.Keys.select"}}</span><span><b>{{localize "BUXA.TreeEd.Keys.rdrag"}}</b> {{localize "BUXA.TreeEd.Keys.pan"}}</span><span><b>{{localize "BUXA.TreeEd.Keys.wheel"}}</b> {{localize "BUXA.TreeEd.Keys.zoom"}}</span><span><b>{{localize "BUXA.TreeEd.Keys.rclick"}}</b> {{localize "BUXA.TreeEd.Keys.menu"}}</span></div>
+      {{!-- Board 85: the mouse help stays out of the way until asked for. --}}
+      <details class="bxf-te__help"><summary aria-label="{{localize "BUXA.TreeEd.KeysOpen"}}">?</summary>      <div class="bxf-te__keys"><span><b>{{localize "BUXA.TreeEd.Keys.drag"}}</b> {{localize "BUXA.TreeEd.Keys.select"}}</span><span><b>{{localize "BUXA.TreeEd.Keys.rdrag"}}</b> {{localize "BUXA.TreeEd.Keys.pan"}}</span><span><b>{{localize "BUXA.TreeEd.Keys.wheel"}}</b> {{localize "BUXA.TreeEd.Keys.zoom"}}</span><span><b>{{localize "BUXA.TreeEd.Keys.rclick"}}</b> {{localize "BUXA.TreeEd.Keys.menu"}}</span></div></details>
     </div>
     <footer class="bxf-te__ft">
       <span class="bxf-te__status" data-te-status></span>
