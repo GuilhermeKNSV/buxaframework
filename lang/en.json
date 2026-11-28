@@ -3792,11 +3792,11 @@
         "round": "Round"
       },
       "Hidden": {
-        "no": "Always shown",
-        "shape": "Hidden: a shape",
-        "none": "Hidden: nothing"
+        "no": "Shown",
+        "shape": "As a ?",
+        "none": "Not shown"
       },
-      "HiddenCap": "Until its needs are met",
+      "HiddenCap": "Before it can be learned",
       "Look": "Look",
       "Rarity": "Rarity",
       "Border": "Border",
@@ -3937,7 +3937,12 @@
         "Template": "Template",
         "Foot": "Drag onto empty space: a new node. Onto a node: one more reward (Shift: a new node beside it)."
       },
-      "KeysOpen": "Mouse and keys"
+      "KeysOpen": "Mouse and keys",
+      "HiddenSay": {
+        "no": "Players see the node as it is.",
+        "shape": "Players see a dark ? where it is, not what it is.",
+        "none": "Players see nothing until its needs are met."
+      }
     },
     "TreeOverview": {
       "Title": "Overview · {name}",

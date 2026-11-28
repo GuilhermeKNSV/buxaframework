@@ -44,7 +44,7 @@ export function inspectorView(draft, sel, tab, rankAt, ctx) {
     tab: { node: tab === "node", ranks: tab === "ranks", needs: tab === "needs", lore: tab === "lore" },
     node: {
       label: n.label, img: n.img, color: nodeColor(n, draft.color), hasColor: Boolean(n.color), start: n.start, lore: n.lore,
-      size: seg("Size", ["sm", "lg"], n.size), shape: seg("Shape", ["square", "round"], n.shape), hidden: seg("Hidden", ["no", "shape", "none"], n.hidden),
+      size: seg("Size", ["sm", "lg"], n.size), shape: seg("Shape", ["square", "round"], n.shape), hidden: seg("Hidden", ["no", "shape", "none"], n.hidden).map((o) => ({ ...o, say: L(`BUXA.TreeEd.HiddenSay.${o.id}`) })),
       rarities: RARITIES.map((id) => ({ id, label: L(`BUXA.Rarity.${id}`), on: id === n.rarity, color: rarityColorVar(id) }))
     },
     ranks: n.ranks.map((x, i) => ({ i, label: String(i + 1), on: i === r, cost: x.cost, count: x.rewards.length })),

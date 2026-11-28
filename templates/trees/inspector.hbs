@@ -63,6 +63,8 @@
   <button type="button" class="bxf-ti__switch{{#if node.start}} is-on{{/if}}" data-ins-do="start" aria-pressed="{{node.start}}"><i></i><span>{{localize "BUXA.TreeEd.Start"}}</span></button>
   <span class="bxf-ti__cap">{{localize "BUXA.TreeEd.HiddenCap"}}</span>
   <span class="bxf-seg bxf-seg--sm bxf-ti__wrap">{{#each node.hidden}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-ins-seg="hidden" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span>
+  {{!-- Board 87 A: one line saying what players see. --}}
+  {{#each node.hidden}}{{#if on}}<p class="bxf-ti__say">{{say}}</p>{{/if}}{{/each}}
 </div>
 {{/if}}
 

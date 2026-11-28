@@ -41,6 +41,13 @@
   .bxf .bxf-tt > * { flex: none; }
   .bxf .bxf-tt__none { margin: auto; max-width: 340px; padding: 20px; border: 1px dashed var(--bxf-line); color: var(--bxf-ink-muted); text-align: center; line-height: 1.45; }
   .bxf .bxf-tt__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  /* Board 87 A: the trees as one row of tabs in their colour; many trees scroll sideways. */
+  .bxf .bxf-tt__tabs { display: flex; gap: 0; min-width: 0; overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid var(--bxf-line); scrollbar-width: thin; }
+  .bxf .window-content button.bxf-tt__tab { flex: none; display: inline-flex; align-items: center; gap: 6px; width: auto; height: 34px; padding: 0 12px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; font: 700 12px var(--bxf-font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--bxf-ink-muted); white-space: nowrap; }
+  .bxf .window-content button.bxf-tt__tab:hover { color: var(--bxf-text-body); }
+  .bxf .window-content button.bxf-tt__tab.is-on { color: var(--c); border-bottom-color: var(--c); }
+  .bxf .bxf-tt__tab b { padding: 0 5px; background: color-mix(in srgb, var(--bxf-accent) 22%, var(--bxf-surface-0)); color: var(--bxf-accent); font: 700 10.5px var(--bxf-font-sans); letter-spacing: 0; }
+  .bxf .window-content button.bxf-tt__tab.is-ready b { box-shadow: 0 0 8px var(--bxf-accent); }
   .bxf .bxf-tt__chips { display: flex; flex: 1 1 260px; flex-wrap: wrap; gap: 6px; min-width: 0; }
   .bxf .window-content button.bxf-tt__chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 34px; padding: 0 10px 0 5px; border: 1px solid var(--bxf-line); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-text-body); font: 600 13px var(--bxf-font-sans); cursor: pointer; transition: border-color 160ms, background-color 160ms; }
   .bxf .window-content button.bxf-tt__chip:hover { border-color: color-mix(in srgb, var(--c) 60%, var(--bxf-line)); }
@@ -114,6 +121,8 @@
   .bxf .bxf-ti__tab b { padding: 0 4px; background: var(--bxf-surface-3); color: var(--bxf-text-strong); font: 700 10.5px var(--bxf-font-sans); }
   .bxf .bxf-ti__sec { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
   .bxf .bxf-ti__cap { color: var(--bxf-ink-muted); font: 600 11px var(--bxf-font-sans); letter-spacing: .1em; text-transform: uppercase; }
+  /* Board 87 A: what players see for the hidden-node choice. */
+  .bxf .bxf-ti__say { margin: 0; font-size: 12px; color: var(--bxf-ink-faint); }
   .bxf .bxf-ti__say { margin: 0; color: var(--bxf-ink-muted); font-size: 12.5px; line-height: 1.4; }
   .bxf .bxf-ti__help { margin: 0; padding-left: 16px; color: var(--bxf-text-body); font-size: 12.5px; line-height: 1.6; }
   .bxf .bxf-ti__problem { margin: 0; padding: 6px 8px; border-left: 3px solid var(--bxf-warning); background: color-mix(in srgb, var(--bxf-warning) 10%, transparent); color: var(--bxf-text-body); font-size: 12.5px; }
