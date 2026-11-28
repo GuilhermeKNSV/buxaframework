@@ -6,7 +6,7 @@
 <header class="window-header"><h1 class="window-title">Icons</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
 <section class="window-content"><div class="bxf-gicons">
   <nav class="bxf-gicons__side" aria-label="Icon groups">
-    <button type="button" class="bxf-gicons__grp is-on" data-action="bxfIconGroup" data-group="attributes" aria-pressed="true"><span>Attributes</span><small>6</small></button><button type="button" class="bxf-gicons__grp" data-action="bxfIconGroup" data-group="proficiencies" aria-pressed="false"><span>Proficiencies</span><small>5</small></button><button type="button" class="bxf-gicons__grp" data-action="bxfIconGroup" data-group="resources" aria-pressed="false"><span>Resources</span><small>3</small></button><button type="button" class="bxf-gicons__grp" data-action="bxfIconGroup" data-group="combat" aria-pressed="false"><span>Combat</span><small>4</small></button>
+    <button type="button" class="bxf-gicons__grp is-on" data-action="bxfIconGroup" data-group="attributes" aria-pressed="true"><span>Attributes</span><small>6</small></button><button type="button" class="bxf-gicons__grp" data-action="bxfIconGroup" data-group="proficiencies" aria-pressed="false"><span>Proficiencies</span><small>5</small></button><button type="button" class="bxf-gicons__grp" data-action="bxfIconGroup" data-group="resources" aria-pressed="false"><span>Resources</span><small>3</small></button><button type="button" class="bxf-gicons__grp" data-action="bxfIconGroup" data-group="combat" aria-pressed="false"><span>Combat</span><small>6</small></button>
   </nav>
   <section class="bxf-gicons__main">
     <header class="bxf-gicons__head">
@@ -14,32 +14,50 @@
       <button type="button" class="bxf-btn bxf-btn--quiet" data-action="bxfIconsReset"><i class="fa-solid fa-rotate-left" inert></i> All back to built-in</button>
     </header>
     <div class="bxf-gicons__tiles">
-      <button type="button" class="bxf-gicons__tile is-own" data-action="bxfIconPick" data-key="attribute:str" style="--gc: #e07a7a">
-        <span class="bxf-giveic bxf-gicons__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/combat.svg" alt=""></span>
-        <b>Strength</b><small>Your picture</small>
-      </button>
-      <button type="button" class="bxf-gicons__tile" data-action="bxfIconPick" data-key="attribute:dex" style="--gc: #5fd08a">
-        <span class="bxf-giveic bxf-gicons__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/wingfoot.svg" alt=""></span>
-        <b>Dexterity</b><small>Built-in</small>
-      </button>
-      <button type="button" class="bxf-gicons__tile" data-action="bxfIconPick" data-key="attribute:con" style="--gc: #e0a35a">
-        <span class="bxf-giveic bxf-gicons__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/regen.svg" alt=""></span>
-        <b>Constitution</b><small>Built-in</small>
-      </button>
-      <button type="button" class="bxf-gicons__tile" data-action="bxfIconPick" data-key="attribute:int" style="--gc: #7cc8ff">
-        <span class="bxf-giveic bxf-gicons__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/book.svg" alt=""></span>
-        <b>Intelligence</b><small>Built-in</small>
-      </button>
-      <button type="button" class="bxf-gicons__tile" data-action="bxfIconPick" data-key="attribute:wis" style="--gc: #c8a0ff">
-        <span class="bxf-giveic bxf-gicons__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/eye.svg" alt=""></span>
-        <b>Wisdom</b><small>Built-in</small>
-      </button>
-      <button type="button" class="bxf-gicons__tile" data-action="bxfIconPick" data-key="attribute:cha" style="--gc: #ff9ec8">
-        <span class="bxf-giveic bxf-gicons__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/sound.svg" alt=""></span>
-        <b>Charisma</b><small>Built-in</small>
-      </button>
+      <div class="bxf-gicons__cell" style="--gc: #e07a7a">
+        <button type="button" class="bxf-gicons__tile is-own" data-action="bxfIconPick" data-key="attribute:str">
+          <span class="bxf-giveic bxf-gicons__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/combat.svg" alt=""></span>
+          <b>Strength</b><small>Your picture</small>
+        </button>
+        <input type="color" class="bxf-gicons__color" data-color-key="attribute:str" value="#e07a7a" aria-label="Strength">
+      </div>
+      <div class="bxf-gicons__cell" style="--gc: #5fd08a">
+        <button type="button" class="bxf-gicons__tile" data-action="bxfIconPick" data-key="attribute:dex">
+          <span class="bxf-giveic bxf-gicons__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/wingfoot.svg" alt=""></span>
+          <b>Dexterity</b><small>Built-in</small>
+        </button>
+        <input type="color" class="bxf-gicons__color" data-color-key="attribute:dex" value="#5fd08a" aria-label="Dexterity">
+      </div>
+      <div class="bxf-gicons__cell" style="--gc: #e0a35a">
+        <button type="button" class="bxf-gicons__tile" data-action="bxfIconPick" data-key="attribute:con">
+          <span class="bxf-giveic bxf-gicons__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/regen.svg" alt=""></span>
+          <b>Constitution</b><small>Built-in</small>
+        </button>
+        <input type="color" class="bxf-gicons__color" data-color-key="attribute:con" value="#e0a35a" aria-label="Constitution">
+      </div>
+      <div class="bxf-gicons__cell" style="--gc: #7cc8ff">
+        <button type="button" class="bxf-gicons__tile" data-action="bxfIconPick" data-key="attribute:int">
+          <span class="bxf-giveic bxf-gicons__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/book.svg" alt=""></span>
+          <b>Intelligence</b><small>Built-in</small>
+        </button>
+        <input type="color" class="bxf-gicons__color" data-color-key="attribute:int" value="#7cc8ff" aria-label="Intelligence">
+      </div>
+      <div class="bxf-gicons__cell" style="--gc: #c8a0ff">
+        <button type="button" class="bxf-gicons__tile" data-action="bxfIconPick" data-key="attribute:wis">
+          <span class="bxf-giveic bxf-gicons__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/eye.svg" alt=""></span>
+          <b>Wisdom</b><small>Built-in</small>
+        </button>
+        <input type="color" class="bxf-gicons__color" data-color-key="attribute:wis" value="#c8a0ff" aria-label="Wisdom">
+      </div>
+      <div class="bxf-gicons__cell" style="--gc: #ff9ec8">
+        <button type="button" class="bxf-gicons__tile" data-action="bxfIconPick" data-key="attribute:cha">
+          <span class="bxf-giveic bxf-gicons__ic"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/sound.svg" alt=""></span>
+          <b>Charisma</b><small>Built-in</small>
+        </button>
+        <input type="color" class="bxf-gicons__color" data-color-key="attribute:cha" value="#ff9ec8" aria-label="Charisma">
+      </div>
     </div>
-    <p class="bxf-gicons__say">Click: pick a picture (PNG, WEBP or SVG) · right-click: back to built-in. Shown on Gives rows, item cards and skill tree nodes without their own picture. Colours come from the attribute or resource itself.</p>
+    <p class="bxf-gicons__say">Click: pick a picture (PNG, WEBP or SVG) · right-click: back to built-in · the swatch under it sets its colour. Shown on item cards, Gives rows and skill tree nodes.</p>
   </section>
 </div>
 </section></div></div></body></html>

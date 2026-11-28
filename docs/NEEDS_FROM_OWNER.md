@@ -638,3 +638,11 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - Party bag windows (board 82 A): a bag of the party opened in its own window also shows items another player is moving greyed with their name.
 - All stat colours (2026-11-27): Buxa settings → Icons. Each tile (attributes, proficiencies, resources, combat stats) has a colour swatch under it; change one and an item card's matching row name (and "+ DEX", skill tree text) takes the new colour.
 - Plain "Save changes" on a world item (2026-11-27) now also updates its copies on unlinked tokens, loot on the map, bags on the ground and corpses (copies keep their own changes; following copies also take the new name and picture).
+
+## DNA phase 1 (ADR 0017, board 86, 2026-11-28)
+- Player sheet settings → Header fields: set Race (and Class…) to type **DNA**; pick who can change it (Player / Only the GM / Only items & skills). General → DNA tab: Everyone or GM only. Save.
+- Make DNA: Items sidebar → New item → **DNA** (or Configure an item → Overview → Kind: DNA). Configure → **Fits in**: tick Race (and others). Give it bonuses, effects, skills like any item.
+- Drag a DNA onto a character sheet or token (GM): "Inject DNA?" → Inject (optionally active right away). Dropping a DNA on empty ground is refused; a DNA never enters the inventory and cannot be dropped or given.
+- Basic tab: DNA fields show a small picture and the name; click one to go to the DNA tab. DNA tab: click a field to pick an owned DNA that fits (locked fields show a lock for players); search and filter the collection; GM right-click a DNA: Make active in…, Open its sheet, Remove.
+- Check: a DNA's bonuses apply only while it is active in a field (switch Race between two DNA and watch the attribute change).
+- Not yet (phase 2): items/skills/effects that give, change, evolve or temporarily grant DNA, expiry with fallback, the per-actor DNA settings window.

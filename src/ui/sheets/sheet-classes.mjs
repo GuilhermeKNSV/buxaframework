@@ -32,6 +32,7 @@ import { createTableShow } from "../roleplay/table-show.mjs";
  * touches Foundry globals at import time). `env` supplies game/CONFIG access for context.
  */
 import { createDnaTab } from "../dna/dna-tab.mjs";
+import { addCanvasDropGuard } from "../../services/canvas-drops.mjs";
 export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false, bagAccess = null, myActor = () => null, npc = null, kill = null, looks = null, skills = null, skillsForget = null, pickMusic = null, treesTab = null } = {}) {
   // Set below, once the strip exists; the item sheet draws an Effect as an effect sheet (M5-7, board 16).
   let effectSheets = null;
@@ -88,6 +89,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
       effectInfo: fxInfo.info,
       attributeLabel: fxInfo.attribute,
       // Board 80: dnd5e's damage type names (this language) so "Perfurante" or "Piercing Damage" gets its colour.
+      dnaFieldLabels: Object.fromEntries((registry?.get("progression")?.fields ?? []).map((f) => [f.id, f.label])),
       damageNames: Object.fromEntries(Object.entries(CONFIG.DND5E?.damageTypes ?? {}).map(([k, v]) => [k, game.i18n.localize(v?.label ?? "")])),
       gmTags: game.settings.get(MODULE_ID, "gmTags") !== false,
       localize: (key) => game.i18n.localize(key),
@@ -319,6 +321,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   const LooksWindow = looks ? createLooksWindowClass(applications, BuxaAppMixin, { env, looks, openShowcase: (a, id) => ShowcaseConfig.open(a, id) }) : null;
   // ADR 0017 / board 86: the DNA tab and the DNA header fields.
   const dnaTab = registry ? createDnaTab({ env, gateway, registry }) : null;
+  if (dnaTab) { invTab?.setDnaDrop?.((sheet, item) => dnaTab.drop(sheet, item)); addCanvasDropGuard((data) => dnaTab.canvasDrop(data)); }
   const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, env, npc, dropTable, skillsPanel, treesTab, dnaTab, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
     showcase: looks && ShowcaseConfig ? { read: (a) => looks.readShowcase(a), set: (a, p) => looks.setShowcase(a, p), config: (a) => ShowcaseConfig.open(a) } : null });
   // NPCs get the same sheet as their default (spec sheets R2, R16: one sheet, two presentations).

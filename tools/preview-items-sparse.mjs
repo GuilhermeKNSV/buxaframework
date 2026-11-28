@@ -49,6 +49,8 @@ const CASES = [
   // Owner 2026-11-24 (board 80 in Foundry): a weapon nobody holds, dnd5e names in Portuguese, worn in the weapon slot.
   ["No owner (bow)", "icons/weapons/bows/longbow-recurve-brown.webp", base({ rarity: "common", typeLabel: "Arma simples", dice: [{ ...die("Perfurante", 1, 6), modifier: { kind: "attribute", key: "dex" } }],
     description: { mode: "standard", text: "Arco curto de madeira e corda.", pieces: [] } }), { actor: null, native: { type: "weapon", subtype: "simpleR" } }],
+  // ADR 0017: a DNA's card (badge, the fields it fits, what it gives while active).
+  ["DNA", "icons/creatures/mammals/humanoid-wolf-dog-blue.webp", base({ rarity: "epic", typeLabel: "Race", kind: "dna", dna: { fields: ["race", "subrace"] }, increases: [inc("con", 2)], effects: [{ id: "e", text: "Heals 2 HP at the start of each turn.", discovery: "revealed" }] })],
   ["Rich (good)", crown.img.replace(/^.*?icons\//, "icons/"), sampleRules(crown)]
 ];
 
@@ -57,7 +59,7 @@ function card(name, img, rules, width, over = {}) {
     effectInfo: fxInfo, skillInfo: () => null, attributeLabel: (k) => labels[k] ?? k, resourceLabel: (id) => (id === "hp" ? "Health" : id),
     item: { name, img: pathToFileURL(foundryPublic + img).href, typeName: "Loot", weight: 1, grantedBy: null, flagRules: rules, usageFlag: null, owned: true, actor: { abilities: { str: { value: 16, mod: 3 } }, level: 5 }, ...over },
     isGM: false, framedArt: false, localize, format,
-    damageNames: { piercing: "Piercing" },
+    damageNames: { piercing: "Piercing" }, dnaFieldLabels: { race: "Race", subrace: "Subrace" },
     targetLabel: (t) => `${labels[t.key] ?? t.key}${t.field === "mod" ? " Modifier" : ""}`
   });
   return `<div class="application bxf bxf-item-sheet themed theme-dark" style="position:relative;left:auto;top:auto;width:${width}px;max-height:none"><section class="window-content">${template(context)}</section></div>`;

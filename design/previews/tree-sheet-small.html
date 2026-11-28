@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
 <link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
 <link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;display:block}#w .window-content{display:flex;flex-direction:column;height:720px}#w .bxf-ps__part{display:flex;flex-direction:column;flex:1;min-height:0}</style></head><body class="vtt game system-dnd5e theme-dark"><div id="w"><div class="application bxf bxf-player-sheet themed theme-dark" style="position:relative;width:900px;height:760px;display:flex;flex-direction:column">
 <header class="window-header"><h1 class="window-title">Aria Vel</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
@@ -383,7 +384,9 @@ function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView
     ctx.fill();
     ctx.shadowBlur = 0;
     // Picture (when close enough).
-    const pic = st.state !== "hidden" && detail >= 14 ? img(nodeIcon(n)) : null;
+    // Board 75: with tree icons off, a stat node without its own picture shows what it gives as text (+2 STR).
+    const words = st.state !== "hidden" && detail >= 14 && !n.img && !treeIconsOn() ? nodeStatText(n) : null;
+    const pic = st.state !== "hidden" && detail >= 14 && !words ? img(nodeIcon(n)) : null;
     if (pic) {
       ctx.save();
       path();
@@ -391,6 +394,18 @@ function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView
       if (!learned) ctx.filter = st.state === "can" ? "saturate(.55) brightness(.85)" : "grayscale(1) brightness(.5)";
       const pad = size * 0.08;
       ctx.drawImage(pic, x - half + pad, y - half + pad, size - pad * 2, size - pad * 2);
+      ctx.restore();
+    } else if (words) {
+      ctx.save();
+      if (!learned) ctx.globalAlpha = st.state === "can" ? 0.85 : 0.5;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#e6e9f0";
+      ctx.font = `700 ${Math.round(half * 0.62)}px "Barlow Condensed", "Barlow", sans-serif`;
+      ctx.fillText(words.value, x, y - half * 0.18, size * 0.86);
+      ctx.fillStyle = words.color;
+      ctx.font = `700 ${Math.round(half * 0.36)}px "Barlow", sans-serif`;
+      ctx.fillText(words.short, x, y + half * 0.4, size * 0.86);
       ctx.restore();
     } else if (st.state === "hidden" && detail >= 14) {
       ctx.fillStyle = "#3a4258";

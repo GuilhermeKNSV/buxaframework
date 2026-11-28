@@ -51,6 +51,8 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
   const render = (path, data) => env.foundry.applications.handlebars.renderTemplate(`${T}/${path}.hbs`, data);
   // Board 82: who is moving what on shared actors (set by the party setup); null elsewhere.
   let claims = null;
+  // ADR 0017: DNA dropped on a sheet (set by the sheet classes).
+  let dnaDrop = null;
   const warn = (reason) => reason && notices.warn(L(`BUXA.Inv.Why.${reason}`));
   const warnItem = (reason) => reason && notices.warn(L(`BUXA.Item.Why.${reason}`));
 
@@ -437,6 +439,8 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     const actor = sheet.actor;
     const land = ghost?.claim() ?? (async () => {});
     if (skillDrop && await skillDrop(sheet, item)) return land(null);
+    // ADR 0017: a DNA is injected (GM) or refused, never put in the inventory.
+    if (dnaDrop && await dnaDrop(sheet, item)) return land(null);
     // An Effect becomes a condition, never an inventory item (effects R34); also in the pop-out window.
     if (fxStrip?.isEffect(item)) { await fxStrip.drop(sheet, item); return land(null); }
     if (!actor.isOwner || item.parent?.uuid === actor.uuid) return land(null);
@@ -522,5 +526,5 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     }
   }
 
-  return { setClaims: (c) => { claims = c; }, markClaims: (sheet) => claims?.mark(sheet.element, sheet.actor), setExtraMenu: (m) => { extraMenus.push(m); }, menu, context, wire, sort, check, canStack, dropNative, afterRender, setFloating: (f) => { floating = f; }, setBagWindows: (w) => { bagWindows = w; bagsUi.setWindows(w); }, wireNativeDrop };
+  return { setDnaDrop: (fn) => { dnaDrop = fn; }, setClaims: (c) => { claims = c; }, markClaims: (sheet) => claims?.mark(sheet.element, sheet.actor), setExtraMenu: (m) => { extraMenus.push(m); }, menu, context, wire, sort, check, canStack, dropNative, afterRender, setFloating: (f) => { floating = f; }, setBagWindows: (w) => { bagWindows = w; bagsUi.setWindows(w); }, wireNativeDrop };
 }

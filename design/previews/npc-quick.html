@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
 <link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
 <link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
 <body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-player-sheet is-npc themed theme-dark" style="position:relative;width:620px;height:640px;display:flex;flex-direction:column">
@@ -22,12 +23,20 @@
     </label>
     <label class="bxf-ps__field" style="grid-column: span 3">
       <span>Race</span>
-      <input type="text" data-bxf-field="race" value="" >
+      <button type="button" class="bxf-ps__dnaval" data-dna-head="race"><b class="is-none">None</b></button>
+      
       
     </label>
     <label class="bxf-ps__field" style="grid-column: span 3">
       <span>Class</span>
-      <input type="text" data-bxf-field="class" value="" >
+      <button type="button" class="bxf-ps__dnaval" data-dna-head="class"><b class="is-none">None</b></button>
+      
+      
+    </label>
+    <label class="bxf-ps__field" style="grid-column: span 4">
+      <span>Subrace</span>
+      <button type="button" class="bxf-ps__dnaval" data-dna-head="subrace"><b class="is-none">None</b></button>
+      
       
     </label>
     <label class="bxf-ps__field" style="grid-column: span 4">
@@ -49,6 +58,7 @@
 </header>
 <nav class="bxf-tabs bxf-ps__tabs" data-bxf-tab-group="sheet" role="tablist">
   <button type="button" class="bxf-tab" role="tab" data-bxf-tab="basic">Basic</button>
+  
   
   
   
@@ -74,15 +84,6 @@
         <input class="bxf-ps__res-in" type="number" data-bxf-resource="mp" data-field="max" value="25" aria-label="Mana max" >
       </div>
       <div class="bxf-ps__bar"><i style="width: 72%"></i></div>
-    </div>
-    <div class="bxf-ps__res" style="--res: #55c86a">
-      <div class="bxf-ps__res-head">
-        <button type="button" class="bxf-cap bxf-ps__res-name" data-action="bxfBreakdown" data-kind="resource" data-id="st">Stamina</button>
-        <input class="bxf-ps__res-in" type="number" data-bxf-resource="st" data-field="value" value="30" aria-label="Stamina" >
-        <span class="bxf-ps__res-sep">/</span>
-        <input class="bxf-ps__res-in" type="number" data-bxf-resource="st" data-field="max" value="30" aria-label="Stamina max" >
-      </div>
-      <div class="bxf-ps__bar"><i style="width: 100%"></i></div>
     </div>
   </div>
 
@@ -228,7 +229,8 @@ function applyTabs(root, memory, key) {
     let active = memory.get(key, group, ids[0]);
     if (!ids.includes(active)) active = ids[0];
     for (const el of root.querySelectorAll(`[data-bxf-tab-group="${group}"] [data-bxf-tab], [data-bxf-tab-group="${group}"][data-bxf-tab]`)) {
-      const on = el.dataset.bxfTab === active;
+      // A panel may also stand for other tabs (data-bxf-tab-also, board 84: Dice/Bonuses/Stacks/Powers share one).
+      const on = el.dataset.bxfTab === active || (!el.matches("[role=tab]") && (el.dataset.bxfTabAlso ?? "").split(" ").includes(active));
       el.classList.toggle("is-active", on);
       if (el.matches("[role=tab]")) el.setAttribute("aria-selected", String(on));
     }

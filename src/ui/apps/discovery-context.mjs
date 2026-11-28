@@ -27,7 +27,8 @@ export function buildDiscoveryView({ draft, attributes = [], copy = null, isGM =
     entries,
     secretCount: entries.filter((e) => e.state !== "revealed").length,
     // Owner 2026-11-14: Passive and Branch are types of skill, not kinds of their own.
-    kinds: ["item", "skill", "effect"].map((k) => ({
+    // ADR 0017: DNA is a kind of its own (a character identity, kept in the DNA collection).
+    kinds: ["item", "skill", "effect", "dna"].map((k) => ({
       value: k === "skill" ? (SKILL_TYPES.includes(kind) ? kind : "magic") : k,
       label: L(k === "skill" ? "BUXA.Disc.ItemKind.magic" : `BUXA.Disc.ItemKind.${k}`),
       selected: k === "skill" ? SKILL_TYPES.includes(kind) : k === (kind ?? "item")

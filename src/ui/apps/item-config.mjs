@@ -24,7 +24,7 @@ import { wireLiveEdits } from "./item-live.mjs";
 import { buildDiscoveryView } from "./discovery-context.mjs";
 import { followTemplate } from "../../core/items/template.mjs";
 import { findCopies, saveForAll, askSaveForAll } from "./save-for-all.mjs";
-import { buildConfigNav } from "./config-nav.mjs";
+import { buildConfigNav, dnaFitsView } from "./config-nav.mjs";
 import { wireConfigFind } from "./config-find.mjs";
 import { chargeEdit } from "./charges-context.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
@@ -190,6 +190,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
     async _prepareContext(options) {
       const context = await super._prepareContext(options);
       const out = this.#context(context);
+      out.dnaFits = this.draft.kind === "dna" ? dnaFitsView(this.draft, env.game.settings.get(MODULE_ID, "progression")) : null;
       // Board 84 A: the left list from what this item uses.
       out.nav = buildConfigNav(out, this.draft, { L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), errors: this.errors });
       return out;
@@ -357,6 +358,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       }
       else if (roleplayEdit(this.draft, path, raw)) this.draft = roleplayEdit(this.draft, path, raw);
       else if (path === "requirement.on") this.draft = { ...this.draft, requirement: raw ? { level: 1 } : null };
+      // ADR 0017: a DNA's "Fits in" fields toggle one by one.
+      else if (path === "dna.fit") { const cur = this.draft.dna?.fields ?? []; this.draft = { ...this.draft, dna: { fields: cur.includes(raw) ? cur.filter((x) => x !== raw) : [...cur, raw] } }; }
       else if (path.startsWith("art.")) {
         // Art starts from the default transform; a field left empty while typing keeps the old value.
         const n = coerce(raw, "int");

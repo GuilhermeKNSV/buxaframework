@@ -16,7 +16,7 @@ import { damageColorOf } from "../../core/items/damage-types.mjs";
  * @param {object} a
  * @param {object} a.item  { name, img, typeName, weight, flagRules, actor: { abilities, level } | null }
  */
-export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null, skillInfo = () => null, slotName = null, effectInfo = () => null, attributeLabel = (k) => k, damageNames = {} }) {
+export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null, skillInfo = () => null, slotName = null, effectInfo = () => null, attributeLabel = (k) => k, damageNames = {}, dnaFieldLabels = {} }) {
   const read = readVersioned(item.flagRules, [ITEM_RULES_VERSION]);
   let rules = defaultItemRules();
   let warning = "";
@@ -71,7 +71,7 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
 
   // Board 69: the type is already under the name; the footer keeps only what is not said elsewhere.
   const metaParts = [];
-  if (display.weight && !["magic", "passive", "branch"].includes(rules.kind) && Number.isFinite(item.weight) && item.weight > 0) {
+  if (display.weight && !["magic", "passive", "branch", "dna"].includes(rules.kind) && Number.isFinite(item.weight) && item.weight > 0) {
     metaParts.push(format(display.weightUnit === "kg" ? "BUXA.Item.WeightKg" : "BUXA.Item.Weight", { weight: item.weight }));
   }
 
@@ -93,7 +93,7 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
   const chargesView = chargesBlock(charges, rc, { localize, format, costText, materialName, onExhaust: rules.uses?.onExhaust, transformName: rules.uses?.transformTo ? materialName(rules.uses.transformTo) : null });
   if (chargesView) Object.assign(chargesView, { exhaust, methods: methods.map((m) => ({ text: m })) });
   // Effects attached to the item (board 19), as this viewer may see them.
-  const effects = effectRows(rules.attached ?? [], effectInfo, { isGM, localize, format, skill: ["magic", "passive", "branch"].includes(rules.kind), resource: resourceLabel, attribute: attributeLabel, field: (f) => localize(`BUXA.Fx.Field.${f}`) });
+  const effects = effectRows(rules.attached ?? [], effectInfo, { isGM, localize, format, skill: ["magic", "passive", "branch", "dna"].includes(rules.kind), resource: resourceLabel, attribute: attributeLabel, field: (f) => localize(`BUXA.Fx.Field.${f}`) });
   const whenUsed = (rules.onUse ?? []).map((u) => ({ resource: resourceLabel(u.resource), amount: u.amount.startsWith("-") || u.amount.startsWith("+") ? u.amount : `+${u.amount}`, down: u.amount.startsWith("-") }));
   // Board 69: "when used" changes read like every other line: value first, then what, then when.
   for (const [i, u] of whenUsed.entries()) {
@@ -135,7 +135,8 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     rows: ledger.rows,
     powers: ledger.powers,
     levelBadge,
-    headFacts: grants.filter((g) => g.head).map((g) => g.head),
+    // ADR 0017: a DNA names the fields it fits under its name, beside where an item is worn.
+    headFacts: [...(rules.kind === "dna" && rules.dna?.fields?.length ? [format("BUXA.Dna.FitsLine", { fields: rules.dna.fields.map((f) => dnaFieldLabels[f] ?? f).join(", ") })] : []), ...grants.filter((g) => g.head).map((g) => g.head)],
     grants,
     skill: skillBlocks(rules, skillInfo, { localize, format }),
     charges: chargesView,
@@ -151,7 +152,7 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     plainIcon: view.display.plainIcon === true,
     rarityColor: rarityColorVar(view.rarity),
     nameColor: `var(--bxf-rarity-${view.rarity}-name)`,
-    kindBadge: ["magic", "passive", "branch"].includes(view.kind) ? localize(`BUXA.Disc.ItemKind.${view.kind}`) : view.kind === "effect" ? localize("BUXA.Disc.EffectBadge") : "",
+    kindBadge: ["magic", "passive", "branch", "dna"].includes(view.kind) ? localize(`BUXA.Disc.ItemKind.${view.kind}`) : view.kind === "effect" ? localize("BUXA.Disc.EffectBadge") : "",
     kindText: (display.rarityInSubtitle ? `${rarityName} ${typeText}` : typeText).trim(),
     granted: item.grantedBy ? format("BUXA.Item.GrantedBy", { source: item.grantedBy }) : "",
     tintClass: `bxf-card--tint-${display.tint}`,

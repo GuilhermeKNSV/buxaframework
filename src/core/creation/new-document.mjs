@@ -39,12 +39,12 @@ export function effectStart(id, { resource = "hp", attribute = "str" } = {}) {
 export function newItemData(d) {
   const kind = ITEM_KINDS.find((k) => k.id === d.kind) ?? ITEM_KINDS[0];
   const name = String(d.name ?? "").trim();
-  const rules = { ...defaultItemRules(), rarity: RARITIES.includes(d.rarity) ? d.rarity : "common", kind: ["magic", "passive", "branch"].includes(d.skill) ? d.skill : d.magic ? "magic" : "item", schemaVersion: ITEM_RULES_VERSION };
+  const rules = { ...defaultItemRules(), rarity: RARITIES.includes(d.rarity) ? d.rarity : "common", kind: ["magic", "passive", "branch", "dna"].includes(d.skill) ? d.skill : d.magic ? "magic" : "item", ...(d.skill === "dna" ? { dna: { fields: [] } } : {}), schemaVersion: ITEM_RULES_VERSION };
   const problems = validateItemRules(rules);
   if (!name) problems.push("name");
   if (problems.length) return { ok: false, problems };
   // A skill is a dnd5e feature (no weapon or equipment data); board 57 A.
-  const data = { name, type: ["magic", "passive", "branch"].includes(d.skill) ? "feat" : kind.type, folder: d.folder ?? null, flags: { buxaframework: { item: rules } } };
+  const data = { name, type: ["magic", "passive", "branch", "dna"].includes(d.skill) ? "feat" : kind.type, folder: d.folder ?? null, flags: { buxaframework: { item: rules } } };
   if (d.img) data.img = d.img;
   return { ok: true, data };
 }

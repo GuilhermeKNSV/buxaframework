@@ -40,8 +40,17 @@ export function buildConfigNav(c, draft, { L, F, errors = {} }) {
   if (c.rpc) add("roleplay", L("BUXA.Rp.Group"), c.rpc.count, "");
   if (c.evoc) add("evolutions", L("BUXA.Evo.Cfg.group"), c.evoc.count, n("BUXA.Config.Nav.nEvolutions", c.evoc.count ?? 0));
   if (c.skc) add("skills", L("BUXA.SkillCfg.Group"), c.skc.learn || (c.skc.branch && c.skc.moves?.length), "");
+  // ADR 0017: a DNA lists the header fields it fits.
+  if (c.dnaFits) add("dna", L("BUXA.Dna.FitsIn"), true, c.dnaFits.chips.filter((x) => x.on).map((x) => x.label).join(" · ") || L("BUXA.Dna.FitsNone"), errIn("dna"));
   return { used: all.filter((e) => e.used), unused: all.filter((e) => !e.used) };
 }
 
 /** The Function panel's part for a nav tab ("fn-dice" → "dice"), or "all". */
 export const fnPartOf = (tab) => (typeof tab === "string" && tab.startsWith("fn-") ? tab.slice(3) : "all");
+
+/** ADR 0017: the DNA "Fits in" chips from the world's DNA header fields. cfg: the stored progression config. */
+export function dnaFitsView(draft, cfg) {
+  const on = new Set(draft.dna?.fields ?? []);
+  const chips = (cfg?.fields ?? []).filter((f) => f.type === "dna").map((f) => ({ value: f.id, label: f.label, on: on.has(f.id) }));
+  return { chips, none: chips.length === 0 };
+}

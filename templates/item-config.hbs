@@ -19,6 +19,14 @@
   <div class="bxf-config__main">
     {{#if rewardEdit}}<div class="bxf-rewardbar" role="note"><i class="fa-solid fa-gift" inert></i><span>{{localize "BUXA.Evo.Cfg.rewardOf"}} <b>{{rewardEdit.name}}</b>. {{localize "BUXA.Evo.Cfg.rewardSay"}}</span><button type="button" class="bxf-btn bxf-btn--primary" data-evo-reward-done>{{localize "BUXA.Evo.Cfg.done"}}</button></div>{{/if}}
     {{#if rpc}}<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="roleplay">{{> bxf-rp-config rpc}}</section>{{/if}}
+    {{!-- ADR 0017: the DNA fields this DNA can be active in. --}}
+    {{#if dnaFits}}<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="dna">
+      <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Dna.FitsIn"}}</h2><p class="bxf-config__desc">{{localize "BUXA.Dna.FitsHint"}}</p></div></header>
+      <div class="bxf-card2"><div class="bxf-card2__body">
+        {{#if dnaFits.none}}<p class="bxf-config__desc">{{localize "BUXA.Dna.FitsNoFields"}}</p>
+        {{else}}<div class="bxf-chips">{{#each dnaFits.chips}}<button type="button" class="bxf-chip{{#if on}} is-on{{/if}}" data-seg-path="dna.fit" data-seg-value="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>{{/if}}
+      </div></div>
+    </section>{{/if}}
     {{#if evoc}}<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="evolutions">
       <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Evo.Cfg.group"}}</h2><p class="bxf-config__desc">{{localize "BUXA.Evo.Cfg.desc"}}</p></div></header>
       {{> bxf-evo-config evoc}}

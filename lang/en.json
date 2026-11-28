@@ -1564,14 +1564,16 @@
         "magic": "Skill",
         "effect": "Effect",
         "passive": "Passive",
-        "branch": "Branch"
+        "branch": "Branch",
+        "dna": "DNA"
       },
       "KindHint": {
         "item": "An ordinary item.",
         "magic": "A skill: learned, equipped in a skill slot, used from the Skills panel or the hotbar. Gets the Skill badge.",
         "effect": "An effect template. What effects do arrives with effects (M5); the item keeps its rarity and rules.",
         "passive": "A passive skill: always on while it sits in a passive slot.",
-        "branch": "A branch: holds moves (other skills). Equipped, it opens sideways to use them."
+        "branch": "A branch: holds moves (other skills). Equipped, it opens sideways to use them.",
+        "dna": "DNA: a race, class, bloodline or any identity. Kept in the character's DNA tab, never in the inventory; works while active in a DNA field."
       },
       "EffectBadge": "Effect template",
       "WorldItem": "World item: changes reach every copy that follows it.",
@@ -4650,8 +4652,22 @@
       },
       "Why": {
         "does-not-fit": "That DNA does not fit this field.",
-        "failed": "That did not work. Nothing was changed."
-      }
+        "failed": "That did not work. Nothing was changed.",
+        "gmOnly": "Only the GM can give DNA.",
+        "notCharacter": "DNA goes to player characters.",
+        "onToken": "Drop a DNA on a character's token (or sheet). DNA never lies on the ground.",
+        "dna": "DNA cannot be dropped or given: it is managed in the DNA tab."
+      },
+      "FitsIn": "Fits in",
+      "FitsNone": "no field yet",
+      "FitsHint": "The DNA fields this DNA can be active in. A character only gets its bonuses, effects and skills while it is active in one of them.",
+      "FitsNoFields": "No DNA fields yet: in Player sheet settings → Header fields, set a field's type to DNA.",
+      "FitsLine": "Fits in {fields}",
+      "InjectTitle": "Inject DNA?",
+      "Inject": "Inject",
+      "InjectInto": "into {actor}'s DNA",
+      "InjectActivate": "Make it active in {field} now",
+      "Injected": "{name} injected into {actor}."
     }
   }
 }

@@ -8,7 +8,7 @@
 export function buildTooltipContext(sheet, { quantity = 1, weight = null, rarityLabel = "", localize: L, format: F }) {
   const level = sheet.requirementText
     ? { text: sheet.levelBadge?.text ?? sheet.requirementText, unmet: !sheet.view?.requirement?.met } : null;
-  const isSkill = ["magic", "passive", "branch"].includes(sheet.view?.kind);
+  const isSkill = ["magic", "passive", "branch", "dna"].includes(sheet.view?.kind);
   const total = !isSkill && Number.isFinite(weight) && weight > 0 ? Math.round(weight * quantity * 100) / 100 : null;
   const weightText = total !== null && sheet.view?.display?.weight !== false
     ? F(sheet.view?.display?.weightUnit === "kg" ? "BUXA.Item.WeightKg" : "BUXA.Item.Weight", { weight: total }) : "";

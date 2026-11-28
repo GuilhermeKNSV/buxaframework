@@ -50,3 +50,34 @@ describe("DNA core", () => {
     expect(stripForKind({ kind: "dna", dna: { fields: ["race"] }, storage: {} })).toEqual({ kind: "dna", dna: { fields: ["race"] } });
   });
 });
+
+import { buildDnaView } from "../src/ui/dna/dna-view.mjs";
+import { newItemData } from "../src/core/creation/new-document.mjs";
+describe("DNA tab view", () => {
+  const cfg = { general: { dnaTab: "everyone" }, fields: [{ id: "name", label: "Name" }, { id: "race", label: "Race", type: "dna", switch: "player" }, { id: "class", label: "Class", type: "dna", switch: "gm" }] };
+  const owned = [
+    { id: "h", name: "Human", img: "h.webp", rules: { kind: "dna", rarity: "common", dna: { fields: ["race"] } } },
+    { id: "w", name: "Werewolf", img: "w.webp", rules: { kind: "dna", rarity: "epic", dna: { fields: ["race"] } } },
+    { id: "x", name: "Sword", img: "x.webp", rules: { kind: "item", rarity: "rare" } }
+  ];
+  const L = (k) => k;
+  it("fields show the active DNA; the player may change Race but not Class; header gets the small look", () => {
+    const v = buildDnaView({ cfg, owned, flag: { schemaVersion: 1, active: { race: "w" } }, isGM: false, isOwner: true, L });
+    expect(v.show).toBe(true);
+    expect(v.fields.map((f) => [f.id, f.active?.name ?? null, f.locked])).toEqual([["race", "Werewolf", false], ["class", null, true]]);
+    expect(v.header.race).toMatchObject({ name: "Werewolf", img: "w.webp" });
+    expect(v.cards.map((c) => c.name)).toEqual(["Werewolf", "Human"]);
+    expect(v.cards[0].activeIn).toBe("Race");
+  });
+  it("search and filter; GM-only tab hides it from players; no DNA fields, no tab", () => {
+    expect(buildDnaView({ cfg, owned, flag: null, isGM: false, isOwner: true, query: "hum", L }).cards.map((c) => c.id)).toEqual(["h"]);
+    expect(buildDnaView({ cfg, owned, flag: null, isGM: false, isOwner: true, filter: "class", L }).noMatch).toBe(true);
+    expect(buildDnaView({ cfg: { ...cfg, general: { dnaTab: "gm" } }, owned, flag: null, isGM: false, isOwner: true, L }).show).toBe(false);
+    expect(buildDnaView({ cfg: { fields: [] }, owned, flag: null, isGM: true, isOwner: true, L }).show).toBe(false);
+  });
+  it("the New item window makes a DNA as a dnd5e feature with no fields yet", () => {
+    const r = newItemData({ name: "Werewolf", kind: "weapon", skill: "dna" });
+    expect(r.data.type).toBe("feat");
+    expect(r.data.flags.buxaframework.item).toMatchObject({ kind: "dna", dna: { fields: [] } });
+  });
+});

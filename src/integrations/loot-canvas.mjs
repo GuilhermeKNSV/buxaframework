@@ -16,6 +16,7 @@ import { createDropRange } from "./loot-range.mjs";
  *
  * deps: { env, loot, inventory, getRules, logger, notify(kind, text), pickupNotice({ actor, token, name, quantity, rarity }) }
  */
+import { runCanvasDropGuards } from "../services/canvas-drops.mjs";
 export function createLootCanvas({ env, loot, inventory, getRules, logger, notify, pickupNotice, beamStrength = () => 1, plainDefault = () => false, effectDrop = null, openBag = null, equip = null, stowInto = null, openMenu = null, fx = null, show = () => ({ beams: true, names: true, shadows: true }) }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -343,6 +344,8 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     H.on("dropCanvasData", (_canvas, data) => {
       // An Effect is never ground loot: on a token it becomes a condition (effects R34).
       if (effectDrop?.(data)) return false;
+      // A DNA is never ground loot (ADR 0017): its guard injects it into a character's token, or says no.
+      if (runCanvasDropGuards(data)) return false;
       if (data.type !== "Item" || !data.uuid || data.uuid.includes(".Item.") && data.uuid.startsWith("Actor.")) return true;
       loot.place({ sceneId: env.canvas.scene.id, itemUuid: data.uuid, point: { x: data.x, y: data.y } }).then((r) => {
         if (!r.ok) notify("warn", L(`BUXA.Loot.Why.${r.reason}`));

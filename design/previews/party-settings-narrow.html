@@ -20,12 +20,14 @@
       <label class="bxf-field"><span>Party name</span><input type="text" name="partyName" data-party-set="name" value="The Iron Wolves" maxlength="60"></label>
       <label class="bxf-field bxf-party__setcolor"><span>Party colour</span><input type="color" name="partyColor" data-party-set="color" value="#d9b25a"></label>
       <div class="bxf-party__setrow">
-        <span class="bxf-party__cap">Party storage size</span>
-        <label class="bxf-field"><span>Columns</span><input type="number" name="partyColumns" data-party-set="columns" min="2" max="20" value="12"></label>
+        <span class="bxf-party__cap">Starting storage</span>
+        <label class="bxf-field"><span>Width</span><input type="number" name="partyColumns" data-party-set="columns" min="2" max="20" value="10"></label>
         <span class="bxf-party__x">×</span>
-        <label class="bxf-field"><span>Rows</span><input type="number" name="partyRows" data-party-set="rows" min="1" max="40" value="8"></label>
+        <label class="bxf-field"><span>Starting rows</span><input type="number" name="partyRows" data-party-set="rows" min="0" max="40" value="0"></label>
       </div>
-      <p class="bxf-party__say">Columns × rows of the party storage. Items that no longer fit wait in the overflow tray.</p>
+      <p class="bxf-party__say">Cells the party has with nothing equipped. 0 rows: no storage until they equip something that gives cells (a carriage, a mount). Extra cells add rows of this width. Items that no longer fit wait in the overflow tray.</p>
+      <div class="bxf-party__sum"><span>Now</span><b>0</b>starting<span>+</span><b>20</b>from equipped items<span>=</span><b class="is-total">20</b>cells</div>
+      <p class="bxf-party__say">Equipment slots come from the party layout: Buxa settings → Equipment layout → Party.</p>
       <p class="bxf-party__say">Click the crest in the banner to pick its picture.</p>
     </div>
   </div>

@@ -411,7 +411,9 @@ function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView
     ctx.fill();
     ctx.shadowBlur = 0;
     // Picture (when close enough).
-    const pic = st.state !== "hidden" && detail >= 14 ? img(nodeIcon(n)) : null;
+    // Board 75: with tree icons off, a stat node without its own picture shows what it gives as text (+2 STR).
+    const words = st.state !== "hidden" && detail >= 14 && !n.img && !treeIconsOn() ? nodeStatText(n) : null;
+    const pic = st.state !== "hidden" && detail >= 14 && !words ? img(nodeIcon(n)) : null;
     if (pic) {
       ctx.save();
       path();
@@ -419,6 +421,18 @@ function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView
       if (!learned) ctx.filter = st.state === "can" ? "saturate(.55) brightness(.85)" : "grayscale(1) brightness(.5)";
       const pad = size * 0.08;
       ctx.drawImage(pic, x - half + pad, y - half + pad, size - pad * 2, size - pad * 2);
+      ctx.restore();
+    } else if (words) {
+      ctx.save();
+      if (!learned) ctx.globalAlpha = st.state === "can" ? 0.85 : 0.5;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#e6e9f0";
+      ctx.font = `700 ${Math.round(half * 0.62)}px "Barlow Condensed", "Barlow", sans-serif`;
+      ctx.fillText(words.value, x, y - half * 0.18, size * 0.86);
+      ctx.fillStyle = words.color;
+      ctx.font = `700 ${Math.round(half * 0.36)}px "Barlow", sans-serif`;
+      ctx.fillText(words.short, x, y + half * 0.4, size * 0.86);
       ctx.restore();
     } else if (st.state === "hidden" && detail >= 14) {
       ctx.fillStyle = "#3a4258";

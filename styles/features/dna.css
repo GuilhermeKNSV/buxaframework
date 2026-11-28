@@ -47,3 +47,20 @@
   .bxf .bxf-dna__fits { font-size: 11px; color: var(--bxf-ink-muted); overflow-wrap: anywhere; }
   .bxf .bxf-dna__act { margin-top: 3px; padding: 1px 6px; border: 1px solid var(--r); background: color-mix(in srgb, var(--r) 30%, var(--bxf-surface-0)); font: 700 10px var(--bxf-font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--bxf-text-strong); }
 }
+
+@layer bxf.features {
+  /* Configure → Fits in (ADR 0017): one toggle per DNA field. */
+  .bxf .bxf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bxf .window-content .bxf-chips > .bxf-chip { cursor: pointer; height: 30px; padding: 0 12px; font: 600 13px var(--bxf-font-sans); }
+  .bxf .window-content .bxf-chips > .bxf-chip.is-on { border-color: var(--bxf-accent); background: color-mix(in srgb, var(--bxf-accent) 18%, var(--bxf-surface-0)); color: var(--bxf-text-strong); }
+}
+
+@layer bxf.features {
+  /* Inject DNA? (board 86) */
+  .bxf .bxf-dna-inject { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .bxf .bxf-dna-inject img { width: 48px; height: 48px; border: 1px solid var(--r); object-fit: cover; }
+  .bxf .bxf-dna-inject div { display: flex; flex-direction: column; min-width: 0; }
+  .bxf .bxf-dna-inject b { font: 700 16px var(--bxf-font-display); letter-spacing: 0.04em; }
+  .bxf .bxf-dna-inject em { font-style: normal; font-size: 12px; color: var(--bxf-ink-muted); }
+  .bxf .bxf-dna-inject__on { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+}

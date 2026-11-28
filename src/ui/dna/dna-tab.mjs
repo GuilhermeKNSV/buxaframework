@@ -114,5 +114,62 @@ export function createDnaTab({ env, gateway, registry }) {
     });
   }
 
-  return { context, wire, setField };
+  /**
+   * Inject DNA (board 86): the GM drops a world DNA on a character's sheet or token. Asks first; one DNA item per
+   * world DNA on the actor (a second injection only adds a source), optionally made active in the first field it fits.
+   */
+  async function inject(actor, dnaDoc) {
+    if (!env.game.user.isGM) { notices.warn(L("BUXA.Dna.Why.gmOnly")); return true; }
+    if (actor?.type !== "character") { notices.warn(L("BUXA.Dna.Why.notCharacter")); return true; }
+    const rules = readItemRules(dnaDoc._source?.flags?.[MODULE_ID]?.item);
+    const labels = new Map(dnaFieldsOf(registry.get("progression")).map((f) => [f.id, f.label]));
+    const field = fitsOf(rules).find((f) => labels.has(f)) ?? null;
+    const esc = (t) => env.foundry.utils.escapeHTML(String(t));
+    const pick = await env.foundry.applications.api.DialogV2.confirm({
+      window: { title: L("BUXA.Dna.InjectTitle") }, classes: ["bxf", "bxf-dialog"],
+      content: `<div class="bxf-dna-inject"><img src="${esc(dnaDoc.img)}" alt="" style="--r: var(--bxf-rarity-${esc(rules?.rarity ?? "common")})"><div><b style="color: var(--bxf-rarity-${esc(rules?.rarity ?? "common")}-name)">${esc(dnaDoc.name)}</b><em>${esc(F("BUXA.Dna.InjectInto", { actor: actor.name }))}</em></div></div>
+        ${field ? `<label class="bxf-dna-inject__on"><input type="checkbox" name="activate" checked> ${esc(F("BUXA.Dna.InjectActivate", { field: labels.get(field) }))}</label>` : ""}`,
+      yes: { label: L("BUXA.Dna.Inject"), icon: "", callback: (_e, b) => ({ activate: b.form?.elements?.activate?.checked === true }) },
+      no: { label: L("BUXA.Common.Cancel"), icon: "" }
+    });
+    if (!pick) return true;
+    let own = [...actor.items].find((i) => i._source?.flags?.[MODULE_ID]?.origin === dnaDoc.uuid);
+    if (!own) {
+      const data = dnaDoc.toObject();
+      delete data._id;
+      data.flags = { ...(data.flags ?? {}), [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), origin: dnaDoc.uuid } };
+      try { [own] = await actor.createEmbeddedDocuments("Item", [data], { buxa: { via: "dna" } }); } catch { own = null; }
+      if (!own) { notices.error(L("BUXA.Dna.Why.failed")); return true; }
+    }
+    const res = await write(actor, (d) => {
+      const sources = { ...d.sources, [own.id]: [...(d.sources[own.id] ?? []).filter((x) => x.kind !== "gm"), { id: `gm${Date.now().toString(36)}`, kind: "gm" }] };
+      const next = { ...d, sources };
+      return pick.activate && field ? (setActive(next, field, own.id, { rulesOf: () => rules }).dna ?? next) : next;
+    }, "dna-inject");
+    if (!res.ok) notices.error(L("BUXA.Dna.Why.failed"));
+    else notices.info(F("BUXA.Dna.Injected", { name: dnaDoc.name, actor: actor.name }));
+    return true;
+  }
+
+  const dnaOf = (doc) => (doc && !doc.parent && isDnaKind(readItemRules(doc._source?.flags?.[MODULE_ID]?.item)?.kind) ? doc : null);
+
+  /** A dropped Item on a character sheet: a DNA is injected (or refused), never placed in the inventory. → handled? */
+  async function drop(sheet, item) {
+    if (!isDnaKind(readItemRules(item?._source?.flags?.[MODULE_ID]?.item)?.kind)) return false;
+    if (item.parent) { notices.warn(L("BUXA.Dna.Why.dna")); return true; }
+    return inject(sheet.actor, item);
+  }
+
+  /** A DNA dropped on the map: on a character's token it is injected; anywhere else it is refused (never ground loot). */
+  function canvasDrop(data) {
+    if (data?.type !== "Item" || !data.uuid) return false;
+    const doc = dnaOf(env.foundry.utils.fromUuidSync(data.uuid));
+    if (!doc) return false;
+    const token = env.canvas?.tokens?.placeables?.find((t) => t.actor?.type === "character" && t.bounds?.contains(data.x, data.y));
+    if (!token) { notices.warn(L("BUXA.Dna.Why.onToken")); return true; }
+    inject(token.actor, doc);
+    return true;
+  }
+
+  return { context, wire, setField, inject, drop, canvasDrop };
 }
