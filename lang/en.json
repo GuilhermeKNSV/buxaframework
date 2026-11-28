@@ -993,7 +993,24 @@
           "none": "Only someone whose item or skill enables it (Configure → Function → Things)."
         }
       },
-      "ModPer": "+1 per {n} points"
+      "ModPer": "+1 per {n} points",
+      "FieldType": "Field type",
+      "FieldSwitch": "Who can change it",
+      "FieldTypes": {
+        "text": "Text",
+        "dna": "DNA"
+      },
+      "FieldSwitches": {
+        "player": "Player changes it",
+        "gm": "Only the GM",
+        "effect": "Only items & skills"
+      },
+      "DnaTab": "DNA tab",
+      "DnaTabs": {
+        "everyone": "Everyone",
+        "gm": "GM only"
+      },
+      "DnaTabHint": "Who sees the DNA tab on character sheets. Active DNA works either way."
     },
     "Fx": {
       "Say": {
@@ -1303,7 +1320,8 @@
         "timeout": "The GM did not answer in time. It may still have happened: check before trying again.",
         "failed": "That did not work. Nothing was changed.",
         "changed": "Someone changed it at the same moment. Try again.",
-        "gone": "It is no longer there."
+        "gone": "It is no longer there.",
+        "dna": "DNA cannot be dropped or given: it is managed in the DNA tab."
       },
       "Menu": {
         "Use": "Use",
@@ -1378,7 +1396,8 @@
         "move-gm": "Only the GM can move items on the map. Drop it on your inventory to pick it up.",
         "select-token": "Select a token first",
         "granted": "This came from a skill tree: it stays with the character (only the GM can remove it).",
-        "evolving": "This has evolution progress: it can only move as a whole stack."
+        "evolving": "This has evolution progress: it can only move as a whole stack.",
+        "dna": "DNA cannot be dropped or given: it is managed in the DNA tab."
       },
       "ToWorld": "{item} moved to the Items sidebar.",
       "Drag": {
@@ -2423,7 +2442,8 @@
         "granted": "This came from a skill tree: it stays with the character (only the GM can remove it).",
         "evolving": "This has evolution progress: it can only move as a whole stack.",
         "no-gm": "No GM is connected right now.",
-        "timeout": "The GM did not answer in time. It may still have happened: check before trying again."
+        "timeout": "The GM did not answer in time. It may still have happened: check before trying again.",
+        "dna": "DNA cannot be dropped or given: it is managed in the DNA tab."
       },
       "PopOut": "Open in its own window",
       "InWindow": "Open in its own window.",

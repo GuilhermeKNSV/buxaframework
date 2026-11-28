@@ -28,7 +28,10 @@ export function prepareSettingsView({ draft, inv = null, loot = null, errors = {
     nav: SECTIONS.map((id) => ({ id, label: L(`BUXA.PS.Section.${id}`), count: counts[id] ?? null })),
     d: draft,
     numberDisplay: opts(NUMBER_DISPLAY, draft.general.numberDisplay, (v) => L(`BUXA.PS.Number.${v}`)),
-    fields: draft.fields.map((f, i) => ({ ...f, i, isName: f.id === "name", canRemove: canRemove(draft, "fields", f.id), errLabel: err(`fields[${i}].label`), errWidth: err(`fields[${i}].width`) })),
+    dnaTabs: opts(["everyone", "gm"], draft.general.dnaTab ?? "everyone", (v) => L(`BUXA.PS.DnaTabs.${v}`)),
+    fields: draft.fields.map((f, i) => ({ ...f, i, isName: f.id === "name", isDna: f.type === "dna",
+      types: opts(["text", "dna"], f.type ?? "text", (v) => L(`BUXA.PS.FieldTypes.${v}`)),
+      switches: opts(["player", "gm", "effect"], f.switch ?? "player", (v) => L(`BUXA.PS.FieldSwitches.${v}`)), canRemove: canRemove(draft, "fields", f.id), errLabel: err(`fields[${i}].label`), errWidth: err(`fields[${i}].width`) })),
     fieldBar: draft.fields.map((f) => ({ width: f.width, isName: f.id === "name" })),
     permission: opts(["gm", "owner"], draft.level.permission, (v) => L(`BUXA.PS.Permission.${v}`)),
     resources: draft.resources.map((r, i) => {

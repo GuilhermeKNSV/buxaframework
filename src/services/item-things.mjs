@@ -1,5 +1,6 @@
 import { wantedThings, thingsDiff, thingKey } from "../core/items/things.mjs";
 import { readLoadout, slottedSkillIds, isSkillKind } from "../core/skills/skills.mjs";
+import { readDna, activeIds, dnaGate } from "../core/dna/dna.mjs";
 
 /**
  * Items that give other items, skills and effects (board 65, owner 2026-11-21). sync(actor) makes what the actor's
@@ -27,14 +28,17 @@ export function createItemThings({ moduleId, readRules, docs, skills, effects, l
     // A skill in the Skills panel counts as worn (board 57 A), as for its bonuses.
     const slotted = slottedSkillIds(readLoadout(actor._source?.flags?.[moduleId]?.skills),
       [...(actor.items ?? [])].map((it) => ({ id: it.id, branchOf: it._source?.flags?.[moduleId]?.skill?.branchOf })));
+    const dnaActive = activeIds(readDna(actor._source?.flags?.[moduleId]?.dna), [...(actor.items ?? [])].map((i) => i.id));
     for (const it of actor.items ?? []) {
       const src = it._source ?? {};
       const key = givenKey(src.flags);
       if (key) have.push({ key, docId: it.id, type: "Item", move: Boolean(src.flags?.[moduleId]?.skill?.branchOf) });
       const rules = readRules(src.flags?.[moduleId]);
+      // DNA (ADR 0017): what it gives counts only while it is active in a header field.
+      const gate = dnaGate(rules?.kind, it.id, dnaActive);
       items.push({
-        id: it.id, given: Boolean(src.flags?.[moduleId]?.granted), quantity: src.system?.quantity ?? 1,
-        equipped: src.system?.equipped === true || (isSkillKind(rules?.kind) && slotted.has(it.id)), things: rules?.things ?? null
+        id: it.id, given: Boolean(src.flags?.[moduleId]?.granted), quantity: gate.skip ? 0 : src.system?.quantity ?? 1,
+        equipped: gate.equipped || src.system?.equipped === true || (isSkillKind(rules?.kind) && slotted.has(it.id)), things: rules?.things ?? null
       });
     }
     for (const ae of actor.effects ?? []) {

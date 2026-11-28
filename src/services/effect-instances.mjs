@@ -1,5 +1,6 @@
 import { readPlayedRules } from "../core/items/played.mjs";
 import { readLoadout, slottedSkillIds } from "../core/skills/skills.mjs";
+import { readDna, activeIds } from "../core/dna/dna.mjs";
 import { descriptionOf } from "../core/items/writing.mjs";
 import { effectOf } from "../core/effects/template.mjs";
 import { attachedOf, resolveTargets } from "../core/effects/attach.mjs";
@@ -306,7 +307,10 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
   /** Skills in the Skills panel count as equipped (board 57 A): equipped, passive, and the moves of an equipped branch. */
   function equippedSkillIds(actor, mod) {
     const items = [...(actor?.items ?? [])].map((item) => ({ id: item.id, branchOf: item._source?.flags?.[mod]?.skill?.branchOf }));
-    return slottedSkillIds(readLoadout(actor?._source?.flags?.[mod]?.skills), items);
+    const ids = slottedSkillIds(readLoadout(actor?._source?.flags?.[mod]?.skills), items);
+    // DNA (ADR 0017): its "while equipped" effects are on while it is active in a header field.
+    for (const id of activeIds(readDna(actor?._source?.flags?.[mod]?.dna), items.map((i) => i.id))) ids.add(id);
+    return ids;
   }
 
   /** Effects that are on while an item is worn follow the actor's worn items (owner answer 2026-11-09). */

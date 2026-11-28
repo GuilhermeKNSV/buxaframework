@@ -306,7 +306,7 @@ Hooks.once("init", () => {
       pushOutWorn(item.parent);
     });
   }
-  Hooks.on("updateActor", (actor, changes, _o, userId) => { if (userId === game.user.id && changes.flags?.[MODULE_ID]?.skills !== undefined) { effectRuntime.syncEquipped(actor); progression.recalc(actor); } });
+  Hooks.on("updateActor", (actor, changes, _o, userId) => { if (userId === game.user.id && (changes.flags?.[MODULE_ID]?.skills !== undefined || changes.flags?.[MODULE_ID]?.dna !== undefined)) { effectRuntime.syncEquipped(actor); progression.recalc(actor); } }); // skills or active DNA (ADR 0017)
   // Equipment R38: a worn item that no longer qualifies (level lost, equip rules changed) goes back to the inventory,
   // with a notice. Only the client that made the change writes.
   const pushOutWorn = async (actor) => {

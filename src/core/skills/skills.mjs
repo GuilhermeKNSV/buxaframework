@@ -114,6 +114,9 @@ export function stripForKind(rules) {
   const out = { ...rules };
   if (isSkillKind(out.kind)) { delete out.learn; delete out.skillSlots; delete out.storage; delete out.grants; }
   if (out.kind !== "branch") delete out.moves;
+  // DNA (ADR 0017): never a bag or worn equipment; only a DNA keeps the fields it fits.
+  if (out.kind === "dna") { delete out.storage; delete out.grants; delete out.equip; }
+  else delete out.dna;
   return out;
 }
 

@@ -13,6 +13,7 @@
       <div class="bxf-pset__card bxf-pset__grid">
         <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.TabName"}}</span><input type="text" data-path="general.tabLabel" value="{{d.general.tabLabel}}"></label>
         <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.NumberDisplay"}}</span><select data-path="general.numberDisplay">{{#each numberDisplay}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.DnaTab"}}</span><select data-path="general.dnaTab">{{#each dnaTabs}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
         <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="general.svgIcons" data-type="bool" {{#if d.general.svgIcons}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.SvgIcons"}}</span></label>
       </div>
     </section>
@@ -26,6 +27,9 @@
           <span class="bxf-pset__move"><button type="button" data-action="move" data-list="fields" data-id="{{id}}" data-delta="-1" aria-label="↑">↑</button><button type="button" data-action="move" data-list="fields" data-id="{{id}}" data-delta="1" aria-label="↓">↓</button></span>
           <span class="bxf-pset__in"><input type="text" data-path="fields.{{i}}.label" value="{{label}}" aria-label="{{localize "BUXA.PS.Label"}}">{{#if isName}}<small>{{localize "BUXA.PS.NameField"}}</small>{{/if}}{{#if errLabel}}<em>{{errLabel}}</em>{{/if}}</span>
           <input type="number" min="2" max="12" data-path="fields.{{i}}.width" data-type="int" value="{{width}}" aria-label="{{localize "BUXA.A11y.Width"}}">
+          {{!-- ADR 0017 / board 86: Text or DNA; a DNA field says who may change it from the sheet. --}}
+          {{#unless isName}}<select data-path="fields.{{i}}.type" aria-label="{{localize "BUXA.PS.FieldType"}}">{{#each types}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          {{#if isDna}}<select data-path="fields.{{i}}.switch" aria-label="{{localize "BUXA.PS.FieldSwitch"}}">{{#each switches}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}{{/unless}}
           {{#if canRemove}}<button type="button" class="bxf-pset__del" data-action="remove" data-list="fields" data-id="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}">✕</button>{{else}}<span></span>{{/if}}
         </div>
         {{/each}}

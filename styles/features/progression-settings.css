@@ -29,7 +29,11 @@
   .bxf .bxf-pset__row { display: grid; align-items: center; gap: 10px; min-height: 48px; padding: 6px 14px; border-top: 1px solid var(--bxf-line); }
   .bxf .bxf-pset__card > .bxf-pset__row:first-child, .bxf .bxf-pset__entry:first-child > .bxf-pset__row { border-top: none; }
   .bxf .bxf-pset__row.is-head { min-height: 32px; font: 600 11px/1 var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bxf-ink-faint); }
-  .bxf .bxf-pset__row--field { grid-template-columns: 44px minmax(0, 1fr) 110px 28px; }
+  /* ADR 0017: a field row also holds its type and, for DNA, who may change it; it wraps when narrow. */
+  .bxf .bxf-pset__row--field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .bxf .bxf-pset__row--field > .bxf-pset__in { flex: 1 1 160px; min-width: 0; }
+  .bxf .window-content .bxf-pset__row--field > input[type=number] { width: 80px; flex: none; }
+  .bxf .window-content .bxf-pset .bxf-pset__row--field > select[data-path] { width: 168px; flex: none; }
   .bxf .bxf-pset__row--res { grid-template-columns: 44px 32px minmax(0, 1fr) minmax(0, 170px) 28px 28px; }
   .bxf .bxf-pset__row--attr { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 170px) 90px 28px 28px; }
   .bxf .bxf-pset__row--prof { grid-template-columns: 44px 40px minmax(0, 1fr) minmax(0, 170px) 28px 28px; }

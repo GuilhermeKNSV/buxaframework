@@ -12,6 +12,8 @@ export const ABILITIES = Object.freeze(["str", "dex", "con", "int", "wis", "cha"
 export const RESOURCE_LINKS = Object.freeze(["hp", "primary", "secondary", "tertiary", "buxa"]);
 export const RESTORE_MODES = Object.freeze(["none", "flat", "percent", "full"]);
 export const NUMBER_DISPLAY = Object.freeze(["truncate", "ceil", "floor", "full"]);
+import { FIELD_TYPES, SWITCH_RIGHTS, TAB_VISIBILITY } from "../dna/dna.mjs";
+
 export const LIMITS = Object.freeze({ fields: 24, attributes: 24, proficiencies: 60, resources: 12, tiers: 100, label: 40, tag: 10 });
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"];
@@ -44,7 +46,7 @@ export const defaultTiers = () => Array.from({ length: 20 }, (_, i) => ({
 export function defaultProgressionConfig() {
   return {
     schemaVersion: PROGRESSION_CONFIG_VERSION,
-    general: { tabLabel: "Basic", numberDisplay: "truncate", actorTypes: [], svgIcons: true },
+    general: { tabLabel: "Basic", numberDisplay: "truncate", actorTypes: [], svgIcons: true, dnaTab: "everyone" },
     fields: [{ id: "name", label: "Name", width: 12, locked: true }],
     level: { enabled: true, label: "Level", startingLevel: 1, permission: "gm" },
     attributePoints: { ...pointsDefaults(true, "Points"), starting: 10, grant: 2 },
@@ -100,10 +102,17 @@ export function normalizeProgressionConfig(stored) {
   const cfg = mergeDefaults(isPlainObject(stored) ? stored : {});
 
   if (!NUMBER_DISPLAY.includes(cfg.general.numberDisplay)) err("general.numberDisplay", NUMBER_DISPLAY.join(", "));
+  if (cfg.general.dnaTab !== undefined && !TAB_VISIBILITY.includes(cfg.general.dnaTab)) err("general.dnaTab", "everyone or GM only");
   if (!Array.isArray(cfg.fields) || cfg.fields.length > LIMITS.fields) err("fields", `list of at most ${LIMITS.fields}`);
   else {
     checkIds(cfg.fields, "fields", err);
-    cfg.fields.forEach((f, i) => { if (!inRange(f.width, 2, 12)) err(`fields[${i}].width`, "2 to 12"); });
+    cfg.fields.forEach((f, i) => {
+      if (!inRange(f.width, 2, 12)) err(`fields[${i}].width`, "2 to 12");
+      // ADR 0017: a field is Text (missing = text) or DNA; a DNA field says who may change it from the sheet.
+      if (f.type !== undefined && !FIELD_TYPES.includes(f.type)) err(`fields[${i}].type`, "text or DNA");
+      if (f.type === "dna" && f.id === "name") err(`fields[${i}].type`, "the name is always text");
+      if (f.switch !== undefined && !SWITCH_RIGHTS.includes(f.switch)) err(`fields[${i}].switch`, "player, GM, or items & skills");
+    });
     if (!cfg.fields.some((f) => f.id === "name")) err("fields", "the name field cannot be removed");
   }
   if (!inRange(cfg.level.startingLevel, 0, 9999)) err("level.startingLevel", "0 to 9999");

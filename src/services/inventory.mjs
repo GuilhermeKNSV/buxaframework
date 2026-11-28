@@ -1,5 +1,6 @@
 import { MODULE_ID } from "../data/module.mjs";
 import { isSkillKind } from "../core/skills/skills.mjs";
+import { isDnaKind } from "../core/dna/dna.mjs";
 import { readItemRules } from "../core/items/rules.mjs";
 import { readPlacements } from "../core/inventory/board.mjs";
 import { compartmentsOf, readBags, modeOf, compartmentBoard, planIntoCompartment, planFirstFit, contentsOf, canHold } from "../core/storage/storage.mjs";
@@ -60,7 +61,7 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
    * passives and branches live in the Skills panel, not in the grid).
    */
   const itemsOf = (actor) => [...(actor.items ?? [])]
-    .filter((i) => i._source?.flags?.[MODULE_ID]?.condition !== true && (actor.type === "npc" || !isSkillKind(i._source?.flags?.[MODULE_ID]?.item?.kind)))
+    .filter((i) => i._source?.flags?.[MODULE_ID]?.condition !== true && (actor.type === "npc" || !isSkillKind(i._source?.flags?.[MODULE_ID]?.item?.kind)) && !isDnaKind(i._source?.flags?.[MODULE_ID]?.item?.kind))
     .map(modelOf);
 
   /**
@@ -312,6 +313,8 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     if (!item) return { ok: false, reason: "missing" };
     // Board 59: what a skill tree gave stays (only the GM or a refund removes it).
     if (docOf(actor, itemId)?._source?.flags?.[MODULE_ID]?.granted) return { ok: false, reason: "granted" };
+    // DNA (ADR 0017) is never dropped, given or looted: it is managed in the DNA tab.
+    if (isDnaKind(docOf(actor, itemId)?._source?.flags?.[MODULE_ID]?.item?.kind)) return { ok: false, reason: "dna" };
     if (!(Number.isInteger(quantity) && quantity >= 1 && quantity <= item.quantity)) return { ok: false, reason: "bad-amount" };
     if (item.evolving && quantity < item.quantity) return { ok: false, reason: "evolving" };
     const data = docOf(actor, itemId).toObject();

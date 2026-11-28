@@ -14,7 +14,7 @@ const localize = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
 Handlebars.registerHelper("localize", localize);
 
 const draft = defaultProgressionConfig();
-draft.fields.push({ id: "race", label: "Race", width: 3 }, { id: "class", label: "Class with a rather long label", width: 3 });
+draft.fields.push({ id: "race", label: "Race", width: 3, type: "dna", switch: "player" }, { id: "class", label: "Class with a rather long label", width: 3 });
 draft.fields[0].width = 6;
 draft.resources.push({ ...newResource("st", "Stamina", "secondary", "#55c86a"), startMax: 30 });
 // Owner 2026-11-23: a resource only some have (open in the preview, "Chosen", two characters).
