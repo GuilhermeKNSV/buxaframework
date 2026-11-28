@@ -3,7 +3,7 @@
   <span class="bxf-fxtip__sub">{{sub}}</span>
   {{#if lines.length}}<ul class="bxf-fx__say">{{#each lines}}<li>{{#each parts}}<span{{#if tone}} class="is-{{tone}}"{{/if}}>{{text}}</span>{{/each}}</li>{{/each}}</ul>{{/if}}
   {{#if unknown}}<p class="bxf-fxtip__desc">{{unknown}}</p>{{/if}}
-  {{#if description}}<p class="bxf-fxtip__desc">{{description}}</p>{{/if}}
+  {{#if description}}<p class="bxf-fxtip__desc bxf-rich">{{> bxf-rich descBlocks}}</p>{{/if}}
   {{#if from}}<span class="bxf-fxtip__sub">{{from}}</span>{{/if}}
   <div class="bxf-fxtip__foot">
     {{#if removable}}

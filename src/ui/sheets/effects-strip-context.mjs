@@ -1,3 +1,4 @@
+import { richText } from "../../core/items/rich-text.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { TRIGGERS, describeEffect } from "../../core/effects/template.mjs";
 import { seenAs, timeState } from "../../core/effects/display.mjs";
@@ -131,7 +132,7 @@ export function buildChipTip(id, i, o) {
   const source = o.info === true ? "" : from;
   return {
     id, color: face.color, title: titled(face), sub, lines: full ? lines : [],
-    description: full ? i.description ?? "" : "", unknown: face.seen === "locked" ? L("BUXA.FxSheet.Unknown") : "", from: source,
+    description: full ? i.description ?? "" : "", descBlocks: full ? richText(i.description) : [], unknown: face.seen === "locked" ? L("BUXA.FxSheet.Unknown") : "", from: source,
     // A worn item's effect ends by taking the item off.
     // o.info: the card only explains an effect attached to an item (item sheet, board 19): no Remove, no source.
     removable: o.info !== true && full && i.via !== "equipped",

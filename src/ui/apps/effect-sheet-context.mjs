@@ -1,3 +1,4 @@
+import { richText } from "../../core/items/rich-text.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { effectDoes } from "../../core/effects/template.mjs";
 import { seenAs, timeState } from "../../core/effects/display.mjs";
@@ -69,7 +70,7 @@ export function buildEffectSheetView(src, o) {
     locked: face.seen === "locked" ? L("BUXA.FxSheet.Unknown") : "",
     doesCap: L(inst ? "BUXA.FxSheet.DoesNow" : "BUXA.FxSheet.Does"), blocks,
     empty: full && !blocks.length, emptyHint: o.canEdit === true,
-    behaviour, description: full ? src.description ?? "" : "",
+    behaviour, description: full ? src.description ?? "" : "", descBlocks: full ? richText(src.description) : [],
     usedBy: full && o.isGM === true && !inst && src.usedBy?.length ? src.usedBy : null
   };
 }

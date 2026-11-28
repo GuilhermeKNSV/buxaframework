@@ -17,6 +17,6 @@
   {{#each powers}}<div class="bxf-power{{#if style}} is-styled{{/if}}" style="{{style}}">{{text}}{{#if condition}} <em>{{condition}}</em>{{/if}}{{#if tagText}} <span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}</div>{{/each}}
   {{#each decoAfterDice}}<div class="bxf-itip__deco{{#if (eq kind "divider")}} is-divider{{/if}}"{{#if color}} style="color: {{color}}"{{/if}}>{{text}}</div>{{/each}}
   {{#each decoBeforeDescription}}<div class="bxf-itip__deco{{#if (eq kind "divider")}} is-divider{{/if}}"{{#if color}} style="color: {{color}}"{{/if}}>{{text}}</div>{{/each}}
-  {{#if description.length}}<div class="bxf-itip__desc">{{#each description}}{{#if newline}}<br>{{else}}{{#if space}} {{/if}}{{/if}}<span>{{text}}</span>{{#if locked}} <span aria-hidden="true">🔒</span>{{/if}}{{/each}}</div>{{/if}}
+  {{#if description.length}}<div class="bxf-itip__desc">{{#each description}}{{#if newline}}<br>{{else}}{{#if space}} {{/if}}{{/if}}<span{{#if blocks}} class="bxf-rich"{{/if}}>{{#if blocks}}{{> bxf-rich blocks}}{{else}}{{text}}{{/if}}</span>{{#if locked}} <span aria-hidden="true">🔒</span>{{/if}}{{/each}}</div>{{/if}}
   {{#if empty}}<div class="bxf-itip__muted">{{emptyText}}</div>{{/if}}
 </div>

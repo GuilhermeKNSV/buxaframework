@@ -8,6 +8,7 @@ import { buildItemView } from "../../core/items/view.mjs";
 import { chargeState } from "../../core/items/uses.mjs";
 import { giveIcon } from "../base/gives.mjs";
 import { damageColorOf } from "../../core/items/damage-types.mjs";
+import { richText, isRich } from "../../core/items/rich-text.mjs";
 
 /**
  * Turns an item document's plain data into the item sheet's template context.
@@ -160,9 +161,10 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     rollTag,
     lines,
     flavor: view.flavor,
-    description: view.description.map((p) => ({ ...p, newline: p.sep === "\n", space: p.sep === " " })),
+    // Owner 2026-11-28: line breaks, bullets, dividers and bold/italic as written (rich-text.mjs).
+    description: view.description.map((p) => { const blocks = richText(p.text); return { ...p, newline: p.sep === "\n", space: p.sep === " ", blocks: isRich(blocks) ? blocks : null }; }),
     // Board 69: a short text is a note (italic, accent bar); a longer one is body text that is easy to read.
-    descriptionLong: view.description.reduce((n, p) => n + String(p.text ?? "").length, 0) > 90 || view.description.some((p) => p.sep === "\n"),
+    descriptionLong: view.description.reduce((n, p) => n + String(p.text ?? "").length, 0) > 90 || view.description.some((p) => p.sep === "\n" || /\n/.test(p.text ?? "")),
     decorations: view.decorations,
     mainRange: view.main?.range ? `[${view.main.range}]` : "",
     mainIconSvg: lineIconSvg(view.main?.icon),

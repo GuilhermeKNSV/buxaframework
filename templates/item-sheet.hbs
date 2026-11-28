@@ -95,7 +95,7 @@
     {{#each decorations.beforeDescription}}<div class="bxf-deco bxf-deco--{{kind}}"{{#if color}} style="--dc: {{color}}"{{/if}}>{{#if text}}<span>{{text}}</span>{{/if}}</div>{{/each}}
     {{#if description.length}}
     <div class="bxf-rule"></div>
-    <div class="bxf-card__flavor {{#if descriptionLong}}is-body{{else}}is-note{{/if}}">{{#each description}}{{#if newline}}<br>{{else}}{{#if space}} {{/if}}{{/if}}<span class="{{#if locked}}is-locked{{/if}}{{#if gmOnly}} is-gm{{/if}}">{{text}}</span>{{#if locked}}<span class="bxf-card__lock" aria-hidden="true">🔒</span>{{/if}}{{/each}}</div>
+    <div class="bxf-card__flavor {{#if descriptionLong}}is-body{{else}}is-note{{/if}}">{{#each description}}{{#if newline}}<br>{{else}}{{#if space}} {{/if}}{{/if}}<span class="{{#if locked}}is-locked{{/if}}{{#if gmOnly}} is-gm{{/if}}{{#if blocks}} bxf-rich{{/if}}">{{#if blocks}}{{> bxf-rich blocks}}{{else}}{{text}}{{/if}}</span>{{#if locked}}<span class="bxf-card__lock" aria-hidden="true">🔒</span>{{/if}}{{/each}}</div>
     {{/if}}
 
     {{#if evolutions}}<div class="bxf-rule"></div>{{> bxf-evo-section evolutions}}{{/if}}

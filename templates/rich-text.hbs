@@ -1,0 +1,1 @@
+{{#each this}}{{#if (eq kind "hr")}}<span class="bxf-rich__hr" role="separator"></span>{{else if (eq kind "gap")}}<span class="bxf-rich__gap"></span>{{else}}<span class="bxf-rich__{{kind}}">{{#each runs}}{{#if bold}}<strong>{{text}}</strong>{{else if italic}}<em>{{text}}</em>{{else}}{{text}}{{/if}}{{/each}}</span>{{/if}}{{/each}}

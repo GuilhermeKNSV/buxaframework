@@ -45,7 +45,7 @@
   {{#if description}}
   <section class="bxf-fxs__sec">
     <span class="bxf-fxs__cap">{{localize "BUXA.FxSheet.Description"}}</span>
-    <p class="bxf-fxs__desc">{{description}}</p>
+    <p class="bxf-fxs__desc bxf-rich">{{> bxf-rich descBlocks}}</p>
   </section>
   {{/if}}
   {{#if usedBy}}

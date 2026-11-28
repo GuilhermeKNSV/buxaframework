@@ -1,0 +1,12 @@
+/* Written descriptions with light formatting (core/items/rich-text.mjs): lines, bullets, dividers, bold, italic. */
+@layer bxf.features {
+  .bxf .bxf-rich { display: block; white-space: normal; }
+  .bxf .bxf-rich__p, .bxf .bxf-rich__li { display: block; overflow-wrap: anywhere; }
+  .bxf .bxf-rich__li { position: relative; padding-left: 16px; }
+  .bxf .bxf-rich__li + .bxf-rich__li { margin-top: 2px; }
+  .bxf .bxf-rich__li::before { content: ""; position: absolute; left: 3px; top: 0.62em; width: 5px; height: 5px; background: currentColor; opacity: 0.7; }
+  .bxf .bxf-rich__gap { display: block; height: 0.6em; }
+  .bxf .bxf-rich__hr { display: block; height: 1px; margin: 8px 0; background: color-mix(in srgb, currentColor 30%, transparent); }
+  .bxf .bxf-rich strong { font-weight: 700; }
+  .bxf .bxf-rich em { font-style: italic; }
+}
