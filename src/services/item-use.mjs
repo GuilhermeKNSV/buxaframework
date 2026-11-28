@@ -126,6 +126,7 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
     return outcome;
   }
 
+  const afterUse = [];
   /** @returns {Promise<{ok:boolean, reason?:string, result?:object, outcome?:object}>} */
   async function use(item, rules, { stats = null } = {}) {
     if (busy.has(item.uuid)) return { ok: false, reason: "already-using" };
@@ -197,6 +198,9 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
         changes.push({ resource: u.resource, label: resources.get(actor, u.resource)?.label ?? u.resource, delta, ok: res?.ok !== false });
       }
 
+      // Extensions after a successful use (ADR 0017: DNA given, lent for some turns, or evolved). Never undo the use.
+      for (const fn of afterUse) { try { await fn(item, rules); } catch (error) { logger?.error("after-use step failed", error); } }
+
       // The card tells what really happens next (a bag with items inside is disabled, not destroyed).
       const outcome = spent.after ? exhaustOutcome(rules, spent.after, { holdsContents: holdsContents(item) }) : { action: "none" };
       const charges = spent.after ? chargeState(rules, spent.after) : null;
@@ -248,5 +252,5 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
   /** Can this item be used now, as far as stacks on its user go (the lock on its button)? → { ok } | { ok: false, row } */
   const stackCheck = (item, rules) => (stacks && rules?.stacks?.length ? stacks.check(item, { ...rules, stacks: rules.stacks.filter((r) => r.who === "user") }) : { ok: true });
 
-  return { use, recharge: rechargeItem, restore, setTreePoint: (fn, isPoint = null) => { treePoint = fn; pointCheck = isPoint; }, usedElsewhere: (item) => { try { return pointCheck?.(item) === true; } catch { return false; } }, confirmStack, stackCheck };
+  return { addAfterUse: (fn) => { if (typeof fn === "function") afterUse.push(fn); }, use, recharge: rechargeItem, restore, setTreePoint: (fn, isPoint = null) => { treePoint = fn; pointCheck = isPoint; }, usedElsewhere: (item) => { try { return pointCheck?.(item) === true; } catch { return false; } }, confirmStack, stackCheck };
 }

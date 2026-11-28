@@ -11,6 +11,7 @@ import { validateAttached } from "../effects/attach.mjs";
 import { validateStorage } from "../storage/storage.mjs";
 import { validateSkillRules } from "../skills/skills.mjs";
 import { validateDnaRules } from "../dna/dna.mjs";
+import { validateDnaGrants } from "../dna/grants.mjs";
 import { thingErrors } from "./things.mjs";
 import { stackRowErrors } from "./stack-rows.mjs";
 import { evolutionErrors, LAYER_LISTS } from "./evolutions.mjs";
@@ -97,6 +98,7 @@ export function validateItemRules(rules) {
   // DNA (ADR 0017): a character identity kept in its own collection, active per Equippable header field.
   if (rules.kind !== undefined && !["item", "magic", "passive", "branch", "effect", "dna"].includes(rules.kind)) err("kind", "item, skill, passive, branch, effect or DNA");
   validateDnaRules(rules, err);
+  validateDnaGrants(rules, err);
   // Skills (board 57 A): what an item teaches, a branch's moves, slots an item gives.
   validateSkillRules(rules, err);
   validateDescription(rules.description, err);

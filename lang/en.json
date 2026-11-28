@@ -4667,7 +4667,15 @@
       "Inject": "Inject",
       "InjectInto": "into {actor}'s DNA",
       "InjectActivate": "Make it active in {field} now",
-      "Injected": "{name} injected into {actor}."
+      "Injected": "{name} injected into {actor}.",
+      "Got": {
+        "owned": "{actor} gained the {name} DNA.",
+        "active": "{actor} is now {name} ({field}).",
+        "timed": "{actor} is {name} for {n} turns.",
+        "evolved": "{actor}'s {from} evolved into {to}.",
+        "ended": "{actor}'s {name} DNA wore off.",
+        "back": "{field} is {name} again."
+      }
     }
   }
 }

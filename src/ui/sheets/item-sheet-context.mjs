@@ -200,5 +200,7 @@ export function doesSomethingOnUse(rules) {
   if (!rules) return false;
   if (rules.kind === "magic") return true;
   return Boolean(rules.dice?.length || rules.onUse?.length || rules.uses || rules.learn?.uuid || rules.stacks?.length
-    || (rules.attached ?? []).some((a) => a.when === "use"));
+    || (rules.attached ?? []).some((a) => a.when === "use")
+    // ADR 0017: DNA given for good or for some turns, or evolved, when used.
+    || (rules.dnaGrants ?? []).some((g) => g.lasts === "permanent" || g.lasts === "turns"));
 }

@@ -1,0 +1,147 @@
+import { readDna, isDnaKind, DNA_VERSION } from "../core/dna/dna.mjs";
+import { useGrants, addSource, endSources, tickTurns, wantedHeld, heldNow, evolveIn } from "../core/dna/grants.mjs";
+import { readLoadout, slottedSkillIds } from "../core/skills/skills.mjs";
+import { readItemRules } from "../core/items/rules.mjs";
+
+/**
+ * DNA grants at play time (ADR 0017 phase 2). Items and skills give, evolve and lend DNA:
+ * - use(item, rules): "for good" and "for N turns" grants, and evolutions, when the item is used.
+ * - sync(actor): "while worn" / "while carried" grants follow the actor's items (run by the client that changed them).
+ * - tick(actor): one of the actor's turns ended; timed DNA counts down and ends (active GM, from the combat turn).
+ * One DNA item per world DNA on the actor (matched by its `origin`); sources say who holds it. A DNA whose last
+ * temporary source ends is deleted; a field a temporary DNA took goes back to what was there before.
+ * Every change is one actor at a time (queue), flag first then documents; nothing is written for other actors.
+ *
+ * deps: { gateway, moduleId, getFieldIds() → [fieldId], resolve(uuid) → Promise<doc|null>, docs: { create(actor, data[]), remove(actor, ids) }, logger }
+ * → results carry { gained: [name], ended: [name], restored: [{ field, name }] } for the caller's notices.
+ */
+export function createDnaService({ gateway, moduleId, getFieldIds, resolve, docs, logger }) {
+  const flagOf = (actor) => readDna(actor._source?.flags?.[moduleId]?.dna ?? { schemaVersion: DNA_VERSION });
+  const rulesOf = (doc) => readItemRules(doc?._source?.flags?.[moduleId]?.item);
+  const originOf = (actor) => (id) => actor.items.get(id)?._source?.flags?.[moduleId]?.origin ?? null;
+  const dnaItems = (actor) => [...(actor.items ?? [])].filter((i) => isDnaKind(rulesOf(i)?.kind));
+  const findOwned = (actor, uuid) => dnaItems(actor).find((i) => i._source?.flags?.[moduleId]?.origin === uuid) ?? null;
+
+  const queues = new Map();
+  const serial = (key, task) => {
+    const run = (queues.get(key) ?? Promise.resolve()).then(task, task);
+    const tail = run.catch(() => {});
+    queues.set(key, tail);
+    tail.then(() => { if (queues.get(key) === tail) queues.delete(key); });
+    return run;
+  };
+
+  const write = (actor, produce, action) => gateway.updateFlag(actor, "dna", (cur) => ({ ...produce(readDna(cur ?? { schemaVersion: DNA_VERSION })), schemaVersion: DNA_VERSION }), { context: { action } });
+
+  /** The actor's own copy of a world DNA, made when missing. → { item, made } | null */
+  async function ensureOwned(actor, uuid) {
+    const have = findOwned(actor, uuid);
+    if (have) return { item: have, made: false };
+    const doc = await resolve(uuid);
+    if (!doc || !isDnaKind(rulesOf(doc)?.kind)) { logger?.warn(`DNA grant: "${uuid}" is not a DNA`); return null; }
+    const data = doc.toObject();
+    delete data._id;
+    data.flags = { ...(data.flags ?? {}), [moduleId]: { ...(data.flags?.[moduleId] ?? {}), origin: doc.uuid } };
+    try {
+      const [item] = await docs.create(actor, [data]);
+      return item ? { item, made: true } : null;
+    } catch (error) { logger?.error("DNA could not be given", error); return null; }
+  }
+
+  /** Delete DNA items no source holds any more (after their flag entry is gone). */
+  async function removeItems(actor, ids) {
+    const real = ids.filter((id) => actor.items.get(id));
+    if (!real.length) return;
+    try { await docs.remove(actor, real); } catch (error) { logger?.error("DNA could not be removed", error); }
+  }
+
+  /** Give one DNA with one source; undo the made item if the flag write fails. */
+  async function giveOne(actor, grant, source) {
+    const own = await ensureOwned(actor, grant.dna);
+    if (!own) return { ok: false };
+    const dnaRules = rulesOf(own.item);
+    let activated = null;
+    const res = await write(actor, (d) => { const r = addSource(d, own.item.id, source, { dnaRules, fieldIds: getFieldIds(), grant }); activated = r.activated; return r.dna; }, "dna-grant");
+    if (!res.ok) { if (own.made) await removeItems(actor, [own.item.id]); return { ok: false }; }
+    return { ok: true, name: own.item.name, made: own.made, activated };
+  }
+
+  /** When an item or skill is used: its "for good" / "for N turns" grants and evolutions. */
+  function use(item, rules) {
+    const actor = item?.actor;
+    const list = useGrants(rules);
+    if (!actor || !list.length) return Promise.resolve({ ok: true, gained: [], evolved: [] });
+    return serial(actor.uuid, async () => {
+      const gained = [];
+      const evolved = [];
+      for (const g of list) {
+        if (g.mode === "evolve") {
+          const ids = dnaItems(actor).map((i) => i.id);
+          if (!ids.some((id) => originOf(actor)(id) === g.from)) continue;
+          const own = await ensureOwned(actor, g.dna);
+          if (!own) continue;
+          let old = null;
+          const res = await write(actor, (d) => { const r = evolveIn(d, ids, originOf(actor), g.from, own.item.id); old = r?.oldId ?? null; return r ? r.dna : d; }, "dna-evolve");
+          if (!res.ok) { if (own.made) await removeItems(actor, [own.item.id]); continue; }
+          const oldName = old ? actor.items.get(old)?.name : null;
+          if (old) await removeItems(actor, [old]);
+          evolved.push({ from: oldName, to: own.item.name });
+          continue;
+        }
+        const stamp = `${item.id}:${g.id}:${Date.now().toString(36)}`;
+        const source = g.lasts === "turns" ? { id: `t:${stamp}`, kind: "timed", left: g.turns, from: item.uuid } : { id: `p:${stamp}`, kind: "permanent", from: item.uuid };
+        const r = await giveOne(actor, g, source);
+        if (r.ok) gained.push({ name: r.name, turns: g.lasts === "turns" ? g.turns : null, field: r.activated });
+      }
+      return { ok: true, gained, evolved };
+    });
+  }
+
+  /** "While worn / carried" grants follow the actor's items now. */
+  function sync(actor) {
+    if (!actor || actor.type !== "character") return Promise.resolve({ ok: true, gained: [], ended: [] });
+    return serial(actor.uuid, async () => {
+      const slotted = slottedSkillIds(readLoadout(actor._source?.flags?.[moduleId]?.skills), [...actor.items].map((i) => ({ id: i.id, branchOf: i._source?.flags?.[moduleId]?.skill?.branchOf })));
+      const items = [...actor.items].filter((i) => !isDnaKind(rulesOf(i)?.kind)).map((i) => ({
+        id: i.id, rules: rulesOf(i), quantity: i._source?.system?.quantity ?? 1, equipped: i._source?.system?.equipped === true || slotted.has(i.id)
+      })).filter((i) => i.rules);
+      const want = wantedHeld(items);
+      const have = heldNow(flagOf(actor));
+      const gained = [];
+      for (const w of want) {
+        if (have.has(w.sourceId)) continue;
+        const r = await giveOne(actor, w.grant, { id: w.sourceId, kind: "item", from: w.sourceId });
+        if (r.ok) gained.push({ name: r.name, field: r.activated });
+      }
+      const extra = [...have.keys()].filter((id) => !want.some((w) => w.sourceId === id));
+      const ended = extra.length ? await endIds(actor, extra) : { ended: [], restored: [] };
+      return { ok: true, gained, ...ended };
+    });
+  }
+
+  /** End sources by id; delete DNA no longer held. → { ended: [name], restored: [{ field, name }] } */
+  async function endIds(actor, ids) {
+    let plan = null;
+    const res = await write(actor, (d) => { plan = endSources(d, ids, [...actor.items].map((i) => i.id)); return plan.dna; }, "dna-end");
+    if (!res.ok || !plan) return { ended: [], restored: [] };
+    const ended = plan.removeIds.map((id) => actor.items.get(id)?.name).filter(Boolean);
+    const restored = plan.restored.map((r) => ({ field: r.field, name: r.itemId ? actor.items.get(r.itemId)?.name ?? null : null }));
+    await removeItems(actor, plan.removeIds);
+    return { ended, restored };
+  }
+
+  /** One of the actor's turns ended (active GM): timed DNA counts down. */
+  function tick(actor) {
+    if (!actor) return Promise.resolve({ ended: [], restored: [] });
+    return serial(actor.uuid, async () => {
+      const t = tickTurns(flagOf(actor));
+      const anyTimed = Object.values(flagOf(actor).sources).some((l) => l.some((s) => s.kind === "timed"));
+      if (!anyTimed) return { ended: [], restored: [] };
+      const res = await write(actor, (d) => tickTurns(d).dna, "dna-tick");
+      if (!res.ok || !t.ended.length) return { ended: [], restored: [] };
+      return endIds(actor, t.ended);
+    });
+  }
+
+  return { use, sync, tick, ensureOwned };
+}
