@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>body{margin:0;padding:20px;background:#30343b}</style></head>
+<body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-dna-settings themed theme-dark" style="position:relative;width:620px;height:640px;display:flex;flex-direction:column">
+<header class="window-header"><h1 class="window-title">DNA · Aria Vel</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
+<section class="window-content"><div class="bxf-dnas">
+  <section class="bxf-dnas__sec">
+    <h3 class="bxf-dnas__cap">Fields</h3>
+    
+    <div class="bxf-dnas__frow">
+      <span class="bxf-dnas__fl">Race</span>
+      <select data-ds-active="race" aria-label="Race"><option value="" >None</option><option value="h" >Human</option><option value="w" selected>Werewolf</option><option value="v" >Vampire of the Crimson Court</option></select>
+      <select data-ds-right="race" aria-label="Who can change it"><option value="" >World: Player changes it</option><option value="player" >Player changes it</option><option value="gm" selected>Only the GM</option><option value="effect" >Only items &amp; skills</option></select>
+    </div>
+    <div class="bxf-dnas__frow">
+      <span class="bxf-dnas__fl">Class</span>
+      <select data-ds-active="class" aria-label="Class"><option value="" >None</option><option value="s" selected>Swordsman</option></select>
+      <select data-ds-right="class" aria-label="Who can change it"><option value="" selected>World: Only the GM</option><option value="player" >Player changes it</option><option value="gm" >Only the GM</option><option value="effect" >Only items &amp; skills</option></select>
+    </div>
+    <div class="bxf-dnas__frow">
+      <span class="bxf-dnas__fl">Subrace</span>
+      <select data-ds-active="subrace" aria-label="Subrace"><option value="" selected>None</option><option value="w" >Werewolf</option><option value="v" >Vampire of the Crimson Court</option></select>
+      <select data-ds-right="subrace" aria-label="Who can change it"><option value="" selected>World: Only items &amp; skills</option><option value="player" >Player changes it</option><option value="gm" >Only the GM</option><option value="effect" >Only items &amp; skills</option></select>
+    </div>
+  </section>
+
+  <section class="bxf-dnas__sec">
+    <h3 class="bxf-dnas__cap">Owned DNA</h3>
+    
+    <div class="bxf-dnas__own" style="--r: var(--bxf-rarity-common)">
+      <button type="button" class="bxf-dnas__pic" data-ds-open="h" aria-label="Human"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/environment/people/commoner.webp" alt=""></button>
+      <div class="bxf-dnas__ot">
+        <b style="color: var(--bxf-rarity-common-name)">Human</b>
+        <span class="bxf-dnas__src"><em class="">given by the GM</em></span>
+      </div>
+      
+      <button type="button" class="bxf-btn bxf-btn--danger" data-ds-remove="h">Remove DNA</button>
+    </div>
+    <div class="bxf-dnas__own" style="--r: var(--bxf-rarity-uncommon)">
+      <button type="button" class="bxf-dnas__pic" data-ds-open="s" aria-label="Swordsman"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/environment/people/infantry.webp" alt=""></button>
+      <div class="bxf-dnas__ot">
+        <b style="color: var(--bxf-rarity-uncommon-name)">Swordsman</b>
+        <span class="bxf-dnas__src"><em class="is-active">Class</em><em class="">for good</em></span>
+      </div>
+      
+      <button type="button" class="bxf-btn bxf-btn--danger" data-ds-remove="s">Remove DNA</button>
+    </div>
+    <div class="bxf-dnas__own" style="--r: var(--bxf-rarity-legendary)">
+      <button type="button" class="bxf-dnas__pic" data-ds-open="v" aria-label="Vampire of the Crimson Court"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/creatures/abilities/fang-tooth-blood-red.webp" alt=""></button>
+      <div class="bxf-dnas__ot">
+        <b style="color: var(--bxf-rarity-legendary-name)">Vampire of the Crimson Court</b>
+        <span class="bxf-dnas__src"><em class="is-temp">while an item holds it<button type="button" data-ds-end="ring:g" aria-label="End this source">✕</button></em></span>
+      </div>
+      <button type="button" class="bxf-btn" data-ds-keep="v">Keep for good</button>
+      <button type="button" class="bxf-btn bxf-btn--danger" data-ds-remove="v">Remove DNA</button>
+    </div>
+    <div class="bxf-dnas__own" style="--r: var(--bxf-rarity-epic)">
+      <button type="button" class="bxf-dnas__pic" data-ds-open="w" aria-label="Werewolf"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/creatures/mammals/humanoid-wolf-dog-blue.webp" alt=""></button>
+      <div class="bxf-dnas__ot">
+        <b style="color: var(--bxf-rarity-epic-name)">Werewolf</b>
+        <span class="bxf-dnas__src"><em class="is-active">Race</em><em class="is-temp">3 turns left<button type="button" data-ds-end="t" aria-label="End this source">✕</button></em></span>
+      </div>
+      <button type="button" class="bxf-btn" data-ds-keep="w">Keep for good</button>
+      <button type="button" class="bxf-btn bxf-btn--danger" data-ds-remove="w">Remove DNA</button>
+    </div>
+    <label class="bxf-dnas__give"><span>Give DNA</span><select data-ds-give aria-label="Give DNA"><option value="" selected>Pick a DNA…</option><option value="Item.d" >Dragonkin</option><option value="Item.m" >Mage</option></select></label>
+  </section>
+
+  <section class="bxf-dnas__sec">
+    <h3 class="bxf-dnas__cap">Who sees it</h3>
+    <div class="bxf-dnas__frow"><span class="bxf-dnas__fl">DNA tab</span><select data-ds-tab aria-label="DNA tab"><option value="" selected>World: Everyone</option><option value="everyone" >Everyone</option><option value="gm" >GM only</option></select></div>
+  </section>
+</div>
+</section></div></body></html>

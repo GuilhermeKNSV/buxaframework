@@ -45,8 +45,17 @@ export function readDna(flag) {
   for (const [k, v] of Object.entries(isPlainObject(flag.active) ? flag.active : {})) if (ID.test(k) && typeof v === "string" && v) active[k] = v;
   const sources = {};
   for (const [k, v] of Object.entries(isPlainObject(flag.sources) ? flag.sources : {})) if (Array.isArray(v)) sources[k] = v.filter(isPlainObject);
-  return { schemaVersion: DNA_VERSION, active, sources };
+  // Phase 3: this character's own rules (DNA settings window) — who may change a field, and the tab's visibility.
+  const rights = {};
+  for (const [k, v] of Object.entries(isPlainObject(flag.rights) ? flag.rights : {})) if (ID.test(k) && SWITCH_RIGHTS.includes(v)) rights[k] = v;
+  const tab = TAB_VISIBILITY.includes(flag.tab) ? flag.tab : null;
+  return { schemaVersion: DNA_VERSION, active, sources, rights, tab };
 }
+
+/** A field as this character sees it: the world field with this character's "who may change it" when set. */
+export const fieldFor = (field, dna) => (dna?.rights?.[field.id] ? { ...field, switch: dna.rights[field.id] } : field);
+/** The DNA tab visibility for this character: its own choice, else the world's. */
+export const tabFor = (worldTab, dna) => dna?.tab ?? worldTab;
 
 /** Item ids active in some field (only those still owned). */
 export function activeIds(dna, ownedIds) {

@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../../data/module.mjs";
-import { readDna, setActive, forget, fitsOf, dnaFieldsOf, canSwitch, isDnaKind, DNA_VERSION } from "../../core/dna/dna.mjs";
+import { readDna, setActive, forget, fitsOf, dnaFieldsOf, canSwitch, isDnaKind, fieldFor, DNA_VERSION } from "../../core/dna/dna.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { notices } from "../base/notices.mjs";
@@ -39,7 +39,9 @@ export function createDnaTab({ env, gateway, registry }) {
 
   async function pickFor(sheet, fieldId, anchor) {
     const actor = sheet.actor;
-    const def = dnaFieldsOf(registry.get("progression")).find((f) => f.id === fieldId);
+    const own = readDna(actor._source?.flags?.[MODULE_ID]?.dna);
+    const world = dnaFieldsOf(registry.get("progression")).find((f) => f.id === fieldId);
+    const def = world ? fieldFor(world, own) : null;
     if (!def) return;
     if (!canSwitch(def, { isGM: env.game.user.isGM, isOwner: actor.isOwner })) return notices.info(L(`BUXA.Dna.Locked.${def.switch ?? "gm"}`));
     const cur = readDna(actor._source?.flags?.[MODULE_ID]?.dna).active[fieldId] ?? null;
@@ -133,21 +135,28 @@ export function createDnaTab({ env, gateway, registry }) {
       no: { label: L("BUXA.Common.Cancel"), icon: "" }
     });
     if (!pick) return true;
+    await give(actor, dnaDoc, { activate: pick.activate ? field : null });
+    return true;
+  }
+
+  /** Give a world DNA for good (a GM source), optionally active in a field. One DNA item per world DNA. → ok */
+  async function give(actor, dnaDoc, { activate = null } = {}) {
+    const rules = readItemRules(dnaDoc._source?.flags?.[MODULE_ID]?.item);
     let own = [...actor.items].find((i) => i._source?.flags?.[MODULE_ID]?.origin === dnaDoc.uuid);
     if (!own) {
       const data = dnaDoc.toObject();
       delete data._id;
       data.flags = { ...(data.flags ?? {}), [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), origin: dnaDoc.uuid } };
       try { [own] = await actor.createEmbeddedDocuments("Item", [data], { buxa: { via: "dna" } }); } catch { own = null; }
-      if (!own) { notices.error(L("BUXA.Dna.Why.failed")); return true; }
+      if (!own) { notices.error(L("BUXA.Dna.Why.failed")); return false; }
     }
     const res = await write(actor, (d) => {
       const sources = { ...d.sources, [own.id]: [...(d.sources[own.id] ?? []).filter((x) => x.kind !== "gm"), { id: `gm${Date.now().toString(36)}`, kind: "gm" }] };
       const next = { ...d, sources };
-      return pick.activate && field ? (setActive(next, field, own.id, { rulesOf: () => rules }).dna ?? next) : next;
+      return activate ? (setActive(next, activate, own.id, { rulesOf: () => rules }).dna ?? next) : next;
     }, "dna-inject");
-    if (!res.ok) notices.error(L("BUXA.Dna.Why.failed"));
-    else notices.info(F("BUXA.Dna.Injected", { name: dnaDoc.name, actor: actor.name }));
+    if (!res.ok) { notices.error(L("BUXA.Dna.Why.failed")); return false; }
+    notices.info(F("BUXA.Dna.Injected", { name: dnaDoc.name, actor: actor.name }));
     return true;
   }
 
@@ -171,5 +180,5 @@ export function createDnaTab({ env, gateway, registry }) {
     return true;
   }
 
-  return { context, wire, setField, inject, drop, canvasDrop };
+  return { context, wire, setField, inject, give, write, drop, canvasDrop };
 }

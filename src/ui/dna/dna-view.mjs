@@ -1,4 +1,4 @@
-import { readDna, dnaFieldsOf, fitsOf, activeFieldOf, canSwitch, tabVisible, isDnaKind } from "../../core/dna/dna.mjs";
+import { readDna, dnaFieldsOf, fitsOf, activeFieldOf, canSwitch, tabVisible, isDnaKind, fieldFor, tabFor } from "../../core/dna/dna.mjs";
 import { RARITIES } from "../../core/rarity.mjs";
 
 /**
@@ -9,8 +9,8 @@ import { RARITIES } from "../../core/rarity.mjs";
  * → { show, fields: [field], cards: [card], count, header: { [fieldId]: { name, img, color } | null }, filters }
  */
 export function buildDnaView({ cfg, owned, flag, isGM, isOwner, query = "", filter = "all", L }) {
-  const defs = dnaFieldsOf(cfg);
   const dna = readDna(flag);
+  const defs = dnaFieldsOf(cfg).map((f) => fieldFor(f, dna));
   const mine = owned.filter((o) => isDnaKind(o.rules?.kind));
   const byId = new Map(mine.map((o) => [o.id, o]));
   const where = activeFieldOf(dna);
@@ -55,7 +55,7 @@ export function buildDnaView({ cfg, owned, flag, isGM, isOwner, query = "", filt
     }));
 
   return {
-    show: defs.length > 0 && tabVisible(cfg?.general?.dnaTab, isGM),
+    show: defs.length > 0 && tabVisible(tabFor(cfg?.general?.dnaTab, dna), isGM),
     fields,
     cards,
     count: mine.length,

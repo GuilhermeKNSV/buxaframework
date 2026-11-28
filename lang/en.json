@@ -4713,7 +4713,25 @@
       "TempTurn": "1 turn",
       "TempItem": "while worn",
       "Temporary": "Temporary",
-      "BackTo": "back to {name}"
+      "BackTo": "back to {name}",
+      "Set": {
+        "Title": "DNA · {name}",
+        "Fields": "Fields",
+        "Owned": "Owned DNA",
+        "Give": "Give DNA",
+        "TabCap": "Who sees it",
+        "Keep": "Keep for good",
+        "End": "End this source",
+        "WorldRight": "World: {right}",
+        "WorldTab": "World: {tab}",
+        "Src": {
+          "gm": "given by the GM",
+          "permanent": "for good",
+          "timed": "{n} turns left",
+          "item": "while an item holds it"
+        }
+      },
+      "Settings": "DNA settings"
     }
   }
 }

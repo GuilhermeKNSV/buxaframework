@@ -1,0 +1,36 @@
+{{!-- DNA settings for one character (ADR 0017 phase 3). Context `s`: ui/dna/dna-settings-view. --}}
+<div class="bxf-dnas">
+  <section class="bxf-dnas__sec">
+    <h3 class="bxf-dnas__cap">{{localize "BUXA.Dna.Set.Fields"}}</h3>
+    {{#if s.none}}<p class="bxf-dnas__say">{{localize "BUXA.Dna.FitsNoFields"}}</p>{{/if}}
+    {{#each s.fields}}
+    <div class="bxf-dnas__frow">
+      <span class="bxf-dnas__fl">{{label}}</span>
+      <select data-ds-active="{{id}}" aria-label="{{label}}">{{#each activeOpts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      <select data-ds-right="{{id}}" aria-label="{{localize "BUXA.PS.FieldSwitch"}}">{{#each rightOpts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+    </div>
+    {{/each}}
+  </section>
+
+  <section class="bxf-dnas__sec">
+    <h3 class="bxf-dnas__cap">{{localize "BUXA.Dna.Set.Owned"}}</h3>
+    {{#if s.noneOwned}}<p class="bxf-dnas__say">{{localize "BUXA.Dna.Empty"}}</p>{{/if}}
+    {{#each s.owned}}
+    <div class="bxf-dnas__own" style="--r: {{color}}">
+      <button type="button" class="bxf-dnas__pic" data-ds-open="{{id}}" aria-label="{{name}}"><img src="{{img}}" alt=""></button>
+      <div class="bxf-dnas__ot">
+        <b style="color: {{nameColor}}">{{name}}</b>
+        <span class="bxf-dnas__src">{{#if active}}<em class="is-active">{{active}}</em>{{/if}}{{#each sources}}<em class="{{#if temp}}is-temp{{/if}}">{{text}}{{#if temp}}{{#if id}}<button type="button" data-ds-end="{{id}}" aria-label="{{localize "BUXA.Dna.Set.End"}}">✕</button>{{/if}}{{/if}}</em>{{/each}}</span>
+      </div>
+      {{#if onlyTemp}}<button type="button" class="bxf-btn" data-ds-keep="{{id}}">{{localize "BUXA.Dna.Set.Keep"}}</button>{{/if}}
+      <button type="button" class="bxf-btn bxf-btn--danger" data-ds-remove="{{id}}">{{localize "BUXA.Dna.Remove"}}</button>
+    </div>
+    {{/each}}
+    <label class="bxf-dnas__give"><span>{{localize "BUXA.Dna.Set.Give"}}</span><select data-ds-give aria-label="{{localize "BUXA.Dna.Set.Give"}}">{{#each s.giveOpts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+  </section>
+
+  <section class="bxf-dnas__sec">
+    <h3 class="bxf-dnas__cap">{{localize "BUXA.Dna.Set.TabCap"}}</h3>
+    <div class="bxf-dnas__frow"><span class="bxf-dnas__fl">{{localize "BUXA.PS.DnaTab"}}</span><select data-ds-tab aria-label="{{localize "BUXA.PS.DnaTab"}}">{{#each s.tabOpts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+  </section>
+</div>

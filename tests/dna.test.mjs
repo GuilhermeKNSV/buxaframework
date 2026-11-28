@@ -81,3 +81,31 @@ describe("DNA tab view", () => {
     expect(r.data.flags.buxaframework.item).toMatchObject({ kind: "dna", dna: { fields: [] } });
   });
 });
+
+import { buildDnaSettingsView } from "../src/ui/dna/dna-settings-view.mjs";
+import { fieldFor, tabFor } from "../src/core/dna/dna.mjs";
+describe("DNA settings for one character (phase 3)", () => {
+  const cfg = { general: { dnaTab: "everyone" }, fields: [{ id: "race", label: "Race", type: "dna", switch: "player" }] };
+  const owned = [{ id: "w", name: "Werewolf", img: "", origin: "Item.w", rules: { kind: "dna", rarity: "epic", dna: { fields: ["race"] } } }];
+  const flag = { schemaVersion: 1, active: { race: "w" }, rights: { race: "gm" }, tab: "gm", sources: { w: [{ id: "t", kind: "timed", left: 2 }] } };
+  const L = (k) => k;
+  const F = (k, d) => `${k}:${Object.values(d).join(",")}`;
+  it("this character's own rules win over the world's; unknown values are dropped", () => {
+    const d = readDna(flag);
+    expect(fieldFor(cfg.fields[0], d).switch).toBe("gm");
+    expect(tabFor("everyone", d)).toBe("gm");
+    expect(readDna({ ...flag, rights: { race: "nope" }, tab: "x" })).toMatchObject({ rights: {}, tab: null });
+  });
+  it("shows fields, owned DNA with where it comes from, and what can still be given", () => {
+    const v = buildDnaSettingsView({ cfg, owned, flag, world: [{ uuid: "Item.w", name: "Werewolf" }, { uuid: "Item.d", name: "Dragonkin" }], L, F });
+    expect(v.fields[0].rightOpts.find((o) => o.selected).value).toBe("gm");
+    expect(v.owned[0]).toMatchObject({ active: "Race", onlyTemp: true });
+    expect(v.owned[0].sources[0].text).toBe("BUXA.Dna.Set.Src.timed:2");
+    expect(v.giveOpts.map((o) => o.value)).toEqual(["", "Item.d"]);
+  });
+  it("the player sheet follows the character's own rules", () => {
+    const v = buildDnaView({ cfg, owned, flag, isGM: false, isOwner: true, L });
+    expect(v.show).toBe(false);
+    expect(buildDnaView({ cfg, owned, flag: { ...flag, tab: null }, isGM: false, isOwner: true, L }).fields[0].locked).toBe(true);
+  });
+});

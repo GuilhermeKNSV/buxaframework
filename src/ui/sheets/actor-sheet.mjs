@@ -17,7 +17,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Buxa player sheet (M3). Thin: every rule lives in the progression service / core; this class
  * turns clicks into service calls and renders. deps: { progression, uiState, env }.
  */
-export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, skillsPanel = null, treesTab = null, dnaTab = null }) {
+export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, skillsPanel = null, treesTab = null, dnaTab = null, openDna = null }) {
   const { HandlebarsApplicationMixin, DialogV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -38,6 +38,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         bxfRollMenu: BuxaActorSheet.#rollMenu, bxfBreakdown: BuxaActorSheet.#breakdown,
         bxfToggle: BuxaActorSheet.#toggle, bxfPortrait: BuxaActorSheet.#portrait, bxfLooks: function () { return openLooks?.(this.actor); },
         bxfLink: BuxaActorSheet.#link, bxfAward: BuxaActorSheet.#award, bxfNpcSettings: function () { return npcTools?.settings(this); },
+        // ADR 0017 phase 3: this character's DNA settings (GM).
+        bxfDna: function () { return openDna?.(this.actor); },
         bxfInvSort: function (_e, el) { return invTab?.sort(this, el); },
         // M11b (R23, board 39): a breakdown's item line shows that item in the inventory.
         bxfReveal: function (_e, el) { return revealItem(this, el.dataset.uuid, { localize: L }); }
@@ -108,6 +110,16 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       skillsPanel?.wire(this);
       treesTab?.wire(this);
       dnaTab?.wire(this);
+      // ADR 0017 phase 3 (owner brief §14): a visible GM button at the top of the sheet, beside the window controls.
+      if (env.game.user.isGM && openDna && this.actor.type === "character" && !this.window?.header?.querySelector("[data-bxf-dna-gm]")) {
+        const b = env.document.createElement("button");
+        b.type = "button";
+        b.className = "header-control bxf-dna-gm";
+        b.dataset.bxfDnaGm = "";
+        b.dataset.action = "bxfDna";
+        b.innerHTML = `<i class="fa-solid fa-dna" inert></i><span>${L("BUXA.Dna.Settings")}</span>`;
+        this.window.header?.querySelector(".window-title")?.after(b);
+      }
     }
 
     async _onRender(context, options) {
@@ -341,6 +353,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
 
     _getHeaderControls() {
       const controls = super._getHeaderControls();
+      if (env.game.user.isGM && openDna && this.actor.type === "character") controls.unshift({ icon: "fa-solid fa-dna", label: "BUXA.Dna.Settings", action: "bxfDna" });
       if (env.game.user.isGM) {
         if (npc?.isNpc(this.actor)) controls.unshift({ icon: "fa-solid fa-sliders", label: "BUXA.Npc.Settings", action: "bxfNpcSettings" });
         controls.unshift({ icon: "fa-solid fa-user-group", label: "BUXA.Sheet.LinkPlayers", action: "bxfLink" });

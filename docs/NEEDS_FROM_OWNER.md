@@ -653,3 +653,11 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - Transformation (Example C): a skill gives Werewolf for 3 turns, replacing. Use it in combat: Race shows "Temporary · 3 turns · back to Human"; after the character's 3rd turn ends it wears off, Human is back, the owners get a whisper.
 - Cursed ring: Give Vampire while worn. Equip it: Vampire appears; unequip: it goes. If the character also owns Vampire for good (injected), unequipping never removes it.
 - Not yet: effects that give DNA, the per-character DNA settings window (phase 3), a picture in the field picker.
+
+## DNA phase 3 (2026-11-28)
+- Open a character's sheet as GM: a **DNA settings** button sits in the title bar (also in the ⋮ menu). It opens this character's DNA window:
+  - Fields: what is active in each DNA field, and who may change it for this character only ("World: …" follows Player sheet settings).
+  - Owned DNA: where each comes from (given by the GM, for good, N turns left, while an item holds it). Temporary ones: ✕ ends that source, "Keep for good" makes it permanent. Remove DNA asks first.
+  - Give DNA: pick a world DNA to give it for good.
+  - Who sees it: the DNA tab for this character (World / Everyone / GM only).
+- Every choice saves at once and the sheet's DNA tab follows.
