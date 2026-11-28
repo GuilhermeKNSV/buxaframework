@@ -646,3 +646,10 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - Basic tab: DNA fields show a small picture and the name; click one to go to the DNA tab. DNA tab: click a field to pick an owned DNA that fits (locked fields show a lock for players); search and filter the collection; GM right-click a DNA: Make active in…, Open its sheet, Remove.
 - Check: a DNA's bonuses apply only while it is active in a field (switch Race between two DNA and watch the attribute change).
 - Not yet (phase 2): items/skills/effects that give, change, evolve or temporarily grant DNA, expiry with fallback, the per-actor DNA settings window.
+
+## DNA phase 2 (2026-11-28)
+- Configure an item or skill → **DNA** (left list, under Not used until you add one) → + DNA. Each row: Give / Evolve, which DNA, how long (For good when used, For some turns when used, While worn, While carried), and whether it becomes active (only add / if the field is empty / replacing what is there) and in which field.
+- Werewolf Claw (Example B): Evolve Semi-Werewolf into Werewolf, for good. Use it on a character with Semi-Werewolf: the field now shows Werewolf, Semi-Werewolf is gone, the Claw stays an ordinary item.
+- Transformation (Example C): a skill gives Werewolf for 3 turns, replacing. Use it in combat: Race shows "Temporary · 3 turns · back to Human"; after the character's 3rd turn ends it wears off, Human is back, the owners get a whisper.
+- Cursed ring: Give Vampire while worn. Equip it: Vampire appears; unequip: it goes. If the character also owns Vampire for good (injected), unequipping never removes it.
+- Not yet: effects that give DNA, the per-character DNA settings window (phase 3), a picture in the field picker.

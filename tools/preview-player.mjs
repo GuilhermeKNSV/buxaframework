@@ -61,7 +61,7 @@ context.dna = buildDnaView({ cfg, isGM: false, isOwner: true, L: localize,
   owned: [dnaItem("h", "Human", "environment/people/commoner.webp", "common", ["race"]), dnaItem("w", "Werewolf", "creatures/mammals/humanoid-wolf-dog-blue.webp", "epic", ["race", "subrace"]),
     dnaItem("v", "Vampire of the Crimson Court", "creatures/abilities/fang-tooth-blood-red.webp", "legendary", ["race", "subrace"]), dnaItem("d", "Dragonkin", "creatures/reptiles/dragon-horned-blue.webp", "divine", ["race"]),
     dnaItem("s", "Swordsman", "environment/people/infantry.webp", "uncommon", ["class"]), dnaItem("m", "Mage", "magic/symbols/circle-ouroboros.webp", "rare", ["class"])],
-  flag: { schemaVersion: 1, active: { race: "w", class: "s" } } });
+  flag: { schemaVersion: 1, active: { race: "w", class: "s" }, sources: { h: [{ id: "g", kind: "gm" }], w: [{ id: "t", kind: "timed", left: 3, field: "race", fallback: "h" }] } } });
 for (const f of context.fields) if (f.isDna) f.dna = context.dna.header[f.id] ?? null;
 context.fx = buildStripView(appliedEffects, { canDrop: true, localize, format });
 const cards = buildCardsView(appliedEffects, { isGM: false, localize, format, allowed: (i) => i.effect.nature !== "harmful" });

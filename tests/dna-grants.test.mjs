@@ -53,3 +53,84 @@ describe("DNA grants", () => {
     expect(errs).toEqual(expect.arrayContaining(["dnaGrants.0.from: pick the DNA it evolves from", "dnaGrants.0.lasts: an evolution is for good", "dnaGrants.0.turns: 1 to 99 turns"]));
   });
 });
+
+import { createDnaService } from "../src/services/dna.mjs";
+import { defaultItemRules, ITEM_RULES_VERSION } from "../src/core/items/rules.mjs";
+const R = (o) => ({ ...defaultItemRules(), schemaVersion: ITEM_RULES_VERSION, ...o });
+import { buildDnaGrantsView, dnaGrantEdit } from "../src/ui/apps/dna-grant-config.mjs";
+
+const M = "buxaframework";
+function world() {
+  const docs = {
+    "Item.human": { uuid: "Item.human", name: "Human", flags: { kind: "dna", rarity: "common", dna: { fields: ["race"] } } },
+    "Item.wolf": { uuid: "Item.wolf", name: "Werewolf", flags: { kind: "dna", rarity: "epic", dna: { fields: ["race"] } } },
+    "Item.semi": { uuid: "Item.semi", name: "Semi-Werewolf", flags: { kind: "dna", rarity: "rare", dna: { fields: ["race"] } } }
+  };
+  for (const d of Object.values(docs)) { d._source = { flags: { [M]: { item: R(d.flags) } } }; d.toObject = () => ({ name: d.name, _source: null, flags: structuredClone(d._source.flags) }); }
+  let n = 0;
+  // Like Foundry's Collection: a Map whose iteration gives the documents.
+  const items = new (class extends Map { *[Symbol.iterator]() { yield* this.values(); } })();
+  const add = (data) => { const id = `i${++n}`; const it = { id, name: data.name, _source: { flags: data.flags, system: data.system ?? {} } }; items.set(id, it); return it; };
+  const actor = { uuid: "Actor.a", type: "character", name: "Aria", _source: { flags: { [M]: {} } }, items };
+  const gateway = { updateFlag: async (doc, key, produce) => { doc._source.flags[M][key] = produce(doc._source.flags[M][key]); return { ok: true }; } };
+  const svc = createDnaService({ gateway, moduleId: M, getFieldIds: () => ["race"], resolve: async (u) => docs[u] ?? null,
+    docs: { create: async (_a, list) => list.map(add), remove: async (_a, ids) => ids.forEach((id) => items.delete(id)) } });
+  return { actor, svc, add, items };
+}
+const flag = (actor) => actor._source.flags[M].dna;
+
+describe("DNA service", () => {
+  it("a skill lends Werewolf for 2 turns; then it wears off and Human comes back (Example C)", async () => {
+    const { actor, svc, add } = world();
+    const human = (await svc.ensureOwned(actor, "Item.human")).item;
+    actor._source.flags[M].dna = { schemaVersion: 1, active: { race: human.id }, sources: { [human.id]: [{ id: "g", kind: "gm" }] } };
+    const skill = add({ name: "Moon Howl", flags: { [M]: { item: R({ kind: "magic" }) } } });
+    skill.actor = actor;
+    skill.uuid = "Actor.a.Item.s";
+    const r = await svc.use(skill, { dnaGrants: [{ id: "x", dna: "Item.wolf", mode: "give", lasts: "turns", turns: 2, activate: "replace", field: "race" }] });
+    expect(r.gained[0]).toMatchObject({ name: "Werewolf", turns: 2, field: "race" });
+    const wolfId = flag(actor).active.race;
+    expect(actor.items.get(wolfId).name).toBe("Werewolf");
+    expect((await svc.tick(actor)).ended).toEqual([]);
+    const end = await svc.tick(actor);
+    expect(end.ended).toEqual(["Werewolf"]);
+    expect(flag(actor).active.race).toBe(human.id);
+    expect(actor.items.get(wolfId)).toBeUndefined();
+  });
+  it("a ring gives Werewolf while worn; taking it off takes it away; using the same DNA twice never makes a copy", async () => {
+    const { actor, svc, add, items } = world();
+    const ring = add({ name: "Ring", flags: { [M]: { item: R({ kind: "item", dnaGrants: [{ id: "g", dna: "Item.wolf", mode: "give", lasts: "equipped", activate: "no" }] }) } }, system: { equipped: true, quantity: 1 } });
+    expect((await svc.sync(actor)).gained.map((g) => g.name)).toEqual(["Werewolf"]);
+    await svc.sync(actor);
+    expect([...items.values()].filter((i) => i.name === "Werewolf").length).toBe(1);
+    ring._source.system.equipped = false;
+    expect((await svc.sync(actor)).ended).toEqual(["Werewolf"]);
+  });
+  it("evolve Semi-Werewolf into Werewolf keeps its field (Example B); nothing happens without it", async () => {
+    const { actor, svc, add } = world();
+    const semi = (await svc.ensureOwned(actor, "Item.semi")).item;
+    actor._source.flags[M].dna = { schemaVersion: 1, active: { race: semi.id }, sources: { [semi.id]: [{ id: "g", kind: "gm" }] } };
+    const claw = add({ name: "Werewolf Claw", flags: { [M]: { item: R({ kind: "item" }) } } });
+    claw.actor = actor;
+    const r = await svc.use(claw, { dnaGrants: [{ id: "e", dna: "Item.wolf", mode: "evolve", from: "Item.semi", lasts: "permanent" }] });
+    expect(r.evolved).toEqual([{ from: "Semi-Werewolf", to: "Werewolf" }]);
+    expect(actor.items.get(flag(actor).active.race).name).toBe("Werewolf");
+    expect(actor.items.get(semi.id)).toBeUndefined();
+    expect((await svc.use(claw, { dnaGrants: [{ id: "e", dna: "Item.wolf", mode: "evolve", from: "Item.semi", lasts: "permanent" }] })).evolved).toEqual([]);
+  });
+});
+
+describe("Configure → DNA rows", () => {
+  it("rows show the right choices; add, remove and evolve keep the rules valid", () => {
+    let d = dnaGrantEdit({}, "dnaGrants.add", "1");
+    expect(d.dnaGrants).toHaveLength(1);
+    d = dnaGrantEdit(d, "dnaGrants.0.mode", "evolve");
+    expect(d.dnaGrants[0]).toMatchObject({ mode: "evolve", lasts: "permanent", from: "" });
+    const v = buildDnaGrantsView({ draft: d, dna: [{ uuid: "Item.w", name: "Werewolf", rarity: "epic", fields: ["race"] }], fields: [{ id: "race", label: "Race" }], L: (k) => k });
+    expect(v.rows[0].evolve).toBe(true);
+    expect(v.rows[0].lasts.map((o) => o.value)).toEqual(["permanent"]);
+    expect(v.rows[0].activates).toBeNull();
+    expect(dnaGrantEdit(d, "dnaGrants.remove", d.dnaGrants[0].id).dnaGrants).toEqual([]);
+    expect(dnaGrantEdit(d, "name", "x")).toBeNull();
+  });
+});

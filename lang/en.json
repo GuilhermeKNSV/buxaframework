@@ -4675,7 +4675,45 @@
         "evolved": "{actor}'s {from} evolved into {to}.",
         "ended": "{actor}'s {name} DNA wore off.",
         "back": "{field} is {name} again."
-      }
+      },
+      "Cfg": {
+        "Section": "DNA",
+        "Desc": "What this does with DNA. Given DNA goes to the character's DNA tab; for some turns or while worn it goes away again and the field gets back what it had.",
+        "NoDna": "No DNA in the world yet: make one with New item → DNA.",
+        "PickDna": "Pick a DNA…",
+        "What": "What",
+        "From": "Evolves from",
+        "Into": "into",
+        "Dna": "DNA",
+        "Remove": "Remove this row",
+        "How": "How long",
+        "Turns": "Turns",
+        "TurnsWord": "turns",
+        "ActiveLabel": "Make it active",
+        "Field": "In which field",
+        "FirstFit": "first field it fits",
+        "Add": "DNA",
+        "Mode": {
+          "give": "Give",
+          "evolve": "Evolve"
+        },
+        "Lasts": {
+          "permanent": "For good, when used",
+          "turns": "For some turns, when used",
+          "equipped": "While worn",
+          "carried": "While carried"
+        },
+        "Activate": {
+          "no": "Only add it to the collection",
+          "empty": "Make it active if the field is empty",
+          "replace": "Make it active, replacing what is there"
+        }
+      },
+      "TempTurns": "{n} turns",
+      "TempTurn": "1 turn",
+      "TempItem": "while worn",
+      "Temporary": "Temporary",
+      "BackTo": "back to {name}"
     }
   }
 }

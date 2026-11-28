@@ -17,6 +17,17 @@ export function buildDnaView({ cfg, owned, flag, isGM, isOwner, query = "", filt
   const rarityOf = (o) => (RARITIES.includes(o.rules?.rarity) ? o.rules.rarity : "common");
   const look = (o) => ({ id: o.id, name: o.name, img: o.img, rarity: rarityOf(o), color: `var(--bxf-rarity-${rarityOf(o)})`, nameColor: `var(--bxf-rarity-${rarityOf(o)}-name)` });
   const labelOf = (id) => defs.find((f) => f.id === id)?.label ?? id;
+  // Phase 2: a DNA held only by temporary sources says so (turns left, or while an item is worn / carried).
+  const tempOf = (id) => {
+    const list = dna.sources[id] ?? [];
+    if (!list.length || list.some((x) => x.kind === "gm" || x.kind === "permanent")) return "";
+    const timed = list.filter((x) => x.kind === "timed").map((x) => Number(x.left) || 0);
+    return timed.length ? L(Math.max(...timed) === 1 ? "BUXA.Dna.TempTurn" : "BUXA.Dna.TempTurns").replace("{n}", Math.max(...timed)) : L("BUXA.Dna.TempItem");
+  };
+  const backOf = (fieldId, id) => {
+    const s = (dna.sources[id] ?? []).find((x) => x.field === fieldId && x.fallback);
+    return s ? byId.get(s.fallback)?.name ?? "" : "";
+  };
 
   const fields = defs.map((f) => {
     const cur = byId.get(dna.active[f.id]) ?? null;
@@ -26,7 +37,8 @@ export function buildDnaView({ cfg, owned, flag, isGM, isOwner, query = "", filt
       active: cur ? look(cur) : null,
       canSwitch: canSwitch(f, { isGM, isOwner }),
       locked: !canSwitch(f, { isGM, isOwner }),
-      hint: cur ? L(`BUXA.Rarity.${rarityOf(cur)}`) : fitting.length ? L(fitting.length === 1 ? "BUXA.Dna.FitsOne" : "BUXA.Dna.Fits").replace("{n}", fitting.length) : L("BUXA.Dna.NoneFits")
+      hint: cur && tempOf(cur.id) ? [L("BUXA.Dna.Temporary"), tempOf(cur.id), backOf(f.id, cur.id) ? L("BUXA.Dna.BackTo").replace("{name}", backOf(f.id, cur.id)) : ""].filter(Boolean).join(" · ")
+        : cur ? L(`BUXA.Rarity.${rarityOf(cur)}`) : fitting.length ? L(fitting.length === 1 ? "BUXA.Dna.FitsOne" : "BUXA.Dna.Fits").replace("{n}", fitting.length) : L("BUXA.Dna.NoneFits")
     };
   });
 
@@ -38,7 +50,8 @@ export function buildDnaView({ cfg, owned, flag, isGM, isOwner, query = "", filt
       ...look(o),
       rarityLabel: L(`BUXA.Rarity.${rarityOf(o)}`),
       fits: fitsOf(o.rules).map(labelOf).join(" · "),
-      activeIn: where.has(o.id) ? labelOf(where.get(o.id)) : ""
+      activeIn: where.has(o.id) ? labelOf(where.get(o.id)) : "",
+      temp: tempOf(o.id)
     }));
 
   return {

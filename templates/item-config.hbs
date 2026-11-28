@@ -19,6 +19,29 @@
   <div class="bxf-config__main">
     {{#if rewardEdit}}<div class="bxf-rewardbar" role="note"><i class="fa-solid fa-gift" inert></i><span>{{localize "BUXA.Evo.Cfg.rewardOf"}} <b>{{rewardEdit.name}}</b>. {{localize "BUXA.Evo.Cfg.rewardSay"}}</span><button type="button" class="bxf-btn bxf-btn--primary" data-evo-reward-done>{{localize "BUXA.Evo.Cfg.done"}}</button></div>{{/if}}
     {{#if rpc}}<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="roleplay">{{> bxf-rp-config rpc}}</section>{{/if}}
+    {{!-- ADR 0017 phase 2: what this item or skill does with DNA. --}}
+    {{#if dnaGrants}}<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="dnagrants">
+      <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Dna.Cfg.Section"}}</h2><p class="bxf-config__desc">{{localize "BUXA.Dna.Cfg.Desc"}}</p></div></header>
+      {{#if dnaGrants.none}}<p class="bxf-config__desc">{{localize "BUXA.Dna.Cfg.NoDna"}}</p>{{/if}}
+      {{#each dnaGrants.rows}}
+      <div class="bxf-card2 bxf-dnag">
+        <div class="bxf-dnag__row">
+          <select data-path="dnaGrants.{{i}}.mode" aria-label="{{localize "BUXA.Dna.Cfg.What"}}">{{#each modes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          {{#if evolve}}<select data-path="dnaGrants.{{i}}.from" aria-label="{{localize "BUXA.Dna.Cfg.From"}}">{{#each fromOpts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select><span class="bxf-dnag__into">{{localize "BUXA.Dna.Cfg.Into"}}</span>{{/if}}
+          <select class="bxf-dnag__dna" data-path="dnaGrants.{{i}}.dna" aria-label="{{localize "BUXA.Dna.Cfg.Dna"}}"{{#if color}} style="color: {{color}}"{{/if}}>{{#each dnaOpts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          <button type="button" class="bxf-dnag__del" data-seg-path="dnaGrants.remove" data-seg-value="{{id}}" aria-label="{{localize "BUXA.Dna.Cfg.Remove"}}">✕</button>
+        </div>
+        <div class="bxf-dnag__row">
+          <select data-path="dnaGrants.{{i}}.lasts" aria-label="{{localize "BUXA.Dna.Cfg.How"}}">{{#each lasts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          {{#if timed}}<input type="number" min="1" max="99" data-path="dnaGrants.{{i}}.turns" data-type="int" value="{{turns}}" aria-label="{{localize "BUXA.Dna.Cfg.Turns"}}"><span class="bxf-dnag__into">{{localize "BUXA.Dna.Cfg.TurnsWord"}}</span>{{/if}}
+          {{#if activates}}<select data-path="dnaGrants.{{i}}.activate" aria-label="{{localize "BUXA.Dna.Cfg.ActiveLabel"}}">{{#each activates}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+          {{#if fieldOpts}}<select data-path="dnaGrants.{{i}}.field" aria-label="{{localize "BUXA.Dna.Cfg.Field"}}">{{#each fieldOpts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+        </div>
+        {{#if err}}<p class="bxf-dnag__err">{{err}}</p>{{/if}}
+      </div>
+      {{/each}}
+      <button type="button" class="bxf-btn bxf-dnag__add" data-seg-path="dnaGrants.add" data-seg-value="1">+ {{localize "BUXA.Dna.Cfg.Add"}}</button>
+    </section>{{/if}}
     {{!-- ADR 0017: the DNA fields this DNA can be active in. --}}
     {{#if dnaFits}}<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="dna">
       <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Dna.FitsIn"}}</h2><p class="bxf-config__desc">{{localize "BUXA.Dna.FitsHint"}}</p></div></header>

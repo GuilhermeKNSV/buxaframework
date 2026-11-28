@@ -64,3 +64,24 @@
   .bxf .bxf-dna-inject em { font-style: normal; font-size: 12px; color: var(--bxf-ink-muted); }
   .bxf .bxf-dna-inject__on { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 }
+
+@layer bxf.features {
+  /* Configure → DNA rows (ADR 0017 phase 2): two lines of plain choices per DNA. */
+  .bxf .bxf-dnag { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; margin-bottom: 8px; }
+  .bxf .bxf-dnag__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+  .bxf .window-content .bxf-dnag__row > select { width: auto; max-width: 100%; flex: 0 1 auto; min-width: 0; }
+  .bxf .window-content .bxf-dnag__row > select.bxf-dnag__dna { flex: 1 1 180px; font-weight: 600; }
+  .bxf .window-content .bxf-dnag__row > input[type=number] { width: 64px; height: 30px; flex: none; }
+  .bxf .bxf-dnag__into { font-size: 12.5px; color: var(--bxf-ink-muted); }
+  .bxf .window-content .bxf-dnag__del { flex: none; width: 28px; height: 28px; margin-left: auto; padding: 0; border: 1px solid transparent; background: none; color: var(--bxf-ink-faint); }
+  .bxf .window-content .bxf-dnag__del:hover { color: var(--bxf-invalid); border-color: var(--bxf-line-strong); }
+  .bxf .bxf-dnag__err { margin: 0; font-size: 12px; color: var(--bxf-invalid); }
+}
+@layer bxf.features {
+  .bxf .window-content .bxf-btn.bxf-dnag__add { align-self: flex-start; flex: none; height: 30px; padding: 0 14px; width: auto; }
+}
+@layer bxf.features {
+  /* Phase 2: a temporary DNA's mark under its picture (dashed, cool colour: it will go away). */
+  .bxf .bxf-dna__art { position: relative; display: inline-block; }
+  .bxf .bxf-dna__temp { position: absolute; left: 50%; bottom: 0; translate: -50% 0; white-space: nowrap; padding: 0 5px; background: var(--bxf-surface-0); border: 1px dashed var(--bxf-rarity-rare); color: var(--bxf-rarity-rare-name); font: 700 9.5px var(--bxf-font-sans); }
+}

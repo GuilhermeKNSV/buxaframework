@@ -24,7 +24,8 @@ import { wireLiveEdits } from "./item-live.mjs";
 import { buildDiscoveryView } from "./discovery-context.mjs";
 import { followTemplate } from "../../core/items/template.mjs";
 import { findCopies, saveForAll, askSaveForAll } from "./save-for-all.mjs";
-import { buildConfigNav, dnaFitsView } from "./config-nav.mjs";
+import { buildConfigNav, dnaFitsView, dnaGrantsFor } from "./config-nav.mjs";
+import { dnaGrantEdit } from "./dna-grant-config.mjs";
 import { wireConfigFind } from "./config-find.mjs";
 import { chargeEdit } from "./charges-context.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
@@ -191,6 +192,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       const context = await super._prepareContext(options);
       const out = this.#context(context);
       out.dnaFits = this.draft.kind === "dna" ? dnaFitsView(this.draft, env.game.settings.get(MODULE_ID, "progression")) : null;
+      out.dnaGrants = !["dna", "effect"].includes(this.draft.kind) ? dnaGrantsFor(this.draft, env, this.errors) : null;
       // Board 84 A: the left list from what this item uses.
       out.nav = buildConfigNav(out, this.draft, { L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), errors: this.errors });
       return out;
@@ -357,6 +359,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         this.draft = setPath(this.draft, "uses.recharge.turns", raw ? { every: 3, rule: "own" } : null);
       }
       else if (roleplayEdit(this.draft, path, raw)) this.draft = roleplayEdit(this.draft, path, raw);
+      else if (dnaGrantEdit(this.draft, path, raw)) this.draft = dnaGrantEdit(this.draft, path, raw); // ADR 0017 phase 2
       else if (path === "requirement.on") this.draft = { ...this.draft, requirement: raw ? { level: 1 } : null };
       // ADR 0017: a DNA's "Fits in" fields toggle one by one.
       else if (path === "dna.fit") { const cur = this.draft.dna?.fields ?? []; this.draft = { ...this.draft, dna: { fields: cur.includes(raw) ? cur.filter((x) => x !== raw) : [...cur, raw] } }; }

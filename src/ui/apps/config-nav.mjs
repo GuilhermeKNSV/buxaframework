@@ -1,3 +1,4 @@
+import { buildDnaGrantsView } from "./dna-grant-config.mjs";
 /**
  * Configure's left list (board 84 A, owner 2026-11-27: "I get lost"; no questionnaire). Pure.
  * Plain section names. The sections this item uses come first, each with one line of what is set; the rest sit in a
@@ -40,6 +41,8 @@ export function buildConfigNav(c, draft, { L, F, errors = {} }) {
   if (c.rpc) add("roleplay", L("BUXA.Rp.Group"), c.rpc.count, "");
   if (c.evoc) add("evolutions", L("BUXA.Evo.Cfg.group"), c.evoc.count, n("BUXA.Config.Nav.nEvolutions", c.evoc.count ?? 0));
   if (c.skc) add("skills", L("BUXA.SkillCfg.Group"), c.skc.learn || (c.skc.branch && c.skc.moves?.length), "");
+  // ADR 0017 phase 2: what an item or skill does with DNA (give, lend, evolve).
+  if (c.dnaGrants) add("dnagrants", L("BUXA.Dna.Cfg.Section"), c.dnaGrants.count, n("BUXA.Config.Nav.nRules", c.dnaGrants.count), errIn("dnaGrants"));
   // ADR 0017: a DNA lists the header fields it fits.
   if (c.dnaFits) add("dna", L("BUXA.Dna.FitsIn"), true, c.dnaFits.chips.filter((x) => x.on).map((x) => x.label).join(" · ") || L("BUXA.Dna.FitsNone"), errIn("dna"));
   return { used: all.filter((e) => e.used), unused: all.filter((e) => !e.used) };
@@ -53,4 +56,13 @@ export function dnaFitsView(draft, cfg) {
   const on = new Set(draft.dna?.fields ?? []);
   const chips = (cfg?.fields ?? []).filter((f) => f.type === "dna").map((f) => ({ value: f.id, label: f.label, on: on.has(f.id) }));
   return { chips, none: chips.length === 0 };
+}
+
+/** ADR 0017 phase 2: Configure → DNA for an item or skill, with the world's DNA and DNA fields. */
+export function dnaGrantsFor(draft, env, errors) {
+  const M = "buxaframework";
+  const dna = (env.game.items?.contents ?? []).map((i) => ({ i, r: i._source?.flags?.[M]?.item })).filter((x) => x.r?.kind === "dna")
+    .map(({ i, r }) => ({ uuid: i.uuid, name: i.name, rarity: r.rarity ?? "common", fields: r.dna?.fields ?? [] })).sort((a, b) => a.name.localeCompare(b.name));
+  const fields = (env.game.settings.get(M, "progression")?.fields ?? []).filter((f) => f.type === "dna").map((f) => ({ id: f.id, label: f.label }));
+  return buildDnaGrantsView({ draft, dna, fields, L: (k) => env.game.i18n.localize(k), errors });
 }

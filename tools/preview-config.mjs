@@ -12,6 +12,7 @@ import Handlebars from "handlebars";
 import { chromium } from "playwright";
 import { prepareItemConfigView, previewSheetContext } from "../src/ui/apps/item-config-context.mjs";
 import { buildConfigNav } from "../src/ui/apps/config-nav.mjs";
+import { buildDnaGrantsView } from "../src/ui/apps/dna-grant-config.mjs";
 import { SAMPLES, sampleRules, EVOLUTION_SAMPLE } from "../src/services/dev-samples.mjs";
 import { errorsByPath } from "../src/core/forms.mjs";
 import { buildDiscoveryView } from "../src/ui/apps/discovery-context.mjs";
@@ -116,6 +117,11 @@ context.things = buildThingsView({ resources: [{ id: "hp", label: "Health" }, { 
 // Board 73 A: Configure → Roleplay, a letter picture with a custom title and Show to the table on.
 Handlebars.registerPartial("bxf-rp-config", readFileSync(`${root}templates/roleplay/config.hbs`, "utf8"));
 context.rpc = buildRoleplayView({ roleplay: { image: { src: "ui/parchment.jpg", zoom: false, fit: "contain", size: "auto", card: true, title: "custom", titleText: "A letter sealed in red wax", table: true } } }, { L: localize, errors: {} });
+// ADR 0017 phase 2: Configure → DNA (lend Vampire while worn, evolve Semi-Werewolf into Werewolf when used).
+context.dnaGrants = buildDnaGrantsView({ L: localize,
+  draft: { dnaGrants: [{ id: "a", dna: "Item.vamp", mode: "give", lasts: "equipped", activate: "replace", field: "race" }, { id: "b", dna: "Item.wolf", mode: "evolve", from: "Item.semi", lasts: "permanent" }, { id: "c", dna: "Item.wolf", mode: "give", lasts: "turns", turns: 3, activate: "empty", field: "" }] },
+  dna: [{ uuid: "Item.vamp", name: "Vampire", rarity: "legendary", fields: ["race", "subrace"] }, { uuid: "Item.wolf", name: "Werewolf", rarity: "epic", fields: ["race"] }, { uuid: "Item.semi", name: "Semi-Werewolf", rarity: "rare", fields: ["race"] }],
+  fields: [{ id: "race", label: "Race" }, { id: "subrace", label: "Subrace" }] });
 // Board 84 A: the left list from what this item uses.
 context.nav = buildConfigNav(context, { ...written, stacks: [1, 2, 3, 4, 5] }, { L: localize, F: (k, d) => localize(k).replace(/\{(\w+)\}/g, (_, x) => d[x]), errors: {} });
 const body = Handlebars.compile(readFileSync(`${root}templates/item-config.hbs`, "utf8"))(context) + previewHtml;
@@ -133,7 +139,7 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
   const page = await browser.newPage({ viewport: { width: width + 40, height: height + 40 } });
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(600);
-  for (const group of ["roleplay", "evolutions", "overview", "fn-dice", "fn-bonuses", "fn-stacks", "fn-powers", "discovery", "charges", "visuals", "access", "shape", "equipment", "worn", "effects", "storage", "skills"]) {
+  for (const group of ["roleplay", "evolutions", "overview", "fn-dice", "fn-bonuses", "fn-stacks", "fn-powers", "dnagrants", "discovery", "charges", "visuals", "access", "shape", "equipment", "worn", "effects", "storage", "skills"]) {
     await page.evaluate((g) => window.selectTab(g), group);
     await page.screenshot({ path: `${root}design/previews/config-${group}${label}.png` });
     if (group === "fn-dice") {

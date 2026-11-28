@@ -23,7 +23,7 @@
   <div class="bxf-dna__grid">
     {{#each dna.cards}}
     <div class="bxf-dna__card{{#if activeIn}} is-active{{/if}}" data-dna-own="{{id}}" data-item-id="{{id}}" style="--r: {{color}}" tabindex="0">
-      <img src="{{img}}" alt="">
+      <span class="bxf-dna__art"><img src="{{img}}" alt="">{{#if temp}}<span class="bxf-dna__temp">{{temp}}</span>{{/if}}</span>
       <b style="color: {{nameColor}}">{{name}}</b>
       <span class="bxf-dna__rar">{{rarityLabel}}</span>
       {{#if fits}}<span class="bxf-dna__fits">{{fits}}</span>{{/if}}
