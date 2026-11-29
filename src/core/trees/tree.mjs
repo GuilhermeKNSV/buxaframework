@@ -15,7 +15,7 @@ import { RARITY_HEX } from "../rarity.mjs";
  *   builds: { on, swap: "free" | "peace" (out of combat) | "item" (one used up), items: [uuid] } (board 60 C) }
  * A group may have a capstone (a node inside it, learned for free once every other node of the group is learned).
  * A rank may cost a currency (`cur`: its id) instead of the tree's points.
- * node = { id, x, y, size: "sm" | "lg", shape: "square" | "round", img, label, color, rarity, start,
+ * node = { id, x, y, size: "xs" | "sm" | "md" | "lg" | "xl", shape: "square" | "round" | "diamond" | "hex", img, label, color, rarity, start,
  *          lore, ranks: [{ cost, rewards: [reward] }], needs: [need], hidden: "no" | "shape" | "none" }
  * A link a → b: b can be learned once a is learned ("both": either way, like big passive trees).
  * An "or" link (board 60) is an exclusive choice: learning one end locks the other; it is not a path.
@@ -29,8 +29,10 @@ export const TREE_LIMITS = Object.freeze({ nodes: 4000, links: 8000, groups: 400
 export const LOOKS = Object.freeze(["framed", "stars"]);
 export const REFUNDS = Object.freeze(["players", "gm"]);
 export const PROGRESS = Object.freeze(["individual", "shared"]);
-export const SIZES = Object.freeze(["sm", "lg"]);
-export const SHAPES = Object.freeze(["square", "round"]);
+// Owner 2026-11-29: more sizes and shapes.
+export const SIZES = Object.freeze(["xs", "sm", "md", "lg", "xl"]);
+export const SIZE_PX = Object.freeze({ xs: 32, sm: 44, md: 54, lg: 64, xl: 84 });
+export const SHAPES = Object.freeze(["square", "round", "diamond", "hex"]);
 export const HIDDEN = Object.freeze(["no", "shape", "none"]);
 export const REWARD_KINDS = Object.freeze(["item", "skill", "effect", "stat", "exchange", "upgrade", "remove", "tree"]);
 export const SWAPS = Object.freeze(["free", "peace", "item"]);

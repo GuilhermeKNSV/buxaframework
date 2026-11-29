@@ -2,7 +2,7 @@ import { TEMPLATE_ROOT } from "../../data/module.mjs";
 import { createTreeCanvas } from "./tree-canvas.mjs";
 import { inspectorView } from "./editor-inspector.mjs";
 import * as E from "../../core/trees/edit.mjs";
-import { readTree, treeProblems } from "../../core/trees/tree.mjs";
+import { readTree, treeProblems, SIZE_PX } from "../../core/trees/tree.mjs";
 import { notices } from "../base/notices.mjs";
 import { createEditorShare } from "./editor-share.mjs";
 import { openMenu, closeMenu } from "./editor-menu.mjs";
@@ -191,7 +191,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
 
     #dotOf(n, g) {
       const [x, y] = g?.toScreen ? g.toScreen(n.x, n.y) : this.canvas.screenOf(n.x, n.y);
-      const half = (n.size === "lg" ? 64 : 44) * this.canvas.view.scale / 2;
+      const half = (SIZE_PX[n.size] ?? 44) * this.canvas.view.scale / 2;
       return [x + half + 6, y - half - 6];
     }
 

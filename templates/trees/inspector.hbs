@@ -66,7 +66,7 @@
     <label class="bxf-field"><span>{{localize "BUXA.Tree.Name"}}</span><input type="text" data-ins="label" value="{{node.label}}" maxlength="80"></label>
   </div>
   <span class="bxf-ti__cap">{{localize "BUXA.TreeEd.Look"}}</span>
-  <div class="bxf-ti__row"><span class="bxf-seg bxf-seg--sm">{{#each node.size}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-ins-seg="size" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span><span class="bxf-seg bxf-seg--sm">{{#each node.shape}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-ins-seg="shape" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span></div>
+  <div class="bxf-ti__row is-wrap"><span class="bxf-seg bxf-seg--sm bxf-ti__wrap">{{#each node.size}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-ins-seg="size" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span><span class="bxf-seg bxf-seg--sm bxf-ti__wrap">{{#each node.shape}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-ins-seg="shape" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span></div>
   <div class="bxf-ti__row">
     <label class="bxf-field bxf-ti__grow"><span>{{localize "BUXA.TreeEd.Rarity"}}</span><select data-ins="rarity">{{#each node.rarities}}<option value="{{id}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
     <label class="bxf-field"><span>{{localize "BUXA.TreeEd.Border"}}</span><input type="color" data-ins="color" value="{{node.color}}"></label>

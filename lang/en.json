@@ -3898,11 +3898,16 @@
       },
       "Size": {
         "sm": "Small",
-        "lg": "Big"
+        "lg": "Big",
+        "xs": "Tiny",
+        "md": "Medium",
+        "xl": "Huge"
       },
       "Shape": {
         "square": "Square",
-        "round": "Round"
+        "round": "Round",
+        "diamond": "Diamond",
+        "hex": "Hexagon"
       },
       "Hidden": {
         "no": "Shown",

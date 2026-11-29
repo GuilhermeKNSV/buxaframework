@@ -46,7 +46,7 @@ export function inspectorView(draft, sel, tab, rankAt, ctx) {
     tab: { node: tab === "node", ranks: tab === "ranks", needs: tab === "needs", lore: tab === "lore" },
     node: {
       label: n.label, img: n.img, color: nodeColor(n, draft.color), hasColor: Boolean(n.color), start: n.start, lore: n.lore,
-      size: seg("Size", ["sm", "lg"], n.size), shape: seg("Shape", ["square", "round"], n.shape), hidden: seg("Hidden", ["no", "shape", "none"], n.hidden).map((o) => ({ ...o, say: L(`BUXA.TreeEd.HiddenSay.${o.id}`) })),
+      size: seg("Size", ["xs", "sm", "md", "lg", "xl"], n.size), shape: seg("Shape", ["square", "round", "diamond", "hex"], n.shape), hidden: seg("Hidden", ["no", "shape", "none"], n.hidden).map((o) => ({ ...o, say: L(`BUXA.TreeEd.HiddenSay.${o.id}`) })),
       rarities: RARITIES.map((id) => ({ id, label: L(`BUXA.Rarity.${id}`), on: id === n.rarity, color: rarityColorVar(id) })),
       // Board 91: from this node on, only N nodes ahead.
       fog: { on: n.fog?.on === true, ahead: n.fog?.ahead ?? 1 }

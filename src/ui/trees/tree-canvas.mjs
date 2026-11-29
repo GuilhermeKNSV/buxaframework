@@ -1,5 +1,5 @@
 import { nodeIcon, nodeStatText, treeIconsOn } from "../base/gives.mjs";
-import { nodeColor } from "../../core/trees/tree.mjs";
+import { nodeColor, SIZE_PX } from "../../core/trees/tree.mjs";
 /**
  * The skill tree drawing (board 59, owner 2026-11-14): one <canvas>, so very big trees (thousands of nodes) stay fast.
  * - Pan (drag), zoom (wheel, around the pointer), fit, focus a node.
@@ -15,7 +15,7 @@ import { nodeColor } from "../../core/trees/tree.mjs";
  *   { set({ tree, states, look }), fit(), focus(id), view, setView(v), highlight(ids), select(ids), reindex(), hitAt(cx, cy),
  *     worldAt(cx, cy), screenOf(x, y), destroy() }
  */
-const SIZE = { sm: 44, lg: 64 };
+const SIZE = SIZE_PX;
 const CELL = 256;
 const MIN = 0.06;
 const MAX = 3;
@@ -329,7 +329,8 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     const size = SIZE[n.size] * s;
     const [x, y] = toScreen(n.x, n.y);
     const c = colorOf(n);
-    const round = data.look === "stars" || n.shape === "round";
+    const shape = data.look === "stars" ? "round" : n.shape;
+    const round = shape === "round";
     const learned = st.state === "learned" || st.state === "maxed";
     // Far out: a dot.
     if (detail < 9) {
@@ -340,7 +341,14 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
       return false;
     }
     const half = size / 2;
-    const path = () => { ctx.beginPath(); if (round) ctx.arc(x, y, half, 0, Math.PI * 2); else ctx.rect(x - half, y - half, size, size); };
+    // Owner 2026-11-29: diamond and hexagon nodes too.
+    const path = () => {
+      ctx.beginPath();
+      if (round) ctx.arc(x, y, half, 0, Math.PI * 2);
+      else if (shape === "diamond") { ctx.moveTo(x, y - half * 1.15); ctx.lineTo(x + half * 1.15, y); ctx.lineTo(x, y + half * 1.15); ctx.lineTo(x - half * 1.15, y); ctx.closePath(); }
+      else if (shape === "hex") { for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + (k * Math.PI) / 3; const px = x + half * 1.08 * Math.cos(a); const py = y + half * 1.08 * Math.sin(a); if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py); } ctx.closePath(); }
+      else ctx.rect(x - half, y - half, size, size);
+    };
     ctx.save();
     // Fill.
     const fill = ctx.createRadialGradient(x, y - half * 0.3, 0, x, y, half * 1.2);
@@ -384,7 +392,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     }
     // Border.
     path();
-    ctx.lineWidth = Math.max(1, (n.size === "lg" ? 3 : 2) * Math.min(1.4, s));
+    ctx.lineWidth = Math.max(1, (SIZE[n.size] >= 64 ? 3 : 2) * Math.min(1.4, s));
     ctx.strokeStyle = st.state === "hidden" ? "#3a4258" : learned || st.state === "can" ? c : "#3a4258";
     if (st.state === "can" || st.state === "hidden") ctx.setLineDash([5 * Math.max(0.6, s), 4 * Math.max(0.6, s)]);
     ctx.stroke();
