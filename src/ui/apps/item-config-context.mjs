@@ -146,7 +146,9 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
     const roll = d.isDiceKind ? sel(d.rollMode).value : "normal";
     const summary = [parts.join(" "), roll === "normal" ? "" : L(`BUXA.Config.Summary.${roll}`)].filter(Boolean).join(" · ");
     const isMain = (draft.display?.mainDice ?? args.defaults?.item?.mainDice ?? "first") === src.id || ((draft.display?.mainDice ?? args.defaults?.item?.mainDice ?? "first") === "first" && i === 0);
-    return { ...d, summary, isMain, title: src.label || L("BUXA.Config.Untitled") };
+    // Board 92: what this roll costs when it is rolled.
+    const cost = { resources: [{ value: "", label: L("BUXA.Config.NoCost"), selected: !src.cost?.resource }, ...resources.map((r) => ({ value: r.id, label: r.label, selected: r.id === src.cost?.resource }))], amount: src.cost?.amount ?? 0, on: Boolean(src.cost?.resource) };
+    return { ...d, summary, isMain, cost, title: src.label || L("BUXA.Config.Untitled") };
   });
 
   const bonuses = base.bonuses.map((b, i) => {
@@ -208,6 +210,8 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
   return {
     ...base,
     dice,
+    // Board 92: an item with several rolls says how a use rolls them.
+    rollUse: draft.dice.length > 1 ? ["each", "sum", "pick"].map((v) => ({ value: v, label: L(`BUXA.Config.RollUse.${v}`), selected: (draft.rollUse ?? "each") === v })) : null,
     bonuses,
     effects,
     accessLines,

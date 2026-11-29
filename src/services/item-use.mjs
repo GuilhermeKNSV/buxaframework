@@ -2,6 +2,7 @@ import { MODULE_ID } from "../data/module.mjs";
 import { canUse, spendOne, exhaustOutcome, readUsed, restoreBy, buttonCost, chargeState } from "../core/items/uses.mjs";
 import { resolveDice } from "../core/items/dice.mjs";
 import { rollableDice } from "../core/items/template.mjs";
+import { planRolls, rollCosts, rollText } from "../core/items/roll-plan.mjs";
 import { runTransaction } from "./transactions.mjs";
 import { readPlacements } from "../core/inventory/board.mjs";
 import { readBags, contentsOf } from "../core/storage/storage.mjs";
@@ -34,7 +35,7 @@ function holdsContents(item) {
  *         journal, logger }
  * The chat card follows the user's roll mode (items R76): postChat is given everything the card shows.
  */
-export function createItemUse({ gateway, roll, postChat, deleteItem, createTransformed, transformInPlace = null, resources = null, effects = null, learnFrom = null, stackDocs = null, statsOf = null, journal, logger }) {
+export function createItemUse({ gateway, roll, postChat, deleteItem, createTransformed, transformInPlace = null, resources = null, effects = null, learnFrom = null, stackDocs = null, statsOf = null, pickRoll = null, journal, logger }) {
   const busy = new Set();
   // Board 68 C: what the item does with stacks (needs, use up, give, if), around the use below.
   const stacks = effects?.list && stackDocs ? createItemStacks({ effects, docs: stackDocs, roll }) : null;
@@ -128,7 +129,7 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
 
   const afterUse = [];
   /** @returns {Promise<{ok:boolean, reason?:string, result?:object, outcome?:object}>} */
-  async function use(item, rules, { stats = null } = {}) {
+  async function use(item, rules, { stats = null, roll: rollChoice = null } = {}) {
     if (busy.has(item.uuid)) return { ok: false, reason: "already-using" };
     busy.add(item.uuid);
     try {
@@ -144,19 +145,48 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
       // Attached effects: targets are settled before anything is charged (a closed picker or no target costs nothing).
       const prepared = effects ? await effects.prepareUse(item, rules) : { ok: true, plan: null };
       if (!prepared.ok) return prepared;
+      // Board 92: an item with several rolls rolls each, adds them, or asks which one (before anything is spent).
+      // Only Revealed dice can be rolled, from any path (items R90).
+      const entries = rollableDice(rules);
+      let plan = planRolls(rules, entries, rollChoice);
+      if (plan.ask) {
+        const pick = pickRoll ? await pickRoll(item, entries) : 0;
+        if (pick === null || pick === undefined) return { ok: false, reason: "cancelled" };
+        plan = planRolls(rules, entries, pick);
+      }
+      const numbers = statsOf?.(item.actor) ?? stats;
+      const resolved = plan.chosen.map((e) => ({ e, r: resolveDice(e, numbers) }));
+      if (resolved.some((x) => !x.r.known)) return { ok: false, reason: "dice-unresolved" };
+      // Each roll's own cost, paid only for the rolls made.
+      const costs = item.actor && resources ? rollCosts(plan.chosen) : [];
+      for (const c of costs) if ((resources.get(item.actor, c.resource)?.value ?? 0) < c.amount) return { ok: false, reason: "cannot-afford", cost: c };
       const spent = await spend(item, rules);
       if (!spent.ok) return spent;
+      const paid = [];
+      for (const c of costs) {
+        const res = await resources.change(item.actor, c.resource, -c.amount);
+        if (res?.ok === false) { for (const p of paid) await resources.change(item.actor, p.resource, p.amount); await undoSpend(item, spent); return { ok: false, reason: "cannot-afford", cost: c }; }
+        paid.push(c);
+      }
+      const giveBack = async () => { for (const p of paid) await resources.change(item.actor, p.resource, p.amount); await undoSpend(item, spent); };
 
       let result = null;
-      // Only Revealed dice can be rolled, from any path (items R90).
-      const entry = rollableDice(rules)[0];
-      if (entry) {
-        // ADR 0018: the owner's Buxa numbers and formulas when the service knows them.
-        const r = resolveDice(entry, statsOf?.(item.actor) ?? stats);
-        if (!r.known) {
-          await undoSpend(item, spent);
-          return { ok: false, reason: "dice-unresolved" };
+      const more = [];
+      const entry = plan.chosen[0] ?? null;
+      if (resolved.length > 1) {
+        try {
+          if (plan.mode === "sum") result = await roll(resolved.map((x) => `(${rollText(x.e, x.r)})`).join(" + "));
+          else {
+            result = await roll(rollText(resolved[0].e, resolved[0].r));
+            for (const x of resolved.slice(1)) more.push({ roll: await roll(rollText(x.e, x.r)), label: x.e.name || x.e.label || "" });
+          }
+        } catch (error) {
+          logger?.error("item roll failed", error);
+          await giveBack();
+          return { ok: false, reason: "roll-failed" };
         }
+      } else if (entry) {
+        const r = resolved[0].r;
         // Range and Fixed bring their own roll (a formula's steps ride along as the roll's label).
         const one = r.roll ? (r.steps ? `${r.roll}[${r.steps.replace(/[[\]]/g, "")}]` : r.roll) : `${r.count}d${r.faces}${r.flat ? (r.flat > 0 ? `+${r.flat}` : `${r.flat}`) : ""}`;
         const formula = entry.rollMode === "advantage" ? `{${one},${one}}kh` : entry.rollMode === "disadvantage" ? `{${one},${one}}kl` : one;
@@ -164,7 +194,7 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
           result = await roll(formula);
         } catch (error) {
           logger?.error("item roll failed", error);
-          await undoSpend(item, spent);
+          await giveBack();
           return { ok: false, reason: "roll-failed" };
         }
       }
@@ -173,7 +203,7 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
       if (prepared.plan) {
         const fx = await effects.runUse(item, prepared.plan);
         if (!fx.ok) {
-          await undoSpend(item, spent);
+          await giveBack();
           return { ok: false, reason: "effect-failed", effects: fx.results };
         }
         applied = fx.results;
@@ -207,7 +237,7 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
       const outcome = spent.after ? exhaustOutcome(rules, spent.after, { holdsContents: holdsContents(item) }) : { action: "none" };
       const charges = spent.after ? chargeState(rules, spent.after) : null;
       try {
-        await postChat(item, { roll: result, changes, charges, outcome, dice: entry ?? null, effects: applied });
+        await postChat(item, { roll: result, more, changes, charges, outcome, dice: entry ?? null, effects: applied });
       } catch (error) {
         logger?.warn(`chat card for "${item.name}" failed; the use still counts`, error);
       }

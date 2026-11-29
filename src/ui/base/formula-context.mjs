@@ -14,6 +14,9 @@ export function setupFormulaContext(deps) {
 
 const cfg = () => ctx.registry?.get?.("progression") ?? null;
 
+/** The world's progression config (resources, attributes…), or null before setup. */
+export const worldProgression = () => cfg();
+
 /** Names for the formula box. */
 export function worldFormulaNames() {
   const c = cfg();

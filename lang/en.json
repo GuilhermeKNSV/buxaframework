@@ -803,7 +803,16 @@
       "RangeFrom": "From",
       "RangeTo": "To",
       "Amount": "Number",
-      "UseFormula": "Formula"
+      "UseFormula": "Formula",
+      "RollCost": "Costs",
+      "NoCost": "Nothing",
+      "RollUseLabel": "Using the item",
+      "RollUse": {
+        "each": "Each on its own",
+        "sum": "All added",
+        "pick": "Pick one"
+      },
+      "RollUseHint": "Each on its own: every roll, every result. All added: one total. Pick one: Use (or right-click) asks which roll; each roll spends its own cost."
     },
     "Roll": {
       "advantage": "Advantage",
@@ -1391,7 +1400,9 @@
         "AlreadyFull": "Already full",
         "NoScene": "Open a scene first",
         "DeleteFrom": "Removes it from {actor}",
-        "NoActions": "No actions"
+        "NoActions": "No actions",
+        "UseRoll": "Use · {roll}",
+        "RollCost": "costs {n}"
       },
       "SortBy": {
         "name": "By name",
@@ -4881,6 +4892,12 @@
       "Reset": "Whole picture again",
       "Turn": "Turn",
       "Whole": "Show the whole picture (no cropping)"
+    },
+    "RollPick": {
+      "Title": "Pick a roll",
+      "All": "All of them",
+      "AllHint": "each on its own",
+      "Short": "not enough"
     }
   }
 }

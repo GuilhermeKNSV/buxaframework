@@ -199,3 +199,40 @@ describe("stacks in the use pipeline (board 68 C)", () => {
     expect(effects.react).toHaveBeenCalledWith(doc.actor, "used");
   });
 });
+
+describe("several rolls on one item (board 92)", () => {
+  const two = (extra = {}) => ({ ...defaultItemRules(), dice: [dice, { ...dice, id: "d2", name: "Sweep", count: 1, faces: 4, bonus: 0, cost: { resource: "st", amount: 5 } }], ...extra });
+  const withActor = (stamina) => {
+    const formulas = [];
+    const posted = [];
+    const logger = silentLogger();
+    const gateway = createWriteGateway({ moduleId: M, deleteOperator: () => new ForcedDeletion(), logger });
+    const doc = makeDoc({ system: { quantity: 1 } }, { uuid: "Actor.a.Item.i" });
+    doc.isOwner = true;
+    doc.actor = { id: "a" };
+    let left = stamina;
+    const resources = { get: () => ({ value: left, label: "Stamina" }), change: async (_a, _r, d) => { left += d; return { ok: true }; } };
+    const uses = createItemUse({ gateway, roll: async (f) => { formulas.push(f); return { total: 5, formula: f }; }, postChat: async (_i, card) => posted.push(card), deleteItem: vi.fn(), createTransformed: vi.fn(), resources, logger });
+    return { doc, uses, formulas, posted, left: () => left };
+  };
+  it("each on its own: every roll, the costs paid", async () => {
+    const t = withActor(10);
+    const r = await t.uses.use(t.doc, two());
+    expect(r.ok).toBe(true);
+    expect(t.formulas).toEqual(["2d6[Hit]+1", "1d4[Sweep]"]);
+    expect(t.posted[0].more).toHaveLength(1);
+    expect(t.left()).toBe(5);
+  });
+  it("all added: one roll; a chosen roll alone; not enough stops before anything", async () => {
+    const t = withActor(10);
+    await t.uses.use(t.doc, two({ rollUse: "sum" }));
+    expect(t.formulas).toEqual(["(2d6[Hit]+1) + (1d4[Sweep])"]);
+    const u = withActor(10);
+    await u.uses.use(u.doc, two({ rollUse: "pick" }), { roll: 0 });
+    expect(u.formulas).toEqual(["2d6+1"]);
+    expect(u.left()).toBe(10);
+    const v = withActor(2);
+    expect((await v.uses.use(v.doc, two())).reason).toBe("cannot-afford");
+    expect(v.formulas).toEqual([]);
+  });
+});

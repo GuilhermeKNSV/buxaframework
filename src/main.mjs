@@ -155,7 +155,7 @@ Hooks.once("init", () => {
   const skillsSetup = setupSkills({ env: globalThis, gateway: runtime.gateway, registry: runtime.registry });
   const itemUse = createItemUse({
     gateway: runtime.gateway, learnFrom: (item) => skillsSetup.learnFrom(item),
-    logger: runtime.logger, statsOf: (actor) => (actor ? progression.diceStats(actor) : null),
+    logger: runtime.logger, statsOf: (actor) => (actor ? progression.diceStats(actor) : null), pickRoll: async (item, entries) => (await import("./ui/base/roll-pick.mjs")).pickRoll(globalThis, item, entries),
     roll: rollDice,
     effects: effectRuntime, stackDocs: { targets: () => [...(game.user.targets ?? [])].map((t) => t.actor).filter(Boolean), fromUuid: (u) => foundry.utils.fromUuid(u), user: () => game.user },
     // Items R75-R76: one card per use (changes, charges left, outcome); the roll is attached when there is one.
@@ -172,7 +172,7 @@ Hooks.once("init", () => {
       // Effects waiting for the GM travel with the message (owner 2026-11-12; ui/chat/effect-confirm).
       const pending = (card.effects ?? []).filter((e) => e.pending).map(({ id, name, rarity, target, targetName, item: it, attachment, by, stack }) => ({ id, name, rarity, target, targetName, item: it, attachment, by, ...(stack ? { stack } : {}) }));
       const flags = pending.length ? { [MODULE_ID]: { pending } } : {};
-      if (card.roll) return card.roll.toMessage({ speaker, flavor: content, flags }, { messageMode });
+      if (card.roll) { const m = await card.roll.toMessage({ speaker, flavor: content, flags }, { messageMode }); for (const x of card.more ?? []) await x.roll.toMessage({ speaker, flavor: `${item.name} · ${x.label}` }, { messageMode }); return m; }
       return Message.create({ speaker, content, flags }, { messageMode });
     },
     // Decision D2: transform rewrites the same item (id, inventory spot, contents kept), records its new origin, resets usage.

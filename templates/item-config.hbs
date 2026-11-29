@@ -230,9 +230,12 @@
               {{#if showModifier}}<div class="bxf-field"><span>{{localize "BUXA.Config.Bonus"}}</span><div class="bxf-stepper{{#if err.bonus}} is-invalid{{/if}}"><button type="button" data-step-path="{{path}}.bonus" data-step="-1" aria-label="−">−</button><input type="text" inputmode="numeric" data-path="{{path}}.bonus" data-type="int" value="{{bonus}}" aria-label="{{localize "BUXA.Config.Bonus"}}"><button type="button" data-step-path="{{path}}.bonus" data-step="1" aria-label="+">+</button></div></div>{{/if}}
               {{#unless isFixedKind}}<div class="bxf-field"><span>{{localize "BUXA.Config.ShowRange"}}</span><div class="bxf-seg">{{#each range}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{../path}}.range" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div></div>{{/unless}}
               {{#if err.bonus}}<p class="bxf-field-error bxf-span4">{{localize "BUXA.Config.Bonus"}}: {{err.bonus}}</p>{{/if}}
+              {{!-- Board 92: what this roll spends when it is rolled. --}}
+              <div class="bxf-field bxf-span2"><span>{{localize "BUXA.Config.RollCost"}}</span><div class="bxf-inline"><select data-path="{{path}}.cost.resource" aria-label="{{localize "BUXA.Config.RollCost"}}">{{#each cost.resources}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{#if cost.on}}<input type="text" inputmode="numeric" class="bxf-num bxf-rollcost" data-path="{{path}}.cost.amount" data-type="int" value="{{cost.amount}}" aria-label="{{localize "BUXA.Config.Amount"}}">{{/if}}</div></div>
             </div>
           </div>
           {{/each}}
+          {{#if rollUse}}<div class="bxf-card2 bxf-rolluse"><div class="bxf-card2__body"><div class="bxf-field"><span>{{localize "BUXA.Config.RollUseLabel"}}</span><div class="bxf-seg">{{#each rollUse}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="rollUse" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div></div><p class="bxf-config__desc">{{localize "BUXA.Config.RollUseHint"}}</p></div></div>{{/if}}
           <button type="button" class="bxf-addrow" data-action="addDice"><span>+</span>{{localize "BUXA.Config.AddDiceHint"}}</button>
         </div>
 

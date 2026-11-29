@@ -332,3 +332,9 @@
   /* A line's look editor belongs to dice and bonus lines. */
   .bxf .bxf-config:has(.bxf-config__nav :is([data-bxf-tab="fn-stacks"], [data-bxf-tab="fn-powers"]).is-active) .bxf-config__main .bxf-style-panel { display: none; }
 }
+
+/* Board 92: a roll's cost and how a use rolls several. */
+@layer bxf.features {
+  .bxf .window-content .bxf-rollcost { width: 72px; max-width: 72px; flex: 0 0 72px; }
+  .bxf .bxf-rolluse { margin-top: 4px; }
+}
