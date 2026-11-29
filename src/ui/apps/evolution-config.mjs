@@ -53,6 +53,8 @@ export function buildEvolutionConfigView(draft, ui, o) {
     quest: quest ? {
       j: q, base: `${base}.quests.${q}`, name: quest.name, text: quest.text, img: quest.img, need: quest.need, start: quest.start ?? 0, optional: quest.optional, counter: quest.type === "counter",
       type: seg(`${base}.quests.${q}.type`, ["check", "counter"], quest.type, (v) => L(`BUXA.Evo.Cfg.type.${v}`)),
+      // Owner 2026-11-29: a checkbox quest can tick itself when the player reads a journal.
+      reads: quest.type === "check" ? [{ value: "", label: L("BUXA.Evo.Cfg.readNone"), selected: !quest.read }, ...(o.journals ?? []).map((j) => ({ ...j, selected: j.value === quest.read }))] : null,
       rarities: rarityOpts(quest.rarity),
       accent: quest.look?.accent ?? "", hasAccent: Boolean(quest.look?.accent), swatch: quest.look?.accent || rarityColorVar(quest.look?.frame || quest.rarity),
       frames: [{ value: "", label: L("BUXA.Evo.Cfg.frameOwn"), selected: !quest.look?.frame }, ...RARITIES.map((r) => ({ value: r, label: L(`BUXA.Rarity.${r}`), selected: r === quest.look?.frame }))],

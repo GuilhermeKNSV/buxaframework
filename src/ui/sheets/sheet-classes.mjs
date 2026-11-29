@@ -39,6 +39,7 @@ import { createSceneAreas } from "../scene/scene-areas.mjs";
 import { setupJournal } from "../journal/journal-setup.mjs";
 import { createWallet } from "../economy/wallet.mjs";
 import { createSelectDrops } from "../base/select-drop.mjs";
+import { createUseItemRule } from "../apps/use-item.mjs";
 import { setupSummons } from "../summons/summons-setup.mjs";
 import { createSummonConfigClass } from "../summons/summon-config.mjs";
 import { notices } from "../base/notices.mjs";
@@ -354,6 +355,10 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   areas.mount();
   // Board 100: currency balances, Exchange, and Convert on coin items.
   const wallet = createWallet({ env, gateway });
+  // Owner 2026-11-29: an item or skill that needs (and may use up) another item to be used.
+  const useItemRule = createUseItemRule({ env });
+  itemUse?.addUseGate?.((item, rules) => useItemRule.gate(item, rules));
+  itemUse?.addAfterUse?.((item, rules) => useItemRule.after(item, rules));
   // Owner 2026-11-29: dragging a document onto any Buxa picker list picks it.
   createSelectDrops({ env }).install();
   // Board 100: Summons (calling, keeping, auras) and the GM-only Summon settings window.

@@ -11,11 +11,13 @@ import { matchItem } from "../core/trees/rewards.mjs";
  * - stat: nothing written (stats count live from the learned ranks; core/trees/rewards statIncreases).
  * - remove: the character's matching item goes (its data is kept for the refund).
  * - exchange / upgrade: the matching item goes and the new one comes, granted (the old one comes back on refund).
+ * - journal (board 100): the character's players may read that journal (their old access comes back on refund).
+ * - money (board 100): a currency balance goes up (and down again on refund).
  * deps: { moduleId, docs: { resolve(uuid), items(actor) → [{ id, uuid, flags, stats }], data(actor, id) → object,
  *   create(actor, [data]) → [doc], remove(actor, ids), markEffect(actor, id, flags), removeEffect(actor, id) },
  *   skills: { teach(actor, uuid, { extra, intoBranch }) }, effects: { dropCondition(actor, uuid) } }
  */
-export function createTreeRewards({ moduleId, docs, skills, effects }) {
+export function createTreeRewards({ moduleId, docs, skills, effects, journals = null, wallet = null }) {
   const granted = (ctx) => ({ granted: { schemaVersion: 1, tree: ctx.treeId, node: ctx.nodeId, rank: ctx.rank } });
 
   async function give(actor, uuid, ctx) {
@@ -53,6 +55,8 @@ export function createTreeRewards({ moduleId, docs, skills, effects }) {
         await docs.markEffect(actor, r.id, granted(ctx));
         return { kind: "effect", id: r.id };
       }
+      case "journal": { const prev = await journals?.reveal(actor, reward.uuid); return prev ? { kind: "journal", uuid: reward.uuid, prev } : null; }
+      case "money": { await wallet?.add(actor, reward.cur, reward.amount); return wallet ? { kind: "money", cur: reward.cur, amount: reward.amount } : null; }
       case "remove": { const data = await take(actor, reward.uuid); return data ? { kind: "removed", data } : null; }
       case "exchange":
       case "upgrade": {
@@ -74,6 +78,8 @@ export function createTreeRewards({ moduleId, docs, skills, effects }) {
       if (ids.length) await docs.remove(actor, ids);
     }
     if (rec.kind === "effect") await docs.removeEffect(actor, rec.id);
+    if (rec.kind === "journal") await journals?.restore(rec.uuid, rec.prev);
+    if (rec.kind === "money") await wallet?.add(actor, rec.cur, -rec.amount);
     if (rec.kind === "removed" || (rec.kind === "exchange" && rec.removed)) {
       const data = rec.kind === "removed" ? rec.data : rec.removed;
       const { _id, ...rest } = data;

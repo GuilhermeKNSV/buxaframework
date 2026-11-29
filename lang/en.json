@@ -840,7 +840,13 @@
       },
       "CostModeCap": "This roll's cost",
       "UseCost": "Cost to use",
-      "UseCostHint": "Paid every time it is used, before rolling. A roll can add its own cost or replace this one."
+      "UseCostHint": "Paid every time it is used, before rolling. A roll can add its own cost or replace this one.",
+      "UseItem": "Needs an item",
+      "UseItemNone": "No item needed",
+      "UseItemConsume": "used up",
+      "UseItemHint": "The user must carry this many of that item to use this (arrows for a bow, a focus for a spell). Used up: they go after each use.",
+      "UseItemMissing": "You need {n} × {name} for this.",
+      "UseItemShort": "Not enough of the needed item was left to use up."
     },
     "Roll": {
       "advantage": "Advantage",
@@ -2877,7 +2883,8 @@
         "invisible": "Make invisible",
         "visible": "Make visible",
         "lock": "Lock items",
-        "unlock": "Unlock items"
+        "unlock": "Unlock items",
+        "money": "Give money"
       },
       "ToolHint": {
         "hide": "Pick items; they look like part of the scene",
@@ -2906,7 +2913,8 @@
         "invisible": "Pick items players won't see (still usable)",
         "visible": "Pick items players should see again",
         "lock": "Pick items players cannot drag or take",
-        "unlock": "Pick items players can drag again"
+        "unlock": "Pick items players can drag again",
+        "money": "Add or take any currency (a minus takes it)"
       },
       "Soon": {
         "chars": "Coming next: give points or levels, heal and refill resources, rest, for the selected tokens.",
@@ -2974,7 +2982,8 @@
         "attrSet": "{attr} set to {amount} for {n} characters.",
         "powerUp": "{name} +1 for {n} characters.",
         "powerDown": "{name} −1 for {n} characters.",
-        "powerSet": "{name} set to {amount} for {n} characters."
+        "powerSet": "{name} set to {amount} for {n} characters.",
+        "money": "{amount} {name} for {n} character(s)."
       },
       "Check": "Check",
       "Found": "{n} problems in {total} items · pick one to go there",
@@ -2992,7 +3001,8 @@
       "AttrMode": {
         "give": "Give points",
         "set": "Set the value"
-      }
+      },
+      "Currency": "Currency"
     },
     "Drops": {
       "Title": "Drops · {name}",
@@ -3864,7 +3874,9 @@
         "exchange": "exchange",
         "upgrade": "upgrade",
         "remove": "remove",
-        "tree": "tree"
+        "tree": "tree",
+        "journal": "Journal",
+        "money": "Money"
       },
       "Need": {
         "level": "Level {n}",
@@ -3910,7 +3922,8 @@
       "Unlocks": "Unlocks the {name} tree",
       "CapstoneOf": "Capstone of {name}",
       "LearnAll": "Learn all of {name}",
-      "CostCur": "{n} {cur}"
+      "CostCur": "{n} {cur}",
+      "Money": "{n} {name}"
     },
     "TreeEd": {
       "Title": "Edit tree · {name}",
@@ -4000,7 +4013,8 @@
         "skill": "Drop a skill here",
         "effect": "Drop an effect here",
         "from": "Drop what it changes",
-        "to": "Drop what it becomes"
+        "to": "Drop what it becomes",
+        "journal": "Drop a journal here"
       },
       "Gone": "Not found",
       "DropItem": "Drop an item, skill or effect from the sidebar or a sheet.",
@@ -4148,7 +4162,8 @@
         "thin": "Thin",
         "normal": "Normal",
         "thick": "Thick"
-      }
+      },
+      "DropJournal": "Drop a journal (from the Journal sidebar or the codex)."
     },
     "TreeOverview": {
       "Title": "Overview · {name}",
@@ -4707,7 +4722,9 @@
         "becomes": "Turns into",
         "pickBecomes": "Pick an item or skill",
         "becomesHint": "When the evolution unlocks, this is swapped for the one picked here. It keeps its place (equipped, slot, hotbar); the new one brings its own dice, bonuses and powers.",
-        "upgradeHint": "Then add what it gains on the pages on the left: dice, bonuses, stacks, powers, effects. They add on top of what it has."
+        "upgradeHint": "Then add what it gains on the pages on the left: dice, bonuses, stacks, powers, effects. They add on top of what it has.",
+        "read": "Done by reading",
+        "readNone": "No (ticked by hand)"
       }
     },
     "TokenMenu": {

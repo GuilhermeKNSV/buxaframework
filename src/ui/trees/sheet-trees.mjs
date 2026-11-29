@@ -1,4 +1,5 @@
 import { MODULE_ID } from "../../data/module.mjs";
+import { readEconomy } from "../../core/economy/economy.mjs";
 import { createTreeCanvas } from "./tree-canvas.mjs";
 import { nodeCard } from "./node-card.mjs";
 import { canRefund, pathTo } from "../../core/trees/progress.mjs";
@@ -242,7 +243,7 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
     const nodeName = (tid, nid) => { const n = (tid ? trees.get(tid)?.tree : v.tree)?.nodes[nid]; return n ? n.label || L("BUXA.TreeNode.Unnamed") : null; };
     const groupName = (gid) => (gid ? v.tree.groups.find((g) => g.id === gid)?.name || L("BUXA.TreeEd.NewGroup") : v.tree.name);
     const attrName = (k) => { const a = env.CONFIG.DND5E?.abilities?.[k]; return a ? L(a.label ?? k) : k; };
-    const card = nodeCard(node, st, v.tree, { localize: L, format: F, info, statLabel, treeName: (tid) => trees.get(tid)?.tree.name, canRefund: refundOk, nodeName, groupName, attrName });
+    const card = nodeCard(node, st, v.tree, { localize: L, format: F, info, statLabel, currencyName: (id) => readEconomy(env.game.settings.get(MODULE_ID, "economy")).currencies.find((c) => c.id === id)?.name ?? id, treeName: (tid) => trees.get(tid)?.tree.name, canRefund: refundOk, nodeName, groupName, attrName });
     if (card.why && st.reason === "excluded") card.why = F("BUXA.TreeSheet.Chose", { name: v.tree.nodes[st.excludedBy]?.label || L("BUXA.TreeNode.Unnamed") });
     const plan = s.plans.get(s.treeId) ?? [];
     const path = !(v.prog.ranks[id] > 0) ? pathTo(v.tree, v.prog, id) : null;

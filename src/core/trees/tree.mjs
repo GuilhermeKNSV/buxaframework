@@ -20,6 +20,7 @@ import { RARITY_HEX } from "../rarity.mjs";
  * A link a → b: b can be learned once a is learned ("both": either way, like big passive trees).
  * An "or" link (board 60) is an exclusive choice: learning one end locks the other; it is not a path.
  * reward kinds: item | skill | effect | stat | exchange | upgrade | remove (applied by the trees service, phase 4)
+ *   | journal { uuid } (the character's players may read it) | money { cur, amount } (a currency balance; board 100)
  *   | tree { treeId } (board 60: unlocks another tree for the character).
  * need kinds: level { min } · item { uuid } · tree { treeId } · attribute { key, min } · class { names: [identifier] }
  *   · node { treeId ("" = this tree), nodeId } · spent { min, groupId ("" = the whole tree) } (the path comes from the links).
@@ -44,7 +45,7 @@ export function readLinkLook(l) {
   return out;
 }
 export const HIDDEN = Object.freeze(["no", "shape", "none"]);
-export const REWARD_KINDS = Object.freeze(["item", "skill", "effect", "stat", "exchange", "upgrade", "remove", "tree"]);
+export const REWARD_KINDS = Object.freeze(["item", "skill", "effect", "stat", "exchange", "upgrade", "remove", "tree", "journal", "money"]);
 export const SWAPS = Object.freeze(["free", "peace", "item"]);
 export const NEED_KINDS = Object.freeze(["level", "item", "tree", "attribute", "class", "node", "spent"]);
 
@@ -86,6 +87,10 @@ function readReward(r) {
     out.mode = r.mode === "percent" ? "percent" : "flat";
     out.value = Number.isFinite(r.value) ? r.value : 0;
     if (!out.target?.kind) return null;
+  } else if (r.kind === "money") {
+    if (typeof r.cur !== "string" || !r.cur) return null;
+    out.cur = r.cur.slice(0, 40);
+    out.amount = int(r.amount, 1, 1000000000, 1);
   } else if (r.kind === "tree") {
     if (typeof r.treeId !== "string" || !r.treeId) return null;
     out.treeId = r.treeId.slice(0, 64);

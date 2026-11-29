@@ -1,4 +1,5 @@
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
+import { useItemView } from "./use-item.mjs";
 import { formulaWords } from "../base/formula-context.mjs";
 import { catalog } from "../base/gives.mjs";
 import { formatIncrease } from "../../core/items/increases.mjs";
@@ -216,6 +217,8 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
     dice,
     // Board 92: an item with several rolls says how a use rolls them.
     // Owner 2026-11-29: what every use of the item or skill costs.
+    // Owner 2026-11-29: an item this one needs (and may use up) to be used.
+    useItem: useItemView(draft, materialChoices ?? [], L),
     useCost: { resources: [{ value: "", label: L("BUXA.Config.NoCost"), selected: !draft.useCost?.resource }, ...resources.map((r) => ({ value: r.id, label: r.label, selected: r.id === draft.useCost?.resource }))], amount: draft.useCost?.amount ?? 1, on: Boolean(draft.useCost?.resource), err: args.errors?.["useCost.amount"] ?? args.errors?.["useCost.resource"] ?? "" },
     rollUse: draft.dice.length > 1 ? ["each", "sum", "pick"].map((v) => ({ value: v, label: L(`BUXA.Config.RollUse.${v}`), selected: (draft.rollUse ?? "each") === v })) : null,
     bonuses,

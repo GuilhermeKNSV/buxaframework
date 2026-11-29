@@ -122,6 +122,8 @@ export function createPanelInput({ env, share, newId, abilities = () => [] }) {
         case "needGroup": return ed.commit(E.patchNeed(t, id, i, { groupId: v }), keep);
         case "rankCur": return ed.commit(E.patchRank(t, id, ed.rankAt, { cur: v }), keep);
         case "rewardTree": return ed.commit(E.patchReward(t, id, ed.rankAt, i, { treeId: v }), keep);
+        case "rewardCur": return ed.commit(E.patchReward(t, id, ed.rankAt, i, { cur: v }), keep);
+        case "rewardAmount": return ed.commit(E.patchReward(t, id, ed.rankAt, i, { amount: Math.max(1, Math.round(num) || 1) }), keep);
         case "groupCap": return ed.commit(E.patchGroup(t, ed.sel.group, { capstone: v }), keep);
         case "groupName": return ed.commit(E.patchGroup(t, ed.sel.group, { name: v.slice(0, 80) }), keep);
         case "groupColor": return ed.commit(E.patchGroup(t, ed.sel.group, { color: v }), keep);
@@ -141,6 +143,13 @@ export function createPanelInput({ env, share, newId, abilities = () => [] }) {
       e.preventDefault();
       let data = null;
       try { data = JSON.parse(e.dataTransfer.getData("text/plain")); } catch { /* not ours */ }
+      const [what0, i0] = zone.dataset.insDrop.split(":");
+      // Board 100: a "journal" reward takes a journal dropped from the sidebar or the codex.
+      const rw = what0 === "reward" ? ed.draft.nodes?.[ed.node()]?.ranks?.[ed.rankAt]?.rewards?.[Number(i0)] : null;
+      if (rw?.kind === "journal") {
+        if (data?.type !== "JournalEntry" || !data.uuid) return notices.warn(L("BUXA.TreeEd.DropJournal"));
+        return ed.commit(E.patchReward(ed.draft, ed.node(), ed.rankAt, Number(i0), { uuid: data.uuid }), { reindex: false });
+      }
       if (data?.type !== "Item" || !data.uuid) return notices.warn(L("BUXA.TreeEd.DropItem"));
       // Buxa items only (owner): a plain dnd5e item is refused with a short reason.
       if (!(await pickedBuxaItem(env, data))) return;

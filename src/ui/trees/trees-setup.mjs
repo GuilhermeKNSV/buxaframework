@@ -1,4 +1,5 @@
 import { readPlayedRules } from "../../core/items/played.mjs";
+import { readWallet, walletFlag } from "../../core/economy/economy.mjs";
 import { diceStatsOf, worldProgression } from "../base/formula-context.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
 import { createTreeBuilds } from "../../services/tree-builds.mjs";
@@ -37,6 +38,29 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
   const refundOpt = { buxaTreeRefund: true };
   const rewards = createTreeRewards({
     moduleId: MODULE_ID,
+    // Board 100: a journal for the character's players to read, and currency balances.
+    journals: {
+      reveal: async (actor, uuid) => {
+        const entry = await env.foundry.utils.fromUuid(uuid);
+        if (!entry) return null;
+        const users = env.game.users.filter((u) => !u.isGM && actor.testUserPermission(u, "OWNER"));
+        const prev = Object.fromEntries(users.map((u) => [u.id, entry.ownership?.[u.id] ?? null]));
+        const up = Object.fromEntries(users.filter((u) => !entry.testUserPermission(u, "OBSERVER")).map((u) => [`ownership.${u.id}`, 2]));
+        if (Object.keys(up).length) await entry.update(up);
+        return prev;
+      },
+      restore: async (uuid, prev) => {
+        const entry = await env.foundry.utils.fromUuid(uuid);
+        if (!entry || !prev) return;
+        await entry.update(Object.fromEntries(Object.entries(prev).map(([id, lvl]) => [`ownership.${id}`, lvl === null ? new env.foundry.data.operators.ForcedDeletion() : lvl])));
+      }
+    },
+    wallet: {
+      add: async (actor, cur, n) => {
+        const w = readWallet(actor._source?.flags?.[MODULE_ID]?.wallet);
+        await actor.update({ [`flags.${MODULE_ID}.wallet`]: walletFlag({ ...w, [cur]: Math.max(0, (w[cur] ?? 0) + n) }) });
+      }
+    },
     skills: skills ?? { teach: async () => ({ ok: false, reason: "no-skill" }) },
     effects: effects ?? { dropCondition: async () => ({ ok: false }) },
     docs: {

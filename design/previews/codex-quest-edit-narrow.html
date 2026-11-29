@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"></head><body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-codex themed theme-dark" style="position:relative;width:760px;height:620px;display:flex;flex-direction:column">
+<header class="window-header"><h1 class="window-title">Codex</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
+<section class="window-content"><div class="bxf-cx">
+  <aside class="bxf-cx__side">
+    <div class="bxf-cx__top">
+      <input type="search" data-cx-search value="" placeholder="Search journals…" aria-label="Search journals…">
+      <button type="button" class="bxf-cx__new" data-action="bxfCxNew" aria-label="New journal">+</button>
+    </div>
+    <nav class="bxf-cx__tree">
+      <button type="button" class="bxf-cx__folder" style="--pad: 0px" data-action="bxfCxFolder" data-id="f2" aria-expanded="true"><span class="bxf-cx__caret">▾</span>Events</button>
+      
+            <button type="button" class="bxf-cx__row" style="--pad: 14px" data-action="bxfCxOpen" data-id="e"><span class="bxf-cx__rname">The Iron Cup</span><em>Tournament</em></button>
+            <button type="button" class="bxf-cx__folder" style="--pad: 0px" data-action="bxfCxFolder" data-id="f1" aria-expanded="true"><span class="bxf-cx__caret">▾</span>The Shattered Coast</button>
+      
+            <button type="button" class="bxf-cx__row" style="--pad: 14px" data-action="bxfCxOpen" data-id="d"><span class="bxf-cx__rname">Coast Map</span><em>Map</em></button>
+            <button type="button" class="bxf-cx__row" style="--pad: 14px" data-action="bxfCxOpen" data-id="c"><span class="bxf-cx__rname">Faces of Varren</span><em>Image</em></button>
+            <button type="button" class="bxf-cx__row" style="--pad: 14px" data-action="bxfCxOpen" data-id="a"><span class="bxf-cx__rname">Port Varren</span><em>Writing</em></button>
+            <button type="button" class="bxf-cx__row is-on" style="--pad: 14px" data-action="bxfCxOpen" data-id="b"><span class="bxf-cx__rname">The Salt Guild and Its Many Long Named Ledgers</span><em>Writing</em></button>
+          </nav>
+  </aside>
+
+  <main class="bxf-cx__main">
+    <header class="bxf-cx__head">
+      <input type="text" class="bxf-cx__title" data-cx-name value="Goblin Trouble" aria-label="Journal name">
+      <span class="bxf-cx__kind">Quest</span>
+    </header>
+    
+    
+    <div class="bxf-qj" style="--q: var(--bxf-rarity-rare-name)">
+<div class="bxf-qj__head"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/ui/backgrounds/setup.webp" alt=""><div><span class="bxf-qj__meta">Rare quest · Level 5</span><span class="bxf-qj__giver">Given by Odda Kreel</span><span class="bxf-qj__status is-accepted">Accepted</span></div></div>
+<div class="bxf-qj__edit">
+<div class="bxf-qj__eline"><button type="button" data-qj-img>Change picture</button>
+<select data-qj-field-sel="rarity" aria-label="Rarity"><option value="junk">Junk</option><option value="common">Common</option><option value="uncommon">Uncommon</option><option value="rare" selected>Rare</option><option value="epic">Epic</option><option value="legendary">Legendary</option><option value="mythical">Mythical</option><option value="relic">Relic</option><option value="masterwork">Masterwork</option><option value="secret">Secret</option><option value="divine">Divine</option><option value="special">Special</option></select>
+<label>Level <input type="number" min="0" max="99" data-qj-field-in="level" value="5"></label>
+<input type="text" data-qj-field-in="giver" value="Odda Kreel" placeholder="Given by" aria-label="Given by"></div>
+<textarea data-qj-field-in="text" rows="4" placeholder="What is going on, and what do the players have to do?" aria-label="Description">Something has been stealing grain from the old mill. The miller is paying for anyone brave enough to clear it out.</textarea>
+<div class="bxf-cx__cap">Objectives</div><div class="bxf-qj__erow" data-qj-row="objectives" data-id="a"><input type="text" data-qj-set="text" value="Find the old mill" placeholder="Kill goblins" aria-label="Objective">
+<select data-qj-set="kind" aria-label="Kind"><option value="tick" selected>Tick</option><option value="counter">Counter</option></select>
+<button type="button" data-qj-toggle="hidden">Hide</button><button type="button" data-qj-remove>✕</button></div><div class="bxf-qj__erow" data-qj-row="objectives" data-id="b"><input type="text" data-qj-set="text" value="Kill goblins" placeholder="Kill goblins" aria-label="Objective">
+<select data-qj-set="kind" aria-label="Kind"><option value="tick">Tick</option><option value="counter" selected>Counter</option></select><input type="number" min="1" max="9999" data-qj-set="need" value="10" aria-label="How many">
+<button type="button" data-qj-toggle="hidden">Hide</button><button type="button" data-qj-remove>✕</button></div><div class="bxf-qj__erow" data-qj-row="objectives" data-id="c"><input type="text" data-qj-set="text" value="Who sent them?" placeholder="Kill goblins" aria-label="Objective">
+<select data-qj-set="kind" aria-label="Kind"><option value="tick" selected>Tick</option><option value="counter">Counter</option></select>
+<button type="button" data-qj-toggle="hidden">Reveal</button><button type="button" data-qj-remove>✕</button></div><button type="button" class="bxf-qj__add" data-qj-add="objectives">+ Add objective</button>
+<div class="bxf-cx__cap">Rewards</div><div class="bxf-qj__erow" data-qj-row="rewards" data-id="r1"><select data-qj-set="kind" aria-label="Reward"><option value="item">Item</option><option value="skill">Skill</option><option value="coins" selected>Coins</option><option value="unknown">??? (secret)</option></select>
+
+<input type="number" min="1" data-qj-set="amount" value="50" aria-label="Amount"><select data-qj-set="coin" aria-label="Economy"><option value="">Pick…</option></select>
+<button type="button" data-qj-toggle="hidden">Hide</button><button type="button" data-qj-remove>✕</button></div><div class="bxf-qj__erow" data-qj-row="rewards" data-id="r2"><select data-qj-set="kind" aria-label="Reward"><option value="item" selected>Item</option><option value="skill">Skill</option><option value="coins">Coins</option><option value="unknown">??? (secret)</option></select>
+<select data-qj-set="uuid" aria-label="Reward"><option value="">Pick…</option></select>
+
+<button type="button" data-qj-toggle="hidden">Hide</button><button type="button" data-qj-remove>✕</button></div><div class="bxf-qj__erow" data-qj-row="rewards" data-id="r3"><select data-qj-set="kind" aria-label="Reward"><option value="item">Item</option><option value="skill">Skill</option><option value="coins">Coins</option><option value="unknown" selected>??? (secret)</option></select>
+
+
+<button type="button" data-qj-remove>✕</button></div><button type="button" class="bxf-qj__add" data-qj-add="rewards">+ Add reward</button>
+<div class="bxf-qj__eline"><span>Who ticks objectives</span><span class="bxf-qj__seg"><button type="button" class="" data-qj-field="advance" data-value="gm">Only the GM</button><button type="button" class="is-on" data-qj-field="advance" data-value="players">Players too</button></span></div>
+<div class="bxf-qj__eline"><span>Accepted by</span><span class="bxf-qj__seg"><button type="button" class="is-on" data-qj-field="acceptBy" data-value="player">Each player</button><button type="button" class="" data-qj-field="acceptBy" data-value="party">The party</button></span></div></div>
+<div class="bxf-qj__actions"><span class="bxf-qj__who">Accepted by Aria</span><button type="button" data-qj-pin>Pin to screen</button><button type="button" data-qj-edit>Done</button><select data-qj-field-sel="status" aria-label="Status"><option value="open">Open</option><option value="accepted" selected>Accepted</option><option value="done">Done</option><option value="failed">Failed</option></select></div><span class="bxf-qj__stamp">Accepted</span></div>
+    
+  </main>
+
+  <aside class="bxf-cx__links">
+    <div class="bxf-cx__cap">Links here</div>
+    <button type="button" class="bxf-cx__link" data-action="bxfCxOpen" data-id="a">Port Varren</button><button type="button" class="bxf-cx__link" data-action="bxfCxOpen" data-id="d">Coast Map</button>
+    <div class="bxf-cx__cap">Shown to</div>
+    <p class="bxf-cx__none">Everyone</p>
+  </aside>
+</div>
+</section></div></body></html>

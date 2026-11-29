@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"></head><body class="vtt game system-dnd5e theme-dark"><div class="application bxf bxf-summoncfg themed theme-dark" style="position:relative;width:400px;height:640px;display:flex;flex-direction:column">
+<header class="window-header"><h1 class="window-title">Summon settings · Spirit Wolf</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
+<section class="window-content"><div class="bxf-sumcfg">
+  <p class="bxf-config__desc">Only what you turn on shows on this summon&#x27;s sheet. Players never see these settings.</p>
+  <div class="bxf-sumcfg__cap">Attributes it shows</div>
+  <div class="bxf-chips"><button type="button" class="bxf-chip is-on" data-action="bxfSumList" data-field="attributes" data-id="str" aria-pressed="true">Strength</button><button type="button" class="bxf-chip is-on" data-action="bxfSumList" data-field="attributes" data-id="agi" aria-pressed="true">Agility</button><button type="button" class="bxf-chip" data-action="bxfSumList" data-field="attributes" data-id="int" aria-pressed="false">Intellect</button><button type="button" class="bxf-chip" data-action="bxfSumList" data-field="attributes" data-id="wis" aria-pressed="false">Wisdom of the Old Forest</button></div>
+  <div class="bxf-sumcfg__cap">Resources it shows (HP is one)</div>
+  <div class="bxf-chips"><button type="button" class="bxf-chip is-on" data-action="bxfSumList" data-field="resources" data-id="hp" aria-pressed="true">Health</button><button type="button" class="bxf-chip" data-action="bxfSumList" data-field="resources" data-id="mp" aria-pressed="false">Mana</button></div>
+  <div class="bxf-sumcfg__cap">Sections</div>
+  <div class="bxf-chips"><button type="button" class="bxf-chip is-on" data-action="bxfSumToggle" data-field="skills" aria-pressed="true">Skills</button><button type="button" class="bxf-chip is-on" data-action="bxfSumToggle" data-field="effects" aria-pressed="true">Effects and stacks</button><button type="button" class="bxf-chip" data-action="bxfSumToggle" data-field="inventory" aria-pressed="false">Inventory</button><button type="button" class="bxf-chip" data-action="bxfSumToggle" data-field="equipment" aria-pressed="false">Equipment</button></div>
+  <div class="bxf-sumcfg__cap">Auras</div>
+  <div class="bxf-sumcfg__aura">
+    <div class="bxf-sumcfg__line"><input type="text" data-aura="a" data-field="name" value="Pack spirit" placeholder="Aura name" aria-label="Aura name">
+      <input type="number" min="1" max="30" data-aura="a" data-field="range" value="3" aria-label="Range"><span>squares</span>
+      <button type="button" class="bxf-sumcfg__x" data-action="bxfSumAuraRemove" data-id="a" aria-label="Remove aura">✕</button></div>
+    <div class="bxf-sumcfg__line"><span class="bxf-sumcfg__lbl">Reaches</span><select data-aura="a" data-field="who" aria-label="Reaches"><option value="allies" selected>Allies</option><option value="enemies" >Enemies</option><option value="everyone" >Everyone</option><option value="summoner" >Its summoner</option><option value="category" >A category</option></select>
+      </div>
+    <div class="bxf-sumcfg__line"><span class="bxf-sumcfg__lbl">Gives</span><select data-aura="a" data-field="effect" aria-label="Gives"><option value="x" selected>Pack Spirit (+2 damage)</option></select></div>
+    <div class="bxf-sumcfg__line"><span class="bxf-sumcfg__lbl">How</span><select data-aura="a" data-field="how" aria-label="How"><option value="inside" selected>While inside</option><option value="enter" >On entering</option><option value="turn" >Each turn inside</option></select>
+      <span>stays</span><input type="number" min="0" max="20" data-aura="a" data-field="linger" value="0" aria-label="stays"><span>turns after leaving</span></div>
+  </div>
+  <div class="bxf-sumcfg__aura">
+    <div class="bxf-sumcfg__line"><input type="text" data-aura="b" data-field="name" value="Chilling howl" placeholder="Aura name" aria-label="Aura name">
+      <input type="number" min="1" max="30" data-aura="b" data-field="range" value="2" aria-label="Range"><span>squares</span>
+      <button type="button" class="bxf-sumcfg__x" data-action="bxfSumAuraRemove" data-id="b" aria-label="Remove aura">✕</button></div>
+    <div class="bxf-sumcfg__line"><span class="bxf-sumcfg__lbl">Reaches</span><select data-aura="b" data-field="who" aria-label="Reaches"><option value="allies" >Allies</option><option value="enemies" >Enemies</option><option value="everyone" >Everyone</option><option value="summoner" >Its summoner</option><option value="category" selected>A category</option></select>
+      <select data-aura="b" data-field="cat" aria-label="Categories"><option value="u" selected>Undead</option></select></div>
+    <div class="bxf-sumcfg__line"><span class="bxf-sumcfg__lbl">Gives</span><select data-aura="b" data-field="effect" aria-label="Gives"><option value="y" selected>Frost (stack)</option></select></div>
+    <div class="bxf-sumcfg__line"><span class="bxf-sumcfg__lbl">How</span><select data-aura="b" data-field="how" aria-label="How"><option value="inside" >While inside</option><option value="enter" >On entering</option><option value="turn" selected>Each turn inside</option></select>
+      </div>
+  </div>
+  <button type="button" class="bxf-sumcfg__add" data-action="bxfSumAura">+ Aura</button>
+  <p class="bxf-config__desc">Allies and enemies follow token disposition (friendly / hostile). The rings show when you or the summoner hover the summon.</p>
+</div>
+</section></div></body></html>

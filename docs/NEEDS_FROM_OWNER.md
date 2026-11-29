@@ -761,3 +761,12 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - Item or skill → Configure → Summons: which summon, one / several (at most N) / new replaces old, until dismissed or some turns, keep-up cost, needed item (owned / equipped / used up on call / used each turn), ends when.
 - Use it (GM online): the summon's token appears next to the user; chat says so. In combat: keep-up paid at the start of the summoner's turn, timed ones count down at its end; chat says why one ends.
 - Hover a summon (GM or its summoner): who called it, turns left, cost, aura rings, Dismiss. Auras give their effect when tokens move into range and take "while inside" ones away when they leave.
+
+## Integration pass (2026-11-29) — check in Foundry
+- Drag an item / journal / actor from the sidebar onto any Buxa picker list (summon actor, quest journal, needs-an-item): it should pick it; a wrong kind flashes red.
+- Image buttons (economy currency, board, codex, map, quest) all open the same image picker.
+- GM drawer → a character → Give money: positive adds, negative takes away; the wallet chips update.
+- Skill tree node reward "Money" and "Journal": buy the node (money arrives, journal becomes readable), refund it (both go back).
+- Item config → Dice → Needs an item (e.g. Arrow ×1, used up): using with no arrows is refused; with arrows, one goes.
+- Evolution checkbox quest "Done by reading" a journal: as a player, open that journal in the codex — the quest ticks.
+- Summon aura "A specific actor", and summon categories (category boosts apply to the summon).

@@ -75,14 +75,15 @@ export function inspectorView(draft, sel, tab, rankAt, ctx) {
       rewards: rank.rewards.map((w, i) => ({
         i, kind: w.kind, kindLabel: L(`BUXA.TreeNode.Kind.${w.kind}`),
         isStat: w.kind === "stat", isPair: w.kind === "exchange" || w.kind === "upgrade", isTree: w.kind === "tree",
+        isMoney: w.kind === "money", amount: w.amount ?? 1, curs: (ctx.currencies ?? []).map((c) => ({ ...c, on: c.id === w.cur })),
         trees: ctx.trees.map((t) => ({ ...t, on: t.id === w.treeId })),
         a: ref(w.uuid), b: ref(w.to),
-        aHint: L(`BUXA.TreeEd.Drop.${w.kind === "skill" ? "skill" : w.kind === "effect" ? "effect" : w.kind === "item" ? "item" : "from"}`),
+        aHint: L(`BUXA.TreeEd.Drop.${w.kind === "skill" ? "skill" : w.kind === "effect" ? "effect" : w.kind === "item" ? "item" : w.kind === "journal" ? "journal" : "from"}`),
         give: giveOf(w.target, ctx.localize),
         flat: w.mode !== "percent", value: w.value ?? 0
       }))
     },
-    rewardKinds: ["item", "skill", "effect", "stat", "exchange", "upgrade", "remove", "tree"].map((k) => ({ id: k, label: L(`BUXA.TreeNode.Kind.${k}`) })),
+    rewardKinds: ["item", "skill", "effect", "stat", "exchange", "upgrade", "remove", "tree", "journal", ...((ctx.currencies ?? []).length ? ["money"] : [])].map((k) => ({ id: k, label: L(`BUXA.TreeNode.Kind.${k}`) })),
     needs: n.needs.map((x, i) => ({
       i, kind: x.kind, isLevel: x.kind === "level", isItem: x.kind === "item", isTree: x.kind === "tree",
       isAttr: x.kind === "attribute", isClass: x.kind === "class", isNode: x.kind === "node", isSpent: x.kind === "spent",

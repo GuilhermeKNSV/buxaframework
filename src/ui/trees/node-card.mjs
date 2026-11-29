@@ -64,6 +64,7 @@ function rewardLine(r, ctx) {
     case "stat": return { kind: "stat", value: r.value, mode: r.mode, target: ctx.statLabel(r.target), key: `${r.target.kind}:${r.target.key}:${r.target.field}` };
     case "exchange": { const a = ref(r.uuid); const b = r.to ? ref(r.to) : null; return { kind: "exchange", text: F("BUXA.TreeNode.Exchange", { a: a.name, b: b?.name ?? "?" }), ...b }; }
     case "remove": { const a = ref(r.uuid); return { kind: "remove", text: F("BUXA.TreeNode.Remove", { name: a.name }), ...a }; }
+    case "money": return { kind: "money", text: F("BUXA.TreeNode.Money", { n: r.amount, name: ctx.currencyName?.(r.cur) ?? r.cur }), tag: L("BUXA.TreeNode.Kind.money") };
     case "tree": return { kind: "tree", text: F("BUXA.TreeNode.Unlocks", { name: ctx.treeName(r.treeId) ?? "?" }), tag: L("BUXA.TreeNode.Kind.tree") };
     case "upgrade": { const b = r.to ? ref(r.to) : ref(r.uuid); return { kind: "upgrade", text: F("BUXA.TreeNode.Upgrade", { a: ref(r.uuid).name, b: b.name }), ...b }; }
     default: { const a = ref(r.uuid); return { kind: r.kind, text: a.name, tag: L(`BUXA.TreeNode.Kind.${r.kind}`), ...a }; }

@@ -11,7 +11,8 @@
  *         reveals it or its "after" evolution is unlocked). Once unlocked, everything shows.
  *   needs: all non-optional quests, or any n of them. inOrder: a quest opens when the ones above it are approved.
  *   after: another evolution that must be unlocked first. excludes: evolutions it can't be had together with.
- * quest = { id, name, text, img, rarity, look, type: "check" | "counter", need, start, optional }
+ * quest = { id, name, text, img, rarity, look, type: "check" | "counter", need, start, optional, read? }
+ *   read (owner 2026-11-29): a checkbox quest that ticks itself when the player opens that journal (uuid).
  * look = { accent?: "#rrggbb", frame?: rarity, banner?: path }   (missing parts: the rarity's own look)
  * layer = the reward: { increases, dice, effects, attached, things, stacks, onUse, moves, look: { name, img, rarity } }
  *         (any part optional), the same entries the item itself can have, added on top once unlocked.
@@ -100,6 +101,7 @@ export function evolutionErrors(list, validateLayer) {
         if (!isInt(q.start ?? 0, 0, EVO_LIMITS.need) || (q.start ?? 0) > q.need) err(`${qf}.start`, "0 up to the goal");
       }
       if (typeof q.optional !== "boolean") err(`${qf}.optional`, "on or off");
+      if (q.read !== undefined && !(typeof q.read === "string" && q.read.length <= 300)) err(`${qf}.read`, "pick a journal");
     });
     if (e.needs?.mode === "count" && e.needs.n > e.quests.filter((q) => !q.optional).length) err(`${f}.needs.n`, "not more than the quests that count");
   });

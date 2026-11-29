@@ -58,6 +58,7 @@
 </div>
 </section>
     
+    
     <section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="dnagrants">
       <header class="bxf-config__head"><div><h2 class="bxf-config__title">DNA</h2><p class="bxf-config__desc">What this does with DNA. Given DNA goes to the character&#x27;s DNA tab; for some turns or while worn it goes away again and the field gets back what it had.</p></div></header>
       
@@ -207,6 +208,7 @@
                   <button type="button" class="bxf-evc__thumb" data-evo-cfg="qimg" aria-label="Picture"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/aura.svg" alt=""></button>
                   <button type="button" class="bxf-evc__thumb is-banner" data-evo-cfg="banner" aria-label="Banner"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/aura.svg" alt=""></button>
                   <button type="button" class="bxf-ibtn" data-evo-cfg="clearImg" data-what="banner" aria-label="Clear"><i class="fa-solid fa-xmark" inert></i></button></div>
+                
                 <div class="bxf-evc__row"><span class="bxf-evc__lbl">Optional</span><label class="bxf-switch"><input type="checkbox" data-path="evolutions.1.quests.1.optional" data-type="bool" ><span></span></label><span class="bxf-evc__hint">Never counted for the unlock.</span></div>
                 <label class="bxf-field"><span>Story</span><textarea class="bxf-config__textarea" rows="4" maxlength="4000" data-path="evolutions.1.quests.1.text">Collect 10 fragments of the shattered hilt from the Ashen Vaults.</textarea></label>
               </div>
@@ -407,7 +409,8 @@
       </div>
       <div class="bxf-config__fn" data-filter="all">
         <div class="bxf-fn-dice">
-          <div class="bxf-card2 bxf-usecost"><div class="bxf-card2__body"><div class="bxf-field"><span>Cost to use</span><div class="bxf-inline"><select data-path="useCost.resource" aria-label="Cost to use"><option value="" selected>Nothing</option><option value="hp" >HP</option><option value="mp" >Mana</option></select></div></div><p class="bxf-config__desc">Paid every time it is used, before rolling. A roll can add its own cost or replace this one.</p></div></div>
+          <div class="bxf-card2 bxf-usecost"><div class="bxf-card2__body"><div class="bxf-field"><span>Cost to use</span><div class="bxf-inline"><select data-path="useCost.resource" aria-label="Cost to use"><option value="" selected>Nothing</option><option value="hp" >HP</option><option value="mp" >Mana</option></select></div></div><p class="bxf-config__desc">Paid every time it is used, before rolling. A roll can add its own cost or replace this one.</p>
+            <div class="bxf-field"><span>Needs an item</span><div class="bxf-inline"><select data-path="useItem.uuid" aria-label="Needs an item"><option value="" selected>No item needed</option><option value="Item.crystal" >Storm Crystal</option><option value="Item.c2" >Storm Crystal</option><option value="Item.x" >Ale of the Gods</option></select></div></div><p class="bxf-config__desc">The user must carry this many of that item to use this (arrows for a bow, a focus for a spell). Used up: they go after each use.</p></div></div>
           <div class="bxf-card2">
             <div class="bxf-card2__head">
               <span class="bxf-icon-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="12" cy="12" r="1.2"/></svg></span>

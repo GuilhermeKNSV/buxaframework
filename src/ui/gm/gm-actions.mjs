@@ -1,6 +1,7 @@
 import { notices } from "../base/notices.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { diagnoseLoot } from "../../core/loot/diagnose.mjs";
+import { readEconomy, activeCurrencies, readWallet, walletFlag } from "../../core/economy/economy.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -28,6 +29,12 @@ export function createGmActions({ env, progression, effects, effectRuntime, regi
       return { html: `<label>${L("BUXA.Gm.Pool")}<select class="bxf-select" name="pool">${pools.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join("")}</select></label>
         <label>${L("BUXA.Gm.Amount")}<input class="bxf-input" name="amount" type="number" value="1" step="1"></label>
         <label>${L("BUXA.Gm.Note")}<input class="bxf-input" name="note" type="text" maxlength="80"></label>` };
+    }
+    if (key === "money") {
+      // Board 100: GM rewards in any currency (a negative amount takes it away, never below 0).
+      const cur = activeCurrencies(readEconomy(registry.get("economy")));
+      return { html: `<label>${L("BUXA.Gm.Currency")}<select class="bxf-select" name="cur">${cur.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select></label>
+        <label>${L("BUXA.Gm.Amount")}<input class="bxf-input" name="amount" type="number" value="10" step="1"></label>` };
     }
     if (key === "attr") {
       // ADR 0018: give an attribute points, or set its value (the player's points to spend do not change).
@@ -104,6 +111,13 @@ export function createGmActions({ env, progression, effects, effectRuntime, regi
       const done = await each(actors, (a) => progression.award(a, { pool: input.pool, amount, note: input.note ?? "" }));
       return done ? report("award", { n: done, amount }) : false;
     }
+    if (key === "money") {
+      const amount = Number(input.amount);
+      if (!Number.isInteger(amount) || amount === 0 || !input.cur) return refuse("bad-amount");
+      const done = await each(actors, (a) => { const w = readWallet(a._source?.flags?.buxaframework?.wallet); return a.update({ "flags.buxaframework.wallet": walletFlag({ ...w, [input.cur]: Math.max(0, (w[input.cur] ?? 0) + amount) }) }); });
+      const name = readEconomy(registry.get("economy")).currencies.find((c) => c.id === input.cur)?.name ?? input.cur;
+      return done ? report("money", { n: done, amount, name }) : false;
+    }
     if (key === "attr") {
       const amount = Number(input.amount);
       if (!Number.isInteger(amount) || (input.mode === "give" && amount === 0)) return refuse("bad-amount");
@@ -160,7 +174,9 @@ export function createGmActions({ env, progression, effects, effectRuntime, regi
     const cfg = registry.get("progression");
     const custom = cfg?.level?.custom?.enabled ? cfg.level.custom : null;
     const levels = custom ? (custom.source === "gm" ? ["powerUp", "powerDown", "powerSet"] : []) : cfg?.level?.enabled === false ? [] : ["levelUp", "levelDown"];
-    return ["award", "attr", ...levels, "refill", "shortRest", "longRest"];
+    const econ = readEconomy(registry.get("economy"));
+    const money = econ.mode !== "items" && activeCurrencies(econ).length ? ["money"] : [];
+    return ["award", ...money, "attr", ...levels, "refill", "shortRest", "longRest"];
   }
 
   return { act, form, selection, charTools, sceneState: () => ({ looting: registry.get("lootRules").looting === true }) };
