@@ -23,7 +23,7 @@ export function rollRowHtml(view, { localize: L, isGM = false, index = 0 }) {
   const bonus = view.bonus.map((b) => `<span class="bxf-msg__mod">${esc(b)}</span>`).join("");
   const handle = isGM && view.total !== null ? ` data-bxf-total="${view.total}"` : "";
   return {
-    tile: `<button type="button" class="bxf-msg__tile is-${view.kind}${view.nat ? ` is-nat${view.nat}` : ""}" data-bxf-roll="${index}"${handle}><b>${view.total ?? "?"}</b><small>${L(view.kind === "damage" ? "BUXA.Roll.Dmg" : "BUXA.Roll.Total")}</small></button>`,
+    tile: `<button type="button" class="bxf-msg__tile is-${view.kind}${view.nat ? ` is-nat${view.nat}` : ""}" data-bxf-roll="${index}"${handle}><b>${view.total ?? "?"}</b><small>${L(view.heal ? "BUXA.Roll.Heal" : view.kind === "damage" ? "BUXA.Roll.Dmg" : "BUXA.Roll.Total")}</small></button>`,
     tags,
     dice: dice || bonus ? `<span class="bxf-msg__dice">${dice}${bonus}</span>` : ""
   };
@@ -77,8 +77,10 @@ export function installRollCards({ env, enabled, drag = null }) {
     const flavor = header?.querySelector(".flavor-text");
     const what = use ? "" : (flavor?.textContent ?? "").trim();
     const views = rolls.map((roll) => {
-      const damage = roll.constructor?.name === "DamageRoll" || message.flags?.dnd5e?.roll?.type === "damage";
-      return { ...rollView(roll.toJSON?.().terms ?? [], { total: roll.total, damage }), type: damage ? damageTypeOf(roll) : "" };
+      // Owner 2026-11-29: a Buxa roll says what it is for (damage, healing, a test, other).
+      const kind = message.flags?.buxaframework?.rollKind;
+      const damage = roll.constructor?.name === "DamageRoll" || message.flags?.dnd5e?.roll?.type === "damage" || kind === "damage";
+      return { ...rollView(roll.toJSON?.().terms ?? [], { total: roll.total, damage }), type: damage ? damageTypeOf(roll) : "", heal: kind === "healing" };
     });
     const card = messageCardHtml({ name: message.alias ?? message.speaker?.alias ?? "", img: portraitOf(message), what: use ? "" : what, rolls: views, use: Boolean(use), useImg: use?.querySelector("img")?.getAttribute("src") ?? "" }, { localize: L, isGM: env.game.user.isGM });
     html.classList.add("bxf-chatmsg");

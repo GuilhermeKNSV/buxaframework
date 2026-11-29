@@ -51,6 +51,8 @@ export function prepareItemConfigContext({ draft, name, attributes, errors = {},
       isFixed: d.mode === "fixed",
       // ADR 0018: Dice · Range · Fixed (a number or a formula).
       kindSeg: ["dice", "range", "fixed"].map((k) => ({ value: k, label: L(`BUXA.Config.DiceKind.${k}`), selected: (d.kind ?? "dice") === k })),
+      // Owner 2026-11-29: what the roll is for (a CON test is not damage).
+      purposeSeg: ["damage", "healing", "check", "other"].map((k) => ({ value: k, label: L(`BUXA.Config.DicePurpose.${k}`), selected: (d.purpose ?? "damage") === k })),
       isDiceKind: (d.kind ?? "dice") === "dice", isRange: d.kind === "range", isFixedKind: d.kind === "fixed",
       useFormula: d.kind === "fixed" && d.useFormula === true, min: d.min ?? 1, max: d.max ?? 10, amount: d.amount ?? 0, formula: d.formula ?? "",
       showModifier: !(d.kind === "fixed" && d.useFormula === true),
@@ -147,7 +149,9 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
     const summary = [parts.join(" "), roll === "normal" ? "" : L(`BUXA.Config.Summary.${roll}`)].filter(Boolean).join(" · ");
     const isMain = (draft.display?.mainDice ?? args.defaults?.item?.mainDice ?? "first") === src.id || ((draft.display?.mainDice ?? args.defaults?.item?.mainDice ?? "first") === "first" && i === 0);
     // Board 92: what this roll costs when it is rolled.
-    const cost = { resources: [{ value: "", label: L("BUXA.Config.NoCost"), selected: !src.cost?.resource }, ...resources.map((r) => ({ value: r.id, label: r.label, selected: r.id === src.cost?.resource }))], amount: src.cost?.amount ?? 0, on: Boolean(src.cost?.resource) };
+    const cost = { resources: [{ value: "", label: L("BUXA.Config.NoCost"), selected: !src.cost?.resource }, ...resources.map((r) => ({ value: r.id, label: r.label, selected: r.id === src.cost?.resource }))], amount: src.cost?.amount ?? 0, on: Boolean(src.cost?.resource),
+      // Owner 2026-11-29: on top of the item's own cost, or instead of it.
+      modes: ["add", "replace"].map((v) => ({ value: v, label: L(`BUXA.Config.CostMode.${v}`), selected: (src.cost?.mode ?? "add") === v })) };
     return { ...d, summary, isMain, cost, title: src.label || L("BUXA.Config.Untitled") };
   });
 
@@ -211,6 +215,8 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
     ...base,
     dice,
     // Board 92: an item with several rolls says how a use rolls them.
+    // Owner 2026-11-29: what every use of the item or skill costs.
+    useCost: { resources: [{ value: "", label: L("BUXA.Config.NoCost"), selected: !draft.useCost?.resource }, ...resources.map((r) => ({ value: r.id, label: r.label, selected: r.id === draft.useCost?.resource }))], amount: draft.useCost?.amount ?? 1, on: Boolean(draft.useCost?.resource), err: args.errors?.["useCost.amount"] ?? args.errors?.["useCost.resource"] ?? "" },
     rollUse: draft.dice.length > 1 ? ["each", "sum", "pick"].map((v) => ({ value: v, label: L(`BUXA.Config.RollUse.${v}`), selected: (draft.rollUse ?? "each") === v })) : null,
     bonuses,
     effects,
@@ -240,7 +246,17 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
  * `viewer` is "player" or "gm" so the GM can check exactly what players will see.
  */
 export function previewSheetContext({ draft, lastValid, name, item, viewer, defaults, gmTags = true, framedArt, showRanges, localize, format, targetLabel, resourceLabel, materialName, skillInfo, effectInfo, attributeLabel }) {
-  const candidate = { ...draft, schemaVersion: ITEM_RULES_VERSION };
+  let candidate = { ...draft, schemaVersion: ITEM_RULES_VERSION };
+  // Owner 2026-11-29: an evolution still being written (a quest with no name yet) must not freeze the whole preview:
+  // it is left out of the preview until it is complete.
+  const problems = validateItemRules(candidate);
+  if (problems.length && problems.every((p) => /^evolutions\.\d+[.:]/.test(p))) {
+    const bad = new Set(problems.map((p) => Number(/^evolutions\.(\d+)/.exec(p)[1])));
+    const keep = (candidate.evolutions ?? []).filter((_, i) => !bad.has(i));
+    const ids = new Set(keep.map((e) => e.id));
+    const trimmed = { ...candidate, evolutions: keep.map((e) => ({ ...e, after: ids.has(e.after) ? e.after : "", excludes: (e.excludes ?? []).filter((x) => ids.has(x)) })) };
+    if (!validateItemRules(trimmed).length) candidate = trimmed;
+  }
   const valid = validateItemRules(candidate).length === 0;
   const rules = valid ? candidate : lastValid ? { ...lastValid, schemaVersion: ITEM_RULES_VERSION } : null;
   const sheet = prepareItemSheetContext({

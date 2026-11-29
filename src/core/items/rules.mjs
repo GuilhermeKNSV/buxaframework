@@ -33,6 +33,8 @@ export const ROLL_MODES = Object.freeze(["normal", "advantage", "disadvantage"])
 export const MODIFIER_KINDS = Object.freeze(["none", "attribute", "proficiency"]);
 /** ADR 0018: what a dice row makes. */
 export const DICE_KINDS = Object.freeze(["dice", "range", "fixed"]);
+/** Owner 2026-11-29: what a roll is for (a test such as a CON test is not damage). Missing = damage. */
+export const DICE_PURPOSES = Object.freeze(["damage", "healing", "check", "other"]);
 export const ACTIVATIONS = Object.freeze(["equipped", "passive"]);
 export const INCREASE_MODES = Object.freeze(["flat", "percent"]);
 /** Per-dice override of the world "show dice ranges" setting. Missing = "default". */
@@ -146,6 +148,7 @@ export function validateItemRules(rules) {
     if (d.discovery !== undefined && !DISCOVERY.includes(d.discovery)) err(`${f}.discovery`, "revealed, locked, hidden or GM only");
     // ADR 0018: Dice (default), Range (min–max) or Fixed (a number, or a formula).
     if (d.kind !== undefined && !DICE_KINDS.includes(d.kind)) err(`${f}.kind`, "dice, range or fixed");
+    if (d.purpose !== undefined && !DICE_PURPOSES.includes(d.purpose)) err(`${f}.purpose`, "damage, healing, test or other");
     if (d.kind === "range") {
       for (const k of ["min", "max"]) if (d[k] !== undefined && !(isInt(d[k]) && d[k] >= -999999 && d[k] <= 999999)) err(`${f}.${k}`, "a whole number");
       if (isInt(d.min) && isInt(d.max) && d.min > d.max) err(`${f}.max`, "at least the lowest number");

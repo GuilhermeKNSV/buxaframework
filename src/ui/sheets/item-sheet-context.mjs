@@ -102,6 +102,10 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     lines.push({ kind: "use", value: u.amount, text: u.resource, condition: localize("BUXA.Item.WhenUsedLine"), tone: u.down ? "down" : "up",
       give: giveIcon({ kind: "resource", key: rules.onUse[i].resource, field: "value" }), iconSvg: "", style: "" });
   }
+  // Owner 2026-11-29: what a use costs (the item's own cost; a roll's cost added or paid instead), like a when-used line.
+  const costLine = (c, cond) => lines.push({ kind: "use", value: `−${c.amount}`, text: resourceLabel(c.resource), condition: cond, tone: "down", give: giveIcon({ kind: "resource", key: c.resource, field: "value" }), iconSvg: "", style: "" });
+  if (rules.useCost?.resource && rules.useCost.amount > 0) costLine(rules.useCost, localize("BUXA.Item.CostToUse"));
+  for (const d of rules.dice ?? []) if (d.cost?.resource && d.cost.amount > 0 && d.discovery !== "hidden" && d.discovery !== "gmOnly") costLine(d.cost, format(d.cost.mode === "replace" ? "BUXA.Item.CostRollInstead" : "BUXA.Item.CostRoll", { roll: d.name || d.label || "" }));
   // Board 80 (ledger): the name always takes the colour of what it gives; the icon only when it is switched on.
   for (const l of lines) if (l.give) { l.nameColor = l.give.color; if (display.giveIcons === false) { l.give = null; l.bare = true; } }
   const actions = {
@@ -206,7 +210,7 @@ const toneOf = (value) => (/^\s*[-−]/.test(String(value ?? "")) ? "down" : /^\
 export function doesSomethingOnUse(rules) {
   if (!rules) return false;
   if (rules.kind === "magic") return true;
-  return Boolean(rules.dice?.length || rules.onUse?.length || rules.uses || rules.learn?.uuid || rules.stacks?.length
+  return Boolean(rules.dice?.length || rules.onUse?.length || rules.useCost?.resource || rules.uses || rules.learn?.uuid || rules.stacks?.length
     || (rules.attached ?? []).some((a) => a.when === "use")
     // ADR 0017: DNA given for good or for some turns, or evolved, when used.
     || (rules.dnaGrants ?? []).some((g) => g.lasts === "permanent" || g.lasts === "turns"));

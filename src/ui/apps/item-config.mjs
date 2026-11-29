@@ -27,7 +27,7 @@ import { findCopies, saveForAll, askSaveForAll } from "./save-for-all.mjs";
 import { buildConfigNav, dnaFitsView, dnaGrantsFor } from "./config-nav.mjs";
 import { dnaGrantEdit } from "./dna-grant-config.mjs";
 import { wireConfigFind } from "./config-find.mjs";
-import { chargeEdit } from "./charges-context.mjs";
+import { chargeEdit } from "./charges-context.mjs"; import { diceEdit } from "./dice-edit.mjs"; import { previewSource, rewardCardView, rewardCardEdit } from "./evolution-preview.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { descriptionOf } from "../../core/items/writing.mjs";
 import { ART_DEFAULT } from "./shape-context.mjs";
@@ -93,7 +93,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
     errors = {};
     dirty = false;
     previewViewer = "player";
-    previewHidden = false;
+    previewHidden = false; previewEvo = "now"; // board 94: the preview shows the item now, or once evolved
     lastValid = null;
     #previewTimer = null;
 
@@ -146,7 +146,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
     /** Board 70 D: the reward of evolution e is edited with the Function cards (the draft is swapped while it is). */
     #editReward(e) {
       if (this.rewardEdit) this.#rewardDone();
-      this.rewardEdit = { e, base: this.draft };
+      this.rewardEdit = { e, base: this.draft }; this.previewEvo = "evolved";
       this.draft = rewardDraft(this.draft, e);
       this.render({ parts: ["body", "preview"] }).then(() => this.element?.querySelector('.bxf-config__group[data-bxf-tab^="fn-"]')?.click());
     }
@@ -213,7 +213,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         }) : null,
         // Configure → Roleplay (board 73 A): not for an effect.
         rpc: this.draft.kind !== "effect" ? buildRoleplayView(this.draft, { L: (k) => env.game.i18n.localize(k), errors: this.errors }) : null,
-        rewardEdit: this.rewardEdit ? { name: this.rewardEdit.base.evolutions?.[this.rewardEdit.e]?.name ?? "", branch: this.draft.kind === "branch" } : null,
+        rewardEdit: this.rewardEdit ? rewardCardView({ draft: this.draft, name: this.rewardEdit.base.evolutions?.[this.rewardEdit.e]?.name ?? "", branch: this.draft.kind === "branch", choices: (env.game.items?.contents ?? []).filter((i) => i.type === this.item.type && i.uuid !== this.item.uuid && isBuxaItem(i)).map((i) => ({ value: i.uuid, label: i.name })).sort((a, b) => a.label.localeCompare(b.label)), itemOf: (u) => this.#itemOf(u), L: (k) => env.game.i18n.localize(k) }) : null,
         // Configure → Equipment (M5-4).
         eqc: getLayout && !isSkillKind(this.draft.kind) ? buildEquipConfigView({ draft: this.draft, layout: getLayout(), native: this.#native(), img: this.draftImg ?? this.item.img, localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }) : null,
         // Configure → Effects (M5-6): not for an item that is itself an effect.
@@ -351,7 +351,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         this.render({ parts: ["body", "preview"] });
         return;
       }
-      if (path === "name") this.draftName = String(raw);
+      const de = (this.rewardEdit && rewardCardEdit(this.draft, path, raw)) || diceEdit(this.draft, path, raw, { label: (p) => env.game.i18n.localize(`BUXA.Config.DicePurposeLabel.${p}`) });
+      if (de) this.draft = de; else if (path === "name") this.draftName = String(raw);
       else if (path === "itemImg") this.draftImg = String(raw).trim() || this.item.img;
       else if (path === "uses.on") {
         this.draft = { ...this.draft, uses: raw ? { max: 1, onExhaust: "disable", recharge: { button: true } } : null };
@@ -414,13 +415,14 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       const item = this.item;
       const actor = item.actor;
       const weight = item.system?.weight?.value ?? item.system?.weight;
+      const src = previewSource({ draft: this.draft, name: this.draftName, img: this.draftImg ?? item.img, rewardEdit: this.rewardEdit, evoIndex: this.evoUi?.e ?? 0, mode: this.previewEvo, itemOf: (u) => this.#itemOf(u), L: (k) => game.i18n.localize(k), F: (k, d) => game.i18n.format(k, d) });
       const preview = previewSheetContext({
-        draft: this.draft,
-        lastValid: this.lastValid,
-        name: this.draftName,
+        draft: src.draft,
+        lastValid: src.evolved || this.rewardEdit ? null : this.lastValid,
+        name: src.name,
         viewer: this.previewViewer,
         item: {
-          img: this.draftImg ?? item.img,
+          img: src.img,
           typeName: game.i18n.localize(CONFIG.Item.typeLabels?.[item.type] ?? item.type),
           native: this.#native(),
           weight: typeof weight === "number" ? weight : null,
@@ -435,9 +437,9 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         format: (k, d) => game.i18n.format(k, d),
         targetLabel: giveLabel
       });
-      if (!preview.stale) this.lastValid = deepClone(this.draft);
+      if (!preview.stale && !src.evolved && !this.rewardEdit) this.lastValid = deepClone(this.draft);
       const sheetHtml = await foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/item-sheet.hbs`, preview.sheet);
-      return { ...part, sheetHtml, stale: preview.stale, viewerPlayer: this.previewViewer === "player", previewHidden: this.previewHidden };
+      return { ...part, sheetHtml, stale: preview.stale, viewerPlayer: this.previewViewer === "player", previewHidden: this.previewHidden, evo: { ...src, draft: null, now: !src.evolved } };
     }
 
     #markDirty() {
@@ -490,20 +492,18 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
     }
 
     static #removeRow(event, target) {
-      this.draft = removeEntry(this.draft, target.dataset.list, target.dataset.id);
+      // A line-style panel open on that list closes with it (owner 2026-11-29: the removed row came back).
+      if (this.styleOpen?.startsWith(`${target.dataset.list}.`)) this.styleOpen = null; this.draft = removeEntry(this.draft, target.dataset.list, target.dataset.id);
       this.#remember();
       this.render({ parts: ["body", "preview"] });
     }
 
     /** A "Players see" chip jumps to the Access group. */
-    static #gotoAccess() {
-      this.element.querySelector('[data-bxf-tab-group="config"][role=tablist] [data-bxf-tab="access"]')?.click();
-    }
+    static #gotoAccess() { this.element.querySelector('[data-bxf-tab-group="config"][role=tablist] [data-bxf-tab="access"]')?.click(); }
+    /** Board 94: a world item and its Buxa rules (what an evolution turns this one into). */
+    #itemOf(uuid) { const i = env.foundry.utils.fromUuidSync?.(uuid); const r = i ? readItemRules(i._source?.flags?.[MODULE_ID]?.item) : null; return r ? { name: i.name, img: i.img, rules: r } : null; }
 
-    static #previewViewer(event, target) {
-      this.previewViewer = target.dataset.viewer === "gm" ? "gm" : "player";
-      this.render({ parts: ["preview"] });
-    }
+    static #previewViewer(event, target) { const v = target.dataset.viewer; if (v === "now" || v === "evolved") this.previewEvo = v; else this.previewViewer = v === "gm" ? "gm" : "player"; this.render({ parts: ["preview"] }); }
 
     static #togglePreview() {
       this.previewHidden = !this.previewHidden;

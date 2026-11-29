@@ -13,7 +13,7 @@ export function buildStackRowsView({ draft, info, localize: L }) {
   const pick = (uuid) => { const d = uuid ? info(uuid) : null; return d ? { name: d.name, img: d.img, color: rarityColorVar(d.rarity ?? "common") } : null; };
   const rows = (draft.stacks ?? []).map((r, i) => {
     const p = `stacks.${i}`;
-    const row = { i, p, kind: r.kind, label: L(`BUXA.ItemStacks.Kind.${r.kind}`), picked: pick(r.uuid), n: r.n,
+    const row = { i, p, kind: r.kind, label: L(`BUXA.ItemStacks.Kind.${r.kind}`), picked: pick(r.uuid), n: r.n, showOnly: r.showOnly === true,
       who: seg(`${p}.who`, ["user", "target"], r.who, (v) => L(`BUXA.ItemStacks.Who.${v}`)) };
     if (r.kind === "need" || r.kind === "if") row.cmp = seg(`${p}.cmp`, ["min", "exact", "max"], r.cmp, (v) => L(`BUXA.ItemStacks.Cmp.${v}`));
     if (r.kind === "need") Object.assign(row, { isNeed: true, ifNot: seg(`${p}.ifNot`, ["block", "skip"], r.ifNot, (v) => L(`BUXA.ItemStacks.IfNot.${v}`)) });
@@ -68,6 +68,8 @@ export function wireStackRows(root, { scope, get, set, newId, stacks, L }) {
     if (b.dataset.stk === "remove") set({ ...d, stacks: list.filter((_, j) => j !== i) });
     if (b.dataset.stk === "up" && i > 0) { const next = [...list]; [next[i - 1], next[i]] = [next[i], next[i - 1]]; set({ ...d, stacks: next }); }
     if (b.dataset.stk === "pick") picker(b, (uuid) => set(setPath(get(), b.dataset.path, uuid)));
+    // Owner 2026-11-29: listed on the item, never run.
+    if (b.dataset.stk === "show") set(setPath(d, `stacks.${i}.showOnly`, !list[i].showOnly));
     if (b.dataset.stk === "per") set(setPath(d, `stacks.${i}.then.per`, !list[i].then?.per));
   });
   // "If … then" changes kind as a whole (a damage roll, a give, or using them all up).

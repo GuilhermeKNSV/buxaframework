@@ -1,11 +1,14 @@
 <aside class="bxf-config-preview{{#if previewHidden}} is-hidden{{/if}}" aria-label="{{localize "BUXA.Config.Preview.title"}}">
   <header class="bxf-config-preview__head">
     <span class="bxf-config-preview__title">{{localize "BUXA.Config.Preview.title"}}</span>
+    {{!-- Board 94: the item now, or once the evolution being edited unlocks. --}}
+    {{#if evo.has}}<div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt{{#if evo.now}} is-on{{/if}}" data-action="previewViewer" data-viewer="now">{{localize "BUXA.Config.Preview.now"}}</button><button type="button" class="bxf-seg__opt{{#if evo.evolved}} is-on{{/if}}" data-action="previewViewer" data-viewer="evolved">{{localize "BUXA.Config.Preview.evolved"}}</button></div>{{/if}}
     <div class="bxf-seg bxf-seg--sm">
       <button type="button" class="bxf-seg__opt{{#if viewerPlayer}} is-on{{/if}}" data-action="previewViewer" data-viewer="player">{{localize "BUXA.Config.Preview.player"}}</button>
       <button type="button" class="bxf-seg__opt{{#unless viewerPlayer}} is-on{{/unless}}" data-action="previewViewer" data-viewer="gm">{{localize "BUXA.Config.Preview.gm"}}</button>
     </div>
   </header>
+  {{#if evo.evolved}}<p class="bxf-config-preview__after">{{localize "BUXA.Config.Preview.after"}} <b>{{evo.evoName}}</b>{{#if evo.gains}} · {{evo.gains}}{{/if}}</p>{{/if}}
   {{#if stale}}<p class="bxf-config-preview__stale">{{localize "BUXA.Config.Preview.stale"}}</p>{{/if}}
   <div class="bxf-config-preview__card">{{{sheetHtml}}}</div>
   <p class="bxf-config-preview__hint">{{localize "BUXA.Config.Preview.hint"}}</p>

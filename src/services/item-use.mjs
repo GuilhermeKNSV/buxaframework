@@ -2,7 +2,7 @@ import { MODULE_ID } from "../data/module.mjs";
 import { canUse, spendOne, exhaustOutcome, readUsed, restoreBy, buttonCost, chargeState } from "../core/items/uses.mjs";
 import { resolveDice } from "../core/items/dice.mjs";
 import { rollableDice } from "../core/items/template.mjs";
-import { planRolls, rollCosts, rollText } from "../core/items/roll-plan.mjs";
+import { planRolls, useCosts, rollText } from "../core/items/roll-plan.mjs";
 import { runTransaction } from "./transactions.mjs";
 import { readPlacements } from "../core/inventory/board.mjs";
 import { readBags, contentsOf } from "../core/storage/storage.mjs";
@@ -157,8 +157,8 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
       const numbers = statsOf?.(item.actor) ?? stats;
       const resolved = plan.chosen.map((e) => ({ e, r: resolveDice(e, numbers) }));
       if (resolved.some((x) => !x.r.known)) return { ok: false, reason: "dice-unresolved" };
-      // Each roll's own cost, paid only for the rolls made.
-      const costs = item.actor && resources ? rollCosts(plan.chosen) : [];
+      // The item's own cost and each roll's cost (added, or paid instead of the item's), only for the rolls made.
+      const costs = item.actor && resources ? useCosts(rules, plan.chosen) : [];
       for (const c of costs) if ((resources.get(item.actor, c.resource)?.value ?? 0) < c.amount) return { ok: false, reason: "cannot-afford", cost: c };
       const spent = await spend(item, rules);
       if (!spent.ok) return spent;
@@ -178,7 +178,7 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
           if (plan.mode === "sum") result = await roll(resolved.map((x) => `(${rollText(x.e, x.r)})`).join(" + "));
           else {
             result = await roll(rollText(resolved[0].e, resolved[0].r));
-            for (const x of resolved.slice(1)) more.push({ roll: await roll(rollText(x.e, x.r)), label: x.e.name || x.e.label || "" });
+            for (const x of resolved.slice(1)) more.push({ roll: await roll(rollText(x.e, x.r)), label: x.e.name || x.e.label || "", purpose: x.e.purpose });
           }
         } catch (error) {
           logger?.error("item roll failed", error);

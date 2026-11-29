@@ -226,4 +226,15 @@
   /* A branch's reward can add moves (owner example B); other items have nothing to add on the Skills page. */
   .bxf .bxf-config.is-reward:not(.is-reward-branch) .bxf-config__group[data-bxf-tab="skills"] { display: none; }
   .bxf .bxf-config.is-reward .bxf-copybar { display: none; }
+  /* Board 94: the reward page says what happens when it unlocks; turning into another item hides the pages. */
+  .bxf .bxf-rewardcard { margin-bottom: 12px; }
+  .bxf .bxf-rewardcard .bxf-card2__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .bxf .bxf-rewardcard__to { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 8px; border: 1px dashed var(--bxf-accent); }
+  .bxf .bxf-rewardcard__to img { width: 36px; height: 36px; object-fit: cover; border: none; flex: none; }
+  .bxf .bxf-rewardcard__to b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf .bxf-rewardcard__pic { display: flex; align-items: center; gap: 6px; }
+  .bxf .bxf-config.is-reward-becomes .bxf-config__nav, .bxf .bxf-config.is-reward-becomes .bxf-config__panel.is-active > * { display: none; }
+  .bxf .bxf-config-preview__evo { display: flex; justify-content: flex-start; }
+  .bxf .bxf-config-preview__after { margin: 0 0 8px; font-size: 12px; color: var(--bxf-ink-muted); line-height: 1.45; }
+  .bxf .bxf-config-preview__after b { color: var(--bxf-ink); }
 }

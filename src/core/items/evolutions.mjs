@@ -15,6 +15,7 @@
  * look = { accent?: "#rrggbb", frame?: rarity, banner?: path }   (missing parts: the rarity's own look)
  * layer = the reward: { increases, dice, effects, attached, things, stacks, onUse, moves, look: { name, img, rarity } }
  *         (any part optional), the same entries the item itself can have, added on top once unlocked.
+ *         Or { becomes: uuid } (board 94): the item or skill is swapped for that world item when it unlocks.
  *
  * progress = { schemaVersion: 1, rev, evolutions: { [id]: { state: "locked" | "asked" | "unlocked", revealed,
  *              quests: { [id]: { value, state: "open" | "asked" | "approved" } } } } }
@@ -69,6 +70,7 @@ export function evolutionErrors(list, validateLayer) {
     if (e.after && (!ids.has(e.after) || e.after === e.id)) err(`${f}.after`, "another evolution of this item");
     if (!Array.isArray(e.excludes) || e.excludes.some((x) => !ids.has(x) || x === e.id)) err(`${f}.excludes`, "other evolutions of this item");
     if (!isPlainObject(e.reward)) err(`${f}.reward`, "a reward");
+    else if (e.reward.becomes !== undefined && !(typeof e.reward.becomes === "string" && e.reward.becomes && e.reward.becomes.length <= EVO_LIMITS.path)) err(`${f}.reward.becomes`, "pick what it turns into");
     else {
       for (const m of validateLayer(e.reward)) errors.push(`${f}.reward.${m}`);
       const lk = e.reward.look;

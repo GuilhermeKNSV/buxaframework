@@ -54,7 +54,7 @@ export function effectRows(attached = [], info, o) {
     if (seen === "none") continue;
     const hidden = seen === "hidden";
     const when = L(`BUXA.Att.When.${a.when}`);
-    const who = a.when === "equipped" ? L(o.skill ? "BUXA.Att.Who.self" : "BUXA.Att.Who.wearer") : L(`BUXA.Att.Who.${a.target}`);
+    const who = a.when === "show" ? "" : a.when === "equipped" ? L(o.skill ? "BUXA.Att.Who.self" : "BUXA.Att.Who.wearer") : L(`BUXA.Att.Who.${a.target}`);
     const timed = t.effect.mode === "timed" ? ` · ${o.format("BUXA.Fx.Turns", { n: t.effect.turns })}` : "";
     let does = [];
     if (seen === "full") {

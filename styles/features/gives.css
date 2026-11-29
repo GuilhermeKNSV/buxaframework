@@ -69,6 +69,9 @@
   .bxf .bxf-config .bxf-stkrow__body input.bxf-fx__dice { flex: 0 0 80px; width: 80px; }
   .bxf .bxf-stkrow__acts { display: flex; gap: 2px; padding-top: 3px; }
   .bxf .window-content .bxf-stkrow__per { height: 30px; padding: 0 10px; border: 1px solid var(--bxf-line-strong); }
+  /* Owner 2026-11-29: a "show only" row is listed on the item, never run. */
+  .bxf .window-content .bxf-stkrow__show { height: 26px; padding: 0 8px; border: 1px solid var(--bxf-line-strong); font-size: 11px; white-space: nowrap; }
+  .bxf .bxf-stkrow.is-showonly .bxf-stkrow__body, .bxf .bxf-stkrow.is-showonly .bxf-stkrow__k { opacity: 0.55; }
   .bxf .bxf-stkrow__add { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 10px 10px; border-top: 1px solid var(--bxf-line); }
   @container (max-width: 700px) {
     .bxf .bxf-stkrow { grid-template-columns: minmax(0, 1fr) auto; }

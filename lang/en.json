@@ -495,7 +495,10 @@
       "StacksTo": "Stacks to {n}",
       "GrantedBy": "From {source}",
       "OnlyBuxa": "Only Buxa items work here: set this item up with Configure first.",
-      "WhenUsedLine": "when used"
+      "WhenUsedLine": "when used",
+      "CostToUse": "to use",
+      "CostRoll": "when {roll} is rolled",
+      "CostRollInstead": "when {roll} is rolled, instead"
     },
     "Config": {
       "Title": "Configure · {name}",
@@ -654,7 +657,10 @@
         "stale": "Showing the last valid version — fix the problems to update it.",
         "hint": "Unsaved changes appear here as you edit. Nothing is saved until you press Save.",
         "show": "Show preview",
-        "hide": "Hide preview"
+        "hide": "Hide preview",
+        "now": "Now",
+        "evolved": "Evolved",
+        "after": "After"
       },
       "PreviewLabel": "Preview",
       "SecretCount": "{n} secret",
@@ -812,7 +818,27 @@
         "sum": "All added",
         "pick": "Pick one"
       },
-      "RollUseHint": "Each on its own: every roll, every result. All added: one total. Pick one: Use (or right-click) asks which roll; each roll spends its own cost."
+      "RollUseHint": "Each on its own: every roll, every result. All added: one total. Pick one: Use (or right-click) asks which roll; each roll spends its own cost.",
+      "DicePurpose": {
+        "damage": "Damage",
+        "healing": "Healing",
+        "check": "Test",
+        "other": "Other"
+      },
+      "DicePurposeLabel": {
+        "cap": "Used for",
+        "damage": "Damage",
+        "healing": "Healing",
+        "check": "Test",
+        "other": "Roll"
+      },
+      "CostMode": {
+        "add": "On top of the use cost",
+        "replace": "Instead of the use cost"
+      },
+      "CostModeCap": "This roll's cost",
+      "UseCost": "Cost to use",
+      "UseCostHint": "Paid every time it is used, before rolling. A roll can add its own cost or replace this one."
     },
     "Roll": {
       "advantage": "Advantage",
@@ -833,7 +859,8 @@
     },
     "Common": {
       "Cancel": "Cancel",
-      "Close": "Close"
+      "Close": "Close",
+      "ShowOnly": "Show only"
     },
     "PS": {
       "Title": "Player Sheet settings",
@@ -2149,7 +2176,8 @@
       "Count": "{n} of {max}",
       "When": {
         "use": "On use",
-        "equipped": "While equipped"
+        "equipped": "While equipped",
+        "show": "Show only"
       },
       "Target": {
         "self": "Self",
@@ -4647,7 +4675,16 @@
         "rewardOf": "Editing the reward of",
         "rewardSay": "Everything on these pages is added to the item when it unlocks.",
         "done": "Done",
-        "lookName": "New name"
+        "lookName": "New name",
+        "whenUnlocks": "When it unlocks",
+        "mode": {
+          "upgrade": "Upgrade this one",
+          "becomes": "Turn into another"
+        },
+        "becomes": "Turns into",
+        "pickBecomes": "Pick an item or skill",
+        "becomesHint": "When the evolution unlocks, this is swapped for the one picked here. It keeps its place (equipped, slot, hotbar); the new one brings its own dice, bonuses and powers.",
+        "upgradeHint": "Then add what it gains on the pages on the left: dice, bonuses, stacks, powers, effects. They add on top of what it has."
       }
     },
     "TokenMenu": {

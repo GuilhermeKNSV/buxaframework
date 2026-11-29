@@ -57,7 +57,8 @@ export function createItemStacks({ effects, docs, roll, now = () => Date.now() }
     const out = [];
     const user = docs.user();
     for (const r of rows) {
-      if (r.kind === "need") continue;
+      // A "show only" row is listed on the item, never run (owner 2026-11-29).
+      if (r.kind === "need" || r.showOnly) continue;
       const actor = actorFor(item, r.who);
       if (!actor) { out.push({ ok: false, name: await nameOf(r.uuid), targetName: "", reason: "no-target" }); continue; }
       const other = actor !== item.actor;

@@ -153,7 +153,7 @@ Hooks.once("init", () => {
   Hooks.on("deleteActiveEffect", (ae, options, userId) => { effectRuntime.onNativeDelete(ae, options, userId); });
   // Board 57 A: skills (learn from items, equip in the Skills panel).
   const skillsSetup = setupSkills({ env: globalThis, gateway: runtime.gateway, registry: runtime.registry });
-  const itemUse = createItemUse({
+  let transformRef = null; const itemUse = createItemUse({
     gateway: runtime.gateway, learnFrom: (item) => skillsSetup.learnFrom(item),
     logger: runtime.logger, statsOf: (actor) => (actor ? progression.diceStats(actor) : null), pickRoll: async (item, entries) => (await import("./ui/base/roll-pick.mjs")).pickRoll(globalThis, item, entries),
     roll: rollDice,
@@ -172,11 +172,11 @@ Hooks.once("init", () => {
       // Effects waiting for the GM travel with the message (owner 2026-11-12; ui/chat/effect-confirm).
       const pending = (card.effects ?? []).filter((e) => e.pending).map(({ id, name, rarity, target, targetName, item: it, attachment, by, stack }) => ({ id, name, rarity, target, targetName, item: it, attachment, by, ...(stack ? { stack } : {}) }));
       const flags = pending.length ? { [MODULE_ID]: { pending } } : {};
-      if (card.roll) { const m = await card.roll.toMessage({ speaker, flavor: content, flags }, { messageMode }); for (const x of card.more ?? []) await x.roll.toMessage({ speaker, flavor: `${item.name} · ${x.label}` }, { messageMode }); return m; }
+      if (card.roll) { const kindOf = (p) => ({ [MODULE_ID]: { rollKind: p ?? "damage" } }); const m = await card.roll.toMessage({ speaker, flavor: content, flags: { ...flags, [MODULE_ID]: { ...flags[MODULE_ID], ...kindOf(card.dice?.purpose)[MODULE_ID] } } }, { messageMode }); for (const x of card.more ?? []) await x.roll.toMessage({ speaker, flavor: `${item.name} · ${x.label}`, flags: kindOf(x.purpose) }, { messageMode }); return m; }
       return Message.create({ speaker, content, flags }, { messageMode });
     },
     // Decision D2: transform rewrites the same item (id, inventory spot, contents kept), records its new origin, resets usage.
-    transformInPlace: async (item, uuid) => {
+    transformInPlace: transformRef = async (item, uuid) => {
       const source = await foundry.utils.fromUuid(uuid);
       if (!source) throw new Error(`transform target ${uuid} not found`);
       const data = source.toObject();
@@ -456,7 +456,7 @@ Hooks.once("init", () => {
   floatingRef = sheets.floating;
   bagWindowsRef = sheets.bagWindows;
   setupParty({ env: globalThis, gateway: runtime.gateway, authority: runtime.authority, BuxaAppMixin, registry: runtime.registry, inventory, sheets, transfers, askQuantity: (i) => lootCanvas.askQuantity(i), trees: treesSetup.trees, treeSheet: treesSetup.sheetTab, itemUse }); // board 64
-  const hudApi = setupHud({ env: globalThis, registry: runtime.registry, gateway: runtime.gateway, effectRuntime, effects, progression, itemUse, explainUse: (res) => explainUse(res, (k) => game.i18n.localize(k)), invTab: sheets.invTab, openLooks: sheets.openLooks }); runtime.evolutions = setupEvolutions({ env: globalThis, gateway: runtime.gateway, registry: runtime.registry }); // boards 67 / 68 / 70
+  const hudApi = setupHud({ env: globalThis, registry: runtime.registry, gateway: runtime.gateway, effectRuntime, effects, progression, itemUse, explainUse: (res) => explainUse(res, (k) => game.i18n.localize(k)), invTab: sheets.invTab, openLooks: sheets.openLooks }); runtime.evolutions = setupEvolutions({ env: globalThis, gateway: runtime.gateway, registry: runtime.registry, becomes: (item, uuid) => transformRef(item, uuid) }); // boards 67 / 68 / 70
   // M10-3: KILL / LOOT over NPC tokens (GM) and double-click a corpse to open it (everyone).
   sheets.corpse?.start(); Hooks.once("ready", () => sheets.tableShow.start());
   hudApi.setKill(createKillCanvas({ env: globalThis, kill: combatSvc.kill, openCorpse: (t, at) => sheets.corpse?.open(t, at), notify: notices, why: (c) => (game.i18n.has(`BUXA.Kill.Why.${c}`) ? game.i18n.localize(`BUXA.Kill.Why.${c}`) : c) })).start();

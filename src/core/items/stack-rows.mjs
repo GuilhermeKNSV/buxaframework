@@ -11,6 +11,7 @@
  *   { id, kind: "if", who, uuid, cmp, n, then }      then: { kind: "damage", formula, per } (an extra roll, × the
  *       stacks when per) | { kind: "give", uuid, n } | { kind: "take" } (use them all up)
  *   who: "user" | "target" (the first targeted token)
+ *   showOnly: true (owner 2026-11-29) — the row is listed on the item but Buxa never runs or checks it.
  * "On hit" means when the GM presses Apply on the chat card (the table decides the hit); the chance is rolled then.
  */
 export const ROW_KINDS = Object.freeze(["need", "take", "give", "if"]);
@@ -39,6 +40,7 @@ export function stackRowErrors(rows) {
     if (!(typeof r?.id === "string" && r.id)) out.push(`${f}.id: missing`);
     if (!ROW_KINDS.includes(r?.kind)) return out.push(`${f}.kind: needs, use up, give or if`);
     if (!WHO.includes(r.who)) out.push(`${f}.who: user or target`);
+    if (r.showOnly !== undefined && typeof r.showOnly !== "boolean") out.push(`${f}.showOnly: on or off`);
     if (!hasUuid(r.uuid)) out.push(`${f}.uuid: pick a stack`);
     if (r.kind === "need" || r.kind === "if") {
       if (!CMP.includes(r.cmp)) out.push(`${f}.cmp: at least, exactly or at most`);
@@ -71,7 +73,7 @@ export function checkNeeds(rows, count) {
   const list = Array.isArray(rows) ? rows : [];
   for (let i = 0; i < list.length; i++) {
     const r = list[i];
-    if (r.kind !== "need") continue;
+    if (r.kind !== "need" || r.showOnly) continue;
     const have = count(r.who, r.uuid);
     if (have !== null && compare(r.cmp, have, r.n)) continue;
     if (r.ifNot === "skip") return { ok: true, until: i };

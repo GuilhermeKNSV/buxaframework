@@ -5,7 +5,8 @@
  */
 import { isPlainObject } from "../deep.mjs";
 
-export const ATTACH_WHEN = Object.freeze(["use", "equipped"]);
+// Owner 2026-11-29: "show" = listed on the item only, never applied by Buxa (the table applies it by hand).
+export const ATTACH_WHEN = Object.freeze(["use", "equipped", "show"]);
 export const ATTACH_TARGET = Object.freeze(["self", "targeted", "ask"]);
 export const ATTACH_LIMIT = 12;
 
@@ -24,7 +25,7 @@ export function validateAttached(rules, err) {
     else if (seen.has(a.id)) err(`${f}.id`, "used twice");
     else seen.add(a.id);
     if (typeof a.uuid !== "string" || !a.uuid) err(`${f}.uuid`, "pick an effect");
-    if (!ATTACH_WHEN.includes(a.when)) err(`${f}.when`, "on use or while equipped");
+    if (!ATTACH_WHEN.includes(a.when)) err(`${f}.when`, "on use, while equipped or show only");
     if (!ATTACH_TARGET.includes(a.target)) err(`${f}.target`, "self, targeted tokens or ask");
   });
 }

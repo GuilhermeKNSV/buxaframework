@@ -699,3 +699,11 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 ## Teleport zones and invisible/locked items (2026-11-29) — check in Foundry
 - Ground items: GM drawer › Items › Make invisible: grey for you, gone for players, still right-click/drag-able (shows while dragged). Lock items: players cannot drag or take them.
 - Teleport zones: draw two regions (Foundry Regions tool), GM drawer › Scene › Teleport zones › pick one › Goes to the other › Apply. Walk a player token in: "Ask" asks, "Button" shows a button over the token; Go moves it to the same spot of the other zone; Black screen fades out and in. Step out and back in: it works again.
+
+## Evolutions, dice, costs (2026-11-29) — check in Foundry
+- Evolution reward page: "When it unlocks" → Upgrade this one (new name / rarity / picture + Dice, Bonuses, Stacks, Powers, Effects pages) or Turn into another (pick an item or skill of the same type). Unlock one with "turn into": the item is swapped and keeps its place.
+- Preview: Now / Evolved switch (Evolved while editing a reward). An unfinished quest no longer freezes the preview.
+- Dice: "Used for" Damage / Healing / Test / Other; chat tile says Dmg, Heal or Total.
+- Costs: Dice page → "Cost to use" (every use); each roll's cost is "on top" or "instead". Shown on the sheet as cost lines.
+- Show only: attached effects (When → Show only) and stack rows (Show only button) are listed but never applied.
+- Dice edit bug: please retry the steps that kept a deleted dice/text; deleting a row now closes its style panel and an edit to a gone row is dropped.

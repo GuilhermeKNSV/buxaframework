@@ -1,6 +1,6 @@
 /** New-entry factories for the item configuration (pure). Each new row is valid as created. */
 export function newDice(id) {
-  return { id, name: "", label: "Damage", mode: "fixed", count: 1, faces: 6, modifier: { kind: "none" }, bonus: 0, rollMode: "normal", range: "default" };
+  return { id, name: "", label: "Damage", purpose: "damage", mode: "fixed", count: 1, faces: 6, modifier: { kind: "none" }, bonus: 0, rollMode: "normal", range: "default" };
 }
 
 export function newIncrease(id, attributeKey) {

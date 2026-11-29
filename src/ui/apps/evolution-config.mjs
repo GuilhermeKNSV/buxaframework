@@ -83,6 +83,9 @@ export function rewardDraft(base, e) {
   if (base.kind === "branch") out.moves = structuredClone(reward.moves ?? []);
   if (!out.onUse.length) delete out.onUse;
   for (const key of ["attached", "things", "stacks"]) if (!out[key].length) delete out[key];
+  // Board 94: the reward page also sets the new name / picture / rarity, or what the item turns into.
+  out.evoLook = { ...(reward.look ?? {}) };
+  if (reward.becomes !== undefined) out.becomes = reward.becomes;
   return out;
 }
 export function rewardBack(base, e, edited) {
@@ -90,7 +93,10 @@ export function rewardBack(base, e, edited) {
   const reward = {};
   for (const key of LAYER_LISTS) if (Array.isArray(edited[key]) && edited[key].length) reward[key] = edited[key];
   if (Array.isArray(edited.moves) && edited.moves.length) reward.moves = edited.moves;
-  if (evos[e].reward?.look) reward.look = evos[e].reward.look;
+  const look = edited.evoLook !== undefined ? edited.evoLook : evos[e].reward?.look;
+  if (look && Object.keys(look).length) reward.look = look;
+  // Board 94: an evolution that turns the item into another one adds nothing to it.
+  if (edited.becomes !== undefined) { evos[e] = { ...evos[e], reward: { becomes: edited.becomes, ...(reward.look ? { look: reward.look } : {}) } }; return { ...base, evolutions: evos }; }
   evos[e] = { ...evos[e], reward };
   return { ...base, evolutions: evos };
 }

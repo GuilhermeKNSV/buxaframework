@@ -4,20 +4,27 @@ import { isPlainObject } from "../deep.mjs";
  * Several rolls on one item (board 92; owner fixes 2026-11-29): a sword with Cut and Sweep, each with its own dice,
  * attribute and cost. Pure.
  * rules.rollUse: "each" (every roll, every result) | "sum" (all added into one total) | "pick" (Use asks which one)
- * dice entry.cost: { resource, amount } — what this roll spends from a resource (paid only when it is rolled).
+ * dice entry.cost: { resource, amount, mode } — what this roll spends from a resource (paid only when it is rolled).
+ *   mode "add" (default): on top of the item's own cost · "replace": instead of the item's own cost.
+ * rules.useCost: { resource, amount } — what every use of the item or skill spends (owner 2026-11-29).
  */
 export const ROLL_USES = Object.freeze(["each", "sum", "pick"]);
+export const COST_MODES = Object.freeze(["add", "replace"]);
+
+function costErrors(c, f, err) {
+  if (c === undefined || c === null) return;
+  if (!isPlainObject(c)) return err(f, "a resource and an amount");
+  const amount = c.amount ?? 0;
+  if (!(Number.isInteger(amount) && amount >= 0 && amount <= 999999)) err(`${f}.amount`, "0 to 999999");
+  else if (amount > 0 && (typeof c.resource !== "string" || !c.resource)) err(`${f}.resource`, "pick a resource");
+  if (c.mode !== undefined && !COST_MODES.includes(c.mode)) err(`${f}.mode`, "add or replace");
+}
 
 /** Checks rules.rollUse and each roll's cost. err(path, message) */
 export function validateRollPlan(rules, err) {
   if (rules.rollUse !== undefined && !ROLL_USES.includes(rules.rollUse)) err("rollUse", "each, sum or pick");
-  (rules.dice ?? []).forEach((d, i) => {
-    if (d.cost === undefined || d.cost === null) return;
-    if (!isPlainObject(d.cost)) return err(`dice[${i}].cost`, "a resource and an amount");
-    const amount = d.cost.amount ?? 0;
-    if (!(Number.isInteger(amount) && amount >= 0 && amount <= 999999)) err(`dice[${i}].cost.amount`, "0 to 999999");
-    else if (amount > 0 && (typeof d.cost.resource !== "string" || !d.cost.resource)) err(`dice[${i}].cost.resource`, "pick a resource");
-  });
+  (rules.dice ?? []).forEach((d, i) => costErrors(d.cost, `dice[${i}].cost`, err));
+  costErrors(rules.useCost, "useCost", err);
 }
 
 const flavorOf = (label) => String(label ?? "").replace(/[[\]{}()]/g, "").trim().slice(0, 40);
@@ -56,13 +63,22 @@ export function planRolls(rules, entries, choice = null) {
   return { mode, chosen: list, ask: false };
 }
 
+const paysSomething = (c) => isPlainObject(c) && c.resource && c.amount > 0;
+
 /** What the chosen rolls cost, added up per resource. → [{ resource, amount }] */
 export function rollCosts(chosen) {
+  return useCosts({}, chosen);
+}
+
+/**
+ * What a use costs (owner 2026-11-29): the item's own cost, plus each chosen roll's "add" cost; a chosen roll with a
+ * "replace" cost is paid instead of the item's own cost. Added up per resource. → [{ resource, amount }]
+ */
+export function useCosts(rules, chosen) {
   const by = new Map();
-  for (const e of chosen) {
-    const c = e.cost;
-    if (!isPlainObject(c) || !c.resource || !(c.amount > 0)) continue;
-    by.set(c.resource, (by.get(c.resource) ?? 0) + c.amount);
-  }
+  const put = (c) => by.set(c.resource, (by.get(c.resource) ?? 0) + c.amount);
+  const replacing = chosen.some((e) => paysSomething(e.cost) && e.cost.mode === "replace");
+  if (!replacing && paysSomething(rules?.useCost)) put(rules.useCost);
+  for (const e of chosen) if (paysSomething(e.cost)) put(e.cost);
   return [...by].map(([resource, amount]) => ({ resource, amount }));
 }
