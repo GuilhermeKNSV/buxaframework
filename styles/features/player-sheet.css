@@ -24,6 +24,9 @@
     border: 2px solid var(--bxf-accent); box-shadow: 0 0 0 2px var(--bxf-surface-0), 0 0 12px color-mix(in srgb, var(--bxf-accent) 40%, transparent);
   }
   .bxf .bxf-ps__badge b { font: 700 18px/1 var(--bxf-font-display); color: var(--bxf-accent); font-variant-numeric: tabular-nums; }
+  /* ADR 0018: a named progression (Power Level) shows its name over the number. */
+  .bxf .bxf-ps__badge.has-caption { flex-direction: column; gap: 1px; height: auto; min-width: 56px; max-width: 96px; padding: 3px 8px; border-radius: 0; right: 50%; bottom: -46px; transform: translateX(50%); }
+  .bxf .bxf-ps__badge-cap { font: 700 8.5px/1.1 var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bxf-accent); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
   .bxf .bxf-ps__lvl-ctl { display: flex; flex-direction: column; gap: 2px; align-self: flex-end; margin-left: -6px; }
   .bxf .window-content .bxf-ps__lvl-btn { width: 18px; height: 18px; justify-content: center; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-1); color: var(--bxf-ink-muted); }
   .bxf .window-content .bxf-ps__lvl-btn svg { width: 8px; height: 5px; fill: none; stroke: currentColor; stroke-width: 1.8; }

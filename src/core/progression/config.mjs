@@ -49,7 +49,9 @@ export function defaultProgressionConfig() {
     schemaVersion: PROGRESSION_CONFIG_VERSION,
     general: { tabLabel: "Basic", numberDisplay: "truncate", actorTypes: [], svgIcons: true, dnaTab: "everyone" },
     fields: [{ id: "name", label: "Name", width: 12, locked: true }],
-    level: { enabled: true, label: "Level", startingLevel: 1, permission: "gm" },
+    level: { enabled: true, label: "Level", startingLevel: 1, permission: "gm",
+      // ADR 0018: a progression of the world's own (Power Level, Rank…) shown instead of the Level; set by the GM or a formula.
+      custom: { enabled: false, label: "Power Level", source: "gm", formula: "" } },
     attributePoints: { ...pointsDefaults(true, "Points"), starting: 10, grant: 2 },
     attributes: ABILITIES.map((a) => newAttribute(a, ABILITY_LABELS[a], a)),
     collapse: true,
@@ -102,6 +104,7 @@ export function normalizeProgressionConfig(stored) {
   const errors = [];
   const err = (path, msg) => errors.push(`${path}: ${msg}`);
   const cfg = mergeDefaults(isPlainObject(stored) ? stored : {});
+  if (isPlainObject(cfg.level.custom)) cfg.level.custom = { ...defaultProgressionConfig().level.custom, ...cfg.level.custom };
 
   if (!NUMBER_DISPLAY.includes(cfg.general.numberDisplay)) err("general.numberDisplay", NUMBER_DISPLAY.join(", "));
   if (cfg.general.dnaTab !== undefined && !TAB_VISIBILITY.includes(cfg.general.dnaTab)) err("general.dnaTab", "everyone or GM only");

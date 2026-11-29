@@ -238,11 +238,15 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
     }
 
     static async #levelUp() {
-      this.#explain(await progression.setLevel(this.actor, progression.state(this.actor).level + 1));
+      // ADR 0018: a GM-set Power Level moves by one (no points or resources change).
+      const pw = progression.state(this.actor).power;
+      if (pw?.gm) return this.#explain(await progression.setPower(this.actor, pw.value + 1));
+      return this.#explain(await progression.setLevel(this.actor, progression.state(this.actor).level + 1));
     }
 
     static async #levelDown() {
       const st = progression.state(this.actor);
+      if (st.power?.gm) return this.#explain(await progression.setPower(this.actor, st.power.value - 1));
       const to = st.level - 1;
       const preview = progression.previewLevel(this.actor, to);
       if (!preview.ok) return this.#explain(preview);

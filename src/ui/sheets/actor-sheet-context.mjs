@@ -98,7 +98,10 @@ export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, l
     portrait: actor.img,
     looksButton: isOwner === true,
     fields,
-    level: { show: cfg.level.enabled, label: cfg.level.label, value: state.level, canChange: canLevel, canDown: canLevel && state.level > 0 },
+    // ADR 0018: a custom progression (Power Level) shows instead of the Level, with its name; the GM changes it when it is GM-set.
+    level: state.power
+      ? { show: true, label: state.power.label, caption: state.power.label, value: state.power.value, canChange: isGM && state.power.gm, canDown: isGM && state.power.gm && state.power.value > 0 }
+      : { show: cfg.level.enabled, label: cfg.level.label, value: state.level, canChange: canLevel, canDown: canLevel && state.level > 0 },
     pools,
     pointsAttr: pools.find((p) => p.id === "attribute") ?? null,
     pointsProf: pools.find((p) => p.id === "proficiency") ?? null,

@@ -83,6 +83,9 @@ export function prepareSettingsView({ draft, inv = null, loot = null, errors = {
     })),
     drResources: draft.resources.map((r) => ({ value: r.id, label: r.label, selected: r.id === draft.otherStats.damageReduction.resourceId })),
     initAttrs: attrOpts(draft.otherStats.initiative.attributeId),
+    customSource: opts(["gm", "formula"], draft.level.custom?.source ?? "gm", (v) => L(`BUXA.PS.Custom.Source.${v}`)),
+    customFormula: draft.level.custom?.enabled && draft.level.custom?.source === "formula",
+    errCustom: err("level.custom.Formula"), errCustomLabel: err("level.custom.label"),
     // ADR 0018: initiative and DR from a formula.
     initSource: opts(["attribute", "formula"], draft.otherStats.initiative.source ?? "attribute", (v) => L(`BUXA.PS.InitSource.${v}`)),
     initFormula: draft.otherStats.initiative.source === "formula", errInit: err("otherStats.initiative.Formula"),

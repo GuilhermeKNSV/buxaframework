@@ -121,3 +121,18 @@ group("formulas for resource max, initiative and DR (ADR 0018 phase 3)", () => {
     expect(normalizeProgressionConfig(c).errors).toEqual(["otherStats.damageReduction.Source: character or formula"]);
   });
 });
+
+group("custom progression (ADR 0018 phase 4)", () => {
+  it("names the progression in formulas and refuses a formula that uses itself", () => {
+    const c = defaultProgressionConfig();
+    c.level.custom = { enabled: true, label: "Power Level", source: "formula", formula: "({a:str} + {a:dex}) / 100" };
+    expect(normalizeProgressionConfig(c).errors).toEqual([]);
+    expect(formulaNames(c).find((n) => n.ref === "lv").label).toBe("Power Level");
+    c.level.custom.formula = "{lv} + 1";
+    expect(normalizeProgressionConfig(c).errors).toContain("level.custom.Formula: uses itself");
+    expect(resolverFor({ level: 3, progression: 12 })({ kind: "lv" })).toBe(12);
+  });
+  it("old worlds get the custom progression switched off", () => {
+    expect(normalizeProgressionConfig({ level: { enabled: true, label: "Level", startingLevel: 1, permission: "gm" } }).value.level.custom).toMatchObject({ enabled: false, source: "gm" });
+  });
+});

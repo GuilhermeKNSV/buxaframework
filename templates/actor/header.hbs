@@ -3,7 +3,7 @@
   <div class="bxf-ps__avatar">
     <button type="button" class="bxf-ps__portrait" data-action="bxfPortrait" aria-label="{{localize "BUXA.Sheet.Portrait"}}"><img src="{{portrait}}" alt=""></button>
   {{#if looksButton}}<button type="button" class="bxf-ps__looks" data-action="bxfLooks" aria-label="{{localize "BUXA.Lk.Open"}}" data-tooltip="{{localize "BUXA.Lk.Open"}}"><i class="fa-solid fa-masks-theater" inert></i></button>{{/if}}
-    {{#if level.show}}<span class="bxf-ps__badge" aria-label="{{level.label}} {{level.value}}"><b data-bxf-roll="level">{{level.value}}</b></span>{{/if}}
+    {{#if level.show}}<span class="bxf-ps__badge{{#if level.caption}} has-caption{{/if}}" aria-label="{{level.label}} {{level.value}}">{{#if level.caption}}<small class="bxf-ps__badge-cap">{{level.caption}}</small>{{/if}}<b data-bxf-roll="level">{{level.value}}</b></span>{{/if}}
   </div>
   {{#if level.canChange}}
   <div class="bxf-ps__lvl-ctl">

@@ -1040,6 +1040,16 @@
       "DrSource": {
         "character": "Each character",
         "formula": "A formula"
+      },
+      "Custom": {
+        "Title": "Your own progression",
+        "Hint": "Power Level, Rank, Hunter Rank… shown on the sheet instead of the Level. Levels and points keep working on their own.",
+        "On": "Use a progression of my own",
+        "Name": "Name",
+        "Source": {
+          "gm": "The GM",
+          "formula": "A formula"
+        }
       }
     },
     "Fx": {

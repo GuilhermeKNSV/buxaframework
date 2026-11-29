@@ -46,6 +46,17 @@
         <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.StartingLevel"}}</span><input type="number" min="0" data-path="level.startingLevel" data-type="int" value="{{d.level.startingLevel}}"></label>
         <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.LevelPermission"}}</span><select data-path="level.permission">{{#each permission}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
       </div>
+      {{!-- ADR 0018: a progression of the world's own, shown instead of the Level. --}}
+      <h3 class="bxf-pset__sub">{{localize "BUXA.PS.Custom.Title"}}</h3>
+      <p class="bxf-pset__hint">{{localize "BUXA.PS.Custom.Hint"}}</p>
+      <div class="bxf-pset__card bxf-pset__grid">
+        <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="level.custom.enabled" data-type="bool" {{#if d.level.custom.enabled}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.Custom.On"}}</span></label>
+        {{#if d.level.custom.enabled}}
+        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.Custom.Name"}}</span><input type="text" maxlength="40" data-path="level.custom.label" value="{{d.level.custom.label}}">{{#if errCustomLabel}}<em>{{errCustomLabel}}</em>{{/if}}</label>
+        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.SetBy"}}</span><select data-path="level.custom.source">{{#each customSource}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        {{#if customFormula}}<div class="bxf-fbox bxf-pset__full" data-fbox data-fpath="level.custom.formula" data-fself="lv" data-value="{{d.level.custom.formula}}" data-label="{{d.level.custom.label}}"></div>{{#if errCustom}}<p class="bxf-field-error bxf-pset__full">{{errCustom}}</p>{{/if}}{{/if}}
+        {{/if}}
+      </div>
     </section>
 
     <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="resources">

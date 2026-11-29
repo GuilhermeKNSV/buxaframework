@@ -106,7 +106,11 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     for (const pool of POOLS) pools[pool] = { awards: awardsOf(ledger, cfg, pool), spent: spentOf(ledger, pool), available: availableOf(ledger, cfg, pool) };
     const level = levelOf(ledger, cfg);
     // ADR 0018: calculated values (named formulas) from this character's numbers.
-    const base = { attributes, resources, proficiencies, level };
+    // ADR 0018: a custom progression (Power Level) replaces the Level where it shows and in formulas ({lv}).
+    const custom = cfg.level.custom?.enabled ? cfg.level.custom : null;
+    const storedPower = Number(actor._source?.flags?.[MODULE_ID]?.power?.value);
+    const gmPower = Number.isFinite(storedPower) ? storedPower : 0;
+    const base = { attributes, resources, proficiencies, level, progression: custom?.source === "gm" ? gmPower : level };
     const { values, problems } = evaluateCalculated(cfg.calculated ?? [], resolverFor(base));
     const calculated = (cfg.calculated ?? []).map((c) => ({ id: c.id, label: c.label, tag: c.tag, show: c.show !== false, value: values[c.id] ?? 0, problem: problems[c.id] ?? null }));
     // ADR 0018: a resource whose max is a formula (Vida = 10 + RES × 2); item bonuses still add on top.
@@ -119,7 +123,13 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
       const formulaMax = Math.max(0, Math.floor(evaluate(parsed.ast, scope) + 1e-9));
       resources[i] = { ...resourceState(r, { value: storedResource(actor, r)?.value, max: formulaMax }, bonusFor("resource", r.id)), sources: resources[i].sources, formulaMax };
     }
-    return { cfg, ledger, level, attributes, proficiencies, resources, pools, calculated, calcValues: values };
+    let power = null;
+    if (custom) {
+      const parsed = custom.source === "formula" ? parseFormula(custom.formula ?? "") : null;
+      const value = custom.source === "gm" ? gmPower : parsed?.ok && parsed.ast ? Math.floor(evaluate(parsed.ast, scope) + 1e-9) : 0;
+      power = { label: custom.label, value, gm: custom.source === "gm" };
+    }
+    return { cfg, ledger, level, attributes, proficiencies, resources, pools, calculated, calcValues: values, power, progression: power ? power.value : level };
   }
 
   /**
@@ -252,6 +262,15 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     return commit(actor, (l) => ({ ok: true, ...recalculate(cfg, l, bonusFor) }), "progression-recalc");
   }
 
+  /** ADR 0018: the GM sets a character's custom progression (Power Level) when the world says the GM sets it. */
+  async function setPower(actor, value) {
+    if (!ctx().isGM) return { ok: false, reason: "not-allowed" };
+    if (!Number.isFinite(value)) return { ok: false, reason: "bad-amount" };
+    const res = await gateway.updateFlag(actor, "power", () => ({ schemaVersion: 1, value: Math.max(0, Math.trunc(value)) }), { context: { action: "power-set" } });
+    if (res.ok) events?.emit?.("progression:changed", { actor, action: "power-set" });
+    return res.ok ? { ok: true } : { ok: false, reason: "write-failed" };
+  }
+
   async function award(actor, { pool, amount, note }) {
     if (!ctx().isGM) return { ok: false, reason: "not-allowed" };
     if (!Number.isInteger(amount) || amount === 0) return { ok: false, reason: "bad-amount" };
@@ -322,7 +341,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
 
   if (!logger) throw new Error("progression service needs a logger");
   const addBonusSource = (fn) => { sources.push(fn); };
-  return { addBonusSource, sweep, bonusFor, impactInput, sourcesFor, state, diceStats, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
+  return { addBonusSource, sweep, bonusFor, impactInput, sourcesFor, state, diceStats, setPower, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
 }
 
 function setNested(obj, path, value) {

@@ -33,6 +33,9 @@ cfg.proficiencies.enabled = true;
 cfg.proficiencies.entries = [["archery", "Archery", "dex"], ["stealth", "Stealth", "dex"], ["survival", "Survival", "wis"], ["perception", "Perception", "wis"], ["athletics", "Athletics", "str"], ["arcana", "Arcana", ""], ["persuasion", "Persuasion", "cha"]]
   .map(([id, l, a]) => newProficiency(id, l, a));
 cfg.resources.push({ ...newResource("st", "Stamina", "secondary", "#55c86a"), startMax: 30 });
+// ADR 0018: calculated values on the sheet, and a Power Level from a formula instead of the Level.
+cfg.calculated = [{ id: "mov", label: "Movimentação", tag: "MOV", formula: "30 + ({a:dex} * 10)", show: true }, { id: "esq", label: "Esquiva", tag: "ESQ", formula: "{a:dex}", show: true }, { id: "hid", label: "Hidden", tag: "", formula: "1", show: false }];
+cfg.level.custom = { enabled: true, label: "Power Level", source: "formula", formula: "({a:str} + {a:dex} + {a:con}) / 3" };
 cfg.otherStats = { damageReduction: { enabled: true, resourceId: "hp" }, initiative: { enabled: true, attributeId: "dex" } };
 
 let l = emptyLedger();

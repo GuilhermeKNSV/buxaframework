@@ -23,7 +23,8 @@ export function formulaNames(cfg, { exclude = null } = {}) {
   }
   for (const c of cfg.calculated ?? []) if (c.id !== exclude) out.push({ ref: `c:${c.id}`, kind: "c", id: c.id, field: null, label: c.label, long: c.label });
   for (const p of cfg.proficiencies?.entries ?? []) if (p.enabled !== false) out.push({ ref: `p:${p.id}`, kind: "p", id: p.id, field: null, label: p.label, long: p.label });
-  out.push({ ref: "lv", kind: "lv", id: "", field: null, label: cfg.level?.label || "Level", long: cfg.level?.label || "Level" });
+  const lvLabel = cfg.level?.custom?.enabled ? cfg.level.custom.label || "Power Level" : cfg.level?.label || "Level";
+  out.push({ ref: "lv", kind: "lv", id: "", field: null, label: lvLabel, long: lvLabel });
   return out;
 }
 
@@ -82,6 +83,17 @@ export function validateFormulaFields(cfg, err) {
   check("otherStats.initiative.", init.source, ["attribute", "formula"], init.formula);
   const dr = cfg.otherStats?.damageReduction ?? {};
   check("otherStats.damageReduction.", dr.source, ["character", "formula"], dr.formula);
+  // Custom progression (Power Level): its formula cannot use itself.
+  const cu = cfg.level?.custom;
+  if (cu !== undefined) {
+    if (typeof cu !== "object" || cu === null) return err("level.custom", "object");
+    if (typeof cu.label !== "string" || !cu.label.trim() || cu.label.length > 40) err("level.custom.label", "1 to 40 characters");
+    if (cu.enabled) {
+      check("level.custom.", cu.source, ["gm", "formula"], cu.formula);
+      if (cu.source === "formula" && (cu.formula ?? "").includes("{lv}")) err("level.custom.Formula", "uses itself");
+    }
+  }
+  return undefined;
 }
 
 /** A config formula field (resource max, initiative, …) checked like the others. → message | null */
@@ -102,7 +114,7 @@ export function resolverFor(st, calc = {}) {
     if (r.kind === "r") { const x = res.get(r.id); return r.field === "max" ? x?.max : x?.value; }
     if (r.kind === "p") return prof.get(r.id)?.modifier;
     if (r.kind === "c") return calc[r.id];
-    if (r.kind === "lv") return st.level;
+    if (r.kind === "lv") return st.progression ?? st.level;
     return 0;
   };
 }
