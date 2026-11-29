@@ -4,3 +4,6 @@ dist/
 .render-check.json
 # Foundry builds these LevelDB folders from packs/*.db on first load
 packs/*/
+
+# Agent worktrees (local only)
+.claude/worktrees/

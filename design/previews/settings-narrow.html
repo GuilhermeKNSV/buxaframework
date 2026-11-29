@@ -7,7 +7,7 @@
 <section class="window-content"><div class="bxf-pset">
   <aside class="bxf-pset__side">
     <nav class="bxf-pset__nav" data-bxf-tab-group="ps" role="tablist" aria-orientation="vertical">
-      <button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="general">General</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="fields">Header fields<span class="bxf-pset__badge">3</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="level">Level</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="resources">Resources<span class="bxf-pset__badge">4</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="attributes">Attributes<span class="bxf-pset__badge">6</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="proficiencies">Proficiencies<span class="bxf-pset__badge">2</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="rebirths">Rebirths</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="other">Other stats</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="effects">Effects</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="inventory">Inventory</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="loot">Loot</button>
+      <button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="general">General</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="fields">Header fields<span class="bxf-pset__badge">3</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="level">Level</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="resources">Resources<span class="bxf-pset__badge">4</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="attributes">Attributes<span class="bxf-pset__badge">7</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="calculated">Calculated values<span class="bxf-pset__badge">3</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="proficiencies">Proficiencies<span class="bxf-pset__badge">2</span></button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="rebirths">Rebirths</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="other">Other stats</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="effects">Effects</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="inventory">Inventory</button><button type="button" class="bxf-pset__navbtn" role="tab" data-bxf-tab="loot">Loot</button>
     </nav>
     <p class="bxf-pset__note">Saving recalculates every character and refreshes open sheets. You see who is affected first.</p>
   </aside>
@@ -64,20 +64,43 @@
         <label><span class="bxf-pset__lbl">Starting level</span><input type="number" min="0" data-path="level.startingLevel" data-type="int" value="1"></label>
         <label><span class="bxf-pset__lbl">Who can level up</span><select data-path="level.permission"><option value="gm" selected>GM only</option><option value="owner" >GM and owners</option></select></label>
       </div>
+      <h3 class="bxf-pset__sub">Your own progression</h3>
+      <p class="bxf-pset__hint">Power Level, Rank, Hunter Rank… shown on the sheet instead of the Level. Levels and points keep working on their own.</p>
+      <div class="bxf-pset__card bxf-pset__grid">
+        <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="level.custom.enabled" data-type="bool" ><span></span></span><span>Use a progression of my own</span></label>
+      </div>
     </section>
 
     <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="resources">
       <h2>Resources</h2>
       <div class="bxf-pset__card">
-        <div class="bxf-pset__entry">
+        <div class="bxf-pset__entry is-open">
           <div class="bxf-pset__row bxf-pset__row--res">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="resources" data-id="hp" data-delta="-1">↑</button><button type="button" data-action="move" data-list="resources" data-id="hp" data-delta="1">↓</button></span>
             <input type="color" data-path="resources.0.color" value="#b84d5b" aria-label="Colour">
             <span class="bxf-pset__in"><input type="text" data-path="resources.0.label" value="Health" aria-label="Label"></span>
             <span class="bxf-pset__pill">🔗 dnd5e HP</span>
             
-            <button type="button" class="bxf-pset__open" data-action="open" data-list="resources" data-id="hp" aria-expanded="false">›</button>
+            <button type="button" class="bxf-pset__open" data-action="open" data-list="resources" data-id="hp" aria-expanded="true">⌄</button>
             <span></span>
+          </div>
+          <div class="bxf-pset__who">
+            <span class="bxf-pset__lbl">Who has it</span>
+            <span class="bxf-pset__pill">Everyone</span>
+            
+            <span class="bxf-pset__whohint">Every character and NPC has it.</span>
+          </div>
+          <div class="bxf-pset__more bxf-pset__grid">
+            <label><span class="bxf-pset__lbl">Max from</span><select data-path="resources.0.maxSource"><option value="number" >A number</option><option value="attribute" selected>An attribute</option><option value="formula" >A formula</option></select></label>
+            <label><span class="bxf-pset__lbl">Starting max</span><input type="number" data-path="resources.0.startMax" data-type="int" value="10"></label>
+            <div class="bxf-pset__full bxf-pset__maxattr"><span>Gain</span><input type="number" data-path="resources.0.maxAttr.gain" data-type="int" value="1" aria-label="Gain"><span>Health for every</span><input type="number" min="1" data-path="resources.0.maxAttr.per" data-type="int" value="1" aria-label="for every"><select data-path="resources.0.maxAttr.id" aria-label="Attribute"><option value="">Pick an attribute</option><option value="str" >Força</option><option value="dex" >Dexterity</option><option value="con" selected>Constitution</option><option value="int" >Intelligence</option><option value="wis" >Wisdom</option><option value="cha" >Charisma</option><option value="ki" >Ki</option></select></div>
+            
+            
+            
+            <label><span class="bxf-pset__lbl">Restore on level up</span><select data-path="resources.0.levelUp.restore"><option value="none" selected>None</option><option value="flat" >Flat</option><option value="percent" >Percent</option><option value="full" >Full</option></select></label>
+            <label><span class="bxf-pset__lbl">Amount / %</span><input type="number" min="0" data-path="resources.0.levelUp.restoreAmount" data-type="int" value="0"></label>
+            <label><span class="bxf-pset__lbl">Every … levels</span><input type="number" min="1" data-path="resources.0.levelUp.restoreEvery" data-type="int" value="1"></label>
+            <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="resources.0.refillOnMax" data-type="bool" checked><span></span></span><span>Changing max refills current</span></label>
           </div>
         </div>
         <div class="bxf-pset__entry">
@@ -101,32 +124,14 @@
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="resources" data-id="st" aria-label="Remove">✕</button>
           </div>
         </div>
-        <div class="bxf-pset__entry is-open">
+        <div class="bxf-pset__entry">
           <div class="bxf-pset__row bxf-pset__row--res">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="resources" data-id="san" data-delta="-1">↑</button><button type="button" data-action="move" data-list="resources" data-id="san" data-delta="1">↓</button></span>
             <input type="color" data-path="resources.3.color" value="#9b7bd8" aria-label="Colour">
             <span class="bxf-pset__in"><input type="text" data-path="resources.3.label" value="Sanity" aria-label="Label"></span>
             <span class="bxf-pset__in"><select data-path="resources.3.link" aria-label="Linked to"><option value="primary"  disabled>dnd5e Primary</option><option value="secondary"  disabled>dnd5e Secondary</option><option value="tertiary"  >dnd5e Tertiary</option><option value="buxa" selected >Buxa only</option></select></span>
-            <button type="button" class="bxf-pset__open" data-action="open" data-list="resources" data-id="san" aria-expanded="true">⌄</button>
+            <button type="button" class="bxf-pset__open" data-action="open" data-list="resources" data-id="san" aria-expanded="false">›</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="resources" data-id="san" aria-label="Remove">✕</button>
-          </div>
-          <div class="bxf-pset__who">
-            <span class="bxf-pset__lbl">Who has it</span>
-            <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-action="who" data-i="3" data-mode="all" aria-pressed="false">Everyone</button><button type="button" class="bxf-seg__opt is-on" data-action="who" data-i="3" data-mode="some" aria-pressed="true">Chosen</button><button type="button" class="bxf-seg__opt" data-action="who" data-i="3" data-mode="none" aria-pressed="false">No one</button></div>
-            <span class="bxf-pset__whohint">Only the chosen ones, and anyone whose item or skill enables it.</span>
-            <div class="bxf-pset__whochips">
-              <span class="bxf-pset__whochip">Aria Vell<button type="button" data-action="whoRemove" data-i="3" data-actor="a1" aria-label="Remove">✕</button></span><span class="bxf-pset__whochip">Bram the Unbroken of the Ashen Vale<button type="button" data-action="whoRemove" data-i="3" data-actor="a2" aria-label="Remove">✕</button></span>
-              <select data-who-add="3" aria-label="+ Add a character or NPC"><option value="">+ Add a character or NPC</option><optgroup label="Characters"><option value="a3">Corin</option></optgroup><optgroup label="NPCs"><option value="n1">Young Drake</option></optgroup></select>
-            </div>
-          </div>
-          <div class="bxf-pset__more bxf-pset__grid">
-            <label><span class="bxf-pset__lbl">Starting max</span><input type="number" min="0" data-path="resources.3.startMax" data-type="int" value="10"></label>
-            <label><span class="bxf-pset__lbl">Max + on level up</span><input type="number" min="0" data-path="resources.3.levelUp.maxGain" data-type="int" value="0"></label>
-            <label><span class="bxf-pset__lbl">Every … levels</span><input type="number" min="1" data-path="resources.3.levelUp.maxEvery" data-type="int" value="1"></label>
-            <label><span class="bxf-pset__lbl">Restore on level up</span><select data-path="resources.3.levelUp.restore"><option value="none" selected>None</option><option value="flat" >Flat</option><option value="percent" >Percent</option><option value="full" >Full</option></select></label>
-            <label><span class="bxf-pset__lbl">Amount / %</span><input type="number" min="0" data-path="resources.3.levelUp.restoreAmount" data-type="int" value="0"></label>
-            <label><span class="bxf-pset__lbl">Every … levels</span><input type="number" min="1" data-path="resources.3.levelUp.restoreEvery" data-type="int" value="1"></label>
-            <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="resources.3.refillOnMax" data-type="bool" checked><span></span></span><span>Changing max refills current</span></label>
           </div>
         </div>
         <p class="bxf-pset__hint">Health and Mana are built in. Each dnd5e slot (primary, secondary, tertiary) can link one resource; taken slots are greyed. Names are copied to dnd5e&#x27;s resource labels.</p>
@@ -151,7 +156,7 @@
           <div class="bxf-pset__row bxf-pset__row--attr">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="attributes" data-id="str" data-delta="-1">↑</button><button type="button" data-action="move" data-list="attributes" data-id="str" data-delta="1">↓</button></span>
             <span class="bxf-pset__in"><input type="text" data-path="attributes.0.label" value="Força" aria-label="Label"></span>
-            <select data-path="attributes.0.ability" aria-label="D&amp;D ability"><option value="str" selected>Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" >Charisma (cha)</option></select>
+            <select data-path="attributes.0.ability" aria-label="D&amp;D ability"><option value="str" selected>Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" >Charisma (cha)</option><option value="none" >Buxa only (not D&amp;D)</option></select>
             <span class="bxf-pset__muted">+1 per 5 points</span>
             <button type="button" class="bxf-pset__open" data-action="open" data-list="attributes" data-id="str" aria-expanded="true">⌄</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="attributes" data-id="str" aria-label="Remove">✕</button>
@@ -168,7 +173,7 @@
           <div class="bxf-pset__row bxf-pset__row--attr">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="attributes" data-id="dex" data-delta="-1">↑</button><button type="button" data-action="move" data-list="attributes" data-id="dex" data-delta="1">↓</button></span>
             <span class="bxf-pset__in"><input type="text" data-path="attributes.1.label" value="Dexterity" aria-label="Label"></span>
-            <select data-path="attributes.1.ability" aria-label="D&amp;D ability"><option value="str" >Strength (str)</option><option value="dex" selected>Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" >Charisma (cha)</option></select>
+            <select data-path="attributes.1.ability" aria-label="D&amp;D ability"><option value="str" >Strength (str)</option><option value="dex" selected>Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" >Charisma (cha)</option><option value="none" >Buxa only (not D&amp;D)</option></select>
             <span class="bxf-pset__muted">+1 per 5 points</span>
             <button type="button" class="bxf-pset__open" data-action="open" data-list="attributes" data-id="dex" aria-expanded="false">›</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="attributes" data-id="dex" aria-label="Remove">✕</button>
@@ -178,7 +183,7 @@
           <div class="bxf-pset__row bxf-pset__row--attr">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="attributes" data-id="con" data-delta="-1">↑</button><button type="button" data-action="move" data-list="attributes" data-id="con" data-delta="1">↓</button></span>
             <span class="bxf-pset__in"><input type="text" data-path="attributes.2.label" value="Constitution" aria-label="Label"></span>
-            <select data-path="attributes.2.ability" aria-label="D&amp;D ability"><option value="str" >Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" selected>Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" >Charisma (cha)</option></select>
+            <select data-path="attributes.2.ability" aria-label="D&amp;D ability"><option value="str" >Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" selected>Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" >Charisma (cha)</option><option value="none" >Buxa only (not D&amp;D)</option></select>
             <span class="bxf-pset__muted">+1 per 5 points</span>
             <button type="button" class="bxf-pset__open" data-action="open" data-list="attributes" data-id="con" aria-expanded="false">›</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="attributes" data-id="con" aria-label="Remove">✕</button>
@@ -188,7 +193,7 @@
           <div class="bxf-pset__row bxf-pset__row--attr">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="attributes" data-id="int" data-delta="-1">↑</button><button type="button" data-action="move" data-list="attributes" data-id="int" data-delta="1">↓</button></span>
             <span class="bxf-pset__in"><input type="text" data-path="attributes.3.label" value="Intelligence" aria-label="Label"></span>
-            <select data-path="attributes.3.ability" aria-label="D&amp;D ability"><option value="str" >Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" selected>Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" >Charisma (cha)</option></select>
+            <select data-path="attributes.3.ability" aria-label="D&amp;D ability"><option value="str" >Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" selected>Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" >Charisma (cha)</option><option value="none" >Buxa only (not D&amp;D)</option></select>
             <span class="bxf-pset__muted">+1 per 5 points</span>
             <button type="button" class="bxf-pset__open" data-action="open" data-list="attributes" data-id="int" aria-expanded="false">›</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="attributes" data-id="int" aria-label="Remove">✕</button>
@@ -198,7 +203,7 @@
           <div class="bxf-pset__row bxf-pset__row--attr">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="attributes" data-id="wis" data-delta="-1">↑</button><button type="button" data-action="move" data-list="attributes" data-id="wis" data-delta="1">↓</button></span>
             <span class="bxf-pset__in"><input type="text" data-path="attributes.4.label" value="Wisdom" aria-label="Label"></span>
-            <select data-path="attributes.4.ability" aria-label="D&amp;D ability"><option value="str" >Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" selected>Wisdom (wis)</option><option value="cha" >Charisma (cha)</option></select>
+            <select data-path="attributes.4.ability" aria-label="D&amp;D ability"><option value="str" >Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" selected>Wisdom (wis)</option><option value="cha" >Charisma (cha)</option><option value="none" >Buxa only (not D&amp;D)</option></select>
             <span class="bxf-pset__muted">+1 per 5 points</span>
             <button type="button" class="bxf-pset__open" data-action="open" data-list="attributes" data-id="wis" aria-expanded="false">›</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="attributes" data-id="wis" aria-label="Remove">✕</button>
@@ -208,13 +213,55 @@
           <div class="bxf-pset__row bxf-pset__row--attr">
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="attributes" data-id="cha" data-delta="-1">↑</button><button type="button" data-action="move" data-list="attributes" data-id="cha" data-delta="1">↓</button></span>
             <span class="bxf-pset__in"><input type="text" data-path="attributes.5.label" value="Charisma" aria-label="Label"></span>
-            <select data-path="attributes.5.ability" aria-label="D&amp;D ability"><option value="str" >Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" selected>Charisma (cha)</option></select>
+            <select data-path="attributes.5.ability" aria-label="D&amp;D ability"><option value="str" >Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" selected>Charisma (cha)</option><option value="none" >Buxa only (not D&amp;D)</option></select>
             <span class="bxf-pset__muted">+1 per 5 points</span>
             <button type="button" class="bxf-pset__open" data-action="open" data-list="attributes" data-id="cha" aria-expanded="false">›</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="attributes" data-id="cha" aria-label="Remove">✕</button>
           </div>
         </div>
+        <div class="bxf-pset__entry">
+          <div class="bxf-pset__row bxf-pset__row--attr">
+            <span class="bxf-pset__move"><button type="button" data-action="move" data-list="attributes" data-id="ki" data-delta="-1">↑</button><button type="button" data-action="move" data-list="attributes" data-id="ki" data-delta="1">↓</button></span>
+            <span class="bxf-pset__in"><input type="text" data-path="attributes.6.label" value="Ki" aria-label="Label"></span>
+            <select data-path="attributes.6.ability" aria-label="D&amp;D ability"><option value="str" >Strength (str)</option><option value="dex" >Dexterity (dex)</option><option value="con" >Constitution (con)</option><option value="int" >Intelligence (int)</option><option value="wis" >Wisdom (wis)</option><option value="cha" >Charisma (cha)</option><option value="none" selected>Buxa only (not D&amp;D)</option></select>
+            <span class="bxf-pset__muted">+1 per 5 points</span>
+            <button type="button" class="bxf-pset__open" data-action="open" data-list="attributes" data-id="ki" aria-expanded="false">›</button>
+            <button type="button" class="bxf-pset__del" data-action="remove" data-list="attributes" data-id="ki" aria-label="Remove">✕</button>
+          </div>
+        </div>
         <button type="button" class="bxf-pset__add" data-action="add" data-list="attributes">+ Add attribute</button>
+      </div>
+    </section>
+
+    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="calculated">
+      <h2>Calculated values</h2>
+      <p class="bxf-pset__hint">Named formulas, like Ki Efetivo &#x3D; Ki × (Controle ÷ 100). The sheet can show them, and every other formula can use them.</p>
+      <div class="bxf-pset__card">
+        <div class="bxf-pset__calc">
+          <span class="bxf-pset__in"><input type="text" maxlength="40" data-path="calculated.0.label" value="Ki Efetivo" aria-label="Label"></span>
+          <input type="text" class="bxf-pset__calctag" maxlength="10" data-path="calculated.0.tag" value="KIE" placeholder="Tag" aria-label="Tag">
+          <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="calculated.0.show" data-type="bool" checked><span></span></span><span>Show on the sheet</span></label>
+          <button type="button" class="bxf-pset__del" data-action="remove" data-list="calculated" data-id="kie" aria-label="Remove">✕</button>
+          <div class="bxf-fbox" data-fbox data-fpath="calculated.0.formula" data-fself="c:kie" data-value="{a:ki} * ({a:int} / 100)" data-label="Ki Efetivo"></div>
+          
+        </div>
+        <div class="bxf-pset__calc">
+          <span class="bxf-pset__in"><input type="text" maxlength="40" data-path="calculated.1.label" value="Dano do Soco" aria-label="Label"></span>
+          <input type="text" class="bxf-pset__calctag" maxlength="10" data-path="calculated.1.tag" value="" placeholder="Tag" aria-label="Tag">
+          <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="calculated.1.show" data-type="bool" ><span></span></span><span>Show on the sheet</span></label>
+          <button type="button" class="bxf-pset__del" data-action="remove" data-list="calculated" data-id="soco" aria-label="Remove">✕</button>
+          <div class="bxf-fbox" data-fbox data-fpath="calculated.1.formula" data-fself="c:soco" data-value="{a:str} + ({c:kie} / 2)" data-label="Dano do Soco"></div>
+          
+        </div>
+        <div class="bxf-pset__calc">
+          <span class="bxf-pset__in"><input type="text" maxlength="40" data-path="calculated.2.label" value="Movimentação" aria-label="Label"></span>
+          <input type="text" class="bxf-pset__calctag" maxlength="10" data-path="calculated.2.tag" value="MOV" placeholder="Tag" aria-label="Tag">
+          <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="calculated.2.show" data-type="bool" checked><span></span></span><span>Show on the sheet</span></label>
+          <button type="button" class="bxf-pset__del" data-action="remove" data-list="calculated" data-id="mov" aria-label="Remove">✕</button>
+          <div class="bxf-fbox" data-fbox data-fpath="calculated.2.formula" data-fself="c:mov" data-value="30 + ({a:dex} * 10" data-label="Movimentação"></div>
+          
+        </div>
+        <button type="button" class="bxf-pset__add" data-action="add" data-list="calculated">+ Add a calculated value</button>
       </div>
     </section>
 
@@ -237,12 +284,14 @@
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="proficiencies" data-id="archery" data-delta="-1">↑</button><button type="button" data-action="move" data-list="proficiencies" data-id="archery" data-delta="1">↓</button></span>
             <span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.0.enabled" data-type="bool" checked aria-label="Enabled"><span></span></span>
             <span class="bxf-pset__in"><input type="text" data-path="proficiencies.entries.0.label" value="Archery" aria-label="Label"></span>
-            <select data-path="proficiencies.entries.0.attributeId" aria-label="Attribute"><option value="" >None</option><option value="str" >Força</option><option value="dex" selected>Dexterity</option><option value="con" >Constitution</option><option value="int" >Intelligence</option><option value="wis" >Wisdom</option><option value="cha" >Charisma</option></select>
+            <select data-path="proficiencies.entries.0.attributeId" aria-label="Attribute"><option value="" >None</option><option value="str" >Força</option><option value="dex" selected>Dexterity</option><option value="con" >Constitution</option><option value="int" >Intelligence</option><option value="wis" >Wisdom</option><option value="cha" >Charisma</option><option value="ki" >Ki</option></select>
             <button type="button" class="bxf-pset__open" data-action="open" data-list="proficiencies" data-id="archery" aria-expanded="true">⌄</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="proficiencies" data-id="archery" aria-label="Remove">✕</button>
           </div>
           <div class="bxf-pset__more bxf-pset__grid">
             <label><span class="bxf-pset__lbl">+1 modifier every … points</span><input type="number" min="1" data-path="proficiencies.entries.0.modEvery" data-type="int" value="2"></label>
+            <label><span class="bxf-pset__lbl">Bonus from</span><select data-path="proficiencies.entries.0.modSource"><option value="points" >Points and its attribute</option><option value="formula" selected>A formula</option></select></label>
+            <div class="bxf-fbox bxf-pset__full" data-fbox data-fpath="proficiencies.entries.0.modFormula" data-fself="p:archery" data-value="{a:dex} + {c:kie}" data-label="Archery"></div>
             <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.0.features.dice" data-type="bool" checked><span></span></span><span>d20 roll</span></label>
             <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.0.features.rollModes" data-type="bool" checked><span></span></span><span>Roll modes</span></label>
             <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.0.features.number" data-type="bool" checked><span></span></span><span>Number</span></label>
@@ -254,7 +303,7 @@
             <span class="bxf-pset__move"><button type="button" data-action="move" data-list="proficiencies" data-id="arcana" data-delta="-1">↑</button><button type="button" data-action="move" data-list="proficiencies" data-id="arcana" data-delta="1">↓</button></span>
             <span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.1.enabled" data-type="bool" checked aria-label="Enabled"><span></span></span>
             <span class="bxf-pset__in"><input type="text" data-path="proficiencies.entries.1.label" value="Arcana" aria-label="Label"></span>
-            <select data-path="proficiencies.entries.1.attributeId" aria-label="Attribute"><option value="" selected>None</option><option value="str" >Força</option><option value="dex" >Dexterity</option><option value="con" >Constitution</option><option value="int" >Intelligence</option><option value="wis" >Wisdom</option><option value="cha" >Charisma</option></select>
+            <select data-path="proficiencies.entries.1.attributeId" aria-label="Attribute"><option value="" selected>None</option><option value="str" >Força</option><option value="dex" >Dexterity</option><option value="con" >Constitution</option><option value="int" >Intelligence</option><option value="wis" >Wisdom</option><option value="cha" >Charisma</option><option value="ki" >Ki</option></select>
             <button type="button" class="bxf-pset__open" data-action="open" data-list="proficiencies" data-id="arcana" aria-expanded="false">›</button>
             <button type="button" class="bxf-pset__del" data-action="remove" data-list="proficiencies" data-id="arcana" aria-label="Remove">✕</button>
           </div>
@@ -290,6 +339,9 @@
         </div>
         <div class="bxf-pset__rebirth">
           <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="attributes.5.rebirth.enabled" data-type="bool" ><span></span></span><span><b>Charisma</b></span></label>
+        </div>
+        <div class="bxf-pset__rebirth">
+          <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="attributes.6.rebirth.enabled" data-type="bool" ><span></span></span><span><b>Ki</b></span></label>
         </div>
       </div>
       <h3 class="bxf-pset__sub">Tier styles (one of the 12 rarities each)</h3>
@@ -329,10 +381,16 @@
     <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="other">
       <h2>Other stats</h2>
       <div class="bxf-pset__card bxf-pset__grid">
-        <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="otherStats.damageReduction.enabled" data-type="bool" ><span></span></span><span>Damage reduction</span></label>
+        <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="otherStats.damageReduction.enabled" data-type="bool" checked><span></span></span><span>Damage reduction</span></label>
         <label><span class="bxf-pset__lbl">Protects resource</span><select data-path="otherStats.damageReduction.resourceId"><option value="hp" selected>Health</option><option value="mp" >Mana</option><option value="st" >Stamina</option><option value="san" >Sanity</option></select></label>
-        <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="otherStats.initiative.enabled" data-type="bool" ><span></span></span><span>Initiative bonus</span></label>
-        <label><span class="bxf-pset__lbl">Initiative attribute</span><select data-path="otherStats.initiative.attributeId"><option value="" selected>None</option><option value="str" >Força</option><option value="dex" >Dexterity</option><option value="con" >Constitution</option><option value="int" >Intelligence</option><option value="wis" >Wisdom</option><option value="cha" >Charisma</option></select></label>
+        <label><span class="bxf-pset__lbl">Set by</span><select data-path="otherStats.damageReduction.source"><option value="character" >Each character</option><option value="formula" selected>A formula</option></select></label>
+        <div class="bxf-fbox bxf-pset__full" data-fbox data-fpath="otherStats.damageReduction.formula" data-value="{a:con} / 2" data-label="Damage reduction"></div>
+      </div>
+      <div class="bxf-pset__card bxf-pset__grid">
+        <label class="bxf-pset__check bxf-pset__full"><span class="bxf-switch"><input type="checkbox" data-path="otherStats.initiative.enabled" data-type="bool" checked><span></span></span><span>Initiative bonus</span></label>
+        <label><span class="bxf-pset__lbl">From</span><select data-path="otherStats.initiative.source"><option value="attribute" >An attribute</option><option value="formula" selected>A formula</option></select></label>
+        <div class="bxf-fbox bxf-pset__full" data-fbox data-fpath="otherStats.initiative.formula" data-value="{a:dex} + {a:wis} - {a:str}" data-label="Initiative bonus"></div>
+        
       </div>
     </section>
 
@@ -428,4 +486,398 @@ function handleTabClick(event, root, memory, key) {
   applyTabs(root, memory, key);
   return true;
 }
-const m=createTabMemory();const r=document.querySelector('.application');applyTabs(r,m,'k');window.selectTab=(t)=>{m.set('k','ps',t);applyTabs(r,m,'k');};</script></body></html>
+const m=createTabMemory();const r=document.querySelector('.application');applyTabs(r,m,'k');window.selectTab=(t)=>{m.set('k','ps',t);applyTabs(r,m,'k');};</script>
+<script>/**
+ * Formulas (ADR 0018, board 89 A). Pure. Never `eval`.
+ * Text: numbers, + − × ÷ (also - * /), parentheses, min max floor ceil round abs, and references:
+ *   {a:id} attribute value · {a:id.mod} its modifier · {r:id} resource current · {r:id.max} resource max
+ *   {c:id} calculated value · {p:id} proficiency modifier · {lv} the level / custom progression
+ * References are ids, so renaming an attribute never breaks a formula; the UI shows names.
+ */
+const FORMULA_MAX = 400;
+const FUNCTIONS = Object.freeze(["min", "max", "floor", "ceil", "round", "abs"]);
+const REF = /^\{(a|r|c|p):([A-Za-z0-9_-]{1,40})(?:\.(mod|max))?\}|^\{lv\}/;
+const OPS = { "+": "+", "-": "-", "−": "-", "*": "*", "×": "*", "/": "/", "÷": "/", "(": "(", ")": ")", ",": "," };
+
+/** Tokens of a formula. → { ok, tokens } | { ok: false, at, message } */
+function tokenize(text) {
+  const s = String(text ?? "");
+  if (s.length > FORMULA_MAX) return { ok: false, at: FORMULA_MAX, message: `at most ${FORMULA_MAX} characters` };
+  const tokens = [];
+  for (let i = 0; i < s.length;) {
+    const ch = s[i];
+    if (/\s/.test(ch)) { i += 1; continue; }
+    const num = /^\d+(?:[.,]\d+)?/.exec(s.slice(i));
+    // A comma right after digits is a decimal only when a digit follows and we are not inside min/max arguments.
+    if (num && !(num[0].includes(",") && tokens.some((t) => t.type === "fn"))) { tokens.push({ type: "num", value: Number(num[0].replace(",", ".")), at: i }); i += num[0].length; continue; }
+    if (/\d/.test(ch)) { const n = /^\d+/.exec(s.slice(i))[0]; tokens.push({ type: "num", value: Number(n), at: i }); i += n.length; continue; }
+    const ref = REF.exec(s.slice(i));
+    if (ref) {
+      tokens.push(ref[0] === "{lv}" ? { type: "ref", kind: "lv", id: "", field: null, at: i } : { type: "ref", kind: ref[1], id: ref[2], field: ref[3] ?? null, at: i });
+      i += ref[0].length;
+      continue;
+    }
+    if (OPS[ch]) { tokens.push({ type: "op", value: OPS[ch], at: i }); i += 1; continue; }
+    const word = /^[a-z]+/i.exec(s.slice(i));
+    if (word && FUNCTIONS.includes(word[0].toLowerCase())) { tokens.push({ type: "fn", value: word[0].toLowerCase(), at: i }); i += word[0].length; continue; }
+    return { ok: false, at: i, message: word ? `"${word[0]}" is not a known name` : `"${ch}" is not allowed here` };
+  }
+  return { ok: true, tokens };
+}
+
+/** Parse to a tree. → { ok, ast } | { ok: false, at, message } (an empty formula is { ok: true, ast: null }). */
+function parseFormula(text) {
+  const t = tokenize(text);
+  if (!t.ok) return t;
+  const toks = t.tokens;
+  if (!toks.length) return { ok: true, ast: null };
+  let i = 0;
+  const peek = () => toks[i];
+  const fail = (message, tok = peek()) => { throw Object.assign(new Error(message), { at: tok?.at ?? String(text).length }); };
+  const isOp = (v) => peek()?.type === "op" && peek().value === v;
+  function expr() {
+    let left = term();
+    while (isOp("+") || isOp("-")) { const op = toks[i++].value; left = { type: "bin", op, left, right: term() }; }
+    return left;
+  }
+  function term() {
+    let left = unary();
+    while (isOp("*") || isOp("/")) { const op = toks[i++].value; left = { type: "bin", op, left, right: unary() }; }
+    return left;
+  }
+  function unary() {
+    if (isOp("-")) { i += 1; return { type: "neg", arg: unary() }; }
+    if (isOp("+")) { i += 1; return unary(); }
+    return primary();
+  }
+  function primary() {
+    const tok = peek();
+    if (!tok) fail("the formula ends too early");
+    if (tok.type === "num") { i += 1; return { type: "num", value: tok.value }; }
+    if (tok.type === "ref") { i += 1; return { type: "ref", kind: tok.kind, id: tok.id, field: tok.field }; }
+    if (tok.type === "fn") {
+      i += 1;
+      if (!isOp("(")) fail(`${tok.value} needs ( )`);
+      i += 1;
+      const args = [expr()];
+      while (isOp(",")) { i += 1; args.push(expr()); }
+      if (!isOp(")")) fail("a ) is missing");
+      i += 1;
+      if (["min", "max"].includes(tok.value) ? args.length < 2 : args.length !== 1) fail(`${tok.value} takes ${["min", "max"].includes(tok.value) ? "two or more values" : "one value"}`, tok);
+      return { type: "fn", name: tok.value, args };
+    }
+    if (isOp("(")) {
+      i += 1;
+      const inner = expr();
+      if (!isOp(")")) fail("a ) is missing");
+      i += 1;
+      return inner;
+    }
+    return fail(tok.value === ")" ? "a ( is missing" : `"${tok.value}" is in the wrong place`);
+  }
+  try {
+    const ast = expr();
+    if (i < toks.length) fail(toks[i].value === ")" ? "a ( is missing" : "two values with no sign between them");
+    return { ok: true, ast };
+  } catch (e) {
+    return { ok: false, at: e.at ?? 0, message: e.message };
+  }
+}
+
+const refKey = (r) => (r.kind === "lv" ? "lv" : `${r.kind}:${r.id}${r.field ? `.${r.field}` : ""}`);
+{ refKey };
+
+/** Every reference a tree uses. → [{ kind, id, field }] */
+function refsOf(ast, out = []) {
+  if (!ast) return out;
+  if (ast.type === "ref") out.push({ kind: ast.kind, id: ast.id, field: ast.field });
+  else if (ast.type === "bin") { refsOf(ast.left, out); refsOf(ast.right, out); }
+  else if (ast.type === "neg") refsOf(ast.arg, out);
+  else if (ast.type === "fn") for (const a of ast.args) refsOf(a, out);
+  return out;
+}
+
+/** The number of a tree. resolve(ref) → number (anything not finite counts as 0). Division by 0 gives 0. */
+function evaluate(ast, resolve) {
+  if (!ast) return 0;
+  switch (ast.type) {
+    case "num": return ast.value;
+    case "ref": { const v = resolve(ast); return Number.isFinite(v) ? v : 0; }
+    case "neg": return -evaluate(ast.arg, resolve);
+    case "bin": {
+      const a = evaluate(ast.left, resolve);
+      const b = evaluate(ast.right, resolve);
+      if (ast.op === "+") return a + b;
+      if (ast.op === "-") return a - b;
+      if (ast.op === "*") return a * b;
+      return b === 0 ? 0 : a / b;
+    }
+    case "fn": {
+      const v = ast.args.map((x) => evaluate(x, resolve));
+      if (ast.name === "min") return Math.min(...v);
+      if (ast.name === "max") return Math.max(...v);
+      return Math[ast.name](v[0]);
+    }
+    default: return 0;
+  }
+}
+
+const PREC = { "+": 1, "-": 1, "*": 2, "/": 2 };
+const SHOW = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+const num = (v) => String(Math.round(v * 100) / 100);
+
+/**
+ * The formula written for people. nameOf(ref) → label. With `values`, each name is followed by its number:
+ * "FOR 12 + (Ki Efetivo 8 ÷ 2)".
+ */
+function describe(ast, nameOf, values = null) {
+  const go = (n, parentPrec = 0, right = false) => {
+    if (!n) return "";
+    if (n.type === "num") return num(n.value);
+    if (n.type === "ref") { const name = nameOf(n); return values ? `${name} ${num(values(n))}` : name; }
+    if (n.type === "neg") return `−${go(n.arg, 3)}`;
+    if (n.type === "fn") return `${n.name}(${n.args.map((a) => go(a)).join(", ")})`;
+    const p = PREC[n.op];
+    const s = `${go(n.left, p)} ${SHOW[n.op]} ${go(n.right, p, true)}`;
+    return p < parentPrec || (right && p === parentPrec) ? `(${s})` : s;
+  };
+  return go(ast);
+}
+
+/**
+ * Checks a formula against what exists. known(ref) → true when the name exists. → null | message in words.
+ */
+function formulaProblem(text, known = () => true, nameOf = (r) => refKey(r)) {
+  const p = parseFormula(text);
+  if (!p.ok) return p.message;
+  const bad = refsOf(p.ast).find((r) => !known(r));
+  return bad ? `${nameOf(bad)} no longer exists` : null;
+}
+
+/**
+ * Calculated values (named formulas that may use each other). list: [{ id, formula }], base(ref) → number for every
+ * other reference. → { values: { id: number }, problems: { id: message } } (a value that uses itself, even through
+ * others, is 0 with a problem).
+ */
+function evaluateCalculated(list, base) {
+  const byId = new Map(list.map((c) => [c.id, c]));
+  const values = {};
+  const problems = {};
+  const visiting = new Set();
+  const parsed = new Map(list.map((c) => [c.id, parseFormula(c.formula)]));
+  const valueOf = (id) => {
+    if (id in values) return values[id];
+    if (!byId.has(id)) return 0;
+    if (visiting.has(id)) { problems[id] = "uses itself"; return 0; }
+    const p = parsed.get(id);
+    if (!p.ok) { problems[id] = p.message; values[id] = 0; return 0; }
+    visiting.add(id);
+    const v = evaluate(p.ast, (r) => (r.kind === "c" ? valueOf(r.id) : base(r)));
+    visiting.delete(id);
+    if (!(id in values)) values[id] = Number.isFinite(v) ? v : 0;
+    return values[id];
+  };
+  for (const c of list) valueOf(c.id);
+  for (const id of Object.keys(problems)) if (problems[id] === "uses itself") values[id] = 0;
+  return { values, problems };
+}
+
+/** Does calculated value `id` use itself (directly or through others)? list: [{ id, formula }] */
+function usesItself(list, id) {
+  const byId = new Map(list.map((c) => [c.id, c]));
+  const seen = new Set();
+  const walk = (cur) => {
+    const c = byId.get(cur);
+    if (!c) return false;
+    const p = parseFormula(c.formula);
+    if (!p.ok) return false;
+    for (const r of refsOf(p.ast)) {
+      if (r.kind !== "c") continue;
+      if (r.id === id) return true;
+      if (!seen.has(r.id)) { seen.add(r.id); if (walk(r.id)) return true; }
+    }
+    return false;
+  };
+  return walk(id);
+}
+
+
+/**
+ * The formula box (ADR 0018, board 89 A): names as coloured tags, signs, numbers; click names below to build, or type
+ * (digits, + − × ÷ ( ), letters search the names). Under it: what is wrong in words, or the live answer for an example
+ * character. The saved text goes into a hidden input with the box's data-path and fires "change", so each window
+ * saves it its usual way.
+ *
+ * Markup: <div class="bxf-fbox" data-fbox data-fpath="…" data-value="{a:for} + 2"></div>
+ * enhanceFormulaBoxes(root, { names: [{ ref, kind, label, long }], sample: { name, resolve(ref) } | null, exclude(path) })
+ */
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const L = (k, fallback) => { const v = globalThis.game?.i18n?.localize?.(`BUXA.Formula.${k}`); return v && v !== `BUXA.Formula.${k}` ? v : fallback; };
+const OP_SHOW = { "+": "+", "-": "−", "*": "×", "/": "÷", "(": "(", ")": ")", ",": "," };
+const GROUPS = [["a", "Attributes"], ["r", "Resources"], ["c", "Calculated"], ["p", "Proficiencies"], ["lv", "Progression"]];
+const boxes = new WeakMap();
+
+const toText = (tokens) => tokens.map((t) => (t.type === "num" ? (t.text ?? String(t.value)).replace(/\.$/, "") : t.type === "op" ? t.value : t.type === "fn" ? t.value : t.kind === "lv" ? "{lv}" : `{${t.kind}:${t.id}${t.field ? `.${t.field}` : ""}}`)).join(" ").replace(/\( /g, "(").replace(/ \)/g, ")").replace(/(min|max|floor|ceil|round|abs) \(/g, "$1(");
+
+function tokensOf(text) {
+  const t = tokenize(text);
+  return t.ok ? t.tokens.map(({ at: _at, ...rest }) => rest) : [];
+}
+
+/** Turn every new formula box inside root into an editor (call after each render). */
+function enhanceFormulaBoxes(root, opts) {
+  for (const el of root?.querySelectorAll?.("[data-fbox]") ?? []) {
+    const known = boxes.get(el);
+    if (known) { known.opts = opts; draw(el, known); continue; }
+    const st = { tokens: tokensOf(el.dataset.value ?? ""), caret: 0, query: "", opts, raw: el.dataset.value ?? "" };
+    // A formula that does not read (typed elsewhere, an old version) stays as it is until edited.
+    st.broken = !tokenize(st.raw).ok;
+    st.caret = st.tokens.length;
+    boxes.set(el, st);
+    el.innerHTML = `<input type="hidden" data-path="${esc(el.dataset.fpath)}" value="${esc(st.raw)}"><div class="bxf-fbox__in" tabindex="0" role="textbox" aria-label="${esc(el.dataset.label ?? L("Box", "Formula"))}"></div><div class="bxf-fbox__pal" hidden></div><div class="bxf-fbox__out"></div>`;
+    wire(el, st);
+    draw(el, st);
+  }
+}
+
+function nameOf(st, r) {
+  return st.opts.names.find((n) => n.ref === refKey(r))?.label ?? "?";
+}
+
+function draw(el, st) {
+  const box = el.querySelector(".bxf-fbox__in");
+  const parts = st.tokens.map((t, i) => {
+    let inner;
+    if (t.type === "ref") inner = `<span class="bxf-fbox__tok is-${t.kind}">${esc(nameOf(st, t))}</span>`;
+    else if (t.type === "num") inner = `<span class="bxf-fbox__num">${esc(t.text ?? String(t.value))}</span>`;
+    else if (t.type === "fn") inner = `<span class="bxf-fbox__fn">${esc(t.value)}</span>`;
+    else inner = `<span class="bxf-fbox__op">${esc(OP_SHOW[t.value] ?? t.value)}</span>`;
+    return `${st.caret === i ? `<span class="bxf-fbox__caret"></span>` : ""}<span class="bxf-fbox__t" data-i="${i}">${inner}</span>`;
+  }).join("");
+  const q = st.query ? `<span class="bxf-fbox__q">${esc(st.query)}</span>` : "";
+  box.innerHTML = (st.broken ? `<span class="bxf-fbox__raw">${esc(st.raw)}</span>` : parts + (st.caret === st.tokens.length ? `${q}<span class="bxf-fbox__caret"></span>` : "")) || "";
+  if (!st.tokens.length && !st.broken && !st.query) box.insertAdjacentHTML("beforeend", `<span class="bxf-fbox__ph">${esc(el.dataset.placeholder ?? L("Empty", "Click names below, or type"))}</span>`);
+  // What is wrong, or the answer for the example character.
+  const out = el.querySelector(".bxf-fbox__out");
+  const text = st.broken ? st.raw : toText(st.tokens);
+  const knownRefs = new Set(st.opts.names.map((n) => n.ref));
+  const problem = formulaProblem(text, (r) => knownRefs.has(refKey(r)), (r) => nameOf(st, r));
+  const p = parseFormula(text);
+  if (problem) out.innerHTML = `<span class="bxf-fbox__err">${esc(problem)}</span>`;
+  else if (p.ast && st.opts.sample) {
+    const v = evaluate(p.ast, st.opts.sample.resolve);
+    const steps = describe(p.ast, (r) => nameOf(st, r), (r) => st.opts.sample.resolve(r) ?? 0);
+    out.innerHTML = `${esc(L("For", "For"))} <b>${esc(st.opts.sample.name)}</b>: ${esc(steps)} = <b class="bxf-fbox__val">${esc(String(Math.round(v * 100) / 100))}</b>`;
+  } else out.innerHTML = p.ast ? `<span class="bxf-fbox__words">${esc(describe(p.ast, (r) => nameOf(st, r)))}</span>` : "";
+  drawPalette(el, st);
+}
+
+function drawPalette(el, st) {
+  const pal = el.querySelector(".bxf-fbox__pal");
+  const q = st.query.toLowerCase();
+  const exclude = el.dataset.fself ?? null;
+  const names = st.opts.names.filter((n) => n.ref !== exclude && (!q || n.label.toLowerCase().includes(q) || n.long?.toLowerCase().includes(q)));
+  const groups = GROUPS.map(([k, label]) => {
+    const list = names.filter((n) => n.kind === k);
+    if (!list.length) return "";
+    return `<span class="bxf-fbox__pc">${esc(L(`Group.${k}`, label))}</span>${list.map((n, i) => `<button type="button" class="bxf-fbox__tok is-${n.kind}${q && i === 0 && list === names.filter((x) => x.kind === k) && names[0] === n ? " is-first" : ""}" data-fref="${esc(n.ref)}">${esc(n.label)}</button>`).join("")}`;
+  }).join("");
+  const math = q ? "" : `<span class="bxf-fbox__pc">${esc(L("Math", "Math"))}</span>${["+", "-", "*", "/", "(", ")"].map((o) => `<button type="button" class="bxf-fbox__opb" data-fop="${o}">${OP_SHOW[o]}</button>`).join("")}<button type="button" class="bxf-fbox__opb" data-fop="back" aria-label="${esc(L("Back", "Remove the last"))}">⌫</button>`;
+  pal.innerHTML = groups + math || `<span class="bxf-fbox__pc">${esc(L("NoMatch", "No name matches"))}</span>`;
+}
+
+/** Save the text: "input" while editing (windows do not redraw), "change" when the box is left (they may). */
+function commit(el, st, final = false) {
+  if (st.broken) return;
+  const text = toText(st.tokens);
+  st.raw = text;
+  const input = el.querySelector("input[type=hidden]");
+  const changed = input.value !== text || st.pending;
+  input.value = text;
+  if (!changed) return;
+  st.pending = !final;
+  input.dispatchEvent(new Event(final ? "change" : "input", { bubbles: true }));
+}
+
+function insert(el, st, tok) {
+  if (st.broken) { st.tokens = []; st.caret = 0; st.broken = false; }
+  st.tokens.splice(st.caret, 0, tok);
+  st.caret += 1;
+  st.query = "";
+}
+
+function wire(el, st) {
+  const box = el.querySelector(".bxf-fbox__in");
+  const pal = el.querySelector(".bxf-fbox__pal");
+  const open = () => { pal.hidden = false; el.classList.add("is-open"); };
+  box.addEventListener("focus", open);
+  el.addEventListener("focusout", (e) => {
+    if (el.contains(e.relatedTarget)) return;
+    pal.hidden = true;
+    el.classList.remove("is-open");
+    st.query = "";
+    draw(el, st);
+    commit(el, st, true);
+  });
+  // Buttons keep the focus in the box.
+  pal.addEventListener("mousedown", (e) => { if (e.target.closest("button")) e.preventDefault(); });
+  pal.addEventListener("click", (e) => {
+    const ref = e.target.closest("[data-fref]");
+    const op = e.target.closest("[data-fop]");
+    if (ref) {
+      const r = tokenize(`{${ref.dataset.fref}}`).tokens?.[0];
+      if (r) { const { at: _at, ...rest } = r; insert(el, st, rest); }
+    } else if (op) {
+      if (op.dataset.fop === "back") { if (st.caret > 0) { st.tokens.splice(st.caret - 1, 1); st.caret -= 1; } }
+      else insert(el, st, { type: "op", value: op.dataset.fop });
+    } else return;
+    box.focus();
+    draw(el, st);
+    commit(el, st);
+  });
+  box.addEventListener("mousedown", (e) => {
+    const t = e.target.closest("[data-i]");
+    if (!t) { st.caret = st.tokens.length; return draw(el, st); }
+    const r = t.getBoundingClientRect();
+    const i = Number(t.dataset.i);
+    st.caret = e.clientX < r.left + r.width / 2 ? i : i + 1;
+    return draw(el, st);
+  });
+  box.addEventListener("keydown", (e) => {
+    const k = e.key;
+    const prev = st.tokens[st.caret - 1];
+    if (/^[0-9]$/.test(k) || (k === "." && prev?.type === "num")) {
+      if (prev?.type === "num" && !st.query) {
+        const cur = prev.text ?? String(prev.value);
+        if (k === "." && cur.includes(".")) return e.preventDefault();
+        prev.text = `${cur}${k}`;
+        prev.value = Number(prev.text.replace(/\.$/, ""));
+      } else insert(el, st, { type: "num", value: Number(k), text: k });
+    } else if ("+-*/()×÷−,".includes(k) && k.length === 1) {
+      insert(el, st, { type: "op", value: { "×": "*", "÷": "/", "−": "-" }[k] ?? k });
+    } else if (k === "Backspace") {
+      if (st.query) st.query = st.query.slice(0, -1);
+      else if (prev?.type === "num" && (prev.text ?? String(prev.value)).length > 1) {
+        prev.text = (prev.text ?? String(prev.value)).slice(0, -1);
+        prev.value = Number(prev.text.replace(/\.$/, ""));
+      }
+      else if (st.caret > 0) { st.tokens.splice(st.caret - 1, 1); st.caret -= 1; }
+    } else if (k === "Delete") { st.tokens.splice(st.caret, 1); }
+    else if (k === "ArrowLeft") st.caret = Math.max(0, st.caret - 1);
+    else if (k === "ArrowRight") st.caret = Math.min(st.tokens.length, st.caret + 1);
+    else if (k === "Home") st.caret = 0;
+    else if (k === "End") st.caret = st.tokens.length;
+    else if (k === "Enter" || k === "Tab") {
+      if (!st.query) { if (k === "Enter") { e.preventDefault(); box.blur(); } return; }
+      const first = pal.querySelector("[data-fref]");
+      if (first) { const r = tokenize(`{${first.dataset.fref}}`).tokens[0]; const { at: _at, ...rest } = r; insert(el, st, rest); }
+    } else if (k === "Escape") { st.query = ""; }
+    else if (/^[\p{L} _]$/u.test(k) && !e.ctrlKey && !e.metaKey) { st.query += k; }
+    else return;
+    e.preventDefault();
+    draw(el, st);
+    if (!st.query) commit(el, st);
+  });
+}
+
+const V={'a:str':14,'a:dex':6,'a:int':20,'a:ki':40,'c:kie':8};enhanceFormulaBoxes(document.querySelector('.application'),{names:[{"ref":"a:str","kind":"a","id":"str","field":null,"label":"STR","long":"Força"},{"ref":"a:str.mod","kind":"a","id":"str","field":"mod","label":"STR mod","long":"Força modifier"},{"ref":"a:dex","kind":"a","id":"dex","field":null,"label":"DEX","long":"Dexterity"},{"ref":"a:dex.mod","kind":"a","id":"dex","field":"mod","label":"DEX mod","long":"Dexterity modifier"},{"ref":"a:con","kind":"a","id":"con","field":null,"label":"CON","long":"Constitution"},{"ref":"a:con.mod","kind":"a","id":"con","field":"mod","label":"CON mod","long":"Constitution modifier"},{"ref":"a:int","kind":"a","id":"int","field":null,"label":"INT","long":"Intelligence"},{"ref":"a:int.mod","kind":"a","id":"int","field":"mod","label":"INT mod","long":"Intelligence modifier"},{"ref":"a:wis","kind":"a","id":"wis","field":null,"label":"WIS","long":"Wisdom"},{"ref":"a:wis.mod","kind":"a","id":"wis","field":"mod","label":"WIS mod","long":"Wisdom modifier"},{"ref":"a:cha","kind":"a","id":"cha","field":null,"label":"CHA","long":"Charisma"},{"ref":"a:cha.mod","kind":"a","id":"cha","field":"mod","label":"CHA mod","long":"Charisma modifier"},{"ref":"a:ki","kind":"a","id":"ki","field":null,"label":"KI","long":"Ki"},{"ref":"a:ki.mod","kind":"a","id":"ki","field":"mod","label":"KI mod","long":"Ki modifier"},{"ref":"r:hp","kind":"r","id":"hp","field":null,"label":"Health","long":"Health"},{"ref":"r:hp.max","kind":"r","id":"hp","field":"max","label":"Health max","long":"Health maximum"},{"ref":"r:mp","kind":"r","id":"mp","field":null,"label":"Mana","long":"Mana"},{"ref":"r:mp.max","kind":"r","id":"mp","field":"max","label":"Mana max","long":"Mana maximum"},{"ref":"r:st","kind":"r","id":"st","field":null,"label":"Stamina","long":"Stamina"},{"ref":"r:st.max","kind":"r","id":"st","field":"max","label":"Stamina max","long":"Stamina maximum"},{"ref":"r:san","kind":"r","id":"san","field":null,"label":"Sanity","long":"Sanity"},{"ref":"r:san.max","kind":"r","id":"san","field":"max","label":"Sanity max","long":"Sanity maximum"},{"ref":"c:kie","kind":"c","id":"kie","field":null,"label":"Ki Efetivo","long":"Ki Efetivo"},{"ref":"c:soco","kind":"c","id":"soco","field":null,"label":"Dano do Soco","long":"Dano do Soco"},{"ref":"c:mov","kind":"c","id":"mov","field":null,"label":"Movimentação","long":"Movimentação"},{"ref":"p:archery","kind":"p","id":"archery","field":null,"label":"Archery","long":"Archery"},{"ref":"p:arcana","kind":"p","id":"arcana","field":null,"label":"Arcana","long":"Arcana"},{"ref":"lv","kind":"lv","id":"","field":null,"label":"Level","long":"Level"}],sample:{name:'Goku',resolve:(r)=>V[(r.kind+':'+r.id)]??0}});</script></body></html>

@@ -9,11 +9,7 @@
   <div class="bxf-ps__avatar">
     <button type="button" class="bxf-ps__portrait" data-action="bxfPortrait" aria-label="Change portrait"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt=""></button>
   <button type="button" class="bxf-ps__looks" data-action="bxfLooks" aria-label="Looks" data-tooltip="Looks"><i class="fa-solid fa-masks-theater" inert></i></button>
-    <span class="bxf-ps__badge" aria-label="Level 12"><b data-bxf-roll="level">12</b></span>
-  </div>
-  <div class="bxf-ps__lvl-ctl">
-    <button type="button" class="bxf-ps__lvl-btn" data-action="bxfLevelUp" aria-label="Level up"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 7 6 2l5 5"/></svg></button>
-    <button type="button" class="bxf-ps__lvl-btn" data-action="bxfLevelDown"  aria-label="Level down"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>
+    <span class="bxf-ps__badge has-caption" aria-label="Power Level 12"><small class="bxf-ps__badge-cap">Power Level</small><b data-bxf-roll="level">12</b></span>
   </div>
   <div class="bxf-ps__fields">
     <label class="bxf-ps__field is-name" style="grid-column: span 6">
@@ -23,13 +19,13 @@
     </label>
     <label class="bxf-ps__field" style="grid-column: span 3">
       <span>Race</span>
-      <button type="button" class="bxf-ps__dnaval" data-dna-head="race"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/creatures/mammals/humanoid-wolf-dog-blue.webp" alt="" style="--r: var(--bxf-rarity-epic)"><b style="color: var(--bxf-rarity-epic-name)">Werewolf</b></button>
+      <button type="button" class="bxf-ps__dnaval" data-dna-head="race"><span class="bxf-thumb bxf-ps__dnapic" style="--r: var(--bxf-rarity-epic);--tz:2.2;--tx:45%;--ty:20%"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/creatures/mammals/humanoid-wolf-dog-blue.webp" alt=""></span><b style="color: var(--bxf-rarity-epic-name)">Werewolf</b></button>
       
       
     </label>
     <label class="bxf-ps__field" style="grid-column: span 3">
       <span>Class</span>
-      <button type="button" class="bxf-ps__dnaval" data-dna-head="class"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/environment/people/infantry.webp" alt="" style="--r: var(--bxf-rarity-uncommon)"><b style="color: var(--bxf-rarity-uncommon-name)">Swordsman</b></button>
+      <button type="button" class="bxf-ps__dnaval" data-dna-head="class"><span class="bxf-thumb bxf-ps__dnapic" style="--r: var(--bxf-rarity-uncommon);--tz:2.2;--tx:45%;--ty:20%"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/environment/people/infantry.webp" alt=""></span><b style="color: var(--bxf-rarity-uncommon-name)">Swordsman</b></button>
       
       
     </label>
@@ -420,6 +416,7 @@
       
     </li>
   </ol>
+  <div class="bxf-ps__calcs"><div class="bxf-ps__cv"><span class="bxf-ps__cvl">Movimentação</span><b>70</b></div><div class="bxf-ps__cv"><span class="bxf-ps__cvl">Esquiva</span><b>4</b></div></div>
 </section>
 </div>
 <div class="bxf-ps__part">
@@ -501,13 +498,13 @@
   <div class="bxf-dna__fields">
     <button type="button" class="bxf-dna__field is-on" data-dna-field="race" style="--r: var(--bxf-rarity-epic)">
       <span class="bxf-dna__flabel">Race</span>
-      <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/creatures/mammals/humanoid-wolf-dog-blue.webp" alt="">
+      <span class="bxf-thumb bxf-dna__pic" style="--tz:2.2;--tx:45%;--ty:20%"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/creatures/mammals/humanoid-wolf-dog-blue.webp" alt=""></span>
       <span class="bxf-dna__ftext"><b style="color: var(--bxf-rarity-epic-name)">Werewolf</b><em>Temporary · 3 turns · back to Human</em></span>
       <i class="fa-solid fa-chevron-down" inert></i>
     </button>
     <button type="button" class="bxf-dna__field is-on is-locked" data-dna-field="class" style="--r: var(--bxf-rarity-uncommon)">
       <span class="bxf-dna__flabel">Class</span>
-      <img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/environment/people/infantry.webp" alt="">
+      <span class="bxf-thumb bxf-dna__pic" style="--tz:2.2;--tx:45%;--ty:20%"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/environment/people/infantry.webp" alt=""></span>
       <span class="bxf-dna__ftext"><b style="color: var(--bxf-rarity-uncommon-name)">Swordsman</b><em>Uncommon</em></span>
       <i class="fa-solid fa-lock" inert></i>
     </button>
@@ -527,42 +524,42 @@
   
   <div class="bxf-dna__grid">
     <div class="bxf-dna__card" data-dna-own="d" data-item-id="d" style="--r: var(--bxf-rarity-divine)" tabindex="0">
-      <span class="bxf-dna__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/creatures/reptiles/dragon-horned-blue.webp" alt=""></span>
+      <span class="bxf-dna__art"><span class="bxf-thumb bxf-dna__pic" style="--tz:2.2;--tx:45%;--ty:20%"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/creatures/reptiles/dragon-horned-blue.webp" alt=""></span></span>
       <b style="color: var(--bxf-rarity-divine-name)">Dragonkin</b>
       <span class="bxf-dna__rar">Divine</span>
       <span class="bxf-dna__fits">Race</span>
       
     </div>
     <div class="bxf-dna__card" data-dna-own="v" data-item-id="v" style="--r: var(--bxf-rarity-legendary)" tabindex="0">
-      <span class="bxf-dna__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/creatures/abilities/fang-tooth-blood-red.webp" alt=""></span>
+      <span class="bxf-dna__art"><span class="bxf-thumb bxf-dna__pic" style="--tz:2.2;--tx:45%;--ty:20%"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/creatures/abilities/fang-tooth-blood-red.webp" alt=""></span></span>
       <b style="color: var(--bxf-rarity-legendary-name)">Vampire of the Crimson Court</b>
       <span class="bxf-dna__rar">Legendary</span>
       <span class="bxf-dna__fits">Race · Subrace</span>
       
     </div>
     <div class="bxf-dna__card is-active" data-dna-own="w" data-item-id="w" style="--r: var(--bxf-rarity-epic)" tabindex="0">
-      <span class="bxf-dna__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/creatures/mammals/humanoid-wolf-dog-blue.webp" alt=""><span class="bxf-dna__temp">3 turns</span></span>
+      <span class="bxf-dna__art"><span class="bxf-thumb bxf-dna__pic" style="--tz:2.2;--tx:45%;--ty:20%"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/creatures/mammals/humanoid-wolf-dog-blue.webp" alt=""></span><span class="bxf-dna__temp">3 turns</span></span>
       <b style="color: var(--bxf-rarity-epic-name)">Werewolf</b>
       <span class="bxf-dna__rar">Epic</span>
       <span class="bxf-dna__fits">Race · Subrace</span>
       <span class="bxf-dna__act">Race</span>
     </div>
     <div class="bxf-dna__card" data-dna-own="m" data-item-id="m" style="--r: var(--bxf-rarity-rare)" tabindex="0">
-      <span class="bxf-dna__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/magic/symbols/circle-ouroboros.webp" alt=""></span>
+      <span class="bxf-dna__art"><span class="bxf-thumb bxf-dna__pic" style="--tz:2.2;--tx:45%;--ty:20%"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/magic/symbols/circle-ouroboros.webp" alt=""></span></span>
       <b style="color: var(--bxf-rarity-rare-name)">Mage</b>
       <span class="bxf-dna__rar">Rare</span>
       <span class="bxf-dna__fits">Class</span>
       
     </div>
     <div class="bxf-dna__card is-active" data-dna-own="s" data-item-id="s" style="--r: var(--bxf-rarity-uncommon)" tabindex="0">
-      <span class="bxf-dna__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/environment/people/infantry.webp" alt=""></span>
+      <span class="bxf-dna__art"><span class="bxf-thumb bxf-dna__pic" style="--tz:2.2;--tx:45%;--ty:20%"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/environment/people/infantry.webp" alt=""></span></span>
       <b style="color: var(--bxf-rarity-uncommon-name)">Swordsman</b>
       <span class="bxf-dna__rar">Uncommon</span>
       <span class="bxf-dna__fits">Class</span>
       <span class="bxf-dna__act">Class</span>
     </div>
     <div class="bxf-dna__card" data-dna-own="h" data-item-id="h" style="--r: var(--bxf-rarity-common)" tabindex="0">
-      <span class="bxf-dna__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/environment/people/commoner.webp" alt=""></span>
+      <span class="bxf-dna__art"><span class="bxf-thumb bxf-dna__pic" style="--tz:2.2;--tx:45%;--ty:20%"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/environment/people/commoner.webp" alt=""></span></span>
       <b style="color: var(--bxf-rarity-common-name)">Human</b>
       <span class="bxf-dna__rar">Common</span>
       <span class="bxf-dna__fits">Race</span>
