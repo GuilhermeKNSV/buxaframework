@@ -7,16 +7,35 @@ import { readZone } from "./zones.mjs";
  * - roleplay: a token inside it can only move (inventory, item use, skills, hotbar and attack rolls refused; GM exempt).
  * - forbidden: walking in is refused before the token enters (black flash, the GM is told). Teleports get in.
  * - shop: ground items inside it are for sale (price on the loot record, services/shop).
+ * - named (board 99): entering shows the place's name on the mover's screen (area.named, readNamed).
  * A region with `area.kind = "teleport"` is a teleport zone not linked yet (drawn from the Zones tool).
  */
 export const AREA_VERSION = 1;
-export const AREA_KINDS = Object.freeze(["roleplay", "forbidden", "shop", "teleport"]);
-export const AREA_COLORS = Object.freeze({ roleplay: "#5fd08a", forbidden: "#e07a7a", shop: "#f2ca43", teleport: "#7cc8ff" });
+export const AREA_KINDS = Object.freeze(["roleplay", "forbidden", "shop", "teleport", "named"]);
+export const NAMED_STYLES = Object.freeze(["center", "corner", "cinematic"]);
+export const AREA_COLORS = Object.freeze({ roleplay: "#5fd08a", forbidden: "#e07a7a", shop: "#f2ca43", teleport: "#7cc8ff", named: "#c8a0ff" });
 
 /** The `area` flag, read safely (unknown versions or kinds are ignored, ADR 0001). */
 export function readArea(flag) {
   if (!flag || typeof flag !== "object" || flag.schemaVersion !== AREA_VERSION || !AREA_KINDS.includes(flag.kind)) return null;
-  return { kind: flag.kind };
+  return flag.kind === "named" ? { kind: "named", named: readNamed(flag.named) } : { kind: flag.kind };
+}
+
+/**
+ * Board 99: a Named zone's announcement. { title, subtitle, style, color, seconds, sound, once }
+ * title "" = the region's name. once: only the first time this player enters it.
+ */
+export function readNamed(n) {
+  const o = n && typeof n === "object" ? n : {};
+  const text = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  const sec = Number(o.seconds);
+  return {
+    title: text(o.title, 80), subtitle: text(o.subtitle, 120),
+    style: NAMED_STYLES.includes(o.style) ? o.style : "center",
+    color: typeof o.color === "string" && /^#[0-9a-fA-F]{6}$/.test(o.color) ? o.color : "#f2e6c8",
+    seconds: Number.isFinite(sec) ? Math.min(12, Math.max(1.5, sec)) : 4,
+    sound: text(o.sound, 400), once: o.once === true
+  };
 }
 
 /** What a region is: "teleport" (linked or not), "roleplay", "forbidden", "shop", or null (a plain region). */
@@ -25,7 +44,7 @@ export function kindOfRegion(flags) {
   return readArea(flags?.area)?.kind ?? null;
 }
 
-export const areaFlag = (kind) => ({ schemaVersion: AREA_VERSION, kind });
+export const areaFlag = (kind, extra = {}) => ({ schemaVersion: AREA_VERSION, kind, ...(kind === "named" ? { named: readNamed(extra.named) } : {}) });
 
 /**
  * Points along a path, every `step` pixels (and every waypoint), to test against forbidden zones.

@@ -50,5 +50,18 @@ for (const [label2, w] of [["", 1200], ["-narrow", 760]]) {
   bad += p2.length;
   await page.close();
 }
+// Board 99: Named zone banners, animation frozen at full view.
+for (const [style, title, sub] of [["center", "Basic Village", "A quiet place at the edge of the woods"], ["corner", "Abandoned Mine", "Danger · Level 6"], ["cinematic", "Forest of Shadows", ""]]) {
+  const bars = style === "cinematic" ? '<span class="bxf-namedz__bar"></span><span class="bxf-namedz__bar is-low"></span>' : "";
+  const line = style === "center" ? '<span class="bxf-namedz__line"></span>' : "";
+  const banner = `<div class="bxf bxf-namedz is-${style}" style="--nz:#f2e6c8;animation:none">${bars}<div class="bxf-namedz__text">${line}<b style="animation:none">${title}</b>${line}${sub ? `<span class="bxf-namedz__sub">${sub}</span>` : ""}</div></div>`;
+  const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;width:1200px;height:640px;background:url(${MAP}) center/cover}.bxf-namedz *{animation:none!important}</style></head><body class="${BODY_CLASSES}">${banner}</body></html>`;
+  writeFileSync(`${root}design/previews/named-${style}.html`, html);
+  const page = await browser.newPage({ viewport: { width: 1200, height: 640 } });
+  await page.goto(pathToFileURL(`${root}design/previews/named-${style}.html`).href);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${root}design/previews/named-${style}.png` });
+  await page.close();
+}
 await browser.close();
 process.exit(bad ? 1 : 0);

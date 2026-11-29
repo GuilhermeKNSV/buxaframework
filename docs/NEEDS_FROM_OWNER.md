@@ -743,3 +743,6 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 
 ## Add to battle (2026-11-29) — check in Foundry
 - Actors sidebar, right-click an actor (GM): "Add to battle" puts its tokens on this scene in the combat (starts one if none); with no token here the actor joins alone. In battle: "Remove from battle".
+
+## Named zones (board 99) — check in Foundry
+- Zones tool → New zones are "Named"; draw one. Click its label: name shown, subtitle, style (Center / Corner / Cinematic), colour, seconds, sound, only the first time. Walk a token in: the name shows on that player's screen and fades.

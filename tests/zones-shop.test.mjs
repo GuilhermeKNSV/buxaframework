@@ -91,3 +91,12 @@ describe("shop service", () => {
     expect(t.loot().items.r1).toMatchObject({ price: { amount: 3, mode: "item", uuid: "Item.tok" }, stock: "unlimited" });
   });
 });
+
+describe("named zones (board 99)", async () => {
+  const { readArea, readNamed, areaFlag } = await import("../src/core/scene/areas.mjs");
+  it("keeps its settings, clamped; defaults are sensible", () => {
+    expect(readArea(areaFlag("named")).named).toEqual({ title: "", subtitle: "", style: "center", color: "#f2e6c8", seconds: 4, sound: "", once: false });
+    expect(readNamed({ title: " Basic Village ", style: "cinematic", seconds: 99, color: "red", once: true })).toMatchObject({ title: "Basic Village", style: "cinematic", seconds: 12, color: "#f2e6c8", once: true });
+    expect(readArea({ schemaVersion: 1, kind: "shop" })).toEqual({ kind: "shop" });
+  });
+});

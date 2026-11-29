@@ -5137,20 +5137,36 @@
         "roleplay": "Roleplay",
         "forbidden": "Forbidden",
         "shop": "Shop",
-        "teleport": "Teleport"
+        "teleport": "Teleport",
+        "named": "Named"
       },
       "Does": {
         "roleplay": "Players inside can only move: no inventory, items, skills or attacks.",
         "forbidden": "Players can't walk in. Only a teleporter gets them inside; you are told when someone tries.",
         "shop": "Items on the ground inside are for sale. Right-click one to set its price.",
         "teleport": "Links to another teleport zone (GM drawer → Scene).",
-        "none": "A plain Foundry region. Pick a type to make it a zone."
+        "none": "A plain Foundry region. Pick a type to make it a zone.",
+        "named": "Shows the place's name on the screen of the player who walks in."
       },
       "LinkHint": "Not linked yet: link it in the GM drawer → Scene.",
       "RoleplayNo": "You are in a roleplay zone: only moving here.",
       "RoleplaySheet": "Roleplay zone · your inventory stays closed here",
       "ForbiddenNo": "You can't go there.",
-      "ForbiddenGm": "{who} tried to walk into the forbidden zone “{zone}”."
+      "ForbiddenGm": "{who} tried to walk into the forbidden zone “{zone}”.",
+      "Named": {
+        "Title": "Name shown (empty: the zone's name)",
+        "Subtitle": "Subtitle",
+        "StyleLabel": "Style",
+        "Style": {
+          "center": "Center",
+          "corner": "Corner",
+          "cinematic": "Cinematic"
+        },
+        "Color": "Colour",
+        "Seconds": "seconds",
+        "Sound": "Sound file (optional)",
+        "Once": "Only the first time"
+      }
     },
     "Econ": {
       "Title": "Economy",

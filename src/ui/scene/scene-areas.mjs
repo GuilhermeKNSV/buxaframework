@@ -1,5 +1,6 @@
 import { MODULE_ID } from "../../data/module.mjs";
 import { AREA_KINDS, AREA_COLORS, areaFlag, kindOfRegion, samplePath, firstForbidden } from "../../core/scene/areas.mjs";
+import { namedFields, namedChange, createNamedZones } from "./named-zones.mjs";
 
 /**
  * Zones of a scene (board 98): the Zones tool in the scene's left toolbar (GM), roleplay zones (only moving inside),
@@ -105,7 +106,7 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
     const opts = [["", L("BUXA.Area.Plain")], ...AREA_KINDS.map((x) => [x, L(`BUXA.Area.Kind.${x}`)])].map(([v, t]) => `<option value="${v}"${v === (k ?? "") ? " selected" : ""}>${esc(t)}</option>`).join("");
     const linked = k === "teleport" && flagsOf(r).zone ? "" : k === "teleport" ? `<p>${esc(L("BUXA.Area.LinkHint"))}</p>` : "";
     return `<div class="bxf-zonesui__box" data-area-id="${r.id}"><input type="text" data-area-field="name" value="${esc(r.name)}" aria-label="${esc(L("BUXA.Area.Name"))}">
-<select data-area-field="kind" aria-label="${esc(L("BUXA.Area.Type"))}">${opts}</select><p>${esc(k ? L(`BUXA.Area.Does.${k}`) : L("BUXA.Area.Does.none"))}</p>${linked}
+<select data-area-field="kind" aria-label="${esc(L("BUXA.Area.Type"))}">${opts}</select><p>${esc(k ? L(`BUXA.Area.Does.${k}`) : L("BUXA.Area.Does.none"))}</p>${linked}${k === "named" ? namedFields(r, L) : ""}
 <button type="button" class="is-danger" data-area-remove="${r.id}">${esc(L("BUXA.Area.Remove"))}</button></div>`;
   }
 
@@ -123,6 +124,10 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
   }
 
   async function onUiChange(e) {
+    // Board 99: a Named zone's own fields.
+    const nf = e.target.closest?.("[data-area-named]");
+    const nr = nf && scene()?.regions.get(nf.closest("[data-area-id]")?.dataset.areaId);
+    if (nr) { await gateway.update(nr, namedChange(nr, nf.dataset.areaNamed, nf), { context: { action: "zone-named" } }); return draw(); }
     const box = e.target.closest?.("[data-area-field]");
     const r = scene()?.regions.get(box?.closest("[data-area-id]")?.dataset.areaId);
     if (!box || !r) return;
@@ -147,6 +152,7 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
   }
 
   function mount() {
+    createNamedZones({ env }).mount();
     env.Hooks.on("getSceneControlButtons", addControl);
     env.Hooks.on("preCreateRegion", onPreCreate);
     env.Hooks.on("preMoveToken", onPreMove);
