@@ -28,6 +28,9 @@
   .bxf.bxf-gmd button.bxf-gmd__tab.is-on { color: color-mix(in srgb, var(--bxf-accent) 75%, white); box-shadow: inset 0 -2px var(--bxf-accent); }
   .bxf.bxf-gmd button.bxf-gmd__tab:hover { color: var(--bxf-text-strong); }
   .bxf .bxf-gmd__body { display: flex; flex-direction: column; gap: 8px; padding: 12px; overflow-y: auto; }
+  /* ADR 0018: more Characters tools; rows keep their height and the list scrolls. */
+  .bxf .bxf-gmd__body > * { flex: none; }
+  .bxf .bxf-gmd__body { min-height: 0; }
   .bxf .bxf-gmd__cap { color: var(--bxf-ink-muted); font: 600 10px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; }
   .bxf.bxf-gmd button.bxf-gmd__tool { display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 9px 10px; border-radius: 0; background: rgba(255, 255, 255, 0.025); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05); text-align: left; transition: background 0.15s, box-shadow 0.15s; }
   .bxf.bxf-gmd button.bxf-gmd__tool:hover, .bxf.bxf-gmd button.bxf-gmd__tool:focus-visible { outline: none; background: linear-gradient(90deg, color-mix(in srgb, var(--bxf-accent) 16%, transparent), transparent); box-shadow: inset 0 0 0 1px var(--bxf-accent); }

@@ -29,6 +29,17 @@ export function createGmActions({ env, progression, effects, effectRuntime, regi
         <label>${L("BUXA.Gm.Amount")}<input class="bxf-input" name="amount" type="number" value="1" step="1"></label>
         <label>${L("BUXA.Gm.Note")}<input class="bxf-input" name="note" type="text" maxlength="80"></label>` };
     }
+    if (key === "attr") {
+      // ADR 0018: give an attribute points, or set its value (the player's points to spend do not change).
+      const cfg = registry.get("progression");
+      return { html: `<label>${L("BUXA.Gm.Attribute")}<select class="bxf-select" name="attr">${(cfg?.attributes ?? []).map((a) => `<option value="${esc(a.id)}">${esc(a.label)}</option>`).join("")}</select></label>
+        <label>${L("BUXA.Gm.How")}<select class="bxf-select" name="mode"><option value="give">${L("BUXA.Gm.AttrMode.give")}</option><option value="set">${L("BUXA.Gm.AttrMode.set")}</option></select></label>
+        <label>${L("BUXA.Gm.Amount")}<input class="bxf-input" name="amount" type="number" value="1" step="1"></label>` };
+    }
+    if (key === "powerSet") {
+      const label = registry.get("progression")?.level?.custom?.label ?? "";
+      return { html: `<label>${esc(label)}<input class="bxf-input" name="amount" type="number" min="0" value="1" step="1"></label>` };
+    }
     if (key === "applyFx") {
       const list = effects?.list?.() ?? [];
       if (!list.length) return { html: `<p class="bxf-gmd__soon">${L("BUXA.Gm.NoEffects")}</p>` };
@@ -93,6 +104,23 @@ export function createGmActions({ env, progression, effects, effectRuntime, regi
       const done = await each(actors, (a) => progression.award(a, { pool: input.pool, amount, note: input.note ?? "" }));
       return done ? report("award", { n: done, amount }) : false;
     }
+    if (key === "attr") {
+      const amount = Number(input.amount);
+      if (!Number.isInteger(amount) || (input.mode === "give" && amount === 0)) return refuse("bad-amount");
+      const done = await each(actors, (a) => progression.gmAttribute(a, { attrId: input.attr, mode: input.mode, amount }));
+      const label = registry.get("progression")?.attributes?.find((x) => x.id === input.attr)?.label ?? input.attr;
+      return done ? report(input.mode === "set" ? "attrSet" : "attrGive", { n: done, amount, attr: label }) : false;
+    }
+    if (key === "powerUp" || key === "powerDown" || key === "powerSet") {
+      const amount = Number(input?.amount);
+      if (key === "powerSet" && !(Number.isInteger(amount) && amount >= 0)) return refuse("bad-amount");
+      const done = await each(actors, (a) => {
+        const p = progression.state(a).power?.value ?? 0;
+        return progression.setPower(a, key === "powerSet" ? amount : p + (key === "powerUp" ? 1 : -1));
+      });
+      const label = registry.get("progression")?.level?.custom?.label ?? "";
+      return done ? report(key, { n: done, name: label, amount }) : false;
+    }
     if (key === "levelUp" || key === "levelDown") {
       const done = await each(actors, (a) => progression.setLevel(a, progression.state(a).level + (key === "levelUp" ? 1 : -1)));
       return done ? report(key, { n: done }) : false;
@@ -127,5 +155,13 @@ export function createGmActions({ env, progression, effects, effectRuntime, regi
     return null;
   }
 
-  return { act, form, selection, sceneState: () => ({ looting: registry.get("lootRules").looting === true }) };
+  /** ADR 0018: the Characters tools for this world's progression (levels, a GM-set custom progression, or neither). */
+  function charTools() {
+    const cfg = registry.get("progression");
+    const custom = cfg?.level?.custom?.enabled ? cfg.level.custom : null;
+    const levels = custom ? (custom.source === "gm" ? ["powerUp", "powerDown", "powerSet"] : []) : cfg?.level?.enabled === false ? [] : ["levelUp", "levelDown"];
+    return ["award", "attr", ...levels, "refill", "shortRest", "longRest"];
+  }
+
+  return { act, form, selection, charTools, sceneState: () => ({ looting: registry.get("lootRules").looting === true }) };
 }

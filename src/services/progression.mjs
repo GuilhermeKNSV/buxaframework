@@ -3,7 +3,7 @@ import { enabledResources } from "../core/items/things.mjs";
 import { readPlayedRules } from "../core/items/played.mjs";
 import { readNpc, applyOverride } from "../core/npc/npc.mjs";
 import { MODULE_ID } from "../data/module.mjs";
-import { readLedger, levelOf, availableOf, awardsOf, spentOf, POOLS, addAward } from "../core/progression/ledger.mjs";
+import { readLedger, levelOf, availableOf, awardsOf, spentOf, POOLS, addAward, addSpend, removeSpend } from "../core/progression/ledger.mjs";
 import { spendPoints, refundPoints, changeLevel, claimRebirth, recalculate } from "../core/progression/actions.mjs";
 import { attributeState, proficiencyState } from "../core/progression/stats.mjs";
 import { resourceState, editResource as editResourceMath, levelResourceChange, LINK_PATHS } from "../core/progression/resources.mjs";
@@ -271,6 +271,29 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     return res.ok ? { ok: true } : { ok: false, reason: "write-failed" };
   }
 
+  /**
+   * ADR 0018 (GM drawer): the GM moves an attribute by `delta` points without touching what the player has to spend:
+   * a GM award of the same amount goes with the spend (or the refund), in one ledger write.
+   * mode "give" adds delta; "set" makes the shown value `value` (delta = value − shown value).
+   */
+  async function gmAttribute(actor, { attrId, mode, amount, note = "GM" }) {
+    if (!ctx().isGM) return { ok: false, reason: "not-allowed" };
+    if (!Number.isInteger(amount)) return { ok: false, reason: "bad-amount" };
+    const cfg = getConfig();
+    const st = state(actor);
+    const attr = st.attributes[attrId];
+    if (!attr) return { ok: false, reason: "unknown-target" };
+    const delta = mode === "set" ? amount - attr.value : amount;
+    if (delta === 0) return { ok: true, changed: false };
+    const { bonusFor } = bonusIndex(actor);
+    return commit(actor, (l) => {
+      const at = now();
+      const spent = delta > 0 ? addSpend(l, { pool: "attribute", target: attrId, amount: delta, at }) : removeSpend(l, { pool: "attribute", target: attrId, amount: -delta });
+      if (!spent) return { ok: false, reason: "below-zero" };
+      return { ok: true, ...recalculate(cfg, addAward(spent, { pool: "attribute", amount: delta, note, at }), bonusFor) };
+    }, "gm-attribute");
+  }
+
   async function award(actor, { pool, amount, note }) {
     if (!ctx().isGM) return { ok: false, reason: "not-allowed" };
     if (!Number.isInteger(amount) || amount === 0) return { ok: false, reason: "bad-amount" };
@@ -341,7 +364,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
 
   if (!logger) throw new Error("progression service needs a logger");
   const addBonusSource = (fn) => { sources.push(fn); };
-  return { addBonusSource, sweep, bonusFor, impactInput, sourcesFor, state, diceStats, setPower, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
+  return { addBonusSource, sweep, bonusFor, impactInput, sourcesFor, state, diceStats, setPower, gmAttribute, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
 }
 
 function setNested(obj, path, value) {

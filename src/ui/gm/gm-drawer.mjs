@@ -28,7 +28,7 @@ const ICON = {
 };
 const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
-export function createGmDrawer({ env, tools, reveal, act = async () => null, selection = () => [], form = () => null, sceneState = () => ({}) }) {
+export function createGmDrawer({ env, tools, reveal, act = async () => null, selection = () => [], form = () => null, sceneState = () => ({}), charTools = () => ["award", "levelUp", "levelDown", "refill", "shortRest", "longRest"] }) {
   const doc = env.document;
   const L = (k) => env.game.i18n.localize(k);
   let tab = "items";
@@ -58,7 +58,8 @@ export function createGmDrawer({ env, tools, reveal, act = async () => null, sel
   const row = (k, held) => `${tool(k, held)}${formFor(k)}`;
   function body() {
     if (tab === "items") return `<span class="bxf-gmd__cap">${L("BUXA.Gm.OnMap")}</span>${tool("hide")}${tool("show")}${tool("resize")}${tool("reveal", true)}${tool("clear")}`;
-    if (tab === "chars") return `${picked()}${row("award")}${row("levelUp")}${row("levelDown")}${row("refill")}${row("shortRest")}${row("longRest")}`;
+    // ADR 0018: the tools follow the world's progression (levels, a GM-set Power Level, attributes).
+    if (tab === "chars") return `${picked()}${charTools().map((k) => row(k)).join("")}`;
     if (tab === "fx") return `${picked()}${row("applyFx")}${row("clearFx")}`;
     if (tab === "scene") {
       const s = sceneState();

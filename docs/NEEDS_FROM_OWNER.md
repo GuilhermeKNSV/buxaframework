@@ -669,3 +669,12 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - More ▸ opens the kit beside the window: click a piece, or drag it into the text (check that dragging works in Foundry).
 - Decorations: a Text decoration is now a multi-line box with the same tools.
 - Powers: each row has a colour and a style (Line, Marker, Box, Banner, Glow); Item display → Rarity look → Power style sets the default.
+
+## ADR 0018: formulas, Buxa-only attributes, Power Level (2026-11-28)
+- Player Sheet settings → Attributes: set one attribute to "Buxa only (not D&D)"; its D&D ability no longer changes.
+- Settings → Calculated values: add "Ki Efetivo" = Ki × (Controle ÷ 100) with the formula box (click names, or type; letters search). The line under it shows the answer for your first player character. "Show on the sheet" puts it under the attributes.
+- Settings → Resources → Health → Max from "A formula" (10 + RES × 2): the sheet's max follows the attribute.
+- Settings → Other stats: Initiative "From: A formula" and DR "Set by: A formula"; roll initiative and take damage in combat.
+- An item's dice row: Makes Dice / Range (15–35 + FOR, rolls in chat) / Fixed (a number, or Formula on: FOR + Ki Efetivo ÷ 2, steps in chat).
+- Settings → Level → "Use a progression of my own" (Power Level, set by the GM or a formula): shows under the portrait instead of the Level.
+- GM drawer → Characters (select tokens): Change an attribute (give points or set the value), Progression up / down / set.

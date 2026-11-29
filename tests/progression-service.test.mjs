@@ -112,3 +112,33 @@ describe("extra bonus sources (board 59: skill trees)", () => {
     expect(wis.sources.map((s) => s.name)).toContain("Mage · Iron Will");
   });
 });
+
+describe("ADR 0018 in the progression service", () => {
+  it("the GM gives or sets an attribute without changing the points to spend; players cannot", async () => {
+    const { actor, svc } = setup({ isGM: true });
+    expect((await svc.gmAttribute(actor, { attrId: "str", mode: "give", amount: 3 })).ok).toBe(true);
+    expect(svc.state(actor).attributes.str.value).toBe(3);
+    expect(svc.state(actor).pools.attribute.available).toBe(10);
+    await svc.gmAttribute(actor, { attrId: "str", mode: "set", amount: 1 });
+    expect(svc.state(actor).attributes.str.value).toBe(1);
+    expect(svc.state(actor).pools.attribute.available).toBe(10);
+    const player = setup();
+    expect((await player.svc.gmAttribute(player.actor, { attrId: "str", mode: "give", amount: 3 })).reason).toBe("not-allowed");
+  });
+  it("calculated values, a formula max and a GM-set Power Level come out of the state", async () => {
+    const { cfg, actor, svc } = setup({ isGM: true });
+    cfg.attributes.find((a) => a.id === "con").ability = "none";
+    cfg.calculated = [{ id: "kie", label: "Ki Efetivo", tag: "", formula: "{a:str} * 2", show: true }];
+    cfg.resources[0] = { ...cfg.resources[0], maxSource: "formula", maxFormula: "10 + {c:kie}" };
+    cfg.level.custom = { enabled: true, label: "Power Level", source: "gm", formula: "" };
+    await svc.gmAttribute(actor, { attrId: "str", mode: "set", amount: 4 });
+    const st = svc.state(actor);
+    expect(st.calculated[0].value).toBe(8);
+    expect(st.resources.find((r) => r.id === "hp").max).toBe(18);
+    expect(actor._source.system.attributes.hp.max).toBe(18);
+    expect(actor._source.system.abilities.con).toBeUndefined();
+    await svc.setPower(actor, 12);
+    expect(svc.state(actor).power).toEqual({ label: "Power Level", value: 12, gm: true });
+    expect(svc.diceStats(actor).formula.resolve({ kind: "lv" })).toBe(12);
+  });
+});
