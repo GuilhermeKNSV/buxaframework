@@ -1,4 +1,5 @@
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
+import { formulaWords } from "../base/formula-context.mjs";
 import { catalog } from "../base/gives.mjs";
 import { formatIncrease } from "../../core/items/increases.mjs";
 import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mjs";
@@ -47,6 +48,11 @@ export function prepareItemConfigContext({ draft, name, attributes, errors = {},
     return {
       id: d.id, path: p, name: d.name, label: d.label, count: d.count, faces: d.faces, bonus: d.bonus,
       isFixed: d.mode === "fixed",
+      // ADR 0018: Dice · Range · Fixed (a number or a formula).
+      kindSeg: ["dice", "range", "fixed"].map((k) => ({ value: k, label: L(`BUXA.Config.DiceKind.${k}`), selected: (d.kind ?? "dice") === k })),
+      isDiceKind: (d.kind ?? "dice") === "dice", isRange: d.kind === "range", isFixedKind: d.kind === "fixed",
+      useFormula: d.kind === "fixed" && d.useFormula === true, min: d.min ?? 1, max: d.max ?? 10, amount: d.amount ?? 0, formula: d.formula ?? "",
+      showModifier: !(d.kind === "fixed" && d.useFormula === true),
       mode: opts(["fixed", "attribute"], "BUXA.Config.DiceMode", d.mode),
       countFrom: attrOpts(d.countFrom),
       // proficiency modifiers arrive with proficiencies (M3)
@@ -55,7 +61,7 @@ export function prepareItemConfigContext({ draft, name, attributes, errors = {},
       hasModifierKey: (d.modifier?.kind ?? "none") === "attribute",
       rollMode: opts(ROLL_MODES, "BUXA.Config.RollMode", d.rollMode),
       range: opts(RANGE_DISPLAY, "BUXA.Config.Range", d.range ?? "default"),
-      err: { name: err(`${p}.name`), count: err(`${p}.count`), countFrom: err(`${p}.countFrom`), faces: err(`${p}.faces`), bonus: err(`${p}.bonus`), modifier: err(`${p}.modifier.key`) || err(`${p}.modifier`) }
+      err: { min: err(`${p}.min`), max: err(`${p}.max`), amount: err(`${p}.amount`), formula: err(`${p}.formula`), name: err(`${p}.name`), count: err(`${p}.count`), countFrom: err(`${p}.countFrom`), faces: err(`${p}.faces`), bonus: err(`${p}.bonus`), modifier: err(`${p}.modifier.key`) || err(`${p}.modifier`) }
     };
   });
 
@@ -131,10 +137,12 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
   const dice = base.dice.map((d, i) => {
     const src = draft.dice[i];
     const count = d.isFixed ? src.count : sel(d.countFrom)?.label ?? "?";
-    const parts = [`${count}d${src.faces}`];
-    if (d.hasModifierKey) parts.push(`+ ${sel(d.modifierKey)?.label ?? ""}`);
+    // ADR 0018: a Range says its numbers, a Fixed its number or formula.
+    const head = src.kind === "range" ? `${src.min ?? 1}–${src.max ?? 10}` : src.kind === "fixed" ? (src.useFormula ? (formulaWords(src.formula) || L("BUXA.Config.UseFormula")) : String(src.amount ?? 0)) : `${count}d${src.faces}`;
+    const parts = [head];
+    if (d.hasModifierKey && d.showModifier) parts.push(`+ ${sel(d.modifierKey)?.label ?? ""}`);
     if (Number.isInteger(src.bonus) && src.bonus !== 0) parts.push(`${src.bonus > 0 ? "+" : "−"} ${Math.abs(src.bonus)}`);
-    const roll = sel(d.rollMode).value;
+    const roll = d.isDiceKind ? sel(d.rollMode).value : "normal";
     const summary = [parts.join(" "), roll === "normal" ? "" : L(`BUXA.Config.Summary.${roll}`)].filter(Boolean).join(" · ");
     const isMain = (draft.display?.mainDice ?? args.defaults?.item?.mainDice ?? "first") === src.id || ((draft.display?.mainDice ?? args.defaults?.item?.mainDice ?? "first") === "first" && i === 0);
     return { ...d, summary, isMain, title: src.label || L("BUXA.Config.Untitled") };
@@ -230,7 +238,7 @@ export function previewSheetContext({ draft, lastValid, name, item, viewer, defa
   const rules = valid ? candidate : lastValid ? { ...lastValid, schemaVersion: ITEM_RULES_VERSION } : null;
   const sheet = prepareItemSheetContext({
     item: { ...item, name, flagRules: rules ?? undefined, owned: true },
-    isGM: viewer === "gm",
+    isGM: viewer === "gm", formulaWords,
     defaults,
     gmTags,
     framedArt,

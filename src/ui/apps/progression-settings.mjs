@@ -9,6 +9,7 @@ import { normalizeInventoryConfig } from "../../core/inventory/board.mjs";
 import { normalizeLootRules } from "../../core/loot/records.mjs";
 import { prepareSettingsView } from "./progression-settings-context.mjs";
 import { enhanceFormulaBoxes } from "../base/formula-box.mjs";
+import { setupFormulaContext } from "../base/formula-context.mjs";
 import { formulaNames, resolverFor } from "../../core/progression/calculated.mjs";
 import { evaluateCalculated } from "../../core/formula/formula.mjs";
 
@@ -20,6 +21,8 @@ import { evaluateCalculated } from "../../core/formula/formula.mjs";
  */
 export function createProgressionSettingsClass({ api }, BuxaAppMixin, { registry, progression, env }) {
   const { HandlebarsApplicationMixin, ApplicationV2, DialogV2 } = api;
+  // ADR 0018: every window's formula box reads the world's names and an example character from here.
+  setupFormulaContext({ registry, progression, env });
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
 

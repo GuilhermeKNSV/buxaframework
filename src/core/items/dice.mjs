@@ -1,10 +1,14 @@
+import { parseFormula, evaluate, describe } from "../formula/formula.mjs";
 /**
  * Dice math (spec items R11–R16). Pure.
  * stats: { attributes: { [key]: { value, mod } }, proficiencies: { [key]: { mod } } } or null for
  * an ownerless world item. Attribute-derived parts that cannot be resolved stay `null` and the
  * view shows a placeholder instead of guessing.
  */
-export function resolveDice(entry, stats, { modifierName = null } = {}) {
+export function resolveDice(entry, stats, { modifierName = null, formulaWords = null } = {}) {
+  // ADR 0018: Range (a random number between two) and Fixed (a number, or a formula) besides Dice.
+  if (entry.kind === "range") return resolveRange(entry, stats, modifierName);
+  if (entry.kind === "fixed") return resolveFixed(entry, stats, modifierName, formulaWords);
   const count = entry.mode === "fixed" ? entry.count : attrValue(stats, entry.countFrom);
   const modifier = modifierValue(entry.modifier, stats);
   const bonus = entry.bonus;
@@ -26,6 +30,59 @@ export function resolveDice(entry, stats, { modifierName = null } = {}) {
     baseMin: modifier === null && count !== null ? count + bonus : null,
     baseMax: modifier === null && count !== null ? count * entry.faces + bonus : null
   };
+}
+
+const signed = (n) => `${n > 0 ? "+" : "−"} ${Math.abs(n)}`;
+const plus = (flat) => (flat ? ` ${signed(flat)}` : "");
+
+/** Range: min–max (+ modifier). Rolled as 1d(max−min+1) + (min−1) + flat, so the chat shows a real roll. */
+function resolveRange(entry, stats, modifierName) {
+  const lo = Math.min(entry.min ?? 1, entry.max ?? 10);
+  const hi = Math.max(entry.min ?? 1, entry.max ?? 10);
+  const modifier = modifierValue(entry.modifier, stats);
+  const bonus = entry.bonus ?? 0;
+  const flat = modifier === null ? null : modifier + bonus;
+  const known = flat !== null;
+  const span = `${lo}–${hi}`;
+  const shift = (f) => lo - 1 + f;
+  const rollText = known ? (hi === lo ? `${lo + flat}` : `1d${hi - lo + 1}${shift(flat) ? (shift(flat) > 0 ? `+${shift(flat)}` : `${shift(flat)}`) : ""}`) : null;
+  return {
+    kind: "range", count: null, faces: null, modifier, bonus, flat, known,
+    min: known ? lo + flat : null, max: known ? hi + flat : null,
+    formula: known ? `${span}${plus(flat)}` : `${span} + ${modifierName || "?"}${bonus ? ` ${signed(bonus)}` : ""}`,
+    base: known ? null : `${span}${plus(bonus)}`, baseMin: known ? null : lo + bonus, baseMax: known ? null : hi + bonus,
+    roll: rollText
+  };
+}
+
+/**
+ * Fixed: a number (+ modifier), or a formula (stats.formula: { resolve, nameOf } from the owner). The result is
+ * rounded down. formulaWords(text) writes the formula with names when nobody owns the item.
+ */
+function resolveFixed(entry, stats, modifierName, formulaWords) {
+  if (entry.useFormula) {
+    const run = stats?.formula ? runFormulaOf(entry.formula, stats.formula) : null;
+    const words = formulaWords?.(entry.formula) || "?";
+    if (!run) return { kind: "fixed", count: null, faces: null, modifier: null, bonus: 0, flat: null, known: false, min: null, max: null, formula: words, base: null, baseMin: null, baseMax: null, roll: null, steps: words };
+    const v = Math.floor(run.value + 1e-9);
+    return { kind: "fixed", count: null, faces: null, modifier: 0, bonus: 0, flat: v, known: true, min: v, max: v, formula: String(v), base: null, baseMin: null, baseMax: null, roll: `${v}`, steps: run.steps };
+  }
+  const amount = entry.amount ?? 0;
+  const modifier = modifierValue(entry.modifier, stats);
+  const bonus = entry.bonus ?? 0;
+  const known = modifier !== null;
+  const v = known ? amount + modifier + bonus : null;
+  return {
+    kind: "fixed", count: null, faces: null, modifier, bonus, flat: v, known, min: v, max: v,
+    formula: known ? String(v) : `${amount} + ${modifierName || "?"}${bonus ? ` ${signed(bonus)}` : ""}`,
+    base: known ? null : `${amount + bonus}`, baseMin: null, baseMax: null, roll: known ? `${v}` : null
+  };
+}
+
+function runFormulaOf(text, scope) {
+  const p = parseFormula(text ?? "");
+  if (!p.ok || !p.ast) return null;
+  return { value: evaluate(p.ast, scope.resolve), steps: describe(p.ast, scope.nameOf, (r) => scope.resolve(r) ?? 0) };
 }
 
 function attrValue(stats, key) {

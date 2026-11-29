@@ -1,4 +1,5 @@
 import { readPlayedRules } from "../../core/items/played.mjs";
+import { diceStatsOf, formulaWords } from "../base/formula-context.mjs";
 import { evolvedLook, readProgress } from "../../core/items/evolutions.mjs";
 import { createBagWindows } from "./bag-window.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
@@ -52,8 +53,10 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   function itemContextFor(item) {
     const { game, CONFIG } = env;
     const actor = item.actor;
+    // ADR 0018: dnd5e abilities plus Buxa attributes and the formula scope (one source with item use).
+    const dice = actor ? diceStatsOf(actor) : null;
     const abilities = actor
-      ? Object.fromEntries(Object.entries(actor.system.abilities ?? {}).map(([k, a]) => [k, { value: a.value, mod: a.mod }]))
+      ? dice?.attributes ?? Object.fromEntries(Object.entries(actor.system.abilities ?? {}).map(([k, a]) => [k, { value: a.value, mod: a.mod }]))
       : null;
     const weight = item.system.weight?.value ?? item.system.weight;
     // Board 68 C: an item that needs stacks its user does not have is locked, and says why.
@@ -62,7 +65,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
     const played = readPlayedRules(item._source.flags?.[MODULE_ID]);
     const look = evolvedLook(played, readProgress(item._source.flags?.[MODULE_ID]?.evolution));
     const ctx = prepareItemSheetContext({
-      usedElsewhere: itemUse?.usedElsewhere?.(item) === true,
+      usedElsewhere: itemUse?.usedElsewhere?.(item) === true, formulaWords,
       item: {
         name: look.name ?? item.name,
         img: look.img ?? item.img,
@@ -75,7 +78,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
         flagRules: played ?? item._source.flags?.[MODULE_ID]?.item,
         usageFlag: item._source.flags?.[MODULE_ID]?.usage,
         owned: item.isOwner,
-        actor: actor ? { abilities, level: actor.system.details?.level ?? null } : null
+        actor: actor ? { abilities, formula: dice?.formula ?? null, level: actor.system.details?.level ?? null } : null
       },
       isGM: game.user.isGM,
       defaults: itemDisplay?.(),
@@ -223,6 +226,8 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
     #stats() {
       const actor = this.document.actor;
       if (!actor) return null;
+      const dice = diceStatsOf(actor);
+      if (dice) return dice;
       const attributes = Object.fromEntries(Object.entries(actor.system.abilities ?? {}).map(([k, a]) => [k, { value: a.value, mod: a.mod }]));
       return { attributes, proficiencies: {} };
     }

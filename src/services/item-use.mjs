@@ -34,7 +34,7 @@ function holdsContents(item) {
  *         journal, logger }
  * The chat card follows the user's roll mode (items R76): postChat is given everything the card shows.
  */
-export function createItemUse({ gateway, roll, postChat, deleteItem, createTransformed, transformInPlace = null, resources = null, effects = null, learnFrom = null, stackDocs = null, journal, logger }) {
+export function createItemUse({ gateway, roll, postChat, deleteItem, createTransformed, transformInPlace = null, resources = null, effects = null, learnFrom = null, stackDocs = null, statsOf = null, journal, logger }) {
   const busy = new Set();
   // Board 68 C: what the item does with stacks (needs, use up, give, if), around the use below.
   const stacks = effects?.list && stackDocs ? createItemStacks({ effects, docs: stackDocs, roll }) : null;
@@ -151,12 +151,14 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
       // Only Revealed dice can be rolled, from any path (items R90).
       const entry = rollableDice(rules)[0];
       if (entry) {
-        const r = resolveDice(entry, stats);
+        // ADR 0018: the owner's Buxa numbers and formulas when the service knows them.
+        const r = resolveDice(entry, statsOf?.(item.actor) ?? stats);
         if (!r.known) {
           await undoSpend(item, spent);
           return { ok: false, reason: "dice-unresolved" };
         }
-        const one = `${r.count}d${r.faces}${r.flat ? (r.flat > 0 ? `+${r.flat}` : `${r.flat}`) : ""}`;
+        // Range and Fixed bring their own roll (a formula's steps ride along as the roll's label).
+        const one = r.roll ? (r.steps ? `${r.roll}[${r.steps.replace(/[[\]]/g, "")}]` : r.roll) : `${r.count}d${r.faces}${r.flat ? (r.flat > 0 ? `+${r.flat}` : `${r.flat}`) : ""}`;
         const formula = entry.rollMode === "advantage" ? `{${one},${one}}kh` : entry.rollMode === "disadvantage" ? `{${one},${one}}kl` : one;
         try {
           result = await roll(formula);

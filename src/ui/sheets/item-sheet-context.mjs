@@ -17,7 +17,7 @@ import { richText, isRich } from "../../core/items/rich-text.mjs";
  * @param {object} a
  * @param {object} a.item  { name, img, typeName, weight, flagRules, actor: { abilities, level } | null }
  */
-export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null, skillInfo = () => null, slotName = null, effectInfo = () => null, attributeLabel = (k) => k, damageNames = {}, dnaFieldLabels = {} }) {
+export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null, skillInfo = () => null, slotName = null, effectInfo = () => null, attributeLabel = (k) => k, damageNames = {}, dnaFieldLabels = {}, formulaWords = null }) {
   const read = readVersioned(item.flagRules, [ITEM_RULES_VERSION]);
   let rules = defaultItemRules();
   let warning = "";
@@ -27,8 +27,8 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     else rules = read.value;
   }
 
-  const stats = item.actor ? { attributes: item.actor.abilities ?? {}, proficiencies: {} } : null;
-  const view = buildItemView({ rules, isGM, stats, actorLevel: item.actor?.level ?? null, targetLabel, defaults, gmTags, showRanges });
+  const stats = item.actor ? { attributes: item.actor.abilities ?? {}, proficiencies: {}, formula: item.actor.formula ?? null } : null;
+  const view = buildItemView({ rules, isGM, stats, actorLevel: item.actor?.level ?? null, targetLabel, defaults, gmTags, showRanges, formulaWords });
   if (!view.rarityKnown && isGM) warning ||= localize("BUXA.Item.UnknownRarity");
 
   const rarityName = localize(`BUXA.Rarity.${view.rarity}`);
@@ -126,7 +126,9 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
   const rollOf = (d, tag) => {
     const chip = chipOf(d.unresolved);
     return { formula: chip && d.base ? d.base : d.formula, chip, type: d.label, typeColor: d.color || damageColorOf(d.label, damageNames, defaults?.look?.damageColors),
-      range: d.range ?? "", roll: rollWord(d.rollMode), tag, tagText: tag ? localize(tagKeys[tag]) : "", style: d.color ? `--lc: ${d.color}` : "" };
+      range: d.range ?? "", roll: rollWord(d.rollMode), tag, tagText: tag ? localize(tagKeys[tag]) : "", style: d.color ? `--lc: ${d.color}` : "",
+      // ADR 0018: a formula's steps under the number ("FOR 12 + Ki Efetivo 8 ÷ 2"), unless the number is the formula.
+      steps: d.steps && d.steps !== d.formula ? d.steps : "" };
   };
   const rolls = [...(view.main ? [rollOf(view.main, view.main.tag)] : []), ...view.extraDice.map((d) => rollOf(d, d.tag))];
   const levelBadge = req ? { text: format("BUXA.Item.LevelShort", { level: req.level }), unmet: !req.met } : null;

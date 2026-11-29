@@ -1,5 +1,7 @@
 import { applyTabs, handleTabClick } from "./tab-state.mjs";
 import { wireTextTools, enhanceTextBoxes } from "./text-tools.mjs";
+import { enhanceFormulaBoxes } from "./formula-box.mjs";
+import { worldFormulaNames, exampleCharacter } from "./formula-context.mjs";
 
 /**
  * Base behavior for every Buxa ApplicationV2 window (ADR 0013):
@@ -66,6 +68,8 @@ export function createBuxaAppMixin({ lifecycle, events, tabMemory }) {
         await super._onRender(context, options);
         applyTabs(this.element, tabMemory, this.bxfStateKey);
         enhanceTextBoxes(this.element);
+        // ADR 0018: formula boxes with the world's names (a window may redraw them with its own, e.g. a draft).
+        if (this.element.querySelector("[data-fbox]")) enhanceFormulaBoxes(this.element, { names: worldFormulaNames(), sample: exampleCharacter() });
         const saved = this.#scroll;
         this.#scroll = null;
         if (!saved?.size) return;

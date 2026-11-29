@@ -19,7 +19,7 @@ import { ITEM_RULES_VERSION, defaultItemRules, validateItemRules } from "../../c
 import { newDice, newIncrease, newEffect, removeEntry } from "../../core/items/rows.mjs";
 import { prepareItemConfigView, previewSheetContext } from "./item-config-context.mjs";
 import { wireShapeEditor } from "./shape-editor.mjs";
-import { wireWritingEditor } from "./writing-editor.mjs";
+import { wireWritingEditor } from "./writing-editor.mjs"; import { worldAttributes } from "../base/formula-context.mjs";
 import { wireLiveEdits } from "./item-live.mjs";
 import { buildDiscoveryView } from "./discovery-context.mjs";
 import { followTemplate } from "../../core/items/template.mjs";
@@ -185,7 +185,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
 
     #attributes() {
       const { CONFIG, game } = env;
-      return Object.entries(CONFIG.DND5E?.abilities ?? {}).map(([key, a]) => ({ key, label: game.i18n.localize(a.label ?? key) }));
+      return worldAttributes() ?? Object.entries(CONFIG.DND5E?.abilities ?? {}).map(([key, a]) => ({ key, label: game.i18n.localize(a.label ?? key) }));
     }
 
     async _prepareContext(options) {

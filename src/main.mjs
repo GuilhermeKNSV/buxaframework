@@ -155,7 +155,7 @@ Hooks.once("init", () => {
   const skillsSetup = setupSkills({ env: globalThis, gateway: runtime.gateway, registry: runtime.registry });
   const itemUse = createItemUse({
     gateway: runtime.gateway, learnFrom: (item) => skillsSetup.learnFrom(item),
-    logger: runtime.logger,
+    logger: runtime.logger, statsOf: (actor) => (actor ? progression.diceStats(actor) : null),
     roll: rollDice,
     effects: effectRuntime, stackDocs: { targets: () => [...(game.user.targets ?? [])].map((t) => t.actor).filter(Boolean), fromUuid: (u) => foundry.utils.fromUuid(u), user: () => game.user },
     // Items R75-R76: one card per use (changes, charges left, outcome); the roll is attached when there is one.

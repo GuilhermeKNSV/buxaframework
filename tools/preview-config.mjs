@@ -53,6 +53,9 @@ const written = (() => {
     { id: "d3", kind: "text", text: "Bound to the storm", place: "beforeDescription", color: "neutral" }
   ];
   r.dice = r.dice.map((d, i) => (i === 0 ? { ...d, style: { icon: "bolt", color: "item" } } : d));
+  // ADR 0018: a Range row and a Fixed formula row.
+  r.dice.push({ ...r.dice[0], id: "rng", label: "Soco", kind: "range", min: 15, max: 35, style: undefined },
+    { ...r.dice[0], id: "fx", label: "Soco Reforçado", kind: "fixed", useFormula: true, formula: "{a:str} + ({a:int} / 2)", style: undefined });
   r.increases = r.increases.map((inc, i) => (i === 1 ? { ...inc, style: { label: "Intelligence", icon: "star", reveal: { label: "Mind of the Storm", color: "item", icon: "bolt" } } } : inc));
   // M2d-4: recharge amounts, a cost, a material, a rest, and "when used" changes.
   r.uses = { ...r.uses, recharge: { ...r.uses.recharge, button: true, buttonRestore: 1, cost: { kind: "flat", amount: 5, resource: "mp" }, rest: "long", restRestore: 0, material: { origin: "Item.crystal", restore: 2 } } };
@@ -145,10 +148,15 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
   const stripTT = (f) => readFileSync(`${root}${f}`, "utf8").replace(/^import [\s\S]*?;$/gm, "").replace(/^export /gm, "");
   await page.addScriptTag({ content: stripTT("src/core/items/rich-text.mjs") + stripTT("src/ui/base/text-tools.mjs")
     + "\nconst wtRoot=document.querySelector('.application');enhanceTextBoxes(wtRoot);wireTextTools(wtRoot,{listen:(t,ty,fn,o)=>t.addEventListener(ty,fn,o),add(){}});" });
+  // ADR 0018: formula boxes (dice rows that are a formula).
+  await page.addScriptTag({ content: "{" + stripTT("src/core/formula/formula.mjs") + stripTT("src/ui/base/formula-box.mjs")
+    + `\nenhanceFormulaBoxes(document.querySelector('.application'),{names:${JSON.stringify([["a:str", "a", "STR"], ["a:int", "a", "INT"], ["r:hp.max", "r", "Health max"], ["c:kie", "c", "Ki Efetivo"]].map(([ref, kind, label]) => ({ ref, kind, label, long: label })))},sample:{name:'Aria Vel',resolve:(r)=>({str:14,int:20})[r.id]??0}});}` });
   for (const group of ["roleplay", "evolutions", "overview", "fn-dice", "fn-bonuses", "fn-stacks", "fn-powers", "dnagrants", "discovery", "charges", "visuals", "access", "shape", "equipment", "worn", "effects", "storage", "skills"]) {
     await page.evaluate((g) => window.selectTab(g), group);
     await page.screenshot({ path: `${root}design/previews/config-${group}${label}.png` });
     if (group === "fn-dice") {
+      await page.evaluate(() => document.querySelector('[data-seg-path="dice.2.kind"]')?.closest(".bxf-card2")?.scrollIntoView({ block: "start" }));
+      await page.screenshot({ path: `${root}design/previews/config-dice-kinds${label}.png` });
       await page.evaluate(() => document.querySelector('.bxf-fn-bonuses')?.scrollIntoView({ block: "start" }));
       await page.screenshot({ path: `${root}design/previews/config-function-gives${label}.png` });
       await page.evaluate(() => document.querySelector('.bxf-fn-stacks')?.scrollIntoView({ block: "start" }));

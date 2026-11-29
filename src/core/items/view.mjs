@@ -10,7 +10,7 @@ import { lineLook, readDescription, decorationsAt, typeLabelOf } from "./writing
  * Display choices: the item's own options over the world defaults (spec R60, ADR 0015).
  * NOTE: the item's flag data itself still reaches every client until the secret store lands (ADR 0010).
  */
-export function buildItemView({ rules, isGM, stats = null, actorLevel = null, targetLabel = (t) => t.key, defaults = undefined, gmTags = true, showRanges = undefined }) {
+export function buildItemView({ rules, isGM, stats = null, actorLevel = null, targetLabel = (t) => t.key, defaults = undefined, gmTags = true, showRanges = undefined, formulaWords = null }) {
   const rarity = resolveRarity(rules.rarity);
   const display = displayOf(rules, defaults, { gmTags });
   // Dice ranges: the line's own choice, else the world default (ADR 0015). An explicit showRanges still wins (tests, previews).
@@ -36,7 +36,7 @@ export function buildItemView({ rules, isGM, stats = null, actorLevel = null, ta
   const mainEntry = display.mainDice === "none" ? null
     : display.mainDice === "first" ? rules.dice[0] ?? null
     : rules.dice.find((d) => d.id === display.mainDice) ?? null;
-  const dl = (d) => diceLine(d, stats, showRanges, isGM, targetLabel, display.gmTags);
+  const dl = (d) => diceLine(d, stats, showRanges, isGM, targetLabel, display.gmTags, formulaWords);
   const seen = (d) => lineLook(d.style, "revealed", isGM).show && (isGM || !["hidden", "gmOnly"].includes(d.discovery ?? "revealed"));
   const main = mainEntry && seen(mainEntry) ? dl(mainEntry) : null;
   const extraDice = rules.dice.filter((d) => d !== mainEntry && seen(d)).map(dl);
@@ -76,25 +76,28 @@ export function buildItemView({ rules, isGM, stats = null, actorLevel = null, ta
 }
 
 /** Range shows when the entry says "show", or says "default" (or nothing) and the world setting is on. */
-function diceLine(entry, stats, showRanges, isGM, targetLabel, gmTags = true) {
+function diceLine(entry, stats, showRanges, isGM, targetLabel, gmTags = true, formulaWords = null) {
   const discovery = entry.discovery ?? "revealed";
   const masked = !isGM && discovery === "locked";
   const modifierName = entry.modifier?.kind === "attribute" ? targetLabel({ kind: "attribute", key: entry.modifier.key, field: "mod" }) : entry.modifier?.key ?? null;
-  const r = resolveDice(entry, stats, { modifierName });
+  const r = resolveDice(entry, stats, { modifierName, formulaWords });
   const wanted = entry.range === "show" || ((entry.range ?? "default") === "default" && showRanges);
   const look = lineLook(entry.style, "revealed", isGM);
   return {
     formula: masked ? "?" : r.formula,
     // Board 80: no owner → the dice alone plus the unresolved modifier, so the card can show it as a "+STR" chip.
     base: masked || r.base === null ? null : r.base,
-    unresolved: masked || r.modifier !== null || !entry.modifier || entry.modifier.kind === "none" ? null : { kind: entry.modifier.kind, key: entry.modifier.key },
+    unresolved: masked || r.modifier !== null || !entry.modifier || entry.modifier.kind === "none" || (entry.kind === "fixed" && entry.useFormula) ? null : { kind: entry.modifier.kind, key: entry.modifier.key },
     label: look.label ?? entry.label,
     tag: discovery === "revealed" ? null : isGM ? (gmTags ? discovery : null) : "locked",
     icon: look.icon,
     color: look.color,
     name: entry.name,
-    rollMode: entry.rollMode,
-    range: !wanted || masked ? null : r.known ? `${r.min}–${r.max}` : r.baseMin !== null ? `${r.baseMin}–${r.baseMax}` : null
+    rollMode: (entry.kind ?? "dice") === "dice" ? entry.rollMode : "normal",
+    // ADR 0018: what the row makes, and a formula's steps ("FOR 12 + Ki Efetivo 8 ÷ 2").
+    kind: entry.kind ?? "dice",
+    steps: masked ? null : r.steps ?? null,
+    range: r.kind === "fixed" ? null : !wanted || masked ? null : r.known ? `${r.min}–${r.max}` : r.baseMin !== null ? `${r.baseMin}–${r.baseMax}` : null
   };
 }
 

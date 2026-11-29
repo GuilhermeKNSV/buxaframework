@@ -80,3 +80,30 @@ group("calculated values and Buxa-only attributes (ADR 0018)", () => {
     expect(c.calculated.map((x) => x.id)).toEqual(["calc1", "calc2"]);
   });
 });
+
+import { resolveDice } from "../src/core/items/dice.mjs";
+import { validateItemRules, defaultItemRules } from "../src/core/items/rules.mjs";
+group("damage rows: Range and Fixed (ADR 0018)", () => {
+  const stats = { attributes: { for: { value: 12, mod: 3 } }, proficiencies: {}, formula: { resolve: (r) => ({ "a:for": 12, "c:kie": 8 })[`${r.kind}:${r.id}`], nameOf: (r) => ({ for: "FOR", kie: "Ki Efetivo" })[r.id] } };
+  const base = { id: "d", name: "", label: "Damage", mode: "fixed", count: 1, faces: 6, modifier: { kind: "attribute", key: "for" }, bonus: 0, rollMode: "normal" };
+  it("range rolls a real roll between the numbers, plus the modifier", () => {
+    const r = resolveDice({ ...base, kind: "range", min: 15, max: 35 }, stats);
+    expect(r).toMatchObject({ formula: "15–35 + 3", min: 18, max: 38, roll: "1d21+17" });
+    const none = resolveDice({ ...base, kind: "range", min: 15, max: 35 }, null, { modifierName: "STR" });
+    expect(none).toMatchObject({ known: false, formula: "15–35 + STR", base: "15–35" });
+  });
+  it("fixed is a number plus the modifier, or a formula with its steps", () => {
+    expect(resolveDice({ ...base, kind: "fixed", amount: 5 }, stats)).toMatchObject({ formula: "8", roll: "8", min: 8, max: 8 });
+    const f = resolveDice({ ...base, kind: "fixed", useFormula: true, formula: "{a:for} + ({c:kie} / 2)" }, stats);
+    expect(f).toMatchObject({ formula: "16", roll: "16", steps: "FOR 12 + Ki Efetivo 8 ÷ 2" });
+    const words = resolveDice({ ...base, kind: "fixed", useFormula: true, formula: "{a:for} * 2" }, null, { formulaWords: () => "FOR × 2" });
+    expect(words).toMatchObject({ known: false, formula: "FOR × 2" });
+  });
+  it("checks the new rows", () => {
+    const rules = (d) => ({ ...defaultItemRules(), dice: [{ ...base, ...d }] });
+    expect(validateItemRules(rules({ kind: "range", min: 15, max: 35 }))).toEqual([]);
+    expect(validateItemRules(rules({ kind: "range", min: 40, max: 35 })).join()).toContain("dice[0].max");
+    expect(validateItemRules(rules({ kind: "fixed", useFormula: true, formula: "{a:for} +" })).join()).toContain("the formula ends too early");
+    expect(validateItemRules(rules({ kind: "spell" })).join()).toContain("dice, range or fixed");
+  });
+});

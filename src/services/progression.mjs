@@ -12,8 +12,8 @@ import { readInstance, instanceIncreases } from "../core/effects/instances.mjs";
 import { readLoadout, slottedSkillIds, isSkillKind } from "../core/skills/skills.mjs";
 import { readDna, activeIds, dnaGate } from "../core/dna/dna.mjs";
 import { ABILITIES } from "../core/progression/config.mjs";
-import { evaluateCalculated } from "../core/formula/formula.mjs";
-import { resolverFor } from "../core/progression/calculated.mjs";
+import { evaluateCalculated, refKey } from "../core/formula/formula.mjs";
+import { resolverFor, formulaNames } from "../core/progression/calculated.mjs";
 
 const ABILITIES_SET = new Set(ABILITIES);
 
@@ -110,6 +110,23 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     const { values, problems } = evaluateCalculated(cfg.calculated ?? [], resolverFor(base));
     const calculated = (cfg.calculated ?? []).map((c) => ({ id: c.id, label: c.label, tag: c.tag, show: c.show !== false, value: values[c.id] ?? 0, problem: problems[c.id] ?? null }));
     return { cfg, ledger, level, attributes, proficiencies, resources, pools, calculated, calcValues: values };
+  }
+
+  /**
+   * Numbers an item's dice and formulas read (ADR 0018): dnd5e abilities as before, plus Buxa attributes by id (a
+   * Buxa-only one always; a D&D-linked one only where its id is not a dnd5e key, so old dice keep the dnd5e modifier),
+   * proficiency modifiers, and the formula scope ({ resolve, nameOf }).
+   */
+  function diceStats(actor) {
+    if (!actor) return null;
+    let st;
+    try { st = state(actor); } catch { return null; }
+    const attributes = {};
+    for (const [k, a] of Object.entries(actor.system?.abilities ?? {})) attributes[k] = { value: a.value, mod: a.mod };
+    for (const a of st.cfg.attributes) if (a.ability === "none" || !(a.id in attributes)) attributes[a.id] = { value: st.attributes[a.id].value, mod: st.attributes[a.id].modifier };
+    const proficiencies = Object.fromEntries(st.proficiencies.map((p) => [p.id, { mod: p.modifier }]));
+    const names = new Map(formulaNames(st.cfg).map((n) => [n.ref, n.label]));
+    return { attributes, proficiencies, formula: { resolve: resolverFor(st, st.calcValues), nameOf: (r) => names.get(refKey(r)) ?? "?" } };
   }
 
   /** Write a new ledger computed from the current one; one retry when someone else wrote first. */
@@ -283,7 +300,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
 
   if (!logger) throw new Error("progression service needs a logger");
   const addBonusSource = (fn) => { sources.push(fn); };
-  return { addBonusSource, sweep, bonusFor, impactInput, sourcesFor, state, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
+  return { addBonusSource, sweep, bonusFor, impactInput, sourcesFor, state, diceStats, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
 }
 
 function setNested(obj, path, value) {

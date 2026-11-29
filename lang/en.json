@@ -793,7 +793,17 @@
         "nCompartmentsOne": "1 compartment",
         "nEvolutionsOne": "1 step",
         "key": "Ctrl F"
-      }
+      },
+      "DiceKindLabel": "Makes",
+      "DiceKind": {
+        "dice": "Dice",
+        "range": "Range",
+        "fixed": "Fixed"
+      },
+      "RangeFrom": "From",
+      "RangeTo": "To",
+      "Amount": "Number",
+      "UseFormula": "Formula"
     },
     "Roll": {
       "advantage": "Advantage",
