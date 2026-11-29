@@ -1,0 +1,56 @@
+import { MODULE_ID } from "../../data/module.mjs";
+import { createForms } from "../../services/forms.mjs";
+import { notices } from "../base/notices.mjs";
+
+/**
+ * Forms at play time (board 95 A): wires the forms service to item use (using a form starts it, using it again ends
+ * it, items a form turned off are refused), combat turns (keep-up cost at the start, turns counted at the end; the
+ * active GM processes turns) and resource changes (ends below a share). A short chat line says when a form starts
+ * and ends, and why it ended.
+ * deps: { env, gateway, itemUse, progression, effects, skills, looks } → the forms service
+ */
+export function setupForms({ env, gateway, itemUse, progression, effects = null, skills = null, looks = null }) {
+  const L = (k) => env.game.i18n.localize(k);
+  const F = (k, d) => env.game.i18n.format(k, d);
+  const resources = {
+    get: (actor, id) => progression.state(actor).resources?.find((r) => r.id === id) ?? null,
+    change: async (actor, id, delta) => {
+      const r = progression.state(actor).resources?.find((x) => x.id === id);
+      if (!r) return { ok: false };
+      return progression.editResource(actor, id, "value", Math.max(0, Math.min(r.max, r.value + delta)));
+    }
+  };
+  const say = (actor, text) => {
+    env.ChatMessage?.create?.({ content: `<div class="bxf-form-chat">${env.foundry.utils.escapeHTML(text)}</div>`, speaker: { alias: actor.name } }).catch(() => {});
+  };
+  const svc = createForms({
+    gateway, moduleId: MODULE_ID, resources, effects, skills,
+    paint: (actor, look) => (looks?.paint ? looks.paint(actor, look) : Promise.resolve({ ok: false })),
+    removeItems: (actor, ids) => actor.deleteEmbeddedDocuments("Item", ids, { buxa: { via: "forms" } }),
+    logger: { warn: (...a) => console.warn("Buxa |", ...a), error: (...a) => console.error("Buxa |", ...a) },
+    announce: (actor, kind, d) => {
+      if (kind === "start") say(actor, F(d.left ? "BUXA.Form.Chat.startTurns" : "BUXA.Form.Chat.start", { actor: actor.name, name: d.name, n: d.left ?? 0 }));
+      else say(actor, `${F(`BUXA.Form.Chat.end.${d.reason}`, { actor: actor.name, name: d.name })}${d.after ? ` ${L("BUXA.Form.Chat.after")}` : ""}`);
+    }
+  });
+
+  itemUse?.setFormGate?.((item, rules) => svc.gate(item, rules));
+  itemUse?.addAfterUse?.(async (item, rules) => { if (rules?.kind === "form") await svc.start(item); });
+
+  // Turns: the active GM processes them (as for timed effects and DNA).
+  env.Hooks.on(`${MODULE_ID}.combatTurn`, ({ combat, start, end }) => {
+    if (!env.game.user.isActiveGM) return;
+    const actorOf = (id) => (id ? combat.combatants.get(id)?.actor : null);
+    const ended = actorOf(end);
+    const started = actorOf(start);
+    (ended ? svc.turnEnd(ended) : Promise.resolve()).then(() => (started ? svc.turnStart(started) : null)).catch((e) => console.error("Buxa | form turn failed", e));
+  });
+  // Resource changes and lost form items: the client that made the change checks (one writer).
+  env.Hooks.on("updateActor", (actor, changes, _o, userId) => {
+    if (userId !== env.game.user.id || !actor?.isOwner) return;
+    if (changes.system !== undefined || changes.flags?.[MODULE_ID]?.resources !== undefined) svc.check(actor).catch(() => {});
+  });
+  env.Hooks.on("deleteItem", (item, _o, userId) => { if (userId === env.game.user.id && item.parent?.isOwner) svc.check(item.parent).catch(() => {}); });
+
+  return { ...svc, warnBlocked: (r) => { if (r?.reason === "form-blocked") notices.warn(F("BUXA.Form.Blocked", { form: r.form })); } };
+}

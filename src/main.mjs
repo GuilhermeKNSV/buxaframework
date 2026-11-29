@@ -153,7 +153,7 @@ Hooks.once("init", () => {
   Hooks.on("deleteActiveEffect", (ae, options, userId) => { effectRuntime.onNativeDelete(ae, options, userId); });
   // Board 57 A: skills (learn from items, equip in the Skills panel).
   const skillsSetup = setupSkills({ env: globalThis, gateway: runtime.gateway, registry: runtime.registry });
-  let transformRef = null; let catSvc = null; const catBoostSvc = () => (catSvc ??= createCategoryBoost({ progression, targets: () => [...(game.user.targets ?? [])].map((t) => t.actor).filter(Boolean), extraTags: (a) => formTagsRef?.(a) ?? [] })); let formTagsRef = null; const itemUse = createItemUse({ catBoost: (item, rules) => catBoostSvc().boost(item, rules),
+  let transformRef = null; let catSvc = null; const catBoostSvc = () => (catSvc ??= createCategoryBoost({ progression, targets: () => [...(game.user.targets ?? [])].map((t) => t.actor).filter(Boolean), })); const itemUse = createItemUse({ catBoost: (item, rules) => catBoostSvc().boost(item, rules),
     gateway: runtime.gateway, learnFrom: (item) => skillsSetup.learnFrom(item),
     logger: runtime.logger, statsOf: (actor) => (actor ? progression.diceStats(actor) : null), pickRoll: async (item, entries) => (await import("./ui/base/roll-pick.mjs")).pickRoll(globalThis, item, entries),
     roll: rollDice,
@@ -306,7 +306,7 @@ Hooks.once("init", () => {
       pushOutWorn(item.parent);
     });
   }
-  Hooks.on("updateActor", (actor, changes, _o, userId) => { if (userId === game.user.id && (changes.flags?.[MODULE_ID]?.skills !== undefined || changes.flags?.[MODULE_ID]?.dna !== undefined)) { effectRuntime.syncEquipped(actor); progression.recalc(actor); } }); // skills or active DNA (ADR 0017)
+  Hooks.on("updateActor", (actor, changes, _o, userId) => { if (userId === game.user.id && (changes.flags?.[MODULE_ID]?.skills !== undefined || changes.flags?.[MODULE_ID]?.dna !== undefined || changes.flags?.[MODULE_ID]?.forms !== undefined)) { effectRuntime.syncEquipped(actor); progression.recalc(actor); } }); // skills or active DNA (ADR 0017)
   // Equipment R38: a worn item that no longer qualifies (level lost, equip rules changed) goes back to the inventory,
   // with a notice. Only the client that made the change writes.
   const pushOutWorn = async (actor) => {

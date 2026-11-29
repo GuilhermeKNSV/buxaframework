@@ -73,7 +73,7 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
 
   // Board 69: the type is already under the name; the footer keeps only what is not said elsewhere.
   const metaParts = [];
-  if (display.weight && !["magic", "passive", "branch", "dna"].includes(rules.kind) && Number.isFinite(item.weight) && item.weight > 0) {
+  if (display.weight && !["magic", "passive", "branch", "form", "dna"].includes(rules.kind) && Number.isFinite(item.weight) && item.weight > 0) {
     metaParts.push(format(display.weightUnit === "kg" ? "BUXA.Item.WeightKg" : "BUXA.Item.Weight", { weight: item.weight }));
   }
 
@@ -95,7 +95,7 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
   const chargesView = chargesBlock(charges, rc, { localize, format, costText, materialName, onExhaust: rules.uses?.onExhaust, transformName: rules.uses?.transformTo ? materialName(rules.uses.transformTo) : null });
   if (chargesView) Object.assign(chargesView, { exhaust, methods: methods.map((m) => ({ text: m })) });
   // Effects attached to the item (board 19), as this viewer may see them.
-  const effects = effectRows(rules.attached ?? [], effectInfo, { isGM, localize, format, skill: ["magic", "passive", "branch", "dna"].includes(rules.kind), resource: resourceLabel, attribute: attributeLabel, field: (f) => localize(`BUXA.Fx.Field.${f}`) });
+  const effects = effectRows(rules.attached ?? [], effectInfo, { isGM, localize, format, skill: ["magic", "passive", "branch", "form", "dna"].includes(rules.kind), resource: resourceLabel, attribute: attributeLabel, field: (f) => localize(`BUXA.Fx.Field.${f}`) });
   const whenUsed = (rules.onUse ?? []).map((u) => ({ resource: resourceLabel(u.resource), amount: u.amount.startsWith("-") || u.amount.startsWith("+") ? u.amount : `+${u.amount}`, down: u.amount.startsWith("-") }));
   // Board 69: "when used" changes read like every other line: value first, then what, then when.
   for (const [i, u] of whenUsed.entries()) {
@@ -106,6 +106,12 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
   const costLine = (c, cond) => lines.push({ kind: "use", value: `−${c.amount}`, text: resourceLabel(c.resource), condition: cond, tone: "down", give: giveIcon({ kind: "resource", key: c.resource, field: "value" }), iconSvg: "", style: "" });
   if (rules.useCost?.resource && rules.useCost.amount > 0) costLine(rules.useCost, localize("BUXA.Item.CostToUse"));
   for (const d of rules.dice ?? []) if (d.cost?.resource && d.cost.amount > 0 && d.discovery !== "hidden" && d.discovery !== "gmOnly") costLine(d.cost, format(d.cost.mode === "replace" ? "BUXA.Item.CostRollInstead" : "BUXA.Item.CostRoll", { roll: d.name || d.label || "" }));
+  // Board 95: a form says how long it lasts and what it costs to keep up.
+  if (rules.kind === "form") {
+    const fm = rules.form ?? {};
+    lines.push({ kind: "use", value: fm.lasts === "turns" ? String(fm.turns ?? 1) : "∞", text: localize(fm.lasts === "turns" ? "BUXA.Form.Sheet.turns" : "BUXA.Form.Sheet.untilEnded"), condition: localize("BUXA.Form.Sheet.lasts"), tone: "up", give: null, iconSvg: "", style: "" });
+    if (fm.upkeep?.resource) costLine(fm.upkeep, localize("BUXA.Form.Sheet.eachTurn"));
+  }
   // Board 80 (ledger): the name always takes the colour of what it gives; the icon only when it is switched on.
   for (const l of lines) if (l.give) { l.nameColor = l.give.color; if (display.giveIcons === false) { l.give = null; l.bare = true; } }
   const actions = {
@@ -162,7 +168,7 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     plainIcon: view.display.plainIcon === true,
     rarityColor: rarityColorVar(view.rarity),
     nameColor: `var(--bxf-rarity-${view.rarity}-name)`,
-    kindBadge: ["magic", "passive", "branch", "dna"].includes(view.kind) ? localize(`BUXA.Disc.ItemKind.${view.kind}`) : view.kind === "effect" ? localize("BUXA.Disc.EffectBadge") : "",
+    kindBadge: ["magic", "passive", "branch", "form", "dna"].includes(view.kind) ? localize(`BUXA.Disc.ItemKind.${view.kind}`) : view.kind === "effect" ? localize("BUXA.Disc.EffectBadge") : "",
     kindText: (display.rarityInSubtitle ? `${rarityName} ${typeText}` : typeText).trim(),
     granted: item.grantedBy ? format("BUXA.Item.GrantedBy", { source: item.grantedBy }) : "",
     tintClass: `bxf-card--tint-${display.tint}`,
@@ -210,7 +216,7 @@ const toneOf = (value) => (/^\s*[-−]/.test(String(value ?? "")) ? "down" : /^\
 export function doesSomethingOnUse(rules) {
   if (!rules) return false;
   if (rules.kind === "magic") return true;
-  return Boolean(rules.dice?.length || rules.onUse?.length || rules.useCost?.resource || rules.uses || rules.learn?.uuid || rules.stacks?.length
+  return Boolean(rules.kind === "form" || rules.dice?.length || rules.onUse?.length || rules.useCost?.resource || rules.uses || rules.learn?.uuid || rules.stacks?.length
     || (rules.attached ?? []).some((a) => a.when === "use")
     // ADR 0017: DNA given for good or for some turns, or evolved, when used.
     || (rules.dnaGrants ?? []).some((g) => g.lasts === "permanent" || g.lasts === "turns"));

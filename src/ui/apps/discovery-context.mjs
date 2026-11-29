@@ -1,7 +1,7 @@
 import { DISCOVERY } from "../../core/items/rules.mjs";
 import { discoveryEntries, ownRuleKeys } from "../../core/items/template.mjs";
 import { formatIncrease } from "../../core/items/increases.mjs";
-const SKILL_TYPES = ["magic", "passive", "branch"];
+const SKILL_TYPES = ["magic", "passive", "branch", "form"];
 
 /**
  * Discovery group, item kind, world item vs. copy, spent uses (items R62-R63, R69, R71; design m2d/Discovery). Pure.

@@ -88,7 +88,7 @@ const grantSvg = (id) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="$
 
 /** "Hands", "Ring, Neck", "Any slot", or "" (not worn / a skill). Same rules as Configure → Equipment. */
 export function equipSlotsText(rules, native, L) {
-  if (["magic", "passive", "branch", "effect"].includes(rules?.kind)) return "";
+  if (["magic", "passive", "branch", "form", "effect"].includes(rules?.kind)) return "";
   const typeName = (t) => L(`BUXA.EqD.Type.${t}`);
   const e = rules?.equip;
   if (e && !e.enabled) return "";

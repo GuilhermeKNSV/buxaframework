@@ -1,12 +1,13 @@
 import { categoryMods, fieldsForPurpose, tagsOf } from "../core/categories/categories.mjs";
 import { readPlayedRules } from "../core/items/played.mjs";
 import { readDna, activeIds } from "../core/dna/dna.mjs";
+import { readForms, formTags } from "../core/forms/forms.mjs";
 import { MODULE_ID } from "../data/module.mjs";
 
 /**
  * Board 95 A: the category bonuses one use gets. → catBoost(item, rules) → { cost, forPurpose(purpose) } (item-use dep)
  * deps: { progression (categoryIncs), targets() → [actor] (the user's targeted tokens), extraTags?(actor) → [id] }
- * A target's categories are those of its active DNA plus extraTags (active forms).
+ * A target's categories are those of its active DNA and active forms, plus extraTags.
  */
 export function createCategoryBoost({ progression, targets = () => [], extraTags = () => [] }) {
   /** The categories an actor counts as (for "against"). */
@@ -15,6 +16,8 @@ export function createCategoryBoost({ progression, targets = () => [], extraTags
     const items = [...(actor?.items ?? [])];
     const active = activeIds(readDna(actor?._source?.flags?.[MODULE_ID]?.dna), items.map((i) => i.id));
     for (const it of items) if (active.has(it.id)) for (const t of tagsOf(readPlayedRules(it._source?.flags?.[MODULE_ID]))) out.add(t);
+    // Board 95: the forms it is in.
+    for (const t of formTags(readForms(actor?._source?.flags?.[MODULE_ID]?.forms), (id) => readPlayedRules(actor.items?.get?.(id)?._source?.flags?.[MODULE_ID]))) out.add(t);
     return [...out];
   }
 

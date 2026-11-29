@@ -39,7 +39,7 @@ export function setupDna({ env, gateway, registry, itemUse }) {
   // "While worn / carried": the client that changed the item keeps the DNA in step.
   const resync = (actor, userId) => { if (userId === env.game.user.id && actor?.type === "character") svc.sync(actor).then((r) => tell(actor, r)); };
   for (const h of ["createItem", "updateItem", "deleteItem"]) env.Hooks.on(h, (item, _a, _b, userId) => resync(item.parent, typeof _b === "string" ? _b : userId ?? _a));
-  env.Hooks.on("updateActor", (actor, changes, _o, userId) => { if (changes.flags?.[MODULE_ID]?.skills !== undefined) resync(actor, userId); });
+  env.Hooks.on("updateActor", (actor, changes, _o, userId) => { if (changes.flags?.[MODULE_ID]?.skills !== undefined || changes.flags?.[MODULE_ID]?.forms !== undefined) resync(actor, userId); });
 
   // Timed DNA counts the character's own turns (the active GM processes turns).
   env.Hooks.on(`${MODULE_ID}.combatTurn`, ({ combat, end }) => {

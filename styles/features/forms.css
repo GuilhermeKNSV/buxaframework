@@ -1,0 +1,25 @@
+/* Forms (board 95 A): the bar under the sheet header while a form is on; the Form page of the item configuration. */
+@layer bxf.features {
+  .bxf .bxf-formbar { display: flex; align-items: center; gap: 10px; margin: 6px 12px 0; padding: 6px 10px; border: 1px solid var(--c); background: linear-gradient(100deg, color-mix(in srgb, var(--c) 22%, var(--bxf-surface-1)), var(--bxf-surface-1) 70%); box-shadow: 0 0 14px color-mix(in srgb, var(--c) 28%, transparent); animation: bxf-formbar-in 0.35s cubic-bezier(.16, 1, .3, 1); }
+  .bxf .bxf-formbar img { flex: none; width: 34px; height: 34px; object-fit: cover; border: 0; }
+  .bxf .bxf-formbar__text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .bxf .bxf-formbar__text b { font: 700 14px var(--bxf-font-display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf .bxf-formbar__text span { font-size: 12px; color: var(--bxf-text-body); }
+  .bxf .bxf-formbar .bxf-btn { flex: none; }
+  @keyframes bxf-formbar-in { from { opacity: 0; translate: 0 -4px; } }
+}
+@layer bxf.features {
+  .bxf .bxf-formc__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+  .bxf .bxf-formc__lbl { flex: 0 0 100%; font: 600 11px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bxf-ink-muted); }
+  .bxf .bxf-formc__row select { width: auto; min-width: 0; max-width: 100%; }
+  .bxf .bxf-formc__row .bxf-num { width: 56px; }
+  .bxf .bxf-formc__list .bxf-chip { max-width: 100%; white-space: normal; text-align: left; }
+  .bxf .bxf-formc .bxf-seg { flex-wrap: wrap; max-width: 100%; height: auto; }
+  .bxf .bxf-formc .bxf-seg .bxf-seg__opt { min-height: 26px; }
+  .bxf .bxf-formc__looks { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .bxf .bxf-formc__pic { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 64px; padding: 0; border: 0; background: none; color: var(--bxf-ink-muted); cursor: pointer; }
+  .bxf .bxf-formc__pic img, .bxf .bxf-formc__pic span { width: 56px; height: 56px; object-fit: cover; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-2); }
+  .bxf .bxf-formc__pic span { display: grid; place-items: center; font-size: 20px; }
+  .bxf .bxf-formc__pic em { font-style: normal; font-size: 11px; }
+  .bxf .bxf-formc__pic:hover img, .bxf .bxf-formc__pic:hover span { border-color: var(--bxf-accent); }
+}

@@ -437,7 +437,8 @@
         "limit": "That character cannot hold more effects.",
         "broken": "It is broken. The GM can repair it.",
         "not-usable": "A passive is always on; a branch is used through its moves.",
-        "stack-needs": "Not enough stacks to use this."
+        "stack-needs": "Not enough stacks to use this.",
+        "form-blocked": "A form you are in stops this from being used."
       },
       "UsedOn": "{name} used",
       "RestoreN": "+{n}",
@@ -1672,7 +1673,8 @@
         "effect": "Effect",
         "passive": "Passive",
         "branch": "Branch",
-        "dna": "DNA"
+        "dna": "DNA",
+        "form": "Form"
       },
       "KindHint": {
         "item": "An ordinary item.",
@@ -1680,7 +1682,8 @@
         "effect": "An effect template. What effects do arrives with effects (M5); the item keeps its rarity and rules.",
         "passive": "A passive skill: always on while it sits in a passive slot.",
         "branch": "A branch: holds moves (other skills). Equipped, it opens sideways to use them.",
-        "dna": "DNA: a race, class, bloodline or any identity. Kept in the character's DNA tab, never in the inventory; works while active in a DNA field."
+        "dna": "DNA: a race, class, bloodline or any identity. Kept in the character's DNA tab, never in the inventory; works while active in a DNA field.",
+        "form": "A form: a skill that switches a state on (transformation, stance, mode). Its bonuses, effects and DNA count only while it is on; using it again ends it."
       },
       "EffectBadge": "Effect template",
       "WorldItem": "World item: changes reach every copy that follows it.",
@@ -1698,7 +1701,8 @@
       "SkillType": {
         "magic": "Active",
         "passive": "Passive",
-        "branch": "Branch"
+        "branch": "Branch",
+        "form": "Form"
       }
     },
     "Use": {
@@ -4905,7 +4909,8 @@
           "permanent": "For good, when used",
           "turns": "For some turns, when used",
           "equipped": "While worn",
-          "carried": "While carried"
+          "carried": "While carried",
+          "form": "While the form is on"
         },
         "Activate": {
           "no": "Only add it to the collection",
@@ -5042,6 +5047,69 @@
       "Remove": "Remove",
       "Empty": "No categories yet. Add one below, or type a new one on any item's Overview page.",
       "NewPlaceholder": "New category (Enter)"
+    },
+    "Form": {
+      "Chat": {
+        "start": "{actor} enters {name}.",
+        "startTurns": "{actor} enters {name} ({n} turns).",
+        "after": "Its after-effects set in.",
+        "end": {
+          "manual": "{actor} leaves {name}.",
+          "turns": "{name} wears off for {actor}.",
+          "upkeep": "{actor} can't keep up {name}.",
+          "below": "{actor} drops out of {name}.",
+          "replaced": "{name} gives way to another form.",
+          "lost": "{actor} loses {name}."
+        }
+      },
+      "Blocked": "Can't be used while in {form}.",
+      "Bar": {
+        "left": "{n} of {total} turns left",
+        "untilEnded": "Until ended",
+        "upkeep": "−{n} {res} each turn",
+        "end": "End"
+      },
+      "Cfg": {
+        "title": "Form",
+        "desc": "How long the form lasts, what it costs to keep up, how it looks, and what it turns on or off.",
+        "howLong": "How long it lasts",
+        "lasts": {
+          "ended": "Until ended",
+          "turns": "Some turns"
+        },
+        "turns": "Turns",
+        "turnsWord": "of the character's turns",
+        "sumTurns": "{n} turns",
+        "upkeep": "Keep-up cost",
+        "amount": "Amount",
+        "noCost": "None",
+        "upkeepHint": "each turn · ends when it can't be paid",
+        "below": "Ends below",
+        "noBelow": "Never",
+        "belowWord": "under",
+        "stacks": "With other forms",
+        "stacksOn": "Stays on when another form starts",
+        "stacksOff": "Another form ends this one",
+        "endsNote": "The player can always end it from the sheet, or by using it again. Ending undoes everything the form changed.",
+        "look": "Look while on",
+        "token": "Token",
+        "art": "Portrait",
+        "anim": "Animation",
+        "lookHint": "Empty keeps the character's look. When it ends, the look the character had comes back.",
+        "while": "While on, and after",
+        "on": "Lends skills",
+        "off": "Turns off",
+        "after": "After it ends",
+        "addPick": "+ add…",
+        "addCat": "+ a category…",
+        "countWhile": "Bonuses, Stacks, Effects (while equipped) and DNA (while the form is on) count only while the form is on."
+      },
+      "Sheet": {
+        "turns": "turns",
+        "untilEnded": "until ended",
+        "lasts": "form",
+        "eachTurn": "each turn while on"
+      }
     }
   }
 }

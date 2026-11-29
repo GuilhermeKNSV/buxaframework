@@ -69,11 +69,11 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
         rarities: RARITIES.map((id) => ({ id, label: L(`BUXA.Rarity.${id}`), color: `var(--bxf-rarity-${id === "secret" ? "secret-edge" : id})`, on: id === d.rarity })),
         kinds: ITEM_KINDS.map((k) => ({ id: k.id, icon: k.icon, label: L(`BUXA.New.Kinds.${k.id}`), on: k.id === d.kind })),
         // ADR 0017: DNA is made here too (no dnd5e type to pick; it is never an inventory item).
-        isSkill: ["magic", "passive", "branch", "dna"].includes(d.skill),
+        isSkill: ["magic", "passive", "branch", "form", "dna"].includes(d.skill),
         skillKinds: [{ id: "", label: L("BUXA.Disc.ItemKind.item"), on: !d.skill },
           { id: d.skill && d.skill !== "dna" ? d.skill : "magic", label: L("BUXA.Disc.ItemKind.magic"), on: Boolean(d.skill) && d.skill !== "dna" },
           { id: "dna", label: L("BUXA.Disc.ItemKind.dna"), on: d.skill === "dna" }],
-        skillTypes: d.skill && d.skill !== "dna" ? ["magic", "passive", "branch"].map((k) => ({ id: k, label: L(`BUXA.Disc.SkillType.${k}`), on: d.skill === k })) : null,
+        skillTypes: d.skill && d.skill !== "dna" ? ["magic", "passive", "branch", "form"].map((k) => ({ id: k, label: L(`BUXA.Disc.SkillType.${k}`), on: d.skill === k })) : null,
         say: F("BUXA.New.Say", { rarity: rarityName, kind: L(`BUXA.New.Kinds.${kind.id}`) }),
         starts: EFFECT_STARTS.map((id) => ({ id, label: L(`BUXA.New.Start.${id}`), parts: startParts(id, o), on: id === d.start })),
         natures: ["helpful", "harmful"].map((id) => ({ id, label: L(`BUXA.Fx.NatureIs.${id}`), on: id === d.nature })),

@@ -33,6 +33,41 @@
       {{/if}}
       </div></div>{{/if}}
     {{#if rpc}}<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="roleplay">{{> bxf-rp-config rpc}}</section>{{/if}}
+    {{!-- Board 95 A: a form's own page (how long, keep-up cost, look, skills and items, after it ends). --}}
+    {{#if formc}}<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="form">
+      <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Form.Cfg.title"}}</h2><p class="bxf-config__desc">{{localize "BUXA.Form.Cfg.desc"}}</p></div></header>
+      <div class="bxf-card2 bxf-formc"><div class="bxf-card2__body bxf-stack">
+        <div class="bxf-card2__title">{{localize "BUXA.Form.Cfg.howLong"}}</div>
+        <div class="bxf-formc__row"><div class="bxf-seg bxf-seg--sm">{{#each formc.lasts}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="form.lasts" data-seg-value="{{value}}" aria-pressed="{{selected}}">{{label}}</button>{{/each}}</div>
+          {{#if formc.timed}}<div class="bxf-stepper"><button type="button" data-step-path="form.turns" data-step="-1" aria-label="−">−</button><input type="text" inputmode="numeric" data-path="form.turns" data-type="int" value="{{formc.turns}}" aria-label="{{localize "BUXA.Form.Cfg.turns"}}"><button type="button" data-step-path="form.turns" data-step="1" aria-label="+">+</button></div><span class="bxf-config__desc">{{localize "BUXA.Form.Cfg.turnsWord"}}</span>{{/if}}</div>
+        <div class="bxf-formc__row"><span class="bxf-formc__lbl">{{localize "BUXA.Form.Cfg.upkeep"}}</span>{{#if formc.upkeep.on}}<input type="text" class="bxf-num" inputmode="numeric" data-path="form.upkeep.amount" data-type="int" value="{{formc.upkeep.amount}}" aria-label="{{localize "BUXA.Form.Cfg.amount"}}">{{/if}}<select data-path="form.upkeep.resource" aria-label="{{localize "BUXA.Form.Cfg.upkeep"}}">{{#each formc.upkeep.res}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{#if formc.upkeep.on}}<span class="bxf-config__desc">{{localize "BUXA.Form.Cfg.upkeepHint"}}</span>{{/if}}</div>
+        <div class="bxf-formc__row"><span class="bxf-formc__lbl">{{localize "BUXA.Form.Cfg.below"}}</span><select data-path="form.below.resource" aria-label="{{localize "BUXA.Form.Cfg.below"}}">{{#each formc.below.res}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{#if formc.below.on}}<span class="bxf-config__desc">{{localize "BUXA.Form.Cfg.belowWord"}}</span><input type="text" class="bxf-num" inputmode="numeric" data-path="form.below.pct" data-type="int" value="{{formc.below.pct}}" aria-label="%"><span class="bxf-config__desc">%</span>{{/if}}</div>
+        <label class="bxf-formc__row"><span class="bxf-formc__lbl">{{localize "BUXA.Form.Cfg.stacks"}}</span><span class="bxf-switch bxf-switch--sm"><input type="checkbox" data-path="form.stacks" data-type="bool" {{#if formc.stacks}}checked{{/if}} aria-label="{{localize "BUXA.Form.Cfg.stacks"}}"><span></span></span><span class="bxf-config__desc">{{#if formc.stacks}}{{localize "BUXA.Form.Cfg.stacksOn"}}{{else}}{{localize "BUXA.Form.Cfg.stacksOff"}}{{/if}}</span></label>
+        {{#if formc.err}}<p class="bxf-field-error">{{formc.err}}</p>{{/if}}
+        <p class="bxf-config__desc">{{localize "BUXA.Form.Cfg.endsNote"}}</p>
+      </div></div>
+      <div class="bxf-card2 bxf-formc"><div class="bxf-card2__body bxf-stack">
+        <div class="bxf-card2__title">{{localize "BUXA.Form.Cfg.look"}}</div>
+        <div class="bxf-formc__looks">
+          <button type="button" class="bxf-formc__pic" data-form-pick="token">{{#if formc.look.token}}<img src="{{formc.look.token}}" alt="">{{else}}<span>+</span>{{/if}}<em>{{localize "BUXA.Form.Cfg.token"}}</em></button>
+          <button type="button" class="bxf-formc__pic" data-form-pick="art">{{#if formc.look.art}}<img src="{{formc.look.art}}" alt="">{{else}}<span>+</span>{{/if}}<em>{{localize "BUXA.Form.Cfg.art"}}</em></button>
+          <label class="bxf-formc__row"><span class="bxf-formc__lbl">{{localize "BUXA.Form.Cfg.anim"}}</span><select data-path="form.look.anim" aria-label="{{localize "BUXA.Form.Cfg.anim"}}">{{#each formc.look.anims}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        </div>
+        <p class="bxf-config__desc">{{localize "BUXA.Form.Cfg.lookHint"}}</p>
+      </div></div>
+      <div class="bxf-card2 bxf-formc"><div class="bxf-card2__body bxf-stack">
+        <div class="bxf-card2__title">{{localize "BUXA.Form.Cfg.while"}}</div>
+        {{#each formc.lists}}
+        <div class="bxf-formc__row bxf-formc__list"><span class="bxf-formc__lbl">{{label}}</span>
+          {{#each picked}}<button type="button" class="bxf-chip is-on" data-seg-path="{{../path}}.remove" data-seg-value="{{uuid}}">{{name}} ✕</button>{{/each}}
+          {{#each cats}}<button type="button" class="bxf-catchip" style="--c: {{color}}" data-seg-path="form.offCats.remove" data-seg-value="{{id}}">{{name}}<i aria-hidden="true">✕</i></button>{{/each}}
+          {{#unless full}}<select data-path="{{path}}.add" aria-label="{{label}}">{{#each add}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/unless}}
+          {{#if catAdd}}<select data-path="form.offCats.add" aria-label="{{label}}">{{#each catAdd}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+        </div>
+        {{/each}}
+        <p class="bxf-config__desc">{{localize "BUXA.Form.Cfg.countWhile"}}</p>
+      </div></div>
+    </section>{{/if}}
     {{!-- ADR 0017 phase 2: what this item or skill does with DNA. --}}
     {{#if dnaGrants}}<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="dnagrants">
       <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Dna.Cfg.Section"}}</h2><p class="bxf-config__desc">{{localize "BUXA.Dna.Cfg.Desc"}}</p></div></header>

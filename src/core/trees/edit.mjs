@@ -185,7 +185,7 @@ export const removeNeed = (tree, id, i) => { const n = tree.nodes[id]; return n 
 
 // --- things dragged in (board 62) ----------------------------------------------------------------------------------
 /** The reward a dragged thing gives: Buxa skills (and passives, branches) are learned, effects gained, the rest given. */
-export const rewardKindOf = (itemKind) => (["magic", "passive", "branch"].includes(itemKind) ? "skill" : itemKind === "effect" ? "effect" : "item");
+export const rewardKindOf = (itemKind) => (["magic", "passive", "branch", "form"].includes(itemKind) ? "skill" : itemKind === "effect" ? "effect" : "item");
 
 /**
  * A finished node from a thing (an item, skill or effect): its picture, name and rarity, big from Legendary up, one

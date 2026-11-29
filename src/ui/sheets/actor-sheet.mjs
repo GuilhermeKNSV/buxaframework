@@ -1,4 +1,5 @@
 import { createNpcTools } from "./npc-tools.mjs";
+import { formBarView } from "../forms/form-bar.mjs";
 import { revealItem } from "./reveal-item.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
@@ -17,7 +18,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Buxa player sheet (M3). Thin: every rule lives in the progression service / core; this class
  * turns clicks into service calls and renders. deps: { progression, uiState, env }.
  */
-export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, skillsPanel = null, treesTab = null, dnaTab = null, openDna = null }) {
+export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, forms = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, skillsPanel = null, treesTab = null, dnaTab = null, openDna = null }) {
   const { HandlebarsApplicationMixin, DialogV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -83,6 +84,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         }),
         inv: invTab?.context(actor, this),
         fx: fxStrip?.context(actor),
+        // Board 95: the forms the character is in (name, turns left, keep-up cost, End).
+        formBar: forms ? formBarView(forms.view(actor), { F, L, canEnd: actor.isOwner }) : null,
         // Quick NPC (M7, board 29 A): one dense page, no Stats page, no level-up effects. Every NPC (owner 2026-11-14).
         quick: actor.type === "npc",
         // Board 49: Boss and Mob carry a tag beside the name.
@@ -105,6 +108,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       this.#wireDrag(this.element, this.bxfScope);
       invTab?.wire(this);
       fxStrip?.wire(this);
+      this.bxfScope.listen(this.element, "click", (e) => { const b = e.target.closest?.("[data-form-end]"); if (b && forms) forms.end(this.document, b.dataset.formEnd); });
       npcTools?.wire(this);
       dropTable?.wire(this);
       skillsPanel?.wire(this);

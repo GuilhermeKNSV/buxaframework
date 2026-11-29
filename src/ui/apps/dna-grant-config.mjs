@@ -19,7 +19,7 @@ export function buildDnaGrantsView({ draft, dna, fields, L, errors = {} }) {
       dnaOpts: dnaOpts(g.dna),
       fromOpts: evolve ? dnaOpts(g.from) : null,
       modes: ["give", "evolve"].map((m) => opt(m, L(`BUXA.Dna.Cfg.Mode.${m}`), g.mode === m)),
-      lasts: (evolve ? ["permanent"] : GRANT_LASTS).map((m) => opt(m, L(`BUXA.Dna.Cfg.Lasts.${m}`), g.lasts === m)),
+      lasts: (evolve ? ["permanent"] : GRANT_LASTS.filter((m) => m !== "form" || draft.kind === "form")).map((m) => opt(m, L(`BUXA.Dna.Cfg.Lasts.${m}`), g.lasts === m)),
       activates: evolve ? null : GRANT_ACTIVATE.map((m) => opt(m, L(`BUXA.Dna.Cfg.Activate.${m}`), (g.activate ?? "no") === m)),
       fieldOpts: !evolve && (g.activate ?? "no") !== "no" ? [opt("", L("BUXA.Dna.Cfg.FirstFit"), !g.field), ...fit.map((f) => opt(f.id, f.label, f.id === g.field))] : null,
       err: Object.entries(errors).filter(([k]) => k.startsWith(`dnaGrants.${i}.`)).map(([, m]) => m).join(" · ")

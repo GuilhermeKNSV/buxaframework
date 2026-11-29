@@ -129,11 +129,14 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
   }
 
   const afterUse = [];
+  let formGate = null;
   /** @returns {Promise<{ok:boolean, reason?:string, result?:object, outcome?:object}>} */
   async function use(item, rules, { stats = null, roll: rollChoice = null } = {}) {
     if (busy.has(item.uuid)) return { ok: false, reason: "already-using" };
     busy.add(item.uuid);
     try {
+      // Board 95: using an active form ends it; an item or skill a form turned off can't be used.
+      if (formGate) { const g = await formGate(item, rules); if (g) return g; }
       // Learn skill (board 57 A): using the item teaches its skill (asks first); nothing else of the item runs.
       if (rules?.learn?.uuid && learnFrom && (rules.kind ?? "item") === "item") return await learnFrom(item);
       // A skill tree point: the player picks which tree gets it, and one item is used up.
@@ -288,5 +291,5 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
   /** Can this item be used now, as far as stacks on its user go (the lock on its button)? → { ok } | { ok: false, row } */
   const stackCheck = (item, rules) => (stacks && rules?.stacks?.length ? stacks.check(item, { ...rules, stacks: rules.stacks.filter((r) => r.who === "user") }) : { ok: true });
 
-  return { addAfterUse: (fn) => { if (typeof fn === "function") afterUse.push(fn); }, use, recharge: rechargeItem, restore, setTreePoint: (fn, isPoint = null) => { treePoint = fn; pointCheck = isPoint; }, usedElsewhere: (item) => { try { return pointCheck?.(item) === true; } catch { return false; } }, confirmStack, stackCheck };
+  return { setFormGate: (fn) => { formGate = typeof fn === "function" ? fn : null; }, addAfterUse: (fn) => { if (typeof fn === "function") afterUse.push(fn); }, use, recharge: rechargeItem, restore, setTreePoint: (fn, isPoint = null) => { treePoint = fn; pointCheck = isPoint; }, usedElsewhere: (item) => { try { return pointCheck?.(item) === true; } catch { return false; } }, confirmStack, stackCheck };
 }

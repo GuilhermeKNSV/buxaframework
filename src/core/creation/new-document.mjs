@@ -4,6 +4,7 @@
 import { defaultItemRules, ITEM_RULES_VERSION, validateItemRules } from "../items/rules.mjs";
 import { defaultEffect } from "../effects/template.mjs";
 import { RARITIES } from "../rarity.mjs";
+import { defaultForm } from "../forms/forms.mjs";
 import { withKind } from "../npc/npc.mjs";
 
 /** "What is it?" in plain words → the dnd5e item type behind it (and, through it, where it equips). */
@@ -33,18 +34,18 @@ export function effectStart(id, { resource = "hp", attribute = "str" } = {}) {
 }
 
 /**
- * Data for a new world item. d: { name, img, rarity, kind: ITEM_KINDS id, skill: "" | "magic" | "passive" | "branch" (owner 2026-11-14), folder }
+ * Data for a new world item. d: { name, img, rarity, kind: ITEM_KINDS id, skill: "" | "magic" | "passive" | "branch" | "form" (owner 2026-11-14; board 95), folder }
  * → { ok: true, data } | { ok: false, problems }
  */
 export function newItemData(d) {
   const kind = ITEM_KINDS.find((k) => k.id === d.kind) ?? ITEM_KINDS[0];
   const name = String(d.name ?? "").trim();
-  const rules = { ...defaultItemRules(), rarity: RARITIES.includes(d.rarity) ? d.rarity : "common", kind: ["magic", "passive", "branch", "dna"].includes(d.skill) ? d.skill : d.magic ? "magic" : "item", ...(d.skill === "dna" ? { dna: { fields: [] } } : {}), schemaVersion: ITEM_RULES_VERSION };
+  const rules = { ...defaultItemRules(), rarity: RARITIES.includes(d.rarity) ? d.rarity : "common", kind: ["magic", "passive", "branch", "form", "dna"].includes(d.skill) ? d.skill : d.magic ? "magic" : "item", ...(d.skill === "dna" ? { dna: { fields: [] } } : {}), ...(d.skill === "form" ? { form: defaultForm() } : {}), schemaVersion: ITEM_RULES_VERSION };
   const problems = validateItemRules(rules);
   if (!name) problems.push("name");
   if (problems.length) return { ok: false, problems };
   // A skill is a dnd5e feature (no weapon or equipment data); board 57 A.
-  const data = { name, type: ["magic", "passive", "branch", "dna"].includes(d.skill) ? "feat" : kind.type, folder: d.folder ?? null, flags: { buxaframework: { item: rules } } };
+  const data = { name, type: ["magic", "passive", "branch", "form", "dna"].includes(d.skill) ? "feat" : kind.type, folder: d.folder ?? null, flags: { buxaframework: { item: rules } } };
   if (d.img) data.img = d.img;
   return { ok: true, data };
 }

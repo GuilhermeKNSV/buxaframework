@@ -303,6 +303,37 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
     await page.close();
   }
 }
+// Board 95 A: a form skill's Form page (and the form bar under a sheet header), at two widths.
+{
+  const { formConfigView } = await import("../src/ui/apps/form-config.mjs");
+  const { formBarView } = await import("../src/ui/forms/form-bar.mjs");
+  const fDraft = { ...written, kind: "form", categories: ["martial"], form: { lasts: "turns", turns: 5, upkeep: { resource: resources[0]?.id ?? "hp", amount: 10 }, below: { resource: resources[0]?.id ?? "hp", pct: 25 }, stacks: false, look: { token: img, art: "", anim: "flash" }, on: ["Item.k"], off: ["Item.bow"], offCats: ["ranged"], after: ["Item.tired"] } };
+  const cats = [{ id: "ranged", name: "Ranged", color: "#5fd08a" }, { id: "martial", name: "Martial Arts", color: "#e0a35a" }, { id: "fire", name: "Fire", color: "#ff8a4a" }];
+  const names = { "Item.k": "Kamehameha", "Item.bow": "Longbow of the Endless Northern Wind", "Item.tired": "Exhausted (−2 to all attributes)" };
+  const formc = formConfigView(fDraft, { L: localize, F: format, resources, cats, errors: {}, nameOf: (u) => names[u], choices: { skills: [{ value: "Item.k2", label: "Spirit Bomb" }], things: [{ value: "Item.s", label: "Sword" }], effects: [{ value: "Item.w", label: "Weakened" }] } });
+  const fctx = { ...context, formc, cats: { picked: [cats[1]], all: cats.map((c) => ({ ...c, on: c.id === "martial" })), canCreate: true } };
+  fctx.nav = buildConfigNav(fctx, fDraft, { L: localize, F: format, errors: {} });
+  const bar = formBarView([{ id: "a", name: "Super Saiyan God", img, rarity: "legendary", left: 3, total: 5, upkeep: { amount: 10, label: "Stamina" } }, { id: "b", name: "Turtle Stance", img: "", rarity: "uncommon", left: null, total: null, upkeep: null }], { L: localize, F: format, canEnd: true });
+  const barHtml = Handlebars.compile('{{#each formBar}}<div class="bxf-formbar" style="--c: var(--bxf-rarity-{{rarity}}-name)">{{#if img}}<img src="{{img}}" alt="">{{/if}}<div class="bxf-formbar__text"><b>{{name}}</b><span>{{line}}</span></div>{{#if canEnd}}<button type="button" class="bxf-btn" data-form-end="{{id}}">{{endLabel}}</button>{{/if}}</div>{{/each}}')({ formBar: bar });
+  for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) {
+    const b = Handlebars.compile(readFileSync(`${root}templates/item-config.hbs`, "utf8"))(fctx) + previewHtml;
+    const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
+<body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-item-config", title: "Configure · Super Saiyan God", body: b, width, height })}
+<div class="bxf" style="width:${label ? 420 : 640}px;margin-top:20px;background:#0a0d14;padding:8px 0"><div class="window-content" data-formbar-demo>${barHtml}</div></div>
+<script>${tabs}const m=createTabMemory();const r=document.querySelector('.application');applyTabs(r,m,'k');m.set('k','config','form');applyTabs(r,m,'k');</script></body></html>`;
+    const file = `${root}design/previews/config-form${label}.html`;
+    writeFileSync(file, PUBLIC_ICONS(html));
+    const page = await browser.newPage({ viewport: { width: width + 40, height: height + 260 } });
+    await page.goto(pathToFileURL(file).href);
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${root}design/previews/config-form${label}.png`, fullPage: true });
+    const problems = [...(await lintLayout(page, ".window-content")), ...(await lintLayout(page, "[data-formbar-demo]"))];
+    failures += problems.length;
+    console.log(`form${label}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);
+    for (const p of problems) console.log(`   - ${p}`);
+    await page.close();
+  }
+}
 await browser.close();
 console.log(failures ? `Layout check: ${failures} problem(s). Browser preview with Foundry CSS, not Foundry itself.` : "Layout check passed. Browser preview with Foundry CSS, not Foundry itself.");
 process.exit(failures ? 1 : 0);

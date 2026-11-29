@@ -45,6 +45,8 @@ export function buildConfigNav(c, draft, { L, F, errors = {} }) {
   if (c.dnaGrants) add("dnagrants", L("BUXA.Dna.Cfg.Section"), c.dnaGrants.count, n("BUXA.Config.Nav.nRules", c.dnaGrants.count), errIn("dnaGrants"));
   // ADR 0017: a DNA lists the header fields it fits.
   if (c.dnaFits) add("dna", L("BUXA.Dna.FitsIn"), true, c.dnaFits.chips.filter((x) => x.on).map((x) => x.label).join(" · ") || L("BUXA.Dna.FitsNone"), errIn("dna"));
+  // Board 95 A: a form's own page comes first.
+  if (c.formc) all.unshift({ tab: "form", label: L("BUXA.Form.Cfg.title"), used: true, sub: c.formc.summary, err: errIn("form") });
   return { used: all.filter((e) => e.used), unused: all.filter((e) => !e.used) };
 }
 

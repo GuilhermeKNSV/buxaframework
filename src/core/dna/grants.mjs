@@ -5,7 +5,7 @@ import { setActive, forget, fits } from "./dna.mjs";
  * DNA grants on items and skills (ADR 0017 phase 2; owner brief 2026-11-28 §8, §11). Pure.
  *
  * rules.dnaGrants: [{ id, dna: uuid, mode: "give" | "evolve", from?: uuid (evolve: the DNA it grows out of),
- *   lasts: "permanent" | "equipped" | "carried" | "turns", turns?: 1-99, activate: "no" | "empty" | "replace", field?: id }]
+ *   lasts: "permanent" | "equipped" | "carried" | "turns" | "form" (board 95: while the form is on), turns?: 1-99, activate: "no" | "empty" | "replace", field?: id }]
  * - give + permanent: on use, the character owns it for good (a source { kind: "permanent" }).
  * - give + equipped / carried: owned while the item is worn / carried (source { kind: "item", from: itemId:grantId });
  *   it goes when the last source goes, never when another (permanent, GM) source still holds it.
@@ -17,7 +17,7 @@ import { setActive, forget, fits } from "./dna.mjs";
  * DNA flag sources: { [dnaItemId]: [{ id, kind: "gm" | "permanent" | "item" | "timed", from?, left?, field?, fallback? }] }
  */
 export const GRANT_MODES = Object.freeze(["give", "evolve"]);
-export const GRANT_LASTS = Object.freeze(["permanent", "equipped", "carried", "turns"]);
+export const GRANT_LASTS = Object.freeze(["permanent", "equipped", "carried", "turns", "form"]);
 export const GRANT_ACTIVATE = Object.freeze(["no", "empty", "replace"]);
 const ID = /^[A-Za-z0-9_-]{1,40}$/;
 const okUuid = (v) => typeof v === "string" && v.length > 0 && v.length <= 300;
@@ -34,7 +34,7 @@ export function validateDnaGrants(rules, err) {
     if (!isPlainObject(g) || !ID.test(g.id ?? "")) return err(`${f}.id`, "a row id");
     if (!okUuid(g.dna)) err(`${f}.dna`, "pick a DNA");
     if (!GRANT_MODES.includes(g.mode)) err(`${f}.mode`, "give or evolve");
-    if (!GRANT_LASTS.includes(g.lasts)) err(`${f}.lasts`, "for good, while worn, while carried or for some turns");
+    if (!GRANT_LASTS.includes(g.lasts)) err(`${f}.lasts`, "for good, while worn, while carried, for some turns or while the form is on");
     if (g.mode === "evolve" && !okUuid(g.from)) err(`${f}.from`, "pick the DNA it evolves from");
     if (g.mode === "evolve" && g.lasts !== "permanent") err(`${f}.lasts`, "an evolution is for good");
     if (g.lasts === "turns" && !(Number.isInteger(g.turns) && g.turns >= 1 && g.turns <= 99)) err(`${f}.turns`, "1 to 99 turns");
@@ -46,7 +46,7 @@ export function validateDnaGrants(rules, err) {
 /** Grants that run when the item is used (for good, or for some turns). */
 export const useGrants = (rules) => (rules?.dnaGrants ?? []).filter((g) => g.lasts === "permanent" || g.lasts === "turns");
 /** Grants that hold while the item is worn / carried. */
-export const heldGrants = (rules) => (rules?.dnaGrants ?? []).filter((g) => g.mode === "give" && (g.lasts === "equipped" || g.lasts === "carried"));
+export const heldGrants = (rules) => (rules?.dnaGrants ?? []).filter((g) => g.mode === "give" && (g.lasts === "equipped" || g.lasts === "carried" || g.lasts === "form"));
 
 /** The field a grant activates in: the one named if it fits, else the first field the DNA fits that exists. */
 function fieldFor(grant, dnaRules, fieldIds) {
@@ -120,7 +120,7 @@ export function tickTurns(dna) {
 }
 
 /**
- * The held sources an actor should have now, from its items' grants. items: [{ id, rules, equipped, quantity }]
+ * The held sources an actor should have now, from its items' grants. items: [{ id, rules, equipped, quantity, formOn }]
  * → [{ sourceId, grant, dnaUuid }] (sourceId = `${itemId}:${grantId}`)
  */
 export function wantedHeld(items) {
@@ -129,6 +129,7 @@ export function wantedHeld(items) {
     if (!(it.quantity > 0)) continue;
     for (const g of heldGrants(it.rules)) {
       if (g.lasts === "equipped" && !it.equipped) continue;
+      if (g.lasts === "form" && !it.formOn) continue;
       out.push({ sourceId: `${it.id}:${g.id}`, grant: g, dnaUuid: g.dna });
     }
   }

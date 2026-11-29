@@ -1,4 +1,5 @@
 import { readPlayedRules } from "../core/items/played.mjs";
+import { readForms, activeFormIds, isFormKind } from "../core/forms/forms.mjs";
 import { readLoadout, slottedSkillIds } from "../core/skills/skills.mjs";
 import { readDna, activeIds } from "../core/dna/dna.mjs";
 import { descriptionOf } from "../core/items/writing.mjs";
@@ -310,6 +311,9 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     const ids = slottedSkillIds(readLoadout(actor?._source?.flags?.[mod]?.skills), items);
     // DNA (ADR 0017): its "while equipped" effects are on while it is active in a header field.
     for (const id of activeIds(readDna(actor?._source?.flags?.[mod]?.dna), items.map((i) => i.id))) ids.add(id);
+    // Board 95: a form's "while equipped" effects are on while the form is on (slotted or not).
+    const formsOn = activeFormIds(readForms(actor?._source?.flags?.[mod]?.forms));
+    for (const it of actor?.items ?? []) if (isFormKind(readPlayedRules(it._source?.flags?.[mod])?.kind)) { if (formsOn.has(it.id)) ids.add(it.id); else ids.delete(it.id); }
     return ids;
   }
 

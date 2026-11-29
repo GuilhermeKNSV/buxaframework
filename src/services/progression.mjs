@@ -11,6 +11,7 @@ import { getPath } from "../core/forms.mjs";
 import { readInstance, instanceIncreases } from "../core/effects/instances.mjs";
 import { readLoadout, slottedSkillIds, isSkillKind } from "../core/skills/skills.mjs";
 import { readDna, activeIds, dnaGate } from "../core/dna/dna.mjs";
+import { readForms, activeFormIds, isFormKind } from "../core/forms/forms.mjs";
 import { ABILITIES } from "../core/progression/config.mjs";
 import { evaluateCalculated, refKey, parseFormula, evaluate } from "../core/formula/formula.mjs";
 import { resolverFor, formulaNames, resourceMaxFormula } from "../core/progression/calculated.mjs";
@@ -53,6 +54,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     const slotted = slottedSkillIds(readLoadout(actor._source?.flags?.[MODULE_ID]?.skills),
       [...(actor.items ?? [])].map((it) => ({ id: it.id, branchOf: it._source?.flags?.[MODULE_ID]?.skill?.branchOf })));
     const dnaActive = activeIds(readDna(actor._source?.flags?.[MODULE_ID]?.dna), (actor.items?.contents ?? [...(actor.items ?? [])]).map((i) => i.id));
+    const formsOn = activeFormIds(readForms(actor._source?.flags?.[MODULE_ID]?.forms));
     for (const item of actor.items ?? []) {
       const rules = readPlayedRules(item._source?.flags?.[MODULE_ID]);
       const quantity = item._source?.system?.quantity ?? 1;
@@ -60,7 +62,9 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
       // DNA (ADR 0017): counts only while active in a header field, and then as equipped.
       const gate = dnaGate(rules.kind, item.id, dnaActive);
       if (gate.skip) continue;
-      const equipped = gate.equipped || item._source?.system?.equipped === true || (isSkillKind(rules.kind) && slotted.has(item.id));
+      // Board 95: a form counts only while it is on, and then as equipped.
+      if (isFormKind(rules.kind) && !formsOn.has(item.id)) continue;
+      const equipped = gate.equipped || isFormKind(rules.kind) || item._source?.system?.equipped === true || (isSkillKind(rules.kind) && slotted.has(item.id));
       for (const inc of rules.increases) {
         if (inc.activation === "equipped" && !equipped) continue;
         add(inc, item);

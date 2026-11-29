@@ -31,7 +31,7 @@ export function evolutionContext(env, item) {
   });
   if (!view) return null;
   const on = pageState.get(item.uuid) === "evolutions";
-  const skill = ["magic", "passive", "branch"].includes(rules.kind);
+  const skill = ["magic", "passive", "branch", "form"].includes(rules.kind);
   return {
     view: on ? view : null,
     tab: { on, count: view.count, itemLabel: L(skill ? "BUXA.Evo.Tab.skill" : "BUXA.Evo.Tab.item"), itemIcon: skill ? "wand-sparkles" : "khanda", evoLabel: L("BUXA.Evo.Tab.evolutions") }

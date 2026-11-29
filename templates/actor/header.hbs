@@ -22,6 +22,7 @@
     {{/each}}
   </div>
 </header>
+{{#each formBar}}<div class="bxf-formbar" style="--c: var(--bxf-rarity-{{rarity}}-name)">{{#if img}}<img src="{{img}}" alt="">{{/if}}<div class="bxf-formbar__text"><b>{{name}}</b><span>{{line}}</span></div>{{#if canEnd}}<button type="button" class="bxf-btn" data-form-end="{{id}}">{{endLabel}}</button>{{/if}}</div>{{/each}}
 {{#if fx.show}}
 <div class="bxf-ps__fx{{#if fx.empty}} is-empty{{/if}}{{#if fx.quiet}} is-quiet{{/if}}{{#if fx.auto}} is-auto{{/if}}" data-fx-strip>
   <span class="bxf-ps__fxcap">{{localize "BUXA.FxChip.Cap"}}</span>

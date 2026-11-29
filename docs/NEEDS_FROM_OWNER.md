@@ -715,3 +715,12 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - "Against" counts when every targeted token has that category on its active DNA (forms too, once built).
 - Effect editor: modifiers can target a category; stack rule "uses an item or skill" can ask for one category.
 - Skill tree node stat rewards can give a category bonus.
+
+## Forms (board 95 A, 2026-11-29) — check in Foundry
+- New skill → type Form (or Overview → Skill type → Form). Configure → Form page: how long, keep-up cost, ends below, with other forms, look (token / portrait / animation), lends skills, turns off items / categories, after it ends.
+- Bonuses, Stacks, Effects (while equipped) of a form count only while it is on. DNA page: "While the form is on" (e.g. become Saiyan God, the old DNA comes back).
+- Use the form: chat says it starts, the sheet shows a bar (turns left, keep-up cost, End). Use it again or press End: it ends.
+- In combat: keep-up cost is paid at the start of the character's turn; can't pay → it ends. Timed forms end after N of the character's turns.
+- When it ends: look comes back, lent skills go, "after it ends" effects land (e.g. Exhausted).
+- Starting a non-stacking form ends the other one. An item / skill a form turned off says "Can't be used while in …".
+- Skill trees: a node that teaches a skill can teach a form.

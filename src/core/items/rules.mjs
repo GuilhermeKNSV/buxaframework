@@ -16,6 +16,7 @@ import { validateSkillRules } from "../skills/skills.mjs";
 import { validateDnaRules } from "../dna/dna.mjs";
 import { validateDnaGrants } from "../dna/grants.mjs";
 import { validateCategoryTags } from "../categories/categories.mjs";
+import { validateForm } from "../forms/forms.mjs";
 import { thingErrors } from "./things.mjs";
 import { stackRowErrors } from "./stack-rows.mjs";
 import { evolutionErrors, LAYER_LISTS } from "./evolutions.mjs";
@@ -104,10 +105,11 @@ export function validateItemRules(rules) {
   if (rules.typeLabelOn !== undefined && typeof rules.typeLabelOn !== "boolean") err("typeLabelOn", "on or off");
   // Item kind (items R62): Item, Skill (stored as "magic"), Passive, Branch (owner 2026-11-14), Effect (a template).
   // DNA (ADR 0017): a character identity kept in its own collection, active per Equippable header field.
-  if (rules.kind !== undefined && !["item", "magic", "passive", "branch", "effect", "dna"].includes(rules.kind)) err("kind", "item, skill, passive, branch, effect or DNA");
+  if (rules.kind !== undefined && !["item", "magic", "passive", "branch", "form", "effect", "dna"].includes(rules.kind)) err("kind", "item, skill, passive, branch, form, effect or DNA");
   validateDnaRules(rules, err);
   validateDnaGrants(rules, err);
   validateCategoryTags(rules, err);
+  validateForm(rules, err);
   // Skills (board 57 A): what an item teaches, a branch's moves, slots an item gives.
   validateSkillRules(rules, err);
   validateDescription(rules.description, err);

@@ -186,7 +186,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     const ctx = itemContextFor(item);
     const weight = item.system.weight?.value ?? item.system.weight;
     const data = buildTooltipContext(ctx, {
-      quantity: item._source.system?.quantity ?? 1, weight: typeof weight === "number" && !["magic", "passive", "branch"].includes(ctx.view.kind) ? weight : null,
+      quantity: item._source.system?.quantity ?? 1, weight: typeof weight === "number" && !["magic", "passive", "branch", "form"].includes(ctx.view.kind) ? weight : null,
       rarityLabel: L(`BUXA.Rarity.${ctx.view.rarity}`), localize: L, format: F
     });
     return env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/item-tooltip.hbs`, data);

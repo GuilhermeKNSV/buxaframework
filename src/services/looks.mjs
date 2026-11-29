@@ -88,5 +88,23 @@ export function createLooks({ gateway, scene = () => null }) {
     return marked.ok ? { ok: true, card } : marked;
   }
 
-  return { read, act, wearOnActor, wearOnToken, readShowcase, setShowcase };
+  /**
+   * Board 95: a form's look (or the look it puts back): the full-body picture, the prototype token and the linked
+   * tokens on the viewed scene, with the look's animation. Empty parts stay as they are. Not a look card: the worn
+   * card is left alone.
+   */
+  async function paint(actor, { token = "", art = "", anim = "" } = {}) {
+    if (!actor?.isOwner || (!token && !art)) return { ok: false, reason: "not-allowed" };
+    const changes = {};
+    if (art) changes.img = art;
+    if (token) changes.prototypeToken = { texture: { src: token } };
+    await gateway.update(actor, changes, { context: { action: "form-look" } });
+    if (token) {
+      const tokens = scene()?.tokens?.filter?.((t) => t.actorLink && t.actorId === actor.id) ?? [];
+      for (const t of tokens) await setToken(t, { token, anim: anim || "flash" });
+    }
+    return { ok: true };
+  }
+
+  return { read, act, wearOnActor, wearOnToken, readShowcase, setShowcase, paint };
 }

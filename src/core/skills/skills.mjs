@@ -12,7 +12,7 @@ import { isPlainObject } from "../deep.mjs";
  *   actor's branch item when it is one of its moves }.
  * Actor loadout (flags.buxaframework.skills): { schemaVersion, equipped: [itemId], passive: [itemId], open: [branchId] }.
  */
-export const SKILL_KINDS = Object.freeze(["magic", "passive", "branch"]);
+export const SKILL_KINDS = Object.freeze(["magic", "passive", "branch", "form"]);
 export const SKILL_LIMITS = Object.freeze({ moves: 20, slots: 20, uuid: 300 });
 export const SKILL_VERSION = 1;
 export const LOADOUT_VERSION = 1;
