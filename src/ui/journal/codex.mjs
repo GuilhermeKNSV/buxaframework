@@ -1,4 +1,5 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
+import { pickImage } from "../base/image-pick.mjs";
 import { readJournal, journalFlag, codexTree, flatRows, linkNames, backlinks, imageEdit, visibleImages, JOURNAL_TYPES } from "../../core/journal/journal.mjs";
 
 /**
@@ -127,8 +128,9 @@ export function createCodexClass({ api }, BuxaAppMixin, { env, gateway, views = 
     }
 
     async #pickImage() {
-      const FP = env.foundry.applications.apps.FilePicker.implementation;
-      new FP({ type: "image", callback: (src) => this.#image({ kind: "add", id: randomID(), src }) }).render(true);
+      // Buxa's image picker; Ctrl + click picks several pictures at once.
+      const picked = await pickImage({ type: "image", multi: 30 });
+      for (const src of (Array.isArray(picked) ? picked : [picked]).filter(Boolean)) await this.#image({ kind: "add", id: randomID(), src });
     }
 
     #view(src, caption) {

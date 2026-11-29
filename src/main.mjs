@@ -80,7 +80,7 @@ import { seedFromLegacySwitches } from "./core/items/display-defaults.mjs";
 import { createProgressionFx } from "./integrations/progression-fx.mjs"; import { createDnd5eProgression } from "./integrations/dnd5e-progression.mjs";
 
 let runtime, sceneFx, dnd5eLink;
-let progressionRef, equipmentRef, floatingRef, bagAccessRef, bagWindowsRef, hotbarRef, lootRef;
+let progressionRef, equipmentRef, floatingRef, bagAccessRef, bagWindowsRef, hotbarRef, lootRef, sheetsRef;
 let openEquipmentLayout = null, inventoryRef, itemUseRef, equipArtEditorRef, effectRuntime, effectsRef, effectWindowsRef;
 let openEffectsList = () => effectWindowsRef?.openList();
 let lootCanvas, prefsRef, treesRef;
@@ -410,7 +410,7 @@ Hooks.once("init", () => {
   installPlaylistTracks({ env: globalThis, yt, moduleId: MODULE_ID });
   const soundSetup = setupSound({ env: globalThis, BuxaAppMixin, openEqualizer: prefsSetup.openSound, yt });
   const treesSetup = treesRef = setupTrees({ env: globalThis, gateway: runtime.gateway, authority: runtime.authority, BuxaAppMixin, progression, skills: skillsSetup.skills, effects: effectRuntime, itemUse, levelOf: (a) => (a?.type === "character" ? progression.state(a)?.level ?? 0 : 0) }); // board 59
-  const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
+  const sheets = sheetsRef = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
     npc, kill: combatSvc.kill, looks: combatSvc.looks, skills: skillsSetup.skills, skillsForget: skillsSetup.forget, pickMusic: soundSetup.pickMusic, treesTab: treesSetup.sheetTab,
     openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, equipment: equipmentRef, registry: runtime.registry, transfers, gateway: runtime.gateway, uiState,
     itemDisplay: () => runtime.registry.get("itemDisplay"), authority: runtime.authority,
@@ -531,7 +531,7 @@ Hooks.once("ready", () => {
     const lootTools = createLootTools({ env: globalThis, loot: lootRef, sprites: () => lootCanvas.sprites(), hit: (x, y) => lootCanvas.hit(x, y), notify: notices.notify, L: (k) => game.i18n.localize(k), F: (k, d) => game.i18n.format(k, d) });
     const gmActions = createGmActions({ env: globalThis, progression: progressionRef, effects: effectsRef, effectRuntime, registry: runtime.registry,
       open: { settings: () => game.settings.menus.get(`${MODULE_ID}.settings`) && new (game.settings.menus.get(`${MODULE_ID}.settings`).type)().render(true), effects: () => openEffectsList(), layout: () => openEquipmentLayout?.() } });
-    createGmDrawer({ env: globalThis, tools: lootTools, zones: tpZones, reveal: { show: () => lootCanvas.showOverlay(), hide: () => lootCanvas.hideOverlay() }, ...gmActions }).mount();
+    createGmDrawer({ env: globalThis, tools: lootTools, zones: tpZones, summons: sheetsRef?.summons ?? null, reveal: { show: () => lootCanvas.showOverlay(), hide: () => lootCanvas.hideOverlay() }, ...gmActions }).mount();
   }
   const shown = (actor) => actor && hotbarRef.actor()?.uuid === actor.uuid;
   Hooks.on("updateUser", (user) => { if (user.id === game.user.id) hotbarRef.render(); });

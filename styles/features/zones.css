@@ -67,3 +67,9 @@
   .bxf.bxf-exch input[type="number"] { width: 90px; }
   .bxf.bxf-exch p { margin: 0; min-height: 2.6em; color: var(--bxf-text-body); }
 }
+/* Owner 2026-11-29: a picker list that takes a dragged document shows it can, then whether it fit. */
+@layer bxf.features {
+  .bxf select.is-drop-target { outline: 2px dashed var(--bxf-accent); outline-offset: 1px; }
+  .bxf select.is-drop-ok { outline: 2px solid var(--bxf-rarity-uncommon-name); outline-offset: 1px; }
+  .bxf select.is-drop-no { outline: 2px solid var(--bxf-rarity-special-name); outline-offset: 1px; }
+}

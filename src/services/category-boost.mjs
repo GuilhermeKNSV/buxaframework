@@ -2,6 +2,7 @@ import { categoryMods, fieldsForPurpose, tagsOf } from "../core/categories/categ
 import { readPlayedRules } from "../core/items/played.mjs";
 import { readDna, activeIds } from "../core/dna/dna.mjs";
 import { readForms, formTags } from "../core/forms/forms.mjs";
+import { readSummon } from "../core/summons/summon.mjs";
 import { MODULE_ID } from "../data/module.mjs";
 
 /**
@@ -16,6 +17,9 @@ export function createCategoryBoost({ progression, targets = () => [], extraTags
     const items = [...(actor?.items ?? [])];
     const active = activeIds(readDna(actor?._source?.flags?.[MODULE_ID]?.dna), items.map((i) => i.id));
     for (const it of items) if (active.has(it.id)) for (const t of tagsOf(readPlayedRules(it._source?.flags?.[MODULE_ID]))) out.add(t);
+    // Board 100: what a summon counts as (its own setup).
+    const base = actor?.isToken ? actor.baseActor ?? actor : actor;
+    for (const t of readSummon(base?._source?.flags?.[MODULE_ID]?.summon).categories) out.add(t);
     // Board 95: the forms it is in.
     for (const t of formTags(readForms(actor?._source?.flags?.[MODULE_ID]?.forms), (id) => readPlayedRules(actor.items?.get?.(id)?._source?.flags?.[MODULE_ID]))) out.add(t);
     return [...out];

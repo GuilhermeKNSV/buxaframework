@@ -144,11 +144,12 @@ export function setupSummons({ env, authority, itemUse, progression, effects }) 
     const act = activeIds(readDna(actor?._source?.flags?.[MODULE_ID]?.dna), items.map((i) => i.id));
     const out = new Set(formTags(readForms(actor?._source?.flags?.[MODULE_ID]?.forms), (id) => readPlayedRules(actor.items?.get?.(id)?._source?.flags?.[MODULE_ID])));
     for (const it of items) if (act.has(it.id)) for (const t of tagsOf(readPlayedRules(it._source?.flags?.[MODULE_ID]))) out.add(t);
+    for (const t of setupOf(actor?.isToken ? actor.baseActor ?? actor : actor).categories) out.add(t);
     return [...out];
   }
   function targetsOf(summon, aura) {
     const s = summonedOf(summon);
-    const tokens = sceneTokens(summon.parent).filter((t) => t.actor).map((t) => ({ id: t.id, actorUuid: t.actor?.uuid ?? "", ...center(t), disposition: t.disposition, tags: aura.who === "category" ? actorTags(t.actor) : [] }));
+    const tokens = sceneTokens(summon.parent).filter((t) => t.actor).map((t) => ({ id: t.id, actorUuid: t.actor?.uuid ?? "", baseUuid: env.game.actors?.get(t.actorId)?.uuid ?? "", ...center(t), disposition: t.disposition, tags: aura.who === "category" ? actorTags(t.actor) : [] }));
     const by = s ? env.foundry.utils.fromUuidSync?.(s.by) : null;
     return auraTargets(aura, { center: center(summon), summon: { id: summon.id, disposition: summon.disposition, by: by?.uuid ?? s?.by }, tokens, gridSize: summon.parent.grid.size });
   }
@@ -249,5 +250,14 @@ ${auras.map((a) => `<span class="bxf-summonui__aura">${esc(a.name || L("BUXA.Sum
   });
   env.Hooks.on("canvasPan", hide);
 
-  return { dismiss, refreshAuras };
+  /** GM drawer → Scene: the summons on this scene (name, summoner, turns left, keep-up), each with Dismiss. */
+  function active() {
+    return sceneTokens(env.canvas?.scene).map((t) => ({ t, s: summonedOf(t) })).filter((x) => x.s).map(({ t, s }) => {
+      const by = env.foundry.utils.fromUuidSync?.(s.by);
+      return { id: t.id, name: t.name, img: t.texture?.src ?? "", by: by?.name ?? "?", left: s.left, upkeep: s.upkeep ? F("BUXA.Summon.Each", { n: s.upkeep.amount, res: (by && resourceOf(by)(s.upkeep.resource)?.label) || s.upkeep.resource }) : "" };
+    });
+  }
+  async function dismissById(tokenId) { const t = env.canvas?.scene?.tokens.get(tokenId); if (t) await dismiss(t, "dismissed"); }
+
+  return { dismiss, refreshAuras, active, dismissById };
 }

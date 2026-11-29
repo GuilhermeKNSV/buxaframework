@@ -30,7 +30,7 @@ import { zoneSection } from "./zone-panel.mjs";
 
 const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
-export function createGmDrawer({ env, tools, reveal, zones = null, act = async () => null, selection = () => [], form = () => null, sceneState = () => ({}), charTools = () => ["award", "levelUp", "levelDown", "refill", "shortRest", "longRest"] }) {
+export function createGmDrawer({ env, tools, reveal, zones = null, summons = null, act = async () => null, selection = () => [], form = () => null, sceneState = () => ({}), charTools = () => ["award", "levelUp", "levelDown", "refill", "shortRest", "longRest"] }) {
   const doc = env.document;
   const L = (k) => env.game.i18n.localize(k);
   let tab = "items";
@@ -65,9 +65,15 @@ export function createGmDrawer({ env, tools, reveal, zones = null, act = async (
     if (tab === "fx") return `${picked()}${row("applyFx")}${row("clearFx")}`;
     if (tab === "scene") {
       const s = sceneState();
-      return `<span class="bxf-gmd__cap">${L("BUXA.Gm.Rules")}</span><button type="button" class="bxf-gmd__tool" data-gmt="looting" aria-pressed="${s.looting === true}"><span><b>${L("BUXA.Gm.Tool.looting")}</b><small>${L(s.looting ? "BUXA.Gm.On" : "BUXA.Gm.Off")}</small></span><i class="bxf-gmd__switch${s.looting ? " is-on" : ""}" aria-hidden="true"></i></button>${row("distance")}<span class="bxf-gmd__cap">${L("BUXA.Gm.Check")}</span>${tool("checkScene")}${zones ? zoneSection({ rows: zones.rows(), open: opened?.startsWith?.("zone:") ? opened.slice(5) : null, L, esc }) : ""}`;
+      return `<span class="bxf-gmd__cap">${L("BUXA.Gm.Rules")}</span><button type="button" class="bxf-gmd__tool" data-gmt="looting" aria-pressed="${s.looting === true}"><span><b>${L("BUXA.Gm.Tool.looting")}</b><small>${L(s.looting ? "BUXA.Gm.On" : "BUXA.Gm.Off")}</small></span><i class="bxf-gmd__switch${s.looting ? " is-on" : ""}" aria-hidden="true"></i></button>${row("distance")}<span class="bxf-gmd__cap">${L("BUXA.Gm.Check")}</span>${tool("checkScene")}${zones ? zoneSection({ rows: zones.rows(), open: opened?.startsWith?.("zone:") ? opened.slice(5) : null, L, esc }) : ""}${summons ? summonList() : ""}`;
     }
     return `<span class="bxf-gmd__cap">${L("BUXA.Gm.Open")}</span>${tool("settings")}${tool("effects")}${tool("layout")}`;
+  }
+
+  /** Board 100: the summons on this scene, who called them, time and keep-up, each with Dismiss. */
+  function summonList() {
+    const rows = summons.active();
+    return `<span class="bxf-gmd__cap">${L("BUXA.Summon.GmList")}</span>${rows.length ? rows.map((r) => `<div class="bxf-gmd__sum">${r.img ? `<img src="${esc(r.img)}" alt="">` : ""}<span><b>${esc(r.name)}</b><small>${esc([r.by, r.left ? env.game.i18n.format("BUXA.Summon.TurnsLeft", { n: r.left }) : "", r.upkeep].filter(Boolean).join(" · "))}</small></span><button type="button" class="bxf-gmd__sumx" data-summon-x="${r.id}">${L("BUXA.Summon.Dismiss")}</button></div>`).join("") : `<p class="bxf-gmd__none">${L("BUXA.Summon.GmNone")}</p>`}`;
   }
 
   function draw() {
@@ -117,6 +123,8 @@ export function createGmDrawer({ env, tools, reveal, zones = null, act = async (
       if (t) { tab = t.dataset.gmtab; opened = null; draw(); return; }
       if (e.target.closest("[data-gmcancel]")) { opened = null; draw(); return; }
       // Owner 2026-11-29: a teleport zone opens its form.
+      const sx = e.target.closest("[data-summon-x]");
+      if (sx && summons) { summons.dismissById(sx.dataset.summonX).then(draw); return; }
       const z = e.target.closest("[data-zone]");
       if (z) { opened = opened === `zone:${z.dataset.zone}` ? null : `zone:${z.dataset.zone}`; draw(); return; }
       const b = e.target.closest("[data-gmt]");

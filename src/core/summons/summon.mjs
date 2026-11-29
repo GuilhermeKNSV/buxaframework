@@ -5,7 +5,8 @@ import { isPlainObject } from "../deep.mjs";
  * A Summon is an NPC of kind "summon" (core/npc). Its own setup, actor flag `summon`:
  *   { schemaVersion, attributes: [attrId], resources: [resId], skills, effects, inventory, equipment, auras: [aura] }
  *   attributes / resources: the ones its sheet shows (none by default); the booleans turn whole sections on.
- *   aura = { id, name, range (squares), who: "allies" | "enemies" | "everyone" | "summoner" | "category", cat,
+ *   categories: [catId] — what the summon itself counts as (an Undead spirit: "against Undead" bonuses hit it).
+ *   aura = { id, name, range (squares), who: "allies" | "enemies" | "everyone" | "summoner" | "actor" | "category", cat, actor (uuid),
  *            effect (effect or stack uuid), how: "inside" | "enter" | "turn", linger (turns kept after leaving, "inside") }
  *   Allies / enemies follow token disposition relative to the summon (friendly / hostile), not D&D rules.
  * The item or skill that calls it, rules.summon:
@@ -16,7 +17,7 @@ import { isPlainObject } from "../deep.mjs";
  *   left (turns, null = until dismissed), upkeep, need, ends, lingers: [{ actor, aura, effectId, left }] }
  */
 export const SUMMON_VERSION = 1;
-export const AURA_WHO = Object.freeze(["allies", "enemies", "everyone", "summoner", "category"]);
+export const AURA_WHO = Object.freeze(["allies", "enemies", "everyone", "summoner", "actor", "category"]);
 export const AURA_HOW = Object.freeze(["inside", "enter", "turn"]);
 export const SUMMON_COUNT = Object.freeze(["one", "several", "replace"]);
 export const NEED_HOW = Object.freeze(["owned", "equipped", "used", "each"]);
@@ -30,14 +31,14 @@ export function readAura(a) {
   if (!isPlainObject(a) || !ID.test(a.id ?? "")) return null;
   return {
     id: a.id, name: str(a.name, 60), range: int(a.range, 1, SUMMON_LIMITS.range, 3), who: AURA_WHO.includes(a.who) ? a.who : "allies",
-    cat: str(a.cat, 40), effect: str(a.effect, 300), how: AURA_HOW.includes(a.how) ? a.how : "inside", linger: int(a.linger, 0, SUMMON_LIMITS.linger, 0)
+    cat: str(a.cat, 40), actor: str(a.actor, 300), effect: str(a.effect, 300), how: AURA_HOW.includes(a.how) ? a.how : "inside", linger: int(a.linger, 0, SUMMON_LIMITS.linger, 0)
   };
 }
 
 export function readSummon(flag) {
   const f = isPlainObject(flag) && flag.schemaVersion === SUMMON_VERSION ? flag : {};
   return {
-    schemaVersion: SUMMON_VERSION, attributes: ids(f.attributes), resources: ids(f.resources),
+    schemaVersion: SUMMON_VERSION, attributes: ids(f.attributes), resources: ids(f.resources), categories: ids(f.categories),
     skills: f.skills === true, effects: f.effects === true, inventory: f.inventory === true, equipment: f.equipment === true,
     auras: (Array.isArray(f.auras) ? f.auras : []).map(readAura).filter(Boolean).slice(0, SUMMON_LIMITS.auras)
   };
@@ -48,7 +49,7 @@ export function summonEdit(s, op) {
   switch (op.kind) {
     case "toggle": return ["skills", "effects", "inventory", "equipment"].includes(op.field) ? { ...s, [op.field]: !s[op.field] } : s;
     case "list": {
-      if (!["attributes", "resources"].includes(op.field)) return s;
+      if (!["attributes", "resources", "categories"].includes(op.field)) return s;
       const has = s[op.field].includes(op.id);
       return { ...s, [op.field]: has ? s[op.field].filter((x) => x !== op.id) : [...s[op.field], op.id] };
     }
@@ -125,7 +126,7 @@ export function upkeepCheck(s, { resource, item }) {
 export const tickSummon = (s) => (s.left === null ? { left: null, end: false } : { left: s.left - 1, end: s.left - 1 <= 0 });
 
 /**
- * Who an aura reaches. center: the summon's centre; tokens: [{ id, actorUuid, x, y (centres), disposition, tags }];
+ * Who an aura reaches. center: the summon's centre; tokens: [{ id, actorUuid, baseUuid, x, y (centres), disposition, tags }];
  * summon: { disposition, by (summoner actor uuid), id }. gridSize: pixels per square. → [token id]
  */
 export function auraTargets(aura, { center, summon, tokens, gridSize }) {
@@ -134,6 +135,7 @@ export function auraTargets(aura, { center, summon, tokens, gridSize }) {
     if (t.id === summon.id) return false;
     if (Math.hypot(t.x - center.x, t.y - center.y) > reach) return false;
     if (aura.who === "summoner") return t.actorUuid === summon.by;
+    if (aura.who === "actor") return Boolean(aura.actor) && (t.actorUuid === aura.actor || t.baseUuid === aura.actor);
     if (aura.who === "category") return (t.tags ?? []).includes(aura.cat);
     if (aura.who === "allies") return t.disposition === summon.disposition || t.actorUuid === summon.by;
     if (aura.who === "enemies") return t.disposition !== summon.disposition && t.actorUuid !== summon.by && t.disposition !== 0;

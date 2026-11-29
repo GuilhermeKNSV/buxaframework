@@ -1,4 +1,5 @@
 import { MODULE_ID } from "../../data/module.mjs";
+import { pickImage } from "../base/image-pick.mjs";
 import { readMap, mapView, mapEdit, fogToggle, fogPaint, fogSize } from "../../core/journal/map.mjs";
 
 /**
@@ -72,8 +73,7 @@ export function createMapView({ env, gateway }) {
       const t = e.target.closest("[data-mj-tool]");
       if (t) { codex.mapTool = t.dataset.mjTool; return codex.render(); }
       if (e.target.closest("[data-mj-src]")) {
-        const FP = env.foundry.applications.apps.FilePicker.implementation;
-        return new FP({ type: "image", callback: (src) => commit({ ...map, src }).then(() => codex.render()) }).render(true);
+        return pickImage({ type: "image" }).then((src) => { if (src) ((src) => commit({ ...map, src }).then(() => codex.render()))(src); });
       }
       const set = e.target.closest("[data-mj-set]");
       if (set) { await commit(mapEdit(map, { kind: "set", list: set.dataset.mjSet, id: set.dataset.id, hidden: set.dataset.hidden === "true" })); return codex.render(); }

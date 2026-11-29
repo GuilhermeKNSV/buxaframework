@@ -73,13 +73,19 @@ export function createSummonConfigClass({ api }, BuxaAppMixin, { env, gateway })
       const effects = (env.game.items?.contents ?? []).filter((i) => i.flags?.[MODULE_ID]?.item?.kind === "effect").map((i) => ({ uuid: i.uuid, name: i.name })).sort((a, b) => a.name.localeCompare(b.name));
       const cats = readCategories(env.game.settings.get(MODULE_ID, "categories")).list;
       const opt = (list, cur, label) => list.map((v) => ({ value: v, label: label(v), on: v === cur }));
+      // Ranges are in squares; the scene's own units show next to them (2 squares = 10 ft).
+      const grid = env.canvas?.scene?.grid ?? { distance: 5, units: "ft" };
+      const actors = (env.game.actors?.contents ?? []).map((a) => ({ value: a.uuid, label: a.name })).sort((x, y) => x.label.localeCompare(y.label));
       return {
         ...context,
         attributes: (cfg.attributes ?? []).map((a) => ({ id: a.id, label: a.label, on: s.attributes.includes(a.id) })),
         resources: (cfg.resources ?? []).map((r) => ({ id: r.id, label: r.label, on: s.resources.includes(r.id) })),
         sections: ["skills", "effects", "inventory", "equipment"].map((f) => ({ field: f, label: L(`BUXA.Summon.Section.${f}`), on: s[f] })),
+        categories: cats.map((x) => ({ id: x.id, label: x.name, color: x.color, on: s.categories.includes(x.id) })),
         auras: s.auras.map((a) => ({ ...a, whoOpts: opt(AURA_WHO, a.who, (v) => L(`BUXA.Summon.Who.${v}`)), howOpts: opt(AURA_HOW, a.how, (v) => L(`BUXA.Summon.How.${v}`)),
           catOpts: cats.map((c) => ({ value: c.id, label: c.name, on: c.id === a.cat })), isCat: a.who === "category", isInside: a.how === "inside",
+          isActor: a.who === "actor", actorOpts: [{ value: "", label: L("BUXA.Summon.PickActor"), on: !a.actor }, ...actors.map((x) => ({ ...x, on: x.value === a.actor }))],
+          dist: `${a.range * (grid.distance ?? 5)} ${grid.units ?? ""}`.trim(),
           effectOpts: [{ value: "", label: L("BUXA.Summon.PickEffect"), on: !a.effect }, ...effects.map((e) => ({ value: e.uuid, label: e.name, on: e.uuid === a.effect }))] }))
       };
     }

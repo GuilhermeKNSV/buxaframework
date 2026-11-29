@@ -5483,7 +5483,8 @@
         "enemies": "Enemies",
         "everyone": "Everyone",
         "summoner": "Its summoner",
-        "category": "A category"
+        "category": "A category",
+        "actor": "A specific actor"
       },
       "Gives": "Gives",
       "PickEffect": "Pick an effect or stack",
@@ -5554,7 +5555,14 @@
           "item-gone": "{name} fades: {who} no longer has what keeps it.",
           "down": "{name} vanishes as {who} drops."
         }
-      }
+      },
+      "PickActor": "Pick the actor",
+      "CountsAs": "It counts as (categories)",
+      "GmList": "Summons on this scene",
+      "GmNone": "No summons on this scene."
+    },
+    "Drop": {
+      "DoesNotFit": "That doesn't fit here."
     }
   }
 }

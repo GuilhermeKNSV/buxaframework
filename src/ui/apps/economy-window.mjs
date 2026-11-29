@@ -1,4 +1,5 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
+import { pickImage } from "../base/image-pick.mjs";
 import { readEconomy, economyEdit, groupOf, MONEY_MODES, ECON_LIMITS } from "../../core/economy/economy.mjs";
 
 /**
@@ -26,8 +27,7 @@ export function createEconomyClass({ api }, BuxaAppMixin, { env }) {
         bxfCurMove: async function (_e, el) { await save(economyEdit(get(), { kind: "move", id: el.dataset.id, by: Number(el.dataset.by) })); return this.render(); },
         bxfCurMode: async function (_e, el) { await save(economyEdit(get(), { kind: "mode", value: el.dataset.value })); return this.render(); },
         bxfCurImg: function (_e, el) {
-          const FP = env.foundry.applications.apps.FilePicker.implementation;
-          return new FP({ type: "image", callback: async (src) => { await save(economyEdit(get(), { kind: "set", id: el.dataset.id, patch: { img: src } })); this.render(); } }).render(true);
+          return pickImage({ type: "image" }).then((src) => { if (src) (async (src) => { await save(economyEdit(get(), { kind: "set", id: el.dataset.id, patch: { img: src } })); this.render(); })(src); });
         }
       }
     };

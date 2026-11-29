@@ -1,4 +1,5 @@
 import { MODULE_ID } from "../../data/module.mjs";
+import { pickImage } from "../base/image-pick.mjs";
 import { RARITIES } from "../../core/rarity.mjs";
 import { readEconomy, activeCurrencies, currencyOf, readWallet, walletFlag } from "../../core/economy/economy.mjs";
 import { readQuest, questView, questEdit, step, hasAccepted, objectiveDone, progressOf, rewardsToGive, QUEST_STATUS, REWARD_KINDS } from "../../core/journal/quest.mjs";
@@ -111,8 +112,7 @@ ${editing ? editHtml(raw) : `${q.text ? `<p class="bxf-qj__text">${esc(q.text)}<
       if (b("[data-qj-edit]")) { codex.questEditing = codex.questEditing === entry.id ? null : entry.id; return codex.render(); }
       if (b("[data-qj-give]")) return give(entry, q).then(() => commit({ ...q, given: true }));
       if (b("[data-qj-img]")) {
-        const FP = env.foundry.applications.apps.FilePicker.implementation;
-        return new FP({ type: "image", callback: (src) => commit(questEdit(q, { kind: "field", field: "img", value: src })) }).render(true);
+        return pickImage({ type: "image" }).then((src) => { if (src) ((src) => commit(questEdit(q, { kind: "field", field: "img", value: src })))(src); });
       }
       const sg = b("[data-qj-field]");
       if (sg) return commit(questEdit(q, { kind: "field", field: sg.dataset.qjField, value: sg.dataset.value }));

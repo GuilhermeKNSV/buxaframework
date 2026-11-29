@@ -23,3 +23,13 @@
   .bxf.bxf-summonui .bxf-summonui__aura { color: var(--bxf-ink-muted); font-size: 11.5px; }
   .bxf.bxf-summonui button { align-self: flex-start; height: 22px; min-height: 0; margin: 4px 0 0; padding: 0 10px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-ink); font: 600 11.5px var(--bxf-font-sans); line-height: 1; transition: border-color 0.12s; cursor: pointer; }
 }
+/* GM drawer → Scene: the summons on this scene. */
+@layer bxf.features {
+  .bxf .bxf-gmd__sum { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--bxf-line); min-width: 0; }
+  .bxf .bxf-gmd__sum img { flex: none; width: 28px; height: 28px; object-fit: cover; border: 0; }
+  .bxf .bxf-gmd__sum > span { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .bxf .bxf-gmd__sum b { overflow: hidden; color: var(--bxf-rarity-rare-name); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf .bxf-gmd__sum small { color: var(--bxf-ink-muted); font-size: 11px; }
+  .bxf .bxf-gmd__sumx { flex: none; height: 24px; min-height: 0; margin: 0; padding: 0 8px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-ink); font: 600 11px var(--bxf-font-sans); line-height: 1; transition: border-color 0.12s; cursor: pointer; }
+  .bxf .bxf-gmd__none { margin: 0; color: var(--bxf-ink-muted); font-size: 12px; }
+}

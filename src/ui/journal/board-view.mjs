@@ -1,4 +1,5 @@
 import { MODULE_ID } from "../../data/module.mjs";
+import { pickImage } from "../base/image-pick.mjs";
 import { readBoard, boardEdit, boardView, angleAt, mergePlayerEdit, BOARD_W, BOARD_H, BOARD_BGS, BOARD_PINS } from "../../core/journal/board.mjs";
 import { readQuest, questView } from "../../core/journal/quest.mjs";
 
@@ -112,15 +113,13 @@ ${b.things.map((t) => thingHtml(t, gm)).join("")}${b.things.length ? "" : `<p cl
       const set = c("[data-bd-set]");
       if (set && gm) { const v = set.dataset.value; return commit(boardEdit(b, { kind: "settings", patch: { [set.dataset.bdSet]: v === "true" ? true : v === "false" ? false : v } })); }
       if (c("[data-bd-bgimg]") && gm) {
-        const FP = env.foundry.applications.apps.FilePicker.implementation;
-        return new FP({ type: "image", callback: (src) => commit(boardEdit(b, { kind: "settings", patch: { bgImg: src } })) }).render(true);
+        return pickImage({ type: "image" }).then((src) => { if (src) ((src) => commit(boardEdit(b, { kind: "settings", patch: { bgImg: src } })))(src); });
       }
       const add = c("[data-bd-add]");
       if (add && editor) {
         const mid = { x: BOARD_W / 2 + (Math.random() * 200 - 100), y: BOARD_H / 2 + (Math.random() * 120 - 60) };
         if (add.dataset.bdAdd === "note") return commit(boardEdit(b, { kind: "add", random: Math.random(), thing: { id: newId(), kind: "note", text: L("BUXA.Jr.Bd.NewNote"), ...mid } }));
-        const FP = env.foundry.applications.apps.FilePicker.implementation;
-        return new FP({ type: "image", callback: (src) => commit(boardEdit(b, { kind: "add", random: Math.random(), thing: { id: newId(), kind: "image", src, ...mid } })) }).render(true);
+        return pickImage({ type: "image" }).then((src) => { if (src) ((src) => commit(boardEdit(b, { kind: "add", random: Math.random(), thing: { id: newId(), kind: "image", src, ...mid } })))(src); });
       }
       return undefined;
     });

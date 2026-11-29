@@ -38,6 +38,7 @@ import { setupForms } from "../forms/forms-setup.mjs";
 import { createSceneAreas } from "../scene/scene-areas.mjs";
 import { setupJournal } from "../journal/journal-setup.mjs";
 import { createWallet } from "../economy/wallet.mjs";
+import { createSelectDrops } from "../base/select-drop.mjs";
 import { setupSummons } from "../summons/summons-setup.mjs";
 import { createSummonConfigClass } from "../summons/summon-config.mjs";
 import { notices } from "../base/notices.mjs";
@@ -353,8 +354,10 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   areas.mount();
   // Board 100: currency balances, Exchange, and Convert on coin items.
   const wallet = createWallet({ env, gateway });
+  // Owner 2026-11-29: dragging a document onto any Buxa picker list picks it.
+  createSelectDrops({ env }).install();
   // Board 100: Summons (calling, keeping, auras) and the GM-only Summon settings window.
-  if (itemUse && progression) setupSummons({ env, authority, itemUse, progression, effects });
+  const summons = itemUse && progression ? setupSummons({ env, authority, itemUse, progression, effects }) : null;
   const SummonConfig = createSummonConfigClass(applications, BuxaAppMixin, { env, gateway });
   // Board 96 A: the Journal codex (and the sheet that opens it).
   invTab?.setExtraMenu?.(wallet.menu);
@@ -373,7 +376,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
     const data = buildTooltipContext(ctx, { quantity: item._source?.system?.quantity ?? 1, rarityLabel: L(`BUXA.Rarity.${ctx.view.rarity}`), localize: L, format: (k, d) => env.game.i18n.format(k, d) });
     return env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/item-tooltip.hbs`, data);
   }
-  return { journal, JournalSheet: journal.JournalSheet, cardHtml, tableShow, ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows, corpse, invTab, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null };
+  return { summons, journal, JournalSheet: journal.JournalSheet, cardHtml, tableShow, ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows, corpse, invTab, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null };
 }
 
 /** What an increase targets, named from the give catalog (board 65); the raw key when the world lost it. */
