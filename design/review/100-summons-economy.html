@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>
+body{margin:0;background:#2b2f37}
+.wrap{width:1600px;padding:34px 40px 44px;font-family:var(--bxf-font-sans);color:#e6e9f0;display:flex;flex-direction:column;gap:12px}
+.tag{font:700 26px var(--bxf-font-display);letter-spacing:.04em}.tag b{display:inline-block;min-width:34px;height:34px;line-height:34px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:12px;padding:0 6px}
+.lead,.note{font-size:15px;color:#c9d1e0;line-height:1.5;max-width:1500px}.note{font-size:12.5px;color:#8b95a8}
+.h2{font:700 21px var(--bxf-font-display);letter-spacing:.06em;margin-top:14px;display:flex;align-items:center;gap:10px}.h2 i{font-style:normal;display:inline-flex;min-width:30px;height:30px;padding:0 6px;align-items:center;justify-content:center;background:#d9b25a;color:#1a1406;font-size:16px}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:8px}
+.cap2{font:600 11px var(--bxf-font-sans);letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}.gold{color:#d9b25a}.dim{color:#8b95a8}
+.fix{border-left:3px solid #d9b25a;background:#1a1f2b;padding:10px 14px;font-size:14px;line-height:1.55;max-width:520px}
+.pan{background:#0d1220;border:1px solid #1c2438;padding:12px;display:flex;flex-direction:column;gap:9px}.cap{font:700 14px var(--bxf-font-sans)}
+.seg{display:inline-flex;border:1px solid #2c3652;align-self:flex-start}.seg span{padding:4px 9px;font:600 12px var(--bxf-font-sans);color:#c9d1e0}.seg .on{background:#d9b25a;color:#1a1406}
+.fr{display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap}.lbl{width:110px;font-size:12px;color:#8b95a8}.in{border:1px solid #3a4566;padding:4px 8px;font-size:12.5px}
+.sw{width:30px;height:16px;border:1px solid #3a4566;position:relative;display:inline-block}.sw::after{content:"";position:absolute;left:2px;top:2px;width:10px;height:10px;background:#8b95a8}.sw.on{border-color:#d9b25a}.sw.on::after{left:16px;background:#d9b25a}
+.sheet{width:520px;background:#0a0d14;border:1px solid #1c2438;display:flex;flex-direction:column}
+.sh{display:flex;gap:12px;padding:12px;border-bottom:1px solid #1c2438;align-items:center}.sh img{width:56px;height:56px;background:#222;border:2px solid #7cc8ff}.sh b{display:block;font:700 20px var(--bxf-font-display);letter-spacing:.06em}.sh span{font-size:12px;color:#7cc8ff}
+.badge{margin-left:auto;font-size:11px;border:1px solid #7cc8ff;color:#7cc8ff;padding:2px 8px;text-transform:uppercase;letter-spacing:.08em}
+.attrs{display:flex;gap:6px;padding:12px}.attr{flex:1;border:1px solid #2c3652;padding:8px;text-align:center}.attr b{display:block;font:700 22px var(--bxf-font-display)}.attr span{font-size:11px;color:#8b95a8;text-transform:uppercase;letter-spacing:.08em}
+.hp{margin:0 12px 10px;height:10px;background:#1c2438}.hp div{height:100%;width:70%;background:#c04848}
+.sec{border-top:1px solid #1c2438;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:13px}.sec .t{font:600 11px var(--bxf-font-sans);letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}
+.aura{display:flex;align-items:center;gap:8px}.aura i{font-style:normal;width:10px;height:10px;border-radius:50%;background:var(--a)}.aura span{color:#8b95a8;margin-left:auto;font-size:12px}
+.feat{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:13px;align-items:center}
+.scene{position:relative;width:560px;height:340px;background:url(file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/ui/backgrounds/setup.webp) center/cover;border:1px solid #1c2438;overflow:hidden}
+.tok{position:absolute;width:44px;height:44px;border:2px solid #fff;background:#222 url(file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg) center/80% no-repeat}.tok.s{border-color:#7cc8ff}
+.ring{position:absolute;border-radius:50%;border:2px dashed var(--a);background:color-mix(in srgb,var(--a) 12%,transparent)}
+.chip2{position:absolute;font-size:11px;background:#0a0d14e0;border:1px solid #7cc8ff;color:#e6e9f0;padding:2px 6px;white-space:nowrap}
+.chat{width:300px;border-left:3px solid #7cc8ff;background:#1a1f2b;padding:8px 10px;font-size:12.5px;display:flex;flex-direction:column;gap:3px}
+.curr{display:flex;flex-wrap:wrap;gap:6px}.cur{display:flex;align-items:center;gap:6px;border:1px solid var(--c);padding:4px 10px;font-size:13px;background:color-mix(in srgb,var(--c) 10%,#0d1220)}.cur img{width:18px;height:18px;background:#333}.cur b{font:700 15px var(--bxf-font-display)}.cur span{color:#8b95a8;font-size:11px}
+.row2{display:flex;align-items:center;gap:8px;border:1px solid #1c2438;padding:7px 9px;font-size:13px;background:#0d1220}.row2 img{width:24px;height:24px;background:#333}.row2 b{min-width:110px}.row2 .x{margin-left:auto;color:#8b95a8;font-size:12px}
+.menu{background:#0d1220;border:1px solid #3a4566;display:flex;flex-direction:column;font-size:12.5px;min-width:230px}.menu span{padding:6px 10px;border-bottom:1px solid #1c2438}.menu .g{color:#d9b25a}
+</style></head><body class="vtt game system-dnd5e theme-dark"><div class="wrap bxf">
+<div class="tag"><b>100</b>Summons · Expanded economy</div>
+<div class="lead">A Summon is a creature, spirit, banner or totem a player calls with an item or skill. Its sheet shows only what the GM turned on. The Economy grows from coin items to named currencies with balances on the sheet, exchange groups, and coin items that turn into numbers.</div>
+<div class="h2"><i>1</i>Summons</div>
+<div class="row"><div class="col"><div class="cap2 gold">Summon sheet (what players see)</div><div class="sheet"><div class="sh"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg"><div><b>SPIRIT WOLF</b><span>Summon · called by Aria Vel · 3 turns left · −5 MP each turn</span></div><span class="badge">Summon</span></div>
+<div class="attrs"><div class="attr"><b>14</b><span>Strength</span></div><div class="attr"><b>18</b><span>Agility</span></div></div><div class="hp"><div></div></div>
+<div class="sec"><div class="t">Skills</div><div>Pounce · 1d8 + STR · Howl (allies +1 to hit)</div></div>
+<div class="sec"><div class="t">Auras</div><div class="aura" style="--a:#5fd08a"><i></i>Pack spirit · allies · +2 damage while in range<span>3 squares</span></div><div class="aura" style="--a:#e07a7a"><i></i>Chilling howl · enemies · 1 Frost stack each turn<span>2 squares</span></div></div>
+<div class="note">No Inventory, Equipment or Resources here: this wolf does not use them, so they are not shown at all.</div></div></div><div class="col"><div class="pan" style="width:340px"><div class="cap">Summon settings (GM only)</div>
+<div class="feat"><span>Attributes</span><span class="sw on"></span><span>HP</span><span class="sw on"></span><span>Resources</span><span class="sw"></span><span>Skills</span><span class="sw on"></span><span>Effects and stacks</span><span class="sw on"></span><span>Inventory</span><span class="sw"></span><span>Equipment</span><span class="sw"></span><span>Auras</span><span class="sw on"></span></div>
+<div class="cap" style="margin-top:6px">Aura</div>
+<div class="fr"><span class="lbl">Range</span><span class="in">3</span> squares</div><div class="fr"><span class="lbl">Who</span><span class="seg"><span class="on">Allies</span><span>Enemies</span><span>Everyone</span><span>Summoner</span><span>Category</span></span></div>
+<div class="fr"><span class="lbl">Gives</span><span class="in">Pack Spirit (effect)</span></div><div class="fr"><span class="lbl">How</span><span class="seg"><span class="on">While inside</span><span>On entering</span><span>Each turn</span><span>Lingers 2 turns</span></span></div>
+<div class="note">Allies and enemies follow the token disposition (friendly / hostile), so it works without D&D rules. Add as many auras as you want.</div></div></div><div class="col"><div class="pan" style="width:340px"><div class="cap">Item or skill → Summons page</div>
+<div class="fr"><span class="lbl">Summons</span><span class="in">Spirit Wolf ▾</span></div>
+<div class="fr"><span class="lbl">How many</span><span class="seg"><span class="on">One</span><span>Several (max 3)</span><span>New replaces old</span></span></div>
+<div class="fr"><span class="lbl">Cost to call</span><span class="in">10</span> <span class="in">MP ▾</span></div>
+<div class="fr"><span class="lbl">Lasts</span><span class="seg"><span>Until dismissed</span><span class="on">Some turns</span></span></div> <div class="fr"><span class="lbl">Turns</span><span class="in">3</span></div>
+<div class="fr"><span class="lbl">Keep-up</span><span class="in">5</span> <span class="in">MP ▾</span> <span class="dim">each turn</span></div>
+<div class="fr"><span class="lbl">Needs item</span><span class="in">Wolf Totem ▾</span> <span class="seg"><span>Owned</span><span class="on">Equipped</span><span>Used up on call</span><span>Used each turn</span></span></div>
+<div class="fr"><span class="lbl">Ends when</span><span class="seg"><span class="on">Can't pay</span><span>Item gone</span><span>Summoner down</span></span></div>
+<div class="note">The cost uses the item's own Cost to use (already built). Skill trees unlock it like any skill.</div></div></div></div>
+<div class="row"><div class="col"><div class="cap2 gold">On the scene (GM, or the summoner hovering)</div><div class="scene"><div class="ring" style="--a:#5fd08a;left:170px;top:60px;width:220px;height:220px"></div><div class="ring" style="--a:#e07a7a;left:205px;top:95px;width:150px;height:150px"></div>
+<div class="tok" style="left:120px;top:150px"></div><div class="tok s" style="left:258px;top:148px"></div><div class="tok" style="left:400px;top:120px;border-color:#e07a7a"></div>
+<div class="chip2" style="left:236px;top:122px">Spirit Wolf · Aria · 3 turns · −5 MP</div></div></div><div class="col"><div class="cap2 gold">Chat</div><div class="chat"><b>Aria Vel calls Spirit Wolf</b><span class="dim">−10 MP · lasts 3 turns · −5 MP each turn</span></div><div class="chat" style="border-color:#e07a7a"><b>Spirit Wolf fades</b><span class="dim">Aria could not pay 5 MP at the start of her turn.</span></div></div>
+<div class="col"><div class="fix"><b class="gold">Decision:</b> A Summon is a new kind next to NPC, Boss and Mob (an NPC actor underneath), not a brand-new actor type. That keeps tokens, HP, conditions, combat and other modules working. A new actor type would break dnd5e features and many modules.</div>
+<div class="fix"><b class="gold">Decision:</b> Each call places its own token copy, so two wolves are two separate creatures. Players can't create tokens in Foundry, so the GM has to be online when someone summons (same as dropping loot).</div>
+<div class="fix"><b class="gold">Decision:</b> Auras are checked when tokens move and at each turn, by the GM's client. Ranges show as rings while the GM or the summoner hovers the summon, never all the time.</div></div></div>
+<div class="h2"><i>2</i>Expanded economy</div>
+<div class="row"><div class="col"><div class="pan" style="width:520px"><div class="cap">Buxa settings → Economy</div>
+<div class="fr"><span class="lbl">Money is</span><span class="seg"><span>Numbers</span><span>Coin items</span><span class="on">Both</span></span></div>
+<div class="row2"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg"><b>Gold</b><span>= 5 Silver</span><span class="x">item: Gold Coin · Turn item into number ✓</span></div>
+<div class="row2"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg"><b>Silver</b><span>= 5 Copper</span><span class="x">item: Silver Coin ✓</span></div>
+<div class="row2"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg"><b>Copper</b><span class="dim">base of its group</span><span class="x">item: Copper Coin ✓</span></div>
+<div class="row2"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg"><b>Soul Shards</b><span class="dim">no exchange</span><span class="x">numbers only</span></div>
+<div class="row2"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg"><b>Arena Points</b><span class="dim">no exchange</span><span class="x">numbers only · tournament rewards</span></div>
+<span class="in" style="align-self:flex-start">+ Currency</span>
+<div class="note">A currency is in an exchange group (Gold/Silver/Copper) or stands alone (Soul Shards). Shops, prices, quest rewards and GM rewards pick which currency they use.</div></div></div><div class="col"><div class="pan" style="width:420px"><div class="cap">On the character sheet</div><div class="curr">
+<span class="cur" style="--c:#f2ca43"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg"><b>125</b> Gold</span><span class="cur" style="--c:#c0c0c0"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg"><b>32</b> Silver</span><span class="cur" style="--c:#c8a0ff"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg"><b>7</b> Soul Shards</span><span class="cur" style="--c:#5aa0ff"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg"><b>340</b> Arena Points</span></div>
+<span class="in" style="align-self:flex-start">Exchange…</span>
+<div class="note">Only the currencies the GM turned on. Many currencies wrap; a zero balance can be hidden.</div></div><div class="fix"><b class="gold">Decision:</b> Today's coin ladder becomes one exchange group (Gold / Silver / Copper) with “Turn item into number” on. Existing shop prices keep working; you can switch the world to numbers only whenever you want.</div></div><div class="col"><div class="cap2 gold">Right-click a coin item</div><div class="menu"><span class="g">Convert 150 Gold Coin → +150 Gold</span><span>Inspect</span><span>Drop</span></div>
+<div class="cap2 gold">Exchange (player)</div><div class="pan" style="width:300px"><div class="fr"><span class="lbl">From</span><span class="in">23</span> <span class="in">Silver ▾</span></div><div class="fr"><span class="lbl">To</span><span class="in">Gold ▾</span></div><div style="font-size:13px">You get <b>4 Gold</b>; <b>3 Silver</b> stay (not enough for another Gold).</div><span class="in" style="align-self:flex-start;border-color:#d9b25a;color:#d9b25a">Exchange</span></div></div></div>
+</div></body></html>
