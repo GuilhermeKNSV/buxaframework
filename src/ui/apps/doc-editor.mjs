@@ -1,7 +1,7 @@
 import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
-import { FIELDS, SECTIONS, sharedValue, MIXED, parseValues, patchFor } from "../../core/editor/doc-edit.mjs";
+import { SECTIONS, sharedValue, MIXED, parseValues, patchFor, fieldsFor } from "../../core/editor/doc-edit.mjs";
 import { validateItemRules, readItemRules, defaultItemRules } from "../../core/items/rules.mjs";
 
 /**
@@ -18,7 +18,7 @@ export function createDocEditorClass({ api }, BuxaAppMixin, { env, gateway }) {
   const F = (k, d) => env.game.i18n.format(k, d);
   // A plain item (or one with an unreadable flag) starts from complete default rules, never from a partial object.
   const rulesOf = (doc) => readItemRules(doc._source?.flags?.[MODULE_ID]?.item) ?? defaultItemRules();
-  const choiceLabel = (f, c) => (f.id === "rarity" ? L(`BUXA.Rarity.${c}`) : f.id === "disposition" ? L(`BUXA.Doc.Disposition.${c}`) : L(`BUXA.Doc.Display.${c}`));
+  const choiceLabel = (f, c) => (f.id === "rarity" ? L(`BUXA.Rarity.${c}`) : f.id === "disposition" ? L(`BUXA.Doc.Disposition.${c}`) : f.id === "npcKind" ? L(`BUXA.Doc.NpcKind.${c}`) : L(`BUXA.Doc.Display.${c}`));
 
   class DocEditor extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {
     static DEFAULT_OPTIONS = {
@@ -46,7 +46,8 @@ export function createDocEditorClass({ api }, BuxaAppMixin, { env, gateway }) {
 
     async _prepareContext() {
       const docs = this.docs.map((d) => ({ source: d._source, rules: rulesOf(d) }));
-      const fields = FIELDS[this.type];
+      // Board 92: kind-only fields when every selected document is that kind.
+      const fields = fieldsFor(this.type, docs);
       // "Max per stack" only means something for stackable items (shown when on, or when the selection differs).
       const stackable = "stackable" in this.raw ? this.raw.stackable === true || this.raw.stackable === "true"
         : this.type === "Item" ? sharedValue(fields.find((f) => f.id === "stackable"), docs) !== false : true;

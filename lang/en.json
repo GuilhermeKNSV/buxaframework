@@ -3093,7 +3093,15 @@
         "rarity": "Rarity",
         "stackable": "Stackable",
         "stackMax": "Max per stack",
-        "canEquip": "Can be equipped"
+        "canEquip": "Can be equipped",
+        "hpMax": "HP max",
+        "walk": "Walk speed",
+        "cr": "Challenge rating",
+        "npcKind": "Kind",
+        "typeLabel": "Type label",
+        "weight": "Weight",
+        "price": "Price",
+        "quantity": "How many"
       },
       "Disposition": {
         "0": "Neutral",
@@ -3124,7 +3132,12 @@
         "gm": "Only the GM can edit documents here.",
         "bad": "Check: {fields}."
       },
-      "QuickEdit": "Quick edit"
+      "QuickEdit": "Quick edit",
+      "NpcKind": {
+        "npc": "NPC",
+        "boss": "Boss",
+        "mob": "Mob"
+      }
     },
     "Sb": {
       "Title": "Sidebar buttons",

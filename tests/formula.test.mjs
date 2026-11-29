@@ -157,3 +157,24 @@ group("several rolls on one item (board 92)", () => {
     expect(errs).toEqual(["rollUse: each, sum or pick", "dice[0].cost.resource: pick a resource"]);
   });
 });
+
+import { fieldsFor, patchFor } from "../src/core/editor/doc-edit.mjs";
+group("quick edit fits what is selected (board 92)", () => {
+  const ids = (type, docs) => fieldsFor(type, docs).map((f) => f.id);
+  it("kind-only fields show only when every selected thing is that kind", () => {
+    const npc = { source: { type: "npc" } };
+    const pc = { source: { type: "character" } };
+    expect(ids("Actor", [npc, npc])).toEqual(expect.arrayContaining(["hpMax", "cr", "npcKind"]));
+    expect(ids("Actor", [npc, pc])).toEqual(expect.arrayContaining(["hpMax", "walk"]));
+    expect(ids("Actor", [npc, pc])).not.toContain("cr");
+    const sword = { source: {}, rules: { kind: "item" } };
+    const spell = { source: {}, rules: { kind: "magic" } };
+    expect(ids("Item", [sword])).toEqual(expect.arrayContaining(["weight", "price", "quantity", "typeLabel"]));
+    expect(ids("Item", [sword, spell])).not.toContain("weight");
+    expect(ids("Item", [sword, spell])).toContain("typeLabel");
+  });
+  it("an NPC's kind writes the flag with its version; a type label goes into the rules", () => {
+    expect(patchFor("Actor", { npcKind: "boss" }, { type: "npc" }, null).update).toEqual({ "flags.buxaframework.npc.kind": "boss", "flags.buxaframework.npc.schemaVersion": 1 });
+    expect(patchFor("Item", { typeLabel: "Sword" }, {}, { rarity: "rare" }).rules).toEqual({ rarity: "rare", typeLabel: "Sword" });
+  });
+});
