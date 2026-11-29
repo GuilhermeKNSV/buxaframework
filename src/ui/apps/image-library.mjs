@@ -101,7 +101,18 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
         e.stopImmediatePropagation();
         this.#togglePicked(t.dataset.libTile);
       }, { capture: true });
-      sc.listen(root, "dblclick", (e) => { const t = e.target.closest?.("[data-lib-tile]"); if (t) this.#finish(t.dataset.libTile); });
+      // A double-click finishes; with pictures already Ctrl-picked it adds this one and brings all of them (owner 2026-11-29).
+      sc.listen(root, "dblclick", (e) => {
+        const t = e.target.closest?.("[data-lib-tile]");
+        if (!t) return;
+        const s = this.s;
+        if (s.multi && s.picked.length) {
+          const p = t.dataset.libTile;
+          const all = s.picked.includes(p) || s.picked.length >= s.multi ? s.picked : [...s.picked, p];
+          return this.#finish([...all]);
+        }
+        return this.#finish(t.dataset.libTile);
+      });
       sc.listen(root, "pointerover", (e) => { const t = e.target.closest?.("[data-lib-tile]"); if (t) this.#peek(t.dataset.libTile); });
       sc.listen(root, "pointerout", (e) => {
         if (e.target.closest?.("[data-lib-tile]") && !e.relatedTarget?.closest?.("[data-lib-tile]")) this.#peek(this.s.selected);
