@@ -166,7 +166,7 @@
   {{/if}}
 
   <h3 class="bxf-fx__sect">{{localize "BUXA.Fx.Sect.description"}}</h3>
-  <textarea class="bxf-config__textarea" data-path="description" maxlength="2000" rows="3" placeholder="{{localize "BUXA.Fx.DescPlaceholder"}}" aria-label="{{localize "BUXA.Fx.Sect.description"}}">{{description}}</textarea>
+  <textarea class="bxf-config__textarea" data-path="description" rows="3" placeholder="{{localize "BUXA.Fx.DescPlaceholder"}}" aria-label="{{localize "BUXA.Fx.Sect.description"}}">{{description}}</textarea>
   <div class="bxf-fx__grid">
     <span class="bxf-fx__cap">{{localize "BUXA.Fx.Discovery"}}</span>
     <div class="bxf-seg bxf-seg--sm">{{#each discovery}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>

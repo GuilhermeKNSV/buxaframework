@@ -17,7 +17,8 @@ export const LINE_ICONS = Object.freeze(["bolt", "frost", "fire", "star", "skull
 export const DECORATION_KINDS = Object.freeze(["divider", "symbols", "text", "spacer"]);
 export const DECORATION_PLACES = Object.freeze(["beforeDice", "afterDice", "beforeDescription"]);
 export const TYPE_LABEL_MAX = 48;
-const TEXT_MAX = 2000;
+// Owner 2026-11-28: "remove limit on text" — only a safety cap so one item cannot bloat the world.
+const TEXT_MAX = 100000;
 const LABEL_MAX = 40;
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
@@ -82,7 +83,7 @@ export function validateDecorations(list, err) {
       if (!(typeof d.glyph === "string" && [...d.glyph].length >= 1 && [...d.glyph].length <= 2)) err(`${f}.glyph`, "one symbol");
       if (!(Number.isInteger(d.count) && d.count >= 1 && d.count <= 12)) err(`${f}.count`, "1 to 12");
     }
-    if (d.kind === "text" && !(typeof d.text === "string" && d.text.length >= 1 && d.text.length <= 120)) err(`${f}.text`, "text of 1 to 120 characters");
+    if (d.kind === "text" && !(typeof d.text === "string" && d.text.length >= 1 && d.text.length <= TEXT_MAX)) err(`${f}.text`, "write the text");
     if (d.color !== undefined && !isColorStyle(d.color)) err(`${f}.color`, "neutral, item rarity, a rarity or a #rrggbb colour");
     return undefined;
   });

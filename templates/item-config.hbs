@@ -124,7 +124,7 @@
         <div class="bxf-trow bxf-deco-row">
           <span class="bxf-chip">{{kindLabel}}</span>
           {{#if isSymbols}}<input type="text" class="bxf-deco-row__glyph" maxlength="2" data-path="{{path}}.glyph" value="{{glyph}}" aria-label="{{localize "BUXA.Writing.Glyph"}}"><input type="text" inputmode="numeric" class="bxf-num bxf-deco-row__count" data-path="{{path}}.count" data-type="int" value="{{count}}" aria-label="{{localize "BUXA.Writing.Count"}}">{{/if}}
-          {{#if isText}}<input type="text" class="bxf-deco-row__text" maxlength="120" data-path="{{path}}.text" value="{{text}}" aria-label="{{localize "BUXA.Writing.Deco.text"}}">{{/if}}
+          {{#if isText}}<input type="text" class="bxf-deco-row__text" data-path="{{path}}.text" value="{{text}}" aria-label="{{localize "BUXA.Writing.Deco.text"}}">{{/if}}
           <select data-path="{{path}}.place" aria-label="{{localize "BUXA.Writing.PlaceLabel"}}">{{#each place}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
           <span class="bxf-swatch" style="background: {{color.swatch}}"></span>
           <select data-path="{{color.path}}" aria-label="{{localize "BUXA.Writing.ColorLabel"}}">{{#each color.options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}{{#each color.rarities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>

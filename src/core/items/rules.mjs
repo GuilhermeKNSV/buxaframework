@@ -24,7 +24,7 @@ import { validateRoleplay } from "./roleplay.mjs";
  */
 export const ITEM_RULES_VERSION = 1;
 
-export const LIMITS = Object.freeze({ dice: 20, increases: 40, effects: 20, diceCount: 100, maxUses: 999999, text: 2000, label: 40 });
+export const LIMITS = Object.freeze({ dice: 20, increases: 40, effects: 20, diceCount: 100, maxUses: 999999, text: 100000, label: 40 });
 export const DISCOVERY = Object.freeze(["revealed", "locked", "hidden", "gmOnly"]);
 export const ROLL_MODES = Object.freeze(["normal", "advantage", "disadvantage"]);
 export const MODIFIER_KINDS = Object.freeze(["none", "attribute", "proficiency"]);

@@ -23,6 +23,8 @@ const localize = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
 const format = (key, data) => localize(key).replace(/\{(\w+)\}/g, (_, k) => data[k]);
 Handlebars.registerHelper("localize", localize);
 Handlebars.registerHelper("or", (...a) => a.slice(0, -1).some(Boolean));
+Handlebars.registerHelper("eq", (a, b) => a === b);
+Handlebars.registerPartial("bxf-rich", readFileSync(`${root}templates/rich-text.hbs`, "utf8"));
 const template = Handlebars.compile(readFileSync(`${root}templates/item-sheet.hbs`, "utf8"));
 const icon = (p) => pathToFileURL(foundryPublic + p).href;
 const labels = { str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intelligence", wis: "Wisdom", cha: "Charisma" };
@@ -51,6 +53,8 @@ const CASES = [
     description: { mode: "standard", text: "Arco curto de madeira e corda.", pieces: [] } }), { actor: null, native: { type: "weapon", subtype: "simpleR" } }],
   // ADR 0017: a DNA's card (badge, the fields it fits, what it gives while active).
   ["DNA", "icons/creatures/mammals/humanoid-wolf-dog-blue.webp", base({ rarity: "epic", typeLabel: "Race", kind: "dna", dna: { fields: ["race", "subrace"] }, increases: [inc("con", 2)], effects: [{ id: "e", text: "Heals 2 HP at the start of each turn.", discovery: "revealed" }] })],
+  // Owner 2026-11-28: written formatting (bullets, gap, divider, bold, italic).
+  ["Formatted text", "icons/sundries/books/book-red-exclamation.webp", base({ rarity: "legendary", typeLabel: "Race", description: { mode: "standard", text: "* Para um Saiyajin, cada batalha é uma oportunidade de **crescimento**.\n\n* Embora muitos os considerem *impulsivos*, poucos negam sua capacidade de evolução.\n---\nQuando pressionados ao extremo, despertam forças adormecidas.", pieces: [] } })],
   ["Rich (good)", crown.img.replace(/^.*?icons\//, "icons/"), sampleRules(crown)]
 ];
 
