@@ -221,7 +221,8 @@
     background: color-mix(in srgb, var(--bxf-accent) 12%, var(--bxf-surface-1)); font-size: 14px; color: var(--bxf-ink); }
   .bxf .bxf-rewardbar > i { color: var(--bxf-accent); }
   .bxf .bxf-rewardbar span { flex: 1; min-width: 0; }
-  .bxf .bxf-config.is-reward .bxf-config__group:not([data-bxf-tab="function"], [data-bxf-tab="effects"], [data-bxf-tab="skills"]) { display: none; }
+  /* Board 84 split Function into Dice, Bonuses, Stacks and Powers (tabs "fn-…"): all of them stay. */
+  .bxf .bxf-config.is-reward .bxf-config__group:not([data-bxf-tab="function"], [data-bxf-tab^="fn-"], [data-bxf-tab="effects"], [data-bxf-tab="skills"]) { display: none; }
   /* A branch's reward can add moves (owner example B); other items have nothing to add on the Skills page. */
   .bxf .bxf-config.is-reward:not(.is-reward-branch) .bxf-config__group[data-bxf-tab="skills"] { display: none; }
   .bxf .bxf-config.is-reward .bxf-copybar { display: none; }
