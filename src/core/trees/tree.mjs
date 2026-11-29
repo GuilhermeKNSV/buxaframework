@@ -33,6 +33,16 @@ export const PROGRESS = Object.freeze(["individual", "shared"]);
 export const SIZES = Object.freeze(["xs", "sm", "md", "lg", "xl"]);
 export const SIZE_PX = Object.freeze({ xs: 32, sm: 44, md: 54, lg: 64, xl: 84 });
 export const SHAPES = Object.freeze(["square", "round", "diamond", "hex"]);
+/** Owner 2026-11-29: a line's own look — colour (#rrggbb), style, width (missing = the tree's usual line). */
+export const LINK_STYLES = Object.freeze(["solid", "dashed", "dotted"]);
+export const LINK_WIDTHS = Object.freeze(["thin", "normal", "thick"]);
+export function readLinkLook(l) {
+  const out = {};
+  if (typeof l?.color === "string" && /^#[0-9a-f]{6}$/i.test(l.color)) out.color = l.color.toLowerCase();
+  if (LINK_STYLES.includes(l?.style) && l.style !== "solid") out.style = l.style;
+  if (LINK_WIDTHS.includes(l?.width) && l.width !== "normal") out.width = l.width;
+  return out;
+}
 export const HIDDEN = Object.freeze(["no", "shape", "none"]);
 export const REWARD_KINDS = Object.freeze(["item", "skill", "effect", "stat", "exchange", "upgrade", "remove", "tree"]);
 export const SWAPS = Object.freeze(["free", "peace", "item"]);
@@ -138,7 +148,7 @@ export function readTree(flag) {
     if (seen.has(k)) return false;
     seen.add(k);
     return true;
-  }).map((l) => (l.or === true ? { a: l.a, b: l.b, both: false, or: true } : { a: l.a, b: l.b, both: l.both === true }));
+  }).map((l) => ({ ...(l.or === true ? { a: l.a, b: l.b, both: false, or: true } : { a: l.a, b: l.b, both: l.both === true }), ...readLinkLook(l) }));
   const groups = (Array.isArray(flag.groups) ? flag.groups : []).slice(0, TREE_LIMITS.groups).filter((g) => isPlainObject(g) && ID.test(g.id ?? "")).map((g) => ({
     id: g.id, x: num(g.x), y: num(g.y), w: Math.max(40, num(g.w, 200)), h: Math.max(40, num(g.h, 200)), color: color(g.color, "#d9b25a"), name: str(g.name, TREE_LIMITS.name), bg: str(g.bg, 400),
     capstone: ID.test(g.capstone) && nodes[g.capstone] ? g.capstone : ""

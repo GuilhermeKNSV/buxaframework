@@ -51,7 +51,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
     }
 
     draft = null;
-    sel = { nodes: [], group: null };
+    sel = { nodes: [], group: null, link: null };
     tab = "node";
     rankAt = 0;
     snapOn = true;
@@ -73,7 +73,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       this.canvas = createTreeCanvas(stage, {
         editing: true,
         onPointerDown: (e, id, at) => this.#down(e, id, at),
-        onClick: (id) => { if (!id && !this.op) this.#select([], null); },
+        onClick: (id) => { if (!id && !this.op && !this.linkClick) this.#select([], null); this.linkClick = false; },
         onContext: (e, id, at) => this.#context(e, id, at),
         onDouble: (_e, id, at) => { if (!id) this.#addAt(at[0], at[1]); },
         // A menu stays where it opened: zooming or moving the view closes it.
@@ -134,7 +134,8 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
         ctx.fillRect(x2 - 6, y2 - 6, 12, 12);
       }
       // The line a right-click menu is about.
-      const ml = this.menuLine && this.draft.links.includes(this.menuLine) ? this.menuLine : null;
+      // …or the line picked by a click (owner 2026-11-29).
+      const ml = this.menuLine && this.draft.links.includes(this.menuLine) ? this.menuLine : this.sel.link !== null ? this.draft.links[this.sel.link] ?? null : null;
       if (ml && this.draft.nodes[ml.a] && this.draft.nodes[ml.b]) {
         const [na, nb] = [this.draft.nodes[ml.a], this.draft.nodes[ml.b]];
         const [ax, ay] = g.toScreen(na.x, na.y);
@@ -203,7 +204,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       this.future = [];
       this.draft = next;
       this.dirty = true;
-      this.sel.nodes = this.sel.nodes.filter((id) => next.nodes[id]);
+      this.sel.nodes = this.sel.nodes.filter((id) => next.nodes[id]); if (this.sel.link !== null && !next.links[this.sel.link]) this.sel.link = null;
       if (this.sel.group && !next.groups.some((g) => g.id === this.sel.group)) this.sel.group = null;
       this.#paint(reindex);
       this.#inspector();
@@ -216,16 +217,16 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       to.push(this.draft);
       this.draft = from.pop();
       this.dirty = true;
-      this.sel.nodes = this.sel.nodes.filter((id) => this.draft.nodes[id]);
+      this.sel.nodes = this.sel.nodes.filter((id) => this.draft.nodes[id]); if (this.sel.link !== null && !this.draft.links[this.sel.link]) this.sel.link = null;
       if (this.sel.group && !this.draft.groups.some((g) => g.id === this.sel.group)) this.sel.group = null;
       this.#paint(true);
       this.#inspector();
     }
 
-    #select(nodes, group = null) {
+    #select(nodes, group = null, link = null) {
       // Only nodes that exist (an add refused by a full tree must not leave a phantom selection behind).
       nodes = nodes.filter((id) => this.draft.nodes[id]);
-      this.sel = { nodes, group };
+      this.sel = { nodes, group, link: this.draft.links[link] ? link : null };
       this.rankAt = 0;
       this.canvas.select(nodes);
       this.canvas.redraw();
@@ -267,6 +268,9 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
         if (nodes.includes(id)) this.#start(e, { kind: "move", from: at, base: this.draft, ids: [...nodes], moved: false });
         return true;
       }
+      // Owner 2026-11-29: a click on a line picks it (its colour, style, ends in the side panel).
+      const li = E.linkAt(this.draft, at[0], at[1], 8 / this.canvas.view.scale);
+      if (li >= 0) { this.linkClick = true; this.#select([], null, li); return true; }
       const hit = this.#groupAt(at);
       if (hit) { this.#select([], hit.g.id); return this.#start(e, { kind: hit.part === "corner" ? "size" : "group", from: at, base: this.draft, g: { ...hit.g } }); }
       // Board 61: a drag on empty space selects (Shift adds to the selection).
@@ -501,7 +505,8 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       const ctrl = e.ctrlKey || e.metaKey;
       const ids = this.sel.nodes;
       // Escape first clears the selection; with nothing selected it closes the window as usual.
-      if (e.key === "Escape" && (ids.length || this.sel.group)) { e.stopPropagation(); return this.#select([]); }
+      if (e.key === "Escape" && (ids.length || this.sel.group || this.sel.link !== null)) { e.stopPropagation(); return this.#select([]); }
+      if ((e.key === "Delete" || e.key === "Backspace") && this.sel.link !== null && !ids.length) { e.preventDefault(); const li = this.sel.link; this.#select([]); return this.#commit(E.disconnect(this.draft, li)); }
       if (ctrl && e.key.toLowerCase() === "z") { e.preventDefault(); return this.#undo(!e.shiftKey); }
       if (ctrl && e.key.toLowerCase() === "y") { e.preventDefault(); return this.#undo(false); }
       if (ctrl && e.key.toLowerCase() === "a") { e.preventDefault(); return this.#select(Object.keys(this.draft.nodes)); }

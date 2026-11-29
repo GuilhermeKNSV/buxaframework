@@ -125,7 +125,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
       const b = data.tree.nodes[l.b];
       if (!a || !b || !shown(a.id) || !shown(b.id)) continue;
       if (!ids.has(a.id) && !ids.has(b.id) && !crosses(a, b, box)) continue;
-      if (l.or) paintOr(a, b, s); else if (paintLink(a, b, s, t)) flowing = true;
+      if (l.or) paintOr(a, b, s); else if (paintLink(a, b, s, t, l)) flowing = true;
     }
     const detail = s * 44;
     let pulsing = false;
@@ -278,7 +278,8 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
   }
 
   /** → true when the line flows (asks for another frame). */
-  function paintLink(a, b, s, t = 0) {
+  function paintLink(a, b, s, t = 0, l = {}) {
+    const wk = l.width === "thin" ? 0.6 : l.width === "thick" ? 1.7 : 1; // owner 2026-11-29: a line's own look
     const sa = stateOf(a.id);
     const sb = stateOf(b.id);
     const on = (st) => st === "learned" || st === "maxed";
@@ -291,17 +292,19 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
       ctx.lineWidth = Math.max(1.5, 3 * s);
       ctx.setLineDash([7 * Math.max(0.5, s), 5 * Math.max(0.5, s)]);
     } else if (on(sa) && on(sb)) {
-      ctx.strokeStyle = colorOf(b);
-      ctx.lineWidth = Math.max(1.5, 4 * s);
+      ctx.strokeStyle = l.color ?? colorOf(b);
+      ctx.lineWidth = Math.max(1.5, 4 * s * wk);
       if (data.look === "stars" && s > 0.25) { ctx.shadowColor = colorOf(b); ctx.shadowBlur = 8; }
     } else if ((on(sa) && sb === "can") || (on(sb) && sa === "can")) {
-      ctx.strokeStyle = "#8b95a8";
-      ctx.lineWidth = Math.max(1, 3 * s);
+      ctx.strokeStyle = l.color ?? "#8b95a8";
+      ctx.lineWidth = Math.max(1, 3 * s * wk);
       ctx.setLineDash([6 * Math.max(0.5, s), 5 * Math.max(0.5, s)]);
     } else {
-      ctx.strokeStyle = lit.size && (lit.has(a.id) || lit.has(b.id)) ? "#d9b25a" : "#2c3652";
-      ctx.lineWidth = Math.max(1, 3 * s);
+      ctx.strokeStyle = lit.size && (lit.has(a.id) || lit.has(b.id)) ? "#d9b25a" : l.color ?? "#2c3652";
+      if (l.color && !(lit.size && (lit.has(a.id) || lit.has(b.id)))) ctx.globalAlpha = 0.6;
+      ctx.lineWidth = Math.max(1, 3 * s * wk);
     }
+    if (l.style && !ctx.getLineDash().length) ctx.setLineDash(l.style === "dashed" ? [10 * Math.max(0.5, s), 7 * Math.max(0.5, s)] : [0.1, 8 * Math.max(0.5, s) * wk]);
     ctx.beginPath();
     ctx.moveTo(ax, ay);
     ctx.lineTo(bx, by);

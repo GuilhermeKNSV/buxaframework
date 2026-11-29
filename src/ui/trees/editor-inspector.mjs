@@ -22,6 +22,22 @@ export function inspectorView(draft, sel, tab, rankAt, ctx) {
       return { mode: "group", group: { name: g.name, color: g.color, bg: g.bg ?? "", inside, hasInside: inside.length > 0 } };
     }
   }
+  // Owner 2026-11-29: a picked line.
+  const link = sel.link !== null && sel.link !== undefined ? draft.links[sel.link] : null;
+  if (link && !nodes.length) {
+    const all = Object.values(draft.nodes).map((x) => ({ id: x.id, label: x.label || x.id }));
+    const kind = link.or ? "or" : link.both ? "both" : "to";
+    return {
+      mode: "link",
+      link: {
+        a: all.map((x) => ({ ...x, on: x.id === link.a })), b: all.map((x) => ({ ...x, on: x.id === link.b })),
+        kinds: ["to", "both", "or"].map((id) => ({ id, label: L(`BUXA.TreeEd.Link.${id}`), on: id === kind })), oneWay: kind === "to",
+        styles: ["solid", "dashed", "dotted"].map((id) => ({ id, label: L(`BUXA.TreeEd.LineStyle.${id}`), on: id === (link.style ?? "solid") })),
+        widths: ["thin", "normal", "thick"].map((id) => ({ id, label: L(`BUXA.TreeEd.LineWidth.${id}`), on: id === (link.width ?? "normal") })),
+        color: link.color ?? "#8b95a8", hasColor: Boolean(link.color)
+      }
+    };
+  }
   if (!nodes.length) {
     return {
       mode: "tree",

@@ -30,3 +30,24 @@ describe("show only N nodes ahead (board 91)", () => {
     expect([...foggedNodes(t, p)].sort()).toEqual(["f", "g"]);
   });
 });
+
+import { patchLink, relink, setLinkType } from "../src/core/trees/edit.mjs";
+describe("editing a line (owner 2026-11-29)", () => {
+  const t = () => make(undefined);
+  it("colour, style and width are kept, cleared with null, and survive a type change", () => {
+    let x = patchLink(t(), 0, { color: "#FF0000", style: "dashed", width: "thick" });
+    expect(x.links[0]).toMatchObject({ a: "s", b: "a", color: "#ff0000", style: "dashed", width: "thick" });
+    x = setLinkType(x, 0, "both");
+    expect(x.links[0]).toMatchObject({ both: true, color: "#ff0000" });
+    x = patchLink(x, 0, { color: null, style: "solid" });
+    expect(x.links[0].color).toBeUndefined();
+    expect(x.links[0].style).toBeUndefined();
+    expect(readTree({ ...x, schemaVersion: 1 }).links[0]).toMatchObject({ width: "thick" });
+  });
+  it("an end moves to another node, never onto itself or onto a pair already joined", () => {
+    expect(relink(t(), 0, "b", "c").links[0]).toMatchObject({ a: "s", b: "c" });
+    expect(relink(t(), 0, "b", "s")).toEqual(t());
+    expect(relink(t(), 0, "b", "b").links[0]).toMatchObject({ a: "s", b: "b" });
+    expect(relink(t(), 1, "b", "s").links[1]).toMatchObject({ a: "a", b: "b" });
+  });
+});

@@ -4067,7 +4067,23 @@
       "FogSay": "Further nodes read \"?\". Learning a node shows the next ones. A node can set its own number for the nodes after it.",
       "NodeFogOn": "From here on, only nodes just ahead",
       "NodeFogSay": "The nodes after this one show only this many ahead; the rest of the tree keeps its own setting.",
-      "HowTo": "How to use the editor"
+      "HowTo": "How to use the editor",
+      "LineCap": "This line",
+      "LineFrom": "From",
+      "LineTo": "To",
+      "LineLook": "Look",
+      "LineUsual": "Usual colour",
+      "LineDelete": "Remove this line",
+      "LineStyle": {
+        "solid": "Solid",
+        "dashed": "Dashed",
+        "dotted": "Dotted"
+      },
+      "LineWidth": {
+        "thin": "Thin",
+        "normal": "Normal",
+        "thick": "Thick"
+      }
     },
     "TreeOverview": {
       "Title": "Overview · {name}",

@@ -689,3 +689,9 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - An item with 2+ dice rows: "Using the item" Each on its own / All added / Pick one; each row can cost a resource. Right-click the item: "Use · Cut", "Use · Sweep".
 - Quick edit (one or many): NPCs only → HP max, walk speed, CR, kind; items only → weight, price, how many; type label for any items.
 - Looks window: "In the combat banner" framing per look; check the turn carousel.
+
+## Skill tree fixes (2026-11-29)
+- Tree settings → a point type's picture, the tree picture, a node's picture, backgrounds: Buxa's picture picker.
+- Tree editor: the how-to is under "How to use the editor" (closed). Node look: Tiny / Small / Medium / Big / Huge and Square / Round / Diamond / Hexagon.
+- Click a line: change From / To, Leads to / Both ways / Or, flip, colour (or usual), Solid / Dashed / Dotted, Thin / Normal / Thick, remove (Delete key works too).
+- Stat rewards and attribute needs list the world's Buxa attributes (Buxa-only too) and proficiencies; with Power Level on, level needs and level points follow it; a DNA reward is never given twice.

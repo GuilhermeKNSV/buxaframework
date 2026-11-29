@@ -31,6 +31,21 @@
 </div>
 {{/if}}
 
+{{#if (eq mode "link")}}
+<div class="bxf-ti__sec">
+  <span class="bxf-ti__cap">{{localize "BUXA.TreeEd.LineCap"}}</span>
+  <label class="bxf-field"><span>{{localize "BUXA.TreeEd.LineFrom"}}</span><select data-ins="linkA">{{#each link.a}}<option value="{{id}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+  <label class="bxf-field"><span>{{localize "BUXA.TreeEd.LineTo"}}</span><select data-ins="linkB">{{#each link.b}}<option value="{{id}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+  <span class="bxf-seg bxf-seg--sm bxf-ti__wrap">{{#each link.kinds}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-ins-seg="linkKind" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span>
+  {{#if link.oneWay}}<button type="button" class="bxf-btn bxf-btn--quiet" data-ins-do="linkFlip">{{localize "BUXA.TreeEd.Flip"}}</button>{{/if}}
+  <span class="bxf-ti__cap">{{localize "BUXA.TreeEd.LineLook"}}</span>
+  <div class="bxf-ti__row is-wrap"><label class="bxf-field"><span>{{localize "BUXA.Tree.Color"}}</span><input type="color" data-ins="linkColor" value="{{link.color}}"></label>{{#if link.hasColor}}<button type="button" class="bxf-btn bxf-btn--quiet" data-ins-do="linkNoColor">{{localize "BUXA.TreeEd.LineUsual"}}</button>{{/if}}</div>
+  <span class="bxf-seg bxf-seg--sm bxf-ti__wrap">{{#each link.styles}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-ins-seg="linkStyle" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span>
+  <span class="bxf-seg bxf-seg--sm bxf-ti__wrap">{{#each link.widths}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-ins-seg="linkWidth" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span>
+  <button type="button" class="bxf-btn bxf-btn--quiet bxf-btn--danger" data-ins-do="linkDelete">{{localize "BUXA.TreeEd.LineDelete"}}</button>
+</div>
+{{/if}}
+
 {{#if (eq mode "group")}}
 <div class="bxf-ti__sec">
   <span class="bxf-ti__cap">{{localize "BUXA.TreeEd.GroupCap"}}</span>

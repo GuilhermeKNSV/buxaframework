@@ -1,4 +1,4 @@
-import { TREE_LIMITS } from "./tree.mjs";
+import { TREE_LIMITS, readLinkLook } from "./tree.mjs";
 import { RARITIES } from "../rarity.mjs";
 
 /**
@@ -52,7 +52,25 @@ export function connect(tree, a, b, mode = null) {
 
 export const disconnect = (tree, index) => ({ ...tree, links: tree.links.filter((_, j) => j !== index) });
 /** Board 61 (line menu): give a line a type, or flip which way it leads. */
-export const setLinkType = (tree, index, mode) => (tree.links[index] ? { ...tree, links: tree.links.map((l, j) => (j === index ? linkOf(l.a, l.b, mode) : l)) } : tree);
+export const setLinkType = (tree, index, mode) => (tree.links[index] ? { ...tree, links: tree.links.map((l, j) => (j === index ? { ...readLinkLook(l), ...linkOf(l.a, l.b, mode) } : l)) } : tree);
+/** Owner 2026-11-29: a line's look (colour, style, width); a value of null goes back to the tree's usual line. */
+export function patchLink(tree, index, patch) {
+  const l = tree.links[index];
+  if (!l) return tree;
+  const merged = { ...l, ...patch };
+  for (const k of ["color", "style", "width"]) if (patch[k] === null) delete merged[k];
+  const next = { a: l.a, b: l.b, both: l.both, ...(l.or ? { or: true } : {}), ...readLinkLook(merged) };
+  return { ...tree, links: tree.links.map((x, j) => (j === index ? next : x)) };
+}
+/** Move one end of a line to another node (never onto itself, never a second line between the same two nodes). */
+export function relink(tree, index, end, nodeId) {
+  const l = tree.links[index];
+  if (!l || !tree.nodes[nodeId] || !["a", "b"].includes(end)) return tree;
+  const next = { ...l, [end]: nodeId };
+  if (next.a === next.b) return tree;
+  if (tree.links.some((x, j) => j !== index && ((x.a === next.a && x.b === next.b) || (x.a === next.b && x.b === next.a)))) return tree;
+  return { ...tree, links: tree.links.map((x, j) => (j === index ? next : x)) };
+}
 export const flipLink = (tree, index) => (tree.links[index] ? { ...tree, links: tree.links.map((l, j) => (j === index ? { ...l, a: l.b, b: l.a } : l)) } : tree);
 export const modeOfLink = (l) => modeOf(l);
 

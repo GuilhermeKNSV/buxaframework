@@ -58,11 +58,11 @@ const tplList = [{ id: "t1", name: "+1% HP node", node: { ...tree.nodes.iw, labe
 const tplHtml = createEditorShare({ env: { game: { i18n: { localize: L, format: F }, settings: { get: () => ({ schemaVersion: 1, list: tplList }) } } }, newId: () => "x" }).panelHtml();
 const browser = await chromium.launch();
 let failures = 0;
-for (const [name, sel, tab, rank] of [["ranks", ["iw"], "ranks", 4], ["node", ["iw"], "node", 0], ["needs", ["iw"], "needs", 0], ["empty", [], "node", 0], ["group", [], "node", 0], ["templates", [], "node", 0], ["menu", ["b"], "node", 0], ["menu-line", [], "node", 0], ["library", ["iw"], "node", 0], ["node-narrow", ["iw"], "node", 0], ["ranks-narrow", ["iw"], "ranks", 4], ["menu-line-narrow", [], "node", 0]]) {
+for (const [name, sel, tab, rank] of [["ranks", ["iw"], "ranks", 4], ["node", ["iw"], "node", 0], ["needs", ["iw"], "needs", 0], ["empty", [], "node", 0], ["line", [], "node", 0], ["group", [], "node", 0], ["templates", [], "node", 0], ["menu", ["b"], "node", 0], ["menu-line", [], "node", 0], ["library", ["iw"], "node", 0], ["node-narrow", ["iw"], "node", 0], ["ranks-narrow", ["iw"], "ranks", 4], ["menu-line-narrow", [], "node", 0]]) {
   // Narrow: the skill asks for a second, narrow width (~760 px).
   const kind = name.replace(/-narrow$/, "");
   const width = name.endsWith("-narrow") ? 760 : 1240;
-  const panel = ins(inspectorView(tree, { nodes: sel, group: kind === "group" ? "g1" : null }, tab, rank, ctx));
+  const panel = ins(inspectorView(tree, { nodes: sel, group: kind === "group" ? "g1" : null, link: kind === "line" ? 0 : null }, tab, rank, ctx));
   let body = shell({}).replace('<aside class="bxf-te__ins" data-te-ins></aside>', `<aside class="bxf-te__ins" data-te-ins>${panel}</aside>`);
   if (kind === "library") body = body.replace('<aside class="bxf-te__lib" data-te-lib hidden', `<aside class="bxf-te__lib" data-te-lib`).replace('<div class="bxf-te">', '<div class="bxf-te has-lib">').replace(/(<aside class="bxf-te__lib" data-te-lib[^>]*>)<\/aside>/, `$1${libHtml}</aside>`);
   if (kind === "templates") body = body.replace('<div class="bxf-te__tpls" data-te-tpls hidden></div>', `<div class="bxf-te__tpls" data-te-tpls>${tplHtml}</div>`);

@@ -30,6 +30,14 @@ export function createPanelInput({ env, share, newId, abilities = () => [] }) {
       if (rank) { ed.rankAt = Number(rank.dataset.insRank); return ed.inspector(); }
       const seg = e.target.closest("[data-ins-seg]");
       const id = ed.node();
+      // Owner 2026-11-29: a picked line — its type (one way / both ways / either-or), style and width.
+      const li = ed.sel.link;
+      if (seg && li !== null && li !== undefined) {
+        const k = seg.dataset.insSeg;
+        const v = seg.dataset.value;
+        if (k === "linkKind") return ed.commit(E.setLinkType(ed.draft, li, v), { reindex: false });
+        if (k === "linkStyle" || k === "linkWidth") return ed.commit(E.patchLink(ed.draft, li, { [k === "linkStyle" ? "style" : "width"]: v }), { reindex: false });
+      }
       if (seg && id) return ed.commit(E.patchNode(ed.draft, id, { [seg.dataset.insSeg]: seg.dataset.value }), { reindex: false });
       const b = e.target.closest("[data-ins-do]");
       if (!b) return null;
@@ -71,6 +79,9 @@ export function createPanelInput({ env, share, newId, abilities = () => [] }) {
         case "noBg": return ed.commit({ ...t, bg: "" }, { reindex: false });
         case "noGroupBg": return ed.commit(E.patchGroup(t, ed.sel.group, { bg: "" }), { reindex: false });
         case "flow": return ed.commit({ ...t, flow: t.flow === false }, { reindex: false });
+        case "linkFlip": return ed.commit(E.flipLink(t, ed.sel.link), { reindex: false });
+        case "linkNoColor": return ed.commit(E.patchLink(t, ed.sel.link, { color: null }), { reindex: false });
+        case "linkDelete": { const li = ed.sel.link; ed.select([]); return ed.commit(E.disconnect(t, li)); }
         // Board 91: show only N nodes ahead — for the whole tree, or from this node on.
         case "fog": return ed.commit({ ...t, fog: { on: !(t.fog?.on === true), ahead: t.fog?.ahead ?? 1 } }, { reindex: false });
         case "nodeFog": { const n = t.nodes[id]; return ed.commit(E.patchNode(t, id, { fog: { on: !(n?.fog?.on === true), ahead: n?.fog?.ahead ?? 1 } }), { reindex: false }); }
@@ -114,6 +125,9 @@ export function createPanelInput({ env, share, newId, abilities = () => [] }) {
         case "groupCap": return ed.commit(E.patchGroup(t, ed.sel.group, { capstone: v }), keep);
         case "groupName": return ed.commit(E.patchGroup(t, ed.sel.group, { name: v.slice(0, 80) }), keep);
         case "groupColor": return ed.commit(E.patchGroup(t, ed.sel.group, { color: v }), keep);
+        case "linkColor": return ed.commit(E.patchLink(t, ed.sel.link, { color: v }), keep);
+        case "linkA": return ed.commit(E.relink(t, ed.sel.link, "a", v), keep);
+        case "linkB": return ed.commit(E.relink(t, ed.sel.link, "b", v), keep);
         case "fogAhead": return ed.commit({ ...t, fog: { on: true, ahead: Math.max(0, Math.min(20, Math.round(num) || 0)) } }, keep);
         case "nodeFogAhead": return ed.commit(E.patchNode(t, id, { fog: { on: true, ahead: Math.max(0, Math.min(20, Math.round(num) || 0)) } }), keep);
         case "allColor": return ed.commit(ed.sel.nodes.reduce((acc, x) => E.patchNode(acc, x, { color: v }), t), keep);
