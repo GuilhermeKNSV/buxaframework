@@ -213,7 +213,7 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
     accessLines,
     firstProblem,
     // Board 90 A: the small picture framing (whole picture centred until set).
-    thumb: { ...thumbOf(draft), style: thumbStyle(draft) || "--tz:1;--tx:50%;--ty:50%", set: Boolean(draft.thumb) },
+    thumb: { ...thumbOf(draft), whole: thumbOf(draft).fit === "whole", style: thumbStyle(draft) || "--tz:1;--tx:50%;--ty:50%", set: Boolean(draft.thumb) },
     header: { img, name: args.name, color: `var(--bxf-rarity-${rarity.value}-name)`, rarityColor: rarity.color, kind: [rarity.label, draft.typeLabel].filter(Boolean).join(" · ") },
     badges: {
       function: base.groupErrors.function ? null : String(draft.dice.length + draft.increases.length + draft.effects.length || "") || null,

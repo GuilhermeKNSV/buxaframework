@@ -5,8 +5,9 @@ import { validateItemRules, defaultItemRules } from "../src/core/items/rules.mjs
 describe("small picture framing (board 90 A)", () => {
   it("no framing keeps the picture as it was; a framing becomes CSS variables", () => {
     expect(thumbStyle({})).toBe("");
-    expect(thumbOf({})).toEqual({ zoom: 100, x: 50, y: 50 });
-    expect(thumbStyle({ thumb: { zoom: 180, x: 40, y: 22 } })).toBe("--tz:1.8;--tx:40%;--ty:22%");
+    expect(thumbOf({})).toEqual({ zoom: 100, x: 50, y: 50, rot: 0, fit: "fill" });
+    expect(thumbStyle({ thumb: { zoom: 180, x: 40, y: 22 } })).toBe("--tz:1.8;--tx:40%;--ty:22%;--tr:0deg;--tf:cover");
+    expect(thumbStyle({ thumb: { zoom: 60, x: 50, y: 50, rot: -15, fit: "whole" } })).toBe("--tz:0.6;--tx:50%;--ty:50%;--tr:-15deg;--tf:contain");
   });
   it("dragging moves the picture the other way, less when zoomed, and stays inside", () => {
     expect(panThumb({ zoom: 100, x: 50, y: 50 }, 0.1, -0.2)).toEqual({ zoom: 100, x: 40, y: 70 });
@@ -15,8 +16,8 @@ describe("small picture framing (board 90 A)", () => {
   });
   it("checks the values", () => {
     const errs = [];
-    validateThumb({ zoom: 50, x: 120, y: 10 }, (f, m) => errs.push(`${f}: ${m}`));
-    expect(errs).toEqual(["thumb.zoom: 100 to 400 %", "thumb.x: 0 to 100 %"]);
+    validateThumb({ zoom: 10, x: 120, y: 10, rot: 270 }, (f, m) => errs.push(`${f}: ${m}`));
+    expect(errs).toEqual(["thumb.zoom: 25 to 400 %", "thumb.x: 0 to 100 %", "thumb.rot: −180 to 180 degrees"]);
     expect(validateItemRules({ ...defaultItemRules(), thumb: { zoom: 150, x: 30, y: 60 } })).toEqual([]);
   });
 });

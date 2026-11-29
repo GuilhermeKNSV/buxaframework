@@ -370,10 +370,12 @@
       {{!-- Board 90 A: one framing for every small box (DNA fields, collection, directory). --}}
       <div class="bxf-card2">
         <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.Thumb.Title"}}</div><div class="bxf-config__desc">{{localize "BUXA.Thumb.Hint"}}</div></div></div>
-        <div class="bxf-card2__body bxf-thumbed" data-thumb-ed data-zoom="{{thumb.zoom}}" data-x="{{thumb.x}}" data-y="{{thumb.y}}">
+        <div class="bxf-card2__body bxf-thumbed" data-thumb-ed data-zoom="{{thumb.zoom}}" data-x="{{thumb.x}}" data-y="{{thumb.y}}" data-rot="{{thumb.rot}}" data-fit="{{thumb.fit}}">
           <div class="bxf-thumb bxf-thumbed__big" data-thumb-drag style="{{thumb.style}}"><img src="{{header.img}}" alt="" draggable="false"></div>
           <div class="bxf-thumbed__ctl">
-            <label class="bxf-looks__slide"><span>{{localize "BUXA.Thumb.Zoom"}}<em data-thumb-val>{{thumb.zoom}}%</em></span><input type="range" min="100" max="400" step="5" data-thumb-zoom value="{{thumb.zoom}}" aria-label="{{localize "BUXA.Thumb.Zoom"}}"></label>
+            <label class="bxf-looks__slide"><span>{{localize "BUXA.Thumb.Zoom"}}<em data-thumb-val>{{thumb.zoom}}%</em></span><input type="range" min="25" max="400" step="5" data-thumb-zoom value="{{thumb.zoom}}" aria-label="{{localize "BUXA.Thumb.Zoom"}}"></label>
+            <label class="bxf-looks__slide"><span>{{localize "BUXA.Thumb.Turn"}}<em data-thumb-rotval>{{thumb.rot}}°</em></span><input type="range" min="-180" max="180" step="1" data-thumb-rot value="{{thumb.rot}}" aria-label="{{localize "BUXA.Thumb.Turn"}}"></label>
+            <label class="bxf-thumbed__fit"><span class="bxf-switch"><input type="checkbox" data-thumb-fit {{#if thumb.whole}}checked{{/if}}><span></span></span><span>{{localize "BUXA.Thumb.Whole"}}</span></label>
             <p class="bxf-config__desc">{{localize "BUXA.Thumb.How"}}</p>
             <span class="bxf-cap">{{localize "BUXA.Text.ShowsAs"}}</span>
             <div class="bxf-thumbed__previews">

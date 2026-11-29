@@ -7,21 +7,26 @@ import { panThumb, THUMB_DEFAULT } from "../../core/items/thumb.mjs";
  */
 export function wireThumbEditor(root, { scope, get, set }) {
   const edOf = (el) => el?.closest?.("[data-thumb-ed]");
-  const read = (ed) => ({ zoom: Number(ed.dataset.zoom) || THUMB_DEFAULT.zoom, x: Number(ed.dataset.x ?? 50), y: Number(ed.dataset.y ?? 50) });
+  const read = (ed) => ({ zoom: Number(ed.dataset.zoom) || THUMB_DEFAULT.zoom, x: Number(ed.dataset.x ?? 50), y: Number(ed.dataset.y ?? 50),
+    rot: Number(ed.dataset.rot ?? 0) || 0, fit: ed.dataset.fit === "whole" ? "whole" : "fill" });
   /** Show a framing on every box of the editor, without saving. */
   const show = (ed, t) => {
-    ed.dataset.zoom = t.zoom; ed.dataset.x = t.x; ed.dataset.y = t.y;
+    ed.dataset.zoom = t.zoom; ed.dataset.x = t.x; ed.dataset.y = t.y; ed.dataset.rot = t.rot; ed.dataset.fit = t.fit;
     for (const b of ed.querySelectorAll(".bxf-thumb")) {
       b.style.setProperty("--tz", String(t.zoom / 100));
       b.style.setProperty("--tx", `${t.x}%`);
       b.style.setProperty("--ty", `${t.y}%`);
+      b.style.setProperty("--tr", `${t.rot}deg`);
+      b.style.setProperty("--tf", t.fit === "whole" ? "contain" : "cover");
     }
     const val = ed.querySelector("[data-thumb-val]");
     if (val) val.textContent = `${t.zoom}%`;
     const range = ed.querySelector("[data-thumb-zoom]");
     if (range && Number(range.value) !== t.zoom) range.value = String(t.zoom);
+    const rv = ed.querySelector("[data-thumb-rotval]");
+    if (rv) rv.textContent = `${t.rot}°`;
   };
-  const save = (t) => set({ ...get(), thumb: { zoom: Math.round(t.zoom), x: t.x, y: t.y } });
+  const save = (t) => set({ ...get(), thumb: { zoom: Math.round(t.zoom), x: t.x, y: t.y, rot: Math.round(t.rot), fit: t.fit } });
 
   let drag = null;
   scope.listen(root, "pointerdown", (e) => {
@@ -49,13 +54,14 @@ export function wireThumbEditor(root, { scope, get, set }) {
 
   // Zoom: the slider follows live, saves when let go; the wheel over the picture zooms in steps.
   scope.listen(root, "input", (e) => {
-    if (!e.target.matches?.("[data-thumb-zoom]")) return;
     const ed = edOf(e.target);
-    show(ed, { ...read(ed), zoom: Number(e.target.value) });
+    if (e.target.matches?.("[data-thumb-zoom]")) show(ed, { ...read(ed), zoom: Number(e.target.value) });
+    else if (e.target.matches?.("[data-thumb-rot]")) show(ed, { ...read(ed), rot: Number(e.target.value) });
   });
   scope.listen(root, "change", (e) => {
-    if (!e.target.matches?.("[data-thumb-zoom]")) return;
-    save(read(edOf(e.target)));
+    const ed = edOf(e.target);
+    if (e.target.matches?.("[data-thumb-fit]")) { const t = { ...read(ed), fit: e.target.checked ? "whole" : "fill" }; show(ed, t); save(t); return; }
+    if (e.target.matches?.("[data-thumb-zoom], [data-thumb-rot]")) save(read(ed));
   });
   let wheelTimer = null;
   scope.listen(root, "wheel", (e) => {
@@ -64,7 +70,7 @@ export function wireThumbEditor(root, { scope, get, set }) {
     e.preventDefault();
     const ed = edOf(box);
     const t = read(ed);
-    show(ed, { ...t, zoom: Math.min(400, Math.max(100, t.zoom + (e.deltaY < 0 ? 10 : -10))) });
+    show(ed, { ...t, zoom: Math.min(400, Math.max(25, t.zoom + (e.deltaY < 0 ? 10 : -10))) });
     clearTimeout(wheelTimer);
     wheelTimer = setTimeout(() => save(read(ed)), 300);
   }, { passive: false });

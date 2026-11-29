@@ -1,7 +1,7 @@
 /* Small picture framing (core/items/thumb.mjs; board 90 A): a square box shows the part of the picture the GM chose. */
 @layer bxf.features {
   .bxf .bxf-thumb { position: relative; display: inline-block; flex: none; overflow: hidden; }
-  .bxf .bxf-thumb > img { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; object-position: var(--tx, 50%) var(--ty, 50%); transform: scale(var(--tz, 1)); transform-origin: var(--tx, 50%) var(--ty, 50%); }
+  .bxf .bxf-thumb > img { display: block; width: 100%; height: 100%; border: 0; object-fit: var(--tf, cover); object-position: var(--tx, 50%) var(--ty, 50%); transform: rotate(var(--tr, 0deg)) scale(var(--tz, 1)); transform-origin: var(--tx, 50%) var(--ty, 50%); }
 
   .bxf .bxf-thumbed { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
   .bxf .bxf-thumbed__big { width: 168px; height: 168px; cursor: grab; touch-action: none; border: 1px solid var(--bxf-line-strong); outline: 2px dashed color-mix(in srgb, var(--bxf-accent) 70%, transparent); outline-offset: -3px; background: var(--bxf-surface-0); }
@@ -16,5 +16,9 @@
 
 /* The directory keeps the whole picture unless the item has a framing. */
 @layer bxf.features {
-  .bxf .bxf-dir__art.bxf-thumb > img { object-fit: cover; }
+  .bxf .bxf-dir__art.bxf-thumb > img { object-fit: var(--tf, cover); }
+}
+
+@layer bxf.features {
+  .bxf .bxf-thumbed__fit { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--bxf-text-body); cursor: pointer; }
 }
