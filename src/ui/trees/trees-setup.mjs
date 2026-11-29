@@ -1,4 +1,5 @@
 import { readPlayedRules } from "../../core/items/played.mjs";
+import { linkOf, provideLink } from "../base/links.mjs";
 import { readWallet, walletFlag } from "../../core/economy/economy.mjs";
 import { diceStatsOf, worldProgression } from "../base/formula-context.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
@@ -38,6 +39,8 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
   const refundOpt = { buxaTreeRefund: true };
   const rewards = createTreeRewards({
     moduleId: MODULE_ID,
+    // Board 101: DNA through the DNA service (provided once DNA is set up).
+    dna: { grant: (a, g, id) => linkOf("dna")?.grant(a, g, id) ?? { ok: false }, release: (a, g, id) => linkOf("dna")?.release(a, g, id) },
     // Board 100: a journal for the character's players to read, and currency balances.
     journals: {
       reveal: async (actor, uuid) => {
@@ -87,6 +90,13 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     // ADR 0018: needs read Buxa attributes too (Buxa-only ones have no dnd5e score).
     attrOf: (actor, key) => Number(diceStatsOf(actor)?.attributes?.[key]?.value ?? actor?.system?.abilities?.[key]?.value) || 0,
     hasClass: (actor, id) => Boolean(actor?.classes?.[id]),
+    // Board 101: a DNA the character owns (or has active in a field), a quest journal marked done.
+    hasDna: (actor, uuid, how) => {
+      const own = [...(actor?.items ?? [])].find((i) => i._source?.flags?.[MODULE_ID]?.origin === uuid);
+      if (!own) return false;
+      return how !== "active" || Object.values(actor._source?.flags?.[MODULE_ID]?.dna?.active ?? {}).includes(own.id);
+    },
+    questDone: (uuid) => env.foundry.utils.fromUuidSync?.(uuid)?._source?.flags?.[MODULE_ID]?.journal?.quest?.status === "done",
     hasItem: (actor, uuid) => [...(actor?.items ?? [])].some((i) => i.uuid === uuid || i._source?.flags?.[MODULE_ID]?.origin === uuid || i._source?._stats?.compendiumSource === uuid),
     isGM: () => env.game.user?.isGM === true
   });
@@ -341,5 +351,14 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
   });
   /** Points left in any tree of this character (the hotbar portrait mark). */
   const unspent = (actor) => trees.treesOf(actor).some((t) => { const v = trees.view(t.id, actor); return (v?.points.left ?? 0) > 0 || Object.values(v?.currencies ?? {}).some((c) => c.left > 0); });
+  // Board 101: quests give what skill trees give (effects, journals, tree points, trees) through the same services.
+  provideLink("trees", {
+    list: () => trees.list(),
+    edit: (id) => TreeEditor.open(id),
+    effect: (actor, uuid) => effects?.dropCondition(actor, uuid) ?? { ok: false },
+    journal: (actor, uuid) => rewards.apply(actor, { kind: "journal", uuid }, {}),
+    points: (treeId, actor, n) => trees.givePoints(treeId, actor, n),
+    unlock: (treeId, actor) => trees.unlock(treeId, actor)
+  });
   return { trees, open, sheetTab, unspent };
 }

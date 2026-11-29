@@ -39,6 +39,7 @@ import { createSceneAreas } from "../scene/scene-areas.mjs";
 import { setupJournal } from "../journal/journal-setup.mjs";
 import { createWallet } from "../economy/wallet.mjs";
 import { createSelectDrops } from "../base/select-drop.mjs";
+import { setupUsedIn } from "../base/used-in.mjs";
 import { createUseItemRule } from "../apps/use-item.mjs";
 import { setupSummons } from "../summons/summons-setup.mjs";
 import { createSummonConfigClass } from "../summons/summon-config.mjs";
@@ -361,6 +362,8 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   itemUse?.addAfterUse?.((item, rules) => useItemRule.after(item, rules));
   // Owner 2026-11-29: dragging a document onto any Buxa picker list picks it.
   createSelectDrops({ env }).install();
+  // Board 101: "Used in N" in the item, skill, summon and journal headers (GM).
+  setupUsedIn({ env });
   // Board 100: Summons (calling, keeping, auras) and the GM-only Summon settings window.
   const summons = itemUse && progression ? setupSummons({ env, authority, itemUse, progression, effects }) : null;
   const SummonConfig = createSummonConfigClass(applications, BuxaAppMixin, { env, gateway });

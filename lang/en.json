@@ -3876,7 +3876,8 @@
         "remove": "remove",
         "tree": "tree",
         "journal": "Journal",
-        "money": "Money"
+        "money": "Money",
+        "dna": "DNA"
       },
       "Need": {
         "level": "Level {n}",
@@ -3886,7 +3887,10 @@
         "class": "Class: {names}",
         "node": "Has learned {name}",
         "nodeIn": "Has learned {name} in {tree}",
-        "spent": "{n} points spent in {where}"
+        "spent": "{n} points spent in {where}",
+        "dna": "DNA: {name}",
+        "dnaActive": "DNA active: {name}",
+        "quest": "Quest done: {name}"
       },
       "Why": {
         "path": "Learn a node that leads here first.",
@@ -3923,7 +3927,8 @@
       "CapstoneOf": "Capstone of {name}",
       "LearnAll": "Learn all of {name}",
       "CostCur": "{n} {cur}",
-      "Money": "{n} {name}"
+      "Money": "{n} {name}",
+      "DnaEvolves": "{a} (evolves {b})"
     },
     "TreeEd": {
       "Title": "Edit tree · {name}",
@@ -4014,7 +4019,9 @@
         "effect": "Drop an effect here",
         "from": "Drop what it changes",
         "to": "Drop what it becomes",
-        "journal": "Drop a journal here"
+        "journal": "Drop a journal here",
+        "dna": "Drop a DNA",
+        "dnaFrom": "Drop the DNA it grows from"
       },
       "Gone": "Not found",
       "DropItem": "Drop an item, skill or effect from the sidebar or a sheet.",
@@ -4025,7 +4032,9 @@
         "attribute": "Attribute",
         "class": "Class",
         "node": "Node",
-        "spent": "Points spent"
+        "spent": "Points spent",
+        "dna": "DNA",
+        "quest": "Quest done"
       },
       "NeedsSay": "The lines already ask for the node before. Add more needs here.",
       "LoreSay": "Lore shown on the node card (a vanity node can have only lore).",
@@ -4163,7 +4172,23 @@
         "normal": "Normal",
         "thick": "Thick"
       },
-      "DropJournal": "Drop a journal (from the Journal sidebar or the codex)."
+      "DropJournal": "Drop a journal (from the Journal sidebar or the codex).",
+      "DnaHow": {
+        "owned": "Owned",
+        "active": "Active in a field"
+      },
+      "DnaMode": {
+        "give": "Give",
+        "evolve": "Evolve"
+      },
+      "DnaActivate": {
+        "no": "No, just owned",
+        "empty": "If the field is empty",
+        "replace": "Replace what is there"
+      },
+      "DnaField": "Put it in a field",
+      "DnaSay": "Kept while the node is learned; a refund takes it back (and puts back what it replaced).",
+      "DropDna": "That is not a DNA."
     },
     "TreeOverview": {
       "Title": "Overview · {name}",
@@ -4723,8 +4748,14 @@
         "pickBecomes": "Pick an item or skill",
         "becomesHint": "When the evolution unlocks, this is swapped for the one picked here. It keeps its place (equipped, slot, hotbar); the new one brings its own dice, bonuses and powers.",
         "upgradeHint": "Then add what it gains on the pages on the left: dice, bonuses, stacks, powers, effects. They add on top of what it has.",
-        "read": "Done by reading",
-        "readNone": "No (ticked by hand)"
+        "read": "Done by",
+        "by": {
+          "hand": "By hand",
+          "read": "Reading a journal",
+          "quest": "A journal quest finishing"
+        },
+        "byJournal": "Journal",
+        "byQuest": "Quest"
       }
     },
     "TokenMenu": {
@@ -5402,8 +5433,13 @@
         "RewardKind": {
           "item": "Item",
           "skill": "Skill",
-          "coins": "Coins",
-          "unknown": "??? (secret)"
+          "coins": "Money",
+          "unknown": "Hidden reward (???)",
+          "effect": "Effect or stack",
+          "dna": "DNA",
+          "points": "Skill tree points",
+          "tree": "Learn a skill tree",
+          "journal": "Journal"
         },
         "Advance": "Who ticks objectives",
         "AdvanceBy": {
@@ -5415,7 +5451,16 @@
           "player": "Each player",
           "party": "The party"
         },
-        "Pinned": "Quests"
+        "Pinned": "Quests",
+        "RewardGroup": {
+          "things": "Things",
+          "progress": "Progress",
+          "story": "Story"
+        },
+        "PointsOf": "{n} {tree} points",
+        "TreeOf": "Skill tree: {name}",
+        "Tree": "Skill tree",
+        "DropHint": "Drag an item, skill, effect, DNA or journal onto the list."
       },
       "Bd": {
         "Picture": "Picture",
@@ -5576,10 +5621,42 @@
       "PickActor": "Pick the actor",
       "CountsAs": "It counts as (categories)",
       "GmList": "Summons on this scene",
-      "GmNone": "No summons on this scene."
+      "GmNone": "No summons on this scene.",
+      "Grows": "Grows with the summoner",
+      "GrowsHint": "Leave empty to keep the summon's own number. Names here are the summoner's: Level is the summoner's level. Worked out when it is called.",
+      "GrowHp": "HP"
     },
     "Drop": {
       "DoesNotFit": "That doesn't fit here."
+    },
+    "UsedIn": {
+      "Count": "Used in {n}",
+      "Kind": {
+        "item": "Item",
+        "skill": "Skill",
+        "tree": "Skill tree",
+        "quest": "Quest",
+        "journal": "Journal",
+        "summon": "Summon",
+        "shop": "Shop"
+      },
+      "Role": {
+        "reward": "reward",
+        "need": "need",
+        "needed": "needs it",
+        "recharge": "recharge",
+        "dna": "gives DNA",
+        "summons": "summons",
+        "aura": "aura",
+        "stock": "stock",
+        "evolution": "evolution",
+        "unlocks": "unlocks",
+        "resets": "resets",
+        "earns": "earns points",
+        "journal": "lore",
+        "board": "on board",
+        "linked": "linked"
+      }
     }
   }
 }

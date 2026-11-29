@@ -1,5 +1,5 @@
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
-import { SHOW, LAYER_LISTS, newEvolution, newQuest, readProgress, questProgress, evolutionStatus } from "../../core/items/evolutions.mjs";
+import { SHOW, LAYER_LISTS, newEvolution, newQuest, readProgress, questProgress, evolutionStatus, DONE_BY, doneBy } from "../../core/items/evolutions.mjs";
 import { defaultItemRules } from "../../core/items/rules.mjs";
 import { rewardWords } from "../base/evolution-words.mjs";
 import { pickImage } from "../base/image-pick.mjs";
@@ -53,8 +53,8 @@ export function buildEvolutionConfigView(draft, ui, o) {
     quest: quest ? {
       j: q, base: `${base}.quests.${q}`, name: quest.name, text: quest.text, img: quest.img, need: quest.need, start: quest.start ?? 0, optional: quest.optional, counter: quest.type === "counter",
       type: seg(`${base}.quests.${q}.type`, ["check", "counter"], quest.type, (v) => L(`BUXA.Evo.Cfg.type.${v}`)),
-      // Owner 2026-11-29: a checkbox quest can tick itself when the player reads a journal.
-      reads: quest.type === "check" ? [{ value: "", label: L("BUXA.Evo.Cfg.readNone"), selected: !quest.read }, ...(o.journals ?? []).map((j) => ({ ...j, selected: j.value === quest.read }))] : null,
+      // Owner 2026-11-29, board 101: a checkbox quest is done by hand, by reading a journal, or by a journal quest finishing.
+      doneBy: quest.type === "check" ? doneByView(quest, o.journals ?? [], L, `${base}.quests.${q}`) : null,
       rarities: rarityOpts(quest.rarity),
       accent: quest.look?.accent ?? "", hasAccent: Boolean(quest.look?.accent), swatch: quest.look?.accent || rarityColorVar(quest.look?.frame || quest.rarity),
       frames: [{ value: "", label: L("BUXA.Evo.Cfg.frameOwn"), selected: !quest.look?.frame }, ...RARITIES.map((r) => ({ value: r, label: L(`BUXA.Rarity.${r}`), selected: r === quest.look?.frame }))],
@@ -167,4 +167,16 @@ export function wireEvolutionConfig(root, d) {
     if (k === "reward") return d.editReward(e);
     if (k === "gm") return d.act(b.dataset.act, list[e].id, b.dataset.quest ?? null, b);
   });
+}
+
+/** Board 101: the "Done by" row and its journal / quest picker. journals: [{ value, label, quest }] */
+function doneByView(quest, journals, L, base) {
+  const by = doneBy(quest);
+  const field = by === "quest" ? "quest" : "read";
+  const list = by === "quest" ? journals.filter((j) => j.quest) : journals;
+  return {
+    ways: DONE_BY.map((v) => ({ value: v, label: L(`BUXA.Evo.Cfg.by.${v || "hand"}`), selected: v === by })),
+    pick: by ? { path: `${base}.${field}`, label: L(by === "quest" ? "BUXA.Evo.Cfg.byQuest" : "BUXA.Evo.Cfg.byJournal"),
+      options: [{ value: "", label: L("BUXA.Jr.Q.Pick"), selected: !quest[field] }, ...list.map((j) => ({ value: j.value, label: j.label, selected: j.value === quest[field] }))] } : null
+  };
 }

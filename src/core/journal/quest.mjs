@@ -6,14 +6,19 @@ import { RARITIES } from "../rarity.mjs";
  * flag journal.quest = {
  *   img, rarity, level, giver, text,
  *   objectives: [{ id, text, kind: "tick" | "counter", need, have, hidden }],
- *   rewards: [{ id, kind: "item" | "skill" | "coins" | "unknown", uuid?, amount?, coin?, hidden }],
+ *   rewards: [{ id, kind, uuid?, amount?, coin?, treeId?, hidden }] — kinds (board 101: what skill trees give):
+ *     item | skill | effect | dna (uuid) · coins (money: coin = currency id, amount) · journal (uuid: revealed)
+ *     · points (treeId, amount: skill tree points) · tree (treeId: the tree is unlocked) · unknown ("???"),
  *   advance: "gm" | "players" (who may tick / count objectives), acceptBy: "player" | "party",
  *   status: "open" | "accepted" | "done" | "failed", accepted: [userId], given: bool (rewards handed out)
  * }
  * Progress is shared by the table. Hidden objectives and rewards read "???" for players until revealed.
  */
 export const QUEST_STATUS = Object.freeze(["open", "accepted", "done", "failed"]);
-export const REWARD_KINDS = Object.freeze(["item", "skill", "coins", "unknown"]);
+export const REWARD_KINDS = Object.freeze(["item", "skill", "effect", "dna", "points", "tree", "coins", "journal", "unknown"]);
+/** Board 101 B: the "+ Add reward" menu, in three groups. */
+export const REWARD_GROUPS = Object.freeze({ things: ["item", "skill", "effect", "dna"], progress: ["points", "tree"], story: ["coins", "journal", "unknown"] });
+const BY_TREE = new Set(["points", "tree"]);
 export const QUEST_LIMITS = Object.freeze({ objectives: 20, rewards: 12, need: 9999, text: 200, body: 4000, level: 99 });
 const ID = /^[A-Za-z0-9]{1,24}$/;
 const str = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
@@ -27,7 +32,7 @@ export function readQuest(raw) {
     return { id: o.id, text: str(o.text, QUEST_LIMITS.text), kind, need, have: int(o.have, 0, need, 0), hidden: o.hidden === true };
   });
   const rewards = (Array.isArray(q.rewards) ? q.rewards : []).filter((r) => isPlainObject(r) && ID.test(r.id ?? "") && REWARD_KINDS.includes(r.kind)).slice(0, QUEST_LIMITS.rewards).map((r) => ({
-    id: r.id, kind: r.kind, uuid: str(r.uuid, 300), amount: int(r.amount, 1, 1000000000, 1), coin: str(r.coin, 300), hidden: r.hidden === true || r.kind === "unknown"
+    id: r.id, kind: r.kind, uuid: str(r.uuid, 300), amount: int(r.amount, 1, 1000000000, 1), coin: str(r.coin, 300), treeId: str(r.treeId, 64), hidden: r.hidden === true || r.kind === "unknown"
   }));
   return {
     img: str(q.img, 500), rarity: RARITIES.includes(q.rarity) ? q.rarity : "common", level: int(q.level, 0, QUEST_LIMITS.level, 0),
@@ -77,7 +82,8 @@ export function questEdit(q, op) {
     }
     case "add": {
       if (q[list].length >= QUEST_LIMITS[list]) return q;
-      const item = list === "objectives" ? { id: op.id, text: "", kind: "tick", need: 1, have: 0, hidden: false } : { id: op.id, kind: "unknown", uuid: "", amount: 1, coin: "", hidden: true };
+      const kind = REWARD_KINDS.includes(op.rewardKind) ? op.rewardKind : "unknown";
+      const item = list === "objectives" ? { id: op.id, text: "", kind: "tick", need: 1, have: 0, hidden: false } : { id: op.id, kind, uuid: op.uuid ?? "", amount: 1, coin: "", treeId: "", hidden: kind === "unknown" };
       return { ...q, [list]: [...q[list], item] };
     }
     case "set": return { ...q, [list]: q[list].map((x) => (x.id === op.id ? { ...x, ...op.patch } : x)) };
@@ -92,9 +98,20 @@ export function questView(q, isGM) {
   return {
     ...q,
     objectives: q.objectives.map((o) => (o.hidden ? { id: o.id, text: "", kind: "tick", need: 1, have: 0, hidden: true } : o)),
-    rewards: q.rewards.map((r) => (r.hidden ? { id: r.id, kind: "unknown", uuid: "", amount: 1, coin: "", hidden: true } : r))
+    rewards: q.rewards.map((r) => (r.hidden ? { id: r.id, kind: "unknown", uuid: "", amount: 1, coin: "", treeId: "", hidden: true } : r))
   };
 }
 
-/** The rewards to hand out (known ones). → [{ kind, uuid, amount }] (coins: uuid = the coin item) */
-export const rewardsToGive = (q) => q.rewards.filter((r) => r.kind !== "unknown").map((r) => ({ kind: r.kind, uuid: r.kind === "coins" ? r.coin : r.uuid, amount: r.kind === "coins" ? r.amount : 1 })).filter((r) => r.uuid);
+/** The rewards to hand out (known ones). → [{ kind, uuid, amount, treeId }] (coins: uuid = the currency) */
+export const rewardsToGive = (q) => q.rewards.filter((r) => r.kind !== "unknown").map((r) => (BY_TREE.has(r.kind)
+  ? { kind: r.kind, treeId: r.treeId, amount: r.kind === "points" ? r.amount : 1 }
+  : { kind: r.kind, uuid: r.kind === "coins" ? r.coin : r.uuid, amount: r.kind === "coins" ? r.amount : 1 })).filter((r) => r.uuid || r.treeId);
+
+/** Which reward kind a dropped document makes (board 101: drag onto the list). docKind: "Item" | "JournalEntry" · itemKind: Buxa kind */
+export function rewardKindFor(docKind, itemKind) {
+  if (docKind === "JournalEntry") return "journal";
+  if (docKind !== "Item") return null;
+  if (itemKind === "dna") return "dna";
+  if (itemKind === "effect") return "effect";
+  return ["magic", "passive", "branch", "form"].includes(itemKind) ? "skill" : "item";
+}

@@ -67,6 +67,45 @@ export function createDnaService({ gateway, moduleId, getFieldIds, resolve, docs
     return { ok: true, name: own.item.name, made: own.made, activated };
   }
 
+  /** The DNA from `from` becomes the one from `to` (same fields, same sources). → { from, to } names | null */
+  async function evolveOne(actor, from, to) {
+    const ids = dnaItems(actor).map((i) => i.id);
+    if (!ids.some((id) => originOf(actor)(id) === from)) return null;
+    const own = await ensureOwned(actor, to);
+    if (!own) return null;
+    let old = null;
+    const res = await write(actor, (d) => { const r = evolveIn(d, ids, originOf(actor), from, own.item.id); old = r?.oldId ?? null; return r ? r.dna : d; }, "dna-evolve");
+    if (!res.ok) { if (own.made) await removeItems(actor, [own.item.id]); return null; }
+    const oldName = old ? actor.items.get(old)?.name : null;
+    if (old) await removeItems(actor, [old]);
+    return { from: oldName, to: own.item.name };
+  }
+
+  /**
+   * Board 101: a skill tree node or a quest gives a DNA. grant: { dna, mode: "give" | "evolve", from?, activate, field? }
+   * sourceId: who holds it (a tree rank: its refund calls release with the same id). → { ok, gained, evolved }
+   */
+  function grant(actor, g, sourceId) {
+    if (!actor) return Promise.resolve({ ok: false });
+    return serial(actor.uuid, async () => {
+      if (g.mode === "evolve") {
+        const r = await evolveOne(actor, g.from, g.dna);
+        return r ? { ok: true, gained: [], evolved: [r] } : { ok: false };
+      }
+      const r = await giveOne(actor, g, { id: sourceId, kind: "permanent", from: sourceId });
+      return r.ok ? { ok: true, gained: [{ name: r.name, field: r.activated }], evolved: [] } : { ok: false };
+    });
+  }
+
+  /** Undo of grant: a given DNA loses that source (gone when nothing else holds it); an evolution goes back. */
+  function release(actor, g, sourceId) {
+    if (!actor) return Promise.resolve({ ended: [], restored: [] });
+    return serial(actor.uuid, async () => {
+      if (g.mode === "evolve") { const r = await evolveOne(actor, g.dna, g.from); return { ended: [], restored: [], evolved: r ? [r] : [] }; }
+      return endIds(actor, [sourceId]);
+    });
+  }
+
   /** When an item or skill is used: its "for good" / "for N turns" grants and evolutions. */
   function use(item, rules) {
     const actor = item?.actor;
@@ -77,16 +116,8 @@ export function createDnaService({ gateway, moduleId, getFieldIds, resolve, docs
       const evolved = [];
       for (const g of list) {
         if (g.mode === "evolve") {
-          const ids = dnaItems(actor).map((i) => i.id);
-          if (!ids.some((id) => originOf(actor)(id) === g.from)) continue;
-          const own = await ensureOwned(actor, g.dna);
-          if (!own) continue;
-          let old = null;
-          const res = await write(actor, (d) => { const r = evolveIn(d, ids, originOf(actor), g.from, own.item.id); old = r?.oldId ?? null; return r ? r.dna : d; }, "dna-evolve");
-          if (!res.ok) { if (own.made) await removeItems(actor, [own.item.id]); continue; }
-          const oldName = old ? actor.items.get(old)?.name : null;
-          if (old) await removeItems(actor, [old]);
-          evolved.push({ from: oldName, to: own.item.name });
+          const r = await evolveOne(actor, g.from, g.dna);
+          if (r) evolved.push(r);
           continue;
         }
         const stamp = `${item.id}:${g.id}:${Date.now().toString(36)}`;
@@ -146,5 +177,5 @@ export function createDnaService({ gateway, moduleId, getFieldIds, resolve, docs
     });
   }
 
-  return { use, sync, tick, ensureOwned };
+  return { use, sync, tick, ensureOwned, grant, release };
 }

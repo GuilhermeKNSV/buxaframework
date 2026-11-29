@@ -2,6 +2,9 @@
 @layer bxf.features {
   .bxf-summoncfg .bxf-sumcfg { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
   .bxf-summoncfg .bxf-sumcfg__cap { margin-top: 6px; color: var(--bxf-ink-muted); font: 600 11px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; }
+  /* Board 101: numbers that grow with the summoner — a label and its formula box per row. */
+  .bxf-summoncfg .bxf-sumcfg__grow { display: grid; grid-template-columns: minmax(70px, max-content) minmax(0, 1fr); gap: 6px 10px; align-items: start; }
+  .bxf-summoncfg .bxf-sumcfg__glbl { padding-top: 6px; font-size: 12.5px; color: var(--bxf-ink-muted); }
   .bxf-summoncfg .bxf-sumcfg__aura { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-left: 3px solid var(--bxf-accent); background: var(--bxf-surface-1); }
   .bxf-summoncfg .bxf-sumcfg__line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; font-size: 12.5px; }
   .bxf-summoncfg .bxf-sumcfg__line input[type="text"] { flex: 1 1 140px; min-width: 0; height: 26px; }

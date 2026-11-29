@@ -1,5 +1,6 @@
 import { MODULE_ID } from "../../data/module.mjs";
-import { readSummon, readSummonRule, readSummoned, summonedFlag, callPlan, upkeepCheck, tickSummon, auraTargets, auraChange } from "../../core/summons/summon.mjs";
+import { formulaScope, runFormula } from "../base/formula-context.mjs";
+import { readSummon, readSummonRule, readSummoned, summonedFlag, callPlan, upkeepCheck, tickSummon, auraTargets, auraChange, growNumbers } from "../../core/summons/summon.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { tagsOf } from "../../core/categories/categories.mjs";
 import { readForms, formTags } from "../../core/forms/forms.mjs";
@@ -79,6 +80,11 @@ export function setupSummons({ env, authority, itemUse, progression, effects }) 
     const data = td.toObject();
     data.flags = { ...(data.flags ?? {}), [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), summoned: summonedFlag(rule, { by: actor.uuid, byToken: by?.id, from: item.uuid }) } };
     data.delta = { ...(data.delta ?? {}), ownership: { ...actor.ownership } };
+    // Board 101: numbers that grow with the summoner, worked out now from the summoner's own numbers.
+    const scope = formulaScope(actor);
+    const grown = scope ? growNumbers(readSummon(base._source?.flags?.[MODULE_ID]?.summon).grow, (f) => runFormula(f, scope)?.value ?? null, base._source?.flags?.[MODULE_ID]?.npc) : { hp: null, npc: null };
+    if (grown.hp !== null) data.delta.system = { ...(data.delta.system ?? {}), attributes: { ...(data.delta.system?.attributes ?? {}), hp: { ...(data.delta.system?.attributes?.hp ?? {}), value: grown.hp, max: grown.hp } } };
+    if (grown.npc) data.delta.flags = { ...(data.delta.flags ?? {}), [MODULE_ID]: { ...(data.delta.flags?.[MODULE_ID] ?? {}), npc: grown.npc } };
     await scene.createEmbeddedDocuments("Token", [data]);
     say(F("BUXA.Summon.Chat.called", { who: actor.name, name: base.name }), [rule.lasts === "turns" ? F("BUXA.Summon.Chat.turns", { n: rule.turns }) : "", rule.upkeep ? F("BUXA.Summon.Chat.upkeep", { n: rule.upkeep.amount, res: resourceOf(actor)(rule.upkeep.resource)?.label ?? rule.upkeep.resource }) : ""].filter(Boolean).join(" · "));
     return { ok: true };

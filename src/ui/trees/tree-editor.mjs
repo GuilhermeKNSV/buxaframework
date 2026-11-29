@@ -535,7 +535,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       // Renders can overlap (each change asks for one): only the newest is drawn.
       const turn = (this.insTurn = (this.insTurn ?? 0) + 1);
       const view = inspectorView(this.draft, this.sel, this.tab, this.rankAt, {
-        localize: L, format: F, info, currencies: activeCurrencies(readEconomy(env.game.settings.get(MODULE_ID, "economy"))).map((c) => ({ id: c.id, name: c.name })),
+        localize: L, format: F, info, quests: (env.game.journal?.contents ?? []).filter((j) => j.flags?.[MODULE_ID]?.journal?.type === "quest").map((j) => ({ uuid: j.uuid, name: j.name })), currencies: activeCurrencies(readEconomy(env.game.settings.get(MODULE_ID, "economy"))).map((c) => ({ id: c.id, name: c.name })),
         trees: trees.list().filter((t) => t.id !== this.options.treeId).map((t) => ({ id: t.id, name: t.tree.name })),
         targets: targets(), abilities: abilities(), classes: classes(),
         nodesOf: (tid) => Object.values(trees.get(tid)?.tree.nodes ?? {}).map((x) => ({ id: x.id, label: x.label || x.id }))

@@ -79,6 +79,8 @@ export function createSummonConfigClass({ api }, BuxaAppMixin, { env, gateway })
       return {
         ...context,
         attributes: (cfg.attributes ?? []).map((a) => ({ id: a.id, label: a.label, on: s.attributes.includes(a.id) })),
+        // Board 101: HP and the shown attributes can grow with the summoner (formula boxes; {lv} = the summoner's level).
+        grow: [{ key: "hp", label: L("BUXA.Summon.GrowHp") }, ...(cfg.attributes ?? []).filter((a) => s.attributes.includes(a.id)).map((a) => ({ key: a.id, label: a.label }))].map((g) => ({ ...g, formula: s.grow[g.key] ?? "" })),
         resources: (cfg.resources ?? []).map((r) => ({ id: r.id, label: r.label, on: s.resources.includes(r.id) })),
         sections: ["skills", "effects", "inventory", "equipment"].map((f) => ({ field: f, label: L(`BUXA.Summon.Section.${f}`), on: s[f] })),
         categories: cats.map((x) => ({ id: x.id, label: x.name, color: x.color, on: s.categories.includes(x.id) })),
@@ -93,6 +95,8 @@ export function createSummonConfigClass({ api }, BuxaAppMixin, { env, gateway })
     async _onFirstRender(context, options) {
       await super._onFirstRender(context, options);
       this.bxfScope.listen(this.element, "change", (e) => {
+        const gp = e.target.dataset?.path;
+        if (gp?.startsWith("grow.")) return this.#edit({ kind: "grow", key: gp.slice(5), formula: e.target.value });
         const box = e.target.closest?.("[data-aura]");
         if (!box) return undefined;
         const f = box.dataset.field;

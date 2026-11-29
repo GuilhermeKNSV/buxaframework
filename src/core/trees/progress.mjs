@@ -130,6 +130,8 @@ export function needsOf(node, ctx, tree = null, prog = null) {
       case "class": return need.names.some((c) => ctx.hasClass?.(c) === true);
       case "node": return need.treeId ? (ctx.nodeRank?.(need.treeId, need.nodeId) ?? 0) > 0 : (prog?.ranks[need.nodeId] ?? 0) > 0;
       case "spent": return tree && prog ? spentIn(tree, prog, need.groupId) >= need.min : false;
+      case "dna": return ctx.hasDna?.(need.uuid, need.how) === true;
+      case "quest": return ctx.questDone?.(need.uuid) === true;
       default: return ctx.learnedTree?.(need.treeId) === true;
     }
   };

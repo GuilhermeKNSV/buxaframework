@@ -23,9 +23,10 @@ import { maySpend, receiversOf } from "../core/party/party.mjs";
  *
  * deps: { gateway, docs: { all() → JournalEntry[], create(data) → doc, remove(doc), actor(id) }, levelOf(actor),
  *         hasItem(actor, uuid), attrOf(actor, key) → score, hasClass(actor, identifier), isGM(),
+ *         hasDna(actor, uuid, how), questDone(uuid) (board 101),
  *         rewards?: { apply(actor, reward, ctx) → record, undo(actor, record) } }
  */
-export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => false, attrOf = () => 0, hasClass = () => false, isGM = () => false, rewards = null, now = () => Date.now() }) {
+export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => false, attrOf = () => 0, hasClass = () => false, hasDna = () => false, questDone = () => false, isGM = () => false, rewards = null, now = () => Date.now() }) {
   // History (board 60 D): every change writes a line with the progress it changes.
   const log = (p, k, extra = {}) => withLog(p, { t: now(), k, ...extra });
   const treeOf = (doc) => readTree(doc?._source?.flags?.[MODULE_ID]?.tree);
@@ -154,7 +155,7 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     const ctx = {
       level: levelOf(actor) ?? 0, hasItem: (u) => hasItem(actor, u), learnedTree: (tid) => learnedAny(tid, actor), pointsLeft: points.left,
       curLeft: Object.fromEntries(Object.entries(currencies).map(([k, v]) => [k, v.left])),
-      attr: (key) => attrOf(actor, key), hasClass: (c) => hasClass(actor, c),
+      attr: (key) => attrOf(actor, key), hasClass: (c) => hasClass(actor, c), hasDna: (u, how) => hasDna(actor, u, how), questDone: (u) => questDone(u),
       nodeRank: (tid, nid) => { const o = get(tid); return o ? progressOf(o, actor).ranks[nid] ?? 0 : 0; }
     };
     const states = {};

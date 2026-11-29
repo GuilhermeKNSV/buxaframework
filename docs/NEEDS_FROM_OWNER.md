@@ -770,3 +770,11 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - Item config → Dice → Needs an item (e.g. Arrow ×1, used up): using with no arrows is refused; with arrows, one goes.
 - Evolution checkbox quest "Done by reading" a journal: as a player, open that journal in the codex — the quest ticks.
 - Summon aura "A specific actor", and summon categories (category boosts apply to the summon).
+
+## Board 101 · Connected features (2026-11-29) — check in Foundry
+- Quest journal → Edit → "+ Add reward": the menu shows Things / Progress / Story. Add an Effect, a DNA, Skill tree points and a Journal; drag an item or a journal from the sidebar onto the reward list. Mark the quest Done → Give rewards: each player's character gets them (DNA goes into an empty field; points show in that tree).
+- Skill tree editor → Needs: "+ DNA" (Owned / Active in a field) and "+ Quest done". The node stays locked until the DNA is there / the quest is marked Done.
+- Skill tree reward "DNA": Give, or Evolve (drop the DNA it grows from). Learn the node, then refund it: the DNA goes (an evolution goes back to the old DNA).
+- Item config → Evolutions → a checkbox quest → Done by "A journal quest finishing" + pick the quest. Mark that journal quest Done: the evolution quest ticks for every character carrying the item. "Reading a journal" still works as before.
+- Summon settings → "Grows with the summoner": HP = 10 + 5 × Level, Strength = 8 + Strength ÷ 2. Summon with a level 2 and a level 8 character: the wolves get different numbers. A wolf already on the field keeps its numbers.
+- As GM, open the config of an item used somewhere (a tree reward, a quest reward, shop stock, a recharge material): "Used in N" under the header; each row opens that place. Also in the Summon settings and on a codex journal.

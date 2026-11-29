@@ -75,18 +75,24 @@ export function inspectorView(draft, sel, tab, rankAt, ctx) {
       rewards: rank.rewards.map((w, i) => ({
         i, kind: w.kind, kindLabel: L(`BUXA.TreeNode.Kind.${w.kind}`),
         isStat: w.kind === "stat", isPair: w.kind === "exchange" || w.kind === "upgrade", isTree: w.kind === "tree",
-        isMoney: w.kind === "money", amount: w.amount ?? 1, curs: (ctx.currencies ?? []).map((c) => ({ ...c, on: c.id === w.cur })),
+        isMoney: w.kind === "money", amount: w.amount ?? 1,
+        // Board 101: a DNA given, or evolved from another one, maybe put in a field.
+        isDna: w.kind === "dna", evolve: w.mode === "evolve", from: ref(w.from),
+        modes: ["give", "evolve"].map((m) => ({ id: m, label: L(`BUXA.TreeEd.DnaMode.${m}`), on: (w.mode ?? "give") === m })),
+        activates: ["no", "empty", "replace"].map((a) => ({ id: a, label: L(`BUXA.TreeEd.DnaActivate.${a}`), on: (w.activate ?? "no") === a })), curs: (ctx.currencies ?? []).map((c) => ({ ...c, on: c.id === w.cur })),
         trees: ctx.trees.map((t) => ({ ...t, on: t.id === w.treeId })),
         a: ref(w.uuid), b: ref(w.to),
-        aHint: L(`BUXA.TreeEd.Drop.${w.kind === "skill" ? "skill" : w.kind === "effect" ? "effect" : w.kind === "item" ? "item" : w.kind === "journal" ? "journal" : "from"}`),
+        aHint: L(`BUXA.TreeEd.Drop.${w.kind === "skill" ? "skill" : w.kind === "effect" ? "effect" : w.kind === "item" ? "item" : w.kind === "journal" ? "journal" : w.kind === "dna" ? "dna" : "from"}`),
         give: giveOf(w.target, ctx.localize),
         flat: w.mode !== "percent", value: w.value ?? 0
       }))
     },
-    rewardKinds: ["item", "skill", "effect", "stat", "exchange", "upgrade", "remove", "tree", "journal", ...((ctx.currencies ?? []).length ? ["money"] : [])].map((k) => ({ id: k, label: L(`BUXA.TreeNode.Kind.${k}`) })),
+    rewardKinds: ["item", "skill", "effect", "stat", "exchange", "upgrade", "remove", "tree", "journal", "dna", ...((ctx.currencies ?? []).length ? ["money"] : [])].map((k) => ({ id: k, label: L(`BUXA.TreeNode.Kind.${k}`) })),
     needs: n.needs.map((x, i) => ({
       i, kind: x.kind, isLevel: x.kind === "level", isItem: x.kind === "item", isTree: x.kind === "tree",
-      isAttr: x.kind === "attribute", isClass: x.kind === "class", isNode: x.kind === "node", isSpent: x.kind === "spent",
+      isAttr: x.kind === "attribute", isClass: x.kind === "class", isNode: x.kind === "node", isSpent: x.kind === "spent", isDna: x.kind === "dna", isQuest: x.kind === "quest",
+      hows: ["owned", "active"].map((h) => ({ id: h, label: L(`BUXA.TreeEd.DnaHow.${h}`), on: (x.how ?? "owned") === h })),
+      quests: (ctx.quests ?? []).map((q) => ({ ...q, on: q.uuid === x.uuid })),
       min: x.min, item: ref(x.uuid), trees: ctx.trees.map((t) => ({ ...t, on: t.id === x.treeId })),
       abilities: (ctx.abilities ?? []).map((a) => ({ ...a, on: a.value === x.key })),
       names: (x.names ?? []).join(", "),
@@ -94,7 +100,7 @@ export function inspectorView(draft, sel, tab, rankAt, ctx) {
       groups: x.kind === "spent" ? opt(draft.groups.map((g) => ({ id: g.id, label: g.name || g.id })), x.groupId) : []
     })),
     classes: ctx.classes ?? [],
-    needKinds: ["level", "attribute", "class", "item", "tree", "node", "spent"].map((k) => ({ id: k, label: L(`BUXA.TreeEd.Need.${k}`) }))
+    needKinds: ["level", "attribute", "class", "item", "tree", "node", "spent", "dna", "quest"].map((k) => ({ id: k, label: L(`BUXA.TreeEd.Need.${k}`) }))
   };
 }
 

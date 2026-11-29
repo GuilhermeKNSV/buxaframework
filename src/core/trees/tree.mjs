@@ -23,7 +23,9 @@ import { RARITY_HEX } from "../rarity.mjs";
  *   | journal { uuid } (the character's players may read it) | money { cur, amount } (a currency balance; board 100)
  *   | tree { treeId } (board 60: unlocks another tree for the character).
  * need kinds: level { min } · item { uuid } · tree { treeId } · attribute { key, min } · class { names: [identifier] }
- *   · node { treeId ("" = this tree), nodeId } · spent { min, groupId ("" = the whole tree) } (the path comes from the links).
+ *   · node { treeId ("" = this tree), nodeId } · spent { min, groupId ("" = the whole tree) } (the path comes from the links)
+ *   · dna { uuid, how: "owned" | "active" } · quest { uuid: a quest journal marked done } (board 101).
+ * reward dna (board 101): { uuid, mode: "give" | "evolve", from? (evolve), activate: "no" | "empty" | "replace" }.
  */
 export const TREE_VERSION = 1;
 export const TREE_LIMITS = Object.freeze({ nodes: 4000, links: 8000, groups: 400, ranks: 20, rewards: 12, needs: 8, text: 4000, name: 80, cost: 99, every: 100, points: 20, coord: 100000, currencies: 6, items: 20 });
@@ -45,9 +47,13 @@ export function readLinkLook(l) {
   return out;
 }
 export const HIDDEN = Object.freeze(["no", "shape", "none"]);
-export const REWARD_KINDS = Object.freeze(["item", "skill", "effect", "stat", "exchange", "upgrade", "remove", "tree", "journal", "money"]);
+export const REWARD_KINDS = Object.freeze(["item", "skill", "effect", "stat", "exchange", "upgrade", "remove", "tree", "journal", "money", "dna"]);
 export const SWAPS = Object.freeze(["free", "peace", "item"]);
-export const NEED_KINDS = Object.freeze(["level", "item", "tree", "attribute", "class", "node", "spent"]);
+export const NEED_KINDS = Object.freeze(["level", "item", "tree", "attribute", "class", "node", "spent", "dna", "quest"]);
+// Board 101: a DNA reward gives the DNA (or evolves one into it) and may put it in a field; a DNA need asks for it.
+export const DNA_MODES = Object.freeze(["give", "evolve"]);
+export const DNA_ACTIVATE = Object.freeze(["no", "empty", "replace"]);
+export const DNA_HOW = Object.freeze(["owned", "active"]);
 
 const ID_RE = /^[A-Za-z0-9_-]{1,32}$/;
 // An id is a key of plain objects (nodes, ranks, currencies): never one that is already there on every object.
@@ -91,6 +97,12 @@ function readReward(r) {
     if (typeof r.cur !== "string" || !r.cur) return null;
     out.cur = r.cur.slice(0, 40);
     out.amount = int(r.amount, 1, 1000000000, 1);
+  } else if (r.kind === "dna") {
+    if (!out.uuid) return null;
+    out.mode = pick(r.mode, DNA_MODES, "give");
+    out.activate = pick(r.activate, DNA_ACTIVATE, "no");
+    if (uuid(r.from)) out.from = r.from;
+    if (out.mode === "evolve" && !out.from) out.mode = "give";
   } else if (r.kind === "tree") {
     if (typeof r.treeId !== "string" || !r.treeId) return null;
     out.treeId = r.treeId.slice(0, 64);
@@ -106,6 +118,8 @@ function readNeed(n) {
   if (n.kind === "class") return { kind: "class", names: (Array.isArray(n.names) ? n.names : []).map((x) => str(x, 40).trim().toLowerCase()).filter(Boolean).slice(0, 8) };
   if (n.kind === "node") return { kind: "node", treeId: str(n.treeId, 64), nodeId: ID.test(n.nodeId ?? "") ? n.nodeId : "" };
   if (n.kind === "spent") return { kind: "spent", min: int(n.min, 1, 9999, 5), groupId: ID.test(n.groupId ?? "") ? n.groupId : "" };
+  if (n.kind === "dna") return uuid(n.uuid) ? { kind: "dna", uuid: n.uuid, how: pick(n.how, DNA_HOW, "owned") } : null;
+  if (n.kind === "quest") return uuid(n.uuid) ? { kind: "quest", uuid: n.uuid } : null;
   return typeof n.treeId === "string" && n.treeId ? { kind: "tree", treeId: n.treeId } : null;
 }
 

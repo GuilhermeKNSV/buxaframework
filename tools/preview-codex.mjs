@@ -10,6 +10,7 @@ import { createMapView } from "../src/ui/journal/map-view.mjs";
 import { fogPaint } from "../src/core/journal/map.mjs";
 import { createBracketView } from "../src/ui/journal/bracket-view.mjs";
 import { createQuestView } from "../src/ui/journal/quest-view.mjs";
+import { provideLink } from "../src/ui/base/links.mjs";
 import { createBoardView } from "../src/ui/journal/board-view.mjs";
 import { seed, setWinner, toggleSlot } from "../src/core/journal/bracket.mjs";
 
@@ -61,15 +62,16 @@ views["bracket-setup"] = { ...base, rows: rows("e"), entry: { id: "e", name: "Th
 
 // Board 99: a Quest journal (player after Accept, GM editing) and a Board journal (cork, strings, a poster, a note).
 const F2 = (k, d) => Object.entries(d).reduce((s, [x, v]) => s.split(`{${x}}`).join(String(v)), L(k));
-const docs = { "Item.gp": { name: "Gold", img: IMG2 }, "Item.dg": { name: "Moonsteel Dagger", img: IMG2, flags: { buxaframework: { item: { rarity: "rare" } } } }, "JournalEntry.q": { name: "Goblin Trouble", _source: { flags: { buxaframework: { journal: { type: "quest", quest: { rarity: "rare", level: 5, text: "Clear the old mill of goblins before the harvest.", rewards: [{ id: "r1", kind: "coins", amount: 50, coin: "Item.gp" }, { id: "r3", kind: "unknown" }] } } } } } }, "JournalEntry.a": { name: "The Salt Guild", visible: true, pages: { contents: [{ type: "text", text: { content: "<p>Runs every pier in Port Varren. Master: Odda Kreel. Ask about the white knot.</p>" } }] } } };
+const docs = { "Item.gp": { name: "Gold", img: IMG2 }, "Item.dg": { name: "Moonsteel Dagger", img: IMG2, flags: { buxaframework: { item: { rarity: "rare" } } } }, "Item.dna": { name: "Dragonblood", img: IMG2 }, "JournalEntry.q": { name: "Goblin Trouble", _source: { flags: { buxaframework: { journal: { type: "quest", quest: { rarity: "rare", level: 5, text: "Clear the old mill of goblins before the harvest.", rewards: [{ id: "r1", kind: "coins", amount: 50, coin: "Item.gp" }, { id: "r3", kind: "unknown" }] } } } } } }, "JournalEntry.a": { name: "The Salt Guild", visible: true, pages: { contents: [{ type: "text", text: { content: "<p>Runs every pier in Port Varren. Master: Odda Kreel. Ask about the white knot.</p>" } }] } } };
 const qEnv = { game: { i18n: { localize: L, format: F2 }, user: { id: "u1" }, users: { get: () => ({ name: "Aria" }) }, items: { contents: [] }, settings: { get: () => ({ coins: [] }) }, journal: { contents: [] } }, foundry: { utils: { fromUuidSync: (u) => docs[u] ?? null } } };
+provideLink("trees", { list: () => [{ id: "ranger", tree: { name: "Ranger", img: IMG2 } }] });
 const qv = createQuestView({ env: qEnv, gateway: null, act: null, pins: { has: () => false } });
 const questRaw = { img: IMG, rarity: "rare", level: 5, giver: "Odda Kreel", text: "Something has been stealing grain from the old mill. The miller is paying for anyone brave enough to clear it out.",
   objectives: [{ id: "a", text: "Find the old mill", kind: "tick", have: 1 }, { id: "b", text: "Kill goblins", kind: "counter", need: 10, have: 3 }, { id: "c", text: "Who sent them?", hidden: true }],
-  rewards: [{ id: "r1", kind: "coins", amount: 50, coin: "Item.gp" }, { id: "r2", kind: "item", uuid: "Item.dg" }, { id: "r3", kind: "unknown" }], advance: "players", status: "accepted", accepted: ["u1"] };
+  rewards: [{ id: "r1", kind: "coins", amount: 50, coin: "Item.gp" }, { id: "r2", kind: "item", uuid: "Item.dg" }, { id: "r4", kind: "dna", uuid: "Item.dna" }, { id: "r5", kind: "points", treeId: "ranger", amount: 3 }, { id: "r3", kind: "unknown" }], advance: "players", status: "accepted", accepted: ["u1"] };
 const qEntry = (gm) => ({ id: "q", isOwner: gm, _source: { flags: { buxaframework: { journal: { schemaVersion: 1, type: "quest", quest: questRaw } } } } });
 views.quest = { ...base, rows: rows("b"), entry: { id: "q", name: "Goblin Trouble", type: "quest", typeLabel: "Quest", canEdit: false, quest: true, ...(await qv.context(qEntry(false), { questFresh: null })) } };
-views["quest-edit"] = { ...base, rows: rows("b"), entry: { id: "q", name: "Goblin Trouble", type: "quest", typeLabel: "Quest", canEdit: true, quest: true, ...(await qv.context(qEntry(true), { questEditing: "q" })) } };
+views["quest-edit"] = { ...base, rows: rows("b"), entry: { id: "q", name: "Goblin Trouble", type: "quest", typeLabel: "Quest", canEdit: true, quest: true, ...(await qv.context(qEntry(true), { questEditing: "q", questMenu: "q" })) } };
 const bv2 = createBoardView({ env: { ...qEnv, game: { ...qEnv.game, journal: { contents: [] } } }, gateway: null, act: null, open: null });
 const boardRaw = { bg: "cork", pin: "pin", strings: true, things: [
   { id: "j", kind: "journal", uuid: "JournalEntry.a", x: 200, y: 180, rot: -4 }, { id: "p", kind: "image", src: IMG, text: "Seen at the docks", x: 590, y: 330, rot: 5 },

@@ -13,6 +13,8 @@
  *   after: another evolution that must be unlocked first. excludes: evolutions it can't be had together with.
  * quest = { id, name, text, img, rarity, look, type: "check" | "counter", need, start, optional, read? }
  *   read (owner 2026-11-29): a checkbox quest that ticks itself when the player opens that journal (uuid).
+ *   by: "read" | "quest" (board 101: done by reading `read`, or when the journal quest `quest` is marked done;
+ *   missing = by hand, or by reading when `read` is set — quests saved before board 101).
  * look = { accent?: "#rrggbb", frame?: rarity, banner?: path }   (missing parts: the rarity's own look)
  * layer = the reward: { increases, dice, effects, attached, things, stacks, onUse, moves, look: { name, img, rarity } }
  *         (any part optional), the same entries the item itself can have, added on top once unlocked.
@@ -24,6 +26,9 @@
 import { isPlainObject, deepClone } from "../deep.mjs";
 import { RARITIES } from "../rarity.mjs";
 
+/** Board 101: how a checkbox quest is done ("" = by hand). doneBy(q) also reads quests saved before. */
+export const DONE_BY = Object.freeze(["", "read", "quest"]);
+export const doneBy = (q) => (q?.type !== "check" ? "" : q.by ?? (q.read ? "read" : ""));
 export const EVOLUTION_VERSION = 1;
 export const EVO_LIMITS = Object.freeze({ evolutions: 12, quests: 12, name: 80, text: 4000, need: 9999, path: 400 });
 export const SHOW = Object.freeze(["all", "noReward", "nameOnly", "secret"]);
@@ -102,6 +107,8 @@ export function evolutionErrors(list, validateLayer) {
       }
       if (typeof q.optional !== "boolean") err(`${qf}.optional`, "on or off");
       if (q.read !== undefined && !(typeof q.read === "string" && q.read.length <= 300)) err(`${qf}.read`, "pick a journal");
+      if (q.quest !== undefined && !(typeof q.quest === "string" && q.quest.length <= 300)) err(`${qf}.quest`, "pick a quest");
+      if (q.by !== undefined && !DONE_BY.includes(q.by)) err(`${qf}.by`, "by hand, reading or a quest");
     });
     if (e.needs?.mode === "count" && e.needs.n > e.quests.filter((q) => !q.optional).length) err(`${f}.needs.n`, "not more than the quests that count");
   });

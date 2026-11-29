@@ -1,4 +1,5 @@
 import * as E from "../../core/trees/edit.mjs";
+import { MODULE_ID } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 import { pickedBuxaItem } from "../base/buxa-items.mjs";
@@ -17,7 +18,10 @@ const NEW_NEED = {
   attribute: (abilities) => ({ kind: "attribute", key: abilities[0]?.value ?? "str", min: 13 }),
   class: () => ({ kind: "class", names: [] }),
   node: () => ({ kind: "node", treeId: "", nodeId: "" }),
-  spent: () => ({ kind: "spent", min: 5, groupId: "" })
+  spent: () => ({ kind: "spent", min: 5, groupId: "" }),
+  // Board 101.
+  dna: () => ({ kind: "dna", uuid: "", how: "owned" }),
+  quest: () => ({ kind: "quest", uuid: "" })
 };
 
 export function createPanelInput({ env, share, newId, abilities = () => [] }) {
@@ -68,6 +72,9 @@ export function createPanelInput({ env, share, newId, abilities = () => [] }) {
         case "copyAll": notices.info(L("BUXA.TreeEd.Copied")); return ed.commit(E.copyRewardsToAll(t, id, ed.rankAt), { reindex: false });
         case "need": return ed.commit(E.addNeed(t, id, NEW_NEED[b.dataset.kind]?.(abilities()) ?? { kind: b.dataset.kind }), { reindex: false });
         case "unneed": return ed.commit(E.removeNeed(t, id, i), { reindex: false });
+        // Board 101: a DNA need (owned / active), a DNA reward (give / evolve).
+        case "dnaHow": return ed.commit(E.patchNeed(t, id, i, { how: b.dataset.value }), { reindex: false });
+        case "dnaMode": return ed.commit(E.patchReward(t, id, ed.rankAt, i, { mode: b.dataset.value }), { reindex: false });
         case "deleteGroup": return ed.commit(E.deleteGroup(t, ed.sel.group));
         case "saveTemplate": return share.saveTemplate(t.nodes[id]);
         case "bg": case "groupBg": {
@@ -123,6 +130,8 @@ export function createPanelInput({ env, share, newId, abilities = () => [] }) {
         case "rankCur": return ed.commit(E.patchRank(t, id, ed.rankAt, { cur: v }), keep);
         case "rewardTree": return ed.commit(E.patchReward(t, id, ed.rankAt, i, { treeId: v }), keep);
         case "rewardCur": return ed.commit(E.patchReward(t, id, ed.rankAt, i, { cur: v }), keep);
+        case "needQuest": return ed.commit(E.patchNeed(t, id, i, { uuid: v }), keep);
+        case "dnaActivate": return ed.commit(E.patchReward(t, id, ed.rankAt, i, { activate: v }), keep);
         case "rewardAmount": return ed.commit(E.patchReward(t, id, ed.rankAt, i, { amount: Math.max(1, Math.round(num) || 1) }), keep);
         case "groupCap": return ed.commit(E.patchGroup(t, ed.sel.group, { capstone: v }), keep);
         case "groupName": return ed.commit(E.patchGroup(t, ed.sel.group, { name: v.slice(0, 80) }), keep);
@@ -156,6 +165,9 @@ export function createPanelInput({ env, share, newId, abilities = () => [] }) {
       const id = ed.node();
       if (!id) return;
       const [what, i, field] = zone.dataset.insDrop.split(":");
+      // Board 101: DNA rows take a DNA only.
+      const nd = what === "need" ? ed.draft.nodes?.[id]?.needs?.[Number(i)] : null;
+      if ((rw?.kind === "dna" || nd?.kind === "dna") && env.foundry.utils.fromUuidSync?.(data.uuid)?.flags?.[MODULE_ID]?.item?.kind !== "dna") return notices.warn(L("BUXA.TreeEd.DropDna"));
       if (what === "reward") ed.commit(E.patchReward(ed.draft, id, ed.rankAt, Number(i), { [field]: data.uuid }), { reindex: false });
       if (what === "need") ed.commit(E.patchNeed(ed.draft, id, Number(i), { uuid: data.uuid }), { reindex: false });
     }

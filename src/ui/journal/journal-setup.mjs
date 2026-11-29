@@ -1,7 +1,6 @@
 import { MODULE_ID } from "../../data/module.mjs";
-import { evolutionService } from "../evolutions/evolution-service.mjs";
-import { readItemRules } from "../../core/items/rules.mjs";
-import { readProgress, questProgress } from "../../core/items/evolutions.mjs";
+import { tickEvolutionQuests } from "./quest-evolutions.mjs";
+import { doneBy } from "../../core/items/evolutions.mjs";
 import { createCodexClass } from "./codex.mjs";
 import { createMapView } from "./map-view.mjs";
 import { createBracketView } from "./bracket-view.mjs";
@@ -67,19 +66,7 @@ export function setupJournal({ env, gateway, BuxaAppMixin, authority = null }) {
     const entry = env.game.journal?.get(app.current);
     if (entry) readQuests(entry).catch(() => {});
   });
-  async function readQuests(entry) {
-    const progress = evolutionService()?.progress;
-    if (!progress) return;
-    for (const actor of (env.game.actors?.contents ?? []).filter((a) => a.isOwner && a.type === "character")) {
-      for (const item of actor.items) {
-        const rules = readItemRules(item._source?.flags?.[MODULE_ID]?.item);
-        const p = readProgress(item._source?.flags?.[MODULE_ID]?.evolution);
-        for (const evo of rules?.evolutions ?? []) for (const q of evo.quests) {
-          if (q.read === entry.uuid && questProgress(q, p, evo.id).value < 1) await progress.set(item, evo.id, q.id, 1);
-        }
-      }
-    }
-  }
+  const readQuests = (entry) => tickEvolutionQuests((env.game.actors?.contents ?? []).filter((a) => a.isOwner && a.type === "character"), (q) => doneBy(q) === "read" && q.read === entry.uuid);
 
   // The open journal follows changes (a revealed fog cell, a new winner) on every client.
   env.Hooks.on("updateJournalEntry", (e) => { const app = applications.instances.get("bxf-codex"); if (app?.rendered && app.current === e.id) app.render(); });

@@ -34,8 +34,8 @@ const tree = readTree({ ...defaultTree("Mage"), color: "#c96bd8",
   nodes: {
     s: { x: 0, y: 0, start: true, img: icon("svg/sun.svg"), label: "Spark" },
     iw: { x: 176, y: 0, size: "lg", img: icon("svg/shield.svg"), label: "Iron Will", rarity: "rare", color: "#c96bd8", lore: "The mind is the last wall to fall.",
-      ranks: [1, 2, 3, 4].map(() => ({ cost: 1, rewards: [{ kind: "stat", target: { kind: "resource", key: "hp", field: "max" }, mode: "percent", value: 1 }] })).concat([{ cost: 2, cur: "ess", rewards: [{ kind: "stat", target: { kind: "resource", key: "hp", field: "max" }, mode: "percent", value: 1 }, { kind: "skill", uuid: "Item.fireball" }, { kind: "tree", treeId: "d" }] }]),
-      needs: [{ kind: "level", min: 5 }, { kind: "item", uuid: "Item.heart" }, { kind: "attribute", key: "int", min: 15 }, { kind: "class", names: ["wizard", "sorcerer"] }, { kind: "node", treeId: "d", nodeId: "p" }, { kind: "spent", min: 6, groupId: "g1" }] },
+      ranks: [1, 2, 3, 4].map(() => ({ cost: 1, rewards: [{ kind: "stat", target: { kind: "resource", key: "hp", field: "max" }, mode: "percent", value: 1 }] })).concat([{ cost: 2, cur: "ess", rewards: [{ kind: "stat", target: { kind: "resource", key: "hp", field: "max" }, mode: "percent", value: 1 }, { kind: "skill", uuid: "Item.fireball" }, { kind: "tree", treeId: "d" }, { kind: "dna", uuid: "Item.heart", mode: "evolve", from: "Item.fireball", activate: "replace" }] }]),
+      needs: [{ kind: "level", min: 5 }, { kind: "item", uuid: "Item.heart" }, { kind: "attribute", key: "int", min: 15 }, { kind: "class", names: ["wizard", "sorcerer"] }, { kind: "node", treeId: "d", nodeId: "p" }, { kind: "spent", min: 6, groupId: "g1" }, { kind: "dna", uuid: "Item.heart", how: "active" }, { kind: "quest", uuid: "JournalEntry.q" }] },
     a: { x: 352, y: 0, img: icon("svg/eye.svg") }, b: { x: 176, y: 176, img: icon("svg/fire.svg") }, c: { x: 352, y: 176, img: icon("svg/frozen.svg"), shape: "round" }, d: { x: 0, y: 264, img: icon("svg/skull.svg"), hidden: "shape" }
   },
   links: [{ a: "s", b: "iw" }, { a: "iw", b: "a" }, { a: "iw", b: "b", both: true }, { a: "b", b: "c" }, { a: "b", b: "d" }]

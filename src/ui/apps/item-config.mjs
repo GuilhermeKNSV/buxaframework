@@ -207,7 +207,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         canSaveForAll: env.game.user.isGM && Boolean(this.#templateFor()),
         // Configure → Evolutions (board 70 D): not for an effect. On a copy someone owns, the GM also sees its progress.
         evoc: this.draft.kind !== "effect" ? buildEvolutionConfigView(this.rewardEdit?.base ?? this.draft, this.evoUi, {
-          L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), errors: this.errors, journals: (env.game.journal?.contents ?? []).filter((j) => !j.flags?.[MODULE_ID]?.tree).map((j) => ({ value: j.uuid, label: j.name })).sort((a, b) => a.label.localeCompare(b.label)),
+          L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), errors: this.errors, journals: (env.game.journal?.contents ?? []).filter((j) => !j.flags?.[MODULE_ID]?.tree).map((j) => ({ value: j.uuid, label: j.name, quest: j.flags?.[MODULE_ID]?.journal?.type === "quest" })).sort((a, b) => a.label.localeCompare(b.label)),
           resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id,
           progressFlag: this.item.parent ? (this.item._source.flags?.[MODULE_ID]?.evolution ?? {}) : null,
           savedIds: new Set((readItemRules(this.item._source.flags?.[MODULE_ID]?.item)?.evolutions ?? []).map((x) => x.id))

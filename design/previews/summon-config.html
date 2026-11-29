@@ -7,16 +7,21 @@
   <p class="bxf-config__desc">Only what you turn on shows on this summon&#x27;s sheet. Players never see these settings.</p>
   <div class="bxf-sumcfg__cap">Attributes it shows</div>
   <div class="bxf-chips"><button type="button" class="bxf-chip is-on" data-action="bxfSumList" data-field="attributes" data-id="str" aria-pressed="true">Strength</button><button type="button" class="bxf-chip is-on" data-action="bxfSumList" data-field="attributes" data-id="agi" aria-pressed="true">Agility</button><button type="button" class="bxf-chip" data-action="bxfSumList" data-field="attributes" data-id="int" aria-pressed="false">Intellect</button><button type="button" class="bxf-chip" data-action="bxfSumList" data-field="attributes" data-id="wis" aria-pressed="false">Wisdom of the Old Forest</button></div>
+  <div class="bxf-sumcfg__cap">Grows with the summoner</div>
+  <p class="bxf-config__desc">Leave empty to keep the summon&#x27;s own number. Names here are the summoner&#x27;s: Level is the summoner&#x27;s level. Worked out when it is called.</p>
+  <div class="bxf-sumcfg__grow"><span class="bxf-sumcfg__glbl">HP</span><div class="bxf-fbox" data-fbox data-fpath="grow.hp" data-value="10 + 5 × {lv}" data-label="HP"></div><span class="bxf-sumcfg__glbl">Strength</span><div class="bxf-fbox" data-fbox data-fpath="grow.str" data-value="8 + {a:str} ÷ 2" data-label="Strength"></div><span class="bxf-sumcfg__glbl">Agility</span><div class="bxf-fbox" data-fbox data-fpath="grow.agi" data-value="" data-label="Agility"></div></div>
   <div class="bxf-sumcfg__cap">Resources it shows (HP is one)</div>
   <div class="bxf-chips"><button type="button" class="bxf-chip is-on" data-action="bxfSumList" data-field="resources" data-id="hp" aria-pressed="true">Health</button><button type="button" class="bxf-chip" data-action="bxfSumList" data-field="resources" data-id="mp" aria-pressed="false">Mana</button></div>
   <div class="bxf-sumcfg__cap">Sections</div>
   <div class="bxf-chips"><button type="button" class="bxf-chip is-on" data-action="bxfSumToggle" data-field="skills" aria-pressed="true">Skills</button><button type="button" class="bxf-chip is-on" data-action="bxfSumToggle" data-field="effects" aria-pressed="true">Effects and stacks</button><button type="button" class="bxf-chip" data-action="bxfSumToggle" data-field="inventory" aria-pressed="false">Inventory</button><button type="button" class="bxf-chip" data-action="bxfSumToggle" data-field="equipment" aria-pressed="false">Equipment</button></div>
+  
   <div class="bxf-sumcfg__cap">Auras</div>
   <div class="bxf-sumcfg__aura">
     <div class="bxf-sumcfg__line"><input type="text" data-aura="a" data-field="name" value="Pack spirit" placeholder="Aura name" aria-label="Aura name">
-      <input type="number" min="1" max="30" data-aura="a" data-field="range" value="3" aria-label="Range"><span>squares</span>
+      <input type="number" min="1" max="30" data-aura="a" data-field="range" value="3" aria-label="Range"><span>squares · </span>
       <button type="button" class="bxf-sumcfg__x" data-action="bxfSumAuraRemove" data-id="a" aria-label="Remove aura">✕</button></div>
     <div class="bxf-sumcfg__line"><span class="bxf-sumcfg__lbl">Reaches</span><select data-aura="a" data-field="who" aria-label="Reaches"><option value="allies" selected>Allies</option><option value="enemies" >Enemies</option><option value="everyone" >Everyone</option><option value="summoner" >Its summoner</option><option value="category" >A category</option></select>
+      
       </div>
     <div class="bxf-sumcfg__line"><span class="bxf-sumcfg__lbl">Gives</span><select data-aura="a" data-field="effect" aria-label="Gives"><option value="x" selected>Pack Spirit (+2 damage)</option></select></div>
     <div class="bxf-sumcfg__line"><span class="bxf-sumcfg__lbl">How</span><select data-aura="a" data-field="how" aria-label="How"><option value="inside" selected>While inside</option><option value="enter" >On entering</option><option value="turn" >Each turn inside</option></select>
@@ -24,9 +29,10 @@
   </div>
   <div class="bxf-sumcfg__aura">
     <div class="bxf-sumcfg__line"><input type="text" data-aura="b" data-field="name" value="Chilling howl" placeholder="Aura name" aria-label="Aura name">
-      <input type="number" min="1" max="30" data-aura="b" data-field="range" value="2" aria-label="Range"><span>squares</span>
+      <input type="number" min="1" max="30" data-aura="b" data-field="range" value="2" aria-label="Range"><span>squares · </span>
       <button type="button" class="bxf-sumcfg__x" data-action="bxfSumAuraRemove" data-id="b" aria-label="Remove aura">✕</button></div>
     <div class="bxf-sumcfg__line"><span class="bxf-sumcfg__lbl">Reaches</span><select data-aura="b" data-field="who" aria-label="Reaches"><option value="allies" >Allies</option><option value="enemies" >Enemies</option><option value="everyone" >Everyone</option><option value="summoner" >Its summoner</option><option value="category" selected>A category</option></select>
+      
       <select data-aura="b" data-field="cat" aria-label="Categories"><option value="u" selected>Undead</option></select></div>
     <div class="bxf-sumcfg__line"><span class="bxf-sumcfg__lbl">Gives</span><select data-aura="b" data-field="effect" aria-label="Gives"><option value="y" selected>Frost (stack)</option></select></div>
     <div class="bxf-sumcfg__line"><span class="bxf-sumcfg__lbl">How</span><select data-aura="b" data-field="how" aria-label="How"><option value="inside" >While inside</option><option value="enter" >On entering</option><option value="turn" selected>Each turn inside</option></select>

@@ -2,6 +2,7 @@ import { MODULE_ID } from "../../data/module.mjs";
 import { createDnaService } from "../../services/dna.mjs";
 import { dnaFieldsOf } from "../../core/dna/dna.mjs";
 import { notices } from "../base/notices.mjs";
+import { provideLink } from "../base/links.mjs";
 
 /**
  * DNA grants at play time (ADR 0017 phase 2): wires the DNA service to item use, item changes and combat turns,
@@ -35,6 +36,8 @@ export function setupDna({ env, gateway, registry, itemUse }) {
   };
 
   itemUse?.addAfterUse?.(async (item, rules) => { const r = await svc.use(item, rules); if (item.actor) tell(item.actor, r); });
+  // Board 101: skill trees and quests give DNA through the same service, with the same notices.
+  provideLink("dna", { grant: async (actor, g, id) => { const r = await svc.grant(actor, g, id); tell(actor, r); return r; }, release: async (actor, g, id) => { const r = await svc.release(actor, g, id); tell(actor, r); return r; } });
 
   // "While worn / carried": the client that changed the item keeps the DNA in step.
   const resync = (actor, userId) => { if (userId === env.game.user.id && actor?.type === "character") svc.sync(actor).then((r) => tell(actor, r)); };

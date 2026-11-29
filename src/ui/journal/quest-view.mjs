@@ -2,7 +2,9 @@ import { MODULE_ID } from "../../data/module.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 import { RARITIES } from "../../core/rarity.mjs";
 import { readEconomy, activeCurrencies, currencyOf, readWallet, walletFlag } from "../../core/economy/economy.mjs";
-import { readQuest, questView, questEdit, step, hasAccepted, objectiveDone, progressOf, rewardsToGive, QUEST_STATUS, REWARD_KINDS } from "../../core/journal/quest.mjs";
+import { readQuest, questView, questEdit, step, hasAccepted, objectiveDone, progressOf, rewardsToGive, rewardKindFor, QUEST_STATUS, REWARD_GROUPS } from "../../core/journal/quest.mjs";
+import { linkOf } from "../base/links.mjs";
+import { setEvolutionQuestsDone } from "./quest-evolutions.mjs";
 
 /**
  * Quest journals in the codex (board 99). Players: read, Accept (a stamp lands), tick / count objectives when the GM
@@ -26,18 +28,29 @@ export function createQuestView({ env, gateway, act, pins }) {
     // Board 100: coins are a currency of the Economy (older quests named a coin item).
     const cur = r.kind === "coins" ? currencyOf(readEconomy(env.game.settings.get(MODULE_ID, "economy")), r.coin) : null;
     const d = cur ? { name: cur.name, img: cur.img } : docOf(r.kind === "coins" ? r.coin : r.uuid);
+    const tree = r.kind === "points" || r.kind === "tree" ? linkOf("trees")?.list().find((t) => t.id === r.treeId)?.tree : null;
+    if (tree) {
+      const label = r.kind === "points" ? F("BUXA.Jr.Q.PointsOf", { n: r.amount, tree: tree.name }) : F("BUXA.Jr.Q.TreeOf", { name: tree.name });
+      return `<span class="bxf-qj__rw${r.hidden ? " is-hidden" : ""}">${tree.img ? `<img src="${esc(tree.img)}" alt="">` : ""}${esc(label)}</span>`;
+    }
     const name = r.kind === "coins" ? `${r.amount} ${d?.name ?? "?"}` : d?.name ?? "?";
     return `<span class="bxf-qj__rw${r.hidden ? " is-hidden" : ""}">${d?.img ? `<img src="${esc(d.img)}" alt="">` : ""}${esc(name)}</span>`;
   }
 
-  function editHtml(q) {
-    const items = (env.game.items?.contents ?? []).filter((i) => i.flags?.[MODULE_ID]?.item).map((i) => ({ uuid: i.uuid, name: i.name, skill: ["magic", "passive", "branch", "form"].includes(i.flags[MODULE_ID].item.kind) })).sort((a, b) => a.name.localeCompare(b.name));
+  function editHtml(q, menuOpen = false) {
+    // Board 101: the documents each reward kind can name (Buxa items by their kind, journals, skill trees).
+    const items = (env.game.items?.contents ?? []).filter((i) => i.flags?.[MODULE_ID]?.item).map((i) => ({ uuid: i.uuid, name: i.name, kind: rewardKindFor("Item", i.flags[MODULE_ID].item.kind) })).sort((a, b) => a.name.localeCompare(b.name));
+    const journals = (env.game.journal?.contents ?? []).filter((j) => !j.flags?.[MODULE_ID]?.tree).map((j) => ({ uuid: j.uuid, name: j.name, kind: "journal" })).sort((a, b) => a.name.localeCompare(b.name));
+    const trees = (linkOf("trees")?.list() ?? []).map((t) => ({ id: t.id, name: t.tree.name }));
+    const kindSel = (cur) => Object.entries(REWARD_GROUPS).map(([g, ks]) => `<optgroup label="${esc(L(`BUXA.Jr.Q.RewardGroup.${g}`))}">${ks.map((k) => opt(k, L(`BUXA.Jr.Q.RewardKind.${k}`), cur === k)).join("")}</optgroup>`).join("");
+    const docSel = (r) => `<select data-qj-set="uuid" aria-label="${esc(L("BUXA.Jr.Q.Reward"))}">${opt("", L("BUXA.Jr.Q.Pick"), !r.uuid)}${[...items, ...journals].filter((i) => i.kind === r.kind).map((i) => opt(i.uuid, i.name, i.uuid === r.uuid)).join("")}</select>`;
+    const treeSel = (r) => `<select data-qj-set="treeId" aria-label="${esc(L("BUXA.Jr.Q.Tree"))}">${opt("", L("BUXA.Jr.Q.Pick"), !r.treeId)}${trees.map((t) => opt(t.id, t.name, t.id === r.treeId)).join("")}</select>`;
     const coins = activeCurrencies(readEconomy(env.game.settings.get(MODULE_ID, "economy"))).map((c) => ({ uuid: c.id, name: c.name }));
     const obj = q.objectives.map((o) => `<div class="bxf-qj__erow" data-qj-row="objectives" data-id="${o.id}"><input type="text" data-qj-set="text" value="${esc(o.text)}" placeholder="${esc(L("BUXA.Jr.Q.ObjPlaceholder"))}" aria-label="${esc(L("BUXA.Jr.Q.Objective"))}">
 <select data-qj-set="kind" aria-label="${esc(L("BUXA.Jr.Q.Kind"))}">${opt("tick", L("BUXA.Jr.Q.Tick"), o.kind === "tick")}${opt("counter", L("BUXA.Jr.Q.Counter"), o.kind === "counter")}</select>${o.kind === "counter" ? `<input type="number" min="1" max="9999" data-qj-set="need" value="${o.need}" aria-label="${esc(L("BUXA.Jr.Q.Need"))}">` : ""}
 <button type="button" data-qj-toggle="hidden">${esc(L(o.hidden ? "BUXA.Jr.Reveal" : "BUXA.Jr.Hide"))}</button><button type="button" data-qj-remove>✕</button></div>`).join("");
-    const rw = q.rewards.map((r) => `<div class="bxf-qj__erow" data-qj-row="rewards" data-id="${r.id}"><select data-qj-set="kind" aria-label="${esc(L("BUXA.Jr.Q.Reward"))}">${REWARD_KINDS.map((k) => opt(k, L(`BUXA.Jr.Q.RewardKind.${k}`), r.kind === k)).join("")}</select>
-${r.kind === "item" || r.kind === "skill" ? `<select data-qj-set="uuid" aria-label="${esc(L("BUXA.Jr.Q.Reward"))}">${opt("", L("BUXA.Jr.Q.Pick"), !r.uuid)}${items.filter((i) => i.skill === (r.kind === "skill")).map((i) => opt(i.uuid, i.name, i.uuid === r.uuid)).join("")}</select>` : ""}
+    const rw = q.rewards.map((r) => `<div class="bxf-qj__erow" data-qj-row="rewards" data-id="${r.id}"><select data-qj-set="kind" aria-label="${esc(L("BUXA.Jr.Q.Reward"))}">${kindSel(r.kind)}</select>
+${["item", "skill", "effect", "dna", "journal"].includes(r.kind) ? docSel(r) : ""}${r.kind === "points" ? `<input type="number" min="1" data-qj-set="amount" value="${r.amount}" aria-label="${esc(L("BUXA.Jr.Q.Amount"))}">` : ""}${r.kind === "points" || r.kind === "tree" ? treeSel(r) : ""}
 ${r.kind === "coins" ? `<input type="number" min="1" data-qj-set="amount" value="${r.amount}" aria-label="${esc(L("BUXA.Jr.Q.Amount"))}"><select data-qj-set="coin" aria-label="${esc(L("BUXA.Econ.Title"))}">${opt("", L("BUXA.Jr.Q.Pick"), !r.coin)}${coins.map((c) => opt(c.uuid, c.name, c.uuid === r.coin)).join("")}</select>` : ""}
 ${r.kind !== "unknown" ? `<button type="button" data-qj-toggle="hidden">${esc(L(r.hidden ? "BUXA.Jr.Reveal" : "BUXA.Jr.Hide"))}</button>` : ""}<button type="button" data-qj-remove>✕</button></div>`).join("");
     return `<div class="bxf-qj__edit">
@@ -47,7 +60,7 @@ ${r.kind !== "unknown" ? `<button type="button" data-qj-toggle="hidden">${esc(L(
 <input type="text" data-qj-field-in="giver" value="${esc(q.giver)}" placeholder="${esc(L("BUXA.Jr.Q.Giver"))}" aria-label="${esc(L("BUXA.Jr.Q.Giver"))}"></div>
 <textarea data-qj-field-in="text" rows="4" placeholder="${esc(L("BUXA.Jr.Q.TextPlaceholder"))}" aria-label="${esc(L("BUXA.Jr.Q.Text"))}">${esc(q.text)}</textarea>
 <div class="bxf-cx__cap">${esc(L("BUXA.Jr.Q.Objectives"))}</div>${obj}<button type="button" class="bxf-qj__add" data-qj-add="objectives">+ ${esc(L("BUXA.Jr.Q.AddObjective"))}</button>
-<div class="bxf-cx__cap">${esc(L("BUXA.Jr.Q.Rewards"))}</div>${rw}<button type="button" class="bxf-qj__add" data-qj-add="rewards">+ ${esc(L("BUXA.Jr.Q.AddReward"))}</button>
+<div class="bxf-cx__cap">${esc(L("BUXA.Jr.Q.Rewards"))}</div><div class="bxf-qj__rwlist" data-qj-drop>${rw}<p class="bxf-qj__hint">${esc(L("BUXA.Jr.Q.DropHint"))}</p></div><div class="bxf-qj__addwrap"><button type="button" class="bxf-qj__add" data-qj-menu aria-expanded="${menuOpen}">+ ${esc(L("BUXA.Jr.Q.AddReward"))}</button>${menuOpen ? `<div class="bxf-qj__menu">${Object.entries(REWARD_GROUPS).map(([g, ks]) => `<span class="bxf-qj__mcap">${esc(L(`BUXA.Jr.Q.RewardGroup.${g}`))}</span>${ks.map((k) => `<button type="button" data-qj-addkind="${k}">${esc(L(`BUXA.Jr.Q.RewardKind.${k}`))}</button>`).join("")}`).join("")}</div>` : ""}</div>
 <div class="bxf-qj__eline"><span>${esc(L("BUXA.Jr.Q.Advance"))}</span>${seg("advance", ["gm", "players"], q.advance, (v) => L(`BUXA.Jr.Q.AdvanceBy.${v}`))}</div>
 <div class="bxf-qj__eline"><span>${esc(L("BUXA.Jr.Q.AcceptBy"))}</span>${seg("acceptBy", ["player", "party"], q.acceptBy, (v) => L(`BUXA.Jr.Q.AcceptKind.${v}`))}</div></div>`;
   }
@@ -81,7 +94,7 @@ ${r.kind !== "unknown" ? `<button type="button" data-qj-toggle="hidden">${esc(L(
     codex.questFresh = null;
     const html = `<div class="bxf-qj" style="--q: var(--bxf-rarity-${q.rarity}-name)">
 <div class="bxf-qj__head">${q.img ? `<img src="${esc(q.img)}" alt="">` : ""}<div><span class="bxf-qj__meta">${esc(L(`BUXA.Rarity.${q.rarity}`))} ${esc(L("BUXA.Jr.Q.Quest"))}${q.level ? ` · ${esc(F("BUXA.Jr.Q.LevelN", { n: q.level }))}` : ""}</span>${q.giver ? `<span class="bxf-qj__giver">${esc(F("BUXA.Jr.Q.GivenBy", { name: q.giver }))}</span>` : ""}${status}</div></div>
-${editing ? editHtml(raw) : `${q.text ? `<p class="bxf-qj__text">${esc(q.text)}</p>` : ""}
+${editing ? editHtml(raw, codex.questMenu === entry.id) : `${q.text ? `<p class="bxf-qj__text">${esc(q.text)}</p>` : ""}
 <div class="bxf-cx__cap">${esc(L("BUXA.Jr.Q.Objectives"))}<span class="bxf-qj__pct">${Math.round(progressOf(q) * 100)}%</span></div>${objectives}
 <div class="bxf-cx__cap">${esc(L("BUXA.Jr.Q.Rewards"))}</div><div class="bxf-qj__rws">${rewards}</div>`}
 <div class="bxf-qj__actions">${who}${actions}</div>${stamp}</div>`;
@@ -116,6 +129,9 @@ ${editing ? editHtml(raw) : `${q.text ? `<p class="bxf-qj__text">${esc(q.text)}<
       }
       const sg = b("[data-qj-field]");
       if (sg) return commit(questEdit(q, { kind: "field", field: sg.dataset.qjField, value: sg.dataset.value }));
+      if (b("[data-qj-menu]")) { codex.questMenu = codex.questMenu === entry.id ? null : entry.id; return codex.render(); }
+      const ak = b("[data-qj-addkind]");
+      if (ak) { codex.questMenu = null; return commit(questEdit(q, { kind: "add", list: "rewards", id: env.foundry.utils.randomID(), rewardKind: ak.dataset.qjAddkind })); }
       const add = b("[data-qj-add]");
       if (add) return commit(questEdit(q, { kind: "add", list: add.dataset.qjAdd, id: env.foundry.utils.randomID() }));
       const row = b("[data-qj-row]");
@@ -129,13 +145,34 @@ ${editing ? editHtml(raw) : `${q.text ? `<p class="bxf-qj__text">${esc(q.text)}<
     box.addEventListener("change", (e) => {
       if (!gm) return undefined;
       const fs = e.target.closest("[data-qj-field-sel], [data-qj-field-in]");
-      if (fs) return commit(questEdit(q, { kind: "field", field: fs.dataset.qjFieldSel ?? fs.dataset.qjFieldIn, value: fs.value }));
+      if (fs) {
+        const field = fs.dataset.qjFieldSel ?? fs.dataset.qjFieldIn;
+        // Board 101: a quest marked done finishes the item evolution quests that wait for it.
+        if (field === "status" && fs.value === "done" && q.status !== "done") setEvolutionQuestsDone(env, entry.uuid).catch(() => {});
+        return commit(questEdit(q, { kind: "field", field, value: fs.value }));
+      }
       const set = e.target.closest("[data-qj-set]");
       const row = e.target.closest("[data-qj-row]");
       if (!set || !row) return undefined;
       const k = set.dataset.qjSet;
       const v = k === "need" || k === "amount" ? Math.max(1, Math.floor(Number(set.value) || 1)) : set.value;
-      return commit(questEdit(q, { kind: "set", list: row.dataset.qjRow, id: row.dataset.id, patch: { [k]: v } }));
+      // A reward that changes kind starts empty (an item is no journal).
+      const patch = k === "kind" && row.dataset.qjRow === "rewards" ? { kind: v, uuid: "", treeId: "", hidden: v === "unknown" } : { [k]: v };
+      return commit(questEdit(q, { kind: "set", list: row.dataset.qjRow, id: row.dataset.id, patch }));
+    });
+    // Board 101: drag an item, skill, effect, DNA or journal onto the rewards list.
+    const drop = box.querySelector("[data-qj-drop]");
+    drop?.addEventListener("dragover", (e) => { if (gm) e.preventDefault(); });
+    drop?.addEventListener("drop", (e) => {
+      if (!gm || e.target.closest("select")) return undefined;
+      e.preventDefault();
+      let data;
+      try { data = JSON.parse(e.dataTransfer?.getData("text/plain") || "null"); } catch { data = null; }
+      const doc = data?.uuid ? env.foundry.utils.fromUuidSync?.(data.uuid) : null;
+      const buxa = doc?.flags?.[MODULE_ID]?.item;
+      const kind = doc && (doc.documentName !== "Item" || buxa) ? rewardKindFor(doc.documentName, buxa?.kind) : null;
+      if (!kind) return env.ui.notifications?.warn(L("BUXA.Drop.DoesNotFit"));
+      return commit(questEdit(q, { kind: "add", list: "rewards", id: env.foundry.utils.randomID(), rewardKind: kind, uuid: doc.uuid }));
     });
   }
 
@@ -146,7 +183,14 @@ ${editing ? editHtml(raw) : `${q.text ? `<p class="bxf-qj__text">${esc(q.text)}<
       const data = [];
       const econ = readEconomy(env.game.settings.get(MODULE_ID, "economy"));
       const add = {};
+      const links = linkOf("trees");
       for (const r of rewardsToGive(q)) {
+        // Board 101: what skill trees give, through the same services.
+        if (r.kind === "effect") { await links?.effect(u.character, r.uuid); continue; }
+        if (r.kind === "journal") { await links?.journal(u.character, r.uuid); continue; }
+        if (r.kind === "points") { await links?.points(r.treeId, u.character, r.amount); continue; }
+        if (r.kind === "tree") { await links?.unlock(r.treeId, u.character); continue; }
+        if (r.kind === "dna") { await linkOf("dna")?.grant(u.character, { dna: r.uuid, mode: "give", activate: "empty" }, `quest:${entry.id}`); continue; }
         // A currency: added to the balance (or as its coin item when the world uses coin items only).
         const cur = r.kind === "coins" ? currencyOf(econ, r.uuid) : null;
         if (cur && (econ.mode !== "items" || !cur.item)) { add[cur.id] = (add[cur.id] ?? 0) + r.amount; continue; }

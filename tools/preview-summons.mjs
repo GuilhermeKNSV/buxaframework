@@ -17,6 +17,8 @@ const opt = (list, cur, key) => list.map((v) => ({ value: v, label: L(`BUXA.Summ
 const cfg = Handlebars.compile(readFileSync(`${root}templates/summons/config.hbs`, "utf8"))({
   attributes: [["str", "Strength", true], ["agi", "Agility", true], ["int", "Intellect", false], ["wis", "Wisdom of the Old Forest", false]].map(([id, label, on]) => ({ id, label, on })),
   resources: [["hp", "Health", true], ["mp", "Mana", false]].map(([id, label, on]) => ({ id, label, on })),
+  // Board 101: numbers that grow with the summoner.
+  grow: [{ key: "hp", label: "HP", formula: "10 + 5 × {lv}" }, { key: "str", label: "Strength", formula: "8 + {a:str} ÷ 2" }, { key: "agi", label: "Agility", formula: "" }],
   sections: ["skills", "effects", "inventory", "equipment"].map((f, i) => ({ field: f, label: L(`BUXA.Summon.Section.${f}`), on: i < 2 })),
   auras: [
     { id: "a", name: "Pack spirit", range: 3, linger: 0, whoOpts: opt(["allies", "enemies", "everyone", "summoner", "category"], "allies", "Who"), howOpts: opt(["inside", "enter", "turn"], "inside", "How"), isInside: true, effectOpts: [{ value: "x", label: "Pack Spirit (+2 damage)", on: true }], catOpts: [] },
@@ -38,11 +40,16 @@ const label = `<div class="bxf bxf-summonui"><span class="bxf-summonui__ring" st
 
 const browser = await chromium.launch();
 let bad = 0;
-async function shot(name, html, w, h, sel) {
+const stripTT = (f) => readFileSync(`${root}${f}`, "utf8").replace(/^import [\s\S]*?;$/gm, "").replace(/^export /gm, "");
+async function shot(name, html, w, h, sel, boxes = false) {
   const file = `${root}design/previews/${name}.html`;
   writeFileSync(file, html);
   const page = await browser.newPage({ viewport: { width: w + 40, height: h + 40 } });
   await page.goto(pathToFileURL(file).href);
+  if (boxes) {
+    await page.addScriptTag({ content: "{" + stripTT("src/core/formula/formula.mjs") + stripTT("src/ui/base/formula-box.mjs")
+      + `\nenhanceFormulaBoxes(document.querySelector('.application'),{names:${JSON.stringify([["a:str", "a", "Strength"], ["a:agi", "a", "Agility"], ["lv", "lv", "Level"]].map(([ref, kind, label]) => ({ ref, kind, label, long: label })))},sample:{name:'Aria Vel',resolve:(r)=>r.kind==='lv'?8:({str:10,agi:14})[r.id]??0}});}` });
+  }
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${root}design/previews/${name}.png` });
   const problems = sel ? await lintLayout(page, sel) : [];
@@ -51,7 +58,7 @@ async function shot(name, html, w, h, sel) {
   await page.close();
 }
 for (const [lab, w] of [["", 560], ["-narrow", 400]]) {
-  await shot(`summon-config${lab}`, `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}</head><body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-summoncfg", title: "Summon settings · Spirit Wolf", body: cfg, width: w, height: 640 })}</body></html>`, w, 640, ".bxf-sumcfg");
+  await shot(`summon-config${lab}`, `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}</head><body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-summoncfg", title: "Summon settings · Spirit Wolf", body: cfg, width: w, height: 640 })}</body></html>`, w, 640, ".bxf-sumcfg", true);
   await shot(`summon-page${lab}`, `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}</head><body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-item-config", title: "Configure · Wolf Call", body: `<div class="bxf-config"><div class="bxf-config__main">${panel}</div></div>`, width: w + 60, height: 520 })}</body></html>`, w + 60, 520, "[data-bxf-tab=summons]");
 }
 await shot("summon-label", `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;width:1000px;height:640px;background:url(${MAP}) center/cover}.tk{position:absolute;width:64px;height:64px;border:2px solid #7cc8ff;background:#222 url(${IMG}) center/80% no-repeat}</style></head><body class="${BODY_CLASSES}"><div class="tk" style="left:468px;top:288px"></div><div class="tk" style="left:330px;top:300px;border-color:#fff"></div>${label}</body></html>`, 960, 600, ".bxf-summonui__tag");

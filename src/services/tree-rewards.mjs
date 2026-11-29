@@ -13,11 +13,12 @@ import { matchItem } from "../core/trees/rewards.mjs";
  * - exchange / upgrade: the matching item goes and the new one comes, granted (the old one comes back on refund).
  * - journal (board 100): the character's players may read that journal (their old access comes back on refund).
  * - money (board 100): a currency balance goes up (and down again on refund).
+ * - dna (board 101): the DNA is given (held by this rank) or evolved, maybe into a field; a refund lets it go again.
  * deps: { moduleId, docs: { resolve(uuid), items(actor) → [{ id, uuid, flags, stats }], data(actor, id) → object,
  *   create(actor, [data]) → [doc], remove(actor, ids), markEffect(actor, id, flags), removeEffect(actor, id) },
  *   skills: { teach(actor, uuid, { extra, intoBranch }) }, effects: { dropCondition(actor, uuid) } }
  */
-export function createTreeRewards({ moduleId, docs, skills, effects, journals = null, wallet = null }) {
+export function createTreeRewards({ moduleId, docs, skills, effects, journals = null, wallet = null, dna = null }) {
   const granted = (ctx) => ({ granted: { schemaVersion: 1, tree: ctx.treeId, node: ctx.nodeId, rank: ctx.rank } });
 
   async function give(actor, uuid, ctx) {
@@ -57,6 +58,13 @@ export function createTreeRewards({ moduleId, docs, skills, effects, journals = 
       }
       case "journal": { const prev = await journals?.reveal(actor, reward.uuid); return prev ? { kind: "journal", uuid: reward.uuid, prev } : null; }
       case "money": { await wallet?.add(actor, reward.cur, reward.amount); return wallet ? { kind: "money", cur: reward.cur, amount: reward.amount } : null; }
+      case "dna": {
+        if (!dna) return null;
+        const g = { dna: reward.uuid, mode: reward.mode ?? "give", from: reward.from, activate: reward.activate ?? "no" };
+        const source = `tree:${ctx.treeId}:${ctx.nodeId}:${ctx.rank}`;
+        const r = await dna.grant(actor, g, source);
+        return r?.ok ? { kind: "dna", grant: g, source } : { ok: false, reason: "reward-failed" };
+      }
       case "remove": { const data = await take(actor, reward.uuid); return data ? { kind: "removed", data } : null; }
       case "exchange":
       case "upgrade": {
@@ -80,6 +88,7 @@ export function createTreeRewards({ moduleId, docs, skills, effects, journals = 
     if (rec.kind === "effect") await docs.removeEffect(actor, rec.id);
     if (rec.kind === "journal") await journals?.restore(rec.uuid, rec.prev);
     if (rec.kind === "money") await wallet?.add(actor, rec.cur, -rec.amount);
+    if (rec.kind === "dna") await dna?.release(actor, rec.grant, rec.source);
     if (rec.kind === "removed" || (rec.kind === "exchange" && rec.removed)) {
       const data = rec.kind === "removed" ? rec.data : rec.removed;
       const { _id, ...rest } = data;

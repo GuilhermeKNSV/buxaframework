@@ -51,6 +51,9 @@ function needLines(needs = [], ctx) {
         return need.treeId ? F("BUXA.TreeNode.Need.nodeIn", { name, tree: ctx.treeName(need.treeId) ?? "?" }) : F("BUXA.TreeNode.Need.node", { name });
       }
       case "spent": return F("BUXA.TreeNode.Need.spent", { n: need.min, where: ctx.groupName?.(need.groupId) ?? "?" });
+      // Board 101.
+      case "dna": return F(need.how === "active" ? "BUXA.TreeNode.Need.dnaActive" : "BUXA.TreeNode.Need.dna", { name: ctx.info(need.uuid)?.name ?? "?" });
+      case "quest": return F("BUXA.TreeNode.Need.quest", { name: ctx.info(need.uuid)?.name ?? "?" });
       default: return F("BUXA.TreeNode.Need.tree", { name: ctx.treeName(need.treeId) ?? "?" });
     }
   };
@@ -65,6 +68,7 @@ function rewardLine(r, ctx) {
     case "exchange": { const a = ref(r.uuid); const b = r.to ? ref(r.to) : null; return { kind: "exchange", text: F("BUXA.TreeNode.Exchange", { a: a.name, b: b?.name ?? "?" }), ...b }; }
     case "remove": { const a = ref(r.uuid); return { kind: "remove", text: F("BUXA.TreeNode.Remove", { name: a.name }), ...a }; }
     case "money": return { kind: "money", text: F("BUXA.TreeNode.Money", { n: r.amount, name: ctx.currencyName?.(r.cur) ?? r.cur }), tag: L("BUXA.TreeNode.Kind.money") };
+    case "dna": { const a = ref(r.uuid); return { kind: "dna", ...a, text: r.mode === "evolve" ? F("BUXA.TreeNode.DnaEvolves", { a: a.name, b: ref(r.from).name }) : a.name, tag: L("BUXA.TreeNode.Kind.dna") }; }
     case "tree": return { kind: "tree", text: F("BUXA.TreeNode.Unlocks", { name: ctx.treeName(r.treeId) ?? "?" }), tag: L("BUXA.TreeNode.Kind.tree") };
     case "upgrade": { const b = r.to ? ref(r.to) : ref(r.uuid); return { kind: "upgrade", text: F("BUXA.TreeNode.Upgrade", { a: ref(r.uuid).name, b: b.name }), ...b }; }
     default: { const a = ref(r.uuid); return { kind: r.kind, text: a.name, tag: L(`BUXA.TreeNode.Kind.${r.kind}`), ...a }; }

@@ -2,6 +2,9 @@
   <p class="bxf-config__desc">{{localize "BUXA.Summon.SettingsHint"}}</p>
   <div class="bxf-sumcfg__cap">{{localize "BUXA.Summon.ShowsAttributes"}}</div>
   <div class="bxf-chips">{{#each attributes}}<button type="button" class="bxf-chip{{#if on}} is-on{{/if}}" data-action="bxfSumList" data-field="attributes" data-id="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
+  <div class="bxf-sumcfg__cap">{{localize "BUXA.Summon.Grows"}}</div>
+  <p class="bxf-config__desc">{{localize "BUXA.Summon.GrowsHint"}}</p>
+  <div class="bxf-sumcfg__grow">{{#each grow}}<span class="bxf-sumcfg__glbl">{{label}}</span><div class="bxf-fbox" data-fbox data-fpath="grow.{{key}}" data-value="{{formula}}" data-label="{{label}}"></div>{{/each}}</div>
   <div class="bxf-sumcfg__cap">{{localize "BUXA.Summon.ShowsResources"}}</div>
   <div class="bxf-chips">{{#each resources}}<button type="button" class="bxf-chip{{#if on}} is-on{{/if}}" data-action="bxfSumList" data-field="resources" data-id="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
   <div class="bxf-sumcfg__cap">{{localize "BUXA.Summon.Sections"}}</div>

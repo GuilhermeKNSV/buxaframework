@@ -6,6 +6,8 @@ import { isPlainObject } from "../deep.mjs";
  *   { schemaVersion, attributes: [attrId], resources: [resId], skills, effects, inventory, equipment, auras: [aura] }
  *   attributes / resources: the ones its sheet shows (none by default); the booleans turn whole sections on.
  *   categories: [catId] — what the summon itself counts as (an Undead spirit: "against Undead" bonuses hit it).
+ *   grow: { hp?: formula, [attrId]: formula } (board 101) — numbers worked out from the SUMMONER when it is called
+ *   ({lv} = the summoner's level, {a:str} = their Strength…); a summon already on the field keeps its numbers.
  *   aura = { id, name, range (squares), who: "allies" | "enemies" | "everyone" | "summoner" | "actor" | "category", cat, actor (uuid),
  *            effect (effect or stack uuid), how: "inside" | "enter" | "turn", linger (turns kept after leaving, "inside") }
  *   Allies / enemies follow token disposition relative to the summon (friendly / hostile), not D&D rules.
@@ -35,12 +37,40 @@ export function readAura(a) {
   };
 }
 
+const GROW_KEY = /^[A-Za-z0-9_-]{1,40}$/;
+/** Board 101: which numbers grow, and their formulas (text; an empty one is dropped). */
+export function readGrow(g) {
+  const out = {};
+  if (!isPlainObject(g)) return out;
+  for (const [k, v] of Object.entries(g)) if (GROW_KEY.test(k) && !(k in Object.prototype) && typeof v === "string" && v.trim()) out[k] = v.slice(0, 400);
+  return out;
+}
+
+/**
+ * Board 101: the called summon's numbers. grow: readGrow · run(formula) → number | null (the summoner's numbers)
+ * npc: the summon's own npc flag. → { hp: number | null, npc: next npc flag | null } (nothing grows → both null)
+ */
+export function growNumbers(grow, run, npc) {
+  let hp = null;
+  const overrides = { ...(isPlainObject(npc?.overrides) ? npc.overrides : {}) };
+  let any = false;
+  for (const [k, f] of Object.entries(grow ?? {})) {
+    const v = run(f);
+    if (!Number.isFinite(v)) continue;
+    if (k === "hp") { hp = Math.max(1, Math.round(v)); continue; }
+    overrides[k] = { ...(isPlainObject(overrides[k]) ? overrides[k] : {}), value: Math.max(0, Math.round(v)) };
+    any = true;
+  }
+  return { hp, npc: any ? { ...(isPlainObject(npc) ? npc : {}), schemaVersion: npc?.schemaVersion ?? 1, kind: npc?.kind ?? "summon", overrides } : null };
+}
+
 export function readSummon(flag) {
   const f = isPlainObject(flag) && flag.schemaVersion === SUMMON_VERSION ? flag : {};
   return {
     schemaVersion: SUMMON_VERSION, attributes: ids(f.attributes), resources: ids(f.resources), categories: ids(f.categories),
     skills: f.skills === true, effects: f.effects === true, inventory: f.inventory === true, equipment: f.equipment === true,
-    auras: (Array.isArray(f.auras) ? f.auras : []).map(readAura).filter(Boolean).slice(0, SUMMON_LIMITS.auras)
+    auras: (Array.isArray(f.auras) ? f.auras : []).map(readAura).filter(Boolean).slice(0, SUMMON_LIMITS.auras),
+    grow: readGrow(f.grow)
   };
 }
 
@@ -56,6 +86,7 @@ export function summonEdit(s, op) {
     case "addAura": return s.auras.length >= SUMMON_LIMITS.auras ? s : { ...s, auras: [...s.auras, readAura({ id: op.id, name: op.name ?? "", range: 3 })] };
     case "aura": return { ...s, auras: s.auras.map((a) => (a.id === op.id ? readAura({ ...a, ...op.patch }) ?? a : a)) };
     case "removeAura": return { ...s, auras: s.auras.filter((a) => a.id !== op.id) };
+    case "grow": return { ...s, grow: readGrow({ ...s.grow, [op.key]: op.formula }) };
     default: return s;
   }
 }
