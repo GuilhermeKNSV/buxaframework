@@ -44,6 +44,7 @@ const toolbar = (fonts) => `<div class="bxf-wt" data-wt-bar>
   <span class="bxf-wt__sw">${SWATCHES.slice(0, 6).map((c) => `<button type="button" class="bxf-wt__c" data-wt="color" data-v="${c}" style="--sw:${c}" aria-label="${c}"></button>`).join("")}<label class="bxf-wt__c is-pick" aria-label="${esc(L("OwnColor", "Own colour"))}">+<input type="color" data-wt-own value="#e05a5a"></label><button type="button" class="bxf-wt__c is-none" data-wt="clear" aria-label="${esc(L("Clear", "Plain again"))}">✕</button></span>
   <select class="bxf-wt__font" data-wt-font aria-label="${esc(L("Font", "Font"))}"><option value="">${esc(L("Font", "Font"))}</option>${fonts.map((f) => `<option value="${esc(f)}" style="font-family:'${esc(f)}'">${esc(f)}</option>`).join("")}</select>
   <button type="button" class="bxf-wt__b bxf-wt__pen" data-wt="pen" aria-pressed="false" aria-label="${esc(L("Pen", "Paint by dragging"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg><span class="bxf-wt__now"></span></button>
+  <button type="button" class="bxf-wt__b bxf-wt__erase" data-wt="erase" aria-pressed="false" aria-label="${esc(L("Erase", "Erase colours by dragging"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20h12M5 15l9-9 5 5-9 9H8z M10 10l5 5"/></svg></button>
   <button type="button" class="bxf-wt__b bxf-wt__kitbtn" data-wt="kit">${esc(L("Kit", "More"))} ▸</button>
 </div>`;
 
@@ -67,7 +68,7 @@ export function enhanceTextBoxes(root) {
   for (const box of root.querySelectorAll("textarea[data-rich]")) {
     if (box.previousElementSibling?.matches?.("[data-wt-bar]")) { refresh(box); continue; }
     box.insertAdjacentHTML("beforebegin", toolbar(fonts));
-    box.insertAdjacentHTML("afterend", `<div class="bxf-wt__out" data-wt-out><span class="bxf-wt__cap">${esc(L("ShowsAs", "Shows as"))}<em class="bxf-wt__penhint">${esc(L("PenHint", "drag over the words to paint them"))}</em></span><div class="bxf-rich"></div></div>`);
+    box.insertAdjacentHTML("afterend", `<div class="bxf-wt__out" data-wt-out><span class="bxf-wt__cap">${esc(L("ShowsAs", "Shows as"))}<em class="bxf-wt__penhint">${esc(L("PenHint", "drag over the words to paint them"))}</em><em class="bxf-wt__erasehint">${esc(L("EraseHint", "drag over the words to make them plain"))}</em></span><div class="bxf-rich"></div></div>`);
     refresh(box);
   }
 }
@@ -82,7 +83,7 @@ function refresh(box) {
 
 /** Delegated listeners on a window (once, at first render). scope: the window's lifecycle scope. */
 export function wireTextTools(root, scope) {
-  const state = { box: null, color: null, font: null, pen: false, kit: null };
+  const state = { box: null, color: null, font: null, pen: false, erase: false, kit: null };
   const boxOf = (el) => el?.closest?.("[data-wt-bar]")?.nextElementSibling?.matches?.("textarea[data-rich]") ? el.closest("[data-wt-bar]").nextElementSibling : null;
   const write = (box, next) => {
     box.value = next.text;
@@ -106,7 +107,7 @@ export function wireTextTools(root, scope) {
     write(box, { text: v.slice(0, s) + before + v.slice(s, e) + after + v.slice(e), start: s + before.length, end: e + before.length });
   };
   /** What the pencil / a swatch puts on: the chosen colour and font, or (none chosen) plain again. */
-  const styleNow = () => (state.color || state.font ? { ...(state.color ? { color: state.color } : {}), ...(state.font ? { font: state.font } : {}) } : { clear: true });
+  const styleNow = () => (!state.erase && (state.color || state.font) ? { ...(state.color ? { color: state.color } : {}), ...(state.font ? { font: state.font } : {}) } : { clear: true });
   /** Colour the box's selected words (painting again replaces; marks never stack). */
   const paint = (box, style = styleNow()) => {
     if (!box || box.selectionStart === box.selectionEnd) return;
@@ -117,6 +118,9 @@ export function wireTextTools(root, scope) {
       const pen = bar.querySelector(".bxf-wt__pen");
       pen?.setAttribute("aria-pressed", String(state.pen));
       pen?.classList.toggle("is-on", state.pen);
+      const er = bar.querySelector(".bxf-wt__erase");
+      er?.setAttribute("aria-pressed", String(state.erase));
+      er?.classList.toggle("is-on", state.erase);
       const now = bar.querySelector(".bxf-wt__now");
       if (now) { now.style.background = state.color ?? "transparent"; now.classList.toggle("is-erase", !state.color && !state.font); }
       for (const c of bar.querySelectorAll("[data-wt=color]")) c.classList.toggle("is-on", c.dataset.v === state.color);
@@ -170,7 +174,15 @@ export function wireTextTools(root, scope) {
       case "color": return choose("color", b.dataset.v, box);
       case "font": return choose("font", b.dataset.v, box);
       case "clear": state.color = null; state.font = null; showNow(); return box ? paint(box, { clear: true }) : undefined;
-      case "pen": state.pen = !state.pen; showNow(); for (const o of root.querySelectorAll("[data-wt-out]")) o.classList.toggle("is-pen", state.pen); return undefined;
+      case "pen": case "erase": {
+        // Pencil and eraser: one at a time; either one paints on "Shows as".
+        const k = b.dataset.wt;
+        const on = !state[k];
+        state.pen = false; state.erase = false; state[k] = on;
+        showNow();
+        for (const o of root.querySelectorAll("[data-wt-out]")) { o.classList.toggle("is-pen", state.pen || state.erase); o.classList.toggle("is-erase", state.erase); }
+        return undefined;
+      }
       case "kit": return openKit();
       case "kitClose": return closeKit();
       default: return undefined;
@@ -189,7 +201,7 @@ export function wireTextTools(root, scope) {
   // Typing with a colour or font chosen (and nothing selected): the typed letters get it.
   scope.listen(root, "beforeinput", (e) => {
     const box = e.target.matches?.("textarea[data-rich]") ? e.target : null;
-    if (!box || state.pen || (!state.color && !state.font) || e.inputType !== "insertText" || !e.data || box.selectionStart !== box.selectionEnd) return;
+    if (!box || state.pen || state.erase || (!state.color && !state.font) || e.inputType !== "insertText" || !e.data || box.selectionStart !== box.selectionEnd) return;
     e.preventDefault();
     const r = insertStyled(box.value, box.selectionStart, e.data, { color: state.color, font: state.font });
     write(box, { text: r.text, start: r.caret, end: r.caret });
@@ -216,7 +228,7 @@ export function wireTextTools(root, scope) {
   };
   scope.listen(root, "pointerdown", (e) => {
     const out = e.target.closest?.("[data-wt-out]");
-    if (!out || !state.pen || e.button !== 0) return;
+    if (!out || !(state.pen || state.erase) || e.button !== 0) return;
     const box = out.previousElementSibling?.matches?.("textarea[data-rich]") ? out.previousElementSibling : null;
     const at = rawAt(e.clientX, e.clientY);
     if (!box || at === null) return;

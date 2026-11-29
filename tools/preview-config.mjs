@@ -200,7 +200,7 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
       }
       return null;
     });
-    const dragOver = async () => { const w = await wordBox(); w.x2 -= 3; await page.mouse.move(w.x1, w.y); await page.mouse.down(); await page.mouse.move((w.x1 + w.x2) / 2, w.y, { steps: 4 }); await page.mouse.move(w.x2, w.y, { steps: 4 }); await page.mouse.up(); };
+    const dragOver = async (more = -3) => { const w = await wordBox(); w.x2 += more; await page.mouse.move(w.x1, w.y); await page.mouse.down(); await page.mouse.move((w.x1 + w.x2) / 2, w.y, { steps: 4 }); await page.mouse.move(w.x2, w.y, { steps: 4 }); await page.mouse.up(); };
     await page.click("[data-wt=color][data-v='#e05a5a']");
     await dragOver();
     await page.click("[data-wt=color][data-v='#58b368']");
@@ -210,6 +210,17 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
     console.log(`pencil paints on Shows as, again without stacking: ${painted ? "ok" : `FAILED (${v1.split("\n").pop()})`}`);
     if (!painted) failures += 1;
     await page.screenshot({ path: `${root}design/previews/config-writing-pen.png` });
+    // The eraser: drag over the painted word, it is plain again (the colour choice stays for typing).
+    await page.click("[data-wt=erase]");
+    await page.screenshot({ path: `${root}design/previews/config-writing-erase.png` });
+    await dragOver(12);
+    const v3 = await page.evaluate(() => document.querySelector("textarea[data-rich]").value);
+    const erased = !v3.includes("{c:");
+    console.log(`eraser makes the words plain: ${erased ? "ok" : `FAILED (${JSON.stringify(v3.slice(-40))})`}`);
+    if (!erased) failures += 1;
+    await page.click("[data-wt=erase]");
+    await page.click("[data-wt=pen]");
+    await dragOver();
     // Typing with a colour chosen (pencil off): the typed letters get it.
     await page.click("[data-wt=pen]");
     await page.click("textarea[data-rich]");
