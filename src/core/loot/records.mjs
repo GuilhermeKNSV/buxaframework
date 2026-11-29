@@ -125,5 +125,7 @@ export function publicView(rec) {
     // A bag on the ground (M6, board 26/27): players may open it; locked shows a small lock.
     // Hidden by the GM (board 35): no shadow and no beam, so it looks like part of the scene.
     quiet: rec.quiet === true,
+    // Owner 2026-11-29 (GM drawer): invisible to players (grey for the GM) and locked against players' drags.
+    invisible: rec.invisible === true, locked: rec.locked === true,
     bag: Array.isArray(rules?.storage?.compartments) && rules.storage.compartments.length ? { locked: Boolean(rules.storage.opening?.key) && rec.data?.flags?.buxaframework?.unlocked !== true } : null };
 }

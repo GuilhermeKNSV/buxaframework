@@ -1460,7 +1460,8 @@
         "select-token": "Select a token first",
         "granted": "This came from a skill tree: it stays with the character (only the GM can remove it).",
         "evolving": "This has evolution progress: it can only move as a whole stack.",
-        "dna": "DNA cannot be dropped or given: it is managed in the DNA tab."
+        "dna": "DNA cannot be dropped or given: it is managed in the DNA tab.",
+        "locked": "That item is locked in place."
       },
       "ToWorld": "{item} moved to the Items sidebar.",
       "Drag": {
@@ -1471,7 +1472,8 @@
         "NotYours": "Not your character",
         "LootingOff": "Looting is off"
       },
-      "HeldBy": "{name} is holding that."
+      "HeldBy": "{name} is holding that.",
+      "Locked": "That item is locked in place."
     },
     "Keys": {
       "Rotate": {
@@ -2820,7 +2822,11 @@
         "attr": "Change an attribute",
         "powerUp": "Progression up",
         "powerDown": "Progression down",
-        "powerSet": "Set the progression"
+        "powerSet": "Set the progression",
+        "invisible": "Make invisible",
+        "visible": "Make visible",
+        "lock": "Lock items",
+        "unlock": "Unlock items"
       },
       "ToolHint": {
         "hide": "Pick items; they look like part of the scene",
@@ -2845,7 +2851,11 @@
         "attr": "Give points to one attribute, or set its value. Points to spend stay as they are.",
         "powerUp": "+1 for each selected character",
         "powerDown": "−1 for each selected character",
-        "powerSet": "The same value for each selected character"
+        "powerSet": "The same value for each selected character",
+        "invisible": "Pick items players won't see (still usable)",
+        "visible": "Pick items players should see again",
+        "lock": "Pick items players cannot drag or take",
+        "unlock": "Pick items players can drag again"
       },
       "Soon": {
         "chars": "Coming next: give points or levels, heal and refill resources, rest, for the selected tokens.",
@@ -2865,7 +2875,11 @@
         "show": "{n} items have their shadow and beam back.",
         "clear": "{n} items removed from the map.",
         "resize": "Map size saved.",
-        "close": "Done"
+        "close": "Done",
+        "invisible": "{n} items are now invisible to players.",
+        "visible": "{n} items are visible again.",
+        "lock": "{n} items locked.",
+        "unlock": "{n} items unlocked."
       },
       "Why": {
         "no-scene": "Open a scene first.",

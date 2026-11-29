@@ -98,6 +98,8 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     if (!user.isGM && !rules.looting) reject("looting-off");
     const loot = lootOf(scene);
     const record = loot.items[payload.recordId] ?? reject("gone");
+    // Owner 2026-11-29: a locked item stays on the map for players.
+    if (record.locked && !user.isGM) reject("locked");
     if (payload.expectQuantity !== undefined && payload.expectQuantity !== record.quantity) reject("changed");
     const quantity = payload.quantity ?? record.quantity;
     if (!(Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= record.quantity)) reject("bad-amount");
@@ -170,6 +172,7 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     if (!F.createWorldItem || !F.canCreateItems?.(user)) reject("not-allowed");
     const scene = F.scene(payload.sceneId) ?? reject("no-scene");
     const record = lootOf(scene).items[payload.recordId] ?? reject("gone");
+    if (record.locked && !user.isGM) reject("locked");
     const created = await F.createWorldItem({ ...record.data, system: { ...record.data.system, quantity: record.quantity } });
     if (!created) reject("write-failed");
     try {
@@ -202,6 +205,21 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
       for (const id of pick) if (items[id]) items[id] = { ...items[id], quiet: payload.quiet === true, rev: (items[id].rev ?? 0) + 1 };
       return { ...l, items };
     }, "loot-quiet");
+    return { n: pick.length };
+  }
+
+  /** Owner 2026-11-29: make ground items invisible to players / visible again, or lock / unlock them against drags. */
+  async function handleMark({ payload, senderId }) {
+    gmOnly(senderId);
+    const scene = F.scene(payload.sceneId) ?? reject("no-scene");
+    lootOf(scene);
+    if (!["invisible", "locked"].includes(payload.field)) reject("bad-look");
+    const pick = ids(payload.recordIds);
+    await writeLoot(scene, (l) => {
+      const items = { ...l.items };
+      for (const id of pick) if (items[id]) items[id] = { ...items[id], [payload.field]: payload.value === true, rev: (items[id].rev ?? 0) + 1 };
+      return { ...l, items };
+    }, `loot-${payload.field}`);
     return { n: pick.length };
   }
 
@@ -239,6 +257,7 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
 
   function register() {
     authority.register("loot.quiet", handleQuiet);
+    authority.register("loot.mark", handleMark);
     authority.register("loot.mapLook", handleMapLook);
     authority.register("loot.clear", handleClear);
     authority.register("loot.drop", handleDrop);
@@ -263,10 +282,11 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     move: (p) => ask("loot.move", p),
     toWorld: (p) => ask("loot.toWorld", p),
     quiet: (p) => ask("loot.quiet", p),
+    mark: (p) => ask("loot.mark", p),
     mapLook: (p) => ask("loot.mapLook", p),
     clear: (p) => ask("loot.clear", p),
     read: (scene) => readLoot(flagOf(scene)),
-    handlers: { handleDrop, handlePickup, handlePlace, handleMove, handleToWorld, handleQuiet, handleMapLook, handleClear },
+    handlers: { handleDrop, handlePickup, handlePlace, handleMove, handleToWorld, handleQuiet, handleMark, handleMapLook, handleClear },
     // Ground bags (bag-access.mjs) reuse the same checks and writes.
     internals: { lootOf, writeLoot, requester, tokenCenter, reject }
   };

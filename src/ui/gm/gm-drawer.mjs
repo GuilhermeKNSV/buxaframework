@@ -57,7 +57,7 @@ export function createGmDrawer({ env, tools, reveal, act = async () => null, sel
   };
   const row = (k, held) => `${tool(k, held)}${formFor(k)}`;
   function body() {
-    if (tab === "items") return `<span class="bxf-gmd__cap">${L("BUXA.Gm.OnMap")}</span>${tool("hide")}${tool("show")}${tool("resize")}${tool("reveal", true)}${tool("clear")}`;
+    if (tab === "items") return `<span class="bxf-gmd__cap">${L("BUXA.Gm.OnMap")}</span>${tool("hide")}${tool("show")}${tool("invisible")}${tool("visible")}${tool("lock")}${tool("unlock")}${tool("resize")}${tool("reveal", true)}${tool("clear")}`;
     // ADR 0018: the tools follow the world's progression (levels, a GM-set Power Level, attributes).
     if (tab === "chars") return `${picked()}${charTools().map((k) => row(k)).join("")}`;
     if (tab === "fx") return `${picked()}${row("applyFx")}${row("clearFx")}`;
@@ -118,7 +118,7 @@ export function createGmDrawer({ env, tools, reveal, act = async () => null, sel
       if (!b || b.dataset.held) return;
       const k = b.dataset.gmt;
       if (k === "resize") return tools.startResize();
-      if (["hide", "show", "clear"].includes(k)) return tools.startPick(k);
+      if (["hide", "show", "invisible", "visible", "lock", "unlock", "clear"].includes(k)) return tools.startPick(k);
       // Tools with a form open it; the others run at once and report.
       if (form(k)) { opened = opened === k ? null : k; draw(); return; }
       run(k, { anchor: b });

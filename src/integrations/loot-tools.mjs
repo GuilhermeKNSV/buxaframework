@@ -108,9 +108,12 @@ export function createLootTools({ env, loot, sprites, hit, notify, L, F }) {
       if (btn.disabled) return;
       btn.disabled = true;
       const recordIds = [...picked];
+      // Owner 2026-11-29: invisible / visible and lock / unlock too.
+      const mark = { invisible: ["invisible", true], visible: ["invisible", false], lock: ["locked", true], unlock: ["locked", false] }[kind];
       const res = kind === "clear"
         ? await loot.clear({ sceneId: scene().id, recordIds })
-        : await loot.quiet({ sceneId: scene().id, recordIds, quiet: kind === "hide" });
+        : mark ? await loot.mark({ sceneId: scene().id, recordIds, field: mark[0], value: mark[1] })
+          : await loot.quiet({ sceneId: scene().id, recordIds, quiet: kind === "hide" });
       if (!res.ok) return notify("warn", tr(`BUXA.Gm.Why.${res.reason}`, res.reason));
       notify("info", F(`BUXA.Gm.Done.${kind}`, { n: recordIds.length }));
       stop();

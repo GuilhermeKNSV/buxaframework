@@ -33,7 +33,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
   function refreshBeams() {
     const all = Boolean(overlay) && overlayAll;
     const only = overlay ? overlayOnly : null;
-    for (const s of sprites.values()) if (s.beam) s.beam.visible = all || s.rec.id === only || alwaysBeam(s.rec.rarity);
+    for (const s of sprites.values()) if (s.beam) s.beam.visible = !s.rec.invisible && (all || s.rec.id === only || alwaysBeam(s.rec.rarity));
   }
   let overlayAll = false;
   let overlayOnly = null;
@@ -138,6 +138,13 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     }
     box.addChild(art);
     box.position.set(rec.x, rec.y);
+    // Owner 2026-11-29: an invisible item is grey and faint for the GM and not drawn for players (it can still be
+    // right-clicked and dragged; a drag shows it). No shadow or beam either way.
+    if (rec.invisible) {
+      shadow.visible = false;
+      if (beam) beam.visible = false;
+      if (env.game.user.isGM) { const CM = P.ColorMatrixFilter ?? P.filters?.ColorMatrixFilter; if (CM) { const f = new CM(); f.greyscale(0.55, false); art.filters = [f]; } box.alpha = 0.45; } else box.alpha = 0;
+    }
     ensureLayer().addChild(box);
     sprites.set(rec.id, { box, art, shadow, beam, rec, fit, ay });
     // Optional Sequencer effect where it lands (R30), never on a hidden one (board 35).
@@ -184,7 +191,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
       const s = sprites.get(rec.id);
       if (!s) { addSprite(rec, animate); continue; }
       // Its look changed (GM tools: hidden, map size): redraw it in place.
-      if (s.rec.quiet !== rec.quiet || JSON.stringify(s.rec.look) !== JSON.stringify(rec.look)) { removeSprite(rec.id, false); addSprite(rec, false); continue; }
+      if (s.rec.quiet !== rec.quiet || s.rec.invisible !== rec.invisible || s.rec.locked !== rec.locked || JSON.stringify(s.rec.look) !== JSON.stringify(rec.look)) { removeSprite(rec.id, false); addSprite(rec, false); continue; }
       if (s.rec.x !== rec.x || s.rec.y !== rec.y) {
         const from = { x: s.box.x, y: s.box.y };
         s.rec = rec;
@@ -216,6 +223,8 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     // World switch (owner 2026-11-14): name tags off means no banner at all; right-click still shows the beams.
     for (const { rec } of show().names === false ? [] : sprites.values()) {
       if (only && rec.id !== only) continue;
+      // An invisible item has no name tag for players.
+      if (rec.invisible && !env.game.user.isGM) continue;
       const tag = env.document.createElement("button");
       tag.type = "button";
       tag.className = "bxf-loot-tag";

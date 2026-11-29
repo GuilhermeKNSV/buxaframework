@@ -31,7 +31,7 @@ describe("loot records (pure)", () => {
   });
   it("players only see name, art, rarity, quantity and place (R21)", () => {
     const r = makeRecord({ id: "r", data: { name: "Gem", flags: { [M]: { item: { rarity: "epic", secret: "x" } } } }, quantity: 1, point: { x: 0, y: 0 }, size: 10, at: 1 });
-    expect(Object.keys(publicView(r)).sort()).toEqual(["art", "bag", "id", "img", "look", "name", "plain", "quantity", "quiet", "rarity", "rot", "shape", "size", "stack", "x", "y"]);
+    expect(Object.keys(publicView(r)).sort()).toEqual(["art", "bag", "id", "img", "invisible", "locked", "look", "name", "plain", "quantity", "quiet", "rarity", "rot", "shape", "size", "stack", "x", "y"]);
   });
 });
 
@@ -57,10 +57,27 @@ function world({ gm = false, near = true, rules = defaultLootRules() } = {}) {
     canCreateItems: (u) => u.isGM };
   let n = 0;
   const loot = createLoot({ gateway, authority: { register() {}, request() {} }, inventory, getRules: () => rules, foundry: F, newId: () => `r${++n}`, logger });
-  return { loot, scene, bag, received, created };
+  return { loot, scene, bag, received, created, user };
 }
 
 describe("loot service (GM side)", () => {
+  it("the GM makes items invisible or locked; players cannot take a locked item (owner 2026-11-29)", async () => {
+    const { loot, scene, user } = world();
+    await loot.handlers.handleDrop({ payload: { sceneId: "s", actorUuid: "Actor.a", itemId: "i1", quantity: 3, point: { x: 500, y: 450 } }, senderId: "u" });
+    await expect(loot.handlers.handleMark({ payload: { sceneId: "s", recordIds: ["r1"], field: "locked", value: true }, senderId: "u" })).rejects.toThrow(AuthorityRejection);
+    user.isGM = true;
+    await expect(loot.handlers.handleMark({ payload: { sceneId: "s", recordIds: ["r1"], field: "name", value: true }, senderId: "u" })).rejects.toThrow(AuthorityRejection);
+    await loot.handlers.handleMark({ payload: { sceneId: "s", recordIds: ["r1"], field: "locked", value: true }, senderId: "u" });
+    await loot.handlers.handleMark({ payload: { sceneId: "s", recordIds: ["r1"], field: "invisible", value: true }, senderId: "u" });
+    const rec = scene._source.flags[M].loot.items.r1;
+    expect(publicView(rec)).toMatchObject({ invisible: true, locked: true });
+    user.isGM = false;
+    await expect(loot.handlers.handlePickup({ payload: { sceneId: "s", actorUuid: "Actor.a", recordId: "r1" }, senderId: "u" })).rejects.toThrow(AuthorityRejection);
+    user.isGM = true;
+    await loot.handlers.handleMark({ payload: { sceneId: "s", recordIds: ["r1"], field: "locked", value: false }, senderId: "u" });
+    user.isGM = false;
+    await expect(loot.handlers.handlePickup({ payload: { sceneId: "s", actorUuid: "Actor.a", recordId: "r1", quantity: 1 }, senderId: "u" })).resolves.toMatchObject({ quantity: 1 });
+  });
   it("drop takes the item out (a bag packs its contents), then writes the scene record (R14)", async () => {
     const { loot, scene, bag } = world();
     const res = await loot.handlers.handleDrop({ payload: { sceneId: "s", actorUuid: "Actor.a", itemId: "i1", quantity: 2, point: { x: 500, y: 450 } }, senderId: "u" });

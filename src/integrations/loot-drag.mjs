@@ -87,8 +87,12 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
     const { rec } = press;
     const s = spriteOf(rec.id);
     if (!s) { press = null; return; }
+    // Owner 2026-11-29: the GM can lock an item in place for players.
+    if (rec.locked && !env.game.user.isGM) { press = null; notify("info", L("BUXA.Loot.Locked")); return; }
     const claim = share.hold(rec);
     if (!claim.ok) { press = null; notify("info", F("BUXA.Loot.HeldBy", { name: claim.name })); return; }
+    // An invisible item shows while it is carried.
+    if (rec.invisible) s.box.alpha = 1;
     const p = toCanvas(press.x, press.y);
     // Bring it above the other ground items while it is held.
     const parent = s.box.parent;
@@ -172,7 +176,8 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
           const squash = t > 0.6 ? Math.sin(((t - 0.6) / 0.4) * Math.PI) * 0.08 : 0;
           s.art.scale.set(s.fit * (1 + squash), s.fit * (1 - squash));
         }
-        if (t >= 1) { ticker.remove(fn); resolve(); }
+        // Back at rest an invisible item fades out again (grey and faint for the GM).
+        if (t >= 1) { if (!s.box.destroyed && s.rec.invisible) s.box.alpha = env.game.user.isGM ? 0.45 : 0; ticker.remove(fn); resolve(); }
       };
       ticker.add(fn);
     });
