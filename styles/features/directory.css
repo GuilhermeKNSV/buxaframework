@@ -58,6 +58,14 @@
   /* Tabs at the bottom (R8). */
   .bxf.bxf-dir .bxf-dir__foot { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; border-top: 1px solid var(--bxf-line); background: var(--bxf-surface-0); }
   .bxf .bxf-dir__tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--bxf-line); }
+  /* Buttons other modules add to the sidebar footer (Universal Battlemap Importer's "Universal Battlemap Import" on
+     Scenes, and the like): one full-width Buxa button each, at the bottom, square, no Foundry transition. */
+  .bxf.bxf-dir .bxf-dir__foot > :is(button, a):not([class*="bxf-"]) {
+    display: flex; align-items: center; justify-content: center; gap: 8px; order: 10; width: auto; height: 32px; min-height: 0; margin: 6px 8px; padding: 0 12px;
+    border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-ink); font: 600 12.5px var(--bxf-font-sans);
+    box-shadow: none; transition: background-color 0.12s, border-color 0.12s; cursor: pointer;
+  }
+  .bxf.bxf-dir .bxf-dir__foot > :is(button, a):not([class*="bxf-"]):hover { border-color: var(--bxf-accent); background: var(--bxf-surface-2); }
   .bxf .bxf-dir__tab {
     flex: none; width: auto; height: 30px; min-height: 0; margin: 0; padding: 0 12px; border: none; border-right: 1px solid var(--bxf-line); border-radius: 0;
     background: none; color: var(--bxf-ink-muted); font: 600 12px var(--bxf-font-sans); line-height: 1; box-shadow: none; transition: none; cursor: pointer;

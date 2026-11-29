@@ -61,9 +61,11 @@ const side2 = (view, segments) => `<section class="tab sidebar-tab directory fle
 const page = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#6f6f6f;display:flex;gap:30px;align-items:flex-start}.wrapA{display:flex;gap:6px;align-items:flex-start}.bxf.bxf-dir-panels{position:static;height:560px}</style></head>
 <body class="${BODY_CLASSES}"><div class="wrapA"><div class="bxf bxf-dir-panels" style="pointer-events:auto">${panels}</div>${sidebarHtml(v, { text: "2 selected", canDelete: true, canEdit: true })}</div>${sidebarHtml(searchView)}${sidebarHtml(emptyView)}${side2(aview, [{ id: "characters", label: "Characters", on: true }, { id: "npcs", label: "NPCs", on: false }])}${side2(nview, [{ id: "characters", label: "Characters", on: false }, { id: "npcs", label: "NPCs", on: true }])}${side2(sview, [])}</body></html>`;
 
+// Universal Battlemap Importer adds its button to the Scenes footer the way its renderSceneDirectory hook does.
+const ubi = "<script>for (const sec of document.querySelectorAll('.bxf-dir')) if (sec.textContent.includes('The Drowned Keep')) { const b = document.createElement('button'); b.innerHTML = \"<i class='fas fa-file-import'></i> Universal Battlemap Import\"; sec.querySelector('.directory-footer').insertAdjacentElement('beforeend', b); }</script>";
 mkdirSync(`${root}design/previews`, { recursive: true });
 const file = `${root}design/previews/directory.html`;
-writeFileSync(file, page);
+writeFileSync(file, page.replace("</body>", `${ubi}</body>`));
 const browser = await chromium.launch();
 let failures = 0;
 for (const [label, width] of [["", 2440], ["-narrow", 1180]]) {
