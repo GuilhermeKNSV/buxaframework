@@ -1,17 +1,33 @@
 <div class="bxf-econ">
+  <div class="bxf-econ__mode"><span>{{localize "BUXA.Econ.MoneyIs"}}</span>
+    <span class="bxf-econ__seg">{{#each modes}}<button type="button" class="{{#if on}}is-on{{/if}}" data-action="bxfCurMode" data-value="{{value}}">{{label}}</button>{{/each}}</span></div>
   <p class="bxf-config__desc">{{localize "BUXA.Econ.Hint"}}</p>
+  <datalist id="bxf-econ-groups">{{#each groups}}<option value="{{this}}"></option>{{/each}}</datalist>
   <div class="bxf-econ__list">
     {{#each rows}}
-    <div class="bxf-econ__row">
-      {{#if img}}<img src="{{img}}" alt="">{{/if}}
-      <b>{{name}}</b>
-      {{#if base}}<span class="bxf-econ__base">{{localize "BUXA.Econ.Base"}}</span>
-      {{else}}<span class="bxf-econ__eq">=</span><input type="number" min="2" max="100000" step="1" data-coin-per="{{uuid}}" value="{{per}}" aria-label="{{localize "BUXA.Econ.Per"}}"><span class="bxf-econ__below">{{below}}</span>{{/if}}
-      <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet" data-action="bxfCoinRemove" data-uuid="{{uuid}}" aria-label="{{localize "BUXA.Econ.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button>
-      {{#if worth}}<small class="bxf-econ__worth">{{worth}}</small>{{/if}}
+    <div class="bxf-econ__row{{#unless active}} is-off{{/unless}}" style="--c: {{color}}">
+      <div class="bxf-econ__line">
+        <button type="button" class="bxf-econ__pic" data-action="bxfCurImg" data-id="{{id}}" aria-label="{{localize "BUXA.Econ.Picture"}}">{{#if img}}<img src="{{img}}" alt="">{{else}}+{{/if}}</button>
+        <input type="text" class="bxf-econ__name" data-cur="{{id}}" data-field="name" value="{{name}}" aria-label="{{localize "BUXA.Econ.Name"}}">
+        <input type="color" data-cur="{{id}}" data-field="color" value="{{color}}" aria-label="{{localize "BUXA.Cat.Color"}}">
+        <label class="bxf-econ__on"><input type="checkbox" data-cur="{{id}}" data-field="active" {{#if active}}checked{{/if}}> {{localize "BUXA.Econ.InUse"}}</label>
+        <button type="button" class="bxf-econ__ib" data-action="bxfCurMove" data-id="{{id}}" data-by="-1" aria-label="{{localize "BUXA.Jr.Earlier"}}">‹</button>
+        <button type="button" class="bxf-econ__ib" data-action="bxfCurMove" data-id="{{id}}" data-by="1" aria-label="{{localize "BUXA.Jr.Later"}}">›</button>
+        <button type="button" class="bxf-econ__ib" data-action="bxfCurRemove" data-id="{{id}}" aria-label="{{localize "BUXA.Econ.Remove"}}">✕</button>
+      </div>
+      <div class="bxf-econ__line">
+        <span class="bxf-econ__lbl">{{localize "BUXA.Econ.Group"}}</span><input type="text" class="bxf-econ__group" list="bxf-econ-groups" data-cur="{{id}}" data-field="group" value="{{group}}" placeholder="{{localize "BUXA.Econ.NoGroup"}}" aria-label="{{localize "BUXA.Econ.Group"}}">
+        {{#unless first}}<span>=</span><input type="number" min="2" max="100000" data-cur="{{id}}" data-field="per" value="{{per}}" aria-label="{{localize "BUXA.Econ.Per"}}"><span>{{prevName}}</span>{{else}}{{#if group}}<span class="bxf-econ__dim">{{localize "BUXA.Econ.Base"}}</span>{{/if}}{{/unless}}
+        {{#if worth}}<span class="bxf-econ__dim">{{worth}}</span>{{/if}}
+      </div>
+      <div class="bxf-econ__line">
+        <span class="bxf-econ__lbl">{{localize "BUXA.Econ.Item"}}</span><select data-cur="{{id}}" data-field="item" aria-label="{{localize "BUXA.Econ.Item"}}">{{#each items}}<option value="{{uuid}}" {{#if on}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+        {{#if item}}<label class="bxf-econ__on"><input type="checkbox" data-cur="{{id}}" data-field="convert" {{#if convert}}checked{{/if}}> {{localize "BUXA.Econ.TurnIntoNumber"}}</label>
+        {{#if convert}}<span>1 =</span><input type="number" min="1" max="100000" data-cur="{{id}}" data-field="rate" value="{{rate}}" aria-label="{{localize "BUXA.Econ.Rate"}}"><span>{{name}}</span>{{/if}}{{/if}}
+      </div>
     </div>
     {{/each}}
     {{#if empty}}<p class="bxf-config__desc">{{localize "BUXA.Econ.Empty"}}</p>{{/if}}
   </div>
-  {{#unless full}}<select class="bxf-econ__add" data-coin-add aria-label="{{localize "BUXA.Econ.Add"}}"><option value="">{{localize "BUXA.Econ.Add"}}</option>{{#each choices}}<option value="{{uuid}}">{{name}}</option>{{/each}}</select>{{/unless}}
+  {{#unless full}}<button type="button" class="bxf-econ__add" data-action="bxfCurAdd">+ {{localize "BUXA.Econ.AddCurrency"}}</button>{{/unless}}
 </div>

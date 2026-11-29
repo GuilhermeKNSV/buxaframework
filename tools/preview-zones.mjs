@@ -24,8 +24,10 @@ const zones = `<div class="bxf bxf-zonesui" data-lint>${bar}${label(80, 90, "rol
 <label><span>${L("BUXA.Shop.Coin")}</span><select><option>Gold</option></select></label><label><span>${L("BUXA.Shop.Stock")}</span><select><option>${L("BUXA.Shop.StockOne")}</option></select></label>
 <span class="bxf-shopedit__row"><button type="submit">${L("BUXA.Shop.Save")}</button><button type="button">${L("BUXA.Shop.Clear")}</button><button type="button">${L("BUXA.Shop.Close")}</button></span></form>`;
 const econBody = Handlebars.compile(readFileSync(`${root}templates/gives/economy.hbs`, "utf8"))({
-  rows: [{ uuid: "a", name: "Copper Coin", img: IMG, base: true }, { uuid: "b", name: "Silver Coin", img: IMG, per: 5, below: "Copper Coin" }, { uuid: "c", name: "Gold Coin of the Old Imperial Mint", img: IMG, per: 5, below: "Silver Coin", worth: "= 25 Copper Coin" }],
-  choices: [{ uuid: "x", name: "Platinum" }], empty: false, full: false
+  modes: [{ value: "numbers", label: "Numbers" }, { value: "items", label: "Coin items" }, { value: "both", label: "Both", on: true }], groups: ["coins"], empty: false, full: false,
+  rows: [{ id: "copper", name: "Copper", img: IMG, color: "#c87533", group: "coins", first: true, active: true, items: [{ uuid: "", name: "No item" }, { uuid: "x", name: "Copper Coin", on: true }], item: "x", convert: true, rate: 1 },
+    { id: "gold", name: "Gold of the Old Imperial Mint", img: IMG, color: "#f2ca43", group: "coins", first: false, per: 5, prevName: "Silver", worth: "= 25 Copper", active: true, items: [{ uuid: "", name: "No item" }], item: "" },
+    { id: "shards", name: "Soul Shards", img: "", color: "#c8a0ff", group: "", first: true, active: false, items: [{ uuid: "", name: "No item", on: true }], item: "" }]
 });
 
 const browser = await chromium.launch();

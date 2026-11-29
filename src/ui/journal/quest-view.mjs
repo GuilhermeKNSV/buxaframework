@@ -1,5 +1,6 @@
 import { MODULE_ID } from "../../data/module.mjs";
 import { RARITIES } from "../../core/rarity.mjs";
+import { readEconomy, activeCurrencies, currencyOf, readWallet, walletFlag } from "../../core/economy/economy.mjs";
 import { readQuest, questView, questEdit, step, hasAccepted, objectiveDone, progressOf, rewardsToGive, QUEST_STATUS, REWARD_KINDS } from "../../core/journal/quest.mjs";
 
 /**
@@ -21,14 +22,16 @@ export function createQuestView({ env, gateway, act, pins }) {
 
   function rewardHtml(r) {
     if (r.kind === "unknown" || (r.hidden && r.kind === "unknown")) return `<span class="bxf-qj__rw is-q">???</span>`;
-    const d = docOf(r.kind === "coins" ? r.coin : r.uuid);
+    // Board 100: coins are a currency of the Economy (older quests named a coin item).
+    const cur = r.kind === "coins" ? currencyOf(readEconomy(env.game.settings.get(MODULE_ID, "economy")), r.coin) : null;
+    const d = cur ? { name: cur.name, img: cur.img } : docOf(r.kind === "coins" ? r.coin : r.uuid);
     const name = r.kind === "coins" ? `${r.amount} ${d?.name ?? "?"}` : d?.name ?? "?";
     return `<span class="bxf-qj__rw${r.hidden ? " is-hidden" : ""}">${d?.img ? `<img src="${esc(d.img)}" alt="">` : ""}${esc(name)}</span>`;
   }
 
   function editHtml(q) {
     const items = (env.game.items?.contents ?? []).filter((i) => i.flags?.[MODULE_ID]?.item).map((i) => ({ uuid: i.uuid, name: i.name, skill: ["magic", "passive", "branch", "form"].includes(i.flags[MODULE_ID].item.kind) })).sort((a, b) => a.name.localeCompare(b.name));
-    const coins = (env.game.settings.get(MODULE_ID, "economy")?.coins ?? []);
+    const coins = activeCurrencies(readEconomy(env.game.settings.get(MODULE_ID, "economy"))).map((c) => ({ uuid: c.id, name: c.name }));
     const obj = q.objectives.map((o) => `<div class="bxf-qj__erow" data-qj-row="objectives" data-id="${o.id}"><input type="text" data-qj-set="text" value="${esc(o.text)}" placeholder="${esc(L("BUXA.Jr.Q.ObjPlaceholder"))}" aria-label="${esc(L("BUXA.Jr.Q.Objective"))}">
 <select data-qj-set="kind" aria-label="${esc(L("BUXA.Jr.Q.Kind"))}">${opt("tick", L("BUXA.Jr.Q.Tick"), o.kind === "tick")}${opt("counter", L("BUXA.Jr.Q.Counter"), o.kind === "counter")}</select>${o.kind === "counter" ? `<input type="number" min="1" max="9999" data-qj-set="need" value="${o.need}" aria-label="${esc(L("BUXA.Jr.Q.Need"))}">` : ""}
 <button type="button" data-qj-toggle="hidden">${esc(L(o.hidden ? "BUXA.Jr.Reveal" : "BUXA.Jr.Hide"))}</button><button type="button" data-qj-remove>✕</button></div>`).join("");
@@ -141,8 +144,13 @@ ${editing ? editHtml(raw) : `${q.text ? `<p class="bxf-qj__text">${esc(q.text)}<
     const users = q.acceptBy === "party" ? env.game.users.filter((u) => !u.isGM && u.character) : q.accepted.map((id) => env.game.users.get(id)).filter((u) => u?.character);
     for (const u of users) {
       const data = [];
+      const econ = readEconomy(env.game.settings.get(MODULE_ID, "economy"));
+      const add = {};
       for (const r of rewardsToGive(q)) {
-        const src = await env.foundry.utils.fromUuid(r.uuid);
+        // A currency: added to the balance (or as its coin item when the world uses coin items only).
+        const cur = r.kind === "coins" ? currencyOf(econ, r.uuid) : null;
+        if (cur && (econ.mode !== "items" || !cur.item)) { add[cur.id] = (add[cur.id] ?? 0) + r.amount; continue; }
+        const src = await env.foundry.utils.fromUuid(cur?.item || r.uuid);
         if (!src) continue;
         const d = src.toObject();
         delete d._id;
@@ -151,6 +159,11 @@ ${editing ? editHtml(raw) : `${q.text ? `<p class="bxf-qj__text">${esc(q.text)}<
         data.push(d);
       }
       if (data.length) await u.character.createEmbeddedDocuments("Item", data, { buxa: { via: "quest" } });
+      if (Object.keys(add).length) {
+        const now = readWallet(u.character._source?.flags?.[MODULE_ID]?.wallet);
+        for (const [id, n] of Object.entries(add)) now[id] = (now[id] ?? 0) + n;
+        await u.character.update({ [`flags.${MODULE_ID}.wallet`]: walletFlag(now) });
+      }
     }
     env.ui.notifications?.info(F("BUXA.Jr.Q.Given", { name: entry.name, n: users.length }));
   }

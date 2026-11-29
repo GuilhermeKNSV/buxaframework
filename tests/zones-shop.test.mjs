@@ -27,7 +27,7 @@ describe("economy", () => {
   const values = coinValues(econ);
   it("builds the ladder", () => {
     expect(values).toEqual([1, 5, 25]);
-    expect(econ.coins[0].per).toBe(1);
+    expect(econ.currencies.map((c) => [c.id, c.group, c.item])).toEqual([["copper", "coins", "cp"], ["silver", "coins", "sp"], ["gold", "coins", "gp"]]);
   });
   it("pays with the biggest coins that fit, breaks one coin and gives change", () => {
     expect(payPlan([0, 0, 2], values, 25)).toEqual({ ok: true, take: [0, 0, 1], give: [0, 0, 0] });
@@ -47,12 +47,12 @@ describe("economy", () => {
 });
 
 describe("shop service", () => {
-  function setup({ wallet = { gp: 1 }, price = { amount: 7, mode: "economy", coin: "Item.cp" }, inside = true } = {}) {
+  function setup({ wallet = { gp: 1 }, price = { amount: 7, mode: "economy", coin: "copper" }, inside = true } = {}) {
     const items = new Map();
     let n = 0;
     const add = (uuid, qty) => { const id = `i${++n}`; items.set(id, { id, name: uuid, type: "loot", _stats: { duplicateSource: `Item.${uuid}` }, _source: { flags: {} }, quantity: qty }); return id; };
     for (const [u, q] of Object.entries(wallet)) add(u, q);
-    const actor = { uuid: "Actor.a", name: "Aria", items: { get: (id) => items.get(id) } };
+    const actor = { uuid: "Actor.a", name: "Aria", items: { get: (id) => items.get(id) }, _source: { flags: { buxaframework: {} } }, update: vi.fn(async (u) => { actor._source.flags.buxaframework.wallet = u["flags.buxaframework.wallet"]; }) };
     const inventory = {
       itemsOf: () => [...items.values()].map((i) => ({ id: i.id, quantity: i.quantity })),
       takeOut: vi.fn(async (_a, id, k) => { const it = items.get(id); it.quantity -= k; if (!it.quantity) items.delete(id); return { ok: true, restore: async () => {} }; }),
@@ -67,7 +67,7 @@ describe("shop service", () => {
     const shop = createShop({ authority: { register: vi.fn() }, inventory, loot: lootSvc, getEconomy: () => econ, worldItem: world, logger: { error: () => {} } });
     shop.register();
     const has = (u) => [...items.values()].filter((i) => i._stats.duplicateSource === `Item.${u}`).reduce((s, i) => s + i.quantity, 0);
-    return { shop, has, loot: () => loot, lootSvc };
+    return { shop, has, loot: () => loot, lootSvc, actor };
   }
   const req = (p = {}) => ({ payload: { sceneId: "s", recordId: "r1", actorUuid: "Actor.a", ...p }, senderId: "player" });
 
@@ -75,7 +75,9 @@ describe("shop service", () => {
     const t = setup({ wallet: { gp: 1 }, price: { amount: 7, mode: "economy", coin: "Item.cp" } });
     const res = await t.shop.handlers.handleBuy(req());
     expect(res.name).toBe("Dagger");
-    expect([t.has("gp"), t.has("sp"), t.has("cp")]).toEqual([0, 3, 3]);
+    // Board 100: change goes back as balance (the world uses numbers and items).
+    expect([t.has("gp"), t.has("sp"), t.has("cp")]).toEqual([0, 0, 0]);
+    expect(t.actor._source.flags.buxaframework.wallet.balances).toEqual({ silver: 3, copper: 3 });
     expect(t.loot().items.r1).toBeUndefined();
     expect(t.lootSvc.setSaleCheck).toHaveBeenCalled();
   });
@@ -98,5 +100,33 @@ describe("named zones (board 99)", async () => {
     expect(readArea(areaFlag("named")).named).toEqual({ title: "", subtitle: "", style: "center", color: "#f2e6c8", seconds: 4, sound: "", once: false });
     expect(readNamed({ title: " Basic Village ", style: "cinematic", seconds: 99, color: "red", once: true })).toMatchObject({ title: "Basic Village", style: "cinematic", seconds: 12, color: "#f2e6c8", once: true });
     expect(readArea({ schemaVersion: 1, kind: "shop" })).toEqual({ kind: "shop" });
+  });
+});
+
+describe("expanded economy (board 100)", async () => {
+  const { readEconomy, exchangePlan, convertAmount, economyEdit, groupOf, priceCurrency, readWallet, walletFlag } = await import("../src/core/economy/economy.mjs");
+  const econ = readEconomy({ schemaVersion: 2, mode: "both", currencies: [
+    { id: "copper", name: "Copper", group: "coins" }, { id: "silver", name: "Silver", group: "coins", per: 5 }, { id: "gold", name: "Gold", group: "coins", per: 5, item: "Item.gp", convert: true, rate: 1 },
+    { id: "shards", name: "Soul Shards" }] });
+  it("groups exchange; standalone currencies don't", () => {
+    expect(groupOf(econ, "gold").values).toEqual([1, 5, 25]);
+    expect(exchangePlan(econ, "silver", "gold", 23)).toEqual({ ok: true, get: 4, spend: 20, left: 3 });
+    expect(exchangePlan(econ, "gold", "copper", 2)).toEqual({ ok: true, get: 50, spend: 2, left: 0 });
+    expect(exchangePlan(econ, "silver", "gold", 3)).toEqual({ ok: false, reason: "too-little" });
+    expect(exchangePlan(econ, "gold", "shards", 1).reason).toBe("not-linked");
+  });
+  it("coin items turn into numbers; old prices find their currency", () => {
+    expect(convertAmount(econ.currencies[2], 150)).toBe(150);
+    expect(convertAmount(econ.currencies[0], 150)).toBe(0);
+    expect(priceCurrency(econ, { mode: "economy", coin: "Item.gp" }).id).toBe("gold");
+    expect(readWallet(walletFlag({ gold: 12.7, bad: -1 }))).toEqual({ gold: 12 });
+  });
+  it("edits the list", () => {
+    let e = economyEdit(econ, { kind: "add", name: "Arena Points" });
+    expect(e.currencies.at(-1)).toMatchObject({ id: "arena-points", group: "", active: true });
+    e = economyEdit(e, { kind: "set", id: "arena-points", patch: { active: false } });
+    expect(e.currencies.at(-1).active).toBe(false);
+    expect(economyEdit(e, { kind: "move", id: "shards", by: -10 }).currencies[0].id).toBe("shards");
+    expect(economyEdit(e, { kind: "mode", value: "numbers" }).mode).toBe("numbers");
   });
 });

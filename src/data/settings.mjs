@@ -232,7 +232,7 @@ export const SETTING_DEFINITIONS = {
     scope: "world",
     config: false,
     type: Object,
-    versions: [1],
+    versions: [1, 2],
     default: () => readEconomy(null),
     normalize: (raw) => ({ value: readEconomy(raw), errors: [] })
   },

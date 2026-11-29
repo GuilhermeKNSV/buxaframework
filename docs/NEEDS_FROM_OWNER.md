@@ -750,3 +750,8 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 ## Quest and Board journals (board 99) — check in Foundry
 - Codex "+" → Quest. GM: Edit (picture, rarity, level, giver, text, objectives tick / counter and hidden, rewards item / skill / coins / ???, who ticks, accepted by each player or the party), Status, "Give rewards" once Done (items go to the characters of who accepted). Player: Accept (stamp lands), tick / count if allowed, "Pin to screen" (small list, drag its header).
 - Codex "+" → Board. + Picture, + Note (double-click to write), + Journal or quest, drop items / skills / journals from the sidebar. Drag to move, the round handle at the corner to turn, String then click two things. Right-click: players can take / only look, hide, bring to front, remove. Board settings: who may edit, background, pins, strings. Players right-click → Take (journal readable for them; item to inventory and off the board; skill learned).
+
+## Expanded economy (board 100) — check in Foundry
+- Buxa settings → Economy: your old coin ladder shows as group "coins" with "Turn item into number" on. Add currencies (Soul Shards, Arena Points…), group them to exchange, link a coin item and its worth, turn currencies off. Money is: Numbers / Coin items / Both.
+- Character sheet: balance chips under the header; Exchange (shows what you get and what stays). Right-click a coin item → Convert.
+- Shop price editor and quest coin rewards pick a currency; buying uses balances first, then coin items; change goes back as balance.

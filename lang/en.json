@@ -5170,13 +5170,44 @@
     },
     "Econ": {
       "Title": "Economy",
-      "Hint": "Your coins, smallest first. Shops take any coins of this list and give change.",
-      "Base": "base coin",
+      "Hint": "Currencies with the same group exchange with each other (the first one listed is the base). A currency with no group stands alone. Link a coin item to let players turn coins into numbers.",
+      "Base": "base",
       "Per": "How many of the coin below make one",
       "Remove": "Remove coin",
       "Add": "+ add a coin (one of your items)",
-      "Empty": "No coins yet. Add the smallest first (Copper), then the next (Silver)…",
-      "Worth": "= {n} {base}"
+      "Empty": "No currencies yet. Add one below.",
+      "Worth": "= {n} {base}",
+      "MoneyIs": "Money is",
+      "Mode": {
+        "numbers": "Numbers",
+        "items": "Coin items",
+        "both": "Both"
+      },
+      "Picture": "Picture",
+      "Name": "Name",
+      "InUse": "In use",
+      "Group": "Group",
+      "NoGroup": "no exchange",
+      "Item": "Coin item",
+      "NoItem": "No item",
+      "TurnIntoNumber": "Turn item into number",
+      "Rate": "Worth of one item",
+      "NewCurrency": "New currency",
+      "AddCurrency": "Currency",
+      "Exchange": "Exchange",
+      "From": "From",
+      "To": "To",
+      "YouGet": "You get {get} {to} for {spend} {from}.",
+      "YouGetLeft": "You get {get} {to} for {spend} {from}; {left} {from} stay (not enough for another).",
+      "NotEnough": "You have {n} {name}.",
+      "Why": {
+        "not-linked": "These two don't exchange.",
+        "bad-amount": "Write how many.",
+        "too-little": "Not enough for one."
+      },
+      "Convert": "Convert {n} {item} → +{add} {name}",
+      "ConvertDetail": "The items go, the balance goes up.",
+      "Converted": "{n} {item} became {add} {name}."
     },
     "Shop": {
       "NoPrice": "Not priced yet",

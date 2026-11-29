@@ -18,7 +18,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Buxa player sheet (M3). Thin: every rule lives in the progression service / core; this class
  * turns clicks into service calls and renders. deps: { progression, uiState, env }.
  */
-export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, forms = null, areas = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, skillsPanel = null, treesTab = null, dnaTab = null, openDna = null }) {
+export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, forms = null, areas = null, wallet = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, skillsPanel = null, treesTab = null, dnaTab = null, openDna = null }) {
   const { HandlebarsApplicationMixin, DialogV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -86,6 +86,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         fx: fxStrip?.context(actor),
         // Board 95: the forms the character is in (name, turns left, keep-up cost, End).
         formBar: forms ? formBarView(forms.view(actor), { F, L, canEnd: actor.isOwner }) : null,
+        // Board 100: the character's currency balances.
+        walletBar: wallet?.context(actor) ?? null,
         // Quick NPC (M7, board 29 A): one dense page, no Stats page, no level-up effects. Every NPC (owner 2026-11-14).
         quick: actor.type === "npc",
         // Board 49: Boss and Mob carry a tag beside the name.
@@ -129,6 +131,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
     async _onRender(context, options) {
       await super._onRender(context, options);
       // Board 98: inside a roleplay zone the inventory stays closed (players).
+      wallet?.wire(this);
       const rp = areas?.roleplayLocked(this.document) === true;
       this.element.classList.toggle("is-rp-locked", rp);
       if (rp) this.element.dataset.rpText = L("BUXA.Area.RoleplaySheet");

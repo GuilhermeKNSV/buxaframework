@@ -1,35 +1,104 @@
 import { isPlainObject } from "../deep.mjs";
 
 /**
- * Economy (board 98, owner 2026-11-29). Pure.
- * World setting "economy": { schemaVersion, coins: [{ uuid, name, img, per }] } — the coin ladder, smallest first.
- * coins[0] is the base (per = 1); coins[i].per = how many of coins[i-1] make one coins[i] (5 Copper = 1 Silver).
- * Coins are the GM's own world items; a character's coins are the items in its inventory that came from them.
- *
- * Shop price on a loot record (services/shop): price = { amount, mode: "economy", coin: uuid } (amount of that coin,
- * any coins of the ladder can pay it, change is given) | { amount, mode: "item", uuid } (that many of one item).
- * stock: "one" (sold once) | "unlimited" (the GM's copy stays; the buyer gets one).
+ * Economy (board 98; expanded by board 100, owner 2026-11-29). Pure.
+ * World setting "economy" v2: { schemaVersion: 2, mode: "numbers" | "items" | "both", currencies: [currency] }
+ *   currency = { id, name, img, color, group, per, item, rate, convert, active }
+ *   group: currencies with the same group exchange with each other (Copper, Silver, Gold); "" = stands alone
+ *     (Soul Shards). Inside a group the first one listed is the base; `per` = how many of the previous one make one.
+ *   item: a world item uuid that is this currency in the inventory ("" = none); rate: how much one item is worth;
+ *   convert: "Turn item into number" (right-click the item → Convert). active: shown and usable in the campaign.
+ * v1 (board 98: { coins: [{ uuid, name, img, per }] }) reads as one group "coins" whose currencies are those items.
+ * Balances: actor flag `wallet` = { schemaVersion: 1, balances: { [currencyId]: number } }.
+ * A shop price: { amount, mode: "economy", coin: currencyId } | { amount, mode: "item", uuid }. stock: "one" | "unlimited".
  */
-export const ECONOMY_VERSION = 1;
-export const ECON_LIMITS = Object.freeze({ coins: 12, per: 100000, amount: 1000000000 });
+export const ECONOMY_VERSION = 2;
+export const WALLET_VERSION = 1;
+export const MONEY_MODES = Object.freeze(["numbers", "items", "both"]);
+export const ECON_LIMITS = Object.freeze({ currencies: 24, per: 100000, amount: 1000000000, rate: 100000 });
 export const STOCK = Object.freeze(["one", "unlimited"]);
+const ID = /^[a-z0-9-]{1,40}$/;
+const isHex = (c) => typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c);
+const slug = (s) => String(s ?? "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30) || "cur";
+const int = (v, lo, hi, d) => (Number.isInteger(v) ? Math.min(hi, Math.max(lo, v)) : d);
 
 export function readEconomy(raw) {
-  const out = { schemaVersion: ECONOMY_VERSION, coins: [] };
-  if (!isPlainObject(raw) || raw.schemaVersion !== ECONOMY_VERSION || !Array.isArray(raw.coins)) return out;
+  const out = { schemaVersion: ECONOMY_VERSION, mode: "both", currencies: [] };
+  if (!isPlainObject(raw)) return out;
+  // Board 98's coin ladder: one exchange group of coin items, "Turn item into number" on.
+  if (raw.schemaVersion === 1 && Array.isArray(raw.coins)) {
+    const seen = new Set();
+    for (const c of raw.coins.slice(0, ECON_LIMITS.currencies)) {
+      if (!isPlainObject(c) || typeof c.uuid !== "string" || !c.uuid) continue;
+      let id = slug(c.name);
+      while (seen.has(id)) id = `${id}-2`;
+      seen.add(id);
+      out.currencies.push({ id, name: String(c.name ?? "?").slice(0, 60), img: typeof c.img === "string" ? c.img : "", color: "#f2ca43", group: "coins",
+        per: out.currencies.length === 0 ? 1 : int(c.per, 2, ECON_LIMITS.per, 10), item: c.uuid, rate: 1, convert: true, active: true });
+    }
+    return out;
+  }
+  if (raw.schemaVersion !== ECONOMY_VERSION) return out;
+  out.mode = MONEY_MODES.includes(raw.mode) ? raw.mode : "both";
   const seen = new Set();
-  for (const c of raw.coins) {
-    if (out.coins.length >= ECON_LIMITS.coins) break;
-    if (!isPlainObject(c) || typeof c.uuid !== "string" || !c.uuid || seen.has(c.uuid)) continue;
-    seen.add(c.uuid);
-    const per = out.coins.length === 0 ? 1 : Number.isInteger(c.per) && c.per >= 2 && c.per <= ECON_LIMITS.per ? c.per : 10;
-    out.coins.push({ uuid: c.uuid, name: typeof c.name === "string" ? c.name.slice(0, 60) : "?", img: typeof c.img === "string" ? c.img : "", per });
+  for (const c of Array.isArray(raw.currencies) ? raw.currencies.slice(0, ECON_LIMITS.currencies) : []) {
+    if (!isPlainObject(c) || !ID.test(c.id ?? "") || seen.has(c.id)) continue;
+    seen.add(c.id);
+    out.currencies.push({
+      id: c.id, name: typeof c.name === "string" && c.name.trim() ? c.name.trim().slice(0, 60) : c.id, img: typeof c.img === "string" ? c.img.slice(0, 500) : "",
+      color: isHex(c.color) ? c.color : "#f2ca43", group: typeof c.group === "string" ? c.group.trim().slice(0, 30) : "",
+      per: int(c.per, 1, ECON_LIMITS.per, 1), item: typeof c.item === "string" ? c.item.slice(0, 300) : "", rate: int(c.rate, 1, ECON_LIMITS.rate, 1),
+      convert: c.convert === true, active: c.active !== false
+    });
   }
   return out;
 }
 
-/** Each coin's worth in the base coin. */
-export const coinValues = (econ) => econ.coins.reduce((acc, c, i) => [...acc, i === 0 ? 1 : acc[i - 1] * c.per], []);
+export const activeCurrencies = (econ) => econ.currencies.filter((c) => c.active);
+export const currencyOf = (econ, id) => econ.currencies.find((c) => c.id === id) ?? null;
+/** The currency an inventory item stands for (its linked item), or null. */
+export const currencyForItem = (econ, uuid) => (uuid ? econ.currencies.find((c) => c.item && c.item === uuid) ?? null : null);
+
+/** A currency's exchange group, smallest first, with each one's worth in the group's base. → { list, values } */
+export function groupOf(econ, id) {
+  const c = currencyOf(econ, id);
+  if (!c) return { list: [], values: [] };
+  const list = c.group ? econ.currencies.filter((x) => x.group === c.group) : [c];
+  const values = list.reduce((acc, x, i) => [...acc, i === 0 ? 1 : acc[i - 1] * Math.max(2, x.per)], []);
+  return { list, values };
+}
+
+/** Kept for board 98 callers: the worth of each currency of a list (smallest first). */
+export const coinValues = (econ) => econ.currencies.reduce((acc, c, i) => [...acc, i === 0 ? 1 : acc[i - 1] * Math.max(2, c.per)], []);
+
+export function readWallet(flag) {
+  const out = {};
+  const b = isPlainObject(flag) && flag.schemaVersion === WALLET_VERSION && isPlainObject(flag.balances) ? flag.balances : {};
+  for (const [k, v] of Object.entries(b)) if (ID.test(k) && Number.isFinite(v) && v > 0) out[k] = Math.floor(v);
+  return out;
+}
+export const walletFlag = (balances) => ({ schemaVersion: WALLET_VERSION, balances });
+
+/**
+ * Exchange inside a group. amount of `from` → as much of `to` as it makes; what can't make a whole one stays.
+ * → { ok, get, spend, left } | { ok: false, reason: "not-linked" | "bad-amount" | "too-little" }
+ */
+export function exchangePlan(econ, fromId, toId, amount) {
+  const from = currencyOf(econ, fromId);
+  const to = currencyOf(econ, toId);
+  if (!from || !to || fromId === toId || !from.group || from.group !== to.group) return { ok: false, reason: "not-linked" };
+  if (!(Number.isInteger(amount) && amount >= 1)) return { ok: false, reason: "bad-amount" };
+  const { list, values } = groupOf(econ, fromId);
+  const vf = values[list.indexOf(from)];
+  const vt = values[list.indexOf(to)];
+  const get = Math.floor((amount * vf) / vt);
+  if (get < 1) return { ok: false, reason: "too-little" };
+  const spend = Math.ceil((get * vt) / vf);
+  return { ok: true, get, spend, left: amount - spend };
+}
+
+/** "Turn item into number": how much `quantity` items of this currency are worth. */
+export const convertAmount = (currency, quantity) => (currency?.convert && Number.isInteger(quantity) && quantity > 0 ? quantity * currency.rate : 0);
 
 /** A price, read safely. → price | null */
 export function readPrice(p) {
@@ -39,10 +108,13 @@ export function readPrice(p) {
   return null;
 }
 
+/** A price's currency: its id, or (board 98 prices) the currency whose item it named. */
+export const priceCurrency = (econ, price) => (price?.mode === "economy" ? currencyOf(econ, price.coin) ?? currencyForItem(econ, price.coin) : null);
+
 /**
- * Paying a price in base coins from a wallet. wallet: counts per coin (same order as econ.coins).
- * Pays with the biggest coins that fit, then breaks the smallest coin that covers the rest and gives change in the
- * biggest coins below it. → { ok, take: [counts], give: [counts] } | { ok: false, reason: "cannot-afford" }
+ * Paying a price in base units from a wallet. wallet: counts per currency (same order as values).
+ * Pays with the biggest that fit, then breaks the smallest one that covers the rest and gives change.
+ * → { ok, take: [counts], give: [counts] } | { ok: false, reason: "cannot-afford" }
  */
 export function payPlan(wallet, values, price) {
   const have = values.map((_, i) => Math.max(0, Math.floor(wallet[i] ?? 0)));
@@ -57,26 +129,44 @@ export function payPlan(wallet, values, price) {
   }
   let change = 0;
   if (rest > 0) {
-    // The smallest coin still in the wallet that covers what is left.
     const i = values.findIndex((v, j) => have[j] - take[j] > 0 && v >= rest);
     if (i >= 0) { take[i] += 1; change = values[i] - rest; rest = 0; }
-    else {
-      // Only small coins left and none covers it alone: pay with everything, the change comes back.
-      for (let j = 0; j < values.length; j++) take[j] = have[j];
-      change = total - price;
-      rest = 0;
-    }
+    else { for (let j = 0; j < values.length; j++) take[j] = have[j]; change = total - price; rest = 0; }
   }
   const give = values.map(() => 0);
   for (let i = values.length - 1; i >= 0 && change > 0; i--) { give[i] = Math.floor(change / values[i]); change -= give[i] * values[i]; }
-  // Coins taken and given back of the same kind cancel out.
   for (let i = 0; i < values.length; i++) { const both = Math.min(take[i], give[i]); take[i] -= both; give[i] -= both; }
   return { ok: true, take, give };
 }
 
-/** "12 Gold" for a price (names from the ladder or the item's name). */
+/** "12 Gold" for a price (names from the economy or the item's name). */
 export function priceText(price, { econ, nameOf }) {
   if (!price) return "";
-  const name = price.mode === "economy" ? econ.coins.find((c) => c.uuid === price.coin)?.name ?? nameOf(price.coin) : nameOf(price.uuid);
+  const name = price.mode === "economy" ? priceCurrency(econ, price)?.name ?? nameOf(price.coin) : nameOf(price.uuid);
   return `${price.amount} ${name ?? "?"}`;
+}
+
+/** Editing the currency list (Economy window). op: { kind, ... } → next economy */
+export function economyEdit(econ, op) {
+  const list = econ.currencies;
+  switch (op.kind) {
+    case "mode": return MONEY_MODES.includes(op.value) ? { ...econ, mode: op.value } : econ;
+    case "add": {
+      if (list.length >= ECON_LIMITS.currencies) return econ;
+      let id = slug(op.name || "currency");
+      while (list.some((c) => c.id === id)) id = `${id}-2`;
+      return { ...econ, currencies: [...list, { id, name: op.name || "Currency", img: "", color: "#f2ca43", group: "", per: 1, item: "", rate: 1, convert: false, active: true }] };
+    }
+    case "set": return readEconomy({ ...econ, currencies: list.map((c) => (c.id === op.id ? { ...c, ...op.patch } : c)) });
+    case "move": {
+      const from = list.findIndex((c) => c.id === op.id);
+      const to = Math.max(0, Math.min(list.length - 1, from + op.by));
+      if (from < 0 || from === to) return econ;
+      const next = [...list];
+      next.splice(to, 0, next.splice(from, 1)[0]);
+      return { ...econ, currencies: next };
+    }
+    case "remove": return { ...econ, currencies: list.filter((c) => c.id !== op.id) };
+    default: return econ;
+  }
 }

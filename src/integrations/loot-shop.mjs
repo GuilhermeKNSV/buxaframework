@@ -1,4 +1,4 @@
-import { readEconomy, readPrice, priceText } from "../core/economy/economy.mjs";
+import { readEconomy, readPrice, priceText, activeCurrencies, priceCurrency } from "../core/economy/economy.mjs";
 
 /**
  * Shop zones on the map (board 98). A ground item inside a Shop zone shows a price tag; hovering shows a small card
@@ -76,7 +76,9 @@ export function createLootShop({ env, shop, sprites, hit, board, openMenu, getEc
   function editPrice(rec) {
     doc.querySelector(".bxf-shopedit")?.remove();
     const econ = readEconomy(getEconomy());
-    const p = priceOf(rec) ?? { amount: 1, mode: econ.coins.length ? "economy" : "item", coin: econ.coins.at(-1)?.uuid ?? "", uuid: "" };
+    const cur = activeCurrencies(econ);
+    const p = priceOf(rec) ?? { amount: 1, mode: cur.length ? "economy" : "item", coin: cur.at(-1)?.id ?? "", uuid: "" };
+    const pc = priceCurrency(econ, p)?.id ?? p.coin;
     const items = (env.game.items?.contents ?? []).filter((i) => i.flags?.buxaframework?.item).map((i) => ({ uuid: i.uuid, name: i.name })).sort((a, b) => a.name.localeCompare(b.name));
     const el = doc.createElement("form");
     el.className = "bxf bxf-shopedit";
@@ -84,7 +86,7 @@ export function createLootShop({ env, shop, sprites, hit, board, openMenu, getEc
     el.innerHTML = `<b>${esc(rec.name)}</b>
 <label><span>${esc(L("BUXA.Shop.Price"))}</span><input type="number" name="amount" min="1" step="1" value="${p.amount}"></label>
 <label><span>${esc(L("BUXA.Shop.PaidWith"))}</span><select name="mode">${opt("economy", L("BUXA.Shop.Mode.economy"), p.mode === "economy")}${opt("item", L("BUXA.Shop.Mode.item"), p.mode === "item")}</select></label>
-<label data-for="economy"><span>${esc(L("BUXA.Shop.Coin"))}</span><select name="coin">${econ.coins.map((c) => opt(c.uuid, c.name, c.uuid === p.coin)).join("") || opt("", L("BUXA.Shop.NoCoins"), true)}</select></label>
+<label data-for="economy"><span>${esc(L("BUXA.Shop.Coin"))}</span><select name="coin">${cur.map((c) => opt(c.id, c.name, c.id === pc)).join("") || opt("", L("BUXA.Shop.NoCoins"), true)}</select></label>
 <label data-for="item"><span>${esc(L("BUXA.Shop.Item"))}</span><select name="uuid">${items.map((i) => opt(i.uuid, i.name, i.uuid === p.uuid)).join("")}</select></label>
 <label><span>${esc(L("BUXA.Shop.Stock"))}</span><select name="stock">${opt("one", L("BUXA.Shop.StockOne"), rec.stock !== "unlimited")}${opt("unlimited", L("BUXA.Shop.StockAll"), rec.stock === "unlimited")}</select></label>
 <span class="bxf-shopedit__row"><button type="submit">${esc(L("BUXA.Shop.Save"))}</button><button type="button" data-shop="clear">${esc(L("BUXA.Shop.Clear"))}</button><button type="button" data-shop="close">${esc(L("BUXA.Shop.Close"))}</button></span>`;

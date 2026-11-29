@@ -1,6 +1,6 @@
 import { centerOf } from "../core/loot/records.mjs";
 import { kindOfRegion } from "../core/scene/areas.mjs";
-import { readEconomy, coinValues, readPrice, payPlan, STOCK } from "../core/economy/economy.mjs";
+import { readEconomy, readPrice, payPlan, priceCurrency, groupOf, readWallet, walletFlag, STOCK } from "../core/economy/economy.mjs";
 
 /**
  * Shop zones (board 98): ground items inside a Shop zone are for sale. The price lives on the loot record
@@ -8,9 +8,11 @@ import { readEconomy, coinValues, readPrice, payPlan, STOCK } from "../core/econ
  * - "shop.price" (GM): set or clear a record's price and stock.
  * - "shop.buy": the buyer's item arrives first, then the price is taken (coins broken, change given), then the
  *   record goes (stock "one"). Any failure puts back what already happened.
- * deps: { authority, inventory, loot (its internals), getEconomy(), worldItem(uuid) → Item | null, logger }
+ * Board 100: a currency price is paid from the character's balances and / or coin items (the world's money mode),
+ * any currency of the same exchange group counts, change goes back as balance (or items when the world uses items only).
+ * deps: { authority, inventory, loot (its internals), getEconomy(), worldItem(uuid) → Item | null, gateway, logger }
  */
-export function createShop({ authority, inventory, loot, getEconomy, worldItem, logger }) {
+export function createShop({ authority, inventory, loot, getEconomy, worldItem, gateway = null, logger }) {
   const { lootOf, writeLoot, requester, reject, F } = loot.internals;
 
   /** Whether a record stands in a shop zone of its scene. */
@@ -68,22 +70,41 @@ export function createShop({ authority, inventory, loot, getEconomy, worldItem, 
       return takeN(actor, price.uuid, price.amount);
     }
     const econ = readEconomy(getEconomy());
-    const at = econ.coins.findIndex((c) => c.uuid === price.coin);
-    if (at < 0) reject("no-currency");
-    const values = coinValues(econ);
-    const wallet = econ.coins.map((c) => count(copiesOf(actor, c.uuid)));
-    const plan = payPlan(wallet, values, price.amount * values[at]);
+    const cur = priceCurrency(econ, price) ?? reject("no-currency");
+    const { list, values } = groupOf(econ, cur.id);
+    const useNumbers = econ.mode !== "items";
+    const useItems = econ.mode !== "numbers";
+    const balances = { ...readWallet(actor._source?.flags?.buxaframework?.wallet) };
+    const items = list.map((c) => (useItems && c.item ? count(copiesOf(actor, c.item)) : 0));
+    const wallet = list.map((c, i) => (useNumbers ? balances[c.id] ?? 0 : 0) + items[i]);
+    const plan = payPlan(wallet, values, price.amount * values[list.indexOf(cur)]);
     if (!plan.ok) reject("cannot-afford");
     const undos = [];
+    const before = { ...balances };
     try {
-      for (const [i, n] of plan.take.entries()) if (n > 0) undos.push(await takeN(actor, econ.coins[i].uuid, n));
-      for (const [i, n] of plan.give.entries()) if (n > 0) undos.push(await giveN(actor, econ.coins[i].uuid, n));
+      // Balances first, then coin items; change goes back as balance (items when the world uses coin items only).
+      for (const [i, n] of plan.take.entries()) {
+        const fromBalance = useNumbers ? Math.min(n, balances[list[i].id] ?? 0) : 0;
+        if (fromBalance) balances[list[i].id] -= fromBalance;
+        if (n - fromBalance > 0) undos.push(await takeN(actor, list[i].item, n - fromBalance));
+      }
+      for (const [i, n] of plan.give.entries()) {
+        if (n <= 0) continue;
+        if (useNumbers || !list[i].item) balances[list[i].id] = (balances[list[i].id] ?? 0) + n;
+        else undos.push(await giveN(actor, list[i].item, n));
+      }
+      if (useNumbers) {
+        await writeWallet(actor, balances);
+        undos.push(() => writeWallet(actor, before));
+      }
     } catch (err) {
       for (const u of undos.reverse()) await u().catch((e) => logger.error("shop payment rollback failed", e));
       throw err;
     }
     return async () => { for (const u of undos.reverse()) await u(); };
   }
+
+  const writeWallet = (actor, balances) => (gateway ? gateway.update(actor, { "flags.buxaframework.wallet": walletFlag(balances) }, { context: { action: "wallet" } }) : actor.update({ "flags.buxaframework.wallet": walletFlag(balances) }));
 
   async function handleBuy({ payload, senderId }) {
     const scene = F.scene(payload.sceneId) ?? reject("no-scene");
