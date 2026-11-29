@@ -2387,7 +2387,11 @@
           "actors": "New actor here",
           "scenes": "New scene here"
         },
-        "OpenSheet": "Open sheet"
+        "OpenSheet": "Open sheet",
+        "AddBattle": "Add to battle",
+        "RemoveBattle": "Remove from battle",
+        "Added": "{name} joins the battle.",
+        "BattleFailed": "Could not add to the battle."
       },
       "Sel": {
         "One": "1 selected",

@@ -1,4 +1,5 @@
 import { createDirectoryClass } from "./directory-class.mjs";
+import { battleEntries } from "./battle-menu.mjs";
 import { readNpc } from "../../core/npc/npc.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
 
@@ -37,6 +38,8 @@ export function createActorDirectoryClass(applications, { env, gateway, openNew 
   };
   return createDirectoryClass(applications, {
     env, gateway, type: "Actor", key: "actors", edit,
+    // Owner 2026-11-29: right-click → Add to battle / Remove from battle.
+    extraEntries: battleEntries({ env, notify: (t) => env.ui?.notifications?.info(t) }),
     Base: (apps) => apps.sidebar.tabs.ActorDirectory,
     segments: [{ id: "characters", test: (d) => !d.npc }, { id: "npcs", test: (d) => d.npc }],
     sorts: ["manual", "name", "newest"],

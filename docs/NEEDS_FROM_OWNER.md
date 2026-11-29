@@ -740,3 +740,6 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - Item config → Roleplay → "Opens a journal": double-clicking the item opens that journal. A player holding it can read it (the GM must be online the first time).
 - Map journal: pick the picture, tools Move / Landmark / Text / Reveal / Hide / Party, Fog switch. Landmarks start hidden; link one to a journal and reveal it: players click it to open that journal. Players see fog as solid black and only revealed landmarks and notes.
 - Tournament journal: drop actors (or pick from the list), "Start in this order" or "Shuffle and start". Click a name to make it the winner (again to undo); right-click a name to hide / reveal it; "Hide" on a match hides the whole match. Players see "???" and the Champion card once the final is decided. Board 97 used a standard bracket: the owner's reference picture never arrived.
+
+## Add to battle (2026-11-29) — check in Foundry
+- Actors sidebar, right-click an actor (GM): "Add to battle" puts its tokens on this scene in the combat (starts one if none); with no token here the actor joins alone. In battle: "Remove from battle".

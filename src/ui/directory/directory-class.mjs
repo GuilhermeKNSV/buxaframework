@@ -368,7 +368,10 @@ export function createDirectoryClass(applications, cfg) {
     /** M11b (board 40): right-click → Edit opens the same editor for one document (GM). */
     _getEntryContextOptions() {
       // Owner 2026-11-14: two entries both said "Edit". Foundry's opens the sheet; Buxa's is the quick field editor.
-      const out = super._getEntryContextOptions().map((o) => (o.label === "SIDEBAR.Edit" ? { ...o, label: "BUXA.Dir.Ctx.OpenSheet" } : o));
+      const base = super._getEntryContextOptions().map((o) => (o.label === "SIDEBAR.Edit" ? { ...o, label: "BUXA.Dir.Ctx.OpenSheet" } : o));
+      // Extra entries a directory adds (Actors: add to / remove from battle).
+      const docAt = (li) => this.collection.get((li?.[0] ?? li)?.dataset?.entryId);
+      const out = [...(cfg.extraEntries?.(docAt) ?? []), ...base];
       if (!cfg.edit) return out;
       // V14 entry format (label / visible / onClick; the old names are deprecated until v16).
       return [{ label: "BUXA.Doc.QuickEdit", icon: "fa-solid fa-pen-to-square", visible: () => env.game.user.isGM,
