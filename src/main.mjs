@@ -221,7 +221,7 @@ Hooks.once("init", () => {
     gateway: runtime.gateway,
     getConfig: () => runtime.registry.get("inventory"),
     getLayout: () => runtime.registry.get("equipment"),
-    levelOf: (actor) => (actor?.type === "character" ? progression.state(actor)?.level ?? null : null),
+    levelOf: (actor) => (actor?.type === "character" ? progression.state(actor)?.progression ?? null : null),
     docs: {
       create: (actor, data) => actor.createEmbeddedDocuments("Item", data, { buxa: { via: "inventory" } }),
       remove: (actor, ids) => actor.deleteEmbeddedDocuments("Item", ids, { buxa: { via: "inventory" } })

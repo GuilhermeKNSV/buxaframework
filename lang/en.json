@@ -3880,7 +3880,8 @@
         "link": "Drag a selected node's gold dot onto another: it draws the line type picked in the toolbar.",
         "box": "Right-drag, middle-drag or Space + drag moves the view; the wheel zooms.",
         "unlink": "Right-click a node, a line or empty space for its menu.",
-        "keys": "Delete removes · Ctrl+C / Ctrl+V copy · Ctrl+D duplicate · arrows nudge · Ctrl+Z undo."
+        "keys": "Delete removes · Ctrl+C / Ctrl+V copy · Ctrl+D duplicate · arrows nudge · Ctrl+Z undo.",
+        "lineEdit": "Click a line to pick it: change its colour, its style, its direction or which nodes it joins."
       },
       "Problem": {
         "no-start": "No starting node yet: mark at least one (Node → Starting node).",
@@ -4060,7 +4061,8 @@
       "FogAhead": "nodes ahead, in each direction",
       "FogSay": "Further nodes read \"?\". Learning a node shows the next ones. A node can set its own number for the nodes after it.",
       "NodeFogOn": "From here on, only nodes just ahead",
-      "NodeFogSay": "The nodes after this one show only this many ahead; the rest of the tree keeps its own setting."
+      "NodeFogSay": "The nodes after this one show only this many ahead; the rest of the tree keeps its own setting.",
+      "HowTo": "How to use the editor"
     },
     "TreeOverview": {
       "Title": "Overview · {name}",

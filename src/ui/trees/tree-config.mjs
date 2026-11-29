@@ -2,6 +2,7 @@ import { TEMPLATE_ROOT } from "../../data/module.mjs";
 import { TREE_LIMITS } from "../../core/trees/tree.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickedBuxaItem } from "../base/buxa-items.mjs";
+import { pickImage } from "../base/image-pick.mjs";
 
 /**
  * A tree's Settings and Assign windows (board 59, owner 2026-11-14). GM only. Changes save at once.
@@ -104,8 +105,10 @@ export function createTreeConfigClass({ api }, BuxaAppMixin, { env, trees }) {
           case "curLevels": return edit((t) => patchCur(t, v, (c) => ({ levels: { ...c.levels, on: !c.levels.on } })));
           case "curGm": return edit((t) => patchCur(t, v, (c) => ({ gm: !c.gm })));
           case "curImg": {
-            const FP = env.foundry.applications.apps.FilePicker.implementation;
-            return new FP({ type: "image", callback: (path) => edit((t) => patchCur(t, v, () => ({ img: path }))) }).render(true);
+            // Owner 2026-11-29: Buxa's own picture picker, like everywhere else.
+            const cur = trees.get(id)?.tree.currencies.find((c) => c.id === v)?.img ?? "";
+            const path = await pickImage({ current: cur, last: true });
+            return path === null ? null : edit((t) => patchCur(t, v, () => ({ img: path })));
           }
           case "reset": {
             const actor = env.game.actors.get(b.dataset.actor) ?? env.game.actors.get(trees.get(id)?.tree.assigned[0]);
@@ -124,8 +127,8 @@ export function createTreeConfigClass({ api }, BuxaAppMixin, { env, trees }) {
             return this.render();
           }
           case "img": {
-            const FP = env.foundry.applications.apps.FilePicker.implementation;
-            return new FP({ type: "image", callback: (path) => edit((t) => ({ ...t, img: path })) }).render(true);
+            const path = await pickImage({ current: trees.get(id)?.tree.img ?? "", last: true });
+            return path === null ? null : edit((t) => ({ ...t, img: path }));
           }
           default: return null;
         }

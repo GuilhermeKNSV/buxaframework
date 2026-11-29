@@ -3,12 +3,17 @@
 <div class="bxf-ti__sec">
   <span class="bxf-ti__cap">{{localize "BUXA.TreeEd.TreeCap"}}</span>
   <p class="bxf-ti__say">{{counts}}</p>
+  {{#each problems}}<p class="bxf-ti__problem">{{this}}</p>{{/each}}
+</div>
+{{!-- Owner 2026-11-29: the how-to lives in its own closed section, not on screen all the time. --}}
+<details class="bxf-ti__sec bxf-ti__tut">
+  <summary class="bxf-ti__cap">{{localize "BUXA.TreeEd.HowTo"}}</summary>
   <ul class="bxf-ti__help">
     <li>{{localize "BUXA.TreeEd.Help.add"}}</li><li>{{localize "BUXA.TreeEd.Help.move"}}</li><li>{{localize "BUXA.TreeEd.Help.link"}}</li>
     <li>{{localize "BUXA.TreeEd.Help.box"}}</li><li>{{localize "BUXA.TreeEd.Help.unlink"}}</li><li>{{localize "BUXA.TreeEd.Help.keys"}}</li>
+    <li>{{localize "BUXA.TreeEd.Help.lineEdit"}}</li>
   </ul>
-  {{#each problems}}<p class="bxf-ti__problem">{{this}}</p>{{/each}}
-</div>
+</details>
 <div class="bxf-ti__sec">
   <span class="bxf-ti__cap">{{localize "BUXA.TreeEd.LookCap"}}</span>
   <div class="bxf-ti__art">

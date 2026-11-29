@@ -21,6 +21,8 @@ export function createTreeRewards({ moduleId, docs, skills, effects }) {
   async function give(actor, uuid, ctx) {
     const src = await docs.resolve(uuid);
     if (!src) return { ok: false, reason: "reward-missing" };
+    // ADR 0017: a DNA is never owned twice (the character already has it: nothing new to give).
+    if (src._source?.flags?.[moduleId]?.item?.kind === "dna" && docs.items(actor).some((i) => i.flags?.[moduleId]?.origin === uuid)) return { ok: true, id: null };
     const data = src.toObject();
     delete data._id;
     data.flags = { ...(data.flags ?? {}), [moduleId]: { ...(data.flags?.[moduleId] ?? {}), ...granted(ctx), ...(src.parent ? {} : { origin: uuid }) } };
@@ -39,7 +41,7 @@ export function createTreeRewards({ moduleId, docs, skills, effects }) {
   async function apply(actor, reward, ctx) {
     switch (reward.kind) {
       case "stat": return null;
-      case "item": { const r = await give(actor, reward.uuid, ctx); return r.ok ? { kind: "item", ids: [r.id] } : r; }
+      case "item": { const r = await give(actor, reward.uuid, ctx); return r.ok ? { kind: "item", ids: r.id ? [r.id] : [] } : r; }
       case "skill": {
         const r = await skills.teach(actor, reward.uuid, { extra: granted(ctx), intoBranch: reward.branch ?? null });
         if (r.ok) return { kind: "item", ids: r.ids ?? [] };

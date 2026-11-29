@@ -407,3 +407,11 @@
   .bxf .bxf-ti__fog { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--bxf-text-body); }
   .bxf .window-content .bxf-ti__fog input { width: 64px; max-width: 64px; flex: 0 0 64px; }
 }
+
+/* Owner 2026-11-29: the editor how-to, closed by default. */
+@layer bxf.features {
+  .bxf .bxf-ti__tut > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; }
+  .bxf .bxf-ti__tut > summary::-webkit-details-marker { display: none; }
+  .bxf .bxf-ti__tut > summary::before { content: "▸"; color: var(--bxf-ink-muted); }
+  .bxf .bxf-ti__tut[open] > summary::before { content: "▾"; }
+}

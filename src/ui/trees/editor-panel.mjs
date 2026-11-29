@@ -1,5 +1,6 @@
 import * as E from "../../core/trees/edit.mjs";
 import { notices } from "../base/notices.mjs";
+import { pickImage } from "../base/image-pick.mjs";
 import { pickedBuxaItem } from "../base/buxa-items.mjs";
 import { catalog, treeTargetOf } from "../base/gives.mjs";
 import { openGivePicker } from "../base/give-picker.mjs";
@@ -38,7 +39,7 @@ export function createPanelInput({ env, share, newId, abilities = () => [] }) {
       switch (b.dataset.insDo) {
         case "start": return ed.commit(E.patchNode(t, id, { start: !t.nodes[id].start }), { reindex: false });
         case "noColor": return ed.commit(E.patchNode(t, id, { color: "" }), { reindex: false });
-        case "img": { const FP = env.foundry.applications.apps.FilePicker.implementation; return new FP({ type: "image", current: t.nodes[id]?.img, callback: (path) => ed.commit(E.patchNode(ed.draft, id, { img: path }), { reindex: false }) }).render(true); }
+        case "img": return pickImage({ current: t.nodes[id]?.img ?? "", last: true }).then((path) => (path === null ? null : ed.commit(E.patchNode(ed.draft, id, { img: path }), { reindex: false })));
         case "rankMore": return ed.commit(E.setRanks(t, id, t.nodes[id].ranks.length + 1), { reindex: false });
         case "rankLess": if (t.nodes[id].ranks.length <= 1) return null; ed.rankAt = Math.min(ed.rankAt, t.nodes[id].ranks.length - 2); return ed.commit(E.setRanks(t, id, t.nodes[id].ranks.length - 1), { reindex: false });
         case "reward": {
@@ -64,8 +65,8 @@ export function createPanelInput({ env, share, newId, abilities = () => [] }) {
         case "bg": case "groupBg": {
           // Background art (board 60): the tree's or the selected group's picture, faded behind the nodes.
           const g = ed.sel.group;
-          const FP = env.foundry.applications.apps.FilePicker.implementation;
-          return new FP({ type: "image", current: b.dataset.insDo === "bg" ? t.bg : t.groups.find((x) => x.id === g)?.bg, callback: (path) => ed.commit(b.dataset.insDo === "bg" ? { ...ed.draft, bg: path } : E.patchGroup(ed.draft, g, { bg: path }), { reindex: false }) }).render(true);
+          const current = b.dataset.insDo === "bg" ? t.bg : t.groups.find((x) => x.id === g)?.bg;
+          return pickImage({ current: current ?? "", last: true }).then((path) => (path === null ? null : ed.commit(b.dataset.insDo === "bg" ? { ...ed.draft, bg: path } : E.patchGroup(ed.draft, g, { bg: path }), { reindex: false })));
         }
         case "noBg": return ed.commit({ ...t, bg: "" }, { reindex: false });
         case "noGroupBg": return ed.commit(E.patchGroup(t, ed.sel.group, { bg: "" }), { reindex: false });

@@ -1,4 +1,5 @@
 import { readPlayedRules } from "../../core/items/played.mjs";
+import { diceStatsOf, worldProgression } from "../base/formula-context.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
 import { createTreeBuilds } from "../../services/tree-builds.mjs";
 import { createTrees } from "../../services/trees.mjs";
@@ -57,8 +58,10 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
       actor: (id) => env.game.actors?.get(id) ?? null,
       actors: () => [...(env.game.actors ?? [])]
     },
-    levelOf,
-    attrOf: (actor, key) => Number(actor?.system?.abilities?.[key]?.value) || 0,
+    // ADR 0018: with a progression of the world's own (Power Level), level needs and level points follow it.
+    levelOf: (actor) => { try { const st = progression?.state?.(actor); return st?.power ? st.power.value : levelOf(actor); } catch { return levelOf(actor); } },
+    // ADR 0018: needs read Buxa attributes too (Buxa-only ones have no dnd5e score).
+    attrOf: (actor, key) => Number(diceStatsOf(actor)?.attributes?.[key]?.value ?? actor?.system?.abilities?.[key]?.value) || 0,
     hasClass: (actor, id) => Boolean(actor?.classes?.[id]),
     hasItem: (actor, uuid) => [...(actor?.items ?? [])].some((i) => i.uuid === uuid || i._source?.flags?.[MODULE_ID]?.origin === uuid || i._source?._stats?.compendiumSource === uuid),
     isGM: () => env.game.user?.isGM === true
@@ -68,16 +71,17 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
   // What a stat reward can change: abilities (score, modifier), Buxa resources (max), HP max, damage reduction.
   const targets = () => {
     const out = [];
-    for (const [key, a] of Object.entries(env.CONFIG.DND5E?.abilities ?? {})) {
-      const name = env.game.i18n.localize(a.label ?? key);
-      out.push({ value: `attribute:${key}:value`, label: name }, { value: `attribute:${key}:mod`, label: env.game.i18n.format("BUXA.TreeEd.Target.mod", { name }) });
-    }
-    for (const r of env.game.settings.get(MODULE_ID, "progression")?.resources ?? []) if (r?.id) out.push({ value: `resource:${r.id}:max`, label: env.game.i18n.format("BUXA.TreeEd.Target.res", { name: r.label ?? r.id }) });
+    // The world's Buxa attributes (Buxa-only ones too), else dnd5e's; resources; proficiencies (owner 2026-11-29).
+    const cfg = worldProgression();
+    const attrs = cfg?.attributes?.length ? cfg.attributes.map((a) => [a.id, a.label]) : Object.entries(env.CONFIG.DND5E?.abilities ?? {}).map(([key, a]) => [key, env.game.i18n.localize(a.label ?? key)]);
+    for (const [key, name] of attrs) out.push({ value: `attribute:${key}:value`, label: name }, { value: `attribute:${key}:mod`, label: env.game.i18n.format("BUXA.TreeEd.Target.mod", { name }) });
+    for (const r of cfg?.resources ?? env.game.settings.get(MODULE_ID, "progression")?.resources ?? []) if (r?.id) out.push({ value: `resource:${r.id}:max`, label: env.game.i18n.format("BUXA.TreeEd.Target.res", { name: r.label ?? r.id }) });
+    for (const p of cfg?.proficiencies?.entries ?? []) if (p?.id && p.enabled !== false) out.push({ value: `proficiency:${p.id}:value`, label: p.label });
     out.push({ value: "other:damageReduction:value", label: L("BUXA.TreeEd.Target.dr") });
     return out;
   };
   // Needs (board 60 B): the system's abilities, and the class identifiers this world knows (world items and characters).
-  const abilities = () => Object.entries(env.CONFIG.DND5E?.abilities ?? {}).map(([value, a]) => ({ value, label: env.game.i18n.localize(a.label ?? value) }));
+  const abilities = () => (worldProgression()?.attributes?.length ? worldProgression().attributes.map((a) => ({ value: a.id, label: a.label })) : Object.entries(env.CONFIG.DND5E?.abilities ?? {}).map(([value, a]) => ({ value, label: env.game.i18n.localize(a.label ?? value) })));
   const classes = () => [...new Set([...(env.game.items ?? []), ...[...(env.game.actors ?? [])].flatMap((x) => [...x.items])].filter((i) => i.type === "class").map((i) => i.system?.identifier).filter(Boolean))].sort();
   const TreeEditor = createTreeEditorClass(env.foundry.applications, BuxaAppMixin, { env, trees, targets, abilities, classes });
   // Board 60 D: the GM's overview table (with history) and "give points to the table" in chat.
