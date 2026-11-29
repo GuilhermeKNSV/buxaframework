@@ -491,3 +491,8 @@ Status: VERIFIED (client/common source).
 - `FilePicker.implementation.browse("data", dir)` → `{ dirs, files }` (socket `manageFiles`, GM); `createDirectory("data", path)` rejects if it exists; `upload("data", dir, File, {}, { notify:false })` posts to the upload URL. `.json` is uploadable (`CONST.TEXT_FILE_EXTENSIONS`). Overwrite of an existing file: UNVERIFIED.
 - `CompendiumCollection.createCompendium({ label, name, type: "Item" })` (GM only; the sidebar's own create passes `{label, type}`); `pack.deleteCompendium()`.
 - DataModel constructor `strict` defaults to true: `new Item.implementation(data)` throws on invalid data, so data can be checked before any write.
+
+## Scene Levels and teleport Regions (V14 build 369, verified 2026-11-29 in local source)
+- `common/documents/scene.mjs:147` — `levels: EmbeddedCollectionField(BaseLevel)`; `common/documents/level.mjs` has elevation, background, foreground, textures, visibility. Tokens carry `_source.level`; `token.move({ level, elevation })` changes floor.
+- `client/data/region-behaviors/teleport-token.mjs` — fields `destinations` (Region UUIDs), `placement` random|center|relative, `snap`, `choice` (confirm dialog), `revealed`, `dialog.{revealed,unrevealed}` custom text, `transition`; event `TOKEN_MOVE_IN`; asks the moving user via `user.query("confirmTeleportToken")`.
+- `client/data/region-behaviors/change-level.mjs` — prompts to change Level on entry (`movementActions`, region `levels`).

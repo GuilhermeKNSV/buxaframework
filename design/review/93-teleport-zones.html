@@ -1,0 +1,97 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>
+body{margin:0;background:#2b2f37}
+.wrap{width:1600px;padding:34px 40px 44px;font-family:var(--bxf-font-sans);color:#e6e9f0;display:flex;flex-direction:column;gap:12px}
+.tag{font:700 26px var(--bxf-font-display);letter-spacing:.04em}.tag b{display:inline-block;min-width:34px;height:34px;line-height:34px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:12px;padding:0 6px}
+.lead,.note{font-size:15px;color:#c9d1e0;line-height:1.5;max-width:1500px}.note{font-size:12.5px;color:#8b95a8}
+.h2{font:700 21px var(--bxf-font-display);letter-spacing:.06em;margin-top:14px;display:flex;align-items:center;gap:10px}.h2 i{font-style:normal;display:inline-flex;min-width:30px;height:30px;padding:0 6px;align-items:center;justify-content:center;background:#d9b25a;color:#1a1406;font-size:16px}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:8px}
+.cap2{font:600 11px var(--bxf-font-sans);letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}.gold{color:#d9b25a}
+.fact{border-left:3px solid #d9b25a;background:#1a1f2b;padding:10px 14px;font-size:14px;line-height:1.55;max-width:1500px}
+.ops{display:flex;gap:16px}.op{width:500px;background:#0a0d14;border:1px solid #1c2438;padding:12px 14px}.op.rec{border-color:#d9b25a}
+.ot{font:700 16px var(--bxf-font-sans);display:flex;align-items:center;gap:10px}.ot b{background:#2c3652;padding:2px 8px}.op.rec .ot b{background:#d9b25a;color:#1a1406}
+.pill{margin-left:auto;font:700 10.5px var(--bxf-font-sans);letter-spacing:.08em;text-transform:uppercase;color:#d9b25a}
+ul{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.5}ul.g li::marker{content:"+  ";color:#6fcf8a}ul.b li::marker{content:"−  ";color:#e07a6a}ul.b{color:#aab2c3}
+.map{position:relative;width:640px;height:300px;background:#20301f;border:1px solid #3a4566;overflow:hidden}
+.room{position:absolute;top:20px;bottom:20px;background:#3b3a33;border:2px solid #57534a}.r1{left:20px;width:300px}.r2{left:360px;right:20px;background:#2f2e29}
+.rn{position:absolute;left:8px;top:6px;font-size:11px;color:#c9c2ad}
+.wall{position:absolute;left:330px;top:0;bottom:0;width:20px;background:#111}
+.zone{position:absolute;width:70px;height:54px;border:2px solid #d9b25a;background:rgba(217,178,90,.14);display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px}.zone b{font-size:10.5px;color:#f3e2b8}
+.z1{left:115px;top:180px}.z2{left:470px;top:95px}
+.lnk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tok{position:absolute;left:130px;top:186px;width:40px;height:40px;border-radius:50%;background:#7a8fb8;border:3px solid #e6e9f0}
+.ask{position:absolute;left:60px;top:84px;width:190px;background:#0d1220;border:1px solid #d9b25a;padding:8px 10px;display:flex;flex-direction:column;gap:3px}.ask span{font-size:11.5px;color:#8b95a8}
+.ab{display:flex;gap:6px;margin-top:5px}.ab span{border:1px solid #3a4566;padding:3px 12px;font:600 12px var(--bxf-font-sans);color:#e6e9f0}.ab .go{background:#d9b25a;color:#1a1406;border-color:#d9b25a}
+.fbtn{position:absolute;left:112px;top:146px;background:#0d1220;border:1px solid #d9b25a;padding:4px 10px;font:700 12.5px var(--bxf-font-sans);color:#d9b25a}
+.rmenu{position:absolute;left:195px;top:150px;width:190px;background:#0d1220;border:1px solid #3a4566;padding:4px}.mh{font:700 12px var(--bxf-font-sans);padding:4px 6px 6px;border-bottom:1px solid #1c2438}.mi{padding:5px 6px;font-size:12.5px}.mi.on{background:#1a2238}.mi.dim{color:#e07a6a}
+.pan{width:430px;background:#0a0d14;border:1px solid #1c2438;padding:12px;display:flex;flex-direction:column;gap:9px}.cap{font:700 14px var(--bxf-font-sans)}
+.fr{display:flex;align-items:center;gap:10px}.lbl{font-size:12px;color:#8b95a8;width:70px;flex:none}
+.in{border:1px solid #3a4566;padding:3px 8px;font-size:12.5px;flex:1}
+.seg{display:inline-flex;border:1px solid #2c3652;flex-wrap:wrap}.seg span{padding:4px 9px;font:600 11.5px var(--bxf-font-sans);color:#c9d1e0}.seg .on{background:#d9b25a;color:#1a1406}
+</style></head><body class="vtt game system-dnd5e theme-dark"><div class="wrap bxf">
+<div class="tag"><b>93</b>Teleport zones · stairs and hidden floors</div>
+<div class="lead">Zones on the map that move a token to a linked zone: "Ask when entering" pops a yes/no with your text, "Button over the token" shows a button while the token stands in it. Link two zones by right-clicking one. Every time a token walks back in, it works again.</div>
+<div class="fact"><b class="gold">Before we build: Foundry V14 changed this.</b> V14 scenes have real <b>Levels</b> (each floor with its own background and elevation) and Foundry already has map areas called <b>Regions</b> with a built-in "Teleport Token" (with a yes/no prompt and custom text) and "Change Level". So "Foundry cannot do floors" is no longer true. I checked this in the V14 source on your PC. Buxa should add what Foundry lacks (easy linking, names, the button type, a clean panel) on top of Regions, not invent a second kind of zone.</div>
+<div class="h2"><i>1</i>How to build it</div>
+<div class="ops">
+<div class="op rec"><div class="ot"><b>A</b>Buxa zones built on Foundry Regions<span class="pill">Recommended</span></div>
+<ul class="g"><li>Works with your hidden-area maps AND V14 floors (a zone can lead to another Level)</li><li>Right-click link, names, Ask or Button, one Buxa panel</li><li>Regions already know who walks in and out: less code, fewer bugs</li><li>Zones show in Foundry's Regions list too</li></ul><ul class="b"><li>Zones are drawn with Foundry's region tool (rectangle, circle, polygon), then Buxa takes over</li></ul></div>
+<div class="op"><div class="ot"><b>B</b>Only Foundry's own Teleport Token</div>
+<ul class="g"><li>Nothing to build: works today</li><li>Has the yes/no prompt and custom text</li></ul><ul class="b"><li>No button type</li><li>Linking is done in Foundry's region settings (fiddly)</li><li>Not Buxa-looking</li></ul></div>
+<div class="op"><div class="ot"><b>C</b>Buxa-only tiles (what you described)</div>
+<ul class="g"><li>Fully ours</li></ul><ul class="b"><li>Rebuilds what Regions already do</li><li>Tiles are pictures, not areas: odd shapes are hard</li><li>Does not work with V14 Levels</li></ul></div>
+</div>
+<div class="h2"><i>2</i>On the map (option A)</div>
+<div class="row">
+<div class="col"><div class="cap2 gold">Right-click a zone → link it</div><div class="map">
+  <div class="room r1"><span class="rn">Ground floor</span></div>
+  <div class="wall"></div>
+  <div class="room r2"><span class="rn">Tower top (hidden from players)</span></div>
+  <div class="zone z1"><b>Stairs up</b></div>
+  <div class="zone z2"><b>Stairs down</b></div>
+  <svg class="lnk" viewBox="0 0 640 300"><path d="M150 205 C 300 60, 380 60, 505 120" fill="none" stroke="#d9b25a" stroke-width="2" stroke-dasharray="6 5"/></svg>
+  <div class="tok"></div>
+  
+  
+  <div class="rmenu"><div class="mh">Stairs up</div><div class="mi on">Link to another zone…</div><div class="mi">Configure</div><div class="mi">Turn off</div><div class="mi dim">Delete zone</div></div>
+</div></div>
+<div class="col"><div class="cap2 gold">Type "Ask when entering"</div><div class="map">
+  <div class="room r1"><span class="rn">Ground floor</span></div>
+  <div class="wall"></div>
+  <div class="room r2"><span class="rn">Tower top (hidden from players)</span></div>
+  <div class="zone z1"><b>Stairs up</b></div>
+  <div class="zone z2"><b>Stairs down</b></div>
+  <svg class="lnk" viewBox="0 0 640 300"><path d="M150 205 C 300 60, 380 60, 505 120" fill="none" stroke="#d9b25a" stroke-width="2" stroke-dasharray="6 5"/></svg>
+  <div class="tok"></div>
+  <div class="ask"><b>Climb the stairs?</b><span>to Stairs down</span><div class="ab"><span class="go">Go</span><span>Stay</span></div></div>
+  
+  
+</div></div>
+<div class="col"><div class="cap2 gold">Type "Button over the token"</div><div class="map">
+  <div class="room r1"><span class="rn">Ground floor</span></div>
+  <div class="wall"></div>
+  <div class="room r2"><span class="rn">Tower top (hidden from players)</span></div>
+  <div class="zone z1"><b>Stairs up</b></div>
+  <div class="zone z2"><b>Stairs down</b></div>
+  <svg class="lnk" viewBox="0 0 640 300"><path d="M150 205 C 300 60, 380 60, 505 120" fill="none" stroke="#d9b25a" stroke-width="2" stroke-dasharray="6 5"/></svg>
+  <div class="tok"></div>
+  
+  <div class="fbtn">▲ Climb</div>
+  
+</div></div>
+</div>
+<div class="h2"><i>3</i>Setting up a zone</div>
+<div class="row"><div class="pan"><div class="cap">Teleport zone · Stairs up</div>
+<div class="fr"><span class="lbl">Name</span><span class="in">Stairs up</span></div>
+<div class="fr"><span class="lbl">Goes to</span><span class="in">Stairs down ▾</span></div>
+<div class="fr"><span class="lbl">Way</span><span class="seg"><span class="on">Both ways</span><span>One way</span></span></div>
+<div class="fr"><span class="lbl">Type</span><span class="seg"><span class="on">Ask when entering</span><span>Button over the token</span></span></div>
+<div class="fr"><span class="lbl">Text</span><span class="in">Climb the stairs?</span></div>
+<div class="fr"><span class="lbl">Button</span><span class="in">▲ Climb</span></div>
+<div class="fr"><span class="lbl">Who</span><span class="seg"><span class="on">Everyone</span><span>Players only</span><span>GM only</span></span></div>
+<div class="fr"><span class="lbl">Arrive</span><span class="seg"><span class="on">Same spot in the zone</span><span>Centre</span><span>Random</span></span></div>
+<div class="fr"><span class="lbl">Camera</span><span class="seg"><span class="on">Follow (fade)</span><span>Cut</span></span></div>
+<div class="note">Text is used by "Ask"; Button by "Button over the token". Leaving and stepping back in asks again (or shows the button again).</div></div><div class="col" style="max-width:560px"><div class="cap2">GM drawer · Scene tab</div><div class="note" style="font-size:14px">"Teleport zones" lists the scene's zones by name, with the zone each one goes to. Click one to configure it; "+ New zone" starts Foundry's region drawing and turns the result into a Buxa zone. Players never see the zones, only the prompt or the button.</div></div></div>
+</div></body></html>
