@@ -22,20 +22,26 @@ const WORDY = /[\p{L}\p{N}]/u;
 /** CSS for a run's colour and font (checked values only). */
 const cssOf = (color, font) => [color ? `color:${color}` : "", font && FONT_NAME.test(font) ? `font-family:'${font}'` : ""].filter(Boolean).join(";");
 
-/** Bold, italic, colour and font runs of one line. */
-export function runsOf(line) {
+/**
+ * Bold, italic, colour and font runs of one line. With `offset` (where the line starts in the whole text) each run
+ * also says where it starts there (`at`), so the "Shows as" text can be painted (rich-paint.mjs).
+ */
+export function runsOf(line, offset = null) {
   const runs = [];
   const st = { bold: false, italic: "", color: null, font: null };
   const stack = [];
   let buf = "";
+  let bufAt = 0;
   const push = () => {
     if (!buf) return;
     const run = { text: buf, bold: st.bold, italic: Boolean(st.italic) };
     if (st.color) run.color = st.color;
     if (st.font) run.font = st.font;
     if (st.color || st.font) run.css = cssOf(st.color, st.font);
+    if (offset !== null) run.at = offset + bufAt;
     const last = runs.at(-1);
-    if (last && last.bold === run.bold && last.italic === run.italic && last.color === run.color && last.font === run.font) last.text += buf;
+    const joins = offset === null || (last && last.at + last.text.length === run.at);
+    if (last && joins && last.bold === run.bold && last.italic === run.italic && last.color === run.color && last.font === run.font) last.text += buf;
     else runs.push(run);
     buf = "";
   };
@@ -57,6 +63,7 @@ export function runsOf(line) {
       if (st.italic === ch && !/\s/.test(prev) && !(ch === "_" && WORDY.test(next))) { push(); st.italic = ""; i += 1; continue; }
       if (!st.italic && !/\s/.test(next) && line.indexOf(ch, i + 2) !== -1 && !(ch === "_" && WORDY.test(prev))) { push(); st.italic = ch; i += 1; continue; }
     }
+    if (!buf) bufAt = i;
     buf += ch;
     i += 1;
   }
@@ -65,10 +72,14 @@ export function runsOf(line) {
 }
 
 /** The blocks of a written text. Several empty lines in a row are one gap; none at the start or end. */
-export function richText(text) {
+export function richText(text, { track = false } = {}) {
   const blocks = [];
+  let lineAt = 0;
   for (const raw of String(text ?? "").replace(/\r\n?/g, "\n").split("\n")) {
     const line = raw.trimEnd();
+    const at = lineAt;
+    lineAt += raw.length + 1;
+    const from = (part) => (track ? at + line.length - part.length : null);
     if (!line.trim()) {
       if (blocks.length && blocks.at(-1).kind !== "gap") blocks.push({ kind: "gap", runs: [] });
       continue;
@@ -78,10 +89,11 @@ export function richText(text) {
     const orn = ORNAMENT.exec(line);
     if (orn) { blocks.push({ kind: "hr", variant: "ornament", glyphs: line.trim().split(/\s+/).join(" "), runs: [] }); continue; }
     const title = TITLE.exec(line);
-    if (title) { blocks.push({ kind: "h", runs: runsOf(title[1]) }); continue; }
+    if (title) { blocks.push({ kind: "h", runs: runsOf(title[1], from(title[1])) }); continue; }
     const b = BULLET.exec(line);
-    if (b) { blocks.push({ kind: "li", mark: PLAIN_MARKS.has(b[1]) ? null : b[1], runs: runsOf(b[2]) }); continue; }
-    blocks.push({ kind: "p", runs: runsOf(line.trim()) });
+    if (b) { blocks.push({ kind: "li", mark: PLAIN_MARKS.has(b[1]) ? null : b[1], runs: runsOf(b[2], from(b[2])) }); continue; }
+    const body = line.trim();
+    blocks.push({ kind: "p", runs: runsOf(body, from(body)) });
   }
   while (blocks.at(-1)?.kind === "gap") blocks.pop();
   // A gap right next to a divider adds nothing.

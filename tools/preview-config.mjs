@@ -146,7 +146,7 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
   await page.waitForTimeout(600);
   // Board 88 A: the writing tools as Buxa windows add them after each render.
   const stripTT = (f) => readFileSync(`${root}${f}`, "utf8").replace(/^import [\s\S]*?;$/gm, "").replace(/^export /gm, "");
-  await page.addScriptTag({ content: stripTT("src/core/items/rich-text.mjs") + stripTT("src/ui/base/text-tools.mjs")
+  await page.addScriptTag({ content: stripTT("src/core/items/rich-text.mjs") + stripTT("src/core/items/rich-paint.mjs") + stripTT("src/ui/base/text-tools.mjs")
     + "\nconst wtRoot=document.querySelector('.application');enhanceTextBoxes(wtRoot);wireTextTools(wtRoot,{listen:(t,ty,fn,o)=>t.addEventListener(ty,fn,o),add(){}});" });
   // ADR 0018: formula boxes (dice rows that are a formula).
   await page.addScriptTag({ content: "{" + stripTT("src/core/formula/formula.mjs") + stripTT("src/ui/base/formula-box.mjs")
@@ -187,10 +187,38 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
     await page.evaluate(() => document.querySelector("[data-wt-bar]").scrollIntoView({ block: "start" }));
     await page.evaluate(() => { const t = document.querySelector("textarea[data-rich]"); t.value = "# Saiyajin\n• Cada batalha é uma oportunidade de **crescimento**.\n---\nForças adormecidas."; t.dispatchEvent(new Event("input", { bubbles: true })); });
     await page.click("[data-wt=pen]");
+    // Owner 2026-11-28: the pencil paints on "Shows as" by dragging over the words; painting again never stacks marks.
+    const wordBox = () => page.evaluate(() => {
+      const out = document.querySelector("[data-wt-out] .bxf-rich");
+      const walker = document.createTreeWalker(out, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const i = n.textContent.indexOf("adormecidas");
+        if (i < 0) continue;
+        const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 11);
+        const b = r.getBoundingClientRect();
+        return { x1: b.left + 1, x2: b.right - 1, y: b.top + b.height / 2 };
+      }
+      return null;
+    });
+    const dragOver = async () => { const w = await wordBox(); w.x2 -= 3; await page.mouse.move(w.x1, w.y); await page.mouse.down(); await page.mouse.move((w.x1 + w.x2) / 2, w.y, { steps: 4 }); await page.mouse.move(w.x2, w.y, { steps: 4 }); await page.mouse.up(); };
     await page.click("[data-wt=color][data-v='#e05a5a']");
-    const painted = await page.evaluate(() => { const t = document.querySelector("textarea[data-rich]"); const i = t.value.indexOf("adormecidas"); t.focus(); t.setSelectionRange(i, i + 11); t.dispatchEvent(new MouseEvent("mouseup", { bubbles: true })); return t.value.includes("{c:#e05a5a}adormecidas{/}"); });
-    console.log(`pencil paints a selection: ${painted ? "ok" : "FAILED"}`);
+    await dragOver();
+    await page.click("[data-wt=color][data-v='#58b368']");
+    await dragOver();
+    const v1 = await page.evaluate(() => document.querySelector("textarea[data-rich]").value);
+    const painted = v1.includes("{c:#58b368}adormecidas") && !v1.includes("{c:#e05a5a}") && (v1.match(/{c:/g) ?? []).length === 1;
+    console.log(`pencil paints on Shows as, again without stacking: ${painted ? "ok" : `FAILED (${v1.split("\n").pop()})`}`);
     if (!painted) failures += 1;
+    await page.screenshot({ path: `${root}design/previews/config-writing-pen.png` });
+    // Typing with a colour chosen (pencil off): the typed letters get it.
+    await page.click("[data-wt=pen]");
+    await page.click("textarea[data-rich]");
+    await page.keyboard.press("Control+End");
+    await page.keyboard.type("!!");
+    const v2 = await page.evaluate(() => document.querySelector("textarea[data-rich]").value);
+    const typed = v2.endsWith("!!{/}") && (v2.match(/{c:/g) ?? []).length === 1;
+    console.log(`typing in the chosen colour: ${typed ? "ok" : `FAILED (${JSON.stringify(v2.slice(-60))})`}`);
+    if (!typed) failures += 1;
     await page.click("[data-wt=kit]");
     await page.waitForTimeout(200);
     await page.screenshot({ path: `${root}design/previews/config-writing-kit.png` });

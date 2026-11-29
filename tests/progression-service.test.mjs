@@ -142,3 +142,17 @@ describe("ADR 0018 in the progression service", () => {
     expect(svc.diceStats(actor).formula.resolve({ kind: "lv" })).toBe(12);
   });
 });
+
+describe("ADR 0018: proficiencies from a formula", () => {
+  it("a proficiency's bonus can be a formula; one that uses itself is refused", async () => {
+    const { cfg, actor, svc } = setup({ isGM: true });
+    cfg.proficiencies.enabled = true;
+    cfg.proficiencies.entries = [{ id: "dodge", label: "Esquiva", enabled: true, attributeId: "dex", icon: { enabled: false, path: "" }, accent: "", modEvery: 2, features: { dice: true, rollModes: true, number: true, modifier: true }, modSource: "formula", modFormula: "{a:str} * 2" }];
+    await svc.gmAttribute(actor, { attrId: "str", mode: "set", amount: 3 });
+    expect(svc.state(actor).proficiencies[0].modifier).toBe(6);
+    expect(svc.diceStats(actor).proficiencies.dodge.mod).toBe(6);
+    const { normalizeProgressionConfig } = await import("../src/core/progression/config.mjs");
+    cfg.proficiencies.entries[0].modFormula = "{p:dodge} + 1";
+    expect(normalizeProgressionConfig(cfg).errors).toContain("proficiencies.entries[0].modFormula: uses itself");
+  });
+});

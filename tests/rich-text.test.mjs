@@ -61,3 +61,41 @@ describe("power styles (board 88)", () => {
     expect(normalizeItemDisplay({}).value?.look?.powerForm ?? normalizeItemDisplay({}).look?.powerForm).toBe("line");
   });
 });
+
+import { paintRange, insertStyled, tidyMarks, styleModel } from "../src/core/items/rich-paint.mjs";
+describe("painting colours and fonts (owner: painting twice stacked marks)", () => {
+  it("painting the same words again replaces the colour, never nests", () => {
+    let t = "The Joestar family";
+    t = paintRange(t, 0, t.length, { color: "#808080" }).text;
+    t = paintRange(t, 0, t.length, { color: "#808080" }).text;
+    t = paintRange(t, 0, t.length, { color: "#715b5b" }).text;
+    expect(t).toBe("{c:#715b5b}The Joestar family{/}");
+  });
+  it("tidies the stacked marks from before", () => {
+    expect(tidyMarks("{c:#808080}{c:#808080}{c:#715b5b}The Joestar{/}{/}{/}")).toBe("{c:#715b5b}The Joestar{/}");
+    expect(tidyMarks("a{c:#ff0000}{/}b")).toBe("ab");
+  });
+  it("paints part of a word, keeps list marks and fonts, and clears", () => {
+    const t = "• one two\n• three";
+    const r = paintRange(t, 0, t.length, { color: "#ff0000" });
+    expect(r.text).toBe("• {c:#ff0000}one two{/}\n• {c:#ff0000}three{/}");
+    const f = paintRange(r.text, styleModel(r.text).rawToVis.indexOf(2), r.text.indexOf(" two"), { font: "Signika" }).text;
+    expect(f).toBe("• {f:Signika}{c:#ff0000}one{/}{/}{c:#ff0000} two{/}\n• {c:#ff0000}three{/}");
+    expect(paintRange(f, 0, f.length, { clear: true }).text).toBe(t);
+  });
+  it("typing in a chosen colour joins the coloured words around it", () => {
+    const r = insertStyled("{c:#ff0000}ab{/}", 13, "c", { color: "#ff0000" });
+    expect(r.text).toBe("{c:#ff0000}abc{/}");
+    expect(r.caret).toBe(14);
+    expect(insertStyled("ab", 1, "X", { color: "#00ff00" }).text).toBe("a{c:#00ff00}X{/}b");
+  });
+});
+
+describe("Shows as positions", () => {
+  it("each run knows where it starts in the written text", () => {
+    const t = "# T\n• a {c:#ff0000}b{/}\n  **c** d";
+    const runs = richText(t, { track: true }).flatMap((b) => b.runs);
+    expect(runs.map((r) => [r.text, r.at])).toEqual([["T", 2], ["a ", 6], ["b", 19], ["c", 28], [" d", 31]]);
+    for (const r of runs) expect(t.slice(r.at, r.at + r.text.length)).toBe(r.text);
+  });
+});

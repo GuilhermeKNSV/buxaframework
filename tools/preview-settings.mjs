@@ -23,7 +23,7 @@ draft.resources.push({ ...newResource("san", "Sanity", "buxa", "#9b7bd8"), start
 draft.attributes[0].label = "Força";
 draft.attributes[1].rebirth.enabled = true;
 draft.proficiencies.enabled = true;
-draft.proficiencies.entries = [newProficiency("archery", "Archery", "dex"), newProficiency("arcana", "Arcana", "")];
+draft.proficiencies.entries = [{ ...newProficiency("archery", "Archery", "dex"), modSource: "formula", modFormula: "{a:dex} + {c:kie}" }, newProficiency("arcana", "Arcana", "")];
 draft.rebirthTiers = draft.rebirthTiers.slice(0, 4);
 // ADR 0018: a Buxa-only attribute and calculated values (one with a problem).
 draft.attributes.push({ ...draft.attributes[5], id: "ki", label: "Ki", tag: "KI", ability: "none" });

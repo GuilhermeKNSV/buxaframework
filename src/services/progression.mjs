@@ -123,6 +123,14 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
       const formulaMax = Math.max(0, Math.floor(evaluate(parsed.ast, scope) + 1e-9));
       resources[i] = { ...resourceState(r, { value: storedResource(actor, r)?.value, max: formulaMax }, bonusFor("resource", r.id)), sources: resources[i].sources, formulaMax };
     }
+    // ADR 0018: a proficiency whose bonus is a formula (instead of points and its attribute).
+    for (const p of cfg.proficiencies.entries) {
+      if (p.modSource !== "formula" || !p.modFormula) continue;
+      const i = proficiencies.findIndex((x) => x.id === p.id);
+      const parsed = parseFormula(p.modFormula);
+      if (i < 0 || !parsed.ok || !parsed.ast) continue;
+      proficiencies[i] = { ...proficiencies[i], modifier: Math.floor(evaluate(parsed.ast, scope) + 1e-9), formula: true };
+    }
     let power = null;
     if (custom) {
       const parsed = custom.source === "formula" ? parseFormula(custom.formula ?? "") : null;

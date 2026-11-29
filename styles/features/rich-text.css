@@ -57,3 +57,12 @@
   .bxf .bxf-wkit__font { display: flex; align-items: center; justify-content: flex-start; text-align: left; height: 28px; padding: 0 8px; border: 1px solid transparent; background: none; color: var(--bxf-text-body); font-size: 15px; }
   .bxf .bxf-wkit__font.is-on, .bxf .bxf-wkit__font.is-on:hover { border-color: var(--bxf-accent); color: var(--bxf-text-strong); }
 }
+
+/* The pencil paints on "Shows as" (owner 2026-11-28): no selection colour hiding the paint, a painter's cursor. */
+@layer bxf.features {
+  .bxf .bxf-wt__penhint { display: none; margin-left: 8px; font-style: normal; text-transform: none; letter-spacing: 0; color: var(--bxf-accent); }
+  .bxf .bxf-wt__out.is-pen { border-color: var(--bxf-accent); cursor: crosshair; user-select: none; -webkit-user-select: none; touch-action: none; }
+  .bxf .bxf-wt__out.is-pen .bxf-wt__penhint { display: inline; }
+  .bxf .bxf-wt__out.is-pen .bxf-rich { cursor: crosshair; }
+  .bxf .bxf-wt__now.is-erase { border: 1px dashed var(--bxf-line-strong); }
+}

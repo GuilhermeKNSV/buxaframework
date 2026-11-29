@@ -188,6 +188,9 @@
           {{#if open}}
           <div class="bxf-pset__more bxf-pset__grid">
             <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.ModEvery"}}</span><input type="number" min="1" data-path="proficiencies.entries.{{i}}.modEvery" data-type="int" value="{{modEvery}}"></label>
+            {{!-- ADR 0018: the bonus from points (as before) or from a formula. --}}
+            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.ProfFrom"}}</span><select data-path="proficiencies.entries.{{i}}.modSource">{{#each modSourceOpts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            {{#if modIsFormula}}<div class="bxf-fbox bxf-pset__full" data-fbox data-fpath="proficiencies.entries.{{i}}.modFormula" data-fself="p:{{id}}" data-value="{{modFormula}}" data-label="{{label}}"></div>{{#if errMod}}<p class="bxf-field-error bxf-pset__full">{{errMod}}</p>{{/if}}{{/if}}
             <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.{{i}}.features.dice" data-type="bool" {{#if features.dice}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.Feature.dice"}}</span></label>
             <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.{{i}}.features.rollModes" data-type="bool" {{#if features.rollModes}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.Feature.rollModes"}}</span></label>
             <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="proficiencies.entries.{{i}}.features.number" data-type="bool" {{#if features.number}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.Feature.number"}}</span></label>

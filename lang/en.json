@@ -1050,6 +1050,11 @@
           "gm": "The GM",
           "formula": "A formula"
         }
+      },
+      "ProfFrom": "Bonus from",
+      "ProfSource": {
+        "points": "Points and its attribute",
+        "formula": "A formula"
       }
     },
     "Fx": {
@@ -4821,7 +4826,7 @@
       "OwnColor": "Own colour",
       "Clear": "Plain again (selected lines)",
       "Font": "Font",
-      "Pen": "Paint by dragging over the text",
+      "Pen": "Paint on Shows as",
       "Kit": "More",
       "KitTitle": "Formatting",
       "KitHint": "Click, or drag into the text",
@@ -4835,7 +4840,8 @@
       "Symbols": "Symbols",
       "Colours": "Colours",
       "Fonts": "Fonts",
-      "ShowsAs": "Shows as"
+      "ShowsAs": "Shows as",
+      "PenHint": "drag over the words to paint them"
     },
     "Formula": {
       "Box": "Formula",

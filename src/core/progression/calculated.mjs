@@ -79,6 +79,10 @@ export function validateFormulaFields(cfg, err) {
     return undefined;
   };
   (cfg.resources ?? []).forEach((r, i) => check(`resources[${i}].max`, r.maxSource, ["number", "formula"], r.maxFormula));
+  (cfg.proficiencies?.entries ?? []).forEach((p, i) => {
+    check(`proficiencies.entries[${i}].mod`, p.modSource, ["points", "formula"], p.modFormula);
+    if (p.modSource === "formula" && (p.modFormula ?? "").includes(`{p:${p.id}}`)) err(`proficiencies.entries[${i}].modFormula`, "uses itself");
+  });
   const init = cfg.otherStats?.initiative ?? {};
   check("otherStats.initiative.", init.source, ["attribute", "formula"], init.formula);
   const dr = cfg.otherStats?.damageReduction ?? {};

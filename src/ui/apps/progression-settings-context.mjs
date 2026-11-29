@@ -74,7 +74,9 @@ export function prepareSettingsView({ draft, inv = null, loot = null, errors = {
     })),
     profMode: opts(["attribute", "modifier"], draft.proficiencies.mode, (v) => L(`BUXA.PS.ProfMode.${v}`)),
     proficiencies: draft.proficiencies.entries.map((p, i) => ({
-      ...p, i, open: open.proficiencies === p.id, attrs: attrOpts(p.attributeId), errLabel: err(`proficiencies.entries[${i}].label`)
+      ...p, i, open: open.proficiencies === p.id, attrs: attrOpts(p.attributeId), errLabel: err(`proficiencies.entries[${i}].label`),
+      modSourceOpts: opts(["points", "formula"], p.modSource ?? "points", (v) => L(`BUXA.PS.ProfSource.${v}`)),
+      modIsFormula: p.modSource === "formula", modFormula: p.modFormula ?? "", errMod: err(`proficiencies.entries[${i}].modFormula`)
     })),
     rebirthAttrs: draft.attributes.map((a, i) => ({ ...a, i })),
     tiers: draft.rebirthTiers.map((t, i) => ({

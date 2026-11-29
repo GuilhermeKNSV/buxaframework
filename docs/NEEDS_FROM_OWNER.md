@@ -678,3 +678,5 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - An item's dice row: Makes Dice / Range (15–35 + FOR, rolls in chat) / Fixed (a number, or Formula on: FOR + Ki Efetivo ÷ 2, steps in chat).
 - Settings → Level → "Use a progression of my own" (Power Level, set by the GM or a formula): shows under the portrait instead of the Level.
 - GM drawer → Characters (select tokens): Change an attribute (give points or set the value), Progression up / down / set.
+- Pencil (2026-11-28 fix): turn the pencil on, pick a colour (none = eraser), then press and drag over the words in "Shows as"; the colour shows while you drag. Painting the same words again replaces the colour (no stacked codes). With the pencil off, a chosen colour colours what you type next; click the swatch again to stop.
+- Proficiencies: open one → "Bonus from: A formula".
