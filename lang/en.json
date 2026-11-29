@@ -5262,6 +5262,24 @@
         "Party": "The party",
         "NoPictureGm": "No picture yet: pick the map picture above.",
         "NoPicture": "The GM has not put a map here yet."
+      },
+      "Br": {
+        "NotYet": "The GM has not set up this tournament yet.",
+        "SetupHint": "Add the participants: drop actors here or pick them from the list. Then start in this order or shuffled.",
+        "NoneYet": "No participants yet.",
+        "Add": "+ add an actor",
+        "Start": "Start in this order",
+        "Shuffle": "Shuffle and start",
+        "Waiting": "waiting",
+        "Bye": "bye",
+        "Final": "Final",
+        "Semi": "Semifinal",
+        "Round": "Round",
+        "Champion": "Champion",
+        "TBD": "to be decided",
+        "Hint": "Click a name to make it the winner (again to undo). Right-click a name to hide or reveal it.",
+        "Reset": "Start over",
+        "ResetAsk": "Clear the bracket and every result? The participants stay picked."
       }
     }
   }

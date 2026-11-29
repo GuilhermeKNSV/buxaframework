@@ -8,6 +8,8 @@ import { foundryHead, foundryWindow, BODY_CLASSES, lintLayout } from "./ui-harne
 import { codexTree, flatRows, JOURNAL_TYPES } from "../src/core/journal/journal.mjs";
 import { createMapView } from "../src/ui/journal/map-view.mjs";
 import { fogPaint } from "../src/core/journal/map.mjs";
+import { createBracketView } from "../src/ui/journal/bracket-view.mjs";
+import { seed, setWinner, toggleSlot } from "../src/core/journal/bracket.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
@@ -42,6 +44,19 @@ const mv = createMapView({ env: mapEnv, gateway: null });
 const mapEntry = (gm) => ({ id: "d", isOwner: gm, _source: { flags: { buxaframework: { journal: { schemaVersion: 1, type: "map", map: mapRaw } } } } });
 views.map = { ...base, rows: rows("d"), entry: { id: "d", name: "Coast Map", type: "map", typeLabel: "Map", canEdit: true, map: true, ...(await mv.context(mapEntry(true), { mapTool: "reveal", mapOpen: "p2" })) } };
 views["map-player"] = { ...base, rows: rows("d"), entry: { id: "d", name: "Coast Map", type: "map", typeLabel: "Map", canEdit: false, map: true, ...(await mv.context(mapEntry(false), {})) } };
+// Board 97: a Tournament journal (8 actors, two rounds played, one participant hidden) for the GM and a player.
+const IMG2 = pathToFileURL("D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/svg/mystery-man.svg").href;
+const names = ["Aria Vel", "Brakk the Unbroken of the Northern Wastes", "Odda Kreel", "Sen Tal", "Mira", "Joss", "Kael", "Thorne"];
+let br = seed(names.map((_, i) => `Actor.a${i}`));
+for (const [k, side] of [["0:0", 0], ["0:1", 0], ["0:2", 0], ["0:3", 1], ["1:0", 0]]) br = setWinner(br, k, side);
+br = toggleSlot(br, 7);
+const brEnv = { game: { i18n: { localize: L }, actors: { contents: [] } }, foundry: { utils: { fromUuidSync: (u) => ({ name: names[Number(u.slice(7))], img: IMG2 }) } } };
+const bv = createBracketView({ env: brEnv, gateway: null });
+const brEntry = (gm, b) => ({ id: "e", isOwner: gm, _source: { flags: { buxaframework: { journal: { schemaVersion: 1, type: "tournament", bracket: b } } } } });
+views.bracket = { ...base, rows: rows("e"), entry: { id: "e", name: "The Iron Cup", type: "tournament", typeLabel: "Tournament", canEdit: true, tournament: true, ...(await bv.context(brEntry(true, br), {})) } };
+views["bracket-player"] = { ...base, rows: rows("e"), entry: { id: "e", name: "The Iron Cup", type: "tournament", typeLabel: "Tournament", canEdit: false, tournament: true, ...(await bv.context(brEntry(false, setWinner(setWinner(br, "1:1", 0), "2:0", 0)), {})) } };
+views["bracket-setup"] = { ...base, rows: rows("e"), entry: { id: "e", name: "The Iron Cup", type: "tournament", typeLabel: "Tournament", canEdit: true, tournament: true, ...(await bv.context(brEntry(true, {}), { bracketDraft: ["Actor.a0", "Actor.a2", "Actor.a4"] })) } };
+
 const fogScript = (gm) => `<script>window.addEventListener("load",()=>{const c=document.querySelector("[data-mj-canvas]");if(!c)return;const img=c.parentElement.querySelector("img");const f=${JSON.stringify(fog)};c.width=img.clientWidth;c.height=img.clientHeight;const g=c.getContext("2d");g.fillStyle="rgb(5,7,12)";c.style.opacity=${gm ? '"0.6"' : '"1"'};const cw=c.width/f.cols,ch=c.height/f.rows;for(let j=0;j<f.rows;j++)for(let i=0;i<f.cols;i++)if(f.open[j*f.cols+i]!=="1")g.fillRect(Math.floor(i*cw),Math.floor(j*ch),Math.ceil(cw),Math.ceil(ch));});</script>`;
 
 const browser = await chromium.launch();

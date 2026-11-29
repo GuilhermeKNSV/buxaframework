@@ -73,3 +73,38 @@ describe("map journals (board 97)", async () => {
     expect(mapEdit(m, { kind: "remove", list: "pins", id: "p2" }).pins).toHaveLength(1);
   });
 });
+
+describe("tournament journals (board 97)", async () => {
+  const { seed, rounds, champion, setWinner, toggleSlot, toggleMatch, sideHidden, sizeFor, readBracket } = await import("../src/core/journal/bracket.mjs");
+  it("seeds a power-of-two bracket; byes go through by themselves and never meet", () => {
+    expect([sizeFor(2), sizeFor(5), sizeFor(8), sizeFor(9)]).toEqual([2, 8, 8, 16]);
+    const b = seed(["a", "b", "c", "d", "e"]);
+    expect(b.slots).toEqual(["a", "e", "b", null, "c", null, "d", null]);
+    const r0 = rounds(b)[0];
+    expect(r0.map((m) => m.winner)).toEqual([null, 0, 0, 0]);
+    expect(rounds(b)[1][1].sides.map((s) => s.uuid)).toEqual(["c", "d"]);
+  });
+  it("winners move on; changing an early result clears the later ones; the champion appears", () => {
+    let b = seed(["a", "b", "c", "d"]);
+    b = setWinner(b, "0:0", 1);
+    b = setWinner(b, "0:1", 0);
+    expect(rounds(b)[1][0].sides.map((s) => s.uuid)).toEqual(["c", "b"]);
+    b = setWinner(b, "1:0", 1);
+    expect(champion(b)).toBe("b");
+    b = setWinner(b, "0:0", 0);
+    expect(champion(b)).toBeNull();
+    expect(b.winners["1:0"]).toBeUndefined();
+    expect(setWinner(b, "0:0", 0).winners["0:0"]).toBeUndefined();
+  });
+  it("hides participants and matches from players", () => {
+    let b = seed(["a", "b", "c", "d"]);
+    b = toggleSlot(b, 0);
+    const m = rounds(b)[0][0];
+    expect(sideHidden(b, m, m.sides[0])).toBe(true);
+    expect(sideHidden(b, m, m.sides[1])).toBe(false);
+    b = toggleMatch(b, "0:1");
+    const m2 = rounds(b)[0][1];
+    expect(sideHidden(b, m2, m2.sides[1])).toBe(true);
+    expect(readBracket({ slots: ["a", "b", "c"] }).slots).toHaveLength(4);
+  });
+});
