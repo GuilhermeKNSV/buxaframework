@@ -36,6 +36,8 @@ const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
 const localize = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
 Handlebars.registerHelper("localize", localize);
 Handlebars.registerHelper("or", (...a) => a.slice(0, -1).some(Boolean));
+Handlebars.registerHelper("eq", (a, b) => a === b);
+Handlebars.registerPartial("bxf-rich", readFileSync(`${root}templates/rich-text.hbs`, "utf8"));
 const attributes = [["str", "Strength"], ["dex", "Dexterity"], ["con", "Constitution"], ["int", "Intelligence"], ["wis", "Wisdom"], ["cha", "Charisma"]].map(([key, label]) => ({ key, label }));
 const img = pathToFileURL("D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/equipment/hand/gauntlet-armored-blue.webp").href;
 // M2d-2 writing: modular description, decorations, a styled bonus line (with a revealed look), dice icon.
@@ -139,6 +141,10 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
   const page = await browser.newPage({ viewport: { width: width + 40, height: height + 40 } });
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(600);
+  // Board 88 A: the writing tools as Buxa windows add them after each render.
+  const stripTT = (f) => readFileSync(`${root}${f}`, "utf8").replace(/^import [\s\S]*?;$/gm, "").replace(/^export /gm, "");
+  await page.addScriptTag({ content: stripTT("src/core/items/rich-text.mjs") + stripTT("src/ui/base/text-tools.mjs")
+    + "\nconst wtRoot=document.querySelector('.application');enhanceTextBoxes(wtRoot);wireTextTools(wtRoot,{listen:(t,ty,fn,o)=>t.addEventListener(ty,fn,o),add(){}});" });
   for (const group of ["roleplay", "evolutions", "overview", "fn-dice", "fn-bonuses", "fn-stacks", "fn-powers", "dnagrants", "discovery", "charges", "visuals", "access", "shape", "equipment", "worn", "effects", "storage", "skills"]) {
     await page.evaluate((g) => window.selectTab(g), group);
     await page.screenshot({ path: `${root}design/previews/config-${group}${label}.png` });
@@ -167,6 +173,20 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
     for (const p of problems) console.log(`   - ${p}`);
   }
   if (!label) {
+    // Board 88 A: the toolbar, the kit beside the window, and the pencil painting a dragged-over word.
+    const tab = await page.evaluate(() => document.querySelector("[data-wt-bar]")?.closest("[data-bxf-tab]")?.dataset.bxfTab);
+    await page.evaluate((g) => window.selectTab(g), tab);
+    await page.evaluate(() => document.querySelector("[data-wt-bar]").scrollIntoView({ block: "start" }));
+    await page.evaluate(() => { const t = document.querySelector("textarea[data-rich]"); t.value = "# Saiyajin\n• Cada batalha é uma oportunidade de **crescimento**.\n---\nForças adormecidas."; t.dispatchEvent(new Event("input", { bubbles: true })); });
+    await page.click("[data-wt=pen]");
+    await page.click("[data-wt=color][data-v='#e05a5a']");
+    const painted = await page.evaluate(() => { const t = document.querySelector("textarea[data-rich]"); const i = t.value.indexOf("adormecidas"); t.focus(); t.setSelectionRange(i, i + 11); t.dispatchEvent(new MouseEvent("mouseup", { bubbles: true })); return t.value.includes("{c:#e05a5a}adormecidas{/}"); });
+    console.log(`pencil paints a selection: ${painted ? "ok" : "FAILED"}`);
+    if (!painted) failures += 1;
+    await page.click("[data-wt=kit]");
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: `${root}design/previews/config-writing-kit.png` });
+    await page.click("[data-wt=kitClose]");
     // Picture editing: handles only after a right-click on the picture; a click elsewhere closes them (owner).
     const strip = (f) => readFileSync(`${root}${f}`, "utf8").replace(/^import .*$/gm, "").replace(/^export \{[^}]*\};?$/gm, "").replace(/^export /gm, "");
     await page.addScriptTag({ content: strip("src/core/inventory/geometry.mjs") + "\nconst cellKey = (x, y) => `${x},${y}`;\n" + strip("src/ui/apps/shape-context.mjs") + strip("src/ui/apps/shape-editor.mjs")

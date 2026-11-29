@@ -1,4 +1,5 @@
 import { applyTabs, handleTabClick } from "./tab-state.mjs";
+import { wireTextTools, enhanceTextBoxes } from "./text-tools.mjs";
 
 /**
  * Base behavior for every Buxa ApplicationV2 window (ADR 0013):
@@ -34,6 +35,8 @@ export function createBuxaAppMixin({ lifecycle, events, tabMemory }) {
         this.#scope.listen(this.element, "click", (event) => {
           handleTabClick(event, this.element, tabMemory, this.bxfStateKey);
         });
+        // Board 88 A: writing tools on every text box marked data-rich.
+        wireTextTools(this.element, this.#scope);
         for (const sub of this.constructor.BXF_SUBSCRIPTIONS ?? []) {
           this.#scope.add(
             events.on(sub.event, (payload) => {
@@ -62,6 +65,7 @@ export function createBuxaAppMixin({ lifecycle, events, tabMemory }) {
       async _onRender(context, options) {
         await super._onRender(context, options);
         applyTabs(this.element, tabMemory, this.bxfStateKey);
+        enhanceTextBoxes(this.element);
         const saved = this.#scroll;
         this.#scroll = null;
         if (!saved?.size) return;

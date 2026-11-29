@@ -18,6 +18,8 @@ const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
 const L = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
 const F = (key, d) => L(key).replace(/\{(\w+)\}/g, (_, k) => d[k]);
 Handlebars.registerHelper("localize", L);
+Handlebars.registerHelper("eq", (a, b) => a === b);
+Handlebars.registerPartial("bxf-rich", readFileSync(`${root}templates/rich-text.hbs`, "utf8"));
 const T = (n) => Handlebars.compile(readFileSync(`${root}templates/effects/${n}.hbs`, "utf8"));
 const o = { L, F, resources: [{ id: "hp", label: "Health" }, { id: "mana", label: "Mana" }], attributes: [{ key: "str", label: "Strength" }, { key: "dex", label: "Dexterity" }] };
 

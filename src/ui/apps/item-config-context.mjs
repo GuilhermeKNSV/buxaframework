@@ -4,7 +4,7 @@ import { formatIncrease } from "../../core/items/increases.mjs";
 import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mjs";
 import { buildShapeView } from "./shape-context.mjs";
 import { itemDisplayChoices, lineDisplayChoices } from "./display-choices.mjs";
-import { buildWritingView } from "./writing-context.mjs";
+import { buildWritingView, powerLookView } from "./writing-context.mjs";
 import { buildChargesExtra, pickerOptions } from "./charges-context.mjs";
 import { buildLooksView } from "./looks-context.mjs";
 import { prepareItemSheetContext } from "../sheets/item-sheet-context.mjs";
@@ -151,7 +151,7 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
 
   const effects = base.effects.map((e, i) => {
     const disc = draft.effects[i].discovery;
-    return { ...e, discoveryValue: disc, discoveryLabel: L(`BUXA.Config.Discovery.${disc}`) };
+    return { ...e, discoveryValue: disc, discoveryLabel: L(`BUXA.Config.Discovery.${disc}`), look: powerLookView(draft.effects[i], i, L) };
   });
 
   const placeholder = L("BUXA.Item.UnknownProperty");

@@ -9,6 +9,7 @@
  */
 import { isPlainObject } from "../deep.mjs";
 import { RARITIES } from "../rarity.mjs";
+import { richText } from "./rich-text.mjs";
 
 export const DESCRIPTION_MODES = Object.freeze(["off", "standard", "modular"]);
 export const JOINS = Object.freeze(["space", "direct", "newline"]);
@@ -43,12 +44,18 @@ function checkLook(look, f, err, { label = true } = {}) {
   return undefined;
 }
 
+/** Board 88: how a ★ power is drawn on the card (the world picks the default in Item display → Rarity look). */
+export const POWER_FORMS = Object.freeze(["line", "marker", "box", "banner", "glow"]);
+
 /** Style of one dice / bonus / ★ line. */
 export function validateLineStyle(style, f, err) {
   if (style === undefined) return;
   checkLook(style, f, err);
   if (!isPlainObject(style)) return;
   if (style.show !== undefined && typeof style.show !== "boolean") err(`${f}.show`, "on or off");
+  if (style.form !== undefined && !POWER_FORMS.includes(style.form)) err(`${f}.form`, "line, marker, box, banner or glow");
+  if (style.glyph !== undefined && !(typeof style.glyph === "string" && [...style.glyph].length <= 2)) err(`${f}.glyph`, "one symbol");
+  if (style.title !== undefined && !(typeof style.title === "string" && style.title.length <= LABEL_MAX)) err(`${f}.title`, `text up to ${LABEL_MAX} characters`);
   if (style.reveal !== undefined && style.reveal !== null) checkLook(style.reveal, `${f}.reveal`, err);
 }
 
@@ -134,7 +141,11 @@ export function lineLook(style, discovery, isGM) {
     show: base.show !== false,
     label: (look.label ?? "").trim() || null,
     icon: LINE_ICONS.includes(look.icon) ? look.icon : null,
-    color: revealed ? colorCss(look.color) : null
+    color: revealed ? colorCss(look.color) : null,
+    // Board 88: power look (the world default when not set).
+    form: POWER_FORMS.includes(base.form) ? base.form : null,
+    glyph: typeof base.glyph === "string" && base.glyph.trim() ? base.glyph.trim() : null,
+    title: typeof base.title === "string" && base.title.trim() ? base.title.trim() : null
   };
 }
 
@@ -144,7 +155,9 @@ export function decorationsAt(rules, place) {
     id: d.id,
     kind: d.kind,
     text: d.kind === "symbols" ? Array.from({ length: d.count }, () => d.glyph).join(" ") : d.kind === "text" ? d.text : "",
-    color: colorCss(d.color ?? "neutral")
+    color: colorCss(d.color ?? "neutral"),
+    // Board 88: a text decoration is written like a description (lines, lists, colours).
+    blocks: d.kind === "text" ? richText(d.text) : null
   })).filter((d) => d.kind === "divider" || d.text);
 }
 

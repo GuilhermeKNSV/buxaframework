@@ -34,10 +34,10 @@ describe("description (items R65)", () => {
 describe("line look (items R66, R89)", () => {
   const style = { label: "Intelligence", icon: "star", color: "rarity:epic", reveal: { label: "Mind of the Storm", color: "item", icon: "bolt" } };
   it("revealed lines use the after-reveal look", () => {
-    expect(lineLook(style, "revealed", false)).toEqual({ show: true, label: "Mind of the Storm", icon: "bolt", color: "var(--c)" });
+    expect(lineLook(style, "revealed", false)).toEqual({ show: true, label: "Mind of the Storm", icon: "bolt", color: "var(--c)", form: null, glyph: null, title: null });
   });
   it("locked lines keep label and icon but never their colour", () => {
-    expect(lineLook(style, "locked", false)).toEqual({ show: true, label: "Intelligence", icon: "star", color: null });
+    expect(lineLook(style, "locked", false)).toEqual({ show: true, label: "Intelligence", icon: "star", color: null, form: null, glyph: null, title: null });
   });
   it("show on item can be switched off", () => {
     expect(lineLook({ show: false }, "revealed", false).show).toBe(false);

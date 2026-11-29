@@ -1488,7 +1488,9 @@
       "TreeIcons": "Icons on skill tree nodes",
       "TreeIconsHint": "Stat nodes show the stat's icon. Off: what they give as short text (+2 STR). A node with its own picture keeps it.",
       "DamageColors": "Damage types",
-      "DamageColorsHint": "The colour of the damage type written under a roll on item cards (Piercing, Fire…). Recognised from the dice line's text, in any language."
+      "DamageColorsHint": "The colour of the damage type written under a roll on item cards (Piercing, Fire…). Recognised from the dice line's text, in any language.",
+      "PowerForm": "Power style",
+      "PowerFormHint": "How ★ powers are drawn on items, unless a power picks its own."
     },
     "Writing": {
       "ShowType": "Show the type label",
@@ -1539,7 +1541,20 @@
         "custom": "Custom"
       },
       "RevealChange": "When revealed, change to",
-      "RevealHint": "A locked line shows the look above without its colour; once revealed it switches to this."
+      "RevealHint": "A locked line shows the look above without its colour; once revealed it switches to this.",
+      "Power": {
+        "default": "Default style",
+        "line": "Line",
+        "marker": "Marker",
+        "box": "Box",
+        "banner": "Banner",
+        "glow": "Glow",
+        "Style": "Style",
+        "Glyph": "Symbol",
+        "Title": "Title",
+        "TitleHint": "Title (Trait, Gift…)",
+        "OwnColor": "Own colour"
+      }
     },
     "Disc": {
       "Group": "Discovery",
@@ -4738,6 +4753,30 @@
         }
       },
       "Settings": "DNA settings"
+    },
+    "Text": {
+      "Bold": "Bold",
+      "Italic": "Italic",
+      "List": "List",
+      "Divider": "Divider",
+      "OwnColor": "Own colour",
+      "Clear": "Plain again (selected lines)",
+      "Font": "Font",
+      "Pen": "Paint by dragging over the text",
+      "Kit": "More",
+      "KitTitle": "Formatting",
+      "KitHint": "Click, or drag into the text",
+      "Close": "Close",
+      "Lists": "Lists",
+      "Item": "item",
+      "Dividers": "Dividers",
+      "Text": "Text",
+      "Title": "Title",
+      "Gap": "Empty line",
+      "Symbols": "Symbols",
+      "Colours": "Colours",
+      "Fonts": "Fonts",
+      "ShowsAs": "Shows as"
     }
   }
 }

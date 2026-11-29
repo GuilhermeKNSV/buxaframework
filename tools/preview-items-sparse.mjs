@@ -55,6 +55,14 @@ const CASES = [
   ["DNA", "icons/creatures/mammals/humanoid-wolf-dog-blue.webp", base({ rarity: "epic", typeLabel: "Race", kind: "dna", dna: { fields: ["race", "subrace"] }, increases: [inc("con", 2)], effects: [{ id: "e", text: "Heals 2 HP at the start of each turn.", discovery: "revealed" }] })],
   // Owner 2026-11-28: written formatting (bullets, gap, divider, bold, italic).
   ["Formatted text", "icons/sundries/books/book-red-exclamation.webp", base({ rarity: "legendary", typeLabel: "Race", description: { mode: "standard", text: "* Para um Saiyajin, cada batalha é uma oportunidade de **crescimento**.\n\n* Embora muitos os considerem *impulsivos*, poucos negam sua capacidade de evolução.\n---\nQuando pressionados ao extremo, despertam forças adormecidas.", pieces: [] } })],
+  // Board 88: the five power styles.
+  ["Power styles", "icons/creatures/mammals/humanoid-wolf-dog-blue.webp", base({ rarity: "rare", typeLabel: "Race", effects: [
+    { id: "a", text: "Line, as before.", discovery: "revealed" },
+    { id: "b", text: "Immune to human racism", discovery: "revealed", style: { form: "marker", color: "#e0a94a" } },
+    { id: "c", text: "Easy to evolve into another race", discovery: "revealed", style: { form: "box", color: "#58b368" } },
+    { id: "d", text: "Born anywhere, learns anything", discovery: "revealed", style: { form: "banner", title: "Trait", color: "#b07ae0" } },
+    { id: "e", text: "Awakens in battle", discovery: "revealed", style: { form: "glow", color: "#e05a5a" } }],
+    decorations: [{ id: "t", kind: "text", place: "beforeDescription", text: "# Humans\n* Born anywhere\n* Learn {c:#e0a94a}anything{/}", color: "neutral" }] })],
   ["Rich (good)", crown.img.replace(/^.*?icons\//, "icons/"), sampleRules(crown)]
 ];
 

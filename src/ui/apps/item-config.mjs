@@ -337,7 +337,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       const el = event.target.closest?.("[data-path]");
       if (!el || !this.element.contains(el)) return;
       const raw = el.type === "checkbox" ? el.checked : el.value;
-      const isChoice = el.tagName === "SELECT" || el.type === "checkbox" || el.type === "radio";
+      const isChoice = el.tagName === "SELECT" || el.type === "checkbox" || el.type === "radio" || el.type === "color";
       if (event.type === "input" && isChoice) return;
       this.#apply(el.dataset.path, raw, el.dataset.type ?? "text", isChoice);
     }

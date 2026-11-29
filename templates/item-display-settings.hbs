@@ -68,6 +68,8 @@
           <label class="bxf-switch"><input type="checkbox" data-path="look.nameColor" data-type="bool" {{#if look.nameColor}}checked{{/if}} aria-label="{{localize "BUXA.IDS.NameColor"}}"><span></span></label></div>
         <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.IDS.BackgroundStyle"}}</div><div class="bxf-config__desc">{{localize "BUXA.IDS.BackgroundHint"}}</div></div>
           <div class="bxf-seg bxf-seg--sm">{{#each look.backgrounds}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-ids-path="{{path}}" data-ids-value="{{value}}">{{label}}</button>{{/each}}</div></div>
+        <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.IDS.PowerForm"}}</div><div class="bxf-config__desc">{{localize "BUXA.IDS.PowerFormHint"}}</div></div>
+          <div class="bxf-seg bxf-seg--sm">{{#each look.powerForms}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-ids-path="{{path}}" data-ids-value="{{value}}">{{label}}</button>{{/each}}</div></div>
         <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.IDS.BgStrength"}}</div></div>
           <input type="number" min="0" max="200" class="bxf-ids__num" data-path="look.bgOpacity" data-type="int" value="{{look.bgOpacity}}" aria-label="{{localize "BUXA.IDS.BgStrength"}}"><span class="bxf-ids__unit">%</span></div>
         <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.IDS.BgBrightness"}}</div></div>

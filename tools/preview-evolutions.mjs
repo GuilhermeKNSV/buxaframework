@@ -23,6 +23,8 @@ const localize = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
 const format = (key, data) => localize(key).replace(/\{(\w+)\}/g, (_, k) => data[k]);
 setGives(() => ({ cfg: defaultProgressionConfig(), icons: readGiveIcons(null), L: localize }));
 Handlebars.registerHelper("localize", localize);
+Handlebars.registerHelper("eq", (a, b) => a === b);
+Handlebars.registerPartial("bxf-rich", readFileSync(`${root}templates/rich-text.hbs`, "utf8"));
 Handlebars.registerHelper("or", (...a) => a.slice(0, -1).some(Boolean));
 Handlebars.registerPartial("bxf-evo-quest", readFileSync(`${root}templates/evolutions/quest.hbs`, "utf8"));
 Handlebars.registerPartial("bxf-evo-section", readFileSync(`${root}templates/evolutions/section.hbs`, "utf8"));

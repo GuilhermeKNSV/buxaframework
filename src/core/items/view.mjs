@@ -110,7 +110,7 @@ function entryLine(entry, isGM, display, defaults, base) {
   // "Show on item" off: the line still counts, it just is not written on the item (items R66).
   if (!look.show) return null;
   const condition = conditionOf(show.condition, base.autoCondition);
-  const visible = { kind: base.kind, value: base.value, text: look.label ?? base.text, condition, icon: look.icon, color: look.color, passive: base.passive === true, ...(base.target ? { target: base.target } : {}) };
+  const visible = { kind: base.kind, value: base.value, text: look.label ?? base.text, condition, icon: look.icon, color: look.color, form: look.form, glyph: look.glyph, title: look.title, passive: base.passive === true, ...(base.target ? { target: base.target } : {}) };
   const tag = (name) => (display.gmTags ? name : null);
   switch (entry.discovery) {
     case "revealed":

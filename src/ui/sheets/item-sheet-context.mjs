@@ -40,6 +40,7 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
   const lines = view.lines.map((line) => ({
     kind: line.kind,
     star: line.kind === "star",
+    form: line.form ?? null, glyph: line.glyph ?? null, title: line.title ?? null,
     value: line.value,
     text: line.kind === "hidden" ? (line.placeholder ?? localize("BUXA.Item.UnknownProperty")) : line.text,
     condition: conditionText(line.condition),
@@ -134,7 +135,8 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     view,
     rolls,
     rows: ledger.rows,
-    powers: ledger.powers,
+    // Board 88: each power in its own style (or the world's), colour and symbol.
+    powers: ledger.powers.map((p) => ({ ...p, form: p.form ?? defaults?.look?.powerForm ?? "line", glyph: p.glyph ?? "★" })),
     levelBadge,
     // ADR 0017: a DNA names the fields it fits under its name, beside where an item is worn.
     headFacts: [...(rules.kind === "dna" && rules.dna?.fields?.length ? [format("BUXA.Dna.FitsLine", { fields: rules.dna.fields.map((f) => dnaFieldLabels[f] ?? f).join(", ") })] : []), ...grants.filter((g) => g.head).map((g) => g.head)],

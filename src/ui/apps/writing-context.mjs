@@ -1,5 +1,5 @@
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
-import { descriptionOf, LINE_ICONS, JOINS, PIECE_STATES, DESCRIPTION_MODES, DECORATION_PLACES, colorCss } from "../../core/items/writing.mjs";
+import { POWER_FORMS, descriptionOf, LINE_ICONS, JOINS, PIECE_STATES, DESCRIPTION_MODES, DECORATION_PLACES, colorCss } from "../../core/items/writing.mjs";
 import { lineIconSvg } from "../base/line-icons.mjs";
 
 /**
@@ -33,6 +33,21 @@ export function buildWritingView({ draft, styleOpen = null, localize: L, format:
     },
     decorations,
     lineStyle: styleOpen ? stylePanel(draft, styleOpen, L) : null
+  };
+}
+
+/** Board 88: a ★ power row's style and colour, right on the row. */
+export function powerLookView(entry, i, L) {
+  const style = entry?.style ?? {};
+  const base = `effects.${i}.style`;
+  const form = POWER_FORMS.includes(style.form) ? style.form : "";
+  return {
+    formPath: `${base}.form`,
+    forms: [{ value: "__default", label: L("BUXA.Writing.Power.default"), selected: !form }, ...POWER_FORMS.map((f) => ({ value: f, label: L(`BUXA.Writing.Power.${f}`), selected: form === f }))],
+    isMarker: form === "marker", isBanner: form === "banner",
+    glyphPath: `${base}.glyph`, glyph: style.glyph ?? "",
+    titlePath: `${base}.title`, title: style.title ?? "",
+    color: colorChoices(`${base}.color`, style.color ?? "neutral", L)
   };
 }
 

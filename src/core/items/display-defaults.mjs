@@ -6,6 +6,7 @@
 import { isPlainObject, deepClone } from "../deep.mjs";
 import { RARITIES } from "../rarity.mjs";
 import { DAMAGE_COLORS } from "./damage-types.mjs";
+import { POWER_FORMS } from "./writing.mjs";
 
 export const ITEM_DISPLAY_VERSION = 1;
 
@@ -39,7 +40,7 @@ export const DESCRIPTION_MODES = Object.freeze(["off", "standard", "modular"]);
 export const WEIGHT_UNITS = Object.freeze(["lb", "kg"]);
 
 /** Rarity look (decision D9, items R81): world switches for the fixed rarities. Percent values 0-200. */
-export const BUILTIN_LOOK = Object.freeze({ animated: true, nameColor: true, background: "glint", bgOpacity: 100, bgBrightness: 100, beamOpacity: {}, damageColors: {} });
+export const BUILTIN_LOOK = Object.freeze({ animated: true, nameColor: true, background: "glint", bgOpacity: 100, bgBrightness: 100, beamOpacity: {}, damageColors: {}, powerForm: "line" });
 export const LOOK_BACKGROUNDS = Object.freeze(["glint", "full"]);
 
 export const defaultItemDisplay = () => ({
@@ -87,6 +88,7 @@ export function normalizeItemDisplay(stored) {
   if (typeof v.look.animated !== "boolean") errors.push("look.animated: on or off");
   if (typeof v.look.nameColor !== "boolean") errors.push("look.nameColor: on or off");
   if (!LOOK_BACKGROUNDS.includes(v.look.background)) errors.push("look.background: glint or full");
+  if (!POWER_FORMS.includes(v.look.powerForm)) errors.push("look.powerForm: line, marker, box, banner or glow");
   if (!pct(v.look.bgOpacity)) errors.push("look.bgOpacity: 0 to 200 %");
   if (!pct(v.look.bgBrightness)) errors.push("look.bgBrightness: 0 to 200 %");
   // Owner 2026-11-27: damage type colours on the dice line, per world (a missing one uses the built-in colour).

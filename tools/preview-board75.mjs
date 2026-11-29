@@ -20,6 +20,7 @@ const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
 const localize = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
 const format = (key, data) => localize(key).replace(/\{(\w+)\}/g, (_, k) => data[k]);
 Handlebars.registerHelper("localize", localize);
+Handlebars.registerPartial("bxf-rich", readFileSync(`${root}templates/rich-text.hbs`, "utf8"));
 Handlebars.registerHelper("or", (...a) => a.slice(0, -1).some(Boolean));
 Handlebars.registerHelper("eq", (a, b) => a === b);
 const template = Handlebars.compile(readFileSync(`${root}templates/item-sheet.hbs`, "utf8"));

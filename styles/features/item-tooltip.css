@@ -24,7 +24,8 @@
   .bxf .bxf-itip__roll .bxf-roll__type { font-size: 13px; }
   .bxf .bxf-itip__ledger .bxf-ledger__row { padding: 2px 0; font-size: 13.5px; line-height: 18px; }
   .bxf .bxf-itip__ledger .bxf-ledger__val { font-size: 14px; }
-  .bxf .bxf-itip__body .bxf-power { font-size: 13px; line-height: 18px; padding-left: 8px; }
+  .bxf .bxf-itip__body .bxf-power { font-size: 13px; line-height: 18px; }
+  .bxf .bxf-itip__body .bxf-power.is-line { padding-left: 8px; }
   .bxf .bxf-itip__line.is-up:not([style*="--lc"]) b { color: var(--bxf-valid); }
   .bxf .bxf-itip__line.is-down:not([style*="--lc"]) b { color: var(--bxf-penalty); }
   .bxf .bxf-itip__line em { font-style: normal; font-size: 12px; color: var(--bxf-ink-faint); }

@@ -22,6 +22,8 @@ const localize = (key) => key.split(".").reduce((o, k) => o?.[k], en) ?? key;
 const format = (key, data) => localize(key).replace(/\{(\w+)\}/g, (_, k) => data[k]);
 Handlebars.registerHelper("localize", localize);
 Handlebars.registerHelper("or", (...a) => a.slice(0, -1).some(Boolean));
+Handlebars.registerHelper("eq", (a, b) => a === b);
+Handlebars.registerPartial("bxf-rich", readFileSync(`${root}templates/rich-text.hbs`, "utf8"));
 const template = Handlebars.compile(readFileSync(`${root}templates/item-sheet.hbs`, "utf8"));
 const abilities = { dex: { value: 16, mod: 3 }, str: { value: 18, mod: 4 } };
 const usage = { "Stormcaller's Gauntlet": { schemaVersion: 1, used: 1 }, "Aegis Prism": { schemaVersion: 1, used: 2 } };
