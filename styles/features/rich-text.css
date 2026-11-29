@@ -74,3 +74,7 @@
   .bxf .bxf-wt__out.is-erase .bxf-wt__penhint { display: none; }
   .bxf .bxf-wt__out.is-erase .bxf-wt__erasehint { display: inline; }
 }
+
+/* What the pencil / eraser will take: the word under the mouse, then the words being dragged over. */
+::highlight(bxf-paint-hover) { background-color: color-mix(in srgb, var(--bxf-accent) 22%, transparent); }
+::highlight(bxf-paint) { background-color: color-mix(in srgb, var(--bxf-accent) 30%, transparent); text-decoration: underline; text-decoration-color: var(--bxf-accent); }

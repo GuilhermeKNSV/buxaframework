@@ -4841,7 +4841,7 @@
       "Colours": "Colours",
       "Fonts": "Fonts",
       "ShowsAs": "Shows as",
-      "PenHint": "drag over the words to paint them",
+      "PenHint": "drag over the words to paint them (Shift: single letters)",
       "Erase": "Erase colours by dragging",
       "EraseHint": "drag over the words to make them plain"
     },

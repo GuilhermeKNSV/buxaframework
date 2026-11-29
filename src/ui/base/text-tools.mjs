@@ -1,5 +1,5 @@
 import { richText, LIST_MARKS } from "../../core/items/rich-text.mjs";
-import { paintRange, insertStyled } from "../../core/items/rich-paint.mjs";
+import { paintRange, insertStyled, wordRange, styleModel } from "../../core/items/rich-paint.mjs";
 
 /**
  * Writing tools for every text box marked `data-rich` in a Buxa window (board 88 A; owner 2026-11-28):
@@ -68,7 +68,7 @@ export function enhanceTextBoxes(root) {
   for (const box of root.querySelectorAll("textarea[data-rich]")) {
     if (box.previousElementSibling?.matches?.("[data-wt-bar]")) { refresh(box); continue; }
     box.insertAdjacentHTML("beforebegin", toolbar(fonts));
-    box.insertAdjacentHTML("afterend", `<div class="bxf-wt__out" data-wt-out><span class="bxf-wt__cap">${esc(L("ShowsAs", "Shows as"))}<em class="bxf-wt__penhint">${esc(L("PenHint", "drag over the words to paint them"))}</em><em class="bxf-wt__erasehint">${esc(L("EraseHint", "drag over the words to make them plain"))}</em></span><div class="bxf-rich"></div></div>`);
+    box.insertAdjacentHTML("afterend", `<div class="bxf-wt__out" data-wt-out><span class="bxf-wt__cap">${esc(L("ShowsAs", "Shows as"))}<em class="bxf-wt__penhint">${esc(L("PenHint", "drag over the words to paint them (Shift: single letters)"))}</em><em class="bxf-wt__erasehint">${esc(L("EraseHint", "drag over the words to make them plain"))}</em></span><div class="bxf-rich"></div></div>`);
     refresh(box);
   }
 }
@@ -198,55 +198,120 @@ export function wireTextTools(root, scope) {
     if (e.target.matches?.("[data-wt-font]")) { const box = boxOf(e.target) ?? state.box; e.stopPropagation(); choose("font", e.target.value, box, false); }
     if (e.target.matches?.("[data-wt-own]")) { const box = boxOf(e.target) ?? state.box; e.stopPropagation(); choose("color", e.target.value.toLowerCase(), box, false); }
   });
-  // Typing with a colour or font chosen (and nothing selected): the typed letters get it.
+  // Typing or pasting with a colour or font chosen: the new letters get it (over a selection, they replace it).
   scope.listen(root, "beforeinput", (e) => {
     const box = e.target.matches?.("textarea[data-rich]") ? e.target : null;
-    if (!box || state.pen || state.erase || (!state.color && !state.font) || e.inputType !== "insertText" || !e.data || box.selectionStart !== box.selectionEnd) return;
+    if (!box || state.pen || state.erase || (!state.color && !state.font) || e.isComposing) return;
+    const text = e.inputType === "insertText" || e.inputType === "insertReplacementText" ? e.data ?? e.dataTransfer?.getData("text/plain")
+      : e.inputType === "insertFromPaste" || e.inputType === "insertFromDrop" ? e.dataTransfer?.getData("text/plain") : null;
+    if (!text) return;
     e.preventDefault();
-    const r = insertStyled(box.value, box.selectionStart, e.data, { color: state.color, font: state.font });
+    const r = insertStyled(box.value, box.selectionStart, text, { color: state.color, font: state.font }, box.selectionEnd);
     write(box, { text: r.text, start: r.caret, end: r.caret });
   });
 
-  // The pencil paints on "Shows as" (owner 2026-11-28): press, drag over the words, the colour shows while you drag;
-  // letting go keeps it. No codes, no selection hiding the colour.
-  const drag = { box: null, out: null, from: null, to: null, text: "" };
-  const rawAt = (x, y) => {
-    const range = document.caretRangeFromPoint?.(x, y);
-    const node = range?.startContainer;
-    const run = (node?.nodeType === 3 ? node.parentElement : node)?.closest?.("[data-at]");
-    if (!run) return null;
-    let off = range.startOffset;
-    // The offset counts inside the text node; a run holds one text node (inside <strong>/<em> when bold/italic).
-    if (node.nodeType !== 3) off = 0;
-    return Number(run.dataset.at) + off;
+  // The pencil and the eraser work on "Shows as" (owner 2026-11-28): the word under the mouse is marked before you
+  // press; a drag marks and paints whole words (hold Shift for single letters) and the result shows as you drag.
+  const drag = { box: null, out: null, from: null, to: null, text: "", exact: false };
+  const runText = (run) => { const w = document.createTreeWalker(run, NodeFilter.SHOW_TEXT); return w.nextNode(); };
+  /** Where in the written text a point of "Shows as" is: the letter under it, else the nearest text (same line first). */
+  const rawAt = (out, x, y) => {
+    const hit = document.caretRangeFromPoint?.(x, y);
+    const node = hit?.startContainer;
+    const run = node && out.contains(node) ? (node.nodeType === 3 ? node.parentElement : node)?.closest?.("[data-at]") : null;
+    if (run && node.nodeType === 3) return Number(run.dataset.at) + hit.startOffset;
+    let best = null;
+    for (const r of out.querySelectorAll("[data-at]")) {
+      for (const rect of r.getClientRects()) {
+        const dx = x < rect.left ? rect.left - x : x > rect.right ? x - rect.right : 0;
+        const dy = y < rect.top ? rect.top - y : y > rect.bottom ? y - rect.bottom : 0;
+        const d = dy * 4 + dx;
+        if (!best || d < best.d) best = { run: r, rect, d };
+      }
+    }
+    if (!best) return null;
+    const cx = Math.min(Math.max(x, best.rect.left + 1), best.rect.right - 1);
+    const again = document.caretRangeFromPoint?.(cx, (best.rect.top + best.rect.bottom) / 2);
+    const t = runText(best.run);
+    if (again && t && again.startContainer === t) return Number(best.run.dataset.at) + again.startOffset;
+    return Number(best.run.dataset.at) + (x < (best.rect.left + best.rect.right) / 2 ? 0 : t?.length ?? 0);
   };
+  /** A DOM range over raw [a, b) of "Shows as" (for the marking). */
+  const domRange = (out, a, b) => {
+    const pos = (raw, isEnd) => {
+      for (const r of out.querySelectorAll("[data-at]")) {
+        const t = runText(r);
+        const at = Number(r.dataset.at);
+        if (!t) continue;
+        if (raw >= at && (isEnd ? raw <= at + t.length : raw < at + t.length)) return [t, raw - at];
+      }
+      return null;
+    };
+    const p = pos(a, false);
+    const q = pos(b, true);
+    if (!p || !q) return null;
+    const range = document.createRange();
+    range.setStart(...p);
+    range.setEnd(...q);
+    return range;
+  };
+  const marks = globalThis.CSS?.highlights;
+  const mark = (name, range) => {
+    if (!marks || typeof globalThis.Highlight !== "function") return;
+    if (range) marks.set(name, new globalThis.Highlight(range)); else marks.delete(name);
+  };
+  const spanOf = (box, a, b, exact) => wordRange(box.value, a, b, { exact });
+  const visAt = (text, raw) => styleModel(text).rawToVis[raw] ?? 0;
+  const rawOfVis = (text, v) => { const m = styleModel(text); return v < m.chars.length ? m.chars[v].raw : String(text).length; };
   const showDrag = () => {
-    if (drag.from === null || drag.to === null) return;
-    const next = paintRange(drag.box.value, drag.from, drag.to, styleNow());
+    const { box, out } = drag;
+    const w = wordRange(box.value, rawOfVis(box.value, drag.from), rawOfVis(box.value, drag.to), { exact: drag.exact });
+    const next = paintRange(box.value, w.start, w.end, styleNow());
     drag.text = next.text;
-    drag.out.querySelector(".bxf-rich").innerHTML = richHtml(next.text);
+    drag.shown = next.text;
+    out.querySelector(".bxf-rich").innerHTML = richHtml(next.text);
+    mark("bxf-paint", domRange(out, next.start, next.end));
+  };
+  const outFor = (e) => {
+    const out = e.target.closest?.("[data-wt-out]");
+    const box = out?.previousElementSibling?.matches?.("textarea[data-rich]") ? out.previousElementSibling : null;
+    return out && box ? { out, box } : null;
   };
   scope.listen(root, "pointerdown", (e) => {
-    const out = e.target.closest?.("[data-wt-out]");
-    if (!out || !(state.pen || state.erase) || e.button !== 0) return;
-    const box = out.previousElementSibling?.matches?.("textarea[data-rich]") ? out.previousElementSibling : null;
-    const at = rawAt(e.clientX, e.clientY);
-    if (!box || at === null) return;
+    const hit = outFor(e);
+    if (!hit || !(state.pen || state.erase) || e.button !== 0) return;
+    const at = rawAt(hit.out, e.clientX, e.clientY);
+    if (at === null) return;
     e.preventDefault();
-    Object.assign(drag, { box, out, from: at, to: at, text: box.value });
-    out.setPointerCapture?.(e.pointerId);
-  });
-  scope.listen(root, "pointermove", (e) => {
-    if (!drag.box) return;
-    const at = rawAt(e.clientX, e.clientY);
-    if (at === null || at === drag.to) return;
-    drag.to = at;
+    mark("bxf-paint-hover", null);
+    const v = visAt(hit.box.value, at);
+    Object.assign(drag, { box: hit.box, out: hit.out, from: v, to: v, text: hit.box.value, shown: hit.box.value, exact: e.shiftKey });
+    hit.out.setPointerCapture?.(e.pointerId);
     showDrag();
   });
+  scope.listen(root, "pointermove", (e) => {
+    if (drag.box) {
+      const raw = rawAt(drag.out, e.clientX, e.clientY);
+      const at = raw === null ? null : visAt(drag.shown, raw);
+      if (at === null || (at === drag.to && e.shiftKey === drag.exact)) return;
+      drag.to = at;
+      drag.exact = e.shiftKey;
+      showDrag();
+      return;
+    }
+    // Before pressing: mark the word the pencil would take.
+    const hit = (state.pen || state.erase) ? outFor(e) : null;
+    if (!hit) return mark("bxf-paint-hover", null);
+    const at = rawAt(hit.out, e.clientX, e.clientY);
+    const w = at === null ? null : spanOf(hit.box, at, at, e.shiftKey);
+    return mark("bxf-paint-hover", w && w.end > w.start ? domRange(hit.out, w.start, w.end) : null);
+  });
+  scope.listen(root, "pointerleave", () => { if (!drag.box) mark("bxf-paint-hover", null); }, true);
   const endDrag = () => {
     if (!drag.box) return;
     const { box, text } = drag;
-    Object.assign(drag, { box: null, out: null, from: null, to: null, text: "" });
+    Object.assign(drag, { box: null, out: null, from: null, to: null, text: "", exact: false });
+    mark("bxf-paint", null);
     if (text !== box.value) { box.value = text; box.dispatchEvent(new Event("input", { bubbles: true })); }
     else refresh(box);
   };

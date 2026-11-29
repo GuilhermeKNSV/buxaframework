@@ -29,7 +29,7 @@ export function styleModel(text) {
       continue;
     }
     rawToVis[i] = chars.length;
-    chars.push({ ch: s[i], color: st.color, font: st.font });
+    chars.push({ ch: s[i], color: st.color, font: st.font, raw: i });
     i += 1;
   }
   rawToVis[s.length] = chars.length;
@@ -94,15 +94,42 @@ export function paintRange(text, rawStart, rawEnd, style) {
   return { text: out, start: visToRaw[a], end: visToRaw[b] };
 }
 
-/** Put typed text at a raw position in a colour / font. → { text, caret } */
-export function insertStyled(text, rawPos, insert, style) {
+/** Put typed or pasted text at a raw position (over [rawPos, rawEnd) when given) in a colour / font. → { text, caret } */
+export function insertStyled(text, rawPos, insert, style, rawEnd = null) {
   const { chars, rawToVis } = styleModel(text);
-  const at = rawToVis[Math.max(0, Math.min(rawPos, String(text ?? "").length))] ?? chars.length;
-  const add = [...String(insert)].map((ch) => ({ ch, color: ch === "\n" ? null : style.color ?? null, font: ch === "\n" ? null : style.font ?? null }));
-  chars.splice(at, 0, ...add);
+  const len = String(text ?? "").length;
+  const at = rawToVis[Math.max(0, Math.min(rawPos, len))] ?? chars.length;
+  // Replacing a selection (typing or pasting over it): those characters go first.
+  const to = rawEnd === null ? at : rawToVis[Math.max(0, Math.min(rawEnd, len))] ?? at;
+  const add = [...String(insert).replace(/\r\n?/g, "\n")].map((ch) => ({ ch, color: ch === "\n" ? null : style.color ?? null, font: ch === "\n" ? null : style.font ?? null }));
+  chars.splice(at, Math.max(0, to - at), ...add);
+  // A pasted list mark or title mark ("• ", "# ") and a pasted divider stay unpainted, so they still work.
+  const ok = paintable(chars);
+  for (let v = at; v < at + add.length; v++) if (!ok[v]) { chars[v].color = null; chars[v].font = null; }
   const { text: out, visToRaw } = serialize(chars);
   return { text: out, caret: add.length ? visToRaw[at + add.length - 1] + 1 : visToRaw[at] };
 }
 
 /** Tidy marks written by hand or by older versions (nested, repeated, empty). */
 export const tidyMarks = (text) => serialize(styleModel(text).chars).text;
+
+const WORD = /[\p{L}\p{N}'’_-]/u;
+/**
+ * The whole words a drag from raw position `a` to `b` touches (the pencil snaps to words, so a rough drag still
+ * gets them; `exact` keeps the letters as dragged). → { start, end } in raw positions
+ */
+export function wordRange(text, a, b, { exact = false } = {}) {
+  const s = String(text ?? "");
+  const { chars, rawToVis } = styleModel(s);
+  let va = rawToVis[Math.max(0, Math.min(Math.min(a, b), s.length))];
+  let vb = rawToVis[Math.max(0, Math.min(Math.max(a, b), s.length))];
+  if (!exact) {
+    // A click (or a drag) on a word takes the whole word; between words, the word just before.
+    if (va === vb && va < chars.length && !WORD.test(chars[va].ch) && va > 0 && WORD.test(chars[va - 1].ch)) va -= 1;
+    while (va > 0 && WORD.test(chars[va - 1].ch)) va -= 1;
+    while (vb < chars.length && WORD.test(chars[vb].ch)) vb += 1;
+    if (vb === va && va < chars.length && chars[va].ch !== "\n") vb = va + 1;
+  }
+  const rawOf = (v) => (v < chars.length ? chars[v].raw : s.length);
+  return { start: rawOf(va), end: vb > va ? chars[vb - 1].raw + 1 : rawOf(va) };
+}

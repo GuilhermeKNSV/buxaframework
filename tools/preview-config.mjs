@@ -227,9 +227,25 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
     await page.keyboard.press("Control+End");
     await page.keyboard.type("!!");
     const v2 = await page.evaluate(() => document.querySelector("textarea[data-rich]").value);
-    const typed = v2.endsWith("!!{/}") && (v2.match(/{c:/g) ?? []).length === 1;
+    const typed = v2.endsWith("{c:#58b368}!!{/}");
     console.log(`typing in the chosen colour: ${typed ? "ok" : `FAILED (${JSON.stringify(v2.slice(-60))})`}`);
     if (!typed) failures += 1;
+    // Pasting with a colour chosen: the pasted words get it.
+    await page.evaluate(() => {
+      const t = document.querySelector("textarea[data-rich]");
+      t.focus(); t.setSelectionRange(0, 0);
+      const dt = new DataTransfer(); dt.setData("text/plain", "Pasted ");
+      t.dispatchEvent(new InputEvent("beforeinput", { inputType: "insertFromPaste", dataTransfer: dt, bubbles: true, cancelable: true }));
+    });
+    const v4 = await page.evaluate(() => document.querySelector("textarea[data-rich]").value);
+    const pasted = v4.startsWith("# {c:#58b368}Pasted {/}") || v4.startsWith("{c:#58b368}Pasted {/}");
+    console.log(`pasting in the chosen colour: ${pasted ? "ok" : `FAILED (${JSON.stringify(v4.slice(0, 40))})`}`);
+    if (!pasted) failures += 1;
+    // The pencil marks the word under the mouse before pressing.
+    await page.click("[data-wt=pen]");
+    { const w = await wordBox(); await page.mouse.move((w.x1 + w.x2) / 2, w.y); }
+    await page.screenshot({ path: `${root}design/previews/config-writing-hover.png` });
+    await page.click("[data-wt=pen]");
     await page.click("[data-wt=kit]");
     await page.waitForTimeout(200);
     await page.screenshot({ path: `${root}design/previews/config-writing-kit.png` });

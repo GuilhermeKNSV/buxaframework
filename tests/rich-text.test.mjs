@@ -99,3 +99,23 @@ describe("Shows as positions", () => {
     for (const r of runs) expect(t.slice(r.at, r.at + r.text.length)).toBe(r.text);
   });
 });
+
+describe("pasting with a colour chosen", () => {
+  it("pasted lines get the colour, but their list marks and dividers stay plain; a selection is replaced", () => {
+    const r = insertStyled("ab", 1, "x\n• one\n---\ny", { color: "#00ff00" });
+    expect(r.text).toBe("a{c:#00ff00}x{/}\n• {c:#00ff00}one{/}\n---\n{c:#00ff00}y{/}b");
+    expect(insertStyled("hello world", 6, "there", { font: "Signika" }, 11).text).toBe("hello {f:Signika}there{/}");
+  });
+});
+
+import { wordRange } from "../src/core/items/rich-paint.mjs";
+describe("the pencil snaps to whole words", () => {
+  it("a rough drag takes the words it touches, through colour marks", () => {
+    const t = "Forças {c:#ff0000}ador{/}mecidas agora.";
+    const r = wordRange(t, 9, 9);
+    expect(t.slice(r.start, r.end)).toBe("{c:#ff0000}ador{/}mecidas".slice(11));
+    const r2 = wordRange("one two three", 2, 5);
+    expect([r2.start, r2.end]).toEqual([0, 7]);
+    expect(wordRange("one two", 2, 5, { exact: true })).toEqual({ start: 2, end: 5 });
+  });
+});
