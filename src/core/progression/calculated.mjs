@@ -78,7 +78,17 @@ export function validateFormulaFields(cfg, err) {
     }
     return undefined;
   };
-  (cfg.resources ?? []).forEach((r, i) => check(`resources[${i}].max`, r.maxSource, ["number", "formula"], r.maxFormula));
+  (cfg.resources ?? []).forEach((r, i) => {
+    // Owner 2026-11-28: "every 1 CON, 1 HP" without writing a formula: a max that grows with one attribute.
+    if (r.maxSource === "attribute") {
+      const m = r.maxAttr ?? {};
+      if (!(cfg.attributes ?? []).some((a) => a.id === m.id)) err(`resources[${i}].maxAttr.id`, "pick an attribute");
+      if (m.per !== undefined && !(Number.isInteger(m.per) && m.per >= 1 && m.per <= 999)) err(`resources[${i}].maxAttr.per`, "1 to 999");
+      if (m.gain !== undefined && !(Number.isInteger(m.gain) && m.gain >= -9999 && m.gain <= 9999 && m.gain !== 0)) err(`resources[${i}].maxAttr.gain`, "a whole number, not 0");
+      return;
+    }
+    check(`resources[${i}].max`, r.maxSource, ["number", "attribute", "formula"], r.maxFormula);
+  });
   (cfg.proficiencies?.entries ?? []).forEach((p, i) => {
     check(`proficiencies.entries[${i}].mod`, p.modSource, ["points", "formula"], p.modFormula);
     if (p.modSource === "formula" && (p.modFormula ?? "").includes(`{p:${p.id}}`)) err(`proficiencies.entries[${i}].modFormula`, "uses itself");
@@ -98,6 +108,20 @@ export function validateFormulaFields(cfg, err) {
     }
   }
   return undefined;
+}
+
+/**
+ * The formula a resource's max follows, or null when it is a plain number (that grows with levels).
+ * "attribute": start max + (attribute ÷ per, rounded down) × gain — e.g. 1 HP for every 1 CON.
+ */
+export function resourceMaxFormula(r) {
+  if (r?.maxSource === "formula") return r.maxFormula || null;
+  if (r?.maxSource === "attribute" && r.maxAttr?.id) {
+    const per = Number.isInteger(r.maxAttr.per) && r.maxAttr.per > 0 ? r.maxAttr.per : 1;
+    const gain = Number.isInteger(r.maxAttr.gain) ? r.maxAttr.gain : 1;
+    return `${r.startMax ?? 0} + floor({a:${r.maxAttr.id}} / ${per}) * ${gain}`;
+  }
+  return null;
 }
 
 /** A config formula field (resource max, initiative, …) checked like the others. → message | null */

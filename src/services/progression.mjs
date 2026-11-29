@@ -13,7 +13,7 @@ import { readLoadout, slottedSkillIds, isSkillKind } from "../core/skills/skills
 import { readDna, activeIds, dnaGate } from "../core/dna/dna.mjs";
 import { ABILITIES } from "../core/progression/config.mjs";
 import { evaluateCalculated, refKey, parseFormula, evaluate } from "../core/formula/formula.mjs";
-import { resolverFor, formulaNames } from "../core/progression/calculated.mjs";
+import { resolverFor, formulaNames, resourceMaxFormula } from "../core/progression/calculated.mjs";
 
 const ABILITIES_SET = new Set(ABILITIES);
 
@@ -116,9 +116,10 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     // ADR 0018: a resource whose max is a formula (Vida = 10 + RES × 2); item bonuses still add on top.
     const scope = resolverFor(base, values);
     for (const r of cfg.resources) {
-      if (r.maxSource !== "formula" || !r.maxFormula) continue;
+      const maxFormula = resourceMaxFormula(r);
+      if (!maxFormula) continue;
       const i = resources.findIndex((x) => x.id === r.id);
-      const parsed = parseFormula(r.maxFormula);
+      const parsed = parseFormula(maxFormula);
       if (i < 0 || !parsed.ok || !parsed.ast) continue;
       const formulaMax = Math.max(0, Math.floor(evaluate(parsed.ast, scope) + 1e-9));
       resources[i] = { ...resourceState(r, { value: storedResource(actor, r)?.value, max: formulaMax }, bonusFor("resource", r.id)), sources: resources[i].sources, formulaMax };

@@ -41,7 +41,9 @@ export function prepareSettingsView({ draft, inv = null, loot = null, errors = {
       return {
         ...r, i, open: open.resources === r.id, fixed: r.id === "hp" || r.id === "mp", canRemove: canRemove(draft, "resources", r.id),
         // ADR 0018: the max is a number (grows with levels) or a formula.
-        maxSourceOpts: opts(["number", "formula"], r.maxSource ?? "number", (v) => L(`BUXA.PS.MaxSource.${v}`)), maxIsFormula: r.maxSource === "formula", maxFormula: r.maxFormula ?? "", errMax: err(`resources[${i}].maxFormula`),
+        maxSourceOpts: opts(["number", "attribute", "formula"], r.maxSource ?? "number", (v) => L(`BUXA.PS.MaxSource.${v}`)), maxIsAttr: r.maxSource === "attribute", maxFollows: r.maxSource === "attribute" || r.maxSource === "formula",
+        maxAttrOpts: attrOpts(r.maxAttr?.id ?? "", false), maxPer: r.maxAttr?.per ?? 1, maxGain: r.maxAttr?.gain ?? 1,
+        errMaxAttr: err(`resources[${i}].maxAttr.id`) || err(`resources[${i}].maxAttr.per`) || err(`resources[${i}].maxAttr.gain`), maxIsFormula: r.maxSource === "formula", maxFormula: r.maxFormula ?? "", errMax: err(`resources[${i}].maxFormula`),
         linkText: L(`BUXA.PS.Link.${r.link}`),
         links: opts(RESOURCE_LINKS.filter((x) => x !== "hp"), r.link, (v) => L(`BUXA.PS.Link.${v}`), (v) => taken.has(v)),
         restore: opts(RESTORE_MODES, r.levelUp.restore, (v) => L(`BUXA.PS.RestoreMode.${v}`)),

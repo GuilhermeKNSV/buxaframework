@@ -114,3 +114,11 @@
   .bxf .bxf-ps__cvl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--bxf-ink-muted); }
   .bxf .bxf-ps__cv b { font: 700 16px var(--bxf-font-display); color: var(--bxf-text-strong); }
 }
+
+/* Owner 2026-11-28: "Gain 1 Health for every 1 Constitution" in one line. */
+@layer bxf.features {
+  .bxf .bxf-pset__maxattr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--bxf-text-body); }
+  .bxf .window-content .bxf-pset__maxattr input { width: 72px; max-width: 72px; flex: 0 0 72px; }
+  .bxf .window-content .bxf-pset__maxattr select { width: auto; max-width: 200px; flex: 0 1 180px; min-width: 120px; }
+  .bxf .bxf-pset__card + .bxf-pset__card { margin-top: 10px; }
+}

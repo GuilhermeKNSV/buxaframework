@@ -156,3 +156,17 @@ describe("ADR 0018: proficiencies from a formula", () => {
     expect(normalizeProgressionConfig(cfg).errors).toContain("proficiencies.entries[0].modFormula: uses itself");
   });
 });
+
+describe("resource max from an attribute (owner 2026-11-28)", () => {
+  it("1 HP for every 1 CON on top of the starting max", async () => {
+    const { cfg, actor, svc } = setup({ isGM: true });
+    cfg.resources[0] = { ...cfg.resources[0], maxSource: "attribute", startMax: 10, maxAttr: { id: "con", per: 1, gain: 1 } };
+    await svc.gmAttribute(actor, { attrId: "con", mode: "set", amount: 7 });
+    expect(svc.state(actor).resources.find((r) => r.id === "hp").max).toBe(17);
+    cfg.resources[0].maxAttr = { id: "con", per: 2, gain: 3 };
+    expect(svc.state(actor).resources.find((r) => r.id === "hp").max).toBe(19);
+    const { normalizeProgressionConfig } = await import("../src/core/progression/config.mjs");
+    cfg.resources[0].maxAttr = { id: "nope" };
+    expect(normalizeProgressionConfig(cfg).errors).toContain("resources[0].maxAttr.id: pick an attribute");
+  });
+});

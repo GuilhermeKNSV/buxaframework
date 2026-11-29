@@ -32,7 +32,8 @@ draft.calculated = [
   { id: "soco", label: "Dano do Soco", tag: "", formula: "{a:str} + ({c:kie} / 2)", show: false },
   { id: "mov", label: "Movimentação", tag: "MOV", formula: "30 + ({a:dex} * 10", show: true }
 ];
-draft.resources[0] = { ...draft.resources[0], maxSource: "formula", maxFormula: "10 + ({a:con} * 2)" };
+draft.resources[0] = { ...draft.resources[0], maxSource: "attribute", startMax: 10, maxAttr: { id: "con", per: 1, gain: 1 } };
+draft.resources[1] = { ...draft.resources[1], maxSource: "formula", maxFormula: "10 + ({a:int} * 2)" };
 draft.otherStats.initiative = { ...draft.otherStats.initiative, enabled: true, source: "formula", formula: "{a:dex} + {a:wis} - {a:str}" };
 draft.otherStats.damageReduction = { ...draft.otherStats.damageReduction, enabled: true, source: "formula", formula: "{a:con} / 2" };
 const fNames = formulaNames(draft);
