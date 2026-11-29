@@ -3,6 +3,8 @@ import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 import { fillSlots, swapSlots, wirePictureSlots } from "../base/picture-slots.mjs";
 import { ANIMS, LOOK_LIMITS } from "../../core/looks/looks.mjs";
+import { thumbOf, thumbStyle } from "../../core/items/thumb.mjs";
+import { wireThumbEditor } from "./thumb-editor.mjs";
 
 /**
  * Looks window (board 43): an actor's look cards on the left (the worn one marked), the chosen card's editor on the
@@ -58,9 +60,21 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, open
         cards: l.cards.map((c) => ({ ...c, on: c.id === this.selected, worn: c.id === l.worn, animLabel: animLabel(c.anim) })),
         canAdd: l.cards.length < LOOK_LIMITS.cards,
         card: card && { ...card, worn: card.id === l.worn },
+        // Board 92: how the full body sits in the combat banner (this look's framing).
+        banner: card?.art ? { ...thumbOf({ thumb: card.banner }), whole: card.banner?.fit === "whole", style: card.banner ? thumbStyle({ thumb: card.banner }) : "--tz:1;--tx:50%;--ty:0%", set: Boolean(card.banner) } : null,
         anims: ANIMS.map((id) => ({ id, label: animLabel(id), on: card?.anim === id })),
         animHint: card ? `${animLabel(card.anim)}: ${L(`BUXA.Lk.Anims.${card.anim}.Hint`)}` : ""
       };
+    }
+
+    async _onFirstRender(context, options) {
+      await super._onFirstRender(context, options);
+      // Board 92: the banner framing uses the Small picture editor, saved on the chosen look.
+      wireThumbEditor(this.element, {
+        scope: this.bxfScope,
+        get: () => ({ thumb: looks.read(this.actor).cards.find((c) => c.id === this.selected)?.banner ?? undefined }),
+        set: (next) => (this.selected ? this.#run({ type: "banner", id: this.selected, value: next.thumb ?? null }) : null)
+      });
     }
 
     _onRender(context, options) {

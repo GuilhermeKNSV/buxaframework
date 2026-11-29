@@ -1,4 +1,9 @@
 import { buildCarouselView, carouselEffects } from "./carousel-context.mjs";
+import { readLooks } from "../../core/looks/looks.mjs";
+import { thumbStyle } from "../../core/items/thumb.mjs";
+
+/** Board 92: the worn look's banner framing for the full body (none: top centre as before). */
+const bannerStyle = (actor) => { const l = readLooks(actor?._source?.flags?.buxaframework?.looks); const b = l.cards.find((c) => c.id === l.worn)?.banner; return b ? thumbStyle({ thumb: b }) : ""; };
 import { isPlayerActor } from "../../services/encounter.mjs";
 import { readNpc } from "../../core/npc/npc.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
@@ -11,7 +16,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
  */
 export function carouselHtml(v, { localize: L, format: F }) {
   const card = (c, big) => `<button type="button" class="bxf-cr__card${big ? " is-centre" : ""}${c.on ? " is-on" : ""}${c.past ? " is-done" : ""}${c.dead ? " is-dead" : ""}${c.faded ? " is-faded" : ""}${c.boss ? " is-boss" : ""}" data-cid="${c.id}" aria-label="${esc(c.name)}">
-    <span class="bxf-cr__art"><img src="${esc(c.img)}" alt="" draggable="false">${c.ini !== null ? `<em>${c.ini}</em>` : ""}<b>${esc(c.name)}</b></span>
+    <span class="bxf-cr__art${c.fit ? " is-framed" : ""}"${c.fit ? ` style="${esc(c.fit)}"` : ""}><img src="${esc(c.img)}" alt="" draggable="false">${c.ini !== null ? `<em>${c.ini}</em>` : ""}<b>${esc(c.name)}</b></span>
     ${big ? c.bars.map((b) => `<span class="bxf-cr__bar" style="--b: ${b.color}">${b.pct ? `<u style="width: ${b.pct}%"></u>` : ""}${b.text ? `<i>${b.text}</i>` : ""}</span>`).join("") : ""}
     ${big && c.effects.length ? `<span class="bxf-cr__fx">${c.effects.map((e) => `<span style="--f: ${e.color}" data-tooltip="${esc(e.name)} · ${esc(e.left === "∞" ? L("BUXA.Carousel.Lasting") : F("BUXA.Carousel.TurnsLeft", { n: e.left }))}"><img src="${esc(e.img)}" alt="" draggable="false"><i>${e.left}</i></span>`).join("")}${c.more ? `<span class="is-more"><i>+${c.more}</i></span>` : ""}</span>` : ""}
   </button>`;
@@ -93,7 +98,7 @@ export function createCarousel({ env, progression, effects, registry, events = n
       if (c.isDefeated && !fellIn.has(c.id)) fellIn.set(c.id, combat.round);
       if (!c.isDefeated) fellIn.delete(c.id);
       return {
-        id: c.id, name: c.name, img: actor?.img || c.img, initiative: c.initiative, enemy, mine: c.isOwner, hidden: c.hidden,
+        id: c.id, name: c.name, img: actor?.img || c.img, fit: bannerStyle(actor), initiative: c.initiative, enemy, mine: c.isOwner, hidden: c.hidden,
         defeated: c.isDefeated, gone: c.isDefeated && combat.round > fellIn.get(c.id), current: combat.combatant?.id === c.id,
         bars: bars(actor, enemy), effects: fx(actor), boss
       };

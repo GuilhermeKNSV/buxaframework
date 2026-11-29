@@ -8,6 +8,7 @@
  */
 import { isPlainObject } from "../deep.mjs";
 import { readTrack, TRACK_VERSION } from "../sound/tracks.mjs";
+import { thumbOf } from "../items/thumb.mjs";
 
 export const LOOKS_VERSION = 1;
 export const LOOK_LIMITS = Object.freeze({ cards: 24, name: 40 });
@@ -43,7 +44,9 @@ export function readCard(c) {
     anim: ANIMS.includes(c.anim) ? c.anim : DEFAULT_ANIM,
     show: path(c.show), fit: readFit(c.fit),
     subtitle: typeof c.subtitle === "string" ? c.subtitle.trim().slice(0, SUBTITLE_MAX) : "",
-    charName: typeof c.charName === "string" ? c.charName.trim().slice(0, CHAR_NAME_MAX) : ""
+    charName: typeof c.charName === "string" ? c.charName.trim().slice(0, CHAR_NAME_MAX) : "",
+    // Board 92: how the full body sits in the combat banner (zoom, x, y, turn; core/items/thumb), or null (top centre).
+    banner: isPlainObject(c.banner) ? thumbOf({ thumb: c.banner }) : null
   };
 }
 
@@ -104,6 +107,12 @@ export function applyLook(flag, a) {
       const c = find(a.id);
       if (!c) return { ok: false, reason: "missing" };
       c.fit = readFit(a.value);
+      return { ok: true, looks: { ...l, cards } };
+    }
+    case "banner": {
+      const c = find(a.id);
+      if (!c) return { ok: false, reason: "missing" };
+      c.banner = isPlainObject(a.value) ? thumbOf({ thumb: a.value }) : null;
       return { ok: true, looks: { ...l, cards } };
     }
     case "wear": {

@@ -61,7 +61,7 @@ export function buildCarouselView({ isGM, combat, turns, settings }, { format: F
       text: numbers ? `${b.value}/${b.max}` : null
     }));
     cards.push({
-      id: t.id, name: t.name, img: t.img,
+      id: t.id, name: t.name, img: t.img, fit: t.fit ?? "",
       ini: secret || typeof t.initiative !== "number" ? null : String(Math.round(t.initiative)),
       on: combat.started && t.current, done: combat.started && currentIndex >= 0 && i < currentIndex && !t.defeated,
       dead: t.defeated, faded: t.hidden, enemy: t.enemy, boss: t.boss === true,

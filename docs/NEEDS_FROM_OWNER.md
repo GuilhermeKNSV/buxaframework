@@ -681,3 +681,11 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - Pencil and eraser (2026-11-28): turn the pencil on, pick a colour (or turn the eraser on to make words plain), then press and drag over the words in "Shows as"; the colour shows while you drag. Painting the same words again replaces the colour (no stacked codes). With the pencil off, a chosen colour colours what you type next; click the swatch again to stop.
 - Proficiencies: open one → "Bonus from: A formula".
 - Board 90 A + A: Configure a DNA (or any item) → Visuals → Small picture: drag to move, wheel/slider to zoom; check the DNA tab fields and collection, the header field, the DNA settings window and the Items directory. A DNA's card shows its fields as tags beside ✦ DNA.
+
+## Boards 91 + 92 (2026-11-29)
+- Inventory tab with a 5×5 inventory: title and Sort no longer overlap; the skills panel stays under the inventory.
+- Skill trees tab: only the points the tree uses show; Build and Manage (GM) sit in the window bar next to DNA settings while the tab is open.
+- Tree editor: empty selection → "Only the nodes just ahead" + how many; a node → "From here on, only nodes just ahead". Check on a player's sheet that further nodes read "?".
+- An item with 2+ dice rows: "Using the item" Each on its own / All added / Pick one; each row can cost a resource. Right-click the item: "Use · Cut", "Use · Sweep".
+- Quick edit (one or many): NPCs only → HP max, walk speed, CR, kind; items only → weight, price, how many; type label for any items.
+- Looks window: "In the combat banner" framing per look; check the turn carousel.

@@ -21,3 +21,14 @@ describe("small picture framing (board 90 A)", () => {
     expect(validateItemRules({ ...defaultItemRules(), thumb: { zoom: 150, x: 30, y: 60 } })).toEqual([]);
   });
 });
+
+import { applyLook, readLooks } from "../src/core/looks/looks.mjs";
+describe("banner framing on a look (board 92)", () => {
+  it("is saved on the look and cleared with null", () => {
+    const flag = { schemaVersion: 1, worn: "a", cards: [{ id: "a", name: "A", art: "x.png" }] };
+    const r = applyLook(flag, { type: "banner", id: "a", value: { zoom: 150, x: 40, y: 10 } });
+    expect(r.ok).toBe(true);
+    expect(readLooks(r.looks).cards[0].banner).toMatchObject({ zoom: 150, x: 40, y: 10 });
+    expect(readLooks(applyLook(r.looks, { type: "banner", id: "a", value: null }).looks).cards[0].banner).toBeNull();
+  });
+});

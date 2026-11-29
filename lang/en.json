@@ -3252,7 +3252,9 @@
       "ShowHint": "boss entrance",
       "ConfigShowcase": "Config showcase",
       "CharName": "Character name while worn",
-      "CharNameKeep": "Keep the current name"
+      "CharNameKeep": "Keep the current name",
+      "Banner": "In the combat banner",
+      "BannerHint": "Drag the full body to move it in the banner; wheel or slider to zoom. Each look keeps its own."
     },
     "Pref": {
       "carouselShow": {

@@ -22,3 +22,10 @@
 @layer bxf.features {
   .bxf .bxf-thumbed__fit { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--bxf-text-body); cursor: pointer; }
 }
+
+/* Board 92: the combat banner framing (a tall card, like the turn carousel). */
+@layer bxf.features {
+  .bxf .bxf-lk__banner { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .bxf .bxf-thumbed.is-banner .bxf-thumbed__big { width: 120px; height: 160px; }
+  .bxf .bxf-lk__hint { margin: 0; font-size: 12px; color: var(--bxf-ink-muted); }
+}

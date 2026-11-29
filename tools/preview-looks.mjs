@@ -27,6 +27,7 @@ const full = (sel, worn = "a") => {
     countLabel: format("BUXA.Lk.Count", { n: cards.length }),
     cards: cards.map((c) => ({ ...c, on: c.id === sel, worn: c.id === worn, animLabel: anim(c.anim) })),
     canAdd: true, card: { ...card, worn: card.id === worn },
+    banner: card.art ? { zoom: 140, x: 50, y: 12, rot: 0, fit: "fill", set: true, style: "--tz:1.4;--tx:50%;--ty:12%" } : null,
     anims: ANIMS.map((id) => ({ id, label: anim(id), on: card.anim === id })),
     animHint: `${anim(card.anim)}: ${localize(`BUXA.Lk.Anims.${card.anim}.Hint`)}`
   };

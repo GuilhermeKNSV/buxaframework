@@ -44,6 +44,21 @@
               <small>{{localize "BUXA.Lk.ShowHint"}}</small>
             </button>
           </div>
+          {{#if banner}}
+          {{!-- Board 92: the full body framed for the combat banner. --}}
+          <div class="bxf-lk__banner">
+            <span class="bxf-lk__pn">{{localize "BUXA.Lk.Banner"}}</span>
+            <div class="bxf-thumbed is-banner" data-thumb-ed data-zoom="{{banner.zoom}}" data-x="{{banner.x}}" data-y="{{#if banner.set}}{{banner.y}}{{else}}0{{/if}}" data-rot="{{banner.rot}}" data-fit="{{banner.fit}}">
+              <div class="bxf-thumb bxf-thumbed__big" data-thumb-drag style="{{banner.style}}"><img src="{{card.art}}" alt="" draggable="false"></div>
+              <div class="bxf-thumbed__ctl">
+                <label class="bxf-looks__slide"><span>{{localize "BUXA.Thumb.Zoom"}}<em data-thumb-val>{{banner.zoom}}%</em></span><input type="range" min="25" max="400" step="5" data-thumb-zoom value="{{banner.zoom}}" aria-label="{{localize "BUXA.Thumb.Zoom"}}"></label>
+                <label class="bxf-looks__slide"><span>{{localize "BUXA.Thumb.Turn"}}<em data-thumb-rotval>{{banner.rot}}°</em></span><input type="range" min="-180" max="180" step="1" data-thumb-rot value="{{banner.rot}}" aria-label="{{localize "BUXA.Thumb.Turn"}}"></label>
+                <p class="bxf-lk__hint">{{localize "BUXA.Lk.BannerHint"}}</p>
+                {{#if banner.set}}<button type="button" class="bxf-btn bxf-btn--quiet" data-thumb-reset>{{localize "BUXA.Thumb.Reset"}}</button>{{/if}}
+              </div>
+            </div>
+          </div>
+          {{/if}}
           <button type="button" class="bxf-btn bxf-lk__sc" data-action="bxfLookShowcase"><i class="fa-solid fa-crown" inert></i> {{localize "BUXA.Lk.ConfigShowcase"}}</button>
         </div>
         <div class="bxf-lk__field">
