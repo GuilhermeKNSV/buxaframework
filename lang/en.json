@@ -4950,6 +4950,30 @@
       "All": "All of them",
       "AllHint": "each on its own",
       "Short": "not enough"
+    },
+    "Zone": {
+      "Cap": "Teleport zones",
+      "None": "Draw a region with Foundry's Regions tool (left toolbar). It shows here and can become a zone.",
+      "NotZone": "Not a zone",
+      "Unnamed": "Unnamed region",
+      "Name": "Name",
+      "To": "Goes to",
+      "Nowhere": "Nowhere (not a zone)",
+      "TypeCap": "Type",
+      "Type": {
+        "ask": "Ask when entering",
+        "button": "Button over the token"
+      },
+      "Text": "Question",
+      "Button": "Button",
+      "Fade": "Black screen",
+      "Ask": "Move to the next area?",
+      "Go": "Go",
+      "Stay": "Stay",
+      "Gone": "That zone is gone.",
+      "Failed": "Could not move the token.",
+      "Linked": "{a} and {b} are linked.",
+      "Off": "No longer a zone."
     }
   }
 }

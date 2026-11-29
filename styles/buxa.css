@@ -42,6 +42,7 @@
 @import url("./features/npc.css");
 @import url("./features/hotbar.css");
 @import url("./features/gm-drawer.css");
+@import url("./features/teleport-zones.css");
 @import url("./features/kill.css");
 @import url("./features/combat-pane.css");
 @import url("./features/carousel.css");

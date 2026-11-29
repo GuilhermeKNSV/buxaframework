@@ -695,3 +695,7 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - Tree editor: the how-to is under "How to use the editor" (closed). Node look: Tiny / Small / Medium / Big / Huge and Square / Round / Diamond / Hexagon.
 - Click a line: change From / To, Leads to / Both ways / Or, flip, colour (or usual), Solid / Dashed / Dotted, Thin / Normal / Thick, remove (Delete key works too).
 - Stat rewards and attribute needs list the world's Buxa attributes (Buxa-only too) and proficiencies; with Power Level on, level needs and level points follow it; a DNA reward is never given twice.
+
+## Teleport zones and invisible/locked items (2026-11-29) — check in Foundry
+- Ground items: GM drawer › Items › Make invisible: grey for you, gone for players, still right-click/drag-able (shows while dragged). Lock items: players cannot drag or take them.
+- Teleport zones: draw two regions (Foundry Regions tool), GM drawer › Scene › Teleport zones › pick one › Goes to the other › Apply. Walk a player token in: "Ask" asks, "Button" shows a button over the token; Go moves it to the same spot of the other zone; Black screen fades out and in. Step out and back in: it works again.

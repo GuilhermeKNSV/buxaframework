@@ -2,7 +2,7 @@
 import { createSequencerFx } from "./integrations/sequencer-fx.mjs";
 import { createGmActions } from "./ui/gm/gm-actions.mjs";
 import { createLootTools } from "./integrations/loot-tools.mjs";
-import { createGmDrawer } from "./ui/gm/gm-drawer.mjs";
+import { createGmDrawer } from "./ui/gm/gm-drawer.mjs"; import { createTeleportZones } from "./integrations/teleport-zones.mjs";
 import { openItemMenu, closeItemMenu } from "./ui/base/item-menu.mjs";
 import { explainUse } from "./ui/base/use-why.mjs";
 import { createHotbarStore } from "./services/hotbar.mjs";
@@ -525,13 +525,13 @@ Hooks.once("ready", () => {
   });
   // Owner 2026-11-14: the bar keeps clear of the chat and the players list.
   const hotbarFit = installHotbarFit({ env: globalThis });
-  Promise.resolve(hotbarRef.render()).then(() => hotbarFit.schedule());
-  // GM drawer (board 35): map tools for ground items.
+  Promise.resolve(hotbarRef.render()).then(() => hotbarFit.schedule()); const tpZones = createTeleportZones({ env: globalThis, gateway: runtime.gateway, notify: notices.notify, L: (k) => game.i18n.localize(k), F: (k, d) => game.i18n.format(k, d) }); tpZones.mount();
+  // GM drawer (board 35): map tools for ground items. Teleport zones (owner 2026-11-29) run for everyone.
   if (game.user.isGM && lootCanvas) {
     const lootTools = createLootTools({ env: globalThis, loot: lootRef, sprites: () => lootCanvas.sprites(), hit: (x, y) => lootCanvas.hit(x, y), notify: notices.notify, L: (k) => game.i18n.localize(k), F: (k, d) => game.i18n.format(k, d) });
     const gmActions = createGmActions({ env: globalThis, progression: progressionRef, effects: effectsRef, effectRuntime, registry: runtime.registry,
       open: { settings: () => game.settings.menus.get(`${MODULE_ID}.settings`) && new (game.settings.menus.get(`${MODULE_ID}.settings`).type)().render(true), effects: () => openEffectsList(), layout: () => openEquipmentLayout?.() } });
-    createGmDrawer({ env: globalThis, tools: lootTools, reveal: { show: () => lootCanvas.showOverlay(), hide: () => lootCanvas.hideOverlay() }, ...gmActions }).mount();
+    createGmDrawer({ env: globalThis, tools: lootTools, zones: tpZones, reveal: { show: () => lootCanvas.showOverlay(), hide: () => lootCanvas.hideOverlay() }, ...gmActions }).mount();
   }
   const shown = (actor) => actor && hotbarRef.actor()?.uuid === actor.uuid;
   Hooks.on("updateUser", (user) => { if (user.id === game.user.id) hotbarRef.render(); });

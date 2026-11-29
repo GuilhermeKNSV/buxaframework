@@ -8,7 +8,14 @@ import { foundryHead, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
 // Modules do not load from file:// pages: the drawer code is inlined as a plain script.
-const code = readFileSync(`${root}src/ui/gm/gm-drawer.mjs`, "utf8").replace(/^export /gm, "");
+const strip = (f) => readFileSync(`${root}src/ui/gm/${f}`, "utf8").replace(/^import .*$/gm, "").replace(/^export /gm, "");
+const code = strip("zone-panel.mjs") + strip("gm-drawer.mjs");
+// Teleport zones (owner 2026-11-29): sample regions, one long name, one not a zone yet.
+const ZROWS = [
+  { id: "a", name: "Stairs up", zone: { to: "b", type: "ask", text: "Climb the stairs?", button: "", fade: true }, toName: "Stairs down (tower top, behind the north wall)" },
+  { id: "b", name: "Stairs down (tower top, behind the north wall)", zone: { to: "a", type: "button", text: "", button: "Go down", fade: true }, toName: "Stairs up" },
+  { id: "c", name: "Cellar hatch", zone: null, toName: "" }
+];
 const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;width:1200px;height:760px;background:#2a3424}</style></head>
 <body class="${BODY_CLASSES}"><script>
 const EN = ${JSON.stringify(en)};
@@ -19,7 +26,7 @@ window.drawer = createGmDrawer({ env, tools: { startPick() {}, startResize() {} 
   selection: () => [{ name: "Aria Vel" }, { name: "Borin" }],
   form: (k) => (k === "attr" ? { html: '<label>Attribute<select class="bxf-select"><option>Ki</option></select></label><label>How<select class="bxf-select"><option>Set the value</option></select></label><label>Amount<input class="bxf-input" type="number" value="40"></label>' } : k === "award" ? { html: '<label>Points<select class="bxf-select"><option>Attribute points</option></select></label><label>Amount<input class="bxf-input" type="number" value="3"></label>' } : null),
   charTools: () => ["award", "attr", "powerUp", "powerDown", "powerSet", "refill", "shortRest", "longRest"],
-  sceneState: () => ({ looting: true }) });
+  sceneState: () => ({ looting: true }), zones: { rows: () => ${JSON.stringify(ZROWS)}, save: async () => {} } });
 drawer.mount();
 document.querySelector(".bxf-gmd-pull").click();
 </script></body></html>`;
@@ -30,7 +37,7 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 760 } });
 await page.goto(pathToFileURL(file).href);
 await page.waitForTimeout(600);
 let failures = 0;
-for (const [label, steps] of [["items", []], ["chars", ['[data-gmtab="chars"]', '[data-gmt="award"]']], ["chars-attr", ['[data-gmtab="chars"]', '[data-gmt="attr"]']], ["scene", ['[data-gmtab="scene"]']], ["more", ['[data-gmtab="more"]']]]) {
+for (const [label, steps] of [["items", []], ["chars", ['[data-gmtab="chars"]', '[data-gmt="award"]']], ["chars-attr", ['[data-gmtab="chars"]', '[data-gmt="attr"]']], ["scene", ['[data-gmtab="scene"]']], ["zone", ['[data-zone="a"]']], ["more", ['[data-gmtab="more"]']]]) {
   for (const s of steps) { await page.click(s); await page.waitForTimeout(250); }
   await page.screenshot({ path: `${root}design/previews/gm-drawer-${label}.png` });
   const problems = await lintLayout(page, ".bxf-gmd__card");
