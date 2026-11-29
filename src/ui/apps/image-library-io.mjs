@@ -29,6 +29,11 @@ export function createLibraryIo(env) {
     cache.delete(`${source}:${target}`);
   }
 
+  /** Owner 2026-11-28: pictures added on disk must show without F5, so each opening starts from the server. */
+  function clear() {
+    cache.clear();
+  }
+
   function cached(source) {
     const out = new Map();
     for (const [k, v] of cache) if (k.startsWith(`${source}:`)) out.set(k, v);
@@ -79,7 +84,7 @@ export function createLibraryIo(env) {
     await FP().createDirectory(source, target, {});
   }
 
-  return { list, forget, cached, canUpload, upload, makeFolder, inUse };
+  return { list, forget, clear, cached, canUpload, upload, makeFolder, inUse };
 }
 
 function byName(a, b) {

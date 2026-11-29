@@ -159,7 +159,8 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
       });
       this.#albumHook = env.Hooks.on("updateSetting", (setting) => { if (setting.key?.endsWith(".imageAlbums") && this.rendered) this.render({ parts: ["tree", "grid", "foot", "head"] }); });
       // Opening reads the folder fresh: pictures added since (by Foundry's file picker, another user, on disk) show up.
-      scans.delete(`${this.s.source}:${this.s.path}`);
+      io.clear();
+      scans.clear();
       this.#load({ fresh: true });
     }
 
@@ -302,7 +303,7 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
       await this.render({ parts: ["head", "tree", "grid", "foot"] });
       const grid = this.element?.querySelector(".bxf-lib__main");
       if (grid) grid.scrollTop = 0;
-      return this.#load();
+      return this.#load({ fresh: true });
     }
 
     async #toggle(path) {
@@ -310,7 +311,7 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
       if (s.expanded.has(path)) s.expanded.delete(path);
       else {
         s.expanded.add(path);
-        await io.list(s.source, path).catch(() => null);
+        await io.list(s.source, path, { fresh: true }).catch(() => null);
       }
       this.render({ parts: ["tree"] });
     }
