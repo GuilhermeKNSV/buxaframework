@@ -2,6 +2,10 @@ import { MODULE_ID } from "../../data/module.mjs";
 import { createCodexClass } from "./codex.mjs";
 import { createMapView } from "./map-view.mjs";
 import { createBracketView } from "./bracket-view.mjs";
+import { createQuestView } from "./quest-view.mjs";
+import { createQuestPins } from "./quest-pins-ui.mjs";
+import { createBoardView } from "./board-view.mjs";
+import { readQuest, accept, step } from "../../core/journal/quest.mjs";
 
 /**
  * The Journal codex (board 96 A) at play time: the codex window, a Journal sheet that opens it (so opening any
@@ -14,9 +18,22 @@ import { createBracketView } from "./bracket-view.mjs";
 export function setupJournal({ env, gateway, BuxaAppMixin, authority = null }) {
   const { applications } = env.foundry;
   const isHidden = (doc) => doc?._source?.flags?.[MODULE_ID]?.tree !== undefined || doc?.getFlag?.(MODULE_ID, "treesFolder") === true || doc?.folder?.getFlag?.(MODULE_ID, "treesFolder") === true;
-  const views = { map: createMapView({ env, gateway }), tournament: createBracketView({ env, gateway }) };
-  const Codex = createCodexClass(applications, BuxaAppMixin, { env, gateway, views, isHidden });
+  let Codex = null;
   const open = (entryId = null) => Codex.open(entryId);
+  // Board 99: players' quest clicks (accept, advance) and board actions go through the GM.
+  const act = async (entry, payload) => {
+    if (entry.isOwner) return { ok: false };
+    const res = await authority?.request?.("journal.act", { uuid: entry.uuid, ...payload }).catch(() => null);
+    return { ok: res?.ok === true };
+  };
+  const pins = createQuestPins({ env, open: (id) => open(id) });
+  const views = {
+    map: createMapView({ env, gateway }), tournament: createBracketView({ env, gateway }),
+    quest: createQuestView({ env, gateway, act, pins }),
+    board: createBoardView({ env, gateway, act, open: (id) => open(id) })
+  };
+  Codex = createCodexClass(applications, BuxaAppMixin, { env, gateway, views, isHidden });
+  env.Hooks.once("ready", () => pins.mount());
 
   const Base = applications.sheets.journal.JournalEntrySheet;
   class BuxaJournalSheet extends Base {
@@ -43,6 +60,29 @@ export function setupJournal({ env, gateway, BuxaAppMixin, authority = null }) {
 
   // The open journal follows changes (a revealed fog cell, a new winner) on every client.
   env.Hooks.on("updateJournalEntry", (e) => { const app = applications.instances.get("bxf-codex"); if (app?.rendered && app.current === e.id) app.render(); });
+
+  // GM side: a player's quest click (accept; tick / count when the quest lets players advance) and board actions.
+  authority?.register?.("journal.act", async ({ payload, senderId }) => {
+    const user = env.game.users.get(senderId);
+    const entry = await env.foundry.utils.fromUuid(payload.uuid);
+    if (!user || !entry || !entry.testUserPermission(user, "OBSERVER")) throw new Error("not-allowed");
+    const j = entry._source?.flags?.[MODULE_ID]?.journal;
+    if (j?.type === "quest") {
+      const q = readQuest(j.quest);
+      let next;
+      if (payload.action === "accept") next = accept(q, user.id);
+      else if (payload.action === "step") {
+        const o = q.objectives.find((x) => x.id === payload.id);
+        const mine = q.acceptBy === "party" ? q.accepted.length > 0 : q.accepted.includes(user.id);
+        if (q.advance !== "players" || !mine || q.status !== "accepted" || !o || o.hidden) throw new Error("not-allowed");
+        next = step(q, payload.id, Math.sign(Number(payload.delta)) || 1);
+      } else throw new Error("not-allowed");
+      await entry.update({ [`flags.${MODULE_ID}.journal.quest`]: next });
+      return { ok: true };
+    }
+    if (j?.type === "board") return views.board.handle(entry, user, payload);
+    throw new Error("not-allowed");
+  });
 
   // GM side: a player who owns an item linked to a journal may see that journal (as an observer).
   authority?.register?.("journal.read", async ({ payload, senderId }) => {

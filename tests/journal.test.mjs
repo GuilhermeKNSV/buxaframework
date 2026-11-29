@@ -108,3 +108,65 @@ describe("tournament journals (board 97)", async () => {
     expect(readBracket({ slots: ["a", "b", "c"] }).slots).toHaveLength(4);
   });
 });
+
+describe("quest journals (board 99)", async () => {
+  const { readQuest, accept, step, hasAccepted, questView, questEdit, progressOf, rewardsToGive } = await import("../src/core/journal/quest.mjs");
+  const base = () => readQuest({ rarity: "rare", level: 5, objectives: [{ id: "a", text: "Find the mill", kind: "tick" }, { id: "b", text: "Kill goblins", kind: "counter", need: 10 }, { id: "c", text: "The secret", hidden: true }],
+    rewards: [{ id: "r1", kind: "coins", amount: 50, coin: "Item.gp" }, { id: "r2", kind: "item", uuid: "Item.dagger", hidden: true }, { id: "r3", kind: "unknown" }] });
+  it("accepting: each player, or the party once anyone accepts", () => {
+    const q = accept(base(), "u1");
+    expect(q.status).toBe("accepted");
+    expect([hasAccepted(q, "u1"), hasAccepted(q, "u2")]).toEqual([true, false]);
+    expect(hasAccepted({ ...q, acceptBy: "party" }, "u2")).toBe(true);
+    expect(accept({ ...q, status: "done" }, "u2").accepted).toEqual(["u1"]);
+  });
+  it("objectives tick and count within their limits; progress counts the visible ones", () => {
+    let q = step(base(), "a");
+    q = step(step(q, "b", 1), "b", 1);
+    expect(q.objectives.map((o) => o.have)).toEqual([1, 2, 0]);
+    expect(step(q, "b", -5).objectives[1].have).toBe(0);
+    expect(progressOf(q)).toBe(0.5);
+  });
+  it("players see ??? for hidden parts; the GM sees everything", () => {
+    const v = questView(base(), false);
+    expect(v.objectives[2]).toMatchObject({ text: "", hidden: true });
+    expect(v.rewards.map((r) => r.kind)).toEqual(["coins", "unknown", "unknown"]);
+    expect(questView(base(), true).rewards[1].uuid).toBe("Item.dagger");
+    expect(rewardsToGive(base())).toEqual([{ kind: "coins", uuid: "Item.gp", amount: 50 }, { kind: "item", uuid: "Item.dagger", amount: 1 }]);
+  });
+  it("GM edits", () => {
+    let q = questEdit(base(), { kind: "field", field: "level", value: "200" });
+    expect(q.level).toBe(99);
+    q = questEdit(q, { kind: "add", list: "objectives", id: "d" });
+    q = questEdit(q, { kind: "set", list: "objectives", id: "d", patch: { text: "Return", kind: "counter", need: 3 } });
+    expect(readQuest(q).objectives.at(-1)).toMatchObject({ text: "Return", kind: "counter", need: 3, have: 0 });
+    expect(questEdit(q, { kind: "remove", list: "rewards", id: "r1" }).rewards).toHaveLength(2);
+  });
+});
+
+describe("board journals (board 99)", async () => {
+  const { readBoard, boardEdit, boardView, mergePlayerEdit, angleAt } = await import("../src/core/journal/board.mjs");
+  it("adds, moves, turns, strings and removes things", () => {
+    let b = readBoard({});
+    b = boardEdit(b, { kind: "add", random: 0.5, thing: { id: "n1", kind: "note", text: "Clue", x: 100, y: 100 } });
+    b = boardEdit(b, { kind: "add", random: 0, thing: { id: "i1", kind: "image", src: "a.png", x: 300, y: 200 } });
+    expect(b.things.map((t) => t.rot)).toEqual([0, -5]);
+    b = boardEdit(b, { kind: "move", id: "n1", x: 5000, y: -3 });
+    expect(b.things[0]).toMatchObject({ x: 1200, y: 0 });
+    b = boardEdit(b, { kind: "link", a: "n1", b: "i1" });
+    expect(b.links).toEqual([{ a: "n1", b: "i1" }]);
+    expect(boardEdit(b, { kind: "link", a: "i1", b: "n1" }).links).toEqual([]);
+    b = boardEdit(b, { kind: "front", id: "n1" });
+    expect(b.things.map((t) => t.id)).toEqual(["i1", "n1"]);
+    expect(boardEdit(b, { kind: "remove", id: "n1" })).toMatchObject({ links: [] });
+    expect(angleAt(0, 0, 10, 10)).toBe(45);
+  });
+  it("players don't see hidden things, and can't touch them or the settings on a shared board", () => {
+    let b = readBoard({ edit: "all", things: [{ id: "a", kind: "note", text: "x" }, { id: "s", kind: "note", text: "secret", hidden: true }] });
+    expect(boardView(b, false).things.map((t) => t.id)).toEqual(["a"]);
+    const proposed = { ...boardView(b, false), edit: "gm", bg: "slate", things: [{ id: "a", kind: "note", text: "moved", x: 10, y: 10 }, { id: "p", kind: "note", text: "new" }] };
+    b = mergePlayerEdit(b, proposed);
+    expect(b.things.map((t) => t.id)).toEqual(["s", "a", "p"]);
+    expect([b.edit, b.bg]).toEqual(["all", "cork"]);
+  });
+});

@@ -10,7 +10,7 @@ import { isPlainObject } from "../deep.mjs";
  * - Map, Tournament: their own flags (core/journal/map, core/journal/bracket).
  */
 export const JOURNAL_VERSION = 1;
-export const JOURNAL_TYPES = Object.freeze(["writing", "image", "map", "tournament"]);
+export const JOURNAL_TYPES = Object.freeze(["writing", "image", "map", "tournament", "quest", "board"]);
 export const IMAGE_LIMIT = 200;
 const ID = /^[A-Za-z0-9]{1,24}$/;
 

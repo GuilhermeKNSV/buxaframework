@@ -5227,13 +5227,17 @@
         "writing": "Writing",
         "image": "Image",
         "map": "Map",
-        "tournament": "Tournament"
+        "tournament": "Tournament",
+        "quest": "Quest",
+        "board": "Board"
       },
       "TypeHint": {
         "writing": "Lore, NPCs, quests. Headings, pictures, [[links]], secret blocks.",
         "image": "A gallery. Each picture can be hidden and revealed.",
         "map": "A picture with landmarks, notes, fog and the party marker.",
-        "tournament": "Pick actors, build the bracket, choose winners."
+        "tournament": "Pick actors, build the bracket, choose winners.",
+        "quest": "A player quest: objectives, rewards, Accept.",
+        "board": "A bulletin board: pin journals, pictures, notes, items."
       },
       "NewName": "journal",
       "Name": "Journal name",
@@ -5300,6 +5304,126 @@
         "Hint": "Click a name to make it the winner (again to undo). Right-click a name to hide or reveal it.",
         "Reset": "Start over",
         "ResetAsk": "Clear the bracket and every result? The participants stay picked."
+      },
+      "Q": {
+        "Quest": "quest",
+        "LevelN": "Level {n}",
+        "GivenBy": "Given by {name}",
+        "Objectives": "Objectives",
+        "Rewards": "Rewards",
+        "NoObjectives": "No objectives yet.",
+        "NoRewards": "No rewards listed.",
+        "Untitled": "(no text yet)",
+        "Accept": "Accept quest",
+        "Pin": "Pin to screen",
+        "Unpin": "Unpin",
+        "Edit": "Edit",
+        "DoneEditing": "Done",
+        "StatusLabel": "Status",
+        "Status": {
+          "open": "Open",
+          "accepted": "Accepted",
+          "done": "Done",
+          "failed": "Failed"
+        },
+        "StampAccepted": "Accepted",
+        "StampDone": "Completed",
+        "StampFailed": "Failed",
+        "Give": "Give rewards",
+        "Given": "Rewards of “{name}” given to {n} character(s).",
+        "AcceptedBy": "Accepted by {names}",
+        "NeedGm": "The GM has to be online for that.",
+        "Picture": "Pick a picture",
+        "Level": "Level",
+        "Giver": "Given by",
+        "Text": "Description",
+        "TextPlaceholder": "What is going on, and what do the players have to do?",
+        "Objective": "Objective",
+        "ObjPlaceholder": "Kill goblins",
+        "Kind": "Kind",
+        "Tick": "Tick",
+        "Counter": "Counter",
+        "Need": "How many",
+        "AddObjective": "Add objective",
+        "Reward": "Reward",
+        "Pick": "Pick…",
+        "Amount": "Amount",
+        "AddReward": "Add reward",
+        "RewardKind": {
+          "item": "Item",
+          "skill": "Skill",
+          "coins": "Coins",
+          "unknown": "??? (secret)"
+        },
+        "Advance": "Who ticks objectives",
+        "AdvanceBy": {
+          "gm": "Only the GM",
+          "players": "Players too"
+        },
+        "AcceptBy": "Accepted by",
+        "AcceptKind": {
+          "player": "Each player",
+          "party": "The party"
+        },
+        "Pinned": "Quests"
+      },
+      "Bd": {
+        "Picture": "Picture",
+        "Note": "Note",
+        "Journal": "Journal or quest",
+        "String": "String",
+        "StringPick": "Click two things…",
+        "Settings": "Board settings",
+        "Hint": "Drag to move, the corner to turn, right-click for more. Drop items, skills and journals from the sidebar.",
+        "Who": "Who may edit",
+        "Bg": "Background",
+        "Pins": "Pins",
+        "Strings": "Strings",
+        "Opt": {
+          "edit": {
+            "gm": "GM only",
+            "all": "GM & players"
+          },
+          "bg": {
+            "cork": "Cork",
+            "wood": "Wood",
+            "slate": "Slate",
+            "image": "Picture"
+          },
+          "pin": {
+            "pin": "Red pin",
+            "tape": "Tape",
+            "none": "None"
+          },
+          "strings": {
+            "true": "Red",
+            "false": "Off"
+          }
+        },
+        "Empty": "Nothing pinned yet.",
+        "EmptyEditor": "Nothing pinned yet. Add a picture or a note above, or drop things from the sidebar.",
+        "NewNote": "New note (double-click to write)",
+        "Missing": "(gone)",
+        "CanTake": "take it",
+        "Open": "Open",
+        "Caption": "Caption",
+        "Front": "Bring to front",
+        "Remove": "Remove from the board",
+        "MakeTake": "Players can take it",
+        "MakeLook": "Players can only look",
+        "Take": {
+          "journal": "Take (keep it in your journals)",
+          "quest": "Take (keep it in your journals)",
+          "item": "Take it",
+          "skill": "Learn it"
+        },
+        "Took": {
+          "journal": "It is in your journals now.",
+          "quest": "It is in your journals now.",
+          "item": "It is in your inventory now.",
+          "skill": "Learned."
+        },
+        "NotYours": "You can't open that one yet."
       }
     }
   }

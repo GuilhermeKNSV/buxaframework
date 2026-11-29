@@ -746,3 +746,7 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 
 ## Named zones (board 99) — check in Foundry
 - Zones tool → New zones are "Named"; draw one. Click its label: name shown, subtitle, style (Center / Corner / Cinematic), colour, seconds, sound, only the first time. Walk a token in: the name shows on that player's screen and fades.
+
+## Quest and Board journals (board 99) — check in Foundry
+- Codex "+" → Quest. GM: Edit (picture, rarity, level, giver, text, objectives tick / counter and hidden, rewards item / skill / coins / ???, who ticks, accepted by each player or the party), Status, "Give rewards" once Done (items go to the characters of who accepted). Player: Accept (stamp lands), tick / count if allowed, "Pin to screen" (small list, drag its header).
+- Codex "+" → Board. + Picture, + Note (double-click to write), + Journal or quest, drop items / skills / journals from the sidebar. Drag to move, the round handle at the corner to turn, String then click two things. Right-click: players can take / only look, hide, bring to front, remove. Board settings: who may edit, background, pins, strings. Players right-click → Take (journal readable for them; item to inventory and off the board; skill learned).

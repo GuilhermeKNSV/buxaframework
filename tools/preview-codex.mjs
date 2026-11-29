@@ -9,6 +9,8 @@ import { codexTree, flatRows, JOURNAL_TYPES } from "../src/core/journal/journal.
 import { createMapView } from "../src/ui/journal/map-view.mjs";
 import { fogPaint } from "../src/core/journal/map.mjs";
 import { createBracketView } from "../src/ui/journal/bracket-view.mjs";
+import { createQuestView } from "../src/ui/journal/quest-view.mjs";
+import { createBoardView } from "../src/ui/journal/board-view.mjs";
 import { seed, setWinner, toggleSlot } from "../src/core/journal/bracket.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -57,13 +59,32 @@ views.bracket = { ...base, rows: rows("e"), entry: { id: "e", name: "The Iron Cu
 views["bracket-player"] = { ...base, rows: rows("e"), entry: { id: "e", name: "The Iron Cup", type: "tournament", typeLabel: "Tournament", canEdit: false, tournament: true, ...(await bv.context(brEntry(false, setWinner(setWinner(br, "1:1", 0), "2:0", 0)), {})) } };
 views["bracket-setup"] = { ...base, rows: rows("e"), entry: { id: "e", name: "The Iron Cup", type: "tournament", typeLabel: "Tournament", canEdit: true, tournament: true, ...(await bv.context(brEntry(true, {}), { bracketDraft: ["Actor.a0", "Actor.a2", "Actor.a4"] })) } };
 
+// Board 99: a Quest journal (player after Accept, GM editing) and a Board journal (cork, strings, a poster, a note).
+const F2 = (k, d) => Object.entries(d).reduce((s, [x, v]) => s.split(`{${x}}`).join(String(v)), L(k));
+const docs = { "Item.gp": { name: "Gold", img: IMG2 }, "Item.dg": { name: "Moonsteel Dagger", img: IMG2, flags: { buxaframework: { item: { rarity: "rare" } } } }, "JournalEntry.q": { name: "Goblin Trouble", _source: { flags: { buxaframework: { journal: { type: "quest", quest: { rarity: "rare", level: 5, text: "Clear the old mill of goblins before the harvest.", rewards: [{ id: "r1", kind: "coins", amount: 50, coin: "Item.gp" }, { id: "r3", kind: "unknown" }] } } } } } }, "JournalEntry.a": { name: "The Salt Guild", visible: true, pages: { contents: [{ type: "text", text: { content: "<p>Runs every pier in Port Varren. Master: Odda Kreel. Ask about the white knot.</p>" } }] } } };
+const qEnv = { game: { i18n: { localize: L, format: F2 }, user: { id: "u1" }, users: { get: () => ({ name: "Aria" }) }, items: { contents: [] }, settings: { get: () => ({ coins: [] }) }, journal: { contents: [] } }, foundry: { utils: { fromUuidSync: (u) => docs[u] ?? null } } };
+const qv = createQuestView({ env: qEnv, gateway: null, act: null, pins: { has: () => false } });
+const questRaw = { img: IMG, rarity: "rare", level: 5, giver: "Odda Kreel", text: "Something has been stealing grain from the old mill. The miller is paying for anyone brave enough to clear it out.",
+  objectives: [{ id: "a", text: "Find the old mill", kind: "tick", have: 1 }, { id: "b", text: "Kill goblins", kind: "counter", need: 10, have: 3 }, { id: "c", text: "Who sent them?", hidden: true }],
+  rewards: [{ id: "r1", kind: "coins", amount: 50, coin: "Item.gp" }, { id: "r2", kind: "item", uuid: "Item.dg" }, { id: "r3", kind: "unknown" }], advance: "players", status: "accepted", accepted: ["u1"] };
+const qEntry = (gm) => ({ id: "q", isOwner: gm, _source: { flags: { buxaframework: { journal: { schemaVersion: 1, type: "quest", quest: questRaw } } } } });
+views.quest = { ...base, rows: rows("b"), entry: { id: "q", name: "Goblin Trouble", type: "quest", typeLabel: "Quest", canEdit: false, quest: true, ...(await qv.context(qEntry(false), { questFresh: null })) } };
+views["quest-edit"] = { ...base, rows: rows("b"), entry: { id: "q", name: "Goblin Trouble", type: "quest", typeLabel: "Quest", canEdit: true, quest: true, ...(await qv.context(qEntry(true), { questEditing: "q" })) } };
+const bv2 = createBoardView({ env: { ...qEnv, game: { ...qEnv.game, journal: { contents: [] } } }, gateway: null, act: null, open: null });
+const boardRaw = { bg: "cork", pin: "pin", strings: true, things: [
+  { id: "j", kind: "journal", uuid: "JournalEntry.a", x: 200, y: 180, rot: -4 }, { id: "p", kind: "image", src: IMG, text: "Seen at the docks", x: 590, y: 330, rot: 5 },
+  { id: "n", kind: "note", text: "Who paid the guard? Ledger page 3 missing!", x: 990, y: 170, rot: 3 }, { id: "q", kind: "quest", uuid: "JournalEntry.q", x: 300, y: 540, rot: 2 },
+  { id: "i", kind: "item", uuid: "Item.dg", take: "take", x: 960, y: 560, rot: -3 }], links: [{ a: "j", b: "p" }, { a: "p", b: "n" }] };
+views.board = { ...base, rows: rows("b"), entry: { id: "bd", name: "Investigation", type: "board", typeLabel: "Board", canEdit: true, board: true, ...(await bv2.context({ id: "bd", isOwner: true, _source: { flags: { buxaframework: { journal: { type: "board", board: boardRaw } } } } }, {})) } };
+const boardScript = '<script>window.addEventListener("load",()=>{const v=document.querySelector("[data-bd-view]");const s=document.querySelector("[data-bd-space]");if(!v)return;const k=v.clientWidth/1200;s.style.transform="scale("+k+")";v.style.height=Math.round(750*k)+"px";});</script>';
+
 const fogScript = (gm) => `<script>window.addEventListener("load",()=>{const c=document.querySelector("[data-mj-canvas]");if(!c)return;const img=c.parentElement.querySelector("img");const f=${JSON.stringify(fog)};c.width=img.clientWidth;c.height=img.clientHeight;const g=c.getContext("2d");g.fillStyle="rgb(5,7,12)";c.style.opacity=${gm ? '"0.6"' : '"1"'};const cw=c.width/f.cols,ch=c.height/f.rows;for(let j=0;j<f.rows;j++)for(let i=0;i<f.cols;i++)if(f.open[j*f.cols+i]!=="1")g.fillRect(Math.floor(i*cw),Math.floor(j*ch),Math.ceil(cw),Math.ceil(ch));});</script>`;
 
 const browser = await chromium.launch();
 let bad = 0;
 for (const [name, ctx] of Object.entries(views)) {
   for (const [label, w, h] of [["", 1100, 680], ["-narrow", 760, 620]]) {
-    const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}</head><body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-codex", title: "Codex", body: tpl(ctx), width: w, height: h })}${name.startsWith("map") ? fogScript(name === "map") : ""}</body></html>`;
+    const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}</head><body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-codex", title: "Codex", body: tpl(ctx), width: w, height: h })}${name.startsWith("map") ? fogScript(name === "map") : ""}${name === "board" ? boardScript : ""}</body></html>`;
     const file = `${root}design/previews/codex-${name}${label}.html`;
     writeFileSync(file, html);
     const page = await browser.newPage({ viewport: { width: w + 40, height: h + 40 } });
