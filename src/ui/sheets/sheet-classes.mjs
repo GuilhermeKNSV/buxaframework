@@ -38,6 +38,8 @@ import { setupForms } from "../forms/forms-setup.mjs";
 import { createSceneAreas } from "../scene/scene-areas.mjs";
 import { setupJournal } from "../journal/journal-setup.mjs";
 import { createWallet } from "../economy/wallet.mjs";
+import { setupSummons } from "../summons/summons-setup.mjs";
+import { createSummonConfigClass } from "../summons/summon-config.mjs";
 import { notices } from "../base/notices.mjs";
 import { createDnaSettingsClass } from "../dna/dna-settings.mjs";
 import { addCanvasDropGuard } from "../../services/canvas-drops.mjs";
@@ -351,11 +353,14 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   areas.mount();
   // Board 100: currency balances, Exchange, and Convert on coin items.
   const wallet = createWallet({ env, gateway });
+  // Board 100: Summons (calling, keeping, auras) and the GM-only Summon settings window.
+  if (itemUse && progression) setupSummons({ env, authority, itemUse, progression, effects });
+  const SummonConfig = createSummonConfigClass(applications, BuxaAppMixin, { env, gateway });
   // Board 96 A: the Journal codex (and the sheet that opens it).
   invTab?.setExtraMenu?.(wallet.menu);
   const journal = setupJournal({ env, gateway, BuxaAppMixin, authority });
   itemUse?.addUseGate?.((item) => areas.gate(item));
-  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, forms, areas, wallet, env, npc, dropTable, skillsPanel, treesTab, dnaTab, openDna: DnaSettings ? (a) => DnaSettings.open(a) : null, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
+  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, forms, areas, wallet, openSummonConfig: (a) => SummonConfig.open(a), env, npc, dropTable, skillsPanel, treesTab, dnaTab, openDna: DnaSettings ? (a) => DnaSettings.open(a) : null, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
     showcase: looks && ShowcaseConfig ? { read: (a) => looks.readShowcase(a), set: (a, p) => looks.setShowcase(a, p), config: (a) => ShowcaseConfig.open(a) } : null });
   // NPCs get the same sheet as their default (spec sheets R2, R16: one sheet, two presentations).
   class NpcSheet extends ActorSheet {}

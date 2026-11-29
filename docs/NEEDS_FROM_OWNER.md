@@ -755,3 +755,9 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - Buxa settings → Economy: your old coin ladder shows as group "coins" with "Turn item into number" on. Add currencies (Soul Shards, Arena Points…), group them to exchange, link a coin item and its worth, turn currencies off. Money is: Numbers / Coin items / Both.
 - Character sheet: balance chips under the header; Exchange (shows what you get and what stays). Right-click a coin item → Convert.
 - Shop price editor and quest coin rewards pick a currency; buying uses balances first, then coin items; change goes back as balance.
+
+## Summons (board 100) — check in Foundry
+- New actor → Summon preset. On its sheet (GM): "Summon settings": which attributes and resources show, Skills / Effects / Inventory / Equipment, and auras (range, who, effect or stack, while inside / on entering / each turn, stays N turns after leaving).
+- Item or skill → Configure → Summons: which summon, one / several (at most N) / new replaces old, until dismissed or some turns, keep-up cost, needed item (owned / equipped / used up on call / used each turn), ends when.
+- Use it (GM online): the summon's token appears next to the user; chat says so. In combat: keep-up paid at the start of the summoner's turn, timed ones count down at its end; chat says why one ends.
+- Hover a summon (GM or its summoner): who called it, turns left, cost, aura rings, Dismiss. Auras give their effect when tokens move into range and take "while inside" ones away when they leave.

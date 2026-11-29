@@ -1,7 +1,7 @@
 /**
  * NPC mode and GM overrides (M7; spec sheets R16, R22–R28; owner boards 29 A and 30). Pure.
  *
- * Actor flag `npc` = { schemaVersion, kind: "npc" | "boss" | "mob", overrides: { [attrId]: { value?, modifier?, dice? } } }
+ * Actor flag `npc` = { schemaVersion, kind: "npc" | "boss" | "mob" | "summon" (board 100), overrides: { [attrId]: { value?, modifier?, dice? } } }
  * - Kind (owner 2026-11-14): every NPC uses the quick sheet; a Boss stands out in combat, a Mob is a label. A missing or
  *   unknown kind reads as "npc". The old `mode` (quick / visual) is ignored and dropped on the next write.
  * - An override replaces the computed result for that field (owner answer 12): item bonuses, rebirth caps and
@@ -10,7 +10,7 @@
 import { isPlainObject } from "../deep.mjs";
 
 export const NPC_VERSION = 1;
-export const NPC_KINDS = Object.freeze(["npc", "boss", "mob"]);
+export const NPC_KINDS = Object.freeze(["npc", "boss", "mob", "summon"]);
 export const OVERRIDE_FIELDS = Object.freeze(["value", "modifier", "dice"]);
 export const OVERRIDE_LIMITS = Object.freeze({ value: [0, 999999], modifier: [-99999, 99999], dice: [1, 100] });
 

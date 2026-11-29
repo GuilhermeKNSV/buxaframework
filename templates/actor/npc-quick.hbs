@@ -1,6 +1,6 @@
 {{!-- Quick NPC page (M7, board 29 A): attributes as tiles, proficiencies as chips. Partial "bxf-npc-quick". --}}
 <div class="bxf-npcq">
-  <div class="bxf-ps__section">
+  {{#if attributes.length}}<div class="bxf-ps__section">
     <span class="bxf-cap">{{localize "BUXA.Npc.Attributes"}}</span>
     {{#if pointsAttr}}<div class="bxf-ps__points{{#if pointsAttr.available}} has-points{{/if}}"><b>{{pointsAttr.available}}</b><span>{{pointsAttr.label}}</span></div>{{/if}}
   </div>
@@ -13,7 +13,7 @@
       {{#if editedMark}}<button type="button" class="bxf-npc-mark bxf-npcq__mark" data-npc-clear="{{id}}" aria-label="{{localize "BUXA.Npc.ClearEdited"}}">{{localize "BUXA.Npc.Edited"}} ✕</button>{{/if}}
     </div>
     {{/each}}
-  </div>
+  </div>{{/if}}
   {{#if proficiencies.show}}{{#if proficiencies.rows.length}}
   <span class="bxf-cap">{{proficiencies.label}}</span>
   <div class="bxf-npcq__chips">{{#each proficiencies.rows}}<button type="button" class="bxf-npcq__chip" data-action="bxfRollMenu" data-kind="proficiency" data-id="{{id}}">{{label}} <b>{{modifier}}</b></button>{{/each}}</div>

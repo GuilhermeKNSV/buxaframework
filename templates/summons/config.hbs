@@ -1,0 +1,24 @@
+<div class="bxf-sumcfg">
+  <p class="bxf-config__desc">{{localize "BUXA.Summon.SettingsHint"}}</p>
+  <div class="bxf-sumcfg__cap">{{localize "BUXA.Summon.ShowsAttributes"}}</div>
+  <div class="bxf-chips">{{#each attributes}}<button type="button" class="bxf-chip{{#if on}} is-on{{/if}}" data-action="bxfSumList" data-field="attributes" data-id="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
+  <div class="bxf-sumcfg__cap">{{localize "BUXA.Summon.ShowsResources"}}</div>
+  <div class="bxf-chips">{{#each resources}}<button type="button" class="bxf-chip{{#if on}} is-on{{/if}}" data-action="bxfSumList" data-field="resources" data-id="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
+  <div class="bxf-sumcfg__cap">{{localize "BUXA.Summon.Sections"}}</div>
+  <div class="bxf-chips">{{#each sections}}<button type="button" class="bxf-chip{{#if on}} is-on{{/if}}" data-action="bxfSumToggle" data-field="{{field}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
+  <div class="bxf-sumcfg__cap">{{localize "BUXA.Summon.Auras"}}</div>
+  {{#each auras}}
+  <div class="bxf-sumcfg__aura">
+    <div class="bxf-sumcfg__line"><input type="text" data-aura="{{id}}" data-field="name" value="{{name}}" placeholder="{{localize "BUXA.Summon.AuraName"}}" aria-label="{{localize "BUXA.Summon.AuraName"}}">
+      <input type="number" min="1" max="30" data-aura="{{id}}" data-field="range" value="{{range}}" aria-label="{{localize "BUXA.Summon.Range"}}"><span>{{localize "BUXA.Summon.Squares"}}</span>
+      <button type="button" class="bxf-sumcfg__x" data-action="bxfSumAuraRemove" data-id="{{id}}" aria-label="{{localize "BUXA.Summon.RemoveAura"}}">✕</button></div>
+    <div class="bxf-sumcfg__line"><span class="bxf-sumcfg__lbl">{{localize "BUXA.Summon.WhoLabel"}}</span><select data-aura="{{id}}" data-field="who" aria-label="{{localize "BUXA.Summon.WhoLabel"}}">{{#each whoOpts}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      {{#if isCat}}<select data-aura="{{id}}" data-field="cat" aria-label="{{localize "BUXA.Cat.Title"}}">{{#each catOpts}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}</div>
+    <div class="bxf-sumcfg__line"><span class="bxf-sumcfg__lbl">{{localize "BUXA.Summon.Gives"}}</span><select data-aura="{{id}}" data-field="effect" aria-label="{{localize "BUXA.Summon.Gives"}}">{{#each effectOpts}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+    <div class="bxf-sumcfg__line"><span class="bxf-sumcfg__lbl">{{localize "BUXA.Summon.HowLabel"}}</span><select data-aura="{{id}}" data-field="how" aria-label="{{localize "BUXA.Summon.HowLabel"}}">{{#each howOpts}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      {{#if isInside}}<span>{{localize "BUXA.Summon.Linger"}}</span><input type="number" min="0" max="20" data-aura="{{id}}" data-field="linger" value="{{linger}}" aria-label="{{localize "BUXA.Summon.Linger"}}"><span>{{localize "BUXA.Summon.TurnsWord"}}</span>{{/if}}</div>
+  </div>
+  {{/each}}
+  <button type="button" class="bxf-sumcfg__add" data-action="bxfSumAura">+ {{localize "BUXA.Summon.AddAura"}}</button>
+  <p class="bxf-config__desc">{{localize "BUXA.Summon.AuraHint"}}</p>
+</div>

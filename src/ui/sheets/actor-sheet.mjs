@@ -1,5 +1,6 @@
 import { createNpcTools } from "./npc-tools.mjs";
 import { formBarView } from "../forms/form-bar.mjs";
+import { summonSheet, summonParts } from "../summons/summon-config.mjs";
 import { revealItem } from "./reveal-item.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
@@ -18,7 +19,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Buxa player sheet (M3). Thin: every rule lives in the progression service / core; this class
  * turns clicks into service calls and renders. deps: { progression, uiState, env }.
  */
-export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, forms = null, areas = null, wallet = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, skillsPanel = null, treesTab = null, dnaTab = null, openDna = null }) {
+export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, forms = null, areas = null, wallet = null, openSummonConfig = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, skillsPanel = null, treesTab = null, dnaTab = null, openDna = null }) {
   const { HandlebarsApplicationMixin, DialogV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -61,6 +62,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
     // The header (effects strip) redraws when the user changes how effects are shown.
     static BXF_SUBSCRIPTIONS = [{ event: "setting.changed", parts: ["header"], filter: (_app, p) => String(p?.key).startsWith("effects") }];
 
+    _configureRenderParts(options) { return summonParts(super._configureRenderParts(options), this.document); }
+
     #last = null;
     get actor() { return this.document; }
     get #uiKey() { return `${env.game.world.id}:${env.game.user.id}:${this.actor.uuid}`; }
@@ -101,6 +104,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       };
       // Owner 2026-11-28: on Basic a DNA field reads like the others, a small picture and the name of the active DNA.
       for (const f of out.fields ?? []) if (f.isDna) f.dna = dna?.header?.[f.id] ?? null;
+      // Board 100: a Summon shows only what the GM turned on.
+      summonSheet(out, actor, { env, L, F });
       return out;
     }
 
@@ -110,7 +115,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       this.#wireDrag(this.element, this.bxfScope);
       invTab?.wire(this);
       fxStrip?.wire(this);
-      this.bxfScope.listen(this.element, "click", (e) => { const b = e.target.closest?.("[data-form-end]"); if (b && forms) forms.end(this.document, b.dataset.formEnd); });
+      this.bxfScope.listen(this.element, "click", (e) => { const b = e.target.closest?.("[data-form-end]"); if (b && forms) forms.end(this.document, b.dataset.formEnd); if (e.target.closest?.("[data-summon-cfg]")) openSummonConfig?.(this.document); });
       npcTools?.wire(this);
       dropTable?.wire(this);
       skillsPanel?.wire(this);

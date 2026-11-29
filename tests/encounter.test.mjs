@@ -151,9 +151,9 @@ describe("combat pane view (M10-4)", () => {
 
 import { actorPresets, newActorData } from "../src/core/creation/new-document.mjs";
 describe("new actor presets (M11b, R21, board 39 A)", () => {
-  it("Player, NPC, Boss, Mob only (owner 2026-11-14)", () => {
-    expect(actorPresets(["character", "npc", "vehicle", "group", "encounter"]).map((p) => p.id)).toEqual(["player", "npc", "boss", "mob"]);
-    expect(actorPresets(["npc"]).map((p) => p.id)).toEqual(["npc", "boss", "mob"]);
+  it("Player, NPC, Boss, Mob, Summon (owner 2026-11-14; board 100)", () => {
+    expect(actorPresets(["character", "npc", "vehicle", "group", "encounter"]).map((p) => p.id)).toEqual(["player", "npc", "boss", "mob", "summon"]);
+    expect(actorPresets(["npc"]).map((p) => p.id)).toEqual(["npc", "boss", "mob", "summon"]);
   });
   it("an NPC preset stores its kind; a name is needed", () => {
     const presets = actorPresets(["character", "npc"]);

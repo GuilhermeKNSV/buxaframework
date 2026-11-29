@@ -2,12 +2,12 @@
 <section class="bxf-tab-panel bxf-ps__panel{{#if npcSheet}} is-npc-inv{{/if}}" data-bxf-tab-group="sheet" data-bxf-tab="{{#if npcSheet}}basic{{else}}inventory{{/if}}">
   <!-- Equipment and inventory side by side (owner 2026-11-09: Foundry windows are not made for long sheets); they wrap on a narrow window. -->
   <div class="bxf-invpage">
-  {{> bxf-inv-eq}}
+  {{#unless sumNoEq}}{{> bxf-inv-eq}}{{/unless}}
   {{!-- While the inventory floats in its own window the sheet shows equipment only (owner 2026-11-09). --}}
   {{!-- Owner 2026-11-29: the inventory and the skills stay in one column, so a small inventory beside the equipment
        does not leave the skills alone at the bottom. --}}
   <div class="bxf-invpage__side">
-  {{#unless inv.floating}}{{> bxf-inv-grid}}{{/unless}}
+  {{#unless inv.floating}}{{#unless sumNoInv}}{{> bxf-inv-grid}}{{/unless}}{{/unless}}
   {{#if sk}}{{> bxf-skills-panel}}{{/if}}
   </div>
   {{#if drops}}{{> bxf-drop-table drops}}{{/if}}

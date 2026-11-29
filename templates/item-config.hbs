@@ -33,6 +33,21 @@
       {{/if}}
       </div></div>{{/if}}
     {{#if rpc}}<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="roleplay">{{> bxf-rp-config rpc}}</section>{{/if}}
+    {{!-- Board 100: the summon this item or skill calls, and how it is kept. --}}
+    {{#if sumc}}<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="summons">
+      <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Summon.Page"}}</h2><p class="bxf-config__desc">{{localize "BUXA.Summon.PageDesc"}}</p></div></header>
+      <div class="bxf-card2 bxf-formc"><div class="bxf-card2__body bxf-stack">
+        {{#if sumc.none}}<p class="bxf-config__desc">{{localize "BUXA.Summon.NoSummons"}}</p>{{/if}}
+        <div class="bxf-formc__row"><select data-path="summon.uuid" aria-label="{{localize "BUXA.Summon.Page"}}">{{#each sumc.summons}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+        {{#if sumc.on}}
+        <div class="bxf-formc__row"><span class="bxf-formc__lbl">{{localize "BUXA.Summon.HowMany"}}</span><div class="bxf-seg bxf-seg--sm">{{#each sumc.count}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>{{#if sumc.several}}<span class="bxf-config__desc">{{localize "BUXA.Summon.Max"}}</span><input type="text" class="bxf-num" inputmode="numeric" data-path="summon.max" data-type="int" value="{{sumc.max}}" aria-label="{{localize "BUXA.Summon.Max"}}">{{/if}}</div>
+        <div class="bxf-formc__row"><span class="bxf-formc__lbl">{{localize "BUXA.Summon.LastsLabel"}}</span><div class="bxf-seg bxf-seg--sm">{{#each sumc.lasts}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>{{#if sumc.timed}}<input type="text" class="bxf-num" inputmode="numeric" data-path="summon.turns" data-type="int" value="{{sumc.turns}}" aria-label="{{localize "BUXA.Summon.Turns"}}"><span class="bxf-config__desc">{{localize "BUXA.Summon.Turns"}}</span>{{/if}}</div>
+        <div class="bxf-formc__row"><span class="bxf-formc__lbl">{{localize "BUXA.Summon.KeepUp"}}</span>{{#if sumc.upkeepOn}}<input type="text" class="bxf-num" inputmode="numeric" data-path="summon.upkeep.amount" data-type="int" value="{{sumc.upkeepAmount}}" aria-label="{{localize "BUXA.Summon.KeepUp"}}">{{/if}}<select data-path="summon.upkeep.resource" aria-label="{{localize "BUXA.Summon.KeepUp"}}">{{#each sumc.upkeepRes}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{#if sumc.upkeepOn}}<span class="bxf-config__desc">{{localize "BUXA.Summon.EachTurn"}}</span>{{/if}}</div>
+        <div class="bxf-formc__row"><span class="bxf-formc__lbl">{{localize "BUXA.Summon.NeedsItem"}}</span><select data-path="summon.need.uuid" aria-label="{{localize "BUXA.Summon.NeedsItem"}}">{{#each sumc.needItems}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{#if sumc.needOn}}<div class="bxf-seg bxf-seg--sm">{{#each sumc.needHow}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>{{/if}}</div>
+        <div class="bxf-formc__row bxf-formc__list"><span class="bxf-formc__lbl">{{localize "BUXA.Summon.EndsLabel"}}</span>{{#each sumc.ends}}<button type="button" class="bxf-chip{{#if on}} is-on{{/if}}" data-seg-path="summon.ends" data-seg-value="{{key}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
+        {{/if}}
+      </div></div>
+    </section>{{/if}}
     {{!-- Board 95 A: a form's own page (how long, keep-up cost, look, skills and items, after it ends). --}}
     {{#if formc}}<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="form">
       <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Form.Cfg.title"}}</h2><p class="bxf-config__desc">{{localize "BUXA.Form.Cfg.desc"}}</p></div></header>

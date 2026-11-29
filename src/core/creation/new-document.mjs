@@ -59,7 +59,7 @@ export function newItemData(d) {
 export function actorPresets(types) {
   const out = [];
   if (types.includes("character")) out.push({ id: "player", type: "character" });
-  if (types.includes("npc")) out.push({ id: "npc", type: "npc", kind: "npc" }, { id: "boss", type: "npc", kind: "boss" }, { id: "mob", type: "npc", kind: "mob" });
+  if (types.includes("npc")) out.push({ id: "npc", type: "npc", kind: "npc" }, { id: "boss", type: "npc", kind: "boss" }, { id: "mob", type: "npc", kind: "mob" }, { id: "summon", type: "npc", kind: "summon" });
   return out;
 }
 

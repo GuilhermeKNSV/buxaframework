@@ -27,7 +27,7 @@ import { findCopies, saveForAll, askSaveForAll } from "./save-for-all.mjs";
 import { buildConfigNav, dnaFitsView, dnaGrantsFor } from "./config-nav.mjs";
 import { dnaGrantEdit } from "./dna-grant-config.mjs";
 import { wireConfigFind } from "./config-find.mjs";
-import { chargeEdit } from "./charges-context.mjs"; import { diceEdit } from "./dice-edit.mjs"; import { previewSource, rewardCardView, rewardCardEdit } from "./evolution-preview.mjs"; import { categoryTagsView, wireCategoryConfig } from "./category-config.mjs"; import { formConfigView, formEdit, wireFormConfig, formChoices } from "./form-config.mjs";
+import { chargeEdit } from "./charges-context.mjs"; import { diceEdit } from "./dice-edit.mjs"; import { previewSource, rewardCardView, rewardCardEdit } from "./evolution-preview.mjs"; import { categoryTagsView, wireCategoryConfig } from "./category-config.mjs"; import { formConfigView, formEdit, wireFormConfig, formChoices } from "./form-config.mjs"; import { summonRuleView, summonRuleEdit } from "../summons/summon-config.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { descriptionOf } from "../../core/items/writing.mjs";
 import { ART_DEFAULT } from "./shape-context.mjs";
@@ -191,7 +191,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
     async _prepareContext(options) {
       const context = await super._prepareContext(options);
       const out = this.#context(context);
-      out.cats = categoryTagsView(env, this.draft); out.formc = formConfigView(this.draft, { L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), resources: resourceChoices?.() ?? [], cats: out.cats.all, errors: this.errors, nameOf: (u) => env.foundry.utils.fromUuidSync?.(u)?.name ?? null, choices: formChoices(env, this.item, effects) });
+      out.cats = categoryTagsView(env, this.draft); out.formc = formConfigView(this.draft, { L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), resources: resourceChoices?.() ?? [], cats: out.cats.all, errors: this.errors, nameOf: (u) => env.foundry.utils.fromUuidSync?.(u)?.name ?? null, choices: formChoices(env, this.item, effects) }); out.sumc = summonRuleView(this.draft, { env, L: (k) => env.game.i18n.localize(k), resources: resourceChoices?.() ?? [] });
       out.dnaFits = this.draft.kind === "dna" ? dnaFitsView(this.draft, env.game.settings.get(MODULE_ID, "progression")) : null;
       out.dnaGrants = !["dna", "effect"].includes(this.draft.kind) ? dnaGrantsFor(this.draft, env, this.errors) : null;
       // Board 84 A: the left list from what this item uses.
@@ -353,7 +353,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         this.render({ parts: ["body", "preview"] });
         return;
       }
-      const de = (this.rewardEdit && rewardCardEdit(this.draft, path, raw)) || diceEdit(this.draft, path, raw, { label: (p) => env.game.i18n.localize(`BUXA.Config.DicePurposeLabel.${p}`) }) || formEdit(this.draft, path, raw);
+      const de = (this.rewardEdit && rewardCardEdit(this.draft, path, raw)) || diceEdit(this.draft, path, raw, { label: (p) => env.game.i18n.localize(`BUXA.Config.DicePurposeLabel.${p}`) }) || formEdit(this.draft, path, raw) || summonRuleEdit(this.draft, path, raw);
       if (de) this.draft = de; else if (path === "name") this.draftName = String(raw);
       else if (path === "itemImg") this.draftImg = String(raw).trim() || this.item.img;
       else if (path === "uses.on") {

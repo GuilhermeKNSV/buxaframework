@@ -2539,7 +2539,8 @@
         "player": "Player",
         "npc": "NPC",
         "boss": "Boss",
-        "mob": "Mob"
+        "mob": "Mob",
+        "summon": "Summon"
       }
     },
     "Bag": {
@@ -2745,7 +2746,8 @@
       "Kind": {
         "npc": "NPC",
         "boss": "Boss",
-        "mob": "Mob"
+        "mob": "Mob",
+        "summon": "Summon"
       },
       "KindHint": "NPC: anyone the GM plays. Boss: stands out in combat. Mob: an enemy NPC (more to come; a label for now).",
       "Override": "{name} · GM override",
@@ -5455,6 +5457,103 @@
           "skill": "Learned."
         },
         "NotYours": "You can't open that one yet."
+      }
+    },
+    "Summon": {
+      "Settings": "Summon settings",
+      "SettingsHint": "Only what you turn on shows on this summon's sheet. Players never see these settings.",
+      "ShowsAttributes": "Attributes it shows",
+      "ShowsResources": "Resources it shows (HP is one)",
+      "Sections": "Sections",
+      "Section": {
+        "skills": "Skills",
+        "effects": "Effects and stacks",
+        "inventory": "Inventory",
+        "equipment": "Equipment"
+      },
+      "Auras": "Auras",
+      "AuraName": "Aura name",
+      "Range": "Range",
+      "Squares": "squares",
+      "RemoveAura": "Remove aura",
+      "AddAura": "Aura",
+      "WhoLabel": "Reaches",
+      "Who": {
+        "allies": "Allies",
+        "enemies": "Enemies",
+        "everyone": "Everyone",
+        "summoner": "Its summoner",
+        "category": "A category"
+      },
+      "Gives": "Gives",
+      "PickEffect": "Pick an effect or stack",
+      "HowLabel": "How",
+      "How": {
+        "inside": "While inside",
+        "enter": "On entering",
+        "turn": "Each turn inside"
+      },
+      "Linger": "stays",
+      "TurnsWord": "turns after leaving",
+      "AuraHint": "Allies and enemies follow token disposition (friendly / hostile). The rings show when you or the summoner hover the summon.",
+      "Aura": "Aura",
+      "CalledBy": "Called by {name}",
+      "TurnsLeft": "{n} turns left",
+      "Each": "−{n} {res} each turn",
+      "Dismiss": "Dismiss",
+      "Page": "Summons",
+      "PageDesc": "Using this calls a summon next to the user. Cost to use (Dice page) is paid when calling.",
+      "PickSummon": "Calls no summon",
+      "NoSummons": "No summons yet: make an actor with the Summon preset first.",
+      "HowMany": "How many",
+      "Count": {
+        "one": "One",
+        "several": "Several",
+        "replace": "New replaces old"
+      },
+      "Max": "At most",
+      "LastsLabel": "Lasts",
+      "Lasts": {
+        "dismissed": "Until dismissed",
+        "turns": "Some turns"
+      },
+      "Turns": "Turns",
+      "KeepUp": "Keep-up cost",
+      "EachTurn": "each turn",
+      "NeedsItem": "Needs an item",
+      "NoItem": "No item",
+      "Need": {
+        "owned": "Owned",
+        "equipped": "Equipped",
+        "used": "Used up on call",
+        "each": "Used each turn"
+      },
+      "EndsLabel": "Ends when",
+      "Ends": {
+        "cantPay": "It can't be paid",
+        "itemGone": "The item is gone",
+        "summonerDown": "The summoner drops"
+      },
+      "Why": {
+        "needs-item": "You need the item for this summon.",
+        "needs-equipped": "Equip the item for this summon first.",
+        "already-out": "That summon is already out.",
+        "too-many": "You can't call more of these.",
+        "no-gm": "The GM has to be online to place a summon.",
+        "missing": "That summon no longer exists.",
+        "failed": "The summon could not be placed."
+      },
+      "Chat": {
+        "called": "{who} calls {name}",
+        "turns": "lasts {n} turns",
+        "upkeep": "−{n} {res} each turn",
+        "end": {
+          "dismissed": "{name} is dismissed.",
+          "turns": "{name}'s time is up.",
+          "cant-pay": "{name} fades: {who} could not pay for it.",
+          "item-gone": "{name} fades: {who} no longer has what keeps it.",
+          "down": "{name} vanishes as {who} drops."
+        }
       }
     }
   }
