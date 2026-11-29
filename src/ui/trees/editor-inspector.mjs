@@ -27,7 +27,9 @@ export function inspectorView(draft, sel, tab, rankAt, ctx) {
       mode: "tree",
       counts: F("BUXA.TreeEd.Counts", { nodes: Object.keys(draft.nodes).length, links: draft.links.length, groups: draft.groups.length }),
       problems: treeProblems(draft).map((p) => L(`BUXA.TreeEd.Problem.${p}`)),
-      bg: draft.bg ?? "", flow: draft.flow !== false
+      bg: draft.bg ?? "", flow: draft.flow !== false,
+      // Board 91: show only N nodes ahead (the whole tree).
+      fog: { on: draft.fog?.on === true, ahead: draft.fog?.ahead ?? 1 }
     };
   }
   if (nodes.length > 1) return { mode: "many", count: F("BUXA.TreeEd.Selected", { n: nodes.length }) };
@@ -45,7 +47,9 @@ export function inspectorView(draft, sel, tab, rankAt, ctx) {
     node: {
       label: n.label, img: n.img, color: nodeColor(n, draft.color), hasColor: Boolean(n.color), start: n.start, lore: n.lore,
       size: seg("Size", ["sm", "lg"], n.size), shape: seg("Shape", ["square", "round"], n.shape), hidden: seg("Hidden", ["no", "shape", "none"], n.hidden).map((o) => ({ ...o, say: L(`BUXA.TreeEd.HiddenSay.${o.id}`) })),
-      rarities: RARITIES.map((id) => ({ id, label: L(`BUXA.Rarity.${id}`), on: id === n.rarity, color: rarityColorVar(id) }))
+      rarities: RARITIES.map((id) => ({ id, label: L(`BUXA.Rarity.${id}`), on: id === n.rarity, color: rarityColorVar(id) })),
+      // Board 91: from this node on, only N nodes ahead.
+      fog: { on: n.fog?.on === true, ahead: n.fog?.ahead ?? 1 }
     },
     ranks: n.ranks.map((x, i) => ({ i, label: String(i + 1), on: i === r, cost: x.cost, count: x.rewards.length })),
     rankCount: n.ranks.length, multi: n.ranks.length > 1,

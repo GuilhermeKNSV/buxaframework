@@ -17,6 +17,13 @@
   </div>
   <button type="button" class="bxf-ti__check" role="switch" aria-checked="{{flow}}" data-ins-do="flow"><i class="fa-{{#if flow}}solid fa-square-check{{else}}regular fa-square{{/if}}" inert></i> {{localize "BUXA.TreeEd.Flow"}}</button>
 </div>
+{{!-- Board 91: players see only N nodes ahead; the rest read "?". --}}
+<div class="bxf-ti__sec">
+  <span class="bxf-ti__cap">{{localize "BUXA.TreeEd.FogCap"}}</span>
+  <button type="button" class="bxf-ti__check" role="switch" aria-checked="{{fog.on}}" data-ins-do="fog"><i class="fa-{{#if fog.on}}solid fa-square-check{{else}}regular fa-square{{/if}}" inert></i> {{localize "BUXA.TreeEd.FogOn"}}</button>
+  {{#if fog.on}}<label class="bxf-ti__fog"><input type="number" min="0" max="20" data-ins="fogAhead" value="{{fog.ahead}}" aria-label="{{localize "BUXA.TreeEd.FogAhead"}}"><span>{{localize "BUXA.TreeEd.FogAhead"}}</span></label>{{/if}}
+  <p class="bxf-ti__say">{{localize "BUXA.TreeEd.FogSay"}}</p>
+</div>
 {{/if}}
 
 {{#if (eq mode "group")}}
@@ -65,6 +72,10 @@
   <span class="bxf-seg bxf-seg--sm bxf-ti__wrap">{{#each node.hidden}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-ins-seg="hidden" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span>
   {{!-- Board 87 A: one line saying what players see. --}}
   {{#each node.hidden}}{{#if on}}<p class="bxf-ti__say">{{say}}</p>{{/if}}{{/each}}
+  {{!-- Board 91: from this node on, only N nodes ahead. --}}
+  <button type="button" class="bxf-ti__switch{{#if node.fog.on}} is-on{{/if}}" data-ins-do="nodeFog" aria-pressed="{{node.fog.on}}"><i></i><span>{{localize "BUXA.TreeEd.NodeFogOn"}}</span></button>
+  {{#if node.fog.on}}<label class="bxf-ti__fog"><input type="number" min="0" max="20" data-ins="nodeFogAhead" value="{{node.fog.ahead}}" aria-label="{{localize "BUXA.TreeEd.FogAhead"}}"><span>{{localize "BUXA.TreeEd.FogAhead"}}</span></label>
+  <p class="bxf-ti__say">{{localize "BUXA.TreeEd.NodeFogSay"}}</p>{{/if}}
 </div>
 {{/if}}
 

@@ -1,4 +1,5 @@
 import { isPlainObject } from "../deep.mjs";
+import { readFog } from "./fog.mjs";
 import { RARITY_HEX } from "../rarity.mjs";
 
 /**
@@ -104,7 +105,9 @@ export function readNode(id, n) {
     start: n.start === true, lore: str(n.lore, TREE_LIMITS.text),
     ranks: ranks.length ? ranks : [{ cost: 1, rewards: [] }],
     needs: (Array.isArray(n.needs) ? n.needs : []).slice(0, TREE_LIMITS.needs).map(readNeed).filter(Boolean),
-    hidden: pick(n.hidden, HIDDEN, "no")
+    hidden: pick(n.hidden, HIDDEN, "no"),
+    // Board 91: from this node on, only N nodes ahead show (core/trees/fog).
+    fog: readFog(n.fog)
   };
 }
 
@@ -146,6 +149,8 @@ export function readTree(flag) {
   return {
     schemaVersion: TREE_VERSION, name: str(flag.name, TREE_LIMITS.name) || "Skill tree", img: str(flag.img, 400), color: color(flag.color, "#d9b25a"),
     bg: str(flag.bg, 400), flow: flag.flow !== false,
+    // Board 91: the whole tree shows only N nodes ahead.
+    fog: readFog(flag.fog),
     look: pick(flag.look, LOOKS, "framed"), refunds: pick(flag.refunds, REFUNDS, "players"), progress: pick(flag.progress, PROGRESS, "individual"),
     earn: {
       levels: { on: e.levels?.on !== false, every: int(e.levels?.every, 1, TREE_LIMITS.every, 1), points: int(e.levels?.points, 1, TREE_LIMITS.points, 1) },

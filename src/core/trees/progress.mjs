@@ -1,5 +1,6 @@
 import { isPlainObject } from "../deep.mjs";
 import { graphOf, groupNodes, capstoneGroup } from "./tree.mjs";
+import { foggedNodes } from "./fog.mjs";
 
 /**
  * Progress in a skill tree (board 59). Pure.
@@ -152,6 +153,8 @@ export function nodeState(tree, prog, id, ctx) {
   // Board 60: an exclusive choice already made on the other end of an "or" link.
   const chosen = rank === 0 ? (graphOf(tree).excl.get(id) ?? []).find((o) => (prog.ranks[o] ?? 0) > 0) ?? null : null;
   if (chosen) return { state: "locked", rank, max, next: { cost: node.ranks[0].cost }, reason: "excluded", excludedBy: chosen, needs };
+  // Board 91: further than the tree (or a node before it) lets players see: a "?".
+  if (rank === 0 && foggedNodes(tree, prog).has(id)) return { state: "hidden", rank, max, next: null, reason: "fog", needs, show: true };
   if (rank === 0 && node.hidden !== "no" && !(needsOk && path)) return { state: "hidden", rank, max, next: null, reason: "needs", needs, show: node.hidden === "shape" };
   if (rank >= max) return { state: "maxed", rank, max, next: null, reason: "max", needs };
   const next = { cost: node.ranks[rank].cost, cur: node.ranks[rank].cur ?? "" };

@@ -70,6 +70,9 @@ export function createPanelInput({ env, share, newId, abilities = () => [] }) {
         case "noBg": return ed.commit({ ...t, bg: "" }, { reindex: false });
         case "noGroupBg": return ed.commit(E.patchGroup(t, ed.sel.group, { bg: "" }), { reindex: false });
         case "flow": return ed.commit({ ...t, flow: t.flow === false }, { reindex: false });
+        // Board 91: show only N nodes ahead — for the whole tree, or from this node on.
+        case "fog": return ed.commit({ ...t, fog: { on: !(t.fog?.on === true), ahead: t.fog?.ahead ?? 1 } }, { reindex: false });
+        case "nodeFog": { const n = t.nodes[id]; return ed.commit(E.patchNode(t, id, { fog: { on: !(n?.fog?.on === true), ahead: n?.fog?.ahead ?? 1 } }), { reindex: false }); }
         case "allSm": return ed.commit(all({ size: "sm" }), { reindex: false });
         case "allLg": return ed.commit(all({ size: "lg" }), { reindex: false });
         case "allSquare": return ed.commit(all({ shape: "square" }), { reindex: false });
@@ -110,6 +113,8 @@ export function createPanelInput({ env, share, newId, abilities = () => [] }) {
         case "groupCap": return ed.commit(E.patchGroup(t, ed.sel.group, { capstone: v }), keep);
         case "groupName": return ed.commit(E.patchGroup(t, ed.sel.group, { name: v.slice(0, 80) }), keep);
         case "groupColor": return ed.commit(E.patchGroup(t, ed.sel.group, { color: v }), keep);
+        case "fogAhead": return ed.commit({ ...t, fog: { on: true, ahead: Math.max(0, Math.min(20, Math.round(num) || 0)) } }, keep);
+        case "nodeFogAhead": return ed.commit(E.patchNode(t, id, { fog: { on: true, ahead: Math.max(0, Math.min(20, Math.round(num) || 0)) } }), keep);
         case "allColor": return ed.commit(ed.sel.nodes.reduce((acc, x) => E.patchNode(acc, x, { color: v }), t), keep);
         default: return null;
       }
