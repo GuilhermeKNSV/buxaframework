@@ -51,15 +51,39 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
     const s = stOf(sheet);
     if (!mine.some((t) => t.id === s.treeId)) s.treeId = mine[0]?.id ?? null;
     const cur = s.treeId ? trees.view(s.treeId, actor) : null;
+    // Board 91 A: only the points this tree's nodes cost (its own points, and the point types any rank asks for).
+    const ranks = cur ? Object.values(cur.tree.nodes).flatMap((n) => n.ranks ?? []) : [];
+    const usesPoints = !ranks.length || ranks.some((r) => !r.cur && (r.cost ?? 0) > 0);
+    const usedCur = new Set(ranks.map((r) => r.cur).filter(Boolean));
     return {
       none: !mine.length, isGM: env.game.user.isGM,
       trees: mine.map((t) => { const left = leftIn(t.id, actor); return { id: t.id, name: t.tree.name, color: t.tree.color, img: t.tree.img, on: t.id === s.treeId, left, ready: left > 0 }; }),
       unspent: mine.some((t) => leftIn(t.id, actor) > 0),
-      points: cur ? { left: cur.points.left, text: cur.nextAt ? F("BUXA.TreeSheet.NextAt", { level: cur.nextAt }) : "" } : null,
+      points: cur && usesPoints ? { left: cur.points.left, text: cur.nextAt ? F("BUXA.TreeSheet.NextAt", { level: cur.nextAt }) : "" } : null,
       // Board 60 B: the tree's point types beside its points.
-      currencies: cur ? cur.tree.currencies.map((c) => ({ name: c.name, img: c.img, color: c.color, left: cur.currencies?.[c.id]?.left ?? 0 })) : [],
+      currencies: cur ? cur.tree.currencies.filter((c) => usedCur.has(c.id) || !ranks.length).map((c) => ({ name: c.name, img: c.img, color: c.color, left: cur.currencies?.[c.id]?.left ?? 0 })) : [],
       build: cur ? buildUi?.context(s.treeId, actor) ?? null : null
     };
+  }
+
+  /**
+   * Board 91 A: the tree's Build menu and the GM's Manage button sit in the sheet's window bar (they show only while
+   * the Skill trees tab is open; CSS). Called after each render: the freshly drawn ones move up.
+   */
+  function mountHead(sheet) {
+    const header = sheet.window?.header;
+    if (!header) return;
+    let box = header.querySelector("[data-tt-head]");
+    if (!box) {
+      box = env.document.createElement("div");
+      box.className = "bxf-tt-head";
+      box.dataset.ttHead = "";
+      header.querySelector(".window-title")?.after(box);
+    }
+    const bar = sheet.element.querySelector(".bxf-tt__bar");
+    // A freshly drawn bar hands its buttons up (once); no Skill trees tab at all empties the box.
+    if (bar && !bar.dataset.moved) { box.replaceChildren(...bar.querySelectorAll(".bxf-tt__build, .bxf-tt__manage")); bar.dataset.moved = "1"; }
+    else if (!sheet.element.querySelector(".bxf-tt")) box.replaceChildren();
   }
 
   function wire(sheet) {
@@ -172,6 +196,7 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
 
   /** After each render: (re)attach the canvas, keep this tree's view, redraw the minimap and a pinned card. */
   function afterRender(sheet) {
+    mountHead(sheet);
     const host = sheet.element.querySelector("[data-tt-stage]");
     const s = stOf(sheet);
     if (!host || !s.treeId) { s.canvas?.destroy(); s.canvas = null; return; }

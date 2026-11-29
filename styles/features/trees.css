@@ -59,7 +59,7 @@
   .bxf .bxf-tt__pts { display: flex; align-items: baseline; gap: 6px; }
   .bxf .bxf-tt__pts b { color: var(--bxf-text-strong); font: 700 22px var(--bxf-font-display); }
   .bxf .bxf-tt__pts small { color: var(--bxf-ink-muted); font-size: 12px; }
-  .bxf .window-content button.bxf-tt__manage { flex: none; width: auto; height: 28px; }
+  .bxf :is(.window-content, .window-header) button.bxf-tt__manage { flex: none; width: auto; height: 28px; }
   .bxf .bxf-tt__stage { position: relative; flex: 1 1 auto; min-height: 420px; overflow: hidden; border: 1px solid var(--bxf-line); background: var(--bxf-surface-0); }
   .bxf .bxf-tcv__canvas { position: absolute; inset: 0; display: block; touch-action: none; cursor: grab; }
   .bxf .bxf-tt__tools { position: absolute; top: 8px; left: 8px; z-index: 2; display: flex; gap: 4px; }
@@ -215,21 +215,21 @@
   .bxf .bxf-ti__need.is-wrap .bxf-ti__in { order: 2; }
   /* Board 60 C: the build picker */
   .bxf .bxf-tt__build { position: relative; flex: none; }
-  .bxf .window-content button.bxf-tt__buildbtn { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-ink-muted); font: 500 12px var(--bxf-font-sans); cursor: pointer; }
-  .bxf .window-content button.bxf-tt__buildbtn:hover, .bxf .window-content button.bxf-tt__buildbtn[aria-expanded="true"] { border-color: var(--bxf-accent); }
+  .bxf :is(.window-content, .window-header) button.bxf-tt__buildbtn { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-ink-muted); font: 500 12px var(--bxf-font-sans); cursor: pointer; }
+  .bxf :is(.window-content, .window-header) button.bxf-tt__buildbtn:hover, .bxf :is(.window-content, .window-header) button.bxf-tt__buildbtn[aria-expanded="true"] { border-color: var(--bxf-accent); }
   .bxf .bxf-tt__buildbtn b { max-width: 160px; overflow: hidden; color: var(--bxf-text-strong); font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
   .bxf .bxf-tt__builds { position: absolute; top: calc(100% + 4px); right: 0; z-index: 5; display: flex; flex-direction: column; gap: 4px; width: 280px; padding: 8px; border: 1px solid var(--bxf-accent); background: var(--bxf-surface-0); box-shadow: 0 14px 30px rgba(0, 0, 0, .6); animation: bxf-tt-in 160ms ease-out both; }
   .bxf .bxf-tt__builds[hidden] { display: none; }
   .bxf .bxf-tt__brow { display: flex; align-items: stretch; gap: 2px; }
-  .bxf .window-content button.bxf-tt__bpick { display: flex; flex: 1; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; height: 42px; padding: 0 10px; border: 1px solid var(--bxf-line); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-text-body); text-align: left; cursor: pointer; }
-  .bxf .window-content button.bxf-tt__bpick:hover { border-color: var(--bxf-accent); }
+  .bxf :is(.window-content, .window-header) button.bxf-tt__bpick { display: flex; flex: 1; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; height: 42px; padding: 0 10px; border: 1px solid var(--bxf-line); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-text-body); text-align: left; cursor: pointer; }
+  .bxf :is(.window-content, .window-header) button.bxf-tt__bpick:hover { border-color: var(--bxf-accent); }
   .bxf .bxf-tt__brow.is-on button.bxf-tt__bpick { border-color: var(--bxf-accent); background: color-mix(in srgb, var(--bxf-accent) 14%, var(--bxf-surface-1)); }
   .bxf .bxf-tt__bpick b { max-width: 100%; overflow: hidden; color: var(--bxf-text-strong); font: 600 13px var(--bxf-font-sans); white-space: nowrap; text-overflow: ellipsis; }
   .bxf .bxf-tt__bpick small { color: var(--bxf-ink-muted); font-size: 11.5px; }
-  .bxf .window-content button.bxf-tt__bico { flex: none; width: 32px; height: 42px; padding: 0; border: 1px solid var(--bxf-line); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-ink-muted); cursor: pointer; }
-  .bxf .window-content button.bxf-tt__bico:hover { border-color: var(--bxf-accent); color: var(--bxf-text-strong); }
-  .bxf .window-content button.bxf-tt__badd { display: flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0; border: 1px dashed var(--bxf-line-strong); border-radius: 0; background: none; color: var(--bxf-text-body); font: 500 12.5px var(--bxf-font-sans); cursor: pointer; }
-  .bxf .window-content button.bxf-tt__badd:hover { border-color: var(--bxf-accent); color: var(--bxf-text-strong); }
+  .bxf :is(.window-content, .window-header) button.bxf-tt__bico { flex: none; width: 32px; height: 42px; padding: 0; border: 1px solid var(--bxf-line); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-ink-muted); cursor: pointer; }
+  .bxf :is(.window-content, .window-header) button.bxf-tt__bico:hover { border-color: var(--bxf-accent); color: var(--bxf-text-strong); }
+  .bxf :is(.window-content, .window-header) button.bxf-tt__badd { display: flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0; border: 1px dashed var(--bxf-line-strong); border-radius: 0; background: none; color: var(--bxf-text-body); font: 500 12.5px var(--bxf-font-sans); cursor: pointer; }
+  .bxf :is(.window-content, .window-header) button.bxf-tt__badd:hover { border-color: var(--bxf-accent); color: var(--bxf-text-strong); }
   .bxf .bxf-tt__bsay { margin: 2px 0 0; color: var(--bxf-ink-muted); font-size: 11.5px; }
   /* Board 60 D: the GM overview, history, the table grant in chat */
   .bxf-tree-overview .window-content { display: flex; flex-direction: column; min-height: 0; }
@@ -392,4 +392,12 @@
   .bxf .bxf-trees__feed span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   @media (prefers-reduced-motion: reduce) { .bxf.bxf-trees-tab button.bxf-trees__start, .bxf .bxf-trees__card { transition: none; } }
   .bxf.bxf-trees-tab { position: relative; }
+}
+
+/* Board 91 A: Build and Manage in the window bar, only while the Skill trees tab is open. */
+@layer bxf.features {
+  .bxf .bxf-tt-head { display: none; align-items: center; gap: 6px; margin-left: 8px; }
+  .bxf.application:has(.bxf-tt.is-active) .bxf-tt-head { display: inline-flex; }
+  .bxf .window-header .bxf-tt-head button.bxf-tt__buildbtn, .bxf .window-header .bxf-tt-head button.bxf-tt__manage { height: 24px; padding: 0 9px; font: 600 11.5px var(--bxf-font-sans); letter-spacing: 0.03em; text-transform: none; border-radius: 0; }
+  .bxf .window-header .bxf-tt-head .bxf-tt__builds { text-transform: none; letter-spacing: 0; }
 }
