@@ -40,7 +40,7 @@ const items = [
   { id: "key", name: "Strange Key", img: icon("sundries/misc/key-brass.webp"), rarity: "common" }
 ].map((i) => ({ quantity: 1, shape: [[0, 0]], nativeEquipped: false, weaponLike: false, ...i }));
 const layout = defaultEquipmentLayout();
-const cfg = { ...defaultInventoryConfig(), mode: "complex", columns: 10, rows: 4 };
+const cfg = { ...defaultInventoryConfig(), mode: "complex", columns: Number(process.env.BXF_COLS ?? 10), rows: Number(process.env.BXF_ROWS ?? 4) };
 const full = { ...emptyPlacements(), cells: { gem: { x: 0, y: 0, rot: 0 }, key: { x: 1, y: 0, rot: 0 }, bow: { x: 3, y: 0, rot: 0 } }, equip: {
   staff: { slot: "weapon-1", pos: 0 }, shield: { slot: "offhand-1", pos: 0 }, armor: { slot: "chestplate-1", pos: 0 }, amulet: { slot: "necklace-1", pos: 0 },
   ring1: { slot: "ring-1", pos: 0 }, gloves: { slot: "gloves-1", pos: 0 }, boots: { slot: "boots-1", pos: 0 }, belt: { slot: "belt-1", pos: 0 },

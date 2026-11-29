@@ -132,3 +132,10 @@
   }
   @media (prefers-reduced-motion: reduce) { .bxf .bxf-inv__item.is-reveal { animation-duration: 0.01s; outline: 2px solid var(--c, var(--bxf-accent)); } }
 }
+
+/* Owner 2026-11-29: a small inventory (5×5) is narrower than its title plate + weight + Sort; the frame keeps room for
+   them and centres the grid. */
+@layer bxf.features {
+  .bxf .bxf-inv__frame { min-width: 340px; }
+  .bxf .bxf-inv__frame > .bxf-inv__grid { margin-left: auto; margin-right: auto; }
+}

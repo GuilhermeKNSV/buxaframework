@@ -1,6 +1,8 @@
 /* Equipment panel on top of the Inventory tab (M5) — approved design: design/m5/project/Sheet.dc.html (owner reference). */
 @layer bxf.features {
-  .bxf .bxf-invpage { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 0 20px; }
+  .bxf .bxf-invpage { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 0 20px; padding-top: 4px; }
+  .bxf .bxf-invpage__side { flex: 0 1 auto; min-width: 0; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .bxf .bxf-invpage__side:empty { display: none; }
   /* Grows up to its full size, shrinks a little (slots are in %), wraps under the inventory only on a narrow window. */
   .bxf .bxf-eq { flex: 1 1 360px; display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 16px; margin-bottom: 12px; min-width: 0; max-width: 100%; }
   /* A framed scene: the GM's art (darkened by --eq-dim) over a dark textured default. */

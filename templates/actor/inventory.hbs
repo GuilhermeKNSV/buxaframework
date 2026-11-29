@@ -4,8 +4,12 @@
   <div class="bxf-invpage">
   {{> bxf-inv-eq}}
   {{!-- While the inventory floats in its own window the sheet shows equipment only (owner 2026-11-09). --}}
+  {{!-- Owner 2026-11-29: the inventory and the skills stay in one column, so a small inventory beside the equipment
+       does not leave the skills alone at the bottom. --}}
+  <div class="bxf-invpage__side">
   {{#unless inv.floating}}{{> bxf-inv-grid}}{{/unless}}
   {{#if sk}}{{> bxf-skills-panel}}{{/if}}
+  </div>
   {{#if drops}}{{> bxf-drop-table drops}}{{/if}}
   </div>
 </section>
