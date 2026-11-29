@@ -8,6 +8,9 @@ import { addEntry, removeEntry, moveEntry, configImpact } from "../../core/progr
 import { normalizeInventoryConfig } from "../../core/inventory/board.mjs";
 import { normalizeLootRules } from "../../core/loot/records.mjs";
 import { prepareSettingsView } from "./progression-settings-context.mjs";
+import { enhanceFormulaBoxes } from "../base/formula-box.mjs";
+import { formulaNames, resolverFor } from "../../core/progression/calculated.mjs";
+import { evaluateCalculated } from "../../core/formula/formula.mjs";
 
 /**
  * GM Player Sheet settings (spec progression R44-R64; design m3/Settings.dc.html).
@@ -83,6 +86,22 @@ export function createProgressionSettingsClass({ api }, BuxaAppMixin, { registry
       };
       this.bxfScope.listen(this.element, "input", onEdit);
       this.bxfScope.listen(this.element, "change", onEdit);
+    }
+
+    async _onRender(context, options) {
+      await super._onRender(context, options);
+      // ADR 0018: formula boxes, with the live answer for the first player character (the draft's formulas).
+      enhanceFormulaBoxes(this.element, { names: formulaNames(this.draft), sample: this.#sample() });
+    }
+
+    #sample() {
+      const actor = (env.game.actors?.contents ?? []).find((a) => a.type === "character" && a.hasPlayerOwner) ?? (env.game.actors?.contents ?? []).find((a) => a.type === "character");
+      if (!actor) return null;
+      try {
+        const st = progression.state(actor);
+        const { values } = evaluateCalculated(this.draft.calculated ?? [], resolverFor(st));
+        return { name: actor.name, resolve: resolverFor(st, values) };
+      } catch { return null; }
     }
 
     static #add(_e, el) {

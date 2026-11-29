@@ -11,6 +11,11 @@ import { getPath } from "../core/forms.mjs";
 import { readInstance, instanceIncreases } from "../core/effects/instances.mjs";
 import { readLoadout, slottedSkillIds, isSkillKind } from "../core/skills/skills.mjs";
 import { readDna, activeIds, dnaGate } from "../core/dna/dna.mjs";
+import { ABILITIES } from "../core/progression/config.mjs";
+import { evaluateCalculated } from "../core/formula/formula.mjs";
+import { resolverFor } from "../core/progression/calculated.mjs";
+
+const ABILITIES_SET = new Set(ABILITIES);
 
 /**
  * Progression on actors (ADR 0007, spec progression). All writes go through the gateway:
@@ -99,7 +104,12 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     const resources = cfg.resources.filter((r) => hasResource(r, actor.id, enabled)).map((r) => ({ ...resourceState(r, storedResource(actor, r), bonusFor("resource", r.id)), sources: listFor("resource", r.id) }));
     const pools = {};
     for (const pool of POOLS) pools[pool] = { awards: awardsOf(ledger, cfg, pool), spent: spentOf(ledger, pool), available: availableOf(ledger, cfg, pool) };
-    return { cfg, ledger, level: levelOf(ledger, cfg), attributes, proficiencies, resources, pools };
+    const level = levelOf(ledger, cfg);
+    // ADR 0018: calculated values (named formulas) from this character's numbers.
+    const base = { attributes, resources, proficiencies, level };
+    const { values, problems } = evaluateCalculated(cfg.calculated ?? [], resolverFor(base));
+    const calculated = (cfg.calculated ?? []).map((c) => ({ id: c.id, label: c.label, tag: c.tag, show: c.show !== false, value: values[c.id] ?? 0, problem: problems[c.id] ?? null }));
+    return { cfg, ledger, level, attributes, proficiencies, resources, pools, calculated, calcValues: values };
   }
 
   /** Write a new ledger computed from the current one; one retry when someone else wrote first. */
@@ -129,6 +139,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     const abilities = {};
     for (const a of cfg.attributes) {
       const v = st.attributes[a.id].projection;
+      if (!ABILITIES_SET.has(a.ability)) continue; // ADR 0018: Buxa-only attributes stay in Buxa.
       abilities[a.ability] = { value: Math.max(abilities[a.ability]?.value ?? 0, v) };
     }
     return gateway.update(actor, { system: { abilities } }, { context: { action: "progression-projection" } });

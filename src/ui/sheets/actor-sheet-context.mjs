@@ -97,6 +97,8 @@ export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, l
     pointsProf: pools.find((p) => p.id === "proficiency") ?? null,
     resources,
     attributes,
+    // ADR 0018: calculated values the sheet shows (number display of the world).
+    calculated: (state.calculated ?? []).filter((c) => c.show).map((c) => ({ id: c.id, label: c.label, tag: c.tag, value: Math.round(c.value * 100) / 100 })),
     collapseAllowed: cfg.collapse,
     proficiencies,
     otherStats: {

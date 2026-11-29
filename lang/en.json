@@ -896,7 +896,8 @@
         "other": "Other stats",
         "effects": "Effects",
         "inventory": "Inventory",
-        "loot": "Loot"
+        "loot": "Loot",
+        "calculated": "Calculated values"
       },
       "Feature": {
         "dice": "d20 roll",
@@ -1010,7 +1011,11 @@
         "everyone": "Everyone",
         "gm": "GM only"
       },
-      "DnaTabHint": "Who sees the DNA tab on character sheets. Active DNA works either way."
+      "DnaTabHint": "Who sees the DNA tab on character sheets. Active DNA works either way.",
+      "CalcHint": "Named formulas, like Ki Efetivo = Ki × (Controle ÷ 100). The sheet can show them, and every other formula can use them.",
+      "CalcShow": "Show on the sheet",
+      "AddCalc": "Add a calculated value",
+      "BuxaOnly": "Buxa only (not D&D)"
     },
     "Fx": {
       "Say": {
@@ -4777,6 +4782,21 @@
       "Colours": "Colours",
       "Fonts": "Fonts",
       "ShowsAs": "Shows as"
+    },
+    "Formula": {
+      "Box": "Formula",
+      "Empty": "Click names below, or type",
+      "For": "For",
+      "Math": "Math",
+      "Back": "Remove the last",
+      "NoMatch": "No name matches",
+      "Group": {
+        "a": "Attributes",
+        "r": "Resources",
+        "c": "Calculated",
+        "p": "Proficiencies",
+        "lv": "Progression"
+      }
     }
   }
 }

@@ -1,0 +1,82 @@
+import { describe as group, it, expect } from "vitest";
+import { parseFormula, evaluate, describe, formulaProblem, evaluateCalculated, usesItself, refsOf } from "../src/core/formula/formula.mjs";
+
+const vals = { "a:for": 12, "a:vel": 6, "a:ki": 40, "a:controle": 20, "r:ki.max": 80, "a:for.mod": 2, lv: 3 };
+const key = (r) => (r.kind === "lv" ? "lv" : `${r.kind}:${r.id}${r.field ? `.${r.field}` : ""}`);
+const resolve = (r) => vals[key(r)];
+const names = { "a:for": "FOR", "a:vel": "VEL", "a:ki": "Ki", "a:controle": "Controle", "c:kie": "Ki Efetivo" };
+const nameOf = (r) => names[key(r)] ?? key(r);
+const run = (t) => evaluate(parseFormula(t).ast, resolve);
+
+group("formula engine (ADR 0018)", () => {
+  it("does the maths with the usual order", () => {
+    expect(run("{a:for} × 2 + 5")).toBe(29);
+    expect(run("({a:vel} + {a:for}) * 2")).toBe(36);
+    expect(run("10 - 2 - 3")).toBe(5);
+    expect(run("-{a:vel} + 1")).toBe(-5);
+    expect(run("max({a:vel}, 10) + floor(7 / 2)")).toBe(13);
+    expect(run("{a:ki} × ({a:controle} ÷ 100)")).toBe(8);
+    expect(run("5 / 0")).toBe(0);
+    expect(run("{r:ki.max} + {a:for.mod} + {lv}")).toBe(85);
+    expect(run("0,5 * 4")).toBe(2);
+    expect(parseFormula("").ast).toBeNull();
+  });
+  it("says what is wrong in words", () => {
+    expect(parseFormula("{a:for} +").message).toBe("the formula ends too early");
+    expect(parseFormula("({a:for} + 2").message).toBe("a ) is missing");
+    expect(parseFormula("2 3").message).toBe("two values with no sign between them");
+    expect(parseFormula("FOR + 2").message).toBe('"FOR" is not a known name');
+    expect(formulaProblem("{a:gone} + 1", (r) => r.id !== "gone", () => "Gone")).toBe("Gone no longer exists");
+  });
+  it("writes the formula for people, with numbers when asked", () => {
+    const ast = parseFormula("{a:for} + ({c:kie} / 2)").ast;
+    expect(describe(ast, nameOf)).toBe("FOR + Ki Efetivo ÷ 2");
+    expect(describe(parseFormula("({a:for} + {a:vel}) * 2").ast, nameOf)).toBe("(FOR + VEL) × 2");
+    expect(describe(parseFormula("10 - (2 - 3)").ast, nameOf)).toBe("10 − (2 − 3)");
+    expect(describe(ast, nameOf, (r) => (r.kind === "c" ? 8 : resolve(r)))).toBe("FOR 12 + Ki Efetivo 8 ÷ 2");
+    expect(refsOf(ast).map(key)).toEqual(["a:for", "c:kie"]);
+  });
+  it("calculated values use each other, and a loop is caught", () => {
+    const list = [{ id: "kie", formula: "{a:ki} * ({a:controle} / 100)" }, { id: "soco", formula: "{a:for} + {c:kie} / 2" }, { id: "x", formula: "{c:y} + 1" }, { id: "y", formula: "{c:x}" }];
+    const r = evaluateCalculated(list, resolve);
+    expect(r.values.kie).toBe(8);
+    expect(r.values.soco).toBe(16);
+    expect(r.problems.x ?? r.problems.y).toBe("uses itself");
+    expect(usesItself(list, "x")).toBe(true);
+    expect(usesItself(list, "soco")).toBe(false);
+  });
+});
+
+import { defaultProgressionConfig, normalizeProgressionConfig } from "../src/core/progression/config.mjs";
+import { formulaNames, resolverFor, formulaLabel } from "../src/core/progression/calculated.mjs";
+import { addEntry } from "../src/core/progression/config-edit.mjs";
+group("calculated values and Buxa-only attributes (ADR 0018)", () => {
+  const cfg = () => {
+    const c = defaultProgressionConfig();
+    c.attributes[0] = { ...c.attributes[0], id: "ki", label: "Ki", tag: "KI", ability: "none" };
+    c.calculated = [{ id: "kie", label: "Ki Efetivo", tag: "KIE", formula: "{a:ki} * ({a:dex} / 100)", show: true }];
+    return c;
+  };
+  it("accepts a Buxa-only attribute and a good formula", () => {
+    expect(normalizeProgressionConfig(cfg()).errors).toEqual([]);
+  });
+  it("names the problem: unknown names, a loop, a broken formula", () => {
+    const c = cfg();
+    c.calculated.push({ id: "a", label: "A", formula: "{c:b}" }, { id: "b", label: "B", formula: "{c:a} + 1" }, { id: "x", label: "X", formula: "{a:gone} +" });
+    const errs = normalizeProgressionConfig(c).errors;
+    expect(errs).toContain("calculated[1].formula: uses itself (through the other values)");
+    expect(errs).toContain("calculated[3].formula: the formula ends too early");
+  });
+  it("lists the names a formula may use and reads a character's numbers", () => {
+    const names = formulaNames(cfg()).map((n) => n.label);
+    expect(names).toEqual(expect.arrayContaining(["KI", "Health", "Health max", "Ki Efetivo", "Level"]));
+    const st = { attributes: { ki: { value: 40, modifier: 8 } }, resources: [{ id: "hp", value: 5, max: 20 }], proficiencies: [], level: 3 };
+    const r = resolverFor(st, { kie: 8 });
+    expect([r({ kind: "a", id: "ki" }), r({ kind: "a", id: "ki", field: "mod" }), r({ kind: "r", id: "hp", field: "max" }), r({ kind: "c", id: "kie" }), r({ kind: "lv" })]).toEqual([40, 8, 20, 8, 3]);
+    expect(formulaLabel(cfg(), "{a:ki} * 2")).toBe("KI × 2");
+  });
+  it("adds a calculated value with a free id", () => {
+    const c = addEntry(addEntry(defaultProgressionConfig(), "calculated"), "calculated");
+    expect(c.calculated.map((x) => x.id)).toEqual(["calc1", "calc2"]);
+  });
+});

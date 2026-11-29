@@ -59,5 +59,8 @@
     {{/each}}
   </ol>
   {{/if}}
+  {{#if calculated.length}}
+  <div class="bxf-ps__calcs">{{#each calculated}}<div class="bxf-ps__cv"><span class="bxf-ps__cvl">{{label}}</span><b>{{value}}</b></div>{{/each}}</div>
+  {{/if}}
 </section>
 </div>

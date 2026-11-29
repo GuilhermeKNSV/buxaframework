@@ -16,6 +16,10 @@
     --bxf-focus: #7fb4ff;
     --bxf-valid: #46a758;
     --bxf-invalid: #e5484d;
+    --bxf-fbox-attr: #e8c27a;
+    --bxf-fbox-res: #e07a8a;
+    --bxf-fbox-calc: #8ab8ff;
+    --bxf-fbox-other: #9fd4a8;
     --bxf-warning: #e2a336;
     --bxf-boss: #d23c3c;
     --bxf-orb-health: #c7343f;

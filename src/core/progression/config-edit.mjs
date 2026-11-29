@@ -5,17 +5,19 @@
 import { deepClone } from "../deep.mjs";
 import { newAttribute, newResource, newProficiency, defaultTiers } from "./config.mjs";
 import { recalculate } from "./actions.mjs";
+import { newCalculated } from "./calculated.mjs";
 
 /** Where each editable list lives in the config. */
 export const LISTS = Object.freeze({
   fields: ["fields"], resources: ["resources"], attributes: ["attributes"],
-  proficiencies: ["proficiencies", "entries"], tiers: ["rebirthTiers"]
+  proficiencies: ["proficiencies", "entries"], tiers: ["rebirthTiers"], calculated: ["calculated"]
 });
 const LOCKED = { fields: ["name"], resources: ["hp", "mp"] };
 
 const listOf = (cfg, key) => LISTS[key].reduce((o, k) => o[k], cfg);
 function withList(cfg, key, fn) {
   const out = deepClone(cfg);
+  if (key === "calculated" && !Array.isArray(out.calculated)) out.calculated = [];
   const path = LISTS[key];
   const parent = path.slice(0, -1).reduce((o, k) => o[k], out);
   parent[path.at(-1)] = fn(parent[path.at(-1)]);
@@ -36,6 +38,8 @@ export function addEntry(cfg, key) {
     if (key === "resources") return [...list, newResource(freeId(list, "res"), "New resource")];
     if (key === "attributes") return [...list, newAttribute(freeId(list, "attr"), "New attribute", "str")];
     if (key === "proficiencies") return [...list, newProficiency(freeId(list, "prof"), "New proficiency", "")];
+    // ADR 0018: a named formula.
+    if (key === "calculated") return [...list, newCalculated(freeId(list, "calc"))];
     if (key === "tiers") {
       const roman = defaultTiers()[list.length]?.tag ?? String(list.length + 1);
       return [...list, { rarity: list.at(-1)?.rarity ?? "uncommon", tag: roman }];

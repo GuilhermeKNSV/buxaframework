@@ -99,3 +99,18 @@
   .bxf .bxf-ids__beam .bxf-ids__beamname { flex: 1; min-width: 0; }
   .bxf .bxf-swatch { flex: none; width: 14px; height: 14px; border: 1px solid var(--bxf-line-strong); }
 }
+
+/* ADR 0018: calculated values (a named formula per row). */
+@layer bxf.features {
+  .bxf .bxf-pset__calc { display: grid; grid-template-columns: minmax(0, 1fr) 90px auto 28px; gap: 8px 10px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--bxf-line); }
+  .bxf .bxf-pset__calc:first-child { border-top: 0; }
+  .bxf .bxf-pset__calc > .bxf-fbox, .bxf .bxf-pset__calc > .bxf-field-error { grid-column: 1 / -1; }
+}
+
+/* ADR 0018: calculated values on the character sheet (Basic tab, under the attributes). */
+@layer bxf.features {
+  .bxf .bxf-ps__calcs { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin-top: 10px; }
+  .bxf .bxf-ps__cv { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; padding: 6px 10px; border: 1px solid var(--bxf-line); background: var(--bxf-surface-1); }
+  .bxf .bxf-ps__cvl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--bxf-ink-muted); }
+  .bxf .bxf-ps__cv b { font: 700 16px var(--bxf-font-display); color: var(--bxf-text-strong); }
+}

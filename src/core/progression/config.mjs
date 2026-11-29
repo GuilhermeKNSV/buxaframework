@@ -13,6 +13,7 @@ export const RESOURCE_LINKS = Object.freeze(["hp", "primary", "secondary", "tert
 export const RESTORE_MODES = Object.freeze(["none", "flat", "percent", "full"]);
 export const NUMBER_DISPLAY = Object.freeze(["truncate", "ceil", "floor", "full"]);
 import { FIELD_TYPES, SWITCH_RIGHTS, TAB_VISIBILITY } from "../dna/dna.mjs";
+import { validateCalculated } from "./calculated.mjs";
 
 export const LIMITS = Object.freeze({ fields: 24, attributes: 24, proficiencies: 60, resources: 12, tiers: 100, label: 40, tag: 10 });
 
@@ -56,6 +57,7 @@ export function defaultProgressionConfig() {
     resources: [newResource("hp", "Health", "hp", "#b84d5b", { mode: "all", actors: [] }), newResource("mp", "Mana", "primary", "#4f7fdb", { mode: "all", actors: [] })],
     otherStats: { damageReduction: { enabled: false, resourceId: "hp" }, initiative: { enabled: false, attributeId: "" } },
     rebirthTiers: defaultTiers(),
+    calculated: [],
     fx: { levelUp: true, rebirth: true, pulses: true }
   };
 }
@@ -126,7 +128,8 @@ export function normalizeProgressionConfig(stored) {
     attrIds = checkIds(cfg.attributes, "attributes", err);
     cfg.attributes.forEach((a, i) => {
       const p = `attributes[${i}]`;
-      if (!ABILITIES.includes(a.ability)) err(`${p}.ability`, "a D&D ability");
+      // ADR 0018: "none" = a Buxa-only attribute (nothing written to dnd5e).
+      if (!ABILITIES.includes(a.ability) && a.ability !== "none") err(`${p}.ability`, "a D&D ability or Buxa only");
       if (!isStr(a.tag) || a.tag.length > LIMITS.tag) err(`${p}.tag`, `up to ${LIMITS.tag} characters`);
       if (!inRange(a.modifier?.every, 1, 999)) err(`${p}.modifier.every`, "1 to 999");
       if (!inRange(a.maxValue, 0, 999999)) err(`${p}.maxValue`, "0 (no cap) to 999999");
@@ -189,6 +192,7 @@ export function normalizeProgressionConfig(stored) {
       if (!isStr(t?.tag) || t.tag.length > LIMITS.tag) err(`rebirthTiers[${i}].tag`, `up to ${LIMITS.tag} characters`);
     });
   }
+  validateCalculated(cfg, err);
   return { value: cfg, errors };
 }
 

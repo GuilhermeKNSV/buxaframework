@@ -4,7 +4,7 @@ import { ABILITIES, RESOURCE_LINKS, RESTORE_MODES, NUMBER_DISPLAY } from "../../
 import { canRemove, takenLinks } from "../../core/progression/config-edit.mjs";
 import { HOLDER_MODES, holdersOf } from "../../core/progression/holders.mjs";
 
-export const SECTIONS = Object.freeze(["general", "fields", "level", "resources", "attributes", "proficiencies", "rebirths", "other", "effects", "inventory", "loot"]);
+export const SECTIONS = Object.freeze(["general", "fields", "level", "resources", "attributes", "calculated", "proficiencies", "rebirths", "other", "effects", "inventory", "loot"]);
 
 const opts = (values, selected, label, disabled = () => false) =>
   values.map((v) => ({ value: v, label: label(v), selected: v === selected, disabled: disabled(v) && v !== selected }));
@@ -20,13 +20,15 @@ export function prepareSettingsView({ draft, inv = null, loot = null, errors = {
     ...(none ? [{ value: "", label: L("BUXA.PS.None"), selected: !selected }] : []),
     ...draft.attributes.map((a) => ({ value: a.id, label: a.label, selected: a.id === selected }))
   ];
-  const counts = { fields: draft.fields.length, resources: draft.resources.length, attributes: draft.attributes.length, proficiencies: draft.proficiencies.entries.length };
+  const counts = { fields: draft.fields.length, resources: draft.resources.length, attributes: draft.attributes.length, proficiencies: draft.proficiencies.entries.length, calculated: (draft.calculated ?? []).length || null };
   return {
     dirty,
     errorCount: Object.keys(errors).length,
     errorList: Object.entries(errors).map(([path, msg]) => errorInWords(path, msg, draft, L)),
     nav: SECTIONS.map((id) => ({ id, label: L(`BUXA.PS.Section.${id}`), count: counts[id] ?? null })),
     d: draft,
+    // ADR 0018: named formulas (the formula boxes are drawn by formula-box.mjs after render).
+    calculated: (draft.calculated ?? []).map((c, i) => ({ ...c, i, show: c.show !== false, errLabel: err(`calculated[${i}].label`), errFormula: err(`calculated[${i}].formula`) })),
     numberDisplay: opts(NUMBER_DISPLAY, draft.general.numberDisplay, (v) => L(`BUXA.PS.Number.${v}`)),
     dnaTabs: opts(["everyone", "gm"], draft.general.dnaTab ?? "everyone", (v) => L(`BUXA.PS.DnaTabs.${v}`)),
     fields: draft.fields.map((f, i) => ({ ...f, i, isName: f.id === "name", isDna: f.type === "dna",
@@ -60,7 +62,9 @@ export function prepareSettingsView({ draft, inv = null, loot = null, errors = {
     }),
     attributes: draft.attributes.map((a, i) => ({
       ...a, i, open: open.attributes === a.id,
-      abilities: opts(ABILITIES, a.ability, abilityLabel),
+      // ADR 0018: an attribute may live only in Buxa.
+      abilities: opts([...ABILITIES, "none"], a.ability, (v) => (v === "none" ? L("BUXA.PS.BuxaOnly") : abilityLabel(v))),
+      buxaOnly: a.ability === "none",
       // Board 85: "+1 per 5 points", not a bare fraction; the swatch shows the colour cards really use.
       modText: a.modifier.enabled ? L("BUXA.PS.ModPer").replace("{n}", a.modifier.every) : L("BUXA.PS.NoModifier"),
       accentShown: /^#[0-9a-fA-F]{6}$/.test(a.accent ?? "") ? a.accent : ABILITY_COLOR[a.ability] ?? "#e6e9f0",

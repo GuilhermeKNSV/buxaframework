@@ -1,6 +1,6 @@
-# ADR 0018 — Formulas, custom attributes and custom progression (proposed)
+# ADR 0018 — Formulas, custom attributes and custom progression
 
-Owner brief 2026-11-28 "Expanded Combat Calculations & Custom Progression". Status: **proposed**, waiting on board 89.
+Owner brief 2026-11-28 "Expanded Combat Calculations & Custom Progression". Status: **accepted** (board 89: A, a Number / Formula choice per field).
 
 ## What exists today
 - Attributes are always tied to a dnd5e ability (`attribute.ability`); their value (points + bonuses) is projected

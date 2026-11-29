@@ -130,6 +130,24 @@
       </div>
     </section>
 
+    <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="calculated">
+      <h2>{{localize "BUXA.PS.Section.calculated"}}</h2>
+      <p class="bxf-pset__hint">{{localize "BUXA.PS.CalcHint"}}</p>
+      <div class="bxf-pset__card">
+        {{#each calculated}}
+        <div class="bxf-pset__calc">
+          <span class="bxf-pset__in"><input type="text" maxlength="40" data-path="calculated.{{i}}.label" value="{{label}}" aria-label="{{localize "BUXA.PS.Label"}}">{{#if errLabel}}<em>{{errLabel}}</em>{{/if}}</span>
+          <input type="text" class="bxf-pset__calctag" maxlength="10" data-path="calculated.{{i}}.tag" value="{{tag}}" placeholder="{{localize "BUXA.PS.Tag"}}" aria-label="{{localize "BUXA.PS.Tag"}}">
+          <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="calculated.{{i}}.show" data-type="bool" {{#if show}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.CalcShow"}}</span></label>
+          <button type="button" class="bxf-pset__del" data-action="remove" data-list="calculated" data-id="{{id}}" aria-label="{{localize "BUXA.PS.Remove"}}">✕</button>
+          <div class="bxf-fbox" data-fbox data-fpath="calculated.{{i}}.formula" data-fself="c:{{id}}" data-value="{{formula}}" data-label="{{label}}"></div>
+          {{#if errFormula}}<p class="bxf-field-error">{{errFormula}}</p>{{/if}}
+        </div>
+        {{/each}}
+        <button type="button" class="bxf-pset__add" data-action="add" data-list="calculated">+ {{localize "BUXA.PS.AddCalc"}}</button>
+      </div>
+    </section>
+
     <section class="bxf-tab-panel bxf-pset__panel" data-bxf-tab-group="ps" data-bxf-tab="proficiencies">
       <h2>{{localize "BUXA.PS.Section.proficiencies"}}</h2>
       <div class="bxf-pset__card bxf-pset__grid">
