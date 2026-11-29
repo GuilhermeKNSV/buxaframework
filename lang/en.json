@@ -4803,7 +4803,10 @@
       "ZoomFit": "Fit",
       "ShownBy": "{name} shows: {title}",
       "ShownByNoTitle": "{name} shows a picture",
-      "ShownNotice": "Shown to the table."
+      "ShownNotice": "Shown to the table.",
+      "Journal": "Opens a journal",
+      "JournalHint": "Double-click opens this journal instead of the item card: a book (Writing), a photograph (Image), a map (Map). Whoever holds the item can read it.",
+      "NoJournal": "No journal (shows the item card)"
     },
     "Claim": {
       "Busy": "{name} is moving the {item}"
@@ -5191,6 +5194,45 @@
         "for-sale": "Buy it first.",
         "not-allowed": "Not allowed."
       }
+    },
+    "Jr": {
+      "Title": "Codex",
+      "SheetLabel": "Buxa codex",
+      "Search": "Search journals…",
+      "New": "New journal",
+      "Nothing": "No journals yet.",
+      "PickType": "New journal: pick a type",
+      "PickOne": "Pick a journal on the left, or make a new one with +.",
+      "Type": {
+        "writing": "Writing",
+        "image": "Image",
+        "map": "Map",
+        "tournament": "Tournament"
+      },
+      "TypeHint": {
+        "writing": "Lore, NPCs, quests. Headings, pictures, [[links]], secret blocks.",
+        "image": "A gallery. Each picture can be hidden and revealed.",
+        "map": "A picture with landmarks, notes, fog and the party marker.",
+        "tournament": "Pick actors, build the bracket, choose winners."
+      },
+      "NewName": "journal",
+      "Name": "Journal name",
+      "WriteHint": "Click the text to write. [[Journal name]] links another journal; secret blocks stay GM only until revealed.",
+      "Caption": "Caption",
+      "Reveal": "Reveal",
+      "Hide": "Hide",
+      "Earlier": "Move earlier",
+      "Later": "Move later",
+      "RemoveImg": "Remove picture",
+      "NoImages": "No pictures yet.",
+      "AddImage": "Add a picture",
+      "LinksHere": "Links here",
+      "NoLinks": "Nothing links here yet.",
+      "Shown": "Shown to",
+      "ShownAll": "Everyone",
+      "ShownSome": "Only who you share it with",
+      "Missing": "That journal no longer exists.",
+      "NoAccess": "The GM has to be online to open this the first time."
     }
   }
 }

@@ -213,7 +213,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
           savedIds: new Set((readItemRules(this.item._source.flags?.[MODULE_ID]?.item)?.evolutions ?? []).map((x) => x.id))
         }) : null,
         // Configure → Roleplay (board 73 A): not for an effect.
-        rpc: this.draft.kind !== "effect" ? buildRoleplayView(this.draft, { L: (k) => env.game.i18n.localize(k), errors: this.errors }) : null,
+        rpc: this.draft.kind !== "effect" ? buildRoleplayView(this.draft, { L: (k) => env.game.i18n.localize(k), errors: this.errors, journals: (env.game.journal?.contents ?? []).filter((j) => !j.flags?.[MODULE_ID]?.tree && j.flags?.[MODULE_ID]?.journal?.type !== "tournament").map((j) => ({ uuid: j.uuid, name: j.name, typeLabel: env.game.i18n.localize(`BUXA.Jr.Type.${j.flags?.[MODULE_ID]?.journal?.type ?? "writing"}`) })).sort((a, b) => a.name.localeCompare(b.name)) }) : null,
         rewardEdit: this.rewardEdit ? rewardCardView({ draft: this.draft, name: this.rewardEdit.base.evolutions?.[this.rewardEdit.e]?.name ?? "", branch: this.draft.kind === "branch", choices: (env.game.items?.contents ?? []).filter((i) => i.type === this.item.type && i.uuid !== this.item.uuid && isBuxaItem(i)).map((i) => ({ value: i.uuid, label: i.name })).sort((a, b) => a.label.localeCompare(b.label)), itemOf: (u) => this.#itemOf(u), L: (k) => env.game.i18n.localize(k) }) : null,
         // Configure → Equipment (M5-4).
         eqc: getLayout && !isSkillKind(this.draft.kind) ? buildEquipConfigView({ draft: this.draft, layout: getLayout(), native: this.#native(), img: this.draftImg ?? this.item.img, localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d) }) : null,

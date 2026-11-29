@@ -4,8 +4,9 @@ import { newRoleplayImage, RP_FIT, RP_SIZE, RP_TITLE, RP_TITLE_MAX, RP_SRC_MAX, 
  * Configure → Roleplay (board 73 A): the Image card. Fields go through the config's own data-path / data-seg-path
  * edits; this file builds the view, turns the card on and off, and opens the picture picker.
  */
-export function buildRoleplayView(draft, { L, errors = {} }) {
+export function buildRoleplayView(draft, { L, errors = {}, journals = [] }) {
   const img = draft.roleplay?.image ?? null;
+  const jr = draft.roleplay?.journal ?? "";
   const seg = (path, list, current, key, type) => list.map((value) => ({ path, value: String(value), type, label: L(`BUXA.Rp.${key}.${value}`), selected: current === value }));
   const err = (k) => errors[`roleplay.image.${k}`] ?? "";
   return {
@@ -23,7 +24,10 @@ export function buildRoleplayView(draft, { L, errors = {} }) {
     card: img?.card === true,
     table: img?.table === true,
     err: { src: err("src"), titleText: err("titleText") },
-    count: img ? 1 : 0
+    // Board 96: the journal this item opens (replaces the picture; an item that already has a picture keeps it).
+    journal: { on: Boolean(jr), opts: [{ value: "", label: L("BUXA.Rp.NoJournal"), selected: !jr }, ...journals.map((j) => ({ value: j.uuid, label: `${j.name} · ${j.typeLabel}`, selected: j.uuid === jr }))] },
+    legacy: Boolean(img),
+    count: (img ? 1 : 0) + (jr ? 1 : 0)
   };
 }
 

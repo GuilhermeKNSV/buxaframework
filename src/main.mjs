@@ -413,7 +413,7 @@ Hooks.once("init", () => {
   const sheets = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
     npc, kill: combatSvc.kill, looks: combatSvc.looks, skills: skillsSetup.skills, skillsForget: skillsSetup.forget, pickMusic: soundSetup.pickMusic, treesTab: treesSetup.sheetTab,
     openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, equipment: equipmentRef, registry: runtime.registry, transfers, gateway: runtime.gateway, uiState,
-    itemDisplay: () => runtime.registry.get("itemDisplay"),
+    itemDisplay: () => runtime.registry.get("itemDisplay"), authority: runtime.authority,
     effects: effectRuntime, effectsUi, playersRemoveHarmful: () => runtime.registry.get("playersRemoveHarmful") === true,
     resourceChoices: () => (runtime.registry.get("progression").resources ?? []).map((r) => ({ id: r.id, label: r.label })),
     bagAccess: bagAccessRef, myActor: () => lootCanvas?.myActor(),
@@ -486,7 +486,7 @@ Hooks.once("init", () => {
   registerSheets({
     DocumentSheetConfig: foundry.applications.apps.DocumentSheetConfig,
     Actor: CONFIG.Actor.documentClass,
-    Item: CONFIG.Item.documentClass,
+    Item: CONFIG.Item.documentClass, JournalEntry: CONFIG.JournalEntry.documentClass,
     sheets,
     scope: MODULE_ID,
     label: (key) => game.i18n.localize(key)

@@ -24,7 +24,7 @@ import { giveLabel } from "../base/gives.mjs";
 import { wireItemTooltip } from "../base/item-tooltip.mjs";
 import { evolutionContext, wireEvolutionSheet } from "./evolution-sheet.mjs";
 import { buildTooltipContext } from "./item-tooltip-context.mjs";
-import { roleplayImage, roleplayTitle } from "../../core/items/roleplay.mjs";
+import { roleplayImage, roleplayJournal, roleplayTitle } from "../../core/items/roleplay.mjs";
 import { fitWindowToPicture, wireZoom, syncZoomBar } from "../roleplay/picture-view.mjs";
 import { createTableShow } from "../roleplay/table-show.mjs";
 
@@ -36,10 +36,11 @@ import { createDnaTab } from "../dna/dna-tab.mjs";
 import { setupDna } from "../dna/dna-setup.mjs";
 import { setupForms } from "../forms/forms-setup.mjs";
 import { createSceneAreas } from "../scene/scene-areas.mjs";
+import { setupJournal } from "../journal/journal-setup.mjs";
 import { notices } from "../base/notices.mjs";
 import { createDnaSettingsClass } from "../dna/dna-settings.mjs";
 import { addCanvasDropGuard } from "../../services/canvas-drops.mjs";
-export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false, bagAccess = null, myActor = () => null, npc = null, kill = null, looks = null, skills = null, skillsForget = null, pickMusic = null, treesTab = null } = {}) {
+export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false, bagAccess = null, myActor = () => null, npc = null, kill = null, looks = null, skills = null, skillsForget = null, pickMusic = null, treesTab = null, authority = null } = {}) {
   // Set below, once the strip exists; the item sheet draws an Effect as an effect sheet (M5-7, board 16).
   let effectSheets = null;
   const fxInfo = createEffectInfo(env, { resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id });
@@ -132,6 +133,13 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
         bxfFlip: BuxaItemSheet.#flip, bxfShowTable: BuxaItemSheet.#showTable, bxfZoomIn: BuxaItemSheet.#zoomIn, bxfZoomOut: BuxaItemSheet.#zoomOut, bxfZoomFit: BuxaItemSheet.#zoomFit }
     };
     static PARTS = { body: { template: `${TEMPLATE_ROOT}/item-sheet.hbs` } };
+
+    /** Board 96: an item linked to a journal (a book, a photograph, a map) opens that journal instead of its card. */
+    render(options, _options) {
+      const uuid = this.#fx ? null : roleplayJournal(this.#rules());
+      if (uuid && !this.bxfCard) { journal.openFromItem(this.document, uuid); return Promise.resolve(this); }
+      return super.render(options, _options);
+    }
 
     /** An item of kind Effect shows the effect sheet and is edited in the effect editor. */
     get #fx() { return effectSheets?.isEffectItem(this.document) === true; }
@@ -340,6 +348,8 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   // Board 98: the Zones tool, roleplay zones (nothing used inside) and forbidden zones.
   const areas = createSceneAreas({ env, gateway, L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), notify: { warn: (t) => notices.warn(t) } });
   areas.mount();
+  // Board 96 A: the Journal codex (and the sheet that opens it).
+  const journal = setupJournal({ env, gateway, BuxaAppMixin, authority });
   itemUse?.addUseGate?.((item) => areas.gate(item));
   const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, forms, areas, env, npc, dropTable, skillsPanel, treesTab, dnaTab, openDna: DnaSettings ? (a) => DnaSettings.open(a) : null, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
     showcase: looks && ShowcaseConfig ? { read: (a) => looks.readShowcase(a), set: (a, p) => looks.setShowcase(a, p), config: (a) => ShowcaseConfig.open(a) } : null });
@@ -354,7 +364,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
     const data = buildTooltipContext(ctx, { quantity: item._source?.system?.quantity ?? 1, rarityLabel: L(`BUXA.Rarity.${ctx.view.rarity}`), localize: L, format: (k, d) => env.game.i18n.format(k, d) });
     return env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/item-tooltip.hbs`, data);
   }
-  return { cardHtml, tableShow, ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows, corpse, invTab, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null };
+  return { journal, JournalSheet: journal.JournalSheet, cardHtml, tableShow, ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows, corpse, invTab, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null };
 }
 
 /** What an increase targets, named from the give catalog (board 65); the raw key when the world lost it. */

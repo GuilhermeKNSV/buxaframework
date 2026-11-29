@@ -50,6 +50,7 @@ class FormApplication {}
 class DocumentSheetV2 extends ApplicationV2 {}
 class ActorSheetV2 extends DocumentSheetV2 {}
 class ItemSheetV2 extends DocumentSheetV2 {}
+class JournalEntrySheet extends DocumentSheetV2 {}
 
 function fakeFoundry() {
   const hooks = { once: new Map(), on: [] };
@@ -85,7 +86,7 @@ function fakeFoundry() {
     appv1: { api: { FormApplication } },
     applications: withRest({
       api: withRest({ ApplicationV2, DocumentSheetV2, HandlebarsApplicationMixin: (Base) => class extends Base { static PARTS = {}; } }),
-      sheets: withRest({ ActorSheetV2, ItemSheetV2 }),
+      sheets: withRest({ ActorSheetV2, ItemSheetV2, journal: { JournalEntrySheet } }),
       apps: withRest({
         DocumentSheetConfig: {
           registerSheet(documentClass, scope, sheetClass, options) {
@@ -133,7 +134,7 @@ describe("module startup", () => {
     expect(f.module.api).toBeTruthy();
     expect(typeof f.module.api.effects.apply).toBe("function");
     expect([...f.menus.keys()]).toEqual(["buxaframework.settings"]);
-    expect(f.sheets).toHaveLength(3);
+    expect(f.sheets).toHaveLength(4); // actor, NPC, item, journal (board 96 A)
     // Foundry opens a menu with `new type()` then `render(true)`: none of them may throw doing that.
     for (const menu of f.menus.values()) expect(() => new menu.type()).not.toThrow();
     // Choice settings carry their list (a dropdown in Foundry's settings).

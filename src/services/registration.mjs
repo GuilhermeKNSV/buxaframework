@@ -5,7 +5,7 @@
  */
 export const ACTOR_TYPES = ["character", "npc"];
 
-export function registerSheets({ DocumentSheetConfig, Actor, Item, sheets, scope, label }) {
+export function registerSheets({ DocumentSheetConfig, Actor, Item, JournalEntry = null, sheets, scope, label }) {
   DocumentSheetConfig.registerSheet(Actor, scope, sheets.ActorSheet, {
     types: ["character"],
     makeDefault: false,
@@ -24,4 +24,6 @@ export function registerSheets({ DocumentSheetConfig, Actor, Item, sheets, scope
     makeDefault: true,
     label: label("BUXA.Sheet.ItemLabel")
   });
+  // Board 96 A: journals open in the Buxa codex (each journal can still pick Foundry's sheet).
+  if (JournalEntry && sheets.JournalSheet) DocumentSheetConfig.registerSheet(JournalEntry, scope, sheets.JournalSheet, { makeDefault: true, label: label("BUXA.Jr.SheetLabel") });
 }

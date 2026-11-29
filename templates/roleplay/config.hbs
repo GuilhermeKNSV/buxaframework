@@ -1,5 +1,9 @@
 <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Rp.Group"}}</h2><p class="bxf-config__desc">{{localize "BUXA.Rp.Desc"}}</p></div></header>
 <div class="bxf-card2 bxf-rpc">
+  <div class="bxf-trow bxf-trow--stack"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Rp.Journal"}}</div><div class="bxf-config__desc">{{localize "BUXA.Rp.JournalHint"}}</div></div>
+    <select data-path="roleplay.journal" aria-label="{{localize "BUXA.Rp.Journal"}}">{{#each journal.opts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+</div>
+{{#if legacy}}<div class="bxf-card2 bxf-rpc">
   <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Rp.Image"}}</div><div class="bxf-config__desc">{{localize "BUXA.Rp.ImageHint"}}</div></div>
     <label class="bxf-switch"><input type="checkbox" data-path="roleplay.image.on" data-type="bool" {{#if on}}checked{{/if}} aria-label="{{localize "BUXA.Rp.Image"}}"><span></span></label></div>
   {{#if on}}
@@ -23,4 +27,4 @@
   <div class="bxf-trow"><div class="bxf-trow__text"><div class="bxf-trow__title">{{localize "BUXA.Rp.Table"}}</div><div class="bxf-config__desc">{{localize "BUXA.Rp.TableHint"}}</div></div>
     <label class="bxf-switch"><input type="checkbox" data-path="roleplay.image.table" data-type="bool" {{#if table}}checked{{/if}} aria-label="{{localize "BUXA.Rp.Table"}}"><span></span></label></div>
   {{/if}}
-</div>
+</div>{{/if}}

@@ -732,3 +732,9 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - Teleport zones drawn from the tool are linked in the GM drawer → Scene, as before.
 - Buxa settings → Items → Economy: add coin items smallest first, set "= 5 Copper" etc.
 - Shop: drop items on the ground inside a Shop zone. GM right-click → Set price (coins or an item, sold once or never runs out). Players see a price tag, hover for the card, right-click → Buy / Inspect; they can't drag it. Buying takes coins and gives change.
+
+## Journal codex (board 96 A, 2026-11-29) — check in Foundry
+- Journal sidebar → "Codex" button, or open any journal: the codex opens at it (skill tree journals keep Foundry's window).
+- "+" → pick Writing / Image / Map / Tournament. Writing: click the text to edit (Foundry's editor); [[Another journal]] becomes a link on save; secret blocks are GM only. Right column: what links here.
+- Image: add pictures (new ones start hidden), caption, reveal / hide, reorder, click to view full size.
+- Item config → Roleplay → "Opens a journal": double-clicking the item opens that journal. A player holding it can read it (the GM must be online the first time).

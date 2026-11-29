@@ -36,6 +36,8 @@ export function safeImageSrc(src) {
 export function validateRoleplay(rp, err) {
   if (rp === undefined || rp === null) return;
   if (!isPlainObject(rp)) return err("roleplay", "roleplay settings");
+  // Board 96: the journal this item opens (a book, a photograph, a map).
+  if (rp.journal !== undefined && rp.journal !== null && !(typeof rp.journal === "string" && rp.journal.length <= 300)) err("roleplay.journal", "pick a journal");
   const img = rp.image;
   if (img === undefined || img === null) return;
   if (!isPlainObject(img)) return err("roleplay.image", "image settings");
@@ -47,6 +49,9 @@ export function validateRoleplay(rp, err) {
   if (!RP_TITLE.includes(img.title)) err("roleplay.image.title", "item name, none or custom");
   if (typeof img.titleText !== "string" || img.titleText.length > RP_TITLE_MAX) err("roleplay.image.titleText", `text up to ${RP_TITLE_MAX} characters`);
 }
+
+/** Board 96: the journal this item opens on double-click (uuid), or null. */
+export const roleplayJournal = (rules) => (typeof rules?.roleplay?.journal === "string" && rules.roleplay.journal ? rules.roleplay.journal : null);
 
 /** The picture this item shows instead of its sheet, or null (off, no picture yet, or damaged). */
 export function roleplayImage(rules) {
