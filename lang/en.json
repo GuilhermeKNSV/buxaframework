@@ -1025,7 +1025,22 @@
       "CalcHint": "Named formulas, like Ki Efetivo = Ki × (Controle ÷ 100). The sheet can show them, and every other formula can use them.",
       "CalcShow": "Show on the sheet",
       "AddCalc": "Add a calculated value",
-      "BuxaOnly": "Buxa only (not D&D)"
+      "BuxaOnly": "Buxa only (not D&D)",
+      "SetBy": "Set by",
+      "InitFrom": "From",
+      "MaxFrom": "Max from",
+      "MaxSource": {
+        "number": "A number",
+        "formula": "A formula"
+      },
+      "InitSource": {
+        "attribute": "An attribute",
+        "formula": "A formula"
+      },
+      "DrSource": {
+        "character": "Each character",
+        "formula": "A formula"
+      }
     },
     "Fx": {
       "Say": {

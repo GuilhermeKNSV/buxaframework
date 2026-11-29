@@ -1,6 +1,8 @@
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { rollOptions, rollFormula } from "../../core/progression/stats.mjs";
 import { tierStyle } from "../../core/progression/config.mjs";
+import { resolverFor } from "../../core/progression/calculated.mjs";
+import { parseFormula, evaluate } from "../../core/formula/formula.mjs";
 
 /**
  * Player sheet context (spec sheets R5-R12, R39-R47; progression R18-R75). Pure: everything
@@ -84,6 +86,11 @@ export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, l
 
   const init = cfg.otherStats.initiative;
   const initAttr = init.attributeId ? state.attributes[init.attributeId] : null;
+  // ADR 0018: initiative and DR may be formulas (shown with their result; DR is then not typed per character).
+  const scope = resolverFor(state, state.calcValues ?? {});
+  const byFormula = (text) => { const p = parseFormula(text ?? ""); return p.ok && p.ast ? Math.floor(evaluate(p.ast, scope) + 1e-9) : 0; };
+  const initFormula = init.source === "formula";
+  const drFormula = cfg.otherStats.damageReduction.source === "formula";
   return {
     editable: isOwner,
     isGM,
@@ -103,8 +110,8 @@ export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, l
     proficiencies,
     otherStats: {
       show: cfg.otherStats.damageReduction.enabled || init.enabled,
-      dr: { show: cfg.otherStats.damageReduction.enabled, value: actor.damageReduction ?? 0 },
-      init: { show: init.enabled, value: sign(initAttr?.modifier ?? 0), source: initAttr?.label ?? "" }
+      dr: { show: cfg.otherStats.damageReduction.enabled, value: drFormula ? byFormula(cfg.otherStats.damageReduction.formula) : actor.damageReduction ?? 0, fixed: drFormula },
+      init: { show: init.enabled, value: sign(initFormula ? byFormula(init.formula) : initAttr?.modifier ?? 0), source: initFormula ? "" : initAttr?.label ?? "" }
     },
     fx: cfg.fx
   };

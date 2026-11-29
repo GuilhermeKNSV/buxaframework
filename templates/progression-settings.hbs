@@ -76,7 +76,9 @@
             {{/if}}
           </div>
           <div class="bxf-pset__more bxf-pset__grid">
-            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.StartMax"}}</span><input type="number" min="0" data-path="resources.{{i}}.startMax" data-type="int" value="{{startMax}}"></label>
+            <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.MaxFrom"}}</span><select data-path="resources.{{i}}.maxSource">{{#each maxSourceOpts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+            {{#if maxIsFormula}}<div class="bxf-fbox bxf-pset__full" data-fbox data-fpath="resources.{{i}}.maxFormula" data-value="{{maxFormula}}" data-label="{{label}}"></div>{{#if errMax}}<p class="bxf-field-error bxf-pset__full">{{errMax}}</p>{{/if}}
+            {{else}}<label><span class="bxf-pset__lbl">{{localize "BUXA.PS.StartMax"}}</span><input type="number" min="0" data-path="resources.{{i}}.startMax" data-type="int" value="{{startMax}}"></label>{{/if}}
             <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.MaxGain"}}</span><input type="number" min="0" data-path="resources.{{i}}.levelUp.maxGain" data-type="int" value="{{levelUp.maxGain}}"></label>
             <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.EveryLevels"}}</span><input type="number" min="1" data-path="resources.{{i}}.levelUp.maxEvery" data-type="int" value="{{levelUp.maxEvery}}"></label>
             <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.Restore"}}</span><select data-path="resources.{{i}}.levelUp.restore">{{#each restore}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
@@ -226,8 +228,12 @@
       <div class="bxf-pset__card bxf-pset__grid">
         <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="otherStats.damageReduction.enabled" data-type="bool" {{#if d.otherStats.damageReduction.enabled}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.DR"}}</span></label>
         <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.DRResource"}}</span><select data-path="otherStats.damageReduction.resourceId">{{#each drResources}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.SetBy"}}</span><select data-path="otherStats.damageReduction.source">{{#each drSource}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        {{#if drFormula}}<div class="bxf-fbox bxf-pset__full" data-fbox data-fpath="otherStats.damageReduction.formula" data-value="{{d.otherStats.damageReduction.formula}}" data-label="{{localize "BUXA.PS.DR"}}"></div>{{#if errDr}}<p class="bxf-field-error bxf-pset__full">{{errDr}}</p>{{/if}}{{/if}}
         <label class="bxf-pset__check"><span class="bxf-switch"><input type="checkbox" data-path="otherStats.initiative.enabled" data-type="bool" {{#if d.otherStats.initiative.enabled}}checked{{/if}}><span></span></span><span>{{localize "BUXA.PS.Initiative"}}</span></label>
-        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.InitAttr"}}</span><select data-path="otherStats.initiative.attributeId">{{#each initAttrs}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        <label><span class="bxf-pset__lbl">{{localize "BUXA.PS.InitFrom"}}</span><select data-path="otherStats.initiative.source">{{#each initSource}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        {{#if initFormula}}<div class="bxf-fbox bxf-pset__full" data-fbox data-fpath="otherStats.initiative.formula" data-value="{{d.otherStats.initiative.formula}}" data-label="{{localize "BUXA.PS.Initiative"}}"></div>{{#if errInit}}<p class="bxf-field-error bxf-pset__full">{{errInit}}</p>{{/if}}
+        {{else}}<label><span class="bxf-pset__lbl">{{localize "BUXA.PS.InitAttr"}}</span><select data-path="otherStats.initiative.attributeId">{{#each initAttrs}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
       </div>
     </section>
 

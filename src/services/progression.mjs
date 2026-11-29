@@ -12,7 +12,7 @@ import { readInstance, instanceIncreases } from "../core/effects/instances.mjs";
 import { readLoadout, slottedSkillIds, isSkillKind } from "../core/skills/skills.mjs";
 import { readDna, activeIds, dnaGate } from "../core/dna/dna.mjs";
 import { ABILITIES } from "../core/progression/config.mjs";
-import { evaluateCalculated, refKey } from "../core/formula/formula.mjs";
+import { evaluateCalculated, refKey, parseFormula, evaluate } from "../core/formula/formula.mjs";
 import { resolverFor, formulaNames } from "../core/progression/calculated.mjs";
 
 const ABILITIES_SET = new Set(ABILITIES);
@@ -109,6 +109,16 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     const base = { attributes, resources, proficiencies, level };
     const { values, problems } = evaluateCalculated(cfg.calculated ?? [], resolverFor(base));
     const calculated = (cfg.calculated ?? []).map((c) => ({ id: c.id, label: c.label, tag: c.tag, show: c.show !== false, value: values[c.id] ?? 0, problem: problems[c.id] ?? null }));
+    // ADR 0018: a resource whose max is a formula (Vida = 10 + RES × 2); item bonuses still add on top.
+    const scope = resolverFor(base, values);
+    for (const r of cfg.resources) {
+      if (r.maxSource !== "formula" || !r.maxFormula) continue;
+      const i = resources.findIndex((x) => x.id === r.id);
+      const parsed = parseFormula(r.maxFormula);
+      if (i < 0 || !parsed.ok || !parsed.ast) continue;
+      const formulaMax = Math.max(0, Math.floor(evaluate(parsed.ast, scope) + 1e-9));
+      resources[i] = { ...resourceState(r, { value: storedResource(actor, r)?.value, max: formulaMax }, bonusFor("resource", r.id)), sources: resources[i].sources, formulaMax };
+    }
     return { cfg, ledger, level, attributes, proficiencies, resources, pools, calculated, calcValues: values };
   }
 
@@ -159,7 +169,19 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
       if (!ABILITIES_SET.has(a.ability)) continue; // ADR 0018: Buxa-only attributes stay in Buxa.
       abilities[a.ability] = { value: Math.max(abilities[a.ability]?.value ?? 0, v) };
     }
-    return gateway.update(actor, { system: { abilities } }, { context: { action: "progression-projection" } });
+    // ADR 0018: formula maxima are stored where the resource lives, so dnd5e (HP) and other modules see them.
+    const changes = { system: { abilities } };
+    const flagRes = {};
+    for (const r of st.resources) {
+      if (r.formulaMax === undefined) continue;
+      const res = cfg.resources.find((x) => x.id === r.id);
+      const stored = storedResource(actor, res) ?? {};
+      if (stored.max === r.formulaMax) continue;
+      if (res.link === "buxa") flagRes[res.id] = { ...stored, max: r.formulaMax };
+      else setNested(changes, LINK_PATHS[res.link].max, r.formulaMax);
+    }
+    if (Object.keys(flagRes).length) await gateway.updateFlag(actor, "resources", (cur) => ({ ...(cur ?? {}), ...flagRes }), { context: { action: "progression-projection" } });
+    return gateway.update(actor, changes, { context: { action: "progression-projection" } });
   }
 
   const ctx = () => ({ isGM: getUser()?.isGM === true });

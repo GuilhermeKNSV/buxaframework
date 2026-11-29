@@ -40,6 +40,8 @@ export function prepareSettingsView({ draft, inv = null, loot = null, errors = {
       const taken = takenLinks(draft, r.id);
       return {
         ...r, i, open: open.resources === r.id, fixed: r.id === "hp" || r.id === "mp", canRemove: canRemove(draft, "resources", r.id),
+        // ADR 0018: the max is a number (grows with levels) or a formula.
+        maxSourceOpts: opts(["number", "formula"], r.maxSource ?? "number", (v) => L(`BUXA.PS.MaxSource.${v}`)), maxIsFormula: r.maxSource === "formula", maxFormula: r.maxFormula ?? "", errMax: err(`resources[${i}].maxFormula`),
         linkText: L(`BUXA.PS.Link.${r.link}`),
         links: opts(RESOURCE_LINKS.filter((x) => x !== "hp"), r.link, (v) => L(`BUXA.PS.Link.${v}`), (v) => taken.has(v)),
         restore: opts(RESTORE_MODES, r.levelUp.restore, (v) => L(`BUXA.PS.RestoreMode.${v}`)),
@@ -81,6 +83,11 @@ export function prepareSettingsView({ draft, inv = null, loot = null, errors = {
     })),
     drResources: draft.resources.map((r) => ({ value: r.id, label: r.label, selected: r.id === draft.otherStats.damageReduction.resourceId })),
     initAttrs: attrOpts(draft.otherStats.initiative.attributeId),
+    // ADR 0018: initiative and DR from a formula.
+    initSource: opts(["attribute", "formula"], draft.otherStats.initiative.source ?? "attribute", (v) => L(`BUXA.PS.InitSource.${v}`)),
+    initFormula: draft.otherStats.initiative.source === "formula", errInit: err("otherStats.initiative.Formula"),
+    drSource: opts(["character", "formula"], draft.otherStats.damageReduction.source ?? "character", (v) => L(`BUXA.PS.DrSource.${v}`)),
+    drFormula: draft.otherStats.damageReduction.source === "formula", errDr: err("otherStats.damageReduction.Formula"),
     inv,
     invModes: inv ? opts(["simple", "complex"], inv.mode, (v) => L(`BUXA.PS.InvMode.${v}`)) : [],
     invComplex: inv?.mode === "complex",

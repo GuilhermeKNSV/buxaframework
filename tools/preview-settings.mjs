@@ -32,8 +32,11 @@ draft.calculated = [
   { id: "soco", label: "Dano do Soco", tag: "", formula: "{a:str} + ({c:kie} / 2)", show: false },
   { id: "mov", label: "Movimentação", tag: "MOV", formula: "30 + ({a:dex} * 10", show: true }
 ];
+draft.resources[0] = { ...draft.resources[0], maxSource: "formula", maxFormula: "10 + ({a:con} * 2)" };
+draft.otherStats.initiative = { ...draft.otherStats.initiative, enabled: true, source: "formula", formula: "{a:dex} + {a:wis} - {a:str}" };
+draft.otherStats.damageReduction = { ...draft.otherStats.damageReduction, enabled: true, source: "formula", formula: "{a:con} / 2" };
 const fNames = formulaNames(draft);
-const context = prepareSettingsView({ draft, inv: { mode: "complex", slots: 50, columns: 10, rows: 5, weight: { enabled: false, capacity: 100 } }, loot: { looting: true, lootDistance: 10, look: "pillar", beamFrom: "none", beamHeight: 6, names: "held", dropRange: { enabled: false, distance: 30 } }, errors: { "fields.2.label": "1 to 40 characters" }, dirty: true, open: { attributes: "str", resources: "san", proficiencies: "archery" }, actors: [{ id: "a1", name: "Aria Vell", type: "character" }, { id: "a2", name: "Bram the Unbroken of the Ashen Vale", type: "character" }, { id: "a3", name: "Corin", type: "character" }, { id: "n1", name: "Young Drake", type: "npc" }], localize });
+const context = prepareSettingsView({ draft, inv: { mode: "complex", slots: 50, columns: 10, rows: 5, weight: { enabled: false, capacity: 100 } }, loot: { looting: true, lootDistance: 10, look: "pillar", beamFrom: "none", beamHeight: 6, names: "held", dropRange: { enabled: false, distance: 30 } }, errors: { "fields.2.label": "1 to 40 characters" }, dirty: true, open: { attributes: "str", resources: "hp", proficiencies: "archery" }, actors: [{ id: "a1", name: "Aria Vell", type: "character" }, { id: "a2", name: "Bram the Unbroken of the Ashen Vale", type: "character" }, { id: "a3", name: "Corin", type: "character" }, { id: "n1", name: "Young Drake", type: "npc" }], localize });
 const body = Handlebars.compile(readFileSync(`${root}templates/progression-settings.hbs`, "utf8"))(context);
 const fbox = readFileSync(`${root}src/core/formula/formula.mjs`, "utf8").replace(/^export /gm, "") + readFileSync(`${root}src/ui/base/formula-box.mjs`, "utf8").replace(/^import [^;]*;$/gm, "").replace(/^export /gm, "");
 const tabs = readFileSync(`${root}src/ui/base/tab-state.mjs`, "utf8").replace(/export /g, "");
@@ -56,12 +59,12 @@ const V={'a:str':14,'a:dex':6,'a:int':20,'a:ki':40,'c:kie':8};enhanceFormulaBoxe
   for (const section of SECTIONS) {
     await page.evaluate((t) => window.selectTab(t), section);
     if (section === "calculated") {
-      await page.click(".bxf-fbox__in");
+      await page.click("[data-bxf-tab=calculated] .bxf-fbox__in");
       if (!label) {
         // Typing: End, × 2, then the name search "dex" + Enter.
         await page.keyboard.press("End");
         for (const k of ["*", "2", "+", "d", "e", "x", "Enter"]) await page.keyboard.press(k);
-        const v = await page.evaluate(() => document.querySelector("[data-fbox] input[type=hidden]").value);
+        const v = await page.evaluate(() => document.querySelector("[data-bxf-tab=calculated] [data-fbox] input[type=hidden]").value);
         const ok = v === "{a:ki} * ({a:int} / 100) * 2 + {a:dex}";
         console.log(`formula box typing: ${ok ? "ok" : `FAILED (${v})`}`);
         if (!ok) failures += 1;

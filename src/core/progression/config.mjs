@@ -13,7 +13,7 @@ export const RESOURCE_LINKS = Object.freeze(["hp", "primary", "secondary", "tert
 export const RESTORE_MODES = Object.freeze(["none", "flat", "percent", "full"]);
 export const NUMBER_DISPLAY = Object.freeze(["truncate", "ceil", "floor", "full"]);
 import { FIELD_TYPES, SWITCH_RIGHTS, TAB_VISIBILITY } from "../dna/dna.mjs";
-import { validateCalculated } from "./calculated.mjs";
+import { validateCalculated, validateFormulaFields } from "./calculated.mjs";
 
 export const LIMITS = Object.freeze({ fields: 24, attributes: 24, proficiencies: 60, resources: 12, tiers: 100, label: 40, tag: 10 });
 
@@ -193,6 +193,7 @@ export function normalizeProgressionConfig(stored) {
     });
   }
   validateCalculated(cfg, err);
+  validateFormulaFields(cfg, err);
   return { value: cfg, errors };
 }
 

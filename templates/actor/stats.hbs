@@ -25,7 +25,7 @@
       <header class="bxf-ps__box-head"><span class="bxf-cap">{{localize "BUXA.Sheet.OtherStats"}}</span></header>
       {{#if otherStats.dr.show}}
       <div class="bxf-ps__stat"><div><b>{{localize "BUXA.Sheet.DR"}}</b><small>{{localize "BUXA.Sheet.DRHint"}}</small></div>
-        <input class="bxf-ps__res-in is-big" type="number" min="0" data-bxf-dr value="{{otherStats.dr.value}}" aria-label="{{localize "BUXA.PS.DR"}}" {{#unless editable}}disabled{{/unless}}></div>
+        <input class="bxf-ps__res-in is-big" type="number" min="0" data-bxf-dr value="{{otherStats.dr.value}}" aria-label="{{localize "BUXA.PS.DR"}}" {{#unless editable}}disabled{{else}}{{#if otherStats.dr.fixed}}disabled{{/if}}{{/unless}}></div>
       {{/if}}
       {{#if otherStats.init.show}}
       <div class="bxf-ps__stat"><div><b>{{localize "BUXA.Sheet.Initiative"}}</b><small>{{otherStats.init.source}} · {{localize "BUXA.Sheet.InitHint"}}</small></div><b class="bxf-ps__num is-accent">{{otherStats.init.value}}</b></div>

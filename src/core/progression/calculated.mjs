@@ -62,6 +62,28 @@ export function validateCalculated(cfg, err) {
   return undefined;
 }
 
+/**
+ * ADR 0018 phase 3: numbers that can be a formula instead (each its own Number / Formula choice).
+ * resources[i].maxSource "number" | "formula" + maxFormula · otherStats.initiative.source "attribute" | "formula" +
+ * formula · otherStats.damageReduction.source "character" | "formula" + formula.
+ */
+export function validateFormulaFields(cfg, err) {
+  const check = (path, source, allowed, formula) => {
+    if (source === undefined) return;
+    if (!allowed.includes(source)) return err(`${path}Source`, allowed.join(" or "));
+    if (source === "formula") {
+      const problem = configFormulaProblem(cfg, formula) ?? (parseFormula(formula ?? "").ast ? null : "write the formula");
+      if (problem) err(`${path}Formula`, problem);
+    }
+    return undefined;
+  };
+  (cfg.resources ?? []).forEach((r, i) => check(`resources[${i}].max`, r.maxSource, ["number", "formula"], r.maxFormula));
+  const init = cfg.otherStats?.initiative ?? {};
+  check("otherStats.initiative.", init.source, ["attribute", "formula"], init.formula);
+  const dr = cfg.otherStats?.damageReduction ?? {};
+  check("otherStats.damageReduction.", dr.source, ["character", "formula"], dr.formula);
+}
+
 /** A config formula field (resource max, initiative, …) checked like the others. → message | null */
 export function configFormulaProblem(cfg, text) {
   const { known, nameOf } = namesFor(cfg);

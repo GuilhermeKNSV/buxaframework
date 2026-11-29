@@ -1,5 +1,6 @@
 import { MODULE_ID } from "../data/module.mjs";
 import { damageReductionOf, reduceDamageUpdates, damageAfter } from "../core/progression/combat-stats.mjs";
+import { parseFormula, evaluate } from "../core/formula/formula.mjs";
 
 /**
  * Feeds Buxa progression into real dnd5e rolls and damage (spec progression R34, R68):
@@ -9,13 +10,23 @@ import { damageReductionOf, reduceDamageUpdates, damageAfter } from "../core/pro
  * deps: { env, progression, getConfig, logger }
  */
 export function createDnd5eProgression({ env, progression, getConfig, logger }) {
+  /** A world formula for one character, rounded down (0 when it cannot be read). */
+  function formulaOf(actor, text) {
+    const parsed = parseFormula(text ?? "");
+    const scope = progression.diceStats?.(actor)?.formula;
+    if (!parsed.ok || !parsed.ast || !scope) return 0;
+    return Math.floor(evaluate(parsed.ast, scope.resolve) + 1e-9);
+  }
+
   function onPreApplyDamage(actor, amount, updates, options) {
     try {
       if (!(amount > 0)) return true;
       const cfg = getConfig();
       const drCfg = cfg.otherStats.damageReduction;
       const base = actor._source?.flags?.[MODULE_ID]?.otherStats?.damageReduction;
-      const dr = drCfg.enabled && drCfg.resourceId === "hp" ? damageReductionOf(base, progression.bonusFor(actor, "stat", "damageReduction")) : 0;
+      // ADR 0018: DR can be a formula (instead of the number set per character); item bonuses still add.
+      const drBase = drCfg.source === "formula" ? formulaOf(actor, drCfg.formula) : base;
+      const dr = drCfg.enabled && drCfg.resourceId === "hp" ? damageReductionOf(drBase, progression.bonusFor(actor, "stat", "damageReduction")) : 0;
       // dnd5e passes the damage card as options.originatingMessage; its speaker is the one who dealt it.
       const by = options?.originatingMessage?.speakerActor ?? null;
       const dealtPct = by ? flatOf(progression.bonusFor(by, "stat", "damageDealt")) : 0;
@@ -33,7 +44,9 @@ export function createDnd5eProgression({ env, progression, getConfig, logger }) 
     try {
       const cfg = getConfig();
       const init = cfg.otherStats.initiative;
-      const mod = init.enabled && init.attributeId ? progression.state(actor).attributes[init.attributeId]?.modifier ?? 0 : 0;
+      // ADR 0018: initiative can be a formula (Iniciativa = VEL) instead of one attribute's modifier.
+      const mod = !init.enabled ? 0 : init.source === "formula" ? formulaOf(actor, init.formula)
+        : init.attributeId ? progression.state(actor).attributes[init.attributeId]?.modifier ?? 0 : 0;
       // Board 65: items, skills and tree nodes can give initiative directly (flat).
       const total = mod + flatOf(progression.bonusFor(actor, "stat", "initiative"));
       if (!total) return;

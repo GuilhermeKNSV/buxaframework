@@ -107,3 +107,17 @@ group("damage rows: Range and Fixed (ADR 0018)", () => {
     expect(validateItemRules(rules({ kind: "spell" })).join()).toContain("dice, range or fixed");
   });
 });
+
+group("formulas for resource max, initiative and DR (ADR 0018 phase 3)", () => {
+  it("checks each Number / Formula choice on its own", () => {
+    const c = defaultProgressionConfig();
+    c.resources[0] = { ...c.resources[0], maxSource: "formula", maxFormula: "10 + ({a:con} * 2)" };
+    c.otherStats.initiative = { ...c.otherStats.initiative, enabled: true, source: "formula", formula: "{a:dex} + {a:wis} - {a:str}" };
+    c.otherStats.damageReduction = { ...c.otherStats.damageReduction, source: "formula", formula: "" };
+    expect(normalizeProgressionConfig(c).errors).toEqual(["otherStats.damageReduction.Formula: write the formula"]);
+    c.otherStats.damageReduction.formula = "{a:nope}";
+    expect(normalizeProgressionConfig(c).errors[0]).toContain("no longer exists");
+    c.otherStats.damageReduction.source = "magic";
+    expect(normalizeProgressionConfig(c).errors).toEqual(["otherStats.damageReduction.Source: character or formula"]);
+  });
+});
