@@ -661,3 +661,11 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
   - Give DNA: pick a world DNA to give it for good.
   - Who sees it: the DNA tab for this character (World / Everyone / GM only).
 - Every choice saves at once and the sheet's DNA tab follows.
+
+## Board 88 A: writing tools and power styles (2026-11-28)
+- Configure an item → Description: toolbar (B, I, • List, — Divider, colours, Font, pencil, More ▸). "Shows as" updates while you type.
+- Select a word and press a colour or font: only that word changes. Nothing selected: what you type next gets it.
+- Pencil on: drag over words to paint them in the chosen colour / font.
+- More ▸ opens the kit beside the window: click a piece, or drag it into the text (check that dragging works in Foundry).
+- Decorations: a Text decoration is now a multi-line box with the same tools.
+- Powers: each row has a colour and a style (Line, Marker, Box, Banner, Glow); Item display → Rarity look → Power style sets the default.
