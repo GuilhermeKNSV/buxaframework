@@ -738,3 +738,4 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - "+" → pick Writing / Image / Map / Tournament. Writing: click the text to edit (Foundry's editor); [[Another journal]] becomes a link on save; secret blocks are GM only. Right column: what links here.
 - Image: add pictures (new ones start hidden), caption, reveal / hide, reorder, click to view full size.
 - Item config → Roleplay → "Opens a journal": double-clicking the item opens that journal. A player holding it can read it (the GM must be online the first time).
+- Map journal: pick the picture, tools Move / Landmark / Text / Reveal / Hide / Party, Fog switch. Landmarks start hidden; link one to a journal and reveal it: players click it to open that journal. Players see fog as solid black and only revealed landmarks and notes.

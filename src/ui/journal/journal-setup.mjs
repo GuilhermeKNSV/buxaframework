@@ -41,6 +41,9 @@ export function setupJournal({ env, gateway, BuxaAppMixin, authority = null }) {
     actions.append(b);
   });
 
+  // The open journal follows changes (a revealed fog cell, a new winner) on every client.
+  env.Hooks.on("updateJournalEntry", (e) => { const app = applications.instances.get("bxf-codex"); if (app?.rendered && app.current === e.id) app.render(); });
+
   // GM side: a player who owns an item linked to a journal may see that journal (as an observer).
   authority?.register?.("journal.read", async ({ payload, senderId }) => {
     const user = env.game.users.get(senderId);

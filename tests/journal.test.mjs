@@ -43,3 +43,33 @@ describe("journal codex (board 96 A)", () => {
     expect(v.legacy).toBe(false);
   });
 });
+
+describe("map journals (board 97)", async () => {
+  const { readMap, mapEdit, fogToggle, fogPaint, fogged, mapView, fogSize } = await import("../src/core/journal/map.mjs");
+  it("fog starts hidden, the brush reveals and hides", () => {
+    let m = fogToggle(readMap({ src: "m.webp" }), true, fogSize(1600, 1000));
+    expect(m.fog).toMatchObject({ on: true, cols: 64, rows: 40 });
+    expect(fogged(m.fog, 0.5, 0.5)).toBe(true);
+    m = { ...m, fog: fogPaint(m.fog, 0.5, 0.5, 2, true) };
+    expect(fogged(m.fog, 0.5, 0.5)).toBe(false);
+    expect(fogged(m.fog, 0.9, 0.9)).toBe(true);
+    m = { ...m, fog: fogPaint(m.fog, 0.5, 0.5, 2, false) };
+    expect(fogged(m.fog, 0.5, 0.5)).toBe(true);
+    expect(fogToggle(m, false).fog.on).toBe(false);
+  });
+  it("landmarks start hidden; players see revealed ones outside the fog", () => {
+    let m = readMap({ src: "m.webp" });
+    m = mapEdit(m, { kind: "add", list: "pins", id: "p1", x: 0.2, y: 0.2 });
+    m = mapEdit(m, { kind: "add", list: "pins", id: "p2", x: 0.8, y: 0.8 });
+    m = mapEdit(m, { kind: "set", list: "pins", id: "p1", hidden: false, label: "Port", journal: "JournalEntry.a" });
+    m = mapEdit(m, { kind: "set", list: "pins", id: "p2", hidden: false });
+    m = fogToggle(m, true, { cols: 10, rows: 10 });
+    m = { ...m, fog: fogPaint(m.fog, 0.2, 0.2, 1.5, true) };
+    expect(mapView(m, false).pins.map((p) => p.id)).toEqual(["p1"]);
+    expect(mapView(m, true).pins).toHaveLength(2);
+    m = mapEdit(m, { kind: "move", list: "pins", id: "p1", x: 2, y: -1 });
+    expect(m.pins[0]).toMatchObject({ x: 1, y: 0, label: "Port", journal: "JournalEntry.a" });
+    expect(mapEdit(m, { kind: "party", x: 0.4, y: 0.6 }).party).toEqual({ x: 0.4, y: 0.6 });
+    expect(mapEdit(m, { kind: "remove", list: "pins", id: "p2" }).pins).toHaveLength(1);
+  });
+});

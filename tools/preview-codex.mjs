@@ -6,6 +6,8 @@ import Handlebars from "handlebars";
 import { chromium } from "playwright";
 import { foundryHead, foundryWindow, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
 import { codexTree, flatRows, JOURNAL_TYPES } from "../src/core/journal/journal.mjs";
+import { createMapView } from "../src/ui/journal/map-view.mjs";
+import { fogPaint } from "../src/core/journal/map.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
@@ -30,11 +32,23 @@ const views = {
   types: { ...base, rows: rows(null), adding: true, entry: null, links: [] }
 };
 
+// Board 97: a Map journal as the GM sees it (tools, striped fog, a hidden landmark, a note box open) and as a player.
+let fog = { on: true, cols: 64, rows: 36, open: "0".repeat(64 * 36) };
+fog = fogPaint(fogPaint(fogPaint(fog, 0.3, 0.35, 9, true), 0.55, 0.5, 7, true), 0.2, 0.7, 6, true);
+const mapRaw = { src: IMG, fog, party: { x: 0.33, y: 0.42 }, notes: [{ id: "n1", x: 0.5, y: 0.18, text: "Storm season: ships stay in port", hidden: false }],
+  pins: [{ id: "p1", x: 0.25, y: 0.3, label: "Port Varren", journal: "JournalEntry.a", hidden: false }, { id: "p2", x: 0.55, y: 0.55, label: "The Salt Guild", journal: "", hidden: false }, { id: "p3", x: 0.85, y: 0.3, label: "Black Spire", journal: "", hidden: true }] };
+const mapEnv = { game: { i18n: { localize: L }, journal: { contents: [{ id: "a", uuid: "JournalEntry.a", name: "Port Varren" }] } } };
+const mv = createMapView({ env: mapEnv, gateway: null });
+const mapEntry = (gm) => ({ id: "d", isOwner: gm, _source: { flags: { buxaframework: { journal: { schemaVersion: 1, type: "map", map: mapRaw } } } } });
+views.map = { ...base, rows: rows("d"), entry: { id: "d", name: "Coast Map", type: "map", typeLabel: "Map", canEdit: true, map: true, ...(await mv.context(mapEntry(true), { mapTool: "reveal", mapOpen: "p2" })) } };
+views["map-player"] = { ...base, rows: rows("d"), entry: { id: "d", name: "Coast Map", type: "map", typeLabel: "Map", canEdit: false, map: true, ...(await mv.context(mapEntry(false), {})) } };
+const fogScript = (gm) => `<script>window.addEventListener("load",()=>{const c=document.querySelector("[data-mj-canvas]");if(!c)return;const img=c.parentElement.querySelector("img");const f=${JSON.stringify(fog)};c.width=img.clientWidth;c.height=img.clientHeight;const g=c.getContext("2d");g.fillStyle="rgb(5,7,12)";c.style.opacity=${gm ? '"0.6"' : '"1"'};const cw=c.width/f.cols,ch=c.height/f.rows;for(let j=0;j<f.rows;j++)for(let i=0;i<f.cols;i++)if(f.open[j*f.cols+i]!=="1")g.fillRect(Math.floor(i*cw),Math.floor(j*ch),Math.ceil(cw),Math.ceil(ch));});</script>`;
+
 const browser = await chromium.launch();
 let bad = 0;
 for (const [name, ctx] of Object.entries(views)) {
   for (const [label, w, h] of [["", 1100, 680], ["-narrow", 760, 620]]) {
-    const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}</head><body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-codex", title: "Codex", body: tpl(ctx), width: w, height: h })}</body></html>`;
+    const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}</head><body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-codex", title: "Codex", body: tpl(ctx), width: w, height: h })}${name.startsWith("map") ? fogScript(name === "map") : ""}</body></html>`;
     const file = `${root}design/previews/codex-${name}${label}.html`;
     writeFileSync(file, html);
     const page = await browser.newPage({ viewport: { width: w + 40, height: h + 40 } });

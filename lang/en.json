@@ -5232,7 +5232,37 @@
       "ShownAll": "Everyone",
       "ShownSome": "Only who you share it with",
       "Missing": "That journal no longer exists.",
-      "NoAccess": "The GM has to be online to open this the first time."
+      "NoAccess": "The GM has to be online to open this the first time.",
+      "Map": {
+        "Tool": {
+          "move": "Move",
+          "pin": "Landmark",
+          "text": "Text",
+          "reveal": "Reveal",
+          "hide": "Hide",
+          "party": "Party"
+        },
+        "Hint": {
+          "move": "Click a landmark or note to edit it; drag to move it.",
+          "pin": "Click the map to place a landmark (it starts hidden). Link it to a journal: players click it to open that journal.",
+          "text": "Click the map to write a note on it.",
+          "reveal": "Paint to reveal fog (turn Fog on first).",
+          "hide": "Paint to hide areas under fog again.",
+          "party": "Click where the party is now. Everyone sees the marker."
+        },
+        "Fog": "Fog",
+        "Pick": "Pick the map picture",
+        "Change": "Change picture",
+        "Remove": "Remove",
+        "Note": "Note",
+        "Name": "Name",
+        "Opens": "Opens journal",
+        "NoLink": "Opens no journal",
+        "Landmark": "Landmark",
+        "Party": "The party",
+        "NoPictureGm": "No picture yet: pick the map picture above.",
+        "NoPicture": "The GM has not put a map here yet."
+      }
     }
   }
 }
