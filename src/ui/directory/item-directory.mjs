@@ -1,4 +1,5 @@
 import { MODULE_ID } from "../../data/module.mjs";
+import { thumbStyle } from "../../core/items/thumb.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { effectOf } from "../../core/effects/template.mjs";
 import { shortLine } from "../apps/effects-context.mjs";
@@ -22,7 +23,7 @@ export function createItemDirectoryClass(applications, { env, gateway, effects =
       const effect = effectOf(rules);
       return {
         id: item.id, uuid: item.uuid, name: item.name, img: item.img, folder: item._source.folder ?? null, sort: item.sort ?? 0,
-        rarity: rules?.rarity ?? "common", kind: rules?.kind ?? "item",
+        rarity: rules?.rarity ?? "common", kind: rules?.kind ?? "item", thumb: thumbStyle(rules),
         typeLabel: rules?.typeLabel || L(env.CONFIG.Item.typeLabels?.[item.type] ?? item.type),
         level: rules?.requirement?.level ?? null, quantity: item.system?.quantity ?? 1,
         effect: Boolean(effect), harmful: effect?.nature === "harmful",

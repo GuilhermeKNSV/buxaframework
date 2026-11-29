@@ -1,4 +1,5 @@
 import { readDna, dnaFieldsOf, fitsOf, activeFieldOf, canSwitch, tabVisible, isDnaKind, fieldFor, tabFor } from "../../core/dna/dna.mjs";
+import { thumbStyle } from "../../core/items/thumb.mjs";
 import { RARITIES } from "../../core/rarity.mjs";
 
 /**
@@ -15,7 +16,8 @@ export function buildDnaView({ cfg, owned, flag, isGM, isOwner, query = "", filt
   const byId = new Map(mine.map((o) => [o.id, o]));
   const where = activeFieldOf(dna);
   const rarityOf = (o) => (RARITIES.includes(o.rules?.rarity) ? o.rules.rarity : "common");
-  const look = (o) => ({ id: o.id, name: o.name, img: o.img, rarity: rarityOf(o), color: `var(--bxf-rarity-${rarityOf(o)})`, nameColor: `var(--bxf-rarity-${rarityOf(o)}-name)` });
+  // Board 90 A: each picture in its small-box framing.
+  const look = (o) => ({ id: o.id, name: o.name, img: o.img, thumb: thumbStyle(o.rules), rarity: rarityOf(o), color: `var(--bxf-rarity-${rarityOf(o)})`, nameColor: `var(--bxf-rarity-${rarityOf(o)}-name)` });
   const labelOf = (id) => defs.find((f) => f.id === id)?.label ?? id;
   // Phase 2: a DNA held only by temporary sources says so (turns left, or while an item is worn / carried).
   const tempOf = (id) => {

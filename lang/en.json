@@ -4859,6 +4859,13 @@
         "p": "Proficiencies",
         "lv": "Progression"
       }
+    },
+    "Thumb": {
+      "Title": "Small picture",
+      "Hint": "How the picture sits in small square boxes: DNA fields, the collection, the directory. The big card keeps the whole picture.",
+      "Zoom": "Zoom",
+      "How": "Drag the picture to move it. Wheel or slider to zoom.",
+      "Reset": "Whole picture again"
     }
   }
 }

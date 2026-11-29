@@ -1,4 +1,5 @@
 import { descriptionOf } from "../../core/items/writing.mjs";
+import { wireThumbEditor } from "./thumb-editor.mjs";
 import { autoLayers, SCENE_DEFAULT } from "../../core/items/looks.mjs";
 
 /**
@@ -11,6 +12,8 @@ import { autoLayers, SCENE_DEFAULT } from "../../core/items/looks.mjs";
  * o: { scope, get() → draft, set(nextDraft), newId(), styleOpen: { get(), set(path|null) }, pickImage?(current) → Promise<string|null> }
  */
 export function wireWritingEditor(root, { scope, get, set, newId, styleOpen, pickImage = null, setItemImage = null }) {
+  // Board 90 A: the small picture framing lives in Visuals too.
+  wireThumbEditor(root, { scope, get, set });
   const move = (list, i, delta) => {
     const j = i + delta;
     if (j < 0 || j >= list.length) return list;

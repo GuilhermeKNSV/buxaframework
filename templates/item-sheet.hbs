@@ -20,7 +20,7 @@
   <div class="bxf-card__body">
     <header class="bxf-card__head">
       <h2 class="bxf-card__name">{{name}}</h2>
-      <div class="bxf-card__kind">{{kindText}}{{#if kindBadge}} <span class="bxf-card__badge">✦ {{kindBadge}}</span>{{/if}}</div>
+      <div class="bxf-card__kind">{{kindText}}{{#if kindBadge}} <span class="bxf-card__badge">✦ {{kindBadge}}</span>{{/if}}{{#each dnaFields}} <span class="bxf-card__field">{{this}}</span>{{/each}}</div>
       {{#if headFacts.length}}<div class="bxf-card__facts">{{#each headFacts}}<span>{{this}}</span>{{/each}}</div>{{/if}}
       {{#if granted}}<div class="bxf-card__granted"><i class="fa-solid fa-diagram-project" inert></i> {{granted}}</div>{{/if}}
       <div class="bxf-card__art{{#if framedArt}} is-framed{{/if}}"><img src="{{img}}" alt="" class="{{#if plainIcon}}bxf-plain-icon{{/if}}">{{#if stack.count}}<span class="bxf-card__count">{{stack.count}}</span>{{/if}}</div>

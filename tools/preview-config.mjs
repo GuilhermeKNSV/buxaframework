@@ -63,6 +63,7 @@ const written = (() => {
   // M2d-6: stack artwork (a pile from 5, an image from 20) and the look on the map.
   r.stackArt = [{ min: 5, layers: [{ x: -14, y: 6, size: 70, rot: -18, opacity: 100 }, { x: 12, y: 4, size: 70, rot: 14, opacity: 100 }, { x: 0, y: -10, size: 72, rot: 0, opacity: 100 }] }, { min: 20, img: "icons/svg/item-bag.svg" }];
   r.scene = { img: "", scale: 120, rot: -10, opacity: 100, beam: { x: 0, y: 0, scale: 100 }, name: { x: 0, y: -8, scale: 110 } };
+  r.thumb = { zoom: 220, x: 45, y: 25 };
   return r;
 })();
 const resources = [{ id: "hp", label: "HP" }, { id: "mp", label: "Mana" }];

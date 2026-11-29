@@ -59,7 +59,7 @@ const context = buildActorSheetContext({
 });
 // ADR 0017 / board 86: DNA fields on Basic and the DNA tab.
 const icon = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/${p}`).href;
-const dnaItem = (id, name, img, rarity, fields) => ({ id, name, img: icon(img), rules: { kind: "dna", rarity, dna: { fields } } });
+const dnaItem = (id, name, img, rarity, fields) => ({ id, name, img: icon(img), rules: { kind: "dna", rarity, dna: { fields }, thumb: { zoom: 220, x: 45, y: 20 } } });
 context.dna = buildDnaView({ cfg, isGM: false, isOwner: true, L: localize,
   owned: [dnaItem("h", "Human", "environment/people/commoner.webp", "common", ["race"]), dnaItem("w", "Werewolf", "creatures/mammals/humanoid-wolf-dog-blue.webp", "epic", ["race", "subrace"]),
     dnaItem("v", "Vampire of the Crimson Court", "creatures/abilities/fang-tooth-blood-red.webp", "legendary", ["race", "subrace"]), dnaItem("d", "Dragonkin", "creatures/reptiles/dragon-horned-blue.webp", "divine", ["race"]),

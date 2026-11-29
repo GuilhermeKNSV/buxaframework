@@ -5,7 +5,7 @@
 </li>
 {{else}}
 <li class="directory-item entry document bxf-dir__card{{#if round}} is-round{{/if}}" draggable="true" data-entry-id="{{id}}" data-uuid="{{uuid}}" style="--c: {{color}}; --n: {{nameColor}}">
-  <span class="bxf-dir__art"><img src="{{img}}" alt="" loading="lazy" draggable="false"></span>
+  <span class="bxf-dir__art{{#if thumbStyle}} bxf-thumb{{/if}}"{{#if thumbStyle}} style="{{thumbStyle}}"{{/if}}><img src="{{img}}" alt="" loading="lazy" draggable="false"></span>
   <span class="bxf-dir__text">
     <a class="entry-name bxf-dir__name" data-action="activateEntry"><span class="bxf-dir__nm">{{name}}</span>{{#if kind}}<span class="bxf-kt is-{{kind.id}}">{{kind.text}}</span>{{/if}}{{#if badge}}<span class="bxf-dir__badge">{{badge}}</span>{{/if}}</a>
     <span class="bxf-dir__sub">{{#if path}}{{path}} · {{/if}}{{sub}}</span>

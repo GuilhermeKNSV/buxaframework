@@ -15,7 +15,7 @@
     {{#each fields}}
     <label class="bxf-ps__field{{#if isName}} is-name{{/if}}" style="grid-column: span {{width}}">
       <span>{{label}}</span>
-      {{#if isDna}}<button type="button" class="bxf-ps__dnaval" data-dna-head="{{id}}">{{#if dna}}<img src="{{dna.img}}" alt="" style="--r: {{dna.color}}"><b style="color: {{dna.nameColor}}">{{dna.name}}</b>{{else}}<b class="is-none">{{localize "BUXA.Dna.None"}}</b>{{/if}}</button>
+      {{#if isDna}}<button type="button" class="bxf-ps__dnaval" data-dna-head="{{id}}">{{#if dna}}<span class="bxf-thumb bxf-ps__dnapic" style="--r: {{dna.color}};{{dna.thumb}}"><img src="{{dna.img}}" alt=""></span><b style="color: {{dna.nameColor}}">{{dna.name}}</b>{{else}}<b class="is-none">{{localize "BUXA.Dna.None"}}</b>{{/if}}</button>
       {{else}}<input type="text" data-bxf-field="{{id}}" value="{{value}}" {{#unless ../editable}}disabled{{/unless}}>{{/if}}
       {{#if isName}}{{#if ../kindTag}}<b class="bxf-kt is-{{../kindTag.id}}">{{../kindTag.text}}</b>{{/if}}{{/if}}
     </label>

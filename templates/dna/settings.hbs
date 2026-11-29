@@ -17,7 +17,7 @@
     {{#if s.noneOwned}}<p class="bxf-dnas__say">{{localize "BUXA.Dna.Empty"}}</p>{{/if}}
     {{#each s.owned}}
     <div class="bxf-dnas__own" style="--r: {{color}}">
-      <button type="button" class="bxf-dnas__pic" data-ds-open="{{id}}" aria-label="{{name}}"><img src="{{img}}" alt=""></button>
+      <button type="button" class="bxf-dnas__pic bxf-thumb" style="{{thumb}}" data-ds-open="{{id}}" aria-label="{{name}}"><img src="{{img}}" alt=""></button>
       <div class="bxf-dnas__ot">
         <b style="color: {{nameColor}}">{{name}}</b>
         <span class="bxf-dnas__src">{{#if active}}<em class="is-active">{{active}}</em>{{/if}}{{#each sources}}<em class="{{#if temp}}is-temp{{/if}}">{{text}}{{#if temp}}{{#if id}}<button type="button" data-ds-end="{{id}}" aria-label="{{localize "BUXA.Dna.Set.End"}}">✕</button>{{/if}}{{/if}}</em>{{/each}}</span>

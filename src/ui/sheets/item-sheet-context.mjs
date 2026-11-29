@@ -140,8 +140,9 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     // Board 88: each power in its own style (or the world's), colour and symbol.
     powers: ledger.powers.map((p) => ({ ...p, form: p.form ?? defaults?.look?.powerForm ?? "line", glyph: p.glyph ?? "★" })),
     levelBadge,
-    // ADR 0017: a DNA names the fields it fits under its name, beside where an item is worn.
-    headFacts: [...(rules.kind === "dna" && rules.dna?.fields?.length ? [format("BUXA.Dna.FitsLine", { fields: rules.dna.fields.map((f) => dnaFieldLabels[f] ?? f).join(", ") })] : []), ...grants.filter((g) => g.head).map((g) => g.head)],
+    // Board 90 A: a DNA shows the fields it goes in as tags beside its DNA badge.
+    dnaFields: rules.kind === "dna" ? (rules.dna?.fields ?? []).map((f) => dnaFieldLabels[f] ?? f) : [],
+    headFacts: grants.filter((g) => g.head).map((g) => g.head),
     grants,
     skill: skillBlocks(rules, skillInfo, { localize, format }),
     charges: chargesView,

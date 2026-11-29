@@ -1,3 +1,4 @@
+import { validateThumb } from "./thumb.mjs";
 import { parseFormula } from "../formula/formula.mjs";
 import { RARITIES } from "../rarity.mjs";
 import { resolveItemDisplay, resolveLineDisplay } from "./display-defaults.mjs";
@@ -106,6 +107,8 @@ export function validateItemRules(rules) {
   validateSkillRules(rules, err);
   validateDescription(rules.description, err);
   validateDecorations(rules.decorations, err);
+  // Board 90 A: how the picture is framed in the small boxes.
+  validateThumb(rules.thumb, err);
   // Visual extras (items R79-R80): stack artwork by quantity, the look on the map.
   validateStackArt(rules.stackArt, err);
   validateSceneLook(rules.scene, err);

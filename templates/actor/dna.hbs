@@ -7,7 +7,7 @@
     {{#each dna.fields}}
     <button type="button" class="bxf-dna__field{{#if active}} is-on{{/if}}{{#if locked}} is-locked{{/if}}" data-dna-field="{{id}}"{{#if active}} style="--r: {{active.color}}"{{/if}}>
       <span class="bxf-dna__flabel">{{label}}</span>
-      {{#if active}}<img src="{{active.img}}" alt="">{{else}}<span class="bxf-dna__empty" aria-hidden="true"></span>{{/if}}
+      {{#if active}}<span class="bxf-thumb bxf-dna__pic" style="{{active.thumb}}"><img src="{{active.img}}" alt=""></span>{{else}}<span class="bxf-dna__empty" aria-hidden="true"></span>{{/if}}
       <span class="bxf-dna__ftext">{{#if active}}<b style="color: {{active.nameColor}}">{{active.name}}</b>{{else}}<b class="is-none">{{localize "BUXA.Dna.None"}}</b>{{/if}}<em>{{hint}}</em></span>
       {{#if locked}}<i class="fa-solid fa-lock" inert></i>{{else}}<i class="fa-solid fa-chevron-down" inert></i>{{/if}}
     </button>
@@ -23,7 +23,7 @@
   <div class="bxf-dna__grid">
     {{#each dna.cards}}
     <div class="bxf-dna__card{{#if activeIn}} is-active{{/if}}" data-dna-own="{{id}}" data-item-id="{{id}}" style="--r: {{color}}" tabindex="0">
-      <span class="bxf-dna__art"><img src="{{img}}" alt="">{{#if temp}}<span class="bxf-dna__temp">{{temp}}</span>{{/if}}</span>
+      <span class="bxf-dna__art"><span class="bxf-thumb bxf-dna__pic" style="{{thumb}}"><img src="{{img}}" alt=""></span>{{#if temp}}<span class="bxf-dna__temp">{{temp}}</span>{{/if}}</span>
       <b style="color: {{nameColor}}">{{name}}</b>
       <span class="bxf-dna__rar">{{rarityLabel}}</span>
       {{#if fits}}<span class="bxf-dna__fits">{{fits}}</span>{{/if}}

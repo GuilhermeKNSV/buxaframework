@@ -6,6 +6,7 @@ import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mj
 import { buildShapeView } from "./shape-context.mjs";
 import { itemDisplayChoices, lineDisplayChoices } from "./display-choices.mjs";
 import { buildWritingView, powerLookView } from "./writing-context.mjs";
+import { thumbOf, thumbStyle } from "../../core/items/thumb.mjs";
 import { buildChargesExtra, pickerOptions } from "./charges-context.mjs";
 import { buildLooksView } from "./looks-context.mjs";
 import { prepareItemSheetContext } from "../sheets/item-sheet-context.mjs";
@@ -211,6 +212,8 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
     effects,
     accessLines,
     firstProblem,
+    // Board 90 A: the small picture framing (whole picture centred until set).
+    thumb: { ...thumbOf(draft), style: thumbStyle(draft) || "--tz:1;--tx:50%;--ty:50%", set: Boolean(draft.thumb) },
     header: { img, name: args.name, color: `var(--bxf-rarity-${rarity.value}-name)`, rarityColor: rarity.color, kind: [rarity.label, draft.typeLabel].filter(Boolean).join(" · ") },
     badges: {
       function: base.groupErrors.function ? null : String(draft.dice.length + draft.increases.length + draft.effects.length || "") || null,

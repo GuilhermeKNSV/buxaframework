@@ -1,4 +1,5 @@
 import { readDna, dnaFieldsOf, fitsOf, isDnaKind } from "../../core/dna/dna.mjs";
+import { thumbStyle } from "../../core/items/thumb.mjs";
 import { RARITIES } from "../../core/rarity.mjs";
 
 /**
@@ -35,7 +36,7 @@ export function buildDnaSettingsView({ cfg, owned, flag, world, L, F }) {
     const src = list.length ? list.map((s) => ({ id: s.id, ...sourceText(s) })) : [{ id: "", text: L("BUXA.Dna.Set.Src.permanent"), temp: false }];
     const r = rarityOf(o.rules?.rarity);
     return {
-      id: o.id, name: o.name, img: o.img, color: `var(--bxf-rarity-${r})`, nameColor: `var(--bxf-rarity-${r}-name)`,
+      id: o.id, name: o.name, img: o.img, thumb: thumbStyle(o.rules), color: `var(--bxf-rarity-${r})`, nameColor: `var(--bxf-rarity-${r}-name)`,
       active: Object.entries(dna.active).filter(([, id]) => id === o.id).map(([f]) => dnaFieldsOf(cfg).find((x) => x.id === f)?.label ?? f).join(", "),
       sources: src,
       onlyTemp: src.length > 0 && src.every((s) => s.temp)

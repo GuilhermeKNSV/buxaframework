@@ -1,0 +1,20 @@
+/* Small picture framing (core/items/thumb.mjs; board 90 A): a square box shows the part of the picture the GM chose. */
+@layer bxf.features {
+  .bxf .bxf-thumb { position: relative; display: inline-block; flex: none; overflow: hidden; }
+  .bxf .bxf-thumb > img { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; object-position: var(--tx, 50%) var(--ty, 50%); transform: scale(var(--tz, 1)); transform-origin: var(--tx, 50%) var(--ty, 50%); }
+
+  .bxf .bxf-thumbed { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  .bxf .bxf-thumbed__big { width: 168px; height: 168px; cursor: grab; touch-action: none; border: 1px solid var(--bxf-line-strong); outline: 2px dashed color-mix(in srgb, var(--bxf-accent) 70%, transparent); outline-offset: -3px; background: var(--bxf-surface-0); }
+  .bxf .bxf-thumbed__big.is-dragging { cursor: grabbing; }
+  .bxf .bxf-thumbed__ctl { display: flex; flex-direction: column; gap: 8px; flex: 1 1 220px; min-width: 0; }
+  .bxf .bxf-thumbed__previews { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .bxf .bxf-thumbed__p { border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-0); }
+  .bxf .bxf-thumbed__p.is-56 { width: 56px; height: 56px; }
+  .bxf .bxf-thumbed__p.is-40 { width: 40px; height: 40px; }
+  .bxf .bxf-thumbed__p.is-24 { width: 24px; height: 24px; }
+}
+
+/* The directory keeps the whole picture unless the item has a framing. */
+@layer bxf.features {
+  .bxf .bxf-dir__art.bxf-thumb > img { object-fit: cover; }
+}
