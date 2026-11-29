@@ -7,7 +7,6 @@ import { foundryHead, BODY_CLASSES } from "./ui-harness.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const GOLD = "#d9b25a";
-const GREEN = "#6fcf8a";
 const IMG = pathToFileURL("D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/svg/mystery-man.svg").href;
 
 const seg = (opts, on) => `<span class="seg">${opts.map((o, i) => `<span${i === on ? ' class="on"' : ""}>${o}</span>`).join("")}</span>`;

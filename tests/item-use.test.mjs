@@ -196,7 +196,7 @@ describe("stacks in the use pipeline (board 68 C)", () => {
     const { doc, uses, effects, rules } = setupStacks(4);
     effects.react = vi.fn(async () => []);
     await uses.use(doc, rules);
-    expect(effects.react).toHaveBeenCalledWith(doc.actor, "used");
+    expect(effects.react).toHaveBeenCalledWith(doc.actor, "used", { cats: [] });
   });
 });
 

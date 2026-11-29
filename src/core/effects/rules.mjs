@@ -10,7 +10,7 @@
  *   reaches: n (1..9999) and mode "once" (the first time only) | "every" (each time it gets there) |
  *            "while" (on getting there; undone when it drops below) | "below" (when it drops below n) |
  *            "change" (every time the count changes while it is at n or more)
- *   used: the actor with the stack used an item or skill (Buxa's use)
+ *   used: the actor with the stack used an item or skill (Buxa's use); when.cat: only one in that category (board 95 A)
  * action =
  *   { kind: "resource", op: "fill" | "drain", resource, amount: { mode, value }, scale?, pct? }   (as effect payloads)
  *   { kind: "roll", formula } · { kind: "give", uuid, count } (another effect or stack, on the same actor)
@@ -44,6 +44,7 @@ export function validateRules(rules, err, f) {
     if (!(typeof r?.id === "string" && r.id)) err(`${rf}.id`, "missing");
     const w = r?.when;
     if (!RULE_WHEN.includes(w?.kind)) err(`${rf}.when`, "pick when it happens");
+    if (w?.cat !== undefined && !(typeof w.cat === "string" && w.cat.length <= 40)) err(`${rf}.when.cat`, "pick a category");
     if (w?.kind === "reaches") {
       if (!isInt(w.n, 1, 9999)) err(`${rf}.when.n`, "1 to 9999");
       if (!REACH_MODES.includes(w.mode)) err(`${rf}.when.mode`, "once, every time, while at or above, drops below, or any change at or above");
@@ -89,7 +90,8 @@ export function rulesFor(rules, event, fired = []) {
       else if (w.mode === "change" && after >= w.n) out.push({ rule, undo: false });
       continue;
     }
-    if (w.kind === event.kind) out.push({ rule, undo: false });
+    // Board 95 A: "uses an item or skill" in one category (when.cat) matches only that category.
+    if (w.kind === event.kind && !(w.kind === "used" && w.cat && !(event.cats ?? []).includes(w.cat))) out.push({ rule, undo: false });
   }
   return out;
 }

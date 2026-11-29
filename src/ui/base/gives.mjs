@@ -9,7 +9,7 @@ import { increaseTarget } from "../../core/trees/rewards.mjs";
 let read = null;
 let cached = null;
 
-/** source() → { cfg (normalized progression config), icons (giveIcons setting), treeIcons (world switch), L } */
+/** source() → { cfg (normalized progression config), icons (giveIcons setting), cats (categories setting), treeIcons (world switch), L } */
 export function setGives(source) { read = source; cached = null; }
 
 /** The world changed what can be given (progression or icon settings): build the catalog again on next use. */
@@ -19,8 +19,8 @@ export function invalidateGives() { cached = null; }
 export function catalog() {
   if (!read) return giveCatalog(null, null, (k) => k);
   if (cached) return cached;
-  const { cfg, icons, L, treeIcons = true } = read();
-  cached = giveCatalog(cfg, icons, L);
+  const { cfg, icons, L, treeIcons = true, cats = null } = read();
+  cached = giveCatalog(cfg, icons, L, cats);
   cached.treeIcons = treeIcons !== false;
   return cached;
 }
@@ -49,6 +49,7 @@ export function nodeStatText(node) {
 export function giveLabel(target) {
   const e = catalog().find(target);
   if (!e) return target?.key ?? "?";
+  if (target.kind === "category" || target.kind === "against") return `${e.label} · ${e.sub.toLowerCase()}`;
   return target.field === "mod" || target.kind === "resource" ? `${e.label} ${e.sub.toLowerCase()}` : e.label;
 }
 

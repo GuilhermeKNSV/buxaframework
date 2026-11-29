@@ -27,7 +27,7 @@ import { findCopies, saveForAll, askSaveForAll } from "./save-for-all.mjs";
 import { buildConfigNav, dnaFitsView, dnaGrantsFor } from "./config-nav.mjs";
 import { dnaGrantEdit } from "./dna-grant-config.mjs";
 import { wireConfigFind } from "./config-find.mjs";
-import { chargeEdit } from "./charges-context.mjs"; import { diceEdit } from "./dice-edit.mjs"; import { previewSource, rewardCardView, rewardCardEdit } from "./evolution-preview.mjs";
+import { chargeEdit } from "./charges-context.mjs"; import { diceEdit } from "./dice-edit.mjs"; import { previewSource, rewardCardView, rewardCardEdit } from "./evolution-preview.mjs"; import { categoryTagsView, wireCategoryConfig } from "./category-config.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { descriptionOf } from "../../core/items/writing.mjs";
 import { ART_DEFAULT } from "./shape-context.mjs";
@@ -191,6 +191,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
     async _prepareContext(options) {
       const context = await super._prepareContext(options);
       const out = this.#context(context);
+      out.cats = categoryTagsView(env, this.draft);
       out.dnaFits = this.draft.kind === "dna" ? dnaFitsView(this.draft, env.game.settings.get(MODULE_ID, "progression")) : null;
       out.dnaGrants = !["dna", "effect"].includes(this.draft.kind) ? dnaGrantsFor(this.draft, env, this.errors) : null;
       // Board 84 A: the left list from what this item uses.
@@ -290,6 +291,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         this.#remember();
         this.render({ parts: ["body", "preview"] }).then(() => this.element?.querySelector('.bxf-config__group[data-bxf-tab="evolutions"]')?.click());
       });
+      wireCategoryConfig(this.element, { scope: this.bxfScope, env, get: () => this.draft, set, warn: (k) => notices.warn(env.game.i18n.localize(k)) });
       wireRoleplayConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, pickImage: (current) => pickImage({ current }) });
       wireStackRows(this.element, { scope: this.bxfScope, get: () => this.draft, set, newId: () => env.foundry.utils.randomID(8), L: (k) => env.game.i18n.localize(k),
         stacks: () => (effects?.list?.() ?? []).filter((r) => isStack(r.effect)).map((r) => ({ uuid: r.uuid, name: r.name, img: r.img, rarity: r.rarity, line: shortLine(r.effect, { L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d) }) })) });

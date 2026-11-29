@@ -1,4 +1,5 @@
 import { STAT_KEYS, FLAT_ONLY, PERCENT_STAT } from "../../core/gives/catalog.mjs";
+import { CAT_FIELDS } from "../../core/categories/categories.mjs";
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
 import { EFFECT_MODES, TRIGGERS, STACK_RULES, NATURES, describeEffect } from "../../core/effects/template.mjs";
 import { isStack, SCALES } from "../../core/effects/stacks.mjs";
@@ -13,6 +14,7 @@ const sayOpts = (o) => ({
   resource: (id) => o.resources.find((r) => r.id === id)?.label ?? id,
   attribute: (k) => o.attributes.find((a) => a.key === k)?.label ?? k,
   field: (f) => o.L(`BUXA.Fx.Field.${f}`),
+  cat: (k) => o.cats?.find((x) => x.id === k)?.name ?? k,
   nameOf: (uuid) => o.effectName?.(uuid) ?? "?"
 });
 
@@ -80,7 +82,9 @@ export function buildEffectEditorView(d, errors, o) {
   const attrs = (cur) => [
     { label: L("BUXA.Gives.Group.attributes"), opts: o.attributes.flatMap((a) => ["value", "mod"].map((f) => ({ value: `attribute:${a.key}:${f}`, label: `${a.label} ${L(`BUXA.Fx.Field.${f}`)}` }))) },
     { label: L("BUXA.Gives.Group.combat"), opts: STAT_KEYS.map((k) => ({ value: `stat:${k}:value`, label: L(`BUXA.Gives.Stat.${k}`) })) },
-    { label: L("BUXA.Gives.Group.resources"), opts: o.resources.map((r) => ({ value: `resource:${r.id}:value`, label: `${r.label} ${L("BUXA.Gives.Sub.max").toLowerCase()}` })) }
+    { label: L("BUXA.Gives.Group.resources"), opts: o.resources.map((r) => ({ value: `resource:${r.id}:value`, label: `${r.label} ${L("BUXA.Gives.Sub.max").toLowerCase()}` })) },
+    // Board 95 A: things in a category, or damage against one.
+    { label: L("BUXA.Gives.Group.categories"), opts: (o.cats ?? []).flatMap((x) => [...CAT_FIELDS.map((f) => ({ value: `category:${x.id}:${f}`, label: `${L("BUXA.Cat.ThingsIn")} ${x.name} · ${L(`BUXA.Cat.Field.${f}`).toLowerCase()}` })), { value: `against:${x.id}:damage`, label: `${L("BUXA.Cat.Against")} ${x.name} · ${L("BUXA.Cat.Field.damage").toLowerCase()}` }]) }
   ].filter((g) => g.opts.length).map((g) => ({ ...g, opts: g.opts.map((x) => ({ ...x, selected: x.value === cur })) }));
   const tKey = (t) => `${t.kind}:${t.key}`;
   return {
@@ -141,6 +145,8 @@ function rulesView(e, o, err) {
         i, base,
         when: RULE_WHEN.map((v) => ({ value: v, label: L(`BUXA.Fx.Rule.WhenPick.${v}`), selected: v === w.kind })),
         reaches: w.kind === "reaches", n: w.n ?? 3,
+        // Board 95 A: "uses an item or skill" may ask for one category.
+        cats: w.kind === "used" && o.cats?.length ? [{ value: "", label: L("BUXA.Cat.AnyThing"), selected: !w.cat }, ...o.cats.map((c) => ({ value: c.id, label: c.name, selected: c.id === w.cat }))] : null,
         modes: seg(`${base}.when.mode`, REACH_MODES, w.mode ?? "every", (v) => L(`BUXA.Fx.Rule.Mode.${v}`)),
         err: err(`${base}.when.n`) || err(`${base}.when`) || err(`${base}.do`),
         actions: (r.do ?? []).map((a, j) => {

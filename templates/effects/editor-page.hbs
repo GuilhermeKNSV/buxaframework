@@ -134,6 +134,7 @@
     <div class="bxf-fx__rh">
       <span class="bxf-fx__rw">{{localize "BUXA.Fx.Rule.WhenCap"}}</span>
       <select data-path="{{base}}.when.kind" aria-label="{{localize "BUXA.Fx.Rule.WhenCap"}}">{{#each when}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      {{#if cats}}<select data-path="{{base}}.when.cat" aria-label="{{localize "BUXA.Cat.Title"}}">{{#each cats}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
       {{#if reaches}}<input type="text" class="bxf-num" data-path="{{base}}.when.n" data-type="int" value="{{n}}" inputmode="numeric" aria-label="{{localize "BUXA.Fx.Rule.Count"}}">
       <div class="bxf-seg bxf-seg--sm">{{#each modes}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>{{/if}}
       <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet bxf-fx__rx" data-fx="removeRule" data-index="{{i}}" aria-label="{{localize "BUXA.Fx.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button>

@@ -129,6 +129,8 @@ context.dnaGrants = buildDnaGrantsView({ L: localize,
   dna: [{ uuid: "Item.vamp", name: "Vampire", rarity: "legendary", fields: ["race", "subrace"] }, { uuid: "Item.wolf", name: "Werewolf", rarity: "epic", fields: ["race"] }, { uuid: "Item.semi", name: "Semi-Werewolf", rarity: "rare", fields: ["race"] }],
   fields: [{ id: "race", label: "Race" }, { id: "subrace", label: "Subrace" }] });
 // Board 84 A: the left list from what this item uses.
+// Board 95 A: category chips on Overview (two picked, one long name).
+context.cats = { picked: [{ id: "sword", name: "Sword", color: "#e07a7a" }, { id: "ma", name: "Martial Arts of the Northern Wind", color: "#e0a35a" }], all: [{ id: "fire", name: "Fire", on: false }], canCreate: true };
 context.nav = buildConfigNav(context, { ...written, stacks: [1, 2, 3, 4, 5] }, { L: localize, F: (k, d) => localize(k).replace(/\{(\w+)\}/g, (_, x) => d[x]), errors: {} });
 const body = Handlebars.compile(readFileSync(`${root}templates/item-config.hbs`, "utf8"))(context) + previewHtml;
 const tabs = readFileSync(`${root}src/ui/base/tab-state.mjs`, "utf8").replace(/export /g, "");

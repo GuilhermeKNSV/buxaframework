@@ -33,7 +33,8 @@ export function createGiveIconsClass({ api }, BuxaAppMixin, { env, registry }) {
 
     async _prepareContext(options) {
       const context = await super._prepareContext(options);
-      return { ...context, ...giveIconsView(catalog(), this.group, L) };
+      // Categories have no icon of their own (their colour lives in the categories list).
+      return { ...context, ...giveIconsView({ ...catalog(), groups: catalog().groups.filter((g) => g.id !== "categories") }, this.group, L) };
     }
 
     async _onFirstRender(context, options) {

@@ -707,3 +707,11 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - Costs: Dice page → "Cost to use" (every use); each roll's cost is "on top" or "instead". Shown on the sheet as cost lines.
 - Show only: attached effects (When → Show only) and stack rows (Show only button) are listed but never applied.
 - Dice edit bug: please retry the steps that kept a deleted dice/text; deleting a row now closes its style panel and an edit to a gone row is dropped.
+
+## Categories (board 95 A, 2026-11-29) — check in Foundry
+- Buxa settings → Items → Categories: add, rename, recolour, remove.
+- Item config → Overview: type a category name + Enter (existing one is added; a new one is created, GM only). Click a chip to remove it.
+- Bonuses → Gives to → Categories: "Things in Sword · damage +2", "Magic · cost −2", "Against Undead · damage +25%". Use the item: the roll / cost changes.
+- "Against" counts when every targeted token has that category on its active DNA (forms too, once built).
+- Effect editor: modifiers can target a category; stack rule "uses an item or skill" can ask for one category.
+- Skill tree node stat rewards can give a category bonus.

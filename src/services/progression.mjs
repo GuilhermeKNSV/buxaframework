@@ -38,6 +38,12 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     // Increases of an attribute's modifier are kept apart ("mod:<id>"): they change the modifier, not the value.
     const add = (inc, item) => {
       const field = inc.target.field ?? "value";
+      // Board 95 A: category bonuses are kept per part: bonusFor("category", "<id>:damage"), bonusFor("against", "<id>:damage").
+      if (inc.target.kind === "category" || inc.target.kind === "against") {
+        const k = `${inc.target.kind}:${inc.target.key}:${field}`;
+        if (!index.has(k)) index.set(k, []);
+        return void index.get(k).push({ inc, item });
+      }
       if (field !== "value" && !(field === "mod" && inc.target.kind === "attribute")) return;
       const key = field === "mod" ? `mod:${inc.target.key}` : `${inc.target.kind}:${inc.target.key}`;
       if (!index.has(key)) index.set(key, []);
@@ -71,6 +77,8 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     for (const fn of sources) for (const e of fn(actor) ?? []) add(e.inc, { ...e.from, effect: true });
     return {
       enabled,
+      /** Board 95 A: every category / against increase (for the item use pipeline). */
+      categoryIncs: () => [...index.entries()].filter(([k]) => k.startsWith("category:") || k.startsWith("against:")).flatMap(([, v]) => v.map((e) => e.inc)),
       bonusFor: (kind, id) => (index.get(`${kind}:${id}`) ?? []).map((e) => e.inc),
       listFor: (kind, id) => (index.get(`${kind}:${id}`) ?? []).map((e) => ({
         uuid: e.item.uuid, name: e.item.name, img: e.item.img ?? e.item._source?.img ?? "", passive: e.inc.activation === "passive" && !e.item.effect, effect: e.item.effect === true, mode: e.inc.mode, value: e.inc.value,
@@ -367,13 +375,14 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
 
   /** Active item increases of one kind:key on an actor (e.g. "stat", "damageReduction"). */
   const bonusFor = (actor, kind, key) => bonusIndex(actor).bonusFor(kind, key);
+  const categoryIncs = (actor) => bonusIndex(actor).categoryIncs();
 
   /** Inputs for previewing a config change on this actor (settings window, R54). */
   const impactInput = (actor) => ({ name: actor.name, ledger: ledgerOf(actor), bonusFor: bonusIndex(actor).bonusFor });
 
   if (!logger) throw new Error("progression service needs a logger");
   const addBonusSource = (fn) => { sources.push(fn); };
-  return { addBonusSource, sweep, bonusFor, impactInput, sourcesFor, state, diceStats, setPower, gmAttribute, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
+  return { addBonusSource, sweep, bonusFor, categoryIncs, impactInput, sourcesFor, state, diceStats, setPower, gmAttribute, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
 }
 
 function setNested(obj, path, value) {

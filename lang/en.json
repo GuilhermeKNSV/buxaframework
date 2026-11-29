@@ -1783,7 +1783,8 @@
         "proficiencies": "Proficiencies",
         "resources": "Resources",
         "combat": "Combat",
-        "things": "Things"
+        "things": "Things",
+        "categories": "Categories"
       },
       "Thing": {
         "item": "Item",
@@ -2463,6 +2464,11 @@
           "Name": "Effects list",
           "Hint": "Every effect template, in the Items directory (Effects side).",
           "Button": "Show the effects"
+        },
+        "categories": {
+          "Name": "Categories",
+          "Hint": "Your own tags (Sword, Fire, Magic…). Bonuses can point at a whole category instead of one item.",
+          "Button": "Open categories"
         }
       },
       "BadPath": "Not used: it must be a video or image file inside your Foundry data (no web address, no \"..\").",
@@ -5011,6 +5017,31 @@
       "Failed": "Could not move the token.",
       "Linked": "{a} and {b} are linked.",
       "Off": "No longer a zone."
+    },
+    "Cat": {
+      "Title": "Categories",
+      "Add": "Add a category",
+      "AddOrCreate": "Add or create (Enter)",
+      "ThingsIn": "Things in",
+      "Against": "Against",
+      "OnlyGm": "Only the GM can create categories",
+      "Field": {
+        "damage": "Damage",
+        "healing": "Healing",
+        "roll": "Roll",
+        "cost": "Cost"
+      },
+      "Why": {
+        "name": "Write a name",
+        "full": "Too many categories"
+      },
+      "AnyThing": "Anything",
+      "WindowHint": "Tag items and skills on their Overview page. A bonus to a category counts for everything in it.",
+      "Color": "Colour",
+      "Name": "Name",
+      "Remove": "Remove",
+      "Empty": "No categories yet. Add one below, or type a new one on any item's Overview page.",
+      "NewPlaceholder": "New category (Enter)"
     }
   }
 }

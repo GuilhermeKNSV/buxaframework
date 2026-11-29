@@ -1,5 +1,6 @@
 import { FLAT_ONLY } from "../../core/gives/catalog.mjs";
-import { TEMPLATE_ROOT } from "../../data/module.mjs";
+import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs";
+import { readCategories } from "../../core/categories/categories.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 import { effectDrag, EFFECT_DRAG_TYPE } from "../base/effect-drag.mjs";
@@ -23,7 +24,7 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
   const F = (k, d) => env.game.i18n.format(k, d);
   const attributes = () => Object.entries(env.CONFIG.DND5E?.abilities ?? {}).map(([key, a]) => ({ key, label: L(a.label ?? key) }));
   const info = (uuid) => { const r = effects.list().find((x) => x.uuid === uuid); return r ? { name: r.name, img: r.img } : null; };
-  const opts = () => ({ L, F, resources: resourceChoices(), attributes: attributes(), effectInfo: info, effectName: (uuid) => info(uuid)?.name });
+  const opts = () => ({ L, F, cats: readCategories(env.game.settings.get(MODULE_ID, "categories")).list, resources: resourceChoices(), attributes: attributes(), effectInfo: info, effectName: (uuid) => info(uuid)?.name });
   const watchItems = (app, fn) => {
     for (const hook of ["createItem", "updateItem", "deleteItem"]) {
       const id = env.Hooks.on(hook, (item) => { if (!item.parent) fn(item, hook); });

@@ -38,7 +38,7 @@ import { createTabMemory } from "./ui/base/tab-state.mjs";
 import { createSheetClasses } from "./ui/sheets/sheet-classes.mjs";
 import { createKitPreviewClass } from "./ui/apps/kit-preview.mjs";
 import { createItemConfigClass } from "./ui/apps/item-config.mjs";
-import { createItemUse } from "./services/item-use.mjs";
+import { createItemUse } from "./services/item-use.mjs"; import { createCategoryBoost } from "./services/category-boost.mjs";
 import { createProgression } from "./services/progression.mjs";
 import { createUiState } from "./services/ui-state.mjs";
 import { createInventory } from "./services/inventory.mjs";
@@ -153,7 +153,7 @@ Hooks.once("init", () => {
   Hooks.on("deleteActiveEffect", (ae, options, userId) => { effectRuntime.onNativeDelete(ae, options, userId); });
   // Board 57 A: skills (learn from items, equip in the Skills panel).
   const skillsSetup = setupSkills({ env: globalThis, gateway: runtime.gateway, registry: runtime.registry });
-  let transformRef = null; const itemUse = createItemUse({
+  let transformRef = null; let catSvc = null; const catBoostSvc = () => (catSvc ??= createCategoryBoost({ progression, targets: () => [...(game.user.targets ?? [])].map((t) => t.actor).filter(Boolean), extraTags: (a) => formTagsRef?.(a) ?? [] })); let formTagsRef = null; const itemUse = createItemUse({ catBoost: (item, rules) => catBoostSvc().boost(item, rules),
     gateway: runtime.gateway, learnFrom: (item) => skillsSetup.learnFrom(item),
     logger: runtime.logger, statsOf: (actor) => (actor ? progression.diceStats(actor) : null), pickRoll: async (item, entries) => (await import("./ui/base/roll-pick.mjs")).pickRoll(globalThis, item, entries),
     roll: rollDice,
@@ -381,7 +381,7 @@ Hooks.once("init", () => {
     editors: {
       playerSheet: () => new ProgressionSettings().render(true),
       itemDisplay: () => new ItemDisplaySettings().render(true),
-      equipmentLayout: () => new EquipmentDesigner().render(true), giveIcons: () => gives.openIcons(),
+      equipmentLayout: () => new EquipmentDesigner().render(true), giveIcons: () => gives.openIcons(), categories: () => gives.openCategories(),
       // (also opened from the GM drawer)
       effects: () => openEffectsList()
     }

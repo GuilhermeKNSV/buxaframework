@@ -463,13 +463,13 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
    * Board 68: damage or healing landed on an actor through dnd5e (the client that applied it, owning the actor):
    * the stacks' "takes damage" / "is healed" rules. kind: "damaged" | "healed"
    */
-  function react(actor, kind) {
+  function react(actor, kind, extra = {}) {
     if (actor?.isOwner !== true) return Promise.resolve([]);
     return queued(`apply:${actor.uuid}`, async () => {
       const out = [];
       for (const found of list(actor)) {
         if (!isStack(found.instance.effect) || !(found.instance.effect.rules ?? []).length) continue;
-        out.push(...(await rules.run(actor, found, [{ kind }])));
+        out.push(...(await rules.run(actor, found, [{ ...extra, kind }])));
       }
       return out;
     });

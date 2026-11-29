@@ -1,0 +1,14 @@
+<div class="bxf-catwin">
+  <p class="bxf-config__desc">{{localize "BUXA.Cat.WindowHint"}}</p>
+  <div class="bxf-catwin__list">
+    {{#each list}}
+    <div class="bxf-catwin__row" data-cat-id="{{id}}" style="--c: {{color}}">
+      <input type="color" data-cat-field="color" value="{{color}}" aria-label="{{localize "BUXA.Cat.Color"}}">
+      <input type="text" data-cat-field="name" value="{{name}}" maxlength="40" aria-label="{{localize "BUXA.Cat.Name"}}">
+      <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet" data-action="bxfCatRemove" data-id="{{id}}" aria-label="{{localize "BUXA.Cat.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button>
+    </div>
+    {{/each}}
+    {{#if empty}}<p class="bxf-config__desc">{{localize "BUXA.Cat.Empty"}}</p>{{/if}}
+  </div>
+  <input type="text" class="bxf-catwin__new" data-cat-new maxlength="40" placeholder="{{localize "BUXA.Cat.NewPlaceholder"}}" aria-label="{{localize "BUXA.Cat.NewPlaceholder"}}">
+</div>

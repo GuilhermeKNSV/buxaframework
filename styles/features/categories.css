@@ -1,0 +1,17 @@
+/* Categories (board 95 A): the chips on the item configuration's Overview page. Square, tinted with the category. */
+@layer bxf.features {
+  .bxf .bxf-cattags__row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+  .bxf .bxf-catchip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border: 1px solid var(--c); border-radius: 0; background: color-mix(in srgb, var(--c) 16%, var(--bxf-surface-1)); color: var(--bxf-ink); font: 600 12px var(--bxf-font-sans); white-space: nowrap; cursor: pointer; }
+  .bxf .bxf-catchip i { font-style: normal; font-size: 10px; color: var(--bxf-ink-muted); }
+  .bxf .bxf-catchip:hover i { color: var(--bxf-ink); }
+  .bxf .bxf-cattags__add { flex: 1 1 160px; min-width: 120px; max-width: 260px; height: 24px; border-style: dashed; }
+}
+/* Buxa settings → Categories window. */
+@layer bxf.features {
+  .bxf-categories .bxf-catwin { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+  .bxf-categories .bxf-catwin__list { display: flex; flex-direction: column; gap: 6px; }
+  .bxf-categories .bxf-catwin__row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-left: 3px solid var(--c); background: var(--bxf-surface-1); }
+  .bxf-categories .bxf-catwin__row input[type="color"] { flex: none; width: 28px; height: 24px; padding: 0; border: 0; background: none; }
+  .bxf-categories .bxf-catwin__row input[type="text"] { flex: 1; min-width: 0; height: 26px; }
+  .bxf-categories .bxf-catwin__new { height: 28px; }
+}

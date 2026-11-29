@@ -1,4 +1,5 @@
 import { STAT_KEYS } from "../gives/catalog.mjs";
+import { isCategoryTarget } from "../categories/categories.mjs";
 /**
  * Skill tree rewards (board 59, phase 4). Pure.
  * Stat rewards are not written anywhere: they count live, like item increases, from every learned rank (so a GM change
@@ -15,6 +16,8 @@ export function increaseTarget(t) {
   // Board 65: proficiencies and the combat stats (core/gives/catalog STAT_KEYS).
   if (t.kind === "proficiency" && t.key) return { kind: "proficiency", key: t.key, field: "value" };
   if (t.kind === "other" && STAT_KEYS.includes(t.key)) return { kind: "stat", key: t.key, field: "value" };
+  // Board 95 A: a node can give a category bonus (things in Sword +2 damage).
+  if (isCategoryTarget(t) && t.key) return { kind: t.kind, key: t.key, field: t.field };
   return null;
 }
 

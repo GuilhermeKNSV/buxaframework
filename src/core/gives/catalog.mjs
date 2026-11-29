@@ -10,6 +10,8 @@
  * Icons: attributes, proficiencies and resources use the picture set on them in the progression settings; the stats
  * use the "giveIcons" world setting; with none, a Foundry core symbol (never an empty box).
  */
+import { readCategories, CAT_FIELDS } from "../categories/categories.mjs";
+
 export const STAT_KEYS = Object.freeze(["ac", "speed", "initiative", "damageReduction", "damageDealt", "damageTaken"]);
 /**
  * Stats where only a flat amount makes sense (a percent of AC or speed has no clear base). Damage dealt and taken are
@@ -30,6 +32,7 @@ export const BUILTIN_STAT = Object.freeze({
   damageDealt: { icon: SVG("sword"), color: "#e07a7a" },
   damageTaken: { icon: SVG("blood"), color: "#c04848" }
 });
+const CAT_ICON = { damage: "sword", healing: "heal", roll: "d20", cost: "coins" };
 const PROF_COLOR = "#d9b25a";
 const isHex = (c) => typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c);
 const pathOf = (icon) => (typeof icon?.path === "string" && icon.path.trim() ? icon.path.trim() : "");
@@ -40,17 +43,20 @@ export function targetOf(value) {
   if (!kind || !key) return null;
   if (kind === "attribute") return { kind, key, field: field === "mod" ? "mod" : "value" };
   if (["proficiency", "resource", "stat"].includes(kind)) return { kind, key, field: "value" };
+  // Board 95 A: a whole category (things in it, or hits against it).
+  if (kind === "category" && CAT_FIELDS.includes(field)) return { kind, key, field };
+  if (kind === "against" && field === "damage") return { kind, key, field };
   return null;
 }
-/** The icon slot a target uses (score and modifier share one). */
+/** The icon slot a target uses (score and modifier share one; a category's parts too). */
 export const iconKey = (t) => (t ? `${t.kind}:${t.key}` : "");
 
 /**
- * cfg: normalized progression config · stats: the "giveIcons" setting ({ stats: { [key]: path } }) · L(key) → text
+ * cats: the categories setting (board 95 A) · cfg: normalized progression config · stats: the "giveIcons" setting ({ stats: { [key]: path } }) · L(key) → text
  * → { groups: [{ id, label, entries }], find(target) → entry | null }
  * entry = { value, target, key, label, sub, color, icon, own (a picture the GM set), builtin, flatOnly }
  */
-export function giveCatalog(cfg, stats, L) {
+export function giveCatalog(cfg, stats, L, cats = null) {
   const groups = [];
   const all = [];
   const push = (group, e) => { group.entries.push(e); all.push(e); };
@@ -82,7 +88,14 @@ export function giveCatalog(cfg, stats, L) {
     const own = typeof stats?.stats?.[k] === "string" ? stats.stats[k].trim() : "";
     push(combat, entry({ kind: "stat", key: k, field: "value" }, L(`BUXA.Gives.Stat.${k}`), L(`BUXA.Gives.StatSub.${k}`), isHex(stats?.colors?.[k]) ? stats.colors[k] : b.color, own, b.icon));
   }
-  for (const g of [attrs, profs, res, combat]) if (g.entries.length) groups.push(g);
+  // Board 95 A: each category's parts (damage, healing, roll, cost of the things in it) and damage against it.
+  const catGroup = { id: "categories", label: L("BUXA.Gives.Group.categories"), entries: [] };
+  for (const c of readCategories(cats).list) {
+    const own = `${L("BUXA.Cat.ThingsIn")} ${c.name}`;
+    for (const field of CAT_FIELDS) push(catGroup, { ...entry({ kind: "category", key: c.id, field }, own, L(`BUXA.Cat.Field.${field}`), c.color, "", SVG(CAT_ICON[field])), flatOnly: false, cat: c });
+    push(catGroup, { ...entry({ kind: "against", key: c.id, field: "damage" }, `${L("BUXA.Cat.Against")} ${c.name}`, L("BUXA.Cat.Field.damage"), c.color, "", SVG("target")), flatOnly: false, cat: c });
+  }
+  for (const g of [attrs, profs, res, combat, catGroup]) if (g.entries.length) groups.push(g);
 
   const byValue = new Map(all.map((e) => [e.value, e]));
   return {

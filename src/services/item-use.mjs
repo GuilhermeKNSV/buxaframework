@@ -3,6 +3,7 @@ import { canUse, spendOne, exhaustOutcome, readUsed, restoreBy, buttonCost, char
 import { resolveDice } from "../core/items/dice.mjs";
 import { rollableDice } from "../core/items/template.mjs";
 import { planRolls, useCosts, rollText } from "../core/items/roll-plan.mjs";
+import { boostFormula, boostCosts } from "../core/categories/categories.mjs";
 import { runTransaction } from "./transactions.mjs";
 import { readPlacements } from "../core/inventory/board.mjs";
 import { readBags, contentsOf } from "../core/storage/storage.mjs";
@@ -35,7 +36,7 @@ function holdsContents(item) {
  *         journal, logger }
  * The chat card follows the user's roll mode (items R76): postChat is given everything the card shows.
  */
-export function createItemUse({ gateway, roll, postChat, deleteItem, createTransformed, transformInPlace = null, resources = null, effects = null, learnFrom = null, stackDocs = null, statsOf = null, pickRoll = null, journal, logger }) {
+export function createItemUse({ gateway, roll, postChat, deleteItem, createTransformed, transformInPlace = null, resources = null, effects = null, learnFrom = null, stackDocs = null, statsOf = null, pickRoll = null, catBoost = null, journal, logger }) {
   const busy = new Set();
   // Board 68 C: what the item does with stacks (needs, use up, give, if), around the use below.
   const stacks = effects?.list && stackDocs ? createItemStacks({ effects, docs: stackDocs, roll }) : null;
@@ -158,7 +159,10 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
       const resolved = plan.chosen.map((e) => ({ e, r: resolveDice(e, numbers) }));
       if (resolved.some((x) => !x.r.known)) return { ok: false, reason: "dice-unresolved" };
       // The item's own cost and each roll's cost (added, or paid instead of the item's), only for the rolls made.
-      const costs = item.actor && resources ? useCosts(rules, plan.chosen) : [];
+      // Board 95 A: category bonuses of the user (things in Sword +2 damage, Magic costs 2 less…).
+      const boost = item.actor && catBoost ? catBoost(item, rules) : null;
+      const up = (e, text) => (boost ? boostFormula(text, boost.forPurpose(e.purpose ?? "damage")) : text);
+      const costs = item.actor && resources ? (boost ? boostCosts(useCosts(rules, plan.chosen), boost.cost) : useCosts(rules, plan.chosen)) : [];
       for (const c of costs) if ((resources.get(item.actor, c.resource)?.value ?? 0) < c.amount) return { ok: false, reason: "cannot-afford", cost: c };
       const spent = await spend(item, rules);
       if (!spent.ok) return spent;
@@ -175,10 +179,10 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
       const entry = plan.chosen[0] ?? null;
       if (resolved.length > 1) {
         try {
-          if (plan.mode === "sum") result = await roll(resolved.map((x) => `(${rollText(x.e, x.r)})`).join(" + "));
+          if (plan.mode === "sum") result = await roll(resolved.map((x) => `(${up(x.e, rollText(x.e, x.r))})`).join(" + "));
           else {
-            result = await roll(rollText(resolved[0].e, resolved[0].r));
-            for (const x of resolved.slice(1)) more.push({ roll: await roll(rollText(x.e, x.r)), label: x.e.name || x.e.label || "", purpose: x.e.purpose });
+            result = await roll(up(resolved[0].e, rollText(resolved[0].e, resolved[0].r)));
+            for (const x of resolved.slice(1)) more.push({ roll: await roll(up(x.e, rollText(x.e, x.r))), label: x.e.name || x.e.label || "", purpose: x.e.purpose });
           }
         } catch (error) {
           logger?.error("item roll failed", error);
@@ -188,7 +192,7 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
       } else if (entry) {
         const r = resolved[0].r;
         // Range and Fixed bring their own roll (a formula's steps ride along as the roll's label).
-        const one = r.roll ? (r.steps ? `${r.roll}[${r.steps.replace(/[[\]]/g, "")}]` : r.roll) : `${r.count}d${r.faces}${r.flat ? (r.flat > 0 ? `+${r.flat}` : `${r.flat}`) : ""}`;
+        const one = up(entry, r.roll ? (r.steps ? `${r.roll}[${r.steps.replace(/[[\]]/g, "")}]` : r.roll) : `${r.count}d${r.faces}${r.flat ? (r.flat > 0 ? `+${r.flat}` : `${r.flat}`) : ""}`);
         const formula = entry.rollMode === "advantage" ? `{${one},${one}}kh` : entry.rollMode === "disadvantage" ? `{${one},${one}}kl` : one;
         try {
           result = await roll(formula);
@@ -244,7 +248,7 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
 
       const exhausted = spent.after ? await applyExhaust(item, rules, spent.after) : { action: "none" };
       // Stack rules "when it uses an item or skill" (board 68 A) on the user's own stacks.
-      if (item.actor && effects?.react) { try { await effects.react(item.actor, "used"); } catch (error) { logger?.warn("used rules failed", error); } }
+      if (item.actor && effects?.react) { try { await effects.react(item.actor, "used", { cats: rules?.categories ?? [] }); } catch (error) { logger?.warn("used rules failed", error); } }
       return { ok: true, result, outcome: exhausted, changes, effects: applied };
     } finally {
       busy.delete(item.uuid);
