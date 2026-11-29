@@ -724,3 +724,11 @@ Separate module `buxaframework-ai` (repo `C:\Users\Gui\Desktop\Buxa\buxa-ai`, li
 - When it ends: look comes back, lent skills go, "after it ends" effects land (e.g. Exhausted).
 - Starting a non-stacking form ends the other one. An item / skill a form turned off says "Can't be used while in …".
 - Skill trees: a node that teaches a skill can teach a form.
+
+## Zones, Shop zones, Economy (board 98, 2026-11-29) — check in Foundry
+- Left toolbar → Zones (GM): a bar at the top picks the type of new zones (Roleplay / Forbidden / Shop / Teleport); draw with rectangle / polygon / ellipse. Every zone shows a label; click it to rename, change type or remove.
+- Roleplay: a player whose token stands inside can't use items, skills, the hotbar or dnd5e attacks; the sheet's Inventory page is covered. Moving works. GM unaffected.
+- Forbidden: a player walking in is stopped before entering (black flash, notice), GMs get a whisper. A teleport zone leading inside still works.
+- Teleport zones drawn from the tool are linked in the GM drawer → Scene, as before.
+- Buxa settings → Items → Economy: add coin items smallest first, set "= 5 Copper" etc.
+- Shop: drop items on the ground inside a Shop zone. GM right-click → Set price (coins or an item, sold once or never runs out). Players see a price tag, hover for the card, right-click → Buy / Inspect; they can't drag it. Buying takes coins and gives change.

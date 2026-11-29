@@ -1,0 +1,17 @@
+<div class="bxf-econ">
+  <p class="bxf-config__desc">{{localize "BUXA.Econ.Hint"}}</p>
+  <div class="bxf-econ__list">
+    {{#each rows}}
+    <div class="bxf-econ__row">
+      {{#if img}}<img src="{{img}}" alt="">{{/if}}
+      <b>{{name}}</b>
+      {{#if base}}<span class="bxf-econ__base">{{localize "BUXA.Econ.Base"}}</span>
+      {{else}}<span class="bxf-econ__eq">=</span><input type="number" min="2" max="100000" step="1" data-coin-per="{{uuid}}" value="{{per}}" aria-label="{{localize "BUXA.Econ.Per"}}"><span class="bxf-econ__below">{{below}}</span>{{/if}}
+      <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet" data-action="bxfCoinRemove" data-uuid="{{uuid}}" aria-label="{{localize "BUXA.Econ.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button>
+      {{#if worth}}<small class="bxf-econ__worth">{{worth}}</small>{{/if}}
+    </div>
+    {{/each}}
+    {{#if empty}}<p class="bxf-config__desc">{{localize "BUXA.Econ.Empty"}}</p>{{/if}}
+  </div>
+  {{#unless full}}<select class="bxf-econ__add" data-coin-add aria-label="{{localize "BUXA.Econ.Add"}}"><option value="">{{localize "BUXA.Econ.Add"}}</option>{{#each choices}}<option value="{{uuid}}">{{name}}</option>{{/each}}</select>{{/unless}}
+</div>

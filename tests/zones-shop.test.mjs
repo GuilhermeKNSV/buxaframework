@@ -1,0 +1,93 @@
+import { describe, it, expect, vi } from "vitest";
+import { readArea, kindOfRegion, samplePath, firstForbidden, areaFlag } from "../src/core/scene/areas.mjs";
+import { readEconomy, coinValues, payPlan, readPrice, priceText } from "../src/core/economy/economy.mjs";
+import { createShop } from "../src/services/shop.mjs";
+import { AuthorityRejection } from "../src/services/authority.mjs";
+
+describe("zone kinds (board 98)", () => {
+  it("reads the area flag and keeps linked teleports as teleport", () => {
+    expect(readArea(areaFlag("shop"))).toEqual({ kind: "shop" });
+    expect(readArea({ schemaVersion: 2, kind: "shop" })).toBeNull();
+    expect(kindOfRegion({ zone: { schemaVersion: 1, to: "b" } })).toBe("teleport");
+    expect(kindOfRegion({ area: areaFlag("forbidden") })).toBe("forbidden");
+    expect(kindOfRegion({})).toBeNull();
+  });
+  it("a walk into a forbidden zone is caught; a teleport step and moving inside are not", () => {
+    const box = { id: "z", inside: false, test: (p) => p.x >= 100 && p.x <= 200 };
+    const walk = samplePath([{ x: 0, y: 0 }, { x: 300, y: 0 }], 50);
+    expect(firstForbidden(walk, [box])).toBe("z");
+    expect(firstForbidden(samplePath([{ x: 0, y: 0 }, { x: 300, y: 0, displace: true }], 50), [box])).toBeNull();
+    expect(firstForbidden(walk, [{ ...box, inside: true }])).toBeNull();
+    expect(firstForbidden(samplePath([{ x: 0, y: 0 }, { x: 90, y: 0 }], 50), [box])).toBeNull();
+  });
+});
+
+describe("economy", () => {
+  const econ = readEconomy({ schemaVersion: 1, coins: [{ uuid: "cp", name: "Copper" }, { uuid: "sp", name: "Silver", per: 5 }, { uuid: "gp", name: "Gold", per: 5 }] });
+  const values = coinValues(econ);
+  it("builds the ladder", () => {
+    expect(values).toEqual([1, 5, 25]);
+    expect(econ.coins[0].per).toBe(1);
+  });
+  it("pays with the biggest coins that fit, breaks one coin and gives change", () => {
+    expect(payPlan([0, 0, 2], values, 25)).toEqual({ ok: true, take: [0, 0, 1], give: [0, 0, 0] });
+    // 7 copper's worth with only gold: one gold, 18 back as 3 silver 3 copper.
+    expect(payPlan([0, 0, 1], values, 7)).toEqual({ ok: true, take: [0, 0, 1], give: [3, 3, 0] });
+    expect(payPlan([3, 1, 0], values, 7)).toEqual({ ok: true, take: [2, 1, 0], give: [0, 0, 0] });
+    expect(payPlan([1, 0, 0], values, 7)).toEqual({ ok: false, reason: "cannot-afford" });
+    // Many small coins, none covers the rest alone.
+    expect(payPlan([10, 0, 0], values, 7).ok).toBe(true);
+  });
+  it("prices", () => {
+    expect(readPrice({ amount: 12, mode: "economy", coin: "gp" })).toEqual({ amount: 12, mode: "economy", coin: "gp" });
+    expect(readPrice({ amount: 0, mode: "item", uuid: "x" })).toBeNull();
+    expect(priceText({ amount: 3, mode: "item", uuid: "tok" }, { econ, nameOf: () => "Monster Token" })).toBe("3 Monster Token");
+    expect(priceText({ amount: 12, mode: "economy", coin: "gp" }, { econ, nameOf: () => null })).toBe("12 Gold");
+  });
+});
+
+describe("shop service", () => {
+  function setup({ wallet = { gp: 1 }, price = { amount: 7, mode: "economy", coin: "Item.cp" }, inside = true } = {}) {
+    const items = new Map();
+    let n = 0;
+    const add = (uuid, qty) => { const id = `i${++n}`; items.set(id, { id, name: uuid, type: "loot", _stats: { duplicateSource: `Item.${uuid}` }, _source: { flags: {} }, quantity: qty }); return id; };
+    for (const [u, q] of Object.entries(wallet)) add(u, q);
+    const actor = { uuid: "Actor.a", name: "Aria", items: { get: (id) => items.get(id) } };
+    const inventory = {
+      itemsOf: () => [...items.values()].map((i) => ({ id: i.id, quantity: i.quantity })),
+      takeOut: vi.fn(async (_a, id, k) => { const it = items.get(id); it.quantity -= k; if (!it.quantity) items.delete(id); return { ok: true, restore: async () => {} }; }),
+      receive: vi.fn(async (_a, data) => { const id = add(data._stats?.duplicateSource?.slice(5) ?? data.name, data.system.quantity); return { ok: true, id, undo: async () => items.delete(id), join: async () => {} }; })
+    };
+    const scene = { id: "s", regions: [{ _source: { flags: { buxaframework: { area: areaFlag("shop") } } }, testPoint: () => inside }] };
+    let loot = { items: { r1: { id: "r1", x: 0, y: 0, size: 100, quantity: 1, name: "Dagger", data: { name: "Dagger", system: {} }, price, rev: 0 } } };
+    const reject = (why) => { throw new AuthorityRejection(why); };
+    const lootSvc = { internals: { lootOf: () => loot, writeLoot: async (_s, produce) => { loot = produce(loot); }, requester: async () => ({ actor }), reject, F: { scene: () => scene, user: (id) => ({ isGM: id === "gm" }) } }, setSaleCheck: vi.fn() };
+    const econ = { schemaVersion: 1, coins: [{ uuid: "Item.cp", name: "Copper" }, { uuid: "Item.sp", name: "Silver", per: 5 }, { uuid: "Item.gp", name: "Gold", per: 5 }] };
+    const world = (uuid) => ({ uuid, name: uuid, type: "loot", toObject: () => ({ name: uuid, type: "loot", system: {} }) });
+    const shop = createShop({ authority: { register: vi.fn() }, inventory, loot: lootSvc, getEconomy: () => econ, worldItem: world, logger: { error: () => {} } });
+    shop.register();
+    const has = (u) => [...items.values()].filter((i) => i._stats.duplicateSource === `Item.${u}`).reduce((s, i) => s + i.quantity, 0);
+    return { shop, has, loot: () => loot, lootSvc };
+  }
+  const req = (p = {}) => ({ payload: { sceneId: "s", recordId: "r1", actorUuid: "Actor.a", ...p }, senderId: "player" });
+
+  it("buys: item arrives, coin broken, change given, record gone", async () => {
+    const t = setup({ wallet: { gp: 1 }, price: { amount: 7, mode: "economy", coin: "Item.cp" } });
+    const res = await t.shop.handlers.handleBuy(req());
+    expect(res.name).toBe("Dagger");
+    expect([t.has("gp"), t.has("sp"), t.has("cp")]).toEqual([0, 3, 3]);
+    expect(t.loot().items.r1).toBeUndefined();
+    expect(t.lootSvc.setSaleCheck).toHaveBeenCalled();
+  });
+  it("refuses when it can't be paid, is outside a shop or has no price", async () => {
+    await expect(setup({ wallet: { cp: 2 } }).shop.handlers.handleBuy(req())).rejects.toThrow("cannot-afford");
+    await expect(setup({ inside: false }).shop.handlers.handleBuy(req())).rejects.toThrow("not-for-sale");
+    await expect(setup({ price: null }).shop.handlers.handleBuy(req())).rejects.toThrow("no-price");
+  });
+  it("only the GM sets prices", async () => {
+    const t = setup();
+    await expect(t.shop.handlers.handlePrice(req({ price: { amount: 3, mode: "item", uuid: "Item.tok" } }))).rejects.toThrow("not-allowed");
+    await t.shop.handlers.handlePrice({ ...req({ price: { amount: 3, mode: "item", uuid: "Item.tok" }, stock: "unlimited" }), senderId: "gm" });
+    expect(t.loot().items.r1).toMatchObject({ price: { amount: 3, mode: "item", uuid: "Item.tok" }, stock: "unlimited" });
+  });
+});

@@ -34,7 +34,7 @@ export function setupForms({ env, gateway, itemUse, progression, effects = null,
     }
   });
 
-  itemUse?.setFormGate?.((item, rules) => svc.gate(item, rules));
+  itemUse?.addUseGate?.((item, rules) => svc.gate(item, rules));
   itemUse?.addAfterUse?.(async (item, rules) => { if (rules?.kind === "form") await svc.start(item); });
 
   // Turns: the active GM processes them (as for timed effects and DNA).

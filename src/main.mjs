@@ -45,7 +45,7 @@ import { createInventory } from "./services/inventory.mjs";
 import { createItemDevHelpers } from "./services/item-dev-helpers.mjs";
 import { createLoot } from "./services/loot.mjs";
 import { createTransfers } from "./services/transfers.mjs"; import { installDropGuard } from "./ui/sheets/item-drop-guard.mjs";
-import { createLootCanvas } from "./integrations/loot-canvas.mjs";
+import { createLootCanvas } from "./integrations/loot-canvas.mjs"; import { createShop } from "./services/shop.mjs";
 import { createProgressionSettingsClass } from "./ui/apps/progression-settings.mjs";
 import { createItemDisplaySettingsClass } from "./ui/apps/item-display-settings.mjs";
 import { createBuxaSettingsClass } from "./ui/apps/buxa-settings.mjs";
@@ -252,7 +252,7 @@ Hooks.once("init", () => {
     events: runtime.events,
     logger: runtime.logger
   });
-  loot.register();
+  loot.register(); loot.shop = createShop({ authority: runtime.authority, inventory, loot, getEconomy: () => runtime.registry.get("economy"), worldItem: (uuid) => foundry.utils.fromUuidSync(uuid), logger: runtime.logger }); loot.shop.register(); // board 98
   // M10-2: KILL, drop tables and corpses (GM-checked, resumable, delivered once); auto-kill when the setting is on.
   const combatSvc = setupCombat({ env: globalThis, runtime, inventory, loot, effects: effectRuntime, notify: notices });
   // Bags on the ground (M6, boards 26-27): open, take, put, move inside. GM-checked.
@@ -381,7 +381,7 @@ Hooks.once("init", () => {
     editors: {
       playerSheet: () => new ProgressionSettings().render(true),
       itemDisplay: () => new ItemDisplaySettings().render(true),
-      equipmentLayout: () => new EquipmentDesigner().render(true), giveIcons: () => gives.openIcons(), categories: () => gives.openCategories(),
+      equipmentLayout: () => new EquipmentDesigner().render(true), giveIcons: () => gives.openIcons(), categories: () => gives.openCategories(), economy: () => gives.openEconomy(),
       // (also opened from the GM drawer)
       effects: () => openEffectsList()
     }

@@ -18,7 +18,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Buxa player sheet (M3). Thin: every rule lives in the progression service / core; this class
  * turns clicks into service calls and renders. deps: { progression, uiState, env }.
  */
-export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, forms = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, skillsPanel = null, treesTab = null, dnaTab = null, openDna = null }) {
+export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, forms = null, areas = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, skillsPanel = null, treesTab = null, dnaTab = null, openDna = null }) {
   const { HandlebarsApplicationMixin, DialogV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -128,6 +128,10 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
 
     async _onRender(context, options) {
       await super._onRender(context, options);
+      // Board 98: inside a roleplay zone the inventory stays closed (players).
+      const rp = areas?.roleplayLocked(this.document) === true;
+      this.element.classList.toggle("is-rp-locked", rp);
+      if (rp) this.element.dataset.rpText = L("BUXA.Area.RoleplaySheet");
       this.#pulse(context);
       this.element.classList.toggle("is-npc", this.actor.type === "npc");
       invTab?.afterRender(this);

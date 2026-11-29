@@ -13,6 +13,7 @@ import { emptyLayout, readLayout } from "../core/sidebar/layout.mjs";
 import { PLANS_VERSION, emptyPlans, readPlans } from "../core/combat/plans.mjs";
 import { readGiveIcons } from "../core/gives/catalog.mjs";
 import { readCategories } from "../core/categories/categories.mjs";
+import { readEconomy } from "../core/economy/economy.mjs";
 import { ALBUMS_VERSION, emptyAlbums, readAlbums } from "../core/media/albums.mjs";
 
 export const JOURNAL_LIMIT = 50;
@@ -226,6 +227,15 @@ export const SETTING_DEFINITIONS = {
   },
   // Default icons of the combat stats an item can give (board 65 C). Attributes, proficiencies and resources keep
   // theirs in the progression settings (one picture per thing).
+  // Board 98: the coin ladder (5 Copper = 1 Silver …) shops use.
+  economy: {
+    scope: "world",
+    config: false,
+    type: Object,
+    versions: [1],
+    default: () => readEconomy(null),
+    normalize: (raw) => ({ value: readEconomy(raw), errors: [] })
+  },
   // Board 95 A: the GM's categories (tags items, skills, DNA and forms belong to; bonuses can point at one).
   categories: {
     scope: "world",

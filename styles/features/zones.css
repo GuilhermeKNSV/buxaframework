@@ -1,0 +1,46 @@
+/* Zones tool (board 98): the kind bar and the label of each zone while the tool is on; the roleplay sheet lock. */
+@layer bxf.features {
+  .bxf.bxf-zonesui { position: fixed; inset: 0; z-index: 60; pointer-events: none; font: 600 12px var(--bxf-font-sans); color: var(--bxf-ink); }
+  .bxf.bxf-zonesui .bxf-zonesui__bar { position: absolute; top: 12px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 4px; padding: 4px; background: var(--bxf-surface-0); box-shadow: inset 0 0 0 1px var(--bxf-line-strong), var(--bxf-shadow-window); pointer-events: auto; }
+  .bxf.bxf-zonesui .bxf-zonesui__hint { padding: 0 6px; color: var(--bxf-ink-muted); font-weight: 500; }
+  .bxf.bxf-zonesui button { height: 26px; min-height: 0; margin: 0; padding: 0 10px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-ink); font: inherit; line-height: 1; box-shadow: none; transition: background-color 0.12s, border-color 0.12s; cursor: pointer; }
+  .bxf.bxf-zonesui .bxf-zonesui__kind { border-color: color-mix(in srgb, var(--z) 55%, transparent); }
+  .bxf.bxf-zonesui .bxf-zonesui__kind.is-on { background: color-mix(in srgb, var(--z) 26%, var(--bxf-surface-1)); border-color: var(--z); }
+  .bxf.bxf-zonesui .bxf-zonesui__label { position: absolute; display: flex; flex-direction: column; gap: 4px; pointer-events: auto; translate: 4px 4px; }
+  .bxf.bxf-zonesui .bxf-zonesui__label > button { align-self: flex-start; height: 22px; padding: 0 8px; border-color: var(--z); background: var(--bxf-surface-0); color: var(--z); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+  .bxf.bxf-zonesui .bxf-zonesui__box { display: flex; flex-direction: column; gap: 6px; width: 240px; padding: 8px; background: var(--bxf-surface-0); box-shadow: inset 0 0 0 1px var(--z), var(--bxf-shadow-window); }
+  .bxf.bxf-zonesui .bxf-zonesui__box p { margin: 0; font-weight: 500; color: var(--bxf-text-body); line-height: 1.4; }
+  .bxf.bxf-zonesui .bxf-zonesui__box :is(input, select) { width: 100%; height: 26px; border-radius: 0; }
+  .bxf.bxf-zonesui .bxf-zonesui__box .is-danger { align-self: flex-start; }
+  .bxf.bxf-zonesui .bxf-zonesui__box .is-danger:hover { border-color: var(--bxf-accent); }
+  /* Roleplay zone: the inventory page is covered by a short note (players). */
+  .bxf.is-rp-locked [data-bxf-tab-group="sheet"][data-bxf-tab="inventory"].is-active { position: relative; }
+  .bxf.is-rp-locked [data-bxf-tab-group="sheet"][data-bxf-tab="inventory"].is-active::after { content: attr(data-rp-text); position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 20px; background: var(--bxf-surface-0); color: var(--bxf-ink-muted); font: 600 14px var(--bxf-font-sans); text-align: center; }
+}
+/* Shop zones (board 98): price tags under items for sale, the hover card, the GM's price editor; Economy window. */
+@layer bxf.features {
+  .bxf.bxf-shoptags { position: fixed; inset: 0; z-index: 55; pointer-events: none; }
+  .bxf.bxf-shoptags .bxf-shoptag { position: absolute; translate: -50% 0; padding: 1px 6px; background: var(--bxf-surface-0); box-shadow: inset 0 0 0 1px var(--bxf-rarity-legendary-name); color: var(--bxf-rarity-legendary-name); font: 700 11px var(--bxf-font-sans); white-space: nowrap; }
+  .bxf.bxf-shoptags .bxf-shoptag.is-none { color: var(--bxf-ink-muted); box-shadow: inset 0 0 0 1px var(--bxf-line-strong); }
+  .bxf.bxf-shoptip { position: fixed; z-index: 70; display: flex; flex-direction: column; gap: 2px; min-width: 170px; max-width: 260px; padding: 8px 10px; background: var(--bxf-surface-0); box-shadow: inset 0 0 0 1px var(--c), var(--bxf-shadow-window); color: var(--bxf-text-body); font: 500 12px var(--bxf-font-sans); pointer-events: none; }
+  .bxf.bxf-shoptip b { color: var(--c); font: 700 14px var(--bxf-font-sans); }
+  .bxf.bxf-shoptip em { font-style: normal; font-weight: 700; color: var(--bxf-rarity-legendary-name); }
+  .bxf.bxf-shoptip small { color: var(--bxf-ink-muted); }
+  .bxf.bxf-shopedit { position: fixed; z-index: 75; display: flex; flex-direction: column; gap: 6px; width: 250px; padding: 10px; background: var(--bxf-surface-0); box-shadow: inset 0 0 0 1px var(--bxf-accent), var(--bxf-shadow-window); color: var(--bxf-ink); font: 600 12px var(--bxf-font-sans); }
+  .bxf.bxf-shopedit label { display: flex; flex-direction: column; gap: 2px; }
+  .bxf.bxf-shopedit label[hidden] { display: none; }
+  .bxf.bxf-shopedit label span { color: var(--bxf-ink-muted); font-weight: 500; }
+  .bxf.bxf-shopedit :is(input, select) { width: 100%; height: 26px; border-radius: 0; }
+  .bxf.bxf-shopedit .bxf-shopedit__row { display: flex; flex-wrap: wrap; gap: 4px; }
+  .bxf.bxf-shopedit button { height: 26px; min-height: 0; margin: 0; padding: 0 10px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-ink); font: inherit; line-height: 1; transition: background-color 0.12s, border-color 0.12s; cursor: pointer; }
+  .bxf.bxf-shopedit button[type="submit"] { border-color: var(--bxf-accent); background: var(--bxf-accent); color: var(--bxf-surface-0); }
+  .bxf-economy .bxf-econ { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+  .bxf-economy .bxf-econ__list { display: flex; flex-direction: column; gap: 6px; }
+  .bxf-economy .bxf-econ__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 8px; background: var(--bxf-surface-1); box-shadow: inset 0 0 0 1px var(--bxf-line); min-width: 0; }
+  .bxf-economy .bxf-econ__row img { flex: none; width: 28px; height: 28px; object-fit: cover; border: 0; }
+  .bxf-economy .bxf-econ__row b { flex: 1 1 80px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf-economy .bxf-econ__row input { width: 70px; height: 26px; }
+  .bxf-economy :is(.bxf-econ__base, .bxf-econ__eq, .bxf-econ__below, .bxf-econ__worth) { color: var(--bxf-ink-muted); font-size: 12px; }
+  .bxf-economy .bxf-econ__worth { flex: 0 0 100%; }
+  .bxf-economy .bxf-econ__add { height: 28px; }
+}

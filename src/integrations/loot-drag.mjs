@@ -19,7 +19,7 @@ import { createLootShare } from "./loot-share.mjs";
  *
  * deps: { env, loot, inventory, reduced(), hit(clientX, clientY) → record, spriteOf(id) → { box, art, shadow, fit, rec }, rules(), notify, pickupNotice, L, F, colorOf(rarity) }
  */
-export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, rules, notify, pickupNotice, L, F, colorOf, plainDefault, equip = null, stowInto = null, onLift = null, onSettle = null }) {
+export function createLootDrag({ env, loot, inventory, reduced, hit, forSale = () => false, spriteOf, rules, notify, pickupNotice, L, F, colorOf, plainDefault, equip = null, stowInto = null, onLift = null, onSettle = null }) {
   // A missing translation comes back as its key: fall back to the reason itself.
   const tr = (k, fallback) => (env.game.i18n.has?.(k) ? L(k) : fallback);
   const carryOf = makeCarry({ env, inventory, reduced, plainDefault });
@@ -89,6 +89,8 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, spriteOf, r
     if (!s) { press = null; return; }
     // Owner 2026-11-29: the GM can lock an item in place for players.
     if (rec.locked && !env.game.user.isGM) { press = null; notify("info", L("BUXA.Loot.Locked")); return; }
+    // Board 98: an item for sale stays where it is until bought (right-click → Buy).
+    if (!env.game.user.isGM && forSale(rec)) { press = null; notify("info", L("BUXA.Shop.BuyFirst")); return; }
     const claim = share.hold(rec);
     if (!claim.ok) { press = null; notify("info", F("BUXA.Loot.HeldBy", { name: claim.name })); return; }
     // An invisible item shows while it is carried.

@@ -438,7 +438,8 @@
         "broken": "It is broken. The GM can repair it.",
         "not-usable": "A passive is always on; a branch is used through its moves.",
         "stack-needs": "Not enough stacks to use this.",
-        "form-blocked": "A form you are in stops this from being used."
+        "form-blocked": "A form you are in stops this from being used.",
+        "roleplay-zone": "You are in a roleplay zone: only moving here."
       },
       "UsedOn": "{name} used",
       "RestoreN": "+{n}",
@@ -1489,7 +1490,8 @@
         "granted": "This came from a skill tree: it stays with the character (only the GM can remove it).",
         "evolving": "This has evolution progress: it can only move as a whole stack.",
         "dna": "DNA cannot be dropped or given: it is managed in the DNA tab.",
-        "locked": "That item is locked in place."
+        "locked": "That item is locked in place.",
+        "for-sale": "Buy it first (right-click)."
       },
       "ToWorld": "{item} moved to the Items sidebar.",
       "Drag": {
@@ -2473,6 +2475,11 @@
           "Name": "Categories",
           "Hint": "Your own tags (Sword, Fire, Magic…). Bonuses can point at a whole category instead of one item.",
           "Button": "Open categories"
+        },
+        "economy": {
+          "Name": "Economy",
+          "Hint": "Your coin ladder (5 Copper = 1 Silver…). Shop zones sell for these coins and give change.",
+          "Button": "Open economy"
         }
       },
       "BadPath": "Not used: it must be a video or image file inside your Foundry data (no web address, no \"..\").",
@@ -5109,6 +5116,80 @@
         "untilEnded": "until ended",
         "lasts": "form",
         "eachTurn": "each turn while on"
+      }
+    },
+    "Area": {
+      "Tool": "Zones",
+      "Plain": "Plain region",
+      "NewKind": "New zones are",
+      "Name": "Name",
+      "Type": "Type",
+      "Remove": "Remove zone",
+      "RemoveAsk": "Remove the zone “{name}”? This deletes the region.",
+      "Kind": {
+        "roleplay": "Roleplay",
+        "forbidden": "Forbidden",
+        "shop": "Shop",
+        "teleport": "Teleport"
+      },
+      "Does": {
+        "roleplay": "Players inside can only move: no inventory, items, skills or attacks.",
+        "forbidden": "Players can't walk in. Only a teleporter gets them inside; you are told when someone tries.",
+        "shop": "Items on the ground inside are for sale. Right-click one to set its price.",
+        "teleport": "Links to another teleport zone (GM drawer → Scene).",
+        "none": "A plain Foundry region. Pick a type to make it a zone."
+      },
+      "LinkHint": "Not linked yet: link it in the GM drawer → Scene.",
+      "RoleplayNo": "You are in a roleplay zone: only moving here.",
+      "RoleplaySheet": "Roleplay zone · your inventory stays closed here",
+      "ForbiddenNo": "You can't go there.",
+      "ForbiddenGm": "{who} tried to walk into the forbidden zone “{zone}”."
+    },
+    "Econ": {
+      "Title": "Economy",
+      "Hint": "Your coins, smallest first. Shops take any coins of this list and give change.",
+      "Base": "base coin",
+      "Per": "How many of the coin below make one",
+      "Remove": "Remove coin",
+      "Add": "+ add a coin (one of your items)",
+      "Empty": "No coins yet. Add the smallest first (Copper), then the next (Silver)…",
+      "Worth": "= {n} {base}"
+    },
+    "Shop": {
+      "NoPrice": "Not priced yet",
+      "Tip": "Right-click to buy",
+      "TipGm": "Right-click to set the price",
+      "Inspect": "Inspect",
+      "SetPrice": "Set price…",
+      "BuyFor": "Buy for {price}",
+      "BuyFirst": "Buy it first (right-click).",
+      "NoActor": "Select your token first.",
+      "Bought": "{actor} bought {name}.",
+      "Price": "Price",
+      "PaidWith": "Paid with",
+      "Mode": {
+        "economy": "Coins (economy)",
+        "item": "An item"
+      },
+      "Coin": "Coin",
+      "Item": "Item",
+      "NoCoins": "No coins: Buxa settings → Economy",
+      "Stock": "Stock",
+      "StockOne": "Sold once",
+      "StockAll": "Never runs out",
+      "Save": "Save",
+      "Clear": "Not for sale",
+      "Close": "Close",
+      "Why": {
+        "cannot-afford": "Not enough to pay.",
+        "no-price": "It has no price yet.",
+        "not-for-sale": "It is not in a shop.",
+        "no-currency": "That coin is not in the economy any more.",
+        "gone": "Someone else bought it.",
+        "changed": "It changed meanwhile; try again.",
+        "bad-price": "Check the price.",
+        "for-sale": "Buy it first.",
+        "not-allowed": "Not allowed."
       }
     }
   }

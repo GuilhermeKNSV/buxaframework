@@ -5,6 +5,7 @@ import { readLoot, publicView, centerOf } from "../core/loot/records.mjs";
 import { resolveRarity } from "../core/rarity.mjs";
 import { createLootBeams } from "./loot-beams.mjs";
 import { createLootDrag } from "./loot-drag.mjs";
+import { createLootShop } from "./loot-shop.mjs";
 import { createDropRange } from "./loot-range.mjs";
 
 /**
@@ -37,6 +38,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
   }
   let overlayAll = false;
   let overlayOnly = null;
+  let shopUi = null;
   // What a right-click is keeping on screen (core/loot/reveal): closed by the next click.
   let pinned = NOTHING;
 
@@ -372,6 +374,8 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     env.document.addEventListener("pointerdown", (e) => {
       if (e.button !== 2 || !sprites.size || env.document.body.classList.contains("bxf-gm-tool")) return;
       if (!board()?.contains(e.target) && !e.target.closest?.(".bxf-loot-tag")) return;
+      // Board 98: an item for sale opens the shop menu instead.
+      if (shopUi?.rightClick(e)) { rightDown = 0; hideOverlay(); return; }
       // Right-click on an item: that item's beam and name only; on empty map: every item.
       // Right-click again: it closes (never "every item" by accident).
       const next = afterRightClick(pinned, under(e));
@@ -423,7 +427,9 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     }, { passive: true });
     H.on("updateSetting", (setting) => { if ([`${MODULE_ID}.lootRules`, `${MODULE_ID}.itemDisplay`, `${MODULE_ID}.lootBeams`, `${MODULE_ID}.lootNameTags`, `${MODULE_ID}.lootShadows`].includes(setting.key)) rebuild(); });
     env.addEventListener?.("blur", hideOverlay);
-    createLootDrag({ env, loot, inventory, reduced, hit, spriteOf: (id) => sprites.get(id), rules: getRules, notify, pickupNotice, L, F, colorOf: (r) => beams.colorOf(r), plainDefault, equip, stowInto,
+    shopUi = loot.shop ? createLootShop({ env, shop: loot.shop, sprites: () => sprites, hit, board, openMenu, getEconomy: () => env.game.settings.get(MODULE_ID, "economy"), myActor: () => env.canvas?.tokens?.controlled?.[0]?.actor ?? env.game.user.character, L, F, notify: (k, t) => notify(k, t) }) : null;
+    shopUi?.start();
+    createLootDrag({ env, loot, inventory, reduced, hit, forSale: (rec) => shopUi?.forSale(rec) === true, spriteOf: (id) => sprites.get(id), rules: getRules, notify, pickupNotice, L, F, colorOf: (r) => beams.colorOf(r), plainDefault, equip, stowInto,
       onLift: (id) => { hideOverlay(); const s = sprites.get(id); if (s?.beam) s.beam.visible = false; },
       onSettle: () => refreshBeams() }).start();
     // After a reload Foundry draws the scene before the module's "ready", so the first canvasReady is missed.

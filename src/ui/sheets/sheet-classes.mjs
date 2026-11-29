@@ -35,6 +35,8 @@ import { createTableShow } from "../roleplay/table-show.mjs";
 import { createDnaTab } from "../dna/dna-tab.mjs";
 import { setupDna } from "../dna/dna-setup.mjs";
 import { setupForms } from "../forms/forms-setup.mjs";
+import { createSceneAreas } from "../scene/scene-areas.mjs";
+import { notices } from "../base/notices.mjs";
 import { createDnaSettingsClass } from "../dna/dna-settings.mjs";
 import { addCanvasDropGuard } from "../../services/canvas-drops.mjs";
 export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false, bagAccess = null, myActor = () => null, npc = null, kill = null, looks = null, skills = null, skillsForget = null, pickMusic = null, treesTab = null } = {}) {
@@ -335,7 +337,11 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   if (registry && itemUse) setupDna({ env, gateway, registry, itemUse });
   // Board 95: forms (a skill type that switches a state on).
   const forms = itemUse && progression ? setupForms({ env, gateway, itemUse, progression, effects, skills, looks }) : null;
-  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, forms, env, npc, dropTable, skillsPanel, treesTab, dnaTab, openDna: DnaSettings ? (a) => DnaSettings.open(a) : null, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
+  // Board 98: the Zones tool, roleplay zones (nothing used inside) and forbidden zones.
+  const areas = createSceneAreas({ env, gateway, L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), notify: { warn: (t) => notices.warn(t) } });
+  areas.mount();
+  itemUse?.addUseGate?.((item) => areas.gate(item));
+  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, forms, areas, env, npc, dropTable, skillsPanel, treesTab, dnaTab, openDna: DnaSettings ? (a) => DnaSettings.open(a) : null, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
     showcase: looks && ShowcaseConfig ? { read: (a) => looks.readShowcase(a), set: (a, p) => looks.setShowcase(a, p), config: (a) => ShowcaseConfig.open(a) } : null });
   // NPCs get the same sheet as their default (spec sheets R2, R16: one sheet, two presentations).
   class NpcSheet extends ActorSheet {}

@@ -14,6 +14,7 @@ import { readLoot, makeRecord, centerOf, distanceUnits, clampInside, quickDropPo
 export function createLoot({ gateway, authority, inventory, getRules, foundry: F, newId, now = () => Date.now(), events, logger }) {
   const flagOf = (scene) => scene._source?.flags?.buxaframework?.loot;
   const reject = (why) => { throw new AuthorityRejection(why); };
+  let saleCheck = null;
 
   /** A map point from a request: two finite numbers, never NaN saved into the scene (that would damage it). */
   function validPoint(p) {
@@ -100,6 +101,7 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     const record = loot.items[payload.recordId] ?? reject("gone");
     // Owner 2026-11-29: a locked item stays on the map for players.
     if (record.locked && !user.isGM) reject("locked");
+    if (!user.isGM && saleCheck?.(scene, record)) reject("for-sale");
     if (payload.expectQuantity !== undefined && payload.expectQuantity !== record.quantity) reject("changed");
     const quantity = payload.quantity ?? record.quantity;
     if (!(Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= record.quantity)) reject("bad-amount");
@@ -173,6 +175,7 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     const scene = F.scene(payload.sceneId) ?? reject("no-scene");
     const record = lootOf(scene).items[payload.recordId] ?? reject("gone");
     if (record.locked && !user.isGM) reject("locked");
+    if (!user.isGM && saleCheck?.(scene, record)) reject("for-sale");
     const created = await F.createWorldItem({ ...record.data, system: { ...record.data.system, quantity: record.quantity } });
     if (!created) reject("write-failed");
     try {
@@ -288,6 +291,8 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     read: (scene) => readLoot(flagOf(scene)),
     handlers: { handleDrop, handlePickup, handlePlace, handleMove, handleToWorld, handleQuiet, handleMark, handleMapLook, handleClear },
     // Ground bags (bag-access.mjs) reuse the same checks and writes.
-    internals: { lootOf, writeLoot, requester, tokenCenter, reject }
+    internals: { lootOf, writeLoot, requester, tokenCenter, reject, F },
+    // Board 98: a shop item (inside a Shop zone) can't be picked up by players; services/shop sets the check.
+    setSaleCheck: (fn) => { saleCheck = fn; }
   };
 }
