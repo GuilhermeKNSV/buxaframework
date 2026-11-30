@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"></head><body class="vtt game system-dnd5e theme-dark" style="background:#1b1e24">
+<div class="application bxf bxf-stage-editor themed theme-dark" style="position:relative;width:1180px;height:720px;display:flex;flex-direction:column">
+<header class="window-header"><h1 class="window-title">Roleplay scenes · The Gilded Tankard</h1><button type="button" class="header-control icon fa-solid fa-ellipsis-vertical" aria-label="Menu"></button><button type="button" class="header-control icon fa-solid fa-xmark" aria-label="Close"></button></header>
+<section class="window-content"><div class="bxf-se">
+  <aside class="bxf-se__side">
+    <div class="bxf-se__cap">Scenes</div>
+    <div class="bxf-se__scenes">
+      <div class="bxf-se__scene" data-se="pick" data-id="s1">
+        <span class="bxf-se__sname">1 · Arrival</span>
+        <span class="bxf-se__count">0</span>
+        
+      </div>
+      <div class="bxf-se__scene is-on" data-se="pick" data-id="s2">
+        <input type="text" class="bxf-input" maxlength="60" value="At the bar" data-se-scene="name" aria-label="Scene name">
+        <span class="bxf-se__count">4</span>
+        <span class="bxf-se__tools">
+          <button type="button" class="bxf-ibtn" data-se="sceneUp"  aria-label="Earlier">↑</button>
+          <button type="button" class="bxf-ibtn" data-se="sceneDown"  aria-label="Later">↓</button>
+          <button type="button" class="bxf-ibtn" data-se="sceneDup" aria-label="Duplicate">⧉</button>
+          <button type="button" class="bxf-ibtn" data-se="sceneDel" aria-label="Delete scene">✕</button>
+        </span>
+      </div>
+      <div class="bxf-se__scene" data-se="pick" data-id="s3">
+        <span class="bxf-se__sname">3 · The deal in the back room</span>
+        <span class="bxf-se__count">0</span>
+        
+      </div>
+    </div>
+    <button type="button" class="bxf-btn" data-se="sceneAdd">+ Scene</button>
+    <div class="bxf-se__cap">Transitions</div>
+    <label class="bxf-se__f"><span>Opening</span><select data-se-zone="open.style"><option value="fade" selected>Fade</option><option value="crossfade" >Crossfade</option><option value="slide" >Slide</option><option value="none" >Cut</option></select><input type="number" class="bxf-se__num" min="0" max="5" step="0.1" value="0.8" data-se-zone="open.dur" aria-label="Seconds"></label>
+    <label class="bxf-se__f"><span>Scene change</span><select data-se-zone="change.style"><option value="fade" >Fade</option><option value="crossfade" selected>Crossfade</option><option value="slide" >Slide</option><option value="none" >Cut</option></select><input type="number" class="bxf-se__num" min="0" max="5" step="0.1" value="0.6" data-se-zone="change.dur" aria-label="Seconds"></label>
+    <label class="bxf-se__f"><span>Entrances</span><input type="number" class="bxf-se__num" min="0" max="5" step="0.1" value="0.7" data-se-zone="enter.dur" aria-label="Seconds"><span class="bxf-se__unit">stagger</span><input type="number" class="bxf-se__num" min="0" max="2" step="0.05" value="0.15" data-se-zone="enter.stagger" aria-label="stagger"></label>
+  </aside>
+
+  <section class="bxf-se__mid">
+    <div class="bxf-se__bar">
+      <span class="bxf-se__lbl">Background</span>
+      <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-se="bg" data-value="map">This map</button><button type="button" class="bxf-seg__opt" data-se="bg" data-value="image">Image</button></div>
+      
+      <span class="bxf-se__lbl">Dim</span><input type="number" class="bxf-se__num" min="0" max="90" step="5" value="40" data-se-scene="dim" aria-label="Dim"><span class="bxf-se__unit">%</span>
+      <span class="bxf-se__lbl">Scene change</span>
+      <select data-se-scene="changeStyle" aria-label="Scene change"><option value="" >Zone default</option><option value="fade" >Fade</option><option value="crossfade" >Crossfade</option><option value="slide" selected>Slide</option><option value="none" >Cut</option></select>
+      <input type="number" class="bxf-se__num" min="0" max="5" step="0.1" value="0.8" data-se-scene="changeDur" aria-label="Seconds">
+    </div>
+    <div class="bxf-se__stagewrap"><div class="bxf-stage bxf-stage--edit" data-se-stage><div class="bxf-stage__scene" data-stage-scene="s2"><div class="bxf-stage__bg is-map"></div><div class="bxf-stage__dim" style="opacity:0.4"></div><div class="bxf-stage__els"><div class="bxf-stage__el is-actor" data-stage-el="a" data-enter="bottom" style="left:22%;bottom:0%;height:70%;z-index:1"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="" draggable="false"><span class="bxf-stage__name">Aria Vel</span><i class="bxf-stage__grip" data-stage-grip></i></div><div class="bxf-stage__el is-actor is-sel" data-stage-el="b" data-enter="bottom" style="left:50%;bottom:0%;height:74%;z-index:2"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="" draggable="false"><span class="bxf-stage__name">Innkeeper</span><i class="bxf-stage__grip" data-stage-grip></i></div><div class="bxf-stage__el is-image" data-stage-el="t" data-enter="none" style="left:50%;bottom:0%;height:26%;z-index:3"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/chest.svg" alt="" draggable="false"><i class="bxf-stage__grip" data-stage-grip></i></div><div class="bxf-stage__el is-actor" data-stage-el="c" data-enter="bottom" style="left:78%;bottom:0%;height:66%;z-index:4"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="" draggable="false" class="is-flip"><span class="bxf-stage__name">Kreel the Unbroken</span><i class="bxf-stage__grip" data-stage-grip></i></div></div></div></div></div>
+    <div class="bxf-se__bar">
+      <button type="button" class="bxf-btn" data-se="addActor">+ Actor</button>
+      <button type="button" class="bxf-btn" data-se="addImage">+ Image</button>
+      <button type="button" class="bxf-btn bxf-btn--quiet" data-se="preview">Preview</button>
+      <span class="bxf-config__desc">Drag to move, the corner to resize. Drop actors from the sidebar onto the stage.</span>
+    </div>
+  </section>
+
+  <aside class="bxf-se__insp">
+    <div class="bxf-se__cap">Innkeeper</div>
+    <label class="bxf-se__f"><span>Name</span><input type="text" class="bxf-input" maxlength="60" value="" placeholder="Innkeeper" data-se-el="name"></label>
+    <div class="bxf-se__f"><span>Show name</span><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-se-set="showName" data-value="true">Yes</button><button type="button" class="bxf-seg__opt" data-se-set="showName" data-value="false">No</button></div></div>
+    <div class="bxf-se__f"><span>Picture</span><span class="bxf-se__pic">Showcase / portrait</span><button type="button" class="bxf-btn bxf-btn--quiet" data-se="elPic">Change</button></div>
+    <div class="bxf-se__f"><span>Flip</span><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-se-set="flip" data-value="true">Yes</button><button type="button" class="bxf-seg__opt is-on" data-se-set="flip" data-value="false">No</button></div></div>
+    <div class="bxf-se__f"><span>Visible</span><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt is-on" data-se-set="hidden" data-value="false">Shown</button><button type="button" class="bxf-seg__opt" data-se-set="hidden" data-value="true">Hidden</button></div></div>
+    <div class="bxf-se__f"><span>Enters</span><div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt" data-se-set="enter" data-value="left">←</button><button type="button" class="bxf-seg__opt" data-se-set="enter" data-value="bottom">↑</button><button type="button" class="bxf-seg__opt is-on" data-se-set="enter" data-value="right">→</button><button type="button" class="bxf-seg__opt" data-se-set="enter" data-value="none">None</button></div></div>
+    <div class="bxf-se__f"><span>Size</span><input type="number" class="bxf-se__num" min="5" max="150" step="1" value="74" data-se-el="h" aria-label="Size"><span class="bxf-se__unit">%</span><button type="button" class="bxf-ibtn" data-se="elDel" aria-label="Remove from scene">✕</button></div>
+    <div class="bxf-se__cap">Layers (top &#x3D; front)</div>
+    <div class="bxf-se__layers">
+      <div class="bxf-se__layer" data-se="pickEl" data-id="c"><span>Kreel the Unbroken</span><em>actor</em>
+        <button type="button" class="bxf-ibtn" data-se="layerUp" data-id="c" disabled aria-label="Forward">↑</button><button type="button" class="bxf-ibtn" data-se="layerDown" data-id="c"  aria-label="Back">↓</button></div>
+      <div class="bxf-se__layer" data-se="pickEl" data-id="t"><span>chest.svg</span><em>image</em>
+        <button type="button" class="bxf-ibtn" data-se="layerUp" data-id="t"  aria-label="Forward">↑</button><button type="button" class="bxf-ibtn" data-se="layerDown" data-id="t"  aria-label="Back">↓</button></div>
+      <div class="bxf-se__layer is-on" data-se="pickEl" data-id="b"><span>Innkeeper</span><em>actor</em>
+        <button type="button" class="bxf-ibtn" data-se="layerUp" data-id="b"  aria-label="Forward">↑</button><button type="button" class="bxf-ibtn" data-se="layerDown" data-id="b"  aria-label="Back">↓</button></div>
+      <div class="bxf-se__layer" data-se="pickEl" data-id="a"><span>Aria Vel</span><em>actor</em>
+        <button type="button" class="bxf-ibtn" data-se="layerUp" data-id="a"  aria-label="Forward">↑</button><button type="button" class="bxf-ibtn" data-se="layerDown" data-id="a" disabled aria-label="Back">↓</button></div>
+    </div>
+  </aside>
+
+  <footer class="bxf-se__foot">
+    <span class="bxf-se__dirty">● Unsaved changes</span>
+    <span class="bxf-se__sp"></span>
+    <button type="button" class="bxf-btn" data-se="discard" >Discard</button>
+    <button type="button" class="bxf-btn bxf-btn--primary" data-se="save" >Save</button>
+  </footer>
+</div>
+</section></div></body></html>

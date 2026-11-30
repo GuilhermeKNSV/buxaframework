@@ -20,6 +20,7 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
   const kindOf = (r) => kindOfRegion(flagsOf(r));
   let nextKind = "roleplay";
   let ui = null; // the Zones tool overlay (GM, while the tool is on)
+  let stage = null; // board 103: the roleplay stage (set by sheet-classes)
 
   // ── Roleplay zones ──────────────────────────────────────────────────────────────────────────
   /** Whether this actor stands in a roleplay zone on the viewed scene (the GM is never held). */
@@ -117,10 +118,22 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
     const linked = k === "teleport" && flagsOf(r).zone ? "" : k === "teleport" ? `<p>${esc(L("BUXA.Area.LinkHint"))}</p>` : "";
     return `<div class="bxf-zonesui__box" data-area-id="${r.id}"><button type="button" class="bxf-zonesui__x" data-area-shut aria-label="${esc(L("BUXA.Common.Close"))}">✕</button><input type="text" data-area-field="name" value="${esc(r.name)}" aria-label="${esc(L("BUXA.Area.Name"))}">
 <select data-area-field="kind" aria-label="${esc(L("BUXA.Area.Type"))}">${opts}</select><p>${esc(k ? L(`BUXA.Area.Does.${k}`) : L("BUXA.Area.Does.none"))}</p>${linked}${k === "named" ? namedFields(r, L) : ""}
-<button type="button" class="is-danger" data-area-remove="${r.id}">${esc(L("BUXA.Area.Remove"))}</button></div>`;
+${k === "roleplay" ? stageButtons(r) : ""}<button type="button" class="is-danger" data-area-remove="${r.id}">${esc(L("BUXA.Area.Remove"))}</button></div>`;
+  }
+
+  /** Board 103: Set up scenes and Start / Stop roleplay, in a roleplay zone's box. */
+  function stageButtons(r) {
+    if (!stage) return "";
+    const n = stage.count(r.id);
+    const on = stage.isLive(r.id);
+    return `<div class="bxf-zonesui__stage"><button type="button" data-area-stage="open" data-id="${r.id}">${esc(L("BUXA.Stage.SetUp"))}</button>`
+      + `<button type="button" class="is-primary" data-area-stage="${on ? "stop" : "start"}" data-id="${r.id}"${!n && !on ? " disabled" : ""}>${esc(L(on ? "BUXA.Stage.Stop" : "BUXA.Stage.Start"))}</button></div>`
+      + `<p>${esc(n ? F("BUXA.Stage.NScenes", { n }) : L("BUXA.Stage.NoScenes"))}</p>`;
   }
 
   async function onUiClick(e) {
+    const sb = e.target.closest?.("[data-area-stage]");
+    if (sb && stage) { await stage[sb.dataset.areaStage]?.(sb.dataset.id); return draw(); }
     if (e.target.closest?.("[data-area-close]")) return closeTool();
     if (e.target.closest?.("[data-area-shut]")) { ui.open = null; return draw(); }
     const kind = e.target.closest?.("[data-area-kind]");
@@ -177,5 +190,5 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
     for (const h of ["dnd5e.preRollAttackV2", "dnd5e.preRollDamageV2"]) env.Hooks.on(h, (config) => (roleplayLocked(config?.subject?.actor) ? refuse() : true));
   }
 
-  return { mount, roleplayLocked, gate, kindOf };
+  return { mount, roleplayLocked, gate, kindOf, setStage: (s) => { stage = s; } };
 }

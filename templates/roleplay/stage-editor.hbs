@@ -1,0 +1,79 @@
+<div class="bxf-se">
+  {{!-- Board 103: scenes on the left, the stage in the middle, the picked character or picture on the right. --}}
+  <aside class="bxf-se__side">
+    <div class="bxf-se__cap">{{localize "BUXA.Stage.Scenes"}}</div>
+    <div class="bxf-se__scenes">
+      {{#each scenes}}
+      <div class="bxf-se__scene{{#if on}} is-on{{/if}}" data-se="pick" data-id="{{id}}">
+        {{#if on}}<input type="text" class="bxf-input" maxlength="60" value="{{name}}" data-se-scene="name" aria-label="{{localize "BUXA.Stage.SceneName"}}">{{else}}<span class="bxf-se__sname">{{n}} · {{name}}</span>{{/if}}
+        <span class="bxf-se__count">{{count}}</span>
+        {{#if on}}<span class="bxf-se__tools">
+          <button type="button" class="bxf-ibtn" data-se="sceneUp" {{#if first}}disabled{{/if}} aria-label="{{localize "BUXA.Stage.Earlier"}}">↑</button>
+          <button type="button" class="bxf-ibtn" data-se="sceneDown" {{#if last}}disabled{{/if}} aria-label="{{localize "BUXA.Stage.Later"}}">↓</button>
+          <button type="button" class="bxf-ibtn" data-se="sceneDup" aria-label="{{localize "BUXA.Stage.Duplicate"}}">⧉</button>
+          <button type="button" class="bxf-ibtn" data-se="sceneDel" aria-label="{{localize "BUXA.Stage.Delete"}}">✕</button>
+        </span>{{/if}}
+      </div>
+      {{/each}}
+    </div>
+    <button type="button" class="bxf-btn" data-se="sceneAdd">+ {{localize "BUXA.Stage.AddScene"}}</button>
+    <div class="bxf-se__cap">{{localize "BUXA.Stage.ZoneMoves"}}</div>
+    <label class="bxf-se__f"><span>{{localize "BUXA.Stage.Opening"}}</span><select data-se-zone="open.style">{{#each zone.open}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select><input type="number" class="bxf-se__num" min="0" max="5" step="0.1" value="{{zone.openDur}}" data-se-zone="open.dur" aria-label="{{localize "BUXA.Stage.Seconds"}}"></label>
+    <label class="bxf-se__f"><span>{{localize "BUXA.Stage.Change"}}</span><select data-se-zone="change.style">{{#each zone.change}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select><input type="number" class="bxf-se__num" min="0" max="5" step="0.1" value="{{zone.changeDur}}" data-se-zone="change.dur" aria-label="{{localize "BUXA.Stage.Seconds"}}"></label>
+    <label class="bxf-se__f"><span>{{localize "BUXA.Stage.Entrance"}}</span><input type="number" class="bxf-se__num" min="0" max="5" step="0.1" value="{{zone.enterDur}}" data-se-zone="enter.dur" aria-label="{{localize "BUXA.Stage.Seconds"}}"><span class="bxf-se__unit">{{localize "BUXA.Stage.Stagger"}}</span><input type="number" class="bxf-se__num" min="0" max="2" step="0.05" value="{{zone.stagger}}" data-se-zone="enter.stagger" aria-label="{{localize "BUXA.Stage.Stagger"}}"></label>
+  </aside>
+
+  <section class="bxf-se__mid">
+    {{#if scene}}
+    <div class="bxf-se__bar">
+      <span class="bxf-se__lbl">{{localize "BUXA.Stage.Background"}}</span>
+      <div class="bxf-seg bxf-seg--sm">{{#each scene.modes}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-se="bg" data-value="{{value}}">{{label}}</button>{{/each}}</div>
+      {{#if scene.isImage}}<button type="button" class="bxf-btn bxf-btn--quiet" data-se="bgPick">{{#if scene.img}}{{localize "BUXA.Stage.ChangeImage"}}{{else}}{{localize "BUXA.Stage.PickImage"}}{{/if}}</button>{{/if}}
+      <span class="bxf-se__lbl">{{localize "BUXA.Stage.Dim"}}</span><input type="number" class="bxf-se__num" min="0" max="90" step="5" value="{{scene.dim}}" data-se-scene="dim" aria-label="{{localize "BUXA.Stage.Dim"}}"><span class="bxf-se__unit">%</span>
+      <span class="bxf-se__lbl">{{localize "BUXA.Stage.Change"}}</span>
+      <select data-se-scene="changeStyle" aria-label="{{localize "BUXA.Stage.Change"}}">{{#each scene.change}}<option value="{{value}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      {{#if scene.ownChange}}<input type="number" class="bxf-se__num" min="0" max="5" step="0.1" value="{{scene.changeDur}}" data-se-scene="changeDur" aria-label="{{localize "BUXA.Stage.Seconds"}}">{{/if}}
+    </div>
+    <div class="bxf-se__stagewrap"><div class="bxf-stage bxf-stage--edit" data-se-stage>{{{stageHtml}}}</div></div>
+    <div class="bxf-se__bar">
+      <button type="button" class="bxf-btn" data-se="addActor">+ {{localize "BUXA.Stage.AddActor"}}</button>
+      <button type="button" class="bxf-btn" data-se="addImage">+ {{localize "BUXA.Stage.AddImage"}}</button>
+      <button type="button" class="bxf-btn bxf-btn--quiet" data-se="preview">{{localize "BUXA.Stage.Preview"}}</button>
+      <span class="bxf-config__desc">{{localize "BUXA.Stage.StageHint"}}</span>
+    </div>
+    {{else}}
+    <div class="bxf-se__empty"><p>{{localize "BUXA.Stage.Empty"}}</p><button type="button" class="bxf-btn bxf-btn--primary" data-se="sceneAdd">+ {{localize "BUXA.Stage.AddScene"}}</button></div>
+    {{/if}}
+  </section>
+
+  <aside class="bxf-se__insp">
+    {{#if sel}}
+    <div class="bxf-se__cap">{{sel.title}}</div>
+    <label class="bxf-se__f"><span>{{localize "BUXA.Stage.Name"}}</span><input type="text" class="bxf-input" maxlength="60" value="{{sel.name}}" placeholder="{{sel.auto}}" data-se-el="name"></label>
+    <div class="bxf-se__f"><span>{{localize "BUXA.Stage.ShowName"}}</span><div class="bxf-seg bxf-seg--sm">{{#each sel.showName}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-se-set="showName" data-value="{{value}}">{{label}}</button>{{/each}}</div></div>
+    <div class="bxf-se__f"><span>{{localize "BUXA.Stage.Picture"}}</span><span class="bxf-se__pic">{{sel.picLabel}}</span><button type="button" class="bxf-btn bxf-btn--quiet" data-se="elPic">{{localize "BUXA.Stage.ChangeImage"}}</button>{{#if sel.ownPic}}<button type="button" class="bxf-ibtn" data-se="elPicReset" aria-label="{{localize "BUXA.Stage.UseActorPic"}}">↺</button>{{/if}}</div>
+    <div class="bxf-se__f"><span>{{localize "BUXA.Stage.Flip"}}</span><div class="bxf-seg bxf-seg--sm">{{#each sel.flip}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-se-set="flip" data-value="{{value}}">{{label}}</button>{{/each}}</div></div>
+    <div class="bxf-se__f"><span>{{localize "BUXA.Stage.Visible"}}</span><div class="bxf-seg bxf-seg--sm">{{#each sel.hidden}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-se-set="hidden" data-value="{{value}}">{{label}}</button>{{/each}}</div></div>
+    <div class="bxf-se__f"><span>{{localize "BUXA.Stage.Enters"}}</span><div class="bxf-seg bxf-seg--sm">{{#each sel.enter}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-se-set="enter" data-value="{{value}}">{{label}}</button>{{/each}}</div></div>
+    <div class="bxf-se__f"><span>{{localize "BUXA.Stage.Size"}}</span><input type="number" class="bxf-se__num" min="5" max="150" step="1" value="{{sel.h}}" data-se-el="h" aria-label="{{localize "BUXA.Stage.Size"}}"><span class="bxf-se__unit">%</span><button type="button" class="bxf-ibtn" data-se="elDel" aria-label="{{localize "BUXA.Stage.Remove"}}">✕</button></div>
+    {{else}}
+    <p class="bxf-config__desc">{{localize "BUXA.Stage.PickOne"}}</p>
+    {{/if}}
+    {{#if layers.length}}
+    <div class="bxf-se__cap">{{localize "BUXA.Stage.Layers"}}</div>
+    <div class="bxf-se__layers">
+      {{#each layers}}
+      <div class="bxf-se__layer{{#if on}} is-on{{/if}}" data-se="pickEl" data-id="{{id}}"><span>{{label}}</span><em>{{kind}}</em>
+        <button type="button" class="bxf-ibtn" data-se="layerUp" data-id="{{id}}" {{#if first}}disabled{{/if}} aria-label="{{localize "BUXA.Stage.Forward"}}">↑</button><button type="button" class="bxf-ibtn" data-se="layerDown" data-id="{{id}}" {{#if last}}disabled{{/if}} aria-label="{{localize "BUXA.Stage.Back"}}">↓</button></div>
+      {{/each}}
+    </div>
+    {{/if}}
+  </aside>
+
+  <footer class="bxf-se__foot">
+    {{#if dirty}}<span class="bxf-se__dirty">● {{localize "BUXA.Stage.Unsaved"}}</span>{{/if}}
+    <span class="bxf-se__sp"></span>
+    <button type="button" class="bxf-btn" data-se="discard" {{#unless dirty}}disabled{{/unless}}>{{localize "BUXA.Stage.Discard"}}</button>
+    <button type="button" class="bxf-btn bxf-btn--primary" data-se="save" {{#unless dirty}}disabled{{/unless}}>{{localize "BUXA.Stage.Save"}}</button>
+  </footer>
+</div>

@@ -1,0 +1,109 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>
+body{margin:0;background:#2b2f37}
+.wrap{width:1600px;padding:34px 40px 44px;font-family:var(--bxf-font-sans);color:#e6e9f0;display:flex;flex-direction:column;gap:12px}
+.tag{font:700 26px var(--bxf-font-display);letter-spacing:.04em}.tag b{display:inline-block;min-width:34px;height:34px;line-height:34px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:12px;padding:0 6px}
+.lead,.note{font-size:15px;color:#c9d1e0;line-height:1.5;max-width:1500px}.note{font-size:12.5px;color:#8b95a8}
+.h2{font:700 21px var(--bxf-font-display);letter-spacing:.06em;margin-top:16px;display:flex;align-items:center;gap:10px}.h2 i{font-style:normal;display:inline-flex;min-width:30px;height:30px;padding:0 6px;align-items:center;justify-content:center;background:#d9b25a;color:#1a1406;font-size:16px}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:8px}
+.cap2{font:600 11px var(--bxf-font-sans);letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}.gold{color:#d9b25a}
+.fix{border-left:3px solid #d9b25a;background:#1a1f2b;padding:10px 14px;font-size:14px;line-height:1.55;max-width:470px}
+.opt{border:1px solid #2c3652;background:#141a28;padding:10px 12px;font-size:13.5px;line-height:1.5;max-width:470px}.opt b{font:700 15px var(--bxf-font-display);letter-spacing:.05em;margin-right:8px}.opt.rec{border-color:#d9b25a}.opt .r{font-size:11px;color:#1a1406;background:#d9b25a;padding:1px 7px;text-transform:uppercase;letter-spacing:.08em}
+.fr{display:flex;align-items:center;gap:8px;font-size:12.5px;flex-wrap:wrap}.lbl{width:78px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8}
+.seg{display:inline-flex;border:1px solid #3a4566}.seg span{padding:3px 9px;font-size:12px;border-right:1px solid #3a4566}.seg span:last-child{border-right:0}.seg .on{background:#d9b25a;color:#1a1406;font-weight:600}
+.in{border:1px solid #3a4566;padding:3px 8px;font-size:12px;display:inline-block}.in.dim{color:#8b95a8}
+.btn{border:1px solid #3a4566;padding:4px 10px;font-size:12px;background:#141a28}.btn.p{background:#d9b25a;color:#1a1406;border-color:#d9b25a;font-weight:600}
+/* zone box */
+.zbox{width:250px;background:#0a0d14;box-shadow:inset 0 0 0 1px #5fd08a;padding:9px;display:flex;flex-direction:column;gap:7px;font-size:12.5px}.zbox .t{color:#5fd08a;font:600 11px var(--bxf-font-sans);letter-spacing:.1em;text-transform:uppercase}
+/* stage */
+.stage{position:relative;overflow:hidden;background:#222 url("file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/ui/backgrounds/setup.webp") center/cover}
+.stage .dim{position:absolute;inset:0;background:rgba(5,8,14,.45)}
+.ch{position:absolute;bottom:4%;translate:-50% 0;display:flex;flex-direction:column;align-items:center}
+.ch img{height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.ch.gray img{filter:grayscale(1) brightness(.6) drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.ch.lit img{filter:drop-shadow(0 0 10px #d9b25aaa) drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.ch .nm{position:absolute;bottom:-2px;padding:2px 10px;background:rgba(10,13,20,.9);font:700 11px var(--bxf-font-display);letter-spacing:.12em;text-transform:uppercase;box-shadow:inset 0 -2px 0 #d9b25a}
+.ch.sel{outline:1px dashed #d9b25a;outline-offset:2px}
+.prop{position:absolute;bottom:2%;height:22%;background:linear-gradient(#6b4a2e,#3e2a18);box-shadow:0 6px 12px rgba(0,0,0,.5)}
+/* editor window */
+.win{width:1060px;background:#0b0f19;border:1px solid #2c3652;display:flex;flex-direction:column}
+.win .hd{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #1c2438;font:700 13px var(--bxf-font-display);letter-spacing:.08em;text-transform:uppercase}
+.win .bd{display:grid;grid-template-columns:170px 1fr 250px;min-height:420px}
+.side{border-right:1px solid #1c2438;padding:10px;display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.side .sc{padding:6px 8px;border:1px solid transparent;display:flex;gap:6px;align-items:center}.side .sc.on{border-color:#d9b25a;background:#1a1f2b}.side .sc i{font-style:normal;color:#8b95a8;font-size:11px}
+.mid{padding:10px;display:flex;flex-direction:column;gap:8px}.mid .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.insp{border-left:1px solid #1c2438;padding:10px;display:flex;flex-direction:column;gap:8px}
+.layers{display:flex;flex-direction:column;font-size:12px;border:1px solid #1c2438}.layers span{padding:4px 8px;border-bottom:1px solid #1c2438;display:flex;gap:6px}.layers span.on{background:#1a1f2b;color:#d9b25a}.layers em{margin-left:auto;font-style:normal;color:#8b95a8}
+.ft{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid #1c2438;font-size:12.5px}.ft .u{color:#f2ca43}.ft .sp{flex:1}
+/* live bar */
+.live{display:flex;align-items:center;gap:6px;padding:5px;background:rgba(10,13,20,.92);box-shadow:inset 0 0 0 1px #3a4566;font-size:12.5px}.live .dot{width:8px;height:8px;background:#e07a7a;margin:0 4px}
+.lb{position:absolute;left:50%;bottom:10px;translate:-50% 0;z-index:20}
+.player{position:absolute;inset:0}
+</style></head><body class="vtt game system-dnd5e theme-dark"><div class="wrap bxf">
+<div class="tag"><b>103</b>Roleplay stage</div>
+<div class="lead">A roleplay zone gets its own scenes, like a visual novel: characters and props on a stage over the map. The GM sets them up once, then starts roleplay, moves between scenes and picks who is speaking. Nothing moves tokens or changes the map.</div>
+
+<div class="h2"><i>1</i>Where it lives</div>
+<div class="row">
+<div class="col"><div class="cap2 gold">Zone box (Zones tool), roleplay zone</div><div class="zbox"><span class="t">Roleplay · The Gilded Tankard</span><span class="in" style="min-width:220px">The Gilded Tankard</span><span class="in" style="min-width:220px">Roleplay ▾</span><div style="display:flex;gap:6px"><span class="btn">Set up scenes</span><span class="btn p">Start roleplay</span></div><span class="note">3 scenes</span></div></div>
+<div class="col"><div class="cap2 gold">GM drawer → Scene tab</div><div class="zbox" style="box-shadow:inset 0 0 0 1px #3a4566"><span class="t" style="color:#8b95a8">Roleplay</span><div style="display:flex;justify-content:space-between;align-items:center"><span>The Gilded Tankard</span><span class="btn p">Start</span></div><div style="display:flex;justify-content:space-between;align-items:center"><span>Old Chapel</span><span class="btn">Set up</span></div></div></div>
+<div class="col"><div class="fix"><b class="gold">Decision:</b> Set up and Start are separate buttons. Start is also in the GM drawer so you don't need the Zones tool open during play. A zone without scenes can't start (the button says so).</div>
+<div class="note">Existing roleplay zones keep working: their only saved data is the kind, so they simply start with no scenes. The movement lock inside the zone stays as it is.</div></div>
+</div>
+
+<div class="h2"><i>2</i>Scene editor</div>
+<div class="row"><div class="win"><div class="hd">Scenes · The Gilded Tankard<span style="flex:1"></span><span class="btn">Preview</span><span>✕</span></div>
+<div class="bd">
+<div class="side"><div class="cap2">Scenes</div>
+<div class="sc">1 · Arrival <i>3</i></div><div class="sc on">2 · At the bar <i>4</i></div><div class="sc">3 · The deal <i>2</i></div>
+<span class="btn" style="align-self:flex-start;margin-top:6px">+ Scene</span>
+<div class="note" style="margin-top:8px">Drag to reorder · right-click: rename, duplicate, delete</div></div>
+<div class="mid"><div class="bar"><div class="fr"><span class="lbl">Background</span><span class="seg"><span class="on">This map</span><span>Image</span></span></div><div class="fr"><span class="lbl">Dim</span><span class="in" style="min-width:60px">45 %</span></div><div class="fr"><span class="lbl">Change in</span><span class="seg"><span>Fade</span><span class="on">Crossfade</span><span>Slide</span></span><span class="in" style="min-width:50px">0.6 s</span></div></div>
+<div class="stage" style="width:100%;aspect-ratio:16/9"><div class="dim"></div>
+<div class="ch " style="left:22%;height:62%;z-index:2"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" style=""><span class="nm">Aria Vel</span></div><div class="ch sel" style="left:50%;height:66%;z-index:2"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" style=""><span class="nm">Innkeeper</span></div><div class="prop" style="left:38%;width:26%;z-index:5"></div><div class="ch " style="left:78%;height:60%;z-index:2"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" style="transform:scaleX(-1)"><span class="nm">Kreel</span></div></div>
+<div class="bar"><span class="btn">+ Actor</span><span class="btn">+ Image</span><span class="note">Drag an actor from the sidebar onto the stage, or an image from the file picker. Drag to move, corner to resize.</span></div></div>
+<div class="insp"><div class="cap2">Innkeeper</div>
+<div class="fr"><span class="lbl">Name</span><span class="in dim" style="min-width:130px">Innkeeper</span></div>
+<div class="fr"><span class="lbl">Show name</span><span class="seg"><span class="on">On</span><span>Off</span></span></div>
+<div class="fr"><span class="lbl">Picture</span><span class="in" style="min-width:100px">Showcase</span><span class="btn">Change</span></div>
+<div class="fr"><span class="lbl">Flip</span><span class="seg"><span class="on">No</span><span>Yes</span></span></div>
+<div class="fr"><span class="lbl">Enters</span><span class="seg"><span>←</span><span>↓</span><span class="on">→</span><span>None</span></span></div>
+<div class="cap2" style="margin-top:4px">Layers (top = front)</div>
+<div class="layers"><span>Table <em>image</em></span><span class="on">Innkeeper <em>actor</em></span><span>Aria Vel <em>actor</em></span><span>Kreel <em>actor</em></span></div>
+<div class="note">Drag a row, or use ↑ ↓. The table sits in front of the Innkeeper.</div></div>
+</div>
+<div class="ft"><span class="u">● Unsaved changes</span><span class="sp"></span><span class="btn">Discard</span><span class="btn p">Save</span></div></div>
+<div class="col" style="max-width:420px">
+<div class="fix"><b class="gold">Decision:</b> One window: scenes on the left, the stage in the middle, the picked character or image on the right. Layers is a list you drag (top = front), so 'table in front of the innkeeper' is one drag.</div>
+<div class="note">Actors use their Showcase picture, else their full-body art, else their token. A Change button picks another picture for this scene only. Each actor can be placed once per scene (a second copy would make Voice Priority ambiguous); images can repeat.</div>
+<div class="note">Saved with the zone (a flag on its Region), so it survives reloads and every GM sees the same scenes.</div>
+</div></div>
+
+<div class="h2"><i>3</i>What players see</div>
+<div class="row">
+<div class="col"><div class="cap2 gold">A · Stage over the whole map</div><div class="stage" style="width:560px;aspect-ratio:16/9"><div class="dim"></div>
+<div class="ch gray " style="left:22%;height:62%;z-index:2"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" style=""><span class="nm">Aria Vel</span></div><div class="ch lit " style="left:50%;height:66%;z-index:2"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" style=""><span class="nm">Innkeeper</span></div><div class="prop" style="left:38%;width:26%;z-index:5"></div><div class="ch gray " style="left:78%;height:60%;z-index:2"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" style="transform:scaleX(-1)"><span class="nm">Kreel</span></div></div></div>
+<div class="col"><div class="cap2 gold">B · Letterbox band</div><div class="stage" style="width:560px;aspect-ratio:16/9"><div style="position:absolute;left:0;right:0;top:20%;bottom:20%;background:rgba(5,8,14,.75)"></div>
+<div style="position:absolute;left:0;right:0;top:20%;bottom:20%;overflow:hidden"><div class="ch " style="left:22%;height:90%;z-index:2"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" style=""><span class="nm">Aria Vel</span></div><div class="ch " style="left:50%;height:95%;z-index:2"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" style=""><span class="nm">Innkeeper</span></div><div class="ch " style="left:78%;height:88%;z-index:2"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" style="transform:scaleX(-1)"><span class="nm">Kreel</span></div></div></div></div>
+</div>
+<div class="row"><div class="opt rec"><b>A</b><span class="r">Recommended</span><div>The stage covers the map area; Foundry's sidebar and chat stay usable. With 'This map' as background the map shows through, dimmed. Feels like a visual novel.</div></div><div class="opt"><b>B</b><div>A cinematic band in the middle, map visible above and below. Characters are cut off at the band and it looks small on laptops.</div></div></div>
+<div class="note">Who sees it: players with a token inside the zone (the same rule as the roleplay lock), checked live — a player who walks in while it runs sees it, one who leaves stops seeing it. The GM always sees it. A player who reloads sees the current scene.</div>
+
+<div class="h2"><i>4</i>Live controls (GM only)</div>
+<div class="row">
+<div class="col"><div class="cap2 gold">GM view while live: Voice priority on, Innkeeper speaking</div><div class="stage" style="width:560px;aspect-ratio:16/9"><div class="dim"></div>
+<div class="ch gray " style="left:22%;height:62%;z-index:2"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" style=""><span class="nm">Aria Vel</span></div><div class="ch lit " style="left:50%;height:66%;z-index:2"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" style=""><span class="nm">Innkeeper</span></div><div class="prop" style="left:38%;width:26%;z-index:5"></div><div class="ch gray " style="left:78%;height:60%;z-index:2"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" style="transform:scaleX(-1)"><span class="nm">Kreel</span></div><div class="lb"><div class="live"><span class="dot"></span><span class="btn">◀</span><span class="in" style="min-width:150px">2 / 3 · At the bar ▾</span><span class="btn">▶</span><span class="btn">Skip</span><span class="btn" style="border-color:#d9b25a;color:#d9b25a">Voice priority</span><span class="btn">Hide</span><span class="btn">Stop</span></div></div></div></div>
+<div class="col" style="max-width:520px">
+<div class="fix"><b class="gold">Decision:</b> One bar at the bottom: ◀ / scene list / ▶, Skip (ends the transition and entrances at once), Voice priority, Hide (players see the map again, the scene is kept) and Stop. Nothing advances on its own.</div>
+<div class="opt"><b>Voice priority</b><div>Characters go grey; click one to light it (with a soft gold glow), click another to move the light, click it again to turn it off. Images and props never go grey. Everyone sees the same.</div></div>
+<div class="note">Transitions: Fade, Crossfade or Slide with a duration, set for the zone; a scene can override its own. Character entrances: from the left, bottom, right or none, with a stagger; the player's 'Reduce motion' setting (My settings) turns all of it into a simple fade.</div>
+</div></div>
+
+<div class="h2"><i>5</i>Extras</div>
+<div class="row">
+<div class="opt rec"><b>In this version</b><span class="r">Recommended</span><div><b>Hide / show one character live</b> (right-click it on the stage) · <b>the speaker's glow</b> (part of Voice priority). Both are small and useful from day one.</div></div>
+<div class="opt"><b>Later</b><div><b>Dialogue box</b> with speaker and a line of text · <b>expressions</b> (switch a character's picture live; Looks already holds alternate pictures) · <b>ambience / sound cues</b> (the playlist tools can do this today) · <b>layout presets</b>.</div></div>
+</div>
+</div></body></html>
