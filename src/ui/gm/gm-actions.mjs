@@ -1,6 +1,7 @@
 import { notices } from "../base/notices.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { diagnoseLoot } from "../../core/loot/diagnose.mjs";
+import { VISION_KINDS, VISION_LIMITS } from "../../core/scene/vision.mjs";
 import { readEconomy, activeCurrencies, readWallet, walletFlag } from "../../core/economy/economy.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -10,7 +11,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
  * tokens' characters (each character once) and says what happened.
  * deps: { env, progression, effects (list), effectRuntime (apply, list, remove), registry, open: { settings, effects, layout } }
  */
-export function createGmActions({ env, progression, effects, effectRuntime, registry, open }) {
+export function createGmActions({ env, vision = null, progression, effects, effectRuntime, registry, open }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
 
@@ -51,6 +52,13 @@ export function createGmActions({ env, progression, effects, effectRuntime, regi
       const list = effects?.list?.() ?? [];
       if (!list.length) return { html: `<p class="bxf-gmd__soon">${L("BUXA.Gm.NoEffects")}</p>` };
       return { html: `<label>${L("BUXA.Gm.Effect")}<select class="bxf-select" name="uuid">${list.map((e) => `<option value="${esc(e.uuid)}">${esc(e.name)}</option>`).join("")}</select></label>` };
+    }
+    if (key === "vision") {
+      // Owner 2026-11-30: one range and/or angle for every actor of a kind and their tokens here. Blank keeps theirs.
+      const who = ["all", ...VISION_KINDS].map((k) => `<option value="${k}">${L(`BUXA.Vision.Kind.${k}`)}</option>`).join("");
+      return { html: `<label>${L("BUXA.Vision.Who")}<select class="bxf-select" name="kind">${who}</select></label>
+        <label>${L("BUXA.Vision.Range")}<input class="bxf-input" name="range" type="number" min="${VISION_LIMITS.range[0]}" max="${VISION_LIMITS.range[1]}" step="1" placeholder="${L("BUXA.Vision.Keep")}"></label>
+        <label>${L("BUXA.Vision.Angle")}<input class="bxf-input" name="angle" type="number" min="${VISION_LIMITS.angle[0]}" max="${VISION_LIMITS.angle[1]}" step="1" placeholder="${L("BUXA.Vision.Keep")}"></label>` };
     }
     if (key === "distance") {
       return { html: `<label>${L("BUXA.Gm.Distance")}<input class="bxf-input" name="d" type="number" min="0" max="10000" value="${registry.get("lootRules").lootDistance}"></label>` };
@@ -101,6 +109,11 @@ export function createGmActions({ env, progression, effects, effectRuntime, regi
       const rec = hit?.id ? items[hit.id] : null;
       if (rec) env.canvas.animatePan({ x: rec.x + rec.size / 2, y: rec.y + rec.size / 2, scale: Math.max(env.canvas.stage.scale.x, 1) });
       return false;
+    }
+    if (key === "vision") {
+      const r = await vision?.setAll(input.kind, input.range, input.angle);
+      if (!r) return refuse("bad-amount");
+      return report("vision", { who: L(`BUXA.Vision.Kind.${input.kind}`), actors: r.actors, tokens: r.tokens });
     }
     const actors = selection();
     if (!actors.length) return refuse("no-selection");

@@ -233,6 +233,10 @@
         "Name": "When a bag is opened",
         "Hint": "Played on the bag. Empty: none."
       },
+      "VisionDefaults": {
+        "Name": "Default vision",
+        "Hint": "Range and angle every new actor of that kind starts with. Blank: Foundry's own. To change actors that already exist, use Set vision in the GM drawer's Scene tab."
+      },
       "PauseBanner": {
         "Name": "Pause banner",
         "Hint": "Buxa: a small \"Game paused\" tag at the top, the map stays clear. Foundry: the system's big banner across the middle.",
@@ -2468,7 +2472,7 @@
         "directories": "Buxa's Items, Actors and Scenes lists in the sidebar.",
         "advanced": "Help when something goes wrong.",
         "mapfx": "What items lying on the map show: beam, name tag, shadow, and optional Sequencer animations.",
-        "combat": "The pause banner, the combat pane, the carousel above the map, and what happens at 0 HP.",
+        "combat": "The pause banner, default vision, the combat pane, the carousel above the map, and what happens at 0 HP.",
         "players": "What every player starts with. Players can change these for themselves in My settings; “Reset” brings them back here."
       },
       "EffectsWaitForGm": {
@@ -2865,7 +2869,16 @@
     "Menu": {
       "DoubleClick": "dbl-click"
     },
+    "Vision": {
+      "Who": "Who",
+      "Range": "Range",
+      "Angle": "Angle (°)",
+      "Keep": "Keep theirs",
+      "Same": "Foundry's",
+      "Kind": { "all": "Everyone", "player": "Players", "summon": "Summons", "npc": "NPCs", "boss": "Bosses", "mob": "Mobs" }
+    },
     "Gm": {
+      "Tokens": "Tokens",
       "Title": "GM drawer",
       "Close": "Close the GM drawer",
       "OnMap": "On the map",
@@ -2892,6 +2905,7 @@
         "clearFx": "Clear harmful effects",
         "looting": "Players can loot",
         "distance": "Pickup distance",
+        "vision": "Set vision",
         "settings": "Buxa settings",
         "effects": "Effects list",
         "layout": "Equipment layout",
@@ -2922,6 +2936,7 @@
         "clearFx": "Removes every harmful effect",
         "looting": "",
         "distance": "How far a token can reach",
+        "vision": "Range and angle for every actor of a kind, and their tokens here",
         "settings": "World and player options",
         "effects": "Create and edit effects",
         "layout": "Design the equipment slots",
@@ -2997,6 +3012,7 @@
         "clearFx": "{k} harmful effects cleared.",
         "looting": "Looting is now {state}.",
         "distance": "Pickup distance is now {d} ft.",
+        "vision": "{who}: vision set on {actors} actors and {tokens} tokens on this scene.",
         "checkScene": "All {n} items on this scene look fine.",
         "attrGive": "{n} characters got {amount} {attr}.",
         "attrSet": "{attr} set to {amount} for {n} characters.",

@@ -1,6 +1,6 @@
 // Wiring only: hooks → registration → services. No logic here (ADR 0004).
 import { createSequencerFx } from "./integrations/sequencer-fx.mjs";
-import { createGmActions } from "./ui/gm/gm-actions.mjs";
+import { createGmActions } from "./ui/gm/gm-actions.mjs"; import { installVisionDefaults } from "./ui/scene/vision-setup.mjs";
 import { createLootTools } from "./integrations/loot-tools.mjs";
 import { createGmDrawer } from "./ui/gm/gm-drawer.mjs"; import { createTeleportZones } from "./integrations/teleport-zones.mjs";
 import { openItemMenu, closeItemMenu } from "./ui/base/item-menu.mjs";
@@ -79,7 +79,7 @@ import { setImagePicker } from "./ui/base/image-pick.mjs";
 import { seedFromLegacySwitches } from "./core/items/display-defaults.mjs";
 import { createProgressionFx } from "./integrations/progression-fx.mjs"; import { createDnd5eProgression } from "./integrations/dnd5e-progression.mjs";
 
-let runtime, sceneFx, dnd5eLink;
+let runtime, sceneFx, dnd5eLink, visionRef;
 let progressionRef, equipmentRef, floatingRef, bagAccessRef, bagWindowsRef, hotbarRef, lootRef, sheetsRef;
 let openEquipmentLayout = null, inventoryRef, itemUseRef, equipArtEditorRef, effectRuntime, effectsRef, effectWindowsRef;
 let openEffectsList = () => effectWindowsRef?.openList();
@@ -402,7 +402,7 @@ Hooks.once("init", () => {
   Hooks.on("preCreateActor", (actor, _data, _options, userId) => {
     if (userId !== game.user.id || actor.type !== "npc" || actor._source.flags?.[MODULE_ID]?.npc) return;
     actor.updateSource({ [`flags.${MODULE_ID}.npc`]: npc.initialFlag() });
-  });
+  }); visionRef = installVisionDefaults({ env: globalThis, registry: runtime.registry, moduleId: MODULE_ID });
   const prefsSetup = setupPrefs({ env: globalThis, runtime, BuxaAppMixin, moduleId: MODULE_ID }); // board 46: My settings
   prefsRef = prefsSetup.prefs;
   // Board 58 A: YouTube tracks and trimmed parts in Foundry's playlists, and Buxa's Playlists tab.
@@ -529,7 +529,7 @@ Hooks.once("ready", () => {
   // GM drawer (board 35): map tools for ground items. Teleport zones (owner 2026-11-29) run for everyone.
   if (game.user.isGM && lootCanvas) {
     const lootTools = createLootTools({ env: globalThis, loot: lootRef, sprites: () => lootCanvas.sprites(), hit: (x, y) => lootCanvas.hit(x, y), notify: notices.notify, L: (k) => game.i18n.localize(k), F: (k, d) => game.i18n.format(k, d) });
-    const gmActions = createGmActions({ env: globalThis, progression: progressionRef, effects: effectsRef, effectRuntime, registry: runtime.registry,
+    const gmActions = createGmActions({ env: globalThis, vision: visionRef, progression: progressionRef, effects: effectsRef, effectRuntime, registry: runtime.registry,
       open: { settings: () => game.settings.menus.get(`${MODULE_ID}.settings`) && new (game.settings.menus.get(`${MODULE_ID}.settings`).type)().render(true), effects: () => openEffectsList(), layout: () => openEquipmentLayout?.() } });
     createGmDrawer({ env: globalThis, tools: lootTools, zones: tpZones, summons: sheetsRef?.summons ?? null, reveal: { show: () => lootCanvas.showOverlay(), hide: () => lootCanvas.hideOverlay() }, ...gmActions }).mount();
   }

@@ -24,7 +24,7 @@ const env = { document, game: { user: { isGM: true }, i18n: { localize: get, for
 ${code}
 window.drawer = createGmDrawer({ env, tools: { startPick() {}, startResize() {} }, reveal: { show() {}, hide() {} },
   selection: () => [{ name: "Aria Vel" }, { name: "Borin" }],
-  form: (k) => (k === "attr" ? { html: '<label>Attribute<select class="bxf-select"><option>Ki</option></select></label><label>How<select class="bxf-select"><option>Set the value</option></select></label><label>Amount<input class="bxf-input" type="number" value="40"></label>' } : k === "award" ? { html: '<label>Points<select class="bxf-select"><option>Attribute points</option></select></label><label>Amount<input class="bxf-input" type="number" value="3"></label>' } : null),
+  form: (k) => (k === "attr" ? { html: '<label>Attribute<select class="bxf-select"><option>Ki</option></select></label><label>How<select class="bxf-select"><option>Set the value</option></select></label><label>Amount<input class="bxf-input" type="number" value="40"></label>' } : k === "vision" ? { html: '<label>Who<select class="bxf-select"><option>Bosses</option></select></label><label>Range<input class="bxf-input" type="number" value="60"></label><label>Angle (°)<input class="bxf-input" type="number" placeholder="Keep theirs"></label>' } : k === "award" ? { html: '<label>Points<select class="bxf-select"><option>Attribute points</option></select></label><label>Amount<input class="bxf-input" type="number" value="3"></label>' } : null),
   charTools: () => ["award", "attr", "powerUp", "powerDown", "powerSet", "refill", "shortRest", "longRest"],
   sceneState: () => ({ looting: true }), zones: { rows: () => ${JSON.stringify(ZROWS)}, save: async () => {} } });
 drawer.mount();
@@ -37,7 +37,7 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 760 } });
 await page.goto(pathToFileURL(file).href);
 await page.waitForTimeout(600);
 let failures = 0;
-for (const [label, steps] of [["items", []], ["chars", ['[data-gmtab="chars"]', '[data-gmt="award"]']], ["chars-attr", ['[data-gmtab="chars"]', '[data-gmt="attr"]']], ["scene", ['[data-gmtab="scene"]']], ["zone", ['[data-zone="a"]']], ["more", ['[data-gmtab="more"]']]]) {
+for (const [label, steps] of [["items", []], ["chars", ['[data-gmtab="chars"]', '[data-gmt="award"]']], ["chars-attr", ['[data-gmtab="chars"]', '[data-gmt="attr"]']], ["scene", ['[data-gmtab="scene"]']], ["vision", ['[data-gmtab="scene"]', '[data-gmt="vision"]']], ["zone", ['[data-zone="a"]']], ["more", ['[data-gmtab="more"]']]]) {
   for (const s of steps) { await page.click(s); await page.waitForTimeout(250); }
   await page.screenshot({ path: `${root}design/previews/gm-drawer-${label}.png` });
   const problems = await lintLayout(page, ".bxf-gmd__card");

@@ -1,14 +1,14 @@
 /**
  * The one place sheets are registered (KNOWN_PITFALLS: registerSheet must be called as a method;
  * an unbound call throws during init because it uses `this.#pending`).
- * Actors: dnd5e sheets stay default (players pick the Buxa sheet per actor). Items: Buxa is the default (items R86).
+ * Actors: the Buxa sheets are the default (owner 2026-11-30: players too); each actor can still pick another. Items: Buxa is the default (items R86).
  */
 export const ACTOR_TYPES = ["character", "npc"];
 
 export function registerSheets({ DocumentSheetConfig, Actor, Item, JournalEntry = null, sheets, scope, label }) {
   DocumentSheetConfig.registerSheet(Actor, scope, sheets.ActorSheet, {
     types: ["character"],
-    makeDefault: false,
+    makeDefault: true,
     label: label("BUXA.Sheet.ActorLabel")
   });
   // NPCs: the Buxa NPC sheet is the default (spec sheets R2); each NPC can still pick another sheet.

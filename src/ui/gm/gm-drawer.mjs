@@ -21,6 +21,7 @@ const ICON = {
   levelUp: '<path d="M6 15l6-6 6 6M6 20l6-6 6 6"/>', levelDown: '<path d="M6 4l6 6 6-6M6 9l6 6 6-6"/>',
   refill: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
   shortRest: '<path d="M4 18h16M6 18V9h12v9M9 9V6h6v3"/>', longRest: '<path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/>',
+  vision: '<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><path d="M12 9v6M9 12h6"/>',
   applyFx: '<path d="M12 5v14M5 12h14"/>', clearFx: '<path d="M6 6l12 12M18 6 6 18"/>',
   looting: '<path d="M7 8V6a5 5 0 0 1 10 0v2M5 8h14l-1 13H6z"/>', distance: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
@@ -65,7 +66,7 @@ export function createGmDrawer({ env, tools, reveal, zones = null, summons = nul
     if (tab === "fx") return `${picked()}${row("applyFx")}${row("clearFx")}`;
     if (tab === "scene") {
       const s = sceneState();
-      return `<span class="bxf-gmd__cap">${L("BUXA.Gm.Rules")}</span><button type="button" class="bxf-gmd__tool" data-gmt="looting" aria-pressed="${s.looting === true}"><span><b>${L("BUXA.Gm.Tool.looting")}</b><small>${L(s.looting ? "BUXA.Gm.On" : "BUXA.Gm.Off")}</small></span><i class="bxf-gmd__switch${s.looting ? " is-on" : ""}" aria-hidden="true"></i></button>${row("distance")}<span class="bxf-gmd__cap">${L("BUXA.Gm.Check")}</span>${tool("checkScene")}${zones ? zoneSection({ rows: zones.rows(), open: opened?.startsWith?.("zone:") ? opened.slice(5) : null, L, esc }) : ""}${summons ? summonList() : ""}`;
+      return `<span class="bxf-gmd__cap">${L("BUXA.Gm.Rules")}</span><button type="button" class="bxf-gmd__tool" data-gmt="looting" aria-pressed="${s.looting === true}"><span><b>${L("BUXA.Gm.Tool.looting")}</b><small>${L(s.looting ? "BUXA.Gm.On" : "BUXA.Gm.Off")}</small></span><i class="bxf-gmd__switch${s.looting ? " is-on" : ""}" aria-hidden="true"></i></button>${row("distance")}<span class="bxf-gmd__cap">${L("BUXA.Gm.Tokens")}</span>${row("vision")}<span class="bxf-gmd__cap">${L("BUXA.Gm.Check")}</span>${tool("checkScene")}${zones ? zoneSection({ rows: zones.rows(), open: opened?.startsWith?.("zone:") ? opened.slice(5) : null, L, esc }) : ""}${summons ? summonList() : ""}`;
     }
     return `<span class="bxf-gmd__cap">${L("BUXA.Gm.Open")}</span>${tool("settings")}${tool("effects")}${tool("layout")}`;
   }

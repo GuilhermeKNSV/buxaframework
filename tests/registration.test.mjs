@@ -41,7 +41,7 @@ describe("sheet registration", () => {
     expect(DocumentSheetConfigStub.pending[1].types).toEqual(["npc"]);
     expect(ACTOR_TYPES).toContain("npc");
     // Characters stay on the dnd5e sheet by default; NPCs (sheets R2) and items (items R86) default to Buxa.
-    expect(DocumentSheetConfigStub.pending.map((p) => p.makeDefault)).toEqual([false, true, true]);
+    expect(DocumentSheetConfigStub.pending.map((p) => p.makeDefault)).toEqual([true, true, true]);
     expect(actor.label).toBe("BUXA.Sheet.ActorLabel");
   });
 });

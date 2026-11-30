@@ -5,6 +5,8 @@
  * number (Number with min/max), range (the same as a slider), editor (opens one of Buxa's big editors; GM only).
  */
 import { safeFxPath, safeSoundPath } from "../../core/media/fx-path.mjs";
+import { VISION_KINDS, visionEdit } from "../../core/scene/vision.mjs";
+import { isPlainObject } from "../../core/deep.mjs";
 
 /** A path setting is a Sequencer video or image, or a sound when its definition says media: "sound". */
 const pathOk = (def, v) => (def?.media === "sound" ? safeSoundPath(v) : safeFxPath(v));
@@ -22,7 +24,7 @@ export const SETTINGS_GROUPS = Object.freeze([
   ] },
   { id: "directories", rows: [{ kind: "toggle", key: "buxaDirectories" }] },
   { id: "mapfx", rows: [{ kind: "toggle", key: "lootBeams" }, { kind: "toggle", key: "lootNameTags" }, { kind: "toggle", key: "lootShadows" }, { kind: "toggle", key: "lootFxOn" }, { kind: "path", key: "lootFxPlaced" }, { kind: "path", key: "lootFxLooted" }, { kind: "path", key: "lootFxOpened" }] },
-  { id: "combat", rows: [{ kind: "choice", key: "pauseBanner" }, { kind: "toggle", key: "combatPane" }, { kind: "toggle", key: "movementRuler" }, { kind: "toggle", key: "turnMarker" }, { kind: "choice", key: "turnMarkerStyle" }, { kind: "toggle", key: "bossLook" }, { kind: "toggle", key: "bossShowcase" }, { kind: "toggle", key: "rollCards" }, { kind: "toggle", key: "tokenNumbers" }, { kind: "toggle", key: "deathMarks" }, { kind: "toggle", key: "tokenHudLean" }, { kind: "toggle", key: "autoKill" }, { kind: "toggle", key: "npcInventoryDrops" }, { kind: "toggle", key: "carouselOn" }, { kind: "choice", key: "carouselBars" }, { kind: "choice", key: "carouselEnemies" }, { kind: "toggle", key: "carouselEffects" }, { kind: "toggle", key: "carouselBeforeStart" }, { kind: "choice", key: "carouselDefeated" }] },
+  { id: "combat", rows: [{ kind: "choice", key: "pauseBanner" }, { kind: "vision", key: "visionDefaults" }, { kind: "toggle", key: "combatPane" }, { kind: "toggle", key: "movementRuler" }, { kind: "toggle", key: "turnMarker" }, { kind: "choice", key: "turnMarkerStyle" }, { kind: "toggle", key: "bossLook" }, { kind: "toggle", key: "bossShowcase" }, { kind: "toggle", key: "rollCards" }, { kind: "toggle", key: "tokenNumbers" }, { kind: "toggle", key: "deathMarks" }, { kind: "toggle", key: "tokenHudLean" }, { kind: "toggle", key: "autoKill" }, { kind: "toggle", key: "npcInventoryDrops" }, { kind: "toggle", key: "carouselOn" }, { kind: "choice", key: "carouselBars" }, { kind: "choice", key: "carouselEnemies" }, { kind: "toggle", key: "carouselEffects" }, { kind: "toggle", key: "carouselBeforeStart" }, { kind: "choice", key: "carouselDefeated" }] },
   { id: "players", rows: [{ kind: "toggle", key: "pdCarouselShow" }, { kind: "range", key: "pdCarouselSize" }, { kind: "choice", key: "pdCarouselPosition" }, { kind: "choice", key: "pdCarouselPlate" }, { kind: "range", key: "pdHotbarSize" }, { kind: "number", key: "pdNoticeSeconds" }, { kind: "choice", key: "pdMotion" }] },
   { id: "advanced", rows: [{ kind: "toggle", key: "debug" }] }
 ]);
@@ -52,6 +54,8 @@ export function buildSettingsView(defs, value, { isGM, localize: L, group }) {
     if (r.kind === "choice") row.options = Object.entries(def.choices ?? {}).map(([id, label]) => ({ id, label: L(label), on: v === id }));
     if (r.kind === "path") Object.assign(row, { value: v ?? "", bad: Boolean(v) && !pathOk(def, v), sound: def.media === "sound" });
     if (r.kind === "range") Object.assign(row, { value: v, min: def.range?.min ?? 0, max: def.range?.max ?? 100, step: def.range?.step ?? 1 });
+    // Owner 2026-11-30: one small table, a row per kind (blank = Foundry's own).
+    if (r.kind === "vision") row.kinds = VISION_KINDS.map((k) => ({ id: k, label: L(`BUXA.Vision.Kind.${k}`), range: v?.kinds?.[k]?.range ?? "", angle: v?.kinds?.[k]?.angle ?? "" }));
     if (r.kind === "number") Object.assign(row, { value: v, min: def.range?.min ?? 0, max: def.range?.max ?? 999, step: def.range?.step ?? 1 });
     return row;
   });
@@ -69,6 +73,7 @@ export function settingValue(def, kind, raw) {
   if (kind === "choice") return Object.hasOwn(def.choices ?? {}, raw) ? { ok: true, value: raw } : { ok: false };
   // A media file for Sequencer (R30): relative, no scheme, no ".."; empty means none.
   if (kind === "path") return raw === "" || pathOk(def, raw) ? { ok: true, value: String(raw).trim() } : { ok: false };
+  if (kind === "vision") return isPlainObject(raw) ? { ok: true, value: visionEdit(raw.current, raw.kind, raw.field, raw.value) } : { ok: false };
   if (kind === "number" || kind === "range") {
     const n = Number(raw);
     const min = def.range?.min ?? -Infinity;

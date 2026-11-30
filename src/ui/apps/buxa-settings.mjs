@@ -35,7 +35,10 @@ export function createBuxaSettingsClass({ api }, BuxaAppMixin, { env, definition
       await super._onFirstRender(context, options);
       this.bxfScope.listen(this.element, "change", (e) => {
         const el = e.target.closest?.("[data-set-key]");
-        if (el) this.#write(el.dataset.setKey, el.dataset.setKind, el.type === "checkbox" ? el.checked : el.value);
+        if (!el) return;
+        // A vision cell sends which kind and field changed, with the setting as it is now.
+        const raw = el.dataset.setKind === "vision" ? { current: env.game.settings.get(MODULE_ID, el.dataset.setKey), kind: el.dataset.vk, field: el.dataset.vf, value: el.value } : el.type === "checkbox" ? el.checked : el.value;
+        this.#write(el.dataset.setKey, el.dataset.setKind, raw);
       });
       // A slider shows its value while it moves; it saves when let go ("change").
       this.bxfScope.listen(this.element, "input", (e) => {
