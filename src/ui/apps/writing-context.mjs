@@ -1,5 +1,5 @@
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
-import { POWER_FORMS, descriptionOf, LINE_ICONS, JOINS, PIECE_STATES, DESCRIPTION_MODES, DECORATION_PLACES, colorCss } from "../../core/items/writing.mjs";
+import { POWER_FORMS, descriptionOf, LINE_ICONS, JOINS, PIECE_STATES, DESCRIPTION_MODES, DECORATION_PLACES, colorCss, DICE_PAINTS, DICE_SIZES, DICE_GLOWS } from "../../core/items/writing.mjs";
 import { lineIconSvg } from "../base/line-icons.mjs";
 
 /**
@@ -89,6 +89,12 @@ function stylePanel(draft, rowPath, L) {
     rowPath,
     title,
     isDice: list === "dice",
+    // Board 102: dice look rows; "World setting" drops the line's own value.
+    diceLook: list === "dice" ? [["paint", DICE_PAINTS], ["size", DICE_SIZES], ["glow", DICE_GLOWS]].map(([k, vals]) => ({
+      label: L(`BUXA.Writing.DiceLook.${k[0].toUpperCase()}${k.slice(1)}`),
+      opts: [{ path: `${base}.${k}`, value: "__default", label: L("BUXA.Writing.DiceLook.default"), selected: !vals.includes(style[k]) },
+        ...vals.map((v) => ({ path: `${base}.${k}`, value: v, label: L(`BUXA.Writing.DiceLook.${k}.${v}`), selected: style[k] === v }))]
+    })) : null,
     canReveal: list !== "dice",
     show: style.show !== false,
     showPath: `${base}.show`,

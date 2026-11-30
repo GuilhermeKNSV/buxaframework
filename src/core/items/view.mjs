@@ -92,6 +92,7 @@ function diceLine(entry, stats, showRanges, isGM, targetLabel, gmTags = true, fo
     tag: discovery === "revealed" ? null : isGM ? (gmTags ? discovery : null) : "locked",
     icon: look.icon,
     color: look.color,
+    paint: look.paint, size: look.size, glow: look.glow,
     name: entry.name,
     rollMode: (entry.kind ?? "dice") === "dice" ? entry.rollMode : "normal",
     // ADR 0018: what the row makes, and a formula's steps ("FOR 12 + Ki Efetivo 8 ÷ 2").

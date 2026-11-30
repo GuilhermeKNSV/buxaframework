@@ -20,6 +20,8 @@
   /* Board 80: the card's roll and ledger, a size smaller. */
   .bxf .bxf-itip__roll { padding-top: 4px; gap: 2px; }
   .bxf .bxf-itip__roll .bxf-roll__f { font-size: 20px; }
+  .bxf .bxf-itip__roll.is-size-small .bxf-roll__f { font-size: 16px; }
+  .bxf .bxf-itip__roll.is-size-big .bxf-roll__f { font-size: 25px; }
   .bxf .bxf-itip__roll .bxf-roll__sub { font-size: 12px; }
   .bxf .bxf-itip__roll .bxf-roll__type { font-size: 13px; }
   .bxf .bxf-itip__ledger .bxf-ledger__row { padding: 2px 0; font-size: 13.5px; line-height: 18px; }

@@ -231,6 +231,7 @@
               {{#if color.isCustom}}<input type="color" data-path="{{color.path}}" value="{{color.custom}}" aria-label="{{localize "BUXA.Writing.Color.custom"}}">{{else}}<button type="button" class="bxf-btn bxf-btn--quiet" data-wr="customColor" data-path="{{color.path}}">{{localize "BUXA.Writing.Color.custom"}}</button>{{/if}}</span>
             <span class="bxf-look__lbl">{{localize "BUXA.Writing.Icon"}}</span>
             <span class="bxf-look__icons">{{#each icons}}<button type="button" class="bxf-iconpick{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}" aria-label="{{#if none}}{{localize "BUXA.Writing.NoIcon"}}{{else}}{{value}}{{/if}}">{{#if none}}∅{{else}}{{{svg}}}{{/if}}</button>{{/each}}</span>
+            {{#each diceLook}}<span class="bxf-look__lbl">{{label}}</span><span class="bxf-seg">{{#each opts}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</span>{{/each}}
           </div>
           {{#if canReveal}}
           <div class="bxf-look-reveal">

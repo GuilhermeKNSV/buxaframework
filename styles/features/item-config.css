@@ -211,6 +211,7 @@
   .bxf .bxf-swatch { flex: none; width: 14px; height: 14px; border: 1px solid var(--bxf-line-strong); }
   .bxf .bxf-style-panel { border-color: color-mix(in srgb, var(--bxf-accent) 45%, var(--bxf-line)); }
   .bxf .bxf-look { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 10px 12px; align-items: center; }
+  .bxf .bxf-look > .bxf-seg { justify-self: start; }
   .bxf .bxf-look__lbl { font: 500 11px/1 var(--bxf-font-sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--bxf-ink-muted); }
   .bxf .bxf-look__colors { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
   .bxf .bxf-look__colors select { flex: 1 1 160px; min-width: 0; }

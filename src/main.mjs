@@ -37,7 +37,7 @@ import { createBuxaAppMixin } from "./ui/base/buxa-app.mjs";
 import { createTabMemory } from "./ui/base/tab-state.mjs";
 import { createSheetClasses } from "./ui/sheets/sheet-classes.mjs";
 import { createKitPreviewClass } from "./ui/apps/kit-preview.mjs";
-import { createItemConfigClass } from "./ui/apps/item-config.mjs";
+import { createItemConfigClass } from "./ui/apps/item-config.mjs"; import { installPauseBanner } from "./ui/hud/pause-banner.mjs";
 import { createItemUse } from "./services/item-use.mjs"; import { createCategoryBoost } from "./services/category-boost.mjs";
 import { createProgression } from "./services/progression.mjs";
 import { createUiState } from "./services/ui-state.mjs";
@@ -524,7 +524,7 @@ Hooks.once("ready", () => {
     explainUse: (res) => explainUse(res, (k) => game.i18n.localize(k)), openSettings: () => openHotbarSettings(hotbarStore), alertOf: (a) => treesRef?.unspent(a)
   });
   // Owner 2026-11-14: the bar keeps clear of the chat and the players list.
-  const hotbarFit = installHotbarFit({ env: globalThis });
+  const hotbarFit = installHotbarFit({ env: globalThis }); installPauseBanner({ env: globalThis, registry: runtime.registry });
   Promise.resolve(hotbarRef.render()).then(() => hotbarFit.schedule()); const tpZones = createTeleportZones({ env: globalThis, gateway: runtime.gateway, notify: notices.notify, L: (k) => game.i18n.localize(k), F: (k, d) => game.i18n.format(k, d) }); tpZones.mount();
   // GM drawer (board 35): map tools for ground items. Teleport zones (owner 2026-11-29) run for everyone.
   if (game.user.isGM && lootCanvas) {

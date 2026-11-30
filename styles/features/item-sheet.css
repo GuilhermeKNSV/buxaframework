@@ -90,6 +90,12 @@
   .bxf .bxf-roll__sub > .bxf-licon { margin-top: 0; }
   .bxf .bxf-roll__type { font-weight: 600; font-size: 14px; color: var(--bxf-text-body); }
   .bxf .bxf-roll.is-styled .bxf-roll__type { color: var(--lc); }
+  /* Board 102: what the colour paints (label only / dice and label / whole line), size and glow. */
+  .bxf .bxf-roll.is-styled:is(.is-paint-dice, .is-paint-line) .bxf-roll__f { color: var(--lc); }
+  .bxf .bxf-roll.is-styled.is-paint-line { padding: 6px 0 6px 11px; border-left: 3px solid var(--lc); background: linear-gradient(90deg, color-mix(in srgb, var(--lc) 14%, transparent), transparent 70%); }
+  .bxf .bxf-roll.is-size-small .bxf-roll__f { font-size: 20px; }
+  .bxf .bxf-roll.is-size-big .bxf-roll__f { font-size: 34px; }
+  .bxf .bxf-roll.is-glow .bxf-roll__f { text-shadow: 0 0 14px color-mix(in srgb, var(--lc, var(--bxf-accent)) 70%, transparent); }
   .bxf .bxf-roll__adv { font-weight: 600; color: var(--bxf-valid); }
   .bxf .bxf-ledger { display: flex; flex-direction: column; min-width: 0; }
   .bxf .bxf-ledger__row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 4px 0; font-size: 15px; line-height: 20px; border-bottom: 1px solid color-mix(in srgb, var(--bxf-line) 60%, transparent); }

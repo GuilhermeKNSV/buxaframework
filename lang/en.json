@@ -233,6 +233,12 @@
         "Name": "When a bag is opened",
         "Hint": "Played on the bag. Empty: none."
       },
+      "PauseBanner": {
+        "Name": "Pause banner",
+        "Hint": "Buxa: a small \"Game paused\" tag at the top, the map stays clear. Foundry: the system's big banner across the middle.",
+        "buxa": "Buxa (top)",
+        "foundry": "Foundry's own"
+      },
       "CombatPane": {
         "Name": "Buxa combat pane",
         "Hint": "Off: the sidebar shows the system's own combat tracker instead. Encounters are Foundry combats either way."
@@ -1591,6 +1597,10 @@
       "TreeIconsHint": "Stat nodes show the stat's icon. Off: what they give as short text (+2 STR). A node with its own picture keeps it.",
       "DamageColors": "Damage types",
       "DamageColorsHint": "The colour of the damage type written under a roll on item cards (Piercing, Fire…). Recognised from the dice line's text, in any language.",
+      "DicePaint": "Dice line colour paints",
+      "DicePaintHint": "For dice lines that don't pick their own in Line style. Uses the line's colour, else its damage type's.",
+      "DiceSize": "Dice size",
+      "DiceGlow": "Dice glow",
       "PowerForm": "Power style",
       "PowerFormHint": "How ★ powers are drawn on items, unless a power picks its own."
     },
@@ -1630,6 +1640,15 @@
       "Glyph": "Symbol",
       "Count": "How many",
       "LineStyle": "Line style",
+      "DiceLook": {
+        "default": "World setting",
+        "Paint": "Colours",
+        "paint": { "label": "Label", "dice": "Dice and label", "line": "Whole line" },
+        "Size": "Size",
+        "size": { "small": "Small", "normal": "Normal", "big": "Big" },
+        "Glow": "Glow",
+        "glow": { "off": "Off", "on": "On" }
+      },
       "BonusLine": "Bonus line",
       "ShowOnItem": "Show on item",
       "Label": "Label",
@@ -2449,7 +2468,7 @@
         "directories": "Buxa's Items, Actors and Scenes lists in the sidebar.",
         "advanced": "Help when something goes wrong.",
         "mapfx": "What items lying on the map show: beam, name tag, shadow, and optional Sequencer animations.",
-        "combat": "The combat pane, the carousel above the map, and what happens at 0 HP.",
+        "combat": "The pause banner, the combat pane, the carousel above the map, and what happens at 0 HP.",
         "players": "What every player starts with. Players can change these for themselves in My settings; “Reset” brings them back here."
       },
       "EffectsWaitForGm": {

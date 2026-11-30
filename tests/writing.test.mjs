@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readDescription, lineLook, decorationsAt, typeLabelOf, colorCss, descriptionOf } from "../src/core/items/writing.mjs";
+import { readDescription, lineLook, decorationsAt, typeLabelOf, colorCss, descriptionOf, validateLineStyle } from "../src/core/items/writing.mjs";
 import { resolveDice } from "../src/core/items/dice.mjs";
 import { validateItemRules, defaultItemRules } from "../src/core/items/rules.mjs";
 
@@ -34,10 +34,10 @@ describe("description (items R65)", () => {
 describe("line look (items R66, R89)", () => {
   const style = { label: "Intelligence", icon: "star", color: "rarity:epic", reveal: { label: "Mind of the Storm", color: "item", icon: "bolt" } };
   it("revealed lines use the after-reveal look", () => {
-    expect(lineLook(style, "revealed", false)).toEqual({ show: true, label: "Mind of the Storm", icon: "bolt", color: "var(--c)", form: null, glyph: null, title: null });
+    expect(lineLook(style, "revealed", false)).toEqual({ show: true, label: "Mind of the Storm", icon: "bolt", color: "var(--c)", form: null, glyph: null, title: null, paint: null, size: null, glow: null });
   });
   it("locked lines keep label and icon but never their colour", () => {
-    expect(lineLook(style, "locked", false)).toEqual({ show: true, label: "Intelligence", icon: "star", color: null, form: null, glyph: null, title: null });
+    expect(lineLook(style, "locked", false)).toEqual({ show: true, label: "Intelligence", icon: "star", color: null, form: null, glyph: null, title: null, paint: null, size: null, glow: null });
   });
   it("show on item can be switched off", () => {
     expect(lineLook({ show: false }, "revealed", false).show).toBe(false);
@@ -77,5 +77,15 @@ describe("tidy dice text (items R92)", () => {
   });
   it("0 dice show the flat number", () => {
     expect(resolveDice(dice({ count: 0, bonus: 4 }), null).formula).toBe("4");
+  });
+});
+
+describe("dice look (board 102)", () => {
+  it("keeps a line's own paint, size and glow, and rejects unknown values", () => {
+    expect(lineLook({ paint: "line", size: "big", glow: "on" }, "revealed", false)).toMatchObject({ paint: "line", size: "big", glow: "on" });
+    expect(lineLook({ paint: "rainbow", size: 3 }, "revealed", false)).toMatchObject({ paint: null, size: null, glow: null });
+    const errs = [];
+    validateLineStyle({ paint: "rainbow", size: "huge", glow: true }, "dice.0.style", (f) => errs.push(f));
+    expect(errs).toEqual(["dice.0.style.paint", "dice.0.style.size", "dice.0.style.glow"]);
   });
 });

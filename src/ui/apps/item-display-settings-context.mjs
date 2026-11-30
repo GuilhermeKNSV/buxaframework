@@ -1,7 +1,7 @@
 import { ITEM_CHOICES, LINE_CHOICES, DESCRIPTION_MODES, WEIGHT_UNITS } from "../../core/items/display-defaults.mjs";
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
 import { LOOK_BACKGROUNDS } from "../../core/items/display-defaults.mjs";
-import { POWER_FORMS } from "../../core/items/writing.mjs";
+import { POWER_FORMS, DICE_PAINTS, DICE_SIZES, DICE_GLOWS } from "../../core/items/writing.mjs";
 import { DAMAGE_COLORS } from "../../core/items/damage-types.mjs";
 
 export const DISPLAY_SECTIONS = Object.freeze(["item", "line", "newItem", "look", "units"]);
@@ -49,6 +49,10 @@ export function prepareItemDisplayView({ draft, counts = {}, errors = [], dirty 
       animated: draft.look.animated, nameColor: draft.look.nameColor,
       backgrounds: seg("look.background", LOOK_BACKGROUNDS, draft.look.background, "BUXA.IDS.Background"),
       powerForms: seg("look.powerForm", POWER_FORMS, draft.look.powerForm ?? "line", "BUXA.Writing.Power"),
+      // Board 102: dice line look for lines that don't set their own.
+      dicePaints: seg("look.dicePaint", DICE_PAINTS, draft.look.dicePaint ?? "dice", "BUXA.Writing.DiceLook.paint"),
+      diceSizes: seg("look.diceSize", DICE_SIZES, draft.look.diceSize ?? "normal", "BUXA.Writing.DiceLook.size"),
+      diceGlows: seg("look.diceGlow", DICE_GLOWS, draft.look.diceGlow ?? "off", "BUXA.Writing.DiceLook.glow"),
       bgOpacity: draft.look.bgOpacity, bgBrightness: draft.look.bgBrightness,
       beams: RARITIES.map((id) => ({ id, label: L(`BUXA.Rarity.${id}`), color: rarityColorVar(id), value: draft.look.beamOpacity[id] ?? 100 })),
       // Owner 2026-11-27: the damage type written under a roll, in its colour; each one changeable.

@@ -124,6 +124,8 @@ export const SETTING_DEFINITIONS = {
   lootFxOpened: { scope: "world", config: false, type: String, default: "modules/JB2A_DnD5e/Library/Generic/Item/GlintMany01_01_Regular_Yellow_200x200.webm", name: "BUXA.Settings.LootFxOpened.Name", hint: "BUXA.Settings.LootFxOpened.Hint" },
   // M10-2 (combat-death R15, I6): off means no automatic kill ever happens.
   // M10-4 (board 36): Buxa's combat pane replaces the sidebar's combat tab. Off: Foundry's (or the system's) tracker.
+  // Board 102 A: the "Game paused" tag at the top (Buxa) or the system banner across the map (Foundry).
+  pauseBanner: { scope: "world", config: false, type: String, default: "buxa", choices: { buxa: "BUXA.Settings.PauseBanner.buxa", foundry: "BUXA.Settings.PauseBanner.foundry" }, name: "BUXA.Settings.PauseBanner.Name", hint: "BUXA.Settings.PauseBanner.Hint" },
   combatPane: { scope: "world", config: false, type: Boolean, default: true, requiresReload: true, name: "BUXA.Settings.CombatPane.Name", hint: "BUXA.Settings.CombatPane.Hint" },
   // Combat carousel (board 38 A, owner 2026-11-13): Buxa's own, instead of the Combat Tracker Dock addon.
   carouselOn: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.CarouselOn.Name", hint: "BUXA.Settings.CarouselOn.Hint" },

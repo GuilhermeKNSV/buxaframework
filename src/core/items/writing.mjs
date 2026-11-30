@@ -47,6 +47,11 @@ function checkLook(look, f, err, { label = true } = {}) {
 /** Board 88: how a ★ power is drawn on the card (the world picks the default in Item display → Rarity look). */
 export const POWER_FORMS = Object.freeze(["line", "marker", "box", "banner", "glow"]);
 
+/** Board 102: what a dice line's colour paints, its size, and the glow (each line, or the world default). */
+export const DICE_PAINTS = Object.freeze(["label", "dice", "line"]);
+export const DICE_SIZES = Object.freeze(["small", "normal", "big"]);
+export const DICE_GLOWS = Object.freeze(["off", "on"]);
+
 /** Style of one dice / bonus / ★ line. */
 export function validateLineStyle(style, f, err) {
   if (style === undefined) return;
@@ -57,6 +62,9 @@ export function validateLineStyle(style, f, err) {
   if (style.glyph !== undefined && !(typeof style.glyph === "string" && [...style.glyph].length <= 2)) err(`${f}.glyph`, "one symbol");
   if (style.title !== undefined && !(typeof style.title === "string" && style.title.length <= LABEL_MAX)) err(`${f}.title`, `text up to ${LABEL_MAX} characters`);
   if (style.reveal !== undefined && style.reveal !== null) checkLook(style.reveal, `${f}.reveal`, err);
+  if (style.paint !== undefined && !DICE_PAINTS.includes(style.paint)) err(`${f}.paint`, "label, dice or line");
+  if (style.size !== undefined && !DICE_SIZES.includes(style.size)) err(`${f}.size`, "small, normal or big");
+  if (style.glow !== undefined && !DICE_GLOWS.includes(style.glow)) err(`${f}.glow`, "off or on");
 }
 
 export function validateDescription(desc, err) {
@@ -145,7 +153,11 @@ export function lineLook(style, discovery, isGM) {
     // Board 88: power look (the world default when not set).
     form: POWER_FORMS.includes(base.form) ? base.form : null,
     glyph: typeof base.glyph === "string" && base.glyph.trim() ? base.glyph.trim() : null,
-    title: typeof base.title === "string" && base.title.trim() ? base.title.trim() : null
+    title: typeof base.title === "string" && base.title.trim() ? base.title.trim() : null,
+    // Board 102: dice look (null = the world default).
+    paint: DICE_PAINTS.includes(base.paint) ? base.paint : null,
+    size: DICE_SIZES.includes(base.size) ? base.size : null,
+    glow: DICE_GLOWS.includes(base.glow) ? base.glow : null
   };
 }
 

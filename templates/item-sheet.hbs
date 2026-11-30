@@ -30,7 +30,7 @@
     {{#each decorations.beforeDice}}<div class="bxf-deco bxf-deco--{{kind}}"{{#if color}} style="--dc: {{color}}"{{/if}}>{{#if blocks}}<span class="bxf-rich">{{> bxf-rich blocks}}</span>{{else if text}}<span>{{text}}</span>{{/if}}</div>{{/each}}
     {{!-- Board 80: the dice big (a +STR chip with no owner), the damage type written under it in its colour. --}}
     {{#each rolls}}
-    <div class="bxf-roll{{#if style}} is-styled{{/if}}" style="{{style}}">
+    <div class="bxf-roll {{look}}{{#if style}} is-styled{{/if}}" style="{{style}}">
       <b class="bxf-roll__f">{{formula}}{{#if chip}}<span class="bxf-roll__chip" style="--mc: {{chip.color}}">{{chip.text}}</span>{{/if}}</b>
       {{#if steps}}<span class="bxf-roll__steps">{{steps}}</span>{{/if}}
       <span class="bxf-roll__sub">{{{iconSvg}}}{{#if type}}<span class="bxf-roll__type"{{#if typeColor}} style="color: {{typeColor}}"{{/if}}>{{type}}</span>{{/if}}{{#if range}}<span>{{range}}</span>{{/if}}{{#if roll}}<span class="bxf-roll__adv">{{roll}}</span>{{/if}}{{#if tagText}}<span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}</span>
