@@ -2890,6 +2890,8 @@
       "UiHidden": "Covered",
       "UiShown": "Visible",
       "CoverUi": "Cover interface",
+      "Menu": { "light": "Speaking", "unlight": "Stop speaking", "hide": "Hide from this scene", "show": "Show again", "hideHint": "Players stop seeing it until you change scene. The saved scene keeps it." },
+      "NScenesOne": "1 scene",
       "Seconds": "Seconds",
       "ZoneDefault": "Zone default",
       "Background": "Background",

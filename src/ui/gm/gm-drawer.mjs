@@ -75,7 +75,7 @@ export function createGmDrawer({ env, tools, reveal, zones = null, summons = nul
   function stageList() {
     const rows = stage.rows();
     if (!rows.length) return "";
-    return `<span class="bxf-gmd__cap">${L("BUXA.Stage.GmList")}</span>${rows.map((r) => `<div class="bxf-gmd__sum"><span><b>${esc(r.name)}</b><small>${esc(r.live ? L("BUXA.Stage.LiveNow") : r.scenes ? env.game.i18n.format("BUXA.Stage.NScenes", { n: r.scenes }) : L("BUXA.Stage.NoScenes"))}</small></span>`
+    return `<span class="bxf-gmd__cap">${L("BUXA.Stage.GmList")}</span>${rows.map((r) => `<div class="bxf-gmd__sum"><span><b>${esc(r.name)}</b><small>${esc(r.live ? L("BUXA.Stage.LiveNow") : r.scenes === 1 ? L("BUXA.Stage.NScenesOne") : r.scenes ? env.game.i18n.format("BUXA.Stage.NScenes", { n: r.scenes }) : L("BUXA.Stage.NoScenes"))}</small></span>`
       + `<button type="button" class="bxf-gmd__sumx" data-stage-act="open" data-id="${r.id}">${L("BUXA.Stage.SetUpShort")}</button>`
       + `<button type="button" class="bxf-gmd__sumx${r.live ? "" : " is-go"}" data-stage-act="${r.live ? "stop" : "start"}" data-id="${r.id}"${!r.scenes && !r.live ? " disabled" : ""}>${L(r.live ? "BUXA.Stage.Stop" : "BUXA.Stage.StartShort")}</button></div>`).join("")}`;
   }

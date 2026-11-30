@@ -20,6 +20,7 @@
   .bxf.bxf-stage-live .bxf-stage { position: absolute; inset: 0; }
   .bxf.bxf-stage-live.is-gm .bxf-stage__el.is-actor, .bxf.bxf-stage-live.is-gm .bxf-stage__el { pointer-events: auto; cursor: pointer; }
   .bxf.bxf-stage-live.is-hidden { visibility: hidden; }
+  .bxf.bxf-stage-live .bxf-stage__el.is-off { opacity: 0.3; }
   /* Over Foundry's interface (z 60) and under windows (z 100); players can't click the hidden interface through it. */
   .bxf.bxf-stage-live.is-front { z-index: 70; }
   .bxf.bxf-stage-live.is-front:not(.is-gm) { pointer-events: auto; }

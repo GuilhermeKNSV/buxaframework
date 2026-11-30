@@ -128,7 +128,7 @@ ${k === "roleplay" ? stageButtons(r) : ""}<button type="button" class="is-danger
     const on = stage.isLive(r.id);
     return `<div class="bxf-zonesui__stage"><button type="button" data-area-stage="open" data-id="${r.id}">${esc(L("BUXA.Stage.SetUp"))}</button>`
       + `<button type="button" class="is-primary" data-area-stage="${on ? "stop" : "start"}" data-id="${r.id}"${!n && !on ? " disabled" : ""}>${esc(L(on ? "BUXA.Stage.Stop" : "BUXA.Stage.Start"))}</button></div>`
-      + `<p>${esc(n ? F("BUXA.Stage.NScenes", { n }) : L("BUXA.Stage.NoScenes"))}</p>`;
+      + `<p>${esc(n ? (n === 1 ? L("BUXA.Stage.NScenesOne") : F("BUXA.Stage.NScenes", { n })) : L("BUXA.Stage.NoScenes"))}</p>`;
   }
 
   async function onUiClick(e) {
@@ -170,16 +170,28 @@ ${k === "roleplay" ? stageButtons(r) : ""}<button type="button" class="is-danger
   }
 
   /** A region drawn while the Zones tool is on gets the chosen kind, its colour and a name. */
-  function onPreCreate(region, data) {
-    if (env.ui?.controls?.control?.name !== "buxaZones") return;
+  // Owner 2026-11-30: drawn zones came out as plain "Region". The Zones tool is "on" while its bar is open (ui), not
+  // when Foundry's active control has our name (drawing can run under the Regions control).
+  const zonesOn = () => ui !== null;
+  const zoneData = (region, data) => {
     const n = [...(region.parent?.regions ?? [])].filter((r) => kindOf(r) === nextKind).length + 1;
-    region.updateSource({ name: data.name && !/^Region/i.test(data.name) ? data.name : `${L(`BUXA.Area.Kind.${nextKind}`)} ${n}`, color: AREA_COLORS[nextKind], [`flags.${MODULE_ID}.area`]: areaFlag(nextKind) });
+    return { name: data.name && !/^Region/i.test(data.name) ? data.name : `${L(`BUXA.Area.Kind.${nextKind}`)} ${n}`, color: AREA_COLORS[nextKind], [`flags.${MODULE_ID}.area`]: areaFlag(nextKind) };
+  };
+  function onPreCreate(region, data) {
+    if (!zonesOn() || flagsOf(region).area || flagsOf(region).zone) return;
+    region.updateSource(zoneData(region, data));
+  }
+  /** Fallback: a region this GM drew while the Zones tool was on that still has no kind gets it now. */
+  function onCreate(region, _options, userId) {
+    if (!zonesOn() || userId !== env.game.user.id || kindOf(region)) return;
+    gateway.update(region, zoneData(region, { name: region.name }), { context: { action: "zone-new" } });
   }
 
   function mount() {
     createNamedZones({ env }).mount();
     env.Hooks.on("getSceneControlButtons", addControl);
     env.Hooks.on("preCreateRegion", onPreCreate);
+    env.Hooks.on("createRegion", onCreate);
     env.Hooks.on("preMoveToken", onPreMove);
     for (const h of ["createRegion", "updateRegion", "deleteRegion", "canvasPan", "canvasReady"]) env.Hooks.on(h, () => draw());
     env.Hooks.on("canvasTearDown", () => toggleUi(false));

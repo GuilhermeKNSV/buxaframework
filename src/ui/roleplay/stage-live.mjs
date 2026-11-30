@@ -3,6 +3,7 @@ import { readStage, readLive, liveStart, liveStop, liveGo, liveStep, liveHide, l
 import { readActorShowcase } from "../../core/looks/looks.mjs";
 import { sceneHtml, playChange, playEntrances, finishAll } from "./stage-view.mjs";
 import { reducedMotion } from "../hud/prefs-setup.mjs";
+import { openItemMenu } from "../base/item-menu.mjs";
 
 /**
  * Roleplay stage, live (board 103 A). Every client draws the stage from the zone's flags (`stage`, `stageLive`); only
@@ -58,7 +59,7 @@ export function createStageLive({ env, gateway, L, notify }) {
   function layerFor(st, lv) {
     const scene = st.scenes.find((s) => s.id === lv.scene);
     const wrap = doc.createElement("div");
-    wrap.innerHTML = sceneHtml(scene, { pictureOf, nameOf, live: lv });
+    wrap.innerHTML = sceneHtml(scene, { pictureOf, nameOf, live: lv, showOff: isGM() });
     return wrap.firstElementChild;
   }
 
@@ -163,14 +164,25 @@ export function createStageLive({ env, gateway, L, notify }) {
     if (!el || !r || !liveOf(r).voice) return;
     change(r, (lv) => liveLight(lv, el.dataset.stageEl), "stage-light");
   }
-  /** GM: right-click a character or picture to hide it from the scene live (again: show). */
-  function onStageMenu(e) {
+  /** GM: right-click a character or picture for a small menu (owner 2026-11-30: never hide it without asking). */
+  async function onStageMenu(e) {
     if (!isGM() || !view) return;
     const el = e.target.closest?.("[data-stage-el]");
     const r = env.canvas?.scene?.regions?.get(view.regionId);
     if (!el || !r) return;
     e.preventDefault();
-    change(r, (lv) => liveToggleEl(lv, el.dataset.stageEl), "stage-toggle");
+    const id = el.dataset.stageEl;
+    const st = stageOf(r);
+    const lv = liveOf(r, st);
+    const item = st.scenes.find((s) => s.id === lv.scene)?.els.find((x) => x.id === id);
+    if (!item) return;
+    const entries = [
+      lv.voice && item.kind === "actor" ? { key: "light", label: L(lv.lit === id ? "BUXA.Stage.Menu.unlight" : "BUXA.Stage.Menu.light") } : null,
+      lv.off.includes(id) ? { key: "hide", label: L("BUXA.Stage.Menu.show") } : { key: "hide", label: L("BUXA.Stage.Menu.hide"), detail: L("BUXA.Stage.Menu.hideHint") }
+    ];
+    const pick = await openItemMenu({ doc, anchor: { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }, title: nameOf(item) || L("BUXA.Stage.Kind.image"), entries });
+    if (pick === "light") change(r, (x) => liveLight(x, id), "stage-light");
+    if (pick === "hide") change(r, (x) => liveToggleEl(x, id), "stage-toggle");
   }
 
   let timer = null;

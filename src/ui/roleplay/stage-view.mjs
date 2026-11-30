@@ -18,11 +18,13 @@ export function sceneHtml(scene, o) {
   const dim = `<div class="bxf-stage__dim" style="opacity:${scene.bg.dim / 100}"></div>`;
   const els = scene.els.map((e, i) => {
     const off = live?.off?.includes(e.id);
-    if ((e.hidden || off) && !o.editing) return "";
+    // The GM still sees a character hidden live (faded), to bring it back; players don't.
+    if (e.hidden && !o.editing) return "";
+    if (off && !o.editing && !o.showOff) return "";
     const actor = e.kind === "actor";
     const gray = live?.voice && actor && live.lit !== e.id;
     const lit = live?.voice && actor && live.lit === e.id;
-    const cls = ["bxf-stage__el", `is-${e.kind}`, gray ? "is-gray" : "", lit ? "is-lit" : "", e.hidden || off ? "is-hidden" : "", o.selected === e.id ? "is-sel" : ""].filter(Boolean).join(" ");
+    const cls = ["bxf-stage__el", `is-${e.kind}`, gray ? "is-gray" : "", lit ? "is-lit" : "", e.hidden || off ? "is-hidden" : "", off ? "is-off" : "", o.selected === e.id ? "is-sel" : ""].filter(Boolean).join(" ");
     const name = e.showName ? `<span class="bxf-stage__name">${esc(o.nameOf(e))}</span>` : "";
     const img = o.pictureOf(e);
     return `<div class="${cls}" data-stage-el="${e.id}" data-enter="${e.enter}" style="left:${e.x}%;bottom:${e.y}%;height:${e.h}%;z-index:${i + 1}">`
