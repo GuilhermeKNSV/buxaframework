@@ -68,7 +68,7 @@ export function createStageEditorClass({ api }, BuxaAppMixin, { env, gateway }) 
         ...context,
         dirty: this.dirty,
         scenes: st.scenes.map((s, i) => ({ id: s.id, name: s.name, n: i + 1, count: s.els.length, on: s.id === this.sceneId, first: i === 0, last: i === st.scenes.length - 1 })),
-        zone: { open: opts(STAGE_STYLES, st.open.style, "BUXA.Stage.Style"), openDur: st.open.dur, change: opts(STAGE_STYLES, st.change.style, "BUXA.Stage.Style"), changeDur: st.change.dur, enterDur: st.enter.dur, stagger: st.enter.stagger },
+        zone: { hideUi: [{ value: "true", label: L("BUXA.Stage.UiHidden"), on: st.hideUi }, { value: "false", label: L("BUXA.Stage.UiShown"), on: !st.hideUi }], open: opts(STAGE_STYLES, st.open.style, "BUXA.Stage.Style"), openDur: st.open.dur, change: opts(STAGE_STYLES, st.change.style, "BUXA.Stage.Style"), changeDur: st.change.dur, enterDur: st.enter.dur, stagger: st.enter.stagger },
         scene: scene ? {
           modes: opts(BG_MODES, scene.bg.mode, "BUXA.Stage.Bg"), isImage: scene.bg.mode === "image", img: scene.bg.img, dim: scene.bg.dim,
           change: [{ value: "", label: L("BUXA.Stage.ZoneDefault"), on: !own }, ...STAGE_STYLES.map((v) => ({ value: v, label: L(`BUXA.Stage.Style.${v}`), on: own?.style === v }))],
@@ -114,6 +114,7 @@ export function createStageEditorClass({ api }, BuxaAppMixin, { env, gateway }) 
         return this.#set(editElement(this.draft, sid, this.selId, { [b.dataset.seSet]: b.dataset.seSet === "enter" ? b.dataset.value : v }));
       }
       const k = b.dataset.se;
+      if (k === "hideUi") return this.#set(readStage({ ...this.draft, hideUi: b.dataset.value === "true" }));
       if (k === "pick") { if (b.dataset.id !== sid) { this.sceneId = b.dataset.id; this.selId = null; this.render(); } return; }
       if (k === "pickEl" && !e.target.closest("button")) { this.selId = b.dataset.id; return this.render(); }
       if (k === "sceneAdd") { const next = addScene(this.draft, F("BUXA.Stage.SceneN", { n: this.draft.scenes.length + 1 })); this.sceneId = next.scenes.at(-1)?.id ?? sid; this.selId = null; return this.#set(next); }

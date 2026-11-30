@@ -94,3 +94,10 @@ describe("roleplay stage data (board 103)", () => {
     expect(actorPicture({ img: "own.webp" }, { showcase: "s.webp" })).toBe("own.webp");
   });
 });
+
+describe("roleplay stage: players' interface (owner 2026-11-30)", () => {
+  it("covers the interface by default and keeps an explicit off", () => {
+    expect(readStage(undefined).hideUi).toBe(true);
+    expect(readStage({ schemaVersion: 1, hideUi: false }).hideUi).toBe(false);
+  });
+});

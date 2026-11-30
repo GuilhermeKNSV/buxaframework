@@ -36,7 +36,7 @@ const yn = (cur) => [{ value: "true", label: L("BUXA.Stage.Yes"), on: cur }, { v
 const body = Handlebars.compile(readFileSync(`${root}templates/roleplay/stage-editor.hbs`, "utf8"))({
   dirty: true,
   scenes: st.scenes.map((s, i) => ({ id: s.id, name: s.name, n: i + 1, count: s.els.length, on: s.id === "s2", first: i === 0, last: i === st.scenes.length - 1 })),
-  zone: { open: opts(STAGE_STYLES, "fade", "BUXA.Stage.Style"), openDur: 0.8, change: opts(STAGE_STYLES, "crossfade", "BUXA.Stage.Style"), changeDur: 0.6, enterDur: 0.7, stagger: 0.15 },
+  zone: { hideUi: [{ value: "true", label: L("BUXA.Stage.UiHidden"), on: true }, { value: "false", label: L("BUXA.Stage.UiShown"), on: false }], open: opts(STAGE_STYLES, "fade", "BUXA.Stage.Style"), openDur: 0.8, change: opts(STAGE_STYLES, "crossfade", "BUXA.Stage.Style"), changeDur: 0.6, enterDur: 0.7, stagger: 0.15 },
   scene: { modes: opts(BG_MODES, "map", "BUXA.Stage.Bg"), isImage: false, dim: 40, change: [{ value: "", label: L("BUXA.Stage.ZoneDefault") }, ...STAGE_STYLES.map((v) => ({ value: v, label: L(`BUXA.Stage.Style.${v}`), on: v === "slide" }))], ownChange: true, changeDur: 0.8 },
   stageHtml: sceneHtml(scene, { pictureOf, nameOf, editing: true, selected: "b" }),
   sel: { title: "Innkeeper", name: "", auto: "Innkeeper", showName: yn(true), flip: yn(false), hidden: [{ value: "false", label: L("BUXA.Stage.Shown"), on: true }, { value: "true", label: L("BUXA.Stage.HiddenOpt"), on: false }], enter: opts(ENTER_FROM, "right", "BUXA.Stage.From"), h: 74, picLabel: L("BUXA.Stage.ActorPic"), ownPic: false },
@@ -47,7 +47,7 @@ const editorPage = (w, h) => `<!doctype html><html><head><meta charset="utf-8">$
 ${foundryWindow({ classes: "bxf bxf-stage-editor", title: "Roleplay scenes · The Gilded Tankard", body, width: w, height: h })}</body></html>`;
 
 const live = { voice: true, lit: "b", off: [] };
-const bar = `<div class="bxf bxf-stage-bar"><span class="bxf-stage-bar__live"></span><b class="bxf-stage-bar__zone">The Gilded Tankard</b><button type="button">◀</button><select><option>2 / 3 · At the bar</option></select><button type="button">▶</button><button type="button">${L("BUXA.Stage.Skip")}</button><button type="button" class="is-on">${L("BUXA.Stage.Voice")}</button><button type="button">${L("BUXA.Stage.Hide")}</button><button type="button">${L("BUXA.Stage.Stop")}</button></div>`;
+const bar = `<div class="bxf bxf-stage-bar"><span class="bxf-stage-bar__live"></span><b class="bxf-stage-bar__zone">The Gilded Tankard</b><button type="button">◀</button><select><option>2 / 3 · At the bar</option></select><button type="button">▶</button><button type="button">${L("BUXA.Stage.Skip")}</button><button type="button" class="is-on">${L("BUXA.Stage.Voice")}</button><button type="button">${L("BUXA.Stage.Hide")}</button><button type="button">${L("BUXA.Stage.CoverUi")}</button><button type="button">${L("BUXA.Stage.Stop")}</button></div>`;
 const livePage = (gm) => `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}</head><body class="${BODY_CLASSES}" style="background:#222 url('${MAP}') center/cover;margin:0;height:100vh">
 <div class="bxf bxf-stage-live${gm ? " is-gm" : ""}"><div class="bxf-stage bxf-stage--live">${sceneHtml(scene, { pictureOf, nameOf, live })}</div></div>${gm ? bar : ""}</body></html>`;
 

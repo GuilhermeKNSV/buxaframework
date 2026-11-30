@@ -3,7 +3,7 @@ import { isPlainObject } from "../deep.mjs";
 /**
  * Roleplay stage (board 103, owner 2026-11-30): visual-novel scenes inside a roleplay zone. Pure.
  *
- * Region flag `stage` = { schemaVersion, open: { style, dur }, change: { style, dur }, enter: { dur, stagger },
+ * Region flag `stage` = { schemaVersion, hideUi (players: the stage covers Foundry's interface, default on), open: { style, dur }, change: { style, dur }, enter: { dur, stagger },
  *   scenes: [{ id, name, bg: { mode: "map" | "image", img, dim }, change: { style, dur } | null, els: [element] }] }
  * element = { id, kind: "actor" | "image", actor (uuid, actors only), img ("" = the actor's own picture), name,
  *   showName, x (centre, % of stage width), y (bottom edge, % up from the bottom), h (% of stage height), flip, hidden,
@@ -66,7 +66,7 @@ export function readStage(flag) {
   const scenes = (Array.isArray(f.scenes) ? f.scenes : []).map(readScene).filter((s) => s && !seen.has(s.id) && seen.add(s.id)).slice(0, STAGE_LIMITS.scenes);
   const enter = isPlainObject(f.enter) ? f.enter : {};
   return {
-    schemaVersion: STAGE_VERSION, scenes,
+    schemaVersion: STAGE_VERSION, scenes, hideUi: f.hideUi !== false,
     open: readMove(f.open, "fade", 0.8), change: readMove(f.change, "crossfade", 0.6),
     enter: { dur: clamp(enter.dur, STAGE_LIMITS.dur, 0.7), stagger: clamp(enter.stagger, [0, 2], 0.15) }
   };

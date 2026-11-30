@@ -24,6 +24,7 @@ export function createStageLive({ env, gateway, L, notify }) {
   const reduced = () => reducedMotion(env) || env.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
   let view = null; // { root, stageEl, layer, regionId, scene, seq, hidden, bar }
   let firstSync = true;
+  let gmFront = false; // GM, this screen only: the stage covers the interface too
 
   // ── Writing (GM) ──────────────────────────────────────────────────────────────────────────
   const writeLive = (r, lv, action) => gateway.update(r, { [`flags.${MODULE_ID}.stageLive`]: lv }, { context: { action } });
@@ -94,6 +95,8 @@ export function createStageLive({ env, gateway, L, notify }) {
     const playersHidden = lv.hidden;
     v.root.classList.toggle("is-hidden", playersHidden && !isGM());
     v.root.classList.toggle("is-held", playersHidden && isGM());
+    // The stage covers Foundry's interface (chat, sidebar, toolbars): for players when the zone says so, for the GM on request.
+    v.root.classList.toggle("is-front", isGM() ? gmFront : st.hideUi);
     if (fresh || lv.scene !== v.scene) {
       const layer = layerFor(st, lv);
       v.stageEl.append(layer);
@@ -132,7 +135,7 @@ export function createStageLive({ env, gateway, L, notify }) {
     view.bar.dataset.region = r.id;
     view.bar.innerHTML = `<span class="bxf-stage-bar__live" aria-hidden="true"></span><b class="bxf-stage-bar__zone">${esc(r.name)}</b>`
       + `${b("prev", "◀", false, i <= 0)}<select data-stage-bar="go" aria-label="${esc(L("BUXA.Stage.Scene"))}">${opts}</select>${b("next", "▶", false, i >= st.scenes.length - 1)}`
-      + `${b("skip", L("BUXA.Stage.Skip"))}${b("voice", L("BUXA.Stage.Voice"), lv.voice)}${b("hide", L(lv.hidden ? "BUXA.Stage.Show" : "BUXA.Stage.Hide"), lv.hidden)}${b("stop", L("BUXA.Stage.Stop"))}`;
+      + `${b("skip", L("BUXA.Stage.Skip"))}${b("voice", L("BUXA.Stage.Voice"), lv.voice)}${b("hide", L(lv.hidden ? "BUXA.Stage.Show" : "BUXA.Stage.Hide"), lv.hidden)}${b("front", L("BUXA.Stage.CoverUi"), gmFront)}${b("stop", L("BUXA.Stage.Stop"))}`;
   }
 
   function regionOfBar() { return env.canvas?.scene?.regions?.get(view?.bar?.dataset.region ?? "") ?? null; }
@@ -145,6 +148,7 @@ export function createStageLive({ env, gateway, L, notify }) {
     if (k === "go" && e.type === "change") return change(r, (lv, st) => liveGo(lv, st, el.value), "stage-go");
     if (e.type !== "click" || k === "go") return;
     if (k === "prev" || k === "next") return change(r, (lv, st) => liveStep(lv, st, k === "next" ? 1 : -1), "stage-go");
+    if (k === "front") { gmFront = !gmFront; return sync(); }
     if (k === "skip") { finishAll(view?.root); env.game.socket.emit(channel, { kind: "stage-skip", region: r.id }); return; }
     if (k === "voice") return change(r, (lv) => liveVoice(lv, !lv.voice), "stage-voice");
     if (k === "hide") return change(r, (lv) => liveHide(lv, !lv.hidden), "stage-hide");
