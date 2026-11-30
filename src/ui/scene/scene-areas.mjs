@@ -74,6 +74,7 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
   }
 
   function toggleUi(on) {
+    if (ui?.away) doc.removeEventListener("pointerdown", ui.away, true);
     ui?.el.remove();
     ui = null;
     if (!on) return;
@@ -83,7 +84,15 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
     ui = { el, open: null };
     el.addEventListener("click", onUiClick);
     el.addEventListener("change", onUiChange);
+    ui.away = (e) => { if (ui?.open && !e.target.closest?.(".bxf-zonesui__label")) { ui.open = null; draw(); } };
+    doc.addEventListener("pointerdown", ui.away, true);
     draw();
+  }
+
+  /** The bar's X leaves the Zones tool (back to Tokens), which also removes the bar. */
+  function closeTool() {
+    toggleUi(false);
+    env.ui?.controls?.activate?.({ control: "tokens" });
   }
 
   function draw() {
@@ -99,18 +108,21 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
       const open = ui.open === r.id ? panel(r, k) : "";
       return `<div class="bxf-zonesui__label" style="left:${Math.round(p.x)}px;top:${Math.round(p.y)}px;--z:${color}"><button type="button" data-area-open="${r.id}">${esc(k ? L(`BUXA.Area.Kind.${k}`) : L("BUXA.Area.Plain"))} · ${esc(r.name)}</button>${open}</div>`;
     }).join("");
-    ui.el.innerHTML = `<div class="bxf-zonesui__bar"><span class="bxf-zonesui__hint">${esc(L("BUXA.Area.NewKind"))}</span>${chips}</div>${labels}`;
+    const x = `<button type="button" class="bxf-zonesui__x" data-area-close aria-label="${esc(L("BUXA.Common.Close"))}">✕</button>`;
+    ui.el.innerHTML = `<div class="bxf-zonesui__bar"><span class="bxf-zonesui__hint">${esc(L("BUXA.Area.NewKind"))}</span>${chips}${x}</div>${labels}`;
   }
 
   function panel(r, k) {
     const opts = [["", L("BUXA.Area.Plain")], ...AREA_KINDS.map((x) => [x, L(`BUXA.Area.Kind.${x}`)])].map(([v, t]) => `<option value="${v}"${v === (k ?? "") ? " selected" : ""}>${esc(t)}</option>`).join("");
     const linked = k === "teleport" && flagsOf(r).zone ? "" : k === "teleport" ? `<p>${esc(L("BUXA.Area.LinkHint"))}</p>` : "";
-    return `<div class="bxf-zonesui__box" data-area-id="${r.id}"><input type="text" data-area-field="name" value="${esc(r.name)}" aria-label="${esc(L("BUXA.Area.Name"))}">
+    return `<div class="bxf-zonesui__box" data-area-id="${r.id}"><button type="button" class="bxf-zonesui__x" data-area-shut aria-label="${esc(L("BUXA.Common.Close"))}">✕</button><input type="text" data-area-field="name" value="${esc(r.name)}" aria-label="${esc(L("BUXA.Area.Name"))}">
 <select data-area-field="kind" aria-label="${esc(L("BUXA.Area.Type"))}">${opts}</select><p>${esc(k ? L(`BUXA.Area.Does.${k}`) : L("BUXA.Area.Does.none"))}</p>${linked}${k === "named" ? namedFields(r, L) : ""}
 <button type="button" class="is-danger" data-area-remove="${r.id}">${esc(L("BUXA.Area.Remove"))}</button></div>`;
   }
 
   async function onUiClick(e) {
+    if (e.target.closest?.("[data-area-close]")) return closeTool();
+    if (e.target.closest?.("[data-area-shut]")) { ui.open = null; return draw(); }
     const kind = e.target.closest?.("[data-area-kind]");
     if (kind) { nextKind = kind.dataset.areaKind; return draw(); }
     const open = e.target.closest?.("[data-area-open]");

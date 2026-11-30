@@ -214,9 +214,9 @@
 
     {{!-- FUNCTION --}}
     {{!-- Board 84 A: one panel, four entries in the list (Dice, Bonuses, Stacks, Powers); CSS shows the part picked. --}}
-    <section class="bxf-tab-panel bxf-config__panel bxf-config__fnpanel" data-bxf-tab-group="config" data-bxf-tab="fn-dice" data-bxf-tab-also="fn-bonuses fn-stacks fn-powers">
+    <section class="bxf-tab-panel bxf-config__panel bxf-config__fnpanel" data-bxf-tab-group="config" data-bxf-tab="fn-dice" data-bxf-tab-also="fn-cost fn-bonuses fn-stacks fn-powers">
       <header class="bxf-config__head">
-        <div><h2 class="bxf-config__title"><span class="bxf-fnt-dice">{{localize "BUXA.Config.Nav.dice"}}</span><span class="bxf-fnt-bonuses">{{localize "BUXA.Config.Nav.bonuses"}}</span><span class="bxf-fnt-stacks">{{localize "BUXA.Config.Nav.stacks"}}</span><span class="bxf-fnt-powers">{{localize "BUXA.Config.Nav.powers"}}</span></h2></div>
+        <div><h2 class="bxf-config__title"><span class="bxf-fnt-dice">{{localize "BUXA.Config.Nav.dice"}}</span><span class="bxf-fnt-cost">{{localize "BUXA.Config.Nav.cost"}}</span><span class="bxf-fnt-bonuses">{{localize "BUXA.Config.Nav.bonuses"}}</span><span class="bxf-fnt-stacks">{{localize "BUXA.Config.Nav.stacks"}}</span><span class="bxf-fnt-powers">{{localize "BUXA.Config.Nav.powers"}}</span></h2></div>
       </header>
       {{#with writing.lineStyle}}
       <div class="bxf-card2 bxf-style-panel" style="--c: {{rarityColor}}">
@@ -252,10 +252,10 @@
       </div>
       {{/with}}
       <div class="bxf-config__fn" data-filter="all">
-        <div class="bxf-fn-dice">
-          {{!-- Owner 2026-11-29: what every use costs; each roll can add to it or replace it. --}}
-          <div class="bxf-card2 bxf-usecost"><div class="bxf-card2__body"><div class="bxf-field"><span>{{localize "BUXA.Config.UseCost"}}</span><div class="bxf-inline"><select data-path="useCost.resource" aria-label="{{localize "BUXA.Config.UseCost"}}">{{#each useCost.resources}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{#if useCost.on}}<input type="text" inputmode="numeric" class="bxf-num bxf-rollcost" data-path="useCost.amount" data-type="int" value="{{useCost.amount}}" aria-label="{{localize "BUXA.Config.Amount"}}">{{/if}}</div></div><p class="bxf-config__desc">{{localize "BUXA.Config.UseCostHint"}}</p>{{#if useCost.err}}<p class="bxf-field-error">{{useCost.err}}</p>{{/if}}
+          {{!-- Owner 2026-11-29: what every use costs; each roll can add to it or replace it. 2026-11-30: its own entry. --}}
+          <div class="bxf-card2 bxf-usecost bxf-fn-cost"><div class="bxf-card2__body"><div class="bxf-field"><span>{{localize "BUXA.Config.UseCost"}}</span><div class="bxf-inline"><select data-path="useCost.resource" aria-label="{{localize "BUXA.Config.UseCost"}}">{{#each useCost.resources}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{#if useCost.on}}<input type="text" inputmode="numeric" class="bxf-num bxf-rollcost" data-path="useCost.amount" data-type="int" value="{{useCost.amount}}" aria-label="{{localize "BUXA.Config.Amount"}}">{{/if}}</div></div><p class="bxf-config__desc">{{localize "BUXA.Config.UseCostHint"}}</p>{{#if useCost.err}}<p class="bxf-field-error">{{useCost.err}}</p>{{/if}}
             <div class="bxf-field"><span>{{localize "BUXA.Config.UseItem"}}</span><div class="bxf-inline"><select data-path="useItem.uuid" aria-label="{{localize "BUXA.Config.UseItem"}}">{{#each useItem.items}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{#if useItem.on}}<input type="text" inputmode="numeric" class="bxf-num bxf-rollcost" data-path="useItem.amount" data-type="int" value="{{useItem.amount}}" aria-label="{{localize "BUXA.Config.Amount"}}"><label class="bxf-inline"><input type="checkbox" data-path="useItem.consume" data-type="bool" {{#if useItem.consume}}checked{{/if}}> {{localize "BUXA.Config.UseItemConsume"}}</label>{{/if}}</div></div><p class="bxf-config__desc">{{localize "BUXA.Config.UseItemHint"}}</p></div></div>
+        <div class="bxf-fn-dice">
           {{#each dice}}
           <div class="bxf-card2">
             <div class="bxf-card2__head">

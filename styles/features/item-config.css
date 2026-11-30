@@ -322,6 +322,7 @@
   /* One Function panel, four entries: show the part (and title) of the entry picked. */
   .bxf .bxf-config__head [class*="bxf-fnt-"] { display: none; }
   .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-dice"].is-active) .bxf-fnt-dice,
+  .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-cost"].is-active) .bxf-fnt-cost,
   .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-bonuses"].is-active) .bxf-fnt-bonuses,
   .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-stacks"].is-active) .bxf-fnt-stacks,
   .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-powers"].is-active) .bxf-fnt-powers { display: inline; }
@@ -329,8 +330,11 @@
   .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-bonuses"].is-active) .bxf-config__fn :is(.bxf-fn-dice, .bxf-fn-stacks, .bxf-fn-effects),
   .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-stacks"].is-active) .bxf-config__fn :is(.bxf-fn-dice, .bxf-fn-bonuses, .bxf-fn-effects),
   .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-powers"].is-active) .bxf-config__fn :is(.bxf-fn-dice, .bxf-fn-bonuses, .bxf-fn-stacks) { display: none; }
+  /* Cost to use shows only under its own entry. */
+  .bxf .bxf-config:not(:has(.bxf-config__nav [data-bxf-tab="fn-cost"].is-active)) .bxf-config__fn .bxf-fn-cost,
+  .bxf .bxf-config:has(.bxf-config__nav [data-bxf-tab="fn-cost"].is-active) .bxf-config__fn :is(.bxf-fn-dice, .bxf-fn-bonuses, .bxf-fn-stacks, .bxf-fn-effects) { display: none; }
   /* A line's look editor belongs to dice and bonus lines. */
-  .bxf .bxf-config:has(.bxf-config__nav :is([data-bxf-tab="fn-stacks"], [data-bxf-tab="fn-powers"]).is-active) .bxf-config__main .bxf-style-panel { display: none; }
+  .bxf .bxf-config:has(.bxf-config__nav :is([data-bxf-tab="fn-cost"], [data-bxf-tab="fn-stacks"], [data-bxf-tab="fn-powers"]).is-active) .bxf-config__main .bxf-style-panel { display: none; }
 }
 
 /* Board 92: a roll's cost and how a use rolls several. */

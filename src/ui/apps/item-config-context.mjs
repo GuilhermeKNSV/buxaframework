@@ -142,7 +142,7 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
     const src = draft.dice[i];
     const count = d.isFixed ? src.count : sel(d.countFrom)?.label ?? "?";
     // ADR 0018: a Range says its numbers, a Fixed its number or formula.
-    const head = src.kind === "range" ? `${src.min ?? 1}–${src.max ?? 10}` : src.kind === "fixed" ? (src.useFormula ? (formulaWords(src.formula) || L("BUXA.Config.UseFormula")) : String(src.amount ?? 0)) : `${count}d${src.faces}`;
+    const head = src.kind === "range" ? `${src.min ?? 1}–${src.max ?? 10}` : src.kind === "fixed" ? (src.useFormula ? (formulaWords(src.formula) || L("BUXA.Config.UseFormula")) : String(src.amount ?? 0)) : d.isFixed ? `${count}d${src.faces}` : `(${count})d${src.faces}`;
     const parts = [head];
     if (d.hasModifierKey && d.showModifier) parts.push(`+ ${sel(d.modifierKey)?.label ?? ""}`);
     if (Number.isInteger(src.bonus) && src.bonus !== 0) parts.push(`${src.bonus > 0 ? "+" : "−"} ${Math.abs(src.bonus)}`);

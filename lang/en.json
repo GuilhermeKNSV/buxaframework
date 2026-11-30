@@ -776,6 +776,7 @@
       "GiveIcons": "Gives icons",
       "Nav": {
         "dice": "Dice",
+        "cost": "Cost to use",
         "bonuses": "Bonuses",
         "stacks": "Stacks",
         "powers": "Powers",

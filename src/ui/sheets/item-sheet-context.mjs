@@ -135,7 +135,7 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
   // Board 80: one roll block per dice line: the dice big (+STR chip with no owner), the type in its colour under it.
   const rollOf = (d, tag) => {
     const chip = chipOf(d.unresolved);
-    return { formula: chip && d.base ? d.base : d.formula, chip, type: d.label, typeColor: d.color || damageColorOf(d.label, damageNames, defaults?.look?.damageColors),
+    return { formula: chip && d.base ? d.base : d.formula, chip, type: d.label, iconSvg: lineIconSvg(d.icon), typeColor: d.color || damageColorOf(d.label, damageNames, defaults?.look?.damageColors),
       range: d.range ?? "", roll: rollWord(d.rollMode), tag, tagText: tag ? localize(tagKeys[tag]) : "", style: d.color ? `--lc: ${d.color}` : "",
       // ADR 0018: a formula's steps under the number ("FOR 12 + Ki Efetivo 8 ÷ 2"), unless the number is the formula.
       steps: d.steps && d.steps !== d.formula ? d.steps : "" };

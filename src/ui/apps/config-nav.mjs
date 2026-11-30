@@ -18,6 +18,11 @@ export function buildConfigNav(c, draft, { L, F, errors = {} }) {
   add("overview", L("BUXA.Config.Group.overview"), true, [c.header?.kind, draft.requirement?.level ? F("BUXA.Item.LevelShort", { level: draft.requirement.level }) : ""].filter(Boolean).join(" · "), Boolean(c.groupErrors?.overview));
   const dice = draft.dice ?? [];
   add("fn-dice", L("BUXA.Config.Nav.dice"), dice.length, dice.map((d) => `${d.kind === "range" ? `${d.min ?? 1}–${d.max ?? 10}` : d.kind === "fixed" ? (d.useFormula ? "ƒ" : d.amount ?? 0) : `${d.mode === "fixed" ? d.count : "?"}d${d.faces}`}${d.label ? ` ${d.label}` : ""}`).slice(0, 2).join(" · "), errIn("dice"));
+  // Owner 2026-11-30: what every use costs gets its own entry (it was on top of Dice).
+  const costPick = (c.useCost?.resources ?? []).find((o) => o.selected && o.value);
+  const itemPick = (c.useItem?.items ?? []).find((o) => o.selected && o.value);
+  const costSub = [costPick ? `${draft.useCost?.amount ?? 0} ${costPick.label}` : "", itemPick ? `${draft.useItem?.amount ?? 1} ${itemPick.label}` : ""].filter(Boolean).join(" · ");
+  add("fn-cost", L("BUXA.Config.Nav.cost"), costPick || itemPick, costSub, errIn("useCost", "useItem"));
   const inc = draft.increases ?? [];
   add("fn-bonuses", L("BUXA.Config.Nav.bonuses"), inc.length, n("BUXA.Config.Nav.nBonuses", inc.length), errIn("increases", "onUse"));
   const stacks = draft.stacks ?? [];

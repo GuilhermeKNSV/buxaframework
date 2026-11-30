@@ -28,8 +28,8 @@ export function wireConfigFind(root, scope, { L }) {
         const label = el.textContent?.trim();
         if (!label || label.length > 60) continue;
         // Inside the shared Function panel, the part it sits in decides which entry opens it.
-        const part = el.closest(".bxf-fn-dice, .bxf-fn-bonuses, .bxf-fn-stacks, .bxf-fn-effects");
-        const tab = part ? `fn-${{ "bxf-fn-dice": "dice", "bxf-fn-bonuses": "bonuses", "bxf-fn-stacks": "stacks", "bxf-fn-effects": "powers" }[[...part.classList].find((c) => c.startsWith("bxf-fn-"))]}` : panel.dataset.bxfTab;
+        const part = el.closest(".bxf-fn-dice, .bxf-fn-cost, .bxf-fn-bonuses, .bxf-fn-stacks, .bxf-fn-effects");
+        const tab = part ? `fn-${{ "bxf-fn-dice": "dice", "bxf-fn-cost": "cost", "bxf-fn-bonuses": "bonuses", "bxf-fn-stacks": "stacks", "bxf-fn-effects": "powers" }[[...part.classList].find((c) => c.startsWith("bxf-fn-"))]}` : panel.dataset.bxfTab;
         rows.push({ tab, section: nameOf(tab), label, el });
       }
     }

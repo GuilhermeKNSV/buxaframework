@@ -87,6 +87,7 @@
   .bxf .bxf-roll__sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; color: var(--bxf-ink-faint); }
   .bxf .bxf-roll__steps { display: block; font-size: 12px; color: var(--bxf-ink-muted); overflow-wrap: anywhere; }
   .bxf .bxf-roll__sub > span + span:not(.bxf-tag)::before { content: "·"; margin-right: 6px; color: var(--bxf-ink-faint); }
+  .bxf .bxf-roll__sub > .bxf-licon { margin-top: 0; }
   .bxf .bxf-roll__type { font-weight: 600; font-size: 14px; color: var(--bxf-text-body); }
   .bxf .bxf-roll.is-styled .bxf-roll__type { color: var(--lc); }
   .bxf .bxf-roll__adv { font-weight: 600; color: var(--bxf-valid); }

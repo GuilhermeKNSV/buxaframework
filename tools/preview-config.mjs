@@ -154,7 +154,7 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
   // ADR 0018: formula boxes (dice rows that are a formula).
   await page.addScriptTag({ content: "{" + stripTT("src/core/formula/formula.mjs") + stripTT("src/ui/base/formula-box.mjs")
     + `\nenhanceFormulaBoxes(document.querySelector('.application'),{names:${JSON.stringify([["a:str", "a", "STR"], ["a:int", "a", "INT"], ["r:hp.max", "r", "Health max"], ["c:kie", "c", "Ki Efetivo"]].map(([ref, kind, label]) => ({ ref, kind, label, long: label })))},sample:{name:'Aria Vel',resolve:(r)=>({str:14,int:20})[r.id]??0}});}` });
-  for (const group of ["roleplay", "evolutions", "overview", "fn-dice", "fn-bonuses", "fn-stacks", "fn-powers", "dnagrants", "discovery", "charges", "visuals", "access", "shape", "equipment", "worn", "effects", "storage", "skills"]) {
+  for (const group of ["roleplay", "evolutions", "overview", "fn-dice", "fn-cost", "fn-bonuses", "fn-stacks", "fn-powers", "dnagrants", "discovery", "charges", "visuals", "access", "shape", "equipment", "worn", "effects", "storage", "skills"]) {
     await page.evaluate((g) => window.selectTab(g), group);
     await page.screenshot({ path: `${root}design/previews/config-${group}${label}.png` });
     if (group === "fn-dice") {

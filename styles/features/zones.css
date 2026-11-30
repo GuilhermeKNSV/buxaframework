@@ -9,6 +9,12 @@
   .bxf.bxf-zonesui .bxf-zonesui__label { position: absolute; display: flex; flex-direction: column; gap: 4px; pointer-events: auto; translate: 4px 4px; }
   .bxf.bxf-zonesui .bxf-zonesui__label > button { align-self: flex-start; height: 22px; padding: 0 8px; border-color: var(--z); background: var(--bxf-surface-0); color: var(--z); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
   .bxf.bxf-zonesui .bxf-zonesui__box { display: flex; flex-direction: column; gap: 6px; width: 240px; padding: 8px; background: var(--bxf-surface-0); box-shadow: inset 0 0 0 1px var(--z), var(--bxf-shadow-window); }
+  .bxf.bxf-zonesui .bxf-zonesui__x { width: 26px; height: 26px; padding: 0; border-color: transparent; background: none; color: var(--bxf-ink-muted); }
+  .bxf.bxf-zonesui .bxf-zonesui__x:hover { color: var(--bxf-ink); border-color: var(--bxf-line-strong); }
+  .bxf.bxf-zonesui .bxf-zonesui__bar .bxf-zonesui__x { margin-left: 4px; }
+  .bxf.bxf-zonesui .bxf-zonesui__box { position: relative; }
+  .bxf.bxf-zonesui .bxf-zonesui__box .bxf-zonesui__x { position: absolute; top: 8px; right: 8px; }
+  .bxf.bxf-zonesui .bxf-zonesui__box > input[data-area-field="name"], .bxf.bxf-zonesui .bxf-zonesui__box > .bxf-zonesui__x + input { width: calc(100% - 30px); }
   .bxf.bxf-zonesui .bxf-zonesui__box p { margin: 0; font-weight: 500; color: var(--bxf-text-body); line-height: 1.4; }
   .bxf.bxf-zonesui .bxf-zonesui__box :is(input, select) { width: 100%; height: 26px; border-radius: 0; }
   .bxf.bxf-zonesui .bxf-zonesui__box .is-danger { align-self: flex-start; }
