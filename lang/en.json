@@ -5328,7 +5328,7 @@
       "Linked": "Linked",
       "NotLinked": "Not linked yet",
       "Short": { "roleplay": "Only moving inside; live scenes", "forbidden": "Players can't walk in", "shop": "Ground items are for sale", "teleport": "Steps here go to another zone", "named": "Shows the place's name" },
-      "Shape": { "rectangle": "Rectangle", "ellipse": "Ellipse", "polygon": "Polygon" },
+      "Shape": { "select": "Move / resize", "rectangle": "Rectangle", "ellipse": "Ellipse", "polygon": "Polygon" },
       "Name": "Name",
       "Type": "Type",
       "Remove": "Remove zone",

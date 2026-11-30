@@ -9,7 +9,8 @@ import { namedFields, namedChange } from "./named-zones.mjs";
  * and a quiet Remove… that asks. Each zone keeps a small tag on the map; clicking it picks the zone here.
  * deps: { env, gateway, L, F, kindOf, flagsOf, stage() → the roleplay stage or null, next: { get(), set(k) } }
  */
-const SHAPES = ["rectangle", "ellipse", "polygon"];
+// "select" is Foundry's own Select tool: click a zone on the map to move it or drag its handles to resize it.
+const SHAPES = ["select", "rectangle", "ellipse", "polygon"];
 
 export function createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage, next }) {
   const doc = env.document;
@@ -82,8 +83,10 @@ export function createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage, n
       const p = env.canvas.clientCoordinatesFromCanvas({ x: b.x, y: b.y });
       return `<button type="button" class="bxf-zp__tag${r.id === picked ? " is-on" : ""}" style="left:${Math.round(p.x)}px;top:${Math.round(p.y)}px;--z:${colorOf(k)}" data-zp-zone="${r.id}">${esc(k ? L(`BUXA.Area.Kind.${k}`) : L("BUXA.Area.Plain"))} · ${esc(r.name)}</button>`;
     }).join("");
-    // The panel sits right of Foundry's scene controls.
-    const left = Math.round((doc.getElementById("scene-controls")?.getBoundingClientRect().right ?? 0) + 8);
+    // The panel sits right of Foundry's scene controls (the rendered app, not the empty <template id="scene-controls">
+    // that game.hbs keeps in the page: measuring that one put the panel over the toolbar).
+    const bar = env.ui?.controls?.element ?? doc.querySelector?.("aside#scene-controls");
+    const left = Math.round((bar?.getBoundingClientRect?.().right ?? 0) + 8);
     el.innerHTML = `${tags}<aside class="bxf-zp" style="left:${left}px" aria-label="${esc(L("BUXA.Area.Tool"))}">`
       + `<header class="bxf-zp__hd"><b>${esc(L("BUXA.Area.Tool"))}</b><button type="button" class="bxf-zonesui__x" data-area-close aria-label="${esc(L("BUXA.Common.Close"))}">✕</button></header>`
       + `<section class="bxf-zp__sec"><span class="bxf-zp__cap">${esc(L("BUXA.Area.NewHint"))}</span><div class="bxf-zp__kinds">${kinds}</div><div class="bxf-seg bxf-seg--sm bxf-zp__shapes">${shapes}</div></section>`

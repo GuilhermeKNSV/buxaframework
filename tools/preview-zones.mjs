@@ -19,7 +19,7 @@ const F = (k, d) => String(L(k)).replace(/\{(\w+)\}/g, (_m, x) => d[x]);
 const regionsOf = [["r1", "The Gilded Tankard", "roleplay", 520, 120], ["r2", "Kreel's Wares", "shop", 820, 380], ["r3", "Boss Arena", "forbidden", 430, 420], ["r4", "Stairs up", "teleport", 140, 470]].map(([id, name, kind, x, y]) => ({ id, name, kind, bounds: { x, y, width: 200, height: 150 }, _source: { flags: { buxaframework: { area: { schemaVersion: 1, kind } } } } }));
 let panelHtml = "";
 const fakeEl = { className: "", addEventListener() {}, remove() {}, set innerHTML(v) { panelHtml = v; } };
-const fakeEnv = { document: { createElement: () => fakeEl, body: { append() {} }, getElementById: () => null }, canvas: { scene: { regions: regionsOf }, clientCoordinatesFromCanvas: (pt) => pt }, ui: { controls: { tool: { name: "rectangle" } } } };
+const fakeEnv = { document: { createElement: () => fakeEl, body: { append() {} }, getElementById: () => null, querySelector: () => null }, canvas: { scene: { regions: regionsOf }, clientCoordinatesFromCanvas: (pt) => pt }, ui: { controls: { tool: { name: "rectangle" } } } };
 const zp = createZonesPanel({ env: fakeEnv, gateway: null, L, F, kindOf: (r) => r.kind, flagsOf: (r) => r._source.flags.buxaframework, stage: () => ({ isLive: () => false, count: () => 2 }), next: { get: () => "roleplay", set() {} } });
 zp.open();
 zp.pick("r1");
