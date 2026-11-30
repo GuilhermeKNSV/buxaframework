@@ -21,7 +21,7 @@ describe("roleplay stage data (board 103)", () => {
     const st = readStage({ schemaVersion: 1, scenes: [{ id: "a", name: "A", els: [{ id: "x", kind: "image", img: "javascript:alert(1)" }, { id: "y", kind: "actor" }, { id: "z", kind: "image", img: "a.webp", h: 999 }] }, { id: "bad id!" }] });
     expect(st.scenes.length).toBe(1);
     expect(st.scenes[0].els.map((e) => e.id)).toEqual(["z"]);
-    expect(st.scenes[0].els[0].h).toBe(150);
+    expect(st.scenes[0].els[0].h).toBe(400);
     expect(readStage({ schemaVersion: 7, scenes: [{ id: "a" }] }).scenes).toEqual([]);
   });
 

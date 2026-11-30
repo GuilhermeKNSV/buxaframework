@@ -17,7 +17,7 @@ export const STAGE_VERSION = 1;
 export const STAGE_STYLES = Object.freeze(["fade", "crossfade", "slide", "none"]);
 export const ENTER_FROM = Object.freeze(["left", "bottom", "right", "none"]);
 export const BG_MODES = Object.freeze(["map", "image"]);
-export const STAGE_LIMITS = Object.freeze({ scenes: 30, els: 24, name: 60, dur: [0, 5], dim: [0, 90], h: [5, 150], xy: [-50, 150] });
+export const STAGE_LIMITS = Object.freeze({ scenes: 30, els: 24, name: 60, dur: [0, 5], dim: [0, 90], h: [5, 400], xy: [-300, 200] });
 
 const clamp = (n, [lo, hi], d) => (Number.isFinite(Number(n)) ? Math.min(hi, Math.max(lo, Number(n))) : d);
 const text = (v, max = STAGE_LIMITS.name) => (typeof v === "string" ? v.trim().slice(0, max) : "");

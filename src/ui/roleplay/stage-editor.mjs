@@ -78,7 +78,7 @@ export function createStageEditorClass({ api }, BuxaAppMixin, { env, gateway }) 
         sel: sel ? {
           title: nameOf(sel) || L("BUXA.Stage.Kind.image"), name: sel.name, auto: sel.kind === "actor" ? actorOf(sel.actor)?.name ?? "" : L("BUXA.Stage.NoName"),
           showName: yesNo(sel.showName), flip: yesNo(sel.flip), hidden: yesNo(!sel.hidden, "BUXA.Stage.Shown", "BUXA.Stage.HiddenOpt").map((o) => ({ ...o, value: o.value === "true" ? "false" : "true" })),
-          enter: opts(ENTER_FROM, sel.enter, "BUXA.Stage.From"), h: sel.h,
+          enter: opts(ENTER_FROM, sel.enter, "BUXA.Stage.From"), h: sel.h, x: sel.x, y: sel.y,
           picLabel: sel.kind === "actor" ? (sel.img ? L("BUXA.Stage.OwnPic") : L("BUXA.Stage.ActorPic")) : sel.img.split("/").pop(), ownPic: sel.kind === "actor" && Boolean(sel.img)
         } : null,
         layers: scene ? [...scene.els].reverse().map((e, i, a) => ({ id: e.id, label: nameOf(e) || e.img.split("/").pop(), kind: L(`BUXA.Stage.Kind.${e.kind}`), on: e.id === this.selId, first: i === 0, last: i === a.length - 1 })) : []
@@ -95,6 +95,14 @@ export function createStageEditorClass({ api }, BuxaAppMixin, { env, gateway }) 
       this.bxfScope.listen(el, "pointerdown", (e) => this.#drag(e));
       this.bxfScope.listen(el, "dragover", (e) => { if (e.target.closest?.("[data-se-stage]")) e.preventDefault(); });
       this.bxfScope.listen(el, "drop", (e) => this.#drop(e));
+      // The mouse wheel over the picked element resizes it (its corner can be off the stage when it is tall).
+      el.addEventListener("wheel", (e) => {
+        const box = e.target.closest?.("[data-stage-el].is-sel");
+        if (!box) return;
+        e.preventDefault();
+        const cur = this.#sel();
+        if (cur) this.#set(editElement(this.draft, this.sceneId, cur.id, { h: cur.h + (e.deltaY < 0 ? 3 : -3) }));
+      }, { passive: false });
     }
 
     async #click(e) {
@@ -159,7 +167,7 @@ export function createStageEditorClass({ api }, BuxaAppMixin, { env, gateway }) 
       if (t.dataset.seScene === "dim") return this.#set(editScene(this.draft, sid, { bg: { dim: Number(t.value) } }));
       if (t.dataset.seScene === "changeStyle") return this.#set(editScene(this.draft, sid, { change: t.value ? { style: t.value, dur: this.scene?.change?.dur ?? this.draft.change.dur } : null }));
       if (t.dataset.seScene === "changeDur") return this.#set(editScene(this.draft, sid, { change: { ...this.scene.change, dur: Number(t.value) } }));
-      if (t.dataset.seEl) return this.#set(editElement(this.draft, sid, this.selId, { [t.dataset.seEl]: t.dataset.seEl === "h" ? Number(t.value) : t.value }));
+      if (t.dataset.seEl) return this.#set(editElement(this.draft, sid, this.selId, { [t.dataset.seEl]: ["h", "x", "y"].includes(t.dataset.seEl) ? Number(t.value) : t.value }));
       if (t.dataset.seZone) {
         const [part, key] = t.dataset.seZone.split(".");
         return this.#set(readStage({ ...this.draft, [part]: { ...this.draft[part], [key]: key === "style" ? t.value : Number(t.value) } }));
@@ -184,7 +192,7 @@ export function createStageEditorClass({ api }, BuxaAppMixin, { env, gateway }) 
       const move = (ev) => {
         const dx = ((ev.clientX - start.x) / rect.width) * 100;
         const dy = ((ev.clientY - start.y) / rect.height) * 100;
-        last = resize ? { h: Math.round(Math.max(5, Math.min(150, start.eh - dy))) } : { x: Math.round(start.ex + dx), y: Math.round(start.ey - dy) };
+        last = resize ? { h: Math.round(Math.max(5, Math.min(400, start.eh - dy))) } : { x: Math.round(start.ex + dx), y: Math.round(start.ey - dy) };
         const live = this.element.querySelector(`[data-stage-el="${id}"]`);
         if (!live) return;
         if (resize) live.style.height = `${last.h}%`;
