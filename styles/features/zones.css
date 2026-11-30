@@ -1,24 +1,49 @@
-/* Zones tool (board 98): the kind bar and the label of each zone while the tool is on; the roleplay sheet lock. */
+/* Zones tool (board 98, panel board 104 A): the Zones panel and each zone's tag while the tool is on; the roleplay sheet lock. */
 @layer bxf.features {
   .bxf.bxf-zonesui { position: fixed; inset: 0; z-index: 60; pointer-events: none; font: 600 12px var(--bxf-font-sans); color: var(--bxf-ink); }
-  .bxf.bxf-zonesui .bxf-zonesui__bar { position: absolute; top: 12px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 4px; padding: 4px; background: var(--bxf-surface-0); box-shadow: inset 0 0 0 1px var(--bxf-line-strong), var(--bxf-shadow-window); pointer-events: auto; }
-  .bxf.bxf-zonesui .bxf-zonesui__hint { padding: 0 6px; color: var(--bxf-ink-muted); font-weight: 500; }
+  /* Board 104 A: the Zones panel (left, right of the scene controls) and each zone's tag on the map. */
   .bxf.bxf-zonesui button { height: 26px; min-height: 0; margin: 0; padding: 0 10px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-ink); font: inherit; line-height: 1; box-shadow: none; transition: background-color 0.12s, border-color 0.12s; cursor: pointer; }
-  .bxf.bxf-zonesui .bxf-zonesui__kind { border-color: color-mix(in srgb, var(--z) 55%, transparent); }
-  .bxf.bxf-zonesui .bxf-zonesui__kind.is-on { background: color-mix(in srgb, var(--z) 26%, var(--bxf-surface-1)); border-color: var(--z); }
-  .bxf.bxf-zonesui .bxf-zonesui__label { position: absolute; display: flex; flex-direction: column; gap: 4px; pointer-events: auto; translate: 4px 4px; }
-  .bxf.bxf-zonesui .bxf-zonesui__label > button { align-self: flex-start; height: 22px; padding: 0 8px; border-color: var(--z); background: var(--bxf-surface-0); color: var(--z); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
-  .bxf.bxf-zonesui .bxf-zonesui__box { display: flex; flex-direction: column; gap: 6px; width: 240px; padding: 8px; background: var(--bxf-surface-0); box-shadow: inset 0 0 0 1px var(--z), var(--bxf-shadow-window); }
   .bxf.bxf-zonesui .bxf-zonesui__x { width: 26px; height: 26px; padding: 0; border-color: transparent; background: none; color: var(--bxf-ink-muted); }
   .bxf.bxf-zonesui .bxf-zonesui__x:hover { color: var(--bxf-ink); border-color: var(--bxf-line-strong); }
-  .bxf.bxf-zonesui .bxf-zonesui__bar .bxf-zonesui__x { margin-left: 4px; }
-  .bxf.bxf-zonesui .bxf-zonesui__box { position: relative; }
-  .bxf.bxf-zonesui .bxf-zonesui__box .bxf-zonesui__x { position: absolute; top: 8px; right: 8px; }
-  .bxf.bxf-zonesui .bxf-zonesui__box > input[data-area-field="name"], .bxf.bxf-zonesui .bxf-zonesui__box > .bxf-zonesui__x + input { width: calc(100% - 30px); }
-  .bxf.bxf-zonesui .bxf-zonesui__box p { margin: 0; font-weight: 500; color: var(--bxf-text-body); line-height: 1.4; }
-  .bxf.bxf-zonesui .bxf-zonesui__box :is(input, select) { width: 100%; height: 26px; border-radius: 0; }
-  .bxf.bxf-zonesui .bxf-zonesui__box .is-danger { align-self: flex-start; }
-  .bxf.bxf-zonesui .bxf-zonesui__box .is-danger:hover { border-color: var(--bxf-accent); }
+  .bxf.bxf-zonesui .bxf-zp { position: absolute; top: 12px; bottom: 12px; width: 300px; display: flex; flex-direction: column; overflow: hidden; background: color-mix(in srgb, var(--bxf-surface-0) 97%, transparent); box-shadow: inset 0 0 0 1px var(--bxf-line-strong), var(--bxf-shadow-window); pointer-events: auto; }
+  .bxf.bxf-zonesui .bxf-zp__hd { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 14px; border-bottom: 1px solid var(--bxf-line); }
+  .bxf.bxf-zonesui .bxf-zp__hd b { color: var(--bxf-accent); font: 700 14px var(--bxf-font-display); letter-spacing: 0.1em; text-transform: uppercase; }
+  .bxf.bxf-zonesui .bxf-zp__sec { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 12px; border-bottom: 1px solid var(--bxf-line); }
+  .bxf.bxf-zonesui .bxf-zp__cap { color: var(--bxf-ink-muted); font: 600 10.5px var(--bxf-font-sans); letter-spacing: 0.09em; text-transform: uppercase; }
+  .bxf.bxf-zonesui .bxf-zp__cap--list { padding: 10px 14px 6px; }
+  .bxf.bxf-zonesui .bxf-zp__kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .bxf.bxf-zonesui button.bxf-zp__kind { height: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 6px 8px; border-color: var(--bxf-line); border-left: 3px solid var(--z); background: var(--bxf-surface-0); text-align: left; }
+  .bxf.bxf-zonesui button.bxf-zp__kind small { color: var(--bxf-ink-muted); font: 500 10.5px/1.3 var(--bxf-font-sans); }
+  .bxf.bxf-zonesui button.bxf-zp__kind.is-on { border-color: var(--z); background: color-mix(in srgb, var(--z) 16%, var(--bxf-surface-0)); }
+  .bxf.bxf-zonesui .bxf-zp__shapes { align-self: flex-start; }
+  .bxf.bxf-zonesui .bxf-zp__shapes button { height: 24px; padding: 0 9px; }
+  .bxf.bxf-zonesui .bxf-zp__list { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+  .bxf.bxf-zonesui button.bxf-zp__row { height: auto; display: flex; align-items: baseline; gap: 8px; padding: 8px 14px 8px 11px; border: 0; border-left: 3px solid var(--z); background: none; text-align: left; }
+  .bxf.bxf-zonesui button.bxf-zp__row:hover { background: var(--bxf-surface-1); }
+  .bxf.bxf-zonesui button.bxf-zp__row b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .bxf.bxf-zonesui button.bxf-zp__row small { color: var(--bxf-ink-muted); font: 500 11.5px var(--bxf-font-sans); white-space: nowrap; }
+  .bxf.bxf-zonesui button.bxf-zp__row.is-on { background: var(--bxf-surface-1); }
+  .bxf.bxf-zonesui .bxf-zp__ed { display: flex; flex-direction: column; gap: 8px; padding: 0 14px 12px 11px; border-left: 3px solid var(--z); background: var(--bxf-surface-1); }
+  .bxf.bxf-zonesui .bxf-zp__edhd { display: flex; align-items: center; gap: 4px; padding-top: 8px; }
+  .bxf.bxf-zonesui .bxf-zp__edhd input { flex: 1; min-width: 0; }
+  .bxf.bxf-zonesui input.bxf-zp__title { height: 30px; padding: 0 2px; border: 0; border-bottom: 1px dashed var(--bxf-line-strong); border-radius: 0; background: none; color: var(--bxf-text-strong); font: 700 16px var(--bxf-font-display); letter-spacing: 0.03em; }
+  .bxf.bxf-zonesui input.bxf-zp__title:focus { border-bottom-color: var(--bxf-accent); outline: none; box-shadow: none; }
+  .bxf.bxf-zonesui .bxf-zp__chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .bxf.bxf-zonesui button.bxf-zp__chip { height: 24px; padding: 0 8px; background: var(--bxf-surface-0); font-size: 11.5px; }
+  .bxf.bxf-zonesui button.bxf-zp__chip.is-on { border-color: var(--z); color: var(--z); background: color-mix(in srgb, var(--z) 14%, var(--bxf-surface-0)); }
+  .bxf.bxf-zonesui .bxf-zp__hint { margin: 0; color: var(--bxf-text-body); font: 500 12px/1.4 var(--bxf-font-sans); }
+  .bxf.bxf-zonesui .bxf-zp__btns { display: flex; gap: 6px; }
+  .bxf.bxf-zonesui .bxf-zp__btns button { flex: 1; }
+  .bxf.bxf-zonesui .bxf-zp__btns .is-primary { border-color: var(--bxf-accent); color: var(--bxf-accent); }
+  .bxf.bxf-zonesui .bxf-zp__named { display: flex; flex-direction: column; gap: 6px; }
+  .bxf.bxf-zonesui .bxf-zp__named :is(input:not([type="color"]):not([type="number"]), select) { width: 100%; height: 26px; border-radius: 0; }
+  .bxf.bxf-zonesui .bxf-zp__more { display: flex; justify-content: space-between; }
+  .bxf.bxf-zonesui .bxf-zp__more button { height: 22px; padding: 0; border-color: transparent; background: none; color: var(--bxf-ink-muted); font-weight: 500; }
+  .bxf.bxf-zonesui .bxf-zp__more button:hover { color: var(--bxf-ink); }
+  .bxf.bxf-zonesui .bxf-zp__more button[data-zp-remove]:hover { color: var(--bxf-invalid); }
+  .bxf.bxf-zonesui .bxf-zp__none { margin: 0; padding: 4px 14px; color: var(--bxf-ink-muted); font-weight: 500; line-height: 1.4; }
+  .bxf.bxf-zonesui button.bxf-zp__tag { position: absolute; translate: 4px 4px; height: 22px; padding: 0 8px; border-color: var(--z); background: var(--bxf-surface-0); color: var(--z); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; pointer-events: auto; }
+  .bxf.bxf-zonesui button.bxf-zp__tag.is-on { background: var(--z); color: var(--bxf-surface-0); }
   /* Roleplay zone: the inventory page is covered by a short note (players). */
   .bxf.is-rp-locked [data-bxf-tab-group="sheet"][data-bxf-tab="inventory"].is-active { position: relative; }
   .bxf.is-rp-locked [data-bxf-tab-group="sheet"][data-bxf-tab="inventory"].is-active::after { content: attr(data-rp-text); position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 20px; background: var(--bxf-surface-0); color: var(--bxf-ink-muted); font: 600 14px var(--bxf-font-sans); text-align: center; }

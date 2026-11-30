@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import Handlebars from "handlebars";
 import { chromium } from "playwright";
 import { foundryHead, foundryWindow, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
+import { createZonesPanel } from "../src/ui/scene/zones-panel.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
@@ -13,10 +14,16 @@ Handlebars.registerHelper("localize", L);
 const MAP = pathToFileURL("D:/Foundry/Foundry Virtual Tabletop/resources/app/public/ui/backgrounds/setup.webp").href;
 const IMG = pathToFileURL("D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/svg/mystery-man.svg").href;
 
-const kinds = [["roleplay", "#5fd08a"], ["forbidden", "#e07a7a"], ["shop", "#f2ca43"], ["teleport", "#7cc8ff"]];
-const bar = `<div class="bxf-zonesui__bar"><span class="bxf-zonesui__hint">${L("BUXA.Area.NewKind")}</span>${kinds.map(([k, c], i) => `<button type="button" class="bxf-zonesui__kind${i === 1 ? " is-on" : ""}" style="--z: ${c}">${L(`BUXA.Area.Kind.${k}`)}</button>`).join("")}<button type="button" class="bxf-zonesui__x" aria-label="Close">✕</button></div>`;
-const label = (x, y, k, c, name, open) => `<div class="bxf-zonesui__label" style="left:${x}px;top:${y}px;--z:${c}"><button type="button">${L(`BUXA.Area.Kind.${k}`)} · ${name}</button>${open ? `<div class="bxf-zonesui__box"><button type="button" class="bxf-zonesui__x" aria-label="Close">✕</button><input type="text" value="${name}" aria-label="Name"><select aria-label="Type"><option>${L(`BUXA.Area.Kind.${k}`)}</option></select><p>${L(`BUXA.Area.Does.${k}`)}</p><button type="button" class="is-danger">${L("BUXA.Area.Remove")}</button></div>` : ""}</div>`;
-const zones = `<div class="bxf bxf-zonesui" data-lint>${bar}${label(80, 90, "roleplay", "#5fd08a", "Market Square", false)}${label(480, 90, "forbidden", "#e07a7a", "Boss Arena of the Long Forgotten King", true)}${label(120, 380, "shop", "#f2ca43", "Kreel's Wares", false)}</div>
+// Board 104 A: the real Zones panel (ui/scene/zones-panel), drawn into a fake document.
+const F = (k, d) => String(L(k)).replace(/\{(\w+)\}/g, (_m, x) => d[x]);
+const regionsOf = [["r1", "The Gilded Tankard", "roleplay", 520, 120], ["r2", "Kreel's Wares", "shop", 820, 380], ["r3", "Boss Arena", "forbidden", 430, 420], ["r4", "Stairs up", "teleport", 140, 470]].map(([id, name, kind, x, y]) => ({ id, name, kind, bounds: { x, y, width: 200, height: 150 }, _source: { flags: { buxaframework: { area: { schemaVersion: 1, kind } } } } }));
+let panelHtml = "";
+const fakeEl = { className: "", addEventListener() {}, remove() {}, set innerHTML(v) { panelHtml = v; } };
+const fakeEnv = { document: { createElement: () => fakeEl, body: { append() {} }, getElementById: () => null }, canvas: { scene: { regions: regionsOf }, clientCoordinatesFromCanvas: (pt) => pt }, ui: { controls: { tool: { name: "rectangle" } } } };
+const zp = createZonesPanel({ env: fakeEnv, gateway: null, L, F, kindOf: (r) => r.kind, flagsOf: (r) => r._source.flags.buxaframework, stage: () => ({ isLive: () => false, count: () => 2 }), next: { get: () => "roleplay", set() {} } });
+zp.open();
+zp.pick("r1");
+const zones = `<div class="bxf bxf-zonesui" data-lint>${panelHtml.replace("left:8px", "left:56px")}</div>
 <div class="bxf bxf-shoptags"><span class="bxf-shoptag" style="left:200px;top:520px">12 Gold</span><span class="bxf-shoptag is-none" style="left:320px;top:520px">${L("BUXA.Shop.NoPrice")}</span></div>
 <div class="bxf bxf-shoptip" style="--c: var(--bxf-rarity-rare-name);left:360px;top:420px"><b>Moonsteel Dagger</b><span>Rare</span><em>12 Gold</em><small>${L("BUXA.Shop.Tip")}</small></div>
 <form class="bxf bxf-shopedit" style="left:620px;top:380px" data-lint2><b>Moonsteel Dagger</b>
@@ -39,7 +46,7 @@ for (const [label2, w] of [["", 1200], ["-narrow", 760]]) {
   await page.goto(pathToFileURL(`${root}design/previews/zones${label2}.html`).href);
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${root}design/previews/zones${label2}.png` });
-  const problems = [...(await lintLayout(page, ".bxf-zonesui__box")), ...(await lintLayout(page, ".bxf-shopedit")), ...(await lintLayout(page, ".bxf-zonesui__bar"))];
+  const problems = [...(await lintLayout(page, ".bxf-zp")), ...(await lintLayout(page, ".bxf-shopedit"))];
   console.log(`zones${label2}: ${problems.length ? problems.join("; ") : "ok"}`);
   bad += problems.length;
   const eh = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}</head><body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-economy", title: "Economy", body: econBody, width: label2 ? 340 : 460, height: 420 })}</body></html>`;

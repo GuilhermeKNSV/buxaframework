@@ -34,9 +34,6 @@
   .bxf.bxf-stage-bar .bxf-stage-bar__zone { padding: 0 8px 0 0; font-weight: 600; white-space: nowrap; }
 
   /* ── Zone box and GM drawer ── */
-  .bxf.bxf-zonesui .bxf-zonesui__stage { display: flex; gap: 6px; }
-  .bxf.bxf-zonesui .bxf-zonesui__stage button { flex: 1; }
-  .bxf.bxf-zonesui .bxf-zonesui__stage .is-primary { border-color: var(--bxf-accent); color: var(--bxf-accent); }
   .bxf .bxf-gmd__sumx.is-go { border-color: var(--bxf-accent); color: var(--bxf-accent); }
 
   /* ── Scene editor ── */

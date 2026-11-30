@@ -1,6 +1,7 @@
 import { MODULE_ID } from "../../data/module.mjs";
-import { AREA_KINDS, AREA_COLORS, areaFlag, kindOfRegion, samplePath, firstForbidden } from "../../core/scene/areas.mjs";
-import { namedFields, namedChange, createNamedZones } from "./named-zones.mjs";
+import { AREA_COLORS, areaFlag, kindOfRegion, samplePath, firstForbidden } from "../../core/scene/areas.mjs";
+import { createNamedZones } from "./named-zones.mjs";
+import { createZonesPanel } from "./zones-panel.mjs";
 
 /**
  * Zones of a scene (board 98): the Zones tool in the scene's left toolbar (GM), roleplay zones (only moving inside),
@@ -19,7 +20,6 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
   const flagsOf = (r) => r._source?.flags?.[MODULE_ID] ?? {};
   const kindOf = (r) => kindOfRegion(flagsOf(r));
   let nextKind = "roleplay";
-  let ui = null; // the Zones tool overlay (GM, while the tool is on)
   let stage = null; // board 103: the roleplay stage (set by sheet-classes)
 
   // ── Roleplay zones ──────────────────────────────────────────────────────────────────────────
@@ -74,105 +74,21 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
     };
   }
 
-  function toggleUi(on) {
-    if (ui?.away) doc.removeEventListener("pointerdown", ui.away, true);
-    ui?.el.remove();
-    ui = null;
-    if (!on) return;
-    const el = doc.createElement("div");
-    el.className = "bxf bxf-zonesui";
-    doc.body.append(el);
-    ui = { el, open: null };
-    el.addEventListener("click", onUiClick);
-    el.addEventListener("change", onUiChange);
-    ui.away = (e) => { if (ui?.open && !e.target.closest?.(".bxf-zonesui__label")) { ui.open = null; draw(); } };
-    doc.addEventListener("pointerdown", ui.away, true);
-    draw();
-  }
-
-  /** The bar's X leaves the Zones tool (back to Tokens), which also removes the bar. */
+  // Board 104 A: the Zones panel (ui/scene/zones-panel) while the tool is on.
+  const panel = createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage: () => stage, next: { get: () => nextKind, set: (k) => { nextKind = k; } } });
+  function toggleUi(on) { if (on) panel.open(); else panel.close(); }
+  const draw = () => panel.draw();
+  /** The panel's X leaves the Zones tool (back to Tokens), which also closes the panel. */
   function closeTool() {
     toggleUi(false);
     env.ui?.controls?.activate?.({ control: "tokens" });
   }
-
-  function draw() {
-    if (!ui) return;
-    const sc = scene();
-    const chips = AREA_KINDS.map((k) => `<button type="button" class="bxf-zonesui__kind${k === nextKind ? " is-on" : ""}" style="--z: ${AREA_COLORS[k]}" data-area-kind="${k}">${esc(L(`BUXA.Area.Kind.${k}`))}</button>`).join("");
-    const labels = [...(sc?.regions ?? [])].map((r) => {
-      const k = kindOf(r);
-      const b = r.bounds ?? r.object?.bounds;
-      if (!b) return "";
-      const p = env.canvas.clientCoordinatesFromCanvas({ x: b.x, y: b.y });
-      const color = k ? AREA_COLORS[k] : "var(--bxf-ink-muted)";
-      const open = ui.open === r.id ? panel(r, k) : "";
-      return `<div class="bxf-zonesui__label" style="left:${Math.round(p.x)}px;top:${Math.round(p.y)}px;--z:${color}"><button type="button" data-area-open="${r.id}">${esc(k ? L(`BUXA.Area.Kind.${k}`) : L("BUXA.Area.Plain"))} · ${esc(r.name)}</button>${open}</div>`;
-    }).join("");
-    const x = `<button type="button" class="bxf-zonesui__x" data-area-close aria-label="${esc(L("BUXA.Common.Close"))}">✕</button>`;
-    ui.el.innerHTML = `<div class="bxf-zonesui__bar"><span class="bxf-zonesui__hint">${esc(L("BUXA.Area.NewKind"))}</span>${chips}${x}</div>${labels}`;
-  }
-
-  function panel(r, k) {
-    const opts = [["", L("BUXA.Area.Plain")], ...AREA_KINDS.map((x) => [x, L(`BUXA.Area.Kind.${x}`)])].map(([v, t]) => `<option value="${v}"${v === (k ?? "") ? " selected" : ""}>${esc(t)}</option>`).join("");
-    const linked = k === "teleport" && flagsOf(r).zone ? "" : k === "teleport" ? `<p>${esc(L("BUXA.Area.LinkHint"))}</p>` : "";
-    return `<div class="bxf-zonesui__box" data-area-id="${r.id}"><button type="button" class="bxf-zonesui__x" data-area-shut aria-label="${esc(L("BUXA.Common.Close"))}">✕</button><input type="text" data-area-field="name" value="${esc(r.name)}" aria-label="${esc(L("BUXA.Area.Name"))}">
-<select data-area-field="kind" aria-label="${esc(L("BUXA.Area.Type"))}">${opts}</select><p>${esc(k ? L(`BUXA.Area.Does.${k}`) : L("BUXA.Area.Does.none"))}</p>${linked}${k === "named" ? namedFields(r, L) : ""}
-${k === "roleplay" ? stageButtons(r) : ""}<button type="button" class="is-danger" data-area-remove="${r.id}">${esc(L("BUXA.Area.Remove"))}</button></div>`;
-  }
-
-  /** Board 103: Set up scenes and Start / Stop roleplay, in a roleplay zone's box. */
-  function stageButtons(r) {
-    if (!stage) return "";
-    const n = stage.count(r.id);
-    const on = stage.isLive(r.id);
-    return `<div class="bxf-zonesui__stage"><button type="button" data-area-stage="open" data-id="${r.id}">${esc(L("BUXA.Stage.SetUp"))}</button>`
-      + `<button type="button" class="is-primary" data-area-stage="${on ? "stop" : "start"}" data-id="${r.id}"${!n && !on ? " disabled" : ""}>${esc(L(on ? "BUXA.Stage.Stop" : "BUXA.Stage.Start"))}</button></div>`
-      + `<p>${esc(n ? (n === 1 ? L("BUXA.Stage.NScenesOne") : F("BUXA.Stage.NScenes", { n })) : L("BUXA.Stage.NoScenes"))}</p>`;
-  }
-
-  async function onUiClick(e) {
-    const sb = e.target.closest?.("[data-area-stage]");
-    if (sb && stage) { await stage[sb.dataset.areaStage]?.(sb.dataset.id); return draw(); }
-    if (e.target.closest?.("[data-area-close]")) return closeTool();
-    if (e.target.closest?.("[data-area-shut]")) { ui.open = null; return draw(); }
-    const kind = e.target.closest?.("[data-area-kind]");
-    if (kind) { nextKind = kind.dataset.areaKind; return draw(); }
-    const open = e.target.closest?.("[data-area-open]");
-    if (open) { ui.open = ui.open === open.dataset.areaOpen ? null : open.dataset.areaOpen; return draw(); }
-    const rm = e.target.closest?.("[data-area-remove]");
-    if (rm) {
-      const r = scene()?.regions.get(rm.dataset.areaRemove);
-      const ok = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Area.Remove") }, content: `<p>${esc(F("BUXA.Area.RemoveAsk", { name: r?.name ?? "?" }))}</p>` });
-      if (ok && r) { await r.delete(); ui.open = null; draw(); }
-    }
-  }
-
-  async function onUiChange(e) {
-    // Board 99: a Named zone's own fields.
-    const nf = e.target.closest?.("[data-area-named]");
-    const nr = nf && scene()?.regions.get(nf.closest("[data-area-id]")?.dataset.areaId);
-    if (nr) { await gateway.update(nr, namedChange(nr, nf.dataset.areaNamed, nf), { context: { action: "zone-named" } }); return draw(); }
-    const box = e.target.closest?.("[data-area-field]");
-    const r = scene()?.regions.get(box?.closest("[data-area-id]")?.dataset.areaId);
-    if (!box || !r) return;
-    if (box.dataset.areaField === "name") await gateway.update(r, { name: box.value.trim().slice(0, 80) || r.name }, { context: { action: "zone-name" } });
-    else {
-      const k = box.value;
-      const del = () => new env.foundry.data.operators.ForcedDeletion();
-      const changes = { [`flags.${MODULE_ID}.area`]: k ? areaFlag(k) : del() };
-      if (k) changes.color = AREA_COLORS[k];
-      // A plain region or another kind is no longer a linked teleport.
-      if (k !== "teleport" && flagsOf(r).zone) changes[`flags.${MODULE_ID}.zone`] = del();
-      await gateway.update(r, changes, { context: { action: "zone-kind" } });
-    }
-    draw();
-  }
+  doc.addEventListener("click", (e) => { if (e.target.closest?.(".bxf-zonesui [data-area-close]")) closeTool(); });
 
   /** A region drawn while the Zones tool is on gets the chosen kind, its colour and a name. */
   // Owner 2026-11-30: drawn zones came out as plain "Region". The Zones tool is "on" while its bar is open (ui), not
   // when Foundry's active control has our name (drawing can run under the Regions control).
-  const zonesOn = () => ui !== null;
+  const zonesOn = () => panel.isOpen();
   const zoneData = (region, data) => {
     const n = [...(region.parent?.regions ?? [])].filter((r) => kindOf(r) === nextKind).length + 1;
     return { name: data.name && !/^Region/i.test(data.name) ? data.name : `${L(`BUXA.Area.Kind.${nextKind}`)} ${n}`, color: AREA_COLORS[nextKind], [`flags.${MODULE_ID}.area`]: areaFlag(nextKind) };
@@ -183,8 +99,10 @@ ${k === "roleplay" ? stageButtons(r) : ""}<button type="button" class="is-danger
   }
   /** Fallback: a region this GM drew while the Zones tool was on that still has no kind gets it now. */
   function onCreate(region, _options, userId) {
-    if (!zonesOn() || userId !== env.game.user.id || kindOf(region)) return;
-    gateway.update(region, zoneData(region, { name: region.name }), { context: { action: "zone-new" } });
+    if (!zonesOn() || userId !== env.game.user.id) return;
+    // The new zone opens in the panel, ready to name.
+    panel.pick(region.id);
+    if (!kindOf(region)) gateway.update(region, zoneData(region, { name: region.name }), { context: { action: "zone-new" } });
   }
 
   function mount() {

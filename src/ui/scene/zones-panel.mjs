@@ -1,0 +1,143 @@
+import { MODULE_ID } from "../../data/module.mjs";
+import { AREA_KINDS, AREA_COLORS, areaFlag } from "../../core/scene/areas.mjs";
+import { namedFields, namedChange } from "./named-zones.mjs";
+
+/**
+ * The Zones tool's panel (board 104 A, owner 2026-11-30: "setting up zones is ugly and bad"). GM only, while the tool
+ * is on. Left: what the next zone is (each kind says what it does) and its shape, then every zone on this map; the
+ * picked zone opens in place: its name as the title, its kind as coloured chips, only that kind's settings, Pan to it
+ * and a quiet Remove… that asks. Each zone keeps a small tag on the map; clicking it picks the zone here.
+ * deps: { env, gateway, L, F, kindOf, flagsOf, stage() → the roleplay stage or null, next: { get(), set(k) } }
+ */
+const SHAPES = ["rectangle", "ellipse", "polygon"];
+
+export function createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage, next }) {
+  const doc = env.document;
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const scene = () => env.canvas?.scene ?? null;
+  const colorOf = (k) => (k ? AREA_COLORS[k] : "var(--bxf-ink-muted)");
+  let el = null;
+  let picked = null;
+
+  function open() {
+    close();
+    el = doc.createElement("div");
+    el.className = "bxf bxf-zonesui";
+    doc.body.append(el);
+    el.addEventListener("click", onClick);
+    el.addEventListener("change", onChange);
+    draw();
+  }
+  function close() { el?.remove(); el = null; }
+
+  /** One row's second line: what this zone is doing now. */
+  function status(r, k) {
+    const s = stage();
+    if (k === "roleplay" && s) {
+      if (s.isLive(r.id)) return L("BUXA.Stage.LiveNow");
+      const n = s.count(r.id);
+      return n ? (n === 1 ? L("BUXA.Stage.NScenesOne") : F("BUXA.Stage.NScenes", { n })) : L("BUXA.Stage.NoScenes");
+    }
+    if (k === "teleport") return flagsOf(r).zone ? L("BUXA.Area.Linked") : L("BUXA.Area.NotLinked");
+    return k ? L(`BUXA.Area.Kind.${k}`) : L("BUXA.Area.Plain");
+  }
+
+  /** The picked zone's own settings. */
+  function editor(r, k) {
+    const chips = [...AREA_KINDS, ""].map((x) => `<button type="button" class="bxf-zp__chip${x === (k ?? "") ? " is-on" : ""}" style="--z:${colorOf(x)}" data-zp-set-kind="${x}">${esc(x ? L(`BUXA.Area.Kind.${x}`) : L("BUXA.Area.None"))}</button>`).join("");
+    let own = "";
+    if (k === "teleport" && !flagsOf(r).zone) own = `<p class="bxf-zp__hint">${esc(L("BUXA.Area.LinkHint"))}</p>`;
+    if (k === "named") own = `<div class="bxf-zp__named">${namedFields(r, L)}</div>`;
+    const s = stage();
+    if (k === "roleplay" && s) {
+      const n = s.count(r.id);
+      const on = s.isLive(r.id);
+      own = `<div class="bxf-zp__btns"><button type="button" data-zp-stage="open">${esc(L("BUXA.Stage.SetUp"))}</button>`
+        + `<button type="button" class="is-primary" data-zp-stage="${on ? "stop" : "start"}"${!n && !on ? " disabled" : ""}>${esc(L(on ? "BUXA.Stage.Stop" : "BUXA.Stage.Start"))}</button></div>`;
+    }
+    return `<div class="bxf-zp__ed" style="--z:${colorOf(k)}" data-area-id="${r.id}">`
+      + `<div class="bxf-zp__edhd"><input type="text" class="bxf-zp__title" data-zp-name value="${esc(r.name)}" maxlength="80" aria-label="${esc(L("BUXA.Area.Name"))}"><button type="button" class="bxf-zonesui__x" data-zp-zone="${r.id}" aria-label="${esc(L("BUXA.Area.Fold"))}">▴</button></div>`
+      + `<div class="bxf-zp__chips">${chips}</div><p class="bxf-zp__hint">${esc(L(`BUXA.Area.Does.${k ?? "none"}`))}</p>${own}`
+      + `<div class="bxf-zp__more"><button type="button" data-zp-pan>${esc(L("BUXA.Area.PanTo"))}</button><button type="button" data-zp-remove>${esc(L("BUXA.Area.RemoveDots"))}</button></div></div>`;
+  }
+
+  function draw() {
+    if (!el) return;
+    const regions = [...(scene()?.regions ?? [])];
+    if (picked && !regions.some((r) => r.id === picked)) picked = null;
+    const nk = next.get();
+    const tool = env.ui?.controls?.tool?.name ?? "rectangle";
+    const kinds = AREA_KINDS.map((k) => `<button type="button" class="bxf-zp__kind${k === nk ? " is-on" : ""}" style="--z:${AREA_COLORS[k]}" data-zp-kind="${k}" aria-pressed="${k === nk}"><b>${esc(L(`BUXA.Area.Kind.${k}`))}</b><small>${esc(L(`BUXA.Area.Short.${k}`))}</small></button>`).join("");
+    const shapes = SHAPES.map((s) => `<button type="button" class="bxf-seg__opt${s === tool ? " is-on" : ""}" data-zp-shape="${s}">${esc(L(`BUXA.Area.Shape.${s}`))}</button>`).join("");
+    const rows = regions.map((r) => {
+      const k = kindOf(r);
+      const on = r.id === picked;
+      // The open zone is its editor (its name is the editor's title); the others are one line each.
+      return on ? editor(r, k) : `<button type="button" class="bxf-zp__row" style="--z:${colorOf(k)}" data-zp-zone="${r.id}" aria-expanded="false"><b>${esc(r.name)}</b><small>${esc(status(r, k))}</small></button>`;
+    }).join("");
+    const tags = regions.map((r) => {
+      const b = r.bounds ?? r.object?.bounds;
+      if (!b) return "";
+      const k = kindOf(r);
+      const p = env.canvas.clientCoordinatesFromCanvas({ x: b.x, y: b.y });
+      return `<button type="button" class="bxf-zp__tag${r.id === picked ? " is-on" : ""}" style="left:${Math.round(p.x)}px;top:${Math.round(p.y)}px;--z:${colorOf(k)}" data-zp-zone="${r.id}">${esc(k ? L(`BUXA.Area.Kind.${k}`) : L("BUXA.Area.Plain"))} · ${esc(r.name)}</button>`;
+    }).join("");
+    // The panel sits right of Foundry's scene controls.
+    const left = Math.round((doc.getElementById("scene-controls")?.getBoundingClientRect().right ?? 0) + 8);
+    el.innerHTML = `${tags}<aside class="bxf-zp" style="left:${left}px" aria-label="${esc(L("BUXA.Area.Tool"))}">`
+      + `<header class="bxf-zp__hd"><b>${esc(L("BUXA.Area.Tool"))}</b><button type="button" class="bxf-zonesui__x" data-area-close aria-label="${esc(L("BUXA.Common.Close"))}">✕</button></header>`
+      + `<section class="bxf-zp__sec"><span class="bxf-zp__cap">${esc(L("BUXA.Area.NewHint"))}</span><div class="bxf-zp__kinds">${kinds}</div><div class="bxf-seg bxf-seg--sm bxf-zp__shapes">${shapes}</div></section>`
+      + `<span class="bxf-zp__cap bxf-zp__cap--list">${esc(F("BUXA.Area.OnMap", { n: regions.length }))}</span>`
+      + `<div class="bxf-zp__list">${rows || `<p class="bxf-zp__none">${esc(L("BUXA.Area.NoneYet"))}</p>`}</div></aside>`;
+  }
+
+  async function onClick(e) {
+    const t = e.target;
+    const z = t.closest?.("[data-zp-zone]");
+    if (z) { picked = picked === z.dataset.zpZone ? null : z.dataset.zpZone; return draw(); }
+    const kind = t.closest?.("[data-zp-kind]");
+    if (kind) { next.set(kind.dataset.zpKind); return draw(); }
+    const shape = t.closest?.("[data-zp-shape]");
+    if (shape) { await env.ui?.controls?.activate?.({ tool: shape.dataset.zpShape }); return draw(); }
+    const r = scene()?.regions.get(t.closest?.("[data-area-id]")?.dataset.areaId ?? "");
+    if (!r) return undefined;
+    const setKind = t.closest?.("[data-zp-set-kind]");
+    if (setKind) return setKindOf(r, setKind.dataset.zpSetKind);
+    const st = t.closest?.("[data-zp-stage]");
+    if (st && stage()) { await stage()[st.dataset.zpStage]?.(r.id); return draw(); }
+    if (t.closest?.("[data-zp-pan]")) {
+      const b = r.bounds ?? r.object?.bounds;
+      if (b) env.canvas.animatePan({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+      return undefined;
+    }
+    if (t.closest?.("[data-zp-remove]")) {
+      const ok = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Area.Remove") }, content: `<p>${esc(F("BUXA.Area.RemoveAsk", { name: r.name }))}</p>` });
+      if (ok) { await r.delete(); picked = null; draw(); }
+    }
+    return undefined;
+  }
+
+  async function setKindOf(r, k) {
+    const del = () => new env.foundry.data.operators.ForcedDeletion();
+    const changes = { [`flags.${MODULE_ID}.area`]: k ? areaFlag(k) : del() };
+    if (k) changes.color = AREA_COLORS[k];
+    // A plain region or another kind is no longer a linked teleport.
+    if (k !== "teleport" && flagsOf(r).zone) changes[`flags.${MODULE_ID}.zone`] = del();
+    await gateway.update(r, changes, { context: { action: "zone-kind" } });
+    draw();
+  }
+
+  async function onChange(e) {
+    const r = scene()?.regions.get(e.target.closest?.("[data-area-id]")?.dataset.areaId ?? "");
+    if (!r) return;
+    // Board 99: a Named zone's own fields.
+    const nf = e.target.closest?.("[data-area-named]");
+    if (nf) { await gateway.update(r, namedChange(r, nf.dataset.areaNamed, nf), { context: { action: "zone-named" } }); return draw(); }
+    if (e.target.matches?.("[data-zp-name]")) { await gateway.update(r, { name: e.target.value.trim().slice(0, 80) || r.name }, { context: { action: "zone-name" } }); draw(); }
+  }
+
+  /** A newly drawn zone opens in the panel. */
+  const pick = (id) => { picked = id; draw(); };
+
+  return { open, close, draw, pick, isOpen: () => el !== null };
+}
