@@ -37,6 +37,7 @@ import { setupDna } from "../dna/dna-setup.mjs";
 import { setupForms } from "../forms/forms-setup.mjs";
 import { createSceneAreas } from "../scene/scene-areas.mjs";
 import { setupStage } from "../roleplay/stage-setup.mjs";
+import { setupButtons } from "../scene/buttons-setup.mjs";
 import { setupJournal } from "../journal/journal-setup.mjs";
 import { createWallet } from "../economy/wallet.mjs";
 import { createSelectDrops } from "../base/select-drop.mjs";
@@ -47,7 +48,7 @@ import { createSummonConfigClass } from "../summons/summon-config.mjs";
 import { notices } from "../base/notices.mjs";
 import { createDnaSettingsClass } from "../dna/dna-settings.mjs";
 import { addCanvasDropGuard } from "../../services/canvas-drops.mjs";
-export function createSheetClasses(applications, BuxaAppMixin, env, { openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false, bagAccess = null, myActor = () => null, npc = null, kill = null, looks = null, skills = null, skillsForget = null, pickMusic = null, treesTab = null, authority = null } = {}) {
+export function createSheetClasses(applications, BuxaAppMixin, env, { loot = null, openItemConfig, itemUse, progression, inventory, equipment = null, registry = null, transfers, gateway, uiState, outside, itemDisplay = null, resourceChoices = null, effects = null, effectsUi = null, playersRemoveHarmful = () => false, bagAccess = null, myActor = () => null, npc = null, kill = null, looks = null, skills = null, skillsForget = null, pickMusic = null, treesTab = null, authority = null } = {}) {
   // Set below, once the strip exists; the item sheet draws an Effect as an effect sheet (M5-7, board 16).
   let effectSheets = null;
   const fxInfo = createEffectInfo(env, { resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id });
@@ -374,6 +375,8 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { openItemCo
   // Board 96 A: the Journal codex (and the sheet that opens it).
   invTab?.setExtraMenu?.(wallet.menu);
   const journal = setupJournal({ env, gateway, BuxaAppMixin, authority });
+  areas.setButtons( // Board 105: map buttons, set up in the Zones panel.
+    setupButtons({ env, gateway, registry, loot, bagWindows, myActor, openJournal: (id) => journal.open(id), kindOf: areas.kindOf, zonesOpen: areas.zonesOpen }));
   itemUse?.addUseGate?.((item) => areas.gate(item));
   const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, forms, areas, wallet, openSummonConfig: (a) => SummonConfig.open(a), env, npc, dropTable, skillsPanel, treesTab, dnaTab, openDna: DnaSettings ? (a) => DnaSettings.open(a) : null, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
     showcase: looks && ShowcaseConfig ? { read: (a) => looks.readShowcase(a), set: (a, p) => looks.setShowcase(a, p), config: (a) => ShowcaseConfig.open(a) } : null });

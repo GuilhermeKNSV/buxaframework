@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>
+body{margin:0;background:#2b2f37}
+.wrap{width:1600px;padding:34px 40px 44px;font-family:var(--bxf-font-sans);color:#e6e9f0;display:flex;flex-direction:column;gap:12px}
+.tag{font:700 26px var(--bxf-font-display);letter-spacing:.04em}.tag b{display:inline-block;min-width:34px;height:34px;line-height:34px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:12px;padding:0 6px}
+.lead,.note{font-size:15px;color:#c9d1e0;line-height:1.5;max-width:1500px}.note{font-size:12.5px;color:#8b95a8}
+.h2{font:700 21px var(--bxf-font-display);letter-spacing:.06em;margin-top:16px;display:flex;align-items:center;gap:10px}.h2 i{font-style:normal;display:inline-flex;min-width:30px;height:30px;padding:0 6px;align-items:center;justify-content:center;background:#d9b25a;color:#1a1406;font-size:16px}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:8px}
+.cap2{font:600 11px var(--bxf-font-sans);letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}.gold{color:#d9b25a}
+.fix{border-left:3px solid #d9b25a;background:#1a1f2b;padding:10px 14px;font-size:14px;line-height:1.55;max-width:470px}
+.opt{border:1px solid #2c3652;background:#141a28;padding:10px 12px;font-size:13.5px;line-height:1.5;max-width:470px}.opt b{font:700 15px var(--bxf-font-display);letter-spacing:.05em;margin-right:8px}.opt.rec{border-color:#d9b25a}.opt .r{font-size:11px;color:#1a1406;background:#d9b25a;padding:1px 7px;text-transform:uppercase;letter-spacing:.08em}
+.fr{display:flex;align-items:center;gap:8px;font-size:12.5px;flex-wrap:wrap}.lbl{width:86px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8b95a8}
+.in{border:1px solid #3a4566;padding:3px 8px;font-size:12px;display:inline-block}.in.dim{color:#8b95a8}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.chip{padding:3px 8px;border:1px solid #3a4566;font-size:12px}.chip.on{border-color:var(--z);color:var(--z);background:color-mix(in srgb,var(--z) 14%,transparent)}
+/* map mock */
+.scr{position:relative;width:360px;height:240px;background:#3a2c20 url("file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/ui/backgrounds/setup.webp") center/cover;overflow:hidden;border:1px solid #1c2438}
+.art{position:absolute;width:70px;height:56px;left:150px;top:110px;background:url("file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/chest.svg") center/contain no-repeat;filter:sepia(1) brightness(.75);opacity:.9}
+.hot{position:absolute;left:142px;top:102px;width:86px;height:72px}
+.hot.glow{box-shadow:0 0 0 2px #ff9f5a, 0 0 22px #ff9f5aaa;background:#ff9f5a1f}
+.hot.outline{box-shadow:inset 0 0 0 1px #ff9f5acc}
+.mk{position:absolute;left:185px;top:92px;translate:-50% -100%;display:flex;align-items:center;gap:6px;padding:3px 9px 3px 4px;background:rgba(10,13,20,.9);box-shadow:inset 0 -2px 0 #ff9f5a;font:700 11px var(--bxf-font-display);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.mk img{width:18px;height:18px}
+.mk.txt{padding:3px 9px}
+.cur{position:absolute;left:200px;top:140px;width:0;height:0;border-left:8px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent;transform:rotate(-35deg)}
+.tok{position:absolute;width:30px;height:30px;border:2px solid #7cc8ff;background:#0d1220 url("file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg") center/80% no-repeat;border-radius:0}
+.ring{position:absolute;border:1px dashed #ff9f5aaa}
+/* panel */
+.pan{width:330px;background:rgba(10,13,20,.97);border:1px solid #2c3652;display:flex;flex-direction:column}
+.pan .hd{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #1c2438}.pan .hd b{font:700 14px var(--bxf-font-display);letter-spacing:.1em;text-transform:uppercase;color:#d9b25a}
+.ed{padding:10px 14px 12px 11px;display:flex;flex-direction:column;gap:9px;border-left:3px solid #ff9f5a;background:#141a28}
+.title{font:700 16px var(--bxf-font-display);border-bottom:1px dashed #3a4566;padding-bottom:3px}
+.sub{font:600 10.5px var(--bxf-font-sans);letter-spacing:.09em;text-transform:uppercase;color:#8b95a8;margin-top:4px}
+.btn{border:1px solid #3a4566;padding:4px 10px;font-size:12px;background:#0d1220}.btn.p{border-color:#d9b25a;color:#d9b25a}
+.bag{width:230px;background:#0d1220;border:1px solid #3a4566}.bag .t{padding:6px 10px;font:700 12px var(--bxf-font-display);letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid #1c2438}.bag .g{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:8px}.bag .g span{aspect-ratio:1;border:1px solid #2c3652;background:#141a28}.bag .g span.f{background:#2b2230;border-color:#7a5aa0}
+</style></head><body class="vtt game system-dnd5e theme-dark"><div class="wrap bxf">
+<div class="tag"><b>105</b>Map buttons</div>
+<div class="lead">A button makes something drawn on the map art interactive: the chest painted on the map opens a storage, the notice board opens a Board journal. No extra token, no item on top, no empty map. You draw the area, pick what it does, how it looks and when it shows.</div>
+
+<div class="h2"><i>1</i>Where buttons are made</div>
+<div class="row"><div class="col"><div class="cap2 gold">Zones panel: a Button is a new kind</div><div class="pan"><div class="hd"><b>Zones</b><span style="margin-left:auto;color:#8b95a8">✕</span></div>
+<div class="ed"><div class="title">Old chest</div>
+<div class="chips"><span class="chip" style="--z:#ff9f5a">Roleplay</span><span class="chip" style="--z:#ff9f5a">Forbidden</span><span class="chip" style="--z:#ff9f5a">Shop</span><span class="chip" style="--z:#ff9f5a">Teleport</span><span class="chip" style="--z:#ff9f5a">Named</span><span class="chip on" style="--z:#ff9f5a">Button</span><span class="chip" style="--z:#ff9f5a">None</span></div>
+<div class="sub">Does</div><div class="chips"><span class="chip on" style="--z:#ff9f5a">Storage</span><span class="chip" style="--z:#ff9f5a">Board</span><span class="chip" style="--z:#ff9f5a">Journal</span><span class="chip" style="--z:#ff9f5a">Picture</span></div>
+<div class="fr"><span class="lbl">Storage</span><span class="in" style="min-width:110px">5 × 4 · 3 items</span><span class="btn">Open</span></div>
+<div class="sub">Looks</div><div class="chips"><span class="chip" style="--z:#ff9f5a">Hidden spot</span><span class="chip on" style="--z:#ff9f5a">Marker</span><span class="chip" style="--z:#ff9f5a">Label only</span><span class="chip" style="--z:#ff9f5a">Outline</span></div>
+<div class="fr"><span class="lbl">Text</span><span class="in" style="min-width:170px">Old chest</span></div><div class="fr"><span class="lbl">Under it</span><span class="in dim" style="min-width:170px">Smells of salt</span></div><div class="fr"><span class="lbl">Icon</span><span class="in" style="min-width:0;padding:1px 4px"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/chest.svg" style="width:16px;height:16px;vertical-align:middle"></span><span class="btn">Change</span></div>
+<div class="sub">Shows</div><div class="chips"><span class="chip" style="--z:#ff9f5a">Always</span><span class="chip on" style="--z:#ff9f5a">Token near</span><span class="chip" style="--z:#ff9f5a">Mouse over</span></div><div class="fr"><span class="lbl">Near</span><span class="in" style="min-width:60px">10 ft</span></div>
+<div class="sub">Use</div><div class="chips"><span class="chip on" style="--z:#ff9f5a">Everyone</span><span class="chip" style="--z:#ff9f5a">GM only</span></div><div class="fr"><span class="lbl">Reach</span><span class="in dim" style="min-width:170px">5 ft · like picking up</span></div>
+<div style="display:flex;justify-content:space-between;color:#8b95a8;font-size:12px;margin-top:2px"><span>Pan to it</span><span>Remove…</span></div></div></div></div>
+<div class="col" style="max-width:470px">
+<div class="opt rec"><b>A</b><span class="r">Recommended</span><div>A Button is one more kind in the Zones panel: pick Button, draw round the chest on the map, then set it up in place. Same drawing tools, same list, same Pan to it / Remove. The area you draw is what players hover and click.</div></div>
+<div class="opt"><b>B</b><div>A separate Buttons tool that places a point with an icon. Simpler to place, but no area to hover, and a second tool and list that do almost the same as Zones.</div></div>
+<div class="fix"><b class="gold">Decision:</b> Settings in four short groups: <b>Does</b> (what clicking it does, and that action's own settings), <b>Looks</b>, <b>Shows</b> (when players see it), <b>Use</b> (who and how close). Each starts on a sensible default, so a new button works as soon as you pick what it does.</div>
+</div></div>
+
+<div class="h2"><i>2</i>Looks</div>
+<div class="row">
+<div class="col"><div class="cap2 gold">Hidden spot</div><div class="scr"><div class="art"></div><div class="hot glow"></div><div class="cur"></div></div><div class="note">Nothing shows; the area lights up under the mouse.</div></div>
+<div class="col"><div class="cap2 gold">Marker</div><div class="scr"><div class="art"></div><div class="mk"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/chest.svg">Old chest</div><div class="hot outline"></div></div><div class="note">An icon and a name above the spot.</div></div>
+<div class="col"><div class="cap2 gold">Label only</div><div class="scr"><div class="art"></div><div class="mk txt">Old chest</div></div><div class="note">Just the words.</div></div>
+<div class="col"><div class="cap2 gold">Outline</div><div class="scr"><div class="art"></div><div class="hot outline"></div></div><div class="note">A thin line round the area.</div></div>
+</div>
+<div class="note">Every look lights the area under the mouse and changes the cursor, so players know it can be clicked. Marker and Label take a text and an optional line under it; Marker also an icon from the image library.</div>
+
+<div class="h2"><i>3</i>Shows</div>
+<div class="row">
+<div class="col"><div class="cap2 gold">Always</div><div class="scr"><div class="art"></div><div class="mk"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/chest.svg">Old chest</div></div></div>
+<div class="col"><div class="cap2 gold">When a token is near</div><div class="scr"><div class="art"></div><div class="ring" style="left:95px;top:45px;width:180px;height:180px;border-radius:50%"></div><div class="tok" style="left:110px;top:150px"></div><div class="mk"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/chest.svg">Old chest</div></div></div>
+<div class="col"><div class="cap2 gold">When the mouse is over it</div><div class="scr"><div class="art"></div><div class="hot glow"></div><div class="cur"></div><div class="mk"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/chest.svg">Old chest</div></div></div>
+</div>
+<div class="note">'Token near' uses one of the player's tokens and a distance in feet; the GM always sees every button. A button that isn't showing can't be clicked.</div>
+
+<div class="h2"><i>4</i>Does — first version</div>
+<div class="row">
+<div class="col"><div class="cap2 gold">Player clicks the chest</div><div class="scr"><div class="art"></div><div class="hot glow"></div><div class="mk"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/chest.svg">Old chest</div><div class="tok" style="left:120px;top:150px"></div></div></div>
+<div class="col"><div class="cap2 gold">Its storage opens (like a bag)</div><div class="bag"><div class="t">Old chest</div><div class="g"><span class="f"></span><span class="f"></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class="f"></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span></div></div></div>
+<div class="col"><div class="cap2 gold">A Board button opens the board</div><div class="scr"><div class="art"></div><div class="art" style="background-image:url('file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/book.svg')"></div><div class="mk" style="left:185px"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/book.svg">Town notices</div></div></div>
+</div>
+<div class="row">
+<div class="opt rec"><b>Storage</b><span class="r">Recommended</span><div>The button has its own storage (size set by the GM, like a bag). Behind the scenes it is a hidden chest on the map, so taking, storing and moving items work exactly like ground chests today, through the GM.</div></div>
+<div class="opt rec"><b>Board · Journal · Picture</b><span class="r">Recommended</span><div>Opens a Board journal, any Codex journal, or a picture on the player's screen (the same window as 'Show to the table').</div></div>
+<div class="opt"><b>Later</b><div>Play a sound, a locked button that needs a key item, a button that only works once, teleport. Each fits the same Does list without changing the rest.</div></div>
+</div>
+<div class="note">'Reach' (Use) is how close a token must be to click it; by default the same as the world's pickup distance. Too far: a short 'Get closer' note, nothing opens.</div>
+</div></body></html>

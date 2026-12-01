@@ -413,7 +413,7 @@ Hooks.once("init", () => {
   const sheets = sheetsRef = createSheetClasses(foundry.applications, BuxaAppMixin, globalThis, {
     npc, kill: combatSvc.kill, looks: combatSvc.looks, skills: skillsSetup.skills, skillsForget: skillsSetup.forget, pickMusic: soundSetup.pickMusic, treesTab: treesSetup.sheetTab,
     openItemConfig: (item) => ItemConfig.open(item), itemUse, progression, inventory, equipment: equipmentRef, registry: runtime.registry, transfers, gateway: runtime.gateway, uiState,
-    itemDisplay: () => runtime.registry.get("itemDisplay"), authority: runtime.authority,
+    itemDisplay: () => runtime.registry.get("itemDisplay"), authority: runtime.authority, loot: lootRef,
     effects: effectRuntime, effectsUi, playersRemoveHarmful: () => runtime.registry.get("playersRemoveHarmful") === true,
     resourceChoices: () => (runtime.registry.get("progression").resources ?? []).map((r) => ({ id: r.id, label: r.label })),
     bagAccess: bagAccessRef, myActor: () => lootCanvas?.myActor(),

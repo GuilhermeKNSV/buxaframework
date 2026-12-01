@@ -18,6 +18,7 @@
   .bxf.bxf-zonesui .bxf-zp__shapes { align-self: flex-start; }
   .bxf.bxf-zonesui .bxf-zp__shapes button { height: 24px; padding: 0 9px; }
   .bxf.bxf-zonesui .bxf-zp__list { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+  .bxf.bxf-zonesui .bxf-zp__list > * { flex: none; }
   .bxf.bxf-zonesui button.bxf-zp__row { height: auto; display: flex; align-items: baseline; gap: 8px; padding: 8px 14px 8px 11px; border: 0; border-left: 3px solid var(--z); background: none; text-align: left; }
   .bxf.bxf-zonesui button.bxf-zp__row:hover { background: var(--bxf-surface-1); }
   .bxf.bxf-zonesui button.bxf-zp__row b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }

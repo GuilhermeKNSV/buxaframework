@@ -2869,6 +2869,60 @@
     "Menu": {
       "DoubleClick": "dbl-click"
     },
+    "Btn": {
+      "Does": "Does",
+      "Looks": "Looks",
+      "Shows": "Shows",
+      "Use": "Use",
+      "DoesOpt": {
+        "storage": "Storage",
+        "board": "Board",
+        "journal": "Journal",
+        "picture": "Picture"
+      },
+      "LooksOpt": {
+        "spot": "Hidden spot",
+        "marker": "Marker",
+        "label": "Label only",
+        "outline": "Outline"
+      },
+      "ShowsOpt": {
+        "always": "Always",
+        "near": "Token near",
+        "hover": "Mouse over"
+      },
+      "UseOpt": {
+        "all": "Everyone",
+        "gm": "GM only"
+      },
+      "Chest": "Chest",
+      "PickBag": "Pick a bag or chest item",
+      "Place": "Place chest",
+      "PlaceHint": "An invisible copy of that item sits at the button's centre: players open it by clicking the button.",
+      "NoBags": "No bag or chest items in the Items sidebar yet: make an item with storage first.",
+      "Placed": "Chest placed",
+      "Open": "Open",
+      "RemoveChest": "Remove chest…",
+      "RemoveChestAsk": "Remove this button's chest from the map? Whatever is inside it goes with it.",
+      "Picture": "Picture",
+      "Board": "Board",
+      "Journal": "Journal",
+      "Pick": "Pick",
+      "None": "None",
+      "NoBoards": "No Board journals yet: make one in the Codex.",
+      "NoJournals": "No journals yet.",
+      "Icon": "Icon",
+      "Text": "Text",
+      "Sub": "Under it",
+      "Near": "Near",
+      "Reach": "Reach",
+      "ReachAuto": "pickup ({d} ft)",
+      "Why": {
+        "gm-only": "Only the GM can use this.",
+        "not-ready": "This doesn't do anything yet.",
+        "too-far": "Get closer."
+      }
+    },
     "Stage": {
       "Title": "Roleplay scenes",
       "TitleOf": "Roleplay scenes · {name}",
@@ -5327,7 +5381,7 @@
       "RemoveDots": "Remove…",
       "Linked": "Linked",
       "NotLinked": "Not linked yet",
-      "Short": { "roleplay": "Only moving inside; live scenes", "forbidden": "Players can't walk in", "shop": "Ground items are for sale", "teleport": "Steps here go to another zone", "named": "Shows the place's name" },
+      "Short": { "roleplay": "Only moving inside; live scenes", "forbidden": "Players can't walk in", "shop": "Ground items are for sale", "teleport": "Steps here go to another zone", "named": "Shows the place's name", "button": "Click it: storage, board, picture" },
       "Shape": { "select": "Move / resize", "rectangle": "Rectangle", "ellipse": "Ellipse", "polygon": "Polygon" },
       "Name": "Name",
       "Type": "Type",
@@ -5338,7 +5392,8 @@
         "forbidden": "Forbidden",
         "shop": "Shop",
         "teleport": "Teleport",
-        "named": "Named"
+        "named": "Named",
+        "button": "Button"
       },
       "Does": {
         "roleplay": "Players inside can only move: no inventory, items, skills or attacks.",
@@ -5346,7 +5401,8 @@
         "shop": "Items on the ground inside are for sale. Right-click one to set its price.",
         "teleport": "Links to another teleport zone (GM drawer → Scene).",
         "none": "A plain Foundry region. Pick a type to make it a zone.",
-        "named": "Shows the place's name on the screen of the player who walks in."
+        "named": "Shows the place's name on the screen of the player who walks in.",
+        "button": "Something in the map art players can click: a chest that opens a storage, a board that opens a journal."
       },
       "LinkHint": "Not linked yet: link it in the GM drawer → Scene.",
       "RoleplayNo": "You are in a roleplay zone: only moving here.",

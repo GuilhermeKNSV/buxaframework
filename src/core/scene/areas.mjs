@@ -8,12 +8,13 @@ import { readZone } from "./zones.mjs";
  * - forbidden: walking in is refused before the token enters (black flash, the GM is told). Teleports get in.
  * - shop: ground items inside it are for sale (price on the loot record, services/shop).
  * - named (board 99): entering shows the place's name on the mover's screen (area.named, readNamed).
+ * - button (board 105): a clickable spot in the map art; its settings live in the region flag `button` (core/scene/buttons).
  * A region with `area.kind = "teleport"` is a teleport zone not linked yet (drawn from the Zones tool).
  */
 export const AREA_VERSION = 1;
-export const AREA_KINDS = Object.freeze(["roleplay", "forbidden", "shop", "teleport", "named"]);
+export const AREA_KINDS = Object.freeze(["roleplay", "forbidden", "shop", "teleport", "named", "button"]);
 export const NAMED_STYLES = Object.freeze(["center", "corner", "cinematic"]);
-export const AREA_COLORS = Object.freeze({ roleplay: "#5fd08a", forbidden: "#e07a7a", shop: "#f2ca43", teleport: "#7cc8ff", named: "#c8a0ff" });
+export const AREA_COLORS = Object.freeze({ roleplay: "#5fd08a", forbidden: "#e07a7a", shop: "#f2ca43", teleport: "#7cc8ff", named: "#c8a0ff", button: "#ff9f5a" });
 
 /** The `area` flag, read safely (unknown versions or kinds are ignored, ADR 0001). */
 export function readArea(flag) {
