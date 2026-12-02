@@ -6,7 +6,7 @@ import { ITEM_RULES_VERSION, defaultItemRules } from "../src/core/items/rules.mj
 import { makeDoc, silentLogger, ForcedDeletion } from "./stubs.mjs";
 
 const M = "buxaframework";
-function setup({ isGM = false, items = [], level } = {}) {
+function setup({ isGM = false, items = [], level, type = "character" } = {}) {
   const cfg = defaultProgressionConfig();
   cfg.attributePoints = { ...cfg.attributePoints, enabled: true, starting: 10, grant: 2, every: 1 };
   const wis = cfg.attributes.find((a) => a.id === "wis");
@@ -17,6 +17,7 @@ function setup({ isGM = false, items = [], level } = {}) {
   const actor = makeDoc({ system: { abilities: { str: { value: 10 } }, attributes: { hp: { value: 10, max: 10 } }, resources: { primary: { value: 2, max: 5 } } } });
   actor.items = items;
   actor.isOwner = true;
+  actor.type = type;
   const events = [];
   const svc = createProgression({ gateway, getConfig: () => cfg, getUser: () => ({ isGM }), now: () => 1, events: { emit: (...a) => events.push(a) }, logger });
   return { cfg, actor, svc, events, level };
@@ -82,6 +83,15 @@ describe("progression service", () => {
     const before = actor.writes.length;
     await svc.editResource(actor, "mp", "max", 8);
     expect(actor.writes.length).toBe(before);
+  });
+  it("an NPC keeps Mana (linked to Primary) in Buxa's flag: dnd5e NPCs have no Primary slot (owner 2026-12-02)", async () => {
+    const { actor, svc } = setup({ type: "npc" });
+    await svc.editResource(actor, "mp", "max", 12);
+    expect(actor._source.flags[M].resources.mp).toMatchObject({ max: 12 });
+    expect(actor._source.system.resources.primary).toEqual({ value: 2, max: 5 });
+    expect(svc.state(actor).resources.find((r) => r.id === "mp").max).toBe(12);
+    await svc.editResource(actor, "hp", "max", 30);
+    expect(actor._source.system.attributes.hp.max).toBe(30);
   });
   it("only the GM can award points", async () => {
     const { actor, svc } = setup();

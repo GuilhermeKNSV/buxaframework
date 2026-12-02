@@ -95,8 +95,14 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     };
   }
 
+  /**
+   * Where a resource lives on this actor. Owner 2026-12-02 (max edits did nothing on NPC sheets): dnd5e gives only
+   * characters the primary / secondary / tertiary slots; an NPC's resources are legendary actions and lair only, so a
+   * write there is dropped. NPCs, bosses, mobs and summons keep those resources in Buxa's actor flag instead.
+   */
+  const linkOf = (actor, res) => (["primary", "secondary", "tertiary"].includes(res.link) && actor?.type !== "character" ? "buxa" : res.link);
   function storedResource(actor, res) {
-    if (res.link === "buxa") return actor._source?.flags?.[MODULE_ID]?.resources?.[res.id];
+    if (linkOf(actor, res) === "buxa") return actor._source?.flags?.[MODULE_ID]?.resources?.[res.id];
     const p = LINK_PATHS[res.link];
     return { value: getPath(actor._source, p.value), max: getPath(actor._source, p.max) };
   }
@@ -208,7 +214,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
       const res = cfg.resources.find((x) => x.id === r.id);
       const stored = storedResource(actor, res) ?? {};
       if (stored.max === r.formulaMax) continue;
-      if (res.link === "buxa") flagRes[res.id] = { ...stored, max: r.formulaMax };
+      if (linkOf(actor, res) === "buxa") flagRes[res.id] = { ...stored, max: r.formulaMax };
       else setNested(changes, LINK_PATHS[res.link].max, r.formulaMax);
     }
     if (Object.keys(flagRes).length) await gateway.updateFlag(actor, "resources", (cur) => ({ ...(cur ?? {}), ...flagRes }), { context: { action: "progression-projection" } });
@@ -257,7 +263,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     for (const r of cfg.resources) {
       const ch = levelResourceChange(r, storedResource(actor, r), from, to, bonusFor("resource", r.id));
       if (!ch) continue;
-      if (r.link === "buxa") {
+      if (linkOf(actor, r) === "buxa") {
         await gateway.updateFlag(actor, "resources", (cur) => ({ ...(cur ?? {}), [r.id]: { max: ch.max, value: ch.value } }), { context: { action: "progression-resource" } });
       } else {
         const p = LINK_PATHS[r.link];
@@ -330,7 +336,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     const { bonusFor } = bonusIndex(actor);
     const ch = editResourceMath(res, storedResource(actor, res), bonusFor("resource", id), { field, value });
     if (!ch) return { ok: true, changed: false };
-    if (res.link === "buxa") {
+    if (linkOf(actor, res) === "buxa") {
       return gateway.updateFlag(actor, "resources", (cur) => ({ ...(cur ?? {}), [id]: { ...storedResource(actor, res), ...ch } }), { context: { action: "resource-edit" } });
     }
     const p = LINK_PATHS[res.link];
