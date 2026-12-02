@@ -118,6 +118,11 @@ export function createDirectoryClass(applications, cfg) {
 
     async _onRender(context, options) {
       await super._onRender(context, options);
+      // Owner 2026-12-02: other modules add their footer button on every render (dd-import's Universal Battlemap
+      // Import appends one in "renderSceneDirectory"). Foundry redraws the whole footer each time; Buxa often redraws
+      // only the list, so the old ones stayed and piled up. Their buttons go here; the render hook (after this) adds
+      // each one back once.
+      for (const el of [...(this.element?.querySelector(".directory-footer")?.children ?? [])]) if (![...el.classList].some((c) => c.startsWith("bxf-dir__"))) el.remove();
       // Only the sidebar's own directory wires document-wide keys and clicks; a pop-out would leave them behind (leak).
       if (!this.#selWired && !this.isPopout) {
         this.#selWired = true;
