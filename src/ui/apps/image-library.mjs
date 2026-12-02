@@ -412,6 +412,8 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
 
     #select(path) {
       this.s.selected = path;
+      // Clicked by the user in this window (not just the picture the window opened on): Ctrl + clicks add to it.
+      this.s.clicked = path;
       for (const t of this.element.querySelectorAll("[data-lib-tile]")) {
         const on = t.dataset.libTile === path;
         t.classList.toggle("is-sel", on);
@@ -446,6 +448,9 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
     /** Ctrl + click: add or remove a picture from the several being picked (numbered in the order clicked). */
     #togglePicked(path) {
       const s = this.s;
+      // Owner 2026-12-02: click one picture, then Ctrl + click two more → all three. The first one clicked normally
+      // used to be left out (only Ctrl-picked pictures counted), so three slots got two pictures, or one.
+      if (!s.picked.length && s.clicked && s.clicked !== path && s.multi > 1) s.picked = [s.clicked];
       if (s.picked.includes(path)) s.picked = s.picked.filter((p) => p !== path);
       else if (s.picked.length < s.multi) s.picked = [...s.picked, path];
       else return notices.info(F("BUXA.Lib.MultiFull", { n: s.multi }));
