@@ -2378,6 +2378,7 @@
         "effects": "Search effects",
         "characters": "Search characters",
         "npcs": "Search NPCs",
+        "actors": "Search actors",
         "scenes": "Search scenes"
       },
       "New": {
@@ -2385,6 +2386,7 @@
         "effects": "New effect",
         "characters": "New character",
         "npcs": "New NPC",
+        "actors": "New actor",
         "scenes": "New scene"
       },
       "Empty": {
@@ -2392,6 +2394,7 @@
         "effects": "No effects here yet. Create one with +.",
         "characters": "No characters here yet. Create one with +.",
         "npcs": "No NPCs here yet. Create one with +.",
+        "actors": "No actors here yet. Create one with +.",
         "scenes": "No scenes here yet. Create one with +.",
         "all": "Nothing here yet."
       },
@@ -2400,6 +2403,7 @@
         "effects": "{n} effects",
         "characters": "{n} characters · {f} folders",
         "npcs": "{n} NPCs · {f} folders",
+        "actors": "{n} actors · {f} folders",
         "scenes": "{n} scenes · {f} folders",
         "all": "{n} entries"
       },

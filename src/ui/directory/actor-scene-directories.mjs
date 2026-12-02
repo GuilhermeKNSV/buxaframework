@@ -31,7 +31,7 @@ export function sceneCard(s, o) {
   return { wide: true, thumb: s.thumb || "", bg: s.bg || "var(--bxf-surface-2)", tags, sub: size, color: "var(--bxf-line-strong)", nameColor: "var(--bxf-text-strong)" };
 }
 
-export function createActorDirectoryClass(applications, { env, gateway, openNew = null, npcPreset = () => "npc", edit = null }) {
+export function createActorDirectoryClass(applications, { env, gateway, openNew = null, edit = null }) {
   const ownerColor = (actor) => {
     const owners = (env.game.users?.contents ?? []).filter((u) => !u.isGM && actor.testUserPermission?.(u, "OWNER"));
     return owners.length === 1 ? owners[0].color?.css ?? null : null;
@@ -41,7 +41,9 @@ export function createActorDirectoryClass(applications, { env, gateway, openNew 
     // Owner 2026-11-29: right-click → Add to battle / Remove from battle.
     extraEntries: battleEntries({ env, notify: (t) => env.ui?.notifications?.info(t) }),
     Base: (apps) => apps.sidebar.tabs.ActorDirectory,
-    segments: [{ id: "characters", test: (d) => !d.npc }, { id: "npcs", test: (d) => d.npc }],
+    // Owner 2026-12-02: one list for every kind (player, NPC, boss, mob, summon); a Characters / NPCs switch on top was
+    // a pain for the GM. Folders and tabs organise them; each card already says its kind.
+    segments: [{ id: "actors", test: () => true }],
     sorts: ["manual", "name", "newest"],
     docOf: (actor, { L }) => {
       const npc = actor.type === "npc";
@@ -57,10 +59,10 @@ export function createActorDirectoryClass(applications, { env, gateway, openNew 
         card: actorCard(a, { isGM: env.game.user.isGM, isOwner: actor.isOwner === true, mine: env.game.user.character?.id === actor.id, ownerColor: ownerColor(actor), typeLabel, youLabel: L("BUXA.Dir.You"), kindLabel: (k) => L(`BUXA.Npc.Kind.${k}`) })
       };
     },
-    // Board 39 A (R21): the New actor form with presets; the Characters / NPCs switch picks the default.
-    create: (segment, folderId, dir) => (openNew
-      ? openNew({ folder: folderId, preset: segment === "npcs" ? npcPreset() : "player" })
-      : dir.documentClass.createDialog({ folder: folderId, type: segment === "npcs" ? "npc" : "character" }, {}, { position: { width: 320 } }))
+    // Board 39 A (R21): the New actor form with presets; the GM picks the kind there.
+    create: (_segment, folderId, dir) => (openNew
+      ? openNew({ folder: folderId })
+      : dir.documentClass.createDialog({ folder: folderId }, {}, { position: { width: 320 } }))
   });
 }
 
