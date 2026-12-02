@@ -31,7 +31,7 @@ import { zoneSection } from "./zone-panel.mjs";
 
 const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
-export function createGmDrawer({ env, tools, reveal, zones = null, summons = null, stage = null, act = async () => null, selection = () => [], form = () => null, sceneState = () => ({}), charTools = () => ["award", "levelUp", "levelDown", "refill", "shortRest", "longRest"] }) {
+export function createGmDrawer({ env, tools, reveal, zones = null, summons = null, stage = null, buttons = null, act = async () => null, selection = () => [], form = () => null, sceneState = () => ({}), charTools = () => ["award", "levelUp", "levelDown", "refill", "shortRest", "longRest"] }) {
   const doc = env.document;
   const L = (k) => env.game.i18n.localize(k);
   let tab = "items";
@@ -66,9 +66,19 @@ export function createGmDrawer({ env, tools, reveal, zones = null, summons = nul
     if (tab === "fx") return `${picked()}${row("applyFx")}${row("clearFx")}`;
     if (tab === "scene") {
       const s = sceneState();
-      return `<span class="bxf-gmd__cap">${L("BUXA.Gm.Rules")}</span><button type="button" class="bxf-gmd__tool" data-gmt="looting" aria-pressed="${s.looting === true}"><span><b>${L("BUXA.Gm.Tool.looting")}</b><small>${L(s.looting ? "BUXA.Gm.On" : "BUXA.Gm.Off")}</small></span><i class="bxf-gmd__switch${s.looting ? " is-on" : ""}" aria-hidden="true"></i></button>${row("distance")}<span class="bxf-gmd__cap">${L("BUXA.Gm.Tokens")}</span>${row("vision")}<span class="bxf-gmd__cap">${L("BUXA.Gm.Check")}</span>${tool("checkScene")}${zones ? zoneSection({ rows: zones.rows(), open: opened?.startsWith?.("zone:") ? opened.slice(5) : null, L, esc }) : ""}${stage ? stageList() : ""}${summons ? summonList() : ""}`;
+      return `<span class="bxf-gmd__cap">${L("BUXA.Gm.Rules")}</span><button type="button" class="bxf-gmd__tool" data-gmt="looting" aria-pressed="${s.looting === true}"><span><b>${L("BUXA.Gm.Tool.looting")}</b><small>${L(s.looting ? "BUXA.Gm.On" : "BUXA.Gm.Off")}</small></span><i class="bxf-gmd__switch${s.looting ? " is-on" : ""}" aria-hidden="true"></i></button>${row("distance")}<span class="bxf-gmd__cap">${L("BUXA.Gm.Tokens")}</span>${row("vision")}<span class="bxf-gmd__cap">${L("BUXA.Gm.Check")}</span>${tool("checkScene")}${zones ? zoneSection({ rows: zones.rows(), open: opened?.startsWith?.("zone:") ? opened.slice(5) : null, L, esc }) : ""}${buttons ? buttonList() : ""}${stage ? stageList() : ""}${summons ? summonList() : ""}`;
     }
     return `<span class="bxf-gmd__cap">${L("BUXA.Gm.Open")}</span>${tool("settings")}${tool("effects")}${tool("layout")}`;
+  }
+
+  /** Board 105: this scene's map buttons, + Button, and for each: settings, lock / unlock, pan to it. */
+  function buttonList() {
+    const rows = buttons.rows();
+    const one = (r) => `<div class="bxf-gmd__sum"><span><b>${esc(r.name)}</b><small>${esc(r.does)}${r.locked ? "" : ` · ${L("BUXA.Btn.Unlocked")}`}</small></span>`
+      + `<button type="button" class="bxf-gmd__sumx" data-btn-row="pan" data-id="${r.id}">${L("BUXA.Btn.Find")}</button>`
+      + `<button type="button" class="bxf-gmd__sumx" data-btn-row="lock" data-id="${r.id}">${L(r.locked ? "BUXA.Btn.Unlock" : "BUXA.Btn.Lock")}</button>`
+      + `<button type="button" class="bxf-gmd__sumx" data-btn-row="open" data-id="${r.id}">${L("BUXA.Btn.Edit")}</button></div>`;
+    return `<span class="bxf-gmd__cap">${L("BUXA.Btn.GmList")}</span>${rows.map(one).join("")}<button type="button" class="bxf-gmd__tool bxf-gmd__add" data-btn-row="add"><span><b>+ ${L("BUXA.Btn.Add")}</b><small>${L("BUXA.Btn.AddHint")}</small></span></button>`;
   }
 
   /** Board 103: the roleplay zones on this scene, each with Set up and Start / Stop. */
@@ -124,6 +134,7 @@ export function createGmDrawer({ env, tools, reveal, zones = null, summons = nul
     // The selection line follows the tokens the GM selects.
     env.Hooks?.on("controlToken", () => { if (open && ["chars", "fx"].includes(tab)) draw(); });
     env.Hooks?.on("updateRegion", () => { if (open && tab === "scene") draw(); });
+    env.Hooks?.on("updateScene", () => { if (open && tab === "scene") draw(); });
     root = doc.createElement("div");
     root.className = "bxf bxf-gmd";
     draw();
@@ -134,6 +145,8 @@ export function createGmDrawer({ env, tools, reveal, zones = null, summons = nul
       if (t) { tab = t.dataset.gmtab; opened = null; draw(); return; }
       if (e.target.closest("[data-gmcancel]")) { opened = null; draw(); return; }
       // Owner 2026-11-29: a teleport zone opens its form.
+      const br = e.target.closest("[data-btn-row]");
+      if (br && buttons) { Promise.resolve(buttons[br.dataset.btnRow]?.(br.dataset.id)).then(() => draw()); return; }
       const sa = e.target.closest("[data-stage-act]");
       if (sa && stage) { Promise.resolve(stage[sa.dataset.stageAct]?.(sa.dataset.id)).then(() => draw()); return; }
       const sx = e.target.closest("[data-summon-x]");

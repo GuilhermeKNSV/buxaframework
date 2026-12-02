@@ -375,8 +375,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
   // Board 96 A: the Journal codex (and the sheet that opens it).
   invTab?.setExtraMenu?.(wallet.menu);
   const journal = setupJournal({ env, gateway, BuxaAppMixin, authority });
-  areas.setButtons( // Board 105: map buttons, set up in the Zones panel.
-    setupButtons({ env, gateway, registry, loot, bagWindows, myActor, openJournal: (id) => journal.open(id), kindOf: areas.kindOf, zonesOpen: areas.zonesOpen }));
+  const buttons = setupButtons({ env, gateway, registry, loot, bagWindows, myActor, openJournal: (id) => journal.open(id), applications, BuxaAppMixin }); // Board 105: map buttons
   itemUse?.addUseGate?.((item) => areas.gate(item));
   const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, forms, areas, wallet, openSummonConfig: (a) => SummonConfig.open(a), env, npc, dropTable, skillsPanel, treesTab, dnaTab, openDna: DnaSettings ? (a) => DnaSettings.open(a) : null, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
     showcase: looks && ShowcaseConfig ? { read: (a) => looks.readShowcase(a), set: (a, p) => looks.setShowcase(a, p), config: (a) => ShowcaseConfig.open(a) } : null });
@@ -391,7 +390,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
     const data = buildTooltipContext(ctx, { quantity: item._source?.system?.quantity ?? 1, rarityLabel: L(`BUXA.Rarity.${ctx.view.rarity}`), localize: L, format: (k, d) => env.game.i18n.format(k, d) });
     return env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/item-tooltip.hbs`, data);
   }
-  return { stage, summons, journal, JournalSheet: journal.JournalSheet, cardHtml, tableShow, ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows, corpse, invTab, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null };
+  return { stage, buttons, summons, journal, JournalSheet: journal.JournalSheet, cardHtml, tableShow, ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows, corpse, invTab, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null };
 }
 
 /** What an increase targets, named from the give catalog (board 65); the raw key when the world lost it. */

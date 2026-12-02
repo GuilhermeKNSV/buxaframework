@@ -71,3 +71,52 @@ export function buttonRefusal(b, { isGM = false, nearest = Infinity, pickup = 5 
 
 /** What the marker / label says: its own text, else the zone's name. */
 export const buttonText = (b, regionName) => b.text || regionName || "";
+
+// ── The scene's buttons (owner 2026-12-02: a button is an object on the map, not a zone) ─────────
+/**
+ * Scene flag `buttons` = { schemaVersion, list: [button] }; button = the settings above plus { id, name, x, y, w, h
+ * (scene pixels: top-left corner and size), locked }. A locked button is clicked by players and passed through for
+ * the GM's other tools; an unlocked one is the GM's to drag and resize.
+ */
+export const BUTTONS_LIMIT = 200;
+const BID = /^[A-Za-z0-9]{1,32}$/;
+const px = (v, d, lo = -100000, hi = 100000) => (Number.isFinite(Number(v)) ? Math.min(hi, Math.max(lo, Math.round(Number(v)))) : d);
+
+export function readSceneButton(raw) {
+  if (!isPlainObject(raw) || !BID.test(raw.id ?? "")) return null;
+  return {
+    ...readButton({ ...raw, schemaVersion: BUTTON_VERSION }), id: raw.id, name: text(raw.name, 60) || "Button",
+    x: px(raw.x, 0), y: px(raw.y, 0), w: px(raw.w, 100, 10, 20000), h: px(raw.h, 100, 10, 20000), locked: raw.locked !== false
+  };
+}
+
+export function readSceneButtons(flag) {
+  const f = isPlainObject(flag) && flag.schemaVersion === BUTTON_VERSION ? flag : {};
+  const seen = new Set();
+  return (Array.isArray(f.list) ? f.list : []).map(readSceneButton).filter((b) => b && !seen.has(b.id) && seen.add(b.id)).slice(0, BUTTONS_LIMIT);
+}
+
+const wrap = (list) => ({ schemaVersion: BUTTON_VERSION, list });
+/** A new button: unlocked (ready to drag), centred on `at`. → { flag, id } */
+export function addSceneButton(list, { id, name, at, size = 100 }) {
+  const b = readSceneButton({ id, name, x: at.x - size / 2, y: at.y - size / 2, w: size, h: size, locked: false });
+  return { flag: wrap([...list, b].slice(0, BUTTONS_LIMIT)), id };
+}
+/** Settings fields go through buttonEdit (its rules for does / target / storage); position, size, name and lock too. */
+export function editSceneButton(list, id, field, value) {
+  return wrap(list.map((b) => {
+    if (b.id !== id) return b;
+    if (["x", "y", "w", "h"].includes(field)) return readSceneButton({ ...b, [field]: value });
+    if (field === "move") return readSceneButton({ ...b, ...value });
+    if (field === "name") return readSceneButton({ ...b, name: text(value, 60) || b.name });
+    if (field === "locked") return readSceneButton({ ...b, locked: value === true });
+    return readSceneButton({ ...b, ...buttonEdit(b, field, value), id: b.id, name: b.name, x: b.x, y: b.y, w: b.w, h: b.h, locked: b.locked });
+  }));
+}
+export const removeSceneButton = (list, id) => wrap(list.filter((b) => b.id !== id));
+/** A button zone made before buttons left the Zones panel → a scene button with the same area and settings. */
+export const buttonFromZone = (id, name, bounds, flag) => readSceneButton({ ...readButton(flag), id, name, x: bounds.x, y: bounds.y, w: bounds.width, h: bounds.height, locked: true });
+/** The point a button's chest sits on (its centre). */
+export const buttonCentre = (b) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
+/** Whether a scene point is on the button. */
+export const onButton = (b, p) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;

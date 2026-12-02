@@ -21,7 +21,6 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
   const kindOf = (r) => kindOfRegion(flagsOf(r));
   let nextKind = "roleplay";
   let stage = null; // board 103: the roleplay stage (set by sheet-classes)
-  let buttons = null; // board 105: the map buttons' settings (set by sheet-classes)
 
   // ── Roleplay zones ──────────────────────────────────────────────────────────────────────────
   /** Whether this actor stands in a roleplay zone on the viewed scene (the GM is never held). */
@@ -76,7 +75,7 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
   }
 
   // Board 104 A: the Zones panel (ui/scene/zones-panel) while the tool is on.
-  const panel = createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage: () => stage, buttons: () => buttons, next: { get: () => nextKind, set: (k) => { nextKind = k; } } });
+  const panel = createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage: () => stage, next: { get: () => nextKind, set: (k) => { nextKind = k; } } });
   function toggleUi(on) { if (on) panel.open(); else panel.close(); }
   const draw = () => panel.draw();
   /** The panel's X leaves the Zones tool (back to Tokens), which also closes the panel. */
@@ -121,5 +120,5 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
     for (const h of ["dnd5e.preRollAttackV2", "dnd5e.preRollDamageV2"]) env.Hooks.on(h, (config) => (roleplayLocked(config?.subject?.actor) ? refuse() : true));
   }
 
-  return { mount, roleplayLocked, gate, kindOf, setStage: (s) => { stage = s; }, setButtons: (b) => { buttons = b; }, zonesOpen: () => panel.isOpen() };
+  return { mount, roleplayLocked, gate, kindOf, setStage: (s) => { stage = s; }, zonesOpen: () => panel.isOpen() };
 }

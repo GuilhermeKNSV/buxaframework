@@ -7,13 +7,12 @@ import { namedFields, namedChange } from "./named-zones.mjs";
  * is on. Left: what the next zone is (each kind says what it does) and its shape, then every zone on this map; the
  * picked zone opens in place: its name as the title, its kind as coloured chips, only that kind's settings, Pan to it
  * and a quiet Remove… that asks. Each zone keeps a small tag on the map; clicking it picks the zone here.
- * deps: { env, gateway, L, F, kindOf, flagsOf, stage() → the roleplay stage or null, buttons() → the map buttons'
- *   settings (board 105) or null, next: { get(), set(k) } }
+ * deps: { env, gateway, L, F, kindOf, flagsOf, stage() → the roleplay stage or null, next: { get(), set(k) } }
  */
 // "select" is Foundry's own Select tool: click a zone on the map to move it or drag its handles to resize it.
 const SHAPES = ["select", "rectangle", "ellipse", "polygon"];
 
-export function createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage, buttons = () => null, next }) {
+export function createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage, next }) {
   const doc = env.document;
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const scene = () => env.canvas?.scene ?? null;
@@ -50,7 +49,6 @@ export function createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage, b
     let own = "";
     if (k === "teleport" && !flagsOf(r).zone) own = `<p class="bxf-zp__hint">${esc(L("BUXA.Area.LinkHint"))}</p>`;
     if (k === "named") own = `<div class="bxf-zp__named">${namedFields(r, L)}</div>`;
-    if (k === "button" && buttons()) own = buttons().html(r);
     const s = stage();
     if (k === "roleplay" && s) {
       const n = s.count(r.id);
@@ -106,7 +104,6 @@ export function createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage, b
     if (shape) { await env.ui?.controls?.activate?.({ tool: shape.dataset.zpShape }); return draw(); }
     const r = scene()?.regions.get(t.closest?.("[data-area-id]")?.dataset.areaId ?? "");
     if (!r) return undefined;
-    if (kindOf(r) === "button" && buttons() && await buttons().click(e, r)) return draw();
     const setKind = t.closest?.("[data-zp-set-kind]");
     if (setKind) return setKindOf(r, setKind.dataset.zpSetKind);
     const st = t.closest?.("[data-zp-stage]");
@@ -136,7 +133,6 @@ export function createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage, b
   async function onChange(e) {
     const r = scene()?.regions.get(e.target.closest?.("[data-area-id]")?.dataset.areaId ?? "");
     if (!r) return;
-    if (kindOf(r) === "button" && buttons() && await buttons().change(e, r)) return draw();
     // Board 99: a Named zone's own fields.
     const nf = e.target.closest?.("[data-area-named]");
     if (nf) { await gateway.update(r, namedChange(r, nf.dataset.areaNamed, nf), { context: { action: "zone-named" } }); return draw(); }

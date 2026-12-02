@@ -531,7 +531,7 @@ Hooks.once("ready", () => {
     const lootTools = createLootTools({ env: globalThis, loot: lootRef, sprites: () => lootCanvas.sprites(), hit: (x, y) => lootCanvas.hit(x, y), notify: notices.notify, L: (k) => game.i18n.localize(k), F: (k, d) => game.i18n.format(k, d) });
     const gmActions = createGmActions({ env: globalThis, vision: visionRef, progression: progressionRef, effects: effectsRef, effectRuntime, registry: runtime.registry,
       open: { settings: () => game.settings.menus.get(`${MODULE_ID}.settings`) && new (game.settings.menus.get(`${MODULE_ID}.settings`).type)().render(true), effects: () => openEffectsList(), layout: () => openEquipmentLayout?.() } });
-    createGmDrawer({ env: globalThis, tools: lootTools, zones: tpZones, summons: sheetsRef?.summons ?? null, stage: sheetsRef?.stage ?? null, reveal: { show: () => lootCanvas.showOverlay(), hide: () => lootCanvas.hideOverlay() }, ...gmActions }).mount();
+    createGmDrawer({ env: globalThis, tools: lootTools, zones: tpZones, summons: sheetsRef?.summons ?? null, stage: sheetsRef?.stage ?? null, buttons: sheetsRef?.buttons ?? null, reveal: { show: () => lootCanvas.showOverlay(), hide: () => lootCanvas.hideOverlay() }, ...gmActions }).mount();
   }
   const shown = (actor) => actor && hotbarRef.actor()?.uuid === actor.uuid;
   Hooks.on("updateUser", (user) => { if (user.id === game.user.id) hotbarRef.render(); });

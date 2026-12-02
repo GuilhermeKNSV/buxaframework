@@ -1,44 +1,40 @@
-import { MODULE_ID } from "../../data/module.mjs";
-import { readButton, buttonShows, buttonRefusal, buttonText } from "../../core/scene/buttons.mjs";
+import { buttonShows, buttonRefusal, buttonText, onButton } from "../../core/scene/buttons.mjs";
 import { AREA_COLORS } from "../../core/scene/areas.mjs";
 
 /**
- * Map buttons on the map (board 105 A): every client draws the buttons of the viewed scene from their Regions (zone
- * kind "button", settings in the region flag `button`) and acts on a click. Nothing is written here; the storage
- * opens through the ground-bag path (the GM checks reach, who may open and keys again), journals open in the Codex,
- * a picture in Foundry's picture window.
- * Drawing: one SVG for outlines and the hover glow (the region's own polygons, so ellipses and polygons light up as
- * drawn) and small HTML markers / labels, both over the map (z 15) and under Foundry's interface. Clicks are read on
- * the map itself (#board): a short left click inside a showing button acts; dragging, the GM's Zones tool and the
- * Regions layer are left alone.
- * Verified V14: RegionDocument#polygonTree.testPoint, #polygons (PIXI polygons in scene pixels), Canvas#
- * canvasCoordinatesFromClient / #clientCoordinatesFromCanvas (client/canvas/board.mjs:1969, 1981).
- * deps: { env, registry, kindOf(region), zonesOpen(), act: { storage(region, b), journal(id), picture(src, title) } }
+ * Map buttons on the map (board 105; owner 2026-12-02: a button is an object on the map, not a zone). Every client
+ * draws the viewed scene's buttons (scene flag `buttons`, core/scene/buttons) and acts on a click.
+ * - Locked: drawn as its look (marker, label, outline, or nothing until the mouse is over it) and clicked through the
+ *   map (#board) with the Tokens tool; the GM's other tools (walls, lights, drawing…) are never touched.
+ * - Unlocked (GM): a dashed box over the map to drag, a corner to resize and a lock button.
+ * - The GM right-clicks a locked button (Tokens tool) for Settings, Unlock, Remove.
+ * Verified V14: Canvas#canvasCoordinatesFromClient / #clientCoordinatesFromCanvas (client/canvas/board.mjs:1969, 1981).
+ * deps: { env, registry, list() → the scene's buttons, act: { notify, storage(b), journal(id), picture(src, title) },
+ *   gm: { move(id, { x, y, w, h }), lock(id, locked), menu(b, event) } }
  */
-export function createMapButtons({ env, registry, kindOf, zonesOpen, act }) {
+export function createMapButtons({ env, registry, list, act, gm }) {
   const doc = env.document;
   const L = (k) => env.game.i18n.localize(k);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const isGM = () => env.game.user.isGM;
   let root = null;
-  let hover = null; // region id under the mouse
+  let hover = null;
   let press = null;
+  let drag = null;
 
-  const buttons = () => [...(env.canvas?.scene?.regions ?? [])].filter((r) => kindOf(r) === "button").map((r) => ({ r, b: readButton(r._source?.flags?.[MODULE_ID]?.button) }));
-  const inside = (r, p) => { try { return r.polygonTree?.testPoint?.(p) === true; } catch { return false; } };
   const pickup = () => Number(registry.get("lootRules")?.lootDistance) || 5;
+  const tokensTool = () => (env.ui?.controls?.control?.name ?? "tokens") === "tokens";
 
-  /** Feet from the closest of my tokens on this scene to the button's area (0 inside it). */
-  function nearest(r) {
-    const b = r.bounds ?? r.object?.bounds;
+  /** Feet from the closest of my tokens on this scene to the button (0 on it). */
+  function nearest(b) {
     const grid = env.canvas?.scene?.grid;
-    if (!b || !grid?.size) return Infinity;
+    if (!grid?.size) return Infinity;
     let best = Infinity;
     for (const t of env.canvas.scene.tokens ?? []) {
       if (!t.isOwner) continue;
       const c = t.getCenterPoint?.() ?? { x: t.x, y: t.y };
-      const dx = Math.max(b.x - c.x, 0, c.x - (b.x + b.width));
-      const dy = Math.max(b.y - c.y, 0, c.y - (b.y + b.height));
+      const dx = Math.max(b.x - c.x, 0, c.x - (b.x + b.w));
+      const dy = Math.max(b.y - c.y, 0, c.y - (b.y + b.h));
       best = Math.min(best, (Math.hypot(dx, dy) / grid.size) * (grid.distance || 5));
     }
     return best;
@@ -51,62 +47,92 @@ export function createMapButtons({ env, registry, kindOf, zonesOpen, act }) {
       root = doc.createElement("div");
       root.className = "bxf bxf-mapbtns";
       root.style.setProperty("--btn", AREA_COLORS.button);
+      root.addEventListener("pointerdown", onEditDown);
       doc.body.append(root);
     }
     const o = env.canvas.clientCoordinatesFromCanvas({ x: 0, y: 0 });
     const k = (env.canvas.clientCoordinatesFromCanvas({ x: 1000, y: 0 }).x - o.x) / 1000;
-    const paths = [];
-    const marks = [];
-    for (const { r, b } of buttons()) {
-      const lit = hover === r.id;
-      if (!buttonShows(b, { isGM: isGM(), nearest: nearest(r), hover: lit })) continue;
-      const poly = (r.polygons ?? []).map((p) => `M${Array.from({ length: p.points.length / 2 }, (_, i) => `${p.points[i * 2]},${p.points[i * 2 + 1]}`).join("L")}Z`).join("");
-      const line = b.looks === "outline" || (isGM() && b.looks === "spot");
-      if (poly && (lit || line)) paths.push(`<path d="${poly}" class="${lit ? "is-lit" : ""}${b.use === "gm" ? " is-gm" : ""}"/>`);
+    const box = (b) => `left:${Math.round(o.x + b.x * k)}px;top:${Math.round(o.y + b.y * k)}px;width:${Math.round(b.w * k)}px;height:${Math.round(b.h * k)}px`;
+    const out = [];
+    for (const b of list()) {
+      if (isGM() && !b.locked) {
+        out.push(`<div class="bxf-mapbtn-edit" data-btn-id="${b.id}" style="${box(b)}"><span class="bxf-mapbtn-edit__name">${esc(b.name)}</span>`
+          + `<button type="button" class="bxf-mapbtn-edit__lock" data-btn-lock aria-label="${esc(L("BUXA.Btn.Lock"))}">${esc(L("BUXA.Btn.Lock"))}</button><i class="bxf-mapbtn-edit__grip" data-btn-grip></i></div>`);
+        continue;
+      }
+      const lit = hover === b.id;
+      if (!buttonShows(b, { isGM: isGM(), nearest: nearest(b), hover: lit })) continue;
+      const area = lit || b.looks === "outline" || (isGM() && b.looks === "spot");
+      if (area) out.push(`<div class="bxf-mapbtn-area${lit ? " is-lit" : ""}${b.use === "gm" ? " is-gm" : ""}" style="${box(b)}"></div>`);
       if (b.looks === "marker" || b.looks === "label") {
-        const bb = r.bounds ?? r.object?.bounds;
-        if (!bb) continue;
-        const p = env.canvas.clientCoordinatesFromCanvas({ x: bb.x + bb.width / 2, y: bb.y });
         const icon = b.looks === "marker" && b.icon ? `<img src="${esc(b.icon)}" alt="">` : "";
-        marks.push(`<div class="bxf-mapbtn${lit ? " is-lit" : ""}${b.use === "gm" ? " is-gm" : ""}" style="left:${Math.round(p.x)}px;top:${Math.round(p.y)}px">${icon}<span><b>${esc(buttonText(b, r.name))}</b>${b.sub ? `<small>${esc(b.sub)}</small>` : ""}</span></div>`);
+        out.push(`<div class="bxf-mapbtn${lit ? " is-lit" : ""}${b.use === "gm" ? " is-gm" : ""}" style="left:${Math.round(o.x + (b.x + b.w / 2) * k)}px;top:${Math.round(o.y + b.y * k)}px">${icon}<span><b>${esc(buttonText(b, b.name))}</b>${b.sub ? `<small>${esc(b.sub)}</small>` : ""}</span></div>`);
       }
     }
-    root.innerHTML = `<svg class="bxf-mapbtns__svg"><g transform="matrix(${k},0,0,${k},${o.x},${o.y})" style="--w:${(2 / k).toFixed(2)}">${paths.join("")}</g></svg>${marks.join("")}`;
+    root.innerHTML = out.join("");
   }
 
-  // ── Pointer ───────────────────────────────────────────────────────────────────────────────
+  // ── Unlocked buttons: drag to move, the grip to resize, Lock ─────────────────────────────────
+  function onEditDown(e) {
+    const el = e.target.closest?.("[data-btn-id]");
+    if (!el || e.button !== 0 || !isGM()) return;
+    const b = list().find((x) => x.id === el.dataset.btnId);
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.target.closest("[data-btn-lock]")) return gm.lock(b.id, true);
+    const k = (env.canvas.clientCoordinatesFromCanvas({ x: 1000, y: 0 }).x - env.canvas.clientCoordinatesFromCanvas({ x: 0, y: 0 }).x) / 1000;
+    drag = { b, el, resize: Boolean(e.target.closest("[data-btn-grip]")), sx: e.clientX, sy: e.clientY, k, next: null };
+    doc.addEventListener("pointermove", onEditMove);
+    doc.addEventListener("pointerup", onEditUp, { once: true });
+  }
+  function onEditMove(e) {
+    if (!drag) return;
+    const dx = (e.clientX - drag.sx) / drag.k;
+    const dy = (e.clientY - drag.sy) / drag.k;
+    const { b, el } = drag;
+    drag.next = drag.resize ? { w: Math.max(10, b.w + dx), h: Math.max(10, b.h + dy) } : { x: b.x + dx, y: b.y + dy };
+    if (drag.resize) { el.style.width = `${Math.round(drag.next.w * drag.k)}px`; el.style.height = `${Math.round(drag.next.h * drag.k)}px`; }
+    else el.style.translate = `${Math.round(dx * drag.k)}px ${Math.round(dy * drag.k)}px`;
+  }
+  function onEditUp() {
+    doc.removeEventListener("pointermove", onEditMove);
+    const d = drag;
+    drag = null;
+    if (d?.next) gm.move(d.b.id, { x: d.b.x, y: d.b.y, w: d.b.w, h: d.b.h, ...d.next });
+  }
+
+  // ── Locked buttons: hover and click through the map ─────────────────────────────────────────
   const onMap = (e) => Boolean(e.target?.closest?.("#board"));
-  const idle = () => !zonesOpen() && env.ui?.controls?.control?.name !== "regions";
   function hit(e) {
     const p = env.canvas.canvasCoordinatesFromClient({ x: e.clientX, y: e.clientY });
-    // The topmost (last drawn) button wins where two overlap.
-    return buttons().reverse().find(({ r, b }) => inside(r, p) && (isGM() || b.use !== "gm") && (isGM() || b.shows !== "near" || nearest(r) <= b.near)) ?? null;
+    // The last one in the list (drawn on top) wins where two overlap.
+    return [...list()].reverse().find((b) => b.locked && onButton(b, p) && (isGM() || (b.use !== "gm" && (b.shows !== "near" || nearest(b) <= b.near)))) ?? null;
   }
 
   function onMove(e) {
-    if (!env.canvas?.ready || !onMap(e) || !idle()) {
-      doc.getElementById("board")?.classList.remove("bxf-mapbtn-cursor");
-      if (hover) { hover = null; draw(); }
-      return;
-    }
-    const h = hit(e);
-    const id = h?.r.id ?? null;
+    const ok = env.canvas?.ready && onMap(e) && tokensTool() && !drag;
+    const h = ok ? hit(e) : null;
     doc.getElementById("board")?.classList.toggle("bxf-mapbtn-cursor", Boolean(h));
-    if (id !== hover) { hover = id; draw(); }
+    if ((h?.id ?? null) !== hover) { hover = h?.id ?? null; draw(); }
   }
-
-  function onDown(e) { press = e.button === 0 && onMap(e) && idle() ? { x: e.clientX, y: e.clientY } : null; }
+  function onDown(e) { press = e.button === 0 && onMap(e) && tokensTool() ? { x: e.clientX, y: e.clientY } : null; }
   async function onUp(e) {
     const p = press;
     press = null;
-    if (!p || e.button !== 0 || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 6 || !onMap(e) || !idle()) return;
-    const h = hit(e);
-    if (!h) return;
-    const why = buttonRefusal(h.b, { isGM: isGM(), nearest: nearest(h.r), pickup: pickup() });
+    if (!p || e.button !== 0 || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 6 || !onMap(e) || !tokensTool()) return;
+    const b = hit(e);
+    if (!b) return;
+    const why = buttonRefusal(b, { isGM: isGM(), nearest: nearest(b), pickup: pickup() });
     if (why) return act.notify(L(`BUXA.Btn.Why.${why}`));
-    if (h.b.does === "storage") return act.storage(h.r, h.b);
-    if (h.b.does === "picture") return act.picture(h.b.target, buttonText(h.b, h.r.name));
-    return act.journal(h.b.target);
+    if (b.does === "storage") return act.storage(b);
+    if (b.does === "picture") return act.picture(b.target, buttonText(b, b.name));
+    return act.journal(b.target);
+  }
+  function onMenu(e) {
+    if (!isGM() || !onMap(e) || !tokensTool()) return;
+    const b = hit(e);
+    if (b) gm.menu(b, e);
   }
 
   let timer = null;
@@ -116,10 +142,11 @@ export function createMapButtons({ env, registry, kindOf, zonesOpen, act }) {
     doc.addEventListener("pointermove", onMove, { passive: true });
     doc.addEventListener("pointerdown", onDown, true);
     doc.addEventListener("pointerup", onUp, true);
+    doc.addEventListener("contextmenu", onMenu, true);
     env.Hooks.on("canvasReady", () => draw());
     env.Hooks.on("canvasTearDown", () => { root?.remove(); root = null; hover = null; });
     env.Hooks.on("canvasPan", () => draw());
-    for (const h of ["createRegion", "updateRegion", "deleteRegion"]) env.Hooks.on(h, () => later(0));
+    env.Hooks.on("updateScene", (s, changes) => { if (s.id === env.canvas?.scene?.id && changes.flags?.buxaframework?.buttons !== undefined) later(0); });
     for (const h of ["moveToken", "updateToken", "createToken", "deleteToken", "refreshToken"]) env.Hooks.on(h, () => later());
   }
 

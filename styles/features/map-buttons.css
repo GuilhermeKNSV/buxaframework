@@ -2,10 +2,14 @@
    Zones panel. Over the map, under Foundry's interface; nothing here takes clicks (the map reads them). */
 @layer bxf.features {
   .bxf.bxf-mapbtns { position: fixed; inset: 0; z-index: 15; pointer-events: none; }
-  .bxf.bxf-mapbtns .bxf-mapbtns__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .bxf.bxf-mapbtns path { fill: none; stroke: color-mix(in srgb, var(--btn) 70%, transparent); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
-  .bxf.bxf-mapbtns path.is-lit { fill: color-mix(in srgb, var(--btn) 14%, transparent); stroke: var(--btn); stroke-width: 2px; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--btn) 70%, transparent)); }
-  .bxf.bxf-mapbtns path.is-gm { stroke-dasharray: 6 4; }
+  .bxf.bxf-mapbtns .bxf-mapbtn-area { position: absolute; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--btn) 70%, transparent); }
+  .bxf.bxf-mapbtns .bxf-mapbtn-area.is-lit { background: color-mix(in srgb, var(--btn) 14%, transparent); box-shadow: inset 0 0 0 2px var(--btn), 0 0 16px color-mix(in srgb, var(--btn) 60%, transparent); }
+  .bxf.bxf-mapbtns .bxf-mapbtn-area.is-gm { box-shadow: none; outline: 1px dashed color-mix(in srgb, var(--btn) 80%, transparent); outline-offset: -1px; }
+  /* Unlocked (GM): drag the box, the corner grip resizes, Lock fixes it in place. */
+  .bxf.bxf-mapbtns .bxf-mapbtn-edit { position: absolute; pointer-events: auto; cursor: move; background: color-mix(in srgb, var(--btn) 12%, transparent); outline: 2px dashed var(--btn); outline-offset: -2px; }
+  .bxf.bxf-mapbtns .bxf-mapbtn-edit__name { position: absolute; left: 0; top: 0; translate: 0 -100%; padding: 2px 8px; background: var(--btn); color: var(--bxf-surface-0); font: 700 11px var(--bxf-font-sans); letter-spacing: 0.06em; white-space: nowrap; }
+  .bxf.bxf-mapbtns button.bxf-mapbtn-edit__lock { position: absolute; right: 0; top: 0; translate: 0 -100%; height: 20px; min-height: 0; margin: 0; padding: 0 8px; border: 0; border-radius: 0; background: var(--bxf-surface-0); color: var(--btn); font: 700 11px var(--bxf-font-sans); line-height: 1; cursor: pointer; }
+  .bxf.bxf-mapbtns .bxf-mapbtn-edit__grip { position: absolute; right: -6px; bottom: -6px; width: 12px; height: 12px; background: var(--btn); cursor: nwse-resize; }
   .bxf.bxf-mapbtns .bxf-mapbtn { position: absolute; translate: -50% calc(-100% - 6px); display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 5px; background: color-mix(in srgb, var(--bxf-surface-0) 92%, transparent); box-shadow: inset 0 -2px 0 var(--btn), 0 4px 12px rgb(0 0 0 / 0.45); color: var(--bxf-ink); white-space: nowrap; transition: box-shadow 0.15s, translate 0.15s; }
   .bxf.bxf-mapbtns .bxf-mapbtn:not(:has(img)) { padding-left: 10px; }
   .bxf.bxf-mapbtns .bxf-mapbtn img { width: 20px; height: 20px; border: 0; object-fit: contain; }
@@ -16,15 +20,30 @@
   .bxf.bxf-mapbtns .bxf-mapbtn.is-gm { opacity: 0.7; }
   #board.bxf-mapbtn-cursor { cursor: pointer; }
 
-  /* Settings (Zones panel) */
-  .bxf.bxf-zonesui .bxf-zp__btn { display: flex; flex-direction: column; gap: 7px; }
-  .bxf.bxf-zonesui .bxf-zp__sub { margin-top: 4px; color: var(--bxf-ink-muted); font: 600 10.5px var(--bxf-font-sans); letter-spacing: 0.09em; text-transform: uppercase; }
-  .bxf.bxf-zonesui .bxf-zp__f { display: flex; align-items: center; gap: 6px; font-weight: 500; }
-  .bxf.bxf-zonesui .bxf-zp__f > span:first-child { flex: none; width: 58px; color: var(--bxf-ink-muted); font-size: 11.5px; }
-  .bxf.bxf-zonesui .bxf-zp__f :is(input[type="text"], select) { flex: 1; min-width: 0; height: 26px; border-radius: 0; }
-  .bxf.bxf-zonesui .bxf-zp__f input[type="number"] { width: 64px; height: 26px; border-radius: 0; }
-  .bxf.bxf-zonesui .bxf-zp__val { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bxf-text-body); }
-  .bxf.bxf-zonesui .bxf-zp__unit { color: var(--bxf-ink-faint); font-size: 11.5px; }
-  .bxf.bxf-zonesui .bxf-zp__icon { width: 22px; height: 22px; border: 0; object-fit: contain; }
-  .bxf.bxf-zonesui .bxf-zp__btn > button.is-primary { align-self: flex-start; border-color: var(--bxf-accent); color: var(--bxf-accent); }
+  /* Settings window (the same pieces as the Zones panel) */
+  .bxf.bxf-button-settings .bxf-zp__btn { display: flex; flex-direction: column; gap: 7px; }
+  .bxf.bxf-button-settings .bxf-zp__sub { margin-top: 4px; color: var(--bxf-ink-muted); font: 600 10.5px var(--bxf-font-sans); letter-spacing: 0.09em; text-transform: uppercase; }
+  .bxf.bxf-button-settings .bxf-zp__f { display: flex; align-items: center; gap: 6px; font-weight: 500; }
+  .bxf.bxf-button-settings .bxf-zp__f > span:first-child { flex: none; width: 58px; color: var(--bxf-ink-muted); font-size: 11.5px; }
+  .bxf.bxf-button-settings .bxf-zp__f :is(input[type="text"], select) { flex: 1; min-width: 0; height: 26px; border-radius: 0; }
+  .bxf.bxf-button-settings .bxf-zp__f input[type="number"] { width: 64px; height: 26px; border-radius: 0; }
+  .bxf.bxf-button-settings .bxf-zp__val { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bxf-text-body); }
+  .bxf.bxf-button-settings .bxf-zp__unit { color: var(--bxf-ink-faint); font-size: 11.5px; }
+  .bxf.bxf-button-settings .bxf-zp__icon { width: 22px; height: 22px; border: 0; object-fit: contain; }
+  .bxf.bxf-button-settings .bxf-zp__btn > button.is-primary { align-self: flex-start; border-color: var(--bxf-accent); color: var(--bxf-accent); }
+  .bxf.bxf-button-settings .window-content { padding: 12px 14px; }
+  .bxf.bxf-button-settings .bxf-btnwin { display: flex; flex-direction: column; gap: 8px; font: 500 12.5px var(--bxf-font-sans); }
+  .bxf.bxf-button-settings input.bxf-zp__title { height: 32px; padding: 0 2px; border: 0; border-bottom: 1px dashed var(--bxf-line-strong); border-radius: 0; background: none; color: var(--bxf-text-strong); font: 700 17px var(--bxf-font-display); }
+  .bxf.bxf-button-settings input.bxf-zp__title:focus { border-bottom-color: var(--bxf-accent); outline: none; box-shadow: none; }
+  .bxf.bxf-button-settings .bxf-zp__chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .bxf.bxf-button-settings button { height: 26px; min-height: 0; margin: 0; padding: 0 10px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-ink); font: 600 12px var(--bxf-font-sans); line-height: 1; box-shadow: none; transition: background-color 0.12s, border-color 0.12s; }
+  .bxf.bxf-button-settings button.bxf-zp__chip { height: 24px; padding: 0 8px; background: var(--bxf-surface-0); font-size: 11.5px; }
+  .bxf.bxf-button-settings button.bxf-zp__chip.is-on { border-color: var(--z); color: var(--z); background: color-mix(in srgb, var(--z) 14%, var(--bxf-surface-0)); }
+  .bxf.bxf-button-settings .bxf-zp__hint { margin: 0; color: var(--bxf-text-body); line-height: 1.4; }
+  .bxf.bxf-button-settings .bxf-zp__more { display: flex; justify-content: space-between; margin-top: 4px; }
+  .bxf.bxf-button-settings .bxf-zp__more button { height: 22px; padding: 0; border-color: transparent; background: none; color: var(--bxf-ink-muted); font-weight: 500; }
+  .bxf.bxf-button-settings .bxf-zp__more button:hover { color: var(--bxf-ink); }
+  .bxf.bxf-button-settings .bxf-zp__more button[data-btn-act="remove"]:hover, .bxf.bxf-button-settings .bxf-zp__more button[data-btn-act="unplace"]:hover { color: var(--bxf-invalid); }
+  .bxf .bxf-gmd__add { border-style: dashed; }
+  .bxf.bxf-button-settings .bxf-zp__f input[data-btn="reach"] { width: 120px; }
 }

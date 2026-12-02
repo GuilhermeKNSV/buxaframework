@@ -52,3 +52,31 @@ describe("map buttons (board 105)", () => {
     expect(buttonText(readButton(undefined), "Button 1")).toBe("Button 1");
   });
 });
+
+import { readSceneButtons, addSceneButton, editSceneButton, removeSceneButton, buttonFromZone, onButton, buttonCentre } from "../src/core/scene/buttons.mjs";
+
+describe("scene buttons (owner 2026-12-02: objects on the map)", () => {
+  it("adds an unlocked button centred on the point, renames, moves, locks and removes it", () => {
+    let list = readSceneButtons(undefined);
+    let { flag } = addSceneButton(list, { id: "b1", name: "Old chest", at: { x: 500, y: 300 } });
+    list = readSceneButtons(flag);
+    expect(list[0]).toMatchObject({ id: "b1", name: "Old chest", x: 450, y: 250, w: 100, h: 100, locked: false, does: "storage" });
+    list = readSceneButtons(editSceneButton(list, "b1", "name", "  Sea chest "));
+    expect(list[0].name).toBe("Sea chest");
+    list = readSceneButtons(editSceneButton(list, "b1", "move", { x: 10, y: 20, w: 300 }));
+    expect(list[0]).toMatchObject({ x: 10, y: 20, w: 300, h: 100 });
+    list = readSceneButtons(editSceneButton(list, "b1", "locked", true));
+    expect(list[0].locked).toBe(true);
+    list = readSceneButtons(editSceneButton(list, "b1", "does", "journal"));
+    expect(list[0]).toMatchObject({ does: "journal", name: "Sea chest", x: 10, locked: true });
+    expect(onButton(list[0], { x: 100, y: 50 })).toBe(true);
+    expect(onButton(list[0], { x: 400, y: 50 })).toBe(false);
+    expect(buttonCentre(list[0])).toEqual({ x: 160, y: 70 });
+    expect(readSceneButtons(removeSceneButton(list, "b1"))).toEqual([]);
+  });
+
+  it("turns an old button zone into a locked scene button with its settings", () => {
+    const b = buttonFromZone("z1", "Notice", { x: 5, y: 6, width: 70, height: 80 }, { schemaVersion: 1, does: "board", target: "j1" });
+    expect(b).toMatchObject({ id: "z1", name: "Notice", x: 5, y: 6, w: 70, h: 80, locked: true, does: "board", target: "j1" });
+  });
+});
