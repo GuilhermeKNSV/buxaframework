@@ -24,7 +24,9 @@ export function buildInventoryContext(board, { editable, localize, format, plain
       id: it.id, name: it.name, img: stack?.img ?? it.img, color: rarityColorVar(it.rarity),
       pile: stack?.layers ? stack.layers.map((l) => ({ style: layerStyle(l) })) : null,
       qty: it.quantity > 1 ? `×${it.quantity}` : "",
-      left: (it.x ?? 0) * CELL, top: (it.y ?? 0) * CELL, width: w * CELL, height: h * CELL,
+      // Simple mode (one item per slot): the item is the slot's size (cell − 6, set 3px in by CSS), not the whole cell —
+      // its inline size used to beat the CSS and spill over the slot (owner 2026-12-02, NPC inventories).
+      left: (it.x ?? 0) * CELL, top: (it.y ?? 0) * CELL, width: complex ? w * CELL : CELL - 6, height: complex ? h * CELL : CELL - 6,
       cells: rect ? turned.map(([x, y], i, all) => ({ left: x * CELL, top: y * CELL, edges: cellEdges(all)[i] })) : null,
       clip: rect ? shapeClip(turned, CELL) : "none",
       imgW: base.w * CELL - 10, imgH: base.h * CELL - 10,
