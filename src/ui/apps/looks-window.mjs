@@ -2,7 +2,7 @@ import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 import { fillSlots, swapSlots, wirePictureSlots } from "../base/picture-slots.mjs";
-import { ANIMS, LOOK_LIMITS } from "../../core/looks/looks.mjs";
+import { ANIMS, LOOK_LIMITS, ORIGINAL_LOOK } from "../../core/looks/looks.mjs";
 import { thumbOf, thumbStyle } from "../../core/items/thumb.mjs";
 import { wireThumbEditor } from "./thumb-editor.mjs";
 
@@ -53,9 +53,12 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, open
 
     async _prepareContext() {
       const l = looks.read(this.actor);
-      if (!l.cards.some((c) => c.id === this.selected)) this.selected = l.worn ?? l.cards[0]?.id ?? null;
+      if (!l.cards.some((c) => c.id === this.selected) && !(this.selected === ORIGINAL_LOOK && l.base)) this.selected = l.worn ?? (l.base ? ORIGINAL_LOOK : l.cards[0]?.id ?? null);
       const card = l.cards.find((c) => c.id === this.selected) ?? null;
+      // Owner 2026-12-02: the character's own look (saved before the first look was worn), first in the list.
+      const original = l.base ? { ...l.base, on: this.selected === ORIGINAL_LOOK, worn: l.worn === null } : null;
       return {
+        original, originalSel: original?.on ? original : null,
         countLabel: l.cards.length ? F("BUXA.Lk.Count", { n: l.cards.length }) : L("BUXA.Lk.CountNone"),
         cards: l.cards.map((c) => ({ ...c, on: c.id === this.selected, worn: c.id === l.worn, animLabel: animLabel(c.anim) })),
         canAdd: l.cards.length < LOOK_LIMITS.cards,

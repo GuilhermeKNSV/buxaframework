@@ -151,4 +151,10 @@
   @media (prefers-reduced-motion: reduce) {
     .bxf .bxf-lk__tk[data-anim] { animation-name: bxf-lk-fade; animation-duration: 250ms; }
   }
+  /* Owner 2026-12-02: the character's own look, first in the list (not editable; Wear original puts it back). */
+  .bxf .window-content button.bxf-lk__card.is-original { border-style: dashed; }
+  .bxf .bxf-lk__orig { display: flex; flex-direction: column; gap: 12px; }
+  .bxf .bxf-lk__origpics { display: flex; align-items: flex-end; gap: 12px; }
+  .bxf .bxf-lk__origpics img { max-height: 220px; max-width: 60%; border: 0; object-fit: contain; }
+  .bxf .bxf-lk__origpics img.is-token { width: 72px; height: 72px; }
 }

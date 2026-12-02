@@ -25,6 +25,8 @@ const full = (sel, worn = "a") => {
   const card = cards.find((c) => c.id === sel);
   return {
     countLabel: format("BUXA.Lk.Count", { n: cards.length }),
+    // Owner 2026-12-02: the character's own look, saved before the first look was worn.
+    original: { token: T("humanoid/Commoner.webp"), art: T("humanoid/Commoner.webp"), name: "Aria Vel", on: false, worn: false },
     cards: cards.map((c) => ({ ...c, on: c.id === sel, worn: c.id === worn, animLabel: anim(c.anim) })),
     canAdd: true, card: { ...card, worn: card.id === worn },
     banner: card.art ? { zoom: 140, x: 50, y: 12, rot: 0, fit: "fill", set: true, style: "--tz:1.4;--tx:50%;--ty:12%" } : null,

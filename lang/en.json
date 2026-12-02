@@ -3474,6 +3474,10 @@
       "NewName": "Look {n}",
       "Worn": "WORN",
       "WornShort": "worn",
+      "Original": "Original",
+      "OriginalShort": "their own look",
+      "OriginalHint": "The character's own token, portrait, name and showcase from before a look was first worn. Wear it to go back.",
+      "WearOriginal": "Wear original",
       "Name": "Look name",
       "Pictures": "Pictures",
       "Token": "Token",
@@ -3533,6 +3537,7 @@
       },
       "Fail": {
         "full": "This character has the most looks it can have (24).",
+        "no-original": "No original look saved yet: it is saved the first time a look is worn.",
         "missing": "That look is gone.",
         "empty": "This look has no pictures yet.",
         "bad-anim": "Unknown animation.",

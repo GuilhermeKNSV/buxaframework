@@ -51,11 +51,23 @@ export function readCard(c) {
 }
 
 /** The actor's looks (ADR 0001: anything unreadable is left out, never misread). */
+/**
+ * The character's own look (owner 2026-12-02: wearing a look overwrote the actor's token, portrait and name with no
+ * way back). Saved just before a look is worn while the character wears its own: { token, art, name, show, fit,
+ * subtitle }. Wearing it (ORIGINAL_LOOK) puts them back. null until a look has been worn once.
+ */
+export const ORIGINAL_LOOK = "__original";
+export function readBase(b) {
+  if (!isPlainObject(b)) return null;
+  const out = { token: path(b.token), art: path(b.art), name: typeof b.name === "string" ? b.name.trim().slice(0, CHAR_NAME_MAX) : "", show: path(b.show), fit: readFit(b.fit), subtitle: typeof b.subtitle === "string" ? b.subtitle.trim().slice(0, SUBTITLE_MAX) : "" };
+  return out.token || out.art || out.name ? out : null;
+}
+
 export function readLooks(flag) {
-  if (!isPlainObject(flag) || flag.schemaVersion !== LOOKS_VERSION || !Array.isArray(flag.cards)) return { schemaVersion: LOOKS_VERSION, worn: null, cards: [] };
+  if (!isPlainObject(flag) || flag.schemaVersion !== LOOKS_VERSION || !Array.isArray(flag.cards)) return { schemaVersion: LOOKS_VERSION, worn: null, cards: [], base: null };
   const cards = flag.cards.map(readCard).filter(Boolean).slice(0, LOOK_LIMITS.cards);
   const worn = cards.some((c) => c.id === flag.worn) ? flag.worn : null;
-  return { schemaVersion: LOOKS_VERSION, worn, cards };
+  return { schemaVersion: LOOKS_VERSION, worn, cards, base: readBase(flag.base) };
 }
 
 /**
@@ -118,6 +130,15 @@ export function applyLook(flag, a) {
     case "wear": {
       if (!find(a.id)) return { ok: false, reason: "missing" };
       return { ok: true, looks: { ...l, worn: a.id } };
+    }
+    case "base": {
+      // Owner 2026-12-02: the character's own look, saved before a look replaces it.
+      const base = readBase(a.value);
+      return base ? { ok: true, looks: { ...l, base } } : { ok: false, reason: "empty" };
+    }
+    case "wearBase": {
+      if (!l.base) return { ok: false, reason: "no-original" };
+      return { ok: true, looks: { ...l, worn: null } };
     }
     default: return { ok: false, reason: "unknown" };
   }

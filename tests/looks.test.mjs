@@ -101,6 +101,19 @@ describe("looks service", () => {
     expect(other._source.texture.src).toBe("x.webp");
     expect(looks.read(actor).worn).toBe("w");
   });
+  it("the character's own look is saved before the first look and can be worn back (owner 2026-12-02)", async () => {
+    const { actor, linked, looks } = world();
+    actor._source.name = "Cam";
+    await looks.act(actor, { type: "add", id: "w", name: "Wolf", token: "wolf.webp", art: "wolf-art.webp", charName: "" });
+    await looks.wearOnActor(actor, "w");
+    expect(looks.read(actor).base).toMatchObject({ token: "old-tok.webp", art: "old-art.webp", name: "Cam" });
+    expect(actor._source.img).toBe("wolf-art.webp");
+    expect((await looks.wearOnActor(actor, "__original")).ok).toBe(true);
+    expect(actor._source.img).toBe("old-art.webp");
+    expect(actor._source.prototypeToken.texture.src).toBe("old-tok.webp");
+    expect(linked._source.texture.src).toBe("old-tok.webp");
+    expect(looks.read(actor).worn).toBe(null);
+  });
   it("a look can rename the character: sheet, prototype token and linked tokens; empty keeps the name", async () => {
     const { actor, linked, looks } = world();
     actor._source.name = "Cam";
@@ -167,3 +180,19 @@ describe("token right-click looks strip", () => {
   });
 });
 
+
+import { readLooks as readLooksB, applyLook as applyLookB, ORIGINAL_LOOK } from "../src/core/looks/looks.mjs";
+describe("the character's own look (owner 2026-12-02)", () => {
+  it("is saved, then worn back (worn goes to null); nothing saved means it can't be worn", () => {
+    expect(ORIGINAL_LOOK).toBe("__original");
+    let l = applyLookB(undefined, { type: "add", id: "wolf", name: "Wolf", token: "w.webp" }).looks;
+    expect(applyLookB(l, { type: "wearBase" })).toEqual({ ok: false, reason: "no-original" });
+    l = applyLookB(l, { type: "base", value: { token: "me.webp", art: "me-full.webp", name: "Aria", fit: { scale: 120 } } }).looks;
+    l = applyLookB(l, { type: "wear", id: "wolf" }).looks;
+    expect(readLooksB(l)).toMatchObject({ worn: "wolf", base: { token: "me.webp", art: "me-full.webp", name: "Aria" } });
+    l = applyLookB(l, { type: "wearBase" }).looks;
+    expect(readLooksB(l).worn).toBe(null);
+    expect(readLooksB(l).base.token).toBe("me.webp");
+    expect(applyLookB(l, { type: "base", value: { token: "javascript:x" } })).toEqual({ ok: false, reason: "empty" });
+  });
+});

@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../data/module.mjs";
-import { readLooks, applyLook, readActorShowcase, withActorShowcase } from "../core/looks/looks.mjs";
+import { readLooks, applyLook, readActorShowcase, withActorShowcase, ORIGINAL_LOOK } from "../core/looks/looks.mjs";
 
 /**
  * Looks (board 43): edit an actor's cards and wear one. Wearing sets the full-body picture (actor image: sheet and
@@ -50,12 +50,39 @@ export function createLooks({ gateway, scene = () => null }) {
     return { ok: true, card };
   }
 
+  /**
+   * Owner 2026-12-02: before a look replaces the character's own pictures and name, they are saved as its Original
+   * (again each time it goes from its own look to a card, so changes made meanwhile are kept).
+   */
+  async function saveOriginal(actor, tokenDoc = null) {
+    if (read(actor).worn !== null) return;
+    const s = readShowcase(actor);
+    await act(actor, { type: "base", value: { token: tokenDoc?._source?.texture?.src ?? actor._source?.prototypeToken?.texture?.src ?? "", art: actor._source?.img ?? "", name: actor._source?.name ?? actor.name ?? "", show: s.img, fit: s.fit, subtitle: s.subtitle } });
+  }
+
+  /** Puts the character's own look back (from the sheet, or from one token). */
+  async function wearOriginal(actor, tokenDoc = null) {
+    const base = read(actor).base;
+    if (!base) return { ok: false, reason: "no-original" };
+    const changes = { ...(base.art ? { img: base.art } : {}), ...(base.name ? { name: base.name } : {}) };
+    const tok = { token: base.token, charName: base.name, anim: "pop" };
+    if (!tokenDoc && (base.token || base.name)) changes.prototypeToken = { ...(base.token ? { texture: { src: base.token } } : {}), ...(base.name ? { name: base.name } : {}) };
+    if (Object.keys(changes).length) await gateway.update(actor, changes, { context: { action: "look" } });
+    await setShowcase(actor, { img: base.show, fit: base.fit, subtitle: base.subtitle });
+    const tokens = tokenDoc ? [tokenDoc] : (scene()?.tokens?.filter?.((t) => t.actorLink && t.actorId === actor.id) ?? []);
+    if (base.token || base.name) for (const t of tokens) await setToken(t, tok);
+    const marked = await act(actor, { type: "wearBase" });
+    return marked.ok ? { ok: true, original: true } : marked;
+  }
+
   async function wearOnActor(actor, id) {
     // Refused before anything is written (the look is only marked worn at the end, after the pictures).
     if (!actor?.isOwner) return { ok: false, reason: "not-allowed" };
+    if (id === ORIGINAL_LOOK) return wearOriginal(actor);
     const c = cardOf(actor, id);
     if (!c.ok) return c;
     const { card } = c;
+    await saveOriginal(actor);
     // The pictures, name and showcase change first; the look is marked worn last, so anyone reacting to the change of
     // look (the boss showcase) already sees the new pictures.
     const changes = {};
@@ -75,9 +102,11 @@ export function createLooks({ gateway, scene = () => null }) {
   async function wearOnToken(tokenDoc, id) {
     const actor = tokenDoc?.actor;
     if (!actor || !tokenDoc.isOwner) return { ok: false, reason: "not-allowed" };
+    if (id === ORIGINAL_LOOK) return wearOriginal(actor, tokenDoc);
     const c = cardOf(actor, id);
     if (!c.ok) return c;
     const { card } = c;
+    await saveOriginal(actor, tokenDoc);
     const changes = {};
     if (card.art) changes.img = card.art;
     if (card.charName) changes.name = card.charName;

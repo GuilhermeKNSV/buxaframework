@@ -45,17 +45,20 @@ export function addLooksStrip(root, token, { looks, L, warn = () => {}, doc }) {
   btn.innerHTML = '<i class="fa-solid fa-masks-theater" inert></i>';
   const strip = doc.createElement("div");
   strip.className = "bxf bxf-lk-hud";
-  for (const c of l.cards) {
+  // Owner 2026-12-02: the character's own look comes first once a look has been worn, so it can go back.
+  const list = l.base ? [{ id: "__original", name: L("BUXA.Lk.Original"), token: l.base.token, art: l.base.art, original: true }, ...l.cards] : l.cards;
+  for (const c of list) {
     const b = doc.createElement("button");
     b.type = "button";
     b.dataset.lookId = c.id;
-    if (c.id === l.worn) b.classList.add("is-on");
+    const worn = c.original ? l.worn === null : c.id === l.worn;
+    if (worn) b.classList.add("is-on");
     const i = doc.createElement("i");
     if (c.token || c.art) { const img = doc.createElement("img"); img.src = c.token || c.art; img.alt = ""; i.append(img); }
     const name = doc.createElement("span");
     name.textContent = c.name;
     const small = doc.createElement("small");
-    small.textContent = c.id === l.worn ? L("BUXA.Lk.WornShort") : L(`BUXA.Lk.Anims.${c.anim}.Name`);
+    small.textContent = worn ? L("BUXA.Lk.WornShort") : c.original ? L("BUXA.Lk.OriginalShort") : L(`BUXA.Lk.Anims.${c.anim}.Name`);
     b.append(i, name, small);
     strip.append(b);
   }
