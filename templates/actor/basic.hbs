@@ -26,7 +26,6 @@
         <span class="bxf-ps__grip" aria-hidden="true">⋮⋮</span>
         <span class="bxf-ps__tier"><b>{{tierN}}</b><small>{{tag}}</small></span>
         <button type="button" class="bxf-ps__attr-name" data-action="bxfRollMenu" data-kind="attribute" data-id="{{id}}" aria-label="{{label}}">{{label}}</button>
-        {{#if editedMark}}<button type="button" class="bxf-npc-mark" data-npc-clear="{{id}}" aria-label="{{localize "BUXA.Npc.ClearEdited"}}">{{localize "BUXA.Npc.Edited"}} ✕</button>{{/if}}
         {{#if ../editable}}<button type="button" class="bxf-ps__step" data-action="bxfRefund" data-id="{{id}}" {{#unless canRefund}}disabled{{/unless}} aria-label="{{localize "BUXA.Sheet.Refund"}}">−</button>{{/if}}
         <button type="button" class="bxf-ps__val" data-action="bxfAddPoints" data-pool="attribute" data-id="{{id}}" data-bxf-roll="attr-{{id}}" {{#unless canSpend}}disabled{{/unless}}>{{value}}</button>
         {{#if ../editable}}

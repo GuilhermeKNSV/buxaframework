@@ -23,6 +23,9 @@ export function startParts(id, { L, F, resource, attribute, field }) {
  * always set next: picture, name, rarity, what it is (items) or a ready setup (effects), and where it lands.
  * deps: { env, effects: { create }, openConfig(item), openEffectEditor(item), resourceLabel(id), healthResource() }
  */
+const LAST_KEY = "bxf-new-last";
+const LAST_FIELDS = Object.freeze({ item: ["rarity", "kind", "skill"], effect: ["rarity", "start", "nature"], actor: ["preset"] });
+
 export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, openConfig, openEffectEditor, resourceLabel = (id) => id, healthResource = () => "hp" }) {
   const presets = () => actorPresets((env.CONFIG.Actor.documentClass.TYPES ?? ["character", "npc"]).filter((t) => t !== "base"));
   const presetLabel = (p) => (p.id.startsWith("type:") ? L(env.CONFIG.Actor.typeLabels?.[p.type] ?? p.type) : L(`BUXA.New.Preset.${p.id}`));
@@ -50,11 +53,24 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
       const fx = options.mode === "effect";
       const mode = ["effect", "actor"].includes(options.mode) ? options.mode : "item";
       this.d = { mode, folder: options.folder ?? null, name: "", img: "", rarity: fx ? "rare" : "common", kind: "weapon", skill: "", start: "dot", nature: "harmful", preset: options.preset ?? "player" };
+      // Owner 2026-12-02: making 20 mobs in a row, the window kept opening on Player. It starts on the choices made
+      // last time for this kind of document (this browser only); a preset asked for by the caller still wins.
+      const last = NewDocument.#last()[mode] ?? {};
+      for (const k of LAST_FIELDS[mode]) if (typeof last[k] === "string" && !(k === "preset" && options.preset)) this.d[k] = last[k];
+    }
+    static #last() { try { return JSON.parse(env.localStorage?.getItem?.(LAST_KEY) ?? "{}") ?? {}; } catch { return {}; } }
+    #remember() {
+      try {
+        const all = NewDocument.#last();
+        all[this.d.mode] = Object.fromEntries(LAST_FIELDS[this.d.mode].map((k) => [k, this.d[k]]));
+        env.localStorage?.setItem?.(LAST_KEY, JSON.stringify(all));
+      } catch { /* private window or storage off: it simply starts on the defaults */ }
     }
     get title() { return L({ effect: "BUXA.New.EffectTitle", actor: "BUXA.New.ActorTitle" }[this.d.mode] ?? "BUXA.New.ItemTitle"); }
 
     async _prepareContext() {
       const d = this.d;
+      this.#remember();
       if (d.mode === "actor") return { n: this.#actorView() };
       const fx = d.mode === "effect";
       const kind = ITEM_KINDS.find((k) => k.id === d.kind);

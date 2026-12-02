@@ -4,8 +4,8 @@ import { notices } from "../base/notices.mjs";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /**
- * GM tools on NPC sheets (M7, board 30): right-click an attribute for its override form, the EDITED marker's ✕
- * clears it, right-click the level to set it with a preview of what it takes back. GM only; players never see them.
+ * GM tools on NPC sheets (M7, board 30): right-click an attribute for its override form (owner 2026-12-02: the number set there is final until set again; no reset mark)
+ * Right-click the level to set it with a preview of what it takes back. GM only; players never see them.
  * deps: { env, npc, progression }
  */
 export function createNpcTools({ env, npc, progression }) {
@@ -83,10 +83,6 @@ export function createNpcTools({ env, npc, progression }) {
       e.stopPropagation();
       if (attr) overrideForm(sheet, attr.dataset.attr, attr);
       else levelForm(sheet, level);
-    });
-    sheet.bxfScope.listen(sheet.element, "click", (e) => {
-      const clear = e.target.closest?.("[data-npc-clear]");
-      if (clear && env.game.user.isGM) { e.stopPropagation(); npc.clearOverride(sheet.actor, clear.dataset.npcClear); }
     });
   }
 
