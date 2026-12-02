@@ -10,7 +10,8 @@
       <button type="button" class="bxf-npcq__die" data-action="bxfRollMenu" data-kind="attribute" data-id="{{id}}" aria-label="{{label}}"><b>{{dice}}</b><small>{{tag}}</small></button>
       <button type="button" class="bxf-npcq__val" data-action="bxfAddPoints" data-pool="attribute" data-id="{{id}}" {{#unless canSpend}}disabled{{/unless}} aria-label="{{label}}">{{value}}</button>
       <span class="bxf-npcq__mod">{{modifier}}</span>
-      {{#if editedMark}}<button type="button" class="bxf-npc-mark bxf-npcq__mark" data-npc-clear="{{id}}" aria-label="{{localize "BUXA.Npc.ClearEdited"}}">{{localize "BUXA.Npc.Edited"}} ✕</button>{{/if}}
+      {{!-- Owner 2026-12-02: no tag over the tile; the gold border says it was changed, ↺ in the corner clears it. --}}
+      {{#if editedMark}}<button type="button" class="bxf-npcq__reset" data-npc-clear="{{id}}" aria-label="{{localize "BUXA.Npc.ClearEdited"}}">↺</button>{{/if}}
     </div>
     {{/each}}
   </div>{{/if}}
