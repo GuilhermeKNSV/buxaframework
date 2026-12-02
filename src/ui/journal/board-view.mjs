@@ -1,6 +1,6 @@
 import { MODULE_ID } from "../../data/module.mjs";
 import { pickImage } from "../base/image-pick.mjs";
-import { readBoard, boardEdit, boardView, angleAt, mergePlayerEdit, BOARD_W, BOARD_H, BOARD_BGS, BOARD_PINS } from "../../core/journal/board.mjs";
+import { readBoard, boardEdit, boardView, angleAt, mergePlayerEdit, lookOf, BOARD_W, BOARD_H, BOARD_BGS, BOARD_PINS, BOARD_WALLS, THING_LOOKS, THING_W } from "../../core/journal/board.mjs";
 import { readQuest, questView } from "../../core/journal/quest.mjs";
 
 /**
@@ -19,25 +19,46 @@ export function createBoardView({ env, gateway, act, open }) {
   const isEditor = (entry, b) => entry.isOwner === true || b.edit === "all";
   const plain = (html) => String(html ?? "").replace(/<[^>]+>/g, " ").replace(/@UUID\[[^\]]+\]\{([^}]*)\}/g, "$1").replace(/\s+/g, " ").trim();
 
+  /** Board 106: a quest's or journal's words, what it gives, who asks and how far along it is. */
+  function paperOf(t, gm, doc, flags) {
+    if (t.kind === "quest") {
+      const q = questView(readQuest(flags.journal?.quest), gm);
+      const rw = q.rewards.length ? q.rewards.map((r) => (r.kind === "unknown" ? "???" : r.kind === "coins" ? `${r.amount} ${docOf(r.coin)?.name ?? ""}` : docOf(r.uuid)?.name ?? "?")).join(" · ") : "";
+      return { kick: L("BUXA.Jr.Type.quest"), title: doc?.name ?? "?", text: q.text, reward: rw ? `${L("BUXA.Jr.Q.Rewards")}: ${rw}` : "", giver: q.giver, rarity: q.rarity, status: q.status, img: q.img };
+    }
+    if (t.kind === "journal") {
+      const page = doc?.pages?.contents?.find?.((p) => p.type === "text");
+      return { kick: "", title: doc?.name ?? L("BUXA.Jr.Bd.Missing"), text: doc?.visible ? plain(page?.text?.content) : "", rarity: "", img: "" };
+    }
+    if (t.kind === "poster") return { kick: "", title: t.title || L("BUXA.Jr.Bd.Wanted"), text: t.text, reward: t.price, rarity: "", img: t.src };
+    return { kick: "", title: "", text: t.text, rarity: "", img: "" };
+  }
+
   function thingHtml(t, gm) {
     const doc = docOf(t.uuid);
     const flags = doc?._source?.flags?.[MODULE_ID] ?? doc?.flags?.[MODULE_ID] ?? {};
+    const look = lookOf(t);
+    const cut = (s, n) => (s.length > n ? `${s.slice(0, n).trimEnd()}…` : s);
     let body;
-    if (t.kind === "note") body = `<p>${esc(t.text) || "…"}</p>`;
-    else if (t.kind === "image") body = `<span class="bxf-bd__photo" style="background-image:url('${esc(t.src)}')"></span>${t.text ? `<em>${esc(t.text)}</em>` : ""}`;
-    else if (t.kind === "journal") {
-      const page = doc?.pages?.contents?.find?.((p) => p.type === "text");
-      const excerpt = doc?.visible ? plain(page?.text?.content).slice(0, 150) : "";
-      body = `<b>${esc(doc?.name ?? L("BUXA.Jr.Bd.Missing"))}</b>${excerpt ? `<p>${esc(excerpt)}${excerpt.length >= 150 ? "…" : ""}</p>` : ""}`;
-    } else if (t.kind === "quest") {
-      const q = questView(readQuest(flags.journal?.quest), gm);
-      const rw = q.rewards.length ? `${L("BUXA.Jr.Q.Rewards")}: ${q.rewards.map((r) => (r.kind === "unknown" ? "???" : r.kind === "coins" ? `${r.amount} ${docOf(r.coin)?.name ?? ""}` : docOf(r.uuid)?.name ?? "?")).join(" · ")}` : "";
-      body = `<span class="bxf-bd__qmeta" style="--q: var(--bxf-rarity-${q.rarity}-name)">${esc(L(`BUXA.Rarity.${q.rarity}`))}${q.level ? ` · ${esc(L("BUXA.Jr.Q.Level"))} ${q.level}` : ""}</span><b>${esc(doc?.name ?? "?")}</b>${q.text ? `<p>${esc(q.text.slice(0, 110))}${q.text.length > 110 ? "…" : ""}</p>` : ""}${rw ? `<span class="bxf-bd__qrw">${esc(rw)}</span>` : ""}`;
+    if (look) {
+      const p = paperOf(t, gm, doc, flags);
+      const seal = t.seal !== "none" && p.rarity ? `<i class="bxf-bd__seal" style="--s: var(--bxf-rarity-${p.rarity})" aria-hidden="true"></i>` : "";
+      const stamp = ["accepted", "done", "failed"].includes(p.status) ? `<span class="bxf-bd__stamp is-${p.status}">${esc(L(`BUXA.Jr.Bd.Stamp.${p.status}`))}</span>` : "";
+      if (look === "poster") {
+        body = `<h4>${esc(p.title)}</h4>${p.img ? `<img class="bxf-bd__ppic" src="${esc(p.img)}" alt="" draggable="false">` : ""}${p.text ? `<p>${esc(cut(p.text, 140))}</p>` : ""}${p.reward ? `<b class="bxf-bd__price">${esc(p.reward)}</b>` : ""}${seal}${stamp}`;
+      } else if (look === "scrap") {
+        body = `${p.title ? `<b>${esc(p.title)}</b>` : ""}<p>${esc(cut(p.text || "…", 220))}</p>${stamp}`;
+      } else {
+        body = `${p.kick ? `<span class="bxf-bd__kick">${esc(p.kick)}</span>` : ""}${p.title ? `<h4>${esc(p.title)}</h4>` : ""}${p.text ? `<p>${esc(cut(p.text, 200))}</p>` : ""}${p.reward ? `<span class="bxf-bd__rw">${esc(p.reward)}</span>` : ""}${p.giver ? `<span class="bxf-bd__sig">— ${esc(p.giver)}</span>` : ""}${seal}${stamp}`;
+      }
+    } else if (t.kind === "image") {
+      body = `<span class="bxf-bd__frame f-${t.frame} fit-${t.fit}"><img src="${esc(t.src)}" alt="" draggable="false"></span>${t.text ? `<em>${esc(t.text)}</em>` : ""}`;
     } else {
       const rarity = flags.item?.rarity ?? "common";
       body = `<span class="bxf-bd__card" style="--r: var(--bxf-rarity-${rarity}-name)">${doc?.img ? `<img src="${esc(doc.img)}" alt="">` : ""}<span><b>${esc(doc?.name ?? L("BUXA.Jr.Bd.Missing"))}</b><small>${esc(L(`BUXA.Rarity.${rarity}`))}${t.take === "take" ? ` · ${esc(L("BUXA.Jr.Bd.CanTake"))}` : ""}</small></span></span>`;
     }
-    return `<div class="bxf-bd__t is-${t.kind}${t.hidden ? " is-hidden" : ""}" data-t="${t.id}" style="left:${t.x}px;top:${t.y}px;--rot:${t.rot}deg">${body}<span class="bxf-bd__pin"></span><span class="bxf-bd__turn" data-turn="${t.id}"></span></div>`;
+    const w = t.w ? `;width:${t.w}px` : "";
+    return `<div class="bxf-bd__t is-${t.kind}${look ? ` look-${look}` : ""}${t.hidden ? " is-hidden" : ""}" data-t="${t.id}" style="left:${t.x}px;top:${t.y}px;--rot:${t.rot}deg${w}">${body}<span class="bxf-bd__pin"></span><span class="bxf-bd__turn" data-turn="${t.id}"></span><span class="bxf-bd__size" data-size="${t.id}"></span></div>`;
   }
 
   async function context(entry, codex) {
@@ -51,16 +72,20 @@ export function createBoardView({ env, gateway, act, open }) {
     const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
     const seg = (field, list, cur) => `<span class="bxf-bd__seg">${list.map((v) => `<button type="button" class="${String(v) === String(cur) ? "is-on" : ""}" data-bd-set="${field}" data-value="${v}">${esc(L(`BUXA.Jr.Bd.Opt.${field}.${v}`))}</button>`).join("")}</span>`;
     const tools = editor ? `<div class="bxf-bd__tools">
-<button type="button" data-bd-add="image">+ ${esc(L("BUXA.Jr.Bd.Picture"))}</button><button type="button" data-bd-add="note">+ ${esc(L("BUXA.Jr.Bd.Note"))}</button>
+<button type="button" data-bd-add="image">+ ${esc(L("BUXA.Jr.Bd.Picture"))}</button><button type="button" data-bd-add="note">+ ${esc(L("BUXA.Jr.Bd.Note"))}</button><button type="button" data-bd-add="poster">+ ${esc(L("BUXA.Jr.Bd.Poster"))}</button>
 <select data-bd-addjournal aria-label="${esc(L("BUXA.Jr.Bd.Journal"))}">${opt("", `+ ${L("BUXA.Jr.Bd.Journal")}`)}${journals.map((j) => opt(j.uuid, `${j.name}${j.quest ? ` (${L("BUXA.Jr.Type.quest")})` : ""}`)).join("")}</select>
 <button type="button" class="${codex.boardLinking ? "is-on" : ""}" data-bd-string>${esc(L(codex.boardLinking ? "BUXA.Jr.Bd.StringPick" : "BUXA.Jr.Bd.String"))}</button>
 ${gm ? `<button type="button" class="${codex.boardSettings ? "is-on" : ""}" data-bd-settings>${esc(L("BUXA.Jr.Bd.Settings"))}</button>` : ""}<span class="bxf-cx__hint">${esc(L("BUXA.Jr.Bd.Hint"))}</span></div>` : "";
     const settings = gm && codex.boardSettings ? `<div class="bxf-bd__cfg">
 <span>${esc(L("BUXA.Jr.Bd.Who"))}</span>${seg("edit", ["gm", "all"], raw.edit)}<span>${esc(L("BUXA.Jr.Bd.Bg"))}</span>${seg("bg", BOARD_BGS, raw.bg)}${raw.bg === "image" ? `<button type="button" data-bd-bgimg>${esc(L("BUXA.Looks.Browse"))}</button>` : ""}
+<span>${esc(L("BUXA.Jr.Bd.Wall"))}</span>${seg("wall", BOARD_WALLS, raw.wall)}
+<span>${esc(L("BUXA.Jr.Bd.Sign"))}</span>${seg("sign", [true, false], raw.sign)}${raw.sign ? `<input type="text" class="bxf-bd__signin" maxlength="40" value="${esc(raw.signText)}" placeholder="${esc(entry.name)}" data-bd-signtext aria-label="${esc(L("BUXA.Jr.Bd.Sign"))}">` : ""}
 <span>${esc(L("BUXA.Jr.Bd.Pins"))}</span>${seg("pin", BOARD_PINS, raw.pin)}<span>${esc(L("BUXA.Jr.Bd.Strings"))}</span>${seg("strings", [true, false], raw.strings)}</div>` : "";
     const bgImg = raw.bg === "image" && raw.bgImg ? ` style="--bd-img:url('${esc(raw.bgImg)}')"` : "";
-    const html = `<div class="bxf-bd bg-${raw.bg} pin-${raw.pin}${editor ? " is-editor" : ""}${codex.boardLinking ? " is-linking" : ""}" data-bd>${tools}${settings}
-<div class="bxf-bd__view" data-bd-view${bgImg}><div class="bxf-bd__space" data-bd-space style="width:${BOARD_W}px;height:${BOARD_H}px">
+    // Board 106: the board's surface (planks, dark wood…) inside its frame, on a stone wall if asked; the carved sign.
+    const sign = raw.sign ? `<div class="bxf-bd__sign">${esc(raw.signText || entry.name)}</div>` : "";
+    const html = `<div class="bxf-bd bg-${raw.bg} pin-${raw.pin} wall-${raw.wall}${raw.sign ? " has-sign" : ""}${editor ? " is-editor" : ""}${codex.boardLinking ? " is-linking" : ""}" data-bd>${tools}${settings}
+<div class="bxf-bd__view" data-bd-view${bgImg}><div class="bxf-bd__space" data-bd-space style="width:${BOARD_W}px;height:${BOARD_H}px"><div class="bxf-bd__surface"></div>${sign}
 <svg class="bxf-bd__strings" viewBox="0 0 ${BOARD_W} ${BOARD_H}" width="${BOARD_W}" height="${BOARD_H}" aria-hidden="true">${strings}</svg>
 ${b.things.map((t) => thingHtml(t, gm)).join("")}${b.things.length ? "" : `<p class="bxf-bd__empty">${esc(L(editor ? "BUXA.Jr.Bd.EmptyEditor" : "BUXA.Jr.Bd.Empty"))}</p>`}</div></div></div>`;
     return { boardHtml: html };
@@ -118,11 +143,13 @@ ${b.things.map((t) => thingHtml(t, gm)).join("")}${b.things.length ? "" : `<p cl
       const add = c("[data-bd-add]");
       if (add && editor) {
         const mid = { x: BOARD_W / 2 + (Math.random() * 200 - 100), y: BOARD_H / 2 + (Math.random() * 120 - 60) };
+        if (add.dataset.bdAdd === "poster") return commit(boardEdit(b, { kind: "add", random: Math.random(), thing: { id: newId(), kind: "poster", title: L("BUXA.Jr.Bd.Wanted"), text: L("BUXA.Jr.Bd.PosterText"), price: "", ...mid } }));
         if (add.dataset.bdAdd === "note") return commit(boardEdit(b, { kind: "add", random: Math.random(), thing: { id: newId(), kind: "note", text: L("BUXA.Jr.Bd.NewNote"), ...mid } }));
         return pickImage({ type: "image" }).then((src) => { if (src) ((src) => commit(boardEdit(b, { kind: "add", random: Math.random(), thing: { id: newId(), kind: "image", src, ...mid } })))(src); });
       }
       return undefined;
     });
+    box.querySelector("[data-bd-signtext]")?.addEventListener("change", (e) => { if (gm) commit(boardEdit(b, { kind: "settings", patch: { signText: e.target.value.trim() } })); });
     box.querySelector("[data-bd-addjournal]")?.addEventListener("change", (e) => {
       const uuid = e.target.value;
       if (!uuid) return;
@@ -140,7 +167,9 @@ ${b.things.map((t) => thingHtml(t, gm)).join("")}${b.things.length ? "" : `<p cl
       const t = find(el.dataset.t);
       if (!t) return;
       const turning = Boolean(e.target.closest("[data-turn]")) && editor;
-      drag = { el, t, turning, moved: false, start: at(e), base: { x: t.x, y: t.y } };
+      // Board 106: the bottom corner resizes (the thing grows from its centre, so both sides move).
+      const sizing = Boolean(e.target.closest("[data-size]")) && editor;
+      drag = { el, t, turning, sizing, moved: false, start: at(e), base: { x: t.x, y: t.y, w: t.w || Math.round(el.offsetWidth) } };
       if (editor) view.setPointerCapture(e.pointerId);
     });
     view.addEventListener("pointermove", (e) => {
@@ -148,7 +177,8 @@ ${b.things.map((t) => thingHtml(t, gm)).join("")}${b.things.length ? "" : `<p cl
       const p = at(e);
       if (!drag.moved && Math.hypot(p.x - drag.start.x, p.y - drag.start.y) < 4) return;
       drag.moved = true;
-      if (drag.turning) { drag.rot = angleAt(drag.t.x, drag.t.y, p.x, p.y) - 45; drag.el.style.setProperty("--rot", `${drag.rot}deg`); return; }
+      if (drag.turning) { drag.rot = angleAt(drag.t.x, drag.t.y, p.x, p.y) + 45; drag.el.style.setProperty("--rot", `${drag.rot}deg`); return; }
+      if (drag.sizing) { drag.w = Math.round(Math.min(THING_W.max, Math.max(THING_W.min, drag.base.w + (p.x - drag.start.x) * 2))); drag.el.style.width = `${drag.w}px`; return; }
       drag.x = Math.min(BOARD_W, Math.max(0, drag.base.x + p.x - drag.start.x));
       drag.y = Math.min(BOARD_H, Math.max(0, drag.base.y + p.y - drag.start.y));
       drag.el.style.left = `${drag.x}px`;
@@ -158,6 +188,7 @@ ${b.things.map((t) => thingHtml(t, gm)).join("")}${b.things.length ? "" : `<p cl
       const d = drag;
       drag = null;
       if (!d) return undefined;
+      if (d.moved && d.sizing) return commit(boardEdit(b, { kind: "set", id: d.t.id, patch: { w: d.w } }));
       if (d.moved) return commit(boardEdit(boardEdit(b, d.turning ? { kind: "turn", id: d.t.id, rot: d.rot } : { kind: "move", id: d.t.id, x: d.x, y: d.y }), { kind: "front", id: d.t.id }));
       if (codex.boardLinking && editor) {
         if (codex.boardLinking === "pick") { codex.boardLinking = d.t.id; d.el.classList.add("is-picked"); return undefined; }
@@ -213,7 +244,13 @@ ${b.things.map((t) => thingHtml(t, gm)).join("")}${b.things.length ? "" : `<p cl
       const entries = [["open", L("BUXA.Jr.Bd.Open")]];
       const takable = t.take === "take" && ["journal", "quest", "item", "skill"].includes(t.kind);
       if (!gm && takable) entries.push(["take", L(`BUXA.Jr.Bd.Take.${t.kind}`)]);
-      if (t.kind === "image" && editor) entries.push(["caption", L("BUXA.Jr.Bd.Caption")]);
+      if (t.kind === "image" && editor) entries.push(["caption", L("BUXA.Jr.Bd.Caption")], ["frame", L(t.frame === "none" ? "BUXA.Jr.Bd.FrameOn" : "BUXA.Jr.Bd.FrameOff")], ["fit", L(t.fit === "whole" ? "BUXA.Jr.Bd.FitCover" : "BUXA.Jr.Bd.FitWhole")]);
+      // Board 106: how paper things look, their seal, a poster's words and picture.
+      const paper = ["journal", "quest", "note", "poster"].includes(t.kind);
+      if (paper && editor) for (const lk of THING_LOOKS) if (lk !== lookOf(t)) entries.push([`look:${lk}`, L(`BUXA.Jr.Bd.Look.${lk}`)]);
+      if (editor && ["quest", "poster"].includes(t.kind)) entries.push(["seal", L(t.seal === "none" ? "BUXA.Jr.Bd.SealOn" : "BUXA.Jr.Bd.SealOff")]);
+      if (editor && t.kind === "poster") entries.push(["ptitle", L("BUXA.Jr.Bd.PTitle")], ["ptext", L("BUXA.Jr.Bd.PText")], ["pprice", L("BUXA.Jr.Bd.PPrice")], ["ppic", L("BUXA.Jr.Bd.PPic")]);
+      if (editor && t.w) entries.push(["resize", L("BUXA.Jr.Bd.SizeReset")]);
       if (gm && ["journal", "quest", "item", "skill"].includes(t.kind)) entries.push(["takeable", L(t.take === "take" ? "BUXA.Jr.Bd.MakeLook" : "BUXA.Jr.Bd.MakeTake")]);
       if (gm) entries.push(["hide", L(t.hidden ? "BUXA.Jr.Reveal" : "BUXA.Jr.Hide")]);
       if (editor) entries.push(["front", L("BUXA.Jr.Bd.Front")], ["remove", L("BUXA.Jr.Bd.Remove")]);
@@ -235,6 +272,17 @@ ${b.things.map((t) => thingHtml(t, gm)).join("")}${b.things.length ? "" : `<p cl
           const text = env.prompt?.(L("BUXA.Jr.Bd.Caption"), t.text) ?? null;
           return text === null ? undefined : commit(boardEdit(b, { kind: "set", id: t.id, patch: { text } }));
         }
+        if (k?.startsWith("look:")) return commit(boardEdit(b, { kind: "set", id: t.id, patch: { look: k.slice(5) } }));
+        if (k === "seal") return commit(boardEdit(b, { kind: "set", id: t.id, patch: { seal: t.seal === "none" ? "rarity" : "none" } }));
+        if (k === "frame") return commit(boardEdit(b, { kind: "set", id: t.id, patch: { frame: t.frame === "none" ? "wood" : "none" } }));
+        if (k === "fit") return commit(boardEdit(b, { kind: "set", id: t.id, patch: { fit: t.fit === "whole" ? "cover" : "whole" } }));
+        if (k === "resize") return commit(boardEdit(b, { kind: "set", id: t.id, patch: { w: 0 } }));
+        if (k === "ptitle" || k === "ptext" || k === "pprice") {
+          const field = { ptitle: "title", ptext: "text", pprice: "price" }[k];
+          const v = env.prompt?.(L(`BUXA.Jr.Bd.${k === "ptitle" ? "PTitle" : k === "ptext" ? "PText" : "PPrice"}`), t[field]) ?? null;
+          return v === null ? undefined : commit(boardEdit(b, { kind: "set", id: t.id, patch: { [field]: v } }));
+        }
+        if (k === "ppic") return pickImage({ type: "image", current: t.src }).then((src) => (src ? commit(boardEdit(b, { kind: "set", id: t.id, patch: { src } })) : undefined));
         if (k === "takeable") return commit(boardEdit(b, { kind: "set", id: t.id, patch: { take: t.take === "take" ? "look" : "take" } }));
         if (k === "hide") return commit(boardEdit(b, { kind: "set", id: t.id, patch: { hidden: !t.hidden } }));
         if (k === "front") return commit(boardEdit(b, { kind: "front", id: t.id }));

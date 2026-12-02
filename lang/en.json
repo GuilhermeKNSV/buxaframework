@@ -1647,11 +1647,22 @@
       "DiceLook": {
         "default": "World setting",
         "Paint": "Colours",
-        "paint": { "label": "Label", "dice": "Dice and label", "line": "Whole line" },
+        "paint": {
+          "label": "Label",
+          "dice": "Dice and label",
+          "line": "Whole line"
+        },
         "Size": "Size",
-        "size": { "small": "Small", "normal": "Normal", "big": "Big" },
+        "size": {
+          "small": "Small",
+          "normal": "Normal",
+          "big": "Big"
+        },
         "Glow": "Glow",
-        "glow": { "off": "Off", "on": "On" }
+        "glow": {
+          "off": "Off",
+          "on": "On"
+        }
       },
       "BonusLine": "Bonus line",
       "ShowOnItem": "Show on item",
@@ -2875,7 +2886,12 @@
     },
     "Hide": {
       "Title": "Hide rolls",
-      "Kind": { "npc": "NPCs", "mob": "Mobs", "boss": "Bosses", "summon": "Summons" },
+      "Kind": {
+        "npc": "NPCs",
+        "mob": "Mobs",
+        "boss": "Bosses",
+        "summon": "Summons"
+      },
       "Gm": "All GM rolls",
       "Players": "All player rolls",
       "Picked": "rolls hidden",
@@ -2976,7 +2992,13 @@
       "UiHidden": "Covered",
       "UiShown": "Visible",
       "CoverUi": "Cover interface",
-      "Menu": { "light": "Speaking", "unlight": "Stop speaking", "hide": "Hide from this scene", "show": "Show again", "hideHint": "Players stop seeing it until you change scene. The saved scene keeps it." },
+      "Menu": {
+        "light": "Speaking",
+        "unlight": "Stop speaking",
+        "hide": "Hide from this scene",
+        "show": "Show again",
+        "hideHint": "Players stop seeing it until you change scene. The saved scene keeps it."
+      },
       "NScenesOne": "1 scene",
       "Seconds": "Seconds",
       "ZoneDefault": "Zone default",
@@ -3064,7 +3086,14 @@
       "Angle": "Angle (°)",
       "Keep": "Keep theirs",
       "Same": "Foundry's",
-      "Kind": { "all": "Everyone", "player": "Players", "summon": "Summons", "npc": "NPCs", "boss": "Bosses", "mob": "Mobs" }
+      "Kind": {
+        "all": "Everyone",
+        "player": "Players",
+        "summon": "Summons",
+        "npc": "NPCs",
+        "boss": "Bosses",
+        "mob": "Mobs"
+      }
     },
     "Gm": {
       "Tokens": "Tokens",
@@ -5418,8 +5447,20 @@
       "RemoveDots": "Remove…",
       "Linked": "Linked",
       "NotLinked": "Not linked yet",
-      "Short": { "roleplay": "Only moving inside; live scenes", "forbidden": "Players can't walk in", "shop": "Ground items are for sale", "teleport": "Steps here go to another zone", "named": "Shows the place's name", "button": "Click it: storage, board, picture" },
-      "Shape": { "select": "Move / resize", "rectangle": "Rectangle", "ellipse": "Ellipse", "polygon": "Polygon" },
+      "Short": {
+        "roleplay": "Only moving inside; live scenes",
+        "forbidden": "Players can't walk in",
+        "shop": "Ground items are for sale",
+        "teleport": "Steps here go to another zone",
+        "named": "Shows the place's name",
+        "button": "Click it: storage, board, picture"
+      },
+      "Shape": {
+        "select": "Move / resize",
+        "rectangle": "Rectangle",
+        "ellipse": "Ellipse",
+        "polygon": "Polygon"
+      },
       "Name": "Name",
       "Type": "Type",
       "Remove": "Remove zone",
@@ -5723,18 +5764,29 @@
             "all": "GM & players"
           },
           "bg": {
+            "planks": "Planks",
+            "dark": "Dark wood",
             "cork": "Cork",
             "wood": "Wood",
             "slate": "Slate",
             "image": "Picture"
           },
           "pin": {
+            "nail": "Iron nail",
             "pin": "Red pin",
             "tape": "Tape",
             "none": "None"
           },
           "strings": {
             "true": "Red",
+            "false": "Off"
+          },
+          "wall": {
+            "none": "None",
+            "stone": "Stone"
+          },
+          "sign": {
+            "true": "On",
             "false": "Off"
           }
         },
@@ -5761,7 +5813,33 @@
           "item": "It is in your inventory now.",
           "skill": "Learned."
         },
-        "NotYours": "You can't open that one yet."
+        "NotYours": "You can't open that one yet.",
+        "Poster": "Poster",
+        "Wanted": "Wanted",
+        "PosterText": "For crimes against the realm.",
+        "Wall": "Wall",
+        "Sign": "Sign",
+        "Stamp": {
+          "accepted": "Accepted",
+          "done": "Done",
+          "failed": "Failed"
+        },
+        "Look": {
+          "parchment": "Look: parchment",
+          "poster": "Look: poster",
+          "scrap": "Look: scrap"
+        },
+        "SealOn": "Show the wax seal",
+        "SealOff": "Hide the wax seal",
+        "FrameOn": "Wooden frame",
+        "FrameOff": "No frame",
+        "FitCover": "Crop to fill",
+        "FitWhole": "Show the whole picture",
+        "PTitle": "Poster title…",
+        "PText": "Poster text…",
+        "PPrice": "Price or reward…",
+        "PPic": "Poster picture…",
+        "SizeReset": "Normal size"
       }
     },
     "Summon": {

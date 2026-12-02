@@ -3,8 +3,13 @@ import { isPlainObject } from "../deep.mjs";
 /**
  * Board journals (board 99, owner 2026-11-29). Pure. A bulletin board: things pinned anywhere, turned, strung together.
  * flag journal.board = {
- *   bg: "cork" | "wood" | "slate" | "image", bgImg, pin: "pin" | "tape" | "none", strings: bool, edit: "gm" | "all",
- *   things: [{ id, kind: "journal" | "quest" | "image" | "note" | "item" | "skill", uuid, src, text, x, y, rot, take, hidden }],
+ *   bg: "planks" | "dark" | "cork" | "slate" | "image" ("wood" from before board 106 reads as planks), bgImg,
+ *   pin: "nail" | "pin" | "tape" | "none", strings: bool, edit: "gm" | "all",
+ *   sign: bool (the carved sign on top), signText ("" = the journal's name), wall: "none" | "stone"   (board 106),
+ *   things: [{ id, kind: "journal" | "quest" | "image" | "note" | "item" | "skill" | "poster", uuid, src, text, x, y, rot,
+ *     take, hidden, w (width on the board, 0 = the look's own), look ("" = the kind's own: parchment for journals and
+ *     quests, scrap for notes, poster for posters), seal ("rarity" | "none"), frame ("wood" | "none"), fit ("cover" |
+ *     "whole"), title + price (posters) }],
  *   links: [{ a, b }]   (red strings between two things)
  * }
  * x, y: the thing's centre on a 1200 × 750 board. take: "look" (open it only) | "take" (a journal becomes readable to
@@ -12,9 +17,15 @@ import { isPlainObject } from "../deep.mjs";
  */
 export const BOARD_W = 1200;
 export const BOARD_H = 750;
-export const BOARD_BGS = Object.freeze(["cork", "wood", "slate", "image"]);
-export const BOARD_PINS = Object.freeze(["pin", "tape", "none"]);
-export const THING_KINDS = Object.freeze(["journal", "quest", "image", "note", "item", "skill"]);
+export const BOARD_BGS = Object.freeze(["planks", "dark", "cork", "slate", "image"]);
+export const BOARD_PINS = Object.freeze(["nail", "pin", "tape", "none"]);
+export const BOARD_WALLS = Object.freeze(["none", "stone"]);
+export const THING_KINDS = Object.freeze(["journal", "quest", "image", "note", "item", "skill", "poster"]);
+/** Board 106: how a paper thing looks; "" = its kind's own. */
+export const THING_LOOKS = Object.freeze(["parchment", "poster", "scrap"]);
+export const THING_W = Object.freeze({ min: 90, max: 900 });
+/** The look a thing is drawn with. */
+export const lookOf = (t) => (THING_LOOKS.includes(t.look) ? t.look : t.kind === "note" ? "scrap" : t.kind === "poster" ? "poster" : ["journal", "quest"].includes(t.kind) ? "parchment" : "");
 export const BOARD_LIMITS = Object.freeze({ things: 150, links: 200, text: 400 });
 const ID = /^[A-Za-z0-9]{1,24}$/;
 const str = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
@@ -25,7 +36,11 @@ export function readThing(t) {
   return {
     id: t.id, kind: t.kind, uuid: str(t.uuid, 300), src: str(t.src, 500), text: str(t.text, BOARD_LIMITS.text),
     x: clamp(t.x, 0, BOARD_W, BOARD_W / 2), y: clamp(t.y, 0, BOARD_H, BOARD_H / 2), rot: Math.round(clamp(t.rot, -180, 180, 0)),
-    take: t.take === "take" ? "take" : "look", hidden: t.hidden === true
+    take: t.take === "take" ? "take" : "look", hidden: t.hidden === true,
+    w: Number.isFinite(t.w) && t.w > 0 ? Math.round(clamp(t.w, THING_W.min, THING_W.max, 0)) : 0,
+    look: THING_LOOKS.includes(t.look) ? t.look : "", seal: t.seal === "none" ? "none" : "rarity",
+    frame: t.frame === "none" ? "none" : "wood", fit: t.fit === "whole" ? "whole" : "cover",
+    title: str(t.title, 40), price: str(t.price, 40)
   };
 }
 
@@ -35,8 +50,9 @@ export function readBoard(raw) {
   const ids = new Set(things.map((t) => t.id));
   const links = (Array.isArray(b.links) ? b.links : []).filter((l) => isPlainObject(l) && ids.has(l.a) && ids.has(l.b) && l.a !== l.b).slice(0, BOARD_LIMITS.links).map((l) => ({ a: l.a, b: l.b }));
   return {
-    bg: BOARD_BGS.includes(b.bg) ? b.bg : "cork", bgImg: str(b.bgImg, 500), pin: BOARD_PINS.includes(b.pin) ? b.pin : "pin",
-    strings: b.strings !== false, edit: b.edit === "all" ? "all" : "gm", things, links
+    bg: b.bg === "wood" ? "planks" : BOARD_BGS.includes(b.bg) ? b.bg : "planks", bgImg: str(b.bgImg, 500), pin: BOARD_PINS.includes(b.pin) ? b.pin : "nail",
+    strings: b.strings !== false, edit: b.edit === "all" ? "all" : "gm", things, links,
+    sign: b.sign !== false, signText: str(b.signText, 40), wall: BOARD_WALLS.includes(b.wall) ? b.wall : "none"
   };
 }
 

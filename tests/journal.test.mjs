@@ -145,7 +145,7 @@ describe("quest journals (board 99)", async () => {
 });
 
 describe("board journals (board 99)", async () => {
-  const { readBoard, boardEdit, boardView, mergePlayerEdit, angleAt } = await import("../src/core/journal/board.mjs");
+  const { readBoard, boardEdit, boardView, mergePlayerEdit, angleAt, lookOf } = await import("../src/core/journal/board.mjs");
   it("adds, moves, turns, strings and removes things", () => {
     let b = readBoard({});
     b = boardEdit(b, { kind: "add", random: 0.5, thing: { id: "n1", kind: "note", text: "Clue", x: 100, y: 100 } });
@@ -167,6 +167,14 @@ describe("board journals (board 99)", async () => {
     const proposed = { ...boardView(b, false), edit: "gm", bg: "slate", things: [{ id: "a", kind: "note", text: "moved", x: 10, y: 10 }, { id: "p", kind: "note", text: "new" }] };
     b = mergePlayerEdit(b, proposed);
     expect(b.things.map((t) => t.id)).toEqual(["s", "a", "p"]);
-    expect([b.edit, b.bg]).toEqual(["all", "cork"]);
+    expect([b.edit, b.bg]).toEqual(["all", "planks"]);
+  });
+  it("board 106: sizes, looks, seals, frames, posters, and the board's sign, wall and nails", () => {
+    const b = readBoard({ bg: "wood", things: [{ id: "q", kind: "quest", w: 5000, look: "poster", seal: "none" }, { id: "p", kind: "poster", title: "Wanted", price: "500 gold" }, { id: "i", kind: "image", fit: "whole", frame: "none", w: 40 }] });
+    expect(b).toMatchObject({ bg: "planks", pin: "nail", sign: true, signText: "", wall: "none" });
+    expect(b.things[0]).toMatchObject({ w: 900, look: "poster", seal: "none" });
+    expect(b.things[1]).toMatchObject({ title: "Wanted", price: "500 gold", w: 0 });
+    expect(b.things[2]).toMatchObject({ fit: "whole", frame: "none", w: 90 });
+    expect([lookOf(b.things[0]), lookOf(b.things[1]), lookOf({ kind: "note" }), lookOf({ kind: "quest" }), lookOf({ kind: "item" })]).toEqual(["poster", "poster", "scrap", "parchment", ""]);
   });
 });

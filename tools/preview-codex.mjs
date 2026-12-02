@@ -73,8 +73,13 @@ const qEntry = (gm) => ({ id: "q", isOwner: gm, _source: { flags: { buxaframewor
 views.quest = { ...base, rows: rows("b"), entry: { id: "q", name: "Goblin Trouble", type: "quest", typeLabel: "Quest", canEdit: false, quest: true, ...(await qv.context(qEntry(false), { questFresh: null })) } };
 views["quest-edit"] = { ...base, rows: rows("b"), entry: { id: "q", name: "Goblin Trouble", type: "quest", typeLabel: "Quest", canEdit: true, quest: true, ...(await qv.context(qEntry(true), { questEditing: "q", questMenu: "q" })) } };
 const bv2 = createBoardView({ env: { ...qEnv, game: { ...qEnv.game, journal: { contents: [] } } }, gateway: null, act: null, open: null });
-const boardRaw = { bg: "cork", pin: "pin", strings: true, things: [
-  { id: "j", kind: "journal", uuid: "JournalEntry.a", x: 200, y: 180, rot: -4 }, { id: "p", kind: "image", src: IMG, text: "Seen at the docks", x: 590, y: 330, rot: 5 },
+// Board 106: the medieval board (planks, nails, stone wall, carved sign, a poster).
+// Foundry loads its fonts with code at start; the preview loads the two the board uses.
+const FONTDIR = pathToFileURL("D:/Foundry/Foundry Virtual Tabletop/resources/app/public/fonts/").href;
+const FONTS = `@font-face{font-family:"Modesto Condensed";src:url("${FONTDIR}modesto-condensed/modesto-condensed.woff2")}@font-face{font-family:"Amiri";src:url("${FONTDIR}amiri/amiri-regular.woff2")}@font-face{font-family:"Amiri";font-weight:700;src:url("${FONTDIR}amiri/amiri-bold.woff2")}`;
+const boardRaw = { bg: "planks", pin: "nail", wall: "stone", sign: true, signText: "Quest Board", strings: true, things: [
+  { id: "w", kind: "poster", title: "Wanted", text: "Kreel the Unbroken, for banditry on the king's road.", price: "500 gold", src: IMG, x: 640, y: 330, rot: 2 },
+  { id: "j", kind: "journal", uuid: "JournalEntry.a", x: 200, y: 180, rot: -4 }, { id: "p", kind: "image", src: IMG, text: "Seen at the docks", x: 960, y: 420, rot: 5, w: 240 },
   { id: "n", kind: "note", text: "Who paid the guard? Ledger page 3 missing!", x: 990, y: 170, rot: 3 }, { id: "q", kind: "quest", uuid: "JournalEntry.q", x: 300, y: 540, rot: 2 },
   { id: "i", kind: "item", uuid: "Item.dg", take: "take", x: 960, y: 560, rot: -3 }], links: [{ a: "j", b: "p" }, { a: "p", b: "n" }] };
 views.board = { ...base, rows: rows("b"), entry: { id: "bd", name: "Investigation", type: "board", typeLabel: "Board", canEdit: true, board: true, ...(await bv2.context({ id: "bd", isOwner: true, _source: { flags: { buxaframework: { journal: { type: "board", board: boardRaw } } } } }, {})) } };
@@ -86,7 +91,7 @@ const browser = await chromium.launch();
 let bad = 0;
 for (const [name, ctx] of Object.entries(views)) {
   for (const [label, w, h] of [["", 1100, 680], ["-narrow", 760, 620]]) {
-    const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}</head><body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-codex", title: "Codex", body: tpl(ctx), width: w, height: h })}${name.startsWith("map") ? fogScript(name === "map") : ""}${name === "board" ? boardScript : ""}</body></html>`;
+    const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>${FONTS}</style></head><body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-codex", title: "Codex", body: tpl(ctx), width: w, height: h })}${name.startsWith("map") ? fogScript(name === "map") : ""}${name === "board" ? boardScript : ""}</body></html>`;
     const file = `${root}design/previews/codex-${name}${label}.html`;
     writeFileSync(file, html);
     const page = await browser.newPage({ viewport: { width: w + 40, height: h + 40 } });
