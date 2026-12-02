@@ -4,6 +4,7 @@
  * Labels are i18n keys. Domain configs (progression, inventory, …) are added by their milestones.
  */
 import { VISION_VERSION, defaultVision, normalizeVision } from "../core/scene/vision.mjs";
+import { HIDE_VERSION, defaultHideRolls, normalizeHideRolls } from "../core/chat/hidden-rolls.mjs";
 import { LOOT_RULES_VERSION, defaultLootRules, normalizeLootRules } from "../core/loot/records.mjs";
 import { ITEM_DISPLAY_VERSION, defaultItemDisplay, normalizeItemDisplay } from "../core/items/display-defaults.mjs";
 import { INVENTORY_CONFIG_VERSION, defaultInventoryConfig, normalizeInventoryConfig } from "../core/inventory/board.mjs";
@@ -128,6 +129,8 @@ export const SETTING_DEFINITIONS = {
   // Board 102 A: the "Game paused" tag at the top (Buxa) or the system banner across the map (Foundry).
   pauseBanner: { scope: "world", config: false, type: String, default: "buxa", choices: { buxa: "BUXA.Settings.PauseBanner.buxa", foundry: "BUXA.Settings.PauseBanner.foundry" }, name: "BUXA.Settings.PauseBanner.Name", hint: "BUXA.Settings.PauseBanner.Hint" },
   // Owner 2026-11-30: default token vision per kind of actor (core/scene/vision.mjs).
+  // Owner 2026-12-02: rolls players see as "???" (GM drawer → Characters → Hide rolls).
+  hideRolls: { scope: "world", config: false, type: Object, versions: [HIDE_VERSION], default: defaultHideRolls, normalize: normalizeHideRolls },
   visionDefaults: { scope: "world", config: false, type: Object, versions: [VISION_VERSION], default: defaultVision, normalize: normalizeVision, name: "BUXA.Settings.VisionDefaults.Name", hint: "BUXA.Settings.VisionDefaults.Hint" },
   combatPane: { scope: "world", config: false, type: Boolean, default: true, requiresReload: true, name: "BUXA.Settings.CombatPane.Name", hint: "BUXA.Settings.CombatPane.Hint" },
   // Combat carousel (board 38 A, owner 2026-11-13): Buxa's own, instead of the Combat Tracker Dock addon.

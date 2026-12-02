@@ -68,6 +68,8 @@ export function installRollCards({ env, enabled, drag = null }) {
 
   env.Hooks.on("renderChatMessageHTML", (message, html) => {
     if (!enabled() || !html?.querySelector || html.querySelector(".bxf-msg")) return;
+    // A roll hidden from players (ui/chat/hidden-rolls) is never rebuilt into a card for them.
+    if (message.flags?.buxaframework?.hiddenRoll === true && !env.game.user.isGM && message.author?.id !== env.game.user.id) return;
     const use = html.querySelector(".bxf-usecard");
     const rolls = message.rolls ?? [];
     if (!rolls.length && !use) return;

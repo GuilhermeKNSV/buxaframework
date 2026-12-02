@@ -2873,6 +2873,16 @@
     "Menu": {
       "DoubleClick": "dbl-click"
     },
+    "Hide": {
+      "Title": "Hide rolls",
+      "Kind": { "npc": "NPCs", "mob": "Mobs", "boss": "Bosses", "summon": "Summons" },
+      "Gm": "All GM rolls",
+      "Players": "All player rolls",
+      "Picked": "rolls hidden",
+      "Pick": "Selected tokens",
+      "PickHint": "Hide the rolls of the selected tokens' actors",
+      "Tag": "Hidden from players"
+    },
     "Btn": {
       "Lock": "Lock",
       "Unlock": "Unlock",

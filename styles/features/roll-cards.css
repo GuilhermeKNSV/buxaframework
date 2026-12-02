@@ -69,3 +69,8 @@
   .bxf.bxf-roll-heal.is-on { background: color-mix(in srgb, var(--bxf-valid) 32%, transparent); box-shadow: inset 0 0 0 2px var(--bxf-valid), 0 0 16px color-mix(in srgb, var(--bxf-valid) 55%, transparent); }
   @keyframes bxf-roll-heal-in { from { opacity: 0; scale: 0.8; } }
 }
+/* Hide rolls (owner 2026-12-02): what players see of a hidden roll, and the GM's mark on it. */
+@layer bxf.features {
+  .chat-message.bxf-hidden-roll .bxf-hidden-roll__q { margin: 4px 0; color: var(--bxf-ink-muted); font: 700 18px var(--bxf-font-display); letter-spacing: 0.3em; text-align: center; }
+  .chat-message.bxf-hidden-roll--gm .bxf-hidden-roll__tag { flex: none; padding: 1px 6px; border: 1px dashed var(--bxf-line-strong); color: var(--bxf-ink-muted); font: 600 10px var(--bxf-font-sans); letter-spacing: 0.06em; text-transform: uppercase; }
+}

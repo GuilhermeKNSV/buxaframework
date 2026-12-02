@@ -31,7 +31,7 @@ import { zoneSection } from "./zone-panel.mjs";
 
 const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
-export function createGmDrawer({ env, tools, reveal, zones = null, summons = null, stage = null, buttons = null, act = async () => null, selection = () => [], form = () => null, sceneState = () => ({}), charTools = () => ["award", "levelUp", "levelDown", "refill", "shortRest", "longRest"] }) {
+export function createGmDrawer({ env, tools, reveal, zones = null, summons = null, stage = null, buttons = null, hideRolls = null, act = async () => null, selection = () => [], form = () => null, sceneState = () => ({}), charTools = () => ["award", "levelUp", "levelDown", "refill", "shortRest", "longRest"] }) {
   const doc = env.document;
   const L = (k) => env.game.i18n.localize(k);
   let tab = "items";
@@ -62,13 +62,22 @@ export function createGmDrawer({ env, tools, reveal, zones = null, summons = nul
   function body() {
     if (tab === "items") return `<span class="bxf-gmd__cap">${L("BUXA.Gm.OnMap")}</span>${tool("hide")}${tool("show")}${tool("invisible")}${tool("visible")}${tool("lock")}${tool("unlock")}${tool("resize")}${tool("reveal", true)}${tool("clear")}`;
     // ADR 0018: the tools follow the world's progression (levels, a GM-set Power Level, attributes).
-    if (tab === "chars") return `${picked()}${charTools().map((k) => row(k)).join("")}`;
+    if (tab === "chars") return `${picked()}${charTools().map((k) => row(k)).join("")}${hideRolls ? hideList() : ""}`;
     if (tab === "fx") return `${picked()}${row("applyFx")}${row("clearFx")}`;
     if (tab === "scene") {
       const s = sceneState();
       return `<span class="bxf-gmd__cap">${L("BUXA.Gm.Rules")}</span><button type="button" class="bxf-gmd__tool" data-gmt="looting" aria-pressed="${s.looting === true}"><span><b>${L("BUXA.Gm.Tool.looting")}</b><small>${L(s.looting ? "BUXA.Gm.On" : "BUXA.Gm.Off")}</small></span><i class="bxf-gmd__switch${s.looting ? " is-on" : ""}" aria-hidden="true"></i></button>${row("distance")}<span class="bxf-gmd__cap">${L("BUXA.Gm.Tokens")}</span>${row("vision")}<span class="bxf-gmd__cap">${L("BUXA.Gm.Check")}</span>${tool("checkScene")}${zones ? zoneSection({ rows: zones.rows(), open: opened?.startsWith?.("zone:") ? opened.slice(5) : null, L, esc }) : ""}${buttons ? buttonList() : ""}${stage ? stageList() : ""}${summons ? summonList() : ""}`;
     }
     return `<span class="bxf-gmd__cap">${L("BUXA.Gm.Open")}</span>${tool("settings")}${tool("effects")}${tool("layout")}`;
+  }
+
+  /** Owner 2026-12-02: rolls players see as "???". Switches by kind, every GM / player roll, and picked actors. */
+  function hideList() {
+    const s = hideRolls.state();
+    const sw = (key, label, on) => `<button type="button" class="bxf-gmd__tool" data-hide="${key}" aria-pressed="${on}"><span><b>${esc(label)}</b><small>${L(on ? "BUXA.Gm.On" : "BUXA.Gm.Off")}</small></span><i class="bxf-gmd__switch${on ? " is-on" : ""}" aria-hidden="true"></i></button>`;
+    return `<span class="bxf-gmd__cap">${L("BUXA.Hide.Title")}</span>${s.kinds.map((k) => sw(k.key, k.label, k.on)).join("")}${sw("gm", L("BUXA.Hide.Gm"), s.gm)}${sw("players", L("BUXA.Hide.Players"), s.players)}`
+      + `${s.actors.map((a) => `<div class="bxf-gmd__sum"><span><b>${esc(a.name)}</b><small>${L("BUXA.Hide.Picked")}</small></span><button type="button" class="bxf-gmd__sumx" data-hide-x="${esc(a.uuid)}">✕</button></div>`).join("")}`
+      + `<button type="button" class="bxf-gmd__tool bxf-gmd__add" data-hide-pick><span><b>+ ${L("BUXA.Hide.Pick")}</b><small>${L("BUXA.Hide.PickHint")}</small></span></button>`;
   }
 
   /** Board 105: this scene's map buttons, + Button, and for each: settings, lock / unlock, pan to it. */
@@ -145,6 +154,8 @@ export function createGmDrawer({ env, tools, reveal, zones = null, summons = nul
       if (t) { tab = t.dataset.gmtab; opened = null; draw(); return; }
       if (e.target.closest("[data-gmcancel]")) { opened = null; draw(); return; }
       // Owner 2026-11-29: a teleport zone opens its form.
+      const hs = e.target.closest("[data-hide], [data-hide-x], [data-hide-pick]");
+      if (hs && hideRolls) { Promise.resolve(hs.dataset.hide ? hideRolls.toggle(hs.dataset.hide) : hs.dataset.hideX ? hideRolls.unpick(hs.dataset.hideX) : hideRolls.pick()).then(() => draw()); return; }
       const br = e.target.closest("[data-btn-row]");
       if (br && buttons) { Promise.resolve(buttons[br.dataset.btnRow]?.(br.dataset.id)).then(() => draw()); return; }
       const sa = e.target.closest("[data-stage-act]");

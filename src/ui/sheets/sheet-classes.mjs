@@ -37,7 +37,7 @@ import { setupDna } from "../dna/dna-setup.mjs";
 import { setupForms } from "../forms/forms-setup.mjs";
 import { createSceneAreas } from "../scene/scene-areas.mjs";
 import { setupStage } from "../roleplay/stage-setup.mjs";
-import { setupButtons } from "../scene/buttons-setup.mjs";
+import { setupButtons } from "../scene/buttons-setup.mjs"; import { setupHiddenRolls } from "../chat/hidden-rolls.mjs";
 import { setupJournal } from "../journal/journal-setup.mjs";
 import { createWallet } from "../economy/wallet.mjs";
 import { createSelectDrops } from "../base/select-drop.mjs";
@@ -390,7 +390,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
     const data = buildTooltipContext(ctx, { quantity: item._source?.system?.quantity ?? 1, rarityLabel: L(`BUXA.Rarity.${ctx.view.rarity}`), localize: L, format: (k, d) => env.game.i18n.format(k, d) });
     return env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/item-tooltip.hbs`, data);
   }
-  return { stage, buttons, summons, journal, JournalSheet: journal.JournalSheet, cardHtml, tableShow, ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows, corpse, invTab, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null };
+  return { stage, buttons, hideRolls: registry ? setupHiddenRolls({ env, registry }) : null, summons, journal, JournalSheet: journal.JournalSheet, cardHtml, tableShow, ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows, corpse, invTab, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null };
 }
 
 /** What an increase targets, named from the give catalog (board 65); the raw key when the world lost it. */
