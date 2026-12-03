@@ -1,0 +1,99 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>
+body{margin:0;background:#2b2f37}
+.wrap{width:1600px;padding:34px 40px 44px;font-family:var(--bxf-font-sans);color:#e6e9f0;display:flex;flex-direction:column;gap:12px}
+.tag{font:700 26px var(--bxf-font-display);letter-spacing:.04em}.tag b{display:inline-block;min-width:34px;height:34px;line-height:34px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:12px;padding:0 6px}
+.lead,.note{font-size:15px;color:#c9d1e0;line-height:1.5;max-width:1500px}.note{font-size:12.5px;color:#8b95a8}
+.h2{font:700 21px var(--bxf-font-display);letter-spacing:.06em;margin-top:16px;display:flex;align-items:center;gap:10px}.h2 i{font-style:normal;display:inline-flex;min-width:30px;height:30px;padding:0 6px;align-items:center;justify-content:center;background:#d9b25a;color:#1a1406;font-size:16px}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:8px}
+.cap2{font:600 11px var(--bxf-font-sans);letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}.gold{color:#d9b25a}
+.fix{border-left:3px solid #d9b25a;background:#1a1f2b;padding:10px 14px;font-size:14px;line-height:1.55;max-width:470px}
+.opt{border:1px solid #2c3652;background:#141a28;padding:10px 12px;font-size:13.5px;line-height:1.5;max-width:470px}.opt b{font:700 15px var(--bxf-font-display);letter-spacing:.05em;margin-right:8px}.opt.rec{border-color:#d9b25a}.opt .r{font-size:11px;color:#1a1406;background:#d9b25a;padding:1px 7px;text-transform:uppercase;letter-spacing:.08em}
+.btn{border:1px solid #3a4566;padding:4px 10px;font-size:12px;background:#141a28;white-space:nowrap}.btn.p{border-color:#d9b25a;color:#d9b25a}.btn.q{border-color:transparent;color:#8b95a8}
+.in{border:1px solid #3a4566;padding:4px 8px;font-size:12.5px;display:inline-block;background:#0d1220}.in.dim{color:#8b95a8}
+.chips{display:inline-flex;flex-wrap:wrap;gap:4px}.chip{padding:3px 8px;border:1px solid #3a4566;font-size:12px}.chip.on{border-color:var(--z);color:var(--z);background:color-mix(in srgb,var(--z) 14%,transparent)}
+.lbl{font:600 10.5px var(--bxf-font-sans);letter-spacing:.08em;text-transform:uppercase;color:#8b95a8}
+/* window */
+.win{width:1100px;background:#0b0f19;border:1px solid #2c3652;display:flex;flex-direction:column}
+.win .hd{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #1c2438;font:700 13px var(--bxf-font-display);letter-spacing:.08em;text-transform:uppercase}
+.win .bd{display:grid;grid-template-columns:250px 1fr;min-height:560px}
+.side{border-right:1px solid #1c2438;display:flex;flex-direction:column}
+.side .top{display:flex;flex-wrap:wrap;gap:4px;padding:10px}.side .top .in{flex:1 1 100%}
+.tree{display:flex;flex-direction:column;font-size:13px}
+.fold{display:flex;align-items:center;gap:6px;padding:6px 10px;color:#c9d1e0;font-weight:600}.fold i{font-style:normal;color:#8b95a8;width:12px}.fold .dot{width:8px;height:8px;background:var(--f)}.fold .n{margin-left:auto;color:#5d6780;font-weight:500;font-size:11px}
+.ent{display:flex;align-items:center;gap:8px;padding:6px 10px 6px var(--p,28px);border-left:2px solid transparent}.ent small{margin-left:auto;color:#8b95a8;font-size:11px}.ent.on{background:#141a28;border-left-color:#d9b25a}
+.ent.drag{outline:1px dashed #d9b25a;opacity:.6}.fold.drop{background:color-mix(in srgb,#d9b25a 14%,transparent);outline:1px dashed #d9b25a}
+.main{padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.ttl{display:flex;align-items:center;gap:10px}.ttl b{font:700 24px var(--bxf-font-display);letter-spacing:.04em}.ttl .k{border:1px solid #3a4566;padding:1px 8px;font-size:11px;color:#8b95a8;text-transform:uppercase;letter-spacing:.08em}.ttl .sp{flex:1}
+.info{display:flex;gap:18px;font-size:12px;color:#8b95a8}.info b{color:#c9d1e0;font-weight:500}
+/* quest sheet */
+.qs{display:grid;grid-template-columns:150px 1fr;gap:12px 16px;border:1px solid #2c3652;background:#0f1422;padding:14px}
+.qs .pic{grid-row:span 3;width:150px;height:150px;background:#222 url("file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/ui/backgrounds/setup.webp") center/cover;border:1px solid #3a4566;position:relative}.qs .pic span{position:absolute;left:0;right:0;bottom:0;padding:3px;text-align:center;font-size:11px;background:rgba(10,13,20,.8)}
+.f{display:flex;flex-direction:column;gap:4px}.fr{display:flex;gap:14px;flex-wrap:wrap}
+.sec{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;border-top:1px solid #1c2438;padding-top:10px}
+.sec .h{display:flex;align-items:center;gap:8px}.sec .h b{font:600 11px var(--bxf-font-sans);letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}.sec .h .sp{flex:1}
+.ob{display:grid;grid-template-columns:18px 1fr 150px 26px 26px;gap:6px;align-items:center;font-size:13px}.ob .box{width:14px;height:14px;border:1px solid #8b95a8}
+.rw{display:grid;grid-template-columns:28px 1fr 90px 26px 26px;gap:6px;align-items:center;font-size:13px}.rw img{width:26px;height:26px;background:#333}.rw .k{color:#8b95a8;font-size:11px;margin-left:6px}
+.ic{display:inline-grid;place-items:center;width:26px;height:26px;border:1px solid #3a4566;color:#8b95a8;font-size:12px}
+.txt{grid-column:1/-1;border:1px solid #3a4566;background:#0d1220;padding:8px 10px;font-size:13px;line-height:1.45;min-height:52px}
+.seg{display:inline-flex;border:1px solid #3a4566}.seg span{padding:3px 9px;font-size:12px;border-right:1px solid #3a4566}.seg span:last-child{border-right:0}.seg .on{background:#d9b25a;color:#1a1406;font-weight:600}
+/* board settings panel */
+.bset{width:360px;background:#0d1220;border:1px solid #3a4566;box-shadow:0 10px 30px rgba(0,0,0,.6);display:grid;grid-template-columns:80px 1fr;gap:9px 12px;padding:12px 14px;align-items:center;font-size:12.5px}
+.bset .t{grid-column:1/-1;font:700 12px var(--bxf-font-display);letter-spacing:.1em;text-transform:uppercase;color:#d9b25a}
+.tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.menu{background:#0d1220;border:1px solid #3a4566;display:flex;flex-direction:column;font-size:12.5px;min-width:190px}.menu span{padding:6px 10px;border-bottom:1px solid #1c2438}
+</style></head><body class="vtt game system-dnd5e theme-dark"><div class="wrap bxf">
+<div class="tag"><b>107</b>Codex</div>
+<div class="lead">The Codex as a tool you can live in: folders you make, name and colour, and drag journals into; the page gets the room the empty right column took; the quest editor becomes a labelled sheet; board settings move into one tidy panel.</div>
+
+<div class="h2"><i>1</i>The Codex window, editing a quest</div>
+<div class="row"><div class="win"><div class="hd">Codex<span style="flex:1"></span><span>✕</span></div><div class="bd"><div class="side"><div class="top"><span class="in dim" style="min-width:150px">Search journals…</span><span class="btn">+ Journal</span><span class="btn">+ Folder</span></div>
+<div class="tree">
+<div class="fold" style="--f:#d9b25a"><i>▾</i><span class="dot"></span>Quests<span class="n">3</span></div>
+<div class="ent on">Goblin Trouble<small>Quest</small></div><div class="ent">My Wife is Missing<small>Quest</small></div><div class="ent drag">Rats in the Cellar<small>Quest</small></div>
+<div class="fold drop" style="--f:#7cc8ff"><i>▾</i><span class="dot"></span>Port Varren<span class="n">4</span></div>
+<div class="ent">The Salt Guild<small>Writing</small></div><div class="ent">Harbour Map<small>Map</small></div>
+<div class="fold" style="--f:#c8a0ff"><i>▸</i><span class="dot"></span>Secrets (GM)<span class="n">2</span></div>
+<div class="ent" style="--p:10px">Town Notice Board<small>Board</small></div>
+</div></div><div class="main">
+<div class="ttl"><b>Goblin Trouble</b><span class="k">Quest</span><span class="sp"></span><span class="chips"><span class="chip on" style="--z:#d9b25a">Edit</span><span class="chip" style="--z:#d9b25a">As players see it</span></span><span class="btn q">Delete…</span></div>
+<div class="info"><span>In <b>Quests</b></span><span>Shown to <b>Everyone</b></span><span>Links here <b>Port Varren, Harbour Map</b></span></div>
+<div class="qs">
+<div class="pic"><span>Click to change</span></div>
+<div class="fr"><div class="f"><span class="lbl">Rarity</span><span class="chips"><span class="chip" style="--z:#6aa6ff">Common</span><span class="chip" style="--z:#6aa6ff">Uncommon</span><span class="chip on" style="--z:#6aa6ff">Rare</span><span class="chip" style="--z:#6aa6ff">Epic</span><span class="chip" style="--z:#6aa6ff">Legendary</span></span></div></div>
+<div class="fr"><div class="f"><span class="lbl">Level</span><span class="in" style="min-width:60px">5</span></div><div class="f"><span class="lbl">Given by</span><span class="in" style="min-width:200px">Odda Kreel</span></div><div class="f"><span class="lbl">Status</span><span class="seg"><span>Open</span><span class="on">Accepted</span><span>Done</span><span>Failed</span></span></div></div>
+<div class="fr"><div class="f"><span class="lbl">Who moves it on</span><span class="seg"><span class="on">GM</span><span>Players</span></span></div><div class="f"><span class="lbl">Accepted by</span><span class="seg"><span class="on">One player</span><span>The party</span></span></div></div>
+<div class="txt">Something has been stealing grain from the old mill. The miller is paying for anyone brave enough to clear it out.</div>
+<div class="sec"><div class="h"><b>Objectives</b><span class="sp"></span><span class="btn">+ Objective</span></div>
+<div class="ob"><span class="box"></span><span class="in" style="min-width:0px">Find the old mill</span><span class="seg"><span class="on">Tick</span><span>Count</span></span><span class="ic">👁</span><span class="ic">✕</span></div>
+<div class="ob"><span class="box"></span><span class="in" style="min-width:0px">Kill goblins</span><span class="seg"><span>Tick</span><span class="on">Count · 10</span></span><span class="ic">👁</span><span class="ic">✕</span></div>
+<div class="ob" style="opacity:.6"><span class="box"></span><span class="in" style="min-width:0px">Who sent them? (hidden)</span><span class="seg"><span class="on">Tick</span><span>Count</span></span><span class="ic">◌</span><span class="ic">✕</span></div></div>
+<div class="sec"><div class="h"><b>Rewards</b><span class="sp"></span><span class="btn">+ Reward ▾</span><span class="note">or drop items, skills, journals here</span></div>
+<div class="rw"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/ui/backgrounds/setup.webp"><span>Gold<span class="k">money</span></span><span class="in" style="min-width:0px">50</span><span class="ic">👁</span><span class="ic">✕</span></div>
+<div class="rw"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/ui/backgrounds/setup.webp"><span>Moonsteel Dagger<span class="k">item</span></span><span class="in" style="min-width:0px">1</span><span class="ic">👁</span><span class="ic">✕</span></div>
+<div class="rw"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/ui/backgrounds/setup.webp"><span>Ranger tree<span class="k">tree points</span></span><span class="in" style="min-width:0px">3</span><span class="ic">👁</span><span class="ic">✕</span></div>
+<div class="rw" style="opacity:.6"><span class="ic">?</span><span>A surprise<span class="k">hidden</span></span><span class="in dim" style="min-width:0px"></span><span class="ic">◌</span><span class="ic">✕</span></div></div>
+</div></div></div></div>
+<div class="col" style="max-width:420px">
+<div class="fix"><b class="gold">Decision:</b> <b>Folders:</b> + Folder next to + Journal. Drag a journal onto a folder (it lights up) to move it; drag a folder into another to nest it. Right-click a folder: Rename, Colour, Delete (only empty folders, or asks to move what is inside to the top). They are Foundry's own Journal folders, so the sidebar shows the same.</div>
+<div class="fix"><b class="gold">Decision:</b> <b>Two columns:</b> list and page. 'Links here' and 'Shown to' become one line under the title.</div>
+<div class="fix"><b class="gold">Decision:</b> <b>Quest sheet:</b> every field has a label; rarity is coloured chips, status is four buttons; objectives and rewards are tidy rows with an eye (hide from players) and ✕. Rewards show their picture and name (no more 'Pick…'); add them from + Reward or by dropping. 'As players see it' shows the finished quest.</div>
+<div class="note">Creating a quest: + Journal → Quest opens straight into this sheet with the title field selected.</div>
+</div></div>
+
+<div class="h2"><i>2</i>Board settings</div>
+<div class="row">
+<div class="col"><div class="cap2 gold">Board settings opens a panel (not a wrapping row)</div><div class="tools"><span class="btn">+ Picture</span><span class="btn">+ Note</span><span class="btn">+ Poster</span><span class="btn">+ Journal or quest ▾</span><span class="btn">String</span><span class="btn p">Board settings</span></div>
+<div class="bset"><span class="t">Board settings</span>
+<span class="lbl">Look</span><span class="chips"><span class="chip on" style="--z:#d9b25a">Planks</span><span class="chip" style="--z:#d9b25a">Dark wood</span><span class="chip" style="--z:#d9b25a">Cork</span><span class="chip" style="--z:#d9b25a">Slate</span><span class="chip" style="--z:#d9b25a">Picture</span></span>
+<span class="lbl">Sign</span><span style="display:flex;gap:6px;align-items:center"><span class="chips"><span class="chip on" style="--z:#d9b25a">On</span><span class="chip" style="--z:#d9b25a">Off</span></span><span class="in" style="min-width:120px">Quest Board</span></span>
+<span class="lbl">Wall</span><span class="chips"><span class="chip on" style="--z:#d9b25a">None</span><span class="chip" style="--z:#d9b25a">Stone</span></span>
+<span class="lbl">Pins</span><span class="chips"><span class="chip on" style="--z:#d9b25a">Iron nail</span><span class="chip" style="--z:#d9b25a">Red pin</span><span class="chip" style="--z:#d9b25a">Tape</span><span class="chip" style="--z:#d9b25a">None</span></span>
+<span class="lbl">Strings</span><span class="chips"><span class="chip on" style="--z:#d9b25a">Red</span><span class="chip" style="--z:#d9b25a">Off</span></span>
+<span class="lbl">Who edits</span><span class="chips"><span class="chip on" style="--z:#d9b25a">GM only</span><span class="chip" style="--z:#d9b25a">GM & players</span></span>
+</div></div>
+<div class="col" style="max-width:420px"><div class="fix"><b class="gold">Decision:</b> One small panel, two columns: label, choices. It stays open while you try looks and closes with Board settings again or a click outside.</div></div>
+</div>
+</div></body></html>
