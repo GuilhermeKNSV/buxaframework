@@ -27,8 +27,11 @@ const entries = [
   { id: "a", name: "Port Varren", folder: "f1", type: "writing" }, { id: "b", name: "The Salt Guild and Its Many Long Named Ledgers", folder: "f1", type: "writing" },
   { id: "c", name: "Faces of Varren", folder: "f1", type: "image" }, { id: "d", name: "Coast Map", folder: "f1", type: "map" }, { id: "e", name: "The Iron Cup", folder: "f2", type: "tournament" }
 ];
-const rows = (on) => flatRows(codexTree(folders, entries)).map((r) => ({ ...r, on: r.id === on, typeLabel: r.kind === "entry" ? L(`BUXA.Jr.Type.${r.type}`) : "", pad: r.depth * 14 }));
-const base = { query: "", canCreate: true, types: JOURNAL_TYPES.map((t) => ({ type: t, label: L(`BUXA.Jr.Type.${t}`), hint: L(`BUXA.Jr.TypeHint.${t}`) })), links: [{ id: "a", name: "Port Varren" }, { id: "d", name: "Coast Map" }], shownTo: L("BUXA.Jr.ShownAll") };
+// Board 107: folders show a colour mark and how many journals they hold; journals can be dragged.
+const FCOL = ["#d9b25a", "#7cc8ff", "#c8a0ff"];
+const rows = (on) => flatRows(codexTree(folders, entries)).map((r, i) => ({ ...r, on: r.id === on, typeLabel: r.kind === "entry" ? L(`BUXA.Jr.Type.${r.type}`) : "", pad: r.depth * 14,
+  count: r.kind === "folder" ? entries.filter((e) => e.folder === r.id).length : 0, color: r.kind === "folder" ? FCOL[i % 3] : "", canDrag: r.kind === "entry" }));
+const base = { query: "", canCreate: true, canFolder: true, types: JOURNAL_TYPES.map((t) => ({ type: t, label: L(`BUXA.Jr.Type.${t}`), hint: L(`BUXA.Jr.TypeHint.${t}`) })), links: [{ id: "a", name: "Port Varren" }, { id: "d", name: "Coast Map" }], shownTo: L("BUXA.Jr.ShownAll") };
 const views = {
   writing: { ...base, rows: rows("b"), entry: { id: "b", name: "The Salt Guild", type: "writing", typeLabel: "Writing", canEdit: false, writing: true,
     html: `<h2>Who they are</h2><p>The guild runs every pier in <a class="content-link">Port Varren</a>. Its master, <a class="content-link">Odda Kreel</a>, answers only to the champion of the <a class="content-link">Iron Cup</a>.</p><section class="secret"><p>GM only — Odda is the Masked One.</p></section><p>Members wear a white knot.</p>` } },
@@ -71,7 +74,8 @@ const questRaw = { img: IMG, rarity: "rare", level: 5, giver: "Odda Kreel", text
   rewards: [{ id: "r1", kind: "coins", amount: 50, coin: "Item.gp" }, { id: "r2", kind: "item", uuid: "Item.dg" }, { id: "r4", kind: "dna", uuid: "Item.dna" }, { id: "r5", kind: "points", treeId: "ranger", amount: 3 }, { id: "r3", kind: "unknown" }], advance: "players", status: "accepted", accepted: ["u1"] };
 const qEntry = (gm) => ({ id: "q", isOwner: gm, _source: { flags: { buxaframework: { journal: { schemaVersion: 1, type: "quest", quest: questRaw } } } } });
 views.quest = { ...base, rows: rows("b"), entry: { id: "q", name: "Goblin Trouble", type: "quest", typeLabel: "Quest", canEdit: false, quest: true, ...(await qv.context(qEntry(false), { questFresh: null })) } };
-views["quest-edit"] = { ...base, rows: rows("b"), entry: { id: "q", name: "Goblin Trouble", type: "quest", typeLabel: "Quest", canEdit: true, quest: true, ...(await qv.context(qEntry(true), { questEditing: "q", questMenu: "q" })) } };
+views["quest-edit"] = { ...base, rows: rows("b"), entry: { id: "q", name: "Goblin Trouble", type: "quest", typeLabel: "Quest", canEdit: true, quest: true, folderName: "Quests",
+  questToggle: [{ value: "edit", label: L("BUXA.Jr.Q.Edit"), on: true }, { value: "view", label: L("BUXA.Jr.AsPlayers"), on: false }], ...(await qv.context(qEntry(true), { questMenu: null })) } };
 const bv2 = createBoardView({ env: { ...qEnv, game: { ...qEnv.game, journal: { contents: [] } } }, gateway: null, act: null, open: null });
 // Board 106: the medieval board (planks, nails, stone wall, carved sign, a poster).
 // Foundry loads its fonts with code at start; the preview loads the two the board uses.
@@ -83,6 +87,7 @@ const boardRaw = { bg: "planks", pin: "nail", wall: "stone", sign: true, signTex
   { id: "n", kind: "note", text: "Who paid the guard? Ledger page 3 missing!", x: 990, y: 170, rot: 3 }, { id: "q", kind: "quest", uuid: "JournalEntry.q", x: 300, y: 540, rot: 2 },
   { id: "i", kind: "item", uuid: "Item.dg", take: "take", x: 960, y: 560, rot: -3 }], links: [{ a: "j", b: "p" }, { a: "p", b: "n" }] };
 views.board = { ...base, rows: rows("b"), entry: { id: "bd", name: "Investigation", type: "board", typeLabel: "Board", canEdit: true, board: true, ...(await bv2.context({ id: "bd", isOwner: true, _source: { flags: { buxaframework: { journal: { type: "board", board: boardRaw } } } } }, {})) } };
+views["board-settings"] = { ...base, rows: rows("b"), entry: { id: "bd", name: "Investigation", type: "board", typeLabel: "Board", canEdit: true, board: true, ...(await bv2.context({ id: "bd", isOwner: true, _source: { flags: { buxaframework: { journal: { type: "board", board: boardRaw } } } } }, { boardSettings: true })) } };
 const boardScript = '<script>window.addEventListener("load",()=>{const v=document.querySelector("[data-bd-view]");const s=document.querySelector("[data-bd-space]");if(!v)return;const k=v.clientWidth/1200;s.style.transform="scale("+k+")";v.style.height=Math.round(750*k)+"px";});</script>';
 
 const fogScript = (gm) => `<script>window.addEventListener("load",()=>{const c=document.querySelector("[data-mj-canvas]");if(!c)return;const img=c.parentElement.querySelector("img");const f=${JSON.stringify(fog)};c.width=img.clientWidth;c.height=img.clientHeight;const g=c.getContext("2d");g.fillStyle="rgb(5,7,12)";c.style.opacity=${gm ? '"0.6"' : '"1"'};const cw=c.width/f.cols,ch=c.height/f.rows;for(let j=0;j<f.rows;j++)for(let i=0;i<f.cols;i++)if(f.open[j*f.cols+i]!=="1")g.fillRect(Math.floor(i*cw),Math.floor(j*ch),Math.ceil(cw),Math.ceil(ch));});</script>`;
@@ -91,7 +96,7 @@ const browser = await chromium.launch();
 let bad = 0;
 for (const [name, ctx] of Object.entries(views)) {
   for (const [label, w, h] of [["", 1100, 680], ["-narrow", 760, 620]]) {
-    const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>${FONTS}</style></head><body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-codex", title: "Codex", body: tpl(ctx), width: w, height: h })}${name.startsWith("map") ? fogScript(name === "map") : ""}${name === "board" ? boardScript : ""}</body></html>`;
+    const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>${FONTS}</style></head><body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-codex", title: "Codex", body: tpl(ctx), width: w, height: h })}${name.startsWith("map") ? fogScript(name === "map") : ""}${name.startsWith("board") ? boardScript : ""}</body></html>`;
     const file = `${root}design/previews/codex-${name}${label}.html`;
     writeFileSync(file, html);
     const page = await browser.newPage({ viewport: { width: w + 40, height: h + 40 } });

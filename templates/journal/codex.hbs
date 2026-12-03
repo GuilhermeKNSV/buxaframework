@@ -1,13 +1,15 @@
 <div class="bxf-cx{{#unless entry}} is-empty{{/unless}}">
   <aside class="bxf-cx__side">
+    {{!-- Board 107: search on its own row; + Journal and + Folder under it. --}}
     <div class="bxf-cx__top">
       <input type="search" data-cx-search value="{{query}}" placeholder="{{localize "BUXA.Jr.Search"}}" aria-label="{{localize "BUXA.Jr.Search"}}">
-      {{#if canCreate}}<button type="button" class="bxf-cx__new{{#if adding}} is-on{{/if}}" data-action="bxfCxNew" aria-label="{{localize "BUXA.Jr.New"}}">+</button>{{/if}}
+      {{#if canCreate}}<button type="button" class="bxf-cx__new{{#if adding}} is-on{{/if}}" data-action="bxfCxNew">+ {{localize "BUXA.Jr.NewJournal"}}</button>{{/if}}
+      {{#if canFolder}}<button type="button" class="bxf-cx__new" data-action="bxfCxNewFolder">+ {{localize "BUXA.Jr.NewFolder"}}</button>{{/if}}
     </div>
     <nav class="bxf-cx__tree">
       {{#each rows}}
-      {{#if (eq kind "folder")}}<button type="button" class="bxf-cx__folder" style="--pad: {{pad}}px" data-action="bxfCxFolder" data-id="{{id}}" aria-expanded="{{open}}"><span class="bxf-cx__caret">{{#if open}}▾{{else}}▸{{/if}}</span>{{name}}</button>
-      {{else}}<button type="button" class="bxf-cx__row{{#if on}} is-on{{/if}}" style="--pad: {{pad}}px" data-action="bxfCxOpen" data-id="{{id}}"><span class="bxf-cx__rname">{{name}}</span><em>{{typeLabel}}</em></button>{{/if}}
+      {{#if (eq kind "folder")}}<button type="button" class="bxf-cx__folder" style="--pad: {{pad}}px; --f: {{color}}" data-action="bxfCxFolder" data-id="{{id}}" data-cx-folder="{{id}}"{{#if ../canFolder}} draggable="true"{{/if}} aria-expanded="{{open}}"><span class="bxf-cx__caret">{{#if open}}▾{{else}}▸{{/if}}</span><i class="bxf-cx__fdot" aria-hidden="true"></i><span class="bxf-cx__rname">{{name}}</span><em>{{count}}</em></button>
+      {{else}}<button type="button" class="bxf-cx__row{{#if on}} is-on{{/if}}" style="--pad: {{pad}}px" data-action="bxfCxOpen" data-id="{{id}}" data-cx-entry="{{id}}"{{#if canDrag}} draggable="true"{{/if}}><span class="bxf-cx__rname">{{name}}</span><em>{{typeLabel}}</em></button>{{/if}}
       {{else}}<p class="bxf-cx__none">{{localize "BUXA.Jr.Nothing"}}</p>
       {{/each}}
     </nav>
@@ -23,8 +25,16 @@
     <header class="bxf-cx__head">
       {{#if entry.canEdit}}<input type="text" class="bxf-cx__title" data-cx-name value="{{entry.name}}" aria-label="{{localize "BUXA.Jr.Name"}}">{{else}}<h2 class="bxf-cx__title">{{entry.name}}</h2>{{/if}}
       <span class="bxf-cx__kind">{{entry.typeLabel}}</span>
+      <span class="bxf-cx__sp"></span>
+      {{#if entry.questToggle}}<span class="bxf-seg bxf-seg--sm">{{#each entry.questToggle}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-action="bxfCxQuestMode" data-value="{{value}}">{{label}}</button>{{/each}}</span>{{/if}}
       {{#if entry.canEdit}}<button type="button" class="bxf-cx__del" data-action="bxfCxDelete">{{localize "BUXA.Jr.DeleteDots"}}</button>{{/if}}
     </header>
+    {{!-- Board 107: where it is, who sees it and what links here, in one line (the right column is gone). --}}
+    <div class="bxf-cx__info">
+      <span>{{localize "BUXA.Jr.In"}} <b>{{entry.folderName}}</b></span>
+      <span>{{localize "BUXA.Jr.Shown"}} <b>{{shownTo}}</b></span>
+      <span>{{localize "BUXA.Jr.LinksHere"}} {{#each links}}<button type="button" class="bxf-cx__link" data-action="bxfCxOpen" data-id="{{id}}">{{name}}</button>{{else}}<b>{{localize "BUXA.Jr.NoLinksShort"}}</b>{{/each}}</span>
+    </div>
     {{#if entry.writing}}
       {{#if entry.canEdit}}<prose-mirror class="bxf-cx__text" name="text" data-cx-text toggled value="{{entry.raw}}">{{{entry.html}}}</prose-mirror>
       <p class="bxf-cx__hint">{{localize "BUXA.Jr.WriteHint"}}</p>
@@ -53,10 +63,4 @@
     {{/if}}
   </main>
 
-  {{#if entry}}<aside class="bxf-cx__links">
-    <div class="bxf-cx__cap">{{localize "BUXA.Jr.LinksHere"}}</div>
-    {{#each links}}<button type="button" class="bxf-cx__link" data-action="bxfCxOpen" data-id="{{id}}">{{name}}</button>{{else}}<p class="bxf-cx__none">{{localize "BUXA.Jr.NoLinks"}}</p>{{/each}}
-    <div class="bxf-cx__cap">{{localize "BUXA.Jr.Shown"}}</div>
-    <p class="bxf-cx__none">{{shownTo}}</p>
-  </aside>{{/if}}
 </div>

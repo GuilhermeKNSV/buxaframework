@@ -42,27 +42,42 @@ export function createQuestView({ env, gateway, act, pins }) {
     const items = (env.game.items?.contents ?? []).filter((i) => i.flags?.[MODULE_ID]?.item).map((i) => ({ uuid: i.uuid, name: i.name, kind: rewardKindFor("Item", i.flags[MODULE_ID].item.kind) })).sort((a, b) => a.name.localeCompare(b.name));
     const journals = (env.game.journal?.contents ?? []).filter((j) => !j.flags?.[MODULE_ID]?.tree).map((j) => ({ uuid: j.uuid, name: j.name, kind: "journal" })).sort((a, b) => a.name.localeCompare(b.name));
     const trees = (linkOf("trees")?.list() ?? []).map((t) => ({ id: t.id, name: t.tree.name }));
-    const kindSel = (cur) => Object.entries(REWARD_GROUPS).map(([g, ks]) => `<optgroup label="${esc(L(`BUXA.Jr.Q.RewardGroup.${g}`))}">${ks.map((k) => opt(k, L(`BUXA.Jr.Q.RewardKind.${k}`), cur === k)).join("")}</optgroup>`).join("");
     const docSel = (r) => `<select data-qj-set="uuid" aria-label="${esc(L("BUXA.Jr.Q.Reward"))}">${opt("", L("BUXA.Jr.Q.Pick"), !r.uuid)}${[...items, ...journals].filter((i) => i.kind === r.kind).map((i) => opt(i.uuid, i.name, i.uuid === r.uuid)).join("")}</select>`;
     const treeSel = (r) => `<select data-qj-set="treeId" aria-label="${esc(L("BUXA.Jr.Q.Tree"))}">${opt("", L("BUXA.Jr.Q.Pick"), !r.treeId)}${trees.map((t) => opt(t.id, t.name, t.id === r.treeId)).join("")}</select>`;
     const coins = activeCurrencies(readEconomy(env.game.settings.get(MODULE_ID, "economy"))).map((c) => ({ uuid: c.id, name: c.name }));
-    const obj = q.objectives.map((o) => `<div class="bxf-qj__erow" data-qj-row="objectives" data-id="${o.id}"><input type="text" data-qj-set="text" value="${esc(o.text)}" placeholder="${esc(L("BUXA.Jr.Q.ObjPlaceholder"))}" aria-label="${esc(L("BUXA.Jr.Q.Objective"))}">
-<select data-qj-set="kind" aria-label="${esc(L("BUXA.Jr.Q.Kind"))}">${opt("tick", L("BUXA.Jr.Q.Tick"), o.kind === "tick")}${opt("counter", L("BUXA.Jr.Q.Counter"), o.kind === "counter")}</select>${o.kind === "counter" ? `<input type="number" min="1" max="9999" data-qj-set="need" value="${o.need}" aria-label="${esc(L("BUXA.Jr.Q.Need"))}">` : ""}
-<button type="button" data-qj-toggle="hidden">${esc(L(o.hidden ? "BUXA.Jr.Reveal" : "BUXA.Jr.Hide"))}</button><button type="button" data-qj-remove>✕</button></div>`).join("");
-    const rw = q.rewards.map((r) => `<div class="bxf-qj__erow" data-qj-row="rewards" data-id="${r.id}"><select data-qj-set="kind" aria-label="${esc(L("BUXA.Jr.Q.Reward"))}">${kindSel(r.kind)}</select>
-${["item", "skill", "effect", "dna", "journal"].includes(r.kind) ? docSel(r) : ""}${r.kind === "points" ? `<input type="number" min="1" data-qj-set="amount" value="${r.amount}" aria-label="${esc(L("BUXA.Jr.Q.Amount"))}">` : ""}${r.kind === "points" || r.kind === "tree" ? treeSel(r) : ""}
-${r.kind === "coins" ? `<input type="number" min="1" data-qj-set="amount" value="${r.amount}" aria-label="${esc(L("BUXA.Jr.Q.Amount"))}"><select data-qj-set="coin" aria-label="${esc(L("BUXA.Econ.Title"))}">${opt("", L("BUXA.Jr.Q.Pick"), !r.coin)}${coins.map((c) => opt(c.uuid, c.name, c.uuid === r.coin)).join("")}</select>` : ""}
-${r.kind !== "unknown" ? `<button type="button" data-qj-toggle="hidden">${esc(L(r.hidden ? "BUXA.Jr.Reveal" : "BUXA.Jr.Hide"))}</button>` : ""}<button type="button" data-qj-remove>✕</button></div>`).join("");
-    return `<div class="bxf-qj__edit">
-<div class="bxf-qj__eline"><button type="button" data-qj-img>${esc(L(q.img ? "BUXA.Jr.Map.Change" : "BUXA.Jr.Q.Picture"))}</button>
-<select data-qj-field-sel="rarity" aria-label="${esc(L("BUXA.Config.Rarity"))}">${RARITIES.map((r) => opt(r, L(`BUXA.Rarity.${r}`), r === q.rarity)).join("")}</select>
-<label>${esc(L("BUXA.Jr.Q.Level"))} <input type="number" min="0" max="99" data-qj-field-in="level" value="${q.level}"></label>
-<input type="text" data-qj-field-in="giver" value="${esc(q.giver)}" placeholder="${esc(L("BUXA.Jr.Q.Giver"))}" aria-label="${esc(L("BUXA.Jr.Q.Giver"))}"></div>
-<textarea data-qj-field-in="text" rows="4" placeholder="${esc(L("BUXA.Jr.Q.TextPlaceholder"))}" aria-label="${esc(L("BUXA.Jr.Q.Text"))}">${esc(q.text)}</textarea>
-<div class="bxf-cx__cap">${esc(L("BUXA.Jr.Q.Objectives"))}</div>${obj}<button type="button" class="bxf-qj__add" data-qj-add="objectives">+ ${esc(L("BUXA.Jr.Q.AddObjective"))}</button>
-<div class="bxf-cx__cap">${esc(L("BUXA.Jr.Q.Rewards"))}</div><div class="bxf-qj__rwlist" data-qj-drop>${rw}<p class="bxf-qj__hint">${esc(L("BUXA.Jr.Q.DropHint"))}</p></div><div class="bxf-qj__addwrap"><button type="button" class="bxf-qj__add" data-qj-menu aria-expanded="${menuOpen}">+ ${esc(L("BUXA.Jr.Q.AddReward"))}</button>${menuOpen ? `<div class="bxf-qj__menu">${Object.entries(REWARD_GROUPS).map(([g, ks]) => `<span class="bxf-qj__mcap">${esc(L(`BUXA.Jr.Q.RewardGroup.${g}`))}</span>${ks.map((k) => `<button type="button" data-qj-addkind="${k}">${esc(L(`BUXA.Jr.Q.RewardKind.${k}`))}</button>`).join("")}`).join("")}</div>` : ""}</div>
-<div class="bxf-qj__eline"><span>${esc(L("BUXA.Jr.Q.Advance"))}</span>${seg("advance", ["gm", "players"], q.advance, (v) => L(`BUXA.Jr.Q.AdvanceBy.${v}`))}</div>
-<div class="bxf-qj__eline"><span>${esc(L("BUXA.Jr.Q.AcceptBy"))}</span>${seg("acceptBy", ["player", "party"], q.acceptBy, (v) => L(`BUXA.Jr.Q.AcceptKind.${v}`))}</div></div>`;
+    const eye = (hidden) => `<button type="button" class="bxf-qj__ic${hidden ? " is-off" : ""}" data-qj-toggle="hidden" aria-label="${esc(L(hidden ? "BUXA.Jr.Reveal" : "BUXA.Jr.Hide"))}">${hidden ? "◌" : "👁"}</button>`;
+    const x = `<button type="button" class="bxf-qj__ic" data-qj-remove aria-label="${esc(L("BUXA.Jr.Bd.Remove"))}">✕</button>`;
+    const lbl = (k) => `<span class="bxf-qj__lbl">${esc(L(k))}</span>`;
+    // Board 107: objectives and rewards as tidy rows (text · Tick / Count · eye · ✕; picture · name · amount · eye · ✕).
+    const obj = q.objectives.map((o) => `<div class="bxf-qj__orow${o.hidden ? " is-hidden" : ""}" data-qj-row="objectives" data-id="${o.id}"><span class="bxf-qj__box"></span><input type="text" data-qj-set="text" value="${esc(o.text)}" placeholder="${esc(L("BUXA.Jr.Q.ObjPlaceholder"))}" aria-label="${esc(L("BUXA.Jr.Q.Objective"))}">
+<span class="bxf-qj__seg"><button type="button" class="${o.kind === "tick" ? "is-on" : ""}" data-qj-kind="tick">${esc(L("BUXA.Jr.Q.Tick"))}</button><button type="button" class="${o.kind === "counter" ? "is-on" : ""}" data-qj-kind="counter">${esc(L("BUXA.Jr.Q.Counter"))}</button></span>${o.kind === "counter" ? `<input type="number" class="bxf-qj__need" min="1" max="9999" data-qj-set="need" value="${o.need}" aria-label="${esc(L("BUXA.Jr.Q.Need"))}">` : `<span></span>`}${eye(o.hidden)}${x}</div>`).join("");
+    const rwName = (r) => {
+      if (r.kind === "unknown") return `<span class="bxf-qj__rn"><b>${esc(L("BUXA.Jr.Q.Surprise"))}</b></span>`;
+      if (r.kind === "coins") return `<select data-qj-set="coin" aria-label="${esc(L("BUXA.Econ.Title"))}">${opt("", L("BUXA.Jr.Q.Pick"), !r.coin)}${coins.map((c) => opt(c.uuid, c.name, c.uuid === r.coin)).join("")}</select>`;
+      if (r.kind === "points" || r.kind === "tree") return treeSel(r);
+      const d = docOf(r.uuid);
+      return d && r.uuid ? `<span class="bxf-qj__rn"><b>${esc(d.name)}</b></span>` : docSel(r);
+    };
+    const rwPic = (r) => {
+      const d = r.kind === "coins" ? currencyOf(readEconomy(env.game.settings.get(MODULE_ID, "economy")), r.coin) : r.kind === "points" || r.kind === "tree" ? linkOf("trees")?.list().find((t) => t.id === r.treeId)?.tree : docOf(r.uuid);
+      return d?.img ? `<img src="${esc(d.img)}" alt="">` : `<span class="bxf-qj__noimg">?</span>`;
+    };
+    const rw = q.rewards.map((r) => `<div class="bxf-qj__rrow${r.hidden && r.kind !== "unknown" ? " is-hidden" : ""}" data-qj-row="rewards" data-id="${r.id}">${rwPic(r)}<span class="bxf-qj__rname">${rwName(r)}<em>${esc(L(`BUXA.Jr.Q.RewardKind.${r.kind}`))}</em></span>
+${r.kind === "coins" || r.kind === "points" ? `<input type="number" min="1" data-qj-set="amount" value="${r.amount}" aria-label="${esc(L("BUXA.Jr.Q.Amount"))}">` : "<span></span>"}${r.kind !== "unknown" ? eye(r.hidden) : "<span></span>"}${x}</div>`).join("");
+    const rarities = RARITIES.map((r) => `<button type="button" class="bxf-qj__chip${r === q.rarity ? " is-on" : ""}" style="--z: var(--bxf-rarity-${r}-name)" data-qj-field="rarity" data-value="${r}">${esc(L(`BUXA.Rarity.${r}`))}</button>`).join("");
+    return `<div class="bxf-qj__sheet">
+<button type="button" class="bxf-qj__pic" data-qj-img>${q.img ? `<img src="${esc(q.img)}" alt="">` : ""}<span>${esc(L(q.img ? "BUXA.Jr.Q.ChangePic" : "BUXA.Jr.Q.Picture"))}</span></button>
+<div class="bxf-qj__fields">
+<div class="bxf-qj__f bxf-qj__wide">${lbl("BUXA.Config.Rarity")}<span class="bxf-qj__chips">${rarities}</span></div>
+<div class="bxf-qj__fr"><label class="bxf-qj__f">${lbl("BUXA.Jr.Q.Level")}<input type="number" class="bxf-qj__lvl" min="0" max="99" data-qj-field-in="level" value="${q.level}"></label>
+<label class="bxf-qj__f bxf-qj__grow">${lbl("BUXA.Jr.Q.Giver")}<input type="text" data-qj-field-in="giver" value="${esc(q.giver)}" placeholder="${esc(L("BUXA.Jr.Q.GiverPlaceholder"))}"></label>
+<div class="bxf-qj__f">${lbl("BUXA.Jr.Q.StatusLabel")}${seg("status", QUEST_STATUS, q.status, (v) => L(`BUXA.Jr.Q.Status.${v}`))}</div></div>
+<div class="bxf-qj__fr"><div class="bxf-qj__f">${lbl("BUXA.Jr.Q.Advance")}${seg("advance", ["gm", "players"], q.advance, (v) => L(`BUXA.Jr.Q.AdvanceBy.${v}`))}</div>
+<div class="bxf-qj__f">${lbl("BUXA.Jr.Q.AcceptBy")}${seg("acceptBy", ["player", "party"], q.acceptBy, (v) => L(`BUXA.Jr.Q.AcceptKind.${v}`))}</div></div></div>
+<textarea class="bxf-qj__story" data-qj-field-in="text" rows="4" placeholder="${esc(L("BUXA.Jr.Q.TextPlaceholder"))}" aria-label="${esc(L("BUXA.Jr.Q.Text"))}">${esc(q.text)}</textarea>
+<div class="bxf-qj__sec"><div class="bxf-qj__sh">${lbl("BUXA.Jr.Q.Objectives")}<button type="button" class="bxf-qj__add" data-qj-add="objectives">+ ${esc(L("BUXA.Jr.Q.AddObjective"))}</button></div>${obj || `<p class="bxf-cx__none">${esc(L("BUXA.Jr.Q.NoObjectives"))}</p>`}</div>
+<div class="bxf-qj__sec" data-qj-drop><div class="bxf-qj__sh">${lbl("BUXA.Jr.Q.Rewards")}<span class="bxf-qj__addwrap"><button type="button" class="bxf-qj__add" data-qj-menu aria-expanded="${menuOpen}">+ ${esc(L("BUXA.Jr.Q.AddReward"))} ▾</button>${menuOpen ? `<div class="bxf-qj__menu">${Object.entries(REWARD_GROUPS).map(([g, ks]) => `<span class="bxf-qj__mcap">${esc(L(`BUXA.Jr.Q.RewardGroup.${g}`))}</span>${ks.map((k) => `<button type="button" data-qj-addkind="${k}">${esc(L(`BUXA.Jr.Q.RewardKind.${k}`))}</button>`).join("")}`).join("")}</div>` : ""}</span><span class="bxf-qj__hint">${esc(L("BUXA.Jr.Q.DropHint"))}</span></div>${rw}</div>
+</div>`;
   }
 
   async function context(entry, codex) {
@@ -72,7 +87,8 @@ ${r.kind !== "unknown" ? `<button type="button" data-qj-toggle="hidden">${esc(L(
     const me = env.game.user.id;
     const accepted = hasAccepted(q, me);
     const canStep = gm || (q.advance === "players" && accepted && q.status === "accepted");
-    const editing = gm && codex.questEditing === entry.id;
+    // Board 107: the owner sees the sheet (Edit) unless they switched the Codex header to "As players see it".
+    const editing = gm && !codex.questPlayerView?.has?.(entry.id);
     const objectives = q.objectives.map((o) => {
       const done = objectiveDone(o);
       const label = o.hidden && !gm ? "???" : esc(o.text || L("BUXA.Jr.Q.Untitled"));
@@ -85,15 +101,15 @@ ${r.kind !== "unknown" ? `<button type="button" data-qj-toggle="hidden">${esc(L(
     const actions = [
       !gm && q.status !== "done" && q.status !== "failed" && !accepted ? `<button type="button" class="bxf-qj__accept" data-qj-accept>${esc(L("BUXA.Jr.Q.Accept"))}</button>` : "",
       `<button type="button" data-qj-pin>${esc(L(pins.has(entry.id) ? "BUXA.Jr.Q.Unpin" : "BUXA.Jr.Q.Pin"))}</button>`,
-      gm ? `<button type="button" data-qj-edit>${esc(L(editing ? "BUXA.Jr.Q.DoneEditing" : "BUXA.Jr.Q.Edit"))}</button>` : "",
-      gm ? `<select data-qj-field-sel="status" aria-label="${esc(L("BUXA.Jr.Q.StatusLabel"))}">${QUEST_STATUS.map((s) => opt(s, L(`BUXA.Jr.Q.Status.${s}`), s === q.status)).join("")}</select>` : "",
+      gm && !editing ? `<select data-qj-field-sel="status" aria-label="${esc(L("BUXA.Jr.Q.StatusLabel"))}">${QUEST_STATUS.map((s) => opt(s, L(`BUXA.Jr.Q.Status.${s}`), s === q.status)).join("")}</select>` : "",
       gm && q.status === "done" && !q.given && rewardsToGive(raw).length ? `<button type="button" class="bxf-qj__accept" data-qj-give>${esc(L("BUXA.Jr.Q.Give"))}</button>` : ""
     ].join("");
     const who = gm && q.accepted.length ? `<span class="bxf-qj__who">${esc(F("BUXA.Jr.Q.AcceptedBy", { names: q.accepted.map((id) => env.game.users.get(id)?.name ?? "?").join(", ") }))}</span>` : "";
-    const stamp = accepted || (gm && q.accepted.length) ? `<span class="bxf-qj__stamp${codex.questFresh === entry.id ? " is-fresh" : ""}">${esc(L(q.status === "done" ? "BUXA.Jr.Q.StampDone" : q.status === "failed" ? "BUXA.Jr.Q.StampFailed" : "BUXA.Jr.Q.StampAccepted"))}</span>` : "";
+    // The stamp belongs to the finished page, not the sheet being edited (it would cover the fields).
+    const stamp = !editing && (accepted || (gm && q.accepted.length)) ? `<span class="bxf-qj__stamp${codex.questFresh === entry.id ? " is-fresh" : ""}">${esc(L(q.status === "done" ? "BUXA.Jr.Q.StampDone" : q.status === "failed" ? "BUXA.Jr.Q.StampFailed" : "BUXA.Jr.Q.StampAccepted"))}</span>` : "";
     codex.questFresh = null;
     const html = `<div class="bxf-qj" style="--q: var(--bxf-rarity-${q.rarity}-name)">
-<div class="bxf-qj__head">${q.img ? `<img src="${esc(q.img)}" alt="">` : ""}<div><span class="bxf-qj__meta">${esc(L(`BUXA.Rarity.${q.rarity}`))} ${esc(L("BUXA.Jr.Q.Quest"))}${q.level ? ` · ${esc(F("BUXA.Jr.Q.LevelN", { n: q.level }))}` : ""}</span>${q.giver ? `<span class="bxf-qj__giver">${esc(F("BUXA.Jr.Q.GivenBy", { name: q.giver }))}</span>` : ""}${status}</div></div>
+${editing ? "" : `<div class="bxf-qj__head">${q.img ? `<img src="${esc(q.img)}" alt="">` : ""}<div><span class="bxf-qj__meta">${esc(L(`BUXA.Rarity.${q.rarity}`))} ${esc(L("BUXA.Jr.Q.Quest"))}${q.level ? ` · ${esc(F("BUXA.Jr.Q.LevelN", { n: q.level }))}` : ""}</span>${q.giver ? `<span class="bxf-qj__giver">${esc(F("BUXA.Jr.Q.GivenBy", { name: q.giver }))}</span>` : ""}${status}</div></div>`}
 ${editing ? editHtml(raw, codex.questMenu === entry.id) : `${q.text ? `<p class="bxf-qj__text">${esc(q.text)}</p>` : ""}
 <div class="bxf-cx__cap">${esc(L("BUXA.Jr.Q.Objectives"))}<span class="bxf-qj__pct">${Math.round(progressOf(q) * 100)}%</span></div>${objectives}
 <div class="bxf-cx__cap">${esc(L("BUXA.Jr.Q.Rewards"))}</div><div class="bxf-qj__rws">${rewards}</div>`}
@@ -122,19 +138,24 @@ ${editing ? editHtml(raw, codex.questMenu === entry.id) : `${q.text ? `<p class=
         return r?.ok ? undefined : env.ui.notifications?.warn(L("BUXA.Jr.Q.NeedGm"));
       }
       if (!gm) return undefined;
-      if (b("[data-qj-edit]")) { codex.questEditing = codex.questEditing === entry.id ? null : entry.id; return codex.render(); }
       if (b("[data-qj-give]")) return give(entry, q).then(() => commit({ ...q, given: true }));
       if (b("[data-qj-img]")) {
         return pickImage({ type: "image" }).then((src) => { if (src) ((src) => commit(questEdit(q, { kind: "field", field: "img", value: src })))(src); });
       }
       const sg = b("[data-qj-field]");
-      if (sg) return commit(questEdit(q, { kind: "field", field: sg.dataset.qjField, value: sg.dataset.value }));
+      if (sg) {
+        // Board 101: a quest marked done finishes the item evolution quests that wait for it.
+        if (sg.dataset.qjField === "status" && sg.dataset.value === "done" && q.status !== "done") setEvolutionQuestsDone(env, entry.uuid).catch(() => {});
+        return commit(questEdit(q, { kind: "field", field: sg.dataset.qjField, value: sg.dataset.value }));
+      }
       if (b("[data-qj-menu]")) { codex.questMenu = codex.questMenu === entry.id ? null : entry.id; return codex.render(); }
       const ak = b("[data-qj-addkind]");
       if (ak) { codex.questMenu = null; return commit(questEdit(q, { kind: "add", list: "rewards", id: env.foundry.utils.randomID(), rewardKind: ak.dataset.qjAddkind })); }
       const add = b("[data-qj-add]");
       if (add) return commit(questEdit(q, { kind: "add", list: add.dataset.qjAdd, id: env.foundry.utils.randomID() }));
       const row = b("[data-qj-row]");
+      const kd = b("[data-qj-kind]");
+      if (row && kd) return commit(questEdit(q, { kind: "set", list: "objectives", id: row.dataset.id, patch: { kind: kd.dataset.qjKind } }));
       if (row && b("[data-qj-remove]")) return commit(questEdit(q, { kind: "remove", list: row.dataset.qjRow, id: row.dataset.id }));
       if (row && b("[data-qj-toggle]")) {
         const cur = q[row.dataset.qjRow].find((x) => x.id === row.dataset.id);

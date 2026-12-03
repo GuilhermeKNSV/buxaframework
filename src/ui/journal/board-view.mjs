@@ -76,11 +76,13 @@ export function createBoardView({ env, gateway, act, open }) {
 <select data-bd-addjournal aria-label="${esc(L("BUXA.Jr.Bd.Journal"))}">${opt("", `+ ${L("BUXA.Jr.Bd.Journal")}`)}${journals.map((j) => opt(j.uuid, `${j.name}${j.quest ? ` (${L("BUXA.Jr.Type.quest")})` : ""}`)).join("")}</select>
 <button type="button" class="${codex.boardLinking ? "is-on" : ""}" data-bd-string>${esc(L(codex.boardLinking ? "BUXA.Jr.Bd.StringPick" : "BUXA.Jr.Bd.String"))}</button>
 ${gm ? `<button type="button" class="${codex.boardSettings ? "is-on" : ""}" data-bd-settings>${esc(L("BUXA.Jr.Bd.Settings"))}</button>` : ""}<span class="bxf-cx__hint">${esc(L("BUXA.Jr.Bd.Hint"))}</span></div>` : "";
-    const settings = gm && codex.boardSettings ? `<div class="bxf-bd__cfg">
-<span>${esc(L("BUXA.Jr.Bd.Who"))}</span>${seg("edit", ["gm", "all"], raw.edit)}<span>${esc(L("BUXA.Jr.Bd.Bg"))}</span>${seg("bg", BOARD_BGS, raw.bg)}${raw.bg === "image" ? `<button type="button" data-bd-bgimg>${esc(L("BUXA.Looks.Browse"))}</button>` : ""}
-<span>${esc(L("BUXA.Jr.Bd.Wall"))}</span>${seg("wall", BOARD_WALLS, raw.wall)}
-<span>${esc(L("BUXA.Jr.Bd.Sign"))}</span>${seg("sign", [true, false], raw.sign)}${raw.sign ? `<input type="text" class="bxf-bd__signin" maxlength="40" value="${esc(raw.signText)}" placeholder="${esc(entry.name)}" data-bd-signtext aria-label="${esc(L("BUXA.Jr.Bd.Sign"))}">` : ""}
-<span>${esc(L("BUXA.Jr.Bd.Pins"))}</span>${seg("pin", BOARD_PINS, raw.pin)}<span>${esc(L("BUXA.Jr.Bd.Strings"))}</span>${seg("strings", [true, false], raw.strings)}</div>` : "";
+    // Board 107: one small panel, a label and its choices per row.
+    const row = (label, inner) => `<span class="bxf-bd__cl">${esc(L(label))}</span><span class="bxf-bd__cv">${inner}</span>`;
+    const settings = gm && codex.boardSettings ? `<div class="bxf-bd__cfg"><span class="bxf-bd__ct">${esc(L("BUXA.Jr.Bd.Settings"))}</span>
+${row("BUXA.Jr.Bd.Bg", `${seg("bg", BOARD_BGS, raw.bg)}${raw.bg === "image" ? `<button type="button" data-bd-bgimg>${esc(L("BUXA.Looks.Browse"))}</button>` : ""}`)}
+${row("BUXA.Jr.Bd.Sign", `${seg("sign", [true, false], raw.sign)}${raw.sign ? `<input type="text" class="bxf-bd__signin" maxlength="40" value="${esc(raw.signText)}" placeholder="${esc(entry.name)}" data-bd-signtext aria-label="${esc(L("BUXA.Jr.Bd.Sign"))}">` : ""}`)}
+${row("BUXA.Jr.Bd.Wall", seg("wall", BOARD_WALLS, raw.wall))}${row("BUXA.Jr.Bd.Pins", seg("pin", BOARD_PINS, raw.pin))}
+${row("BUXA.Jr.Bd.Strings", seg("strings", [true, false], raw.strings))}${row("BUXA.Jr.Bd.Who", seg("edit", ["gm", "all"], raw.edit))}</div>` : "";
     const bgImg = raw.bg === "image" && raw.bgImg ? ` style="--bd-img:url('${esc(raw.bgImg)}')"` : "";
     // Board 106: the board's surface (planks, dark wood…) inside its frame, on a stone wall if asked; the carved sign.
     const sign = raw.sign ? `<div class="bxf-bd__sign">${esc(raw.signText || entry.name)}</div>` : "";
@@ -129,6 +131,19 @@ ${b.things.map((t) => thingHtml(t, gm)).join("")}${b.things.length ? "" : `<p cl
       codex.render();
     };
     const find = (id) => b.things.find((t) => t.id === id);
+    // Board 107: the settings panel closes with a click anywhere outside it (or Board settings again).
+    if (codex.bdOutside) env.document.removeEventListener("pointerdown", codex.bdOutside, true);
+    codex.bdOutside = null;
+    if (codex.boardSettings) {
+      codex.bdOutside = (e) => {
+        if (e.target.closest?.(".bxf-bd__cfg, [data-bd-settings]")) return;
+        env.document.removeEventListener("pointerdown", codex.bdOutside, true);
+        codex.bdOutside = null;
+        codex.boardSettings = false;
+        codex.render();
+      };
+      env.document.addEventListener("pointerdown", codex.bdOutside, true);
+    }
     const newId = () => env.foundry.utils.randomID();
 
     box.addEventListener("click", async (e) => {
