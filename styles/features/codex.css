@@ -22,6 +22,8 @@
   .bxf-codex input.bxf-cx__title { height: 34px; border-bottom: 1px solid transparent; }
   .bxf-codex input.bxf-cx__title:focus { border-bottom-color: var(--bxf-accent); outline: none; }
   .bxf-codex .bxf-cx__kind { flex: none; padding: 1px 8px; border: 1px solid var(--bxf-line-strong); color: var(--bxf-ink-muted); font: 600 11px var(--bxf-font-sans); letter-spacing: 0.06em; text-transform: uppercase; }
+  .bxf-codex button.bxf-cx__del { flex: none; width: auto; height: 24px; min-height: 0; margin: 0; padding: 0 8px; border: 1px solid transparent; border-radius: 0; background: none; color: var(--bxf-ink-muted); font: 500 12px var(--bxf-font-sans); box-shadow: none; }
+  .bxf-codex button.bxf-cx__del:hover { border-color: var(--bxf-invalid); color: var(--bxf-invalid); }
   .bxf-codex .bxf-cx__text { display: block; min-height: 200px; color: var(--bxf-text-body); font: 400 14.5px/1.65 var(--bxf-font-sans); }
   .bxf-codex .bxf-cx__text :is(h1, h2, h3) { border: 0; color: var(--bxf-ink); font-family: var(--bxf-font-display); letter-spacing: 0.04em; }
   .bxf-codex .bxf-cx__text img { max-width: 100%; height: auto; border: 0; }

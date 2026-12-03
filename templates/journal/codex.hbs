@@ -23,6 +23,7 @@
     <header class="bxf-cx__head">
       {{#if entry.canEdit}}<input type="text" class="bxf-cx__title" data-cx-name value="{{entry.name}}" aria-label="{{localize "BUXA.Jr.Name"}}">{{else}}<h2 class="bxf-cx__title">{{entry.name}}</h2>{{/if}}
       <span class="bxf-cx__kind">{{entry.typeLabel}}</span>
+      {{#if entry.canEdit}}<button type="button" class="bxf-cx__del" data-action="bxfCxDelete">{{localize "BUXA.Jr.DeleteDots"}}</button>{{/if}}
     </header>
     {{#if entry.writing}}
       {{#if entry.canEdit}}<prose-mirror class="bxf-cx__text" name="text" data-cx-text toggled value="{{entry.raw}}">{{{entry.html}}}</prose-mirror>

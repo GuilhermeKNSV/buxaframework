@@ -5840,7 +5840,12 @@
         "PPrice": "Price or reward…",
         "PPic": "Poster picture…",
         "SizeReset": "Normal size"
-      }
+      },
+      "Open": "Open",
+      "Delete": "Delete journal",
+      "DeleteDots": "Delete…",
+      "DeleteAsk": "Delete “{name}” for good? It can't be undone.",
+      "DeleteFailed": "This journal couldn't be deleted (you may not have the right to delete it)."
     },
     "Summon": {
       "Settings": "Summon settings",

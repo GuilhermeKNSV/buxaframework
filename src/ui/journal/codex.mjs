@@ -1,5 +1,6 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { pickImage } from "../base/image-pick.mjs";
+import { openItemMenu } from "../base/item-menu.mjs";
 import { readJournal, journalFlag, codexTree, flatRows, linkNames, backlinks, imageEdit, visibleImages, JOURNAL_TYPES } from "../../core/journal/journal.mjs";
 
 /**
@@ -12,6 +13,7 @@ import { readJournal, journalFlag, codexTree, flatRows, linkNames, backlinks, im
 export function createCodexClass({ api }, BuxaAppMixin, { env, gateway, views = {}, isHidden = () => false }) {
   const { HandlebarsApplicationMixin, ApplicationV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
+  const F = (k, d) => env.game.i18n.format(k, d);
   const flagOf = (e) => readJournal(e?._source?.flags?.[MODULE_ID]?.journal);
   const visible = (e) => e.visible !== false && !isHidden(e);
   const textPage = (e) => e.pages?.contents?.find((p) => p.type === "text") ?? null;
@@ -30,7 +32,8 @@ export function createCodexClass({ api }, BuxaAppMixin, { env, gateway, views = 
         bxfCxCreate: function (_e, el) { return this.#create(el.dataset.type); },
         bxfCxImgAdd: function () { return this.#pickImage(); },
         bxfCxImg: function (_e, el) { return this.#image({ kind: el.dataset.op, id: el.dataset.id, by: Number(el.dataset.by ?? 0) }); },
-        bxfCxView: function (_e, el) { return this.#view(el.dataset.src, el.dataset.caption); }
+        bxfCxView: function (_e, el) { return this.#view(el.dataset.src, el.dataset.caption); },
+        bxfCxDelete: function () { return this.#delete(this.current); }
       }
     };
     static PARTS = { body: { template: `${TEMPLATE_ROOT}/journal/codex.hbs`, scrollable: [".bxf-cx__side", ".bxf-cx__main", ".bxf-cx__links"] } };
@@ -87,6 +90,22 @@ export function createCodexClass({ api }, BuxaAppMixin, { env, gateway, views = 
         search.dataset.wired = "1";
         search.addEventListener("input", () => { this.query = search.value; clearTimeout(this.searchT); this.searchT = setTimeout(() => this.render().then(() => { const s = this.element.querySelector("[data-cx-search]"); s?.focus(); s?.setSelectionRange(s.value.length, s.value.length); }), 180); });
       }
+      // Owner 2026-12-02 (nothing in the Codex could be deleted): right-click a journal in the list → Open / Delete….
+      if (!root.dataset.cxMenu) {
+        root.dataset.cxMenu = "1";
+        root.addEventListener("contextmenu", (e) => {
+          const row = e.target.closest?.(".bxf-cx__row[data-id]");
+          if (!row) return;
+          e.preventDefault();
+          const j = env.game.journal?.get(row.dataset.id);
+          if (!j) return;
+          const entries = [{ key: "open", label: L("BUXA.Jr.Open") }, j.isOwner ? { key: "delete", label: L("BUXA.Jr.Delete") } : null];
+          openItemMenu({ doc: env.document, anchor: { left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY }, title: j.name, entries }).then((k) => {
+            if (k === "open") { this.current = j.id; this.adding = false; this.render(); }
+            if (k === "delete") this.#delete(j.id);
+          });
+        });
+      }
       const entry = env.game.journal?.get(this.current);
       // Writing: Foundry's editor saves into the journal's first text page ([[Name]] → link).
       const pm = root.querySelector("prose-mirror[data-cx-text]");
@@ -95,6 +114,17 @@ export function createCodexClass({ api }, BuxaAppMixin, { env, gateway, views = 
       for (const c of root.querySelectorAll("[data-cx-caption]")) c.addEventListener("change", () => this.#image({ kind: "caption", id: c.dataset.cxCaption, text: c.value }));
       const type = flagOf(entry).type;
       if (entry && views[type]) views[type].wire(root, entry, this);
+    }
+
+    /** Deletes a journal for good, after asking (Foundry has no undo for this). */
+    async #delete(id) {
+      const j = env.game.journal?.get(id);
+      if (!j?.isOwner) return;
+      const ok = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Jr.Delete") }, content: `<p>${env.foundry.utils.escapeHTML(F("BUXA.Jr.DeleteAsk", { name: j.name }))}</p>` });
+      if (!ok) return;
+      try { await j.delete(); } catch (err) { console.error("Buxa | journal delete", err); env.ui.notifications?.warn(L("BUXA.Jr.DeleteFailed")); return; }
+      if (this.current === id) this.current = null;
+      this.render();
     }
 
     async #saveText(entry, html) {
