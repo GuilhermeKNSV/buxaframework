@@ -13,5 +13,7 @@ export function setupGives({ env, registry, BuxaAppMixin }) {
   const GiveIcons = createGiveIconsClass(env.foundry.applications, BuxaAppMixin, { env, registry });
   const Categories = createCategoriesClass(env.foundry.applications, BuxaAppMixin, { env });
   const Economy = createEconomyClass(env.foundry.applications, BuxaAppMixin, { env });
+  // Owner 2026-12-03: the item's Categories field has "Manage…" (GM), which opens this list to rename or remove them.
+  env.Hooks.on("buxa.openCategories", () => { if (env.game.user.isGM) (env.foundry.applications.instances.get("bxf-categories") ?? new Categories()).render({ force: true }); });
   return { openEconomy: () => (env.foundry.applications.instances.get("bxf-economy") ?? new Economy()).render({ force: true }), openCategories: () => (env.foundry.applications.instances.get("bxf-categories") ?? new Categories()).render({ force: true }), openIcons: () => (env.foundry.applications.instances.get("bxf-give-icons") ?? new GiveIcons()).render({ force: true }) };
 }

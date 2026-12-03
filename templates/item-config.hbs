@@ -142,7 +142,8 @@
           {{#if cats}}<div class="bxf-field bxf-span3 bxf-cattags"><span>{{localize "BUXA.Cat.Title"}}</span>
             <div class="bxf-cattags__row">{{#each cats.picked}}<button type="button" class="bxf-catchip" style="--c: {{color}}" data-cat-toggle="{{id}}">{{name}}<i aria-hidden="true">✕</i></button>{{/each}}
               <input type="text" class="bxf-cattags__add" data-cat-add list="bxf-cat-list" placeholder="{{#if cats.canCreate}}{{localize "BUXA.Cat.AddOrCreate"}}{{else}}{{localize "BUXA.Cat.Add"}}{{/if}}" aria-label="{{localize "BUXA.Cat.Add"}}">
-              <datalist id="bxf-cat-list">{{#each cats.all}}{{#unless on}}<option value="{{name}}"></option>{{/unless}}{{/each}}</datalist></div></div>{{/if}}
+              <datalist id="bxf-cat-list">{{#each cats.all}}{{#unless on}}<option value="{{name}}"></option>{{/unless}}{{/each}}</datalist>
+              {{#if cats.canCreate}}<button type="button" class="bxf-btn bxf-btn--quiet bxf-cattags__manage" data-cat-manage>{{localize "BUXA.Cat.Manage"}}</button>{{/if}}</div></div>{{/if}}
         </div>
       </div>
       <div class="bxf-card2">

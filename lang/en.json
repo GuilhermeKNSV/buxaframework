@@ -5369,7 +5369,9 @@
       "Name": "Name",
       "Remove": "Remove",
       "Empty": "No categories yet. Add one below, or type a new one on any item's Overview page.",
-      "NewPlaceholder": "New category (Enter)"
+      "NewPlaceholder": "New category (Enter)",
+      "Manage": "Manage…",
+      "RemoveAsk": "Remove the category “{name}”? Items that have it stop showing it (their other categories stay)."
     },
     "Form": {
       "Chat": {

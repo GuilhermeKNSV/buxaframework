@@ -20,7 +20,13 @@ export function createCategoriesClass({ api }, BuxaAppMixin, { env }) {
       window: { title: "BUXA.Cat.Title", icon: "fa-solid fa-tags", resizable: true },
       position: { width: 480, height: 520 },
       actions: {
-        bxfCatRemove: async function (_e, el) { await save(removeCategory(get(), el.dataset.id)); return this.render(); }
+        bxfCatRemove: async function (_e, el) {
+          const name = get().list.find((c) => c.id === el.dataset.id)?.name ?? "";
+          const ok = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Cat.Remove") }, content: `<p>${env.foundry.utils.escapeHTML(env.game.i18n.format("BUXA.Cat.RemoveAsk", { name }))}</p>` });
+          if (!ok) return undefined;
+          await save(removeCategory(get(), el.dataset.id));
+          return this.render();
+        }
       }
     };
     static PARTS = { body: { template: `${TEMPLATE_ROOT}/gives/categories.hbs` } };

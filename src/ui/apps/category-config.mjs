@@ -13,6 +13,7 @@ export function categoryTagsView(env, draft) {
 /** get() → draft · set(next) → re-render with it */
 export function wireCategoryConfig(root, { scope, env, get, set, warn }) {
   scope.listen(root, "click", (event) => {
+    if (event.target.closest?.("[data-cat-manage]")) return env.Hooks.callAll("buxa.openCategories");
     const chip = event.target.closest?.("[data-cat-toggle]");
     if (chip && root.contains(chip)) set(toggleTag(get(), chip.dataset.catToggle));
   });
