@@ -1,3 +1,4 @@
+import { isEquippedSource } from "../core/equipment/equip-mark.mjs";
 import { wantedThings, thingsDiff, thingKey } from "../core/items/things.mjs";
 import { readLoadout, slottedSkillIds, isSkillKind } from "../core/skills/skills.mjs";
 import { readDna, activeIds, dnaGate } from "../core/dna/dna.mjs";
@@ -38,7 +39,7 @@ export function createItemThings({ moduleId, readRules, docs, skills, effects, l
       const gate = dnaGate(rules?.kind, it.id, dnaActive);
       items.push({
         id: it.id, given: Boolean(src.flags?.[moduleId]?.granted), quantity: gate.skip ? 0 : src.system?.quantity ?? 1,
-        equipped: gate.equipped || src.system?.equipped === true || (isSkillKind(rules?.kind) && slotted.has(it.id)), things: rules?.things ?? null
+        equipped: gate.equipped || isEquippedSource(src) || (isSkillKind(rules?.kind) && slotted.has(it.id)), things: rules?.things ?? null
       });
     }
     for (const ae of actor.effects ?? []) {

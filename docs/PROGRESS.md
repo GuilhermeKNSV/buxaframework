@@ -1,5 +1,7 @@
 # Progress
 
+- 2026-12-05: equipped bonuses of dnd5e Loot items (no system.equipped): Buxa mark flags.buxaframework.equipMark {schemaVersion,on} written with every equip (core/equipment/equip-mark.mjs), read everywhere "equipped" is checked; startup GM repair marks Loot items already in slots (equipment.repairMarks). Sheet DR says the total with item/skill bonuses. Tests: equip-mark.
+
 - 2026-12-05: Show item: inventory right-click → "Show item" posts a public chat message (flag showItem {schemaVersion, uuid}); each client draws the item sheet card from the uuid with its own permissions (src/ui/chat/show-item.mjs). Tests: show-item. Preview tools/preview-show-item.mjs.
 
 - 2026-12-05: item sheet: with several revealed rolls each roll line is clickable and uses the item with that roll only (itemUse.use roll index). Tests: item-sheet. Preview design/previews/roll-pick.png.

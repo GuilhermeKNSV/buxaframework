@@ -1,3 +1,4 @@
+import { isEquippedSource } from "../core/equipment/equip-mark.mjs";
 import { readDna, isDnaKind, DNA_VERSION } from "../core/dna/dna.mjs";
 import { readForms, activeFormIds } from "../core/forms/forms.mjs";
 import { useGrants, addSource, endSources, tickTurns, wantedHeld, heldNow, evolveIn } from "../core/dna/grants.mjs";
@@ -137,7 +138,7 @@ export function createDnaService({ gateway, moduleId, getFieldIds, resolve, docs
       // Board 95: a form's "while the form is on" DNA follows the forms flag.
       const formsOn = activeFormIds(readForms(actor._source?.flags?.[moduleId]?.forms));
       const items = [...actor.items].filter((i) => !isDnaKind(rulesOf(i)?.kind)).map((i) => ({
-        id: i.id, rules: rulesOf(i), quantity: i._source?.system?.quantity ?? 1, equipped: i._source?.system?.equipped === true || slotted.has(i.id), formOn: formsOn.has(i.id)
+        id: i.id, rules: rulesOf(i), quantity: i._source?.system?.quantity ?? 1, equipped: isEquippedSource(i._source) || slotted.has(i.id), formOn: formsOn.has(i.id)
       })).filter((i) => i.rules);
       const want = wantedHeld(items);
       const have = heldNow(flagOf(actor));

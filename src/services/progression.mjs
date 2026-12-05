@@ -1,3 +1,4 @@
+import { isEquippedSource } from "../core/equipment/equip-mark.mjs";
 import { hasResource } from "../core/progression/holders.mjs";
 import { enabledResources } from "../core/items/things.mjs";
 import { readPlayedRules } from "../core/items/played.mjs";
@@ -64,7 +65,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
       if (gate.skip) continue;
       // Board 95: a form counts only while it is on, and then as equipped.
       if (isFormKind(rules.kind) && !formsOn.has(item.id)) continue;
-      const equipped = gate.equipped || isFormKind(rules.kind) || item._source?.system?.equipped === true || (isSkillKind(rules.kind) && slotted.has(item.id));
+      const equipped = gate.equipped || isFormKind(rules.kind) || isEquippedSource(item._source) || (isSkillKind(rules.kind) && slotted.has(item.id));
       for (const inc of rules.increases) {
         if (inc.activation === "equipped" && !equipped) continue;
         add(inc, item);

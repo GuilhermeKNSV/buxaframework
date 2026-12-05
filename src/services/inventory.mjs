@@ -1,3 +1,4 @@
+import { isEquippedSource } from "../core/equipment/equip-mark.mjs";
 import { MODULE_ID } from "../data/module.mjs";
 import { isSkillKind } from "../core/skills/skills.mjs";
 import { isOwnAction } from "../core/items/actions.mjs";
@@ -44,8 +45,8 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
       given: Boolean(item._source?.flags?.[MODULE_ID]?.granted),
       evolving: Object.keys(item._source?.flags?.[MODULE_ID]?.evolution?.evolutions ?? {}).length > 0,
       maxStack: rules?.stack?.max ?? null,
-      equipped: sys.equipped === true,
-      nativeEquipped: sys.equipped === true,
+      equipped: isEquippedSource(item._source),
+      nativeEquipped: isEquippedSource(item._source),
       // A bag (M6): it never stacks (R20).
       storage: compartmentsOf(rules).length > 0,
       compartments: compartmentsOf(rules),

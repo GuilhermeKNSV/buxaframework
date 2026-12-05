@@ -1,3 +1,4 @@
+import { isEquippedSource } from "../../core/equipment/equip-mark.mjs";
 import { readPlayedRules } from "../../core/items/played.mjs";
 import { rollableDice } from "../../core/items/template.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
@@ -66,7 +67,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     // NPCs (owner 2026-11-14): no equipment slots; "Equip" in the right-click menu only sets the item's own equipped
     // flag (bonuses and "while equipped" effects follow it), and the grid marks it.
     if (actor.type === "npc") {
-      for (const it of inv.items ?? []) it.worn = actor.items.get(it.id)?._source?.system?.equipped === true;
+      for (const it of inv.items ?? []) it.worn = isEquippedSource(actor.items.get(it.id)?._source);
       return inv;
     }
     if (!equipment) return inv;

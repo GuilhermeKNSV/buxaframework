@@ -83,7 +83,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         dna,
         ...buildActorSheetContext({
           state: progression.state(actor),
-          actor: { name: actor.name, img: actor.img, fields: flags.profile?.fields, damageReduction: flags.otherStats?.damageReduction },
+          actor: { name: actor.name, img: actor.img, fields: flags.profile?.fields, damageReduction: flags.otherStats?.damageReduction, drBonus: progression.bonusFor?.(actor, "stat", "damageReduction") ?? [] },
           ui: uiState.get(this.#uiKey),
           isGM: env.game.user.isGM,
           isOwner: actor.isOwner,

@@ -1,3 +1,4 @@
+import { isEquippedSource } from "../../core/equipment/equip-mark.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
 import { formulaScope, runFormula } from "../base/formula-context.mjs";
 import { readSummon, readSummonRule, readSummoned, summonedFlag, callPlan, upkeepCheck, tickSummon, auraTargets, auraChange, growNumbers } from "../../core/summons/summon.mjs";
@@ -34,7 +35,7 @@ export function setupSummons({ env, authority, itemUse, progression, effects }) 
     const id = uuid.split(".").pop();
     return [...(actor?.items ?? [])].filter((i) => [i._stats?.compendiumSource, i._stats?.duplicateSource, i._source?.flags?.[MODULE_ID]?.origin].some((s) => s && (s === uuid || s.endsWith(`.${id}`))));
   };
-  const itemState = (actor, uuid) => { const list = uuid ? copiesOf(actor, uuid) : []; return { owned: list.length > 0, equipped: list.some((i) => i._source?.system?.equipped === true), count: list.reduce((s, i) => s + (i._source?.system?.quantity ?? 1), 0), list }; };
+  const itemState = (actor, uuid) => { const list = uuid ? copiesOf(actor, uuid) : []; return { owned: list.length > 0, equipped: list.some((i) => isEquippedSource(i._source)), count: list.reduce((s, i) => s + (i._source?.system?.quantity ?? 1), 0), list }; };
   async function useUp(actor, uuid) {
     const it = itemState(actor, uuid).list[0];
     if (!it) return;

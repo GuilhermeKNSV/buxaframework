@@ -1,6 +1,7 @@
 import { readPlacements } from "../core/inventory/board.mjs";
 import { planEquip, planUnequip, planCycle, planSwitchAll, planAutoEquip, planPushOut } from "../core/equipment/plans.mjs";
 import { equippedDrift } from "../core/equipment/state.mjs";
+import { equipUpdate } from "../core/equipment/equip-mark.mjs";
 import { runTransaction } from "./transactions.mjs";
 
 /**
@@ -40,11 +41,11 @@ export function createEquipment({ gateway, inventory, journal, events, logger })
         ...res.sync.map((s) => ({
           name: `equipped ${s.id}`,
           run: async () => {
-            const w = await gateway.update(actor.items.get(s.id), { system: { equipped: s.equipped } }, { context: { action } });
+            const w = await gateway.update(actor.items.get(s.id), equipUpdate(s.equipped), { context: { action } });
             if (!w.ok) throw new Error(`equipped ${s.id} failed`);
           },
           undo: async () => {
-            const w = await gateway.update(actor.items.get(s.id), { system: { equipped: !s.equipped } }, { context: { action: `${action}-undo` } });
+            const w = await gateway.update(actor.items.get(s.id), equipUpdate(!s.equipped), { context: { action: `${action}-undo` } });
             if (!w.ok) throw new Error(`equipped ${s.id} undo failed`);
           }
         }))
@@ -85,6 +86,20 @@ export function createEquipment({ gateway, inventory, journal, events, logger })
     /** Items that no longer qualify go back to the grid (R38); run by the owner's client after level/rule changes. */
     pushOut: (actor) => commit(actor, (ctx) => planPushOut(ctx), "equip-pushout"),
     /** Native equipped flags that disagree with the equipment state (startup check, I11). Pure read. */
-    drift: (actor) => equippedDrift(inventory.itemsOf(actor), inventory.equipment(actor))
+    drift: (actor) => equippedDrift(inventory.itemsOf(actor), inventory.equipment(actor)),
+    /**
+     * Owner 2026-12-05: items in a Buxa slot whose type has no native equipped field (dnd5e Loot) never got marked, so
+     * they gave nothing. Those get Buxa's mark (it only mirrors the slots); other drift is left to report. → count left
+     */
+    repairMarks: (actor) => {
+      let left = 0;
+      for (const d of equippedDrift(inventory.itemsOf(actor), inventory.equipment(actor))) {
+        const item = actor.items.get(d.id);
+        if (!item || "equipped" in (item._source?.system ?? {})) { left += 1; continue; }
+        logger?.info?.(`equipment: marking ${item.name} on ${actor.name} as ${d.equipped ? "equipped" : "not equipped"}`);
+        Promise.resolve(gateway.update(item, equipUpdate(d.equipped), { context: { action: "equip-mark" } })).catch((e) => logger?.error?.("equip mark failed", e));
+      }
+      return left;
+    }
   };
 }

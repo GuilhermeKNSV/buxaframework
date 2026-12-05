@@ -3,6 +3,7 @@ import { rollOptions, rollFormula } from "../../core/progression/stats.mjs";
 import { tierStyle } from "../../core/progression/config.mjs";
 import { resolverFor } from "../../core/progression/calculated.mjs";
 import { parseFormula, evaluate } from "../../core/formula/formula.mjs";
+import { damageReductionOf } from "../../core/progression/combat-stats.mjs";
 
 /**
  * Player sheet context (spec sheets R5-R12, R39-R47; progression R18-R75). Pure: everything
@@ -113,7 +114,7 @@ export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, l
     proficiencies,
     otherStats: {
       show: cfg.otherStats.damageReduction.enabled || init.enabled,
-      dr: { show: cfg.otherStats.damageReduction.enabled, value: drFormula ? byFormula(cfg.otherStats.damageReduction.formula) : actor.damageReduction ?? 0, fixed: drFormula },
+      dr: drView(cfg.otherStats.damageReduction.enabled, drFormula ? byFormula(cfg.otherStats.damageReduction.formula) : actor.damageReduction ?? 0, drFormula, actor.drBonus, format),
       init: { show: init.enabled, value: sign(initFormula ? byFormula(init.formula) : initAttr?.modifier ?? 0), source: initFormula ? "" : initAttr?.label ?? "" }
     },
     fx: cfg.fx
@@ -153,6 +154,16 @@ function breakdownOf(def, st, L, F, sign, linkedProfs = []) {
 }
 
 /** Resource breakdown (items R85): base max, each item that raises it (label or PASSIVE), current. */
+/**
+ * Owner 2026-12-05: the box keeps the number typed for the character (or the formula result); what items, skills and
+ * trees add is said under it, with the total the damage really uses (combat-stats damageReductionOf).
+ */
+export function drView(show, base, fixed, bonus = [], format = (k) => k) {
+  const total = damageReductionOf(base, bonus ?? []);
+  const extra = total - damageReductionOf(base, []);
+  return { show, value: base, fixed, total, extra: extra ? format("BUXA.Sheet.DRWith", { total, n: `${extra > 0 ? "+" : "−"}${Math.abs(extra)}` }) : "" };
+}
+
 export function resourceBreakdown(r, localize) {
   const sign = (n) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`);
   const rows = [{ label: localize("BUXA.Sheet.BaseMax"), value: String(r.baseMax) }];

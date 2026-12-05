@@ -1,3 +1,4 @@
+import { isEquippedSource } from "../core/equipment/equip-mark.mjs";
 import { readPlayedRules } from "../core/items/played.mjs";
 import { readForms, activeFormIds, isFormKind } from "../core/forms/forms.mjs";
 import { readLoadout, slottedSkillIds } from "../core/skills/skills.mjs";
@@ -324,7 +325,7 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
       const worn = [];
       const slotted = equippedSkillIds(actor, moduleId);
       for (const item of actor.items ?? []) {
-        const on = slotted.has(item.id) || (item._source?.system?.equipped === true && (item._source?.system?.quantity ?? 1) > 0);
+        const on = slotted.has(item.id) || (isEquippedSource(item._source) && (item._source?.system?.quantity ?? 1) > 0);
         if (!on) continue;
         for (const attachment of attachedOf(readPlayedRules(item._source?.flags?.[moduleId]), "equipped")) {
           worn.push({ itemId: item.id, itemUuid: item.uuid, itemName: item.name, attachment });

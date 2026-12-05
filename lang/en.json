@@ -140,7 +140,8 @@
       "Unlinked": "Nobody is linked to {actor}; only GMs can open it.",
       "NpcLabel": "Buxa NPC sheet",
       "RevealGone": "That item is no longer on this character.",
-      "RevealElsewhere": "That item is in a bag window or the pop-out inventory."
+      "RevealElsewhere": "That item is in a bag window or the pop-out inventory.",
+      "DRWith": "{total} per hit · {n} from items and skills"
     },
     "Settings": {
       "Debug": {
