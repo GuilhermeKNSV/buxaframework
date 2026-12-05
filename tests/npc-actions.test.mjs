@@ -1,4 +1,6 @@
 import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import Handlebars from "handlebars";
 import { readAction, isOwnAction, newActionData, shownMark, actionRows, applyOnce, bonusText, ACTION_VERSION } from "../src/core/items/actions.mjs";
 import { defaultItemRules } from "../src/core/items/rules.mjs";
 import { createWriteGateway } from "../src/services/write-gateway.mjs";
@@ -10,6 +12,16 @@ const M = "buxaframework";
 const die = (o = {}) => ({ id: "d1", name: "Hit", label: "", mode: "fixed", count: 1, faces: 20, modifier: { kind: "none" }, bonus: 3, rollMode: "normal", ...o });
 
 describe("NPC actions (board 110 A)", () => {
+  it("the Actions part always draws one element, also on sheets without actions (Foundry refuses an empty part)", () => {
+    const hb = Handlebars.create();
+    hb.registerHelper("localize", (k) => k);
+    const tpl = hb.compile(readFileSync(new URL("../templates/actor/actions.hbs", import.meta.url), "utf8"));
+    for (const ctx of [{}, { actions: { gm: true, rows: [], empty: "none" } }]) {
+      const html = tpl(ctx).trim();
+      expect(html.startsWith("<div class=\"bxf-ps__part\">")).toBe(true);
+      expect(html.endsWith("</div>")).toBe(true);
+    }
+  });
   it("a new action is a feature with empty Buxa rules, marked as the NPC's own", () => {
     const d = newActionData("Shoot arrow", M);
     expect(d).toMatchObject({ name: "Shoot arrow", type: "feat" });

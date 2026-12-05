@@ -1,6 +1,8 @@
-{{!-- Board 110 A: an NPC's actions (dice set up on the NPC, no item to make first). --}}
-{{#if actions}}
-<section class="bxf-tab-panel bxf-ps__panel bxf-act" data-bxf-tab-group="sheet" data-bxf-tab="actions" data-bxf-actions>
+{{!-- Board 110 A: an NPC's actions (dice set up on the NPC, no item to make first). Always one root element: Foundry
+     refuses to draw a sheet part that renders nothing (player sheets have no actions). --}}
+<div class="bxf-ps__part">
+<section class="bxf-tab-panel bxf-ps__panel bxf-act" data-bxf-tab-group="sheet" data-bxf-tab="actions" {{#if actions}}data-bxf-actions{{else}}hidden{{/if}}>
+  {{#if actions}}
   {{#each actions.rows}}
   <div class="bxf-act__row" data-act-id="{{id}}" role="button" tabindex="0" draggable="{{#if ../actions.gm}}true{{else}}false{{/if}}">
     <img class="bxf-act__img" src="{{img}}" alt="" draggable="false">
@@ -12,5 +14,6 @@
   <p class="bxf-act__empty">{{actions.empty}}</p>
   {{/each}}
   {{#if actions.gm}}<button type="button" class="bxf-act__add" data-act-add>{{localize "BUXA.Actions.Add"}}</button>{{/if}}
+  {{/if}}
 </section>
-{{/if}}
+</div>
