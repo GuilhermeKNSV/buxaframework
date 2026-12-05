@@ -9,7 +9,7 @@ export function resolveDice(entry, stats, { modifierName = null, formulaWords = 
   // ADR 0018: Range (a random number between two) and Fixed (a number, or a formula) besides Dice.
   if (entry.kind === "range") return resolveRange(entry, stats, modifierName);
   if (entry.kind === "fixed") return resolveFixed(entry, stats, modifierName, formulaWords);
-  const count = entry.mode === "fixed" ? entry.count : attrValue(stats, entry.countFrom);
+  const count = entry.mode === "fixed" ? entry.count : attrDice(stats, entry.countFrom);
   const modifier = modifiersOf(entry, stats);
   const bonus = entry.bonus;
   const flat = modifier === null ? null : modifier + bonus;
@@ -86,8 +86,10 @@ function runFormulaOf(text, scope) {
   return { value: evaluate(p.ast, scope.resolve), steps: describe(p.ast, scope.nameOf, (r) => scope.resolve(r) ?? 0) };
 }
 
-function attrValue(stats, key) {
-  const v = stats?.attributes?.[key]?.value;
+/** "From attribute": the attribute's dice (owner 2026-12-05: never its value); a plain dnd5e ability has no dice, so its value. */
+function attrDice(stats, key) {
+  const a = stats?.attributes?.[key];
+  const v = Number.isInteger(a?.dice) ? a.dice : a?.value;
   return Number.isInteger(v) && v >= 0 ? Math.min(v, 100) : null;
 }
 

@@ -229,3 +229,15 @@ describe("dice read the sheet's modifier (owner 2026-12-05)", () => {
     expect(svc.diceStats(actor).attributes.dex).toMatchObject({ value: st.value, mod: 2, label: dex.label });
   });
 });
+
+describe("dice stats carry each attribute's dice (owner 2026-12-05)", () => {
+  it("linked and Buxa-only attributes both say how many dice they roll", async () => {
+    const { cfg, actor, svc } = setup({ isGM: true });
+    cfg.attributes.find((a) => a.id === "dex").ability = "dex";
+    await svc.gmAttribute(actor, { attrId: "dex", mode: "set", amount: 25 });
+    actor.system = { abilities: { dex: { value: 25, mod: 7 } } };
+    const s = svc.diceStats(actor);
+    expect(s.attributes.dex).toMatchObject({ dice: svc.state(actor).attributes.dex.dice, mod: svc.state(actor).attributes.dex.modifier });
+    expect(s.attributes.dex.dice).toBe(1);
+  });
+});

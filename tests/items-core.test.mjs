@@ -142,3 +142,11 @@ describe("item view (what each viewer sees)", () => {
     expect(validateItemRules({ ...rules, dice: [dice({ range: "sometimes" })] })).toContain("dice[0].range: default, show or hide");
   });
 });
+
+describe("From attribute reads the attribute's dice (owner 2026-12-05)", () => {
+  it("a Buxa attribute with 25 points, 1 die and +1 rolls 1d20 + 1, not 25d20 + 7", () => {
+    const st = { attributes: { cha: { value: 25, mod: 1, dice: 1, label: "Charisma" } }, proficiencies: {} };
+    const r = resolveDice(dice({ mode: "attribute", countFrom: "cha", faces: 20, modifier: { kind: "attribute", key: "cha" }, rollMode: "normal" }), st);
+    expect(r.formula).toBe("1d20 + 1");
+  });
+});

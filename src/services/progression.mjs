@@ -182,9 +182,9 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     const linked = new Map(st.cfg.attributes.filter((a) => a.ability && a.ability !== "none" && st.attributes[a.id]).map((a) => [a.ability, a]));
     for (const [k, a] of Object.entries(actor.system?.abilities ?? {})) {
       const b = linked.get(k);
-      attributes[k] = b ? { value: st.attributes[b.id].value, mod: st.attributes[b.id].modifier, label: b.label } : { value: a.value, mod: a.mod, label: k.toUpperCase() };
+      attributes[k] = b ? { value: st.attributes[b.id].value, mod: st.attributes[b.id].modifier, dice: st.attributes[b.id].dice, label: b.label } : { value: a.value, mod: a.mod, label: k.toUpperCase() };
     }
-    for (const a of st.cfg.attributes) if (a.ability === "none" || !(a.id in attributes)) attributes[a.id] = { value: st.attributes[a.id].value, mod: st.attributes[a.id].modifier, label: a.label };
+    for (const a of st.cfg.attributes) if (a.ability === "none" || !(a.id in attributes)) attributes[a.id] = { value: st.attributes[a.id].value, mod: st.attributes[a.id].modifier, dice: st.attributes[a.id].dice, label: a.label };
     const proficiencies = Object.fromEntries(st.proficiencies.map((p) => [p.id, { mod: p.modifier, label: p.label }]));
     const names = new Map(formulaNames(st.cfg).map((n) => [n.ref, n.label]));
     return { attributes, proficiencies, formula: { resolve: resolverFor(st, st.calcValues), nameOf: (r) => names.get(refKey(r)) ?? "?" } };
