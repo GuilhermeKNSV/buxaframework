@@ -40,4 +40,8 @@
   .bxf .bxf-cmb__more > summary { cursor: pointer; color: var(--bxf-ink-muted); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
   .bxf .bxf-cmb__more[open] > summary { margin-bottom: 8px; }
   .bxf .bxf-cmb__more > :not(summary) + * { margin-top: 8px; }
+  /* Board 114: a simple look instead of a preset, as toggle chips. */
+  .bxf .bxf-cmb__looks { flex-wrap: wrap; padding-left: 12px; }
+  .bxf .bxf-cmb__mini.is-on { color: var(--bxf-accent-ink); background: var(--bxf-accent); border-color: var(--bxf-accent); }
+  .bxf .bxf-cmb__color { flex: none; width: 32px; height: 24px; padding: 0; border: 1px solid var(--bxf-line); border-radius: 0; background: none; }
 }

@@ -6317,6 +6317,16 @@
           "click": "GM clicks",
           "auto": "Rolls at once"
         }
+      },
+      "SimpleLook": "Simple look…",
+      "Look": {
+        "color": "Colour",
+        "glow": "Glow",
+        "grow": "Grow",
+        "shrink": "Shrink",
+        "shake": "Shake",
+        "pulse": "Pulse",
+        "float": "Float"
       }
     },
     "Atk": {

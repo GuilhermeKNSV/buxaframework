@@ -1,4 +1,4 @@
-import { attacksOf, newAttack, newResult, rangeGaps, ALL_PRESETS, ANIM_PRESETS, ANIM_BASIS, ANIM_OPS, CD_OPS, COST_WHEN } from "../../core/attacks/attacks.mjs";
+import { attacksOf, newAttack, newResult, rangeGaps, ALL_PRESETS, ANIM_PRESETS, LOOK_KEYS, ANIM_BASIS, ANIM_OPS, CD_OPS, COST_WHEN } from "../../core/attacks/attacks.mjs";
 import { RULE_CHOICES, readCombatDefaults, isCombatMode } from "../../core/attacks/defaults.mjs";
 import { isStack } from "../../core/effects/stacks.mjs";
 import { newDice } from "../../core/items/rows.mjs";
@@ -86,7 +86,10 @@ export function combatConfigView(draft, { L, F, defaults, attributes = [], resou
       costs: costRows(a.costs, `${base}.costs`, true),
       anims: (a.anims ?? []).map((x, k) => ({ k, path: `${base}.anims.${k}`, value: x.value ?? "", max: x.max ?? "", needsValue: ["is", "atLeast", "atMost", "between"].includes(x.op), between: x.op === "between",
         basis: opts(ANIM_BASIS, x.basis, (b) => L(`BUXA.Cmb.Basis.${b}`)), op: opts(ANIM_OPS, x.op, (o) => L(`BUXA.Cmb.Op.${o}`)),
-        preset: [...Object.entries(ANIM_PRESETS)].flatMap(([group, list]) => list.map((p) => ({ value: p, label: `${L(`BUXA.Cmb.Group.${group}`)} · ${L(`BUXA.Cmb.Preset.${p}`)}`, selected: x.preset === p }))) }))
+        preset: [...[...Object.entries(ANIM_PRESETS)].flatMap(([group, list]) => list.map((p) => ({ value: p, label: `${L(`BUXA.Cmb.Group.${group}`)} · ${L(`BUXA.Cmb.Preset.${p}`)}`, selected: x.preset === p }))),
+          { value: "look", label: L("BUXA.Cmb.SimpleLook"), selected: !x.preset }],
+        // Board 114: or a simple look instead of a preset (colour, glow, grow...).
+        look: x.preset ? null : { color: x.look?.color ?? "", hasColor: Boolean(x.look?.color), keys: LOOK_KEYS.map((key) => ({ key, label: L(`BUXA.Cmb.Look.${key}`), on: x.look?.[key] === true })) } }))
     }
   };
 }
@@ -105,7 +108,12 @@ export function combatEdit(draft, path, raw) {
   if (/^test\.(critAt|fumbleAt)$/.test(m[2])) { const n = parseInt(raw, 10); return setPath(draft, path, Number.isInteger(n) ? n : null); }
   if (/^results\.\d+\.to$/.test(m[2])) { const n = parseInt(raw, 10); return setPath(draft, path, Number.isInteger(n) ? n : null); }
   if (/^results\.\d+\.steal\.damage$/.test(m[2])) return setPath(draft, path.replace(/damage$/, "amount"), raw ? "damage" : 1);
-  if (/^anims\.\d+\.preset$/.test(m[2]) && !ALL_PRESETS.includes(raw)) return draft;
+  if (/^anims\.\d+\.preset$/.test(m[2])) {
+    const at = path.slice(0, -".preset".length);
+    const { preset: _p, look: _l, ...rest } = getPath(draft, at) ?? {};
+    if (raw === "look") return setPath(draft, at, { ...rest, look: _l ?? { glow: true } });
+    return ALL_PRESETS.includes(raw) ? setPath(draft, at, { ...rest, preset: raw }) : draft;
+  }
   return null;
 }
 
@@ -147,6 +155,13 @@ export function wireCombatConfig(root, { scope, get, set, select, newId, L, onMo
     if (act === "add-stack") return set(setPath(d, path, [...listAt(d, path), { id: newId(), uuid: el.dataset.cmbFirst ?? "", n: 1, who: "target" }]));
     if (act === "add-cost") return set(setPath(d, path, [...listAt(d, path), { id: newId(), resource: "", amount: 1, ...(el.dataset.cmbWhen ? { when: "use" } : {}) }]));
     if (act === "add-anim") return set(setPath(d, path, [...listAt(d, path), { id: newId(), basis: "natural", op: "max", value: null, max: null, preset: "angel" }]));
+    if (act === "look") {
+      const look = { ...(getPath(d, path) ?? {}) };
+      const key = el.dataset.cmbKey;
+      if (key === "color") { if (look.color) delete look.color; else look.color = "#ffd36a"; }
+      else if (look[key] === true) delete look[key]; else look[key] = true;
+      return set(setPath(d, path, look));
+    }
     if (act === "add-steal") return set(setPath(d, path, { amount: "damage", resource: "", byCategory: [] }));
     if (act === "del-steal") return set(setPath(d, path, null));
     if (act === "add-cat") return set(setPath(d, path, [...listAt(d, path), { cat: el.dataset.cmbFirst ?? "", resource: "" }]));

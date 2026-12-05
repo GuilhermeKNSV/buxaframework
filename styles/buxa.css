@@ -88,6 +88,7 @@
 @import url("./features/combat-config.css");
 @import url("./features/combat-card.css");
 @import url("./features/dice-layer.css");
+@import url("./features/dice-anims.css");
 @import url("./features/attack-ring.css");
 @import url("./features/attack-summary.css");
 @import url("./motion.css");

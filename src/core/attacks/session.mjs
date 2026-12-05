@@ -9,7 +9,7 @@ import { resolveTest, pickResults, momentOf } from "./engine.mjs";
  *   decided: null | decision, alone: [{ result, scale }]   (a CD test, or no test: decided at once, no targets)
  *   targets: [{ actor, token, name, counter: null | roll, decided: null | decision, rows: [{ result, scale }] }],
  *   crit: null | "max" | "double" | "note",
- *   rolls: [{ id, result, entry, label, purpose, formula, total, max }],
+ *   rolls: [{ id, result, entry, label, purpose, formula, total, max, min }],
  *   applied: { [key]: { amount, kind, undo } },
  *   paid: { use, win, loss } }
  * decision: { outcome, natural, total, crit, fumble, margin, why }

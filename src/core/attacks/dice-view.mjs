@@ -1,4 +1,5 @@
 import { stageOf, scaleFor, isApplied, firedResults } from "./session.mjs";
+import { animFor } from "./engine.mjs";
 
 /**
  * Dice over tokens for one attack use (board 114 A; docs/spec/combat-dice.md). Pure.
@@ -8,7 +9,9 @@ import { stageOf, scaleFor, isApplied, firedResults } from "./session.mjs";
  * "apply" (a result die). A result die applied to everyone it reaches turns grey with ✓.
  * o: { me: { id, isGM }, owns(actorUuid) → bool, hidden: bool (a roll this user may not see: "???") }
  * → [{ key, host: { actor, token }, label, value, tone: "" | "win" | "loss" | "done", old, drag: null | { kind, part },
- *      click: null | { kind: "counter", actor }, next: bool }]
+ *      click: null | { kind: "counter", actor }, next: bool, anim: null | { preset } | { look } }]
+ * anim: the attack's first matching Dice animation row (board 114 section 4); the test die reads die face / total,
+ * result dice read damage. Never for a hidden roll. Only for show: it never changes a result.
  */
 export function diceOf(s, attack, { me, owns, hidden = false }) {
   if (!s || !attack) return [];
@@ -19,6 +22,8 @@ export function diceOf(s, attack, { me, owns, hidden = false }) {
   const host = { actor: s.actor, token: s.token ?? null };
   const results = attack.results ?? [];
   const nameOf = (id) => { const r = results.find((x) => x.id === id); return r?.name || ""; };
+  const anims = attack.anims ?? [];
+  const fx = (values) => { if (hidden) return null; const a = animFor(anims, values); return a ? (a.preset ? { preset: a.preset } : { look: a.look ?? {} }) : null; };
 
   if (s.test) {
     const decided = s.targets.map((t) => t.decided?.outcome).filter((o) => o === "win" || o === "loss");
@@ -28,7 +33,8 @@ export function diceOf(s, attack, { me, owns, hidden = false }) {
       key: "test", host, label: attack.test?.label || s.name, value: show(s.test.total), tone, old: s.rolls.length > 0,
       // Several targets: more can be dragged onto until the results are rolled.
       drag: author && attack.test?.against === "actor" && (stage === "target" || (attack.test.multi === true && !s.rolls.length)) ? { kind: "target" } : null, click: null,
-      next: stage === "results" && author && !s.rolls.length
+      next: stage === "results" && author && !s.rolls.length,
+      anim: fx({ natural: s.test.natural, total: s.test.total, low: attack.test?.count ?? 1, high: (attack.test?.count ?? 1) * (attack.test?.faces ?? 20) })
     });
   }
   for (const t of s.targets) {
@@ -49,7 +55,8 @@ export function diceOf(s, attack, { me, owns, hidden = false }) {
     out.push({
       key: `roll:${r.id}`, host, label: [nameOf(r.result), r.label].filter(Boolean).join(" · "), value: show(r.total), tone: allDone ? "done" : "",
       old: !last, drag: author && !allDone && fired.has(r.result) ? { kind: "apply", part: r.id } : null, click: null,
-      next: last && stage === "results" && author
+      next: last && stage === "results" && author,
+      anim: fx({ damage: r.total, low: Number.isFinite(r.min) ? r.min : null, high: Number.isFinite(r.max) ? r.max : null })
     });
   });
   return out;

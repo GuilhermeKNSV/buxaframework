@@ -7,10 +7,34 @@ import { MODULE_ID } from "../../data/module.mjs";
  * They follow the token (never the camera) and keep their size at any zoom. Numbers flicker, then land. Drag the test
  * die onto a creature to attack it; drag a result die onto a creature to apply it; click a "?" die to roll your
  * defense; click › to roll the next dice. Dice leave after the world's "linger" seconds (0: when the turn changes).
+ * A die whose roll matches one of the attack's Dice animations plays it once when its number lands (board 114 section 3);
+ * with reduced motion only its still look (colour, halo...) shows.
  * deps: { env, flow, settings() → { diceOverTokens, linger }, enabled(), why(reason), notify }
  */
 const SIZE = 44;
 const FLICKER = 650;
+/** Extra pieces some animations draw around the die (pure CSS shapes, aria-hidden). */
+const FX_PARTS = {
+  angel: '<b class="fx-halo"></b><b class="fx-wing is-l"></b><b class="fx-wing is-r"></b>',
+  starburst: '<b class="fx-rays"></b>',
+  crown: '<b class="fx-crown"></b>',
+  rise: '<b class="fx-spark is-a">✦</b><b class="fx-spark is-b">✦</b>',
+  devil: '<b class="fx-horn is-l"></b><b class="fx-horn is-r"></b><b class="fx-tail"></b>',
+  shatter: '<svg class="fx-crack" viewBox="0 0 44 44"><polyline points="6,4 18,18 14,26 26,40"></polyline><polyline points="18,18 34,12"></polyline><polyline points="14,26 4,30"></polyline></svg>',
+  skull: '<b class="fx-skull">☠</b>',
+  melt: '<b class="fx-drip is-a"></b><b class="fx-drip is-b"></b>',
+  storm: '<b class="fx-cloud"></b><b class="fx-rain"></b>'
+};
+/** The pieces markup of a die's animation, or "". */
+export const fxParts = (anim) => (anim?.preset && FX_PARTS[anim.preset] ? `<i class="bxf-die__fx" aria-hidden="true">${FX_PARTS[anim.preset]}</i>` : "");
+const LOOKS = ["glow", "grow", "shrink", "shake", "pulse", "float"];
+/** The classes and style a die's animation adds. → { cls, style } */
+export function fxLook(anim) {
+  if (!anim) return { cls: "", style: "" };
+  if (anim.preset) return { cls: ` has-fx fx-${anim.preset}`, style: "" };
+  const look = anim.look ?? {};
+  return { cls: ` has-fx fx-look${LOOKS.filter((k) => look[k] === true).map((k) => ` lk-${k}`).join("")}${look.color ? " lk-color" : ""}`, style: look.color ? `--lk: ${look.color}` : "" };
+}
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 export function installDiceLayer({ env, flow, settings, enabled, why, notify }) {
@@ -43,16 +67,25 @@ export function installDiceLayer({ env, flow, settings, enabled, why, notify }) 
     const x = d.tone === "loss" ? '<i class="bxf-die__x">✕</i>' : "";
     const ok = d.tone === "done" ? `<i class="bxf-die__ok">✓ ${esc(game.i18n.localize("BUXA.Atk.Applied"))}</i>` : "";
     const next = d.next ? `<button type="button" class="bxf-die__next" data-die-next aria-label="${esc(game.i18n.localize("BUXA.Atk.RollResults"))}">›</button>` : "";
-    return `${d.label ? `<span class="bxf-die__label">${esc(d.label)}</span>` : ""}<b class="bxf-die__face">${esc(d.value)}</b>${x}${ok}${next}`;
+    const parts = fxParts(d.anim);
+    return `${parts}${d.label ? `<span class="bxf-die__label">${esc(d.label)}</span>` : ""}<b class="bxf-die__face">${esc(d.value)}</b>${x}${ok}${next}`;
   }
 
-  function flicker(el, d) {
+  /** Play the die's animation once (its still look stays while the die does). */
+  function playFx(el, entry, d) {
+    if (!d.anim || entry.fx.has(d.key)) return;
+    entry.fx.add(d.key);
+    el.classList.remove("is-landed");
+    if (!reduced()) el.classList.add("is-fx");
+  }
+
+  function flicker(el, d, entry) {
     const face = el.querySelector(".bxf-die__face");
-    if (!face || typeof d.value !== "number" || reduced()) return;
+    if (!face || typeof d.value !== "number" || reduced()) { playFx(el, entry, d); return; }
     el.classList.add("is-rolling");
     const top = Math.max(6, d.value);
     const timer = env.setInterval(() => { face.textContent = String(1 + Math.floor(Math.random() * top)); }, 60);
-    env.setTimeout(() => { env.clearInterval(timer); face.textContent = String(d.value); el.classList.remove("is-rolling"); el.classList.add("is-landed"); }, FLICKER);
+    env.setTimeout(() => { env.clearInterval(timer); face.textContent = String(d.value); el.classList.remove("is-rolling"); el.classList.add("is-landed"); env.setTimeout(() => playFx(el, entry, d), 300); }, FLICKER);
   }
 
   /** (Re)draw the dice of one message. */
@@ -63,20 +96,24 @@ export function installDiceLayer({ env, flow, settings, enabled, why, notify }) 
     if (loaded.error) return drop(message.id);
     const hidden = message.blind === true && !game.user.isGM;
     const dice = diceOf(s, loaded.attack, { me: game.user, owns, hidden });
-    const entry = live.get(message.id) ?? { message, els: new Map(), values: new Map() };
+    const entry = live.get(message.id) ?? { message, els: new Map(), values: new Map(), html: new Map(), fx: new Set() };
     Object.assign(entry, { message, session: s, dice, slots: diceSlots(dice), speakerToken: message.speaker?.token ?? null });
     const keep = new Set(dice.map((d) => d.key));
-    for (const [k, el] of entry.els) if (!keep.has(k)) { el.remove(); entry.els.delete(k); }
+    for (const [k, el] of entry.els) if (!keep.has(k)) { el.remove(); entry.els.delete(k); entry.html.delete(k); }
     for (const d of dice) {
       let el = entry.els.get(d.key);
       const fresh = !el;
       if (fresh) { el = doc.createElement("div"); doc.body.append(el); entry.els.set(d.key, el); }
-      el.className = `bxf bxf-die${d.tone ? ` is-${d.tone}` : ""}${entry.slots.get(d.key)?.small ? " is-small" : ""}${d.drag ? " is-drag" : ""}${d.click ? " is-click" : ""}`;
+      const look = fxLook(d.anim);
+      el.className = `bxf bxf-die${d.tone ? ` is-${d.tone}` : ""}${entry.slots.get(d.key)?.small ? " is-small" : ""}${d.drag ? " is-drag" : ""}${d.click ? " is-click" : ""}${look.cls}${entry.fx.has(d.key) && !reduced() ? " is-fx" : ""}`;
+      if (d.anim?.look?.color) el.style.setProperty("--lk", d.anim.look.color); else el.style.removeProperty("--lk");
       el.dataset.msg = message.id;
       el.dataset.key = d.key;
       const changed = entry.values.get(d.key) !== d.value;
-      el.innerHTML = dieHtml(d);
-      if (fresh || (changed && entry.values.get(d.key) === "?")) flicker(el, d);
+      // Redraw only what changed, so a running animation is not restarted by an unrelated update.
+      const html = dieHtml(d);
+      if (entry.html.get(d.key) !== html) { el.innerHTML = html; entry.html.set(d.key, html); }
+      if (fresh || (changed && entry.values.get(d.key) === "?")) flicker(el, d, entry);
       entry.values.set(d.key, d.value);
     }
     const linger = Number(settings().linger) || 0;

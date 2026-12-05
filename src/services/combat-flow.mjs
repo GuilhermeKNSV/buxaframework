@@ -221,7 +221,8 @@ export function createCombatFlow(deps) {
         let out;
         try { out = await roll(formula, { maximize: entry.maximize === true }); } catch (error) { logger?.error("combat result roll failed", error); return { ok: false, reason: "roll-failed" }; }
         const max = r.roll ? null : r.count * r.faces + (r.flat ?? 0);
-        rolls.push({ id: `${result.id}.${raw.id}`, result: result.id, entry: raw.id, label: raw.name || raw.label || result.name || "", purpose: raw.purpose ?? "damage", formula, total: out.total, max });
+        const min = r.roll ? null : r.count + (r.flat ?? 0);
+        rolls.push({ id: `${result.id}.${raw.id}`, result: result.id, entry: raw.id, label: raw.name || raw.label || result.name || "", purpose: raw.purpose ?? "damage", formula, total: out.total, max, min });
       }
     }
     await messages.update(L.message, addRolls(L.s, rolls));

@@ -114,7 +114,8 @@
       {{#if needsValue}}<input type="text" class="bxf-num" inputmode="numeric" data-path="{{path}}.value" data-type="int" value="{{value}}" aria-label="{{localize "BUXA.Cmb.Value"}}">{{/if}}
       {{#if between}}<span>–</span><input type="text" class="bxf-num" inputmode="numeric" data-path="{{path}}.max" data-type="int" value="{{max}}" aria-label="{{localize "BUXA.Cmb.Value"}}">{{/if}}
       <span>→</span><select data-path="{{path}}.preset" aria-label="{{localize "BUXA.Cmb.PresetLbl"}}">{{#each preset}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
-      <button type="button" class="bxf-cmb__x" data-cmb="del" data-cmb-path="{{../base}}.anims" data-cmb-index="{{k}}" aria-label="{{localize "BUXA.Cmb.Remove"}}">✕</button></div>{{/each}}
+      <button type="button" class="bxf-cmb__x" data-cmb="del" data-cmb-path="{{../base}}.anims" data-cmb-index="{{k}}" aria-label="{{localize "BUXA.Cmb.Remove"}}">✕</button></div>
+    {{#if look}}<div class="bxf-cmb__line bxf-cmb__looks"><button type="button" class="bxf-cmb__mini{{#if look.hasColor}} is-on{{/if}}" data-cmb="look" data-cmb-path="{{path}}.look" data-cmb-key="color" aria-pressed="{{#if look.hasColor}}true{{else}}false{{/if}}">{{localize "BUXA.Cmb.Look.color"}}</button>{{#if look.hasColor}}<input type="color" class="bxf-cmb__color" data-path="{{path}}.look.color" value="{{look.color}}" aria-label="{{localize "BUXA.Cmb.Look.color"}}">{{/if}}{{#each look.keys}}<button type="button" class="bxf-cmb__mini{{#if on}} is-on{{/if}}" data-cmb="look" data-cmb-path="{{../path}}.look" data-cmb-key="{{key}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{label}}</button>{{/each}}</div>{{/if}}{{/each}}
     <div class="bxf-cmb__adds"><button type="button" class="bxf-cmb__mini" data-cmb="add-anim" data-cmb-path="{{../base}}.anims">{{localize "BUXA.Cmb.AddAnim"}}</button></div>
   </details>
   {{/with}}
