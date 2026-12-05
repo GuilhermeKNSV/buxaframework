@@ -102,7 +102,8 @@ export const waitsForCounters = (s) => s.targets.some((t) => !t.decided || !["wi
 
 /** Where the use stands: "target" (drag onto someone) · "counter" · "results" (roll the next dice) · "done". */
 export function stageOf(s, attack) {
-  const againstActor = attack?.test?.against === "actor";
+  // "Roll dice only" (board 113): no test, so nobody to target or wait for.
+  const againstActor = attack?.test?.against === "actor" && s.skipTest !== true;
   if (againstActor && !s.targets.length) return "target";
   if (againstActor && waitsForCounters(s)) return "counter";
   const fired = firedResults(s);

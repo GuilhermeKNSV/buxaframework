@@ -4,7 +4,8 @@ import { rarityColorVar } from "../../core/rarity.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { chargeState } from "../../core/items/uses.mjs";
-import { placesOf } from "../../core/hotbar/hotbar.mjs";
+import { placesOf, attackSlot } from "../../core/hotbar/hotbar.mjs";
+import { openAttackRing } from "./attack-ring.mjs";
 import { readLoadout, readSkillFlag, skillUsable } from "../../core/skills/skills.mjs";
 import { buildHotbarView } from "./hotbar-context.mjs";
 import { rollMenu } from "../sheets/actor-sheet-context.mjs";
@@ -12,10 +13,11 @@ import { rollMenu } from "../sheets/actor-sheet-context.mjs";
 /**
  * The Buxa hotbar on screen (M8, board 31 A; spec hotbar-hud R1–R27, R36–R49). A plain overlay (not a window):
  * orb · centre · orb at the bottom of the screen, swapped with Foundry's hotbar by a small toggle.
- * deps: { env, store, progression, itemUse, explainUse(res), openSettings() }
+ * deps: { env, store, progression, itemUse, explainUse(res), openSettings(), attacks? }
+ * attacks (combat dice, board 113 A): { attacksOf(item) (empty outside Combat mode), start(item, attackId, o) }
  */
 /** alertOf(actor) → true marks the portrait (board 60: skill tree points to spend). */
-export function createHotbarUi({ env, store, progression, itemUse, explainUse = () => {}, openSettings = () => {}, alertOf = () => false }) {
+export function createHotbarUi({ env, store, progression, itemUse, explainUse = () => {}, openSettings = () => {}, alertOf = () => false, attacks = null }) {
   const doc = env.document;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -54,7 +56,7 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
     for (const it of a?.items ?? []) {
       const rules = readPlayedRules(it._source.flags?.[MODULE_ID]);
       const ch = rules ? chargeState(rules, it._source.flags?.[MODULE_ID]?.usage) : { limited: false };
-      map.set(it.id, { name: it.name, img: it.img, rarity: rules?.rarity ?? "common", quantity: it._source.system?.quantity ?? 1, uses: ch.limited ? { remaining: ch.remaining, max: ch.max } : null, exhausted: ch.limited && ch.exhausted });
+      map.set(it.id, { name: it.name, img: it.img, rarity: rules?.rarity ?? "common", quantity: it._source.system?.quantity ?? 1, uses: ch.limited ? { remaining: ch.remaining, max: ch.max } : null, exhausted: ch.limited && ch.exhausted, attacks: (attacks?.attacksOf(it) ?? []).map((x) => ({ id: x.id, name: x.name })) });
     }
     return map;
   }
@@ -133,6 +135,9 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
     slotEl.classList.remove("is-used");
     void slotEl.offsetWidth;
     slotEl.classList.add("is-used");
+    // Combat mode (board 113 A): a click uses the slot's attack, else the first one, with a normal roll.
+    const list = attacks?.attacksOf(item) ?? [];
+    if (list.length) { await attacks.start(item, list.some((x) => x.id === slotEl.dataset.attack) ? slotEl.dataset.attack : list[0].id, {}); return; }
     const res = await itemUse.use(item, rules);
     if (!res.ok) explainUse(res);
   }
@@ -144,6 +149,7 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
     if (slotEl.classList.contains("is-missing")) return report(await store.act({ type: "remove", actor: keyOf(a), tab, key }));
     const item = a?.items.get(slotEl.dataset.itemId);
     if (!item) return;
+    if (attacks?.attacksOf(item)?.length) return ring(slotEl, item, a, tab, key);
     // The one right-click menu (board 34 B), opened beside the slot.
     const rarity = readPlayedRules(item._source.flags?.[MODULE_ID])?.rarity ?? "common";
     const pick = await openItemMenu({
@@ -158,6 +164,29 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
     if (pick === "use") use(slotEl);
     if (pick === "open") item.sheet?.render({ force: true });
     if (pick === "remove") report(await store.act({ type: "remove", actor: keyOf(a), tab, key }));
+  }
+
+  /** Board 113 A: the item's attacks on a half circle; Roll dice only; Remove. An attack slot shows only its attack. */
+  function ring(slotEl, item, a, tab, key) {
+    const all = attacks.attacksOf(item);
+    const own = all.find((x) => x.id === slotEl.dataset.attack);
+    const list = own ? [own] : all;
+    openAttackRing({
+      doc, anchor: slotEl, L, canRemove: !store.view().locked, diceOnly: list.some((x) => x.test),
+      attacks: list.map((x) => ({ id: x.id, name: x.name, lit: x.test?.rollMode ?? "normal" })),
+      onPick: async ({ kind, attack, mode, bonus }) => {
+        if (kind === "remove") return report(await store.act({ type: "remove", actor: keyOf(a), tab, key }));
+        if (kind === "dice") return attacks.start(item, list[0].id, { skipTest: true });
+        return attacks.start(item, attack, { rollMode: mode, bonus });
+      },
+      onDrop: own || store.view().locked ? null : async (attackId, x, y) => {
+        const to = doc.elementFromPoint(x, y)?.closest?.("[data-hb-slot]");
+        if (!to) return;
+        const value = attackSlot(item.id, attackId);
+        if (placesOf(store.view(), keyOf(a), value, { exact: true }).length) await store.act({ type: "remove", actor: keyOf(a), itemId: value });
+        report(await store.act({ type: "assign", actor: keyOf(a), tab: store.view().active, key: to.dataset.hbSlot, itemId: value }));
+      }
+    });
   }
 
   async function roll(attrId, mode, event) {

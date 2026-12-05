@@ -8,6 +8,7 @@
  * }
  * Slots are keyed by tab, row and column, never a linear index (R6): resizing hides slots, never moves them.
  * Shortcuts are references; nothing here touches items (I1).
+ * A slot can also hold one attack of an item (board 113 A): "itemId~attackId" (combat dice rework).
  */
 import { isPlainObject } from "../deep.mjs";
 
@@ -65,10 +66,18 @@ export function slotsOf(h, actor, tabId = h.active) {
   return out;
 }
 
-/** Where an item is bound for this actor ([{ tab, key }]). */
-export function placesOf(h, actor, itemId) {
+/** A slot value → { itemId, attack } (attack: null for the whole item). */
+export function slotRef(id) {
+  const i = typeof id === "string" ? id.indexOf("~") : -1;
+  return i < 0 ? { itemId: id ?? null, attack: null } : { itemId: id.slice(0, i), attack: id.slice(i + 1) || null };
+}
+export const attackSlot = (itemId, attackId) => `${itemId}~${attackId}`;
+
+/** Where an item is bound for this actor ([{ tab, key }]). exact: only that very value (an attack slot is not the item). */
+export function placesOf(h, actor, itemId, { exact = false } = {}) {
   const out = [];
-  for (const [tab, map] of Object.entries(h.bindings[actor] ?? {})) for (const [k, id] of Object.entries(map)) if (id === itemId) out.push({ tab, key: k });
+  const hit = (id) => id === itemId || (!exact && slotRef(id).itemId === itemId && !slotRef(itemId).attack);
+  for (const [tab, map] of Object.entries(h.bindings[actor] ?? {})) for (const [k, id] of Object.entries(map)) if (hit(id)) out.push({ tab, key: k });
   return out;
 }
 
@@ -109,7 +118,7 @@ export function applyAction(flag, a) {
     }
     case "add": {
       // R13, R41: no duplicates; active tab first, then the others.
-      if (placesOf(h, a.actor, a.itemId).length) return { ok: false, reason: "already" };
+      if (placesOf(h, a.actor, a.itemId, { exact: true }).length) return { ok: false, reason: "already" };
       const order = [h.active, ...h.tabs.map((t) => t.id).filter((id) => id !== h.active)];
       for (const tab of order) {
         const free = slotsOf(h, a.actor, tab).find((s) => !s.itemId);

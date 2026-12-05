@@ -1,9 +1,10 @@
-import { slotsOf, tabLabel } from "../../core/hotbar/hotbar.mjs";
+import { slotsOf, tabLabel, slotRef } from "../../core/hotbar/hotbar.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 
 /**
  * View of the hotbar (M8, board 31 A). Pure.
- * h: hotbar data · actor: { uuid, name, img?, level? } | null (board 54 B: the portrait and level by the bars) · items: Map(id → { name, img, rarity, quantity, uses: { remaining, max } | null, exhausted })
+ * h: hotbar data · actor: { uuid, name, img?, level? } | null (board 54 B: the portrait and level by the bars) · items: Map(id → { name, img, rarity, quantity, uses: { remaining, max } | null, exhausted, attacks?: [{ id, name }] })
+ * A slot holding one attack (board 113 A) shows the item with the attack's name as a small tag.
  * resources: [{ id, label, value, max, color }] · attributes: [{ id, label, modifier, dice, rarity | null }]
  * o: { isGM, selecting, drawer, localize, format }
  */
@@ -22,10 +23,12 @@ export function buildHotbarView(h, actor, { items = new Map(), resources = [], a
     const base = { key: s.key, r: s.r, c: s.c, title: F("BUXA.Hotbar.Slot", { n: i + 1 }), num: s.r === 0 && s.c < 10 ? String((s.c + 1) % 10) : "" };
     if (!actor) return { ...base, empty: true };
     if (!s.itemId) return { ...base, empty: true };
-    const it = items.get(s.itemId);
-    if (!it) return { ...base, missing: true, itemId: s.itemId, title: L("BUXA.Hotbar.Missing") };
+    const ref = slotRef(s.itemId);
+    const it = items.get(ref.itemId);
+    const atk = ref.attack ? (it?.attacks ?? []).find((x) => x.id === ref.attack) : null;
+    if (!it || (ref.attack && !atk)) return { ...base, missing: true, itemId: ref.itemId, attack: ref.attack, title: L("BUXA.Hotbar.Missing") };
     return {
-      ...base, itemId: s.itemId, name: it.name, img: it.img, color: rarityColorVar(it.rarity ?? "common"),
+      ...base, itemId: ref.itemId, attack: ref.attack, tag: atk?.name ?? "", name: atk ? `${it.name} · ${atk.name}` : it.name, img: it.img, color: rarityColorVar(it.rarity ?? "common"),
       qty: it.quantity > 1 ? `×${it.quantity}` : "", uses: it.uses ? `${it.uses.remaining}/${it.uses.max}` : "", exhausted: it.exhausted === true
     };
   });

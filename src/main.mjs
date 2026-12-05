@@ -80,7 +80,7 @@ import { seedFromLegacySwitches } from "./core/items/display-defaults.mjs";
 import { createProgressionFx } from "./integrations/progression-fx.mjs"; import { createDnd5eProgression } from "./integrations/dnd5e-progression.mjs";
 
 let runtime, sceneFx, dnd5eLink, visionRef;
-let progressionRef, equipmentRef, floatingRef, bagAccessRef, bagWindowsRef, hotbarRef, lootRef, sheetsRef;
+let progressionRef, equipmentRef, floatingRef, bagAccessRef, bagWindowsRef, hotbarRef, lootRef, sheetsRef, attackRef;
 let openEquipmentLayout = null, inventoryRef, itemUseRef, equipArtEditorRef, effectRuntime, effectsRef, effectWindowsRef;
 let openEffectsList = () => effectWindowsRef?.openList();
 let lootCanvas, prefsRef, treesRef;
@@ -254,7 +254,7 @@ Hooks.once("init", () => {
   });
   loot.register(); loot.shop = createShop({ authority: runtime.authority, gateway: runtime.gateway, inventory, loot, getEconomy: () => runtime.registry.get("economy"), worldItem: (uuid) => foundry.utils.fromUuidSync(uuid), logger: runtime.logger }); loot.shop.register(); // board 98
   // M10-2: KILL, drop tables and corpses (GM-checked, resumable, delivered once); auto-kill when the setting is on.
-  const combatSvc = setupCombat({ env: globalThis, runtime, inventory, loot, effects: effectRuntime, notify: notices }); const attackSvc = setupCombatDice({ env: globalThis, runtime, progression, resources: resourceAccess, effects: effectRuntime, catBoost: (item, rules) => catBoostSvc().boost(item, rules), notify: notices });
+  const combatSvc = setupCombat({ env: globalThis, runtime, inventory, loot, effects: effectRuntime, notify: notices }); attackRef = setupCombatDice({ env: globalThis, runtime, progression, resources: resourceAccess, effects: effectRuntime, catBoost: (item, rules) => catBoostSvc().boost(item, rules), itemUse, notify: notices });
   // Bags on the ground (M6, boards 26-27): open, take, put, move inside. GM-checked.
   bagAccessRef = createBagAccess({
     gateway: runtime.gateway, authority: runtime.authority, inventory, loot, getRules: () => runtime.registry.get("lootRules"),
@@ -455,7 +455,7 @@ Hooks.once("init", () => {
   });
   floatingRef = sheets.floating;
   bagWindowsRef = sheets.bagWindows;
-  setupParty({ env: globalThis, gateway: runtime.gateway, authority: runtime.authority, BuxaAppMixin, registry: runtime.registry, inventory, sheets, transfers, askQuantity: (i) => lootCanvas.askQuantity(i), trees: treesSetup.trees, treeSheet: treesSetup.sheetTab, itemUse }); // board 64
+  sheets.invTab?.setExtraMenu(attackRef.invMenu); setupParty({ env: globalThis, gateway: runtime.gateway, authority: runtime.authority, BuxaAppMixin, registry: runtime.registry, inventory, sheets, transfers, askQuantity: (i) => lootCanvas.askQuantity(i), trees: treesSetup.trees, treeSheet: treesSetup.sheetTab, itemUse }); // board 64
   const hudApi = setupHud({ env: globalThis, registry: runtime.registry, gateway: runtime.gateway, effectRuntime, effects, progression, itemUse, explainUse: (res) => explainUse(res, (k) => game.i18n.localize(k)), invTab: sheets.invTab, openLooks: sheets.openLooks, actions: sheets.actionsTab }); runtime.evolutions = setupEvolutions({ env: globalThis, gateway: runtime.gateway, registry: runtime.registry }); // boards 67 / 68 / 70
   // M10-3: KILL / LOOT over NPC tokens (GM) and double-click a corpse to open it (everyone).
   sheets.corpse?.start(); Hooks.once("ready", () => sheets.tableShow.start()); installStackRepair({ env: globalThis, gateway: runtime.gateway }); // owner 2026-12-05: different items sharing one stack key
@@ -503,7 +503,7 @@ Hooks.once("init", () => {
     // Effects R39: list(actor), apply(actor, effectItemUuid), remove(actor, id), dropCondition(actor, effectItemUuid).
     effects: { list: effectRuntime.list, apply: effectRuntime.apply, remove: effectRuntime.remove, dropCondition: effectRuntime.dropCondition, syncEquipped: effectRuntime.syncEquipped },
     // Combat R33: snapshot(combat?), history(); hooks buxaframework.combatTurn / combatantDefeated / combatantRevived.
-    combat: { snapshot: (c) => combatSvc.turns.snapshot(c), history: () => combatSvc.turns.history(), attacksOf: (item) => attackSvc.attacksOf(item), attack: (item, id, o) => attackSvc.start(item, id, o) },
+    combat: { snapshot: (c) => combatSvc.turns.snapshot(c), history: () => combatSvc.turns.history(), attacksOf: (item) => attackRef.attacksOf(item), attack: (item, id, o) => attackRef.start(item, id, o) },
     // GM helpers for testing M4: makeStackable(item, max), setShape(item, cells).
     ...createItemDevHelpers({ gateway: runtime.gateway, isGM: () => game.user.isGM, randomId: (n) => foundry.utils.randomID(n) }),
     openPlayerSheetSettings: () => ProgressionSettings.open(),
@@ -521,7 +521,7 @@ Hooks.once("ready", () => {
   });
   hotbarRef = createHotbarUi({
     env: globalThis, store: hotbarStore, progression: progressionRef, inventory: inventoryRef, itemUse: itemUseRef,
-    explainUse: (res) => explainUse(res, (k) => game.i18n.localize(k)), openSettings: () => openHotbarSettings(hotbarStore), alertOf: (a) => treesRef?.unspent(a)
+    explainUse: (res) => explainUse(res, (k) => game.i18n.localize(k)), openSettings: () => openHotbarSettings(hotbarStore), alertOf: (a) => treesRef?.unspent(a), attacks: attackRef
   });
   // Owner 2026-11-14: the bar keeps clear of the chat and the players list.
   const hotbarFit = installHotbarFit({ env: globalThis }); installPauseBanner({ env: globalThis, registry: runtime.registry });

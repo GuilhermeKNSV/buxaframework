@@ -28,8 +28,9 @@
     {{/unless}}
     <div class="bxf-hb__wells" role="grid">
       {{#each slots}}
-      <div class="bxf-hb__slot{{#if itemId}} has-item{{/if}}{{#if missing}} is-missing{{/if}}{{#if exhausted}} is-exhausted{{/if}}" role="gridcell" tabindex="0" data-hb-slot="{{key}}"{{#if itemId}} data-item-id="{{itemId}}"{{/if}} style="{{#if color}}--c: {{color}}{{/if}}" aria-label="{{#if name}}{{name}}{{else}}{{title}}{{/if}}">
+      <div class="bxf-hb__slot{{#if itemId}} has-item{{/if}}{{#if missing}} is-missing{{/if}}{{#if exhausted}} is-exhausted{{/if}}" role="gridcell" tabindex="0" data-hb-slot="{{key}}"{{#if itemId}} data-item-id="{{itemId}}"{{/if}}{{#if attack}} data-attack="{{attack}}"{{/if}} style="{{#if color}}--c: {{color}}{{/if}}" aria-label="{{#if name}}{{name}}{{else}}{{title}}{{/if}}">
         {{#if img}}<img src="{{img}}" alt="" draggable="false">{{/if}}
+        {{#if tag}}<span class="bxf-hb__tag">{{tag}}</span>{{/if}}
         {{#if uses}}<span class="bxf-hb__uses">{{uses}}</span>{{/if}}
         {{#if qty}}<span class="bxf-hb__qty">{{qty}}</span>{{/if}}
         {{#if num}}<span class="bxf-hb__num">{{num}}</span>{{/if}}

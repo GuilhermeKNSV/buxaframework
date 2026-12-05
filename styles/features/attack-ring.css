@@ -1,0 +1,27 @@
+/* Attack half circle over a hotbar slot (board 113 A): labels on an arc, roll modes in a strip above. */
+@layer bxf.features {
+  .bxf.bxf-ring { position: fixed; z-index: 95; width: 0; height: 0; }
+  .bxf .bxf-ring__opt {
+    position: absolute; left: 0; top: 0; width: auto; height: 32px; min-height: 0; margin: 0; padding: 0 12px;
+    translate: -50% -50%; transform: translate(0, 0) scale(0.6); opacity: 0;
+    border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); box-shadow: 0 6px 16px rgb(0 0 0 / 0.5);
+    color: var(--bxf-text-strong); font-family: var(--bxf-font-sans); font-size: 14px; font-weight: 600; line-height: 30px; white-space: nowrap; cursor: pointer;
+    transition: transform 0.16s cubic-bezier(.16, 1, .3, 1) var(--d), opacity 0.16s ease var(--d), background 0.1s, color 0.1s, scale 0.1s;
+  }
+  .bxf.bxf-ring.is-open .bxf-ring__opt { transform: translate(var(--x), var(--y)); opacity: 1; }
+  .bxf .bxf-ring__opt:hover { background: var(--bxf-accent); border-color: var(--bxf-accent); color: var(--bxf-accent-ink); scale: 1.06; }
+  .bxf .bxf-ring__opt.is-remove { color: var(--bxf-invalid); border-color: color-mix(in srgb, var(--bxf-invalid) 45%, var(--bxf-line)); }
+  .bxf .bxf-ring__opt.is-remove:hover { background: color-mix(in srgb, var(--bxf-invalid) 22%, var(--bxf-surface-1)); color: var(--bxf-invalid); border-color: var(--bxf-invalid); }
+  .bxf .bxf-ring__strip { position: absolute; left: 0; top: var(--y, -150px); translate: -50% -50%; display: flex; border: 1px solid var(--bxf-accent); background: var(--bxf-surface-0); box-shadow: 0 6px 16px rgb(0 0 0 / 0.5); }
+  .bxf .bxf-ring__strip.is-alone { top: -24px; }
+  .bxf .bxf-ring__mode {
+    width: auto; height: 28px; min-height: 0; margin: 0; padding: 0 10px; border: 0; border-radius: 0; background: none;
+    color: var(--bxf-text-body); font-family: var(--bxf-font-sans); font-size: 13px; font-weight: 600; line-height: 28px; white-space: nowrap; transition: none; cursor: pointer;
+  }
+  .bxf .bxf-ring__mode:hover { background: var(--bxf-surface-2); color: var(--bxf-text-strong); }
+  .bxf .bxf-ring__mode.is-on { background: var(--bxf-accent); color: var(--bxf-accent-ink); }
+  .bxf .bxf-ring__bonus { width: 64px; height: 28px; border: 0; border-left: 1px solid var(--bxf-line); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-text-strong); text-align: center; }
+  .bxf.bxf-ring__ghost { position: fixed; z-index: 96; padding: 0 10px; border: 1px solid var(--bxf-accent); background: var(--bxf-surface-1); color: var(--bxf-accent); font-family: var(--bxf-font-sans); font-size: 13px; font-weight: 600; line-height: 26px; pointer-events: none; }
+  .bxf.bxf-ring.is-still .bxf-ring__opt { transition: none; }
+  @media (prefers-reduced-motion: reduce) { .bxf .bxf-ring__opt { transition: none; } }
+}

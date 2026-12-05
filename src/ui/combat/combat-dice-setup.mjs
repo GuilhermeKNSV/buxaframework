@@ -7,16 +7,18 @@ import { readActorCategories } from "../../core/categories/categories.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
 import { installCombatCards } from "../chat/combat-card-setup.mjs";
 import { installDiceLayer } from "./dice-layer.mjs";
+import { openModeStrip } from "../hotbar/attack-ring.mjs";
 
 /**
  * Combat dice rework on Foundry (docs/spec/combat-dice.md): builds the combat flow on Foundry's documents, registers
  * its GM operations and posts / redraws the chat card that holds each use. Only does anything in Combat mode.
  * Automatic parts (house rules): the active GM rolls a defense at once when the rule says so; the attacker's client
  * rolls the results at once when "Roll the results" is "At once".
- * deps: { env, runtime: { authority, registry, logger }, progression, resources: { get, change }, effects, catBoost(item, rules)?, notify }
- * → { flow, enabled(), attacksOf(item), start(item, attackId, o) }
+ * In Combat mode, using an item that has attacks (sheet, inventory, token card, GM Shortcut...) starts its first attack.
+ * deps: { env, runtime: { authority, registry, logger }, progression, resources: { get, change }, effects, catBoost(item, rules)?, itemUse?, notify }
+ * → { flow, enabled(), attacksOf(item), start(item, attackId, o), invMenu }
  */
-export function setupCombatDice({ env, runtime, progression, resources, effects, catBoost = null, notify }) {
+export function setupCombatDice({ env, runtime, progression, resources, effects, catBoost = null, itemUse = null, notify }) {
   const { game, foundry, CONFIG, Hooks } = env;
   const defaults = () => readCombatDefaults(runtime.registry.get("combatDefaults"));
   const CM = () => CONFIG.ChatMessage.documentClass;
@@ -94,5 +96,37 @@ export function setupCombatDice({ env, runtime, progression, resources, effects,
   }
   installCombatCards({ env, flow, defaults, why, notify });
   installDiceLayer({ env, flow, settings: defaults, enabled, why, notify });
-  return { flow, enabled, attacksOf: (item) => (enabled() ? attacksOf(rulesOf(item)) : []), start, ops: COMBAT_OPS };
+  const attacksFor = (item) => (enabled() ? attacksOf(rulesOf(item)) : []);
+  // Every "use" of an item goes through itemUse.use; in Combat mode an item with attacks starts its first one instead.
+  if (itemUse?.use) {
+    const plainUse = itemUse.use.bind(itemUse);
+    itemUse.use = async (item, rules, o = {}) => {
+      const list = attacksFor(item);
+      if (!list.length) return plainUse(item, rules, o);
+      const res = await start(item, list[0].id, {});
+      // start() already said why it failed; "cancelled" keeps callers quiet.
+      return res.ok ? { ok: true, quiet: true } : { ok: false, reason: "cancelled" };
+    };
+  }
+  const L = (k) => game.i18n.localize(k);
+  /** Inventory right-click (board 113 A): each attack (then its roll modes) and Roll dice only, at the top. */
+  const invMenu = {
+    entries: (sheet, doc) => {
+      const list = sheet.actor?.isOwner ? attacksFor(doc) : [];
+      if (!list.length) return [];
+      return [...list.map((a) => ({ key: `atk:${a.id}`, label: `${a.name} ▸`, detail: L("BUXA.Atk.MenuDetail"), top: true })),
+        ...(list.some((a) => a.test) ? [{ key: "atk-dice", label: L("BUXA.Atk.DiceOnly"), detail: L("BUXA.Atk.DiceOnlyDetail"), top: true }] : [])];
+    },
+    run: async (sheet, key, doc) => {
+      const list = attacksFor(doc);
+      if (key === "atk-dice" && list.length) return start(doc, list[0].id, { skipTest: true });
+      if (!key.startsWith("atk:")) return undefined;
+      const attack = list.find((a) => a.id === key.slice(4));
+      if (!attack) return undefined;
+      const anchor = sheet.element?.querySelector?.(`[data-item-id="${doc.id}"]`) ?? sheet.element;
+      const pick = attack.test ? await openModeStrip({ doc: env.document, anchor, lit: attack.test.rollMode ?? "normal", L }) : { mode: "normal", bonus: 0 };
+      return pick ? start(doc, attack.id, { rollMode: pick.mode, bonus: pick.bonus }) : undefined;
+    }
+  };
+  return { flow, enabled, attacksOf: attacksFor, start, ops: COMBAT_OPS, invMenu };
 }

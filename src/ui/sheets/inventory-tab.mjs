@@ -342,7 +342,8 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     // The one right-click menu (board 34 B): the item's name and rarity over its actions, dangerous last.
     const ICON = { ...Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`use:${i}`, "roll"])), pickup: "unequip", "pickup-some": "split", equip: "equip", unequip: "unequip", use: "use", recharge: "recharge", split: "split", drop: "drop", repair: "repair", open: "open", delete: "delete", "hotbar-add": "hotbar", "hotbar-remove": "unhotbar", "bag-open": "bag", "bag-close": "bag" };
     const danger = entries.filter((e) => e.danger);
-    const items = [...entries.filter((e) => !e.danger), ...(danger.length ? ["-", ...danger] : [])]
+    // Combat dice (board 113 A): attack lines ("top") come first.
+    const items = [...entries.filter((e) => !e.danger && e.top), ...entries.filter((e) => !e.danger && !e.top), ...(danger.length ? ["-", ...danger] : [])]
       .map((e) => (e === "-" ? e : { ...e, icon: ICON[e.key] ?? (e.key.startsWith("equip") ? "equip" : null), kbd: e.key === "open" ? L("BUXA.Menu.DoubleClick") : "" }));
     const view = itemContextFor ? itemContextFor(doc).view : null;
     const key = await openItemMenu({

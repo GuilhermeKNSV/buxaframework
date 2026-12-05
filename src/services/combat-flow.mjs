@@ -69,7 +69,7 @@ export function createCombatFlow(deps) {
 
   /**
    * Start an attack: pay its "on use" costs, roll the test, post the card. A CD test or no test is decided now.
-   * o: { rollMode: "normal" | "advantage" | "disadvantage", bonus: number }
+   * o: { rollMode: "normal" | "advantage" | "disadvantage", bonus: number, skipTest: bool ("Roll dice only": no test, Hit results fire) }
    */
   async function start(item, attackId, o = {}) {
     const rules = rulesOf(item);
@@ -80,7 +80,8 @@ export function createCombatFlow(deps) {
     const world = defaults();
     let session = newSession({ item: item.uuid, attack: attack.id, name: attack.name, actor: actor.uuid, user: user().id });
     let testRoll = null;
-    if (attack.test) {
+    if (o.skipTest === true) session.skipTest = true;
+    if (attack.test && o.skipTest !== true) {
       const mode = combineRollMode([{ mode: o.rollMode ?? "normal", why: "" }, { mode: attack.test.rollMode, why: attack.name }]);
       const boost = deps.catBoost ? deps.catBoost(item, rules)?.forPurpose("check") : null;
       const f = partFormula(attack.test, statsOf(actor), mode.mode, Number.isInteger(o.bonus) ? o.bonus : 0, boost);
@@ -100,7 +101,7 @@ export function createCombatFlow(deps) {
       return { ok: false, reason: "roll-failed" };
     }
     session = markPaid(session, "use");
-    if (!needsCounter(attack)) {
+    if (!needsCounter(attack) || o.skipTest === true) {
       session = decideAlone(session, attack, world);
       const moment = dueMoment(session);
       if (moment) { const r = await pay(actor, costsDue(attack, moment)); if (r.ok) session = markPaid(session, moment); }
@@ -125,7 +126,7 @@ export function createCombatFlow(deps) {
     const L = await load(messageId);
     if (L.error) return { ok: false, reason: L.error };
     if (!isAuthor(L.s, user())) return { ok: false, reason: "not-allowed" };
-    if (!needsCounter(L.attack)) return { ok: false, reason: "no-counter" };
+    if (!needsCounter(L.attack) || L.s.skipTest === true) return { ok: false, reason: "no-counter" };
     const { session, added } = addTargets(L.s, targets.filter((t) => t.actor !== L.s.actor), { multi: L.attack.test.multi === true });
     if (!added.length) return { ok: false, reason: "no-target" };
     await messages.update(L.message, session);

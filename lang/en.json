@@ -6365,7 +6365,11 @@
         "no-roll": "That roll is gone.",
         "not-applied": "That was not applied."
       },
-      "Applied": "applied"
+      "Applied": "applied",
+      "Bonus": "+ Bonus",
+      "DiceOnly": "Roll dice only",
+      "DiceOnlyDetail": "Skip the test",
+      "MenuDetail": "Pick how to roll"
     }
   }
 }
