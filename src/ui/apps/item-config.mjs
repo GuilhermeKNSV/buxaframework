@@ -20,7 +20,7 @@ import { newDice, newIncrease, newEffect, removeEntry } from "../../core/items/r
 import { prepareItemConfigView, previewSheetContext } from "./item-config-context.mjs";
 import { wireShapeEditor } from "./shape-editor.mjs";
 import { wireWritingEditor } from "./writing-editor.mjs"; import { worldAttributes } from "../base/formula-context.mjs";
-import { wireLiveEdits } from "./item-live.mjs";
+import { wireLiveEdits } from "./item-live.mjs"; import { combatTabFor, combatEdit, wireCombatConfig } from "./combat-config.mjs";
 import { buildDiscoveryView } from "./discovery-context.mjs";
 import { followTemplate } from "../../core/items/template.mjs";
 import { findCopies, saveForAll, askSaveForAll } from "./save-for-all.mjs";
@@ -168,6 +168,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       const context = await super._prepareContext(options);
       const out = this.#context(context);
       out.cats = categoryTagsView(env, this.draft); out.formc = formConfigView(this.draft, { L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), resources: resourceChoices?.() ?? [], cats: out.cats.all, errors: this.errors, nameOf: (u) => env.foundry.utils.fromUuidSync?.(u)?.name ?? null, choices: formChoices(env, this.item, effects) }); out.sumc = summonRuleView(this.draft, { env, L: (k) => env.game.i18n.localize(k), resources: resourceChoices?.() ?? [] });
+      out.cmb = combatTabFor(env, this.draft, { MODULE_ID, effects, resources: resourceChoices?.() ?? [], attributes: this.#attributes(), cats: out.cats.all, sel: this.cmbSel ?? 0, errors: this.errors, moreOpen: this.cmbMore === true });
       out.dnaFits = this.draft.kind === "dna" ? dnaFitsView(this.draft, env.game.settings.get(MODULE_ID, "progression")) : null;
       out.dnaGrants = !["dna", "effect"].includes(this.draft.kind) ? dnaGrantsFor(this.draft, env, this.errors) : null;
       // Board 84 A: the left list from what this item uses.
@@ -238,6 +239,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         openArtEditor: (equipArt, apply) => openArtEditor?.({ name: this.draftName, img: this.draftImg ?? this.item.img, color: rarityColorVar(this.draft.rarity ?? "common"), equipArt, apply, weaponLike: this.item.type === "weapon" || ["rod", "wand"].includes(this.#native().subtype) }) });
       wireLooksDrag(this.element, { scope: this.bxfScope, get: () => this.draft, set });
       wireStorageConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, select: (id) => { this.bxfStoreSel = id; this.render(); }, selected: () => this.bxfStoreSel ?? null, warn: (k) => notices.warn(env.game.i18n.localize(k)), itemName: (uuid) => env.foundry.utils.fromUuidSync?.(uuid)?.name ?? null });
+      wireCombatConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, select: (i) => { this.cmbSel = i; this.render({ parts: ["body"] }); }, newId: () => env.foundry.utils.randomID(8), L: (k) => env.game.i18n.localize(k), onMore: (open) => { this.cmbMore = open; } });
       wireSkillConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, warn: (k) => notices.warn(env.game.i18n.localize(k)) });
       wireEvolutionConfig(this.element, {
         scope: this.bxfScope, get: () => this.draft, set,
@@ -321,7 +323,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         this.render({ parts: ["body", "preview"] });
         return;
       }
-      const de = diceEdit(this.draft, path, raw, { label: (p) => env.game.i18n.localize(`BUXA.Config.DicePurposeLabel.${p}`) }) || formEdit(this.draft, path, raw) || summonRuleEdit(this.draft, path, raw) || useItemEdit(this.draft, path, raw);
+      const de = combatEdit(this.draft, path, raw) || diceEdit(this.draft, path, raw, { label: (p) => env.game.i18n.localize(`BUXA.Config.DicePurposeLabel.${p}`) }) || formEdit(this.draft, path, raw) || summonRuleEdit(this.draft, path, raw) || useItemEdit(this.draft, path, raw);
       if (de) this.draft = de; else if (path === "name") this.draftName = String(raw);
       else if (path === "itemImg") this.draftImg = String(raw).trim() || this.item.img;
       else if (path === "uses.on") {

@@ -2578,7 +2578,27 @@
         }
       },
       "BadPath": "Not used: it must be a video or image file inside your Foundry data (no web address, no \"..\").",
-      "BadSound": "Not used: it must be a sound file inside your Foundry data (no web address, no \"..\")."
+      "BadSound": "Not used: it must be a sound file inside your Foundry data (no web address, no \"..\").",
+      "CombatDice": {
+        "Name": "Combat dice",
+        "Hint": "Basic keeps the Dice and Usage pages. Combat gives items attacks: a test, what each result does, and what it costs. The rules below are what every attack follows unless it picks its own.",
+        "Mode": {
+          "basic": "Basic",
+          "combat": "Combat"
+        },
+        "OverTokens": "Dice over tokens",
+        "Linger": "Seconds a die stays (0 = until the turn ends)",
+        "Rule": {
+          "crit": "Highest roll",
+          "fumble": "Lowest roll",
+          "tie": "On a tie",
+          "dodged": "Dodged",
+          "rangeBasis": "Ranges read",
+          "autoRoll": "Roll the results",
+          "playerDefense": "Player defense",
+          "npcDefense": "NPC defense"
+        }
+      }
     },
     "New": {
       "ItemTitle": "New item",
@@ -6127,6 +6147,177 @@
       "RemoveAsk": "Delete the action “{name}”?",
       "Show": "Show in actions",
       "Unshow": "Remove from actions"
+    },
+    "Cmb": {
+      "Tab": "Combat",
+      "EmptyHint": "No attacks yet. An attack is a test, what happens on each result, and what it costs.",
+      "AddAttack": "+ Attack",
+      "NewAttack": "New attack",
+      "FirstAttack": "Attack",
+      "Unnamed": "Unnamed",
+      "Name": "Name",
+      "DeleteAttack": "Delete attack",
+      "Test": "Test",
+      "HasTest": "Roll a test first",
+      "Roll": "Roll",
+      "Count": "How many dice",
+      "Faces": "Faces",
+      "Modifier": "Modifier",
+      "Attribute": "Attribute",
+      "Bonus": "Bonus",
+      "DieName": "Die name",
+      "CounterName": "Their die name",
+      "AgainstLbl": "Against",
+      "TheyRoll": "They roll",
+      "CdLbl": "Difficulty",
+      "CdMax": "Difficulty up to",
+      "Tie": "On a tie",
+      "Results": "Results",
+      "RangesUse": "Ranges read",
+      "Gap": "Numbers with no result:",
+      "From": "From",
+      "To": "To",
+      "RangeName": "Range name",
+      "AddDice": "+ Dice",
+      "AddEffect": "+ Effect",
+      "AddStack": "+ Stack",
+      "AddSteal": "+ Steal",
+      "Remove": "Remove",
+      "Nothing": "Nothing happens yet.",
+      "Purpose": "Used for",
+      "Effect": "Effect",
+      "Stack": "Stack",
+      "StackN": "How many",
+      "WhoLbl": "On",
+      "Steal": "Steal",
+      "StealDamage": "As much as the damage",
+      "Amount": "Amount",
+      "Resource": "Resource",
+      "PickResource": "Pick a resource",
+      "ByCategory": "+ By category",
+      "FromCategory": "If category",
+      "Category": "Category",
+      "NatMax": "Highest roll",
+      "NatMin": "Lowest roll",
+      "Cost": "Cost",
+      "AddCost": "+ Cost",
+      "WhenLbl": "when",
+      "More": "More",
+      "RollModeLbl": "Roll",
+      "AutoRoll": "Roll the results",
+      "Multi": "Can hit several targets",
+      "CritAt": "Crit from",
+      "FumbleAt": "Fumble up to",
+      "Anims": "Animations",
+      "AddAnim": "+ Animation",
+      "BasisLbl": "Read",
+      "OpLbl": "Condition",
+      "Value": "Value",
+      "PresetLbl": "Animation",
+      "Default": "Default ({v})",
+      "Against": {
+        "cd": "A difficulty",
+        "actor": "Their roll"
+      },
+      "Cd": {
+        "atLeast": "At least",
+        "exact": "Exactly",
+        "between": "Between"
+      },
+      "Mode": {
+        "normal": "Normal",
+        "advantage": "Advantage",
+        "disadvantage": "Disadvantage"
+      },
+      "When": {
+        "use": "used",
+        "win": "it wins",
+        "loss": "it loses"
+      },
+      "Who": {
+        "target": "Target",
+        "self": "Self"
+      },
+      "On": {
+        "hit": "Hit",
+        "miss": "Miss",
+        "dodged": "Dodged",
+        "crit": "Crit",
+        "fumble": "Fumble",
+        "range": "Range",
+        "maxDamage": "Max damage"
+      },
+      "Basis": {
+        "natural": "Natural roll",
+        "total": "Total",
+        "damage": "Damage"
+      },
+      "Op": {
+        "is": "is",
+        "atLeast": "at least",
+        "atMost": "at most",
+        "between": "between",
+        "max": "is the highest",
+        "min": "is the lowest"
+      },
+      "Group": {
+        "good": "Good",
+        "bad": "Bad",
+        "other": "Other"
+      },
+      "Preset": {
+        "angel": "Angel",
+        "emerald": "Emerald",
+        "starburst": "Starburst",
+        "crown": "Crown",
+        "rise": "Rise",
+        "devil": "Devil",
+        "shatter": "Shatter",
+        "skull": "Skull",
+        "melt": "Melt",
+        "storm": "Storm",
+        "shake": "Shake",
+        "pulse": "Pulse",
+        "spin": "Spin",
+        "grow": "Grow"
+      },
+      "Rule": {
+        "crit": {
+          "max": "Max damage",
+          "double": "Double dice",
+          "note": "Just mark it"
+        },
+        "fumble": {
+          "note": "Just mark it",
+          "miss": "Always misses"
+        },
+        "tie": {
+          "attacker": "Attacker wins",
+          "defender": "Defender wins",
+          "reroll": "Roll again",
+          "gm": "GM decides"
+        },
+        "dodged": {
+          "none": "No damage",
+          "half": "Half damage"
+        },
+        "rangeBasis": {
+          "natural": "Natural roll",
+          "total": "Total"
+        },
+        "autoRoll": {
+          "off": "On click",
+          "on": "At once"
+        },
+        "playerDefense": {
+          "player": "Player clicks",
+          "auto": "Rolls at once"
+        },
+        "npcDefense": {
+          "click": "GM clicks",
+          "auto": "Rolls at once"
+        }
+      }
     }
   }
 }

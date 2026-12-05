@@ -19,13 +19,16 @@ export function buildConfigNav(c, draft, { L, F, errors = {} }) {
   add("overview", L("BUXA.Config.Group.overview"), true, [c.header?.kind, draft.requirement?.level ? F("BUXA.Item.LevelShort", { level: draft.requirement.level }) : ""].filter(Boolean).join(" · "), Boolean(c.groupErrors?.overview));
   // Board 109 A: categories have their own page.
   if (c.cats) add("categories", L("BUXA.Cat.Title"), c.cats.picked?.length, c.cats.summary ?? "");
+  // Combat mode (docs/spec/combat-dice.md): one Combat page replaces Dice and Usage.
+  const cmbList = draft.combat?.attacks ?? [];
+  if (c.cmb) add("combat", L("BUXA.Cmb.Tab"), cmbList.length, cmbList.map((x) => x.name).filter(Boolean).slice(0, 3).join(" · "), errIn("combat"));
   const dice = draft.dice ?? [];
-  add("fn-dice", L("BUXA.Config.Nav.dice"), dice.length, dice.map((d) => `${d.kind === "range" ? `${d.min ?? 1}–${d.max ?? 10}` : d.kind === "fixed" ? (d.useFormula ? "ƒ" : d.amount ?? 0) : `${d.mode === "fixed" ? d.count : "?"}d${d.faces}`}${d.label ? ` ${d.label}` : ""}`).slice(0, 2).join(" · "), errIn("dice"));
+  if (!c.cmb) add("fn-dice", L("BUXA.Config.Nav.dice"), dice.length, dice.map((d) => `${d.kind === "range" ? `${d.min ?? 1}–${d.max ?? 10}` : d.kind === "fixed" ? (d.useFormula ? "ƒ" : d.amount ?? 0) : `${d.mode === "fixed" ? d.count : "?"}d${d.faces}`}${d.label ? ` ${d.label}` : ""}`).slice(0, 2).join(" · "), errIn("dice"));
   // Owner 2026-11-30: what every use costs gets its own entry (it was on top of Dice).
   const costPick = (c.useCost?.resources ?? []).find((o) => o.selected && o.value);
   const itemPick = (c.useItem?.items ?? []).find((o) => o.selected && o.value);
   const costSub = [costPick ? `${costText(draft.useCost ?? {}, L)} ${costPick.label}` : "", itemPick ? `${draft.useItem?.amount ?? 1} ${itemPick.label}` : ""].filter(Boolean).join(" · ");
-  add("fn-cost", L("BUXA.Config.Nav.cost"), costPick || itemPick, costSub, errIn("useCost", "useItem"));
+  if (!c.cmb) add("fn-cost", L("BUXA.Config.Nav.cost"), costPick || itemPick, costSub, errIn("useCost", "useItem"));
   const inc = draft.increases ?? [];
   add("fn-bonuses", L("BUXA.Config.Nav.bonuses"), inc.length, n("BUXA.Config.Nav.nBonuses", inc.length), errIn("increases", "onUse"));
   const stacks = draft.stacks ?? [];

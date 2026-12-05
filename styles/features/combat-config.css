@@ -1,0 +1,43 @@
+/* Configure → Combat (board 111 A; docs/spec/combat-dice.md): attack strip, Test → Results → Cost, then More. */
+@layer bxf.features {
+  .bxf .bxf-cmb { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .bxf .bxf-cmb__strip { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid var(--bxf-line); }
+  .bxf .bxf-cmb__tab { flex: none; width: auto; height: 30px; padding: 0 12px; margin: 0 0 -1px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--bxf-ink-muted); font-family: var(--bxf-font-sans); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .bxf .bxf-cmb__tab:hover { color: var(--bxf-ink); background: none; }
+  .bxf .bxf-cmb__tab.is-on { color: var(--bxf-accent); border-bottom-color: var(--bxf-accent); }
+  .bxf .bxf-cmb__tab--add { color: var(--bxf-ink-faint); font-weight: 500; }
+  .bxf .bxf-cmb__row, .bxf .bxf-cmb__line, .bxf .bxf-cmb__reshead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+  .bxf .bxf-cmb__line--in { padding-left: 18px; }
+  .bxf .bxf-cmb__lbl { flex: 0 0 96px; color: var(--bxf-ink-muted); font-size: 12px; }
+  .bxf .bxf-cmb__lbl--in { flex: none; margin-left: 6px; }
+  .bxf .bxf-cmb select { width: auto; min-width: 0; max-width: 100%; height: 26px; border-radius: 0; }
+  .bxf .bxf-cmb input[type="text"] { height: 26px; border-radius: 0; }
+  .bxf .bxf-cmb .bxf-num { width: 44px; text-align: center; }
+  .bxf .bxf-cmb__name { flex: 1 1 160px; min-width: 0; }
+  .bxf .bxf-cmb__label { flex: 1 1 110px; min-width: 80px; }
+  .bxf .bxf-cmb__grp { display: flex; align-items: center; gap: 10px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--bxf-line); }
+  .bxf .bxf-cmb__cap { font-family: var(--bxf-font-sans); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bxf-ink-muted); }
+  .bxf .bxf-cmb__check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--bxf-text-body); }
+  .bxf .bxf-cmb__check input { margin: 0; }
+  .bxf .bxf-cmb__res { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--bxf-line); background: var(--bxf-surface-1); }
+  .bxf .bxf-cmb__res--def { flex-direction: row; align-items: center; justify-content: space-between; padding: 6px 10px; background: none; }
+  .bxf .bxf-cmb__restitle { font-size: 13px; font-weight: 600; color: var(--bxf-text-strong); }
+  .bxf .bxf-cmb__sp { flex: 1; }
+  .bxf .bxf-cmb__tag { flex: 0 0 auto; min-width: 54px; color: var(--bxf-ink-muted); font-size: 12px; }
+  .bxf .bxf-cmb__none { margin: 0; color: var(--bxf-ink-faint); font-size: 12px; }
+  .bxf .bxf-cmb__mini, .bxf .bxf-cmb__add { flex: none; width: auto; height: 24px; padding: 0 8px; border: 1px solid var(--bxf-line); border-radius: 0; background: none; color: var(--bxf-ink-muted); font-size: 12px; line-height: 22px; white-space: nowrap; cursor: pointer; }
+  .bxf .bxf-cmb__mini:hover, .bxf .bxf-cmb__add:hover { color: var(--bxf-ink); border-color: var(--bxf-line-strong); background: var(--bxf-surface-2); }
+  .bxf .bxf-cmb__add { align-self: flex-start; height: 30px; padding: 0 14px; color: var(--bxf-accent); border-color: var(--bxf-accent); }
+  .bxf .bxf-cmb__x { flex: none; width: auto; height: 24px; padding: 0 6px; border: 0; border-radius: 0; background: none; color: var(--bxf-ink-faint); font-size: 12px; white-space: nowrap; cursor: pointer; }
+  .bxf .bxf-cmb__x:hover { color: var(--bxf-invalid); background: none; }
+  .bxf .bxf-cmb__adds { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bxf .bxf-cmb__bar { display: flex; gap: 1px; height: 18px; }
+  .bxf .bxf-cmb__bar i { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; font-style: normal; font-size: 9px; color: var(--bxf-surface-0); overflow: hidden; }
+  .bxf .bxf-cmb__bar i.is-gap { background: repeating-linear-gradient(45deg, var(--bxf-surface-2) 0 3px, transparent 3px 6px); color: var(--bxf-ink-faint); }
+  .bxf .bxf-cmb__err { margin: 0; color: var(--bxf-invalid); font-size: 12px; }
+  .bxf .bxf-cmb__warn { margin: 0; color: var(--bxf-warning); font-size: 12px; }
+  .bxf .bxf-cmb__more { margin-top: 6px; border-top: 1px solid var(--bxf-line); padding-top: 8px; }
+  .bxf .bxf-cmb__more > summary { cursor: pointer; color: var(--bxf-ink-muted); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  .bxf .bxf-cmb__more[open] > summary { margin-bottom: 8px; }
+  .bxf .bxf-cmb__more > :not(summary) + * { margin-top: 8px; }
+}

@@ -1,0 +1,122 @@
+{{!-- Configure → Combat (board 111 A). Attack strip, then Test → Results → Cost, then More. --}}
+<div class="bxf-cmb">
+  {{#if empty}}
+  <p class="bxf-config__desc">{{localize "BUXA.Cmb.EmptyHint"}}</p>
+  <button type="button" class="bxf-cmb__add" data-cmb="add-attack">{{localize "BUXA.Cmb.AddAttack"}}</button>
+  {{else}}
+  <div class="bxf-cmb__strip" role="tablist">
+    {{#each attacks}}<button type="button" class="bxf-cmb__tab{{#if on}} is-on{{/if}}" role="tab" aria-selected="{{#if on}}true{{else}}false{{/if}}" data-cmb="pick" data-cmb-index="{{k}}">{{name}}</button>{{/each}}
+    <button type="button" class="bxf-cmb__tab bxf-cmb__tab--add" data-cmb="add-attack">{{localize "BUXA.Cmb.AddAttack"}}</button>
+  </div>
+  {{#with a}}
+  <div class="bxf-cmb__row"><span class="bxf-cmb__lbl">{{localize "BUXA.Cmb.Name"}}</span><input type="text" class="bxf-cmb__name" data-path="{{../base}}.name" value="{{name}}" maxlength="40" aria-label="{{localize "BUXA.Cmb.Name"}}">
+    <button type="button" class="bxf-cmb__x" data-cmb="del-attack" data-cmb-index="{{../sel}}">{{localize "BUXA.Cmb.DeleteAttack"}}</button></div>
+  {{#if nameErr}}<p class="bxf-cmb__err">{{nameErr}}</p>{{/if}}
+
+  <div class="bxf-cmb__grp"><span class="bxf-cmb__cap">{{localize "BUXA.Cmb.Test"}}</span>
+    <label class="bxf-cmb__check"><input type="checkbox" data-path="{{../base}}.test.on" {{#if hasTest}}checked{{/if}}> {{localize "BUXA.Cmb.HasTest"}}</label></div>
+  {{#with test}}
+  <div class="bxf-cmb__row"><span class="bxf-cmb__lbl">{{localize "BUXA.Cmb.Roll"}}</span>
+    {{#with roll}}<input type="text" class="bxf-num" inputmode="numeric" data-path="{{path}}.count" data-type="int" value="{{count}}" aria-label="{{localize "BUXA.Cmb.Count"}}"><span>d</span><input type="text" class="bxf-num" inputmode="numeric" data-path="{{path}}.faces" data-type="int" value="{{faces}}" aria-label="{{localize "BUXA.Cmb.Faces"}}">
+    <select data-path="{{path}}.modifier.kind" aria-label="{{localize "BUXA.Cmb.Modifier"}}">{{#each modKind}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+    {{#if hasMod}}<select data-path="{{path}}.modifier.key" aria-label="{{localize "BUXA.Cmb.Attribute"}}">{{#each modKey}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+    <span>+</span><input type="text" class="bxf-num" inputmode="numeric" data-path="{{path}}.bonus" data-type="int" value="{{bonus}}" aria-label="{{localize "BUXA.Cmb.Bonus"}}">
+    <input type="text" class="bxf-cmb__label" data-path="{{path}}.label" value="{{label}}" maxlength="40" placeholder="{{localize "BUXA.Cmb.DieName"}}" aria-label="{{localize "BUXA.Cmb.DieName"}}">{{/with}}</div>
+  <div class="bxf-cmb__row"><span class="bxf-cmb__lbl">{{localize "BUXA.Cmb.AgainstLbl"}}</span>
+    <div class="bxf-seg bxf-seg--sm">{{#each against}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>
+    {{#if isCd}}<select data-path="{{../../base}}.test.cd.op" aria-label="{{localize "BUXA.Cmb.CdLbl"}}">{{#each cdOp}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      <input type="text" class="bxf-num" inputmode="numeric" data-path="{{../../base}}.test.cd.value" data-type="int" value="{{cdValue}}" aria-label="{{localize "BUXA.Cmb.CdLbl"}}">
+      {{#if cdBetween}}<span>–</span><input type="text" class="bxf-num" inputmode="numeric" data-path="{{../../base}}.test.cd.max" data-type="int" value="{{cdMax}}" aria-label="{{localize "BUXA.Cmb.CdMax"}}">{{/if}}{{/if}}
+    {{#if isActor}}{{#with counter}}<span class="bxf-cmb__lbl bxf-cmb__lbl--in">{{localize "BUXA.Cmb.TheyRoll"}}</span>
+      <input type="text" class="bxf-num" inputmode="numeric" data-path="{{path}}.count" data-type="int" value="{{count}}" aria-label="{{localize "BUXA.Cmb.Count"}}"><span>d</span><input type="text" class="bxf-num" inputmode="numeric" data-path="{{path}}.faces" data-type="int" value="{{faces}}" aria-label="{{localize "BUXA.Cmb.Faces"}}">
+      <select data-path="{{path}}.modifier.kind" aria-label="{{localize "BUXA.Cmb.Modifier"}}">{{#each modKind}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      {{#if hasMod}}<select data-path="{{path}}.modifier.key" aria-label="{{localize "BUXA.Cmb.Attribute"}}">{{#each modKey}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+      <input type="text" class="bxf-cmb__label" data-path="{{path}}.label" value="{{label}}" maxlength="40" placeholder="{{localize "BUXA.Cmb.CounterName"}}" aria-label="{{localize "BUXA.Cmb.CounterName"}}">{{/with}}{{/if}}</div>
+  {{#if isActor}}<div class="bxf-cmb__row"><span class="bxf-cmb__lbl">{{localize "BUXA.Cmb.Tie"}}</span><select data-path="{{../../base}}.test.tie" aria-label="{{localize "BUXA.Cmb.Tie"}}">{{#each tie}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>{{/if}}
+  {{#if err}}<p class="bxf-cmb__err">{{err}}</p>{{/if}}
+  {{/with}}
+
+  <div class="bxf-cmb__grp"><span class="bxf-cmb__cap">{{localize "BUXA.Cmb.Results"}}</span></div>
+  {{#if ranges}}<div class="bxf-cmb__row"><span class="bxf-cmb__lbl">{{localize "BUXA.Cmb.RangesUse"}}</span><select data-path="{{../base}}.test.rangeBasis" aria-label="{{localize "BUXA.Cmb.RangesUse"}}">{{#each test.rangeBasis}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+    {{#if ranges.bar}}<div class="bxf-cmb__bar">{{#each ranges.bar}}<i style="{{#if color}}background:{{color}}{{/if}}" class="{{#unless color}}is-gap{{/unless}}">{{v}}</i>{{/each}}</div>{{/if}}
+    {{#if ranges.gaps}}<p class="bxf-cmb__warn">{{localize "BUXA.Cmb.Gap"}} {{ranges.gaps}}</p>{{/if}}{{/if}}
+  {{#each results}}
+  <div class="bxf-cmb__res">
+    <div class="bxf-cmb__reshead">
+      {{#if isRange}}<input type="text" class="bxf-num" inputmode="numeric" data-path="{{path}}.from" data-type="int" value="{{from}}" aria-label="{{localize "BUXA.Cmb.From"}}" style="border-color:{{color}}"><span>–</span><input type="text" class="bxf-num" inputmode="numeric" data-path="{{path}}.to" value="{{to}}" placeholder="+" aria-label="{{localize "BUXA.Cmb.To"}}">
+        <input type="text" class="bxf-cmb__label" data-path="{{path}}.name" value="{{name}}" maxlength="40" placeholder="{{localize "BUXA.Cmb.RangeName"}}" aria-label="{{localize "BUXA.Cmb.RangeName"}}">
+      {{else}}<b class="bxf-cmb__restitle">{{title}}</b>{{/if}}
+      <span class="bxf-cmb__sp"></span>
+      <button type="button" class="bxf-cmb__mini" data-cmb="add-dice" data-cmb-path="{{path}}.dice">{{localize "BUXA.Cmb.AddDice"}}</button>
+      <button type="button" class="bxf-cmb__mini" data-cmb="add-fx" data-cmb-path="{{path}}.attached" data-cmb-first="{{@root.cmb.firstEffect}}">{{localize "BUXA.Cmb.AddEffect"}}</button>
+      <button type="button" class="bxf-cmb__mini" data-cmb="add-stack" data-cmb-path="{{path}}.stacks" data-cmb-first="{{@root.cmb.firstStack}}">{{localize "BUXA.Cmb.AddStack"}}</button>
+      {{#unless steal}}<button type="button" class="bxf-cmb__mini" data-cmb="add-steal" data-cmb-path="{{path}}.steal">{{localize "BUXA.Cmb.AddSteal"}}</button>{{/unless}}
+      <button type="button" class="bxf-cmb__x" data-cmb="del" data-cmb-path="{{../base}}.results" data-cmb-index="{{j}}" aria-label="{{localize "BUXA.Cmb.Remove"}}">✕</button>
+    </div>
+    {{#if err}}<p class="bxf-cmb__err">{{err}}</p>{{/if}}
+    {{#if empty}}<p class="bxf-cmb__none">{{localize "BUXA.Cmb.Nothing"}}</p>{{/if}}
+    {{#each dice}}<div class="bxf-cmb__line">
+      <input type="text" class="bxf-num" inputmode="numeric" data-path="{{path}}.count" data-type="int" value="{{count}}" aria-label="{{localize "BUXA.Cmb.Count"}}"><span>d</span><input type="text" class="bxf-num" inputmode="numeric" data-path="{{path}}.faces" data-type="int" value="{{faces}}" aria-label="{{localize "BUXA.Cmb.Faces"}}">
+      <select data-path="{{path}}.modifier.kind" aria-label="{{localize "BUXA.Cmb.Modifier"}}">{{#each modKind}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      {{#if hasMod}}<select data-path="{{path}}.modifier.key" aria-label="{{localize "BUXA.Cmb.Attribute"}}">{{#each modKey}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
+      <span>+</span><input type="text" class="bxf-num" inputmode="numeric" data-path="{{path}}.bonus" data-type="int" value="{{bonus}}" aria-label="{{localize "BUXA.Cmb.Bonus"}}">
+      <select data-path="{{path}}.purpose" aria-label="{{localize "BUXA.Cmb.Purpose"}}">{{#each purpose}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      <input type="text" class="bxf-cmb__label" data-path="{{path}}.label" value="{{label}}" maxlength="40" aria-label="{{localize "BUXA.Cmb.DieName"}}">
+      <button type="button" class="bxf-cmb__x" data-cmb="del" data-cmb-path="{{../path}}.dice" data-cmb-index="{{k}}" aria-label="{{localize "BUXA.Cmb.Remove"}}">✕</button></div>{{/each}}
+    {{#each fx}}<div class="bxf-cmb__line"><span class="bxf-cmb__tag">{{localize "BUXA.Cmb.Effect"}}</span>
+      <select data-path="{{path}}.uuid" aria-label="{{localize "BUXA.Cmb.Effect"}}">{{#each opts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      <select data-path="{{path}}.target" aria-label="{{localize "BUXA.Cmb.WhoLbl"}}">{{#each target}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      <button type="button" class="bxf-cmb__x" data-cmb="del" data-cmb-path="{{../path}}.attached" data-cmb-index="{{k}}" aria-label="{{localize "BUXA.Cmb.Remove"}}">✕</button></div>{{/each}}
+    {{#each stacks}}<div class="bxf-cmb__line"><span class="bxf-cmb__tag">{{localize "BUXA.Cmb.Stack"}}</span>
+      <input type="text" class="bxf-num" inputmode="numeric" data-path="{{path}}.n" data-type="int" value="{{n}}" aria-label="{{localize "BUXA.Cmb.StackN"}}">
+      <select data-path="{{path}}.uuid" aria-label="{{localize "BUXA.Cmb.Stack"}}">{{#each opts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      <select data-path="{{path}}.who" aria-label="{{localize "BUXA.Cmb.WhoLbl"}}">{{#each who}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      <button type="button" class="bxf-cmb__x" data-cmb="del" data-cmb-path="{{../path}}.stacks" data-cmb-index="{{k}}" aria-label="{{localize "BUXA.Cmb.Remove"}}">✕</button></div>{{/each}}
+    {{#with steal}}<div class="bxf-cmb__line"><span class="bxf-cmb__tag">{{localize "BUXA.Cmb.Steal"}}</span>
+      <label class="bxf-cmb__check"><input type="checkbox" data-path="{{path}}.damage" {{#if damage}}checked{{/if}}> {{localize "BUXA.Cmb.StealDamage"}}</label>
+      {{#unless damage}}<input type="text" class="bxf-num" inputmode="numeric" data-path="{{path}}.amount" data-type="int" value="{{amount}}" aria-label="{{localize "BUXA.Cmb.Amount"}}">{{/unless}}
+      <select data-path="{{path}}.resource" aria-label="{{localize "BUXA.Cmb.Resource"}}">{{#each res}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      <button type="button" class="bxf-cmb__mini" data-cmb="add-cat" data-cmb-path="{{path}}.byCategory" data-cmb-first="{{@root.cmb.firstCat}}">{{localize "BUXA.Cmb.ByCategory"}}</button>
+      <button type="button" class="bxf-cmb__x" data-cmb="del-steal" data-cmb-path="{{path}}" aria-label="{{localize "BUXA.Cmb.Remove"}}">✕</button></div>
+      {{#each cats}}<div class="bxf-cmb__line bxf-cmb__line--in"><span class="bxf-cmb__tag">{{localize "BUXA.Cmb.FromCategory"}}</span>
+        <select data-path="{{path}}.cat" aria-label="{{localize "BUXA.Cmb.Category"}}">{{#each cat}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+        <select data-path="{{path}}.resource" aria-label="{{localize "BUXA.Cmb.Resource"}}">{{#each res}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+        <button type="button" class="bxf-cmb__x" data-cmb="del" data-cmb-path="{{../path}}.byCategory" data-cmb-index="{{k}}" aria-label="{{localize "BUXA.Cmb.Remove"}}">✕</button></div>{{/each}}{{/with}}
+  </div>
+  {{/each}}
+  {{#if test}}
+  <div class="bxf-cmb__res bxf-cmb__res--def"><b class="bxf-cmb__restitle">{{localize "BUXA.Cmb.NatMax"}} ({{test.top}})</b><select data-path="{{../base}}.test.crit" aria-label="{{localize "BUXA.Cmb.NatMax"}}">{{#each test.crit}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+  <div class="bxf-cmb__res bxf-cmb__res--def"><b class="bxf-cmb__restitle">{{localize "BUXA.Cmb.NatMin"}} ({{test.low}})</b><select data-path="{{../base}}.test.fumble" aria-label="{{localize "BUXA.Cmb.NatMin"}}">{{#each test.fumble}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+  {{#if test.isActor}}<div class="bxf-cmb__res bxf-cmb__res--def"><b class="bxf-cmb__restitle">{{localize "BUXA.Cmb.On.dodged"}}</b><select data-path="{{../base}}.test.dodged" aria-label="{{localize "BUXA.Cmb.On.dodged"}}">{{#each test.dodged}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>{{/if}}
+  {{/if}}
+  <div class="bxf-cmb__adds">{{#each addable}}<button type="button" class="bxf-cmb__mini" data-cmb="add-result" data-cmb-on="{{on}}" data-cmb-path="{{../../base}}.results">+ {{label}}</button>{{/each}}</div>
+
+  <div class="bxf-cmb__grp"><span class="bxf-cmb__cap">{{localize "BUXA.Cmb.Cost"}}</span></div>
+  {{#each costs}}<div class="bxf-cmb__line">
+    <input type="text" class="bxf-num" inputmode="numeric" data-path="{{path}}.amount" data-type="int" value="{{amount}}" aria-label="{{localize "BUXA.Cmb.Amount"}}">
+    <select data-path="{{path}}.resource" aria-label="{{localize "BUXA.Cmb.Resource"}}">{{#each res}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+    <span>{{localize "BUXA.Cmb.WhenLbl"}}</span><select data-path="{{path}}.when" aria-label="{{localize "BUXA.Cmb.WhenLbl"}}">{{#each when}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+    <button type="button" class="bxf-cmb__x" data-cmb="del" data-cmb-path="{{../base}}.costs" data-cmb-index="{{j}}" aria-label="{{localize "BUXA.Cmb.Remove"}}">✕</button></div>{{/each}}
+  <div class="bxf-cmb__adds"><button type="button" class="bxf-cmb__mini" data-cmb="add-cost" data-cmb-when="1" data-cmb-path="{{../base}}.costs">{{localize "BUXA.Cmb.AddCost"}}</button></div>
+
+  <details class="bxf-cmb__more"{{#if @root.cmb.moreOpen}} open{{/if}}><summary>{{localize "BUXA.Cmb.More"}}</summary>
+    {{#if test}}
+    <div class="bxf-cmb__row"><span class="bxf-cmb__lbl">{{localize "BUXA.Cmb.RollModeLbl"}}</span><select data-path="{{../base}}.test.rollMode" aria-label="{{localize "BUXA.Cmb.RollModeLbl"}}">{{#each test.rollMode}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+    <div class="bxf-cmb__row"><span class="bxf-cmb__lbl">{{localize "BUXA.Cmb.AutoRoll"}}</span><select data-path="{{../base}}.test.autoRoll" aria-label="{{localize "BUXA.Cmb.AutoRoll"}}">{{#each test.autoRoll}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+    {{#if test.isActor}}<label class="bxf-cmb__check"><input type="checkbox" data-path="{{../base}}.test.multi" data-type="bool" {{#if test.multi}}checked{{/if}}> {{localize "BUXA.Cmb.Multi"}}</label>{{/if}}
+    <div class="bxf-cmb__row"><span class="bxf-cmb__lbl">{{localize "BUXA.Cmb.CritAt"}}</span><input type="text" class="bxf-num" inputmode="numeric" data-path="{{../base}}.test.critAt" value="{{test.critAt}}" placeholder="{{test.top}}" aria-label="{{localize "BUXA.Cmb.CritAt"}}">
+      <span class="bxf-cmb__lbl bxf-cmb__lbl--in">{{localize "BUXA.Cmb.FumbleAt"}}</span><input type="text" class="bxf-num" inputmode="numeric" data-path="{{../base}}.test.fumbleAt" value="{{test.fumbleAt}}" placeholder="{{test.low}}" aria-label="{{localize "BUXA.Cmb.FumbleAt"}}"></div>
+    {{/if}}
+    <div class="bxf-cmb__grp"><span class="bxf-cmb__cap">{{localize "BUXA.Cmb.Anims"}}</span></div>
+    {{#each anims}}<div class="bxf-cmb__line">
+      <select data-path="{{path}}.basis" aria-label="{{localize "BUXA.Cmb.BasisLbl"}}">{{#each basis}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      <select data-path="{{path}}.op" aria-label="{{localize "BUXA.Cmb.OpLbl"}}">{{#each op}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      {{#if needsValue}}<input type="text" class="bxf-num" inputmode="numeric" data-path="{{path}}.value" data-type="int" value="{{value}}" aria-label="{{localize "BUXA.Cmb.Value"}}">{{/if}}
+      {{#if between}}<span>–</span><input type="text" class="bxf-num" inputmode="numeric" data-path="{{path}}.max" data-type="int" value="{{max}}" aria-label="{{localize "BUXA.Cmb.Value"}}">{{/if}}
+      <span>→</span><select data-path="{{path}}.preset" aria-label="{{localize "BUXA.Cmb.PresetLbl"}}">{{#each preset}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      <button type="button" class="bxf-cmb__x" data-cmb="del" data-cmb-path="{{../base}}.anims" data-cmb-index="{{k}}" aria-label="{{localize "BUXA.Cmb.Remove"}}">✕</button></div>{{/each}}
+    <div class="bxf-cmb__adds"><button type="button" class="bxf-cmb__mini" data-cmb="add-anim" data-cmb-path="{{../base}}.anims">{{localize "BUXA.Cmb.AddAnim"}}</button></div>
+  </details>
+  {{/with}}
+  {{/if}}
+</div>

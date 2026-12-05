@@ -206,6 +206,8 @@
         {{#if cats.empty}}<p class="bxf-config__desc">{{localize "BUXA.Cat.NoneYet"}}</p>{{else}}{{#if cats.canCreate}}<p class="bxf-config__desc">{{localize "BUXA.Cat.RightClick"}}</p>{{/if}}{{/if}}
       </div></div>
     </section>{{/if}}
+    {{!-- COMBAT (combat mode, board 111 A) --}}
+    {{#if cmb}}<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="combat">{{> bxf-combat-config cmb}}</section>{{/if}}
     {{!-- FUNCTION --}}
     {{!-- Board 84 A: one panel, four entries in the list (Dice, Bonuses, Stacks, Powers); CSS shows the part picked. --}}
     <section class="bxf-tab-panel bxf-config__panel bxf-config__fnpanel" data-bxf-tab-group="config" data-bxf-tab="fn-dice" data-bxf-tab-also="fn-cost fn-bonuses fn-stacks fn-powers">

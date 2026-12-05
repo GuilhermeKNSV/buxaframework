@@ -17,6 +17,9 @@
   .bxf .bxf-set__row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 12px 14px; border-top: 1px solid var(--bxf-line); }
   .bxf .bxf-set__row:first-child { border-top: none; }
   /* Default vision: a small table, one row per kind. */
+  .bxf .bxf-set__cmb { flex: 0 0 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 16px; }
+  .bxf .bxf-set__cmb label { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; font-size: 12px; color: var(--bxf-ink-muted); }
+  .bxf .bxf-set__cmb select { width: auto; min-width: 0; max-width: 60%; border-radius: 0; }
   .bxf .bxf-set__vision { display: grid; grid-template-columns: auto 80px 80px; gap: 6px 10px; align-items: center; }
   .bxf .bxf-set__vision > span { color: var(--bxf-ink-muted); font: 600 10.5px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; }
   .bxf .bxf-set__vision > b { color: var(--bxf-text-body); font: 500 13px var(--bxf-font-sans); }

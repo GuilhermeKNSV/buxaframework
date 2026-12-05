@@ -307,6 +307,43 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
     await page.close();
   }
 }
+// Combat mode (board 111 A): the Combat page with a Sweep / Strong sword attack, at two widths.
+{
+  const { combatConfigView } = await import("../src/ui/apps/combat-config.mjs");
+  const { newAttack, newResult } = await import("../src/core/attacks/attacks.mjs");
+  const { defaultCombatDefaults } = await import("../src/core/attacks/defaults.mjs");
+  Handlebars.registerPartial("bxf-combat-config", readFileSync(`${root}templates/combat/attack-config.hbs`, "utf8"));
+  const die = (id, count, faces, label) => ({ id, name: "", label, mode: "fixed", count, faces, modifier: { kind: "attribute", key: "str" }, bonus: 0, rollMode: "normal", purpose: "damage" });
+  const atk = newAttack("normal", "Normal attack", "x");
+  atk.test.modifier = { kind: "attribute", key: "str" };
+  atk.test.label = "Attack";
+  atk.test.counter.label = "Dodge";
+  atk.results = [newResult("sweep", "range", { from: 1, to: 15, name: "Sweep", dice: [die("d1", 2, 2, "Slashing")] }), newResult("strong", "range", { from: 16, to: null, name: "Strong", dice: [die("d2", 1, 10, "Slashing")], attached: [{ id: "e1", uuid: "Item.bleed", target: "target" }] }), newResult("miss", "miss")];
+  atk.costs = [{ id: "c1", resource: resources[0]?.id ?? "hp", amount: 2, when: "use" }];
+  atk.anims = [{ id: "a1", basis: "natural", op: "max", value: null, max: null, preset: "angel" }];
+  const flame = newAttack("flame", "Flame attack", "y");
+  const cDraft = { ...written, combat: { attacks: [atk, flame] } };
+  const cmb = combatConfigView(cDraft, { L: localize, F: format, defaults: defaultCombatDefaults(), attributes: [{ key: "str", label: "Strength" }, { key: "dex", label: "Dexterity" }], resources, effects: [{ uuid: "Item.bleed", name: "Bleeding" }], stacks: [], cats: [], sel: 0, moreOpen: true });
+  const cctx = { ...context, cmb };
+  cctx.nav = buildConfigNav(cctx, cDraft, { L: localize, F: format, errors: {} });
+  for (const [label, width, height] of [["", 1400, 900], ["-narrow", 1160, 760]]) {
+    const b = Handlebars.compile(readFileSync(`${root}templates/item-config.hbs`, "utf8"))(cctx) + previewHtml;
+    const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
+<body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-item-config", title: "Configure · Iron Sword", body: b, width, height })}
+<script>${tabs}const m=createTabMemory();const r=document.querySelector('.application');applyTabs(r,m,'k');m.set('k','config','combat');applyTabs(r,m,'k');</script></body></html>`;
+    const file = `${root}design/previews/config-combat${label}.html`;
+    writeFileSync(file, PUBLIC_ICONS(html));
+    const page = await browser.newPage({ viewport: { width: width + 40, height: height + 40 } });
+    await page.goto(pathToFileURL(file).href);
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${root}design/previews/config-combat${label}.png` });
+    const problems = await lintLayout(page, ".window-content");
+    failures += problems.length;
+    console.log(`combat${label}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);
+    for (const p of problems) console.log(`   - ${p}`);
+    await page.close();
+  }
+}
 // Board 108 A: Configure for many items (stacked pictures, values that differ dashed, changes gold, footer chips, flip).
 {
   const many = { n: 20, count: "20 items", apply: "Apply to 20", names: "Iron Ingot, Copper Ingot, Clay, Coal Chunk, Bone, Raw Leather, Log, Plank",

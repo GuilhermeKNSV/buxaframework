@@ -37,7 +37,7 @@ export function createBuxaSettingsClass({ api }, BuxaAppMixin, { env, definition
         const el = e.target.closest?.("[data-set-key]");
         if (!el) return;
         // A vision cell sends which kind and field changed, with the setting as it is now.
-        const raw = el.dataset.setKind === "vision" ? { current: env.game.settings.get(MODULE_ID, el.dataset.setKey), kind: el.dataset.vk, field: el.dataset.vf, value: el.value } : el.type === "checkbox" ? el.checked : el.value;
+        const raw = el.dataset.setKind === "cmbRules" ? { current: env.game.settings.get(MODULE_ID, el.dataset.setKey), field: el.dataset.field, value: el.type === "checkbox" ? el.checked : el.value } : el.dataset.setKind === "vision" ? { current: env.game.settings.get(MODULE_ID, el.dataset.setKey), kind: el.dataset.vk, field: el.dataset.vf, value: el.value } : el.type === "checkbox" ? el.checked : el.value;
         this.#write(el.dataset.setKey, el.dataset.setKind, raw);
       });
       // A slider shows its value while it moves; it saves when let go ("change").
@@ -48,6 +48,8 @@ export function createBuxaSettingsClass({ api }, BuxaAppMixin, { env, definition
       this.bxfScope.listen(this.element, "click", (e) => {
         const el = e.target.closest?.("button[data-set-kind=choice]");
         if (el) this.#write(el.dataset.setKey, "choice", el.dataset.value);
+        const cm = e.target.closest?.("button[data-set-kind=cmbRules]");
+        if (cm) this.#write(cm.dataset.setKey, "cmbRules", { current: env.game.settings.get(MODULE_ID, cm.dataset.setKey), field: "mode", value: cm.dataset.value });
       });
     }
 
