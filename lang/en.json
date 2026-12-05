@@ -2926,8 +2926,6 @@
     },
     "HbSet": {
       "None": "None",
-      "LeftOrb": "Left orb",
-      "RightOrb": "Right orb",
       "ShowNumber": "Show the number",
       "Delete": "Delete",
       "Size": "Size",
@@ -2938,7 +2936,11 @@
       "Apply": "Apply",
       "DeleteTitle": "Delete tab",
       "DeleteAsk": "Tab {tab} has {n} shortcuts. Deleting it removes them; the items stay in the inventory.",
-      "Auto": "Automatic"
+      "Auto": "Automatic",
+      "Bar1": "First bar",
+      "Bar2": "Second bar",
+      "Bar3": "Third bar",
+      "Bar4": "Fourth bar"
     },
     "Menu": {
       "DoubleClick": "dbl-click"
@@ -4510,7 +4512,8 @@
       },
       "DnaField": "Put it in a field",
       "DnaSay": "Kept while the node is learned; a refund takes it back (and puts back what it replaced).",
-      "DropDna": "That is not a DNA."
+      "DropDna": "That is not a DNA.",
+      "People": "Characters and points…"
     },
     "TreeOverview": {
       "Title": "Overview · {name}",

@@ -169,7 +169,8 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
 
   /**
    * Numbers an item's dice and formulas read (ADR 0018): dnd5e abilities as before, plus Buxa attributes by id (a
-   * Buxa-only one always; a D&D-linked one only where its id is not a dnd5e key, so old dice keep the dnd5e modifier),
+   * Buxa-only one always; a D&D-linked one also by id). Owner 2026-12-05: a dnd5e key linked to a Buxa attribute reads
+   * that attribute's own value and modifier (the ones on the sheet), not dnd5e's (value − 10) / 2.
    * proficiency modifiers, and the formula scope ({ resolve, nameOf }).
    */
   function diceStats(actor) {
@@ -178,8 +179,11 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     try { st = state(actor); } catch { return null; }
     const attributes = {};
     // Board 109 A: names ride along so a roll can say where each added number comes from.
-    const linked = new Map(st.cfg.attributes.filter((a) => a.ability && a.ability !== "none").map((a) => [a.ability, a.label]));
-    for (const [k, a] of Object.entries(actor.system?.abilities ?? {})) attributes[k] = { value: a.value, mod: a.mod, label: linked.get(k) ?? k.toUpperCase() };
+    const linked = new Map(st.cfg.attributes.filter((a) => a.ability && a.ability !== "none" && st.attributes[a.id]).map((a) => [a.ability, a]));
+    for (const [k, a] of Object.entries(actor.system?.abilities ?? {})) {
+      const b = linked.get(k);
+      attributes[k] = b ? { value: st.attributes[b.id].value, mod: st.attributes[b.id].modifier, label: b.label } : { value: a.value, mod: a.mod, label: k.toUpperCase() };
+    }
     for (const a of st.cfg.attributes) if (a.ability === "none" || !(a.id in attributes)) attributes[a.id] = { value: st.attributes[a.id].value, mod: st.attributes[a.id].modifier, label: a.label };
     const proficiencies = Object.fromEntries(st.proficiencies.map((p) => [p.id, { mod: p.modifier, label: p.label }]));
     const names = new Map(formulaNames(st.cfg).map((n) => [n.ref, n.label]));

@@ -6,7 +6,7 @@
     <span class="bxf-hb__pic{{#if alert}} has-alert{{/if}}">{{#if portrait}}<img src="{{portrait}}" alt="" draggable="false">{{/if}}</span>
     {{#if level}}<span class="bxf-hb__lv">{{level}}</span>{{/if}}
   </div>
-  <div class="bxf-hb__info">
+  <div class="bxf-hb__info{{#if manyBars}} is-many{{/if}}">
     {{#if noActor}}<span class="bxf-hb__who is-none">—</span>
     {{else}}<span class="bxf-hb__who">{{actorName}}</span>{{/if}}
     {{#each orbs}}{{#unless empty}}

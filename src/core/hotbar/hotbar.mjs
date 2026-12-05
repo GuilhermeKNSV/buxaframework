@@ -3,7 +3,8 @@
  *
  * User flag `hotbar` = {
  *   schemaVersion, enabled, locked, rows, cols, accent, tabs: [{ id, name }], active,
- *   orbs: [{ resource, show }, { resource, show }], gm: { actor, token, scene },
+ *   orbs: [{ resource, show }] × 4 (the bars by the portrait; owner 2026-12-05: up to four, so a new resource shows),
+ *   gm: { actor, token, scene },
  *   bindings: { [actorUuid]: { [tabId]: { "row,col": itemId } } }
  * }
  * Slots are keyed by tab, row and column, never a linear index (R6): resizing hides slots, never moves them.
@@ -13,6 +14,7 @@
 import { isPlainObject } from "../deep.mjs";
 
 export const HOTBAR_VERSION = 1;
+export const HOTBAR_BARS = 4;
 export const HOTBAR_LIMITS = Object.freeze({ tabs: 12, rows: [1, 4], cols: [4, 14], name: 16 });
 const COLOR = /^#[0-9a-f]{6}$/i;
 const ID = /^[A-Za-z0-9_-]{1,32}$/;
@@ -20,7 +22,7 @@ const ID = /^[A-Za-z0-9_-]{1,32}$/;
 export const defaultHotbar = () => ({
   schemaVersion: HOTBAR_VERSION, enabled: false, locked: false, rows: 1, cols: 10, accent: "#bc965b",
   tabs: [{ id: "t1", name: "" }, { id: "t2", name: "" }, { id: "t3", name: "" }], active: "t1",
-  orbs: [{ resource: "auto", show: true }, { resource: "auto", show: true }], gm: { actor: null, token: null, scene: null }, bindings: {}
+  orbs: Array.from({ length: HOTBAR_BARS }, () => ({ resource: "auto", show: true })), gm: { actor: null, token: null, scene: null }, bindings: {}
 });
 
 const intIn = (v, [lo, hi]) => Number.isInteger(v) && v >= lo && v <= hi;
@@ -39,7 +41,7 @@ export function readHotbar(flag) {
     cols: intIn(flag.cols, HOTBAR_LIMITS.cols) ? flag.cols : d.cols,
     accent: COLOR.test(flag.accent ?? "") ? flag.accent : d.accent,
     tabs: tabs.length ? tabs : d.tabs,
-    orbs: [0, 1].map((i) => ({ resource: typeof flag.orbs?.[i]?.resource === "string" ? flag.orbs[i].resource : null, show: flag.orbs?.[i]?.show !== false })),
+    orbs: d.orbs.map((_, i) => ({ resource: typeof flag.orbs?.[i]?.resource === "string" ? flag.orbs[i].resource : null, show: flag.orbs?.[i]?.show !== false })),
     gm: isPlainObject(flag.gm) ? { actor: flag.gm.actor ?? null, token: flag.gm.token ?? null, scene: flag.gm.scene ?? null } : d.gm,
     bindings: {}
   };
@@ -131,7 +133,7 @@ export function applyAction(flag, a) {
       if (!intIn(a.rows, HOTBAR_LIMITS.rows) || !intIn(a.cols, HOTBAR_LIMITS.cols)) return { ok: false, reason: "bad-grid" };
       h.rows = a.rows; h.cols = a.cols; break;
     case "accent": if (!COLOR.test(a.color ?? "")) return { ok: false, reason: "bad-color" }; h.accent = a.color; break;
-    case "orb": if (![0, 1].includes(a.index)) return { ok: false, reason: "bad-orb" }; h.orbs[a.index] = { resource: a.resource ?? null, show: a.show !== false }; break;
+    case "orb": if (!Number.isInteger(a.index) || a.index < 0 || a.index >= HOTBAR_BARS) return { ok: false, reason: "bad-orb" }; h.orbs[a.index] = { resource: a.resource ?? null, show: a.show !== false }; break;
     case "addTab": {
       if (h.tabs.length >= HOTBAR_LIMITS.tabs) return { ok: false, reason: "max-tabs" };
       const id = nextTabId(h);

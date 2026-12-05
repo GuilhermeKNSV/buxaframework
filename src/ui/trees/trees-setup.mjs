@@ -118,7 +118,7 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
   // Needs (board 60 B): the system's abilities, and the class identifiers this world knows (world items and characters).
   const abilities = () => (worldProgression()?.attributes?.length ? worldProgression().attributes.map((a) => ({ value: a.id, label: a.label })) : Object.entries(env.CONFIG.DND5E?.abilities ?? {}).map(([value, a]) => ({ value, label: env.game.i18n.localize(a.label ?? value) })));
   const classes = () => [...new Set([...(env.game.items ?? []), ...[...(env.game.actors ?? [])].flatMap((x) => [...x.items])].filter((i) => i.type === "class").map((i) => i.system?.identifier).filter(Boolean))].sort();
-  const TreeEditor = createTreeEditorClass(env.foundry.applications, BuxaAppMixin, { env, trees, targets, abilities, classes });
+  const TreeEditor = createTreeEditorClass(env.foundry.applications, BuxaAppMixin, { env, trees, targets, abilities, classes, openAssign: (id) => TreeConfig.open(id, "assign") });
   // Board 60 D: the GM's overview table (with history) and "give points to the table" in chat.
   const TreeOverview = createTreeOverviewClass(env.foundry.applications, BuxaAppMixin, { env, trees, openAssign: (id) => TreeConfig.open(id, "assign") });
   const chat = setupTreeChat({ env, trees });

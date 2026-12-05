@@ -22,6 +22,8 @@
   .bxf .bxf-hb__bar { position: relative; height: 17px; background: rgba(11, 15, 26, 0.85); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 4px 10px -4px black; }
   .bxf .bxf-hb__bar i { display: block; width: var(--f); height: 100%; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 70%, white), var(--c) 55%, color-mix(in srgb, var(--c) 75%, black)); transition: width 0.6s cubic-bezier(.16, 1, .3, 1); }
   .bxf .bxf-hb__bar span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 6px; color: white; font: 700 10.5px var(--bxf-font-display); letter-spacing: 0.04em; text-shadow: 0 1px 2px black; white-space: nowrap; }
+  .bxf .bxf-hb__info.is-many { gap: 3px; }
+  .bxf .bxf-hb__info.is-many .bxf-hb__bar { height: 14px; }
   .bxf .bxf-hb__bar b { overflow: hidden; text-overflow: ellipsis; font-weight: 700; letter-spacing: 0.1em; }
 
   /* Pages: one numbered square each, the open one lit (owner 2026-11-14). */

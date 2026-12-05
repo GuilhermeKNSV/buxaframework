@@ -25,3 +25,25 @@ describe("hotbar view, board 54 B (owner 2026-11-14)", () => {
     expect(buildHotbarView(h, { uuid: "A", name: "Aria" }, { localize: L, format: F }).alert).toBe(false);
   });
 });
+
+describe("more than two resources (owner 2026-12-05)", () => {
+  const res = (id) => ({ id, label: id, value: 5, max: 10, color: "red" });
+  it("a third and fourth resource show as bars on their own; an old two-bar hotbar reads the same", () => {
+    const h = readHotbar(defaultHotbar());
+    const v = buildHotbarView(h, { uuid: "A", name: "Aria" }, { resources: ["hp", "mp", "spin"].map(res), localize: L, format: F });
+    expect(v.orbs.map((o) => o.id)).toEqual(["hp", "mp", "spin"]);
+    expect(v.manyBars).toBe(true);
+    const old = readHotbar({ ...defaultHotbar(), orbs: [{ resource: "auto", show: true }, { resource: "auto", show: true }] });
+    expect(old.orbs).toHaveLength(4);
+    const two = buildHotbarView(old, { uuid: "A", name: "Aria" }, { resources: ["hp", "mp"].map(res), localize: L, format: F });
+    expect([two.orbs.length, two.manyBars]).toEqual([2, false]);
+  });
+  it("each bar can be picked or hidden", () => {
+    let h = readHotbar(defaultHotbar());
+    h = readHotbar(applyAction(h, { type: "orb", index: 3, resource: "none", show: true }).value);
+    h = readHotbar(applyAction(h, { type: "orb", index: 2, resource: "spin", show: false }).value);
+    expect(applyAction(h, { type: "orb", index: 4, resource: "hp" }).ok).toBe(false);
+    const v = buildHotbarView(h, { uuid: "A", name: "Aria" }, { resources: ["hp", "mp", "x", "spin"].map(res), localize: L, format: F });
+    expect(v.orbs.map((o) => [o.id, o.value])).toEqual([["hp", "5"], ["mp", "5"], ["spin", ""]]);
+  });
+});

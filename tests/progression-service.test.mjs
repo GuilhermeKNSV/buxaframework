@@ -216,3 +216,16 @@ describe("resource max from an attribute (owner 2026-11-28)", () => {
     expect(normalizeProgressionConfig(cfg).errors).toContain("resources[0].maxAttr.id: pick an attribute");
   });
 });
+
+describe("dice read the sheet's modifier (owner 2026-12-05)", () => {
+  it("a dnd5e key linked to a Buxa attribute uses that attribute's modifier, not dnd5e's (value − 10) / 2", async () => {
+    const { cfg, actor, svc } = setup({ isGM: true });
+    const dex = cfg.attributes.find((a) => a.id === "dex");
+    dex.ability = "dex";
+    await svc.gmAttribute(actor, { attrId: "dex", mode: "set", amount: 10 });
+    actor.system = { abilities: { dex: { value: 20, mod: 5 } } };
+    const st = svc.state(actor).attributes.dex;
+    expect(st.modifier).toBe(2);
+    expect(svc.diceStats(actor).attributes.dex).toMatchObject({ value: st.value, mod: 2, label: dex.label });
+  });
+});

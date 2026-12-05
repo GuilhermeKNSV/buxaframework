@@ -22,14 +22,14 @@ const HISTORY = 60;
  * deps: { env, trees (services/trees), targets() → [{ value, label }] (stat rewards) }
  */
 
-export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targets = () => [], abilities = () => [], classes = () => [] }) {
+export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targets = () => [], abilities = () => [], classes = () => [], openAssign = null }) {
   const { ApplicationV2, HandlebarsApplicationMixin } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const newId = () => env.foundry.utils.randomID(12);
   // Board 60 E: templates, one clipboard for every editor window, .json export / import.
   const share = createEditorShare({ env, newId });
-  const menus = createEditorMenus({ env, trees, share, newId });
+  const menus = createEditorMenus({ env, trees, share, newId, openAssign });
   const library = createEditorLibrary({ env, share });
   const panel = createPanelInput({ env, share, newId, abilities });
   const info = (uuid) => { try { const d = env.foundry.utils.fromUuidSync?.(uuid); return d ? { name: d.name, img: d.img } : null; } catch { return null; } };

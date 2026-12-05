@@ -5,9 +5,9 @@ import * as E from "../../core/trees/edit.mjs";
  * Add ▾ and ⋯ More. Items for ui/trees/editor-menu.mjs.
  * api (from the editor): { draft(), commit(tree, o?), select(ids), addAt(x, y, o?), tool(name), treeId, previewAs(),
  *   setPreview(id), snapOn() }
- * deps: { env, trees, share (editor-share), newId }
+ * deps: { env, trees, share (editor-share), newId, openAssign?(treeId) }
  */
-export function createEditorMenus({ env, trees, share, newId }) {
+export function createEditorMenus({ env, trees, share, newId, openAssign = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const keep = { reindex: false };
@@ -70,6 +70,8 @@ export function createEditorMenus({ env, trees, share, newId }) {
     const as = (id) => () => api.setPreview(id);
     return [
       { label: L("BUXA.TreeEd.PreviewAs"), icon: "fa-solid fa-eye", sub: people.length ? [{ label: L("BUXA.TreeEd.NoPreview"), icon: "fa-solid fa-pen", on: !api.previewAs(), run: as(null) }, ...people.map((a) => ({ label: a.name, icon: "fa-solid fa-user", on: api.previewAs() === a.id, run: as(a.id) }))] : [{ label: L("BUXA.Tree.NoCharacters"), icon: "fa-solid fa-user", disabled: true }] },
+      // Owner 2026-12-05: give or take back points from the editor (the Assign window, per character).
+      ...(openAssign ? [{ label: L("BUXA.TreeEd.People"), icon: "fa-solid fa-user-plus", run: () => openAssign(api.treeId) }] : []),
       { label: L("BUXA.TreeEd.Snap"), icon: "fa-solid fa-border-all", on: api.snapOn(), key: L(api.snapOn() ? "BUXA.TreeEd.On" : "BUXA.TreeEd.Off"), run: () => api.tool("snap") },
       { sep: true },
       { label: L("BUXA.TreeEd.ExportFile"), icon: "fa-solid fa-file-export", run: () => api.tool("export") },

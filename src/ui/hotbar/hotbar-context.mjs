@@ -12,7 +12,7 @@ export function buildHotbarView(h, actor, { items = new Map(), resources = [], a
   const sign = (n) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`);
   const orb = (i) => {
     const o = h.orbs[i];
-    // "auto" (the default): the first and second resources, so a new bar is never two empty orbs.
+    // "auto" (the default): the resource in that place, so a new resource shows without setup (owner 2026-12-05).
     const r = o.resource === "none" ? null : !o.resource || o.resource === "auto" ? resources[i] ?? null : resources.find((x) => x.id === o.resource) ?? null;
     if (!r) return { empty: true, side: i ? "right" : "left", hint: L("BUXA.Hotbar.OrbNone") };
     const pct = r.max > 0 ? Math.max(0, Math.min(100, Math.round((100 * r.value) / r.max))) : 0;
@@ -35,7 +35,7 @@ export function buildHotbarView(h, actor, { items = new Map(), resources = [], a
   return {
     enabled: h.enabled, locked: h.locked, accent: h.accent, cols: h.cols, rows: h.rows,
     actorName: actor?.name ?? "", noActor: !actor, portrait: actor?.img ?? "", alert: actor?.alert === true, level: Number.isFinite(actor?.level) && actor.level > 0 ? String(actor.level) : "", noActorText: L(isGM ? "BUXA.Hotbar.NoActorGm" : "BUXA.Hotbar.NoActorPlayer"),
-    orbs: [orb(0), orb(1)], slots,
+    orbs: h.orbs.map((_, i) => orb(i)).filter((o, i) => i < 2 || !o.empty), manyBars: h.orbs.map((_, i) => orb(i)).filter((o) => !o.empty).length > 2, slots,
     tabs: h.tabs.map((t, i) => ({ id: t.id, label: tabLabel(h, t), num: String(i + 1), on: t.id === h.active })),
     // Pages are numbered squares (owner 2026-11-14); a page the player named shows its name over the strip.
     pageName: h.tabs.find((t) => t.id === h.active)?.name ?? "",
