@@ -7,7 +7,7 @@ import { turnSteps, turnKey, countFrom, isDown } from "../core/combat/turns.mjs"
  *   once per real change (a state already seen is ignored) and never twice for a replayed turn (high-water mark
  *   `flags.buxaframework.turnMark` on the combat, I1).
  * - Subscribers: applied effects tick (start/end of turn, durations), item recharge, automatic defeat.
- * - Automatic defeat: any combatant at 0 HP is marked defeated the way Foundry's tracker does it (combatant
+ * - Automatic defeat: any non-player combatant at 0 HP is marked defeated the way Foundry's tracker does it (combatant
  *   `defeated` + the defeated status). Healing above 0 revives only combatants Buxa itself marked.
  * Verified: client/documents/combat.mjs `_manageTurnEvents` → `Hooks.callAll("combatTurnChange", this, previous, current)`,
  * applications/sidebar/tabs/combat-tracker.mjs `_onToggleDefeatedStatus`.
@@ -98,7 +98,9 @@ export function createCombatTurns({ env, events, effects, logger, marks = () => 
   async function check(combat, c) {
     // A killed NPC stays dead whatever its HP does later (a corpse is not revived by an aura).
     if (c.token?._source?.flags?.[MODULE_ID]?.kill) return;
-    const down = isDown(hpOf(c.actor));
+    // Owner 2026-12-05: player characters never fall to Buxa at 0 HP (death saves, other rules); one marked before
+    // this change is revived. Only the GM marks a player character defeated, by hand.
+    const down = c.actor?.type !== "character" && isDown(hpOf(c.actor));
     const ours = c.flags?.[MODULE_ID]?.autoDefeated === true;
     if (down === c.isDefeated || (!down && !ours)) return;
     const status = env.CONFIG.specialStatusEffects.DEFEATED;

@@ -138,4 +138,16 @@ describe("combat turns: stream (M10-1)", () => {
     await w.svc.check(w.combat, w.list[1]);
     expect(w.list[1].update).not.toHaveBeenCalled();
   });
+  it("a player character at 0 HP is never marked defeated; one marked earlier is revived (2026-12-05)", async () => {
+    const w = setup();
+    w.actors.a.type = "character";
+    w.actors.a.system.attributes.hp.value = 0;
+    await w.svc.check(w.combat, w.list[0]);
+    expect(w.list[0].update).not.toHaveBeenCalled();
+    expect(w.list[0].defeated).toBe(false);
+    w.list[0].defeated = true;
+    w.list[0].flags = { buxaframework: { autoDefeated: true } };
+    await w.svc.check(w.combat, w.list[0]);
+    expect(w.list[0].defeated).toBe(false);
+  });
 });
