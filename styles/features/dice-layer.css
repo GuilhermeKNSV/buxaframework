@@ -1,0 +1,38 @@
+/* Dice over tokens (board 114 A): square dice above tokens; same size at any zoom; gold edge wins, red ✕ loses. */
+@layer bxf.features {
+  .bxf.bxf-die {
+    position: fixed; z-index: 70; width: 44px; height: 44px; pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bxf-surface-0); border: 2px solid var(--bxf-ink); box-shadow: 0 4px 12px rgb(0 0 0 / 0.55);
+    transition: left 0.25s ease, top 0.25s ease, width 0.25s ease, height 0.25s ease, opacity 0.25s ease;
+  }
+  .bxf.bxf-die.is-drag, .bxf.bxf-die.is-click { pointer-events: auto; cursor: grab; }
+  .bxf.bxf-die.is-click { cursor: pointer; border-style: dashed; }
+  .bxf.bxf-die.is-click:hover { border-color: var(--bxf-accent); }
+  .bxf .bxf-die__face { font-family: var(--bxf-font-display); font-size: 22px; font-weight: 700; line-height: 1; color: var(--bxf-text-strong); }
+  .bxf .bxf-die__label {
+    position: absolute; bottom: calc(100% + 4px); left: 50%; translate: -50% 0; padding: 1px 6px; white-space: nowrap;
+    background: var(--bxf-surface-1); border: 1px solid var(--bxf-line); font-family: var(--bxf-font-sans); font-size: 11px; font-weight: 700; color: var(--bxf-text-body);
+  }
+  .bxf.bxf-die.is-win { border-color: var(--bxf-accent); box-shadow: 0 0 12px color-mix(in srgb, var(--bxf-accent) 45%, transparent), 0 4px 12px rgb(0 0 0 / 0.55); }
+  .bxf .bxf-die__x { position: absolute; top: -9px; right: -9px; width: 18px; height: 18px; background: var(--bxf-invalid); color: var(--bxf-ink); font-style: normal; font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; }
+  .bxf.bxf-die.is-done { opacity: 0.55; border-color: var(--bxf-line-strong); }
+  .bxf .bxf-die__ok { position: absolute; top: calc(100% + 3px); left: 50%; translate: -50% 0; padding: 0 5px; background: var(--bxf-surface-0); font-style: normal; font-size: 11px; font-weight: 700; line-height: 16px; color: var(--bxf-valid); white-space: nowrap; }
+  .bxf.bxf-die.is-small { width: 28px; height: 28px; border-width: 1px; }
+  .bxf.bxf-die.is-small .bxf-die__face { font-size: 13px; }
+  .bxf.bxf-die.is-small .bxf-die__label { display: none; }
+  .bxf .bxf-die__next {
+    position: absolute; left: calc(100% + 4px); top: 50%; translate: 0 -50%; width: 18px; height: 26px; min-height: 0; margin: 0; padding: 0;
+    pointer-events: auto; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-accent); font-size: 16px; line-height: 22px; transition: none; cursor: pointer;
+  }
+  .bxf .bxf-die__next:hover { border-color: var(--bxf-accent); background: var(--bxf-surface-2); }
+  .bxf.bxf-die.is-rolling .bxf-die__face { color: var(--bxf-ink-muted); }
+  .bxf.bxf-die.is-landed { animation: bxf-die-land 0.3s cubic-bezier(.16, 1, .3, 1); }
+  .bxf.bxf-die.is-ghost { z-index: 80; pointer-events: none; transition: none; opacity: 0.9; }
+  .bxf.bxf-die.is-ghost.is-over { border-color: var(--bxf-accent); }
+  .bxf-die-line { position: fixed; inset: 0; z-index: 79; width: 100vw; height: 100vh; pointer-events: none; }
+  .bxf-die-line line { stroke: var(--bxf-accent); stroke-width: 2; }
+  @keyframes bxf-die-land { from { scale: 1.25; } }
+  .bxf-reduced-motion .bxf.bxf-die { transition: none; animation: none; }
+  @media (prefers-reduced-motion: reduce) { .bxf.bxf-die { transition: none; animation: none; } }
+}

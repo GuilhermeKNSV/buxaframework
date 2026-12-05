@@ -6364,7 +6364,8 @@
         "not-for-target": "That result did not happen for them.",
         "no-roll": "That roll is gone.",
         "not-applied": "That was not applied."
-      }
+      },
+      "Applied": "applied"
     }
   }
 }

@@ -6,6 +6,7 @@ import { readItemRules } from "../../core/items/rules.mjs";
 import { readActorCategories } from "../../core/categories/categories.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
 import { installCombatCards } from "../chat/combat-card-setup.mjs";
+import { installDiceLayer } from "./dice-layer.mjs";
 
 /**
  * Combat dice rework on Foundry (docs/spec/combat-dice.md): builds the combat flow on Foundry's documents, registers
@@ -92,5 +93,6 @@ export function setupCombatDice({ env, runtime, progression, resources, effects,
     return res;
   }
   installCombatCards({ env, flow, defaults, why, notify });
+  installDiceLayer({ env, flow, settings: defaults, enabled, why, notify });
   return { flow, enabled, attacksOf: (item) => (enabled() ? attacksOf(rulesOf(item)) : []), start, ops: COMBAT_OPS };
 }
