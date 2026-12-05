@@ -198,3 +198,21 @@ export function planDeleteTab(ix, docs, tabId) {
   if (!tab) return { ok: false, reason: "missing" };
   return { ok: true, tab: tabId, moveFolders: (ix.kids.get(tabId) ?? []).map((f) => f.id), moveDocs: docs.filter((d) => d.folder === tabId).map((d) => d.id) };
 }
+
+/**
+ * Every folder a picked group can move to (owner 2026-12-05, "Move to…"), Main first, then each tab, then the rest,
+ * each followed by its subfolders: [{ id, name, path }] where path names the folders above it ("Loot / Ores").
+ */
+export function folderChoices(ix) {
+  const out = [];
+  const bySort = (a, b) => a.sort - b.sort || a.name.localeCompare(b.name, undefined, { numeric: true });
+  const walk = (f, path, depth) => {
+    if (depth > 50) return;
+    out.push({ id: f.id, name: f.name, path });
+    for (const k of [...(ix.kids.get(f.id) ?? [])].sort(bySort)) walk(k, path ? `${path} / ${f.name}` : f.name, depth + 1);
+  };
+  const roots = [...(ix.kids.get(null) ?? [])];
+  const first = [ix.main, ...ix.tabs].filter((f) => f && roots.includes(f));
+  for (const f of [...first, ...roots.filter((f) => !first.includes(f)).sort(bySort)]) walk(f, "", 0);
+  return out;
+}

@@ -1,7 +1,7 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { onEscape } from "../base/escape-stack.mjs";
-import { indexFolders, dropFolder, canMoveFolder, nextTabName, planDeleteTab, roleOf, roleFlag, tabOfFolder, MAIN_TAB, SORTS } from "../../core/directory/model.mjs";
+import { indexFolders, dropFolder, canMoveFolder, nextTabName, planDeleteTab, roleOf, roleFlag, tabOfFolder, MAIN_TAB, SORTS, folderChoices } from "../../core/directory/model.mjs";
 import { buildDirectoryView } from "./directory-context.mjs";
 import { createFolderPanels } from "./folder-panels.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
@@ -36,7 +36,8 @@ export function createDirectoryClass(applications, cfg) {
       actions: {
         bxfSegment: BuxaDirectory.#segment, bxfSort: BuxaDirectory.#sort, bxfTab: BuxaDirectory.#tab,
         bxfAddTab: BuxaDirectory.#addTab, bxfOpenFolder: BuxaDirectory.#openFolder,
-        bxfSelClear: BuxaDirectory.#selClear, bxfSelDelete: BuxaDirectory.#selDelete, bxfSelEdit: BuxaDirectory.#selEdit
+        bxfSelClear: BuxaDirectory.#selClear, bxfSelDelete: BuxaDirectory.#selDelete, bxfSelEdit: BuxaDirectory.#selEdit,
+        bxfSelMove: BuxaDirectory.#selMove, bxfSelCopy: BuxaDirectory.#selCopy
       }
     };
     static PARTS = {
@@ -91,7 +92,7 @@ export function createDirectoryClass(applications, cfg) {
     async _prepareFooterContext(context, options) {
       await super._prepareFooterContext(context, options);
       const n = this.sel.size;
-      context.selection = n ? { text: F(n === 1 ? "BUXA.Dir.Sel.One" : "BUXA.Dir.Sel.Many", { n }), canDelete: this.#deletable().length > 0, canEdit: Boolean(cfg.edit) && env.game.user.isGM } : null;
+      context.selection = n ? { text: F(n === 1 ? "BUXA.Dir.Sel.One" : "BUXA.Dir.Sel.Many", { n }), canDelete: this.#deletable().length > 0, canEdit: Boolean(cfg.edit) && env.game.user.isGM, canMove: env.game.user.isGM, canCopy: this.#copyable().length > 0 } : null;
       Object.assign(context, { tabs: context.v?.tabs ?? [], total: context.v?.total ?? "", canAddTab: env.game.user.isGM });
     }
 
@@ -141,12 +142,13 @@ export function createDirectoryClass(applications, cfg) {
         // A plain click anywhere outside this list, its panels and Buxa's confirm dialog clears the selection (owner 2026-11-12).
         env.document.addEventListener("pointerdown", (e) => {
           if (!this.sel.size || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
-          if (this.element?.contains(e.target) || e.target.closest?.(".bxf-dir-panels, .bxf-dialog, #context-menu")) return;
+          if (this.element?.contains(e.target) || e.target.closest?.(".bxf-dir-panels, .bxf-dialog, #context-menu, .bxf-imenu")) return;
           this.#clearSelection();
         }, true);
         // Escape clears a selection before anything else closes (ui/base/escape-stack); Delete deletes it.
         onEscape(() => { if (!this.sel.size) return false; this.#clearSelection(); return true; });
         env.addEventListener("keydown", (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key?.toLowerCase() === "a" && this.#selectAll()) { e.preventDefault(); e.stopImmediatePropagation(); return; }
           // Only while this directory is the open tab: a hidden selection must not swallow Delete meant for the map.
           if (e.key !== "Delete" || !this.sel.size || this.active === false || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
           e.preventDefault(); e.stopImmediatePropagation(); this.#deleteSelected();
@@ -408,6 +410,46 @@ export function createDirectoryClass(applications, cfg) {
       const left = docs.filter((d) => this.collection.get(d.id));
       if (left.length) notices.warn(F("BUXA.Dir.Sel.Left", { n: left.length }));
       this.sel.clear();
+      this.render();
+    }
+    /**
+     * Ctrl+A (owner 2026-12-05) picks every entry the list or folder panel under the mouse shows. Only with the mouse
+     * over the directory or its panels and not typing: on the map Ctrl+A stays Foundry's (select every token).
+     */
+    #selectAll() {
+      if (this.active === false || this.isPopout || env.document.activeElement?.closest?.("input, textarea, select, [contenteditable]")) return false;
+      const over = [...env.document.querySelectorAll(":hover")].at(-1);
+      const list = over?.closest?.("[data-panel-list]") ?? (this.element?.contains(over) ? this.element.querySelector(".directory-list") : null);
+      if (!list) return false;
+      for (const el of list.querySelectorAll("[data-entry-id]")) this.sel.add(el.dataset.entryId);
+      this.#markSelection();
+      this.render({ parts: ["footer"] });
+      return true;
+    }
+    #picked() { return [...this.sel].map((id) => this.collection.get(id)).filter(Boolean); }
+    /** Picked entries this user may copy (Foundry's own Duplicate rule: owner, and allowed to create). */
+    #copyable() { return this.documentClass.canUserCreate?.(env.game.user) ? this.#picked().filter((d) => d.isOwner) : []; }
+    /** Move to… (owner 2026-12-05): a short menu of every folder, the picked entries go there. */
+    static async #selMove(_e, target) {
+      const docs = this.#picked();
+      if (!docs.length || !env.game.user.isGM) return;
+      const key = await openItemMenu({ anchor: target, title: F("BUXA.Dir.Sel.MoveTitle", { n: docs.length }),
+        entries: folderChoices(this.#ix()).map((f) => ({ key: f.id, label: f.name, detail: f.path })) });
+      if (!key) return;
+      for (const d of docs) await this.#moveEntry(d, key);
+      this.#clearSelection();
+    }
+    /** Duplicate (owner 2026-12-05): the same copy Foundry's right-click Duplicate makes, for each; the copies stay picked. */
+    static async #selCopy() {
+      const docs = this.#copyable();
+      const made = [];
+      for (const d of docs) {
+        try { made.push(await d.clone(this._prepareDuplicateData(d), { save: true, addSource: true, discardInvalidEmbedded: true })); } catch (error) { console.error(`${MODULE_ID} | duplicate`, error); }
+      }
+      const ok = made.filter(Boolean);
+      if (ok.length < docs.length) notices.warn(F("BUXA.Dir.Sel.CopyFailed", { n: docs.length - ok.length }));
+      this.sel = new Set(ok.map((d) => d.id));
+      this.#anchor = null;
       this.render();
     }
     static #selClear() { this.#clearSelection(); }

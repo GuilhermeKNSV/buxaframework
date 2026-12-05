@@ -15,7 +15,7 @@
   .bxf .bxf-imenu__head { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px 9px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 26%, transparent), transparent 85%); border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
   .bxf .bxf-imenu__head b { overflow: hidden; color: var(--bxf-text-strong); font: 700 13.5px var(--bxf-font-sans); white-space: nowrap; text-overflow: ellipsis; }
   .bxf .bxf-imenu__head small { color: var(--c); font: 700 10.5px var(--bxf-font-sans); letter-spacing: 0.07em; text-transform: uppercase; }
-  .bxf .bxf-imenu__rows { display: flex; flex-direction: column; padding: 4px 0; }
+  .bxf .bxf-imenu__rows { display: flex; flex-direction: column; padding: 4px 0; max-height: min(60vh, 440px); overflow-y: auto; }
   .bxf.bxf-imenu button.bxf-imenu__row {
     display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; height: auto; min-height: 32px; margin: 0; padding: 6px 14px; border: none; border-radius: 0;
     background: none; box-shadow: none; color: var(--bxf-text-body); font: 500 12.5px var(--bxf-font-sans); text-align: left; cursor: pointer; transition: background 0.12s;

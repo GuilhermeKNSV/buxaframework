@@ -7,6 +7,8 @@
   <div class="bxf-dir__selbar">
     <span>{{selection.text}}</span>
     {{#if selection.canEdit}}<button type="button" class="bxf-dir__plink is-strong" data-action="bxfSelEdit">{{localize "BUXA.Doc.Edit"}}</button>{{/if}}
+    {{#if selection.canMove}}<button type="button" class="bxf-dir__ibtn" data-action="bxfSelMove" aria-label="{{localize "BUXA.Dir.Sel.Move"}}"><i class="fa-solid fa-folder-open" inert></i></button>{{/if}}
+    {{#if selection.canCopy}}<button type="button" class="bxf-dir__ibtn" data-action="bxfSelCopy" aria-label="{{localize "BUXA.Dir.Sel.Copy"}}"><i class="fa-regular fa-copy" inert></i></button>{{/if}}
     <button type="button" class="bxf-dir__plink" data-action="bxfSelClear">{{localize "BUXA.Dir.Sel.Clear"}}</button>
     {{#if selection.canDelete}}<button type="button" class="bxf-dir__ibtn is-danger" data-action="bxfSelDelete" aria-label="{{localize "BUXA.Dir.Sel.DeleteTitle"}}"><i class="fa-solid fa-trash" inert></i></button>{{/if}}
   </div>

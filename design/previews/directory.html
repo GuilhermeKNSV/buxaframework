@@ -142,6 +142,8 @@
   <div class="bxf-dir__selbar">
     <span>2 selected</span>
     <button type="button" class="bxf-dir__plink is-strong" data-action="bxfSelEdit">Edit</button>
+    <button type="button" class="bxf-dir__ibtn" data-action="bxfSelMove" aria-label="Move to…"><i class="fa-solid fa-folder-open" inert></i></button>
+    <button type="button" class="bxf-dir__ibtn" data-action="bxfSelCopy" aria-label="Duplicate"><i class="fa-regular fa-copy" inert></i></button>
     <button type="button" class="bxf-dir__plink" data-action="bxfSelClear">Clear</button>
     <button type="button" class="bxf-dir__ibtn is-danger" data-action="bxfSelDelete" aria-label="Delete selected"><i class="fa-solid fa-trash" inert></i></button>
   </div>
@@ -219,7 +221,7 @@
 <span class="bxf-dir__total">0 items · 0 folders</span>
 </footer>
 </section><section class="tab sidebar-tab directory flexcol bxf bxf-dir active" style="width:300px;height:640px"><header class="directory-header bxf-dir__head">
-  <div class="bxf-seg bxf-dir__seg" role="tablist"><button type="button" class="bxf-seg__opt is-on" data-action="bxfSegment" data-segment="characters" aria-pressed="true">Characters</button><button type="button" class="bxf-seg__opt" data-action="bxfSegment" data-segment="npcs" aria-pressed="false">NPCs</button></div>
+  
   <search class="bxf-dir__row">
     <input type="search" name="search" autocomplete="off" placeholder="Search items" aria-label="Search items">
     <button type="button" class="bxf-dir__ibtn" data-action="bxfSort" aria-label="Sort: your order" title="Sort: your order"><i class="fa-solid fa-arrow-down-short-wide" inert></i></button>
@@ -260,6 +262,15 @@
   <span class="bxf-dir__hp" aria-label="41/64">41/64<i><b style="width: 64%"></b></i></span>
   
 </li>
+<li class="directory-item entry document bxf-dir__card is-round" draggable="true" data-entry-id="n1" data-uuid="Actor.n1" style="--c: var(--bxf-line-strong); --n: var(--bxf-text-strong)">
+  <span class="bxf-dir__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="" loading="lazy" draggable="false"></span>
+  <span class="bxf-dir__text">
+    <a class="entry-name bxf-dir__name" data-action="activateEntry"><span class="bxf-dir__nm">Bandit Captain</span></a>
+    <span class="bxf-dir__sub">NPC</span>
+  </span>
+  <span class="bxf-dir__hp" aria-label="22/65">22/65<i><b style="width: 34%"></b></i></span>
+  
+</li>
 <li class="directory-item entry document bxf-dir__card is-round" draggable="true" data-entry-id="p2" data-uuid="Actor.p2" style="--c: #55c86a; --n: var(--bxf-text-strong)">
   <span class="bxf-dir__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="" loading="lazy" draggable="false"></span>
   <span class="bxf-dir__text">
@@ -267,37 +278,6 @@
     <span class="bxf-dir__sub">Character · Level 8</span>
   </span>
   <span class="bxf-dir__hp" aria-label="58/70">58/70<i><b style="width: 83%"></b></i></span>
-  
-</li>
-
-  
-</ol>
-<footer class="directory-footer bxf-dir__foot">
-  <nav class="bxf-dir__tabs" aria-label="Directory tabs">
-    <button type="button" class="bxf-dir__tab is-main is-on" data-action="bxfTab" data-tab="main" data-bxf-dir-tab="main" aria-pressed="true">Main</button>
-    <button type="button" class="bxf-dir__tab is-add" data-action="bxfAddTab" aria-label="Add a tab">+</button>
-  </nav>
-<span class="bxf-dir__total">3 characters · 3 folders</span>
-</footer>
-</section><section class="tab sidebar-tab directory flexcol bxf bxf-dir active" style="width:300px;height:640px"><header class="directory-header bxf-dir__head">
-  <div class="bxf-seg bxf-dir__seg" role="tablist"><button type="button" class="bxf-seg__opt" data-action="bxfSegment" data-segment="characters" aria-pressed="false">Characters</button><button type="button" class="bxf-seg__opt is-on" data-action="bxfSegment" data-segment="npcs" aria-pressed="true">NPCs</button></div>
-  <search class="bxf-dir__row">
-    <input type="search" name="search" autocomplete="off" placeholder="Search items" aria-label="Search items">
-    <button type="button" class="bxf-dir__ibtn" data-action="bxfSort" aria-label="Sort: your order" title="Sort: your order"><i class="fa-solid fa-arrow-down-short-wide" inert></i></button>
-    <button type="button" class="bxf-dir__ibtn" data-action="createFolder" aria-label="New folder"><i class="fa-solid fa-folder-plus" inert></i></button>
-    <button type="button" class="bxf-dir__ibtn is-primary" data-action="createEntry" aria-label="New item"><i class="fa-solid fa-plus" inert></i></button>
-  </search>
-</header>
-<ol class="directory-list plain bxf-dir__list" data-bxf-keep-scroll>
-  
-  
-  <li class="directory-item entry document bxf-dir__card is-round" draggable="true" data-entry-id="n1" data-uuid="Actor.n1" style="--c: var(--bxf-line-strong); --n: var(--bxf-text-strong)">
-  <span class="bxf-dir__art"><img src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/icons/svg/mystery-man.svg" alt="" loading="lazy" draggable="false"></span>
-  <span class="bxf-dir__text">
-    <a class="entry-name bxf-dir__name" data-action="activateEntry"><span class="bxf-dir__nm">Bandit Captain</span></a>
-    <span class="bxf-dir__sub">NPC</span>
-  </span>
-  <span class="bxf-dir__hp" aria-label="22/65">22/65<i><b style="width: 34%"></b></i></span>
   
 </li>
 <li class="directory-item entry document bxf-dir__card is-round" draggable="true" data-entry-id="n3" data-uuid="Actor.n3" style="--c: var(--bxf-line-strong); --n: var(--bxf-text-strong)">
@@ -326,7 +306,7 @@
     <button type="button" class="bxf-dir__tab is-main is-on" data-action="bxfTab" data-tab="main" data-bxf-dir-tab="main" aria-pressed="true">Main</button>
     <button type="button" class="bxf-dir__tab is-add" data-action="bxfAddTab" aria-label="Add a tab">+</button>
   </nav>
-<span class="bxf-dir__total">3 NPCs · 0 folders</span>
+<span class="bxf-dir__total">6 actors · 3 folders</span>
 </footer>
 </section><section class="tab sidebar-tab directory flexcol bxf bxf-dir active" style="width:300px;height:640px"><header class="directory-header bxf-dir__head">
   

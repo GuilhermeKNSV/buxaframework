@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import fc from "fast-check";
 import {
   roleOf, roleFlag, indexFolders, viewOf, contentsOf, dropFolder, canMoveFolder, planDeleteFolder,
-  verifyDocuments, nextTabName, sortEntries, searchDocs, tabOfFolder, MAIN_TAB
+  verifyDocuments, nextTabName, sortEntries, searchDocs, tabOfFolder, MAIN_TAB, folderChoices
 } from "../src/core/directory/model.mjs";
 
 const F = (id, o = {}) => ({ id, name: id, parent: null, type: "Item", sort: 0, flag: null, ...o });
@@ -208,5 +208,12 @@ describe("newest first (owner 2026-11-24)", () => {
   it("folders in a panel stay by name", () => {
     const ix = index([{ id: "p", name: "Root", parent: null, type: "Item", sort: 0 }, { id: "z", name: "Zeta", parent: "p", type: "Item", sort: 0 }, { id: "y", name: "Alpha", parent: "p", type: "Item", sort: 1 }], "Item");
     expect(inside(ix, [], "p", { sort: "newest" }).folders.map((f) => f.name)).toEqual(["Alpha", "Zeta"]);
+  });
+});
+
+describe("Move to… folder list (owner 2026-12-05)", () => {
+  it("lists Main, then tabs, then the rest, each with its subfolders and their path", () => {
+    const { ix } = world();
+    expect(folderChoices(ix).map((f) => `${f.path ? `${f.path} / ` : ""}${f.name}`)).toEqual(["main", "1", "1 / weapons", "1 / weapons / swords", "2", "loose"]);
   });
 });
