@@ -2,7 +2,7 @@ import { TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
-import { ITEM_KINDS, EFFECT_STARTS, effectStart, newItemData, actorPresets, newActorData } from "../../core/creation/new-document.mjs";
+import { EFFECT_STARTS, effectStart, newItemData, actorPresets, newActorData } from "../../core/creation/new-document.mjs";
 import { effectDoes } from "../../core/effects/template.mjs";
 
 /** The tile line for a starting setup: what it does, in the effect editor's words. */
@@ -24,7 +24,7 @@ export function startParts(id, { L, F, resource, attribute, field }) {
  * deps: { env, effects: { create }, openConfig(item), openEffectEditor(item), resourceLabel(id), healthResource() }
  */
 const LAST_KEY = "bxf-new-last";
-const LAST_FIELDS = Object.freeze({ item: ["rarity", "kind", "skill"], effect: ["rarity", "start", "nature"], actor: ["preset"] });
+const LAST_FIELDS = Object.freeze({ item: ["rarity", "skill"], effect: ["rarity", "start", "nature"], actor: ["preset"] });
 
 export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, openConfig, openEffectEditor, resourceLabel = (id) => id, healthResource = () => "hp" }) {
   const presets = () => actorPresets((env.CONFIG.Actor.documentClass.TYPES ?? ["character", "npc"]).filter((t) => t !== "base"));
@@ -42,7 +42,7 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
       window: { resizable: false },
       position: { width: 560, height: "auto" },
       actions: {
-        bxfNewPic: NewDocument.#pic, bxfNewRarity: NewDocument.#rarity, bxfNewKind: NewDocument.#kind, bxfNewMagic: NewDocument.#magic,
+        bxfNewPic: NewDocument.#pic, bxfNewRarity: NewDocument.#rarity, bxfNewMagic: NewDocument.#magic,
         bxfNewStart: NewDocument.#start, bxfNewNature: NewDocument.#nature, bxfNewCreate: NewDocument.#create, bxfNewPreset: NewDocument.#preset
       }
     };
@@ -52,7 +52,7 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
       super(options);
       const fx = options.mode === "effect";
       const mode = ["effect", "actor"].includes(options.mode) ? options.mode : "item";
-      this.d = { mode, folder: options.folder ?? null, name: "", img: "", rarity: fx ? "rare" : "common", kind: "weapon", skill: "", start: "dot", nature: "harmful", preset: options.preset ?? "player" };
+      this.d = { mode, folder: options.folder ?? null, name: "", img: "", rarity: fx ? "rare" : "common", skill: "", start: "dot", nature: "harmful", preset: options.preset ?? "player" };
       // Owner 2026-12-02: making 20 mobs in a row, the window kept opening on Player. It starts on the choices made
       // last time for this kind of document (this browser only); a preset asked for by the caller still wins.
       const last = NewDocument.#last()[mode] ?? {};
@@ -73,7 +73,6 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
       this.#remember();
       if (d.mode === "actor") return { n: this.#actorView() };
       const fx = d.mode === "effect";
-      const kind = ITEM_KINDS.find((k) => k.id === d.kind);
       const rarityName = L(`BUXA.Rarity.${d.rarity}`);
       const folder = d.folder ? env.game.folders.get(d.folder)?.name : null;
       const o = { L, F, resource: resourceLabel, attribute: attrLabel, field: (f) => L(`BUXA.Fx.Field.${f}`) };
@@ -83,14 +82,13 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
         name: d.name, placeholder: L(fx ? "BUXA.New.EffectPlaceholder" : "BUXA.New.ItemPlaceholder"),
         rarityText: F("BUXA.New.RarityIs", { rarity: rarityName }),
         rarities: RARITIES.map((id) => ({ id, label: L(`BUXA.Rarity.${id}`), color: `var(--bxf-rarity-${id === "secret" ? "secret-edge" : id})`, on: id === d.rarity })),
-        kinds: ITEM_KINDS.map((k) => ({ id: k.id, icon: k.icon, label: L(`BUXA.New.Kinds.${k.id}`), on: k.id === d.kind })),
         // ADR 0017: DNA is made here too (no dnd5e type to pick; it is never an inventory item).
         isSkill: ["magic", "passive", "branch", "form", "dna"].includes(d.skill),
         skillKinds: [{ id: "", label: L("BUXA.Disc.ItemKind.item"), on: !d.skill },
           { id: d.skill && d.skill !== "dna" ? d.skill : "magic", label: L("BUXA.Disc.ItemKind.magic"), on: Boolean(d.skill) && d.skill !== "dna" },
           { id: "dna", label: L("BUXA.Disc.ItemKind.dna"), on: d.skill === "dna" }],
         skillTypes: d.skill && d.skill !== "dna" ? ["magic", "passive", "branch", "form"].map((k) => ({ id: k, label: L(`BUXA.Disc.SkillType.${k}`), on: d.skill === k })) : null,
-        say: F("BUXA.New.Say", { rarity: rarityName, kind: L(`BUXA.New.Kinds.${kind.id}`) }),
+        say: F("BUXA.New.Say", { rarity: rarityName, kind: L(`BUXA.Disc.ItemKind.${d.skill || "item"}`) }),
         starts: EFFECT_STARTS.map((id) => ({ id, label: L(`BUXA.New.Start.${id}`), parts: startParts(id, o), on: id === d.start })),
         natures: ["helpful", "harmful"].map((id) => ({ id, label: L(`BUXA.Fx.NatureIs.${id}`), on: id === d.nature })),
         where: folder ? F("BUXA.New.In", { folder }) : L("BUXA.New.NoFolder"),
@@ -133,7 +131,6 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
       if (path) { this.d.img = path; this.#redraw(); }
     }
     static #rarity(_e, el) { this.d.rarity = el.dataset.value; this.#redraw(); }
-    static #kind(_e, el) { this.d.kind = el.dataset.value; this.#redraw(); }
     static #magic(_e, el) { this.d.skill = el.dataset.value ?? ""; this.#redraw(); }
     static #start(_e, el) {
       this.d.start = el.dataset.value;

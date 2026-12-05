@@ -1,5 +1,5 @@
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
-import { POWER_FORMS, descriptionOf, LINE_ICONS, JOINS, PIECE_STATES, DESCRIPTION_MODES, DECORATION_PLACES, colorCss, DICE_PAINTS, DICE_SIZES, DICE_GLOWS } from "../../core/items/writing.mjs";
+import { POWER_FORMS, descriptionOf, LINE_ICONS, JOINS, PIECE_STATES, DESCRIPTION_MODES, DESCRIPTION_LOOKS, DECORATION_PLACES, colorCss, DICE_PAINTS, DICE_SIZES, DICE_GLOWS } from "../../core/items/writing.mjs";
 import { lineIconSvg } from "../base/line-icons.mjs";
 
 /**
@@ -26,7 +26,9 @@ export function buildWritingView({ draft, styleOpen = null, localize: L, format:
     typeLabelOn: draft.typeLabelOn !== false,
     description: {
       modes: seg("description.mode", DESCRIPTION_MODES, desc.mode, "BUXA.IDS.DescMode"),
+      looks: seg("description.look", DESCRIPTION_LOOKS, desc.look, "BUXA.Writing.Look"),
       isStandard: desc.mode === "standard",
+      isOff: desc.mode === "off",
       isModular: desc.mode === "modular",
       text: desc.text,
       pieces

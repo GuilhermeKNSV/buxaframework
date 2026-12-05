@@ -496,3 +496,9 @@ Status: VERIFIED (client/common source).
 - `common/documents/scene.mjs:147` — `levels: EmbeddedCollectionField(BaseLevel)`; `common/documents/level.mjs` has elevation, background, foreground, textures, visibility. Tokens carry `_source.level`; `token.move({ level, elevation })` changes floor.
 - `client/data/region-behaviors/teleport-token.mjs` — fields `destinations` (Region UUIDs), `placement` random|center|relative, `snap`, `choice` (confirm dialog), `revealed`, `dialog.{revealed,unrevealed}` custom text, `transition`; event `TOKEN_MOVE_IN`; asks the moving user via `user.query("confirmTeleportToken")`.
 - `client/data/region-behaviors/change-level.mjs` — prompts to change Level on entry (`movementActions`, region `levels`).
+
+## Region drawing snap (verified V14 source, 2026-12-05)
+- `client/canvas/layers/mixins/shapes.mjs` ShapesLayerMixin#getSnappedPoint: grid sub-snap by default; `canvas.forceSnapVertices` (board.mjs getter/setter) snaps to grid vertices only; Shift skips snapping. Buxa free drawing shadows `canvas.regions.getSnappedPoint` while the Zones panel is open.
+
+## Changing an Item type (verified V14 source, 2026-12-05)
+- `common/abstract/document.mjs` _updateDiff: a `type` change needs `system` as a ForcedReplacement (`foundry.data.operators.ForcedReplacement.create(...)`, alias `_replace`). The write gateway deep-clones change values, which would break that operator: not wired yet.

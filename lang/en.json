@@ -27,7 +27,8 @@
       "LevelDownTitle": "Level {from} → {to}",
       "LevelPulse": "LEVEL {n}",
       "LevelUp": "Level up",
-      "Linked": "{names} now own {actor}: they can open the sheet and move its token, and loot they collect goes to it when no token is selected.",
+      "Linked": "Linked attribute",
+      "LinkedNotice": "{names} now own {actor}: they can open the sheet and move its token, and loot they collect goes to it when no token is selected.",
       "Lock": "Lock this row (no drag, no collapse)",
       "ModCap": "Modifier cap",
       "Modifier": "Modifier",
@@ -1690,7 +1691,12 @@
         "Title": "Title",
         "TitleHint": "Title (Trait, Gift…)",
         "OwnColor": "Own colour"
-      }
+      },
+      "Look": {
+        "plain": "Plain",
+        "quote": "Quote"
+      },
+      "LookLabel": "How the description looks"
     },
     "Disc": {
       "Group": "Discovery",
@@ -2543,21 +2549,11 @@
       "RarityIs": "Rarity · {rarity}",
       "ItemPlaceholder": "Name the item",
       "EffectPlaceholder": "Name the effect",
-      "WhatIsIt": "What is it?",
       "Kind": "Kind",
       "Plain": "Item",
       "Magic": "Skill",
       "MagicHint": " · gets the Skill badge",
-      "Kinds": {
-        "weapon": "Weapon",
-        "gear": "Armor & gear",
-        "consumable": "Consumable",
-        "tool": "Tool",
-        "loot": "Loot",
-        "container": "Container",
-        "feature": "Spell / feature"
-      },
-      "Say": "Starts as: {rarity} {kind}. Dice, charges, effects, shape and look are in Configure, which opens right after.",
+      "Say": "Starts as: {rarity} {kind}. Stacking, equipping, type label, dice, charges, effects and look are in Configure, which opens right after.",
       "StartFrom": "Start from",
       "Start": {
         "dot": "Damage over time",
@@ -5502,6 +5498,10 @@
         "Seconds": "seconds",
         "Sound": "Sound file (optional)",
         "Once": "Only the first time"
+      },
+      "Snap": {
+        "grid": "Snap to grid",
+        "free": "Free (gridless)"
       }
     },
     "Econ": {

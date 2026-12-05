@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readDescription, lineLook, decorationsAt, typeLabelOf, colorCss, descriptionOf, validateLineStyle } from "../src/core/items/writing.mjs";
+import { readDescription, lineLook, decorationsAt, typeLabelOf, colorCss, descriptionOf, descriptionLook, validateLineStyle } from "../src/core/items/writing.mjs";
 import { resolveDice } from "../src/core/items/dice.mjs";
 import { validateItemRules, defaultItemRules } from "../src/core/items/rules.mjs";
 
@@ -9,7 +9,12 @@ const piece = (id, text, discovery, join = "space", reveal) => ({ id, text, disc
 
 describe("description (items R65)", () => {
   it("older items use their flavor text as a Standard description", () => {
-    expect(descriptionOf(rules({ flavor: "Old words." }))).toEqual({ mode: "standard", text: "Old words.", pieces: [] });
+    expect(descriptionOf(rules({ flavor: "Old words." }))).toEqual({ mode: "standard", text: "Old words.", pieces: [], look: "plain" });
+  });
+  it("a description is plain unless the quote look is picked (owner 2026-12-05)", () => {
+    expect(descriptionLook(rules({ description: { mode: "standard", text: "Short.", pieces: [] } }))).toBe("plain");
+    expect(descriptionLook(rules({ description: { mode: "standard", text: "Short.", pieces: [], look: "quote" } }))).toBe("quote");
+    expect(validateItemRules(rules({ description: { mode: "standard", text: "x", pieces: [], look: "wavy" } })).some((e) => e.startsWith("description.look"))).toBe(true);
   });
   it("Off shows nothing; Standard shows its text", () => {
     expect(readDescription(rules({ description: { mode: "off", text: "x", pieces: [] } }), false)).toEqual([]);

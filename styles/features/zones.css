@@ -15,8 +15,8 @@
   .bxf.bxf-zonesui button.bxf-zp__kind { height: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 6px 8px; border-color: var(--bxf-line); border-left: 3px solid var(--z); background: var(--bxf-surface-0); text-align: left; }
   .bxf.bxf-zonesui button.bxf-zp__kind small { color: var(--bxf-ink-muted); font: 500 10.5px/1.3 var(--bxf-font-sans); }
   .bxf.bxf-zonesui button.bxf-zp__kind.is-on { border-color: var(--z); background: color-mix(in srgb, var(--z) 16%, var(--bxf-surface-0)); }
-  .bxf.bxf-zonesui .bxf-zp__shapes { align-self: flex-start; }
-  .bxf.bxf-zonesui .bxf-zp__shapes button { height: 24px; padding: 0 9px; }
+  .bxf.bxf-zonesui .bxf-zp__shapes, .bxf.bxf-zonesui .bxf-zp__snap { align-self: flex-start; }
+  .bxf.bxf-zonesui .bxf-zp__shapes button, .bxf.bxf-zonesui .bxf-zp__snap button { height: 24px; padding: 0 9px; }
   .bxf.bxf-zonesui .bxf-zp__list { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
   .bxf.bxf-zonesui .bxf-zp__list > * { flex: none; }
   .bxf.bxf-zonesui button.bxf-zp__row { height: auto; display: flex; align-items: baseline; gap: 8px; padding: 8px 14px 8px 11px; border: 0; border-left: 3px solid var(--z); background: none; text-align: left; }

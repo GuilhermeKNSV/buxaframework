@@ -46,7 +46,10 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
       if (v) html.push(await env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/directory/panel.hbs`, v));
     }
     // Panels read right to left: the first (outermost) folder sits next to the sidebar.
+    // Owner 2026-12-05: picking or opening something redrew the panels and threw each list back to the top.
+    const scroll = new Map([...host.querySelectorAll("[data-panel-list]")].map((el) => [el.dataset.panelList, el.scrollTop]));
     host.innerHTML = html.reverse().join("");
+    for (const el of host.querySelectorAll("[data-panel-list]")) if (scroll.get(el.dataset.panelList)) el.scrollTop = scroll.get(el.dataset.panelList);
     host.style.width = `${s.openFolders.length * (W + GAP)}px`;
     for (const el of host.querySelectorAll("[data-entry-id]")) el.classList.toggle("is-selected", selected().has(el.dataset.entryId));
     place();
@@ -78,8 +81,8 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
   // Clicks: folders open the next panel, entries open their sheet, header buttons create or close.
   host.addEventListener("click", (e) => {
     const t = e.target;
-    const pick = (e.ctrlKey || e.metaKey) && t.closest("[data-entry-id]");
-    if (pick) { e.preventDefault(); return select(pick.dataset.entryId); }
+    const pick = (e.ctrlKey || e.metaKey || e.shiftKey) && t.closest("[data-entry-id]");
+    if (pick) { e.preventDefault(); return select(pick.dataset.entryId, e.shiftKey ? pick : null); }
     const panel = t.closest("[data-panel]");
     const depth = panel ? state().openFolders.indexOf(panel.dataset.panel) + 1 : 0;
     const close = t.closest("[data-panel-close]");
@@ -98,7 +101,7 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
   });
   host.addEventListener("dblclick", (e) => {
     const entry = e.target.closest("[data-entry-id]");
-    if (entry) directory.collection.get(entry.dataset.entryId)?.sheet?.render(true);
+    if (entry) directory.openEntry(entry.dataset.entryId);
   });
 
   // Drag: the same data Foundry's directory gives, so sheets, the map and other modules accept it.

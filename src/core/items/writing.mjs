@@ -12,6 +12,7 @@ import { RARITIES } from "../rarity.mjs";
 import { richText } from "./rich-text.mjs";
 
 export const DESCRIPTION_MODES = Object.freeze(["off", "standard", "modular"]);
+export const DESCRIPTION_LOOKS = Object.freeze(["plain", "quote"]);
 export const JOINS = Object.freeze(["space", "direct", "newline"]);
 export const PIECE_STATES = Object.freeze(["revealed", "locked", "hidden", "gmOnly"]);
 export const LINE_ICONS = Object.freeze(["bolt", "frost", "fire", "star", "skull", "heart", "shield", "sword", "eye", "moon", "sun", "drop"]);
@@ -72,6 +73,7 @@ export function validateDescription(desc, err) {
   if (!isPlainObject(desc)) return err("description", "object");
   if (!DESCRIPTION_MODES.includes(desc.mode)) err("description.mode", "off, standard or modular");
   if (desc.text !== undefined && !(typeof desc.text === "string" && desc.text.length <= TEXT_MAX)) err("description.text", `text up to ${TEXT_MAX} characters`);
+  if (desc.look !== undefined && !DESCRIPTION_LOOKS.includes(desc.look)) err("description.look", "plain or quote");
   const pieces = desc.pieces ?? [];
   if (!Array.isArray(pieces) || pieces.length > 30) return err("description.pieces", "up to 30 pieces");
   pieces.forEach((p, i) => {
@@ -109,8 +111,11 @@ export function validateDecorations(list, err) {
 
 /** The description as stored, or the old flavor text as a Standard one (items made before M2d). */
 export const descriptionOf = (rules) => (isPlainObject(rules.description)
-  ? { mode: rules.description.mode, text: rules.description.text ?? "", pieces: rules.description.pieces ?? [] }
-  : { mode: "standard", text: rules.flavor ?? "", pieces: [] });
+  ? { mode: rules.description.mode, text: rules.description.text ?? "", pieces: rules.description.pieces ?? [], look: DESCRIPTION_LOOKS.includes(rules.description.look) ? rules.description.look : "plain" }
+  : { mode: "standard", text: rules.flavor ?? "", pieces: [], look: "plain" });
+
+/** Owner 2026-12-05: a description reads as plain text; the italic quote with the accent bar only when picked. */
+export const descriptionLook = (rules) => descriptionOf(rules).look;
 
 const JOIN_TEXT = { space: " ", direct: "", newline: "\n" };
 

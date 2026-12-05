@@ -158,6 +158,7 @@
       </div>
       <div class="bxf-card2">
         <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.Writing.Description"}}</div></div>
+          {{#unless writing.description.isOff}}<div class="bxf-seg bxf-seg--sm bxf-desc-look" aria-label="{{localize "BUXA.Writing.LookLabel"}}">{{#each writing.description.looks}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>{{/unless}}
           <div class="bxf-seg bxf-seg--sm">{{#each writing.description.modes}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div></div>
         {{#if writing.description.isStandard}}
         <div class="bxf-card2__body"><textarea class="bxf-config__textarea{{#if err.flavor}} is-invalid{{/if}}" data-path="description.text" data-rich rows="5" aria-label="{{localize "BUXA.Writing.Description"}}">{{writing.description.text}}</textarea></div>

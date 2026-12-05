@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { effectStart, EFFECT_STARTS, newItemData, ITEM_KINDS } from "../src/core/creation/new-document.mjs";
+import { effectStart, EFFECT_STARTS, newItemData, NEW_ITEM_TYPE } from "../src/core/creation/new-document.mjs";
 import { validateEffect } from "../src/core/effects/template.mjs";
 
 describe("quick creation (board 23)", () => {
@@ -15,12 +15,13 @@ describe("quick creation (board 23)", () => {
     expect(effectStart("condition").mode).toBe("permanent");
     expect(effectStart("once").triggers.apply.on).toBe(true);
   });
-  it("a new item gets its type from 'what is it', its rarity and kind in Buxa's rules, and lands in the folder", () => {
-    const r = newItemData({ name: " Stormcaller ", rarity: "epic", kind: "weapon", magic: true, folder: "f1", img: "x.webp" });
+  it("a new item is never locked to a dnd5e type (owner 2026-12-05): items are loot, skills features", () => {
+    const r = newItemData({ name: " Stormcaller ", rarity: "epic", folder: "f1", img: "x.webp" });
     expect(r.ok).toBe(true);
-    expect(r.data).toMatchObject({ name: "Stormcaller", type: "weapon", folder: "f1", img: "x.webp", flags: { buxaframework: { item: { rarity: "epic", kind: "magic" } } } });
-    expect(newItemData({ name: "", kind: "loot" })).toMatchObject({ ok: false });
-    expect(newItemData({ name: "Odd", rarity: "nope", kind: "zzz" }).data).toMatchObject({ type: "weapon", flags: { buxaframework: { item: { rarity: "common" } } } });
-    expect(ITEM_KINDS.map((k) => k.type)).toEqual(["weapon", "equipment", "consumable", "tool", "loot", "container", "feat"]);
+    expect(r.data).toMatchObject({ name: "Stormcaller", type: NEW_ITEM_TYPE, folder: "f1", img: "x.webp", flags: { buxaframework: { item: { rarity: "epic", kind: "item" } } } });
+    expect(NEW_ITEM_TYPE).toBe("loot");
+    expect(newItemData({ name: "Bolt", magic: true }).data).toMatchObject({ type: "feat", flags: { buxaframework: { item: { kind: "magic" } } } });
+    expect(newItemData({ name: "" })).toMatchObject({ ok: false });
+    expect(newItemData({ name: "Odd", rarity: "nope", kind: "weapon" }).data).toMatchObject({ type: "loot", flags: { buxaframework: { item: { rarity: "common" } } } });
   });
 });

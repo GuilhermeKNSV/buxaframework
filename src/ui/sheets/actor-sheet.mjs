@@ -441,7 +441,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
           if (user && !user.isGM && !user.character) await gateway.update(user, { character: actor.id }, { context: { action: "link-players" } });
         }
       }
-      if (res.ok) notices.info(picked.length ? F("BUXA.Sheet.Linked", { names: names(picked), actor: actor.name }) : F("BUXA.Sheet.Unlinked", { actor: actor.name }));
+      if (res.ok) notices.info(picked.length ? F("BUXA.Sheet.LinkedNotice", { names: names(picked), actor: actor.name }) : F("BUXA.Sheet.Unlinked", { actor: actor.name }));
     }
 
     /**

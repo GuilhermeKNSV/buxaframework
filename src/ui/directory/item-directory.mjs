@@ -24,7 +24,8 @@ export function createItemDirectoryClass(applications, { env, gateway, effects =
       return {
         id: item.id, uuid: item.uuid, name: item.name, img: item.img, folder: item._source.folder ?? null, sort: item.sort ?? 0,
         rarity: rules?.rarity ?? "common", kind: rules?.kind ?? "item", thumb: thumbStyle(rules),
-        typeLabel: rules?.typeLabel || L(env.CONFIG.Item.typeLabels?.[item.type] ?? item.type),
+        // Owner 2026-12-05: a Buxa item shows its own type label (or none), never dnd5e's "Weapon" / "Loot".
+        typeLabel: rules ? (rules.typeLabelOn === false ? "" : (rules.typeLabel ?? "").trim() || (rules.kind !== "item" ? L(`BUXA.Disc.ItemKind.${rules.kind}`) : "")) : L(env.CONFIG.Item.typeLabels?.[item.type] ?? item.type),
         level: rules?.requirement?.level ?? null, quantity: item.system?.quantity ?? 1,
         effect: Boolean(effect), harmful: effect?.nature === "harmful",
         line: effect ? shortLine(effect, { L, F }) : undefined, label: rules?.typeLabel ?? ""

@@ -11,6 +11,9 @@ import { namedFields, namedChange } from "./named-zones.mjs";
  */
 // "select" is Foundry's own Select tool: click a zone on the map to move it or drag its handles to resize it.
 const SHAPES = ["select", "rectangle", "ellipse", "polygon"];
+// Owner 2026-12-05: draw zones on the grid corners or freely ("gridless"). Remembered in this browser.
+const SNAPS = ["grid", "free"];
+const SNAP_KEY = "bxf-zone-snap";
 
 export function createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage, next }) {
   const doc = env.document;
@@ -19,6 +22,27 @@ export function createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage, n
   const colorOf = (k) => (k ? AREA_COLORS[k] : "var(--bxf-ink-muted)");
   let el = null;
   let picked = null;
+  let snapBefore = null;
+  const snapMode = () => (SNAPS.includes(env.localStorage?.getItem?.(SNAP_KEY)) ? env.localStorage.getItem(SNAP_KEY) : "grid");
+  /**
+   * Foundry V14: region drawing snaps through RegionLayer#getSnappedPoint (ShapesLayerMixin); canvas.forceSnapVertices
+   * snaps to grid corners only. Free drawing shadows getSnappedPoint on the layer while the panel is open.
+   */
+  function applySnap() {
+    const layer = env.canvas?.regions;
+    if (!layer) return;
+    if (snapBefore === null) snapBefore = env.canvas.forceSnapVertices === true;
+    const free = snapMode() === "free";
+    if (free) layer.getSnappedPoint = (p) => ({ x: p.x, y: p.y });
+    else delete layer.getSnappedPoint;
+    env.canvas.forceSnapVertices = !free;
+  }
+  function restoreSnap() {
+    const layer = env.canvas?.regions;
+    if (layer) delete layer.getSnappedPoint;
+    if (snapBefore !== null && env.canvas) env.canvas.forceSnapVertices = snapBefore;
+    snapBefore = null;
+  }
 
   function open() {
     close();
@@ -27,9 +51,10 @@ export function createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage, n
     doc.body.append(el);
     el.addEventListener("click", onClick);
     el.addEventListener("change", onChange);
+    applySnap();
     draw();
   }
-  function close() { el?.remove(); el = null; }
+  function close() { if (el) restoreSnap(); el?.remove(); el = null; }
 
   /** One row's second line: what this zone is doing now. */
   function status(r, k) {
@@ -69,6 +94,8 @@ export function createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage, n
     const nk = next.get();
     const tool = env.ui?.controls?.tool?.name ?? "rectangle";
     const kinds = AREA_KINDS.map((k) => `<button type="button" class="bxf-zp__kind${k === nk ? " is-on" : ""}" style="--z:${AREA_COLORS[k]}" data-zp-kind="${k}" aria-pressed="${k === nk}"><b>${esc(L(`BUXA.Area.Kind.${k}`))}</b><small>${esc(L(`BUXA.Area.Short.${k}`))}</small></button>`).join("");
+    const sm = snapMode();
+    const snaps = SNAPS.map((s) => `<button type="button" class="bxf-seg__opt${s === sm ? " is-on" : ""}" data-zp-snap="${s}" aria-pressed="${s === sm}">${esc(L(`BUXA.Area.Snap.${s}`))}</button>`).join("");
     const shapes = SHAPES.map((s) => `<button type="button" class="bxf-seg__opt${s === tool ? " is-on" : ""}" data-zp-shape="${s}">${esc(L(`BUXA.Area.Shape.${s}`))}</button>`).join("");
     const rows = regions.map((r) => {
       const k = kindOf(r);
@@ -89,7 +116,7 @@ export function createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage, n
     const left = Math.round((bar?.getBoundingClientRect?.().right ?? 0) + 8);
     el.innerHTML = `${tags}<aside class="bxf-zp" style="left:${left}px" aria-label="${esc(L("BUXA.Area.Tool"))}">`
       + `<header class="bxf-zp__hd"><b>${esc(L("BUXA.Area.Tool"))}</b><button type="button" class="bxf-zonesui__x" data-area-close aria-label="${esc(L("BUXA.Common.Close"))}">✕</button></header>`
-      + `<section class="bxf-zp__sec"><span class="bxf-zp__cap">${esc(L("BUXA.Area.NewHint"))}</span><div class="bxf-zp__kinds">${kinds}</div><div class="bxf-seg bxf-seg--sm bxf-zp__shapes">${shapes}</div></section>`
+      + `<section class="bxf-zp__sec"><span class="bxf-zp__cap">${esc(L("BUXA.Area.NewHint"))}</span><div class="bxf-zp__kinds">${kinds}</div><div class="bxf-seg bxf-seg--sm bxf-zp__shapes">${shapes}</div><div class="bxf-seg bxf-seg--sm bxf-zp__snap">${snaps}</div></section>`
       + `<span class="bxf-zp__cap bxf-zp__cap--list">${esc(F("BUXA.Area.OnMap", { n: regions.length }))}</span>`
       + `<div class="bxf-zp__list">${rows || `<p class="bxf-zp__none">${esc(L("BUXA.Area.NoneYet"))}</p>`}</div></aside>`;
   }
@@ -102,6 +129,8 @@ export function createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage, n
     if (kind) { next.set(kind.dataset.zpKind); return draw(); }
     const shape = t.closest?.("[data-zp-shape]");
     if (shape) { await env.ui?.controls?.activate?.({ tool: shape.dataset.zpShape }); return draw(); }
+    const snap = t.closest?.("[data-zp-snap]");
+    if (snap) { env.localStorage?.setItem?.(SNAP_KEY, snap.dataset.zpSnap); applySnap(); return draw(); }
     const r = scene()?.regions.get(t.closest?.("[data-area-id]")?.dataset.areaId ?? "");
     if (!r) return undefined;
     const setKind = t.closest?.("[data-zp-set-kind]");

@@ -113,7 +113,7 @@ export function createDirectoryClass(applications, cfg) {
         ], { jQuery: false, fixed: true });
       }
       // A pop-out directory has no folder panels (they live beside the sidebar and would be left behind).
-      if (!this.isPopout) this.#panels = createFolderPanels({ env, directory: this, data: () => this.#data(), state: () => this.s, move: (d, to) => this.#moveEntry(d, to), moveFolder: (id, to) => this.#moveFolder(id, to), create: (folderId) => this.#create(folderId), createFolder: (folderId) => this.#createFolder(folderId), select: (id) => this.#select(id), selected: () => this.sel });
+      if (!this.isPopout) this.#panels = createFolderPanels({ env, directory: this, data: () => this.#data(), state: () => this.s, move: (d, to) => this.#moveGroup(d, to), moveFolder: (id, to) => this.#moveFolder(id, to), create: (folderId) => this.#create(folderId), createFolder: (folderId) => this.#createFolder(folderId), select: (id, card) => this.#select(id, card), selected: () => this.sel });
     }
 
     async _onRender(context, options) {
@@ -127,20 +127,20 @@ export function createDirectoryClass(applications, cfg) {
       if (!this.#selWired && !this.isPopout) {
         this.#selWired = true;
         this.element.addEventListener("click", (e) => {
-          const card = (e.ctrlKey || e.metaKey) && e.target.closest?.("[data-entry-id]");
+          const card = (e.ctrlKey || e.metaKey || e.shiftKey) && e.target.closest?.("[data-entry-id]");
           if (!card) return;
           e.preventDefault();
           e.stopImmediatePropagation();
-          this.#select(card.dataset.entryId);
+          this.#select(card.dataset.entryId, e.shiftKey ? card : null);
         }, true);
         // Owner 2026-11-25: double-click anywhere on a card (picture, subtitle) opens its sheet, not only on the name.
         this.element.addEventListener("dblclick", (e) => {
           const card = e.target.closest?.(".directory-list [data-entry-id]");
-          if (card && !e.target.closest("[data-action=activateEntry]")) this.collection.get(card.dataset.entryId)?.sheet?.render(true);
+          if (card && (type === "Scene" || !e.target.closest("[data-action=activateEntry]"))) this.openEntry(card.dataset.entryId);
         });
         // A plain click anywhere outside this list, its panels and Buxa's confirm dialog clears the selection (owner 2026-11-12).
         env.document.addEventListener("pointerdown", (e) => {
-          if (!this.sel.size || e.button !== 0 || e.ctrlKey || e.metaKey) return;
+          if (!this.sel.size || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
           if (this.element?.contains(e.target) || e.target.closest?.(".bxf-dir-panels, .bxf-dialog, #context-menu")) return;
           this.#clearSelection();
         }, true);
@@ -170,6 +170,25 @@ export function createDirectoryClass(applications, cfg) {
         el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.#toggle(el.closest("[data-folder-id]").dataset.folderId, 0); } });
       }
       this.#panels?.refresh();
+    }
+
+    /** Double-click: a scene is viewed (GM, owner 2026-12-05), everything else opens its sheet. */
+    openEntry(id) {
+      const doc = this.collection.get(id);
+      if (!doc) return undefined;
+      if (type === "Scene" && env.game.user.isGM) { env.clearTimeout(this.#clickWait); return doc.view(); }
+      return doc.sheet?.render(true);
+    }
+
+    // A scene name opens its settings a moment after a single click, so a double-click can view it instead.
+    #clickWait = null;
+    async _onClickEntry(event, target, options) {
+      if (type !== "Scene") return super._onClickEntry(event, target, options);
+      event.preventDefault();
+      env.clearTimeout(this.#clickWait);
+      if (event.detail > 1) return undefined;
+      this.#clickWait = env.setTimeout(() => super._onClickEntry(event, target, options), 280);
+      return undefined;
     }
 
     _onClose(options) { this.#panels?.closeAll(); super._onClose?.(options); }
@@ -240,10 +259,24 @@ export function createDirectoryClass(applications, cfg) {
 
     // Drops on blank space go to the open tab, or Main (R9); folders keep Foundry's own move with Buxa's guards.
     async _handleDroppedEntry(target, data) {
-      if (target) return super._handleDroppedEntry(target, data);
       const entry = await this._getDroppedEntryFromData(data);
+      const intoFolder = target?.closest(".directory-item.folder")?.dataset.folderId;
+      if (entry && intoFolder && this.#groupOf(entry).length > 1) return this.#moveGroup(entry, intoFolder);
+      if (target) return super._handleDroppedEntry(target, data);
       if (!entry) return undefined;
-      return this.#moveEntry(entry, dropFolder(this.#ix(), { tab: this.s.tab }));
+      return this.#moveGroup(entry, dropFolder(this.#ix(), { tab: this.s.tab }));
+    }
+
+    /** Owner 2026-12-05: dragging one of several picked entries moves all of them. */
+    #groupOf(entry) {
+      if (!this.sel.has(entry.id) || this.sel.size < 2) return [entry];
+      return [...this.sel].map((id) => this.collection.get(id)).filter(Boolean);
+    }
+    async #moveGroup(entry, folderId) {
+      const docs = this.#groupOf(entry);
+      for (const d of docs) await this.#moveEntry(d, folderId);
+      if (docs.length > 1) this.#clearSelection();
+      return entry;
     }
     async _handleDroppedFolder(target, data) {
       const folder = await env.foundry.utils.fromUuid(data.uuid);
@@ -282,7 +315,7 @@ export function createDirectoryClass(applications, cfg) {
       }
       if (data?.type !== type) return;
       const entry = await this._getDroppedEntryFromData(data);
-      if (entry) await this.#moveEntry(entry, to);
+      if (entry) await this.#moveGroup(entry, to);
     }
 
     async #renameTab(tabId) {
@@ -331,12 +364,24 @@ export function createDirectoryClass(applications, cfg) {
     }
 
     #selWired = false;
-    #select(id) {
-      if (this.sel.has(id)) this.sel.delete(id); else this.sel.add(id);
+    /**
+     * Ctrl+click picks or drops one; Shift+click (owner 2026-12-05) picks everything from the last one picked to
+     * this one, in the order the list shows them (same list or panel only; otherwise just this one).
+     */
+    #anchor = null;
+    #select(id, rangeCard = null) {
+      const list = rangeCard?.closest("ol, [data-panel-list]");
+      const cards = list ? [...list.querySelectorAll("[data-entry-id]")].map((el) => el.dataset.entryId) : [];
+      const from = cards.indexOf(this.#anchor), to = cards.indexOf(id);
+      if (rangeCard && from >= 0 && to >= 0) {
+        for (const x of cards.slice(Math.min(from, to), Math.max(from, to) + 1)) this.sel.add(x);
+      } else if (rangeCard) this.sel.add(id);
+      else if (this.sel.has(id)) this.sel.delete(id); else this.sel.add(id);
+      this.#anchor = id;
       this.#markSelection();
       this.render({ parts: ["footer"] });
     }
-    #clearSelection() { this.sel.clear(); this.#markSelection(); this.render({ parts: ["footer"] }); }
+    #clearSelection() { this.#anchor = null; this.sel.clear(); this.#markSelection(); this.render({ parts: ["footer"] }); }
     /** Marks the selected cards in this list; its own panels mark theirs when they redraw. */
     #markSelection() {
       for (const el of this.element?.querySelectorAll("[data-entry-id]") ?? []) el.classList.toggle("is-selected", this.sel.has(el.dataset.entryId));

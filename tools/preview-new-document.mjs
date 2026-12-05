@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import Handlebars from "handlebars";
 import { chromium } from "playwright";
 import { RARITIES } from "../src/core/rarity.mjs";
-import { ITEM_KINDS, EFFECT_STARTS } from "../src/core/creation/new-document.mjs";
+import { EFFECT_STARTS } from "../src/core/creation/new-document.mjs";
 import { startParts } from "../src/ui/apps/new-document.mjs";
 import { icon } from "./effect-fixtures.mjs";
 import { foundryHead, foundryWindow, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
@@ -23,8 +23,8 @@ const common = (rarity) => ({
   rarities: RARITIES.map((id) => ({ id, label: L(`BUXA.Rarity.${id}`), color: `var(--bxf-rarity-${id === "secret" ? "secret-edge" : id})`, on: id === rarity }))
 });
 const item = { item: true, ...common("epic"), img: icon("svg/sword.svg"), name: "Stormcaller of the Seven Sleeping Kings", placeholder: "Name the item",
-  kinds: ITEM_KINDS.map((k) => ({ id: k.id, icon: k.icon, label: L(`BUXA.New.Kinds.${k.id}`), on: k.id === "weapon" })), magic: false,
-  say: F("BUXA.New.Say", { rarity: "Epic", kind: "Weapon" }), where: "In: Weapons", primary: L("BUXA.New.CreateConfigure") };
+  magic: false,
+  say: F("BUXA.New.Say", { rarity: "Epic", kind: "Item" }), where: "In: Weapons", primary: L("BUXA.New.CreateConfigure") };
 const effect = { item: false, ...common("rare"), img: icon("svg/fire.svg"), name: "", placeholder: "Name the effect",
   starts: EFFECT_STARTS.map((id) => ({ id, label: L(`BUXA.New.Start.${id}`), parts: startParts(id, o), on: id === "dot" })),
   natures: ["helpful", "harmful"].map((id) => ({ id, label: L(`BUXA.Fx.NatureIs.${id}`), on: id === "harmful" })), where: "Not in a folder", primary: L("BUXA.New.CreateEdit") };

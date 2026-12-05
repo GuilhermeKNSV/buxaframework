@@ -7,16 +7,12 @@ import { RARITIES } from "../rarity.mjs";
 import { defaultForm } from "../forms/forms.mjs";
 import { withKind } from "../npc/npc.mjs";
 
-/** "What is it?" in plain words → the dnd5e item type behind it (and, through it, where it equips). */
-export const ITEM_KINDS = Object.freeze([
-  { id: "weapon", type: "weapon", icon: "fa-sword" },
-  { id: "gear", type: "equipment", icon: "fa-shield-halved" },
-  { id: "consumable", type: "consumable", icon: "fa-flask" },
-  { id: "tool", type: "tool", icon: "fa-screwdriver-wrench" },
-  { id: "loot", type: "loot", icon: "fa-gem" },
-  { id: "container", type: "container", icon: "fa-sack" },
-  { id: "feature", type: "feat", icon: "fa-wand-sparkles" }
-]);
+/**
+ * Owner 2026-12-05: no "What is it?" at creation. Picking a dnd5e type there locked items into it (materials made
+ * as Weapon went to weapon slots). Every new item is dnd5e "loot", the type with no behaviour of its own; stacking,
+ * equipping, dice and the type label are all Buxa settings in Configure. Skills and DNA stay dnd5e features.
+ */
+export const NEW_ITEM_TYPE = "loot";
 
 /** Ready setups for a new effect ("Start from"). Each returns a full, valid effect. resource: the health resource id. */
 export const EFFECT_STARTS = Object.freeze(["dot", "hot", "boost", "condition", "once", "empty"]);
@@ -34,18 +30,17 @@ export function effectStart(id, { resource = "hp", attribute = "str" } = {}) {
 }
 
 /**
- * Data for a new world item. d: { name, img, rarity, kind: ITEM_KINDS id, skill: "" | "magic" | "passive" | "branch" | "form" (owner 2026-11-14; board 95), folder }
+ * Data for a new world item. d: { name, img, rarity, skill: "" | "magic" | "passive" | "branch" | "form" (owner 2026-11-14; board 95), folder }
  * → { ok: true, data } | { ok: false, problems }
  */
 export function newItemData(d) {
-  const kind = ITEM_KINDS.find((k) => k.id === d.kind) ?? ITEM_KINDS[0];
   const name = String(d.name ?? "").trim();
   const rules = { ...defaultItemRules(), rarity: RARITIES.includes(d.rarity) ? d.rarity : "common", kind: ["magic", "passive", "branch", "form", "dna"].includes(d.skill) ? d.skill : d.magic ? "magic" : "item", ...(d.skill === "dna" ? { dna: { fields: [] } } : {}), ...(d.skill === "form" ? { form: defaultForm() } : {}), schemaVersion: ITEM_RULES_VERSION };
   const problems = validateItemRules(rules);
   if (!name) problems.push("name");
   if (problems.length) return { ok: false, problems };
   // A skill is a dnd5e feature (no weapon or equipment data); board 57 A.
-  const data = { name, type: ["magic", "passive", "branch", "form", "dna"].includes(d.skill) ? "feat" : kind.type, folder: d.folder ?? null, flags: { buxaframework: { item: rules } } };
+  const data = { name, type: rules.kind === "item" ? NEW_ITEM_TYPE : "feat", folder: d.folder ?? null, flags: { buxaframework: { item: rules } } };
   if (d.img) data.img = d.img;
   return { ok: true, data };
 }
