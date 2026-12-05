@@ -38,6 +38,10 @@ describe("combat carousel view (board 38 A)", () => {
     expect(run([t({ hidden: true })]).show).toBe(false);
     expect(run([t({ hidden: true })], { isGM: true }).cards[0].faded).toBe(true);
   });
+  it("a defeated one whose turn it is stays (a downed character rolling death saves, 2026-12-05)", () => {
+    const v = run([t({ id: "a", defeated: true, gone: true, current: true }), t({ id: "b" })]);
+    expect(v.cards.map((c) => [c.id, c.on])).toEqual([["a", true], ["b", false]]);
+  });
   it("defeated: grey, then gone after their round, unless set to stay", () => {
     expect(run([t({ defeated: true })]).cards[0].dead).toBe(true);
     expect(run([t({ defeated: true, gone: true })]).show).toBe(false);

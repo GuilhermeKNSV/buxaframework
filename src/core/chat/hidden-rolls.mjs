@@ -32,6 +32,12 @@ export const pickHidden = (raw, uuids) => normalizeHideRolls({ ...normalizeHideR
 export const unpickHidden = (raw, uuid) => { const v = normalizeHideRolls(raw).value; return { ...v, actors: v.actors.filter((u) => u !== uuid) }; };
 
 /** Whether a message is a roll or an item use (spoken chat is never hidden). m: { rolls, content, flavor, dnd5e } */
+/**
+ * A card that asks players to act (2026-12-05): dnd5e's save button on a spell or ability card (activity card,
+ * data-action="rollSave"). Hiding it would leave players without the button to roll their saving throw.
+ */
+export const asksPlayers = (content) => /data-action="rollSave"/.test(String(content ?? ""));
+
 export const isRollMessage = (m) => (m.rolls ?? 0) > 0 || m.dnd5e === true || /bxf-usecard/.test(`${m.content ?? ""}${m.flavor ?? ""}`);
 
 /**

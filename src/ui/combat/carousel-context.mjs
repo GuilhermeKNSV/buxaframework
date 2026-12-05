@@ -53,7 +53,8 @@ export function buildCarouselView({ isGM, combat, turns, settings }, { format: F
   const cards = [];
   turns.forEach((t, i) => {
     if (t.hidden && !isGM) return;
-    if (t.defeated && t.gone && settings.defeated === "fade") return;
+    // 2026-12-05: never the acting one (a downed character rolling death saves still has its turn).
+    if (t.defeated && t.gone && settings.defeated === "fade" && !(combat.started && t.current)) return;
     const secret = t.enemy && !isGM;
     const numbers = !secret || settings.enemies === "exact";
     // Owner 2026-12-05: no enemy resource leaks. "bars" shows the HP bar only (no numbers, no Buxa resources).

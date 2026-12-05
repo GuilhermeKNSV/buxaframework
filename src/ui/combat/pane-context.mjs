@@ -33,8 +33,9 @@ export function buildPaneView(input, { localize: L, format: F }) {
       canRollIni: !isGM && t.owner === true && pc && typeof t.initiative !== "number" && !t.defeated
     };
   };
-  const live = input.turns.filter((t) => !t.defeated).map(row);
-  const dead = input.turns.filter((t) => t.defeated).map(row);
+  // 2026-12-05: the one acting always shows, even defeated (a downed character rolling death saves on its turn).
+  const live = input.turns.filter((t) => !t.defeated || t.current).map(row);
+  const dead = input.turns.filter((t) => t.defeated && !t.current).map(row);
   const unplaced = input.turns.filter((t) => t.unplaced).length;
   const why = startBlock({ count: input.turns.length, unplaced, sameScene: !combat.sceneId || combat.sceneId === input.sceneId });
   const current = input.turns.find((t) => t.current);

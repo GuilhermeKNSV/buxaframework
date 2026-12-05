@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../../data/module.mjs";
-import { normalizeHideRolls, toggleHide, pickHidden, unpickHidden, isRollMessage, shouldHide, HIDE_KINDS } from "../../core/chat/hidden-rolls.mjs";
+import { normalizeHideRolls, toggleHide, pickHidden, unpickHidden, isRollMessage, asksPlayers, shouldHide, HIDE_KINDS } from "../../core/chat/hidden-rolls.mjs";
 import { readNpc } from "../../core/npc/npc.mjs";
 import { notices } from "../base/notices.mjs";
 
@@ -22,6 +22,8 @@ export function setupHiddenRolls({ env, registry }) {
     if (userId !== env.game.user.id) return;
     const content = data.content ?? message.content;
     const flavor = data.flavor ?? message.flavor;
+    // A card asking players for a saving throw stays visible (its dice rolls are separate messages, still hidden).
+    if (asksPlayers(content) && !(message.rolls?.length)) return;
     if (!isRollMessage({ rolls: message.rolls?.length ?? 0, content, flavor, dnd5e: Boolean(data.flags?.dnd5e ?? message.flags?.dnd5e) })) return;
     const sp = message.speaker ?? data.speaker ?? {};
     const actor = env.CONFIG.ChatMessage.documentClass.getSpeakerActor?.(sp) ?? (sp.actor ? env.game.actors.get(sp.actor) : null);

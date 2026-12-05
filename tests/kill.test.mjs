@@ -155,6 +155,9 @@ describe("kill: service (M10-2)", () => {
     w.heroToken.x = 100;
     w.hero.id = "other";
     expect(await w.svc.take({ sceneId: "S1", tokenId: "T1", receipt, actorUuid: "Actor.H" })).toEqual({ ok: false, reason: "not-your-character" });
+    // 2026-12-05: a player character they own but were never assigned still loots.
+    w.hero.type = "character";
+    expect((await w.svc.take({ sceneId: "S1", tokenId: "T1", receipt, actorUuid: "Actor.H" })).ok).toBe(true);
   });
   it("drop table saves refuse a bad entry by id (R25)", async () => {
     const w = world();

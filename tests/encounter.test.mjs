@@ -141,6 +141,11 @@ describe("combat pane view (M10-4)", () => {
     expect(v.rows[0].ini).toBe("–");
     expect(v.rows[1].hp).toBeNull();
   });
+  it("the one acting stays in the list even when defeated (death saves, 2026-12-05)", () => {
+    const v = buildPaneView({ ...base, turns: [turn({ current: true, defeated: true, hp: { value: 0, max: 64 } }), turn({ id: "b", name: "Bandit", actorType: "npc", defeated: true })] }, { localize: L, format: F });
+    expect(v.rows.map((r) => r.id)).toEqual(["a"]);
+    expect(v.dead.rows.map((r) => r.id)).toEqual(["b"]);
+  });
   it("a player rolls initiative for their own character only, once (owner 2026-12-05)", () => {
     const v = buildPaneView({ ...base, isGM: false, combat: { ...base.combat, started: false }, turns: [turn({ initiative: null, owner: true }), turn({ id: "b", initiative: null }), turn({ id: "c", owner: true }), turn({ id: "g", actorType: "npc", initiative: null, owner: true })] }, { localize: L, format: F });
     expect(v.rows.map((r) => r.canRollIni)).toEqual([true, false, false, false]);

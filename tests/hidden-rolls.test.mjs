@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { normalizeHideRolls, toggleHide, pickHidden, unpickHidden, isRollMessage, shouldHide } from "../src/core/chat/hidden-rolls.mjs";
+import { normalizeHideRolls, toggleHide, pickHidden, unpickHidden, isRollMessage, asksPlayers, shouldHide } from "../src/core/chat/hidden-rolls.mjs";
 
 describe("hide rolls (owner 2026-12-02)", () => {
   it("starts with nothing hidden and keeps only known switches", () => {
@@ -28,5 +28,8 @@ describe("hide rolls (owner 2026-12-02)", () => {
     expect(isRollMessage({ dnd5e: true })).toBe(true);
     expect(isRollMessage({ content: '<div class="bxf-usecard">…</div>' })).toBe(true);
     expect(isRollMessage({ content: "Hello there" })).toBe(false);
+    // 2026-12-05: a spell card with a save button asks players to act, so it is never hidden.
+    expect(asksPlayers('<button data-action="rollSave" data-ability="dex">DC 15</button>')).toBe(true);
+    expect(asksPlayers('<button data-action="rollAttack">Attack</button>')).toBe(false);
   });
 });
