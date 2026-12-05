@@ -3,6 +3,7 @@ import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 import { SECTIONS, sharedValue, MIXED, parseValues, patchFor, fieldsFor } from "../../core/editor/doc-edit.mjs";
 import { validateItemRules, readItemRules, defaultItemRules } from "../../core/items/rules.mjs";
+import { readCategories, readActorCategories, withActorCategory } from "../../core/categories/categories.mjs";
 
 /**
  * Document and batch editor (M11b, board 40 A; directories R12–R14, R38, R39). GM only, world Actors and Items.
@@ -25,7 +26,7 @@ export function createDocEditorClass({ api }, BuxaAppMixin, { env, gateway }) {
       classes: ["bxf", "bxf-doced-window"],
       window: { resizable: true },
       position: { width: 760, height: "auto" },
-      actions: { bxfDocSection: DocEditor.#section, bxfDocTick: DocEditor.#tick, bxfDocChoice: DocEditor.#choice, bxfDocPic: DocEditor.#pic, bxfDocApply: DocEditor.#apply }
+      actions: { bxfDocSection: DocEditor.#section, bxfDocTick: DocEditor.#tick, bxfDocChoice: DocEditor.#choice, bxfDocPic: DocEditor.#pic, bxfDocApply: DocEditor.#apply, bxfDocCat: DocEditor.#cat }
     };
     static PARTS = { body: { template: `${TEMPLATE_ROOT}/apps/doc-editor.hbs` } };
 
@@ -36,7 +37,11 @@ export function createDocEditorClass({ api }, BuxaAppMixin, { env, gateway }) {
       this.section = SECTIONS[this.type][0];
       this.checked = new Set();
       this.raw = {};
+      // Board 109 A: one actor's categories, toggled here and written with Apply.
+      this.cats = this.type === "Actor" && docs.length === 1 ? readActorCategories(docs[0]._source?.flags?.[MODULE_ID]?.categories) : null;
+      this.catsAt = this.cats ? [...this.cats] : null;
     }
+    get catsChanged() { return Boolean(this.cats) && (this.cats.length !== this.catsAt.length || this.cats.some((id) => !this.catsAt.includes(id))); }
     get batch() { return this.docs.length > 1; }
     get title() {
       const kind = L(`BUXA.Doc.Kind.${this.type}`);
@@ -73,12 +78,13 @@ export function createDocEditorClass({ api }, BuxaAppMixin, { env, gateway }) {
         names: this.batch ? this.docs.slice(0, 4).map((d) => d.name).join(", ") + (this.docs.length > 4 ? "…" : "") : "",
         sections: SECTIONS[this.type].map((s) => ({ id: s, label: L(`BUXA.Doc.Section.${s}`), on: s === this.section, count: counts[s] || "" })),
         fields: fields.filter((f) => f.section === this.section && shown(f)).map(view),
+        cats: this.cats && this.section === SECTIONS.Actor[0] ? { changed: this.catsChanged, rows: readCategories(env.game.settings.get(MODULE_ID, "categories")).list.map((c) => ({ ...c, on: this.cats.includes(c.id) })) } : null,
         preview: this.type === "Actor" && t ? {
           img: this.raw.tokenImg || t.texture?.src || first.img, size: Math.round(px * (Number(this.raw.size) || t.width || 1)),
           sight: (this.raw.sight ?? t.sight?.enabled) ? r("sightRange", t.sight?.range) : 0,
           dim: r("lightDim", t.light?.dim), bright: r("lightBright", t.light?.bright)
         } : null,
-        summary: this.checked.size ? F("BUXA.Doc.Summary", { n: this.checked.size, docs: this.docs.length }) : L("BUXA.Doc.Nothing"),
+        summary: this.checked.size || this.catsChanged ? F("BUXA.Doc.Summary", { n: this.checked.size + (this.catsChanged ? 1 : 0), docs: this.docs.length }) : L("BUXA.Doc.Nothing"),
         apply: this.batch ? F("BUXA.Doc.ApplyMany", { n: this.docs.length }) : L("BUXA.Doc.Apply")
       };
     }
@@ -126,6 +132,7 @@ export function createDocEditorClass({ api }, BuxaAppMixin, { env, gateway }) {
       }
       this.render();
     }
+    static #cat(_e, el) { const id = el.dataset.id; this.cats = this.cats.includes(id) ? this.cats.filter((x) => x !== id) : [...this.cats, id]; this.render(); }
     static #choice(_e, el) { this.raw[el.dataset.id] = el.dataset.value; this.checked.add(el.dataset.id); this.render(); }
     static async #pic(_e, el) {
       const id = el.dataset.id;
@@ -135,7 +142,7 @@ export function createDocEditorClass({ api }, BuxaAppMixin, { env, gateway }) {
 
     static async #apply() {
       if (!env.game.user.isGM) return notices.warn(L("BUXA.Doc.Why.gm"));
-      if (!this.checked.size) return notices.warn(L("BUXA.Doc.Nothing"));
+      if (!this.checked.size && !this.catsChanged) return notices.warn(L("BUXA.Doc.Nothing"));
       const { values, errors } = parseValues(this.type, this.raw, this.checked, { batch: this.batch });
       const bad = Object.keys(errors);
       if (bad.length) return notices.warn(F("BUXA.Doc.Why.bad", { fields: bad.map((id) => L(`BUXA.Doc.Field.${id}`)).join(", ") }));
@@ -161,6 +168,12 @@ export function createDocEditorClass({ api }, BuxaAppMixin, { env, gateway }) {
               if (rulesWritten) await gateway.updateFlag(doc, "item", () => (before === undefined ? undefined : before), { context: { action: "doc-edit-undo" } });
               throw new Error(res.reason);
             }
+          }
+          if (this.catsChanged) {
+            const at = this.catsAt, want = this.cats;
+            const next = [...at.filter((id) => !want.includes(id)).map((id) => [id, false]), ...want.filter((id) => !at.includes(id)).map((id) => [id, true])].reduce((f, [id, on]) => withActorCategory(f, id, on), doc._source?.flags?.[MODULE_ID]?.categories);
+            const res = await gateway.updateFlag(doc, "categories", () => next, { context: { action: "doc-edit" } });
+            if (!res.ok) throw new Error(res.reason);
           }
           done++;
         } catch (error) {

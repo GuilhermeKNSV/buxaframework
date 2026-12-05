@@ -12,6 +12,7 @@ import { rarityColorVar } from "../../core/rarity.mjs";
 import { tierStyle } from "../../core/progression/config.mjs";
 import { linkedOwnership } from "../../core/ownership.mjs";
 import { wirePortraitPicker } from "./portrait-picker.mjs";
+import { createActorCategories } from "./actor-categories.mjs";
 
 const T = `${TEMPLATE_ROOT}/actor`;
 
@@ -27,6 +28,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
 
   // GM tools on NPC sheets (M7, board 30).
   const npcTools = npc ? createNpcTools({ env, npc, progression }) : null;
+  // Board 109 A: the actor's own categories under the name.
+  const actorCats = gateway ? createActorCategories({ env, gateway }) : null;
 
   class BuxaActorSheet extends BuxaAppMixin(HandlebarsApplicationMixin(sheets.ActorSheetV2)) {
     static DEFAULT_OPTIONS = {
@@ -100,7 +103,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         drops: dropTable?.context(actor) ?? null,
         // Board 57 A: the Skills panel beside the inventory.
         sk: skillsPanel?.context(actor, this) ?? null,
-        tt: treesTab?.context(actor, this) ?? null
+        tt: treesTab?.context(actor, this) ?? null,
+        actorCats: actorCats?.context(actor) ?? null
       };
       // Owner 2026-11-28: on Basic a DNA field reads like the others, a small picture and the name of the active DNA.
       for (const f of out.fields ?? []) if (f.isDna) f.dna = dna?.header?.[f.id] ?? null;
@@ -117,6 +121,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       fxStrip?.wire(this);
       this.bxfScope.listen(this.element, "click", (e) => { const b = e.target.closest?.("[data-form-end]"); if (b && forms) forms.end(this.document, b.dataset.formEnd); if (e.target.closest?.("[data-summon-cfg]")) openSummonConfig?.(this.document); });
       npcTools?.wire(this);
+      actorCats?.wire(this);
       dropTable?.wire(this);
       skillsPanel?.wire(this);
       treesTab?.wire(this);

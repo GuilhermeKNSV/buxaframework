@@ -155,6 +155,8 @@ const npcCtx = { ...buildActorSheetContext({ state: svc.state(npcActor), actor: 
   for (const it of npcCtx.inv.items) it.worn = it.id !== "pot";
   npcCtx.npcSheet = true;
   npcCtx.kindTag = { id: "boss", text: "Boss" };
+  // Board 109 A: the actor's own categories under the name (GM view).
+  npcCtx.actorCats = { gm: true, removeLabel: "Remove", chips: [{ id: "undead", name: "Undead", color: "#9098a6" }, { id: "bandit", name: "Bandits of the Red Hollow", color: "#e07a7a" }] };
   // The GM's drop table under the inventory (M10-3, board 37), built by the real drop-table view.
   const { createDropTable } = await import("../src/ui/sheets/drop-table.mjs");
   const dropEnv = { game: { user: { isGM: true }, i18n: { localize, format } } };

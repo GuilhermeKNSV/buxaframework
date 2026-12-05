@@ -32,6 +32,13 @@ const single = {
   fields: [view(I("name"), "Stormcaller's Gauntlet of the Seven Sleeping Kings"), view(I("img"), "icons/equipment/hand/gauntlet-armored-blue.webp"), view(I("rarity"), "epic", { checked: true }), view(I("stackable"), false), view(I("stackMax"), 99), view(I("canEquip"), true)],
   preview: null, summary: format("BUXA.Doc.Summary", { n: 1, docs: 1 }), apply: localize("BUXA.Doc.Apply")
 };
+// Board 109 A: Quick edit of one actor has a Categories row (click to put it in or take it out).
+const actorOne = {
+  batch: false, sections: SECTIONS.Actor.map((s) => ({ id: s, label: localize(`BUXA.Doc.Section.${s}`), on: s === "actor", count: "" })),
+  fields: [view(A("name"), "Bandit Captain"), view(A("img"), "icons/svg/mystery-man.svg")],
+  cats: { changed: true, rows: [["undead", "Undead", "#9098a6", false], ["bandit", "Bandits of the Red Hollow", "#e07a7a", true], ["fire", "Fire", "#f2ca43", true], ["beast", "Beast", "#5fd08a", false]].map(([id, name, color, on]) => ({ id, name, color, on })) },
+  preview: { img: art, size: 34, sight: 0, dim: 0, bright: 0 }, summary: format("BUXA.Doc.Summary", { n: 1, docs: 1 }), apply: localize("BUXA.Doc.Apply")
+};
 
 mkdirSync(`${root}design/previews`, { recursive: true });
 const browser = await chromium.launch();
@@ -39,14 +46,14 @@ let failures = 0;
 for (const [label2, width] of [["", 760], ["-narrow", 520]]) {
   const win = (id, title, ctx) => `<div id="${id}">${foundryWindow({ classes: "bxf bxf-doced-window", title, body: tpl(ctx), width, height: 0 }).replace(/height:0px;/, "height:auto;")}</div>`;
   const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;display:flex;flex-direction:column;gap:20px}</style></head>
-<body class="${BODY_CLASSES}">${win("b", "Edit 5 actors", batch)}${win("s", "Edit Stormcaller's Gauntlet", single)}</body></html>`;
+<body class="${BODY_CLASSES}">${win("b", "Edit 5 actors", batch)}${win("s", "Edit Stormcaller's Gauntlet", single)}${win("a", "Edit Bandit Captain", actorOne)}</body></html>`;
   const file = `${root}design/previews/doced${label2}.html`;
   writeFileSync(file, html);
   const page = await browser.newPage({ viewport: { width: width + 60, height: 900 } });
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${root}design/previews/doced${label2}.png`, fullPage: true });
-  for (const sel of ["#b .window-content", "#s .window-content"]) {
+  for (const sel of ["#b .window-content", "#s .window-content", "#a .window-content"]) {
     const problems = await lintLayout(page, sel);
     failures += problems.length;
     console.log(`${sel}${label2}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);

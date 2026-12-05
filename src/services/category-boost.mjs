@@ -1,4 +1,4 @@
-import { categoryMods, fieldsForPurpose, tagsOf } from "../core/categories/categories.mjs";
+import { categoryMods, fieldsForPurpose, tagsOf, readActorCategories } from "../core/categories/categories.mjs";
 import { readPlayedRules } from "../core/items/played.mjs";
 import { readDna, activeIds } from "../core/dna/dna.mjs";
 import { readForms, formTags } from "../core/forms/forms.mjs";
@@ -8,7 +8,7 @@ import { MODULE_ID } from "../data/module.mjs";
 /**
  * Board 95 A: the category bonuses one use gets. → catBoost(item, rules) → { cost, forPurpose(purpose) } (item-use dep)
  * deps: { progression (categoryIncs), targets() → [actor] (the user's targeted tokens), extraTags?(actor) → [id] }
- * A target's categories are those of its active DNA and active forms, plus extraTags.
+ * A target's categories are those of its active DNA and active forms, its own (board 109), plus extraTags.
  */
 export function createCategoryBoost({ progression, targets = () => [], extraTags = () => [] }) {
   /** The categories an actor counts as (for "against"). */
@@ -20,6 +20,8 @@ export function createCategoryBoost({ progression, targets = () => [], extraTags
     // Board 100: what a summon counts as (its own setup).
     const base = actor?.isToken ? actor.baseActor ?? actor : actor;
     for (const t of readSummon(base?._source?.flags?.[MODULE_ID]?.summon).categories) out.add(t);
+    // Board 109 A: categories put on the actor itself (its sheet, Edit many, Quick edit).
+    for (const t of readActorCategories(actor?._source?.flags?.[MODULE_ID]?.categories ?? base?._source?.flags?.[MODULE_ID]?.categories)) out.add(t);
     // Board 95: the forms it is in.
     for (const t of formTags(readForms(actor?._source?.flags?.[MODULE_ID]?.forms), (id) => readPlayedRules(actor.items?.get?.(id)?._source?.flags?.[MODULE_ID]))) out.add(t);
     return [...out];

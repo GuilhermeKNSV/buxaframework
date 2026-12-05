@@ -25,7 +25,9 @@ const actor = (id, name, type, hp, str) => ({
 });
 const actors = [actor("a", "Bandit", "npc", 12, 4), actor("b", "Bandit", "npc", 15, 5), actor("c", "Bandit Archer", "npc", 18, 6), actor("d", "Bandit", "npc", 11, 4), actor("e", "Bandit Captain of the Crimson Road", "npc", 20, 6), actor("f", "Aria", "character", 30, 8)];
 
-const env = { game: { i18n: { localize, format }, user: { isGM: true }, actors: { get: (id) => actors.find((a) => a.id === id) } }, foundry: { applications: { instances: new Map() } }, setTimeout, document: null };
+const cats = { schemaVersion: 1, list: [{ id: "undead", name: "Undead", color: "#9098a6" }, { id: "bandit", name: "Bandits of the Red Hollow", color: "#e07a7a" }] };
+actors[0]._source.flags.buxaframework.categories = { schemaVersion: 1, list: ["bandit"] };
+const env = { game: { i18n: { localize, format }, user: { isGM: true }, settings: { get: () => cats }, actors: { get: (id) => actors.find((a) => a.id === id) } }, foundry: { applications: { instances: new Map() } }, setTimeout, document: null };
 const api = { HandlebarsApplicationMixin: (B) => B, ApplicationV2: class { constructor(o) { this.options = o; } render() { return this; } } };
 const open = actorManyOpener({ api }, (B) => B, { env, gateway: {}, progression: { state: (a) => a.st } });
 const app = open(actors);
@@ -35,6 +37,8 @@ app.draft = { "res:hp": { value: "20" }, "attr:str:modifier": { mode: "add", val
 app.page = "resources"; shots.push(await app._prepareContext());
 app.page = "attributes"; app.flip = 4; shots.push(await app._prepareContext());
 app.page = "token"; app.draft["doc:size"] = { value: "abc" }; shots.push(await app._prepareContext());
+// Board 109 A: Basics with one Add / Remove row per category.
+app.page = "basics"; app.flip = 0; delete app.draft["doc:size"]; app.draft["cat:bandit"] = { value: "add" }; shots.push(await app._prepareContext());
 
 mkdirSync(`${root}design/previews`, { recursive: true });
 const browser = await chromium.launch();

@@ -58,3 +58,20 @@ describe("edit many actors at once (board 108 A, part 3)", () => {
     expect(manyActorRows([hero], cfg).some((r) => r.key.startsWith("attr:") || r.key === "kind")).toBe(false);
   });
 });
+
+describe("categories in Edit many actors (board 109 A)", () => {
+  const cats = [{ id: "undead", name: "Undead" }, { id: "bandit", name: "Bandit" }];
+  const two = [bandit("a", 10, 4, { cats: ["undead"] }), bandit("b", 10, 4, { cats: [] })];
+  it("one Add / Remove row per category on Basics with how many have it", () => {
+    const rows = manyActorRows(two, { ...cfg, categories: cats });
+    const r = rows.find((x) => x.key === "cat:undead");
+    expect(r).toMatchObject({ page: "basics", kind: "choice", choices: ["add", "remove"], now: "1 / 2" });
+  });
+  it("plans only real changes", () => {
+    const rows = manyActorRows(two, { ...cfg, categories: cats });
+    const { ops } = readManyDraft({ "cat:undead": { value: "add" }, "cat:bandit": { value: "remove" } }, rows);
+    expect(planManyActor(two[0], ops).cats).toEqual({});
+    expect(planIsEmpty(planManyActor(two[0], ops))).toBe(true);
+    expect(planManyActor(two[1], ops).cats).toEqual({ undead: true });
+  });
+});

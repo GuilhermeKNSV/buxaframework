@@ -23,6 +23,7 @@
         </span>
       </div>
       {{/each}}
+      {{#if cats}}<div class="bxf-doced__row{{#if cats.changed}} is-checked{{/if}}"><span></span><span class="bxf-doced__lbl">{{localize "BUXA.Cat.Title"}}</span><span class="bxf-doced__in bxf-doced__seg bxf-doced__cats">{{#each cats.rows}}<button type="button" class="{{#if on}}is-on{{/if}}" data-action="bxfDocCat" data-id="{{id}}" style="--c: {{color}}" aria-pressed="{{on}}">{{name}}</button>{{/each}}</span></div>{{/if}}
       {{#if batch}}<p class="bxf-doced__hint">{{localize "BUXA.Doc.BatchHint"}}</p>{{/if}}
     </div>
     {{#if preview}}

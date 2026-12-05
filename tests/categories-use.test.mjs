@@ -24,3 +24,16 @@ describe("actor categories and usage counts (board 109 A)", () => {
     expect(m.has("undead")).toBe(false);
   });
 });
+
+describe("the against bonus sees an actor's own categories (board 109 A)", () => {
+  it("tagged actors and unlinked tokens of them count", async () => {
+    const { createCategoryBoost } = await import("../src/services/category-boost.mjs");
+    const flag = { schemaVersion: 1, list: ["undead"] };
+    const ghoul = { items: [], _source: { flags: { buxaframework: { categories: flag } } } };
+    const token = { items: [], isToken: true, _source: { flags: {} }, baseActor: ghoul };
+    const svc = createCategoryBoost({ progression: { categoryIncs: () => [] } });
+    expect(svc.actorTags(ghoul)).toEqual(["undead"]);
+    expect(svc.actorTags(token)).toEqual(["undead"]);
+    expect(svc.actorTags({ items: [] })).toEqual([]);
+  });
+});

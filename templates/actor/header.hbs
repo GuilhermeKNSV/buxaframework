@@ -20,6 +20,7 @@
       {{#if isName}}{{#if ../kindTag}}<b class="bxf-kt is-{{../kindTag.id}}">{{../kindTag.text}}</b>{{/if}}{{#if ../summonCfg}}<button type="button" class="bxf-btn bxf-sum-cfgbtn" data-summon-cfg>{{localize "BUXA.Summon.Settings"}}</button>{{/if}}{{/if}}
     </label>
     {{/each}}
+    {{#if actorCats}}<div class="bxf-acats">{{#each actorCats.chips}}<span class="bxf-acat" style="--c: {{color}}">{{name}}{{#if ../actorCats.gm}}<button type="button" class="bxf-acat__x" data-acat-off="{{id}}" aria-label="{{../actorCats.removeLabel}} {{name}}">×</button>{{/if}}</span>{{/each}}{{#if actorCats.gm}}<button type="button" class="bxf-acat__add" data-acat-add>+ {{localize "BUXA.Cat.One"}}</button>{{/if}}</div>{{/if}}
   </div>
 </header>
 {{#if summonInfo}}<div class="bxf-suminfo">{{summonInfo}}</div>{{/if}}

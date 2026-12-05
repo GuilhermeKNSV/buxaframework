@@ -6,7 +6,8 @@
  * or Add (moves each actor's own value by that much). An empty box is no change. Attributes are NPC overrides (the
  * quick sheet's numbers): players' attributes come from their points and are left alone.
  *
- * actor snapshot: { id, name, img, type, source, kind, attributes: { [id]: { value, modifier } }, resources: { [id]: max } }
+ * actor snapshot: { id, name, img, type, source, kind, attributes: { [id]: { value, modifier } }, resources: { [id]: max },
+ *   cats: [category id] }  (board 109 A: Basics has one Add / Remove row per category)
  */
 import { FIELDS } from "../editor/doc-edit.mjs";
 import { NPC_KINDS, OVERRIDE_LIMITS } from "../npc/npc.mjs";
@@ -24,13 +25,17 @@ const range = (list) => {
 };
 
 /**
- * The rows for these actors. cfg: { attributes: [{ id, label }], resources: [{ id, label }] }.
+ * The rows for these actors. cfg: { attributes: [{ id, label }], resources: [{ id, label }], categories?: [{ id, name }] }.
  * → [{ key, page, kind: "number" | "choice" | "bool", label?, labelKey?, choices?, now, npcOnly?, step? }]
  */
 export function manyActorRows(actors, cfg) {
   const npcs = actors.filter((a) => a.type === "npc");
   const rows = [];
   if (npcs.length) rows.push({ key: "kind", page: "basics", kind: "choice", labelKey: "BUXA.ManyA.Kind", choices: NPC_KINDS, now: [...new Set(npcs.map((a) => a.kind))].join(", "), npcOnly: true });
+  for (const c of cfg.categories ?? []) {
+    const n = actors.filter((a) => a.cats?.includes(c.id)).length;
+    rows.push({ key: `cat:${c.id}`, page: "basics", kind: "choice", label: c.name, choices: ["add", "remove"], now: `${n} / ${actors.length}`, count: true });
+  }
   for (const r of cfg.resources ?? []) {
     const has = actors.filter((a) => Number.isFinite(a.resources?.[r.id]));
     if (has.length) rows.push({ key: `res:${r.id}`, page: "resources", kind: "number", label: r.label, now: range(has.map((a) => a.resources[r.id])), step: 1 });
@@ -77,15 +82,16 @@ const clamp = (n, [lo, hi]) => Math.min(hi, Math.max(lo, Math.round(n)));
 
 /**
  * One actor's writes. → { doc: { path: value }, kind: string | null, overrides: { [attrId]: { value?, modifier? } },
- * resources: { [id]: max } }  (an NPC-only change skips players; Add starts from the actor's own number)
+ * resources: { [id]: max }, cats: { [categoryId]: true (put on) | false (taken off) } }  (an NPC-only change skips players; Add starts from the actor's own number)
  */
 export function planManyActor(actor, ops) {
-  const out = { doc: {}, kind: null, overrides: {}, resources: {} };
+  const out = { doc: {}, kind: null, overrides: {}, resources: {}, cats: {} };
   const npc = actor.type === "npc";
   const fieldOf = (id) => FIELDS.Actor.find((f) => f.id === id);
   for (const op of ops) {
     const [what, id, part] = op.key.split(":");
     if (what === "kind") { if (npc) out.kind = op.value; continue; }
+    if (what === "cat") { const on = op.value === "add"; if (Boolean(actor.cats?.includes(id)) !== on) out.cats[id] = on; continue; }
     if (what === "res") {
       const cur = actor.resources?.[id];
       if (!Number.isFinite(cur)) continue;
@@ -114,4 +120,4 @@ export function planManyActor(actor, ops) {
   return out;
 }
 
-export const planIsEmpty = (p) => !Object.keys(p.doc).length && !p.kind && !Object.keys(p.overrides).length && !Object.keys(p.resources).length;
+export const planIsEmpty = (p) => !Object.keys(p.doc).length && !p.kind && !Object.keys(p.overrides).length && !Object.keys(p.resources).length && !Object.keys(p.cats ?? {}).length;

@@ -3471,7 +3471,8 @@
       "NpcKind": {
         "npc": "NPC",
         "boss": "Boss",
-        "mob": "Mob"
+        "mob": "Mob",
+        "summon": "Summon"
       }
     },
     "Sb": {
@@ -5400,7 +5401,8 @@
       "Total": "{n} categories",
       "TotalOne": "1 category",
       "Joined": "{n} item(s) joined {name}",
-      "Make": "Make"
+      "Make": "Make",
+      "One": "Category"
     },
     "Form": {
       "Chat": {
@@ -6075,7 +6077,7 @@
         "vision": "Vision"
       },
       "Desc": {
-        "basics": "What kind of NPC they are.",
+        "basics": "What kind of NPC they are, and which categories they are in (Add or Remove for every one picked).",
         "resources": "Set one number for all of them, or Add to move each one's own number.",
         "attributes": "The NPC quick sheet's numbers. Add +2 gives each of them two more.",
         "token": "How their tokens look and behave on the map.",
@@ -6084,6 +6086,10 @@
       "Part": {
         "value": "Value",
         "modifier": "Modifier"
+      },
+      "Cat": {
+        "add": "Add",
+        "remove": "Remove"
       }
     },
     "Clear": {

@@ -1,6 +1,7 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { deepClone } from "../../core/deep.mjs";
 import { readNpc, withKind, withOverride } from "../../core/npc/npc.mjs";
+import { readCategories, readActorCategories, withActorCategory } from "../../core/categories/categories.mjs";
 import { MANY_PAGES, manyActorRows, readManyDraft, planManyActor, planIsEmpty } from "../../core/actors/many-actors.mjs";
 import { notices } from "../base/notices.mjs";
 
@@ -16,10 +17,12 @@ export function actorManyOpener({ api }, BuxaAppMixin, { env, gateway, progressi
   const { HandlebarsApplicationMixin, ApplicationV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
-  const choiceLabel = (key, c) => (key === "kind" ? L(`BUXA.Doc.NpcKind.${c}`) : key === "doc:disposition" ? L(`BUXA.Doc.Disposition.${c}`) : L(`BUXA.Doc.Display.${c}`));
+  const choiceLabel = (key, c) => (key.startsWith("cat:") ? L(`BUXA.ManyA.Cat.${c}`) : key === "kind" ? L(`BUXA.Doc.NpcKind.${c}`) : key === "doc:disposition" ? L(`BUXA.Doc.Disposition.${c}`) : L(`BUXA.Doc.Display.${c}`));
   // What they have now, in words: "Hostile", "On", "Mob, Boss" (a number range stays as it is).
-  const nowText = (row) => (row.now == null || row.now === "" || row.kind === "number" ? row.now ?? "" : row.now.split(", ").map((c) => (row.kind === "bool" ? L(c === "true" ? "BUXA.Config.On" : "BUXA.Config.Off") : choiceLabel(row.key, c))).join(", "));
+  const nowText = (row) => (row.now == null || row.now === "" || row.kind === "number" || row.count ? row.now ?? "" : row.now.split(", ").map((c) => (row.kind === "bool" ? L(c === "true" ? "BUXA.Config.On" : "BUXA.Config.Off") : choiceLabel(row.key, c))).join(", "));
   const npcFlag = (a) => a._source?.flags?.[MODULE_ID]?.npc;
+  const catFlag = (a) => a._source?.flags?.[MODULE_ID]?.categories;
+  const catList = () => { try { return readCategories(env.game.settings.get(MODULE_ID, "categories")).list; } catch { return []; } };
 
   function snapshot(actor) {
     const st = progression.state(actor);
@@ -29,7 +32,8 @@ export function actorManyOpener({ api }, BuxaAppMixin, { env, gateway, progressi
       attributes: Object.fromEntries(Object.entries(st.attributes ?? {}).map(([id, a]) => [id, { value: a.value, modifier: a.modifier }])),
       // A resource whose max is a formula cannot be typed (ADR 0018): it is left out.
       resources: Object.fromEntries((st.resources ?? []).filter((r) => r.formulaMax === undefined).map((r) => [r.id, r.max])),
-      cfg: { attributes: st.cfg?.attributes ?? [], resources: st.cfg?.resources ?? [] }
+      cats: readActorCategories(catFlag(actor)),
+      cfg: { attributes: st.cfg?.attributes ?? [], resources: st.cfg?.resources ?? [], categories: catList() }
     };
   }
 
@@ -83,7 +87,14 @@ export function actorManyOpener({ api }, BuxaAppMixin, { env, gateway, progressi
       const lines = [
         ...cfg.resources.filter((r) => Number.isFinite(a.resources[r.id])).map((r) => ({ label: r.label, now: a.resources[r.id], next: plan.resources[r.id] })),
         ...Object.entries(plan.overrides).flatMap(([id, o]) => Object.entries(o).map(([part, v]) => ({ label: `${cfg.attributes.find((x) => x.id === id)?.label ?? id} ${L(`BUXA.ManyA.Part.${part}`).toLowerCase()}`, now: a.attributes[id]?.[part], next: v })))
-      ].map((l) => ({ ...l, moved: l.next !== undefined && l.next !== l.now }));
+      ];
+      // Board 109 A: its categories before → after.
+      if (Object.keys(plan.cats).length) {
+        const name = (id) => cfg.categories.find((c) => c.id === id)?.name ?? id;
+        const after = [...a.cats.filter((id) => plan.cats[id] !== false), ...Object.keys(plan.cats).filter((id) => plan.cats[id])];
+        lines.push({ label: L("BUXA.Cat.Title"), now: a.cats.map(name).join(", ") || "—", next: after.map(name).join(", ") || "—" });
+      }
+      for (const l of lines) l.moved = l.next !== undefined && l.next !== l.now;
       return {
         n: this.actors.length, count: F("BUXA.ManyA.Count", { n: this.actors.length }), thumbs: this.actors.slice(0, 4).map((x) => x.img), names: this.actors.map((x) => x.name).join(", "),
         nav: pages.map((p) => ({ id: p, label: L(`BUXA.ManyA.Page.${p}`), on: p === this.page, n: ops.filter((o) => rows.find((r) => r.key === o.key)?.page === p).length || "" })),
@@ -141,7 +152,7 @@ export function actorManyOpener({ api }, BuxaAppMixin, { env, gateway, progressi
         const back = {
           doc: Object.fromEntries(Object.keys(plan.doc).map((p) => [p, deepClone(p.split(".").reduce((x, k) => x?.[k], src))])),
           sys: !Object.keys(plan.resources).length ? {} : { "system.resources": deepClone(src.system?.resources ?? null), "system.attributes.hp": deepClone(src.system?.attributes?.hp ?? null) },
-          npc: deepClone(npcFlag(actor)), res: deepClone(src.flags?.[MODULE_ID]?.resources)
+          npc: deepClone(npcFlag(actor)), res: deepClone(src.flags?.[MODULE_ID]?.resources), cats: Object.keys(plan.cats).length ? { flag: deepClone(catFlag(actor)) } : null
         };
         touched.push({ actor, back });
         let ok = true;
@@ -151,12 +162,17 @@ export function actorManyOpener({ api }, BuxaAppMixin, { env, gateway, progressi
           for (const [id, o] of Object.entries(plan.overrides)) next = withOverride(next, id, { ...(readNpc(next).overrides[id] ?? {}), ...o });
           ok = (await gateway.updateFlag(actor, "npc", () => next, { context: { action: "actor-many" } })).ok;
         }
+        if (ok && Object.keys(plan.cats).length) {
+          const next = Object.entries(plan.cats).reduce((f, [id, on]) => withActorCategory(f, id, on), catFlag(actor));
+          ok = (await gateway.updateFlag(actor, "categories", () => next, { context: { action: "actor-many" } })).ok;
+        }
         for (const [id, max] of Object.entries(plan.resources)) if (ok) ok = (await progression.editResource(actor, id, "max", max))?.ok !== false;
         if (!ok) {
           for (const t of touched.reverse()) {
             await gateway.update(t.actor, { ...t.back.doc, ...Object.fromEntries(Object.entries(t.back.sys).filter(([, v]) => v !== null)) }, { context: { action: "actor-many-undo" } });
             if (t.back.npc) await gateway.updateFlag(t.actor, "npc", () => t.back.npc, { context: { action: "actor-many-undo" } });
             if (t.back.res) await gateway.updateFlag(t.actor, "resources", () => t.back.res, { context: { action: "actor-many-undo" } });
+            if (t.back.cats) await gateway.updateFlag(t.actor, "categories", () => t.back.cats.flag, { context: { action: "actor-many-undo" } });
           }
           return notices.error(F("BUXA.Many.Failed", { name: actor.name }));
         }

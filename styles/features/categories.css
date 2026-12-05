@@ -44,4 +44,14 @@
   .bxf .bxf-dir__catuse { color: var(--bxf-ink-muted); font-size: 11.5px; white-space: nowrap; }
   .bxf .bxf-dir__catback { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-bottom: 1px solid var(--bxf-line); }
   .bxf .bxf-dir__catopen { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 8px; border-left: 3px solid var(--c); color: var(--bxf-text-strong); font: 600 13px var(--bxf-font-sans); }
+  /* Board 109 A: an actor's own categories under the name on its sheet. */
+  .bxf .bxf-acats { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+  .bxf .bxf-acat { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-height: 22px; padding: 0 4px 0 8px; border-left: 3px solid var(--c); background: color-mix(in srgb, var(--c) 14%, var(--bxf-surface-1)); color: var(--bxf-text-strong); font: 600 11.5px var(--bxf-font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bxf button.bxf-acat__x { width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; border: none; border-radius: 0; background: none; color: var(--bxf-ink-muted); font: 600 13px/1 var(--bxf-font-sans); box-shadow: none; transition: none; }
+  .bxf button.bxf-acat__x:hover, .bxf button.bxf-acat__x:focus-visible { outline: none; color: var(--bxf-text-strong); background: color-mix(in srgb, var(--c) 30%, transparent); }
+  .bxf button.bxf-acat__add { width: auto; height: 22px; min-height: 0; margin: 0; padding: 0 8px; border: 1px dashed var(--bxf-line-strong); border-radius: 0; background: none; color: var(--bxf-ink-muted); font: 600 11.5px var(--bxf-font-sans); box-shadow: none; transition: none; }
+  .bxf button.bxf-acat__add:hover, .bxf button.bxf-acat__add:focus-visible { outline: none; border-color: var(--bxf-accent); color: var(--bxf-accent); }
+  /* Board 109 A: Quick edit's Categories row (one actor). */
+  .bxf .bxf-doced__cats button { border-left: 3px solid var(--c); }
+  .bxf .bxf-doced__cats button.is-on { border-color: var(--c); background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--bxf-text-strong); }
 }
