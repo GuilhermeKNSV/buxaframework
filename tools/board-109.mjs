@@ -9,13 +9,10 @@ import { foundryHead, BODY_CLASSES } from "./ui-harness.mjs";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const GOLD = "#d9b25a";
 const ICON = (p) => pathToFileURL(`D:/Foundry/Foundry Virtual Tabletop/resources/app/public/icons/${p}`).href;
-const PICS = ["commodities/metal/ingot-iron.webp", "commodities/metal/ingot-copper.webp", "commodities/stone/ore-chunk-grey.webp", "commodities/wood/bark-brown-red.webp", "commodities/leather/fur-beige.webp", "commodities/bones/bone-simple-white.webp"].map(ICON);
 const h2 = (n, t) => `<div class="h2"><i>${n}</i>${t}</div>`;
 const push = (t) => `<div class="fix"><b class="gold">Decision:</b> ${t}</div>`;
 const opt = (k, t, rec) => `<div class="opt${rec ? " rec" : ""}"><b>${k}</b>${rec ? '<span class="r">recommended</span>' : ""}<br>${t}</div>`;
 const inp = (t, w = 160, cls = "") => `<span class="in ${cls}" style="min-width:${w}px">${t}</span>`;
-const lbl = (t, ch) => `<span class="lbl${ch ? " ch" : ""}">${t}${ch ? ' <em class="undo">↺</em>' : ""}</span>`;
-const stack = (n) => `<span class="stk">${PICS.slice(0, 4).map((p) => `<img src="${p}">`).join("")}</span><span class="stkn">${n}</span>`;
 const nav = (rows) => rows.map(([t, s, on, ch]) => `<div class="nv${on ? " on" : ""}"><b>${t}${ch ? `<i class="cdot">${ch}</i>` : ""}</b><small>${s}</small></div>`).join("");
 
 const css = `

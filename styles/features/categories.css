@@ -14,4 +14,24 @@
   .bxf-categories .bxf-catwin__row input[type="color"] { flex: none; width: 28px; height: 24px; padding: 0; border: 0; background: none; }
   .bxf-categories .bxf-catwin__row input[type="text"] { flex: 1; min-width: 0; height: 26px; }
   .bxf-categories .bxf-catwin__new { height: 28px; }
+  /* Board 109 A: Configure's Categories page — one row per category; click to put the item in or out. */
+  .bxf .bxf-catpage { display: flex; flex-direction: column; gap: 10px; }
+  .bxf .bxf-catpage__top { display: flex; gap: 8px; align-items: center; }
+  .bxf .bxf-catpage__top input { flex: 1; min-width: 0; height: 30px; }
+  .bxf .bxf-catrows { display: flex; flex-direction: column; gap: 4px; }
+  .bxf button.bxf-catrow { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto 56px; align-items: center; gap: 10px; width: 100%; height: auto; min-height: 36px; margin: 0; padding: 6px 10px; border: 1px solid var(--bxf-line); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-text-body); font: 500 13.5px var(--bxf-font-sans); text-align: left; }
+  .bxf button.bxf-catrow:hover { border-color: var(--bxf-line-strong); background: var(--bxf-surface-2); }
+  .bxf button.bxf-catrow.is-on { border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, var(--bxf-surface-1)); }
+  .bxf button.bxf-catrow[hidden] { display: none; }
+  .bxf .bxf-catrow__sw { width: 14px; height: 14px; background: var(--c); }
+  .bxf .bxf-catrow b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bxf-text-strong); font-weight: 600; }
+  .bxf .bxf-catrow small { color: var(--bxf-ink-muted); font-size: 12px; white-space: nowrap; }
+  .bxf .bxf-catrow__st { justify-self: end; color: var(--bxf-ink-faint); font-size: 12px; white-space: nowrap; }
+  .bxf .bxf-catrow.is-on .bxf-catrow__st { color: var(--c); font-weight: 700; }
+  .bxf .bxf-catrow .bxf-many__n { grid-column: 3; grid-row: 1; justify-self: end; margin: 0 0 0 auto; }
+  .bxf .bxf-catrow:has(.bxf-many__n) small { display: none; }
+  /* Colour dialog: the palette plus any colour. */
+  .bxf .bxf-catcolor { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0; }
+  .bxf button.bxf-catcolor__sw { width: 28px; height: 28px; min-height: 0; margin: 0; padding: 0; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--c); }
+  .bxf .bxf-catcolor input[type="color"] { width: 44px; height: 28px; padding: 0; border-radius: 0; }
 }

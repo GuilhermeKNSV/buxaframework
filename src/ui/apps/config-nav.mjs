@@ -16,6 +16,8 @@ export function buildConfigNav(c, draft, { L, F, errors = {} }) {
   const add = (tab, label, used, sub = "", err = false) => all.push({ tab, label, used: Boolean(used) || err, sub: used ? sub : "", err });
 
   add("overview", L("BUXA.Config.Group.overview"), true, [c.header?.kind, draft.requirement?.level ? F("BUXA.Item.LevelShort", { level: draft.requirement.level }) : ""].filter(Boolean).join(" · "), Boolean(c.groupErrors?.overview));
+  // Board 109 A: categories have their own page.
+  if (c.cats) add("categories", L("BUXA.Cat.Title"), c.cats.picked?.length, c.cats.summary ?? "");
   const dice = draft.dice ?? [];
   add("fn-dice", L("BUXA.Config.Nav.dice"), dice.length, dice.map((d) => `${d.kind === "range" ? `${d.min ?? 1}–${d.max ?? 10}` : d.kind === "fixed" ? (d.useFormula ? "ƒ" : d.amount ?? 0) : `${d.mode === "fixed" ? d.count : "?"}d${d.faces}`}${d.label ? ` ${d.label}` : ""}`).slice(0, 2).join(" · "), errIn("dice"));
   // Owner 2026-11-30: what every use costs gets its own entry (it was on top of Dice).

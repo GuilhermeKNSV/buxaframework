@@ -142,11 +142,6 @@
               {{#each rarities}}<button type="button" class="bxf-config__rarity{{#if selected}} is-selected{{/if}}" style="--r: {{color}}" data-seg-path="rarity" data-seg-value="{{value}}" aria-pressed="{{selected}}">{{label}}</button>{{/each}}
             </div>
           </div>
-          {{#if cats}}<div class="bxf-field bxf-span3 bxf-cattags"><span>{{localize "BUXA.Cat.Title"}}</span>
-            <div class="bxf-cattags__row">{{#each cats.picked}}<button type="button" class="bxf-catchip" style="--c: {{color}}" data-cat-toggle="{{id}}">{{name}}<i aria-hidden="true">✕</i></button>{{/each}}
-              <input type="text" class="bxf-cattags__add" data-cat-add list="bxf-cat-list" placeholder="{{#if cats.canCreate}}{{localize "BUXA.Cat.AddOrCreate"}}{{else}}{{localize "BUXA.Cat.Add"}}{{/if}}" aria-label="{{localize "BUXA.Cat.Add"}}">
-              <datalist id="bxf-cat-list">{{#each cats.all}}{{#unless on}}<option value="{{name}}"></option>{{/unless}}{{/each}}</datalist>
-              {{#if cats.canCreate}}<button type="button" class="bxf-btn bxf-btn--quiet bxf-cattags__manage" data-cat-manage>{{localize "BUXA.Cat.Manage"}}</button>{{/if}}</div></div>{{/if}}
         </div>
       </div>
       <div class="bxf-card2">
@@ -217,6 +212,15 @@
       </div>
     </section>
 
+    {{!-- Board 109 A: categories get their own page — one row each, click to put this item in or out. --}}
+    {{#if cats}}<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="categories">
+      <header class="bxf-config__head"><div><h2 class="bxf-config__title">{{localize "BUXA.Cat.Title"}}</h2><p class="bxf-config__desc">{{localize "BUXA.Cat.PageDesc"}}</p></div></header>
+      <div class="bxf-card2"><div class="bxf-card2__body bxf-catpage">
+        <div class="bxf-catpage__top"><input type="search" data-cat-find placeholder="{{#if cats.canCreate}}{{localize "BUXA.Cat.FindOrMake"}}{{else}}{{localize "BUXA.Cat.Find"}}{{/if}}" aria-label="{{localize "BUXA.Cat.Find"}}">{{#if cats.canCreate}}<button type="button" class="bxf-btn" data-cat-new>{{localize "BUXA.Cat.New"}}</button>{{/if}}</div>
+        <div class="bxf-catrows" role="list">{{#each cats.rows}}<button type="button" class="bxf-catrow{{#if on}} is-on{{/if}}" style="--c: {{color}}" data-cat-toggle="{{id}}" data-cat-name="{{name}}" aria-pressed="{{on}}"><span class="bxf-catrow__sw" aria-hidden="true"></span><b>{{name}}</b><small>{{use}}</small><span class="bxf-catrow__st">{{#if on}}{{localize "BUXA.Cat.In"}}{{else}}—{{/if}}</span></button>{{/each}}</div>
+        {{#if cats.empty}}<p class="bxf-config__desc">{{localize "BUXA.Cat.NoneYet"}}</p>{{else}}{{#if cats.canCreate}}<p class="bxf-config__desc">{{localize "BUXA.Cat.RightClick"}}</p>{{/if}}{{/if}}
+      </div></div>
+    </section>{{/if}}
     {{!-- FUNCTION --}}
     {{!-- Board 84 A: one panel, four entries in the list (Dice, Bonuses, Stacks, Powers); CSS shows the part picked. --}}
     <section class="bxf-tab-panel bxf-config__panel bxf-config__fnpanel" data-bxf-tab-group="config" data-bxf-tab="fn-dice" data-bxf-tab-also="fn-cost fn-bonuses fn-stacks fn-powers">

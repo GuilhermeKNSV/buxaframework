@@ -124,3 +124,33 @@ export function tagView(setting, rules) {
   const byId = new Map(s.list.map((c) => [c.id, c]));
   return { picked: t.map((id) => byId.get(id)).filter(Boolean), all: s.list.map((c) => ({ ...c, on: t.includes(c.id) })) };
 }
+
+// ── Actor categories (board 109, owner 2026-12-05: "more damage against Spider") ─────────────────
+/**
+ * Actor flag `categories` = { schemaVersion, list: [catId] }: what the actor counts as for "against" bonuses (with its
+ * DNA, forms and summon setup).
+ */
+export function readActorCategories(flag) {
+  if (!isPlainObject(flag) || flag.schemaVersion !== CATEGORIES_VERSION || !Array.isArray(flag.list)) return [];
+  return [...new Set(flag.list.filter((x) => typeof x === "string" && ID.test(x)))].slice(0, CAT_LIMITS.perItem);
+}
+/** The flag with one category put on (on: true), taken off (false) or flipped (undefined). */
+export function withActorCategory(flag, id, on) {
+  const cur = readActorCategories(flag);
+  const has = cur.includes(id);
+  const want = on === undefined ? !has : on;
+  const list = want ? (has ? cur : [...cur, id].slice(0, CAT_LIMITS.perItem)) : cur.filter((x) => x !== id);
+  return { schemaVersion: CATEGORIES_VERSION, list };
+}
+
+/**
+ * How many items and actors use each category, for the lists ("12 items · 4 actors"). items: [rules], actors: [flag].
+ * → Map(id → { items, actors })
+ */
+export function categoryUse(itemRules, actorFlags) {
+  const m = new Map();
+  const bump = (id, k) => { const e = m.get(id) ?? { items: 0, actors: 0 }; e[k] += 1; m.set(id, e); };
+  for (const r of itemRules) for (const id of new Set(tagsOf(r))) bump(id, "items");
+  for (const f of actorFlags) for (const id of readActorCategories(f)) bump(id, "actors");
+  return m;
+}

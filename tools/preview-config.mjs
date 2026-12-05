@@ -130,7 +130,9 @@ context.dnaGrants = buildDnaGrantsView({ L: localize,
   fields: [{ id: "race", label: "Race" }, { id: "subrace", label: "Subrace" }] });
 // Board 84 A: the left list from what this item uses.
 // Board 95 A: category chips on Overview (two picked, one long name).
-context.cats = { picked: [{ id: "sword", name: "Sword", color: "#e07a7a" }, { id: "ma", name: "Martial Arts of the Northern Wind", color: "#e0a35a" }], all: [{ id: "fire", name: "Fire", on: false }], canCreate: true };
+// Board 109 A: the Categories page rows (colour, name, use, In/—).
+context.cats = { picked: [{ id: "sword", name: "Sword", color: "#e07a7a" }, { id: "ma", name: "Martial Arts of the Northern Wind", color: "#e0a35a" }], canCreate: true, summary: "Sword, Martial Arts of the Northern Wind",
+  rows: [["sword", "Sword", "#e07a7a", true, "12 items · 4 actors"], ["ma", "Martial Arts of the Northern Wind", "#e0a35a", true, "3 items"], ["fire", "Fire", "#e0c85a", false, "7 items"], ["undead", "Undead", "#8fa3b8", false, "0 items · 6 actors"]].map(([id, name, color, on, use]) => ({ id, name, color, on, use })) };
 context.nav = buildConfigNav(context, { ...written, stacks: [1, 2, 3, 4, 5] }, { L: localize, F: (k, d) => localize(k).replace(/\{(\w+)\}/g, (_, x) => d[x]), errors: {} });
 const body = Handlebars.compile(readFileSync(`${root}templates/item-config.hbs`, "utf8"))(context) + previewHtml;
 const tabs = readFileSync(`${root}src/ui/base/tab-state.mjs`, "utf8").replace(/export /g, "");
@@ -154,7 +156,7 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
   // ADR 0018: formula boxes (dice rows that are a formula).
   await page.addScriptTag({ content: "{" + stripTT("src/core/formula/formula.mjs") + stripTT("src/ui/base/formula-box.mjs")
     + `\nenhanceFormulaBoxes(document.querySelector('.application'),{names:${JSON.stringify([["a:str", "a", "STR"], ["a:int", "a", "INT"], ["r:hp.max", "r", "Health max"], ["c:kie", "c", "Ki Efetivo"]].map(([ref, kind, label]) => ({ ref, kind, label, long: label })))},sample:{name:'Aria Vel',resolve:(r)=>({str:14,int:20})[r.id]??0}});}` });
-  for (const group of ["roleplay", "evolutions", "overview", "fn-dice", "fn-cost", "fn-bonuses", "fn-stacks", "fn-powers", "dnagrants", "discovery", "charges", "visuals", "access", "shape", "equipment", "worn", "effects", "storage", "skills"]) {
+  for (const group of ["roleplay", "evolutions", "overview", "categories", "fn-dice", "fn-cost", "fn-bonuses", "fn-stacks", "fn-powers", "dnagrants", "discovery", "charges", "visuals", "access", "shape", "equipment", "worn", "effects", "storage", "skills"]) {
     await page.evaluate((g) => window.selectTab(g), group);
     await page.screenshot({ path: `${root}design/previews/config-${group}${label}.png` });
     if (group === "fn-dice") {

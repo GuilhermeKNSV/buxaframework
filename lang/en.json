@@ -5373,7 +5373,22 @@
       "Empty": "No categories yet. Add one below, or type a new one on any item's Overview page.",
       "NewPlaceholder": "New category (Enter)",
       "Manage": "Manage…",
-      "RemoveAsk": "Remove the category “{name}”? Items that have it stop showing it (their other categories stay)."
+      "RemoveAsk": "Remove the category “{name}”? Items that have it stop showing it (their other categories stay).",
+      "PageDesc": "Click a category to put this item in it or take it out. A bonus can point at a whole category (“+10% damage to Sword”).",
+      "FindOrMake": "Find or make a category (Enter)",
+      "Find": "Find a category",
+      "New": "+ New category",
+      "In": "In ✓",
+      "NoneYet": "No categories yet. Write a name above and press Enter.",
+      "RightClick": "Right-click a category to rename, recolour or delete it.",
+      "Rename": "Rename",
+      "Delete": "Delete",
+      "ColorOf": "Colour of {name}",
+      "DeleteAsk": "Delete the category “{name}”? It is on {use}; they stop showing it.",
+      "Items": "{n} items",
+      "ItemsOne": "1 item",
+      "Actors": "{n} actors",
+      "ActorsOne": "1 actor"
     },
     "Form": {
       "Chat": {
