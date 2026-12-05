@@ -10,7 +10,7 @@
   .bxf.bxf-tpz button.bxf-tpz__go { border-color: var(--bxf-accent); background: var(--bxf-accent); color: var(--bxf-surface-0); }
   .bxf.bxf-tpz button.bxf-tpz__go:hover { background: color-mix(in srgb, var(--bxf-accent) 85%, white); }
   .bxf.bxf-tpfade { position: fixed; inset: 0; z-index: 9000; background: var(--bxf-surface-0); opacity: 0; pointer-events: none; transition: opacity 0.4s ease-in-out; }
-  .bxf.bxf-tpfade.is-on { opacity: 1; pointer-events: auto; }
+  .bxf.bxf-tpfade.is-on { opacity: 1; }
   .bxf .bxf-gmd__empty { margin: 0; padding: 4px 2px 8px; color: var(--bxf-ink-muted); font-size: 12px; line-height: 1.45; }
   .bxf .bxf-gmd__form label.bxf-gmd__check input { justify-self: start; width: 16px; height: 16px; margin: 0; }
   @media (prefers-reduced-motion: reduce) { .bxf.bxf-tpz { animation: none; } .bxf.bxf-tpfade { transition-duration: 0.01s; } }

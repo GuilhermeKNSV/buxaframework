@@ -122,6 +122,10 @@ export function installTurnMarker({ env, enabled, style = () => "pointer", boss 
     return undefined;
   };
 
+  // Foundry forgets a destroyed token in turnMarkers only when it has its own marker (Token#_destroy): ours are
+  // dropped here, or every scene change left old tokens and their tickers behind (owner 2026-12-05: lag after teleports).
+  env.Hooks?.on?.("destroyToken", (t) => { if (t?.bxfTurnMarker || env.canvas?.tokens?.turnMarkers?.has?.(t)) drop(t); });
+
   /** Redraw every token's marker (after the setting changes). */
   function refreshAll() {
     for (const t of env.canvas?.tokens?.placeables ?? []) t.renderFlags?.set({ refreshTurnMarker: true });

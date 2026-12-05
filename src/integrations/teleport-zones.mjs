@@ -59,13 +59,19 @@ export function createTeleportZones({ env, gateway, authority = null, L, F, noti
   }
 
   const wait = (ms) => new Promise((r) => env.setTimeout(r, ms));
+  // Owner 2026-12-05: "it breaks and the player or me gets stuck and needs F5". The black screen never blocks the
+  // mouse, and it lifts by itself after FADE_MAX even when no scene change or answer ever comes.
+  const FADE_MAX = 8000;
+  let fadeGuard = null;
   async function fade(on) {
     let el = doc.querySelector(".bxf-tpfade");
     if (!el) { el = doc.createElement("div"); el.className = "bxf bxf-tpfade"; doc.body.append(el); }
     el.getBoundingClientRect();
     el.classList.toggle("is-on", on);
+    env.clearTimeout(fadeGuard);
+    fadeGuard = on ? env.setTimeout(() => { fadeAfterArrival = false; fade(false); }, FADE_MAX) : null;
     await wait(on ? 420 : 520);
-    if (!on) el.remove();
+    if (!on && !el.classList.contains("is-on")) el.remove();
   }
 
   const offsetIn = (token, from) => {
