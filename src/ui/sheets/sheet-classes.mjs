@@ -346,7 +346,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
   const ShowcaseConfig = looks ? createShowcaseConfigClass(applications, BuxaAppMixin, { env, looks, pickMusic }) : null;
   const LooksWindow = looks ? createLooksWindowClass(applications, BuxaAppMixin, { env, looks, openShowcase: (a, id) => ShowcaseConfig.open(a, id) }) : null;
   // ADR 0017 / board 86: the DNA tab and the DNA header fields.
-  const dnaTab = registry ? createDnaTab({ env, gateway, registry }) : null;
+  const dnaTab = registry ? createDnaTab({ env, gateway, registry, cardHtml: (item) => cardHtml(item) }) : null;
   if (dnaTab) { invTab?.setDnaDrop?.((sheet, item) => dnaTab.drop(sheet, item)); addCanvasDropGuard((data) => dnaTab.canvasDrop(data)); }
   const DnaSettings = dnaTab ? createDnaSettingsClass(applications, BuxaAppMixin, { env, registry, dnaTab }) : null;
   // ADR 0017 phase 2: items and skills give, lend and evolve DNA.

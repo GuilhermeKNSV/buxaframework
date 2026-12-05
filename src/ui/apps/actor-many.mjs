@@ -30,8 +30,8 @@ export function actorManyOpener({ api }, BuxaAppMixin, { env, gateway, progressi
       id: actor.id, name: actor.name, img: actor.img, type: actor.type, source: actor._source,
       kind: actor.type === "npc" ? readNpc(npcFlag(actor)).kind : null,
       attributes: Object.fromEntries(Object.entries(st.attributes ?? {}).map(([id, a]) => [id, { value: a.value, modifier: a.modifier }])),
-      // A resource whose max is a formula cannot be typed (ADR 0018): it is left out.
-      resources: Object.fromEntries((st.resources ?? []).filter((r) => r.formulaMax === undefined).map((r) => [r.id, r.max])),
+      // A resource whose max is a formula cannot be typed (ADR 0018) on players; an NPC takes the GM's number.
+      resources: Object.fromEntries((st.resources ?? []).filter((r) => r.formulaMax === undefined || actor.type === "npc").map((r) => [r.id, r.max])),
       cats: readActorCategories(catFlag(actor)),
       cfg: { attributes: st.cfg?.attributes ?? [], resources: st.cfg?.resources ?? [], categories: catList() }
     };

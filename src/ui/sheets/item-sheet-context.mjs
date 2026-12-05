@@ -8,6 +8,7 @@ import { buildItemView } from "../../core/items/view.mjs";
 import { chargeState } from "../../core/items/uses.mjs";
 import { giveIcon } from "../base/gives.mjs";
 import { damageColorOf } from "../../core/items/damage-types.mjs";
+import { costText as useCostText, paysSomething } from "../../core/items/roll-plan.mjs";
 import { richText, isRich } from "../../core/items/rich-text.mjs";
 import { descriptionLook } from "../../core/items/writing.mjs";
 
@@ -104,9 +105,9 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
       give: giveIcon({ kind: "resource", key: rules.onUse[i].resource, field: "value" }), iconSvg: "", style: "" });
   }
   // Owner 2026-11-29: what a use costs (the item's own cost; a roll's cost added or paid instead), like a when-used line.
-  const costLine = (c, cond) => lines.push({ kind: "use", value: `−${c.amount}`, text: resourceLabel(c.resource), condition: cond, tone: "down", give: giveIcon({ kind: "resource", key: c.resource, field: "value" }), iconSvg: "", style: "" });
-  if (rules.useCost?.resource && rules.useCost.amount > 0) costLine(rules.useCost, localize("BUXA.Item.CostToUse"));
-  for (const d of rules.dice ?? []) if (d.cost?.resource && d.cost.amount > 0 && d.discovery !== "hidden" && d.discovery !== "gmOnly") costLine(d.cost, format(d.cost.mode === "replace" ? "BUXA.Item.CostRollInstead" : "BUXA.Item.CostRoll", { roll: d.name || d.label || "" }));
+  const costLine = (c, cond) => lines.push({ kind: "use", value: `−${useCostText(c, localize)}`, text: resourceLabel(c.resource), condition: cond, tone: "down", give: giveIcon({ kind: "resource", key: c.resource, field: "value" }), iconSvg: "", style: "" });
+  if (paysSomething(rules.useCost)) costLine(rules.useCost, localize("BUXA.Item.CostToUse"));
+  for (const d of rules.dice ?? []) if (paysSomething(d.cost) && d.discovery !== "hidden" && d.discovery !== "gmOnly") costLine(d.cost, format(d.cost.mode === "replace" ? "BUXA.Item.CostRollInstead" : "BUXA.Item.CostRoll", { roll: d.name || d.label || "" }));
   // Board 95: a form says how long it lasts and what it costs to keep up.
   if (rules.kind === "form") {
     const fm = rules.form ?? {};

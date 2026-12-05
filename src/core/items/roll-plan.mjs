@@ -7,16 +7,26 @@ import { isPlainObject } from "../deep.mjs";
  * dice entry.cost: { resource, amount, mode } — what this roll spends from a resource (paid only when it is rolled).
  *   mode "add" (default): on top of the item's own cost · "replace": instead of the item's own cost.
  * rules.useCost: { resource, amount } — what every use of the item or skill spends (owner 2026-11-29).
+ * Both costs may say how the amount is worked out (owner 2026-12-05), cost.kind:
+ *   "flat" (default) the amount · "current" amount % of what the user has now · "max" amount % of the resource's
+ *   total (they need that much) · "half" half of what they have now · "roll" a roll (cost.roll, e.g. "1d6+2").
  */
 export const ROLL_USES = Object.freeze(["each", "sum", "pick"]);
 export const COST_MODES = Object.freeze(["add", "replace"]);
+export const COST_KINDS = Object.freeze(["flat", "current", "max", "half", "roll"]);
+const COST_ROLL = /^\d{1,3}d\d{1,4}(\s*[+-]\s*\d{1,6})?$/i;
+const kindOf = (c) => (COST_KINDS.includes(c?.kind) ? c.kind : "flat");
 
 function costErrors(c, f, err) {
   if (c === undefined || c === null) return;
   if (!isPlainObject(c)) return err(f, "a resource and an amount");
   const amount = c.amount ?? 0;
-  if (!(Number.isInteger(amount) && amount >= 0 && amount <= 999999)) err(`${f}.amount`, "0 to 999999");
-  else if (amount > 0 && (typeof c.resource !== "string" || !c.resource)) err(`${f}.resource`, "pick a resource");
+  const kind = kindOf(c);
+  if (c.kind !== undefined && !COST_KINDS.includes(c.kind)) err(`${f}.kind`, "a number, % of now, % of total, half or a roll");
+  if (kind === "current" || kind === "max") { if (!(Number.isInteger(amount) && amount >= 0 && amount <= 100)) err(`${f}.amount`, "0 to 100 %"); }
+  else if (kind === "roll") { if (!COST_ROLL.test(String(c.roll ?? "").trim())) err(`${f}.roll`, "a roll like 1d6 or 2d4+1"); }
+  else if (kind === "flat" && !(Number.isInteger(amount) && amount >= 0 && amount <= 999999)) err(`${f}.amount`, "0 to 999999");
+  if (paysSomething({ ...c, resource: "x" }) && (typeof c.resource !== "string" || !c.resource)) err(`${f}.resource`, "pick a resource");
   if (c.mode !== undefined && !COST_MODES.includes(c.mode)) err(`${f}.mode`, "add or replace");
 }
 
@@ -74,7 +84,50 @@ export function planRolls(rules, entries, choice = null) {
   return { mode, chosen: list, ask: false };
 }
 
-const paysSomething = (c) => isPlainObject(c) && c.resource && c.amount > 0;
+export function paysSomething(c) {
+  if (!isPlainObject(c)) return false;
+  const kind = kindOf(c);
+  if (kind === "half") return Boolean(c.resource);
+  if (kind === "roll") return Boolean(c.resource) && COST_ROLL.test(String(c.roll ?? "").trim());
+  return Boolean(c.resource) && c.amount > 0;
+}
+
+/**
+ * The costs of a use before they are worked out (owner 2026-12-05): the item's own cost unless a chosen roll replaces
+ * it, then each chosen roll's. → [{ resource, kind, amount, roll }]
+ */
+export function costParts(rules, chosen) {
+  const replacing = chosen.some((e) => paysSomething(e.cost) && e.cost.mode === "replace");
+  const list = [...(!replacing && paysSomething(rules?.useCost) ? [rules.useCost] : []), ...chosen.map((e) => e.cost).filter(paysSomething)];
+  return list.map((c) => ({ resource: c.resource, kind: kindOf(c), amount: c.amount ?? 0, roll: kindOf(c) === "roll" ? String(c.roll).trim() : null }));
+}
+
+/**
+ * What those parts take, added up per resource. have(resource) → { value, max }; rollTotal(formula) → number (async ok).
+ * Percent and half round up, so a cost is never 0 while there is something to pay. → [{ resource, amount }]
+ */
+export async function priceCosts(parts, { have, rollTotal }) {
+  const by = new Map();
+  for (const p of parts) {
+    const r = have(p.resource) ?? { value: 0, max: 0 };
+    const n = p.kind === "current" ? Math.ceil(((r.value ?? 0) * p.amount) / 100)
+      : p.kind === "max" ? Math.ceil(((r.max ?? 0) * p.amount) / 100)
+        : p.kind === "half" ? Math.ceil((r.value ?? 0) / 2)
+          : p.kind === "roll" ? Math.max(0, Math.floor(Number(await rollTotal(p.roll)) || 0))
+            : p.amount;
+    if (n > 0) by.set(p.resource, (by.get(p.resource) ?? 0) + n);
+  }
+  return [...by].map(([resource, amount]) => ({ resource, amount }));
+}
+
+/** A cost in words for the card: "5", "10% of now", "25% of total", "half", "1d6". */
+export function costText(c, L) {
+  const kind = kindOf(c);
+  if (kind === "flat") return String(c.amount ?? 0);
+  if (kind === "roll") return String(c.roll ?? "");
+  if (kind === "half") return L("BUXA.Config.CostKindShort.half");
+  return `${c.amount ?? 0}% ${L(`BUXA.Config.CostKindShort.${kind}`)}`;
+}
 
 /** What the chosen rolls cost, added up per resource. → [{ resource, amount }] */
 export function rollCosts(chosen) {

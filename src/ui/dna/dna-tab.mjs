@@ -1,3 +1,4 @@
+import { wireItemTooltip } from "../base/item-tooltip.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
 import { readDna, setActive, forget, fitsOf, dnaFieldsOf, canSwitch, isDnaKind, fieldFor, DNA_VERSION } from "../../core/dna/dna.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
@@ -11,9 +12,9 @@ import { buildDnaView } from "./dna-view.mjs";
  * - Search and a filter per field; double-click a DNA opens its sheet.
  * - GM right-click a DNA: Make active in a field, Remove (asks first; the DNA item is deleted and leaves every field).
  * The actor's own flag is written by its owner through the write gateway (no other actor is touched).
- * deps: { env, gateway, registry }
+ * deps: { env, gateway, registry, cardHtml?(item) → Promise<html> (the item hover card) }
  */
-export function createDnaTab({ env, gateway, registry }) {
+export function createDnaTab({ env, gateway, registry, cardHtml = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const ui = new WeakMap();
@@ -84,8 +85,20 @@ export function createDnaTab({ env, gateway, registry }) {
     }
   }
 
+  /** The DNA item a card, a DNA field or a header DNA field stands for (a field: its active DNA). */
+  function itemOf(actor, el) {
+    if (el.dataset.dnaOwn) return actor.items.get(el.dataset.dnaOwn) ?? null;
+    const fieldId = el.dataset.dnaHead ?? el.dataset.dnaField;
+    const id = fieldId ? readDna(actor._source?.flags?.[MODULE_ID]?.dna).active[fieldId] : null;
+    return id ? actor.items.get(id) ?? null : null;
+  }
+
   function wire(sheet) {
     const root = sheet.element;
+    // Owner 2026-12-05: hovering a DNA (its card, its field, or the field on top of the sheet) shows the item card.
+    if (cardHtml) wireItemTooltip(root, { scope: sheet.bxfScope, selector: "[data-dna-own], [data-dna-head], [data-dna-field]",
+      build: (el) => { const item = itemOf(sheet.actor, el); return item ? cardHtml(item) : null; },
+      isSheetOpen: (el) => itemOf(sheet.actor, el)?.sheet?.rendered === true });
     sheet.bxfScope.listen(root, "click", (e) => {
       const head = e.target.closest?.("[data-dna-head]");
       if (head) { e.preventDefault(); return root.querySelector('[data-bxf-tab="dna"].bxf-tab')?.click(); }

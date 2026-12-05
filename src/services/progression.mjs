@@ -6,7 +6,7 @@ import { MODULE_ID } from "../data/module.mjs";
 import { readLedger, levelOf, availableOf, awardsOf, spentOf, POOLS, addAward, addSpend, removeSpend } from "../core/progression/ledger.mjs";
 import { spendPoints, refundPoints, changeLevel, claimRebirth, recalculate } from "../core/progression/actions.mjs";
 import { attributeState, proficiencyState } from "../core/progression/stats.mjs";
-import { resourceState, editResource as editResourceMath, levelResourceChange, LINK_PATHS } from "../core/progression/resources.mjs";
+import { resourceState, editResource as editResourceMath, levelResourceChange, LINK_PATHS, baseMaxFor } from "../core/progression/resources.mjs";
 import { getPath } from "../core/forms.mjs";
 import { readInstance, instanceIncreases } from "../core/effects/instances.mjs";
 import { readLoadout, slottedSkillIds, isSkillKind } from "../core/skills/skills.mjs";
@@ -101,6 +101,8 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
    * write there is dropped. NPCs, bosses, mobs and summons keep those resources in Buxa's actor flag instead.
    */
   const linkOf = (actor, res) => (["primary", "secondary", "tertiary"].includes(res.link) && actor?.type !== "character" ? "buxa" : res.link);
+  // Owner 2026-12-05: an NPC's max the GM typed wins over a formula max (players keep the formula).
+  const npcMaxOf = (actor) => { const f = actor?.type === "npc" ? actor._source?.flags?.[MODULE_ID]?.npcMax : null; return f?.schemaVersion === 1 && f.values && typeof f.values === "object" ? f.values : {}; };
   function storedResource(actor, res) {
     if (linkOf(actor, res) === "buxa") return actor._source?.flags?.[MODULE_ID]?.resources?.[res.id];
     const p = LINK_PATHS[res.link];
@@ -133,9 +135,15 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     const calculated = (cfg.calculated ?? []).map((c) => ({ id: c.id, label: c.label, tag: c.tag, show: c.show !== false, value: values[c.id] ?? 0, problem: problems[c.id] ?? null }));
     // ADR 0018: a resource whose max is a formula (Vida = 10 + RES × 2); item bonuses still add on top.
     const scope = resolverFor(base, values);
+    const gmMax = npcMaxOf(actor);
     for (const r of cfg.resources) {
       const maxFormula = resourceMaxFormula(r);
       if (!maxFormula) continue;
+      if (Number.isFinite(gmMax[r.id])) {
+        const j = resources.findIndex((x) => x.id === r.id);
+        if (j >= 0) resources[j] = { ...resourceState(r, { value: storedResource(actor, r)?.value, max: gmMax[r.id] }, bonusFor("resource", r.id)), sources: resources[j].sources };
+        continue;
+      }
       const i = resources.findIndex((x) => x.id === r.id);
       const parsed = parseFormula(maxFormula);
       if (i < 0 || !parsed.ok || !parsed.ast) continue;
@@ -336,6 +344,20 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     const res = cfg.resources.find((r) => r.id === id);
     if (!res) return { ok: false, reason: "unknown-target" };
     const { bonusFor } = bonusIndex(actor);
+    // An NPC whose max is a formula: the typed max is kept as the GM's number (the formula no longer replaces it).
+    if (field === "max" && actor.type === "npc" && resourceMaxFormula(res) && Number.isFinite(value) && value >= 0) {
+      const base = baseMaxFor(value, bonusFor("resource", id));
+      if (base === null) return { ok: true, changed: false };
+      const saved = await gateway.updateFlag(actor, "npcMax", (cur) => ({ schemaVersion: 1, values: { ...(cur?.schemaVersion === 1 ? cur.values : {}), [id]: base } }), { context: { action: "resource-edit" } });
+      if (saved?.ok === false) return saved;
+      const st = state(actor).resources.find((r) => r.id === id);
+      const ch = { max: base, ...(res.refillOnMax || (st && st.value > st.max) ? { value: st?.max ?? base } : {}) };
+      if (linkOf(actor, res) === "buxa") return gateway.updateFlag(actor, "resources", (cur) => ({ ...(cur ?? {}), [id]: { ...storedResource(actor, res), ...ch } }), { context: { action: "resource-edit" } });
+      const changes = {};
+      setNested(changes, LINK_PATHS[res.link].max, ch.max);
+      if ("value" in ch) setNested(changes, LINK_PATHS[res.link].value, ch.value);
+      return gateway.update(actor, changes, { context: { action: "resource-edit" } });
+    }
     const ch = editResourceMath(res, storedResource(actor, res), bonusFor("resource", id), { field, value });
     if (!ch) return { ok: true, changed: false };
     if (linkOf(actor, res) === "buxa") {

@@ -341,5 +341,8 @@
 /* Board 92: a roll's cost and how a use rolls several. */
 @layer bxf.features {
   .bxf .window-content .bxf-rollcost { width: 72px; max-width: 72px; flex: 0 0 72px; }
+  /* Owner 2026-12-05: a cost as a percent or a roll. */
+  .bxf .window-content .bxf-costroll { width: 96px; max-width: 96px; flex: 0 0 96px; }
+  .bxf .bxf-costpct { flex: none; align-self: center; color: var(--bxf-ink-muted); font: 600 12px var(--bxf-font-sans); }
   .bxf .bxf-rolluse { margin-top: 4px; }
 }

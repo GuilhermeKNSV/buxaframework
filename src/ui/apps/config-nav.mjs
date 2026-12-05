@@ -1,3 +1,4 @@
+import { costText } from "../../core/items/roll-plan.mjs";
 import { buildDnaGrantsView } from "./dna-grant-config.mjs";
 /**
  * Configure's left list (board 84 A, owner 2026-11-27: "I get lost"; no questionnaire). Pure.
@@ -23,7 +24,7 @@ export function buildConfigNav(c, draft, { L, F, errors = {} }) {
   // Owner 2026-11-30: what every use costs gets its own entry (it was on top of Dice).
   const costPick = (c.useCost?.resources ?? []).find((o) => o.selected && o.value);
   const itemPick = (c.useItem?.items ?? []).find((o) => o.selected && o.value);
-  const costSub = [costPick ? `${draft.useCost?.amount ?? 0} ${costPick.label}` : "", itemPick ? `${draft.useItem?.amount ?? 1} ${itemPick.label}` : ""].filter(Boolean).join(" · ");
+  const costSub = [costPick ? `${costText(draft.useCost ?? {}, L)} ${costPick.label}` : "", itemPick ? `${draft.useItem?.amount ?? 1} ${itemPick.label}` : ""].filter(Boolean).join(" · ");
   add("fn-cost", L("BUXA.Config.Nav.cost"), costPick || itemPick, costSub, errIn("useCost", "useItem"));
   const inc = draft.increases ?? [];
   add("fn-bonuses", L("BUXA.Config.Nav.bonuses"), inc.length, n("BUXA.Config.Nav.nBonuses", inc.length), errIn("increases", "onUse"));

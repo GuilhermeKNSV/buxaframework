@@ -27,6 +27,18 @@ export function diceEdit(draft, path, raw, { label }) {
     return { ...draft, useCost: { amount: draft.useCost?.amount ?? 1, ...draft.useCost, resource: raw } };
   }
   if (path === "useCost.amount" && !draft.useCost) return draft;
+  // Owner 2026-12-05: how a cost is worked out; a percent starts at 10 %, a roll at 1d6.
+  const kind = /^(useCost|dice\.\d+\.cost)\.kind$/.exec(path);
+  if (kind) {
+    const base = kind[1];
+    const cur = base === "useCost" ? draft.useCost : draft.dice[Number(base.split(".")[1])]?.cost;
+    if (!cur) return draft;
+    const next = { ...cur, kind: raw };
+    if ((raw === "current" || raw === "max") && !(cur.amount >= 1 && cur.amount <= 100)) next.amount = 10;
+    if (raw === "roll" && !cur.roll) next.roll = "1d6";
+    if (raw === "flat" && !(cur.amount >= 1)) next.amount = 1;
+    return setPath(draft, base, next);
+  }
   if (/^dice\.\d+\.cost\.mode$/.test(path)) return setPath(draft, path, raw === "replace" ? "replace" : "add");
   return null;
 }

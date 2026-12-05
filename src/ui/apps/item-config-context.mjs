@@ -153,7 +153,7 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
     const summary = [parts.join(" "), roll === "normal" ? "" : L(`BUXA.Config.Summary.${roll}`)].filter(Boolean).join(" · ");
     const isMain = (draft.display?.mainDice ?? args.defaults?.item?.mainDice ?? "first") === src.id || ((draft.display?.mainDice ?? args.defaults?.item?.mainDice ?? "first") === "first" && i === 0);
     // Board 92: what this roll costs when it is rolled.
-    const cost = { resources: [{ value: "", label: L("BUXA.Config.NoCost"), selected: !src.cost?.resource }, ...resources.map((r) => ({ value: r.id, label: r.label, selected: r.id === src.cost?.resource }))], amount: src.cost?.amount ?? 0, on: Boolean(src.cost?.resource),
+    const cost = { resources: [{ value: "", label: L("BUXA.Config.NoCost"), selected: !src.cost?.resource }, ...resources.map((r) => ({ value: r.id, label: r.label, selected: r.id === src.cost?.resource }))], amount: src.cost?.amount ?? 0, on: Boolean(src.cost?.resource), ...costKindView(src.cost, L),
       // Owner 2026-11-29: on top of the item's own cost, or instead of it.
       modes: ["add", "replace"].map((v) => ({ value: v, label: L(`BUXA.Config.CostMode.${v}`), selected: (src.cost?.mode ?? "add") === v })) };
     return { ...d, summary, isMain, cost, title: src.label || L("BUXA.Config.Untitled") };
@@ -222,7 +222,7 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
     // Owner 2026-11-29: what every use of the item or skill costs.
     // Owner 2026-11-29: an item this one needs (and may use up) to be used.
     useItem: useItemView(draft, materialChoices ?? [], L),
-    useCost: { resources: [{ value: "", label: L("BUXA.Config.NoCost"), selected: !draft.useCost?.resource }, ...resources.map((r) => ({ value: r.id, label: r.label, selected: r.id === draft.useCost?.resource }))], amount: draft.useCost?.amount ?? 1, on: Boolean(draft.useCost?.resource), err: args.errors?.["useCost.amount"] ?? args.errors?.["useCost.resource"] ?? "" },
+    useCost: { resources: [{ value: "", label: L("BUXA.Config.NoCost"), selected: !draft.useCost?.resource }, ...resources.map((r) => ({ value: r.id, label: r.label, selected: r.id === draft.useCost?.resource }))], amount: draft.useCost?.amount ?? 1, on: Boolean(draft.useCost?.resource), ...costKindView(draft.useCost, L), err: args.errors?.["useCost.amount"] ?? args.errors?.["useCost.resource"] ?? "" },
     rollUse: draft.dice.length > 1 ? ["each", "sum", "pick"].map((v) => ({ value: v, label: L(`BUXA.Config.RollUse.${v}`), selected: (draft.rollUse ?? "each") === v })) : null,
     bonuses,
     effects,
@@ -291,4 +291,13 @@ function alsoView(also, L) {
   const known = !key || profs.some((p) => p.key === key);
   const alsoOpts = [{ value: "", label: L("BUXA.Config.AlsoNone"), selected: !key }, ...profs.map((p) => ({ value: p.key, label: p.label, selected: p.key === key })), ...(known ? [] : [{ value: key, label: key, selected: true }])];
   return { alsoOpts, showAlso: profs.length > 0 || Boolean(key) };
+}
+
+/** Owner 2026-12-05: how a cost is worked out (a number, % of now, % of total, half, a roll) and which box shows. */
+function costKindView(c, L) {
+  const kind = ["flat", "current", "max", "half", "roll"].includes(c?.kind) ? c.kind : "flat";
+  return {
+    kinds: ["flat", "current", "max", "half", "roll"].map((k) => ({ value: k, label: L(`BUXA.Config.CostKind.${k}`), selected: k === kind })),
+    showAmount: kind === "flat" || kind === "current" || kind === "max", isPercent: kind === "current" || kind === "max", isRoll: kind === "roll", roll: c?.roll ?? ""
+  };
 }

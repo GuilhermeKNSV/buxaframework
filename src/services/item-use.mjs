@@ -2,7 +2,7 @@ import { MODULE_ID } from "../data/module.mjs";
 import { canUse, spendOne, exhaustOutcome, readUsed, restoreBy, buttonCost, chargeState } from "../core/items/uses.mjs";
 import { resolveDice } from "../core/items/dice.mjs";
 import { rollableDice } from "../core/items/template.mjs";
-import { planRolls, useCosts, rollText, flatText } from "../core/items/roll-plan.mjs";
+import { planRolls, costParts, priceCosts, rollText, flatText } from "../core/items/roll-plan.mjs";
 import { boostFormula, boostCosts } from "../core/categories/categories.mjs";
 import { runTransaction } from "./transactions.mjs";
 import { readPlacements } from "../core/inventory/board.mjs";
@@ -166,7 +166,12 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
       // Board 95 A: category bonuses of the user (things in Sword +2 damage, Magic costs 2 less…).
       const boost = item.actor && catBoost ? catBoost(item, rules) : null;
       const up = (e, text) => (boost ? boostFormula(text, boost.forPurpose(e.purpose ?? "damage")) : text);
-      const costs = item.actor && resources ? (boost ? boostCosts(useCosts(rules, plan.chosen), boost.cost) : useCosts(rules, plan.chosen)) : [];
+      // Owner 2026-12-05: a cost can be a number, a % of what they have or of the total, half, or a roll.
+      let priced = [];
+      if (item.actor && resources) {
+        try { priced = await priceCosts(costParts(rules, plan.chosen), { have: (id) => resources.get(item.actor, id), rollTotal: async (f) => (await roll(f))?.total ?? 0 }); } catch (error) { logger?.error("cost roll failed", error); return { ok: false, reason: "roll-failed" }; }
+      }
+      const costs = boost ? boostCosts(priced, boost.cost) : priced;
       for (const c of costs) if ((resources.get(item.actor, c.resource)?.value ?? 0) < c.amount) return { ok: false, reason: "cannot-afford", cost: c };
       const spent = await spend(item, rules);
       if (!spent.ok) return spent;

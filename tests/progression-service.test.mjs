@@ -93,6 +93,18 @@ describe("progression service", () => {
     await svc.editResource(actor, "hp", "max", 30);
     expect(actor._source.system.attributes.hp.max).toBe(30);
   });
+  it("an NPC's typed max wins over a formula max; a player keeps the formula (owner 2026-12-05)", async () => {
+    for (const type of ["npc", "character"]) {
+      const { cfg, actor, svc } = setup({ type });
+      const hp = cfg.resources.find((r) => r.id === "hp");
+      Object.assign(hp, { maxSource: "formula", maxFormula: "10 + 5" });
+      expect(svc.state(actor).resources.find((r) => r.id === "hp").max).toBe(15);
+      await svc.editResource(actor, "hp", "max", 40);
+      const after = svc.state(actor).resources.find((r) => r.id === "hp");
+      if (type === "npc") { expect(after.max).toBe(40); expect(after.formulaMax).toBeUndefined(); expect(actor._source.system.attributes.hp.max).toBe(40); }
+      else expect(after.max).toBe(15);
+    }
+  });
   it("only the GM can award points", async () => {
     const { actor, svc } = setup();
     expect((await svc.award(actor, { pool: "attribute", amount: 5 })).reason).toBe("not-allowed");

@@ -84,14 +84,23 @@ export function manyChanges(base, draft) {
 
 export const changeCount = (c) => c.set.length + c.unset.length + c.add.length + c.remove.length;
 
-/** One item's rules with the changes on top. */
-export function applyMany(rules, c) {
+/**
+ * One item's rules with the changes on top. newKey(): a fresh stack key. The stack key is an item's identity (only
+ * items with the same key stack together), so it is never copied from one item to the others: an item keeps its own
+ * key, and one that becomes stackable here gets a new one (owner 2026-12-05: 30 items made stackable at once all got
+ * the first item's key and every different item merged into one stack).
+ */
+export function applyMany(rules, c, { newKey = null } = {}) {
   let out = deepClone(rules);
   for (const { path, value } of c.set) out = setPath(out, path, deepClone(value));
   for (const path of c.unset) out = unsetPath(out, path);
   if (c.add.length || c.remove.length) {
     const tags = [...new Set([...tagsOf(out).filter((id) => !c.remove.includes(id)), ...c.add])];
     if (tags.length) out.categories = tags; else delete out.categories;
+  }
+  if (out.stack && c.set.some((s) => s.path === "stack" || s.path.startsWith("stack."))) {
+    const own = rules?.stack?.key ?? newKey?.();
+    if (own) out.stack = { ...out.stack, key: own };
   }
   return out;
 }

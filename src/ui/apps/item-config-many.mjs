@@ -193,7 +193,7 @@ export function withManyEdit(Base, { env, gateway, itemDisplay, saveForAll, draf
       const plans = [];
       for (const [i, item] of this.items.entries()) {
         const raw = flagOf(item);
-        const rules = { ...stripForKind(applyMany(this.#start(i, editableRules(raw, itemDisplay?.()?.newItem ?? {})), c)), schemaVersion: ITEM_RULES_VERSION };
+        const rules = { ...stripForKind(applyMany(this.#start(i, editableRules(raw, itemDisplay?.()?.newItem ?? {})), c, { newKey: () => `stk${env.foundry.utils.randomID(12)}` })), schemaVersion: ITEM_RULES_VERSION };
         const problems = validateItemRules(rules);
         if (problems.length) return notices.warn(F("BUXA.Many.Bad", { name: item.name, problem: problems[0] }));
         plans.push({ item, raw: deepClone(raw), old: readItemRules(raw), rules });

@@ -860,7 +860,20 @@
       "UseItemMissing": "You need {n} × {name} for this.",
       "UseItemShort": "Not enough of the needed item was left to use up.",
       "AlsoAdd": "Also add",
-      "AlsoNone": "Nothing"
+      "AlsoNone": "Nothing",
+      "CostHow": "How much",
+      "CostKind": {
+        "flat": "A number",
+        "current": "% of what they have",
+        "max": "% of their total",
+        "half": "Half of what they have",
+        "roll": "A roll"
+      },
+      "CostKindShort": {
+        "current": "of what they have",
+        "max": "of their total",
+        "half": "half"
+      }
     },
     "Roll": {
       "advantage": "Advantage",
@@ -6105,6 +6118,9 @@
         "all": "Cleared everything",
         "keep": "Cleared (kept name, picture, rarity)"
       }
+    },
+    "Stack": {
+      "Repaired": "{n} item(s) had the same stack identity as a different item and stacked with it. Each now stacks only with itself."
     }
   }
 }

@@ -456,6 +456,13 @@ export function createDirectoryClass(applications, cfg) {
       this.#clearSelection();
     }
     /** Duplicate (owner 2026-12-05): the same copy Foundry's right-click Duplicate makes, for each; the copies stay picked. */
+    /** A duplicate is a new item of its own: it gets a fresh stack key, so it never stacks with the original. */
+    _prepareDuplicateData(doc) {
+      const data = super._prepareDuplicateData(doc);
+      if (type === "Item" && doc._source?.flags?.[MODULE_ID]?.item?.stack?.key) data.flags = { [MODULE_ID]: { item: { stack: { key: `stk${env.foundry.utils.randomID(12)}` } } } };
+      return data;
+    }
+
     static async #selCopy() {
       const docs = this.#copyable();
       const made = [];
