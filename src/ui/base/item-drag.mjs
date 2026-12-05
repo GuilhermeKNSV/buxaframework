@@ -422,7 +422,12 @@ export function makeItemDrag(root, o) {
     }
     if (inRoot(under)) return goHome(d, true);
     clearHover(d);
-    const ok = await o.onDropOutside({ id: d.id, clientX: e.clientX, clientY: e.clientY, target: under });
+    // Owner 2026-12-05: a player dropped on the map and the drag never ended for them (ghost and range ring stuck, the
+    // follow loop running every frame). Released: stop following and hide the ring now; a failed drop goes home.
+    cancelAnimationFrame(d.raf);
+    if (d.outside) { d.outside = false; o.onOutsideEnd?.(); }
+    let ok = false;
+    try { ok = await o.onDropOutside({ id: d.id, clientX: e.clientX, clientY: e.clientY, target: under }); } catch (err) { console.warn("Buxa | drop outside the sheet", err); }
     if (!ok) return goHome(d, false);
     await fly(d, d.pos.x, d.pos.y + 22, { scale: 0.85, opacity: 0, ms: 240 });
     finish(d);
@@ -463,7 +468,7 @@ export function makeItemDrag(root, o) {
   });
   scope.listen(doc, "pointerup", (e) => {
     press = null;
-    if (drag && !drag.dropping && e.button === 0) drop(drag, e);
+    if (drag && !drag.dropping && e.button === 0) { const d = drag; drop(d, e).catch((err) => { console.warn("Buxa | item drop", err); finish(d); }); }
   });
   // The browser took the pointer away (alt-tab, touch cancel): put the item back.
   scope.listen(doc, "pointercancel", () => { press = null; if (drag && !drag.dropping) goHome(drag, false); });
