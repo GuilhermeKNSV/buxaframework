@@ -1,6 +1,7 @@
 /* Pause banner (board 102 A): a small "Game paused" tag at the top centre; the map stays clear. */
 @layer bxf.features {
-  #pause.bxf.bxf-pause { top: 12px; left: 50%; width: auto; height: auto; translate: -50% 0; background: none; animation: none; pointer-events: none; }
+  /* Under the combat carousel when it is at the top (--bxf-cr-bottom, set by ui/combat/carousel.mjs). */
+  #pause.bxf.bxf-pause { top: calc(var(--bxf-cr-bottom, 0px) + 12px); left: 50%; width: auto; height: auto; translate: -50% 0; background: none; animation: none; pointer-events: none; }
   #pause.bxf.bxf-pause.paused { display: flex; }
   .bxf.bxf-pause .bxf-pause__tag { display: flex; align-items: center; gap: 8px; padding: 6px 16px; background: color-mix(in srgb, var(--bxf-surface-0) 90%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bxf-accent) 45%, transparent), var(--bxf-shadow-window); font: 700 13px var(--bxf-font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--bxf-ink); }
   .bxf.bxf-pause .bxf-pause__tag > i { font-style: normal; font-size: 11px; letter-spacing: 1px; color: var(--bxf-accent); }

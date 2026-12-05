@@ -117,10 +117,16 @@ export function createCarousel({ env, progression, effects, registry, events = n
     try { v = view(); } catch (error) { console.error("Buxa | combat carousel could not draw", error); v = { show: false, cards: [] }; }
     root.hidden = !v.show;
     root.dataset.pos = pref("carouselPosition", "top") === "bottom" ? "bottom" : "top";
-    if (!v.show) { root.innerHTML = ""; return; }
+    if (!v.show) { root.innerHTML = ""; mark(); return; }
     const before = rects(root);
     root.innerHTML = carouselHtml(v, { localize: L, format: F });
+    mark();
     slide(root, before, { reduced: env.document.documentElement.classList.contains("bxf-reduced-motion") || env.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true });
+  }
+  /** Owner 2026-12-05: the "Game paused" tag sits under a top carousel instead of hidden behind it (styles/features/pause.css). */
+  function mark() {
+    const top = !root.hidden && root.dataset.pos !== "bottom";
+    env.document.documentElement.style.setProperty("--bxf-cr-bottom", top ? `${Math.round(root.getBoundingClientRect().bottom)}px` : "0px");
   }
   const refresh = () => { if (!frame) frame = (env.requestAnimationFrame ?? ((f) => setTimeout(f, 16)))(draw); };
 
