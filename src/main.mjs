@@ -57,7 +57,7 @@ import { setupSound } from "./ui/sound/sound-setup.mjs";
 import { setupTrees } from "./ui/trees/trees-setup.mjs";
 import { setupParty } from "./ui/party/party-setup.mjs"; import { createBridgeApi } from "./services/bridge-api.mjs"; import { setupGives } from "./ui/gives-setup.mjs"; import { setupHud } from "./ui/hud/hud-setup.mjs"; import { setupEvolutions } from "./ui/evolutions/evolutions-setup.mjs";
 import { createNewDocumentClass } from "./ui/apps/new-document.mjs";
-import { createDocEditorClass } from "./ui/apps/doc-editor.mjs";
+import { createDocEditorClass } from "./ui/apps/doc-editor.mjs"; import { actorManyOpener } from "./ui/apps/actor-many.mjs";
 import { SETTING_DEFINITIONS } from "./data/settings.mjs";
 import { createImageLibraryClass } from "./ui/apps/image-library.mjs";
 import { createEquipment } from "./services/equipment.mjs";
@@ -359,7 +359,7 @@ Hooks.once("init", () => {
     const DocEditor = createDocEditorClass(foundry.applications, BuxaAppMixin, { env: globalThis, gateway: runtime.gateway }); // Board 40 (GM)
     CONFIG.ui.items = createItemDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, effects, openEffectEditor: (item) => effectWindows.openEditor(item), openNew: (o) => NewDocument.open(o), edit: (docs) => ItemConfig.openMany(docs) ?? DocEditor.open(docs) });
     // Board 22: Actors and Scenes get the same directory.
-    CONFIG.ui.actors = createActorDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, openNew: (o) => NewDocument.open({ ...o, mode: "actor" }), edit: (docs) => DocEditor.open(docs) });
+    CONFIG.ui.actors = createActorDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, openNew: (o) => NewDocument.open({ ...o, mode: "actor" }), edit: ((many) => (docs) => many(docs) ?? DocEditor.open(docs))(actorManyOpener(foundry.applications, BuxaAppMixin, { env: globalThis, gateway: runtime.gateway, progression })) });
     CONFIG.ui.scenes = createSceneDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway });
   }
   Hooks.on("renderItemDirectory", (app, element) => {

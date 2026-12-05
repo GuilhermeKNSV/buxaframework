@@ -1,0 +1,45 @@
+<div class="bxf-config bxf-actor-many__body">
+  <aside class="bxf-config__side">
+    <div class="bxf-config__item bxf-many__who" title="{{names}}">
+      <span class="bxf-many__stack">{{#each thumbs}}<img src="{{this}}" alt="">{{/each}}</span>
+      <div class="bxf-config__item-text"><div class="bxf-config__item-name">{{count}}</div><div class="bxf-config__item-kind bxf-many__names">{{names}}</div></div>
+    </div>
+    <nav class="bxf-config__nav" role="tablist" aria-orientation="vertical">
+      {{#each nav}}<button type="button" class="bxf-config__group is-used{{#if on}} is-active{{/if}}" role="tab" aria-selected="{{#if on}}true{{else}}false{{/if}}" data-ma-page="{{id}}"><span class="bxf-config__gl"><b>{{label}}</b></span>{{#if n}}<span class="bxf-ma__n">{{n}}</span>{{/if}}</button>{{/each}}
+    </nav>
+  </aside>
+
+  <div class="bxf-config__main">
+    <section class="bxf-config__panel bxf-ma">
+      <div class="bxf-card2">
+        <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{title}}</div><div class="bxf-config__desc">{{desc}}</div></div></div>
+        <div class="bxf-card2__body bxf-ma__rows">
+          {{#each rows}}
+          <div class="bxf-ma__row{{#if changed}} is-many-changed{{/if}}{{#if err}} is-err{{/if}}" data-ma-key="{{key}}">
+            <span class="bxf-ma__label">{{label}}{{#if part}} <em>{{part}}</em>{{/if}}</span>
+            {{#if isNumber}}
+              <div class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt{{#unless add}} is-on{{/unless}}" data-ma-mode="set">{{localize "BUXA.ManyA.Set"}}</button><button type="button" class="bxf-seg__opt{{#if add}} is-on{{/if}}" data-ma-mode="add">{{localize "BUXA.ManyA.Add"}}</button></div>
+              <input type="text" inputmode="decimal" class="bxf-ma__in" value="{{value}}" placeholder="{{#if add}}+0{{else}}—{{/if}}" aria-label="{{label}} {{part}}">
+            {{else if isBool}}
+              <div class="bxf-seg bxf-seg--sm bxf-ma__bool"><button type="button" class="bxf-seg__opt{{#if boolOn}} is-on{{/if}}" data-ma-choice="true">{{localize "BUXA.Config.On"}}</button><button type="button" class="bxf-seg__opt{{#if boolOff}} is-on{{/if}}" data-ma-choice="false">{{localize "BUXA.Config.Off"}}</button></div>
+              <span></span>
+            {{else}}
+              <div class="bxf-seg bxf-seg--sm bxf-ma__choices">{{#each choices}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-ma-choice="{{value}}">{{label}}</button>{{/each}}</div>
+              <span></span>
+            {{/if}}
+            <span class="bxf-ma__now">{{#if now}}{{localize "BUXA.ManyA.Now"}} <b>{{now}}</b>{{else}}<i>{{localize "BUXA.Many.Mixed"}}</i>{{/if}}</span>
+          </div>
+          {{/each}}
+          {{#if npcNote}}<p class="bxf-config__desc">{{localize "BUXA.ManyA.NpcOnly"}}</p>{{/if}}
+        </div>
+      </div>
+    </section>
+    <footer class="bxf-config__foot">
+      <span class="bxf-many__chg">{{#if none}}{{localize "BUXA.Many.NoneYet"}}{{else}}<span class="bxf-many__lbl">{{localize "BUXA.Many.WillChange"}}</span>{{#each chips}}<button type="button" class="bxf-many__chip" data-ma-undo="{{key}}" aria-label="{{localize "BUXA.Many.Undo"}}: {{text}}">{{text}}<i aria-hidden="true">✕</i></button>{{/each}}{{/if}}</span>
+      <span class="bxf-config__acts">
+        <button type="button" class="bxf-btn bxf-btn--quiet" data-action="bxfMaReset">{{localize "BUXA.Config.Discard"}}</button>
+        <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfMaApply">{{apply}}</button>
+      </span>
+    </footer>
+  </div>
+</div>

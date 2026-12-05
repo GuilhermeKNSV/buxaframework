@@ -1,0 +1,8 @@
+<aside class="bxf-config-preview bxf-ma-pv" aria-label="{{localize "BUXA.Config.Preview.title"}}">
+  <header class="bxf-config-preview__head"><span class="bxf-config-preview__title">{{localize "BUXA.Config.Preview.title"}}</span></header>
+  <div class="bxf-many__flip"><button type="button" class="bxf-ibtn" data-ma-flip="-1" aria-label="{{localize "BUXA.Many.Prev"}}">‹</button><span><b>{{pv.name}}</b> · {{pv.at}}</span><button type="button" class="bxf-ibtn" data-ma-flip="1" aria-label="{{localize "BUXA.Many.Next"}}">›</button></div>
+  <div class="bxf-ma-pv__card">
+    <div class="bxf-ma-pv__who"><img src="{{pv.img}}" alt=""><div><b>{{pv.name}}</b><span>{{pv.kind}}{{#if pv.kindNext}} → <em>{{pv.kindNext}}</em>{{/if}}</span></div></div>
+    {{#each pv.lines}}<div class="bxf-ma-pv__line{{#if moved}} is-moved{{/if}}"><span>{{label}}</span><b>{{now}}{{#if moved}} → <em>{{next}}</em>{{/if}}</b></div>{{/each}}
+  </div>
+</aside>

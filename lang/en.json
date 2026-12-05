@@ -6021,6 +6021,37 @@
       "Bad": "{name} would not be valid: {problem}. Nothing was changed.",
       "Failed": "Could not save {name}; the items already saved were put back.",
       "Done": "Saved {n} items."
+    },
+    "ManyA": {
+      "Title": "Edit {n} actors",
+      "Count": "{n} actors",
+      "Kind": "Kind",
+      "Set": "Set",
+      "Add": "Add",
+      "Now": "now",
+      "Each": "each",
+      "Player": "Player character",
+      "NpcOnly": "Attributes change on NPCs only. Players' attributes come from the points they spend.",
+      "FixNumbers": "Some boxes don't hold a number. Fix the red rows first.",
+      "Done": "{n} actors updated.",
+      "Page": {
+        "basics": "Basics",
+        "resources": "Resources",
+        "attributes": "Attributes",
+        "token": "Token",
+        "vision": "Vision"
+      },
+      "Desc": {
+        "basics": "What kind of NPC they are.",
+        "resources": "Set one number for all of them, or Add to move each one's own number.",
+        "attributes": "The NPC quick sheet's numbers. Add +2 gives each of them two more.",
+        "token": "How their tokens look and behave on the map.",
+        "vision": "What their tokens see and the light they give."
+      },
+      "Part": {
+        "value": "Value",
+        "modifier": "Modifier"
+      }
     }
   }
 }
