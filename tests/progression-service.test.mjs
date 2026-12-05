@@ -116,7 +116,7 @@ describe("progression service", () => {
     await svc.editResource(actor, "mp", "value", 99);
     expect(svc.state(actor).resources.find((r) => r.id === "mp").value).toBe(10);
   });
-  it("an NPC with empty dnd5e HP gets the HP Buxa shows written before damage; players are left alone (2026-12-05)", async () => {
+  it("an actor with empty dnd5e HP gets the HP Buxa shows written before damage, players too (2026-12-05)", async () => {
     const { cfg, actor, svc } = setup({ type: "npc" });
     cfg.resources.find((r) => r.id === "hp").startMax = 10;
     actor._source.system.attributes.hp = { value: null, max: null };
@@ -127,7 +127,16 @@ describe("progression service", () => {
     const pc = setup();
     pc.actor._source.system.attributes.hp = { value: null, max: null };
     await pc.svc.syncHp(pc.actor);
-    expect(pc.actor._source.system.attributes.hp).toEqual({ value: null, max: null });
+    expect(pc.actor._source.system.attributes.hp).toEqual({ value: pc.svc.state(pc.actor).resources.find((r) => r.id === "hp").value, max: pc.svc.state(pc.actor).resources.find((r) => r.id === "hp").max });
+  });
+  it("a token whose HP has a value but no max (the second wolf) gets the shown max, keeping its value", async () => {
+    const { cfg, actor, svc } = setup({ type: "npc" });
+    cfg.resources.find((r) => r.id === "hp").startMax = 10;
+    actor._source.system.attributes.hp = { value: 6, max: null };
+    expect(svc.state(actor).resources.find((r) => r.id === "hp")).toMatchObject({ value: 6, max: 10 });
+    await svc.syncHp(actor);
+    expect(actor._source.system.attributes.hp).toMatchObject({ value: 6, max: 10 });
+    expect((await svc.syncHp(actor)).changed).toBe(false);
   });
   it("only the GM can award points", async () => {
     const { actor, svc } = setup();

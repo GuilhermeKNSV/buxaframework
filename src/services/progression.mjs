@@ -382,10 +382,11 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
   /**
    * Before dnd5e applies damage or healing on a non-player actor: dnd5e must see the HP Buxa shows. An NPC whose
    * stored HP is empty (Buxa falls back to the start max) is 0 / 0 to dnd5e, so every change landed on 0 (owner
-   * 2026-12-05, token card). Writes the shown value and max when they differ; player characters are left to dnd5e.
+   * 2026-12-05, token card). Writes the shown value and max when they differ. Owner 2026-12-05 (a wolf with HP 6 and no
+   * max healed or broke on every hit; a player showed 0/20): every actor, players too, since Buxa's HP is the one shown.
    */
   async function syncHp(actor) {
-    if (!actor || actor.type === "character") return { ok: true, changed: false };
+    if (!actor) return { ok: true, changed: false };
     const res = getConfig().resources.find((r) => r.link === "hp");
     const shown = res ? state(actor).resources.find((r) => r.id === res.id) : null;
     if (!shown) return { ok: true, changed: false };
