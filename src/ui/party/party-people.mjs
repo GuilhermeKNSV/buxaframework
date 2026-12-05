@@ -26,7 +26,7 @@ export function createPartyPeople({ env, party, authority, itemUse }) {
 
   const actorOf = (uuid) => {
     const a = fromUuid(uuid);
-    return a?.documentName === "Actor" ? { uuid: a.uuid, name: a.name, img: a.img, canOpen: isGM() || a.testUserPermission?.(env.game.user, "OBSERVER") === true } : null;
+    return a?.documentName === "Actor" ? { uuid: a.uuid, name: a.name, img: a.img, canOpen: isGM() || (a.testUserPermission?.(env.game.user, "OBSERVER") === true && a.sheet?.isVisible !== false) } : null;
   };
   const itemOf = (uuid) => {
     const i = fromUuid(uuid);

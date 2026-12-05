@@ -118,7 +118,7 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
       });
       el.addEventListener("dblclick", (e) => {
         const c = this.#combatant(e.target.closest("[data-cid]"));
-        if (c && !e.target.closest("button")) c.actor?.sheet?.render(true);
+        if (c && !e.target.closest("button") && c.actor?.sheet?.isVisible) c.actor.sheet.render(true);
       });
       el.addEventListener("input", (e) => {
         if (!e.target.matches("[data-cp-search]")) return;
@@ -216,7 +216,7 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
       if (k === "place") return run(() => place(combat));
       if (k === "picker") { this.#open.picker = !this.#open.picker; return this.render({ parts: ["pane"] }); }
       if (k === "more") { this.#picker.shown += PICKER_PAGE; return this.render({ parts: ["pane"] }); }
-      if (k === "sheet") return env.game.actors.get(b.dataset.id)?.sheet?.render(true);
+      if (k === "sheet") { const s = env.game.actors.get(b.dataset.id)?.sheet; return s?.isVisible ? s.render(true) : null; }
       if (k === "add") { const a = env.game.actors.get(b.dataset.id); if (a) await run(() => encounter.addActor(combat, a)); return; }
       if (k === "addTokens") {
         const tokens = (env.canvas?.tokens?.controlled ?? []).map((t) => t.document);

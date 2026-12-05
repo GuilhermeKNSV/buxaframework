@@ -132,6 +132,10 @@ export const SETTING_DEFINITIONS = {
   // Owner 2026-12-02: rolls players see as "???" (GM drawer → Characters → Hide rolls).
   hideRolls: { scope: "world", config: false, type: Object, versions: [HIDE_VERSION], default: defaultHideRolls, normalize: normalizeHideRolls },
   visionDefaults: { scope: "world", config: false, type: Object, versions: [VISION_VERSION], default: defaultVision, normalize: normalizeVision, name: "BUXA.Settings.VisionDefaults.Name", hint: "BUXA.Settings.VisionDefaults.Hint" },
+  // Owner 2026-12-05 (first session): what players may open. Off (default): the Items sidebar is GM only, and an
+  // NPC / mob / boss sheet opens only for a player who owns it (a summon), never with Limited or Observer.
+  playersItemsTab: { scope: "world", config: false, type: Boolean, default: false, requiresReload: true, name: "BUXA.Settings.PlayersItemsTab.Name", hint: "BUXA.Settings.PlayersItemsTab.Hint" },
+  playersNpcSheets: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.PlayersNpcSheets.Name", hint: "BUXA.Settings.PlayersNpcSheets.Hint" },
   combatPane: { scope: "world", config: false, type: Boolean, default: true, requiresReload: true, name: "BUXA.Settings.CombatPane.Name", hint: "BUXA.Settings.CombatPane.Hint" },
   // Combat carousel (board 38 A, owner 2026-11-13): Buxa's own, instead of the Combat Tracker Dock addon.
   carouselOn: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.CarouselOn.Name", hint: "BUXA.Settings.CarouselOn.Hint" },

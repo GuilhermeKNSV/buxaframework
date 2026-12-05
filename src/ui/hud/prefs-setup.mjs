@@ -2,6 +2,7 @@ import { createPrefs } from "../../services/prefs.mjs";
 import { createMySettingsClass } from "../apps/my-settings.mjs";
 import { installMyButton } from "./my-button.mjs";
 import { installMusicBar } from "./music-bar.mjs";
+import { installPlayerLimits } from "./player-limits.mjs";
 import { createEqualizerClass, offerEqualizer } from "../sound/equalizer.mjs";
 
 /**
@@ -16,6 +17,7 @@ export function setupPrefs({ env, runtime, BuxaAppMixin, moduleId }) {
     set: (k, v) => env.game.settings.set(moduleId, k, v),
     events: runtime.events
   });
+  installPlayerLimits({ env, moduleId }); // owner 2026-12-05: Items sidebar GM only unless allowed
   const root = env.document.documentElement;
   function apply() {
     root.style.setProperty("--bxf-hb-scale", String(prefs.value("hotbarSize") / 100));

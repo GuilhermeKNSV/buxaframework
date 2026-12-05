@@ -377,7 +377,14 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
   const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, forms, areas, wallet, openSummonConfig: (a) => SummonConfig.open(a), env, npc, dropTable, skillsPanel, treesTab, dnaTab, openDna: DnaSettings ? (a) => DnaSettings.open(a) : null, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
     showcase: looks && ShowcaseConfig ? { read: (a) => looks.readShowcase(a), set: (a, p) => looks.setShowcase(a, p), config: (a) => ShowcaseConfig.open(a) } : null });
   // NPCs get the same sheet as their default (spec sheets R2, R16: one sheet, two presentations).
-  class NpcSheet extends ActorSheet {}
+  class NpcSheet extends ActorSheet {
+    // Owner 2026-12-05: a player opens an NPC / mob / boss sheet only if they own it (a summon), unless the GM allows
+    // Limited / Observer players too (Buxa settings → Player defaults).
+    get isVisible() {
+      if (env.game.user?.isGM) return true;
+      return this.document.testUserPermission(env.game.user, env.game.settings.get(MODULE_ID, "playersNpcSheets") === true ? this.options.viewPermission : "OWNER");
+    }
+  }
   // Corpse windows (M10-3, board 37): what is left on a dead NPC, taken through the GM.
   const corpse = kill ? createCorpseWindows(applications, BuxaAppMixin, { env, kill, myActor }) : null;
   /** The Buxa hover card of any item, saved or not (the AI Bridge add-on previews items before they exist). */

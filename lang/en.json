@@ -244,6 +244,8 @@
         "buxa": "Buxa (top)",
         "foundry": "Foundry's own"
       },
+      "PlayersItemsTab": { "Name": "Players see the Items sidebar", "Hint": "Off: only the GM has the Items tab (players still see the items they carry on their own sheets)." },
+      "PlayersNpcSheets": { "Name": "Players open NPC sheets they can see", "Hint": "Off: a player opens an NPC, mob or boss sheet only if they own it (their summon). On: Limited or Observer access is enough." },
       "CombatPane": {
         "Name": "Buxa combat pane",
         "Hint": "Off: the sidebar shows the system's own combat tracker instead. Encounters are Foundry combats either way."
