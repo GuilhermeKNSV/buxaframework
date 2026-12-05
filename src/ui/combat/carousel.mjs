@@ -1,4 +1,5 @@
 import { buildCarouselView, carouselEffects } from "./carousel-context.mjs";
+import { shownHp } from "./shown-hp.mjs";
 import { readLooks } from "../../core/looks/looks.mjs";
 import { thumbStyle } from "../../core/items/thumb.mjs";
 
@@ -70,13 +71,13 @@ export function createCarousel({ env, progression, effects, registry, events = n
 
   function bars(actor, enemy) {
     const out = [];
-    const hp = actor?.system?.attributes?.hp;
-    if (hp && typeof hp.value === "number") out.push({ id: "hp", label: L("BUXA.Carousel.Hp"), value: hp.value, max: Number(hp.max) || 0, color: enemy ? "var(--bxf-cr-enemy)" : "var(--bxf-valid)" });
+    const hp = shownHp(actor, progression);
+    if (hp) out.push({ id: "hp", label: L("BUXA.Carousel.Hp"), value: hp.value, max: hp.max, color: enemy ? "var(--bxf-cr-enemy)" : "var(--bxf-valid)" });
     const n = { hp: 0, hp1: 1, hp2: 2 }[set("carouselBars")] ?? 1;
     if (!n || !actor) return out;
     try {
       const st = progression.state(actor);
-      for (const r of st.resources.slice(0, n)) out.push({ id: r.id, label: r.label, value: r.value, max: r.max, color: st.cfg.resources.find((d) => d.id === r.id)?.color ?? "var(--bxf-accent)" });
+      for (const r of st.resources.filter((x) => x.id !== hp?.id).slice(0, n)) out.push({ id: r.id, label: r.label, value: r.value, max: r.max, color: st.cfg.resources.find((d) => d.id === r.id)?.color ?? "var(--bxf-accent)" });
     } catch { /* an actor Buxa cannot read shows HP only */ }
     return out;
   }

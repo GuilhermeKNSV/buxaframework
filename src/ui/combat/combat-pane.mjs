@@ -6,6 +6,7 @@ import { unplaced, isPlayerActor } from "../../services/encounter.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { rollMenu } from "../sheets/actor-sheet-context.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
+import { shownHp } from "./shown-hp.mjs";
 import { createPlanLibrary } from "./plan-library.mjs";
 import { PLAN_STARTED } from "./plan-start.mjs";
 
@@ -85,7 +86,7 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
         const actor = c.actor;
         return {
           id: c.id, name: c.name, img: c.img ?? actor?.img, initiative: c.initiative, actorType: isPlayerActor(actor) ? "character" : "npc",
-          level: actor?.system?.details?.level, cr: actor?.system?.details?.cr, hp: actor?.system?.attributes?.hp ?? null,
+          level: actor?.system?.details?.level, cr: actor?.system?.details?.cr, hp: shownHp(actor, progression),
           showHp: user.isGM || actor?.testUserPermission?.(user, "OBSERVER") === true,
           defeated: c.isDefeated, hidden: c.hidden, unplaced: unplaced(c), current: combat.combatant?.id === c.id, owner: c.isOwner,
           // Only the row that is open shows its tray, so only that one is built (M12 performance pass).
