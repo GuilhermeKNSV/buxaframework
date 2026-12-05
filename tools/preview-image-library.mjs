@@ -64,6 +64,8 @@ for (const [label, width, height] of [["", 1060, 700], ["-narrow", 760, 640]]) {
     writeFileSync(file, html);
     const page = await browser.newPage({ viewport: { width: width + 40, height: height + 40 } });
     await page.goto(pathToFileURL(file).href);
+    // In Foundry the picker fills each <img data-lib-src> with a thumbnail (image-thumbs.mjs); file:// cannot fetch, so the file itself.
+    await page.evaluate(() => { for (const i of document.querySelectorAll("img[data-lib-src]")) i.src = i.dataset.libSrc; });
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${root}design/previews/image-library-${name}${label}.png` });
     if (name === "pick") {

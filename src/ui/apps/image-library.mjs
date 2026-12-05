@@ -10,6 +10,7 @@ import {
 import { buildLibraryView } from "./image-library-context.mjs";
 import { createLibraryIo } from "./image-library-io.mjs";
 import { createLibraryManage } from "./image-library-manage.mjs";
+import { watchThumbs, watchEnd, sameListing } from "./image-thumbs.mjs";
 
 /**
  * Buxa Image Library (design m2d/ImageLibrary, approved 2026-11-09): replaces Foundry's image browser for every
@@ -52,6 +53,7 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
     #searchTimer = null;
     #scanToken = null;
     #endWatch = null;
+    #stopThumbs = null;
     #albumHook = null;
     #peeking = false;
     // Folders whose peek could not be read: not asked again (a failing folder must not loop render → read → render).
@@ -178,6 +180,8 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
     async _onRender(context, options) {
       await super._onRender(context, options);
       this.#markPicked();
+      this.#stopThumbs?.();
+      this.#stopThumbs = watchThumbs(env, this.element.querySelector(".bxf-lib__main"));
       this.#watchEnd();
       this.#loadPeeks();
       // The tree follows where you are: only when that changed, so opening a branch does not jump back.
@@ -199,6 +203,7 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
       this.#savePrefs(true);
       if (this.#scanToken) this.#scanToken.aborted = true;
       this.#endWatch?.disconnect();
+      this.#stopThumbs?.();
       if (this.#albumHook) env.Hooks.off("updateSetting", this.#albumHook);
       clearTimeout(this.#searchTimer);
       if (!this.#settled) { this.#settled = true; this.#resolve(null); }
@@ -215,6 +220,8 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
     async #load({ fresh = false } = {}) {
       const s = this.s;
       const want = `${s.source}:${s.path}`;
+      // Owner 2026-12-05 (slow pages): a folder read before shows at once; the fresh read redraws only if it changed.
+      const before = io.cached(s.source).get(want);
       try {
         const parts = s.path.split("/").filter(Boolean);
         const chain = ["", ...parts.map((_, i) => parts.slice(0, i + 1).join("/"))];
@@ -227,7 +234,8 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
         s.error = String(err?.message ?? err);
       }
       if (`${s.source}:${s.path}` !== want && !s.error) return;
-      if (this.rendered) await this.render({ parts: ["head", "tree", "grid", "foot"] });
+      const same = before && !s.error && sameListing(before, io.cached(s.source).get(want));
+      if (this.rendered && !same) await this.render({ parts: ["head", "tree", "grid", "foot"] });
       // Board 66: a folder shows its own pictures; its subfolders' too when the switch is on or when searching.
       if (!s.folderMode && !s.error && this.#deep()) this.#startScan();
     }
@@ -388,16 +396,7 @@ export function createImageLibraryClass({ api }, BuxaAppMixin, { registry, env }
     /** Seamless scroll (owner 2026-11-21): nearing the end of the grid draws the next pictures, no button. */
     #watchEnd() {
       this.#endWatch?.disconnect();
-      const end = this.element?.querySelector("[data-lib-end]");
-      const box = this.element?.querySelector(".bxf-lib__main");
-      if (!end || !box || typeof IntersectionObserver === "undefined") return;
-      this.#endWatch = new IntersectionObserver((seen) => {
-        if (!seen.some((x) => x.isIntersecting)) return;
-        this.#endWatch.disconnect();
-        this.s.shown += LIMITS.shown;
-        this.render({ parts: ["grid", "foot"] });
-      }, { root: box, rootMargin: "0px 0px 800px 0px" });
-      this.#endWatch.observe(end);
+      this.#endWatch = watchEnd(env, this.element, () => { this.s.shown += LIMITS.shown; this.render({ parts: ["grid", "foot"] }); });
     }
 
     // ---------- choosing

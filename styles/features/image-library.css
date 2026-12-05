@@ -68,6 +68,8 @@
   .bxf .window-content .bxf-lib__tile {
     position: relative; display: flex; flex-direction: column; align-items: stretch; min-width: 0; overflow: hidden; height: calc(var(--tile) + 22px); padding: 0;
     background: var(--bxf-surface-2); border: 1px solid var(--bxf-line); cursor: pointer;
+    /* Owner 2026-12-05 (laggy): tiles out of view skip layout and paint. */
+    content-visibility: auto; contain-intrinsic-size: auto calc(var(--tile) + 22px);
   }
   .bxf .window-content .bxf-lib__tile:hover { border-color: var(--bxf-line-strong); background: var(--bxf-surface-3); }
   .bxf .bxf-lib__multi { color: var(--bxf-ink-muted); font: 600 11.5px var(--bxf-font-sans); white-space: nowrap; }
