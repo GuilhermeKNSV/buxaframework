@@ -1,7 +1,7 @@
 {{!-- One attack use (docs/spec/combat-dice.md). Context: ui/chat/combat-card.mjs combatCardView. --}}
 <div class="bxf bxf-atkcard">
   <div class="bxf-atkcard__head"><b class="bxf-atkcard__name">{{name}}</b>{{#if crit}}<span class="bxf-atkcard__crit">{{crit}}</span>{{/if}}</div>
-  {{#if test}}<div class="bxf-atkcard__test"><span class="bxf-atkcard__total">{{test.total}}</span><span class="bxf-atkcard__formula">{{test.formula}} · {{test.faces}}{{#if test.mode}} · {{test.mode}}{{/if}}</span>
+  {{#if test}}<div class="bxf-atkcard__test"><span class="bxf-atkcard__total">{{test.total}}</span><span class="bxf-atkcard__formula">{{test.formula}} · {{test.faces}}{{#if test.mode}} · {{test.mode}}{{#if test.why}} ({{test.why}}){{/if}}{{/if}}</span>
     {{#if cd}}<span class="bxf-atkcard__vs">{{cd.text}}</span>{{#if cd.outcome}}<span class="bxf-atkcard__out is-{{cd.outcome.tone}}">{{cd.outcome.label}}</span>{{/if}}{{/if}}</div>{{/if}}
   {{#if needTarget}}<div class="bxf-atkcard__hint">{{localize "BUXA.Atk.DragHint"}} <button type="button" class="bxf-atkcard__btn" data-atk="targets">{{localize "BUXA.Atk.UseTargets"}}</button></div>{{/if}}
   {{#if waitingTarget}}<div class="bxf-atkcard__hint">{{localize "BUXA.Atk.WaitTarget"}}</div>{{/if}}

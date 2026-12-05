@@ -320,10 +320,11 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
   atk.test.counter.label = "Dodge";
   atk.results = [newResult("sweep", "range", { from: 1, to: 15, name: "Sweep", dice: [die("d1", 2, 2, "Slashing")] }), newResult("strong", "range", { from: 16, to: null, name: "Strong", dice: [die("d2", 1, 10, "Slashing")], attached: [{ id: "e1", uuid: "Item.bleed", target: "target" }] }), newResult("miss", "miss")];
   atk.costs = [{ id: "c1", resource: resources[0]?.id ?? "hp", amount: 2, when: "use" }];
+  atk.test.vsCats = [{ id: "v1", cat: "spider", mode: "advantage" }];
   atk.anims = [{ id: "a1", basis: "natural", op: "max", value: null, max: null, preset: "angel" }, { id: "a2", basis: "total", op: "atLeast", value: 15, max: null, look: { glow: true, color: "#5fd08a" } }];
   const flame = newAttack("flame", "Flame attack", "y");
   const cDraft = { ...written, combat: { attacks: [atk, flame] } };
-  const cmb = combatConfigView(cDraft, { L: localize, F: format, defaults: defaultCombatDefaults(), attributes: [{ key: "str", label: "Strength" }, { key: "dex", label: "Dexterity" }], resources, effects: [{ uuid: "Item.bleed", name: "Bleeding" }], stacks: [], cats: [], sel: 0, moreOpen: true });
+  const cmb = combatConfigView(cDraft, { L: localize, F: format, defaults: defaultCombatDefaults(), attributes: [{ key: "str", label: "Strength" }, { key: "dex", label: "Dexterity" }], resources, effects: [{ uuid: "Item.bleed", name: "Bleeding" }], stacks: [], cats: [{ id: "spider", name: "Spiders" }, { id: "undead", name: "Undead" }], sel: 0, moreOpen: true });
   const cctx = { ...context, cmb };
   cctx.nav = buildConfigNav(cctx, cDraft, { L: localize, F: format, errors: {} });
   for (const [label, width, height] of [["", 1400, 900], ["-narrow", 1160, 760]]) {

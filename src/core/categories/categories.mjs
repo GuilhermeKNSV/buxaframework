@@ -8,6 +8,8 @@ import { sumIncreases } from "../items/increases.mjs";
  * an increase whose target is
  *   { kind: "category", key: catId, field: "damage" | "healing" | "roll" | "cost" }  (things in that category)
  *   { kind: "against", key: catId, field: "damage" }  (hits on a target that is in that category: its DNA or form)
+ *   { kind: "against", key: catId, field: "advantage" | "disadvantage" }  (combat dice: the attack test's roll mode
+ *     against a target in that category; no amount, owner 2026-12-05)
  * Bonuses are summed like other increases: effective = (1 + percent/100) × (base + flat).
  * setting: { schemaVersion, list: [{ id, name, color }] }
  */
@@ -83,7 +85,21 @@ export function toggleTag(rules, id) {
   return next.length ? { ...rest, categories: next } : rest;
 }
 
-export const isCategoryTarget = (t) => (t?.kind === "category" && CAT_FIELDS.includes(t.field)) || (t?.kind === "against" && t.field === "damage");
+export const ROLL_MODE_FIELDS = Object.freeze(["advantage", "disadvantage"]);
+/** A give that sets a roll mode against a category (it has no amount). */
+export const isRollModeTarget = (t) => t?.kind === "against" && ROLL_MODE_FIELDS.includes(t.field);
+export const isCategoryTarget = (t) => (t?.kind === "category" && CAT_FIELDS.includes(t.field)) || (t?.kind === "against" && t.field === "damage") || isRollModeTarget(t);
+
+/**
+ * Roll modes the actor's gives set against the target's categories (combat dice step 9). incs: the actor's category
+ * increases (each may carry `from`, the name of what gives it) · against: the categories every target shares ·
+ * catName(id) → name. → [{ mode, why }] for combineRollMode ("Ring of Webs · vs Spiders").
+ */
+export function rollModeSources(incs, against, catName = (id) => id) {
+  const hit = new Set(against ?? []);
+  return (incs ?? []).filter((inc) => isRollModeTarget(inc.target) && hit.has(inc.target.key))
+    .map((inc) => ({ mode: inc.target.field, why: [inc.from, `vs ${catName(inc.target.key)}`].filter(Boolean).join(" · ") }));
+}
 
 /**
  * The bonus on one part of an item from category increases. incs: the actor's increases (any targets). tags: the

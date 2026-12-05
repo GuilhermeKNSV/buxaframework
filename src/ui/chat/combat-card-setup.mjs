@@ -10,12 +10,13 @@ const TEMPLATE = `${TEMPLATE_ROOT}/chat/combat-card.hbs`;
  * Hook: renderChatMessageHTML(message, html) (client/documents/chat-message.mjs:449, V14).
  * deps: { env, flow, defaults(), why(reason), notify }
  */
-export function installCombatCards({ env, flow, why, notify }) {
+export function installCombatCards({ env, flow, why, notify, resourceLabel = null }) {
   const { game, foundry, Hooks } = env;
   const L = (k) => game.i18n.localize(k);
   const F = (k, d) => game.i18n.format(k, d);
   const nameOf = (uuid) => foundry.utils.fromUuidSync?.(uuid)?.name ?? "?";
   const owns = (uuid) => foundry.utils.fromUuidSync?.(uuid)?.isOwner === true;
+  const resName = (id) => resourceLabel?.(id) ?? id;
   const targeted = () => [...(game.user.targets ?? [])].filter((t) => t.actor).map((t) => ({ actor: t.actor.uuid, token: t.document?.uuid ?? null, name: t.name ?? t.actor.name }));
   foundry.applications.handlebars.loadTemplates({ "bxf-atk-apply": `${TEMPLATE_ROOT}/chat/combat-card-apply.hbs` });
 
@@ -50,7 +51,7 @@ export function installCombatCards({ env, flow, why, notify }) {
     (async () => {
       const loaded = await flow.load(message.id);
       if (loaded.error) return;
-      const view = combatCardView(s, loaded.attack, { L, F, me: game.user, owns, nameOf });
+      const view = combatCardView(s, loaded.attack, { L, F, me: game.user, owns, nameOf, resName });
       box.innerHTML = await foundry.applications.handlebars.renderTemplate(TEMPLATE, view);
     })().catch((error) => console.error(`${MODULE_ID} | combat card`, error));
     html.addEventListener("click", (event) => {

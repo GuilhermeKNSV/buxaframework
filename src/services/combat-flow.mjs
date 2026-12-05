@@ -12,6 +12,7 @@ import { newSession, readSession, addTargets, setCounter, settleTie, rerollTie, 
  * test, applying to other creatures) through the authority channel.
  * deps: { roll(formula, { maximize }), statsOf(actor), catBoost(item, rules)?, resources: { get, change },
  *   giveEffect(actor, uuid, { count, source }), takeStacks(actor, uuid, n), categoriesOf(actor)?, userById(id),
+ *   catModes(item)? → { against: [catId], catName(id), sources: [{ mode, why }] } (roll modes against the targets' categories),
  *   applyDamage(actor, amount, message) → { delta } (HP actually lost; negative when healed; dnd5e: > 0 damage),
  *   defaults(), rulesOf(item), fromUuid(uuid), messages: { create(session, actor), get(id), update(message, session) },
  *   authority, user(), logger }
@@ -82,7 +83,9 @@ export function createCombatFlow(deps) {
     let testRoll = null;
     if (o.skipTest === true) session.skipTest = true;
     if (attack.test && o.skipTest !== true) {
-      const mode = combineRollMode([{ mode: o.rollMode ?? "normal", why: "" }, { mode: attack.test.rollMode, why: attack.name }]);
+      const cm = deps.catModes ? deps.catModes(item) : null;
+      const vs = (attack.test.vsCats ?? []).filter((x) => (cm?.against ?? []).includes(x.cat)).map((x) => ({ mode: x.mode, why: `${attack.name} · vs ${cm.catName?.(x.cat) ?? x.cat}` }));
+      const mode = combineRollMode([{ mode: o.rollMode ?? "normal", why: "" }, { mode: attack.test.rollMode, why: attack.name }, ...(cm?.sources ?? []), ...vs]);
       const boost = deps.catBoost ? deps.catBoost(item, rules)?.forPurpose("check") : null;
       const f = partFormula(attack.test, statsOf(actor), mode.mode, Number.isInteger(o.bonus) ? o.bonus : 0, boost);
       if (f.error) return { ok: false, reason: f.error };

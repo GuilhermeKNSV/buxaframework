@@ -23,7 +23,7 @@ import { STAT_KEYS, FLAT_ONLY, PERCENT_STAT } from "../gives/catalog.mjs";
 import { isPlainObject, deepClone } from "../deep.mjs";
 import { validateCounter, validateScale, isStack } from "./stacks.mjs";
 import { validateRules, describeRule } from "./rules.mjs";
-import { isCategoryTarget } from "../categories/categories.mjs";
+import { isCategoryTarget, isRollModeTarget } from "../categories/categories.mjs";
 
 export const EFFECT_MODES = Object.freeze(["timed", "passive", "permanent"]);
 export const TRIGGERS = Object.freeze(["apply", "start", "end", "remove"]);
@@ -122,6 +122,7 @@ function modTargetOk(t) {
 /** What a modifier changes, in words ("STR modifier", "Damage dealt", "Mana max"). */
 export function modTargetLabel(t, o) {
   if (t.kind === "stat") return o.L(`BUXA.Gives.Stat.${t.key}`);
+  if (isRollModeTarget(t)) return o.L(`BUXA.Cat.Mode.${t.field}`).replace("{name}", o.cat?.(t.key) ?? t.key);
   if (isCategoryTarget(t)) return `${o.L(t.kind === "against" ? "BUXA.Cat.Against" : "BUXA.Cat.ThingsIn")} ${o.cat?.(t.key) ?? t.key} · ${o.L(`BUXA.Cat.Field.${t.field}`).toLowerCase()}`;
   if (t.kind === "resource") return `${o.resource(t.key)} ${o.L("BUXA.Gives.Sub.max").toLowerCase()}`;
   return `${o.attribute(t.key)} ${o.field(t.field)}`;

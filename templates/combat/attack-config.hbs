@@ -102,6 +102,11 @@
   <details class="bxf-cmb__more"{{#if @root.cmb.moreOpen}} open{{/if}}><summary>{{localize "BUXA.Cmb.More"}}</summary>
     {{#if test}}
     <div class="bxf-cmb__row"><span class="bxf-cmb__lbl">{{localize "BUXA.Cmb.RollModeLbl"}}</span><select data-path="{{../base}}.test.rollMode" aria-label="{{localize "BUXA.Cmb.RollModeLbl"}}">{{#each test.rollMode}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+    {{#each test.vsCats}}<div class="bxf-cmb__line bxf-cmb__line--in"><span class="bxf-cmb__tag">{{localize "BUXA.Cmb.VsCat"}}</span>
+      <select data-path="{{path}}.cat" aria-label="{{localize "BUXA.Cmb.Category"}}">{{#each cat}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      <select data-path="{{path}}.mode" aria-label="{{localize "BUXA.Cmb.RollModeLbl"}}">{{#each mode}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      <button type="button" class="bxf-cmb__x" data-cmb="del" data-cmb-path="{{../../base}}.test.vsCats" data-cmb-index="{{k}}" aria-label="{{localize "BUXA.Cmb.Remove"}}">✕</button></div>{{/each}}
+    {{#if test.canVsCat}}<div class="bxf-cmb__adds"><button type="button" class="bxf-cmb__mini" data-cmb="add-vscat" data-cmb-path="{{../base}}.test.vsCats" data-cmb-first="{{@root.cmb.firstCat}}">{{localize "BUXA.Cmb.AddVsCat"}}</button></div>{{/if}}
     <div class="bxf-cmb__row"><span class="bxf-cmb__lbl">{{localize "BUXA.Cmb.AutoRoll"}}</span><select data-path="{{../base}}.test.autoRoll" aria-label="{{localize "BUXA.Cmb.AutoRoll"}}">{{#each test.autoRoll}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
     {{#if test.isActor}}<label class="bxf-cmb__check"><input type="checkbox" data-path="{{../base}}.test.multi" data-type="bool" {{#if test.multi}}checked{{/if}}> {{localize "BUXA.Cmb.Multi"}}</label>{{/if}}
     <div class="bxf-cmb__row"><span class="bxf-cmb__lbl">{{localize "BUXA.Cmb.CritAt"}}</span><input type="text" class="bxf-num" inputmode="numeric" data-path="{{../base}}.test.critAt" value="{{test.critAt}}" placeholder="{{test.top}}" aria-label="{{localize "BUXA.Cmb.CritAt"}}">

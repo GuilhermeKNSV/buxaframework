@@ -164,7 +164,7 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
     // Board 65 A: the row shows what it gives with its icon; clicking it opens the Give picker.
     const t = draft.increases[i].target;
     const e = t ? catalog().find(t) : null;
-    const give = e ? { label: e.label, sub: e.sub, icon: e.icon, color: e.color, flatOnly: e.flatOnly } : { label: t?.key ?? "?", sub: L("BUXA.Gives.Unknown"), icon: "", color: "", flatOnly: false };
+    const give = e ? { label: e.label, sub: e.sub, icon: e.icon, color: e.color, flatOnly: e.flatOnly, noAmount: e.noAmount === true } : { label: t?.key ?? "?", sub: L("BUXA.Gives.Unknown"), icon: "", color: "", flatOnly: false };
     return { ...b, give, mode: b.mode.map((o) => ({ ...o, label: L(`BUXA.Config.ShortMode.${o.value}`) })), activation: b.activation.map((o) => ({ ...o, label: L(`BUXA.Config.ShortActivation.${o.value}`) })), attrLabel: sel(b.targetKey)?.label ?? "", initial: (sel(b.targetKey)?.label ?? "?").slice(0, 1), fieldLabel: sel(b.targetField)?.label ?? "", discoveryValue: disc, discoveryLabel: L(`BUXA.Config.Discovery.${disc}`) };
   });
 

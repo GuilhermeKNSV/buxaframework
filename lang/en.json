@@ -1920,7 +1920,8 @@
         "Failed": "That icon could not be saved.",
         "Empty": "Nothing to show yet: add attributes or resources in the player sheet settings.",
         "Say": "Click: pick a picture (PNG, WEBP or SVG) · right-click: back to built-in · the swatch under it sets its colour. Shown on item cards, Gives rows and skill tree nodes."
-      }
+      },
+      "NoAmount": "No amount"
     },
     "Lib": {
       "Title": "Image library",
@@ -5385,7 +5386,8 @@
         "damage": "Damage",
         "healing": "Healing",
         "roll": "Roll",
-        "cost": "Cost"
+        "cost": "Cost",
+        "rollMode": "Roll mode"
       },
       "Why": {
         "name": "Write a name",
@@ -5423,7 +5425,11 @@
       "TotalOne": "1 category",
       "Joined": "{n} item(s) joined {name}",
       "Make": "Make",
-      "One": "Category"
+      "One": "Category",
+      "Mode": {
+        "advantage": "Advantage against {name}",
+        "disadvantage": "Disadvantage against {name}"
+      }
     },
     "Form": {
       "Chat": {
@@ -6327,7 +6333,9 @@
         "shake": "Shake",
         "pulse": "Pulse",
         "float": "Float"
-      }
+      },
+      "VsCat": "Against",
+      "AddVsCat": "+ Against a category"
     },
     "Atk": {
       "DragHint": "Drag the die onto who you attack, or target them and press",
@@ -6401,8 +6409,12 @@
           "miss": "automatic miss"
         },
         "Title": "Attacks",
-        "StealDamage": "steals {resource} equal to the damage"
-      }
+        "StealDamage": "steals {resource} equal to the damage",
+        "VsCat": "vs {name}"
+      },
+      "Stole": "{n} {resource} stolen",
+      "StoleNone": "no {resource} left to steal",
+      "Cancelled": "advantage and disadvantage cancel"
     }
   }
 }

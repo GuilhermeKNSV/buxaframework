@@ -20,17 +20,18 @@ Handlebars.registerHelper("or", (...a) => a.slice(0, -1).some(Boolean));
 Handlebars.registerPartial("bxf-atk-apply", readFileSync(`${root}templates/chat/combat-card-apply.hbs`, "utf8"));
 const tpl = Handlebars.compile(readFileSync(`${root}templates/chat/combat-card.hbs`, "utf8"));
 
-const names = { "Actor.g1": "Goblin", "Actor.g2": "Goblin Archer" };
-const opts = (me, owned = []) => ({ L, F, me, owns: (u) => owned.includes(u), nameOf: (u) => names[u] ?? "?" });
+const names = { "Actor.g1": "Goblin", "Actor.g2": "Goblin Archer", "Item.bleed": "Bleeding" };
+const opts = (me, owned = []) => ({ L, F, me, owns: (u) => owned.includes(u), nameOf: (u) => names[u] ?? "?", resName: (id) => ({ mp: "MP" }[id] ?? id) });
 const die = (id, count, faces, label) => ({ id, label, mode: "fixed", count, faces, modifier: { kind: "none" }, bonus: 0, purpose: "damage" });
 const a = newAttack("normal", "Normal attack", "x");
 a.test.multi = true;
 a.test.dodged = "half";
-a.results = [newResult("sweep", "range", { from: 1, to: 15, name: "Sweep", dice: [die("d1", 2, 2, "Slashing")] }), newResult("strong", "range", { from: 16, to: null, name: "Strong", dice: [die("d2", 1, 10, "Slashing")], attached: [{ id: "e", uuid: "Item.bleed", target: "target" }] })];
-const s0 = newSession({ item: "i", attack: "normal", name: "Normal attack", actor: "Actor.hero", user: "p1", test: { formula: "1d20+3[Attack]", faces: [17], total: 20, natural: 17, mode: "normal" } });
+a.results = [newResult("sweep", "range", { from: 1, to: 15, name: "Sweep", dice: [die("d1", 2, 2, "Slashing")] }), newResult("strong", "range", { from: 16, to: null, name: "Strong", dice: [die("d2", 1, 10, "Slashing")], attached: [{ id: "e", uuid: "Item.bleed", target: "target" }], steal: { amount: "damage", resource: "mp" } })];
+const s0 = newSession({ item: "i", attack: "normal", name: "Normal attack", actor: "Actor.hero", user: "p1", test: { formula: "1d20+3[Attack]", faces: [17], total: 20, natural: 17, mode: "advantage", why: ["Ring of Webs · vs Spiders"] } });
 const s1 = addTargets(s0, [{ actor: "Actor.g1", name: "Goblin" }, { actor: "Actor.g2", name: "Goblin Archer" }], { multi: true }).session;
 const s2 = setCounter(s1, "Actor.g1", { formula: "1d20+2", faces: [9], total: 11 }, a, defaultCombatDefaults());
 const s3 = markApplied(addRolls(setCounter(s2, "Actor.g2", { formula: "1d20+2", faces: [19], total: 21 }, a, defaultCombatDefaults()), [{ id: "strong.d2", result: "strong", entry: "d2", label: "Slashing", purpose: "damage", formula: "1d10", total: 10, max: 10 }]), "strong.d2", "Actor.g1", { kind: "damage", amount: 10, delta: 10 });
+const s3b = markApplied(s3, "fx:strong", "Actor.g2", { kind: "extras", effects: [], stacks: [], steal: { resource: "mp", amount: 10 } });
 const cd = newAttack("jump", "Leap", "y");
 Object.assign(cd.test, { against: "cd", cd: { op: "atLeast", value: 15, max: null } });
 cd.results = [newResult("y", "hit", { dice: [die("h", 1, 6, "Impact")] })];
@@ -38,7 +39,7 @@ const s4 = decideAlone({ ...s0, name: "Leap" }, cd, defaultCombatDefaults());
 const shots = [
   combatCardView(s0, a, opts({ id: "p1" })),
   combatCardView(s2, a, opts({ id: "gm", isGM: true })),
-  combatCardView(s3, a, opts({ id: "gm", isGM: true })),
+  combatCardView(s3b, a, opts({ id: "gm", isGM: true })),
   combatCardView(s4, cd, opts({ id: "p1" }))
 ];
 

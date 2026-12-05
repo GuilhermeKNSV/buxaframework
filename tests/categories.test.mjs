@@ -71,10 +71,11 @@ describe("category bonuses", () => {
 });
 
 describe("catalog and stack rules", () => {
-  it("each category gives five targets in the Bonuses picker", () => {
+  it("each category gives seven targets in the Bonuses picker (two are roll modes, no amount)", () => {
     const cat = giveCatalog(null, null, L, { schemaVersion: 1, list: [{ id: "sword", name: "Sword", color: "#e07a7a" }] });
     const g = cat.groups.find((x) => x.id === "categories");
-    expect(g.entries.map((e) => e.value)).toEqual(["category:sword:damage", "category:sword:healing", "category:sword:roll", "category:sword:cost", "against:sword:damage"]);
+    expect(g.entries.map((e) => e.value)).toEqual(["category:sword:damage", "category:sword:healing", "category:sword:roll", "category:sword:cost", "against:sword:damage", "against:sword:advantage", "against:sword:disadvantage"]);
+    expect(cat.find({ kind: "against", key: "sword", field: "advantage" })).toMatchObject({ noAmount: true, flatOnly: true });
     expect(cat.find({ kind: "category", key: "sword", field: "cost" }).label).toBe("ThingsIn Sword");
     expect(targetOf("category:sword:roll")).toEqual({ kind: "category", key: "sword", field: "roll" });
     expect(targetOf("against:sword:cost")).toBeNull();

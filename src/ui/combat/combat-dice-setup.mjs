@@ -3,7 +3,8 @@ import { readCombatDefaults, isCombatMode, ruleOf } from "../../core/attacks/def
 import { attacksOf } from "../../core/attacks/attacks.mjs";
 import { readSession, stageOf, SESSION_FLAG } from "../../core/attacks/session.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
-import { readActorCategories } from "../../core/categories/categories.mjs";
+import { readCategories, rollModeSources } from "../../core/categories/categories.mjs";
+import { createCategoryBoost } from "../../services/category-boost.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
 import { installCombatCards } from "../chat/combat-card-setup.mjs";
 import { installDiceLayer } from "./dice-layer.mjs";
@@ -23,6 +24,9 @@ export function setupCombatDice({ env, runtime, progression, resources, effects,
   const defaults = () => readCombatDefaults(runtime.registry.get("combatDefaults"));
   const CM = () => CONFIG.ChatMessage.documentClass;
   const rulesOf = (item) => readItemRules(item?._source?.flags?.[MODULE_ID]?.item);
+  // Step 9: what a creature counts as (own, DNA, forms, summon) and the categories every targeted token shares.
+  const cats = createCategoryBoost({ progression, targets: () => [...(game.user.targets ?? [])].map((t) => t.actor).filter(Boolean) });
+  const catName = (id) => readCategories(runtime.registry.get("categories")).list.find((c) => c.id === id)?.name ?? id;
   const hpOf = (actor) => { const hp = actor?.system?.attributes?.hp; return (Number(hp?.value) || 0) + (Number(hp?.temp) || 0); };
 
   const flow = createCombatFlow({
@@ -34,7 +38,12 @@ export function setupCombatDice({ env, runtime, progression, resources, effects,
       const hit = effects.list(actor).find((x) => x.instance.template === uuid);
       return hit ? effects.takeStacks(actor, hit.id, n) : { ok: false, reason: "no-stack" };
     },
-    categoriesOf: (actor) => readActorCategories(actor?._source?.flags?.[MODULE_ID]?.categories),
+    categoriesOf: (actor) => (actor ? cats.actorTags(actor) : []),
+    // Roll modes against the targeted creatures' categories: from what the attacker's gear gives, and the attack's own rows.
+    catModes: (item) => {
+      const against = cats.sharedTargetTags();
+      return { against, catName, sources: against.length && item.actor ? rollModeSources(progression.categoryIncs(item.actor), against, catName) : [] };
+    },
     userById: (id) => game.users.get(id),
     // dnd5e's applyDamage (temp HP, resistances); what was really lost is measured so Undo gives back exactly that.
     applyDamage: async (actor, amount, message) => {
@@ -94,7 +103,7 @@ export function setupCombatDice({ env, runtime, progression, resources, effects,
     if (!res.ok) notify.warn(why(res.reason));
     return res;
   }
-  installCombatCards({ env, flow, defaults, why, notify });
+  installCombatCards({ env, flow, defaults, why, notify, resourceLabel: (id) => (runtime.registry.get("progression")?.resources ?? []).find((r) => r.id === id)?.label ?? id });
   installDiceLayer({ env, flow, settings: defaults, enabled, why, notify });
   const attacksFor = (item) => (enabled() ? attacksOf(rulesOf(item)) : []);
   // Every "use" of an item goes through itemUse.use; in Combat mode an item with attacks starts its first one instead.

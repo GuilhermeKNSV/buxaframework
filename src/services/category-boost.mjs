@@ -36,6 +36,7 @@ export function createCategoryBoost({ progression, targets = () => [], extraTags
 
   return {
     actorTags,
+    sharedTargetTags,
     boost(item, rules) {
       const incs = progression.categoryIncs(item.actor) ?? [];
       const tags = tagsOf(rules);

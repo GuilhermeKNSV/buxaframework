@@ -1,5 +1,5 @@
 import { STAT_KEYS, FLAT_ONLY, PERCENT_STAT } from "../../core/gives/catalog.mjs";
-import { CAT_FIELDS } from "../../core/categories/categories.mjs";
+import { CAT_FIELDS, ROLL_MODE_FIELDS, isRollModeTarget } from "../../core/categories/categories.mjs";
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
 import { EFFECT_MODES, TRIGGERS, STACK_RULES, NATURES, describeEffect } from "../../core/effects/template.mjs";
 import { isStack, SCALES } from "../../core/effects/stacks.mjs";
@@ -84,7 +84,7 @@ export function buildEffectEditorView(d, errors, o) {
     { label: L("BUXA.Gives.Group.combat"), opts: STAT_KEYS.map((k) => ({ value: `stat:${k}:value`, label: L(`BUXA.Gives.Stat.${k}`) })) },
     { label: L("BUXA.Gives.Group.resources"), opts: o.resources.map((r) => ({ value: `resource:${r.id}:value`, label: `${r.label} ${L("BUXA.Gives.Sub.max").toLowerCase()}` })) },
     // Board 95 A: things in a category, or damage against one.
-    { label: L("BUXA.Gives.Group.categories"), opts: (o.cats ?? []).flatMap((x) => [...CAT_FIELDS.map((f) => ({ value: `category:${x.id}:${f}`, label: `${L("BUXA.Cat.ThingsIn")} ${x.name} · ${L(`BUXA.Cat.Field.${f}`).toLowerCase()}` })), { value: `against:${x.id}:damage`, label: `${L("BUXA.Cat.Against")} ${x.name} · ${L("BUXA.Cat.Field.damage").toLowerCase()}` }]) }
+    { label: L("BUXA.Gives.Group.categories"), opts: (o.cats ?? []).flatMap((x) => [...CAT_FIELDS.map((f) => ({ value: `category:${x.id}:${f}`, label: `${L("BUXA.Cat.ThingsIn")} ${x.name} · ${L(`BUXA.Cat.Field.${f}`).toLowerCase()}` })), { value: `against:${x.id}:damage`, label: `${L("BUXA.Cat.Against")} ${x.name} · ${L("BUXA.Cat.Field.damage").toLowerCase()}` }, ...ROLL_MODE_FIELDS.map((f) => ({ value: `against:${x.id}:${f}`, label: L(`BUXA.Cat.Mode.${f}`).replace("{name}", x.name) }))]) }
   ].filter((g) => g.opts.length).map((g) => ({ ...g, opts: g.opts.map((x) => ({ ...x, selected: x.value === cur })) }));
   const tKey = (t) => `${t.kind}:${t.key}`;
   return {
@@ -100,7 +100,7 @@ export function buildEffectEditorView(d, errors, o) {
     natureHint: L(`BUXA.Fx.NatureHint.${e.nature ?? "helpful"}`),
     tickLabel: e.tickLabel,
     triggers,
-    modifiers: e.modifiers.map((m, i) => ({ i, scale: scaleOf(m, null), targets: attrs(`${m.target.kind}:${m.target.key}:${m.target.field}`), flatOnly: FLAT_ONLY.has(tKey(m.target)), pctStat: PERCENT_STAT.has(tKey(m.target)), modes: seg(`effect.modifiers.${i}.mode`, ["flat", "percent"], m.mode, (v) => L(`BUXA.Fx.Amt.${v}`)), value: m.value, err: err(`effect.modifiers.${i}.value`) || err(`effect.modifiers.${i}.target`) })),
+    modifiers: e.modifiers.map((m, i) => ({ i, scale: scaleOf(m, null), targets: attrs(`${m.target.kind}:${m.target.key}:${m.target.field}`), flatOnly: FLAT_ONLY.has(tKey(m.target)), noAmount: isRollModeTarget(m.target), pctStat: PERCENT_STAT.has(tKey(m.target)), modes: seg(`effect.modifiers.${i}.mode`, ["flat", "percent"], m.mode, (v) => L(`BUXA.Fx.Amt.${v}`)), value: m.value, err: err(`effect.modifiers.${i}.value`) || err(`effect.modifiers.${i}.target`) })),
     canModify: o.attributes.length > 0,
     description: d.description,
     discovery: seg("effect.discovery", ["revealed", "locked", "hidden", "gmOnly"], e.discovery, (v) => L(`BUXA.Config.Discovery.${v}`)),

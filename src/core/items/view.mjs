@@ -1,6 +1,7 @@
 import { resolveRarity } from "../rarity.mjs";
 import { resolveDice } from "./dice.mjs";
 import { formatIncrease } from "./increases.mjs";
+import { isRollModeTarget } from "../categories/categories.mjs";
 import { displayOf, lineDisplayOf } from "./rules.mjs";
 import { lineLook, readDescription, decorationsAt, typeLabelOf } from "./writing.mjs";
 
@@ -20,7 +21,8 @@ export function buildItemView({ rules, isGM, stats = null, actorLevel = null, ta
   for (const inc of rules.increases) {
     const line = entryLine(inc, isGM, display, defaults, {
       kind: "stat",
-      value: formatIncrease(inc),
+      // A roll mode against a category has no amount: it reads as words ("Advantage against Spiders").
+      value: isRollModeTarget(inc.target) ? "" : formatIncrease(inc),
       text: targetLabel(inc.target),
       target: inc.target,
       autoCondition: inc.activation === "passive" ? "carried" : null,

@@ -22,7 +22,7 @@ import { attackSummary, shortRows } from "../../core/attacks/summary.mjs";
  * @param {object} a
  * @param {object} a.item  { name, img, typeName, weight, flagRules, actor: { abilities, level } | null }
  */
-export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null, skillInfo = () => null, slotName = null, effectInfo = () => null, attributeLabel = (k) => k, damageNames = {}, dnaFieldLabels = {}, formulaWords = null, combat = null, resourceInfo = () => null, effectName = () => null }) {
+export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null, skillInfo = () => null, slotName = null, effectInfo = () => null, attributeLabel = (k) => k, damageNames = {}, dnaFieldLabels = {}, formulaWords = null, combat = null, resourceInfo = () => null, effectName = () => null, catName = (id) => id }) {
   const read = readVersioned(item.flagRules, [ITEM_RULES_VERSION]);
   let rules = defaultItemRules();
   let warning = "";
@@ -153,7 +153,7 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
   // Board 112: in Combat mode an item with attacks says what each attack does (its own dice stay unused, so hidden).
   const shortOf = (m) => String(m.kind === "attribute" ? attributeLabel(m.key) : m.label ?? m.key).replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase();
   const attacks = isCombatMode(combat) ? attacksOf(rules).map((a) => attackSummary(a, { defaults: combat, L: localize, F: format, stats, short: shortOf,
-    resource: (id) => resourceInfo(id) ?? { label: resourceLabel(id), color: "" }, damageNames, damageColors: defaults?.look?.damageColors, effectName }))
+    resource: (id) => resourceInfo(id) ?? { label: resourceLabel(id), color: "" }, damageNames, damageColors: defaults?.look?.damageColors, effectName, catName }))
     .map((a) => ({ ...a, short: shortRows(a) })) : [];
   const rolls = attacks.length ? [] : [...(view.main ? [rollOf(view.main, view.main.tag)] : []), ...view.extraDice.map((d) => rollOf(d, d.tag))];
   const levelBadge = req ? { text: format("BUXA.Item.LevelShort", { level: req.level }), unmet: !req.met } : null;

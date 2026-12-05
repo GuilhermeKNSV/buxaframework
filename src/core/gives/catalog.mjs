@@ -45,7 +45,7 @@ export function targetOf(value) {
   if (["proficiency", "resource", "stat"].includes(kind)) return { kind, key, field: "value" };
   // Board 95 A: a whole category (things in it, or hits against it).
   if (kind === "category" && CAT_FIELDS.includes(field)) return { kind, key, field };
-  if (kind === "against" && field === "damage") return { kind, key, field };
+  if (kind === "against" && ["damage", "advantage", "disadvantage"].includes(field)) return { kind, key, field };
   return null;
 }
 /** The icon slot a target uses (score and modifier share one; a category's parts too). */
@@ -94,6 +94,8 @@ export function giveCatalog(cfg, stats, L, cats = null) {
     const own = `${L("BUXA.Cat.ThingsIn")} ${c.name}`;
     for (const field of CAT_FIELDS) push(catGroup, { ...entry({ kind: "category", key: c.id, field }, own, L(`BUXA.Cat.Field.${field}`), c.color, "", SVG(CAT_ICON[field])), flatOnly: false, cat: c });
     push(catGroup, { ...entry({ kind: "against", key: c.id, field: "damage" }, `${L("BUXA.Cat.Against")} ${c.name}`, L("BUXA.Cat.Field.damage"), c.color, "", SVG("target")), flatOnly: false, cat: c });
+    // Combat dice: advantage or disadvantage on the attack test against it (no amount).
+    for (const field of ["advantage", "disadvantage"]) push(catGroup, { ...entry({ kind: "against", key: c.id, field }, L(`BUXA.Cat.Mode.${field}`).replace("{name}", c.name), L("BUXA.Cat.Field.rollMode"), c.color, "", SVG("target")), flatOnly: true, noAmount: true, cat: c });
   }
   for (const g of [attrs, profs, res, combat, catGroup]) if (g.entries.length) groups.push(g);
 

@@ -444,6 +444,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       this.#pickGive(target, cur, (entry) => {
         this.draft = setPath(this.draft, `${path}.target`, entry.target);
         if (entry.flatOnly) this.draft = setPath(this.draft, `${path}.mode`, "flat");
+        if (entry.noAmount) this.draft = setPath(this.draft, `${path}.value`, 1);
       });
     }
 

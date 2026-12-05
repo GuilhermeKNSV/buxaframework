@@ -107,5 +107,5 @@ export function inspectorView(draft, sel, tab, rankAt, ctx) {
 /** Board 65 A: a stat reward shows what it gives with its icon; clicking opens the Give picker. */
 function giveOf(target, L) {
   const e = catalog().find(increaseTarget(target));
-  return e ? { label: e.label, sub: e.sub, icon: e.icon, color: e.color, flatOnly: e.flatOnly } : { label: target?.key ?? "?", sub: L("BUXA.Gives.Unknown"), icon: "", color: "", flatOnly: false };
+  return e ? { label: e.label, sub: e.sub, icon: e.icon, color: e.color, flatOnly: e.flatOnly, noAmount: e.noAmount === true } : { label: target?.key ?? "?", sub: L("BUXA.Gives.Unknown"), icon: "", color: "", flatOnly: false };
 }

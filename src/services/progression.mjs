@@ -82,7 +82,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     return {
       enabled,
       /** Board 95 A: every category / against increase (for the item use pipeline). */
-      categoryIncs: () => [...index.entries()].filter(([k]) => k.startsWith("category:") || k.startsWith("against:")).flatMap(([, v]) => v.map((e) => e.inc)),
+      categoryIncs: () => [...index.entries()].filter(([k]) => k.startsWith("category:") || k.startsWith("against:")).flatMap(([, v]) => v.map((e) => ({ ...e.inc, from: e.item?.name ?? "" }))),
       bonusFor: (kind, id) => (index.get(`${kind}:${id}`) ?? []).map((e) => e.inc),
       listFor: (kind, id) => (index.get(`${kind}:${id}`) ?? []).map((e) => ({
         uuid: e.item.uuid, name: e.item.name, img: e.item.img ?? e.item._source?.img ?? "", passive: e.inc.activation === "passive" && !e.item.effect, effect: e.item.effect === true, mode: e.inc.mode, value: e.inc.value,

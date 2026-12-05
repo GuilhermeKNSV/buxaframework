@@ -4,9 +4,9 @@ import { stageOf, firedResults, scaleFor, appliedKey, isApplied } from "../../co
  * The chat card of one attack use (docs/spec/combat-dice.md; drawn from the message's combatUse flag). Pure.
  * Shows the test, each target with its defense and outcome, the rolled results with Apply per target, and the
  * applied marks (GM: Undo). Buttons appear only for who may press them.
- * o: { L, F, me: { id, isGM }, owns(actorUuid) → bool, nameOf(uuid) → string }
+ * o: { L, F, me: { id, isGM }, owns(actorUuid) → bool, nameOf(uuid) → string, resName(id)? → string }
  */
-export function combatCardView(s, attack, { L, F, me, owns, nameOf }) {
+export function combatCardView(s, attack, { L, F, me, owns, nameOf, resName = (id) => id }) {
   const author = me?.isGM === true || s.user === me?.id;
   const stage = stageOf(s, attack);
   const outcomeOf = (d, vsCd = false) => {
@@ -27,11 +27,18 @@ export function combatCardView(s, attack, { L, F, me, owns, nameOf }) {
   }));
   const recipients = (resultId) => s.targets.filter((t) => scaleFor(s, resultId, t.actor) > 0).map((t) => ({ actor: t.actor, name: t.name || nameOf(t.actor), scale: scaleFor(s, resultId, t.actor) }));
   const appliedTo = (part) => Object.entries(s.applied ?? {}).filter(([k]) => k.startsWith(`${part}|`)).map(([k, rec]) => ({ key: k, name: nameOf(k.slice(part.length + 1)), rec }));
+  // Step 9: what extras did, in words: "Goblin: Burn, Poison ×2, 5 MP stolen".
+  const extrasText = (part, name, rec) => {
+    const r = attack.results.find((x) => `fx:${x.id}` === part);
+    const bits = [...(r?.attached ?? []).map((a) => nameOf(a.uuid)), ...(r?.stacks ?? []).map((x) => `${nameOf(x.uuid)} ×${Math.abs(x.n ?? 1)}`)];
+    if (rec.steal) bits.push(rec.steal.amount > 0 ? F("BUXA.Atk.Stole", { n: rec.steal.amount, resource: resName(rec.steal.resource) }) : F("BUXA.Atk.StoleNone", { resource: resName(rec.steal.resource) }));
+    return bits.length ? `${name}: ${bits.join(", ")}` : F("BUXA.Atk.GotExtras", { name });
+  };
   const alone = !s.targets.length;
   const applyRow = (part, list, amountOf) => ({
     to: list.filter((w) => !isApplied(s, part, w.actor)).map((w) => ({ part, actor: w.actor, label: F("BUXA.Atk.ApplyTo", { name: w.name, n: amountOf(w) }) })),
     toTargets: alone && author ? { part } : null,
-    done: appliedTo(part).map(({ key, name, rec }) => ({ key, text: rec.kind === "extras" ? F("BUXA.Atk.GotExtras", { name }) : F(rec.kind === "heal" ? "BUXA.Atk.Healed" : "BUXA.Atk.Hurt", { name, n: rec.delta ?? rec.amount }), canUndo: me?.isGM === true }))
+    done: appliedTo(part).map(({ key, name, rec }) => ({ key, text: rec.kind === "extras" ? extrasText(part, name, rec) : F(rec.kind === "heal" ? "BUXA.Atk.Healed" : "BUXA.Atk.Hurt", { name, n: rec.delta ?? rec.amount }), canUndo: me?.isGM === true }))
   });
   const rolls = s.rolls.map((r) => ({
     label: r.label || resultName(r.result), formula: r.formula, total: r.total, purpose: L(`BUXA.Config.DicePurposeLabel.${r.purpose}`),
@@ -46,7 +53,10 @@ export function combatCardView(s, attack, { L, F, me, owns, nameOf }) {
   const cd = attack.test?.against === "cd" ? { text: F(`BUXA.Atk.Cd.${attack.test.cd?.op ?? "atLeast"}`, { v: attack.test.cd?.value ?? "?", max: attack.test.cd?.max ?? "?" }), outcome: outcomeOf(s.decided, true) } : null;
   return {
     name: s.name,
-    test: s.test ? { formula: s.test.formula, total: s.test.total, faces: (s.test.faces ?? []).join(", "), mode: s.test.mode !== "normal" ? L(`BUXA.Cmb.Mode.${s.test.mode}`) : "" } : null,
+    // Step 9: the roll mode names its sources; advantage and disadvantage together cancel (5e).
+    test: s.test ? { formula: s.test.formula, total: s.test.total, faces: (s.test.faces ?? []).join(", "),
+      mode: s.test.mode !== "normal" ? L(`BUXA.Cmb.Mode.${s.test.mode}`) : (s.test.why ?? []).length > 1 ? L("BUXA.Atk.Cancelled") : "",
+      why: (s.test.why ?? []).join(" · ") } : null,
     cd, targets,
     needTarget: stage === "target" && author, waitingTarget: stage === "target" && !author,
     crit: s.crit && s.crit !== "note" ? L(`BUXA.Cmb.Rule.crit.${s.crit}`) : s.crit === "note" ? L("BUXA.Atk.Out.crit") : "",

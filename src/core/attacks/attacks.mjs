@@ -7,14 +7,15 @@ import { RULE_CHOICES } from "./defaults.mjs";
  * attack: { id, name, test: null | test, results: [result], costs: [cost], anims: [anim] }
  * test:   { count, faces, modifier, also?, bonus, label, rollMode, against: "cd" | "actor",
  *           cd: { op: "atLeast" | "exact" | "between", value, max }, counter: { count, faces, modifier, also?, bonus, label },
- *           critAt, fumbleAt (null = the die's max / 1), multi, and per rule "default" or an override (defaults.mjs) }
+ *           critAt, fumbleAt (null = the die's max / 1), multi, and per rule "default" or an override (defaults.mjs),
+ *           vsCats?: [{ id, cat, mode: "advantage" | "disadvantage" }] (roll mode against targets in a category) }
  * result: { id, on, from, to, name, dice: [diceEntry], attached: [{ id, uuid, target }], stacks: [{ id, uuid, n, who }],
  *           costs: [cost], steal: null | { amount: number | "damage", byCategory: [{ cat, resource }], resource } }
  *   on "range": from..to on the test (to null = and up); ranges of one attack never overlap.
  * cost:   the roll-plan cost shape plus when: "use" | "win" | "loss" (on an attack; a result's costs pay when it happens).
  * anim:   { id, basis: "natural" | "total" | "damage", op, value, max, preset | look }
  */
-export const ATTACK_LIMITS = Object.freeze({ attacks: 8, results: 12, dice: 10, attached: 8, stacks: 8, costs: 4, anims: 12, steal: 12, name: 40 });
+export const ATTACK_LIMITS = Object.freeze({ attacks: 8, results: 12, dice: 10, attached: 8, stacks: 8, costs: 4, anims: 12, steal: 12, vsCats: 12, name: 40 });
 export const RESULT_ON = Object.freeze(["hit", "miss", "dodged", "crit", "fumble", "range", "maxDamage"]);
 export const CD_OPS = Object.freeze(["atLeast", "exact", "between"]);
 export const COST_WHEN = Object.freeze(["use", "win", "loss"]);
@@ -96,6 +97,10 @@ function testErrors(t, f, err) {
   }
   for (const k of ["critAt", "fumbleAt"]) if (t[k] !== null && t[k] !== undefined && !isInt(t[k], 1, 1000)) err(`${f}.${k}`, "a die face, or none for the usual");
   if (t.multi !== undefined && typeof t.multi !== "boolean") err(`${f}.multi`, "on or off");
+  list(t.vsCats, ATTACK_LIMITS.vsCats, `${f}.vsCats`, err, (x, g) => {
+    if (!(typeof x.cat === "string" && x.cat)) err(`${g}.cat`, "pick a category");
+    if (!["advantage", "disadvantage"].includes(x.mode)) err(`${g}.mode`, "advantage or disadvantage");
+  });
   for (const k of ["tie", "crit", "fumble", "dodged", "rangeBasis", "autoRoll"]) {
     if (t[k] !== undefined && t[k] !== "default" && !RULE_CHOICES[k].includes(t[k])) err(`${f}.${k}`, `default or ${RULE_CHOICES[k].join(", ")}`);
   }

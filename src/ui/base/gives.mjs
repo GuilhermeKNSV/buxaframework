@@ -49,6 +49,7 @@ export function nodeStatText(node) {
 export function giveLabel(target) {
   const e = catalog().find(target);
   if (!e) return target?.key ?? "?";
+  if (e.noAmount) return e.label;
   if (target.kind === "category" || target.kind === "against") return `${e.label} · ${e.sub.toLowerCase()}`;
   return target.field === "mod" || target.kind === "resource" ? `${e.label} ${e.sub.toLowerCase()}` : e.label;
 }

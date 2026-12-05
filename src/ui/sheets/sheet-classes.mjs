@@ -111,6 +111,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
       combat: game.settings.get(MODULE_ID, "combatDefaults"),
       resourceInfo: (id) => { const r = (registry?.get("progression")?.resources ?? []).find((x) => x.id === id); return r ? { label: r.label, color: r.color ?? "" } : null; },
       effectName: (uuid) => env.foundry.utils.fromUuidSync?.(uuid)?.name ?? null,
+      catName: (id) => (registry?.get("categories")?.list ?? []).find((c) => c.id === id)?.name ?? id,
       localize: (key) => game.i18n.localize(key),
       format: (key, data) => game.i18n.format(key, data),
       targetLabel: (target) => targetLabel(target)

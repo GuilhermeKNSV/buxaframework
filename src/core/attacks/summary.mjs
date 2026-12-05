@@ -9,7 +9,7 @@ import { costText, paysSomething } from "../items/roll-plan.mjs";
  * name, test in short, cost, then its results in short) and the item sheet's Attacks section (the test in words, then
  * one "when → what" row per result; module defaults the item does not override are shown muted). Never the settings.
  * o: { defaults: combat defaults, L, F, stats, short(modifier) → "STR", resource(id) → { label, color },
- *      damageNames, damageColors, effectName(uuid) → string | null }
+ *      damageNames, damageColors, effectName(uuid) → string | null, catName(id)? → string }
  * → { id, name, test: "STR vs AGI", testLong: "1d20 + STR vs their 1d20 + AGI", costs: [{ text, color, when }],
  *     rows: [{ when, what: [{ text, color }], muted }] }
  */
@@ -32,6 +32,8 @@ export function attackSummary(attack, o) {
     return { text: `${costText(c, L)} ${r.label ?? c.resource}`, color: r.color ?? "", when: c.when ?? "use", whenText: L(`BUXA.Atk.Sum.Pay.${c.when ?? "use"}`) };
   });
   const rows = attack.results.map((r) => ({ when: whenOf(r, t, o), what: whatOf(r, o), muted: false }));
+  // Step 9: advantage or disadvantage against a category reads as what happens ("vs Spiders: advantage").
+  for (const x of t?.vsCats ?? []) rows.push({ when: F("BUXA.Atk.Sum.VsCat", { name: o.catName?.(x.cat) ?? x.cat }), what: [{ text: L(`BUXA.Cmb.Mode.${x.mode}`).toLowerCase(), color: "" }], muted: false });
   if (t) rows.push(...defaultRows(attack, t, o));
   return { id: attack.id, name: attack.name, test, testLong, costs, rows };
 }

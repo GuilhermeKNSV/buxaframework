@@ -78,6 +78,10 @@ export function combatConfigView(draft, { L, F, defaults, attributes = [], resou
         tie: ruleOpts("tie", t.tie), crit: ruleOpts("crit", t.crit), fumble: ruleOpts("fumble", t.fumble), dodged: ruleOpts("dodged", t.dodged),
         rangeBasis: ruleOpts("rangeBasis", t.rangeBasis), autoRoll: ruleOpts("autoRoll", t.autoRoll),
         rollMode: opts(["normal", "advantage", "disadvantage"], t.rollMode, (m) => L(`BUXA.Cmb.Mode.${m}`)),
+        // Step 9: advantage or disadvantage against targets in a category (this attack only).
+        vsCats: (t.vsCats ?? []).map((x, k) => ({ k, path: `${base}.test.vsCats.${k}`, cat: cats.map((c) => ({ value: c.id, label: c.name, selected: c.id === x.cat })),
+          mode: ["advantage", "disadvantage"].map((m) => ({ value: m, label: L(`BUXA.Cmb.Mode.${m}`), selected: x.mode === m })) })),
+        canVsCat: cats.length > 0 && (t.vsCats ?? []).length < 12,
         multi: t.multi === true, critAt: t.critAt ?? "", fumbleAt: t.fumbleAt ?? "", top: t.count * t.faces, low: t.count,
         err: err("test.cd.max") || err("test.count") || err("test.faces")
       } : null,
@@ -154,6 +158,7 @@ export function wireCombatConfig(root, { scope, get, set, select, newId, L, onMo
     if (act === "add-fx") return set(setPath(d, path, [...listAt(d, path), { id: newId(), uuid: el.dataset.cmbFirst ?? "", target: "target" }]));
     if (act === "add-stack") return set(setPath(d, path, [...listAt(d, path), { id: newId(), uuid: el.dataset.cmbFirst ?? "", n: 1, who: "target" }]));
     if (act === "add-cost") return set(setPath(d, path, [...listAt(d, path), { id: newId(), resource: "", amount: 1, ...(el.dataset.cmbWhen ? { when: "use" } : {}) }]));
+    if (act === "add-vscat") return set(setPath(d, path, [...listAt(d, path), { id: newId(), cat: el.dataset.cmbFirst ?? "", mode: "advantage" }]));
     if (act === "add-anim") return set(setPath(d, path, [...listAt(d, path), { id: newId(), basis: "natural", op: "max", value: null, max: null, preset: "angel" }]));
     if (act === "look") {
       const look = { ...(getPath(d, path) ?? {}) };
