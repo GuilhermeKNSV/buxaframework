@@ -86,6 +86,17 @@ export function createDnd5eProgression({ env, progression, getConfig, logger }) 
     };
     wrapped.bxfWrapped = true;
     proto.applyActiveEffects = wrapped;
+    // Owner 2026-12-05: an NPC whose dnd5e HP is empty (Buxa shows its start max) gets Buxa's numbers written first,
+    // else dnd5e sees 0 / 0 and every damage or heal lands on 0. Covers the token card, chat buttons and roll drags.
+    if (proto.applyDamage && !proto.applyDamage.bxfWrapped && progression.syncHp) {
+      const applyDamage = proto.applyDamage;
+      const synced = async function (...args) {
+        try { await progression.syncHp(this); } catch (err) { logger.error("HP sync before damage failed; damage applied unchanged", err); }
+        return applyDamage.apply(this, args);
+      };
+      synced.bxfWrapped = true;
+      proto.applyDamage = synced;
+    }
   }
 
   function start() {

@@ -375,6 +375,21 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     return gateway.update(actor, changes, { context: { action: "resource-edit" } });
   }
 
+  /**
+   * Before dnd5e applies damage or healing on a non-player actor: dnd5e must see the HP Buxa shows. An NPC whose
+   * stored HP is empty (Buxa falls back to the start max) is 0 / 0 to dnd5e, so every change landed on 0 (owner
+   * 2026-12-05, token card). Writes the shown value and max when they differ; player characters are left to dnd5e.
+   */
+  async function syncHp(actor) {
+    if (!actor || actor.type === "character") return { ok: true, changed: false };
+    const res = getConfig().resources.find((r) => r.link === "hp");
+    const shown = res ? state(actor).resources.find((r) => r.id === res.id) : null;
+    if (!shown) return { ok: true, changed: false };
+    const src = actor._source?.system?.attributes?.hp ?? {};
+    if (src.value === shown.value && src.max === shown.max && actor.system?.attributes?.hp?.max === shown.max) return { ok: true, changed: false };
+    return gateway.update(actor, { system: { attributes: { hp: { value: shown.value, max: shown.max } } } }, { context: { action: "resource-edit" } });
+  }
+
   /** Copy Buxa resource names into dnd5e resource labels (R57). */
   function syncLabels(actor) {
     const changes = {};
@@ -421,7 +436,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
 
   if (!logger) throw new Error("progression service needs a logger");
   const addBonusSource = (fn) => { sources.push(fn); };
-  return { addBonusSource, sweep, bonusFor, categoryIncs, impactInput, sourcesFor, state, diceStats, setPower, gmAttribute, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
+  return { syncHp, addBonusSource, sweep, bonusFor, categoryIncs, impactInput, sourcesFor, state, diceStats, setPower, gmAttribute, spend, refund, previewLevel, setLevel, canChangeLevel, rebirth, recalc, award, editResource, syncLabels, project };
 }
 
 function setNested(obj, path, value) {

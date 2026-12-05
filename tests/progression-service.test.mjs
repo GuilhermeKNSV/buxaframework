@@ -116,6 +116,19 @@ describe("progression service", () => {
     await svc.editResource(actor, "mp", "value", 99);
     expect(svc.state(actor).resources.find((r) => r.id === "mp").value).toBe(10);
   });
+  it("an NPC with empty dnd5e HP gets the HP Buxa shows written before damage; players are left alone (2026-12-05)", async () => {
+    const { cfg, actor, svc } = setup({ type: "npc" });
+    cfg.resources.find((r) => r.id === "hp").startMax = 10;
+    actor._source.system.attributes.hp = { value: null, max: null };
+    const shown = svc.state(actor).resources.find((r) => r.id === "hp");
+    await svc.syncHp(actor);
+    expect(actor._source.system.attributes.hp).toMatchObject({ value: shown.value, max: shown.max });
+    expect(shown.max).toBe(10);
+    const pc = setup();
+    pc.actor._source.system.attributes.hp = { value: null, max: null };
+    await pc.svc.syncHp(pc.actor);
+    expect(pc.actor._source.system.attributes.hp).toEqual({ value: null, max: null });
+  });
   it("only the GM can award points", async () => {
     const { actor, svc } = setup();
     expect((await svc.award(actor, { pool: "attribute", amount: 5 })).reason).toBe("not-allowed");
