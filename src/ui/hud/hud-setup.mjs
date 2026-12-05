@@ -18,7 +18,7 @@ export function setupHud({ env, registry, gateway, effectRuntime, effects, progr
   const stacks = setupTokenStacks({ env, moduleId: MODULE_ID, layer, enabled: () => registry.get("stackBadges") !== false });
   env.Hooks.on("updateSetting", (s) => { if (s.key === `${MODULE_ID}.stackBadges`) stacks.drawAll(); });
   const toolbox = createGmToolbox({ env, moduleId: MODULE_ID, effectRuntime, effects, progression, giveIcon, float: (token, text, color, kind) => stacks.floatAt(token, text, color, kind) });
-  const gms = setupGmShortcut({ env, moduleId: MODULE_ID, layer, toolbox, gateway, itemUse, explainUse, badgesUnder: (id) => stacks.hasBadges(id) });
+  const gms = setupGmShortcut({ env, moduleId: MODULE_ID, layer, toolbox, gateway, itemUse, explainUse, actions, badgesUnder: (id) => stacks.hasBadges(id) });
   invTab?.setExtraMenu(gms.menu);
   // Board 72 A: right-clicking a token opens the Buxa card instead of Foundry's token HUD (GM: every token; a player:
   // the tokens they own), also while GM Shortcut is on (one menu: its toolbox opens from the card's Give). "⋯" on the

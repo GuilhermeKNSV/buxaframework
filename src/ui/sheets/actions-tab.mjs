@@ -109,8 +109,7 @@ export function createActionsTab({ env, itemUse, progression, openItemConfig }) 
       if (!row) return;
       e.preventDefault();
       e.stopPropagation();
-      const pick = await menu(actorOf(), row.dataset.actId, row);
-      if (pick === "bonus") askBonus(actorOf(), row.dataset.actId);
+      await menuRun(actorOf(), row.dataset.actId, row);
     });
     sheet.bxfScope.listen(el, "dragstart", (e) => {
       const row = e.target.closest?.("[data-bxf-actions] [data-act-id]");
@@ -120,7 +119,12 @@ export function createActionsTab({ env, itemUse, progression, openItemConfig }) 
     });
   }
 
-  /** The bonus for one roll (sheet): a small prompt. The token card asks inline instead. */
+  /** The menu, then its bonus prompt when picked (the sheet and GM Shortcut; the token card asks inline instead). */
+  async function menuRun(actor, id, anchor) {
+    if ((await menu(actor, id, anchor)) === "bonus") await askBonus(actor, id);
+  }
+
+  /** The bonus for one roll: a small prompt. */
   async function askBonus(actor, id) {
     const n = await env.foundry.applications.api.DialogV2.prompt({
       window: { title: L("BUXA.Actions.Bonus") },
@@ -142,5 +146,5 @@ export function createActionsTab({ env, itemUse, progression, openItemConfig }) 
     }
   };
 
-  return { context, rows, use, menu, wire, drop, invMenu, shows };
+  return { context, rows, use, menu, menuRun, wire, drop, invMenu, shows };
 }

@@ -99,6 +99,30 @@ describe("GM Shortcut: the Alt tap and the token right-click", () => {
     gms.toggle(false);
   });
 
+  it("an NPC's actions show by name before its pins, with no pinning; a click rolls, a right-click opens the menu (board 110)", () => {
+    const bindings = {};
+    const item = { id: "p1", img: "bow.png" };
+    const actor = { id: "n1", name: "Bandit", type: "npc", _source: { flags: { buxaframework: { gmPins: ["p1", "a1"] } } }, items: { get: (id) => (id === "p1" ? item : id === "a1" ? { id, img: "" } : null) } };
+    const token = { id: "t1", actor, visible: true, x: 0, y: 0, w: 100, h: 100 };
+    const env = {
+      game: { user: { isGM: true }, i18n: { localize: (k) => k, format: (k) => k }, keybindings: { register: (_m, id, b) => { bindings[id] = b; } } },
+      CONFIG: { Token: { objectClass: class { _onClickRight() {} } } },
+      Hooks: { on: vi.fn() }, canvas: { ready: true, tokens: { placeables: [token], get: () => token } }
+    };
+    const layer = { root: document.createElement("div"), place: vi.fn((el) => layer.root.append(el)) };
+    const actions = { shows: (a) => a.type === "npc", rows: () => [{ id: "a1", name: "Shoot arrow", dice: "1d20+3", usable: true }, { id: "a2", name: "Broken", usable: false }], use: vi.fn(), menuRun: vi.fn() };
+    const gms = setupGmShortcut({ env, moduleId: "buxaframework", layer, toolbox: { openMenu: vi.fn(), close: vi.fn() }, gateway: { update: vi.fn() }, itemUse: { use: vi.fn() }, actions });
+    gms.toggle(true);
+    const bar = layer.root.querySelector(".bxf-gmpins");
+    expect([...bar.querySelectorAll(".bxf-gmpins__a")].map((b) => b.textContent)).toEqual(["Shoot arrow"]);
+    expect([...bar.querySelectorAll(".bxf-gmpins__p")].map((b) => b.dataset.pin)).toEqual(["p1"]);
+    bar.querySelector(".bxf-gmpins__a").click();
+    expect(actions.use).toHaveBeenCalledWith(actor, "a1");
+    bar.querySelector(".bxf-gmpins__a").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    expect(actions.menuRun).toHaveBeenCalledWith(actor, "a1", bar.querySelector(".bxf-gmpins__a"));
+    gms.toggle(false);
+  });
+
   it("the item menu offers Pin / Unpin to the GM", () => {
     const { gms } = setup();
     const actor = { documentName: "Actor", _source: { flags: { buxaframework: { gmPins: ["i1"] } } }, items: { get: (id) => (id === "i1" ? { id } : null) } };

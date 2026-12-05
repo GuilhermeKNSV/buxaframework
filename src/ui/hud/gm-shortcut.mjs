@@ -6,16 +6,20 @@ import { spreadBars } from "./gm-toolbox-context.mjs";
  * GM Shortcut (board 67 A, owner 2026-11-21). GM only; players never see any of it.
  * - A quick tap of Alt on its own turns it on or off (Alt held with another key or a click does nothing, so Foundry's
  *   own "hold Alt to highlight" and Alt+Tab keep working). It is a Foundry keybinding: Configure Controls can change it.
- * - On: a gold frame on the scene and a chip; each actor's pinned items and skills sit in a bar under its token,
- *   framed in a colour of its own with its name. Click a pin: use it as from the sheet. Right-click: unpin.
+ * - On: a gold frame on the scene and a chip; a bar under each token, framed in a colour of its own with its name:
+ *   an NPC's actions first (owner 2026-12-05, board 110: no pinning needed; click rolls, right-click for advantage,
+ *   disadvantage, a bonus or Edit), then the actor's pinned items and skills (click: use as from the sheet; right-click:
+ *   unpin).
  * - On: right-clicking a token opens the toolbox (gm-toolbox) instead of Foundry's token HUD.
  * Pins: the actor flag `gmPins` (item ids), pinned from the item's right-click menu on a sheet.
- * deps: { env, moduleId, layer, toolbox, gateway, itemUse, explainUse(res), badgesUnder(tokenId) → bool }
+ * deps: { env, moduleId, layer, toolbox, gateway, itemUse, explainUse(res), badgesUnder(tokenId) → bool, actions (actions-tab) }
  */
 const COLORS = ["#e07a7a", "#7cc8ff", "#5fd08a", "#d9b25a", "#c8a0ff", "#ff9ec8", "#e0a35a", "#78ddff"];
 const TAP_MS = 600;
 
-export function setupGmShortcut({ env, moduleId, layer, toolbox, gateway, itemUse, explainUse = () => {}, badgesUnder = () => false }) {
+const MAX_ACTIONS = 6;
+
+export function setupGmShortcut({ env, moduleId, layer, toolbox, gateway, itemUse, explainUse = () => {}, badgesUnder = () => false, actions = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const isGM = () => env.game.user?.isGM === true;
@@ -79,12 +83,13 @@ export function setupGmShortcut({ env, moduleId, layer, toolbox, gateway, itemUs
 
   function barFor(token) {
     const actor = token.actor;
-    const ids = pinsOf(actor);
-    if (!ids.length || !token.visible) return null;
+    const acts = actions?.shows(actor) ? actions.rows(actor).filter((a) => a.usable).slice(0, MAX_ACTIONS) : [];
+    const ids = pinsOf(actor).filter((id) => !acts.some((a) => a.id === id));
+    if ((!ids.length && !acts.length) || !token.visible) return null;
     const el = bars.get(token.id) ?? document.createElement("div");
     el.className = `bxf-gmpins${badgesUnder(token.id) ? " has-badges" : ""}`;
     el.style.setProperty("--c", colorOf(actor));
-    const sig = `${actor.name}|${ids.map((id) => `${id}:${actor.items.get(id).img}`).join(",")}`;
+    const sig = `${actor.name}|${acts.map((a) => `${a.id}:${a.name}:${a.dice}`).join(",")}|${ids.map((id) => `${id}:${actor.items.get(id).img}`).join(",")}`;
     if (el.dataset.sig !== sig) {
       el.dataset.sig = sig;
       el.dataset.token = token.id;
@@ -102,7 +107,15 @@ export function setupGmShortcut({ env, moduleId, layer, toolbox, gateway, itemUs
         b.innerHTML = `<img src="${encodeURI(item.img)}" alt="">`;
         return b;
       });
-      el.replaceChildren(nm, ...buttons);
+      const actButtons = acts.map((a) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "bxf-gmpins__a";
+        b.dataset.act = a.id;
+        b.textContent = a.name;
+        return b;
+      });
+      el.replaceChildren(nm, ...actButtons, ...buttons);
     }
     bars.set(token.id, el);
     return el;
@@ -135,6 +148,22 @@ export function setupGmShortcut({ env, moduleId, layer, toolbox, gateway, itemUs
     await item.use?.({ legacy: false });
   }
 
+  // An NPC action in the bar: click rolls it, right-click opens its menu (advantage, disadvantage, a bonus, Edit).
+  const tokenOf = (b) => env.canvas.tokens.get(b.closest(".bxf-gmpins").dataset.token);
+  layer.root.addEventListener("click", (e) => {
+    const a = e.target.closest?.(".bxf-gmpins__a");
+    if (!a || !state.on) return;
+    const token = tokenOf(a);
+    if (token?.actor) actions?.use(token.actor, a.dataset.act);
+  });
+  layer.root.addEventListener("contextmenu", (e) => {
+    const a = e.target.closest?.(".bxf-gmpins__a");
+    if (!a || !state.on) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const token = tokenOf(a);
+    if (token?.actor) actions?.menuRun(token.actor, a.dataset.act, a);
+  });
   layer.root.addEventListener("click", (e) => {
     const b = e.target.closest?.(".bxf-gmpins__p");
     if (!b || !state.on) return;

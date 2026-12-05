@@ -16,6 +16,10 @@
   .bxf .bxf-token-layer button.bxf-gmpins__p { width: 36px; height: 36px; min-height: 0; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center;
     border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-2); box-shadow: none; cursor: pointer; transition: border-color 0.12s; }
   .bxf .bxf-token-layer button.bxf-gmpins__p:hover, .bxf .bxf-token-layer button.bxf-gmpins__p:focus-visible { border-color: var(--bxf-accent); outline: none; }
+  /* Board 110: an NPC's actions, by name, before the pinned items. */
+  .bxf .bxf-token-layer button.bxf-gmpins__a { height: 36px; min-height: 0; margin: 0; padding: 0 10px; display: flex; align-items: center; border: 1px solid var(--bxf-line-strong); border-radius: 0;
+    background: var(--bxf-surface-1); box-shadow: none; color: var(--bxf-text-strong); font: 700 13px var(--bxf-font-sans); white-space: nowrap; cursor: pointer; transition: border-color 0.12s, background-color 0.12s; }
+  .bxf .bxf-token-layer button.bxf-gmpins__a:hover, .bxf .bxf-token-layer button.bxf-gmpins__a:focus-visible { border-color: var(--bxf-accent); background: var(--bxf-surface-2); outline: none; }
   .bxf .bxf-gmpins__p img { width: 100%; height: 100%; object-fit: cover; border: none; pointer-events: none; }
 
   /* The toolbox: a small menu, then small panels beside the token. */

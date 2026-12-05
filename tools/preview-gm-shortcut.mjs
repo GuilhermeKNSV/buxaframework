@@ -32,14 +32,15 @@ const cfg = T("gm-configure")({ name: "Bleed", color: "var(--bxf-rarity-rare)", 
 const res = resourcesView([{ id: "hp", label: "Health", color: "#c7343f", value: 142, max: 210 }, { id: "ce", label: "Cursed Energy", color: "#3a6fd8", value: 40, max: 60 }, { id: "st", label: "Stamina of the Northern Wind", color: "#5fd08a", value: 8, max: 8 }],
   (id) => ({ src: icon(id === "hp" ? "svg/heal.svg" : "svg/aura.svg") }));
 
-const pins = (name, c, imgs) => `<div class="bxf-gmpins" style="--c:${c};position:relative;transform:none;left:0;top:0;display:inline-flex"><span class="bxf-gmpins__nm">${name}</span>${imgs.map((p) => `<button type="button" class="bxf-gmpins__p"><img src="${icon(p)}" alt=""></button>`).join("")}</div>`;
+// Board 110: an NPC's actions by name come first, then its pins.
+const pins = (name, c, imgs, acts = []) => `<div class="bxf-gmpins" style="--c:${c};position:relative;transform:none;left:0;top:0;display:inline-flex"><span class="bxf-gmpins__nm">${name}</span>${acts.map((a) => `<button type="button" class="bxf-gmpins__a">${a}</button>`).join("")}${imgs.map((p) => `<button type="button" class="bxf-gmpins__p"><img src="${icon(p)}" alt=""></button>`).join("")}</div>`;
 const scene = `<div class="bxf bxf-gms-frame"></div><div class="bxf bxf-gms-chip"><i class="fa-solid fa-bolt" inert></i><b>${L("BUXA.GmShortcut.Title")}</b><small>${L("BUXA.GmShortcut.TapToClose")}</small></div>
 <div class="bxf bxf-token-layer" style="left:0;top:0;width:1200px;height:700px">
   <div style="position:absolute;left:260px;top:120px;width:160px;height:160px;border:2px solid #e07a7a;background:url('${drake}') center/cover"></div>
   <div class="bxf-tstacks" style="left:340px;top:280px"><span class="bxf-tstack is-max" style="--c:var(--bxf-rarity-rare)"><img src="${icon("svg/blood.svg")}" alt=""><b>3</b></span><span class="bxf-tstack" style="--c:var(--bxf-rarity-uncommon)"><img src="${icon("svg/poison.svg")}" alt=""><b>1</b></span></div>
   <div style="position:absolute;left:340px;top:330px;transform:translateX(-50%)">${pins("Ashen Drake", "#e07a7a", ["magic/fire/beam-jet-stream-embers.webp", "creatures/abilities/mouth-teeth-fire-orange.webp", "creatures/claws/claw-curved-jagged-yellow.webp"])}</div>
   <div style="position:absolute;left:620px;top:200px;width:100px;height:100px;border:2px solid #7cc8ff;background:#222 url('${icon("svg/mystery-man.svg")}') center/cover"></div>
-  <div style="position:absolute;left:670px;top:325px;transform:translateX(-50%)">${pins("Goblin Archer", "#7cc8ff", ["weapons/bows/shortbow-recurve.webp", "weapons/swords/greatsword-crossguard-flanged-purple.webp"])}</div>
+  <div style="position:absolute;left:670px;top:325px;transform:translateX(-50%)">${pins("Goblin Archer", "#7cc8ff", [], ["Shoot arrow", "Scimitar"])}</div>
 </div>`;
 const views = {
   scene,
