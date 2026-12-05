@@ -858,7 +858,9 @@
       "UseItemConsume": "used up",
       "UseItemHint": "The user must carry this many of that item to use this (arrows for a bow, a focus for a spell). Used up: they go after each use.",
       "UseItemMissing": "You need {n} × {name} for this.",
-      "UseItemShort": "Not enough of the needed item was left to use up."
+      "UseItemShort": "Not enough of the needed item was left to use up.",
+      "AlsoAdd": "Also add",
+      "AlsoNone": "Nothing"
     },
     "Roll": {
       "advantage": "Advantage",

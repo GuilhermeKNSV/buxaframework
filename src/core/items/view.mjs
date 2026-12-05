@@ -79,15 +79,23 @@ export function buildItemView({ rules, isGM, stats = null, actorLevel = null, ta
 function diceLine(entry, stats, showRanges, isGM, targetLabel, gmTags = true, formulaWords = null) {
   const discovery = entry.discovery ?? "revealed";
   const masked = !isGM && discovery === "locked";
-  const modifierName = entry.modifier?.kind === "attribute" ? targetLabel({ kind: "attribute", key: entry.modifier.key, field: "mod" }) : entry.modifier?.key ?? null;
+  // Board 109 A: the modifier and the one it also adds, by name ("Strength + Swords").
+  const nameOf = (m) => (m.kind === "attribute" ? targetLabel({ kind: "attribute", key: m.key, field: "mod" }) : m.kind === "proficiency" ? targetLabel({ kind: "proficiency", key: m.key, field: "value" }) : m.key);
+  const mods = [entry.modifier, entry.also].filter((m) => m && m.kind !== "none" && m.key);
+  const modifierName = mods.length ? mods.map(nameOf).join(" + ") : null;
   const r = resolveDice(entry, stats, { modifierName, formulaWords });
+  const parts = (r.parts ?? []).map((p) => ({ ...p, label: nameOf(p) }));
+  const miss = parts.filter((p) => p.value === null);
+  const formulaRow = entry.kind === "fixed" && entry.useFormula;
   const wanted = entry.range === "show" || ((entry.range ?? "default") === "default" && showRanges);
   const look = lineLook(entry.style, "revealed", isGM);
   return {
     formula: masked ? "?" : r.formula,
     // Board 80: no owner → the dice alone plus the unresolved modifier, so the card can show it as a "+STR" chip.
     base: masked || r.base === null ? null : r.base,
-    unresolved: masked || r.modifier !== null || !entry.modifier || entry.modifier.kind === "none" || (entry.kind === "fixed" && entry.useFormula) ? null : { kind: entry.modifier.kind, key: entry.modifier.key },
+    unresolved: masked || r.modifier !== null || !miss.length || formulaRow ? null : { kind: parts[0].kind, key: parts[0].key, label: parts[0].label, also: parts[1] ? { kind: parts[1].kind, key: parts[1].key, label: parts[1].label } : null },
+    // Where each added number comes from, once the row adds two ("Strength +3 · Swords +2").
+    sources: masked || formulaRow || parts.length < 2 || miss.length ? null : parts.map((p) => `${p.label} ${p.value < 0 ? "−" : "+"}${Math.abs(p.value)}`).join(" · "),
     label: look.label ?? entry.label,
     tag: discovery === "revealed" ? null : isGM ? (gmTags ? discovery : null) : "locked",
     icon: look.icon,

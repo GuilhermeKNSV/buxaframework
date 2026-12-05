@@ -169,9 +169,11 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     let st;
     try { st = state(actor); } catch { return null; }
     const attributes = {};
-    for (const [k, a] of Object.entries(actor.system?.abilities ?? {})) attributes[k] = { value: a.value, mod: a.mod };
-    for (const a of st.cfg.attributes) if (a.ability === "none" || !(a.id in attributes)) attributes[a.id] = { value: st.attributes[a.id].value, mod: st.attributes[a.id].modifier };
-    const proficiencies = Object.fromEntries(st.proficiencies.map((p) => [p.id, { mod: p.modifier }]));
+    // Board 109 A: names ride along so a roll can say where each added number comes from.
+    const linked = new Map(st.cfg.attributes.filter((a) => a.ability && a.ability !== "none").map((a) => [a.ability, a.label]));
+    for (const [k, a] of Object.entries(actor.system?.abilities ?? {})) attributes[k] = { value: a.value, mod: a.mod, label: linked.get(k) ?? k.toUpperCase() };
+    for (const a of st.cfg.attributes) if (a.ability === "none" || !(a.id in attributes)) attributes[a.id] = { value: st.attributes[a.id].value, mod: st.attributes[a.id].modifier, label: a.label };
+    const proficiencies = Object.fromEntries(st.proficiencies.map((p) => [p.id, { mod: p.modifier, label: p.label }]));
     const names = new Map(formulaNames(st.cfg).map((n) => [n.ref, n.label]));
     return { attributes, proficiencies, formula: { resolve: resolverFor(st, st.calcValues), nameOf: (r) => names.get(refKey(r)) ?? "?" } };
   }

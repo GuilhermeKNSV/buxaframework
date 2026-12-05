@@ -33,6 +33,17 @@ const flavorOf = (label) => String(label ?? "").replace(/[[\]{}()]/g, "").trim()
  * The Foundry roll text of one resolved roll (dice/dice.mjs resolveDice), with its name as the roll's label.
  * → string | null (null when it cannot be resolved yet)
  */
+/**
+ * The number added to the dice, as roll text. Board 109 A: once a row adds two modifiers each one is named, so the
+ * roll shows where it comes from ("+3[Strength]+2[Swords]+1"); otherwise one number ("+6").
+ */
+export function flatText(r) {
+  const parts = r?.parts ?? [];
+  if (parts.length < 2 || parts.some((p) => !Number.isFinite(p.value))) return r?.flat ? (r.flat > 0 ? `+${r.flat}` : `${r.flat}`) : "";
+  const term = (v, label) => `${v < 0 ? "-" : "+"}${Math.abs(v)}${label ? `[${flavorOf(label)}]` : ""}`;
+  return parts.map((p) => term(p.value, p.label)).join("") + (r.bonus ? term(r.bonus) : "");
+}
+
 export function rollText(entry, r) {
   if (!r?.known) return null;
   const tag = flavorOf(entry.name || entry.label);
@@ -42,7 +53,7 @@ export function rollText(entry, r) {
     const m = /^(\d*d\d+|\d+)(.*)$/.exec(r.roll);
     return m ? `${m[1]}${label}${m[2]}` : r.roll;
   }
-  const flat = r.flat ? (r.flat > 0 ? `+${r.flat}` : `${r.flat}`) : "";
+  const flat = flatText(r);
   const one = `${r.count}d${r.faces}${label}${flat}`;
   if (entry.rollMode === "advantage") return `{${r.count}d${r.faces}${flat},${r.count}d${r.faces}${flat}}kh`;
   if (entry.rollMode === "disadvantage") return `{${r.count}d${r.faces}${flat},${r.count}d${r.faces}${flat}}kl`;

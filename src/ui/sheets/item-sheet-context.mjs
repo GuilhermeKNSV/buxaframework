@@ -129,9 +129,10 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
   const rollWord = (m) => (display.rollNote === "hide" ? "" : m === "advantage" ? localize("BUXA.Item.RollAdv") : m === "disadvantage" ? localize("BUXA.Item.RollDis") : "");
   const chipOf = (u) => {
     if (!u) return null;
-    const look = u.kind === "attribute" ? giveIcon({ kind: "attribute", key: u.key, field: "mod" }) : null;
-    const name = u.kind === "attribute" ? attributeLabel(u.key) : u.key;
-    return { text: `+ ${String(name).replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase()}`, color: look?.color ?? "var(--bxf-ink-muted)" };
+    const look = giveIcon({ kind: u.kind, key: u.key, field: u.kind === "attribute" ? "mod" : "value" });
+    const short = (x) => `+ ${String(x.kind === "attribute" ? attributeLabel(x.key) : x.label ?? x.key).replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase()}`;
+    // Board 109 A: a row that also adds a proficiency shows both ("+ STR + SWO").
+    return { text: [u, u.also].filter(Boolean).map(short).join(" "), color: look?.color ?? "var(--bxf-ink-muted)" };
   };
   // Board 80: one roll block per dice line: the dice big (+STR chip with no owner), the type in its colour under it.
   const rollOf = (d, tag) => {
@@ -143,7 +144,7 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     return { formula: chip && d.base ? d.base : d.formula, chip, type: d.label, iconSvg: lineIconSvg(d.icon), typeColor: lc, look,
       range: d.range ?? "", roll: rollWord(d.rollMode), tag, tagText: tag ? localize(tagKeys[tag]) : "", style: lc ? `--lc: ${lc}` : "",
       // ADR 0018: a formula's steps under the number ("FOR 12 + Ki Efetivo 8 ÷ 2"), unless the number is the formula.
-      steps: d.steps && d.steps !== d.formula ? d.steps : "" };
+      steps: d.steps && d.steps !== d.formula ? d.steps : d.sources ?? "" };
   };
   const rolls = [...(view.main ? [rollOf(view.main, view.main.tag)] : []), ...view.extraDice.map((d) => rollOf(d, d.tag))];
   const levelBadge = req ? { text: format("BUXA.Item.LevelShort", { level: req.level }), unmet: !req.met } : null;

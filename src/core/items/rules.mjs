@@ -145,6 +145,8 @@ export function validateItemRules(rules) {
     if (!(isInt(d.faces) && d.faces >= 2 && d.faces <= 1000)) err(`${f}.faces`, "2 to 1000");
     if (!MODIFIER_KINDS.includes(d.modifier?.kind)) err(`${f}.modifier`, "none, attribute or proficiency");
     if (d.modifier?.kind !== "none" && !(typeof d.modifier?.key === "string" && d.modifier.key)) err(`${f}.modifier.key`, "pick what adds its modifier");
+    // Board 109 A: one more modifier added on top ("Also add"): a Buxa proficiency, or none.
+    if (d.also !== undefined && !(isPlainObject(d.also) && ["none", "proficiency"].includes(d.also.kind) && (d.also.kind === "none" || (typeof d.also.key === "string" && d.also.key)))) err(`${f}.also`, "none, or pick a proficiency");
     if (!isInt(d.bonus)) err(`${f}.bonus`, "whole number");
     if (!ROLL_MODES.includes(d.rollMode)) err(`${f}.rollMode`, "normal, advantage or disadvantage");
     if (typeof d.label !== "string") err(`${f}.label`, "text (damage or effect name)");

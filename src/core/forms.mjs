@@ -48,6 +48,9 @@ export function coerce(raw, type) {
       const n = Number(String(raw).trim());
       return Number.isInteger(n) ? n : String(raw);
     }
+    // Board 109 A: a dice row's "Also add" box (a Buxa proficiency, or none).
+    case "proficiencyRef":
+      return String(raw ?? "") ? { kind: "proficiency", key: String(raw) } : { kind: "none" };
     default:
       return String(raw);
   }

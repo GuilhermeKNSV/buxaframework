@@ -2,7 +2,7 @@ import { MODULE_ID } from "../data/module.mjs";
 import { canUse, spendOne, exhaustOutcome, readUsed, restoreBy, buttonCost, chargeState } from "../core/items/uses.mjs";
 import { resolveDice } from "../core/items/dice.mjs";
 import { rollableDice } from "../core/items/template.mjs";
-import { planRolls, useCosts, rollText } from "../core/items/roll-plan.mjs";
+import { planRolls, useCosts, rollText, flatText } from "../core/items/roll-plan.mjs";
 import { boostFormula, boostCosts } from "../core/categories/categories.mjs";
 import { runTransaction } from "./transactions.mjs";
 import { readPlacements } from "../core/inventory/board.mjs";
@@ -196,7 +196,7 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
       } else if (entry) {
         const r = resolved[0].r;
         // Range and Fixed bring their own roll (a formula's steps ride along as the roll's label).
-        const one = up(entry, r.roll ? (r.steps ? `${r.roll}[${r.steps.replace(/[[\]]/g, "")}]` : r.roll) : `${r.count}d${r.faces}${r.flat ? (r.flat > 0 ? `+${r.flat}` : `${r.flat}`) : ""}`);
+        const one = up(entry, r.roll ? (r.steps ? `${r.roll}[${r.steps.replace(/[[\]]/g, "")}]` : r.roll) : `${r.count}d${r.faces}${flatText(r)}`);
         const formula = entry.rollMode === "advantage" ? `{${one},${one}}kh` : entry.rollMode === "disadvantage" ? `{${one},${one}}kl` : one;
         try {
           result = await roll(formula);

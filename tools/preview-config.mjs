@@ -27,8 +27,12 @@ import { readGiveIcons } from "../src/core/gives/catalog.mjs";
 import { buildThingsView } from "../src/ui/apps/item-things-config.mjs";
 import { buildStackRowsView } from "../src/ui/apps/item-stack-config.mjs";
 import { buildRoleplayView } from "../src/ui/apps/roleplay-config.mjs";
+import { setupFormulaContext } from "../src/ui/base/formula-context.mjs";
 // Board 65: the give catalog as in a fresh world; Foundry's "icons/…" point at its public folder.
 setGives(() => ({ cfg: defaultProgressionConfig(), icons: readGiveIcons(null), L: (k) => k.split(".").pop() }));
+// Board 109 A: a world with two proficiencies, so a dice row shows "Also add".
+const profCfg = (() => { const c = defaultProgressionConfig(); c.proficiencies = { ...c.proficiencies, enabled: true, entries: [{ id: "swords", label: "Swords", enabled: true }, { id: "brawl", label: "Brawling", enabled: true }] }; return c; })();
+setupFormulaContext({ registry: { get: (k) => (k === "progression" ? profCfg : null) } });
 const PUBLIC_ICONS = (h) => h.replace(/src="(icons|ui)\//g, 'src="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/$1/');
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -52,10 +56,10 @@ const written = (() => {
     { id: "d2", kind: "symbols", glyph: "✦", count: 5, place: "afterDice", color: "rarity:legendary" },
     { id: "d3", kind: "text", text: "Bound to the storm", place: "beforeDescription", color: "neutral" }
   ];
-  r.dice = r.dice.map((d, i) => (i === 0 ? { ...d, style: { icon: "bolt", color: "item" } } : d));
+  r.dice = r.dice.map((d, i) => (i === 0 ? { ...d, style: { icon: "bolt", color: "item" }, also: { kind: "proficiency", key: "swords" } } : d));
   // ADR 0018: a Range row and a Fixed formula row.
-  r.dice.push({ ...r.dice[0], id: "rng", label: "Soco", kind: "range", min: 15, max: 35, style: undefined },
-    { ...r.dice[0], id: "fx", label: "Soco Reforçado", kind: "fixed", useFormula: true, formula: "{a:str} + ({a:int} / 2)", style: undefined });
+  r.dice.push({ ...r.dice[0], id: "rng", label: "Soco", kind: "range", min: 15, max: 35, style: undefined, also: undefined },
+    { ...r.dice[0], also: undefined, id: "fx", label: "Soco Reforçado", kind: "fixed", useFormula: true, formula: "{a:str} + ({a:int} / 2)", style: undefined });
   r.increases = r.increases.map((inc, i) => (i === 1 ? { ...inc, style: { label: "Intelligence", icon: "star", reveal: { label: "Mind of the Storm", color: "item", icon: "bolt" } } } : inc));
   // M2d-4: recharge amounts, a cost, a material, a rest, and "when used" changes.
   r.uses = { ...r.uses, recharge: { ...r.uses.recharge, button: true, buttonRestore: 1, cost: { kind: "flat", amount: 5, resource: "mp" }, rest: "long", restRestore: 0, material: { origin: "Item.crystal", restore: 2 } } };

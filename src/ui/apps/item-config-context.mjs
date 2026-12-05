@@ -1,6 +1,6 @@
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
 import { useItemView } from "./use-item.mjs";
-import { formulaWords } from "../base/formula-context.mjs";
+import { formulaWords, worldProficiencies } from "../base/formula-context.mjs";
 import { catalog } from "../base/gives.mjs";
 import { formatIncrease } from "../../core/items/increases.mjs";
 import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mjs";
@@ -63,6 +63,8 @@ export function prepareItemConfigContext({ draft, name, attributes, errors = {},
       modifierKind: opts(MODIFIER_KINDS.filter((k) => k !== "proficiency" || d.modifier?.kind === k), "BUXA.Config.ModifierKind", d.modifier?.kind ?? "none"),
       modifierKey: attrOpts(d.modifier?.key),
       hasModifierKey: (d.modifier?.kind ?? "none") === "attribute",
+      // Board 109 A: Also add — one Buxa proficiency on top of the modifier (both add).
+      ...alsoView(d.also, L),
       rollMode: opts(ROLL_MODES, "BUXA.Config.RollMode", d.rollMode),
       range: opts(RANGE_DISPLAY, "BUXA.Config.Range", d.range ?? "default"),
       err: { min: err(`${p}.min`), max: err(`${p}.max`), amount: err(`${p}.amount`), formula: err(`${p}.formula`), name: err(`${p}.name`), count: err(`${p}.count`), countFrom: err(`${p}.countFrom`), faces: err(`${p}.faces`), bonus: err(`${p}.bonus`), modifier: err(`${p}.modifier.key`) || err(`${p}.modifier`) }
@@ -145,6 +147,7 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
     const head = src.kind === "range" ? `${src.min ?? 1}–${src.max ?? 10}` : src.kind === "fixed" ? (src.useFormula ? (formulaWords(src.formula) || L("BUXA.Config.UseFormula")) : String(src.amount ?? 0)) : d.isFixed ? `${count}d${src.faces}` : `(${count})d${src.faces}`;
     const parts = [head];
     if (d.hasModifierKey && d.showModifier) parts.push(`+ ${sel(d.modifierKey)?.label ?? ""}`);
+    if (d.showAlso && d.showModifier && src.also?.kind === "proficiency") parts.push(`+ ${sel(d.alsoOpts)?.label ?? ""}`);
     if (Number.isInteger(src.bonus) && src.bonus !== 0) parts.push(`${src.bonus > 0 ? "+" : "−"} ${Math.abs(src.bonus)}`);
     const roll = d.isDiceKind ? sel(d.rollMode).value : "normal";
     const summary = [parts.join(" "), roll === "normal" ? "" : L(`BUXA.Config.Summary.${roll}`)].filter(Boolean).join(" · ");
@@ -279,4 +282,13 @@ export function previewSheetContext({ draft, lastValid, name, item, viewer, defa
     targetLabel
   });
   return { sheet, stale: !valid, viewer };
+}
+
+/** Board 109 A: the "Also add" box of a dice row: None or one of the world's proficiencies (a deleted one still shows). */
+function alsoView(also, L) {
+  const profs = worldProficiencies();
+  const key = also?.kind === "proficiency" ? also.key : "";
+  const known = !key || profs.some((p) => p.key === key);
+  const alsoOpts = [{ value: "", label: L("BUXA.Config.AlsoNone"), selected: !key }, ...profs.map((p) => ({ value: p.key, label: p.label, selected: p.key === key })), ...(known ? [] : [{ value: key, label: key, selected: true }])];
+  return { alsoOpts, showAlso: profs.length > 0 || Boolean(key) };
 }

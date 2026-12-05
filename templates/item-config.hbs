@@ -303,6 +303,7 @@
                 <select data-path="{{path}}.modifier.kind" aria-label="{{localize "BUXA.A11y.ModifierKind"}}">{{#each modifierKind}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
                 {{#if hasModifierKey}}<select data-path="{{path}}.modifier.key" aria-label="{{localize "BUXA.Config.Attribute"}}">{{#each modifierKey}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
               </div></div>
+              {{#if showAlso}}<label class="bxf-field"><span>{{localize "BUXA.Config.AlsoAdd"}}</span><select data-path="{{path}}.also" data-type="proficiencyRef">{{#each alsoOpts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
               {{/if}}
               {{#if err.count}}<p class="bxf-field-error bxf-span4">{{localize "BUXA.Config.Count"}}: {{err.count}}</p>{{/if}}
               {{#if err.faces}}<p class="bxf-field-error bxf-span4">{{localize "BUXA.Config.Faces"}}: {{err.faces}}</p>{{/if}}

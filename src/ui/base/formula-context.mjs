@@ -29,6 +29,12 @@ export function worldAttributes() {
   return c ? c.attributes.map((a) => ({ key: a.id, label: a.label })) : null;
 }
 
+/** Buxa proficiencies a dice row can also add (board 109 A). → [{ key, label }] (none while proficiencies are off) */
+export function worldProficiencies() {
+  const p = cfg()?.proficiencies;
+  return p?.enabled ? (p.entries ?? []).filter((e) => e.enabled !== false).map((e) => ({ key: e.id, label: e.label })) : [];
+}
+
 /** One character's numbers for formulas. → { resolve, nameOf } | null */
 export function formulaScope(actor) {
   if (!actor || !ctx.progression) return null;

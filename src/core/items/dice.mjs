@@ -10,7 +10,7 @@ export function resolveDice(entry, stats, { modifierName = null, formulaWords = 
   if (entry.kind === "range") return resolveRange(entry, stats, modifierName);
   if (entry.kind === "fixed") return resolveFixed(entry, stats, modifierName, formulaWords);
   const count = entry.mode === "fixed" ? entry.count : attrValue(stats, entry.countFrom);
-  const modifier = modifierValue(entry.modifier, stats);
+  const modifier = modifiersOf(entry, stats);
   const bonus = entry.bonus;
   const flat = modifier === null ? null : modifier + bonus;
   const known = count !== null && flat !== null;
@@ -28,7 +28,8 @@ export function resolveDice(entry, stats, { modifierName = null, formulaWords = 
     base: modifier === null ? formatFormula(count, entry.faces, bonus, null) : null,
     // The range of those dice alone (no owner yet), so the card still says 1–6 next to the +DEX chip.
     baseMin: modifier === null && count !== null ? count + bonus : null,
-    baseMax: modifier === null && count !== null ? count * entry.faces + bonus : null
+    baseMax: modifier === null && count !== null ? count * entry.faces + bonus : null,
+    parts: partsOf(entry, stats)
   };
 }
 
@@ -39,7 +40,7 @@ const plus = (flat) => (flat ? ` ${signed(flat)}` : "");
 function resolveRange(entry, stats, modifierName) {
   const lo = Math.min(entry.min ?? 1, entry.max ?? 10);
   const hi = Math.max(entry.min ?? 1, entry.max ?? 10);
-  const modifier = modifierValue(entry.modifier, stats);
+  const modifier = modifiersOf(entry, stats);
   const bonus = entry.bonus ?? 0;
   const flat = modifier === null ? null : modifier + bonus;
   const known = flat !== null;
@@ -51,7 +52,7 @@ function resolveRange(entry, stats, modifierName) {
     min: known ? lo + flat : null, max: known ? hi + flat : null,
     formula: known ? `${span}${plus(flat)}` : `${span} + ${modifierName || "?"}${bonus ? ` ${signed(bonus)}` : ""}`,
     base: known ? null : `${span}${plus(bonus)}`, baseMin: known ? null : lo + bonus, baseMax: known ? null : hi + bonus,
-    roll: rollText
+    roll: rollText, parts: partsOf(entry, stats)
   };
 }
 
@@ -68,14 +69,14 @@ function resolveFixed(entry, stats, modifierName, formulaWords) {
     return { kind: "fixed", count: null, faces: null, modifier: 0, bonus: 0, flat: v, known: true, min: v, max: v, formula: String(v), base: null, baseMin: null, baseMax: null, roll: `${v}`, steps: run.steps };
   }
   const amount = entry.amount ?? 0;
-  const modifier = modifierValue(entry.modifier, stats);
+  const modifier = modifiersOf(entry, stats);
   const bonus = entry.bonus ?? 0;
   const known = modifier !== null;
   const v = known ? amount + modifier + bonus : null;
   return {
     kind: "fixed", count: null, faces: null, modifier, bonus, flat: v, known, min: v, max: v,
     formula: known ? String(v) : `${amount} + ${modifierName || "?"}${bonus ? ` ${signed(bonus)}` : ""}`,
-    base: known ? null : `${amount + bonus}`, baseMin: null, baseMax: null, roll: known ? `${v}` : null
+    base: known ? null : `${amount + bonus}`, baseMin: null, baseMax: null, roll: known ? `${v}` : null, parts: partsOf(entry, stats)
   };
 }
 
@@ -88,6 +89,27 @@ function runFormulaOf(text, scope) {
 function attrValue(stats, key) {
   const v = stats?.attributes?.[key]?.value;
   return Number.isInteger(v) && v >= 0 ? Math.min(v, 100) : null;
+}
+
+/** Board 109 A: the row's modifier plus the one it also adds (a proficiency). null when either cannot be read yet. */
+function modifiersOf(entry, stats) {
+  const a = modifierValue(entry.modifier, stats);
+  const b = alsoValue(entry.also, stats);
+  return a === null || b === null ? null : a + b;
+}
+
+/**
+ * Where the added numbers come from, for the card, tooltip and roll ("Strength +3 · Swords +2"): one part per
+ * modifier that is not none. → [{ kind, key, value | null }]
+ */
+export function partsOf(entry, stats) {
+  return [entry.modifier, entry.also].filter((m) => m && m.kind !== "none" && m.key).map((m) => ({ kind: m.kind, key: m.key, value: m === entry.also ? alsoValue(m, stats) : modifierValue(m, stats), label: (m.kind === "attribute" ? stats?.attributes : stats?.proficiencies)?.[m.key]?.label ?? null }));
+}
+
+/** The "Also add" proficiency: one the owner no longer has (deleted, switched off) adds 0 instead of blocking the roll. */
+function alsoValue(also, stats) {
+  if (also?.kind === "proficiency" && stats?.proficiencies && !(also.key in stats.proficiencies)) return 0;
+  return modifierValue(also, stats);
 }
 
 function modifierValue(modifier, stats) {
