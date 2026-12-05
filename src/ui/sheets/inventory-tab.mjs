@@ -6,7 +6,7 @@ import { createInventoryBags } from "./inventory-bags.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { explainUse } from "../base/use-why.mjs";
-import { postShowItem } from "../chat/show-item.mjs";
+import { postShowItem, showItemContext } from "../chat/show-item.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { footprint, cellsFree, normalizeShape } from "../../core/inventory/geometry.mjs";
 import { slotFree } from "../../core/inventory/board.mjs";
@@ -357,7 +357,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
       {
         // Items R100: every action reports its result.
         if (key === "open") doc.sheet?.render({ force: true });
-        if (key === "show") await postShowItem(env, doc, actor);
+        if (key === "show") await showItem(doc, actor);
         if ((key === "equip" || key === "unequip") && npcWorn !== null) await gateway?.update(doc, { system: { equipped: key === "equip" } }, { context: { action: `npc-${key}` } });
         else if (key === "equip" || key === "unequip") eqTab?.toggleEquip(sheet, id);
         if ((key === "use" || key.startsWith("use:")) && rules) {
@@ -380,6 +380,13 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
         for (const m of extraMenus) await m.run(sheet, key, doc, model);
       }
     }
+  }
+
+  /** Show item: the card as a player sees it goes in the message (each client then redraws its own view). */
+  async function showItem(doc, actor) {
+    let card = null;
+    try { card = itemContextFor ? await env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/item-sheet.hbs`, showItemContext(itemContextFor(doc, { asPlayer: true }))) : null; } catch (e) { console.warn("Buxa | show item", e); }
+    await postShowItem(env, doc, actor, card);
   }
 
   async function split(sheet, id, el, model) {

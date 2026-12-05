@@ -27,6 +27,9 @@ describe("show item in chat (owner 2026-12-05)", () => {
     expect(d.speaker).toEqual({ alias: "Aria" });
     expect(d.content).toContain("&#60;Bolt&#62;");
     expect(readShowItem(d.flags)).toEqual({ uuid: "Actor.a.Item.i" });
+    // Owner 2026-12-05: players saw only the name; the card a player would see is saved in the message.
+    const withCard = await postShowItem(env, { name: "Bolt", uuid: "Actor.a.Item.i", actor: null }, null, "<article>card</article>");
+    expect(withCard.content).toBe('<div class="bxf bxf-showitem"><article>card</article></div>');
   });
 
   it("each client draws the card from the item; a gone item keeps the stored name", async () => {

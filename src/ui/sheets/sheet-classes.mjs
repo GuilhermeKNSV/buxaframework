@@ -63,7 +63,8 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
   }
 
   /** What an item shows (item sheet, inventory tooltip): one place, so both always match (items R98). */
-  function itemContextFor(item) {
+  // asPlayer: what a player would see (Show item saves this view in the chat message, owner 2026-12-05).
+  function itemContextFor(item, { asPlayer = false } = {}) {
     const { game, CONFIG } = env;
     const actor = item.actor;
     // ADR 0018: dnd5e abilities plus Buxa attributes and the formula scope (one source with item use).
@@ -91,7 +92,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
         owned: item.isOwner,
         actor: actor ? { abilities, formula: dice?.formula ?? null, level: actor.system.details?.level ?? null } : null
       },
-      isGM: game.user.isGM,
+      isGM: asPlayer ? false : game.user.isGM,
       defaults: itemDisplay?.(),
       resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id,
       materialName: (uuid) => env.foundry.utils.fromUuidSync(uuid)?.name ?? null,
@@ -122,7 +123,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
       ctx.actions = { ...ctx.actions, canUse: false, why: game.i18n.format(`BUXA.ItemStacks.Why.${need.row.cmp}`, { n: need.row.n, name }) };
     }
     // Board 70: the Evolutions section (this viewer's view).
-    const evo = evolutionContext(env, item);
+    const evo = asPlayer ? null : evolutionContext(env, item);
     ctx.evolutions = evo?.view ?? null;
     ctx.evoTab = evo?.tab ?? null;
     return ctx;

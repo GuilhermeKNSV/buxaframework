@@ -28,11 +28,14 @@ export function showItemContext(ctx) {
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** Posts the card. item: the Item document, actor: who shows it (the speaker). */
-export function postShowItem(env, item, actor = item.actor) {
+/**
+ * Posts the card. item: the Item document, actor: who shows it (the speaker), card: the card as a player sees it
+ * (saved in the message, so every client shows it even before it can draw its own view).
+ */
+export function postShowItem(env, item, actor = item.actor, card = null) {
   return env.ChatMessage.create({
     speaker: env.ChatMessage.getSpeaker(actor ? { actor } : {}),
-    content: `<p><b>${esc(item.name)}</b></p>`,
+    content: card ? `<div class="bxf bxf-showitem">${card}</div>` : `<p><b>${esc(item.name)}</b></p>`,
     flags: { [MODULE_ID]: { showItem: { schemaVersion: SHOW_ITEM_VERSION, uuid: item.uuid } } }
   });
 }
