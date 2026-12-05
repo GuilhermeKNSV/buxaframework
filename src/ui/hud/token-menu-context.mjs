@@ -38,7 +38,6 @@ export function buildTokenCard(entries, o) {
     sub: many ? L("BUXA.TokenMenu.ManySub") : first.sub, color: first.color,
     showMore: o.isGM === true || o.canHud === true,
     modes: ["damage", "set"].map((m) => ({ value: m, label: L(`BUXA.TokenMenu.Mode.${m}`), on: m === o.mode })),
-    hint: L("BUXA.TokenMenu.Hint"),
     bars, empty: !bars.length,
     down: steps.map((n) => ({ n, label: `−${n}` })), up: [...steps].reverse().map((n) => ({ n, label: `+${n}` })),
     chips: o.chips ?? [], kill: o.kill ?? null

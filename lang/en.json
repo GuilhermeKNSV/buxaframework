@@ -5030,7 +5030,6 @@
         "damage": "Damage / heal",
         "set": "Set"
       },
-      "Hint": "−12 damage · +5 heal · =30 set · 2d6 roll · wheel ±1",
       "FoundryTools": "Foundry's token tools",
       "NoResources": "No Buxa resources on this token.",
       "BadAmount": "That amount can't be read.",

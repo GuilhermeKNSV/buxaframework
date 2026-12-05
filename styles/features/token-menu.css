@@ -14,7 +14,6 @@
   .bxf .bxf-tm__seg { display: inline-flex; align-self: flex-start; border: 1px solid var(--bxf-line-strong); }
   .bxf.bxf-tm .bxf-tm__seg button { padding: 4px 9px; border: 0; background: none; color: var(--bxf-ink-muted); font: 600 11.5px var(--bxf-font-sans); transition: background-color 0.12s, color 0.12s; }
   .bxf.bxf-tm .bxf-tm__seg button.is-on { background: var(--bxf-accent); color: var(--bxf-accent-ink); }
-  .bxf .bxf-tm__hint { font-size: 11px; color: var(--bxf-ink-faint); }
   .bxf .bxf-tm__rb { display: flex; flex-direction: column; gap: 4px; padding: 7px 10px 6px; border-bottom: 1px solid color-mix(in srgb, var(--bxf-line) 60%, transparent); cursor: pointer; }
   .bxf .bxf-tm__rb.is-open { background: color-mix(in srgb, var(--rc) 8%, transparent); cursor: default; }
   .bxf .bxf-tm__top { display: flex; align-items: center; gap: 6px; min-height: 22px; font-size: 12.5px; color: var(--bxf-ink-muted); }

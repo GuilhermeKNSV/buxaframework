@@ -6,7 +6,7 @@
 </div>
 {{#if kill}}<button type="button" class="bxf-tm__kill is-{{kill.kind}}" data-tm="kill"><i class="fa-solid fa-{{kill.icon}}" inert></i>{{kill.label}}</button>{{/if}}
 {{#unless empty}}
-<div class="bxf-tm__mode"><span class="bxf-tm__seg">{{#each modes}}<button type="button" class="{{#if on}}is-on{{/if}}" data-tm-mode="{{value}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{label}}</button>{{/each}}</span><span class="bxf-tm__hint">{{hint}}</span></div>
+<div class="bxf-tm__mode"><span class="bxf-tm__seg">{{#each modes}}<button type="button" class="{{#if on}}is-on{{/if}}" data-tm-mode="{{value}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{label}}</button>{{/each}}</span></div>
 {{/unless}}
 <div class="bxf-tm__bars">
   {{#each bars}}
