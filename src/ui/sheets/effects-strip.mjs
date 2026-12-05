@@ -30,6 +30,8 @@ export function createEffectsStrip({ env, effects, playersRemoveHarmful, resourc
   const found = (actor, id) => effects.list(actor).find((c) => c.id === id);
 
   async function drop(sheet, item) {
+    // Owner 2026-12-05: only the GM puts an effect on by dropping it (players get theirs from items, skills and trees).
+    if (!isGM()) { why("gm-drops"); return false; }
     const res = await effects.dropCondition(sheet.actor, item.uuid);
     if (!res.ok) why(res.reason);
     return res.ok;

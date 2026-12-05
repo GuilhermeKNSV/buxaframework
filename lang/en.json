@@ -245,6 +245,7 @@
         "foundry": "Foundry's own"
       },
       "PlayersItemsTab": { "Name": "Players see the Items sidebar", "Hint": "Off: only the GM has the Items tab (players still see the items they carry on their own sheets)." },
+      "PlayersRemove": { "Name": "Players delete items and forget skills", "Hint": "Off: only the GM deletes items, forgets skills and refunds skill tree points. Using up an item still removes it." },
       "PlayersNpcSheets": { "Name": "Players open NPC sheets they can see", "Hint": "Off: a player opens an NPC, mob or boss sheet only if they own it (their summon). On: Limited or Observer access is enough." },
       "CombatPane": {
         "Name": "Buxa combat pane",
@@ -1445,7 +1446,8 @@
         "failed": "That did not work. Nothing was changed.",
         "changed": "Someone changed it at the same moment. Try again.",
         "gone": "It is no longer there.",
-        "dna": "DNA cannot be dropped or given: it is managed in the DNA tab."
+        "dna": "DNA cannot be dropped or given: it is managed in the DNA tab.",
+        "gm-copies": "Only the GM hands out new items. Ask the GM, or get it from someone who carries it."
       },
       "Menu": {
         "Use": "Use",
@@ -2313,6 +2315,7 @@
         "not-allowed": "You can't do that with this effect.",
         "limit": "That character cannot hold more effects.",
         "missing-effect": "That effect no longer exists.",
+        "gm-drops": "Only the GM puts an effect on by dropping it.",
         "missing": "That effect is already gone.",
         "failed": "The effect could not be changed."
       },
@@ -3752,6 +3755,7 @@
       "LearnedChat": "{actor} learned {skill}.",
       "Why": {
         "no-skill": "This item does not teach a skill (pick one in its configuration → Skills).",
+        "gm-teaches": "Only the GM teaches a skill by dropping it. Learn it from a scroll, a skill tree or the GM.",
         "known": "Already knows this skill.",
         "failed": "The skill could not be learned; nothing changed.",
         "not-allowed": "Only the owner can do that.",
@@ -3812,6 +3816,7 @@
       "ForgetMoves": " and its {n} moves",
       "Forgot": "{actor} forgot {skill}.",
       "WhyFromTree": "This skill came from a skill tree: only the GM (or a refund) can remove it.",
+      "WhyGmForgets": "Only the GM can make a character forget a skill.",
       "WhyFromItem": "This skill comes from an item you wear: take the item off to lose it.",
       "ForgetFailed": "The skill could not be forgotten. Try again."
     },

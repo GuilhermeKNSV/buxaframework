@@ -56,6 +56,8 @@ export function setupSkills({ env, gateway, registry }) {
   async function forget(actor, id) {
     const item = actor?.items.get(id);
     if (!item || !actor.isOwner) return;
+    // Owner 2026-12-05: forgetting is the GM's unless the world setting playersRemove allows players.
+    if (!env.game.user.isGM && registry.get("playersRemove") !== true) return notices.warn(L("BUXA.SkillPanel.WhyGmForgets"));
     // A skill a skill tree or a worn item gives is not the player's to forget (the tree node or the item would still
     // say it is there); the GM can.
     const given = item._source?.flags?.[MODULE_ID]?.granted;

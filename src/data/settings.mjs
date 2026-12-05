@@ -59,6 +59,8 @@ export const SETTING_DEFINITIONS = {
     name: "BUXA.Settings.PlayersRemoveHarmful.Name",
     hint: "BUXA.Settings.PlayersRemoveHarmful.Hint"
   },
+  // Owner 2026-12-05: deleting items, forgetting skills and refunding tree points are the GM's unless allowed here.
+  playersRemove: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.PlayersRemove.Name", hint: "BUXA.Settings.PlayersRemove.Hint" },
   // Owner 2026-11-12: effects used on someone else wait for the GM to confirm in the chat card; this skips the wait.
   skipEffectConfirm: {
     scope: "world",

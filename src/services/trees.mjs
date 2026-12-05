@@ -26,7 +26,7 @@ import { maySpend, receiversOf } from "../core/party/party.mjs";
  *         hasDna(actor, uuid, how), questDone(uuid) (board 101),
  *         rewards?: { apply(actor, reward, ctx) → record, undo(actor, record) } }
  */
-export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => false, attrOf = () => 0, hasClass = () => false, hasDna = () => false, questDone = () => false, isGM = () => false, rewards = null, now = () => Date.now() }) {
+export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => false, attrOf = () => 0, hasClass = () => false, hasDna = () => false, questDone = () => false, isGM = () => false, playersRefund = () => true, rewards = null, now = () => Date.now() }) {
   // History (board 60 D): every change writes a line with the progress it changes.
   const log = (p, k, extra = {}) => withLog(p, { t: now(), k, ...extra });
   const treeOf = (doc) => readTree(doc?._source?.flags?.[MODULE_ID]?.tree);
@@ -164,7 +164,8 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     const block = spendBlock(t, actor, asGM);
     if (block) for (const s of Object.values(states)) if (s.canLearn) { s.canLearn = false; s.reason = block; }
     const rules = rulesOf(t);
-    const mayRefund = asGM || (rules ? rules.refunds && !block : t.tree.refunds === "players");
+    // Owner 2026-12-05: the world setting playersRemove off makes every refund the GM's.
+    const mayRefund = asGM || (playersRefund() && (rules ? rules.refunds && !block : t.tree.refunds === "players"));
     return { id, tree: t.tree, prog, points, currencies, states, level, nextAt: nextLevelPoint(t.tree, level), mayRefund, party: rules };
   }
 
@@ -333,7 +334,7 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     const t = get(id);
     if (!t) return { ok: false, reason: "missing" };
     const rules = rulesOf(t);
-    if (!byGM && (rules ? !rules.refunds : t.tree.refunds === "gm")) return { ok: false, reason: "gm-only" };
+    if (!byGM && (!playersRefund() || (rules ? !rules.refunds : t.tree.refunds === "gm"))) return { ok: false, reason: "gm-only" };
     if (!byGM && !isMember(t, actor)) return { ok: false, reason: "not-assigned" };
     const block = spendBlock(t, actor, byGM);
     if (block) return { ok: false, reason: block };

@@ -47,6 +47,8 @@ function dropsHover(target) {
 }
 
 export function createInventoryTab({ fxStrip = null, inventory, equipment = null, itemUse, transfers, env, outside = {}, ghost = null, gateway = null, itemContextFor = null, plainDefault = () => false, skillDrop = null }) {
+  // Owner 2026-12-05: only the GM deletes items unless the world setting playersRemove allows players.
+  const mayRemove = () => env.game.user.isGM || env.game.settings.get(MODULE_ID, "playersRemove") === true;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const render = (path, data) => env.foundry.applications.handlebars.renderTemplate(`${T}/${path}.hbs`, data);
@@ -335,7 +337,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
       outside.hotbar && actor.isOwner ? outside.hotbar.menuEntry(actor, id) : null,
       ...extraMenus.flatMap((m) => m.entries(sheet, doc, model) ?? []),
       { key: "open", label: L("BUXA.Inv.Menu.Open"), detail: L("BUXA.Inv.Menu.OpenDetail") },
-      actor.isOwner && (env.game.user.isGM || !doc._source?.flags?.[MODULE_ID]?.granted) ? { key: "delete", label: L("BUXA.Inv.Menu.Delete"), detail: F("BUXA.Inv.Menu.DeleteFrom", { actor: actor.name }), danger: true } : null
+      actor.isOwner && mayRemove() && (env.game.user.isGM || !doc._source?.flags?.[MODULE_ID]?.granted) ? { key: "delete", label: L("BUXA.Inv.Menu.Delete"), detail: F("BUXA.Inv.Menu.DeleteFrom", { actor: actor.name }), danger: true } : null
     ].filter(Boolean);
     // The one right-click menu (board 34 B): the item's name and rarity over its actions, dangerous last.
     const ICON = { ...Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`use:${i}`, "roll"])), pickup: "unequip", "pickup-some": "split", equip: "equip", unequip: "unequip", use: "use", recharge: "recharge", split: "split", drop: "drop", repair: "repair", open: "open", delete: "delete", "hotbar-add": "hotbar", "hotbar-remove": "unhotbar", "bag-open": "bag", "bag-close": "bag" };
@@ -395,6 +397,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
   }
 
   async function remove(sheet, doc) {
+    if (!mayRemove()) return;
     const ok = await env.foundry.applications.api.DialogV2.confirm({
       window: { title: F("BUXA.Inv.DeleteTitle", { name: doc.name }) }, classes: ["bxf", "bxf-dialog"],
       content: `<p>${L("BUXA.Inv.DeleteText")}</p>`,
@@ -459,6 +462,9 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
       if (!res.ok) warn(res.reason);
       return land(res.ok ? cellRect() : null);
     }
+    // Owner 2026-12-05: a new copy (from a compendium, a journal link, the Items sidebar) is the GM's to hand out;
+    // players get items from someone who carries them, loot or the shop. Allowed when players have the Items tab.
+    if (!env.game.user.isGM && env.game.settings.get(MODULE_ID, "playersItemsTab") !== true) { warn("gm-copies"); return land(null); }
     const data = item.inCompendium ? env.game.items.fromCompendium(item, { clearFolder: true }) : item.toObject();
     // The copy remembers its world item, so it can follow later changes (items R63).
     data.flags = { ...(data.flags ?? {}), [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), origin: item.uuid } };

@@ -4,7 +4,7 @@ import { installPlayerLimits } from "../src/ui/hud/player-limits.mjs";
 const fakeEnv = (allowed) => {
   const hooks = {};
   const Sidebar = { TABS: { chat: { documentName: "ChatMessage" }, actors: { documentName: "Actor" }, items: { documentName: "Item" }, skilltrees: { gmOnly: true } } };
-  return { Sidebar, hooks, env: { Hooks: { once: (h, fn) => { hooks[h] = fn; } }, game: { settings: { get: () => allowed } }, foundry: { applications: { sidebar: { Sidebar } } } } };
+  return { Sidebar, hooks, env: { Hooks: { once: (h, fn) => { hooks[h] = fn; }, on: (h, fn) => { hooks[h] = fn; } }, game: { settings: { get: () => allowed }, users: { get: (id) => ({ isGM: id === "gm" }) } }, foundry: { applications: { sidebar: { Sidebar } } } } };
 };
 
 describe("player limits (owner 2026-12-05)", () => {
@@ -22,5 +22,14 @@ describe("player limits (owner 2026-12-05)", () => {
     installPlayerLimits({ env, moduleId: "buxaframework" });
     hooks.setup();
     expect(Sidebar.TABS.items.gmOnly).toBeUndefined();
+  });
+  it("a player never switches a character or item to another sheet; the GM can (owner 2026-12-05)", () => {
+    const { hooks, env } = fakeEnv(false);
+    installPlayerLimits({ env, moduleId: "buxaframework" });
+    const sheet = { flags: { core: { sheetClass: "dnd5e.CharacterActorSheet" } } };
+    expect(hooks.preUpdateActor({}, sheet, {}, "p1")).toBe(false);
+    expect(hooks.preUpdateItem({}, sheet, {}, "p1")).toBe(false);
+    expect(hooks.preUpdateActor({}, sheet, {}, "gm")).toBe(true);
+    expect(hooks.preUpdateActor({}, { system: { attributes: { hp: { value: 3 } } } }, {}, "p1")).toBe(true);
   });
 });

@@ -377,7 +377,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
     }
 
     _getHeaderControls() {
-      const controls = super._getHeaderControls();
+      // Owner 2026-12-05: a player cannot switch to another sheet (the system's one skips Buxa's rules).
+      const controls = super._getHeaderControls().filter((c) => env.game.user.isGM || c.action !== "configureSheet");
       if (env.game.user.isGM && openDna && this.actor.type === "character") controls.unshift({ icon: "fa-solid fa-dna", label: "BUXA.Dna.Settings", action: "bxfDna" });
       if (env.game.user.isGM) {
         if (npc?.isNpc(this.actor)) controls.unshift({ icon: "fa-solid fa-sliders", label: "BUXA.Npc.Settings", action: "bxfNpcSettings" });

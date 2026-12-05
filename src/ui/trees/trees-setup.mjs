@@ -98,7 +98,8 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     },
     questDone: (uuid) => env.foundry.utils.fromUuidSync?.(uuid)?._source?.flags?.[MODULE_ID]?.journal?.quest?.status === "done",
     hasItem: (actor, uuid) => [...(actor?.items ?? [])].some((i) => i.uuid === uuid || i._source?.flags?.[MODULE_ID]?.origin === uuid || i._source?._stats?.compendiumSource === uuid),
-    isGM: () => env.game.user?.isGM === true
+    isGM: () => env.game.user?.isGM === true,
+    playersRefund: () => env.game.settings.get(MODULE_ID, "playersRemove") === true
   });
 
   const TreeConfig = createTreeConfigClass(env.foundry.applications, BuxaAppMixin, { env, trees });

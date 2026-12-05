@@ -280,7 +280,8 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
     }
 
     _getHeaderControls() {
-      const controls = super._getHeaderControls();
+      // Owner 2026-12-05: a player cannot switch to another sheet (the system's one skips Buxa's rules).
+      const controls = super._getHeaderControls().filter((c) => env.game.user.isGM || c.action !== "configureSheet");
       if (env.game.user.isGM && openItemConfig) {
         controls.unshift({ icon: "fa-solid fa-sliders", label: this.#fx ? "BUXA.FxSheet.Edit" : "BUXA.Config.Configure", action: "bxfConfigure" });
       }

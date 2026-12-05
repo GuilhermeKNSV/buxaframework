@@ -15,6 +15,8 @@ export function createEffectDrops({ env, effects, notify }) {
     try { item = env.foundry.utils.fromUuidSync(data.uuid); } catch { return false; }
     if (readItemRules(item?._source?.flags?.[MODULE_ID]?.item)?.kind !== "effect") return false;
     const tokens = (env.canvas?.tokens?.placeables ?? []).filter((t) => t.actor && t.bounds.contains(data.x, data.y));
+    // Owner 2026-12-05: only the GM puts an effect on by dropping it.
+    if (env.game.user?.isGM !== true) { notify("warn", L("BUXA.FxChip.Why.gm-drops")); return true; }
     const token = tokens.find((t) => t.actor.isOwner) ?? null;
     if (!token) {
       notify("warn", L(tokens.length ? "BUXA.FxChip.Why.not-allowed" : "BUXA.FxChip.DropOnToken"));

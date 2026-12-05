@@ -9,7 +9,7 @@ const n = (o = {}) => ({ x: 0, y: 0, ranks: [{ cost: 1, rewards: [] }], ...o });
 const stat = { kind: "stat", target: { kind: "attribute", key: "str", field: "value" }, mode: "flat", value: 2 };
 
 /** A shared tree assigned to three characters, with party rules the test sets (board 64). */
-function world({ rules = {}, gm = false, failOn = null } = {}) {
+function world({ rules = {}, gm = false, failOn = null, playersRefund = true } = {}) {
   const flags = { buxaframework: { tree: { ...defaultTree("Banner"), progress: "shared", assigned: ["aria", "borin", "sela"],
     earn: { levels: { on: false, every: 1, points: 1 }, gm: true, item: { on: false, uuids: [] } },
     nodes: { s: n({ start: true, ranks: [{ cost: 1, rewards: [{ kind: "item", uuid: "Item.flag" }, stat] }] }), a: n({ ranks: [{ cost: 1, rewards: [{ kind: "effect", uuid: "Effect.aura" }] }] }) },
@@ -30,7 +30,7 @@ function world({ rules = {}, gm = false, failOn = null } = {}) {
     undo: async (actor, rec) => { const i = given[actor.id].indexOf(rec.uuid); if (i < 0) throw new Error(`nothing to undo on ${actor.id}`); given[actor.id].splice(i, 1); }
   };
   const write = (target, key, produce) => { const f = (target._source.flags.buxaframework ??= {}); f[key] = produce(f[key]); return { ok: true }; };
-  const trees = createTrees({ gateway: { updateFlag: async (t, k, p) => write(t, k, p) }, docs: { all: () => [doc], create: async () => null, remove: async () => {}, actor: (id) => actors[id] ?? null }, levelOf: () => 1, isGM: () => gm, rewards });
+  const trees = createTrees({ gateway: { updateFlag: async (t, k, p) => write(t, k, p) }, docs: { all: () => [doc], create: async () => null, remove: async () => {}, actor: (id) => actors[id] ?? null }, levelOf: () => 1, isGM: () => gm, playersRefund: () => playersRefund, rewards });
   let current = readTreeRules({ treeId: "t1", ...rules });
   trees.setPartyRules((id) => (id === "t1" ? current : null));
   return { trees, actors, given, flags, setRules: (r) => { current = r ? readTreeRules({ treeId: "t1", ...r }) : null; } };
@@ -73,6 +73,13 @@ describe("party trees: refunds (board 64)", () => {
     setRules({ spend: "all", refunds: true });
     expect(trees.view("t1", actors.aria).mayRefund).toBe(true);
     expect((await trees.refund("t1", actors.aria, "s")).ok).toBe(true);
+  });
+  it("the world setting off makes every refund the GM's (owner 2026-12-05)", async () => {
+    const { trees, actors } = world({ rules: { spend: "all", refunds: true }, playersRefund: false });
+    await trees.learn("t1", actors.aria, "s");
+    expect(trees.view("t1", actors.aria).mayRefund).toBe(false);
+    expect(await trees.refund("t1", actors.aria, "s")).toEqual({ ok: false, reason: "gm-only" });
+    expect((await trees.refund("t1", actors.aria, "s", { byGM: true })).ok).toBe(true);
   });
   it("a member who may not spend cannot refund either", async () => {
     const { trees, actors } = world({ rules: { spend: "chosen", spenders: ["sela"], refunds: true } });

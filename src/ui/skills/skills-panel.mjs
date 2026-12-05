@@ -144,6 +144,9 @@ export function createSkillsPanel({ env, skills, forget = null }) {
     // NPCs have no Skills panel: their skills are plain inventory items (and drop-table entries).
     if (!isSkillKind(kind) || sheet.actor.type === "npc") return false;
     if (item.parent === sheet.actor) return true;
+    // Owner 2026-12-05: players learn from scrolls, skill trees or the GM, never by dropping a skill from a compendium
+    // or another character's sheet (that would be a free copy).
+    if (!env.game.user.isGM) { why({ ok: false, reason: "gm-teaches" }); return true; }
     const r = why(await skills.teach(sheet.actor, item.uuid));
     if (r.ok) { notices.info(F("BUXA.Skill.Learned", { actor: sheet.actor.name, skill: r.skill })); if (!sheet.bxfSkillsOpen) setOpen(sheet, true); }
     return true;
