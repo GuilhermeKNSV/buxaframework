@@ -36,6 +36,17 @@
       <span class="bxf-roll__sub">{{{iconSvg}}}{{#if type}}<span class="bxf-roll__type"{{#if typeColor}} style="color: {{typeColor}}"{{/if}}>{{type}}</span>{{/if}}{{#if range}}<span>{{range}}</span>{{/if}}{{#if roll}}<span class="bxf-roll__adv">{{roll}}</span>{{/if}}{{#if tagText}}<span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}</span>
     </div>
     {{/each}}
+    {{!-- Board 112: one block per attack: the test in words, then "when → what"; module defaults muted. --}}
+    {{#if attacks.length}}
+    <section class="bxf-atks" aria-label="{{attacksTitle}}">
+      {{#each attacks}}
+      <div class="bxf-atks__one">
+        <div class="bxf-atks__head"><b class="bxf-atks__name">{{name}}</b>{{#if testLong}}<span class="bxf-atks__test">{{testLong}}</span>{{/if}}{{#each costs}}<span class="bxf-atks__cost" style="--rc: {{#if color}}{{color}}{{else}}var(--bxf-text-body){{/if}}">{{text}} {{whenText}}</span>{{/each}}</div>
+        {{#if rows.length}}<div class="bxf-atks__rows">{{#each rows}}<span class="bxf-atks__when{{#if muted}} is-muted{{/if}}">{{when}}</span><span class="bxf-atks__what{{#if muted}} is-muted{{/if}}">{{#each what}}{{#if sep}} · {{else}}{{#unless @first}} {{/unless}}{{/if}}<span{{#if color}} style="color: {{color}}"{{/if}}>{{text}}</span>{{/each}}</span>{{/each}}</div>{{/if}}
+      </div>
+      {{/each}}
+    </section>
+    {{/if}}
     {{#each decorations.afterDice}}<div class="bxf-deco bxf-deco--{{kind}}"{{#if color}} style="--dc: {{color}}"{{/if}}>{{#if blocks}}<span class="bxf-rich">{{> bxf-rich blocks}}</span>{{else if text}}<span>{{text}}</span>{{/if}}</div>{{/each}}
 
     {{!-- Board 80 (ledger): name left in the colour of what it gives, value right; words-only lines as gold text. --}}

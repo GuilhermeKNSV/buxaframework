@@ -11,6 +11,9 @@ import { damageColorOf } from "../../core/items/damage-types.mjs";
 import { costText as useCostText, paysSomething } from "../../core/items/roll-plan.mjs";
 import { richText, isRich } from "../../core/items/rich-text.mjs";
 import { descriptionLook } from "../../core/items/writing.mjs";
+import { attacksOf } from "../../core/attacks/attacks.mjs";
+import { isCombatMode } from "../../core/attacks/defaults.mjs";
+import { attackSummary, shortRows } from "../../core/attacks/summary.mjs";
 
 /**
  * Turns an item document's plain data into the item sheet's template context.
@@ -19,7 +22,7 @@ import { descriptionLook } from "../../core/items/writing.mjs";
  * @param {object} a
  * @param {object} a.item  { name, img, typeName, weight, flagRules, actor: { abilities, level } | null }
  */
-export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null, skillInfo = () => null, slotName = null, effectInfo = () => null, attributeLabel = (k) => k, damageNames = {}, dnaFieldLabels = {}, formulaWords = null }) {
+export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, defaults = undefined, gmTags = true, framedArt = undefined, showRanges = undefined, localize, format, targetLabel, resourceLabel = (id) => id, materialName = () => null, skillInfo = () => null, slotName = null, effectInfo = () => null, attributeLabel = (k) => k, damageNames = {}, dnaFieldLabels = {}, formulaWords = null, combat = null, resourceInfo = () => null, effectName = () => null }) {
   const read = readVersioned(item.flagRules, [ITEM_RULES_VERSION]);
   let rules = defaultItemRules();
   let warning = "";
@@ -147,12 +150,19 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
       // ADR 0018: a formula's steps under the number ("FOR 12 + Ki Efetivo 8 ÷ 2"), unless the number is the formula.
       steps: d.steps && d.steps !== d.formula ? d.steps : d.sources ?? "" };
   };
-  const rolls = [...(view.main ? [rollOf(view.main, view.main.tag)] : []), ...view.extraDice.map((d) => rollOf(d, d.tag))];
+  // Board 112: in Combat mode an item with attacks says what each attack does (its own dice stay unused, so hidden).
+  const shortOf = (m) => String(m.kind === "attribute" ? attributeLabel(m.key) : m.label ?? m.key).replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase();
+  const attacks = isCombatMode(combat) ? attacksOf(rules).map((a) => attackSummary(a, { defaults: combat, L: localize, F: format, stats, short: shortOf,
+    resource: (id) => resourceInfo(id) ?? { label: resourceLabel(id), color: "" }, damageNames, damageColors: defaults?.look?.damageColors, effectName }))
+    .map((a) => ({ ...a, short: shortRows(a) })) : [];
+  const rolls = attacks.length ? [] : [...(view.main ? [rollOf(view.main, view.main.tag)] : []), ...view.extraDice.map((d) => rollOf(d, d.tag))];
   const levelBadge = req ? { text: format("BUXA.Item.LevelShort", { level: req.level }), unmet: !req.met } : null;
 
   return {
     view,
     rolls,
+    attacks,
+    attacksTitle: localize("BUXA.Atk.Sum.Title"),
     rows: ledger.rows,
     // Board 88: each power in its own style (or the world's), colour and symbol.
     powers: ledger.powers.map((p) => ({ ...p, form: p.form ?? defaults?.look?.powerForm ?? "line", glyph: p.glyph ?? "★" })),

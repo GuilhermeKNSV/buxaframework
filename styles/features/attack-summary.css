@@ -1,0 +1,20 @@
+/* What each attack does (board 112 A): a line per attack in the hover preview, an Attacks section on the item sheet. */
+@layer bxf.features {
+  .bxf .bxf-itip__atk { display: flex; flex-direction: column; gap: 2px; padding-top: 4px; }
+  .bxf .bxf-itip__atk-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .bxf .bxf-itip__atk-head b { color: var(--bxf-text-strong); font-size: 13px; }
+  .bxf .bxf-itip__atk-head > span { color: var(--bxf-ink-muted); font-size: 12px; white-space: nowrap; }
+  .bxf .bxf-itip__atk-rows { padding-left: 10px; border-left: 1px solid var(--bxf-line-strong); font-size: 12px; color: var(--bxf-text-body); }
+  .bxf .bxf-itip__atk-when { color: var(--bxf-text-strong); }
+
+  .bxf .bxf-atks { display: flex; flex-direction: column; gap: 8px; margin: 4px 0; }
+  .bxf .bxf-atks__one { border: 1px solid var(--bxf-line); background: var(--bxf-surface-1); }
+  .bxf .bxf-atks__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding: 7px 10px; border-bottom: 1px solid var(--bxf-line); }
+  .bxf .bxf-atks__name { color: var(--bxf-text-strong); font-size: 14px; }
+  .bxf .bxf-atks__test { color: var(--bxf-ink-muted); font-size: 12px; }
+  .bxf .bxf-atks__cost { margin-left: auto; padding: 0 6px; border: 1px solid var(--rc); color: var(--rc); font-size: 11px; font-weight: 600; line-height: 18px; }
+  .bxf .bxf-atks__rows { display: grid; grid-template-columns: max-content 1fr; gap: 3px 16px; padding: 7px 10px; font-size: 13px; }
+  .bxf .bxf-atks__when { color: var(--bxf-text-strong); font-weight: 600; }
+  .bxf .bxf-atks__what { color: var(--bxf-text-body); min-width: 0; }
+  .bxf .bxf-atks__when.is-muted, .bxf .bxf-atks__what.is-muted { color: var(--bxf-ink-muted); font-weight: 400; }
+}

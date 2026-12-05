@@ -24,7 +24,8 @@ export function buildTooltipContext(sheet, { quantity = 1, weight = null, rarity
   const storage = sheet.grants ?? [];
   const effects = sheet.effects ?? [];
   const teaches = sheet.skill?.teaches ?? null;
-  const empty = !dice.length && !lines.length && !(sheet.rows ?? []).length && !charges && !description.length && !decorations.length && !storage.length && !effects.length && !teaches;
+  const attacks = sheet.attacks ?? [];
+  const empty = !attacks.length && !dice.length && !lines.length && !(sheet.rows ?? []).length && !charges && !description.length && !decorations.length && !storage.length && !effects.length && !teaches;
   return {
     name: quantity > 1 ? `${sheet.name} ×${quantity}` : sheet.name,
     // Same subtitle as the card (respects "Rarity in subtitle").
@@ -44,6 +45,8 @@ export function buildTooltipContext(sheet, { quantity = 1, weight = null, rarity
     lines,
     // Board 80: the same roll blocks and ledger rows as the card.
     rolls: sheet.rolls ?? [],
+    // Board 112 A: one line per attack (name, test, cost) and its results in short.
+    attacks,
     facts: sheet.headFacts ?? [],
     rows: (sheet.rows ?? []).map((r) => ({ ...r, passiveTag: r.passive ? L("BUXA.Sheet.Passive") : "" })),
     powers: sheet.powers ?? [],

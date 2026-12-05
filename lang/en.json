@@ -6369,7 +6369,30 @@
       "Bonus": "+ Bonus",
       "DiceOnly": "Roll dice only",
       "DiceOnlyDetail": "Skip the test",
-      "MenuDetail": "Pick how to roll"
+      "MenuDetail": "Pick how to roll",
+      "Sum": {
+        "vs": "vs",
+        "VsTheir": "{mine} vs their {theirs}",
+        "Natural": "Natural",
+        "Half": "half damage",
+        "Steal": "steals {n} {resource}",
+        "Pay": {
+          "use": "on use",
+          "win": "on a hit",
+          "loss": "on a miss"
+        },
+        "Crit": {
+          "max": "max damage",
+          "double": "double dice",
+          "note": "roleplay"
+        },
+        "Fumble": {
+          "note": "roleplay",
+          "miss": "automatic miss"
+        },
+        "Title": "Attacks",
+        "StealDamage": "steals {resource} equal to the damage"
+      }
     }
   }
 }

@@ -107,6 +107,10 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
       dnaFieldLabels: Object.fromEntries((registry?.get("progression")?.fields ?? []).map((f) => [f.id, f.label])),
       damageNames: Object.fromEntries(Object.entries(CONFIG.DND5E?.damageTypes ?? {}).map(([k, v]) => [k, game.i18n.localize(v?.label ?? "")])),
       gmTags: game.settings.get(MODULE_ID, "gmTags") !== false,
+      // Board 112: attacks in words (Combat mode); a cost in its resource's colour.
+      combat: game.settings.get(MODULE_ID, "combatDefaults"),
+      resourceInfo: (id) => { const r = (registry?.get("progression")?.resources ?? []).find((x) => x.id === id); return r ? { label: r.label, color: r.color ?? "" } : null; },
+      effectName: (uuid) => env.foundry.utils.fromUuidSync?.(uuid)?.name ?? null,
       localize: (key) => game.i18n.localize(key),
       format: (key, data) => game.i18n.format(key, data),
       targetLabel: (target) => targetLabel(target)
