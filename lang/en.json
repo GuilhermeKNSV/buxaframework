@@ -1480,7 +1480,9 @@
         "DeleteFrom": "Removes it from {actor}",
         "NoActions": "No actions",
         "UseRoll": "Use · {roll}",
-        "RollCost": "costs {n}"
+        "RollCost": "costs {n}",
+        "Show": "Show item",
+        "ShowDetail": "Its card in chat, for everyone"
       },
       "SortBy": {
         "name": "By name",

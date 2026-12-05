@@ -19,6 +19,7 @@ const ICONS = {
   split: '<path d="M6 4v6a6 6 0 0 0 6 6M18 4v6a6 6 0 0 1-6 6v4"/>',
   hotbar: '<path d="M4 7h16M4 12h16M4 17h10"/>',
   unhotbar: '<path d="M4 7h16M4 12h10M15 15l5 5M20 15l-5 5"/>',
+  show: '<path d="M4 5h16v11H10l-6 4z"/>',
   open: '<path d="M7 3h8l4 4v14H7zM15 3v4h4"/>',
   delete: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
   bag: '<path d="M7 8V6a5 5 0 0 1 10 0v2M5 8h14l-1 13H6z"/>',

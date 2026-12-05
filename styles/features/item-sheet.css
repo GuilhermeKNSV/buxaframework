@@ -300,4 +300,7 @@
   .bxf .bxf-line:not(.is-styled).is-up b { color: var(--bxf-valid); }
   .bxf .bxf-line:not(.is-styled).is-down b { color: var(--bxf-penalty); }
   .bxf .bxf-line > .bxf-giveic { margin-top: 0; align-self: flex-start; }
+
+  /* Owner 2026-12-05: Show item puts the sheet card in chat, at the chat width. */
+  .bxf.bxf-showitem .bxf-card { min-height: 0; }
 }

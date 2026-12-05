@@ -6,6 +6,7 @@ import { createInventoryBags } from "./inventory-bags.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { explainUse } from "../base/use-why.mjs";
+import { postShowItem } from "../chat/show-item.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { footprint, cellsFree, normalizeShape } from "../../core/inventory/geometry.mjs";
 import { slotFree } from "../../core/inventory/board.mjs";
@@ -336,11 +337,12 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
       model.broken && env.game.user.isGM ? { key: "repair", label: L("BUXA.Open.Repair"), detail: L("BUXA.Open.RepairDetail") } : null,
       outside.hotbar && actor.isOwner ? outside.hotbar.menuEntry(actor, id) : null,
       ...extraMenus.flatMap((m) => m.entries(sheet, doc, model) ?? []),
+      { key: "show", label: L("BUXA.Inv.Menu.Show"), detail: L("BUXA.Inv.Menu.ShowDetail") },
       { key: "open", label: L("BUXA.Inv.Menu.Open"), detail: L("BUXA.Inv.Menu.OpenDetail") },
       actor.isOwner && mayRemove() && (env.game.user.isGM || !doc._source?.flags?.[MODULE_ID]?.granted) ? { key: "delete", label: L("BUXA.Inv.Menu.Delete"), detail: F("BUXA.Inv.Menu.DeleteFrom", { actor: actor.name }), danger: true } : null
     ].filter(Boolean);
     // The one right-click menu (board 34 B): the item's name and rarity over its actions, dangerous last.
-    const ICON = { ...Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`use:${i}`, "roll"])), pickup: "unequip", "pickup-some": "split", equip: "equip", unequip: "unequip", use: "use", recharge: "recharge", split: "split", drop: "drop", repair: "repair", open: "open", delete: "delete", "hotbar-add": "hotbar", "hotbar-remove": "unhotbar", "bag-open": "bag", "bag-close": "bag" };
+    const ICON = { ...Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`use:${i}`, "roll"])), pickup: "unequip", "pickup-some": "split", equip: "equip", unequip: "unequip", use: "use", recharge: "recharge", split: "split", drop: "drop", repair: "repair", show: "show", open: "open", delete: "delete", "hotbar-add": "hotbar", "hotbar-remove": "unhotbar", "bag-open": "bag", "bag-close": "bag" };
     const danger = entries.filter((e) => e.danger);
     // Combat dice (board 113 A): attack lines ("top") come first.
     const items = [...entries.filter((e) => !e.danger && e.top), ...entries.filter((e) => !e.danger && !e.top), ...(danger.length ? ["-", ...danger] : [])]
@@ -355,6 +357,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
       {
         // Items R100: every action reports its result.
         if (key === "open") doc.sheet?.render({ force: true });
+        if (key === "show") await postShowItem(env, doc, actor);
         if ((key === "equip" || key === "unequip") && npcWorn !== null) await gateway?.update(doc, { system: { equipped: key === "equip" } }, { context: { action: `npc-${key}` } });
         else if (key === "equip" || key === "unequip") eqTab?.toggleEquip(sheet, id);
         if ((key === "use" || key.startsWith("use:")) && rules) {

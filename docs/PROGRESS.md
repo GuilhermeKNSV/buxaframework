@@ -1,5 +1,7 @@
 # Progress
 
+- 2026-12-05: Show item: inventory right-click → "Show item" posts a public chat message (flag showItem {schemaVersion, uuid}); each client draws the item sheet card from the uuid with its own permissions (src/ui/chat/show-item.mjs). Tests: show-item. Preview tools/preview-show-item.mjs.
+
 - 2026-12-05: item sheet: with several revealed rolls each roll line is clickable and uses the item with that roll only (itemUse.use roll index). Tests: item-sheet. Preview design/previews/roll-pick.png.
 
 **2026-12-05 HP sync for every actor (local commit, not in Foundry yet):** owner: hits on the second Hungry Wolf healed or broke. World data (read-only): that token's delta HP is {value: 6} with no max and the base actor stores no HP, so dnd5e prepares it as max 0 / value 0 while Buxa shows 6/10; dnd5e's applyDamage clamps against its own numbers. The first wolf's saved HP went 10→6→4→2→1→0 and Sporus ticked −2 Health / −2 Mana twice, so damage and effect ticks were landing. progression.syncHp (run before every applyDamage) now covers every actor, players too, not only NPCs.

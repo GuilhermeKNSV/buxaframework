@@ -17,6 +17,7 @@ import { rarityColorVar } from "../../core/rarity.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { createEffectInfo } from "../base/effect-info.mjs";
 import { createDropTable } from "./drop-table.mjs";
+import { installShowItem } from "../chat/show-item.mjs";
 import { createCorpseWindows } from "./corpse-window.mjs";
 import { createSkillsPanel } from "../skills/skills-panel.mjs";
 import { giveLabel } from "../base/gives.mjs";
@@ -405,6 +406,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
   }
   // Corpse windows (M10-3, board 37): what is left on a dead NPC, taken through the GM.
   const corpse = kill ? createCorpseWindows(applications, BuxaAppMixin, { env, kill, myActor }) : null;
+  installShowItem({ env, contextOf: itemContextFor, template: `${TEMPLATE_ROOT}/item-sheet.hbs` });
   /** The Buxa hover card of any item, saved or not (the AI Bridge add-on previews items before they exist). */
   async function cardHtml(item) {
     const L = (k) => env.game.i18n.localize(k);
