@@ -359,7 +359,7 @@ Hooks.once("init", () => {
     const DocEditor = createDocEditorClass(foundry.applications, BuxaAppMixin, { env: globalThis, gateway: runtime.gateway }); // Board 40 (GM)
     CONFIG.ui.items = createItemDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, effects, openEffectEditor: (item) => effectWindows.openEditor(item), openNew: (o) => NewDocument.open(o), edit: (docs) => ItemConfig.openMany(docs) ?? DocEditor.open(docs) });
     // Board 22: Actors and Scenes get the same directory.
-    CONFIG.ui.actors = createActorDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, openNew: (o) => NewDocument.open({ ...o, mode: "actor" }), edit: ((many) => (docs) => many(docs) ?? DocEditor.open(docs))(actorManyOpener(foundry.applications, BuxaAppMixin, { env: globalThis, gateway: runtime.gateway, progression })) });
+    CONFIG.ui.actors = createActorDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway, openNew: (o) => NewDocument.open({ ...o, mode: "actor" }), edit: ((many) => (docs) => many(docs) ?? DocEditor.open(docs))(actorManyOpener(foundry.applications, BuxaAppMixin, { env: globalThis, gateway: runtime.gateway, progression })), health: (a) => progression.state(a).resources.find((r) => r.id === "hp") });
     CONFIG.ui.scenes = createSceneDirectoryClass(foundry.applications, { env: globalThis, gateway: runtime.gateway });
   }
   Hooks.on("renderItemDirectory", (app, element) => {

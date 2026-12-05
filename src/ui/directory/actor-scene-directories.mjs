@@ -31,7 +31,7 @@ export function sceneCard(s, o) {
   return { wide: true, thumb: s.thumb || "", bg: s.bg || "var(--bxf-surface-2)", tags, sub: size, color: "var(--bxf-line-strong)", nameColor: "var(--bxf-text-strong)" };
 }
 
-export function createActorDirectoryClass(applications, { env, gateway, openNew = null, edit = null }) {
+export function createActorDirectoryClass(applications, { env, gateway, openNew = null, edit = null, health = null }) {
   const ownerColor = (actor) => {
     const owners = (env.game.users?.contents ?? []).filter((u) => !u.isGM && actor.testUserPermission?.(u, "OWNER"));
     return owners.length === 1 ? owners[0].color?.css ?? null : null;
@@ -47,7 +47,11 @@ export function createActorDirectoryClass(applications, { env, gateway, openNew 
     sorts: ["manual", "name", "newest"],
     docOf: (actor, { L }) => {
       const npc = actor.type === "npc";
-      const hpRaw = actor.system?.attributes?.hp;
+      // Owner 2026-12-05: the card said 0/10 while the sheet said 10/10. The card now shows the sheet's Health (an
+      // empty dnd5e value counts as full there, and item bonuses add to the max); dnd5e's HP only without it.
+      let hpRaw;
+      try { hpRaw = health?.(actor); } catch { /* the sheet's numbers are not ready: dnd5e's below */ }
+      hpRaw ??= actor.system?.attributes?.hp;
       const a = {
         img: actor.img, npc, level: actor.system?.details?.level ?? null, cr: actor.system?.details?.cr ?? null,
         kind: npc ? readNpc(actor._source.flags?.[MODULE_ID]?.npc).kind : null,
