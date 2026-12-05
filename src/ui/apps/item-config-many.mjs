@@ -6,6 +6,7 @@ import { stripForKind } from "../../core/skills/skills.mjs";
 import { readCategories } from "../../core/categories/categories.mjs";
 import { editableRules, manyBase, mixedPaths, isMixed, manyChanges, changeCount, applyMany, revertChange, categoryCounts, clearedRules } from "../../core/items/many-edit.mjs";
 import { notices } from "../base/notices.mjs";
+import { clearedTypeChange } from "./item-config-clear.mjs";
 
 /**
  * Board 108 A (owner 2026-12-05): picking several items and pressing Edit opens the real Configure window for all of
@@ -209,7 +210,8 @@ export function withManyEdit(Base, { env, gateway, itemDisplay, saveForAll, draf
       let copies = 0;
       for (const p of plans) {
         const name = this.manyClear === "all" ? this.#defaultName(p.item) : p.item.name;
-        if (img || name !== p.item.name) await gateway.update(p.item, { ...(img ? { img } : {}), ...(name !== p.item.name ? { name } : {}) });
+        const retype = this.manyClear ? clearedTypeChange(env, p.item, p.rules) : null;
+        if (img || retype || name !== p.item.name) await gateway.update(p.item, { ...(img ? { img } : {}), ...(name !== p.item.name ? { name } : {}), ...(retype ?? {}) });
         // World items: their copies follow every rule they did not change themselves (items R63), as with one item.
         if (!p.item.parent && p.old) copies += (await saveForAll({ env, gateway, template: p.item, next: { rules: p.rules, name, img: img ?? p.item.img }, oldRules: p.old, force: false })).changed ?? 0;
       }

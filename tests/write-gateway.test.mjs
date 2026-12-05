@@ -84,3 +84,14 @@ describe("write gateway", () => {
     expect(gateway.pending()).toBe(0);
   });
 });
+
+describe("write gateway: Foundry operators in update()", () => {
+  it("passes an operator instance as it is (a type change needs system as a ForcedReplacement)", async () => {
+    class Replace { constructor(v) { this.v = v; } }
+    const { gateway, doc } = setup({ type: "weapon", system: { damage: 4 } });
+    const op = new Replace({});
+    await gateway.update(doc, { type: "loot", system: op });
+    expect(doc.writes[0].system).toBe(op);
+    expect(doc.writes[0].type).toBe("loot");
+  });
+});

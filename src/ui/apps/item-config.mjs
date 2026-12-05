@@ -13,7 +13,7 @@ import { wireAttachConfig } from "./attach-config.mjs";
 import { buildSkillConfigView, wireSkillConfig } from "./skill-config.mjs";
 import { isSkillKind, stripForKind } from "../../core/skills/skills.mjs";
 import { deepClone } from "../../core/deep.mjs";
-import { editableRules, clearedRules } from "../../core/items/many-edit.mjs"; import { withManyEdit } from "./item-config-many.mjs"; import { askClear } from "./item-config-clear.mjs";
+import { editableRules, clearedRules } from "../../core/items/many-edit.mjs"; import { withManyEdit } from "./item-config-many.mjs"; import { askClear, clearedTypeChange } from "./item-config-clear.mjs";
 import { getPath, setPath, unsetPath, coerce, errorsByPath } from "../../core/forms.mjs";
 import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mjs";
 import { newDice, newIncrease, newEffect, removeEntry } from "../../core/items/rows.mjs";
@@ -123,7 +123,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       this.draftName = this.item.name;
       this.draftImg = this.item.img;
       this.lastValid = deepClone(this.draft);
-      this.dirty = false;
+      this.dirty = false; this.cleared = false;
       this.errors = {};
     }
 
@@ -527,9 +527,10 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       const docChanges = {};
       if (this.draftName !== this.item.name) docChanges.name = this.draftName;
       if (this.draftImg && this.draftImg !== this.item.img) docChanges.img = this.draftImg;
+      if (this.cleared) Object.assign(docChanges, clearedTypeChange(env, this.item, rules));
       if (Object.keys(docChanges).length) await gateway.update(this.item, docChanges);
       drafts.delete(this.draftKey);
-      this.dirty = false;
+      this.dirty = false; this.cleared = false;
       notices.info(env.game.i18n.format("BUXA.Config.Saved", { name: this.draftName }));
       return this.render({ parts: ["body", "preview"] });
     }
@@ -585,7 +586,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
     clearDraft(mode) {
       this.draft = clearedRules(this.draft, mode, itemDisplay?.()?.newItem ?? {});
       if (mode === "all") { this.draftName = env.CONFIG.Item.documentClass.defaultName?.({ type: this.item.type }) ?? this.item.name; this.draftImg = env.CONFIG.Item.documentClass.DEFAULT_ICON ?? this.item.img; }
-      this.rewardEdit = null; this.errors = {}; this.#remember(); this.render({ parts: ["body", "preview"] });
+      this.rewardEdit = null; this.errors = {}; this.cleared = true; this.#remember(); this.render({ parts: ["body", "preview"] });
     }
     static #discard() {
       drafts.delete(this.draftKey);

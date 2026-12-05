@@ -502,3 +502,5 @@ Status: VERIFIED (client/common source).
 
 ## Changing an Item type (verified V14 source, 2026-12-05)
 - `common/abstract/document.mjs` _updateDiff: a `type` change needs `system` as a ForcedReplacement (`foundry.data.operators.ForcedReplacement.create(...)`, alias `_replace`). The write gateway deep-clones change values, which would break that operator: not wired yet.
+
+- Update 2026-12-05: `gateway.update` now passes operator instances (non-plain objects such as ForcedReplacement) through untouched, so `{ type: "loot", system: ForcedReplacement.create({}) }` works through the gateway. Used by Clear item (Save / Apply) to turn a cleared plain item back into dnd5e loot. UNVERIFIED in a live world until the owner tries it.

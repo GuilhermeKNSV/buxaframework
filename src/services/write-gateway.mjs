@@ -93,11 +93,15 @@ export function createWriteGateway({ moduleId, deleteOperator, logger }) {
   return { updateFlag, update, readFlag, pending: () => queues.size };
 }
 
+const isOperator = (v) => v !== null && typeof v === "object" && !Array.isArray(v) && ![Object.prototype, null].includes(Object.getPrototypeOf(v));
+
 function pickDifferences(source, changes) {
   const out = {};
   for (const [key, value] of Object.entries(changes)) {
     const before = source?.[key];
-    if (isPlainObject(value) && isPlainObject(before)) {
+    // Foundry operators (ForcedReplacement for a type change, ForcedDeletion) are class instances: passed as they are.
+    if (isOperator(value)) out[key] = value;
+    else if (isPlainObject(value) && isPlainObject(before)) {
       const inner = pickDifferences(before, value);
       if (inner) out[key] = inner;
     } else if (!deepEqual(before, value)) {
