@@ -1,0 +1,33 @@
+/* Combat dice chat card (docs/spec/combat-dice.md): the test, each target's defense, rolled results with Apply. */
+@layer bxf.features {
+  .bxf.bxf-atkcard { display: flex; flex-direction: column; gap: 6px; padding: 6px 8px 6px 10px; border-left: 3px solid var(--bxf-accent); font-size: 13px; font-style: normal; min-width: 0; overflow-wrap: anywhere; }
+  .bxf .bxf-atkcard__head { display: flex; align-items: baseline; gap: 8px; }
+  .bxf .bxf-atkcard__name { font-weight: 700; color: var(--bxf-accent); }
+  .bxf .bxf-atkcard__crit { margin-left: auto; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bxf-accent); }
+  .bxf .bxf-atkcard__test, .bxf .bxf-atkcard__rollhead, .bxf .bxf-atkcard__tgt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .bxf .bxf-atkcard__total { min-width: 34px; padding: 0 6px; border: 1px solid var(--bxf-line-strong); font-family: var(--bxf-font-display); font-size: 20px; font-weight: 700; line-height: 30px; text-align: center; color: var(--bxf-text-strong); }
+  .bxf .bxf-atkcard__total.is-max { border-color: var(--bxf-accent); color: var(--bxf-accent); }
+  .bxf .bxf-atkcard__formula { flex: 1 1 120px; min-width: 0; font-size: 12px; color: var(--bxf-ink-muted); }
+  .bxf .bxf-atkcard__formula b { color: var(--bxf-text-body); font-weight: 600; }
+  .bxf .bxf-atkcard__vs { font-size: 12px; color: var(--bxf-ink-muted); }
+  .bxf .bxf-atkcard__tgt { padding-top: 6px; border-top: 1px solid var(--bxf-line); }
+  .bxf .bxf-atkcard__who { flex: 1 1 90px; min-width: 0; font-weight: 600; color: var(--bxf-text-body); }
+  .bxf .bxf-atkcard__def { min-width: 28px; padding: 0 5px; border: 1px solid var(--bxf-line-strong); font-weight: 700; line-height: 24px; text-align: center; }
+  .bxf .bxf-atkcard__wait { font-size: 12px; font-style: italic; color: var(--bxf-warning); }
+  .bxf .bxf-atkcard__out { padding: 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; line-height: 20px; text-transform: uppercase; }
+  .bxf .bxf-atkcard__out.is-win { background: color-mix(in srgb, var(--bxf-accent) 22%, transparent); color: var(--bxf-accent); }
+  .bxf .bxf-atkcard__out.is-loss { background: color-mix(in srgb, var(--bxf-invalid) 22%, transparent); color: var(--bxf-invalid); }
+  .bxf .bxf-atkcard__out.is-ask { background: color-mix(in srgb, var(--bxf-warning) 22%, transparent); color: var(--bxf-warning); }
+  .bxf .bxf-atkcard__res { flex: 0 0 100%; font-size: 12px; color: var(--bxf-ink-muted); }
+  .bxf .bxf-atkcard__hint { font-size: 12px; color: var(--bxf-ink-muted); }
+  .bxf .bxf-atkcard__roll { display: flex; flex-direction: column; gap: 4px; padding-top: 6px; border-top: 1px solid var(--bxf-line); }
+  .bxf .bxf-atkcard__apply { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+  .bxf .bxf-atkcard__btn { flex: none; width: auto; height: 24px; min-height: 0; margin: 0; padding: 0 10px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: none; color: var(--bxf-text-body); font-family: var(--bxf-font-sans); font-size: 12px; font-weight: 600; line-height: 22px; white-space: nowrap; transition: none; cursor: pointer; }
+  .bxf .bxf-atkcard__btn:hover { border-color: var(--bxf-accent); color: var(--bxf-accent); background: none; }
+  .bxf .bxf-atkcard__btn.is-main { background: var(--bxf-accent); border-color: var(--bxf-accent); color: var(--bxf-accent-ink); }
+  .bxf .bxf-atkcard__btn:disabled { opacity: 0.5; cursor: progress; }
+  .bxf .bxf-atkcard__next { align-self: flex-start; }
+  .bxf .bxf-atkcard__done { font-size: 12px; color: var(--bxf-valid); }
+  .bxf .bxf-atkcard__undo { width: auto; height: 22px; min-height: 0; margin: 0 0 0 4px; padding: 0 4px; line-height: 22px; transition: none; border: 0; background: none; color: var(--bxf-ink-muted); font-size: 11px; text-decoration: underline; cursor: pointer; }
+  .bxf .bxf-atkcard__undo:hover { color: var(--bxf-ink); background: none; }
+}

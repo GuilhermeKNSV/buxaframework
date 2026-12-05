@@ -23,6 +23,15 @@ export function createCombatFlow(deps) {
   const { roll, statsOf, resources, defaults, rulesOf, fromUuid, messages, authority, user, logger } = deps;
   const facesOf = (r) => (r?.dice?.[0]?.results ?? []).filter((x) => x.active !== false && !x.discarded).map((x) => x.result);
   const attackOf = (rules, id) => attacksOf(rules).find((a) => a.id === id) ?? null;
+  // GM writes to one message go one at a time, so two answers arriving together never overwrite each other.
+  const chains = new Map();
+  const serial = (id, fn) => {
+    const run = (chains.get(id) ?? Promise.resolve()).then(fn, fn);
+    chains.set(id, run);
+    const done = () => { if (chains.get(id) === run) chains.delete(id); };
+    run.then(done, done);
+    return run;
+  };
   const asParts = (costs) => costParts({}, costs.map((cost) => ({ cost: { ...cost, mode: "add" } })));
 
   /** The roll text of a test or counter part. → { formula } | { error } */
@@ -142,7 +151,8 @@ export function createCombatFlow(deps) {
   }
 
   /** GM: record a counter-roll, roll a tie again when the rule says so, then pay the costs that are now due. */
-  async function onCounter({ payload, senderId }) {
+  const onCounter = (a) => serial(a?.payload?.message, () => onCounterNow(a));
+  async function onCounterNow({ payload, senderId }) {
     const L = await load(payload?.message);
     if (L.error) return { ok: false, reason: L.error };
     const defender = await fromUuid(payload.actor);
@@ -176,6 +186,9 @@ export function createCombatFlow(deps) {
   /** GM: settle a "GM decides" tie. */
   async function decide(messageId, actorUuid, outcome) {
     if (user()?.isGM !== true) return { ok: false, reason: "not-allowed" };
+    return serial(messageId, () => decideNow(messageId, actorUuid, outcome));
+  }
+  async function decideNow(messageId, actorUuid, outcome) {
     const L = await load(messageId);
     if (L.error) return { ok: false, reason: L.error };
     const s = await payDue(settleTie(L.s, actorUuid, outcome, L.attack, defaults()), L.attack);
@@ -225,7 +238,8 @@ export function createCombatFlow(deps) {
     return res.ok ? res.result : { ok: false, reason: res.error };
   }
 
-  async function onApply({ payload, senderId }) {
+  const onApply = (a) => serial(a?.payload?.message, () => onApplyNow(a));
+  async function onApplyNow({ payload, senderId }) {
     const L = await load(payload?.message);
     if (L.error) return { ok: false, reason: L.error };
     const sender = deps.userById ? deps.userById(senderId) : null;
@@ -280,6 +294,9 @@ export function createCombatFlow(deps) {
   /** GM: undo one applied part (damage healed back, healing taken back, a steal returned). */
   async function undo(messageId, key) {
     if (user()?.isGM !== true) return { ok: false, reason: "not-allowed" };
+    return serial(messageId, () => undoNow(messageId, key));
+  }
+  async function undoNow(messageId, key) {
     const L = await load(messageId);
     if (L.error) return { ok: false, reason: L.error };
     const rec = L.s.applied?.[key];

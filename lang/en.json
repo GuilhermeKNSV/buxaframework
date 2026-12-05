@@ -6318,6 +6318,53 @@
           "auto": "Rolls at once"
         }
       }
+    },
+    "Atk": {
+      "DragHint": "Drag the die onto who you attack, or target them and press",
+      "UseTargets": "Use my targets",
+      "WaitTarget": "Waiting for a target.",
+      "RollDefense": "Roll defense",
+      "Waiting": "Waiting for their roll",
+      "RollResults": "Roll the results",
+      "ApplyTo": "{name} {n}",
+      "ApplyTargets": "Apply to my targets",
+      "Hurt": "{name} −{n}",
+      "Healed": "{name} +{n}",
+      "GotExtras": "{name}",
+      "Extras": "{name}: effects",
+      "Undo": "Undo",
+      "Nothing": "Nothing else to do.",
+      "Cd": {
+        "atLeast": "vs {v}+",
+        "exact": "vs exactly {v}",
+        "between": "vs {v}–{max}"
+      },
+      "Out": {
+        "win": "Hit",
+        "loss": "Dodged",
+        "crit": "Crit",
+        "fumble": "Fumble",
+        "ask": "Tie: GM decides",
+        "reroll": "Tie: rolling again",
+        "miss": "Miss"
+      },
+      "Why": {
+        "failed": "That did not work.",
+        "no-attack": "This attack no longer exists.",
+        "not-allowed": "You can not do that here.",
+        "cannot-afford": "Not enough to pay for this attack.",
+        "dice-unresolved": "A die of this attack can not be read.",
+        "roll-failed": "The roll failed.",
+        "no-session": "This card no longer holds an attack.",
+        "no-counter": "This attack does not need a target.",
+        "no-target": "Target a creature first.",
+        "not-waiting": "That roll is already in.",
+        "bad-roll": "That roll could not be read.",
+        "nothing-to-roll": "Nothing to roll yet.",
+        "not-for-target": "That result did not happen for them.",
+        "no-roll": "That roll is gone.",
+        "not-applied": "That was not applied."
+      }
     }
   }
 }

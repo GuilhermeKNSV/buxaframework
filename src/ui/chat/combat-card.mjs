@@ -1,0 +1,58 @@
+import { stageOf, firedResults, scaleFor, appliedKey, isApplied } from "../../core/attacks/session.mjs";
+
+/**
+ * The chat card of one attack use (docs/spec/combat-dice.md; drawn from the message's combatUse flag). Pure.
+ * Shows the test, each target with its defense and outcome, the rolled results with Apply per target, and the
+ * applied marks (GM: Undo). Buttons appear only for who may press them.
+ * o: { L, F, me: { id, isGM }, owns(actorUuid) → bool, nameOf(uuid) → string }
+ */
+export function combatCardView(s, attack, { L, F, me, owns, nameOf }) {
+  const author = me?.isGM === true || s.user === me?.id;
+  const stage = stageOf(s, attack);
+  const outcomeOf = (d, vsCd = false) => {
+    if (!d) return null;
+    if (d.outcome === "ask") return { label: L("BUXA.Atk.Out.ask"), tone: "ask" };
+    if (d.outcome === "reroll") return { label: L("BUXA.Atk.Out.reroll"), tone: "ask" };
+    const tag = d.crit ? "crit" : d.fumble ? "fumble" : d.outcome === "loss" && vsCd ? "miss" : d.outcome;
+    return { label: L(`BUXA.Atk.Out.${tag}`), tone: d.outcome === "win" ? "win" : "loss" };
+  };
+  const resultName = (id) => { const r = attack.results.find((x) => x.id === id); return r ? (r.name || L(`BUXA.Cmb.On.${r.on}`)) : ""; };
+  const targets = s.targets.map((t) => ({
+    actor: t.actor, name: t.name || nameOf(t.actor),
+    counter: t.counter ? t.counter.total : null, counterFormula: t.counter?.formula ?? "",
+    canRoll: !t.counter && (me?.isGM === true || owns(t.actor)),
+    waiting: !t.counter && !(me?.isGM === true || owns(t.actor)),
+    outcome: outcomeOf(t.decided), canSettle: t.decided?.outcome === "ask" && me?.isGM === true,
+    results: (t.rows ?? []).map((r) => `${resultName(r.result)}${r.scale !== 1 ? ` ×${r.scale}` : ""}`).join(" · ")
+  }));
+  const recipients = (resultId) => s.targets.filter((t) => scaleFor(s, resultId, t.actor) > 0).map((t) => ({ actor: t.actor, name: t.name || nameOf(t.actor), scale: scaleFor(s, resultId, t.actor) }));
+  const appliedTo = (part) => Object.entries(s.applied ?? {}).filter(([k]) => k.startsWith(`${part}|`)).map(([k, rec]) => ({ key: k, name: nameOf(k.slice(part.length + 1)), rec }));
+  const alone = !s.targets.length;
+  const applyRow = (part, list, amountOf) => ({
+    to: list.filter((w) => !isApplied(s, part, w.actor)).map((w) => ({ part, actor: w.actor, label: F("BUXA.Atk.ApplyTo", { name: w.name, n: amountOf(w) }) })),
+    toTargets: alone && author ? { part } : null,
+    done: appliedTo(part).map(({ key, name, rec }) => ({ key, text: rec.kind === "extras" ? F("BUXA.Atk.GotExtras", { name }) : F(rec.kind === "heal" ? "BUXA.Atk.Healed" : "BUXA.Atk.Hurt", { name, n: rec.delta ?? rec.amount }), canUndo: me?.isGM === true }))
+  });
+  const rolls = s.rolls.map((r) => ({
+    label: r.label || resultName(r.result), formula: r.formula, total: r.total, purpose: L(`BUXA.Config.DicePurposeLabel.${r.purpose}`),
+    isMax: Number.isFinite(r.max) && r.total >= r.max,
+    ...(author ? applyRow(r.id, recipients(r.result), (w) => Math.floor(r.total * w.scale)) : { to: [], toTargets: null, done: applyRow(r.id, [], () => 0).done })
+  }));
+  const fired = firedResults(s);
+  const extras = attack.results.filter((r) => fired.has(r.id) && ((r.attached ?? []).length || (r.stacks ?? []).length || r.steal)).map((r) => ({
+    label: F("BUXA.Atk.Extras", { name: resultName(r.id) }),
+    ...(author ? applyRow(`fx:${r.id}`, recipients(r.id), () => "") : { to: [], toTargets: null, done: applyRow(`fx:${r.id}`, [], () => "").done })
+  }));
+  const cd = attack.test?.against === "cd" ? { text: F(`BUXA.Atk.Cd.${attack.test.cd?.op ?? "atLeast"}`, { v: attack.test.cd?.value ?? "?", max: attack.test.cd?.max ?? "?" }), outcome: outcomeOf(s.decided, true) } : null;
+  return {
+    name: s.name,
+    test: s.test ? { formula: s.test.formula, total: s.test.total, faces: (s.test.faces ?? []).join(", "), mode: s.test.mode !== "normal" ? L(`BUXA.Cmb.Mode.${s.test.mode}`) : "" } : null,
+    cd, targets,
+    needTarget: stage === "target" && author, waitingTarget: stage === "target" && !author,
+    crit: s.crit && s.crit !== "note" ? L(`BUXA.Cmb.Rule.crit.${s.crit}`) : s.crit === "note" ? L("BUXA.Atk.Out.crit") : "",
+    canNext: stage === "results" && author, rolls, extras,
+    done: stage === "done" && !rolls.length && !extras.length
+  };
+}
+
+export { appliedKey };

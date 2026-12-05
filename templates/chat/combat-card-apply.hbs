@@ -1,0 +1,6 @@
+{{!-- Apply buttons and applied marks of one rolled result or one result's effects. --}}
+{{#if (or to.length toTargets done.length)}}<div class="bxf-atkcard__apply">
+  {{#each to}}<button type="button" class="bxf-atkcard__btn" data-atk="apply" data-part="{{part}}" data-actor="{{actor}}">{{label}}</button>{{/each}}
+  {{#if toTargets}}<button type="button" class="bxf-atkcard__btn" data-atk="apply-targets" data-part="{{toTargets.part}}">{{localize "BUXA.Atk.ApplyTargets"}}</button>{{/if}}
+  {{#each done}}<span class="bxf-atkcard__done">✓ {{text}}{{#if canUndo}} <button type="button" class="bxf-atkcard__undo" data-atk="undo" data-key="{{key}}">{{localize "BUXA.Atk.Undo"}}</button>{{/if}}</span>{{/each}}
+</div>{{/if}}

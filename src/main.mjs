@@ -15,7 +15,7 @@ import { MODULE_ID } from "./data/module.mjs";
 import { applyLook } from "./ui/base/look.mjs";
 import { beamOpacityOf } from "./core/items/display-defaults.mjs";
 import { createRechargeAuto } from "./integrations/recharge-auto.mjs";
-import { setupCombat } from "./integrations/combat-setup.mjs";
+import { setupCombat } from "./integrations/combat-setup.mjs"; import { setupCombatDice } from "./ui/combat/combat-dice-setup.mjs";
 import { createCombatPaneClass } from "./ui/combat/combat-pane.mjs";
 import { createShowcaseRun } from "./ui/combat/showcase-run.mjs";
 import { createPlanStart } from "./ui/combat/plan-start.mjs";
@@ -254,7 +254,7 @@ Hooks.once("init", () => {
   });
   loot.register(); loot.shop = createShop({ authority: runtime.authority, gateway: runtime.gateway, inventory, loot, getEconomy: () => runtime.registry.get("economy"), worldItem: (uuid) => foundry.utils.fromUuidSync(uuid), logger: runtime.logger }); loot.shop.register(); // board 98
   // M10-2: KILL, drop tables and corpses (GM-checked, resumable, delivered once); auto-kill when the setting is on.
-  const combatSvc = setupCombat({ env: globalThis, runtime, inventory, loot, effects: effectRuntime, notify: notices });
+  const combatSvc = setupCombat({ env: globalThis, runtime, inventory, loot, effects: effectRuntime, notify: notices }); const attackSvc = setupCombatDice({ env: globalThis, runtime, progression, resources: resourceAccess, effects: effectRuntime, catBoost: (item, rules) => catBoostSvc().boost(item, rules), notify: notices });
   // Bags on the ground (M6, boards 26-27): open, take, put, move inside. GM-checked.
   bagAccessRef = createBagAccess({
     gateway: runtime.gateway, authority: runtime.authority, inventory, loot, getRules: () => runtime.registry.get("lootRules"),
@@ -503,7 +503,7 @@ Hooks.once("init", () => {
     // Effects R39: list(actor), apply(actor, effectItemUuid), remove(actor, id), dropCondition(actor, effectItemUuid).
     effects: { list: effectRuntime.list, apply: effectRuntime.apply, remove: effectRuntime.remove, dropCondition: effectRuntime.dropCondition, syncEquipped: effectRuntime.syncEquipped },
     // Combat R33: snapshot(combat?), history(); hooks buxaframework.combatTurn / combatantDefeated / combatantRevived.
-    combat: { snapshot: (c) => combatSvc.turns.snapshot(c), history: () => combatSvc.turns.history() },
+    combat: { snapshot: (c) => combatSvc.turns.snapshot(c), history: () => combatSvc.turns.history(), attacksOf: (item) => attackSvc.attacksOf(item), attack: (item, id, o) => attackSvc.start(item, id, o) },
     // GM helpers for testing M4: makeStackable(item, max), setShape(item, cells).
     ...createItemDevHelpers({ gateway: runtime.gateway, isGM: () => game.user.isGM, randomId: (n) => foundry.utils.randomID(n) }),
     openPlayerSheetSettings: () => ProgressionSettings.open(),

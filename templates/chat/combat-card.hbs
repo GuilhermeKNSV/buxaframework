@@ -1,0 +1,24 @@
+{{!-- One attack use (docs/spec/combat-dice.md). Context: ui/chat/combat-card.mjs combatCardView. --}}
+<div class="bxf bxf-atkcard">
+  <div class="bxf-atkcard__head"><b class="bxf-atkcard__name">{{name}}</b>{{#if crit}}<span class="bxf-atkcard__crit">{{crit}}</span>{{/if}}</div>
+  {{#if test}}<div class="bxf-atkcard__test"><span class="bxf-atkcard__total">{{test.total}}</span><span class="bxf-atkcard__formula">{{test.formula}} · {{test.faces}}{{#if test.mode}} · {{test.mode}}{{/if}}</span>
+    {{#if cd}}<span class="bxf-atkcard__vs">{{cd.text}}</span>{{#if cd.outcome}}<span class="bxf-atkcard__out is-{{cd.outcome.tone}}">{{cd.outcome.label}}</span>{{/if}}{{/if}}</div>{{/if}}
+  {{#if needTarget}}<div class="bxf-atkcard__hint">{{localize "BUXA.Atk.DragHint"}} <button type="button" class="bxf-atkcard__btn" data-atk="targets">{{localize "BUXA.Atk.UseTargets"}}</button></div>{{/if}}
+  {{#if waitingTarget}}<div class="bxf-atkcard__hint">{{localize "BUXA.Atk.WaitTarget"}}</div>{{/if}}
+  {{#each targets}}<div class="bxf-atkcard__tgt">
+    <span class="bxf-atkcard__who">{{name}}</span>
+    {{#if counter}}<span class="bxf-atkcard__def" title="{{counterFormula}}">{{counter}}</span>{{/if}}
+    {{#if canRoll}}<button type="button" class="bxf-atkcard__btn is-main" data-atk="counter" data-actor="{{actor}}">{{localize "BUXA.Atk.RollDefense"}}</button>{{/if}}
+    {{#if waiting}}<span class="bxf-atkcard__wait">{{localize "BUXA.Atk.Waiting"}}</span>{{/if}}
+    {{#if outcome}}<span class="bxf-atkcard__out is-{{outcome.tone}}">{{outcome.label}}</span>{{/if}}
+    {{#if canSettle}}<button type="button" class="bxf-atkcard__btn" data-atk="settle" data-actor="{{actor}}" data-outcome="win">{{localize "BUXA.Atk.Out.win"}}</button><button type="button" class="bxf-atkcard__btn" data-atk="settle" data-actor="{{actor}}" data-outcome="loss">{{localize "BUXA.Atk.Out.loss"}}</button>{{/if}}
+    {{#if results}}<span class="bxf-atkcard__res">{{results}}</span>{{/if}}
+  </div>{{/each}}
+  {{#if canNext}}<button type="button" class="bxf-atkcard__btn is-main bxf-atkcard__next" data-atk="next">{{localize "BUXA.Atk.RollResults"}}</button>{{/if}}
+  {{#each rolls}}<div class="bxf-atkcard__roll">
+    <div class="bxf-atkcard__rollhead"><span class="bxf-atkcard__total{{#if isMax}} is-max{{/if}}">{{total}}</span><span class="bxf-atkcard__formula"><b>{{label}}</b> · {{purpose}} · {{formula}}</span></div>
+    {{> bxf-atk-apply this}}
+  </div>{{/each}}
+  {{#each extras}}<div class="bxf-atkcard__roll"><div class="bxf-atkcard__rollhead"><span class="bxf-atkcard__formula"><b>{{label}}</b></span></div>{{> bxf-atk-apply this}}</div>{{/each}}
+  {{#if done}}<div class="bxf-atkcard__hint">{{localize "BUXA.Atk.Nothing"}}</div>{{/if}}
+</div>
