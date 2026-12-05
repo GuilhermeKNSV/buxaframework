@@ -298,6 +298,6 @@ function costKindView(c, L) {
   const kind = ["flat", "current", "max", "half", "roll"].includes(c?.kind) ? c.kind : "flat";
   return {
     kinds: ["flat", "current", "max", "half", "roll"].map((k) => ({ value: k, label: L(`BUXA.Config.CostKind.${k}`), selected: k === kind })),
-    showAmount: kind === "flat" || kind === "current" || kind === "max", isPercent: kind === "current" || kind === "max", isRoll: kind === "roll", roll: c?.roll ?? ""
+    showAmount: kind === "flat" || kind === "current" || kind === "max", isPercent: kind === "current" || kind === "max", isRoll: kind === "roll", roll: c?.roll ?? "", need: c?.need ?? ""
   };
 }

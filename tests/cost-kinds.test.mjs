@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { costParts, priceCosts, validateRollPlan, costText, paysSomething } from "../src/core/items/roll-plan.mjs";
+import { costParts, priceCosts, validateRollPlan, costText, paysSomething, unmetNeed } from "../src/core/items/roll-plan.mjs";
 
 const have = (id) => ({ mp: { value: 30, max: 50 }, hp: { value: 7, max: 20 } })[id];
 const price = (rules, chosen = [], total = 4) => priceCosts(costParts(rules, chosen), { have, rollTotal: async () => total });
@@ -35,5 +35,15 @@ describe("use costs: number, % of now, % of total, half, roll (owner 2026-12-05)
     expect(costText({ kind: "half" }, L)).toBe("half");
     expect(costText({ kind: "roll", roll: "1d6" }, L)).toBe("1d6");
     expect(paysSomething({ resource: "mp", kind: "half" })).toBe(true);
+  });
+
+  it("needs at least: blocks use below it, shows on the card, is checked", () => {
+    const parts = costParts({ useCost: { resource: "mp", kind: "max", amount: 50, need: 20 } }, []);
+    expect(parts[0].need).toBe(20);
+    expect(unmetNeed(parts, () => ({ value: 19 }))).toEqual({ resource: "mp", amount: 20 });
+    expect(unmetNeed(parts, () => ({ value: 20 }))).toBe(null);
+    const L = (k) => ({ "BUXA.Config.CostKindShort.max": "of their total", "BUXA.Config.CostNeedShort": "needs {n}" })[k] ?? k;
+    expect(costText({ kind: "max", amount: 50, need: 20 }, L)).toBe("50% of their total · needs 20");
+    expect(errs({ useCost: { resource: "mp", amount: 1, need: -1 } })).toEqual(["useCost.need: 0 to 999999"]);
   });
 });

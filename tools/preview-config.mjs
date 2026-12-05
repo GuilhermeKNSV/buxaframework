@@ -63,6 +63,7 @@ const written = (() => {
   r.increases = r.increases.map((inc, i) => (i === 1 ? { ...inc, style: { label: "Intelligence", icon: "star", reveal: { label: "Mind of the Storm", color: "item", icon: "bolt" } } } : inc));
   // M2d-4: recharge amounts, a cost, a material, a rest, and "when used" changes.
   r.uses = { ...r.uses, recharge: { ...r.uses.recharge, button: true, buttonRestore: 1, cost: { kind: "flat", amount: 5, resource: "mp" }, rest: "long", restRestore: 0, material: { origin: "Item.crystal", restore: 2 } } };
+  r.useCost = { resource: "mp", kind: "max", amount: 50, need: 20 }; // owner 2026-12-05: % of total + needs at least
   r.onUse = [{ id: "u1", resource: "hp", amount: "2d4" }, { id: "u2", resource: "mp", amount: "-5" }];
   // M2d-6: stack artwork (a pile from 5, an image from 20) and the look on the map.
   r.stackArt = [{ min: 5, layers: [{ x: -14, y: 6, size: 70, rot: -18, opacity: 100 }, { x: 12, y: 4, size: 70, rot: 14, opacity: 100 }, { x: 0, y: -10, size: 72, rot: 0, opacity: 100 }] }, { min: 20, img: "icons/svg/item-bag.svg" }];

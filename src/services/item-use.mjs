@@ -2,7 +2,7 @@ import { MODULE_ID } from "../data/module.mjs";
 import { canUse, spendOne, exhaustOutcome, readUsed, restoreBy, buttonCost, chargeState } from "../core/items/uses.mjs";
 import { resolveDice } from "../core/items/dice.mjs";
 import { rollableDice } from "../core/items/template.mjs";
-import { planRolls, costParts, priceCosts, rollText, flatText } from "../core/items/roll-plan.mjs";
+import { planRolls, costParts, priceCosts, unmetNeed, rollText, flatText } from "../core/items/roll-plan.mjs";
 import { boostFormula, boostCosts } from "../core/categories/categories.mjs";
 import { runTransaction } from "./transactions.mjs";
 import { readPlacements } from "../core/inventory/board.mjs";
@@ -169,6 +169,8 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
       // Owner 2026-12-05: a cost can be a number, a % of what they have or of the total, half, or a roll.
       let priced = [];
       if (item.actor && resources) {
+        const short = unmetNeed(costParts(rules, plan.chosen), (id) => resources.get(item.actor, id));
+        if (short) return { ok: false, reason: "cannot-afford", cost: short };
         try { priced = await priceCosts(costParts(rules, plan.chosen), { have: (id) => resources.get(item.actor, id), rollTotal: async (f) => (await roll(f))?.total ?? 0 }); } catch (error) { logger?.error("cost roll failed", error); return { ok: false, reason: "roll-failed" }; }
       }
       const costs = boost ? boostCosts(priced, boost.cost) : priced;

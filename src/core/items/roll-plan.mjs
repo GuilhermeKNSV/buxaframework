@@ -10,6 +10,7 @@ import { isPlainObject } from "../deep.mjs";
  * Both costs may say how the amount is worked out (owner 2026-12-05), cost.kind:
  *   "flat" (default) the amount · "current" amount % of what the user has now · "max" amount % of the resource's
  *   total (they need that much) · "half" half of what they have now · "roll" a roll (cost.roll, e.g. "1d6+2").
+ * cost.need (optional, owner 2026-12-05): the user must have at least this much of the resource to use it at all.
  */
 export const ROLL_USES = Object.freeze(["each", "sum", "pick"]);
 export const COST_MODES = Object.freeze(["add", "replace"]);
@@ -28,6 +29,7 @@ function costErrors(c, f, err) {
   else if (kind === "flat" && !(Number.isInteger(amount) && amount >= 0 && amount <= 999999)) err(`${f}.amount`, "0 to 999999");
   if (paysSomething({ ...c, resource: "x" }) && (typeof c.resource !== "string" || !c.resource)) err(`${f}.resource`, "pick a resource");
   if (c.mode !== undefined && !COST_MODES.includes(c.mode)) err(`${f}.mode`, "add or replace");
+  if (c.need !== undefined && c.need !== null && !(Number.isInteger(c.need) && c.need >= 0 && c.need <= 999999)) err(`${f}.need`, "0 to 999999");
 }
 
 /** Checks rules.rollUse and each roll's cost. err(path, message) */
@@ -99,7 +101,15 @@ export function paysSomething(c) {
 export function costParts(rules, chosen) {
   const replacing = chosen.some((e) => paysSomething(e.cost) && e.cost.mode === "replace");
   const list = [...(!replacing && paysSomething(rules?.useCost) ? [rules.useCost] : []), ...chosen.map((e) => e.cost).filter(paysSomething)];
-  return list.map((c) => ({ resource: c.resource, kind: kindOf(c), amount: c.amount ?? 0, roll: kindOf(c) === "roll" ? String(c.roll).trim() : null }));
+  return list.map((c) => ({ resource: c.resource, kind: kindOf(c), amount: c.amount ?? 0, roll: kindOf(c) === "roll" ? String(c.roll).trim() : null, need: c.need > 0 ? c.need : 0 }));
+}
+
+/** The first "needs at least" the user does not meet. have(resource) → { value } → { resource, amount } | null */
+export function unmetNeed(parts, have) {
+  const by = new Map();
+  for (const p of parts) if (p.need > 0) by.set(p.resource, Math.max(by.get(p.resource) ?? 0, p.need));
+  for (const [resource, need] of by) if ((have(resource)?.value ?? 0) < need) return { resource, amount: need };
+  return null;
 }
 
 /**
@@ -122,6 +132,11 @@ export async function priceCosts(parts, { have, rollTotal }) {
 
 /** A cost in words for the card: "5", "10% of now", "25% of total", "half", "1d6". */
 export function costText(c, L) {
+  const base = costBase(c, L);
+  return c?.need > 0 ? `${base} · ${L("BUXA.Config.CostNeedShort").replace("{n}", c.need)}` : base;
+}
+
+function costBase(c, L) {
   const kind = kindOf(c);
   if (kind === "flat") return String(c.amount ?? 0);
   if (kind === "roll") return String(c.roll ?? "");

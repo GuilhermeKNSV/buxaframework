@@ -862,6 +862,8 @@
       "AlsoAdd": "Also add",
       "AlsoNone": "Nothing",
       "CostHow": "How much",
+      "CostNeed": "needs at least",
+      "CostNeedShort": "needs {n}",
       "CostKind": {
         "flat": "A number",
         "current": "% of what they have",

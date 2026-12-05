@@ -344,5 +344,8 @@
   /* Owner 2026-12-05: a cost as a percent or a roll. */
   .bxf .window-content .bxf-costroll { width: 96px; max-width: 96px; flex: 0 0 96px; }
   .bxf .bxf-costpct { flex: none; align-self: center; color: var(--bxf-ink-muted); font: 600 12px var(--bxf-font-sans); }
+  .bxf .bxf-costneed { flex: none; align-self: center; margin-left: 6px; color: var(--bxf-ink-muted); font: 600 12px var(--bxf-font-sans); white-space: nowrap; }
+  .bxf .bxf-inline:has(> .bxf-costneedgrp) { flex-wrap: wrap; row-gap: 6px; }
+  .bxf .bxf-costneedgrp { display: inline-flex; align-items: center; gap: 6px; flex: none; }
   .bxf .bxf-rolluse { margin-top: 4px; }
 }
