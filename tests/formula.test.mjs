@@ -142,7 +142,9 @@ group("several rolls on one item (board 92)", () => {
   const cut = { id: "c", name: "Cut", label: "Damage", mode: "fixed", count: 1, faces: 8, modifier: { kind: "none" }, bonus: 3, rollMode: "normal" };
   const sweep = { ...cut, id: "s", name: "Sweep", count: 2, faces: 4, cost: { resource: "st", amount: 5 } };
   it("plans each, all added, or asks; a chosen roll is made alone", () => {
-    expect(planRolls({}, [cut, sweep])).toMatchObject({ mode: "each", chosen: [cut, sweep], ask: false });
+    // Owner 2026-12-05: not set → ask which one; "each" when the item says so.
+    expect(planRolls({}, [cut, sweep])).toMatchObject({ mode: "pick", chosen: [], ask: true });
+    expect(planRolls({ rollUse: "each" }, [cut, sweep])).toMatchObject({ mode: "each", chosen: [cut, sweep], ask: false });
     expect(planRolls({ rollUse: "sum" }, [cut, sweep]).mode).toBe("sum");
     expect(planRolls({ rollUse: "pick" }, [cut, sweep])).toMatchObject({ ask: true, chosen: [] });
     expect(planRolls({ rollUse: "pick" }, [cut, sweep], 1)).toMatchObject({ chosen: [sweep], ask: false });

@@ -1,6 +1,7 @@
 import { isEquippedSource } from "../../core/equipment/equip-mark.mjs";
 import { readPlayedRules } from "../../core/items/played.mjs";
 import { rollableDice } from "../../core/items/template.mjs";
+import { rollName } from "../../core/items/roll-plan.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { createInventoryBags } from "./inventory-bags.mjs";
@@ -331,7 +332,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
       bagsUi.menuEntry(sheet, id, model),
       usable ? { key: "use", label: L("BUXA.Inv.Menu.Use"), detail: acts.canUse ? L("BUXA.Inv.Menu.UseDetail") : (acts.why || L("BUXA.Inv.Menu.NotUsable")), disabled: !acts.canUse } : null,
       // Board 92: an item with several rolls offers each one here.
-      ...(usable && acts.canUse ? rollableDice(rules) : []).slice(0, rollableDice(rules).length > 1 ? 8 : 0).map((d, i) => ({ key: `use:${i}`, label: F("BUXA.Inv.Menu.UseRoll", { roll: d.name || d.label || `#${i + 1}` }), detail: d.cost?.amount > 0 ? F("BUXA.Inv.Menu.RollCost", { n: d.cost.amount }) : "" })),
+      ...(usable && acts.canUse ? rollableDice(rules) : []).slice(0, rollableDice(rules).length > 1 ? 8 : 0).map((d, i) => ({ key: `use:${i}`, label: F("BUXA.Inv.Menu.UseRoll", { roll: rollName(d, i) }), detail: d.cost?.amount > 0 ? F("BUXA.Inv.Menu.RollCost", { n: d.cost.amount }) : "" })),
       rules?.uses?.recharge?.button && actor.isOwner ? { key: "recharge", label: acts.rechargeLabel, detail: acts.showRecharge ? L("BUXA.Inv.Menu.RechargeDetail") : L("BUXA.Inv.Menu.AlreadyFull"), disabled: !acts.showRecharge } : null,
       model.quantity >= 2 && actor.isOwner ? { key: "split", label: L("BUXA.Inv.Menu.Split"), detail: F("BUXA.Inv.Menu.SplitDetail", { n: model.quantity }) } : null,
       outside.quickDrop && actor.isOwner ? { key: "drop", label: L("BUXA.Inv.Menu.Drop"), detail: hasScene ? L("BUXA.Inv.Menu.DropDetail") : L("BUXA.Inv.Menu.NoScene"), disabled: !hasScene } : null,

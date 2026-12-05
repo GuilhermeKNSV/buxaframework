@@ -3,7 +3,8 @@ import { isPlainObject } from "../deep.mjs";
 /**
  * Several rolls on one item (board 92; owner fixes 2026-11-29): a sword with Cut and Sweep, each with its own dice,
  * attribute and cost. Pure.
- * rules.rollUse: "each" (every roll, every result) | "sum" (all added into one total) | "pick" (Use asks which one)
+ * rules.rollUse: "each" (every roll, every result) | "sum" (all added into one total) | "pick" (Use asks which one).
+ *   Not set: "pick" (owner 2026-12-05: Fire Bolt rolled Bolt and Unleash together on every use, from anywhere).
  * dice entry.cost: { resource, amount, mode } — what this roll spends from a resource (paid only when it is rolled).
  *   mode "add" (default): on top of the item's own cost · "replace": instead of the item's own cost.
  * rules.useCost: { resource, amount } — what every use of the item or skill spends (owner 2026-11-29).
@@ -78,13 +79,16 @@ export function rollText(entry, r) {
  */
 export function planRolls(rules, entries, choice = null) {
   const list = entries ?? [];
-  const mode = ROLL_USES.includes(rules?.rollUse) ? rules.rollUse : "each";
+  const mode = ROLL_USES.includes(rules?.rollUse) ? rules.rollUse : "pick";
   if (list.length <= 1) return { mode: "each", chosen: list.slice(0, 1), ask: false };
   if (Number.isInteger(choice) && list[choice]) return { mode: "each", chosen: [list[choice]], ask: false };
   if (choice === "all") return { mode: mode === "pick" ? "each" : mode, chosen: list, ask: false };
   if (mode === "pick") return { mode, chosen: [], ask: true };
   return { mode, chosen: list, ask: false };
 }
+
+/** A roll's name as the sheet shows it: its own label ("Bolt"), else its name, else its type ("Damage"). */
+export const rollName = (d, i = 0) => String(d?.style?.label ?? "").trim() || d?.name || d?.label || `#${i + 1}`;
 
 export function paysSomething(c) {
   if (!isPlainObject(c)) return false;

@@ -1,6 +1,7 @@
 import { openItemMenu } from "./item-menu.mjs";
 import { diceStatsOf, worldProgression } from "./formula-context.mjs";
 import { resolveDice } from "../../core/items/dice.mjs";
+import { rollName } from "../../core/items/roll-plan.mjs";
 
 /**
  * "Pick one" (board 92): an item with several rolls asks which to make — or all of them. Rolls whose cost the
@@ -23,7 +24,7 @@ export async function pickRoll(env, item, entries, { anchor = null } = {}) {
     const r = resolveDice(e, numbers);
     const cost = e.cost?.amount > 0 ? `${e.cost.amount} ${resLabel(e.cost.resource)}` : "";
     const short = e.cost?.amount > 0 && resValue(e.cost.resource) < e.cost.amount;
-    return { key: String(i), label: e.name || e.label || `#${i + 1}`, icon: "roll", detail: [r.formula, cost, short ? L("BUXA.RollPick.Short", "not enough") : ""].filter(Boolean).join(" · "), disabled: short };
+    return { key: String(i), label: rollName(e, i), icon: "roll", detail: [r.formula, cost, short ? L("BUXA.RollPick.Short", "not enough") : ""].filter(Boolean).join(" · "), disabled: short };
   });
   const p = lastPointer ?? { x: (env.window?.innerWidth ?? 800) / 2, y: (env.window?.innerHeight ?? 600) / 2 };
   const at = anchor ?? { left: p.x, right: p.x, top: p.y, bottom: p.y, width: 0, height: 0 };

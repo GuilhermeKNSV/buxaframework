@@ -2,7 +2,7 @@ import { MODULE_ID } from "../data/module.mjs";
 import { canUse, spendOne, exhaustOutcome, readUsed, restoreBy, buttonCost, chargeState } from "../core/items/uses.mjs";
 import { resolveDice } from "../core/items/dice.mjs";
 import { rollableDice } from "../core/items/template.mjs";
-import { planRolls, costParts, priceCosts, unmetNeed, rollText, flatText } from "../core/items/roll-plan.mjs";
+import { planRolls, costParts, priceCosts, unmetNeed, rollText, flatText, rollName } from "../core/items/roll-plan.mjs";
 import { boostFormula, boostCosts } from "../core/categories/categories.mjs";
 import { runTransaction } from "./transactions.mjs";
 import { readPlacements } from "../core/inventory/board.mjs";
@@ -197,7 +197,7 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
           if (plan.mode === "sum") result = await roll(resolved.map((x) => `(${up(x.e, rollText(x.e, x.r))})`).join(" + ") + extra);
           else {
             result = await roll(up(resolved[0].e, rollText(resolved[0].e, resolved[0].r)) + extra);
-            for (const x of resolved.slice(1)) more.push({ roll: await roll(up(x.e, rollText(x.e, x.r))), label: x.e.name || x.e.label || "", purpose: x.e.purpose });
+            for (const x of resolved.slice(1)) more.push({ roll: await roll(up(x.e, rollText(x.e, x.r))), label: rollName(x.e), purpose: x.e.purpose });
           }
         } catch (error) {
           logger?.error("item roll failed", error);

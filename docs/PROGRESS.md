@@ -1,5 +1,7 @@
 # Progress
 
+- 2026-12-05: several rolls with no "When used" saved now ask which one (planRolls default "pick"; Configure shows Pick one), from the hotbar, sheet, inventory, everywhere; roll names use the line label (rollName: style.label → name → label) in the picker, inventory menu and chat. Tests: formula, item-use.
+
 - 2026-12-05: armor class retired (owner): not in the give catalog / pickers / dnd5e AC bonus; old stat:ac and tree other:ac read as damageReduction (core/gives/retired.mjs); active GM rewrites every Buxa flag with AC targets at ready (ui/retire-ac-setup.mjs). Tests: retire-ac, gives updated.
 
 - 2026-12-05: equipped bonuses of dnd5e Loot items (no system.equipped): Buxa mark flags.buxaframework.equipMark {schemaVersion,on} written with every equip (core/equipment/equip-mark.mjs), read everywhere "equipped" is checked; startup GM repair marks Loot items already in slots (equipment.repairMarks). Sheet DR says the total with item/skill bonuses. Tests: equip-mark.

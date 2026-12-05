@@ -223,7 +223,7 @@ export function prepareItemConfigView({ img, transformChoices = [], styleOpen = 
     // Owner 2026-11-29: an item this one needs (and may use up) to be used.
     useItem: useItemView(draft, materialChoices ?? [], L),
     useCost: { resources: [{ value: "", label: L("BUXA.Config.NoCost"), selected: !draft.useCost?.resource }, ...resources.map((r) => ({ value: r.id, label: r.label, selected: r.id === draft.useCost?.resource }))], amount: draft.useCost?.amount ?? 1, on: Boolean(draft.useCost?.resource), ...costKindView(draft.useCost, L), err: args.errors?.["useCost.amount"] ?? args.errors?.["useCost.resource"] ?? "" },
-    rollUse: draft.dice.length > 1 ? ["each", "sum", "pick"].map((v) => ({ value: v, label: L(`BUXA.Config.RollUse.${v}`), selected: (draft.rollUse ?? "each") === v })) : null,
+    rollUse: draft.dice.length > 1 ? ["each", "sum", "pick"].map((v) => ({ value: v, label: L(`BUXA.Config.RollUse.${v}`), selected: (draft.rollUse ?? "pick") === v })) : null,
     bonuses,
     effects,
     accessLines,

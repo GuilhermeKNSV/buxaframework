@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import { rollName } from "../src/core/items/roll-plan.mjs";
 import { createWriteGateway } from "../src/services/write-gateway.mjs";
 import { createItemUse } from "../src/services/item-use.mjs";
 import { chargeState, exhaustOutcome, recharge } from "../src/core/items/uses.mjs";
@@ -208,9 +209,30 @@ describe("stacks in the use pipeline (board 68 C)", () => {
   });
 });
 
+describe("several rolls with no choice saved (owner 2026-12-05: Fire Bolt rolled Bolt and Unleash every time)", () => {
+  it("asks which roll, makes only that one, named as on the sheet", async () => {
+    const bolt = { ...dice, id: "b", name: "", label: "Damage", count: 1, faces: 4, bonus: 0, style: { label: "Bolt" } };
+    const unleash = { ...dice, id: "u", name: "", label: "Damage", count: 1, faces: 8, bonus: 0, style: { label: "Unleash" } };
+    const rules = { ...defaultItemRules(), dice: [bolt, unleash] };
+    const pickRoll = vi.fn(async () => 1);
+    const formulas = [];
+    const doc = makeDoc({ system: { quantity: 1 } }, { uuid: "Actor.a.Item.f" });
+    doc.isOwner = true;
+    const gateway = createWriteGateway({ moduleId: M, deleteOperator: () => new ForcedDeletion(), logger: silentLogger() });
+    const uses = createItemUse({ gateway, roll: async (f) => { formulas.push(f); return { total: 5, formula: f }; }, postChat: async () => {}, deleteItem: vi.fn(), createTransformed: vi.fn(), logger: silentLogger(), pickRoll });
+    expect((await uses.use(doc, rules)).ok).toBe(true);
+    expect(pickRoll).toHaveBeenCalledOnce();
+    expect(formulas).toHaveLength(1);
+    expect(formulas[0]).toMatch(/^1d8/);
+    expect(rollName(bolt)).toBe("Bolt");
+    expect(rollName({ name: "", label: "Damage" })).toBe("Damage");
+    expect(rollName({}, 2)).toBe("#3");
+  });
+});
+
 describe("several rolls on one item (board 92)", () => {
   const two = (extra = {}) => ({ ...defaultItemRules(), dice: [dice, { ...dice, id: "d2", name: "Sweep", count: 1, faces: 4, bonus: 0, cost: { resource: "st", amount: 5 } }], ...extra });
-  const withActor = (stamina) => {
+  const withActor = (stamina, pickRoll = undefined) => {
     const formulas = [];
     const posted = [];
     const logger = silentLogger();
@@ -220,12 +242,12 @@ describe("several rolls on one item (board 92)", () => {
     doc.actor = { id: "a" };
     let left = stamina;
     const resources = { get: () => ({ value: left, label: "Stamina" }), change: async (_a, _r, d) => { left += d; return { ok: true }; } };
-    const uses = createItemUse({ gateway, roll: async (f) => { formulas.push(f); return { total: 5, formula: f }; }, postChat: async (_i, card) => posted.push(card), deleteItem: vi.fn(), createTransformed: vi.fn(), resources, logger });
+    const uses = createItemUse({ gateway, roll: async (f) => { formulas.push(f); return { total: 5, formula: f }; }, postChat: async (_i, card) => posted.push(card), deleteItem: vi.fn(), createTransformed: vi.fn(), resources, logger, pickRoll });
     return { doc, uses, formulas, posted, left: () => left };
   };
   it("each on its own: every roll, the costs paid", async () => {
     const t = withActor(10);
-    const r = await t.uses.use(t.doc, two());
+    const r = await t.uses.use(t.doc, two({ rollUse: "each" }));
     expect(r.ok).toBe(true);
     expect(t.formulas).toEqual(["2d6[Hit]+1", "1d4[Sweep]"]);
     expect(t.posted[0].more).toHaveLength(1);
@@ -240,7 +262,7 @@ describe("several rolls on one item (board 92)", () => {
     expect(u.formulas).toEqual(["2d6+1"]);
     expect(u.left()).toBe(10);
     const v = withActor(2);
-    expect((await v.uses.use(v.doc, two())).reason).toBe("cannot-afford");
+    expect((await v.uses.use(v.doc, two({ rollUse: "each" }))).reason).toBe("cannot-afford");
     expect(v.formulas).toEqual([]);
   });
 });
