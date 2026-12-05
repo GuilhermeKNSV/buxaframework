@@ -66,7 +66,7 @@ describe("combat turns: core (M10-1)", () => {
   });
 });
 
-function setup({ gm = true } = {}) {
+function setup({ gm = true, failOn = null } = {}) {
   const hooks = {};
   const ticks = [];
   const emitted = [];
@@ -82,7 +82,7 @@ function setup({ gm = true } = {}) {
     update: vi.fn(async (d) => { combat.flags = { buxaframework: { turnMark: d["flags.buxaframework.turnMark"] } }; }) };
   const called = [];
   const env = { game: { user: { isActiveGM: gm }, combats: { contents: [combat] }, combat }, CONFIG: { specialStatusEffects: { DEFEATED: "dead" } }, Hooks: { on: (n, f) => { hooks[n] = f; }, callAll: (n, d) => called.push([n, d]) } };
-  const svc = createCombatTurns({ env, events: { emit: (n, p) => emitted.push([n, p]) }, effects: { tick: async (actor, phase, own, passed) => ticks.push([actor.uuid, phase, own, passed?.all ?? null]) }, logger: { error: vi.fn() } });
+  const svc = createCombatTurns({ env, events: { emit: (n, p) => emitted.push([n, p]) }, effects: { tick: async (actor, phase, own, passed) => { if (actor.uuid === failOn) throw new Error("broken effect"); ticks.push([actor.uuid, phase, own, passed?.all ?? null]); } }, logger: { error: vi.fn() } });
   svc.start();
   return { svc, hooks, ticks, emitted, combat, list, actors, called };
 }
@@ -96,6 +96,11 @@ describe("combat turns: stream (M10-1)", () => {
     await w.svc.onTurn(w.combat, prev, cur);
     expect(w.ticks).toEqual([["Actor.a", "end", true, null], ["Actor.b", "end", false, null], ["Actor.a", "start", false, null], ["Actor.b", "start", true, null]]);
     expect(w.emitted.filter((e) => e[0] === "combat:turn")).toHaveLength(1);
+  });
+  it("one actor whose tick fails never stops the others' turn (2026-12-05)", async () => {
+    const w = setup({ failOn: "Actor.a" });
+    await w.svc.onTurn(w.combat, { round: 1, turn: 0, combatantId: "a" }, { round: 1, turn: 1, combatantId: "b" });
+    expect(w.ticks).toEqual([["Actor.b", "end", false, null], ["Actor.b", "start", true, null]]);
   });
   it("after a rewind, going forward again does not tick the replayed turns (I1)", async () => {
     const w = setup();

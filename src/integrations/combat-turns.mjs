@@ -72,14 +72,17 @@ export function createCombatTurns({ env, events, effects, logger, marks = () => 
     const actors = actorsOf(combat);
     const run = async (phase, id) => {
       if (!id) return;
-      for (const a of actors) await effects.tick(a.actor, phase, a.ids.includes(id));
+      // Each actor on its own: one that fails (a broken effect, a token gone) never stops the others' turn.
+      for (const a of actors) {
+        try { await effects.tick(a.actor, phase, a.ids.includes(id)); } catch (error) { logger.error(`turn ${phase} failed for ${a.actor?.name}`, error); }
+      }
     };
     try {
       await run("end", step.end);
       if (step.passedAll > 0) {
         for (const a of actors) {
           const n = a.ids.reduce((s, id) => s + (step.passed[id] ?? 0), 0);
-          await effects.tick(a.actor, "pass", false, { n, all: step.passedAll });
+          try { await effects.tick(a.actor, "pass", false, { n, all: step.passedAll }); } catch (error) { logger.error(`turns passed failed for ${a.actor?.name}`, error); }
         }
       }
       await run("start", step.start);
