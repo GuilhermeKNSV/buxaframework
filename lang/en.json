@@ -244,9 +244,18 @@
         "buxa": "Buxa (top)",
         "foundry": "Foundry's own"
       },
-      "PlayersItemsTab": { "Name": "Players see the Items sidebar", "Hint": "Off: only the GM has the Items tab (players still see the items they carry on their own sheets)." },
-      "PlayersRemove": { "Name": "Players delete items and forget skills", "Hint": "Off: only the GM deletes items, forgets skills and refunds skill tree points. Using up an item still removes it." },
-      "PlayersNpcSheets": { "Name": "Players open NPC sheets they can see", "Hint": "Off: a player opens an NPC, mob or boss sheet only if they own it (their summon). On: Limited or Observer access is enough." },
+      "PlayersItemsTab": {
+        "Name": "Players see the Items sidebar",
+        "Hint": "Off: only the GM has the Items tab (players still see the items they carry on their own sheets)."
+      },
+      "PlayersRemove": {
+        "Name": "Players delete items and forget skills",
+        "Hint": "Off: only the GM deletes items, forgets skills and refunds skill tree points. Using up an item still removes it."
+      },
+      "PlayersNpcSheets": {
+        "Name": "Players open NPC sheets they can see",
+        "Hint": "Off: a player opens an NPC, mob or boss sheet only if they own it (their summon). On: Limited or Observer access is enough."
+      },
       "CombatPane": {
         "Name": "Buxa combat pane",
         "Hint": "Off: the sidebar shows the system's own combat tracker instead. Encounters are Foundry combats either way."
@@ -315,7 +324,10 @@
         "Name": "dnd5e and Foundry death marks",
         "Hint": "The Bloodied effect (with its floating text) at half health, dnd5e's automatic Dead effect, and Foundry's skull on defeated creatures. Off: none of them; Buxa's corpse look shows who is dead."
       },
-      "TokenNumbersEnemies": { "Name": "Players see HP numbers on enemies", "Hint": "Off: on tokens a player cannot observe, the chip shows that a hit or a heal landed, without the number." },
+      "TokenNumbersEnemies": {
+        "Name": "Players see HP numbers on enemies",
+        "Hint": "Off: on tokens a player cannot observe, the chip shows that a hit or a heal landed, without the number."
+      },
       "TokenNumbers": {
         "Name": "Buxa numbers over tokens",
         "Hint": "Damage, healing, temp HP and effects show as small chips over the token. Off: dnd5e's floating numbers and Foundry's effect names."
@@ -6095,6 +6107,26 @@
     },
     "Stack": {
       "Repaired": "{n} item(s) had the same stack identity as a different item and stacked with it. Each now stacks only with itself."
+    },
+    "Actions": {
+      "Tab": "Actions",
+      "Add": "+ Action",
+      "NewName": "New action",
+      "NoDice": "No dice yet",
+      "Item": "Item",
+      "Empty": "No actions.",
+      "EmptyGm": "No actions yet. + Action sets up an attack or ability right here, with no item to make first.",
+      "Failed": "That did not work. Nothing was changed.",
+      "Roll": "Roll",
+      "Advantage": "Advantage",
+      "Disadvantage": "Disadvantage",
+      "Bonus": "Roll with a bonus",
+      "BonusDetail": "+2, −1… this roll only",
+      "Edit": "Edit action",
+      "Remove": "Delete action",
+      "RemoveAsk": "Delete the action “{name}”?",
+      "Show": "Show in actions",
+      "Unshow": "Remove from actions"
     }
   }
 }

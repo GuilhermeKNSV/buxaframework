@@ -20,7 +20,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Buxa player sheet (M3). Thin: every rule lives in the progression service / core; this class
  * turns clicks into service calls and renders. deps: { progression, uiState, env }.
  */
-export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, forms = null, areas = null, wallet = null, openSummonConfig = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, skillsPanel = null, treesTab = null, dnaTab = null, openDna = null }) {
+export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, forms = null, areas = null, wallet = null, openSummonConfig = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, skillsPanel = null, treesTab = null, dnaTab = null, openDna = null, actionsTab = null }) {
   const { HandlebarsApplicationMixin, DialogV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -59,7 +59,9 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       // Board 59: skill trees.
       trees: { template: `${T}/trees.hbs` },
       // ADR 0017 / board 86: DNA (the character's collection and its Equippable header fields).
-      dna: { template: `${T}/dna.hbs`, scrollable: [".bxf-ps__panel"] }
+      dna: { template: `${T}/dna.hbs`, scrollable: [".bxf-ps__panel"] },
+      // Board 110 A: an NPC's actions.
+      actions: { template: `${T}/actions.hbs`, scrollable: [".bxf-ps__panel"] }
     };
 
     // The header (effects strip) redraws when the user changes how effects are shown.
@@ -104,7 +106,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         // Board 57 A: the Skills panel beside the inventory.
         sk: skillsPanel?.context(actor, this) ?? null,
         tt: treesTab?.context(actor, this) ?? null,
-        actorCats: actorCats?.context(actor) ?? null
+        actorCats: actorCats?.context(actor) ?? null,
+        actions: actionsTab?.context(actor) ?? null
       };
       // Owner 2026-11-28: on Basic a DNA field reads like the others, a small picture and the name of the active DNA.
       for (const f of out.fields ?? []) if (f.isDna) f.dna = dna?.header?.[f.id] ?? null;
@@ -126,6 +129,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       skillsPanel?.wire(this);
       treesTab?.wire(this);
       dnaTab?.wire(this);
+      actionsTab?.wire(this);
       // ADR 0017 phase 3 (owner brief §14): a visible GM button at the top of the sheet, beside the window controls.
       if (env.game.user.isGM && openDna && this.actor.type === "character" && !this.window?.header?.querySelector("[data-bxf-dna-gm]")) {
         const b = env.document.createElement("button");
@@ -369,6 +373,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
     async _onDropItem(event, item) {
       // Onto an NPC's drop table (M10-3): a copy of the item, never the item itself.
       if (dropTable && event.target?.closest?.("[data-bxf-drops]")) return dropTable.add(this.actor, item.toObject());
+      // Board 110 A: onto an NPC's Actions tab, a copy becomes one of its actions.
+      if (actionsTab && event.target?.closest?.("[data-bxf-actions]")) return actionsTab.drop(this.actor, item);
       // Skills never land in a character's inventory (board 57 A): a new one is taught, its own ones stay in the panel.
       if (skillsPanel && await skillsPanel.dropNative(this, item)) return null;
       // Without an inventory an Effect still becomes a condition, never an item (effects R34).

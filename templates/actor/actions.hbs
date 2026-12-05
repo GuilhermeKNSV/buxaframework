@@ -1,0 +1,16 @@
+{{!-- Board 110 A: an NPC's actions (dice set up on the NPC, no item to make first). --}}
+{{#if actions}}
+<section class="bxf-tab-panel bxf-ps__panel bxf-act" data-bxf-tab-group="sheet" data-bxf-tab="actions" data-bxf-actions>
+  {{#each actions.rows}}
+  <div class="bxf-act__row" data-act-id="{{id}}" role="button" tabindex="0" draggable="{{#if ../actions.gm}}true{{else}}false{{/if}}">
+    <img class="bxf-act__img" src="{{img}}" alt="" draggable="false">
+    <b class="bxf-act__name">{{name}}</b>
+    <span class="bxf-act__dice">{{#if dice}}{{dice}}{{else}}{{localize "BUXA.Actions.NoDice"}}{{/if}}</span>
+    {{#unless own}}<span class="bxf-act__tag">{{localize "BUXA.Actions.Item"}}</span>{{/unless}}
+  </div>
+  {{else}}
+  <p class="bxf-act__empty">{{actions.empty}}</p>
+  {{/each}}
+  {{#if actions.gm}}<button type="button" class="bxf-act__add" data-act-add>{{localize "BUXA.Actions.Add"}}</button>{{/if}}
+</section>
+{{/if}}

@@ -40,6 +40,7 @@ import { setupButtons } from "../scene/buttons-setup.mjs"; import { setupHiddenR
 import { setupJournal } from "../journal/journal-setup.mjs";
 import { createWallet } from "../economy/wallet.mjs";
 import { createSelectDrops } from "../base/select-drop.mjs";
+import { createActionsTab } from "./actions-tab.mjs";
 import { setupUsedIn } from "../base/used-in.mjs";
 import { createUseItemRule } from "../apps/use-item.mjs";
 import { setupSummons } from "../summons/summons-setup.mjs";
@@ -375,7 +376,10 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
   const journal = setupJournal({ env, gateway, BuxaAppMixin, authority });
   const buttons = setupButtons({ env, gateway, registry, loot, bagWindows, myActor, openJournal: (id) => journal.open(id), applications, BuxaAppMixin }); // Board 105: map buttons
   itemUse?.addUseGate?.((item) => areas.gate(item));
-  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip, forms, areas, wallet, openSummonConfig: (a) => SummonConfig.open(a), env, npc, dropTable, skillsPanel, treesTab, dnaTab, openDna: DnaSettings ? (a) => DnaSettings.open(a) : null, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
+  // Board 110 A: NPC actions (the Actions tab, "Show in actions" on inventory items; the token card lists them too).
+  const actionsTab = itemUse ? createActionsTab({ env, itemUse, progression, openItemConfig }) : null;
+  if (actionsTab) invTab?.setExtraMenu?.(actionsTab.invMenu);
+  const ActorSheet = createActorSheetClass(applications, BuxaAppMixin, { actionsTab, progression, gateway, uiState, invTab, fxStrip, forms, areas, wallet, openSummonConfig: (a) => SummonConfig.open(a), env, npc, dropTable, skillsPanel, treesTab, dnaTab, openDna: DnaSettings ? (a) => DnaSettings.open(a) : null, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null,
     showcase: looks && ShowcaseConfig ? { read: (a) => looks.readShowcase(a), set: (a, p) => looks.setShowcase(a, p), config: (a) => ShowcaseConfig.open(a) } : null });
   // NPCs get the same sheet as their default (spec sheets R2, R16: one sheet, two presentations).
   class NpcSheet extends ActorSheet {
@@ -395,7 +399,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
     const data = buildTooltipContext(ctx, { quantity: item._source?.system?.quantity ?? 1, rarityLabel: L(`BUXA.Rarity.${ctx.view.rarity}`), localize: L, format: (k, d) => env.game.i18n.format(k, d) });
     return env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/item-tooltip.hbs`, data);
   }
-  return { stage, buttons, hideRolls: registry ? setupHiddenRolls({ env, registry }) : null, summons, journal, JournalSheet: journal.JournalSheet, cardHtml, tableShow, ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows, corpse, invTab, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null };
+  return { actionsTab, stage, buttons, hideRolls: registry ? setupHiddenRolls({ env, registry }) : null, summons, journal, JournalSheet: journal.JournalSheet, cardHtml, tableShow, ActorSheet, NpcSheet, ItemSheet: BuxaItemSheet, floating, bagWindows, corpse, invTab, openLooks: LooksWindow ? (a) => LooksWindow.open(a) : null };
 }
 
 /** What an increase targets, named from the give catalog (board 65); the raw key when the world lost it. */

@@ -93,6 +93,14 @@ describe("use pipeline", () => {
     expect(res.result.formula).toBe("{2d6+1,2d6+1}kh");
   });
 
+  it("a one-off change (NPC action right-click) rolls the first die with advantage or a bonus, this time only (board 110 A)", async () => {
+    const { doc, uses } = setup();
+    expect((await uses.use(doc, rulesWith(null), { once: { rollMode: "advantage" } })).result.formula).toBe("{2d6+1,2d6+1}kh");
+    expect((await uses.use(doc, rulesWith(null), { once: { rollMode: "disadvantage", bonus: 2 } })).result.formula).toBe("{2d6+1,2d6+1}kl+2");
+    expect((await uses.use(doc, rulesWith(null), { once: { bonus: -1 } })).result.formula).toBe("2d6+1-1");
+    expect((await uses.use(doc, rulesWith(null))).result.formula).toBe("2d6+1");
+  });
+
   it("destroy on empty: a stack loses one and resets charges; the last one is deleted", async () => {
     const stack = setup({ source: { system: { quantity: 3 }, ...usage(0) } });
     await stack.uses.use(stack.doc, rulesWith({ max: 1, onExhaust: "destroy" }));

@@ -8,6 +8,7 @@ import { runTransaction } from "./transactions.mjs";
 import { readPlacements } from "../core/inventory/board.mjs";
 import { readBags, contentsOf } from "../core/storage/storage.mjs";
 import { createItemStacks } from "./item-stacks.mjs";
+import { applyOnce, bonusText } from "../core/items/actions.mjs";
 
 /** A bag that still holds items is never destroyed or transformed when its charges run out (uses R: holdsContents). */
 function holdsContents(item) {
@@ -131,7 +132,8 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
   const afterUse = [];
   const gates = [];
   /** @returns {Promise<{ok:boolean, reason?:string, result?:object, outcome?:object}>} */
-  async function use(item, rules, { stats = null, roll: rollChoice = null } = {}) {
+  // once (board 110 A, a right-click on an NPC action): advantage, disadvantage or a bonus on the first roll only.
+  async function use(item, rules, { stats = null, roll: rollChoice = null, once = null } = {}) {
     if (busy.has(item.uuid)) return { ok: false, reason: "already-using" };
     busy.add(item.uuid);
     try {
@@ -160,7 +162,9 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
         plan = planRolls(rules, entries, pick);
       }
       const numbers = statsOf?.(item.actor) ?? stats;
+      if (once) plan = { ...plan, chosen: applyOnce(plan.chosen, once) };
       const resolved = plan.chosen.map((e) => ({ e, r: resolveDice(e, numbers) }));
+      const extra = bonusText(once);
       if (resolved.some((x) => !x.r.known)) return { ok: false, reason: "dice-unresolved" };
       // The item's own cost and each roll's cost (added, or paid instead of the item's), only for the rolls made.
       // Board 95 A: category bonuses of the user (things in Sword +2 damage, Magic costs 2 less…).
@@ -190,9 +194,9 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
       const entry = plan.chosen[0] ?? null;
       if (resolved.length > 1) {
         try {
-          if (plan.mode === "sum") result = await roll(resolved.map((x) => `(${up(x.e, rollText(x.e, x.r))})`).join(" + "));
+          if (plan.mode === "sum") result = await roll(resolved.map((x) => `(${up(x.e, rollText(x.e, x.r))})`).join(" + ") + extra);
           else {
-            result = await roll(up(resolved[0].e, rollText(resolved[0].e, resolved[0].r)));
+            result = await roll(up(resolved[0].e, rollText(resolved[0].e, resolved[0].r)) + extra);
             for (const x of resolved.slice(1)) more.push({ roll: await roll(up(x.e, rollText(x.e, x.r))), label: x.e.name || x.e.label || "", purpose: x.e.purpose });
           }
         } catch (error) {
@@ -204,7 +208,7 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
         const r = resolved[0].r;
         // Range and Fixed bring their own roll (a formula's steps ride along as the roll's label).
         const one = up(entry, r.roll ? (r.steps ? `${r.roll}[${r.steps.replace(/[[\]]/g, "")}]` : r.roll) : `${r.count}d${r.faces}${flatText(r)}`);
-        const formula = entry.rollMode === "advantage" ? `{${one},${one}}kh` : entry.rollMode === "disadvantage" ? `{${one},${one}}kl` : one;
+        const formula = (entry.rollMode === "advantage" ? `{${one},${one}}kh` : entry.rollMode === "disadvantage" ? `{${one},${one}}kl` : one) + extra;
         try {
           result = await roll(formula);
         } catch (error) {

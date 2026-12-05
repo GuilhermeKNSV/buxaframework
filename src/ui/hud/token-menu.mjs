@@ -13,9 +13,11 @@ const pathOf = (icon) => (typeof icon?.path === "string" && icon.path.trim() ? i
  * tokens they own. Several selected tokens: one card, changes go to all of them.
  * Damage / heal on a resource linked to dnd5e HP goes through Actor5e#applyDamage (temp HP, damage reduction,
  * "damage taken %", stack rules); everything else (and Set) writes the value through progression.editResource.
- * deps: { env, progression, float(token, text, color, kind), steps() → [n], panels (token-menu-panels), killOf(tokens), onKill(tokens, close) }
+ * Board 110 A: with one NPC, its actions are listed above the option chips: click rolls, right-click picks advantage,
+ * disadvantage or a bonus for that roll (typed in the row), or edits it (GM).
+ * deps: { env, progression, float(token, text, color, kind), steps() → [n], panels (token-menu-panels), killOf(tokens), onKill(tokens, close), actions (actions-tab) }
  */
-export function createTokenMenu({ env, progression, float = () => {}, steps = () => null, panels = null, killOf = () => null, onKill = () => {} }) {
+export function createTokenMenu({ env, progression, float = () => {}, steps = () => null, panels = null, killOf = () => null, onKill = () => {}, actions = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const doc = env.document;
@@ -82,12 +84,17 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
       chips: panels?.chips(state.tokens, state.panel) ?? [], kill: killOf(state.tokens)
     });
     state.open = view.bars.find((b) => b.open)?.id ?? null;
+    const one = entries.length === 1 && actions?.shows(entries[0].actor) ? entries[0].actor : null;
+    const acts = one ? actions.rows(one).filter((a) => a.usable) : [];
+    view.acts = acts.length ? { label: L("BUXA.Actions.Tab"), rows: acts.map((a) => ({ ...a, bonus: state.bonus === a.id })) } : null;
     const had = doc.activeElement?.matches?.("[data-tm-in]") ? doc.activeElement.selectionStart : null;
     box.innerHTML = await env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/hud/token-menu.hbs`, view);
     if (!box.parentElement) doc.body.append(box);
     box.hidden = false;
     placeAt(state.tokens[0]);
     await drawPanel();
+    const bonusIn = box.querySelector("[data-tm-bonus]");
+    if (bonusIn) { bonusIn.focus({ preventScroll: true }); return; }
     const input = box.querySelector("[data-tm-in]");
     if (input && (focus || had !== null)) {
       input.focus({ preventScroll: true });
@@ -100,7 +107,7 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
     const sel = (env.canvas?.tokens?.controlled ?? []).filter((t) => t.actor);
     const tokens = sel.includes(token) ? [token, ...sel.filter((t) => t !== token)] : [token];
     if (!entriesOf(tokens).length) return false;
-    state = { tokens, mode: readMode(), open: state?.tokens?.[0] === token ? state.open : null, typed: "", panel: null };
+    state = { tokens, mode: readMode(), open: state?.tokens?.[0] === token ? state.open : null, typed: "", panel: null, bonus: null };
     render();
     return true;
   }
@@ -173,6 +180,8 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
       return token?.layer?.hud?.bind(token);
     }
     if (t.closest("[data-tm='kill']")) return onKill(state.tokens, close);
+    const act = t.closest("[data-tm-act]");
+    if (act && !t.closest("input")) return actions?.use(state.entries?.[0]?.actor, act.dataset.tmAct);
     const opt = t.closest("[data-tm-opt]");
     if (opt) {
       const id = opt.dataset.tmOpt;
@@ -189,8 +198,27 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
     state.typed = e.target.value;
     render();
   });
+  // Board 110 A: right-click an action for advantage, disadvantage, a bonus (typed in the row) or Edit.
+  box.addEventListener("contextmenu", async (e) => {
+    const act = e.target.closest?.("[data-tm-act]");
+    if (!state || !act || !actions) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const pick = await actions.menu(state.entries?.[0]?.actor, act.dataset.tmAct, act);
+    if (pick === "bonus" && state) { state.bonus = act.dataset.tmAct; render(); }
+  });
   box.addEventListener("keydown", (e) => {
     if (!state) return;
+    if (e.target.matches?.("[data-tm-bonus]")) {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); state.bonus = null; return void render(); }
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      const n = Number(String(e.target.value).replace(/[−–]/g, "-").replace(/s+/g, ""));
+      const id = state.bonus;
+      state.bonus = null;
+      if (Number.isInteger(n) && n !== 0) actions?.use(state.entries?.[0]?.actor, id, { bonus: n });
+      return void render();
+    }
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (state.typed) { state.typed = ""; render({ focus: true }); } else close(); return; }
     if (e.key === "Enter" && e.target.matches?.("[data-tm-in]")) { e.preventDefault(); apply(state.open, parseAmount(state.typed, state.mode)); }
   });
@@ -213,7 +241,7 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
 
   side.addEventListener("click", async (e) => { if (state && panels && (await panels.act(e, state.tokens))) render(); });
   // Closes on a click elsewhere (not on the card, its panel or the Give toolbox), Esc, a scene change or the token going.
-  doc.addEventListener("pointerdown", (e) => { if (state && !box.contains(e.target) && !side.contains(e.target) && !e.target.closest?.(".bxf-gmt")) close(); }, true);
+  doc.addEventListener("pointerdown", (e) => { if (state && !box.contains(e.target) && !side.contains(e.target) && !e.target.closest?.(".bxf-gmt, .bxf-imenu")) close(); }, true);
   doc.addEventListener("keydown", (e) => { if (state && e.key === "Escape" && !box.contains(e.target)) close(); });
   env.Hooks.on("canvasPan", () => { if (state) placeAt(state.tokens[0]); });
   env.Hooks.on("canvasTearDown", close);

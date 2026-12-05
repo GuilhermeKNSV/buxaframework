@@ -1,0 +1,25 @@
+/* NPC actions (board 110 A, owner 2026-12-05): the Actions tab rows and the list on the token card. Square edges. */
+@layer bxf.features {
+  .bxf .bxf-act { display: flex; flex-direction: column; gap: 6px; }
+  .bxf .bxf-act__row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 7px 12px 7px 8px; border: 1px solid var(--bxf-line); border-radius: 0;
+    background: var(--bxf-surface-0); cursor: pointer; transition: border-color 0.12s, background-color 0.12s; }
+  .bxf .bxf-act__row:hover, .bxf .bxf-act__row:focus-visible { border-color: var(--bxf-accent); background: var(--bxf-surface-1); outline: none; }
+  .bxf .bxf-act__img { width: 32px; height: 32px; border: 1px solid var(--bxf-line); border-radius: 0; object-fit: cover; background: var(--bxf-surface-1); }
+  .bxf .bxf-act__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bxf-text-strong); font: 700 14px var(--bxf-font-sans); }
+  .bxf .bxf-act__dice { color: var(--bxf-ink); font: 600 13px var(--bxf-font-mono, monospace); white-space: nowrap; }
+  .bxf .bxf-act__tag { padding: 1px 7px; border: 1px solid var(--bxf-line-strong); color: var(--bxf-ink-muted); font: 600 11px var(--bxf-font-sans); white-space: nowrap; }
+  .bxf .bxf-act__empty { margin: 4px 0; color: var(--bxf-ink-muted); font-size: 13px; }
+  .bxf .bxf-act > button.bxf-act__add { align-self: stretch; height: 34px; margin-top: 4px; border: 1px dashed var(--bxf-line-strong); border-radius: 0; background: transparent;
+    color: var(--bxf-accent); font: 600 13px var(--bxf-font-sans); text-align: left; padding: 0 12px; transition: border-color 0.12s, background-color 0.12s; }
+  .bxf .bxf-act > button.bxf-act__add:hover { border-color: var(--bxf-accent); background: var(--bxf-surface-1); }
+
+  .bxf .bxf-tm__acts { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px 2px; border-top: 1px solid var(--bxf-line); }
+  .bxf .bxf-tm__cap { color: var(--bxf-ink-muted); font: 600 11px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; }
+  .bxf.bxf-tm .bxf-tm__act { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 9px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1);
+    color: var(--bxf-ink); text-align: left; transition: border-color 0.12s, background-color 0.12s; }
+  .bxf.bxf-tm button.bxf-tm__act:hover { border-color: var(--bxf-accent); background: color-mix(in srgb, var(--bxf-accent) 10%, var(--bxf-surface-1)); }
+  .bxf.bxf-tm .bxf-tm__act b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bxf-text-strong); font: 700 13px var(--bxf-font-sans); }
+  .bxf.bxf-tm .bxf-tm__act span { color: var(--bxf-ink-muted); font: 500 11.5px var(--bxf-font-mono, monospace); white-space: nowrap; }
+  .bxf.bxf-tm .bxf-tm__act.is-bonus { border-color: var(--bxf-accent); }
+  .bxf .bxf-tm__acts { max-height: 182px; overflow-y: auto; }
+}

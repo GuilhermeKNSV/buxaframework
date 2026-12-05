@@ -47,6 +47,11 @@ const cards = [
   ["3 bears selected", buildTokenCard([bear(12), bear(34), bear(25)], o({}))],
   ["Downed boss (GM): Kill", buildTokenCard([{ name: "Young Drake", sub: "NPC", color: "var(--bxf-rarity-legendary-name)", resources: [{ id: "hp", label: "Health", color: "#d9534f", value: 0, max: 136, hp: true }] }], o({ kill: { kind: "kill", icon: "skull", label: localize("BUXA.Kill.kill") }, chips: panels.chips([sampleToken], null) }))],
   ["Killed: Loot", buildTokenCard([{ name: "Young Drake", sub: "NPC", color: "var(--bxf-rarity-legendary-name)", resources: [{ id: "hp", label: "Health", color: "#d9534f", value: 0, max: 136, hp: true }] }], o({ kill: { kind: "loot", icon: "sack", label: localize("BUXA.Kill.loot") } }))],
+  // Board 110 A: an NPC's actions on the card; the second one with a bonus being typed.
+  ["Bandit: actions", { ...buildTokenCard([bear(11)], o({ chips: panels.chips([sampleToken], null) })), name: "Bandit", acts: { label: "Actions", rows: [
+    { id: "a1", name: "Shoot arrow", dice: "1d20+3 · 1d6+1" }, { id: "a2", name: "Scimitar", dice: "1d20+3 · 1d6+1" }, { id: "a3", name: "Dirty trick of the Old Road Gang", dice: "1d20+5" }] } }],
+  ["Bandit: bonus typed", { ...buildTokenCard([bear(11)], o({})), name: "Bandit", acts: { label: "Actions", rows: [
+    { id: "a1", name: "Shoot arrow", dice: "1d20+3 · 1d6+1", bonus: true }, { id: "a2", name: "Scimitar", dice: "1d20+3 · 1d6+1" }] } }],
   ["No resources", buildTokenCard([{ name: "Old Door", sub: "NPC", color: "var(--bxf-text-strong)", resources: [] }], o({}))]
 ];
 

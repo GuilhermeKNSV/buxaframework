@@ -13,7 +13,7 @@ import { effectivePref, readMine } from "../../core/prefs/prefs.mjs";
  * and GM Shortcut (Alt tap, pins under tokens, the right-click toolbox). Call at init, once the services exist.
  * deps: { env, registry, gateway, effectRuntime, effects, progression, itemUse, explainUse(res), invTab }
  */
-export function setupHud({ env, registry, gateway, effectRuntime, effects, progression, itemUse, explainUse, invTab, openLooks = null }) {
+export function setupHud({ env, registry, gateway, effectRuntime, effects, progression, itemUse, explainUse, invTab, openLooks = null, actions = null }) {
   const layer = createTokenLayer(env);
   const stacks = setupTokenStacks({ env, moduleId: MODULE_ID, layer, enabled: () => registry.get("stackBadges") !== false });
   env.Hooks.on("updateSetting", (s) => { if (s.key === `${MODULE_ID}.stackBadges`) stacks.drawAll(); });
@@ -27,7 +27,7 @@ export function setupHud({ env, registry, gateway, effectRuntime, effects, progr
   // Kill / Retry / Loot for a downed NPC (board 72 A): only in the card. The kill canvas is made after the HUD (setKill).
   let killCanvas = null;
   const KILL_ICON = { kill: "skull", retry: "rotate-right", loot: "sack" };
-  const tokenMenu = createTokenMenu({ env, progression, panels, float: (token, text, color, kind) => stacks.floatAt(token, text, color, kind),
+  const tokenMenu = createTokenMenu({ env, progression, panels, actions, float: (token, text, color, kind) => stacks.floatAt(token, text, color, kind),
     killOf: (tokens) => {
       const s = tokens.length === 1 ? killCanvas?.stateFor(tokens[0]) : null;
       return s ? { kind: s, icon: KILL_ICON[s] ?? "skull", label: env.game.i18n.localize(`BUXA.Kill.${s}`) } : null;

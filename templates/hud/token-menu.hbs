@@ -23,4 +23,8 @@
   {{/each}}
   {{#if empty}}<p class="bxf-tm__none">{{localize "BUXA.TokenMenu.NoResources"}}</p>{{/if}}
 </div>
+{{#if acts}}<div class="bxf-tm__acts"><span class="bxf-tm__cap">{{acts.label}}</span>
+  {{#each acts.rows}}{{#if bonus}}<div class="bxf-tm__act is-bonus"><b>{{name}}</b><input type="text" class="bxf-tm__in" data-tm-bonus placeholder="+2" aria-label="{{localize "BUXA.Actions.Bonus"}}" autocomplete="off" spellcheck="false"></div>
+  {{else}}<button type="button" class="bxf-tm__act" data-tm-act="{{id}}"><b>{{name}}</b><span>{{dice}}</span></button>{{/if}}{{/each}}
+</div>{{/if}}
 {{#if chips.length}}<div class="bxf-tm__opts">{{#each chips}}<button type="button" class="bxf-tm__opt{{#if on}} is-on{{/if}}{{#if gm}} is-gm{{/if}}" data-tm-opt="{{id}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}"><i class="fa-solid fa-{{icon}}" inert></i><span>{{label}}</span>{{#if n}}<b>{{n}}</b>{{/if}}</button>{{/each}}</div>{{/if}}

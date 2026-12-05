@@ -1,5 +1,6 @@
 import { MODULE_ID } from "../data/module.mjs";
 import { isSkillKind } from "../core/skills/skills.mjs";
+import { isOwnAction } from "../core/items/actions.mjs";
 import { isDnaKind } from "../core/dna/dna.mjs";
 import { readItemRules } from "../core/items/rules.mjs";
 import { readPlacements } from "../core/inventory/board.mjs";
@@ -58,10 +59,11 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
 
   /**
    * Items shown in the inventory (R34): everything except conditions, and skills (owner 2026-11-14, board 57 A: skills,
-   * passives and branches live in the Skills panel, not in the grid).
+   * passives and branches live in the Skills panel, not in the grid). Board 110 A: an NPC's own actions live in its
+   * Actions tab (never in the grid, so never dropped, given, looted or put on the corpse).
    */
   const itemsOf = (actor) => [...(actor.items ?? [])]
-    .filter((i) => i._source?.flags?.[MODULE_ID]?.condition !== true && (actor.type === "npc" || !isSkillKind(i._source?.flags?.[MODULE_ID]?.item?.kind)) && !isDnaKind(i._source?.flags?.[MODULE_ID]?.item?.kind))
+    .filter((i) => i._source?.flags?.[MODULE_ID]?.condition !== true && !isOwnAction(i._source?.flags?.[MODULE_ID]) && (actor.type === "npc" || !isSkillKind(i._source?.flags?.[MODULE_ID]?.item?.kind)) && !isDnaKind(i._source?.flags?.[MODULE_ID]?.item?.kind))
     .map(modelOf);
 
   /**
