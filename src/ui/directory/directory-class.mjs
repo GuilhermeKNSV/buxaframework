@@ -171,7 +171,8 @@ export function createDirectoryClass(applications, cfg) {
         el.dataset.bxfWired = "1";
         el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.#toggle(el.closest("[data-folder-id]").dataset.folderId, 0); } });
       }
-      this.#panels?.refresh();
+      // Only the footer redrawn (picking, tabs bar): the panels keep their lists as they are.
+      if (!options?.parts || options.parts.includes("directory")) this.#panels?.refresh(); else this.#panels?.mark();
     }
 
     /** Double-click: a scene is viewed (GM, owner 2026-12-05), everything else opens its sheet. */
@@ -387,7 +388,7 @@ export function createDirectoryClass(applications, cfg) {
     /** Marks the selected cards in this list; its own panels mark theirs when they redraw. */
     #markSelection() {
       for (const el of this.element?.querySelectorAll("[data-entry-id]") ?? []) el.classList.toggle("is-selected", this.sel.has(el.dataset.entryId));
-      this.#panels?.refresh();
+      this.#panels?.mark();
     }
     /** Selected documents this user may delete (Foundry's own permission check). */
     #deletable() {

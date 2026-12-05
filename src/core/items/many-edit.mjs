@@ -12,6 +12,7 @@ import { getPath, setPath, unsetPath } from "../forms.mjs";
 import { readVersioned } from "../versioned.mjs";
 import { ITEM_RULES_VERSION, defaultItemRules, validateItemRules } from "./rules.mjs";
 import { descriptionOf } from "./writing.mjs";
+import { newItemRules } from "./new-rules.mjs";
 
 const SKIP = new Set(["rev", "schemaVersion", "categories"]);
 
@@ -107,4 +108,14 @@ export function revertChange(base, draft, path) {
   }
   const v = getPath(base, path);
   return v === undefined ? unsetPath(draft, path) : setPath(draft, path, deepClone(v));
+}
+
+/**
+ * Clear item (owner 2026-12-05): the rules a brand-new item of the same kind starts with. mode "keep" keeps the rarity
+ * (the window keeps the name and picture); "all" starts from the world's new-item rarity. A skill stays a skill.
+ */
+export function clearedRules(rules, mode, defaults = {}) {
+  if (rules?.kind === "effect") return deepClone(rules); // effects have their own editor
+  const kind = rules?.kind && rules.kind !== "item" ? rules.kind : "";
+  return editableRules(newItemRules({ rarity: mode === "keep" ? rules?.rarity : defaults.rarity ?? "common", skill: kind }), defaults);
 }

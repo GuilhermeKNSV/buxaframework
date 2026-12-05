@@ -705,6 +705,7 @@
       <span class="bxf-config__status" data-bxf-status>{{statusText}}{{#if firstProblem}} · <strong>{{firstProblem}}</strong>{{/if}}</span>{{/if}}
       <span class="bxf-config__acts">
       <button type="button" class="bxf-btn bxf-btn--quiet" data-action="togglePreview">{{#if previewHidden}}{{localize "BUXA.Config.Preview.show"}}{{else}}{{localize "BUXA.Config.Preview.hide"}}{{/if}}</button>
+      <button type="button" class="bxf-btn bxf-btn--quiet" data-action="clearItem">{{localize "BUXA.Clear.Button"}}</button>
       <button type="button" class="bxf-btn bxf-btn--quiet" data-action="discard">{{localize "BUXA.Config.Discard"}}</button>
       {{#if canSaveForAll}}<button type="button" class="bxf-btn" data-action="saveForAll">{{localize "BUXA.SaveAll.Button"}}</button>{{/if}}
       <button type="button" class="bxf-btn bxf-btn--primary" data-action="save">{{#if many}}{{many.apply}}{{else}}{{localize "BUXA.Config.SaveChanges"}}{{/if}}</button>

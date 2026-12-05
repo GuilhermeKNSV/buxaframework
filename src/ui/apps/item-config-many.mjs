@@ -4,7 +4,7 @@ import { getPath } from "../../core/forms.mjs";
 import { ITEM_RULES_VERSION, validateItemRules, readItemRules } from "../../core/items/rules.mjs";
 import { stripForKind } from "../../core/skills/skills.mjs";
 import { readCategories } from "../../core/categories/categories.mjs";
-import { editableRules, manyBase, mixedPaths, isMixed, manyChanges, changeCount, applyMany, revertChange, categoryCounts } from "../../core/items/many-edit.mjs";
+import { editableRules, manyBase, mixedPaths, isMixed, manyChanges, changeCount, applyMany, revertChange, categoryCounts, clearedRules } from "../../core/items/many-edit.mjs";
 import { notices } from "../base/notices.mjs";
 
 /**
@@ -55,7 +55,28 @@ export function withManyEdit(Base, { env, gateway, itemDisplay, saveForAll, draf
     get bxfStateKey() { return "config:many"; }
     get title() { return F("BUXA.Many.Title", { n: this.items?.length ?? 0 }); }
 
-    #changes() { return manyChanges(this.manyBase, this.draft); }
+    /** After Clear item the changes count from the cleared draft (manyClear: null | "all" | "keep"). */
+    manyClear = null;
+    #from() { return this.manyClear ? this.clearBase : this.manyBase; }
+    #changes() { return manyChanges(this.#from(), this.draft); }
+    /** One item's rules before the changes: its own, or cleared like the others. */
+    #start(i, own = this.manyRules[i]) { return this.manyClear ? clearedRules(own, this.manyClear, itemDisplay?.()?.newItem ?? {}) : own; }
+    #defaultName(item) { return env.CONFIG.Item.documentClass.defaultName?.({ type: item.type }) ?? item.name; }
+
+    /** Clear item for all of them (owner 2026-12-05): shown as one change in the footer, Apply writes it. */
+    clearDraft(mode) {
+      this.manyClear = mode;
+      this.clearBase = clearedRules(this.manyBase, mode, itemDisplay?.()?.newItem ?? {});
+      this.draft = deepClone(this.clearBase); this.lastValid = deepClone(this.draft);
+      this.manyMixed = mode === "keep" ? new Set([...mixedPaths(this.manyRules)].filter((p) => p === "rarity")) : new Set();
+      this.draftImg = mode === "all" ? env.CONFIG.Item.documentClass.DEFAULT_ICON ?? this.manyImg : this.manyImg;
+      this.dirty = true; this.errors = {};
+      this.render({ parts: ["body", "preview"] });
+    }
+    #unclear() {
+      this.manyClear = null; this.manyMixed = mixedPaths(this.manyRules);
+      this.draft = deepClone(this.manyBase); this.lastValid = deepClone(this.draft); this.draftImg = this.manyImg;
+    }
 
     /** The footer's list: one chip per change, with what it becomes. */
     #chips() {
@@ -64,6 +85,7 @@ export function withManyEdit(Base, { env, gateway, itemDisplay, saveForAll, draf
       const show = (v) => (v === null || typeof v !== "object" ? ` → ${String(v === "" ? "—" : v).slice(0, 24)}` : "");
       const label = (path) => path.split(".").filter((p) => !/^\d+$/.test(p)).slice(-2).map(words).join(" ").replace(/^./, (x) => x.toUpperCase());
       const out = [
+        ...(this.manyClear ? [{ path: "clear:", text: L(`BUXA.Clear.Chip.${this.manyClear}`) }] : []),
         ...c.set.map(({ path, value }) => ({ path, text: `${label(path)}${show(value)}` })),
         ...c.unset.map((path) => ({ path, text: `${label(path)} → ${L("BUXA.Many.Default")}` })),
         ...c.add.map((id) => ({ path: `cat:${id}`, text: `+ ${cats.get(id) ?? id}` })),
@@ -91,7 +113,7 @@ export function withManyEdit(Base, { env, gateway, itemDisplay, saveForAll, draf
       if (partId !== "preview" || this.flip === 0) return super._preparePartContext(partId, context, options);
       const keep = { item: this.item, draft: this.draft, draftName: this.draftName, draftImg: this.draftImg, lastValid: this.lastValid };
       const item = this.items[this.flip];
-      Object.assign(this, { item, draft: applyMany(this.manyRules[this.flip], this.#changes()), draftName: item.name, draftImg: keep.draftImg !== this.manyImg ? keep.draftImg : item.img });
+      Object.assign(this, { item, draft: applyMany(this.#start(this.flip), this.#changes()), draftName: this.manyClear === "all" ? this.#defaultName(item) : item.name, draftImg: keep.draftImg !== this.manyImg ? keep.draftImg : item.img });
       try { return await super._preparePartContext(partId, context, options); } finally { Object.assign(this, keep); }
     }
 
@@ -103,8 +125,9 @@ export function withManyEdit(Base, { env, gateway, itemDisplay, saveForAll, draf
         const undo = event.target.closest?.("[data-many-undo]");
         if (!undo) return undefined;
         const path = undo.dataset.manyUndo;
-        if (path === "img:") this.draftImg = this.manyImg;
-        else this.draft = revertChange(this.manyBase, this.draft, path);
+        if (path === "clear:") this.#unclear();
+        else if (path === "img:") this.draftImg = this.manyImg;
+        else this.draft = revertChange(this.#from(), this.draft, path);
         return this.render({ parts: ["body", "preview"] });
       });
     }
@@ -155,6 +178,7 @@ export function withManyEdit(Base, { env, gateway, itemDisplay, saveForAll, draf
 
     static #reset() {
       drafts.delete(this.draftKey);
+      this.#unclear();
       this.draft = deepClone(this.manyBase); this.lastValid = deepClone(this.draft);
       this.draftImg = this.manyImg; this.dirty = false; this.errors = {}; this.flip = 0;
       this.render({ parts: ["body", "preview"] });
@@ -164,11 +188,11 @@ export function withManyEdit(Base, { env, gateway, itemDisplay, saveForAll, draf
     static async #apply() {
       const c = this.#changes();
       const img = this.draftImg && this.draftImg !== this.manyImg ? this.draftImg : null;
-      if (!changeCount(c) && !img) return notices.info(L("BUXA.Many.Nothing"));
+      if (!changeCount(c) && !img && !this.manyClear) return notices.info(L("BUXA.Many.Nothing"));
       const plans = [];
-      for (const item of this.items) {
+      for (const [i, item] of this.items.entries()) {
         const raw = flagOf(item);
-        const rules = { ...stripForKind(applyMany(editableRules(raw, itemDisplay?.()?.newItem ?? {}), c)), schemaVersion: ITEM_RULES_VERSION };
+        const rules = { ...stripForKind(applyMany(this.#start(i, editableRules(raw, itemDisplay?.()?.newItem ?? {})), c)), schemaVersion: ITEM_RULES_VERSION };
         const problems = validateItemRules(rules);
         if (problems.length) return notices.warn(F("BUXA.Many.Bad", { name: item.name, problem: problems[0] }));
         plans.push({ item, raw: deepClone(raw), old: readItemRules(raw), rules });
@@ -184,9 +208,10 @@ export function withManyEdit(Base, { env, gateway, itemDisplay, saveForAll, draf
       }
       let copies = 0;
       for (const p of plans) {
-        if (img) await gateway.update(p.item, { img });
+        const name = this.manyClear === "all" ? this.#defaultName(p.item) : p.item.name;
+        if (img || name !== p.item.name) await gateway.update(p.item, { ...(img ? { img } : {}), ...(name !== p.item.name ? { name } : {}) });
         // World items: their copies follow every rule they did not change themselves (items R63), as with one item.
-        if (!p.item.parent && p.old) copies += (await saveForAll({ env, gateway, template: p.item, next: { rules: p.rules, name: p.item.name, img: img ?? p.item.img }, oldRules: p.old, force: false })).changed ?? 0;
+        if (!p.item.parent && p.old) copies += (await saveForAll({ env, gateway, template: p.item, next: { rules: p.rules, name, img: img ?? p.item.img }, oldRules: p.old, force: false })).changed ?? 0;
       }
       drafts.delete(this.draftKey);
       notices.info(F("BUXA.Many.Done", { n: plans.length }) + (copies ? ` ${F("BUXA.Disc.CopiesUpdated", { n: copies })}` : ""));

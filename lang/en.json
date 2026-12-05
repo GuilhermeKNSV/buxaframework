@@ -2586,7 +2586,9 @@
         "boss": "Boss",
         "mob": "Mob",
         "summon": "Summon"
-      }
+      },
+      "HowMany": "How many",
+      "SomeFailed": "{n} could not be made."
     },
     "Bag": {
       "OneComp": "1 compartment",
@@ -6055,6 +6057,18 @@
       "Part": {
         "value": "Value",
         "modifier": "Modifier"
+      }
+    },
+    "Clear": {
+      "Button": "Clear item…",
+      "Title": "Clear item",
+      "Ask": "Clear this item back to a new item? Nothing is saved until you press Save.",
+      "AskMany": "Clear these {n} items back to new items? Nothing is saved until you press Apply.",
+      "Keep": "Keep name, picture and rarity",
+      "All": "Clear everything",
+      "Chip": {
+        "all": "Cleared everything",
+        "keep": "Cleared (kept name, picture, rarity)"
       }
     }
   }

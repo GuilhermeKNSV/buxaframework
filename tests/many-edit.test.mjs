@@ -48,3 +48,17 @@ describe("edit many items at once (board 108 A)", () => {
     expect(changeCount(manyChanges(base, { ...base }))).toBe(0);
   });
 });
+
+import { clearedRules } from "../src/core/items/many-edit.mjs";
+describe("Clear item (owner 2026-12-05)", () => {
+  it("keep: a new item's rules with the same rarity; all: the world's new-item rarity; a skill stays a skill", () => {
+    const busy = item({ rarity: "epic", typeLabel: "Ore", dice: [], categories: ["metal"] });
+    const kept = clearedRules(busy, "keep", { rarity: "common" });
+    expect(kept.rarity).toBe("epic");
+    expect(kept.typeLabel).toBe("");
+    expect(kept.categories).toBeUndefined();
+    expect(validateItemRules({ ...kept, schemaVersion: ITEM_RULES_VERSION })).toEqual([]);
+    expect(clearedRules(busy, "all", { rarity: "rare" }).rarity).toBe("rare");
+    expect(clearedRules({ ...busy, kind: "passive" }, "all").kind).toBe("passive");
+  });
+});

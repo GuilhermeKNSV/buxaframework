@@ -24,17 +24,17 @@ const common = (rarity) => ({
 });
 const item = { item: true, ...common("epic"), img: icon("svg/sword.svg"), name: "Stormcaller of the Seven Sleeping Kings", placeholder: "Name the item",
   magic: false,
-  say: F("BUXA.New.Say", { rarity: "Epic", kind: "Item" }), where: "In: Weapons", primary: L("BUXA.New.CreateConfigure") };
+  say: F("BUXA.New.Say", { rarity: "Epic", kind: "Item" }), where: "In: Weapons", count: 5, countMax: 50, primary: L("BUXA.New.CreateConfigure") };
 const effect = { item: false, ...common("rare"), img: icon("svg/fire.svg"), name: "", placeholder: "Name the effect",
   starts: EFFECT_STARTS.map((id) => ({ id, label: L(`BUXA.New.Start.${id}`), parts: startParts(id, o), on: id === "dot" })),
-  natures: ["helpful", "harmful"].map((id) => ({ id, label: L(`BUXA.Fx.NatureIs.${id}`), on: id === "harmful" })), where: "Not in a folder", primary: L("BUXA.New.CreateEdit") };
+  natures: ["helpful", "harmful"].map((id) => ({ id, label: L(`BUXA.Fx.NatureIs.${id}`), on: id === "harmful" })), where: "Not in a folder", count: 1, countMax: 50, primary: L("BUXA.New.CreateEdit") };
 
 mkdirSync(`${root}design/previews`, { recursive: true });
 const browser = await chromium.launch();
 let failures = 0;
 const actor = { actor: true, color: "var(--bxf-rarity-rare)", nameColor: "var(--bxf-text-strong)", img: icon("svg/mystery-man.svg"), name: "Bandit Captain of the Crimson Road", placeholder: L("BUXA.New.ActorPlaceholder"),
   presets: [["player", true], ["npc", false], ["boss", false], ["mob", false]].map(([id]) => ({ id, label: L(`BUXA.New.Preset.${id}`), hint: "", on: id === "npc" })),
-  where: "In: Bandits", primary: L("BUXA.New.CreateOpen") };
+  where: "In: Bandits", count: 20, countMax: 50, primary: L("BUXA.New.CreateOpen") };
 for (const [name, n, w, h] of [["new-actor", actor, 560, 330], ["new-actor-narrow", actor, 420, 400], ["new-item", item, 560, 470], ["new-effect", effect, 560, 560], ["new-effect-narrow", effect, 420, 660]]) {
   const file = `${root}design/previews/${name}.html`;
   writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b}</style></head><body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-new-window", title: n.actor ? "New actor" : n.item ? "New item" : "New effect", body: tpl({ n }), width: w, height: h })}</body></html>`);

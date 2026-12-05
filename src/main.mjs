@@ -353,7 +353,7 @@ Hooks.once("init", () => {
   if (game.settings.get(MODULE_ID, "buxaDirectories") !== false) {
     // Board 23: one small window for a new item or effect (picture, name, rarity, what it is or a ready setup).
     const NewDocument = createNewDocumentClass(foundry.applications, BuxaAppMixin, {
-      env: globalThis, effects, openConfig: (item) => ItemConfig.open(item), openEffectEditor: (item) => effectWindows.openEditor(item),
+      env: globalThis, effects, openConfig: (x) => (Array.isArray(x) ? ItemConfig.openMany(x) : ItemConfig.open(x)), openEffectEditor: (item) => effectWindows.openEditor(item),
       resourceLabel: (id) => (runtime.registry.get("progression").resources ?? []).find((r) => r.id === id)?.label ?? id, healthResource: () => "hp"
     });
     const DocEditor = createDocEditorClass(foundry.applications, BuxaAppMixin, { env: globalThis, gateway: runtime.gateway }); // Board 40 (GM)

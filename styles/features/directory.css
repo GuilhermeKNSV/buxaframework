@@ -83,6 +83,7 @@
     border: 1px solid var(--bxf-line-strong); border-top: 3px solid var(--f); background: var(--bxf-surface-0); box-shadow: var(--bxf-shadow-window);
     animation: bxf-dir-panel-in 140ms ease-out;
   }
+  .bxf .bxf-dir__pane.is-kept { animation: none; }
   .bxf .bxf-dir__pane.is-drop { box-shadow: var(--bxf-shadow-window), inset 0 0 0 2px var(--bxf-valid); }
   .bxf .bxf-dir__phead { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--bxf-line); }
   .bxf .bxf-dir__ptitle { flex: 1; min-width: 0; overflow: hidden; color: var(--bxf-text-strong); font: 700 14px var(--bxf-font-display); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }

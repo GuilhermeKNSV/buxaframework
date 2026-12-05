@@ -2,7 +2,7 @@ import { TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
-import { EFFECT_STARTS, effectStart, newItemData, actorPresets, newActorData } from "../../core/creation/new-document.mjs";
+import { EFFECT_STARTS, effectStart, newItemData, actorPresets, newActorData, newCount, newNames, NEW_COUNT_MAX } from "../../core/creation/new-document.mjs";
 import { effectDoes } from "../../core/effects/template.mjs";
 
 /** The tile line for a starting setup: what it does, in the effect editor's words. */
@@ -52,7 +52,7 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
       super(options);
       const fx = options.mode === "effect";
       const mode = ["effect", "actor"].includes(options.mode) ? options.mode : "item";
-      this.d = { mode, folder: options.folder ?? null, name: "", img: "", rarity: fx ? "rare" : "common", skill: "", start: "dot", nature: "harmful", preset: options.preset ?? "player" };
+      this.d = { mode, folder: options.folder ?? null, name: "", img: "", rarity: fx ? "rare" : "common", skill: "", start: "dot", nature: "harmful", preset: options.preset ?? "player", count: 1 };
       // Owner 2026-12-02: making 20 mobs in a row, the window kept opening on Player. It starts on the choices made
       // last time for this kind of document (this browser only); a preset asked for by the caller still wins.
       const last = NewDocument.#last()[mode] ?? {};
@@ -91,7 +91,7 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
         say: F("BUXA.New.Say", { rarity: rarityName, kind: L(`BUXA.Disc.ItemKind.${d.skill || "item"}`) }),
         starts: EFFECT_STARTS.map((id) => ({ id, label: L(`BUXA.New.Start.${id}`), parts: startParts(id, o), on: id === d.start })),
         natures: ["helpful", "harmful"].map((id) => ({ id, label: L(`BUXA.Fx.NatureIs.${id}`), on: id === d.nature })),
-        where: folder ? F("BUXA.New.In", { folder }) : L("BUXA.New.NoFolder"),
+        where: folder ? F("BUXA.New.In", { folder }) : L("BUXA.New.NoFolder"), count: d.count, countMax: NEW_COUNT_MAX,
         primary: L(fx ? "BUXA.New.CreateEdit" : "BUXA.New.CreateConfigure")
       } };
     }
@@ -107,7 +107,7 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
         img: d.img || (env.CONFIG.Actor.documentClass.DEFAULT_ICON ?? "icons/svg/mystery-man.svg"),
         name: d.name, placeholder: L("BUXA.New.ActorPlaceholder"),
         presets: list.map((p) => ({ id: p.id, label: presetLabel(p), hint: "", on: p.id === d.preset })),
-        where: folder ? F("BUXA.New.In", { folder }) : L("BUXA.New.NoFolder"),
+        where: folder ? F("BUXA.New.In", { folder }) : L("BUXA.New.NoFolder"), count: d.count, countMax: NEW_COUNT_MAX,
         primary: L("BUXA.New.CreateOpen")
       };
     }
@@ -116,13 +116,15 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
     async _onFirstRender(context, options) {
       await super._onFirstRender(context, options);
       // Typing keeps the window as is (no redraw); Enter creates and opens, like the main button.
-      this.bxfScope.listen(this.element, "input", (e) => { if (e.target.name === "name") this.d.name = e.target.value; });
+      this.bxfScope.listen(this.element, "input", (e) => { if (e.target.name === "name") this.d.name = e.target.value; if (e.target.name === "count") this.d.count = newCount(e.target.value); });
       this.bxfScope.listen(this.element, "submit", (e) => { e.preventDefault(); this.#make(true); });
     }
 
     #redraw() {
       const input = this.element?.querySelector("input[name=name]");
       if (input) this.d.name = input.value;
+      const count = this.element?.querySelector("input[name=count]");
+      if (count) this.d.count = newCount(count.value);
       return this.render();
     }
 
@@ -159,23 +161,28 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
       if (input) this.d.name = input.value;
       const d = this.d;
       if (!d.name.trim()) { notices.warn(L("BUXA.New.NeedName")); input?.focus(); return null; }
-      let doc;
+      // Several at once (owner 2026-12-05): numbered names, one write; several items open in Configure together.
+      const names = newNames(d.name.trim(), newCount(this.element?.querySelector("input[name=count]")?.value ?? d.count));
+      let docs = [];
       if (d.mode === "actor") {
-        const r = newActorData(d, presets());
-        if (!r.ok) { notices.warn(L("BUXA.New.Failed")); return null; }
-        doc = await env.CONFIG.Actor.documentClass.create(r.data);
-        if (doc && open) doc.sheet?.render(true);
+        const rs = names.map((name) => newActorData({ ...d, name }, presets()));
+        if (rs.some((r) => !r.ok)) { notices.warn(L("BUXA.New.Failed")); return null; }
+        docs = await env.CONFIG.Actor.documentClass.createDocuments(rs.map((r) => r.data));
+        if (docs[0] && open) docs[0].sheet?.render(true);
       } else if (d.mode === "effect") {
         const effect = { ...effectStart(d.start, { resource: healthResource(), attribute: firstAttr() }), nature: d.nature };
-        doc = await effects.create(d.name.trim(), { folder: d.folder, img: d.img || null, rarity: d.rarity, effect });
-        if (doc && open) openEffectEditor(doc);
+        for (const name of names) docs.push(await effects.create(name, { folder: d.folder, img: d.img || null, rarity: d.rarity, effect }));
+        docs = docs.filter(Boolean);
+        if (docs[0] && open) openEffectEditor(docs[0]);
       } else {
-        const r = newItemData({ ...d });
-        if (!r.ok) { notices.warn(L("BUXA.New.Failed")); return null; }
-        doc = await env.CONFIG.Item.documentClass.create(r.data);
-        if (doc && open) openConfig(doc);
+        const rs = names.map((name) => newItemData({ ...d, name }));
+        if (rs.some((r) => !r.ok)) { notices.warn(L("BUXA.New.Failed")); return null; }
+        docs = await env.CONFIG.Item.documentClass.createDocuments(rs.map((r) => r.data));
+        if (docs.length && open) openConfig(docs.length > 1 ? docs : docs[0]);
       }
+      const doc = docs[0];
       if (!doc) { notices.warn(L("BUXA.New.Failed")); return null; }
+      if (docs.length < names.length) notices.warn(F("BUXA.New.SomeFailed", { n: names.length - docs.length }));
       await this.close();
       return doc;
     }

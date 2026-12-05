@@ -48,8 +48,11 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
     // Panels read right to left: the first (outermost) folder sits next to the sidebar.
     // Owner 2026-12-05: picking or opening something redrew the panels and threw each list back to the top.
     const scroll = new Map([...host.querySelectorAll("[data-panel-list]")].map((el) => [el.dataset.panelList, el.scrollTop]));
+    const had = new Set([...host.querySelectorAll("[data-panel]")].map((el) => el.dataset.panel));
     host.innerHTML = html.reverse().join("");
     for (const el of host.querySelectorAll("[data-panel-list]")) if (scroll.get(el.dataset.panelList)) el.scrollTop = scroll.get(el.dataset.panelList);
+    // Owner 2026-12-05: a panel that was already open does not slide in again (the flicker on every click).
+    for (const el of host.querySelectorAll("[data-panel]")) if (had.has(el.dataset.panel)) el.classList.add("is-kept");
     host.style.width = `${s.openFolders.length * (W + GAP)}px`;
     for (const el of host.querySelectorAll("[data-entry-id]")) el.classList.toggle("is-selected", selected().has(el.dataset.entryId));
     place();
@@ -160,7 +163,9 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
   const hTab = env.Hooks?.on?.("changeSidebarTab", onTab);
   const hCol = env.Hooks?.on?.("collapseSidebar", onCollapse);
   directory.bxfScope?.add?.(() => { env.Hooks?.off?.("changeSidebarTab", hTab); env.Hooks?.off?.("collapseSidebar", hCol); });
-  const api = { toggle, closeAll, refresh: draw };
+  /** Picking marks the cards in place: no redraw, so nothing flickers or scrolls. */
+  function mark() { for (const el of host.querySelectorAll("[data-entry-id]")) el.classList.toggle("is-selected", selected().has(el.dataset.entryId)); }
+  const api = { toggle, closeAll, refresh: draw, mark };
   ALL.add(api);
   return api;
 }

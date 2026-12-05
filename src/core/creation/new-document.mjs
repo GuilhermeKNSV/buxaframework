@@ -1,11 +1,10 @@
 /**
  * Quick creation of items and effects (owner 2026-11-12; design m5/NewItemEffect, board 23). Pure.
  */
-import { defaultItemRules, ITEM_RULES_VERSION, validateItemRules } from "../items/rules.mjs";
+import { validateItemRules } from "../items/rules.mjs";
 import { defaultEffect } from "../effects/template.mjs";
-import { RARITIES } from "../rarity.mjs";
-import { defaultForm } from "../forms/forms.mjs";
 import { withKind } from "../npc/npc.mjs";
+import { newItemRules } from "../items/new-rules.mjs";
 
 /**
  * Owner 2026-12-05: no "What is it?" at creation. Picking a dnd5e type there locked items into it (materials made
@@ -35,7 +34,7 @@ export function effectStart(id, { resource = "hp", attribute = "str" } = {}) {
  */
 export function newItemData(d) {
   const name = String(d.name ?? "").trim();
-  const rules = { ...defaultItemRules(), rarity: RARITIES.includes(d.rarity) ? d.rarity : "common", kind: ["magic", "passive", "branch", "form", "dna"].includes(d.skill) ? d.skill : d.magic ? "magic" : "item", ...(d.skill === "dna" ? { dna: { fields: [] } } : {}), ...(d.skill === "form" ? { form: defaultForm() } : {}), schemaVersion: ITEM_RULES_VERSION };
+  const rules = newItemRules(d);
   const problems = validateItemRules(rules);
   if (!name) problems.push("name");
   if (problems.length) return { ok: false, problems };
@@ -69,3 +68,9 @@ export function newActorData(d, presets) {
   if (p.kind) data.flags = { buxaframework: { npc: withKind(null, p.kind) } };
   return { ok: true, data };
 }
+
+/** How many to make at once (owner 2026-12-05: "create 5 or 10 and configure each one later"). */
+export const NEW_COUNT_MAX = 50;
+export const newCount = (raw) => { const n = Math.trunc(Number(raw)); return Number.isFinite(n) ? Math.min(NEW_COUNT_MAX, Math.max(1, n)) : 1; };
+/** Their names: the name as typed for one, numbered for several ("Bandit 1", "Bandit 2"…). */
+export const newNames = (name, n) => (n <= 1 ? [name] : Array.from({ length: n }, (_, i) => `${name} ${i + 1}`));

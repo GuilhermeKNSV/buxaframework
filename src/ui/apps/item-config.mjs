@@ -13,7 +13,7 @@ import { wireAttachConfig } from "./attach-config.mjs";
 import { buildSkillConfigView, wireSkillConfig } from "./skill-config.mjs";
 import { isSkillKind, stripForKind } from "../../core/skills/skills.mjs";
 import { deepClone } from "../../core/deep.mjs";
-import { editableRules } from "../../core/items/many-edit.mjs"; import { withManyEdit } from "./item-config-many.mjs";
+import { editableRules, clearedRules } from "../../core/items/many-edit.mjs"; import { withManyEdit } from "./item-config-many.mjs"; import { askClear } from "./item-config-clear.mjs";
 import { getPath, setPath, unsetPath, coerce, errorsByPath } from "../../core/forms.mjs";
 import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mjs";
 import { newDice, newIncrease, newEffect, removeEntry } from "../../core/items/rows.mjs";
@@ -68,7 +68,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         togglePreview: BuxaItemConfig.#togglePreview,
         save: BuxaItemConfig.#save,
         saveForAll: BuxaItemConfig.#saveForAll,
-        discard: BuxaItemConfig.#discard
+        discard: BuxaItemConfig.#discard,
+        clearItem: BuxaItemConfig.#clear
       }
     };
 
@@ -579,6 +580,13 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       return this.render({ parts: ["body", "preview"] });
     }
 
+    /** Clear item (owner 2026-12-05): the draft becomes a new item's; Save writes it, Discard brings it back. */
+    static async #clear() { const mode = await askClear(env, this.items?.length ?? 1); if (mode) this.clearDraft(mode); }
+    clearDraft(mode) {
+      this.draft = clearedRules(this.draft, mode, itemDisplay?.()?.newItem ?? {});
+      if (mode === "all") { this.draftName = env.CONFIG.Item.documentClass.defaultName?.({ type: this.item.type }) ?? this.item.name; this.draftImg = env.CONFIG.Item.documentClass.DEFAULT_ICON ?? this.item.img; }
+      this.rewardEdit = null; this.errors = {}; this.#remember(); this.render({ parts: ["body", "preview"] });
+    }
     static #discard() {
       drafts.delete(this.draftKey);
       this.rewardEdit = null;

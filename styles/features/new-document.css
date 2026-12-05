@@ -38,6 +38,9 @@
   .bxf .bxf-new__tile .is-dmg { color: var(--bxf-penalty); font-weight: 600; }
   .bxf .bxf-new__tile .is-heal { color: var(--bxf-valid); font-weight: 600; }
   .bxf .bxf-new__tile .is-buff { color: var(--bxf-bonus); font-weight: 600; }
-  .bxf .bxf-new__foot { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--bxf-line); background: var(--bxf-surface-1); }
-  .bxf .bxf-new__where { flex: 1; min-width: 0; overflow: hidden; color: var(--bxf-ink-muted); font: 500 12px var(--bxf-font-sans); white-space: nowrap; text-overflow: ellipsis; }
+  .bxf .bxf-new__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--bxf-line); background: var(--bxf-surface-1); }
+  .bxf .bxf-new__count { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--bxf-ink-muted); font: 500 12px var(--bxf-font-sans); white-space: nowrap; }
+  .bxf .bxf-new__acts { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+  .bxf .bxf-new__count input { width: 52px; height: 30px; text-align: center; font-variant-numeric: tabular-nums; }
+  .bxf .bxf-new__where { flex: 1 1 0; min-width: 90px; overflow: hidden; color: var(--bxf-ink-muted); font: 500 12px var(--bxf-font-sans); white-space: nowrap; text-overflow: ellipsis; }
 }
