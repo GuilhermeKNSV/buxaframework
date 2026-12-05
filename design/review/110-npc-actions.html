@@ -1,0 +1,91 @@
+<!DOCTYPE html><html><head><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/undefinedstyles/buxa.css"><style>
+body{margin:0;background:#2b2f37}
+.wrap{width:1600px;padding:34px 40px 44px;font-family:var(--bxf-font-sans);color:#e6e9f0;display:flex;flex-direction:column;gap:12px}
+.tag{font:700 26px var(--bxf-font-display);letter-spacing:.04em}.tag b{display:inline-block;min-width:34px;height:34px;line-height:34px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:12px;padding:0 6px}
+.lead{font-size:15px;color:#c9d1e0;line-height:1.5;max-width:1500px}
+.h2{font:700 21px var(--bxf-font-display);letter-spacing:.06em;margin-top:18px;display:flex;align-items:center;gap:10px}.h2 i{font-style:normal;display:inline-flex;min-width:30px;height:30px;padding:0 6px;align-items:center;justify-content:center;background:#d9b25a;color:#1a1406;font-size:16px}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:8px}
+.gold{color:#d9b25a}
+.fix{border-left:3px solid #d9b25a;background:#1a1f2b;padding:10px 14px;font-size:14px;line-height:1.55;max-width:420px}
+.opt{border:1px solid #2c3652;background:#141a28;padding:10px 12px;font-size:13.5px;line-height:1.5;max-width:420px}.opt b{font:700 15px var(--bxf-font-display);letter-spacing:.05em;margin-right:8px}.opt.rec{border-color:#d9b25a}.opt .r{font-size:11px;color:#1a1406;background:#d9b25a;padding:1px 7px;text-transform:uppercase;letter-spacing:.08em}
+.btn{border:1px solid #3a4566;padding:5px 11px;font-size:12.5px;background:#141a28;white-space:nowrap;font-weight:600}.btn.o{border-color:#d9b25a;color:#d9b25a}.btn.q{border-color:transparent;color:#8b95a8}
+.sheet{width:620px;background:#0b0f19;border:1px solid #2c3652;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.sheet .top{display:flex;gap:14px;padding:14px;border-bottom:1px solid #1c2438}.por{width:70px;height:70px;border:1px solid #3a4566;background:#141a28}
+.sheet .nm{font:700 22px var(--bxf-font-display);letter-spacing:.03em}.sheet .nm small{display:block;font:500 12px var(--bxf-font-sans);color:#8b95a8;letter-spacing:0}
+.tabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid #1c2438}.tabs span{padding:8px 12px;font-size:13px;color:#8b95a8;border-bottom:2px solid transparent}.tabs span.on{color:#e6e9f0;border-bottom-color:#d9b25a}
+.body{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:4px}.bar .sp{flex:1}.bar .hint{font-size:12px;color:#8b95a8}
+.act{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:14px;padding:8px 12px;border:1px solid #1f2840;background:#0d1220}
+.act b{font-size:14px;font-weight:700}.act small{display:block;color:#8b95a8;font-size:12px;margin-top:2px}.act .dice{font:600 13px var(--bxf-font-mono, monospace);color:#c9d1e0;white-space:nowrap}.act .cost{font-size:12px;color:#7aa2ff;white-space:nowrap}
+.act.drag{border-color:#d9b25a;box-shadow:6px 6px 0 -1px #0b0f19,6px 6px 0 0 #3a4566}
+.add{border:1px dashed #3a4566;color:#d9b25a;padding:8px 12px;font-size:13px;font-weight:600}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cardx{border:1px solid #1f2840;background:#0d1220;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.cardx b{font:700 16px var(--bxf-font-display);letter-spacing:.03em}.cardx .ln{display:flex;justify-content:space-between;font-size:12.5px;color:#c9d1e0;border-top:1px solid #1c2438;padding-top:5px}
+.tc{width:290px;background:#0b0f19;border:1px solid #2c3652;box-shadow:0 12px 40px rgba(0,0,0,.6);font-size:13px}
+.tc .hd{display:flex;align-items:flex-start;padding:12px 12px 8px}.tc .hd b{font:700 17px var(--bxf-font-display);letter-spacing:.04em}.tc .hd small{display:block;color:#8b95a8;font-size:11.5px}.tc .hd .sp{flex:1}
+.tc .sec{padding:8px 12px;border-top:1px solid #1c2438;display:flex;flex-direction:column;gap:6px}
+.tg{display:inline-flex;border:1px solid #3a4566}.tg span{padding:4px 9px;font-size:12px;font-weight:600}.tg span.on{background:#d9b25a;color:#1a1406}
+.rl{display:flex;align-items:center;gap:8px;font-weight:600}.rl i{width:12px;height:12px;background:var(--z);display:inline-block}.rl .sp{flex:1}
+.mt{height:5px;background:#1c2438}.mt i{display:block;height:100%;background:var(--z)}
+.qb{display:flex;gap:4px}.qb span{flex:1;text-align:center;border:1px solid #3a4566;padding:3px 0;font-size:11.5px}.qb span.m{color:#f87171}.qb span.p{color:#4ade80}
+.ft{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.ft span{border:1px solid #3a4566;text-align:center;padding:5px 0;font-size:12px;font-weight:600}
+.cap{font:600 11px var(--bxf-font-sans);letter-spacing:.1em;text-transform:uppercase;color:#8b95a8}
+.ab{display:flex;align-items:center;gap:8px;border:1px solid #3a4566;padding:6px 9px;background:#0d1220}.ab b{font-weight:700;flex:1}.ab em{font-style:normal;color:#8b95a8;font-size:11.5px;font-family:var(--bxf-font-mono, monospace)}
+.ab.hot{border-color:#d9b25a;background:color-mix(in srgb,#d9b25a 10%,#0d1220)}
+.abw{display:flex;flex-wrap:wrap;gap:4px}.abw span{border:1px solid #3a4566;padding:5px 9px;font-size:12px;font-weight:600;background:#0d1220}.abw span.more{color:#8b95a8;border-style:dashed}
+.ctx{background:#0d1220;border:1px solid #3a4566;display:flex;flex-direction:column;font-size:13px;width:210px;box-shadow:0 8px 24px rgba(0,0,0,.5)}.ctx>span{padding:6px 12px;display:flex;justify-content:space-between}.ctx>span.on{background:#141a28;color:#d9b25a}.ctx .sep{border-top:1px solid #1c2438;padding:0;height:0}
+.ctx .mod{display:flex;align-items:center;gap:6px;padding:6px 12px}.ctx .mod .in{border:1px solid #3a4566;padding:2px 8px;min-width:36px;text-align:center;background:#0b0f19}.ctx .k{color:#8b95a8;font-size:11.5px}
+.stack{position:relative;width:520px;height:330px}.stack>*{position:absolute}
+</style></head><body class="vtt game system-dnd5e theme-dark"><div class="wrap">
+<div class="tag"><b>110</b>NPC ACTIONS</div>
+<div class="lead">An <b>Actions</b> tab on NPC, mob, boss and summon sheets: <b>+ Action</b>, name it “Shoot arrow”, add dice and costs in the <b>same editor items use</b>. No item to make first. The actions then sit on the token card (right-click the token): click to roll, right-click for advantage, disadvantage or another modifier.</div>
+
+<div class="h2"><i>1</i>The Actions tab</div>
+<div class="row"><div class="sheet"><div class="top"><div class="por"></div><div class="nm">BANDIT<small>NPC · CR 1/8 · Human</small></div></div>
+<div class="tabs"><span class="">Stats</span><span class="">Inventory</span><span class="on">Actions</span><span class="">Effects</span><span class="">Drops</span></div>
+<div class="body"><div class="bar"><span class="hint">Click to edit · drag onto another NPC to copy</span><span class="sp"></span></div>
+<div class="act "><div><b>Shoot arrow</b><small>Ranged · 80 ft · 1 target</small></div><span class="dice">1d20+3 · 1d6+1 piercing</span><span class="cost"></span></div>
+<div class="act "><div><b>Scimitar</b><small>Melee · 5 ft</small></div><span class="dice">1d20+3 · 1d6+1 slashing</span><span class="cost"></span></div>
+<div class="act "><div><b>Dirty trick</b><small>Save DC 11 Dex · prone</small></div><span class="dice">save</span><span class="cost">1 / fight</span></div>
+<div class="add">+ Action</div></div></div><div class="col"><div class="opt rec"><b>A · Rows</b><span class="r">recommended</span><br>One line each: name, what it reaches (range, targets, save), the dice at a glance, cost or uses. Click a row: the item Configure window opens on it (dice, cost, name, picture). Drag a row onto another NPC sheet to copy it.</div><div class="fix"><b class="gold">Decision:</b> Called <b>Actions</b>, not Macro: Foundry already has Macros (the scripts on its hotbar).</div></div></div>
+<div class="row"><div class="sheet"><div class="top"><div class="por"></div><div class="nm">BANDIT<small>NPC · CR 1/8 · Human</small></div></div>
+<div class="tabs"><span class="">Stats</span><span class="">Inventory</span><span class="on">Actions</span><span class="">Effects</span><span class="">Drops</span></div>
+<div class="body"><div class="cards"><div class="cardx"><b>Shoot arrow</b><div class="ln"><span>Hit</span><span>1d20+3</span></div><div class="ln"><span>Damage</span><span>1d6+1 piercing</span></div></div><div class="cardx"><b>Scimitar</b><div class="ln"><span>Hit</span><span>1d20+3</span></div><div class="ln"><span>Damage</span><span>1d6+1 slashing</span></div></div><div class="cardx"><b>Dirty trick</b><div class="ln"><span>Hit</span><span>DC 11 Dex</span></div><div class="ln"><span>Damage</span><span>prone</span></div></div><div class="add" style="display:grid;place-items:center">+ Action</div></div></div></div><div class="col"><div class="opt"><b>B · Cards</b><br>Two per row, Hit and Damage lines. Easier to scan for 2–4 actions, but takes more room and long names wrap.</div></div></div>
+
+<div class="h2"><i>2</i>On the token card</div>
+<div class="row"><div class="tc"><div class="hd"><div><b>BANDIT</b><small>NPC</small></div><span class="sp"></span><span style="color:#8b95a8">•••</span></div>
+<div class="sec"><div class="tg"><span class="on">Damage / heal</span><span>Set</span></div>
+<div class="rl" style="--z:#c0485a"><i></i>Health<span class="sp"></span>11 / 11</div><div class="mt" style="--z:#c0485a"><i style="width:100%"></i></div>
+<div class="qb"><span class="m">−10</span><span class="m">−5</span><span class="m">−1</span><span class="p">+1</span><span class="p">+5</span><span class="p">+10</span></div></div>
+<div class="sec"><span class="cap">Actions</span>
+<div class="ab hot"><b>Shoot arrow</b><em>+3 · 1d6+1</em></div>
+<div class="ab"><b>Scimitar</b><em>+3 · 1d6+1</em></div>
+<div class="ab"><b>Dirty trick</b><em>DC 11 · 1/fight</em></div></div>
+<div class="sec"><div class="ft"><span>Effects</span><span>Give</span><span>Pins</span><span>GM</span></div></div></div><div class="col"><div class="opt rec"><b>A · A list above the buttons</b><span class="r">recommended</span><br>Each action is a row with its bonus and damage. Click: rolls straight away (hidden as ??? to players, like every NPC roll). Up to 5 rows show; more scroll inside the section.</div><div class="fix"><b class="gold">Decision:</b> Shows only with <b>one</b> NPC selected (several: no Actions section). Players never see it, except on a summon they own.</div></div>
+<div class="stack"><div class="tc" style="left:0;top:0"><div class="hd"><div><b>BANDIT</b><small>NPC</small></div><span class="sp"></span><span style="color:#8b95a8">•••</span></div>
+<div class="sec"><div class="tg"><span class="on">Damage / heal</span><span>Set</span></div>
+<div class="rl" style="--z:#c0485a"><i></i>Health<span class="sp"></span>11 / 11</div><div class="mt" style="--z:#c0485a"><i style="width:100%"></i></div>
+<div class="qb"><span class="m">−10</span><span class="m">−5</span><span class="m">−1</span><span class="p">+1</span><span class="p">+5</span><span class="p">+10</span></div></div>
+<div class="sec"><span class="cap">Actions</span>
+<div class="ab hot"><b>Shoot arrow</b><em>+3 · 1d6+1</em></div>
+<div class="ab"><b>Scimitar</b><em>+3 · 1d6+1</em></div>
+<div class="ab"><b>Dirty trick</b><em>DC 11 · 1/fight</em></div></div>
+<div class="sec"><div class="ft"><span>Effects</span><span>Give</span><span>Pins</span><span>GM</span></div></div></div><div style="left:250px;top:120px"><div class="ctx"><span>Roll</span><span class="on">Advantage</span><span>Disadvantage</span><div class="sep"></div>
+<div class="mod">Modifier <span class="in">+3</span><span class="k">this roll</span></div><div class="sep"></div><span>Roll to GM only</span><span>Edit action…</span></div></div></div></div>
+<div class="row"><div class="tc"><div class="hd"><div><b>BANDIT</b><small>NPC</small></div><span class="sp"></span><span style="color:#8b95a8">•••</span></div>
+<div class="sec"><div class="tg"><span class="on">Damage / heal</span><span>Set</span></div>
+<div class="rl" style="--z:#c0485a"><i></i>Health<span class="sp"></span>11 / 11</div><div class="mt" style="--z:#c0485a"><i style="width:100%"></i></div>
+<div class="qb"><span class="m">−10</span><span class="m">−5</span><span class="m">−1</span><span class="p">+1</span><span class="p">+5</span><span class="p">+10</span></div></div>
+<div class="sec"><span class="cap">Actions</span><div class="abw"><span>Shoot arrow</span><span>Scimitar</span><span>Dirty trick</span><span class="more">+2</span></div></div>
+<div class="sec"><div class="ft"><span>Effects</span><span>Give</span><span>Pins</span><span>GM</span></div></div></div><div class="col"><div class="opt"><b>B · Compact chips</b><br>Names only, wrapping; a +2 chip opens the rest. The card stays almost as small as today, but the bonus and damage are not visible before the roll.</div></div></div>
+
+<div class="h2"><i>3</i>Right-click an action</div>
+<div class="row"><div class="col"><div class="ctx"><span>Roll</span><span class="on">Advantage</span><span>Disadvantage</span><div class="sep"></div>
+<div class="mod">Modifier <span class="in">+3</span><span class="k">this roll</span></div><div class="sep"></div><span>Roll to GM only</span><span>Edit action…</span></div></div><div class="col"><div class="fix"><b class="gold">Decision:</b> <b>Roll / Advantage / Disadvantage</b>, a <b>Modifier</b> box for this roll only (type +5 or −2), <b>Roll to GM only</b>, and <b>Edit action…</b> (opens the editor). Same choices as right-clicking a die elsewhere in Buxa.</div></div></div>
+
+<div class="h2"><i>4</i>How it is kept</div>
+<div class="row"><div class="col"><div class="fix"><b class="gold">Decision:</b> Each action is saved on the NPC as a <b>hidden Buxa item</b>: not in the inventory, no weight or slots, never dropped, given, looted or put on the corpse. So every existing rule works on it unchanged: dice, cost, chat card, ??? rolls, hotbar. It copies with the actor, compendium and unlinked tokens.</div></div>
+<div class="col"><div class="fix"><b class="gold">Decision:</b> An item you already have (a real Longbow) can be shown here too: right-click it in the inventory → <b>Show in actions</b>. It stays a normal item.</div></div></div>
+</div></body></html>

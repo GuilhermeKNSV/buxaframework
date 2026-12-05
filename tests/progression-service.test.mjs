@@ -105,6 +105,17 @@ describe("progression service", () => {
       else expect(after.max).toBe(15);
     }
   });
+  it("a current value is kept within the max the sheet shows, formula max included (token card bug 2026-12-05)", async () => {
+    const { cfg, actor, svc } = setup({ type: "npc" });
+    const mp = cfg.resources.find((r) => r.id === "mp");
+    Object.assign(mp, { startMax: 0, maxSource: "formula", maxFormula: "10" });
+    actor._source.flags = { [M]: { resources: { mp: { value: 10 } } } };
+    expect(svc.state(actor).resources.find((r) => r.id === "mp")).toMatchObject({ value: 10, max: 10 });
+    await svc.editResource(actor, "mp", "value", 7);
+    expect(svc.state(actor).resources.find((r) => r.id === "mp").value).toBe(7);
+    await svc.editResource(actor, "mp", "value", 99);
+    expect(svc.state(actor).resources.find((r) => r.id === "mp").value).toBe(10);
+  });
   it("only the GM can award points", async () => {
     const { actor, svc } = setup();
     expect((await svc.award(actor, { pool: "attribute", amount: 5 })).reason).toBe("not-allowed");

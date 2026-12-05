@@ -358,7 +358,12 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
       if ("value" in ch) setNested(changes, LINK_PATHS[res.link].value, ch.value);
       return gateway.update(actor, changes, { context: { action: "resource-edit" } });
     }
-    const ch = editResourceMath(res, storedResource(actor, res), bonusFor("resource", id), { field, value });
+    // A current value is kept within the max the sheet and token card show (formula max, the GM's NPC max): the stored
+    // max alone can be missing or stale and clamped every change to 0 (token card bug, owner 2026-12-05).
+    const shown = field === "value" ? state(actor).resources.find((r) => r.id === id) : null;
+    const ch = shown
+      ? (Number.isFinite(value) && Math.min(shown.max, Math.max(0, value)) !== shown.value ? { value: Math.min(shown.max, Math.max(0, value)) } : null)
+      : editResourceMath(res, storedResource(actor, res), bonusFor("resource", id), { field, value });
     if (!ch) return { ok: true, changed: false };
     if (linkOf(actor, res) === "buxa") {
       return gateway.updateFlag(actor, "resources", (cur) => ({ ...(cur ?? {}), [id]: { ...storedResource(actor, res), ...ch } }), { context: { action: "resource-edit" } });
