@@ -141,6 +141,11 @@ describe("combat pane view (M10-4)", () => {
     expect(v.rows[0].ini).toBe("–");
     expect(v.rows[1].hp).toBeNull();
   });
+  it("a player rolls initiative for their own character only, once (owner 2026-12-05)", () => {
+    const v = buildPaneView({ ...base, isGM: false, combat: { ...base.combat, started: false }, turns: [turn({ initiative: null, owner: true }), turn({ id: "b", initiative: null }), turn({ id: "c", owner: true }), turn({ id: "g", actorType: "npc", initiative: null, owner: true })] }, { localize: L, format: F });
+    expect(v.rows.map((r) => r.canRollIni)).toEqual([true, false, false, false]);
+    expect(buildPaneView({ ...base, turns: [turn({ initiative: null, owner: true })] }, { localize: L, format: F }).rows[0].canRollIni).toBe(false);
+  });
   it("the picker filters and pages (R32)", () => {
     const actors = Array.from({ length: 200 }, (_, i) => ({ id: `x${i}`, name: i % 2 ? `Goblin ${i}` : `Wolf ${i}`, img: "", type: "npc" }));
     const v = buildPaneView({ ...base, turns: [], open: { ...base.open, picker: true }, picker: { query: "gob", actors, shown: 50 } }, { localize: L, format: F });

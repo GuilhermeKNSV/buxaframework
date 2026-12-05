@@ -40,6 +40,13 @@ const preparing = buildPaneView({
   turns: [t({ id: "a", name: "Aria Vel", pc: true, level: 12, hp: { value: 41, max: 64 } }), t({ id: "g1", name: "Goblin", cr: 0.25, hp: { value: 7, max: 7 }, unplaced: true }), t({ id: "g2", name: "Goblin", cr: 0.25, hp: { value: 7, max: 7 }, unplaced: true })],
   open: { dead: false, picker: true, row: "" }, picker: { query: "", actors: [...actors, ...actors.map((a) => ({ ...a, id: a.id + "b" }))], shown: 4 }
 }, { localize, format });
+// Owner 2026-12-05: a player sees Roll initiative on their own row until they have rolled.
+const playerView = buildPaneView({
+  isGM: false, sceneId: "S1", combats: [{ id: "C3", name: "Combat 3", started: false }],
+  combat: { id: "C3", name: "Combat 3", started: false, round: 0, sceneId: "S1" },
+  turns: [{ ...t({ id: "a", name: "Aria Vel", pc: true, level: 12, hp: { value: 41, max: 64 } }), owner: true }, t({ id: "b", name: "Borin Stonehammer", pc: true, level: 11, ini: 14, hp: { value: 30, max: 52 } }), { ...t({ id: "g1", name: "Goblin", ini: 12 }), showHp: false, hp: null }],
+  open: { dead: false, picker: false, row: null }, picker: { query: "", actors: [], shown: 4 }
+}, { localize, format });
 const bar = `<div class="bxf bxf-place-bar" style="position:relative;left:0;bottom:0;translate:none;width:max-content"><span>${localize("BUXA.Cp.PlaceTitle")} · <b>${format("BUXA.Cp.PlaceWho", { name: "Goblin", n: 1, total: 2 })}</b></span><small>${localize("BUXA.Cp.PlaceKeys")}</small><button type="button">${localize("BUXA.Cp.Cancel")}</button></div>`;
 
 // Board 52 B: the Plan side (tabs, a folder open, plans with faces, a boss plan).
@@ -59,14 +66,14 @@ let failures = 0;
 for (const [label, width] of [["", 300], ["-narrow", 250]]) {
   const side = (id, ctx) => `<section id="${id}" class="tab sidebar-tab combat-sidebar active bxf-cpane" style="width:${width}px;height:640px;display:flex;flex-direction:column;background:var(--color-cool-5, #0b0f1a)">${pane(ctx)}</section>`;
   const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}</style></head>
-<body class="${BODY_CLASSES}">${side("r", running)}${side("p", preparing)}${side("l", planning)}${bar}</body></html>`;
+<body class="${BODY_CLASSES}">${side("r", running)}${side("p", preparing)}${side("l", planning)}${side("y", playerView)}${bar}</body></html>`;
   const file = `${root}design/previews/cpane${label}.html`;
   writeFileSync(file, html);
-  const page = await browser.newPage({ viewport: { width: width * 3 + 140 + 420, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: width * 4 + 160 + 420, height: 720 } });
   await page.goto(pathToFileURL(file).href);
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${root}design/previews/cpane${label}.png`, fullPage: true });
-  for (const sel of ["#r .bxf-cp", "#p .bxf-cp", "#l .bxf-cp"]) {
+  for (const sel of ["#r .bxf-cp", "#p .bxf-cp", "#l .bxf-cp", "#y .bxf-cp"]) {
     const problems = await lintLayout(page, sel);
     failures += problems.length;
     console.log(`${sel}${label}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);

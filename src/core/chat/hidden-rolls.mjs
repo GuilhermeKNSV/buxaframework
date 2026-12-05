@@ -10,7 +10,8 @@ export const HIDE_VERSION = 1;
 export const HIDE_KINDS = Object.freeze(["npc", "mob", "boss", "summon"]);
 export const HIDE_LIMIT = 100;
 
-export const defaultHideRolls = () => ({ schemaVersion: HIDE_VERSION, kinds: [], actors: [], gm: false, players: false });
+// Owner 2026-12-05: NPC, mob and boss rolls are "???" for players unless the GM switches them off.
+export const defaultHideRolls = () => ({ schemaVersion: HIDE_VERSION, kinds: ["npc", "mob", "boss"], actors: [], gm: false, players: false });
 
 export function normalizeHideRolls(raw) {
   if (!isPlainObject(raw) || raw.schemaVersion !== HIDE_VERSION) return { value: defaultHideRolls(), errors: raw == null ? [] : ["hideRolls: unknown version"] };

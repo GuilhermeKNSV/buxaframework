@@ -264,7 +264,7 @@
       "CarouselEnemies": {
         "Name": "What players see of enemies",
         "Hint": "Enemies' initiative is never shown to players.",
-        "bars": "Bars without numbers",
+        "bars": "Health bar only, no numbers",
         "none": "Nothing",
         "exact": "Exact values"
       },
@@ -3376,6 +3376,7 @@
       "NotPlaced": "Not placed",
       "Defeated": "Defeated",
       "Revive": "Revive",
+      "RollIni": "Roll initiative",
       "Shortcuts": "Shortcuts",
       "AllItems": "All items ({n})",
       "SubPlayer": "Player · Level {level}",

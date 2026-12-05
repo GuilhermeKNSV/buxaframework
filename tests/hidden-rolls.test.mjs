@@ -3,14 +3,14 @@ import { normalizeHideRolls, toggleHide, pickHidden, unpickHidden, isRollMessage
 
 describe("hide rolls (owner 2026-12-02)", () => {
   it("starts with nothing hidden and keeps only known switches", () => {
-    expect(normalizeHideRolls(undefined).value).toEqual({ schemaVersion: 1, kinds: [], actors: [], gm: false, players: false });
+    expect(normalizeHideRolls(undefined).value).toEqual({ schemaVersion: 1, kinds: ["npc", "mob", "boss"], actors: [], gm: false, players: false }); // owner 2026-12-05
     expect(normalizeHideRolls({ schemaVersion: 1, kinds: ["mob", "dragon"], actors: ["Actor.a", "Actor.a", 3], gm: "yes" }).value).toEqual({ schemaVersion: 1, kinds: ["mob"], actors: ["Actor.a"], gm: false, players: false });
   });
   it("flips switches and picks / unpicks actors", () => {
     let v = toggleHide(undefined, "kind:boss");
     v = toggleHide(v, "gm");
-    expect(v).toMatchObject({ kinds: ["boss"], gm: true });
-    expect(toggleHide(v, "kind:boss").kinds).toEqual([]);
+    expect(v).toMatchObject({ kinds: ["npc", "mob"], gm: true }); // boss was on by default
+    expect(toggleHide(v, "kind:boss").kinds).toEqual(["npc", "mob", "boss"]);
     v = pickHidden(v, ["Actor.x", "Actor.y"]);
     expect(unpickHidden(v, "Actor.x").actors).toEqual(["Actor.y"]);
   });

@@ -56,7 +56,9 @@ export function buildCarouselView({ isGM, combat, turns, settings }, { format: F
     if (t.defeated && t.gone && settings.defeated === "fade") return;
     const secret = t.enemy && !isGM;
     const numbers = !secret || settings.enemies === "exact";
-    const bars = secret && settings.enemies === "none" ? [] : t.bars.filter((b) => b.max > 0).map((b) => ({
+    // Owner 2026-12-05: no enemy resource leaks. "bars" shows the HP bar only (no numbers, no Buxa resources).
+    const shown = secret && settings.enemies === "none" ? [] : secret && settings.enemies === "bars" ? t.bars.filter((b) => b.id === "hp") : t.bars;
+    const bars = shown.filter((b) => b.max > 0).map((b) => ({
       label: b.label, color: b.color, pct: Math.max(0, Math.min(100, Math.round((b.value / b.max) * 100))),
       text: numbers ? `${b.value}/${b.max}` : null
     }));

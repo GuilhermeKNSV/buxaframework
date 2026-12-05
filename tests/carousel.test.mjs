@@ -27,6 +27,10 @@ describe("combat carousel view (board 38 A)", () => {
     const v = run([enemy]);
     expect(v.cards[0]).toMatchObject({ ini: null, bars: [{ pct: 64, text: null }] });
     expect(run([enemy], { settings: { enemies: "none" } }).cards[0].bars).toEqual([]);
+    // Owner 2026-12-05: "bars" never shows an enemy resource other than HP.
+    const mana = t({ id: "m", enemy: true, bars: [{ id: "hp", label: "HP", value: 41, max: 64, color: "g" }, { id: "mp", label: "MP", value: 3, max: 9, color: "b" }] });
+    expect(run([mana]).cards[0].bars).toHaveLength(1);
+    expect(run([mana], { isGM: true }).cards[0].bars).toHaveLength(2);
     expect(run([enemy], { settings: { enemies: "exact" } }).cards[0].bars[0].text).toBe("41/64");
     expect(run([enemy], { isGM: true }).cards[0]).toMatchObject({ ini: "17", bars: [{ text: "41/64" }] });
   });

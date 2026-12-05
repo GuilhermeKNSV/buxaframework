@@ -1,5 +1,6 @@
 {{!-- One combatant row of the combat pane (board 36); the open one shows its tray. --}}
 <li class="bxf-cp__row is-{{side}}{{#if on}} is-on{{/if}}{{#if hidden}} is-hidden{{/if}}{{#if dead}} is-dead{{/if}}" data-cid="{{id}}"{{#unless dead}} draggable="true"{{/unless}}>
+  {{#if canRollIni}}<button type="button" class="bxf-cp__rollini" data-cp="rollIni" data-id="{{id}}"><i class="fa-solid fa-dice-d20" inert></i>{{localize "BUXA.Cp.RollIni"}}</button>{{/if}}
   <div class="bxf-cp__line">
     <span class="bxf-cp__ini">{{ini}}</span>
     <img class="bxf-cp__av" src="{{img}}" alt="" draggable="false">

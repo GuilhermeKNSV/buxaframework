@@ -193,6 +193,8 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
       if (k === "mode") { mode = b.dataset.mode === "plan" ? "plan" : "battle"; for (const p of panes) if (p.rendered) p.render({ parts: ["pane"] }); return; }
       if (k === "endTurn") return run(() => combat?.nextTurn());
       if (k === "roll" || k === "use") return this.#act(k, b);
+      // Owner 2026-12-05: a player rolls initiative for a combatant they own (Foundry lets owners update their own).
+      if (k === "rollIni") { const c = combat?.combatants.get(b.dataset.id); return c?.isOwner ? run(() => combat.rollInitiative([c.id])) : null; }
       if (!gm) return;
       if (k === "new") {
         const created = await run(() => encounter.create(env.canvas?.scene, env.game.combats.contents.map((c) => c.name), L("BUXA.Cp.Word")));

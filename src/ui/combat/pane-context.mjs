@@ -28,7 +28,9 @@ export function buildPaneView(input, { localize: L, format: F }) {
       hp: hp && t.showHp ? { pct, text: `${hp.value}/${hp.max}`, low: pct <= 33 } : null,
       on: combat.started && t.current, hidden: t.hidden, unplaced: t.unplaced,
       open: t.id === input.open.row || (combat.started && t.current && input.open.row === null),
-      tray: t.tray ?? null, mine: t.owner
+      tray: t.tray ?? null, mine: t.owner,
+      // Owner 2026-12-05: a player rolls their own character's initiative from the pane.
+      canRollIni: !isGM && t.owner === true && pc && typeof t.initiative !== "number" && !t.defeated
     };
   };
   const live = input.turns.filter((t) => !t.defeated).map(row);

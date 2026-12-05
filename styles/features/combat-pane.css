@@ -66,6 +66,10 @@
   .bxf .bxf-cp__row.is-npc .bxf-cp__hp u { background: color-mix(in srgb, var(--bxf-invalid) 85%, black); }
   .bxf .bxf-cp__row.is-pc .bxf-cp__hp.is-low u { background: var(--bxf-warning); }
   .bxf .bxf-cp__hp span { color: var(--bxf-text-body); font: 600 10px var(--bxf-font-sans); text-align: right; }
+  /* Owner 2026-12-05: a player's own row offers Roll initiative until it has one. */
+  .bxf.bxf-cp button.bxf-cp__rollini { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 0 0 4px; padding: 6px 10px; border: 1px solid var(--bxf-accent); border-radius: 0; background: color-mix(in srgb, var(--bxf-accent) 16%, transparent); color: var(--bxf-text-strong); font: 700 12px var(--bxf-font-sans); cursor: pointer; }
+  .bxf.bxf-cp button.bxf-cp__rollini:hover { background: color-mix(in srgb, var(--bxf-accent) 28%, transparent); }
+  .bxf.bxf-cp button.bxf-cp__rollini i { color: var(--bxf-accent); }
   .bxf.bxf-cp button.bxf-cp__revive { flex: none; padding: 3px 8px; border: 1px solid var(--bxf-line-strong); border-radius: 0; color: var(--bxf-valid); font: 600 10.5px var(--bxf-font-sans); }
   .bxf.bxf-cp button.bxf-cp__revive:hover { border-color: var(--bxf-valid); }
 
