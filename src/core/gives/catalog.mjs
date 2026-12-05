@@ -12,7 +12,8 @@
  */
 import { readCategories, CAT_FIELDS } from "../categories/categories.mjs";
 
-export const STAT_KEYS = Object.freeze(["ac", "speed", "initiative", "damageReduction", "damageDealt", "damageTaken"]);
+// Owner 2026-12-05: armor class is gone (core/gives/retired.mjs turns old AC into damage reduction).
+export const STAT_KEYS = Object.freeze(["speed", "initiative", "damageReduction", "damageDealt", "damageTaken"]);
 /**
  * Stats where only a flat amount makes sense (a percent of AC or speed has no clear base). Damage dealt and taken are
  * already percents: their amount is "+5" = 5% more (negative = less); they change hits applied through dnd5e.

@@ -12,9 +12,9 @@ describe("bug fixes 2026-11-21", () => {
     const a = catalog();
     expect(catalog()).toBe(a);
     expect(reads).toBe(1);
-    icons = readGiveIcons({ stats: { ac: "x.svg" } });
+    icons = readGiveIcons({ stats: { speed: "x.svg" } });
     invalidateGives();
-    expect(catalog().find({ kind: "stat", key: "ac", field: "value" }).icon).toBe("x.svg");
+    expect(catalog().find({ kind: "stat", key: "speed", field: "value" }).icon).toBe("x.svg");
     expect(reads).toBe(2);
   });
 

@@ -16,13 +16,14 @@ const cfg = () => {
 
 describe("give catalog (board 65)", () => {
   it("lists attributes (score and modifier), proficiencies, resources and combat stats", () => {
-    const cat = giveCatalog(cfg(), readGiveIcons({ stats: { ac: "my/ac.svg" } }), L);
+    const cat = giveCatalog(cfg(), readGiveIcons({ stats: { speed: "my/sp.svg" } }), L);
     expect(cat.groups.map((g) => g.id)).toEqual(["attributes", "proficiencies", "resources", "combat"]);
     const str = cat.find({ kind: "attribute", key: "str", field: "mod" });
     expect(str).toMatchObject({ label: "Strength", sub: "mod", icon: "my/str.webp", own: true });
     expect(cat.find({ kind: "attribute", key: "dex", field: "value" })).toMatchObject({ own: false, icon: "icons/svg/wingfoot.svg" });
     expect(cat.find({ kind: "proficiency", key: "stealth", field: "value" })?.label).toBe("Stealth");
-    expect(cat.find({ kind: "stat", key: "ac", field: "value" })).toMatchObject({ icon: "my/ac.svg", own: true, flatOnly: true });
+    expect(cat.find({ kind: "stat", key: "speed", field: "value" })).toMatchObject({ icon: "my/sp.svg", own: true, flatOnly: true });
+    expect(cat.find({ kind: "stat", key: "ac", field: "value" })).toBeNull(); // armor class retired 2026-12-05
     expect(cat.find({ kind: "stat", key: "damageReduction", field: "value" }).flatOnly).toBe(false);
     expect(cat.search("stea").flatMap((g) => g.entries).map((e) => e.label)).toEqual(["Stealth"]);
   });
@@ -35,7 +36,7 @@ describe("give catalog (board 65)", () => {
   });
 
   it("the stat icons setting keeps only known stats", () => {
-    expect(readGiveIcons({ stats: { ac: " a.svg ", bogus: "b", speed: 3 } })).toEqual({ schemaVersion: 1, stats: { ac: "a.svg" }, colors: {} });
+    expect(readGiveIcons({ stats: { speed: " a.svg ", bogus: "b", ac: "c", initiative: 3 } })).toEqual({ schemaVersion: 1, stats: { speed: "a.svg" }, colors: {} });
   });
 
   it("tree rewards reach the new targets", () => {
@@ -75,16 +76,16 @@ describe("gives in the UI", () => {
   });
 });
 
-describe("dnd5e: AC, speed and initiative given by items", () => {
-  const incs = { ac: [{ mode: "flat", value: 2, discovery: "revealed" }, { mode: "percent", value: 50, discovery: "revealed" }], speed: [{ mode: "flat", value: 10, discovery: "hidden" }], initiative: [{ mode: "flat", value: 3, discovery: "locked" }] };
+describe("dnd5e: speed and initiative given by items (armor class retired 2026-12-05)", () => {
+  const incs = { ac: [{ mode: "flat", value: 5, discovery: "revealed" }], speed: [{ mode: "flat", value: 2, discovery: "revealed" }, { mode: "percent", value: 50, discovery: "revealed" }, { mode: "flat", value: 10, discovery: "hidden" }], initiative: [{ mode: "flat", value: 3, discovery: "locked" }] };
   const progression = { impactInput: () => ({ bonusFor: (_k, key) => incs[key] ?? [] }), bonusFor: (_a, _k, key) => incs[key] ?? [], state: () => ({ attributes: {} }) };
   const link = createDnd5eProgression({ env: {}, progression, getConfig: () => ({ otherStats: { initiative: { enabled: false } } }), logger: { error: () => {} } });
 
-  it("adds flat AC to the bonus formula; hidden entries do not count; percent is ignored", () => {
-    const actor = { system: { attributes: { ac: { bonus: "1d4" }, movement: { bonus: "" } } } };
+  it("adds flat speed to the bonus formula; hidden entries do not count; percent is ignored; AC is never touched", () => {
+    const actor = { system: { attributes: { ac: { bonus: "1d4" }, movement: { bonus: "1d4" } } } };
     link.addDerivedBonuses(actor);
-    expect(actor.system.attributes.ac.bonus).toBe("1d4 + 2");
-    expect(actor.system.attributes.movement.bonus).toBe("");
+    expect(actor.system.attributes.ac.bonus).toBe("1d4");
+    expect(actor.system.attributes.movement.bonus).toBe("1d4 + 2");
   });
 
   it("adds initiative to the roll", () => {
@@ -102,9 +103,10 @@ describe("dnd5e: AC, speed and initiative given by items", () => {
     const a = new A();
     a.system = { attributes: { ac: { bonus: 0 }, movement: { bonus: 0 } } };
     a.applyActiveEffects("final");
-    expect(a.system.attributes.ac.bonus).toBe(0);
+    expect(a.system.attributes.movement.bonus).toBe(0);
     a.applyActiveEffects("initial");
-    expect(a.system.attributes.ac.bonus).toBe(2);
+    expect(a.system.attributes.movement.bonus).toBe(2);
+    expect(a.system.attributes.ac.bonus).toBe(0);
     expect(calls).toEqual(["final", "initial"]);
   });
 });

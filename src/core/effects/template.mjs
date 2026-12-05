@@ -1,3 +1,4 @@
+import { RETIRED_STATS } from "../gives/retired.mjs";
 /**
  * Effect templates (M5-5; spec effects R1, R5-R9, R12-R13, R21-R22, R35, R37, R44; design m5/EffectWindow).
  * An effect is an item of kind "effect" (items R62, effects R33); its template lives in rules.effect. Pure.
@@ -115,7 +116,7 @@ function payloadParts(p, o) {
 function modTargetOk(t) {
   if (!isPlainObject(t) || typeof t.key !== "string" || !t.key) return false;
   if (t.kind === "attribute") return ["value", "mod"].includes(t.field);
-  if (t.kind === "stat") return STAT_KEYS.includes(t.key) && t.field === "value";
+  if (t.kind === "stat") return (STAT_KEYS.includes(t.key) || Object.hasOwn(RETIRED_STATS, t.key)) && t.field === "value";
   if (isCategoryTarget(t)) return true;
   return t.kind === "resource" && t.field === "value";
 }

@@ -1,3 +1,4 @@
+import { liveTarget } from "../core/gives/retired.mjs";
 import { isEquippedSource } from "../core/equipment/equip-mark.mjs";
 import { hasResource } from "../core/progression/holders.mjs";
 import { enabledResources } from "../core/items/things.mjs";
@@ -38,7 +39,9 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     // Resources this actor's items and skills enable (owner 2026-11-23).
     const enabled = new Set();
     // Increases of an attribute's modifier are kept apart ("mod:<id>"): they change the modifier, not the value.
-    const add = (inc, item) => {
+    const add = (raw, item) => {
+      // Owner 2026-12-05: old armor class gives count as damage reduction.
+      const inc = liveTarget(raw.target) === raw.target ? raw : { ...raw, target: liveTarget(raw.target) };
       const field = inc.target.field ?? "value";
       // Board 95 A: category bonuses are kept per part: bonusFor("category", "<id>:damage"), bonusFor("against", "<id>:damage").
       if (inc.target.kind === "category" || inc.target.kind === "against") {

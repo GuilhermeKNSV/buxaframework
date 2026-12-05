@@ -1,3 +1,4 @@
+import { liveTarget } from "../../core/gives/retired.mjs";
 import { giveCatalog } from "../../core/gives/catalog.mjs";
 import { increaseTarget } from "../../core/trees/rewards.mjs";
 
@@ -46,7 +47,8 @@ export function nodeStatText(node) {
 }
 
 /** "Strength", "Strength modifier", "Mana max"… or the raw key when the world no longer has it. */
-export function giveLabel(target) {
+export function giveLabel(raw) {
+  const target = liveTarget(raw);
   const e = catalog().find(target);
   if (!e) return target?.key ?? "?";
   if (e.noAmount) return e.label;
@@ -56,7 +58,7 @@ export function giveLabel(target) {
 
 /** { src, color } for a target's icon, or null when the world does not know it. */
 export function giveIcon(target) {
-  const e = catalog().find(target);
+  const e = catalog().find(liveTarget(target));
   return e ? { src: e.icon, color: e.color } : null;
 }
 

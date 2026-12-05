@@ -61,18 +61,16 @@ export function createDnd5eProgression({ env, progression, getConfig, logger }) 
   }
 
   /**
-   * Board 65: AC and speed given by items, skills and tree nodes. dnd5e reads `attributes.ac.bonus` and
-   * `attributes.movement.bonus` (formulas) when it prepares derived data, which runs after the "initial" active effect
+   * Board 65: speed given by items, skills and tree nodes (armor class was retired 2026-12-05; it gives damage
+   * reduction now). dnd5e reads `attributes.movement.bonus` (a formula) when it prepares derived data, which runs after the "initial" active effect
    * phase (Foundry Actor#prepareEmbeddedDocuments → applyActiveEffects("initial"), then prepareDerivedData). So the
-   * Buxa amounts are added to those two bonuses right after that phase, every preparation; nothing is written.
+   * Buxa amount is added to that bonus right after that phase, every preparation; nothing is written.
    */
   function addDerivedBonuses(actor) {
     const attr = actor.system?.attributes;
-    if (!attr?.ac || !attr?.movement) return;
+    if (!attr?.movement) return;
     const { bonusFor } = progression.impactInput(actor);
-    const ac = flatOf(bonusFor("stat", "ac"));
     const speed = flatOf(bonusFor("stat", "speed"));
-    if (ac) attr.ac.bonus = plus(attr.ac.bonus, ac);
     if (speed) attr.movement.bonus = plus(attr.movement.bonus, speed);
   }
 

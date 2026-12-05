@@ -22,9 +22,9 @@ describe("colours per thing", () => {
     const prog = { ...base, proficiencies: { ...base.proficiencies, enabled: true, entries: [newProficiency("stealth", "Stealth")] } };
     const p0 = prog.proficiencies.entries[0];
     const cfg = withColor({ prog, icons: null }, `proficiency:${p0.id}`, "#abcdef").prog;
-    const cat = giveCatalog(cfg, readGiveIcons({ colors: { ac: "#010203", speed: "nope" } }), L);
+    const cat = giveCatalog(cfg, readGiveIcons({ colors: { speed: "#010203", initiative: "nope" } }), L);
     expect(cat.find({ kind: "proficiency", key: p0.id, field: "value" }).color).toBe("#abcdef");
-    expect(cat.find({ kind: "stat", key: "ac", field: "value" }).color).toBe("#010203");
-    expect(cat.find({ kind: "stat", key: "speed", field: "value" }).color).toBe("#5fd08a");
+    expect(cat.find({ kind: "stat", key: "speed", field: "value" }).color).toBe("#010203");
+    expect(cat.find({ kind: "stat", key: "ac", field: "value" })).toBeNull(); // armor class retired 2026-12-05
   });
 });
