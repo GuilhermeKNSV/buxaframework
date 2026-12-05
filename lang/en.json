@@ -5373,7 +5373,9 @@
       "Gone": "That zone is gone.",
       "Failed": "Could not move the token.",
       "Linked": "{a} and {b} are linked.",
-      "Off": "No longer a zone."
+      "Off": "No longer a zone.",
+      "ThisScene": "This scene",
+      "NoGm": "A GM must be online to go to another scene."
     },
     "Cat": {
       "Title": "Categories",

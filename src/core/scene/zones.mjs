@@ -85,3 +85,61 @@ export function zoneRows(regions, nameOf) {
     .map(([id, r]) => ({ id, name: nameOf(id), zone: r.zone, toName: r.zone ? nameOf(r.zone.to) : "" }))
     .sort((a, b) => Number(Boolean(b.zone)) - Number(Boolean(a.zone)) || a.name.localeCompare(b.name));
 }
+
+/*
+ * Across scenes (owner 2026-12-05): a zone's `to` is a region id in the same scene (as before) or a Region UUID
+ * ("Scene.<id>.Region.<id>") in another one. Inside the drawer every link is handled as a full UUID; it is stored
+ * short again when it stays in the region's own scene, so old zones read exactly as before.
+ */
+const REGION_UUID = /^Scene\.([A-Za-z0-9]{1,64})\.Region\.([A-Za-z0-9]{1,64})$/;
+
+/** { sceneId, regionId } of a Region UUID, or null. */
+export function parseRegionUuid(uuid) {
+  const m = REGION_UUID.exec(String(uuid ?? ""));
+  return m ? { sceneId: m[1], regionId: m[2] } : null;
+}
+
+/** A zone link as a full Region UUID, seen from a region in `sceneId`. */
+export const zoneRef = (to, sceneId) => (!to ? "" : parseRegionUuid(to) ? to : `Scene.${sceneId}.Region.${to}`);
+
+/** A full Region UUID as stored on a region in `sceneId`: short when it is in the same scene. */
+export function storedRef(uuid, sceneId) {
+  const p = parseRegionUuid(uuid);
+  return p && p.sceneId === sceneId ? p.regionId : uuid;
+}
+
+/** Whether a zone on a region in `sceneId` leads to another scene. */
+export const crossScene = (zone, sceneId) => Boolean(zone?.to) && parseRegionUuid(zoneRef(zone.to, sceneId))?.sceneId !== sceneId;
+
+/**
+ * linkPlan across scenes. all: Map regionUuid → { sceneId, zone } (zone as stored). aUuid: the region being saved;
+ * next: its new flag (to: id or UUID, seen from A's scene) or undefined. → { [regionUuid]: flag | undefined }, each flag's
+ * `to` stored as seen from its own region's scene.
+ */
+export function linkPlanAcross(all, aUuid, next) {
+  const norm = new Map([...all].map(([u, r]) => [u, { zone: r.zone ? { ...r.zone, to: zoneRef(r.zone.to, r.sceneId) } : null }]));
+  const aScene = all.get(aUuid)?.sceneId;
+  const writes = linkPlan(norm, aUuid, next ? { ...next, to: zoneRef(next.to, aScene) } : undefined);
+  const out = {};
+  for (const [u, flag] of Object.entries(writes)) out[u] = flag ? { ...flag, to: storedRef(flag.to, all.get(u)?.sceneId) } : undefined;
+  return out;
+}
+
+/**
+ * The drawer's "Goes to" list: this scene's regions first, then each other scene that has regions.
+ * scenes: [{ id, name, regions: [{ id, name }] }] · here: this scene's id · self: the region being edited
+ * → [{ label, here, opts: [{ value, name }] }] (value: a region id here, a Region UUID elsewhere)
+ */
+export function zoneTargets(scenes, here, self, hereLabel) {
+  const groups = [];
+  for (const s of scenes) {
+    const opts = s.regions.filter((r) => !(s.id === here && r.id === self)).map((r) => ({ value: s.id === here ? r.id : `Scene.${s.id}.Region.${r.id}`, name: r.name }));
+    if (opts.length) groups.push({ label: s.id === here ? hereLabel : s.name, here: s.id === here, opts });
+  }
+  return groups.sort((a, b) => Number(b.here) - Number(a.here) || a.label.localeCompare(b.label));
+}
+
+/** Who follows a token to another scene: the user who moved it, and players who were only watching it (Foundry's rule). */
+export function usersToPull(users, { sceneId, mover, observes, ownsOtherHere }) {
+  return users.filter((u) => u.active && !u.isGM && u.viewedScene === sceneId && (u.id === mover || (observes(u) && !ownsOtherHere(u)))).map((u) => u.id);
+}
