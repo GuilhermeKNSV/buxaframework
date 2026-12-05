@@ -172,6 +172,8 @@ export const SETTING_DEFINITIONS = {
   skillSlots: { scope: "world", config: false, type: Number, range: { min: 0, max: 20, step: 1 }, default: 0, name: "BUXA.Settings.SkillSlots.Name", hint: "BUXA.Settings.SkillSlots.Hint" },
   passiveSlots: { scope: "world", config: false, type: Number, range: { min: 0, max: 20, step: 1 }, default: 0, name: "BUXA.Settings.PassiveSlots.Name", hint: "BUXA.Settings.PassiveSlots.Hint" },
   rollCards: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.RollCards.Name", hint: "BUXA.Settings.RollCards.Hint" },
+  // Owner 2026-12-05: no enemy HP leaks. Off: players see a hit or heal mark on tokens they cannot observe, no number.
+  tokenNumbersEnemies: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.TokenNumbersEnemies.Name", hint: "BUXA.Settings.TokenNumbersEnemies.Hint" },
   tokenNumbers: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.TokenNumbers.Name", hint: "BUXA.Settings.TokenNumbers.Hint" },
   deathMarks: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.DeathMarks.Name", hint: "BUXA.Settings.DeathMarks.Hint" },
   bossShowcase: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.BossShowcase.Name", hint: "BUXA.Settings.BossShowcase.Hint" },

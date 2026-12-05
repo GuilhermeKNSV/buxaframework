@@ -38,7 +38,7 @@ export function setupCombat({ env, runtime, inventory, loot, effects, notify }) 
     boss: (token) => runtime.registry.get("bossLook") !== false && isBoss(token.actor) });
   runtime.events.on("setting.changed", (p) => { if (["turnMarker", "turnMarkerStyle", "bossLook"].includes(p?.key)) marker?.refreshAll(); });
   // Board 53 A: Buxa chips for HP changes and effects over tokens (switch tokenNumbers).
-  installTokenNumbers({ env, enabled: () => runtime.registry.get("tokenNumbers") !== false });
+  installTokenNumbers({ env, enabled: () => runtime.registry.get("tokenNumbers") !== false, enemyNumbers: () => runtime.registry.get("tokenNumbersEnemies") === true });
   const marksWanted = () => runtime.registry.get("deathMarks") === true;
   const marks = installDeathMarks({ env, enabled: marksWanted });
   const turns = createCombatTurns({ env, events: runtime.events, effects, logger: runtime.logger, marks: marksWanted });

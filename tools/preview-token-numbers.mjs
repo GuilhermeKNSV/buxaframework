@@ -15,12 +15,14 @@ const cells = [
   { x: 520, chips: [hpChip({ hp: 12, total: 12 }, 60)] },
   { x: 720, chips: [hpChip({ hp: 0, temp: 5, total: 5 }, 60)] },
   { x: 920, chips: [{ ...effectChip("Poisoned", true), img: icon }] },
-  { x: 1140, chips: [hpChip({ hp: -6, total: -6 }, 60), hpChip({ hp: -4, total: -4 }, 60), { ...effectChip("Prone", true), img: icon }] }
+  { x: 1140, chips: [hpChip({ hp: -6, total: -6 }, 60), hpChip({ hp: -4, total: -4 }, 60), { ...effectChip("Prone", true), img: icon }] },
+  // Owner 2026-12-05: what a player sees on an enemy (no number), a hit and a heal.
+  { x: 1340, chips: [{ ...hpChip({ hp: -24, total: -24 }, 60), text: "", big: false, quiet: true }, { ...hpChip({ hp: 6, total: 6 }, 60), text: "", big: false, quiet: true }] }
 ];
 const tokens = cells.map((c) => `<div style="position:absolute;left:${c.x - 38}px;top:150px;width:76px;height:76px;border-radius:50%;background:url('${T("humanoid/Goblin.webp")}') center/cover"></div>`).join("");
 const chips = cells.flatMap((c) => c.chips.map((ch, i) => {
   const inner = ch.kind === "effect" ? `<img src="${ch.img}" alt=""><b>${ch.text}</b>` : `<i></i><b>${ch.text}</b>`;
-  return `<div class="bxf bxf-tn is-${ch.kind}${ch.big ? " is-big" : ""}" style="left:${c.x + chipOffset(i).x}px;top:${144 + chipOffset(i).y}px">${inner}</div>`;
+  return `<div class="bxf bxf-tn is-${ch.kind}${ch.big ? " is-big" : ""}${ch.quiet ? " is-quiet" : ""}" style="left:${c.x + chipOffset(i).x}px;top:${144 + chipOffset(i).y}px">${inner}</div>`;
 })).join("");
 const map = "background:#8b8f96;background-image:linear-gradient(#0003 1px,transparent 1px),linear-gradient(90deg,#0003 1px,transparent 1px);background-size:76px 76px";
 
@@ -28,7 +30,7 @@ mkdirSync(`${root}design/previews`, { recursive: true });
 const file = `${root}design/previews/token-numbers.html`;
 writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}</head><body class="${BODY_CLASSES}" style="margin:0;${map}">${tokens}${chips}</body></html>`);
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1300, height: 260 } });
+const page = await browser.newPage({ viewport: { width: 1460, height: 260 } });
 await page.goto(pathToFileURL(file).href);
 await page.waitForTimeout(400);
 await page.evaluate(() => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = 420; } });

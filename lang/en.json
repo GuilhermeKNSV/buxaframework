@@ -315,6 +315,7 @@
         "Name": "dnd5e and Foundry death marks",
         "Hint": "The Bloodied effect (with its floating text) at half health, dnd5e's automatic Dead effect, and Foundry's skull on defeated creatures. Off: none of them; Buxa's corpse look shows who is dead."
       },
+      "TokenNumbersEnemies": { "Name": "Players see HP numbers on enemies", "Hint": "Off: on tokens a player cannot observe, the chip shows that a hit or a heal landed, without the number." },
       "TokenNumbers": {
         "Name": "Buxa numbers over tokens",
         "Hint": "Damage, healing, temp HP and effects show as small chips over the token. Off: dnd5e's floating numbers and Foundry's effect names."

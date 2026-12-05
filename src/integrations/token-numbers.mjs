@@ -12,7 +12,7 @@ import { hpChip, effectChip, chipOffset } from "../core/combat/token-numbers.mjs
 const LIFE = 1400;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-export function installTokenNumbers({ env, enabled }) {
+export function installTokenNumbers({ env, enabled, enemyNumbers = () => true }) {
   const doc = env.document;
   const live = new Map();
   let raf = 0;
@@ -25,7 +25,7 @@ export function installTokenNumbers({ env, enabled }) {
     if (!canSee(token)) return;
     const list = live.get(token.id) ?? [];
     const el = doc.createElement("div");
-    el.className = `bxf bxf-tn is-${chip.kind}${chip.big ? " is-big" : ""}${reduced() ? " is-still" : ""}`;
+    el.className = `bxf bxf-tn is-${chip.kind}${chip.big ? " is-big" : ""}${chip.quiet ? " is-quiet" : ""}${reduced() ? " is-still" : ""}`;
     el.innerHTML = chip.kind === "effect"
       ? `${chip.img ? `<img src="${esc(chip.img)}" alt="">` : ""}<b>${esc(chip.text)}</b>`
       : `<i></i><b>${esc(chip.text)}</b>`;
@@ -65,8 +65,11 @@ export function installTokenNumbers({ env, enabled }) {
     const original = Actor._displayTokenEffect;
     Actor._displayTokenEffect = function bxfDisplayTokenEffect(changes) {
       if (!enabled()) return original.call(this, changes);
-      const chip = hpChip(changes, this.system?.attributes?.hp?.max ?? 0);
+      let chip = hpChip(changes, this.system?.attributes?.hp?.max ?? 0);
       if (!chip) return;
+      // Owner 2026-12-05: a player who cannot observe this actor sees that it was hit or healed, not by how much.
+      const user = env.game?.user;
+      if (user && !user.isGM && !enemyNumbers() && this.testUserPermission?.(user, "OBSERVER") !== true) chip = { ...chip, text: "", big: false, quiet: true };
       const tokens = this.isToken ? [this.token] : this.getActiveTokens(true, true);
       for (const td of tokens) {
         if (td?.hasDynamicRing) td.flashRing?.(chip.kind);

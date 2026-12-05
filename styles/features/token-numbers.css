@@ -10,6 +10,8 @@
     transform-origin: 50% 100%;
     animation: bxf-tn-rise 1.4s cubic-bezier(.2, .9, .3, 1) both;
   }
+  .bxf.bxf-tn.is-quiet { padding: 3px 6px; }
+  .bxf.bxf-tn.is-quiet b { display: none; }
   .bxf.bxf-tn.is-healing { --c: var(--bxf-valid); }
   .bxf.bxf-tn.is-temp { --c: var(--bxf-rarity-rare); }
   .bxf.bxf-tn.is-effect { --c: var(--bxf-rarity-epic); gap: 5px; padding: 2px 8px 2px 3px; font: 700 12.5px/1 var(--bxf-font-sans); }
