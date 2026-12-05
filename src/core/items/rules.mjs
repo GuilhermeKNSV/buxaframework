@@ -1,5 +1,6 @@
 import { validateThumb } from "./thumb.mjs";
-import { validateRollPlan } from "./roll-plan.mjs";
+import { validateRollPlan, costErrors } from "./roll-plan.mjs";
+import { validateCombat } from "../attacks/attacks.mjs";
 import { parseFormula } from "../formula/formula.mjs";
 import { RARITIES } from "../rarity.mjs";
 import { resolveItemDisplay, resolveLineDisplay } from "./display-defaults.mjs";
@@ -137,34 +138,9 @@ export function validateItemRules(rules) {
     }
   }
 
-  listCheck(rules.dice, "dice", LIMITS.dice, err, (d, f) => {
-    if (!isText(d.name, LIMITS.label)) err(`${f}.name`, `text up to ${LIMITS.label} characters`);
-    if (!["fixed", "attribute"].includes(d.mode)) err(`${f}.mode`, "fixed or attribute");
-    if (d.mode === "fixed" && !(isInt(d.count) && d.count >= 0 && d.count <= LIMITS.diceCount)) err(`${f}.count`, `0 to ${LIMITS.diceCount}`);
-    if (d.mode === "attribute" && !(typeof d.countFrom === "string" && d.countFrom)) err(`${f}.countFrom`, "pick an attribute");
-    if (!(isInt(d.faces) && d.faces >= 2 && d.faces <= 1000)) err(`${f}.faces`, "2 to 1000");
-    if (!MODIFIER_KINDS.includes(d.modifier?.kind)) err(`${f}.modifier`, "none, attribute or proficiency");
-    if (d.modifier?.kind !== "none" && !(typeof d.modifier?.key === "string" && d.modifier.key)) err(`${f}.modifier.key`, "pick what adds its modifier");
-    // Board 109 A: one more modifier added on top ("Also add"): a Buxa proficiency, or none.
-    if (d.also !== undefined && !(isPlainObject(d.also) && ["none", "proficiency"].includes(d.also.kind) && (d.also.kind === "none" || (typeof d.also.key === "string" && d.also.key)))) err(`${f}.also`, "none, or pick a proficiency");
-    if (!isInt(d.bonus)) err(`${f}.bonus`, "whole number");
-    if (!ROLL_MODES.includes(d.rollMode)) err(`${f}.rollMode`, "normal, advantage or disadvantage");
-    if (typeof d.label !== "string") err(`${f}.label`, "text (damage or effect name)");
-    if (d.range !== undefined && !RANGE_DISPLAY.includes(d.range)) err(`${f}.range`, "default, show or hide");
-    if (d.discovery !== undefined && !DISCOVERY.includes(d.discovery)) err(`${f}.discovery`, "revealed, locked, hidden or GM only");
-    // ADR 0018: Dice (default), Range (min–max) or Fixed (a number, or a formula).
-    if (d.kind !== undefined && !DICE_KINDS.includes(d.kind)) err(`${f}.kind`, "dice, range or fixed");
-    if (d.purpose !== undefined && !DICE_PURPOSES.includes(d.purpose)) err(`${f}.purpose`, "damage, healing, test or other");
-    if (d.kind === "range") {
-      for (const k of ["min", "max"]) if (d[k] !== undefined && !(isInt(d[k]) && d[k] >= -999999 && d[k] <= 999999)) err(`${f}.${k}`, "a whole number");
-      if (isInt(d.min) && isInt(d.max) && d.min > d.max) err(`${f}.max`, "at least the lowest number");
-    }
-    if (d.kind === "fixed") {
-      if (d.amount !== undefined && !isInt(d.amount)) err(`${f}.amount`, "a whole number");
-      if (d.useFormula !== undefined && typeof d.useFormula !== "boolean") err(`${f}.useFormula`, "on or off");
-      if (d.useFormula) { const p = parseFormula(d.formula ?? ""); if (!p.ok) err(`${f}.formula`, p.message); else if (!p.ast) err(`${f}.formula`, "write the formula"); }
-    }
-  });
+  listCheck(rules.dice, "dice", LIMITS.dice, err, (d, f) => diceEntryErrors(d, f, err));
+  // Combat dice rework (docs/spec/combat-dice.md): attacks with tests, results and costs.
+  validateCombat(rules.combat, err, { diceEntry: diceEntryErrors, costErrors });
 
   listCheck(rules.increases, "increases", LIMITS.increases, err, (inc, f) => {
     if (!(isPlainObject(inc.target) && typeof inc.target.kind === "string" && typeof inc.target.key === "string" && inc.target.key)) {
@@ -314,4 +290,34 @@ function listCheck(list, name, max, err, each) {
 export function readItemRules(flag) {
   if (!isPlainObject(flag) || flag.schemaVersion !== ITEM_RULES_VERSION) return null;
   return validateItemRules(flag).length ? null : flag;
+}
+
+/** One dice row's problems (items, NPC actions and combat results share this shape). err(path, message) */
+export function diceEntryErrors(d, f, err) {
+  if (!isText(d.name, LIMITS.label)) err(`${f}.name`, `text up to ${LIMITS.label} characters`);
+  if (!["fixed", "attribute"].includes(d.mode)) err(`${f}.mode`, "fixed or attribute");
+  if (d.mode === "fixed" && !(isInt(d.count) && d.count >= 0 && d.count <= LIMITS.diceCount)) err(`${f}.count`, `0 to ${LIMITS.diceCount}`);
+  if (d.mode === "attribute" && !(typeof d.countFrom === "string" && d.countFrom)) err(`${f}.countFrom`, "pick an attribute");
+  if (!(isInt(d.faces) && d.faces >= 2 && d.faces <= 1000)) err(`${f}.faces`, "2 to 1000");
+  if (!MODIFIER_KINDS.includes(d.modifier?.kind)) err(`${f}.modifier`, "none, attribute or proficiency");
+  if (d.modifier?.kind !== "none" && !(typeof d.modifier?.key === "string" && d.modifier.key)) err(`${f}.modifier.key`, "pick what adds its modifier");
+  // Board 109 A: one more modifier added on top ("Also add"): a Buxa proficiency, or none.
+  if (d.also !== undefined && !(isPlainObject(d.also) && ["none", "proficiency"].includes(d.also.kind) && (d.also.kind === "none" || (typeof d.also.key === "string" && d.also.key)))) err(`${f}.also`, "none, or pick a proficiency");
+  if (!isInt(d.bonus)) err(`${f}.bonus`, "whole number");
+  if (!ROLL_MODES.includes(d.rollMode)) err(`${f}.rollMode`, "normal, advantage or disadvantage");
+  if (typeof d.label !== "string") err(`${f}.label`, "text (damage or effect name)");
+  if (d.range !== undefined && !RANGE_DISPLAY.includes(d.range)) err(`${f}.range`, "default, show or hide");
+  if (d.discovery !== undefined && !DISCOVERY.includes(d.discovery)) err(`${f}.discovery`, "revealed, locked, hidden or GM only");
+  // ADR 0018: Dice (default), Range (min–max) or Fixed (a number, or a formula).
+  if (d.kind !== undefined && !DICE_KINDS.includes(d.kind)) err(`${f}.kind`, "dice, range or fixed");
+  if (d.purpose !== undefined && !DICE_PURPOSES.includes(d.purpose)) err(`${f}.purpose`, "damage, healing, test or other");
+  if (d.kind === "range") {
+    for (const k of ["min", "max"]) if (d[k] !== undefined && !(isInt(d[k]) && d[k] >= -999999 && d[k] <= 999999)) err(`${f}.${k}`, "a whole number");
+    if (isInt(d.min) && isInt(d.max) && d.min > d.max) err(`${f}.max`, "at least the lowest number");
+  }
+  if (d.kind === "fixed") {
+    if (d.amount !== undefined && !isInt(d.amount)) err(`${f}.amount`, "a whole number");
+    if (d.useFormula !== undefined && typeof d.useFormula !== "boolean") err(`${f}.useFormula`, "on or off");
+    if (d.useFormula) { const p = parseFormula(d.formula ?? ""); if (!p.ok) err(`${f}.formula`, p.message); else if (!p.ast) err(`${f}.formula`, "write the formula"); }
+  }
 }

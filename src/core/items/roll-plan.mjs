@@ -18,7 +18,7 @@ export const COST_KINDS = Object.freeze(["flat", "current", "max", "half", "roll
 const COST_ROLL = /^\d{1,3}d\d{1,4}(\s*[+-]\s*\d{1,6})?$/i;
 const kindOf = (c) => (COST_KINDS.includes(c?.kind) ? c.kind : "flat");
 
-function costErrors(c, f, err) {
+export function costErrors(c, f, err) {
   if (c === undefined || c === null) return;
   if (!isPlainObject(c)) return err(f, "a resource and an amount");
   const amount = c.amount ?? 0;

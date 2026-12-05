@@ -15,6 +15,7 @@ import { emptyLayout, readLayout } from "../core/sidebar/layout.mjs";
 import { PLANS_VERSION, emptyPlans, readPlans } from "../core/combat/plans.mjs";
 import { readGiveIcons } from "../core/gives/catalog.mjs";
 import { readCategories } from "../core/categories/categories.mjs";
+import { readCombatDefaults } from "../core/attacks/defaults.mjs";
 import { readEconomy } from "../core/economy/economy.mjs";
 import { ALBUMS_VERSION, emptyAlbums, readAlbums } from "../core/media/albums.mjs";
 
@@ -260,6 +261,15 @@ export const SETTING_DEFINITIONS = {
     versions: [1],
     default: () => readCategories(null),
     normalize: (raw) => ({ value: readCategories(raw), errors: [] })
+  },
+  // Combat dice rework (docs/spec/combat-dice.md): Basic/Combat item dice and the house rules every test defaults to.
+  combatDefaults: {
+    scope: "world",
+    config: false,
+    type: Object,
+    versions: [1],
+    default: () => readCombatDefaults(null),
+    normalize: (raw) => ({ value: readCombatDefaults(raw), errors: [] })
   },
   giveIcons: {
     scope: "world",
