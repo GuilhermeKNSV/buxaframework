@@ -1,0 +1,114 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/fonts/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="file:///D:/Foundry/Foundry%20Virtual%20Tabletop/resources/app/public/css/foundry2.css">
+<link rel="stylesheet" href="file:///D:/Foundrydata/Data/systems/dnd5e/dnd5e.css">
+<link rel="stylesheet" href="file:///C:/Users/Gui/Desktop/Buxa/buxa-v2/styles/buxa.css"><style>
+body{margin:0;background:#2b2f37}
+.wrap{padding:34px 40px 44px;font-family:var(--bxf-font-sans);color:#e6e9f0;display:flex;flex-direction:column;gap:12px}
+.tag{font:700 26px var(--bxf-font-display);letter-spacing:.04em}.tag b{display:inline-block;min-width:34px;height:34px;line-height:34px;text-align:center;background:#d9b25a;color:#1a1406;margin-right:12px;padding:0 6px}
+.lead{font-size:15px;color:#c9d1e0;line-height:1.5;max-width:1500px}
+.h2{font:700 21px var(--bxf-font-display);letter-spacing:.06em;margin-top:18px;display:flex;align-items:center;gap:10px}.h2 i{font-style:normal;display:inline-flex;min-width:30px;height:30px;padding:0 6px;align-items:center;justify-content:center;background:#d9b25a;color:#1a1406;font-size:16px}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:8px}
+.gold{color:#d9b25a}.mut{color:#8b95a8}.cap{font:600 11px var(--bxf-font-sans);letter-spacing:.12em;text-transform:uppercase;color:#8b95a8}
+.fix{border-left:3px solid #d9b25a;background:#1a1f2b;padding:10px 14px;font-size:14px;line-height:1.55;max-width:420px}
+.opt{border:1px solid #2c3652;background:#141a28;padding:10px 12px;font-size:13.5px;line-height:1.5;max-width:420px}.opt b{font:700 15px var(--bxf-font-display);letter-spacing:.05em;margin-right:8px}.opt.rec{border-color:#d9b25a}.opt .r{font-size:11px;color:#1a1406;background:#d9b25a;padding:1px 7px;text-transform:uppercase;letter-spacing:.08em}
+.sel,.in{display:inline-flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid #3a4566;background:#0d1220;padding:3px 8px;font-size:12.5px;color:#e6e9f0;white-space:nowrap}.sel em{font-style:normal;color:#8b95a8;font-size:10px}
+.tg{display:inline-flex;border:1px solid #3a4566}.tg span{padding:3px 9px;font-size:12px;font-weight:600;color:#8b95a8}.tg span.on{background:#d9b25a;color:#1a1406}
+.btn{border:1px solid #3a4566;padding:4px 10px;font-size:12px;background:#141a28;white-space:nowrap;font-weight:600}.btn.o{border-color:#d9b25a;color:#d9b25a}.btn.q{border-color:transparent;color:#8b95a8;padding:4px 4px}
+.win{background:#0b0f19;border:1px solid #2c3652;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.win>.wt{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #1c2438;font:700 17px var(--bxf-font-display);letter-spacing:.04em}.win>.wt small{font:500 12px var(--bxf-font-sans);color:#8b95a8;letter-spacing:0}
+.cfg{display:grid;grid-template-columns:170px 1fr}.nav{border-right:1px solid #1c2438;padding:10px 0;display:flex;flex-direction:column;gap:1px}
+.nav span{padding:7px 14px;font-size:13px;color:#c9d1e0;display:flex;justify-content:space-between}.nav span em{font-style:normal;color:#8b95a8;font-size:11.5px}.nav span.on{background:#141a28;border-left:2px solid #d9b25a;color:#fff}.nav span.un{color:#6b7488}.nav .sp{height:10px}
+.pan{padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.atk{display:flex;gap:0;border-bottom:1px solid #1c2438}.atk span{padding:7px 14px;font-size:13px;font-weight:600;color:#8b95a8;border-bottom:2px solid transparent}.atk span.on{color:#fff;border-bottom-color:#d9b25a}.atk span.add{color:#d9b25a}
+.grp{display:flex;flex-direction:column;gap:6px}.grp>.cap{display:flex;align-items:center;gap:10px}.grp>.cap:after{content:"";flex:1;height:1px;background:#1c2438}
+.ln{display:grid;grid-template-columns:78px 1fr auto;align-items:center;gap:10px;font-size:13px;min-height:28px}.ln>b{font-weight:600;color:#c9d1e0}.ln .v{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.res{display:grid;grid-template-columns:110px 1fr auto;align-items:center;gap:10px;padding:6px 10px;border:1px solid #1f2840;background:#0d1220;font-size:13px}.res>b{font-weight:700}.res .d{font:600 13px var(--bxf-font-mono,monospace)}
+.res.def{border-style:dashed;background:transparent}.res.def .d{font-family:var(--bxf-font-sans);color:#8b95a8;font-weight:500}
+.chip{display:inline-block;border:1px solid #3a4566;padding:1px 7px;font-size:11.5px;font-weight:600;color:#c9d1e0}.chip.fx{border-color:#ff8a4c;color:#ff8a4c}.chip.cost{border-color:#7aa2ff;color:#7aa2ff}
+.more{font-size:12.5px;color:#8b95a8;padding-top:4px}.more b{color:#d9b25a;font-weight:600}
+.bar20{display:grid;grid-template-columns:repeat(20,1fr);gap:1px;height:22px}.bar20 i{font-style:normal;font-size:10px;display:flex;align-items:center;justify-content:center;color:#0b0f19;font-weight:700}
+.tip{width:330px;background:#0b0f19;border:1px solid #2c3652;box-shadow:0 12px 40px rgba(0,0,0,.6);font-size:13px}.tip .hd{padding:10px 12px 8px;border-bottom:1px solid #1c2438}.tip .hd b{font:700 17px var(--bxf-font-display);letter-spacing:.04em;color:#7cc8ff}.tip .hd small{display:block;color:#8b95a8;font-size:11.5px}.tip .bd{padding:8px 12px;display:flex;flex-direction:column;gap:7px}
+.scene{position:relative;background:#1b2028;background-image:linear-gradient(#262c36 1px,transparent 1px),linear-gradient(90deg,#262c36 1px,transparent 1px);background-size:50px 50px;border:1px solid #2c3652;overflow:hidden}
+.tok{position:absolute;width:76px;height:76px;border:2px solid #5aa0ff;background:#2a3346;display:flex;align-items:flex-end;justify-content:center;font-size:11px;font-weight:700;padding-bottom:3px;box-sizing:border-box}.tok.foe{border-color:#e07a7a;background:#3a2a2a}
+.die{position:absolute;width:56px;height:56px;border:2px solid #c9d1e0;background:#0d1220;display:flex;align-items:center;justify-content:center;font-family:var(--bxf-font-display);font-size:26px;font-weight:700;color:#fff;box-sizing:border-box;box-shadow:0 6px 16px rgba(0,0,0,.6)}
+.die .lb{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:5px;font:700 11px var(--bxf-font-sans);letter-spacing:.06em;white-space:nowrap;background:#0b0f19;border:1px solid #2c3652;padding:1px 6px;color:#e6e9f0}
+.die .x{position:absolute;right:-12px;top:-12px;width:22px;height:22px;background:#c94141;color:#fff;font:700 14px var(--bxf-font-sans);display:flex;align-items:center;justify-content:center}
+.die .nx{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;width:20px;height:30px;border:1px solid #3a4566;background:#0b0f19;color:#d9b25a;font-size:13px;display:flex;align-items:center;justify-content:center}
+.die.sm{width:34px;height:34px;font-size:15px !important;opacity:.75}.die.win{border-color:#d9b25a;box-shadow:0 0 0 2px rgba(217,178,90,.25),0 6px 16px rgba(0,0,0,.6)}.die.done{opacity:.55}
+.drag{position:absolute;height:0;border-top:2px dashed #d9b25a;transform-origin:0 0}
+.frame{display:flex;flex-direction:column;gap:6px;max-width:370px}.frame>.cap{color:#c9d1e0}
+</style></head>
+<body class="vtt game system-dnd5e theme-dark"><div class="wrap" style="width:1600px">
+<div class="tag"><b>111</b>Combat tab</div>
+<div class="lead">With <b>Item dice: Combat</b> on, Configure shows a <b>Combat</b> tab instead of Dice and Usage. An item has one or more attacks. Each attack is <b>Test → Results → Cost</b>. Anything left alone follows the module default, shown in dashed rows. Advanced rules sit under <b>More</b> and appear as their own section once used.</div>
+<div class="h2"><i>1</i>A simple sword: about four fields</div>
+<div class="row"><div class="win" style="width:760px"><div class="wt">Iron Sword <small>Rare · Weapon · Configure</small></div>
+<div class="cfg"><div class="nav">
+  <span>Overview</span><span class="on">Combat <em>1 attack</em></span><span>Categories <em>Sword</em></span>
+  <div class="sp"></div><span class="un">Charges <em>+</em></span><span class="un">Bonuses <em>+</em></span><span class="un">Stacks <em>+</em></span><span class="un">Visuals <em>+</em></span></div><div class="pan">
+  <div class="atk"><span class="on">Attack</span><span class="add">+ Attack</span></div>
+  <div class="grp"><div class="cap">Test</div>
+  <div class="ln"><b>Roll</b><span class="v"><span class="in" style="min-width:50px">1d20</span> + <span class="sel" style="min-width:70px">STR<em>▾</em></span></span><span class="btn q">Rename</span></div>
+  <div class="ln"><b>Against</b><span class="v"><span class="tg"><span>CD</span><span class="on">Actor</span></span> they roll <span class="in" style="min-width:50px">1d20</span> + <span class="sel" style="min-width:70px">AGI<em>▾</em></span></span><span></span></div>
+  <div class="ln"><b>Tie</b><span class="v"><span class="sel" style="min-width:230px">Module default · attacker wins<em>▾</em></span></span><span></span></div></div>
+  <div class="grp"><div class="cap">Results</div>
+    <div class="res"><b>Hit</b><span class="d">1d4 + STR <span style="color:#e0b25a;font-weight:600">piercing</span></span><span class="btn q">+ add</span></div>
+    <div class="res"><b class="mut">Miss</b><span class="d mut">nothing</span><span class="btn q">+ add</span></div>
+    <div class="res def"><b>Natural 20</b><span class="d">Module default · max damage</span><span class="btn q">Change</span></div>
+    <div class="res def"><b>Natural 1</b><span class="d">Module default · roleplay only</span><span class="btn q">Change</span></div>
+  </div>
+  <div class="grp"><div class="cap">Cost</div><div class="ln"><b class="mut">None</b><span></span><span class="btn q">+ cost</span></div></div>
+  <div class="more">More: <b>Auto-roll after a win</b> · <b>Several targets</b> · <b>Results by range</b> · <b>Dice animation</b></div>
+</div></div></div><div class="col"><div class="fix">The sword test from your brief: <b>1d20 + STR</b> against the goblin's <b>1d20 + AGI</b>. On a hit, <b>1d4 + STR</b>. Natural 20 and 1 follow the module default until you press <b>Change</b>.</div><div class="fix"><b>Rename</b> sets the name shown over the die and in chat (“Attack”, “Slash”…). Results use the dice rows you already know, with damage types in their colours.</div></div></div>
+<div class="h2"><i>2</i>Two attacks, result ranges, costs</div>
+<div class="row"><div class="win" style="width:760px"><div class="wt">Iron Sword <small>Rare · Weapon · Configure</small></div>
+<div class="cfg"><div class="nav">
+  <span>Overview</span><span class="on">Combat <em>2 attacks</em></span><span>Categories <em>Sword</em></span>
+  <div class="sp"></div><span class="un">Charges <em>+</em></span><span class="un">Bonuses <em>+</em></span><span class="un">Stacks <em>+</em></span><span class="un">Visuals <em>+</em></span></div><div class="pan">
+  <div class="atk"><span class="on">Normal attack</span><span>Flame attack</span><span class="add">+ Attack</span></div>
+  <div class="grp"><div class="cap">Test</div>
+  <div class="ln"><b>Roll</b><span class="v"><span class="in" style="min-width:50px">1d20</span> + <span class="sel" style="min-width:70px">STR<em>▾</em></span></span><span class="btn q">Rename</span></div>
+  <div class="ln"><b>Against</b><span class="v"><span class="tg"><span>CD</span><span class="on">Actor</span></span> they roll <span class="in" style="min-width:50px">1d20</span> + <span class="sel" style="min-width:70px">AGI<em>▾</em></span></span><span></span></div>
+  <div class="ln"><b>Tie</b><span class="v"><span class="sel" style="min-width:230px">Module default · attacker wins<em>▾</em></span></span><span></span></div></div>
+  <div class="grp"><div class="cap">Results by range</div>
+    <div class="ln"><b>Uses</b><span class="v"><span class="tg"><span class="on">Die face</span><span>Total</span></span> <span class="mut" style="font-size:12px">the 1d20 alone, bonuses ignored</span></span><span></span></div>
+    <div class="bar20"><i style="background:#7cc8ff;color:#0b0f19">1</i><i style="background:#7cc8ff;color:#0b0f19">2</i><i style="background:#7cc8ff;color:#0b0f19">3</i><i style="background:#7cc8ff;color:#0b0f19">4</i><i style="background:#7cc8ff;color:#0b0f19">5</i><i style="background:#7cc8ff;color:#0b0f19">6</i><i style="background:#7cc8ff;color:#0b0f19">7</i><i style="background:#7cc8ff;color:#0b0f19">8</i><i style="background:#7cc8ff;color:#0b0f19">9</i><i style="background:#7cc8ff;color:#0b0f19">10</i><i style="background:#7cc8ff;color:#0b0f19">11</i><i style="background:#7cc8ff;color:#0b0f19">12</i><i style="background:#7cc8ff;color:#0b0f19">13</i><i style="background:#7cc8ff;color:#0b0f19">14</i><i style="background:#7cc8ff;color:#0b0f19">15</i><i style="background:#d9b25a;color:#0b0f19">16</i><i style="background:#d9b25a;color:#0b0f19">17</i><i style="background:#d9b25a;color:#0b0f19">18</i><i style="background:#d9b25a;color:#0b0f19">19</i><i style="background:#d9b25a;color:#0b0f19">20</i></div>
+    <div class="res"><b style="color:#7cc8ff">1 – 15 Sweep</b><span class="d">2d2 <span style="color:#e08a7a;font-weight:600">slashing</span></span><span class="btn q">Edit</span></div>
+    <div class="res"><b class="gold">16 + Strong</b><span class="d">1d10 <span style="color:#e08a7a;font-weight:600">slashing</span></span><span class="btn q">Edit</span></div>
+    <div class="res"><b class="mut">Miss</b><span class="d mut">nothing</span><span class="btn q">+ add</span></div>
+    <div class="ln"><span></span><span class="btn o" style="justify-self:start">+ Range</span><span></span></div>
+  </div>
+  <div class="more">Ranges apply on a hit. Overlapping ranges are refused; a gap shows “nothing happens on 9–10”.</div>
+</div></div></div><div class="col"><div class="win" style="width:520px"><div class="wt">Flame attack <small>the second attack, same sword</small></div><div class="pan">
+  <div class="grp"><div class="cap">Test</div>
+  <div class="ln"><b>Roll</b><span class="v"><span class="in" style="min-width:50px">1d20</span> + <span class="sel" style="min-width:70px">INT<em>▾</em></span></span><span class="btn q">Rename</span></div>
+  <div class="ln"><b>Against</b><span class="v"><span class="tg"><span>CD</span><span class="on">Actor</span></span> they roll <span class="in" style="min-width:50px">1d20</span> + <span class="sel" style="min-width:70px">AGI<em>▾</em></span></span><span></span></div>
+  <div class="ln"><b>Tie</b><span class="v"><span class="sel" style="min-width:230px">Module default · attacker wins<em>▾</em></span></span><span></span></div></div>
+  <div class="grp"><div class="cap">Cost</div><div class="ln"><b>Spend</b><span class="v"><span class="in" style="min-width:34px">5</span> <span class="sel" style="min-width:60px"><span style="color:#7aa2ff">MP</span><em>▾</em></span> when <span class="sel" style="min-width:110px">On use<em>▾</em></span></span><span class="btn q">×</span></div>
+    <div class="mut" style="font-size:12px;padding-left:88px">On use · On a win · On a loss</div></div>
+  <div class="grp"><div class="cap">Results</div>
+    <div class="res"><b>Hit</b><span class="d">2d6 <span style="color:#ff8a4c;font-weight:600">fire</span> <span class="chip fx">Burn</span></span><span class="btn q">+ add</span></div>
+    <div class="res"><b>Dodged</b><span class="d">half damage</span><span class="btn q">Change</span></div>
+    <div class="res"><b>Natural 20</b><span class="d">double dice · <span class="chip fx">Burn ×2</span></span><span class="btn q">Change</span></div>
+  </div></div></div><div class="win" style="width:520px"><div class="wt">Slow <small>skill · cost only on a win</small></div><div class="pan">
+  <div class="grp"><div class="cap">Test</div>
+  <div class="ln"><b>Roll</b><span class="v"><span class="in" style="min-width:50px">1d20</span> + <span class="sel" style="min-width:70px">INT<em>▾</em></span></span><span class="btn q">Rename</span></div>
+  <div class="ln"><b>Against</b><span class="v"><span class="tg"><span>CD</span><span class="on">Actor</span></span> they roll <span class="in" style="min-width:50px">1d20</span> + <span class="sel" style="min-width:70px">WIS<em>▾</em></span></span><span></span></div>
+  <div class="ln"><b>Tie</b><span class="v"><span class="sel" style="min-width:230px">Module default · attacker wins<em>▾</em></span></span><span></span></div></div>
+  <div class="grp"><div class="cap">Results</div>
+    <div class="res"><b>Win</b><span class="d"><span class="chip cost">−5 MP</span> <span class="chip">Slow · 2 rounds</span></span><span class="btn q">+ add</span></div>
+    <div class="res"><b class="mut">Loss</b><span class="d mut">nothing, no MP spent</span><span class="btn q">+ add</span></div>
+  </div></div></div></div></div>
+<div class="row"><div class="fix"><b class="gold">Decision:</b> How should several attacks sit in the tab?</div><div class="opt rec"><b>A · Attack strip</b><span class="r">recommended</span><br>Names across the top like tabs; one attack open at a time. Stays short however many attacks there are.</div><div class="opt"><b>B · Stacked cards</b><br>Each attack is a card you fold open. Shows all names at once, but long items scroll a lot.</div><div class="win" style="width:420px"><div class="pan">
+  <div class="res"><b>▸ Normal attack</b><span class="d mut">STR vs AGI · Sweep / Strong</span><span></span></div>
+  <div class="res"><b>▾ Flame attack</b><span class="d mut">INT vs AGI · 5 MP</span><span></span></div>
+  <div class="mut" style="font-size:12px;padding:4px 10px">…Flame attack's settings open here…</div></div></div></div>
+<div class="h2"><i>3</i>Module defaults</div>
+<div class="row"><div class="win" style="width:620px"><div class="wt">Module settings <small>Combat</small></div><div class="pan">
+  <div class="ln" style="grid-template-columns:200px 1fr"><b>Item dice</b><span class="v"><span class="tg"><span>Basic</span><span class="on">Combat</span></span> <span class="mut" style="font-size:12px">Basic keeps Dice and Usage as they are</span></span></div>
+  <div class="ln" style="grid-template-columns:200px 1fr"><b>Natural 20</b><span class="v"><span class="sel" style="min-width:150px">Max damage<em>▾</em></span></span></div><div class="ln" style="grid-template-columns:200px 1fr"><b>Natural 1</b><span class="v"><span class="sel" style="min-width:150px">Roleplay only<em>▾</em></span></span></div>
+  <div class="ln" style="grid-template-columns:200px 1fr"><b>Tie</b><span class="v"><span class="sel" style="min-width:150px">Attacker wins<em>▾</em></span></span></div><div class="ln" style="grid-template-columns:200px 1fr"><b>Dodged</b><span class="v"><span class="sel" style="min-width:150px">No damage<em>▾</em></span></span></div>
+  <div class="ln" style="grid-template-columns:200px 1fr"><b>Ranges use</b><span class="v"><span class="sel" style="min-width:150px">Die face<em>▾</em></span></span></div><div class="ln" style="grid-template-columns:200px 1fr"><b>Auto-roll after a win</b><span class="v"><span class="tg"><span class="on">Off</span><span>On</span></span></span></div>
+  <div class="ln" style="grid-template-columns:200px 1fr"><b>A player's defense</b><span class="v"><span class="sel" style="min-width:220px">Player clicks · GM can roll<em>▾</em></span></span></div><div class="ln" style="grid-template-columns:200px 1fr"><b>Dice over tokens</b><span class="v"><span class="tg"><span>Off</span><span class="on">On</span></span></span></div>
+  <div class="more">Every item shows these as “Module default · …” and can change any of them.</div></div></div><div class="col"><div class="fix">One place for the house rules. The <b>Basic / Combat</b> switch sits here too: switching never deletes anything. Old dice stay saved and come back if you switch back.</div><div class="fix">The Strong Attack's <b>1d10</b> is just your example. Any dice, fixed number or healing works in a range.</div></div></div>
+</div></body></html>
