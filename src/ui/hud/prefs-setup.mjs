@@ -1,6 +1,7 @@
 import { createPrefs } from "../../services/prefs.mjs";
 import { createMySettingsClass } from "../apps/my-settings.mjs";
 import { installMyButton } from "./my-button.mjs";
+import { installMusicBar } from "./music-bar.mjs";
 import { createEqualizerClass, offerEqualizer } from "../sound/equalizer.mjs";
 
 /**
@@ -31,7 +32,10 @@ export function setupPrefs({ env, runtime, BuxaAppMixin, moduleId }) {
   const MySettings = createMySettingsClass(env.foundry.applications, BuxaAppMixin, { env, prefs, openSound });
   const open = () => MySettings.open();
   env.Hooks.once("ready", () => {
-    installMyButton({ env, open, label: env.game.i18n.localize("BUXA.My.Title") });
+    const L = (k) => env.game.i18n.localize(k);
+    let music = null;
+    const my = installMyButton({ env, open, label: L("BUXA.My.Title"), after: () => music?.place() });
+    music = installMusicBar({ env, anchor: () => my.element, labels: { mute: L("BUXA.MusicBar.Mute"), unmute: L("BUXA.MusicBar.Unmute"), volume: L("BUXA.MusicBar.Volume") } });
     offerEqualizer({ env, open: openSound });
   });
   return { prefs, open, openSound };

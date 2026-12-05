@@ -4538,6 +4538,7 @@
       "WithPoints": "{n} with points",
       "NoPoints": "nobody has points"
     },
+    "MusicBar": { "Mute": "Mute music for me", "Unmute": "Unmute music", "Volume": "Music volume (only for me)" },
     "Party": {
       "Button": "Party",
       "Title": "Party",
