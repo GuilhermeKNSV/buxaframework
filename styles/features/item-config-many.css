@@ -1,0 +1,25 @@
+/* Board 108 A (owner 2026-12-05): Configure for many items. Different values dashed, changes gold, footer chips. */
+@layer bxf.features {
+  .bxf .bxf-many__who { align-items: center; }
+  .bxf .bxf-many__stack { display: inline-flex; flex: none; }
+  .bxf .bxf-many__stack img { width: 34px; height: 34px; margin-left: -18px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-2); object-fit: cover; }
+  .bxf .bxf-many__stack img:first-child { margin-left: 0; }
+  .bxf .bxf-many__names { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+  .bxf .bxf-config__main .is-many-mixed { border-style: dashed; }
+  .bxf .bxf-config__main input.is-many-mixed::placeholder, .bxf .bxf-config__main textarea.is-many-mixed::placeholder { color: var(--bxf-ink-muted); font-style: italic; }
+  .bxf .bxf-config__main select.is-many-mixed { color: var(--bxf-ink-muted); font-style: italic; }
+  .bxf .bxf-config__main .is-many-changed { border-color: var(--bxf-accent); box-shadow: inset 3px 0 0 var(--bxf-accent); }
+  .bxf .bxf-config__main [data-seg-path].is-many-some { border-style: dashed; border-color: var(--r, var(--bxf-line-strong)); }
+  .bxf .bxf-config__main [data-seg-path].is-many-changed { box-shadow: 0 0 0 1px var(--bxf-accent); }
+  .bxf .bxf-many__n { margin-left: 6px; font-style: normal; font-size: 11px; color: var(--bxf-ink-muted); }
+
+  .bxf .bxf-many__chg { flex: 1 1 100%; order: -1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; color: var(--bxf-ink-muted); font-size: 12px; }
+  .bxf .bxf-many__lbl { margin-right: 2px; }
+  .bxf button.bxf-many__chip { width: auto; height: 24px; min-height: 0; margin: 0; padding: 0 8px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--bxf-accent); border-radius: 0; background: color-mix(in srgb, var(--bxf-accent) 10%, transparent); color: var(--bxf-accent); font: 600 12px var(--bxf-font-sans); white-space: nowrap; }
+  .bxf button.bxf-many__chip i { font-style: normal; color: var(--bxf-ink-muted); }
+  .bxf button.bxf-many__chip:hover i { color: var(--bxf-ink); }
+
+  .bxf .bxf-many__flip { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 12.5px; color: var(--bxf-ink-muted); }
+  .bxf .bxf-many__flip b { color: var(--bxf-text-strong); font-weight: 600; }
+}

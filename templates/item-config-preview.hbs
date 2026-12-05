@@ -8,6 +8,7 @@
       <button type="button" class="bxf-seg__opt{{#unless viewerPlayer}} is-on{{/unless}}" data-action="previewViewer" data-viewer="gm">{{localize "BUXA.Config.Preview.gm"}}</button>
     </div>
   </header>
+  {{#if many}}<div class="bxf-many__flip"><button type="button" class="bxf-ibtn" data-many-flip="-1" aria-label="{{localize "BUXA.Many.Prev"}}">‹</button><span><b>{{many.flipName}}</b> · {{many.flipAt}}</span><button type="button" class="bxf-ibtn" data-many-flip="1" aria-label="{{localize "BUXA.Many.Next"}}">›</button></div>{{/if}}
   {{#if evo.evolved}}<p class="bxf-config-preview__after">{{localize "BUXA.Config.Preview.after"}} <b>{{evo.evoName}}</b>{{#if evo.gains}} · {{evo.gains}}{{/if}}</p>{{/if}}
   {{#if stale}}<p class="bxf-config-preview__stale">{{localize "BUXA.Config.Preview.stale"}}</p>{{/if}}
   <div class="bxf-config-preview__card">{{{sheetHtml}}}</div>

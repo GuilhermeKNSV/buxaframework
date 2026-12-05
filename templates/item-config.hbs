@@ -1,9 +1,12 @@
 <div class="bxf-config{{#if rewardEdit}} is-reward{{#if rewardEdit.branch}} is-reward-branch{{/if}}{{#if rewardEdit.turns}} is-reward-becomes{{/if}}{{/if}}">
   <aside class="bxf-config__side">
-    <div class="bxf-config__item" style="--r: {{header.rarityColor}}">
+    {{#if many}}<div class="bxf-config__item bxf-many__who" title="{{many.names}}">
+      <span class="bxf-many__stack">{{#each many.thumbs}}<img src="{{this}}" alt="">{{/each}}</span>
+      <div class="bxf-config__item-text"><div class="bxf-config__item-name">{{many.count}}</div><div class="bxf-config__item-kind bxf-many__names">{{many.names}}</div></div>
+    </div>{{else}}<div class="bxf-config__item" style="--r: {{header.rarityColor}}">
       <div class="bxf-config__item-art"><img src="{{header.img}}" alt=""></div>
       <div class="bxf-config__item-text"><div class="bxf-config__item-name" style="color: {{header.color}}">{{header.name}}</div><div class="bxf-config__item-kind">{{header.kind}}</div></div>
-    </div>
+    </div>{{/if}}
     <div class="bxf-config__cap">{{localize "BUXA.Config.GroupItem"}}</div>
     {{!-- Board 84 A: find any setting by name (Ctrl F). --}}
     <div class="bxf-cfgfind"><i class="fa-solid fa-magnifying-glass" inert></i><input type="search" data-cfg-find placeholder="{{localize "BUXA.Config.Nav.find"}}" aria-label="{{localize "BUXA.Config.Nav.find"}}"><kbd>{{localize "BUXA.Config.Nav.key"}}</kbd>
@@ -697,13 +700,14 @@
       </div>
     </section>
     <footer class="bxf-config__foot">
-      <span class="bxf-config__status-dot bxf-config__status-dot--{{status}}"></span>
-      <span class="bxf-config__status" data-bxf-status>{{statusText}}{{#if firstProblem}} · <strong>{{firstProblem}}</strong>{{/if}}</span>
+      {{#if many}}<span class="bxf-many__chg">{{#if many.none}}{{localize "BUXA.Many.NoneYet"}}{{else}}<span class="bxf-many__lbl">{{localize "BUXA.Many.WillChange"}}</span>{{#each many.chips}}<button type="button" class="bxf-many__chip" data-many-undo="{{path}}" aria-label="{{localize "BUXA.Many.Undo"}}: {{text}}">{{text}}<i aria-hidden="true">✕</i></button>{{/each}}{{/if}}</span>
+      {{else}}<span class="bxf-config__status-dot bxf-config__status-dot--{{status}}"></span>
+      <span class="bxf-config__status" data-bxf-status>{{statusText}}{{#if firstProblem}} · <strong>{{firstProblem}}</strong>{{/if}}</span>{{/if}}
       <span class="bxf-config__acts">
       <button type="button" class="bxf-btn bxf-btn--quiet" data-action="togglePreview">{{#if previewHidden}}{{localize "BUXA.Config.Preview.show"}}{{else}}{{localize "BUXA.Config.Preview.hide"}}{{/if}}</button>
       <button type="button" class="bxf-btn bxf-btn--quiet" data-action="discard">{{localize "BUXA.Config.Discard"}}</button>
       {{#if canSaveForAll}}<button type="button" class="bxf-btn" data-action="saveForAll">{{localize "BUXA.SaveAll.Button"}}</button>{{/if}}
-      <button type="button" class="bxf-btn bxf-btn--primary" data-action="save">{{localize "BUXA.Config.SaveChanges"}}</button>
+      <button type="button" class="bxf-btn bxf-btn--primary" data-action="save">{{#if many}}{{many.apply}}{{else}}{{localize "BUXA.Config.SaveChanges"}}{{/if}}</button>
       </span>
     </footer>
   </div>

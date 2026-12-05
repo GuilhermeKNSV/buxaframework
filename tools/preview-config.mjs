@@ -334,6 +334,40 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
     await page.close();
   }
 }
+// Board 108 A: Configure for many items (stacked pictures, values that differ dashed, changes gold, footer chips, flip).
+{
+  const many = { n: 20, count: "20 items", apply: "Apply to 20", names: "Iron Ingot, Copper Ingot, Clay, Coal Chunk, Bone, Raw Leather, Log, Plank",
+    thumbs: ["metal/ingot-iron", "metal/ingot-copper", "stone/ore-chunk-grey", "bones/bone-simple-white"].map((x) => `icons/commodities/${x}.webp`), none: false,
+    chips: [{ path: "typeLabel", text: "Type label → Material" }, { path: "stackMax", text: "Stack max → 20" }, { path: "cat:ore", text: "+ Ore" }, { path: "cat:weapon", text: "− Weapon" }],
+    flipName: "Copper Ingot", flipAt: "2 / 20" };
+  const ctxM = { ...context, many, canSaveForAll: false };
+  const bodyM = Handlebars.compile(readFileSync(`${root}templates/item-config.hbs`, "utf8"))(ctxM)
+    + Handlebars.compile(readFileSync(`${root}templates/item-config-preview.hbs`, "utf8"))({ sheetHtml, stale: false, viewerPlayer: true, previewHidden: false, many });
+  for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) {
+    const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
+<body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-item-config", title: "Configure · 20 items", body: bodyM, width, height })}
+<script>${tabs}const m=createTabMemory();const r=document.querySelector(".application");applyTabs(r,m,"k");m.set("k","config","overview");applyTabs(r,m,"k");</script></body></html>`;
+    const file = `${root}design/previews/config-many${label}.html`;
+    writeFileSync(file, PUBLIC_ICONS(html));
+    const page = await browser.newPage({ viewport: { width: width + 40, height: height + 40 } });
+    await page.goto(pathToFileURL(file).href);
+    await page.waitForTimeout(500);
+    // What item-config-many.mjs #markFields does after each render.
+    await page.evaluate(() => {
+      const n = document.querySelector("[data-path=name]"); if (n) { n.value = ""; n.disabled = true; n.placeholder = "20 different names: each keeps its own"; }
+      document.querySelector("[data-path=typeLabel]")?.classList.add("is-many-changed");
+      const segs = [...document.querySelectorAll("[data-seg-path=rarity]")];
+      segs.forEach((b) => b.classList.remove("is-on", "is-selected")); segs.slice(1, 4).forEach((b) => b.classList.add("is-many-some"));
+      [...document.querySelectorAll("[data-cat-toggle]")].forEach((c, i) => c.insertAdjacentHTML("beforeend", `<em class="bxf-many__n">${i ? "7/20" : "20/20"}</em>`));
+    });
+    await page.screenshot({ path: `${root}design/previews/config-many${label}.png` });
+    const problems = await lintLayout(page, ".window-content");
+    failures += problems.length;
+    console.log(`many${label}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);
+    for (const pr of problems) console.log(`   - ${pr}`);
+    await page.close();
+  }
+}
 await browser.close();
 console.log(failures ? `Layout check: ${failures} problem(s). Browser preview with Foundry CSS, not Foundry itself.` : "Layout check passed. Browser preview with Foundry CSS, not Foundry itself.");
 process.exit(failures ? 1 : 0);

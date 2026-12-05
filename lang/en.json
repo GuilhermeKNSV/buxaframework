@@ -6002,6 +6002,25 @@
         "board": "on board",
         "linked": "linked"
       }
+    },
+    "Many": {
+      "Title": "Configure · {n} items",
+      "Count": "{n} items",
+      "Apply": "Apply to {n}",
+      "Names": "{n} different names: each keeps its own",
+      "Mixed": "Different",
+      "New": "new",
+      "Default": "default",
+      "Picture": "Picture",
+      "WillChange": "Will change:",
+      "NoneYet": "Nothing changed yet. A field you change is written to all of them; the rest stay as each one has it.",
+      "Undo": "Undo",
+      "Prev": "Previous item",
+      "Next": "Next item",
+      "Nothing": "Nothing to change yet.",
+      "Bad": "{name} would not be valid: {problem}. Nothing was changed.",
+      "Failed": "Could not save {name}; the items already saved were put back.",
+      "Done": "Saved {n} items."
     }
   }
 }

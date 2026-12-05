@@ -13,9 +13,9 @@ import { wireAttachConfig } from "./attach-config.mjs";
 import { buildSkillConfigView, wireSkillConfig } from "./skill-config.mjs";
 import { isSkillKind, stripForKind } from "../../core/skills/skills.mjs";
 import { deepClone } from "../../core/deep.mjs";
-import { readVersioned } from "../../core/versioned.mjs";
+import { editableRules } from "../../core/items/many-edit.mjs"; import { withManyEdit } from "./item-config-many.mjs";
 import { getPath, setPath, unsetPath, coerce, errorsByPath } from "../../core/forms.mjs";
-import { ITEM_RULES_VERSION, defaultItemRules, validateItemRules } from "../../core/items/rules.mjs";
+import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mjs";
 import { newDice, newIncrease, newEffect, removeEntry } from "../../core/items/rows.mjs";
 import { prepareItemConfigView, previewSheetContext } from "./item-config-context.mjs";
 import { wireShapeEditor } from "./shape-editor.mjs";
@@ -29,7 +29,6 @@ import { dnaGrantEdit } from "./dna-grant-config.mjs";
 import { wireConfigFind } from "./config-find.mjs";
 import { chargeEdit } from "./charges-context.mjs"; import { diceEdit } from "./dice-edit.mjs"; import { previewSource, rewardCardView, rewardCardEdit } from "./evolution-preview.mjs"; import { categoryTagsView, wireCategoryConfig } from "./category-config.mjs"; import { formConfigView, formEdit, wireFormConfig, formChoices } from "./form-config.mjs"; import { summonRuleView, summonRuleEdit } from "../summons/summon-config.mjs"; import { useItemEdit } from "./use-item.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
-import { descriptionOf } from "../../core/items/writing.mjs";
 import { ART_DEFAULT } from "./shape-context.mjs";
 import { openGivePicker } from "../base/give-picker.mjs";
 import { buildThingsView, wireThingsConfig, newThing } from "./item-things-config.mjs";
@@ -53,7 +52,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
   const fxInfo = createEffectInfo(env, { resourceLabel: (id) => resourceChoices?.().find((r) => r.id === id)?.label ?? id });
   const { HandlebarsApplicationMixin, ApplicationV2 } = api;
 
-  return class BuxaItemConfig extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {
+  const BuxaItemConfig = class BuxaItemConfig extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {
     static DEFAULT_OPTIONS = {
       classes: ["bxf", "bxf-item-config"],
       window: { resizable: true },
@@ -100,7 +99,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
     constructor(options) {
       super(options);
       this.item = options.item;
-      const saved = drafts.get(this.item.uuid);
+      const saved = drafts.get(this.draftKey);
       if (saved) Object.assign(this, saved, { errors: {} });
       else this.#resetDraft();
     }
@@ -113,21 +112,12 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       return `config:${this.item.uuid}`;
     }
 
+    /** Where an unsaved draft is kept between openings (the many-items window keeps its own). */
+    get draftKey() { return this.item.uuid; }
+
     #resetDraft() {
-      const read = readVersioned(this.item._source.flags?.[MODULE_ID]?.item, [ITEM_RULES_VERSION]);
       // A new item starts from the world's new-item defaults (ADR 0015, items R94).
-      this.draft = read.ok && validateItemRules(read.value).length === 0 ? deepClone(read.value) : { ...defaultItemRules(), rarity: itemDisplay?.()?.newItem?.rarity ?? "common" };
-      delete this.draft.rev;
-      // The description is edited as one object (items R65): older items start from their flavor text,
-      // new ones from the world's new-item description mode.
-      if (!this.draft.description) {
-        this.draft.description = read.ok ? descriptionOf(this.draft) : { mode: itemDisplay?.()?.newItem?.descriptionMode ?? "standard", text: "", pieces: [] };
-      }
-      if (this.draft.display && "flavor" in this.draft.display) {
-        if (this.draft.display.flavor === false) this.draft.description = { ...this.draft.description, mode: "off" };
-        const { flavor: _f, ...display } = this.draft.display;
-        this.draft.display = display;
-      }
+      this.draft = editableRules(this.item._source.flags?.[MODULE_ID]?.item, itemDisplay?.()?.newItem ?? {});
       this.styleOpen = null;
       this.draftName = this.item.name;
       this.draftImg = this.item.img;
@@ -140,7 +130,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       this.dirty = true;
       // While a reward is being edited the window's draft is the reward; the kept draft is always the whole item.
       const draft = this.rewardEdit ? rewardBack(this.rewardEdit.base, this.rewardEdit.e, this.draft) : this.draft;
-      drafts.set(this.item.uuid, { draft, draftName: this.draftName, draftImg: this.draftImg, dirty: true });
+      drafts.set(this.draftKey, { draft, draftName: this.draftName, draftImg: this.draftImg, dirty: true });
     }
 
     /** Board 70 D: the reward of evolution e is edited with the Function cards (the draft is swapped while it is). */
@@ -302,7 +292,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         openList: () => effects.openList(), openEditor: (uuid) => effects.openEditor(uuid),
         localize: (k) => env.game.i18n.localize(k), format: (k, d) => env.game.i18n.format(k, d), warn: (t) => notices.warn(t)
       });
-      wireLiveEdits(this.element, {
+      if (!this.many) wireLiveEdits(this.element, {
         scope: this.bxfScope, item: this.item, gateway, env, getDraft: () => this.draft,
         setDraftQuiet: (next) => { this.draft = next; if (this.dirty) this.#remember(); },
         render: () => this.render({ parts: ["body", "preview"] })
@@ -537,7 +527,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       if (this.draftName !== this.item.name) docChanges.name = this.draftName;
       if (this.draftImg && this.draftImg !== this.item.img) docChanges.img = this.draftImg;
       if (Object.keys(docChanges).length) await gateway.update(this.item, docChanges);
-      drafts.delete(this.item.uuid);
+      drafts.delete(this.draftKey);
       this.dirty = false;
       notices.info(env.game.i18n.format("BUXA.Config.Saved", { name: this.draftName }));
       return this.render({ parts: ["body", "preview"] });
@@ -581,7 +571,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       if (this.draftImg && this.draftImg !== template.img) doc.img = this.draftImg;
       if (Object.keys(doc).length) await gateway.update(template, doc);
       const res = await saveForAll({ env, gateway, template, next: { rules, name: this.draftName, img: this.draftImg || template.img }, oldRules, force: pick.force });
-      drafts.delete(this.item.uuid);
+      drafts.delete(this.draftKey);
       this.dirty = false;
       if (res.failed) notices.warn(F("BUXA.SaveAll.Partly", { n: res.changed + 1, failed: res.failed }));
       else notices.info(F("BUXA.SaveAll.Done", { n: res.changed + 1, name: this.draftName }));
@@ -590,10 +580,11 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
     }
 
     static #discard() {
-      drafts.delete(this.item.uuid);
+      drafts.delete(this.draftKey);
       this.rewardEdit = null;
       this.#resetDraft();
       this.render({ parts: ["body", "preview"] });
     }
   };
+  return withManyEdit(BuxaItemConfig, { env, gateway, itemDisplay, saveForAll, drafts });
 }
