@@ -6,14 +6,14 @@ import { createQuestTracker } from "./quest-tracker.mjs";
 import { questAction } from "../sheets/evolution-sheet.mjs";
 
 /**
- * Evolution Quests (board 70): the progress service and its chat cards. Returns the service, which the sheet
+ * Quest lines (board 70; owner 2026-12-05: quests only): the progress service and its chat cards. Returns the service, which the sheet
  * section and the pinned tracker use. deps: { env, gateway, registry }
  */
-export function setupEvolutions({ env, gateway, registry, becomes = null }) {
+export function setupEvolutions({ env, gateway, registry }) {
   const resourceLabel = (id) => (registry.get("progression")?.resources ?? []).find((r) => r.id === id)?.label ?? id;
-  const cards = createEvolutionCards({ env, resourceLabel });
+  const cards = createEvolutionCards({ env });
   const progress = createEvolutionProgress({
-    moduleId: MODULE_ID, gateway, cards, becomes,
+    moduleId: MODULE_ID, gateway, cards,
     user: () => ({ id: env.game.user.id, name: env.game.user.name, isGM: env.game.user.isGM === true }),
     logger: { warn: (m, e) => console.warn(`Buxa | ${m}`, e) }
   });

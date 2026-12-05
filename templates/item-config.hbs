@@ -1,4 +1,4 @@
-<div class="bxf-config{{#if rewardEdit}} is-reward{{#if rewardEdit.branch}} is-reward-branch{{/if}}{{#if rewardEdit.turns}} is-reward-becomes{{/if}}{{/if}}">
+<div class="bxf-config">
   <aside class="bxf-config__side">
     {{#if many}}<div class="bxf-config__item bxf-many__who" title="{{many.names}}">
       <span class="bxf-many__stack">{{#each many.thumbs}}<img src="{{this}}" alt="">{{/each}}</span>
@@ -20,21 +20,6 @@
   </aside>
 
   <div class="bxf-config__main">
-    {{#if rewardEdit}}<div class="bxf-rewardbar" role="note"><i class="fa-solid fa-gift" inert></i><span>{{localize "BUXA.Evo.Cfg.rewardOf"}} <b>{{rewardEdit.name}}</b>.{{#unless rewardEdit.turns}} {{localize "BUXA.Evo.Cfg.rewardSay"}}{{/unless}}</span><button type="button" class="bxf-btn bxf-btn--primary" data-evo-reward-done>{{localize "BUXA.Evo.Cfg.done"}}</button></div>{{/if}}
-    {{!-- Board 94: what happens when it unlocks — upgrade this one, or turn into another item or skill. --}}
-    {{#if rewardEdit}}<div class="bxf-card2 bxf-rewardcard"><div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.Evo.Cfg.whenUnlocks"}}</div></div><div class="bxf-seg bxf-seg--sm">{{#each rewardEdit.modes}}<button type="button" class="bxf-seg__opt{{#if selected}} is-on{{/if}}" data-seg-path="evoMode" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div></div>
-      <div class="bxf-card2__body bxf-grid4">
-      {{#if rewardEdit.turns}}
-        <label class="bxf-field bxf-span2"><span>{{localize "BUXA.Evo.Cfg.becomes"}}</span><select data-path="becomes">{{#each rewardEdit.becomes.options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-        {{#with rewardEdit.becomes.picked}}<div class="bxf-rewardcard__to bxf-span2"><img src="{{img}}" alt=""><b>{{name}}</b></div>{{/with}}
-        <p class="bxf-config__desc bxf-span4">{{localize "BUXA.Evo.Cfg.becomesHint"}}</p>
-      {{else}}
-        <label class="bxf-field bxf-span2"><span>{{localize "BUXA.Evo.Cfg.lookName"}}</span><input type="text" maxlength="80" data-path="evoLook.name" value="{{rewardEdit.look.name}}" placeholder="{{localize "BUXA.Evo.Cfg.keepName"}}"></label>
-        <label class="bxf-field"><span>{{localize "BUXA.Evo.Cfg.newRarity"}}</span><select data-path="evoLook.rarity">{{#each rewardEdit.look.rarities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-        <div class="bxf-field"><span>{{localize "BUXA.Evo.Cfg.newPicture"}}</span><span class="bxf-rewardcard__pic"><button type="button" class="bxf-evc__thumb" data-wr="pickImage" data-path="evoLook.img" aria-label="{{localize "BUXA.Evo.Cfg.newPicture"}}">{{#if rewardEdit.look.img}}<img src="{{rewardEdit.look.img}}" alt="">{{else}}<i class="fa-regular fa-image" inert></i>{{/if}}</button>{{#if rewardEdit.look.img}}<button type="button" class="bxf-ibtn" data-seg-path="evoLook.img" data-seg-value="" aria-label="{{localize "BUXA.Config.Remove"}}">✕</button>{{/if}}</span></div>
-        <p class="bxf-config__desc bxf-span4">{{localize "BUXA.Evo.Cfg.upgradeHint"}}</p>
-      {{/if}}
-      </div></div>{{/if}}
     {{#if rpc}}<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="roleplay">{{> bxf-rp-config rpc}}</section>{{/if}}
     {{!-- Board 100: the summon this item or skill calls, and how it is kept. --}}
     {{#if sumc}}<section class="bxf-tab-panel bxf-config__panel" data-bxf-tab-group="config" data-bxf-tab="summons">

@@ -13,7 +13,7 @@ const HOOKS = ["updatePlaylist", "updatePlaylistSound", "createPlaylistSound", "
  */
 export function installMusicBar({ env, anchor, labels }) {
   const doc = env.document;
-  const get = () => Number(env.game.settings.get("core", "globalPlaylistVolume")) || 0;
+  const get = () => Number(env.game?.settings?.get("core", "globalPlaylistVolume")) || 0;
   const set = (g) => env.game.settings.set("core", "globalPlaylistVolume", g);
   const store = env.localStorage;
 
@@ -42,7 +42,7 @@ export function installMusicBar({ env, anchor, labels }) {
 
   function place() {
     const btn = anchor?.();
-    const playing = musicPlaying(env.game.playlists ?? []);
+    const playing = musicPlaying(env.game?.playlists ?? []);
     if (!btn || btn.hidden || !playing) { bar.hidden = true; return; }
     const r = btn.getBoundingClientRect();
     bar.hidden = !r.width;

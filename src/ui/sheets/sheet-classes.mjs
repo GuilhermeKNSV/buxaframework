@@ -1,6 +1,5 @@
 import { readPlayedRules } from "../../core/items/played.mjs";
 import { diceStatsOf, formulaWords } from "../base/formula-context.mjs";
-import { evolvedLook, readProgress } from "../../core/items/evolutions.mjs";
 import { createBagWindows } from "./bag-window.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { explainUse } from "../base/use-why.mjs";
@@ -73,14 +72,12 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
     const weight = item.system.weight?.value ?? item.system.weight;
     // Board 68 C: an item that needs stacks its user does not have is locked, and says why.
     const need = itemUse?.stackCheck?.(item, readPlayedRules(item._source.flags?.[MODULE_ID])) ?? { ok: true };
-    // Board 70: an unlocked evolution may give the item a new name or picture.
     const played = readPlayedRules(item._source.flags?.[MODULE_ID]);
-    const look = evolvedLook(played, readProgress(item._source.flags?.[MODULE_ID]?.evolution));
     const ctx = prepareItemSheetContext({
       usedElsewhere: itemUse?.usedElsewhere?.(item) === true, formulaWords,
       item: {
-        name: look.name ?? item.name,
-        img: look.img ?? item.img,
+        name: item.name,
+        img: item.img,
         typeName: game.i18n.localize(CONFIG.Item.typeLabels?.[item.type] ?? item.type),
         native: { type: item.type, subtype: item._source?.system?.type?.value },
         // Board 59: given by a skill tree node ("Mage · Iron Will").

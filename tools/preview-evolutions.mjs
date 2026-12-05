@@ -72,7 +72,7 @@ function sheet(r, prog, o, width) {
   const view = buildEvolutionView(r, prog, opts(o));
   // Board 71: the evolutions are a page of their own behind the bottom tabs.
   ctx.evolutions = o.page === "item" ? null : view;
-  ctx.evoTab = { on: o.page !== "item", count: view.count, itemLabel: "Item", itemIcon: "khanda", evoLabel: "Evolutions" };
+  ctx.evoTab = { on: o.page !== "item", count: view.count, itemLabel: "Item", itemIcon: "khanda", evoLabel: "Quests" };
   return `<div class="application bxf bxf-item-sheet themed theme-dark" style="position:relative;left:auto;top:auto;width:${width}px;max-height:none"><section class="window-content">${sheetTpl(ctx)}</section></div>`;
 }
 const looks = ["common", "uncommon", "rare", "epic", "legendary", "divine", "mythical"].map((r, i) => {

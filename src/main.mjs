@@ -153,7 +153,7 @@ Hooks.once("init", () => {
   Hooks.on("deleteActiveEffect", (ae, options, userId) => { effectRuntime.onNativeDelete(ae, options, userId); });
   // Board 57 A: skills (learn from items, equip in the Skills panel).
   const skillsSetup = setupSkills({ env: globalThis, gateway: runtime.gateway, registry: runtime.registry });
-  let transformRef = null; let catSvc = null; const catBoostSvc = () => (catSvc ??= createCategoryBoost({ progression, targets: () => [...(game.user.targets ?? [])].map((t) => t.actor).filter(Boolean), })); const itemUse = createItemUse({ catBoost: (item, rules) => catBoostSvc().boost(item, rules),
+  let catSvc = null; const catBoostSvc = () => (catSvc ??= createCategoryBoost({ progression, targets: () => [...(game.user.targets ?? [])].map((t) => t.actor).filter(Boolean), })); const itemUse = createItemUse({ catBoost: (item, rules) => catBoostSvc().boost(item, rules),
     gateway: runtime.gateway, learnFrom: (item) => skillsSetup.learnFrom(item),
     logger: runtime.logger, statsOf: (actor) => (actor ? progression.diceStats(actor) : null), pickRoll: async (item, entries) => (await import("./ui/base/roll-pick.mjs")).pickRoll(globalThis, item, entries),
     roll: rollDice,
@@ -176,7 +176,7 @@ Hooks.once("init", () => {
       return Message.create({ speaker, content, flags }, { messageMode });
     },
     // Decision D2: transform rewrites the same item (id, inventory spot, contents kept), records its new origin, resets usage.
-    transformInPlace: transformRef = async (item, uuid) => {
+    transformInPlace: async (item, uuid) => {
       const source = await foundry.utils.fromUuid(uuid);
       if (!source) throw new Error(`transform target ${uuid} not found`);
       const data = source.toObject();
@@ -456,7 +456,7 @@ Hooks.once("init", () => {
   floatingRef = sheets.floating;
   bagWindowsRef = sheets.bagWindows;
   setupParty({ env: globalThis, gateway: runtime.gateway, authority: runtime.authority, BuxaAppMixin, registry: runtime.registry, inventory, sheets, transfers, askQuantity: (i) => lootCanvas.askQuantity(i), trees: treesSetup.trees, treeSheet: treesSetup.sheetTab, itemUse }); // board 64
-  const hudApi = setupHud({ env: globalThis, registry: runtime.registry, gateway: runtime.gateway, effectRuntime, effects, progression, itemUse, explainUse: (res) => explainUse(res, (k) => game.i18n.localize(k)), invTab: sheets.invTab, openLooks: sheets.openLooks }); runtime.evolutions = setupEvolutions({ env: globalThis, gateway: runtime.gateway, registry: runtime.registry, becomes: (item, uuid) => transformRef(item, uuid) }); // boards 67 / 68 / 70
+  const hudApi = setupHud({ env: globalThis, registry: runtime.registry, gateway: runtime.gateway, effectRuntime, effects, progression, itemUse, explainUse: (res) => explainUse(res, (k) => game.i18n.localize(k)), invTab: sheets.invTab, openLooks: sheets.openLooks }); runtime.evolutions = setupEvolutions({ env: globalThis, gateway: runtime.gateway, registry: runtime.registry }); // boards 67 / 68 / 70
   // M10-3: KILL / LOOT over NPC tokens (GM) and double-click a corpse to open it (everyone).
   sheets.corpse?.start(); Hooks.once("ready", () => sheets.tableShow.start()); installStackRepair({ env: globalThis, gateway: runtime.gateway }); // owner 2026-12-05: different items sharing one stack key
   hudApi.setKill(createKillCanvas({ env: globalThis, kill: combatSvc.kill, openCorpse: (t, at) => sheets.corpse?.open(t, at), notify: notices, why: (c) => (game.i18n.has(`BUXA.Kill.Why.${c}`) ? game.i18n.localize(`BUXA.Kill.Why.${c}`) : c) })).start();

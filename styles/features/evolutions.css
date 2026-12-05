@@ -7,7 +7,6 @@
   .bxf-evocard__row { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
   .bxf-evocard__q { flex: 1; min-width: 0; font: 600 16px var(--bxf-font-display); letter-spacing: 0.04em; text-transform: uppercase; color: var(--qn); overflow-wrap: anywhere; }
   .bxf-evocard__p { flex: none; font: 600 14px var(--bxf-font-sans); color: var(--bxf-valid); }
-  .bxf-evocard__r { font-size: 13px; font-weight: 600; color: var(--bxf-valid); }
   .bxf-evocard__m { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; font-size: 12.5px; color: var(--bxf-ink-muted); }
   .bxf-evocard__m i { width: 16px; margin-right: 4px; color: var(--bxf-ink-faint); }
   .bxf-evocard__b { display: flex; gap: 6px; margin-top: 8px; }
@@ -55,11 +54,6 @@
   .bxf .bxf-evo__segs i.is-on { background: var(--q); }
   .bxf .bxf-evo__chev { color: var(--bxf-ink-faint); font-size: 11px; transition: transform 0.15s; }
   .bxf .bxf-evo.is-open .bxf-evo__chev { transform: rotate(180deg); }
-  .bxf .bxf-evo__reward { padding: 0 9px 8px 48px; font-size: 13px; color: var(--bxf-ink-muted); }
-  .bxf .bxf-evo__reward i { margin-right: 6px; color: var(--q); }
-  .bxf .bxf-evo__reward.is-got { color: var(--bxf-valid); font-weight: 600; }
-  .bxf .bxf-evo__reward.is-got i { color: var(--bxf-valid); }
-  .bxf .bxf-evo__reward.is-hidden { color: var(--bxf-ink-faint); font-style: italic; }
   .bxf .bxf-evo__ask { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 9px 8px; padding: 6px 8px; border: 1px solid color-mix(in srgb, var(--q) 60%, transparent); background: color-mix(in srgb, var(--q) 10%, transparent); font-size: 13px; font-weight: 600; color: var(--bxf-text-strong); }
   :is(.bxf .window-content, .bxf) .bxf-evo__askbtn { width: auto; height: 26px; min-height: 0; margin: 0; padding: 0 12px; border: 1px solid var(--bxf-accent); border-radius: 0; background: var(--bxf-accent); color: var(--bxf-accent-ink); box-shadow: none;
     font: 700 12px var(--bxf-font-sans); letter-spacing: 0.04em; text-transform: uppercase; line-height: 1; white-space: nowrap; cursor: pointer; transition: filter 0.12s; }
@@ -216,25 +210,4 @@
   .bxf .bxf-config .bxf-evc__gmq input.bxf-num { flex: 0 0 56px; width: 56px; }
   .bxf .bxf-evc__qs { margin-right: auto; font-size: 12px; color: var(--bxf-ink-muted); }
   .bxf .bxf-evc__gmbar { display: flex; flex-wrap: wrap; gap: 6px; }
-  /* Editing a reward: the Function cards edit it; only the pages a reward can use stay in the side menu. */
-  .bxf .bxf-rewardbar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 10px 14px; border: 1px solid var(--bxf-accent);
-    background: color-mix(in srgb, var(--bxf-accent) 12%, var(--bxf-surface-1)); font-size: 14px; color: var(--bxf-ink); }
-  .bxf .bxf-rewardbar > i { color: var(--bxf-accent); }
-  .bxf .bxf-rewardbar span { flex: 1; min-width: 0; }
-  /* Board 84 split Function into Dice, Bonuses, Stacks and Powers (tabs "fn-…"): all of them stay. */
-  .bxf .bxf-config.is-reward .bxf-config__group:not([data-bxf-tab="function"], [data-bxf-tab^="fn-"], [data-bxf-tab="effects"], [data-bxf-tab="skills"]) { display: none; }
-  /* A branch's reward can add moves (owner example B); other items have nothing to add on the Skills page. */
-  .bxf .bxf-config.is-reward:not(.is-reward-branch) .bxf-config__group[data-bxf-tab="skills"] { display: none; }
-  .bxf .bxf-config.is-reward .bxf-copybar { display: none; }
-  /* Board 94: the reward page says what happens when it unlocks; turning into another item hides the pages. */
-  .bxf .bxf-rewardcard { margin-bottom: 12px; }
-  .bxf .bxf-rewardcard .bxf-card2__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-  .bxf .bxf-rewardcard__to { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 8px; border: 1px dashed var(--bxf-accent); }
-  .bxf .bxf-rewardcard__to img { width: 36px; height: 36px; object-fit: cover; border: none; flex: none; }
-  .bxf .bxf-rewardcard__to b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .bxf .bxf-rewardcard__pic { display: flex; align-items: center; gap: 6px; }
-  .bxf .bxf-config.is-reward-becomes .bxf-config__nav, .bxf .bxf-config.is-reward-becomes .bxf-config__panel.is-active > * { display: none; }
-  .bxf .bxf-config-preview__evo { display: flex; justify-content: flex-start; }
-  .bxf .bxf-config-preview__after { margin: 0 0 8px; font-size: 12px; color: var(--bxf-ink-muted); line-height: 1.45; }
-  .bxf .bxf-config-preview__after b { color: var(--bxf-ink); }
 }

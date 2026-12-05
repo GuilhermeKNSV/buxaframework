@@ -3,7 +3,6 @@
   {{#if unlocked}}<span class="bxf-evocard__rays" aria-hidden="true"></span>{{/if}}
   <span class="bxf-evocard__k">{{label}}</span>
   <div class="bxf-evocard__row"><b class="bxf-evocard__q">{{title}}</b>{{#if progress}}<span class="bxf-evocard__p">{{progress}}</span>{{/if}}</div>
-  {{#if reward}}<span class="bxf-evocard__r">{{reward}}</span>{{/if}}
   {{#if meta.length}}<div class="bxf-evocard__m">{{#each meta}}<span><i class="fa-solid fa-{{icon}}" inert></i>{{text}}</span>{{/each}}</div>{{/if}}
   {{#if buttons.length}}<div class="bxf-evocard__b" data-evo-gm>{{#each buttons}}<button type="button" class="bxf-btn{{#if primary}} bxf-btn--primary{{/if}}" data-evo-act="{{act}}">{{label}}</button>{{/each}}</div>{{/if}}
   {{#if result}}<div class="bxf-evocard__res is-{{resultTone}}">{{result}}</div>{{/if}}

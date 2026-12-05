@@ -7,11 +7,10 @@ import { readProgress, setQuestValue, askQuest, judgeQuest, setEvolution, evolut
  * Progress is the item's "evolution" flag, written through the gateway with a revision check, so two clicks can never
  * both land on an old state. The setup (rules.evolutions) is read, never written, here.
  *
- * deps: { moduleId, gateway, user() → { id, name, isGM }, cards: { ask(entry), unlocked(entry) } (chat), logger,
- *   becomes(item, uuid) → Promise (board 94: an unlocked evolution that turns the item into another one) }
+ * deps: { moduleId, gateway, user() → { id, name, isGM }, cards: { ask(entry), unlocked(entry) } (chat), logger }
  *   entry = { kind: "quest" | "evolution", item, evo, quest?, by, progress } (see evolution-cards)
  */
-export function createEvolutionProgress({ moduleId, gateway, user, cards, logger, becomes = null }) {
+export function createEvolutionProgress({ moduleId, gateway, user, cards, logger }) {
   const setupOf = (item) => readItemRules(item?._source?.flags?.[moduleId]?.item);
   const progressOf = (item) => readProgress(item?._source?.flags?.[moduleId]?.evolution);
 
@@ -90,12 +89,8 @@ export function createEvolutionProgress({ moduleId, gateway, user, cards, logger
       if (expectAsked && evolutionStatus(evoOf(rules, evoId), rules.evolutions, p).state !== "asked") return { ok: false, reason: "stale" };
       return setEvolution(rules, p, evoId, action, { force });
     }, `evolution-${action}`);
-    if (res.ok && action === "unlock") {
-      await post("unlocked", { kind: "evolution", item, evo: evoId, res });
-      // Board 94: the card goes first (it names the old item), then the item becomes the other one.
-      const to = evoOf(res.rules, evoId)?.reward?.becomes;
-      if (to && becomes) { try { await becomes(item, to); } catch (error) { logger?.warn?.("evolution: could not turn the item into the other one", error); return { ...res, becomesFailed: true }; } }
-    }
+    // Owner 2026-12-05: finishing a quest line changes nothing on the item; the card tells everyone.
+    if (res.ok && action === "unlock") await post("unlocked", { kind: "evolution", item, evo: evoId, res });
     return res;
   }
 

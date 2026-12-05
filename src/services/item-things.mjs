@@ -105,7 +105,7 @@ export function createItemThings({ moduleId, readRules, docs, skills, effects, l
   function involved(actor) {
     for (const it of actor?.items ?? []) {
       const f = it._source?.flags?.[moduleId];
-      if (f?.granted?.item || (Array.isArray(f?.item?.things) && f.item.things.length) || (f?.item?.evolutions ?? []).some((e) => e?.reward?.things?.length)) return true;
+      if (f?.granted?.item || (Array.isArray(f?.item?.things) && f.item.things.length)) return true;
     }
     for (const ae of actor?.effects ?? []) if (ae._source?.flags?.[moduleId]?.granted?.item) return true;
     return false;

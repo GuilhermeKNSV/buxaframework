@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { newEvolution, newQuest, evolutionErrors, readProgress, questProgress, questOpen, evolutionStatus, visibleParts, applyEvolutions, evolvedLook, evolutionOfEntry, setQuestValue, askQuest, judgeQuest, setEvolution } from "../src/core/items/evolutions.mjs";
+import { newEvolution, newQuest, evolutionErrors, readProgress, questProgress, questOpen, evolutionStatus, visibleParts, setQuestValue, askQuest, judgeQuest, setEvolution } from "../src/core/items/evolutions.mjs";
 import { defaultItemRules, validateItemRules } from "../src/core/items/rules.mjs";
 import { readPlayedRules } from "../src/core/items/played.mjs";
 
@@ -15,18 +15,19 @@ const empty = () => readProgress(null);
 const approveAll = (rules, p, evoId) => rules.evolutions.find((e) => e.id === evoId).quests.reduce((acc, x) => judgeQuest(rules, acc, evoId, x.id, "approve").progress, p);
 
 describe("evolutions: setup (board 70 D)", () => {
-  it("a valid setup passes inside the item's rules; the reward is checked like the item's own entries", () => {
+  it("a valid setup passes inside the item's rules; an old reward is kept but never checked (owner 2026-12-05)", () => {
     expect(validateItemRules(sword([divine()]))).toEqual([]);
+    expect(newEvolution("x").reward).toBeUndefined();
     const bad = divine();
     bad.reward.increases[0].mode = "double";
     bad.quests[0].need = 0;
     const errs = validateItemRules(sword([bad])).join("\n");
-    expect(errs).toMatch(/evolutions\.0\.reward\.increases/);
+    expect(errs).not.toMatch(/reward/);
     expect(errs).toMatch(/evolutions\.0\.quests\.0\.need/);
   });
   it("links point at other evolutions of the item; 'any N' can't ask for more than the quests that count", () => {
     const a = { ...divine(), after: "nope", needs: { mode: "count", n: 9 } };
-    const errs = evolutionErrors([a], () => []).join("\n");
+    const errs = evolutionErrors([a]).join("\n");
     expect(errs).toMatch(/after/);
     expect(errs).toMatch(/needs\.n/);
   });
@@ -90,53 +91,36 @@ describe("evolutions: progress and status", () => {
 });
 
 describe("evolutions: who sees what", () => {
-  it("everything / no reward / name only / secret until revealed; the GM sees all; unlocked shows all", () => {
+  it("everything / name only / secret until revealed; an old 'no reward' reads as everything; the GM sees all", () => {
     const e = (show) => ({ ...divine(), show });
-    expect(visibleParts(e("all"), [], empty(), false)).toEqual({ quests: true, reward: true });
-    expect(visibleParts(e("noReward"), [], empty(), false)).toEqual({ quests: true, reward: false });
-    expect(visibleParts(e("nameOnly"), [], empty(), false)).toEqual({ quests: false, reward: false });
+    expect(visibleParts(e("all"), [], empty(), false)).toEqual({ quests: true });
+    expect(visibleParts(e("noReward"), [], empty(), false)).toEqual({ quests: true });
+    expect(visibleParts(e("nameOnly"), [], empty(), false)).toEqual({ quests: false });
     expect(visibleParts(e("secret"), [], empty(), false)).toBeNull();
-    expect(visibleParts(e("secret"), [], empty(), true)).toEqual({ quests: true, reward: true });
+    expect(visibleParts(e("secret"), [], empty(), true)).toEqual({ quests: true });
     const rules = sword([e("secret")]);
     const shown = setEvolution(rules, empty(), "div", "reveal").progress;
-    expect(visibleParts(e("secret"), [], shown, false)).toEqual({ quests: true, reward: false });
+    expect(visibleParts(e("secret"), [], shown, false)).toEqual({ quests: true });
   });
 });
 
-describe("evolutions: the reward, added on top (once)", () => {
-  it("unlocking adds the reward to the item as it plays; the item's own rules never change; locking takes it back", () => {
+describe("quest lines: completing one (owner 2026-12-05: quests only, no reward)", () => {
+  it("completing changes nothing on the item as it plays, even with an old reward; completed once; can be taken back", () => {
     const rules = sword([divine()]);
-    expect(applyEvolutions(rules, empty())).toBe(rules);
     let p = approveAll(rules, empty(), "div");
     expect(setEvolution(rules, p, "div", "unlock", { force: false }).ok).toBe(true);
     p = setEvolution(rules, p, "div", "unlock").progress;
-    const played = applyEvolutions(rules, p);
-    expect(played.increases.map((i) => i.id)).toEqual(["hp", "evo-div-hp"]);
-    expect(validateItemRules(played)).toEqual([]);
-    expect(rules.increases).toHaveLength(1);
-    expect(evolutionOfEntry(rules, "evo-div-hp")?.name).toBe("Divine Awakening");
-    expect(setEvolution(rules, p, "div", "unlock").ok).toBe(false); // given once
+    expect(readPlayedRules({ item: rules, evolution: p }).increases).toHaveLength(1);
+    expect(setEvolution(rules, p, "div", "unlock").ok).toBe(false);
     const locked = setEvolution(rules, p, "div", "lock").progress;
-    expect(applyEvolutions(rules, locked).increases).toHaveLength(1);
-  });
-
-  it("the GM can unlock early (force); a reward can add moves, change rarity, name and picture", () => {
-    const evo = { ...divine(), reward: { moves: ["Item.inferno"], look: { rarity: "divine", name: "Dawnblade", img: "dawn.webp" } } };
-    const rules = { ...sword([evo]), kind: "branch", moves: ["Item.flame"] };
-    expect(setEvolution(rules, empty(), "div", "unlock").ok).toBe(false);
-    const p = setEvolution(rules, empty(), "div", "unlock", { force: true }).progress;
-    const played = applyEvolutions(rules, p);
-    expect(played.moves).toEqual(["Item.flame", "Item.inferno"]);
-    expect(played.rarity).toBe("divine");
-    expect(evolvedLook(played, p)).toEqual({ name: "Dawnblade", img: "dawn.webp" });
-  });
-
-  it("readPlayedRules reads the two flags of an item document", () => {
-    const rules = sword([divine()]);
-    const p = setEvolution(rules, approveAll(rules, empty(), "div"), "div", "unlock").progress;
-    expect(readPlayedRules({ item: rules, evolution: p }).increases).toHaveLength(2);
-    expect(readPlayedRules({ item: rules }).increases).toHaveLength(1);
+    expect(evolutionStatus(rules.evolutions[0], rules.evolutions, locked).state).toBe("locked");
     expect(readPlayedRules(null)).toBeNull();
+  });
+
+  it("the GM can complete early (force)", () => {
+    const rules = sword([divine()]);
+    expect(setEvolution(rules, empty(), "div", "unlock").ok).toBe(false);
+    expect(setEvolution(rules, empty(), "div", "unlock", { force: true }).ok).toBe(true);
   });
 
   it("asking and declining the unlock keeps every approval", () => {

@@ -1,11 +1,10 @@
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { evolutionStatus, questProgress, questOpen, visibleParts } from "../../core/items/evolutions.mjs";
-import { rewardWords } from "../base/evolution-words.mjs";
 
 /**
  * The Evolutions section of an item or skill sheet (board 70 A), for one viewer.
- * One row per evolution the viewer may see: name in its rarity, quests approved (n / m with segments), the reward or
- * "Reward hidden"; open rows list the quests in their own rarity look with progress and the controls this viewer has.
+ * One row per evolution the viewer may see: name in its rarity, quests approved (n / m with segments);
+ * Open rows list the quests in their own rarity look with progress and the controls this viewer has.
  *
  * rules: the item's rules (with evolutions) · progress: readProgress(flag) · o: { isGM, isOwner, L, F, resourceLabel,
  *   open: Set of evolution ids shown open (missing: the first one still in progress), pinned: Set "evo/quest", canPin }
@@ -29,7 +28,6 @@ export function buildEvolutionView(rules, progress, o) {
     const st = evolutionStatus(evo, list, progress);
     const unlocked = st.state === "unlocked";
     const secret = evo.show === "secret" && !unlocked;
-    const words = rewardWords(evo.reward, { L, F, resourceLabel: o.resourceLabel ?? ((id) => id) }).join(" · ");
     const nameOf = (id) => list.find((e) => e.id === id)?.name ?? "?";
     let sub = `${L(`BUXA.Rarity.${evo.rarity}`)} · ${evo.needs?.mode === "count" ? F("BUXA.Evo.Sheet.needsAny", { n: st.needed, m: evo.quests.filter((q) => !q.optional).length }) : F("BUXA.Evo.Sheet.needsAll", { n: st.needed })}`;
     if (unlocked) sub = L("BUXA.Evo.Sheet.unlocked");
@@ -47,7 +45,6 @@ export function buildEvolutionView(rules, progress, o) {
       // again; the GM can unlock at once.
       canAsk: st.ready && st.state === "locked" && o.isOwner === true && !isGM,
       canUnlock: st.ready && st.state !== "unlocked" && isGM,
-      reward: parts.reward && words ? (unlocked ? { got: true, text: words } : { text: F("BUXA.Evo.Sheet.reward", { reward: words }) }) : (words ? { hidden: true, text: L("BUXA.Evo.Sheet.rewardHidden") } : null),
       quests: open && parts.quests ? evo.quests.map((q, i) => questView(evo, q, i, progress, { ...o, unlocked, blocked: Boolean(st.blocked) })) : []
     };
   });

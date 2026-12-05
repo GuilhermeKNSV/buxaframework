@@ -28,26 +28,23 @@ export const SAMPLES = [
 
 /**
  * Board 70: an item with evolutions to try the quests before the GM editor exists (owner's example A):
- * Awakened Blade (one quest), Divine Awakening (+20% Health max, four quests, all needed), and a secret one.
+ * Awakened Blade (one quest), Divine Awakening (four quests, all needed), and a secret one.
  */
 const quest = (id, name, type, need, rarity, text, icon) => ({ id, name, text, img: `icons/svg/${icon}.svg`, rarity, look: {}, type, need: type === "counter" ? need : 1, start: 0, optional: false });
-const evolution = (id, name, rarity, extra) => ({ id, name, text: "", img: "", rarity, look: {}, show: "all", needs: { mode: "all", n: 1 }, inOrder: false, after: "", excludes: [], reward: {}, quests: [], ...extra });
+const evolution = (id, name, rarity, extra) => ({ id, name, text: "", img: "", rarity, look: {}, show: "all", needs: { mode: "all", n: 1 }, inOrder: false, after: "", excludes: [], quests: [], ...extra });
 export const EVOLUTION_SAMPLE = {
   name: "Ancient Sword", img: `${I}/weapons/swords/greatsword-guard-gold-worn.webp`, rarity: "rare", typeLabel: "Longsword",
   dice: [dice("Slashing Damage", 1, 8)],
   evolutions: [
-    evolution("awk", "Awakened Blade", "uncommon", { img: "icons/svg/sword.svg", quests: [quest("first", "First Blood", "check", 1, "common", "Draw blood with this blade in a real fight.", "blood")],
-      reward: { increases: [{ id: "dd", target: { kind: "stat", key: "damageDealt", field: "value" }, mode: "flat", value: 2, activation: "equipped", discovery: "revealed" }] } }),
+    evolution("awk", "Awakened Blade", "uncommon", { img: "icons/svg/sword.svg", quests: [quest("first", "First Blood", "check", 1, "common", "Draw blood with this blade in a real fight.", "blood")] }),
     evolution("div", "Divine Awakening", "divine", { img: "icons/svg/sun.svg", after: "awk", text: "The weapon has absorbed the power of countless battles. Its true form is almost ready to awaken.",
       quests: [
         quest("gob", "Goblin Slayer", "counter", 20, "rare", "Your weapon has tasted the blood of countless enemies, but it still hasn't reached its true potential. Defeat 20 goblins with it.", "skull"),
         quest("frag", "Ancient Fragments", "counter", 10, "epic", "Collect 10 fragments of the shattered hilt from the Ashen Vaults.", "aura"),
         quest("unb", "Unbreakable", "check", 1, "legendary", "Survive the Warden's onslaught without falling.", "shield"),
         quest("trial", "The Final Trial", "check", 1, "divine", "Kneel before the Dawn Altar and offer the blade.", "sun")
-      ],
-      reward: { increases: [{ id: "hp", target: { kind: "resource", key: "hp", field: "value" }, mode: "percent", value: 20, activation: "equipped", discovery: "revealed" }] } }),
-    evolution("blood", "Bloodthirst", "mythical", { show: "secret", quests: [quest("feed", "Feed the Blade", "counter", 3, "mythical", "Let the blade drink three times.", "blood")],
-      reward: { effects: [{ id: "bt", text: "Heals you for 1d4 when it drops a creature to 0 HP.", discovery: "revealed" }] } })
+      ] }),
+    evolution("blood", "Bloodthirst", "mythical", { show: "secret", quests: [quest("feed", "Feed the Blade", "counter", 3, "mythical", "Let the blade drink three times.", "blood")] })
   ]
 };
 

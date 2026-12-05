@@ -176,9 +176,6 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
     if (group === "evolutions") {
       await page.evaluate(() => document.querySelector(".bxf-evc__qlist")?.scrollIntoView({ block: "start" }));
       await page.screenshot({ path: `${root}design/previews/config-evolutions-quests${label}.png` });
-      await page.evaluate(() => { const p = document.querySelector('.bxf-config__panel.is-active'); if (p) p.scrollTop = p.scrollHeight; });
-      await page.screenshot({ path: `${root}design/previews/config-evolutions-reward${label}.png` });
-      await page.evaluate(() => { const p = document.querySelector('.bxf-config__panel.is-active'); if (p) p.scrollTop = 0; });
     }
     if (group === "visuals") {
       await page.evaluate(() => { const p = document.querySelector('.bxf-config__panel.is-active'); if (p) p.scrollTop = p.scrollHeight; });
@@ -278,37 +275,6 @@ for (const [label, width, height] of [["", 1400, 800], ["-narrow", 1160, 680]]) 
     if (!ok) failures += 1;
   }
   await page.close();
-}
-// Board 94: reward mode — the "When it unlocks" card (upgrade / turn into another), the preview switched to Evolved.
-{
-  const { rewardCardView, previewSource } = await import("../src/ui/apps/evolution-preview.mjs");
-  const { rewardDraft } = await import("../src/ui/apps/evolution-config.mjs");
-  const { newEvolution } = await import("../src/core/items/evolutions.mjs");
-  const evoDraft = { ...written, evolutions: [{ ...newEvolution("pf"), name: "Perfect Storm", reward: { effects: [{ id: "x", text: "Arcs to two more enemies.", discovery: "revealed" }], look: { name: "Tempest Gauntlet", rarity: "legendary" } } }] };
-  const src = previewSource({ draft: evoDraft, name: SAMPLES[4].name, img, rewardEdit: null, evoIndex: 0, mode: "evolved", itemOf: () => null, L: localize, F: format });
-  const s2 = previewSheetContext({ draft: src.draft, lastValid: null, name: src.name, viewer: "player", framedArt: false, showRanges: true, localize, format,
-    resourceLabel: (id) => resources.find((r) => r.id === id)?.label ?? id, materialName: () => "Storm Crystal", targetLabel: (t) => attributes.find((a) => a.key === t.key)?.label ?? t.key,
-    item: { img, typeName: "Loot", weight: 1.5, usageFlag: { schemaVersion: 1, used: 1 }, actor: { abilities: { dex: { value: 16, mod: 3 } }, level: 9 } } });
-  const pHtml = Handlebars.compile(readFileSync(`${root}templates/item-config-preview.hbs`, "utf8"))({ sheetHtml: Handlebars.compile(readFileSync(`${root}templates/item-sheet.hbs`, "utf8"))(s2.sheet), stale: s2.stale, viewerPlayer: true, previewHidden: false, evo: { ...src, draft: null, now: false } });
-  for (const turns of [false, true]) {
-    const rd = { ...rewardDraft(evoDraft, 0), ...(turns ? { becomes: "Item.t" } : {}) };
-    const ctx = { ...context, rewardEdit: rewardCardView({ draft: rd, name: "Perfect Storm", branch: false, choices: [{ value: "Item.t", label: "Tempest Gauntlet" }], itemOf: () => ({ name: "Tempest Gauntlet", img }), L: localize }) };
-    const b = Handlebars.compile(readFileSync(`${root}templates/item-config.hbs`, "utf8"))(ctx) + pHtml;
-    const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;padding:20px;background:#30343b;overflow:auto}</style></head>
-<body class="${BODY_CLASSES}">${foundryWindow({ classes: "bxf bxf-item-config", title: "Configure · reward", body: b, width: 1400, height: 800 })}
-<script>${tabs}const m=createTabMemory();const r=document.querySelector('.application');applyTabs(r,m,'k');m.set('k','config','fn-dice');applyTabs(r,m,'k');</script></body></html>`;
-    const file = `${root}design/previews/config-reward.html`;
-    writeFileSync(file, PUBLIC_ICONS(html));
-    const page = await browser.newPage({ viewport: { width: 1440, height: 840 } });
-    await page.goto(pathToFileURL(file).href);
-    await page.waitForTimeout(500);
-    await page.screenshot({ path: `${root}design/previews/config-reward-${turns ? "becomes" : "upgrade"}.png` });
-    const problems = await lintLayout(page, ".window-content");
-    failures += problems.length;
-    console.log(`reward-${turns ? "becomes" : "upgrade"}: ${problems.length ? problems.length + " problem(s)" : "ok"}`);
-    for (const p of problems) console.log(`   - ${p}`);
-    await page.close();
-  }
 }
 // Board 95 A: a form skill's Form page (and the form bar under a sheet header), at two widths.
 {

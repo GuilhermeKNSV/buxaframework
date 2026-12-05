@@ -1,13 +1,11 @@
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
-import { SHOW, LAYER_LISTS, newEvolution, newQuest, readProgress, questProgress, evolutionStatus, DONE_BY, doneBy } from "../../core/items/evolutions.mjs";
-import { defaultItemRules } from "../../core/items/rules.mjs";
-import { rewardWords } from "../base/evolution-words.mjs";
+import { SHOW, newEvolution, newQuest, readProgress, questProgress, evolutionStatus, DONE_BY, doneBy } from "../../core/items/evolutions.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 
 /**
  * Configure → Evolutions (board 70 D). One tab per evolution; its name, story, picture, rarity, who sees it, what it
  * needs (all or any N; Optional on a quest), In order, After / Not with; its quests (counter or checkbox, goal, start,
- * rarity and look); its reward (edited with the item's own Function cards, see rewardDraft) and, on a copy someone
+ * rarity and look) and, on a copy someone
  * owns, the GM's controls for that copy's progress.
  *
  * draft: the item rules being edited · ui: { e, q } selected evolution / quest · o: { L, F, resourceLabel, errors,
@@ -31,14 +29,13 @@ export function buildEvolutionConfigView(draft, ui, o) {
   const quests = evo.quests ?? [];
   const q = Math.min(ui.q ?? 0, Math.max(0, quests.length - 1));
   const quest = quests[q];
-  const words = rewardWords(evo.reward, { L, F, resourceLabel: o.resourceLabel ?? ((id) => id) });
   const others = list.filter((x) => x.id !== evo.id);
   const progress = o.progressFlag !== null && o.progressFlag !== undefined && o.savedIds?.has(evo.id) ? readProgress(o.progressFlag) : null;
   const st = progress ? evolutionStatus(evo, list, progress) : null;
   view.sel = {
     e, base, id: evo.id, name: evo.name, text: evo.text, img: evo.img, color: rarityColorVar(evo.rarity),
     rarities: rarityOpts(evo.rarity),
-    show: seg(`${base}.show`, SHOW, evo.show, (v) => L(`BUXA.Evo.Cfg.show.${v}`)),
+    show: seg(`${base}.show`, SHOW.filter((v) => v !== "noReward" || evo.show === "noReward"), evo.show, (v) => L(`BUXA.Evo.Cfg.show.${v}`)),
     needs: seg(`${base}.needs.mode`, ["all", "count"], evo.needs?.mode ?? "all", (v) => L(`BUXA.Evo.Cfg.needs.${v}`)),
     needsCount: evo.needs?.mode === "count", needsN: evo.needs?.n ?? 1,
     needsOf: F("BUXA.Evo.Cfg.ofQuests", { n: quests.filter((x) => !x.optional).length }),
@@ -48,8 +45,7 @@ export function buildEvolutionConfigView(draft, ui, o) {
     quests: quests.map((x, j) => ({ j, name: x.name || L("BUXA.Evo.Cfg.unnamedQuest"), rarity: L(`BUXA.Rarity.${x.rarity}`), color: x.look?.accent || rarityColorVar(x.look?.frame || x.rarity),
       type: x.type === "counter" ? F("BUXA.Evo.Cfg.counterOf", { n: x.need }) : L("BUXA.Evo.Cfg.check"), optional: x.optional, on: j === q, first: j === 0, last: j === quests.length - 1,
       bad: Boolean(Object.keys(o.errors ?? {}).find((k) => k.startsWith(`${base}.quests.${j}.`))) })),
-    reward: { text: words.join(" · "), empty: !words.length, look: { name: evo.reward?.look?.name ?? "", img: evo.reward?.look?.img ?? "", rarities: [{ value: "", label: L("BUXA.Evo.Cfg.keepRarity"), selected: !evo.reward?.look?.rarity }, ...rarityOpts(evo.reward?.look?.rarity ?? "").map((r) => ({ ...r, selected: r.value === evo.reward?.look?.rarity }))] } },
-    err: { name: err(`${base}.name`), needs: err(`${base}.needs.n`), after: err(`${base}.after`), reward: Object.entries(o.errors ?? {}).filter(([k]) => k.startsWith(`${base}.reward`)).map(([, m]) => m).join(" · ") },
+    err: { name: err(`${base}.name`), needs: err(`${base}.needs.n`), after: err(`${base}.after`) },
     quest: quest ? {
       j: q, base: `${base}.quests.${q}`, name: quest.name, text: quest.text, img: quest.img, need: quest.need, start: quest.start ?? 0, optional: quest.optional, counter: quest.type === "counter",
       type: seg(`${base}.quests.${q}.type`, ["check", "counter"], quest.type, (v) => L(`BUXA.Evo.Cfg.type.${v}`)),
@@ -75,37 +71,8 @@ export function buildEvolutionConfigView(draft, ui, o) {
 }
 
 /**
- * The reward's own draft: an empty item of the same kind holding only the reward's entries, so the Function cards
- * edit it unchanged. rewardBack() puts the entries back into the evolution (its new look stays as it was).
- */
-export function rewardDraft(base, e) {
-  const reward = base.evolutions?.[e]?.reward ?? {};
-  const out = { ...defaultItemRules(), kind: base.kind, rarity: base.rarity, typeLabel: base.typeLabel };
-  for (const key of LAYER_LISTS) out[key] = structuredClone(reward[key] ?? []);
-  if (base.kind === "branch") out.moves = structuredClone(reward.moves ?? []);
-  if (!out.onUse.length) delete out.onUse;
-  for (const key of ["attached", "things", "stacks"]) if (!out[key].length) delete out[key];
-  // Board 94: the reward page also sets the new name / picture / rarity, or what the item turns into.
-  out.evoLook = { ...(reward.look ?? {}) };
-  if (reward.becomes !== undefined) out.becomes = reward.becomes;
-  return out;
-}
-export function rewardBack(base, e, edited) {
-  const evos = structuredClone(base.evolutions);
-  const reward = {};
-  for (const key of LAYER_LISTS) if (Array.isArray(edited[key]) && edited[key].length) reward[key] = edited[key];
-  if (Array.isArray(edited.moves) && edited.moves.length) reward.moves = edited.moves;
-  const look = edited.evoLook !== undefined ? edited.evoLook : evos[e].reward?.look;
-  if (look && Object.keys(look).length) reward.look = look;
-  // Board 94: an evolution that turns the item into another one adds nothing to it.
-  if (edited.becomes !== undefined) { evos[e] = { ...evos[e], reward: { becomes: edited.becomes, ...(reward.look ? { look: reward.look } : {}) } }; return { ...base, evolutions: evos }; }
-  evos[e] = { ...evos[e], reward };
-  return { ...base, evolutions: evos };
-}
-
-/**
  * Clicks on the Evolutions page. deps: { scope, get(), set(next), ui() → { e, q }, select({ e, q }), newId(),
- *   editReward(e), act(kind, ...args) (GM progress on this copy), L }
+ *   act(kind, ...args) (GM progress on this copy), L }
  */
 export function wireEvolutionConfig(root, d) {
   d.scope.listen(root, "click", async (event) => {
@@ -151,20 +118,18 @@ export function wireEvolutionConfig(root, d) {
         return x;
       }));
     }
-    if (k === "img" || k === "qimg" || k === "banner" || k === "lookImg") {
-      const cur = k === "img" ? list[e].img : k === "lookImg" ? list[e].reward?.look?.img : k === "qimg" ? list[e].quests[q].img : list[e].quests[q].look?.banner;
+    if (k === "img" || k === "qimg" || k === "banner") {
+      const cur = k === "img" ? list[e].img : k === "qimg" ? list[e].quests[q].img : list[e].quests[q].look?.banner;
       const path = await pickImage({ current: cur ?? "", type: "image" });
       if (!path) return;
       return evoPut((x) => {
         if (k === "img") x.img = path;
-        else if (k === "lookImg") x.reward = { ...x.reward, look: { ...(x.reward.look ?? {}), img: path } };
         else if (k === "qimg") x.quests[q].img = path;
         else x.quests[q].look = { ...(x.quests[q].look ?? {}), banner: path };
         return x;
       });
     }
-    if (k === "clearImg") return evoPut((x) => { if (b.dataset.what === "banner") x.quests[q].look = { ...x.quests[q].look, banner: "" }; else if (b.dataset.what === "accent") x.quests[q].look = { ...x.quests[q].look, accent: "" }; else if (b.dataset.what === "lookImg") x.reward = { ...x.reward, look: { ...(x.reward.look ?? {}), img: "" } }; return x; });
-    if (k === "reward") return d.editReward(e);
+    if (k === "clearImg") return evoPut((x) => { if (b.dataset.what === "banner") x.quests[q].look = { ...x.quests[q].look, banner: "" }; else if (b.dataset.what === "accent") x.quests[q].look = { ...x.quests[q].look, accent: "" }; return x; });
     if (k === "gm") return d.act(b.dataset.act, list[e].id, b.dataset.quest ?? null, b);
   });
 }

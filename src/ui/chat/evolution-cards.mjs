@@ -1,7 +1,6 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { evolutionStatus, questProgress } from "../../core/items/evolutions.mjs";
-import { rewardWords } from "../base/evolution-words.mjs";
 import { notices } from "../base/notices.mjs";
 
 const TEMPLATE = `${TEMPLATE_ROOT}/chat/evolution-card.hbs`;
@@ -10,11 +9,11 @@ const TEMPLATE = `${TEMPLATE_ROOT}/chat/evolution-card.hbs`;
  * Evolution Quests in chat (board 70 C).
  * - "Quest finished" (whispered to the GMs): who, whose item, which evolution, progress; Approve / Reject.
  * - "Evolution ready" (GMs): Unlock / Not yet.
- * - "Evolution unlocked" (everyone): the evolution in its rarity and what it gives.
+ * - "Quest line complete" (everyone): the quest line in its rarity (it changes nothing on the item).
  * Only a GM sees the buttons; a settled card shows the result and can never be used again (flag `evoCard.done`).
  * Hook: renderChatMessageHTML(message, html) (client/documents/chat-message.mjs:449, V14).
  */
-export function createEvolutionCards({ env, resourceLabel = (id) => id }) {
+export function createEvolutionCards({ env }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const CM = () => env.CONFIG.ChatMessage.documentClass;
@@ -27,7 +26,6 @@ export function createEvolutionCards({ env, resourceLabel = (id) => id }) {
     const st = evolutionStatus(evo, rules.evolutions, progress);
     const rarity = quest && !unlocked ? quest.rarity : evo.rarity;
     const qp = quest ? questProgress(quest, progress, evoId) : null;
-    const reward = rewardWords(evo.reward, { L, F, resourceLabel }).join(" · ");
     const meta = unlocked
       ? [{ icon: "user", text: [item.actor?.name, item.name].filter(Boolean).join(" · ") }]
       : [
@@ -42,7 +40,6 @@ export function createEvolutionCards({ env, resourceLabel = (id) => id }) {
       label: L(unlocked ? "BUXA.Evo.Card.unlocked" : kind === "quest" ? "BUXA.Evo.Card.quest" : "BUXA.Evo.Card.ready"),
       title: quest && !unlocked ? quest.name : evo.name,
       progress: unlocked ? "" : qp ? (quest.type === "counter" ? `${qp.value} / ${qp.max}` : L("BUXA.Evo.Done")) : `${st.approved} / ${st.needed}`,
-      reward: unlocked || kind === "evolution" ? reward : "",
       meta: meta.filter((m) => m.text),
       buttons: unlocked || settled ? [] : kind === "quest"
         ? [{ act: "approve", label: L("BUXA.Evo.Act.approve"), primary: true }, { act: "reject", label: L("BUXA.Evo.Act.reject") }]

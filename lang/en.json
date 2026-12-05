@@ -76,7 +76,7 @@
         "write-failed": "Could not save. Try again.",
         "busy": "Someone else changed this character at the same time. Try again.",
         "granted": "This came from a skill tree: it stays with the character (only the GM can remove it).",
-        "evolving": "This has evolution progress: it can only move as a whole stack."
+        "evolving": "This has quest progress: it can only move as a whole stack."
       },
       "InvestedShort": "Invested",
       "LinkPlayers": "Link players",
@@ -670,10 +670,7 @@
         "stale": "Showing the last valid version — fix the problems to update it.",
         "hint": "Unsaved changes appear here as you edit. Nothing is saved until you press Save.",
         "show": "Show preview",
-        "hide": "Hide preview",
-        "now": "Now",
-        "evolved": "Evolved",
-        "after": "After"
+        "hide": "Hide preview"
       },
       "PreviewLabel": "Preview",
       "SecretCount": "{n} secret",
@@ -801,7 +798,7 @@
         "nCells": "+{n} cells",
         "nEffects": "{n} attached",
         "nCompartments": "{n} compartments",
-        "nEvolutions": "{n} steps",
+        "nEvolutions": "{n} quest lines",
         "noMatch": "No setting by that name",
         "nBonusesOne": "1 bonus",
         "nRulesOne": "1 rule",
@@ -811,7 +808,7 @@
         "nCellsOne": "+1 cell",
         "nEffectsOne": "1 attached",
         "nCompartmentsOne": "1 compartment",
-        "nEvolutionsOne": "1 step",
+        "nEvolutionsOne": "1 quest line",
         "key": "Ctrl F"
       },
       "DiceKindLabel": "Makes",
@@ -1441,7 +1438,7 @@
         "no-token": "Your character has no token on this scene",
         "not-allowed": "You are not allowed to do that",
         "granted": "This came from a skill tree: it stays with the character (only the GM can remove it).",
-        "evolving": "This has evolution progress: it can only move as a whole stack.",
+        "evolving": "This has quest progress: it can only move as a whole stack.",
         "timeout": "The GM did not answer in time. It may still have happened: check before trying again.",
         "failed": "That did not work. Nothing was changed.",
         "changed": "Someone changed it at the same moment. Try again.",
@@ -1523,7 +1520,7 @@
         "move-gm": "Only the GM can move items on the map. Drop it on your inventory to pick it up.",
         "select-token": "Select a token first",
         "granted": "This came from a skill tree: it stays with the character (only the GM can remove it).",
-        "evolving": "This has evolution progress: it can only move as a whole stack.",
+        "evolving": "This has quest progress: it can only move as a whole stack.",
         "dna": "DNA cannot be dropped or given: it is managed in the DNA tab.",
         "locked": "That item is locked in place.",
         "for-sale": "Buy it first (right-click)."
@@ -2640,7 +2637,7 @@
         "changed": "It changed meanwhile. Try again.",
         "bad-point": "That is not a place on the map.",
         "granted": "This came from a skill tree: it stays with the character (only the GM can remove it).",
-        "evolving": "This has evolution progress: it can only move as a whole stack.",
+        "evolving": "This has quest progress: it can only move as a whole stack.",
         "no-gm": "No GM is connected right now.",
         "timeout": "The GM did not answer in time. It may still have happened: check before trying again.",
         "dna": "DNA cannot be dropped or given: it is managed in the DNA tab."
@@ -3228,7 +3225,7 @@
         "bad-amount": "Type a whole number.",
         "no-effect": "Pick an effect.",
         "granted": "This came from a skill tree: it stays with the character (only the GM can remove it).",
-        "evolving": "This has evolution progress: it can only move as a whole stack."
+        "evolving": "This has quest progress: it can only move as a whole stack."
       },
       "NoSelection": "Select tokens on the map first.",
       "Apply": "Apply",
@@ -4540,7 +4537,11 @@
       "WithPoints": "{n} with points",
       "NoPoints": "nobody has points"
     },
-    "MusicBar": { "Mute": "Mute music for me", "Unmute": "Unmute music", "Volume": "Music volume (only for me)" },
+    "MusicBar": {
+      "Mute": "Mute music for me",
+      "Unmute": "Unmute music",
+      "Volume": "Music volume (only for me)"
+    },
     "Party": {
       "Button": "Party",
       "Title": "Party",
@@ -4849,69 +4850,53 @@
     "Evo": {
       "Card": {
         "quest": "Quest finished",
-        "ready": "Evolution ready",
-        "unlocked": "Evolution unlocked"
+        "ready": "Quest line ready",
+        "unlocked": "Quest line complete"
       },
       "Act": {
         "approve": "Approve",
         "reject": "Reject",
-        "unlock": "Unlock",
+        "unlock": "Complete",
         "decline": "Not yet"
       },
       "Res": {
         "approved": "Approved by {gm}",
         "rejected": "Rejected by {gm}; the progress is kept",
-        "unlocked": "Unlocked by {gm}",
+        "unlocked": "Completed by {gm}",
         "declined": "Not yet ({gm}); the approved quests stay approved",
         "stale": "Already settled"
       },
       "Tell": {
         "approve": "The GM approved “{name}”.",
         "reject": "The GM did not approve “{name}” yet. Your progress is kept.",
-        "decline": "The GM is not unlocking “{name}” yet. Your approved quests stay approved."
+        "decline": "The GM is not completing “{name}” yet. Your approved quests stay approved."
       },
       "Approved": "{n} of {m} approved",
       "Done": "Done",
-      "Words": {
-        "onUse": "{amount} {resource} when used",
-        "effects": "{n} effects",
-        "things": "gives {n} items",
-        "stacks": "{n} stack rules",
-        "moves": "{n} new moves",
-        "name": "becomes {name}",
-        "rarity": "becomes {rarity}",
-        "img": "a new look",
-        "effectsOne": "an effect",
-        "thingsOne": "gives an item",
-        "stacksOne": "a stack rule",
-        "movesOne": "a new move"
-      },
       "Why": {
-        "missing": "That item or evolution is gone.",
+        "missing": "That item or quest line is gone.",
         "not-owner": "Only its owner can do that.",
         "gm-only": "Only the GM can do that.",
         "closed": "This quest can't be changed now.",
         "not-done": "The goal isn't reached yet.",
         "not-ready": "Not enough quests are approved yet.",
-        "after": "Another evolution must be unlocked first.",
-        "excludes": "It can't be had together with an unlocked evolution.",
-        "already": "Already unlocked.",
+        "after": "Another quest line must be completed first.",
+        "excludes": "It can't be done together with a completed quest line.",
+        "already": "Already complete.",
         "busy": "Someone else changed it; try again.",
         "write-failed": "The change could not be saved.",
         "full": "At most 12 quests can be pinned."
       },
       "Sheet": {
-        "cap": "Evolutions",
-        "count": "{n} of {m} unlocked",
+        "cap": "Quest lines",
+        "count": "{n} of {m} complete",
         "needsAll": "needs all {n}",
         "needsAny": "needs any {n} of {m}",
-        "unlocked": "Unlocked",
-        "asked": "Waiting for the GM to unlock",
+        "unlocked": "Complete",
+        "asked": "Waiting for the GM to complete it",
         "after": "After “{name}”",
-        "excluded": "Can't be had with an unlocked evolution",
+        "excluded": "Can't be done with a completed quest line",
         "questsHidden": "Quests hidden",
-        "reward": "Reward: {reward}",
-        "rewardHidden": "Reward hidden",
         "customLook": "Quest",
         "optional": "optional",
         "opensAfter": "Opens when “{name}” is approved",
@@ -4923,7 +4908,7 @@
         "pin": "Pin to the screen",
         "secret": "Secret",
         "sent": "Sent to the GM.",
-        "ready": "Ready to unlock.",
+        "ready": "Ready to complete.",
         "askUnlock": "Ask the GM"
       },
       "Track": {
@@ -4934,23 +4919,23 @@
       "Tab": {
         "item": "Item",
         "skill": "Skill",
-        "evolutions": "Evolutions"
+        "evolutions": "Quests"
       },
       "Cfg": {
-        "group": "Evolutions",
-        "desc": "Hidden upgrades unlocked by quests. Players count their own progress; you approve each quest, then unlock the evolution.",
-        "add": "Evolution",
-        "empty": "No evolutions yet. Add one to give this item hidden upgrades that players unlock with quests.",
+        "group": "Quests",
+        "desc": "Quest lines on this item. Players count their own progress; you approve each quest, then mark the quest line complete. It changes nothing on the item by itself: change the item yourself when it is done.",
+        "add": "Quest line",
+        "empty": "No quest lines yet. Add one to give players quests to track on this item.",
         "unnamed": "Unnamed",
         "unnamedQuest": "Unnamed quest",
-        "newName": "New evolution",
+        "newName": "New quest line",
         "newQuest": "New quest",
-        "evolution": "The evolution",
+        "evolution": "The quest line",
         "remove": "Remove",
         "rarity": "Rarity",
         "picture": "Picture",
         "story": "Story",
-        "rules": "How it unlocks",
+        "rules": "How it completes",
         "playersSee": "Players see",
         "needsLbl": "Needs",
         "inOrder": "In order",
@@ -4960,7 +4945,6 @@
         "notWith": "Not with",
         "show": {
           "all": "Everything",
-          "noReward": "No reward",
           "nameOnly": "Name only",
           "secret": "Secret"
         },
@@ -4978,14 +4962,6 @@
         "addCheck": "Checkbox quest",
         "counterOf": "counter · {n}",
         "check": "checkbox",
-        "reward": "Reward",
-        "editReward": "Edit reward",
-        "rewardEmpty": "Nothing yet. Edit the reward to add bonuses, dice, ★ lines, effects, things it gives or stack rules.",
-        "newRarity": "New rarity",
-        "keepRarity": "Keep its rarity",
-        "keepName": "Keep its name",
-        "newPicture": "New picture",
-        "keepPicture": "Keeps its picture",
         "clear": "Clear",
         "typeLbl": "Type",
         "type": {
@@ -5001,13 +4977,13 @@
         "pictures": "Pictures",
         "banner": "Banner",
         "optional": "Optional",
-        "optionalHint": "Never counted for the unlock.",
+        "optionalHint": "Never counted to complete it.",
         "thisCopy": "This copy",
-        "saveFirst": "Save to start tracking this evolution on this copy.",
+        "saveFirst": "Save to start tracking this quest line on this copy.",
         "state": {
           "locked": "Locked",
           "asked": "Waiting for you",
-          "unlocked": "Unlocked"
+          "unlocked": "Complete"
         },
         "qstate": {
           "open": "open",
@@ -5015,23 +4991,10 @@
           "approved": "approved"
         },
         "reset": "Reset",
-        "unlockNow": "Unlock now",
-        "lockAgain": "Lock again",
+        "unlockNow": "Mark complete",
+        "lockAgain": "Not complete",
         "reveal": "Reveal to the player",
         "hide": "Hide again",
-        "rewardOf": "Editing the reward of",
-        "rewardSay": "Everything on these pages is added to the item when it unlocks.",
-        "done": "Done",
-        "lookName": "New name",
-        "whenUnlocks": "When it unlocks",
-        "mode": {
-          "upgrade": "Upgrade this one",
-          "becomes": "Turn into another"
-        },
-        "becomes": "Turns into",
-        "pickBecomes": "Pick an item or skill",
-        "becomesHint": "When the evolution unlocks, this is swapped for the one picked here. It keeps its place (equipped, slot, hotbar); the new one brings its own dice, bonuses and powers.",
-        "upgradeHint": "Then add what it gains on the pages on the left: dice, bonuses, stacks, powers, effects. They add on top of what it has.",
         "read": "Done by",
         "by": {
           "hand": "By hand",
@@ -6047,7 +6010,7 @@
         "summons": "summons",
         "aura": "aura",
         "stock": "stock",
-        "evolution": "evolution",
+        "evolution": "quest line",
         "unlocks": "unlocks",
         "resets": "resets",
         "earns": "earns points",

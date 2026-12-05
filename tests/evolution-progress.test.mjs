@@ -50,7 +50,7 @@ describe("evolution progress (board 70, part 3)", () => {
     expect(prog(item).evolutions.div.quests.frag.state).toBe("approved");
   });
 
-  it("Reject keeps the progress; the last approval sends the Unlock card; Unlock adds the reward and tells everyone", async () => {
+  it("Reject keeps the progress; the last approval sends the Complete card; Complete changes nothing on the item (an old reward included) and tells everyone", async () => {
     const { svc, item, cards, who } = setup();
     await svc.set(item, "div", "trial", 1);
     await svc.finish(item, "div", "trial");
@@ -64,7 +64,7 @@ describe("evolution progress (board 70, part 3)", () => {
     expect(prog(item).evolutions.div.state).toBe("asked");
     expect((await svc.decide(item, "div", "unlock", { expectAsked: true })).ok).toBe(true);
     expect(cards.unlocked).toHaveBeenCalledOnce();
-    expect(readPlayedRules(item._source.flags[M]).increases.map((i) => i.id)).toEqual(["evo-div-hp"]);
+    expect(readPlayedRules(item._source.flags[M]).increases).toEqual([]);
     expect((await svc.decide(item, "div", "unlock")).reason).toBe("already");
   });
 

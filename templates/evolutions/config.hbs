@@ -48,22 +48,6 @@
           <div class="bxf-evc__adds"><button type="button" class="bxf-btn bxf-btn--quiet" data-evo-cfg="addQuest" data-type="counter"><i class="fa-solid fa-plus" inert></i>{{localize "BUXA.Evo.Cfg.addCounter"}}</button><button type="button" class="bxf-btn bxf-btn--quiet" data-evo-cfg="addQuest" data-type="check"><i class="fa-solid fa-plus" inert></i>{{localize "BUXA.Evo.Cfg.addCheck"}}</button></div>
         </div>
       </div>
-
-      <div class="bxf-card2">
-        <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.Evo.Cfg.reward"}}</div></div>
-          <button type="button" class="bxf-btn bxf-btn--primary" data-evo-cfg="reward"><i class="fa-solid fa-pen" inert></i>{{localize "BUXA.Evo.Cfg.editReward"}}</button></div>
-        <div class="bxf-card2__body bxf-evc__reward">
-          <p class="bxf-evc__words{{#if reward.empty}} is-empty{{/if}}">{{#if reward.empty}}{{localize "BUXA.Evo.Cfg.rewardEmpty"}}{{else}}<i class="fa-solid fa-gift" inert></i>{{reward.text}}{{/if}}</p>
-          {{#if err.reward}}<p class="bxf-field-error">{{err.reward}}</p>{{/if}}
-          <div class="bxf-evc__looks">
-            <label class="bxf-field"><span>{{localize "BUXA.Evo.Cfg.lookName"}}</span><input type="text" maxlength="80" data-path="{{base}}.reward.look.name" value="{{reward.look.name}}" placeholder="{{localize "BUXA.Evo.Cfg.keepName"}}"></label>
-            <label class="bxf-field"><span>{{localize "BUXA.Evo.Cfg.newRarity"}}</span><select data-path="{{base}}.reward.look.rarity">{{#each reward.look.rarities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            <div class="bxf-field"><span>{{localize "BUXA.Evo.Cfg.newPicture"}}</span>
-              <div class="bxf-evc__imgrow"><button type="button" class="bxf-evc__thumb" data-evo-cfg="lookImg" aria-label="{{localize "BUXA.Evo.Cfg.newPicture"}}">{{#if reward.look.img}}<img src="{{reward.look.img}}" alt="">{{else}}<i class="fa-regular fa-image" inert></i>{{/if}}</button>
-                <span class="bxf-evc__hint">{{#if reward.look.img}}{{reward.look.img}}{{else}}{{localize "BUXA.Evo.Cfg.keepPicture"}}{{/if}}</span>{{#if reward.look.img}}<button type="button" class="bxf-ibtn" data-evo-cfg="clearImg" data-what="lookImg" aria-label="{{localize "BUXA.Evo.Cfg.clear"}}"><i class="fa-solid fa-xmark" inert></i></button>{{/if}}</div></div>
-          </div>
-        </div>
-      </div>
     </div>
 
     <div class="bxf-evc__side">

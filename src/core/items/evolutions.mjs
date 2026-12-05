@@ -1,13 +1,14 @@
 /**
- * Evolution Quests (boards 70 A-D, owner 2026-11-22). Pure.
- * Item or skill → Evolutions → Quests → the Evolution's reward. An Evolution is the upgrade; its quests unlock it.
+ * Quest lines (boards 70 A-D, owner 2026-11-22; reworked 2026-12-05). Pure. Code names stay "evolution".
+ * Item or skill → Quest lines → Quests. A quest line is finished ("unlocked" in the data) once enough quests are
+ * approved; it changes nothing on the item by itself (the GM changes the item by hand).
  *
  * Setup lives in the item's rules (rules.evolutions, GM only). Progress lives in its own versioned flag on the same
  * item (flags.buxaframework.evolution), so a player's counter never touches the setup and every owned copy has its own.
  *
  * evolution = { id, name, text, img, rarity, look, show, needs: { mode: "all" | "count", n }, inOrder, after, excludes,
- *               reward: layer, quests: [quest] }
- *   show: "all" | "noReward" (reward hidden) | "nameOnly" (name and story only) | "secret" (not shown until the GM
+ *               quests: [quest] }   (reward: an old one, kept, never used)
+ *   show: "all" | "noReward" (old: reads as "all") | "nameOnly" (name and story only) | "secret" (not shown until the GM
  *         reveals it or its "after" evolution is unlocked). Once unlocked, everything shows.
  *   needs: all non-optional quests, or any n of them. inOrder: a quest opens when the ones above it are approved.
  *   after: another evolution that must be unlocked first. excludes: evolutions it can't be had together with.
@@ -16,9 +17,6 @@
  *   by: "read" | "quest" (board 101: done by reading `read`, or when the journal quest `quest` is marked done;
  *   missing = by hand, or by reading when `read` is set — quests saved before board 101).
  * look = { accent?: "#rrggbb", frame?: rarity, banner?: path }   (missing parts: the rarity's own look)
- * layer = the reward: { increases, dice, effects, attached, things, stacks, onUse, moves, look: { name, img, rarity } }
- *         (any part optional), the same entries the item itself can have, added on top once unlocked.
- *         Or { becomes: uuid } (board 94): the item or skill is swapped for that world item when it unlocks.
  *
  * progress = { schemaVersion: 1, rev, evolutions: { [id]: { state: "locked" | "asked" | "unlocked", revealed,
  *              quests: { [id]: { value, state: "open" | "asked" | "approved" } } } } }
@@ -33,14 +31,12 @@ export const EVOLUTION_VERSION = 1;
 export const EVO_LIMITS = Object.freeze({ evolutions: 12, quests: 12, name: 80, text: 4000, need: 9999, path: 400 });
 export const SHOW = Object.freeze(["all", "noReward", "nameOnly", "secret"]);
 export const QUEST_TYPES = Object.freeze(["check", "counter"]);
-/** Reward parts: lists added after the item's own (ids prefixed so they never collide). */
-export const LAYER_LISTS = Object.freeze(["increases", "dice", "effects", "attached", "things", "stacks", "onUse"]);
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const isText = (v, max) => typeof v === "string" && v.length <= max;
 const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 
 export const newQuest = (id, type = "counter") => ({ id, name: "", text: "", img: "", rarity: "common", look: {}, type, need: type === "counter" ? 10 : 1, start: 0, optional: false });
-export const newEvolution = (id) => ({ id, name: "", text: "", img: "", rarity: "rare", look: {}, show: "all", needs: { mode: "all", n: 1 }, inOrder: false, after: "", excludes: [], reward: {}, quests: [] });
+export const newEvolution = (id) => ({ id, name: "", text: "", img: "", rarity: "rare", look: {}, show: "all", needs: { mode: "all", n: 1 }, inOrder: false, after: "", excludes: [], quests: [] });
 
 function validateLook(look, f, err) {
   if (look === undefined) return;
@@ -50,11 +46,8 @@ function validateLook(look, f, err) {
   if (look.banner !== undefined && !isText(look.banner, EVO_LIMITS.path)) err(`${f}.banner`, "a picture path");
 }
 
-/**
- * Problems with rules.evolutions (missing = none). validateLayer(layer) → ["field: message"] checks a reward with the
- * item rules validator (passed in: rules.mjs imports this file).
- */
-export function evolutionErrors(list, validateLayer) {
+/** Problems with rules.evolutions (missing = none). An old reward is kept as it is and not checked. */
+export function evolutionErrors(list) {
   const errors = [];
   const err = (f, m) => errors.push(`${f}: ${m}`);
   if (list === undefined) return errors;
@@ -75,20 +68,6 @@ export function evolutionErrors(list, validateLayer) {
     if (typeof e.inOrder !== "boolean") err(`${f}.inOrder`, "on or off");
     if (e.after && (!ids.has(e.after) || e.after === e.id)) err(`${f}.after`, "another evolution of this item");
     if (!Array.isArray(e.excludes) || e.excludes.some((x) => !ids.has(x) || x === e.id)) err(`${f}.excludes`, "other evolutions of this item");
-    if (!isPlainObject(e.reward)) err(`${f}.reward`, "a reward");
-    else if (e.reward.becomes !== undefined && !(typeof e.reward.becomes === "string" && e.reward.becomes && e.reward.becomes.length <= EVO_LIMITS.path)) err(`${f}.reward.becomes`, "pick what it turns into");
-    else {
-      for (const m of validateLayer(e.reward)) errors.push(`${f}.reward.${m}`);
-      const lk = e.reward.look;
-      if (lk !== undefined) {
-        if (!isPlainObject(lk)) err(`${f}.reward.look`, "an object");
-        else {
-          if (lk.name !== undefined && !isText(lk.name, EVO_LIMITS.name)) err(`${f}.reward.look.name`, "a name");
-          if (lk.img !== undefined && !isText(lk.img, EVO_LIMITS.path)) err(`${f}.reward.look.img`, "a picture path");
-          if (lk.rarity !== undefined && lk.rarity !== "" && !RARITIES.includes(lk.rarity)) err(`${f}.reward.look.rarity`, "a rarity");
-        }
-      }
-    }
     if (!Array.isArray(e.quests) || e.quests.length > EVO_LIMITS.quests) return err(`${f}.quests`, `up to ${EVO_LIMITS.quests} quests`);
     const qids = new Set();
     e.quests.forEach((q, j) => {
@@ -166,56 +145,15 @@ export function evolutionStatus(evo, all, progress) {
 
 /**
  * What one viewer may see of an evolution. The GM sees everything. → null (not shown) |
- * { quests: bool, reward: bool } (name and story always, when shown)
+ * { quests: bool } (name and story always, when shown)
  */
 export function visibleParts(evo, all, progress, isGM) {
-  if (isGM) return { quests: true, reward: true };
+  if (isGM) return { quests: true };
   const p = evoProg(progress, evo.id);
-  if (p.state === "unlocked") return { quests: true, reward: true };
+  if (p.state === "unlocked") return { quests: true };
   if (evo.show === "secret" && !p.revealed && !(evo.after && evoProg(progress, evo.after).state === "unlocked")) return null;
-  if (evo.show === "nameOnly") return { quests: false, reward: false };
-  return { quests: true, reward: evo.show === "all" };
-}
-
-const prefixed = (evoId, entry) => (isPlainObject(entry) && typeof entry.id === "string" ? { ...entry, id: `evo-${evoId}-${entry.id}` } : entry);
-
-/**
- * The item as it plays: its own rules plus the rewards of every unlocked evolution, in the evolutions' order
- * (never written back; locking one again takes its reward away). rules: validated item rules or null.
- */
-export function applyEvolutions(rules, progress) {
-  if (!rules || !Array.isArray(rules.evolutions) || !rules.evolutions.length) return rules;
-  const open = rules.evolutions.filter((e) => evoProg(progress, e.id).state === "unlocked");
-  if (!open.length) return rules;
-  const out = deepClone(rules);
-  for (const e of open) {
-    const r = e.reward ?? {};
-    for (const key of LAYER_LISTS) {
-      if (!Array.isArray(r[key]) || !r[key].length) continue;
-      out[key] = [...(Array.isArray(out[key]) ? out[key] : []), ...r[key].map((x) => prefixed(e.id, x))];
-    }
-    if (Array.isArray(r.moves) && r.moves.length) out.moves = [...new Set([...(out.moves ?? []), ...r.moves])];
-    if (r.look?.rarity) out.rarity = r.look.rarity;
-  }
-  return out;
-}
-
-/** The reward's new name and picture, if an unlocked evolution changes them (the last one wins). */
-export function evolvedLook(rules, progress) {
-  const look = {};
-  for (const e of rules?.evolutions ?? []) {
-    if (evoProg(progress, e.id).state !== "unlocked") continue;
-    if (e.reward?.look?.name) look.name = e.reward.look.name;
-    if (e.reward?.look?.img) look.img = e.reward.look.img;
-  }
-  return look;
-}
-
-/** Which evolution an entry of the played rules came from (its id is prefixed), or null. */
-export function evolutionOfEntry(rules, entryId) {
-  const m = /^evo-(.+?)-/.exec(String(entryId ?? ""));
-  if (!m) return null;
-  return (rules?.evolutions ?? []).find((e) => entryId.startsWith(`evo-${e.id}-`)) ?? null;
+  if (evo.show === "nameOnly") return { quests: false };
+  return { quests: true };
 }
 
 // ---- Changes (pure: progress in, progress out). Each returns { ok, progress } or { ok: false, reason }. ----
