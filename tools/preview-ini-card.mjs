@@ -1,0 +1,21 @@
+// Preview of the "Roll initiative" chat card (owner 2026-12-05) in the chat log width → design/previews/ini-card.png
+import { readFileSync, writeFileSync } from "node:fs";
+import { pathToFileURL, fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+import { iniPromptView, iniPromptHtml } from "../src/ui/combat/ini-prompt.mjs";
+import { foundryHead, BODY_CLASSES, lintLayout } from "./ui-harness.mjs";
+const root = fileURLToPath(new URL("..", import.meta.url));
+const en = JSON.parse(readFileSync(`${root}lang/en.json`, "utf8"));
+const L = (k) => k.split(".").reduce((o, x) => o?.[x], en) ?? k;
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const cards = [iniPromptView({ name: "Aria Vel", initiative: null, canRoll: true }, 2, { L }), iniPromptView({ name: "Borin Stonehammer", initiative: null, canRoll: false }, -1, { L }), iniPromptView({ name: "Aria Vel", initiative: 17 }, 2, { L })];
+const msg = (h) => `<li class="chat-message message flexcol"><header class="message-header flexrow"><h4 class="message-sender">Aria Vel</h4></header><div class="message-content">${h}</div></li>`;
+const html = `<!doctype html><html><head><meta charset="utf-8">${foundryHead(root)}<style>body{margin:0;background:#1b1d24;display:block;padding:12px}</style></head><body class="${BODY_CLASSES}"><div id="chat" style="width:300px"><ol class="chat-log">${cards.map((v) => msg(iniPromptHtml(v, { L, esc }))).join("")}</ol></div></body></html>`;
+writeFileSync(`${root}design/previews/ini-card.html`, html);
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 340, height: 420 } });
+await p.goto(pathToFileURL(`${root}design/previews/ini-card.html`).href); await p.waitForTimeout(500);
+await p.screenshot({ path: `${root}design/previews/ini-card.png` });
+const problems = await lintLayout(p, ".bxf-inicard");
+await b.close();
+console.log(problems.length ? problems.join("\n") : "Layout check passed. Browser preview with Foundry CSS, not Foundry itself.");

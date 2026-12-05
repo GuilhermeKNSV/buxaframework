@@ -6426,6 +6426,13 @@
       "Stole": "{n} {resource} stolen",
       "StoleNone": "no {resource} left to steal",
       "Cancelled": "advantage and disadvantage cancel"
+    },
+    "Ini": {
+      "Title": "Initiative",
+      "Ask": "roll to join the turn order",
+      "Waiting": "waiting for their roll",
+      "Rolled": "rolled",
+      "Gone": "No longer in this fight."
     }
   }
 }

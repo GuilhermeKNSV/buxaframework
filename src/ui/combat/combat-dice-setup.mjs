@@ -7,6 +7,7 @@ import { readCategories, rollModeSources } from "../../core/categories/categorie
 import { createCategoryBoost } from "../../services/category-boost.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
 import { installCombatCards } from "../chat/combat-card-setup.mjs";
+import { installIniPrompt } from "./ini-prompt.mjs";
 import { installDiceLayer } from "./dice-layer.mjs";
 import { openModeStrip } from "../hotbar/attack-ring.mjs";
 
@@ -103,6 +104,8 @@ export function setupCombatDice({ env, runtime, progression, resources, effects,
     if (!res.ok) notify.warn(why(res.reason));
     return res;
   }
+  // Owner 2026-12-05: a player whose character joins a fight without initiative gets "Roll initiative" in chat.
+  installIniPrompt({ env });
   installCombatCards({ env, flow, defaults, why, notify, resourceLabel: (id) => (runtime.registry.get("progression")?.resources ?? []).find((r) => r.id === id)?.label ?? id });
   installDiceLayer({ env, flow, settings: defaults, enabled, why, notify });
   const attacksFor = (item) => (enabled() ? attacksOf(rulesOf(item)) : []);
