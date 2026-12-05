@@ -109,7 +109,7 @@ export function createGmDrawer({ env, tools, reveal, zones = null, summons = nul
     root.innerHTML = `<div class="bxf-gmd__card" role="dialog" aria-label="${L("BUXA.Gm.Title")}">
       <div class="bxf-gmd__head"><span>${L("BUXA.Gm.Title")}</span><button type="button" class="bxf-gmd__x" data-gmx aria-label="${L("BUXA.Gm.Close")}"><i class="fa-solid fa-xmark" inert></i></button></div>
       <div class="bxf-gmd__tabs" role="tablist">${TABS.map(([k]) => `<button type="button" role="tab" class="bxf-gmd__tab${k === tab ? " is-on" : ""}" aria-selected="${k === tab}" data-gmtab="${k}">${svg(k)}<span>${L(`BUXA.Gm.Tab.${k}`)}</span></button>`).join("")}</div>
-      <div class="bxf-gmd__body">${body()}</div></div>`;
+      <div class="bxf-gmd__body">${(() => { try { return body(); } catch (e) { env.console?.warn?.("Buxa | GM drawer", e); return ""; } })()}</div></div>`;
   }
 
   // One action at a time: a double click must not level up, award or rest twice.
@@ -142,7 +142,8 @@ export function createGmDrawer({ env, tools, reveal, zones = null, summons = nul
     pull.addEventListener("click", () => setOpen(!open));
     // The selection line follows the tokens the GM selects.
     env.Hooks?.on("controlToken", () => { if (open && ["chars", "fx"].includes(tab)) draw(); });
-    env.Hooks?.on("updateRegion", () => { if (open && tab === "scene") draw(); });
+    // Owner 2026-12-05: the Scene tab follows the scene being viewed, and redraws when its regions change.
+    for (const h of ["updateRegion", "createRegion", "deleteRegion", "canvasReady"]) env.Hooks?.on(h, () => { if (open && tab === "scene") draw(); });
     env.Hooks?.on("updateScene", () => { if (open && tab === "scene") draw(); });
     root = doc.createElement("div");
     root.className = "bxf bxf-gmd";

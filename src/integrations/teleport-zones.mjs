@@ -178,26 +178,29 @@ export function createTeleportZones({ env, gateway, authority = null, L, F, noti
   }
 
   /* GM drawer: list, link and configure. */
+  // The scene the GM is looking at (set as soon as a view starts, before the canvas is ready), not the active one.
+  const viewed = () => env.game.scenes?.viewed ?? scene();
   const nameOfRegion = (r) => r?.name || L("BUXA.Zone.Unnamed");
   /** A link's name in the drawer: the region, with its scene when it is another one. */
   const linkName = (to, here) => {
-    const r = regionAt(zoneRef(to, here.id));
+    const r = here ? regionAt(zoneRef(to, here.id)) : null;
     if (!r) return L("BUXA.Zone.Gone");
-    return r.parent === here ? nameOfRegion(r) : `${r.parent.navName || r.parent.name} · ${nameOfRegion(r)}`;
+    return r.parent?.id === here.id ? nameOfRegion(r) : `${r.parent.navName || r.parent.name} · ${nameOfRegion(r)}`;
   };
   const rows = () => {
-    const here = scene();
-    const zones = zonesOf();
+    const here = viewed();
+    if (!here) return [];
+    const zones = zonesOf(here);
     return zoneRows(zones, (id) => nameOfRegion(zones.get(id)?.doc)).map((row) => (row.zone ? { ...row, toName: linkName(row.zone.to, here) } : row));
   };
   /** "Goes to": this scene's regions, then every other scene's (owner 2026-12-05). */
   const targets = (selfId) => {
-    const here = scene();
+    const here = viewed();
     const scenes = [...(env.game.scenes ?? [])].map((s) => ({ id: s.id, name: s.navName || s.name, regions: [...(s.regions ?? [])].map((r) => ({ id: r.id, name: nameOfRegion(r) })) }));
     return zoneTargets(scenes, here?.id, selfId, L("BUXA.Zone.ThisScene"));
   };
   async function save(id, input) {
-    const here = scene();
+    const here = viewed();
     const r = here?.regions?.get(id);
     if (!r) return notify("warn", L("BUXA.Zone.Gone"));
     const name = typeof input.name === "string" ? input.name.trim().slice(0, 80) : "";

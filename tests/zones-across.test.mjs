@@ -94,3 +94,26 @@ describe("GM: moving a token to another scene", () => {
     expect(await world({ owner: false }).tp.crossNow(payload, "p1")).toEqual({ ok: false, reason: "not-owner" });
   });
 });
+
+describe("GM drawer: which scene's zones", () => {
+  const region = (id, name, parent, to) => ({ id, name, uuid: `Scene.${parent.id}.Region.${id}`, parent, _source: { flags: to ? { buxaframework: { zone: flag(to) } } : {} } });
+  // Like a Foundry Collection: get by id, iterate the documents.
+  const coll = (docs, extra = {}) => Object.assign(new Map(docs.map((d) => [d.id, d])), { [Symbol.iterator]() { return this.values(); } }, extra);
+  function make(viewed, canvasScene) {
+    const den = { id: "D", name: "Den" };
+    den.regions = coll([region("d1", "Door", den, "Scene.V.Region.v1")]);
+    const village = { id: "V", name: "Village" };
+    village.regions = coll([region("v1", "Gate", village, "Scene.D.Region.d1")]);
+    const scenes = coll([den, village], { viewed: viewed === "D" ? den : viewed === "V" ? village : null });
+    const env = { document: {}, game: { user: { id: "gm", isGM: true }, users: [], scenes }, canvas: { scene: canvasScene === "D" ? den : canvasScene === "V" ? village : null }, foundry: { utils: {} }, Hooks: { on() {} }, setTimeout };
+    return createTeleportZones({ env, gateway: {}, L: (k) => k, F: (k) => k, notify: vi.fn() });
+  }
+  it("lists the scene being viewed, even before its canvas is ready", () => {
+    expect(make("V", "D").rows().map((r) => [r.name, r.toName])).toEqual([["Gate", "Den · Door"]]);
+    // The viewed scene is "this scene"; the active one is just another scene.
+    expect(make("V", "D").targets("v1")).toEqual([{ label: "Den", here: false, opts: [{ value: "Scene.D.Region.d1", name: "Door" }] }]);
+  });
+  it("shows nothing (instead of breaking) while no scene is viewed", () => {
+    expect(make(null, null).rows()).toEqual([]);
+  });
+});
