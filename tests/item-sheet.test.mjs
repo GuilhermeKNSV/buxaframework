@@ -185,3 +185,19 @@ describe("damage type colours per world (owner 2026-11-27)", () => {
     expect(normalizeItemDisplay({}).value.look.damageColors).toEqual({});
   });
 });
+
+describe("picking one roll (owner 2026-12-05)", () => {
+  const die = (id, faces, extra = {}) => ({ id, name: id, label: id, rollMode: "normal", mode: "fixed", count: 1, faces, modifier: { kind: "none" }, bonus: 0, ...extra });
+  const rules = (dice) => ({ ...freshRules(), dice });
+  const owned = { item: { actor: { id: "a1" } } };
+  it("with two rolls each line is a button for its own roll", () => {
+    const c = ctx(rules([die("Bolt", 4), die("Unleash", 8)]), owned);
+    expect(c.rolls.map((r) => r.pick)).toEqual(["0", "1"]);
+  });
+  it("one roll, no owner, or a hidden roll: nothing to pick", () => {
+    expect(ctx(rules([die("Bolt", 4)]), owned).rolls.map((r) => r.pick)).toEqual([undefined]);
+    expect(ctx(rules([die("Bolt", 4), die("Unleash", 8)])).rolls.every((r) => r.pick === undefined)).toBe(true);
+    const c = ctx(rules([die("Bolt", 4), die("Secret", 6, { discovery: "locked" }), die("Unleash", 8)]), { ...owned, isGM: true });
+    expect(c.rolls.map((r) => r.pick)).toEqual(["0", undefined, "1"]);
+  });
+});

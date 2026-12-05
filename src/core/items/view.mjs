@@ -92,6 +92,7 @@ function diceLine(entry, stats, showRanges, isGM, targetLabel, gmTags = true, fo
   const wanted = entry.range === "show" || ((entry.range ?? "default") === "default" && showRanges);
   const look = lineLook(entry.style, "revealed", isGM);
   return {
+    id: entry.id ?? null,
     formula: masked ? "?" : r.formula,
     // Board 80: no owner → the dice alone plus the unresolved modifier, so the card can show it as a "+STR" chip.
     base: masked || r.base === null ? null : r.base,

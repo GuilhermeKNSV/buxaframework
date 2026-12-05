@@ -9,6 +9,7 @@ import { chargeState } from "../../core/items/uses.mjs";
 import { giveIcon } from "../base/gives.mjs";
 import { damageColorOf } from "../../core/items/damage-types.mjs";
 import { costText as useCostText, paysSomething } from "../../core/items/roll-plan.mjs";
+import { rollableDice } from "../../core/items/template.mjs";
 import { richText, isRich } from "../../core/items/rich-text.mjs";
 import { descriptionLook } from "../../core/items/writing.mjs";
 import { attacksOf } from "../../core/attacks/attacks.mjs";
@@ -145,7 +146,7 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     const lc = d.color || damageColorOf(d.label, damageNames, defaults?.look?.damageColors);
     const dl = defaults?.look ?? {};
     const look = `is-paint-${d.paint ?? dl.dicePaint ?? "dice"} is-size-${d.size ?? dl.diceSize ?? "normal"}${(d.glow ?? dl.diceGlow) === "on" ? " is-glow" : ""}`;
-    return { formula: chip && d.base ? d.base : d.formula, chip, type: d.label, iconSvg: lineIconSvg(d.icon), typeColor: lc, look,
+    return { id: d.id ?? null, formula: chip && d.base ? d.base : d.formula, chip, type: d.label, iconSvg: lineIconSvg(d.icon), typeColor: lc, look,
       range: d.range ?? "", roll: rollWord(d.rollMode), tag, tagText: tag ? localize(tagKeys[tag]) : "", style: lc ? `--lc: ${lc}` : "",
       // ADR 0018: a formula's steps under the number ("FOR 12 + Ki Efetivo 8 ÷ 2"), unless the number is the formula.
       steps: d.steps && d.steps !== d.formula ? d.steps : d.sources ?? "" };
@@ -156,6 +157,9 @@ export function prepareItemSheetContext({ item, isGM, usedElsewhere = false, def
     resource: (id) => resourceInfo(id) ?? { label: resourceLabel(id), color: "" }, damageNames, damageColors: defaults?.look?.damageColors, effectName, catName }))
     .map((a) => ({ ...a, short: shortRows(a) })) : [];
   const rolls = attacks.length ? [] : [...(view.main ? [rollOf(view.main, view.main.tag)] : []), ...view.extraDice.map((d) => rollOf(d, d.tag))];
+  // Owner 2026-12-05: with several rolls, each line can be clicked to use the item with that roll only.
+  const rollIds = rollableDice(rules).map((d) => d.id);
+  if (actions.canUse && rolls.filter((r) => r.id && rollIds.includes(r.id)).length > 1) for (const r of rolls) if (r.id && rollIds.includes(r.id)) r.pick = String(rollIds.indexOf(r.id));
   const levelBadge = req ? { text: format("BUXA.Item.LevelShort", { level: req.level }), unmet: !req.met } : null;
 
   return {

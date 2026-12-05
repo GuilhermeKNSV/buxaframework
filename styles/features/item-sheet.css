@@ -81,6 +81,9 @@
 
   /* Board 80 (ledger, no icons): the roll big with its damage type under it; rows with names left, values right. */
   .bxf .bxf-roll { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  /* Owner 2026-12-05: with several rolls each one is a button that uses the item with that roll only. */
+  .bxf .bxf-roll.is-pick { cursor: pointer; margin: -4px -8px; padding: 4px 8px; border-left: 2px solid transparent; transition: background-color 120ms ease-out, border-color 120ms ease-out; }
+  .bxf .bxf-roll.is-pick:hover { background: var(--bxf-surface-1); border-left-color: var(--lc, var(--bxf-accent)); }
   .bxf .bxf-roll__f { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 0.3em; font: 600 26px/1 var(--bxf-font-display); color: var(--bxf-text-strong); }
   /* Owner 2026-11-25: with no owner the formula reads "1d6 + DEX" in the same type, the stat in its colour (no box). */
   .bxf .bxf-roll__chip { color: var(--mc); }

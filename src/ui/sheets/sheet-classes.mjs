@@ -140,7 +140,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
       // screen height and the card scrolls beyond that.
       position: { width: 380, height: "auto" },
       window: { resizable: true },
-      actions: { bxfConfigure: BuxaItemSheet.#configure, bxfUse: BuxaItemSheet.#use, bxfRecharge: BuxaItemSheet.#recharge,
+      actions: { bxfConfigure: BuxaItemSheet.#configure, bxfUse: BuxaItemSheet.#use, bxfUseRoll: BuxaItemSheet.#useRoll, bxfRecharge: BuxaItemSheet.#recharge,
         bxfFlip: BuxaItemSheet.#flip, bxfShowTable: BuxaItemSheet.#showTable, bxfZoomIn: BuxaItemSheet.#zoomIn, bxfZoomOut: BuxaItemSheet.#zoomOut, bxfZoomFit: BuxaItemSheet.#zoomFit }
     };
     static PARTS = { body: { template: `${TEMPLATE_ROOT}/item-sheet.hbs` } };
@@ -264,7 +264,15 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
       this.#explain(await itemUse.use(this.document, rules, { stats: this.#stats() }));
     }
 
-    static async #recharge() {
+    /** Owner 2026-12-05: a click on one roll line uses the item with that roll only. */
+  static async #useRoll(_event, target) {
+    const rules = this.#rules();
+    const roll = Number(target?.dataset?.roll);
+    if (!rules || !itemUse || !Number.isInteger(roll)) return;
+    this.#explain(await itemUse.use(this.document, rules, { stats: this.#stats(), roll }));
+  }
+
+  static async #recharge() {
       const rules = this.#rules();
       if (!rules || !itemUse) return;
       this.#explain(await itemUse.recharge(this.document, rules));
