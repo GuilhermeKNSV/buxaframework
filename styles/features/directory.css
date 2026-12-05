@@ -6,7 +6,7 @@
   .bxf.bxf-dir .bxf-dir__head { display: flex; flex-direction: column; gap: 8px; padding: 10px 10px 8px; border-bottom: 1px solid var(--bxf-line); }
   .bxf.bxf-dir .bxf-dir__seg { display: flex; width: 100%; }
   /* The sidebar is not a Buxa window: Foundry's own button look is reset here. */
-  .bxf.bxf-dir .bxf-dir__seg .bxf-seg__opt { flex: 1; height: 26px; min-height: 0; margin: 0; line-height: 1; box-shadow: none; transition: none; }
+  .bxf.bxf-dir .bxf-dir__seg .bxf-seg__opt { flex: 1 1 0; min-width: 0; height: 26px; min-height: 0; margin: 0; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1; box-shadow: none; transition: none; }
   .bxf.bxf-dir .bxf-dir__row { display: flex; gap: 6px; align-items: center; margin: 0; padding: 0; border: none; background: none; }
   .bxf.bxf-dir .bxf-dir__row input[type="search"] {
     flex: 1; min-width: 0; height: 28px; margin: 0; padding: 0 9px; box-sizing: border-box;

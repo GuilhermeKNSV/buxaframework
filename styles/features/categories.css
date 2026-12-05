@@ -34,4 +34,14 @@
   .bxf .bxf-catcolor { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0; }
   .bxf button.bxf-catcolor__sw { width: 28px; height: 28px; min-height: 0; margin: 0; padding: 0; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--c); }
   .bxf .bxf-catcolor input[type="color"] { width: 44px; height: 28px; padding: 0; border-radius: 0; }
+  /* Board 109 A: the Categories tab of the Items sidebar. */
+  .bxf .bxf-dir__cat, .bxf .bxf-dir__catback { list-style: none; }
+  .bxf button.bxf-dir__catbtn { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; height: auto; min-height: 38px; margin: 0; padding: 6px 10px; border: none; border-bottom: 1px solid var(--bxf-line); border-left: 3px solid var(--c); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-text-body); font: 500 13px var(--bxf-font-sans); text-align: left; box-shadow: none; transition: none; }
+  .bxf button.bxf-dir__catbtn:hover, .bxf button.bxf-dir__catbtn:focus-visible { outline: none; background: color-mix(in srgb, var(--c) 10%, var(--bxf-surface-2)); }
+  .bxf .bxf-dir__cat.is-drop .bxf-dir__catbtn { background: color-mix(in srgb, var(--c) 22%, var(--bxf-surface-2)); outline: 1px dashed var(--c); outline-offset: -2px; }
+  .bxf .bxf-dir__catdot { width: 10px; height: 10px; background: var(--c); }
+  .bxf .bxf-dir__catname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bxf-text-strong); font-weight: 600; }
+  .bxf .bxf-dir__catuse { color: var(--bxf-ink-muted); font-size: 11.5px; white-space: nowrap; }
+  .bxf .bxf-dir__catback { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-bottom: 1px solid var(--bxf-line); }
+  .bxf .bxf-dir__catopen { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 8px; border-left: 3px solid var(--c); color: var(--bxf-text-strong); font: 600 13px var(--bxf-font-sans); }
 }

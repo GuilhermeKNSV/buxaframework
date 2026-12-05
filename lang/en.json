@@ -2358,7 +2358,8 @@
         "items": "Items",
         "effects": "Effects",
         "characters": "Characters",
-        "npcs": "NPCs"
+        "npcs": "NPCs",
+        "categories": "Categories"
       },
       "Sort": {
         "manual": "Sort: your order",
@@ -2396,7 +2397,8 @@
         "characters": "Search characters",
         "npcs": "Search NPCs",
         "actors": "Search actors",
-        "scenes": "Search scenes"
+        "scenes": "Search scenes",
+        "categories": "Search categories"
       },
       "New": {
         "items": "New item",
@@ -2404,7 +2406,8 @@
         "characters": "New character",
         "npcs": "New NPC",
         "actors": "New actor",
-        "scenes": "New scene"
+        "scenes": "New scene",
+        "categories": "New category"
       },
       "Empty": {
         "items": "No items here yet. Create one with +, or drag one in.",
@@ -2413,7 +2416,8 @@
         "npcs": "No NPCs here yet. Create one with +.",
         "actors": "No actors here yet. Create one with +.",
         "scenes": "No scenes here yet. Create one with +.",
-        "all": "Nothing here yet."
+        "all": "Nothing here yet.",
+        "categories": "No categories yet. Make one with +."
       },
       "Total": {
         "items": "{n} items · {f} folders",
@@ -5388,7 +5392,15 @@
       "Items": "{n} items",
       "ItemsOne": "1 item",
       "Actors": "{n} actors",
-      "ActorsOne": "1 actor"
+      "ActorsOne": "1 actor",
+      "All": "All categories",
+      "Show": "Show what is in it",
+      "EmptyOne": "No items in this category yet. Drag items onto it in the list.",
+      "NoneYetDir": "No categories yet. Make one with +, then drag items onto it.",
+      "Total": "{n} categories",
+      "TotalOne": "1 category",
+      "Joined": "{n} item(s) joined {name}",
+      "Make": "Make"
     },
     "Form": {
       "Chat": {

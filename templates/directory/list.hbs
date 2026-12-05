@@ -1,5 +1,7 @@
 {{!-- Buxa directory list. Foundry's hooks kept: .directory-list, .directory-item[data-entry-id] / .folder[data-folder-id]. --}}
 <ol class="directory-list plain bxf-dir__list" data-bxf-keep-scroll>
+  {{#if v.cats.open}}<li class="bxf-dir__catback"><button type="button" class="bxf-dir__plink" data-action="bxfSegAct" data-cat="">‹ {{localize "BUXA.Cat.All"}}</button><span class="bxf-dir__catopen" style="--c:{{v.cats.open.color}}">{{v.cats.open.name}}</span></li>{{/if}}
+  {{#each v.cats.rows}}<li class="bxf-dir__cat" data-bxf-cat="{{id}}"><button type="button" class="bxf-dir__catbtn" data-action="bxfSegAct" data-cat="{{id}}" style="--c:{{color}}"><span class="bxf-dir__catdot"></span><span class="bxf-dir__catname">{{name}}</span><span class="bxf-dir__catuse">{{use}}</span></button></li>{{/each}}
   {{#if v.main}}{{> bxf-dir-folder v.main}}{{/if}}
   {{#each v.folders}}{{> bxf-dir-folder this}}{{/each}}
   {{#each v.entries}}{{> bxf-dir-card this}}{{/each}}

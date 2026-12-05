@@ -3,7 +3,9 @@ import { thumbStyle } from "../../core/items/thumb.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { effectOf } from "../../core/effects/template.mjs";
 import { shortLine } from "../apps/effects-context.mjs";
+import { tagsOf } from "../../core/categories/categories.mjs";
 import { createDirectoryClass } from "./directory-class.mjs";
+import { createCategorySegment } from "./category-segment.mjs";
 
 export { ensureMainFolder } from "./directory-class.mjs";
 
@@ -12,11 +14,12 @@ export { ensureMainFolder } from "./directory-class.mjs";
  * deps: { env, gateway, effects: { create(name, { folder }) }, openEffectEditor(item) }
  */
 export function createItemDirectoryClass(applications, { env, gateway, effects = null, openEffectEditor = () => {}, openNew = null, edit = null }) {
+  const cats = createCategorySegment({ env, gateway });
   return createDirectoryClass(applications, {
     edit,
     env, gateway, type: "Item", key: "items",
     Base: (apps) => apps.sidebar.tabs.ItemDirectory,
-    segments: [{ id: "items", test: (d) => !d.effect }, { id: "effects", test: (d) => d.effect }],
+    segments: [{ id: "items", test: (d) => !d.effect }, { id: "effects", test: (d) => d.effect }, cats],
     sorts: ["manual", "name", "rarity", "newest"],
     docOf: (item, { L, F }) => {
       const rules = readItemRules(item._source?.flags?.[MODULE_ID]?.item);
@@ -28,10 +31,11 @@ export function createItemDirectoryClass(applications, { env, gateway, effects =
         typeLabel: rules ? (rules.typeLabelOn === false ? "" : (rules.typeLabel ?? "").trim() || (rules.kind !== "item" ? L(`BUXA.Disc.ItemKind.${rules.kind}`) : "")) : L(env.CONFIG.Item.typeLabels?.[item.type] ?? item.type),
         level: rules?.requirement?.level ?? null, quantity: item.system?.quantity ?? 1,
         effect: Boolean(effect), harmful: effect?.nature === "harmful",
-        line: effect ? shortLine(effect, { L, F }) : undefined, label: rules?.typeLabel ?? ""
+        line: effect ? shortLine(effect, { L, F }) : undefined, label: rules?.typeLabel ?? "", cats: tagsOf(rules)
       };
     },
-    create: (segment, folderId) => {
+    create: (segment, folderId, dir) => {
+      if (segment === "categories") return cats.create(dir);
       // Board 23: Buxa's own New item / New effect window.
       if (openNew) return openNew({ mode: segment === "effects" ? "effect" : "item", folder: folderId });
       if (segment !== "effects" || !effects) return null;

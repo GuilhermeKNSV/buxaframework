@@ -13,7 +13,15 @@ export function setupGives({ env, registry, BuxaAppMixin }) {
   const GiveIcons = createGiveIconsClass(env.foundry.applications, BuxaAppMixin, { env, registry });
   const Categories = createCategoriesClass(env.foundry.applications, BuxaAppMixin, { env });
   const Economy = createEconomyClass(env.foundry.applications, BuxaAppMixin, { env });
-  // Owner 2026-12-03: the item's Categories field has "Manage…" (GM), which opens this list to rename or remove them.
-  env.Hooks.on("buxa.openCategories", () => { if (env.game.user.isGM) (env.foundry.applications.instances.get("bxf-categories") ?? new Categories()).render({ force: true }); });
-  return { openEconomy: () => (env.foundry.applications.instances.get("bxf-economy") ?? new Economy()).render({ force: true }), openCategories: () => (env.foundry.applications.instances.get("bxf-categories") ?? new Categories()).render({ force: true }), openIcons: () => (env.foundry.applications.instances.get("bxf-give-icons") ?? new GiveIcons()).render({ force: true }) };
+  // Board 109 A: the Categories tab of the Items sidebar replaces the small window; the window stays only with
+  // Foundry's own directory (Buxa directories switched off).
+  const openCategories = () => {
+    const dir = env.ui?.items;
+    if (typeof dir?.showSegment !== "function") return (env.foundry.applications.instances.get("bxf-categories") ?? new Categories()).render({ force: true });
+    env.ui.sidebar?.changeTab("items", "primary");
+    if (env.ui.sidebar && !env.ui.sidebar.expanded) env.ui.sidebar.expand();
+    return dir.showSegment("categories");
+  };
+  env.Hooks.on("buxa.openCategories", () => { if (env.game.user.isGM) openCategories(); });
+  return { openEconomy: () => (env.foundry.applications.instances.get("bxf-economy") ?? new Economy()).render({ force: true }), openCategories, openIcons: () => (env.foundry.applications.instances.get("bxf-give-icons") ?? new GiveIcons()).render({ force: true }) };
 }

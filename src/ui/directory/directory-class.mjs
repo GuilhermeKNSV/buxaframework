@@ -2,7 +2,7 @@ import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { onEscape } from "../base/escape-stack.mjs";
 import { indexFolders, dropFolder, canMoveFolder, nextTabName, planDeleteTab, roleOf, roleFlag, tabOfFolder, MAIN_TAB, SORTS, folderChoices } from "../../core/directory/model.mjs";
-import { buildDirectoryView } from "./directory-context.mjs";
+import { buildDirectoryView, cardOf } from "./directory-context.mjs";
 import { createFolderPanels } from "./folder-panels.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 
@@ -37,7 +37,7 @@ export function createDirectoryClass(applications, cfg) {
         bxfSegment: BuxaDirectory.#segment, bxfSort: BuxaDirectory.#sort, bxfTab: BuxaDirectory.#tab,
         bxfAddTab: BuxaDirectory.#addTab, bxfOpenFolder: BuxaDirectory.#openFolder,
         bxfSelClear: BuxaDirectory.#selClear, bxfSelDelete: BuxaDirectory.#selDelete, bxfSelEdit: BuxaDirectory.#selEdit,
-        bxfSelMove: BuxaDirectory.#selMove, bxfSelCopy: BuxaDirectory.#selCopy
+        bxfSelMove: BuxaDirectory.#selMove, bxfSelCopy: BuxaDirectory.#selCopy, bxfSegAct: BuxaDirectory.#segAct
       }
     };
     static PARTS = {
@@ -67,8 +67,11 @@ export function createDirectoryClass(applications, cfg) {
     async _prepareContext(options) {
       const context = await super._prepareContext(options);
       const { folders, docs, all } = this.#data();
+      const own = segmentOf(this.s.segment)?.view;
       try {
-        context.v = buildDirectoryView(folders, docs, { ...this.s, segment: segmentOf(this.s.segment)?.id ?? "all" }, { type, localize: L, format: F, isGM: env.game.user.isGM, allDocs: all });
+        // A segment with its own list (board 109 A: Categories) draws it; the rest is the folder view.
+        if (own) context.v = own({ docs, s: this.s, card: (d) => cardOf(d, L, F) });
+        else context.v = buildDirectoryView(folders, docs, { ...this.s, segment: segmentOf(this.s.segment)?.id ?? "all" }, { type, localize: L, format: F, isGM: env.game.user.isGM, allDocs: all });
       } catch (error) {
         // Safe mode (R30): the list says so instead of breaking the sidebar; the GM can switch Buxa's directory off.
         console.error(`${MODULE_ID} | ${cfg.key} directory`, error);
@@ -85,7 +88,7 @@ export function createDirectoryClass(applications, cfg) {
         placeholder: L(`BUXA.Dir.Search.${seg}`),
         sortLabel: L(`BUXA.Dir.Sort.${this.s.sort}`), sortIcon: SORT_ICONS[this.s.sort],
         createLabel: L(`BUXA.Dir.New.${seg}`),
-        canCreateEntry: this._canCreateEntry(), canCreateFolder: this._canCreateFolder()
+        canCreateEntry: this._canCreateEntry(), canCreateFolder: this._canCreateFolder() && !segmentOf(this.s.segment)?.view, noSort: Boolean(segmentOf(this.s.segment)?.view)
       });
     }
 
@@ -93,7 +96,7 @@ export function createDirectoryClass(applications, cfg) {
       await super._prepareFooterContext(context, options);
       const n = this.sel.size;
       context.selection = n ? { text: F(n === 1 ? "BUXA.Dir.Sel.One" : "BUXA.Dir.Sel.Many", { n }), canDelete: this.#deletable().length > 0, canEdit: Boolean(cfg.edit) && env.game.user.isGM, canMove: env.game.user.isGM, canCopy: this.#copyable().length > 0 } : null;
-      Object.assign(context, { tabs: context.v?.tabs ?? [], total: context.v?.total ?? "", canAddTab: env.game.user.isGM });
+      Object.assign(context, { tabs: context.v?.tabs ?? [], total: context.v?.total ?? "", canAddTab: env.game.user.isGM && !segmentOf(this.s.segment)?.view });
     }
 
     // Search (R35): a flat list of matches with their folder path; the list part redraws, the input keeps its text.
@@ -154,6 +157,15 @@ export function createDirectoryClass(applications, cfg) {
           e.preventDefault(); e.stopImmediatePropagation(); this.#deleteSelected();
         }, true);
       }
+      if (!this.#segWired) {
+        // A segment with its own rows (Categories) takes right-clicks and drops on them; wired once, read per event.
+        this.#segWired = true;
+        const rowOf = (e) => { const seg = segmentOf(this.s.segment); const row = seg?.view && e.target.closest?.("[data-bxf-cat]"); return row ? { seg, row } : null; };
+        this.element.addEventListener("contextmenu", (e) => { const hit = rowOf(e); if (!hit?.seg.menu) return; e.preventDefault(); e.stopImmediatePropagation(); hit.seg.menu(this, hit.row); }, true);
+        this.element.addEventListener("dragover", (e) => { const hit = rowOf(e); if (!hit?.seg.drop) return; e.preventDefault(); hit.row.classList.add("is-drop"); }, true);
+        this.element.addEventListener("dragleave", (e) => rowOf(e)?.row.classList.remove("is-drop"), true);
+        this.element.addEventListener("drop", (e) => { const hit = rowOf(e); if (!hit?.seg.drop) return; e.preventDefault(); e.stopImmediatePropagation(); hit.row.classList.remove("is-drop"); hit.seg.drop(this, hit.row, e); }, true);
+      }
       // Documents deleted elsewhere leave the selection (R12).
       for (const id of [...this.sel]) if (!this.collection.get(id)) this.sel.delete(id);
       this.#markSelection();
@@ -185,6 +197,7 @@ export function createDirectoryClass(applications, cfg) {
 
     // A scene name opens its settings a moment after a single click, so a double-click can view it instead.
     #clickWait = null;
+    #segWired = false;
     async _onClickEntry(event, target, options) {
       if (type !== "Scene") return super._onClickEntry(event, target, options);
       event.preventDefault();
@@ -361,6 +374,8 @@ export function createDirectoryClass(applications, cfg) {
     showSegment(segment) {
       this.s.segment = segmentOf(segment)?.id ?? this.s.segment;
       this.s.query = "";
+      this.s.cat = null;
+      this.sel.clear();
       this.#panels?.closeAll();
       this.#remember();
       return this.render();
@@ -476,7 +491,8 @@ export function createDirectoryClass(applications, cfg) {
       this.render({ parts: ["directory"] });
     }
 
-    static #segment(_e, el) { this.sel.clear(); this.s.segment = el.dataset.segment; this.s.query = ""; this.#panels?.closeAll(); this.#remember(); this.render(); }
+    static #segAct(e, el) { return segmentOf(this.s.segment)?.act?.(this, el, e); }
+    static #segment(_e, el) { this.sel.clear(); this.s.segment = el.dataset.segment; this.s.query = ""; this.s.cat = null; this.#panels?.closeAll(); this.#remember(); this.render(); }
     static #sort(_e, target) { return this.pickSort(target); }
     /** One sort for the whole directory and every open folder panel (owner 2026-11-24): a short menu of the choices. */
     async pickSort(anchor) {
