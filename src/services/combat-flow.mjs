@@ -234,7 +234,7 @@ export function createCombatFlow(deps) {
     const target = await fromUuid(payload.actor);
     if (!target || target.documentName !== "Actor") return { ok: false, reason: "no-target" };
     const part = String(payload.part ?? "");
-    let record = null;
+    let record;
     if (part.startsWith("fx:")) {
       const result = L.attack.results.find((r) => r.id === part.slice(3));
       if (!result || scaleFor(L.s, result.id, payload.actor) === 0) return { ok: false, reason: "not-for-target" };
