@@ -30,7 +30,9 @@ export function buildPaneView(input, { localize: L, format: F }) {
       open: t.id === input.open.row || (combat.started && t.current && input.open.row === null),
       tray: t.tray ?? null, mine: t.owner,
       // Owner 2026-12-05: a player rolls their own character's initiative from the pane.
-      canRollIni: !isGM && t.owner === true && pc && typeof t.initiative !== "number" && !t.defeated
+      canRollIni: !isGM && t.owner === true && pc && typeof t.initiative !== "number" && !t.defeated,
+      // Owner 2026-12-05: the GM rolls, rerolls, sets or clears anyone's initiative from its number.
+      iniEdit: isGM && !t.defeated, iniLabel: F("BUXA.Cp.IniOf", { name: t.name })
     };
   };
   // 2026-12-05: the one acting always shows, even defeated (a downed character rolling death saves on its turn).

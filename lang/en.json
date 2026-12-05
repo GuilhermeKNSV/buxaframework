@@ -3441,7 +3441,13 @@
         "still-down": "Heal it above 0 HP first.",
         "busy": "Already placing.",
         "scene-changed": "Placing stopped: the scene changed."
-      }
+      },
+      "Ini": "Initiative",
+      "IniOf": "{name}'s initiative",
+      "Reroll": "Roll again",
+      "SetIni": "Type a number…",
+      "ClearIni": "Clear",
+      "SetIniOk": "Set"
     },
     "Carousel": {
       "Round": "Round",

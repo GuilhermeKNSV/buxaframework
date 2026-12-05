@@ -45,6 +45,11 @@ describe("dnd5e hooks", () => {
     expect(rollConfig.parts).toContain("@buxaInitiative");
     expect(rollConfig.data.buxaInitiative).toBe(3);
   });
+  it("replaces dnd5e's ability modifier instead of adding on top of it (owner 2026-12-05)", () => {
+    const rollConfig = { parts: ["@mod", "@prof"], data: { mod: 7, prof: 2 } };
+    link.onInitiative({}, rollConfig);
+    expect(rollConfig.parts).toEqual(["@prof", "@buxaInitiative"]);
+  });
 });
 
 describe("damage dealt % and damage taken % (board 68 spec)", () => {

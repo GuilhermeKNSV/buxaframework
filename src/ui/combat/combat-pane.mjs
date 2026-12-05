@@ -172,6 +172,27 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
       if (k === "play") await showcase.preview(c);
     }
 
+    /** GM: a combatant's initiative (owner 2026-12-05): roll or roll again, type a number, or clear it. */
+    async #iniMenu(combat, c, anchor) {
+      if (!c) return null;
+      const has = typeof c.initiative === "number";
+      const k = await openItemMenu({ doc: env.document, anchor, title: c.name, subtitle: L("BUXA.Cp.Ini"), entries: [
+        { key: "roll", label: L(has ? "BUXA.Cp.Reroll" : "BUXA.Cp.RollIni"), icon: "roll" },
+        { key: "set", label: L("BUXA.Cp.SetIni") },
+        has ? { key: "clear", label: L("BUXA.Cp.ClearIni") } : null
+      ] });
+      if (k === "roll") return combat.rollInitiative([c.id]);
+      if (k === "clear") return c.update({ initiative: null });
+      if (k !== "set") return null;
+      const v = await env.foundry.applications.api.DialogV2.prompt({
+        window: { title: c.name }, classes: ["bxf", "bxf-dialog"], position: { width: 260 },
+        content: `<label class="bxf-field"><span>${L("BUXA.Cp.Ini")}</span><input type="number" name="v" step="1" value="${has ? c.initiative : ""}" autofocus></label>`,
+        ok: { label: L("BUXA.Cp.SetIniOk"), callback: (_e, btn) => btn.form.elements.v.value }, rejectClose: false
+      }).catch(() => null);
+      if (v === null || v === undefined || String(v).trim() === "" || !Number.isFinite(Number(v))) return null;
+      return c.update({ initiative: Number(v) });
+    }
+
     #combatant(rowEl) { return rowEl ? this.viewed?.combatants.get(rowEl.dataset.cid ?? rowEl.dataset.id) ?? null : null; }
 
     async #click(e) {
@@ -209,6 +230,7 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
         if (ok) await run(() => encounter.remove(combat));
         return;
       }
+      if (k === "ini") return run(() => this.#iniMenu(combat, combat.combatants.get(b.dataset.id), b));
       if (k === "prev") return run(() => combat.previousTurn());
       if (k === "next") return run(() => combat.nextTurn());
       if (k === "end") return run(() => combat.endCombat());

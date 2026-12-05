@@ -49,6 +49,9 @@ export function createDnd5eProgression({ env, progression, getConfig, logger }) 
         : init.attributeId ? progression.state(actor).attributes[init.attributeId]?.modifier ?? 0 : 0;
       // Board 65: items, skills and tree nodes can give initiative directly (flat).
       const total = mod + flatOf(progression.bonusFor(actor, "stat", "initiative"));
+      // Owner 2026-12-05: with Buxa initiative on, its stat is THE bonus (1d20 + initiative), not on top of dnd5e's
+      // ability modifier (a projected 25 Dex would add +7 more).
+      if (init.enabled) rollConfig.parts = rollConfig.parts.filter((p) => p !== "@mod");
       if (!total) return;
       rollConfig.parts.push("@buxaInitiative");
       rollConfig.data.buxaInitiative = total;
