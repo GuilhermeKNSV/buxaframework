@@ -407,8 +407,11 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
   const tick = (actor, phase, own, passed = null) => queued(`apply:${actor.uuid}`, () => tickNow(actor, phase, own, passed));
   async function tickNow(actor, phase, own, passed = null) {
     const out = [];
-    for (const first of list(actor)) {
-      let { id, ae, instance } = first;
+    for (const { id } of list(actor)) {
+      // Read it fresh: a rule of an effect ticked before may have changed or removed it.
+      const cur = list(actor).find((c) => c.id === id);
+      if (!cur) continue;
+      let { ae, instance } = cur;
       // Board 68: "at the start / end of its turn" rules (its own turns, played turns only).
       // A rule that fails is logged and the countdown still runs (one broken rule must not stop the turn).
       if (!passed && own && Array.isArray(instance.effect.rules) && instance.effect.rules.length) {

@@ -476,4 +476,16 @@ describe("stack rules: service (board 68)", () => {
     await w.runtime.tick(hero, "end", true);
     expect(w.runtime.list(hero)[0].instance).toMatchObject({ stacks: 2, timers: [2, 2] });
   });
+
+  it("an effect a turn rule removed earlier in the same tick does not tick (its damage never lands)", async () => {
+    const w = world();
+    const hero = w.mkActor("hero");
+    const poison = w.mkEffectItem("Poison", { mode: "timed", turns: 3, countAt: "end", triggers: { ...defaultEffect().triggers, end: { on: true, payloads: [drain(5)] } } });
+    const cleanse = w.mkEffectItem("Cleanse", stackOf({}, [{ id: "c", when: { kind: "turnEnd" }, do: [{ kind: "remove", uuid: poison.uuid }] }]));
+    await w.runtime.apply(hero, cleanse.uuid);
+    await w.runtime.apply(hero, poison.uuid);
+    await w.runtime.tick(hero, "end", true);
+    expect(w.runtime.list(hero).map((x) => x.instance.name)).toEqual(["Cleanse"]);
+    expect(hero.hp.value).toBe(20);
+  });
 });
