@@ -87,15 +87,19 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     if (verdict.needKey) {
       const found = findKey(opening, keyModels(actor));
       if (!found.ok) reject(`${found.reason}|${opening.key.name}`);
-      await useKey(actor, found.item, keyOutcome(opening, found.item));
-      keyName = found.item.name;
-      if (opening.once) {
-        await writeLoot(scene, (l) => {
-          const rec = l.items[record.id] ?? reject("gone");
-          const data = { ...rec.data, flags: { ...(rec.data.flags ?? {}), [MODULE_ID]: { ...(rec.data.flags?.[MODULE_ID] ?? {}), unlocked: true } } };
-          return { ...l, items: { ...l.items, [rec.id]: { ...rec, data, rev: (rec.rev ?? 0) + 1 } } };
-        }, "bag-unlock");
+      // Unlocked first, then the key's rule: a failed scene write (another loot write meanwhile) must not cost the key
+      // (used up, broken, a charge) with the bag still shut; a failed key rule locks the bag again.
+      const setUnlocked = (value) => writeLoot(scene, (l) => {
+        const rec = l.items[record.id] ?? reject("gone");
+        const data = { ...rec.data, flags: { ...(rec.data.flags ?? {}), [MODULE_ID]: { ...(rec.data.flags?.[MODULE_ID] ?? {}), unlocked: value } } };
+        return { ...l, items: { ...l.items, [rec.id]: { ...rec, data, rev: (rec.rev ?? 0) + 1 } } };
+      }, value ? "bag-unlock" : "bag-relock");
+      if (opening.once) await setUnlocked(true);
+      try { await useKey(actor, found.item, keyOutcome(opening, found.item)); } catch (err) {
+        if (opening.once) await setUnlocked(false).catch((e) => logger.error("bag relock failed", e));
+        throw err;
       }
+      keyName = found.item.name;
       await F.chat?.({ actor, bag: record.name, key: keyName });
     }
     granted.add(grantKey(user.id, scene.id, record.id));

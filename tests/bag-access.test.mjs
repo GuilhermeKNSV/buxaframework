@@ -90,6 +90,21 @@ describe("ground bags (boards 26, 27)", () => {
     expect((await w.call("handleOpen", {})).keyName).toBeNull();
   });
 
+  it("a failed unlock write never costs the key; a failed key rule locks the bag again", async () => {
+    const opening = { ...defaultOpening(), key, then: "consume", once: true };
+    const w = world({ opening, keys: [{ name: "Rusty Key" }] });
+    const update = w.scene.update;
+    w.scene.update = async () => { throw new Error("server refused"); };
+    await expect(w.call("handleOpen", {})).rejects.toThrow();
+    expect([...w.map.values()].map((d) => d.name)).toEqual(["Rusty Key"]);
+    w.scene.update = update;
+    const b = world({ opening: { ...opening, then: "break" }, keys: [{ name: "Rusty Key" }] });
+    const k = [...b.map.values()][0];
+    k.update = async () => { throw new Error("server refused"); };
+    await expect(b.call("handleOpen", {})).rejects.toThrow();
+    expect(b.rec().data.flags[M].unlocked).toBe(false);
+  });
+
   it("a key can be used up or turn into another item", async () => {
     const used = world({ opening: { ...defaultOpening(), key, then: "consume" }, keys: [{ name: "Rusty Key" }] });
     await used.call("handleOpen", {});
