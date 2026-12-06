@@ -10,6 +10,13 @@ import { readJournal, journalFlag, codexTree, flatRows, linkNames, backlinks, im
  * Map and Tournament journals draw through `views` (ui/journal/map-view, bracket-view).
  * deps: { env, gateway, views: { map?, tournament? } (each: { context(entry, codex), wire(root, entry, codex) }), isHidden(entry) }
  */
+/** The name field: only an owner renames (like the text and image edits), never to a blank name. */
+export function renameEntry(gateway, entry, value) {
+  const name = String(value ?? "").trim().slice(0, 120);
+  if (!entry?.isOwner || !name) return null;
+  return gateway.update(entry, { name }, { context: { action: "journal-name" } });
+}
+
 export function createCodexClass({ api }, BuxaAppMixin, { env, gateway, views = {}, isHidden = () => false }) {
   const { HandlebarsApplicationMixin, ApplicationV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
@@ -148,7 +155,7 @@ export function createCodexClass({ api }, BuxaAppMixin, { env, gateway, views = 
       // Writing: Foundry's editor saves into the journal's first text page ([[Name]] → link).
       const pm = root.querySelector("prose-mirror[data-cx-text]");
       pm?.addEventListener("change", () => this.#saveText(entry, pm.value));
-      root.querySelector("[data-cx-name]")?.addEventListener("change", (e) => { if (entry && e.target.value.trim()) gateway.update(entry, { name: e.target.value.trim().slice(0, 120) }, { context: { action: "journal-name" } }); });
+      root.querySelector("[data-cx-name]")?.addEventListener("change", (e) => renameEntry(gateway, entry, e.target.value));
       for (const c of root.querySelectorAll("[data-cx-caption]")) c.addEventListener("change", () => this.#image({ kind: "caption", id: c.dataset.cxCaption, text: c.value }));
       const type = flagOf(entry).type;
       if (entry && views[type]) views[type].wire(root, entry, this);
