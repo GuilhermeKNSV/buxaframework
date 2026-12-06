@@ -153,8 +153,8 @@ export function upkeepCheck(s, { resource, item }) {
   return { pay: s.upkeep, consume: s.need?.how === "each" ? s.need.uuid : null, end: null };
 }
 
-/** The end of the summoner's turn: timed summons count down. → { left, end: bool } */
-export const tickSummon = (s) => (s.left === null ? { left: null, end: false } : { left: s.left - 1, end: s.left - 1 <= 0 });
+/** The end of the summoner's turn (n: turns, more when turns were jumped over): timed summons count down. → { left, end: bool } */
+export const tickSummon = (s, n = 1) => (s.left === null ? { left: null, end: false } : { left: Math.max(0, s.left - n), end: s.left - n <= 0 });
 
 /**
  * Who an aura reaches. center: the summon's centre; tokens: [{ id, actorUuid, baseUuid, x, y (centres), disposition, tags }];

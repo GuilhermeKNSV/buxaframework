@@ -111,19 +111,26 @@ export function setupSummons({ env, authority, itemUse, progression, effects }) 
   });
 
   // ── Keeping it (active GM) ─────────────────────────────────────────────────────────────────
-  env.Hooks.on(`${MODULE_ID}.combatTurn`, async ({ combat, start, end }) => {
+  async function countDown(scene, actor, n) {
+    for (const t of mine(scene, actor.uuid)) {
+      const k = tickSummon(summonedOf(t), n);
+      if (k.end) await dismiss(t, "turns");
+      else if (k.left !== null) await t.update({ [`flags.${MODULE_ID}.summoned.left`]: k.left });
+    }
+  }
+  env.Hooks.on(`${MODULE_ID}.combatTurn`, async ({ combat, start, end, passed }) => {
     if (!env.game.user.isActiveGM) return;
     const scene = combat.scene ?? env.canvas?.scene;
     const ended = end ? combat.combatants.get(end)?.actor : null;
     const started = start ? combat.combatants.get(start)?.actor : null;
     if (ended) {
-      for (const t of mine(scene, ended.uuid)) {
-        const s = summonedOf(t);
-        const k = tickSummon(s);
-        if (k.end) await dismiss(t, "turns");
-        else if (k.left !== null) await t.update({ [`flags.${MODULE_ID}.summoned.left`]: k.left });
-      }
+      await countDown(scene, ended, 1);
       await tickLingers(scene, ended);
+    }
+    // Turns jumped over still pass time (combat-death R10, like effects): timed summons count them, nothing is paid.
+    for (const [id, n] of Object.entries(passed ?? {})) {
+      const a = combat.combatants.get(id)?.actor;
+      if (a && n > 0) await countDown(scene, a, n);
     }
     if (started) {
       for (const t of mine(scene, started.uuid)) {

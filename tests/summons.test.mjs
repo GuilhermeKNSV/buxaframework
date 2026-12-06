@@ -35,6 +35,9 @@ describe("calling and keeping a summon", () => {
     expect(tickSummon(s)).toEqual({ left: 1, end: false });
     expect(tickSummon({ ...s, left: 1 })).toEqual({ left: 0, end: true });
     expect(tickSummon({ ...s, left: null }).end).toBe(false);
+    // Turns jumped over count too (R10): 3 left, 2 jumped.
+    expect(tickSummon({ ...s, left: 3 }, 2)).toEqual({ left: 1, end: false });
+    expect(tickSummon({ ...s, left: 2 }, 5)).toEqual({ left: 0, end: true });
   });
   it("the Summons page edits the rule", () => {
     let d = summonRuleEdit({ kind: "magic" }, "summon.uuid", "Actor.wolf");
