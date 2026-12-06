@@ -16,6 +16,7 @@ import { AuthorityRejection } from "../../services/authority.mjs";
 import { createTreeRewards, isGranted } from "../../services/tree-rewards.mjs";
 import { notices } from "../base/notices.mjs";
 import { createItemThings } from "../../services/item-things.mjs";
+import { gmItemPoint, useUpItem } from "../../services/tree-item-point.mjs";
 
 /**
  * Skill trees (board 59, owner 2026-11-14), wired at init: the service (trees on JournalEntry documents in a Buxa
@@ -284,13 +285,12 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     // The item is used up first, then the tree changes; if the tree change fails, the item comes back. (The other way
     // round, a failed use-up left the point AND the item: the same item could give points again and again.)
     // A reset keeps the old order: the GM checks the item is still there, and resetting twice gains nothing.
-    const q = Number(item._source.system?.quantity ?? 1);
-    const before = item.toObject();
-    const useUp = async () => {
-      if (q > 1) { const u = await item.update({ "system.quantity": q - 1 }); if (!u) throw new Error("not updated"); }
-      else await item.delete({ buxa: { via: "tree-point" } });
-    };
-    const first = pick.kind !== "reset";
+    // A player's point in a shared tree goes through the GM, who checks the item is there and uses it up itself.
+    const viaGm = t.tree.progress === "shared" && !env.game.user.isGM && authority;
+    const gmUses = viaGm && pick.kind === "point";
+    let giveBack = async () => {};
+    const useUp = async () => { giveBack = await useUpItem(actor, item); };
+    const first = pick.kind !== "reset" && !gmUses;
     if (first) {
       try { await useUp(); } catch (error) {
         console.error("Buxa | tree item could not be used up", error);
@@ -298,13 +298,6 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
         return { ok: false, reason: "cancelled" };
       }
     }
-    const giveBack = async () => {
-      try {
-        if (q > 1) await item.update({ "system.quantity": q });
-        else await actor.createEmbeddedDocuments("Item", [before], { keepId: true });
-      } catch (error) { console.error("Buxa | tree item could not be given back", error); }
-    };
-    const viaGm = t.tree.progress === "shared" && !env.game.user.isGM && authority;
     const relay = (op, payload) => authority.request(op, payload).then((x) => (x.ok ? x.result : { ok: false, reason: "failed" }));
     let r;
     let done;
@@ -321,12 +314,12 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
         // A point type that lists this item wins over the tree's points.
         const cur = t.tree.currencies.find((c) => ids.some((u) => c.items.includes(u)));
         const accepted = cur ? ids.find((u) => cur.items.includes(u)) : t.tree.earn.item.uuids.length ? (t.tree.earn.item.uuids.includes(item.uuid) ? item.uuid : source) : item.uuid;
-        r = viaGm ? await relay("tree-point", { treeId: t.id, actorUuid: actor.uuid, itemUuid: accepted }) : await trees.itemPoint(t.id, actor, accepted);
+        r = viaGm ? await relay("tree-point", { treeId: t.id, actorUuid: actor.uuid, itemId: item.id, itemUuid: accepted }) : await trees.itemPoint(t.id, actor, accepted);
         done = cur ? F("BUXA.TreeSheet.CurGot", { cur: cur.name, tree: t.tree.name }) : F("BUXA.TreeSheet.PointGot", { tree: t.tree.name });
       }
     } catch (error) { console.error("Buxa | tree item use failed", error); r = { ok: false, reason: "failed" }; }
     if (r?.ok === false) { if (first) await giveBack(); notices.warn(L(`BUXA.TreeNode.Why.${r.reason}`)); return { ok: false, reason: "cancelled" }; }
-    if (!first) { try { await useUp(); } catch (error) { console.error("Buxa | tree item could not be used up", error); } }
+    if (!first && !gmUses) { try { await useUp(); } catch (error) { console.error("Buxa | tree item could not be used up", error); } }
     notices.info(done);
     return { ok: true, quiet: true };
   }
@@ -334,7 +327,7 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     const user = env.game.users.get(senderId);
     const actor = env.foundry.utils.fromUuidSync?.(payload.actorUuid);
     if (!actor || !user || !actor.testUserPermission(user, "OWNER")) throw new AuthorityRejection("not-allowed");
-    return trees.itemPoint(payload.treeId, actor, payload.itemUuid);
+    return gmItemPoint(trees, actor, payload);
   });
   // Board 69: an item that is a tree point keeps its Use button although its own rules do nothing on use.
   const isPoint = (item) => {
