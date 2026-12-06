@@ -1,6 +1,6 @@
 import { MODULE_ID } from "../../data/module.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
-import { tagsOf } from "../../core/categories/categories.mjs";
+import { tagsOf, CAT_LIMITS } from "../../core/categories/categories.mjs";
 import { createCategoryActions } from "../apps/category-actions.mjs";
 import { notices } from "../base/notices.mjs";
 
@@ -63,9 +63,15 @@ export function createCategorySegment({ env, gateway }) {
     let added = 0;
     for (const item of items) {
       const rules = readItemRules(item._source?.flags?.[MODULE_ID]?.item);
-      if (!rules || tagsOf(rules).includes(id)) continue;
-      const res = await gateway.updateFlag(item, "item", () => ({ ...rules, categories: [...tagsOf(rules), id] }), { context: { action: "category-drop" } });
-      if (res?.ok !== false) added += 1;
+      if (!rules || tagsOf(rules).includes(id) || tagsOf(rules).length >= CAT_LIMITS.perItem) continue;
+      // Built from the flag as it is when the write runs (not the read above), and never past the per-item limit:
+      // rules over it fail validation and the item's whole setup would read as missing.
+      const res = await gateway.updateFlag(item, "item", (cur) => {
+        const now = readItemRules(cur);
+        const tags = tagsOf(now);
+        return !now || tags.includes(id) || tags.length >= CAT_LIMITS.perItem ? cur : { ...now, categories: [...tags, id] };
+      }, { context: { action: "category-drop" } });
+      if (res?.ok !== false && res?.changed !== false) added += 1;
     }
     if (added) notices.info(F("BUXA.Cat.Joined", { n: added, name: acts.list().find((c) => c.id === id)?.name ?? "" }));
     return dir.render({ parts: ["directory", "footer"] });
