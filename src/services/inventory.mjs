@@ -346,10 +346,12 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     const data = notWorn(docOf(actor, itemId).toObject(), { quantity });
     // Rollback of a partial take: add the amount back to the stack as it is now, in the same queue (multiplayer audit
     // 2026-11-27: writing back the old total could undo another drop made meanwhile and duplicate what it took).
-    const addBack = () => serial(stackKey(actor), async () => {
+    const addBackNow = async () => {
       const cur = find(actor, itemId);
       return cur ? setQty(actor, itemId, cur.quantity + quantity) : docs.create(actor, [{ ...data, system: { ...data.system, quantity } }]);
-    });
+    };
+    // Queued when a caller rolls back later; inside this task it runs at once (queueing would wait on itself forever).
+    const addBack = () => serial(stackKey(actor), addBackNow);
     // A bag never leaves without what is in it (R17): the contents travel inside the bag's data, in place.
     const bags = readBags(readPlacements(flagOf(actor)).bags);
     const inside = item.storage ? contentsOf(bags, itemId).filter((id) => actor.items.get(id)) : [];
@@ -363,7 +365,7 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
         if (r?.ok === false) return { ok: false, reason: "write-failed" };
         try { await docs.remove(actor, inside); } catch (error) {
           logger.warn("take out: the bag's contents could not leave", error);
-          await addBack();
+          await addBackNow();
           return { ok: false, reason: "write-failed" };
         }
       } else {

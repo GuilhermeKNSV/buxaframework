@@ -69,6 +69,21 @@ describe("inventory writes that fail never duplicate or lose items", () => {
     expect(inv.bagBoards(actor, pack.id)[0].placed.map((p) => p.id)).toEqual([gem.id]);
   });
 
+  it("take part of a bag stack: when its contents cannot leave, the stack grows back and the actor's queue keeps working", async () => {
+    const { actor, inv, addItem, map, fail } = setup();
+    const pack = addItem("Pack", { system: { quantity: 2 }, flags: bagFlags([defaultCompartment("m", "Main", 2, 2)]) });
+    const gem = addItem("Gem");
+    await inv.moveToBag(actor, gem.id, pack.id);
+    fail.remove = true;
+    const timeout = new Promise((r) => setTimeout(() => r("stalled"), 500));
+    const out = await Promise.race([inv.takeOut(actor, pack.id, 1), timeout]);
+    expect(out).toMatchObject({ ok: false, reason: "write-failed" });
+    expect(names(map)).toEqual(["Gemx1", "Packx2"]);
+    fail.remove = false;
+    // The next stack change on this actor still runs (the rollback did not wait for the queue it was running in).
+    expect(await Promise.race([inv.takeOut(actor, gem.id, 1), new Promise((r) => setTimeout(() => r("stalled"), 500))])).toMatchObject({ ok: true });
+  });
+
   it("receive a bag: when its contents cannot be unpacked, no half bag stays behind", async () => {
     const from = setup();
     const pack = from.addItem("Pack", { flags: bagFlags([defaultCompartment("m", "Main", 2, 2)]) });
