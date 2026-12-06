@@ -171,12 +171,11 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
     const target = actor.items.get(targetId);
     const rules = target && readItemRules(target._source.flags?.[MODULE_ID]?.item);
     if (!rules) return false;
-    const before = target._source.flags?.[MODULE_ID]?.usage;
     const res = await itemUse.restore(target, rules, rules.uses.recharge.material.restore ?? 0, "item-recharge-material");
     if (!res.ok) { warn(res.reason); return false; }
     const used = await inventory.consume(actor, materialId, 1);
     if (!used.ok) {
-      await gateway?.updateFlag(target, "usage", () => before, { context: { action: "item-recharge-material-undo" } });
+      await itemUse.unrestore(target, rules, res.restored, "item-recharge-material-undo");
       warn(used.reason);
       return false;
     }

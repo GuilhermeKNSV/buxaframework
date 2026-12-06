@@ -68,6 +68,13 @@ export function restoreBy(rules, usageFlag, amount = 0) {
   return { ok: true, restored: back, usage: { ...(usageFlag ?? {}), schemaVersion: USAGE_VERSION, used: used - back } };
 }
 
+/** Take back `amount` restored uses (undo of a restore) as a delta on the current value, never past the max. */
+export function unrestoreBy(rules, usageFlag, amount) {
+  const used = readUsed(usageFlag);
+  const next = rules.uses && Number.isInteger(amount) && amount > 0 ? Math.min(rules.uses.max, used + amount) : used;
+  return { ...(usageFlag ?? {}), schemaVersion: USAGE_VERSION, used: next };
+}
+
 /**
  * What the recharge button costs: nothing, a flat amount, or a percent of the resource's max (rounded up).
  * `resource`: the payer's resource state { value, max } (or null). Returns { resource, amount, canPay }.

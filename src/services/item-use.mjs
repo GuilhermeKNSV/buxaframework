@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../data/module.mjs";
-import { canUse, spendOne, exhaustOutcome, readUsed, restoreBy, buttonCost, chargeState } from "../core/items/uses.mjs";
+import { canUse, spendOne, exhaustOutcome, readUsed, restoreBy, unrestoreBy, buttonCost, chargeState } from "../core/items/uses.mjs";
 import { resolveDice } from "../core/items/dice.mjs";
 import { rollableDice } from "../core/items/template.mjs";
 import { planRolls, costParts, priceCosts, unmetNeed, rollText, flatText, rollName } from "../core/items/roll-plan.mjs";
@@ -286,6 +286,12 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
     return res.ok ? { ok: true, restored: next.restored } : { ok: false, reason: res.reason === "stale" ? "busy" : "write-failed" };
   }
 
+  /** Undo a restore by its delta (uses taken back on top of the current value), so a newer change is kept. */
+  async function unrestore(item, rules, restored, action = "item-restore-undo") {
+    const res = await gateway.updateFlag(item, "usage", (cur) => unrestoreBy(rules, cur, restored), { context: { action } });
+    return res.ok ? { ok: true } : { ok: false, reason: "write-failed" };
+  }
+
   /**
    * The recharge button (items R72): restores its amount and pays its cost (flat or % of a resource's max).
    * Payment comes first; if the restore then fails, the payment is given back.
@@ -314,5 +320,5 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
   /** Can this item be used now, as far as stacks on its user go (the lock on its button)? → { ok } | { ok: false, row } */
   const stackCheck = (item, rules) => (stacks && rules?.stacks?.length ? stacks.check(item, { ...rules, stacks: rules.stacks.filter((r) => r.who === "user") }) : { ok: true });
 
-  return { addUseGate: (fn) => { if (typeof fn === "function") gates.push(fn); }, addAfterUse: (fn) => { if (typeof fn === "function") afterUse.push(fn); }, use, recharge: rechargeItem, restore, setTreePoint: (fn, isPoint = null) => { treePoint = fn; pointCheck = isPoint; }, usedElsewhere: (item) => { try { return pointCheck?.(item) === true; } catch { return false; } }, confirmStack, stackCheck };
+  return { addUseGate: (fn) => { if (typeof fn === "function") gates.push(fn); }, addAfterUse: (fn) => { if (typeof fn === "function") afterUse.push(fn); }, use, recharge: rechargeItem, restore, unrestore, setTreePoint: (fn, isPoint = null) => { treePoint = fn; pointCheck = isPoint; }, usedElsewhere: (item) => { try { return pointCheck?.(item) === true; } catch { return false; } }, confirmStack, stackCheck };
 }
