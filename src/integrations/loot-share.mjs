@@ -104,7 +104,8 @@ export function createLootShare({ env, channel, spriteOf, onLost = () => {} }) {
     const s = spriteOf(id);
     if (!s || s.box.destroyed) return;
     s.box.visible = true;
-    s.box.alpha = 1;
+    // An invisible item goes back to how it rests (grey and faint for the GM, not drawn for players), not fully shown.
+    s.box.alpha = s.rec.invisible ? (me().isGM ? 0.45 : 0) : 1;
     s.box.position.set(s.rec.x, s.rec.y);
   }
 

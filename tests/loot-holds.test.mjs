@@ -64,4 +64,23 @@ describe("shared drag between two players' screens", () => {
     await tick();
     expect(lost).toEqual([["b", "Aria"]]);
   });
+  it("an invisible item another player let go of stays hidden for players (faint for the GM)", async () => {
+    const hub = makeSocketHub();
+    const a = client(hub, "u1", "Aria", () => {});
+    const sprite = (rec) => ({ rec, box: { destroyed: false, visible: false, alpha: 0.9, x: 5, y: 5, position: { set() {} } } });
+    const watcher = (id, isGM, s) => {
+      const env = { game: { user: { id, name: id, isGM }, socket: hub.connect(id) }, canvas: { scene: { id: "S" } }, requestAnimationFrame: () => 1, setTimeout: (fn) => fn() };
+      createLootShare({ env, channel: "c", spriteOf: () => s }).start();
+    };
+    const rec = { id: "r9", x: 0, y: 0, size: 50, invisible: true };
+    const player = sprite(rec);
+    const gm = sprite(rec);
+    watcher("u2", false, player);
+    watcher("g1", true, gm);
+    a.hold(rec);
+    await tick();
+    a.release(rec);
+    await tick();
+    expect([player.box.alpha, gm.box.alpha]).toEqual([0, 0.45]);
+  });
 });
