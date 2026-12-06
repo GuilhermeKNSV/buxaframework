@@ -75,6 +75,9 @@ describe("plans", () => {
     // 2026-11-22: what a tree or an item gave, and a copy with evolution progress, never stack (no dupes on refund, no lost quests).
     expect(canStack(a, { ...b, given: true })).toBe(false);
     expect(canStack({ ...a, evolving: true }, b)).toBe(false);
+    // A broken copy and a working copy stay apart; two broken copies still stack.
+    expect(canStack(a, { ...b, broken: true })).toBe(false);
+    expect(canStack({ ...a, broken: true }, { ...b, broken: true })).toBe(true);
   });
   it("arrivals land nearest the drop point, else first fit, else overflow (R20, R40)", () => {
     const pl = { ...emptyPlacements(), cells: { a: { x: 0, y: 0, rot: 0 } } };

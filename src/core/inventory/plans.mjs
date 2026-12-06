@@ -45,6 +45,7 @@ export function canStack(a, b) {
   if (!a?.stackKey || a.stackKey !== b?.stackKey || a.id === b.id) return false;
   if (a.equipped || b.equipped || a.storage || b.storage) return false;
   if (a.given || b.given || a.evolving || b.evolving) return false;
+  if (Boolean(a.broken) !== Boolean(b.broken)) return false; // a broken copy never merges into a working one
   return Number.isInteger(a.quantity) && a.quantity > 0 && Number.isInteger(b.quantity) && b.quantity >= 0;
 }
 
