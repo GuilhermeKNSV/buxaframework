@@ -61,16 +61,17 @@ export function rollText(entry, r) {
   if (!r?.known) return null;
   const tag = flavorOf(entry.name || entry.label);
   const label = tag ? `[${tag}]` : "";
+  // Range ("1d21+17") and Fixed ("16") bring their own roll; dice are count, faces and the flat part.
+  const bare = r.roll ? r.roll : `${r.count}d${r.faces}${flatText(r)}`;
+  // Advantage / disadvantage keep the higher / lower of two, for every kind of roll (the pool goes unlabelled).
+  if (entry.rollMode === "advantage") return `{${bare},${bare}}kh`;
+  if (entry.rollMode === "disadvantage") return `{${bare},${bare}}kl`;
   if (r.roll) {
-    // Range ("1d21+17") and Fixed ("16"): the label goes on the first term.
+    // The label goes on the first term.
     const m = /^(\d*d\d+|\d+)(.*)$/.exec(r.roll);
     return m ? `${m[1]}${label}${m[2]}` : r.roll;
   }
-  const flat = flatText(r);
-  const one = `${r.count}d${r.faces}${label}${flat}`;
-  if (entry.rollMode === "advantage") return `{${r.count}d${r.faces}${flat},${r.count}d${r.faces}${flat}}kh`;
-  if (entry.rollMode === "disadvantage") return `{${r.count}d${r.faces}${flat},${r.count}d${r.faces}${flat}}kl`;
-  return one;
+  return `${r.count}d${r.faces}${label}${flatText(r)}`;
 }
 
 /**
