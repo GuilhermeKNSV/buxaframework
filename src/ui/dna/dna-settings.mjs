@@ -62,6 +62,7 @@ export function createDnaSettingsClass({ api }, BuxaAppMixin, { env, registry, d
     async #save(produce, action) {
       const res = await dnaTab.write(this.actor, produce, action);
       if (!res.ok) notices.error(L("BUXA.Dna.Why.failed"));
+      return res.ok;
     }
 
     async #onChange(e) {
@@ -93,7 +94,8 @@ export function createDnaSettingsClass({ api }, BuxaAppMixin, { env, registry, d
       const end = e.target.closest?.("[data-ds-end]");
       if (end) {
         const plan = endSources(readDna(this.actor._source?.flags?.[MODULE_ID]?.dna), [end.dataset.dsEnd], [...this.actor.items].map((i) => i.id));
-        await this.#save(() => plan.dna, "dna-gm-end");
+        // The DNA flag first: if it could not be written, no item is deleted (the flag would still list it).
+        if (!(await this.#save(() => plan.dna, "dna-gm-end"))) return undefined;
         if (plan.removeIds.length) await this.actor.deleteEmbeddedDocuments("Item", plan.removeIds.filter((x) => this.actor.items.get(x)), { buxa: { via: "dna" } }).catch(() => notices.error(L("BUXA.Dna.Why.failed")));
         return undefined;
       }
@@ -105,7 +107,7 @@ export function createDnaSettingsClass({ api }, BuxaAppMixin, { env, registry, d
           content: `<p>${F("BUXA.Dna.RemoveAsk", { name: env.foundry.utils.escapeHTML(item.name), actor: env.foundry.utils.escapeHTML(this.actor.name) })}</p>`,
           yes: { label: L("BUXA.Dna.Remove"), icon: "" }, no: { label: L("BUXA.Common.Cancel"), icon: "" } });
         if (!ok) return undefined;
-        await this.#save((d) => forget(d, item.id), "dna-gm-remove");
+        if (!(await this.#save((d) => forget(d, item.id), "dna-gm-remove"))) return undefined;
         try { await this.actor.deleteEmbeddedDocuments("Item", [item.id], { buxa: { via: "dna" } }); } catch { notices.error(L("BUXA.Dna.Why.failed")); }
         return undefined;
       }
