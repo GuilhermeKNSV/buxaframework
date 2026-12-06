@@ -85,9 +85,11 @@ export function wireEvolutionCards({ env, progress, cards }) {
       if (!res.ok && res.reason !== "stale") return notices.warn(L(`BUXA.Evo.Why.${res.reason}`) || res.reason);
       const [key, tone] = res.ok ? RESULT[which] : ["stale", "bad"];
       const rules = res.rules ?? progress.setupOf(item);
-      const data = cards.view({ kind: f.kind, item, evo: f.evo, quest: f.quest, by: env.game.users.get(f.by), rules, progress: res.progress ?? progress.progressOf(item) },
-        { result: F(`BUXA.Evo.Res.${key}`, { gm: env.game.user.name }), resultTone: tone });
-      if (data) await message.update({ content: await cards.render(data), [`flags.${MODULE_ID}.evoCard.done`]: true });
+      // The item lost its Buxa rules (or the evolution): nothing to show, but the card is still settled.
+      const data = rules?.evolutions ? cards.view({ kind: f.kind, item, evo: f.evo, quest: f.quest, by: env.game.users.get(f.by), rules, progress: res.progress ?? progress.progressOf(item) },
+        { result: F(`BUXA.Evo.Res.${key}`, { gm: env.game.user.name }), resultTone: tone }) : null;
+      await message.update(data ? { content: await cards.render(data), [`flags.${MODULE_ID}.evoCard.done`]: true } : { [`flags.${MODULE_ID}.evoCard.done`]: true });
+      if (!rules?.evolutions) return;
       // The player who asked hears the answer (an unlock is announced to everyone already).
       if (res.ok && f.by && which !== "unlock") {
         const name = f.quest ? rules.evolutions.find((e) => e.id === f.evo)?.quests.find((q) => q.id === f.quest)?.name : rules.evolutions.find((e) => e.id === f.evo)?.name;
