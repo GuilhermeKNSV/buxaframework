@@ -74,6 +74,17 @@ describe("KILL button and corpse double-click (M10-3)", () => {
     w.hooks.canvasTearDown();
     expect(document.querySelector(".bxf-killbtn")).toBeNull();
   });
+  it("a kill that throws from the hover button does not lock the token card's Kill", async () => {
+    const w = setup();
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    w.kill.kill.mockRejectedValueOnce(new Error("socket down"));
+    w.hooks.hoverToken(w.token, true);
+    await w.ui.press();
+    expect(document.querySelector(".bxf-killbtn").classList.contains("is-busy")).toBe(false);
+    expect((await w.ui.run(w.token)).ok).toBe(true);
+    err.mockRestore();
+    w.hooks.canvasTearDown();
+  });
   it("a living NPC shows nothing; the button lingers then hides", async () => {
     vi.useFakeTimers();
     const w = setup({ hp: 5 });

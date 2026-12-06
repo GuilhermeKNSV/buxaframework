@@ -83,8 +83,11 @@ export function createKillCanvas({ env, kill, openCorpse, notify, why = (c) => c
     if (stateOf(token) === "loot") { openCorpse(token.document, besideOf(token)); return; }
     busy = true;
     draw();
-    const res = await kill.kill({ sceneId: token.document.parent.id, tokenId: token.id });
-    busy = false;
+    // A throw must not leave `busy` set: it is shared with run(), so the token card's Kill would stay locked.
+    let res;
+    try { res = await kill.kill({ sceneId: token.document.parent.id, tokenId: token.id }); }
+    catch (error) { console.error("Buxa | kill failed", error); res = { ok: false, reason: "failed" }; }
+    finally { busy = false; }
     if (res.ok) notify.info(env.game.i18n.format("BUXA.Kill.Done", { name: token.name, corpse: res.corpse, ground: res.ground }));
     else notify.warn(why(res.reason));
     if (btn && target === token) draw();
