@@ -194,8 +194,20 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     return { attributes, proficiencies, formula: { resolve: resolverFor(st, st.calcValues), nameOf: (r) => names.get(refKey(r)) ?? "?" } };
   }
 
-  /** Write a new ledger computed from the current one; one retry when someone else wrote first. */
-  async function commit(actor, compute, action) {
+  /**
+   * Write a new ledger computed from the current one; one retry when someone else wrote first. Writes for one actor
+   * run one at a time on this client: quick clicks each plan on the ledger the previous one wrote (none lost as busy).
+   */
+  const queues = new Map();
+  function commit(actor, compute, action) {
+    const key = actor?.uuid ?? actor;
+    const run = (queues.get(key) ?? Promise.resolve()).then(() => commitNow(actor, compute, action));
+    const tail = run.catch(() => {});
+    queues.set(key, tail);
+    tail.then(() => { if (queues.get(key) === tail) queues.delete(key); });
+    return run;
+  }
+  async function commitNow(actor, compute, action) {
     for (let attempt = 0; attempt < 2; attempt++) {
       const current = ledgerOf(actor);
       const result = compute(current);

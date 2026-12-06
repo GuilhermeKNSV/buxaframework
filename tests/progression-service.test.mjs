@@ -38,6 +38,13 @@ describe("progression service", () => {
     expect(svc.state(actor).pools.attribute.available).toBe(6);
     expect(events[0][0]).toBe("progression:changed");
   });
+  it("quick clicks: several spends at once all land, none lost or refused as busy", async () => {
+    const { actor, svc } = setup();
+    const rs = await Promise.all([1, 2, 3, 4].map(() => svc.spend(actor, { pool: "attribute", target: "str", amount: 1 })));
+    expect(rs.map((r) => r.ok)).toEqual([true, true, true, true]);
+    expect(svc.state(actor).attributes.str.invested).toBe(4);
+    expect(svc.state(actor).pools.attribute.available).toBe(6);
+  });
   it("a refused spend writes nothing", async () => {
     const { actor, svc } = setup();
     expect((await svc.spend(actor, { pool: "attribute", target: "str", amount: 50 })).reason).toBe("not-enough-points");
