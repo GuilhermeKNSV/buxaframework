@@ -77,6 +77,14 @@ describe("ground bags (boards 26, 27)", () => {
     expect(packedOf(w.rec().data).map((c) => [c.data.name, c.place.x, c.place.y])).toEqual([["Gem", 2, 1]]);
   });
 
+  it("locked: a key write a preUpdate hook cancelled does not open the bag", async () => {
+    const opening = { ...defaultOpening(), key, then: "break", once: true };
+    const w = world({ opening, keys: [{ name: "Rusty Key" }] });
+    [...w.map.values()][0].update = async () => undefined;
+    await expect(w.call("handleOpen", {})).rejects.toThrow("write-failed");
+    expect(w.rec().data.flags[M].unlocked).not.toBe(true);
+  });
+
   it("locked: no key, no entry; the key's rule runs once and the bag stays unlocked", async () => {
     const opening = { ...defaultOpening(), key, then: "break", once: true };
     const none = world({ opening });

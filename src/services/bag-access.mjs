@@ -49,11 +49,12 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     const doc = actor.items.get(key.id);
     if (!doc || outcome.kind === "none") return;
     if (outcome.kind === "charge") {
+      // A write a preUpdate hook cancelled spent nothing: the bag must not open for free.
       const res = await gateway.updateFlag(doc, "usage", (cur) => spendOne(key.rules, cur), { context: { action: "key-charge" } });
-      if (!res.ok) reject("write-failed");
+      if (!res.ok || res.cancelled) reject("write-failed");
     } else if (outcome.kind === "break") {
       const res = await gateway.update(doc, { flags: { [MODULE_ID]: { broken: true } } }, { context: { action: "key-break" } });
-      if (!res.ok) reject("write-failed");
+      if (!res.ok || res.cancelled) reject("write-failed");
     } else if (outcome.kind === "consume") {
       const res = await inventory.takeOut(actor, key.id, 1);
       if (!res.ok) reject(res.reason);
