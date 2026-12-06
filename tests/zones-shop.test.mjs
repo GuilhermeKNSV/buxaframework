@@ -64,10 +64,11 @@ describe("shop service", () => {
     const lootSvc = { internals: { lootOf: () => loot, writeLoot: async (_s, produce) => { loot = produce(loot); }, requester: async () => ({ actor }), reject, F: { scene: () => scene, user: (id) => ({ isGM: id === "gm" }) } }, setSaleCheck: vi.fn() };
     const econ = { schemaVersion: 1, coins: [{ uuid: "Item.cp", name: "Copper" }, { uuid: "Item.sp", name: "Silver", per: 5 }, { uuid: "Item.gp", name: "Gold", per: 5 }] };
     const world = (uuid) => ({ uuid, name: uuid, type: "loot", toObject: () => ({ name: uuid, type: "loot", system: {} }) });
-    const shop = createShop({ authority: { register: vi.fn() }, inventory, loot: lootSvc, getEconomy: () => econ, worldItem: world, gateway, logger: { error: () => {} } });
+    const authority = { register: vi.fn() };
+    const shop = createShop({ authority, inventory, loot: lootSvc, getEconomy: () => econ, worldItem: world, gateway, logger: { error: () => {} } });
     shop.register();
     const has = (u) => [...items.values()].filter((i) => i._stats.duplicateSource === `Item.${u}`).reduce((s, i) => s + i.quantity, 0);
-    return { shop, has, loot: () => loot, lootSvc, actor };
+    return { shop, has, loot: () => loot, lootSvc, actor, authority };
   }
   const req = (p = {}) => ({ payload: { sceneId: "s", recordId: "r1", actorUuid: "Actor.a", ...p }, senderId: "player" });
 
@@ -93,6 +94,18 @@ describe("shop service", () => {
     expect(t.has("Dagger")).toBe(0);
     expect(t.loot().items.r1).toBeDefined();
     expect(t.actor._source.flags.buxaframework.wallet).toBeUndefined();
+  });
+  it("two buys by one character at once (double click, unlimited stock) pay twice or the second is refused", async () => {
+    const t = setup({ wallet: {}, price: { amount: 7, mode: "economy", coin: "copper" } });
+    t.loot().items.r1.stock = "unlimited";
+    t.actor._source.flags.buxaframework.wallet = { schemaVersion: 1, balances: { copper: 10 } };
+    // A real actor update takes a moment to land in _source.
+    t.actor.update.mockImplementation((u) => new Promise((ok) => setTimeout(() => { t.actor._source.flags.buxaframework.wallet = u["flags.buxaframework.wallet"]; ok(); }, 5)));
+    const handler = t.authority.register.mock.calls.find(([op]) => op === "shop.buy")[1];
+    const results = await Promise.allSettled([handler(req()), handler(req())]);
+    expect(results.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
+    expect(t.has("Dagger")).toBe(1);
+    expect(t.actor._source.flags.buxaframework.wallet.balances).toEqual({ copper: 3 });
   });
   it("only the GM sets prices", async () => {
     const t = setup();

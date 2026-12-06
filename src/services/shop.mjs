@@ -152,9 +152,18 @@ export function createShop({ authority, inventory, loot, getEconomy, worldItem, 
     return { ok: true };
   }
 
+  // One sale at a time: the wallet is read, then written whole, so two buys at once (a double click) would both read
+  // the same balance: paid once, delivered twice (and a refund would write back the old balance).
+  let sales = Promise.resolve();
+  const oneAtATime = (req) => {
+    const run = sales.then(() => handleBuy(req));
+    sales = run.catch(() => {});
+    return run;
+  };
+
   function register() {
     loot.setSaleCheck?.((scene, rec) => inShop(scene, rec));
-    authority.register("shop.buy", handleBuy);
+    authority.register("shop.buy", oneAtATime);
     authority.register("shop.price", handlePrice);
   }
 
