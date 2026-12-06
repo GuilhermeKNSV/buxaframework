@@ -47,7 +47,7 @@ describe("economy", () => {
 });
 
 describe("shop service", () => {
-  function setup({ wallet = { gp: 1 }, price = { amount: 7, mode: "economy", coin: "copper" }, inside = true } = {}) {
+  function setup({ wallet = { gp: 1 }, price = { amount: 7, mode: "economy", coin: "copper" }, inside = true, gateway = null } = {}) {
     const items = new Map();
     let n = 0;
     const add = (uuid, qty) => { const id = `i${++n}`; items.set(id, { id, name: uuid, type: "loot", _stats: { duplicateSource: `Item.${uuid}` }, _source: { flags: {} }, quantity: qty }); return id; };
@@ -64,7 +64,7 @@ describe("shop service", () => {
     const lootSvc = { internals: { lootOf: () => loot, writeLoot: async (_s, produce) => { loot = produce(loot); }, requester: async () => ({ actor }), reject, F: { scene: () => scene, user: (id) => ({ isGM: id === "gm" }) } }, setSaleCheck: vi.fn() };
     const econ = { schemaVersion: 1, coins: [{ uuid: "Item.cp", name: "Copper" }, { uuid: "Item.sp", name: "Silver", per: 5 }, { uuid: "Item.gp", name: "Gold", per: 5 }] };
     const world = (uuid) => ({ uuid, name: uuid, type: "loot", toObject: () => ({ name: uuid, type: "loot", system: {} }) });
-    const shop = createShop({ authority: { register: vi.fn() }, inventory, loot: lootSvc, getEconomy: () => econ, worldItem: world, logger: { error: () => {} } });
+    const shop = createShop({ authority: { register: vi.fn() }, inventory, loot: lootSvc, getEconomy: () => econ, worldItem: world, gateway, logger: { error: () => {} } });
     shop.register();
     const has = (u) => [...items.values()].filter((i) => i._stats.duplicateSource === `Item.${u}`).reduce((s, i) => s + i.quantity, 0);
     return { shop, has, loot: () => loot, lootSvc, actor };
@@ -85,6 +85,14 @@ describe("shop service", () => {
     await expect(setup({ wallet: { cp: 2 } }).shop.handlers.handleBuy(req())).rejects.toThrow("cannot-afford");
     await expect(setup({ inside: false }).shop.handlers.handleBuy(req())).rejects.toThrow("not-for-sale");
     await expect(setup({ price: null }).shop.handlers.handleBuy(req())).rejects.toThrow("no-price");
+  });
+  it("a failed wallet write ({ ok: false }) refuses the sale: coins back, item gone, record stays", async () => {
+    const gateway = { update: vi.fn(async () => ({ ok: false, reason: "write-failed" })) };
+    const t = setup({ wallet: { gp: 1 }, price: { amount: 7, mode: "economy", coin: "Item.cp" }, gateway });
+    await expect(t.shop.handlers.handleBuy(req())).rejects.toThrow("write-failed");
+    expect(t.has("Dagger")).toBe(0);
+    expect(t.loot().items.r1).toBeDefined();
+    expect(t.actor._source.flags.buxaframework.wallet).toBeUndefined();
   });
   it("only the GM sets prices", async () => {
     const t = setup();

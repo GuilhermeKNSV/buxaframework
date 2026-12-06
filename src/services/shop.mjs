@@ -104,7 +104,12 @@ export function createShop({ authority, inventory, loot, getEconomy, worldItem, 
     return async () => { for (const u of undos.reverse()) await u(); };
   }
 
-  const writeWallet = (actor, balances) => (gateway ? gateway.update(actor, { "flags.buxaframework.wallet": walletFlag(balances) }, { context: { action: "wallet" } }) : actor.update({ "flags.buxaframework.wallet": walletFlag(balances) }));
+  // The gateway reports a failed write as { ok: false } (it never throws): turn that into a throw so pay() rolls back.
+  async function writeWallet(actor, balances) {
+    const res = await (gateway ? gateway.update(actor, { "flags.buxaframework.wallet": walletFlag(balances) }, { context: { action: "wallet" } }) : actor.update({ "flags.buxaframework.wallet": walletFlag(balances) }));
+    if (res?.ok === false) reject(res.reason ?? "failed");
+    return res;
+  }
 
   async function handleBuy({ payload, senderId }) {
     const scene = F.scene(payload.sceneId) ?? reject("no-scene");
