@@ -30,6 +30,12 @@ const ICON = {
 
 const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
+/** Does a Scene/Region change touch the scene being viewed? (Scene: its id; Region: its parent scene.) */
+export function touchesViewedScene(kind, changed, viewedId) {
+  if (!viewedId || !changed) return false;
+  return (kind === "Scene" ? changed.id : changed.parent?.id) === viewedId;
+}
+
 export function createGmDrawer({ env, tools, reveal, summons = null, stage = null, buttons = null, hideRolls = null, act = async () => null, selection = () => [], form = () => null, sceneState = () => ({}), charTools = () => ["award", "levelUp", "levelDown", "refill", "shortRest", "longRest"] }) {
   const doc = env.document;
   const L = (k) => env.game.i18n.localize(k);
@@ -142,8 +148,15 @@ export function createGmDrawer({ env, tools, reveal, summons = null, stage = nul
     // The selection line follows the tokens the GM selects.
     env.Hooks?.on("controlToken", () => { if (open && ["chars", "fx"].includes(tab)) draw(); });
     // Owner 2026-12-05: the Scene tab follows the scene being viewed, and redraws when its regions change.
-    for (const h of ["updateRegion", "createRegion", "deleteRegion", "canvasReady"]) env.Hooks?.on(h, () => { if (open && tab === "scene") draw(); });
-    env.Hooks?.on("updateScene", () => { if (open && tab === "scene") draw(); });
+    // Only changes to the viewed scene, and never while the GM is typing in the drawer (keeps half-typed forms).
+    const sceneRedraw = (kind) => (changed) => {
+      if (!open || tab !== "scene" || !touchesViewedScene(kind, changed, env.canvas?.scene?.id)) return;
+      if (root?.contains(doc.activeElement) && doc.activeElement.matches?.("input, select, textarea")) return;
+      draw();
+    };
+    for (const h of ["updateRegion", "createRegion", "deleteRegion"]) env.Hooks?.on(h, sceneRedraw("Region"));
+    env.Hooks?.on("updateScene", sceneRedraw("Scene"));
+    env.Hooks?.on("canvasReady", () => { if (open && tab === "scene") draw(); });
     root = doc.createElement("div");
     root.className = "bxf bxf-gmd";
     draw();
