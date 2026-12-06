@@ -150,9 +150,8 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
   async function takeItem(actor, uuids) {
     const item = [...actor.items].find((x) => [x.uuid, x._source.flags?.[MODULE_ID]?.origin, x._source._stats?.compendiumSource].some((u) => u && uuids.includes(u)));
     if (!item) return false;
-    const q = Number(item._source.system?.quantity ?? 1);
-    if (q > 1) await item.update({ "system.quantity": q - 1 }); else await item.delete({ buxa: { via: "tree-build" } });
-    return true;
+    // → the undo that gives the item back when the swap fails after it was used up.
+    try { return await useUpItem(actor, item); } catch (error) { console.error("Buxa | build swap item could not be used up", error); return false; }
   }
   const builds = createTreeBuilds({ trees, inCombat, takeItem });
   function buildOp(p, byGM) {

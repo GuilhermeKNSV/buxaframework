@@ -7,7 +7,8 @@ import { BUILDS_MAX, buildNodes } from "../core/trees/progress.mjs";
  * rank it cannot learn and says why (a need no longer met, a node the GM removed).
  * The GM sets the price per tree: free, out of combat only, or an item used up.
  *
- * deps: { trees (services/trees), inCombat(actor), takeItem(actor, uuids) → true when one was used up }
+ * deps: { trees (services/trees), inCombat(actor), takeItem(actor, uuids) → falsy, or truthy when one was used up
+ *   (an async undo function to give it back when the swap then fails) }
  */
 export function createTreeBuilds({ trees, inCombat = () => false, takeItem = async () => false }) {
   const busy = new Map();
@@ -65,10 +66,16 @@ export function createTreeBuilds({ trees, inCombat = () => false, takeItem = asy
       const s = await save(id, actor, v.prog.active);
       if (s?.ok === false) return s;
     }
-    if (price && !(await takeItem(actor, b.items))) return { ok: false, reason: "swap-item" };
+    const taken = price ? await takeItem(actor, b.items) : null;
+    if (price && !taken) return { ok: false, reason: "swap-item" };
     // One write forgets every rank and makes the other build active (a half swap would save over the wrong slot).
-    const r = await trees.reset(id, actor, { viaBuild: true, build: { index, name: target.name } });
-    if (r?.ok === false) return r;
+    // If it fails, the price comes back (takeItem may return an undo function).
+    let r;
+    try { r = await trees.reset(id, actor, { viaBuild: true, build: { index, name: target.name } }); } catch (err) { console.error("Buxa | build swap reset failed", err); r = { ok: false, reason: "failed" }; }
+    if (r?.ok === false) {
+      if (typeof taken === "function") await Promise.resolve().then(taken).catch((err) => console.error("Buxa | build swap refund failed", err));
+      return r;
+    }
     let learned = 0;
     for (const node of target.nodes) {
       const x = await trees.learn(id, actor, node, { quiet: true, byGM: true });
