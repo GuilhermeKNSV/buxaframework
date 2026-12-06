@@ -13,7 +13,7 @@ export const LIMITS = Object.freeze({ favImages: 500, favFolders: 50, recent: 40
 
 const isStr = (v) => typeof v === "string";
 const cleanPath = (p) => (isStr(p) ? p.trim().replace(/\\/g, "/").replace(/^\/+|\/+$/g, "") : "");
-const safe = (p) => isStr(p) && p.length <= 1024 && !/[<>"]/.test(p) && !p.split("/").includes("..");
+const safe = (p) => isStr(p) && p.length <= 1024 && !/[<>"]/.test(p) && !p.split(/[\\/]/).includes(".."); // backslashes too: cleanPath turns them into "/"
 
 export function decodeName(s) {
   try { return decodeURIComponent(s); } catch { return s; }

@@ -11,7 +11,7 @@ export const ALBUM_COLORS = Object.freeze(["#d9b25a", "#e07a7a", "#5fd08a", "#7c
 const isStr = (v) => typeof v === "string";
 const isHex = (c) => isStr(c) && /^#[0-9a-fA-F]{6}$/.test(c);
 const cleanPath = (p) => (isStr(p) ? p.trim().replace(/\\/g, "/").replace(/^\/+|\/+$/g, "") : "");
-const okPath = (p) => isStr(p) && p.length > 0 && p.length <= 1024 && !/[<>"]/.test(p) && !p.split("/").includes("..");
+const okPath = (p) => isStr(p) && p.length > 0 && p.length <= 1024 && !/[<>"]/.test(p) && !p.split(/[\\/]/).includes("..");
 
 export const emptyAlbums = () => ({ schemaVersion: ALBUMS_VERSION, albums: [] });
 
