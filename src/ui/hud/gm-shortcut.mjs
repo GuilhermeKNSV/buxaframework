@@ -144,7 +144,7 @@ export function setupGmShortcut({ env, moduleId, layer, toolbox, gateway, itemUs
     if (!item) return;
     const rules = readPlayedRules(item._source?.flags?.[moduleId]);
     // Exactly as from the sheet: Buxa's use (charges, dice, effects, chat card), or the system's own.
-    if (rules) { const res = await itemUse.use(item, rules); if (!res?.ok) explainUse(res); return; }
+    if (rules) { const res = await itemUse.use(item, rules); const why = res?.ok ? null : explainUse(res); if (why) notices.warn(why); return; }
     await item.use?.({ legacy: false });
   }
 
