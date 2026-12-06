@@ -101,6 +101,11 @@ export function createTreeOverviewClass({ api }, BuxaAppMixin, { env, trees, ope
       });
     }
 
+    _onClose(options) {
+      clearTimeout(this.typing); // a pending search redraw must not reopen the closed window
+      super._onClose?.(options);
+    }
+
     async #who() {
       const people = this.#people();
       if (people.length < 2) return people[0];

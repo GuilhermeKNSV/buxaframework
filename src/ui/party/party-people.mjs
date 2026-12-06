@@ -161,6 +161,8 @@ export function createPartyPeople({ env, party, authority, itemUse }) {
     root.addEventListener("dragover", (e) => { if (e.target.closest("[data-pp-group], [data-pp-rows], [data-pp-row]")) e.preventDefault(); });
     root.addEventListener("drop", (e) => { if (e.target.closest(".bxf-pp")) drop(sheet, e); });
     let typing = null;
+    // A pending search redraw dies with the window (once: each reopen wires a fresh one).
+    sheet.addEventListener?.("close", () => clearTimeout(typing), { once: true });
     root.addEventListener("input", (e) => {
       if (!e.target.matches("[data-pp-find]")) return;
       sheet.people.query = e.target.value;

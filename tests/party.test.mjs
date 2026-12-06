@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import * as P from "../src/core/party/party.mjs";
 import { createParty } from "../src/services/party.mjs";
 
@@ -108,5 +108,32 @@ describe("board 81: the party starts with nothing", () => {
     expect(v.palette.slice(0, 4).every((p) => p.gold)).toBe(true);
     const c = buildDesignerView({ which: "character", draft: emptyEquipmentLayout(), tab: "main", selected: null, copying: null, errors: [], dirty: false }, { localize: L, format: L });
     expect(c.palette.some((p) => p.gold)).toBe(false);
+  });
+});
+
+describe("party people tab: search timer", () => {
+  it("closing the sheet cancels a pending search redraw", async () => {
+    vi.useFakeTimers();
+    try {
+      const { createPartyPeople } = await import("../src/ui/party/party-people.mjs");
+      const env = { game: { i18n: { localize: (k) => k, format: (k) => k }, user: { isGM: true } }, foundry: { utils: {} } };
+      const people = createPartyPeople({ env, party: {} });
+      const handlers = {};
+      const sheetEvents = {};
+      const sheet = {
+        people: { query: "" },
+        render: vi.fn(async () => {}),
+        addEventListener: (type, fn) => { sheetEvents[type] = fn; },
+        element: { addEventListener: (type, fn) => { handlers[type] = fn; }, querySelector: () => null }
+      };
+      people.wire(sheet);
+      handlers.input({ target: { matches: () => true, value: "orc" } });
+      sheetEvents.close();
+      await vi.advanceTimersByTimeAsync(500);
+      expect(sheet.people.query).toBe("orc");
+      expect(sheet.render).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
