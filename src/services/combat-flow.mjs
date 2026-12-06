@@ -307,6 +307,8 @@ export function createCombatFlow(deps) {
     if (L.error) return { ok: false, reason: L.error };
     const rec = L.s.applied?.[key];
     if (!rec) return { ok: false, reason: "not-applied" };
+    // Effects and stacks can't be taken back here; un-marking them would let a second apply double them.
+    if (rec.kind === "extras" && ((rec.effects ?? []).length || (rec.stacks ?? []).length)) return { ok: false, reason: "not-applied" };
     const actorUuid = key.slice(key.indexOf("|") + 1);
     const target = await fromUuid(actorUuid);
     if (target && (rec.kind === "damage" || rec.kind === "heal")) {

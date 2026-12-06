@@ -165,4 +165,14 @@ describe("combat flow: guards found in review", () => {
     expect(w.deps.applyDamage).not.toHaveBeenCalled();
     expect((await w.flow.apply(id, "hit.d1", "Actor.g1")).ok).toBe(true);
   });
+  it("extras that gave effects can't be undone (a second apply would double them)", async () => {
+    const a = newAttack("slow", "Slow", "hit");
+    a.results[0].attached = [{ id: "e", uuid: "Item.slow", target: "target" }];
+    const w = world({ attack: a });
+    const id = (await w.flow.start(w.item, "slow", { skipTest: true })).message.id;
+    expect((await w.flow.apply(id, "fx:hit", "Actor.g1")).ok).toBe(true);
+    expect(await w.flow.undo(id, appliedKey("fx:hit", "Actor.g1"))).toEqual({ ok: false, reason: "not-applied" });
+    expect(await w.flow.apply(id, "fx:hit", "Actor.g1")).toEqual({ ok: false, reason: "already-applied" });
+    expect(w.deps.giveEffect).toHaveBeenCalledTimes(1);
+  });
 });

@@ -98,4 +98,11 @@ describe("combat chat card: fixes found in review", () => {
     s = markApplied(s, "hit.d1", "Actor.g1", { kind: "heal", amount: 8, delta: -8 });
     expect(combatCardView(s, a, o(GM)).rolls[0].done[0].text).toBe('BUXA.Atk.Healed{"name":"Goblin","n":8}');
   });
+  it("extras that gave effects or stacks offer no Undo; a lone steal still does", () => {
+    const a = sword();
+    const fx = markApplied(won(a), "fx:hit", "Actor.g1", { kind: "extras", effects: [{ actor: "Actor.g1", res: { ok: true } }], stacks: [], steal: null });
+    expect(combatCardView(fx, a, o(GM)).extras[0].done[0].canUndo).toBe(false);
+    const steal = markApplied(won(a), "fx:hit", "Actor.g1", { kind: "extras", effects: [], stacks: [], steal: { resource: "mp", amount: 3 } });
+    expect(combatCardView(steal, a, o(GM)).extras[0].done[0].canUndo).toBe(true);
+  });
 });

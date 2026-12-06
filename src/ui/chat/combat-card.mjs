@@ -34,11 +34,13 @@ export function combatCardView(s, attack, { L, F, me, owns, nameOf, resName = (i
     if (rec.steal) bits.push(rec.steal.amount > 0 ? F("BUXA.Atk.Stole", { n: rec.steal.amount, resource: resName(rec.steal.resource) }) : F("BUXA.Atk.StoleNone", { resource: resName(rec.steal.resource) }));
     return bits.length ? `${name}: ${bits.join(", ")}` : F("BUXA.Atk.GotExtras", { name });
   };
+  // Effects and stacks given by extras can't be taken back, so those records get no Undo (only a lone steal can).
+  const lasting = (rec) => rec.kind === "extras" && Boolean((rec.effects ?? []).length || (rec.stacks ?? []).length);
   const alone = !s.targets.length;
   const applyRow = (part, list, amountOf) => ({
     to: list.filter((w) => !isApplied(s, part, w.actor)).map((w) => ({ part, actor: w.actor, label: F("BUXA.Atk.ApplyTo", { name: w.name, n: amountOf(w) }) })),
     toTargets: alone && author ? { part } : null,
-    done: appliedTo(part).map(({ key, name, rec }) => ({ key, text: rec.kind === "extras" ? extrasText(part, name, rec) : F(rec.kind === "heal" ? "BUXA.Atk.Healed" : "BUXA.Atk.Hurt", { name, n: Math.abs(rec.delta ?? rec.amount) }), canUndo: me?.isGM === true }))
+    done: appliedTo(part).map(({ key, name, rec }) => ({ key, text: rec.kind === "extras" ? extrasText(part, name, rec) : F(rec.kind === "heal" ? "BUXA.Atk.Healed" : "BUXA.Atk.Hurt", { name, n: Math.abs(rec.delta ?? rec.amount) }), canUndo: me?.isGM === true && !lasting(rec) }))
   });
   const rolls = s.rolls.map((r) => ({
     label: r.label || resultName(r.result), formula: r.formula, total: r.total, purpose: L(`BUXA.Config.DicePurposeLabel.${r.purpose}`),
