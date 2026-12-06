@@ -27,7 +27,11 @@ export async function runTransaction(name, steps, { journal, logger } = {}) {
         }
       }
       if (unresolved.length) {
-        await journal?.record({ transaction: name, failedStep: step.name, unresolved, message: String(error?.message ?? error) });
+        try {
+          await journal?.record({ transaction: name, failedStep: step.name, unresolved, message: String(error?.message ?? error) });
+        } catch (journalError) {
+          logger?.error(`transaction "${name}": could not record the unfinished rollback`, journalError);
+        }
       }
       return { ok: false, failedStep: step.name, error, rolledBack: unresolved.length === 0, unresolved };
     }

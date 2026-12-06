@@ -86,6 +86,17 @@ describe("transactions", () => {
     expect(res).toMatchObject({ ok: false, rolledBack: false, unresolved: ["a"] });
     expect(journal.record).toHaveBeenCalledWith(expect.objectContaining({ transaction: "move", unresolved: ["a"] }));
   });
+
+  it("still returns the failure result when the journal write throws", async () => {
+    const journal = { record: vi.fn(async () => { throw new Error("journal down"); }) };
+    const logger = { warn: vi.fn(), error: vi.fn() };
+    const res = await runTransaction("move", [
+      { name: "a", run: () => 1, undo: () => { throw new Error("cannot undo"); } },
+      { name: "b", run: () => { throw new Error("fail"); } }
+    ], { journal, logger });
+    expect(res).toMatchObject({ ok: false, failedStep: "b", rolledBack: false, unresolved: ["a"] });
+    expect(logger.error).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("settings registry", () => {
