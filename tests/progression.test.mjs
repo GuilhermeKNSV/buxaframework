@@ -126,6 +126,17 @@ describe("rebirth (owner answer 4)", () => {
     expect(r).toMatchObject({ ok: true, borrowed: 3, tier: 1 });
     expect(r.ledger.claims.wis[0].borrowed[0].name).toBe("Gauntlet");
   });
+  it("a backed claim after a borrowed one keeps its full cycle out of refunds (R30)", () => {
+    const rich = cfgWith();
+    rich.attributePoints = { ...rich.attributePoints, starting: 30 };
+    let l = spendPoints(rich, emptyLedger(), { pool: "attribute", target: "wis", amount: 7 }, gauntlet(true)).ledger;
+    l = claimRebirth(rich, l, "wis", {}, gauntlet(true), sources).ledger;
+    l = spendPoints(rich, l, { pool: "attribute", target: "wis", amount: 13 }).ledger;
+    l = claimRebirth(rich, l, "wis").ledger;
+    expect(l.claims.wis.map((c) => c.borrowed.length)).toEqual([1, 0]);
+    expect(attributeState(rich, rich.attributes.find((a) => a.id === "wis"), l).refundFloor).toBe(20);
+    expect(refundPoints(rich, l, { pool: "attribute", target: "wis", amount: 1 }, { isGM: true })).toMatchObject({ ok: false, reason: "below-floor", max: 0 });
+  });
   it("removing the bonus revokes it; the bonus returning does not restore it (R28, R29)", () => {
     let l = spendPoints(cfg, emptyLedger(), { pool: "attribute", target: "wis", amount: 7 }, gauntlet(true)).ledger;
     l = claimRebirth(cfg, l, "wis", {}, gauntlet(true), sources).ledger;

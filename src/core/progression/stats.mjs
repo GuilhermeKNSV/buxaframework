@@ -61,7 +61,8 @@ export function attributeState(cfg, attr, ledger, bonus = [], modBonus = []) {
   if (modBonus.length) modifier = Math.trunc(Math.round(modApplied.value * 1e8) / 1e8);
   const unsupported = [];
   claims.forEach((c, i) => { if (!claimSupported(c, i + 1, r.maxPoints, invested, effective)) unsupported.push(i + 1); });
-  const backed = claims.filter((c, i) => !c.borrowed?.length && invested >= (i + 1) * r.maxPoints).length;
+  // The highest backed claim sets the floor: a backed claim k needs k × cap invested, even after a borrowed one.
+  const backed = claims.reduce((top, c, i) => (!c.borrowed?.length && invested >= (i + 1) * r.maxPoints ? i + 1 : top), 0);
   return {
     id: attr.id, label: attr.label, tag: attr.tag, ability: attr.ability,
     invested, effective, value: displayNumber(value, cfg.general.numberDisplay), base, bonus: { flat: applied.flat, percent: applied.percent },
