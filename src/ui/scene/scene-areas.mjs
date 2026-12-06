@@ -117,7 +117,10 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
     for (const h of ["createRegion", "updateRegion", "deleteRegion", "canvasPan", "canvasReady"]) env.Hooks.on(h, () => draw());
     env.Hooks.on("canvasTearDown", () => toggleUi(false));
     // Stepping into or out of a roleplay zone opens or closes the inventory on the open sheet.
-    env.Hooks.on("moveToken", (tokenDoc) => { const a = tokenDoc.actor; if (a?.sheet?.rendered) a.sheet.render(); });
+    const resheet = (tokenDoc) => { const a = tokenDoc?.actor; if (a?.sheet?.rendered) a.sheet.render(); };
+    env.Hooks.on("moveToken", resheet);
+    // A zone deleted, drawn or reshaped under a standing token changes its regions without a move.
+    env.Hooks.on("updateToken", (tokenDoc, changes) => { if (changes && "_regions" in changes && !("x" in changes || "y" in changes || "elevation" in changes)) resheet(tokenDoc); });
     // Roleplay zones: dnd5e's own uses and attack / damage rolls (Buxa's uses go through the item-use gate).
     env.Hooks.on("dnd5e.preUseActivity", (activity) => (roleplayLocked(activity?.actor) ? refuse() : true));
     for (const h of ["dnd5e.preRollAttackV2", "dnd5e.preRollDamageV2"]) env.Hooks.on(h, (config) => (roleplayLocked(config?.subject?.actor) ? refuse() : true));
