@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readSummon, summonEdit, readSummonRule, callPlan, summonedFlag, readSummoned, upkeepCheck, tickSummon, auraTargets, auraChange } from "../src/core/summons/summon.mjs";
+import { readSummon, summonEdit, readSummonRule, callPlan, summonedFlag, readSummoned, upkeepCheck, tickSummon, tickLingers, auraTargets, auraChange } from "../src/core/summons/summon.mjs";
 import { summonRuleEdit } from "../src/ui/summons/summon-config.mjs";
 
 describe("summon setup (board 100)", () => {
@@ -38,6 +38,10 @@ describe("calling and keeping a summon", () => {
     // Turns jumped over count too (R10): 3 left, 2 jumped.
     expect(tickSummon({ ...s, left: 3 }, 2)).toEqual({ left: 1, end: false });
     expect(tickSummon({ ...s, left: 2 }, 5)).toEqual({ left: 0, end: true });
+    // Lingering auras count jumped-over turns the same way.
+    const lingers = [{ actor: "A", left: 3 }, { actor: "A", left: 1 }, { actor: "B", left: 1 }];
+    expect(tickLingers(lingers, "A", 2)).toEqual({ next: [{ actor: "A", left: 1 }, { actor: "B", left: 1 }], ended: [{ actor: "A", left: 1 }] });
+    expect(tickLingers(lingers, "B").ended).toEqual([{ actor: "B", left: 1 }]);
   });
   it("the Summons page edits the rule", () => {
     let d = summonRuleEdit({ kind: "magic" }, "summon.uuid", "Actor.wolf");

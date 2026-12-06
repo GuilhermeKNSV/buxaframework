@@ -156,6 +156,18 @@ export function upkeepCheck(s, { resource, item }) {
 /** The end of the summoner's turn (n: turns, more when turns were jumped over): timed summons count down. → { left, end: bool } */
 export const tickSummon = (s, n = 1) => (s.left === null ? { left: null, end: false } : { left: Math.max(0, s.left - n), end: s.left - n <= 0 });
 
+/** Lingering auras of one actor count down n turns (played or jumped over). → { next (kept lingers), ended (run out) } */
+export function tickLingers(lingers, actorUuid, n = 1) {
+  const next = [];
+  const ended = [];
+  for (const l of lingers) {
+    if (l.actor !== actorUuid) next.push(l);
+    else if (l.left - n > 0) next.push({ ...l, left: l.left - n });
+    else ended.push(l);
+  }
+  return { next, ended };
+}
+
 /**
  * Who an aura reaches. center: the summon's centre; tokens: [{ id, actorUuid, baseUuid, x, y (centres), disposition, tags }];
  * summon: { disposition, by (summoner actor uuid), id }. gridSize: pixels per square. → [token id]

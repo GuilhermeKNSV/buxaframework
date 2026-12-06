@@ -1,7 +1,7 @@
 import { isEquippedSource } from "../../core/equipment/equip-mark.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
 import { formulaScope, runFormula } from "../base/formula-context.mjs";
-import { readSummon, readSummonRule, readSummoned, summonedFlag, callPlan, upkeepCheck, tickSummon, auraTargets, auraChange, growNumbers } from "../../core/summons/summon.mjs";
+import { readSummon, readSummonRule, readSummoned, summonedFlag, callPlan, upkeepCheck, tickSummon, tickLingers, auraTargets, auraChange, growNumbers } from "../../core/summons/summon.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { tagsOf } from "../../core/categories/categories.mjs";
 import { readForms, formTags } from "../../core/forms/forms.mjs";
@@ -125,12 +125,13 @@ export function setupSummons({ env, authority, itemUse, progression, effects }) 
     const started = start ? combat.combatants.get(start)?.actor : null;
     if (ended) {
       await countDown(scene, ended, 1);
-      await tickLingers(scene, ended);
+      await countLingers(scene, ended, 1);
     }
-    // Turns jumped over still pass time (combat-death R10, like effects): timed summons count them, nothing is paid.
+    // Turns jumped over still pass time (combat-death R10, like effects): timed summons and lingering auras count
+    // them, nothing is paid.
     for (const [id, n] of Object.entries(passed ?? {})) {
       const a = combat.combatants.get(id)?.actor;
-      if (a && n > 0) await countDown(scene, a, n);
+      if (a && n > 0) { await countDown(scene, a, n); await countLingers(scene, a, n); }
     }
     if (started) {
       for (const t of mine(scene, started.uuid)) {
@@ -203,14 +204,12 @@ export function setupSummons({ env, authority, itemUse, progression, effects }) 
     const s = summonedOf(summon);
     await summon.update({ [`flags.${MODULE_ID}.summoned.lingers`]: [...s.lingers, { actor: l.actor, aura: l.aura, effectId: l.key, left: l.left }] });
   }
-  async function tickLingers(scene, actor) {
+  async function countLingers(scene, actor, n) {
     for (const summon of sceneTokens(scene).filter((t) => summonedOf(t)?.lingers.some((l) => l.actor === actor.uuid))) {
-      const s = summonedOf(summon);
-      const next = [];
-      for (const l of s.lingers) {
-        if (l.actor !== actor.uuid) { next.push(l); continue; }
-        if (l.left - 1 > 0) next.push({ ...l, left: l.left - 1 });
-        else { const inNow = (inside.get(l.effectId) ?? []).some((id) => scene.tokens.get(id)?.actor?.uuid === actor.uuid); if (!inNow) await take(actor.getActiveTokens?.(false, true)?.[0] ?? { actor }, l.effectId); }
+      const { next, ended } = tickLingers(summonedOf(summon).lingers, actor.uuid, n);
+      for (const l of ended) {
+        const inNow = (inside.get(l.effectId) ?? []).some((id) => scene.tokens.get(id)?.actor?.uuid === actor.uuid);
+        if (!inNow) await take(actor.getActiveTokens?.(false, true)?.[0] ?? { actor }, l.effectId);
       }
       await summon.update({ [`flags.${MODULE_ID}.summoned.lingers`]: next });
     }
