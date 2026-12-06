@@ -85,4 +85,19 @@ describe("hotbar store (R20, I3, I4)", () => {
     expect(errors.length).toBe(1);
     expect(store.view().bindings).toEqual({});
   });
+
+  it("a listener that throws does not stall the queue: later actions still land", async () => {
+    const logger = silentLogger();
+    const user = makeDoc({ flags: {} }, { uuid: "User.u" });
+    const gateway = createWriteGateway({ moduleId: "buxaframework", deleteOperator: () => new ForcedDeletion(), logger });
+    let calls = 0;
+    const onChange = () => { if (++calls === 2) throw new Error("redraw"); };
+    const store = createHotbarStore({ gateway, user: () => user, onChange, logger });
+    const first = store.act({ type: "add", actor: A, itemId: "a" });
+    const second = store.act({ type: "add", actor: A, itemId: "b" });
+    const settled = await Promise.race([Promise.all([first, second]), new Promise((r) => setTimeout(() => r("stuck"), 200))]);
+    expect(settled).not.toBe("stuck");
+    expect(store.pendingCount()).toBe(0);
+    expect(readHotbar(user._source.flags.buxaframework.hotbar).bindings[A].t1).toEqual({ "0,0": "a", "0,1": "b" });
+  });
 });

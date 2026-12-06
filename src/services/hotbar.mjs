@@ -13,6 +13,8 @@ export function createHotbarStore({ gateway, user, onChange = () => {}, onError 
   const stored = () => readHotbar(user()?._source?.flags?.[MODULE_ID]?.hotbar);
   const pending = [];
   let busy = false;
+  // A listener that throws (a redraw bug) must not stop the queue: busy would stay true and every later action hang.
+  const tell = (fn, arg) => { try { fn(arg); } catch (err) { logger?.error?.("hotbar listener failed", err); } };
 
   /** Stored data plus every still-pending action, in order (I4). */
   function view() {
@@ -35,8 +37,8 @@ export function createHotbarStore({ gateway, user, onChange = () => {}, onError 
       pending.shift();
       const ok = res.ok && !reason;
       p.resolve({ ok, reason: reason ?? (res.ok ? null : res.reason ?? "write-failed") });
-      if (!ok) onError(reason ?? res.reason ?? "write-failed");
-      onChange(view());
+      if (!ok) tell(onError, reason ?? res.reason ?? "write-failed");
+      tell(onChange, view());
     }
     busy = false;
   }
@@ -50,7 +52,7 @@ export function createHotbarStore({ gateway, user, onChange = () => {}, onError 
     if (!check.ok) return Promise.resolve({ ok: false, reason: check.reason });
     return new Promise((resolve) => {
       pending.push({ action, resolve });
-      onChange(view());
+      tell(onChange, view());
       drain();
     });
   }
