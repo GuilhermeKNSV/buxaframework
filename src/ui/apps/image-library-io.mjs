@@ -41,7 +41,9 @@ export function createLibraryIo(env) {
   }
 
   /** Foundry's own rule (FilePicker#canCreateFolder): user data only, not its root or package roots, not other packages. */
-  function canUpload(source, target) {
+  function canUpload(source, rawTarget) {
+    // Paths are relative to user data: "/modules/x" or "worlds/" name the same folders as "modules/x" and "worlds".
+    const target = String(rawTarget ?? "").replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
     if (source !== "data" || !target) return false;
     if (env.game.user?.can?.("FILES_UPLOAD") === false) return false;
     const [top, id] = target.split("/");
