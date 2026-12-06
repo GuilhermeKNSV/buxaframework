@@ -27,6 +27,8 @@ export const defaultHotbar = () => ({
 
 const intIn = (v, [lo, hi]) => Number.isInteger(v) && v >= lo && v <= hi;
 const key = (r, c) => `${r},${c}`;
+/** A bar's resource: an id, "none", or "auto"; missing, null or blank means "auto" (one value, so a save never sees a change that isn't one). */
+const orbResource = (v) => (typeof v === "string" && v ? v : "auto");
 
 /** Read the flag; anything malformed falls back field by field, never misread (ADR 0001). */
 export function readHotbar(flag) {
@@ -41,7 +43,7 @@ export function readHotbar(flag) {
     cols: intIn(flag.cols, HOTBAR_LIMITS.cols) ? flag.cols : d.cols,
     accent: COLOR.test(flag.accent ?? "") ? flag.accent : d.accent,
     tabs: tabs.length ? tabs : d.tabs,
-    orbs: d.orbs.map((_, i) => ({ resource: typeof flag.orbs?.[i]?.resource === "string" ? flag.orbs[i].resource : null, show: flag.orbs?.[i]?.show !== false })),
+    orbs: d.orbs.map((_, i) => ({ resource: orbResource(flag.orbs?.[i]?.resource), show: flag.orbs?.[i]?.show !== false })),
     gm: isPlainObject(flag.gm) ? { actor: flag.gm.actor ?? null, token: flag.gm.token ?? null, scene: flag.gm.scene ?? null } : d.gm,
     bindings: {}
   };
@@ -133,7 +135,7 @@ export function applyAction(flag, a) {
       if (!intIn(a.rows, HOTBAR_LIMITS.rows) || !intIn(a.cols, HOTBAR_LIMITS.cols)) return { ok: false, reason: "bad-grid" };
       h.rows = a.rows; h.cols = a.cols; break;
     case "accent": if (!COLOR.test(a.color ?? "")) return { ok: false, reason: "bad-color" }; h.accent = a.color; break;
-    case "orb": if (!Number.isInteger(a.index) || a.index < 0 || a.index >= HOTBAR_BARS) return { ok: false, reason: "bad-orb" }; h.orbs[a.index] = { resource: a.resource ?? null, show: a.show !== false }; break;
+    case "orb": if (!Number.isInteger(a.index) || a.index < 0 || a.index >= HOTBAR_BARS) return { ok: false, reason: "bad-orb" }; h.orbs[a.index] = { resource: orbResource(a.resource), show: a.show !== false }; break;
     case "addTab": {
       if (h.tabs.length >= HOTBAR_LIMITS.tabs) return { ok: false, reason: "max-tabs" };
       const id = nextTabId(h);
