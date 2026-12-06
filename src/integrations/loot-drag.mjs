@@ -101,7 +101,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, forSale = (
     parent?.removeChild(s.box);
     parent?.addChild(s.box);
     drag = {
-      rec, s, start: { x: s.box.x, y: s.box.y }, grab: { x: p.x - s.box.x, y: p.y - s.box.y },
+      rec, s, sceneId: env.canvas.scene?.id, start: { x: s.box.x, y: s.box.y }, grab: { x: p.x - s.box.x, y: p.y - s.box.y },
       pos: { x: s.box.x, y: s.box.y }, ptr: { x: e.clientX, y: e.clientY }, last: { x: e.clientX, y: e.clientY },
       angle: 0, lift: 0, onBoard: true, carry: carryOf(rec), under: null, raf: 0, busy: false
     };
@@ -232,7 +232,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, forSale = (
       if (!sheet.app.actor.isOwner) { notify("warn", L("BUXA.Loot.Why.not-allowed")); return goHome(); }
       const s = d.s;
       s.silent = true; // carried into the sheet; no second "collected" animation on the map
-      const res = await loot.pickup({ sceneId: env.canvas.scene.id, actorUuid: sheet.app.actor.uuid, recordId: d.rec.id, expectQuantity: d.rec.quantity, prefer: sheet.prefer });
+      const res = await loot.pickup({ sceneId: d.sceneId, actorUuid: sheet.app.actor.uuid, recordId: d.rec.id, expectQuantity: d.rec.quantity, prefer: sheet.prefer });
       if (!res.ok) { s.silent = false; notify("warn", why(res)); return goHome(); }
       pickupNotice({ actor: sheet.app.actor, name: res.name, quantity: res.quantity, rarity: d.rec.rarity, img: picOf(d.rec) });
       // Released over an equipment slot: picked up, then worn there (it stays in the inventory if it can't be).
@@ -266,7 +266,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, forSale = (
     }
     if (sidebarAt(under)) {
       d.s.silent = true;
-      const res = await loot.toWorld({ sceneId: env.canvas.scene.id, recordId: d.rec.id });
+      const res = await loot.toWorld({ sceneId: d.sceneId, recordId: d.rec.id });
       if (!res.ok) { d.s.silent = false; notify("warn", why(res)); return goHome(); }
       notify("info", F("BUXA.Loot.ToWorld", { item: res.quantity > 1 ? `${res.name} ×${res.quantity}` : res.name }));
       stop();
@@ -286,7 +286,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, forSale = (
       stop()?.carry.remove();
       s.silent = true; // the map copy is already flying into the token; no second "collected" animation
       const [res] = await Promise.all([
-        loot.pickup({ sceneId: env.canvas.scene.id, actorUuid: actor.uuid, recordId: d.rec.id, expectQuantity: d.rec.quantity }),
+        loot.pickup({ sceneId: d.sceneId, actorUuid: actor.uuid, recordId: d.rec.id, expectQuantity: d.rec.quantity }),
         intoToken(s, token)
       ]);
       if (!res.ok) {
@@ -305,7 +305,7 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, forSale = (
       const to = { x: d.pos.x, y: d.pos.y };
       stop()?.carry.remove();
       await settle(s, to);
-      const res = await loot.move({ sceneId: env.canvas.scene.id, recordId: d.rec.id, point: { x: to.x + d.rec.size / 2, y: to.y + d.rec.size / 2 } });
+      const res = await loot.move({ sceneId: d.sceneId, recordId: d.rec.id, point: { x: to.x + d.rec.size / 2, y: to.y + d.rec.size / 2 } });
       if (!res.ok) {
         notify("warn", why(res));
         if (!s.box.destroyed) await settle(s, d.start);
