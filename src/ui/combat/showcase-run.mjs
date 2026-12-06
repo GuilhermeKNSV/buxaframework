@@ -64,7 +64,8 @@ export function createShowcaseRun({ env, gateway, enabled = () => true, music = 
       env.Hooks.on("combatTurnChange", (combat) => check(combat));
       env.Hooks.on("combatStart", (combat) => env.setTimeout(() => check(env.game.combats.get(combat.id)), 50));
       for (const h of ["updateActor", "updateToken"]) env.Hooks.on(h, recheck);
-      env.Hooks.on("deleteCombat", () => { music?.stop(true); musicFor = null; });
+      // Only the combat whose boss music plays (deleting an unrelated prepared encounter keeps it going).
+      env.Hooks.on("deleteCombat", (combat) => { if (!musicFor || !combat?.combatants?.has?.(musicFor)) return; music?.stop(true); musicFor = null; });
     },
     isBoss,
     state: (c) => readShowcase(flagOf(c)),
