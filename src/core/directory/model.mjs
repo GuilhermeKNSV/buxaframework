@@ -137,7 +137,11 @@ export function canMoveFolder(ix, folderId, into, { maxDepth = 4 } = {}) {
   for (let p = target, n = 0; p && n < 1000; p = ix.byId.get(p.parent), n++) if (p.id === folderId) return { ok: false, reason: "cycle" };
   // Foundry's own depth limit counts levels from the root.
   const depthOf = (id) => { let d = 1; for (let p = ix.byId.get(id); p?.parent && d < 1000; p = ix.byId.get(p.parent)) d++; return d; };
-  const height = (id) => 1 + Math.max(0, ...(ix.kids.get(id) ?? []).map((k) => height(k.id)));
+  // Visited guard: a corrupt parent loop below the folder cannot recurse forever.
+  const height = (id, seen = new Set()) => {
+    seen.add(id);
+    return 1 + Math.max(0, ...(ix.kids.get(id) ?? []).filter((k) => !seen.has(k.id)).map((k) => height(k.id, seen)));
+  };
   if (depthOf(into) + height(folderId) > maxDepth) return { ok: false, reason: "depth" };
   return { ok: true };
 }
