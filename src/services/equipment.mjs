@@ -38,14 +38,19 @@ export function createEquipment({ gateway, inventory, journal, events, logger })
             if (!w.ok) throw new Error("placements undo failed");
           }
         },
+        // An item deleted meanwhile has nothing to mark: its step is skipped, not a reason to undo the equip.
         ...res.sync.map((s) => ({
           name: `equipped ${s.id}`,
           run: async () => {
-            const w = await gateway.update(actor.items.get(s.id), equipUpdate(s.equipped), { context: { action } });
+            const item = actor.items.get(s.id);
+            if (!item) return;
+            const w = await gateway.update(item, equipUpdate(s.equipped), { context: { action } });
             if (!w.ok) throw new Error(`equipped ${s.id} failed`);
           },
           undo: async () => {
-            const w = await gateway.update(actor.items.get(s.id), equipUpdate(!s.equipped), { context: { action: `${action}-undo` } });
+            const item = actor.items.get(s.id);
+            if (!item) return;
+            const w = await gateway.update(item, equipUpdate(!s.equipped), { context: { action: `${action}-undo` } });
             if (!w.ok) throw new Error(`equipped ${s.id} undo failed`);
           }
         }))

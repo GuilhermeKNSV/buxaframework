@@ -56,6 +56,18 @@ describe("equipment service", () => {
     expect(r).toMatchObject({ ok: false, reason: "write-failed" });
     expect(actor._source.flags[M]?.inventory?.equip?.[sword.id]).toBeUndefined();
   });
+  it("an item deleted while the equip runs is skipped, not a reason to roll the equip back", async () => {
+    const { actor, equipment, addItem, map } = setup();
+    const axe = addItem("Axe", wearable(["weapon"]));
+    const sword = addItem("Sword", wearable(["weapon"]));
+    expect((await equipment.equip(actor, axe.id, "weapon-1", 0)).ok).toBe(true);
+    const plain = actor.update;
+    actor.update = (data, o) => { map.delete(axe.id); actor.update = plain; return plain(data, o); };
+    const r = await equipment.equip(actor, sword.id, "weapon-1", 0);
+    expect(r.ok).toBe(true);
+    expect(actor._source.flags[M].inventory.equip[sword.id]).toEqual({ slot: "weapon-1", pos: 0 });
+    expect(map.get(sword.id)._source.system.equipped).toBe(true);
+  });
   it("items dnd5e marked equipped before M5 are reported, not silently changed", async () => {
     const { actor, equipment, addItem, map } = setup();
     const old = addItem("Old armor", {}, { equipped: true });
