@@ -68,7 +68,8 @@ export function createActionsTab({ env, itemUse, progression, openItemConfig }) 
     if (!item || !isGM()) return;
     if (!readAction(flagsOf(item))?.own) return void await item.update({ [`flags.${MODULE_ID}.action`]: null });
     const yes = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Actions.Remove") }, content: `<p>${F("BUXA.Actions.RemoveAsk", { name: esc(item.name) })}</p>` });
-    if (yes) await item.delete();
+    // The item may have been deleted while the confirm was open (another GM, another window).
+    if (yes && actor.items.get(id)) await item.delete();
   }
 
   /** The right-click menu of an action (sheet or token card). anchor: the row. */
@@ -103,7 +104,7 @@ export function createActionsTab({ env, itemUse, progression, openItemConfig }) 
       if (e.target.closest("[data-act-add]")) return void add(actorOf());
       const row = e.target.closest("[data-act-id]");
       if (!row) return;
-      if (isGM()) return void openItemConfig?.(actorOf().items.get(row.dataset.actId));
+      if (isGM()) { const item = actorOf().items.get(row.dataset.actId); if (item) openItemConfig?.(item); return; }
       void use(actorOf(), row.dataset.actId);
     });
     sheet.bxfScope.listen(el, "contextmenu", async (e) => {
