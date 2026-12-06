@@ -59,3 +59,15 @@ describe("dice Also add (board 109 A)", () => {
     expect(coerce("", "proficiencyRef")).toEqual({ kind: "none" });
   });
 });
+
+describe("dice row look follows its discovery (R89)", () => {
+  it("a locked row shows players no colour and no after-reveal label; the GM sees it", () => {
+    const style = { label: "Slash", color: "item", reveal: { label: "Storm Slash" } };
+    const rules = { ...defaultItemRules(), dice: [row({ discovery: "locked", style })] };
+    const player = buildItemView({ rules, isGM: false, stats, targetLabel: (t) => t.key });
+    expect(player.main.color).toBeNull();
+    expect(player.main.label).toBe("Slash");
+    const gm = buildItemView({ rules, isGM: true, stats, targetLabel: (t) => t.key });
+    expect(gm.main).toMatchObject({ color: "var(--c)", label: "Storm Slash" });
+  });
+});

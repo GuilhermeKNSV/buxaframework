@@ -90,7 +90,8 @@ function diceLine(entry, stats, showRanges, isGM, targetLabel, gmTags = true, fo
   const miss = parts.filter((p) => p.value === null);
   const formulaRow = entry.kind === "fixed" && entry.useFormula;
   const wanted = entry.range === "show" || ((entry.range ?? "default") === "default" && showRanges);
-  const look = lineLook(entry.style, "revealed", isGM);
+  // R89: a locked or hidden row never shows its colour or after-reveal look to players.
+  const look = lineLook(entry.style, discovery, isGM);
   return {
     id: entry.id ?? null,
     formula: masked ? "?" : r.formula,
