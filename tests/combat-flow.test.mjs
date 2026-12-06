@@ -109,6 +109,20 @@ describe("combat flow: costs and several targets", () => {
     expect((await w.flow.apply(id, "hit.d1", "Actor.g1")).record.amount).toBe(9);
     expect((await w.flow.apply(id, "hit.d1", "Actor.g2")).record.amount).toBe(4);
   });
+  it("a damage steal takes only the half a dodging goblin was dealt", async () => {
+    const a = newAttack("drain", "Drain", "hit");
+    Object.assign(a.test, { multi: true, dodged: "half" });
+    a.results[0].dice = [die({ count: 2, faces: 6 })];
+    a.results[0].steal = { amount: "damage", resource: "mp", byCategory: [] };
+    const w = world({ attack: a, queue: [15, 17, 9, 4, 5] });
+    const id = (await w.flow.start(w.item, "drain")).message.id;
+    await w.flow.challenge(id, [{ actor: "Actor.g1" }, { actor: "Actor.g2" }]);
+    await w.flow.counter(id, "Actor.g1");
+    await w.flow.counter(id, "Actor.g2");
+    await w.flow.next(id);
+    expect((await w.flow.apply(id, "fx:hit", "Actor.g1")).record.steal).toEqual({ resource: "mp", amount: 4 });
+    expect(w.res["Actor.g1"].mp.value).toBe(5);
+  });
   it("a rerolled tie with one goblin doesn't change the test the other goblin is judged against", async () => {
     const a = newAttack("fire", "Fireball", "hit");
     Object.assign(a.test, { multi: true, tie: "reroll" });

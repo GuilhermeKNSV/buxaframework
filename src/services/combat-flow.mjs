@@ -266,8 +266,9 @@ export function createCombatFlow(deps) {
     let record;
     if (part.startsWith("fx:")) {
       const result = L.attack.results.find((r) => r.id === part.slice(3));
-      if (!result || scaleFor(L.s, result.id, payload.actor) === 0) return { ok: false, reason: "not-for-target" };
-      record = await applyExtras(L, result, target);
+      const scale = result ? scaleFor(L.s, result.id, payload.actor) : 0;
+      if (!result || scale === 0) return { ok: false, reason: "not-for-target" };
+      record = await applyExtras(L, result, target, scale);
     } else {
       const r = L.s.rolls.find((x) => x.id === part);
       if (!r) return { ok: false, reason: "no-roll" };
@@ -283,7 +284,7 @@ export function createCombatFlow(deps) {
     return { ok: true, record };
   }
 
-  async function applyExtras(L, result, target) {
+  async function applyExtras(L, result, target, scale = 1) {
     const source = { item: L.item.uuid, name: L.item.name };
     const attacker = await fromUuid(L.s.actor);
     const out = { kind: "extras", effects: [], stacks: [], steal: null };
@@ -297,7 +298,7 @@ export function createCombatFlow(deps) {
       out.stacks.push({ actor: who.uuid, uuid: st.uuid, n: st.n, res: st.n > 0 ? await deps.giveEffect(who, st.uuid, { count: st.n, source }) : await deps.takeStacks(who, st.uuid, -st.n) });
     }
     if (result.steal && attacker && resources) {
-      const dealt = L.s.rolls.filter((r) => r.result === result.id && r.purpose === "damage").reduce((a, r) => a + r.total, 0);
+      const dealt = L.s.rolls.filter((r) => r.result === result.id && r.purpose === "damage").reduce((a, r) => a + r.total, 0) * scale;
       const { resource, amount } = stealFrom(result.steal, deps.categoriesOf?.(target) ?? [], dealt);
       const have = resources.get(target, resource)?.value ?? 0;
       const took = Math.min(have, amount);
