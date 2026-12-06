@@ -225,7 +225,9 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
       abilities[a.ability] = { value: Math.max(abilities[a.ability]?.value ?? 0, v) };
     }
     // ADR 0018: formula maxima are stored where the resource lives, so dnd5e (HP) and other modules see them.
-    const changes = { system: { abilities } };
+    // Only what differs is written: recalc projects on every bonus change, and a no-op update would loop through updateActor.
+    for (const [k, v] of Object.entries(abilities)) if (actor._source?.system?.abilities?.[k]?.value === v.value) delete abilities[k];
+    const changes = Object.keys(abilities).length ? { system: { abilities } } : {};
     const flagRes = {};
     for (const r of st.resources) {
       if (r.formulaMax === undefined) continue;
@@ -236,6 +238,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
       else setNested(changes, LINK_PATHS[res.link].max, r.formulaMax);
     }
     if (Object.keys(flagRes).length) await gateway.updateFlag(actor, "resources", (cur) => ({ ...(cur ?? {}), ...flagRes }), { context: { action: "progression-projection" } });
+    if (!Object.keys(changes).length) return { ok: true, changed: false };
     return gateway.update(actor, changes, { context: { action: "progression-projection" } });
   }
 
@@ -303,7 +306,8 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     const cfg = getConfig();
     const { bonusFor } = bonusIndex(actor);
     const preview = recalculate(cfg, ledgerOf(actor), bonusFor);
-    if (!preview.changed) return { ok: true, changed: false };
+    // Nothing in the ledger moved, but a bonus may have: formula maxima (HP = 10 + RES×2) still follow (project writes only what differs).
+    if (!preview.changed) { await project(actor); return { ok: true, changed: false }; }
     return commit(actor, (l) => ({ ok: true, ...recalculate(cfg, l, bonusFor) }), "progression-recalc");
   }
 

@@ -180,6 +180,22 @@ describe("ADR 0018 in the progression service", () => {
     const player = setup();
     expect((await player.svc.gmAttribute(player.actor, { attrId: "str", mode: "give", amount: 3 })).reason).toBe("not-allowed");
   });
+  it("recalc writes a formula max when only a bonus changed, and writes nothing when nothing changed", async () => {
+    const item = gauntlet(false);
+    const { cfg, actor, svc } = setup({ items: [item] });
+    Object.assign(cfg.resources.find((r) => r.id === "hp"), { maxSource: "formula", maxFormula: "10 + {a:wis} * 2" });
+    await svc.recalc(actor);
+    const before = actor._source.system.attributes.hp.max;
+    const n = actor.writes.length;
+    expect(await svc.recalc(actor)).toMatchObject({ ok: true, changed: false });
+    expect(actor.writes.length).toBe(n);
+    item._source.system.equipped = true;
+    expect(await svc.recalc(actor)).toMatchObject({ changed: false });
+    expect(actor._source.system.attributes.hp.max).toBe(before + 6);
+    const m = actor.writes.length;
+    await svc.recalc(actor);
+    expect(actor.writes.length).toBe(m);
+  });
   it("calculated values, a formula max and a GM-set Power Level come out of the state", async () => {
     const { cfg, actor, svc } = setup({ isGM: true });
     cfg.attributes.find((a) => a.id === "con").ability = "none";
