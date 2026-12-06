@@ -83,15 +83,20 @@ export function setupButtons({ env, gateway, registry, loot, bagWindows, myActor
   }
 
   /** Button zones from before buttons left the Zones panel: same area and settings, then the zone goes. */
+  // Two quick canvasReady on one scene must not convert the same zones twice (duplicate buttons): one run per scene.
+  const converting = new Set();
   async function convertZones() {
     const sc = scene();
-    if (!sc || !env.game.users?.activeGM?.isSelf) return;
+    if (!sc || !env.game.users?.activeGM?.isSelf || converting.has(sc.id)) return;
     const old = [...sc.regions].filter((r) => r._source?.flags?.[MODULE_ID]?.area?.kind === "button");
     if (!old.length) return;
-    const made = old.map((r) => buttonFromZone(r.id, r.name, r.bounds ?? r.object?.bounds ?? { x: 0, y: 0, width: 100, height: 100 }, r._source.flags[MODULE_ID].button));
-    await write({ schemaVersion: 1, list: [...list(), ...made] }, "button-convert");
-    await sc.deleteEmbeddedDocuments("Region", old.map((r) => r.id));
-    notices.info(F("BUXA.Btn.Converted", { n: old.length }));
+    converting.add(sc.id);
+    try {
+      const made = old.map((r) => buttonFromZone(r.id, r.name, r.bounds ?? r.object?.bounds ?? { x: 0, y: 0, width: 100, height: 100 }, r._source.flags[MODULE_ID].button));
+      await write({ schemaVersion: 1, list: [...list(), ...made] }, "button-convert");
+      await sc.deleteEmbeddedDocuments("Region", old.map((r) => r.id));
+      notices.info(F("BUXA.Btn.Converted", { n: old.length }));
+    } finally { converting.delete(sc.id); }
   }
   env.Hooks.on("canvasReady", () => { convertZones().catch((e) => console.error("Buxa | button zones", e)); });
 
