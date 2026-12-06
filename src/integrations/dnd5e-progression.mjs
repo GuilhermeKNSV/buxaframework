@@ -5,7 +5,7 @@ import { parseFormula, evaluate } from "../core/formula/formula.mjs";
 /**
  * Feeds Buxa progression into real dnd5e rolls and damage (spec progression R34, R68):
  * - damage dealt % (the attacker: the speaker of the damage card it was applied from) and damage taken % (the target),
- *   then damage reduction, change each damage application made through dnd5e (not typed HP edits);
+ *   then damage reduction, change each damage application made through dnd5e (a lower HP typed by hand too: ui/base/hp-drop.mjs);
  * - the initiative attribute's modifier is added to the dnd5e initiative roll.
  * deps: { env, progression, getConfig, logger }
  */

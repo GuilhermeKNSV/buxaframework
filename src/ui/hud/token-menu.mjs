@@ -2,6 +2,7 @@ import { TEMPLATE_ROOT } from "../../data/module.mjs";
 import { parseAmount, planChange, quickSteps } from "../../core/hud/amounts.mjs";
 import { buildTokenCard } from "./token-menu-context.mjs";
 import { notices } from "../base/notices.mjs";
+import { setResourceValue } from "../base/hp-drop.mjs";
 
 const MODE_KEY = "bxf.tokenMenu.mode";
 const pathOf = (icon) => (typeof icon?.path === "string" && icon.path.trim() ? icon.path.trim() : typeof icon === "string" ? icon : "");
@@ -150,9 +151,11 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
           await e.actor.applyDamage(plan.amount);
           float(e.token, `${plan.amount > 0 ? "−" : "+"}${Math.abs(plan.amount)} ${r.label}`, r.color || "#e05a5a", plan.amount > 0 ? "down" : "up");
         } else if (plan.via === "set") {
-          const res = await progression.editResource(e.actor, id, "value", plan.value);
+          // A typed lower HP in damage mode is a hit (damage reduction, temp HP); the other mode sets it as typed.
+          const res = parsed.kind === "set" && state.mode === "damage" ? await setResourceValue({ env, progression, actor: e.actor, id, value: plan.value }) : await progression.editResource(e.actor, id, "value", plan.value);
           if (res?.ok === false) { notices.warn(L("BUXA.TokenMenu.Failed")); continue; }
-          const d = plan.value - r.value;
+          const d = res?.via === "damage" ? -res.lost : plan.value - r.value;
+          if (!d) continue;
           float(e.token, `${d > 0 ? "+" : "−"}${Math.abs(d)} ${r.label}`, r.color || "#8c65c6", d > 0 ? "up" : "down");
         }
       } catch (error) {

@@ -220,8 +220,9 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
   env.Hooks.on("createItem", (doc, _o, userId) => thingsHook(doc, userId));
   env.Hooks.on("updateItem", (doc, _c, _o, userId) => thingsHook(doc, userId));
   env.Hooks.on("deleteItem", (doc, _o, userId) => thingsHook(doc, userId));
-  // Slotting or unslotting a skill (the Skills panel loadout) wears or takes off what it gives.
-  env.Hooks.on("updateActor", (actor, changes, _o, userId) => { if (changes?.flags?.[MODULE_ID]?.skills !== undefined) thingsHook({ parent: actor }, userId); });
+  // Slotting or unslotting a skill (the Skills panel loadout), turning a form on or off, or a DNA trait becoming active
+  // or not wears or takes off what it gives.
+  env.Hooks.on("updateActor", (actor, changes, _o, userId) => { const f = changes?.flags?.[MODULE_ID]; if (f && (f.skills !== undefined || f.forms !== undefined || f.dna !== undefined)) thingsHook({ parent: actor }, userId); });
   /** After learning or refunding: resources linked to dnd5e follow the new maxima (shared: every character of it). */
   const recalc = (t, actor) => { for (const a of t?.tree.progress === "shared" ? t.tree.assigned.map((id) => env.game.actors.get(id)).filter(Boolean) : [actor]) progression?.recalc?.(a); };
 

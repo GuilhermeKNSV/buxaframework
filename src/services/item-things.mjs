@@ -2,6 +2,7 @@ import { isEquippedSource } from "../core/equipment/equip-mark.mjs";
 import { wantedThings, thingsDiff, thingKey } from "../core/items/things.mjs";
 import { readLoadout, slottedSkillIds, isSkillKind } from "../core/skills/skills.mjs";
 import { readDna, activeIds, dnaGate } from "../core/dna/dna.mjs";
+import { readForms, activeFormIds, isFormKind } from "../core/forms/forms.mjs";
 
 /**
  * Items that give other items, skills and effects (board 65, owner 2026-11-21). sync(actor) makes what the actor's
@@ -30,6 +31,8 @@ export function createItemThings({ moduleId, readRules, docs, skills, effects, l
     const slotted = slottedSkillIds(readLoadout(actor._source?.flags?.[moduleId]?.skills),
       [...(actor.items ?? [])].map((it) => ({ id: it.id, branchOf: it._source?.flags?.[moduleId]?.skill?.branchOf })));
     const dnaActive = activeIds(readDna(actor._source?.flags?.[moduleId]?.dna), [...(actor.items ?? [])].map((i) => i.id));
+    // Board 95: a form gives while it is on (slotted or not) and nothing while off, as for its bonuses (progression).
+    const formsOn = activeFormIds(readForms(actor._source?.flags?.[moduleId]?.forms));
     for (const it of actor.items ?? []) {
       const src = it._source ?? {};
       const key = givenKey(src.flags);
@@ -37,9 +40,11 @@ export function createItemThings({ moduleId, readRules, docs, skills, effects, l
       const rules = readRules(src.flags?.[moduleId]);
       // DNA (ADR 0017): what it gives counts only while it is active in a header field.
       const gate = dnaGate(rules?.kind, it.id, dnaActive);
+      const form = isFormKind(rules?.kind);
+      const off = gate.skip || (form && !formsOn.has(it.id));
       items.push({
-        id: it.id, given: Boolean(src.flags?.[moduleId]?.granted), quantity: gate.skip ? 0 : src.system?.quantity ?? 1,
-        equipped: gate.equipped || isEquippedSource(src) || (isSkillKind(rules?.kind) && slotted.has(it.id)), things: rules?.things ?? null
+        id: it.id, given: Boolean(src.flags?.[moduleId]?.granted), quantity: off ? 0 : src.system?.quantity ?? 1,
+        equipped: gate.equipped || form || isEquippedSource(src) || (isSkillKind(rules?.kind) && slotted.has(it.id)), things: rules?.things ?? null
       });
     }
     for (const ae of actor.effects ?? []) {

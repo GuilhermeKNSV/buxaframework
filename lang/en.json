@@ -363,6 +363,10 @@
       "StackBadges": {
         "Name": "Show stacks on tokens",
         "Hint": "A small badge with the count of each stack under its token (Bleed 3, Combo 4), and “+1 Bleed” rising when it changes. What players may not see stays hidden from them."
+      },
+      "HpDropIsDamage": {
+        "Name": "Lowering HP by hand counts as a hit",
+        "Hint": "On: typing a lower HP on the sheet, the token card or the GM shortcut is damage, so damage reduction and temporary HP apply. Off: the number is set as typed."
       }
     },
     "SafeMode": {

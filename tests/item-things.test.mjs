@@ -100,6 +100,14 @@ describe("things an item gives (service)", () => {
     expect(made.length).toBe(1);
   });
 
+  it("a form gives while it is on, slotted or not, and nothing while off (board 95)", async () => {
+    const form = (id) => ({ id, _source: { system: { quantity: 1 }, flags: { [M]: { item: { kind: "form", things: [thing("t1", "item")] } } } } });
+    const on = { ...actorWith([form("wolf")]), _source: { flags: { [M]: { forms: { schemaVersion: 1, active: [{ id: "wolf", left: null, lent: [] }], base: null } } } } };
+    expect((await setup(on).svc.sync(on)).added).toBe(1);
+    const off = { ...actorWith([form("wolf")]), _source: { flags: { [M]: { skills: { schemaVersion: 1, slots: ["wolf"] } } } } };
+    expect((await setup(off).svc.sync(off)).added).toBe(0);
+  });
+
   it("an actor with nothing to do with gifts is left alone", () => {
     const { svc } = setup(actorWith([item("sword")]));
     expect(svc.involved(actorWith([item("sword")]))).toBe(false);

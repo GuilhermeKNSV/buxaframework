@@ -5,6 +5,7 @@ import { isStack, maxOf } from "../../core/effects/stacks.mjs";
 import { shortLine } from "../apps/effects-context.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { notices } from "../base/notices.mjs";
+import { setResourceValue } from "../base/hp-drop.mjs";
 import { relatedOf, giveView, resourcesView, amountOf } from "./gm-toolbox-context.mjs";
 
 /**
@@ -208,9 +209,10 @@ export function createGmToolbox({ env, moduleId, effectRuntime, effects, progres
     if (!r) return;
     const next = Math.max(0, Math.min(r.max, r.value + sign * amount));
     if (next === r.value) return;
-    const res = await progression.editResource(actor, id, "value", next);
+    const res = await setResourceValue({ env, progression, actor, id, value: next });
     if (res?.ok === false) return notices.warn(L("BUXA.GmShortcut.ResFailed"));
-    float(current.token, `${next > r.value ? "+" : "−"}${Math.abs(next - r.value)} ${r.label}`, r.color || "#8c65c6", next > r.value ? "up" : "down");
+    const moved = res?.via === "damage" ? -res.lost : next - r.value;
+    if (moved) float(current.token, `${moved > 0 ? "+" : "−"}${Math.abs(moved)} ${r.label}`, r.color || "#8c65c6", moved > 0 ? "up" : "down");
     const keep = row.querySelector("[data-res-amount]")?.value;
     await drawResources();
     const again = box.querySelector(`[data-res="${CSS.escape(id)}"] [data-res-amount]`);

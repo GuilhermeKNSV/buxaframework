@@ -1,5 +1,7 @@
 # Progress
 
+- 2026-12-05 HP drop is a hit: a lower HP typed on the sheet, token card (damage mode) or GM shortcut goes through dnd5e applyDamage, so DR / damage taken % / temp HP apply (ui/base/hp-drop.mjs, world setting hpDropIsDamage, default on, in Combat). Sweep fix: item gives (things) follow forms on/off like bonuses, and re-sync when forms or DNA change. Tests: hp-drop, item-things.
+
 - 2026-12-05: several rolls with no "When used" saved now ask which one (planRolls default "pick"; Configure shows Pick one), from the hotbar, sheet, inventory, everywhere; roll names use the line label (rollName: style.label → name → label) in the picker, inventory menu and chat. Tests: formula, item-use.
 
 - 2026-12-05: armor class retired (owner): not in the give catalog / pickers / dnd5e AC bonus; old stat:ac and tree other:ac read as damageReduction (core/gives/retired.mjs); active GM rewrites every Buxa flag with AC targets at ready (ui/retire-ac-setup.mjs). Tests: retire-ac, gives updated.

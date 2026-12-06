@@ -4,6 +4,7 @@ import { summonSheet, summonParts } from "../summons/summon-config.mjs";
 import { revealItem } from "./reveal-item.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
+import { setResourceValue } from "../base/hp-drop.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 import { buildActorSheetContext, attributeBreakdown, rollMenu, resourceBreakdown } from "./actor-sheet-context.mjs";
 import { openPopover } from "../base/popover.mjs";
@@ -209,7 +210,9 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         return gateway.updateFlag(actor, "profile", (cur) => ({ ...(cur ?? {}), fields: { ...(cur?.fields ?? {}), [id]: t.value } }), { context: { action: "sheet-field" } });
       }
       if (t.dataset.bxfResource) {
-        const res = await progression.editResource(actor, t.dataset.bxfResource, t.dataset.field, Number(t.value));
+        const res = t.dataset.field === "value"
+          ? await setResourceValue({ env, progression, actor, id: t.dataset.bxfResource, value: Number(t.value) })
+          : await progression.editResource(actor, t.dataset.bxfResource, t.dataset.field, Number(t.value));
         if (res && res.ok === false) this.#explain(res);
         else if (res?.changed === false) this.render({ parts: ["basic"] });
       }
