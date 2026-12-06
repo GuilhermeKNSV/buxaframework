@@ -27,6 +27,7 @@ import { createKillCanvas } from "./integrations/kill-canvas.mjs";
 import { useCardHtml } from "./ui/chat/use-card.mjs";
 import { rotateActiveDrag } from "./ui/base/item-drag.mjs";
 import { notices } from "./ui/base/notices.mjs";
+import { tokenPointFor } from "./ui/base/token-point.mjs";
 import { installEscapeStack } from "./ui/base/escape-stack.mjs";
 import { registerSheets } from "./services/registration.mjs";
 import { createRuntime } from "./services/runtime.mjs";
@@ -560,13 +561,7 @@ Hooks.once("ready", () => {
   Hooks.on("updateSetting", (setting) => { if (setting.key === `${MODULE_ID}.itemDisplay`) applyLook(document, runtime.registry.get("itemDisplay").look); });
   notices.install(globalThis, {
     seconds: () => prefsRef?.value("noticeSeconds") ?? 3,
-    // Top centre of the token that got the item: the given one, else a controlled one, else any on this scene.
-    tokenPoint: (actor, token) => {
-      if (!canvas?.ready) return null;
-      const t = token ?? (actor && (canvas.tokens.controlled.find((x) => x.actor === actor) ?? canvas.tokens.placeables.find((x) => x.actor === actor || x.actor?.id === actor.id)));
-      if (!t || t.destroyed) return null;
-      return canvas.clientCoordinatesFromCanvas({ x: t.center.x, y: t.document.y });
-    }
+    tokenPoint: tokenPointFor(globalThis)
   });
   runtime.start();
   sceneFx.start();
