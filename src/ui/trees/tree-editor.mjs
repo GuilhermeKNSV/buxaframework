@@ -566,7 +566,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
         if (!choice || choice === "cancel") return null;
         refundLost = choice === "refund";
       }
-      const r = await trees.edit(this.options.treeId, () => clean, "tree-editor");
+      const r = await trees.edit(this.options.treeId, (cur) => E.savedOver(clean, cur), "tree-editor");
       if (r?.ok === false) return notices.warn(L("BUXA.TreeEd.SaveFailed"));
       if (refundLost) await trees.refundRemoved(this.options.treeId);
       this.dirty = false;

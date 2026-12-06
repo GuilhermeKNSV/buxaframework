@@ -215,3 +215,11 @@ export function groupBox(tree, ids, cx, cy, pad = 60) {
   const h = Math.max(140, by - ay + 2 * pad);
   return { x: (ax + bx) / 2 - w / 2, y: (ay + by) / 2 - h / 2, w, h };
 }
+
+/**
+ * What the editor's Save writes: the edited tree, but who has it and how progress is kept stay as stored now
+ * (the editor never edits them; the tree settings and the Party Sheet may have changed them while it was open).
+ */
+export function savedOver(clean, cur) {
+  return cur ? { ...clean, assigned: cur.assigned, progress: cur.progress } : clean;
+}
