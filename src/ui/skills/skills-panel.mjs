@@ -25,6 +25,8 @@ export function createSkillsPanel({ env, skills, forget = null }) {
   const menus = [];
 
   function context(actor, sheet) {
+    // A new render detaches the dragged tile, so its dragend never arrives: no drag survives a redraw.
+    if (sheet) sheet.bxfSkillDrag = null;
     if (actor.type === "npc") return null;
     const view = skills.view(actor);
     const byId = new Map(view.skills.map((s) => [s.id, s.item]));
@@ -57,7 +59,7 @@ export function createSkillsPanel({ env, skills, forget = null }) {
   function wire(sheet) {
     const root = sheet.element;
     const scope = sheet.bxfScope;
-    let dragging = null;
+    sheet.bxfSkillDrag = null; // the skill being dragged; on the sheet so a render can clear it (context above)
     scope.listen(root, "click", async (e) => {
       if (e.target.closest("[data-sk-toggle]")) return setOpen(sheet, !sheet.bxfSkillsOpen);
       // Leaving the inventory page closes the panel, so the window is not left wide.
@@ -97,20 +99,23 @@ export function createSkillsPanel({ env, skills, forget = null }) {
     scope.listen(root, "dragstart", (e) => {
       const s = e.target.closest?.("[data-sk-id]");
       if (!s) return;
-      dragging = { id: s.dataset.skId, move: s.hasAttribute("data-sk-move") };
+      sheet.bxfSkillDrag = { id: s.dataset.skId, move: s.hasAttribute("data-sk-move") };
       // Only skills you can use (equipped, or a move of an equipped branch) may go on the hotbar.
       e.dataTransfer.setData("text/plain", JSON.stringify({ type: "Item", uuid: s.dataset.skUuid, bxfSkill: true, usable: s.hasAttribute("data-sk-use") }));
       e.dataTransfer.effectAllowed = "copyMove";
       s.classList.add("is-lifted");
       root.querySelector("[data-sk-wrap]")?.classList.add("is-dragging");
     });
-    scope.listen(root, "dragend", () => {
-      dragging = null;
+    const endDrag = () => {
+      sheet.bxfSkillDrag = null;
       root.querySelectorAll(".is-lifted, .is-over").forEach((n) => n.classList.remove("is-lifted", "is-over"));
       root.querySelector("[data-sk-wrap]")?.classList.remove("is-dragging");
-    });
+    };
+    // Any dragend reaching the document ends the drag (not only one bubbling through this sheet).
+    scope.listen(env.document ?? root, "dragend", endDrag);
     scope.listen(root, "dragover", (e) => {
       const zone = e.target.closest?.("[data-sk-zone]");
+      const dragging = sheet.bxfSkillDrag;
       if (!zone || !dragging || dragging.move) return;
       e.preventDefault();
       root.querySelectorAll("[data-sk-zone].is-over").forEach((n) => n !== zone && n.classList.remove("is-over"));
@@ -118,12 +123,13 @@ export function createSkillsPanel({ env, skills, forget = null }) {
     });
     scope.listen(root, "drop", async (e) => {
       const zone = e.target.closest?.("[data-sk-zone]");
+      const dragging = sheet.bxfSkillDrag;
+      sheet.bxfSkillDrag = null; // a drop ends the drag wherever it lands
       if (!zone || !dragging || dragging.move) return;
       e.preventDefault();
       e.stopPropagation();
       const at = e.target.closest("[data-sk-at]")?.dataset.skAt;
       const id = dragging.id;
-      dragging = null;
       why(await skills.move(sheet.actor, id, SECTIONS[zone.dataset.skZone], at === undefined ? null : Number(at)));
     });
   }
