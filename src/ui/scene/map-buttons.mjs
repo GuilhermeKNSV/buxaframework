@@ -146,7 +146,8 @@ export function createMapButtons({ env, registry, list, act, gm }) {
     doc.addEventListener("pointerup", onUp, true);
     doc.addEventListener("contextmenu", onMenu, true);
     env.Hooks.on("canvasReady", () => draw());
-    env.Hooks.on("canvasTearDown", () => { root?.remove(); root = null; hover = null; });
+    // A drag held through a scene change ends here: letting go later would write the old move onto the next scene.
+    env.Hooks.on("canvasTearDown", () => { doc.removeEventListener("pointermove", onEditMove); doc.removeEventListener("pointerup", onEditUp); drag = null; root?.remove(); root = null; hover = null; });
     env.Hooks.on("canvasPan", () => draw());
     env.Hooks.on("updateScene", (s, changes) => { if (s.id === env.canvas?.scene?.id && changes.flags?.buxaframework?.buttons !== undefined) later(0); });
     for (const h of ["moveToken", "updateToken", "createToken", "deleteToken", "refreshToken"]) env.Hooks.on(h, () => later());
