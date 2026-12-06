@@ -92,4 +92,10 @@ describe("combat chat card: fixes found in review", () => {
       { id: "hit.d2", result: "hit", entry: "d2", label: "Note", purpose: "other", formula: "1d8", total: 3, max: 8 }]);
     expect(combatCardView(s, a, o(P1)).rolls.map((r) => [r.to, r.toTargets])).toEqual([[[], null], [[], null]]);
   });
+  it("a heal reads as a positive number (its delta is negative)", () => {
+    const a = sword();
+    let s = addRolls(won(a), [{ id: "hit.d1", result: "hit", entry: "d1", label: "Mend", purpose: "healing", formula: "1d8", total: 8, max: 8 }]);
+    s = markApplied(s, "hit.d1", "Actor.g1", { kind: "heal", amount: 8, delta: -8 });
+    expect(combatCardView(s, a, o(GM)).rolls[0].done[0].text).toBe('BUXA.Atk.Healed{"name":"Goblin","n":8}');
+  });
 });

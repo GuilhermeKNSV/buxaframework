@@ -38,7 +38,7 @@ export function combatCardView(s, attack, { L, F, me, owns, nameOf, resName = (i
   const applyRow = (part, list, amountOf) => ({
     to: list.filter((w) => !isApplied(s, part, w.actor)).map((w) => ({ part, actor: w.actor, label: F("BUXA.Atk.ApplyTo", { name: w.name, n: amountOf(w) }) })),
     toTargets: alone && author ? { part } : null,
-    done: appliedTo(part).map(({ key, name, rec }) => ({ key, text: rec.kind === "extras" ? extrasText(part, name, rec) : F(rec.kind === "heal" ? "BUXA.Atk.Healed" : "BUXA.Atk.Hurt", { name, n: rec.delta ?? rec.amount }), canUndo: me?.isGM === true }))
+    done: appliedTo(part).map(({ key, name, rec }) => ({ key, text: rec.kind === "extras" ? extrasText(part, name, rec) : F(rec.kind === "heal" ? "BUXA.Atk.Healed" : "BUXA.Atk.Hurt", { name, n: Math.abs(rec.delta ?? rec.amount) }), canUndo: me?.isGM === true }))
   });
   const rolls = s.rolls.map((r) => ({
     label: r.label || resultName(r.result), formula: r.formula, total: r.total, purpose: L(`BUXA.Config.DicePurposeLabel.${r.purpose}`),
