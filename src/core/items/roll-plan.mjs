@@ -134,10 +134,25 @@ export function costAmount(c, have = {}) {
 
 /** Can the user not pay this cost now (less than it takes, or less than its "needs at least")? A roll never blocks. */
 export function costShort(c, have = {}) {
-  if (!paysSomething(c)) return false;
-  const value = have?.value ?? 0;
-  const n = costAmount(c, have);
-  return (n !== null && value < n) || (c.need > 0 && value < c.need);
+  return costsShort([c], () => have);
+}
+
+/**
+ * Can the user not pay these costs together? They are added up per resource like priceCosts pays them (each worked
+ * out from what the user has now), so a use cost of 5 and a roll cost of 5 need 10. have(resource) → { value, max }
+ */
+export function costsShort(costs, have) {
+  const by = new Map();
+  for (const c of costs ?? []) {
+    if (!paysSomething(c)) continue;
+    const r = have(c.resource) ?? {};
+    const sum = by.get(c.resource) ?? { value: r.value ?? 0, take: 0, need: 0 };
+    sum.take += costAmount(c, r) ?? 0;
+    if (c.need > 0) sum.need = Math.max(sum.need, c.need);
+    by.set(c.resource, sum);
+  }
+  for (const s of by.values()) if (s.value < s.take || s.value < s.need) return true;
+  return false;
 }
 
 /**

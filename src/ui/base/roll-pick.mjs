@@ -1,7 +1,9 @@
 import { openItemMenu } from "./item-menu.mjs";
 import { diceStatsOf, worldProgression } from "./formula-context.mjs";
 import { resolveDice } from "../../core/items/dice.mjs";
-import { rollName, costText, costShort, paysSomething } from "../../core/items/roll-plan.mjs";
+import { rollName, costText, costsShort, costParts, paysSomething } from "../../core/items/roll-plan.mjs";
+import { readItemRules } from "../../core/items/rules.mjs";
+import { MODULE_ID } from "../../data/module.mjs";
 
 /**
  * "Pick one" (board 92): an item with several rolls asks which to make — or all of them. Rolls whose cost the
@@ -16,6 +18,7 @@ export async function pickRoll(env, item, entries, { anchor = null } = {}) {
   const actor = item.actor;
   const numbers = actor ? diceStatsOf(actor) : null;
   const cfg = worldProgression();
+  const rules = readItemRules(item?._source?.flags?.[MODULE_ID]?.item);
   const resLabel = (id) => cfg?.resources?.find?.((r) => r.id === id)?.label ?? id;
   // Unknown values (no actor, no such resource) never grey a roll out.
   const resField = (id, field) => {
@@ -26,7 +29,8 @@ export async function pickRoll(env, item, entries, { anchor = null } = {}) {
     const pays = paysSomething(e.cost);
     // Worked out like the use pays it (a number, % of now or of total, half); a roll cost never greys out.
     const cost = pays ? `${costText(e.cost, (k) => L(k, k))} ${resLabel(e.cost.resource)}` : "";
-    const short = pays && costShort(e.cost, { value: resField(e.cost.resource, null), max: resField(e.cost.resource, "max") });
+    // Added to the item's own cost (unless this roll replaces it), like the use pays them.
+    const short = costsShort(costParts(rules ?? {}, [e]), (id) => ({ value: resField(id, null), max: resField(id, "max") }));
     return { key: String(i), label: rollName(e, i), icon: "roll", detail: [r.formula, cost, short ? L("BUXA.RollPick.Short", "not enough") : ""].filter(Boolean).join(" · "), disabled: short };
   });
   const p = lastPointer ?? { x: (env.window?.innerWidth ?? 800) / 2, y: (env.window?.innerHeight ?? 600) / 2 };
