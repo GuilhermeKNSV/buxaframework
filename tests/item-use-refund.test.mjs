@@ -46,4 +46,15 @@ describe("item use refunds when a later step throws (rule 7)", () => {
     expect(postChat).toHaveBeenCalledTimes(1);
     expect(used(t.doc)).toBe(1);
   });
+  it("a recharge whose restore throws gives the payment back", async () => {
+    const pool = { mp: 10 };
+    const resources = { get: (_a, id) => ({ value: pool[id], max: 10 }), change: async (_a, id, d) => { pool[id] += d; return { ok: true }; } };
+    const gateway = { updateFlag: async () => { throw new Error("boom"); } };
+    const uses = createItemUse({ gateway, roll: async () => ({ total: 1 }), postChat: async () => {}, deleteItem: vi.fn(), createTransformed: vi.fn(), resources, logger: silentLogger() });
+    const doc = { uuid: "Actor.a.Item.i", name: "Wand", actor: { id: "a" }, _source: { flags: { [M]: { usage: { schemaVersion: 1, used: 2, rev: 1 } } } } };
+    const r = { ...defaultItemRules(), uses: { max: 3, onExhaust: "disable", recharge: { button: true, cost: { kind: "flat", amount: 4, resource: "mp" } } } };
+    const res = await uses.recharge(doc, r);
+    expect(res.ok).toBe(false);
+    expect(pool.mp).toBe(10);
+  });
 });

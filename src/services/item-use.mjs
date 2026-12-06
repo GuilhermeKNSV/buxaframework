@@ -296,12 +296,16 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
     const cost = buttonCost(rules, rc.cost?.resource && actor && resources ? resources.get(actor, rc.cost.resource) : null);
     if (cost.resource && !cost.canPay) return { ok: false, reason: "cannot-afford", cost };
     if (readUsed(usageOf(item)) === 0) return { ok: false, reason: "full" };
-    if (cost.resource && cost.amount > 0) {
-      const paid = await resources.change(actor, cost.resource, -cost.amount);
+    const pays = cost.resource && cost.amount > 0;
+    if (pays) {
+      let paid;
+      try { paid = await resources.change(actor, cost.resource, -cost.amount); } catch (error) { logger?.error("recharge payment failed", error); paid = { ok: false }; }
       if (paid?.ok === false) return { ok: false, reason: "cannot-afford", cost };
     }
-    const res = await restore(item, rules, rc.buttonRestore ?? 0, "item-recharge");
-    if (!res.ok && cost.resource && cost.amount > 0) await resources.change(actor, cost.resource, cost.amount);
+    // Rule 7: a restore that fails or throws gives the payment back (a refund that throws is logged).
+    let res;
+    try { res = await restore(item, rules, rc.buttonRestore ?? 0, "item-recharge"); } catch (error) { logger?.error("recharge failed", error); res = { ok: false, reason: "write-failed" }; }
+    if (!res.ok && pays) { try { await resources.change(actor, cost.resource, cost.amount); } catch (error) { logger?.error("recharge refund failed", error); } }
     return res.ok ? { ...res, cost } : res;
   }
 
