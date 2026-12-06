@@ -405,11 +405,16 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
    */
   async function tick(actor, phase, own, passed = null) {
     const out = [];
-    for (const { id, ae, instance } of list(actor)) {
+    for (const first of list(actor)) {
+      let { id, ae, instance } = first;
       // Board 68: "at the start / end of its turn" rules (its own turns, played turns only).
       // A rule that fails is logged and the countdown still runs (one broken rule must not stop the turn).
       if (!passed && own && Array.isArray(instance.effect.rules) && instance.effect.rules.length) {
         try { await rules.run(actor, { id, ae, instance }, [{ kind: phase === "start" ? "turnStart" : "turnEnd" }]); } catch (error) { logger.error(`effect ${instance.name}: turn rule failed`, error); }
+        // The rule may have taken or given stacks, or ended the effect: count down what is there now, not the old copy.
+        const fresh = list(actor).find((c) => c.id === id);
+        if (!fresh) continue;
+        ({ ae, instance } = fresh);
       }
       const t = passed ? passOf(instance, passed.n, passed.all) : tickOf(instance, phase, own);
       if (!t) continue;

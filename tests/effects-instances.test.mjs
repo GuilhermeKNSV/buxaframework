@@ -445,4 +445,13 @@ describe("stack rules: service (board 68)", () => {
     await w.runtime.tick(hero, "end", false);
     expect(hero.hp.value).toBe(17);
   });
+
+  it("a turn rule that takes a stack is not undone by the same turn's countdown", async () => {
+    const w = world();
+    const hero = w.mkActor("hero");
+    const fade = w.mkEffectItem("Fade", { ...stackOf({ timers: "each" }, [{ id: "t", when: { kind: "turnEnd" }, do: [{ kind: "take", n: 1 }] }]), mode: "timed", turns: 3 });
+    await w.runtime.apply(hero, fade.uuid, { count: 3 });
+    await w.runtime.tick(hero, "end", true);
+    expect(w.runtime.list(hero)[0].instance).toMatchObject({ stacks: 2, timers: [2, 2] });
+  });
 });
