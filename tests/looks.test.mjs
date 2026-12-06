@@ -149,6 +149,20 @@ describe("looks service", () => {
     expect(linked._source.texture.src).toBe("g.webp");
     expect(actor._source.img).toBe("old-art.webp");
   });
+  it("a look whose pictures could not be saved is not marked worn (sheet and token)", async () => {
+    const { actor, linked, looks } = world();
+    await looks.act(actor, { type: "add", id: "w", name: "Wolf", token: "wolf.webp", art: "wolf-art.webp" });
+    const refuse = (doc) => {
+      const plain = doc.update;
+      doc.update = (data, o) => (data.img || data.texture ? Promise.reject(new Error("refused")) : plain(data, o));
+    };
+    refuse(actor);
+    expect((await looks.wearOnActor(actor, "w")).ok).toBe(false);
+    expect(looks.read(actor).worn).toBeNull();
+    expect(linked._source.texture.src).toBe("old-tok.webp");
+    expect((await looks.wearOnToken(linked, "w")).ok).toBe(false);
+    expect(looks.read(actor).worn).toBeNull();
+  });
 });
 
 describe("token right-click looks strip", () => {

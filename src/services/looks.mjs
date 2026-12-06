@@ -43,6 +43,10 @@ export function createLooks({ gateway, scene = () => null }) {
   const setToken = (doc, card) => gateway.update(doc, { ...(card.token ? { texture: { src: card.token } } : {}), ...(card.charName ? { name: card.charName } : {}) },
     { context: { action: "look", look: card.anim }, options: { animation: { duration: 0 } } });
 
+  // A look is only marked worn once its pictures and name are saved: a refused write leaves the old look worn.
+  const FAILED = { ok: false, reason: "failed" };
+  const changed = async (actor, changes) => !Object.keys(changes).length || (await gateway.update(actor, changes, { context: { action: "look" } }))?.ok !== false;
+
   function cardOf(actor, id) {
     const card = read(actor).cards.find((c) => c.id === id);
     if (!card) return { ok: false, reason: "missing" };
@@ -67,7 +71,7 @@ export function createLooks({ gateway, scene = () => null }) {
     const changes = { ...(base.art ? { img: base.art } : {}), ...(base.name ? { name: base.name } : {}) };
     const tok = { token: base.token, charName: base.name, anim: "pop" };
     if (!tokenDoc && (base.token || base.name)) changes.prototypeToken = { ...(base.token ? { texture: { src: base.token } } : {}), ...(base.name ? { name: base.name } : {}) };
-    if (Object.keys(changes).length) await gateway.update(actor, changes, { context: { action: "look" } });
+    if (!(await changed(actor, changes))) return FAILED;
     await setShowcase(actor, { img: base.show, fit: base.fit, subtitle: base.subtitle });
     const tokens = tokenDoc ? [tokenDoc] : (scene()?.tokens?.filter?.((t) => t.actorLink && t.actorId === actor.id) ?? []);
     if (base.token || base.name) for (const t of tokens) await setToken(t, tok);
@@ -89,11 +93,13 @@ export function createLooks({ gateway, scene = () => null }) {
     if (card.art) changes.img = card.art;
     if (card.charName) changes.name = card.charName;
     if (card.token || card.charName) changes.prototypeToken = { ...(card.token ? { texture: { src: card.token } } : {}), ...(card.charName ? { name: card.charName } : {}) };
-    if (Object.keys(changes).length) await gateway.update(actor, changes, { context: { action: "look" } });
+    if (!(await changed(actor, changes))) return FAILED;
     await wearShowcase(actor, card);
     if (card.token || card.charName) {
       const tokens = scene()?.tokens?.filter?.((t) => t.actorLink && t.actorId === actor.id) ?? [];
-      for (const t of tokens) await setToken(t, card);
+      let ok = true;
+      for (const t of tokens) ok = (await setToken(t, card))?.ok !== false && ok;
+      if (!ok) return FAILED;
     }
     const marked = await act(actor, { type: "wear", id });
     return marked.ok ? { ok: true, card } : marked;
@@ -110,9 +116,9 @@ export function createLooks({ gateway, scene = () => null }) {
     const changes = {};
     if (card.art) changes.img = card.art;
     if (card.charName) changes.name = card.charName;
-    if (Object.keys(changes).length) await gateway.update(actor, changes, { context: { action: "look" } });
+    if (!(await changed(actor, changes))) return FAILED;
     await wearShowcase(actor, card);
-    if (card.token || card.charName) await setToken(tokenDoc, card);
+    if ((card.token || card.charName) && (await setToken(tokenDoc, card))?.ok === false) return FAILED;
     const marked = await act(actor, { type: "wear", id });
     return marked.ok ? { ok: true, card } : marked;
   }
