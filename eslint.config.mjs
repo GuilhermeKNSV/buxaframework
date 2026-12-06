@@ -4,7 +4,7 @@ import globals from "globals";
 const foundryGlobals = { game: "readonly", foundry: "readonly", CONFIG: "readonly", Hooks: "readonly", canvas: "readonly", ui: "readonly" };
 
 export default [
-  { ignores: ["node_modules/", "design/", "dist/"] },
+  { ignores: ["node_modules/", "design/", "dist/", ".claude/"] },
   js.configs.recommended,
   {
     rules: {
