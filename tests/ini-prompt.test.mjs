@@ -37,4 +37,23 @@ describe("Roll initiative in chat (owner 2026-12-05)", () => {
     expect(create).toHaveBeenCalledTimes(1);
     expect(create.mock.calls[0][0]).toMatchObject({ whisper: ["p1", "gm"], flags: { buxaframework: { iniPrompt: { combat: "c1", combatant: "x" } } } });
   });
+  it("a failed roll enables the button again (the event's currentTarget is gone after the await)", async () => {
+    const hooks = {};
+    const c = { id: "x", name: "Aria", isOwner: true, initiative: null, parent: { rollInitiative: vi.fn(async () => { throw new Error("no"); }) } };
+    const combats = new Map([["c1", { combatants: new Map([["x", c]]) }]]);
+    const env = { game: { user: { id: "p1" }, users: [], i18n: { localize: L }, messages: [], combats }, Hooks: { on: (h, f) => { hooks[h] = f; } } };
+    installIniPrompt({ env });
+    let click = null;
+    const btn = { disabled: false, addEventListener: (_t, f) => { click = f; } };
+    const box = { innerHTML: "", querySelector: () => btn };
+    hooks.renderChatMessageHTML({ flags: { buxaframework: { iniPrompt: { schemaVersion: INI_PROMPT_VERSION, combat: "c1", combatant: "x" } } } }, { querySelector: () => box });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const e = { currentTarget: btn };
+    const done = click(e);
+    expect(btn.disabled).toBe(true);
+    e.currentTarget = null;
+    await done;
+    expect(btn.disabled).toBe(false);
+    warn.mockRestore();
+  });
 });

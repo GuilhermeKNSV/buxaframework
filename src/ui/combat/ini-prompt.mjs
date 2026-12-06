@@ -75,8 +75,9 @@ export function installIniPrompt({ env }) {
     const v = iniPromptView(c ? { name: c.name, initiative: c.initiative, canRoll: c.isOwner && !c.isDefeated } : { gone: true, name: message.speaker?.alias }, c ? bonusOf(c.actor) : null, { L });
     box.innerHTML = iniPromptHtml(v, { L, esc });
     box.querySelector("[data-bxf-ini=roll]")?.addEventListener("click", async (e) => {
-      e.currentTarget.disabled = true;
-      try { await c.parent.rollInitiative([c.id]); } catch (err) { console.warn("Buxa | initiative roll", err); e.currentTarget.disabled = false; }
+      const btn = e.currentTarget; // null after the await
+      btn.disabled = true;
+      try { await c.parent.rollInitiative([c.id]); } catch (err) { console.warn("Buxa | initiative roll", err); btn.disabled = false; }
     });
   });
 }
