@@ -178,3 +178,19 @@ describe("board journals (board 99)", async () => {
     expect([lookOf(b.things[0]), lookOf(b.things[1]), lookOf({ kind: "note" }), lookOf({ kind: "quest" }), lookOf({ kind: "item" })]).toEqual(["poster", "poster", "scrap", "parchment", ""]);
   });
 });
+
+describe("review journal service", async () => {
+  const { createJournal } = await import("../src/services/journal.mjs");
+  it("two reports arriving together both stay (no lost update)", async () => {
+    let stored = { entries: [] };
+    const registry = { get: () => stored, set: async (_k, v) => { await new Promise((r) => setTimeout(r, 5)); stored = v; return v; } };
+    const handlers = {};
+    const authority = { register: (name, fn) => { handlers[name] = fn; }, request: async () => ({ ok: true }) };
+    createJournal({ registry, authority, getUser: () => ({ isGM: true, id: "gm" }) });
+    await Promise.all([
+      handlers["journal.record"]({ payload: { transaction: "a" }, senderId: "u1" }),
+      handlers["journal.record"]({ payload: { transaction: "b" }, senderId: "u2" })
+    ]);
+    expect(stored.entries.map((e) => e.transaction)).toEqual(["a", "b"]);
+  });
+});

@@ -5,10 +5,16 @@ import { JOURNAL_LIMIT } from "../data/settings.mjs";
  * World settings are GM-write only, so players route entries through the authority channel.
  */
 export function createJournal({ registry, authority, getUser, now = () => Date.now(), logger }) {
-  async function append(entry) {
-    const current = registry.get("journal");
-    const entries = [...current.entries, { ...entry, at: now() }].slice(-JOURNAL_LIMIT);
-    return registry.set("journal", { entries });
+  // One append at a time: two reports arriving together would both read the old list and the second save would drop the first.
+  let queue = Promise.resolve();
+  function append(entry) {
+    const run = queue.then(() => {
+      const current = registry.get("journal");
+      const entries = [...current.entries, { ...entry, at: now() }].slice(-JOURNAL_LIMIT);
+      return registry.set("journal", { entries });
+    });
+    queue = run.catch(() => {});
+    return run;
   }
 
   authority.register("journal.record", async ({ payload, senderId }) => {
