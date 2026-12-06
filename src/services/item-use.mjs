@@ -182,12 +182,17 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
       const spent = await spend(item, rules);
       if (!spent.ok) return spent;
       const paid = [];
+      // Rule 7: whatever was paid comes back if a later step fails or throws (a refund that throws is logged, the rest go on).
+      const giveBack = async () => {
+        for (const p of paid) { try { await resources.change(item.actor, p.resource, p.amount); } catch (error) { logger?.error("cost refund failed", error); } }
+        await undoSpend(item, spent);
+      };
       for (const c of costs) {
-        const res = await resources.change(item.actor, c.resource, -c.amount);
-        if (res?.ok === false) { for (const p of paid) await resources.change(item.actor, p.resource, p.amount); await undoSpend(item, spent); return { ok: false, reason: "cannot-afford", cost: c }; }
+        let res;
+        try { res = await resources.change(item.actor, c.resource, -c.amount); } catch (error) { logger?.error("cost payment failed", error); res = { ok: false }; }
+        if (res?.ok === false) { await giveBack(); return { ok: false, reason: "cannot-afford", cost: c }; }
         paid.push(c);
       }
-      const giveBack = async () => { for (const p of paid) await resources.change(item.actor, p.resource, p.amount); await undoSpend(item, spent); };
 
       let result = null;
       const more = [];
@@ -220,7 +225,8 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
 
       let applied = [];
       if (prepared.plan) {
-        const fx = await effects.runUse(item, prepared.plan);
+        let fx;
+        try { fx = await effects.runUse(item, prepared.plan); } catch (error) { logger?.error("item effects failed", error); fx = { ok: false, results: [] }; }
         if (!fx.ok) {
           await giveBack();
           return { ok: false, reason: "effect-failed", effects: fx.results };
