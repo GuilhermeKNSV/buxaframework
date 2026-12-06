@@ -43,6 +43,7 @@ export function createMapButtons({ env, registry, list, act, gm }) {
   // ── Drawing ───────────────────────────────────────────────────────────────────────────────
   function draw() {
     if (!env.canvas?.ready || !env.canvas.scene) { root?.remove(); root = null; return; }
+    if (drag) { later(); return; } // a redraw mid-drag would replace the dragged element: retry after it ends
     if (!root) {
       root = doc.createElement("div");
       root.className = "bxf bxf-mapbtns";
@@ -100,6 +101,7 @@ export function createMapButtons({ env, registry, list, act, gm }) {
     const d = drag;
     drag = null;
     if (d?.next) gm.move(d.b.id, { x: d.b.x, y: d.b.y, w: d.b.w, h: d.b.h, ...d.next });
+    else draw();
   }
 
   // ── Locked buttons: hover and click through the map ─────────────────────────────────────────
