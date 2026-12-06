@@ -57,7 +57,9 @@ export function createKill({ gateway, authority, inventory, loot, getRules, foun
       const carried = dropCarried() ? carriedLoot((inventory.itemsOf?.(actor) ?? []).filter((m) => !m.storage)
         .map((m) => actor.items.get(m.id)).filter((it) => it && "quantity" in (it._source?.system ?? {}))
         .map((it) => ({ id: it.id, data: it.toObject(), qty: Number(it._source.system.quantity) }))) : [];
-      const fresh = makeKill(entries, { rand, at: now(), by: senderId, receipt: (i) => `${token.id}r${i}`, carried });
+      // The scene is part of the receipt: a duplicated scene keeps its token ids, and an item stamped from the first
+      // scene's corpse must not pass for the second corpse's item (the second would be marked taken, never given).
+      const fresh = makeKill(entries, { rand, at: now(), by: senderId, receipt: (i) => `${scene.id}_${token.id}r${i}`, carried });
       // If another kill of this token got there first, its roll stands (I2: never rolled twice).
       kill = await save(token, (cur) => readKill(cur) ?? fresh, "kill-roll");
     }

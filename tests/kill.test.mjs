@@ -96,7 +96,7 @@ function world({ hp = 0, carried = false, npcItems = [] } = {}) {
     rand: seq(0.5), now: () => 7, logger: { warn: vi.fn(), error: vi.fn() }, dropCarried: () => carried
   });
   svc.register();
-  const world = { svc, token, npc, hero, heroToken, fail, inventory, combatant, gateway, sender: "gm", loot: () => lootState };
+  const world = { svc, token, npc, hero, heroToken, scene, fail, inventory, combatant, gateway, sender: "gm", loot: () => lootState };
   return world;
 }
 
@@ -144,6 +144,18 @@ describe("kill: service (M10-2)", () => {
     expect(w.svc.corpse(w.token)).toHaveLength(0);
     w.hero.items.length = 0;
     expect(await w.svc.take({ sceneId: "S1", tokenId: "T1", receipt, actorUuid: "Actor.H" })).toEqual({ ok: false, reason: "taken" });
+  });
+  it("a duplicated scene's corpse (same token id) still hands out its own item", async () => {
+    const w = world();
+    await w.svc.kill({ sceneId: "S1", tokenId: "T1" });
+    let [{ receipt }] = w.svc.corpse(w.token);
+    expect((await w.svc.take({ sceneId: "S1", tokenId: "T1", receipt, actorUuid: "Actor.H" })).ok).toBe(true);
+    w.scene.id = "S2";
+    delete w.token._source.flags.buxaframework.kill;
+    await w.svc.kill({ sceneId: "S2", tokenId: "T1" });
+    [{ receipt }] = w.svc.corpse(w.token);
+    expect((await w.svc.take({ sceneId: "S2", tokenId: "T1", receipt, actorUuid: "Actor.H" })).ok).toBe(true);
+    expect(w.hero.items).toHaveLength(2);
   });
   it("players loot only with their own character within the pickup distance (R20)", async () => {
     const w = world();
