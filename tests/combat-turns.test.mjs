@@ -138,6 +138,20 @@ describe("combat turns: stream (M10-1)", () => {
     await w.svc.check(w.combat, w.list[1]);
     expect(w.list[1].update).not.toHaveBeenCalled();
   });
+  it("two fast HP updates mark defeated once: one event, one public hook (2026-12-06)", async () => {
+    const w = setup();
+    const c = w.list[0];
+    // As in Foundry, the combatant only changes once the server has answered.
+    c.update = vi.fn(async (d) => { await new Promise((r) => setTimeout(r, 5)); c.defeated = d.defeated; c.flags = { buxaframework: { autoDefeated: d["flags.buxaframework.autoDefeated"] } }; });
+    w.actors.a.system.attributes.hp.value = 0;
+    w.hooks.updateActor(w.actors.a, { system: { attributes: { hp: { value: 0 } } } });
+    w.hooks.updateActor(w.actors.a, { system: { attributes: { hp: { value: 0 } } } });
+    await vi.waitFor(() => expect(c.defeated).toBe(true));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(c.update).toHaveBeenCalledTimes(1);
+    expect(w.emitted.filter((e) => e[0] === "combat:defeated")).toHaveLength(1);
+    expect(w.called.filter((e) => e[0] === "buxaframework.combatantDefeated")).toHaveLength(1);
+  });
   it("a player character at 0 HP is never marked defeated; one marked earlier is revived (2026-12-05)", async () => {
     const w = setup();
     w.actors.a.type = "character";

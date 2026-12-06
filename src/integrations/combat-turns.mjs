@@ -111,9 +111,21 @@ export function createCombatTurns({ env, events, effects, logger, marks = () => 
     publish(down ? "combatantDefeated" : "combatantRevived", { combat, combatant: c, defeated: down });
   }
 
+  // One defeat check at a time per combatant: two fast HP updates must not both see "not defeated yet" and fire the
+  // event and public hook twice. Each check reads the combatant fresh once the one before has finished.
+  const checks = new Map();
+  function queuedCheck(combat, c) {
+    const key = `${combat.id}.${c.id}`;
+    const run = (checks.get(key) ?? Promise.resolve()).then(() => check(combat, c));
+    const settled = run.catch(() => {});
+    checks.set(key, settled);
+    settled.then(() => { if (checks.get(key) === settled) checks.delete(key); });
+    return run;
+  }
+
   async function sweep(combat) {
     for (const c of combat.combatants.contents) {
-      try { await check(combat, c); } catch (error) { logger.error(`defeat check failed for ${c.name}`, error); }
+      try { await queuedCheck(combat, c); } catch (error) { logger.error(`defeat check failed for ${c.name}`, error); }
     }
   }
 
@@ -121,7 +133,7 @@ export function createCombatTurns({ env, events, effects, logger, marks = () => 
     if (!isGM() || changes?.system?.attributes?.hp === undefined) return;
     for (const combat of env.game.combats?.contents ?? []) {
       if (!combat.started) continue;
-      for (const c of combat.combatants.contents) if (c.actor === actor) check(combat, c).catch((e) => logger.error("defeat check failed", e));
+      for (const c of combat.combatants.contents) if (c.actor === actor) queuedCheck(combat, c).catch((e) => logger.error("defeat check failed", e));
     }
   }
 
