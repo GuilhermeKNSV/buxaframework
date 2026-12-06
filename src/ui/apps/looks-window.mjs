@@ -20,6 +20,8 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, open
   const F = (k, d) => env.game.i18n.format(k, d);
   const animLabel = (a) => L(`BUXA.Lk.Anims.${a}.Name`);
   const open = new Map();
+  // One window per actor document: unlinked tokens share their base actor's id, so key by uuid (bug hunt 2026-12-06).
+  const keyOf = (actor) => String(actor.uuid ?? actor.id);
   const failed = (r) => {
     if (r.ok || r.reason === "not-allowed") return;
     const k = `BUXA.Lk.Fail.${r.reason}`;
@@ -41,7 +43,7 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, open
     static PARTS = { body: { template: `${TEMPLATE_ROOT}/apps/looks.hbs` } };
 
     constructor(actor, options = {}) {
-      super({ id: `bxf-looks-${actor.id}`, ...options });
+      super({ id: `bxf-looks-${keyOf(actor).replace(/[^\w-]/g, "-")}`, ...options });
       this.actor = actor;
       const l = looks.read(actor);
       this.selected = l.worn ?? l.cards[0]?.id ?? null;
@@ -99,7 +101,7 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, open
     _onClose(options) {
       super._onClose?.(options);
       env.Hooks.off("updateActor", this.hook);
-      open.delete(this.actor.id);
+      open.delete(keyOf(this.actor));
     }
 
     async #run(action) {
@@ -174,8 +176,8 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, open
     /** Opens (or brings forward) the actor's Looks window. */
     static open(actor) {
       if (!actor?.isOwner) return null;
-      const w = open.get(actor.id) ?? new LooksWindow(actor);
-      open.set(actor.id, w);
+      const w = open.get(keyOf(actor)) ?? new LooksWindow(actor);
+      open.set(keyOf(actor), w);
       return w.render({ force: true });
     }
   }
