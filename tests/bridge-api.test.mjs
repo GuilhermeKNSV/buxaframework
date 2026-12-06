@@ -16,4 +16,7 @@ describe("AI Bridge door (board 74)", () => {
     a.dice.push(1);
     expect(api.defaultItemRules().dice).toEqual([]);
   });
+  it("cardHtml answers empty text for something that is not an item, instead of failing inside Buxa", async () => {
+    for (const bad of [null, undefined, 5, "Item.x"]) await expect(api.cardHtml(bad)).resolves.toBe("");
+  });
 });

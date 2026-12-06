@@ -17,7 +17,7 @@ export function createBridgeApi({ cardHtml }) {
     defaultItemRules: () => defaultItemRules(),
     /** Problems as "field: message"; empty when valid. */
     validateItemRules: (rules) => validateItemRules(rules),
-    /** The Buxa hover card HTML of an item document (saved or not). */
-    cardHtml: (item) => cardHtml(item)
+    /** The Buxa hover card HTML of an item document (saved or not); empty text for something that is not an item. */
+    cardHtml: async (item) => (item && typeof item === "object" ? cardHtml(item) : "")
   });
 }
