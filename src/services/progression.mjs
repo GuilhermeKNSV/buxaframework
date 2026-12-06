@@ -216,7 +216,8 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
         expectedRev: actor._source?.flags?.[MODULE_ID]?.progression?.rev ?? 0,
         context: { action }
       });
-      if (res.ok) {
+      // A preUpdate hook that cancels the write saved nothing: not a success (no projection, no event).
+      if (res.ok && !res.cancelled) {
         await project(actor);
         events?.emit?.("progression:changed", { actor, action, result });
         return result;
@@ -330,8 +331,9 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     if (!ctx().isGM) return { ok: false, reason: "not-allowed" };
     if (!Number.isFinite(value)) return { ok: false, reason: "bad-amount" };
     const res = await gateway.updateFlag(actor, "power", () => ({ schemaVersion: 1, value: Math.max(0, Math.trunc(value)) }), { context: { action: "power-set" } });
-    if (res.ok) events?.emit?.("progression:changed", { actor, action: "power-set" });
-    return res.ok ? { ok: true } : { ok: false, reason: "write-failed" };
+    const saved = res.ok && !res.cancelled;
+    if (saved) events?.emit?.("progression:changed", { actor, action: "power-set" });
+    return saved ? { ok: true } : { ok: false, reason: "write-failed" };
   }
 
   /**

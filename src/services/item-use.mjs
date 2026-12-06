@@ -55,7 +55,9 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
       if (!check.ok) return check;
       if (!rules.uses) return { ok: true, before: current, after: null };
       const res = await gateway.updateFlag(item, "usage", (cur) => spendOne(rules, cur), { expectedRev: current?.rev ?? 0, context: { action: "item-use" } });
-      if (res.ok) return { ok: true, before: current, after: res.value };
+      // A preUpdate hook that cancelled the write spent no charge: the use must not go ahead for free.
+      if (res.ok && !res.cancelled) return { ok: true, before: current, after: res.value };
+      if (res.cancelled) return { ok: false, reason: "write-failed" };
       if (res.reason !== "stale") return { ok: false, reason: "write-failed" };
     }
     return { ok: false, reason: "busy" };
@@ -79,7 +81,7 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
       if (qty > 1) {
         // The charges reset only if one of the stack really went (else a free recharge, nothing used up).
         const r = await gateway.update(item, { system: { quantity: qty - 1 } });
-        if (!r.ok) return { action: "disable", failed: "destroy" };
+        if (!r.ok || r.cancelled) return { action: "disable", failed: "destroy" };
         await gateway.updateFlag(item, "usage", (cur) => ({ ...cur, used: 0, turns: 0 }));
       } else {
         await deleteItem(item);
@@ -114,7 +116,7 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
               name: "reduce stack",
               run: async () => {
                 const res = await gateway.update(item, { system: { quantity: qty - 1 } });
-                if (!res.ok) throw new Error("could not reduce the stack");
+                if (!res.ok || res.cancelled) throw new Error("could not reduce the stack");
                 await gateway.updateFlag(item, "usage", (cur) => ({ ...cur, used: 0, turns: 0 }));
               },
               undo: () => gateway.update(item, { system: { quantity: qty } })
@@ -283,7 +285,7 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
     const next = restoreBy(rules, current, amount);
     if (!next.ok) return next;
     const res = await gateway.updateFlag(item, "usage", () => next.usage, { expectedRev: current?.rev ?? 0, context: { action } });
-    return res.ok ? { ok: true, restored: next.restored } : { ok: false, reason: res.reason === "stale" ? "busy" : "write-failed" };
+    return res.ok && !res.cancelled ? { ok: true, restored: next.restored } : { ok: false, reason: res.reason === "stale" ? "busy" : "write-failed" };
   }
 
   /** Undo a restore by its delta (uses taken back on top of the current value), so a newer change is kept. */

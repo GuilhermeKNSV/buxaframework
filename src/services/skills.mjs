@@ -129,7 +129,7 @@ export function createSkills({ gateway, rulesOf, limits = () => ({ skill: null, 
       const qty = Number(item._source?.system?.quantity ?? 1);
       let used;
       try {
-        if (qty > 1) used = (await gateway.update(item, { "system.quantity": qty - 1 }, { context: { action: "skill-learn" } }))?.ok !== false;
+        if (qty > 1) { const r = await gateway.update(item, { "system.quantity": qty - 1 }, { context: { action: "skill-learn" } }); used = r?.ok !== false && !r?.cancelled; }
         else { await docs.remove(actor, [item.id]); used = true; }
       } catch { used = false; }
       if (!used) {

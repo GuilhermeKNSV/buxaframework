@@ -108,7 +108,7 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
       const keep = (m) => Object.fromEntries(Object.entries(m).filter(([id]) => ids.has(id)));
       const next = { ...result.placements, cells: keep(result.placements.cells), slots: keep(result.placements.slots), equip: keep(result.placements.equip ?? {}), bags: keep(result.placements.bags ?? {}) };
       const res = await gateway.updateFlag(actor, "inventory", () => next, { expectedRev: rev, context: { action } });
-      if (res.ok) {
+      if (res.ok && !res.cancelled) {
         events?.emit?.("inventory:changed", { actor, action });
         return { ...result, ok: true };
       }

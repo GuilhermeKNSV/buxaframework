@@ -45,6 +45,16 @@ describe("progression service", () => {
     expect(svc.state(actor).attributes.str.invested).toBe(4);
     expect(svc.state(actor).pools.attribute.available).toBe(6);
   });
+  it("a ledger write cancelled by a preUpdate hook is a failure: no projection, no event", async () => {
+    const { actor, svc, events } = setup({ isGM: true });
+    actor.update = async () => undefined; // Foundry resolves undefined when a hook cancels the update
+    const r = await svc.spend(actor, { pool: "attribute", target: "str", amount: 4 });
+    expect(r).toEqual({ ok: false, reason: "write-failed" });
+    expect(actor._source.system.abilities.str.value).toBe(10);
+    expect(events).toHaveLength(0);
+    expect(await svc.setPower(actor, 5)).toEqual({ ok: false, reason: "write-failed" });
+    expect(events).toHaveLength(0);
+  });
   it("a refused spend writes nothing", async () => {
     const { actor, svc } = setup();
     expect((await svc.spend(actor, { pool: "attribute", target: "str", amount: 50 })).reason).toBe("not-enough-points");

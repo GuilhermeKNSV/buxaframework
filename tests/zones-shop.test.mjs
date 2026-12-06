@@ -95,6 +95,13 @@ describe("shop service", () => {
     expect(t.loot().items.r1).toBeDefined();
     expect(t.actor._source.flags.buxaframework.wallet).toBeUndefined();
   });
+  it("a wallet write cancelled by a preUpdate hook refuses the sale (not delivered unpaid)", async () => {
+    const gateway = { update: vi.fn(async () => ({ ok: true, changed: false, cancelled: true })) };
+    const t = setup({ wallet: { gp: 1 }, price: { amount: 7, mode: "economy", coin: "Item.cp" }, gateway });
+    await expect(t.shop.handlers.handleBuy(req())).rejects.toThrow("write-failed");
+    expect(t.has("Dagger")).toBe(0);
+    expect(t.loot().items.r1).toBeDefined();
+  });
   it("two buys by one character at once (double click, unlimited stock) pay twice or the second is refused", async () => {
     const t = setup({ wallet: {}, price: { amount: 7, mode: "economy", coin: "copper" } });
     t.loot().items.r1.stock = "unlimited";

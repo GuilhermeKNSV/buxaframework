@@ -36,7 +36,8 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
       try { return produce(readLoot(cur).loot); } catch (err) { if (err instanceof AuthorityRejection) refused = err; throw err; }
     }, { expectedRev: rev, context: { action } });
     if (refused) throw refused;
-    if (!res.ok) reject(res.reason === "stale" ? "busy" : "write-failed");
+    // A preUpdate hook that cancelled the write saved nothing: the item move must roll back, not go on.
+    if (!res.ok || res.cancelled) reject(res.reason === "stale" ? "busy" : "write-failed");
     events?.emit?.("loot:changed", { sceneId: scene.id, action });
     return res;
   }

@@ -108,6 +108,8 @@ export function createShop({ authority, inventory, loot, getEconomy, worldItem, 
   async function writeWallet(actor, balances) {
     const res = await (gateway ? gateway.update(actor, { "flags.buxaframework.wallet": walletFlag(balances) }, { context: { action: "wallet" } }) : actor.update({ "flags.buxaframework.wallet": walletFlag(balances) }));
     if (res?.ok === false) reject(res.reason ?? "failed");
+    // A preUpdate hook that cancelled the write saved nothing: the sale must not go through unpaid.
+    if (res?.cancelled) reject("write-failed");
     return res;
   }
 
