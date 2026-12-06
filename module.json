@@ -2,7 +2,7 @@
   "id": "buxaframework",
   "title": "Buxa Framework",
   "description": "Grid inventory, equipment, progression, hotbar and scene loot for dnd5e.",
-  "version": "2.0.0-m5n",
+  "version": "2.0.0-m5o",
   "authors": [{ "name": "Gui" }],
   "compatibility": { "minimum": "14", "verified": "14.369" },
   "relationships": {
