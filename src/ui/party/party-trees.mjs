@@ -26,6 +26,7 @@ export function createPartyTrees({ env, party, trees = null, treeSheet = null })
 
   const state = new WeakMap(); // sheet → { picking, open: treeId | null, as: actorId | null, proxy }
   const sheets = new Set();
+  const hooked = new WeakSet(); // sheets that already have the render/close listeners
   const stOf = (sheet) => {
     let s = state.get(sheet);
     if (!s) {
@@ -146,9 +147,12 @@ export function createPartyTrees({ env, party, trees = null, treeSheet = null })
     sheets.add(sheet);
     const s = stOf(sheet);
     if (treeSheet) treeSheet.wire(s.proxy);
-    // Leaving the tab or closing the window frees the tree canvas.
-    sheet.addEventListener?.("render", () => { if (sheet.tab !== "trees") release(sheet); });
-    sheet.addEventListener?.("close", () => { release(sheet); sheets.delete(sheet); });
+    // Leaving the tab or closing the window frees the tree canvas. Once per sheet: reopening it renders "first" again.
+    if (!hooked.has(sheet)) {
+      hooked.add(sheet);
+      sheet.addEventListener?.("render", () => { if (sheet.tab !== "trees") release(sheet); });
+      sheet.addEventListener?.("close", () => { release(sheet); sheets.delete(sheet); });
+    }
     sheet.element.addEventListener("click", (e) => {
       const el = e.target.closest("[data-pt]");
       if (!el || !sheet.element.contains(el)) return;

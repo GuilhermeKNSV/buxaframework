@@ -4,6 +4,7 @@ import { readTreeRules } from "../src/core/party/party.mjs";
 import { createTrees } from "../src/services/trees.mjs";
 import { createTreeBuilds } from "../src/services/tree-builds.mjs";
 import { partyTreeCard, partyMembers, rulesLine } from "../src/ui/party/party-trees-context.mjs";
+import { createPartyTrees } from "../src/ui/party/party-trees.mjs";
 
 const n = (o = {}) => ({ x: 0, y: 0, ranks: [{ cost: 1, rewards: [] }], ...o });
 const stat = { kind: "stat", target: { kind: "attribute", key: "str", field: "value" }, mode: "flat", value: 2 };
@@ -138,6 +139,19 @@ describe("party trees: who gets the rewards (board 64)", () => {
     await trees.learn("t1", actors.aria, "s");
     expect(given).toEqual({ aria: ["Item.flag"], borin: [], sela: [] });
     expect(trees.increasesOf(actors.borin)).toHaveLength(1);
+  });
+});
+
+describe("party trees tab: wiring", () => {
+  it("reopening the same Party Sheet does not pile up render/close listeners", () => {
+    const env = { game: { i18n: { localize: (k) => k, format: (k) => k }, user: { isGM: true }, actors: { get: () => null } }, Hooks: { on: () => {}, once: () => {} } };
+    const tab = createPartyTrees({ env, party: { read: () => ({ trees: [] }) } });
+    const listeners = [];
+    const sheet = { tab: "people", addEventListener: (type) => listeners.push(type), element: { addEventListener: () => {} } };
+    tab.wire(sheet);
+    sheet.element = { addEventListener: () => {} }; // a reopen draws a new element and wires it again
+    tab.wire(sheet);
+    expect(listeners).toEqual(["render", "close"]);
   });
 });
 
