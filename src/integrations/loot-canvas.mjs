@@ -18,6 +18,25 @@ import { createDropRange } from "./loot-range.mjs";
  * deps: { env, loot, inventory, getRules, logger, notify(kind, text), pickupNotice({ actor, token, name, quantity, rarity }) }
  */
 import { runCanvasDropGuards } from "../services/canvas-drops.mjs";
+/**
+ * Animate a value over time with the PIXI ticker; resolves when done. alive(): false once what it moves is destroyed
+ * (scene closed mid-animation): the animation stops there without touching it.
+ */
+export function tickerTween(ticker, ms, step, { reduced = false, alive = () => true, now = () => performance.now() } = {}) {
+  return new Promise((resolve) => {
+    if (!alive()) return resolve();
+    if (reduced) { step(1); return resolve(); }
+    const start = now();
+    const fn = () => {
+      if (!alive()) { ticker.remove(fn); return resolve(); }
+      const t = Math.min(1, (now() - start) / ms);
+      step(t);
+      if (t >= 1) { ticker.remove(fn); resolve(); }
+    };
+    ticker.add(fn);
+  });
+}
+
 export function createLootCanvas({ env, loot, inventory, getRules, logger, notify, pickupNotice, beamStrength = () => 1, plainDefault = () => false, effectDrop = null, openBag = null, equip = null, stowInto = null, openMenu = null, fx = null, show = () => ({ beams: true, names: true, shadows: true }) }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -62,20 +81,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     return layer;
   }
 
-  /** Animate a value over time with the PIXI ticker; resolves when done. */
-  function tween(ms, step) {
-    return new Promise((resolve) => {
-      if (reduced()) { step(1); return resolve(); }
-      const ticker = env.canvas.app.ticker;
-      const start = performance.now();
-      const fn = () => {
-        const t = Math.min(1, (performance.now() - start) / ms);
-        step(t);
-        if (t >= 1) { ticker.remove(fn); resolve(); }
-      };
-      ticker.add(fn);
-    });
-  }
+  const tween = (ms, step, alive) => tickerTween(env.canvas.app.ticker, ms, step, { reduced: reduced(), alive });
   const easeOutBack = (t) => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2;
 
   // Records whose texture is still loading: a second sync in the meantime must not draw them twice.
@@ -161,7 +167,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
         art.scale.set(fit * (1 + squash), fit * (1 - squash));
         shadow.scale.set(0.6 + 0.4 * t);
         if (beam) beam.alpha = Math.max(0, (t - 0.5) * 2);
-      });
+      }, () => !box.destroyed && !art.destroyed);
     }
   }
 
@@ -177,9 +183,9 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
         s.art.scale.set(s.fit * (1 + t * 0.25));
         s.shadow.alpha = 1 - t;
         if (s.beam) s.beam.alpha = 1 - t;
-      });
+      }, () => !s.box.destroyed && !s.art.destroyed);
     }
-    s.box.destroy({ children: true });
+    if (!s.box.destroyed) s.box.destroy({ children: true });
   }
 
   /** Bring sprites in line with the scene flag; new ones fall in, gone ones are collected. */
@@ -197,7 +203,7 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
       if (s.rec.x !== rec.x || s.rec.y !== rec.y) {
         const from = { x: s.box.x, y: s.box.y };
         s.rec = rec;
-        tween(260, (t) => s.box.position.set(from.x + (rec.x - from.x) * t, from.y + (rec.y - from.y) * t));
+        tween(260, (t) => s.box.position.set(from.x + (rec.x - from.x) * t, from.y + (rec.y - from.y) * t), () => !s.box.destroyed);
       } else s.rec = rec;
     }
     if (overlay && overlayAll) drawOverlay();

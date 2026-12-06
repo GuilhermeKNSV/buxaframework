@@ -2,6 +2,23 @@ import { describe, it, expect } from "vitest";
 import { applyHold, liveHold, firstClaim, HOLD_TTL } from "../src/core/loot/holds.mjs";
 import { createLootShare } from "../src/integrations/loot-share.mjs";
 import { makeSocketHub } from "./stubs.mjs";
+import { tickerTween } from "../src/integrations/loot-canvas.mjs";
+
+describe("ground item animations", () => {
+  it("a 'collected' animation stops without touching a sprite destroyed mid-way (scene closed)", async () => {
+    const fns = new Set();
+    const ticker = { add: (f) => fns.add(f), remove: (f) => fns.delete(f) };
+    let time = 0;
+    const sprite = { destroyed: false, steps: 0 };
+    const done = tickerTween(ticker, 100, () => { if (sprite.destroyed) throw new Error("touched"); sprite.steps++; }, { alive: () => !sprite.destroyed, now: () => time });
+    time = 50; for (const f of [...fns]) f();
+    sprite.destroyed = true;
+    time = 80; for (const f of [...fns]) f();
+    await done;
+    expect(sprite.steps).toBe(1);
+    expect(fns.size).toBe(0);
+  });
+});
 
 const m = (op, more = {}) => ({ kind: "loot-hold", op, sceneId: "S", recordId: "r1", name: "Aria", color: "#f00", at: 100, x: 10, y: 20, ...more });
 
