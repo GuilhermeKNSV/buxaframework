@@ -5,6 +5,7 @@ import { validateItemRules } from "../items/rules.mjs";
 import { defaultEffect } from "../effects/template.mjs";
 import { withKind } from "../npc/npc.mjs";
 import { newItemRules } from "../items/new-rules.mjs";
+import { RARITIES } from "../rarity.mjs";
 
 /**
  * Owner 2026-12-05: no "What is it?" at creation. Picking a dnd5e type there locked items into it (materials made
@@ -74,3 +75,21 @@ export const NEW_COUNT_MAX = 50;
 export const newCount = (raw) => { const n = Math.trunc(Number(raw)); return Number.isFinite(n) ? Math.min(NEW_COUNT_MAX, Math.max(1, n)) : 1; };
 /** Their names: the name as typed for one, numbered for several ("Bandit 1", "Bandit 2"…). */
 export const newNames = (name, n) => (n <= 1 ? [name] : Array.from({ length: n }, (_, i) => `${name} ${i + 1}`));
+
+/**
+ * The choices remembered from last time (this browser's localStorage), kept only when still valid: a damaged or
+ * outdated value is dropped so the window starts on its defaults instead of failing every creation.
+ */
+const REMEMBER_OK = Object.freeze({
+  rarity: (v) => RARITIES.includes(v),
+  skill: (v) => ["", "magic", "passive", "branch", "form", "dna"].includes(v),
+  start: (v) => EFFECT_STARTS.includes(v),
+  nature: (v) => v === "helpful" || v === "harmful",
+  preset: (v) => v.length > 0
+});
+export function rememberedChoices(stored, fields) {
+  const out = {};
+  if (!stored || typeof stored !== "object") return out;
+  for (const k of fields) if (typeof stored[k] === "string" && REMEMBER_OK[k]?.(stored[k])) out[k] = stored[k];
+  return out;
+}
