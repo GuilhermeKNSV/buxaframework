@@ -5,7 +5,7 @@
  * number (Number with min/max), range (the same as a slider), editor (opens one of Buxa's big editors; GM only).
  */
 import { safeFxPath, safeSoundPath } from "../../core/media/fx-path.mjs";
-import { VISION_KINDS, visionEdit } from "../../core/scene/vision.mjs";
+import { VISION_KINDS, visionEdit, normalizeVision } from "../../core/scene/vision.mjs";
 import { isPlainObject } from "../../core/deep.mjs";
 import { combatRulesRow, combatRulesValue } from "./combat-defaults-row.mjs";
 
@@ -57,7 +57,7 @@ export function buildSettingsView(defs, value, { isGM, localize: L, group }) {
     if (r.kind === "path") Object.assign(row, { value: v ?? "", bad: Boolean(v) && !pathOk(def, v), sound: def.media === "sound" });
     if (r.kind === "range") Object.assign(row, { value: v, min: def.range?.min ?? 0, max: def.range?.max ?? 100, step: def.range?.step ?? 1 });
     // Owner 2026-11-30: one small table, a row per kind (blank = Foundry's own).
-    if (r.kind === "vision") row.kinds = VISION_KINDS.map((k) => ({ id: k, label: L(`BUXA.Vision.Kind.${k}`), range: v?.kinds?.[k]?.range ?? "", angle: v?.kinds?.[k]?.angle ?? "" }));
+    if (r.kind === "vision") { const vk = normalizeVision(v).value.kinds; row.kinds = VISION_KINDS.map((k) => ({ id: k, label: L(`BUXA.Vision.Kind.${k}`), range: vk[k]?.range ?? "", angle: vk[k]?.angle ?? "" })); }
     if (r.kind === "number") Object.assign(row, { value: v, min: def.range?.min ?? 0, max: def.range?.max ?? 999, step: def.range?.step ?? 1 });
     return row;
   });
