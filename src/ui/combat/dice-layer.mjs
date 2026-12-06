@@ -41,6 +41,8 @@ export function installDiceLayer({ env, flow, settings, enabled, why, notify }) 
   const { game, Hooks } = env;
   const doc = env.document;
   const live = new Map();
+  const tickets = new Map(); // message id → the sync allowed to draw it
+  let seq = 0;
   let raf = 0;
   let dragging = null;
   const reduced = () => doc.documentElement.classList.contains("bxf-reduced-motion") || env.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
@@ -92,7 +94,11 @@ export function installDiceLayer({ env, flow, settings, enabled, why, notify }) 
   async function sync(message) {
     const s = readSession(message?.flags?.[MODULE_ID]);
     if (!s || !enabled() || settings().diceOverTokens === false || !message.visible) return drop(message?.id);
+    const ticket = ++seq;
+    tickets.set(message.id, ticket);
     const loaded = await flow.load(message.id);
+    // Deleted (or drawn by a newer sync) while loading: never leave orphan dice for it.
+    if (tickets.get(message.id) !== ticket) return undefined;
     if (loaded.error) return drop(message.id);
     const hidden = message.blind === true && !game.user.isGM;
     const dice = diceOf(s, loaded.attack, { me: game.user, owns, hidden });
@@ -125,6 +131,7 @@ export function installDiceLayer({ env, flow, settings, enabled, why, notify }) 
   }
 
   function drop(id) {
+    tickets.delete(id);
     const entry = id ? live.get(id) : null;
     if (!entry) return;
     for (const el of entry.els.values()) el.remove();

@@ -81,4 +81,25 @@ describe("dice over tokens: the layer", () => {
     hooks.deleteChatMessage(message);
     expect(document.querySelectorAll(".bxf-die")).toHaveLength(0);
   });
+
+  it("a message deleted while its attack loads leaves no dice behind", async () => {
+    const hooks = {};
+    const a = sword();
+    const s = setCounter(addTargets(start(), [{ actor: "Actor.g1" }]).session, "Actor.g1", { formula: "1d20", faces: [3], total: 3 }, a, defaultCombatDefaults());
+    const message = { id: "m2", visible: true, speaker: { token: null }, flags: { buxaframework: { combatUse: s } } };
+    let finish;
+    const flow = { load: vi.fn(() => new Promise((r) => { finish = r; })), next: vi.fn(), counter: vi.fn(), challenge: vi.fn(), apply: vi.fn() };
+    const env = {
+      document, matchMedia: () => ({ matches: true }), setTimeout, setInterval, clearInterval, requestAnimationFrame: () => 1,
+      game: { user: P1, i18n: { localize: (k) => k } }, foundry: { utils: { fromUuidSync: () => null } },
+      canvas: { ready: true, tokens: { placeables: [] }, clientCoordinatesFromCanvas: (p) => p },
+      Hooks: { on: (n, fn) => { hooks[n] = fn; } }
+    };
+    const layer = installDiceLayer({ env, flow, settings: () => ({ diceOverTokens: true, linger: 30 }), enabled: () => true, why: (r) => r, notify: { warn: vi.fn() } });
+    const pending = layer.sync(message);
+    hooks.deleteChatMessage(message);
+    finish({ attack: a });
+    await pending;
+    expect(document.querySelectorAll(".bxf-die")).toHaveLength(0);
+  });
 });
