@@ -2687,7 +2687,10 @@
         "evolving": "This has quest progress: it can only move as a whole stack.",
         "no-gm": "No GM is connected right now.",
         "timeout": "The GM did not answer in time. It may still have happened: check before trying again.",
-        "dna": "DNA cannot be dropped or given: it is managed in the DNA tab."
+        "dna": "DNA cannot be dropped or given: it is managed in the DNA tab.",
+        "locked": "That item is locked in place.",
+        "for-sale": "Buy it first (right-click).",
+        "failed": "Something went wrong on the GM's side."
       },
       "PopOut": "Open in its own window",
       "InWindow": "Open in its own window.",

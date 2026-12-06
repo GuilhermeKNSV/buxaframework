@@ -16,7 +16,7 @@ import { OUTER, extractEntry, insertEntry, moveEntries, packedOf, withPacked } f
  *         foundry: { doc(uuid), user(id), grid(scene), chat(text, actor)? }, newId(), logger }
  */
 export function createBagAccess({ gateway, authority, inventory, loot, getRules, foundry: F, newId, logger }) {
-  const { lootOf, writeLoot, requester, tokenCenter, reject } = loot.internals;
+  const { lootOf, writeLoot, requester, tokenCenter, reject, saleCheck } = loot.internals;
   // Who opened which ground bag this session (GM memory: a page reload asks again, the key's rule doesn't run twice
   // when the bag stays unlocked).
   const granted = new Set();
@@ -193,6 +193,9 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     mustBeOpen(user, scene, record);
     const item = lootOf(scene).items[payload.itemRecordId] ?? reject("gone");
     if (item.id === record.id) reject("bag-cycle");
+    // Same rules as picking it up (loot handlePickup): a locked or for-sale item stays on the map for players.
+    if (item.locked && !user.isGM) reject("locked");
+    if (!user.isGM && saleCheck?.(scene, item)) reject("for-sale");
     const grid = F.grid(scene);
     if (!user.isGM && distanceUnits(tokenCenter(token, grid), centerOf(item), grid.size, grid.distance) > getRules().lootDistance) reject("too-far");
     const fake = (d, i) => ({ _source: d, id: i, name: d?.name, img: d?.img, type: d?.type, uuid: null });

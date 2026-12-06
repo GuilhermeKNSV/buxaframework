@@ -137,4 +137,17 @@ describe("ground bags (boards 26, 27)", () => {
     await expect(w.call("handlePlaceWorld", { itemUuid: "Item.bent" })).rejects.toThrow("not-allowed");
     expect(packedOf(w.rec().data).map((c) => c.data.name)).toEqual(["Gem"]);
   });
+
+  it("a player can't stow a locked or for-sale ground item (same rules as picking it up)", async () => {
+    const w = world();
+    await w.call("handleOpen", {});
+    const items = () => w.scene._source.flags[M].loot.items;
+    items().rope = { ...makeRecord({ id: "rope", data: { name: "Rope", system: { quantity: 1 }, flags: {} }, quantity: 1, point: { x: 550, y: 450 }, size: 100, at: 1 }), locked: true };
+    await expect(w.call("handleStow", { itemRecordId: "rope" })).rejects.toThrow("locked");
+    items().rope = { ...items().rope, locked: false };
+    w.loot.setSaleCheck((_s, r) => r.id === "rope");
+    await expect(w.call("handleStow", { itemRecordId: "rope" })).rejects.toThrow("for-sale");
+    expect(items().rope).toBeDefined();
+    expect(packedOf(w.rec().data).map((c) => c.data.name)).toEqual(["Gem"]);
+  });
 });

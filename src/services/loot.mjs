@@ -291,7 +291,7 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
     read: (scene) => readLoot(flagOf(scene)),
     handlers: { handleDrop, handlePickup, handlePlace, handleMove, handleToWorld, handleQuiet, handleMark, handleMapLook, handleClear },
     // Ground bags (bag-access.mjs) reuse the same checks and writes.
-    internals: { lootOf, writeLoot, requester, tokenCenter, reject, F },
+    internals: { lootOf, writeLoot, requester, tokenCenter, reject, F, saleCheck: (s, r) => Boolean(saleCheck?.(s, r)) },
     // Board 98: a shop item (inside a Shop zone) can't be picked up by players; services/shop sets the check.
     setSaleCheck: (fn) => { saleCheck = fn; }
   };
