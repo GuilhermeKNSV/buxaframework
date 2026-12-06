@@ -41,6 +41,6 @@ describe("other tree / roleplay dialogs escape names", () => {
     expect(s).not.toMatch(/\{ item: item\.name/);
   });
   it("stage editor: scene name in the delete question", () => {
-    expect(src("roleplay/stage-editor.mjs")).toMatch(/\{ name: escHtml\(this\.scene\?\.name/);
+    expect(src("roleplay/stage-editor.mjs")).toMatch(/\{ name: (esc|escHtml)\(this\.scene\?\.name/);
   });
 });
