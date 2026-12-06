@@ -161,7 +161,7 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
   });
   env.addEventListener?.("resize", place);
   // The directory is a long-lived sidebar tab; its panels go with it.
-  directory.bxfScope?.add?.(() => { host.remove(); offEscape(); env.removeEventListener?.("resize", place); });
+  directory.bxfScope?.add?.(() => { host.remove(); offEscape(); env.removeEventListener?.("resize", place); ALL.delete(api); });
 
   // Switching or collapsing the sidebar closes panels of a directory that is no longer shown.
   const onTab = (app) => { if (app !== directory) closeAll(true); };
