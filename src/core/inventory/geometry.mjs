@@ -55,8 +55,10 @@ export function sizeOf(cells) {
 }
 
 /** Cells of `shape` turned clockwise by `rot` degrees, normalised. */
+const checkRot = (rot) => { if (!ROTATIONS.includes(rot)) throw new RangeError(`rotation must be one of ${ROTATIONS.join(", ")}`); };
+
 export function rotateShape(shape, rot) {
-  if (!ROTATIONS.includes(rot)) throw new RangeError(`rotation must be one of ${ROTATIONS.join(", ")}`);
+  checkRot(rot);
   const turn = ([x, y]) => [-y, x];
   let cells = shape.map((c) => [...c]);
   for (let i = 0; i < rot / 90; i++) cells = cells.map(turn);
@@ -65,6 +67,7 @@ export function rotateShape(shape, rot) {
 
 /** Where one cell of the unrotated shape lands after rotation (to keep the grabbed cell under the pointer, R5). */
 export function rotateCell(shape, cell, rot) {
+  checkRot(rot);
   const marked = shape.map((c) => ({ c, hit: c[0] === cell[0] && c[1] === cell[1] }));
   const turn = ([x, y]) => [-y, x];
   let cells = marked.map((m) => m.c);
