@@ -54,6 +54,7 @@ export function canStack(a, b) {
 /** Merge `source` into `target` up to the max stack; the rest stays in source (R14). */
 export function planMerge(source, target, amount = source.quantity) {
   if (!canStack(source, target)) return { ok: false, reason: "not-stackable" };
+  if (!(Number.isInteger(amount) && amount > 0)) return { ok: false, reason: "bad-amount" };
   const max = target.maxStack ?? 99;
   const room = Math.max(0, max - target.quantity);
   if (room <= 0) return { ok: false, reason: "stack-full" };
