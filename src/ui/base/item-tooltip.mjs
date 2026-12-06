@@ -70,6 +70,8 @@ export function wireItemTooltip(root, { scope, selector, build, isSheetOpen = ()
     const el = e.target.closest?.(selector);
     if (!el || el.contains(e.relatedTarget)) return;
     win.clearTimeout(openTimer);
+    // Left while the content was still being built: that tip must not appear afterwards (it would stay stuck).
+    if (!tip) token += 1;
     if (tip) hideTimer = win.setTimeout(hide, grace);
   });
   scope.listen(root, "focusin", (e) => {
