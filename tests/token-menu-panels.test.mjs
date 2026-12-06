@@ -58,4 +58,14 @@ describe("the token card's options (board 72 A)", () => {
     const anchor = {};
     expect(panels.chip("give", [token], anchor)).toBe(false);
   });
+
+  it("a player's click on a GM-only action does nothing", async () => {
+    const { token, env, effectRuntime, click } = setup({ isGM: false });
+    for (const tmp of ["less", "more", "combat", "hide", "lower", "higher"]) expect(await click({ tmp, fx: "a", tpl: "Item.bleed" })).toBe(false);
+    expect(effectRuntime.takeStacks).not.toHaveBeenCalled();
+    expect(effectRuntime.apply).not.toHaveBeenCalled();
+    expect(env.CONFIG.Token.documentClass.createCombatants).not.toHaveBeenCalled();
+    expect(env.canvas.scene.updateEmbeddedDocuments).not.toHaveBeenCalled();
+    expect(token.document.update).not.toHaveBeenCalled();
+  });
 });

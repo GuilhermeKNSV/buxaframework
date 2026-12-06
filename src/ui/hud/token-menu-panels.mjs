@@ -72,6 +72,7 @@ export function createTokenPanels({ env, moduleId, effectRuntime, gms, toolbox, 
     return null;
   }
   const panel = (title, body) => `<div class="bxf-tmp__h">${esc(title)}</div>${body}`;
+  const GM_ONLY = new Set(["less", "more", "combat", "initiative", "hide", "front", "back", "lower", "higher", "looks", "settings"]);
 
   /** A chip was clicked: some act at once (Give opens the toolbox, Sheet opens the sheet). → keep the panel open? */
   function chip(id, tokens, anchor) {
@@ -85,6 +86,8 @@ export function createTokenPanels({ env, moduleId, effectRuntime, gms, toolbox, 
   async function act(e, tokens) {
     const b = e.target.closest?.("[data-tmp]");
     if (!b) return false;
+    // The GM's controls are only drawn for the GM; refuse them in the handler too (a stale or forged click).
+    if (GM_ONLY.has(b.dataset.tmp) && !isGM()) return false;
     const token = tokens[0];
     const actor = token?.actor;
     const doc = token?.document;
