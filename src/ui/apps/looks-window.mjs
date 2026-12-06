@@ -47,9 +47,7 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, open
       this.actor = actor;
       const l = looks.read(actor);
       this.selected = l.worn ?? l.cards[0]?.id ?? null;
-      this.hook = env.Hooks.on("updateActor", (a, changes) => {
-        if (a === this.actor && (changes?.flags?.[MODULE_ID]?.looks !== undefined || "name" in (changes ?? {}))) this.render({ window: { title: this.title } });
-      });
+      this.hook = null; // registered on first render, so a window never rendered leaves no hook behind
     }
     get title() { return F("BUXA.Lk.Title", { name: this.actor.name }); }
 
@@ -74,6 +72,9 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, open
 
     async _onFirstRender(context, options) {
       await super._onFirstRender(context, options);
+      this.hook ??= env.Hooks.on("updateActor", (a, changes) => {
+        if (a === this.actor && (changes?.flags?.[MODULE_ID]?.looks !== undefined || "name" in (changes ?? {}))) this.render({ window: { title: this.title } });
+      });
       // Board 92: the banner framing uses the Small picture editor, saved on the chosen look.
       wireThumbEditor(this.element, {
         scope: this.bxfScope,
@@ -100,7 +101,8 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, open
 
     _onClose(options) {
       super._onClose?.(options);
-      env.Hooks.off("updateActor", this.hook);
+      if (this.hook !== null) env.Hooks.off("updateActor", this.hook);
+      this.hook = null;
       open.delete(keyOf(this.actor));
     }
 
