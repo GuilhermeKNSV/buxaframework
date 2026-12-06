@@ -46,3 +46,18 @@ describe("NPC kind and overrides (M7, sheets R16, R22–R28; kinds owner 2026-11
     }));
   });
 });
+
+import { createNpc } from "../src/services/npc.mjs";
+import { createWriteGateway } from "../src/services/write-gateway.mjs";
+import { makeDoc, silentLogger, ForcedDeletion } from "./stubs.mjs";
+
+describe("NPC service writes", () => {
+  it("overlapping GM edits build on the latest flag: none is lost", async () => {
+    const gateway = createWriteGateway({ moduleId: "buxaframework", deleteOperator: () => new ForcedDeletion(), logger: silentLogger() });
+    const npc = createNpc({ gateway, isGM: () => true });
+    const actor = makeDoc({ type: "npc", flags: {} });
+    actor.type = "npc";
+    await Promise.all([npc.setKind(actor, "boss"), npc.setOverride(actor, "str", { value: "12" }), npc.setOverride(actor, "dex", { dice: "2" })]);
+    expect(npc.read(actor)).toEqual({ kind: "boss", overrides: { str: { value: 12 }, dex: { dice: 2 } } });
+  });
+});

@@ -10,7 +10,8 @@ export function createNpc({ gateway, isGM }) {
   const flagOf = (actor) => actor._source?.flags?.[MODULE_ID]?.npc;
   const isNpc = (actor) => actor?.type === "npc";
   // Through updateFlag: a cleared override (a key removed) is sent as a deletion; a plain merge would keep the old one.
-  const write = (actor, next, action) => gateway.updateFlag(actor, "npc", () => next, { context: { action } });
+  // produce(cur) runs on the latest stored flag, so overlapping edits (kind + an override) never undo each other.
+  const write = (actor, produce, action) => gateway.updateFlag(actor, "npc", produce, { context: { action } });
 
   return {
     isNpc,
@@ -19,18 +20,18 @@ export function createNpc({ gateway, isGM }) {
     kindOf: (actor) => (isNpc(actor) ? readNpc(flagOf(actor)).kind : null),
     async setKind(actor, kind) {
       if (!isGM()) return { ok: false, reason: "not-allowed" };
-      return write(actor, withKind(flagOf(actor), kind), "npc-kind");
+      return write(actor, (cur) => withKind(cur, kind), "npc-kind");
     },
     /** One attribute's override form (strings as typed). A bad field rejects the whole save (R24). */
     async setOverride(actor, attrId, input) {
       if (!isGM()) return { ok: false, reason: "not-allowed" };
       const parsed = parseOverride(input);
       if (!parsed.ok) return { ok: false, reason: "bad-field", field: parsed.field };
-      return write(actor, withOverride(flagOf(actor), attrId, parsed.value), "npc-override");
+      return write(actor, (cur) => withOverride(cur, attrId, parsed.value), "npc-override");
     },
     async clearOverride(actor, attrId) {
       if (!isGM()) return { ok: false, reason: "not-allowed" };
-      return write(actor, withOverride(flagOf(actor), attrId, {}), "npc-override");
+      return write(actor, (cur) => withOverride(cur, attrId, {}), "npc-override");
     },
     initialFlag: () => withKind(undefined, "npc")
   };
