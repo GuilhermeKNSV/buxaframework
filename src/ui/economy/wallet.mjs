@@ -90,7 +90,11 @@ export function createWallet({ env, gateway }) {
   };
 
   function wire(sheet) {
-    sheet.element?.querySelector("[data-wallet-exchange]")?.addEventListener("click", () => exchange(sheet.document));
+    // Called after every render; a partial render (basic, inventory) keeps the header button: wire it once only.
+    const b = sheet.element?.querySelector("[data-wallet-exchange]");
+    if (!b || b.dataset.bxfWired) return;
+    b.dataset.bxfWired = "1";
+    b.addEventListener("click", () => exchange(sheet.document));
   }
 
   return { context, wire, menu, convert, currencyOfItem };
