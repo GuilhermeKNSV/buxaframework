@@ -69,7 +69,7 @@ describe("shop service", () => {
     shop.register();
     shown = () => loot.items.r1?.price;
     const has = (u) => [...items.values()].filter((i) => i._stats.duplicateSource === `Item.${u}`).reduce((s, i) => s + i.quantity, 0);
-    return { shop, has, loot: () => loot, lootSvc, actor, authority };
+    return { shop, has, loot: () => loot, lootSvc, actor, authority, inventory };
   }
   // The client sends the price it showed: by default the record's price as it is when the request is made.
   let shown = () => undefined;
@@ -166,6 +166,26 @@ describe("shop service", () => {
     await expect(t.shop.handlers.handleBuy(req({ price: undefined }))).rejects.toThrow("price-changed");
     await t.shop.handlers.handleBuy(req({ price: { coin: "copper", mode: "economy", amount: 40, extra: 1 } }));
     expect(t.actor._source.flags.buxaframework.wallet.balances).toEqual({ copper: 10 });
+  });
+  it("an item price is not paid with the item just bought (a copy of the price item)", async () => {
+    const t = setup({ wallet: { tok: 1 }, price: { amount: 2, mode: "item", uuid: "Item.tok" } });
+    t.loot().items.r1.data = { name: "tok", type: "loot", system: {} };
+    await expect(t.shop.handlers.handleBuy(req())).rejects.toThrow("cannot-afford");
+    expect(t.has("tok")).toBe(1);
+    expect(t.loot().items.r1).toBeDefined();
+    // Enough of its own: pays 2, keeps the one bought.
+    const ok = setup({ wallet: { tok: 2 }, price: { amount: 2, mode: "item", uuid: "Item.tok" } });
+    ok.loot().items.r1.data = { name: "tok", type: "loot", system: {} };
+    await ok.shop.handlers.handleBuy(req());
+    expect(ok.has("tok")).toBe(1);
+    expect(ok.loot().items.r1).toBeUndefined();
+    // Paid first, so a delivery that fails (no room) refunds the payment and the record stays.
+    const full = setup({ wallet: {}, price: { amount: 7, mode: "economy", coin: "copper" } });
+    full.actor._source.flags.buxaframework.wallet = { schemaVersion: 1, balances: { copper: 10 } };
+    full.inventory.receive.mockResolvedValueOnce({ ok: false, reason: "no-room" });
+    await expect(full.shop.handlers.handleBuy(req())).rejects.toThrow("no-room");
+    expect(full.actor._source.flags.buxaframework.wallet.balances).toEqual({ copper: 10 });
+    expect(full.loot().items.r1).toBeDefined();
   });
   it("only the GM sets prices", async () => {
     const t = setup();

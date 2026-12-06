@@ -6,7 +6,7 @@ import { readEconomy, readPrice, coinPayment, priceCurrency, groupOf, readWallet
  * Shop zones (board 98): ground items inside a Shop zone are for sale. The price lives on the loot record
  * ({ price, stock }, core/economy). Only the active GM writes (authority channel, like all loot):
  * - "shop.price" (GM): set or clear a record's price and stock.
- * - "shop.buy": the buyer's item arrives first, then the price is taken (coins broken, change given), then the
+ * - "shop.buy": the price is taken first (coins broken, change given), then the buyer's item arrives, then the
  *   record goes (stock "one"). Any failure puts back what already happened.
  * Board 100: a currency price is paid from the character's balances and / or coin items (the world's money mode),
  * any currency of the same exchange group counts, change goes back as balance (or items when the world uses items only).
@@ -126,11 +126,12 @@ export function createShop({ authority, inventory, loot, getEconomy, worldItem, 
     // The buyer pays only the price they saw: a GM change since then (any stock) refuses the sale.
     if (!samePrice(readPrice(payload.price), price)) reject("price-changed");
     const stock = STOCK.includes(record.stock) ? record.stock : "one";
-    const got = await inventory.receive(actor, { ...record.data, system: { ...record.data.system, quantity: record.quantity } }, { join: false });
-    if (!got.ok) reject(got.reason);
-    let refund = null;
+    // Paid before delivery: an item price must never be paid with the item being bought (a copy of the price item).
+    const refund = await pay(actor, price);
+    let got = null;
     try {
-      refund = await pay(actor, price);
+      got = await inventory.receive(actor, { ...record.data, system: { ...record.data.system, quantity: record.quantity } }, { join: false });
+      if (!got.ok) reject(got.reason);
       if (stock === "one") {
         await writeLoot(scene, (l) => {
           const items = { ...l.items };
@@ -140,8 +141,8 @@ export function createShop({ authority, inventory, loot, getEconomy, worldItem, 
         }, "shop-buy");
       }
     } catch (err) {
-      await refund?.().catch((e) => logger.error("shop refund failed", e));
-      await got.undo?.().catch((e) => logger.error("shop item rollback failed", e));
+      if (got?.ok) await got.undo?.().catch((e) => logger.error("shop item rollback failed", e));
+      await refund().catch((e) => logger.error("shop refund failed", e));
       throw err;
     }
     await got.join?.();
