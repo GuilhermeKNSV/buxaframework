@@ -200,13 +200,13 @@ export function createStageEditorClass({ api }, BuxaAppMixin, { env, gateway }) 
         if (resize) live.style.height = `${last.h}%`;
         else { live.style.left = `${last.x}%`; live.style.bottom = `${last.y}%`; }
       };
+      // Through the window's scope: closing mid-drag removes them too.
+      const offs = [];
       const up = () => {
-        env.document.removeEventListener("pointermove", move);
-        env.document.removeEventListener("pointerup", up);
+        for (const off of offs) off();
         if (last) this.#set(editElement(this.draft, this.sceneId, id, last));
       };
-      env.document.addEventListener("pointermove", move);
-      env.document.addEventListener("pointerup", up);
+      offs.push(this.bxfScope.listen(env.document, "pointermove", move), this.bxfScope.listen(env.document, "pointerup", up));
     }
 
     /** An actor dragged from the sidebar (or a compendium) onto the stage. */
