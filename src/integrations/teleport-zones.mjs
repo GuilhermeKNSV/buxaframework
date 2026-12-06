@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../data/module.mjs";
-import { readZone, enteredZones, leftZones, relativeOffset, zoneRef, parseRegionUuid, usersToPull } from "../core/scene/zones.mjs";
+import { readZone, enteredZones, leftZones, relativeOffset, zoneRef, parseRegionUuid, usersToPull, crossScene } from "../core/scene/zones.mjs";
 
 export const ZONE_OP = "zone.teleport";
 
@@ -30,7 +30,17 @@ export function createTeleportZones({ env, authority = null, L, notify }) {
   }
   const zoneIdsOf = (token) => new Set([...(token.regions ?? [])].filter((r) => readZone(r._source?.flags?.[MODULE_ID]?.zone)).map((r) => r.id));
 
-  function close() { ui?.el.remove(); ui = null; }
+  // Several of the user's tokens entering zones together: each asks in turn (bug hunt 2026-12-06). next=false drops
+  // the waiting asks too (a scene change, a jump to another map).
+  const queue = []; // { token, zoneId, zone }
+  function close(next = true) {
+    ui?.el.remove(); ui = null;
+    if (!next) { queue.length = 0; return; }
+    while (queue.length) {
+      const q = queue.shift();
+      if (inside.get(q.token.id)?.has(q.zoneId) && scene()?.tokens.get(q.token.id)) return show(q.token, q.zoneId, q.zone);
+    }
+  }
 
   function place() {
     if (!ui) return;
@@ -42,7 +52,10 @@ export function createTeleportZones({ env, authority = null, L, notify }) {
   }
 
   function show(token, zoneId, zone) {
-    close();
+    const waiting = queue.findIndex((q) => q.token.id === token.id);
+    if (waiting >= 0) queue.splice(waiting, 1);
+    if (ui && ui.tokenId !== token.id) { queue.push({ token, zoneId, zone }); return; }
+    ui?.el.remove();
     const el = doc.createElement("div");
     el.className = "bxf bxf-tpz";
     el.innerHTML = zone.type === "button"
@@ -135,7 +148,7 @@ export function createTeleportZones({ env, authority = null, L, notify }) {
   }
 
   async function go(token, fromId, zone) {
-    close();
+    close(!crossScene(zone, token.parent.id));
     const zones = zonesOf(token.parent);
     const from = zones.get(fromId)?.doc;
     const destUuid = zoneRef(zone.to, token.parent.id);
@@ -182,7 +195,7 @@ export function createTeleportZones({ env, authority = null, L, notify }) {
     env.Hooks.on("canvasPan", place);
     env.Hooks.on("refreshToken", (t) => { if (ui && t.document?.id === ui.tokenId) place(); });
     // A token that already stands in a zone is not asked when it shuffles inside it.
-    env.Hooks.on("canvasReady", () => { close(); inside.clear(); for (const t of scene()?.tokens ?? []) if (t.isOwner) inside.set(t.id, zoneIdsOf(t)); });
+    env.Hooks.on("canvasReady", () => { close(false); inside.clear(); for (const t of scene()?.tokens ?? []) if (t.isOwner) inside.set(t.id, zoneIdsOf(t)); });
     env.Hooks.on("deleteToken", (t) => { inside.delete(t.id); if (ui?.tokenId === t.id) close(); });
   }
 
