@@ -74,4 +74,12 @@ describe("equipment service", () => {
     await equipment.cycle(actor, "weapon-1", 1);
     expect([a, b].map((d) => Boolean(map.get(d.id)._source.system.equipped))).toEqual([false, true]);
   });
+  it("pushOut goes through the GM route like every other equipment write", async () => {
+    const calls = [];
+    const inventory = { routed: (op, actor, payload) => { calls.push({ op, payload }); return { ok: true, moved: [] }; }, onShared: () => {} };
+    const equipment = createEquipment({ gateway: {}, inventory, logger: silentLogger() });
+    const res = await equipment.pushOut({ uuid: "Actor.party" });
+    expect(res).toEqual({ ok: true, moved: [] });
+    expect(calls).toEqual([{ op: "equipment.run", payload: { kind: "pushOut", args: [] } }]);
+  });
 });

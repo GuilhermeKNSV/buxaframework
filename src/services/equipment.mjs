@@ -66,7 +66,8 @@ export function createEquipment({ gateway, inventory, journal, events, logger })
     autoEquip: (actor, itemId) => commit(actor, (ctx) => planAutoEquip(ctx, itemId), "equip-auto"),
     unequip: (actor, itemId, target = null) => commit(actor, (ctx) => planUnequip(ctx, itemId, target), "unequip"),
     cycle: (actor, slot, pos) => commit(actor, (ctx) => planCycle(ctx, slot, pos), "equip-cycle"),
-    switchAll: (actor) => commit(actor, (ctx) => planSwitchAll(ctx), "equip-cycle-all")
+    switchAll: (actor) => commit(actor, (ctx) => planSwitchAll(ctx), "equip-cycle-all"),
+    pushOut: (actor) => commit(actor, (ctx) => planPushOut(ctx), "equip-pushout")
   };
   inventory.onShared?.("equipment.run", (actor, p) => (ops[p.kind] ? ops[p.kind](actor, ...(p.args ?? [])) : { ok: false, reason: "unknown" }));
   const run = (kind) => (actor, ...args) => (inventory.routed ? inventory.routed("equipment.run", actor, { kind, args }, () => ops[kind](actor, ...args)) : ops[kind](actor, ...args));
@@ -84,7 +85,7 @@ export function createEquipment({ gateway, inventory, journal, events, logger })
     /** The swap key: every loadout slot to its next position. */
     switchAll: run("switchAll"),
     /** Items that no longer qualify go back to the grid (R38); run by the owner's client after level/rule changes. */
-    pushOut: (actor) => commit(actor, (ctx) => planPushOut(ctx), "equip-pushout"),
+    pushOut: run("pushOut"),
     /** Native equipped flags that disagree with the equipment state (startup check, I11). Pure read. */
     drift: (actor) => equippedDrift(inventory.itemsOf(actor), inventory.equipment(actor)),
     /**
