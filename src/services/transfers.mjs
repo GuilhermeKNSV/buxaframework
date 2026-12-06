@@ -64,6 +64,8 @@ export function createTransfers({ authority, inventory, foundry: F, logger }) {
   /** Actor item → world item in the sidebar (optionally a folder). Needs item-create permission (R35, R51). */
   async function toWorld({ actor, itemId, quantity, folderId = null, user }) {
     if (!F.canCreateItems(user)) return { ok: false, reason: "not-allowed" };
+    // A shared (party) actor is changed only through the GM's queue: taking from it here could race another player.
+    if (!user?.isGM && inventory.isShared?.(actor)) return { ok: false, reason: "not-allowed" };
     const item = actor.items.get(itemId);
     if (!item) return { ok: false, reason: "missing" };
     const have = item._source.system?.quantity ?? 1;

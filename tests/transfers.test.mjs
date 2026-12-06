@@ -48,4 +48,11 @@ describe("transfers (R51, R52, scene R14)", () => {
     expect((await bad.t.toWorld({ actor: bad.giver, itemId: "i1", user: {} })).ok).toBe(false);
     expect(bad.restore).toHaveBeenCalled();
   });
+  it("to the sidebar from a shared (party) actor: refused for players (GM queue only), allowed for the GM", async () => {
+    const s = setup();
+    s.inventory.isShared = () => true;
+    expect(await s.t.toWorld({ actor: s.giver, itemId: "i1", user: {} })).toEqual({ ok: false, reason: "not-allowed" });
+    expect(s.order).toEqual([]);
+    expect(await s.t.toWorld({ actor: s.giver, itemId: "i1", user: { isGM: true } })).toMatchObject({ ok: true, quantity: 3 });
+  });
 });

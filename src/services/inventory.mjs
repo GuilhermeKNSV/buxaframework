@@ -460,5 +460,5 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   const previewSpot = (actor, model, prefer) => findSpot(board(actor), model, { prefer, rot: 0 });
 
   if (!logger) throw new Error("inventory service needs a logger");
-  return { register, routed, onShared, setActorConfig: (fn) => { actorConfig = fn; }, setActorLayout: (fn) => { actorLayout = typeof fn === "function" ? fn : null; }, board, equipment, context, flagOf, revOf, itemsOf, modelOf, move, merge, split, receive, takeOut, autoPack, previewSpot, bagBoards, bagsOf, moveToBag, packedView };
+  return { register, routed, onShared, isShared: (a) => Boolean(a && isShared(a)), setActorConfig: (fn) => { actorConfig = fn; }, setActorLayout: (fn) => { actorLayout = typeof fn === "function" ? fn : null; }, board, equipment, context, flagOf, revOf, itemsOf, modelOf, move, merge, split, receive, takeOut, autoPack, previewSpot, bagBoards, bagsOf, moveToBag, packedView };
 }
