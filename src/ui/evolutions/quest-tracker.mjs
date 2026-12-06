@@ -91,11 +91,18 @@ export function createQuestTracker({ env, gateway, act }) {
 
   /** Pin or unpin from a sheet or the tracker. */
   async function toggle(item, evo, quest) {
-    const res = togglePin(state(), { item: item.uuid ?? item, evo, quest });
-    if (!res.ok) return res;
-    const out = await save(res.state);
-    if (out.ok && res.pinned) notices.info(L("BUXA.Evo.Track.pinned"));
-    return out.ok ? { ok: true } : { ok: false, reason: "write-failed" };
+    // Planned inside the write (the gateway runs one write per user at a time, each on fresh data): two quick
+    // toggles both land instead of the second overwriting the first.
+    let res = null;
+    const out = await gateway.updateFlag(env.game.user, "questPins", (cur) => {
+      res = togglePin(readPins(cur), { item: item.uuid ?? item, evo, quest });
+      if (!res.ok) return cur;
+      const { schemaVersion, pins, dock } = res.state;
+      return { schemaVersion, pins, dock };
+    }, { context: { action: "quest-pins" } });
+    if (res && !res.ok) return res;
+    if (out.ok && !out.cancelled && res?.pinned) notices.info(L("BUXA.Evo.Track.pinned"));
+    return out.ok && !out.cancelled ? { ok: true } : { ok: false, reason: "write-failed" };
   }
 
   // Dragging: the stack by its header; a card by its head (out of the stack, around, or back onto the stack).

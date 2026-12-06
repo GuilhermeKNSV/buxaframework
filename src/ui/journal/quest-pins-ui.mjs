@@ -17,10 +17,16 @@ export function createQuestPins({ env, open }) {
   try { pos = JSON.parse(env.localStorage?.getItem?.("bxf-qpins-pos") ?? "null"); } catch { pos = null; }
 
   const has = (id) => list().includes(id);
-  async function toggle(id) {
-    const now = list();
-    await env.game.user.setFlag(MODULE_ID, "journalQuestPins", now.includes(id) ? now.filter((x) => x !== id) : [...now, id].slice(-8));
-    draw();
+  // One toggle at a time (this player's own flag): each reads the list the one before saved, so none is lost.
+  let line = Promise.resolve();
+  function toggle(id) {
+    const run = line.then(async () => {
+      const now = list();
+      await env.game.user.setFlag(MODULE_ID, "journalQuestPins", now.includes(id) ? now.filter((x) => x !== id) : [...now, id].slice(-8));
+      draw();
+    });
+    line = run.catch(() => {});
+    return run;
   }
 
   function draw() {
