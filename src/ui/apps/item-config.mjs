@@ -129,7 +129,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
 
     #remember() {
       this.dirty = true;
-      drafts.set(this.draftKey, { draft: this.draft, draftName: this.draftName, draftImg: this.draftImg, dirty: true, cleared: this.cleared === true });
+      drafts.set(this.draftKey, { draft: this.draft, draftName: this.draftName, draftImg: this.draftImg, dirty: true, cleared: this.cleared === true, manyClear: this.manyClear ?? null });
     }
 
     evoUi = { e: 0, q: 0 };

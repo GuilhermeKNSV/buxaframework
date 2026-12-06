@@ -50,6 +50,8 @@ export function withManyEdit(Base, { env, gateway, itemDisplay, saveForAll, draf
       this.manyImg = this.items[0].img;
       this.imgMixed = new Set(this.items.map((i) => i.img)).size > 1;
       if (!this.dirty) { this.draft = deepClone(this.manyBase); this.lastValid = deepClone(this.draft); this.draftImg = this.manyImg; }
+      // A kept draft made after Clear item still counts its changes from the cleared rules.
+      else if (drafts.get(this.draftKey)?.manyClear) this.#setClear(drafts.get(this.draftKey).manyClear);
     }
 
     get draftKey() { return `many:${(this.options.items ?? []).map((i) => i.uuid).sort().join("|")}`; }
@@ -66,14 +68,20 @@ export function withManyEdit(Base, { env, gateway, itemDisplay, saveForAll, draf
 
     /** Clear item for all of them (owner 2026-12-05): shown as one change in the footer, Apply writes it. */
     clearDraft(mode) {
-      this.manyClear = mode;
-      this.clearBase = clearedRules(this.manyBase, mode, itemDisplay?.()?.newItem ?? {});
+      this.#setClear(mode);
       this.draft = deepClone(this.clearBase); this.lastValid = deepClone(this.draft);
-      this.manyMixed = mode === "keep" ? new Set([...mixedPaths(this.manyRules)].filter((p) => p === "rarity")) : new Set();
       this.draftImg = mode === "all" ? env.CONFIG.Item.documentClass.DEFAULT_ICON ?? this.manyImg : this.manyImg;
       this.dirty = true; this.errors = {};
+      this.#keep();
       this.render({ parts: ["body", "preview"] });
     }
+    #setClear(mode) {
+      this.manyClear = mode;
+      this.clearBase = clearedRules(this.manyBase, mode, itemDisplay?.()?.newItem ?? {});
+      this.manyMixed = mode === "keep" ? new Set([...mixedPaths(this.manyRules)].filter((p) => p === "rarity")) : new Set();
+    }
+    /** Keeps the draft (with its Clear state) for the next opening, as the one-item window does. */
+    #keep() { drafts.set(this.draftKey, { draft: this.draft, draftName: this.draftName, draftImg: this.draftImg, dirty: true, cleared: false, manyClear: this.manyClear }); }
     #unclear() {
       this.manyClear = null; this.manyMixed = mixedPaths(this.manyRules);
       this.draft = deepClone(this.manyBase); this.lastValid = deepClone(this.draft); this.draftImg = this.manyImg;
@@ -129,6 +137,7 @@ export function withManyEdit(Base, { env, gateway, itemDisplay, saveForAll, draf
         if (path === "clear:") this.#unclear();
         else if (path === "img:") this.draftImg = this.manyImg;
         else this.draft = revertChange(this.#from(), this.draft, path);
+        if (this.dirty) this.#keep();
         return this.render({ parts: ["body", "preview"] });
       });
     }
