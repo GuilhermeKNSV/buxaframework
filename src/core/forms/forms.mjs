@@ -111,6 +111,21 @@ export function endPlan(state, id, { rulesOf }) {
   return { state: { ...state, active, base }, paint, lent: was.lent };
 }
 
+/**
+ * Forms whose item is gone (deleted while on). Their rules are gone too, so the look is put back from what is left:
+ * the top remaining form's look, else the look from before any form. → { state, paint, lent (skills to take back) }
+ */
+export function lostPlan(state, lost, { rulesOf }) {
+  const active = state.active.filter((a) => !lost.includes(a.id));
+  const lent = state.active.filter((a) => lost.includes(a.id)).flatMap((a) => a.lent);
+  const top = [...active].reverse().find((a) => hasLook(formOf(rulesOf(a.id))));
+  let paint = null;
+  let base = state.base;
+  if (top) paint = { ...formOf(rulesOf(top.id)).look };
+  else if (base) { paint = { token: base.token, art: base.art }; base = null; }
+  return { state: { ...state, active, base }, paint, lent };
+}
+
 /** Records the skills a form lent (to take back when it ends). */
 export const withLent = (state, id, lent) => ({ ...state, active: state.active.map((a) => (a.id === id ? { ...a, lent: [...a.lent, ...lent] } : a)) });
 

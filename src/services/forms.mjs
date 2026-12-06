@@ -1,4 +1,4 @@
-import { readForms, FORMS_VERSION, isFormKind, formOf, isOn, startPlan, endPlan, withLent, tickEnd, upkeepPlan, belowEnded, blockedBy, formTags } from "../core/forms/forms.mjs";
+import { readForms, FORMS_VERSION, isFormKind, formOf, isOn, startPlan, endPlan, withLent, tickEnd, upkeepPlan, belowEnded, blockedBy, formTags, lostPlan } from "../core/forms/forms.mjs";
 import { readPlayedRules } from "../core/items/played.mjs";
 
 /**
@@ -113,7 +113,14 @@ export function createForms({ gateway, moduleId, resources, effects = null, skil
     return serial(actor.uuid, async () => {
       const now = flagOf(actor);
       const lost = now.active.filter((a) => !actor.items?.get?.(a.id)).map((a) => a.id);
-      if (lost.length) await write(actor, (s) => ({ ...s, active: s.active.filter((a) => !lost.includes(a.id)), ...(s.active.every((a) => lost.includes(a.id)) ? { base: null } : {}) }), "form-lost");
+      // A form item deleted while on: its look and the skills it lent go back too (not left on the character for good).
+      if (lost.length) {
+        const plan = lostPlan(now, lost, { rulesOf: rulesOf(actor) });
+        const res = await write(actor, () => plan.state, "form-lost");
+        if (res.ok && plan.paint) { try { await paint(actor, plan.paint); } catch (error) { logger?.warn("form look could not be put back", error); } }
+        const lent = res.ok ? plan.lent.filter((x) => actor.items?.get?.(x)) : [];
+        if (lent.length) { try { await removeItems(actor, lent); } catch (error) { logger?.warn("lent skills could not be taken back", error); } }
+      }
       const ids = belowEnded(flagOf(actor), { rulesOf: rulesOf(actor), resource: (id) => resources.get(actor, id) });
       for (const id of ids) await endNow(actor, id, "below");
       return { ended: [...lost, ...ids] };
