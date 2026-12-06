@@ -143,6 +143,13 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   }
   /** Another service's placement work on shared actors (equipment): fn(actor, payload) runs on the GM, in the queue. */
   function onShared(op, fn) { sharedOps.set(op, fn); }
+  // An arrival's place, one at a time per actor (on the GM for the party): several items sent at once from the Items
+  // sidebar would otherwise plan against the same placements and the later write would drop the earlier item's place.
+  const placeNew = (actor, p) => writePlacements(actor, (b, pl) => {
+    const it = find(actor, p.itemId);
+    return it ? planReceive(b, pl, it, { prefer: p.prefer ?? null, rot: p.rot ?? 0 }) : { ok: false, reason: "missing" };
+  }, "inventory-receive");
+  sharedOps.set("inventory.receivePlace", placeNew);
 
   /** Move (or swap) within the board, then join partial stacks (R10, R38). */
   function move(actor, itemId, target) {
@@ -294,7 +301,8 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
         return { ok: false, reason: "create-failed" };
       }
     }
-    const res = await writePlacements(actor, (b, p) => planReceive(b, p, find(actor, created.id), { prefer, rot }), "inventory-receive");
+    const place = { itemId: created.id, prefer, rot };
+    const res = await routed("inventory.receivePlace", actor, place, () => serial(placeKey(actor), () => placeNew(actor, place)));
     // join: false (loot, ground bags): the caller joins after its own write succeeded, so a rollback can still
     // remove exactly what arrived (a merged stack could not be taken back apart).
     if (joinNow) await join(actor, created.id);

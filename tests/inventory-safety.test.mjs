@@ -164,7 +164,8 @@ describe("ground items: repeated or concurrent requests", () => {
     g.put(makeRecord({ id: "gem", data: { name: "Gem", system: { quantity: 1 }, flags: {} }, quantity: 1, point: { x: 500, y: 450 }, size: 100, at: 1 }));
     const res = await Promise.allSettled([g.loot.handlers.handlePickup(g.req({ recordId: "gem" })), g.loot.handlers.handlePickup(g.req({ recordId: "gem" }))]);
     expect(res.filter((r) => r.status === "fulfilled")).toHaveLength(1);
-    expect(res.find((r) => r.status === "rejected").reason.message).toBe("changed");
+    // "changed" (record already gone at write time) or "busy" (the scene changed under it): either way refused.
+    expect(["changed", "busy"]).toContain(res.find((r) => r.status === "rejected").reason.message);
     expect(names(g.map)).toEqual(["Gemx1"]);
     expect(g.items().gem).toBeUndefined();
   });
