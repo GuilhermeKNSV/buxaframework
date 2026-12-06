@@ -61,7 +61,8 @@ export function exhaustOutcome(rules, usageAfter, { holdsContents = false } = {}
 /** Restore `amount` uses (0 or missing = all). Fails when already full. */
 export function restoreBy(rules, usageFlag, amount = 0) {
   if (!rules.uses) return { ok: false, reason: "unlimited" };
-  const used = readUsed(usageFlag);
+  // A max lowered below the used count is exhausted, not debt (R25): restore from the max, else +1 shows no charge.
+  const used = Math.min(readUsed(usageFlag), rules.uses.max);
   if (used === 0) return { ok: false, reason: "full" };
   const back = Number.isInteger(amount) && amount > 0 ? Math.min(amount, used) : used;
   return { ok: true, restored: back, usage: { ...(usageFlag ?? {}), schemaVersion: USAGE_VERSION, used: used - back } };

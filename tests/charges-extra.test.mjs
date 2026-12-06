@@ -17,6 +17,12 @@ describe("recharge amounts and costs (items R72)", () => {
     expect(restoreBy(withUses({}), used(4), 0)).toMatchObject({ ok: true, restored: 4, usage: { used: 0 } });
     expect(restoreBy(withUses({}), used(0), 1)).toEqual({ ok: false, reason: "full" });
   });
+  it("a max lowered below the used count restores from the max (R25: exhausted, not debt)", () => {
+    // max 5, used 8 (max was 8): restoring 1 leaves 1 charge, not still 0.
+    expect(restoreBy(withUses({}), used(8), 1)).toMatchObject({ ok: true, restored: 1, usage: { used: 4 } });
+    expect(restoreBy(withUses({}), used(8), 0)).toMatchObject({ ok: true, restored: 5, usage: { used: 0 } });
+    expect(turnTick(withUses({ turns: { every: 1, restore: 2 } }), used(8))).toMatchObject({ restored: 2, usage: { used: 3, turns: 0 } });
+  });
   it("button cost: flat, or % of the resource's max rounded up", () => {
     expect(buttonCost(withUses({ cost: { kind: "flat", amount: 5, resource: "mp" } }), { value: 3, max: 40 })).toEqual({ resource: "mp", amount: 5, canPay: false });
     expect(buttonCost(withUses({ cost: { kind: "percent", amount: 15, resource: "mp" } }), { value: 10, max: 40 })).toEqual({ resource: "mp", amount: 6, canPay: true });
