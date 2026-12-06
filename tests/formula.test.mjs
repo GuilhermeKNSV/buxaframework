@@ -137,7 +137,7 @@ group("custom progression (ADR 0018 phase 4)", () => {
   });
 });
 
-import { planRolls, rollCosts, rollText, validateRollPlan } from "../src/core/items/roll-plan.mjs";
+import { planRolls, rollText, validateRollPlan } from "../src/core/items/roll-plan.mjs";
 group("several rolls on one item (board 92)", () => {
   const cut = { id: "c", name: "Cut", label: "Damage", mode: "fixed", count: 1, faces: 8, modifier: { kind: "none" }, bonus: 3, rollMode: "normal" };
   const sweep = { ...cut, id: "s", name: "Sweep", count: 2, faces: 4, cost: { resource: "st", amount: 5 } };
@@ -152,7 +152,6 @@ group("several rolls on one item (board 92)", () => {
     expect(planRolls({ rollUse: "pick" }, [cut])).toMatchObject({ chosen: [cut], ask: false });
   });
   it("adds up costs and names each roll in its dice text", () => {
-    expect(rollCosts([cut, sweep, sweep])).toEqual([{ resource: "st", amount: 10 }]);
     expect(rollText(cut, { known: true, count: 1, faces: 8, flat: 3 })).toBe("1d8[Cut]+3");
     expect(rollText({ ...cut, kind: "range" }, { known: true, roll: "1d21+17" })).toBe("1d21[Cut]+17");
     const errs = []; validateRollPlan({ rollUse: "x", dice: [{ cost: { amount: 3 } }] }, (f, m) => errs.push(`${f}: ${m}`));

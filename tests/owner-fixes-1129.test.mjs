@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { useCosts, validateRollPlan } from "../src/core/items/roll-plan.mjs";
+import { costParts, priceCosts, validateRollPlan } from "../src/core/items/roll-plan.mjs";
 import { defaultItemRules, validateItemRules, ITEM_RULES_VERSION } from "../src/core/items/rules.mjs";
 import { newDice } from "../src/core/items/rows.mjs";
 import { checkNeeds, stackRowErrors } from "../src/core/items/stack-rows.mjs";
@@ -10,14 +10,21 @@ import { evolutionErrors, newEvolution } from "../src/core/items/evolutions.mjs"
 const L = (k) => k.split(".").at(-1);
 describe("costs (owner 2026-11-29)", () => {
   const roll = (cost) => ({ cost });
-  it("the item's own cost is paid on every use, each roll adds its own", () => {
+  // The live path (item-use): costParts then priceCosts, added up per resource.
+  const useCosts = (rules, chosen, have = { value: 10, max: 20 }) => priceCosts(costParts(rules, chosen), { have: () => have, rollTotal: () => 4 });
+  it("the item's own cost is paid on every use, each roll adds its own", async () => {
     const rules = { useCost: { resource: "mp", amount: 5 } };
-    expect(useCosts(rules, [])).toEqual([{ resource: "mp", amount: 5 }]);
-    expect(useCosts(rules, [roll({ resource: "mp", amount: 2 }), roll({ resource: "sta", amount: 3 })])).toEqual([{ resource: "mp", amount: 7 }, { resource: "sta", amount: 3 }]);
+    expect(await useCosts(rules, [])).toEqual([{ resource: "mp", amount: 5 }]);
+    expect(await useCosts(rules, [roll({ resource: "mp", amount: 2 }), roll({ resource: "sta", amount: 3 })])).toEqual([{ resource: "mp", amount: 7 }, { resource: "sta", amount: 3 }]);
   });
-  it("a roll that replaces the cost is paid instead of the item's", () => {
+  it("a roll that replaces the cost is paid instead of the item's", async () => {
     const rules = { useCost: { resource: "mp", amount: 5 } };
-    expect(useCosts(rules, [roll({ resource: "sta", amount: 10, mode: "replace" })])).toEqual([{ resource: "sta", amount: 10 }]);
+    expect(await useCosts(rules, [roll({ resource: "sta", amount: 10, mode: "replace" })])).toEqual([{ resource: "sta", amount: 10 }]);
+  });
+  it("half, percent and roll costs add up as numbers", async () => {
+    // half of 10 → 5, 25% of max 20 → 5, the roll → 4.
+    const rules = { useCost: { resource: "mp", kind: "half" } };
+    expect(await useCosts(rules, [roll({ resource: "mp", kind: "max", amount: 25 }), roll({ resource: "mp", kind: "roll", roll: "1d6" })])).toEqual([{ resource: "mp", amount: 14 }]);
   });
   it("checks the modes and the use cost", () => {
     const errs = [];

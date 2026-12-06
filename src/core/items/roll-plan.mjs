@@ -182,21 +182,3 @@ function costBase(c, L) {
   if (kind === "half") return L("BUXA.Config.CostKindShort.half");
   return `${c.amount ?? 0}% ${L(`BUXA.Config.CostKindShort.${kind}`)}`;
 }
-
-/** What the chosen rolls cost, added up per resource. → [{ resource, amount }] */
-export function rollCosts(chosen) {
-  return useCosts({}, chosen);
-}
-
-/**
- * What a use costs (owner 2026-11-29): the item's own cost, plus each chosen roll's "add" cost; a chosen roll with a
- * "replace" cost is paid instead of the item's own cost. Added up per resource. → [{ resource, amount }]
- */
-export function useCosts(rules, chosen) {
-  const by = new Map();
-  const put = (c) => by.set(c.resource, (by.get(c.resource) ?? 0) + c.amount);
-  const replacing = chosen.some((e) => paysSomething(e.cost) && e.cost.mode === "replace");
-  if (!replacing && paysSomething(rules?.useCost)) put(rules.useCost);
-  for (const e of chosen) if (paysSomething(e.cost)) put(e.cost);
-  return [...by].map(([resource, amount]) => ({ resource, amount }));
-}
