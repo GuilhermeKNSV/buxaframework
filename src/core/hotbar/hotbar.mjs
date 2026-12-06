@@ -27,6 +27,11 @@ export const defaultHotbar = () => ({
 
 const intIn = (v, [lo, hi]) => Number.isInteger(v) && v >= lo && v <= hi;
 const key = (r, c) => `${r},${c}`;
+/** The size typed in the settings: a field left blank keeps the current value (never 0); anything else goes as typed. */
+export function gridInput(h, raw) {
+  const pick = (v, cur) => (v === undefined || v === null || String(v).trim() === "" ? cur : Number(v));
+  return { rows: pick(raw?.rows, h.rows), cols: pick(raw?.cols, h.cols) };
+}
 /** A bar's resource: an id, "none", or "auto"; missing, null or blank means "auto" (one value, so a save never sees a change that isn't one). */
 const orbResource = (v) => (typeof v === "string" && v ? v : "auto");
 

@@ -1,4 +1,4 @@
-import { tabCount, tabLabel, HOTBAR_LIMITS } from "../../core/hotbar/hotbar.mjs";
+import { tabCount, tabLabel, gridInput, HOTBAR_LIMITS } from "../../core/hotbar/hotbar.mjs";
 import { notices } from "../base/notices.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -36,8 +36,7 @@ export async function openHotbarSettings(store, env = globalThis) {
     });
     if (!data) return;
     const actions = [];
-    const rows = Number(data.rows);
-    const cols = Number(data.cols);
+    const { rows, cols } = gridInput(h, data);
     if (rows !== h.rows || cols !== h.cols) actions.push({ type: "grid", rows, cols });
     for (const t of h.tabs) {
       const name = String(data[`tab-${t.id}`] ?? "");
