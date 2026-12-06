@@ -29,6 +29,8 @@ export function planMove(board, placements, item, target) {
     return { ok: true, placements: out };
   }
   const occupant = board.placed.find((p) => p.slot === slot);
+  // Taken but by no item: a hole in a compartment's shape (storage compartmentBoard), never a place to drop.
+  if (!occupant) return { ok: false, reason: "outside" };
   const from = placedOf(board, item.id);
   if (!from) return { ok: false, reason: "occupied", blocker: occupant?.id };
   out.slots[item.id] = slot;
