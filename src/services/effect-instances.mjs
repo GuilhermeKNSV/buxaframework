@@ -252,8 +252,11 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
   }
 
   /** Ends an applied effect: its "when it ends" payload fires once, then it is deleted (R25). */
+  // Same per-actor queue as apply/tick/take: a remove must not interleave with an apply that planned an update on it.
+  // Code already inside that queue (tick) calls removeOnce directly, or it would wait on itself.
   const removing = new Set();
-  async function remove(actor, id, o = {}) {
+  const remove = (actor, id, o = {}) => queued(`apply:${actor.uuid}`, () => removeOnce(actor, id, o));
+  async function removeOnce(actor, id, o = {}) {
     const key = `${actor.uuid}:${id}`;
     if (removing.has(key)) return { ok: false, reason: "busy" };
     removing.add(key);
@@ -427,7 +430,7 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
       try {
         ran = t.run ? await runTrigger(actor, instance, phase) : { lines: [] };
         if (t.expires) {
-          const r = await remove(actor, id, { reason: "expired", force: true });
+          const r = await removeOnce(actor, id, { reason: "expired", force: true });
           if (!r.ok) throw new Error(`could not expire (${r.reason})`);
         } else if (Array.isArray(t.timers)) {
           // Board 68: each stack's own timer; the ones that ran out fall off.

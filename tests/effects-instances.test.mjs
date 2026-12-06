@@ -162,6 +162,34 @@ describe("applied effects: service (M5-6)", () => {
     expect(hero.hp.value).toBe(1);
     expect(w.announced.map((x) => x[0])).toEqual(["effectApplied", "effectApplied", "effectApplied", "effectRemoved"]);
   });
+  it("a remove waits for an apply already planned on the same actor (one queue per actor)", async () => {
+    const w = world();
+    const hero = w.mkActor("hero");
+    const mark = w.mkEffectItem("Mark", { stack: { rule: "stack", max: 3 } });
+    await w.runtime.apply(hero, mark.uuid);
+    const [{ id }] = w.runtime.list(hero);
+    let release;
+    const gate = new Promise((r) => { release = r; });
+    const real = w.gateway.updateFlag.getMockImplementation();
+    w.gateway.updateFlag.mockImplementationOnce(async (...args) => { await gate; return real(...args); });
+    const applying = w.runtime.apply(hero, mark.uuid);
+    await new Promise((r) => setTimeout(r, 0));
+    const removing = w.runtime.remove(hero, id);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(hero.effects).toHaveLength(1);
+    release();
+    expect(await applying).toMatchObject({ ok: true, action: "update", stacks: 2 });
+    expect((await removing).ok).toBe(true);
+    expect(hero.effects).toHaveLength(0);
+  });
+  it("a timed effect that runs out on a tick still ends (no wait on its own queue)", async () => {
+    const w = world();
+    const hero = w.mkActor("hero");
+    const brief = w.mkEffectItem("Brief", { mode: "timed", turns: 1 });
+    await w.runtime.apply(hero, brief.uuid);
+    await w.runtime.tick(hero, "end", true);
+    expect(hero.effects).toHaveLength(0);
+  });
   it("a failed payload leaves no effect; a failed write runs no payload (I5)", async () => {
     const w = world();
     const hero = w.mkActor("hero");
