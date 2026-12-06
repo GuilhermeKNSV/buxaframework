@@ -138,6 +138,19 @@ describe("ground bags (boards 26, 27)", () => {
     expect(packedOf(w.rec().data).map((c) => c.data.name)).toEqual(["Gem"]);
   });
 
+  it("a GM-locked ground bag stays shut for players (open, take, drop out); the GM still uses it", async () => {
+    const w = world();
+    await w.call("handleOpen", {});
+    w.scene._source.flags[M].loot.items.chest = { ...w.rec(), locked: true };
+    await expect(w.call("handleOpen", {})).rejects.toThrow("locked");
+    await expect(w.call("handleTake", { entryId: "g" })).rejects.toThrow("locked");
+    await expect(w.call("handleDropOut", { entryId: "g" })).rejects.toThrow("locked");
+    expect(packedOf(w.rec().data).map((c) => c.data.name)).toEqual(["Gem"]);
+    const gm = world({ gm: true });
+    gm.scene._source.flags[M].loot.items.chest = { ...gm.rec(), locked: true };
+    expect((await gm.call("handleOpen", {})).name).toBe("Chest");
+  });
+
   it("a player can't stow a locked or for-sale ground item (same rules as picking it up)", async () => {
     const w = world();
     await w.call("handleOpen", {});

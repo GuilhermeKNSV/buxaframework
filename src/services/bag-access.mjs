@@ -72,6 +72,7 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
   /** GM side: may this user open the bag on the ground? Runs the key's rule. */
   async function handleOpen({ payload, senderId }) {
     const { scene, record, rules, user, actor, token } = await ground(payload, senderId);
+    notLocked(user, record);
     const grid = F.grid(scene);
     const opening = openingOf(rules.storage);
     const ownerOf = record.origin ? await F.doc(String(record.origin).split(".Item.")[0]) : null;
@@ -101,6 +102,8 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     return { name: record.name, keyName };
   }
 
+  // A bag the GM locked in place (loot "locked" look) stays shut for players: no opening, taking or dropping out.
+  const notLocked = (user, record) => { if (record.locked && !user.isGM) reject("locked"); };
   const mustBeOpen = (user, scene, record) => { if (!user.isGM && !granted.has(grantKey(user.id, scene.id, record.id))) reject("not-open"); };
 
   /** Rewrite the ground bag's packed contents (checked against the record's revision). */
@@ -116,6 +119,7 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
   /** GM side: take something out of the ground bag into the user's character. */
   async function handleTake({ payload, senderId }) {
     const { scene, record, user, actor } = await ground(payload, senderId);
+    notLocked(user, record);
     mustBeOpen(user, scene, record);
     const out = extractEntry(packedOf(record.data), payload.entryId);
     if (!out.ok) reject(out.reason);
@@ -213,6 +217,7 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
   /** GM side: something in a bag on the map dropped out onto the map. */
   async function handleDropOut({ payload, senderId }) {
     const { scene, record, user } = await ground(payload, senderId);
+    notLocked(user, record);
     mustBeOpen(user, scene, record);
     const out = extractEntry(packedOf(record.data), payload.entryId);
     if (!out.ok) reject(out.reason);
