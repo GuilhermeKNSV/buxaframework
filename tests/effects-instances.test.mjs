@@ -344,6 +344,28 @@ describe("applied effects: turn ticks (M10-1)", () => {
     await w.runtime.tick(hero, "pass", false, { n: 0, all: 3 });
     expect(hero.effects).toHaveLength(0);
   });
+  it("a tick waits for a take already running on the same actor (one queue per actor)", async () => {
+    const w = world();
+    w.user = { id: "gm", isGM: true };
+    const hero = w.mkActor("hero");
+    const burn = w.mkEffectItem("Burn", { ...timed(), stack: { rule: "stack", max: 3 } });
+    await w.runtime.apply(hero, burn.uuid);
+    await w.runtime.apply(hero, burn.uuid);
+    const [{ id }] = w.runtime.list(hero);
+    let release;
+    const gate = new Promise((r) => { release = r; });
+    const plain = w.gateway.updateFlag.getMockImplementation();
+    w.gateway.updateFlag.mockImplementationOnce(async (...a) => { await gate; return plain(...a); });
+    let ticked = false;
+    const taking = w.runtime.takeStacks(hero, id, 1);
+    const ticking = w.runtime.tick(hero, "end", true).then(() => { ticked = true; });
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+    expect(ticked).toBe(false);
+    expect(w.runtime.list(hero)[0].instance.remaining).toBe(2);
+    release();
+    await Promise.all([taking, ticking]);
+    expect(w.runtime.list(hero)[0].instance).toMatchObject({ stacks: 1, remaining: 1 });
+  });
 });
 
 describe("stacks: service (board 68)", () => {

@@ -403,7 +403,9 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
    * expired effects end through remove (their "when it ends" fires once). phase: "start" | "end" · own: its own turn.
    * passed: { n, all } for turns jumped over (time only). → [{ name, lines, expired }]
    */
-  async function tick(actor, phase, own, passed = null) {
+  // Same per-actor queue as apply/take: a tick must not interleave with an apply or take on the same actor.
+  const tick = (actor, phase, own, passed = null) => queued(`apply:${actor.uuid}`, () => tickNow(actor, phase, own, passed));
+  async function tickNow(actor, phase, own, passed = null) {
     const out = [];
     for (const first of list(actor)) {
       let { id, ae, instance } = first;
