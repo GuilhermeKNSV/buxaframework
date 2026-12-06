@@ -122,3 +122,42 @@ describe("skill use (hotbar shortcut of a skill that was unequipped later)", () 
     expect(skillUsable({ id: "sword", kind: "weapon", branchOf: null }, lo)).toBe(true);
   });
 });
+
+describe("skills service: loadout writes read the saved loadout, not a stale copy", () => {
+  // A gateway like the real one: writes on one document run one at a time, the producer gets the saved value.
+  const gatewayFor = () => {
+    let tail = Promise.resolve();
+    return {
+      update: async () => ({ ok: true }),
+      updateFlag(doc, key, produce) {
+        const run = tail.then(async () => {
+          await new Promise((r) => setTimeout(r, 1));
+          const cur = doc._source.flags.buxaframework?.[key];
+          const next = produce(cur === undefined ? undefined : structuredClone(cur));
+          doc._source.flags.buxaframework = { ...(doc._source.flags.buxaframework ?? {}), [key]: next };
+          return { ok: true };
+        });
+        tail = run.catch(() => {});
+        return run;
+      }
+    };
+  };
+  const setup = (cap = null) => {
+    const sk = (id) => ({ id, _source: { flags: { buxaframework: { item: { kind: "magic" } } } } });
+    const actor = { isOwner: true, items: [sk("a"), sk("b")], _source: { flags: {} } };
+    const svc = createSkills({ gateway: gatewayFor(), rulesOf: (i) => i._source.flags.buxaframework.item, limits: () => ({ skill: cap, passive: null }), resolve: async () => null, docs: {} });
+    return { actor, svc };
+  };
+  it("two quick equips both stay equipped", async () => {
+    const { actor, svc } = setup();
+    await Promise.all([svc.move(actor, "a", "equipped"), svc.move(actor, "b", "equipped")]);
+    expect(svc.view(actor).equipped).toEqual(["a", "b"]);
+  });
+  it("two quick equips into one free slot: the second is refused as full", async () => {
+    const { actor, svc } = setup(1);
+    const [r1, r2] = await Promise.all([svc.move(actor, "a", "equipped"), svc.move(actor, "b", "equipped")]);
+    expect(r1.ok).toBe(true);
+    expect(r2).toEqual({ ok: false, reason: "full" });
+    expect(svc.view(actor).equipped).toEqual(["a"]);
+  });
+});

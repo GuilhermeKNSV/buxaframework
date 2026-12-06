@@ -17,28 +17,36 @@ export function createSkills({ gateway, rulesOf, limits = () => ({ skill: null, 
     return [...(actor?.items ?? [])].filter((i) => isSkillKind(kindOf(i))).map((i) => ({ id: i.id, kind: kindOf(i), ...readSkillFlag(flagOf(i)), item: i }));
   }
 
-  function view(actor) {
+  /** saved: the loadout flag to read (the gateway's current value inside a write); defaults to the actor's. */
+  function view(actor, saved = actor?._source?.flags?.[MODULE_ID]?.skills) {
     const skills = skillsOf(actor);
     const carried = [...(actor?.items ?? [])].filter((i) => !isSkillKind(kindOf(i))).map((i) => ({ rules: rulesOf(i) ?? {} }));
     const bonus = slotBonus(carried);
     const lim = limits();
-    return { ...loadoutView(skills, readLoadout(actor?._source?.flags?.[MODULE_ID]?.skills), { skill: capacity(lim.skill, bonus.skill), passive: capacity(lim.passive, bonus.passive) }), skills };
+    return { ...loadoutView(skills, readLoadout(saved), { skill: capacity(lim.skill, bonus.skill), passive: capacity(lim.passive, bonus.passive) }), skills };
   }
 
-  /** Equip (to "equipped" / "passive", at an index) or unequip ("none"). */
+  /**
+   * Equip (to "equipped" / "passive", at an index) or unequip ("none"). The move is worked out inside the write,
+   * from the loadout as saved then: two quick moves never undo each other or overfill the slots.
+   */
   async function move(actor, id, to, at = null) {
     if (!actor?.isOwner) return { ok: false, reason: "not-allowed" };
-    const v = view(actor);
-    const s = v.skills.find((x) => x.id === id);
-    if (!s) return { ok: false, reason: "missing" };
-    const r = moveSkill(v, s, to, at);
-    if (!r.ok) return r;
-    return gateway.updateFlag(actor, "skills", () => r.loadout, { context: { action: "skill-equip" } });
+    if (!view(actor).skills.some((x) => x.id === id)) return { ok: false, reason: "missing" };
+    let refused = null;
+    const w = await gateway.updateFlag(actor, "skills", (cur) => {
+      const v = view(actor, cur);
+      const s = v.skills.find((x) => x.id === id);
+      const r = s ? moveSkill(v, s, to, at) : { ok: false, reason: "missing" };
+      if (!r.ok) { refused = r; return cur; }
+      return r.loadout;
+    }, { context: { action: "skill-equip" } });
+    return refused ?? w;
   }
 
   async function toggle(actor, branchId) {
     if (!actor?.isOwner) return { ok: false, reason: "not-allowed" };
-    return gateway.updateFlag(actor, "skills", () => toggleBranch(view(actor), branchId), { context: { action: "skill-branch" } });
+    return gateway.updateFlag(actor, "skills", (cur) => toggleBranch(view(actor, cur), branchId), { context: { action: "skill-branch" } });
   }
 
   /** What an item would teach: { uuid, consume, skill: Item, moves: [Item] } | null */
