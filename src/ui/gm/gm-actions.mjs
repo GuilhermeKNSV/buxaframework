@@ -4,6 +4,8 @@ import { diagnoseLoot } from "../../core/loot/diagnose.mjs";
 import { VISION_KINDS, VISION_LIMITS } from "../../core/scene/vision.mjs";
 import { readEconomy, activeCurrencies, readWallet, walletFlag } from "../../core/economy/economy.mjs";
 
+/** A number field's value; a blank field is NaN (Number("") is 0, which would be saved as a real value). */
+const num = (v) => (String(v ?? "").trim() === "" ? Number.NaN : Number(v));
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /**
@@ -88,7 +90,7 @@ export function createGmActions({ env, vision = null, progression, effects, effe
       return report("looting", { state: L(!r.looting ? "BUXA.Gm.On" : "BUXA.Gm.Off").toLowerCase() });
     }
     if (key === "distance") {
-      const d = Number(input.d);
+      const d = num(input.d);
       if (!Number.isFinite(d) || d < 0 || d > 10000) return refuse("bad-amount");
       await registry.set("lootRules", { ...registry.get("lootRules"), lootDistance: d });
       return report("distance", { d });
@@ -119,27 +121,27 @@ export function createGmActions({ env, vision = null, progression, effects, effe
     if (!actors.length) return refuse("no-selection");
     const n = actors.length;
     if (key === "award") {
-      const amount = Number(input.amount);
+      const amount = num(input.amount);
       if (!Number.isInteger(amount) || amount === 0) return refuse("bad-amount");
       const done = await each(actors, (a) => progression.award(a, { pool: input.pool, amount, note: input.note ?? "" }));
       return done ? report("award", { n: done, amount }) : false;
     }
     if (key === "money") {
-      const amount = Number(input.amount);
+      const amount = num(input.amount);
       if (!Number.isInteger(amount) || amount === 0 || !input.cur) return refuse("bad-amount");
       const done = await each(actors, (a) => { const w = readWallet(a._source?.flags?.buxaframework?.wallet); return a.update({ "flags.buxaframework.wallet": walletFlag({ ...w, [input.cur]: Math.max(0, (w[input.cur] ?? 0) + amount) }) }); });
       const name = readEconomy(registry.get("economy")).currencies.find((c) => c.id === input.cur)?.name ?? input.cur;
       return done ? report("money", { n: done, amount, name }) : false;
     }
     if (key === "attr") {
-      const amount = Number(input.amount);
+      const amount = num(input.amount);
       if (!Number.isInteger(amount) || (input.mode === "give" && amount === 0)) return refuse("bad-amount");
       const done = await each(actors, (a) => progression.gmAttribute(a, { attrId: input.attr, mode: input.mode, amount }));
       const label = registry.get("progression")?.attributes?.find((x) => x.id === input.attr)?.label ?? input.attr;
       return done ? report(input.mode === "set" ? "attrSet" : "attrGive", { n: done, amount, attr: label }) : false;
     }
     if (key === "powerUp" || key === "powerDown" || key === "powerSet") {
-      const amount = Number(input?.amount);
+      const amount = num(input?.amount);
       if (key === "powerSet" && !(Number.isInteger(amount) && amount >= 0)) return refuse("bad-amount");
       const done = await each(actors, (a) => {
         const p = progression.state(a).power?.value ?? 0;
