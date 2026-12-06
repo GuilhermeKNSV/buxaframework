@@ -78,14 +78,18 @@ export function createKill({ gateway, authority, inventory, loot, getRules, foun
         const at = loot.internals.tokenCenter(token, grid);
         await loot.internals.writeLoot(scene, (l) => {
           const items = { ...l.items };
+          // Ids published once are remembered in the same write: if marking "ground done" fails, a retry must not
+          // put back a drop a player already picked up (it would be duplicated).
+          const published = { ...(l.killPublished ?? {}) };
           const taken = Object.values(items).map(centerOf);
           for (const d of drops) {
-            if (items[d.id]) continue;
+            if (items[d.id] || published[d.id]) continue;
             const point = clampInside(quickDropPoint(at, grid.size, grid.rect, taken), grid.size, grid.rect);
             taken.push(point);
             items[d.id] = makeRecord({ id: d.id, data: d.item, quantity: d.qty, point, size: grid.size, origin: null, at: now() });
+            published[d.id] = true;
           }
-          return { ...l, items };
+          return { ...l, items, killPublished: published };
         }, "kill-ground");
       }
       kill = await mark(token, "ground");

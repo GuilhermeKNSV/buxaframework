@@ -123,6 +123,14 @@ describe("kill: service (M10-2)", () => {
     expect(Object.keys(w.loot().items)).toEqual(["kill_T1_1"]);
     expect(w.combatant.update).toHaveBeenCalledTimes(1);
   });
+  it("a retry after a failed 'ground done' mark does not put back a drop already picked up", async () => {
+    const w = world();
+    w.fail.flagOnce = "kill-ground";
+    expect((await w.svc.kill({ sceneId: "S1", tokenId: "T1" })).ok).toBe(false);
+    delete w.loot().items.kill_T1_1; // a player picked it up
+    expect((await w.svc.kill({ sceneId: "S1", tokenId: "T1" })).state).toBe("loot");
+    expect(w.loot().items).toEqual({});
+  });
   it("players cannot kill; a living NPC needs the GM to insist (R14, R37)", async () => {
     const w = world({ hp: 4 });
     expect(await w.svc.kill({ sceneId: "S1", tokenId: "T1" })).toEqual({ ok: false, reason: "not-down" });
