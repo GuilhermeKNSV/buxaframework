@@ -189,13 +189,20 @@ export function createGmDrawer({ env, tools, reveal, summons = null, stage = nul
       e.preventDefault();
       run(f.dataset.gmform, Object.fromEntries(new FormData(f).entries()));
     });
-    // Reveal every item: only while held (GM only).
+    // Reveal every item: only while held (GM only). Any way the hold can end turns it off: release anywhere,
+    // a cancelled pointer, lost capture, or the window losing focus (release outside the browser).
     root.addEventListener("pointerdown", (e) => {
       const b = e.target.closest("[data-gmt][data-held]");
       if (!b) return;
       reveal.show();
-      const up = () => { doc.removeEventListener("pointerup", up); reveal.hide(); };
-      doc.addEventListener("pointerup", up);
+      const ends = ["pointerup", "pointercancel", "lostpointercapture"];
+      const up = () => {
+        for (const t of ends) doc.removeEventListener(t, up, true);
+        env.removeEventListener?.("blur", up);
+        reveal.hide();
+      };
+      for (const t of ends) doc.addEventListener(t, up, true);
+      env.addEventListener?.("blur", up);
     });
   }
 
