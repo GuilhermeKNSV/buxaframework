@@ -37,8 +37,14 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
     // The right-click menus are made once (each one adds a listener on the panel host that is never removed).
     // close() is async and fails when the menu is not open (owner's console 2026-11-25): only close an open one, and swallow a late failure.
     menus.forEach((m) => { if (m.element?.isConnected) Promise.resolve().then(() => m.close?.({ animate: false })).catch(() => {}); });
-    if (!s.openFolders.length || directory.active === false) { host.replaceChildren(); return; }
+    // A folder deleted while open (here or by another GM) leaves the list: otherwise Escape and the width kept
+    // counting a panel nobody can see.
+    const empty = () => { host.replaceChildren(); host.style.width = ""; };
+    if (!s.openFolders.length || directory.active === false) return empty();
     const { folders, docs } = data();
+    const have = new Set(folders.map((f) => f.id));
+    if (s.openFolders.some((id) => !have.has(id))) s.openFolders = s.openFolders.filter((id) => have.has(id));
+    if (!s.openFolders.length) return empty();
     const o = { type: directory.documentName, localize: L, format: F, canCreate: directory._canCreateEntry(), ...directory.sortView };
     const html = [];
     for (const id of s.openFolders) {
