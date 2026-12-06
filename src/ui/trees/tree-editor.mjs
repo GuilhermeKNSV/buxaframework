@@ -213,7 +213,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
     #undo(back = true) {
       const from = back ? this.past : this.future;
       const to = back ? this.future : this.past;
-      if (!from.length) return;
+      if (!from.length || this.op) return; // not mid-drag: the drag's start snapshot would land after the undo
       to.push(this.draft);
       this.draft = from.pop();
       this.dirty = true;
