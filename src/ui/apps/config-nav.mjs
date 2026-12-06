@@ -1,4 +1,5 @@
 import { costText } from "../../core/items/roll-plan.mjs";
+import { PROGRESSION_CONFIG_VERSION } from "../../core/progression/config.mjs";
 import { buildDnaGrantsView } from "./dna-grant-config.mjs";
 /**
  * Configure's left list (board 84 A, owner 2026-11-27: "I get lost"; no questionnaire). Pure.
@@ -66,10 +67,11 @@ export function buildConfigNav(c, draft, { L, F, errors = {} }) {
 /** The Function panel's part for a nav tab ("fn-dice" → "dice"), or "all". */
 export const fnPartOf = (tab) => (typeof tab === "string" && tab.startsWith("fn-") ? tab.slice(3) : "all");
 
-/** ADR 0017: the DNA "Fits in" chips from the world's DNA header fields. cfg: the stored progression config. */
+/** ADR 0017: the DNA "Fits in" chips from the world's DNA header fields. cfg: the stored progression config (other versions: none, ADR 0001). */
 export function dnaFitsView(draft, cfg) {
   const on = new Set(draft.dna?.fields ?? []);
-  const chips = (cfg?.fields ?? []).filter((f) => f.type === "dna").map((f) => ({ value: f.id, label: f.label, on: on.has(f.id) }));
+  const fields = cfg?.schemaVersion === PROGRESSION_CONFIG_VERSION && Array.isArray(cfg.fields) ? cfg.fields : [];
+  const chips = fields.filter((f) => f?.type === "dna").map((f) => ({ value: f.id, label: f.label, on: on.has(f.id) }));
   return { chips, none: chips.length === 0 };
 }
 
