@@ -445,9 +445,12 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
     const item = actor.items.get(id);
     if (!item || !env.canvas?.scene) return false;
     const point = env.canvas.canvasCoordinatesFromClient({ x: clientX, y: clientY });
+    // The point belongs to this scene: if the scene changes while "How many?" is open, nothing is dropped elsewhere.
+    const sceneId = env.canvas.scene.id;
     const quantity = await askQuantity(item);
     if (!quantity) return false;
-    const res = await loot.drop({ sceneId: env.canvas.scene.id, actorUuid: actor.uuid, itemId: id, quantity, point });
+    if (env.canvas?.scene?.id !== sceneId) return false;
+    const res = await loot.drop({ sceneId, actorUuid: actor.uuid, itemId: id, quantity, point });
     if (!res.ok) notify("warn", L(`BUXA.Loot.Why.${res.reason}`) || res.reason);
     return res.ok;
   }
