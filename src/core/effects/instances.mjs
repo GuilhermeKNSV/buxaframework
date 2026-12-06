@@ -114,11 +114,14 @@ export function triggerSteps(instance, trigger) {
   });
 }
 
-/** The change a resource step really makes: wanted amount, then clamped to 0..max (I8: reported = applied). */
+/**
+ * The change a resource step really makes (I8: reported = applied): a gain stops at max (a value already above max
+ * stays as it is), a drain stops at 0 (it never takes more than its amount, even from a value above max).
+ */
 export function resourceDelta(step, rolled, res) {
   const raw = step.mode === "dice" ? rolled : step.mode === "percent" ? Math.round((res.max * step.value) / 100) : step.value;
   const wanted = step.sign * Math.round(Math.max(0, raw) * step.times);
-  const next = Math.max(0, Math.min(res.max, res.value + wanted));
+  const next = wanted >= 0 ? Math.max(res.value, Math.min(res.max, res.value + wanted)) : Math.max(0, res.value + wanted);
   return { wanted, delta: next - res.value };
 }
 

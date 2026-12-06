@@ -110,6 +110,9 @@ describe("scaling with the count", () => {
     expect(triggerSteps(off, "end")).toEqual([]);
     expect(instanceIncreases(off)).toEqual([]);
     expect(resourceDelta({ sign: -1, mode: "flat", value: 5, times: 1.2 }, 0, { value: 20, max: 20 }).delta).toBe(-6);
+    // Above max (temp boost): a drain takes only its amount, a gain changes nothing.
+    expect(resourceDelta({ sign: -1, mode: "flat", value: 3, times: 1 }, 0, { value: 30, max: 20 }).delta).toBe(-3);
+    expect(resourceDelta({ sign: 1, mode: "flat", value: 3, times: 1 }, 0, { value: 30, max: 20 }).delta).toBe(0);
   });
 });
 
