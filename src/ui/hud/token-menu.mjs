@@ -89,7 +89,11 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
     const acts = one ? actions.rows(one).filter((a) => a.usable) : [];
     view.acts = acts.length ? { label: L("BUXA.Actions.Tab"), rows: acts.map((a) => ({ ...a, bonus: state.bonus === a.id })) } : null;
     const had = doc.activeElement?.matches?.("[data-tm-in]") ? doc.activeElement.selectionStart : null;
-    box.innerHTML = await env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/hud/token-menu.hbs`, view);
+    const mine = state;
+    const html = await env.foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/hud/token-menu.hbs`, view);
+    // Closed (Esc, token deleted, scene change) or reopened on another token while the template rendered.
+    if (state !== mine) return;
+    box.innerHTML = html;
     if (!box.parentElement) doc.body.append(box);
     box.hidden = false;
     placeAt(state.tokens[0]);
@@ -142,17 +146,19 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
     if (parsed.dice) {
       try { amount = (await new env.Roll(parsed.dice).evaluate()).total; } catch { return notices.warn(L("BUXA.TokenMenu.BadAmount")); }
     }
+    if (!state) return;
+    const mode = state.mode;
     for (const e of state.entries ?? []) {
       const r = e.resources.find((x) => x.id === id);
       if (!r) continue;
-      const plan = planChange(r, parsed, amount, state.mode);
+      const plan = planChange(r, parsed, amount, mode);
       try {
         if (plan.via === "damage") {
           await e.actor.applyDamage(plan.amount);
           float(e.token, `${plan.amount > 0 ? "−" : "+"}${Math.abs(plan.amount)} ${r.label}`, r.color || "#e05a5a", plan.amount > 0 ? "down" : "up");
         } else if (plan.via === "set") {
           // A typed lower HP in damage mode is a hit (damage reduction, temp HP); the other mode sets it as typed.
-          const res = parsed.kind === "set" && state.mode === "damage" ? await setResourceValue({ env, progression, actor: e.actor, id, value: plan.value }) : await progression.editResource(e.actor, id, "value", plan.value);
+          const res = parsed.kind === "set" && mode === "damage" ? await setResourceValue({ env, progression, actor: e.actor, id, value: plan.value }) : await progression.editResource(e.actor, id, "value", plan.value);
           if (res?.ok === false) { notices.warn(L("BUXA.TokenMenu.Failed")); continue; }
           const d = res?.via === "damage" ? -res.lost : plan.value - r.value;
           if (!d) continue;
