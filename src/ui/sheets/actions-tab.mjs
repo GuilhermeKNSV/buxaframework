@@ -5,6 +5,8 @@ import { explainUse } from "../base/use-why.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { notices } from "../base/notices.mjs";
 
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
 /**
  * The Actions tab on NPC, mob, boss and summon sheets (board 110 A, owner 2026-12-05). One row per action: name, dice,
  * click to edit (GM) or use (an owner), right-click for Use / Advantage / Disadvantage / Edit / Remove, drag a row onto
@@ -65,7 +67,7 @@ export function createActionsTab({ env, itemUse, progression, openItemConfig }) 
     const item = actor.items.get(id);
     if (!item || !isGM()) return;
     if (!readAction(flagsOf(item))?.own) return void await item.update({ [`flags.${MODULE_ID}.action`]: null });
-    const yes = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Actions.Remove") }, content: `<p>${F("BUXA.Actions.RemoveAsk", { name: item.name })}</p>` });
+    const yes = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Actions.Remove") }, content: `<p>${F("BUXA.Actions.RemoveAsk", { name: esc(item.name) })}</p>` });
     if (yes) await item.delete();
   }
 
