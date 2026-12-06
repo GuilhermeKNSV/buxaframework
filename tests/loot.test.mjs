@@ -57,7 +57,7 @@ function world({ gm = false, near = true, rules = defaultLootRules() } = {}) {
     canCreateItems: (u) => u.isGM };
   let n = 0;
   const loot = createLoot({ gateway, authority: { register() {}, request() {} }, inventory, getRules: () => rules, foundry: F, newId: () => `r${++n}`, logger });
-  return { loot, scene, bag, received, created, user };
+  return { loot, scene, bag, received, created, user, F };
 }
 
 describe("loot service (GM side)", () => {
@@ -115,6 +115,14 @@ describe("loot service (GM side)", () => {
     expect(r).toMatchObject({ name: "Potion", quantity: 2 });
     expect(created[0].data.system.quantity).toBe(2);
     expect(scene._source.flags[M].loot.items.r1).toBeUndefined();
+  });
+  it("to the Items sidebar: a rollback with no deleteWorldItem keeps the real error (no TypeError)", async () => {
+    const { loot, scene, F } = world({ gm: true });
+    await loot.handlers.handleDrop({ payload: { sceneId: "s", actorUuid: "Actor.a", itemId: "i1", quantity: 2, point: { x: 500, y: 450 } }, senderId: "u" });
+    delete F.deleteWorldItem;
+    scene.update = async () => undefined; // a preUpdate hook cancels the scene write
+    await expect(loot.handlers.handleToWorld({ payload: { sceneId: "s", recordId: "r1" }, senderId: "u" })).rejects.toThrow("write-failed");
+    expect(scene._source.flags[M].loot.items.r1).toBeDefined();
   });
   it("players cannot send ground items to the Items sidebar", async () => {
     const { loot, created } = world();

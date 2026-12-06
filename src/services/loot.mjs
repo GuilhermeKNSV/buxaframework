@@ -188,7 +188,12 @@ export function createLoot({ gateway, authority, inventory, getRules, foundry: F
         return { ...l, items };
       }, "loot-to-world");
     } catch (err) {
-      await F.deleteWorldItem(created).catch((e) => logger.error("loot to-world rollback failed", e));
+      // The rollback never hides the real error (no deleteWorldItem, or one that throws or returns no promise).
+      const failed = (e) => logger.error(`loot to-world rollback failed: world item ${created.id ?? "?"} stays`, e);
+      if (typeof F.deleteWorldItem !== "function") failed("no deleteWorldItem");
+      else {
+        try { await F.deleteWorldItem(created); } catch (e) { failed(e); }
+      }
       throw err;
     }
     return { name: record.name, quantity: record.quantity, itemId: created.id };
