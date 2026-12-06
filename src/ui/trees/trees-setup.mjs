@@ -16,7 +16,7 @@ import { AuthorityRejection } from "../../services/authority.mjs";
 import { createTreeRewards, isGranted } from "../../services/tree-rewards.mjs";
 import { notices } from "../base/notices.mjs";
 import { createItemThings } from "../../services/item-things.mjs";
-import { gmItemPoint, useUpItem } from "../../services/tree-item-point.mjs";
+import { gmItemPoint, useUpItem } from "../../services/tree-item-point.mjs"; import { esc as escName } from "./tree-html.mjs";
 
 /**
  * Skill trees (board 59, owner 2026-11-14), wired at init: the service (trees on JournalEntry documents in a Buxa
@@ -273,11 +273,11 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     const ask = (title, content, buttons) => env.foundry.applications.api.DialogV2.wait({ window: { title: L(title) }, classes: ["bxf", "bxf-dialog"], content: `<p>${content}</p>`, buttons, rejectClose: false }).catch(() => null);
     if (choices.length > 1) {
       const onlyPoints = choices.every((c) => c.kind === "point");
-      const at = await ask(onlyPoints ? "BUXA.TreeSheet.PointTitle" : "BUXA.TreeSheet.ItemTitle", F(onlyPoints ? "BUXA.TreeSheet.PointAsk" : "BUXA.TreeSheet.ItemAsk", { item: item.name }), choices.map((c, i) => ({ action: String(i), label: c.label })));
+      const at = await ask(onlyPoints ? "BUXA.TreeSheet.PointTitle" : "BUXA.TreeSheet.ItemTitle", F(onlyPoints ? "BUXA.TreeSheet.PointAsk" : "BUXA.TreeSheet.ItemAsk", { item: escName(item.name) }), choices.map((c, i) => ({ action: String(i), label: c.label })));
       if (at === null || at === undefined) return { ok: false, reason: "cancelled" };
       pick = choices[Number(at)];
     } else if (pick.kind !== "point") {
-      const yes = await ask(pick.kind === "unlock" ? "BUXA.TreeSheet.UnlockTitle" : "BUXA.TreeSheet.ResetTitle", F(pick.kind === "unlock" ? "BUXA.TreeSheet.UnlockAsk" : "BUXA.TreeSheet.ResetAsk", { item: item.name, tree: pick.t.tree.name }), [{ action: "yes", label: L("BUXA.TreeSheet.UseIt"), default: true }, { action: "no", label: L("BUXA.Common.Cancel") }]);
+      const yes = await ask(pick.kind === "unlock" ? "BUXA.TreeSheet.UnlockTitle" : "BUXA.TreeSheet.ResetTitle", F(pick.kind === "unlock" ? "BUXA.TreeSheet.UnlockAsk" : "BUXA.TreeSheet.ResetAsk", { item: escName(item.name), tree: escName(pick.t.tree.name) }), [{ action: "yes", label: L("BUXA.TreeSheet.UseIt"), default: true }, { action: "no", label: L("BUXA.Common.Cancel") }]);
       if (yes !== "yes") return { ok: false, reason: "cancelled" };
     }
     const t = pick.t;

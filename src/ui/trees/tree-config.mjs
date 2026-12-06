@@ -3,6 +3,7 @@ import { TREE_LIMITS } from "../../core/trees/tree.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickedBuxaItem } from "../base/buxa-items.mjs";
 import { pickImage } from "../base/image-pick.mjs";
+import { esc } from "./tree-html.mjs";
 
 /**
  * A tree's Settings and Assign windows (board 59, owner 2026-11-14). GM only. Changes save at once.
@@ -99,7 +100,7 @@ export function createTreeConfigClass({ api }, BuxaAppMixin, { env, trees }) {
             const t0 = trees.get(id)?.tree;
             const used = Object.values(t0?.nodes ?? {}).reduce((n, x) => n + x.ranks.filter((r) => r.cur === v).length, 0);
             const name = t0?.currencies.find((c) => c.id === v)?.name ?? "";
-            const sure = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Tree.DelCurTitle") }, classes: ["bxf", "bxf-dialog"], content: `<p>${F(used ? "BUXA.Tree.DelCurAskUsed" : "BUXA.Tree.DelCurAsk", { name, n: used })}</p>`, rejectClose: false }).catch(() => false);
+            const sure = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Tree.DelCurTitle") }, classes: ["bxf", "bxf-dialog"], content: `<p>${F(used ? "BUXA.Tree.DelCurAskUsed" : "BUXA.Tree.DelCurAsk", { name: esc(name), n: used })}</p>`, rejectClose: false }).catch(() => false);
             return sure ? edit((t) => ({ ...t, currencies: t.currencies.filter((c) => c.id !== v) })) : null;
           }
           case "curLevels": return edit((t) => patchCur(t, v, (c) => ({ levels: { ...c.levels, on: !c.levels.on } })));
@@ -113,7 +114,7 @@ export function createTreeConfigClass({ api }, BuxaAppMixin, { env, trees }) {
           case "reset": {
             const actor = env.game.actors.get(b.dataset.actor) ?? env.game.actors.get(trees.get(id)?.tree.assigned[0]);
             if (!actor) return notices.warn(L("BUXA.Tree.NoOne"));
-            const sure = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Tree.ResetTitle") }, classes: ["bxf", "bxf-dialog"], content: `<p>${F("BUXA.Tree.ResetAsk", { who: b.dataset.actor ? actor.name : trees.get(id)?.tree.name ?? "" })}</p>`, rejectClose: false }).catch(() => false);
+            const sure = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Tree.ResetTitle") }, classes: ["bxf", "bxf-dialog"], content: `<p>${F("BUXA.Tree.ResetAsk", { who: esc(b.dataset.actor ? actor.name : trees.get(id)?.tree.name ?? "") })}</p>`, rejectClose: false }).catch(() => false);
             if (!sure) return null;
             const r = await trees.reset(id, actor, { byGM: true });
             if (r?.ok === false) notices.warn(L(`BUXA.TreeNode.Why.${r.reason}`));

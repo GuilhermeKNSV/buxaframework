@@ -8,7 +8,7 @@ import { createEditorShare } from "./editor-share.mjs";
 import { openMenu, closeMenu } from "./editor-menu.mjs";
 import { createEditorMenus } from "./editor-context.mjs";
 import { createEditorLibrary } from "./editor-library.mjs";
-import { createPanelInput } from "./editor-panel.mjs";
+import { createPanelInput } from "./editor-panel.mjs"; import { previewChipHtml, importAskHtml, lostAskHtml } from "./tree-html.mjs";
 
 const HISTORY = 60;
 
@@ -102,7 +102,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       if (!chip) return;
       const who = this.previewAs ? env.game.actors.get(this.previewAs) : null;
       chip.hidden = !who;
-      chip.innerHTML = who ? `<span>${F("BUXA.TreeEd.PreviewingAs", { name: who.name })}</span><button type="button" data-te="unpreview" aria-label="${L("BUXA.TreeEd.StopPreview")}"><i class="fa-solid fa-xmark" inert></i></button>` : "";
+      chip.innerHTML = who ? previewChipHtml(who, { L, F }) : "";
     }
 
     #paint(reindex = false) {
@@ -446,7 +446,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
         case "import": {
           const tree = await share.pickFile();
           if (!tree) return null;
-          const sure = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.TreeEd.ImportTitle") }, classes: ["bxf", "bxf-dialog"], content: `<p>${F("BUXA.TreeEd.ImportAsk", { name: tree.name })}</p>`, rejectClose: false }).catch(() => false);
+          const sure = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.TreeEd.ImportTitle") }, classes: ["bxf", "bxf-dialog"], content: importAskHtml(tree.name, F), rejectClose: false }).catch(() => false);
           if (!sure) return null;
           // Undoable until Save; the tree keeps its name and who has it.
           this.#commit({ ...tree, name: this.draft.name, assigned: this.draft.assigned });
@@ -560,7 +560,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       if (lost.length) {
         const choice = await env.foundry.applications.api.DialogV2.wait({
           window: { title: L("BUXA.TreeEd.LostTitle") }, classes: ["bxf", "bxf-dialog"], rejectClose: false,
-          content: `<p>${F("BUXA.TreeEd.LostAsk", { who: lost.map((x) => `${x.name} (${x.nodes})`).join(", ") })}</p>`,
+          content: lostAskHtml(lost, F),
           buttons: [{ action: "refund", label: L("BUXA.TreeEd.LostRefund"), default: true }, { action: "keep", label: L("BUXA.TreeEd.LostKeep") }, { action: "cancel", label: L("BUXA.Common.Cancel") }]
         }).catch(() => "cancel");
         if (!choice || choice === "cancel") return null;

@@ -3,7 +3,8 @@
  * A stage box holds a background (the map shows through, dimmed, or a picture) and the placed elements in layer order.
  * Element box: left = x % (its centre), bottom = y %, height = h % of the stage; the picture keeps its own shape.
  */
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+export const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const esc = escHtml;
 const url = (p) => `url("${String(p).replace(/["\\]/g, "\\$&")}")`;
 
 /**
