@@ -213,7 +213,11 @@ describe("tree rewards (phase 4)", () => {
       removeEffect: async (a, id) => { a.effects = a.effects.filter((e) => e.id !== id); }
     };
     const skills = { teach: async (a, uuid, o) => (uuid === "Item.known" ? { ok: false, reason: "known" } : { ok: true, ids: (await docs.create(a, [{ name: uuid, flags: { buxaframework: o.extra } }])).map((x) => x.id) }) };
-    const effects = { dropCondition: async (a) => { const id = `e${++k}`; a.effects.push({ id }); return { ok: true, id }; } };
+    const effects = { dropCondition: async (a, uuid) => {
+      const had = a.effects.find((e) => e.uuid === uuid);
+      if (had) return { ok: true, id: had.id, action: "update" };
+      const id = `e${++k}`; a.effects.push({ id, uuid }); return { ok: true, id, action: "create" };
+    } };
     return { actor, svc: createTreeRewards({ moduleId: "buxaframework", docs, skills, effects }) };
   };
   const ctx = { treeId: "t", nodeId: "n", rank: 1 };
@@ -229,6 +233,15 @@ describe("tree rewards (phase 4)", () => {
     for (const r of [e, s, a]) await svc.undo(actor, r);
     expect(actor.items.map((i) => i.id)).toEqual(["old"]);
     expect(actor.effects).toEqual([]);
+  });
+  it("an effect reward on an effect the character already had is not marked and survives the refund", async () => {
+    const { actor, svc } = setup();
+    actor.effects.push({ id: "mine", uuid: "Item.aura" });
+    const e = await svc.apply(actor, { kind: "effect", uuid: "Item.aura" }, ctx);
+    expect(e).toBeNull();
+    expect(actor.effects[0].flags).toBeUndefined();
+    await svc.undo(actor, e);
+    expect(actor.effects.map((x) => x.id)).toEqual(["mine"]);
   });
   it("exchange takes the old item and gives the new one; refund brings the old one back; it needs the old one", async () => {
     const { actor, svc } = setup();

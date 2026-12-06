@@ -53,6 +53,8 @@ export function createTreeRewards({ moduleId, docs, skills, effects, journals = 
       case "effect": {
         const r = await effects.dropCondition(actor, reward.uuid);
         if (!r?.ok) return { ok: false, reason: "reward-failed" };
+        // Only an effect made now is the rank's: one the character already had is never marked or taken on refund.
+        if (r.action !== "create") return null;
         await docs.markEffect(actor, r.id, granted(ctx));
         return { kind: "effect", id: r.id };
       }
