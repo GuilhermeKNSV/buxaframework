@@ -67,8 +67,8 @@ export function rollText(entry, r) {
   if (entry.rollMode === "advantage") return `{${bare},${bare}}kh`;
   if (entry.rollMode === "disadvantage") return `{${bare},${bare}}kl`;
   if (r.roll) {
-    // The label goes on the first term.
-    const m = /^(\d*d\d+|\d+)(.*)$/.exec(r.roll);
+    // The label goes on the first term (a Fixed roll can be negative: "-3").
+    const m = /^(-?\d*d\d+|-?\d+)(.*)$/.exec(r.roll);
     return m ? `${m[1]}${label}${m[2]}` : r.roll;
   }
   return `${r.count}d${r.faces}${label}${flatText(r)}`;
