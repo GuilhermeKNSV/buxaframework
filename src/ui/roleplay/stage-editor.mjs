@@ -20,6 +20,7 @@ export function createStageEditorClass({ api }, BuxaAppMixin, { env, gateway }) 
   const { HandlebarsApplicationMixin, ApplicationV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const saved = (r) => readStage(r?._source?.flags?.[MODULE_ID]?.stage);
   const actorOf = (uuid) => env.fromUuidSync?.(uuid) ?? null;
   const pictureOf = (el) => {
@@ -121,7 +122,7 @@ export function createStageEditorClass({ api }, BuxaAppMixin, { env, gateway }) 
       if (k === "sceneUp" || k === "sceneDown") return this.#set(moveScene(this.draft, sid, k === "sceneUp" ? -1 : 1));
       if (k === "sceneDup") { const next = duplicateScene(this.draft, sid); const i = next.scenes.findIndex((s) => s.id === sid); this.sceneId = next.scenes[i + 1]?.id ?? sid; return this.#set(next); }
       if (k === "sceneDel") {
-        const ok = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Stage.Delete") }, content: `<p>${F("BUXA.Stage.DeleteAsk", { name: this.scene?.name ?? "" })}</p>` });
+        const ok = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Stage.Delete") }, content: `<p>${F("BUXA.Stage.DeleteAsk", { name: esc(this.scene?.name) })}</p>` });
         if (!ok) return;
         const next = removeScene(this.draft, sid);
         this.sceneId = next.scenes[0]?.id ?? null; this.selId = null;
