@@ -77,15 +77,22 @@ export function createItemClaims({ authority, socket, channel, getUser, isActive
 
   /** Ask for the item; renews itself until released. → Promise<{ ok, by? }> */
   const renewals = new Map();
+  const asking = new Map(); // key → token of the latest claim still waiting for the GM
   async function claim(actorUuid, itemId) {
+    const key = keyOf(actorUuid, itemId);
+    const token = {};
+    asking.set(key, token);
     const res = await authority.request("item.claim", { actorUuid, itemId });
     const out = res.ok ? res.result : { ok: true }; // no GM: nothing to coordinate, the write itself will say no-gm
-    const key = keyOf(actorUuid, itemId);
+    // Released (a quick drop) while the GM was answering: no renewal, or the item would stay claimed forever.
+    if (asking.get(key) !== token) return out;
+    asking.delete(key);
     if (out.ok && !renewals.has(key)) renewals.set(key, env.setInterval?.(() => authority.request("item.claim", { actorUuid, itemId }), CLAIM_RENEW));
     return out;
   }
   function release(actorUuid, itemId) {
     const key = keyOf(actorUuid, itemId);
+    asking.delete(key);
     if (renewals.has(key)) { env.clearInterval?.(renewals.get(key)); renewals.delete(key); }
     return authority.request("item.release", { actorUuid, itemId }).catch(() => null);
   }

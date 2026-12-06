@@ -35,4 +35,17 @@ describe("item claims", () => {
     expect(sent.every((m) => m.kind === "claims")).toBe(true);
     expect(sent.length).toBe(2);
   });
+  it("a release before the GM answers the claim starts no renewal (no claim held forever)", async () => {
+    let answer;
+    const requests = [];
+    const authority = { register: () => {}, request: (op) => { requests.push(op); return op === "item.claim" ? new Promise((r) => { answer = r; }) : Promise.resolve({ ok: true, result: { ok: true } }); } };
+    const intervals = [];
+    const c = createItemClaims({ authority, socket: { emit: () => {}, on: () => {} }, channel: "x", getUser: () => ({ id: "u1", isActiveGM: false }), isActiveGM: () => false, env: { setInterval: (fn) => { intervals.push(fn); return intervals.length; }, clearInterval: () => {} } });
+    const pending = c.claim("Actor.p", "i1");
+    await c.release("Actor.p", "i1");
+    answer({ ok: true, result: { ok: true } });
+    expect((await pending).ok).toBe(true);
+    expect(intervals.length).toBe(0);
+    expect(requests).toEqual(["item.claim", "item.release"]);
+  });
 });
