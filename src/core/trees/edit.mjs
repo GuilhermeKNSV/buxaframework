@@ -82,13 +82,19 @@ export function deleteNodes(tree, ids) {
   return { ...tree, nodes, links: tree.links.filter((l) => !gone.has(l.a) && !gone.has(l.b)) };
 }
 
+/** Add new lines, dropping those whose ends were never made (the node limit) and those past the line limit. */
+function withLinks(tree, links, ids) {
+  const ok = links.filter((l) => tree.nodes[l.a] && tree.nodes[l.b]).slice(0, Math.max(0, TREE_LIMITS.links - tree.links.length));
+  return { tree: { ...tree, links: [...tree.links, ...ok] }, ids: ids.filter((id) => tree.nodes[id]) };
+}
+
 /** Copy nodes (and the lines between them) with new ids, shifted. → { tree, ids } */
 export function duplicate(tree, ids, newId, dx = 44, dy = 44) {
   const map = new Map(ids.filter((id) => tree.nodes[id]).map((id) => [id, newId()]));
   let next = tree;
   for (const [old, id] of map) next = addNode(next, { ...structuredClone(tree.nodes[old]), id, x: tree.nodes[old].x + dx, y: tree.nodes[old].y + dy, start: false });
   const links = tree.links.filter((l) => map.has(l.a) && map.has(l.b)).map((l) => ({ ...l, a: map.get(l.a), b: map.get(l.b) }));
-  return { tree: { ...next, links: [...next.links, ...links] }, ids: [...map.values()] };
+  return withLinks(next, links, [...map.values()]);
 }
 
 /** A ring of n connected nodes around (cx, cy) (both ways, like big passive trees). → { tree, ids } */
@@ -103,7 +109,7 @@ export function ring(tree, n, cx, cy, radius, newId, o = {}) {
     next = addNode(next, newNode(id, Math.round(cx + Math.cos(a) * radius), Math.round(cy + Math.sin(a) * radius), o));
   }
   const links = ids.map((id, i) => ({ a: id, b: ids[(i + 1) % count], both: true }));
-  return { tree: { ...next, links: [...next.links, ...links] }, ids };
+  return withLinks(next, links, ids);
 }
 
 /** A chain of n nodes from (x, y) going right (or down), each leading to the next. → { tree, ids } */
@@ -117,7 +123,7 @@ export function chain(tree, n, x, y, step, newId, { down = false, ...o } = {}) {
     next = addNode(next, newNode(id, down ? x : x + i * step, down ? y + i * step : y, o));
   }
   const links = ids.slice(1).map((id, i) => ({ a: ids[i], b: id, both: false }));
-  return { tree: { ...next, links: [...next.links, ...links] }, ids };
+  return withLinks(next, links, ids);
 }
 
 export function addGroup(tree, group) {
