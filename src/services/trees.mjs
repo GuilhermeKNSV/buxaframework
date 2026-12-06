@@ -99,8 +99,9 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
     const t = get(id);
     if (!t || !isGM()) return { ok: false, reason: "not-allowed" };
     for (const { actor } of progressesOf(t)) {
-      const who = actor ?? docs.actor(t.tree.assigned[0]);
-      if (!who) continue;
+      // A shared tree resets with no one assigned too: each ledger entry names the character its rewards went to.
+      const who = actor ?? docs.actor(t.tree.assigned[0]) ?? null;
+      if (!who && t.tree.progress !== "shared") continue;
       const r = await reset(id, who, { byGM: true });
       if (r?.ok === false && r.reason !== "none") return r;
     }

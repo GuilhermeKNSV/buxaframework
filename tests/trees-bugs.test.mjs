@@ -249,4 +249,20 @@ describe("follow-up fixes: GM take-back, path planner, tree delete", () => {
     expect(given).toEqual([]);
     expect(isGone()).toBe(true);
   });
+  it("deleting a shared tree with progress but no one assigned still takes its rewards back", async () => {
+    const tree = { ...defaultTree("T"), progress: "shared", assigned: ["hero"], nodes: { s: n({ start: true, ranks: [{ cost: 1, rewards: [{ kind: "item", uuid: "Item.sword" }] }] }) } };
+    const doc = { id: "t1", _source: { flags: { buxaframework: { tree } } } };
+    const hero = { id: "hero", uuid: "Actor.hero", _source: { flags: {} } };
+    const write = (target, key, produce) => { const f = (target._source.flags.buxaframework ??= {}); f[key] = produce(f[key]); return { ok: true }; };
+    const given = [];
+    let gone = false;
+    const trees = createTrees({ gateway: { updateFlag: async (t, k, p) => write(t, k, p) }, docs: { all: () => (gone ? [] : [doc]), create: async () => null, remove: async () => { gone = true; }, actor: (id) => (id === "hero" ? hero : null) }, levelOf: () => 9, isGM: () => true,
+      rewards: { apply: async (_a, r) => { given.push(r.uuid); return { made: r.uuid }; }, undo: async (_a, rec) => { given.splice(given.indexOf(rec.made), 1); } } });
+    await trees.learn("t1", hero, "s");
+    expect(given).toEqual(["Item.sword"]);
+    doc._source.flags.buxaframework.tree = { ...doc._source.flags.buxaframework.tree, assigned: [] };
+    expect((await trees.remove("t1")).ok).toBe(true);
+    expect(given).toEqual([]);
+    expect(gone).toBe(true);
+  });
 });
