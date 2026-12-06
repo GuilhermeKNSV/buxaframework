@@ -45,7 +45,10 @@ export function refundPoints(cfg, ledger, { pool, target, amount }, { isGM = fal
   const invested = investedIn(ledger, pool, target);
   if (invested - amount < floor) return { ok: false, reason: "below-floor", max: Math.max(0, invested - floor) };
   const out = removeSpend(ledger, { pool, target, amount });
-  return out ? { ok: true, ledger: out } : { ok: false, reason: "below-floor", max: invested };
+  if (!out) return { ok: false, reason: "below-floor", max: invested };
+  // A borrowed rebirth the refunded points held up goes too (R28, R31): its tier is not kept for free.
+  const v = revokeUnsupported(cfg, out, bonusFor);
+  return { ok: true, ledger: v.ledger, revoked: v.revoked };
 }
 
 /** Revoke every claim whose support is gone, newest first, per attribute (R28, I5). */

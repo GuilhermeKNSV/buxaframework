@@ -77,6 +77,14 @@ describe("progression service", () => {
     expect(r.revoked).toEqual([{ attribute: "wis", count: 1 }]);
     expect(svc.state(actor).attributes.wis.claimed).toBe(0);
   });
+  it("a refund that leaves a borrowed rebirth unsupported revokes it at once, like a level down (R28)", async () => {
+    const { actor, svc } = setup({ isGM: true, items: [gauntlet(true)] });
+    await svc.spend(actor, { pool: "attribute", target: "wis", amount: 7 });
+    expect((await svc.rebirth(actor, "wis")).ok).toBe(true);
+    const r = await svc.refund(actor, { pool: "attribute", target: "wis", amount: 7 });
+    expect(r).toMatchObject({ ok: true, revoked: [{ attribute: "wis", count: 1 }] });
+    expect(svc.state(actor).attributes.wis).toMatchObject({ claimed: 0, invested: 0, value: 3 });
+  });
   it("a skill's 'while equipped' increase follows the Skills panel loadout, like its equipped effects (board 57 A)", () => {
     const skill = (id, kind, extra = {}) => ({
       id, uuid: `Actor.test.Item.${id}`, name: id,
