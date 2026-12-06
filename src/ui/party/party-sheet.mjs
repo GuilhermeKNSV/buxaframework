@@ -115,7 +115,8 @@ export function createPartySheetClass({ api }, BuxaAppMixin, { env, party, invTa
         const f = e.target.dataset.partySet;
         if (!f || !env.game.user.isGM) return;
         const v = e.target.value;
-        const n = Math.round(Number(v));
+        // A cleared field keeps the size (Number("") is 0, which would shrink the storage to its minimum).
+        const n = v.trim() ? Math.round(Number(v)) : Number.NaN;
         const clamp = ([lo, hi], x, d) => (Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d);
         party.edit((p) => {
           if (f === "name") return { ...p, name: v.trim().slice(0, PARTY_LIMITS.name) || p.name };
