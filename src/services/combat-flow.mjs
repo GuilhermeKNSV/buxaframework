@@ -104,12 +104,18 @@ export function createCombatFlow(deps) {
       return { ok: false, reason: "roll-failed" };
     }
     session = markPaid(session, "use");
-    if (!needsCounter(attack) || o.skipTest === true) {
-      session = decideAlone(session, attack, world);
-      const moment = dueMoment(session);
-      if (moment) { const r = await pay(actor, costsDue(attack, moment)); if (r.ok) session = markPaid(session, moment); }
-    }
-    const message = await messages.create(session, actor);
+    const paid = [...use.paid];
+    let message = null;
+    try {
+      if (!needsCounter(attack) || o.skipTest === true) {
+        session = decideAlone(session, attack, world);
+        const moment = dueMoment(session);
+        if (moment) { const r = await pay(actor, costsDue(attack, moment)); if (r.ok) { paid.push(...r.paid); session = markPaid(session, moment); } }
+      }
+      message = await messages.create(session, actor);
+    } catch (error) { logger?.error("combat card could not be posted", error); }
+    // No card, no use: give back everything that was paid.
+    if (!message) { for (const p of paid) await resources.change(actor, p.resource, p.amount); return { ok: false, reason: "failed" }; }
     return { ok: true, message, session };
   }
 

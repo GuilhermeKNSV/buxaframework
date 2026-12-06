@@ -187,4 +187,16 @@ describe("combat flow: guards found in review", () => {
     expect(await w.flow.challenge(id, [{ actor: "Actor.g2" }])).toEqual({ ok: false, reason: "no-counter" });
     expect(w.sessionOf(id).targets.map((t) => t.actor)).toEqual(["Actor.g1"]);
   });
+  it("if the card can't be posted, every cost paid is given back", async () => {
+    const a = sword();
+    Object.assign(a.test, { against: "cd", cd: { op: "atLeast", value: 15, max: null } });
+    a.costs = [{ id: "u", resource: "mp", amount: 4, when: "use" }, { id: "w", resource: "mp", amount: 2, when: "win" }];
+    const w = world({ attack: a, queue: [13, 13] });
+    w.deps.messages.create = async () => { throw new Error("db"); };
+    expect(await w.flow.start(w.item, "normal")).toEqual({ ok: false, reason: "failed" });
+    expect(w.res["Actor.hero"].mp.value).toBe(20);
+    w.deps.messages.create = async () => null;
+    expect(await w.flow.start(w.item, "normal")).toEqual({ ok: false, reason: "failed" });
+    expect(w.res["Actor.hero"].mp.value).toBe(20);
+  });
 });
