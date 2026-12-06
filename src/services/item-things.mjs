@@ -12,7 +12,7 @@ import { readForms, activeFormIds, isFormKind } from "../core/forms/forms.mjs";
  * deps: { moduleId, readRules(moduleFlags) → the played rules | null (board 70: unlocked evolutions give things too),
  *   docs: { resolve(uuid), create(actor, [data]) → [doc], removeItems(actor, ids), removeEffects(actor, ids),
  *           markEffect(actor, id, flags) },
- *   skills: { teach(actor, uuid, { extra }) → { ok, reason? } }, effects: { dropCondition(actor, uuid) → { ok, id } },
+ *   skills: { teach(actor, uuid, { extra }) → { ok, reason? } }, effects: { dropCondition(actor, uuid) → { ok, id, action } },
  *   logger }
  */
 export function createItemThings({ moduleId, readRules, docs, skills, effects, logger }) {
@@ -61,9 +61,14 @@ export function createItemThings({ moduleId, readRules, docs, skills, effects, l
       return r?.ok || r?.reason === "known";
     }
     if (t.kind === "effect") {
+      // The character already has this effect (another item gives it, or it was put on by hand): nothing more to
+      // do, or every sync would stack it again. Once that one ends, a later sync gives (and marks) a fresh one.
+      if ([...(actor.effects ?? [])].some((ae) => ae._source?.flags?.[moduleId]?.effect?.template === t.uuid)) return true;
       const r = await effects.dropCondition(actor, t.uuid);
       if (!r?.ok) return false;
-      await docs.markEffect(actor, r.id, mark(w));
+      // Only a freshly made effect is ours: one the character already had (stacked or kept) is never marked, so
+      // taking this item off later never removes an effect it did not make.
+      if (r.action === "create") await docs.markEffect(actor, r.id, mark(w));
       return true;
     }
     const src = await docs.resolve(t.uuid);

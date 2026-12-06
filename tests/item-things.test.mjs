@@ -47,12 +47,12 @@ describe("things an item gives (service)", () => {
     id, _source: { system: { equipped, quantity: 1 }, flags: { [M]: { ...(things ? { item: { things } } : {}), ...(granted ? { granted } : {}) } } }
   });
 
-  function setup(actor) {
+  function setup(actor, dropAction = "create") {
     const log = [];
     const svc = createItemThings({
       moduleId: M, readRules: (f) => f?.item ?? null, logger: { error: () => {} },
       skills: { teach: async (_a, uuid, { extra }) => { log.push(["teach", uuid, extra.granted]); return { ok: true }; } },
-      effects: { dropCondition: async (_a, uuid) => { log.push(["effect", uuid]); return { ok: true, id: "fx1" }; } },
+      effects: { dropCondition: async (_a, uuid) => { log.push(["effect", uuid]); return { ok: true, id: "fx1", action: dropAction }; } },
       docs: {
         resolve: async (uuid) => ({ parent: null, toObject: () => ({ _id: "src", name: uuid, system: { equipped: true }, flags: {} }) }),
         create: async (_a, data) => { log.push(["create", data[0]]); return [{ id: "new" }]; },
@@ -106,6 +106,31 @@ describe("things an item gives (service)", () => {
     expect((await setup(on).svc.sync(on)).added).toBe(1);
     const off = { ...actorWith([form("wolf")]), _source: { flags: { [M]: { skills: { schemaVersion: 1, slots: ["wolf"] } } } } };
     expect((await setup(off).svc.sync(off)).added).toBe(0);
+  });
+
+  it("an effect the character already had is not taken over (no mark), and a second giver does not stack it", async () => {
+    const fx = (id, granted) => ({ id, _source: { flags: { [M]: { effect: { template: "Item.t3" }, ...(granted ? { granted } : {}) } } } });
+    // Two items give the same effect; the ring's copy is on the character, so the cloak gives nothing (no restack).
+    const both = actorWith([item("ring", { things: [thing("t3", "effect")] }), item("cloak", { things: [thing("t3", "effect")] })],
+      [fx("fx1", { schemaVersion: 1, item: "ring", thing: "t3" })]);
+    const a = setup(both);
+    expect(await a.svc.sync(both)).toMatchObject({ added: 1, missing: 0 });
+    expect(a.log).toEqual([]);
+    // dropCondition stacked onto an effect it found (not made now): true, but no mark.
+    const b = setup(actorWith([item("cloak", { things: [thing("t3", "effect")] })]), "update");
+    expect(await b.svc.sync(b.actor)).toMatchObject({ added: 1, missing: 0 });
+    expect(b.log).toEqual([["effect", "Item.t3"]]);
+    // The cloak (which owns nothing) comes off: the ring's effect stays.
+    const off = actorWith([item("ring", { things: [thing("t3", "effect")] }), item("cloak", { equipped: false, things: [thing("t3", "effect")] })],
+      [fx("fx1", { schemaVersion: 1, item: "ring", thing: "t3" })]);
+    const c = setup(off);
+    await c.svc.sync(off);
+    expect(c.log.some((x) => x[0] === "removeEffects")).toBe(false);
+    // The ring (single giver, owns its effect) comes off: its effect goes.
+    const solo = actorWith([item("ring", { equipped: false, things: [thing("t3", "effect")] })], [fx("fx1", { schemaVersion: 1, item: "ring", thing: "t3" })]);
+    const d = setup(solo);
+    await d.svc.sync(solo);
+    expect(d.log).toEqual([["removeEffects", ["fx1"]]]);
   });
 
   it("an actor with nothing to do with gifts is left alone", () => {
