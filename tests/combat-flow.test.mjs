@@ -28,7 +28,7 @@ function world({ attack, isGM = true, queue = [], mp = 20 }) {
   const actors = { "Actor.hero": actor("Actor.hero"), "Actor.g1": actor("Actor.g1"), "Actor.g2": actor("Actor.g2") };
   const item = { uuid: "Actor.hero.Item.sword", name: "Iron Sword", actor: actors["Actor.hero"], rules: { combat: { attacks: [attack] } } };
   const store = new Map();
-  const me = { id: isGM ? "gm" : "p1", isGM };
+  const me = { id: isGM ? "gm" : "p1", isGM, isActiveGM: isGM };
   const deps = {
     roll: fakeRoll(queue), statsOf: () => null, defaults: () => defaultCombatDefaults(), rulesOf: (it) => it.rules, logger: { error: vi.fn(), warn: vi.fn() },
     fromUuid: async (u) => (u === item.uuid ? item : actors[u] ?? null), user: () => me, userById: (id) => ({ id, isGM: id === "gm" }),
@@ -176,6 +176,23 @@ describe("combat flow: costs and several targets", () => {
     await w.flow.counter(id, "Actor.g1");
     expect(w.deps.authority.request).toHaveBeenCalledWith(COMBAT_OPS.counter, expect.objectContaining({ actor: "Actor.g1", roll: expect.objectContaining({ total: 12 }) }));
     expect((await w.flow.undo(id, "x|y")).reason).toBe("not-allowed");
+  });
+  it("a second (not active) GM's apply, settle and undo run on the active GM, so two GMs never both apply", async () => {
+    const w = world({ attack: sword(), queue: [14, 10, 1, 2] });
+    const id = (await w.flow.start(w.item, "normal")).message.id;
+    await w.flow.challenge(id, [{ actor: "Actor.g1" }]);
+    await w.flow.counter(id, "Actor.g1");
+    await w.flow.next(id);
+    w.deps.user().isActiveGM = false;
+    w.deps.authority.request.mockResolvedValue({ ok: true, result: { ok: true } });
+    await w.flow.apply(id, "sweep.d1", "Actor.g1");
+    await w.flow.decide(id, "Actor.g1", "win");
+    await w.flow.undo(id, "sweep.d1|Actor.g1");
+    expect(w.deps.authority.request.mock.calls.map((c) => c[0])).toEqual([COMBAT_OPS.apply, COMBAT_OPS.decide, COMBAT_OPS.undo]);
+    expect(w.deps.applyDamage).not.toHaveBeenCalled();
+    w.flow.register();
+    const [, onUndo] = w.deps.authority.register.mock.calls.find((c) => c[0] === COMBAT_OPS.undo);
+    expect((await onUndo({ payload: { message: id, key: "x|y" }, senderId: "p1" })).reason).toBe("not-allowed");
   });
 });
 

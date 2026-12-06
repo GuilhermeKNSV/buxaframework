@@ -18,7 +18,7 @@ import { newSession, readSession, addTargets, setCounter, settleTie, rerollTie, 
  *   defaults(), rulesOf(item), fromUuid(uuid), messages: { create(session, actor), get(id), update(message, session) },
  *   authority, user(), logger }
  */
-export const COMBAT_OPS = Object.freeze({ counter: "combat.counter", apply: "combat.apply" });
+export const COMBAT_OPS = Object.freeze({ counter: "combat.counter", apply: "combat.apply", decide: "combat.decide", undo: "combat.undo" });
 const RESULT_CRIT = new Set(["hit", "range"]);
 
 export function createCombatFlow(deps) {
@@ -33,6 +33,12 @@ export function createCombatFlow(deps) {
     const done = () => { if (chains.get(id) === run) chains.delete(id); };
     run.then(done, done);
     return run;
+  };
+  // Every GM-side write runs on the active GM only (its serial queue), so two GMs pressing at once never both pay or apply.
+  const viaGM = async (op, payload, handler) => {
+    if (user()?.isActiveGM === true) return handler({ payload, senderId: user().id });
+    const res = await authority.request(op, payload);
+    return res.ok ? res.result : { ok: false, reason: res.error };
   };
   const asParts = (costs) => costParts({}, costs.map((cost) => ({ cost: { ...cost, mode: "add" } })));
 
@@ -159,9 +165,7 @@ export function createCombatFlow(deps) {
     let r;
     try { r = await rollPart(f.formula); } catch (error) { logger?.error("counter roll failed", error); return { ok: false, reason: "roll-failed" }; }
     const payload = { message: messageId, actor: actorUuid, roll: r };
-    if (user()?.isGM === true) return onCounter({ payload, senderId: user().id });
-    const res = await authority.request(COMBAT_OPS.counter, payload);
-    return res.ok ? res.result : { ok: false, reason: res.error };
+    return viaGM(COMBAT_OPS.counter, payload, onCounter);
   }
 
   /** GM: record a counter-roll, roll a tie again when the rule says so, then pay the costs that are now due. */
@@ -200,8 +204,11 @@ export function createCombatFlow(deps) {
   /** GM: settle a "GM decides" tie. */
   async function decide(messageId, actorUuid, outcome) {
     if (user()?.isGM !== true) return { ok: false, reason: "not-allowed" };
-    return serial(messageId, () => decideNow(messageId, actorUuid, outcome));
+    return viaGM(COMBAT_OPS.decide, { message: messageId, actor: actorUuid, outcome }, onDecide);
   }
+  const senderIsGM = (senderId) => (deps.userById ? deps.userById(senderId) : null)?.isGM === true;
+  const onDecide = ({ payload, senderId }) => (senderIsGM(senderId)
+    ? serial(payload?.message, () => decideNow(payload.message, payload.actor, payload.outcome)) : { ok: false, reason: "not-allowed" });
   async function decideNow(messageId, actorUuid, outcome) {
     const L = await load(messageId);
     if (L.error) return { ok: false, reason: L.error };
@@ -248,9 +255,7 @@ export function createCombatFlow(deps) {
    */
   async function apply(messageId, part, actorUuid) {
     const payload = { message: messageId, part, actor: actorUuid };
-    if (user()?.isGM === true) return onApply({ payload, senderId: user().id });
-    const res = await authority.request(COMBAT_OPS.apply, payload);
-    return res.ok ? res.result : { ok: false, reason: res.error };
+    return viaGM(COMBAT_OPS.apply, payload, onApply);
   }
 
   const onApply = (a) => serial(a?.payload?.message, () => onApplyNow(a));
@@ -311,8 +316,10 @@ export function createCombatFlow(deps) {
   /** GM: undo one applied part (damage healed back, healing taken back, a steal returned). */
   async function undo(messageId, key) {
     if (user()?.isGM !== true) return { ok: false, reason: "not-allowed" };
-    return serial(messageId, () => undoNow(messageId, key));
+    return viaGM(COMBAT_OPS.undo, { message: messageId, key }, onUndo);
   }
+  const onUndo = ({ payload, senderId }) => (senderIsGM(senderId)
+    ? serial(payload?.message, () => undoNow(payload.message, String(payload.key ?? ""))) : { ok: false, reason: "not-allowed" });
   async function undoNow(messageId, key) {
     const L = await load(messageId);
     if (L.error) return { ok: false, reason: L.error };
@@ -343,6 +350,8 @@ export function createCombatFlow(deps) {
   function register() {
     authority.register(COMBAT_OPS.counter, onCounter);
     authority.register(COMBAT_OPS.apply, onApply);
+    authority.register(COMBAT_OPS.decide, onDecide);
+    authority.register(COMBAT_OPS.undo, onUndo);
   }
 
   return { start, challenge, counter, decide, next, apply, undo, register, load, appliedKey };
