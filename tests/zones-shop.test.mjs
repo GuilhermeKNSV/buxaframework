@@ -67,10 +67,13 @@ describe("shop service", () => {
     const authority = { register: vi.fn() };
     const shop = createShop({ authority, inventory, loot: lootSvc, getEconomy: () => econ, worldItem: world, gateway, logger: { error: () => {} } });
     shop.register();
+    shown = () => loot.items.r1?.price;
     const has = (u) => [...items.values()].filter((i) => i._stats.duplicateSource === `Item.${u}`).reduce((s, i) => s + i.quantity, 0);
     return { shop, has, loot: () => loot, lootSvc, actor, authority };
   }
-  const req = (p = {}) => ({ payload: { sceneId: "s", recordId: "r1", actorUuid: "Actor.a", ...p }, senderId: "player" });
+  // The client sends the price it showed: by default the record's price as it is when the request is made.
+  let shown = () => undefined;
+  const req = (p = {}) => ({ payload: { sceneId: "s", recordId: "r1", actorUuid: "Actor.a", price: shown(), ...p }, senderId: "player" });
 
   it("buys: item arrives, coin broken, change given, record gone", async () => {
     const t = setup({ wallet: { gp: 1 }, price: { amount: 7, mode: "economy", coin: "Item.cp" } });
@@ -149,6 +152,20 @@ describe("shop service", () => {
     await expect(t.shop.handlers.handleBuy(req())).rejects.toThrow("changed");
     expect(flags.wallet.balances).toEqual({ gold: 2 });
     expect(t.has("Dagger")).toBe(0);
+  });
+  it("refuses with price-changed when the GM changed the price after the player saw it (any stock)", async () => {
+    const t = setup({ wallet: {}, price: { amount: 7, mode: "economy", coin: "copper" } });
+    t.loot().items.r1.stock = "unlimited";
+    t.actor._source.flags.buxaframework.wallet = { schemaVersion: 1, balances: { copper: 50 } };
+    const seen = req();
+    await t.shop.handlers.handlePrice({ ...req({ price: { amount: 40, mode: "economy", coin: "copper" }, stock: "unlimited" }), senderId: "gm" });
+    await expect(t.shop.handlers.handleBuy(seen)).rejects.toThrow("price-changed");
+    expect(t.has("Dagger")).toBe(0);
+    expect(t.actor._source.flags.buxaframework.wallet.balances).toEqual({ copper: 50 });
+    // No price sent counts as not seen; the same price (normalised) goes through.
+    await expect(t.shop.handlers.handleBuy(req({ price: undefined }))).rejects.toThrow("price-changed");
+    await t.shop.handlers.handleBuy(req({ price: { coin: "copper", mode: "economy", amount: 40, extra: 1 } }));
+    expect(t.actor._source.flags.buxaframework.wallet.balances).toEqual({ copper: 10 });
   });
   it("only the GM sets prices", async () => {
     const t = setup();

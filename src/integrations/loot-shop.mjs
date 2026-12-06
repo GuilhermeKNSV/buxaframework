@@ -67,7 +67,8 @@ export function createLootShop({ env, shop, sprites, hit, board, openMenu, getEc
   async function buy(rec, sceneId) {
     const actor = myActor();
     if (!actor) return notify("warn", L("BUXA.Shop.NoActor"));
-    const res = await shop.buy({ sceneId, recordId: rec.id, actorUuid: actor.uuid });
+    // The price shown in the menu: the GM refuses the sale if it changed since.
+    const res = await shop.buy({ sceneId, recordId: rec.id, actorUuid: actor.uuid, price: priceOf(rec) });
     if (res.ok) notify("info", F("BUXA.Shop.Bought", { name: res.name, actor: res.actorName }));
     else notify("warn", L(`BUXA.Shop.Why.${res.reason}`) || res.reason);
   }

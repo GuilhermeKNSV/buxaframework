@@ -5651,6 +5651,7 @@
         "no-currency": "That coin is not in the economy any more.",
         "gone": "Someone else bought it.",
         "changed": "It changed meanwhile; try again.",
+        "price-changed": "The price changed; check it and buy again.",
         "bad-price": "Check the price.",
         "for-sale": "Buy it first.",
         "not-allowed": "Not allowed."

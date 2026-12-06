@@ -34,6 +34,9 @@ export function createShop({ authority, inventory, loot, getEconomy, worldItem, 
     });
   }
 
+  /** Two normalised prices (readPrice) are the same. */
+  const samePrice = (a, b) => Boolean(a && b) && a.mode === b.mode && a.amount === b.amount && a.coin === b.coin && a.uuid === b.uuid;
+
   const count = (list) => list.reduce((s, m) => s + (m.quantity ?? 1), 0);
 
   /** Take n of a world item from the actor, from its stacks in order. → undo() */
@@ -113,12 +116,15 @@ export function createShop({ authority, inventory, loot, getEconomy, worldItem, 
     return res;
   }
 
+  /** payload: { sceneId, recordId, actorUuid, price } (price: the record's price as the buyer saw it). */
   async function handleBuy({ payload, senderId }) {
     const scene = F.scene(payload.sceneId) ?? reject("no-scene");
     const { actor } = await requester(payload, senderId, scene);
     const record = lootOf(scene).items[payload.recordId] ?? reject("gone");
     if (!inShop(scene, record)) reject("not-for-sale");
     const price = readPrice(record.price) ?? reject("no-price");
+    // The buyer pays only the price they saw: a GM change since then (any stock) refuses the sale.
+    if (!samePrice(readPrice(payload.price), price)) reject("price-changed");
     const stock = STOCK.includes(record.stock) ? record.stock : "one";
     const got = await inventory.receive(actor, { ...record.data, system: { ...record.data.system, quantity: record.quantity } }, { join: false });
     if (!got.ok) reject(got.reason);
