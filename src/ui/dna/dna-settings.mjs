@@ -1,5 +1,5 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
-import { setActive, forget, readDna } from "../../core/dna/dna.mjs";
+import { setActive, forget } from "../../core/dna/dna.mjs";
 import { endSources } from "../../core/dna/grants.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { notices } from "../base/notices.mjs";
@@ -93,10 +93,12 @@ export function createDnaSettingsClass({ api }, BuxaAppMixin, { env, registry, d
       }
       const end = e.target.closest?.("[data-ds-end]");
       if (end) {
-        const plan = endSources(readDna(this.actor._source?.flags?.[MODULE_ID]?.dna), [end.dataset.dsEnd], [...this.actor.items].map((i) => i.id));
-        // The DNA flag first: if it could not be written, no item is deleted (the flag would still list it).
-        if (!(await this.#save(() => plan.dna, "dna-gm-end"))) return undefined;
-        if (plan.removeIds.length) await this.actor.deleteEmbeddedDocuments("Item", plan.removeIds.filter((x) => this.actor.items.get(x)), { buxa: { via: "dna" } }).catch(() => notices.error(L("BUXA.Dna.Why.failed")));
+        // Planned from the flag as stored at write time (a change made meanwhile is kept). The DNA flag first: if it
+        // could not be written, no item is deleted (the flag would still list it).
+        let plan = null;
+        const have = [...this.actor.items].map((i) => i.id);
+        if (!(await this.#save((d) => (plan = endSources(d, [end.dataset.dsEnd], have)).dna, "dna-gm-end"))) return undefined;
+        if (plan?.removeIds.length) await this.actor.deleteEmbeddedDocuments("Item", plan.removeIds.filter((x) => this.actor.items.get(x)), { buxa: { via: "dna" } }).catch(() => notices.error(L("BUXA.Dna.Why.failed")));
         return undefined;
       }
       const rm = e.target.closest?.("[data-ds-remove]");
