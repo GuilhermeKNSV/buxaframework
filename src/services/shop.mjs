@@ -1,6 +1,6 @@
 import { centerOf } from "../core/loot/records.mjs";
 import { kindOfRegion } from "../core/scene/areas.mjs";
-import { readEconomy, readPrice, coinPayment, priceCurrency, groupOf, readWallet, walletFlag, STOCK } from "../core/economy/economy.mjs";
+import { readEconomy, readPrice, coinPayment, priceCurrency, groupOf, readWallet, walletFlag, walletDelta, revertDelta, STOCK } from "../core/economy/economy.mjs";
 
 /**
  * Shop zones (board 98): ground items inside a Shop zone are for sale. The price lives on the loot record
@@ -88,8 +88,14 @@ export function createShop({ authority, inventory, loot, getEconomy, worldItem, 
       for (const [i, n] of plan.giveBalance.entries()) if (n > 0) balances[list[i].id] = (balances[list[i].id] ?? 0) + n;
       for (const [i, n] of plan.giveItems.entries()) if (n > 0) undos.push(await giveN(actor, list[i].item, n));
       if (useNumbers) {
-        await writeWallet(actor, balances);
-        undos.push(() => writeWallet(actor, before));
+        // Written and refunded as a change against the wallet as it is then, not as the whole earlier balance, so a
+        // wallet change made elsewhere meanwhile (Convert, Exchange, a GM edit) is never overwritten.
+        const delta = walletDelta(before, balances);
+        const spend = Object.fromEntries(Object.entries(delta).map(([id, d]) => [id, -d]));
+        const now = readWallet(actor._source?.flags?.buxaframework?.wallet);
+        if (Object.entries(delta).some(([id, d]) => (now[id] ?? 0) + d < 0)) reject("cannot-afford");
+        await writeWallet(actor, revertDelta(now, spend));
+        undos.push(() => writeWallet(actor, revertDelta(readWallet(actor._source?.flags?.buxaframework?.wallet), delta)));
       }
     } catch (err) {
       for (const u of undos.reverse()) await u().catch((e) => logger.error("shop payment rollback failed", e));
@@ -147,7 +153,7 @@ export function createShop({ authority, inventory, loot, getEconomy, worldItem, 
   }
 
   // One sale at a time: the wallet is read, then written whole, so two buys at once (a double click) would both read
-  // the same balance: paid once, delivered twice (and a refund would write back the old balance).
+  // the same balance: paid once, delivered twice.
   let sales = Promise.resolve();
   const oneAtATime = (req) => {
     const run = sales.then(() => handleBuy(req));

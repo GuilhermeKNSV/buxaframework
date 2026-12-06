@@ -127,7 +127,21 @@ describe("shop service", () => {
     mixed.actor._source.flags.buxaframework.wallet = { schemaVersion: 1, balances: { gold: 5 } };
     await mixed.shop.handlers.handleBuy(req());
     expect(mixed.has("bar")).toBe(1);
-    expect(mixed.actor._source.flags.buxaframework.wallet.balances).toEqual({ gold: 0 });
+    expect(mixed.actor._source.flags.buxaframework.wallet.balances).toEqual({});
+  });
+  it("a failed sale refunds only what it took: wallet changes made meanwhile stay", async () => {
+    const t = setup({ wallet: { gp: 1 }, price: { amount: 7, mode: "economy", coin: "Item.cp" } });
+    const flags = t.actor._source.flags.buxaframework;
+    t.actor.update.mockImplementation(async (u) => {
+      flags.wallet = u["flags.buxaframework.wallet"];
+      if (t.actor.update.mock.calls.length > 1) return;
+      // Meanwhile: the GM gives 2 gold, and the record changes so the sale fails after paying.
+      flags.wallet = { schemaVersion: 1, balances: { ...flags.wallet.balances, gold: 2 } };
+      t.loot().items.r1 = { ...t.loot().items.r1, rev: 9 };
+    });
+    await expect(t.shop.handlers.handleBuy(req())).rejects.toThrow("changed");
+    expect(flags.wallet.balances).toEqual({ gold: 2 });
+    expect(t.has("Dagger")).toBe(0);
   });
   it("only the GM sets prices", async () => {
     const t = setup();

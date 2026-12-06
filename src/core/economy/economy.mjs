@@ -79,6 +79,26 @@ export function readWallet(flag) {
 }
 export const walletFlag = (balances) => ({ schemaVersion: WALLET_VERSION, balances });
 
+/** What changed between two balances ({ [id]: after - before }, zeros left out). */
+export function walletDelta(before, after) {
+  const out = {};
+  for (const id of new Set([...Object.keys(before), ...Object.keys(after)])) {
+    const d = (after[id] ?? 0) - (before[id] ?? 0);
+    if (d) out[id] = d;
+  }
+  return out;
+}
+
+/** Undoes a delta on the current balances (never below zero), keeping changes made elsewhere meanwhile. */
+export function revertDelta(current, delta) {
+  const out = { ...current };
+  for (const [id, d] of Object.entries(delta)) {
+    const n = Math.max(0, (out[id] ?? 0) - d);
+    if (n) out[id] = n; else delete out[id];
+  }
+  return out;
+}
+
 /**
  * Exchange inside a group. amount of `from` → as much of `to` as it makes; what can't make a whole one stays.
  * → { ok, get, spend, left } | { ok: false, reason: "not-linked" | "bad-amount" | "too-little" }
