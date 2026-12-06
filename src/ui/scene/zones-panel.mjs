@@ -156,7 +156,8 @@ export function createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage, n
     }
     if (t.closest?.("[data-zp-remove]")) {
       const ok = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Area.Remove") }, content: `<p>${esc(F("BUXA.Area.RemoveAsk", { name: r.name }))}</p>` });
-      if (ok) { await r.delete(); picked = null; draw(); }
+      // A linked teleport frees its partner first, or the partner keeps asking players to jump to a zone that is gone.
+      if (ok) { if (links && flagsOf(r).zone) await links.unlink(r); await r.delete(); picked = null; draw(); }
     }
     return undefined;
   }
