@@ -1,6 +1,6 @@
 import { isPlainObject } from "../deep.mjs";
 import { readFog } from "./fog.mjs";
-import { RARITY_HEX } from "../rarity.mjs";
+import { RARITY_HEX, RARITIES } from "../rarity.mjs";
 
 /**
  * Skill trees (board 59, owner 2026-11-14). Pure. Built for small trees and very large ones (thousands of nodes).
@@ -132,7 +132,7 @@ export function readNode(id, n) {
   return {
     id, x: num(n.x), y: num(n.y),
     size: pick(n.size, SIZES, "sm"), shape: pick(n.shape, SHAPES, "square"),
-    img: str(n.img, 400), label: str(n.label, TREE_LIMITS.name), color: color(n.color), rarity: str(n.rarity, 20) || "common",
+    img: str(n.img, 400), label: str(n.label, TREE_LIMITS.name), color: color(n.color), rarity: pick(n.rarity, RARITIES, "common"),
     start: n.start === true, lore: str(n.lore, TREE_LIMITS.text),
     ranks: ranks.length ? ranks : [{ cost: 1, rewards: [] }],
     needs: (Array.isArray(n.needs) ? n.needs : []).slice(0, TREE_LIMITS.needs).map(readNeed).filter(Boolean),
@@ -150,7 +150,7 @@ export function readNode(id, n) {
 export function nodeColor(node, treeColor = "#d9b25a") {
   if (node?.color) return node.color;
   const r = node?.rarity;
-  return r && r !== "common" && RARITY_HEX[r] ? RARITY_HEX[r] : treeColor || "#d9b25a";
+  return r && r !== "common" && Object.hasOwn(RARITY_HEX, r) ? RARITY_HEX[r] : treeColor || "#d9b25a";
 }
 
 export function readTree(flag) {
