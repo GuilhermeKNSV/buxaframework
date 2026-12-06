@@ -65,6 +65,7 @@ zero-width boxes). This check exists so those never reach the owner again.
 - Buxa settings window: `node tools/preview-settings-window.mjs`
 - New item / New effect window: `node tools/preview-new-document.mjs`
 - Party Sheet Skill trees tab (board 64 section 5: GM cards, assign picker, player view, tree opened, empty): `node tools/preview-party-trees.mjs`
+- Zones panel teleport card and the link picker (board 115 B): `node tools/preview-teleport-links.mjs`
 - Then: `npm test` and `npm run check`
 
 ## New UI surface?

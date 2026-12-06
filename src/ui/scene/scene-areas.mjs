@@ -2,6 +2,7 @@ import { MODULE_ID } from "../../data/module.mjs";
 import { AREA_COLORS, areaFlag, kindOfRegion, samplePath, firstForbidden } from "../../core/scene/areas.mjs";
 import { createNamedZones } from "./named-zones.mjs";
 import { createZonesPanel } from "./zones-panel.mjs";
+import { createTeleportLinks } from "./teleport-link.mjs";
 
 /**
  * Zones of a scene (board 98): the Zones tool in the scene's left toolbar (GM), roleplay zones (only moving inside),
@@ -75,7 +76,9 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
   }
 
   // Board 104 A: the Zones panel (ui/scene/zones-panel) while the tool is on.
-  const panel = createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage: () => stage, next: { get: () => nextKind, set: (k) => { nextKind = k; } } });
+  // Board 115 B: teleport links are made in the panel.
+  const links = createTeleportLinks({ env, gateway, L, F, notify: (type, text) => (type === "warn" ? notify?.warn?.(text) : notify?.info?.(text)) });
+  const panel = createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage: () => stage, links, next: { get: () => nextKind, set: (k) => { nextKind = k; } } });
   function toggleUi(on) { if (on) panel.open(); else panel.close(); }
   const draw = () => panel.draw();
   /** The panel's X leaves the Zones tool (back to Tokens), which also closes the panel. */

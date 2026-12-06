@@ -1,6 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { readZone, zoneRef, storedRef, crossScene, parseRegionUuid, linkPlanAcross, zoneTargets, usersToPull, ZONE_VERSION } from "../src/core/scene/zones.mjs";
-import { zoneSection } from "../src/ui/gm/zone-panel.mjs";
+import { readZone, zoneRef, storedRef, crossScene, parseRegionUuid, linkPlanAcross, usersToPull, ZONE_VERSION } from "../src/core/scene/zones.mjs";
 import { createTeleportZones } from "../src/integrations/teleport-zones.mjs";
 
 const flag = (to, extra = {}) => ({ schemaVersion: ZONE_VERSION, to, type: "ask", text: "", button: "", fade: false, ...extra });
@@ -34,24 +33,6 @@ describe("teleport zones across scenes: links", () => {
     const all = new Map([["Scene.A.Region.a", { sceneId: "A", zone: null }], ["Scene.A.Region.b", { sceneId: "A", zone: null }]]);
     const w = linkPlanAcross(all, "Scene.A.Region.a", flag("b"));
     expect(w).toEqual({ "Scene.A.Region.a": flag("b"), "Scene.A.Region.b": flag("a") });
-  });
-});
-
-describe("the drawer's Goes to list", () => {
-  it("this scene first, then other scenes by name; never the zone itself", () => {
-    const g = zoneTargets([
-      { id: "B", name: "Cave", regions: [{ id: "c", name: "Entrance" }] },
-      { id: "A", name: "Town", regions: [{ id: "a", name: "Door" }, { id: "b", name: "Well" }] },
-      { id: "C", name: "Empty", regions: [] }
-    ], "A", "a", "This scene");
-    expect(g).toEqual([{ label: "This scene", here: true, opts: [{ value: "b", name: "Well" }] }, { label: "Cave", here: false, opts: [{ value: "Scene.B.Region.c", name: "Entrance" }] }]);
-  });
-  it("renders one group per scene with the current link selected", () => {
-    const esc = (s) => String(s);
-    const rows = [{ id: "a", name: "Door", zone: readZone(flag("Scene.B.Region.c")), toName: "Cave · Entrance" }];
-    const html = zoneSection({ rows, open: "a", L: (k) => k, esc, targets: () => [{ label: "This scene", opts: [] }, { label: "Cave", opts: [{ value: "Scene.B.Region.c", name: "Entrance" }] }] });
-    expect(html).toContain('<optgroup label="Cave"><option value="Scene.B.Region.c" selected>Entrance</option></optgroup>');
-    expect(html).toContain("Cave · Entrance");
   });
 });
 
@@ -92,28 +73,5 @@ describe("GM: moving a token to another scene", () => {
   it("refuses a jump the zone does not link to, or a token the player does not own", async () => {
     expect(await world({ link: "Scene.B.Region.other" }).tp.crossNow(payload, "p1")).toEqual({ ok: false, reason: "no-link" });
     expect(await world({ owner: false }).tp.crossNow(payload, "p1")).toEqual({ ok: false, reason: "not-owner" });
-  });
-});
-
-describe("GM drawer: which scene's zones", () => {
-  const region = (id, name, parent, to) => ({ id, name, uuid: `Scene.${parent.id}.Region.${id}`, parent, _source: { flags: to ? { buxaframework: { zone: flag(to) } } : {} } });
-  // Like a Foundry Collection: get by id, iterate the documents.
-  const coll = (docs, extra = {}) => Object.assign(new Map(docs.map((d) => [d.id, d])), { [Symbol.iterator]() { return this.values(); } }, extra);
-  function make(viewed, canvasScene) {
-    const den = { id: "D", name: "Den" };
-    den.regions = coll([region("d1", "Door", den, "Scene.V.Region.v1")]);
-    const village = { id: "V", name: "Village" };
-    village.regions = coll([region("v1", "Gate", village, "Scene.D.Region.d1")]);
-    const scenes = coll([den, village], { viewed: viewed === "D" ? den : viewed === "V" ? village : null });
-    const env = { document: {}, game: { user: { id: "gm", isGM: true }, users: [], scenes }, canvas: { scene: canvasScene === "D" ? den : canvasScene === "V" ? village : null }, foundry: { utils: {} }, Hooks: { on() {} }, setTimeout };
-    return createTeleportZones({ env, gateway: {}, L: (k) => k, F: (k) => k, notify: vi.fn() });
-  }
-  it("lists the scene being viewed, even before its canvas is ready", () => {
-    expect(make("V", "D").rows().map((r) => [r.name, r.toName])).toEqual([["Gate", "Den · Door"]]);
-    // The viewed scene is "this scene"; the active one is just another scene.
-    expect(make("V", "D").targets("v1")).toEqual([{ label: "Den", here: false, opts: [{ value: "Scene.D.Region.d1", name: "Door" }] }]);
-  });
-  it("shows nothing (instead of breaking) while no scene is viewed", () => {
-    expect(make(null, null).rows()).toEqual([]);
   });
 });

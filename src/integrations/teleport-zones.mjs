@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../data/module.mjs";
-import { readZone, zoneFromForm, enteredZones, leftZones, relativeOffset, zoneRows, zoneRef, parseRegionUuid, linkPlanAcross, zoneTargets, usersToPull } from "../core/scene/zones.mjs";
+import { readZone, enteredZones, leftZones, relativeOffset, zoneRef, parseRegionUuid, usersToPull } from "../core/scene/zones.mjs";
 
 export const ZONE_OP = "zone.teleport";
 
@@ -13,9 +13,10 @@ export const ZONE_OP = "zone.teleport";
  * and delete tokens, so a player's jump is done by the active GM (authority channel), who checks the link, moves the
  * token and pulls the player (and players who were only watching it) to the other scene, like Foundry's Teleport.
  *
- * deps: { env, gateway, authority?, L, F, notify }
+ * Linking is made in the Zones panel (board 115 B, ui/scene/teleport-link.mjs).
+ * deps: { env, authority?, L, notify }
  */
-export function createTeleportZones({ env, gateway, authority = null, L, F, notify }) {
+export function createTeleportZones({ env, authority = null, L, notify }) {
   const doc = env.document;
   const inside = new Map(); // tokenId → Set of zone region ids the token stands in
   let ui = null; // { el, tokenId, zoneId }
@@ -183,45 +184,5 @@ export function createTeleportZones({ env, gateway, authority = null, L, F, noti
     env.Hooks.on("deleteToken", (t) => { inside.delete(t.id); if (ui?.tokenId === t.id) close(); });
   }
 
-  /* GM drawer: list, link and configure. */
-  // The scene the GM is looking at (set as soon as a view starts, before the canvas is ready), not the active one.
-  const viewed = () => env.game.scenes?.viewed ?? scene();
-  const nameOfRegion = (r) => r?.name || L("BUXA.Zone.Unnamed");
-  /** A link's name in the drawer: the region, with its scene when it is another one. */
-  const linkName = (to, here) => {
-    const r = here ? regionAt(zoneRef(to, here.id)) : null;
-    if (!r) return L("BUXA.Zone.Gone");
-    return r.parent?.id === here.id ? nameOfRegion(r) : `${r.parent.navName || r.parent.name} · ${nameOfRegion(r)}`;
-  };
-  const rows = () => {
-    const here = viewed();
-    if (!here) return [];
-    const zones = zonesOf(here);
-    return zoneRows(zones, (id) => nameOfRegion(zones.get(id)?.doc)).map((row) => (row.zone ? { ...row, toName: linkName(row.zone.to, here) } : row));
-  };
-  /** "Goes to": this scene's regions, then every other scene's (owner 2026-12-05). */
-  const targets = (selfId) => {
-    const here = viewed();
-    const scenes = [...(env.game.scenes ?? [])].map((s) => ({ id: s.id, name: s.navName || s.name, regions: [...(s.regions ?? [])].map((r) => ({ id: r.id, name: nameOfRegion(r) })) }));
-    return zoneTargets(scenes, here?.id, selfId, L("BUXA.Zone.ThisScene"));
-  };
-  async function save(id, input) {
-    const here = viewed();
-    const r = here?.regions?.get(id);
-    if (!r) return notify("warn", L("BUXA.Zone.Gone"));
-    const name = typeof input.name === "string" ? input.name.trim().slice(0, 80) : "";
-    if (name && name !== r.name) await gateway.update(r, { name }, { context: { action: "zone-name" } });
-    const next = zoneFromForm(input);
-    // Every region of every scene, so a link to another scene is set on both ends.
-    const all = new Map();
-    for (const s of env.game.scenes ?? []) for (const reg of s.regions ?? []) all.set(reg.uuid, { sceneId: s.id, zone: readZone(reg._source?.flags?.[MODULE_ID]?.zone), doc: reg });
-    const writes = linkPlanAcross(all, r.uuid, next);
-    for (const [uuid, flag] of Object.entries(writes)) {
-      const d = all.get(uuid)?.doc;
-      if (d) await gateway.updateFlag(d, "zone", () => flag, { context: { action: "zone-link" } });
-    }
-    notify("info", next ? F("BUXA.Zone.Linked", { a: name || r.name, b: linkName(next.to, here) }) : L("BUXA.Zone.Off"));
-  }
-
-  return { mount, rows, targets, save, close, crossNow };
+  return { mount, close, crossNow };
 }

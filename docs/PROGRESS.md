@@ -1,5 +1,7 @@
 # Progress
 
+- 2026-12-05 Board 115 B (owner pick): teleport links are made in the Zones panel. A teleport zone shows Goes to as a card (map picture, map · zone) or + Pick where it leads; the picker lists maps (search by map or zone name) and draws the chosen map with its zones (no map loads); a click links both ways, a taken zone asks before moving its link, the freed partner stays a teleport zone. Ask / Button / Black screen chips, the shown text, Go there. GM drawer teleport form removed (ui/gm/zone-panel.mjs gone). Files: core/scene/link-picker.mjs, ui/scene/teleport-link.mjs, ui/scene/teleport-editor.mjs, styles/features/teleport-links.css; preview tools/preview-teleport-links.mjs. Tests: teleport-links.
+
 - 2026-12-05 Equip/config pass: copies (move, split, drop to map, loot, unpack, trade) drop Buxa's equip mark too (core/equipment/equip-mark notWorn), so a copied Loot item no longer counts as worn. Configure: the name is trimmed on save; Save for all after Clear item drops the world item's old dnd5e type. World scan (read-only copy): 249 Buxa items all valid; 9 slotted = 9 equipped.
 
 - 2026-12-05 HP drop is a hit: a lower HP typed on the sheet, token card (damage mode) or GM shortcut goes through dnd5e applyDamage, so DR / damage taken % / temp HP apply (ui/base/hp-drop.mjs, world setting hpDropIsDamage, default on, in Combat). Sweep fix: item gives (things) follow forms on/off like bonuses, and re-sync when forms or DNA change. Tests: hp-drop, item-things.

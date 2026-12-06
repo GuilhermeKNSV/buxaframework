@@ -27,11 +27,10 @@ const ICON = {
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
   effects: '<path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/>', checkScene: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M9 11l1.5 1.5L13.5 9"/>', layout: '<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>'
 };
-import { zoneSection } from "./zone-panel.mjs";
 
 const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
-export function createGmDrawer({ env, tools, reveal, zones = null, summons = null, stage = null, buttons = null, hideRolls = null, act = async () => null, selection = () => [], form = () => null, sceneState = () => ({}), charTools = () => ["award", "levelUp", "levelDown", "refill", "shortRest", "longRest"] }) {
+export function createGmDrawer({ env, tools, reveal, summons = null, stage = null, buttons = null, hideRolls = null, act = async () => null, selection = () => [], form = () => null, sceneState = () => ({}), charTools = () => ["award", "levelUp", "levelDown", "refill", "shortRest", "longRest"] }) {
   const doc = env.document;
   const L = (k) => env.game.i18n.localize(k);
   let tab = "items";
@@ -66,7 +65,7 @@ export function createGmDrawer({ env, tools, reveal, zones = null, summons = nul
     if (tab === "fx") return `${picked()}${row("applyFx")}${row("clearFx")}`;
     if (tab === "scene") {
       const s = sceneState();
-      return `<span class="bxf-gmd__cap">${L("BUXA.Gm.Rules")}</span><button type="button" class="bxf-gmd__tool" data-gmt="looting" aria-pressed="${s.looting === true}"><span><b>${L("BUXA.Gm.Tool.looting")}</b><small>${L(s.looting ? "BUXA.Gm.On" : "BUXA.Gm.Off")}</small></span><i class="bxf-gmd__switch${s.looting ? " is-on" : ""}" aria-hidden="true"></i></button>${row("distance")}<span class="bxf-gmd__cap">${L("BUXA.Gm.Tokens")}</span>${row("vision")}<span class="bxf-gmd__cap">${L("BUXA.Gm.Check")}</span>${tool("checkScene")}${zones ? zoneSection({ rows: zones.rows(), open: opened?.startsWith?.("zone:") ? opened.slice(5) : null, targets: zones.targets, L, esc }) : ""}${buttons ? buttonList() : ""}${stage ? stageList() : ""}${summons ? summonList() : ""}`;
+      return `<span class="bxf-gmd__cap">${L("BUXA.Gm.Rules")}</span><button type="button" class="bxf-gmd__tool" data-gmt="looting" aria-pressed="${s.looting === true}"><span><b>${L("BUXA.Gm.Tool.looting")}</b><small>${L(s.looting ? "BUXA.Gm.On" : "BUXA.Gm.Off")}</small></span><i class="bxf-gmd__switch${s.looting ? " is-on" : ""}" aria-hidden="true"></i></button>${row("distance")}<span class="bxf-gmd__cap">${L("BUXA.Gm.Tokens")}</span>${row("vision")}<span class="bxf-gmd__cap">${L("BUXA.Gm.Check")}</span>${tool("checkScene")}${buttons ? buttonList() : ""}${stage ? stageList() : ""}${summons ? summonList() : ""}`;
     }
     return `<span class="bxf-gmd__cap">${L("BUXA.Gm.Open")}</span>${tool("settings")}${tool("effects")}${tool("layout")}`;
   }
@@ -154,7 +153,6 @@ export function createGmDrawer({ env, tools, reveal, zones = null, summons = nul
       const t = e.target.closest("[data-gmtab]");
       if (t) { tab = t.dataset.gmtab; opened = null; draw(); return; }
       if (e.target.closest("[data-gmcancel]")) { opened = null; draw(); return; }
-      // Owner 2026-11-29: a teleport zone opens its form.
       const hs = e.target.closest("[data-hide], [data-hide-x], [data-hide-pick]");
       if (hs && hideRolls) { Promise.resolve(hs.dataset.hide ? hideRolls.toggle(hs.dataset.hide) : hs.dataset.hideX ? hideRolls.unpick(hs.dataset.hideX) : hideRolls.pick()).then(() => draw()); return; }
       const br = e.target.closest("[data-btn-row]");
@@ -163,8 +161,6 @@ export function createGmDrawer({ env, tools, reveal, zones = null, summons = nul
       if (sa && stage) { Promise.resolve(stage[sa.dataset.stageAct]?.(sa.dataset.id)).then(() => draw()); return; }
       const sx = e.target.closest("[data-summon-x]");
       if (sx && summons) { summons.dismissById(sx.dataset.summonX).then(draw); return; }
-      const z = e.target.closest("[data-zone]");
-      if (z) { opened = opened === `zone:${z.dataset.zone}` ? null : `zone:${z.dataset.zone}`; draw(); return; }
       const b = e.target.closest("[data-gmt]");
       if (!b || b.dataset.held) return;
       const k = b.dataset.gmt;
@@ -178,7 +174,6 @@ export function createGmDrawer({ env, tools, reveal, zones = null, summons = nul
       const f = e.target.closest("[data-gmform]");
       if (!f) return;
       e.preventDefault();
-      if (f.dataset.gmform === "zone") { const d = Object.fromEntries(new FormData(f).entries()); opened = null; zones.save(d.id, d).then(draw); return; }
       run(f.dataset.gmform, Object.fromEntries(new FormData(f).entries()));
     });
     // Reveal every item: only while held (GM only).

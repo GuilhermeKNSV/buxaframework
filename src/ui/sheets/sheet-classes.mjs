@@ -368,7 +368,7 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
   // Board 95: forms (a skill type that switches a state on).
   const forms = itemUse && progression ? setupForms({ env, gateway, itemUse, progression, effects, skills, looks }) : null;
   // Board 98: the Zones tool, roleplay zones (nothing used inside) and forbidden zones.
-  const areas = createSceneAreas({ env, gateway, L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), notify: { warn: (t) => notices.warn(t) } });
+  const areas = createSceneAreas({ env, gateway, L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), notify: { warn: (t) => notices.warn(t), info: (t) => notices.info(t) } });
   areas.mount();
   // Board 103: roleplay zones get visual-novel scenes (set up per zone, shown live by the GM).
   const stage = setupStage({ env, gateway, applications, BuxaAppMixin, kindOf: areas.kindOf });
