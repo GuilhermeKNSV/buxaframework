@@ -30,8 +30,11 @@ export function readEconomy(raw) {
     const seen = new Set();
     for (const c of raw.coins.slice(0, ECON_LIMITS.currencies)) {
       if (!isPlainObject(c) || typeof c.uuid !== "string" || !c.uuid) continue;
-      let id = slug(c.name);
+      const base = slug(c.name);
+      let id = base;
       while (seen.has(id)) id = `${id}-2`;
+      // Past ID's 40 characters a v2 read drops it: a numbered suffix instead (ids that fit stay, wallets use them).
+      for (let n = 2; id.length > 40 || seen.has(id); n++) id = `${base}-${n}`;
       seen.add(id);
       out.currencies.push({ id, name: String(c.name ?? "?").slice(0, 60), img: typeof c.img === "string" ? c.img : "", color: "#f2ca43", group: "coins",
         per: out.currencies.length === 0 ? 1 : int(c.per, 2, ECON_LIMITS.per, 10), item: c.uuid, rate: 1, convert: true, active: true });
