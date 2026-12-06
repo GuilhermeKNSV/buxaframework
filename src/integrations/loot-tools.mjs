@@ -110,11 +110,15 @@ export function createLootTools({ env, loot, sprites, hit, notify, L, F }) {
       const recordIds = [...picked];
       // Owner 2026-11-29: invisible / visible and lock / unlock too.
       const mark = { invisible: ["invisible", true], visible: ["invisible", false], lock: ["locked", true], unlock: ["locked", false] }[kind];
-      const res = kind === "clear"
-        ? await loot.clear({ sceneId: scene().id, recordIds })
-        : mark ? await loot.mark({ sceneId: scene().id, recordIds, field: mark[0], value: mark[1] })
-          : await loot.quiet({ sceneId: scene().id, recordIds, quiet: kind === "hide" });
-      if (!res.ok) return notify("warn", tr(`BUXA.Gm.Why.${res.reason}`, res.reason));
+      let res;
+      try {
+        res = kind === "clear"
+          ? await loot.clear({ sceneId: scene().id, recordIds })
+          : mark ? await loot.mark({ sceneId: scene().id, recordIds, field: mark[0], value: mark[1] })
+            : await loot.quiet({ sceneId: scene().id, recordIds, quiet: kind === "hide" });
+      } catch (error) { console.error("Buxa | GM loot tool failed", error); res = { ok: false, reason: "write-failed" }; }
+      // A failed Confirm can be tried again.
+      if (!res?.ok) { btn.disabled = false; return notify("warn", tr(`BUXA.Gm.Why.${res?.reason}`, res?.reason)); }
       notify("info", F(`BUXA.Gm.Done.${kind}`, { n: recordIds.length }));
       stop();
     };
