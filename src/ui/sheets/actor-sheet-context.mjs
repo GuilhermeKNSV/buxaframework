@@ -134,9 +134,11 @@ function breakdownOf(def, st, L, F, sign, linkedProfs = []) {
   }
   if (r.enabled && st.claimed) value.push({ label: F("BUXA.Sheet.BD.Cycles", { n: st.claimed }), detail: L("BUXA.Sheet.BD.CyclesDetail"), value: `−${st.claimed * r.maxPoints}` });
   const modifier = [];
-  if (def.modifier.enabled) modifier.push({ label: L("BUXA.Sheet.BD.FromValue"), detail: F("BUXA.Sheet.BD.EveryN", { n: def.modifier.every }), value: sign(Math.floor(st.value / def.modifier.every)) });
+  const every = def.modifier.every > 0 ? def.modifier.every : 0; // every <= 0: no modifier steps (no divide by zero)
+  const steps = every ? Math.floor(st.value / every) : 0;
+  if (def.modifier.enabled && every) modifier.push({ label: L("BUXA.Sheet.BD.FromValue"), detail: F("BUXA.Sheet.BD.EveryN", { n: every }), value: sign(steps) });
   else modifier.push({ label: L("BUXA.Sheet.BD.NoModifier"), detail: "", value: "+0" });
-  if (st.modCap !== null && Math.floor(st.value / def.modifier.every) > st.modCap) modifier.push({ label: L("BUXA.Sheet.BD.Capped"), detail: F("BUXA.Sheet.BD.CappedDetail", { n: st.claimed }), value: sign(st.modCap) });
+  if (st.modCap !== null && steps > st.modCap) modifier.push({ label: L("BUXA.Sheet.BD.Capped"), detail: F("BUXA.Sheet.BD.CappedDetail", { n: st.claimed }), value: sign(st.modCap) });
   // Items and effects that change the modifier itself (items R29, effects R9), on top of the cap.
   for (const s of st.modSources ?? []) modifier.push({ label: s.name, img: s.img, detail: s.label ?? (s.effect ? L("BUXA.Sheet.BD.Effect") : ""), value: s.mode === "percent" ? `${sign(s.value)}%` : sign(s.value), item: true, uuid: s.effect ? null : s.uuid });
   const dice = [{ label: L("BUXA.Sheet.BD.BaseDie"), detail: "", value: "1" }];
@@ -165,6 +167,7 @@ export function drView(show, base, fixed, bonus = [], format = (k) => k) {
 }
 
 export function resourceBreakdown(r, localize) {
+  if (!r) return { title: "", rows: [], total: "" };
   const sign = (n) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`);
   const rows = [{ label: localize("BUXA.Sheet.BaseMax"), value: String(r.baseMax) }];
   for (const s of r.sources ?? []) {

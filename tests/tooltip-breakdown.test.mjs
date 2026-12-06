@@ -43,4 +43,8 @@ describe("resource breakdown (items R85)", () => {
     ]);
     expect(b.total).toBe("30 / 55");
   });
+
+  it("a missing resource gives an empty breakdown instead of crashing", () => {
+    expect(resourceBreakdown(undefined, L)).toEqual({ title: "", rows: [], total: "" });
+  });
 });
