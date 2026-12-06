@@ -179,6 +179,27 @@ describe("bags on actors (M6; storage R15–R24)", () => {
     expect([...base.map.values()].reduce((n, d) => n + d._source.system.quantity, 0)).toBe(5);
   });
 
+  it("on the party, a used-up recharge material goes through the GM queue, never shrinking the stack twice", async () => {
+    const logger = silentLogger();
+    const gateway = createWriteGateway({ moduleId: M, deleteOperator: () => new ForcedDeletion(), logger });
+    const base = setup("simple");
+    const handlers = {};
+    const authority = { register: (op, fn) => { handlers[op] = fn; }, request: async (op, payload) => ({ ok: true, result: await handlers[op]({ payload, senderId: "p1" }) }) };
+    base.actor.testUserPermission = () => true;
+    base.actor.documentName = "Actor";
+    const inv = createInventory({ gateway, getConfig: () => ({ ...defaultInventoryConfig(), mode: "simple", columns: 4, rows: 3, slots: 8 }),
+      docs: { create: async (_a, list) => list.map((d) => base.addItem(d.name, d)), remove: async (_a, ids) => ids.forEach((id) => base.map.delete(id)) },
+      logger, authority, isShared: () => true, resolveActor: () => base.actor, userOf: () => ({ id: "p1" }) });
+    inv.register();
+    const dust = base.addItem("Dust", { system: { quantity: 5 }, flags: stackRules("dustC", 50) });
+    const spy = vi.spyOn(authority, "request");
+    const res = await Promise.all([inv.consume(base.actor, dust.id, 1), inv.takeOut(base.actor, dust.id, 2)]);
+    expect(spy).toHaveBeenCalledWith("inventory.consume", expect.objectContaining({ itemId: dust.id, quantity: 1 }));
+    expect(res.map((r) => r.ok)).toEqual([true, true]);
+    expect(base.map.get(dust.id)._source.system.quantity).toBe(2);
+    expect(await inv.consume(base.actor, dust.id, 3)).toEqual({ ok: false, reason: "bad-amount" });
+  });
+
   it("owner 2026-11-27: on the party, moves go through the GM one at a time, so two players never land in the same square", async () => {
     const logger = silentLogger();
     const gateway = createWriteGateway({ moduleId: M, deleteOperator: () => new ForcedDeletion(), logger });

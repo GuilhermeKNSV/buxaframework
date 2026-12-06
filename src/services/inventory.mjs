@@ -206,6 +206,10 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
       const actor = own(payload, senderId);
       return actor ? serial(stackKey(actor), () => splitNow(actor, payload.itemId, payload.amount)) : { ok: false, reason: "not-allowed" };
     });
+    authority.register("inventory.consume", ({ payload, senderId }) => {
+      const actor = own(payload, senderId);
+      return actor ? consumeNow(actor, payload.itemId, payload.quantity) : { ok: false, reason: "not-allowed" };
+    });
     authority.register("inventory.merge", ({ payload, senderId }) => {
       const actor = own(payload, senderId);
       return actor ? serial(stackKey(actor), () => mergeNow(actor, payload.sourceId, payload.targetId)) : { ok: false, reason: "not-allowed" };
@@ -308,6 +312,19 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   function takeOut(actor, itemId, quantity) {
     return serial(stackKey(actor), () => takeOutNow(actor, itemId, quantity));
   }
+
+  /**
+   * Use up `quantity` of an item for good (a recharge material): nothing travels anywhere. On a shared actor (the
+   * party) it runs on the GM, in the same queue as gives and drops, so two players never shrink the same stack twice.
+   */
+  function consume(actor, itemId, quantity) {
+    if (sharedViaGm(actor)) return askGm("inventory.consume", { actorUuid: actor.uuid, itemId, quantity });
+    return consumeNow(actor, itemId, quantity);
+  }
+  const consumeNow = async (actor, itemId, quantity) => {
+    const out = await takeOut(actor, itemId, quantity);
+    return out.ok ? { ok: true } : { ok: false, reason: out.reason };
+  };
 
   async function takeOutNow(actor, itemId, quantity) {
     const item = find(actor, itemId);
@@ -460,5 +477,5 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
   const previewSpot = (actor, model, prefer) => findSpot(board(actor), model, { prefer, rot: 0 });
 
   if (!logger) throw new Error("inventory service needs a logger");
-  return { register, routed, onShared, isShared: (a) => Boolean(a && isShared(a)), setActorConfig: (fn) => { actorConfig = fn; }, setActorLayout: (fn) => { actorLayout = typeof fn === "function" ? fn : null; }, board, equipment, context, flagOf, revOf, itemsOf, modelOf, move, merge, split, receive, takeOut, autoPack, previewSpot, bagBoards, bagsOf, moveToBag, packedView };
+  return { register, routed, onShared, isShared: (a) => Boolean(a && isShared(a)), setActorConfig: (fn) => { actorConfig = fn; }, setActorLayout: (fn) => { actorLayout = typeof fn === "function" ? fn : null; }, board, equipment, context, flagOf, revOf, itemsOf, modelOf, move, merge, split, receive, takeOut, consume, autoPack, previewSpot, bagBoards, bagsOf, moveToBag, packedView };
 }
