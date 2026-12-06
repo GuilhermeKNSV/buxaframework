@@ -97,8 +97,40 @@ export function exchangePlan(econ, fromId, toId, amount) {
   return { ok: true, get, spend, left: amount - spend };
 }
 
+/** How much `quantity` coin items of this currency are worth, in that currency (each item is worth its rate). */
+export const coinWorth = (currency, quantity) => (Number.isInteger(quantity) && quantity > 0 ? quantity * Math.max(1, currency?.rate ?? 1) : 0);
+
 /** "Turn item into number": how much `quantity` items of this currency are worth. */
-export const convertAmount = (currency, quantity) => (currency?.convert && Number.isInteger(quantity) && quantity > 0 ? quantity * currency.rate : 0);
+export const convertAmount = (currency, quantity) => (currency?.convert ? coinWorth(currency, quantity) : 0);
+
+/**
+ * Paying `price` (group base units) from balances and coin items of one exchange group (list/values from groupOf).
+ * Coin items count at their worth (coinWorth, as Convert does). Balances are spent first; a coin item worth more than
+ * what is left gives the rest back as change. Change goes to balances (useNumbers) or as coin items (items only).
+ * balances: { [id]: n }, items: [count per currency] → { ok, fromBalance, takeItems, giveBalance, giveItems } (arrays
+ * per currency) | { ok: false, reason: "cannot-afford" | "no-change" }
+ */
+export function coinPayment({ list, values, balances, items, price, useNumbers, useItems }) {
+  const rate = list.map((c) => Math.max(1, c.rate ?? 1));
+  const bal = list.map((c) => (useNumbers ? balances[c.id] ?? 0 : 0));
+  const own = list.map((c, i) => (useItems && c.item ? items[i] ?? 0 : 0));
+  const plan = payPlan(list.map((c, i) => bal[i] + coinWorth(c, own[i])), values, price);
+  if (!plan.ok) return plan;
+  const fromBalance = plan.take.map((n, i) => Math.min(n, bal[i]));
+  const takeItems = plan.take.map((n, i) => Math.ceil((n - fromBalance[i]) / rate[i]));
+  // Change per currency: the plan's change plus what the taken coin items were worth above their share.
+  const change = plan.give.map((n, i) => n + takeItems[i] * rate[i] - (plan.take[i] - fromBalance[i]));
+  const none = list.map(() => 0);
+  if (useNumbers) return { ok: true, fromBalance, takeItems, giveBalance: change, giveItems: none };
+  // Items only: change as coin items, the most valuable first; what no coin item can make refuses the sale.
+  let rest = change.reduce((s, n, i) => s + n * values[i], 0);
+  const giveItems = [...none];
+  const order = list.map((_, i) => i).filter((i) => list[i].item).sort((a, b) => values[b] * rate[b] - values[a] * rate[a]);
+  for (const i of order) { giveItems[i] = Math.floor(rest / (values[i] * rate[i])); rest -= giveItems[i] * values[i] * rate[i]; }
+  if (rest > 0) return { ok: false, reason: "no-change" };
+  for (let i = 0; i < list.length; i++) { const both = Math.min(takeItems[i], giveItems[i]); takeItems[i] -= both; giveItems[i] -= both; }
+  return { ok: true, fromBalance, takeItems, giveBalance: none, giveItems };
+}
 
 /** A price, read safely. → price | null */
 export function readPrice(p) {

@@ -47,7 +47,8 @@ describe("economy", () => {
 });
 
 describe("shop service", () => {
-  function setup({ wallet = { gp: 1 }, price = { amount: 7, mode: "economy", coin: "copper" }, inside = true, gateway = null } = {}) {
+  const legacy = { schemaVersion: 1, coins: [{ uuid: "Item.cp", name: "Copper" }, { uuid: "Item.sp", name: "Silver", per: 5 }, { uuid: "Item.gp", name: "Gold", per: 5 }] };
+  function setup({ wallet = { gp: 1 }, price = { amount: 7, mode: "economy", coin: "copper" }, inside = true, gateway = null, econ = legacy } = {}) {
     const items = new Map();
     let n = 0;
     const add = (uuid, qty) => { const id = `i${++n}`; items.set(id, { id, name: uuid, type: "loot", _stats: { duplicateSource: `Item.${uuid}` }, _source: { flags: {} }, quantity: qty }); return id; };
@@ -62,7 +63,6 @@ describe("shop service", () => {
     let loot = { items: { r1: { id: "r1", x: 0, y: 0, size: 100, quantity: 1, name: "Dagger", data: { name: "Dagger", system: {} }, price, rev: 0 } } };
     const reject = (why) => { throw new AuthorityRejection(why); };
     const lootSvc = { internals: { lootOf: () => loot, writeLoot: async (_s, produce) => { loot = produce(loot); }, requester: async () => ({ actor }), reject, F: { scene: () => scene, user: (id) => ({ isGM: id === "gm" }) } }, setSaleCheck: vi.fn() };
-    const econ = { schemaVersion: 1, coins: [{ uuid: "Item.cp", name: "Copper" }, { uuid: "Item.sp", name: "Silver", per: 5 }, { uuid: "Item.gp", name: "Gold", per: 5 }] };
     const world = (uuid) => ({ uuid, name: uuid, type: "loot", toObject: () => ({ name: uuid, type: "loot", system: {} }) });
     const authority = { register: vi.fn() };
     const shop = createShop({ authority, inventory, loot: lootSvc, getEconomy: () => econ, worldItem: world, gateway, logger: { error: () => {} } });
@@ -106,6 +106,28 @@ describe("shop service", () => {
     expect(results.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
     expect(t.has("Dagger")).toBe(1);
     expect(t.actor._source.flags.buxaframework.wallet.balances).toEqual({ copper: 3 });
+  });
+  it("a coin item counts at its worth (quantity × rate), like Convert", async () => {
+    const bar = (mode) => ({ schemaVersion: 2, mode, currencies: [{ id: "gold", name: "Gold", item: "Item.bar", rate: 10, convert: true }] });
+    const price = { amount: 7, mode: "economy", coin: "gold" };
+    // One gold bar is worth 10 gold: it pays 7, 3 come back as balance.
+    const t = setup({ wallet: { bar: 1 }, price, econ: bar("both") });
+    await t.shop.handlers.handleBuy(req());
+    expect(t.has("bar")).toBe(0);
+    expect(t.actor._source.flags.buxaframework.wallet.balances).toEqual({ gold: 3 });
+    // Items only: an exact price takes the bar; change no coin item can make refuses the sale (nothing lost).
+    const exact = setup({ wallet: { bar: 1 }, price: { ...price, amount: 10 }, econ: bar("items") });
+    await exact.shop.handlers.handleBuy(req());
+    expect([exact.has("bar"), exact.has("Dagger")]).toEqual([0, 1]);
+    const odd = setup({ wallet: { bar: 1 }, price, econ: bar("items") });
+    await expect(odd.shop.handlers.handleBuy(req())).rejects.toThrow("no-change");
+    expect([odd.has("bar"), odd.has("Dagger")]).toEqual([1, 0]);
+    // Balances first, then the bar; 25 from 5 balance + 2 bars (20).
+    const mixed = setup({ wallet: { bar: 3 }, price: { ...price, amount: 25 }, econ: bar("both") });
+    mixed.actor._source.flags.buxaframework.wallet = { schemaVersion: 1, balances: { gold: 5 } };
+    await mixed.shop.handlers.handleBuy(req());
+    expect(mixed.has("bar")).toBe(1);
+    expect(mixed.actor._source.flags.buxaframework.wallet.balances).toEqual({ gold: 0 });
   });
   it("only the GM sets prices", async () => {
     const t = setup();

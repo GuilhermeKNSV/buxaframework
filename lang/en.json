@@ -5645,6 +5645,7 @@
       "Close": "Close",
       "Why": {
         "cannot-afford": "Not enough to pay.",
+        "no-change": "The change can't be given in coins.",
         "no-price": "It has no price yet.",
         "not-for-sale": "It is not in a shop.",
         "no-currency": "That coin is not in the economy any more.",

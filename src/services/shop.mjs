@@ -1,6 +1,6 @@
 import { centerOf } from "../core/loot/records.mjs";
 import { kindOfRegion } from "../core/scene/areas.mjs";
-import { readEconomy, readPrice, payPlan, priceCurrency, groupOf, readWallet, walletFlag, STOCK } from "../core/economy/economy.mjs";
+import { readEconomy, readPrice, coinPayment, priceCurrency, groupOf, readWallet, walletFlag, STOCK } from "../core/economy/economy.mjs";
 
 /**
  * Shop zones (board 98): ground items inside a Shop zone are for sale. The price lives on the loot record
@@ -76,23 +76,17 @@ export function createShop({ authority, inventory, loot, getEconomy, worldItem, 
     const useItems = econ.mode !== "numbers";
     const balances = { ...readWallet(actor._source?.flags?.buxaframework?.wallet) };
     const items = list.map((c) => (useItems && c.item ? count(copiesOf(actor, c.item)) : 0));
-    const wallet = list.map((c, i) => (useNumbers ? balances[c.id] ?? 0 : 0) + items[i]);
-    const plan = payPlan(wallet, values, price.amount * values[list.indexOf(cur)]);
-    if (!plan.ok) reject("cannot-afford");
+    // Coin items count at their worth (quantity × rate), the same as Convert.
+    const plan = coinPayment({ list, values, balances, items, price: price.amount * values[list.indexOf(cur)], useNumbers, useItems });
+    if (!plan.ok) reject(plan.reason);
     const undos = [];
     const before = { ...balances };
     try {
       // Balances first, then coin items; change goes back as balance (items when the world uses coin items only).
-      for (const [i, n] of plan.take.entries()) {
-        const fromBalance = useNumbers ? Math.min(n, balances[list[i].id] ?? 0) : 0;
-        if (fromBalance) balances[list[i].id] -= fromBalance;
-        if (n - fromBalance > 0) undos.push(await takeN(actor, list[i].item, n - fromBalance));
-      }
-      for (const [i, n] of plan.give.entries()) {
-        if (n <= 0) continue;
-        if (useNumbers || !list[i].item) balances[list[i].id] = (balances[list[i].id] ?? 0) + n;
-        else undos.push(await giveN(actor, list[i].item, n));
-      }
+      for (const [i, n] of plan.fromBalance.entries()) if (n) balances[list[i].id] -= n;
+      for (const [i, n] of plan.takeItems.entries()) if (n > 0) undos.push(await takeN(actor, list[i].item, n));
+      for (const [i, n] of plan.giveBalance.entries()) if (n > 0) balances[list[i].id] = (balances[list[i].id] ?? 0) + n;
+      for (const [i, n] of plan.giveItems.entries()) if (n > 0) undos.push(await giveN(actor, list[i].item, n));
       if (useNumbers) {
         await writeWallet(actor, balances);
         undos.push(() => writeWallet(actor, before));
