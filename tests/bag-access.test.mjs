@@ -153,13 +153,21 @@ describe("ground bags (boards 26, 27)", () => {
     expect(packedOf(w.rec().data).map((c) => c.data.name)).toEqual(["Gem"]);
   });
 
-  it("a GM-locked ground bag stays shut for players (open, take, drop out); the GM still uses it", async () => {
+  it("a GM-locked ground bag stays shut for players (open, take, put, move, stow, drop out); the GM still uses it", async () => {
     const w = world();
     await w.call("handleOpen", {});
     w.scene._source.flags[M].loot.items.chest = { ...w.rec(), locked: true };
     await expect(w.call("handleOpen", {})).rejects.toThrow("locked");
     await expect(w.call("handleTake", { entryId: "g" })).rejects.toThrow("locked");
     await expect(w.call("handleDropOut", { entryId: "g" })).rejects.toThrow("locked");
+    const rope = w.addItem("Rope");
+    await expect(w.call("handlePut", { itemId: rope.id })).rejects.toThrow("locked");
+    await expect(w.call("handleShift", { entryId: "g", target: { comp: "c1", x: 2, y: 1, rot: 0 } })).rejects.toThrow("locked");
+    const items = () => w.scene._source.flags[M].loot.items;
+    items().coin = makeRecord({ id: "coin", data: { name: "Coin", system: { quantity: 1 }, flags: {} }, quantity: 1, point: { x: 550, y: 450 }, size: 100, at: 1 });
+    await expect(w.call("handleStow", { itemRecordId: "coin" })).rejects.toThrow("locked");
+    expect(w.map.get(rope.id)).toBeTruthy();
+    expect(packedOf(w.rec().data).map((c) => [c.data.name, c.place.x])).toEqual([["Gem", 0]]);
     expect(packedOf(w.rec().data).map((c) => c.data.name)).toEqual(["Gem"]);
     const gm = world({ gm: true });
     gm.scene._source.flags[M].loot.items.chest = { ...gm.rec(), locked: true };

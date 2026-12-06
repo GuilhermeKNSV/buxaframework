@@ -106,7 +106,7 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     return { name: record.name, keyName };
   }
 
-  // A bag the GM locked in place (loot "locked" look) stays shut for players: no opening, taking or dropping out.
+  // A bag the GM locked in place (loot "locked" look) stays shut for players: no opening, taking, putting, moving or dropping out.
   const notLocked = (user, record) => { if (record.locked && !user.isGM) reject("locked"); };
   const mustBeOpen = (user, scene, record) => { if (!user.isGM && !granted.has(grantKey(user.id, scene.id, record.id))) reject("not-open"); };
 
@@ -154,6 +154,7 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
   /** GM side: put one of the user's items into the ground bag. */
   async function handlePut({ payload, senderId }) {
     const { scene, record, user, actor } = await ground(payload, senderId);
+    notLocked(user, record);
     mustBeOpen(user, scene, record);
     const model = inventory.itemsOf(actor).find((i) => i.id === payload.itemId) ?? reject("missing");
     const plan = placeFor(record, { ...model, id: "__new__" }, payload.target);
@@ -175,6 +176,7 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
   /** GM side: move something inside the ground bag. */
   async function handleShift({ payload, senderId }) {
     const { scene, record, user } = await ground(payload, senderId);
+    notLocked(user, record);
     mustBeOpen(user, scene, record);
     const view = inventory.packedView(record.data, record.id);
     const model = view.items.find((i) => i.id === payload.entryId) ?? reject("gone");
@@ -198,6 +200,7 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
   /** GM side: an item lying on the map put into a bag lying on the map (drag one onto the other's window). */
   async function handleStow({ payload, senderId }) {
     const { scene, record, user, token } = await ground(payload, senderId);
+    notLocked(user, record);
     mustBeOpen(user, scene, record);
     const item = lootOf(scene).items[payload.itemRecordId] ?? reject("gone");
     if (item.id === record.id) reject("bag-cycle");
