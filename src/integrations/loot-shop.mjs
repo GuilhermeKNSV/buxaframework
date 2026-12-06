@@ -64,16 +64,16 @@ export function createLootShop({ env, shop, sprites, hit, board, openMenu, getEc
     temp.sheet?.render({ force: true });
   }
 
-  async function buy(rec) {
+  async function buy(rec, sceneId) {
     const actor = myActor();
     if (!actor) return notify("warn", L("BUXA.Shop.NoActor"));
-    const res = await shop.buy({ sceneId: scene().id, recordId: rec.id, actorUuid: actor.uuid });
+    const res = await shop.buy({ sceneId, recordId: rec.id, actorUuid: actor.uuid });
     if (res.ok) notify("info", F("BUXA.Shop.Bought", { name: res.name, actor: res.actorName }));
     else notify("warn", L(`BUXA.Shop.Why.${res.reason}`) || res.reason);
   }
 
   /** The GM's price editor beside the item. */
-  function editPrice(rec) {
+  function editPrice(rec, sceneId) {
     doc.querySelector(".bxf-shopedit")?.remove();
     const econ = readEconomy(getEconomy());
     const cur = activeCurrencies(econ);
@@ -94,7 +94,7 @@ export function createLootShop({ env, shop, sprites, hit, board, openMenu, getEc
     el.elements.mode.addEventListener("change", sync);
     sync();
     const send = async (price) => {
-      const res = await shop.setPrice({ sceneId: scene().id, recordId: rec.id, price, stock: el.elements.stock.value });
+      const res = await shop.setPrice({ sceneId, recordId: rec.id, price, stock: el.elements.stock.value });
       if (!res.ok) return notify("warn", L(`BUXA.Shop.Why.${res.reason}`) || res.reason);
       el.remove();
     };
@@ -120,6 +120,8 @@ export function createLootShop({ env, shop, sprites, hit, board, openMenu, getEc
     const rec = board()?.contains(e.target) ? hit(e.clientX, e.clientY) : null;
     if (!forSale(rec)) return false;
     hideTip();
+    // The record belongs to this scene: the menu and the price editor can outlive a scene change.
+    const sceneId = scene().id;
     const tl = screenOf(rec, 0, 0);
     const br = screenOf(rec, 1, 1);
     const gm = env.game.user.isGM;
@@ -128,9 +130,9 @@ export function createLootShop({ env, shop, sprites, hit, board, openMenu, getEc
       entries: gm ? [{ key: "price", label: L("BUXA.Shop.SetPrice") }, { key: "inspect", label: L("BUXA.Shop.Inspect") }]
         : [priceOf(rec) ? { key: "buy", label: F("BUXA.Shop.BuyFor", { price: label(rec) }) } : { key: "none", label: L("BUXA.Shop.NoPrice"), disabled: true }, { key: "inspect", label: L("BUXA.Shop.Inspect") }]
     }).then((pick) => {
-      if (pick === "buy") buy(rec);
+      if (pick === "buy") buy(rec, sceneId);
       else if (pick === "inspect") inspect(rec);
-      else if (pick === "price") editPrice(rec);
+      else if (pick === "price") editPrice(rec, sceneId);
     });
     return true;
   }
@@ -145,7 +147,7 @@ export function createLootShop({ env, shop, sprites, hit, board, openMenu, getEc
       if (id) showTip(rec); else hideTip();
     }, { passive: true });
     for (const h of ["updateScene", "canvasReady", "createRegion", "updateRegion", "deleteRegion"]) env.Hooks.on(h, () => env.setTimeout(drawTags, 50));
-    env.Hooks.on("canvasTearDown", () => { cancelAnimationFrame(raf); tags?.remove(); tags = null; hideTip(); });
+    env.Hooks.on("canvasTearDown", () => { cancelAnimationFrame(raf); tags?.remove(); tags = null; hideTip(); doc.querySelector(".bxf-shopedit")?.remove(); });
     drawTags();
   }
 
