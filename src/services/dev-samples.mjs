@@ -66,7 +66,7 @@ export function sampleRules(sample) {
 export function createDevTools({ game, CONFIG }) {
   async function createSampleItems() {
     if (!game.user.isGM) return "Run this as the GM.";
-    const folder = await CONFIG.Folder.documentClass.create({ name: "Buxa Samples", type: "Item" });
+    // Checked before anything is written; a failed create takes its folder away again (nothing half made).
     const data = [...SAMPLES, EVOLUTION_SAMPLE].map((s) => {
       const rules = sampleRules(s);
       const errors = validateItemRules(rules);
@@ -75,11 +75,12 @@ export function createDevTools({ game, CONFIG }) {
         name: s.name,
         type: "loot",
         img: s.img,
-        folder: folder.id,
         flags: { core: { sheetClass: `${MODULE_ID}.BuxaItemSheet` }, [MODULE_ID]: { item: { ...rules, rev: 1 } } }
       };
     });
-    const created = await CONFIG.Item.documentClass.createDocuments(data);
+    const folder = await CONFIG.Folder.documentClass.create({ name: "Buxa Samples", type: "Item" });
+    let created;
+    try { created = await CONFIG.Item.documentClass.createDocuments(data.map((d) => ({ ...d, folder: folder.id }))); } catch (err) { await folder.delete().catch(() => {}); throw err; }
     return `Created ${created.length} sample items in the "Buxa Samples" folder (the last, Ancient Sword, has Evolution Quests).`;
   }
   return { createSampleItems };
