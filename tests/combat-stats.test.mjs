@@ -50,6 +50,16 @@ describe("dnd5e hooks", () => {
     link.onInitiative({}, rollConfig);
     expect(rollConfig.parts).toEqual(["@prof", "@buxaInitiative"]);
   });
+  it("an initiative formula that overflows to infinity counts as 0", () => {
+    const c = defaultProgressionConfig();
+    c.otherStats = { damageReduction: { enabled: false, resourceId: "hp" }, initiative: { enabled: true, source: "formula", formula: "{a:vel} * {a:vel}" } };
+    const prog = { bonusFor: () => [], state: () => ({ attributes: {} }), diceStats: () => ({ formula: { resolve: () => 1e308 } }) };
+    const l = createDnd5eProgression({ env: {}, progression: prog, getConfig: () => c, logger: { error: vi.fn() } });
+    const rollConfig = { parts: ["@mod"], data: {} };
+    l.onInitiative({}, rollConfig);
+    expect(rollConfig.parts).toEqual([]);
+    expect(rollConfig.data.buxaInitiative).toBeUndefined();
+  });
 });
 
 describe("damage dealt % and damage taken % (board 68 spec)", () => {

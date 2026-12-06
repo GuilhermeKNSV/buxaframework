@@ -15,7 +15,9 @@ export function createDnd5eProgression({ env, progression, getConfig, logger }) 
     const parsed = parseFormula(text ?? "");
     const scope = progression.diceStats?.(actor)?.formula;
     if (!parsed.ok || !parsed.ast || !scope) return 0;
-    return Math.floor(evaluate(parsed.ast, scope.resolve) + 1e-9);
+    // A result that is not finite (an overflow) counts as 0, same as a division by 0.
+    const v = evaluate(parsed.ast, scope.resolve);
+    return Number.isFinite(v) ? Math.floor(v + 1e-9) : 0;
   }
 
   function onPreApplyDamage(actor, amount, updates, options) {
