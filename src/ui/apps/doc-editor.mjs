@@ -1,6 +1,7 @@
 import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickImage } from "../base/image-pick.mjs";
+import { getPath } from "../../core/forms.mjs";
 import { SECTIONS, sharedValue, MIXED, parseValues, patchFor, fieldsFor } from "../../core/editor/doc-edit.mjs";
 import { validateItemRules, readItemRules, defaultItemRules } from "../../core/items/rules.mjs";
 import { readCategories, readActorCategories, withActorCategory } from "../../core/categories/categories.mjs";
@@ -160,20 +161,24 @@ export function createDocEditorClass({ api }, BuxaAppMixin, { env, gateway }) {
             if (!res.ok) throw new Error(res.reason);
             rulesWritten = true;
           }
+          // Hard rule 7: no half edits; what was already written goes back to what it was.
+          const undoRules = async () => { if (rulesWritten) await gateway.updateFlag(doc, "item", () => (before === undefined ? undefined : before), { context: { action: "doc-edit-undo" } }); };
+          const oldFields = p.update ? Object.fromEntries(Object.keys(p.update).map((k) => [k, structuredClone(getPath(doc._source, k))])) : null;
           if (p.update) {
             let res;
             try { res = await gateway.update(doc, foundryExpand(p.update), { context: { action: "doc-edit" } }); } catch (error) { res = { ok: false, reason: error.message }; }
-            if (res?.ok === false) {
-              // Hard rule 7: no half edits; the rules go back to what they were.
-              if (rulesWritten) await gateway.updateFlag(doc, "item", () => (before === undefined ? undefined : before), { context: { action: "doc-edit-undo" } });
-              throw new Error(res.reason);
-            }
+            if (res?.ok === false) { await undoRules(); throw new Error(res.reason); }
           }
           if (this.catsChanged) {
             const at = this.catsAt, want = this.cats;
             const next = [...at.filter((id) => !want.includes(id)).map((id) => [id, false]), ...want.filter((id) => !at.includes(id)).map((id) => [id, true])].reduce((f, [id, on]) => withActorCategory(f, id, on), doc._source?.flags?.[MODULE_ID]?.categories);
-            const res = await gateway.updateFlag(doc, "categories", () => next, { context: { action: "doc-edit" } });
-            if (!res.ok) throw new Error(res.reason);
+            let res;
+            try { res = await gateway.updateFlag(doc, "categories", () => next, { context: { action: "doc-edit" } }); } catch (error) { res = { ok: false, reason: error.message }; }
+            if (!res?.ok) {
+              if (oldFields) await gateway.update(doc, foundryExpand(oldFields), { context: { action: "doc-edit-undo" } });
+              await undoRules();
+              throw new Error(res?.reason);
+            }
           }
           done++;
         } catch (error) {
