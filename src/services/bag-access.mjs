@@ -69,8 +69,20 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     }
   }
 
+  // Opens of one ground bag run one after another (GM side): a second quick open reads the bag after the first
+  // unlocked it, so two opens never both pass the key check and use up two keys.
+  const opens = new Map();
+  function handleOpen(req) {
+    const k = `${req?.payload?.sceneId}|${req?.payload?.recordId}`;
+    const run = (opens.get(k) ?? Promise.resolve()).then(() => openNow(req));
+    const tail = run.catch(() => {});
+    opens.set(k, tail);
+    tail.then(() => { if (opens.get(k) === tail) opens.delete(k); });
+    return run;
+  }
+
   /** GM side: may this user open the bag on the ground? Runs the key's rule. */
-  async function handleOpen({ payload, senderId }) {
+  async function openNow({ payload, senderId }) {
     const { scene, record, rules, user, actor, token } = await ground(payload, senderId);
     notLocked(user, record);
     const grid = F.grid(scene);

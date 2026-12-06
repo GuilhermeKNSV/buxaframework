@@ -105,6 +105,14 @@ describe("ground bags (boards 26, 27)", () => {
     expect(b.rec().data.flags[M].unlocked).toBe(false);
   });
 
+  it("two quick opens of a key-locked bag use up one key (opens of one bag run one after another)", async () => {
+    const opening = { ...defaultOpening(), key, then: "consume", once: true };
+    const w = world({ opening, keys: [{ name: "Rusty Key" }, { name: "Rusty Key" }] });
+    const [a, b] = await Promise.all([w.call("handleOpen", {}), w.call("handleOpen", {})]);
+    expect([a.keyName, b.keyName]).toEqual(["Rusty Key", null]);
+    expect([...w.map.values()].map((d) => d.name)).toEqual(["Rusty Key"]);
+  });
+
   it("a key can be used up or turn into another item", async () => {
     const used = world({ opening: { ...defaultOpening(), key, then: "consume" }, keys: [{ name: "Rusty Key" }] });
     await used.call("handleOpen", {});
