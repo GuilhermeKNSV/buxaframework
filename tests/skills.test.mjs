@@ -89,6 +89,12 @@ describe("skills service: learning", () => {
     expect(b.actor.items.map((i) => i.id)).toEqual(["book"]);
   });
 
+  it("an empty stack (quantity 0) of a used-up book teaches nothing and is left alone", async () => {
+    const { actor, book, svc } = setup(0);
+    expect((await svc.learn(actor, book)).ok).toBe(false);
+    expect(actor.items.map((i) => i.id)).toEqual(["book"]);
+  });
+
   it("two books of the same skill used at once teach it once (the second says known)", async () => {
     const { actor, book, svc } = setup();
     const second = mk("book2", { kind: "item", learn: { uuid: "Item.fm", consume: true } });

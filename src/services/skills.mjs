@@ -119,6 +119,8 @@ export function createSkills({ gateway, rulesOf, limits = () => ({ skill: null, 
     if (!actor.items?.get?.(item.id) && item.parent === actor) return { ok: false, reason: "no-skill" };
     const l = await lesson(item);
     if (!l?.skill) return { ok: false, reason: "no-skill" };
+    // An empty stack has nothing left to use up: it teaches nothing (and is not deleted).
+    if (l.consume && !(Number(item._source?.system?.quantity ?? 1) >= 1)) return { ok: false, reason: "failed" };
     const made = await make(actor, l);
     if (!made.ok) return made;
     let consumed = false;
