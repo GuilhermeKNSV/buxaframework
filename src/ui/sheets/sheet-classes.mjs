@@ -2,6 +2,7 @@ import { readPlayedRules } from "../../core/items/played.mjs";
 import { diceStatsOf, formulaWords } from "../base/formula-context.mjs";
 import { createBagWindows } from "./bag-window.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
+import { readLoadout, readSkillFlag, skillUseBlock } from "../../core/skills/skills.mjs";
 import { explainUse } from "../base/use-why.mjs";
 import { prepareItemSheetContext } from "./item-sheet-context.mjs";
 import { createActorSheetClass } from "./actor-sheet.mjs";
@@ -378,6 +379,8 @@ export function createSheetClasses(applications, BuxaAppMixin, env, { loot = nul
   // Owner 2026-11-29: an item or skill that needs (and may use up) another item to be used.
   const useItemRule = createUseItemRule({ env });
   itemUse?.addUseGate?.((item, rules) => useItemRule.gate(item, rules));
+  // A magic skill is used only while it (or its branch) is equipped, from every path, not just the hotbar.
+  itemUse?.addUseGate?.((item, rules) => (item?.actor ? skillUseBlock({ id: item.id, kind: rules?.kind, branchOf: readSkillFlag(item._source?.flags?.[MODULE_ID]?.skill).branchOf, npc: item.actor.type === "npc" }, readLoadout(item.actor._source?.flags?.[MODULE_ID]?.skills)) : null));
   itemUse?.addAfterUse?.((item, rules) => useItemRule.after(item, rules));
   // Owner 2026-11-29: dragging a document onto any Buxa picker list picks it.
   createSelectDrops({ env }).install();

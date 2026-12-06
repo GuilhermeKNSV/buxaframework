@@ -471,6 +471,7 @@
         "not-usable": "A passive is always on; a branch is used through its moves.",
         "stack-needs": "Not enough stacks to use this.",
         "form-blocked": "A form you are in stops this from being used.",
+        "skill-unequipped": "This skill is not equipped. Equip it in the Skills panel to use it.",
         "roleplay-zone": "You are in a roleplay zone: only moving here."
       },
       "UsedOn": "{name} used",

@@ -132,6 +132,17 @@ export function skillUsable({ id, kind, branchOf }, loadout) {
 }
 
 /**
+ * The use gate for skills, on every path (sheet, token menu, combat pane, hotbar…): a magic skill is used only while it
+ * or its branch is equipped. Passives and branches pass on (the use says "not usable"); NPCs have no Skills panel,
+ * so their skills are never blocked. skill: { id, kind, branchOf, npc } · loadout: readLoadout
+ * → { ok: false, reason: "skill-unequipped" } | null
+ */
+export function skillUseBlock({ id, kind, branchOf, npc = false }, loadout) {
+  if (npc || kind !== "magic") return null;
+  return skillUsable({ id, kind, branchOf }, loadout) ? null : { ok: false, reason: "skill-unequipped" };
+}
+
+/**
  * Skills that count as equipped (board 57 A): the equipped and passive slots and the moves of an equipped branch.
  * Their "while equipped" effects and increases are on. loadout: readLoadout · items: [{ id, branchOf }] → Set of ids
  */
