@@ -82,7 +82,10 @@ export function createFormationPlacement({ env, encounter, notify }) {
 
     return new Promise((resolve) => {
       let placed = 0;
+      let stopped = false;
       function stop(reason = null) {
+        if (stopped) return;
+        stopped = true;
         doc.removeEventListener("pointermove", move, true);
         doc.removeEventListener("pointerdown", down, true);
         doc.removeEventListener("keydown", keys, true);
@@ -102,6 +105,8 @@ export function createFormationPlacement({ env, encounter, notify }) {
         const taken = takenOf(scene);
         let blocked = 0;
         for (let i = 0; i < group.length; i++) {
+          // Escape or a scene change while placing: the tokens already made stay; the rest wait (Place NPCs).
+          if (stopped) return;
           const c = group[i];
           const res = await encounter.place(combat, c, pts[i], grid, rect, taken);
           if (!res.ok) { blocked += 1; continue; }
@@ -109,6 +114,7 @@ export function createFormationPlacement({ env, encounter, notify }) {
           taken.push(res.rect);
         }
         busy = false;
+        if (stopped) return;
         if (blocked) notify.warn(F("BUXA.Plan.SomeBlocked", { n: blocked }));
         stop();
       }
