@@ -83,7 +83,9 @@ function resolveFixed(entry, stats, modifierName, formulaWords) {
 function runFormulaOf(text, scope) {
   const p = parseFormula(text ?? "");
   if (!p.ok || !p.ast) return null;
-  return { value: evaluate(p.ast, scope.resolve), steps: describe(p.ast, scope.nameOf, (r) => scope.resolve(r) ?? 0) };
+  // Like evaluateCalculated: a result too big to be a number (Infinity) is 0.
+  const value = evaluate(p.ast, scope.resolve);
+  return { value: Number.isFinite(value) ? value : 0, steps: describe(p.ast, scope.nameOf, (r) => scope.resolve(r) ?? 0) };
 }
 
 /** "From attribute": the attribute's dice (owner 2026-12-05: never its value); a plain dnd5e ability has no dice, so its value. */
