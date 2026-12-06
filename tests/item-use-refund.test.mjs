@@ -7,7 +7,7 @@ import { makeDoc, silentLogger, ForcedDeletion } from "./stubs.mjs";
 const M = "buxaframework";
 const dice = { id: "d1", name: "Hit", label: "Damage", mode: "fixed", count: 1, faces: 6, modifier: { kind: "none" }, bonus: 0, rollMode: "normal" };
 
-function setup({ change, effects = null }) {
+function setup({ change, effects = null, postChat = async () => {} }) {
   const logger = silentLogger();
   const gateway = createWriteGateway({ moduleId: M, deleteOperator: () => new ForcedDeletion(), logger });
   const doc = makeDoc({ system: { quantity: 1 } }, { uuid: "Actor.a.Item.i" });
@@ -15,7 +15,7 @@ function setup({ change, effects = null }) {
   doc.actor = { id: "a" };
   const pool = { st: 10, mp: 10 };
   const resources = { get: (_a, id) => ({ value: pool[id], max: 10 }), change: (a, id, d) => change(pool, id, d) };
-  const uses = createItemUse({ gateway, roll: async (f) => ({ total: 3, formula: f }), postChat: async () => {}, deleteItem: vi.fn(), createTransformed: vi.fn(), resources, effects, logger });
+  const uses = createItemUse({ gateway, roll: async (f) => ({ total: 3, formula: f }), postChat, deleteItem: vi.fn(), createTransformed: vi.fn(), resources, effects, logger });
   return { doc, uses, pool };
 }
 const used = (doc) => doc._source.flags?.[M]?.usage?.used ?? 0;
@@ -36,5 +36,14 @@ describe("item use refunds when a later step throws (rule 7)", () => {
     expect(res).toMatchObject({ ok: false, reason: "effect-failed", effects: [] });
     expect(t.pool).toEqual({ st: 10, mp: 10 });
     expect(used(t.doc)).toBe(0);
+  });
+  it("a When-used change that throws is recorded as failed and the card still posts", async () => {
+    const postChat = vi.fn(async () => {});
+    const t = setup({ change: async (pool, id, d) => { if (id === "hp") throw new Error("boom"); pool[id] = (pool[id] ?? 0) + d; return { ok: true }; }, postChat });
+    const res = await t.uses.use(t.doc, { ...rules(), onUse: [{ id: "a", resource: "hp", amount: "2" }, { id: "b", resource: "st", amount: "1" }] });
+    expect(res.ok).toBe(true);
+    expect(res.changes.map((c) => [c.resource, c.ok])).toEqual([["hp", false], ["st", true]]);
+    expect(postChat).toHaveBeenCalledTimes(1);
+    expect(used(t.doc)).toBe(1);
   });
 });

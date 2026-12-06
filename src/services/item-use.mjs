@@ -251,7 +251,8 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
           try { amount = (await roll(body)).total; } catch (error) { logger?.warn("when-used roll failed", error); continue; }
         }
         const delta = sign * amount;
-        const res = await resources.change(actor, u.resource, delta);
+        let res;
+        try { res = await resources.change(actor, u.resource, delta); } catch (error) { logger?.warn("when-used change failed", error); res = { ok: false }; }
         changes.push({ resource: u.resource, label: resources.get(actor, u.resource)?.label ?? u.resource, delta, ok: res?.ok !== false });
       }
 
