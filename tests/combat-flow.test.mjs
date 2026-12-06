@@ -199,4 +199,20 @@ describe("combat flow: guards found in review", () => {
     expect(await w.flow.start(w.item, "normal")).toEqual({ ok: false, reason: "failed" });
     expect(w.res["Actor.hero"].mp.value).toBe(20);
   });
+  it("Undo puts HP and temp HP back exactly (records without the split fall back to applyDamage)", async () => {
+    const a = newAttack("cut", "Cut", "hit");
+    a.results[0].dice = [die({ count: 1, faces: 10 })];
+    const w = world({ attack: a, queue: [8] });
+    const hp = { value: 20, temp: 5, max: 30 };
+    // 8 damage, halved by resistance to 4, all taken from temp HP.
+    w.deps.applyDamage = vi.fn(async () => { hp.temp = 1; return { delta: 4, lost: { value: 0, temp: 4 } }; });
+    w.deps.hp = { get: () => ({ ...hp }), set: vi.fn(async (_a, v) => Object.assign(hp, v)) };
+    const id = (await w.flow.start(w.item, "cut", { skipTest: true })).message.id;
+    await w.flow.next(id);
+    expect((await w.flow.apply(id, "hit.d1", "Actor.g1")).record).toMatchObject({ delta: 4, lost: { value: 0, temp: 4 } });
+    hp.value = 18; // something else hurt it since
+    expect((await w.flow.undo(id, appliedKey("hit.d1", "Actor.g1"))).ok).toBe(true);
+    expect(hp).toEqual({ value: 18, temp: 5, max: 30 });
+    expect(w.deps.applyDamage).toHaveBeenCalledTimes(1);
+  });
 });

@@ -28,7 +28,7 @@ export function setupCombatDice({ env, runtime, progression, resources, effects,
   // Step 9: what a creature counts as (own, DNA, forms, summon) and the categories every targeted token shares.
   const cats = createCategoryBoost({ progression, targets: () => [...(game.user.targets ?? [])].map((t) => t.actor).filter(Boolean) });
   const catName = (id) => readCategories(runtime.registry.get("categories")).list.find((c) => c.id === id)?.name ?? id;
-  const hpOf = (actor) => { const hp = actor?.system?.attributes?.hp; return (Number(hp?.value) || 0) + (Number(hp?.temp) || 0); };
+  const hpOf = (actor) => { const hp = actor?.system?.attributes?.hp; return { value: Number(hp?.value) || 0, temp: Number(hp?.temp) || 0, max: Number(hp?.max) || 0 }; };
 
   const flow = createCombatFlow({
     roll: async (formula, o = {}) => new foundry.dice.Roll(formula).evaluate(o.maximize ? { maximize: true } : {}),
@@ -47,11 +47,15 @@ export function setupCombatDice({ env, runtime, progression, resources, effects,
     },
     userById: (id) => game.users.get(id),
     // dnd5e's applyDamage (temp HP, resistances); what was really lost is measured so Undo gives back exactly that.
+    // Measured after Buxa's HP sync (an empty NPC gets its numbers first), per part, so Undo puts value and temp back.
     applyDamage: async (actor, amount, message) => {
-      const before = hpOf(actor);
+      try { await progression.syncHp?.(actor); } catch (err) { runtime.logger?.error("HP sync before damage failed", err); }
+      const b = hpOf(actor);
       await actor.applyDamage(amount, message ? { originatingMessage: message } : {});
-      return { delta: before - hpOf(actor) };
+      const a = hpOf(actor);
+      return { delta: b.value + b.temp - (a.value + a.temp), lost: { value: b.value - a.value, temp: b.temp - a.temp } };
     },
+    hp: { get: hpOf, set: (actor, { value, temp }) => actor.update({ "system.attributes.hp.value": value, "system.attributes.hp.temp": temp }) },
     fromUuid: (uuid) => foundry.utils.fromUuid(uuid),
     messages: {
       create: async (session, actor) => CM().create({

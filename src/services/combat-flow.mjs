@@ -13,7 +13,8 @@ import { newSession, readSession, addTargets, setCounter, settleTie, rerollTie, 
  * deps: { roll(formula, { maximize }), statsOf(actor), catBoost(item, rules)?, resources: { get, change },
  *   giveEffect(actor, uuid, { count, source }), takeStacks(actor, uuid, n), categoriesOf(actor)?, userById(id),
  *   catModes(item)? → { against: [catId], catName(id), sources: [{ mode, why }] } (roll modes against the targets' categories),
- *   applyDamage(actor, amount, message) → { delta } (HP actually lost; negative when healed; dnd5e: > 0 damage),
+ *   applyDamage(actor, amount, message) → { delta, lost?: { value, temp } } (HP actually lost; negative when healed; dnd5e: > 0 damage),
+ *   hp?: { get(actor) → { value, temp, max }, set(actor, { value, temp }) } (exact Undo of damage and healing),
  *   defaults(), rulesOf(item), fromUuid(uuid), messages: { create(session, actor), get(id), update(message, session) },
  *   authority, user(), logger }
  */
@@ -276,7 +277,7 @@ export function createCombatFlow(deps) {
       const amount = Math.floor(r.total * scale);
       const heal = r.purpose === "healing";
       const res = await deps.applyDamage(target, heal ? -amount : amount, L.message);
-      record = { kind: heal ? "heal" : "damage", amount, delta: res?.delta ?? null };
+      record = { kind: heal ? "heal" : "damage", amount, delta: res?.delta ?? null, ...(res?.lost ? { lost: res.lost } : {}) };
     }
     await messages.update(L.message, markApplied(L.s, part, payload.actor, record));
     return { ok: true, record };
@@ -320,7 +321,12 @@ export function createCombatFlow(deps) {
     if (rec.kind === "extras" && ((rec.effects ?? []).length || (rec.stacks ?? []).length)) return { ok: false, reason: "not-applied" };
     const actorUuid = key.slice(key.indexOf("|") + 1);
     const target = await fromUuid(actorUuid);
-    if (target && (rec.kind === "damage" || rec.kind === "heal")) {
+    if (target && (rec.kind === "damage" || rec.kind === "heal") && rec.lost && deps.hp) {
+      // Exact: what HP and temp HP each lost (or gained) goes back, keeping any change made since.
+      const now = deps.hp.get(target);
+      const value = Math.max(0, Math.min(now.max || Infinity, now.value + (Number(rec.lost.value) || 0)));
+      await deps.hp.set(target, { value, temp: Math.max(0, now.temp + (Number(rec.lost.temp) || 0)) });
+    } else if (target && (rec.kind === "damage" || rec.kind === "heal")) {
       const back = Number.isFinite(rec.delta) ? -rec.delta : rec.kind === "damage" ? -rec.amount : rec.amount;
       if (back) await deps.applyDamage(target, back, null);
     }
