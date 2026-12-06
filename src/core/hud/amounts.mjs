@@ -55,3 +55,8 @@ export function quickSteps(raw) {
   const steps = [...new Set(list)].sort((a, b) => b - a).slice(0, 4);
   return steps.length ? steps : [10, 5, 1];
 }
+
+/** A roll bonus typed on an NPC action row ("+ 2", "−3", "- 3"): the number, NaN when not a number. */
+export function parseBonus(text) {
+  return Number(String(text ?? "").replace(/[−–]/g, "-").replace(/\s+/g, ""));
+}

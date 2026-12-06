@@ -1,5 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { parseAmount, planChange, previewOf, quickSteps } from "../src/core/hud/amounts.mjs";
+import { parseAmount, parseBonus, planChange, previewOf, quickSteps } from "../src/core/hud/amounts.mjs";
+
+describe("NPC action roll bonus", () => {
+  it("strips whitespace (not the letter s) and reads minus signs", () => {
+    expect(parseBonus("+ 2")).toBe(2);
+    expect(parseBonus("- 3")).toBe(-3);
+    expect(parseBonus("−4")).toBe(-4);
+    expect(Number.isNaN(parseBonus("2s"))).toBe(true);
+  });
+});
 
 describe("token card amounts (board 72 A)", () => {
   it("reads what is typed: take, give, set, a bare number, dice", () => {

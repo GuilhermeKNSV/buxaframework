@@ -1,5 +1,5 @@
 import { TEMPLATE_ROOT } from "../../data/module.mjs";
-import { parseAmount, planChange, quickSteps } from "../../core/hud/amounts.mjs";
+import { parseAmount, parseBonus, planChange, quickSteps } from "../../core/hud/amounts.mjs";
 import { buildTokenCard } from "./token-menu-context.mjs";
 import { notices } from "../base/notices.mjs";
 import { setResourceValue } from "../base/hp-drop.mjs";
@@ -216,7 +216,7 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); state.bonus = null; return void render(); }
       if (e.key !== "Enter") return;
       e.preventDefault();
-      const n = Number(String(e.target.value).replace(/[−–]/g, "-").replace(/s+/g, ""));
+      const n = parseBonus(e.target.value);
       const id = state.bonus;
       state.bonus = null;
       if (Number.isInteger(n) && n !== 0) actions?.use(state.entries?.[0]?.actor, id, { bonus: n });
