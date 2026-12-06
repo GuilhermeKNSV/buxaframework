@@ -7,7 +7,7 @@ import { resolveTest, pickResults, momentOf } from "./engine.mjs";
  * { schemaVersion, item, attack, name, actor, user,
  *   test: null | { formula, faces, total, natural, mode, why },
  *   decided: null | decision, alone: [{ result, scale }]   (a CD test, or no test: decided at once, no targets)
- *   targets: [{ actor, token, name, counter: null | roll, decided: null | decision, rows: [{ result, scale }] }],
+ *   targets: [{ actor, token, name, counter: null | roll, test?: roll (a rerolled tie), decided, rows: [{ result, scale }] }],
  *   crit: null | "max" | "double" | "note",
  *   rolls: [{ id, result, entry, label, purpose, formula, total, max, min }],
  *   applied: { [key]: { amount, kind, undo } },
@@ -55,7 +55,7 @@ export function setCounter(s, actor, roll, attack, defaults) {
 }
 
 function decideInto(s, t, attack, defaults) {
-  const d = resolveTest(attack.test, defaults, s.test, t.counter);
+  const d = resolveTest(attack.test, defaults, t.test ?? s.test, t.counter);
   t.decided = d;
   const settled = d.outcome === "win" || d.outcome === "loss";
   const picked = settled ? pickResults(attack, defaults, d) : { rows: [], crit: null };
@@ -76,12 +76,17 @@ export function settleTie(s, actor, outcome, attack, defaults) {
   return out;
 }
 
-/** A tie to roll again: both rolls are replaced (the GM's client rolls both). */
+/**
+ * A tie to roll again: both rolls are replaced (the GM's client rolls both). The new test roll belongs to that target
+ * only (t.test); the shared test changes only when the attack can't have other targets, who were or will be decided
+ * against the first roll.
+ */
 export function rerollTie(s, actor, test, counter, attack, defaults) {
   const out = clone(s);
   const t = targetOf(out, actor);
   if (!t?.decided || t.decided.outcome !== "reroll") return out;
-  out.test = { ...out.test, ...test };
+  t.test = { ...(t.test ?? out.test), ...test };
+  if (attack.test?.multi !== true) out.test = t.test;
   t.counter = { formula: counter.formula, faces: counter.faces, total: counter.total };
   decideInto(out, t, attack, defaults);
   return out;

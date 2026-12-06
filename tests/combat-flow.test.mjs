@@ -109,6 +109,18 @@ describe("combat flow: costs and several targets", () => {
     expect((await w.flow.apply(id, "hit.d1", "Actor.g1")).record.amount).toBe(9);
     expect((await w.flow.apply(id, "hit.d1", "Actor.g2")).record.amount).toBe(4);
   });
+  it("a rerolled tie with one goblin doesn't change the test the other goblin is judged against", async () => {
+    const a = newAttack("fire", "Fireball", "hit");
+    Object.assign(a.test, { multi: true, tie: "reroll" });
+    const w = world({ attack: a, queue: [10, 10, 3, 2, 8] });
+    const id = (await w.flow.start(w.item, "fire")).message.id;
+    await w.flow.challenge(id, [{ actor: "Actor.g1" }, { actor: "Actor.g2" }]);
+    await w.flow.counter(id, "Actor.g1");
+    await w.flow.counter(id, "Actor.g2");
+    const s = w.sessionOf(id);
+    expect(s.test.total).toBe(10);
+    expect(s.targets.map((t) => [t.decided.outcome, t.decided.total])).toEqual([["win", 3], ["win", 10]]);
+  });
   it("slow: 5 MP only on a win; nothing on a loss", async () => {
     const mk = () => { const a = newAttack("slow", "Slow", "hit"); a.costs = [{ id: "c", resource: "mp", amount: 5, when: "win" }]; a.results[0].attached = [{ id: "e", uuid: "Item.slow", target: "target" }]; return a; };
     const win = world({ attack: mk(), queue: [15, 4] });
