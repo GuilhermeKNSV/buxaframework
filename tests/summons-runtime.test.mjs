@@ -45,3 +45,23 @@ describe("summon auras: one refresh at a time (bug hunt 2026-12-06)", () => {
     expect(w.rows).toHaveLength(0);
   });
 });
+
+describe("summon hover label (bug hunt 2026-12-06)", () => {
+  it("no label when the mouse leaves while the summoner is loading", async () => {
+    const w = world();
+    const shown = [];
+    const el = () => ({ addEventListener() {}, remove() {}, matches: () => false, querySelector: () => ({ addEventListener() {} }) });
+    Object.assign(w.env.document, { createElement: el, body: { append: (x) => shown.push(x) } });
+    let release;
+    w.env.foundry.utils.fromUuid = () => new Promise((r) => { release = r; });
+    w.env.canvas.stage = { scale: { x: 1 } };
+    w.env.canvas.clientCoordinatesFromCanvas = (p) => p;
+    const summon = w.scene.tokens.get("s1");
+    const token = { document: summon, actor: summon.actor, center: { x: 50, y: 50 }, y: 0 };
+    const over = w.hooks.hoverToken(token, true);
+    w.hooks.hoverToken(token, false);
+    release({ name: "Owner", isOwner: true });
+    await over;
+    expect(shown).toHaveLength(0);
+  });
+});

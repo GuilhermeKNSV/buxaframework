@@ -244,13 +244,16 @@ export function setupSummons({ env, authority, itemUse, progression, effects }) 
   // ── Hover label, rings and Dismiss (GM or the summoner) ───────────────────────────────────
   let label = null;
   let hideT = null;
+  let hovering = null;
   const hide = () => { label?.remove(); label = null; };
   env.Hooks.on("hoverToken", async (token, hovered) => {
     const s = summonedOf(token.document);
     if (!s) return;
+    hovering = hovered ? token : null;
     if (!hovered) { clearTimeout(hideT); hideT = setTimeout(() => { if (!label?.matches(":hover")) hide(); }, 250); return; }
     const by = await env.foundry.utils.fromUuid(s.by);
-    if (!(env.game.user.isGM || by?.isOwner)) return;
+    // The mouse left while the summoner was loading: no label (bug hunt 2026-12-06).
+    if (hovering !== token || !(env.game.user.isGM || by?.isOwner)) return;
     clearTimeout(hideT);
     hide();
     const scale = env.canvas.stage.scale.x;
