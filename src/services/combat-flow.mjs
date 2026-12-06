@@ -18,7 +18,7 @@ import { newSession, readSession, addTargets, setCounter, settleTie, rerollTie, 
  *   defaults(), rulesOf(item), fromUuid(uuid), messages: { create(session, actor), get(id), update(message, session) },
  *   authority, user(), logger }
  */
-export const COMBAT_OPS = Object.freeze({ counter: "combat.counter", apply: "combat.apply", decide: "combat.decide", undo: "combat.undo" });
+export const COMBAT_OPS = Object.freeze({ counter: "combat.counter", apply: "combat.apply", decide: "combat.decide", undo: "combat.undo", next: "combat.next" });
 const RESULT_CRIT = new Set(["hit", "range"]);
 
 export function createCombatFlow(deps) {
@@ -245,6 +245,20 @@ export function createCombatFlow(deps) {
         rolls.push({ id: `${result.id}.${raw.id}`, result: result.id, entry: raw.id, label: raw.name || raw.label || result.name || "", purpose: raw.purpose ?? "damage", formula, total: out.total, max, min });
       }
     }
+    return viaGM(COMBAT_OPS.next, { message: messageId, rolls }, onNext);
+  }
+
+  /** GM: record the result dice one press at a time; a second press (author and GM together) is refused, not merged. */
+  const onNext = (a) => serial(a?.payload?.message, () => onNextNow(a));
+  async function onNextNow({ payload, senderId }) {
+    const L = await load(payload?.message);
+    if (L.error) return { ok: false, reason: L.error };
+    if (!isAuthor(L.s, deps.userById ? deps.userById(senderId) : null)) return { ok: false, reason: "not-allowed" };
+    const rolls = Array.isArray(payload.rolls) ? payload.rolls : [];
+    if (rolls.some((r) => !Number.isFinite(r?.total) || typeof r?.result !== "string")) return { ok: false, reason: "bad-roll" };
+    const fired = firedResults(L.s);
+    const done = new Set(L.s.rolls.map((r) => r.result));
+    if (stageOf(L.s, L.attack) !== "results" || !rolls.length || rolls.some((r) => !fired.has(r.result) || done.has(r.result))) return { ok: false, reason: "nothing-to-roll" };
     await messages.update(L.message, addRolls(L.s, rolls));
     return { ok: true, rolls };
   }
@@ -352,6 +366,7 @@ export function createCombatFlow(deps) {
     authority.register(COMBAT_OPS.apply, onApply);
     authority.register(COMBAT_OPS.decide, onDecide);
     authority.register(COMBAT_OPS.undo, onUndo);
+    authority.register(COMBAT_OPS.next, onNext);
   }
 
   return { start, challenge, counter, decide, next, apply, undo, register, load, appliedKey };

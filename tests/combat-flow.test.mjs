@@ -242,6 +242,22 @@ describe("combat flow: guards found in review", () => {
     expect(await w.flow.start(w.item, "normal")).toEqual({ ok: false, reason: "failed" });
     expect(w.res["Actor.hero"].mp.value).toBe(20);
   });
+  it("Next goes through the active GM one press at a time: author and GM pressing together roll once", async () => {
+    const a = newAttack("cut", "Cut", "hit");
+    a.results[0].dice = [die({ count: 1, faces: 10 })];
+    const w = world({ attack: a, queue: [8, 3] });
+    const id = (await w.flow.start(w.item, "cut", { skipTest: true })).message.id;
+    const [first, second] = await Promise.all([w.flow.next(id), w.flow.next(id)]);
+    expect(first).toMatchObject({ ok: true, rolls: [{ total: 8 }] });
+    expect(second).toEqual({ ok: false, reason: "nothing-to-roll" });
+    expect(w.sessionOf(id).rolls.map((r) => r.total)).toEqual([8]);
+    const p = world({ attack: a, isGM: false, queue: [5] });
+    p.deps.authority.request.mockResolvedValue({ ok: true, result: { ok: true } });
+    const pid = (await p.flow.start(p.item, "cut", { skipTest: true })).message.id;
+    await p.flow.next(pid);
+    expect(p.deps.authority.request).toHaveBeenCalledWith(COMBAT_OPS.next, expect.objectContaining({ message: pid, rolls: [expect.objectContaining({ total: 5 })] }));
+    expect(p.sessionOf(pid).rolls).toEqual([]);
+  });
   it("Undo puts HP and temp HP back exactly (records without the split fall back to applyDamage)", async () => {
     const a = newAttack("cut", "Cut", "hit");
     a.results[0].dice = [die({ count: 1, faces: 10 })];

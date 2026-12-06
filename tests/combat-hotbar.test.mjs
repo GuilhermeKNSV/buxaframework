@@ -85,7 +85,7 @@ describe("Roll dice only", () => {
     const item = { uuid: "Actor.hero.Item.s", name: "Sword", actor, rules: { combat: { attacks: [a] } } };
     const flow = createCombatFlow({
       roll: vi.fn(async () => ({ total: 4, dice: [{ results: [{ result: 4, active: true }] }] })), statsOf: () => null, defaults: defaultCombatDefaults, rulesOf: (it) => it.rules,
-      fromUuid: async (u) => (u === item.uuid ? item : null), user: () => ({ id: "p1" }), resources: null, logger: null, authority: { register() {} },
+      fromUuid: async (u) => (u === item.uuid ? item : null), user: () => ({ id: "p1", isActiveGM: true }), userById: (id) => ({ id }), resources: null, logger: null, authority: { register() {} },
       messages: { create: async (s) => { const m = { id: "m1", flags: { buxaframework: { combatUse: s } } }; store.set("m1", m); return m; }, get: (id) => store.get(id), update: async (m, s) => { m.flags.buxaframework.combatUse = s; } }
     });
     const res = await flow.start(item, "normal", { skipTest: true });
