@@ -117,6 +117,29 @@ export function unmetNeed(parts, have) {
 }
 
 /**
+ * What one cost takes now, worked out from what the user has (have: { value, max }). Percent and half round up.
+ * → number, or null for a roll (not known until it is rolled).
+ */
+export function costAmount(c, have = {}) {
+  const kind = kindOf(c);
+  const value = have?.value ?? 0;
+  const amount = c?.amount ?? 0;
+  if (kind === "roll") return null;
+  if (kind === "current") return Math.ceil((value * amount) / 100);
+  if (kind === "max") return Math.ceil(((have?.max ?? 0) * amount) / 100);
+  if (kind === "half") return Math.ceil(value / 2);
+  return amount;
+}
+
+/** Can the user not pay this cost now (less than it takes, or less than its "needs at least")? A roll never blocks. */
+export function costShort(c, have = {}) {
+  if (!paysSomething(c)) return false;
+  const value = have?.value ?? 0;
+  const n = costAmount(c, have);
+  return (n !== null && value < n) || (c.need > 0 && value < c.need);
+}
+
+/**
  * What those parts take, added up per resource. have(resource) → { value, max }; rollTotal(formula) → number (async ok).
  * Percent and half round up, so a cost is never 0 while there is something to pay. → [{ resource, amount }]
  */
@@ -124,11 +147,7 @@ export async function priceCosts(parts, { have, rollTotal }) {
   const by = new Map();
   for (const p of parts) {
     const r = have(p.resource) ?? { value: 0, max: 0 };
-    const n = p.kind === "current" ? Math.ceil(((r.value ?? 0) * p.amount) / 100)
-      : p.kind === "max" ? Math.ceil(((r.max ?? 0) * p.amount) / 100)
-        : p.kind === "half" ? Math.ceil((r.value ?? 0) / 2)
-          : p.kind === "roll" ? Math.max(0, Math.floor(Number(await rollTotal(p.roll)) || 0))
-            : p.amount;
+    const n = p.kind === "roll" ? Math.max(0, Math.floor(Number(await rollTotal(p.roll)) || 0)) : costAmount(p, r);
     if (n > 0) by.set(p.resource, (by.get(p.resource) ?? 0) + n);
   }
   return [...by].map(([resource, amount]) => ({ resource, amount }));
