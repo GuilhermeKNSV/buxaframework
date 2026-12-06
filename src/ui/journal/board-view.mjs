@@ -11,6 +11,16 @@ import { readQuest, questView } from "../../core/journal/quest.mjs";
  * Players' changes and takes go through the GM ("journal.act" → handle()).
  * deps: { env, gateway, act(entry, payload), open(entryId) } → { context, wire, handle }
  */
+/** Removes menu `m` on a press outside it, however many presses land inside first. → close() (also unhooks). */
+export function outsideCloser(doc, m, schedule = (f) => setTimeout(f, 0)) {
+  let closed = false;
+  const away = (ev) => { if (!m.contains(ev.target)) close(); };
+  const close = () => { closed = true; doc.removeEventListener("pointerdown", away); m.remove(); };
+  // Hooked after the press that opened the menu has finished.
+  schedule(() => { if (!closed) doc.addEventListener("pointerdown", away); });
+  return close;
+}
+
 export function createBoardView({ env, gateway, act, open }) {
   const L = (k) => env.game.i18n.localize(k);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -273,8 +283,7 @@ ${b.things.map((t) => thingHtml(t, gm)).join("")}${b.things.length ? "" : `<p cl
       m.style.left = `${e.clientX + 4}px`;
       m.style.top = `${e.clientY + 4}px`;
       env.document.body.append(m);
-      const close = () => m.remove();
-      setTimeout(() => env.document.addEventListener("pointerdown", (ev) => { if (!m.contains(ev.target)) close(); }, { once: true }), 0);
+      const close = outsideCloser(env.document, m);
       m.addEventListener("click", async (ev) => {
         const k = ev.target.closest("[data-k]")?.dataset.k;
         close();
