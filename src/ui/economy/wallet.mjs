@@ -36,9 +36,11 @@ export function createWallet({ env, gateway }) {
       const amount = Math.floor(Number(root.querySelector("[name=amount]").value));
       const from = root.querySelector("[name=from]").value;
       const to = root.querySelector("[name=to]").value;
-      const p = exchangePlan(e, from, to, amount);
+      // Rates are read again on every preview: the GM may change the economy while the dialog is open.
+      const cur = econ();
+      const p = exchangePlan(cur, from, to, amount);
       const have = b[from] ?? 0;
-      const name = (id) => e.currencies.find((c) => c.id === id)?.name ?? id;
+      const name = (id) => cur.currencies.find((c) => c.id === id)?.name ?? id;
       root.querySelector("[data-exch-say]").textContent = !p.ok ? L(`BUXA.Econ.Why.${p.reason}`) : amount > have ? F("BUXA.Econ.NotEnough", { n: have, name: name(from) })
         : F(p.left ? "BUXA.Econ.YouGetLeft" : "BUXA.Econ.YouGet", { get: p.get, to: name(to), spend: p.spend, from: name(from), left: p.left });
     };
@@ -48,7 +50,8 @@ export function createWallet({ env, gateway }) {
       ok: { label: L("BUXA.Econ.Exchange"), callback: (_e, button) => { const f = button.form.elements; return { amount: Math.floor(Number(f.amount.value)), from: f.from.value, to: f.to.value }; } }
     }).catch(() => null);
     if (!res) return;
-    const p = exchangePlan(e, res.from, res.to, res.amount);
+    // The current rates, not the ones captured when the dialog opened.
+    const p = exchangePlan(econ(), res.from, res.to, res.amount);
     const now = balancesOf(actor);
     if (!p.ok || p.spend > (now[res.from] ?? 0)) return env.ui.notifications?.warn(L("BUXA.Econ.Why.too-little"));
     await write(actor, { ...now, [res.from]: (now[res.from] ?? 0) - p.spend, [res.to]: (now[res.to] ?? 0) + p.get }, "wallet-exchange");
