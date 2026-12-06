@@ -148,6 +148,15 @@ describe("use pipeline", () => {
     expect(deleteItem).not.toHaveBeenCalled();
   });
 
+  it("the charge reset after a stack loses one also resets the turn count (no early turn recharge)", async () => {
+    for (const onExhaust of ["destroy", "transform"]) {
+      const { doc, uses } = setup({ source: { system: { quantity: 3 }, flags: { [M]: { usage: { schemaVersion: 1, used: 0, rev: 0, turns: 2 } } } } });
+      await uses.use(doc, rulesWith({ max: 1, onExhaust, transformTo: "Item.target" }));
+      expect(doc._source.system.quantity).toBe(2);
+      expect(doc._source.flags[M].usage).toMatchObject({ used: 0, turns: 0 });
+    }
+  });
+
   it("a missing target changes nothing and says so", async () => {
     const { doc, uses, deleteItem, logger } = setup({ createTransformed: async () => { throw new Error("not found"); } });
     const res = await uses.use(doc, rulesWith({ max: 1, onExhaust: "transform", transformTo: "Item.gone" }));

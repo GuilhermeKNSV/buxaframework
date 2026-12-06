@@ -80,7 +80,7 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
         // The charges reset only if one of the stack really went (else a free recharge, nothing used up).
         const r = await gateway.update(item, { system: { quantity: qty - 1 } });
         if (!r.ok) return { action: "disable", failed: "destroy" };
-        await gateway.updateFlag(item, "usage", (cur) => ({ ...cur, used: 0 }));
+        await gateway.updateFlag(item, "usage", (cur) => ({ ...cur, used: 0, turns: 0 }));
       } else {
         await deleteItem(item);
       }
@@ -115,7 +115,7 @@ export function createItemUse({ gateway, roll, postChat, deleteItem, createTrans
               run: async () => {
                 const res = await gateway.update(item, { system: { quantity: qty - 1 } });
                 if (!res.ok) throw new Error("could not reduce the stack");
-                await gateway.updateFlag(item, "usage", (cur) => ({ ...cur, used: 0 }));
+                await gateway.updateFlag(item, "usage", (cur) => ({ ...cur, used: 0, turns: 0 }));
               },
               undo: () => gateway.update(item, { system: { quantity: qty } })
             }
