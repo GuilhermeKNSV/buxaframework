@@ -35,6 +35,23 @@ describe("one Buxa settings window (board 21)", () => {
     expect(settingValue(SETTING_DEFINITIONS.pdNoticeSeconds, "number", "11")).toEqual({ ok: false });
     expect(settingValue(SETTING_DEFINITIONS.pdNoticeSeconds, "number", "5")).toEqual({ ok: true, value: 5 });
   });
+  it("a blank number is refused, not saved as 0", () => {
+    const def = { range: { min: 0, max: 10 } };
+    expect(settingValue(def, "number", "")).toEqual({ ok: false });
+    expect(settingValue(def, "range", "  ")).toEqual({ ok: false });
+    expect(settingValue(def, "number", null)).toEqual({ ok: false });
+    expect(settingValue(def, "number", "0")).toEqual({ ok: true, value: 0 });
+  });
+  it("an integer step refuses values off the step", () => {
+    const def = { range: { min: 1, max: 20, step: 1 } };
+    expect(settingValue(def, "number", "2.5")).toEqual({ ok: false });
+    expect(settingValue(def, "number", "3")).toEqual({ ok: true, value: 3 });
+    const five = { range: { min: 2, max: 30, step: 5 } };
+    expect(settingValue(five, "range", "7")).toEqual({ ok: true, value: 7 });
+    expect(settingValue(five, "range", "8")).toEqual({ ok: false });
+    expect(settingValue({ range: { step: 2 } }, "number", "4")).toEqual({ ok: true, value: 4 });
+    expect(settingValue({ range: { min: 0, max: 1, step: 0.1 } }, "range", "0.35")).toEqual({ ok: true, value: 0.35 });
+  });
   it("the learn sound takes a sound file (its default is not flagged); effect paths still need a video or image", () => {
     const def = SETTING_DEFINITIONS.treeLearnSound;
     expect(settingValue(def, "path", "sounds/notify.wav")).toEqual({ ok: true, value: "sounds/notify.wav" });

@@ -78,10 +78,17 @@ export function settingValue(def, kind, raw) {
   if (kind === "cmbRules") return combatRulesValue(raw);
   if (kind === "vision") return isPlainObject(raw) ? { ok: true, value: visionEdit(raw.current, raw.kind, raw.field, raw.value) } : { ok: false };
   if (kind === "number" || kind === "range") {
+    if (String(raw ?? "").trim() === "") return { ok: false }; // blank is not 0
     const n = Number(raw);
     const min = def.range?.min ?? -Infinity;
     const max = def.range?.max ?? Infinity;
-    return Number.isFinite(n) && n >= min && n <= max ? { ok: true, value: n } : { ok: false };
+    if (!(Number.isFinite(n) && n >= min && n <= max)) return { ok: false };
+    const step = def.range?.step;
+    if (Number.isInteger(step) && step > 0) {
+      const k = (n - (Number.isFinite(min) ? min : 0)) / step;
+      if (Math.abs(k - Math.round(k)) > 1e-9) return { ok: false };
+    }
+    return { ok: true, value: n };
   }
   return { ok: false };
 }
