@@ -51,6 +51,14 @@ describe("progression service", () => {
     expect(r.ok).toBe(true);
     expect(g.actor._source.system.resources.primary).toEqual({ value: 9, max: 9 });
   });
+  it("a level up never adds the hidden per-level gain to a max that follows a formula; restore still runs", async () => {
+    const g = setup({ isGM: true });
+    Object.assign(g.cfg.resources[1], { maxSource: "formula", maxFormula: "10 + {lv}" });
+    const r = await g.svc.setLevel(g.actor, 3);
+    expect(r.ok).toBe(true);
+    expect(g.actor._source.system.resources.primary).toEqual({ value: 13, max: 13 });
+    expect(g.svc.state(g.actor).resources.find((x) => x.id === "mp")).toMatchObject({ value: 13, max: 13 });
+  });
   it("removing the item that enabled a rebirth revokes it on recalc (R28)", async () => {
     const item = gauntlet(true);
     const { actor, svc } = setup({ items: [item] });

@@ -281,7 +281,9 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     const cfg = getConfig();
     const changes = {};
     const { bonusFor } = bonusIndex(actor);
-    for (const r of cfg.resources) {
+    for (const cr of cfg.resources) {
+      // A max that follows a formula is already projected for the new level: no per-level gain (the setting is hidden then).
+      const r = resourceMaxFormula(cr) ? { ...cr, levelUp: { ...cr.levelUp, maxGain: 0 } } : cr;
       const ch = levelResourceChange(r, storedResource(actor, r), from, to, bonusFor("resource", r.id));
       if (!ch) continue;
       if (linkOf(actor, r) === "buxa") {
