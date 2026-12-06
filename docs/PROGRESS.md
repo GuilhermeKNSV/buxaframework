@@ -1,5 +1,7 @@
 # Progress
 
+- 2026-12-05 Equip/config pass: copies (move, split, drop to map, loot, unpack, trade) drop Buxa's equip mark too (core/equipment/equip-mark notWorn), so a copied Loot item no longer counts as worn. Configure: the name is trimmed on save; Save for all after Clear item drops the world item's old dnd5e type. World scan (read-only copy): 249 Buxa items all valid; 9 slotted = 9 equipped.
+
 - 2026-12-05 HP drop is a hit: a lower HP typed on the sheet, token card (damage mode) or GM shortcut goes through dnd5e applyDamage, so DR / damage taken % / temp HP apply (ui/base/hp-drop.mjs, world setting hpDropIsDamage, default on, in Combat). Sweep fix: item gives (things) follow forms on/off like bonuses, and re-sync when forms or DNA change. Tests: hp-drop, item-things.
 
 - 2026-12-05: several rolls with no "When used" saved now ask which one (planRolls default "pick"; Configure shows Pick one), from the hotbar, sheet, inventory, everywhere; roll names use the line label (rollName: style.label → name → label) in the picker, inventory menu and chat. Tests: formula, item-use.

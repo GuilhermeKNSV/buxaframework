@@ -18,3 +18,18 @@ export function isEquippedSource(src) {
 
 /** The update that equips or unequips an item of any type. */
 export const equipUpdate = (on) => ({ system: { equipped: on }, flags: { [MODULE_ID]: { equipMark: { schemaVersion: EQUIP_MARK_VERSION, on } } } });
+
+/**
+ * Item data for a new copy that is not worn (moved, split, dropped, looted, unpacked): dnd5e's equipped off and Buxa's
+ * mark gone. A copied Loot item kept the mark and gave its "while equipped" bonuses from the bag (owner 2026-12-05).
+ * Returns new data; the input is not changed.
+ */
+export function notWorn(data, system = {}) {
+  const out = { ...data, system: { ...(data?.system ?? {}), ...system, equipped: false } };
+  const mod = data?.flags?.[MODULE_ID];
+  if (mod && "equipMark" in mod) {
+    const { equipMark: _gone, ...rest } = mod;
+    out.flags = { ...data.flags, [MODULE_ID]: rest };
+  }
+  return out;
+}

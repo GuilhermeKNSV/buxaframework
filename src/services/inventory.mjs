@@ -1,4 +1,4 @@
-import { isEquippedSource } from "../core/equipment/equip-mark.mjs";
+import { isEquippedSource, notWorn } from "../core/equipment/equip-mark.mjs";
 import { MODULE_ID } from "../data/module.mjs";
 import { isSkillKind } from "../core/skills/skills.mjs";
 import { isOwnAction } from "../core/items/actions.mjs";
@@ -256,9 +256,8 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     if (item.evolving) return { ok: false, reason: "evolving" };
     const plan = planSplit(board(actor), item, amount);
     if (!plan.ok) return plan;
-    const data = docOf(actor, itemId).toObject();
+    const data = notWorn(docOf(actor, itemId).toObject(), { quantity: plan.newQty });
     delete data._id;
-    data.system = { ...data.system, quantity: plan.newQty, equipped: false };
     let created = null;
     const tx = await runTransaction("inventory-split", [
       { name: "create new stack", run: async () => { [created] = await docs.create(actor, [data]); return created; }, undo: () => created && docs.remove(actor, [created.id]) },
@@ -275,9 +274,8 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
    * `prefer` (else first fit, else overflow), then joined with partial stacks.
    */
   async function receive(actor, data, { prefer = null, rot = 0, join: joinNow = true } = {}) {
-    const clean = { ...data };
+    const clean = notWorn(data);
     delete clean._id;
-    clean.system = { ...(clean.system ?? {}), equipped: false };
     // A bag arrives with its contents (R15, R17): created after it, back in the same compartments and cells.
     const packed = clean.flags?.[MODULE_ID]?.bagContents;
     if (packed) { clean.flags = { ...clean.flags, [MODULE_ID]: { ...clean.flags[MODULE_ID] } }; delete clean.flags[MODULE_ID].bagContents; }
@@ -320,8 +318,7 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
     if (isDnaKind(docOf(actor, itemId)?._source?.flags?.[MODULE_ID]?.item?.kind)) return { ok: false, reason: "dna" };
     if (!(Number.isInteger(quantity) && quantity >= 1 && quantity <= item.quantity)) return { ok: false, reason: "bad-amount" };
     if (item.evolving && quantity < item.quantity) return { ok: false, reason: "evolving" };
-    const data = docOf(actor, itemId).toObject();
-    data.system = { ...data.system, quantity, equipped: false };
+    const data = notWorn(docOf(actor, itemId).toObject(), { quantity });
     // Rollback of a partial take: add the amount back to the stack as it is now, in the same queue (multiplayer audit
     // 2026-11-27: writing back the old total could undo another drop made meanwhile and duplicate what it took).
     const addBack = () => serial(stackKey(actor), async () => {
@@ -380,7 +377,7 @@ export function createInventory({ gateway, getConfig, getLayout = defaultEquipme
 
   /** Recreate a bag's contents on this actor and put each back where it was (new ids, same places). */
   async function unpack(actor, bagId, packed) {
-    const datas = packed.map((c) => { const d = { ...c.data }; delete d._id; d.system = { ...(d.system ?? {}), equipped: false }; return d; });
+    const datas = packed.map((c) => { const d = notWorn(c.data); delete d._id; return d; });
     const made = await docs.create(actor, datas);
     const idMap = new Map(packed.map((c, i) => [c.id, made[i]?.id]));
     await writePlacements(actor, (_b, p) => {

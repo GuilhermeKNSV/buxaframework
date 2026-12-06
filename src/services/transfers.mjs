@@ -1,4 +1,5 @@
 import { AuthorityRejection } from "./authority.mjs";
+import { notWorn } from "../core/equipment/equip-mark.mjs";
 
 /**
  * Moves between places (spec inventory R51-R52, scene-items R14, R34-R35; design m4/Moves.dc.html).
@@ -70,9 +71,8 @@ export function createTransfers({ authority, inventory, foundry: F, logger }) {
     if (!(Number.isSafeInteger(q) && q >= 1 && q <= have)) return { ok: false, reason: "bad-amount" };
     const out = await inventory.takeOut(actor, itemId, q);
     if (!out.ok) return { ok: false, reason: out.reason };
-    const data = { ...out.data };
+    const data = notWorn(out.data, { quantity: q });
     delete data._id;
-    data.system = { ...data.system, quantity: q, equipped: false };
     // A world item is the template copies are made from: one character's evolution progress must not start every
     // future copy part-way (each owned copy keeps its own progress, board 70).
     const mod = data.flags?.buxaframework;

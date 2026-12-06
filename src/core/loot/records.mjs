@@ -6,6 +6,7 @@
 import { isPlainObject, deepClone } from "../deep.mjs";
 import { readVersioned } from "../versioned.mjs";
 import { RARITIES } from "../rarity.mjs";
+import { notWorn } from "../equipment/equip-mark.mjs";
 import { normalizeShape, validateShape } from "../inventory/geometry.mjs";
 import { sceneLookOf, stackArtFor } from "../items/looks.mjs";
 
@@ -67,9 +68,8 @@ export function readLoot(stored) {
 export function makeRecord({ id, data, quantity, point, size, origin, at }) {
   const rules = data?.flags?.buxaframework?.item;
   const rarity = RARITIES.includes(rules?.rarity) ? rules.rarity : "common";
-  const snapshot = deepClone(data);
+  const snapshot = notWorn(deepClone(data), { quantity });
   delete snapshot._id;
-  snapshot.system = { ...(snapshot.system ?? {}), quantity, equipped: false };
   return {
     id, rev: 0, x: point.x - size / 2, y: point.y - size / 2, size, rot: 0,
     quantity, name: String(data.name ?? "Item"), img: String(data.img ?? ""), rarity, data: snapshot,

@@ -491,6 +491,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         notices.warn(env.game.i18n.format("BUXA.Config.FixProblems", { count: problems.length }));
         return this.render({ parts: ["body", "preview"] });
       }
+      this.draftName = this.draftName.trim();
       const rules = { ...stripForKind(this.draft), schemaVersion: ITEM_RULES_VERSION };
       const oldRules = readItemRules(this.item._source.flags?.[MODULE_ID]?.item);
       const res = await gateway.updateFlag(this.item, "item", () => rules, { context: { action: "item-config" } });
@@ -540,6 +541,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       const oldRules = readItemRules(template._source.flags?.[MODULE_ID]?.item);
       const pick = await askSaveForAll(env, { name: this.draftName, where: findCopies(env, template.uuid, oldRules) });
       if (!pick) return;
+      this.draftName = this.draftName.trim();
       const rules = { ...stripForKind(this.draft), schemaVersion: ITEM_RULES_VERSION };
       // The world item first, then every copy (this one included when it is a copy).
       const w = await gateway.updateFlag(template, "item", () => rules, { context: { action: "item-save-for-all" } });
@@ -547,10 +549,12 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       const doc = {};
       if (this.draftName !== template.name) doc.name = this.draftName;
       if (this.draftImg && this.draftImg !== template.img) doc.img = this.draftImg;
+      // Clear item: the world item drops its old dnd5e type too (as Save does for this item).
+      if (this.cleared) Object.assign(doc, clearedTypeChange(env, template, rules));
       if (Object.keys(doc).length) await gateway.update(template, doc);
       const res = await saveForAll({ env, gateway, template, next: { rules, name: this.draftName, img: this.draftImg || template.img }, oldRules, force: pick.force });
       drafts.delete(this.draftKey);
-      this.dirty = false;
+      this.dirty = false; this.cleared = false;
       if (res.failed) notices.warn(F("BUXA.SaveAll.Partly", { n: res.changed + 1, failed: res.failed }));
       else notices.info(F("BUXA.SaveAll.Done", { n: res.changed + 1, name: this.draftName }));
       this.#resetDraft();

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { isEquippedSource, equipUpdate, EQUIP_MARK_VERSION } from "../src/core/equipment/equip-mark.mjs";
+import { isEquippedSource, equipUpdate, notWorn, EQUIP_MARK_VERSION } from "../src/core/equipment/equip-mark.mjs";
 import { createProgression } from "../src/services/progression.mjs";
 import { createWriteGateway } from "../src/services/write-gateway.mjs";
 import { createEquipment } from "../src/services/equipment.mjs";
@@ -55,5 +55,26 @@ describe("damage reduction on the sheet", () => {
   it("keeps the typed number and says what items and skills add", () => {
     expect(drView(true, 1, false, [{ mode: "flat", value: 2, discovery: "revealed" }], F)).toMatchObject({ value: 1, total: 3, extra: "3|+2" });
     expect(drView(true, 1, false, [], F)).toMatchObject({ value: 1, total: 1, extra: "" });
+  });
+});
+
+describe("a copied item is not worn (owner 2026-12-05)", () => {
+  it("a Loot item loses Buxa's mark and dnd5e's flag; other flags stay; the input is untouched", () => {
+    const src = { name: "Cloth Shirt", type: "loot", system: { quantity: 2 }, flags: { buxaframework: { equipMark: { schemaVersion: 1, on: true }, item: { kind: "item" } }, core: { x: 1 } } };
+    const out = notWorn(src, { quantity: 1 });
+    expect(isEquippedSource(out)).toBe(false);
+    expect(out.system).toEqual({ quantity: 1, equipped: false });
+    expect(out.flags.buxaframework).toEqual({ item: { kind: "item" } });
+    expect(out.flags.core).toEqual({ x: 1 });
+    expect(src.flags.buxaframework.equipMark.on).toBe(true);
+    // Once created as Loot, dnd5e drops system.equipped: only the mark is read, and it is gone.
+    const { equipped: _drop, ...lootSystem } = out.system;
+    expect(isEquippedSource({ ...out, system: lootSystem })).toBe(false);
+  });
+
+  it("a weapon without the mark just turns dnd5e's flag off", () => {
+    const out = notWorn({ system: { equipped: true }, flags: {} });
+    expect(out.system.equipped).toBe(false);
+    expect(out.flags).toEqual({});
   });
 });
