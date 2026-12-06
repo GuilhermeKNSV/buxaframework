@@ -190,7 +190,7 @@ export function createStageLive({ env, gateway, L, notify }) {
 
   function mount() {
     env.Hooks.on("canvasReady", () => { firstSync = true; unmount(false); sync(); });
-    env.Hooks.on("canvasTearDown", () => unmount(false));
+    env.Hooks.on("canvasTearDown", () => { clearTimeout(timer); timer = null; unmount(false); });
     for (const h of ["updateRegion", "deleteRegion", "createRegion"]) env.Hooks.on(h, () => later(0));
     // A token walking in or out (its regions update when the move ends).
     for (const h of ["moveToken", "updateToken", "createToken", "deleteToken"]) env.Hooks.on(h, () => later(400));
