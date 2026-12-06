@@ -80,7 +80,8 @@ export function createTransfers({ authority, inventory, foundry: F, logger }) {
     const mod = data.flags?.buxaframework;
     if (mod?.evolution) data.flags = { ...data.flags, buxaframework: Object.fromEntries(Object.entries(mod).filter(([k]) => k !== "evolution")) };
     try {
-      await F.createWorldItem(data, folderId);
+      // A creation a hook cancels resolves with no document: the item must not vanish.
+      if (!(await F.createWorldItem(data, folderId))) throw new Error("world item not created");
     } catch (err) {
       logger.warn("could not create the world item", err);
       await out.restore?.().catch((e) => logger.error("toWorld rollback failed", e));
