@@ -352,16 +352,18 @@ export function createCombatFlow(deps) {
     if (rec.kind === "extras" && ((rec.effects ?? []).length || (rec.stacks ?? []).length)) return { ok: false, reason: "not-applied" };
     const actorUuid = key.slice(key.indexOf("|") + 1);
     const target = await fromUuid(actorUuid);
-    if (target && (rec.kind === "damage" || rec.kind === "heal") && rec.lost && deps.hp) {
+    // A deleted creature can't get anything back: refuse rather than report an undo that did nothing.
+    if (!target) return { ok: false, reason: "no-target" };
+    if ((rec.kind === "damage" || rec.kind === "heal") && rec.lost && deps.hp) {
       // Exact: what HP and temp HP each lost (or gained) goes back, keeping any change made since.
       const now = deps.hp.get(target);
       const value = Math.max(0, Math.min(now.max || Infinity, now.value + (Number(rec.lost.value) || 0)));
       await deps.hp.set(target, { value, temp: Math.max(0, now.temp + (Number(rec.lost.temp) || 0)) });
-    } else if (target && (rec.kind === "damage" || rec.kind === "heal")) {
+    } else if (rec.kind === "damage" || rec.kind === "heal") {
       const back = Number.isFinite(rec.delta) ? -rec.delta : rec.kind === "damage" ? -rec.amount : rec.amount;
       if (back) await deps.applyDamage(target, back, null);
     }
-    if (target && rec.kind === "extras" && rec.steal?.amount) {
+    if (rec.kind === "extras" && rec.steal?.amount && resources) {
       const attacker = await fromUuid(L.s.actor);
       await resources.change(target, rec.steal.resource, rec.steal.amount);
       if (attacker) await resources.change(attacker, rec.steal.resource, -rec.steal.amount);

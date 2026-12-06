@@ -273,6 +273,19 @@ describe("combat flow: guards found in review", () => {
     const [, onCounter] = w.deps.authority.register.mock.calls.find((c) => c[0] === COMBAT_OPS.counter);
     expect((await onCounter({ payload: { message: id, actor: "Actor.gone", gone: true }, senderId: "p9" })).reason).toBe("not-allowed");
   });
+  it("apply and undo on a creature that was deleted give a clean reason (undo keeps the record)", async () => {
+    const a = newAttack("cut", "Cut", "hit");
+    a.results[0].dice = [die({ count: 1, faces: 10 })];
+    const w = world({ attack: a, queue: [8] });
+    const id = (await w.flow.start(w.item, "cut", { skipTest: true })).message.id;
+    await w.flow.next(id);
+    expect(await w.flow.apply(id, "hit.d1", "Actor.gone")).toEqual({ ok: false, reason: "no-target" });
+    const key = appliedKey("hit.d1", "Actor.gone");
+    w.deps.messages.get(id).flags.buxaframework.combatUse.applied[key] = { kind: "damage", amount: 8, delta: 8 };
+    expect(await w.flow.undo(id, key)).toEqual({ ok: false, reason: "no-target" });
+    expect(w.sessionOf(id).applied[key]).toBeTruthy();
+    expect(w.deps.applyDamage).not.toHaveBeenCalled();
+  });
   it("Undo puts HP and temp HP back exactly (records without the split fall back to applyDamage)", async () => {
     const a = newAttack("cut", "Cut", "hit");
     a.results[0].dice = [die({ count: 1, faces: 10 })];
