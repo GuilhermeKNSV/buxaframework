@@ -130,6 +130,9 @@ export function createCombatFlow(deps) {
     if (L.error) return { ok: false, reason: L.error };
     if (!isAuthor(L.s, user())) return { ok: false, reason: "not-allowed" };
     if (!needsCounter(L.attack) || L.s.skipTest === true) return { ok: false, reason: "no-counter" };
+    // Once the use is settled (a win/loss cost paid, or past the counter stage), new targets would charge both costs.
+    const stage = stageOf(L.s, L.attack);
+    if ((stage !== "target" && stage !== "counter") || Object.entries(L.s.paid ?? {}).some(([k, v]) => v && k !== "use")) return { ok: false, reason: "no-counter" };
     const { session, added } = addTargets(L.s, targets.filter((t) => t.actor !== L.s.actor), { multi: L.attack.test.multi === true });
     if (!added.length) return { ok: false, reason: "no-target" };
     await messages.update(L.message, session);

@@ -175,4 +175,16 @@ describe("combat flow: guards found in review", () => {
     expect(await w.flow.apply(id, "fx:hit", "Actor.g1")).toEqual({ ok: false, reason: "already-applied" });
     expect(w.deps.giveEffect).toHaveBeenCalledTimes(1);
   });
+  it("no new targets once the use is settled (win cost paid)", async () => {
+    const a = sword();
+    a.test.multi = true;
+    a.costs = [{ id: "w", resource: "mp", amount: 5, when: "win" }, { id: "l", resource: "mp", amount: 3, when: "loss" }];
+    const w = world({ attack: a, queue: [15, 4, 1, 1] });
+    const id = (await w.flow.start(w.item, "normal")).message.id;
+    await w.flow.challenge(id, [{ actor: "Actor.g1" }]);
+    await w.flow.counter(id, "Actor.g1");
+    expect(w.res["Actor.hero"].mp.value).toBe(15);
+    expect(await w.flow.challenge(id, [{ actor: "Actor.g2" }])).toEqual({ ok: false, reason: "no-counter" });
+    expect(w.sessionOf(id).targets.map((t) => t.actor)).toEqual(["Actor.g1"]);
+  });
 });
