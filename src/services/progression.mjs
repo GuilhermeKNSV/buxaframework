@@ -384,7 +384,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
       const base = baseMaxFor(value, bonusFor("resource", id));
       if (base === null) return { ok: true, changed: false };
       const saved = await gateway.updateFlag(actor, "npcMax", (cur) => ({ schemaVersion: 1, values: { ...(cur?.schemaVersion === 1 ? cur.values : {}), [id]: base } }), { context: { action: "resource-edit" } });
-      if (saved?.ok === false) return saved;
+      if (saved?.ok === false || saved?.cancelled) return saved?.cancelled ? { ok: false, reason: "write-failed" } : saved;
       const st = state(actor).resources.find((r) => r.id === id);
       const ch = { max: base, ...(res.refillOnMax || (st && st.value > st.max) ? { value: st?.max ?? base } : {}) };
       if (linkOf(actor, res) === "buxa") return gateway.updateFlag(actor, "resources", (cur) => ({ ...(cur ?? {}), [id]: { ...storedResource(actor, res), ...ch } }), { context: { action: "resource-edit" } });

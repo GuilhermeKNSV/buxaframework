@@ -138,6 +138,14 @@ describe("progression service", () => {
       else expect(after.max).toBe(15);
     }
   });
+  it("an NPC's typed max whose saved number a preUpdate hook cancelled changes nothing else", async () => {
+    const { cfg, actor, svc } = setup({ type: "npc" });
+    Object.assign(cfg.resources.find((r) => r.id === "hp"), { maxSource: "formula", maxFormula: "10 + 5" });
+    const orig = actor.update.bind(actor);
+    actor.update = async (changes, ...rest) => (JSON.stringify(changes).includes("npcMax") ? undefined : orig(changes, ...rest));
+    expect((await svc.editResource(actor, "hp", "max", 40)).ok).toBe(false);
+    expect(actor._source.system.attributes.hp.max).toBe(10);
+  });
   it("a current value is kept within the max the sheet shows, formula max included (token card bug 2026-12-05)", async () => {
     const { cfg, actor, svc } = setup({ type: "npc" });
     const mp = cfg.resources.find((r) => r.id === "mp");
