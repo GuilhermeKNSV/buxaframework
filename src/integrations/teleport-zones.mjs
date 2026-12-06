@@ -118,7 +118,9 @@ export function createTeleportZones({ env, authority = null, L, notify }) {
       observes: (u) => !token.hidden && token.testUserPermission(u, "OBSERVER"),
       ownsOtherHere: (u) => origin.tokens.some((t) => t !== token && !t.hidden && t.testUserPermission(u, "OWNER"))
     });
-    const safe = { x: Math.min(1, Math.max(0, Number(offset?.x) || 0.5)), y: Math.min(1, Math.max(0, Number(offset?.y) || 0.5)) };
+    // 0 is a real edge of the zone, not "missing" (was `|| 0.5`, which sent left/top-edge arrivals to the middle).
+    const unit = (v) => { const n = Number(v); return Math.min(1, Math.max(0, Number.isFinite(n) ? n : 0.5)); };
+    const safe = { x: unit(offset?.x), y: unit(offset?.y) };
     let moved;
     try {
       moved = await dest.teleportToken(token, { placement: "relative", offset: safe, snap: true, pan: false });

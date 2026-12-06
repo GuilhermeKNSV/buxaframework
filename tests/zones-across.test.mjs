@@ -70,6 +70,11 @@ describe("GM: moving a token to another scene", () => {
     expect(cave.teleportToken).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ placement: "relative", offset: { x: 0.2, y: 1 } }));
     expect(sceneB.pullUsers).toHaveBeenCalledWith(["p1"], { controlledTokens: ["tok2"] });
   });
+  it("keeps an arrival on the zone's left or top edge (offset 0) on that edge", async () => {
+    const { tp, cave } = world();
+    await tp.crossNow({ ...payload, offset: { x: 0, y: 0 } }, "p1");
+    expect(cave.teleportToken).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ offset: { x: 0, y: 0 } }));
+  });
   it("refuses a jump the zone does not link to, or a token the player does not own", async () => {
     expect(await world({ link: "Scene.B.Region.other" }).tp.crossNow(payload, "p1")).toEqual({ ok: false, reason: "no-link" });
     expect(await world({ owner: false }).tp.crossNow(payload, "p1")).toEqual({ ok: false, reason: "not-owner" });
