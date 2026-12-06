@@ -10,6 +10,11 @@ import { shownHp } from "./shown-hp.mjs";
 import { createPlanLibrary } from "./plan-library.mjs";
 import { PLAN_STARTED } from "./plan-start.mjs";
 
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+/** The delete-encounter question; the encounter's name is plain text, never HTML. */
+export const deleteEncounterAsk = (F, name, n) => `<p>${n ? F("BUXA.Cp.DeleteTokens", { name: esc(name), n }) : F("BUXA.Cp.DeleteAsk", { name: esc(name) })}</p>`;
+
 /**
  * Buxa's combat pane (M10-4, board 36; combat-death R2–R9, R29–R32). It replaces the sidebar's combat tab by
  * extending the tracker class the system set up (CONFIG.ui.combat), so the encounter stays a native Combat and
@@ -227,7 +232,7 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
       if (!combat) return;
       if (k === "delete") {
         const n = encounter.spawned(combat).length;
-        const ok = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Cp.Delete") }, content: `<p>${n ? F("BUXA.Cp.DeleteTokens", { name: combat.name, n }) : F("BUXA.Cp.DeleteAsk", { name: combat.name })}</p>` });
+        const ok = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Cp.Delete") }, content: deleteEncounterAsk(F, combat.name, n) });
         if (ok) await run(() => encounter.remove(combat));
         return;
       }
