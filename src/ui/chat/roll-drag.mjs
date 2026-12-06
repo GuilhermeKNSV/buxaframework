@@ -120,6 +120,8 @@ export function createRollDrag({ env }) {
       doc.removeEventListener("pointermove", move, true);
       doc.removeEventListener("pointerup", up, true);
       doc.removeEventListener("keydown", keys, true);
+      doc.removeEventListener("pointercancel", stop, true);
+      env.removeEventListener?.("blur", stop);
       for (const el of [ghost, mark, label, slot]) el.remove();
       fromEl?.classList.remove("is-dragging");
       active = null;
@@ -147,6 +149,9 @@ export function createRollDrag({ env }) {
     doc.addEventListener("pointermove", move, true);
     doc.addEventListener("pointerup", up, true);
     doc.addEventListener("keydown", keys, true);
+    // A lost pointerup (touch cancelled, window switched) ends the drag like letting go nowhere.
+    doc.addEventListener("pointercancel", stop, true);
+    env.addEventListener?.("blur", stop);
     active = { stop };
   }
 
