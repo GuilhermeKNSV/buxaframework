@@ -76,17 +76,20 @@ export function createDnd5eProgression({ env, progression, getConfig, logger }) 
 
   function patchActors() {
     const proto = env.CONFIG?.Actor?.documentClass?.prototype;
-    if (!proto?.applyActiveEffects || proto.applyActiveEffects.bxfWrapped) return;
-    const original = proto.applyActiveEffects;
-    const wrapped = function (phase, ...rest) {
-      const out = original.call(this, phase, ...rest);
-      if (phase === "initial") {
-        try { addDerivedBonuses(this); } catch (err) { logger.error("AC/speed bonus failed; actor unchanged", err); }
-      }
-      return out;
-    };
-    wrapped.bxfWrapped = true;
-    proto.applyActiveEffects = wrapped;
+    if (!proto) return;
+    // Each wrap is checked on its own: one already in place (or missing) never skips the other.
+    if (proto.applyActiveEffects && !proto.applyActiveEffects.bxfWrapped) {
+      const original = proto.applyActiveEffects;
+      const wrapped = function (phase, ...rest) {
+        const out = original.call(this, phase, ...rest);
+        if (phase === "initial") {
+          try { addDerivedBonuses(this); } catch (err) { logger.error("AC/speed bonus failed; actor unchanged", err); }
+        }
+        return out;
+      };
+      wrapped.bxfWrapped = true;
+      proto.applyActiveEffects = wrapped;
+    }
     // Owner 2026-12-05: an NPC whose dnd5e HP is empty (Buxa shows its start max) gets Buxa's numbers written first,
     // else dnd5e sees 0 / 0 and every damage or heal lands on 0. Covers the token card, chat buttons and roll drags.
     if (proto.applyDamage && !proto.applyDamage.bxfWrapped && progression.syncHp) {

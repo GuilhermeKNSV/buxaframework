@@ -94,6 +94,21 @@ describe("dnd5e: speed and initiative given by items (armor class retired 2026-1
     expect(roll).toEqual({ parts: ["@buxaInitiative"], data: { buxaInitiative: 3 } });
   });
 
+  it("still wraps applyDamage when applyActiveEffects was wrapped earlier (and only once)", async () => {
+    const synced = [];
+    class B { applyActiveEffects() {} async applyDamage(n) { return n; } }
+    const first = createDnd5eProgression({ env: { CONFIG: { Actor: { documentClass: B } } }, progression: { ...progression, syncHp: undefined }, getConfig: () => ({}), logger: { error: () => {} } });
+    first.patchActors();
+    expect(B.prototype.applyActiveEffects.bxfWrapped).toBe(true);
+    expect(B.prototype.applyDamage.bxfWrapped).toBeUndefined();
+    const second = createDnd5eProgression({ env: { CONFIG: { Actor: { documentClass: B } } }, progression: { ...progression, syncHp: async (a) => { synced.push(a); } }, getConfig: () => ({}), logger: { error: () => {} } });
+    second.patchActors();
+    second.patchActors();
+    const b = new B();
+    expect(await b.applyDamage(4)).toBe(4);
+    expect(synced).toEqual([b]);
+  });
+
   it("wraps the actor class once, only after the initial phase", () => {
     const calls = [];
     class A { applyActiveEffects(phase) { calls.push(phase); } }
