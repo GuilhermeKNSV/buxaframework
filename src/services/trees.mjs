@@ -113,11 +113,13 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
   const unlockedOf = (actor) => { const f = actor?._source?.flags?.[MODULE_ID]?.trees; return f?.schemaVersion === 1 && Array.isArray(f.unlocked) ? f.unlocked : []; };
   const isMember = (t, actor) => Boolean(actor) && (t.tree.assigned.includes(actor.id) || unlockedOf(actor).includes(t.id));
   const treesOf = (actor) => list().filter((t) => isMember(t, actor));
-  const setUnlocked = (actor, treeId, on) => gateway.updateFlag(actor, "trees", (cur) => {
+  // A write a preUpdate hook cancelled saved nothing: a failure, or points and rewards would drift from the ranks.
+  const saved = (w) => Promise.resolve(w).then((r) => (r?.cancelled ? { ok: false, reason: "failed" } : r));
+  const setUnlocked = (actor, treeId, on) => saved(gateway.updateFlag(actor, "trees", (cur) => {
     const base = cur?.schemaVersion === 1 ? cur : { schemaVersion: 1, by: {} };
     const now = (Array.isArray(base.unlocked) ? base.unlocked : []).filter((x) => x !== treeId);
     return { ...base, unlocked: on ? [...now, treeId] : now };
-  }, { context: { action: on ? "tree-unlock" : "tree-lock" } });
+  }, { context: { action: on ? "tree-unlock" : "tree-lock" } }));
 
   // --- progress -------------------------------------------------------------------------------------------------
   const sharedOf = (t) => readProgress(t.doc._source?.flags?.[MODULE_ID]?.shared);
@@ -133,14 +135,14 @@ export function createTrees({ gateway, docs, levelOf = () => 0, hasItem = () => 
 
   function writeProgress(t, actor, produce, action) {
     if (t.tree.progress === "shared") {
-      return gateway.updateFlag(t.doc, "shared", (cur) => ({ ...produce(readProgress(cur)), schemaVersion: PROGRESS_VERSION }), { context: { action } });
+      return saved(gateway.updateFlag(t.doc, "shared", (cur) => ({ ...produce(readProgress(cur)), schemaVersion: PROGRESS_VERSION }), { context: { action } }));
     }
-    return gateway.updateFlag(actor, "trees", (cur) => {
+    return saved(gateway.updateFlag(actor, "trees", (cur) => {
       const base = cur?.schemaVersion === 1 ? cur : {};
       const by = { ...(base.by ?? {}) };
       by[t.id] = { ...produce(readProgress(by[t.id])), schemaVersion: PROGRESS_VERSION };
       return { ...base, schemaVersion: 1, by };
-    }, { context: { action } });
+    }, { context: { action } }));
   }
 
   /** Everything a character sees about one tree: points and every node's state. tree: draw another version of it
