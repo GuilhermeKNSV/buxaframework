@@ -79,7 +79,7 @@ describe("linking from the Zones panel", () => {
     const env = { game: { scenes: [village, crypt] }, foundry: { utils: { fromUuidSync: (u) => all.find((r) => r.uuid === u) ?? null } } };
     const notify = vi.fn();
     const links = createTeleportLinks({ env, gateway, L: (k) => k, F: (k, d) => `${k}:${JSON.stringify(d)}`, notify });
-    return { links, all, flagWrites, docWrites, notify, byId: (id) => all.find((r) => r.id === id) };
+    return { links, env, village, all, flagWrites, docWrites, notify, byId: (id) => all.find((r) => r.id === id) };
   }
 
   it("links both ways across maps, stored from each map", async () => {
@@ -107,6 +107,20 @@ describe("linking from the Zones panel", () => {
     expect(r.byId("c")._source.flags[M]?.zone).toBeUndefined();
     expect(r.byId("a")._source.flags[M]?.zone).toBeUndefined();
     expect(r.links.target(r.byId("c"))).toBeNull();
+  });
+
+  it("a linked zone deleted with Foundry's Regions tools frees its partner (active GM only)", async () => {
+    const r = rig();
+    const c = r.byId("c");
+    r.village.regions = r.village.regions.filter((x) => x !== c);
+    r.env.game.users = { activeGM: { isSelf: false } };
+    await r.links.forgetDeleted(c);
+    expect(r.flagWrites).toEqual([]);
+    r.env.game.users = { activeGM: { isSelf: true } };
+    await r.links.forgetDeleted(c);
+    expect(r.byId("a")._source.flags[M]?.zone).toBeUndefined();
+    expect(r.flagWrites.map(([u]) => u)).toEqual(["Scene.B.Region.a"]);
+    expect(r.docWrites).toContainEqual(["Scene.B.Region.a", { [`flags.${M}.area`]: { schemaVersion: 1, kind: "teleport" } }]);
   });
 
   it("the panel shows a card when linked, or the pick button", () => {

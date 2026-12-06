@@ -70,6 +70,19 @@ export function createTeleportLinks({ env, gateway, L, F, notify }) {
     await write(linkPlanAcross(all, region.uuid, undefined), all);
   }
 
+  /**
+   * A linked zone deleted with Foundry's own Regions tools: its partner forgets it (bug hunt 2026-12-06). The deleted
+   * document still carries its flags; only the active GM writes.
+   */
+  async function forgetDeleted(region) {
+    if (env.game.users?.activeGM?.isSelf !== true || !zoneOf(region)) return;
+    const all = allRegions();
+    all.set(region.uuid, { sceneId: region.parent?.id, zone: zoneOf(region), doc: null });
+    const plan = linkPlanAcross(all, region.uuid, undefined);
+    delete plan[region.uuid];
+    await write(plan, all);
+  }
+
   /** Ask / button, the text shown, black screen: this zone only (its partner keeps its own). */
   async function setting(region, patch) {
     const cur = region._source?.flags?.[MODULE_ID]?.zone;
@@ -152,5 +165,5 @@ export function createTeleportLinks({ env, gateway, L, F, notify }) {
     draw(true);
   }
 
-  return { target, link, unlink, setting, goThere, openPicker, closePicker, isOpen: () => box !== null };
+  return { target, link, unlink, forgetDeleted, setting, goThere, openPicker, closePicker, isOpen: () => box !== null };
 }

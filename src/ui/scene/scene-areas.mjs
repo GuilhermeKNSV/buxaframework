@@ -113,6 +113,7 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
     env.Hooks.on("getSceneControlButtons", addControl);
     env.Hooks.on("preCreateRegion", onPreCreate);
     env.Hooks.on("createRegion", onCreate);
+    env.Hooks.on("deleteRegion", (region) => { links.forgetDeleted(region).catch(() => {}); });
     env.Hooks.on("preMoveToken", onPreMove);
     for (const h of ["createRegion", "updateRegion", "deleteRegion", "canvasPan", "canvasReady"]) env.Hooks.on(h, () => draw());
     env.Hooks.on("canvasTearDown", () => toggleUi(false));
