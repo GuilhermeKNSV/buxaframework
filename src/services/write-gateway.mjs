@@ -1,6 +1,12 @@
 import { deepClone, deepEqual, deepFreeze, isPlainObject } from "../core/deep.mjs";
 import { diffObject, mapDeletes } from "../core/diff.mjs";
 
+/** A stored rev as a whole number: an integer string counts as its number; anything else damaged counts as 0. */
+const revNumber = (raw) => {
+  const n = typeof raw === "string" && raw.trim() !== "" ? Number(raw) : raw;
+  return Number.isInteger(n) && n >= 0 ? n : 0;
+};
+
 /**
  * The only path for document writes (ADR 0006).
  * - Serialized per document: operations on one document run one after another, each reading fresh data.
@@ -50,7 +56,7 @@ export function createWriteGateway({ moduleId, deleteOperator, logger }) {
   function updateFlag(doc, key, produce, { expectedRev, context } = {}) {
     return enqueue(doc, async () => {
       const current = readFlag(doc, key);
-      if (expectedRev !== undefined && (current?.rev ?? 0) !== expectedRev) {
+      if (expectedRev !== undefined && revNumber(current?.rev) !== revNumber(expectedRev)) {
         return { ok: false, reason: "stale", current };
       }
       let next;
@@ -70,9 +76,9 @@ export function createWriteGateway({ moduleId, deleteOperator, logger }) {
         return { ok: false, reason: "invalid" };
       }
       const { rev: _ignored, ...body } = next;
-      const { rev: currentRev = 0, ...currentBody } = current ?? {};
+      const { rev: currentRev, ...currentBody } = current ?? {};
       if (current !== undefined && deepEqual(body, currentBody)) return { ok: true, changed: false, value: current };
-      const value = { ...body, rev: currentRev + 1 };
+      const value = { ...body, rev: revNumber(currentRev) + 1 };
       const changes = current === undefined ? value : mapDeletes(diffObject(current, value), deleteOperator);
       const res = await write(doc, { flags: { [moduleId]: { [key]: changes } } }, context);
       return { ...res, value: res.ok && res.changed ? value : current };
