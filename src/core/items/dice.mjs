@@ -112,7 +112,7 @@ export function partsOf(entry, stats) {
 
 /** The "Also add" proficiency: one the owner no longer has (deleted, switched off) adds 0 instead of blocking the roll. */
 function alsoValue(also, stats) {
-  if (also?.kind === "proficiency" && stats?.proficiencies && !(also.key in stats.proficiencies)) return 0;
+  if (also?.kind === "proficiency" && stats?.proficiencies && !Object.hasOwn(stats.proficiencies, also.key)) return 0;
   return modifierValue(also, stats);
 }
 

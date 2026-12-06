@@ -25,6 +25,9 @@ export const defaultHotbar = () => ({
   orbs: Array.from({ length: HOTBAR_BARS }, () => ({ resource: "auto", show: true })), gm: { actor: null, token: null, scene: null }, bindings: {}
 });
 
+// Actor uuids and tab ids are data: only own entries count, and "__proto__" is never a key (it would set a prototype).
+const own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : undefined);
+const safeKey = (k) => typeof k === "string" && k !== "__proto__";
 const intIn = (v, [lo, hi]) => Number.isInteger(v) && v >= lo && v <= hi;
 const key = (r, c) => `${r},${c}`;
 /** The size typed in the settings: a field left blank keeps the current value (never 0); anything else goes as typed. */
@@ -54,10 +57,10 @@ export function readHotbar(flag) {
   };
   out.active = out.tabs.some((t) => t.id === flag.active) ? flag.active : out.tabs[0].id;
   for (const [actor, tabsMap] of Object.entries(isPlainObject(flag.bindings) ? flag.bindings : {})) {
-    if (!isPlainObject(tabsMap)) continue;
+    if (!safeKey(actor) || !isPlainObject(tabsMap)) continue;
     const clean = {};
     for (const [tab, slots] of Object.entries(tabsMap)) {
-      if (!isPlainObject(slots)) continue;
+      if (!safeKey(tab) || !isPlainObject(slots)) continue;
       const s = {};
       for (const [k, id] of Object.entries(slots)) if (/^\d+,\d+$/.test(k) && typeof id === "string" && id) s[k] = id;
       if (Object.keys(s).length) clean[tab] = s;
@@ -69,7 +72,7 @@ export function readHotbar(flag) {
 
 /** The visible grid of one tab for one actor: [{ r, c, key, itemId }] in reading order (R6). */
 export function slotsOf(h, actor, tabId = h.active) {
-  const map = h.bindings[actor]?.[tabId] ?? {};
+  const map = own(own(h.bindings, actor), tabId) ?? {};
   const out = [];
   for (let r = 0; r < h.rows; r++) for (let c = 0; c < h.cols; c++) out.push({ r, c, key: key(r, c), itemId: map[key(r, c)] ?? null });
   return out;
@@ -86,14 +89,15 @@ export const attackSlot = (itemId, attackId) => `${itemId}~${attackId}`;
 export function placesOf(h, actor, itemId, { exact = false } = {}) {
   const out = [];
   const hit = (id) => id === itemId || (!exact && slotRef(id).itemId === itemId && !slotRef(itemId).attack);
-  for (const [tab, map] of Object.entries(h.bindings[actor] ?? {})) for (const [k, id] of Object.entries(map)) if (hit(id)) out.push({ tab, key: k });
+  for (const [tab, map] of Object.entries(own(h.bindings, actor) ?? {})) for (const [k, id] of Object.entries(map)) if (hit(id)) out.push({ tab, key: k });
   return out;
 }
 
 const clone = (h) => structuredClone(h);
 const setSlot = (h, actor, tab, k, itemId) => {
-  const b = (h.bindings[actor] ??= {});
-  const t = (b[tab] ??= {});
+  if (!safeKey(actor) || !safeKey(tab) || !safeKey(k)) return;
+  const b = own(h.bindings, actor) ?? (h.bindings[actor] = {});
+  const t = own(b, tab) ?? (b[tab] = {});
   if (itemId) t[k] = itemId; else delete t[k];
   if (!Object.keys(t).length) delete b[tab];
   if (!Object.keys(b).length) delete h.bindings[actor];
@@ -118,9 +122,10 @@ export function applyAction(flag, a) {
       else setSlot(h, a.actor, a.tab, a.key, null);
       break;
     case "move": {
-      const from = h.bindings[a.actor]?.[a.from.tab]?.[a.from.key] ?? null;
+      const at = (p) => own(own(own(h.bindings, a.actor), p?.tab), p?.key) ?? null;
+      const from = at(a.from);
       if (!from) return { ok: false, reason: "empty" };
-      const to = h.bindings[a.actor]?.[a.to.tab]?.[a.to.key] ?? null;
+      const to = at(a.to);
       setSlot(h, a.actor, a.from.tab, a.from.key, to);
       setSlot(h, a.actor, a.to.tab, a.to.key, from);
       break;
