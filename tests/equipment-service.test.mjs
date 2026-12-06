@@ -11,7 +11,7 @@ const M = "buxaframework";
 let seq = 0;
 const wearable = (types, extra = {}) => ({ [M]: { item: { ...defaultItemRules(), schemaVersion: ITEM_RULES_VERSION, equip: { enabled: true, any: false, types }, ...extra } } });
 
-function setup({ failEquipped = false } = {}) {
+function setup({ failEquipped = false, cancelEquipped = false } = {}) {
   const logger = silentLogger();
   const gateway = createWriteGateway({ moduleId: M, deleteOperator: () => new ForcedDeletion(), logger });
   const actor = makeDoc({ flags: {} }, { uuid: "Actor.a" });
@@ -24,6 +24,10 @@ function setup({ failEquipped = false } = {}) {
     if (failEquipped) {
       const orig = doc.update.bind(doc);
       doc.update = async (changes, ...rest) => { if (changes?.system?.equipped !== undefined) throw new Error("refused"); return orig(changes, ...rest); };
+    }
+    if (cancelEquipped) {
+      const orig = doc.update.bind(doc);
+      doc.update = async (changes, ...rest) => (changes?.system?.equipped !== undefined ? undefined : orig(changes, ...rest));
     }
     map.set(id, doc);
     return doc;
@@ -51,6 +55,13 @@ describe("equipment service", () => {
   });
   it("a failed native update rolls the placements back", async () => {
     const { actor, equipment, addItem } = setup({ failEquipped: true });
+    const sword = addItem("Sword", wearable(["weapon"]));
+    const r = await equipment.autoEquip(actor, sword.id);
+    expect(r).toMatchObject({ ok: false, reason: "write-failed" });
+    expect(actor._source.flags[M]?.inventory?.equip?.[sword.id]).toBeUndefined();
+  });
+  it("a native update a preUpdate hook cancelled rolls the placements back too", async () => {
+    const { actor, equipment, addItem } = setup({ cancelEquipped: true });
     const sword = addItem("Sword", wearable(["weapon"]));
     const r = await equipment.autoEquip(actor, sword.id);
     expect(r).toMatchObject({ ok: false, reason: "write-failed" });

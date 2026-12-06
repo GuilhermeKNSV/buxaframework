@@ -31,11 +31,12 @@ export function createEquipment({ gateway, inventory, journal, events, logger })
           name: "placements",
           run: async () => {
             const w = await gateway.updateFlag(actor, "inventory", () => next, { expectedRev: rev, context: { action } });
-            if (!w.ok) { stale = w.reason === "stale"; throw new Error(`placements ${w.reason}`); }
+            // A write a preUpdate hook cancelled saved nothing: a failure like any other (the rest rolls back).
+            if (!w.ok || w.cancelled) { stale = w.reason === "stale"; throw new Error(`placements ${w.reason ?? "cancelled"}`); }
           },
           undo: async () => {
             const w = await gateway.updateFlag(actor, "inventory", () => current, { context: { action: `${action}-undo` } });
-            if (!w.ok) throw new Error("placements undo failed");
+            if (!w.ok || w.cancelled) throw new Error("placements undo failed");
           }
         },
         // An item deleted meanwhile has nothing to mark: its step is skipped, not a reason to undo the equip.
@@ -45,13 +46,13 @@ export function createEquipment({ gateway, inventory, journal, events, logger })
             const item = actor.items.get(s.id);
             if (!item) return;
             const w = await gateway.update(item, equipUpdate(s.equipped), { context: { action } });
-            if (!w.ok) throw new Error(`equipped ${s.id} failed`);
+            if (!w.ok || w.cancelled) throw new Error(`equipped ${s.id} failed`);
           },
           undo: async () => {
             const item = actor.items.get(s.id);
             if (!item) return;
             const w = await gateway.update(item, equipUpdate(!s.equipped), { context: { action: `${action}-undo` } });
-            if (!w.ok) throw new Error(`equipped ${s.id} undo failed`);
+            if (!w.ok || w.cancelled) throw new Error(`equipped ${s.id} undo failed`);
           }
         }))
       ];
