@@ -20,10 +20,12 @@ export function createEvolutionProgress({ moduleId, gateway, user, cards, logger
     if (!rules?.evolutions?.length) return { ok: false, reason: "missing" };
     for (let attempt = 0; attempt < 2; attempt += 1) {
       const current = progressOf(item);
+      // The gateway checks the stored rev; unknown or damaged data reads as rev 0 here and would be "stale" forever.
+      const storedRev = item?._source?.flags?.[moduleId]?.evolution?.rev ?? 0;
       const res = change(rules, current);
       if (!res.ok) return res;
       const { rev: _rev, ...body } = res.progress;
-      const out = await gateway.updateFlag(item, "evolution", () => body, { expectedRev: current.rev, context: { action } });
+      const out = await gateway.updateFlag(item, "evolution", () => body, { expectedRev: storedRev, context: { action } });
       if (out.ok) return { ok: true, rules, progress: readProgress(out.value ?? res.progress), before: current };
       if (out.reason !== "stale") return { ok: false, reason: out.reason ?? "write-failed" };
     }
