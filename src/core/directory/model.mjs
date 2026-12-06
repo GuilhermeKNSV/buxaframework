@@ -190,7 +190,7 @@ export function searchDocs(docs, query) {
   const q = fold(query).trim();
   if (!q) return null;
   const words = q.split(/\s+/);
-  return new Set(docs.filter((d) => { const hay = fold(`${d.name} ${d.label ?? ""}`); return words.every((w) => hay.includes(w)); }).map((d) => d.id));
+  return new Set(docs.filter((d) => { const hay = fold(`${d.name ?? ""} ${d.label ?? ""}`); return words.every((w) => hay.includes(w)); }).map((d) => d.id));
 }
 
 /**
