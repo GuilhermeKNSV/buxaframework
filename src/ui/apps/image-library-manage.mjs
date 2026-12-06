@@ -1,6 +1,6 @@
 import { openPopover } from "../base/popover.mjs";
 import { notices } from "../base/notices.mjs";
-import { fileName, folderName, decodeName } from "../../core/media/library.mjs";
+import { fileName, folderName, decodeName, rarityFolderNames } from "../../core/media/library.mjs";
 import { RARITIES } from "../../core/rarity.mjs";
 import {
   readAlbums, albumById, addAlbum, renameAlbum, colorAlbum, moveAlbum, deleteAlbum, addImages, removeImages, moveTargets, ALBUM_COLORS
@@ -104,7 +104,7 @@ export function createLibraryManage(ctx) {
   /** One folder per rarity (its shown name) inside this one; folders already there are kept. */
   async function rarityFolders(source, path) {
     const have = new Set(((await io.list(source, path, { fresh: true }).catch(() => null))?.dirs ?? []).map((d) => decodeName(d.split("/").pop()).toLowerCase()));
-    const names = RARITIES.map((r) => L(`BUXA.Rarity.${r}`)).filter((n) => !have.has(n.toLowerCase()));
+    const names = rarityFolderNames(RARITIES.map((r) => L(`BUXA.Rarity.${r}`)), have);
     if (!names.length) return notices.info(L("BUXA.Lib.RaritiesNone"));
     let made = 0;
     let error = null;

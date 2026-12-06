@@ -244,3 +244,19 @@ export function folderName(raw) {
   const n = String(raw ?? "").trim().replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").replace(/^\.+|\.+$/g, "").trim();
   return n.length > 80 ? n.slice(0, 80).trim() : n;
 }
+
+/**
+ * Folder names for the rarity labels (localized, so a translation may hold "/" or other characters a folder name
+ * cannot): each made safe with folderName, empty or repeated ones dropped, and those already in `have` (lowercase) skipped.
+ */
+export function rarityFolderNames(labels, have = new Set()) {
+  const out = [];
+  const seen = new Set(have);
+  for (const raw of labels) {
+    const n = folderName(raw);
+    if (!n || seen.has(n.toLowerCase())) continue;
+    seen.add(n.toLowerCase());
+    out.push(n);
+  }
+  return out;
+}

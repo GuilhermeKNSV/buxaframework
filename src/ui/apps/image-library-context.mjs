@@ -1,5 +1,5 @@
 import {
-  crumbs, fileName, decodeName, visibleFiles, usedLabel, isFolderFavorite, folderTiles, TILE_SIZES, LIMITS, COLLECTIONS, SOURCES
+  crumbs, fileName, decodeName, folderName, visibleFiles, usedLabel, isFolderFavorite, folderTiles, TILE_SIZES, LIMITS, COLLECTIONS, SOURCES
 } from "../../core/media/library.mjs";
 import { RARITIES, rarityOfName, rarityColorVar } from "../../core/rarity.mjs";
 import { albumById, albumRows, ancestorsOf } from "../../core/media/albums.mjs";
@@ -27,7 +27,8 @@ export function buildLibraryView(s, { localize: L, format: F }) {
     const u = s.used?.get(path);
     return { path, src: path, name: fileName(path), fav: s.prefs.favImages.includes(path), used: Boolean(u), usedBy: usedLabel(u), sel: path === s.selected };
   });
-  const labels = Object.fromEntries(RARITIES.map((r) => [r, L(`BUXA.Rarity.${r}`)]));
+  // The folder-safe form of each label: what rarityFolders made on disk.
+  const labels = Object.fromEntries(RARITIES.map((r) => [r, folderName(L(`BUXA.Rarity.${r}`))]));
   const rarityOf = (name) => { const r = rarityOfName(name, labels); return r ? rarityColorVar(r) : ""; };
 
   // Folder tiles (board 66 A): only in a folder, not while searching, not in Favorites/Recent/In use.
