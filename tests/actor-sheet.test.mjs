@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildActorSheetContext, rollMenu, attributeBreakdown } from "../src/ui/sheets/actor-sheet-context.mjs";
+import { buildActorSheetContext, rollMenu, attributeBreakdown, portraitTokenTargets } from "../src/ui/sheets/actor-sheet-context.mjs";
 import { createProgression } from "../src/services/progression.mjs";
 import { defaultProgressionConfig } from "../src/core/progression/config.mjs";
 import { emptyLedger, addSpend } from "../src/core/progression/ledger.mjs";
@@ -63,5 +63,28 @@ describe("linking players (sheets R47)", () => {
     const { ownership, summary } = linkedOwnership(users, ["m"], { default: 2, r: 3, g: 3 });
     expect(ownership).toEqual({ default: 0, m: 3, r: 0, g: 3 });
     expect(summary).toEqual({ owners: ["Marina"], removed: ["Ravi"] });
+  });
+});
+
+describe("token picture targets", () => {
+  const linked = { actorId: "a", actorLink: true };
+  const other = { actorId: "a", actorLink: false };
+  it("an unlinked token's sheet changes only that token, not the prototype or other tokens", () => {
+    const own = { actorId: "a", actorLink: false };
+    expect(portraitTokenTargets({ id: "a", isToken: true, token: own }, [linked, other, own])).toEqual({ prototype: false, tokens: [own] });
+  });
+  it("a world actor changes its prototype and its linked tokens", () => {
+    expect(portraitTokenTargets({ id: "a", isToken: false }, [linked, other, { actorId: "b", actorLink: true }])).toEqual({ prototype: true, tokens: [linked] });
+  });
+});
+
+describe("attribute breakdown guard", () => {
+  it("modifier.every of 0 means no modifier steps, not a divide by zero", () => {
+    const st = stateWith((cfg) => { cfg.attributes[0].modifier = { ...cfg.attributes[0].modifier, enabled: true, every: 0 }; });
+    const id = st.cfg.attributes[0].id;
+    st.attributes[id].value = 7;
+    const ctx = buildActorSheetContext({ state: st, actor: { name: "A" }, isOwner: true, localize: L, format: F });
+    const rows = ctx.attributes.find((a) => a.id === id).breakdown.groups[1].rows;
+    expect(rows[0]).toMatchObject({ label: "BUXA.Sheet.BD.NoModifier", value: "+0" });
   });
 });

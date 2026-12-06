@@ -174,6 +174,16 @@ export function resourceBreakdown(r, localize) {
   return { title: r.label, rows, total: `${r.value} / ${r.max}` };
 }
 
+/**
+ * Which documents a new token picture is written to. A synthetic (unlinked token) actor: only its own token document,
+ * never the base actor's prototype or other tokens. A world actor: its prototype and this scene's linked tokens.
+ * → { prototype: boolean, tokens: [TokenDocument] }
+ */
+export function portraitTokenTargets(actor, sceneTokens) {
+  if (actor.isToken) return { prototype: false, tokens: actor.token ? [actor.token] : [] };
+  return { prototype: true, tokens: (sceneTokens?.filter((t) => t.actorId === actor.id && t.actorLink) ?? []) };
+}
+
 /** Breakdown rows for one attribute (popover form, kept for resources and tooling). */
 export function attributeBreakdown(state, attrId, sources, localize) {
   const st = state.attributes[attrId];

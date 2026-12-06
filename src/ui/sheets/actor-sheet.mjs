@@ -6,7 +6,7 @@ import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { setResourceValue } from "../base/hp-drop.mjs";
 import { pickImage } from "../base/image-pick.mjs";
-import { buildActorSheetContext, attributeBreakdown, rollMenu, resourceBreakdown } from "./actor-sheet-context.mjs";
+import { buildActorSheetContext, attributeBreakdown, rollMenu, resourceBreakdown, portraitTokenTargets } from "./actor-sheet-context.mjs";
 import { openPopover } from "../base/popover.mjs";
 import { makeSortable } from "../base/sortable.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
@@ -467,7 +467,7 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
     static async #portrait() {
       const actor = this.actor;
       if (!actor.isOwner) return;
-      const tokenImg = actor.prototypeToken?.texture?.src ?? actor.img;
+      const tokenImg = (actor.isToken ? actor.token?.texture?.src : actor.prototypeToken?.texture?.src) ?? actor.img;
       const slots = [
         { key: "body", label: L("BUXA.Sheet.Pick.Body"), hint: L("BUXA.Sheet.Pick.BodyHint"), path: actor.img },
         { key: "token", label: L("BUXA.Sheet.Pick.Token"), hint: L("BUXA.Sheet.Pick.TokenHint"), path: tokenImg, round: true }
@@ -491,8 +491,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       if (show && picked.show !== undefined && picked.show !== show.img) await showcase.set(actor, { img: picked.show });
       if (picked.body && picked.body !== actor.img) await gateway.update(actor, { img: picked.body }, { context: { action: "portrait" } });
       if (picked.token && picked.token !== tokenImg) {
-        await gateway.update(actor, { prototypeToken: { texture: { src: picked.token } } }, { context: { action: "portrait-token" } });
-        const tokens = env.canvas?.scene?.tokens?.filter((t) => t.actorId === actor.id && (t.actorLink || t.actor === actor)) ?? [];
+        const { prototype, tokens } = portraitTokenTargets(actor, env.canvas?.scene?.tokens);
+        if (prototype) await gateway.update(actor, { prototypeToken: { texture: { src: picked.token } } }, { context: { action: "portrait-token" } });
         for (const t of tokens) await gateway.update(t, { texture: { src: picked.token } }, { context: { action: "portrait-token" } });
       }
     }
