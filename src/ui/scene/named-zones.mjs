@@ -63,10 +63,12 @@ export function createNamedZones({ env }) {
     env.setTimeout(() => el.remove(), n.seconds * 1000 + 1500);
   }
 
-  async function onMove(tokenDoc, _movement, _operation, user) {
+  async function onMove(tokenDoc, movement, _operation, user) {
     if (!user?.isSelf) return;
-    const before = inside.get(tokenDoc.id) ?? new Set();
     try { await tokenDoc.object?.movementAnimationPromise; } catch { /* moved away meanwhile */ }
+    // A move replaced mid-animation: only the newest one announces (bug hunt 2026-12-06).
+    if (tokenDoc.movement?.id && movement?.id && tokenDoc.movement.id !== movement.id) return;
+    const before = inside.get(tokenDoc.id) ?? new Set();
     const now = idsOf(tokenDoc);
     inside.set(tokenDoc.id, now);
     const entered = [...now].find((id) => !before.has(id));
