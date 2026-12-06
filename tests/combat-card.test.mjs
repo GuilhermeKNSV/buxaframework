@@ -83,3 +83,13 @@ describe("combat chat card", () => {
     expect(html).toContain('data-atk="apply" data-part="fx:hit" data-actor="Actor.g1"');
   });
 });
+
+describe("combat chat card: fixes found in review", () => {
+  const won = (a) => setCounter(addTargets(start(), [{ actor: "Actor.g1", name: "Goblin" }]).session, "Actor.g1", { formula: "1d20", faces: [9], total: 9 }, a, defaultCombatDefaults());
+  it("check and other dice get no Apply buttons", () => {
+    const a = sword();
+    const s = addRolls(won(a), [{ id: "hit.d1", result: "hit", entry: "d1", label: "Perception", purpose: "check", formula: "1d8", total: 6, max: 8 },
+      { id: "hit.d2", result: "hit", entry: "d2", label: "Note", purpose: "other", formula: "1d8", total: 3, max: 8 }]);
+    expect(combatCardView(s, a, o(P1)).rolls.map((r) => [r.to, r.toTargets])).toEqual([[[], null], [[], null]]);
+  });
+});

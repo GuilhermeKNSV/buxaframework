@@ -43,7 +43,7 @@ export function combatCardView(s, attack, { L, F, me, owns, nameOf, resName = (i
   const rolls = s.rolls.map((r) => ({
     label: r.label || resultName(r.result), formula: r.formula, total: r.total, purpose: L(`BUXA.Config.DicePurposeLabel.${r.purpose}`),
     isMax: Number.isFinite(r.max) && r.total >= r.max,
-    ...(author ? applyRow(r.id, recipients(r.result), (w) => Math.floor(r.total * w.scale)) : { to: [], toTargets: null, done: applyRow(r.id, [], () => 0).done })
+    ...(author && (r.purpose === "damage" || r.purpose === "healing") ? applyRow(r.id, recipients(r.result), (w) => Math.floor(r.total * w.scale)) : { to: [], toTargets: null, done: applyRow(r.id, [], () => 0).done })
   }));
   const fired = firedResults(s);
   const extras = attack.results.filter((r) => fired.has(r.id) && ((r.attached ?? []).length || (r.stacks ?? []).length || r.steal)).map((r) => ({

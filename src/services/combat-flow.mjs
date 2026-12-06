@@ -261,6 +261,7 @@ export function createCombatFlow(deps) {
     } else {
       const r = L.s.rolls.find((x) => x.id === part);
       if (!r) return { ok: false, reason: "no-roll" };
+      if (r.purpose !== "damage" && r.purpose !== "healing") return { ok: false, reason: "not-for-target" };
       const scale = scaleFor(L.s, r.result, payload.actor);
       if (scale === 0) return { ok: false, reason: "not-for-target" };
       const amount = Math.floor(r.total * scale);

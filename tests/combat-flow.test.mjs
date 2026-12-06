@@ -152,3 +152,17 @@ describe("combat flow: costs and several targets", () => {
     expect((await w.flow.undo(id, "x|y")).reason).toBe("not-allowed");
   });
 });
+
+describe("combat flow: guards found in review", () => {
+  it("a check or other die is never applied to a creature as damage", async () => {
+    const a = newAttack("probe", "Probe", "hit");
+    a.results[0].dice = [die(), die({ id: "d2", purpose: "check" }), die({ id: "d3", purpose: "other" })];
+    const w = world({ attack: a, queue: [1, 1, 1, 1, 1, 1] });
+    const id = (await w.flow.start(w.item, "probe", { skipTest: true })).message.id;
+    await w.flow.next(id);
+    expect(await w.flow.apply(id, "hit.d2", "Actor.g1")).toEqual({ ok: false, reason: "not-for-target" });
+    expect(await w.flow.apply(id, "hit.d3", "Actor.g1")).toEqual({ ok: false, reason: "not-for-target" });
+    expect(w.deps.applyDamage).not.toHaveBeenCalled();
+    expect((await w.flow.apply(id, "hit.d1", "Actor.g1")).ok).toBe(true);
+  });
+});
