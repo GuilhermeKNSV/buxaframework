@@ -11,6 +11,12 @@ import { treeProblems, groupNodes } from "../../core/trees/tree.mjs";
  * ctx: { localize, format, info(uuid) → { name, img } | null, trees: [{ id, name }], targets: [{ value, label }],
  *        abilities: [{ value, label }], classes: [identifier], nodesOf(treeId) → [{ id, label }] (board 60 B) }
  */
+/** The rank the panel shows and edits: rankAt, kept inside the one picked node's ranks (an undo can take ranks away). */
+export function shownRank(draft, sel, rankAt) {
+  const n = sel.nodes.length === 1 ? draft.nodes[sel.nodes[0]] : null;
+  return n ? Math.max(0, Math.min(rankAt, n.ranks.length - 1)) : rankAt;
+}
+
 export function inspectorView(draft, sel, tab, rankAt, ctx) {
   const { localize: L, format: F } = ctx;
   const nodes = sel.nodes.map((id) => draft.nodes[id]).filter(Boolean);
@@ -52,7 +58,7 @@ export function inspectorView(draft, sel, tab, rankAt, ctx) {
   const n = nodes[0];
   const seg = (key, list, on) => list.map((id) => ({ id, key, label: L(`BUXA.TreeEd.${key}.${id}`), on: on === id }));
   const ref = (uuid) => { const i = uuid ? ctx.info(uuid) : null; return uuid ? { uuid, name: i?.name ?? L("BUXA.TreeEd.Gone"), img: i?.img ?? "", gone: !i } : null; };
-  const r = Math.min(rankAt, n.ranks.length - 1);
+  const r = shownRank(draft, sel, rankAt);
   const nodesHere = Object.values(draft.nodes).filter((x) => x.id !== n.id).map((x) => ({ id: x.id, label: x.label || x.id }));
   const opt = (list, on) => list.map((o) => ({ ...o, on: o.id === on }));
   const rank = n.ranks[r];

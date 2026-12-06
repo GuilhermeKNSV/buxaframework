@@ -1,6 +1,6 @@
 import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs"; import { readEconomy, activeCurrencies } from "../../core/economy/economy.mjs";
 import { createTreeCanvas } from "./tree-canvas.mjs";
-import { inspectorView } from "./editor-inspector.mjs";
+import { inspectorView, shownRank } from "./editor-inspector.mjs";
 import * as E from "../../core/trees/edit.mjs";
 import { readTree, treeProblems, SIZE_PX } from "../../core/trees/tree.mjs";
 import { notices } from "../base/notices.mjs";
@@ -420,7 +420,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       const self = this;
       const ed = {
         get draft() { return self.draft; }, get sel() { return self.sel; },
-        get rankAt() { return self.rankAt; }, set rankAt(v) { self.rankAt = v; }, set tab(v) { self.tab = v; },
+        get rankAt() { return shownRank(self.draft, self.sel, self.rankAt); }, set rankAt(v) { self.rankAt = v; }, set tab(v) { self.tab = v; },
         node: () => this.#node(), commit: (t, o) => this.#commit(t, o), select: (ids) => this.#select(ids), inspector: () => this.#inspector()
       };
       ins.addEventListener("click", (e) => panel.click(ed, e));
