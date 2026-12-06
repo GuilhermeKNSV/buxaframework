@@ -174,7 +174,19 @@ export function setupSummons({ env, authority, itemUse, progression, effects }) 
     if (!actor || !effects?.list) return;
     for (const row of effects.list(actor)) if (row.instance?.source?.aura === key) await effects.remove(actor, row.id, { force: true }).catch(() => null);
   }
-  async function refreshAuras(scene, { seed = false } = {}) {
+  // One run at a time (bug hunt 2026-12-06): a slow run overlapping the next gave an aura's effect twice. A call while
+  // one runs is kept (the latest scene; a seed wins) and runs once after it.
+  let auraRun = null;
+  let auraAgain = null;
+  function refreshAuras(scene, { seed = false } = {}) {
+    if (auraRun) { auraAgain = { scene, seed: seed || auraAgain?.seed === true }; return auraRun; }
+    auraRun = (async () => {
+      try { await runAuras(scene, seed); } catch (err) { env.console?.warn?.("Buxa | auras failed", err); } finally { auraRun = null; }
+      if (auraAgain) { const a = auraAgain; auraAgain = null; await refreshAuras(a.scene, { seed: a.seed }); }
+    })();
+    return auraRun;
+  }
+  async function runAuras(scene, seed) {
     if (!env.game.user.isActiveGM || !scene) return;
     for (const summon of sceneTokens(scene).filter((t) => summonedOf(t))) {
       for (const aura of setupOf(summon.actor).auras) {
