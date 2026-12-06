@@ -15,12 +15,13 @@ export function tokenize(text) {
   const s = String(text ?? "");
   if (s.length > FORMULA_MAX) return { ok: false, at: FORMULA_MAX, message: `at most ${FORMULA_MAX} characters` };
   const tokens = [];
+  const parens = []; // per open "(": true when it holds min/max arguments
   for (let i = 0; i < s.length;) {
     const ch = s[i];
     if (/\s/.test(ch)) { i += 1; continue; }
     const num = /^\d+(?:[.,]\d+)?/.exec(s.slice(i));
     // A comma right after digits is a decimal only when a digit follows and we are not inside min/max arguments.
-    if (num && !(num[0].includes(",") && tokens.some((t) => t.type === "fn"))) { tokens.push({ type: "num", value: Number(num[0].replace(",", ".")), at: i }); i += num[0].length; continue; }
+    if (num && !(num[0].includes(",") && parens.at(-1) === true)) { tokens.push({ type: "num", value: Number(num[0].replace(",", ".")), at: i }); i += num[0].length; continue; }
     if (/\d/.test(ch)) { const n = /^\d+/.exec(s.slice(i))[0]; tokens.push({ type: "num", value: Number(n), at: i }); i += n.length; continue; }
     const ref = REF.exec(s.slice(i));
     if (ref) {
@@ -28,7 +29,10 @@ export function tokenize(text) {
       i += ref[0].length;
       continue;
     }
-    if (OPS[ch]) { tokens.push({ type: "op", value: OPS[ch], at: i }); i += 1; continue; }
+    if (OPS[ch]) {
+      if (ch === "(") { const prev = tokens.at(-1); parens.push(prev?.type === "fn" && (prev.value === "min" || prev.value === "max")); }
+      if (ch === ")") parens.pop();
+      tokens.push({ type: "op", value: OPS[ch], at: i }); i += 1; continue; }
     const word = /^[a-z]+/i.exec(s.slice(i));
     if (word && FUNCTIONS.includes(word[0].toLowerCase())) { tokens.push({ type: "fn", value: word[0].toLowerCase(), at: i }); i += word[0].length; continue; }
     return { ok: false, at: i, message: word ? `"${word[0]}" is not a known name` : `"${ch}" is not allowed here` };
