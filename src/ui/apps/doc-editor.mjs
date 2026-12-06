@@ -163,7 +163,9 @@ export function createDocEditorClass({ api }, BuxaAppMixin, { env, gateway }) {
           }
           // Hard rule 7: no half edits; what was already written goes back to what it was.
           const undoRules = async () => { if (rulesWritten) await gateway.updateFlag(doc, "item", () => (before === undefined ? undefined : before), { context: { action: "doc-edit-undo" } }); };
-          const oldFields = p.update ? Object.fromEntries(Object.keys(p.update).map((k) => [k, structuredClone(getPath(doc._source, k))])) : null;
+          // A path that had no value goes back to none with Foundry's `_del` (an undefined in an update is ignored).
+          const was = (k) => { const v = getPath(doc._source, k); return v === undefined ? new env.foundry.data.operators.ForcedDeletion() : structuredClone(v); };
+          const oldFields = p.update ? Object.fromEntries(Object.keys(p.update).map((k) => [k, was(k)])) : null;
           if (p.update) {
             let res;
             try { res = await gateway.update(doc, foundryExpand(p.update), { context: { action: "doc-edit" } }); } catch (error) { res = { ok: false, reason: error.message }; }
