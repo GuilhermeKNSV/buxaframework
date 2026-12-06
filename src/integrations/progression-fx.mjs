@@ -56,6 +56,7 @@ export function createProgressionFx({ env, events, lifecycle, getConfig, logger 
     const duration = reduced() ? 1200 : ev.type === "level" ? 2500 : 3000;
     let until = env.performance.now() + duration;
     let stopped = false;
+    let release = null;
     const follow = () => {
       if (stopped) return;
       if (!token.scene || token.destroyed) return stop();
@@ -68,9 +69,10 @@ export function createProgressionFx({ env, events, lifecycle, getConfig, logger 
       stopped = true;
       el.remove();
       live.delete(key);
+      release?.(); // An ended effect leaves nothing in the scope.
     };
     live.set(key, { el, stop, extend: () => { until = env.performance.now() + duration; } });
-    scope.add(stop);
+    release = scope.add(stop);
     scope.frame(follow);
   }
 
