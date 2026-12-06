@@ -18,6 +18,13 @@ describe("write gateway", () => {
     expect(flag(doc, "inventory")).toEqual({ schemaVersion: 1, items: ["a"], rev: 1 });
   });
 
+  it("reports changed:false when a preUpdate hook cancels the update", async () => {
+    const { gateway, doc } = setup({ flags: { [M]: { inv: { schemaVersion: 1, a: 1, rev: 1 } } }, system: { q: 1 } }, { cancel: true });
+    const res = await gateway.updateFlag(doc, "inv", (cur) => ({ ...cur, a: 2 }));
+    expect(res).toMatchObject({ ok: true, changed: false, cancelled: true, value: { schemaVersion: 1, a: 1, rev: 1 } });
+    expect(await gateway.update(doc, { system: { q: 2 } })).toMatchObject({ ok: true, changed: false, cancelled: true });
+  });
+
   it("skips no-op writes entirely", async () => {
     const { gateway, doc } = setup({ flags: { [M]: { inventory: { schemaVersion: 1, items: ["a"], rev: 3 } } } });
     const res = await gateway.updateFlag(doc, "inventory", (cur) => ({ ...cur }));

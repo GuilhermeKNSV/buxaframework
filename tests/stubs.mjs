@@ -15,7 +15,7 @@ export function mergeUpdate(target, changes) {
 }
 
 /** A document whose update resolves after a tick and records every write (like a socket round trip). */
-export function makeDoc(source = {}, { uuid = "Actor.test", fail = false } = {}) {
+export function makeDoc(source = {}, { uuid = "Actor.test", fail = false, cancel = false } = {}) {
   const doc = {
     uuid,
     name: "Test",
@@ -24,6 +24,7 @@ export function makeDoc(source = {}, { uuid = "Actor.test", fail = false } = {})
     async update(data) {
       await new Promise((r) => setTimeout(r, 1));
       if (fail) throw new Error("server refused");
+      if (cancel) return undefined;
       doc.writes.push(data);
       mergeUpdate(doc._source, data);
       return doc;

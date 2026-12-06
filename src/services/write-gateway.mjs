@@ -30,7 +30,9 @@ export function createWriteGateway({ moduleId, deleteOperator, logger }) {
 
   async function write(doc, data, context, extra = {}) {
     try {
-      await doc.update(data, { ...extra, buxa: { via: "gateway", ...context } });
+      const result = await doc.update(data, { ...extra, buxa: { via: "gateway", ...context } });
+      // Foundry resolves undefined when a preUpdate hook cancelled the update: nothing was saved.
+      if (result === undefined) return { ok: true, changed: false, cancelled: true };
       return { ok: true, changed: true };
     } catch (error) {
       logger.userError(`Could not save changes to "${doc.name ?? doc.uuid}".`, error);
@@ -61,7 +63,7 @@ export function createWriteGateway({ moduleId, deleteOperator, logger }) {
       if (next === undefined) {
         if (current === undefined) return { ok: true, changed: false, value: undefined };
         const res = await write(doc, { flags: { [moduleId]: { [key]: deleteOperator() } } }, context);
-        return { ...res, value: undefined };
+        return { ...res, value: res.changed ? undefined : current };
       }
       if (!isPlainObject(next)) {
         logger.error(`flag "${key}" producer returned a non-object`, next);
@@ -73,7 +75,7 @@ export function createWriteGateway({ moduleId, deleteOperator, logger }) {
       const value = { ...body, rev: currentRev + 1 };
       const changes = current === undefined ? value : mapDeletes(diffObject(current, value), deleteOperator);
       const res = await write(doc, { flags: { [moduleId]: { [key]: changes } } }, context);
-      return { ...res, value: res.ok ? value : current };
+      return { ...res, value: res.ok && res.changed ? value : current };
     });
   }
 
