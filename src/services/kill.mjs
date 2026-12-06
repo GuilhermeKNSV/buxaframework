@@ -27,7 +27,8 @@ export function createKill({ gateway, authority, inventory, loot, getRules, foun
 
   async function save(token, produce, action) {
     const res = await gateway.updateFlag(token, "kill", produce, { context: { action } });
-    if (!res.ok) reject("write-failed");
+    // A write a preUpdate hook cancelled saved nothing: a failure (a step left undone, a take not recorded).
+    if (!res.ok || res.cancelled) reject("write-failed");
     events?.emit?.("kill:changed", { sceneId: token.parent?.id, tokenId: token.id });
     return readKill(res.value);
   }
@@ -96,7 +97,7 @@ export function createKill({ gateway, authority, inventory, loot, getRules, foun
     }
     if (!kill.done.look) {
       const res = await gateway.update(token, { texture: { tint: CORPSE_TINT } }, { context: { action: "kill-look" } });
-      if (res.ok === false) reject("write-failed");
+      if (res.ok === false || res.cancelled) reject("write-failed");
       kill = await mark(token, "look");
     }
     return { state: killState(kill), corpse: corpseLeft(kill).length, ground: groundDrops(kill, token.id).length };
@@ -157,7 +158,7 @@ export function createKill({ gateway, authority, inventory, loot, getRules, foun
       if (why) return { ok: false, reason: "bad-entry", entryId: e?.id ?? null, why };
     }
     const res = await gateway.updateFlag(actor, "drops", () => ({ schemaVersion: DROPS_VERSION, entries }), { context: { action: "drops-edit" } });
-    return res.ok ? { ok: true } : { ok: false, reason: res.reason ?? "failed" };
+    return res.ok && !res.cancelled ? { ok: true } : { ok: false, reason: res.reason ?? "failed" };
   }
 
   // One kill or corpse request per token at a time: a double KILL, auto-kill racing a click, or two players taking

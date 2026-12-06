@@ -79,6 +79,8 @@ function world({ hp = 0, carried = false, npcItems = [] } = {}) {
   const gateway = {
     updateFlag: vi.fn(async (doc, key, produce, { context }) => {
       if (fail.flagOnce === context.action) { fail.flagOnce = null; return { ok: false, reason: "error" }; }
+      // A preUpdate hook cancelled it: the gateway says ok, nothing saved, the value as it was.
+      if (fail.cancelOnce === context.action) { fail.cancelOnce = null; return { ok: true, changed: false, cancelled: true, value: doc._source.flags.buxaframework[key] }; }
       const value = { ...produce(structuredClone(doc._source.flags.buxaframework[key])), rev: 1 };
       doc._source.flags.buxaframework[key] = value;
       return { ok: true, value };
@@ -110,6 +112,15 @@ describe("kill: service (M10-2)", () => {
     expect(Object.keys(w.loot().items)).toEqual(["kill_T1_1"]);
     expect(w.token.texture.tint).toBe(CORPSE_TINT);
     expect(w.gateway.updateFlag.mock.calls[0][3].context.action).toBe("kill-roll");
+  });
+  it("a kill write a preUpdate hook cancelled is a failure, not a step done", async () => {
+    const w = world();
+    w.fail.cancelOnce = "kill-roll";
+    expect(await w.svc.kill({ sceneId: "S1", tokenId: "T1" })).toMatchObject({ ok: false });
+    expect(w.combatant.update).not.toHaveBeenCalled();
+    w.fail.cancelOnce = "kill-ground";
+    expect((await w.svc.kill({ sceneId: "S1", tokenId: "T1" })).ok).toBe(false);
+    expect(w.token._source.flags.buxaframework.kill.done.ground).not.toBe(true);
   });
   it("a retry continues where it stopped and never rolls again (I2)", async () => {
     const w = world();
