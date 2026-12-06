@@ -63,7 +63,13 @@ export function createDnaService({ gateway, moduleId, getFieldIds, resolve, docs
     if (!own) return { ok: false };
     const dnaRules = rulesOf(own.item);
     let activated = null;
-    const res = await write(actor, (d) => { const r = addSource(d, own.item.id, source, { dnaRules, fieldIds: getFieldIds(), grant }); activated = r.activated; return r.dna; }, "dna-grant");
+    const id = own.item.id;
+    const res = await write(actor, (d) => {
+      // Owned before with no source recorded (owned for good): seed a permanent source, so this new (maybe
+      // temporary) source ending later never takes away a DNA the character already had (same idea as evolveIn).
+      const base = !own.made && !d.sources[id]?.length ? { ...d, sources: { ...d.sources, [id]: [{ id: `own${id}`, kind: "permanent" }] } } : d;
+      const r = addSource(base, id, source, { dnaRules, fieldIds: getFieldIds(), grant }); activated = r.activated; return r.dna;
+    }, "dna-grant");
     if (!res.ok) { if (own.made) await removeItems(actor, [own.item.id]); return { ok: false }; }
     return { ok: true, name: own.item.name, made: own.made, activated };
   }

@@ -106,6 +106,18 @@ describe("DNA service", () => {
     ring._source.system.equipped = false;
     expect((await svc.sync(actor)).ended).toEqual(["Werewolf"]);
   });
+  it("a worn grant ending never removes a DNA owned before with no source recorded", async () => {
+    const { actor, svc, add, items } = world();
+    const wolf = (await svc.ensureOwned(actor, "Item.wolf")).item;
+    actor._source.flags[M].dna = { schemaVersion: 1, active: {}, sources: {} };
+    const ring = add({ name: "Ring", flags: { [M]: { item: R({ kind: "item", dnaGrants: [{ id: "g", dna: "Item.wolf", mode: "give", lasts: "equipped", activate: "no" }] }) } }, system: { equipped: true, quantity: 1 } });
+    await svc.sync(actor);
+    expect(flag(actor).sources[wolf.id].map((s) => s.kind).sort()).toEqual(["item", "permanent"]);
+    ring._source.system.equipped = false;
+    await svc.sync(actor);
+    expect(items.get(wolf.id)?.name).toBe("Werewolf");
+    expect(flag(actor).sources[wolf.id]).toEqual([{ id: `own${wolf.id}`, kind: "permanent" }]);
+  });
   it("evolve Semi-Werewolf into Werewolf keeps its field (Example B); nothing happens without it", async () => {
     const { actor, svc, add } = world();
     const semi = (await svc.ensureOwned(actor, "Item.semi")).item;
