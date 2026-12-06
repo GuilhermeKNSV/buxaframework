@@ -97,7 +97,8 @@ export function rollEntry(entry, rand) {
     if (pick < list[i]) return entry.min + i;
     pick -= list[i];
   }
-  return entry.max;
+  // A rounding remainder past the end: the last quantity that can drop (a weight of 0 never does).
+  return entry.min + list.findLastIndex((w) => w > 0);
 }
 
 /**
