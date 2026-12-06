@@ -69,6 +69,8 @@ function createNotices() {
       errorStack.className = "bxf bxf-notice-errors";
       doc().body.append(errorStack);
     }
+    // The same error already waiting to be clicked: no second copy (a repeated report would pile up forever).
+    if ([...errorStack.children].some((e) => e.firstChild?.textContent === String(text))) return undefined;
     const el = doc().createElement("button");
     el.type = "button";
     el.className = "bxf-notice-error";
