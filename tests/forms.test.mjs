@@ -107,7 +107,7 @@ describe("forms service", () => {
     const paint = vi.fn(async () => ({ ok: true }));
     const said = [];
     const svc = createForms({ gateway, moduleId: "buxaframework", resources, effects, paint, removeItems: vi.fn(async () => {}), announce: (_a, k, d) => said.push(`${k}:${d.reason ?? d.name}`), logger: { warn: () => {} } });
-    return { add, items, actor, svc, res, resources, effects, paint, said };
+    return { add, items, actor, svc, res, resources, effects, paint, said, gateway };
   }
   const base = { ...defaultItemRules(), schemaVersion: ITEM_RULES_VERSION };
 
@@ -142,5 +142,25 @@ describe("forms service", () => {
     await t.svc.start(god);
     expect(await t.svc.gate(god, { kind: "form" })).toEqual({ ok: true, formEnded: true });
     expect(t.said.at(-1)).toBe("end:manual");
+  });
+
+  it("a timed form whose end write failed never reads as 'until ended': it ends on the next check or turn end", async () => {
+    expect(readForms({ schemaVersion: 1, active: [{ id: "god", left: 0, lent: [] }] }).active[0].left).toBe(0);
+    const t = setup();
+    t.add("god", { ...base, kind: "form", form: { ...formOf({}), lasts: "turns", turns: 1 } });
+    const god = t.items.get("god"); god.actor = t.actor;
+    await t.svc.start(god);
+    // The end write fails once (interrupted): the tick wrote left 0.
+    let failEnd = true;
+    t.gateway.updateFlag.mockImplementation(async (doc, key, produce, o) => {
+      if (o?.context?.action === "form-end" && failEnd) { failEnd = false; return { ok: false, reason: "offline" }; }
+      doc._source.flags.buxaframework[key] = produce(doc._source.flags.buxaframework[key]);
+      return { ok: true };
+    });
+    await t.svc.turnEnd(t.actor);
+    expect(t.svc.view(t.actor)[0].left).toBe(0);
+    await t.svc.check(t.actor);
+    expect(t.svc.view(t.actor)).toEqual([]);
+    expect(t.said.at(-1)).toBe("end:turns");
   });
 });

@@ -123,9 +123,12 @@ export function createForms({ gateway, moduleId, resources, effects = null, skil
         const lent = res.ok ? plan.lent.filter((x) => actor.items?.get?.(x)) : [];
         if (lent.length) { try { await removeItems(actor, lent); } catch (error) { logger?.warn("lent skills could not be taken back", error); } }
       }
+      // A timed form already at 0 turns (its end write failed or was cut off): end it now.
+      const expired = flagOf(actor).active.filter((a) => a.left === 0).map((a) => a.id);
+      for (const id of expired) await endNow(actor, id, "turns");
       const ids = belowEnded(flagOf(actor), { rulesOf: rulesOf(actor), resource: (id) => resources.get(actor, id) });
       for (const id of ids) await endNow(actor, id, "below");
-      return { ended: [...lost, ...ids] };
+      return { ended: [...lost, ...expired, ...ids] };
     });
   }
 

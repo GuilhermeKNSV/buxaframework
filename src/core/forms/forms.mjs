@@ -66,7 +66,8 @@ export function readForms(flag) {
   if (!isPlainObject(flag) || flag.schemaVersion !== FORMS_VERSION) return empty;
   const seen = new Set();
   const active = (Array.isArray(flag.active) ? flag.active : []).filter((a) => isPlainObject(a) && ID.test(a.id ?? "") && !seen.has(a.id) && seen.add(a.id)).map((a) => ({
-    id: a.id, left: Number.isInteger(a.left) && a.left > 0 ? a.left : null, lent: Array.isArray(a.lent) ? a.lent.filter((x) => typeof x === "string") : []
+    // 0 stays 0 (a timed form whose end did not land yet), never null: it must not read as "until ended".
+    id: a.id, left: Number.isInteger(a.left) && a.left >= 0 ? a.left : null, lent: Array.isArray(a.lent) ? a.lent.filter((x) => typeof x === "string") : []
   }));
   const b = flag.base;
   const base = isPlainObject(b) ? { token: typeof b.token === "string" ? b.token : "", art: typeof b.art === "string" ? b.art : "" } : null;
