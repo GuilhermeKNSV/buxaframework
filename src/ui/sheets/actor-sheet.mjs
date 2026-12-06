@@ -210,6 +210,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         return gateway.updateFlag(actor, "profile", (cur) => ({ ...(cur ?? {}), fields: { ...(cur?.fields ?? {}), [id]: t.value } }), { context: { action: "sheet-field" } });
       }
       if (t.dataset.bxfResource) {
+        // A cleared field is not 0 (that would empty the bar, or hit for all of it): put the number back.
+        if (!String(t.value).trim()) return this.render({ parts: ["basic"] });
         const res = t.dataset.field === "value"
           ? await setResourceValue({ env, progression, actor, id: t.dataset.bxfResource, value: Number(t.value) })
           : await progression.editResource(actor, t.dataset.bxfResource, t.dataset.field, Number(t.value));
