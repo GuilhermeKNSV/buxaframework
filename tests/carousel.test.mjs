@@ -84,3 +84,19 @@ describe("carousel effects follow discovery (effects R29)", () => {
     expect(carouselEffects(list, false)[1]).toMatchObject({ img: "Lock.webp", left: null });
   });
 });
+
+describe("hidden acting combatant", () => {
+  const turns = () => [t({ id: "a" }), t({ id: "b" }), t({ id: "h", hidden: true, current: true }), t({ id: "c" }), t({ id: "d" })];
+  it("players centre on the next visible card after the hidden one", () => {
+    const v = run(turns());
+    expect(v.centre.id).toBe("c");
+    expect(v.cards.some((c) => c.on)).toBe(false);
+  });
+  it("wraps to the first card when the hidden one is last", () => {
+    const v = run([t({ id: "a" }), t({ id: "b" }), t({ id: "h", hidden: true, current: true })]);
+    expect(v.centre.id).toBe("a");
+  });
+  it("the GM still centres on the hidden acting card", () => {
+    expect(run(turns(), { isGM: true }).centre.id).toBe("h");
+  });
+});

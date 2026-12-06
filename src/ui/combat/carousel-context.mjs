@@ -33,10 +33,12 @@ export const SIDE = 2;
  * into the next round). Who's next gets the room first (right), then who just acted (left).
  * → { left: [card], centre: card | null, right: [card] }
  */
-export function centreWindow(cards, side = SIDE) {
+export function centreWindow(cards, side = SIDE, anchor = -1) {
   const n = cards.length;
   if (!n) return { left: [], centre: null, right: [] };
-  const at = Math.max(0, cards.findIndex((c) => c.on));
+  // anchor: the card to centre when none is acting for this viewer (the acting one is hidden from players).
+  const on = cards.findIndex((c) => c.on);
+  const at = on >= 0 ? on : Math.max(0, anchor);
   const right = Math.min(side, n - 1);
   const left = Math.min(side, n - 1 - right);
   const pick = (k) => cards[(((at + k) % n) + n) % n];
@@ -51,6 +53,7 @@ export function buildCarouselView({ isGM, combat, turns, settings }, { format: F
   if (!combat || (!combat.started && settings.beforeStart)) return { show: false, cards: [] };
   const currentIndex = turns.findIndex((t) => t.current);
   const cards = [];
+  const turnOf = []; // turn index of each card, to centre past a hidden acting combatant
   turns.forEach((t, i) => {
     if (t.hidden && !isGM) return;
     // 2026-12-05: never the acting one (a downed character rolling death saves still has its turn).
@@ -72,11 +75,18 @@ export function buildCarouselView({ isGM, combat, turns, settings }, { format: F
       effects: settings.effects ? t.effects.slice(0, MAX_EFFECTS).map((e) => ({ ...e, left: e.left ?? "∞" })) : [],
       more: settings.effects && t.effects.length > MAX_EFFECTS ? t.effects.length - MAX_EFFECTS : 0
     });
+    turnOf.push(i);
   });
   const current = cards.find((c) => c.on);
   const mine = turns.find((t) => t.current)?.mine === true;
+  // Players: when the acting combatant is hidden, centre on the next visible card after it (wrapping), not the top.
+  let anchor = -1;
+  if (!isGM && !current && combat.started && currentIndex >= 0 && cards.length) {
+    anchor = turnOf.findIndex((ti) => ti > currentIndex);
+    if (anchor < 0) anchor = 0;
+  }
   return {
-    show: cards.length > 0, round: combat.round, cards, ...centreWindow(cards),
+    show: cards.length > 0, round: combat.round, cards, ...centreWindow(cards, SIDE, anchor),
     plate: plateFor(settings.plate ?? "mine", current, mine && !isGM, F)
   };
 }
