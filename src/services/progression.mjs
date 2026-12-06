@@ -323,7 +323,7 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
   /**
    * ADR 0018 (GM drawer): the GM moves an attribute by `delta` points without touching what the player has to spend:
    * a GM award of the same amount goes with the spend (or the refund), in one ledger write.
-   * mode "give" adds delta; "set" makes the shown value `value` (delta = value − shown value).
+   * mode "give" adds delta; "set" makes the shown value `amount` (bonuses and rebirth claims inverted to invested points).
    */
   async function gmAttribute(actor, { attrId, mode, amount, note = "GM" }) {
     if (!ctx().isGM) return { ok: false, reason: "not-allowed" };
@@ -332,9 +332,16 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     const st = state(actor);
     const attr = st.attributes[attrId];
     if (!attr) return { ok: false, reason: "unknown-target" };
-    const delta = mode === "set" ? amount - attr.value : amount;
-    if (delta === 0) return { ok: true, changed: false };
     const { bonusFor } = bonusIndex(actor);
+    let delta = amount;
+    if (mode === "set") {
+      // The shown value is (invested + flat) × percent, less the points rebirths claimed: invert it to invested points.
+      const reb = cfg.attributes.find((a) => a.id === attrId)?.rebirth;
+      const want = baseMaxFor(amount + (reb?.enabled ? attr.claimed * reb.maxPoints : 0), bonusFor("attribute", attrId));
+      if (want === null) return { ok: false, reason: "bad-amount" };
+      delta = Math.max(0, Math.round(want)) - attr.invested;
+    }
+    if (delta === 0) return { ok: true, changed: false };
     return commit(actor, (l) => {
       const at = now();
       const spent = delta > 0 ? addSpend(l, { pool: "attribute", target: attrId, amount: delta, at }) : removeSpend(l, { pool: "attribute", target: attrId, amount: -delta });

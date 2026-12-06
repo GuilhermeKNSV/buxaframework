@@ -180,6 +180,16 @@ describe("ADR 0018 in the progression service", () => {
     const player = setup();
     expect((await player.svc.gmAttribute(player.actor, { attrId: "str", mode: "give", amount: 3 })).reason).toBe("not-allowed");
   });
+  it("the GM 'set' lands on the shown value through flat and percent bonuses", async () => {
+    const belt = { uuid: "Actor.test.Item.b", name: "Belt", _source: { system: { quantity: 1, equipped: true }, flags: { [M]: { item: { ...defaultItemRules(), schemaVersion: ITEM_RULES_VERSION,
+      increases: [{ id: "i1", target: { kind: "attribute", key: "str", field: "value" }, mode: "percent", value: 50, activation: "equipped", discovery: "revealed" }] } } } } };
+    const { actor, svc } = setup({ isGM: true, items: [belt, gauntlet(true)] });
+    await svc.gmAttribute(actor, { attrId: "str", mode: "set", amount: 15 });
+    expect(svc.state(actor).attributes.str).toMatchObject({ invested: 10, value: 15 });
+    await svc.gmAttribute(actor, { attrId: "wis", mode: "set", amount: 5 });
+    expect(svc.state(actor).attributes.wis).toMatchObject({ invested: 2, value: 5 });
+    expect(svc.state(actor).pools.attribute.available).toBe(10);
+  });
   it("recalc writes a formula max when only a bonus changed, and writes nothing when nothing changed", async () => {
     const item = gauntlet(false);
     const { cfg, actor, svc } = setup({ items: [item] });
