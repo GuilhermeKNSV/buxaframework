@@ -172,25 +172,26 @@ export function formulaProblem(text, known = () => true, nameOf = (r) => refKey(
  */
 export function evaluateCalculated(list, base) {
   const byId = new Map(list.map((c) => [c.id, c]));
-  const values = {};
-  const problems = {};
+  // Maps, not plain objects: ids such as "constructor" or "__proto__" must not hit Object.prototype.
+  const values = new Map();
+  const problems = new Map();
   const visiting = new Set();
   const parsed = new Map(list.map((c) => [c.id, parseFormula(c.formula)]));
   const valueOf = (id) => {
-    if (id in values) return values[id];
+    if (values.has(id)) return values.get(id);
     if (!byId.has(id)) return 0;
-    if (visiting.has(id)) { problems[id] = "uses itself"; return 0; }
+    if (visiting.has(id)) { problems.set(id, "uses itself"); return 0; }
     const p = parsed.get(id);
-    if (!p.ok) { problems[id] = p.message; values[id] = 0; return 0; }
+    if (!p.ok) { problems.set(id, p.message); values.set(id, 0); return 0; }
     visiting.add(id);
     const v = evaluate(p.ast, (r) => (r.kind === "c" ? valueOf(r.id) : base(r)));
     visiting.delete(id);
-    if (!(id in values)) values[id] = Number.isFinite(v) ? v : 0;
-    return values[id];
+    if (!values.has(id)) values.set(id, Number.isFinite(v) ? v : 0);
+    return values.get(id);
   };
   for (const c of list) valueOf(c.id);
-  for (const id of Object.keys(problems)) if (problems[id] === "uses itself") values[id] = 0;
-  return { values, problems };
+  for (const [id, message] of problems) if (message === "uses itself") values.set(id, 0);
+  return { values: Object.fromEntries(values), problems: Object.fromEntries(problems) };
 }
 
 /** Does calculated value `id` use itself (directly or through others)? list: [{ id, formula }] */
