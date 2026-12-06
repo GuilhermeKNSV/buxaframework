@@ -153,8 +153,10 @@ export function economyEdit(econ, op) {
     case "mode": return MONEY_MODES.includes(op.value) ? { ...econ, mode: op.value } : econ;
     case "add": {
       if (list.length >= ECON_LIMITS.currencies) return econ;
-      let id = slug(op.name || "currency");
-      while (list.some((c) => c.id === id)) id = `${id}-2`;
+      // A numbered suffix keeps the id inside ID's 40 characters ("x-2-2-2…" grew past it and readEconomy dropped it).
+      const base = slug(op.name || "currency");
+      let id = base;
+      for (let n = 2; list.some((c) => c.id === id); n++) id = `${base}-${n}`;
       return { ...econ, currencies: [...list, { id, name: op.name || "Currency", img: "", color: "#f2ca43", group: "", per: 1, item: "", rate: 1, convert: false, active: true }] };
     }
     case "set": return readEconomy({ ...econ, currencies: list.map((c) => (c.id === op.id ? { ...c, ...op.patch } : c)) });

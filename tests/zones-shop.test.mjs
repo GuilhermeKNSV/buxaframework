@@ -137,4 +137,11 @@ describe("expanded economy (board 100)", async () => {
     expect(economyEdit(e, { kind: "move", id: "shards", by: -10 }).currencies[0].id).toBe("shards");
     expect(economyEdit(e, { kind: "mode", value: "numbers" }).mode).toBe("numbers");
   });
+  it("adding the same name many times keeps every new currency (ids stay valid)", () => {
+    let e = readEconomy({ schemaVersion: 2, currencies: [] });
+    for (let i = 0; i < 24; i++) e = economyEdit(e, { kind: "add", name: "New currency" });
+    expect(e.currencies).toHaveLength(24);
+    expect(e.currencies[2].id).toBe("new-currency-3");
+    expect(readEconomy({ ...e, schemaVersion: 2 }).currencies).toHaveLength(24);
+  });
 });
