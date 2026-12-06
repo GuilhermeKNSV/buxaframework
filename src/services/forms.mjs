@@ -57,6 +57,8 @@ export function createForms({ gateway, moduleId, resources, effects = null, skil
     const actor = item?.actor;
     if (!actor || !isFormKind(rulesOfItem(item)?.kind)) return Promise.resolve({ ok: false, reason: "not-form" });
     return serial(actor.uuid, async () => {
+      // Already on (two uses that both passed the gate): starting it again would forget the skills it lent.
+      if (isOn(flagOf(actor), item.id)) return { ok: true, already: true };
       const rules = rulesOfItem(item);
       const plan = startPlan(flagOf(actor), item.id, rules, { rulesOf: rulesOf(actor), current: lookNow(actor) });
       for (const id of plan.replaced) await endNow(actor, id, "replaced");
