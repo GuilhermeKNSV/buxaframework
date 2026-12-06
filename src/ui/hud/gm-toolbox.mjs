@@ -233,7 +233,10 @@ export function createGmToolbox({ env, moduleId, effectRuntime, effects, progres
     span.replaceWith(input);
     input.focus();
     input.select();
+    let finished = false; // Enter/Escape then the blur from the redraw: run once
     const done = async (save) => {
+      if (finished) return;
+      finished = true;
       const n = Number(input.value);
       if (save && Number.isFinite(n) && n >= 0 && n !== r.max) await progression.editResource(actor, id, "max", Math.round(n));
       await drawResources();
@@ -282,7 +285,7 @@ export function createGmToolbox({ env, moduleId, effectRuntime, effects, progres
     return undefined;
   });
   // Esc or a click anywhere else (the scene included) closes it.
-  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && current) { const pop = box.querySelector(".bxf-gmt__pop"); if (pop) pop.remove(); else close(); ev.stopPropagation(); } }, true);
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && current && !ev.target.closest?.(".bxf-gmt__maxin")) { const pop = box.querySelector(".bxf-gmt__pop"); if (pop) pop.remove(); else close(); ev.stopPropagation(); } }, true);
   document.addEventListener("pointerdown", (ev) => { if (current && !box.contains(ev.target)) close(); }, true);
 
   return { openMenu, openGive, openResources, close, isOpen: () => Boolean(current), maxOf };
