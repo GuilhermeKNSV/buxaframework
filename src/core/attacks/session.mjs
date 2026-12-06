@@ -44,6 +44,13 @@ export function addTargets(s, list, { multi = false } = {}) {
   return { session: out, added };
 }
 
+/** Drops a target that is still waiting to defend (its token or actor was deleted). Decided targets stay. */
+export function dropTarget(s, actor) {
+  const out = clone(s);
+  out.targets = out.targets.filter((t) => t.actor !== actor || t.counter);
+  return out;
+}
+
 /** Records a target's counter-roll and decides that target when it can. */
 export function setCounter(s, actor, roll, attack, defaults) {
   const out = clone(s);

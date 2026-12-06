@@ -4,7 +4,7 @@ import { boostFormula } from "../core/categories/categories.mjs";
 import { attacksOf } from "../core/attacks/attacks.mjs";
 import { costsDue, critRow, combineRollMode, stealFrom, needsCounter } from "../core/attacks/engine.mjs";
 import { newSession, readSession, addTargets, setCounter, settleTie, rerollTie, decideAlone, firedResults, dueMoment, scaleFor,
-  appliedKey, isApplied, markApplied, unmarkApplied, addRolls, markPaid, targetOf, stageOf } from "../core/attacks/session.mjs";
+  appliedKey, isApplied, markApplied, unmarkApplied, addRolls, markPaid, targetOf, stageOf, dropTarget } from "../core/attacks/session.mjs";
 
 /**
  * Runs one use of an attack (combat dice rework, docs/spec/combat-dice.md). The chat message holds the session; the
@@ -159,6 +159,8 @@ export function createCombatFlow(deps) {
     const t = targetOf(L.s, actorUuid);
     if (!t || t.counter) return { ok: false, reason: "not-waiting" };
     const defender = await fromUuid(actorUuid);
+    // A deleted token or actor can never defend: the author (or GM) drops it so the attack goes on.
+    if (!defender && isAuthor(L.s, user())) return viaGM(COMBAT_OPS.counter, { message: messageId, actor: actorUuid, gone: true }, onCounter);
     if (!defender || (defender.isOwner !== true && user()?.isGM !== true)) return { ok: false, reason: "not-allowed" };
     const f = partFormula(L.attack.test.counter, statsOf(defender), "normal");
     if (f.error) return { ok: false, reason: f.error };
@@ -175,6 +177,13 @@ export function createCombatFlow(deps) {
     if (L.error) return { ok: false, reason: L.error };
     const defender = await fromUuid(payload.actor);
     const sender = deps.userById ? deps.userById(senderId) : null;
+    if (!defender && payload.gone === true && isAuthor(L.s, sender)) {
+      const t = targetOf(L.s, payload.actor);
+      if (!t || t.counter) return { ok: false, reason: "not-waiting" };
+      const s = await payDue(dropTarget(L.s, payload.actor), L.attack);
+      await messages.update(L.message, s);
+      return { ok: true, dropped: payload.actor };
+    }
     if (!defender || !(sender?.isGM || defender.testUserPermission?.(sender, "OWNER"))) return { ok: false, reason: "not-allowed" };
     const r = payload.roll;
     if (!r || !Number.isFinite(r.total) || !Array.isArray(r.faces)) return { ok: false, reason: "bad-roll" };

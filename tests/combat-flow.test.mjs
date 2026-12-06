@@ -258,6 +258,21 @@ describe("combat flow: guards found in review", () => {
     expect(p.deps.authority.request).toHaveBeenCalledWith(COMBAT_OPS.next, expect.objectContaining({ message: pid, rolls: [expect.objectContaining({ total: 5 })] }));
     expect(p.sessionOf(pid).rolls).toEqual([]);
   });
+  it("a target whose token was deleted is dropped from the counter stage so the attack goes on", async () => {
+    const a = sword();
+    a.test.multi = true;
+    const w = world({ attack: a, queue: [14, 10, 1, 2] });
+    const id = (await w.flow.start(w.item, "normal")).message.id;
+    await w.flow.challenge(id, [{ actor: "Actor.g1" }, { actor: "Actor.gone" }]);
+    await w.flow.counter(id, "Actor.g1");
+    expect(stageOf(w.sessionOf(id), a)).toBe("counter");
+    expect(await w.flow.counter(id, "Actor.gone")).toEqual({ ok: true, dropped: "Actor.gone" });
+    expect(w.sessionOf(id).targets.map((t) => t.actor)).toEqual(["Actor.g1"]);
+    expect(stageOf(w.sessionOf(id), a)).toBe("results");
+    w.flow.register();
+    const [, onCounter] = w.deps.authority.register.mock.calls.find((c) => c[0] === COMBAT_OPS.counter);
+    expect((await onCounter({ payload: { message: id, actor: "Actor.gone", gone: true }, senderId: "p9" })).reason).toBe("not-allowed");
+  });
   it("Undo puts HP and temp HP back exactly (records without the split fall back to applyDamage)", async () => {
     const a = newAttack("cut", "Cut", "hit");
     a.results[0].dice = [die({ count: 1, faces: 10 })];
