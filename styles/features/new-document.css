@@ -44,3 +44,25 @@
   .bxf .bxf-new__count input { width: 52px; height: 30px; text-align: center; font-variant-numeric: tabular-nums; }
   .bxf .bxf-new__where { flex: 1 1 0; min-width: 90px; overflow: hidden; color: var(--bxf-ink-muted); font: 500 12px var(--bxf-font-sans); white-space: nowrap; text-overflow: ellipsis; }
 }
+
+/* Folder window (owner 2026-12-12): same frame as the New item window. */
+@layer bxf.features {
+  .bxf .bxf-fw__colors { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .bxf .bxf-fw__colors .bxf-new__sw { width: 26px; }
+  .bxf .window-content .bxf-fw__colors input[type=color] { width: 40px; height: 26px; min-height: 0; margin: 0 0 0 4px; padding: 0; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-2); }
+  .bxf .bxf-fw__rarity { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px; border-left: 2px solid var(--bxf-accent); background: var(--bxf-surface-1); }
+  .bxf .bxf-fw__switch { display: flex; align-items: center; gap: 8px; color: var(--bxf-text-body); font: 500 13px var(--bxf-font-sans); cursor: pointer; }
+  .bxf .bxf-fw__row { display: flex; flex-wrap: wrap; gap: 14px; }
+  .bxf .bxf-fw__where { flex: 1 1 200px; min-width: 0; }
+  .bxf .window-content .bxf-fw__where select { width: 100%; height: 32px; min-height: 0; margin: 0; border-radius: 0; }
+}
+
+/* Owner 2026-12-14: Quick all (mob-only attacks for every attribute). */
+@layer bxf.features {
+  .bxf .bxf-new__quick { display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid var(--bxf-line); }
+  .bxf .bxf-new__qsay { margin: 0; color: var(--bxf-ink-muted); font: 400 12px/1.45 var(--bxf-font-sans); }
+  .bxf .bxf-new__qrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .bxf .bxf-new__qrow label { display: inline-flex; align-items: center; gap: 6px; color: var(--bxf-ink-muted); font: 500 12px var(--bxf-font-sans); white-space: nowrap; }
+  .bxf .bxf-new__qrow input { width: 52px; height: 30px; text-align: center; font-variant-numeric: tabular-nums; }
+  .bxf .bxf-new__qrow .bxf-btn { margin-left: auto; }
+}

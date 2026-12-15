@@ -93,3 +93,7 @@ npm run build:release  # dist/buxaframework.zip and dist/module.json
 ```
 
 Code layout: `src/core` (pure rules) → `src/services` (writes, authority) → `src/ui` (windows) and `src/integrations` (canvas).
+
+## Credits
+
+The token stamper's Silver, Pearl, Bronze and Steel rings are the Token Stamp borders by [RollAdvantage](https://rolladvantage.com/tokenstamp/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see `assets/tokens/borders/LICENSE.txt`). Buxa may tint them when it draws a token.

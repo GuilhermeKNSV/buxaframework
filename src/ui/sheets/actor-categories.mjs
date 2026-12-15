@@ -27,7 +27,7 @@ export function createActorCategories({ env, gateway }) {
   /** + Category: the ones it is not in yet, and New category… */
   async function pick(actor, anchor) {
     const have = new Set(idsOf(actor));
-    const free = acts.list().filter((c) => !have.has(c.id)).sort((a, b) => a.name.localeCompare(b.name));
+    const free = acts.listFor("actors").filter((c) => !have.has(c.id)).sort((a, b) => a.name.localeCompare(b.name));
     const key = await openItemMenu({ anchor, title: L("BUXA.Cat.Add"), entries: [
       ...free.map((c) => ({ key: c.id, label: c.name })), free.length ? "-" : null, { key: "+new", label: L("BUXA.Cat.New") }
     ] });
@@ -45,7 +45,7 @@ export function createActorCategories({ env, gateway }) {
     });
     if (typeof name !== "string" || !name.trim()) return null;
     const known = acts.list().find((c) => c.name.toLowerCase() === name.trim().toLowerCase());
-    return known?.id ?? acts.create(name.trim());
+    return known?.id ?? acts.create(name.trim(), "actors");
   }
 
   function wire(sheet) {

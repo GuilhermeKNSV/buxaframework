@@ -29,7 +29,7 @@ export function createCategorySegment({ env, gateway }) {
       return { ...base, entries, cats: { open: { ...cat, use: acts.useText(use.get(cat.id)) } }, empty: !entries.length,
         emptyText: L(q ? "BUXA.Dir.NoMatch" : "BUXA.Cat.EmptyOne"), total: F(entries.length === 1 ? "BUXA.Cat.ItemsOne" : "BUXA.Cat.Items", { n: entries.length }) };
     }
-    const rows = list.filter((c) => hit(c.name)).sort(byName).map((c) => ({ ...c, use: acts.useText(use.get(c.id)) }));
+    const rows = list.filter((c) => hit(c.name)).sort(byName).map((c) => ({ ...c, use: [acts.forText(c), acts.useText(use.get(c.id))].filter(Boolean).join(" · ") }));
     return { ...base, entries: [], cats: { rows }, empty: !rows.length,
       emptyText: L(list.length ? "BUXA.Dir.NoMatch" : "BUXA.Cat.NoneYetDir"), total: F(list.length === 1 ? "BUXA.Cat.TotalOne" : "BUXA.Cat.Total", { n: list.length }) };
   }
@@ -81,13 +81,16 @@ export function createCategorySegment({ env, gateway }) {
   async function create(dir) {
     if (!acts.gm()) return null;
     const { DialogV2 } = env.foundry.applications.api;
-    const name = await DialogV2.wait({
+    // Owner 2026-12-12: a category is for items or for characters, so each picker shows only its own.
+    const forRow = ["items", "actors"].map((f, i) => `<label class="bxf-catfor__opt"><input type="radio" name="for" value="${f}"${i ? "" : " checked"}><span>${L(`BUXA.Cat.For.${f}`)}</span></label>`).join("");
+    const got = await DialogV2.wait({
       window: { title: L("BUXA.Cat.New") }, classes: ["bxf", "bxf-dialog"], rejectClose: false,
-      content: `<input type="text" name="name" maxlength="40" aria-label="${L("BUXA.Cat.Name")}" autofocus>`,
-      buttons: [{ action: "ok", label: L("BUXA.Cat.Make"), default: true, callback: (_e, b) => b.form.elements.name.value }, { action: "cancel", label: L("BUXA.Common.Cancel") }]
+      content: `<input type="text" name="name" maxlength="40" aria-label="${L("BUXA.Cat.Name")}" autofocus><div class="bxf-catfor" role="radiogroup" aria-label="${L("BUXA.Cat.ForLabel")}">${forRow}</div>`,
+      buttons: [{ action: "ok", label: L("BUXA.Cat.Make"), default: true, callback: (_e, b) => ({ name: b.form.elements.name.value, for: b.form.elements.for.value }) }, { action: "cancel", label: L("BUXA.Common.Cancel") }]
     });
+    const name = got?.name;
     if (typeof name !== "string" || !name.trim()) return null;
-    const id = await acts.create(name.trim());
+    const id = await acts.create(name.trim(), got.for);
     if (id) dir.render({ parts: ["directory", "footer"] });
     return id;
   }

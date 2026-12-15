@@ -131,3 +131,22 @@
   .bxf .bxf-dir__selbar > span { flex: 1; }
   .bxf .bxf-dir__ibtn.is-danger:hover, .bxf .bxf-dir__ibtn.is-danger:focus-visible { border-color: var(--bxf-invalid); color: var(--bxf-invalid); }
 }
+
+/* Rarity folders (owner 2026-12-12): hidden folders per rarity / kind, then type; "Show all" lists them flat. */
+@layer bxf.features {
+  .bxf .bxf-dir__pflat { flex: none; height: 24px; min-height: 0; margin: 0; padding: 0 8px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-2); color: var(--bxf-ink); font: 600 11px var(--bxf-font-sans); box-shadow: none; transition: none; cursor: pointer; white-space: nowrap; }
+  .bxf .bxf-dir__pflat:hover, .bxf .bxf-dir__pflat:focus-visible { border-color: var(--bxf-accent); color: var(--bxf-text-strong); outline: none; }
+  .bxf .bxf-dir__pflat.is-on { border-color: var(--bxf-accent); background: color-mix(in srgb, var(--bxf-accent) 18%, var(--bxf-surface-2)); color: var(--bxf-text-strong); }
+  .bxf .bxf-dir__rgroup { display: flex; flex-direction: column; gap: 5px; }
+  .bxf .bxf-dir__rgroup > ol { display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 0 0 0 8px; border-left: 2px solid color-mix(in srgb, var(--g) 55%, transparent); list-style: none; }
+  .bxf .bxf-dir__rhead {
+    display: flex; align-items: center; gap: 8px; width: 100%; height: 30px; min-height: 0; margin: 0; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--g) 50%, var(--bxf-line)); border-left: 3px solid var(--g);
+    border-radius: 0; background: color-mix(in srgb, var(--g) 12%, var(--bxf-surface-1)); color: var(--g); font: 700 12px var(--bxf-font-display); letter-spacing: 0.08em; text-transform: uppercase; text-align: left; box-shadow: none; transition: none; cursor: pointer;
+  }
+  .bxf .bxf-dir__rhead span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .bxf .bxf-dir__rhead em { flex: none; min-width: 2ch; text-align: right; color: var(--bxf-ink-muted); font: 600 11px var(--bxf-font-sans); font-style: normal; letter-spacing: 0; }
+  .bxf .bxf-dir__rhead::after { content: ""; flex: none; width: 6px; height: 6px; border-right: 1.5px solid var(--bxf-ink-muted); border-bottom: 1.5px solid var(--bxf-ink-muted); rotate: 45deg; translate: 0 -2px; }
+  .bxf .bxf-dir__rgroup.is-shut .bxf-dir__rhead::after { rotate: -45deg; translate: 0 0; }
+  .bxf .bxf-dir__rhead:hover, .bxf .bxf-dir__rhead:focus-visible { background: color-mix(in srgb, var(--g) 20%, var(--bxf-surface-1)); outline: none; }
+  .bxf .bxf-dir__rtype { margin: 2px 0 0; color: var(--bxf-ink-muted); font: 600 10.5px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; }
+}

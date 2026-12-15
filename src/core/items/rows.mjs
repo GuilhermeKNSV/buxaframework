@@ -14,6 +14,8 @@ export function newEffect(id) {
 /** Removes one entry by id from a list at `listKey`; returns a new rules object. */
 export function removeEntry(rules, listKey, id) {
   const next = { ...rules, [listKey]: rules[listKey].filter((e) => e.id !== id) };
+  // Board 119 A: a dice row taken out of the item leaves every group it was in.
+  if (listKey === "dice" && Array.isArray(rules.groups)) next.groups = rules.groups.map((g) => ({ ...g, dice: (g.dice ?? []).filter((x) => x !== id) }));
   if (listKey === "dice" && rules.display?.mainDice === id) {
     next.display = { ...rules.display, mainDice: "first" };
   }

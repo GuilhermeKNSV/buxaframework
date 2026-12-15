@@ -15,6 +15,12 @@
   .bxf .bxf-cp__round small { margin-right: 4px; color: var(--bxf-ink-muted); font-weight: 600; text-transform: uppercase; }
   .bxf .bxf-cp__round.is-prep { color: var(--bxf-ink-muted); }
   .bxf .bxf-cp__name + .bxf-cp__icon { margin-left: auto; }
+  /* Drop to join (owner 2026-12-12): a switch under Plan / Battle; on, the pane is a drop zone. */
+  .bxf.bxf-cp button.bxf-cp__join { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 24px); height: 30px; margin: 8px 12px 0; padding: 0 10px;
+    border: 1px dashed var(--bxf-line-strong); border-radius: 0; background: transparent; color: var(--bxf-ink-muted); font: 600 12px var(--bxf-font-sans); cursor: pointer; transition: border-color 120ms, color 120ms, background-color 120ms; }
+  .bxf.bxf-cp button.bxf-cp__join:hover { border-color: var(--bxf-accent); color: var(--bxf-text-strong); }
+  .bxf.bxf-cp button.bxf-cp__join.is-on { border-style: solid; border-color: var(--bxf-accent); color: var(--bxf-accent); background: color-mix(in srgb, var(--bxf-accent) 12%, transparent); }
+  .bxf .bxf-cp__joinhint { margin: 6px 12px 0; color: var(--bxf-ink-muted); font: 400 12px var(--bxf-font-sans); text-align: center; }
   .bxf.bxf-cp button.bxf-cp__icon { flex: none; width: 24px; height: 24px; border: 1px solid var(--bxf-line-strong); border-radius: 0; color: var(--bxf-ink-muted); font-size: 11px; }
   .bxf.bxf-cp button.bxf-cp__icon:hover { border-color: var(--bxf-accent); color: var(--bxf-text-strong); }
   .bxf.bxf-cp button.bxf-cp__icon.is-danger:hover { border-color: var(--bxf-invalid); color: var(--bxf-invalid); }

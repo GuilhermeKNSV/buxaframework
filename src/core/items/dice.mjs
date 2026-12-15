@@ -5,13 +5,38 @@ import { parseFormula, evaluate, describe } from "../formula/formula.mjs";
  * an ownerless world item. Attribute-derived parts that cannot be resolved stay `null` and the
  * view shows a placeholder instead of guessing.
  */
+/**
+ * Owner 2026-12-13: "being able to put anything as the modifier for the dice". A row's `adds` is one formula
+ * (STR, CHA mod, a proficiency, +2, {a:str.mod} + {p:swords} + 2…) that replaces Modifier, Also add and Bonus. Rows
+ * without it keep those three as before; addsOf() writes them as that formula for the editor.
+ */
+export const hasAdds = (entry) => typeof entry?.adds === "string";
+export function addsOf(entry) {
+  if (hasAdds(entry)) return entry.adds;
+  const ref = (m) => (m?.kind === "attribute" && m.key ? `{a:${m.key}.mod}` : m?.kind === "proficiency" && m.key ? `{p:${m.key}}` : "");
+  const parts = [ref(entry?.modifier), ref(entry?.also)].filter(Boolean);
+  const b = Number.isInteger(entry?.bonus) ? entry.bonus : 0;
+  let out = parts.join(" + ");
+  if (b) out = out ? `${out} ${b < 0 ? "-" : "+"} ${Math.abs(b)}` : String(b);
+  return out;
+}
+const bonusOf = (entry) => (hasAdds(entry) ? 0 : entry.bonus ?? 0);
+/** What a row's own formula adds, with its steps ("STR 3 + Swords 2"); value null when nobody owns it yet. */
+export function addsRun(entry, stats) {
+  if (!hasAdds(entry) || !entry.adds.trim()) return { value: 0, steps: "" };
+  // Plain numbers need nobody: "2" adds 2 even before anyone owns the item.
+  const scope = stats?.formula ?? (entry.adds.includes("{") ? null : { resolve: () => 0, nameOf: () => "" });
+  const run = scope ? runFormulaOf(entry.adds, scope) : null;
+  return run ? { value: Math.floor(run.value + 1e-9), steps: run.steps } : { value: null, steps: "" };
+}
+
 export function resolveDice(entry, stats, { modifierName = null, formulaWords = null } = {}) {
   // ADR 0018: Range (a random number between two) and Fixed (a number, or a formula) besides Dice.
   if (entry.kind === "range") return resolveRange(entry, stats, modifierName);
   if (entry.kind === "fixed") return resolveFixed(entry, stats, modifierName, formulaWords);
   const count = entry.mode === "fixed" ? entry.count : attrDice(stats, entry.countFrom);
   const modifier = modifiersOf(entry, stats);
-  const bonus = entry.bonus;
+  const bonus = bonusOf(entry);
   const flat = modifier === null ? null : modifier + bonus;
   const known = count !== null && flat !== null;
   return {
@@ -41,7 +66,7 @@ function resolveRange(entry, stats, modifierName) {
   const lo = Math.min(entry.min ?? 1, entry.max ?? 10);
   const hi = Math.max(entry.min ?? 1, entry.max ?? 10);
   const modifier = modifiersOf(entry, stats);
-  const bonus = entry.bonus ?? 0;
+  const bonus = bonusOf(entry);
   const flat = modifier === null ? null : modifier + bonus;
   const known = flat !== null;
   const span = `${lo}–${hi}`;
@@ -70,7 +95,7 @@ function resolveFixed(entry, stats, modifierName, formulaWords) {
   }
   const amount = entry.amount ?? 0;
   const modifier = modifiersOf(entry, stats);
-  const bonus = entry.bonus ?? 0;
+  const bonus = bonusOf(entry);
   const known = modifier !== null;
   const v = known ? amount + modifier + bonus : null;
   return {
@@ -97,6 +122,7 @@ function attrDice(stats, key) {
 
 /** Board 109 A: the row's modifier plus the one it also adds (a proficiency). null when either cannot be read yet. */
 function modifiersOf(entry, stats) {
+  if (hasAdds(entry)) return addsRun(entry, stats).value;
   const a = modifierValue(entry.modifier, stats);
   const b = alsoValue(entry.also, stats);
   return a === null || b === null ? null : a + b;
@@ -107,6 +133,7 @@ function modifiersOf(entry, stats) {
  * modifier that is not none. → [{ kind, key, value | null }]
  */
 export function partsOf(entry, stats) {
+  if (hasAdds(entry)) return [];
   return [entry.modifier, entry.also].filter((m) => m && m.kind !== "none" && m.key).map((m) => ({ kind: m.kind, key: m.key, value: m === entry.also ? alsoValue(m, stats) : modifierValue(m, stats), label: (m.kind === "attribute" ? stats?.attributes : stats?.proficiencies)?.[m.key]?.label ?? null }));
 }
 

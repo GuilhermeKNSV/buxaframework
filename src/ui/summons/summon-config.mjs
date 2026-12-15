@@ -10,9 +10,27 @@ import { readCategories } from "../../core/categories/categories.mjs";
 export const isSummon = (actor) => actor?.type === "npc" && readNpc(actor?._source?.flags?.[MODULE_ID]?.npc).kind === "summon";
 const baseOf = (actor) => (actor?.isToken ? actor.baseActor ?? actor : actor);
 
-/** Trims the sheet context to what this Summon uses, and adds who called it. */
+/** A bound summon's summoner (owner 2026-12-13: a summon kept in a character's inventory). */
+const boundOf = (actor) => baseOf(actor)?._source?.flags?.[MODULE_ID]?.boundTo ?? null;
+
+/**
+ * Trims the sheet context to what this Summon uses, and adds who it belongs to.
+ * Owner 2026-12-13 (board 1, creature card): a summon has no Race / Class / Lineage / Category; under its name, whose
+ * summon it is and whether it is on the map. Settings open from the title bar (⚙, GM).
+ */
 export function summonSheet(out, actor, { env, L, F }) {
-  if (!isSummon(actor)) return out;
+  const bound = boundOf(actor);
+  if (!isSummon(actor) && !bound) return out;
+  out.fields = (out.fields ?? []).filter((f) => f.isName);
+  out.actorCats = null;
+  out.creature = true;
+  // Owner 2026-12-13: a summon acts through its skills (its player spends its points), not an NPC's Actions tab.
+  out.actions = null;
+  const owner = bound ? env.foundry.utils.fromUuidSync?.(bound) : null;
+  const base = baseOf(actor);
+  const onMap = bound && (env.game.scenes?.contents ?? []).some((sc) => [...sc.tokens].some((t) => t.actorId === base.id));
+  const boundLine = owner ? [F("BUXA.Summon.BoundTo", { name: owner.name }), onMap ? L("BUXA.Cmp.Out") : L("BUXA.Cmp.Ready")].join(" · ") : "";
+  if (!isSummon(actor)) { out.summonInfo = boundLine; out.kindTag = { id: "summon", text: L("BUXA.Npc.Kind.summon") }; out.soloPage = !out.tt && !out.dna?.show; return out; }
   const s = readSummon(baseOf(actor)?._source?.flags?.[MODULE_ID]?.summon);
   out.attributes = (out.attributes ?? []).filter((a) => s.attributes.includes(a.id));
   out.resources = (out.resources ?? []).filter((r) => s.resources.includes(r.id));
@@ -22,11 +40,12 @@ export function summonSheet(out, actor, { env, L, F }) {
   out.sumNoInv = !s.inventory;
   out.sumNoEq = !s.equipment;
   out.drops = null;
+  // One page left (no DNA, no skill trees): no tab bar.
+  out.soloPage = !out.tt && !out.dna?.show;
   out.kindTag = { id: "summon", text: L("BUXA.Npc.Kind.summon") };
-  out.summonCfg = env.game.user.isGM;
   const sd = readSummoned(actor.token?._source?.flags?.[MODULE_ID]?.summoned);
   const by = sd ? env.foundry.utils.fromUuidSync?.(sd.by) : null;
-  out.summonInfo = [by ? F("BUXA.Summon.CalledBy", { name: by.name }) : "", sd?.left ? F("BUXA.Summon.TurnsLeft", { n: sd.left }) : "", sd?.upkeep ? F("BUXA.Summon.Each", { n: sd.upkeep.amount, res: sd.upkeep.resource }) : ""].filter(Boolean).join(" · ");
+  out.summonInfo = [boundLine, by && !owner ? F("BUXA.Summon.CalledBy", { name: by.name }) : "", sd?.left ? F("BUXA.Summon.TurnsLeft", { n: sd.left }) : "", sd?.upkeep ? F("BUXA.Summon.Each", { n: sd.upkeep.amount, res: sd.upkeep.resource }) : ""].filter(Boolean).join(" · ");
   out.summonAuras = s.auras.map((a) => ({ name: a.name || L("BUXA.Summon.Aura"), who: L(`BUXA.Summon.Who.${a.who}`), range: a.range, how: L(`BUXA.Summon.How.${a.how}`), effect: env.foundry.utils.fromUuidSync?.(a.effect)?.name ?? "" }));
   return out;
 }
@@ -63,6 +82,10 @@ export function createSummonConfigClass({ api }, BuxaAppMixin, { env, gateway })
     }
     constructor(options) { super(options); this.actor = options.actor; }
     get title() { return `${L("BUXA.Summon.Settings")} · ${this.actor.name}`; }
+    /** Which folded sections are open (kept across the re-render after each edit). */
+    #open = { parts: false, auras: false, cats: false };
+    /** The stat whose growth box was just opened ("Grow with the summoner"). */
+    #editing = null;
     #get() { return readSummon(this.actor._source?.flags?.[MODULE_ID]?.summon); }
     async #edit(op) { await gateway.update(this.actor, { [`flags.${MODULE_ID}.summon`]: summonEdit(this.#get(), op) }, { context: { action: "summon-setup" } }); return this.render(); }
 
@@ -76,14 +99,27 @@ export function createSummonConfigClass({ api }, BuxaAppMixin, { env, gateway })
       // Ranges are in squares; the scene's own units show next to them (2 squares = 10 ft).
       const grid = env.canvas?.scene?.grid ?? { distance: 5, units: "ft" };
       const actors = (env.game.actors?.contents ?? []).map((a) => ({ value: a.uuid, label: a.name })).sort((x, y) => x.label.localeCompare(y.label));
+      // Owner 2026-12-13 (board B): one row per stat — does it show, does it grow with the summoner (board 101; HP is
+      // the resource linked to dnd5e HP, other resources keep their own number).
+      // A stat with no growth reads "Own number"; its formula box opens only when asked for (or when it has one).
+      const row = (field, x, growKey, first = false) => {
+        const formula = growKey ? s.grow[growKey] ?? "" : "";
+        return { field, id: x.id, label: x.label, on: s[field].includes(x.id), growKey, formula, first, showBox: Boolean(growKey && (formula || this.#editing === growKey)) };
+      };
+      const rows = [
+        ...(cfg.resources ?? []).map((r) => row("resources", r, r.link === "hp" ? "hp" : null)),
+        ...(cfg.attributes ?? []).map((a, i) => row("attributes", a, a.id, i === 0))
+      ];
+      const sections = ["skills", "effects", "inventory", "equipment"].map((f) => ({ field: f, label: L(`BUXA.Summon.Section.${f}`), on: s[f] }));
+      const categories = cats.map((x) => ({ id: x.id, label: x.name, color: x.color, on: s.categories.includes(x.id) }));
+      const none = L("BUXA.Summon.NoneOn");
+      const line = (list) => list.join(" · ") || none;
       return {
         ...context,
-        attributes: (cfg.attributes ?? []).map((a) => ({ id: a.id, label: a.label, on: s.attributes.includes(a.id) })),
-        // Board 101: HP and the shown attributes can grow with the summoner (formula boxes; {lv} = the summoner's level).
-        grow: [{ key: "hp", label: L("BUXA.Summon.GrowHp") }, ...(cfg.attributes ?? []).filter((a) => s.attributes.includes(a.id)).map((a) => ({ key: a.id, label: a.label }))].map((g) => ({ ...g, formula: s.grow[g.key] ?? "" })),
-        resources: (cfg.resources ?? []).map((r) => ({ id: r.id, label: r.label, on: s.resources.includes(r.id) })),
-        sections: ["skills", "effects", "inventory", "equipment"].map((f) => ({ field: f, label: L(`BUXA.Summon.Section.${f}`), on: s[f] })),
-        categories: cats.map((x) => ({ id: x.id, label: x.name, color: x.color, on: s.categories.includes(x.id) })),
+        rows, sections, categories, open: this.#open, growPh: L("BUXA.Summon.GrowPh"),
+        partsLine: line(sections.filter((x) => x.on).map((x) => x.label)),
+        aurasLine: line(s.auras.map((a) => a.name || L("BUXA.Summon.Aura"))),
+        catsLine: line(categories.filter((x) => x.on).map((x) => x.label)),
         auras: s.auras.map((a) => ({ ...a, whoOpts: opt(AURA_WHO, a.who, (v) => L(`BUXA.Summon.Who.${v}`)), howOpts: opt(AURA_HOW, a.how, (v) => L(`BUXA.Summon.How.${v}`)),
           catOpts: cats.map((c) => ({ value: c.id, label: c.name, on: c.id === a.cat })), isCat: a.who === "category", isInside: a.how === "inside",
           isActor: a.who === "actor", actorOpts: [{ value: "", label: L("BUXA.Summon.PickActor"), on: !a.actor }, ...actors.map((x) => ({ ...x, on: x.value === a.actor }))],
@@ -92,11 +128,31 @@ export function createSummonConfigClass({ api }, BuxaAppMixin, { env, gateway })
       };
     }
 
+    async _onRender(context, options) {
+      await super._onRender(context, options);
+      // The box just asked for takes the focus, so its names show at once.
+      if (this.#editing) this.element.querySelector(`[data-fpath="grow.${this.#editing}"] .bxf-fbox__in`)?.focus();
+    }
+
     async _onFirstRender(context, options) {
       await super._onFirstRender(context, options);
+      this.bxfScope.listen(this.element, "click", (e) => {
+        const g = e.target.closest?.("[data-sum-grow]");
+        if (g) { this.#editing = g.dataset.sumGrow; this.render(); }
+      });
+      // A growth box opened and left empty folds back to "Own number".
+      this.bxfScope.listen(this.element, "focusout", (e) => {
+        const box = e.target.closest?.(`[data-fpath="grow.${this.#editing}"]`);
+        if (!box || box.contains(e.relatedTarget)) return;
+        setTimeout(() => { if (this.#editing && !box.querySelector("input[type=hidden]")?.value) { this.#editing = null; this.render(); } }, 0);
+      });
+      this.bxfScope.listen(this.element, "toggle", (e) => { const f = e.target.dataset?.fold; if (f) this.#open[f] = e.target.open; }, { capture: true });
       this.bxfScope.listen(this.element, "change", (e) => {
-        const gp = e.target.dataset?.path;
-        if (gp?.startsWith("grow.")) return this.#edit({ kind: "grow", key: gp.slice(5), formula: e.target.value });
+        const d = e.target.dataset ?? {};
+        if (d.sumShow) return this.#edit({ kind: "list", field: d.sumShow, id: d.id });
+        if (d.sumPart) return this.#edit({ kind: "toggle", field: d.sumPart });
+        const gp = d.path;
+        if (gp?.startsWith("grow.")) { this.#editing = null; return this.#edit({ kind: "grow", key: gp.slice(5), formula: e.target.value }); }
         const box = e.target.closest?.("[data-aura]");
         if (!box) return undefined;
         const f = box.dataset.field;

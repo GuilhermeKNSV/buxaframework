@@ -2,13 +2,36 @@
   {{#each slots}}
   <div class="bxf-pick__slot" data-slot="{{key}}">
     <span class="bxf-cap">{{label}}</span>
-    <div class="bxf-pick__img{{#if round}} is-round{{/if}}{{#if cut}} is-cut{{/if}}"><img src="{{path}}" alt="" data-bxf-preview="{{key}}"{{#unless path}} hidden{{/unless}}></div>
+    <div class="bxf-pick__img{{#if round}} is-round{{/if}}{{#if cut}} is-cut{{/if}}{{#if stamp}} is-stamp{{/if}}"{{#if stamp}} data-bxf-stamp{{/if}}><img src="{{path}}" alt="" data-bxf-preview="{{key}}"{{#unless path}} hidden{{/unless}}></div>
     <div class="bxf-pick__row">
       <input type="hidden" name="{{key}}" value="{{path}}" data-bxf-path="{{key}}">
-      <button type="button" class="bxf-btn" data-bxf-browse="{{key}}">{{../browseLabel}}</button>
+      {{#unless nobrowse}}<button type="button" class="bxf-btn" data-bxf-browse="{{key}}">{{../browseLabel}}</button>{{/unless}}
+      {{#if stamp}}<button type="button" class="bxf-btn" data-bxf-stamp>{{../stampLabel}}</button>{{/if}}
     </div>
     <small>{{hint}}</small>
     {{#if config}}<button type="button" class="bxf-btn" data-bxf-showcase><i class="fa-solid fa-crown" inert></i> {{config}}</button>{{/if}}
   </div>
   {{/each}}
+  {{#if tracker}}
+  {{!-- Owner 2026-12-14: a picture of its own for the combat tracker, in every token mode. --}}
+  <div class="bxf-pick__trk">
+    <label class="bxf-pick__trkon">
+      <span class="bxf-switch"><input type="checkbox" name="trackerOn" data-bxf-trk-on{{#if tracker.on}} checked{{/if}}><span></span></span>
+      <span><b>{{tracker.label}}</b><small>{{tracker.hint}}</small></span>
+    </label>
+    <div class="bxf-pick__trkbody" data-bxf-trk{{#unless tracker.on}} hidden{{/unless}}>
+      <input type="hidden" name="tracker" value="{{tracker.img}}" data-bxf-trk-img>
+      <input type="hidden" name="trackerFit" value="{{tracker.json}}" data-bxf-trk-fit>
+      <div class="bxf-thumbed is-banner" data-thumb-ed data-zoom="{{tracker.fit.zoom}}" data-x="{{tracker.fit.x}}" data-y="{{tracker.fit.y}}" data-rot="{{tracker.fit.rot}}" data-fit="{{tracker.fit.fit}}">
+        <div class="bxf-thumb bxf-thumbed__big" data-thumb-drag style="{{tracker.style}}"><img src="{{tracker.preview}}" alt="" draggable="false" data-bxf-trk-preview></div>
+        <div class="bxf-thumbed__ctl">
+          <button type="button" class="bxf-btn" data-bxf-trk-browse>{{browseLabel}}</button>
+          <label class="bxf-looks__slide"><span>{{tracker.zoomLabel}}<em data-thumb-val>{{tracker.fit.zoom}}%</em></span><input type="range" min="25" max="400" step="5" data-thumb-zoom value="{{tracker.fit.zoom}}" aria-label="{{tracker.zoomLabel}}"></label>
+          <label class="bxf-looks__slide"><span>{{tracker.turnLabel}}<em data-thumb-rotval>{{tracker.fit.rot}}°</em></span><input type="range" min="-180" max="180" step="1" data-thumb-rot value="{{tracker.fit.rot}}" aria-label="{{tracker.turnLabel}}"></label>
+          <small>{{tracker.placeHint}}</small>
+        </div>
+      </div>
+    </div>
+  </div>
+  {{/if}}
 </div>

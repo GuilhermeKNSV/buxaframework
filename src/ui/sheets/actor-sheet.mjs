@@ -1,6 +1,6 @@
-import { createNpcTools } from "./npc-tools.mjs";
+import { createNpcTools } from "./npc-tools.mjs"; import { createStatRoll } from "./stat-roll.mjs";
 import { formBarView } from "../forms/form-bar.mjs";
-import { summonSheet, summonParts } from "../summons/summon-config.mjs";
+import { summonSheet, summonParts, isSummon } from "../summons/summon-config.mjs";
 import { revealItem } from "./reveal-item.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
@@ -12,7 +12,10 @@ import { makeSortable } from "../base/sortable.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { tierStyle } from "../../core/progression/config.mjs";
 import { linkedOwnership } from "../../core/ownership.mjs";
-import { wirePortraitPicker } from "./portrait-picker.mjs";
+import { wirePortraitPicker, wireTrackerPick } from "./portrait-picker.mjs";
+import { wireThumbEditor } from "../apps/thumb-editor.mjs";
+import { readTracker, withTracker } from "../../core/looks/looks.mjs";
+import { thumbOf, thumbStyle } from "../../core/items/thumb.mjs";
 import { createActorCategories } from "./actor-categories.mjs";
 
 const T = `${TEMPLATE_ROOT}/actor`;
@@ -21,7 +24,7 @@ const T = `${TEMPLATE_ROOT}/actor`;
  * Buxa player sheet (M3). Thin: every rule lives in the progression service / core; this class
  * turns clicks into service calls and renders. deps: { progression, uiState, env }.
  */
-export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, forms = null, areas = null, wallet = null, openSummonConfig = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, skillsPanel = null, treesTab = null, dnaTab = null, openDna = null, actionsTab = null }) {
+export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progression, gateway, uiState, invTab, fxStrip = null, forms = null, areas = null, wallet = null, openSummonConfig = null, env, npc = null, dropTable = null, openLooks = null, showcase = null, tokenStamps = null, companions = null, skillsPanel = null, treesTab = null, dnaTab = null, openDna = null, actionsTab = null }) {
   const { HandlebarsApplicationMixin, DialogV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -42,8 +45,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         bxfSpend: BuxaActorSheet.#spend, bxfRefund: BuxaActorSheet.#refund, bxfAddPoints: BuxaActorSheet.#addPoints,
         bxfLevelUp: BuxaActorSheet.#levelUp, bxfLevelDown: BuxaActorSheet.#levelDown, bxfRebirth: BuxaActorSheet.#rebirth,
         bxfRollMenu: BuxaActorSheet.#rollMenu, bxfBreakdown: BuxaActorSheet.#breakdown,
-        bxfToggle: BuxaActorSheet.#toggle, bxfPortrait: BuxaActorSheet.#portrait, bxfLooks: function () { return openLooks?.(this.actor); },
-        bxfLink: BuxaActorSheet.#link, bxfAward: BuxaActorSheet.#award, bxfNpcSettings: function () { return npcTools?.settings(this); },
+        bxfToggle: BuxaActorSheet.#toggle, bxfProfGroup: BuxaActorSheet.#profGroup, bxfPortrait: BuxaActorSheet.#portrait, bxfLooks: function () { return openLooks?.(this.actor); },
+        bxfLink: BuxaActorSheet.#link, bxfAward: BuxaActorSheet.#award, bxfNpcSettings: function () { return npcTools?.settings(this); }, bxfSummonCfg: function () { return openSummonConfig?.(this.document); },
         // ADR 0017 phase 3: this character's DNA settings (GM).
         bxfDna: function () { return openDna?.(this.actor); },
         bxfInvSort: function (_e, el) { return invTab?.sort(this, el); },
@@ -71,6 +74,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
     _configureRenderParts(options) { return summonParts(super._configureRenderParts(options), this.document); }
 
     #last = null;
+    /** Board 118 A: the proficiency group shown when groups are tabs (this window only). */
+    bxfProfTab = null;
     get actor() { return this.document; }
     get #uiKey() { return `${env.game.world.id}:${env.game.user.id}:${this.actor.uuid}`; }
 
@@ -84,8 +89,9 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         dna,
         ...buildActorSheetContext({
           state: progression.state(actor),
-          actor: { name: actor.name, img: actor.img, fields: flags.profile?.fields, damageReduction: flags.otherStats?.damageReduction, drBonus: progression.bonusFor?.(actor, "stat", "damageReduction") ?? [] },
-          ui: uiState.get(this.#uiKey),
+          // Owner 2026-12-12: the round portrait shows the stamped token without its ring (the full body often shows a chest).
+          actor: { name: actor.name, img: tokenStamps?.portrait(actor) ?? actor.img, fields: flags.profile?.fields, damageReduction: flags.otherStats?.damageReduction, drBonus: progression.bonusFor?.(actor, "stat", "damageReduction") ?? [] },
+          ui: { ...uiState.get(this.#uiKey), profTab: this.bxfProfTab },
           isGM: env.game.user.isGM,
           isOwner: actor.isOwner,
           localize: L,
@@ -106,6 +112,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         drops: dropTable?.context(actor) ?? null,
         // Board 57 A: the Skills panel beside the inventory.
         sk: skillsPanel?.context(actor, this) ?? null,
+        // Owner 2026-12-13: bound summons under the Skills panel.
+        cmp: companions?.context(actor) ?? null,
         tt: treesTab?.context(actor, this) ?? null,
         actorCats: actorCats?.context(actor) ?? null,
         actions: actionsTab?.context(actor) ?? null
@@ -120,6 +128,13 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
     async _onFirstRender(context, options) {
       await super._onFirstRender(context, options);
       this.bxfScope.listen(this.element, "change", (e) => this.#onChange(e));
+      // Owner 2026-12-13: the DR chip shows the total that hits really lose (items and skills included); typing edits the
+      // character's own number.
+      const drSwap = (key) => (e) => { const t = e.target; if (t?.dataset && "bxfDr" in t.dataset && t.dataset[key] !== undefined) t.value = t.dataset[key]; };
+      this.bxfScope.listen(this.element, "focusin", drSwap("base"));
+      this.bxfScope.listen(this.element, "focusout", drSwap("total"));
+      // The mouse wheel over the focused number no longer changes the character's DR by accident.
+      this.bxfScope.listen(this.element, "wheel", (e) => { if (e.target?.dataset && "bxfDr" in e.target.dataset && e.target === env.document.activeElement) e.target.blur(); }, { passive: true });
       this.#wireDrag(this.element, this.bxfScope);
       invTab?.wire(this);
       fxStrip?.wire(this);
@@ -128,19 +143,11 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       actorCats?.wire(this);
       dropTable?.wire(this);
       skillsPanel?.wire(this);
+      companions?.wire(this);
       treesTab?.wire(this);
       dnaTab?.wire(this);
       actionsTab?.wire(this);
-      // ADR 0017 phase 3 (owner brief §14): a visible GM button at the top of the sheet, beside the window controls.
-      if (env.game.user.isGM && openDna && this.actor.type === "character" && !this.window?.header?.querySelector("[data-bxf-dna-gm]")) {
-        const b = env.document.createElement("button");
-        b.type = "button";
-        b.className = "header-control bxf-dna-gm";
-        b.dataset.bxfDnaGm = "";
-        b.dataset.action = "bxfDna";
-        b.innerHTML = `<i class="fa-solid fa-dna" inert></i><span>${L("BUXA.Dna.Settings")}</span>`;
-        this.window.header?.querySelector(".window-title")?.after(b);
-      }
+      // Owner 2026-12-12: DNA settings live only in the ⋮ menu (no button in the title bar).
     }
 
     async _onRender(context, options) {
@@ -239,11 +246,11 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
     }
 
     static async #spend(_e, el) {
-      this.#explain(await progression.spend(this.actor, { pool: "attribute", target: el.dataset.id, amount: 1 }));
+      this.#explain(await progression.spend(this.actor, { pool: el.dataset.pool || "attribute", target: el.dataset.id, amount: 1 }));
     }
 
     static async #refund(_e, el) {
-      this.#explain(await progression.refund(this.actor, { pool: "attribute", target: el.dataset.id, amount: 1 }));
+      this.#explain(await progression.refund(this.actor, { pool: el.dataset.pool || "attribute", target: el.dataset.id, amount: 1 }));
     }
 
     static async #addPoints(_e, el) {
@@ -332,28 +339,12 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
         onClick: async (b, close) => {
           close();
           const entry = entries.find((x) => x.mode === b.dataset.pop);
-          await this.#roll(src, kind, entry);
+          await this.#roll(id, kind, entry);
         }
       });
     }
 
-    async #roll(src, kind, entry) {
-      const roll = await new env.foundry.dice.Roll(entry.formula).evaluate();
-      const results = roll.dice[0]?.results ?? [];
-      const tier = kind === "attribute" ? src.tier : null;
-      const content = await render("roll-card", {
-        label: src.label,
-        color: tier ? rarityColorVar(tier.rarity) : "var(--bxf-accent)",
-        modeText: entry.mode === "normal" ? "" : entry.label,
-        tierText: tier ? F("BUXA.Sheet.RebirthTier", { tag: tier.tag }) : "",
-        dice: results.map((r) => ({ result: r.result, kept: r.active !== false && results.length > 1 })),
-        modText: src.modifier ? `${src.modifier < 0 ? "−" : "+"} ${Math.abs(src.modifier)}` : "",
-        detail: entry.detail,
-        total: roll.total
-      });
-      const speaker = env.CONFIG.ChatMessage.documentClass.getSpeaker({ actor: this.actor });
-      return roll.toMessage({ speaker, content });
-    }
+    async #roll(id, kind, entry) { return createStatRoll({ env, progression }).roll(this.actor, kind, id, entry.mode, entry); }
 
     static async #breakdown(_e, el) {
       const { kind, id } = el.dataset;
@@ -366,6 +357,16 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       openPopover(this.element, el, await render("breakdown", data), { scope: this.bxfScope, className: "bxf-pop--breakdown" });
     }
 
+    /** Board 118 A: fold a proficiency group (kept per user), or show another group when groups are tabs. */
+    static async #profGroup(_e, el) {
+      if (el.dataset.tab) { this.bxfProfTab = el.dataset.tab; return this.render({ parts: ["stats"] }); }
+      const id = `pgx:${el.dataset.fold}`;
+      const cur = new Set(uiState.get(this.#uiKey).open ?? []);
+      cur.has(id) ? cur.delete(id) : cur.add(id);
+      await uiState.set(this.#uiKey, { open: [...cur] });
+      this.render({ parts: ["stats"] });
+    }
+
     static async #toggle(_e, el) {
       const cur = new Set(uiState.get(this.#uiKey).open ?? []);
       cur.has(el.dataset.id) ? cur.delete(el.dataset.id) : cur.add(el.dataset.id);
@@ -375,11 +376,18 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
 
 
     /** Native drops (Items sidebar, compendiums, other sheets) go through the inventory (D1, R40, R51). */
+    /** Owner 2026-12-13: an actor dropped into the Summons space becomes this character's bound summon (GM). */
+    async _onDropActor(event, actor) {
+      if (companions && await companions.dropActor(this, event, actor)) return null;
+      return super._onDropActor(event, actor);
+    }
+
     async _onDropItem(event, item) {
       // Onto an NPC's drop table (M10-3): a copy of the item, never the item itself.
       if (dropTable && event.target?.closest?.("[data-bxf-drops]")) return dropTable.add(this.actor, item.toObject());
       // Board 110 A: onto an NPC's Actions tab, a copy becomes one of its actions.
-      if (actionsTab && event.target?.closest?.("[data-bxf-actions]")) return actionsTab.drop(this.actor, item);
+      // Owner 2026-12-14: anywhere on the sheet while the Actions tab is the one shown, not only on its list.
+      if (actionsTab && (event.target?.closest?.("[data-bxf-actions]") || this.element?.querySelector?.("[data-bxf-actions].is-active"))) return actionsTab.drop(this.actor, item);
       // Skills never land in a character's inventory (board 57 A): a new one is taught, its own ones stay in the panel.
       if (skillsPanel && await skillsPanel.dropNative(this, item)) return null;
       // Without an inventory an Effect still becomes a condition, never an item (effects R34).
@@ -393,6 +401,8 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       if (env.game.user.isGM && openDna && this.actor.type === "character") controls.unshift({ icon: "fa-solid fa-dna", label: "BUXA.Dna.Settings", action: "bxfDna" });
       if (env.game.user.isGM) {
         if (npc?.isNpc(this.actor)) controls.unshift({ icon: "fa-solid fa-sliders", label: "BUXA.Npc.Settings", action: "bxfNpcSettings" });
+        // Owner 2026-12-13 (board 1): a summon's settings live in the title bar, not under its name.
+        if (openSummonConfig && isSummon(this.actor)) controls.unshift({ icon: "fa-solid fa-paw", label: "BUXA.Summon.Settings", action: "bxfSummonCfg" });
         controls.unshift({ icon: "fa-solid fa-user-group", label: "BUXA.Sheet.LinkPlayers", action: "bxfLink" });
         controls.unshift({ icon: "fa-solid fa-gift", label: "BUXA.Sheet.Award.Title", action: "bxfAward" });
       }
@@ -470,28 +480,47 @@ export function createActorSheetClass({ api, sheets }, BuxaAppMixin, { progressi
       const actor = this.actor;
       if (!actor.isOwner) return;
       const tokenImg = (actor.isToken ? actor.token?.texture?.src : actor.prototypeToken?.texture?.src) ?? actor.img;
+      // Owner 2026-12-12 (Buxa settings → Tokens): the token is stamped from the full body (click it to place it), has
+      // its own picture, or one picture is everything ("Image" and "Token").
+      const mode = tokenStamps?.mode() ?? "own";
+      const single = mode === "single";
       const slots = [
-        { key: "body", label: L("BUXA.Sheet.Pick.Body"), hint: L("BUXA.Sheet.Pick.BodyHint"), path: actor.img },
-        { key: "token", label: L("BUXA.Sheet.Pick.Token"), hint: L("BUXA.Sheet.Pick.TokenHint"), path: tokenImg, round: true }
+        { key: "body", label: L(single ? "BUXA.Sheet.Pick.Image" : "BUXA.Sheet.Pick.Body"), hint: L(single ? "BUXA.Sheet.Pick.ImageHint" : "BUXA.Sheet.Pick.BodyHint"), path: actor.img },
+        { key: "token", label: L("BUXA.Sheet.Pick.Token"), hint: L(!tokenStamps ? "BUXA.Sheet.Pick.TokenHint" : mode === "own" ? "BUXA.Sheet.Pick.SourceHint" : "BUXA.Sheet.Pick.StampHint"), path: tokenImg, round: true, nobrowse: mode !== "own" && Boolean(tokenStamps), stamp: Boolean(tokenStamps) }
       ];
       const show = showcase?.read(actor) ?? null;
-      if (show) slots.push({ key: "show", label: L("BUXA.Sheet.Pick.Show"), hint: L("BUXA.Sheet.Pick.ShowHint"), path: show.img, cut: true, config: L("BUXA.Lk.ConfigShowcase") });
+      if (show && !single) slots.push({ key: "show", label: L("BUXA.Sheet.Pick.Show"), hint: L("BUXA.Sheet.Pick.ShowHint"), path: show.img, cut: true, config: L("BUXA.Lk.ConfigShowcase") });
+      // Owner 2026-12-14: a custom combat tracker picture, in every token mode.
+      const trk = readTracker(actor._source.flags?.[MODULE_ID]?.tracker);
+      const tracker = { on: Boolean(trk.img), img: trk.img, preview: trk.img || actor.img, fit: thumbOf({ thumb: trk.banner }), json: trk.banner ? JSON.stringify(trk.banner) : "", style: trk.banner ? thumbStyle({ thumb: trk.banner }) : "--tz:1;--tx:50%;--ty:0%",
+        label: L("BUXA.Sheet.Pick.Tracker"), hint: L("BUXA.Sheet.Pick.TrackerHint"), placeHint: L("BUXA.Sheet.Pick.TrackerPlace"), zoomLabel: L("BUXA.Thumb.Zoom"), turnLabel: L("BUXA.Thumb.Turn") };
+      if (!trk.banner) tracker.fit.y = 0;
       const picked = await DialogV2.wait({
         window: { title: L("BUXA.Sheet.Pick.Title") }, classes: ["bxf", "bxf-dialog"],
-        content: await render("portrait-picker", { slots, browseLabel: L("BUXA.Sheet.Pick.Browse") }), position: { width: show ? 760 : 520 },
-        render: (_e, dialog) => wirePortraitPicker(dialog.element, {
+        content: await render("portrait-picker", { slots, tracker, browseLabel: L("BUXA.Sheet.Pick.Browse"), stampLabel: L("BUXA.Ts.Edit") }), position: { width: slots.length > 2 ? 760 : 520 },
+        render: (_e, dialog) => (wireTrackerPick(dialog.element, { pickImage, wireThumbEditor }), wirePortraitPicker(dialog.element, {
+          // The token opens the stamper with the picture chosen here (saved or not); the new token shows at once.
+          onStamp: tokenStamps ? (src, done) => tokenStamps.open(actor, { src, onDone: (s) => done(s.token) }) : null,
+          sourceOf: (v) => (mode === "own" ? v.token : v.body),
           pickImage, reduced: () => env.document.documentElement.classList.contains("bxf-reduced-motion"),
           // Keep a showcase picture chosen here, then place it.
           onConfig: (v) => Promise.resolve(v !== (show?.img ?? "") ? showcase.set(actor, { img: v }) : null).then(() => showcase.config(actor))
-        }),
+        })),
         buttons: [
-          { action: "save", label: L("BUXA.Sheet.Pick.Save"), default: true, callback: (_e, button) => ({ body: button.form.elements.body.value.trim(), token: button.form.elements.token.value.trim(), show: button.form.elements.show?.value.trim() }) },
+          { action: "save", label: L("BUXA.Sheet.Pick.Save"), default: true, callback: (_e, button) => { const f = button.form.elements; let fit = null; try { fit = JSON.parse(f.trackerFit?.value || "null"); } catch { fit = null; } return { body: f.body.value.trim(), token: f.token.value.trim(), show: f.show?.value.trim(), tracker: f.trackerOn?.checked ? f.tracker.value.trim() : "", trackerFit: fit }; } },
           { action: "cancel", label: L("BUXA.Common.Cancel") }
         ]
       });
       if (!picked || typeof picked !== "object") return;
+      const nextTrk = withTracker(picked.tracker, picked.trackerFit);
+      if (JSON.stringify(nextTrk) !== JSON.stringify(withTracker(trk.img, trk.banner))) await gateway.update(actor, { flags: { [MODULE_ID]: { tracker: nextTrk } } }, { context: { action: "portrait-tracker" } });
       if (show && picked.show !== undefined && picked.show !== show.img) await showcase.set(actor, { img: picked.show });
-      if (picked.body && picked.body !== actor.img) await gateway.update(actor, { img: picked.body }, { context: { action: "portrait" } });
+      // One picture for everything: the showcase follows the image.
+      if (show && single && picked.body && picked.body !== show.img) await showcase.set(actor, { img: picked.body });
+      const bodyChanged = Boolean(picked.body) && picked.body !== actor.img;
+      if (bodyChanged) await gateway.update(actor, { img: picked.body }, { context: { action: "portrait" } });
+      // The token is made from the full body: a new full body makes a new token, placed as before.
+      if (bodyChanged && tokenStamps && mode !== "own") return tokenStamps.restamp(actor);
       if (picked.token && picked.token !== tokenImg) {
         const { prototype, tokens } = portraitTokenTargets(actor, env.canvas?.scene?.tokens);
         if (prototype) await gateway.update(actor, { prototypeToken: { texture: { src: picked.token } } }, { context: { action: "portrait-token" } });

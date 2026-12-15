@@ -1,29 +1,32 @@
 <div class="bxf-ps__part">
-<header class="bxf-ps__head">
+<header class="bxf-ps__head{{#if creature}} is-creature{{/if}}">
   <div class="bxf-ps__avatar">
     <button type="button" class="bxf-ps__portrait" data-action="bxfPortrait" aria-label="{{localize "BUXA.Sheet.Portrait"}}"><img src="{{portrait}}" alt=""></button>
   {{#if looksButton}}<button type="button" class="bxf-ps__looks" data-action="bxfLooks" aria-label="{{localize "BUXA.Lk.Open"}}" data-tooltip="{{localize "BUXA.Lk.Open"}}"><i class="fa-solid fa-masks-theater" inert></i></button>{{/if}}
     {{#if level.show}}<span class="bxf-ps__badge{{#if level.caption}} has-caption{{/if}}" aria-label="{{level.label}} {{level.value}}">{{#if level.caption}}<small class="bxf-ps__badge-cap">{{level.caption}}</small>{{/if}}<b data-bxf-roll="level">{{level.value}}</b></span>{{/if}}
+    {{!-- Owner 2026-12-12: damage reduction and initiative as small squares above the portrait; level < > under the level. --}}
+    {{#unless quick}}{{#if otherStats.dr.show}}<label class="bxf-ps__chip is-dr{{#if otherStats.dr.extra}} is-plus{{/if}}" data-tooltip="{{localize "BUXA.Sheet.DR"}}{{#if otherStats.dr.extra}} · {{otherStats.dr.extra}}{{/if}}"><i class="fa-solid fa-shield-halved" inert></i><input type="number" min="0" data-bxf-dr value="{{otherStats.dr.total}}" data-base="{{otherStats.dr.value}}" data-total="{{otherStats.dr.total}}" aria-label="{{localize "BUXA.PS.DR"}}" {{#unless editable}}disabled{{else}}{{#if otherStats.dr.fixed}}disabled{{/if}}{{/unless}}></label>{{/if}}
+    {{#if otherStats.init.show}}<span class="bxf-ps__chip is-init" data-tooltip="{{localize "BUXA.Sheet.Initiative"}}{{#if otherStats.init.source}} · {{otherStats.init.source}}{{/if}}" aria-label="{{localize "BUXA.Sheet.Initiative"}} {{otherStats.init.value}}"><i class="fa-solid fa-bolt" inert></i><b>{{otherStats.init.value}}</b></span>{{/if}}{{/unless}}
+    {{#if level.canChange}}
+    <div class="bxf-ps__lvl-ctl{{#if level.caption}} is-low{{/if}}">
+      <button type="button" class="bxf-ps__lvl-btn" data-action="bxfLevelDown" {{#unless level.canDown}}disabled{{/unless}} aria-label="{{localize "BUXA.Sheet.LevelDown"}}"><svg viewBox="0 0 8 12" aria-hidden="true"><path d="M6 1 1 6l5 5"/></svg></button>
+      <button type="button" class="bxf-ps__lvl-btn" data-action="bxfLevelUp" aria-label="{{localize "BUXA.Sheet.LevelUp"}}"><svg viewBox="0 0 8 12" aria-hidden="true"><path d="M2 1l5 5-5 5"/></svg></button>
+    </div>
+    {{/if}}
   </div>
-  {{#if level.canChange}}
-  <div class="bxf-ps__lvl-ctl">
-    <button type="button" class="bxf-ps__lvl-btn" data-action="bxfLevelUp" aria-label="{{localize "BUXA.Sheet.LevelUp"}}"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 7 6 2l5 5"/></svg></button>
-    <button type="button" class="bxf-ps__lvl-btn" data-action="bxfLevelDown" {{#unless level.canDown}}disabled{{/unless}} aria-label="{{localize "BUXA.Sheet.LevelDown"}}"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>
-  </div>
-  {{/if}}
   <div class="bxf-ps__fields">
     {{#each fields}}
     <label class="bxf-ps__field{{#if isName}} is-name{{/if}}" style="grid-column: span {{width}}">
       <span>{{label}}</span>
       {{#if isDna}}<button type="button" class="bxf-ps__dnaval" data-dna-head="{{id}}">{{#if dna}}<span class="bxf-thumb bxf-ps__dnapic" style="--r: {{dna.color}};{{dna.thumb}}"><img src="{{dna.img}}" alt=""></span><b style="color: {{dna.nameColor}}">{{dna.name}}</b>{{else}}<b class="is-none">{{localize "BUXA.Dna.None"}}</b>{{/if}}</button>
       {{else}}<input type="text" data-bxf-field="{{id}}" value="{{value}}" {{#unless ../editable}}disabled{{/unless}}>{{/if}}
-      {{#if isName}}{{#if ../kindTag}}<b class="bxf-kt is-{{../kindTag.id}}">{{../kindTag.text}}</b>{{/if}}{{#if ../summonCfg}}<button type="button" class="bxf-btn bxf-sum-cfgbtn" data-summon-cfg>{{localize "BUXA.Summon.Settings"}}</button>{{/if}}{{/if}}
+      {{#if isName}}{{#if ../kindTag}}<b class="bxf-kt is-{{../kindTag.id}}">{{../kindTag.text}}</b>{{/if}}{{/if}}
     </label>
     {{/each}}
+    {{#if summonInfo}}<div class="bxf-suminfo">{{summonInfo}}</div>{{/if}}
     {{#if actorCats}}<div class="bxf-acats">{{#each actorCats.chips}}<span class="bxf-acat" style="--c: {{color}}">{{name}}{{#if ../actorCats.gm}}<button type="button" class="bxf-acat__x" data-acat-off="{{id}}" aria-label="{{../actorCats.removeLabel}} {{name}}">×</button>{{/if}}</span>{{/each}}{{#if actorCats.gm}}<button type="button" class="bxf-acat__add" data-acat-add>+ {{localize "BUXA.Cat.One"}}</button>{{/if}}</div>{{/if}}
   </div>
 </header>
-{{#if summonInfo}}<div class="bxf-suminfo">{{summonInfo}}</div>{{/if}}
 {{#if summonAuras.length}}<div class="bxf-sumauras">{{#each summonAuras}}<span><b>{{name}}</b> · {{who}} · {{range}} · {{how}}{{#if effect}} · {{effect}}{{/if}}</span>{{/each}}</div>{{/if}}
 {{#if walletBar}}<div class="bxf-wallet">{{#each walletBar.chips}}<span class="bxf-wallet__c" style="--c: {{color}}">{{#if img}}<img src="{{img}}" alt="">{{/if}}<b>{{n}}</b>{{name}}</span>{{/each}}{{#if walletBar.canExchange}}<button type="button" class="bxf-btn" data-wallet-exchange>{{localize "BUXA.Econ.Exchange"}}</button>{{/if}}</div>{{/if}}
 {{#each formBar}}<div class="bxf-formbar" style="--c: var(--bxf-rarity-{{rarity}}-name)">{{#if img}}<img src="{{img}}" alt="">{{/if}}<div class="bxf-formbar__text"><b>{{name}}</b><span>{{line}}</span></div>{{#if canEnd}}<button type="button" class="bxf-btn" data-form-end="{{id}}">{{endLabel}}</button>{{/if}}</div>{{/each}}
@@ -34,9 +37,9 @@
   <span class="bxf-ps__fxdrop" data-fx-drop-hint></span>
 </div>
 {{/if}}
-<nav class="bxf-tabs bxf-ps__tabs" data-bxf-tab-group="sheet" role="tablist">
+<nav class="bxf-tabs bxf-ps__tabs{{#if soloPage}} is-solo{{/if}}" data-bxf-tab-group="sheet" role="tablist">
   <button type="button" class="bxf-tab" role="tab" data-bxf-tab="basic">{{tabLabel}}</button>
-  {{#unless quick}}{{#if (or proficiencies.show otherStats.show)}}<button type="button" class="bxf-tab" role="tab" data-bxf-tab="stats">{{localize "BUXA.Sheet.Stats"}}</button>{{/if}}{{/unless}}
+  {{#unless quick}}{{#if proficiencies.show}}<button type="button" class="bxf-tab" role="tab" data-bxf-tab="stats">{{proficiencies.label}}</button>{{/if}}{{/unless}}
   {{#unless npcSheet}}<button type="button" class="bxf-tab" role="tab" data-bxf-tab="inventory">{{localize "BUXA.Sheet.Inventory"}}</button>{{/unless}}
   {{#if actions}}<button type="button" class="bxf-tab" role="tab" data-bxf-tab="actions">{{localize "BUXA.Actions.Tab"}}</button>{{/if}}
   {{#if dna.show}}<button type="button" class="bxf-tab" role="tab" data-bxf-tab="dna">{{localize "BUXA.Dna.Tab"}}</button>{{/if}}

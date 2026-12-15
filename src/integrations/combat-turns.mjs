@@ -91,7 +91,17 @@ export function createCombatTurns({ env, events, effects, logger, marks = () => 
     }
     events?.emit("combat:turn", { combat, ...step });
     publish("combatTurn", { combat, ...step });
-    if (Number(previous?.round) < 1) await sweep(combat);
+    // Owner 2026-12-13 ("still giving turns to dead actors"): every turn re-checks who is down (a creature left at
+    // 0 HP before is caught too), and a defeated creature's turn is passed on at once.
+    await sweep(combat);
+    await skipDead(combat);
+  }
+
+  /** The current combatant is defeated: next turn (only when someone is still standing). */
+  async function skipDead(combat) {
+    const c = combat.combatant;
+    if (!c?.isDefeated || !combat.turns.some((t) => !t.isDefeated)) return;
+    try { await combat.nextTurn(); } catch (error) { logger.error("could not pass a defeated creature's turn", error); }
   }
 
   /** Marks or revives one combatant from its HP (R29, R37). */

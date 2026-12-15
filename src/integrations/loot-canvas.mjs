@@ -1,3 +1,4 @@
+import { isDoubleTap } from "../core/loot/double-tap.mjs";
 import { fillBanner } from "./loot-banner.mjs";
 import { NOTHING, afterRightClick, afterLeftClick } from "../core/loot/reveal.mjs";
 import { MODULE_ID } from "../data/module.mjs";
@@ -413,6 +414,25 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
       if (pinned.kind !== "none") { if (afterLeftClick(pinned, under(e)).kind === "none") hideOverlay(); return; }
       if (overlay && overlayAll && getRules().names !== "always") hideOverlay();
     }, true);
+    // Owner 2026-12-13: double-click an item on the map (on the ground or for sale) opens its sheet, read only
+    // (a copy that is saved nowhere, as the shop's Inspect). Counted from pointerdown (core/loot/double-tap).
+    let lastTap = null;
+    env.document.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || !sprites.size || env.document.body.classList.contains("bxf-gm-tool")) return;
+      const id = under(e);
+      const tap = { id, t: performance.now(), x: e.clientX, y: e.clientY };
+      if (!isDoubleTap(lastTap, tap)) { lastTap = id ? tap : null; return; }
+      lastTap = null;
+      // The map's sprites keep only what is shown (publicView); the item itself is in the scene's loot record.
+      const rec = readLoot(env.canvas?.scene?._source?.flags?.[MODULE_ID]?.loot).loot.items?.[id];
+      if (!rec?.data) return;
+      hideOverlay();
+      const { _id, ...data } = rec.data;
+      try {
+        const sheet = new env.CONFIG.Item.documentClass({ ...data, name: rec.name ?? data.name, img: rec.img ?? data.img }).sheet;
+        Promise.resolve(sheet?.render({ force: true })).catch((error) => console.error("Buxa | map item sheet could not open", error));
+      } catch (error) { console.error("Buxa | map item sheet could not open", error); }
+    }, true);
     // Names on hover: the item under the pointer shows its name (and beam stays as set).
     let hovered = null;
     env.document.addEventListener("pointermove", (e) => {
@@ -446,11 +466,28 @@ export function createLootCanvas({ env, loot, inventory, getRules, logger, notif
   const { showDropRange, hideDropRange } = createDropRange({ env, getRules, PIXI });
 
   /** Drop handler for the sheet drag (inventory-tab "scene" target). */
-  async function dropFromSheet(sheet, { id, clientX, clientY }) {
+  /** The token under a map point whose actor is not `self` (topmost first); hidden tokens only for the GM. */
+  function otherTokenAt(point, self) {
+    const hits = (env.canvas?.tokens?.placeables ?? []).filter((t) => t.actor && t.actor.uuid !== self.uuid && t.visible !== false
+      && (env.game.user?.isGM || !t.document?.hidden) && point.x >= t.x && point.x <= t.x + t.w && point.y >= t.y && point.y <= t.y + t.h);
+    return hits.sort((a, b) => (b.document?.sort ?? 0) - (a.document?.sort ?? 0))[0] ?? null;
+  }
+
+  // give(o): transfers.give. Owner 2026-12-13: an item dropped on another creature's token goes into its inventory.
+  async function dropFromSheet(sheet, { id, clientX, clientY }, give = null) {
     const actor = sheet.actor;
     const item = actor.items.get(id);
     if (!item || !env.canvas?.scene) return false;
     const point = env.canvas.canvasCoordinatesFromClient({ x: clientX, y: clientY });
+    const onto = give ? otherTokenAt(point, actor) : null;
+    if (onto) {
+      const quantity = await askQuantity(item);
+      if (!quantity) return false;
+      const res = await give({ itemUuid: item.uuid, targetUuid: onto.actor.uuid, quantity });
+      if (res.ok) notify("info", F("BUXA.Inv.GaveTo", { item: item.name, name: onto.document?.name ?? onto.actor.name }));
+      else notify("warn", L(`BUXA.Loot.Why.${res.reason}`) || res.reason);
+      return res.ok;
+    }
     // The point belongs to this scene: if the scene changes while "How many?" is open, nothing is dropped elsewhere.
     const sceneId = env.canvas.scene.id;
     const quantity = await askQuantity(item);

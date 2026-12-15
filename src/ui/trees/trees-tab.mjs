@@ -35,12 +35,14 @@ export function createTreesTabClass({ env, trees, open }) {
       .map(({ e, t }) => historyLine(e, { format: F, actorName: (id) => names.get(id) ?? null, nodeName: (id) => t.tree.nodes[id]?.label || L("BUXA.TreeNode.Unnamed"), curName: (id) => t.tree.currencies.find((c) => c.id === id)?.name, time }));
   }
 
-  /** The full menu of a tree (right-click a card, or ⋯). */
-  const menuItems = (id) => [
-    { label: L("BUXA.Tree.Menu.Edit"), icon: "fa-solid fa-pen", run: () => open.editor(id) },
-    { label: L("BUXA.Tree.Menu.Settings"), icon: "fa-solid fa-gear", run: () => open.settings(id) },
-    { label: L("BUXA.Tree.Menu.Assign"), icon: "fa-solid fa-user-plus", run: () => open.assign(id) },
-    { label: L("BUXA.Tree.Menu.Overview"), icon: "fa-solid fa-table-cells", run: () => open.overview(id) },
+  /** The full menu of a tree (right-click a card); ⋯ leaves out what the card's own buttons do (owner 2026-12-12). */
+  const menuItems = (id, short = false) => [
+    ...(short ? [] : [{ label: L("BUXA.Tree.Menu.Edit"), icon: "fa-solid fa-pen", run: () => open.editor(id) }]),
+    ...(short ? [] : [
+      { label: L("BUXA.Tree.Menu.Settings"), icon: "fa-solid fa-gear", run: () => open.settings(id) },
+      { label: L("BUXA.Tree.Menu.Assign"), icon: "fa-solid fa-user-plus", run: () => open.assign(id) },
+      { label: L("BUXA.Tree.Menu.Overview"), icon: "fa-solid fa-table-cells", run: () => open.overview(id) }
+    ]),
     { label: L("BUXA.Tree.Menu.GiveTable"), icon: "fa-solid fa-gift", run: () => open.giveTable(id) },
     { sep: true },
     { label: L("BUXA.Tree.Menu.Export"), icon: "fa-solid fa-file-export", run: () => open.exportFile(id) },
@@ -61,7 +63,10 @@ export function createTreesTabClass({ env, trees, open }) {
         bxfTreeOpen: (_e, el) => open.editor(idOf(el)),
         bxfTreeAssign: (_e, el) => open.assign(idOf(el)),
         bxfTreeOverview: (_e, el) => open.overview(idOf(el)),
-        bxfTreeMore: function (_e, el) { const r = el.getBoundingClientRect(); openMenu(this.element, r.right, r.bottom + 4, menuItems(idOf(el)), { alignRight: true, trigger: el }); }
+        bxfTreeSettings: (_e, el) => open.settings(idOf(el)),
+        bxfTreeMore: function (_e, el) { const r = el.getBoundingClientRect(); openMenu(this.element, r.right, r.bottom + 4, menuItems(idOf(el), true), { alignRight: true, trigger: el }); },
+        // Owner 2026-12-12: a character's picture opens their sheet on the Skill tree tab, on this tree.
+        bxfTreeWho: (_e, el) => open.character(el.dataset.actor, idOf(el))
       }
     };
     static PARTS = { list: { template: `${TEMPLATE_ROOT}/trees/tab.hbs`, root: true } };

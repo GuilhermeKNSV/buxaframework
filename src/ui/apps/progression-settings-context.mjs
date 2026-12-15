@@ -75,8 +75,12 @@ export function prepareSettingsView({ draft, inv = null, loot = null, errors = {
       errLabel: err(`attributes[${i}].label`), errTag: err(`attributes[${i}].tag`)
     })),
     profMode: opts(["attribute", "modifier"], draft.proficiencies.mode, (v) => L(`BUXA.PS.ProfMode.${v}`)),
+    // Board 118 A: groups, and how the sheet shows them.
+    profGroups: (draft.proficiencies.groups ?? []).map((g, i) => ({ ...g, i, errLabel: err(`proficiencies.groups[${i}].label`) })),
+    profGroupsAs: opts(["fold", "tabs"], draft.proficiencies.groupsAs ?? "fold", (v) => L(v === "tabs" ? "BUXA.PS.ProfGroupsAsTabs" : "BUXA.PS.ProfGroupsAsFold")),
     proficiencies: draft.proficiencies.entries.map((p, i) => ({
-      ...p, i, open: open.proficiencies === p.id, attrs: attrOpts(p.attributeId), errLabel: err(`proficiencies.entries[${i}].label`),
+      ...p, i, hasGroups: (draft.proficiencies.groups ?? []).length > 0,
+      groupOpts: [{ value: "", label: L("BUXA.PS.ProfNoGroup"), selected: !p.group }, ...(draft.proficiencies.groups ?? []).map((g) => ({ value: g.id, label: g.label, selected: p.group === g.id }))], open: open.proficiencies === p.id, attrs: attrOpts(p.attributeId), errLabel: err(`proficiencies.entries[${i}].label`),
       modSourceOpts: opts(["points", "formula"], p.modSource ?? "points", (v) => L(`BUXA.PS.ProfSource.${v}`)),
       modIsFormula: p.modSource === "formula", modFormula: p.modFormula ?? "", errMod: err(`proficiencies.entries[${i}].modFormula`)
     })),

@@ -14,16 +14,26 @@
           <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet bxf-att__x" data-att="remove" aria-label="{{localize "BUXA.Fx.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button>
         </div>
         {{else}}
+        {{!-- 2026-12-12: one effect, its settings as labelled lines (when · on whom · chance · only for). --}}
         <div class="bxf-att__row" data-att-row="{{id}}" style="--c: {{color}}">
           <span class="bxf-att__grip" aria-hidden="true">⋮⋮</span>
           <span class="bxf-att__icon"><img src="{{img}}" alt=""></span>
-          <span class="bxf-att__name"><button type="button" class="bxf-att__link" data-att="edit" data-uuid="{{uuid}}" title="{{name}}">{{name}}</button><span>{{line}}</span></span>
-          <div class="bxf-att__opts">
-            <div class="bxf-seg bxf-seg--sm">{{#each when}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-att="when" data-value="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
+          <div class="bxf-att__body">
+            <span class="bxf-att__name"><button type="button" class="bxf-att__link" data-att="edit" data-uuid="{{uuid}}">{{name}}</button><span>{{line}}</span></span>
+            <div class="bxf-att__line"><span class="bxf-att__lbl">{{localize "BUXA.Att.WhenLbl"}}</span>
+              <div class="bxf-seg bxf-seg--sm">{{#each when}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-att="when" data-value="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div></div>
+            {{#if hasTarget}}
+            <div class="bxf-att__line"><span class="bxf-att__lbl">{{localize "BUXA.Att.OnLbl"}}</span>
+              <div class="bxf-seg bxf-seg--sm">{{#each target}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-att="target" data-value="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div></div>
+            {{/if}}
+            {{#if worn}}<p class="bxf-att__note">{{localize "BUXA.Att.Wearer"}}</p>{{/if}}
+            {{#if fromDice}}<p class="bxf-att__note">{{localize "BUXA.Att.FromDiceNote"}}</p>{{/if}}
+            {{#if shown}}<p class="bxf-att__note">{{localize "BUXA.Att.ShowNote"}}</p>{{/if}}
             {{#if onUse}}
-            <div class="bxf-seg bxf-seg--sm">{{#each target}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-att="target" data-value="{{value}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
-            {{else}}
-            <span class="bxf-att__wearer">{{localize "BUXA.Att.Wearer"}}</span>
+            <div class="bxf-att__line"><span class="bxf-att__lbl">{{localize "BUXA.Att.ChanceLbl"}}</span>
+              <input class="bxf-num" type="number" min="1" max="100" step="1" data-path="{{path}}.chance" data-type="int" value="{{chance}}" aria-label="{{localize "BUXA.Att.ChanceLbl"}}"><span class="bxf-att__dim">%</span>
+              {{#if canWin}}<label class="bxf-att__win"><input type="checkbox" data-path="{{path}}.win" {{#if win}}checked{{/if}}> {{localize "BUXA.Att.OnWinLong"}}</label>{{/if}}</div>
+            {{#if scope}}{{> bxf-group-scope scope}}{{/if}}
             {{/if}}
           </div>
           <button type="button" class="bxf-btn bxf-btn--icon bxf-btn--quiet bxf-att__x" data-att="remove" aria-label="{{localize "BUXA.Fx.Remove"}}"><i class="fa-solid fa-xmark" inert></i></button>
@@ -42,11 +52,15 @@
       {{#if att.nothing}}<p class="bxf-config__desc">{{localize "BUXA.Att.Nothing"}}</p>{{/if}}
       {{#if att.used.length}}
       <p class="bxf-att__when">{{localize "BUXA.Att.SayUsed"}}</p>
-      <ul>{{#each att.used}}<li><b style="color: {{color}}">{{name}}</b> {{who}}</li>{{/each}}</ul>
+      <ul>{{#each att.used}}<li><b style="color: {{color}}">{{name}}</b> {{who}}{{#if extra}} <span class="bxf-att__dim">({{extra}})</span>{{/if}}</li>{{/each}}</ul>
       {{/if}}
       {{#if att.equipped.length}}
       <p class="bxf-att__when">{{localize "BUXA.Att.SayEquipped"}}</p>
       <ul>{{#each att.equipped}}<li><b style="color: {{color}}">{{name}}</b> {{who}}</li>{{/each}}</ul>
+      {{/if}}
+      {{#if att.fromDice.length}}
+      <p class="bxf-att__when">{{localize "BUXA.Att.SayDice"}}</p>
+      <ul>{{#each att.fromDice}}<li><b style="color: {{color}}">{{name}}</b> {{who}}</li>{{/each}}</ul>
       {{/if}}
       {{#if att.needsTarget}}<p class="bxf-fx__later">{{localize "BUXA.Att.NoTargetNote"}}</p>{{/if}}
     </aside>

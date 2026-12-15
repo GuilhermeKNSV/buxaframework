@@ -1,7 +1,7 @@
 import { isEquippedSource } from "../core/equipment/equip-mark.mjs";
 import { readDna, isDnaKind, DNA_VERSION } from "../core/dna/dna.mjs";
 import { readForms, activeFormIds } from "../core/forms/forms.mjs";
-import { useGrants, addSource, endSources, tickTurns, wantedHeld, heldNow, evolveIn } from "../core/dna/grants.mjs";
+import { useGrants, addSource, endSources, tickTurns, wantedHeld, heldNow, evolveIn, takeOut } from "../core/dna/grants.mjs";
 import { readLoadout, slottedSkillIds } from "../core/skills/skills.mjs";
 import { readItemRules } from "../core/items/rules.mjs";
 
@@ -121,7 +121,21 @@ export function createDnaService({ gateway, moduleId, getFieldIds, resolve, docs
     return serial(actor.uuid, async () => {
       const gained = [];
       const evolved = [];
+      const ended = [];
+      const restored = [];
       for (const g of list) {
+        if (g.mode === "take") {
+          // 2026-12-12: a cure takes the DNA away for good, whatever holds it.
+          for (const own of dnaItems(actor).filter((i) => i._source?.flags?.[moduleId]?.origin === g.dna)) {
+            let plan = null;
+            const res = await write(actor, (d) => { plan = takeOut(d, own.id, [...actor.items].map((i) => i.id)); return plan.dna; }, "dna-take");
+            if (!res.ok || !plan) continue;
+            ended.push(own.name);
+            restored.push(...plan.restored.map((r) => ({ field: r.field, name: r.itemId ? actor.items.get(r.itemId)?.name ?? null : null })));
+            await removeItems(actor, [own.id]);
+          }
+          continue;
+        }
         if (g.mode === "evolve") {
           const r = await evolveOne(actor, g.from, g.dna);
           if (r) evolved.push(r);
@@ -132,7 +146,7 @@ export function createDnaService({ gateway, moduleId, getFieldIds, resolve, docs
         const r = await giveOne(actor, g, source);
         if (r.ok) gained.push({ name: r.name, turns: g.lasts === "turns" ? g.turns : null, field: r.activated });
       }
-      return { ok: true, gained, evolved };
+      return { ok: true, gained, evolved, ended, restored };
     });
   }
 

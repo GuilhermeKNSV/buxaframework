@@ -55,7 +55,8 @@ export function effectRows(attached = [], info, o) {
     const hidden = seen === "hidden";
     const when = L(`BUXA.Att.When.${a.when}`);
     const who = a.when === "show" ? "" : a.when === "equipped" ? L(o.skill ? "BUXA.Att.Who.self" : "BUXA.Att.Who.wearer") : L(`BUXA.Att.Who.${a.target}`);
-    const timed = t.effect.mode === "timed" ? ` · ${o.format("BUXA.Fx.Turns", { n: t.effect.turns })}` : "";
+    // Owner 2026-12-13 ("show only .. 1 turns"): the parts are joined, so an empty one leaves no extra dot.
+    const timed = t.effect.mode === "timed" ? o.format("BUXA.Fx.Turns", { n: t.effect.turns }) : "";
     let does = [];
     if (seen === "full") {
       const d = effectDoes(t.effect, { L, F: o.format, resource: o.resource, attribute: o.attribute, field: o.field });
@@ -64,10 +65,10 @@ export function effectRows(attached = [], info, o) {
       does = [...triggers.flatMap((x) => x.payloads.map((p) => [...p, { text: ` ${L(`BUXA.Item.Fx.When.${x.trigger}`)}` }])), ...d.modifiers].slice(0, 2);
     }
     rows.push({
-      uuid: a.uuid,
+      uuid: a.uuid, id: a.id,
       name: hidden ? L("BUXA.FxChip.Unknown") : t.name, img: hidden ? "" : t.img,
       color: hidden ? "var(--bxf-ink-faint)" : rarityColorVar(t.rarity),
-      when, who: `${who}${timed}`, does,
+      when, who: [who, timed].filter(Boolean).join(" · "), timed, does,
       unknown: seen === "locked" ? L("BUXA.FxSheet.Unknown") : ""
     });
   }

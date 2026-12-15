@@ -1,7 +1,7 @@
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { deepClone } from "../../core/deep.mjs";
 import { readNpc, withKind, withOverride } from "../../core/npc/npc.mjs";
-import { readCategories, readActorCategories, withActorCategory } from "../../core/categories/categories.mjs";
+import { readCategories, readActorCategories, withActorCategory, catFits } from "../../core/categories/categories.mjs";
 import { MANY_PAGES, manyActorRows, readManyDraft, planManyActor, planIsEmpty } from "../../core/actors/many-actors.mjs";
 import { notices } from "../base/notices.mjs";
 
@@ -22,7 +22,7 @@ export function actorManyOpener({ api }, BuxaAppMixin, { env, gateway, progressi
   const nowText = (row) => (row.now == null || row.now === "" || row.kind === "number" || row.count ? row.now ?? "" : row.now.split(", ").map((c) => (row.kind === "bool" ? L(c === "true" ? "BUXA.Config.On" : "BUXA.Config.Off") : choiceLabel(row.key, c))).join(", "));
   const npcFlag = (a) => a._source?.flags?.[MODULE_ID]?.npc;
   const catFlag = (a) => a._source?.flags?.[MODULE_ID]?.categories;
-  const catList = () => { try { return readCategories(env.game.settings.get(MODULE_ID, "categories")).list; } catch { return []; } };
+  const catList = () => { try { return readCategories(env.game.settings.get(MODULE_ID, "categories")).list.filter((c) => catFits(c, "actors")); } catch { return []; } };
 
   function snapshot(actor) {
     const st = progression.state(actor);

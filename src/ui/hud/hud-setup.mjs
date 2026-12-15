@@ -6,6 +6,7 @@ import { setupGmShortcut } from "./gm-shortcut.mjs";
 import { giveIcon } from "../base/gives.mjs";
 import { createTokenMenu } from "./token-menu.mjs";
 import { createTokenPanels } from "./token-menu-panels.mjs";
+import { createStatRoll } from "../sheets/stat-roll.mjs";
 import { effectivePref, readMine } from "../../core/prefs/prefs.mjs";
 
 /**
@@ -13,7 +14,7 @@ import { effectivePref, readMine } from "../../core/prefs/prefs.mjs";
  * and GM Shortcut (Alt tap, pins under tokens, the right-click toolbox). Call at init, once the services exist.
  * deps: { env, registry, gateway, effectRuntime, effects, progression, itemUse, explainUse(res), invTab }
  */
-export function setupHud({ env, registry, gateway, effectRuntime, effects, progression, itemUse, explainUse, invTab, openLooks = null, actions = null }) {
+export function setupHud({ companions = null, env, registry, gateway, effectRuntime, effects, progression, itemUse, explainUse, invTab, openLooks = null, looks = null, actions = null, tokenStamps = null }) {
   const layer = createTokenLayer(env);
   const stacks = setupTokenStacks({ env, moduleId: MODULE_ID, layer, enabled: () => registry.get("stackBadges") !== false });
   env.Hooks.on("updateSetting", (s) => { if (s.key === `${MODULE_ID}.stackBadges`) stacks.drawAll(); });
@@ -23,7 +24,7 @@ export function setupHud({ env, registry, gateway, effectRuntime, effects, progr
   // Board 72 A: right-clicking a token opens the Buxa card instead of Foundry's token HUD (GM: every token; a player:
   // the tokens they own), also while GM Shortcut is on (one menu: its toolbox opens from the card's Give). "⋯" on the
   // card opens Foundry's HUD.
-  const panels = createTokenPanels({ env, moduleId: MODULE_ID, effectRuntime, gms, toolbox, itemUse, explainUse, openLooks });
+  const panels = createTokenPanels({ companions, env, moduleId: MODULE_ID, effectRuntime, gms, toolbox, itemUse, explainUse, openLooks, looks, tokenStamps, progression, statRoll: createStatRoll({ env, progression }) });
   // Kill / Retry / Loot for a downed NPC (board 72 A): only in the card. The kill canvas is made after the HUD (setKill).
   let killCanvas = null;
   const KILL_ICON = { kill: "skull", retry: "rotate-right", loot: "sack" };

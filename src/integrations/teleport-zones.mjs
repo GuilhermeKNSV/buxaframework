@@ -51,7 +51,29 @@ export function createTeleportZones({ env, authority = null, L, notify }) {
     ui.el.style.top = `${Math.round(p.y)}px`;
   }
 
+  /**
+   * Owner 2026-12-15: big maps took so long to load that players sat on a loading screen. While the ask is up, the
+   * other map's pictures load in the background, so going there is quick.
+   */
+  function preload(token, zone) {
+    const sceneId = parseRegionUuid(zoneRef(zone.to, token.parent?.id))?.sceneId;
+    if (sceneId && sceneId !== token.parent?.id) env.game.scenes?.preload?.(sceneId)?.catch?.(() => {});
+  }
+
+  /**
+   * Opens a map on this client, waiting for a map still loading first (Foundry refuses to switch then, which used to
+   * leave a player on a map where their token no longer was: all black). → true when that map is shown.
+   */
+  async function viewSafely(sc, options = {}) {
+    if (!sc) return false;
+    for (let i = 0; i < 240 && env.canvas?.loading; i++) await wait(250);
+    if (env.canvas?.scene?.id === sc.id) return true;
+    try { await sc.view(options); } catch (err) { env.console?.warn?.("Buxa | teleport view failed", err); }
+    return env.canvas?.scene?.id === sc.id;
+  }
+
   function show(token, zoneId, zone) {
+    preload(token, zone);
     const waiting = queue.findIndex((q) => q.token.id === token.id);
     if (waiting >= 0) queue.splice(waiting, 1);
     if (ui && ui.tokenId !== token.id) { queue.push({ token, zoneId, zone }); return; }
@@ -109,6 +131,12 @@ export function createTeleportZones({ env, authority = null, L, notify }) {
       if (zone.fade) await fade(false);
       return;
     }
+    // This client opens the other map itself (with the moved token picked), however long a load before it takes.
+    if (!env.game.user.isGM) {
+      const sc = env.game.scenes?.get(parseRegionUuid(destUuid)?.sceneId);
+      const shown = await viewSafely(sc, out.tokenId ? { controlledTokens: [out.tokenId] } : {});
+      if (!shown) notify("warn", L("BUXA.Zone.Failed"));
+    }
     // No scene change came (the GM moved a token nobody follows): lift the black screen anyway.
     env.setTimeout(() => { if (fadeAfterArrival) { fadeAfterArrival = false; fade(false); } }, 4000);
   }
@@ -143,8 +171,8 @@ export function createTeleportZones({ env, authority = null, L, notify }) {
     }
     const view = { controlledTokens: [moved.id] };
     if (pull.length) dest.parent.pullUsers(pull, view);
-    if (senderId === env.game.user.id && origin.isView) await dest.parent.view(view);
-    return { ok: true };
+    if (senderId === env.game.user.id && origin.isView) await viewSafely(dest.parent, view);
+    return { ok: true, tokenId: moved.id };
   }
 
   async function go(token, fromId, zone) {

@@ -31,13 +31,16 @@ export function sceneCard(s, o) {
   return { wide: true, thumb: s.thumb || "", bg: s.bg || "var(--bxf-surface-2)", tags, sub: size, color: "var(--bxf-line-strong)", nameColor: "var(--bxf-text-strong)" };
 }
 
-export function createActorDirectoryClass(applications, { env, gateway, openNew = null, edit = null, health = null }) {
+const ACTOR_RANK = { player: 5, boss: 4, npc: 3, summon: 2, mob: 1 };
+const ACTOR_COLOR = { player: "var(--bxf-accent)", boss: "var(--bxf-boss)", npc: "var(--bxf-line-strong)", summon: "var(--bxf-rarity-rare)", mob: "var(--bxf-rarity-common)" };
+
+export function createActorDirectoryClass(applications, { env, gateway, openNew = null, edit = null, health = null, folderWindow = null, portrait = null }) {
   const ownerColor = (actor) => {
     const owners = (env.game.users?.contents ?? []).filter((u) => !u.isGM && actor.testUserPermission?.(u, "OWNER"));
     return owners.length === 1 ? owners[0].color?.css ?? null : null;
   };
   return createDirectoryClass(applications, {
-    env, gateway, type: "Actor", key: "actors", edit,
+    env, gateway, type: "Actor", key: "actors", edit, folderWindow,
     // Owner 2026-11-29: right-click → Add to battle / Remove from battle.
     extraEntries: battleEntries({ env, notify: (t) => env.ui?.notifications?.info(t) }),
     Base: (apps) => apps.sidebar.tabs.ActorDirectory,
@@ -53,12 +56,16 @@ export function createActorDirectoryClass(applications, { env, gateway, openNew 
       try { hpRaw = health?.(actor); } catch { /* the sheet's numbers are not ready: dnd5e's below */ }
       hpRaw ??= actor.system?.attributes?.hp;
       const a = {
-        img: actor.img, npc, level: actor.system?.details?.level ?? null, cr: actor.system?.details?.cr ?? null,
+        // Owner 2026-12-13: the same picture as the sheet's round portrait (the stamped face), not the full body.
+        img: (() => { try { return portrait?.(actor) || actor.img; } catch { return actor.img; } })(), npc, level: actor.system?.details?.level ?? null, cr: actor.system?.details?.cr ?? null,
         kind: npc ? readNpc(actor._source.flags?.[MODULE_ID]?.npc).kind : null,
         hp: hpRaw && Number.isFinite(hpRaw.max) ? { value: hpRaw.value ?? 0, max: hpRaw.max } : null
       };
       const typeLabel = L(env.CONFIG.Actor.typeLabels?.[actor.type] ?? actor.type);
+      // Rarity folders (owner 2026-12-12): actors group by kind (players first, then bosses, NPCs, summons, mobs).
+      const g = npc ? a.kind ?? "npc" : "player";
       return {
+        group: { id: g, rank: ACTOR_RANK[g] ?? 0, label: L(`BUXA.Set.TokenGroups.Kind.${g}`), color: ACTOR_COLOR[g] ?? "var(--bxf-line-strong)" }, sheet: null,
         id: actor.id, uuid: actor.uuid, name: actor.name, folder: actor._source.folder ?? null, sort: actor.sort ?? 0, npc, label: typeLabel,
         card: actorCard(a, { isGM: env.game.user.isGM, isOwner: actor.isOwner === true, mine: env.game.user.character?.id === actor.id, ownerColor: ownerColor(actor), typeLabel, youLabel: L("BUXA.Dir.You"), kindLabel: (k) => L(`BUXA.Npc.Kind.${k}`) })
       };
@@ -70,9 +77,9 @@ export function createActorDirectoryClass(applications, { env, gateway, openNew 
   });
 }
 
-export function createSceneDirectoryClass(applications, { env, gateway }) {
+export function createSceneDirectoryClass(applications, { env, gateway, folderWindow = null }) {
   return createDirectoryClass(applications, {
-    env, gateway, type: "Scene", key: "scenes",
+    env, gateway, type: "Scene", key: "scenes", folderWindow,
     Base: (apps) => apps.sidebar.tabs.SceneDirectory,
     segments: [{ id: "scenes", test: () => true }],
     sorts: ["manual", "name", "newest"],

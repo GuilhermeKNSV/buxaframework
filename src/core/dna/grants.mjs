@@ -1,5 +1,6 @@
 import { isPlainObject } from "../deep.mjs";
 import { setActive, forget, fits } from "./dna.mjs";
+import { scopeErrors } from "../items/scope.mjs";
 
 /**
  * DNA grants on items and skills (ADR 0017 phase 2; owner brief 2026-11-28 §8, §11). Pure.
@@ -13,10 +14,13 @@ import { setActive, forget, fits } from "./dna.mjs";
  * - activate: put it in a field it fits (the one named, else the first): "empty" only when that field is empty,
  *   "replace" always; a temporary one remembers what was there (fallback) and puts it back when it ends.
  * - evolve: on use, a character owning `from` gets `dna` instead (same fields active, same sources); permanent.
+ * - take (2026-12-12, a cure): on use, the character loses `dna` for good, whatever holds it; its fields get back
+ *   what a temporary source remembered, else they empty.
+ * - groups?: [groupId] — on-use rows run only when one of these dice groups is used (core/items/scope).
  *
  * DNA flag sources: { [dnaItemId]: [{ id, kind: "gm" | "permanent" | "item" | "timed", from?, left?, field?, fallback? }] }
  */
-export const GRANT_MODES = Object.freeze(["give", "evolve"]);
+export const GRANT_MODES = Object.freeze(["give", "evolve", "take"]);
 export const GRANT_LASTS = Object.freeze(["permanent", "equipped", "carried", "turns", "form"]);
 export const GRANT_ACTIVATE = Object.freeze(["no", "empty", "replace"]);
 const ID = /^[A-Za-z0-9_-]{1,40}$/;
@@ -33,7 +37,9 @@ export function validateDnaGrants(rules, err) {
     const f = `dnaGrants.${i}`;
     if (!isPlainObject(g) || !ID.test(g.id ?? "")) return err(`${f}.id`, "a row id");
     if (!okUuid(g.dna)) err(`${f}.dna`, "pick a DNA");
-    if (!GRANT_MODES.includes(g.mode)) err(`${f}.mode`, "give or evolve");
+    if (!GRANT_MODES.includes(g.mode)) err(`${f}.mode`, "give, evolve or take");
+    if (g.mode === "take" && g.lasts !== "permanent") err(`${f}.lasts`, "taking a DNA is for good");
+    scopeErrors(g, f, err);
     if (!GRANT_LASTS.includes(g.lasts)) err(`${f}.lasts`, "for good, while worn, while carried, for some turns or while the form is on");
     if (g.mode === "evolve" && !okUuid(g.from)) err(`${f}.from`, "pick the DNA it evolves from");
     if (g.mode === "evolve" && g.lasts !== "permanent") err(`${f}.lasts`, "an evolution is for good");
@@ -43,8 +49,26 @@ export function validateDnaGrants(rules, err) {
   });
 }
 
-/** Grants that run when the item is used (for good, or for some turns). */
+/** Grants that run when the item is used (for good, or for some turns; evolutions and takes are for good). */
 export const useGrants = (rules) => (rules?.dnaGrants ?? []).filter((g) => g.lasts === "permanent" || g.lasts === "turns");
+
+/**
+ * Take a DNA away for good (a cure): every source goes, every field it holds gets back a remembered fallback that is
+ * still owned, else empties. ownedIds: ids on the actor. → { dna, restored: [{ field, itemId|null }] }
+ */
+export function takeOut(dna, itemId, ownedIds) {
+  const owned = new Set(ownedIds.filter((x) => x !== itemId));
+  const sources = dna.sources[itemId] ?? [];
+  const restored = [];
+  const active = { ...dna.active };
+  for (const [field, id] of Object.entries(dna.active)) {
+    if (id !== itemId) continue;
+    const back = sources.find((s) => s.field === field && s.fallback && owned.has(s.fallback))?.fallback ?? null;
+    if (back) active[field] = back; else delete active[field];
+    restored.push({ field, itemId: back });
+  }
+  return { dna: forget({ ...dna, active }, itemId), restored };
+}
 /** Grants that hold while the item is worn / carried. */
 export const heldGrants = (rules) => (rules?.dnaGrants ?? []).filter((g) => g.mode === "give" && (g.lasts === "equipped" || g.lasts === "carried" || g.lasts === "form"));
 

@@ -4,6 +4,11 @@ import { pickImage } from "../base/image-pick.mjs";
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
 import { EFFECT_STARTS, effectStart, newItemData, actorPresets, newActorData, newCount, newNames, NEW_COUNT_MAX, rememberedChoices } from "../../core/creation/new-document.mjs";
 import { effectDoes } from "../../core/effects/template.mjs";
+import { quickAttackSet, quickRange, quickProblems } from "../../core/creation/quick-attacks.mjs";
+import { worldProgression } from "../base/formula-context.mjs";
+
+/** Owner 2026-12-14: the picture quick attacks get when the window has none (the one from the owner's example). */
+const QUICK_IMG = "modules/game-icons-net/whitetransparent/round-star.svg";
 
 /** The tile line for a starting setup: what it does, in the effect editor's words. */
 export function startParts(id, { L, F, resource, attribute, field }) {
@@ -43,7 +48,7 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
       position: { width: 560, height: "auto" },
       actions: {
         bxfNewPic: NewDocument.#pic, bxfNewRarity: NewDocument.#rarity, bxfNewMagic: NewDocument.#magic,
-        bxfNewStart: NewDocument.#start, bxfNewNature: NewDocument.#nature, bxfNewCreate: NewDocument.#create, bxfNewPreset: NewDocument.#preset
+        bxfNewStart: NewDocument.#start, bxfNewNature: NewDocument.#nature, bxfNewCreate: NewDocument.#create, bxfNewPreset: NewDocument.#preset, bxfNewQuick: NewDocument.#quick
       }
     };
     static PARTS = { body: { template: `${TEMPLATE_ROOT}/new-document.hbs` } };
@@ -87,12 +92,13 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
         skillKinds: [{ id: "", label: L("BUXA.Disc.ItemKind.item"), on: !d.skill },
           { id: d.skill && d.skill !== "dna" ? d.skill : "magic", label: L("BUXA.Disc.ItemKind.magic"), on: Boolean(d.skill) && d.skill !== "dna" },
           { id: "dna", label: L("BUXA.Disc.ItemKind.dna"), on: d.skill === "dna" }],
-        skillTypes: d.skill && d.skill !== "dna" ? ["magic", "passive", "branch", "form"].map((k) => ({ id: k, label: L(`BUXA.Disc.SkillType.${k}`), on: d.skill === k })) : null,
+        skillTypes: d.skill && d.skill !== "dna" ? ["magic", "passive", "branch", "form", "mob"].map((k) => ({ id: k, label: L(`BUXA.Disc.SkillType.${k}`), on: d.skill === k })) : null,
         say: F("BUXA.New.Say", { rarity: rarityName, kind: L(`BUXA.Disc.ItemKind.${d.skill || "item"}`) }),
         starts: EFFECT_STARTS.map((id) => ({ id, label: L(`BUXA.New.Start.${id}`), parts: startParts(id, o), on: id === d.start })),
         natures: ["helpful", "harmful"].map((id) => ({ id, label: L(`BUXA.Fx.NatureIs.${id}`), on: id === d.nature })),
         where: folder ? F("BUXA.New.In", { folder }) : L("BUXA.New.NoFolder"), count: d.count, countMax: NEW_COUNT_MAX,
-        primary: L(fx ? "BUXA.New.CreateEdit" : "BUXA.New.CreateConfigure")
+        primary: L(fx ? "BUXA.New.CreateEdit" : "BUXA.New.CreateConfigure"),
+        quick: d.skill === "mob" ? { from: d.qfrom ?? 1, to: d.qto ?? 6 } : null
       } };
     }
 
@@ -142,6 +148,40 @@ export function createNewDocumentClass({ api }, BuxaAppMixin, { env, effects, op
       this.#redraw();
     }
     static #nature(_e, el) { this.d.nature = el.dataset.value; this.#redraw(); }
+    /** Quick all (owner 2026-12-14): asks first, then makes one folder per attribute in this folder, with its attacks. */
+    static async #quick() {
+      const q = (n) => this.element?.querySelector(`input[name=${n}]`)?.value;
+      const range = quickRange(q("qfrom"), q("qto"));
+      if (!range) return notices.warn(L("BUXA.New.Quick.BadRange"));
+      Object.assign(this.d, { qfrom: range.from, qto: range.to });
+      const attributes = (worldProgression()?.attributes ?? []).map((a) => ({ id: a.id, tag: a.tag || a.label }));
+      if (!attributes.length) return notices.warn(L("BUXA.New.Quick.NoAttrs"));
+      const plan = quickAttackSet({ attributes, ...range, rarity: this.d.rarity, img: this.d.img || (env.game.modules.get("game-icons-net") ? QUICK_IMG : env.CONFIG.Item.documentClass.DEFAULT_ICON ?? "icons/svg/item-bag.svg"), newId: () => env.foundry.utils.randomID(), L });
+      const problems = quickProblems(plan);
+      if (problems.length) { console.error("Buxa | quick attacks are invalid", problems); return notices.warn(L("BUXA.New.Failed")); }
+      const items = plan.reduce((n, f) => n + f.items.length, 0);
+      const where = (this.d.folder && env.game.folders.get(this.d.folder)?.name) || L("BUXA.New.NoFolder");
+      const yes = await api.DialogV2.confirm({ window: { title: L("BUXA.New.Quick.Title") }, classes: ["bxf", "bxf-dialog"],
+        content: `<p>${env.foundry.utils.escapeHTML(F("BUXA.New.Quick.Confirm", { folders: plan.length, items, where }))}</p>` });
+      if (!yes || this.#busy) return null;
+      this.#busy = true;
+      try {
+        const parent = this.d.folder ?? null;
+        // In attribute order, and 1d4, 1d5, 1d6… inside each (Foundry orders equal sorts at random).
+        for (const [k, f] of plan.entries()) {
+          // A folder of that name already here is filled again rather than doubled.
+          const folder = env.game.folders.find((x) => x.type === "Item" && x.name === f.folder && (x.folder?.id ?? null) === parent)
+            ?? await env.CONFIG.Folder.documentClass.create({ name: f.folder, type: "Item", folder: parent, sort: (k + 1) * 1000 });
+          await env.CONFIG.Item.documentClass.createDocuments(f.items.map((i, j) => ({ name: i.name, img: i.img, type: "feat", folder: folder.id, sort: (j + 1) * 1000, flags: { buxaframework: { item: i.rules } } })));
+        }
+        notices.info(F("BUXA.New.Quick.Done", { items, folders: plan.length }));
+        await this.close();
+      } catch (error) {
+        console.error("Buxa | quick attacks failed", error);
+        notices.warn(L("BUXA.New.Failed"));
+      } finally { this.#busy = false; }
+      return null;
+    }
     static #create(e, el) { e.preventDefault(); return this.#make(el.dataset.open === "1"); }
 
     #busy = false;

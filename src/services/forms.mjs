@@ -28,7 +28,8 @@ export function createForms({ gateway, moduleId, resources, effects = null, skil
     return run;
   };
 
-  const lookNow = (actor) => ({ token: actor.prototypeToken?.texture?.src ?? actor._source?.prototypeToken?.texture?.src ?? "", art: actor.img ?? actor._source?.img ?? "" });
+  // An unlinked token's actor: its own token is the look to remember.
+  const lookNow = (actor) => ({ token: (actor.isToken ? actor.token?.texture?.src : null) ?? actor.prototypeToken?.texture?.src ?? actor._source?.prototypeToken?.texture?.src ?? "", art: actor.img ?? actor._source?.img ?? "" });
 
   /** End one form (inside the actor's queue). */
   async function endNow(actor, id, reason) {

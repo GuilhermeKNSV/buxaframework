@@ -24,7 +24,7 @@ export function wireCategoryConfig(root, { scope, env, get, set }) {
     const name = box()?.value.trim();
     if (!name) return box()?.focus();
     const known = acts.list().find((c) => c.name.toLowerCase() === name.toLowerCase());
-    const id = known?.id ?? await acts.create(name);
+    const id = known?.id ?? await acts.create(name, "items");
     if (!id) return undefined;
     const draft = get();
     return set(known && draft.categories?.includes(id) ? draft : toggleTag(draft, id));

@@ -23,5 +23,5 @@ export function setupGives({ env, registry, BuxaAppMixin }) {
     return dir.showSegment("categories");
   };
   env.Hooks.on("buxa.openCategories", () => { if (env.game.user.isGM) openCategories(); });
-  return { openEconomy: () => (env.foundry.applications.instances.get("bxf-economy") ?? new Economy()).render({ force: true }), openCategories, openIcons: () => (env.foundry.applications.instances.get("bxf-give-icons") ?? new GiveIcons()).render({ force: true }) };
+  return { GiveIcons, Categories, Economy, openEconomy: () => (env.foundry.applications.instances.get("bxf-economy") ?? new Economy()).render({ force: true }), openCategories, openIcons: () => (env.foundry.applications.instances.get("bxf-give-icons") ?? new GiveIcons()).render({ force: true }) };
 }

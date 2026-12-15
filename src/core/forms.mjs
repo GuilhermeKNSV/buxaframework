@@ -43,6 +43,20 @@ export function coerce(raw, type) {
       const n = Number(String(raw).trim());
       return String(raw).trim() !== "" && Number.isFinite(n) ? n : String(raw);
     }
+    // An optional count: empty means 0 (off).
+    case "int0": {
+      if (String(raw).trim() === "") return 0;
+      const n = Number(String(raw).trim());
+      return Number.isInteger(n) ? n : String(raw);
+    }
+    case "num0": {
+      if (String(raw).trim() === "") return 0;
+      const n = Number(String(raw).trim());
+      return Number.isFinite(n) ? n : String(raw);
+    }
+    // "Poison, Magic" → ["Poison", "Magic"]
+    case "tags":
+      return String(raw ?? "").split(",").map((t) => t.trim()).filter(Boolean);
     case "nullableInt": {
       if (String(raw).trim() === "") return null;
       const n = Number(String(raw).trim());

@@ -87,6 +87,8 @@ export function buildCarouselView({ isGM, combat, turns, settings }, { format: F
   }
   return {
     show: cards.length > 0, round: combat.round, cards, ...centreWindow(cards, SIDE, anchor),
+    // Owner 2026-12-13: the GM steps turns from the carousel (back and skip), players never see it.
+    steps: isGM === true && combat.started === true,
     plate: plateFor(settings.plate ?? "mine", current, mine && !isGM, F)
   };
 }

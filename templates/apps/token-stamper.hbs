@@ -1,0 +1,56 @@
+<div class="bxf-ts">
+  <div class="bxf-ts__left">
+    <div class="bxf-ts__stage{{#if popping}} is-popping{{/if}}" data-ts-stage><canvas width="512" height="512" data-ts-canvas aria-label="{{localize "BUXA.Ts.Preview"}}"></canvas>{{#unless hasPicture}}<p class="bxf-ts__empty">{{localize "BUXA.Ts.NoPicture"}}</p>{{/unless}}</div>
+    <p class="bxf-ts__how">{{localize "BUXA.Ts.How"}}</p>
+    <label class="bxf-ts__slide"><span>{{localize "BUXA.Ts.Zoom"}}</span><input type="range" min="{{lim.zoom.[0]}}" max="{{lim.zoom.[1]}}" step="1" value="{{s.zoom}}" data-ts-field="zoom"><output data-ts-out="zoom">{{s.zoom}}%</output></label>
+    <label class="bxf-ts__slide"><span>{{localize "BUXA.Ts.Turn"}}</span><input type="range" min="{{lim.rot.[0]}}" max="{{lim.rot.[1]}}" step="1" value="{{s.rot}}" data-ts-field="rot"><output data-ts-out="rot">{{s.rot}}°</output></label>
+    <div class="bxf-ts__btns">
+      <button type="button" class="bxf-btn" data-action="bxfTsCentre">{{localize "BUXA.Ts.Centre"}}</button>
+      <button type="button" class="bxf-btn" data-action="bxfTsPicture">{{localize "BUXA.Ts.OtherPicture"}}</button>
+    </div>
+    {{#if hasPicture}}<section class="bxf-ts__pop">
+      <span class="bxf-cap">{{localize "BUXA.Ts.Pop"}}</span>
+      <div class="bxf-seg bxf-seg--sm bxf-ts__tools">{{#each tools}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-ts-tool="{{id}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{label}}</button>{{/each}}</div>
+      {{#if brushOn}}<label class="bxf-ts__slide"><span>{{localize "BUXA.Ts.Brush"}}</span><input type="range" min="1" max="30" step="1" value="{{brush}}" data-ts-field="brush"><output data-ts-out="brush">{{brush}}%</output></label>{{/if}}
+      <div class="bxf-ts__popbtns">
+        <button type="button" class="bxf-btn{{#if showAll}} is-on{{/if}}" data-action="bxfTsShowAll" aria-pressed="{{#if showAll}}true{{else}}false{{/if}}">{{localize "BUXA.Ts.ShowAll"}}</button>
+        <button type="button" class="bxf-btn bxf-btn--quiet" data-action="bxfTsPopUndo"{{#unless hasPop}} disabled{{/unless}}>{{localize "BUXA.Ts.PopUndo"}}</button>
+        <button type="button" class="bxf-btn bxf-btn--quiet" data-action="bxfTsPopClear"{{#unless hasPop}} disabled{{/unless}}>{{localize "BUXA.Ts.PopClear"}}</button>
+      </div>
+      <p class="bxf-ts__how">{{howPop}}</p>
+    </section>{{/if}}
+  </div>
+  <div class="bxf-ts__right">
+    <label class="bxf-ts__group"><span class="bxf-cap">{{localize "BUXA.Ts.Group"}}</span>
+      <select data-ts-field="group">{{#each groups}}<option value="{{id}}"{{#if on}} selected{{/if}}>{{name}}</option>{{/each}}</select>
+    </label>
+    <section class="bxf-ts__sec">
+      <span class="bxf-cap">{{localize "BUXA.Ts.Ring"}}</span>
+      <div class="bxf-ts__tiles">
+        {{#each borders}}<button type="button" class="bxf-ts__tile{{#if on}} is-on{{/if}}" data-ts-border="{{id}}" aria-pressed="{{on}}"><span class="bxf-ts__art" data-ts-art="ring:{{id}}"></span><span class="bxf-ts__lbl">{{label}}</span></button>{{/each}}
+        <button type="button" class="bxf-ts__tile{{#if custom.on}} is-on{{/if}}" data-ts-border="custom" aria-pressed="{{custom.on}}"><span class="bxf-ts__art">{{#if custom.img}}<img src="{{custom.img}}" alt="">{{/if}}</span><span class="bxf-ts__lbl">{{localize "BUXA.Ts.Custom"}}</span></button>
+      </div>
+      <div class="bxf-ts__paint">
+        <input type="color" value="{{color}}" data-ts-field="color" aria-label="{{localize "BUXA.Ts.RingColour"}}">
+        <button type="button" class="bxf-btn bxf-ts__own{{#unless s.color}} is-on{{/unless}}" data-action="bxfTsGroupColour" data-which="color">{{localize "BUXA.Ts.GroupColour"}}</button>
+        {{#if natural.show}}<button type="button" class="bxf-btn bxf-ts__own{{#if natural.on}} is-on{{/if}}" data-action="bxfTsNatural">{{localize "BUXA.Ts.Natural"}}</button>{{/if}}
+        <label class="bxf-ts__op"><span>{{localize "BUXA.Ts.Opacity"}}</span><input type="range" min="0" max="100" step="1" value="{{s.opacity}}" data-ts-field="opacity"><output data-ts-out="opacity">{{s.opacity}}%</output></label>
+      </div>
+    </section>
+    <section class="bxf-ts__sec">
+      <span class="bxf-cap">{{localize "BUXA.Ts.Background"}}</span>
+      <div class="bxf-ts__tiles">
+        {{#each backs}}<button type="button" class="bxf-ts__tile{{#if on}} is-on{{/if}}" data-ts-bg="{{id}}" aria-pressed="{{on}}"><span class="bxf-ts__art is-bg" data-ts-art="bg:{{id}}"></span><span class="bxf-ts__lbl">{{label}}</span></button>{{/each}}
+      </div>
+      <div class="bxf-ts__paint">
+        <input type="color" value="{{bgColor}}" data-ts-field="bgColor" aria-label="{{localize "BUXA.Ts.BackColour"}}">
+        <button type="button" class="bxf-btn bxf-ts__own{{#unless s.bgColor}} is-on{{/unless}}" data-action="bxfTsGroupColour" data-which="bgColor">{{localize "BUXA.Ts.GroupColour"}}</button>
+        <label class="bxf-ts__op"><span>{{localize "BUXA.Ts.Opacity"}}</span><input type="range" min="0" max="100" step="1" value="{{s.bgOpacity}}" data-ts-field="bgOpacity"><output data-ts-out="bgOpacity">{{s.bgOpacity}}%</output></label>
+      </div>
+    </section>
+  </div>
+  <footer class="bxf-ts__foot">
+    <button type="button" class="bxf-btn" data-action="bxfTsCancel">{{localize "BUXA.Common.Cancel"}}</button>
+    <button type="button" class="bxf-btn bxf-btn--primary" data-action="bxfTsSave" {{#unless hasPicture}}disabled{{/unless}}>{{localize "BUXA.Ts.Save"}}</button>
+  </footer>
+</div>

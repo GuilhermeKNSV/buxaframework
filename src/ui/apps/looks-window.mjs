@@ -14,7 +14,7 @@ import { wireThumbEditor } from "./thumb-editor.mjs";
  *
  * deps: { env, looks (services/looks), openShowcase(actor, cardId) (Config showcase, owner 2026-11-14) }
  */
-export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, openShowcase = null }) {
+export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, tokenStamps = null, openShowcase = null }) {
   const { HandlebarsApplicationMixin, ApplicationV2 } = api;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -64,7 +64,8 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, open
         canAdd: l.cards.length < LOOK_LIMITS.cards,
         card: card && { ...card, worn: card.id === l.worn },
         // Board 92: how the full body sits in the combat banner (this look's framing).
-        banner: card?.art ? { ...thumbOf({ thumb: card.banner }), whole: card.banner?.fit === "whole", style: card.banner ? thumbStyle({ thumb: card.banner }) : "--tz:1;--tx:50%;--ty:0%", set: Boolean(card.banner) } : null,
+        // Owner 2026-12-14: Custom tracker, a picture of its own for the tracker (else the full body), framed the same way.
+        banner: card?.art || card?.tracker ? { ...thumbOf({ thumb: card.banner }), img: card.tracker || card.art, custom: Boolean(card.tracker), whole: card.banner?.fit === "whole", style: card.banner ? thumbStyle({ thumb: card.banner }) : "--tz:1;--tx:50%;--ty:0%", set: Boolean(card.banner) } : null,
         anims: ANIMS.map((id) => ({ id, label: animLabel(id), on: card?.anim === id })),
         animHint: card ? `${animLabel(card.anim)}: ${L(`BUXA.Lk.Anims.${card.anim}.Hint`)}` : ""
       };
@@ -91,6 +92,13 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, open
         root: this.element, slot: ".bxf-lk__pics [data-slot]", reduced: () => env.document.documentElement.classList.contains("bxf-reduced-motion"),
         picture: (el) => el.querySelector(".bxf-lk__im img"), frame: (el) => el.querySelector(".bxf-lk__im"),
         onSwap: (a, b) => this.#pictures(swapSlots(this.#current(), a, b))
+      });
+      const trk = this.element.querySelector("[data-bxf-look-trk]");
+      trk?.addEventListener("change", async () => {
+        if (!trk.checked) return void this.#set("tracker", "");
+        const path = await pickImage({ current: "", last: true });
+        if (typeof path === "string" && path) await this.#set("tracker", path);
+        else trk.checked = false;
       });
       for (const [sel, field] of [["[data-bxf-look-name]", "name"], ["[data-bxf-look-charname]", "charName"]]) {
         const input = this.element.querySelector(sel);
@@ -140,10 +148,14 @@ export function createLooksWindowClass({ api }, BuxaAppMixin, { env, looks, open
       const field = el.dataset.field;
       const card = looks.read(this.actor).cards.find((c) => c.id === this.selected);
       if (!card) return;
+      // Owner 2026-12-12: the token is stamped from the look's full body (Buxa settings → Tokens); with "Own picture"
+      // the picked picture opens in the stamper (Cancel keeps it as it is).
+      if (field === "token" && tokenStamps && tokenStamps.mode() !== "own") return tokenStamps.open(this.actor, { lookId: card.id });
       // The folder used last; Ctrl + click picks all three at once, in the order token, full body, showcase.
-      const path = await pickImage({ current: card[field] ?? "", allowNone: true, last: true, multi: 3 });
+      const path = await pickImage({ current: card[field] ?? "", allowNone: field !== "tracker", last: true, multi: field === "tracker" ? 1 : 3 });
       if (Array.isArray(path)) await (path.length === 1 ? this.#set(field, path[0]) : this.#pictures(fillSlots(["token", "art", "show"], path)));
       else if (path !== null) await this.#set(field, path);
+      if (field === "token" && tokenStamps && typeof path === "string" && path) tokenStamps.open(this.actor, { lookId: card.id, src: path });
     }
 
     static async #anim(_e, el) {

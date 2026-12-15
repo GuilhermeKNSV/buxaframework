@@ -19,6 +19,8 @@ import { createLootShare } from "./loot-share.mjs";
  *
  * deps: { env, loot, inventory, reduced(), hit(clientX, clientY) → record, spriteOf(id) → { box, art, shadow, fit, rec }, rules(), notify, pickupNotice, L, F, colorOf(rarity) }
  */
+export const DROP_LIMIT_MS = 15000;
+
 export function createLootDrag({ env, loot, inventory, reduced, hit, forSale = () => false, spriteOf, rules, notify, pickupNotice, L, F, colorOf, plainDefault, equip = null, stowInto = null, onLift = null, onSettle = null }) {
   // A missing translation comes back as its key: fall back to the reason itself.
   const tr = (k, fallback) => (env.game.i18n.has?.(k) ? L(k) : fallback);
@@ -315,6 +317,27 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, forSale = (
     return goHome();
   }
 
+  /**
+   * Owner 2026-12-13: a player's drop that failed (or whose answer from the GM never came) left the item hanging as a
+   * ghost and every later drag refused until a reload. Any error, or no end after 15 s, puts the item back and frees
+   * the drag.
+   */
+  async function safeDrop(e) {
+    const d = drag;
+    let timer = 0;
+    const late = new Promise((resolve) => { timer = (env.setTimeout ?? setTimeout)(() => resolve("late"), DROP_LIMIT_MS); });
+    try {
+      if ((await Promise.race([drop(e).then(() => "done"), late])) === "late") throw new Error("drop got no answer");
+    } catch (error) {
+      console.error("Buxa | ground item drop failed; the item goes back", error);
+      if (drag === d) await goHome().catch(() => {});
+      try { d?.carry?.remove?.(); } catch { /* already gone */ }
+      if (d?.s?.box && !d.s.box.destroyed) { d.s.silent = false; d.s.art.alpha = 1; d.s.shadow.alpha = 1; }
+    } finally {
+      (env.clearTimeout ?? clearTimeout)(timer);
+    }
+  }
+
   function start() {
     share.start();
     doc.addEventListener("pointerdown", (e) => {
@@ -339,9 +362,11 @@ export function createLootDrag({ env, loot, inventory, reduced, hit, forSale = (
         drag.onBoard = onBoard(drag.under);
       }
     }, true);
+    // The button let go outside the window (no pointerup ever comes): the item goes back.
+    env.addEventListener?.("blur", () => { press = null; if (drag && !drag.busy) goHome(); });
     doc.addEventListener("pointerup", (e) => {
       press = null;
-      if (drag && e.button === 0) { e.stopPropagation(); drop(e); }
+      if (drag && e.button === 0) { e.stopPropagation(); safeDrop(e); }
     }, true);
     doc.addEventListener("keydown", (e) => {
       if (drag && !drag.busy && e.key === "Escape") { e.stopPropagation(); e.preventDefault(); goHome(); }

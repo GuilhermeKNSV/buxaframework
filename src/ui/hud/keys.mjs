@@ -7,6 +7,8 @@
  *   The sheet itself is Foundry's own "characterSheet" key (C), shown in My settings too.
  * handlers: { rotate(), slot(index) → boolean, swap() → boolean }
  */
+import { TAB_KEYS, tabKeyStep } from "../../core/prefs/keys.mjs";
+
 export function registerBuxaKeys({ game, foundry, handlers }) {
   const P = foundry.CONST.KEYBINDING_PRECEDENCE;
   game.keybindings.register("buxaframework", "rotateItem", {
@@ -27,6 +29,22 @@ export function registerBuxaKeys({ game, foundry, handlers }) {
     name: "BUXA.Keys.Inventory.Name", hint: "BUXA.Keys.Inventory.Hint", editable: [{ key: "KeyI" }], precedence: P.PRIORITY,
     onDown: () => toggleInventory(globalThis) !== null
   });
+  // Owner 2026-12-13: GM-only keys to open a sidebar tab (Combat, Chat…); set in My settings, none by default.
+  for (const k of TAB_KEYS) {
+    game.keybindings.register("buxaframework", k.action, {
+      name: `BUXA.My.Key.${k.label}`, editable: [], restricted: true,
+      onDown: () => toggleTab(globalThis, k.tab)
+    });
+  }
+}
+
+/** Opens a sidebar tab (expanding the sidebar); the same key again closes it. False when the tab does not exist. */
+export function toggleTab(env, tab) {
+  const bar = env.ui?.sidebar;
+  if (!bar || !env.game.user.isGM || !(tab in (env.foundry.applications.sidebar.Sidebar.TABS ?? {}))) return false;
+  if (tabKeyStep({ active: bar.tabGroups?.primary, expanded: bar.expanded }, tab) === "collapse") bar.collapse();
+  else { bar.changeTab(tab, "primary"); if (!bar.expanded) bar.expand(); }
+  return true;
 }
 
 /**

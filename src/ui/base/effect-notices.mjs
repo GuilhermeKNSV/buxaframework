@@ -14,6 +14,12 @@ export function effectNotice(name, payload, { format: F }) {
     notices.toast({ text: said ? F("BUXA.FxNote.Rule", { name: "{name}", lines: said }) : F("BUXA.FxNote.RuleRan", { name: "{name}" }), name: i.name, color: rarityColorVar(i.rarity), img: i.img, framed: true });
     return;
   }
+  // extras: a harmful effect shrugged off with Effect resist.
+  if (name === "effectResisted") {
+    const i = payload.instance;
+    notices.toast({ text: F("BUXA.FxNote.Resisted", { name: "{name}", target: payload.actor?.name ?? "" }), name: i.name, color: rarityColorVar(i.rarity), img: i.img, framed: true });
+    return;
+  }
   // Only these three have a toast; turn ticks (every turn on the GM's client), stacks falling off and stacks turning
   // into another (the token shows those) would be noise, and they do not carry what the toast below reads.
   if (!["effectApplied", "effectAppliedElsewhere", "effectRemoved"].includes(name)) return;

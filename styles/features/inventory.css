@@ -139,3 +139,16 @@
   .bxf .bxf-inv__frame { min-width: 340px; }
   .bxf .bxf-inv__frame > .bxf-inv__grid { margin-left: auto; margin-right: auto; }
 }
+
+/* Owner 2026-12-13: an item held over the map for a second, its window steps aside (ui/base/item-drag tuck). */
+.application.bxf-tucked {
+  opacity: 0;
+  translate: 0 24px;
+  pointer-events: none;
+  transition: opacity 180ms ease-out, translate 180ms ease-out;
+}
+.application.bxf-untucked { animation: bxf-untuck 180ms ease-out; }
+@keyframes bxf-untuck { from { opacity: 0; translate: 0 24px; } }
+.bxf-reduced-motion .application.bxf-tucked { transition: none; }
+.bxf-reduced-motion .application.bxf-untucked { animation: none; }
+@media (prefers-reduced-motion: reduce) { .application.bxf-tucked { transition: none; } .application.bxf-untucked { animation: none; } }

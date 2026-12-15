@@ -1,6 +1,7 @@
 import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
 import { makeItemDrag } from "../base/item-drag.mjs";
+import { openItemMenu } from "../base/item-menu.mjs";
 import { normalizeShape } from "../../core/inventory/geometry.mjs";
 import { planIntoCompartment } from "../../core/storage/storage.mjs";
 import { buildBagsContext } from "./bags-context.mjs";
@@ -118,8 +119,8 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
     const [code, key] = String(reason ?? "").split("|");
     const k = `BUXA.Open.Why.${code}`;
     if (env.game.i18n.has?.(k)) return F(k, { key: key ?? "" });
-    const b = `BUXA.Bag.Why.${code}`;
-    return env.game.i18n.has?.(b) ? L(b) : code;
+    const b = `BUXA.Bag.Why.${code}`, inv = `BUXA.Inv.Why.${code}`;
+    return env.game.i18n.has?.(b) ? L(b) : env.game.i18n.has?.(inv) ? L(inv) : code;
   };
 
   class GroundBag extends BuxaAppMixin(HandlebarsApplicationMixin(ApplicationV2)) {
@@ -159,7 +160,7 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
         const v = this.view();
         for (const b of v?.boards ?? []) {
           const p = b.placed.find((x) => x.id === id);
-          if (p) return { shape: normalizeShape(p.shape), rot: p.rot ?? 0, x: p.x, y: p.y, slot: p.slot, stackKey: null, art: p.art ?? null, bag: this.recordId, comp: b.comp.id };
+          if (p) return { shape: normalizeShape(p.shape), rot: p.rot ?? 0, x: p.x, y: p.y, slot: p.slot, stackKey: p.stackKey ?? null, art: p.art ?? null, bag: this.recordId, comp: b.comp.id };
         }
         return { shape: [[0, 0]], rot: 0 };
       };
@@ -182,7 +183,13 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
           return r.ok ? { ok: true } : { ok: false, reason: r.reason };
         },
         explain: (reason) => why(reason),
-        onDrop: async ({ id, target }) => {
+        onDrop: async ({ id, target, mergeInto, intoBag }) => {
+          // Onto a stack of the same kind (owner 2026-12-13): they join, as in an inventory.
+          if (mergeInto && !intoBag) {
+            const res = await bagAccess.merge({ sceneId: this.sceneId, recordId: this.recordId, actorUuid: myActor()?.uuid, entryId: id, targetId: mergeInto });
+            if (!res.ok) notices.warn(why(res.reason));
+            return res.ok;
+          }
           if (!target) return false;
           if (target.foreign) {
             const app = instance(target.foreign);
@@ -237,11 +244,32 @@ export function createBagWindows({ api }, BuxaAppMixin, { env, registry, invTab,
           }
           return take(this, drop.id, actor, prefer);
         },
-        onDouble: (id) => { const actor = myActor(); if (actor) take(this, id, actor, null); },
-        onOpen: () => {},
-        onMenu: () => {}
+        // Owner 2026-12-13: double click opens the item's sheet (read only); right click offers Take and Open sheet.
+        onDouble: (id) => this.inspect(id),
+        onOpen: (id) => this.inspect(id),
+        onMenu: async (id, el) => {
+          const data = this.entryData(id);
+          if (!data) return;
+          const actor = myActor();
+          const key = await openItemMenu({ doc: env.document, anchor: el, title: data.name ?? "", subtitle: L("BUXA.Open.OnGround"), color: this.element?.style.getPropertyValue("--c") || undefined, entries: [
+            { key: "take", icon: "unequip", label: L("BUXA.Party.PickUp"), detail: actor ? F("BUXA.Party.PickUpDetail", { name: actor.name }) : L("BUXA.Loot.Why.select-token"), disabled: !actor },
+            { key: "open", icon: "open", label: L("BUXA.Inv.Menu.Open"), detail: L("BUXA.Inv.Menu.OpenDetail"), kbd: L("BUXA.Menu.DoubleClick") }
+          ] });
+          if (key === "take" && actor) take(this, id, actor, null);
+          if (key === "open") this.inspect(id);
+        }
       });
     }
+    /** A packed item's own data (any depth). */
+    entryData(id) { const e = (this.view()?.packed ?? []).find((c) => c?.id === id); return e?.data ?? null; }
+    /** Its sheet, read only: a copy that is saved nowhere (as Inspect does in shops). */
+    inspect(id) {
+      const data = this.entryData(id);
+      if (!data) return;
+      const { _id, ...rest } = data;
+      new env.CONFIG.Item.documentClass(rest, { temporary: true }).sheet?.render({ force: true });
+    }
+
     async _onRender(context, options) {
       await super._onRender(context, options);
       if (!this.bxfNativeWired) {

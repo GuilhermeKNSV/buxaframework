@@ -1,0 +1,27 @@
+/* Bound summons under the Skills panel (owner 2026-12-13; ui/summons/companions). Text-led rows, square corners. */
+.bxf-cmp {
+  position: relative; display: grid; gap: 6px; align-self: center; width: 276px; margin: 26px 0 4px 12px; padding: 22px 14px 14px;
+  border: 1px solid var(--bxf-line); background: linear-gradient(180deg, var(--bxf-surface-1), var(--bxf-surface-0));
+}
+.bxf-cmp__row {
+  display: grid; grid-template-columns: 40px 1fr; gap: 8px; align-items: center;
+  padding: 6px; border: 1px solid var(--bxf-line); background: var(--bxf-surface-2);
+  cursor: grab; user-select: none; touch-action: none;
+  transition: border-color 120ms ease-out, background-color 120ms ease-out;
+}
+.bxf-cmp__row:hover { border-color: var(--bxf-accent); }
+.bxf-cmp__row:focus-visible { outline: 2px solid var(--bxf-accent); outline-offset: 1px; }
+.bxf-cmp__row img { width: 40px; height: 40px; object-fit: cover; border: 0; }
+.bxf-cmp__body { display: grid; gap: 3px; min-width: 0; }
+.bxf-cmp__top { display: flex; gap: 6px; align-items: baseline; min-width: 0; }
+.bxf-cmp__top b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.bxf-cmp__tag { margin-left: auto; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--bxf-ink-muted); white-space: nowrap; }
+.bxf-cmp__hp { position: relative; height: 14px; background: var(--bxf-surface-0); }
+.bxf-cmp__hp i { position: absolute; inset: 0 auto 0 0; background: var(--bxf-valid); }
+.bxf-cmp__hp.is-low i { background: var(--bxf-invalid); }
+.bxf-cmp__hp span { position: relative; display: block; text-align: center; font-size: 0.72rem; line-height: 14px; font-variant-numeric: tabular-nums; }
+.bxf-cmp__status { color: var(--bxf-ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bxf-cmp__row.is-out { opacity: 0.45; filter: grayscale(1); cursor: pointer; }
+.bxf-cmp__drop { margin: 0; padding: 8px; border: 1px dashed var(--bxf-line-strong); color: var(--bxf-ink-muted); font-size: 0.8rem; text-align: center; }
+.bxf-cmp-ghost { position: fixed; z-index: 10000; pointer-events: none; translate: -50% -50%; }
+.bxf-cmp-ghost img { width: 56px; height: 56px; object-fit: cover; border: 2px solid var(--bxf-accent); box-shadow: var(--bxf-shadow-window); }

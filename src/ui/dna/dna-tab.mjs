@@ -1,6 +1,6 @@
 import { wireItemTooltip } from "../base/item-tooltip.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
-import { readDna, setActive, forget, fitsOf, dnaFieldsOf, canSwitch, isDnaKind, fieldFor, DNA_VERSION } from "../../core/dna/dna.mjs";
+import { readDna, setActive, forget, fitsOf, dnaFieldsOf, isDnaKind, DNA_VERSION } from "../../core/dna/dna.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { notices } from "../base/notices.mjs";
@@ -8,8 +8,9 @@ import { buildDnaView } from "./dna-view.mjs";
 
 /**
  * The DNA tab on the character sheet (board 86 A, ADR 0017 phase 1) and the DNA fields in its header.
- * - Click a field: pick an owned DNA that fits it (or None), when this user may change that field.
- * - Search and a filter per field; double-click a DNA opens its sheet.
+ * - Board 118 A: click a field to pick it; the collection shows what fits it and a click on a row puts it there
+ *   (or "Empty <field>"). A row can also be dragged onto a field.
+ * - Search; double-click a DNA opens its sheet.
  * - GM right-click a DNA: Make active in a field, Remove (asks first; the DNA item is deleted and leaves every field).
  * The actor's own flag is written by its owner through the write gateway (no other actor is touched).
  * deps: { env, gateway, registry, cardHtml?(item) → Promise<html> (the item hover card) }
@@ -18,7 +19,7 @@ export function createDnaTab({ env, gateway, registry, cardHtml = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const ui = new WeakMap();
-  const uiOf = (sheet) => { if (!ui.has(sheet)) ui.set(sheet, { query: "", filter: "all" }); return ui.get(sheet); };
+  const uiOf = (sheet) => { if (!ui.has(sheet)) ui.set(sheet, { query: "", filter: "all", field: null, all: false }); return ui.get(sheet); };
   const rulesOf = (actor) => (id) => readItemRules(actor.items.get(id)?._source?.flags?.[MODULE_ID]?.item);
   const owned = (actor) => [...(actor.items ?? [])].map((i) => ({ id: i.id, name: i.name, img: i.img, rules: readItemRules(i._source?.flags?.[MODULE_ID]?.item) }))
     .filter((o) => isDnaKind(o.rules?.kind));
@@ -26,7 +27,7 @@ export function createDnaTab({ env, gateway, registry, cardHtml = null }) {
   function context(actor, sheet) {
     if (actor.type !== "character") return null;
     const u = uiOf(sheet);
-    return buildDnaView({ cfg: registry.get("progression"), owned: owned(actor), flag: actor._source?.flags?.[MODULE_ID]?.dna, isGM: env.game.user.isGM, isOwner: actor.isOwner, query: u.query, filter: u.filter, L });
+    return buildDnaView({ cfg: registry.get("progression"), owned: owned(actor), flag: actor._source?.flags?.[MODULE_ID]?.dna, isGM: env.game.user.isGM, isOwner: actor.isOwner, query: u.query, filter: u.filter, field: u.field, all: u.all, L });
   }
 
   const write = (actor, produce, action) => gateway.updateFlag(actor, "dna", (cur) => ({ ...produce(readDna(cur ?? { schemaVersion: DNA_VERSION })), schemaVersion: DNA_VERSION }), { context: { action } });
@@ -36,24 +37,6 @@ export function createDnaTab({ env, gateway, registry, cardHtml = null }) {
     if (!r.ok) return notices.warn(L(`BUXA.Dna.Why.${r.reason}`));
     const res = await write(actor, (d) => setActive(d, fieldId, itemId, { rulesOf: rulesOf(actor) }).dna ?? d, "dna-set");
     if (!res.ok) notices.error(L("BUXA.Dna.Why.failed"));
-  }
-
-  async function pickFor(sheet, fieldId, anchor) {
-    const actor = sheet.actor;
-    const own = readDna(actor._source?.flags?.[MODULE_ID]?.dna);
-    const world = dnaFieldsOf(registry.get("progression")).find((f) => f.id === fieldId);
-    const def = world ? fieldFor(world, own) : null;
-    if (!def) return;
-    if (!canSwitch(def, { isGM: env.game.user.isGM, isOwner: actor.isOwner })) return notices.info(L(`BUXA.Dna.Locked.${def.switch ?? "gm"}`));
-    const cur = readDna(actor._source?.flags?.[MODULE_ID]?.dna).active[fieldId] ?? null;
-    const fitting = owned(actor).filter((o) => fitsOf(o.rules).includes(fieldId));
-    const key = await openItemMenu({ doc: env.document, anchor, title: def.label, subtitle: L("BUXA.Dna.PickSub"), entries: [
-      ...fitting.map((o) => ({ key: o.id, label: o.name, detail: L(`BUXA.Rarity.${o.rules.rarity ?? "common"}`), icon: o.id === cur ? "use" : undefined })),
-      ...(fitting.length ? ["-"] : []),
-      { key: "__none", label: L("BUXA.Dna.None"), disabled: !cur }
-    ] });
-    if (key === null || key === undefined) return;
-    await setField(actor, fieldId, key === "__none" ? null : key);
   }
 
   async function gmMenu(sheet, itemId, anchor) {
@@ -101,11 +84,18 @@ export function createDnaTab({ env, gateway, registry, cardHtml = null }) {
       isSheetOpen: (el) => itemOf(sheet.actor, el)?.sheet?.rendered === true });
     sheet.bxfScope.listen(root, "click", (e) => {
       const head = e.target.closest?.("[data-dna-head]");
-      if (head) { e.preventDefault(); return root.querySelector('[data-bxf-tab="dna"].bxf-tab')?.click(); }
+      const u = uiOf(sheet);
+      const again = () => sheet.render({ parts: ["dna"] });
+      // The field on top of the sheet opens the DNA tab with that field picked.
+      if (head) { e.preventDefault(); u.field = head.dataset.dnaHead; u.all = false; again(); return root.querySelector('[data-bxf-tab="dna"].bxf-tab')?.click(); }
       const field = e.target.closest?.("[data-dna-field]");
-      if (field) return pickFor(sheet, field.dataset.dnaField, field);
-      const filter = e.target.closest?.("[data-dna-filter]");
-      if (filter) { uiOf(sheet).filter = filter.dataset.dnaFilter; return sheet.render({ parts: ["dna"] }); }
+      if (field) { u.field = u.field === field.dataset.dnaField ? null : field.dataset.dnaField; u.all = false; return again(); }
+      const all = e.target.closest?.("[data-dna-all]");
+      if (all) { u.all = all.dataset.dnaAll === "1"; return again(); }
+      const clear = e.target.closest?.("[data-dna-clear]");
+      if (clear) return setField(sheet.actor, clear.dataset.dnaClear, null);
+      const row = e.target.closest?.("[data-dna-own].can-put");
+      if (row && u.field) return setField(sheet.actor, u.field, row.dataset.dnaOwn);
     });
     sheet.bxfScope.listen(root, "dblclick", (e) => {
       const card = e.target.closest?.("[data-dna-own]");
@@ -117,6 +107,30 @@ export function createDnaTab({ env, gateway, registry, cardHtml = null }) {
       e.preventDefault();
       gmMenu(sheet, card.dataset.dnaOwn, card);
     });
+    // Drag a row onto a field. Capture + stop, so Foundry's own item drag and sheet drop never see it.
+    const DT = "application/x-bxf-dna";
+    sheet.bxfScope.listen(root, "dragstart", (e) => {
+      const row = e.target.closest?.(".bxf-dna__row[data-dna-own]");
+      if (!row) return;
+      e.stopPropagation();
+      e.dataTransfer?.setData(DT, row.dataset.dnaOwn);
+      if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
+      root.classList.add("is-dna-dragging");
+    }, { capture: true });
+    sheet.bxfScope.listen(root, "dragend", () => root.classList.remove("is-dna-dragging"), { capture: true });
+    sheet.bxfScope.listen(root, "dragover", (e) => {
+      if (!e.dataTransfer?.types?.includes(DT) || !e.target.closest?.("[data-dna-field]")) return;
+      e.preventDefault();
+      e.stopPropagation();
+    }, { capture: true });
+    sheet.bxfScope.listen(root, "drop", (e) => {
+      if (!e.dataTransfer?.types?.includes(DT)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      root.classList.remove("is-dna-dragging");
+      const field = e.target.closest?.("[data-dna-field]");
+      if (field) setField(sheet.actor, field.dataset.dnaField, e.dataTransfer.getData(DT));
+    }, { capture: true });
     sheet.bxfScope.listen(root, "input", (e) => {
       if (!e.target.matches?.("[data-dna-find]")) return;
       uiOf(sheet).query = e.target.value;

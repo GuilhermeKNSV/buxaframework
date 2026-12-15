@@ -1,0 +1,39 @@
+{{!-- Buxa's folder window (owner 2026-12-12). Context `w` (ui/directory/folder-window). --}}
+<form class="bxf-new bxf-fw"{{#if w.hasColor}} style="--c: {{w.color}}"{{/if}} autocomplete="off">
+  <div class="bxf-new__body">
+    <div class="bxf-fw__top">
+      <label class="bxf-new__lbl" for="bxf-fw-name">{{localize "BUXA.Fw.Name"}}</label>
+      <input id="bxf-fw-name" class="bxf-new__name" type="text" name="name" value="{{w.name}}" maxlength="80" placeholder="{{w.placeholder}}" autofocus>
+    </div>
+    <div><span class="bxf-new__lbl">{{localize "BUXA.Fw.Color"}}</span>
+      <div class="bxf-fw__colors">
+        {{#each w.swatches}}<button type="button" class="bxf-new__sw{{#if on}} is-on{{/if}}" style="--s: {{value}}" data-action="bxfFwColor" data-value="{{value}}" aria-label="{{label}}" aria-pressed="{{on}}"></button>{{/each}}
+        <input type="color" name="color" value="{{w.color}}" aria-label="{{localize "BUXA.Fw.AnyColor"}}">
+      </div></div>
+    {{#if w.kinds}}
+    <div><span class="bxf-new__lbl">{{localize "BUXA.Fw.KindLabel"}}</span>
+      <div class="bxf-new__chips">{{#each w.kinds}}<button type="button" class="bxf-new__chip{{#if on}} is-on{{/if}}" data-action="bxfFwKind" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div>
+      <p class="bxf-new__say">{{w.kindSay}}</p></div>
+    {{/if}}
+    {{#if w.rarity}}
+    <div class="bxf-fw__rarity">
+      <div><span class="bxf-new__lbl">{{localize "BUXA.Fw.OrderLabel"}}</span>
+        <div class="bxf-new__chips">{{#each w.rarity.orders}}<button type="button" class="bxf-new__chip{{#if on}} is-on{{/if}}" data-action="bxfFwOrder" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div></div>
+      {{#if w.rarity.byTypeOk}}<label class="bxf-fw__switch"><span class="bxf-switch bxf-switch--sm"><input type="checkbox" name="byType" {{#if w.rarity.byType}}checked{{/if}}><span></span></span>{{localize "BUXA.Fw.ByType"}}</label>{{/if}}
+    </div>
+    {{/if}}
+    <div class="bxf-fw__row">
+      <label class="bxf-fw__where"><span class="bxf-new__lbl">{{localize "BUXA.Fw.Where"}}</span>
+        <select name="parent">{{#each w.where}}<option value="{{id}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <div><span class="bxf-new__lbl">{{localize "BUXA.Fw.SortLabel"}}</span>
+        <div class="bxf-new__chips">{{#each w.sorts}}<button type="button" class="bxf-new__chip{{#if on}} is-on{{/if}}" data-action="bxfFwSort" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div></div>
+    </div>
+  </div>
+  <footer class="bxf-new__foot">
+    <span class="bxf-new__where"></span>
+    <span class="bxf-new__acts">
+      <button type="button" class="bxf-btn bxf-btn--quiet" data-action="close">{{localize "BUXA.Common.Cancel"}}</button>
+      <button type="submit" class="bxf-btn bxf-btn--primary" data-action="bxfFwSave">{{w.primary}}</button>
+    </span>
+  </footer>
+</form>

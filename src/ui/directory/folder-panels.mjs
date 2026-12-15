@@ -1,10 +1,15 @@
-import { TEMPLATE_ROOT } from "../../data/module.mjs";
+import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs";
+import { openPanels, closePanel } from "../../core/directory/complex-folders.mjs";
 import { buildPanelView } from "./directory-context.mjs";
 import { onEscape } from "../base/escape-stack.mjs";
 
 const W = 260;
 /** Every directory's panels: only one directory may show panels at a time (owner 2026-11-12). */
 const ALL = new Set();
+/** Complex folders: directories in the order their panels opened (the first sits next to the sidebar). */
+const ORDER = [];
+/** Complex folders: every directory's panels line up with the list top measured last. */
+let sharedTop = null;
 const GAP = 6;
 
 /**
@@ -13,7 +18,7 @@ const GAP = 6;
  * tab or segment closes them all. Panels refresh with the directory; they are never rebuilt during a drag (R11).
  * Items in panels keep Foundry's drag data and the directory's own context menus.
  */
-export function createFolderPanels({ env, directory, data, state, move, moveFolder, create, createFolder, select = () => {}, selected = () => new Set() }) {
+export function createFolderPanels({ env, directory, data, state, move, moveFolder, create, createFolder, select = () => {}, selected = () => new Set(), remember = () => {} }) {
   const doc = env.document;
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
@@ -22,13 +27,21 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
   doc.body.append(host);
   let dragging = false;
   let menus = [];
+  let lastTop = null;
+  // Owner 2026-12-14 (Buxa settings → Advanced): several folders open at once, in every directory together.
+  const complex = () => { try { return env.game.settings.get(MODULE_ID, "complexFolders") === true; } catch { return false; } };
+  const parentOf = (id) => env.game.folders?.get(id)?.folder?.id ?? null;
 
   const sidebar = () => doc.getElementById("sidebar") ?? directory.element;
   function place() {
     const r = sidebar().getBoundingClientRect();
     const list = directory.element?.querySelector(".directory-list")?.getBoundingClientRect();
-    const top = list ? list.top : r.top;
-    Object.assign(host.style, { top: `${top}px`, right: `${env.innerWidth - r.left + GAP}px`, height: `${Math.max(200, r.bottom - top - 8)}px` });
+    // A hidden tab's list measures 0: its panels keep the last place they had.
+    if (list?.height) { lastTop = list.top; sharedTop = list.top; }
+    const top = (complex() ? sharedTop : null) ?? lastTop ?? list?.top ?? r.top;
+    // Complex folders: the directories opened earlier sit nearer the sidebar; this one goes beyond them.
+    const before = complex() ? ORDER.slice(0, Math.max(0, ORDER.indexOf(api))).reduce((n, o) => n + o.width(), 0) : 0;
+    Object.assign(host.style, { top: `${top}px`, right: `${env.innerWidth - r.left + GAP + before}px`, height: `${Math.max(200, r.bottom - top - 8)}px` });
   }
 
   async function draw() {
@@ -39,8 +52,8 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
     menus.forEach((m) => { if (m.element?.isConnected) Promise.resolve().then(() => m.close?.({ animate: false })).catch(() => {}); });
     // A folder deleted while open (here or by another GM) leaves the list: otherwise Escape and the width kept
     // counting a panel nobody can see.
-    const empty = () => { host.replaceChildren(); host.style.width = ""; };
-    if (!s.openFolders.length || directory.active === false) return empty();
+    const empty = () => { host.replaceChildren(); host.style.width = ""; leave(); };
+    if (!s.openFolders.length || (directory.active === false && !complex())) return empty();
     const { folders, docs } = data();
     const have = new Set(folders.map((f) => f.id));
     if (s.openFolders.some((id) => !have.has(id))) s.openFolders = s.openFolders.filter((id) => have.has(id));
@@ -61,7 +74,8 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
     for (const el of host.querySelectorAll("[data-panel]")) if (had.has(el.dataset.panel)) el.classList.add("is-kept");
     host.style.width = `${s.openFolders.length * (W + GAP)}px`;
     for (const el of host.querySelectorAll("[data-entry-id]")) el.classList.toggle("is-selected", selected().has(el.dataset.entryId));
-    place();
+    if (!ORDER.includes(api)) ORDER.push(api);
+    for (const o of ORDER) o.place();
     const ContextMenu = env.foundry.applications.ux.ContextMenu.implementation;
     if (!menus.length) {
       menus.push(new ContextMenu(host, ".directory-item[data-entry-id]", directory._getEntryContextOptions(), { jQuery: false, fixed: true, classes: ["bxf", "bxf-ctx"] }));
@@ -71,9 +85,10 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
 
   /** Open a folder at a depth (0 = from the sidebar); opening it again closes it and everything beyond it. */
   function toggle(folderId, depth) {
+    const s = state();
+    if (complex()) { s.openFolders = openPanels(s.openFolders, folderId, depth, parentOf); return draw(); }
     // Opening panels in one directory closes the others' (Items, Actors, Scenes would otherwise stack in one place).
     for (const other of ALL) if (other !== api) other.closeAll(true);
-    const s = state();
     const at = s.openFolders.indexOf(folderId);
     if (at >= 0) s.openFolders = s.openFolders.slice(0, at);
     else s.openFolders = [...s.openFolders.slice(0, depth), folderId];
@@ -84,6 +99,7 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
     if (!state().openFolders.length) return;
     state().openFolders = [];
     host.replaceChildren();
+    leave();
     if (redraw) directory.render({ parts: ["directory"] });
   }
 
@@ -95,7 +111,12 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
     const panel = t.closest("[data-panel]");
     const depth = panel ? state().openFolders.indexOf(panel.dataset.panel) + 1 : 0;
     const close = t.closest("[data-panel-close]");
-    if (close) { const s = state(); s.openFolders = s.openFolders.slice(0, s.openFolders.indexOf(close.dataset.panelClose)); directory.render({ parts: ["directory"] }); return draw(); }
+    if (close) { const s = state(); s.openFolders = complex() ? closePanel(s.openFolders, close.dataset.panelClose, parentOf) : s.openFolders.slice(0, s.openFolders.indexOf(close.dataset.panelClose)); directory.render({ parts: ["directory"] }); return draw(); }
+    // Rarity folders (owner 2026-12-12): "Show all" lists everything flat; a group heading folds its group.
+    const flat = t.closest("[data-panel-flat]");
+    if (flat) { const s = state(); const id = flat.dataset.panelFlat; s.flat = (s.flat ?? []).includes(id) ? s.flat.filter((x) => x !== id) : [...(s.flat ?? []), id]; remember(); return draw(); }
+    const grp = t.closest("[data-rgroup]");
+    if (grp) { const s = state(); const k = grp.dataset.rgroup; s.closedGroups = (s.closedGroups ?? []).includes(k) ? s.closedGroups.filter((x) => x !== k) : [...(s.closedGroups ?? []), k]; remember(); return draw(); }
     const sortBtn = t.closest("[data-panel-sort]");
     if (sortBtn) return directory.pickSort(sortBtn);
     const add = t.closest("[data-panel-create]");
@@ -161,17 +182,24 @@ export function createFolderPanels({ env, directory, data, state, move, moveFold
   });
   env.addEventListener?.("resize", place);
   // The directory is a long-lived sidebar tab; its panels go with it.
-  directory.bxfScope?.add?.(() => { host.remove(); offEscape(); env.removeEventListener?.("resize", place); ALL.delete(api); });
+  directory.bxfScope?.add?.(() => { host.remove(); offEscape(); env.removeEventListener?.("resize", place); ALL.delete(api); leave(); });
 
   // Switching or collapsing the sidebar closes panels of a directory that is no longer shown.
-  const onTab = (app) => { if (app !== directory) closeAll(true); };
+  const onTab = (app) => { if (app !== directory && !complex()) closeAll(true); else if (complex()) env.requestAnimationFrame?.(() => { for (const o of ORDER) o.place(); }); };
   const onCollapse = (_s, collapsed) => { if (collapsed) closeAll(true); };
   const hTab = env.Hooks?.on?.("changeSidebarTab", onTab);
   const hCol = env.Hooks?.on?.("collapseSidebar", onCollapse);
   directory.bxfScope?.add?.(() => { env.Hooks?.off?.("changeSidebarTab", hTab); env.Hooks?.off?.("collapseSidebar", hCol); });
   /** Picking marks the cards in place: no redraw, so nothing flickers or scrolls. */
   function mark() { for (const el of host.querySelectorAll("[data-entry-id]")) el.classList.toggle("is-selected", selected().has(el.dataset.entryId)); }
-  const api = { toggle, closeAll, refresh: draw, mark };
+  /** This directory has no panels any more: the ones beyond it move up beside the sidebar. */
+  function leave() {
+    const i = ORDER.indexOf(api);
+    if (i < 0) return;
+    ORDER.splice(i, 1);
+    for (const o of ORDER) o.place();
+  }
+  const api = { toggle, closeAll, refresh: draw, mark, place, width: () => (host.childElementCount ? state().openFolders.length * (W + GAP) : 0) };
   ALL.add(api);
   return api;
 }

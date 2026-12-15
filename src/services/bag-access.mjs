@@ -5,6 +5,7 @@ import { centerOf, distanceUnits, makeRecord, clampInside } from "../core/loot/r
 import { openingOf, decideOpen, findKey, keyOutcome } from "../core/storage/opening.mjs";
 import { planIntoCompartment, planFirstFit } from "../core/storage/storage.mjs";
 import { OUTER, extractEntry, insertEntry, moveEntries, packedOf, withPacked } from "../core/storage/packed.mjs";
+import { absorbInto, mergePacked } from "../core/storage/packed-stack.mjs";
 
 /**
  * Bags lying on the scene (M6; boards 26 and 27). Only the active GM changes a ground bag: players ask through the
@@ -23,6 +24,16 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
   const grantKey = (userId, sceneId, recordId) => `${userId}|${sceneId}|${recordId}`;
 
   const rulesOfData = (data) => readItemRules(data?.flags?.[MODULE_ID]?.item);
+  const fakeOf = (d, i) => ({ _source: d, id: i, name: d?.name, img: d?.img, type: d?.type, uuid: null });
+  const entryModel = (c) => inventory.modelOf(fakeOf(c.data, c.id));
+  const withQty = (data, quantity) => ({ ...data, system: { ...(data.system ?? {}), quantity } });
+  /** Arriving item data: partial stacks in the bag fill first, the rest gets `place` (null when all joined). */
+  const arrive = (packed, model, data, place) => {
+    const a = absorbInto(packed, model, entryModel);
+    return a.left > 0 ? insertEntry(a.packed, withQty(data, a.left), place, newId).packed : a.packed;
+  };
+  /** Where an arriving item goes when it does not all join a stack (null: it all joins). */
+  const placeIfLeft = (record, model, target) => (absorbInto(packedOf(record.data), model, entryModel).left > 0 ? placeFor(record, model, target).bags.__new__ : null);
 
   async function ground(payload, senderId) {
     const scene = F.scene(payload.sceneId) ?? reject("no-scene");
@@ -170,14 +181,15 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     notLocked(user, record);
     mustBeOpen(user, scene, record);
     const model = inventory.itemsOf(actor).find((i) => i.id === payload.itemId) ?? reject("missing");
-    const plan = placeFor(record, { ...model, id: "__new__" }, payload.target);
-    const place = plan.bags.__new__;
+    const joins = absorbInto(packedOf(record.data), model, entryModel).left === 0;
+    const plan = joins ? null : placeFor(record, { ...model, id: "__new__" }, payload.target);
+    const place = plan?.bags.__new__ ?? null;
     const out = await inventory.takeOut(actor, model.id, model.quantity);
     if (!out.ok) reject(out.reason);
     try {
       await writePacked(scene, record, (packed) => {
-        const swapped = plan.swapped && plan.swapped !== "__new__" ? { [plan.swapped]: plan.bags[plan.swapped] } : {};
-        return insertEntry(moveEntries(packed, swapped), out.data, place, newId).packed;
+        const swapped = plan?.swapped && plan.swapped !== "__new__" ? { [plan.swapped]: plan.bags[plan.swapped] } : {};
+        return arrive(moveEntries(packed, swapped), model, out.data, place);
       }, "bag-put");
     } catch (err) {
       await out.restore?.().catch((e) => logger.error("bag put rollback failed", e));
@@ -196,6 +208,20 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     const plan = placeFor(record, model, payload.target);
     const places = { [model.id]: plan.bags[model.id], ...(plan.swapped ? { [plan.swapped]: plan.bags[plan.swapped] } : {}) };
     await writePacked(scene, record, (packed) => moveEntries(packed, places), "bag-shift");
+    return { ok: true };
+  }
+
+  /** GM side: inside the ground bag, one stack dragged onto another of the same kind (as many as fit move over). */
+  async function handleMerge({ payload, senderId }) {
+    const { scene, record, user } = await ground(payload, senderId);
+    notLocked(user, record);
+    mustBeOpen(user, scene, record);
+    const first = mergePacked(packedOf(record.data), payload.entryId, payload.targetId, entryModel);
+    if (!first.ok) reject(first.reason);
+    await writePacked(scene, record, (packed) => {
+      const r = mergePacked(packed, payload.entryId, payload.targetId, entryModel);
+      return r.ok ? r.packed : reject(r.reason);
+    }, "bag-merge");
     return { ok: true };
   }
 
@@ -222,14 +248,13 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     if (!user.isGM && saleCheck?.(scene, item)) reject("for-sale");
     const grid = F.grid(scene);
     if (!user.isGM && distanceUnits(tokenCenter(token, grid), centerOf(item), grid.size, grid.distance) > getRules().lootDistance) reject("too-far");
-    const fake = (d, i) => ({ _source: d, id: i, name: d?.name, img: d?.img, type: d?.type, uuid: null });
-    const model = { ...inventory.modelOf(fake(item.data, "__new__")), quantity: item.quantity };
-    const place = placeFor(record, model, payload.target).bags.__new__;
+    const model = { ...inventory.modelOf(fakeOf(item.data, "__new__")), quantity: item.quantity };
+    const place = placeIfLeft(record, model, payload.target);
     await writeBoth(scene, record, (packed, items) => {
       // Picked up or changed meanwhile: storing the old copy would duplicate it.
       if (!items[item.id] || (items[item.id].rev ?? 0) !== (item.rev ?? 0)) reject("changed");
       delete items[item.id];
-      return { packed: insertEntry(packed, { ...item.data, system: { ...item.data.system, quantity: item.quantity } }, place, newId).packed, items };
+      return { packed: arrive(packed, model, item.data, place), items };
     }, "bag-stow");
     return { name: item.name };
   }
@@ -265,9 +290,9 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     if (!source || !source.testUserPermission?.(user, "OBSERVER")) reject("not-allowed");
     const data = source.toObject();
     data.flags = { ...(data.flags ?? {}), [MODULE_ID]: { ...(data.flags?.[MODULE_ID] ?? {}), origin: source.uuid } };
-    const fake = { _source: data, id: "__new__", name: data.name, img: data.img, type: data.type, uuid: null };
-    const place = placeFor(record, inventory.modelOf(fake), payload.target).bags.__new__;
-    await writeBoth(scene, record, (packed, items) => ({ packed: insertEntry(packed, data, place, newId).packed, items }), "bag-place-world");
+    const model = inventory.modelOf(fakeOf(data, "__new__"));
+    const place = placeIfLeft(record, model, payload.target);
+    await writeBoth(scene, record, (packed, items) => ({ packed: arrive(packed, model, data, place), items }), "bag-place-world");
     return { name: data.name };
   }
 
@@ -279,6 +304,7 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     authority.register("bag.take", handleTake);
     authority.register("bag.put", handlePut);
     authority.register("bag.shift", handleShift);
+    authority.register("bag.merge", handleMerge);
   }
 
   async function ask(op, payload) {
@@ -293,9 +319,10 @@ export function createBagAccess({ gateway, authority, inventory, loot, getRules,
     take: (p) => ask("bag.take", p),
     put: (p) => ask("bag.put", p),
     shift: (p) => ask("bag.shift", p),
+    merge: (p) => ask("bag.merge", p),
     stow: (p) => ask("bag.stow", p),
     dropOut: (p) => ask("bag.dropOut", p),
     placeWorld: (p) => ask("bag.placeWorld", p),
-    handlers: { handleOpen, handleTake, handlePut, handleShift, handleStow, handleDropOut, handlePlaceWorld }
+    handlers: { handleOpen, handleTake, handlePut, handleShift, handleMerge, handleStow, handleDropOut, handlePlaceWorld }
   };
 }

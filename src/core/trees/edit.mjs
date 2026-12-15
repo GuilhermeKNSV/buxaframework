@@ -1,4 +1,4 @@
-import { TREE_LIMITS, readLinkLook } from "./tree.mjs";
+import { TREE_LIMITS, readLinkLook, defaultCur } from "./tree.mjs";
 import { RARITIES } from "../rarity.mjs";
 
 /**
@@ -14,7 +14,10 @@ export function newNode(id, x, y, o = {}) {
 
 export function addNode(tree, node) {
   if (Object.keys(tree.nodes).length >= TREE_LIMITS.nodes) return tree;
-  return { ...tree, nodes: { ...tree.nodes, [node.id]: node } };
+  // Owner 2026-12-12: a new node costs the point type the tree really gives (its own points, else its first type).
+  const cur = defaultCur(tree);
+  const priced = cur ? { ...node, ranks: (node.ranks ?? []).map((r) => (r.cur ? r : { ...r, cur })) } : node;
+  return { ...tree, nodes: { ...tree.nodes, [node.id]: priced } };
 }
 
 /** Move nodes by dx/dy (from their positions in `from`, the tree when the drag began). */
@@ -164,7 +167,10 @@ export function setRanks(tree, id, count) {
   if (!n) return tree;
   const k = Math.max(1, Math.min(TREE_LIMITS.ranks, count));
   const ranks = n.ranks.slice(0, k);
-  while (ranks.length < k) ranks.push({ cost: ranks.at(-1)?.cost ?? 1, rewards: [] });
+  while (ranks.length < k) {
+    const cur = ranks.at(-1)?.cur || defaultCur(tree);
+    ranks.push({ cost: ranks.at(-1)?.cost ?? 1, ...(cur ? { cur } : {}), rewards: [] });
+  }
   return patchNode(tree, id, { ranks });
 }
 export function patchRank(tree, id, r, patch) {
@@ -179,6 +185,14 @@ export function addReward(tree, id, r, reward) {
 }
 export const patchReward = (tree, id, r, i, patch) => { const n = tree.nodes[id]; return n?.ranks[r]?.rewards[i] ? patchRank(tree, id, r, { rewards: n.ranks[r].rewards.map((x, j) => (j === i ? { ...x, ...patch } : x)) }) : tree; };
 export const removeReward = (tree, id, r, i) => { const n = tree.nodes[id]; return n?.ranks[r] ? patchRank(tree, id, r, { rewards: n.ranks[r].rewards.filter((_, j) => j !== i) }) : tree; };
+/** One more rank, a copy of the last (board 117 A: "+ Rank copies the last"). */
+export function addRankCopy(tree, id) {
+  const n = tree.nodes[id];
+  if (!n || n.ranks.length >= TREE_LIMITS.ranks) return tree;
+  return patchNode(tree, id, { ranks: [...n.ranks, structuredClone(n.ranks.at(-1))] });
+}
+/** One rank taken out (a node keeps at least one). */
+export const removeRank = (tree, id, r) => { const n = tree.nodes[id]; return n?.ranks[r] && n.ranks.length > 1 ? patchNode(tree, id, { ranks: n.ranks.filter((_, i) => i !== r) }) : tree; };
 /** The same rewards on every rank (e.g. "+1% HP" for each of 5 ranks). */
 export const copyRewardsToAll = (tree, id, r) => { const n = tree.nodes[id]; return n?.ranks[r] ? patchNode(tree, id, { ranks: n.ranks.map((x) => ({ ...x, rewards: structuredClone(n.ranks[r].rewards) })) }) : tree; };
 export function addNeed(tree, id, need) {
@@ -205,6 +219,16 @@ export function nodeFromThing(id, x, y, thing) {
 }
 
 /** One more reward on a node's rank: the dragged thing. */
+/**
+ * A ready node from a stat target (owner 2026-12-12, the Library's Node tab): named after the stat, one rank for 1 point
+ * that gives +value of it. target = "kind:key:field" (as the editor's stat targets write it).
+ */
+export function nodeFromStat(id, x, y, { target, name = "", value = 1 }) {
+  const node = newNode(id, x, y, { label: String(name).slice(0, TREE_LIMITS.name) });
+  return { ...node, ranks: [{ cost: 1, rewards: [statReward(target, value)] }] };
+}
+export const statReward = (target, value = 1) => { const [kind, key, field] = String(target ?? "").split(":"); return { kind: "stat", target: { kind, key, field }, mode: "flat", value }; };
+
 export const addThing = (tree, id, rank, thing) => addReward(tree, id, Math.max(0, Math.min(rank, (tree.nodes[id]?.ranks.length ?? 1) - 1)), { kind: rewardKindOf(thing.kind), uuid: thing.uuid });
 
 /**

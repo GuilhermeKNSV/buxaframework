@@ -1,0 +1,15 @@
+{{!-- Bound summons (owner 2026-12-13), under the Skills panel. Partial "bxf-companions": context `cmp`. --}}
+<section class="bxf-cmp" data-bxf-cmp aria-label="{{localize "BUXA.Cmp.Title"}}">
+  <span class="bxf-eq__title">{{localize "BUXA.Cmp.Title"}}</span>
+  {{#each cmp.rows}}
+  <div class="bxf-cmp__row{{#if out}} is-out{{/if}}" data-cmp="{{uuid}}" role="button" tabindex="0" aria-label="{{name}}">
+    <img src="{{img}}" alt="" draggable="false">
+    <div class="bxf-cmp__body">
+      <div class="bxf-cmp__top"><b>{{name}}</b>{{#if out}}<span class="bxf-cmp__tag">{{localize "BUXA.Cmp.Out"}}</span>{{/if}}</div>
+      {{#if hp}}<div class="bxf-cmp__hp{{#if hp.low}} is-low{{/if}}"><i style="width: {{hp.pct}}%"></i><span>{{hp.text}}</span></div>{{/if}}
+      {{#if status}}<small class="bxf-cmp__status">{{status}}</small>{{/if}}
+    </div>
+  </div>
+  {{/each}}
+  {{#if cmp.gm}}<p class="bxf-cmp__drop">{{localize "BUXA.Cmp.Drop"}}</p>{{/if}}
+</section>

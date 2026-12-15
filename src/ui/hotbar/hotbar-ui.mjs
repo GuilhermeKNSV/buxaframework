@@ -1,3 +1,4 @@
+import { fillEmptyDice } from "../../core/dice/fill-empty.mjs";
 import { readPlayedRules } from "../../core/items/played.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
@@ -14,7 +15,7 @@ import { rollMenu } from "../sheets/actor-sheet-context.mjs";
  * The Buxa hotbar on screen (M8, board 31 A; spec hotbar-hud R1–R27, R36–R49). A plain overlay (not a window):
  * orb · centre · orb at the bottom of the screen, swapped with Foundry's hotbar by a small toggle.
  * deps: { env, store, progression, itemUse, explainUse(res), openSettings(), attacks? }
- * attacks (combat dice, board 113 A): { attacksOf(item) (empty outside Combat mode), start(item, attackId, o) }
+ * attacks (dice groups, board 119 A): { attacksOf(item) (two or more groups that start a turn, else empty), start(item, groupId, o) }
  */
 /** alertOf(actor) → true marks the portrait (board 60: skill tree points to spend). */
 export function createHotbarUi({ env, store, progression, itemUse, explainUse = () => {}, openSettings = () => {}, alertOf = () => false, attacks = null }) {
@@ -135,9 +136,9 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
     slotEl.classList.remove("is-used");
     void slotEl.offsetWidth;
     slotEl.classList.add("is-used");
-    // Combat mode (board 113 A): a click uses the slot's attack, else the first one, with a normal roll.
+    // Board 119 A: a slot holding one dice group rolls that group; the whole item asks which group (Use menu).
     const list = attacks?.attacksOf(item) ?? [];
-    if (list.length) { await attacks.start(item, list.some((x) => x.id === slotEl.dataset.attack) ? slotEl.dataset.attack : list[0].id, {}); return; }
+    if (slotEl.dataset.attack && list.some((x) => x.id === slotEl.dataset.attack)) { await attacks.start(item, slotEl.dataset.attack, {}); return; }
     const res = await itemUse.use(item, rules);
     if (!res.ok) explainUse(res);
   }
@@ -203,7 +204,7 @@ export function createHotbarUi({ env, store, progression, itemUse, explainUse = 
       entry = entries.find((x) => x.mode === k);
     }
     try {
-      const r = await new env.foundry.dice.Roll(entry.formula).evaluate();
+      const r = fillEmptyDice(await new env.foundry.dice.Roll(entry.formula).evaluate());
       await r.toMessage({ speaker: env.CONFIG.ChatMessage.documentClass.getSpeaker({ actor: a }), flavor: `${src.label}${entry.mode === "normal" ? "" : ` · ${entry.label}`}` });
     } catch (err) {
       notices.warn(L("BUXA.Hotbar.Why.roll-failed"));

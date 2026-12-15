@@ -2,7 +2,9 @@ import { catalog } from "../base/gives.mjs";
 import { increaseTarget } from "../../core/trees/rewards.mjs";
 import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
 import { nodeColor } from "../../core/trees/tree.mjs";
-import { treeProblems, groupNodes } from "../../core/trees/tree.mjs";
+import { treeProblems, groupNodes, basePointsOn, basePointsName } from "../../core/trees/tree.mjs";
+// Board 117 A: which picker tab a reward's Choose… opens on.
+const PICK_TAB = { skill: "skills", item: "items", effect: "effects", dna: "dna", journal: "journals" };
 
 /**
  * The tree editor's side panel (board 59, phase 3). Pure. What shows depends on the selection:
@@ -73,13 +75,17 @@ export function inspectorView(draft, sel, tab, rankAt, ctx) {
       // Board 91: from this node on, only N nodes ahead.
       fog: { on: n.fog?.on === true, ahead: n.fog?.ahead ?? 1 }
     },
-    ranks: n.ranks.map((x, i) => ({ i, label: String(i + 1), on: i === r, cost: x.cost, count: x.rewards.length })),
+    // Board 117 A: each rank one line, its cost and what it gives.
+    ranks: n.ranks.map((x, i) => ({ i, label: String(i + 1), on: i === r, cost: x.cost, count: x.rewards.length,
+      costText: `${x.cost} ${x.cur ? (draft.currencies ?? []).find((c) => c.id === x.cur)?.name ?? "" : basePointsName(draft, L("BUXA.TreeEd.Points"))}`,
+      sum: x.rewards.map((w) => rewardText(w, ref, ctx, L)).join(", ") || L("BUXA.TreeEd.NothingYet") })),
     rankCount: n.ranks.length, multi: n.ranks.length > 1,
     rank: {
       i: r, n: r + 1, cost: rank.cost,
-      curs: (draft.currencies ?? []).length ? [{ id: "", name: L("BUXA.TreeEd.Points"), on: !rank.cur }, ...draft.currencies.map((c) => ({ id: c.id, name: c.name, on: c.id === rank.cur }))] : null,
+      // Owner 2026-12-12: the tree's own points are offered only while they can be earned (or this rank still costs them).
+      curs: (draft.currencies ?? []).length ? [...(basePointsOn(draft) || !rank.cur ? [{ id: "", name: basePointsName(draft, L("BUXA.TreeEd.Points")), on: !rank.cur }] : []), ...draft.currencies.map((c) => ({ id: c.id, name: c.name, on: c.id === rank.cur }))] : null,
       rewards: rank.rewards.map((w, i) => ({
-        i, kind: w.kind, kindLabel: L(`BUXA.TreeNode.Kind.${w.kind}`),
+        i, kind: w.kind, kindLabel: L(`BUXA.TreeNode.Kind.${w.kind}`), pickTab: PICK_TAB[w.kind] ?? "items",
         isStat: w.kind === "stat", isPair: w.kind === "exchange" || w.kind === "upgrade", isTree: w.kind === "tree",
         isMoney: w.kind === "money", amount: w.amount ?? 1,
         // Board 101: a DNA given, or evolved from another one, maybe put in a field.
@@ -95,7 +101,7 @@ export function inspectorView(draft, sel, tab, rankAt, ctx) {
     },
     rewardKinds: ["item", "skill", "effect", "stat", "exchange", "upgrade", "remove", "tree", "journal", "dna", ...((ctx.currencies ?? []).length ? ["money"] : [])].map((k) => ({ id: k, label: L(`BUXA.TreeNode.Kind.${k}`) })),
     needs: n.needs.map((x, i) => ({
-      i, kind: x.kind, isLevel: x.kind === "level", isItem: x.kind === "item", isTree: x.kind === "tree",
+      i, kind: x.kind, word: L(`BUXA.TreeEd.NeedWord.${x.kind}`), pickTab: x.kind === "dna" ? "dna" : "items", isLevel: x.kind === "level", isItem: x.kind === "item", isTree: x.kind === "tree",
       isAttr: x.kind === "attribute", isClass: x.kind === "class", isNode: x.kind === "node", isSpent: x.kind === "spent", isDna: x.kind === "dna", isQuest: x.kind === "quest",
       hows: ["owned", "active"].map((h) => ({ id: h, label: L(`BUXA.TreeEd.DnaHow.${h}`), on: (x.how ?? "owned") === h })),
       quests: (ctx.quests ?? []).map((q) => ({ ...q, on: q.uuid === x.uuid })),
@@ -108,6 +114,14 @@ export function inspectorView(draft, sel, tab, rankAt, ctx) {
     classes: ctx.classes ?? [],
     needKinds: ["level", "attribute", "class", "item", "tree", "node", "spent", "dna", "quest"].map((k) => ({ id: k, label: L(`BUXA.TreeEd.Need.${k}`) }))
   };
+}
+
+/** What a reward gives, in a few words (a rank's line). */
+function rewardText(w, ref, ctx, L) {
+  if (w.kind === "stat") { const g = giveOf(w.target, ctx.localize); const v = w.value ?? 0; return g.noAmount ? g.label : `${g.label} ${v >= 0 ? "+" : ""}${v}${w.mode === "percent" ? "%" : ""}`; }
+  if (w.kind === "money") return `${w.amount ?? 1} ${(ctx.currencies ?? []).find((c) => c.id === w.cur)?.name ?? ""}`.trim();
+  if (w.kind === "tree") return ctx.trees.find((t) => t.id === w.treeId)?.name ?? L("BUXA.TreeNode.Kind.tree");
+  return ref(w.uuid)?.name ?? L(`BUXA.TreeNode.Kind.${w.kind}`);
 }
 
 /** Board 65 A: a stat reward shows what it gives with its icon; clicking opens the Give picker. */

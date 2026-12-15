@@ -1,3 +1,4 @@
+import { traitChanges, cleansed, resisted } from "../core/effects/extras.mjs";
 import { isEquippedSource } from "../core/equipment/equip-mark.mjs";
 import { readPlayedRules } from "../core/items/played.mjs";
 import { readForms, activeFormIds, isFormKind } from "../core/forms/forms.mjs";
@@ -5,7 +6,7 @@ import { readLoadout, slottedSkillIds } from "../core/skills/skills.mjs";
 import { readDna, activeIds } from "../core/dna/dna.mjs";
 import { descriptionOf } from "../core/items/writing.mjs";
 import { effectOf } from "../core/effects/template.mjs";
-import { attachedOf, resolveTargets } from "../core/effects/attach.mjs";
+import { attachedOf, resolveTargets, landableOf } from "../core/effects/attach.mjs";
 import { readInstance, makeInstance, planApply, planEquipped, triggerSteps, resourceDelta, canRemove } from "../core/effects/instances.mjs";
 import { tickOf, passOf } from "../core/combat/turns.mjs";
 import { runTransaction } from "./transactions.mjs";
@@ -27,19 +28,20 @@ import { isStack } from "../core/effects/stacks.mjs";
  *           user(id), targetedActors() → [uuid] },
  *   resources: { get(actor, id) → { value, max, label } | null, change(actor, id, delta) → { ok } },
  *   roll(formula) → { total }, getUser() → { id, isGM }, hasActiveGM(), playersRemoveHarmful(), now(),
- *   pickTargets?(item, attachment, template) → [uuid] | null, announce?(name, payload), events? }
+ *   pickTargets?(item, attachment, template) → [uuid] | null, pointTargets?(item, { max, fromTargets }) → [uuid] | null, announce?(name, payload), events? }
  */
 export const APPLY_OPERATION = "effects.apply";
 
-export function createEffectRuntime({ moduleId, authority, gateway, journal, logger, docs, resources, roll, getUser, hasActiveGM, playersRemoveHarmful, confirmOthers = () => true, now = () => Date.now(), pickTargets = null, announce = () => {}, events = null }) {
+export function createEffectRuntime({ moduleId, authority, gateway, journal, logger, resistChance = () => 0, random = Math.random, typedDamage = null, docs, resources, roll, getUser, hasActiveGM, playersRemoveHarmful, confirmOthers = () => true, now = () => Date.now(), pickTargets = null, pointTargets = null, announce = () => {}, events = null }) {
   const flagOf = (ae) => ae._source?.flags?.[moduleId]?.effect ?? ae.flags?.[moduleId]?.effect;
   const list = (actor) => docs.effectsOf(actor).flatMap((ae) => {
     const instance = readInstance(flagOf(ae));
     return instance ? [{ id: ae.id, ae, instance }] : [];
   });
+  // core/effects/extras: resistances ride on the ActiveEffect as dnd5e trait changes.
   const aeData = (instance) => ({
     name: instance.name, img: instance.img, description: instance.description ?? "", origin: instance.source?.item ?? null,
-    transfer: false, disabled: false, flags: { [moduleId]: { effect: instance } }
+    transfer: false, disabled: false, changes: traitChanges(instance.effect), flags: { [moduleId]: { effect: instance } }
   });
   const changed = (actor) => events?.emit?.("effects:changed", { actor });
 
@@ -52,15 +54,21 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
   }
 
   /** Runs one trigger's payloads on an actor. → { lines, undo() }; throws when a change cannot be written. */
-  const runTrigger = (actor, instance, trigger) => runSteps(actor, triggerSteps(instance, trigger));
+  const runTrigger = (actor, instance, trigger) => runSteps(actor, triggerSteps(instance, trigger), instance.key);
 
   /** Runs resource and roll steps on an actor (triggers, stack rules). → { lines, undo() } */
-  async function runSteps(actor, steps) {
+  async function runSteps(actor, steps, self = null) {
     const lines = [];
     const done = [];
     const undo = async () => { for (const d of done.reverse()) await resources.change(actor, d.resource, -d.delta); };
     try {
       for (const step of steps) {
+        // extras: a cleanse ends every other effect with that tag (Antidote → Poison).
+        if (step.kind === "cleanse") {
+          for (const id of cleansed(list(actor), step.tag)) if (list(actor).find((c) => c.id === id)?.instance.key !== self) await removeNow(actor, id, { reason: "cleansed", force: true });
+          lines.push({ kind: "cleanse", tag: step.tag });
+          continue;
+        }
         if (step.kind === "roll") {
           const r = await roll(step.formula);
           lines.push({ kind: "roll", formula: step.formula, total: r.total, label: step.label });
@@ -70,6 +78,14 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
         if (!res) { lines.push({ kind: "missing", resource: step.resource }); continue; }
         const rolled = step.mode === "dice" ? (await roll(String(step.value))).total : 0;
         const { delta } = resourceDelta(step, rolled, res);
+        // extras: typed damage on hit points goes through dnd5e, so resistances and immunities count.
+        if (delta < 0 && step.dtype && step.resource === "hp" && typedDamage) {
+          await typedDamage(actor, -delta, step.dtype);
+          const real = (resources.get(actor, "hp")?.value ?? res.value) - res.value;
+          if (real) done.push({ resource: "hp", delta: real });
+          lines.push({ kind: "resource", resource: "hp", name: res.label ?? "hp", delta: real, label: step.label });
+          continue;
+        }
         if (delta !== 0) {
           const w = await resources.change(actor, step.resource, delta);
           if (w?.ok === false) throw new Error(`could not change ${step.resource}`);
@@ -92,7 +108,8 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     give: async (actor, uuid, count, depth) => { const t = await loadTemplate(uuid); if (t) await applyNow(actor, t, { via: "api", count }, depth); },
     takeOff: async (actor, uuid, n) => { const f = byTemplate(actor, uuid); if (!f) return; if (isStack(f.instance.effect)) await takeNow(actor, f.id, n, { force: true, reason: "rule" }, 3); else await removeNow(actor, f.id, { reason: "rule", force: true, quiet: true }); },
     take: (actor, id, n, depth) => takeNow(actor, id, n, { force: true, reason: "used" }, depth),
-    removeByTemplate: async (actor, uuid) => { const f = byTemplate(actor, uuid); if (f) await removeNow(actor, f.id, { reason: "rule", force: true }); }
+    removeByTemplate: async (actor, uuid) => { const f = byTemplate(actor, uuid); if (f) await removeNow(actor, f.id, { reason: "rule", force: true }); },
+    cleanse: (actor, tag) => runSteps(actor, [{ kind: "cleanse", tag }])
   });
   const aeOf = (actor, id) => docs.effectsOf(actor).find((x) => x.id === id) ?? null;
   const counterMax = (e) => (e?.counter?.max > 0 ? e.counter.max : 0);
@@ -104,6 +121,11 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     const count = Math.max(1, Math.min(9999, Number.isInteger(o.count) ? o.count : 1));
     const next = makeInstance(template, { ...o, count, by: o.by ?? getUser().id, at: now() });
     const current = list(actor);
+    // extras: a harmful effect that may be resisted rolls against the holder's Effect resist (from items, skills…).
+    if (resisted(template.effect, resistChance(actor), Math.ceil(random() * 100))) {
+      announce("effectResisted", { actor, instance: next });
+      return { ok: false, reason: "resisted", name: next.name };
+    }
     const plan = planApply(current, next, count);
     if (plan.action === "refuse") return { ok: false, reason: plan.reason };
     // Board 68: a stack already at its max that ignores more: nothing is written, the caller still hears about it.
@@ -162,6 +184,9 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
       const before = plan.action === "create" ? 0 : old?.instance.stacks ?? 0;
       const over = plan.capped && before >= counterMax(plan.instance.effect) ? [{ kind: "overMax" }] : [];
       await rules.run(actor, { id: tx.ctx.id, ae: aeOf(actor, tx.ctx.id), instance: plan.instance }, rules.countEvents(before, plan.instance.stacks, counterMax(plan.instance.effect), over), depth);
+    } else if (plan.action === "create" || plan.action === "replace") {
+      // Effects and stacks are one thing (owner 2026-12-12): a plain effect's rules run when it lands too.
+      await rules.run(actor, { id: tx.ctx.id, ae: aeOf(actor, tx.ctx.id), instance: plan.instance }, [{ kind: "applied" }], depth);
     }
     // Board 68: one more at the max turns the stack into another (Bleed → Severe Blood Loss). Never deeper than 3
     // steps, so two stacks that turn into each other cannot loop.
@@ -216,7 +241,7 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
   async function confirm(entry) {
     if (getUser().isGM !== true) return { ok: false, reason: "not-allowed" };
     const item = await docs.fromUuid(entry?.item);
-    const att = attachedOf(readPlayedRules(item?._source?.flags?.[moduleId]), "use").find((a) => a.id === entry?.attachment);
+    const att = landableOf(readPlayedRules(item?._source?.flags?.[moduleId])).find((a) => a.id === entry?.attachment);
     if (!item || !att) return { ok: false, reason: "missing-effect" };
     // The card's data could have been written by anyone: the user named in it must own the item.
     const by = docs.user(entry.by);
@@ -235,8 +260,13 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     const sender = docs.user(senderId);
     const item = await docs.fromUuid(payload?.item);
     if (!sender || !item || item.testUserPermission?.(sender, "OWNER") !== true) throw new AuthorityRejection("not-allowed");
-    const att = attachedOf(readPlayedRules(item._source?.flags?.[moduleId]), "use").find((a) => a.id === payload.attachment);
-    if (!att || att.target === "self") throw new AuthorityRejection("not-allowed");
+    const played = readPlayedRules(item._source?.flags?.[moduleId]);
+    const att = landableOf(played).find((a) => a.id === payload.attachment);
+    // Board 121 A: an effect a dice group applies goes to whoever the pointer picked, whatever its own target says.
+    // Owner 2026-12-13: an effect a dice trigger applies ("When the dice…") goes there too.
+    const byGroup = (played?.groups ?? []).some((g) => g?.apply?.effects?.includes?.(att?.id)
+      || (g?.triggers ?? []).some((t) => (t?.do ?? []).some((a) => a?.kind === "effect" && a.attachment === att?.id)));
+    if (!att || (att.target === "self" && !byGroup)) throw new AuthorityRejection("not-allowed");
     const actor = await docs.fromUuid(payload.actor);
     if (!actor || actor.documentName !== "Actor") throw new AuthorityRejection("no-target");
     // A "targeted" effect lands only on an actor the sender has targeted (Foundry syncs User#targets).
@@ -280,6 +310,7 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     announce("effectRemoved", { actor, id, instance: found.instance, reason, lines: ended.lines });
     // Board 68: a stack that ends runs its "expires" / "drops below" / "reaches zero" rules (not when it turned into another).
     if (!quiet && isStack(found.instance.effect)) await rules.run(actor, { id, ae: null, instance: found.instance }, rules.countEvents(found.instance.stacks, 0, counterMax(found.instance.effect), reason === "expired" ? [{ kind: "expires" }] : []));
+    else if (!quiet) await rules.run(actor, { id, ae: null, instance: found.instance }, [{ kind: "removed" }, ...(reason === "expired" ? [{ kind: "expires" }] : [])]);
     changed(actor);
     return { ok: true, name: found.instance.name, lines: ended.lines };
   }
@@ -352,15 +383,25 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
    * Before an item's use is charged: who each on-use effect lands on. Nothing is written here.
    * → { ok: true, plan: null | [{ attachment, targets: [uuid] }] } | { ok: false, reason }
    */
-  async function prepareUse(item, rules) {
+  // o.picked: who the pointer picked for a dice group's "Apply effect" (board 121 A); only those attachments use it.
+  async function prepareUse(item, rules, o = {}) {
     const attached = attachedOf(rules, "use");
     const actor = item.actor;
     if (!attached.length || !actor) return { ok: true, plan: null };
     const plan = [];
-    for (const attachment of attached) {
+    // Owner 2026-12-13: every effect on others ("the tokens you pick" or "you have targeted") is pointed at on the map,
+    // once per use; a dice group's pointer picks (o.picked) serve them all.
+    const onOthers = (a) => a.target === "ask" || a.target === "targeted";
+    let pointed = o.picked ?? null;
+    if (!pointed && pointTargets && attached.some(onOthers)) {
+      pointed = await pointTargets(item, { max: Infinity, fromTargets: true });
+      if (!pointed?.length) return { ok: false, reason: "cancelled" };
+    }
+    for (const raw of attached) {
+      const attachment = pointed && onOthers(raw) ? { ...raw, target: "ask", picked: true } : raw;
       const template = await loadTemplate(attachment.uuid);
       if (!template) { logger.warn(`"${item.name}" has an attached effect that no longer exists; skipped`); continue; }
-      const picked = attachment.target === "ask" ? (pickTargets ? await pickTargets(item, attachment, template) : docs.targetedActors()) : undefined;
+      const picked = attachment.target !== "ask" ? undefined : attachment.picked === true && pointed ? pointed : attachment.picked === true && o.picked ? o.picked : pickTargets ? await pickTargets(item, attachment, template) : docs.targetedActors();
       const t = resolveTargets(attachment, { self: actor.uuid, targeted: docs.targetedActors(), picked });
       if (!t.ok) return { ok: false, reason: t.reason };
       plan.push({ attachment, targets: t.targets, name: template.name, rarity: template.rarity });
@@ -489,12 +530,18 @@ export function createEffectRuntime({ moduleId, authority, gateway, journal, log
     return queued(`apply:${actor.uuid}`, async () => {
       const out = [];
       for (const found of list(actor)) {
-        if (!isStack(found.instance.effect) || !(found.instance.effect.rules ?? []).length) continue;
+        if (!(found.instance.effect.rules ?? []).length) continue;
         out.push(...(await rules.run(actor, found, [{ ...extra, kind }])));
       }
       return out;
     });
   }
 
-  return { register, confirm, list: (actor) => list(actor).map(({ id, instance }) => ({ id, instance })), apply, remove, takeStacks, react, syncEquipped, prepareUse, runUse, dropCondition, onNativeDelete, loadTemplate, tick };
+  /** extras: change a running effect's own bookkeeping (hits counted, shield given…). fn(instance) → instance */
+  const patch = (actor, id, fn) => queued(`apply:${actor.uuid}`, async () => {
+    const f = list(actor).find((c) => c.id === id);
+    if (f) await gateway.updateFlag(f.ae, "effect", (cur) => fn(cur), { context: { action: "effect-patch" } });
+  });
+
+  return { register, confirm, list: (actor) => list(actor).map(({ id, instance }) => ({ id, instance })), apply, remove, takeStacks, react, patch, syncEquipped, prepareUse, runUse, dropCondition, onNativeDelete, loadTemplate, tick };
 }

@@ -71,6 +71,13 @@ export function wireConfigFind(root, scope, { L }) {
   }
 
   scope.listen(root, "input", (e) => { if (e.target.matches?.("[data-cfg-find]")) { rows = []; show(e.target.value); } });
+  // Board 116 A: a category opens its first used page, else its first page.
+  scope.listen(root, "click", (e) => {
+    const cat = e.target.closest?.("[data-cfg-cat]")?.dataset.cfgCat;
+    if (!cat) return;
+    const pages = [...root.querySelectorAll(`.bxf-config__nav [data-cat="${cat}"][data-bxf-tab]`)];
+    (pages.find((p) => p.classList.contains("is-used")) ?? pages[0])?.click();
+  });
   scope.listen(root, "keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); input()?.focus(); input()?.select(); return; }
     if (!e.target.matches?.("[data-cfg-find]")) return;

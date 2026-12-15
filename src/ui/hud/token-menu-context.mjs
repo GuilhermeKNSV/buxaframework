@@ -1,7 +1,7 @@
 import { parseAmount, previewOf } from "../../core/hud/amounts.mjs";
 
 /**
- * The token card's view (board 72 A, owner pick 2026-11-22): name, Damage / Set, one bar per Buxa resource (the open
+ * The token card's view (board 72 A, owner pick 2026-11-22): name, one bar per Buxa resource (the open
  * one with its quick buttons and a field to type in), the option chips.
  * entries: [{ name, sub, color, resources: [{ id, label, color, icon, value, max, temp, hp }] }] (one per selected actor)
  * o: { isGM, mode, open (resource id), typed (text in the open field), steps [10, 5, 1], L, F, chips: [] }
@@ -37,7 +37,6 @@ export function buildTokenCard(entries, o) {
     name: many ? F("BUXA.TokenMenu.Many", { n: entries.length, name: first.name }) : first.name,
     sub: many ? L("BUXA.TokenMenu.ManySub") : first.sub, color: first.color,
     showMore: o.isGM === true || o.canHud === true,
-    modes: ["damage", "set"].map((m) => ({ value: m, label: L(`BUXA.TokenMenu.Mode.${m}`), on: m === o.mode })),
     bars, empty: !bars.length,
     down: steps.map((n) => ({ n, label: `−${n}` })), up: [...steps].reverse().map((n) => ({ n, label: `+${n}` })),
     chips: o.chips ?? [], kill: o.kill ?? null

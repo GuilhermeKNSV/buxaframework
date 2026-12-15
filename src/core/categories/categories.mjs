@@ -11,8 +11,13 @@ import { sumIncreases } from "../items/increases.mjs";
  *   { kind: "against", key: catId, field: "advantage" | "disadvantage" }  (combat dice: the attack test's roll mode
  *     against a target in that category; no amount, owner 2026-12-05)
  * Bonuses are summed like other increases: effective = (1 + percent/100) × (base + flat).
- * setting: { schemaVersion, list: [{ id, name, color }] }
+ * setting: { schemaVersion, list: [{ id, name, color, for? }] }
+ * Owner 2026-12-12: a category is for items (items, skills, effects, DNA, forms) or for characters (actors); one
+ * without "for" (made before) shows in both places.
  */
+export const CAT_FOR = Object.freeze(["items", "actors"]);
+/** Does this category show where things of this sort are picked ("items" | "actors")? */
+export const catFits = (c, what) => !c?.for || c.for === what;
 export const CATEGORIES_VERSION = 1;
 export const CAT_FIELDS = Object.freeze(["damage", "healing", "roll", "cost"]);
 export const CAT_LIMITS = Object.freeze({ list: 200, name: 40, perItem: 12 });
@@ -31,7 +36,7 @@ export function readCategories(raw) {
     const name = typeof c.name === "string" ? c.name.trim().slice(0, CAT_LIMITS.name) : "";
     if (!name) continue;
     seen.add(c.id);
-    out.list.push({ id: c.id, name, color: isHex(c.color) ? c.color : CAT_COLORS.at(-1) });
+    out.list.push({ id: c.id, name, color: isHex(c.color) ? c.color : CAT_COLORS.at(-1), ...(CAT_FOR.includes(c.for) ? { for: c.for } : {}) });
   }
   return out;
 }
@@ -39,7 +44,7 @@ export function readCategories(raw) {
 const slug = (name) => name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) || "cat";
 
 /** A new category (or the one that already has this name). → { setting, id } | { error } */
-export function addCategory(setting, name, color = null) {
+export function addCategory(setting, name, color = null, forWhat = null) {
   const s = readCategories(setting);
   const clean = String(name ?? "").trim().slice(0, CAT_LIMITS.name);
   if (!clean) return { error: "name" };
@@ -50,13 +55,18 @@ export function addCategory(setting, name, color = null) {
   let id = base;
   for (let n = 2; s.list.some((c) => c.id === id); n += 1) id = `${base}-${n}`;
   const c = isHex(color) ? color : CAT_COLORS[s.list.length % (CAT_COLORS.length - 1)];
-  return { setting: { ...s, list: [...s.list, { id, name: clean, color: c }] }, id };
+  return { setting: { ...s, list: [...s.list, { id, name: clean, color: c, ...(CAT_FOR.includes(forWhat) ? { for: forWhat } : {}) }] }, id };
 }
 
-/** Rename / recolour one (blank name keeps the old one). */
-export function editCategory(setting, id, { name, color } = {}) {
+/** Rename / recolour one (blank name keeps the old one); forWhat "items" | "actors" | "both". */
+export function editCategory(setting, id, { name, color, forWhat } = {}) {
   const s = readCategories(setting);
-  return { ...s, list: s.list.map((c) => (c.id !== id ? c : { ...c, name: typeof name === "string" && name.trim() ? name.trim().slice(0, CAT_LIMITS.name) : c.name, color: isHex(color) ? color : c.color })) };
+  return { ...s, list: s.list.map((c) => {
+    if (c.id !== id) return c;
+    const next = { ...c, name: typeof name === "string" && name.trim() ? name.trim().slice(0, CAT_LIMITS.name) : c.name, color: isHex(color) ? color : c.color };
+    if (forWhat === "both") delete next.for; else if (CAT_FOR.includes(forWhat)) next.for = forWhat;
+    return next;
+  }) };
 }
 
 /** Removes one from the list. Items keep the id; an unknown id is simply ignored everywhere. */
@@ -138,7 +148,8 @@ export function tagView(setting, rules) {
   const s = readCategories(setting);
   const t = tagsOf(rules);
   const byId = new Map(s.list.map((c) => [c.id, c]));
-  return { picked: t.map((id) => byId.get(id)).filter(Boolean), all: s.list.map((c) => ({ ...c, on: t.includes(c.id) })) };
+  // Owner 2026-12-12: an item lists the item categories (and any it already has).
+  return { picked: t.map((id) => byId.get(id)).filter(Boolean), all: s.list.filter((c) => catFits(c, "items") || t.includes(c.id)).map((c) => ({ ...c, on: t.includes(c.id) })) };
 }
 
 // ── Actor categories (board 109, owner 2026-12-05: "more damage against Spider") ─────────────────

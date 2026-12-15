@@ -3,12 +3,15 @@
  * Text: numbers, + − × ÷ (also - * /), parentheses, min max floor ceil round abs, and references:
  *   {a:id} attribute value · {a:id.mod} its modifier · {r:id} resource current · {r:id.max} resource max
  *   {c:id} calculated value · {p:id} proficiency modifier · {lv} the level / custom progression
+ *   {l:total} · {l:raw} the roll a follow-up dice group came after (board 119)
+ *   = ends a step (owner 2026-12-13): what follows starts from its result ("{a:cha.mod} + {p:debuff} = / 2"), or
+ *   uses it as {res} ("… = max({res}, 1)"). Steps are folded into one tree, so nothing else needs to know about them.
  * References are ids, so renaming an attribute never breaks a formula; the UI shows names.
  */
 export const FORMULA_MAX = 400;
 export const FUNCTIONS = Object.freeze(["min", "max", "floor", "ceil", "round", "abs"]);
-const REF = /^\{(a|r|c|p):([A-Za-z0-9_-]{1,40})(?:\.(mod|max))?\}|^\{lv\}/;
-const OPS = { "+": "+", "-": "-", "−": "-", "*": "*", "×": "*", "/": "/", "÷": "/", "(": "(", ")": ")", ",": "," };
+const REF = /^\{(a|r|c|p|l):([A-Za-z0-9_-]{1,40})(?:\.(mod|max))?\}|^\{lv\}|^\{res\}/;
+const OPS = { "+": "+", "-": "-", "−": "-", "*": "*", "×": "*", "/": "/", "÷": "/", "(": "(", ")": ")", ",": ",", "=": "=" };
 
 /** Tokens of a formula. → { ok, tokens } | { ok: false, at, message } */
 export function tokenize(text) {
@@ -25,7 +28,8 @@ export function tokenize(text) {
     if (/\d/.test(ch)) { const n = /^\d+/.exec(s.slice(i))[0]; tokens.push({ type: "num", value: Number(n), at: i }); i += n.length; continue; }
     const ref = REF.exec(s.slice(i));
     if (ref) {
-      tokens.push(ref[0] === "{lv}" ? { type: "ref", kind: "lv", id: "", field: null, at: i } : { type: "ref", kind: ref[1], id: ref[2], field: ref[3] ?? null, at: i });
+      const bare = { "{lv}": "lv", "{res}": "res" }[ref[0]];
+      tokens.push(bare ? { type: "ref", kind: bare, id: "", field: null, at: i } : { type: "ref", kind: ref[1], id: ref[2], field: ref[3] ?? null, at: i });
       i += ref[0].length;
       continue;
     }
@@ -50,13 +54,14 @@ export function parseFormula(text) {
   const peek = () => toks[i];
   const fail = (message, tok = peek()) => { throw Object.assign(new Error(message), { at: tok?.at ?? String(text).length }); };
   const isOp = (v) => peek()?.type === "op" && peek().value === v;
-  function expr() {
-    let left = term();
+  let result = null; // the step before the last "="
+  function expr(seed = null) {
+    let left = term(seed);
     while (isOp("+") || isOp("-")) { const op = toks[i++].value; left = { type: "bin", op, left, right: term() }; }
     return left;
   }
-  function term() {
-    let left = unary();
+  function term(seed = null) {
+    let left = seed ?? unary();
     while (isOp("*") || isOp("/")) { const op = toks[i++].value; left = { type: "bin", op, left, right: unary() }; }
     return left;
   }
@@ -69,6 +74,7 @@ export function parseFormula(text) {
     const tok = peek();
     if (!tok) fail("the formula ends too early");
     if (tok.type === "num") { i += 1; return { type: "num", value: tok.value }; }
+    if (tok.type === "ref" && tok.kind === "res") { if (!result) fail("Result only works after ="); i += 1; return result; }
     if (tok.type === "ref") { i += 1; return { type: "ref", kind: tok.kind, id: tok.id, field: tok.field }; }
     if (tok.type === "fn") {
       i += 1;
@@ -91,7 +97,14 @@ export function parseFormula(text) {
     return fail(tok.value === ")" ? "a ( is missing" : `"${tok.value}" is in the wrong place`);
   }
   try {
-    const ast = expr();
+    let ast = expr();
+    while (isOp("=")) {
+      i += 1;
+      if (!peek()) fail("nothing comes after =");
+      result = ast;
+      // "= / 2" carries on from the result; anything else is a new step that may use {res}.
+      ast = peek().type === "op" && ["+", "-", "*", "/"].includes(peek().value) ? expr(ast) : expr();
+    }
     if (i < toks.length) fail(toks[i].value === ")" ? "a ( is missing" : "two values with no sign between them");
     return { ok: true, ast };
   } catch (e) {

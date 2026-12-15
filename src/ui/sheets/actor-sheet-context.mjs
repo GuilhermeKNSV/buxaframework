@@ -12,7 +12,8 @@ import { damageReductionOf } from "../../core/progression/combat-stats.mjs";
  * @param {object} a
  * @param {object} a.state   progression service state(actor)
  * @param {object} a.actor   { name, img, fields: {id: text} }
- * @param {object} a.ui      per-user { order: string[], open: string[] }
+ * @param {object} a.ui      per-user { order: string[], open: string[] (a "pgx:<group>" entry: that proficiency group is
+ *                           folded), profTab (the group shown when groups are tabs) }
  */
 export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, localize, format }) {
   const { cfg } = state;
@@ -76,9 +77,16 @@ export function buildActorSheetContext({ state, actor, ui = {}, isGM, isOwner, l
     rows: state.proficiencies.map((p) => ({
       id: p.id, label: p.label, invested: p.invested, own: sign(p.own), modifier: sign(p.modifier),
       linkedText: p.linked ? `${p.linked.label} ${sign(p.linked.modifier)}` : localize("BUXA.Sheet.NoLink"),
-      canSpend: prof.points.enabled && isOwner && state.pools.proficiency.available > 0
+      // Owner 2026-12-12: one number per proficiency with − and +; the linked attribute shows only when there is one.
+      linkedTag: p.linked ? `${p.linked.label} ${sign(p.linked.modifier)}` : "",
+      canSpend: prof.points.enabled && isOwner && state.pools.proficiency.available > 0,
+      canRefund: prof.points.enabled && p.invested > 0 && (isGM || (isOwner && prof.points.playersCanRefund === true))
     }))
   };
+  proficiencies.groups = profGroups(prof, proficiencies.rows, state.proficiencies, { open, tab: ui.profTab, localize });
+  proficiencies.asTabs = proficiencies.groups.length > 1 && prof.groupsAs === "tabs";
+  for (const g of proficiencies.groups) Object.assign(g, { head: g.header && !proficiencies.asTabs, visible: g.shown || !proficiencies.asTabs, openRows: proficiencies.asTabs || !g.folded });
+  proficiencies.head = proficiencies.asTabs || (prof.enabled && prof.points.enabled);
 
   const pools = [
     { id: "attribute", label: attrPool.label, available: state.pools.attribute.available, show: attrPool.enabled, primary: true },
@@ -163,7 +171,9 @@ function breakdownOf(def, st, L, F, sign, linkedProfs = []) {
 export function drView(show, base, fixed, bonus = [], format = (k) => k) {
   const total = damageReductionOf(base, bonus ?? []);
   const extra = total - damageReductionOf(base, []);
-  return { show, value: base, fixed, total, extra: extra ? format("BUXA.Sheet.DRWith", { total, n: `${extra > 0 ? "+" : "−"}${Math.abs(extra)}` }) : "" };
+  // Owner 2026-12-13: say where each part comes from ("5: 3 own + 2 from items"), not a formula-looking line.
+  const own = damageReductionOf(base, []);
+  return { show, value: base, fixed, total, extra: extra ? format(own ? "BUXA.Sheet.DRWith" : "BUXA.Sheet.DRItems", { total, own, n: `${extra > 0 ? "+" : "−"}${Math.abs(extra)}` }) : "" };
 }
 
 export function resourceBreakdown(r, localize) {
@@ -209,4 +219,27 @@ export function rollMenu(dice, modifier, { proficiency = false, localize }) {
     { mode: "advantage", label: localize("BUXA.Roll.Advantage"), detail: text(o.advantage), formula: rollFormula(o.advantage) },
     { mode: "disadvantage", label: localize("BUXA.Roll.Disadvantage"), detail: text(o.disadvantage), formula: rollFormula(o.disadvantage) }
   ];
+}
+
+/**
+ * Board 118 A: the proficiency rows in the GM's groups (in their order), then the ones in no group ("Other" when there
+ * are groups, no header when there are none). Each group: its count and the points put in it; folded when the player
+ * folded it. As tabs, only the picked group (or the first) is shown.
+ * → [{ id, label, rows, count, points, folded, shown, header }]
+ */
+export function profGroups(prof, rows, states, { open = new Set(), tab = null, localize = (k) => k } = {}) {
+  const groupOf = new Map((prof.entries ?? []).map((e) => [e.id, e.group ?? ""]));
+  const investedOf = new Map((states ?? []).map((p) => [p.id, p.invested ?? 0]));
+  const defs = (prof.groups ?? []).filter((g) => g?.id);
+  const known = new Set(defs.map((g) => g.id));
+  const all = [...defs.map((g) => ({ id: g.id, label: g.label })), { id: "", label: localize("BUXA.Sheet.ProfOther") }]
+    .map((g) => {
+      const mine = rows.filter((r) => (known.has(groupOf.get(r.id)) ? groupOf.get(r.id) : "") === g.id);
+      return { ...g, rows: mine, count: mine.length, points: mine.reduce((n, r) => n + (investedOf.get(r.id) ?? 0), 0) };
+    })
+    .filter((g) => g.count > 0);
+  const header = defs.length > 0;
+  const keyOf = (g) => g.id || "_";
+  const shownKey = all.some((g) => keyOf(g) === tab) ? tab : all[0] ? keyOf(all[0]) : null;
+  return all.map((g) => ({ ...g, header, folded: open.has(`pgx:${keyOf(g)}`), shown: keyOf(g) === shownKey, key: keyOf(g) }));
 }

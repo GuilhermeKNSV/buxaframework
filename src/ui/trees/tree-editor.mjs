@@ -1,4 +1,4 @@
-import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs"; import { readEconomy, activeCurrencies } from "../../core/economy/economy.mjs";
+import { enhanceTextBoxes } from "../base/text-tools.mjs"; import { addPickButtons } from "../base/doc-picker.mjs"; import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs"; import { readEconomy, activeCurrencies } from "../../core/economy/economy.mjs";
 import { createTreeCanvas } from "./tree-canvas.mjs";
 import { inspectorView, shownRank } from "./editor-inspector.mjs";
 import * as E from "../../core/trees/edit.mjs";
@@ -30,7 +30,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
   // Board 60 E: templates, one clipboard for every editor window, .json export / import.
   const share = createEditorShare({ env, newId });
   const menus = createEditorMenus({ env, trees, share, newId, openAssign });
-  const library = createEditorLibrary({ env, share });
+  const library = createEditorLibrary({ env, share, targets });
   const panel = createPanelInput({ env, share, newId, abilities });
   const info = (uuid) => { try { const d = env.foundry.utils.fromUuidSync?.(uuid); return d ? { name: d.name, img: d.img } : null; } catch { return null; } };
 
@@ -199,6 +199,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
     // --- changes and history --------------------------------------------------------------------------------------
     #commit(next, { reindex = true } = {}) {
       if (!next || next === this.draft) return;
+      this.loreOf = null;
       this.past.push(this.draft);
       if (this.past.length > HISTORY) this.past.shift();
       this.future = [];
@@ -393,7 +394,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       const stage = root.querySelector("[data-te-stage]");
       stage.addEventListener("dragover", (e) => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; });
       stage.addEventListener("drop", (e) => { e.preventDefault(); library.drop(e, this.#api()); });
-      library.show(root, library.isOpen());
+      library.show(root, library.isOpen(), () => this.#api());
       root.addEventListener("click", (e) => {
         const b = e.target.closest("[data-te]");
         if (b) this.#tool(b.dataset.te, b);
@@ -425,6 +426,14 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       };
       ins.addEventListener("click", (e) => panel.click(ed, e));
       ins.addEventListener("change", (e) => panel.change(ed, e));
+      // Lore: every edit is kept at once, one undo step per node, without redrawing the panel under the cursor.
+      ins.addEventListener("input", (e) => {
+        const id = this.#node();
+        if (e.target.dataset.ins !== "lore" || !id || !this.draft.nodes[id]) return;
+        const next = E.patchNode(this.draft, id, { lore: e.target.value.slice(0, 4000) });
+        if (this.loreOf !== id) { this.past.push(this.draft); if (this.past.length > HISTORY) this.past.shift(); this.future = []; this.loreOf = id; }
+        this.draft = next; this.dirty = true; this.#paint(false);
+      });
       ins.addEventListener("dragover", (e) => { if (e.target.closest("[data-ins-drop]")) e.preventDefault(); });
       ins.addEventListener("drop", (e) => panel.drop(ed, e));
     }
@@ -546,6 +555,7 @@ export function createTreeEditorClass({ api }, BuxaAppMixin, { env, trees, targe
       const f = this.element.ownerDocument.activeElement;
       const at = f && box.contains(f) && f.dataset.ins ? `[data-ins="${f.dataset.ins}"]${f.dataset.i !== undefined ? `[data-i="${f.dataset.i}"]` : ""}` : null;
       box.innerHTML = html;
+      enhanceTextBoxes(box); addPickButtons(box);
       if (at) box.querySelector(at)?.focus({ preventScroll: true });
     }
 

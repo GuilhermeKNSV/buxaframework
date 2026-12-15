@@ -1,7 +1,36 @@
 /* Summons (board 100): the Summon settings window, the sheet's summon lines, and the hover label with aura rings. */
 @layer bxf.features {
+  .bxf.bxf-summoncfg > .window-content { overflow-y: auto; }
   .bxf-summoncfg .bxf-sumcfg { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
   .bxf-summoncfg .bxf-sumcfg__cap { margin-top: 6px; color: var(--bxf-ink-muted); font: 600 11px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; }
+  /* Owner 2026-12-13 (board B): one row per stat — name, shows, grows. */
+  .bxf-summoncfg .bxf-sumcfg__table { display: grid; grid-template-columns: minmax(90px, max-content) 56px minmax(0, 1fr); }
+  .bxf-summoncfg :is(.bxf-sumcfg__head, .bxf-sumcfg__row) { display: contents; }
+  .bxf-summoncfg .bxf-sumcfg__head > span { padding: 0 8px 6px; border-bottom: 1px solid var(--bxf-line-strong); color: var(--bxf-ink-muted); font: 600 11px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; }
+  /* Cells line up at the top: an open formula box grows downwards, its name and switch stay level with it. */
+  .bxf-summoncfg .bxf-sumcfg__row > span { display: flex; align-items: flex-start; min-width: 0; padding: 6px 8px; border-bottom: 1px solid var(--bxf-line); }
+  .bxf-summoncfg .bxf-sumcfg__row > span:not(:last-child) { min-height: 44px; align-items: center; align-self: start; height: 44px; }
+  .bxf-summoncfg .bxf-sumcfg__row.is-split > span { border-top: 1px solid var(--bxf-line-strong); }
+  .bxf-summoncfg .bxf-sumcfg__row > span:last-child > .bxf-fbox { flex: 1; min-width: 0; }
+  .bxf-summoncfg .bxf-sumcfg__name { color: var(--bxf-ink); font-size: 13px; }
+  .bxf-summoncfg .bxf-sumcfg__row.is-off .bxf-sumcfg__name { color: var(--bxf-ink-muted); }
+  .bxf-summoncfg .bxf-sumcfg__none { padding-left: 11px; line-height: 32px; color: var(--bxf-ink-muted); font-size: 13px; }
+  .bxf-summoncfg .window-content button.bxf-sumcfg__own { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; height: 32px; min-height: 0; margin: 0; padding: 0 10px; border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--bxf-ink-muted); font: 400 13px var(--bxf-font-sans); cursor: pointer; transition: border-color 120ms ease-out, background-color 120ms ease-out; }
+  .bxf-summoncfg .window-content button.bxf-sumcfg__own b { color: var(--bxf-ink-faint); font-weight: 500; font-size: 12px; }
+  .bxf-summoncfg .window-content button.bxf-sumcfg__own:hover, .bxf-summoncfg .window-content button.bxf-sumcfg__own:focus-visible { border-color: var(--bxf-line-strong); background: var(--bxf-surface-1); outline: none; }
+  .bxf-summoncfg .window-content button.bxf-sumcfg__own:hover b, .bxf-summoncfg .window-content button.bxf-sumcfg__own:focus-visible b { color: var(--bxf-accent); }
+  .bxf-summoncfg .bxf-switch { display: inline-block; }
+  .bxf-summoncfg .bxf-sumcfg__fold { border-bottom: 1px solid var(--bxf-line); }
+  .bxf-summoncfg .bxf-sumcfg__fold > summary { display: flex; align-items: baseline; gap: 12px; padding: 10px 8px; cursor: pointer; list-style: none; }
+  .bxf-summoncfg .bxf-sumcfg__fold > summary::-webkit-details-marker { display: none; }
+  .bxf-summoncfg .bxf-sumcfg__fold > summary::before { content: "▸"; color: var(--bxf-ink-muted); transition: rotate 120ms ease-out; }
+  .bxf-summoncfg .bxf-sumcfg__fold[open] > summary::before { rotate: 90deg; }
+  .bxf-summoncfg .bxf-sumcfg__fold > summary b { color: var(--bxf-ink); font-size: 13px; }
+  .bxf-summoncfg .bxf-sumcfg__fold > summary span { margin-left: auto; overflow: hidden; color: var(--bxf-ink-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf-summoncfg .bxf-sumcfg__fold > summary:hover b { color: var(--bxf-accent); }
+  .bxf-summoncfg .bxf-sumcfg__in { display: flex; flex-direction: column; gap: 8px; padding: 0 8px 12px; }
+  .bxf-summoncfg .bxf-sumcfg__parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; padding: 0 8px 12px; }
+  .bxf-summoncfg .bxf-sumcfg__part { display: flex; align-items: center; gap: 10px; font-size: 13px; cursor: pointer; }
   /* Board 101: numbers that grow with the summoner — a label and its formula box per row. */
   .bxf-summoncfg .bxf-sumcfg__grow { display: grid; grid-template-columns: minmax(70px, max-content) minmax(0, 1fr); gap: 6px 10px; align-items: start; }
   .bxf-summoncfg .bxf-sumcfg__glbl { padding-top: 6px; font-size: 12.5px; color: var(--bxf-ink-muted); }
@@ -16,7 +45,15 @@
   .bxf-summoncfg .bxf-sumcfg__add { align-self: flex-start; border-style: dashed; color: var(--bxf-ink-muted); }
   .bxf .bxf-kt.is-summon { border-color: var(--bxf-rarity-rare-name); color: var(--bxf-rarity-rare-name); }
   .bxf .bxf-sum-cfgbtn { height: 22px; margin-left: 8px; padding: 0 8px; font-size: 11px; }
-  .bxf .bxf-suminfo { margin: 6px 12px 0; color: var(--bxf-rarity-rare-name); font: 600 12.5px var(--bxf-font-sans); }
+  /* Owner 2026-12-13 (board 1): the creature card — only the name, whose summon it is, and where it is. */
+  .bxf .bxf-ps__fields > .bxf-suminfo { grid-column: 1 / -1; margin: -2px 0 0; color: var(--bxf-ink-muted); font: 500 12.5px var(--bxf-font-sans); }
+  .bxf .bxf-ps__head.is-creature { align-items: center; }
+  .bxf .bxf-ps__tabs.is-solo { display: none; }
+  .bxf .bxf-ps__head.is-creature .bxf-ps__field.is-name > span:first-child { display: none; }
+  /* The points sit on the same line as the Attributes caption. */
+  .bxf .bxf-npcq > .bxf-ps__section { align-items: baseline; }
+  .bxf .bxf-npcq > .bxf-ps__section .bxf-ps__points { height: auto; }
+  .bxf .bxf-ps__head.is-creature .bxf-ps__fields { align-content: center; }
   .bxf .bxf-sumauras { display: flex; flex-direction: column; gap: 2px; margin: 4px 12px 0; color: var(--bxf-text-body); font-size: 12px; }
   .bxf .bxf-sumauras b { color: var(--bxf-ink); }
   .bxf.bxf-summonui { position: fixed; inset: 0; z-index: 60; pointer-events: none; }

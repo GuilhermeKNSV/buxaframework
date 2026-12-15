@@ -1,5 +1,6 @@
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { indexFolders, viewOf, contentsOf, descendants, searchDocs, MAIN_TAB } from "../../core/directory/model.mjs";
+import { readFolderKind, rarityGroups, sortByRarity } from "../../core/directory/folder-kind.mjs";
 
 /** "1 entry" / "N entries". */
 const entriesText = (F, n) => F(n === 1 ? "BUXA.Dir.Entry" : "BUXA.Dir.Entries", { n });
@@ -69,11 +70,29 @@ export function buildPanelView(folders, docs, folderId, s, o) {
   if (!f) return null;
   const c = contentsOf(ix, docs, folderId, { sort: s.sort });
   const main = f === ix.main;
+  // Owner 2026-12-12: a rarity folder groups what it holds by rarity (or actor kind), then type; "Show all" lists it flat.
+  const kind = readFolderKind(f.kindFlag);
+  let entries = c.entries.map((d) => cardOf(d, L, F));
+  let groups = null;
+  let rarity = null;
+  if (kind.kind === "rarity") {
+    const flat = (s.flat ?? []).includes(folderId);
+    rarity = { flat, label: L(flat ? "BUXA.Dir.Rarity.Group" : "BUXA.Dir.Rarity.ShowAll") };
+    const sortIn = (list) => contentsOf(ix, list, folderId, { sort: s.sort === "rarity" ? "name" : s.sort }).entries;
+    if (flat) entries = sortByRarity(c.entries, kind).map((d) => cardOf(d, L, F));
+    else {
+      groups = rarityGroups(c.entries, { ...kind, sort: sortIn, closed: new Set(s.closedGroups ?? []), folderId }).map((g) => ({
+        ...g, count: String(g.count), types: g.types.map((t) => ({ ...t, entries: t.entries.map((d) => cardOf(d, L, F)) }))
+      }));
+      entries = [];
+    }
+  }
   return {
+    rarity, groups,
     id: f.id, uuid: f.uuid, name: main ? L("BUXA.Dir.Main") : f.name, main,
     color: main ? "var(--bxf-invalid)" : f.color || "var(--bxf-line-strong)",
     folders: c.folders.map((x) => ({ id: x.id, uuid: x.uuid, name: x.name, color: x.color || "var(--bxf-line-strong)", count: entriesText(F, descendants(ix, docs, x.id).entries.length), open: (s.openFolders ?? []).includes(x.id) })),
-    entries: c.entries.map((d) => cardOf(d, L, F)),
+    entries,
     count: entriesText(F, descendants(ix, docs, folderId).entries.length),
     empty: !c.folders.length && !c.entries.length, emptyText: L("BUXA.Dir.FolderEmpty"),
     canCreate: o.canCreate === true, sortLabel: o.sortLabel ?? "", sortIcon: o.sortIcon ?? ""

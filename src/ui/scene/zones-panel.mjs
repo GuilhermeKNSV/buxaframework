@@ -185,6 +185,25 @@ export function createZonesPanel({ env, gateway, L, F, kindOf, flagsOf, stage, n
 
   /** A newly drawn zone opens in the panel. */
   const pick = (id) => { picked = id; draw(); };
+  /**
+   * Owner 2026-12-15 (lag): panning the map moved the zone tags by rebuilding the whole panel many times a second.
+   * Now a pan only moves the tags, once per frame.
+   */
+  let frame = 0;
+  function follow() {
+    if (!el || frame) return;
+    frame = env.requestAnimationFrame(() => {
+      frame = 0;
+      for (const tag of el?.querySelectorAll?.(".bxf-zp__tag") ?? []) {
+        const r = scene()?.regions?.get?.(tag.dataset.zpZone);
+        const b = r?.bounds ?? r?.object?.bounds;
+        if (!b) continue;
+        const p = env.canvas.clientCoordinatesFromCanvas({ x: b.x, y: b.y });
+        tag.style.left = `${Math.round(p.x)}px`;
+        tag.style.top = `${Math.round(p.y)}px`;
+      }
+    });
+  }
 
-  return { open, close, draw, pick, isOpen: () => el !== null };
+  return { open, close, draw, follow, pick, isOpen: () => el !== null };
 }

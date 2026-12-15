@@ -1,6 +1,7 @@
 import { MODULE_ID } from "../../data/module.mjs";
 
 /*
+ * Owner 2026-12-13: the prompt is now a box on the player's screen (no new chat cards); old cards still render.
  * "Roll initiative" in chat (owner 2026-12-05): when a player's character joins a combat without an initiative, its
  * owners get a whispered card with one button (1d20 + the initiative stat). Once rolled, the card shows the number.
  * Flag on the message: flags.buxaframework.iniPrompt = { schemaVersion, combat, combatant }.
@@ -33,6 +34,12 @@ export function iniPromptHtml(v, { L, esc }) {
   return `<div class="bxf bxf-atkcard bxf-inicard">${head}<div class="bxf-atkcard__test">${btn}<span class="bxf-atkcard__formula">${v.formula ? `<b>${esc(v.formula)}</b> · ` : ""}${esc(v.text)}</span></div></div>`;
 }
 
+/** The on-screen box. rows: [{ key, name, img, formula, busy }] */
+export function iniPopupHtml(rows, { L, esc }) {
+  const items = rows.map((r) => `<div class="bxf-inipop__row">${r.img ? `<img src="${esc(r.img)}" alt="">` : ""}<span class="bxf-inipop__who"><b>${esc(r.name)}</b><small>${esc(r.formula ?? "1d20")}</small></span><button type="button" data-ini-roll="${esc(r.key)}"${r.busy ? " disabled" : ""}><i class="fa-solid fa-dice-d20" inert></i> ${esc(L("BUXA.Cp.RollIni"))}</button></div>`).join("");
+  return `<div class="bxf-inipop__box" role="dialog" aria-labelledby="bxf-inipop-t"><b id="bxf-inipop-t" class="bxf-inipop__title">${esc(L("BUXA.Ini.PopTitle"))}</b>${items}</div>`;
+}
+
 /** deps: { env } */
 export function installIniPrompt({ env }) {
   const { game, Hooks } = env;
@@ -50,20 +57,42 @@ export function installIniPrompt({ env }) {
     } catch { return null; }
   }
 
-  async function prompt(c) {
-    const actor = c.actor;
-    if (!actor || typeof c.initiative === "number" || c.isDefeated) return;
-    const owners = playerOwners([...game.users].map((u) => ({ id: u.id, isGM: u.isGM, owns: actor.testUserPermission(u, "OWNER") })));
-    if (!owners.length) return;
-    const gms = [...game.users].filter((u) => u.isGM).map((u) => u.id);
-    await env.ChatMessage.create({
-      speaker: { alias: c.name }, whisper: [...new Set([...owners, ...gms])], content: `<p>${esc(c.name)}: ${esc(L("BUXA.Cp.RollIni"))}</p>`,
-      flags: { [MODULE_ID]: { iniPrompt: { schemaVersion: INI_PROMPT_VERSION, combat: c.parent.id, combatant: c.id } } }
-    });
+  // Owner 2026-12-13: "move the roll initiative button players get in chat to a popup on their screen". Each player
+  // sees one box at the top of the screen for their characters in a fight on this scene that have no initiative yet.
+  let box = null;
+  let rolling = new Set();
+  function pending() {
+    if (game.user?.isGM) return [];
+    const sceneId = env.canvas?.scene?.id ?? null;
+    return [...(game.combats ?? [])].filter((cb) => !cb.scene || cb.scene.id === sceneId)
+      .flatMap((cb) => [...cb.combatants].filter((c) => c.isOwner && c.actor?.hasPlayerOwner && typeof c.initiative !== "number" && !c.isDefeated));
   }
+  function refresh() {
+    const list = pending();
+    if (!list.length) { box?.remove(); box = null; return; }
+    if (!box) {
+      box = env.document.createElement("div");
+      box.className = "bxf bxf-inipop";
+      box.addEventListener("click", async (e) => {
+        const b = e.target.closest?.("[data-ini-roll]");
+        if (!b) return;
+        const [cbId, cId] = b.dataset.iniRoll.split(".");
+        const cb = game.combats?.get(cbId);
+        if (!cb || rolling.has(cId)) return;
+        rolling.add(cId); b.disabled = true;
+        try { await cb.rollInitiative([cId]); } catch (err) { console.warn("Buxa | initiative roll", err); }
+        rolling.delete(cId); refresh();
+      });
+      env.document.body.append(box);
+    }
+    box.innerHTML = iniPopupHtml(list.map((c) => ({ key: `${c.parent.id}.${c.id}`, name: c.name, img: c.token?.texture?.src ?? c.img ?? c.actor?.img ?? "", formula: iniPromptView({ name: c.name, canRoll: true }, bonusOf(c.actor), { L }).formula, busy: rolling.has(c.id) })), { L, esc });
+  }
+  const later = () => env.setTimeout?.(refresh, 0) ?? refresh();
+  for (const h of ["createCombatant", "deleteCombatant", "createCombat", "deleteCombat", "updateCombat", "canvasReady"]) Hooks.on(h, later);
+  Hooks.once?.("ready", later);
 
-  Hooks.on("createCombatant", (c, _o, userId) => { if (userId === game.user.id) prompt(c).catch((e) => console.warn("Buxa | initiative prompt", e)); });
   Hooks.on("updateCombatant", (c, changes) => {
+    later();
     if (!("initiative" in (changes ?? {}))) return;
     for (const m of game.messages ?? []) { const p = readIniPrompt(m.flags); if (p?.combatant === c.id && p.combat === c.parent?.id) env.ui?.chat?.updateMessage?.(m); }
   });

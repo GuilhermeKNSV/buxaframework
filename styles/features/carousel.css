@@ -24,6 +24,12 @@
     color: color-mix(in srgb, var(--bxf-accent) 60%, var(--bxf-ink-muted)); font: 700 11px var(--bxf-font-display); letter-spacing: 0.16em; text-transform: uppercase;
   }
   .bxf .bxf-cr__tab b { margin-left: 3px; color: color-mix(in srgb, var(--bxf-accent) 70%, white); font-size: 15px; letter-spacing: 0.04em; }
+  /* GM only (owner 2026-12-13): back one turn and skip to the next, either side of the round. */
+  .bxf .bxf-cr__tab:has(.bxf-cr__step) { display: flex; align-items: center; gap: 4px; padding: 0 2px; pointer-events: auto; }
+  .bxf.bxf-cr button.bxf-cr__step { width: 26px; height: 24px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; display: grid; place-items: center;
+    color: color-mix(in srgb, var(--bxf-accent) 70%, var(--bxf-ink-muted)); font-size: 12px; line-height: 1; cursor: pointer; pointer-events: auto; transition: background-color 0.12s, color 0.12s; }
+  .bxf.bxf-cr button.bxf-cr__step:hover { background: color-mix(in srgb, var(--bxf-accent) 22%, transparent); color: white; }
+  .bxf.bxf-cr button.bxf-cr__step:focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: -2px; }
 
   .bxf.bxf-cr button.bxf-cr__card {
     flex: none; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 3px; width: var(--w); height: auto; min-height: 0; margin: 0; padding: 0; border: none; border-radius: 0;

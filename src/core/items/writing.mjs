@@ -46,7 +46,9 @@ function checkLook(look, f, err, { label = true } = {}) {
 }
 
 /** Board 88: how a ★ power is drawn on the card (the world picks the default in Item display → Rarity look). */
-export const POWER_FORMS = Object.freeze(["line", "marker", "box", "banner", "glow"]);
+// Owner 2026-12-12: more styles (frame, split, ribbon, underline, shimmer).
+export const POWER_FORMS = Object.freeze(["line", "marker", "box", "banner", "glow", "frame", "split", "ribbon", "underline", "shimmer"]);
+export const POWER_FORMS_TEXT = POWER_FORMS.join(", ");
 
 /** Board 102: what a dice line's colour paints, its size, and the glow (each line, or the world default). */
 export const DICE_PAINTS = Object.freeze(["label", "dice", "line"]);
@@ -59,7 +61,7 @@ export function validateLineStyle(style, f, err) {
   checkLook(style, f, err);
   if (!isPlainObject(style)) return;
   if (style.show !== undefined && typeof style.show !== "boolean") err(`${f}.show`, "on or off");
-  if (style.form !== undefined && !POWER_FORMS.includes(style.form)) err(`${f}.form`, "line, marker, box, banner or glow");
+  if (style.form !== undefined && !POWER_FORMS.includes(style.form)) err(`${f}.form`, POWER_FORMS_TEXT);
   if (style.glyph !== undefined && !(typeof style.glyph === "string" && [...style.glyph].length <= 2)) err(`${f}.glyph`, "one symbol");
   if (style.title !== undefined && !(typeof style.title === "string" && style.title.length <= LABEL_MAX)) err(`${f}.title`, `text up to ${LABEL_MAX} characters`);
   if (style.reveal !== undefined && style.reveal !== null) checkLook(style.reveal, `${f}.reveal`, err);
@@ -102,6 +104,8 @@ export function validateDecorations(list, err) {
     }
     if (d.kind === "text" && !(typeof d.text === "string" && d.text.length >= 1 && d.text.length <= TEXT_MAX)) err(`${f}.text`, "write the text");
     if (d.color !== undefined && !isColorStyle(d.color)) err(`${f}.color`, "neutral, item rarity, a rarity or a #rrggbb colour");
+    // Board 118 A: an "unboxed" decoration sits anywhere on the card (x, y: its centre in % of the card).
+    if (d.free !== undefined && d.free !== null && !(isPlainObject(d.free) && [d.free.x, d.free.y].every((v) => Number.isFinite(v) && v >= 0 && v <= 100))) err(`${f}.free`, "a place on the card (0 to 100 %)");
     return undefined;
   });
   return undefined;
@@ -168,15 +172,41 @@ export function lineLook(style, discovery, isGM) {
 
 /** Decorations for one place, ready to draw: divider, symbols (glyph × count), text, spacer. */
 export function decorationsAt(rules, place) {
-  return (rules.decorations ?? []).filter((d) => d.place === place).map((d) => ({
+  return (rules.decorations ?? []).filter((d) => (place === "free" ? isPlainObject(d.free) : d.place === place && !isPlainObject(d.free))).map((d) => ({
     id: d.id,
     kind: d.kind,
     text: d.kind === "symbols" ? Array.from({ length: d.count }, () => d.glyph).join(" ") : d.kind === "text" ? d.text : "",
     color: colorCss(d.color ?? "neutral"),
     // Board 88: a text decoration is written like a description (lines, lists, colours).
-    blocks: d.kind === "text" ? richText(d.text) : null
+    blocks: d.kind === "text" ? richText(d.text) : null,
+    // Board 118 A: an unboxed one is placed by its centre, in % of the card.
+    free: isPlainObject(d.free) ? `left: ${d.free.x}%; top: ${d.free.y}%;` : ""
   })).filter((d) => d.kind === "divider" || d.text);
 }
+
+// ---- card layout (board 118 A: move the card's parts, or unbox one) -----------------------------------------
+
+/** The card's movable parts, in their usual order (the header and the footer stay put). */
+export const CARD_BLOCKS = Object.freeze(["dice", "bonuses", "powers", "charges", "teach", "effects", "description"]);
+const isPlace = (v) => isPlainObject(v) && [v.x, v.y].every((n) => Number.isFinite(n) && n >= 0 && n <= 100);
+
+/** layout: { order?: block[], free?: { [block]: { x, y } } } (x, y: the part's centre, in % of the card). */
+export function validateLayout(layout, err) {
+  if (layout === undefined || layout === null) return;
+  if (!isPlainObject(layout)) { err("layout", "the card's layout"); return; }
+  const { order, free } = layout;
+  if (order !== undefined && !(Array.isArray(order) && order.every((k) => CARD_BLOCKS.includes(k)) && new Set(order).size === order.length)) err("layout.order", "the card's parts, each once");
+  if (free !== undefined && !(isPlainObject(free) && Object.entries(free).every(([k, v]) => CARD_BLOCKS.includes(k) && isPlace(v)))) err("layout.free", "a place on the card (0 to 100 %)");
+}
+
+/** The parts in the item's order: its own first, the rest as usual. → block[] */
+export function blockOrder(rules) {
+  const own = (rules?.layout?.order ?? []).filter((k) => CARD_BLOCKS.includes(k));
+  return [...own, ...CARD_BLOCKS.filter((k) => !own.includes(k))];
+}
+
+/** Where an unboxed part sits, or null. → { x, y } | null */
+export const blockFree = (rules, key) => (isPlace(rules?.layout?.free?.[key]) ? rules.layout.free[key] : null);
 
 /** The type label for the subtitle: empty when switched off; never the system's item type (R91). */
 export const typeLabelOf = (rules) => (rules.typeLabelOn === false ? "" : (rules.typeLabel ?? "").trim());

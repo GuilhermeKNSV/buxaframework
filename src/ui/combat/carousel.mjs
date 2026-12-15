@@ -1,10 +1,11 @@
 import { buildCarouselView, carouselEffects } from "./carousel-context.mjs";
 import { shownHp } from "./shown-hp.mjs";
-import { readLooks } from "../../core/looks/looks.mjs";
+import { trackerOf } from "../../core/looks/looks.mjs";
 import { thumbStyle } from "../../core/items/thumb.mjs";
 
 /** Board 92: the worn look's banner framing for the full body (none: top centre as before). */
-const bannerStyle = (actor) => { const l = readLooks(actor?._source?.flags?.buxaframework?.looks); const b = l.cards.find((c) => c.id === l.worn)?.banner; return b ? thumbStyle({ thumb: b }) : ""; };
+// Owner 2026-12-14: a custom tracker picture (Character images or the worn look) and how it sits in the card.
+const trackerView = (actor, fallback) => { const t = trackerOf(actor?._source?.flags?.buxaframework, actor?.img || fallback); return { img: t.img || fallback, fit: t.banner ? thumbStyle({ thumb: t.banner }) : "" }; };
 import { isPlayerActor } from "../../services/encounter.mjs";
 import { readNpc } from "../../core/npc/npc.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
@@ -23,7 +24,7 @@ export function carouselHtml(v, { localize: L, format: F }) {
   </button>`;
   const side = (list, cls) => `<div class="bxf-cr__side ${cls}">${list.map((c) => card(c, false)).join("")}</div>`;
   return `${side(v.left ?? [], "is-left")}
-    <div class="bxf-cr__centre${v.centre?.boss && v.centre.on ? " is-boss" : ""}"><div class="bxf-cr__tab">${L("BUXA.Carousel.Round")} <b>${v.round}</b></div>${v.centre ? card(v.centre, true) : ""}${v.plate ? `<div class="bxf-cr__plate">${esc(v.plate)}</div>` : ""}</div>
+    <div class="bxf-cr__centre${v.centre?.boss && v.centre.on ? " is-boss" : ""}"><div class="bxf-cr__tab">${v.steps ? `<button type="button" class="bxf-cr__step" data-cr-step="prev" aria-label="${esc(L("BUXA.Cp.Prev"))}"><i class="fa-solid fa-caret-left" inert></i></button>` : ""}${L("BUXA.Carousel.Round")} <b>${v.round}</b>${v.steps ? `<button type="button" class="bxf-cr__step" data-cr-step="next" aria-label="${esc(L("BUXA.Carousel.Skip"))}"><i class="fa-solid fa-forward-step" inert></i></button>` : ""}</div>${v.centre ? card(v.centre, true) : ""}${v.plate ? `<div class="bxf-cr__plate">${esc(v.plate)}</div>` : ""}</div>
     ${side(v.right ?? [], "is-right")}`;
 }
 
@@ -99,7 +100,7 @@ export function createCarousel({ env, progression, effects, registry, events = n
       if (c.isDefeated && !fellIn.has(c.id)) fellIn.set(c.id, combat.round);
       if (!c.isDefeated) fellIn.delete(c.id);
       return {
-        id: c.id, name: c.name, img: actor?.img || c.img, fit: bannerStyle(actor), initiative: c.initiative, enemy, mine: c.isOwner, hidden: c.hidden,
+        id: c.id, name: c.name, ...trackerView(actor, c.img), initiative: c.initiative, enemy, mine: c.isOwner, hidden: c.hidden,
         defeated: c.isDefeated, gone: c.isDefeated && combat.round > fellIn.get(c.id), current: combat.combatant?.id === c.id,
         bars: bars(actor, enemy), effects: fx(actor), boss
       };
@@ -132,6 +133,12 @@ export function createCarousel({ env, progression, effects, registry, events = n
   const refresh = () => { if (!frame) frame = (env.requestAnimationFrame ?? ((f) => setTimeout(f, 16)))(draw); };
 
   function click(e) {
+    const step = e.target.closest("[data-cr-step]");
+    if (step) {
+      const cb = env.game.combat;
+      if (!env.game.user.isGM || !cb?.started) return;
+      return (step.dataset.crStep === "prev" ? cb.previousTurn() : cb.nextTurn()).catch?.((err) => console.error("Buxa | turn step", err));
+    }
     const b = e.target.closest("[data-cid]");
     const c = b && env.game.combat?.combatants.get(b.dataset.cid);
     const tok = c?.token?.object;

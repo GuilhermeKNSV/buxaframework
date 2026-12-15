@@ -11,11 +11,13 @@ import { tokenize, parseFormula, describe, evaluate, formulaProblem, refKey } fr
  */
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const L = (k, fallback) => { const v = globalThis.game?.i18n?.localize?.(`BUXA.Formula.${k}`); return v && v !== `BUXA.Formula.${k}` ? v : fallback; };
-const OP_SHOW = { "+": "+", "-": "−", "*": "×", "/": "÷", "(": "(", ")": ")", ",": "," };
-const GROUPS = [["a", "Attributes"], ["r", "Resources"], ["c", "Calculated"], ["p", "Proficiencies"], ["lv", "Progression"]];
+const OP_SHOW = { "+": "+", "-": "−", "*": "×", "/": "÷", "(": "(", ")": ")", ",": ",", "=": "=" };
+const GROUPS = [["a", "Attributes"], ["r", "Resources"], ["c", "Calculated"], ["p", "Proficiencies"], ["lv", "Progression"], ["l", "Last roll"]];
+// Board 119: a follow-up dice group (data-flast) can use the roll it came after.
+const withLast = (el, opts) => (el.dataset.flast === undefined ? opts : { ...opts, names: [...(opts.names ?? []), { ref: "l:total", kind: "l", label: L("LastTotal", "Last total"), long: "" }, { ref: "l:raw", kind: "l", label: L("LastRaw", "Last dice"), long: "" }] });
 const boxes = new WeakMap();
 
-const toText = (tokens) => tokens.map((t) => (t.type === "num" ? (t.text ?? String(t.value)).replace(/\.$/, "") : t.type === "op" ? t.value : t.type === "fn" ? t.value : t.kind === "lv" ? "{lv}" : `{${t.kind}:${t.id}${t.field ? `.${t.field}` : ""}}`)).join(" ").replace(/\( /g, "(").replace(/ \)/g, ")").replace(/(min|max|floor|ceil|round|abs) \(/g, "$1(");
+const toText = (tokens) => tokens.map((t) => (t.type === "num" ? (t.text ?? String(t.value)).replace(/\.$/, "") : t.type === "op" ? t.value : t.type === "fn" ? t.value : t.kind === "lv" || t.kind === "res" ? `{${t.kind}}` : `{${t.kind}:${t.id}${t.field ? `.${t.field}` : ""}}`)).join(" ").replace(/\( /g, "(").replace(/ \)/g, ")").replace(/(min|max|floor|ceil|round|abs) \(/g, "$1(");
 
 function tokensOf(text) {
   const t = tokenize(text);
@@ -26,8 +28,8 @@ function tokensOf(text) {
 export function enhanceFormulaBoxes(root, opts) {
   for (const el of root?.querySelectorAll?.("[data-fbox]") ?? []) {
     const known = boxes.get(el);
-    if (known) { known.opts = opts; draw(el, known); continue; }
-    const st = { tokens: tokensOf(el.dataset.value ?? ""), caret: 0, query: "", opts, raw: el.dataset.value ?? "" };
+    if (known) { known.opts = withLast(el, opts); draw(el, known); continue; }
+    const st = { tokens: tokensOf(el.dataset.value ?? ""), caret: 0, query: "", opts: withLast(el, opts), raw: el.dataset.value ?? "" };
     // A formula that does not read (typed elsewhere, an old version) stays as it is until edited.
     st.broken = !tokenize(st.raw).ok;
     st.caret = st.tokens.length;
@@ -39,6 +41,7 @@ export function enhanceFormulaBoxes(root, opts) {
 }
 
 function nameOf(st, r) {
+  if (r.kind === "res") return L("Result", "Result");
   return st.opts.names.find((n) => n.ref === refKey(r))?.label ?? "?";
 }
 
@@ -80,7 +83,7 @@ function drawPalette(el, st) {
     if (!list.length) return "";
     return `<span class="bxf-fbox__pc">${esc(L(`Group.${k}`, label))}</span>${list.map((n, i) => `<button type="button" class="bxf-fbox__tok is-${n.kind}${q && i === 0 && list === names.filter((x) => x.kind === k) && names[0] === n ? " is-first" : ""}" data-fref="${esc(n.ref)}">${esc(n.label)}</button>`).join("")}`;
   }).join("");
-  const math = q ? "" : `<span class="bxf-fbox__pc">${esc(L("Math", "Math"))}</span>${["+", "-", "*", "/", "(", ")"].map((o) => `<button type="button" class="bxf-fbox__opb" data-fop="${o}">${OP_SHOW[o]}</button>`).join("")}<button type="button" class="bxf-fbox__opb" data-fop="back" aria-label="${esc(L("Back", "Remove the last"))}">⌫</button>`;
+  const math = q ? "" : `<span class="bxf-fbox__pc">${esc(L("Math", "Math"))}</span>${["+", "-", "*", "/", "(", ")", "="].map((o) => `<button type="button" class="bxf-fbox__opb" data-fop="${o}">${OP_SHOW[o]}</button>`).join("")}<button type="button" class="bxf-fbox__tok is-res" data-fref="res">${esc(L("Result", "Result"))}</button><button type="button" class="bxf-fbox__opb" data-fop="back" aria-label="${esc(L("Back", "Remove the last"))}">⌫</button>`;
   pal.innerHTML = groups + math || `<span class="bxf-fbox__pc">${esc(L("NoMatch", "No name matches"))}</span>`;
 }
 
@@ -151,7 +154,7 @@ function wire(el, st) {
         prev.text = `${cur}${k}`;
         prev.value = Number(prev.text.replace(/\.$/, ""));
       } else insert(el, st, { type: "num", value: Number(k), text: k });
-    } else if ("+-*/()×÷−,".includes(k) && k.length === 1) {
+    } else if ("+-*/()×÷−,=".includes(k) && k.length === 1) {
       insert(el, st, { type: "op", value: { "×": "*", "÷": "/", "−": "-" }[k] ?? k });
     } else if (k === "Backspace") {
       if (st.query) st.query = st.query.slice(0, -1);

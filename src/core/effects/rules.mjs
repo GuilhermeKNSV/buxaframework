@@ -19,7 +19,7 @@
  */
 export const RULE_WHEN = Object.freeze(["applied", "added", "reaches", "atMax", "overMax", "removed", "expires", "zero", "turnStart", "turnEnd", "damaged", "healed", "used"]);
 export const REACH_MODES = Object.freeze(["once", "every", "while", "below", "change"]);
-export const RULE_DO = Object.freeze(["resource", "roll", "give", "remove", "take", "burst"]);
+export const RULE_DO = Object.freeze(["resource", "roll", "give", "remove", "take", "burst", "cleanse"]);
 export const RULE_LIMITS = Object.freeze({ rules: 12, actions: 6 });
 const DICE = /^\s*\d{0,3}d\d{1,4}(\s*[+-]\s*\d{1,4})?\s*$/i;
 const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
@@ -31,6 +31,7 @@ export function newAction(kind, resource = "hp") {
   if (kind === "give") return { kind, uuid: "", count: 1 };
   if (kind === "remove") return { kind, uuid: "" };
   if (kind === "take") return { kind, n: 0 };
+  if (kind === "cleanse") return { kind, tag: "" };
   return { kind: "burst" };
 }
 
@@ -64,6 +65,7 @@ export function validateRules(rules, err, f) {
       if ((a.kind === "give" || a.kind === "remove") && !(typeof a.uuid === "string" && a.uuid)) err(`${af}.uuid`, "pick an effect or stack");
       if (a.kind === "give" && !isInt(a.count, 1, 9999)) err(`${af}.count`, "1 to 9999");
       if (a.kind === "take" && !isInt(a.n, 0, 9999)) err(`${af}.n`, "0 (all) to 9999");
+      if (a.kind === "cleanse" && !(typeof a.tag === "string" && a.tag.trim() && a.tag.length <= 24)) err(`${af}.tag`, "a tag");
     });
   });
 }
@@ -107,6 +109,7 @@ export function describeRule(rule, o) {
     if (a.kind === "give") return { text: F("BUXA.Fx.Rule.Says.give", { n: a.count, name: o.nameOf(a.uuid) }), tone: "strong" };
     if (a.kind === "remove") return { text: F("BUXA.Fx.Rule.Says.remove", { name: o.nameOf(a.uuid) }) };
     if (a.kind === "take") return { text: a.n ? F("BUXA.Fx.Rule.Says.take", { n: a.n }) : L("BUXA.Fx.Rule.Says.takeAll") };
+    if (a.kind === "cleanse") return { text: F("BUXA.Fx.X.Say.cleanse", { tag: a.tag }) };
     return { text: L("BUXA.Fx.Rule.Says.burst") };
   });
   const parts = [{ text: `${when}: ` }];

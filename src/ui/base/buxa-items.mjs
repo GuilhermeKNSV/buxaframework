@@ -9,6 +9,8 @@ import { notices } from "./notices.mjs";
  */
 export const buxaRulesOf = (d) => readItemRules((d?._source?.flags ?? d?.flags)?.[MODULE_ID]?.item);
 export const isBuxaItem = (d) => buxaRulesOf(d) !== null;
+/** What a picker lists (owner 2026-12-12): Buxa items, but never a mob-only skill (those are only dragged onto NPCs). */
+export const isPickable = (d) => { const r = buxaRulesOf(d); return r !== null && r.mobOnly !== true; };
 
 /**
  * A drop meant to pick an item: → the Buxa item document, or null (with a short warning when it is a plain item).

@@ -35,10 +35,26 @@ export function createShowcaseRun({ env, gateway, enabled = () => true, music = 
 
   const wornOf = (c) => readLooks(c?.actor?._source?.flags?.[MODULE_ID]?.looks).worn;
 
+  /**
+   * Owner 2026-12-14 ("sometimes it won't show for some players"): a browser tab in the background throttles timers,
+   * so the splash ran out unseen. It waits until the tab is shown again (at most a minute).
+   */
+  function whenSeen() {
+    const doc = env.document;
+    if (!doc.hidden) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      const done = (ok) => { doc.removeEventListener("visibilitychange", on); env.clearTimeout(t); resolve(ok); };
+      const on = () => { if (!doc.hidden) done(true); };
+      const t = env.setTimeout(() => done(false), 60000);
+      doc.addEventListener("visibilitychange", on);
+    });
+  }
+
   async function play(c, key = c.id) {
     played.add(key);
     if (env.game.user.isActiveGM) await gateway.updateFlag(c, "showcase", (cur) => withShowcase(cur, { shown: true, look: wornOf(c) }), { context: { action: "showcase-shown" } });
-    await show(c);
+    if (!(await whenSeen())) return;
+    try { await show(c); } catch (error) { console.error("Buxa | boss showcase failed", error); }
   }
 
   /** After an actor or token change: a boss in the running combat that now wears another look plays again. */
@@ -62,6 +78,18 @@ export function createShowcaseRun({ env, gateway, enabled = () => true, music = 
   return {
     start() {
       env.Hooks.on("combatTurnChange", (combat) => check(combat));
+      // Foundry moves the turn without combatTurnChange when initiative is rolled or reset after the start (turnEvents: false):
+      // a boss put first that way still plays. check() is safe to repeat (played here / shown).
+      env.Hooks.on("updateCombat", (combat) => check(combat));
+      // Combatant hooks run before the combat sorts its turns again: look one tick later.
+      const later = (combat) => env.setTimeout(() => check(combat), 0);
+      for (const h of ["createCombatant", "deleteCombatant"]) env.Hooks.on(h, (c) => later(c?.parent));
+      // The GM turned it on again (or tied it to a look): every client may play it again, not only the GM's.
+      env.Hooks.on("updateCombatant", (c, changed) => {
+        if (changed?.flags?.[MODULE_ID]?.showcase === undefined) return later(c?.parent);
+        if (!readShowcase(flagOf(c)).shown) for (const k of [...played]) if (k === c.id || k.startsWith(`${c.id}:`)) played.delete(k);
+        return later(c?.parent);
+      });
       env.Hooks.on("combatStart", (combat) => env.setTimeout(() => check(env.game.combats.get(combat.id)), 50));
       for (const h of ["updateActor", "updateToken"]) env.Hooks.on(h, recheck);
       // Only the combat whose boss music plays (deleting an unrelated prepared encounter keeps it going).

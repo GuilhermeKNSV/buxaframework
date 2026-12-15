@@ -2,7 +2,7 @@ import { panThumb, THUMB_DEFAULT } from "../../core/items/thumb.mjs";
 
 /**
  * The "Small picture" editor in Configure → Visuals (board 90 A): drag the picture to move it, wheel or the slider to
- * zoom; the three small boxes follow while you do it. Saved into the draft (`thumb`) when you let go.
+ * zoom, Shift + wheel or the slider to turn; the three small boxes follow while you do it. Saved into the draft (`thumb`) when you let go.
  * o: { scope, get() → draft, set(nextDraft) }
  */
 export function wireThumbEditor(root, { scope, get, set }) {
@@ -40,7 +40,11 @@ export function wireThumbEditor(root, { scope, get, set }) {
   });
   scope.listen(root, "pointermove", (e) => {
     if (!drag) return;
-    show(drag.ed, panThumb(drag.start, (e.clientX - drag.x) / drag.w, (e.clientY - drag.y) / drag.w));
+    // A turned picture moves with the pointer: the drag is turned back into the picture's own directions.
+    const dx = (e.clientX - drag.x) / drag.w;
+    const dy = (e.clientY - drag.y) / drag.w;
+    const r = (-drag.start.rot * Math.PI) / 180;
+    show(drag.ed, panThumb(drag.start, dx * Math.cos(r) - dy * Math.sin(r), dx * Math.sin(r) + dy * Math.cos(r)));
   });
   const end = () => {
     if (!drag) return;
@@ -70,7 +74,10 @@ export function wireThumbEditor(root, { scope, get, set }) {
     e.preventDefault();
     const ed = edOf(box);
     const t = read(ed);
-    show(ed, { ...t, zoom: Math.min(400, Math.max(25, t.zoom + (e.deltaY < 0 ? 10 : -10))) });
+    const up = (e.deltaY || e.deltaX) < 0;
+    // Like the shape editor: wheel zooms, Shift + wheel turns (15° steps).
+    if (e.shiftKey) { const r = t.rot + (up ? 15 : -15); show(ed, { ...t, rot: r > 180 ? r - 360 : r < -180 ? r + 360 : r }); }
+    else show(ed, { ...t, zoom: Math.min(400, Math.max(25, t.zoom + (up ? 10 : -10))) });
     clearTimeout(wheelTimer);
     wheelTimer = setTimeout(() => save(read(ed)), 300);
   }, { passive: false });

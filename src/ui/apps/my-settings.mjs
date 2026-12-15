@@ -42,7 +42,7 @@ export function createMySettingsClass({ api }, BuxaAppMixin, { env, prefs, openS
         if (p.kind === "range") row.pct = Math.round(((v - p.min) / (p.max - p.min)) * 100);
         return row;
       });
-      const keys = MY_KEYS.filter((k) => registered(k)).map((k) => {
+      const keys = MY_KEYS.filter((k) => registered(k) && (!k.gm || env.game.user.isGM)).map((k) => {
         const id = `${k.ns}.${k.action}`;
         const now = kb().get(k.ns, k.action);
         return {

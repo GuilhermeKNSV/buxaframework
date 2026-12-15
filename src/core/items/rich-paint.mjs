@@ -1,23 +1,42 @@
-import { linePrefix } from "./rich-text.mjs";
+import { linePrefix, COLOR_SRC, ALIGN_TAG } from "./rich-text.mjs";
 
 /**
  * Colour and font painting on written text (owner 2026-11-28: painting the same words again stacked
  * "{c:…}{c:…}{c:…}…{/}{/}{/}"). Pure.
  * The text is read into characters that each know their colour and font, changed, and written back with the fewest
  * marks: painting twice replaces, never nests; an empty pair never stays. Marks never cross a line (each line starts
- * plain) and a line's list mark or title mark ("• ", "# ") is never painted, so it stays a list or a title.
+ * plain). A list mark and a divider may be painted (owner 2026-12-12); the reader still knows them (rich-text.mjs).
  */
-const MARK = /\{(c:#[0-9a-fA-F]{6}|f:[A-Za-z0-9 _-]{1,40}|\/)\}/y;
+const MARK = new RegExp(`\\{(c:(?:${COLOR_SRC})|f:[A-Za-z0-9 _-]{1,40}|\\/)\\}`, "y");
 
-/** Characters with their style, and where each raw position lands. → { chars: [{ ch, color, font }], rawToVis } */
+/**
+ * Characters with their style, and where each raw position lands. → { chars: [{ ch, color, font, align? }], rawToVis }
+ * A line's alignment mark ({a:c} at its start) rides on each of its letters, so it survives repainting and typing.
+ */
 export function styleModel(text) {
   const s = String(text ?? "");
   const chars = [];
   const rawToVis = new Array(s.length + 1);
   let st = { color: null, font: null };
   let stack = [];
-  for (let i = 0; i < s.length;) {
-    if (s[i] === "\n") { rawToVis[i] = chars.length; chars.push({ ch: "\n", color: null, font: null }); st = { color: null, font: null }; stack = []; i += 1; continue; }
+  let align;
+  const lineAlign = (i) => {
+    const a = ALIGN_TAG.exec(s.slice(i, i + 5));
+    if (a) for (let k = i; k < i + a[0].length; k++) rawToVis[k] = chars.length;
+    return a ? { align: a[1], skip: a[0].length } : { align: null, skip: 0 };
+  };
+  const first = lineAlign(0);
+  align = first.align;
+  for (let i = first.skip; i < s.length;) {
+    if (s[i] === "\n") {
+      rawToVis[i] = chars.length;
+      chars.push({ ch: "\n", color: null, font: null });
+      st = { color: null, font: null }; stack = [];
+      const a = lineAlign(i + 1);
+      align = a.align;
+      i += 1 + a.skip;
+      continue;
+    }
     MARK.lastIndex = i;
     const m = MARK.exec(s);
     if (m) {
@@ -29,7 +48,7 @@ export function styleModel(text) {
       continue;
     }
     rawToVis[i] = chars.length;
-    chars.push({ ch: s[i], color: st.color, font: st.font, raw: i });
+    chars.push({ ch: s[i], color: st.color, font: st.font, raw: i, ...(align ? { align } : {}) });
     i += 1;
   }
   rawToVis[s.length] = chars.length;
@@ -43,8 +62,15 @@ export function serialize(chars) {
   let cur = { color: null, font: null };
   let open = 0;
   const close = () => { out += "{/}".repeat(open); open = 0; cur = { color: null, font: null }; };
+  // Each line's alignment: the first of its letters that has one.
+  const aligns = [];
+  let lineNo = 0;
+  for (const c of chars) { if (c.ch === "\n") lineNo += 1; else if (c.align && aligns[lineNo] === undefined) aligns[lineNo] = c.align; }
+  lineNo = 0;
+  let lineStart = true;
   chars.forEach((c, v) => {
-    if (c.ch === "\n") { close(); visToRaw[v] = out.length; out += "\n"; return; }
+    if (c.ch === "\n") { close(); visToRaw[v] = out.length; out += "\n"; lineNo += 1; lineStart = true; return; }
+    if (lineStart) { if (aligns[lineNo]) out += `{a:${aligns[lineNo]}}`; lineStart = false; }
     if (c.color !== cur.color || c.font !== cur.font) {
       close();
       if (c.font) { out += `{f:${c.font}}`; open += 1; }
@@ -66,9 +92,11 @@ function paintable(chars) {
   for (let v = 0; v <= chars.length; v++) {
     if (v < chars.length && chars[v].ch !== "\n") continue;
     const line = chars.slice(start, v).map((c) => c.ch).join("");
+    // Owner 2026-12-12: a list mark and a divider take colour too; only the "# " of a title and the space after a
+    // list mark stay plain.
     const pre = linePrefix(line);
-    for (let k = start; k < start + pre; k++) ok[k] = false;
-    if (/^\s*([-*_—=✦◆★❖♦·~])(\s*\1){2,}\s*$/u.test(line)) for (let k = start; k < v; k++) ok[k] = false;
+    const markAt = pre && !/^\s*#/.test(line) ? line.search(/\S/) : -1;
+    for (let k = start; k < start + pre; k++) if (k - start !== markAt) ok[k] = false;
     if (v < chars.length) ok[v] = false;
     start = v + 1;
   }
@@ -110,6 +138,25 @@ export function insertStyled(text, rawPos, insert, style, rawEnd = null) {
   return { text: out, caret: add.length ? visToRaw[at + add.length - 1] + 1 : visToRaw[at] };
 }
 
+/**
+ * Align the lines [rawStart, rawEnd) touches (owner 2026-12-13): "c" centre, "r" right, "j" justify, null left.
+ * → { text, start, end }
+ */
+export function alignLines(text, rawStart, rawEnd, align) {
+  const s = String(text ?? "");
+  const { chars, rawToVis } = styleModel(s);
+  let a = rawToVis[clampRaw(s, Math.min(rawStart, rawEnd))] ?? chars.length;
+  let b = rawToVis[clampRaw(s, Math.max(rawStart, rawEnd))] ?? chars.length;
+  while (a > 0 && chars[a - 1].ch !== "\n") a -= 1;
+  while (b < chars.length && chars[b].ch !== "\n") b += 1;
+  for (let v = a; v < b; v++) {
+    if (chars[v].ch === "\n") continue;
+    if (align) chars[v].align = align; else delete chars[v].align;
+  }
+  const { text: out, visToRaw } = serialize(chars);
+  return { text: out, start: visToRaw[a], end: visToRaw[b] };
+}
+
 /** Tidy marks written by hand or by older versions (nested, repeated, empty). */
 export const tidyMarks = (text) => serialize(styleModel(text).chars).text;
 
@@ -132,4 +179,37 @@ export function wordRange(text, a, b, { exact = false } = {}) {
   }
   const rawOf = (v) => (v < chars.length ? chars[v].raw : s.length);
   return { start: rawOf(va), end: vb > va ? chars[vb - 1].raw + 1 : rawOf(va) };
+}
+
+// ---- typing on the card (board 118 A: Configure's preview is written on directly) ----------------------------
+
+const clampRaw = (text, n) => Math.max(0, Math.min(String(text ?? "").length, n));
+
+/**
+ * Type at raw [a, b) (the letters there go first). New letters take `style` ({ color, font }) when given, else the
+ * style of the letter before them on the same line (else the one after). → { text, caret }
+ */
+export function typeAt(text, a, b, insert, style = null) {
+  const { chars, rawToVis } = styleModel(text);
+  const va = rawToVis[clampRaw(text, Math.min(a, b))] ?? chars.length;
+  const vb = Math.max(va, rawToVis[clampRaw(text, Math.max(a, b))] ?? va);
+  const near = va > 0 && chars[va - 1].ch !== "\n" ? chars[va - 1] : chars[vb] && chars[vb].ch !== "\n" ? chars[vb] : null;
+  const st = style ?? { color: near?.color ?? null, font: near?.font ?? null };
+  const lineAl = near?.align ? { align: near.align } : {};
+  const add = [...String(insert).replace(/\r\n?/g, "\n")].map((ch) => ({ ch, color: ch === "\n" ? null : st.color ?? null, font: ch === "\n" ? null : st.font ?? null, ...(ch === "\n" ? {} : lineAl) }));
+  chars.splice(va, vb - va, ...add);
+  const { text: out, visToRaw } = serialize(chars);
+  return { text: out, caret: add.length ? visToRaw[va + add.length - 1] + 1 : visToRaw[va] };
+}
+
+/** Take out the letters (and line breaks) at these raw positions; colour marks are rewritten. → { text, caret } */
+export function removeAt(text, positions) {
+  const s = String(text ?? "");
+  const { chars, rawToVis } = styleModel(s);
+  const gone = new Set();
+  for (const p of positions) if (p >= 0 && p < s.length && rawToVis[p] !== undefined && rawToVis[p] < chars.length) gone.add(rawToVis[p]);
+  if (!gone.size) return { text: s, caret: clampRaw(s, Math.min(...positions, s.length)) };
+  const first = Math.min(...gone);
+  const { text: out, visToRaw } = serialize(chars.filter((_, v) => !gone.has(v)));
+  return { text: out, caret: visToRaw[first] };
 }

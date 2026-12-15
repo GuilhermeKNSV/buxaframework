@@ -26,17 +26,18 @@
     <article class="bxf-trees__card{{#if ready}} is-ready{{/if}}" data-tree="{{id}}" style="--c: {{color}}">
       <button type="button" class="bxf-trees__ban" data-action="bxfTreeOpen"{{#if bg}} style="--bg: url('{{bg}}')"{{/if}}>
         <span class="bxf-trees__pic">{{#if img}}<img src="{{img}}" alt="">{{else}}<i class="fa-solid fa-diagram-project" inert></i>{{/if}}</span>
-        <span class="bxf-trees__nm"><b>{{name}}</b><small>{{sub}}</small></span>
+        <span class="bxf-trees__nm"><b>{{name}}</b><small>{{sub}}</small></span><i class="fa-solid fa-pen bxf-trees__edit" inert></i>
       </button>
       <div class="bxf-trees__ppl">
-        {{#each people}}<span class="bxf-trees__av" title="{{name}}"><img src="{{img}}" alt="{{name}}">{{#if badge}}<b>{{badge}}</b>{{/if}}</span>{{/each}}
+        {{#each people}}<span class="bxf-trees__av"><button type="button" data-action="bxfTreeWho" data-actor="{{id}}" aria-label="{{name}}"><img src="{{img}}" alt=""></button>{{#if badge}}<b>{{badge}}</b>{{/if}}</span>{{/each}}
         {{#if more}}<span class="bxf-trees__more">+{{more}}</span>{{/if}}
         <span class="bxf-trees__status">{{status}}</span>
       </div>
+      {{!-- Board 117 A: the banner edits the tree; the rest are plain text links. --}}
       <div class="bxf-trees__acts">
-        <button type="button" class="is-main" data-action="bxfTreeOpen"><i class="fa-solid fa-pen" inert></i> {{localize "BUXA.TreeTab.Edit"}}</button>
-        <button type="button" data-action="bxfTreeAssign"><i class="fa-solid fa-user-plus" inert></i> {{localize "BUXA.TreeTab.Assign"}}</button>
-        <button type="button" data-action="bxfTreeOverview"><i class="fa-solid fa-table-cells" inert></i> {{localize "BUXA.TreeTab.Overview"}}</button>
+        <button type="button" data-action="bxfTreeAssign">{{localize "BUXA.TreeTab.Assign"}}</button>
+        <button type="button" data-action="bxfTreeOverview">{{localize "BUXA.TreeTab.Overview"}}</button>
+        <button type="button" class="is-icon" data-action="bxfTreeSettings" aria-label="{{localize "BUXA.Tree.Menu.Settings"}}"><i class="fa-solid fa-gear" inert></i></button>
         <button type="button" class="is-icon" data-action="bxfTreeMore" aria-label="{{localize "BUXA.TreeEd.More"}}"><i class="fa-solid fa-ellipsis" inert></i></button>
       </div>
     </article>

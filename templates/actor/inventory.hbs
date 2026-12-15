@@ -9,6 +9,7 @@
   <div class="bxf-invpage__side">
   {{#unless inv.floating}}{{#unless sumNoInv}}{{> bxf-inv-grid}}{{/unless}}{{/unless}}
   {{#if sk}}{{> bxf-skills-panel}}{{/if}}
+  {{#if cmp}}{{> bxf-companions}}{{/if}}
   </div>
   {{#if drops}}{{> bxf-drop-table drops}}{{/if}}
   </div>

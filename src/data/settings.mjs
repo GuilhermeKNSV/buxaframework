@@ -15,9 +15,9 @@ import { emptyLayout, readLayout } from "../core/sidebar/layout.mjs";
 import { PLANS_VERSION, emptyPlans, readPlans } from "../core/combat/plans.mjs";
 import { readGiveIcons } from "../core/gives/catalog.mjs";
 import { readCategories } from "../core/categories/categories.mjs";
-import { readCombatDefaults } from "../core/attacks/defaults.mjs";
 import { readEconomy } from "../core/economy/economy.mjs";
 import { ALBUMS_VERSION, emptyAlbums, readAlbums } from "../core/media/albums.mjs";
+import { GROUPS_VERSION, readTokenGroups } from "../core/tokens/stamp.mjs";
 
 export const JOURNAL_LIMIT = 50;
 
@@ -73,6 +73,8 @@ export const SETTING_DEFINITIONS = {
     hint: "BUXA.Settings.SkipEffectConfirm.Hint"
   },
   // M11a (spec directories R30): Buxa's own Items directory, or Foundry's (safe mode). Documents are untouched either way.
+  // Owner 2026-12-14: several folders open at once (siblings too), in Items, Actors and Scenes together.
+  complexFolders: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.ComplexFolders.Name", hint: "BUXA.Settings.ComplexFolders.Hint" },
   buxaDirectories: {
     scope: "world",
     config: false,
@@ -82,6 +84,12 @@ export const SETTING_DEFINITIONS = {
     name: "BUXA.Settings.BuxaDirectories.Name",
     hint: "BUXA.Settings.BuxaDirectories.Hint"
   },
+  // Owner 2026-12-12: right-click menus of the sidebar lists. Export / Import hidden by default; the rest come back on demand.
+  menuHideExport: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.MenuHideExport.Name", hint: "BUXA.Settings.MenuHideExport.Hint" },
+  menuArt: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.MenuArt.Name", hint: "BUXA.Settings.MenuArt.Hint" },
+  menuOwnership: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.MenuOwnership.Name", hint: "BUXA.Settings.MenuOwnership.Hint" },
+  menuClearFolder: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.MenuClearFolder.Name", hint: "BUXA.Settings.MenuClearFolder.Hint" },
+  menuSceneExtras: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.MenuSceneExtras.Name", hint: "BUXA.Settings.MenuSceneExtras.Hint" },
   showDiceRanges: {
     scope: "world",
     config: false,
@@ -179,6 +187,9 @@ export const SETTING_DEFINITIONS = {
   tokenNumbers: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.TokenNumbers.Name", hint: "BUXA.Settings.TokenNumbers.Hint" },
   deathMarks: { scope: "world", config: false, type: Boolean, default: false, name: "BUXA.Settings.DeathMarks.Name", hint: "BUXA.Settings.DeathMarks.Hint" },
   bossShowcase: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.BossShowcase.Name", hint: "BUXA.Settings.BossShowcase.Hint" },
+  // Token stamper (owner 2026-12-12): where the token picture comes from, and the colour groups per kind of sheet.
+  tokenImageMode: { scope: "world", config: false, type: String, default: "body", choices: { body: "BUXA.Settings.TokenImageMode.body", own: "BUXA.Settings.TokenImageMode.own", single: "BUXA.Settings.TokenImageMode.single" }, name: "BUXA.Settings.TokenImageMode.Name", hint: "BUXA.Settings.TokenImageMode.Hint" },
+  tokenGroups: { scope: "world", config: false, type: Object, versions: [GROUPS_VERSION], default: () => readTokenGroups(null), normalize: (raw) => ({ value: readTokenGroups(raw), errors: [] }), name: "BUXA.Settings.TokenGroups.Name", hint: "BUXA.Settings.TokenGroups.Hint" },
   bossLook: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.BossLook.Name", hint: "BUXA.Settings.BossLook.Hint" },
   turnMarker: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.TurnMarker.Name", hint: "BUXA.Settings.TurnMarker.Hint" },
   npcInventoryDrops: { scope: "world", config: false, type: Boolean, default: true, name: "BUXA.Settings.NpcInventoryDrops.Name", hint: "BUXA.Settings.NpcInventoryDrops.Hint" },
@@ -262,15 +273,6 @@ export const SETTING_DEFINITIONS = {
     versions: [1],
     default: () => readCategories(null),
     normalize: (raw) => ({ value: readCategories(raw), errors: [] })
-  },
-  // Combat dice rework (docs/spec/combat-dice.md): Basic/Combat item dice and the house rules every test defaults to.
-  combatDefaults: {
-    scope: "world",
-    config: false,
-    type: Object,
-    versions: [1],
-    default: () => readCombatDefaults(null),
-    normalize: (raw) => ({ value: readCombatDefaults(raw), errors: [] })
   },
   giveIcons: {
     scope: "world",

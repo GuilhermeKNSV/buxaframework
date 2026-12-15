@@ -4,7 +4,7 @@ import { pickImage } from "../base/image-pick.mjs";
 import { getPath } from "../../core/forms.mjs";
 import { SECTIONS, sharedValue, MIXED, parseValues, patchFor, fieldsFor } from "../../core/editor/doc-edit.mjs";
 import { validateItemRules, readItemRules, defaultItemRules } from "../../core/items/rules.mjs";
-import { readCategories, readActorCategories, withActorCategory } from "../../core/categories/categories.mjs";
+import { readCategories, readActorCategories, withActorCategory, catFits } from "../../core/categories/categories.mjs";
 
 /**
  * Document and batch editor (M11b, board 40 A; directories R12–R14, R38, R39). GM only, world Actors and Items.
@@ -79,7 +79,7 @@ export function createDocEditorClass({ api }, BuxaAppMixin, { env, gateway }) {
         names: this.batch ? this.docs.slice(0, 4).map((d) => d.name).join(", ") + (this.docs.length > 4 ? "…" : "") : "",
         sections: SECTIONS[this.type].map((s) => ({ id: s, label: L(`BUXA.Doc.Section.${s}`), on: s === this.section, count: counts[s] || "" })),
         fields: fields.filter((f) => f.section === this.section && shown(f)).map(view),
-        cats: this.cats && this.section === SECTIONS.Actor[0] ? { changed: this.catsChanged, rows: readCategories(env.game.settings.get(MODULE_ID, "categories")).list.map((c) => ({ ...c, on: this.cats.includes(c.id) })) } : null,
+        cats: this.cats && this.section === SECTIONS.Actor[0] ? { changed: this.catsChanged, rows: readCategories(env.game.settings.get(MODULE_ID, "categories")).list.filter((c) => catFits(c, "actors") || this.cats.includes(c.id)).map((c) => ({ ...c, on: this.cats.includes(c.id) })) } : null,
         preview: this.type === "Actor" && t ? {
           img: this.raw.tokenImg || t.texture?.src || first.img, size: Math.round(px * (Number(this.raw.size) || t.width || 1)),
           sight: (this.raw.sight ?? t.sight?.enabled) ? r("sightRange", t.sight?.range) : 0,

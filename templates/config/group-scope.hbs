@@ -1,0 +1,2 @@
+{{!-- 2026-12-12: "Only for" dice groups (ui/apps/group-scope). Context: scopeView(). --}}
+<div class="bxf-gscope"><span class="bxf-gscope__lbl">{{label}}</span><button type="button" class="bxf-gscope__chip{{#if all}} is-on{{/if}}" data-gscope="{{path}}" data-id="" aria-pressed="{{#if all}}true{{else}}false{{/if}}">{{allLabel}}</button>{{#each chips}}<button type="button" class="bxf-gscope__chip{{#if on}} is-on{{/if}}" data-gscope="{{../path}}" data-id="{{id}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{name}}</button>{{/each}}</div>

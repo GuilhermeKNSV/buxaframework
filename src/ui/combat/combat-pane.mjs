@@ -1,3 +1,4 @@
+import { fillEmptyDice } from "../../core/dice/fill-empty.mjs";
 import { readPlayedRules } from "../../core/items/played.mjs";
 import { TEMPLATE_ROOT, MODULE_ID } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
@@ -9,6 +10,7 @@ import { openItemMenu } from "../base/item-menu.mjs";
 import { shownHp } from "./shown-hp.mjs";
 import { createPlanLibrary } from "./plan-library.mjs";
 import { PLAN_STARTED } from "./plan-start.mjs";
+import { createDropJoin } from "./drop-join.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -24,12 +26,17 @@ export const deleteEncounterAsk = (F, name, n) => `<p>${n ? F("BUXA.Cp.DeleteTok
  *         showcase? (ui/combat/showcase-run: right-click a boss → Boss showcase, owner 2026-11-14),
  *         plans?, startPlan?(planId), openPlanner?(planId) (board 52 B: the Plan side, GM) }
  */
+/** Combatants no player owns that have no initiative yet (and are not defeated): ids. */
+export const npcToRoll = (combat) => [...(combat?.combatants ?? [])].filter((c) => !c.actor?.hasPlayerOwner && !c.hasPlayerOwner && typeof c.initiative !== "number" && !c.isDefeated).map((c) => c.id);
+
 export function createCombatPaneClass(Base, { env, encounter, place, itemUse, progression, showcase = null, plans = null, startPlan = null, openPlanner = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const F = (k, d) => env.game.i18n.format(k, d);
   const why = (code) => { const k = `BUXA.Cp.Why.${code}`; return env.game.i18n.has?.(k) ? L(k) : code; };
   const sign = (n) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`);
 
+  // Owner 2026-12-12: "Drop to join": actors dragged onto the map or the pane join the combat.
+  const join = createDropJoin({ env, encounter, word: () => L("BUXA.Cp.Word") });
   const itemView = (item) => ({ id: item.id, img: item.img, name: item.name, color: rarityColorVar(readPlayedRules(item._source?.flags?.[MODULE_ID])?.rarity ?? "common") });
 
   // Hooks are registered once for every pane (the sidebar one and pop-outs), never once per window (M12 leak pass).
@@ -40,6 +47,7 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
   function wireHooks() {
     if (wired) return;
     wired = true;
+    join.onChange(() => { for (const p of panes) if (p.rendered) p.render({ parts: ["pane"] }); });
     env.Hooks.on("updateActor", (actor) => { for (const p of panes) p.bxfActorChanged(actor); });
     // Items looted off or added to an NPC redraw its list too (multiplayer audit 2026-11-27).
     for (const h of ["updateItem", "createItem", "deleteItem"]) env.Hooks.on(h, (item) => { for (const p of panes) p.bxfActorChanged(item.parent); });
@@ -100,11 +108,12 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
       }) : [];
       const actors = this.#open.picker ? env.game.actors.contents.filter((a) => ["character", "npc"].includes(a.type))
         .sort((a, b) => a.name.localeCompare(b.name)).map((a) => ({ id: a.id, name: a.name, img: a.img, type: isPlayerActor(a) ? "character" : "npc" })) : [];
-      return buildPaneView({
+      const view = buildPaneView({
         isGM: user.isGM, sceneId, combats,
         combat: combat ? { id: combat.id, name: combat.name || L("BUXA.Cp.Title"), started: combat.started, round: combat.round, sceneId: combat.scene?.id ?? null } : null,
         turns, open: this.#open, picker: { ...this.#picker, actors }
       }, { localize: L, format: F });
+      return { ...view, dropJoin: user.isGM ? { on: join.on, label: L("BUXA.Cp.DropJoin"), hint: L("BUXA.Cp.DropJoinHint") } : null };
     }
 
     async _onFirstRender(context, options) {
@@ -223,6 +232,7 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
       // Owner 2026-12-05: a player rolls initiative for a combatant they own (Foundry lets owners update their own).
       if (k === "rollIni") { const c = combat?.combatants.get(b.dataset.id); return c?.isOwner ? run(() => combat.rollInitiative([c.id])) : null; }
       if (!gm) return;
+      if (k === "dropJoin") return join.toggle();
       if (k === "new") {
         const created = await run(() => encounter.create(env.canvas?.scene, env.game.combats.contents.map((c) => c.name), L("BUXA.Cp.Word")));
         if (created?.id) this.render({ combat: created });
@@ -240,7 +250,9 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
       if (k === "prev") return run(() => combat.previousTurn());
       if (k === "next") return run(() => combat.nextTurn());
       if (k === "end") return run(() => combat.endCombat());
-      if (k === "rollNpc") return run(() => combat.rollNPC());
+      // Owner 2026-12-13: every creature no player owns rolls its own initiative (dnd5e's "Roll Once per Creature"
+      // gave a pack of wolves one shared roll, which players read as cheating): Foundry's own roll, one per combatant.
+      if (k === "rollNpc") return run(() => env.foundry.documents.Combat.prototype.rollInitiative.call(combat, npcToRoll(combat)));
       if (k === "start") return run(() => combat.startCombat());
       if (k === "goScene") return run(() => combat.scene?.view());
       if (k === "place") return run(() => place(combat));
@@ -279,7 +291,7 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
         if (!pick) return;
         entry = entries.find((x) => x.mode === pick);
       }
-      const r = await new env.foundry.dice.Roll(entry.formula).evaluate();
+      const r = fillEmptyDice(await new env.foundry.dice.Roll(entry.formula).evaluate());
       await r.toMessage({ speaker: env.CONFIG.ChatMessage.documentClass.getSpeaker({ actor }), flavor: `${src.label}${entry.mode === "normal" ? "" : ` · ${entry.label}`}` });
     }
 
@@ -288,7 +300,21 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
       let data = null;
       try { data = JSON.parse(e.dataTransfer?.getData("text/plain") || "null"); } catch { data = null; }
       const combat = this.viewed;
-      if (!data || !combat || data.type === "BuxaPlan") return;
+      if (!data || data.type === "BuxaPlan") return;
+      // An actor or a folder of actors joins (an encounter is made first when there is none).
+      if (data.type === "Actor" || data.type === "Folder") {
+        e.preventDefault();
+        const actors = await join.actorsOf(data);
+        if (!actors.length) return;
+        const target = combat ?? (await join.combatFor(env.canvas?.scene));
+        if (!target) return;
+        let skipped = 0;
+        for (const actor of actors) { const r = await encounter.addActor(target, actor).catch(() => ({ ok: false, reason: "failed" })); if (!r?.ok) { skipped += 1; if (actors.length === 1) notices.warn(why(r?.reason)); } }
+        if (skipped && actors.length > 1) notices.info(F("BUXA.Cp.Skipped", { n: skipped }));
+        if (!combat) this.render({ combat: target });
+        return;
+      }
+      if (!combat) return;
       e.preventDefault();
       if (data.type === "BuxaCombatant") {
         const rows = [...this.element.querySelectorAll(".bxf-cp__rows:not(.bxf-cp__dead *) > [data-cid]")];
@@ -308,12 +334,6 @@ export function createCombatPaneClass(Base, { env, encounter, place, itemUse, pr
         const r = await encounter.reorder(combat, order, data.id, index < 0 ? rest.length : index);
         if (!r.ok) notices.warn(why(r.reason));
         return;
-      }
-      if (data.type === "Actor" && data.uuid) {
-        const actor = await env.foundry.utils.fromUuid(data.uuid);
-        if (actor?.documentName !== "Actor") return;
-        const r = await encounter.addActor(combat, actor);
-        if (!r.ok) notices.warn(why(r.reason));
       }
     }
   }

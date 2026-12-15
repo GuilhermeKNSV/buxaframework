@@ -20,10 +20,10 @@ export function nodeCard(node, st, tree, ctx) {
   const cap = st.reason === "capstone" ? tree.groups?.find((g) => g.id === st.capstoneOf) : null;
   const costText = (r) => {
     const cur = r.cur ? tree.currencies?.find((c) => c.id === r.cur) : null;
-    if (cur) return F("BUXA.TreeNode.CostCur", { n: r.cost, cur: cur.name });
+    if (cur) return F("BUXA.TreeNode.CostCur", { n: r.cost, cur: r.cost === 1 ? singular(cur.name) : cur.name });
     return F(r.cost === 1 ? "BUXA.TreeNode.CostOne" : "BUXA.TreeNode.Cost", { n: r.cost });
   };
-  const next = st.rank < st.max ? { cost: node.ranks[st.rank].cost, costText: cap ? F("BUXA.TreeNode.CapstoneOf", { name: cap.name }) : costText(node.ranks[st.rank]), lines: lines(st.rank) } : null;
+  const next = st.rank < st.max ? { cost: node.ranks[st.rank].cost, free: Boolean(cap), costText: cap ? F("BUXA.TreeNode.CapstoneOf", { name: cap.name }) : costText(node.ranks[st.rank]), lines: lines(st.rank) } : null;
   const rarity = node.rarity || "common";
   return {
     name: node.label || L("BUXA.TreeNode.Unnamed"),
@@ -37,6 +37,9 @@ export function nodeCard(node, st, tree, ctx) {
     maxed: st.state === "maxed"
   };
 }
+
+/** "Spores" → "Spore" for a cost of 1 (a currency is named in the plural); "Glass" stays. */
+export const singular = (name) => (/[^s]s$/i.test(name ?? "") ? name.slice(0, -1) : name);
 
 function needLines(needs = [], ctx) {
   const { format: F } = ctx;

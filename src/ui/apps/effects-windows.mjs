@@ -12,6 +12,7 @@ import { buildEffectListView, buildEffectEditorView } from "./effects-context.mj
 import { defaultCounter } from "../../core/effects/stacks.mjs";
 import { newRule, newAction } from "../../core/effects/rules.mjs";
 import { openPopover } from "../base/popover.mjs";
+import { SWITCH_ON, cycleDtype, toggleStatus, detonateRule } from "./effects-extras-view.mjs";
 
 /**
  * The Effects windows (M5-5; owner pick board 10 B, design m5/EffectWindow board 11): a list of every effect and a
@@ -24,7 +25,10 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
   const F = (k, d) => env.game.i18n.format(k, d);
   const attributes = () => Object.entries(env.CONFIG.DND5E?.abilities ?? {}).map(([key, a]) => ({ key, label: L(a.label ?? key) }));
   const info = (uuid) => { const r = effects.list().find((x) => x.uuid === uuid); return r ? { name: r.name, img: r.img } : null; };
-  const opts = () => ({ L, F, cats: readCategories(env.game.settings.get(MODULE_ID, "categories")).list, resources: resourceChoices(), attributes: attributes(), effectInfo: info, effectName: (uuid) => info(uuid)?.name });
+  // Conditions (dnd5e's own list) and damage types for the extra options.
+  const statuses = () => (env.CONFIG.statusEffects ?? []).filter((s) => s.id).map((s) => ({ id: s.id, label: L(s.name ?? s.label ?? s.id), img: s.img ?? s.icon ?? "" }));
+  const dtypes = () => Object.entries(env.CONFIG.DND5E?.damageTypes ?? {}).map(([id, d]) => ({ id, label: L(d.label ?? id) }));
+  const opts = () => ({ L, F, statuses: statuses(), dtypes: dtypes(), cats: readCategories(env.game.settings.get(MODULE_ID, "categories")).list, resources: resourceChoices(), attributes: attributes(), effectInfo: info, effectName: (uuid) => info(uuid)?.name });
   const watchItems = (app, fn) => {
     for (const hook of ["createItem", "updateItem", "deleteItem"]) {
       const id = env.Hooks.on(hook, (item) => { if (!item.parent) fn(item, hook); });
@@ -95,7 +99,18 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
           return this.#change("effect.modifiers", mods);
         }
         if (!t.dataset?.path) return;
+        // Options that are a whole block: on gives its starting values, off removes it.
+        if (t.type === "checkbox" && SWITCH_ON[t.dataset.path]) {
+          this.#change(t.dataset.path, t.checked ? SWITCH_ON[t.dataset.path]() : null);
+          const b = t.checked && t.dataset.path === "effect.aura" ? this.element.querySelector('[data-fx="pickAura"]') : null;
+          return b ? this.#pickEffect(b, (uuid) => this.#change("effect.aura.give", uuid)) : undefined;
+        }
         if (t.type === "checkbox") return this.#change(t.dataset.path, t.checked);
+        if (t.dataset.path === "effect.ends.save.ability") {
+          const cur = this.d.effect.ends?.save;
+          return this.#change("effect.ends.save", t.value ? { ability: t.value, dc: cur?.dc ?? 12, at: cur?.at ?? "end" } : null);
+        }
+        if (t.tagName === "SELECT" && t.dataset.path.endsWith(".dtype")) return this.#change(t.dataset.path, t.value || null);
         // A rule's "when" changes as a whole: "count reaches" comes with a count and a mode.
         if (t.tagName === "SELECT" && t.dataset.path.endsWith(".when.kind")) return this.#change(t.dataset.path.slice(0, -5), t.value === "reaches" ? { kind: t.value, n: 3, mode: "every" } : { kind: t.value });
         if (t.tagName === "SELECT") return this.#change(t.dataset.path, t.value);
@@ -123,7 +138,13 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
           break;
         }
         case "addResource": return this.#change(list(trigger), [...e2.triggers[trigger].payloads, newPayload("resource", resourceChoices()[0]?.id ?? "hp")]);
+        case "addTrigger": return this.#change(`effect.triggers.${trigger}.on`, true);
         case "addRoll": return this.#change(list(trigger), [...e2.triggers[trigger].payloads, newPayload("roll")]);
+        case "addCleanse": return this.#change(list(trigger), [...e2.triggers[trigger].payloads, { kind: "cleanse", tag: "", label: "" }]);
+        case "status": return this.#change("effect.extra", toggleStatus(e2.extra, act.dataset.value));
+        case "dtype": return this.#change("effect.extra", cycleDtype(e2.extra, act.dataset.value));
+        case "pickAura": return this.#pickEffect(act, (uuid) => this.#change("effect.aura.give", uuid));
+        case "addDetonate": return this.#change("effect.rules", [...(e2.rules ?? []), detonateRule(env.foundry.utils.randomID(8), resourceChoices().find((r) => r.id === "hp")?.id ?? resourceChoices()[0]?.id ?? "hp")]);
         case "removePayload": return this.#change(list(trigger), e2.triggers[trigger].payloads.filter((_, i) => i !== Number(index)));
         case "addModifier": {
           const a = attributes()[0];
@@ -177,6 +198,7 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
         const b = this.element.querySelector('[data-fx="pickInto"]');
         return b ? this.#pickInto(b) : undefined;
       }
+      if (path === "effect.extra.shield.mode") return this.#change("effect.extra.shield", { mode: value, value: value === "dice" ? "2d6" : 10 });
       if (path.endsWith(".amount.mode")) {
         const start = { dice: "1d4", flat: 1, percent: 10 }[value];
         return this.#change(path.replace(/\.mode$/, ""), { mode: value, value: start });
@@ -315,5 +337,5 @@ export function createEffectWindows({ api }, BuxaAppMixin, { env, effects, resou
     }
   }
 
-  return { openList, openEditor, EffectsMenu };
+  return { openList, openEditor, EffectsMenu, EffectList };
 }

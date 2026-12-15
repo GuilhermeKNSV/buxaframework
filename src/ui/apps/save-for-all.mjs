@@ -1,5 +1,8 @@
 import { MODULE_ID } from "../../data/module.mjs";
-import { isCopyOf, updateCopyData, rewriteData, countIn, hasOwnChanges } from "../../core/items/save-for-all.mjs";
+import { registerSettingsRun } from "./settings-runs.mjs";
+import { isCopyOf, updateCopyData, rewriteData, countIn, hasOwnChanges, refreshedInstance } from "../../core/items/save-for-all.mjs";
+
+const effectsOn = (actor) => [...(actor.effects?.contents ?? actor.effects ?? [])];
 
 /**
  * Save for all (owner 2026-11-27, board 83 part 3), GM only. Finds every copy of a world item — inventories (world
@@ -18,12 +21,14 @@ function actorsOf(env) {
 
 /** Where the copies are, for the dialog. → { total, own, world, actors: [names], inventories, map, scenes: [names], corpses } */
 export function findCopies(env, uuid, oldRules) {
-  const r = { total: 0, own: 0, world: 0, inventories: 0, actors: [], map: 0, scenes: [], corpses: 0 };
+  const r = { total: 0, own: 0, world: 0, inventories: 0, actors: [], map: 0, scenes: [], corpses: 0, effects: 0 };
   const add = (c) => { r.total += c.n; r.own += c.own; return c.n; };
   for (const actor of actorsOf(env)) {
     let n = 0;
     for (const item of actor.items?.contents ?? []) n += add(countIn(item._source, uuid, oldRules));
     if (n) { r.inventories += n; r.actors.push(actor.name); }
+    // An effect item: the effects running on characters (owner 2026-12-13).
+    for (const ae of effectsOn(actor)) if (ae._source?.flags?.[MODULE_ID]?.effect?.template === uuid) { r.effects += 1; r.total += 1; }
   }
   for (const scene of env.game.scenes?.contents ?? []) {
     let n = 0;
@@ -40,7 +45,10 @@ export function findCopies(env, uuid, oldRules) {
  * Write everything. template: the world item · next: { rules, name, img } · oldRules: its rules before the save.
  * → { ok, changed, failed }
  */
-export async function saveForAll({ env, gateway, template, next, oldRules, force }) {
+// mine: the uuid of the copy open in the Configure window. It always takes what was saved, own changes or not
+// (owner 2026-12-13: Save for all from a copy "reset my whole coloring and formatting" because that copy kept its own
+// older description).
+export async function saveForAll({ env, gateway, template, next, oldRules, force, mine = null }) {
   const uuid = template.uuid;
   let changed = 0;
   let failed = 0;
@@ -50,13 +58,24 @@ export async function saveForAll({ env, gateway, template, next, oldRules, force
   for (const actor of actorsOf(env)) {
     for (const item of actor.items?.contents ?? []) {
       if (!isCopyOf(item._source, uuid)) continue;
-      const d = updateCopyData(item._source, next, oldRules, force);
+      const d = updateCopyData(item._source, next, oldRules, force || (Boolean(mine) && item.uuid === mine));
       if (!d) continue;
       const res = await gateway.updateFlag(item, "item", () => d.flags[MODULE_ID].item, { context: { action: "item-save-for-all" } });
       const doc = {};
       if (d.name !== item.name) doc.name = d.name;
       if (d.img !== item.img) doc.img = d.img;
       const res2 = Object.keys(doc).length ? await gateway.update(item, doc, { context: { action: "item-save-for-all" } }) : { ok: true };
+      note(res.ok && res2?.ok !== false);
+    }
+    // Effects running on this character, made from this effect item: their snapshot follows it.
+    for (const ae of effectsOn(actor)) {
+      const flag = refreshedInstance(ae._source?.flags?.[MODULE_ID]?.effect, uuid, next);
+      if (!flag) continue;
+      const res = await gateway.updateFlag(ae, "effect", (cur) => refreshedInstance(cur, uuid, next) ?? cur, { context: { action: "item-save-for-all" } });
+      const doc = {};
+      if (flag.name !== ae.name) doc.name = flag.name;
+      if (flag.img !== ae.img) doc.img = flag.img;
+      const res2 = Object.keys(doc).length ? await gateway.update(ae, doc, { context: { action: "item-save-for-all" } }) : { ok: true };
       note(res.ok && res2?.ok !== false);
     }
   }
@@ -109,9 +128,9 @@ export function askSaveForAll(env, { name, where }) {
   const tile = (n, label, sub) => (n ? `<div><b>${n}</b> ${label}${sub ? `<span>${esc(sub)}</span>` : ""}</div>` : "");
   const list = (names) => (names.length > 3 ? `${names.slice(0, 3).join(", ")} +${names.length - 3}` : names.join(", "));
   const content = `<div class="bxf-sfa"><p>${F("BUXA.SaveAll.Intro", { name: `<b>${esc(name)}</b>` })}</p>
-    <div class="bxf-sfa__where">${tile(1, L("BUXA.SaveAll.World"))}${tile(where.inventories, L("BUXA.SaveAll.Inventories"), list(where.actors))}${tile(where.map, L("BUXA.SaveAll.Map"), list(where.scenes))}${tile(where.corpses, L("BUXA.SaveAll.Corpses"))}</div>
+    <div class="bxf-sfa__where">${tile(1, L("BUXA.SaveAll.World"))}${tile(where.inventories, L("BUXA.SaveAll.Inventories"), list(where.actors))}${tile(where.map, L("BUXA.SaveAll.Map"), list(where.scenes))}${tile(where.corpses, L("BUXA.SaveAll.Corpses"))}${tile(where.effects, L("BUXA.SaveAll.Effects"))}</div>
     <p class="bxf-sfa__keep"><b>${L("BUXA.SaveAll.KeepTitle")}</b> ${L("BUXA.SaveAll.Keep")}</p>
-    ${where.own ? `<label class="bxf-sfa__own"><input type="checkbox" name="force"> ${F("BUXA.SaveAll.Own", { n: where.own })}</label>` : ""}</div>`;
+    ${where.own ? `<label class="bxf-sfa__own"><input type="checkbox" name="force" checked> ${F("BUXA.SaveAll.Own", { n: where.own })}</label>` : ""}</div>`;
   return env.foundry.applications.api.DialogV2.confirm({
     window: { title: L("BUXA.SaveAll.Title") }, classes: ["bxf", "bxf-dialog"], content,
     yes: { label: F("BUXA.SaveAll.Go", { n: where.total + 1 }), icon: "", callback: (_e, b) => ({ force: b.form?.elements?.force?.checked === true }) },
@@ -120,3 +139,23 @@ export function askSaveForAll(env, { name, where }) {
 }
 
 export { hasOwnChanges };
+
+/**
+ * Owner 2026-12-13: Buxa settings → Items → "Reload all items": every world item with Buxa rules is saved for all,
+ * own changes overwritten, so copies that missed an earlier save (an older Save for all, a skill from a tree) catch up.
+ * Each copy still keeps its quantity, charges used, place, discovery and skill progress.
+ */
+export function installReloadAll({ env, gateway }) {
+  registerSettingsRun("reloadAllItems", async () => {
+    let items = 0, changed = 0, failed = 0;
+    for (const item of env.game.items?.contents ?? []) {
+      const rules = item._source?.flags?.[MODULE_ID]?.item;
+      if (!rules || typeof rules !== "object") continue;
+      items += 1;
+      const r = await saveForAll({ env, gateway, template: item, next: { rules, name: item.name, img: item.img }, oldRules: rules, force: true });
+      changed += r.changed;
+      failed += r.failed;
+    }
+    return { text: env.game.i18n.format("BUXA.Set.Action.reloadAllItems.Done", { items, changed, failed }) };
+  });
+}

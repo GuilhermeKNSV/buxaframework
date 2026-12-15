@@ -10,7 +10,9 @@ import { newCalculated } from "./calculated.mjs";
 /** Where each editable list lives in the config. */
 export const LISTS = Object.freeze({
   fields: ["fields"], resources: ["resources"], attributes: ["attributes"],
-  proficiencies: ["proficiencies", "entries"], tiers: ["rebirthTiers"], calculated: ["calculated"]
+  proficiencies: ["proficiencies", "entries"], tiers: ["rebirthTiers"], calculated: ["calculated"],
+  // Board 118 A: proficiency groups (Combat, Knowledge…).
+  profGroups: ["proficiencies", "groups"]
 });
 const LOCKED = { fields: ["name"], resources: ["hp", "mp"] };
 
@@ -18,6 +20,7 @@ const listOf = (cfg, key) => LISTS[key].reduce((o, k) => o[k], cfg);
 function withList(cfg, key, fn) {
   const out = deepClone(cfg);
   if (key === "calculated" && !Array.isArray(out.calculated)) out.calculated = [];
+  if (key === "profGroups" && !Array.isArray(out.proficiencies.groups)) out.proficiencies.groups = [];
   const path = LISTS[key];
   const parent = path.slice(0, -1).reduce((o, k) => o[k], out);
   parent[path.at(-1)] = fn(parent[path.at(-1)]);
@@ -38,6 +41,7 @@ export function addEntry(cfg, key) {
     if (key === "resources") return [...list, newResource(freeId(list, "res"), "New resource")];
     if (key === "attributes") return [...list, newAttribute(freeId(list, "attr"), "New attribute", "str")];
     if (key === "proficiencies") return [...list, newProficiency(freeId(list, "prof"), "New proficiency", "")];
+    if (key === "profGroups") return [...list, { id: freeId(list, "grp"), label: "New group" }];
     // ADR 0018: a named formula.
     if (key === "calculated") return [...list, newCalculated(freeId(list, "calc"))];
     if (key === "tiers") {
@@ -63,6 +67,8 @@ export function removeEntry(cfg, key, id) {
     if (out.otherStats.initiative.attributeId === id) out.otherStats.initiative.attributeId = "";
   }
   if (key === "resources" && out.otherStats.damageReduction.resourceId === id) out.otherStats.damageReduction.resourceId = "hp";
+  // A removed group lets its proficiencies go back to no group.
+  if (key === "profGroups") out.proficiencies.entries = out.proficiencies.entries.map((p) => (p.group === id ? { ...p, group: "" } : p));
   return out;
 }
 

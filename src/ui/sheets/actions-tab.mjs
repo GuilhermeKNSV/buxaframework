@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../../data/module.mjs";
-import { actionRows, newActionData, readAction, shownMark } from "../../core/items/actions.mjs";
+import { actionRows, readAction, shownMark } from "../../core/items/actions.mjs";
 import { readPlayedRules } from "../../core/items/played.mjs";
 import { explainUse } from "../base/use-why.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
@@ -10,7 +10,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 /**
  * The Actions tab on NPC, mob, boss and summon sheets (board 110 A, owner 2026-12-05). One row per action: name, dice,
  * click to edit (GM) or use (an owner), right-click for Use / Advantage / Disadvantage / Edit / Remove, drag a row onto
- * another NPC's Actions tab to copy it. "+ Action" makes a hidden action item and opens its Configure window.
+ * another NPC's Actions tab to copy it. Owner 2026-12-12: no "+ Action"; actions come from items dragged in (a
+ * mob-only skill is made for this).
  * Also "Show in actions" / "Remove from actions" on an NPC's inventory items (the inventory right-click menu).
  * deps: { env, itemUse, progression, openItemConfig(item) }
  */
@@ -40,16 +41,6 @@ export function createActionsTab({ env, itemUse, progression, openItemConfig }) 
     if (!item || !rules) return;
     const res = await itemUse.use(item, rules, once ? { once } : {});
     if (!res.ok) explainUse(res, L);
-  }
-
-  async function add(actor) {
-    try {
-      const [item] = await actor.createEmbeddedDocuments("Item", [newActionData(L("BUXA.Actions.NewName"), MODULE_ID)], { buxa: { via: "actions" } });
-      if (item) openItemConfig?.(item);
-    } catch (error) {
-      console.error("Buxa | action could not be made", error);
-      notices.warn(L("BUXA.Actions.Failed"));
-    }
   }
 
   /** A copy of an action dropped from another NPC (or a real item: it becomes an action of this one). */
@@ -101,7 +92,6 @@ export function createActionsTab({ env, itemUse, progression, openItemConfig }) 
     sheet.bxfScope.listen(el, "click", (e) => {
       const panel = e.target.closest?.("[data-bxf-actions]");
       if (!panel) return;
-      if (e.target.closest("[data-act-add]")) return void add(actorOf());
       const row = e.target.closest("[data-act-id]");
       if (!row) return;
       if (isGM()) { const item = actorOf().items.get(row.dataset.actId); if (item) openItemConfig?.(item); return; }

@@ -10,42 +10,49 @@
   .bxf .bxf-ps__dnaval b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/1 var(--bxf-font-sans); }
   .bxf .bxf-ps__dnaval b.is-none, .bxf .bxf-dna b.is-none { color: var(--bxf-ink-faint); font-weight: 500; }
 
-  .bxf .bxf-dna { display: flex; flex-direction: column; gap: 12px; padding: 14px; min-width: 0; }
-  .bxf .bxf-dna__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 8px; padding-top: 6px; }
+  /* Board 118 A: fields as one strip of squares; the collection as slim rows. */
+  .bxf .bxf-dna { display: flex; flex-direction: column; gap: 10px; padding: 14px; min-width: 0; }
+  .bxf .bxf-dna__cap { display: flex; align-items: center; gap: 10px; font: 600 11px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bxf-ink-muted); }
+  .bxf .bxf-dna__rule { flex: 1; height: 1px; background: var(--bxf-line); }
+  .bxf .bxf-dna__cap em { font-style: normal; letter-spacing: 0; text-transform: none; font-weight: 500; color: var(--bxf-ink-faint); }
+  .bxf .bxf-dna__fields { display: flex; flex-wrap: wrap; gap: 8px; }
   .bxf .window-content .bxf-dna__field {
-    position: relative; display: flex; align-items: center; gap: 10px; width: 100%; height: auto; min-width: 0; padding: 8px 10px 8px 8px;
-    border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); text-align: left; cursor: pointer;
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; width: 96px; height: auto; min-width: 0; padding: 8px 6px 7px;
+    border: 1px solid var(--bxf-line); border-top: 3px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); text-align: center; cursor: pointer;
   }
-  .bxf .window-content .bxf-dna__field.is-on { border-color: color-mix(in srgb, var(--r) 70%, var(--bxf-line-strong)); background: linear-gradient(90deg, color-mix(in srgb, var(--r) 16%, var(--bxf-surface-1)), var(--bxf-surface-1) 70%); }
-  .bxf .window-content .bxf-dna__field.is-locked { cursor: default; }
-  .bxf .window-content .bxf-dna__field:not(.is-locked):hover { border-color: var(--bxf-accent); }
-  .bxf .bxf-dna__flabel { position: absolute; top: -8px; left: 8px; padding: 0 5px; background: var(--bxf-surface-0); font: 700 10px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bxf-ink-muted); }
+  .bxf .window-content .bxf-dna__field.is-on { border-top-color: var(--r); background: linear-gradient(180deg, color-mix(in srgb, var(--r) 16%, var(--bxf-surface-1)), var(--bxf-surface-1) 70%); }
+  .bxf .window-content .bxf-dna__field:hover { border-color: var(--bxf-line-strong); }
+  .bxf .window-content .bxf-dna__field.is-picked { outline: 1px solid var(--bxf-accent); outline-offset: 0; }
+  .bxf .is-dna-dragging .bxf-dna__field:not(.is-locked) { outline: 1px dashed var(--bxf-accent); }
+  .bxf .bxf-dna__flabel { font: 700 10px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bxf-ink-muted); }
   .bxf .bxf-dna__field .bxf-dna__pic { width: 40px; height: 40px; border: 1px solid var(--r); }
   .bxf .bxf-dna__empty { flex: none; width: 40px; height: 40px; border: 1px dashed var(--bxf-line-strong); }
-  .bxf .bxf-dna__ftext { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-  .bxf .bxf-dna__ftext b { font: 700 15px var(--bxf-font-display); letter-spacing: 0.04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .bxf .bxf-dna__ftext em { font-style: normal; font-size: 11.5px; color: var(--bxf-ink-faint); }
-  .bxf .bxf-dna__field > i { flex: none; font-size: 11px; color: var(--bxf-ink-faint); }
+  .bxf .bxf-dna__field b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 12.5px var(--bxf-font-sans); }
+  .bxf .bxf-dna__lock { position: absolute; top: 6px; right: 6px; font-size: 9px; color: var(--bxf-ink-faint); }
 
   .bxf .bxf-dna__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-  .bxf .bxf-dna__cap { font: 600 11px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bxf-ink-muted); }
   .bxf .bxf-dna__find { flex: 1 1 160px; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 9px; height: 28px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-1); }
   .bxf .bxf-dna__find i { font-size: 12px; color: var(--bxf-ink-faint); }
   .bxf .bxf-dna__find input[data-dna-find] { flex: 1; min-width: 0; height: 26px; border: 0; background: none; padding: 0; color: var(--bxf-text-strong); font: 13px var(--bxf-font-sans); box-shadow: none; }
   .bxf .bxf-dna__say { margin: 0; font-size: 13px; color: var(--bxf-ink-muted); }
 
-  .bxf .bxf-dna__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
-  .bxf .bxf-dna__card {
-    display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 10px 8px; text-align: center; cursor: default;
-    border: 1px solid color-mix(in srgb, var(--r) 45%, var(--bxf-line)); background: radial-gradient(ellipse at top, color-mix(in srgb, var(--r) 14%, var(--bxf-surface-1)), var(--bxf-surface-0) 75%);
+  .bxf .bxf-dna__list { display: flex; flex-direction: column; }
+  .bxf .window-content .bxf-dna__row {
+    display: flex; align-items: center; gap: 10px; width: 100%; height: auto; min-width: 0; padding: 6px 8px; border: 0; border-bottom: 1px solid var(--bxf-line); border-radius: 0;
+    background: none; text-align: left; cursor: default; color: var(--bxf-text-body);
   }
-  .bxf .bxf-dna__card.is-active { box-shadow: inset 0 0 0 1px var(--r), 0 0 12px color-mix(in srgb, var(--r) 35%, transparent); }
-  .bxf .bxf-dna__card:focus-visible { outline: 2px solid var(--bxf-accent); outline-offset: 1px; }
-  .bxf .bxf-dna__card .bxf-dna__pic { width: 56px; height: 56px; margin-bottom: 4px; border: 1px solid var(--r); }
-  .bxf .bxf-dna__card b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px var(--bxf-font-display); letter-spacing: 0.04em; }
-  .bxf .bxf-dna__rar { font-size: 11px; color: var(--bxf-ink-faint); }
-  .bxf .bxf-dna__fits { font-size: 11px; color: var(--bxf-ink-muted); overflow-wrap: anywhere; }
-  .bxf .bxf-dna__act { margin-top: 3px; padding: 1px 6px; border: 1px solid var(--r); background: color-mix(in srgb, var(--r) 30%, var(--bxf-surface-0)); font: 700 10px var(--bxf-font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--bxf-text-strong); }
+  .bxf .window-content .bxf-dna__row.can-put, .bxf .window-content .bxf-dna__row.is-clear { cursor: pointer; }
+  .bxf .window-content .bxf-dna__row.can-put:hover, .bxf .window-content .bxf-dna__row.is-clear:hover { background: var(--bxf-surface-2); }
+  .bxf .bxf-dna__row.is-active { opacity: 0.6; }
+  .bxf .bxf-dna__row:focus-visible { outline: 2px solid var(--bxf-accent); outline-offset: -2px; }
+  .bxf .bxf-dna__row .bxf-dna__pic { width: 30px; height: 30px; border: 1px solid var(--r); }
+  .bxf .bxf-dna__row.is-clear .bxf-dna__empty { width: 30px; height: 30px; }
+  .bxf .bxf-dna__rtext { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .bxf .bxf-dna__rtext b, .bxf .bxf-dna__row.is-clear b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 13.5px var(--bxf-font-sans); }
+  .bxf .bxf-dna__rtext small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--bxf-ink-faint); }
+  .bxf .bxf-dna__tag { flex: none; padding: 0 6px; border: 1px solid var(--r); color: var(--bxf-text-body); font: 700 10px/16px var(--bxf-font-sans); letter-spacing: 0.06em; text-transform: uppercase; }
+  .bxf .bxf-dna__tag.is-fits { border-color: var(--bxf-accent); color: var(--bxf-accent); }
+  .bxf .bxf-dna__tag.is-temp { border-color: var(--bxf-line-strong); color: var(--bxf-ink-muted); text-transform: none; letter-spacing: 0; }
 }
 
 @layer bxf.features {
@@ -66,19 +73,23 @@
 }
 
 @layer bxf.features {
-  /* Configure → DNA rows (ADR 0017 phase 2): two lines of plain choices per DNA. */
-  .bxf .bxf-dnag { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; margin-bottom: 8px; }
-  .bxf .bxf-dnag__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
-  .bxf .window-content .bxf-dnag__row > select { width: auto; max-width: 100%; flex: 0 1 auto; min-width: 0; }
-  .bxf .window-content .bxf-dnag__row > select.bxf-dnag__dna { flex: 1 1 180px; font-weight: 600; }
-  .bxf .window-content .bxf-dnag__row > input[type=number] { width: 64px; height: 30px; flex: none; }
-  .bxf .bxf-dnag__into { font-size: 12.5px; color: var(--bxf-ink-muted); }
-  .bxf .window-content .bxf-dnag__del { flex: none; width: 28px; height: 28px; margin-left: auto; padding: 0; border: 1px solid transparent; background: none; color: var(--bxf-ink-faint); }
+  /* Configure → DNA (ADR 0017 phase 2; 2026-12-12 rework): one block per row, its kind's colour on the edge. */
+  .bxf .bxf-dnag { --k: var(--bxf-valid); display: flex; flex-direction: column; gap: 6px; min-width: 0; margin-bottom: 8px; padding: 8px 12px 10px; border: 1px solid var(--bxf-line); border-left: 3px solid var(--k); background: var(--bxf-surface-1); }
+  .bxf .bxf-dnag--evolve { --k: var(--bxf-accent); }
+  .bxf .bxf-dnag--take { --k: var(--bxf-invalid); }
+  .bxf .bxf-dnag__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+  .bxf .bxf-dnag__k { margin-right: auto; font: 700 11.5px var(--bxf-font-display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--k); }
+  .bxf .bxf-dnag__line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
+  .bxf .bxf-dnag__lbl, .bxf .bxf-dnag .bxf-gscope__lbl { flex: 0 0 64px; font: 700 11px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bxf-ink-faint); }
+  .bxf .window-content .bxf-dnag__line > select { width: auto; max-width: 100%; flex: 0 1 auto; min-width: 0; }
+  .bxf .window-content .bxf-dnag__line > select.bxf-dnag__dna { flex: 1 1 180px; font-weight: 600; }
+  .bxf .bxf-config .bxf-dnag__line > input.bxf-num { flex: 0 0 56px; width: 56px; }
+  .bxf .bxf-dnag__dim { font-size: 12px; color: var(--bxf-ink-faint); }
+  .bxf .bxf-dnag__note { margin: 0; font-size: 12.5px; color: var(--bxf-ink-muted); }
+  .bxf .window-content .bxf-dnag__del { flex: none; width: 28px; height: 28px; padding: 0; border: 1px solid transparent; background: none; color: var(--bxf-ink-faint); cursor: pointer; }
   .bxf .window-content .bxf-dnag__del:hover { color: var(--bxf-invalid); border-color: var(--bxf-line-strong); }
   .bxf .bxf-dnag__err { margin: 0; font-size: 12px; color: var(--bxf-invalid); }
-}
-@layer bxf.features {
-  .bxf .window-content .bxf-btn.bxf-dnag__add { align-self: flex-start; flex: none; height: 30px; padding: 0 14px; width: auto; }
+  @container (max-width: 700px) { .bxf .bxf-dnag__lbl, .bxf .bxf-dnag .bxf-gscope__lbl { flex-basis: 100%; } }
 }
 @layer bxf.features {
   /* Phase 2: a temporary DNA's mark under its picture (dashed, cool colour: it will go away). */
@@ -88,8 +99,6 @@
 
 @layer bxf.features {
   /* Phase 3: the GM's DNA settings button in the sheet's title bar. */
-  .bxf .window-header .bxf-dna-gm { display: inline-flex; align-items: center; gap: 6px; width: auto; height: 24px; padding: 0 9px; margin-left: 8px; border: 1px solid color-mix(in srgb, var(--bxf-accent) 55%, transparent); border-radius: 0; background: none; color: var(--bxf-accent); font: 600 11.5px var(--bxf-font-sans); letter-spacing: 0.03em; text-transform: none; }
-  .bxf .window-header .bxf-dna-gm:hover { background: color-mix(in srgb, var(--bxf-accent) 15%, transparent); }
 
   /* The DNA settings window (phase 3). */
   .bxf .bxf-dnas { display: flex; flex-direction: column; gap: 14px; padding: 14px; min-width: 0; }

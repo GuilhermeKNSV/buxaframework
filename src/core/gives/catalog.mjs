@@ -13,14 +13,14 @@
 import { readCategories, CAT_FIELDS } from "../categories/categories.mjs";
 
 // Owner 2026-12-05: armor class is gone (core/gives/retired.mjs turns old AC into damage reduction).
-export const STAT_KEYS = Object.freeze(["speed", "initiative", "damageReduction", "damageDealt", "damageTaken"]);
+export const STAT_KEYS = Object.freeze(["speed", "initiative", "damageReduction", "damageDealt", "damageTaken", "effectResist"]);
 /**
  * Stats where only a flat amount makes sense (a percent of AC or speed has no clear base). Damage dealt and taken are
  * already percents: their amount is "+5" = 5% more (negative = less); they change hits applied through dnd5e.
  */
-export const FLAT_ONLY = new Set(["stat:ac", "stat:speed", "stat:initiative", "stat:damageDealt", "stat:damageTaken"]);
+export const FLAT_ONLY = new Set(["stat:ac", "stat:speed", "stat:initiative", "stat:damageDealt", "stat:damageTaken", "stat:effectResist"]);
 /** Stats whose amount reads as a percent. */
-export const PERCENT_STAT = new Set(["stat:damageDealt", "stat:damageTaken"]);
+export const PERCENT_STAT = new Set(["stat:damageDealt", "stat:damageTaken", "stat:effectResist"]);
 
 const SVG = (n) => `icons/svg/${n}.svg`;
 const ABILITY_ICON = { str: "sword", dex: "wingfoot", con: "regen", int: "book", wis: "eye", cha: "sound" };
@@ -31,7 +31,8 @@ export const BUILTIN_STAT = Object.freeze({
   initiative: { icon: SVG("lightning"), color: "#f2ca43" },
   damageReduction: { icon: SVG("mage-shield"), color: "#9098a6" },
   damageDealt: { icon: SVG("sword"), color: "#e07a7a" },
-  damageTaken: { icon: SVG("blood"), color: "#c04848" }
+  damageTaken: { icon: SVG("blood"), color: "#c04848" },
+  effectResist: { icon: SVG("aura"), color: "#8fc0a0" }
 });
 const CAT_ICON = { damage: "sword", healing: "heal", roll: "d20", cost: "coins" };
 const PROF_COLOR = "#d9b25a";

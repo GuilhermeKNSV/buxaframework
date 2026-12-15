@@ -1,0 +1,36 @@
+{{!-- Configure → Stacks (board 68 C; 2026-12-12 rework): rows read top to bottom when the item is used, each as
+labelled lines with its kind's colour on the edge. Context: stk (ui/apps/item-stack-config). --}}
+{{#*inline "bxf-stk-pick"}}<button type="button" class="bxf-fx__into" data-stk="pick" data-path="{{base}}{{tail}}"{{#if picked}} style="--gc: {{picked.color}}"{{/if}}>{{#if picked}}<img src="{{picked.img}}" alt=""><span>{{picked.name}}</span>{{else}}<i class="fa-solid fa-plus" inert></i><span>{{localize "BUXA.ItemStacks.Pick"}}</span>{{/if}}</button>{{/inline}}
+{{#*inline "bxf-stk-seg"}}<div class="bxf-seg bxf-seg--sm">{{#each this}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>{{/inline}}
+<div class="bxf-card2 bxf-fn-stacks bxf-stk">
+  <div class="bxf-card2__head"><div class="bxf-card2__titles"><div class="bxf-card2__title">{{localize "BUXA.ItemStacks.Title"}}</div><div class="bxf-config__desc">{{localize "BUXA.ItemStacks.Desc"}}</div></div></div>
+  {{#each stk.rows}}
+  <div class="bxf-stkrow bxf-stkrow--{{kind}}{{#if showOnly}} is-showonly{{/if}}">
+    <header class="bxf-stkrow__head"><span class="bxf-stkrow__k">{{label}}</span>
+      <span class="bxf-stkrow__acts"><button type="button" class="bxf-seg__opt bxf-stkrow__show{{#if showOnly}} is-on{{/if}}" data-stk="show" data-i="{{i}}" aria-pressed="{{#if showOnly}}true{{else}}false{{/if}}">{{localize "BUXA.Common.ShowOnly"}}</button>{{#if i}}<button type="button" class="bxf-ibtn" data-stk="up" data-i="{{i}}" aria-label="{{localize "BUXA.ItemStacks.Up"}}"><i class="fa-solid fa-arrow-up" inert></i></button>{{/if}}<button type="button" class="bxf-ibtn" data-stk="remove" data-i="{{i}}" aria-label="{{localize "BUXA.Config.Remove"}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></span></header>
+    {{#if isNeed}}
+    <div class="bxf-stkrow__line"><span class="bxf-stkrow__lbl">{{localize "BUXA.ItemStacks.Lbl.who"}}</span>{{> bxf-stk-seg who}}</div>
+    <div class="bxf-stkrow__line"><span class="bxf-stkrow__lbl">{{localize "BUXA.ItemStacks.Lbl.has"}}</span>{{> bxf-stk-pick base=p tail=".uuid" picked=picked}}{{> bxf-stk-seg cmp}}<input type="text" class="bxf-num" data-path="{{p}}.n" data-type="int" value="{{n}}" inputmode="numeric" aria-label="{{localize "BUXA.ItemStacks.Count"}}"></div>
+    <div class="bxf-stkrow__line"><span class="bxf-stkrow__lbl">{{localize "BUXA.ItemStacks.Lbl.ifNot"}}</span>{{> bxf-stk-seg ifNot}}</div>
+    {{/if}}
+    {{#if isTake}}
+    <div class="bxf-stkrow__line"><span class="bxf-stkrow__lbl">{{localize "BUXA.ItemStacks.Lbl.take"}}</span><input type="text" class="bxf-num" data-path="{{p}}.n" data-type="int" value="{{n}}" inputmode="numeric" aria-label="{{localize "BUXA.ItemStacks.Count"}}">{{> bxf-stk-pick base=p tail=".uuid" picked=picked}}<span class="bxf-stkrow__dim">{{localize "BUXA.ItemStacks.ZeroAll"}}</span></div>
+    <div class="bxf-stkrow__line"><span class="bxf-stkrow__lbl">{{localize "BUXA.ItemStacks.Lbl.from"}}</span>{{> bxf-stk-seg who}}</div>
+    {{/if}}
+    {{#if isGive}}
+    <div class="bxf-stkrow__line"><span class="bxf-stkrow__lbl">{{localize "BUXA.ItemStacks.Lbl.give"}}</span><input type="text" class="bxf-num" data-path="{{p}}.n" data-type="int" value="{{n}}" inputmode="numeric" aria-label="{{localize "BUXA.ItemStacks.Count"}}">{{> bxf-stk-pick base=p tail=".uuid" picked=picked}}</div>
+    <div class="bxf-stkrow__line"><span class="bxf-stkrow__lbl">{{localize "BUXA.ItemStacks.Lbl.to"}}</span>{{> bxf-stk-seg who}}</div>
+    <div class="bxf-stkrow__line"><span class="bxf-stkrow__lbl">{{localize "BUXA.ItemStacks.Lbl.when"}}</span>{{> bxf-stk-seg on}}<span class="bxf-stkrow__dim">{{localize "BUXA.ItemStacks.Chance"}}</span><input type="text" class="bxf-num" data-path="{{p}}.chance" data-type="int" value="{{chance}}" inputmode="numeric" aria-label="{{localize "BUXA.ItemStacks.Chance"}}"><span class="bxf-stkrow__dim">%</span></div>
+    {{/if}}
+    {{#if isIf}}
+    <div class="bxf-stkrow__line"><span class="bxf-stkrow__lbl">{{localize "BUXA.ItemStacks.Lbl.who"}}</span>{{> bxf-stk-seg who}}</div>
+    <div class="bxf-stkrow__line"><span class="bxf-stkrow__lbl">{{localize "BUXA.ItemStacks.Lbl.has"}}</span>{{> bxf-stk-pick base=p tail=".uuid" picked=picked}}{{> bxf-stk-seg cmp}}<input type="text" class="bxf-num" data-path="{{p}}.n" data-type="int" value="{{n}}" inputmode="numeric" aria-label="{{localize "BUXA.ItemStacks.Count"}}"></div>
+    <div class="bxf-stkrow__line"><span class="bxf-stkrow__lbl">{{localize "BUXA.ItemStacks.Lbl.then"}}</span>{{> bxf-stk-seg then}}
+      {{#if damage}}<input type="text" class="bxf-fx__dice" data-path="{{p}}.then.formula" value="{{formula}}" maxlength="20" aria-label="{{localize "BUXA.Fx.Formula"}}"><button type="button" class="bxf-seg__opt bxf-stkrow__per{{#if per}} is-on{{/if}}" data-stk="per" data-i="{{i}}" aria-pressed="{{#if per}}true{{else}}false{{/if}}">{{localize "BUXA.ItemStacks.PerStack"}}</button>{{/if}}
+      {{#if give}}<input type="text" class="bxf-num" data-path="{{p}}.then.n" data-type="int" value="{{thenN}}" inputmode="numeric" aria-label="{{localize "BUXA.ItemStacks.Count"}}">{{> bxf-stk-pick base=p tail=".then.uuid" picked=thenPicked}}{{/if}}</div>
+    {{/if}}
+    {{#if scope}}{{> bxf-group-scope scope}}{{/if}}
+  </div>
+  {{/each}}
+  {{#if stk.can}}<div class="bxf-grp__adds bxf-stk__adds">{{#each stk.add}}<button type="button" class="bxf-grp__add" data-stk="add" data-kind="{{kind}}">＋ {{label}}</button>{{/each}}</div>{{/if}}
+</div>

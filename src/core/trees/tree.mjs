@@ -183,16 +183,26 @@ export function readTree(flag) {
     // Board 91: the whole tree shows only N nodes ahead.
     fog: readFog(flag.fog),
     look: pick(flag.look, LOOKS, "framed"), refunds: pick(flag.refunds, REFUNDS, "players"), progress: pick(flag.progress, PROGRESS, "individual"),
+    // Owner 2026-12-12: the tree's own points are the first point type ("Points" unless renamed). Removing them
+    // (on: false) turns every way of earning them off, so only the other point types are left.
     earn: {
-      levels: { on: e.levels?.on !== false, every: int(e.levels?.every, 1, TREE_LIMITS.every, 1), points: int(e.levels?.points, 1, TREE_LIMITS.points, 1) },
-      gm: e.gm !== false,
-      item: { on: e.item?.on === true, uuids: (Array.isArray(e.item?.uuids) ? e.item.uuids : []).filter(uuid).slice(0, 20) }
+      on: e.on !== false, name: str(e.name, TREE_LIMITS.name), img: str(e.img, 400), color: color(e.color, ""),
+      levels: { on: e.on !== false && e.levels?.on !== false, every: int(e.levels?.every, 1, TREE_LIMITS.every, 1), points: int(e.levels?.points, 1, TREE_LIMITS.points, 1) },
+      gm: e.on !== false && e.gm !== false,
+      item: { on: e.on !== false && e.item?.on === true, uuids: (Array.isArray(e.item?.uuids) ? e.item.uuids : []).filter(uuid).slice(0, 20) }
     },
     assigned: (Array.isArray(flag.assigned) ? flag.assigned : []).filter((x) => typeof x === "string" && x).slice(0, 200),
     nodes, links, groups, currencies, unlockItems: uuids(flag.unlockItems), resetItems: uuids(flag.resetItems),
     builds: { on: flag.builds?.on !== false, swap: pick(flag.builds?.swap, SWAPS, "free"), items: uuids(flag.builds?.items) }
   };
 }
+
+/** Whether the tree's own points can be earned at all (not removed, and at least one way to earn them is on). */
+export const basePointsOn = (tree) => tree.earn?.on !== false && (tree.earn?.levels?.on === true || tree.earn?.gm === true || tree.earn?.item?.on === true);
+/** The point type a new rank costs: the tree's own points while they can be earned, else its first point type. */
+export const defaultCur = (tree) => (basePointsOn(tree) || !tree.currencies?.length ? "" : tree.currencies[0].id);
+/** The shown name of the tree's own points. */
+export const basePointsName = (tree, fallback = "Points") => tree.earn?.name || fallback;
 
 /** Problems that block saving a tree from the editor (the reader silently drops these; the editor says them). */
 export function treeProblems(tree) {

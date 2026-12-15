@@ -9,6 +9,7 @@
 import { isPlainObject } from "../deep.mjs";
 import { readTrack, TRACK_VERSION } from "../sound/tracks.mjs";
 import { thumbOf } from "../items/thumb.mjs";
+import { readStamp } from "../tokens/stamp.mjs";
 
 export const LOOKS_VERSION = 1;
 export const LOOK_LIMITS = Object.freeze({ cards: 24, name: 40 });
@@ -46,7 +47,11 @@ export function readCard(c) {
     subtitle: typeof c.subtitle === "string" ? c.subtitle.trim().slice(0, SUBTITLE_MAX) : "",
     charName: typeof c.charName === "string" ? c.charName.trim().slice(0, CHAR_NAME_MAX) : "",
     // Board 92: how the full body sits in the combat banner (zoom, x, y, turn; core/items/thumb), or null (top centre).
-    banner: isPlainObject(c.banner) ? thumbOf({ thumb: c.banner }) : null
+    banner: isPlainObject(c.banner) ? thumbOf({ thumb: c.banner }) : null,
+    // Owner 2026-12-14: a picture of its own for the combat tracker ("" = the full body), framed by `banner`.
+    tracker: path(c.tracker),
+    // Owner 2026-12-12: how this look's token was stamped (core/tokens/stamp), or null.
+    stamp: readStamp(c.stamp)
   };
 }
 
@@ -101,7 +106,7 @@ export function applyLook(flag, a) {
     }
     case "set": {
       const c = find(a.id);
-      if (!c || !["name", "token", "art", "anim", "show", "subtitle", "charName"].includes(a.field)) return { ok: false, reason: "missing" };
+      if (!c || !["name", "token", "art", "anim", "show", "subtitle", "charName", "tracker"].includes(a.field)) return { ok: false, reason: "missing" };
       const next = readCard({ ...c, [a.field]: a.value });
       if (a.field === "anim" && next.anim !== a.value) return { ok: false, reason: "bad-anim" };
       Object.assign(c, next);
@@ -125,6 +130,14 @@ export function applyLook(flag, a) {
       const c = find(a.id);
       if (!c) return { ok: false, reason: "missing" };
       c.banner = isPlainObject(a.value) ? thumbOf({ thumb: a.value }) : null;
+      return { ok: true, looks: { ...l, cards } };
+    }
+    case "stamp": {
+      // The token stamper saved this look's token: the stamp, and the picture it made.
+      const c = find(a.id);
+      const st = readStamp(a.value);
+      if (!c || !st?.token) return { ok: false, reason: "missing" };
+      Object.assign(c, { stamp: st, token: st.token });
       return { ok: true, looks: { ...l, cards } };
     }
     case "wear": {
@@ -236,4 +249,28 @@ export function withActorShowcase(flag, patch) {
 export function showcaseOf(flag, fallback = "") {
   const s = readActorShowcase(flag);
   return { img: s.img || fallback, fit: s.fit, subtitle: s.subtitle, music: s.music, duck: s.duck, after: s.after };
+}
+
+/**
+ * Custom tracker (owner 2026-12-14, Character images): actor flag `tracker` = { schemaVersion, img, banner } — a picture
+ * of its own for the combat tracker and how it sits there (core/items/thumb). An empty img means it is off.
+ */
+export const TRACKER_VERSION = 1;
+export function readTracker(flag) {
+  if (!isPlainObject(flag) || flag.schemaVersion !== TRACKER_VERSION) return { img: "", banner: null };
+  return { img: path(flag.img), banner: isPlainObject(flag.banner) ? thumbOf({ thumb: flag.banner }) : null };
+}
+export const withTracker = (img, banner) => ({ schemaVersion: TRACKER_VERSION, img: path(img), banner: isPlainObject(banner) ? thumbOf({ thumb: banner }) : null });
+
+/**
+ * What the combat tracker shows for an actor: the worn look's own tracker picture (else its full body) with the look's
+ * framing; wearing no look, the character's custom tracker picture when one is set. flags: the module's flags.
+ * → { img, banner (thumb | null) }
+ */
+export function trackerOf(flags, actorImg = "") {
+  const l = readLooks(flags?.looks);
+  const card = l.worn ? l.cards.find((c) => c.id === l.worn) : null;
+  if (card) return { img: card.tracker || actorImg, banner: card.banner };
+  const t = readTracker(flags?.tracker);
+  return t.img ? { img: t.img, banner: t.banner } : { img: actorImg, banner: null };
 }

@@ -40,11 +40,43 @@
   .bxf .bxf-msg__what { overflow: hidden; color: var(--c); font: 600 11px var(--bxf-font-sans); white-space: nowrap; text-overflow: ellipsis; }
   .bxf .bxf-msg__more .bxf-msg__what { color: var(--bxf-ink-muted); }
   .bxf .bxf-msg__dice { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+  /* Board 120 A: a result the GM changed: the rolled number struck through, then each change. */
+  .bxf .bxf-msg__adj { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; font: 600 11.5px var(--bxf-font-sans); color: var(--bxf-ink-muted); }
+  .bxf .bxf-msg__adj .is-was { text-decoration: line-through; color: var(--bxf-ink-faint); }
+  .bxf .bxf-msg__adj .is-up { color: var(--bxf-valid); }
+  .bxf .bxf-msg__adj .is-down, .bxf .bxf-msg__adj .is-set, .bxf .bxf-msg__adj .is-dr { color: var(--bxf-ink); }
+
+  /* The GM's panel beside a result (right-click the tile). */
+  .bxf.bxf-radj { position: fixed; z-index: 10000; width: 228px; display: flex; flex-direction: column; padding-bottom: 4px; font-family: var(--bxf-font-sans); color: var(--bxf-ink);
+    background: color-mix(in srgb, var(--bxf-surface-0) 97%, transparent); border: 1px solid var(--bxf-line-strong); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55); }
+  .bxf.bxf-radj[hidden] { display: none; }
+  .bxf.bxf-radj button { width: auto; height: auto; min-height: 0; margin: 0; padding: 0; border-radius: 0; box-shadow: none; line-height: 1; font-family: var(--bxf-font-sans); cursor: pointer; }
+  .bxf.bxf-radj .bxf-radj__top { display: flex; align-items: center; gap: 3px; padding: 8px 8px 6px; }
+  .bxf.bxf-radj .bxf-radj__st { width: 32px; height: 26px; border: 1px solid var(--bxf-line-strong); background: var(--bxf-surface-1); color: var(--bxf-ink); font: 600 12px var(--bxf-font-sans); transition: border-color 0.12s; }
+  .bxf.bxf-radj .bxf-radj__st:hover { border-color: var(--bxf-accent); }
+  .bxf.bxf-radj .bxf-radj__n { flex: 1; text-align: center; font: 700 26px var(--bxf-font-display); line-height: 1; color: var(--bxf-ink); }
+  .bxf.bxf-radj .bxf-radj__in { margin: 0 8px 8px; width: auto; height: 26px; padding: 0 7px; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: var(--bxf-surface-1); color: var(--bxf-ink); font: 500 12.5px var(--bxf-font-sans); }
+  .bxf.bxf-radj .bxf-radj__in:focus { outline: none; border-color: var(--bxf-accent); box-shadow: none; }
+  .bxf.bxf-radj .bxf-radj__cap { padding: 6px 8px 4px; border-top: 1px solid var(--bxf-line); font: 600 11px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bxf-ink-muted); }
+  .bxf.bxf-radj .bxf-radj__pr { display: flex; align-items: center; gap: 7px; padding: 5px 8px; border: 0; border-top: 1px solid color-mix(in srgb, var(--bxf-line) 60%, transparent); background: none;
+    color: var(--bxf-ink); font: 500 12.5px var(--bxf-font-sans); text-align: left; transition: background-color 0.12s; }
+  .bxf.bxf-radj .bxf-radj__pr:hover { background: var(--bxf-surface-1); }
+  .bxf.bxf-radj .bxf-radj__pr.is-on { background: color-mix(in srgb, var(--bxf-accent) 16%, transparent); box-shadow: inset 3px 0 0 var(--bxf-accent); }
+  .bxf.bxf-radj .bxf-radj__pr img { width: 20px; height: 20px; border: 1px solid var(--bxf-line-strong); object-fit: cover; }
+  .bxf.bxf-radj .bxf-radj__pr span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf.bxf-radj .bxf-radj__pr small { color: var(--bxf-ink-faint); font-size: 11.5px; }
+  .bxf.bxf-radj .bxf-radj__pr b { min-width: 26px; text-align: right; font: 700 15px var(--bxf-font-display); }
+  .bxf.bxf-radj .bxf-radj__none { margin: 0; padding: 6px 8px; color: var(--bxf-ink-faint); font-size: 12px; }
+  .bxf.bxf-radj .bxf-radj__reset { align-self: flex-start; margin: 4px 8px 2px; padding: 3px 0; border: 0; background: none; color: var(--bxf-ink-muted); font-size: 12px; }
+  .bxf.bxf-radj .bxf-radj__reset:hover { color: var(--bxf-ink); }
   .bxf .bxf-msg__die { display: flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 3px; box-sizing: border-box; background: var(--bxf-surface-2); box-shadow: inset 0 0 0 1px var(--bxf-line-strong); color: white; font: 800 13px/1 var(--bxf-font-display); }
   .bxf.bxf-msg.is-damage .bxf-msg__die { background: color-mix(in srgb, var(--bxf-invalid) 28%, var(--bxf-surface-1)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bxf-invalid) 60%, transparent); }
   .bxf.bxf-msg.is-nat20 .bxf-msg__die:not(.is-drop) { background: color-mix(in srgb, var(--bxf-rarity-legendary) 32%, var(--bxf-surface-1)); box-shadow: inset 0 0 0 1px var(--bxf-rarity-legendary); }
   .bxf .bxf-msg__die.is-drop { opacity: 0.35; }
   .bxf .bxf-msg__mod { padding: 0 5px; box-shadow: inset 0 0 0 1px var(--bxf-line-strong); color: var(--bxf-ink-muted); font: 700 11px/18px var(--bxf-font-sans); }
+  .bxf .bxf-msg__term { padding: 0 2px 0 0; color: var(--bxf-ink-muted); font: 700 11px/18px var(--bxf-font-sans); }
+  .bxf .bxf-msg__term:not(:first-child) { margin-left: 4px; }
+  .bxf .bxf-msg__eq { padding: 0 4px; color: var(--bxf-text-strong); font: 800 12px/18px var(--bxf-font-sans); }
   /* Buxa's item line inside the card: compact, upright. */
   .bxf .bxf-msg__use .bxf.bxf-usecard { margin: 0; padding: 3px 0 3px 7px; border-left-width: 2px; font-size: 11.5px; font-style: normal; }
   .bxf .bxf-msg__use .bxf-usecard__title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -62,12 +94,7 @@
   .bxf.bxf-roll-mark.is-heal { --c: var(--bxf-valid); }
   .bxf.bxf-roll-label { position: fixed; z-index: 10001; translate: -50% -100%; padding: 2px 9px; pointer-events: none; background: color-mix(in srgb, var(--bxf-surface-0) 92%, transparent); box-shadow: inset 3px 0 0 var(--bxf-invalid); color: white; font: 700 12px var(--bxf-font-sans); white-space: nowrap; }
   .bxf.bxf-roll-label.is-heal { box-shadow: inset 3px 0 0 var(--bxf-valid); }
-  .bxf.bxf-roll-heal { position: fixed; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-sizing: border-box; pointer-events: none;
-    background: color-mix(in srgb, var(--bxf-valid) 18%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--bxf-valid) 70%, transparent);
-    color: white; font: 700 10px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; animation: bxf-roll-heal-in 0.2s cubic-bezier(.2, .9, .3, 1); }
-  .bxf.bxf-roll-heal b { font: 800 18px var(--bxf-font-display); letter-spacing: 0; }
-  .bxf.bxf-roll-heal.is-on { background: color-mix(in srgb, var(--bxf-valid) 32%, transparent); box-shadow: inset 0 0 0 2px var(--bxf-valid), 0 0 16px color-mix(in srgb, var(--bxf-valid) 55%, transparent); }
-  @keyframes bxf-roll-heal-in { from { opacity: 0; scale: 0.8; } }
+  .bxf.bxf-roll-label small { margin-left: 8px; font: 600 10px var(--bxf-font-sans); color: var(--bxf-ink-muted); }
 }
 /* Hide rolls (owner 2026-12-02): what players see of a hidden roll, and the GM's mark on it. */
 @layer bxf.features {

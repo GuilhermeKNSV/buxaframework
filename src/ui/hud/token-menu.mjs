@@ -1,15 +1,15 @@
+import { fillEmptyDice } from "../../core/dice/fill-empty.mjs";
 import { TEMPLATE_ROOT } from "../../data/module.mjs";
 import { parseAmount, parseBonus, planChange, quickSteps } from "../../core/hud/amounts.mjs";
 import { buildTokenCard } from "./token-menu-context.mjs";
 import { notices } from "../base/notices.mjs";
 import { setResourceValue } from "../base/hp-drop.mjs";
 
-const MODE_KEY = "bxf.tokenMenu.mode";
 const pathOf = (icon) => (typeof icon?.path === "string" && icon.path.trim() ? icon.path.trim() : typeof icon === "string" ? icon : "");
 
 /**
  * The token card (board 72 A, owner pick 2026-11-22). Right-clicking a token opens it beside the token instead of
- * Foundry's token HUD: name, Damage / Set, one bar per Buxa resource with quick buttons, a field to type in (−12, +5,
+ * Foundry's token HUD: name, one bar per Buxa resource with quick buttons, a field to type in (−12, +5,
  * =30, 2d6) and the mouse wheel (±1). "⋯" opens Foundry's own HUD. The GM gets it on every token; a player on the
  * tokens they own. Several selected tokens: one card, changes go to all of them.
  * Damage / heal on a resource linked to dnd5e HP goes through Actor5e#applyDamage (temp HP, damage reduction,
@@ -34,8 +34,6 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
   let wheel = null;
 
   const isGM = () => env.game.user?.isGM === true;
-  const readMode = () => { try { return env.localStorage?.getItem(MODE_KEY) === "set" ? "set" : "damage"; } catch { return "damage"; } };
-  const saveMode = (m) => { try { env.localStorage?.setItem(MODE_KEY, m); } catch { /* private window: per session */ } };
 
   /** The actors behind the tokens (a linked actor on two tokens counts once), with what this user may change. */
   function entriesOf(tokens) {
@@ -84,6 +82,7 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
       L, F, isGM: isGM(), canHud: true, mode: state.mode, open: state.open, typed: state.typed, steps: quickSteps(steps()),
       chips: panels?.chips(state.tokens, state.panel) ?? [], kill: killOf(state.tokens)
     });
+    view.quick = panels?.quick?.(state.tokens) ?? [];
     state.open = view.bars.find((b) => b.open)?.id ?? null;
     const one = entries.length === 1 && actions?.shows(entries[0].actor) ? entries[0].actor : null;
     const acts = one ? actions.rows(one).filter((a) => a.usable) : [];
@@ -112,7 +111,8 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
     const sel = (env.canvas?.tokens?.controlled ?? []).filter((t) => t.actor);
     const tokens = sel.includes(token) ? [token, ...sel.filter((t) => t !== token)] : [token];
     if (!entriesOf(tokens).length) return false;
-    state = { tokens, mode: readMode(), open: state?.tokens?.[0] === token ? state.open : null, typed: "", panel: null, bonus: null };
+    // Owner 2026-12-13: no Damage / Set switch ("it doesnt even change anything"): typed "=30" sets, the rest is a change.
+    state = { tokens, mode: "damage", open: state?.tokens?.[0] === token ? state.open : null, typed: "", panel: null, bonus: null };
     render();
     return true;
   }
@@ -144,7 +144,7 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
     if (!state || !parsed?.ok) return;
     let amount = parsed.number;
     if (parsed.dice) {
-      try { amount = (await new env.Roll(parsed.dice).evaluate()).total; } catch { return notices.warn(L("BUXA.TokenMenu.BadAmount")); }
+      try { amount = fillEmptyDice(await new env.Roll(parsed.dice).evaluate()).total; } catch { return notices.warn(L("BUXA.TokenMenu.BadAmount")); }
     }
     if (!state) return;
     const mode = state.mode;
@@ -175,8 +175,6 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
   box.addEventListener("click", (e) => {
     if (!state) return;
     const t = e.target;
-    const mode = t.closest("[data-tm-mode]");
-    if (mode) { state.mode = mode.dataset.tmMode; saveMode(state.mode); return render(); }
     const step = t.closest("[data-tm-step]");
     if (step) {
       const n = Number(step.dataset.tmStep);
@@ -191,6 +189,8 @@ export function createTokenMenu({ env, progression, float = () => {}, steps = ()
     if (t.closest("[data-tm='kill']")) return onKill(state.tokens, close);
     const act = t.closest("[data-tm-act]");
     if (act && !t.closest("input")) return actions?.use(state.entries?.[0]?.actor, act.dataset.tmAct);
+    // The GM's quick row (combat, initiative, sheet) runs like the GM panel's rows.
+    if (t.closest("[data-tm-quick]")) return panels?.act(e, state.tokens).then((again) => { if (again && state) render(); });
     const opt = t.closest("[data-tm-opt]");
     if (opt) {
       const id = opt.dataset.tmOpt;

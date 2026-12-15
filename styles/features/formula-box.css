@@ -9,6 +9,8 @@
   .bxf .bxf-fbox__tok.is-r { color: var(--bxf-fbox-res); border-color: color-mix(in srgb, var(--bxf-fbox-res) 45%, transparent); background: color-mix(in srgb, var(--bxf-fbox-res) 12%, transparent); }
   .bxf .bxf-fbox__tok.is-c { color: var(--bxf-fbox-calc); border-color: color-mix(in srgb, var(--bxf-fbox-calc) 45%, transparent); background: color-mix(in srgb, var(--bxf-fbox-calc) 12%, transparent); }
   .bxf .bxf-fbox__tok.is-p, .bxf .bxf-fbox__tok.is-lv { color: var(--bxf-fbox-other); border-color: color-mix(in srgb, var(--bxf-fbox-other) 45%, transparent); background: color-mix(in srgb, var(--bxf-fbox-other) 12%, transparent); }
+  /* Owner 2026-12-13: the result of the step before "=". */
+  .bxf .bxf-fbox__tok.is-res { color: var(--bxf-text-strong); border-color: var(--bxf-line-strong); background: var(--bxf-surface-2); }
   .bxf .bxf-fbox__op { color: var(--bxf-ink-muted); font-weight: 600; padding: 0 1px; }
   .bxf .bxf-fbox__num, .bxf .bxf-fbox__fn { font-weight: 600; }
   .bxf .bxf-fbox__caret { display: inline-block; width: 1px; height: 18px; background: var(--bxf-text-strong); margin: 0 -1px; animation: bxf-fbox-blink 1s steps(1) infinite; }

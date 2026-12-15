@@ -115,7 +115,8 @@ export function createSceneAreas({ env, gateway, L, F, notify }) {
     env.Hooks.on("createRegion", onCreate);
     env.Hooks.on("deleteRegion", (region) => { links.forgetDeleted(region).catch(() => {}); });
     env.Hooks.on("preMoveToken", onPreMove);
-    for (const h of ["createRegion", "updateRegion", "deleteRegion", "canvasPan", "canvasReady"]) env.Hooks.on(h, () => draw());
+    for (const h of ["createRegion", "updateRegion", "deleteRegion", "canvasReady"]) env.Hooks.on(h, () => draw());
+    env.Hooks.on("canvasPan", () => panel.follow());
     env.Hooks.on("canvasTearDown", () => toggleUi(false));
     // Stepping into or out of a roleplay zone opens or closes the inventory on the open sheet.
     const resheet = (tokenDoc) => { const a = tokenDoc?.actor; if (a?.sheet?.rendered) a.sheet.render(); };

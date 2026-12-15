@@ -18,6 +18,15 @@ export function formConfigView(draft, o) {
     add: [opt("", L("BUXA.Form.Cfg.addPick"), true), ...choices.filter((c) => !f[key].includes(c.value)).map((c) => opt(c.value, c.label, false))],
     full: f[key].length >= FORM_LIMITS.list
   });
+  // Owner 2026-12-12: the form's own "while on" effects and DNA, edited here (they are its attached effects
+  // "while equipped" and its DNA grants "while the form is on"; the form counts as equipped only while it is on).
+  const fxOn = formEffects(draft);
+  const dnaOn = formDna(draft);
+  const side = (key, uuids, choices) => ({
+    path: `form.${key}`, picked: uuids.map((u) => ({ uuid: u, name: o.nameOf(u) ?? "?" })),
+    add: [opt("", L("BUXA.Form.Cfg.addPick"), true), ...(choices ?? []).filter((c) => !uuids.includes(c.value)).map((c) => opt(c.value, c.label, false))],
+    full: uuids.length >= FORM_LIMITS.list
+  });
   const err = (p) => o.errors?.[p] ?? "";
   return {
     lasts: ["ended", "turns"].map((v) => ({ value: v, label: L(`BUXA.Form.Cfg.lasts.${v}`), selected: f.lasts === v })),
@@ -31,6 +40,8 @@ export function formConfigView(draft, o) {
       { path: "form.on", label: L("BUXA.Form.Cfg.on"), ...list("on", o.choices.skills) },
       { path: "form.off", label: L("BUXA.Form.Cfg.off"), ...list("off", o.choices.things), cats: o.cats.filter((c) => f.offCats.includes(c.id)),
         catAdd: o.cats.length ? [opt("", L("BUXA.Form.Cfg.addCat"), true), ...o.cats.filter((c) => !f.offCats.includes(c.id) && !tagsOf(draft).includes(c.id)).map((c) => opt(c.id, c.name, false))] : null },
+      { label: L("BUXA.Form.Cfg.fx"), ...side("fx", fxOn, o.choices.effects) },
+      { label: L("BUXA.Form.Cfg.dna"), ...side("dna", dnaOn, o.choices.dna) },
       { path: "form.after", label: L("BUXA.Form.Cfg.after"), ...list("after", o.choices.effects) }
     ],
     summary: [f.lasts === "turns" ? F("BUXA.Form.Cfg.sumTurns", { n: f.turns }) : L("BUXA.Form.Cfg.lasts.ended"), f.upkeep ? F("BUXA.Form.Bar.upkeep", { n: f.upkeep.amount, res: o.resources.find((r) => r.id === f.upkeep.resource)?.label ?? f.upkeep.resource }) : ""].filter(Boolean).join(" · "),
@@ -57,12 +68,32 @@ export function formEdit(draft, path, raw) {
     case "form.look.token": case "form.look.art": case "form.look.anim": return put({ look: { ...f.look, [path.slice(10)]: v.trim() } });
     default: break;
   }
+  // Effects / DNA while on live in the item's attached effects and DNA grants.
+  const s = /^form\.(fx|dna)\.(add|remove)$/.exec(path);
+  if (s) {
+    const [, key, op] = s;
+    const id = () => `f${Math.random().toString(36).slice(2, 10)}`;
+    if (key === "fx") {
+      const list = Array.isArray(draft.attached) ? draft.attached : [];
+      if (op === "remove") return { ...draft, attached: list.filter((a) => !(a.when === "equipped" && a.uuid === v)) };
+      return v && !formEffects(draft).includes(v) && formEffects(draft).length < FORM_LIMITS.list ? { ...draft, attached: [...list, { id: id(), uuid: v, when: "equipped", target: "self" }] } : draft;
+    }
+    const list = Array.isArray(draft.dnaGrants) ? draft.dnaGrants : [];
+    if (op === "remove") return { ...draft, dnaGrants: list.filter((g) => !(g.lasts === "form" && g.dna === v)) };
+    // It takes the DNA's field while the form is on; what was there comes back when the form ends.
+    return v && !formDna(draft).includes(v) && list.length < 12 ? { ...draft, dnaGrants: [...list, { id: id(), dna: v, mode: "give", lasts: "form", activate: "replace", field: "" }] } : draft;
+  }
   const m = /^form\.(on|off|after|offCats)\.(add|remove)$/.exec(path);
   if (!m) return null;
   const [, key, op] = m;
   if (op === "add") return v && !f[key].includes(v) && f[key].length < FORM_LIMITS.list ? put({ [key]: [...f[key], v] }) : draft;
   return put({ [key]: f[key].filter((x) => x !== v) });
 }
+
+/** The effects a form gives while it is on (its attached effects "while equipped"). */
+export const formEffects = (draft) => (Array.isArray(draft.attached) ? draft.attached : []).filter((a) => a.when === "equipped" && a.uuid).map((a) => a.uuid);
+/** The DNA a form lends while it is on (its DNA grants "while the form is on"). */
+export const formDna = (draft) => (Array.isArray(draft.dnaGrants) ? draft.dnaGrants : []).filter((g) => g.mode === "give" && g.lasts === "form" && g.dna).map((g) => g.dna);
 
 /** The Form page's picture buttons (data-form-pick="token" | "art"). pickImage(current) → Promise<path | null> */
 export function wireFormConfig(root, { scope, get, set, pickImage }) {
@@ -84,6 +115,7 @@ export function formChoices(env, self, effects) {
   return {
     skills: world.filter((i) => skillKinds.includes(flag(i).kind)).map((i) => ({ value: i.uuid, label: i.name })).sort(byName),
     things: world.filter((i) => !["effect", "dna"].includes(flag(i).kind)).map((i) => ({ value: i.uuid, label: i.name })).sort(byName),
-    effects: (effects?.list?.() ?? []).map((r) => ({ value: r.uuid, label: r.name })).sort(byName)
+    effects: (effects?.list?.() ?? []).map((r) => ({ value: r.uuid, label: r.name })).sort(byName),
+    dna: world.filter((i) => flag(i).kind === "dna").map((i) => ({ value: i.uuid, label: i.name })).sort(byName)
   };
 }

@@ -1,0 +1,18 @@
+/* Initiative popup (owner 2026-12-13): players roll initiative from a box at the top of their screen, not from chat. */
+@layer bxf.features {
+  .bxf.bxf-inipop { position: fixed; inset: 0 0 auto 0; z-index: 10005; display: flex; justify-content: center; padding-top: calc(var(--bxf-cr-bottom, 0px) + 48px); pointer-events: none; }
+  .bxf.bxf-inipop .bxf-inipop__box { pointer-events: auto; display: flex; flex-direction: column; gap: 8px; min-width: 360px; max-width: 90vw; padding: 16px 20px;
+    background: color-mix(in srgb, var(--bxf-surface-0) 94%, transparent); border: 2px solid var(--bxf-accent); border-radius: 0;
+    box-shadow: 0 18px 48px color-mix(in srgb, var(--bxf-surface-0) 80%, transparent); animation: bxf-inipop-in 220ms ease-out both; }
+  .bxf.bxf-inipop .bxf-inipop__title { font: 700 20px/1.1 var(--bxf-font-sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--bxf-accent); text-align: center; }
+  .bxf.bxf-inipop .bxf-inipop__row { display: flex; align-items: center; gap: 10px; }
+  .bxf.bxf-inipop img { width: 36px; height: 36px; object-fit: cover; border: 1px solid var(--bxf-line-strong); border-radius: 0; }
+  .bxf.bxf-inipop .bxf-inipop__who { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .bxf.bxf-inipop .bxf-inipop__who b { font: 700 14px var(--bxf-font-sans); color: var(--bxf-text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bxf.bxf-inipop .bxf-inipop__who small { font: 600 12px var(--bxf-font-sans); color: var(--bxf-ink-muted); }
+  .bxf.bxf-inipop button { height: 36px; padding: 0 16px; border-radius: 0; border: 1px solid var(--bxf-accent); background: var(--bxf-accent); color: var(--bxf-accent-ink); font: 700 13px var(--bxf-font-sans); cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .bxf.bxf-inipop button:disabled { opacity: 0.5; cursor: default; }
+  .bxf.bxf-inipop button:focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: 2px; }
+  @keyframes bxf-inipop-in { from { opacity: 0; translate: 0 -12px; } to { opacity: 1; translate: 0 0; } }
+  @media (prefers-reduced-motion: reduce) { .bxf.bxf-inipop .bxf-inipop__box { animation: none; } }
+}

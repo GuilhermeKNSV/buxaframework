@@ -9,11 +9,12 @@ import { isDown } from "../core/combat/turns.mjs";
  * Verified: client/canvas/placeables/token.mjs `_onClickLeft2` (opens the sheet; needs LIMITED via `_canView`),
  * `Hooks.callAll("hoverToken", token, hovered)`; `canvasPan` hook.
  *
- * deps: { env, kill: { kill(p), state(tokenDoc) }, openCorpse(tokenDoc, at), notify: { info, warn }, why(code) }
+ * deps: { env, kill: { kill(p), state(tokenDoc) }, openCorpse(tokenDoc, at), notify: { info, warn }, why(code),
+ *         hpOf(actor) → { value, max } | null (the HP the sheet shows; null: dnd5e's) }
  */
 export const LINGER_MS = 700;
 
-export function createKillCanvas({ env, kill, openCorpse, notify, why = (c) => c, hover = false }) {
+export function createKillCanvas({ env, kill, openCorpse, notify, why = (c) => c, hover = false, hpOf = () => null }) {
   const doc = env.document;
   const L = (k) => env.game.i18n.localize(k);
   let btn = null;
@@ -23,7 +24,9 @@ export function createKillCanvas({ env, kill, openCorpse, notify, why = (c) => c
 
   const stateOf = (token) => kill.state(token.document);
   const isCorpse = (token) => stateOf(token) !== "kill";
-  const wanted = (token) => token?.actor?.type === "npc" && (isCorpse(token) || isDown(token.actor.system?.attributes?.hp));
+  // Owner 2026-12-13 ("why are you letting me kill a full life boss?"): down by the HP the card and sheet show (Buxa's
+  // HP resource), not dnd5e's own, which can disagree on NPCs whose max the GM typed.
+  const wanted = (token) => token?.actor?.type === "npc" && (isCorpse(token) || isDown(hpOf(token.actor) ?? token.actor.system?.attributes?.hp));
   const besideOf = (token) => env.canvas.clientCoordinatesFromCanvas({ x: token.x + token.w + 8, y: token.y });
 
   function place() {

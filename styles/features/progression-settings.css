@@ -122,3 +122,12 @@
   .bxf .window-content .bxf-pset__maxattr select { width: auto; max-width: 200px; flex: 0 1 180px; min-width: 120px; }
   .bxf .bxf-pset__card + .bxf-pset__card { margin-top: 10px; }
 }
+
+/* Board 118 A: proficiency groups. */
+@layer bxf.features {
+  .bxf .bxf-pset__row--pgroup { grid-template-columns: 44px minmax(0, 1fr) 28px; }
+  .bxf .bxf-pset__row--prof.has-group { grid-template-columns: 44px 40px minmax(0, 1fr) minmax(0, 150px) minmax(0, 130px) 28px 28px; }
+  @container (max-width: 760px) {
+    .bxf .bxf-pset__row--prof.has-group { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 120px) minmax(0, 104px) 28px 28px; }
+  }
+}

@@ -17,8 +17,9 @@ export function tabView({ trees, people, recent = [], query = "", L, F }) {
     const { id, tree } = t;
     const shared = tree.progress === "shared";
     const who = people(t);
-    const earn = tree.earn.levels.on ? F(tree.earn.levels.every === 1 ? "BUXA.Tree.EarnLevel1" : "BUXA.Tree.EarnLevels", { n: tree.earn.levels.points, every: tree.earn.levels.every })
-      : tree.earn.item.on ? L("BUXA.Tree.EarnItem") : tree.earn.gm ? L("BUXA.Tree.EarnGm") : "";
+    // Owner 2026-12-12: only how the tree's own points come with levels; a removed "Points" type (earn.on false)
+    // still kept its old "the GM gives them" switch and showed "GM gives points" for ever.
+    const earn = tree.earn.on !== false && tree.earn.levels.on ? F(tree.earn.levels.every === 1 ? "BUXA.Tree.EarnLevel1" : "BUXA.Tree.EarnLevels", { n: tree.earn.levels.points, every: tree.earn.levels.every }) : "";
     const ready = who.filter((p) => p.left > 0).length;
     const status = shared ? F("BUXA.TreeTab.PartyPoints", { n: who[0]?.left ?? 0 })
       : !who.length ? L("BUXA.TreeTab.NoOne") : ready ? F("BUXA.TreeTab.WithPoints", { n: ready }) : L("BUXA.TreeTab.NoPoints");

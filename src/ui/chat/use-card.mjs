@@ -26,14 +26,16 @@ export function effectLine(r, L, F) {
   return `<div class="bxf-usecard__fx" style="--e: var(--bxf-rarity-${esc(r.rarity ?? "common")}-name)"><span><b class="bxf-usecard__fxname">${name}</b> → ${esc(r.targetName ?? "")}${turns}</span><span>${amounts}</span></div>`;
 }
 
-export function useCardHtml({ actorName, itemName, rarity = "common", changes = [], charges = null, outcome = null, effects = [], localize: L, format: F }) {
+export function useCardHtml({ actorName, itemName, rarity = "common", changes = [], charges = null, outcome = null, effects = [], group = "", vs = null, notes = [], localize: L, format: F }) {
   const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
   const lines = changes.map((c) => `<span class="bxf-usecard__chg ${c.delta >= 0 ? "is-up" : "is-down"}">${esc(c.label)} <b>${esc(signed(c.delta))}</b></span>`).join(" · ");
   const parts = [];
   if (charges) parts.push(esc(F("BUXA.Use.ChargesLeft", { left: charges.remaining, max: charges.max })));
   if (outcome && outcome.action !== "none") parts.push(esc(L(`BUXA.Use.Outcome.${outcome.action}`)));
   return `<div class="bxf bxf-usecard" style="--c: var(--bxf-rarity-${esc(rarity)})">
-  <div class="bxf-usecard__title">${esc(F("BUXA.Use.Title", { actor: actorName, item: itemName }))}</div>
+  <div class="bxf-usecard__title">${esc(F("BUXA.Use.Title", { actor: actorName, item: itemName }))}${group ? ` <span class="bxf-usecard__grp">· ${esc(group)}</span>` : ""}</div>
+  ${vs ? `<div class="bxf-usecard__vs ${vs.won ? "is-win" : "is-loss"}">${esc(F(vs.name ? "BUXA.Grp.CardVsTarget" : "BUXA.Grp.CardVsNumber", { name: vs.name, n: vs.total }))} → <b>${esc(L(vs.won ? "BUXA.Grp.Win" : "BUXA.Grp.Loss"))}</b></div>` : ""}
+  ${notes.map((n) => `<div class="bxf-usecard__note">${esc(n)}</div>`).join("")}
   ${lines ? `<div class="bxf-usecard__lines">${lines}</div>` : ""}
   ${effects.map((r) => effectLine(r, L, F)).join("")}
   ${parts.length ? `<div class="bxf-usecard__meta">${parts.join(" · ")}</div>` : ""}

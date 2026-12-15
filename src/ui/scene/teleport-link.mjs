@@ -1,7 +1,8 @@
 import { MODULE_ID } from "../../data/module.mjs";
-import { readZone, zoneRef, linkPlanAcross, ZONE_VERSION } from "../../core/scene/zones.mjs";
-import { kindOfRegion, areaFlag } from "../../core/scene/areas.mjs";
+import { readZone, zoneRef, linkPlanAcross, ZONE_VERSION, isDefaultZoneName } from "../../core/scene/zones.mjs";
+import { kindOfRegion, areaFlag, AREA_KINDS } from "../../core/scene/areas.mjs";
 import { pickerView } from "../../core/scene/link-picker.mjs";
+import { mapPreview } from "./map-preview.mjs";
 
 /**
  * Teleport links from the Zones panel (board 115 B, owner 2026-12-05). The GM picks where a zone leads from map
@@ -15,7 +16,9 @@ export function createTeleportLinks({ env, gateway, L, F, notify }) {
   const zoneOf = (r) => readZone(r?._source?.flags?.[MODULE_ID]?.zone);
   const sceneName = (s) => s?.navName || s?.name || "";
   const regionName = (r) => r?.name || L("BUXA.Zone.Unnamed");
-  const imgOf = (s) => s?.initialLevel?.background?.src || s?.firstLevel?.background?.src || s?.thumb || "";
+  // Owner 2026-12-15 (the picker froze Foundry): small pictures use Foundry's own scene thumbnail, never the full map.
+  const fullOf = (s) => s?.initialLevel?.background?.src || s?.firstLevel?.background?.src || "";
+  const imgOf = (s) => s?.thumb || "";
   const regionAt = (uuid) => { try { return env.foundry.utils.fromUuidSync(uuid) ?? null; } catch { return null; } };
 
   /** Where a zone leads now: { uuid, name, map, img, here } or null (gone links read as null). */
@@ -61,6 +64,13 @@ export function createTeleportLinks({ env, gateway, L, F, notify }) {
     const next = { schemaVersion: ZONE_VERSION, type: cur?.type ?? "ask", text: cur?.text ?? "", button: cur?.button ?? "", fade: cur?.fade === true, to: toUuid };
     await write(linkPlanAcross(all, region.uuid, next), all);
     const t = regionAt(toUuid);
+    // Owner 2026-12-15: an end with no name of its own is called after the map it leads to (not when both are here).
+    const kinds = AREA_KINDS.map((k) => L(`BUXA.Area.Kind.${k}`));
+    if (t && t.parent?.id !== region.parent?.id) {
+      for (const [a, b] of [[region, t], [t, region]]) {
+        if (isDefaultZoneName(a.name, kinds)) await gateway.update(a, { name: F("BUXA.Zone.GoTo", { scene: sceneName(b.parent) }).slice(0, 80) }, { context: { action: "zone-name" } });
+      }
+    }
     notify("info", F("BUXA.Zone.Linked", { a: regionName(region), b: t ? `${sceneName(t.parent)} · ${regionName(t)}` : "?" }));
   }
 
@@ -103,7 +113,8 @@ export function createTeleportLinks({ env, gateway, L, F, notify }) {
 
   /* ---- The picker (board 115 B) ---- */
   let box = null;
-  function closePicker() { box?.remove(); box = null; doc.removeEventListener("keydown", onKey, true); }
+  let redraw = null;
+  function closePicker() { box?.remove(); box = null; redraw = null; doc.removeEventListener("keydown", onKey, true); }
   function onKey(e) { if (e.key === "Escape") { e.stopPropagation(); closePicker(); } }
 
   function pickerHtml(region, state) {
@@ -123,8 +134,10 @@ export function createTeleportLinks({ env, gateway, L, F, notify }) {
       const used = z.linkedTo && z.linkedTo !== region.uuid && !z.current;
       return `<button type="button" class="bxf-tpl__chip${z.current ? " is-current" : ""}${used ? " is-used" : ""}" data-tpl-zone="${esc(z.uuid)}"${used ? ` data-tpl-used="${esc(z.name)}"` : ""}>${esc(z.name)}${used ? `<small>→ ${esc(nameOf(z.linkedTo))}</small>` : ""}</button>`;
     }).join("");
+    // The big picture is a small copy of the whole map (same shape, so the zone boxes sit right), made once.
+    const big = v.map ? mapPreview(env, fullOf(env.game.scenes?.get(v.map.id)), () => redraw?.()) : "";
     const preview = !v.map ? `<p class="bxf-tpl__empty">${esc(L("BUXA.TpLink.NoMaps"))}</p>`
-      : `<div class="bxf-tpl__pic" style="aspect-ratio:${v.map.aspect}${v.map.img ? `;background-image:url('${esc(v.map.img)}')` : ""}">${v.zones.map(zone).join("")}</div>`
+      : `<div class="bxf-tpl__pic" style="aspect-ratio:${v.map.aspect}${big ? `;background-image:url('${esc(big)}')` : ""}">${v.zones.map(zone).join("")}</div>`
         + (chips ? `<div class="bxf-tpl__chips">${chips}</div>` : `<p class="bxf-tpl__empty">${esc(L("BUXA.TpLink.DrawOne"))}</p>`);
     return `<div class="bxf-tpl__hd"><b>${esc(F("BUXA.TpLink.Title", { name: regionName(region) }))}</b>`
       + `<input type="search" class="bxf-tpl__search" data-tpl-search value="${esc(state.query)}" placeholder="${esc(L("BUXA.TpLink.Search"))}" aria-label="${esc(L("BUXA.TpLink.Search"))}">`
@@ -145,6 +158,8 @@ export function createTeleportLinks({ env, gateway, L, F, notify }) {
       box.innerHTML = pickerHtml(region, state);
       if (focusSearch) { const s = box.querySelector("[data-tpl-search]"); s?.focus({ preventScroll: true }); if (caret !== null) s?.setSelectionRange?.(caret, caret); }
     };
+    // When a map's small copy is ready the picker shows it (keeping the search box's focus if it had it).
+    redraw = () => draw(box?.contains(doc.activeElement) && doc.activeElement?.matches?.("[data-tpl-search]"));
     box.addEventListener("input", (e) => { if (e.target.matches?.("[data-tpl-search]")) { state.query = e.target.value; state.pick = null; draw(true); } });
     box.addEventListener("click", async (e) => {
       if (e.target.closest("[data-tpl-close]")) return closePicker();

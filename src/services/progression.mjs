@@ -421,9 +421,11 @@ export function createProgression({ gateway, getConfig, getUser, now = () => Dat
     const res = getConfig().resources.find((r) => r.link === "hp");
     const shown = res ? state(actor).resources.find((r) => r.id === res.id) : null;
     if (!shown) return { ok: true, changed: false };
+    // dnd5e keeps the base max; Buxa adds its bonuses when the actor is prepared (dnd5e-progression hpForDnd5e).
+    // Writing the full max here was a fake heal on every hit (owner 2026-12-13).
     const src = actor._source?.system?.attributes?.hp ?? {};
-    if (src.value === shown.value && src.max === shown.max && actor.system?.attributes?.hp?.max === shown.max) return { ok: true, changed: false };
-    return gateway.update(actor, { system: { attributes: { hp: { value: shown.value, max: shown.max } } } }, { context: { action: "resource-edit" } });
+    if (src.value === shown.value && src.max === shown.baseMax) return { ok: true, changed: false };
+    return gateway.update(actor, { system: { attributes: { hp: { value: shown.value, max: shown.baseMax } } } }, { context: { action: "resource-edit" } });
   }
 
   /** Copy Buxa resource names into dnd5e resource labels (R57). */

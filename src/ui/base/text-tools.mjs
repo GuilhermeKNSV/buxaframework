@@ -1,5 +1,7 @@
-import { richText, LIST_MARKS } from "../../core/items/rich-text.mjs";
-import { paintRange, insertStyled, wordRange, styleModel } from "../../core/items/rich-paint.mjs";
+import { richText, LIST_MARKS, markColor } from "../../core/items/rich-text.mjs";
+import { paintRange, insertStyled, wordRange, styleModel, alignLines } from "../../core/items/rich-paint.mjs";
+import { RARITIES } from "../../core/rarity.mjs";
+import { usedColors } from "./used-colors.mjs";
 
 /**
  * Writing tools for every text box marked `data-rich` in a Buxa window (board 88 A; owner 2026-11-28):
@@ -24,32 +26,39 @@ export function fontNames() {
 /** The same HTML the card partial draws (templates/rich-text.hbs), for the live "Shows as". */
 export function richHtml(text) {
   return richText(text, { track: true }).map((b) => {
-    if (b.kind === "hr") return `<span class="bxf-rich__hr is-${b.variant}" role="separator">${b.glyphs ? `<span>${esc(b.glyphs)}</span>` : ""}</span>`;
+    const line = b.line === undefined ? "" : ` data-line="${b.line}" data-len="${b.len}"`;
+    if (b.kind === "hr") return `<span class="bxf-rich__hr is-${b.variant}" role="separator"${line}${b.css ? ` style="${esc(b.css)}"` : ""}>${b.glyphs ? `<span>${esc(b.glyphs)}</span>` : ""}</span>`;
     if (b.kind === "gap") return `<span class="bxf-rich__gap"></span>`;
     const runs = b.runs.map((r) => {
       let t = esc(r.text);
       if (r.italic) t = `<em>${t}</em>`;
       if (r.bold) t = `<strong>${t}</strong>`;
-      return `<span data-at="${r.at}"${r.css ? ` style="${esc(r.css)}"` : ""}>${t}</span>`;
+      return `<span data-at="${r.at}"${r.rarity ? ` class="bxf-rich__r is-${r.rarity}"` : ""}${r.css ? ` style="${esc(r.css)}"` : ""}>${t}</span>`;
     }).join("");
-    return `<span class="bxf-rich__${b.kind}${b.mark ? " has-mark" : ""}"${b.mark ? ` data-mark="${esc(b.mark)}"` : ""}>${runs}</span>`;
+    return `<span class="bxf-rich__${b.kind}${b.mark ? " has-mark" : ""}"${b.kind === "li" ? line : ""}${b.mark ? ` data-mark="${esc(b.mark)}"` : ""}${b.css ? ` style="${esc(b.css)}"` : ""}>${runs}</span>`;
   }).join("");
 }
 
+// Owner 2026-12-13: "center or move the text left right center": the lines a selection touches (or, with nothing being
+// written, the lines dragged over on the card) are aligned.
+const ALIGN_NAMES = { l: "Left", c: "Centre", r: "Right", j: "Justify" };
+const ALIGN_BTNS = [["l", "M4 6h16M4 10h10M4 14h16M4 18h10"], ["c", "M4 6h16M7 10h10M4 14h16M7 18h10"], ["r", "M4 6h16M10 10h10M4 14h16M10 18h10"], ["j", "M4 6h16M4 10h16M4 14h16M4 18h16"]];
+/** A colour value's swatch colour (a rarity's is its live colour). */
+const swCss = (c) => markColor(c) ?? "transparent";
+
+// Owner 2026-12-12: bold, italic, list and divider moved into More; colours are the basic ones plus a colour button
+// (any colour, the last 10 used, pins).
 const toolbar = (fonts) => `<div class="bxf-wt" data-wt-bar>
-  <button type="button" class="bxf-wt__b" data-wt="bold" aria-label="${esc(L("Bold", "Bold"))}"><b>B</b></button>
-  <button type="button" class="bxf-wt__b" data-wt="italic" aria-label="${esc(L("Italic", "Italic"))}"><span class="bxf-wt__it">I</span></button>
-  <button type="button" class="bxf-wt__b" data-wt="list">• ${esc(L("List", "List"))}</button>
-  <button type="button" class="bxf-wt__b" data-wt="divider">— ${esc(L("Divider", "Divider"))}</button>
-  <span class="bxf-wt__sw">${SWATCHES.slice(0, 6).map((c) => `<button type="button" class="bxf-wt__c" data-wt="color" data-v="${c}" style="--sw:${c}" aria-label="${c}"></button>`).join("")}<label class="bxf-wt__c is-pick" aria-label="${esc(L("OwnColor", "Own colour"))}">+<input type="color" data-wt-own value="#e05a5a"></label><button type="button" class="bxf-wt__c is-none" data-wt="clear" aria-label="${esc(L("Clear", "Plain again"))}">✕</button></span>
+  <span class="bxf-wt__sw">${SWATCHES.slice(0, 6).map((c) => `<button type="button" class="bxf-wt__c" data-wt="color" data-v="${c}" style="--sw:${c}" aria-label="${c}"></button>`).join("")}<button type="button" class="bxf-wt__c is-pick" data-wt="colors" aria-expanded="false" aria-label="${esc(L("MoreColors", "More colours"))}"><span class="bxf-wt__more"></span></button><button type="button" class="bxf-wt__c is-none" data-wt="clear" aria-label="${esc(L("Clear", "Plain again"))}">✕</button></span>
   <select class="bxf-wt__font" data-wt-font aria-label="${esc(L("Font", "Font"))}"><option value="">${esc(L("Font", "Font"))}</option>${fonts.map((f) => `<option value="${esc(f)}" style="font-family:'${esc(f)}'">${esc(f)}</option>`).join("")}</select>
   <button type="button" class="bxf-wt__b bxf-wt__pen" data-wt="pen" aria-pressed="false" aria-label="${esc(L("Pen", "Paint by dragging"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg><span class="bxf-wt__now"></span></button>
   <button type="button" class="bxf-wt__b bxf-wt__erase" data-wt="erase" aria-pressed="false" aria-label="${esc(L("Erase", "Erase colours by dragging"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20h12M5 15l9-9 5 5-9 9H8z M10 10l5 5"/></svg></button>
+  <span class="bxf-wt__al">${ALIGN_BTNS.map(([v, d]) => `<button type="button" class="bxf-wt__b" data-wt="align" data-v="${v}" aria-pressed="false" aria-label="${esc(L(`Align${v}`, ALIGN_NAMES[v]))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`).join("")}</span>
   <button type="button" class="bxf-wt__b bxf-wt__kitbtn" data-wt="kit">${esc(L("Kit", "More"))} ▸</button>
 </div>`;
 
 const chip = (snippet, label, extra = "") => `<button type="button" class="bxf-wkit__chip" draggable="true" data-snip="${esc(snippet)}"${extra}>${label}</button>`;
-const kitHtml = (fonts) => `<div class="bxf bxf-wkit" data-wt-kit>
+const kitHtml = () => `<div class="bxf bxf-wkit" data-wt-kit>
   <div class="bxf-wkit__head"><b>${esc(L("KitTitle", "Formatting"))}</b><span>${esc(L("KitHint", "Click or drag into the text"))}</span><button type="button" class="bxf-wkit__x" data-wt="kitClose" aria-label="${esc(L("Close", "Close"))}">✕</button></div>
   <div class="bxf-wkit__cap">${esc(L("Lists", "Lists"))}</div><div class="bxf-wkit__row">${LIST_MARKS.map((m) => chip(`\n${m} `, `${m} ${esc(L("Item", "item"))}`)).join("")}</div>
   <div class="bxf-wkit__cap">${esc(L("Dividers", "Dividers"))}</div><div class="bxf-wkit__row">
@@ -57,18 +66,58 @@ const kitHtml = (fonts) => `<div class="bxf bxf-wkit" data-wt-kit>
   <div class="bxf-wkit__cap">${esc(L("Text", "Text"))}</div><div class="bxf-wkit__row">
     ${chip("\n# ", `<b class="bxf-wkit__title">${esc(L("Title", "Title"))}</b>`)}${chip("**text**", `<b>${esc(L("Bold", "Bold"))}</b>`)}${chip("*text*", `<i>${esc(L("Italic", "Italic"))}</i>`)}${chip("\n\n", esc(L("Gap", "Empty line")))}</div>
   <div class="bxf-wkit__cap">${esc(L("Symbols", "Symbols"))}</div><div class="bxf-wkit__row">${SYMBOLS.map((s) => chip(s, s, ' data-sym="1"')).join("")}</div>
-  <div class="bxf-wkit__cap">${esc(L("Colours", "Colours"))}</div><div class="bxf-wkit__row">${SWATCHES.map((c) => `<button type="button" class="bxf-wt__c is-big" data-wt="color" data-v="${c}" style="--sw:${c}" aria-label="${c}"></button>`).join("")}</div>
-  <div class="bxf-wkit__cap">${esc(L("Fonts", "Fonts"))}</div><div class="bxf-wkit__fonts">${fonts.map((f) => `<button type="button" class="bxf-wkit__font" data-wt="font" data-v="${esc(f)}" style="font-family:'${esc(f)}'">${esc(f)}</button>`).join("")}</div>
 </div>`;
+
+/**
+ * The colour history (owner 2026-12-12): the last 10 colours used, newest first, kept on this computer. A pinned colour
+ * keeps its place; when all 10 are taken the oldest unpinned one makes room.
+ */
+const HISTORY_KEY = "bxf-color-history";
+const HISTORY_MAX = 10;
+const HEX = /^#[0-9a-f]{6}$/;
+export function readHistory(raw) {
+  let list;
+  try { list = JSON.parse(raw ?? "[]"); } catch { list = []; }
+  return (Array.isArray(list) ? list : []).filter((h) => HEX.test(h?.c ?? "")).map((h) => ({ c: h.c, pin: h.pin === true })).filter((h, i, a) => a.findIndex((x) => x.c === h.c) === i).slice(0, HISTORY_MAX);
+}
+export function useColor(list, c) {
+  if (!HEX.test(c)) return list;
+  const at = list.findIndex((h) => h.c === c);
+  if (at >= 0) return list[at].pin ? list : [{ c, pin: false }, ...list.filter((_, i) => i !== at)];
+  const next = [{ c, pin: false }, ...list];
+  if (next.length <= HISTORY_MAX) return next;
+  const drop = next.map((h) => h.pin).lastIndexOf(false);
+  return drop < 0 ? list : next.filter((_, i) => i !== drop);
+}
+export const togglePin = (list, c) => (list.some((h) => h.c === c) ? list.map((h) => (h.c === c ? { ...h, pin: !h.pin } : h)) : useColor(list, c).map((h) => (h.c === c ? { ...h, pin: true } : h)));
+const storage = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
+const loadHistory = () => readHistory(storage()?.getItem(HISTORY_KEY));
+const saveHistory = (list) => { try { storage()?.setItem(HISTORY_KEY, JSON.stringify(list)); } catch { /* private mode */ } };
+const swatch = (c, now, pin = false, label = c) => `<button type="button" class="bxf-wt__c${pin ? " is-pinned" : ""}${c === now ? " is-on" : ""}" data-wt="color" data-v="${c}" style="--sw:${swCss(c)}" aria-label="${esc(label)}"></button>`;
+const rarityName = (id) => { const v = globalThis.game?.i18n?.localize?.(`BUXA.Rarity.${id}`); return v && v !== `BUXA.Rarity.${id}` ? v : id; };
+const popHtml = (now, used = []) => {
+  const list = loadHistory();
+  const pinned = list.some((h) => h.c === now && h.pin);
+  return `<label class="bxf-wt__any"><input type="color" data-wt-own value="${/^#[0-9a-f]{6}$/.test(now ?? "") ? now : "#e05a5a"}"><span>${esc(L("AnyColor", "Any colour…"))}</span></label>
+    <span class="bxf-wt__cap">${esc(L("Rarities", "Rarities"))}</span>
+    <span class="bxf-wt__recent is-rar">${RARITIES.map((id) => swatch(`r:${id}`, now, false, rarityName(id))).join("")}</span>
+    <span class="bxf-wt__cap">${esc(L("Recent", "Recent"))}</span>
+    <span class="bxf-wt__recent">${list.length ? list.map((h) => swatch(h.c, now, h.pin)).join("") : `<em>${esc(L("NoRecent", "Colours you use show here."))}</em>`}</span>
+    ${used.length ? `<span class="bxf-wt__cap">${esc(L("Used", "Used here"))}</span><span class="bxf-wt__recent is-used">${used.map((c) => swatch(c, now)).join("")}</span>` : ""}
+    <button type="button" class="bxf-wt__pin${pinned ? " is-on" : ""}" data-wt="pin" aria-pressed="${pinned}" ${now ? "" : "disabled"}><i class="fa-solid fa-thumbtack" inert></i> ${esc(L(pinned ? "Unpin" : "Pin", pinned ? "Unpin this colour" : "Pin this colour"))}</button>`;
+};
 
 /** Put the toolbar and the "Shows as" around every new rich box (called after each render). */
 export function enhanceTextBoxes(root) {
   if (!root) return;
   const fonts = fontNames();
   for (const box of root.querySelectorAll("textarea[data-rich]")) {
+    // Board 118 A: a bare box only holds the text something else paints on (no toolbar); a no-out box has the
+    // toolbar but no "Shows as" (Configure's preview card is where it shows).
+    if (box.hasAttribute("data-wt-bare")) continue;
     if (box.previousElementSibling?.matches?.("[data-wt-bar]")) { refresh(box); continue; }
     box.insertAdjacentHTML("beforebegin", toolbar(fonts));
-    box.insertAdjacentHTML("afterend", `<div class="bxf-wt__out" data-wt-out><span class="bxf-wt__cap">${esc(L("ShowsAs", "Shows as"))}<em class="bxf-wt__penhint">${esc(L("PenHint", "drag over the words to paint them (Shift: single letters)"))}</em><em class="bxf-wt__erasehint">${esc(L("EraseHint", "drag over the words to make them plain"))}</em></span><div class="bxf-rich"></div></div>`);
+    if (!box.hasAttribute("data-wt-nout")) box.insertAdjacentHTML("afterend", `<div class="bxf-wt__out" data-wt-out><span class="bxf-wt__cap">${esc(L("ShowsAs", "Shows as"))}<em class="bxf-wt__penhint">${esc(L("PenHint", "drag over the words to paint them (Shift: single letters)"))}</em><em class="bxf-wt__erasehint">${esc(L("EraseHint", "drag over the words to make them plain"))}</em></span><div class="bxf-rich"></div></div>`);
     refresh(box);
   }
 }
@@ -81,14 +130,63 @@ function refresh(box) {
   out.querySelector(".bxf-rich").innerHTML = html;
 }
 
+/** The window the writing tools were last used in: Ctrl+Z / Ctrl+Y with nothing focused go there. */
+let lastRoot = null;
+
 /** Delegated listeners on a window (once, at first render). scope: the window's lifecycle scope. */
 export function wireTextTools(root, scope) {
-  const state = { box: null, color: null, font: null, pen: false, erase: false, kit: null };
+  const state = { box: null, color: null, font: null, pen: false, erase: false, kit: null, align: null };
   const boxOf = (el) => el?.closest?.("[data-wt-bar]")?.nextElementSibling?.matches?.("textarea[data-rich]") ? el.closest("[data-wt-bar]").nextElementSibling : null;
+  // Owner 2026-12-12: painting rewrites the text, which empties the browser's own undo; each box keeps its own
+  // (Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z), typing included.
+  const hist = new WeakMap();
+  const histOf = (box) => { let h = hist.get(box); if (!h) { h = { list: [{ text: box.value, start: box.selectionStart ?? 0, end: box.selectionEnd ?? 0 }], i: 0, t: null }; hist.set(box, h); } return h; };
+  // Owner 2026-12-13: Ctrl+Z / Ctrl+Y also undo the pen on the card: the window keeps the order the boxes changed in.
+  const order = { done: [], undone: [] };
+  const record = (box) => {
+    const h = histOf(box);
+    clearTimeout(h.t); h.t = null;
+    if (h.list[h.i].text === box.value) return;
+    h.list = h.list.slice(0, h.i + 1);
+    h.list.push({ text: box.value, start: box.selectionStart ?? 0, end: box.selectionEnd ?? 0 });
+    if (h.list.length > 100) h.list.shift();
+    h.i = h.list.length - 1;
+    order.done.push(box);
+    if (order.done.length > 200) order.done.shift();
+    order.undone = [];
+  };
+  /** Undo (-1) or redo (+1) the window's last change, whichever box it was in. */
+  const stepWindow = (by) => {
+    const from = by < 0 ? order.done : order.undone;
+    while (from.length) {
+      const box = from.pop();
+      if (!box.isConnected) continue;
+      const h = histOf(box);
+      if (h.i + by < 0 || h.i + by >= h.list.length) continue;
+      step(box, by, false);
+      (by < 0 ? order.undone : order.done).push(box);
+      return true;
+    }
+    return false;
+  };
+  const step = (box, by, focus = true) => {
+    const h = histOf(box);
+    if (h.t) record(box);
+    const k = h.i + by;
+    if (k < 0 || k >= h.list.length) return;
+    h.i = k;
+    const st = h.list[k];
+    box.value = st.text;
+    // A box only painted on the card stays out of sight (focusing it would scroll the window).
+    if (focus && !box.hidden && box.offsetParent !== null) { box.focus(); box.setSelectionRange(st.start, st.end); }
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+  };
   const write = (box, next) => {
+    histOf(box);
     box.value = next.text;
     box.focus();
     box.setSelectionRange(next.start, next.end);
+    record(box);
     box.dispatchEvent(new Event("input", { bubbles: true }));
   };
   const insert = (box, snippet) => {
@@ -122,7 +220,8 @@ export function wireTextTools(root, scope) {
       er?.setAttribute("aria-pressed", String(state.erase));
       er?.classList.toggle("is-on", state.erase);
       const now = bar.querySelector(".bxf-wt__now");
-      if (now) { now.style.background = state.color ?? "transparent"; now.classList.toggle("is-erase", !state.color && !state.font); }
+      for (const a of bar.querySelectorAll("[data-wt=align]")) { const on = a.dataset.v === state.align; a.classList.toggle("is-on", on); a.setAttribute("aria-pressed", String(on)); }
+      if (now) { now.style.background = state.color ? swCss(state.color) : "transparent"; now.classList.toggle("is-erase", !state.color && !state.font); }
       for (const c of bar.querySelectorAll("[data-wt=color]")) c.classList.toggle("is-on", c.dataset.v === state.color);
       const sel = bar.querySelector("[data-wt-font]");
       if (sel) sel.value = state.font ?? "";
@@ -131,17 +230,58 @@ export function wireTextTools(root, scope) {
   };
   const choose = (kind, value, box, toggle = true) => {
     state[kind] = !value || (toggle && state[kind] === value) ? null : value;
+    if (kind === "color" && state.color) saveHistory(useColor(loadHistory(), state.color));
     showNow();
+    refreshPop();
     if (!box || !state[kind]) return;
     // Words selected in the box: colour them now. Otherwise the choice stays on: what you type next gets it,
     // and the pencil paints with it.
     if (box.selectionStart !== box.selectionEnd) paint(box, kind === "font" ? { font: value } : { color: value });
   };
 
+  // Owner 2026-12-12: "Used here": the colours showing in this window, to reuse one; where a window marks what it
+  // is about (data-wt-used: Configure's preview card), only the colours there.
+  const usedNow = () => usedColors(root.querySelector?.("[data-wt-used]") ?? root.closest?.(".application") ?? root);
+  const refreshPop = () => { if (state.pop) state.pop.el.innerHTML = popHtml(state.color, usedNow()); };
+  const closePop = () => { if (!state.pop) return; state.pop.btn.setAttribute("aria-expanded", "false"); state.pop.wrap.remove(); state.pop = null; };
+  // Owner 2026-12-12: the colour panel opens beside its button like More, not inside the small bar.
+  const togglePop = (b) => {
+    const again = state.pop?.btn === b;
+    closePop();
+    if (again) return;
+    document.body.insertAdjacentHTML("beforeend", `<div class="bxf bxf-wt-float"><span class="bxf-wt__pop" data-wt-pop></span></div>`);
+    const wrap = document.body.lastElementChild;
+    const el = wrap.firstElementChild;
+    state.pop = { wrap, el, btn: b };
+    const box = boxOf(b);
+    if (box) state.box = box;
+    el.innerHTML = popHtml(state.color, usedNow());
+    wrap.addEventListener("mousedown", (e) => { if (e.target.closest("button")) e.preventDefault(); });
+    wrap.addEventListener("click", onClick);
+    wrap.addEventListener("change", onChange);
+    const r = b.getBoundingClientRect();
+    const w = wrap.offsetWidth;
+    const h = wrap.offsetHeight;
+    const left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
+    const top = r.bottom + 4 + h <= window.innerHeight - 8 ? r.bottom + 4 : Math.max(8, r.top - 4 - h);
+    Object.assign(wrap.style, { left: `${left}px`, top: `${top}px` });
+    b.setAttribute("aria-expanded", "true");
+  };
+  /** A piece from More: in the chosen colour and font when one is chosen. */
+  const insertPiece = (box, snippet) => {
+    if (!box) return;
+    if (!state.color && !state.font) return insert(box, snippet);
+    const s = box.selectionStart ?? box.value.length;
+    const e = box.selectionEnd ?? s;
+    let snip = snippet;
+    if (snip.startsWith("\n") && (s === 0 || box.value[s - 1] === "\n")) snip = snip.slice(1);
+    const r = insertStyled(box.value, s, snip, { color: state.color, font: state.font }, e);
+    return write(box, { text: r.text, start: r.caret, end: r.caret });
+  };
   const closeKit = () => { state.kit?.remove(); state.kit = null; };
   const openKit = () => {
     if (state.kit) return closeKit();
-    document.body.insertAdjacentHTML("beforeend", kitHtml(fontNames()));
+    document.body.insertAdjacentHTML("beforeend", kitHtml());
     state.kit = document.body.lastElementChild;
     const r = (root.closest?.(".application") ?? root).getBoundingClientRect();
     const w = 280;
@@ -161,7 +301,7 @@ export function wireTextTools(root, scope) {
 
   function onClick(e) {
     const snip = e.target.closest?.("[data-snip]");
-    if (snip && state.kit?.contains(snip)) return insert(state.box, snip.dataset.snip);
+    if (snip && state.kit?.contains(snip)) return insertPiece(state.box, snip.dataset.snip);
     const b = e.target.closest?.("[data-wt]");
     if (!b) return undefined;
     const box = boxOf(b) ?? state.box;
@@ -175,29 +315,66 @@ export function wireTextTools(root, scope) {
       case "font": return choose("font", b.dataset.v, box);
       case "clear": state.color = null; state.font = null; showNow(); return box ? paint(box, { clear: true }) : undefined;
       case "pen": case "erase": {
-        // Pencil and eraser: one at a time; either one paints on "Shows as".
+        // Pencil, eraser and an alignment: one at a time; each works on "Shows as".
         const k = b.dataset.wt;
         const on = !state[k];
-        state.pen = false; state.erase = false; state[k] = on;
-        showNow();
-        for (const o of root.querySelectorAll("[data-wt-out]")) { o.classList.toggle("is-pen", state.pen || state.erase); o.classList.toggle("is-erase", state.erase); }
-        return undefined;
+        state.pen = false; state.erase = false; state.align = null; state[k] = on;
+        return toolsNow();
       }
+      case "align": {
+        // Writing (a box with a caret): its lines are aligned now. Otherwise the alignment is a tool: click or drag
+        // over lines on the card.
+        if (box && !box.hidden && box.offsetParent !== null) return write(box, alignLines(box.value, box.selectionStart ?? 0, box.selectionEnd ?? 0, b.dataset.v === "l" ? null : b.dataset.v));
+        const on = state.align !== b.dataset.v;
+        state.pen = false; state.erase = false; state.align = on ? b.dataset.v : null;
+        return toolsNow();
+      }
+      case "colors": return togglePop(b);
+      case "pin": { if (state.color) saveHistory(togglePin(loadHistory(), state.color)); return refreshPop(); }
       case "kit": return openKit();
       case "kitClose": return closeKit();
       default: return undefined;
     }
   }
 
+  function toolsNow() {
+    showNow();
+    for (const o of root.querySelectorAll("[data-wt-out]")) { o.classList.toggle("is-pen", Boolean(state.pen || state.erase || state.align)); o.classList.toggle("is-erase", state.erase); }
+    return undefined;
+  }
+
   // Toolbar buttons keep the text box's selection.
   scope.listen(root, "mousedown", (e) => { if (e.target.closest?.("[data-wt-bar] button")) e.preventDefault(); });
   scope.listen(root, "click", onClick);
-  scope.listen(root, "focusin", (e) => { if (e.target.matches?.("textarea[data-rich]")) state.box = e.target; });
-  scope.listen(root, "input", (e) => { if (e.target.matches?.("textarea[data-rich]")) refresh(e.target); });
-  scope.listen(root, "change", (e) => {
-    if (e.target.matches?.("[data-wt-font]")) { const box = boxOf(e.target) ?? state.box; e.stopPropagation(); choose("font", e.target.value, box, false); }
-    if (e.target.matches?.("[data-wt-own]")) { const box = boxOf(e.target) ?? state.box; e.stopPropagation(); choose("color", e.target.value.toLowerCase(), box, false); }
+  scope.listen(document, "pointerdown", (e) => { if (state.pop && !state.pop.wrap.contains(e.target) && !e.target.closest?.("[data-wt=colors], [data-bxf-cp]")) closePop(); }, true);
+  scope.listen(root, "focusin", (e) => { if (e.target.matches?.("textarea[data-rich]")) { state.box = e.target; histOf(e.target); } });
+  scope.listen(root, "input", (e) => {
+    if (!e.target.matches?.("textarea[data-rich]")) return;
+    // Typing: one undo step per pause.
+    if (e.isTrusted) { const h = histOf(e.target); clearTimeout(h.t); h.t = setTimeout(() => record(e.target), 500); }
+    refresh(e.target);
   });
+  // A click anywhere else (the map, another window) hands Ctrl+Z back to it.
+  scope.listen(document, "pointerdown", (e) => { if (root.contains(e.target) || e.target.closest?.(".bxf-wt-float, [data-wt-kit]")) lastRoot = root; else if (lastRoot === root) lastRoot = null; }, true);
+  scope.listen(root, "focusin", () => { lastRoot = root; });
+  scope.listen(document, "keydown", (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || !root.isConnected) return;
+    const k = e.key?.toLowerCase();
+    if (k !== "z" && k !== "y") return;
+    const by = k === "y" || e.shiftKey ? 1 : -1;
+    const inBox = e.target.matches?.("textarea[data-rich]") && root.contains(e.target) ? e.target : null;
+    if (inBox) { e.preventDefault(); e.stopPropagation(); return step(inBox, by); }
+    // Typing somewhere else (a field, the card being written on) keeps its own undo.
+    if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+    // Nothing focused (right after painting on the card or on "Shows as"): this window's last change, if it was used last.
+    if (lastRoot !== root || !root.contains(e.target) && e.target !== document.body && e.target !== document.documentElement) return;
+    if (stepWindow(by)) { e.preventDefault(); e.stopPropagation(); }
+  });
+  scope.listen(root, "change", onChange);
+  function onChange(e) {
+    if (e.target.matches?.("[data-wt-font]")) { const box = boxOf(e.target) ?? state.box; e.stopPropagation(); choose("font", e.target.value, box, false); }
+    if (e.target.matches?.("[data-wt-own]")) { e.stopPropagation(); choose("color", e.target.value.toLowerCase(), state.box, false); }
+  }
   // Typing or pasting with a colour or font chosen: the new letters get it (over a selection, they replace it).
   scope.listen(root, "beforeinput", (e) => {
     const box = e.target.matches?.("textarea[data-rich]") ? e.target : null;
@@ -272,14 +449,49 @@ export function wireTextTools(root, scope) {
     out.querySelector(".bxf-rich").innerHTML = richHtml(next.text);
     mark("bxf-paint", domRange(out, next.start, next.end));
   };
+  /** With a tool on, a press up to 14px outside a paintable text still lands on it (owner: "the hitboxes are bad"). */
+  const nearOut = (e) => {
+    if (!(state.pen || state.erase || state.align)) return null;
+    let best = null;
+    for (const o of root.querySelectorAll("[data-wt-out]")) {
+      const r = o.getBoundingClientRect();
+      const dx = e.clientX < r.left ? r.left - e.clientX : e.clientX > r.right ? e.clientX - r.right : 0;
+      const dy = e.clientY < r.top ? r.top - e.clientY : e.clientY > r.bottom ? e.clientY - r.bottom : 0;
+      const d = Math.max(dx, dy);
+      if (d <= 14 && (!best || d < best.d)) best = { o, d };
+    }
+    return best?.o ?? null;
+  };
   const outFor = (e) => {
-    const out = e.target.closest?.("[data-wt-out]");
-    const box = out?.previousElementSibling?.matches?.("textarea[data-rich]") ? out.previousElementSibling : null;
+    const out = e.target.closest?.("[data-wt-out]") ?? nearOut(e);
+    // Board 118 A: a surface elsewhere (Configure's preview card) names the box it paints by its data-path.
+    const named = out?.dataset.wtFor ? [...root.querySelectorAll("textarea[data-rich]")].find((b) => b.dataset.path === out.dataset.wtFor) ?? null : null;
+    const box = named ?? (out?.previousElementSibling?.matches?.("textarea[data-rich]") ? out.previousElementSibling : null);
     return out && box ? { out, box } : null;
   };
+  const lines = { box: null, out: null, from: null };
   scope.listen(root, "pointerdown", (e) => {
     const hit = outFor(e);
+    if (hit && state.align && e.button === 0) {
+      const at = rawAt(hit.out, e.clientX, e.clientY) ?? Number(e.target.closest?.("[data-line]")?.dataset.line);
+      if (!Number.isFinite(at)) return;
+      e.preventDefault();
+      Object.assign(lines, { box: hit.box, out: hit.out, from: at });
+      return;
+    }
     if (!hit || !(state.pen || state.erase) || e.button !== 0) return;
+    const whole = !e.target.closest?.("[data-at]") && e.target.closest?.("[data-line]");
+    if (whole && hit.out.contains(whole)) {
+      e.preventDefault();
+      const span = lineSpan(hit.box.value, whole);
+      if (!span) return;
+      histOf(hit.box);
+      state.box = hit.box;
+      hit.box.value = paintRange(hit.box.value, span.start, span.end, styleNow()).text;
+      record(hit.box);
+      hit.box.dispatchEvent(new Event("input", { bubbles: true }));
+      return;
+    }
     const at = rawAt(hit.out, e.clientX, e.clientY);
     if (at === null) return;
     e.preventDefault();
@@ -299,23 +511,68 @@ export function wireTextTools(root, scope) {
       showDrag();
       return;
     }
+    if (lines.box) return undefined;
+    // The alignment tool: mark the whole line it would move.
+    if (state.align) {
+      hoverWhole(null);
+      const h = outFor(e);
+      const at = h ? rawAt(h.out, e.clientX, e.clientY) : null;
+      if (at === null) return mark("bxf-paint-hover", null);
+      const v = h.box.value;
+      const a = v.lastIndexOf("\n", at - 1) + 1;
+      const nl = v.indexOf("\n", at);
+      return mark("bxf-paint-hover", domRange(h.out, a, nl < 0 ? v.length : nl));
+    }
     // Before pressing: mark the word the pencil would take.
     const hit = (state.pen || state.erase) ? outFor(e) : null;
-    if (!hit) return mark("bxf-paint-hover", null);
+    // A list mark or a divider: the same thing a press there paints (it is not text, so it gets a class).
+    const whole = hit && !e.target.closest?.("[data-at]") ? e.target.closest?.("[data-line]") : null;
+    hoverWhole(whole && hit.out.contains(whole) ? whole : null);
+    if (!hit || hovered) return mark("bxf-paint-hover", null);
     const at = rawAt(hit.out, e.clientX, e.clientY);
     const w = at === null ? null : spanOf(hit.box, at, at, e.shiftKey);
     return mark("bxf-paint-hover", w && w.end > w.start ? domRange(hit.out, w.start, w.end) : null);
   });
-  scope.listen(root, "pointerleave", () => { if (!drag.box) mark("bxf-paint-hover", null); }, true);
-  const endDrag = () => {
+  let hovered = null;
+  function hoverWhole(el) {
+    if (el === hovered) return;
+    hovered?.classList.remove("is-paint-hover");
+    hovered = el;
+    el?.classList.add("is-paint-hover");
+  }
+  scope.listen(root, "pointerleave", (e) => { if (!drag.box && e.target === root) { mark("bxf-paint-hover", null); hoverWhole(null); } }, true);
+  /** A divider: its whole line. A list line clicked outside its words: just its mark. */
+  const lineSpan = (text, el) => {
+    const a = Number(el.dataset.line);
+    const len = Number(el.dataset.len);
+    if (!Number.isFinite(a) || !Number.isFinite(len)) return null;
+    if (!el.classList.contains("bxf-rich__li")) return { start: a, end: a + len };
+    const { chars, rawToVis } = styleModel(text);
+    for (let v = rawToVis[a] ?? 0; v < chars.length && chars[v].ch !== "\n"; v++) if (chars[v].ch.trim()) return { start: chars[v].raw, end: chars[v].raw + 1 };
+    return null;
+  };
+  const endDrag = (e) => {
+    if (lines.box) {
+      const { box, out, from } = lines;
+      Object.assign(lines, { box: null, out: null, from: null });
+      const to = (e && rawAt(out, e.clientX, e.clientY)) ?? from;
+      histOf(box);
+      state.box = box;
+      box.value = alignLines(box.value, from, to, state.align === "l" ? null : state.align).text;
+      record(box);
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+      return;
+    }
     if (!drag.box) return;
     const { box, text } = drag;
     Object.assign(drag, { box: null, out: null, from: null, to: null, text: "", exact: false });
     mark("bxf-paint", null);
-    if (text !== box.value) { box.value = text; box.dispatchEvent(new Event("input", { bubbles: true })); }
+    state.box = box;
+    if (text !== box.value) { histOf(box); box.value = text; record(box); box.dispatchEvent(new Event("input", { bubbles: true })); }
     else refresh(box);
   };
   scope.listen(root, "pointerup", endDrag);
   scope.listen(root, "pointercancel", endDrag);
   scope.add?.(closeKit);
+  scope.add?.(closePop);
 }

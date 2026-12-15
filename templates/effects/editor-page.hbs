@@ -46,6 +46,16 @@
       <label class="bxf-switch bxf-switch--sm"><input type="checkbox" data-path="effect.counter.does" {{#if counter.does}}checked{{/if}} aria-label="{{localize "BUXA.Fx.Does"}}"><span></span></label>
       <span class="bxf-fx__note">{{#if counter.does}}{{localize "BUXA.Fx.DoesOn"}}{{else}}{{localize "BUXA.Fx.DoesOff"}}{{/if}}</span>
     </div>
+    {{#with extras.stack}}
+    <span class="bxf-fx__cap">{{localize "BUXA.Fx.X.Decay"}}</span>
+    <div class="bxf-fx__line"><input type="text" class="bxf-num{{#if err.decay}} is-invalid{{/if}}" data-path="effect.counter.decay" data-type="int0" value="{{decay}}" inputmode="numeric" placeholder="0" aria-label="{{localize "BUXA.Fx.X.Decay"}}"><span class="bxf-fx__note">{{localize "BUXA.Fx.X.DecaySay"}}</span></div>
+    <span class="bxf-fx__cap">{{localize "BUXA.Fx.X.PerSource"}}</span>
+    <div class="bxf-fx__line"><label class="bxf-switch bxf-switch--sm"><input type="checkbox" data-path="effect.counter.perSource" {{#if perSource}}checked{{/if}} aria-label="{{localize "BUXA.Fx.X.PerSource"}}"><span></span></label><span class="bxf-fx__note">{{localize "BUXA.Fx.X.PerSourceSay"}}</span></div>
+    <span class="bxf-fx__cap">{{localize "BUXA.Fx.X.Spread"}}</span>
+    <div class="bxf-fx__line"><label class="bxf-switch bxf-switch--sm"><input type="checkbox" data-path="effect.counter.spread" {{#if spread}}checked{{/if}} aria-label="{{localize "BUXA.Fx.X.Spread"}}"><span></span></label>
+      {{#if spread}}<input type="text" class="bxf-num{{#if err.spread}} is-invalid{{/if}}" data-path="effect.counter.spread.down" data-type="int" value="{{down}}" inputmode="numeric" placeholder="0" aria-label="{{localize "BUXA.Fx.X.Spread"}}"><span class="bxf-fx__note">{{localize "BUXA.Fx.X.SpreadSay"}}</span><input type="text" class="bxf-num{{#if err.spread}} is-invalid{{/if}}" data-path="effect.counter.spread.range" data-type="int" value="{{range}}" inputmode="numeric" placeholder="0" aria-label="{{localize "BUXA.Fx.X.Range"}}"><span class="bxf-fx__note">{{localize "BUXA.Fx.X.Squares"}}</span>{{else}}<span class="bxf-fx__note">{{localize "BUXA.Fx.X.SpreadOff"}}</span>{{/if}}
+    </div>
+    {{/with}}
     {{else}}
     <span class="bxf-fx__cap">{{localize "BUXA.Fx.Kind"}}</span>
     <div class="bxf-seg bxf-seg--sm">{{#each modes}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>
@@ -88,7 +98,10 @@
     {{#if open}}
     {{#each payloads}}
     <div class="bxf-fx__pl">
-      {{#if roll}}
+      {{#if cleanse}}
+      <span class="bxf-fx__tag">{{localize "BUXA.Fx.X.Cleanse"}}</span>
+      <input type="text" data-path="{{base}}.tag" value="{{tag}}" maxlength="24" placeholder="{{localize "BUXA.Fx.X.TagPlaceholder"}}" class="{{#if err}}is-invalid{{/if}}" aria-label="{{localize "BUXA.Fx.X.Tag"}}">
+      {{else if roll}}
       <span class="bxf-fx__tag">{{localize "BUXA.Fx.Roll"}}</span>
       <input type="text" data-path="{{base}}.formula" value="{{formula}}" maxlength="40" class="bxf-fx__dice{{#if err}} is-invalid{{/if}}" aria-label="{{localize "BUXA.Fx.Formula"}}">
       {{else}}
@@ -96,6 +109,7 @@
       <select data-path="{{base}}.resource" aria-label="{{localize "BUXA.Fx.Resource"}}">{{#each resources}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
       <div class="bxf-seg bxf-seg--sm">{{#each modes}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>
       <input type="text" data-path="{{base}}.amount.value" data-type="{{#if dice}}text{{else}}number{{/if}}" value="{{value}}" class="bxf-fx__dice{{#if err}} is-invalid{{/if}}" aria-label="{{localize "BUXA.Fx.Amount"}}">
+      {{#if dtypes}}<select data-path="{{base}}.dtype" aria-label="{{localize "BUXA.Fx.X.Dtype"}}">{{#each dtypes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}
       {{/if}}
       <input type="text" data-path="{{base}}.label" value="{{label}}" maxlength="40" placeholder="{{localize "BUXA.Fx.LabelPlaceholder"}}" aria-label="{{localize "BUXA.Fx.Label"}}">
       {{#if scale}}<span class="bxf-fx__scale"><span class="bxf-fx__note">{{localize "BUXA.Fx.PerStack"}}</span><select data-path="{{base}}.scale" aria-label="{{localize "BUXA.Fx.PerStack"}}">{{#each scale.opts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{#if scale.percent}}<input type="text" class="bxf-num" data-path="{{base}}.pct" data-type="number" value="{{scale.pct}}" aria-label="%"><span class="bxf-fx__note">%</span>{{/if}}</span>{{/if}}
@@ -106,10 +120,12 @@
     <div class="bxf-fx__add">
       <button type="button" class="bxf-btn bxf-btn--quiet" data-fx="addResource" data-trigger="{{id}}">{{localize "BUXA.Fx.AddResource"}}</button>
       <button type="button" class="bxf-btn bxf-btn--quiet" data-fx="addRoll" data-trigger="{{id}}">{{localize "BUXA.Fx.AddRoll"}}</button>
+      <button type="button" class="bxf-btn bxf-btn--quiet" data-fx="addCleanse" data-trigger="{{id}}">{{localize "BUXA.Fx.X.AddCleanse"}}</button>
     </div>
     {{/if}}
   </div>
   {{/each}}
+  {{#if triggerAdds.length}}<div class="bxf-grp__adds bxf-fx__tadds">{{#each triggerAdds}}<button type="button" class="bxf-grp__add" data-fx="addTrigger" data-trigger="{{id}}">＋ {{label}}</button>{{/each}}</div>{{/if}}
 
   <h3 class="bxf-fx__sect">{{localize "BUXA.Fx.Sect.modifiers"}}</h3>
   {{#each modifiers}}
@@ -129,7 +145,7 @@
 
   {{#if rules}}
   <h3 class="bxf-fx__sect">{{localize "BUXA.Fx.Sect.rules"}}</h3>
-  <p class="bxf-fx__note bxf-fx__rulesay">{{localize "BUXA.Fx.Rule.Say"}}</p>
+  <p class="bxf-fx__note bxf-fx__rulesay">{{rules.say}}</p>
   {{#each rules.list}}
   <div class="bxf-fx__rule">
     <div class="bxf-fx__rh">
@@ -150,6 +166,7 @@
       <input type="text" data-path="{{ab}}.amount.value" data-type="{{#if dice}}text{{else}}number{{/if}}" value="{{value}}" class="bxf-fx__dice" aria-label="{{localize "BUXA.Fx.Amount"}}">
       <span class="bxf-fx__scale"><span class="bxf-fx__note">{{localize "BUXA.Fx.PerStack"}}</span><select data-path="{{ab}}.scale" aria-label="{{localize "BUXA.Fx.PerStack"}}">{{#each scale.opts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{#if scale.percent}}<input type="text" class="bxf-num" data-path="{{ab}}.pct" data-type="number" value="{{scale.pct}}" aria-label="%"><span class="bxf-fx__note">%</span>{{/if}}</span>
       {{/if}}
+      {{#if isCleanse}}<input type="text" data-path="{{ab}}.tag" value="{{tag}}" maxlength="24" placeholder="{{localize "BUXA.Fx.X.TagPlaceholder"}}" aria-label="{{localize "BUXA.Fx.X.Tag"}}">{{/if}}
       {{#if isRoll}}<input type="text" data-path="{{ab}}.formula" value="{{formula}}" maxlength="40" class="bxf-fx__dice" aria-label="{{localize "BUXA.Fx.Formula"}}">{{/if}}
       {{#if isPick}}
       <button type="button" class="bxf-fx__into" data-fx="pickRuleEffect" data-path="{{ab}}.uuid">{{#if picked}}<img src="{{picked.img}}" alt=""><span>{{picked.name}}</span>{{else}}<i class="fa-solid fa-plus" inert></i><span>{{localize "BUXA.Fx.Rule.Pick"}}</span>{{/if}}</button>
@@ -164,8 +181,74 @@
     {{#if err}}<span class="bxf-field-error">{{err}}</span>{{/if}}
   </div>
   {{/each}}
-  {{#if rules.can}}<div class="bxf-fx__add"><button type="button" class="bxf-btn bxf-btn--quiet" data-fx="addRule">{{localize "BUXA.Fx.Rule.AddRule"}}</button></div>{{/if}}
+  {{#if rules.can}}<div class="bxf-fx__add"><button type="button" class="bxf-btn bxf-btn--quiet" data-fx="addRule">{{localize "BUXA.Fx.Rule.AddRule"}}</button>{{#if rules.stack}}<button type="button" class="bxf-btn bxf-btn--quiet" data-fx="addDetonate">{{localize "BUXA.Fx.X.AddDetonate"}}</button>{{/if}}</div>{{/if}}
   {{/if}}
+
+  {{#with extras.ends}}
+  <h3 class="bxf-fx__sect">{{localize "BUXA.Fx.Sect.ends"}}</h3>
+  <div class="bxf-fx__grid">
+    <span class="bxf-fx__cap">{{localize "BUXA.Fx.X.Combat"}}</span>
+    <div class="bxf-fx__line"><label class="bxf-switch bxf-switch--sm"><input type="checkbox" data-path="effect.ends.combat" {{#if combat}}checked{{/if}} aria-label="{{localize "BUXA.Fx.X.Combat"}}"><span></span></label><span class="bxf-fx__cap bxf-fx__cap--in">{{localize "BUXA.Fx.X.Down"}}</span><label class="bxf-switch bxf-switch--sm"><input type="checkbox" data-path="effect.ends.down" {{#if down}}checked{{/if}} aria-label="{{localize "BUXA.Fx.X.Down"}}"><span></span></label></div>
+    <span class="bxf-fx__cap">{{localize "BUXA.Fx.X.RestCap"}}</span>
+    <div class="bxf-seg bxf-seg--sm">{{#each rest}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>
+    <span class="bxf-fx__cap">{{localize "BUXA.Fx.X.After"}}</span>
+    <div class="bxf-fx__line"><input type="text" class="bxf-num{{#if err.hits}} is-invalid{{/if}}" data-path="effect.ends.hits" data-type="int0" value="{{hits}}" inputmode="numeric" placeholder="0" aria-label="{{localize "BUXA.Fx.X.Hits"}}"><span class="bxf-fx__note">{{localize "BUXA.Fx.X.Hits"}}</span><input type="text" class="bxf-num{{#if err.uses}} is-invalid{{/if}}" data-path="effect.ends.uses" data-type="int0" value="{{uses}}" inputmode="numeric" placeholder="0" aria-label="{{localize "BUXA.Fx.X.Uses"}}"><span class="bxf-fx__note">{{localize "BUXA.Fx.X.Uses"}}</span></div>
+    <span class="bxf-fx__cap">{{localize "BUXA.Fx.X.Minutes"}}</span>
+    <div class="bxf-fx__line"><input type="text" class="bxf-num{{#if err.minutes}} is-invalid{{/if}}" data-path="effect.ends.minutes" data-type="int0" value="{{minutes}}" inputmode="numeric" placeholder="0" aria-label="{{localize "BUXA.Fx.X.Minutes"}}"><span class="bxf-fx__note">{{localize "BUXA.Fx.X.MinutesSay"}}</span></div>
+    <span class="bxf-fx__cap">{{localize "BUXA.Fx.X.Save"}}</span>
+    <div class="bxf-fx__line">
+      <select data-path="effect.ends.save.ability" aria-label="{{localize "BUXA.Fx.X.Save"}}">{{#each abilities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      {{#if save}}<span class="bxf-fx__note">{{localize "BUXA.Fx.X.Dc"}}</span><input type="text" class="bxf-num{{#if err.dc}} is-invalid{{/if}}" data-path="effect.ends.save.dc" data-type="int" value="{{dc}}" inputmode="numeric" placeholder="0" aria-label="{{localize "BUXA.Fx.X.Dc"}}"><div class="bxf-seg bxf-seg--sm">{{#each saveAt}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>{{/if}}
+    </div>
+  </div>
+  {{/with}}
+
+  {{#with extras.extra}}
+  <h3 class="bxf-fx__sect">{{localize "BUXA.Fx.Sect.extra"}}</h3>
+  <div class="bxf-fx__grid">
+    {{#if statuses.length}}
+    <span class="bxf-fx__cap">{{localize "BUXA.Fx.X.Statuses"}}</span>
+    <div class="bxf-fx__chips">{{#each statuses}}<button type="button" class="bxf-fx__chip{{#if on}} is-on{{/if}}" data-fx="status" data-value="{{id}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{#if img}}<img src="{{img}}" alt="">{{/if}}<span>{{label}}</span></button>{{/each}}</div>
+    {{/if}}
+    <span class="bxf-fx__cap">{{localize "BUXA.Fx.X.Damage"}}</span>
+    <div class="bxf-fx__chips">{{#each dtypes}}<button type="button" class="bxf-fx__chip is-{{state}}" data-fx="dtype" data-value="{{id}}"><span>{{label}}</span>{{#if stateLabel}}<b>{{stateLabel}}</b>{{/if}}</button>{{/each}}</div>
+    <span class="bxf-fx__cap">{{localize "BUXA.Fx.X.Shield"}}</span>
+    <div class="bxf-fx__line"><label class="bxf-switch bxf-switch--sm"><input type="checkbox" data-path="effect.extra.shield" {{#if shield}}checked{{/if}} aria-label="{{localize "BUXA.Fx.X.Shield"}}"><span></span></label>
+      {{#if shield}}<div class="bxf-seg bxf-seg--sm">{{#each shieldModes}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div><input type="text" class="bxf-fx__dice{{#if err.shield}} is-invalid{{/if}}" data-path="effect.extra.shield.value" data-type="{{#if shieldDice}}text{{else}}int{{/if}}" value="{{shieldValue}}" aria-label="{{localize "BUXA.Fx.X.Shield"}}"><span class="bxf-fx__note">{{localize "BUXA.Fx.X.ShieldSay"}}</span>{{/if}}
+    </div>
+    <span class="bxf-fx__cap">{{localize "BUXA.Fx.X.Lifesteal"}}</span>
+    <div class="bxf-fx__line"><input type="text" class="bxf-num{{#if err.lifesteal}} is-invalid{{/if}}" data-path="effect.extra.lifesteal" data-type="num0" value="{{lifesteal}}" inputmode="numeric" placeholder="0" aria-label="{{localize "BUXA.Fx.X.Lifesteal"}}"><span class="bxf-fx__note">{{localize "BUXA.Fx.X.LifestealSay"}}</span></div>
+    <span class="bxf-fx__cap">{{localize "BUXA.Fx.X.Reflect"}}</span>
+    <div class="bxf-fx__line"><input type="text" class="bxf-num{{#if err.reflect}} is-invalid{{/if}}" data-path="effect.extra.reflect" data-type="num0" value="{{reflect}}" inputmode="numeric" placeholder="0" aria-label="{{localize "BUXA.Fx.X.Reflect"}}"><span class="bxf-fx__note">{{localize "BUXA.Fx.X.ReflectSay"}}</span></div>
+    <span class="bxf-fx__cap">{{localize "BUXA.Fx.X.HealTaken"}}</span>
+    <div class="bxf-fx__line"><input type="text" class="bxf-num{{#if err.healTaken}} is-invalid{{/if}}" data-path="effect.extra.healTaken" data-type="num0" value="{{healTaken}}" inputmode="numeric" placeholder="0" aria-label="{{localize "BUXA.Fx.X.HealTaken"}}"><span class="bxf-fx__note">{{localize "BUXA.Fx.X.HealTakenSay"}}</span></div>
+    <span class="bxf-fx__cap">{{localize "BUXA.Fx.X.Tint"}}</span>
+    <div class="bxf-fx__line"><label class="bxf-switch bxf-switch--sm"><input type="checkbox" data-path="effect.extra.tint" {{#if tint}}checked{{/if}} aria-label="{{localize "BUXA.Fx.X.Tint"}}"><span></span></label>{{#if tint}}<input type="color" data-path="effect.extra.tint" value="{{tintColor}}" aria-label="{{localize "BUXA.Fx.X.Tint"}}">{{/if}}</div>
+  </div>
+  {{/with}}
+
+  {{#with extras.links}}
+  <h3 class="bxf-fx__sect">{{localize "BUXA.Fx.Sect.links"}}</h3>
+  <div class="bxf-fx__grid">
+    <span class="bxf-fx__cap">{{localize "BUXA.Fx.X.Tags"}}</span>
+    <div class="bxf-fx__line"><input type="text" data-path="effect.tags" data-type="tags" value="{{tags}}" maxlength="160" placeholder="{{localize "BUXA.Fx.X.TagsPlaceholder"}}" class="bxf-fx__wide{{#if err.tags}} is-invalid{{/if}}" aria-label="{{localize "BUXA.Fx.X.Tags"}}"></div>
+    <span class="bxf-fx__cap">{{localize "BUXA.Fx.X.Group"}}</span>
+    <div class="bxf-fx__line"><input type="text" data-path="effect.group" value="{{group}}" maxlength="24" placeholder="{{localize "BUXA.Fx.X.GroupPlaceholder"}}" class="{{#if err.group}}is-invalid{{/if}}" aria-label="{{localize "BUXA.Fx.X.Group"}}"><span class="bxf-fx__note">{{localize "BUXA.Fx.X.GroupSay"}}</span></div>
+    {{#if harmful}}
+    <span class="bxf-fx__cap">{{localize "BUXA.Fx.X.Resistable"}}</span>
+    <div class="bxf-fx__line"><label class="bxf-switch bxf-switch--sm"><input type="checkbox" data-path="effect.resistable" {{#if resistable}}checked{{/if}} aria-label="{{localize "BUXA.Fx.X.Resistable"}}"><span></span></label><span class="bxf-fx__note">{{localize "BUXA.Fx.X.ResistableSay"}}</span></div>
+    {{/if}}
+    <span class="bxf-fx__cap">{{localize "BUXA.Fx.X.Aura"}}</span>
+    <div class="bxf-fx__line"><label class="bxf-switch bxf-switch--sm"><input type="checkbox" data-path="effect.aura" {{#if aura}}checked{{/if}} aria-label="{{localize "BUXA.Fx.X.Aura"}}"><span></span></label>
+      {{#if aura}}
+      <button type="button" class="bxf-fx__into{{#if err.aura}} is-invalid{{/if}}" data-fx="pickAura">{{#if picked}}<img src="{{picked.img}}" alt=""><span>{{picked.name}}</span>{{else}}<i class="fa-solid fa-plus" inert></i><span>{{localize "BUXA.Fx.Rule.Pick"}}</span>{{/if}}</button>
+      <div class="bxf-seg bxf-seg--sm">{{#each who}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-seg-path="{{path}}" data-seg-value="{{value}}">{{label}}</button>{{/each}}</div>
+      <input type="text" class="bxf-num{{#if err.aura}} is-invalid{{/if}}" data-path="effect.aura.radius" data-type="int" value="{{radius}}" inputmode="numeric" placeholder="0" aria-label="{{localize "BUXA.Fx.X.Range"}}"><span class="bxf-fx__note">{{localize "BUXA.Fx.X.Squares"}}</span>
+      <label class="bxf-switch bxf-switch--sm"><input type="checkbox" data-path="effect.aura.self" {{#if self}}checked{{/if}} aria-label="{{localize "BUXA.Fx.X.AuraSelf"}}"><span></span></label><span class="bxf-fx__note">{{localize "BUXA.Fx.X.AuraSelf"}}</span>
+      {{else}}<span class="bxf-fx__note">{{localize "BUXA.Fx.X.AuraOff"}}</span>{{/if}}
+    </div>
+  </div>
+  {{/with}}
 
   <h3 class="bxf-fx__sect">{{localize "BUXA.Fx.Sect.description"}}</h3>
   <textarea class="bxf-config__textarea" data-path="description" data-rich rows="4" placeholder="{{localize "BUXA.Fx.DescPlaceholder"}}" aria-label="{{localize "BUXA.Fx.Sect.description"}}">{{description}}</textarea>

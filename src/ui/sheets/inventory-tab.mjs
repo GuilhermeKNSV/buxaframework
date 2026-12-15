@@ -339,7 +339,7 @@ export function createInventoryTab({ fxStrip = null, inventory, equipment = null
       outside.hotbar && actor.isOwner ? outside.hotbar.menuEntry(actor, id) : null,
       ...extraMenus.flatMap((m) => m.entries(sheet, doc, model) ?? []),
       { key: "show", label: L("BUXA.Inv.Menu.Show"), detail: L("BUXA.Inv.Menu.ShowDetail") },
-      { key: "open", label: L("BUXA.Inv.Menu.Open"), detail: L("BUXA.Inv.Menu.OpenDetail") },
+      // Owner 2026-12-13: no "Open sheet" here, a double click opens it.
       actor.isOwner && mayRemove() && (env.game.user.isGM || !doc._source?.flags?.[MODULE_ID]?.granted) ? { key: "delete", label: L("BUXA.Inv.Menu.Delete"), detail: F("BUXA.Inv.Menu.DeleteFrom", { actor: actor.name }), danger: true } : null
     ].filter(Boolean);
     // The one right-click menu (board 34 B): the item's name and rarity over its actions, dangerous last.

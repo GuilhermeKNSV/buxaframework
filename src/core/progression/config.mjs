@@ -15,7 +15,7 @@ export const NUMBER_DISPLAY = Object.freeze(["truncate", "ceil", "floor", "full"
 import { FIELD_TYPES, SWITCH_RIGHTS, TAB_VISIBILITY } from "../dna/dna.mjs";
 import { validateCalculated, validateFormulaFields } from "./calculated.mjs";
 
-export const LIMITS = Object.freeze({ fields: 24, attributes: 24, proficiencies: 60, resources: 12, tiers: 100, label: 40, tag: 10 });
+export const LIMITS = Object.freeze({ fields: 24, attributes: 24, proficiencies: 60, profGroups: 12, resources: 12, tiers: 100, label: 40, tag: 10 });
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"];
 const ABILITY_LABELS = { str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intelligence", wis: "Wisdom", cha: "Charisma" };
@@ -55,7 +55,7 @@ export function defaultProgressionConfig() {
     attributePoints: { ...pointsDefaults(true, "Points"), starting: 10, grant: 2 },
     attributes: ABILITIES.map((a) => newAttribute(a, ABILITY_LABELS[a], a)),
     collapse: true,
-    proficiencies: { enabled: false, label: "Proficiencies", mode: "attribute", points: pointsDefaults(true, "Proficiency points"), entries: [] },
+    proficiencies: { enabled: false, label: "Proficiencies", mode: "attribute", points: pointsDefaults(true, "Proficiency points"), entries: [], groups: [], groupsAs: "fold" },
     resources: [newResource("hp", "Health", "hp", "#b84d5b", { mode: "all", actors: [] }), newResource("mp", "Mana", "primary", "#4f7fdb", { mode: "all", actors: [] })],
     otherStats: { damageReduction: { enabled: false, resourceId: "hp" }, initiative: { enabled: false, attributeId: "" } },
     rebirthTiers: defaultTiers(),
@@ -149,12 +149,20 @@ export function normalizeProgressionConfig(stored) {
 
   const prof = cfg.proficiencies;
   if (!["attribute", "modifier"].includes(prof.mode)) err("proficiencies.mode", "attribute or modifier");
+  // Board 118 A: groups (Combat, Knowledge…) shown as folding lists or tabs; a proficiency names its group.
+  if (!["fold", "tabs"].includes(prof.groupsAs)) err("proficiencies.groupsAs", "folding lists or tabs");
+  const groupIds = new Set();
+  if (!Array.isArray(prof.groups) || prof.groups.length > LIMITS.profGroups) err("proficiencies.groups", `list of at most ${LIMITS.profGroups}`);
+  else {
+    for (const id of checkIds(prof.groups, "proficiencies.groups", err)) groupIds.add(id);
+  }
   if (!Array.isArray(prof.entries) || prof.entries.length > LIMITS.proficiencies) err("proficiencies.entries", `list of at most ${LIMITS.proficiencies}`);
   else {
     checkIds(prof.entries, "proficiencies.entries", err);
     prof.entries.forEach((e, i) => {
       if (e.attributeId && !attrIds.has(e.attributeId)) err(`proficiencies.entries[${i}].attributeId`, "unknown attribute");
       if (!inRange(e.modEvery, 1, 999)) err(`proficiencies.entries[${i}].modEvery`, "1 to 999");
+      if (e.group !== undefined && e.group !== "" && !groupIds.has(e.group)) err(`proficiencies.entries[${i}].group`, "unknown group");
       if (e.accent !== undefined && e.accent !== "" && !/^#[0-9a-fA-F]{6}$/.test(e.accent)) err(`proficiencies.entries[${i}].accent`, "a colour like #d9b25a");
     });
   }

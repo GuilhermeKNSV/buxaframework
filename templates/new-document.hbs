@@ -21,6 +21,18 @@
     {{#if n.skillTypes}}<div><span class="bxf-new__lbl">{{localize "BUXA.Disc.SkillTypeLabel"}}</span>
       <div class="bxf-new__chips">{{#each n.skillTypes}}<button type="button" class="bxf-new__chip{{#if on}} is-on{{/if}}" data-action="bxfNewMagic" data-value="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</div></div>{{/if}}
     <p class="bxf-new__say">{{n.say}}</p>
+    {{#if n.quick}}
+    {{!-- Owner 2026-12-14: Quick all, a ready set of mob-only attacks for every attribute. --}}
+    <div class="bxf-new__quick">
+      <span class="bxf-new__lbl">{{localize "BUXA.New.Quick.Title"}}</span>
+      <p class="bxf-new__qsay">{{localize "BUXA.New.Quick.Say"}}</p>
+      <div class="bxf-new__qrow">
+        <label><span>{{localize "BUXA.New.Quick.From"}}</span><input type="number" name="qfrom" min="1" max="100" step="1" value="{{n.quick.from}}"></label>
+        <label><span>{{localize "BUXA.New.Quick.To"}}</span><input type="number" name="qto" min="1" max="100" step="1" value="{{n.quick.to}}"></label>
+        <button type="button" class="bxf-btn" data-action="bxfNewQuick">{{localize "BUXA.New.Quick.Button"}}</button>
+      </div>
+    </div>
+    {{/if}}
     {{else}}
     <div><span class="bxf-new__lbl">{{localize "BUXA.New.StartFrom"}}</span>
       <div class="bxf-new__tiles">{{#each n.starts}}<button type="button" class="bxf-new__tile{{#if on}} is-on{{/if}}" data-action="bxfNewStart" data-value="{{id}}" aria-pressed="{{on}}"><b>{{label}}</b><span>{{#each parts}}<span{{#if tone}} class="is-{{tone}}"{{/if}}>{{text}}</span>{{/each}}</span></button>{{/each}}</div></div>

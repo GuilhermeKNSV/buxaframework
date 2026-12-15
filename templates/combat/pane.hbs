@@ -27,6 +27,11 @@
   </div>
   {{/if}}
 
+  {{#if dropJoin}}
+  <button type="button" class="bxf-cp__join{{#if dropJoin.on}} is-on{{/if}}" data-cp="dropJoin" aria-pressed="{{#if dropJoin.on}}true{{else}}false{{/if}}"><i class="fa-solid fa-{{#if dropJoin.on}}circle-check{{else}}hand-pointer{{/if}}" inert></i><span>{{dropJoin.label}}</span></button>
+  {{#if dropJoin.on}}<p class="bxf-cp__joinhint">{{dropJoin.hint}}</p>{{/if}}
+  {{/if}}
+
   {{#if combats.[1]}}
   <nav class="bxf-cp__combats">
     {{#each combats}}<button type="button" class="bxf-cp__combat{{#if on}} is-on{{/if}}" data-cp="view" data-id="{{id}}" aria-pressed="{{on}}"><b>{{name}}</b><small>{{state}}</small></button>{{/each}}
@@ -44,6 +49,7 @@
     {{else}}
     <button type="button" data-cp="picker" aria-expanded="{{#if picker}}true{{else}}false{{/if}}"><i class="fa-solid fa-plus" inert></i>{{localize "BUXA.Cp.Add"}}</button>
     <button type="button" data-cp="addTokens">{{localize "BUXA.Cp.AddTokens"}}</button>
+    <button type="button" data-cp="rollNpc">{{localize "BUXA.Cp.RollNpc"}}</button>
     {{#if unplaced}}<button type="button" class="is-primary" data-cp="place">{{placeLabel}}</button>{{/if}}
     <button type="button" class="{{#unless unplaced}}is-primary{{/unless}}" data-cp="start" {{#if startWhy}}disabled{{/if}}>{{localize "BUXA.Cp.Start"}}</button>
     {{/if}}

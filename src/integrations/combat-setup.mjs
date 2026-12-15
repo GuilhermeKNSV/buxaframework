@@ -13,6 +13,7 @@ import { installLookAnim } from "./look-anim.mjs";
 import { createLooks } from "../services/looks.mjs";
 import { MODULE_ID } from "../data/module.mjs";
 import { readNpc } from "../core/npc/npc.mjs";
+import { installDeadUnder } from "./dead-under.mjs";
 
 /**
  * M10-1: starts the combat turn stream (active GM): effect ticks and durations, recharge, automatic defeat at 0 HP.
@@ -41,6 +42,7 @@ export function setupCombat({ env, runtime, inventory, loot, effects, notify }) 
   installTokenNumbers({ env, enabled: () => runtime.registry.get("tokenNumbers") !== false, enemyNumbers: () => runtime.registry.get("tokenNumbersEnemies") === true });
   const marksWanted = () => runtime.registry.get("deathMarks") === true;
   const marks = installDeathMarks({ env, enabled: marksWanted });
+  installDeadUnder({ env });
   const turns = createCombatTurns({ env, events: runtime.events, effects, logger: runtime.logger, marks: marksWanted });
   turns.start();
   const kill = createKill({

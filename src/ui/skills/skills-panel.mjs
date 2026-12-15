@@ -5,11 +5,9 @@ import { MODULE_ID } from "../../data/module.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 
-const PANEL_W = 300;
-
 /**
  * The Skills panel on the character sheet's inventory page (board 57 A).
- * - The gold arrow on the inventory's edge slides it open; the window grows to make room and shrinks back on close.
+ * - Always open beside the inventory (owner 2026-12-12: no arrow); on a narrow window it wraps under it.
  * - Drag a skill between Equipped / Passive / Not equipped; drag an equipped skill (or a branch's move) to the hotbar.
  * - Click a branch's side arrow: its moves slide out.
  * - A skill dropped from the sidebar or a compendium is taught straight away (nothing used up).
@@ -34,24 +32,7 @@ export function createSkillsPanel({ env, skills, forget = null }) {
       const it = byId.get(id);
       return it ? { name: it.name, img: it.img, uuid: it.uuid, rarity: it._source?.flags?.[MODULE_ID]?.item?.rarity ?? "common" } : null;
     };
-    return buildSkillsPanelView({ view, info, open: sheet?.bxfSkillsOpen === true, localize: L });
-  }
-
-  /** Opens/closes without a redraw; the window grows by the panel when the page has no room beside the inventory. */
-  function setOpen(sheet, open) {
-    sheet.bxfSkillsOpen = open;
-    const wrap = sheet.element.querySelector("[data-sk-wrap]");
-    if (!wrap) return;
-    wrap.classList.toggle("is-open", open);
-    wrap.querySelector("[data-sk-toggle]")?.setAttribute("aria-expanded", String(open));
-    if (open && !sheet.bxfSkillsGrew) {
-      const page = wrap.closest(".bxf-invpage");
-      const room = page ? page.clientWidth - [...page.children].filter((c) => c !== wrap && c.offsetTop === wrap.offsetTop).reduce((n, c) => n + c.offsetWidth + 20, 0) : PANEL_W;
-      if (room < PANEL_W + 40) { sheet.bxfSkillsGrew = PANEL_W; sheet.setPosition({ width: sheet.position.width + PANEL_W }); }
-    } else if (!open && sheet.bxfSkillsGrew) {
-      sheet.setPosition({ width: Math.max(400, sheet.position.width - sheet.bxfSkillsGrew) });
-      sheet.bxfSkillsGrew = 0;
-    }
+    return buildSkillsPanelView({ view, info, open: true, localize: L });
   }
 
   const SECTIONS = { equipped: "equipped", passive: "passive", none: "none" };
@@ -61,10 +42,6 @@ export function createSkillsPanel({ env, skills, forget = null }) {
     const scope = sheet.bxfScope;
     sheet.bxfSkillDrag = null; // the skill being dragged; on the sheet so a render can clear it (context above)
     scope.listen(root, "click", async (e) => {
-      if (e.target.closest("[data-sk-toggle]")) return setOpen(sheet, !sheet.bxfSkillsOpen);
-      // Leaving the inventory page closes the panel, so the window is not left wide.
-      const tab = e.target.closest("button.bxf-tab[data-bxf-tab]");
-      if (tab && tab.dataset.bxfTab !== "inventory" && sheet.bxfSkillsOpen) return setOpen(sheet, false);
       const br = e.target.closest("[data-sk-branch]");
       if (br) {
         e.stopPropagation();
@@ -154,7 +131,7 @@ export function createSkillsPanel({ env, skills, forget = null }) {
     // or another character's sheet (that would be a free copy).
     if (!env.game.user.isGM) { why({ ok: false, reason: "gm-teaches" }); return true; }
     const r = why(await skills.teach(sheet.actor, item.uuid));
-    if (r.ok) { notices.info(F("BUXA.Skill.Learned", { actor: sheet.actor.name, skill: r.skill })); if (!sheet.bxfSkillsOpen) setOpen(sheet, true); }
+    if (r.ok) { notices.info(F("BUXA.Skill.Learned", { actor: sheet.actor.name, skill: r.skill })); }
     return true;
   }
 

@@ -1,0 +1,6 @@
+silver.png, pearl.png, bronze.png, steel.png
+
+Token Stamp borders by RollAdvantage (https://rolladvantage.com/tokenstamp/),
+licensed under the Creative Commons Attribution 4.0 International License
+(https://creativecommons.org/licenses/by/4.0/). Used unchanged; Buxa may tint
+them when drawing a token.

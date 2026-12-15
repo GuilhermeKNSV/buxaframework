@@ -12,6 +12,7 @@ import { getPath, setPath, unsetPath } from "../forms.mjs";
 import { readVersioned } from "../versioned.mjs";
 import { ITEM_RULES_VERSION, defaultItemRules, validateItemRules } from "./rules.mjs";
 import { descriptionOf } from "./writing.mjs";
+import { upgradeGroups } from "./groups.mjs";
 import { newItemRules } from "./new-rules.mjs";
 
 const SKIP = new Set(["rev", "schemaVersion", "categories"]);
@@ -22,7 +23,8 @@ const SKIP = new Set(["rev", "schemaVersion", "categories"]);
  */
 export function editableRules(raw, defaults = {}) {
   const read = readVersioned(raw, [ITEM_RULES_VERSION]);
-  const draft = read.ok && validateItemRules(read.value).length === 0 ? deepClone(read.value) : { ...defaultItemRules(), rarity: defaults.rarity ?? "common" };
+  // Old dice become dice groups here, so the Dice page shows them and saving keeps them (owner 2026-12-13).
+  const draft = read.ok && validateItemRules(read.value).length === 0 ? deepClone(upgradeGroups(read.value)) : { ...defaultItemRules(), rarity: defaults.rarity ?? "common" };
   delete draft.rev;
   // The description is edited as one object (items R65): older items start from their flavor text.
   if (!draft.description) draft.description = read.ok ? descriptionOf(draft) : { mode: defaults.descriptionMode ?? "standard", text: "", pieces: [] };

@@ -26,6 +26,10 @@
   .bxf .bxf-card__body { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
   .bxf .bxf-card__body { position: relative; z-index: 2; min-width: 0; padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 10px; overflow-wrap: anywhere; }
   .bxf .bxf-card__body * { min-width: 0; }
+  /* Board 118 A: the card's parts as blocks, in the item's order; the header stays first, the footer last. */
+  .bxf .bxf-blk { display: flex; flex-direction: column; gap: 10px; margin-inline: -8px; padding-inline: 8px; } /* room for a roll line that reaches out 8px */
+  .bxf .bxf-card__body > :is(.bxf-rule--evo, .bxf-evos, .bxf-card__foot, .bxf-card__warn) { order: 1000; }
+  .bxf .bxf-card__body > .bxf-blk.is-free { position: absolute; z-index: 3; width: calc(100% - 36px); transform: translate(-50%, -50%); }
   /* Board 69: the header is as tall as the picture, no taller; small items do not open a gap under the name. */
   .bxf .bxf-card__head { position: relative; min-height: 88px; padding-right: 100px; }
   .bxf .bxf-card__name {
@@ -122,12 +126,43 @@
   .bxf .bxf-power.is-marker.is-styled { color: var(--bxf-text-body); }
   .bxf .bxf-power__mark { flex: none; color: var(--pc); }
   .bxf .bxf-power__text { min-width: 0; }
+  .bxf .bxf-power__text:not(.is-multi) > .bxf-rich__p { display: inline; }
+  /* An aligned line (centred, right, justified) needs the whole width to move in. */
+  .bxf .bxf-power__text:not(.is-multi) > .bxf-rich__p[style*="text-align"] { display: block; }
+  .bxf .bxf-power__text:has(> [style*="text-align"]) { flex: 1 1 auto; }
+  .bxf .bxf-power__text.is-multi { display: block; }
   .bxf .bxf-power.is-box { padding: 6px 10px; color: var(--bxf-text-body); background: color-mix(in srgb, var(--pc) 12%, transparent); border: 1px solid color-mix(in srgb, var(--pc) 45%, transparent); }
   .bxf .bxf-power.is-box.is-styled { color: var(--bxf-text-body); border-color: color-mix(in srgb, var(--pc) 45%, transparent); }
   .bxf .bxf-power.is-banner { padding-top: 4px; color: var(--bxf-text-body); border-top: 1px solid color-mix(in srgb, var(--pc) 50%, transparent); }
   .bxf .bxf-power.is-banner.is-styled { color: var(--bxf-text-body); }
   .bxf .bxf-power__title { display: block; font: 700 10.5px/1.5 var(--bxf-font-sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--pc); }
+  /* Owner 2026-12-12: more power styles. */
+  .bxf .bxf-power.is-frame { position: relative; padding: 6px 12px; color: var(--bxf-text-body); background:
+    linear-gradient(var(--pc), var(--pc)) top left / 8px 1px no-repeat, linear-gradient(var(--pc), var(--pc)) top left / 1px 8px no-repeat,
+    linear-gradient(var(--pc), var(--pc)) top right / 8px 1px no-repeat, linear-gradient(var(--pc), var(--pc)) top right / 1px 8px no-repeat,
+    linear-gradient(var(--pc), var(--pc)) bottom left / 8px 1px no-repeat, linear-gradient(var(--pc), var(--pc)) bottom left / 1px 8px no-repeat,
+    linear-gradient(var(--pc), var(--pc)) bottom right / 8px 1px no-repeat, linear-gradient(var(--pc), var(--pc)) bottom right / 1px 8px no-repeat; }
+  .bxf .bxf-power.is-split { display: flex; align-items: center; gap: 10px; text-align: center; color: var(--pc); font-weight: 600; }
+  .bxf .bxf-power.is-split::before, .bxf .bxf-power.is-split::after { content: ""; flex: 1 1 12px; height: 1px; background: color-mix(in srgb, var(--pc) 55%, transparent); }
+  .bxf .bxf-power.is-split .bxf-power__text { flex: 0 1 auto; }
+  .bxf .bxf-power.is-ribbon { padding: 3px 10px; background: var(--pc); color: var(--bxf-accent-ink); font-weight: 600; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%); padding-right: 18px; }
+  .bxf .bxf-power.is-ribbon.is-styled { color: var(--bxf-accent-ink); }
+  .bxf .bxf-power.is-ribbon em { color: inherit; opacity: 0.75; }
+  .bxf .bxf-power.is-underline { padding-bottom: 3px; color: var(--bxf-text-body); background: linear-gradient(90deg, var(--pc), transparent) bottom left / 100% 2px no-repeat; }
+  .bxf .bxf-power.is-underline.is-styled { color: var(--bxf-text-body); }
+  .bxf .bxf-power.is-shimmer { font-weight: 600; color: var(--pc); }
+  @supports (background-clip: text) {
+    .bxf .bxf-power.is-shimmer .bxf-power__text { background: linear-gradient(100deg, var(--pc) 35%, color-mix(in srgb, var(--pc) 30%, white) 50%, var(--pc) 65%) 0 0 / 250% 100%; background-clip: text; -webkit-background-clip: text; color: transparent; animation: bxf-shimmer 3.2s linear infinite; }
+    .bxf .bxf-power.is-shimmer .bxf-power__text :is(em, .bxf-tag) { color: var(--bxf-ink-faint); -webkit-text-fill-color: currentColor; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bxf .bxf-power.is-shimmer .bxf-power__text { animation: none; } }
+  @keyframes bxf-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
   .bxf .bxf-power.is-glow { padding: 4px 0; text-align: center; font-weight: 600; color: var(--pc); text-shadow: 0 0 12px color-mix(in srgb, var(--pc) 60%, transparent); }
+  /* Owner 2026-12-13 ("why isnt this centered"): the glow line centres on the card's whole width. */
+  .bxf .bxf-power.is-glow .bxf-power__text { display: block; }
+  /* A part with nothing in it (the preview keeps an empty Dice part for its drop markers) adds no gap: the space above
+     and below the part after it stays even. */
+  .bxf .bxf-card__body > .bxf-blk:not(.is-free):not(:has(> :not(.bxf-pe-at))) { margin-bottom: -10px; }
   .bxf .bxf-card__lv { font-weight: 600; color: var(--bxf-metal); }
   .bxf .bxf-card__lv.is-unmet { color: var(--bxf-penalty); }
   .bxf .bxf-charges__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
@@ -156,6 +191,9 @@
   .bxf .bxf-charges__say { margin: 0; color: var(--bxf-text-body); font: 400 12.5px/1.45 var(--bxf-font-sans); overflow-wrap: anywhere; }
   /* Effects attached to the item (board 19). */
   .bxf .bxf-itemfx { display: flex; flex-direction: column; gap: 8px; }
+  /* Owner 2026-12-13: an effect a dice group applies sits in that group. */
+  .bxf .bxf-itemfx.is-group { margin-top: 6px; }
+  .bxf .bxf-itemfx__also { color: var(--bxf-accent); font-weight: 600; }
   .bxf .bxf-itemfx__cap { color: var(--bxf-ink-muted); font: 600 10.5px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; }
   .bxf .bxf-itemfx__row:hover .bxf-itemfx__text b, .bxf .bxf-itemfx__row:focus-visible .bxf-itemfx__text b { text-decoration: underline; text-underline-offset: 2px; }
   .bxf .bxf-itemfx__row:focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: 2px; }
@@ -303,4 +341,9 @@
 
   /* Owner 2026-12-05: Show item puts the sheet card in chat, at the chat width. */
   .bxf.bxf-showitem .bxf-card { min-height: 0; }
+}
+
+/* Board 118 A: a decoration placed freely on the card (by its centre). */
+@layer bxf.features {
+  .bxf .bxf-card > .bxf-deco.is-free { position: absolute; z-index: 3; margin: 0; max-width: 90%; transform: translate(-50%, -50%); white-space: nowrap; }
 }

@@ -7,13 +7,17 @@
  *       checked before anything is spent: "block" = the item cannot be used; "skip" = it works, the rows after this
  *       one do not run
  *   { id, kind: "take", who, uuid, n }               use up n stacks (0 = all of them)
- *   { id, kind: "give", who, uuid, n, chance, on }   give n stacks; chance 1..100 %; on "use" | "hit"
+ *   { id, kind: "give", who, uuid, n, chance, on }   give n stacks; chance 1..100 %; on "use" | "hit" | "win" (when the
+ *       dice group rolled wins its test; 2026-12-12)
+ *   groups?: [groupId] (2026-12-12) — the row runs only when one of these dice groups is used (core/items/scope).
  *   { id, kind: "if", who, uuid, cmp, n, then }      then: { kind: "damage", formula, per } (an extra roll, × the
  *       stacks when per) | { kind: "give", uuid, n } | { kind: "take" } (use them all up)
  *   who: "user" | "target" (the first targeted token)
  *   showOnly: true (owner 2026-11-29) — the row is listed on the item but Buxa never runs or checks it.
  * "On hit" means when the GM presses Apply on the chat card (the table decides the hit); the chance is rolled then.
  */
+import { scopeErrors } from "./scope.mjs";
+
 export const ROW_KINDS = Object.freeze(["need", "take", "give", "if"]);
 export const ROW_LIMIT = 16;
 const WHO = ["user", "target"];
@@ -42,6 +46,7 @@ export function stackRowErrors(rows) {
     if (!WHO.includes(r.who)) out.push(`${f}.who: user or target`);
     if (r.showOnly !== undefined && typeof r.showOnly !== "boolean") out.push(`${f}.showOnly: on or off`);
     if (!hasUuid(r.uuid)) out.push(`${f}.uuid: pick a stack`);
+    scopeErrors(r, f, (path, m) => out.push(`${path}: ${m}`));
     if (r.kind === "need" || r.kind === "if") {
       if (!CMP.includes(r.cmp)) out.push(`${f}.cmp: at least, exactly or at most`);
       if (!isInt(r.n, 0, 9999)) out.push(`${f}.n: 0 to 9999`);
@@ -51,7 +56,7 @@ export function stackRowErrors(rows) {
     if (r.kind === "give") {
       if (!isInt(r.n, 1, 9999)) out.push(`${f}.n: 1 to 9999`);
       if (!isInt(r.chance, 1, 100)) out.push(`${f}.chance: 1 to 100 %`);
-      if (!["use", "hit"].includes(r.on)) out.push(`${f}.on: on use or on hit`);
+      if (!["use", "hit", "win"].includes(r.on)) out.push(`${f}.on: on use, on hit or on a win`);
     }
     if (r.kind === "if") {
       const t = r.then;

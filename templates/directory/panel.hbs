@@ -2,12 +2,19 @@
 <section class="bxf-dir__pane" data-panel="{{id}}" style="--f: {{color}}">
   <header class="bxf-dir__phead">
     <span class="bxf-dir__ptitle">{{name}}</span>
+    {{#if rarity}}<button type="button" class="bxf-dir__pflat{{#if rarity.flat}} is-on{{/if}}" data-panel-flat="{{id}}" aria-pressed="{{rarity.flat}}">{{rarity.label}}</button>{{/if}}
     {{#if sortIcon}}<button type="button" class="bxf-dir__ibtn" data-panel-sort="{{id}}" aria-label="{{sortLabel}}"><i class="fa-solid {{sortIcon}}" inert></i></button>{{/if}}
     {{#if canCreate}}<button type="button" class="bxf-dir__ibtn" data-panel-create="{{id}}" aria-label="{{localize "BUXA.Dir.CreateHere"}}"><i class="fa-solid fa-plus" inert></i></button>{{/if}}
     <button type="button" class="bxf-dir__ibtn" data-panel-close="{{id}}" aria-label="{{localize "BUXA.Common.Close"}}"><i class="fa-solid fa-xmark" inert></i></button>
   </header>
   <ol class="bxf-dir__plist plain" data-panel-list="{{id}}">
     {{#each folders}}{{> bxf-dir-folder this}}{{/each}}
+    {{#each groups}}
+    <li class="bxf-dir__rgroup{{#unless open}} is-shut{{/unless}}" style="--g: {{color}}">
+      <button type="button" class="bxf-dir__rhead" data-rgroup="{{key}}" aria-expanded="{{open}}"><span>{{label}}</span><em>{{count}}</em></button>
+      {{#if open}}<ol class="plain">{{#each types}}{{#if label}}<li class="bxf-dir__rtype">{{label}}</li>{{/if}}{{#each entries}}{{> bxf-dir-card this}}{{/each}}{{/each}}</ol>{{/if}}
+    </li>
+    {{/each}}
     {{#each entries}}{{> bxf-dir-card this}}{{/each}}
     {{#if empty}}<li class="bxf-dir__empty">{{emptyText}}</li>{{/if}}
   </ol>

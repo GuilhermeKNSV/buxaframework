@@ -1,33 +1,36 @@
-{{!-- DNA tab (board 86 A, ADR 0017). Context `dna`: ui/dna/dna-view. --}}
+{{!-- DNA tab (board 86 A, ADR 0017; board 118 A): the fields as one strip of squares; click one and the collection
+     below shows what fits it, a click on a row puts it there. Context `dna`: ui/dna/dna-view. --}}
 <div class="bxf-ps__part">
 {{#if dna.show}}
 <section class="bxf-tab-panel bxf-ps__panel" data-bxf-tab-group="sheet" data-bxf-tab="dna">
   <div class="bxf-dna">
+  <div class="bxf-dna__cap"><span>{{localize "BUXA.Dna.FieldsCap"}}</span><i class="bxf-dna__rule"></i><em>{{localize "BUXA.Dna.PickHint"}}</em></div>
   <div class="bxf-dna__fields">
     {{#each dna.fields}}
-    <button type="button" class="bxf-dna__field{{#if active}} is-on{{/if}}{{#if locked}} is-locked{{/if}}" data-dna-field="{{id}}"{{#if active}} style="--r: {{active.color}}"{{/if}}>
+    <button type="button" class="bxf-dna__field{{#if active}} is-on{{/if}}{{#if selected}} is-picked{{/if}}{{#if locked}} is-locked{{/if}}" data-dna-field="{{id}}" aria-pressed="{{selected}}"{{#if active}} style="--r: {{active.color}}"{{/if}}>
       <span class="bxf-dna__flabel">{{label}}</span>
       {{#if active}}<span class="bxf-thumb bxf-dna__pic" style="{{active.thumb}}"><img src="{{active.img}}" alt=""></span>{{else}}<span class="bxf-dna__empty" aria-hidden="true"></span>{{/if}}
-      <span class="bxf-dna__ftext">{{#if active}}<b style="color: {{active.nameColor}}">{{active.name}}</b>{{else}}<b class="is-none">{{localize "BUXA.Dna.None"}}</b>{{/if}}<em>{{hint}}</em></span>
-      {{#if locked}}<i class="fa-solid fa-lock" inert></i>{{else}}<i class="fa-solid fa-chevron-down" inert></i>{{/if}}
+      {{#if active}}<b style="color: {{active.nameColor}}">{{active.name}}</b>{{else}}<b class="is-none">{{short}}</b>{{/if}}
+      {{#if locked}}<i class="fa-solid fa-lock bxf-dna__lock" inert></i>{{/if}}
     </button>
     {{/each}}
   </div>
+  <div class="bxf-dna__cap"><span>{{localize "BUXA.Dna.Collection"}} · {{dna.count}}</span><i class="bxf-dna__rule"></i></div>
   <div class="bxf-dna__bar">
-    <span class="bxf-dna__cap">{{localize "BUXA.Dna.Collection"}} · {{dna.count}}</span>
     <label class="bxf-dna__find"><i class="fa-solid fa-magnifying-glass" inert></i><input type="search" data-dna-find value="{{dna.query}}" placeholder="{{localize "BUXA.Dna.Find"}}" aria-label="{{localize "BUXA.Dna.Find"}}"></label>
-    <span class="bxf-seg bxf-seg--sm">{{#each dna.filters}}<button type="button" class="bxf-seg__opt{{#if on}} is-on{{/if}}" data-dna-filter="{{id}}" aria-pressed="{{on}}">{{label}}</button>{{/each}}</span>
+    {{#if dna.picked}}<span class="bxf-seg bxf-seg--sm"><button type="button" class="bxf-seg__opt{{#if dna.picked.all}} is-on{{/if}}" data-dna-all="1" aria-pressed="{{dna.picked.all}}">{{localize "BUXA.Dna.All"}}</button><button type="button" class="bxf-seg__opt{{#unless dna.picked.all}} is-on{{/unless}}" data-dna-all="0">{{dna.picked.fitsLabel}}</button></span>{{/if}}
   </div>
+  {{#if dna.picked.locked}}<p class="bxf-dna__say">{{dna.picked.lockedWhy}}</p>{{/if}}
   {{#if dna.empty}}<p class="bxf-dna__say">{{localize "BUXA.Dna.Empty"}}</p>{{/if}}
   {{#if dna.noMatch}}<p class="bxf-dna__say">{{localize "BUXA.Dna.NoMatch"}}</p>{{/if}}
-  <div class="bxf-dna__grid">
+  <div class="bxf-dna__list">
+    {{#if dna.picked.canEmpty}}<button type="button" class="bxf-dna__row is-clear" data-dna-clear="{{dna.picked.id}}"><span class="bxf-dna__empty" aria-hidden="true"></span><b>{{dna.emptyLabel}}</b></button>{{/if}}
     {{#each dna.cards}}
-    <div class="bxf-dna__card{{#if activeIn}} is-active{{/if}}" data-dna-own="{{id}}" data-item-id="{{id}}" style="--r: {{color}}" tabindex="0">
-      <span class="bxf-dna__art"><span class="bxf-thumb bxf-dna__pic" style="{{thumb}}"><img src="{{img}}" alt=""></span>{{#if temp}}<span class="bxf-dna__temp">{{temp}}</span>{{/if}}</span>
-      <b style="color: {{nameColor}}">{{name}}</b>
-      <span class="bxf-dna__rar">{{rarityLabel}}</span>
-      {{#if fits}}<span class="bxf-dna__fits">{{fits}}</span>{{/if}}
-      {{#if activeIn}}<span class="bxf-dna__act">{{activeIn}}</span>{{/if}}
+    <div class="bxf-dna__row{{#if activeIn}} is-active{{/if}}{{#if canPut}} can-put{{/if}}" data-dna-own="{{id}}" data-item-id="{{id}}" style="--r: {{color}}" tabindex="0" draggable="true">
+      <span class="bxf-thumb bxf-dna__pic" style="{{thumb}}"><img src="{{img}}" alt="" draggable="false"></span>
+      <span class="bxf-dna__rtext"><b style="color: {{nameColor}}">{{name}}</b><small>{{rarityLabel}}{{#if fits}} · {{fits}}{{/if}}{{#if activeIn}} · {{localize "BUXA.Dna.InField"}} {{activeIn}}{{/if}}</small></span>
+      {{#if temp}}<span class="bxf-dna__tag is-temp">{{temp}}</span>{{/if}}
+      {{#if activeIn}}<span class="bxf-dna__tag">{{localize "BUXA.Dna.ActiveTag"}}</span>{{else if canPut}}<span class="bxf-dna__tag is-fits">{{localize "BUXA.Dna.Fits1"}}</span>{{/if}}
     </div>
     {{/each}}
   </div>

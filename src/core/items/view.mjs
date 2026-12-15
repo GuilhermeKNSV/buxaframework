@@ -1,5 +1,5 @@
 import { resolveRarity } from "../rarity.mjs";
-import { resolveDice } from "./dice.mjs";
+import { resolveDice, hasAdds, addsRun } from "./dice.mjs";
 import { formatIncrease } from "./increases.mjs";
 import { isRollModeTarget } from "../categories/categories.mjs";
 import { displayOf, lineDisplayOf } from "./rules.mjs";
@@ -18,7 +18,7 @@ export function buildItemView({ rules, isGM, stats = null, actorLevel = null, ta
   showRanges = showRanges ?? display.ranges;
   const lines = [];
 
-  for (const inc of rules.increases) {
+  rules.increases.forEach((inc, src) => {
     const line = entryLine(inc, isGM, display, defaults, {
       kind: "stat",
       // A roll mode against a category has no amount: it reads as words ("Advantage against Spiders").
@@ -28,12 +28,14 @@ export function buildItemView({ rules, isGM, stats = null, actorLevel = null, ta
       autoCondition: inc.activation === "passive" ? "carried" : null,
       passive: inc.activation === "passive"
     });
-    if (line) lines.push(line);
-  }
-  for (const effect of rules.effects) {
+    // Board 118 A: which line it is (Configure's preview edits, copies or deletes it in place).
+    if (line) lines.push({ ...line, src: `increases.${src}` });
+  });
+  rules.effects.forEach((effect, src) => {
     const line = entryLine(effect, isGM, display, defaults, { kind: "star", value: "", text: effect.text, autoCondition: null });
-    if (line) lines.push(line);
-  }
+    // Board 118 A: which ★ line it is (Configure's preview edits it in place).
+    if (line) lines.push({ ...line, src: `effects.${src}` });
+  });
 
   const mainEntry = display.mainDice === "none" ? null
     : display.mainDice === "first" ? rules.dice[0] ?? null
@@ -58,7 +60,7 @@ export function buildItemView({ rules, isGM, stats = null, actorLevel = null, ta
     // The description (Standard text or Modular pieces, items R65) fills the italic block; "flavor" switches it.
     description: display.flavor ? readDescription(rules, isGM) : [],
     flavor: display.flavor ? readDescription(rules, isGM).map((p) => p.sep + p.text).join("") : "",
-    decorations: { beforeDice: decorationsAt(rules, "beforeDice"), afterDice: decorationsAt(rules, "afterDice"), beforeDescription: decorationsAt(rules, "beforeDescription") },
+    decorations: { beforeDice: decorationsAt(rules, "beforeDice"), afterDice: decorationsAt(rules, "afterDice"), beforeDescription: decorationsAt(rules, "beforeDescription"), free: decorationsAt(rules, "free") },
     main,
     extraDice,
     lines,
@@ -85,7 +87,9 @@ function diceLine(entry, stats, showRanges, isGM, targetLabel, gmTags = true, fo
   const nameOf = (m) => (m.kind === "attribute" ? targetLabel({ kind: "attribute", key: m.key, field: "mod" }) : m.kind === "proficiency" ? targetLabel({ kind: "proficiency", key: m.key, field: "value" }) : m.key);
   const mods = [entry.modifier, entry.also].filter((m) => m && m.kind !== "none" && m.key);
   const modifierName = mods.length ? mods.map(nameOf).join(" + ") : null;
-  const r = resolveDice(entry, stats, { modifierName, formulaWords });
+  const adds = hasAdds(entry) && entry.adds.trim() ? entry.adds : null;
+  const r = resolveDice(entry, stats, { modifierName: adds ? formulaWords?.(adds) || adds : modifierName, formulaWords });
+  const addsSteps = adds && r.modifier !== null ? addsRun(entry, stats).steps : "";
   const parts = (r.parts ?? []).map((p) => ({ ...p, label: nameOf(p) }));
   const miss = parts.filter((p) => p.value === null);
   const formulaRow = entry.kind === "fixed" && entry.useFormula;
@@ -97,9 +101,9 @@ function diceLine(entry, stats, showRanges, isGM, targetLabel, gmTags = true, fo
     formula: masked ? "?" : r.formula,
     // Board 80: no owner → the dice alone plus the unresolved modifier, so the card can show it as a "+STR" chip.
     base: masked || r.base === null ? null : r.base,
-    unresolved: masked || r.modifier !== null || !miss.length || formulaRow ? null : { kind: parts[0].kind, key: parts[0].key, label: parts[0].label, also: parts[1] ? { kind: parts[1].kind, key: parts[1].key, label: parts[1].label } : null },
+    unresolved: masked || formulaRow ? null : adds && r.modifier === null ? { kind: "adds", text: adds } : r.modifier !== null || !miss.length ? null : { kind: parts[0].kind, key: parts[0].key, label: parts[0].label, also: parts[1] ? { kind: parts[1].kind, key: parts[1].key, label: parts[1].label } : null },
     // Where each added number comes from, once the row adds two ("Strength +3 · Swords +2").
-    sources: masked || formulaRow || parts.length < 2 || miss.length ? null : parts.map((p) => `${p.label} ${p.value < 0 ? "−" : "+"}${Math.abs(p.value)}`).join(" · "),
+    sources: masked || formulaRow ? null : addsSteps && /[+−\-×÷*/]/.test(addsSteps) ? addsSteps : parts.length < 2 || miss.length ? null : parts.map((p) => `${p.label} ${p.value < 0 ? "−" : "+"}${Math.abs(p.value)}`).join(" · "),
     label: look.label ?? entry.label,
     tag: discovery === "revealed" ? null : isGM ? (gmTags ? discovery : null) : "locked",
     icon: look.icon,

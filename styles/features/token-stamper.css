@@ -1,0 +1,79 @@
+/* Token stamper (owner 2026-12-12): the token on a checkered stage at left, rings and backgrounds at right. Square edges. */
+@layer bxf.features {
+  .bxf.bxf-ts-window .window-content { container-type: inline-size; }
+  .bxf .bxf-ts { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); grid-template-areas: "left right" "foot foot"; gap: 16px; }
+  @container (max-width: 620px) { .bxf .bxf-ts { grid-template-columns: minmax(0, 1fr); grid-template-areas: "left" "right" "foot"; } }
+  .bxf .bxf-ts__left { grid-area: left; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .bxf .bxf-ts__right { grid-area: right; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .bxf .bxf-ts__stage {
+    position: relative; width: 100%; max-width: 300px; aspect-ratio: 1; align-self: center; cursor: grab; touch-action: none;
+    background: repeating-conic-gradient(var(--bxf-surface-2) 0 25%, var(--bxf-surface-1) 0 50%) 0 0 / 16px 16px;
+    box-shadow: inset 0 0 0 1px var(--bxf-line-strong);
+  }
+  .bxf .bxf-ts__stage.is-dragging { cursor: grabbing; }
+  .bxf .bxf-ts__stage canvas { display: block; width: 100%; height: 100%; }
+  .bxf .bxf-ts__empty { position: absolute; left: 16px; right: 16px; top: 50%; translate: 0 -50%; margin: 0; padding: 8px 10px; text-align: center; background: var(--bxf-surface-0); border: 1px solid var(--bxf-line-strong); color: var(--bxf-ink-muted); font: 500 12px var(--bxf-font-sans); }
+  .bxf .bxf-ts__how { margin: 0; text-align: center; color: var(--bxf-ink-muted); font: 400 11.5px var(--bxf-font-sans); }
+  .bxf .bxf-ts__slide, .bxf .bxf-ts__op { display: grid; grid-template-columns: 52px minmax(0, 1fr) 42px; align-items: center; gap: 8px; color: var(--bxf-ink-muted); font: 500 12px var(--bxf-font-sans); }
+  .bxf .bxf-ts__slide input, .bxf .bxf-ts__op input { width: 100%; min-width: 0; }
+  .bxf .bxf-ts__slide output, .bxf .bxf-ts__op output { text-align: right; color: var(--bxf-text-strong); font-variant-numeric: tabular-nums; }
+  .bxf .bxf-ts__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bxf .bxf-ts__btns .bxf-btn { flex: 1 1 0; }
+  /* Owner 2026-12-13: Pop out, a part of the picture drawn over the ring. */
+  .bxf .bxf-ts__pop { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 0; }
+  .bxf .bxf-ts__tools { display: flex; }
+  .bxf .bxf-ts__tools .bxf-seg__opt { flex: 1 1 0; justify-content: center; }
+  .bxf .bxf-ts__popbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bxf .bxf-ts__popbtns .bxf-btn { flex: 1 1 0; white-space: nowrap; }
+  .bxf .bxf-ts__pop .bxf-btn.is-on { border-color: var(--bxf-accent); color: var(--bxf-accent); }
+  .bxf .bxf-ts__pop .bxf-ts__how { margin: 0; min-width: 0; }
+  .bxf .bxf-ts__stage.is-popping { cursor: crosshair; }
+  .bxf .bxf-ts__group { display: flex; flex-direction: column; gap: 4px; }
+  .bxf .window-content .bxf-ts__group select { width: 100%; height: 30px; border-radius: 0; }
+  .bxf .bxf-ts__sec { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .bxf .bxf-ts__tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
+  .bxf .window-content .bxf-ts__tile {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; height: auto; padding: 6px 4px 5px;
+    background: var(--bxf-surface-1); border: 1px solid var(--bxf-line); border-radius: 0; color: var(--bxf-text-body); font: 500 11px var(--bxf-font-sans); cursor: pointer;
+  }
+  .bxf .window-content .bxf-ts__tile:hover { border-color: var(--bxf-line-strong); background: var(--bxf-surface-2); }
+  .bxf .window-content .bxf-ts__tile.is-on { border-color: var(--bxf-accent); box-shadow: inset 0 0 0 1px var(--bxf-accent); color: var(--bxf-text-strong); }
+  .bxf .bxf-ts__art { display: block; width: 44px; height: 44px; flex: 0 0 auto; }
+  .bxf .bxf-ts__art.is-bg { border-radius: 50%; overflow: hidden; }
+  .bxf .bxf-ts__art img { display: block; width: 100%; height: 100%; object-fit: contain; border: none; }
+  .bxf .bxf-ts__lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bxf .bxf-ts__paint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .bxf .window-content .bxf-ts__paint input[type="color"] { width: 34px; height: 28px; padding: 0; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: none; cursor: pointer; }
+  .bxf .bxf-ts__paint .bxf-ts__op { flex: 1 1 180px; }
+  .bxf .window-content .bxf-ts__own.is-on { border-color: var(--bxf-accent); color: var(--bxf-text-strong); }
+  .bxf .bxf-ts__foot { grid-area: foot; display: flex; justify-content: flex-end; gap: 8px; padding-top: 12px; border-top: 1px solid var(--bxf-line); }
+
+  /* Character images: the token opens the stamper. */
+  .bxf .bxf-pick__img.is-stamp { cursor: pointer; }
+  .bxf .bxf-pick__img.is-stamp:hover { border-color: var(--bxf-accent); }
+
+  /* Buxa settings → Tokens: a card per group with its token, the open group's look below (the stamper's tiles). */
+  .bxf .bxf-tg { flex: 0 0 100%; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .bxf .bxf-tg__cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  .bxf .window-content button.bxf-tg__card {
+    display: flex; flex-direction: column; align-items: center; gap: 6px; height: auto; min-height: 0; margin: 0; padding: 10px 6px 8px;
+    border: 1px solid var(--bxf-line); border-radius: 0; background: var(--bxf-surface-1); box-shadow: none; transition: none; cursor: pointer;
+  }
+  .bxf .window-content button.bxf-tg__card:hover { border-color: var(--bxf-line-strong); background: var(--bxf-surface-2); }
+  .bxf .window-content button.bxf-tg__card.is-on { border-color: var(--bxf-accent); box-shadow: inset 0 0 0 1px var(--bxf-accent); }
+  .bxf .bxf-tg__card canvas { display: block; width: 80px; height: 80px; }
+  .bxf .bxf-tg__name { display: flex; align-items: center; gap: 6px; max-width: 100%; color: var(--bxf-text-strong); font: 600 12.5px var(--bxf-font-sans); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .bxf .bxf-tg__name i { flex: 0 0 10px; width: 10px; height: 10px; }
+  .bxf .window-content button.bxf-tg__add { justify-content: center; border-style: dashed; color: var(--bxf-ink-muted); }
+  .bxf .bxf-tg__add > span:first-child { display: grid; place-items: center; width: 80px; height: 80px; font: 300 34px var(--bxf-font-sans); }
+  .bxf .bxf-tg__edit { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; padding: 14px; border: 1px solid var(--bxf-line); background: var(--bxf-surface-1); }
+  .bxf .bxf-tg__edit[hidden] { display: none; }
+  .bxf .bxf-tg__big { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+  .bxf .bxf-tg__big canvas { display: block; width: 200px; height: 200px; }
+  .bxf .bxf-tg__form { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .bxf .bxf-tg__head { display: flex; align-items: center; gap: 8px; }
+  .bxf .window-content .bxf-tg__head input[type="text"] { flex: 1 1 auto; width: auto; min-width: 0; height: 30px; border-radius: 0; }
+  .bxf .window-content .bxf-tg__head input[type="color"] { flex: 0 0 34px; width: 34px; height: 30px; padding: 0; border: 1px solid var(--bxf-line-strong); border-radius: 0; background: none; cursor: pointer; }
+  @container (max-width: 700px) { .bxf .bxf-tg__edit { grid-template-columns: 1fr; } .bxf .bxf-tg__big { flex-direction: row; align-items: center; } .bxf .bxf-tg__big canvas { width: 120px; height: 120px; } }
+  .bxf .bxf-set__tghead { margin-top: 8px; color: var(--bxf-ink-muted); font: 600 10.5px var(--bxf-font-sans); letter-spacing: 0.08em; text-transform: uppercase; }
+}

@@ -1,4 +1,5 @@
 import { rollView } from "../../core/dice/roll-view.mjs";
+import { readAdjust, adjustedTotal, adjustParts } from "../../core/chat/roll-adjust.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const FALLBACK_PORTRAIT = "icons/svg/mystery-man.svg";
@@ -19,11 +20,17 @@ export function rollRowHtml(view, { localize: L, isGM = false, index = 0 }) {
     view.nat === "20" ? L("BUXA.Roll.nat20") : view.nat === "1" ? L("BUXA.Roll.nat1") : "",
     view.type ?? ""
   ].filter(Boolean);
-  const dice = view.dice.map((d) => `<span class="bxf-msg__die${d.kept ? "" : " is-drop"}">${d.minus ? "−" : ""}${d.face}</span>`).join("");
-  const bonus = view.bonus.map((b) => `<span class="bxf-msg__mod">${esc(b)}</span>`).join("");
+  // Owner 2026-12-13 ("show better the roll so it doesn't look stolen"): each die says which die it is, and the row
+  // ends with the result: d20 14 · +4 DEX · = 18.
+  const dice = view.dice.map((d) => `${d.term ? `<span class="bxf-msg__term">${d.minus ? "−" : ""}${esc(d.term)}</span>` : ""}<span class="bxf-msg__die${d.kept ? "" : " is-drop"}">${d.face}</span>`).join("");
+  const bonus = view.bonus.map((b) => `<span class="bxf-msg__mod">${esc(b)}</span>`).join("")
+    + (view.total !== null && (view.dice.length + view.bonus.length) > 1 || (view.total !== null && view.bonus.length) ? `<span class="bxf-msg__eq">= ${view.total}</span>` : "");
   const handle = isGM && view.total !== null ? ` data-bxf-total="${view.total}"` : "";
+  // Board 120 A: a result the GM changed shows the rolled number struck through and each change.
+  const adj = view.adj?.length ? `<span class="bxf-msg__adj">${view.adj.map((p) => `<span class="is-${p.kind}">${esc(p.text)}</span>`).join("")}</span>` : "";
   return {
-    tile: `<button type="button" class="bxf-msg__tile is-${view.kind}${view.nat ? ` is-nat${view.nat}` : ""}" data-bxf-roll="${index}"${handle}><b>${view.total ?? "?"}</b><small>${L(view.heal ? "BUXA.Roll.Heal" : view.kind === "damage" ? "BUXA.Roll.Dmg" : "BUXA.Roll.Total")}</small></button>`,
+    adj,
+    tile: `<button type="button" class="bxf-msg__tile is-${view.kind}${view.nat ? ` is-nat${view.nat}` : ""}${adj ? " is-adjusted" : ""}" data-bxf-roll="${index}"${handle}><b>${view.total ?? "?"}</b><small>${L(view.heal ? "BUXA.Roll.Heal" : view.kind === "damage" ? "BUXA.Roll.Dmg" : "BUXA.Roll.Total")}</small></button>`,
     tags,
     dice: dice || bonus ? `<span class="bxf-msg__dice">${dice}${bonus}</span>` : ""
   };
@@ -40,20 +47,20 @@ export function messageCardHtml(m, { localize: L, isGM = false }) {
   const nat = m.rolls[0]?.nat ? ` is-nat${m.rolls[0].nat}` : "";
   const what = [m.what, ...(first?.tags ?? [])].filter(Boolean).join(" · ");
   const tile = first ? first.tile : `<span class="bxf-msg__tile is-use">${m.useImg ? `<img src="${esc(m.useImg)}" alt="">` : ""}</span>`;
-  const more = rows.slice(1).map((r) => `<div class="bxf-msg__more">${r.tile}<div class="bxf-msg__right">${r.tags.length ? `<span class="bxf-msg__what">${esc(r.tags.join(" · "))}</span>` : ""}${r.dice}</div></div>`).join("");
+  const more = rows.slice(1).map((r) => `<div class="bxf-msg__more">${r.tile}<div class="bxf-msg__right">${r.tags.length ? `<span class="bxf-msg__what">${esc(r.tags.join(" · "))}</span>` : ""}${r.dice}${r.adj}</div></div>`).join("");
   return `<div class="bxf bxf-msg is-${kind}${nat}">
     <div class="bxf-msg__main">${tile}
       <div class="bxf-msg__right">
         <div class="bxf-msg__head"><img class="bxf-msg__face" src="${esc(m.img || FALLBACK_PORTRAIT)}" alt=""><b class="bxf-msg__name">${esc(m.name)}</b><span class="bxf-msg__meta"></span></div>
         ${what ? `<span class="bxf-msg__what">${esc(what)}</span>` : ""}
         ${m.use ? `<div class="bxf-msg__use"></div>` : ""}
-        ${first?.dice ?? ""}
+        ${first?.dice ?? ""}${first?.adj ?? ""}
       </div>
     </div>${more}
   </div>`;
 }
 
-export function installRollCards({ env, enabled, drag = null }) {
+export function installRollCards({ env, enabled, drag = null, adjust = null }) {
   const L = (k) => env.game.i18n.localize(k);
   const damageTypeOf = (roll) => {
     const t = roll.options?.type ?? roll.options?.types?.[0];
@@ -78,11 +85,16 @@ export function installRollCards({ env, enabled, drag = null }) {
     const header = html.querySelector(".message-header");
     const flavor = header?.querySelector(".flavor-text");
     const what = use ? "" : (flavor?.textContent ?? "").trim();
-    const views = rolls.map((roll) => {
+    const adjusts = rolls.map((_, i) => readAdjust(message.flags?.buxaframework?.adjust, i));
+    const views = rolls.map((roll, i) => {
       // Owner 2026-11-29: a Buxa roll says what it is for (damage, healing, a test, other).
       const kind = message.flags?.buxaframework?.rollKind;
       const damage = roll.constructor?.name === "DamageRoll" || message.flags?.dnd5e?.roll?.type === "damage" || kind === "damage";
-      return { ...rollView(roll.toJSON?.().terms ?? [], { total: roll.total, damage }), type: damage ? damageTypeOf(roll) : "", heal: kind === "healing" };
+      const v = rollView(roll.toJSON?.().terms ?? [], { total: roll.total, damage });
+      // Board 120 A: the GM's change to this result (right-click the tile).
+      const a = v.total === null ? null : adjusts[i];
+      const adj = a ? { total: adjustedTotal(v.total, a), adj: adjustParts(v.total, a) } : {};
+      return { ...v, ...adj, type: damage ? damageTypeOf(roll) : "", heal: kind === "healing" };
     });
     const card = messageCardHtml({ name: message.alias ?? message.speaker?.alias ?? "", img: portraitOf(message), what: use ? "" : what, rolls: views, use: Boolean(use), useImg: use?.querySelector("img")?.getAttribute("src") ?? "" }, { localize: L, isGM: env.game.user.isGM });
     html.classList.add("bxf-chatmsg");
@@ -113,7 +125,17 @@ export function installRollCards({ env, enabled, drag = null }) {
       box.addEventListener("pointerdown", (e) => {
         const t = e.target.closest?.("[data-bxf-total]");
         if (!t || e.button !== 0) return;
-        drag.start(e, Number(t.dataset.bxfTotal), t, message);
+        drag.start(e, Number(t.dataset.bxfTotal), t, message, { noDrFor: adjusts[Number(t.dataset.bxfRoll)]?.dr?.uuid ?? null });
+      });
+    }
+    if (adjust && env.game.user.isGM) {
+      box.addEventListener("contextmenu", (e) => {
+        const t = e.target.closest?.("[data-bxf-total]");
+        if (!t) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const i = Number(t.dataset.bxfRoll);
+        adjust.open({ message, index: i, base: rolls[i]?.total, anchor: t });
       });
     }
   });

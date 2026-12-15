@@ -132,6 +132,12 @@ export function createLooks({ gateway, scene = () => null }) {
     if (!actor?.isOwner || (!token && !art)) return { ok: false, reason: "not-allowed" };
     const changes = {};
     if (art) changes.img = art;
+    // An unlinked token's actor (an NPC copy) has no prototype of its own: its one token changes.
+    if (actor.isToken) {
+      if (art) await gateway.update(actor, changes, { context: { action: "form-look" } });
+      if (token && actor.token) await setToken(actor.token, { token, anim: anim || "flash" });
+      return { ok: true };
+    }
     if (token) changes.prototypeToken = { texture: { src: token } };
     await gateway.update(actor, changes, { context: { action: "form-look" } });
     if (token) {

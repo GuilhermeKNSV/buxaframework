@@ -13,7 +13,7 @@ export const ITEM_KINDS = Object.freeze(["item", "magic", "passive", "branch", "
 const LISTS = ["dice", "increases", "effects"];
 const IGNORED = new Set(["schemaVersion", "rev"]);
 
-const discoveryOf = (entry) => entry?.discovery ?? "revealed";
+export const discoveryOf = (entry) => entry?.discovery ?? "revealed";
 
 /** A rule value without discovery states (lists and description pieces). */
 function stripped(key, value) {

@@ -1,8 +1,11 @@
+import { richHtml } from "../base/text-tools.mjs";
 import { MODULE_ID } from "../../data/module.mjs";
+import { itemInfoHtml } from "../base/item-info.mjs";
 import { readEconomy } from "../../core/economy/economy.mjs";
 import { createTreeCanvas } from "./tree-canvas.mjs";
 import { nodeCard } from "./node-card.mjs";
 import { canRefund, pathTo } from "../../core/trees/progress.mjs";
+import { basePointsOn } from "../../core/trees/tree.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { notices } from "../base/notices.mjs";
 import { createSheetBuilds } from "./sheet-builds.mjs";
@@ -45,6 +48,19 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
     return s;
   }
 
+  /** Owner 2026-12-12: the node card floats over everything (a long card was cut off by the tree's frame). */
+  function cardBox(sheet) {
+    const s = stOf(sheet);
+    if (s.float?.isConnected) return s.float.firstElementChild;
+    const wrap = env.document.createElement("div");
+    wrap.className = "bxf bxf-tt-float";
+    wrap.innerHTML = `<div class="bxf-tt__card" data-tt-card hidden role="dialog"></div>`;
+    env.document.body.append(wrap);
+    wrap.addEventListener("click", (e) => sheet.bxfTtClick?.(e));
+    s.float = wrap;
+    return wrap.firstElementChild;
+  }
+
   function context(actor, sheet) {
     if (actor.type === "npc") return null;
     const mine = trees.treesOf(actor);
@@ -60,7 +76,8 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
       none: !mine.length, isGM: env.game.user.isGM,
       trees: mine.map((t) => { const left = leftIn(t.id, actor); return { id: t.id, name: t.tree.name, color: t.tree.color, img: t.tree.img, on: t.id === s.treeId, left, ready: left > 0 }; }),
       unspent: mine.some((t) => leftIn(t.id, actor) > 0),
-      points: cur && usesPoints ? { left: cur.points.left, text: cur.nextAt ? F("BUXA.TreeSheet.NextAt", { level: cur.nextAt }) : "" } : null,
+      // Owner 2026-12-12: removed or switched-off tree points stay hidden unless some are still left to spend.
+      points: cur && usesPoints && (basePointsOn(cur.tree) || cur.points.left > 0) ? { left: cur.points.left, text: cur.nextAt ? F("BUXA.TreeSheet.NextAt", { level: cur.nextAt }) : "" } : null,
       // Board 60 B: the tree's point types beside its points.
       currencies: cur ? cur.tree.currencies.filter((c) => usedCur.has(c.id) || !ranks.length).map((c) => ({ name: c.name, img: c.img, color: c.color, left: cur.currencies?.[c.id]?.left ?? 0 })) : [],
       build: cur ? buildUi?.context(s.treeId, actor) ?? null : null
@@ -89,7 +106,9 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
 
   function wire(sheet) {
     const root = sheet.element;
-    root.addEventListener("click", (e) => {
+    const onClick = (e) => {
+      // Another tab: a pinned card must not stay over it.
+      if (e.target.closest(".bxf-tab[data-bxf-tab], [data-tab]") && !e.target.closest("[data-tt-tree]")) { stOf(sheet).pinned = null; hideCard(sheet); }
       const chip = e.target.closest("[data-tt-tree]");
       if (chip) { stOf(sheet).treeId = chip.dataset.ttTree; stOf(sheet).pinned = null; sheet.render({ parts: ["trees"] }); return; }
       const tool = e.target.closest("[data-tt]");
@@ -115,7 +134,9 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
         case "open": { const d = env.foundry.utils.fromUuidSync?.(tool.dataset.uuid); d?.sheet?.render(true); break; }
         default: break;
       }
-    });
+    };
+    root.addEventListener("click", onClick);
+    sheet.bxfTtClick = onClick;
     root.addEventListener("input", (e) => { if (e.target.matches("[data-tt-search]")) search(sheet, e.target.value); });
     root.addEventListener("keydown", (e) => { if (e.target.matches("[data-tt-search]") && e.key === "Enter") { e.preventDefault(); search(sheet, e.target.value, true); } });
   }
@@ -200,12 +221,12 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
     mountHead(sheet);
     const host = sheet.element.querySelector("[data-tt-stage]");
     const s = stOf(sheet);
-    if (!host || !s.treeId) { s.canvas?.destroy(); s.canvas = null; return; }
+    if (!host || !s.treeId) { s.canvas?.destroy(); s.canvas = null; hideCard(sheet); return; }
     const v = trees.view(s.treeId, sheet.actor);
     if (!v) return;
     s.canvas?.destroy();
     const c = createTreeCanvas(host, {
-      reduced,
+      reduced, bounded: true,
       onHover: (id, x, y) => {
         const p = id && !(v.prog.ranks[id] > 0) ? pathTo(trees.view(s.treeId, sheet.actor)?.tree ?? v.tree, trees.view(s.treeId, sheet.actor)?.prog ?? v.prog, id) : null;
         c.preview(p && p.ids.length > 1 ? p.ids : []);
@@ -236,8 +257,8 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
     const s = stOf(sheet);
     const v = trees.view(s.treeId, sheet.actor);
     const node = v?.tree.nodes[id];
-    const box = sheet.element.querySelector("[data-tt-card]");
-    if (!node || !box) return;
+    const box = node ? cardBox(sheet) : null;
+    if (!box) return;
     const st = v.states[id];
     const refundOk = (v.prog.ranks[id] ?? 0) > 0 && (v.mayRefund ?? (v.tree.refunds === "players" || env.game.user.isGM)) && canRefund(v.tree, v.prog, id).ok;
     const nodeName = (tid, nid) => { const n = (tid ? trees.get(tid)?.tree : v.tree)?.nodes[nid]; return n ? n.label || L("BUXA.TreeNode.Unnamed") : null; };
@@ -252,23 +273,38 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
     card.canPlan = Boolean(path) && !card.maxed;
     card.party = party.card(v, id, sheet.actor);
     box.innerHTML = cardHtml(card, id, Boolean(s.pinned), L);
+    box.dataset.node = id;
+    // Owner 2026-12-12: no lore of its own: the card shows what the item it gives is (its hover card).
+    const given = !card.lore && !card.hidden ? [...card.now, ...(card.next?.lines ?? [])].find((l) => l.uuid) : null;
+    if (given) {
+      const slot = env.document.createElement("div");
+      slot.className = "bxf-tt__info";
+      box.querySelector(".bxf-tt__btns")?.before(slot);
+      itemInfoHtml(given.uuid).then((h) => { if (h && box.dataset.node === id && slot.isConnected) { slot.innerHTML = h; place(); } else slot.remove(); });
+    }
     box.style.setProperty("--c", card.color ?? "var(--bxf-accent)");
     box.hidden = false;
-    const stage = sheet.element.querySelector("[data-tt-stage]").getBoundingClientRect();
-    const r = box.getBoundingClientRect();
+    // Beside the pointer, always whole on screen (it grows when the given item's card arrives: placed again then).
+    const W = env.innerWidth ?? env.document.documentElement.clientWidth;
+    const H = env.innerHeight ?? env.document.documentElement.clientHeight;
     if (x !== null) {
-      let left = x - stage.left + 18;
-      let top = y - stage.top - 20;
-      if (left + r.width > stage.width - 8) left = x - stage.left - r.width - 18;
-      top = Math.max(8, Math.min(top, stage.height - r.height - 8));
-      s.cardPos = { left: Math.max(8, left), top };
+      const r = box.getBoundingClientRect();
+      let left = x + 18;
+      if (left + r.width > W - 8) left = x - r.width - 18;
+      s.cardPos = { left: Math.max(8, Math.min(left, W - r.width - 8)), top: y - 20 };
     }
     // A redraw (after Learn / Refund) keeps the pinned card where it was.
-    if (s.cardPos) { box.style.left = `${s.cardPos.left}px`; box.style.top = `${s.cardPos.top}px`; }
+    function place() {
+      if (!s.cardPos) return;
+      const h = box.getBoundingClientRect().height;
+      box.style.left = `${s.cardPos.left}px`;
+      box.style.top = `${Math.max(8, Math.min(s.cardPos.top, H - h - 8))}px`;
+    }
+    place();
   }
 
   function hideCard(sheet) {
-    const box = sheet.element.querySelector("[data-tt-card]");
+    const box = state.get(sheet)?.float?.firstElementChild;
     if (box) box.hidden = true;
   }
 
@@ -322,7 +358,8 @@ export function createSheetTrees({ env, trees, act, statLabel = (t) => t?.key ??
   function close(sheet) {
     const s = state.get(sheet);
     s?.canvas?.destroy();
-    if (s) s.canvas = null;
+    s?.float?.remove();
+    if (s) { s.canvas = null; s.float = null; }
   }
 
   /** Show this tree (the Party Sheet draws one tree, board 64). */
@@ -341,13 +378,17 @@ export function cardHtml(c, id, pinned, L) {
   if (c.hidden) return `<h3>${esc(c.name)}</h3><p class="bxf-tt__sub">${esc(c.sub)}</p>${c.needs.map((n) => `<div class="bxf-tt__need ${n.ok ? "is-ok" : "is-no"}">${n.ok ? "✓" : "✕"} ${esc(n.text)}</div>`).join("")}`;
   const ranks = c.ranks.length ? `<div class="bxf-tt__ranks">${c.ranks.map((r) => `<i class="${r.on ? "is-on" : ""}"></i>`).join("")}</div>` : "";
   const now = c.now.length ? `<div class="bxf-tt__sec"><span class="bxf-tt__cap">${L("BUXA.TreeSheet.Now")}</span>${c.now.map(line).join("")}</div>` : "";
-  const next = c.next ? `<div class="bxf-tt__sec"><span class="bxf-tt__cap">${L(c.now.length ? "BUXA.TreeSheet.NextRank" : "BUXA.TreeSheet.Gives")} · ${esc(c.next.costText)}</span>${c.next.lines.map(line).join("") || `<div class="bxf-tt__line is-stat"><span>${L("BUXA.TreeSheet.Nothing")}</span></div>`}</div>` : "";
+  const next = c.next ? `<div class="bxf-tt__sec"><span class="bxf-tt__cap">${L(c.now.length ? "BUXA.TreeSheet.NextRank" : "BUXA.TreeSheet.Gives")}</span>${c.next.lines.map(line).join("") || `<div class="bxf-tt__line is-stat"><span>${L("BUXA.TreeSheet.Nothing")}</span></div>`}</div>` : "";
   const needs = c.needs.length ? `<div class="bxf-tt__sec">${c.needs.map((n) => `<div class="bxf-tt__need ${n.ok ? "is-ok" : "is-no"}">${n.ok ? "✓" : "✕"} ${esc(n.text)}</div>`).join("")}</div>` : "";
-  const lore = c.lore ? `<p class="bxf-tt__lore">${esc(c.lore)}</p>` : "";
+  const lore = c.lore ? `<div class="bxf-tt__lore bxf-rich">${richHtml(c.lore)}</div>` : "";
   const pathLine = c.path ? `<p class="bxf-tt__path"><i class="fa-solid fa-route" inert></i> ${esc(c.path)}</p>` : "";
   const partyLine = c.party?.names.length ? `<p class="bxf-tt__votes"><i class="fa-solid fa-users" inert></i> ${esc(L("BUXA.TreeSheet.SuggestedBy"))} ${esc(c.party.names.join(", "))}</p>` : "";
   const suggestBtn = c.party?.can ? `<button type="button" class="bxf-btn bxf-btn--quiet" data-tt="suggest" data-node="${esc(id)}">${L(c.party.mine ? "BUXA.TreeSheet.Unsuggest" : "BUXA.TreeSheet.Suggest")}</button>` : "";
-  const planBtn = c.canPlan ? `<button type="button" class="bxf-btn bxf-btn--quiet" data-tt="plan" data-node="${esc(id)}">${L(c.planned ? "BUXA.TreeSheet.Unplan" : "BUXA.TreeSheet.Plan")}</button>` : "";
-  const buttons = `<div class="bxf-tt__btns">${c.canLearn ? `<button type="button" class="bxf-btn bxf-btn--primary" data-tt="learn" data-node="${esc(id)}">${L(c.now.length ? "BUXA.TreeSheet.LearnNext" : "BUXA.TreeSheet.Learn")}</button>` : c.why ? `<span class="bxf-tt__why">${esc(c.why)}</span>` : ""}${c.canRefund ? `<button type="button" class="bxf-btn" data-tt="refund" data-node="${esc(id)}">${L("BUXA.TreeSheet.Refund")}</button>` : ""}${planBtn}${suggestBtn}${pinned ? `<button type="button" class="bxf-btn bxf-btn--quiet" data-tt="close">${L("BUXA.Common.Close")}</button>` : ""}</div>`;
-  return `<header class="bxf-tt__head">${c.img ? `<img src="${esc(c.img)}" alt="">` : ""}<div><h3>${esc(c.name)}</h3><p class="bxf-tt__sub">${esc(c.sub)}</p></div></header>${ranks}${now}${next}${needs}${lore}${c.maxed ? `<p class="bxf-tt__max">${L("BUXA.TreeSheet.Maxed")}</p>` : ""}${pathLine}${partyLine}${buttons}`;
+  const planBtn = c.canPlan ? `<button type="button" class="bxf-btn" data-tt="plan" data-node="${esc(id)}">${L(c.planned ? "BUXA.TreeSheet.Unplan" : "BUXA.TreeSheet.Plan")}</button>` : "";
+  // Owner 2026-12-12: what learning it costs, on its own line ("Gives · 1 Spores" read as getting a Spore).
+  const cost = c.next ? `<p class="bxf-tt__cost">${c.next.free ? esc(c.next.costText) : `${L("BUXA.TreeSheet.Costs")} <b>${esc(c.next.costText)}</b>`}</p>` : "";
+  const why = !c.canLearn && c.why ? `<p class="bxf-tt__why">${esc(c.why)}</p>` : "";
+  const buttons = `<div class="bxf-tt__btns">${c.canLearn ? `<button type="button" class="bxf-btn bxf-btn--primary" data-tt="learn" data-node="${esc(id)}">${L(c.now.length ? "BUXA.TreeSheet.LearnNext" : "BUXA.TreeSheet.Learn")}</button>` : ""}${c.canRefund ? `<button type="button" class="bxf-btn" data-tt="refund" data-node="${esc(id)}">${L("BUXA.TreeSheet.Refund")}</button>` : ""}${planBtn}${suggestBtn}</div>`;
+  const closeBtn = pinned ? `<button type="button" class="bxf-tt__x" data-tt="close" aria-label="${L("BUXA.Common.Close")}"><i class="fa-solid fa-xmark" inert></i></button>` : "";
+  return `<header class="bxf-tt__head">${c.img ? `<img src="${esc(c.img)}" alt="">` : ""}<div><h3>${esc(c.name)}</h3><p class="bxf-tt__sub">${esc(c.sub)}</p></div>${closeBtn}</header>${ranks}${now}${next}${needs}${lore}${c.maxed ? `<p class="bxf-tt__max">${L("BUXA.TreeSheet.Maxed")}</p>` : ""}${pathLine}${partyLine}${cost}${why}${buttons}`;
 }

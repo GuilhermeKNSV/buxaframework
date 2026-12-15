@@ -19,64 +19,90 @@
 
   <div class="bxf-card__body">
     <header class="bxf-card__head">
-      <h2 class="bxf-card__name">{{name}}</h2>
-      <div class="bxf-card__kind">{{kindText}}{{#if kindBadge}} <span class="bxf-card__badge">✦ {{kindBadge}}</span>{{/if}}{{#each dnaFields}} <span class="bxf-card__field">{{this}}</span>{{/each}}</div>
+      <h2 class="bxf-card__name" data-pe="name">{{name}}</h2>
+      <div class="bxf-card__kind" data-pe="typeLabel">{{kindText}}{{#if kindBadge}} <span class="bxf-card__badge">✦ {{kindBadge}}</span>{{/if}}{{#each dnaFields}} <span class="bxf-card__field">{{this}}</span>{{/each}}</div>
       {{#if headFacts.length}}<div class="bxf-card__facts">{{#each headFacts}}<span>{{this}}</span>{{/each}}</div>{{/if}}
       {{#if granted}}<div class="bxf-card__granted"><i class="fa-solid fa-diagram-project" inert></i> {{granted}}</div>{{/if}}
       <div class="bxf-card__art{{#if framedArt}} is-framed{{/if}}"><img src="{{img}}" alt="" class="{{#if plainIcon}}bxf-plain-icon{{/if}}">{{#if stack.count}}<span class="bxf-card__count">{{stack.count}}</span>{{/if}}</div>
     </header>
     <div class="bxf-rule"></div>
 
-    {{#each decorations.beforeDice}}<div class="bxf-deco bxf-deco--{{kind}}"{{#if color}} style="--dc: {{color}}"{{/if}}>{{#if blocks}}<span class="bxf-rich">{{> bxf-rich blocks}}</span>{{else if text}}<span>{{text}}</span>{{/if}}</div>{{/each}}
+    {{!-- Board 118 A: each part is a block the item can reorder (CSS order) or unbox; the line above a part follows the order. --}}
+    {{#if (or peEdit rolls.length groups.length decorations.beforeDice.length decorations.afterDice.length)}}
+    <div class="bxf-blk{{#if blk.dice.free}} is-free{{/if}}" data-blk="dice" style="{{blk.dice.style}}">
+    {{#if blk.dice.rule}}<div class="bxf-rule"></div>{{/if}}
+    {{#if peEdit}}<i class="bxf-pe-at" data-pe-place="beforeDice" aria-hidden="true"></i>{{/if}}{{#each decorations.beforeDice}}<div class="bxf-deco bxf-deco--{{kind}}" data-pe="deco" data-pe-id="{{id}}"{{#if color}} style="--dc: {{color}}"{{/if}}>{{#if blocks}}<span class="bxf-rich">{{> bxf-rich blocks}}</span>{{else if text}}<span>{{text}}</span>{{/if}}</div>{{/each}}
     {{!-- Board 80: the dice big (a +STR chip with no owner), the damage type written under it in its colour. --}}
     {{#each rolls}}
-    <div class="bxf-roll {{look}}{{#if style}} is-styled{{/if}}{{#if pick}} is-pick{{/if}}" style="{{style}}"{{#if pick}} data-action="bxfUseRoll" data-roll="{{pick}}"{{/if}}>
+    <div class="bxf-roll {{look}}{{#if style}} is-styled{{/if}}" style="{{style}}" data-pe-page="fn-dice">
       <b class="bxf-roll__f">{{formula}}{{#if chip}}<span class="bxf-roll__chip" style="--mc: {{chip.color}}">{{chip.text}}</span>{{/if}}</b>
       {{#if steps}}<span class="bxf-roll__steps">{{steps}}</span>{{/if}}
       <span class="bxf-roll__sub">{{{iconSvg}}}{{#if type}}<span class="bxf-roll__type"{{#if typeColor}} style="color: {{typeColor}}"{{/if}}>{{type}}</span>{{/if}}{{#if range}}<span>{{range}}</span>{{/if}}{{#if roll}}<span class="bxf-roll__adv">{{roll}}</span>{{/if}}{{#if tagText}}<span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}</span>
     </div>
     {{/each}}
-    {{!-- Board 112: one block per attack: the test in words, then "when → what"; module defaults muted. --}}
-    {{#if attacks.length}}
-    <section class="bxf-atks" aria-label="{{attacksTitle}}">
-      {{#each attacks}}
-      <div class="bxf-atks__one">
-        <div class="bxf-atks__head"><b class="bxf-atks__name">{{name}}</b>{{#if testLong}}<span class="bxf-atks__test">{{testLong}}</span>{{/if}}{{#each costs}}<span class="bxf-atks__cost" style="--rc: {{#if color}}{{color}}{{else}}var(--bxf-text-body){{/if}}">{{text}} {{whenText}}</span>{{/each}}</div>
-        {{#if rows.length}}<div class="bxf-atks__rows">{{#each rows}}<span class="bxf-atks__when{{#if muted}} is-muted{{/if}}">{{when}}</span><span class="bxf-atks__what{{#if muted}} is-muted{{/if}}">{{#each what}}{{#if sep}} · {{else}}{{#unless @first}} {{/unless}}{{/if}}<span{{#if color}} style="color: {{color}}"{{/if}}>{{text}}</span>{{/each}}</span>{{/each}}</div>{{/if}}
+    {{!-- Board 119 A: a small card per dice group; follow-ups indented with a gold edge; a starter is clicked to use it. --}}
+    {{#if groups.length}}
+    <section class="bxf-grps">
+      {{#each groups}}
+      <div class="bxf-grps__one{{#if follow}} is-follow{{/if}}{{#if solo}} is-solo{{/if}}{{#if pick}} is-pick{{/if}}" style="--depth: {{depth}}" data-pe-page="fn-dice"{{#if pick}} data-action="bxfUseRoll" data-roll="{{pick}}"{{/if}}>
+        {{#unless solo}}<div class="bxf-grps__head">{{#if follow}}<span class="bxf-grps__arrow" aria-hidden="true">↳</span>{{/if}}<b class="bxf-grps__name">{{name}}</b>{{#if cost}}<span class="bxf-grps__cost">{{cost}}</span>{{/if}}</div>{{/unless}}
+        {{#each rolls}}
+        <div class="bxf-roll {{look}}{{#if style}} is-styled{{/if}}" style="{{style}}" data-pe-page="fn-dice">
+      <b class="bxf-roll__f">{{formula}}{{#if chip}}<span class="bxf-roll__chip" style="--mc: {{chip.color}}">{{chip.text}}</span>{{/if}}</b>
+      {{#if steps}}<span class="bxf-roll__steps">{{steps}}</span>{{/if}}
+      <span class="bxf-roll__sub">{{{iconSvg}}}{{#if type}}<span class="bxf-roll__type"{{#if typeColor}} style="color: {{typeColor}}"{{/if}}>{{type}}</span>{{/if}}{{#if range}}<span>{{range}}</span>{{/if}}{{#if roll}}<span class="bxf-roll__adv">{{roll}}</span>{{/if}}{{#if tagText}}<span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}</span>
+    </div>
+        {{/each}}
+        {{#if post}}<div class="bxf-grps__post">{{post}}</div>{{/if}}
+        {{#if vs}}<div class="bxf-grps__vs">{{vs}}</div>{{/if}}
+        {{#if (or triggers.length upTo perTurn)}}<div class="bxf-grps__trg">{{#each triggers}}<span>{{this}}</span>{{/each}}{{#if upTo}}<span>{{upTo}}</span>{{/if}}{{#if perTurn}}<span>{{perTurn}}</span>{{/if}}</div>{{/if}}
+        {{#if fx.length}}<div class="bxf-itemfx is-group">{{#each fx}}<div class="bxf-itemfx__row" style="--e: {{color}}" data-item-fx="{{uuid}}" tabindex="0" aria-label="{{name}}"><span class="bxf-itemfx__icon">{{#if img}}<img src="{{img}}" alt="">{{else}}<span aria-hidden="true">?</span>{{/if}}</span><span class="bxf-itemfx__text"><b>{{name}}</b><span><em>{{when}}</em> · {{who}}</span>{{#each also}}<span class="bxf-itemfx__also">{{this}}</span>{{/each}}{{#each does}}<span class="bxf-itemfx__does">{{#each this}}<span{{#if tone}} class="is-{{tone}}"{{/if}}>{{text}}</span>{{/each}}</span>{{/each}}{{#if unknown}}<span class="bxf-itemfx__does">{{unknown}}</span>{{/if}}</span></div>{{/each}}</div>{{/if}}
       </div>
       {{/each}}
     </section>
     {{/if}}
-    {{#each decorations.afterDice}}<div class="bxf-deco bxf-deco--{{kind}}"{{#if color}} style="--dc: {{color}}"{{/if}}>{{#if blocks}}<span class="bxf-rich">{{> bxf-rich blocks}}</span>{{else if text}}<span>{{text}}</span>{{/if}}</div>{{/each}}
+    {{#if peEdit}}<i class="bxf-pe-at" data-pe-place="afterDice" aria-hidden="true"></i>{{/if}}{{#each decorations.afterDice}}<div class="bxf-deco bxf-deco--{{kind}}" data-pe="deco" data-pe-id="{{id}}"{{#if color}} style="--dc: {{color}}"{{/if}}>{{#if blocks}}<span class="bxf-rich">{{> bxf-rich blocks}}</span>{{else if text}}<span>{{text}}</span>{{/if}}</div>{{/each}}
+    </div>
+    {{/if}}
 
     {{!-- Board 80 (ledger): name left in the colour of what it gives, value right; words-only lines as gold text. --}}
     {{#if rows.length}}
-    {{#if rolls.length}}<div class="bxf-rule"></div>{{/if}}
-    <div class="bxf-ledger">
+    <div class="bxf-blk{{#if blk.bonuses.free}} is-free{{/if}}" data-blk="bonuses" style="{{blk.bonuses.style}}">
+    {{#if blk.bonuses.rule}}<div class="bxf-rule"></div>{{/if}}
+    <div class="bxf-ledger" data-pe-page="fn-bonuses">
       {{#each rows}}
-      <div class="bxf-ledger__row{{#if unknown}} is-unknown{{/if}}{{#if grant}} is-grant{{/if}}{{#if tone}} is-{{tone}}{{/if}}" style="{{style}}">
+      <div class="bxf-ledger__row{{#if unknown}} is-unknown{{/if}}{{#if grant}} is-grant{{/if}}{{#if tone}} is-{{tone}}{{/if}}" style="{{style}}"{{#if src}} data-pe="bonus" data-pe-id="{{src}}"{{/if}}>
         <span class="bxf-ledger__name">{{#if iconSvg}}{{{iconSvg}}}{{else if give}}<span class="bxf-giveic" style="--gc: {{give.color}}"><img src="{{give.src}}" alt=""></span>{{/if}}<span{{#if nameColor}} style="color: {{nameColor}}"{{/if}}>{{text}}</span>{{#if condition}} <em>{{condition}}</em>{{/if}}{{#if passive}} <span class="bxf-tag">{{localize "BUXA.Sheet.Passive"}}</span>{{/if}}{{#if tagText}} <span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}</span>
         {{#if value}}<b class="bxf-ledger__val">{{value}}</b>{{/if}}
       </div>
       {{/each}}
     </div>
+    </div>
     {{/if}}
-    {{#if powers.length}}{{#if (or rolls.length rows.length)}}<div class="bxf-rule"></div>{{/if}}{{/if}}
+    {{#if (or powers.length stack)}}
+    <div class="bxf-blk{{#if blk.powers.free}} is-free{{/if}}" data-blk="powers" style="{{blk.powers.style}}">
+    {{#if blk.powers.rule}}<div class="bxf-rule"></div>{{/if}}
     {{#each powers}}
-    <div class="bxf-power is-{{form}}{{#if style}} is-styled{{/if}}" style="{{style}}">{{#if (eq form "marker")}}<span class="bxf-power__mark" aria-hidden="true">{{glyph}}</span>{{/if}}{{#if (eq form "banner")}}{{#if title}}<span class="bxf-power__title">{{title}}</span>{{/if}}{{/if}}<span class="bxf-power__text">{{text}}{{#if condition}} <em>{{condition}}</em>{{/if}}{{#if tagText}} <span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}</span></div>
+    <div class="bxf-power is-{{form}}{{#if style}} is-styled{{/if}}" style="{{style}}" data-pe="power" data-pe-id="{{src}}">{{#if (eq form "marker")}}<span class="bxf-power__mark" aria-hidden="true">{{glyph}}</span>{{/if}}{{#if (eq form "banner")}}{{#if title}}<span class="bxf-power__title">{{title}}</span>{{/if}}{{/if}}<span class="bxf-power__text bxf-rich{{#if multi}} is-multi{{/if}}">{{#if blocks.length}}{{> bxf-rich blocks}}{{else}}{{text}}{{/if}}{{#if condition}} <em>{{condition}}</em>{{/if}}{{#if tagText}} <span class="bxf-tag bxf-tag--{{tag}}">{{tagText}}</span>{{/if}}</span></div>
     {{/each}}
     {{#if stack}}<div class="bxf-card__chips"><span class="bxf-card__chip"><i class="fa-solid fa-layer-group" inert></i>{{stack.max}}</span></div>{{/if}}
+    </div>
+    {{/if}}
 
     {{#if charges}}
-    <div class="bxf-rule"></div>
-    <div class="bxf-charges{{#if charges.exhausted}} is-empty{{/if}}">
+    <div class="bxf-blk{{#if blk.charges.free}} is-free{{/if}}" data-blk="charges" style="{{blk.charges.style}}">
+    {{#if blk.charges.rule}}<div class="bxf-rule"></div>{{/if}}
+    <div class="bxf-charges{{#if charges.exhausted}} is-empty{{/if}}" data-pe-page="charges">
       <div class="bxf-charges__head"><b class="bxf-charges__count">{{charges.text}}</b>{{#if (or charges.recharge charges.empty)}}<span class="bxf-charges__say">{{charges.recharge}}{{#if charges.recharge}} {{/if}}{{charges.empty}}</span>{{/if}}</div>
       {{#if charges.segmented}}<span class="bxf-charges__bar" aria-hidden="true">{{#each charges.segments}}<i{{#unless on}} class="is-off"{{/unless}}></i>{{/each}}</span>
       {{else}}<span class="bxf-charges__bar is-fill" aria-hidden="true"><i style="width: {{charges.fill}}%"></i></span>{{/if}}
     </div>
+    </div>
     {{/if}}
+    {{#if (or skill.teaches skill.branchMoves.length)}}
+    <div class="bxf-blk{{#if blk.teach.free}} is-free{{/if}}" data-blk="teach" style="{{blk.teach.style}}">
+    {{#if blk.teach.rule}}<div class="bxf-rule"></div>{{/if}}
     {{#if skill.teaches}}
-    <div class="bxf-rule"></div>
     <div class="bxf-teach" style="--r: {{skill.teaches.color}}">
       <span class="bxf-teach__cap">{{localize "BUXA.SkillCard.Teaches"}}</span>
       <div class="bxf-teach__skill"><img src="{{skill.teaches.img}}" alt=""><span><b>{{skill.teaches.name}}</b><small>{{skill.teaches.sub}}</small></span></div>
@@ -85,32 +111,40 @@
     </div>
     {{/if}}
     {{#if skill.branchMoves.length}}
-    <div class="bxf-rule"></div>
+    {{#if skill.teaches}}<div class="bxf-rule"></div>{{/if}}
     <div class="bxf-teach">
       <span class="bxf-teach__cap">{{localize "BUXA.SkillCfg.BranchTitle"}}</span>
       {{#each skill.branchMoves}}<div class="bxf-teach__skill is-move" data-item-move="{{uuid}}" tabindex="0" style="--r: {{color}}"><img src="{{img}}" alt=""><span><b>{{name}}</b></span></div>{{/each}}
     </div>
     {{/if}}
+    </div>
+    {{/if}}
     {{#if effects.length}}
-    <div class="bxf-rule"></div>
+    <div class="bxf-blk{{#if blk.effects.free}} is-free{{/if}}" data-blk="effects" style="{{blk.effects.style}}">
+    {{#if blk.effects.rule}}<div class="bxf-rule"></div>{{/if}}
     <div class="bxf-itemfx">
       {{#if effectsCap}}<span class="bxf-itemfx__cap">{{localize "BUXA.Item.Fx.Cap"}}</span>{{/if}}
       {{#each effects}}
       <div class="bxf-itemfx__row" style="--e: {{color}}" data-item-fx="{{uuid}}" tabindex="0" aria-label="{{name}}">
         <span class="bxf-itemfx__icon">{{#if img}}<img src="{{img}}" alt="">{{else}}<span aria-hidden="true">?</span>{{/if}}</span>
-        <span class="bxf-itemfx__text"><b>{{name}}</b><span><em>{{when}}</em> · {{who}}</span>{{#each does}}<span class="bxf-itemfx__does">{{#each this}}<span{{#if tone}} class="is-{{tone}}"{{/if}}>{{text}}</span>{{/each}}</span>{{/each}}{{#if unknown}}<span class="bxf-itemfx__does">{{unknown}}</span>{{/if}}</span>
+        <span class="bxf-itemfx__text"><b>{{name}}</b><span><em>{{when}}</em>{{#if who}} · {{who}}{{/if}}</span>{{#each does}}<span class="bxf-itemfx__does">{{#each this}}<span{{#if tone}} class="is-{{tone}}"{{/if}}>{{text}}</span>{{/each}}</span>{{/each}}{{#if unknown}}<span class="bxf-itemfx__does">{{unknown}}</span>{{/if}}</span>
       </div>
       {{/each}}
     </div>
+    </div>
     {{/if}}
 
-    {{#each decorations.beforeDescription}}<div class="bxf-deco bxf-deco--{{kind}}"{{#if color}} style="--dc: {{color}}"{{/if}}>{{#if blocks}}<span class="bxf-rich">{{> bxf-rich blocks}}</span>{{else if text}}<span>{{text}}</span>{{/if}}</div>{{/each}}
+    {{#if (or peEdit description.length decorations.beforeDescription.length)}}
+    <div class="bxf-blk{{#if blk.description.free}} is-free{{/if}}" data-blk="description" style="{{blk.description.style}}">
+    {{#if peEdit}}<i class="bxf-pe-at" data-pe-place="beforeDescription" aria-hidden="true"></i>{{/if}}{{#each decorations.beforeDescription}}<div class="bxf-deco bxf-deco--{{kind}}" data-pe="deco" data-pe-id="{{id}}"{{#if color}} style="--dc: {{color}}"{{/if}}>{{#if blocks}}<span class="bxf-rich">{{> bxf-rich blocks}}</span>{{else if text}}<span>{{text}}</span>{{/if}}</div>{{/each}}
     {{#if description.length}}
-    <div class="bxf-rule"></div>
-    <div class="bxf-card__flavor {{#if descriptionQuote}}is-note{{else}}is-body{{/if}}">{{#each description}}{{#if newline}}<br>{{else}}{{#if space}} {{/if}}{{/if}}<span class="{{#if locked}}is-locked{{/if}}{{#if gmOnly}} is-gm{{/if}}{{#if blocks}} bxf-rich{{/if}}">{{#if blocks}}{{> bxf-rich blocks}}{{else}}{{text}}{{/if}}</span>{{#if locked}}<span class="bxf-card__lock" aria-hidden="true">🔒</span>{{/if}}{{/each}}</div>
+    {{#if blk.description.rule}}<div class="bxf-rule"></div>{{/if}}
+    <div class="bxf-card__flavor {{#if descriptionQuote}}is-note{{else}}is-body{{/if}}" data-pe="desc">{{#each description}}{{#if newline}}<br>{{else}}{{#if space}} {{/if}}{{/if}}<span class="{{#if locked}}is-locked{{/if}}{{#if gmOnly}} is-gm{{/if}}{{#if blocks}} bxf-rich{{/if}}">{{#if blocks}}{{> bxf-rich blocks}}{{else}}{{text}}{{/if}}</span>{{#if locked}}<span class="bxf-card__lock" aria-hidden="true">🔒</span>{{/if}}{{/each}}</div>
+    {{/if}}
+    </div>
     {{/if}}
 
-    {{#if evolutions}}<div class="bxf-rule"></div>{{> bxf-evo-section evolutions}}{{/if}}
+    {{#if evolutions}}<div class="bxf-rule bxf-rule--evo"></div>{{> bxf-evo-section evolutions}}{{/if}}
     {{!-- Board 69: Use sits in the footer row, only when using the item does something. --}}
     {{#if (or meta levelBadge actions.show)}}
     <footer class="bxf-card__foot">
@@ -124,6 +158,8 @@
     {{/if}}
     {{#if warning}}<div class="bxf-card__warn">{{warning}}</div>{{/if}}
   </div>
+  {{!-- Board 118 A: decorations placed freely on the card. --}}
+  {{#each decorations.free}}<div class="bxf-deco bxf-deco--{{kind}} is-free" data-pe="deco" data-pe-id="{{id}}" style="{{free}}{{#if color}} --dc: {{color}};{{/if}}">{{#if blocks}}<span class="bxf-rich">{{> bxf-rich blocks}}</span>{{else if text}}<span>{{text}}</span>{{/if}}</div>{{/each}}
   {{#if evoTab}}
   <nav class="bxf-ctabs">
     <button type="button" class="{{#unless evoTab.on}}is-on{{/unless}}" data-evo-page="item" aria-pressed="{{#if evoTab.on}}false{{else}}true{{/if}}"><i class="fa-solid fa-{{evoTab.itemIcon}}" inert></i>{{evoTab.itemLabel}}</button>

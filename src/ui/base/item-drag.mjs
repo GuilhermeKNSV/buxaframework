@@ -36,6 +36,8 @@ export function rotateActiveDrag(dir = 1) {
   return rotateCurrent ? rotateCurrent(dir) : false;
 }
 
+const TUCK_MS = 1000;
+
 export function makeItemDrag(root, o) {
   const doc = root.ownerDocument ?? document;
   const reduced = () => globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
@@ -321,7 +323,27 @@ export function makeItemDrag(root, o) {
   }
 
   /** End this drag (only this one) and tidy everything it touched. */
+  /** The window steps aside (styles: .bxf-tucked) while the item is held over the map; untuck brings it back. */
+  function tuck(d) {
+    d.mapTimer = 0;
+    if (!alive(d) || d.dropping) return;
+    const win = root.closest?.(".application") ?? root;
+    win.classList.add("bxf-tucked");
+    d.tucked = win;
+  }
+  function untuck(d) {
+    clearTimeout(d.mapTimer);
+    d.mapTimer = 0;
+    const win = d.tucked;
+    d.tucked = null;
+    if (!win) return;
+    win.classList.remove("bxf-tucked");
+    win.classList.add("bxf-untucked");
+    setTimeout(() => win.classList.remove("bxf-untucked"), 220);
+  }
+
   function finish(d) {
+    untuck(d);
     if (!d.ended) { d.ended = true; if (!d.claimLost) o.onEnd?.(d.id); }
     if (d.outside) { d.outside = false; o.onOutsideEnd?.(); }
     cancelAnimationFrame(d.raf);
@@ -368,6 +390,8 @@ export function makeItemDrag(root, o) {
     const v = d.verdict;
     const under = doc.elementFromPoint(e.clientX, e.clientY);
     const oldEl = d.el;
+    // What is under the pointer is read first: the window comes back only now (it may cover the drop point).
+    untuck(d);
     if (v?.ok && v.mergeInto) {
       const r = (d.mergeEl ?? itemEl(v.mergeInto))?.getBoundingClientRect();
       clearHover(d);
@@ -462,6 +486,10 @@ export function makeItemDrag(root, o) {
       const out = Boolean(under && !inRoot(under) && !foreignGrid(under));
       // Off the sheet it is a bare picture, unless it is over an equipment slot (then it fits into the slot).
       loose(drag, out && !drag.snap);
+      // Owner 2026-12-13: held over the map for a second, the window steps aside so the map is free to drop on.
+      const overMap = out && under.id === "board";
+      if (overMap && !drag.mapTimer && !drag.tucked) { const d = drag; d.mapTimer = setTimeout(() => tuck(d), TUCK_MS); }
+      if (!overMap && drag.mapTimer) { clearTimeout(drag.mapTimer); drag.mapTimer = 0; }
       if (out) { drag.outside = true; o.onOutside?.({ id: drag.id, clientX: e.clientX, clientY: e.clientY, target: under }); }
       else if (drag.outside) { drag.outside = false; o.onOutsideEnd?.(); }
     }

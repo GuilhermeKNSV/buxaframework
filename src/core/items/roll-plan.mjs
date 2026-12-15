@@ -106,7 +106,12 @@ export function paysSomething(c) {
 export function costParts(rules, chosen) {
   const replacing = chosen.some((e) => paysSomething(e.cost) && e.cost.mode === "replace");
   const list = [...(!replacing && paysSomething(rules?.useCost) ? [rules.useCost] : []), ...chosen.map((e) => e.cost).filter(paysSomething)];
-  return list.map((c) => ({ resource: c.resource, kind: kindOf(c), amount: c.amount ?? 0, roll: kindOf(c) === "roll" ? String(c.roll).trim() : null, need: c.need > 0 ? c.need : 0 }));
+  return partsOfCosts(list);
+}
+
+/** Costs as parts to price (board 119: a dice group's own list). */
+export function partsOfCosts(list) {
+  return (list ?? []).filter(paysSomething).map((c) => ({ resource: c.resource, kind: kindOf(c), amount: c.amount ?? 0, roll: kindOf(c) === "roll" ? String(c.roll).trim() : null, need: c.need > 0 ? c.need : 0 }));
 }
 
 /** The first "needs at least" the user does not meet. have(resource) → { value } → { resource, amount } | null */

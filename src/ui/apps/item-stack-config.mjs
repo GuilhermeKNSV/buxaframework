@@ -1,6 +1,8 @@
 import { newRow, ROW_KINDS } from "../../core/items/stack-rows.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
 import { openPopover } from "../base/popover.mjs";
+import { groupsOf } from "../../core/items/groups.mjs";
+import { scopeView } from "./group-scope.mjs";
 
 /**
  * Configure → Function → Stacks (board 68 C): one ordered list of rows — Needs · Use up · Give · If — read top to
@@ -10,15 +12,17 @@ const seg = (path, values, current, label) => values.map((v) => ({ path, value: 
 
 /** info(uuid) → { name, img, rarity } | null · → { rows, add } */
 export function buildStackRowsView({ draft, info, localize: L }) {
+  // 2026-12-12: "on a win" once a dice group tests against something; "Only for" once there are two groups.
+  const canWin = groupsOf(draft).some((g) => g.against?.kind && g.against.kind !== "none");
   const pick = (uuid) => { const d = uuid ? info(uuid) : null; return d ? { name: d.name, img: d.img, color: rarityColorVar(d.rarity ?? "common") } : null; };
   const rows = (draft.stacks ?? []).map((r, i) => {
     const p = `stacks.${i}`;
     const row = { i, p, kind: r.kind, label: L(`BUXA.ItemStacks.Kind.${r.kind}`), picked: pick(r.uuid), n: r.n, showOnly: r.showOnly === true,
-      who: seg(`${p}.who`, ["user", "target"], r.who, (v) => L(`BUXA.ItemStacks.Who.${v}`)) };
+      who: seg(`${p}.who`, ["user", "target"], r.who, (v) => L(`BUXA.ItemStacks.Who.${v}`)), scope: scopeView(draft, r, p, L) };
     if (r.kind === "need" || r.kind === "if") row.cmp = seg(`${p}.cmp`, ["min", "exact", "max"], r.cmp, (v) => L(`BUXA.ItemStacks.Cmp.${v}`));
     if (r.kind === "need") Object.assign(row, { isNeed: true, ifNot: seg(`${p}.ifNot`, ["block", "skip"], r.ifNot, (v) => L(`BUXA.ItemStacks.IfNot.${v}`)) });
     if (r.kind === "take") row.isTake = true;
-    if (r.kind === "give") Object.assign(row, { isGive: true, chance: r.chance, on: seg(`${p}.on`, ["use", "hit"], r.on, (v) => L(`BUXA.ItemStacks.On.${v}`)) });
+    if (r.kind === "give") Object.assign(row, { isGive: true, chance: r.chance, on: seg(`${p}.on`, canWin || r.on === "win" ? ["use", "hit", "win"] : ["use", "hit"], r.on, (v) => L(`BUXA.ItemStacks.On.${v}`)) });
     if (r.kind === "if") {
       const t = r.then ?? {};
       Object.assign(row, { isIf: true, then: seg(`${p}.then.kind`, ["damage", "give", "take"], t.kind, (v) => L(`BUXA.ItemStacks.Then.${v}`)),
@@ -26,7 +30,7 @@ export function buildStackRowsView({ draft, info, localize: L }) {
     }
     return row;
   });
-  return { rows, add: ROW_KINDS.map((k) => ({ kind: k, label: L(`BUXA.ItemStacks.Add.${k}`) })), can: rows.length < 16 };
+  return { rows, add: ROW_KINDS.map((k) => ({ kind: k, label: L(`BUXA.ItemStacks.Kind.${k}`) })), can: rows.length < 16 };
 }
 
 /**

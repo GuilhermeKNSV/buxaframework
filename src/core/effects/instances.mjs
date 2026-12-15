@@ -30,13 +30,15 @@ export function readInstance(flag) {
 }
 
 /** Same template on the same actor is "the same effect"; an equipped item's effect belongs to that item. */
-export const instanceKey = ({ via, template, sourceItemId, attachment }) => (via === "equipped" ? `eq:${sourceItemId}:${attachment}` : `t:${template}`);
+export const instanceKey = ({ via, template, sourceItemId, attachment, from = null }) => (via === "equipped" ? `eq:${sourceItemId}:${attachment}` : `t:${template}${from ? `:${from}` : ""}`);
+/** extras: per-attacker stacks keep one pile per source actor (read from the source item's uuid, else who applied it). */
+const sourceActor = (o) => /^(?:Scene\.[^.]+\.Token\.[^.]+\.)?Actor\.[^.]+/.exec(o.source?.item ?? "")?.[0] ?? o.by ?? null;
 
 /** t: { uuid, name, img, rarity, description, effect } · o: { source, via, attachment, sourceItemId, by, at } */
 export function makeInstance(t, o) {
   return {
     schemaVersion: INSTANCE_VERSION,
-    key: instanceKey({ via: o.via, template: t.uuid, sourceItemId: o.sourceItemId, attachment: o.attachment }),
+    key: instanceKey({ via: o.via, template: t.uuid, sourceItemId: o.sourceItemId, attachment: o.attachment, from: t.effect?.counter?.perSource && isStack(t.effect) ? sourceActor(o) : null }),
     template: t.uuid ?? null, name: t.name, img: t.img, rarity: RARITIES.includes(t.rarity) ? t.rarity : RARITIES[0],
     description: t.description ?? "", effect: deepClone(t.effect),
     source: o.source ?? null, via: o.via, attachment: o.attachment ?? null,
@@ -105,12 +107,13 @@ export function triggerSteps(instance, trigger) {
   // Turn ticks grow x stacks unless the payload says how it scales (board 68: once, x stacks, +1 die, bigger die, +%).
   const legacy = trigger === "start" || trigger === "end";
   return tr.payloads.map((p) => {
+    if (p.kind === "cleanse") return { kind: "cleanse", tag: p.tag, label: p.label ?? "" };
     if (p.kind === "roll") {
       const f = p.scale === "dice" || p.scale === "die" ? payloadScale({ ...p, amount: { mode: "dice", value: p.formula } }, instance.stacks, false).formula : p.formula;
       return { kind: "roll", formula: f, label: p.label ?? "" };
     }
     const sc = payloadScale(p, instance.stacks, legacy);
-    return { kind: "resource", resource: p.resource, sign: p.op === "fill" ? 1 : -1, mode: p.amount.mode, value: sc.formula ?? p.amount.value, times: sc.factor, label: p.label ?? "" };
+    return { kind: "resource", resource: p.resource, sign: p.op === "fill" ? 1 : -1, mode: p.amount.mode, value: sc.formula ?? p.amount.value, times: sc.factor, label: p.label ?? "", ...(p.dtype ? { dtype: p.dtype } : {}) };
   });
 }
 

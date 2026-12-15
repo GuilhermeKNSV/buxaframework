@@ -8,10 +8,28 @@
  */
 import { deepClone, isPlainObject } from "../deep.mjs";
 import { followTemplate, pushTemplate, ownRuleKeys } from "./template.mjs";
+import { effectOf } from "../effects/template.mjs";
+import { descriptionOf } from "./writing.mjs";
 
 const M = "buxaframework";
 
-export const isCopyOf = (data, uuid) => Boolean(uuid) && data?.flags?.[M]?.origin === uuid;
+// Owner 2026-12-13 ("save for all should save for all for real: dna, on item give, effect"): a skill taught to a
+// character (by a DNA, an item that gives it, a tree) remembers its world item as flags.skill.source, not origin.
+export const isCopyOf = (data, uuid) => Boolean(uuid) && (data?.flags?.[M]?.origin === uuid || data?.flags?.[M]?.skill?.source === uuid);
+
+/**
+ * An effect running on a character keeps a snapshot of its effect item. Save for all on that effect item refreshes
+ * the snapshot (what it does, name, picture, rarity, description); its stacks, turns left and source stay.
+ * flag: the ActiveEffect's flags.buxaframework.effect · next: { rules, name, img } → the new flag, or null
+ */
+export function refreshedInstance(flag, uuid, next) {
+  if (!uuid || !isPlainObject(flag) || flag.template !== uuid) return null;
+  const effect = effectOf(next?.rules);
+  if (!effect) return null;
+  const out = { ...flag, name: next.name || flag.name, img: next.img || flag.img, rarity: next.rules.rarity ?? flag.rarity,
+    description: descriptionOf(next.rules).text ?? flag.description, effect: deepClone(effect) };
+  return JSON.stringify(out) === JSON.stringify(flag) ? null : out;
+}
 
 /** Does this copy have rules of its own (it differs from the world item as it was before this save)? */
 export const hasOwnChanges = (copyRules, oldRules) => Boolean(copyRules && oldRules) && ownRuleKeys(copyRules, oldRules).length > 0;

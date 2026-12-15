@@ -1,4 +1,4 @@
-import { costText } from "../../core/items/roll-plan.mjs";
+import { groupsOf } from "../../core/items/groups.mjs";
 import { PROGRESSION_CONFIG_VERSION } from "../../core/progression/config.mjs";
 import { buildDnaGrantsView } from "./dna-grant-config.mjs";
 /**
@@ -20,16 +20,9 @@ export function buildConfigNav(c, draft, { L, F, errors = {} }) {
   add("overview", L("BUXA.Config.Group.overview"), true, [c.header?.kind, draft.requirement?.level ? F("BUXA.Item.LevelShort", { level: draft.requirement.level }) : ""].filter(Boolean).join(" · "), Boolean(c.groupErrors?.overview));
   // Board 109 A: categories have their own page.
   if (c.cats) add("categories", L("BUXA.Cat.Title"), c.cats.picked?.length, c.cats.summary ?? "");
-  // Combat mode (docs/spec/combat-dice.md): one Combat page replaces Dice and Usage.
-  const cmbList = draft.combat?.attacks ?? [];
-  if (c.cmb) add("combat", L("BUXA.Cmb.Tab"), cmbList.length, cmbList.map((x) => x.name).filter(Boolean).slice(0, 3).join(" · "), errIn("combat"));
-  const dice = draft.dice ?? [];
-  if (!c.cmb) add("fn-dice", L("BUXA.Config.Nav.dice"), dice.length, dice.map((d) => `${d.kind === "range" ? `${d.min ?? 1}–${d.max ?? 10}` : d.kind === "fixed" ? (d.useFormula ? "ƒ" : d.amount ?? 0) : `${d.mode === "fixed" ? d.count : "?"}d${d.faces}`}${d.label ? ` ${d.label}` : ""}`).slice(0, 2).join(" · "), errIn("dice"));
-  // Owner 2026-11-30: what every use costs gets its own entry (it was on top of Dice).
-  const costPick = (c.useCost?.resources ?? []).find((o) => o.selected && o.value);
-  const itemPick = (c.useItem?.items ?? []).find((o) => o.selected && o.value);
-  const costSub = [costPick ? `${costText(draft.useCost ?? {}, L)} ${costPick.label}` : "", itemPick ? `${draft.useItem?.amount ?? 1} ${itemPick.label}` : ""].filter(Boolean).join(" · ");
-  if (!c.cmb) add("fn-cost", L("BUXA.Config.Nav.cost"), costPick || itemPick, costSub, errIn("useCost", "useItem"));
+  // Board 119 A: one Dice page with the item's dice groups (cost, needs and combos live in each group).
+  const groups = groupsOf(draft);
+  add("fn-dice", L("BUXA.Config.Nav.dice"), groups.length, groups.map((g) => g.name).filter(Boolean).slice(0, 3).join(" · "), errIn("dice", "groups"));
   const inc = draft.increases ?? [];
   add("fn-bonuses", L("BUXA.Config.Nav.bonuses"), inc.length, n("BUXA.Config.Nav.nBonuses", inc.length), errIn("increases", "onUse"));
   const stacks = draft.stacks ?? [];
@@ -61,8 +54,24 @@ export function buildConfigNav(c, draft, { L, F, errors = {} }) {
   if (c.sumc) add("summons", L("BUXA.Summon.Page"), c.sumc.on, "");
   // Board 95 A: a form's own page comes first.
   if (c.formc) all.unshift({ tab: "form", label: L("BUXA.Form.Cfg.title"), used: true, sub: c.formc.summary, err: errIn("form") });
-  return { used: all.filter((e) => e.used), unused: all.filter((e) => !e.used) };
+  for (const e of all) e.cat = CAT_OF[e.tab] ?? "story";
+  const cats = CATS.map((id) => {
+    const mine = all.filter((e) => e.cat === id);
+    const used = mine.filter((e) => e.used);
+    return { id, label: L(`BUXA.Config.Cat.${id}`), sub: used.map((e) => e.label).slice(0, 3).join(", "), err: mine.some((e) => e.err), used, unused: mine.filter((e) => !e.used) };
+  }).filter((c) => c.used.length || c.unused.length);
+  return { used: all.filter((e) => e.used), unused: all.filter((e) => !e.used), cats };
 }
+
+/** Board 116 A (owner 2026-12-12: "too many tabs"): five categories; a category's pages open beside it. */
+export const CATS = Object.freeze(["basic", "effects", "gear", "secrets", "story"]);
+const CAT_OF = Object.freeze({
+  form: "basic", overview: "basic", categories: "basic", combat: "basic", "fn-dice": "basic", "fn-cost": "basic",
+  "fn-bonuses": "effects", "fn-stacks": "effects", "fn-powers": "effects", effects: "effects", dnagrants: "effects", dna: "effects", summons: "effects",
+  charges: "gear", shape: "gear", equipment: "gear", worn: "gear", storage: "gear",
+  discovery: "secrets", access: "secrets",
+  roleplay: "story", evolutions: "story", skills: "story", visuals: "story"
+});
 
 /** The Function panel's part for a nav tab ("fn-dice" → "dice"), or "all". */
 export const fnPartOf = (tab) => (typeof tab === "string" && tab.startsWith("fn-") ? tab.slice(3) : "all");

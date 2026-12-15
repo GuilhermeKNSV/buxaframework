@@ -6,10 +6,11 @@ import { RARITIES } from "../../core/rarity.mjs";
  * The DNA tab and the DNA fields in the sheet header (board 86 + owner 2026-11-28: on the Basic tab a DNA field is a
  * normal-looking field, a small picture and the name). Pure.
  * a: { cfg (progression config), owned: [{ id, name, img, rules }], flag (actor dna flag), isGM, isOwner,
- *      query, filter (fieldId | "all"), L }
+ *      query, filter (fieldId | "all"), field (the field picked on top, board 118 A: the collection shows what fits it
+ *      and a click on a row puts it there), all (show the whole collection while a field is picked), L }
  * → { show, fields: [field], cards: [card], count, header: { [fieldId]: { name, img, color } | null }, filters }
  */
-export function buildDnaView({ cfg, owned, flag, isGM, isOwner, query = "", filter = "all", L }) {
+export function buildDnaView({ cfg, owned, flag, isGM, isOwner, query = "", filter = "all", field = null, all = false, L }) {
   const dna = readDna(flag);
   const defs = dnaFieldsOf(cfg).map((f) => fieldFor(f, dna));
   const mine = owned.filter((o) => isDnaKind(o.rules?.kind));
@@ -31,12 +32,19 @@ export function buildDnaView({ cfg, owned, flag, isGM, isOwner, query = "", filt
     return s ? byId.get(s.fallback)?.name ?? "" : "";
   };
 
+  const picked = defs.find((f) => f.id === field) ?? null;
+  const pickedCan = picked ? canSwitch(picked, { isGM, isOwner }) : false;
+  const pickedNow = picked ? dna.active[picked.id] ?? null : null;
+  if (picked && !all) filter = picked.id;
+
   const fields = defs.map((f) => {
     const cur = byId.get(dna.active[f.id]) ?? null;
     const fitting = mine.filter((o) => fitsOf(o.rules).includes(f.id));
     return {
       id: f.id, label: f.label,
       active: cur ? look(cur) : null,
+      selected: f.id === picked?.id,
+      short: cur ? "" : fitting.length ? L(fitting.length === 1 ? "BUXA.Dna.FitsOne" : "BUXA.Dna.Fits").replace("{n}", fitting.length) : "—",
       canSwitch: canSwitch(f, { isGM, isOwner }),
       locked: !canSwitch(f, { isGM, isOwner }),
       hint: cur && tempOf(cur.id) ? [L("BUXA.Dna.Temporary"), tempOf(cur.id), backOf(f.id, cur.id) ? L("BUXA.Dna.BackTo").replace("{name}", backOf(f.id, cur.id)) : ""].filter(Boolean).join(" · ")
@@ -53,7 +61,10 @@ export function buildDnaView({ cfg, owned, flag, isGM, isOwner, query = "", filt
       rarityLabel: L(`BUXA.Rarity.${rarityOf(o)}`),
       fits: fitsOf(o.rules).map(labelOf).join(" · "),
       activeIn: where.has(o.id) ? labelOf(where.get(o.id)) : "",
-      temp: tempOf(o.id)
+      temp: tempOf(o.id),
+      // Board 118 A: with a field picked, a row that fits it is put there with one click.
+      canPut: !!picked && pickedCan && pickedNow !== o.id && fitsOf(o.rules).includes(picked.id),
+      fitsPicked: !!picked && fitsOf(o.rules).includes(picked.id)
     }));
 
   return {
@@ -64,6 +75,9 @@ export function buildDnaView({ cfg, owned, flag, isGM, isOwner, query = "", filt
     empty: mine.length === 0,
     noMatch: mine.length > 0 && cards.length === 0,
     query,
+    emptyLabel: picked ? L("BUXA.Dna.Empty1").replace("{field}", picked.label) : "",
+    picked: picked ? { id: picked.id, label: picked.label, all, fitsLabel: L("BUXA.Dna.FitsField").replace("{field}", picked.label),
+      canEmpty: pickedCan && !!pickedNow, locked: !pickedCan, lockedWhy: pickedCan ? "" : L(`BUXA.Dna.Locked.${picked.switch ?? "gm"}`) } : null,
     filters: [{ id: "all", label: L("BUXA.Dna.All"), on: filter === "all" }, ...defs.map((f) => ({ id: f.id, label: f.label, on: filter === f.id }))],
     header: Object.fromEntries(fields.map((f) => [f.id, f.active]))
   };

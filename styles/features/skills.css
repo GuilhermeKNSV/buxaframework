@@ -35,11 +35,7 @@
   .bxf .bxf-teach__note { color: var(--bxf-ink-muted); font: 400 12px var(--bxf-font-sans); }
 
   /* Skills panel beside the inventory: a gold arrow on the edge, the panel slides out with a soft spring. */
-  .bxf .bxf-skwrap { display: flex; align-items: flex-start; align-self: stretch; min-height: 240px; }
-  .bxf .window-content button.bxf-sk__arrow { flex: none; display: flex; align-items: center; justify-content: center; align-self: flex-start; margin-top: 40px; width: 18px; height: 64px; padding: 0; border: none; border-radius: 0; background: linear-gradient(180deg, var(--bxf-accent), color-mix(in srgb, var(--bxf-accent) 70%, var(--bxf-surface-0))); box-shadow: 0 0 0 1px color-mix(in srgb, var(--bxf-accent) 40%, transparent), 0 0 14px color-mix(in srgb, var(--bxf-accent) 25%, transparent); cursor: pointer; transition: width 160ms, box-shadow 160ms; }
-  .bxf .window-content button.bxf-sk__arrow:hover { width: 22px; box-shadow: 0 0 0 1px var(--bxf-accent), 0 0 22px color-mix(in srgb, var(--bxf-accent) 45%, transparent); }
-  .bxf .bxf-sk__arrow svg { width: 10px; height: 20px; fill: none; stroke: var(--bxf-accent-ink); stroke-width: 2.2; transition: transform 380ms cubic-bezier(.34, 1.4, .5, 1); }
-  .bxf .bxf-skwrap.is-open .bxf-sk__arrow svg { transform: scaleX(-1); }
+  .bxf .bxf-skwrap { display: flex; align-items: flex-start; align-self: center; min-height: 240px; }
   .bxf .bxf-sk__clip { align-self: stretch; width: 0; padding-top: 12px; overflow: hidden; visibility: hidden; transition: width 420ms cubic-bezier(.34, 1.25, .5, 1), visibility 0s linear 420ms; }
   .bxf .bxf-skwrap.is-open .bxf-sk__clip { width: 288px; visibility: visible; transition: width 420ms cubic-bezier(.34, 1.25, .5, 1), visibility 0s; }
   .bxf .bxf-sk { position: relative; display: flex; flex-direction: column; gap: 14px; width: 276px; min-height: 100%; margin-left: 12px; padding: 22px 14px 14px; border: 1px solid var(--bxf-line); background: linear-gradient(180deg, var(--bxf-surface-1), var(--bxf-surface-0)); opacity: 0; transform: translateX(-16px); transition: opacity 260ms ease, transform 420ms cubic-bezier(.34, 1.25, .5, 1); }

@@ -88,7 +88,7 @@ export function normalizeItemDisplay(stored) {
   if (typeof v.look.animated !== "boolean") errors.push("look.animated: on or off");
   if (typeof v.look.nameColor !== "boolean") errors.push("look.nameColor: on or off");
   if (!LOOK_BACKGROUNDS.includes(v.look.background)) errors.push("look.background: glint or full");
-  if (!POWER_FORMS.includes(v.look.powerForm)) errors.push("look.powerForm: line, marker, box, banner or glow");
+  if (!POWER_FORMS.includes(v.look.powerForm)) errors.push(`look.powerForm: ${POWER_FORMS.join(", ")}`);
   if (!DICE_PAINTS.includes(v.look.dicePaint)) errors.push("look.dicePaint: label, dice or line");
   if (!DICE_SIZES.includes(v.look.diceSize)) errors.push("look.diceSize: small, normal or big");
   if (!DICE_GLOWS.includes(v.look.diceGlow)) errors.push("look.diceGlow: off or on");

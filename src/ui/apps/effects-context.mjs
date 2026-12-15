@@ -4,6 +4,11 @@ import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
 import { EFFECT_MODES, TRIGGERS, STACK_RULES, NATURES, describeEffect } from "../../core/effects/template.mjs";
 import { isStack, SCALES } from "../../core/effects/stacks.mjs";
 import { RULE_WHEN, REACH_MODES, RULE_DO } from "../../core/effects/rules.mjs";
+import { DAMAGE_TYPES } from "../../core/effects/extras.mjs";
+import { buildExtrasView } from "./effects-extras-view.mjs";
+
+/** "When" choices that only mean something for a count (stacks). */
+const STACK_WHEN = new Set(["added", "reaches", "atMax", "overMax", "zero"]);
 
 /**
  * Effects window views (M5-5; design m5/EffectWindow, board 11). Pure.
@@ -15,8 +20,12 @@ const sayOpts = (o) => ({
   attribute: (k) => o.attributes.find((a) => a.key === k)?.label ?? k,
   field: (f) => o.L(`BUXA.Fx.Field.${f}`),
   cat: (k) => o.cats?.find((x) => x.id === k)?.name ?? k,
-  nameOf: (uuid) => o.effectName?.(uuid) ?? "?"
+  nameOf: (uuid) => o.effectName?.(uuid) ?? "?",
+  dtype: (t) => o.dtypes?.find((d) => d.id === t)?.label?.toLowerCase() ?? t,
+  status: (s) => o.statuses?.find((x) => x.id === s)?.label ?? s
 });
+/** Typed damage choices for a hit point drain (empty = untyped). */
+const dtypeOpts = (o, cur) => [{ value: "", label: o.L("BUXA.Fx.X.Untyped"), selected: !cur }, ...DAMAGE_TYPES.map((t) => ({ value: t, label: o.dtypes?.find((d) => d.id === t)?.label ?? t, selected: t === cur }))];
 
 /** One short line under a name in the list: "Timed · 3 turns · stacks ×3". */
 export function shortLine(e, { L, F }) {
@@ -68,11 +77,13 @@ export function buildEffectEditorView(d, errors, o) {
       payloads: tr.payloads.map((p, i) => {
         const base = `effect.triggers.${t}.payloads.${i}`;
         if (p.kind === "roll") return { roll: true, i, t, base, formula: p.formula, label: p.label ?? "", err: err(`${base}.formula`), scale: scaleOf(p, t) };
+        if (p.kind === "cleanse") return { cleanse: true, i, t, base, tag: p.tag ?? "", label: p.label ?? "", err: err(`${base}.tag`) };
         return {
           roll: false, i, t, base, label: p.label ?? "",
           ops: seg(`${base}.op`, ["fill", "drain"], p.op, (v) => L(`BUXA.Fx.Op.${v}`)),
           modes: seg(`${base}.amount.mode`, ["flat", "percent", "dice"], p.amount.mode, (v) => L(`BUXA.Fx.Amt.${v}`)),
           resources: resOpts(p.resource), value: p.amount.value, dice: p.amount.mode === "dice", scale: scaleOf(p, t),
+          dtypes: p.op === "drain" && p.resource === "hp" ? dtypeOpts(o, p.dtype) : null,
           err: err(`${base}.amount.value`) || err(`${base}.resource`)
         };
       })
@@ -99,7 +110,8 @@ export function buildEffectEditorView(d, errors, o) {
     natures: seg("effect.nature", NATURES, e.nature ?? "helpful", (v) => L(`BUXA.Fx.NatureIs.${v}`)),
     natureHint: L(`BUXA.Fx.NatureHint.${e.nature ?? "helpful"}`),
     tickLabel: e.tickLabel,
-    triggers,
+    // 2026-12-12: only the triggers in use are listed; the rest are "+ When …" chips.
+    triggers: triggers.filter((t) => t.on), triggerAdds: triggers.filter((t) => !t.on).map((t) => ({ id: t.id, label: t.label })),
     modifiers: e.modifiers.map((m, i) => ({ i, scale: scaleOf(m, null), targets: attrs(`${m.target.kind}:${m.target.key}:${m.target.field}`), flatOnly: FLAT_ONLY.has(tKey(m.target)), noAmount: isRollModeTarget(m.target), pctStat: PERCENT_STAT.has(tKey(m.target)), modes: seg(`effect.modifiers.${i}.mode`, ["flat", "percent"], m.mode, (v) => L(`BUXA.Fx.Amt.${v}`)), value: m.value, err: err(`effect.modifiers.${i}.value`) || err(`effect.modifiers.${i}.target`) })),
     canModify: o.attributes.length > 0,
     description: d.description,
@@ -109,7 +121,8 @@ export function buildEffectEditorView(d, errors, o) {
     isStack: stack,
     counter: stack ? counterView(e, o) : null,
     showDoes: !stack || e.counter?.does === true,
-    rules: stack ? rulesView(e, o, err) : null,
+    rules: rulesView(e, o, err, stack),
+    extras: buildExtrasView(e, o, err),
     problems: Object.keys(errors).length,
     summary: { name: d.name || L("BUXA.Fx.Unnamed"), sub: `${L(`BUXA.Rarity.${d.rarity}`)} · ${stack ? L("BUXA.Fx.Type.stack") : L(`BUXA.Fx.Mode.${e.mode}`)}`, lines: describeEffect(e, sayOpts(o)) }
   };
@@ -133,7 +146,7 @@ function counterView(e, o) {
 }
 
 /** The Rules section of a stack (board 68 A): "When … → Do …" rows. */
-function rulesView(e, o, err) {
+function rulesView(e, o, err, stack = true) {
   const { L } = o;
   const resOpts = (cur) => o.resources.map((r) => ({ value: r.id, label: r.label, selected: r.id === cur }));
   const name = (uuid) => (uuid ? o.effectInfo?.(uuid) : null);
@@ -143,7 +156,7 @@ function rulesView(e, o, err) {
       const w = r.when ?? {};
       return {
         i, base,
-        when: RULE_WHEN.map((v) => ({ value: v, label: L(`BUXA.Fx.Rule.WhenPick.${v}`), selected: v === w.kind })),
+        when: RULE_WHEN.filter((v) => stack || !STACK_WHEN.has(v) || v === w.kind).map((v) => ({ value: v, label: L(`BUXA.Fx.Rule.WhenPick.${v}`), selected: v === w.kind })),
         reaches: w.kind === "reaches", n: w.n ?? 3,
         // Board 95 A: "uses an item or skill" may ask for one category.
         cats: w.kind === "used" && o.cats?.length ? [{ value: "", label: L("BUXA.Cat.AnyThing"), selected: !w.cat }, ...o.cats.map((c) => ({ value: c.id, label: c.name, selected: c.id === w.cat }))] : null,
@@ -151,7 +164,8 @@ function rulesView(e, o, err) {
         err: err(`${base}.when.n`) || err(`${base}.when`) || err(`${base}.do`),
         actions: (r.do ?? []).map((a, j) => {
           const ab = `${base}.do.${j}`;
-          const row = { j, ab, kind: a.kind, label: L(`BUXA.Fx.Rule.Do.${a.kind}`), err: err(`${ab}.amount.value`) || err(`${ab}.formula`) || err(`${ab}.uuid`) || err(`${ab}.resource`) };
+          const row = { j, ab, kind: a.kind, label: L(`BUXA.Fx.Rule.Do.${a.kind}`), err: err(`${ab}.amount.value`) || err(`${ab}.formula`) || err(`${ab}.uuid`) || err(`${ab}.resource`) || err(`${ab}.tag`) };
+          if (a.kind === "cleanse") Object.assign(row, { isCleanse: true, tag: a.tag ?? "" });
           if (a.kind === "resource") Object.assign(row, { isRes: true, ops: seg(`${ab}.op`, ["fill", "drain"], a.op, (v) => L(`BUXA.Fx.Op.${v}`)), resources: resOpts(a.resource), modes: seg(`${ab}.amount.mode`, ["flat", "percent", "dice"], a.amount?.mode, (v) => L(`BUXA.Fx.Amt.${v}`)), value: a.amount?.value, dice: a.amount?.mode === "dice",
             scale: { opts: SCALES.map((v) => ({ value: v, label: L(`BUXA.Fx.Scale.${v}`), selected: v === (a.scale ?? "once") })), percent: a.scale === "percent", pct: a.pct ?? 10 } });
           if (a.kind === "roll") Object.assign(row, { isRoll: true, formula: a.formula });
@@ -159,9 +173,10 @@ function rulesView(e, o, err) {
           if (a.kind === "take") Object.assign(row, { isTake: true, n: a.n ?? 0 });
           return row;
         }),
-        add: RULE_DO.map((k) => ({ kind: k, label: L(`BUXA.Fx.Rule.Add.${k}`) }))
+        add: RULE_DO.filter((k) => stack || k !== "take").map((k) => ({ kind: k, label: L(`BUXA.Fx.Rule.Add.${k}`) }))
       };
     }),
-    can: (e.rules ?? []).length < 12
+    can: (e.rules ?? []).length < 12,
+    stack, say: L(stack ? "BUXA.Fx.Rule.Say" : "BUXA.Fx.Rule.SayEffect")
   };
 }

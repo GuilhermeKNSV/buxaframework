@@ -1,5 +1,5 @@
 import { nodeIcon, nodeStatText, treeIconsOn } from "../base/gives.mjs";
-import { nodeColor, SIZE_PX } from "../../core/trees/tree.mjs";
+import { nodeColor, SIZE_PX } from "../../core/trees/tree.mjs"; import { treeBox, clampView } from "./canvas-bounds.mjs";
 /**
  * The skill tree drawing (board 59, owner 2026-11-14): one <canvas>, so very big trees (thousands of nodes) stay fast.
  * - Pan (drag), zoom (wheel, around the pointer), fit, focus a node.
@@ -20,7 +20,7 @@ const CELL = 256;
 const MIN = 0.06;
 const MAX = 3;
 
-export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView = () => {}, reduced = () => false, editing = false, onPointerDown = null, onContext = null, onDouble = null, decorate = null } = {}) {
+export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {}, onView = () => {}, reduced = () => false, editing = false, onPointerDown = null, onContext = null, onDouble = null, decorate = null, bounded = false } = {}) {
   const doc = host.ownerDocument;
   const win = doc.defaultView;
   const canvas = doc.createElement("canvas");
@@ -508,7 +508,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
       const dx = e.clientX - drag.x;
       const dy = e.clientY - drag.y;
       if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
-      if (drag.moved) { canvas.style.cursor = "grabbing"; view = { ...view, x: drag.vx - dx / view.scale, y: drag.vy - dy / view.scale }; onHover(null); draw(); onView(view); return; }
+      if (drag.moved) { canvas.style.cursor = "grabbing"; view = bound({ ...view, x: drag.vx - dx / view.scale, y: drag.vy - dy / view.scale }); onHover(null); draw(); onView(view); return; }
     }
     const [sx, sy] = local(e);
     const id = hit(sx, sy);
@@ -531,7 +531,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     const [sx, sy] = local(e);
     const [wx, wy] = toWorld(sx, sy);
     const scale = Math.max(MIN, Math.min(MAX, view.scale * Math.exp(-e.deltaY * 0.0015)));
-    view = { scale, x: wx - (sx - w / 2) / scale, y: wy - (sy - h / 2) / scale };
+    view = bound({ scale, x: wx - (sx - w / 2) / scale, y: wy - (sy - h / 2) / scale });
     onHover(null);
     draw();
     onView(view);
@@ -543,16 +543,16 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     if (!data) return;
     if (w <= 1 || h <= 1) { pendingFit = true; return; }
     pendingFit = false;
-    const ns = Object.values(data.tree.nodes).filter((n) => shown(n.id));
-    if (!ns.length) { view = { x: 0, y: 0, scale: 1 }; draw(); return; }
-    let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
-    for (const n of ns) { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x); y1 = Math.max(y1, n.y); }
-    for (const g of data.look === "framed" ? data.tree.groups : []) { x0 = Math.min(x0, g.x); y0 = Math.min(y0, g.y - 20); x1 = Math.max(x1, g.x + g.w); y1 = Math.max(y1, g.y + g.h); }
-    const scale = Math.max(MIN, Math.min(1.4, Math.min((w - pad * 2) / Math.max(1, x1 - x0 + 64), (h - pad * 2) / Math.max(1, y1 - y0 + 64))));
+    const box = treeBox(data.tree, shown, data.look === "framed");
+    if (!box) { view = { x: 0, y: 0, scale: 1 }; draw(); return; }
+    const { x0, y0, x1, y1 } = box;
+    const scale = Math.max(MIN, Math.min(1, Math.min((w - pad * 2) / Math.max(1, x1 - x0 + 64), (h - pad * 2) / Math.max(1, y1 - y0 + 64)))); // owner 2026-12-12: never past life size
     view = { scale, x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
     draw();
     onView(view);
   }
+
+  function bound(v) { /* the sheet keeps the tree on screen (owner 2026-12-12); the editor moves freely */ return bounded && data ? clampView(v, treeBox(data.tree, shown, data.look === "framed"), w, h) : v; }
 
   function focus(id, scale = Math.max(view.scale, 0.9)) {
     const n = data?.tree.nodes[id];
@@ -572,7 +572,7 @@ export function createTreeCanvas(host, { onHover = () => {}, onClick = () => {},
     },
     fit, focus,
     get view() { return view; },
-    setView(v) { view = { ...v }; draw(); onView(view); },
+    setView(v) { view = bound({ ...v }); draw(); onView(view); },
     highlight(ids) { lit = new Set(ids); draw(); },
     select(ids) { picked = new Set(ids); draw(); },
     plan(ids) { plan = new Set(ids); draw(); },

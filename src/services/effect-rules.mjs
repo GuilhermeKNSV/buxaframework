@@ -9,7 +9,7 @@ import { payloadScale } from "../core/effects/stacks.mjs";
  *   give(actor, uuid, count, depth), takeOff(actor, uuid, n) (the "while" undo), take(actor, aeId, n, depth),
  *   removeByTemplate(actor, uuid), now(), announce(name, payload), logger }
  */
-export function createRuleRunner({ moduleId, docs, runSteps, give, takeOff, take, removeByTemplate, now = () => Date.now(), announce = () => {}, logger }) {
+export function createRuleRunner({ moduleId, docs, runSteps, give, takeOff, take, removeByTemplate, cleanse = async () => {}, now = () => Date.now(), announce = () => {}, logger }) {
   /** The steps of one "resource" or "roll" action, grown with the count like the stack's own amounts. */
   function stepsOf(a, stacks) {
     if (a.kind === "roll") return [{ kind: "roll", formula: a.formula, label: "" }];
@@ -36,6 +36,7 @@ export function createRuleRunner({ moduleId, docs, runSteps, give, takeOff, take
             if (a.kind === "resource" || a.kind === "roll") lines.push(...(await runSteps(actor, stepsOf(a, found.instance.stacks))).lines);
             else if (a.kind === "give" && a.uuid) await give(actor, a.uuid, a.count ?? 1, depth + 1);
             else if (a.kind === "remove" && a.uuid) await removeByTemplate(actor, a.uuid);
+            else if (a.kind === "cleanse" && a.tag) await cleanse(actor, a.tag);
             else if (a.kind === "take" && found.ae) await take(actor, found.id, a.n || found.instance.stacks, depth + 1);
             else if (a.kind === "burst" && found.ae) await docs.update(found.ae, { [`flags.${moduleId}.effect.burst`]: now() }, { buxa: { via: "effects" } }).catch(() => null);
           }

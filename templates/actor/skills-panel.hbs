@@ -1,6 +1,6 @@
 {{!-- The Skills panel beside the inventory (board 57 A). Partial "bxf-skills-panel": context `sk`. --}}
-<div class="bxf-skwrap{{#if sk.open}} is-open{{/if}}" data-sk-wrap>
-  <button type="button" class="bxf-sk__arrow" data-sk-toggle aria-expanded="{{sk.open}}" aria-label="{{localize "BUXA.SkillPanel.Open"}}"><svg viewBox="0 0 12 24" aria-hidden="true"><path d="M3 6l6 6-6 6"/></svg></button>
+{{!-- Owner 2026-12-12: always open, no arrow. --}}
+<div class="bxf-skwrap is-open" data-sk-wrap>
   <div class="bxf-sk__clip">
     <section class="bxf-sk" aria-label="{{localize "BUXA.SkillPanel.Open"}}">
       <span class="bxf-eq__title">{{localize "BUXA.SkillPanel.Open"}}</span>

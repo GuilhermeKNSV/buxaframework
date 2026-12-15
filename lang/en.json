@@ -1,5 +1,58 @@
 {
   "BUXA": {
+    "Cmp": {
+      "Title": "Summons",
+      "Out": "On the map",
+      "Ready": "In the inventory",
+      "Drop": "Drop an actor here to bind a copy of it to this character as a summon.",
+      "Home": "Back to inventory",
+      "HomeDetail": "Its token leaves the map (and the fight).",
+      "OpenDetail": "Its own sheet: points, items, skills.",
+      "Unbind": "Unbind",
+      "UnbindDetail": "It is no longer {who}'s summon (the actor stays in Actors).",
+      "Bound": "{name} is now {who}'s summon.",
+      "Why": {
+        "out": "That summon is already on the map.",
+        "failed": "The summon could not be called.",
+        "no-gm": "A GM must be connected to call a summon.",
+        "not-allowed": "You can't command that summon.",
+        "full": "No room for more summons.",
+        "gm-only": "Only the GM can bind a summon."
+      }
+    },
+    "Reload": { "Title": "The GM reloaded", "Text": "Press F5 to reload too, so you have the latest changes.", "Go": "Reload now", "Later": "Later" },
+    "Scope": { "Label": "Only for", "All": "Every use", "Only": "{names} only" },
+    "Grp": {
+      "Groups": "Dice groups", "Untitled": "Unnamed group", "Name": "Group name", "Add": "Group", "New": "Roll", "NewFollow": "Follow-up",
+      "EmptyHint": "A dice group is what one use rolls: its dice, what is added, what happens on some results, what it costs and what comes after. Start from a shape:",
+      "RoleStart": "starts a turn · in the Use menu", "RoleFollow": "after {name} · offered above the hotbar", "Copy": "Copy", "Delete": "Delete",
+      "Preset": { "blank": "Blank", "attack": "Attack", "test": "Test", "damage": "Damage", "heal": "Heal", "contest": "Contest", "multi": "Multi-hit", "buff": "Buff (no dice)", "cost": "Cost only (no dice)" },
+      "Blk": { "dice": "Dice", "post": "Add after the dice", "trig": "When the dice…", "cost": "Costs and needs", "roll": "Roll", "then": "Then", "apply": "Apply effect" },
+      "AddApply": "Apply effect", "ApplyEffect": "Effect", "AddApplyFx": "Effect", "Targets": "Targets", "AtMost": "at most",
+      "TargetCount": { "one": "One", "several": "Several" }, "NoApplyEffects": "Attach an effect on the Effects page first.",
+      "Applies": "Applies", "OneMore": "+1 more on {when}", "ApplyWho": { "one": "on the token you pick", "several": "on up to {n} tokens you pick" },
+      "Combine": { "sum": "Add up", "each": "Each", "best": "Best", "worst": "Worst", "hits": "Count hits" },
+      "HitOn": "Hit on", "HitsOn": "hits on {n}+", "Best": "best of", "Worst": "worst of",
+      "AddDice": "Dice", "AddRange": "Range", "AddFixed": "Fixed / formula", "AddPost": "Add after the dice",      "On": { "max": "Rolls max", "min": "Rolls min", "range": "Lands between", "exact": "Lands on", "wins": "Wins", "loses": "Loses" },
+      "AddOn": { "max": "When max", "min": "When min", "range": "When in a range", "exact": "When exactly", "wins": "When it wins", "loses": "When it loses" },
+      "Basis": { "raw": "Raw die", "total": "With modifiers" },
+      "Pick": { "all": "All of these", "one": "One of these" }, "Chance": "Chance", "Or": "or",
+      "Do": { "offer": "Offer group", "effect": "Apply effect", "resource": "Change resource", "double": "Double the dice", "chat": "Chat line" },
+      "NoEffects": "Attach an effect on the Effects page first and set it to From dice.",
+      "Resource": "Resource", "PickResource": "Pick a resource", "AddCost": "Resource cost", "AddNeed": "Needs an item", "AddTurn": "Limit per turn", "AddUpTo": "Spend more, roll more",
+      "PerTurn": "Uses per turn", "PerTurnShort": "{n}× per turn", "UpTo": "Spend more", "UpToMax": "up to", "UpToPer": "per point", "UpToDice": "dice per point", "UpToShort": "spend up to {n} {r}: +{d} each",
+      "Charge": "Uses one of the item's charges",
+      "AgainstLbl": "against", "Against": { "none": "Nothing", "number": "A number", "target": "Target rolls" },
+      "TargetRolls": "Target rolls", "TargetAdds": "The target adds", "Ties": "ties go to", "Tie": { "target": "Target", "user": "User" },
+      "VsNumber": "vs {n}", "VsTarget": "vs target's {d}",
+      "Offer": "Offer", "WhenLbl": "when", "LastsLbl": "lasts", "AddThen": "Then: an existing group", "AddFollow": "Then: a new group",
+      "When": { "always": "always", "wins": "on a win", "loses": "on a loss", "trigger": "when a trigger fires" },
+      "Lasts": { "turn": "this turn", "roll": "until the next roll", "close": "until closed" },
+      "After": "after {name}", "Opens": "opens {name}", "RollName": "Roll {name}", "MenuDetail": "roll this group",
+      "CardVsTarget": "vs {name} {n}", "CardVsNumber": "vs {n}", "Win": "Win", "Loss": "Loss"
+    },
+    "Picker": { "Button": "Choose…", "Title": "Choose", "Choose": "Choose", "Find": "Search…", "All": "All", "Recent": "Recent", "World": "World", "Packs": "Compendiums", "None": "Nothing here.", "Looking": "Looking in the compendiums…", "More": "{n} more: search to narrow it down.", "Picked": "{n} picked (Shift-click picks more)",
+      "Tab": { "items": "Items", "skills": "Skills", "effects": "Effects", "dna": "DNA", "journals": "Journals" } },
     "Sheet": {
       "ActorLabel": "Buxa Character Sheet",
       "ItemLabel": "Buxa Item Sheet",
@@ -36,6 +89,8 @@
       "NextTier": "Rebirth {from} → {to} · next tier {dice}d20 · spending is paused until you rebirth",
       "NoLink": "None",
       "NoProficiencies": "No proficiencies configured.",
+      "ProfOther": "Other",
+      "ProfPts": "points",
       "NotNow": "Not now",
       "NothingRefunded": "No spent points need to be refunded.",
       "Now": "Now",
@@ -111,7 +166,15 @@
         "Effect": "effect"
       },
       "Pick": {
+        "Image": "Image",
+        "ImageHint": "The full body, the showcase and the picture the token is made from.",
+        "StampHint": "Click the token to place the picture, pick its ring and colours.",
+        "Source": "Token picture",
+        "SourceHint": "The picture the token is made from. Click the token to place it.",
         "Title": "Character images",
+        "Tracker": "Custom tracker",
+        "TrackerHint": "A picture of its own in the combat tracker, placed in the card.",
+        "TrackerPlace": "Drag the picture to move it in the card; wheel or slider to zoom.",
         "Body": "Full body",
         "BodyHint": "Shown on the sheet and the combat carousel.",
         "Token": "Token",
@@ -141,9 +204,20 @@
       "NpcLabel": "Buxa NPC sheet",
       "RevealGone": "That item is no longer on this character.",
       "RevealElsewhere": "That item is in a bag window or the pop-out inventory.",
-      "DRWith": "{total} per hit · {n} from items and skills"
+      "DRWith": "{total} per hit: {own} typed for this character, {n} from items and skills", "DRItems": "{total} per hit, all from items and skills"
     },
     "Settings": {
+      "TokenImageMode": {
+        "Name": "Token picture",
+        "Hint": "Where a token's picture comes from. From the full body: click the token in Character images to place it. Own picture: the token has a picture of its own. One picture: a single picture is the full body, the showcase and the token.",
+        "body": "From the full body",
+        "own": "Own picture",
+        "single": "One picture"
+      },
+      "TokenGroups": {
+        "Name": "Token groups",
+        "Hint": "Each group is a colour and a whole token look: ring, ring picture, background, their colours and opacity. A new token starts in the group of its kind of sheet; the token stamper can pick another group or change the look."
+      },
       "Debug": {
         "Name": "Debug logging",
         "Hint": "Print detailed Buxa Framework messages to the browser console on this device."
@@ -194,6 +268,15 @@
       "SkipEffectConfirm": {
         "Name": "Apply effects on others without GM confirmation",
         "Hint": "When off (default), an effect a player uses on someone else waits in the chat card until the GM clicks Apply or Missed. Effects on the user's own character always apply at once."
+      },
+      "MenuHideExport": { "Name": "Hide Export and Import", "Hint": "Right-click menus of items, actors, scenes, journals and folders leave out Export Data and Import Data." },
+      "MenuArt": { "Name": "Show the art views", "Hint": "Right-click menus offer View Item Artwork, View Character Artwork and View Token Artwork." },
+      "MenuOwnership": { "Name": "Show Configure Ownership", "Hint": "Right-click menus offer Configure Ownership. It is always in each sheet's ⋮ menu and on the Configure window's Access page." },
+      "MenuClearFolder": { "Name": "Show Clear Folder", "Hint": "Right-click menus offer taking a document out of its folder. Dragging it out does the same." },
+      "MenuSceneExtras": { "Name": "Show Preload and Generate Thumbnail", "Hint": "Scene and playlist menus offer Preload, and scenes Generate Thumbnail Image." },
+      "ComplexFolders": {
+        "Name": "Complex folders",
+        "Hint": "Open several folders at the same time: two folders side by side, their subfolders too, and folders from Items, Actors and Scenes together. Off: opening a folder closes the one beside it."
       },
       "BuxaDirectories": {
         "Name": "Buxa directories",
@@ -456,6 +539,7 @@
         "no-quantity": "None left.",
         "exhausted": "No charges left.",
         "already-using": "Already being used.",
+        "turn-limit": "Already used as often as it can be this turn.",
         "busy": "Someone else is using it right now. Try again.",
         "write-failed": "Could not save the use.",
         "dice-unresolved": "This item's dice need a character to roll.",
@@ -666,6 +750,9 @@
       "ConditionText": "Custom text",
       "NoLines": "Add bonuses or unique effects in Function first.",
       "GmTags": "Show visibility tags to the GM on the sheet",
+      "Ownership": "Who owns it",
+      "OwnershipOpen": "Ownership…",
+      "OwnershipNone": "This copy has no world item to set ownership on.",
       "SecrecyPending": "Players never see Hidden or GM-only lines on the sheet. The item data still reaches their browser, so a player who digs into it could read them.",
       "Status": {
         "clean": "All changes saved",
@@ -690,7 +777,7 @@
         "player": "Player",
         "gm": "GM",
         "stale": "Showing the last valid version — fix the problems to update it.",
-        "hint": "Unsaved changes appear here as you edit. Nothing is saved until you press Save.",
+        "hint": "Double-click text to write on the card. Drag any part or decoration to move it; right-click for more. Nothing is saved until you press Save.",
         "show": "Show preview",
         "hide": "Hide preview"
       },
@@ -731,6 +818,7 @@
         "weight": "In the footer",
         "actorLevel": "\"Requires Level 14 · you are 9\"",
         "gmTags": "HIDDEN / LOCKED / GM ONLY tags on your view of the sheet",
+        "ownership": "Which players can see or change the world item (Foundry's ownership).",
         "framedArt": "A framed square instead of free art with a glow.",
         "plainIcon": "Removes the flat dark square behind a monochrome icon on Buxa sheets, tiles and tooltips.",
         "giveIcons": "Stat lines (+2 Wisdom…) show the icon of what they give. Off: text only, the name in that stat's colour."
@@ -804,6 +892,7 @@
       "ConfigureBuxa": "Configure (Buxa)",
       "Image": "Picture",
       "GiveIcons": "Gives icons",
+      "Cat": { "basic": "Basic", "effects": "Effects", "gear": "Gear", "secrets": "Secrets", "story": "Story" },
       "Nav": {
         "dice": "Dice",
         "cost": "Cost to use",
@@ -811,6 +900,8 @@
         "stacks": "Stacks",
         "powers": "Powers",
         "notUsed": "Not used",
+        "add": "Add",
+        "allUsed": "All in use",
         "find": "Find a setting…",
         "nBonuses": "{n} bonuses",
         "nRules": "{n} rules",
@@ -878,6 +969,8 @@
       "UseItemHint": "The user must carry this many of that item to use this (arrows for a bow, a focus for a spell). Used up: they go after each use.",
       "UseItemMissing": "You need {n} × {name} for this.",
       "UseItemShort": "Not enough of the needed item was left to use up.",
+      "Adds": "Adds",
+      "AddsHint": "Anything added to the dice: STR, a proficiency, 2, or a formula.",
       "AlsoAdd": "Also add",
       "AlsoNone": "Nothing",
       "CostHow": "How much",
@@ -903,8 +996,18 @@
       "nat1": "Natural 1",
       "Heal": "heal",
       "HealWho": "+{n} heal · {name}",
-      "DamageWho": "−{n} damage · {name}",
+      "DamageWho": "−{n} damage · {name}", "ShiftHeals": "Shift: heal", "Blocked": "{name} took no damage: their damage reduction stopped all of it.",
       "Failed": "That could not be applied.",
+      "Adjust": {
+        "Dr": "DR {n}",
+        "DrTitle": "Damage reduction",
+        "Type": "+3, −2, =20",
+        "TypeLabel": "Change the result",
+        "NoPlayers": "No player characters.",
+        "Reset": "Reset",
+        "Bad": "Type a number: +3, −2 or =20.",
+        "Failed": "The change could not be saved."
+      },
       "Total": "TOTAL",
       "Dmg": "DAMAGE",
       "Roll": "Roll",
@@ -924,6 +1027,15 @@
       "AddAttribute": "Add attribute",
       "AddField": "Add field",
       "AddProficiency": "Add proficiency",
+      "AddProfGroup": "Add group",
+      "ProfGroups": "Groups",
+      "ProfGroupsHint": "Sort proficiencies into groups (Combat, Knowledge…). Each proficiency picks its group below.",
+      "ProfGroupsAs": "Show groups as",
+      "ProfGroupsAsFold": "Folding lists",
+      "ProfGroupsAsTabs": "Tabs",
+      "ProfNoGroup": "No group",
+      "ProfTabName": "Tab name",
+      "A11yGroup": "Group",
       "AddResource": "Add resource",
       "AddTier": "Add tier",
       "AttrPoints": "Attribute points",
@@ -1269,7 +1381,10 @@
         "triggers": "Triggers",
         "modifiers": "Modifiers",
         "description": "Description & discovery",
-        "rules": "Rules"
+        "rules": "Rules",
+        "ends": "Ends early",
+        "extra": "While it is on",
+        "links": "Links to other effects"
       },
       "Kind": "Kind",
       "Lasts": "Lasts",
@@ -1354,6 +1469,7 @@
       },
       "Rule": {
         "Say": "Optional. When something happens to this stack, do something. Nothing runs unless you set it up here.",
+        "SayEffect": "Optional. When something happens to this effect, do something. Nothing runs unless you set it up here.",
         "WhenCap": "When",
         "Count": "Count",
         "Pick": "Pick an effect or stack…",
@@ -1387,7 +1503,8 @@
           "give": "Give",
           "remove": "Remove",
           "take": "Use up",
-          "burst": "Burst"
+          "burst": "Burst",
+          "cleanse": "Cleanse"
         },
         "Add": {
           "resource": "+ Damage or heal",
@@ -1395,7 +1512,8 @@
           "give": "+ Give an effect",
           "remove": "+ Remove an effect",
           "take": "+ Use up stacks",
-          "burst": "+ Burst"
+          "burst": "+ Burst",
+          "cleanse": "+ Cleanse a tag"
         },
         "When": {
           "applied": "When first applied",
@@ -1428,7 +1546,117 @@
         }
       },
       "Level": "Level",
-      "Rebirth": "Rebirth"
+      "Rebirth": "Rebirth",
+      "X": {
+        "Rest": {
+          "none": "No",
+          "short": "Any rest",
+          "long": "Long rest"
+        },
+        "NoSave": "No save",
+        "Ability": {
+          "str": "Strength",
+          "dex": "Dexterity",
+          "con": "Constitution",
+          "int": "Intelligence",
+          "wis": "Wisdom",
+          "cha": "Charisma"
+        },
+        "Dt": {
+          "resist": "resist",
+          "immune": "immune",
+          "vuln": "weak"
+        },
+        "Who": {
+          "allies": "Allies",
+          "enemies": "Enemies",
+          "all": "Everyone"
+        },
+        "Untyped": "Untyped",
+        "Dtype": "Damage type",
+        "Decay": "Decay",
+        "DecaySay": "stacks lost each turn (0 = never)",
+        "PerSource": "Per attacker",
+        "PerSourceSay": "each attacker builds their own pile",
+        "Spread": "Spreads",
+        "SpreadSay": "stacks jump to the nearest creature within",
+        "SpreadOff": "stays on the holder when it drops",
+        "Range": "Range",
+        "Squares": "squares",
+        "Cleanse": "Cleanse",
+        "Tag": "Tag",
+        "TagPlaceholder": "Poison",
+        "AddCleanse": "+ Cleanse a tag",
+        "AddDetonate": "+ Detonate at max",
+        "Combat": "Combat ends",
+        "Down": "Drops to 0 HP",
+        "RestCap": "After a rest",
+        "After": "After",
+        "Hits": "hits taken",
+        "Uses": "uses",
+        "Minutes": "Game time",
+        "MinutesSay": "minutes outside combat (0 = off)",
+        "Save": "Save to end",
+        "Dc": "DC",
+        "Statuses": "Conditions",
+        "Damage": "Damage types",
+        "Shield": "Shield",
+        "ShieldSay": "temporary HP when it lands",
+        "Lifesteal": "Lifesteal",
+        "LifestealSay": "% of damage dealt heals the holder",
+        "Reflect": "Reflect",
+        "ReflectSay": "% of damage taken goes back to the attacker",
+        "HealTaken": "Healing received",
+        "HealTakenSay": "% more (or less, with −) healing",
+        "Tint": "Token tint",
+        "Tags": "Tags",
+        "TagsPlaceholder": "Poison, Magic, Curse",
+        "Group": "Only one of",
+        "GroupPlaceholder": "Stance",
+        "GroupSay": "a new one of this group replaces the old",
+        "Resistable": "Can be resisted",
+        "ResistableSay": "rolls against the target's Effect resist",
+        "Aura": "Aura",
+        "AuraSelf": "Holder too",
+        "AuraOff": "gives another effect to creatures around the holder",
+        "Chat": {
+          "saved": "{name} saves against {effect} ({total} vs DC {dc}): it ends.",
+          "failed": "{name} fails the save against {effect} ({total} vs DC {dc})."
+        },
+        "Say": {
+          "endsWhen": "Ends early",
+          "statuses": "Conditions:",
+          "combat": "when combat ends",
+          "rest": {
+            "short": "after any rest",
+            "long": "after a long rest"
+          },
+          "down": "at 0 HP",
+          "hits": "after {n} hits",
+          "uses": "after {n} uses",
+          "minutes": "after {n} minutes",
+          "save": "{ability} save DC {dc}",
+          "resist": "Resists",
+          "immune": "Immune to",
+          "vuln": "Weak to",
+          "shield": "Shield of {n} temporary HP",
+          "lifesteal": "Heals {n}% of damage dealt",
+          "reflect": "Reflects {n}% of damage taken",
+          "healTaken": "{n}% healing received",
+          "aura": {
+            "allies": "Aura {n} squares: gives {name} to allies",
+            "enemies": "Aura {n} squares: gives {name} to enemies",
+            "all": "Aura {n} squares: gives {name} to everyone"
+          },
+          "group": "Only one {name} at a time",
+          "tags": "Tags: {tags}",
+          "resistable": "Can be resisted (Effect resist)",
+          "decay": "Loses {n} each turn",
+          "perSource": "One pile per attacker",
+          "spread": "When the holder drops, {n} jump to the nearest creature within {r} squares",
+          "cleanse": "removes every {tag} effect"
+        }
+      }
     },
     "Inv": {
       "Cells": "{used} / {total} cells",
@@ -1500,7 +1728,7 @@
       "SplitHint": "The new stack goes to the first free place.",
       "Split": "Split",
       "DropTitle": "How many to drop?",
-      "Available": "Available {n}",
+      "Available": "Available {n}", "GaveTo": "{item} given to {name}.",
       "DropKeys": "Enter drops · Esc cancels",
       "Drop": "Drop",
       "DeleteTitle": "Delete {name}?",
@@ -1725,6 +1953,11 @@
         "box": "Box",
         "banner": "Banner",
         "glow": "Glow",
+        "frame": "Frame",
+        "split": "Split",
+        "ribbon": "Ribbon",
+        "underline": "Underline",
+        "shimmer": "Shimmer",
         "Style": "Style",
         "Glyph": "Symbol",
         "Title": "Title",
@@ -1757,6 +1990,7 @@
       "KindLabel": "Kind",
       "ItemKind": {
         "item": "Item",
+        "mob": "mob-only skill",
         "magic": "Skill",
         "effect": "Effect",
         "passive": "Passive",
@@ -1790,7 +2024,8 @@
         "magic": "Active",
         "passive": "Passive",
         "branch": "Branch",
-        "form": "Form"
+        "form": "Form",
+        "mob": "Mob only"
       }
     },
     "Use": {
@@ -1909,7 +2144,8 @@
         "initiative": "Initiative",
         "damageReduction": "Damage reduction",
         "damageDealt": "Damage dealt",
-        "damageTaken": "Damage taken"
+        "damageTaken": "Damage taken",
+        "effectResist": "Effect resist"
       },
       "StatSub": {
         "ac": "AC bonus",
@@ -1917,7 +2153,8 @@
         "initiative": "Initiative roll",
         "damageReduction": "Less damage taken",
         "damageDealt": "% more damage done",
-        "damageTaken": "% more damage received"
+        "damageTaken": "% more damage received",
+        "effectResist": "% chance to shrug off harmful effects"
       },
       "Icons": {
         "Title": "Icons",
@@ -2265,14 +2502,19 @@
     },
     "Att": {
       "Group": "Effects",
-      "Desc": "Effects this item gives: when it is used, or for as long as it is equipped.",
+      "Desc": "Effects this item gives: when it is used, when its dice say so, or for as long as it is equipped.",
       "Attached": "Attached effects",
       "Count": "{n} of {max}",
       "When": {
         "use": "On use",
-        "equipped": "While equipped",
+        "equipped": "Equipped",
+        "trigger": "From dice",
         "show": "Show only"
       },
+      "WhenLbl": "When", "OnLbl": "On", "ChanceLbl": "Chance", "OnWin": "on a win", "OnWinLong": "only when the roll wins",
+      "FromDiceNote": "Lands only when a dice trigger applies it (Dice → When the dice… → Apply effect).",
+      "ShowNote": "Listed on the item; the table applies it by hand.",
+      "SayDice": "From the dice:",
       "Target": {
         "self": "Self",
         "targeted": "Targeted tokens",
@@ -2302,6 +2544,7 @@
       "NoneLeft": "No other effect matches."
     },
     "Pick": {
+      "Confirm": "Confirm", "Redo": "Redo", "NoScene": "Open a scene to pick who gets it.",
       "Title": "{item} · {effect}",
       "Who": "Who gets",
       "Hint": "Tokens on this scene; the ones you targeted are already ticked.",
@@ -2316,7 +2559,8 @@
       "Removed": "{name} removed",
       "Capped": "{name} is already at {n} stacks. Its time restarts.",
       "Rule": "{name}: {lines}",
-      "RuleRan": "{name}: its rule ran"
+      "RuleRan": "{name}: its rule ran",
+      "Resisted": "{target} resisted {name}"
     },
     "FxChip": {
       "Cap": "Effects",
@@ -2389,6 +2633,7 @@
       "UsedOnUse": "on use, {who}"
     },
     "Dir": {
+      "Rarity": { "ShowAll": "Show all", "Group": "Group" },
       "Main": "Main",
       "Entries": "{n} entries",
       "Level": "Lv {n}",
@@ -2514,6 +2759,32 @@
       }
     },
     "Set": {
+      "Action": {
+        "Run": "Running…",
+        "reloadAllItems": {
+          "Name": "Reload all items",
+          "Hint": "Saves every item in the Items list for all of its copies: inventories, skills from DNA, item gives and skill trees, loot on the map, corpses, and effects running on characters. Copies with their own changes are overwritten too. Each copy keeps its quantity, charges used, discovery and skill progress.",
+          "Button": "Reload all items",
+          "Confirm": "Save every item for all of its copies now? Copies that were changed on their own are overwritten.",
+          "Done": "{items} items reloaded: {changed} copies updated, {failed} could not be written."
+        },
+        "fixPastTokens": {
+          "Name": "Fix past tokens",
+          "Hint": "Every actor with no Buxa token yet gets one made from its full body, with its group's ring, like a new actor. Tokens already on scenes that still show the old picture change too. Old files are kept; actors that already have a Buxa token are left alone.",
+          "Button": "Fix past tokens",
+          "Confirm": "Make new tokens from the full body for every actor that has no Buxa token yet? Their current token pictures are replaced (the old files stay in the world folder).",
+          "Done": "Tokens fixed: {done} made, {failed} could not be made, {skipped} left alone."
+        }
+      },
+      "TokenGroups": {
+        "Colour": "Group colour",
+        "GroupName": "Group name",
+        "Remove": "Remove",
+        "Add": "Add group",
+        "Starts": "New tokens start in",
+        "Sample": "Try on another picture",
+        "Kind": { "player": "Players", "npc": "NPCs", "mob": "Mobs", "boss": "Bosses", "summon": "Summons" }
+      },
       "Title": "Buxa settings",
       "MenuName": "Buxa settings",
       "MenuLabel": "Open Buxa settings",
@@ -2523,7 +2794,64 @@
       "Reload": "Needs a reload.",
       "Invalid": "That value is not allowed.",
       "Nothing": "Nothing here for you.",
+      "Search": "Search every setting…",
+      "SearchHits": "{n} found",
+      "SearchNone": "Nothing matches. Try another word.",
+      "SearchClear": "Clear search",
+      "Tab": {
+        "sheet": "Character sheet",
+        "items": "Items",
+        "inventory": "Inventory",
+        "effects": "Effects",
+        "combat": "Combat",
+        "map": "Map & tokens",
+        "players": "Players",
+        "advanced": "Advanced"
+      },
+      "Page": {
+        "invGrid": "Grid & bags",
+        "sheetEffects": "On the sheet",
+        "skills": "Skills & trees",
+        "itemSheets": "Item sheets",
+        "dragging": "Dragging",
+        "effectRules": "Rules",
+        "dice": "Dice rules",
+        "damage": "Damage & death",
+        "turns": "Turns & map",
+        "carousel": "Turn carousel",
+        "bosses": "Bosses",
+        "numbers": "Numbers & roll cards",
+        "vision": "Vision",
+        "tokens": "Tokens",
+        "mapItems": "Items on the map",
+        "playerCan": "What players can do",
+        "playerDefaults": "Player defaults",
+        "directories": "Directories",
+        "menus": "Right-click menus",
+        "debug": "Safe mode & debug"
+      },
+      "PageDesc": {
+        "skills": "How many skills a character can equip, and what happens when a skill tree node is learned.",
+        "itemSheets": "What you see on item sheets.",
+        "dragging": "How items look while you drag them.",
+        "effectRules": "Who applies effects, who can remove them and how they show.",
+        "dice": "Basic dice, or combat attacks with a test and what each result does.",
+        "damage": "What counts as a hit, and what happens when someone drops.",
+        "turns": "The combat pane, the pause banner, the movement ruler and the turn marker.",
+        "carousel": "The row of portraits that shows whose turn it is.",
+        "bosses": "How bosses stand out on the map and when they enter.",
+        "numbers": "Damage and healing numbers over tokens, and Buxa's roll cards.",
+        "vision": "How far each kind of token sees by default.",
+        "tokens": "Where token pictures come from, and the colour groups the token stamper starts from.",
+        "mapItems": "Items lying on the map: beams, names, shadows and effects.",
+        "playerCan": "What players may open, see and delete.",
+        "playerDefaults": "Where players' own windows start; each player can change these in My settings.",
+        "directories": "Buxa's Items, Actors and Scenes sidebars, or Foundry's own.",
+        "menus": "What the right-click menus of the sidebar lists offer. Rarely used entries are hidden; switch one on to bring it back.",
+        "debug": "Extra logging for finding problems."
+      },
       "Group": {
+        "tokens": "Tokens",
         "sheet": "Character sheet",
         "items": "Items",
         "equipment": "Inventory & equipment",
@@ -2535,6 +2863,7 @@
         "players": "Player defaults"
       },
       "Desc": {
+        "tokens": "How tokens are made: where their picture comes from and the colour groups for each kind of sheet.",
         "sheet": "Attributes, points, levels, resources and the look of the character sheet.",
         "items": "How items look and what the GM sees on them.",
         "equipment": "Equipment slots and their layout.",
@@ -2609,6 +2938,31 @@
         }
       }
     },
+    "Fw": {
+      "NewTitle": "New folder",
+      "EditTitle": "Folder: {name}",
+      "Name": "Name",
+      "NamePlaceholder": "Name the folder",
+      "DefaultName": "New folder",
+      "Color": "Colour",
+      "AnyColor": "Any colour",
+      "KindLabel": "Kind",
+      "Kind": { "plain": "Plain folder", "rarity": "Rarity folder" },
+      "KindSay": {
+        "plain": { "Item": "Holds what you put in it, in your order.", "Actor": "Holds what you put in it, in your order." },
+        "rarity": { "Item": "Sorts what you put in it by rarity, then by type, into folders that appear only when something of that rarity is inside.", "Actor": "Sorts what you put in it by kind (players, bosses, NPCs, summons, mobs) into folders that appear only when someone of that kind is inside." }
+      },
+      "OrderLabel": "First",
+      "Order": { "Item": { "high": "Highest rarity", "low": "Lowest rarity" }, "Actor": { "high": "Players and bosses", "low": "Mobs and summons" } },
+      "ByType": "Group by type inside each rarity",
+      "Where": "Inside",
+      "Top": "Not in a folder",
+      "SortLabel": "Sorting",
+      "Sort": { "a": "Alphabetical", "m": "Your order" },
+      "Create": "Create folder",
+      "Save": "Save",
+      "Failed": "The folder could not be saved."
+    },
     "New": {
       "ItemTitle": "New item",
       "EffectTitle": "New effect",
@@ -2638,6 +2992,17 @@
       "NoFolder": "Not in a folder",
       "Create": "Create",
       "CreateConfigure": "Create and configure",
+      "Quick": {
+        "Title": "Quick all",
+        "Say": "One folder per attribute here, each with a Test of the attribute (its dice d20 + it) followed by damage 1dN + it, for every N from–to.",
+        "From": "Damage from 1d",
+        "To": "to 1d",
+        "Button": "Quick all",
+        "Confirm": "Make {folders} folders with {items} mob-only attacks in {where}?",
+        "Done": "Made {items} attacks in {folders} folders.",
+        "BadRange": "Pick a damage range of at most 40 dice (1d1 to 1d100).",
+        "NoAttrs": "No attributes to make attacks for (Buxa settings → Sheet → Attributes)."
+      },
       "CreateEdit": "Create and edit",
       "NeedName": "Give it a name first.",
       "Failed": "It could not be created.",
@@ -3437,7 +3802,9 @@
       "AddOne": "+ Add",
       "DropHint": "Drag actors here from the Actors list, use Add, or select tokens and press Add selected.",
       "None": "No combat right now.",
-      "NoneGM": "No encounter on this scene. Press + to prepare one.",
+      "NoneGM": "No encounter on this scene. Press + to prepare one, or drag actors here.",
+      "DropJoin": "Drop to join",
+      "DropJoinHint": "Drag actors onto the map or here: each one joins the combat.",
       "GoScene": "View its scene",
       "Skipped": "{n} already in this combat.",
       "Why": {
@@ -3461,7 +3828,7 @@
       "SetIniOk": "Set"
     },
     "Carousel": {
-      "Round": "Round",
+      "Round": "Round", "Skip": "Skip to the next turn",
       "Hp": "HP",
       "YourTurn": "{name} · your turn",
       "TurnsLeft": "{n} turns left",
@@ -3580,6 +3947,48 @@
       "Before": "before",
       "MovedTurn": "moved this turn",
       "Walked": "walked"
+    },
+    "ColPick": { "Title": "Colour", "Dropper": "Pick a colour from the screen", "Hex": "Hex", "Used": "Used here" },
+    "Ts": {
+      "Title": "Token stamper · {name}",
+      "Preview": "Token preview",
+      "NoPicture": "No picture yet. Pick one with Other picture.",
+      "How": "Drag to move · wheel to zoom · Shift + wheel to turn",
+      "Zoom": "Zoom",
+      "Turn": "Turn",
+      "Centre": "Centre",
+      "OtherPicture": "Other picture",
+      "Pop": "Pop out",
+      "PopClear": "Clear all",
+      "ShowAll": "Show all",
+      "Brush": "Size",
+      "Tool": { "move": "Move", "shape": "Shape", "pen": "Pen", "erase": "Eraser" },
+      "ToolHow": {
+        "move": "Pop out: pick Shape or Pen and mark the parts of the picture (a head, a hat) that should come over the ring. Show all shows the whole picture in grey: grey parts are left out of the token.",
+        "shape": "Drag around a part that should come over the ring; let go to close the shape. Each shape adds another part.",
+        "pen": "Paint over the parts that should come over the ring. The wheel changes the size.",
+        "erase": "Paint over popped-out parts to put them back under the ring. The wheel changes the size."
+      },
+      "PopUndo": "Remove last",
+      "PopHint": "Pop out: draw around a part of the picture (a head, a hat) and it comes over the ring.",
+      "PopHow": "Drag around a part that should come over the ring; let go to close the shape. Each drag adds another part (two sides, a hat and a sword…). Click Pop out again to move the picture.",
+      "Group": "Group",
+      "Ring": "Ring",
+      "Custom": "Custom",
+      "RingColour": "Ring colour",
+      "BackColour": "Background colour",
+      "GroupColour": "Group colour",
+      "Natural": "Natural",
+      "Opacity": "Opacity",
+      "Background": "Background",
+      "Save": "Save token",
+      "Saved": "Token saved for {name}.",
+      "PictureFailed": "That picture could not be loaded.",
+      "Tainted": "This picture comes from another website that does not allow saving it. Use a picture from your Foundry files.",
+      "SaveFailed": "The token could not be saved.",
+      "Edit": "Edit token",
+      "Border": { "silver": "Silver", "pearl": "Pearl", "bronze": "Bronze", "steel": "Steel", "classic": "Classic", "flat": "Flat", "double": "Double", "studded": "Studded", "notched": "Notched", "thorny": "Thorny", "gem": "Gem", "braided": "Braided", "none": "None" },
+      "Back": { "solid": "Solid", "glow": "Glow", "rays": "Rays", "dots": "Dots", "stripes": "Stripes", "none": "None" }
     },
     "Lk": {
       "Title": "Looks · {name}",
@@ -3731,7 +4140,22 @@
         "inventory": "Open / close my inventory",
         "swapSet": "Swap weapon set",
         "rotate": "Rotate item while dragging",
-        "slots": "Hotbar slots"
+        "slots": "Hotbar slots",
+        "tab": {
+          "chat": "Open Chat (GM)",
+          "combat": "Open Combat (GM)",
+          "scenes": "Open Scenes (GM)",
+          "actors": "Open Actors (GM)",
+          "items": "Open Items (GM)",
+          "journal": "Open Journal (GM)",
+          "tables": "Open Roll tables (GM)",
+          "cards": "Open Cards (GM)",
+          "macros": "Open Macros (GM)",
+          "playlists": "Open Playlists (GM)",
+          "skilltrees": "Open Skill trees (GM)",
+          "compendium": "Open Compendiums (GM)",
+          "settings": "Open Game settings (GM)"
+        }
       }
     },
     "Plan": {
@@ -4109,6 +4533,13 @@
       "ResetAsk": "Refund everything {who} learned in this tree? Every point comes back and every reward is taken away.",
       "Unlocked": "Unlocked",
       "BuildsLabel": "Builds",
+      "RulesLabel": "Builds · Refunds · Look",
+      "CurItems": "Using one of these gives one",
+      "SumLevel1": "{n} / level",
+      "SumLevels": "{n} / {every} levels",
+      "SumGm": "GM",
+      "SumItems": "Item ×{n}",
+      "SumNone": "not earned yet",
       "BuildsOn": "Players can save up to 3 builds and swap between them",
       "SwapLabel": "Swapping costs",
       "Swap": {
@@ -4122,6 +4553,7 @@
       "DelCurTitle": "Delete a point type",
       "DelCurAsk": "Delete {name}?",
       "DelCurAskUsed": "Delete {name}? {n} ranks are paid in it: they will cost the tree's points instead.",
+      "DelBaseAskUsed": "Delete {name}? {n} ranks are paid in it: they will cost {to} instead.",
       "EarnLevel1": "{n} pt / level"
     },
     "TreeSheet": {
@@ -4141,6 +4573,7 @@
       "Nothing": "Nothing yet (the GM adds rewards in the editor)",
       "Learn": "Learn",
       "LearnNext": "Learn the next rank",
+      "Costs": "Costs",
       "Refund": "Refund",
       "Maxed": "All ranks learned.",
       "PointTitle": "A skill tree point",
@@ -4345,6 +4778,15 @@
       "TreeColor": "Use the rarity colour",
       "Start": "Starting node (can be learned first)",
       "RankCount": "Ranks",
+      "RankWord": "Rank",
+      "AddRank": "+ Rank (copies the last)",
+      "DelRank": "Remove this rank",
+      "AddReward": "+ Reward",
+      "AddNeed": "+ Need",
+      "NothingYet": "nothing yet",
+      "AtLeast": "at least",
+      "PointsIn": "points in",
+      "NeedWord": { "level": "Level", "attribute": "Attribute", "class": "Class", "item": "Has", "tree": "Has tree", "node": "Learned", "spent": "Spent", "dna": "Has DNA", "quest": "Quest done" },
       "RankCost": "Cost of rank",
       "Cost": "Cost (points)",
       "Rewards": "Rewards of this rank",
@@ -4377,7 +4819,7 @@
         "dna": "DNA",
         "quest": "Quest done"
       },
-      "NeedsSay": "The lines already ask for the node before. Add more needs here.",
+      "NeedsSay": "Learnable when all of these are true (the lines already ask for the node before):",
       "LoreSay": "Lore shown on the node card (a vanity node can have only lore).",
       "Target": {
         "mod": "{name} modifier",
@@ -4482,7 +4924,17 @@
         "None": "Nothing here. Try All or another tab.",
         "More": "…and {n} more: search to narrow it down.",
         "Template": "Template",
-        "Foot": "Drag onto empty space: a new node. Onto a node: one more reward (Shift: a new node beside it)."
+        "Foot": "Drag onto empty space: a new node. Onto a node: one more reward (Shift: a new node beside it).",
+        "items": "Items",
+        "effects": "Effects",
+        "categories": "Categories",
+        "node": "Node",
+        "Sub": { "attribute": "Attribute", "resource": "Resource", "proficiency": "Proficiency", "stats": "Stats", "saved": "Saved" },
+        "ReadySub": "+1 · 1 rank · 1 point",
+        "Own": "Your own node",
+        "OwnSub": "empty, set it after placing",
+        "FootNode": "Click a node, then click the board (Shift-click: keep placing, Esc: stop). Or drag it; onto a node it adds the stat.",
+        "Placing": "<b>Placing {name}</b> · click the board · Shift-click keeps placing · Esc stops"
       },
       "KeysOpen": "Mouse and keys",
       "HiddenSay": {
@@ -4865,8 +5317,11 @@
       "IfNotCap": "if not:",
       "On": {
         "use": "on use",
-        "hit": "on hit"
+        "hit": "on hit",
+        "win": "on a win"
       },
+      "Lbl": { "who": "Who", "has": "Has", "ifNot": "If not", "take": "Use up", "from": "From", "give": "Give", "to": "To", "chance": "Chance", "when": "When", "then": "Then" },
+      "Add2": "Add a row",
       "Then": {
         "damage": "+ damage",
         "give": "give",
@@ -5079,20 +5534,25 @@
         "group": "Group",
         "encounter": "Encounter"
       },
-      "Mode": {
-        "damage": "Damage / heal",
-        "set": "Set"
-      },
       "FoundryTools": "Foundry's token tools",
       "NoResources": "No Buxa resources on this token.",
       "BadAmount": "That amount can't be read.",
       "Failed": "The change could not be saved.",
+      "NoStats": "Nothing to roll.",
       "Opt": {
         "effects": "Effects",
         "give": "Give",
         "pins": "Pins",
         "gm": "GM",
-        "sheet": "Sheet"
+        "sheet": "Sheet",
+        "attrs": "Attributes",
+        "profs": "Proficiencies",
+        "looks": "Looks"
+      },
+      "Looks": {
+        "own": "Own look",
+        "none": "No looks yet.",
+        "edit": "Edit looks"
       },
       "Fx": {
         "title": "Effects · {n}",
@@ -5119,6 +5579,10 @@
         "target": "Target",
         "untarget": "Stop targeting",
         "looks": "Looks",
+        "border": "Token border",
+        "borderMixed": "Mixed",
+        "borderBusy": "Making {n} tokens again…",
+        "borderFailed": "{n} tokens could not be changed (no picture, or it could not be saved).",
         "sheet": "Open sheet",
         "settings": "Token settings"
       }
@@ -5180,7 +5644,7 @@
       "World": "world item",
       "Inventories": "in inventories",
       "Map": "on the map",
-      "Corpses": "in corpse loot",
+      "Corpses": "in corpse loot", "Effects": "running on characters",
       "KeepTitle": "Each copy keeps",
       "Keep": "its quantity, charges used, where it sits or is worn, and what its owner has found out (secrets).",
       "Own": "Also overwrite the {n} copies with their own changes",
@@ -5213,6 +5677,13 @@
       "All": "All",
       "Collection": "Collection",
       "Find": "Find DNA…",
+      "FitsField": "Fits {field}",
+      "FieldsCap": "Fields",
+      "InField": "in",
+      "ActiveTag": "active",
+      "Empty1": "Empty {field}",
+      "PickHint": "Click a field, then a DNA to put it there. Or drag a DNA onto a field.",
+      "Fits1": "fits",
       "Empty": "No DNA yet. The GM drags a DNA onto this character to give it.",
       "NoMatch": "No DNA by that name.",
       "Fits": "{n} owned fit",
@@ -5258,7 +5729,7 @@
       },
       "Cfg": {
         "Section": "DNA",
-        "Desc": "What this does with DNA. Given DNA goes to the character's DNA tab; for some turns or while worn it goes away again and the field gets back what it had.",
+        "Desc": "What this does with DNA: give one, evolve one into another, or take one away. Given DNA goes to the character's DNA tab; for some turns or while worn it goes away again and the field gets back what it had.",
         "NoDna": "No DNA in the world yet: make one with New item → DNA.",
         "PickDna": "Pick a DNA…",
         "What": "What",
@@ -5275,8 +5746,12 @@
         "Add": "DNA",
         "Mode": {
           "give": "Give",
-          "evolve": "Evolve"
+          "evolve": "Evolve",
+          "take": "Take"
         },
+        "Title": { "give": "Give DNA", "evolve": "Evolve DNA", "take": "Take DNA" },
+        "Lbl": { "dna": "DNA", "lasts": "Lasts", "active": "Active", "from": "From", "into": "Into" },
+        "TakeNote": "Taken away for good, whatever holds it; its fields get back what they had, or empty.",
         "Lasts": {
           "permanent": "For good, when used",
           "turns": "For some turns, when used",
@@ -5325,7 +5800,7 @@
       "Pen": "Paint on Shows as",
       "Kit": "More",
       "KitTitle": "Formatting",
-      "KitHint": "Click, or drag into the text",
+      "KitHint": "Click, or drag into the text. Pieces take the chosen colour.",
       "Close": "Close",
       "Lists": "Lists",
       "Item": "item",
@@ -5339,13 +5814,26 @@
       "ShowsAs": "Shows as",
       "PenHint": "drag over the words to paint them (Shift: single letters)",
       "Erase": "Erase colours by dragging",
-      "EraseHint": "drag over the words to make them plain"
+      "EraseHint": "drag over the words to make them plain",
+      "MoreColors": "More colours",
+      "AnyColor": "Any colour…",
+      "Recent": "Recent",
+      "NoRecent": "Colours you use show here.",
+      "Used": "Used here",
+      "Pin": "Pin this colour",
+      "Unpin": "Unpin this colour",
+      "Rarities": "Rarities",
+      "Alignl": "Align left",
+      "Alignc": "Centre",
+      "Alignr": "Align right",
+      "Alignj": "Justify"
     },
     "Formula": {
       "Box": "Formula",
       "Empty": "Click names below, or type",
       "For": "For",
       "Math": "Math",
+      "Result": "Result",
       "Back": "Remove the last",
       "NoMatch": "No name matches",
       "Group": {
@@ -5356,11 +5844,34 @@
         "lv": "Progression"
       }
     },
+    "PE": {
+      "Edit": "Edit text",
+      "Copy": "Copy",
+      "CopyText": "Copy text",
+      "Unbox": "Unbox (place freely)",
+      "Rebox": "Back in line",
+      "Delete": "Delete",
+      "Open": "Open its page",
+      "EditingHint": "Type right on the card. Select words to colour them with the bar. Esc, Done or a click elsewhere finishes.",
+      "MoveUp": "Move up",
+      "MoveDown": "Move down",
+      "PartUp": "Move this part up",
+      "PartDown": "Move this part down",
+      "PartUnbox": "Unbox this part (place it anywhere)",
+      "PartRebox": "Put this part back in line",
+      "NewText": "New text",
+      "Add": { "divider": "Add a divider here", "text": "Add text here", "symbols": "Add symbols here", "spacer": "Add a space here" },
+      "Idle": "Formatting",
+      "IdleHint": "Pick a colour or rarity, then drag the pen over words on the card. Pick an alignment and click the lines to move. Double-click text to rewrite it.",
+      "Done": "Done",
+      "Editing": "Editing · {what}",
+      "What": { "name": "Name", "typeLabel": "Type", "desc": "Description", "deco": "Text decoration", "symbols": "Symbols", "power": "★ power" }
+    },
     "Thumb": {
       "Title": "Small picture",
       "Hint": "How the picture sits in small square boxes: DNA fields, the collection, the directory. The big card keeps the whole picture.",
       "Zoom": "Zoom",
-      "How": "Drag the picture to move it. Wheel or slider to zoom; below 100% it gets smaller.",
+      "How": "Drag the picture to move it. Wheel: zoom (below 100% it gets smaller). Shift + wheel: turn.",
       "Reset": "Whole picture again",
       "Turn": "Turn",
       "Whole": "Show the whole picture (no cropping)"
@@ -5386,9 +5897,12 @@
       "Gone": "That zone is gone.",
       "Failed": "Could not move the token.",
       "Linked": "{a} and {b} are linked.",
+      "GoTo": "Go to {scene}",
       "NoGm": "A GM must be online to go to another scene."
     },
     "Cat": {
+      "ForLabel": "For",
+      "For": { "items": "For items", "actors": "For characters", "both": "For both" },
       "Title": "Categories",
       "Add": "Add a category",
       "AddOrCreate": "Add or create (Enter)",
@@ -5498,7 +6012,9 @@
         "after": "After it ends",
         "addPick": "+ add…",
         "addCat": "+ a category…",
-        "countWhile": "Bonuses, Stacks, Effects (while equipped) and DNA (while the form is on) count only while the form is on."
+        "countWhile": "Bonuses, Stacks, effects and DNA listed here count only while the form is on. DNA takes its field and gives it back when the form ends.",
+        "fx": "Effects while on",
+        "dna": "DNA while on"
       },
       "Sheet": {
         "turns": "turns",
@@ -5943,10 +6459,16 @@
     },
     "Summon": {
       "Settings": "Summon settings",
-      "SettingsHint": "Only what you turn on shows on this summon's sheet. Players never see these settings.",
+      "SettingsHint": "What its sheet shows, and which numbers grow with the summoner. In a growth formula every name (Level, Strength…) is the summoner's.",
+      "ColShows": "Shows",
+      "ColGrows": "Its number",
+      "OwnNumber": "Own number",
+      "GrowAction": "Grow with the summoner",
+      "GrowPh": "Click the summoner's names below, or type",
+      "NoneOn": "none",
       "ShowsAttributes": "Attributes it shows",
       "ShowsResources": "Resources it shows (HP is one)",
-      "Sections": "Sections",
+      "Sections": "Parts",
       "Section": {
         "skills": "Skills",
         "effects": "Effects and stacks",
@@ -5981,6 +6503,7 @@
       "AuraHint": "Allies and enemies follow token disposition (friendly / hostile). The rings show when you or the summoner hover the summon.",
       "Aura": "Aura",
       "CalledBy": "Called by {name}",
+      "BoundTo": "{name}'s summon",
       "TurnsLeft": "{n} turns left",
       "Each": "−{n} {res} each turn",
       "Dismiss": "Dismiss",
@@ -6154,7 +6677,7 @@
       "NoDice": "No dice yet",
       "Item": "Item",
       "Empty": "No actions.",
-      "EmptyGm": "No actions yet. + Action sets up an attack or ability right here, with no item to make first.",
+      "EmptyGm": "No actions yet. Drag a skill or an item here (a Mob only skill is made for this).",
       "Failed": "That did not work. Nothing was changed.",
       "Roll": "Roll",
       "Advantage": "Advantage",
@@ -6434,7 +6957,7 @@
       "Ask": "roll to join the turn order",
       "Waiting": "waiting for their roll",
       "Rolled": "rolled",
-      "Gone": "No longer in this fight."
+      "Gone": "No longer in this fight.", "PopTitle": "Roll initiative", "Items": "items"
     },
     "TpLink": {
       "GoesTo": "Goes to",

@@ -6,6 +6,7 @@ import { shortLine } from "../apps/effects-context.mjs";
 import { tagsOf } from "../../core/categories/categories.mjs";
 import { createDirectoryClass } from "./directory-class.mjs";
 import { createCategorySegment } from "./category-segment.mjs";
+import { RARITIES, rarityColorVar } from "../../core/rarity.mjs";
 
 export { ensureMainFolder } from "./directory-class.mjs";
 
@@ -13,10 +14,10 @@ export { ensureMainFolder } from "./directory-class.mjs";
  * The Buxa Items directory (M11a; design m5/ItemsDirectory, owner pick A): Items and Effects, cards with rarity.
  * deps: { env, gateway, effects: { create(name, { folder }) }, openEffectEditor(item) }
  */
-export function createItemDirectoryClass(applications, { env, gateway, effects = null, openEffectEditor = () => {}, openNew = null, edit = null }) {
+export function createItemDirectoryClass(applications, { env, gateway, effects = null, openEffectEditor = () => {}, openNew = null, edit = null, folderWindow = null }) {
   const cats = createCategorySegment({ env, gateway });
   return createDirectoryClass(applications, {
-    edit,
+    edit, folderWindow,
     env, gateway, type: "Item", key: "items",
     Base: (apps) => apps.sidebar.tabs.ItemDirectory,
     segments: [{ id: "items", test: (d) => !d.effect }, { id: "effects", test: (d) => d.effect }, cats],
@@ -24,7 +25,14 @@ export function createItemDirectoryClass(applications, { env, gateway, effects =
     docOf: (item, { L, F }) => {
       const rules = readItemRules(item._source?.flags?.[MODULE_ID]?.item);
       const effect = effectOf(rules);
+      // Rarity folders (owner 2026-12-12): grouped by rarity, then by type.
+      const rarity = rules?.rarity ?? "common";
+      const kind = effect ? "effect" : rules?.kind ?? "item";
+      const own = rules ? (rules.typeLabel ?? "").trim() : L(env.CONFIG.Item.typeLabels?.[item.type] ?? item.type);
+      const sheetLabel = own || L(`BUXA.Disc.ItemKind.${kind}`);
       return {
+        group: { id: rarity, rank: RARITIES.indexOf(rarity), label: L(`BUXA.Rarity.${rarity}`), color: rarityColorVar(rarity) },
+        sheet: { id: sheetLabel.toLowerCase(), label: sheetLabel },
         id: item.id, uuid: item.uuid, name: item.name, img: item.img, folder: item._source.folder ?? null, sort: item.sort ?? 0,
         rarity: rules?.rarity ?? "common", kind: rules?.kind ?? "item", thumb: thumbStyle(rules),
         // Owner 2026-12-05: a Buxa item shows its own type label (or none), never dnd5e's "Weapon" / "Loot".

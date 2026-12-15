@@ -61,12 +61,17 @@
           {{!-- Board 92: the full body framed for the combat banner. --}}
           <div class="bxf-lk__banner">
             <span class="bxf-lk__pn">{{localize "BUXA.Lk.Banner"}}</span>
+            <label class="bxf-pick__trkon">
+              <span class="bxf-switch"><input type="checkbox" data-bxf-look-trk{{#if banner.custom}} checked{{/if}}><span></span></span>
+              <span><b>{{localize "BUXA.Sheet.Pick.Tracker"}}</b><small>{{localize "BUXA.Sheet.Pick.TrackerHint"}}</small></span>
+            </label>
             <div class="bxf-thumbed is-banner" data-thumb-ed data-zoom="{{banner.zoom}}" data-x="{{banner.x}}" data-y="{{#if banner.set}}{{banner.y}}{{else}}0{{/if}}" data-rot="{{banner.rot}}" data-fit="{{banner.fit}}">
-              <div class="bxf-thumb bxf-thumbed__big" data-thumb-drag style="{{banner.style}}"><img src="{{card.art}}" alt="" draggable="false"></div>
+              <div class="bxf-thumb bxf-thumbed__big" data-thumb-drag style="{{banner.style}}"><img src="{{banner.img}}" alt="" draggable="false"></div>
               <div class="bxf-thumbed__ctl">
+                {{#if banner.custom}}<button type="button" class="bxf-btn" data-action="bxfLookImage" data-field="tracker">{{localize "BUXA.Sheet.Pick.Browse"}}</button>{{/if}}
                 <label class="bxf-looks__slide"><span>{{localize "BUXA.Thumb.Zoom"}}<em data-thumb-val>{{banner.zoom}}%</em></span><input type="range" min="25" max="400" step="5" data-thumb-zoom value="{{banner.zoom}}" aria-label="{{localize "BUXA.Thumb.Zoom"}}"></label>
                 <label class="bxf-looks__slide"><span>{{localize "BUXA.Thumb.Turn"}}<em data-thumb-rotval>{{banner.rot}}°</em></span><input type="range" min="-180" max="180" step="1" data-thumb-rot value="{{banner.rot}}" aria-label="{{localize "BUXA.Thumb.Turn"}}"></label>
-                <p class="bxf-lk__hint">{{localize "BUXA.Lk.BannerHint"}}</p>
+                <p class="bxf-lk__hint">{{#if banner.custom}}{{localize "BUXA.Sheet.Pick.TrackerPlace"}}{{else}}{{localize "BUXA.Lk.BannerHint"}}{{/if}}</p>
                 {{#if banner.set}}<button type="button" class="bxf-btn bxf-btn--quiet" data-thumb-reset>{{localize "BUXA.Thumb.Reset"}}</button>{{/if}}
               </div>
             </div>

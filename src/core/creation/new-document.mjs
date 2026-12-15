@@ -82,7 +82,7 @@ export const newNames = (name, n) => (n <= 1 ? [name] : Array.from({ length: n }
  */
 const REMEMBER_OK = Object.freeze({
   rarity: (v) => RARITIES.includes(v),
-  skill: (v) => ["", "magic", "passive", "branch", "form", "dna"].includes(v),
+  skill: (v) => ["", "magic", "passive", "branch", "form", "mob", "dna"].includes(v),
   start: (v) => EFFECT_STARTS.includes(v),
   nature: (v) => v === "helpful" || v === "harmful",
   preset: (v) => v.length > 0

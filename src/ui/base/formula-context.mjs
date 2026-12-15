@@ -63,7 +63,7 @@ export function formulaWords(text) {
   if (!p.ok || !p.ast) return "";
   const names = new Map(worldFormulaNames().map((n) => [n.ref, n.label]));
   const key = (r) => (r.kind === "lv" ? "lv" : `${r.kind}:${r.id}${r.field ? `.${r.field}` : ""}`);
-  return describe(p.ast, (r) => names.get(key(r)) ?? "?");
+  return describe(p.ast, (r) => (r.kind === "l" ? (r.id === "raw" ? "last dice" : "last total") : names.get(key(r)) ?? "?"));
 }
 
 /** Evaluate with a scope. → { value, steps } | null */

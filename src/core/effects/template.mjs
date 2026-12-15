@@ -17,13 +17,15 @@ import { RETIRED_STATS } from "../gives/retired.mjs";
  *   kind: "effect" | "stack", counter              (board 68: a Stack is an effect with a counter, core/effects/stacks)
  * }
  * payloads and modifiers may carry scale ("once" | "times" | "dice" | "die" | "percent") and pct (stacks.mjs).
- * payload = { kind: "resource", op: "fill" | "drain", resource, amount: { mode: "flat" | "percent" | "dice", value }, label }
- *         | { kind: "roll", formula, label }
+ * payload = { kind: "resource", op: "fill" | "drain", resource, amount: { mode: "flat" | "percent" | "dice", value }, label, dtype? }
+ *         | { kind: "roll", formula, label } | { kind: "cleanse", tag, label }   (cleanse: every effect with that tag ends)
+ * More options (ends, extra, tags, group, aura, resistable; counter decay/perSource/spread): core/effects/extras.
  */
 import { STAT_KEYS, FLAT_ONLY, PERCENT_STAT } from "../gives/catalog.mjs";
 import { isPlainObject, deepClone } from "../deep.mjs";
 import { validateCounter, validateScale, isStack } from "./stacks.mjs";
 import { validateRules, describeRule } from "./rules.mjs";
+import { validateExtras, describeExtras, DAMAGE_TYPES } from "./extras.mjs";
 import { isCategoryTarget, isRollModeTarget } from "../categories/categories.mjs";
 
 export const EFFECT_MODES = Object.freeze(["timed", "passive", "permanent"]);
@@ -68,6 +70,7 @@ export function validateEffect(e, err, f = "effect") {
   if (!isText(e.tickLabel ?? "", EFFECT_LIMITS.label)) err(`${f}.tickLabel`, `up to ${EFFECT_LIMITS.label} characters`);
   validateCounter(e, err, f);
   validateRules(e.rules, err, f);
+  validateExtras(e, err, f);
   if (!DISCOVERY.includes(e.discovery)) err(`${f}.discovery`, "revealed, locked, hidden or GM only");
   if (e.nature !== undefined && !NATURES.includes(e.nature)) err(`${f}.nature`, "helpful or harmful");
   if (!isPlainObject(e.triggers)) err(`${f}.triggers`, "the four moments");
@@ -81,7 +84,9 @@ export function validateEffect(e, err, f = "effect") {
       if (!isText(p?.label ?? "", 40)) err(`${pf}.label`, "up to 40 characters");
       validateScale(p, err, pf);
       if (p?.kind === "roll") { if (!DICE.test(p.formula ?? "")) err(`${pf}.formula`, "dice like 1d20 or 2d6+1"); return; }
-      if (p?.kind !== "resource") return err(`${pf}.kind`, "resource change or dice roll");
+      if (p?.kind === "cleanse") { if (!(typeof p.tag === "string" && p.tag.trim() && p.tag.length <= 24)) err(`${pf}.tag`, "a tag"); return; }
+      if (p?.kind !== "resource") return err(`${pf}.kind`, "resource change, dice roll or cleanse");
+      if (p.dtype !== undefined && p.dtype !== null && !DAMAGE_TYPES.includes(p.dtype)) err(`${pf}.dtype`, "a damage type");
       if (!["fill", "drain"].includes(p.op)) err(`${pf}.op`, "fill or drain");
       if (typeof p.resource !== "string" || !p.resource) err(`${pf}.resource`, "pick a resource");
       const a = p.amount;
@@ -110,8 +115,10 @@ export function effectOf(rules) {
 const amountText = (a) => (a.mode === "percent" ? `${a.value}%` : String(a.value));
 function payloadParts(p, o) {
   if (p.kind === "roll") return [{ text: o.F("BUXA.Fx.Say.roll", { formula: p.formula }), tone: "strong" }, ...(p.label ? [{ text: ` (“${p.label}”)` }] : [])];
+  if (p.kind === "cleanse") return [{ text: o.F("BUXA.Fx.X.Say.cleanse", { tag: p.tag }), tone: "heal" }];
   const tone = p.op === "fill" ? "heal" : "dmg";
-  return [{ text: o.F(`BUXA.Fx.Say.${p.op}`, { amount: amountText(p.amount), resource: o.resource(p.resource) }), tone }, ...(p.label ? [{ text: ` (${p.label})` }] : [])];
+  const typed = p.dtype ? [{ text: ` ${o.dtype?.(p.dtype) ?? p.dtype}` }] : [];
+  return [{ text: o.F(`BUXA.Fx.Say.${p.op}`, { amount: amountText(p.amount), resource: o.resource(p.resource) }), tone }, ...typed, ...(p.label ? [{ text: ` (${p.label})` }] : [])];
 }
 function modTargetOk(t) {
   if (!isPlainObject(t) || typeof t.key !== "string" || !t.key) return false;
@@ -168,8 +175,9 @@ export function describeEffect(e, o) {
   for (const m of does.modifiers) lines.push({ parts: [...m, { text: ` ${L("BUXA.Fx.Say.whileActive")}` }] });
   const s = e.stack ?? {};
   lines.push({ parts: [{ text: `${L("BUXA.Fx.Say.again")}: ` }, { text: F(`BUXA.Fx.Say.stack.${s.rule}`, { max: s.max }), tone: "strong" }] });
-  if (lines.length === 2 && !(e.modifiers ?? []).length) lines.splice(1, 0, { parts: [{ text: L("BUXA.Fx.Say.nothing") }] });
-  return lines;
+  const more = [...(e.rules ?? []).map((r) => ({ parts: describeRule(r, o) })), ...describeExtras(e, o)];
+  if (lines.length === 2 && !(e.modifiers ?? []).length && !more.length) lines.splice(1, 0, { parts: [{ text: L("BUXA.Fx.Say.nothing") }] });
+  return [...lines, ...more];
 }
 
 /** The summary of a Stack (board 68): the counter first, then what it does (when "Does something" is on). */
@@ -185,7 +193,8 @@ function describeStack(e, o) {
   else if (c.atMax === "refresh" && timed) lines.push({ parts: [{ text: `${L("BUXA.Fx.Say.atMax")}: ` }, { text: L("BUXA.Fx.Say.restarts") }] });
   // Rules work whether or not the stack "does something" by itself (board 68: Rage is a counter with rules).
   for (const r of e.rules ?? []) lines.push({ parts: describeRule(r, o) });
-  if (c.does !== true) { if (!(e.rules ?? []).length) lines.push({ parts: [{ text: L("BUXA.Fx.Say.onlyCounts") }] }); return lines; }
+  const extras = describeExtras(e, o);
+  if (c.does !== true) { if (!(e.rules ?? []).length && !extras.length) lines.push({ parts: [{ text: L("BUXA.Fx.Say.onlyCounts") }] }); return [...lines, ...extras]; }
   const does = effectDoes(e, o);
   for (const { trigger: t, payloads } of does.triggers) {
     const parts = [{ text: `${L(`BUXA.Fx.Say.when.${t}`)}: ` }];
@@ -194,8 +203,8 @@ function describeStack(e, o) {
     lines.push({ parts });
   }
   (e.modifiers ?? []).forEach((m, i) => lines.push({ parts: [...does.modifiers[i], ...scaleParts(m, null, o), { text: ` ${L("BUXA.Fx.Say.whileActive")}` }] }));
-  if (!does.triggers.length && !(e.modifiers ?? []).length) lines.push({ parts: [{ text: L("BUXA.Fx.Say.nothing") }] });
-  return lines;
+  if (!does.triggers.length && !(e.modifiers ?? []).length && !extras.length) lines.push({ parts: [{ text: L("BUXA.Fx.Say.nothing") }] });
+  return [...lines, ...extras];
 }
 
 /** " per stack" / " (+1 die each)" after a payload or modifier. */

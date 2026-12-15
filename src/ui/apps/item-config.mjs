@@ -2,7 +2,7 @@ import { wireLooksDrag } from "./looks-drag.mjs";
 import { createEffectInfo } from "../base/effect-info.mjs";
 import { MODULE_ID, TEMPLATE_ROOT } from "../../data/module.mjs";
 import { notices } from "../base/notices.mjs";
-import { isBuxaItem } from "../base/buxa-items.mjs";
+import { isBuxaItem, isPickable } from "../base/buxa-items.mjs";
 import { pickImage } from "../base/image-pick.mjs";
 import { buildEquipConfigView } from "./equip-config-context.mjs";
 import { rarityColorVar } from "../../core/rarity.mjs";
@@ -18,16 +18,17 @@ import { getPath, setPath, unsetPath, coerce, errorsByPath } from "../../core/fo
 import { ITEM_RULES_VERSION, validateItemRules } from "../../core/items/rules.mjs";
 import { newDice, newIncrease, newEffect, removeEntry } from "../../core/items/rows.mjs";
 import { prepareItemConfigView, previewSheetContext } from "./item-config-context.mjs";
+import { wirePreviewEdit } from "./preview-edit.mjs";
 import { wireShapeEditor } from "./shape-editor.mjs";
-import { wireWritingEditor } from "./writing-editor.mjs"; import { worldAttributes } from "../base/formula-context.mjs";
-import { wireLiveEdits } from "./item-live.mjs"; import { combatTabFor, combatEdit, wireCombatConfig } from "./combat-config.mjs";
+import { wireWritingEditor } from "./writing-editor.mjs"; import { worldAttributes, formulaWords } from "../base/formula-context.mjs";
+import { wireLiveEdits } from "./item-live.mjs"; import { groupTabFor, groupEdit, wireGroupConfig } from "./group-config.mjs";
 import { buildDiscoveryView } from "./discovery-context.mjs";
 import { followTemplate } from "../../core/items/template.mjs";
 import { findCopies, saveForAll, askSaveForAll } from "./save-for-all.mjs";
 import { buildConfigNav, dnaFitsView, dnaGrantsFor } from "./config-nav.mjs";
 import { dnaGrantEdit } from "./dna-grant-config.mjs";
 import { wireConfigFind } from "./config-find.mjs";
-import { chargeEdit } from "./charges-context.mjs"; import { diceEdit } from "./dice-edit.mjs"; import { categoryTagsView, wireCategoryConfig } from "./category-config.mjs"; import { formConfigView, formEdit, wireFormConfig, formChoices } from "./form-config.mjs"; import { summonRuleView, summonRuleEdit } from "../summons/summon-config.mjs"; import { useItemEdit } from "./use-item.mjs";
+import { chargeEdit } from "./charges-context.mjs"; import { diceEdit } from "./dice-edit.mjs"; import { categoryTagsView, wireCategoryConfig } from "./category-config.mjs"; import { formConfigView, formEdit, wireFormConfig, formChoices } from "./form-config.mjs"; import { summonRuleView, summonRuleEdit } from "../summons/summon-config.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { ART_DEFAULT } from "./shape-context.mjs";
 import { openGivePicker } from "../base/give-picker.mjs";
@@ -63,7 +64,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         giveTarget: BuxaItemConfig.#giveTarget,
         addEffect: BuxaItemConfig.#addEffect,
         removeRow: BuxaItemConfig.#removeRow,
-        gotoAccess: BuxaItemConfig.#gotoAccess,
+        gotoAccess: BuxaItemConfig.#gotoAccess, ownership: BuxaItemConfig.#ownership,
         previewViewer: BuxaItemConfig.#previewViewer,
         togglePreview: BuxaItemConfig.#togglePreview,
         save: BuxaItemConfig.#save,
@@ -138,7 +139,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
     #copyInfo() {
       const actor = this.item.parent;
       if (!actor) return null;
-      const origin = this.item._source.flags?.[MODULE_ID]?.origin;
+      const origin = this.item._source.flags?.[MODULE_ID]?.origin ?? this.item._source.flags?.[MODULE_ID]?.skill?.source; // skills: skill.source
       const template = origin ? env.foundry.utils.fromUuidSync(origin) : null;
       return {
         actorName: actor.name,
@@ -168,7 +169,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       const context = await super._prepareContext(options);
       const out = this.#context(context);
       out.cats = categoryTagsView(env, this.draft); out.formc = formConfigView(this.draft, { L: (k) => env.game.i18n.localize(k), F: (k, d) => env.game.i18n.format(k, d), resources: resourceChoices?.() ?? [], cats: out.cats.all, errors: this.errors, nameOf: (u) => env.foundry.utils.fromUuidSync?.(u)?.name ?? null, choices: formChoices(env, this.item, effects) }); out.sumc = summonRuleView(this.draft, { env, L: (k) => env.game.i18n.localize(k), resources: resourceChoices?.() ?? [] });
-      out.cmb = combatTabFor(env, this.draft, { MODULE_ID, effects, resources: resourceChoices?.() ?? [], attributes: this.#attributes(), cats: out.cats.all, sel: this.cmbSel ?? 0, errors: this.errors, moreOpen: this.cmbMore === true });
+      Object.assign(out, groupTabFor(env, this.draft, { effects, resources: resourceChoices?.() ?? [], items: (env.game.items?.contents ?? []).filter(isBuxaItem).map((i) => ({ value: i.uuid, label: i.name })), sel: this.cmbSel ?? 0, errors: this.errors, postWords: formulaWords }, out));
       out.dnaFits = this.draft.kind === "dna" ? dnaFitsView(this.draft, env.game.settings.get(MODULE_ID, "progression")) : null;
       out.dnaGrants = !["dna", "effect"].includes(this.draft.kind) ? dnaGrantsFor(this.draft, env, this.errors) : null;
       // Board 84 A: the left list from what this item uses.
@@ -208,7 +209,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
           format: (k, d) => env.game.i18n.format(k, d),
           img: this.draftImg ?? this.item.img,
           transformChoices: (env.game.items?.contents ?? [])
-            .filter((i) => i.type === this.item.type && i.uuid !== this.item.uuid && isBuxaItem(i))
+            .filter((i) => i.type === this.item.type && i.uuid !== this.item.uuid && isPickable(i))
             .map((i) => ({ value: i.uuid, label: i.name }))
             .sort((a, b) => a.label.localeCompare(b.label)),
           draft: this.draft,
@@ -239,7 +240,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         openArtEditor: (equipArt, apply) => openArtEditor?.({ name: this.draftName, img: this.draftImg ?? this.item.img, color: rarityColorVar(this.draft.rarity ?? "common"), equipArt, apply, weaponLike: this.item.type === "weapon" || ["rod", "wand"].includes(this.#native().subtype) }) });
       wireLooksDrag(this.element, { scope: this.bxfScope, get: () => this.draft, set });
       wireStorageConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, select: (id) => { this.bxfStoreSel = id; this.render(); }, selected: () => this.bxfStoreSel ?? null, warn: (k) => notices.warn(env.game.i18n.localize(k)), itemName: (uuid) => env.foundry.utils.fromUuidSync?.(uuid)?.name ?? null });
-      wireCombatConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, select: (i) => { this.cmbSel = i; this.render({ parts: ["body"] }); }, newId: () => env.foundry.utils.randomID(8), L: (k) => env.game.i18n.localize(k), onMore: (open) => { this.cmbMore = open; } });
+      wireGroupConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, select: (i) => { this.cmbSel = i; this.render({ parts: ["body", "preview"] }); }, selected: () => this.cmbSel ?? 0, newId: () => env.foundry.utils.randomID(8), L: (k) => env.game.i18n.localize(k), rowLabel: (p) => env.game.i18n.localize(`BUXA.Config.DicePurposeLabel.${p}`), firstResource: () => resourceChoices?.()?.[0]?.id ?? "" });
       wireSkillConfig(this.element, { scope: this.bxfScope, get: () => this.draft, set, warn: (k) => notices.warn(env.game.i18n.localize(k)) });
       wireEvolutionConfig(this.element, {
         scope: this.bxfScope, get: () => this.draft, set,
@@ -282,6 +283,12 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         const info = this.#copyInfo();
         if (info?.templateRules) set(followTemplate(this.draft, info.templateRules));
       });
+      // Board 118 A: write, move and unbox right on the live preview.
+      if (!this.many) {
+        this.bxfPe = wirePreviewEdit(this.element, { scope: this.bxfScope, get: () => this.draft, set, refresh: () => this.render({ parts: ["body", "preview"] }),
+          openPage: (tab) => this.element.querySelector(`.bxf-config__nav [data-bxf-tab="${tab}"]`)?.click(), newId: () => env.foundry.utils.randomID(), L: (k) => env.game.i18n.localize(k), doc: this.element.ownerDocument });
+        this.bxfPe.useName(() => this.draftName ?? this.item.name);
+      }
       wireWritingEditor(this.element, {
         scope: this.bxfScope, get: () => this.draft, set, newId: () => env.foundry.utils.randomID(),
         setItemImage: (img) => { this.draftImg = img; this.#remember(); this.render({ parts: ["body", "preview"] }); },
@@ -323,7 +330,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         this.render({ parts: ["body", "preview"] });
         return;
       }
-      const de = combatEdit(this.draft, path, raw) || diceEdit(this.draft, path, raw, { label: (p) => env.game.i18n.localize(`BUXA.Config.DicePurposeLabel.${p}`) }) || formEdit(this.draft, path, raw) || summonRuleEdit(this.draft, path, raw) || useItemEdit(this.draft, path, raw);
+      const de = groupEdit(this.draft, path, raw) || diceEdit(this.draft, path, raw, { label: (p) => env.game.i18n.localize(`BUXA.Config.DicePurposeLabel.${p}`) }) || formEdit(this.draft, path, raw) || summonRuleEdit(this.draft, path, raw);
       if (de) this.draft = de; else if (path === "name") this.draftName = String(raw);
       else if (path === "itemImg") this.draftImg = String(raw).trim() || this.item.img;
       else if (path === "uses.on") {
@@ -363,6 +370,10 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         if (raw === "attribute" && !this.draft.dice[Number(base.split(".")[1])].countFrom) {
           this.draft = setPath(this.draft, `${base}.countFrom`, this.#attributes()[0]?.key ?? "");
         }
+      } else if (path === "kind") {
+        // Owner 2026-12-12: "Mob only" is an active skill kept out of every picker (only dragged onto an NPC).
+        const { mobOnly: _m, ...rest } = this.draft;
+        this.draft = raw === "mob" ? { ...rest, kind: "magic", mobOnly: true } : { ...rest, kind: String(raw) };
       } else {
         this.draft = setPath(this.draft, path, coerce(raw, type));
       }
@@ -379,6 +390,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       this.#previewTimer?.();
       this.#previewTimer = this.bxfScope?.timeout(() => this.render({ parts: ["preview"] }), 200) ?? null;
     }
+
+    async _onRender(context, options) { await super._onRender(context, options); this.bxfPe?.after(); }
 
     async _preparePartContext(partId, context, options) {
       const part = await super._preparePartContext(partId, context, options);
@@ -409,7 +422,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         targetLabel: giveLabel
       });
       if (!preview.stale) this.lastValid = deepClone(this.draft);
-      const sheetHtml = await foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/item-sheet.hbs`, preview.sheet);
+      const sheetHtml = await foundry.applications.handlebars.renderTemplate(`${TEMPLATE_ROOT}/item-sheet.hbs`, { ...preview.sheet, peEdit: !this.many });
       return { ...part, sheetHtml, stale: preview.stale, viewerPlayer: this.previewViewer === "player", previewHidden: this.previewHidden };
     }
 
@@ -471,6 +484,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
     }
 
     /** A "Players see" chip jumps to the Access group. */
+    // Owner 2026-12-12: Configure Ownership left the right-click menu; it is here, on the world item.
+    static #ownership() { const t = this.#templateFor(); if (t) new env.foundry.applications.apps.DocumentOwnershipConfig({ document: t }).render({ force: true }); else notices.info(env.game.i18n.localize("BUXA.Config.OwnershipNone")); }
     static #gotoAccess() { this.element.querySelector('[data-bxf-tab-group="config"][role=tablist] [data-bxf-tab="access"]')?.click(); }
     /** Board 94: a world item and its Buxa rules (what an evolution turns this one into). */
 
@@ -491,6 +506,8 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         notices.warn(env.game.i18n.format("BUXA.Config.FixProblems", { count: problems.length }));
         return this.render({ parts: ["body", "preview"] });
       }
+      // Owner 2026-12-13 ("Items list always wins"): the GM saving a copy saves its Items-list item and every copy.
+      const linked = this.item.parent && env.game.user.isGM ? this.#templateFor() : null; if (linked) return this.#pushAll(linked, true);
       this.draftName = this.draftName.trim();
       const rules = { ...stripForKind(this.draft), schemaVersion: ITEM_RULES_VERSION };
       const oldRules = readItemRules(this.item._source.flags?.[MODULE_ID]?.item);
@@ -499,7 +516,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       // A world item: its copies follow every rule they did not change themselves (items R63), wherever they are
       // (owner 2026-11-27: inventories, tokens, loot on the map, bags, corpses — the same finder as Save for all).
       if (!this.item.parent && !this.item.pack && env.game.user.isGM && oldRules) {
-        const r = await saveForAll({ env, gateway, template: this.item, next: { rules, name: this.draftName, img: this.draftImg || this.item.img }, oldRules, force: false });
+        const r = await saveForAll({ env, gateway, template: this.item, next: { rules, name: this.draftName, img: this.draftImg || this.item.img }, oldRules, force: true });
         if (r.changed) notices.info(env.game.i18n.format("BUXA.Disc.CopiesUpdated", { n: r.changed }));
       }
       const docChanges = {};
@@ -516,7 +533,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
     /** The world item behind this window: the item itself, or the one this copy came from. */
     #templateFor() {
       if (!this.item.parent) return this.item.pack ? null : this.item;
-      const origin = this.item._source.flags?.[MODULE_ID]?.origin;
+      const origin = this.item._source.flags?.[MODULE_ID]?.origin ?? this.item._source.flags?.[MODULE_ID]?.skill?.source; // skills: skill.source
       const t = origin ? env.foundry.utils.fromUuidSync(origin) : null;
       return t && !t.parent && !t.pack ? t : null;
     }
@@ -536,11 +553,15 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
         notices.warn(env.game.i18n.format("BUXA.Config.FixProblems", { count: problems.length }));
         return this.render({ parts: ["body", "preview"] });
       }
-      const L = (k) => env.game.i18n.localize(k);
-      const F = (k, d) => env.game.i18n.format(k, d);
       const oldRules = readItemRules(template._source.flags?.[MODULE_ID]?.item);
       const pick = await askSaveForAll(env, { name: this.draftName, where: findCopies(env, template.uuid, oldRules) });
-      if (!pick) return;
+      if (pick) return this.#pushAll(template, pick.force);
+    }
+
+    /** These rules, name and picture to the world item, then to every copy (this one included when it is a copy). */
+    async #pushAll(template, force) {
+      const L = (k) => env.game.i18n.localize(k), F = (k, d) => env.game.i18n.format(k, d);
+      const oldRules = readItemRules(template._source.flags?.[MODULE_ID]?.item);
       this.draftName = this.draftName.trim();
       const rules = { ...stripForKind(this.draft), schemaVersion: ITEM_RULES_VERSION };
       // The world item first, then every copy (this one included when it is a copy).
@@ -552,7 +573,7 @@ export function createItemConfigClass({ api }, BuxaAppMixin, { gateway, env, ite
       // Clear item: the world item drops its old dnd5e type too (as Save does for this item).
       if (this.cleared) Object.assign(doc, clearedTypeChange(env, template, rules));
       if (Object.keys(doc).length) await gateway.update(template, doc);
-      const res = await saveForAll({ env, gateway, template, next: { rules, name: this.draftName, img: this.draftImg || template.img }, oldRules, force: pick.force });
+      const res = await saveForAll({ env, gateway, template, next: { rules, name: this.draftName, img: this.draftImg || template.img }, oldRules, force, mine: this.item.uuid });
       drafts.delete(this.draftKey);
       this.dirty = false; this.cleared = false;
       if (res.failed) notices.warn(F("BUXA.SaveAll.Partly", { n: res.changed + 1, failed: res.failed }));

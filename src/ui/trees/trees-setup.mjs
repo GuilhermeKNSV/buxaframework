@@ -1,3 +1,4 @@
+import { STAT_KEYS } from "../../core/gives/catalog.mjs";
 import { readPlayedRules } from "../../core/items/played.mjs";
 import { linkOf, provideLink } from "../base/links.mjs";
 import { readWallet, walletFlag } from "../../core/economy/economy.mjs";
@@ -114,6 +115,7 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     for (const r of cfg?.resources ?? env.game.settings.get(MODULE_ID, "progression")?.resources ?? []) if (r?.id) out.push({ value: `resource:${r.id}:max`, label: env.game.i18n.format("BUXA.TreeEd.Target.res", { name: r.label ?? r.id }) });
     for (const p of cfg?.proficiencies?.entries ?? []) if (p?.id && p.enabled !== false) out.push({ value: `proficiency:${p.id}:value`, label: p.label });
     out.push({ value: "other:damageReduction:value", label: L("BUXA.TreeEd.Target.dr") });
+    for (const k of STAT_KEYS) if (k !== "damageReduction") out.push({ value: `other:${k}:value`, label: L(`BUXA.Gives.Stat.${k}`) });
     return out;
   };
   // Needs (board 60 B): the system's abilities, and the class identifiers this world knows (world items and characters).
@@ -141,7 +143,14 @@ export function setupTrees({ env, gateway, authority = null, BuxaAppMixin, level
     overview: (id) => TreeOverview.open(id),
     giveTable: (id) => chat.giveTable(id),
     exportFile: (id) => { const t = trees.get(id); if (t) files.download(t.tree); },
-    importNew
+    importNew,
+    character: async (actorId, treeId) => {
+      const sheet = env.game.actors.get(actorId)?.sheet;
+      if (!sheet) return;
+      sheetTab.select(sheet, treeId);
+      await sheet.render({ force: true });
+      sheet.element?.querySelector('nav[data-bxf-tab-group="sheet"] [data-bxf-tab="trees"]')?.click();
+    }
   };
   registerTreesTab(env, createTreesTabClass({ env, trees, open }));
 

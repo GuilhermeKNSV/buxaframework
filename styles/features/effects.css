@@ -81,6 +81,24 @@
   .bxf .bxf-fx__add { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
   .bxf .bxf-fx__mod + .bxf-fx__add, .bxf .bxf-fx__sect + .bxf-fx__add { padding: 0; }
 
+  /* ---- extra options (core/effects/extras): conditions and damage type chips ---- */
+  .bxf .bxf-fx__chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+  .bxf .window-content button.bxf-fx__chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border: 1px solid var(--bxf-line);
+    background: var(--bxf-surface-1); color: var(--bxf-ink-muted); font: 500 12px var(--bxf-font-sans); cursor: pointer; transition: border-color 120ms, color 120ms; }
+  .bxf .window-content button.bxf-fx__chip:hover { border-color: var(--bxf-line-strong); color: var(--bxf-ink); }
+  .bxf .window-content button.bxf-fx__chip:focus-visible { outline: 2px solid var(--bxf-focus); outline-offset: 1px; }
+  .bxf .bxf-fx__chip img { width: 16px; height: 16px; border: none; object-fit: contain; }
+  .bxf .bxf-fx__chip b { font: 700 10px var(--bxf-font-sans); text-transform: uppercase; letter-spacing: 0.04em; }
+  .bxf .window-content button.bxf-fx__chip.is-on { border-color: var(--bxf-accent); color: var(--bxf-ink); background: color-mix(in srgb, var(--bxf-accent) 14%, var(--bxf-surface-1)); }
+  .bxf .window-content button.bxf-fx__chip.is-resist { --k: var(--bxf-focus); }
+  .bxf .window-content button.bxf-fx__chip.is-immune { --k: var(--bxf-accent); }
+  .bxf .window-content button.bxf-fx__chip.is-vuln { --k: var(--bxf-invalid); }
+  .bxf .window-content button.bxf-fx__chip:is(.is-resist, .is-immune, .is-vuln) { border-color: var(--k); color: var(--bxf-ink); background: color-mix(in srgb, var(--k) 14%, var(--bxf-surface-1)); }
+  .bxf .bxf-fx__chip:is(.is-resist, .is-immune, .is-vuln) b { color: var(--k); }
+  .bxf .bxf-fx__cap--in { margin-left: 12px; }
+  .bxf .window-content input.bxf-fx__wide { flex: 1 1 240px; min-width: 0; }
+  .bxf .window-content .bxf-fx__line input[type="color"] { width: 40px; height: 26px; padding: 0; border: 1px solid var(--bxf-line-strong); }
+
   .bxf .bxf-fx__sum { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px; overflow-y: auto; border-left: 1px solid var(--bxf-line); background: var(--bxf-surface-0); }
   .bxf .bxf-fx__card { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--c); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 14%, transparent), transparent 60%); }
   .bxf .bxf-fx__card h4 { margin: 0; overflow-wrap: anywhere; border: none; color: var(--c); font: 700 18px var(--bxf-font-display); letter-spacing: 0.08em; text-transform: uppercase; }

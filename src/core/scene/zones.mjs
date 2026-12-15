@@ -140,6 +140,19 @@ export function zoneTargets(scenes, here, self, hereLabel) {
 }
 
 /** Who follows a token to another scene: the user who moved it, and players who were only watching it (Foundry's rule). */
+// Owner 2026-12-15 ("players get stuck with an infinite black screen"): the mover is never pulled; their own client
+// opens the other map (core's pull is dropped while a map loads, and viewedScene can be late, leaving them behind).
 export function usersToPull(users, { sceneId, mover, observes, ownsOtherHere }) {
-  return users.filter((u) => u.active && !u.isGM && u.viewedScene === sceneId && (u.id === mover || (observes(u) && !ownsOtherHere(u)))).map((u) => u.id);
+  return users.filter((u) => u.active && !u.isGM && u.id !== mover && u.viewedScene === sceneId && observes(u) && !ownsOtherHere(u)).map((u) => u.id);
+}
+
+/**
+ * Owner 2026-12-15: a teleport zone with no name of its own gets "Go to <the other map>" when it is linked. "No name of
+ * its own" is empty, Foundry's "Region…", or the name the Zones tool gave it ("Teleport 3", any kind's label + number).
+ * kindLabels: the kinds' names in this language.
+ */
+export function isDefaultZoneName(name, kindLabels = []) {
+  const n = String(name ?? "").trim();
+  if (!n || /^Region(\s+\d+)?$/i.test(n)) return true;
+  return kindLabels.some((k) => k && new RegExp(`^${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\s+\\d+)?$`, "i").test(n));
 }

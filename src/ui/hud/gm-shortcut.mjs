@@ -205,8 +205,8 @@ export function setupGmShortcut({ env, moduleId, layer, toolbox, gateway, itemUs
   const menu = {
     skills: true,
     entries: (sheet, doc) => {
-      // Board 72: players pin their own items and skills too (the token card's Pins); the GM pins anyone's.
-      if (!sheet?.actor || sheet.actor.documentName !== "Actor" || !(isGM() || sheet.actor.isOwner)) return [];
+      // Owner 2026-12-13 ("remove pin from player sheets"): only the GM pins now (board 72 let players pin their own).
+      if (!sheet?.actor || sheet.actor.documentName !== "Actor" || !isGM()) return [];
       const pinned = pinsOf(sheet.actor).includes(doc.id);
       return [{ key: pinned ? "gms-unpin" : "gms-pin", label: L(pinned ? "BUXA.GmShortcut.Unpin" : "BUXA.GmShortcut.Pin"), detail: L(pinned ? "BUXA.GmShortcut.UnpinDetail" : "BUXA.GmShortcut.PinDetail") }];
     },

@@ -9,9 +9,6 @@
   .bxf .bxf-act__dice { color: var(--bxf-ink); font: 600 13px var(--bxf-font-mono, monospace); white-space: nowrap; }
   .bxf .bxf-act__tag { padding: 1px 7px; border: 1px solid var(--bxf-line-strong); color: var(--bxf-ink-muted); font: 600 11px var(--bxf-font-sans); white-space: nowrap; }
   .bxf .bxf-act__empty { margin: 4px 0; color: var(--bxf-ink-muted); font-size: 13px; }
-  .bxf .bxf-act > button.bxf-act__add { align-self: stretch; height: 34px; margin-top: 4px; border: 1px dashed var(--bxf-line-strong); border-radius: 0; background: transparent;
-    color: var(--bxf-accent); font: 600 13px var(--bxf-font-sans); text-align: left; padding: 0 12px; transition: border-color 0.12s, background-color 0.12s; }
-  .bxf .bxf-act > button.bxf-act__add:hover { border-color: var(--bxf-accent); background: var(--bxf-surface-1); }
 
   .bxf .bxf-tm__acts { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px 2px; border-top: 1px solid var(--bxf-line); }
   .bxf .bxf-tm__cap { color: var(--bxf-ink-muted); font: 600 11px var(--bxf-font-sans); letter-spacing: 0.1em; text-transform: uppercase; }

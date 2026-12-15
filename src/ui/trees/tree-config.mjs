@@ -1,5 +1,5 @@
 import { TEMPLATE_ROOT } from "../../data/module.mjs";
-import { TREE_LIMITS } from "../../core/trees/tree.mjs";
+import { TREE_LIMITS, defaultCur } from "../../core/trees/tree.mjs";
 import { notices } from "../base/notices.mjs";
 import { pickedBuxaItem } from "../base/buxa-items.mjs";
 import { pickImage } from "../base/image-pick.mjs";
@@ -54,17 +54,29 @@ export function createTreeConfigClass({ api }, BuxaAppMixin, { env, trees }) {
         };
       });
       const sharedProg = shared ? trees.progressOf(t, null) : null;
+      // Board 117 A: point types fold; one point type alone starts open.
+      const keys = [...(tree.earn.on ? ["base"] : []), ...tree.currencies.map((c) => c.id)];
+      this.folds ??= new Set(keys.length === 1 ? keys : []);
+      const sum = (levels, gm, items) => [
+        levels.on ? { text: F(levels.every === 1 ? "BUXA.Tree.SumLevel1" : "BUXA.Tree.SumLevels", { n: levels.points, every: levels.every }), on: true } : null,
+        gm ? { text: L("BUXA.Tree.SumGm") } : null, items ? { text: F("BUXA.Tree.SumItems", { n: items }) } : null
+      ].filter(Boolean);
+      const none = [{ text: L("BUXA.Tree.SumNone") }];
       return {
         assign: this.options.mode === "assign", name: tree.name, img: tree.img, color: tree.color,
         progress: seg("Progress", ["individual", "shared"], tree.progress),
         refunds: seg("Refunds", ["players", "gm"], tree.refunds),
         look: seg("Look", ["framed", "stars"], tree.look),
+        // Owner 2026-12-12: the tree's own points are the first point type, renamable and removable.
+        baseOn: tree.earn.on, baseName: tree.earn.name || L("BUXA.TreeEd.Points"), baseImg: tree.earn.img, baseColor: tree.earn.color || tree.color,
+        basePlaceholder: L("BUXA.TreeEd.Points"), canDelBase: tree.currencies.length > 0,
         levelsOn: tree.earn.levels.on, every: tree.earn.levels.every, points: tree.earn.levels.points,
-        gmOn: tree.earn.gm, itemOn: tree.earn.item.on,
+        gmOn: tree.earn.gm, itemOn: tree.earn.item.on, baseOpen: this.folds.has("base"),
+        baseSum: (() => { const s = sum(tree.earn.levels, tree.earn.gm, tree.earn.item.on ? tree.earn.item.uuids.length : 0); return s.length ? s : none; })(),
         items: tree.earn.item.uuids.map((u) => ({ uuid: u, name: env.foundry.utils.fromUuidSync?.(u)?.name ?? u })),
         characters, shared, sharedGm, max: TREE_LIMITS,
         sharedCur: sharedProg ? curGm(sharedProg) : [], sharedReset: Boolean(sharedProg && Object.keys(sharedProg.ranks).length),
-        currencies: tree.currencies.map((c) => ({ ...c, items: c.items.map((u) => ({ uuid: u, name: nameOf(u) })) })),
+        currencies: tree.currencies.map((c) => { const s = sum(c.levels, c.gm, c.items.length); return { ...c, items: c.items.map((u) => ({ uuid: u, name: nameOf(u) })), open: this.folds.has(c.id), sum: s.length ? s : none }; }),
         canAddCurrency: tree.currencies.length < TREE_LIMITS.currencies,
         buildsOn: tree.builds.on, swap: seg("Swap", ["free", "peace", "item"], tree.builds.swap), swapItem: tree.builds.swap === "item",
         swapItems: tree.builds.items.map((u) => ({ uuid: u, name: nameOf(u) })),
@@ -85,6 +97,7 @@ export function createTreeConfigClass({ api }, BuxaAppMixin, { env, trees }) {
         if (!b) return;
         const v = b.dataset.value;
         switch (b.dataset.tc) {
+          case "fold": { this.folds ??= new Set(); if (this.folds.has(v)) this.folds.delete(v); else this.folds.add(v); return this.render(); }
           case "Progress": return edit((t) => ({ ...t, progress: v }));
           case "Refunds": return edit((t) => ({ ...t, refunds: v }));
           case "Look": return edit((t) => ({ ...t, look: v }));
@@ -94,14 +107,28 @@ export function createTreeConfigClass({ api }, BuxaAppMixin, { env, trees }) {
           case "gm": return edit((t) => ({ ...t, earn: { ...t.earn, gm: !t.earn.gm } }));
           case "item": return edit((t) => ({ ...t, earn: { ...t.earn, item: { ...t.earn.item, on: !t.earn.item.on } } }));
           case "unitem": return edit((t) => dropFrom(t, b.dataset.list ?? "earn", v));
-          case "addCur": return edit((t) => ({ ...t, currencies: [...t.currencies, { id: env.foundry.utils.randomID(8), name: L("BUXA.Tree.NewCurrency"), img: "", color: "#e07a7a", levels: { on: false, every: 1, points: 1 }, gm: true, items: [] }] }));
+          case "addCur": return edit((t) => { const c = { id: env.foundry.utils.randomID(8) }; (this.folds ??= new Set()).add(c.id); return { ...t, currencies: [...t.currencies, { id: env.foundry.utils.randomID(8), name: L("BUXA.Tree.NewCurrency"), img: "", color: "#e07a7a", levels: { on: false, every: 1, points: 1 }, gm: true, items: [], ...c }] }; });
           case "delCur": {
             // Ranks priced in it go back to the tree's points (the tree reader does that); ask first.
             const t0 = trees.get(id)?.tree;
             const used = Object.values(t0?.nodes ?? {}).reduce((n, x) => n + x.ranks.filter((r) => r.cur === v).length, 0);
             const name = t0?.currencies.find((c) => c.id === v)?.name ?? "";
             const sure = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Tree.DelCurTitle") }, classes: ["bxf", "bxf-dialog"], content: `<p>${F(used ? "BUXA.Tree.DelCurAskUsed" : "BUXA.Tree.DelCurAsk", { name: esc(name), n: used })}</p>`, rejectClose: false }).catch(() => false);
-            return sure ? edit((t) => ({ ...t, currencies: t.currencies.filter((c) => c.id !== v) })) : null;
+            return sure ? edit((t) => repriced({ ...t, currencies: t.currencies.filter((c) => c.id !== v) }, v)) : null;
+          }
+          case "delBase": {
+            // Ranks paid in the tree's points move to its first point type.
+            const t0 = trees.get(id)?.tree;
+            if (!t0?.currencies.length) return null;
+            const used = Object.values(t0.nodes).reduce((n, x) => n + x.ranks.filter((r) => !r.cur).length, 0);
+            const name = t0.earn.name || L("BUXA.TreeEd.Points");
+            const sure = await env.foundry.applications.api.DialogV2.confirm({ window: { title: L("BUXA.Tree.DelCurTitle") }, classes: ["bxf", "bxf-dialog"], content: `<p>${F(used ? "BUXA.Tree.DelBaseAskUsed" : "BUXA.Tree.DelCurAsk", { name: esc(name), n: used, to: esc(t0.currencies[0].name) })}</p>`, rejectClose: false }).catch(() => false);
+            return sure ? edit((t) => repriced({ ...t, earn: { ...t.earn, on: false } }, "")) : null;
+          }
+          case "addBase": return edit((t) => ({ ...t, earn: { ...t.earn, on: true, levels: { ...t.earn.levels, on: true } } }));
+          case "baseImg": {
+            const path = await pickImage({ current: trees.get(id)?.tree.earn.img ?? "", last: true });
+            return path === null ? null : edit((t) => ({ ...t, earn: { ...t.earn, img: path } }));
           }
           case "curLevels": return edit((t) => patchCur(t, v, (c) => ({ levels: { ...c.levels, on: !c.levels.on } })));
           case "curGm": return edit((t) => patchCur(t, v, (c) => ({ gm: !c.gm })));
@@ -142,6 +169,8 @@ export function createTreeConfigClass({ api }, BuxaAppMixin, { env, trees }) {
         if (f === "points") edit((t) => ({ ...t, earn: { ...t.earn, levels: { ...t.earn.levels, points: Math.max(1, Math.min(TREE_LIMITS.points, n || 1)) } } }));
         if (f === "name") edit((t) => ({ ...t, name: e.target.value.trim().slice(0, TREE_LIMITS.name) || t.name }));
         if (f === "color") edit((t) => ({ ...t, color: e.target.value }));
+        if (f === "baseName") edit((t) => ({ ...t, earn: { ...t.earn, name: e.target.value.trim().slice(0, TREE_LIMITS.name) } }));
+        if (f === "baseColor") edit((t) => ({ ...t, earn: { ...t.earn, color: e.target.value } }));
         const cur = e.target.dataset.cur;
         if (f === "curName") edit((t) => patchCur(t, cur, () => ({ name: e.target.value.trim().slice(0, TREE_LIMITS.name) || L("BUXA.Tree.NewCurrency") })));
         if (f === "curColor") edit((t) => patchCur(t, cur, () => ({ color: e.target.value })));
@@ -169,6 +198,12 @@ export function createTreeConfigClass({ api }, BuxaAppMixin, { env, trees }) {
   }
 
   const add = (list, u) => [...new Set([...list, u])].slice(0, TREE_LIMITS.items);
+  /** Ranks paid in a removed point type (`gone`: its id, "" for the tree's own points) move to what the tree gives now. */
+  const repriced = (t, gone) => {
+    const to = defaultCur(t);
+    const nodes = Object.fromEntries(Object.entries(t.nodes).map(([k, n]) => [k, { ...n, ranks: n.ranks.map((r) => ((r.cur || "") === gone ? { ...r, cur: to } : r)) }]));
+    return { ...t, nodes };
+  };
   const patchCur = (t, id, fn) => ({ ...t, currencies: t.currencies.map((c) => (c.id === id ? { ...c, ...fn(c) } : c)) });
   function addTo(t, where, u) {
     if (where === "unlock") return { ...t, unlockItems: add(t.unlockItems, u) };

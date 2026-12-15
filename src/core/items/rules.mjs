@@ -1,10 +1,10 @@
 import { validateThumb } from "./thumb.mjs";
-import { validateRollPlan, costErrors } from "./roll-plan.mjs";
-import { validateCombat } from "../attacks/attacks.mjs";
+import { validateRollPlan } from "./roll-plan.mjs";
+import { validateGroups, upgradeGroups } from "./groups.mjs";
 import { parseFormula } from "../formula/formula.mjs";
 import { RARITIES } from "../rarity.mjs";
 import { resolveItemDisplay, resolveLineDisplay } from "./display-defaults.mjs";
-import { TYPE_LABEL_MAX, validateLineStyle, validateDescription, validateDecorations } from "./writing.mjs";
+import { TYPE_LABEL_MAX, validateLineStyle, validateDescription, validateDecorations, validateLayout } from "./writing.mjs";
 import { isPlainObject } from "../deep.mjs";
 import { validateShape } from "../inventory/geometry.mjs";
 import { ON_USE_AMOUNT } from "./uses.mjs";
@@ -104,6 +104,7 @@ export function validateItemRules(rules) {
   if (!RARITIES.includes(rules.rarity)) err("rarity", "unknown rarity");
   if (!isText(rules.typeLabel, TYPE_LABEL_MAX)) err("typeLabel", `text up to ${TYPE_LABEL_MAX} characters`);
   if (rules.typeLabelOn !== undefined && typeof rules.typeLabelOn !== "boolean") err("typeLabelOn", "on or off");
+  if (rules.mobOnly !== undefined && typeof rules.mobOnly !== "boolean") err("mobOnly", "on or off");
   // Item kind (items R62): Item, Skill (stored as "magic"), Passive, Branch (owner 2026-11-14), Effect (a template).
   // DNA (ADR 0017): a character identity kept in its own collection, active per Equippable header field.
   if (rules.kind !== undefined && !["item", "magic", "passive", "branch", "form", "effect", "dna"].includes(rules.kind)) err("kind", "item, skill, passive, branch, form, effect or DNA");
@@ -115,6 +116,7 @@ export function validateItemRules(rules) {
   validateSkillRules(rules, err);
   validateDescription(rules.description, err);
   validateDecorations(rules.decorations, err);
+  validateLayout(rules.layout, err);
   // Board 90 A: how the picture is framed in the small boxes.
   validateThumb(rules.thumb, err);
   // Board 92: several rolls — how a use rolls them, and each roll's cost.
@@ -139,8 +141,8 @@ export function validateItemRules(rules) {
   }
 
   listCheck(rules.dice, "dice", LIMITS.dice, err, (d, f) => diceEntryErrors(d, f, err));
-  // Combat dice rework (docs/spec/combat-dice.md): attacks with tests, results and costs.
-  validateCombat(rules.combat, err, { diceEntry: diceEntryErrors, costErrors });
+  // Board 119 A: dice groups (dice, equation, triggers, costs, needs, chains). An old rules.combat is ignored.
+  validateGroups(rules, err);
 
   listCheck(rules.increases, "increases", LIMITS.increases, err, (inc, f) => {
     if (!(isPlainObject(inc.target) && typeof inc.target.kind === "string" && typeof inc.target.key === "string" && inc.target.key)) {
@@ -289,7 +291,7 @@ function listCheck(list, name, max, err, each) {
 /** Rules from an item flag, or null when absent, unversioned or damaged (ADR 0001). */
 export function readItemRules(flag) {
   if (!isPlainObject(flag) || flag.schemaVersion !== ITEM_RULES_VERSION) return null;
-  return validateItemRules(flag).length ? null : flag;
+  return validateItemRules(flag).length ? null : upgradeGroups(flag);
 }
 
 /** One dice row's problems (items, NPC actions and combat results share this shape). err(path, message) */
@@ -298,12 +300,18 @@ export function diceEntryErrors(d, f, err) {
   if (!["fixed", "attribute"].includes(d.mode)) err(`${f}.mode`, "fixed or attribute");
   if (d.mode === "fixed" && !(isInt(d.count) && d.count >= 0 && d.count <= LIMITS.diceCount)) err(`${f}.count`, `0 to ${LIMITS.diceCount}`);
   if (d.mode === "attribute" && !(typeof d.countFrom === "string" && d.countFrom)) err(`${f}.countFrom`, "pick an attribute");
-  if (!(isInt(d.faces) && d.faces >= 2 && d.faces <= 1000)) err(`${f}.faces`, "2 to 1000");
+  // Owner 2026-12-14: 1d1 is a die too (quick damages start at 1d1).
+  if (!(isInt(d.faces) && d.faces >= 1 && d.faces <= 1000)) err(`${f}.faces`, "1 to 1000");
   if (!MODIFIER_KINDS.includes(d.modifier?.kind)) err(`${f}.modifier`, "none, attribute or proficiency");
   if (d.modifier?.kind !== "none" && !(typeof d.modifier?.key === "string" && d.modifier.key)) err(`${f}.modifier.key`, "pick what adds its modifier");
   // Board 109 A: one more modifier added on top ("Also add"): a Buxa proficiency, or none.
   if (d.also !== undefined && !(isPlainObject(d.also) && ["none", "proficiency"].includes(d.also.kind) && (d.also.kind === "none" || (typeof d.also.key === "string" && d.also.key)))) err(`${f}.also`, "none, or pick a proficiency");
   if (!isInt(d.bonus)) err(`${f}.bonus`, "whole number");
+  // Owner 2026-12-13: one free formula the row adds (replaces Modifier, Also add and Bonus).
+  if (d.adds !== undefined) {
+    if (typeof d.adds !== "string") err(`${f}.adds`, "a formula");
+    else if (d.adds.trim() && !parseFormula(d.adds).ok) err(`${f}.adds`, parseFormula(d.adds).message);
+  }
   if (!ROLL_MODES.includes(d.rollMode)) err(`${f}.rollMode`, "normal, advantage or disadvantage");
   if (typeof d.label !== "string") err(`${f}.label`, "text (damage or effect name)");
   if (d.range !== undefined && !RANGE_DISPLAY.includes(d.range)) err(`${f}.range`, "default, show or hide");

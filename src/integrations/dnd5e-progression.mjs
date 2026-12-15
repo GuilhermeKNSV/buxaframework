@@ -1,3 +1,4 @@
+import { installMaxGainHeal } from "./max-gain-heal.mjs";
 import { MODULE_ID } from "../data/module.mjs";
 import { damageReductionOf, reduceDamageUpdates, damageAfter } from "../core/progression/combat-stats.mjs";
 import { parseFormula, evaluate } from "../core/formula/formula.mjs";
@@ -20,15 +21,21 @@ export function createDnd5eProgression({ env, progression, getConfig, logger }) 
     return Number.isFinite(v) ? Math.floor(v + 1e-9) : 0;
   }
 
+  /** The actor's damage reduction on HP (0 when DR is off). */
+  function drOf(actor) {
+    const drCfg = getConfig().otherStats.damageReduction;
+    if (!drCfg.enabled || drCfg.resourceId !== "hp") return 0;
+    const base = actor._source?.flags?.[MODULE_ID]?.otherStats?.damageReduction;
+    // ADR 0018: DR can be a formula (instead of the number set per character); item bonuses still add.
+    const drBase = drCfg.source === "formula" ? formulaOf(actor, drCfg.formula) : base;
+    return damageReductionOf(drBase, progression.bonusFor(actor, "stat", "damageReduction"));
+  }
+
   function onPreApplyDamage(actor, amount, updates, options) {
     try {
       if (!(amount > 0)) return true;
-      const cfg = getConfig();
-      const drCfg = cfg.otherStats.damageReduction;
-      const base = actor._source?.flags?.[MODULE_ID]?.otherStats?.damageReduction;
-      // ADR 0018: DR can be a formula (instead of the number set per character); item bonuses still add.
-      const drBase = drCfg.source === "formula" ? formulaOf(actor, drCfg.formula) : base;
-      const dr = drCfg.enabled && drCfg.resourceId === "hp" ? damageReductionOf(drBase, progression.bonusFor(actor, "stat", "damageReduction")) : 0;
+      // Board 120 A: a roll whose DR for this actor was already taken off in chat skips it here (no double DR).
+      const dr = options?.bxfNoDr === true ? 0 : drOf(actor);
       // dnd5e passes the damage card as options.originatingMessage; its speaker is the one who dealt it.
       const by = options?.originatingMessage?.speakerActor ?? null;
       const dealtPct = by ? flatOf(progression.bonusFor(by, "stat", "damageDealt")) : 0;
@@ -50,12 +57,16 @@ export function createDnd5eProgression({ env, progression, getConfig, logger }) 
       const mod = !init.enabled ? 0 : init.source === "formula" ? formulaOf(actor, init.formula)
         : init.attributeId ? progression.state(actor).attributes[init.attributeId]?.modifier ?? 0 : 0;
       // Board 65: items, skills and tree nodes can give initiative directly (flat).
-      const total = mod + flatOf(progression.bonusFor(actor, "stat", "initiative"));
+      const extra = flatOf(progression.bonusFor(actor, "stat", "initiative"));
+      const total = mod + extra;
       // Owner 2026-12-05: with Buxa initiative on, its stat is THE bonus (1d20 + initiative), not on top of dnd5e's
       // ability modifier (a projected 25 Dex would add +7 more).
       if (init.enabled) rollConfig.parts = rollConfig.parts.filter((p) => p !== "@mod");
       if (!total) return;
-      rollConfig.parts.push("@buxaInitiative");
+      // Owner 2026-12-13: the chat shows what the bonus is ("+4 DEX"), so a roll never looks made up.
+      const tag = init.source === "formula" ? env.game?.i18n?.localize?.("BUXA.Ini.Title") ?? "Initiative" : cfg.attributes?.find((a) => a.id === init.attributeId)?.tag ?? "";
+      const said = [mod && init.enabled ? tag : "", extra ? env.game?.i18n?.localize?.("BUXA.Ini.Items") ?? "items" : ""].filter(Boolean).join(" & ").replace(/[[\]]/g, "");
+      rollConfig.parts.push(said ? `@buxaInitiative[${said}]` : "@buxaInitiative");
       rollConfig.data.buxaInitiative = total;
     } catch (err) {
       logger.error("initiative bonus failed; roll unchanged", err);
@@ -74,6 +85,22 @@ export function createDnd5eProgression({ env, progression, getConfig, logger }) 
     const { bonusFor } = progression.impactInput(actor);
     const speed = flatOf(bonusFor("stat", "speed"));
     if (speed) attr.movement.bonus = plus(attr.movement.bonus, speed);
+    hpForDnd5e(actor);
+  }
+
+  /**
+   * Owner 2026-12-13 (a fake heal on every hit; dying creatures flickering in and out of "defeated"): dnd5e keeps only
+   * the base max HP (10), Buxa adds levels, formulas and item bonuses (22). dnd5e's own numbers (damage, healing,
+   * bars, the defeat check) get Buxa's max and value for this preparation; nothing is written.
+   */
+  function hpForDnd5e(actor) {
+    const hp = actor.system?.attributes?.hp;
+    const id = getConfig().resources?.find?.((r) => r.link === "hp")?.id;
+    if (!hp || !id || !progression.state) return;
+    const shown = progression.state(actor).resources.find((r) => r.id === id);
+    if (!shown || !Number.isFinite(shown.max)) return;
+    hp.max = shown.max;
+    hp.value = shown.value;
   }
 
   function patchActors() {
@@ -108,12 +135,13 @@ export function createDnd5eProgression({ env, progression, getConfig, logger }) 
   function start() {
     env.Hooks.on("dnd5e.preApplyDamage", onPreApplyDamage);
     env.Hooks.on("dnd5e.preConfigureInitiative", onInitiative);
+    if (progression.editResource) installMaxGainHeal({ env, progression, logger });
   }
-  return { start, patchActors, addDerivedBonuses, onPreApplyDamage, onInitiative };
+  return { start, patchActors, addDerivedBonuses, onPreApplyDamage, onInitiative, drOf };
 }
 
 /** Flat amounts only (percent of AC, speed or initiative has no clear base). */
-function flatOf(incs) {
+export function flatOf(incs) {
   let n = 0;
   for (const i of incs ?? []) if (i.mode === "flat" && Number.isFinite(i.value) && ["revealed", "locked"].includes(i.discovery ?? "revealed")) n += i.value;
   return n;

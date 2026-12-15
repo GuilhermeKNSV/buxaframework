@@ -26,6 +26,10 @@ const NEW_NEED = {
 
 export function createPanelInput({ env, share, newId, abilities = () => [] }) {
   const L = (k) => env.game.i18n.localize(k);
+  const newReward = (kind) => {
+    const first = catalog().groups[0]?.entries[0]?.target ?? { kind: "attribute", key: "con", field: "value" };
+    return kind === "stat" ? { kind: "stat", target: treeTargetOf(first), mode: "flat", value: 1 } : { kind };
+  };
   return {
     click(ed, e) {
       const tab = e.target.closest("[data-ins-tab]");
@@ -52,12 +56,10 @@ export function createPanelInput({ env, share, newId, abilities = () => [] }) {
         case "start": return ed.commit(E.patchNode(t, id, { start: !t.nodes[id].start }), { reindex: false });
         case "noColor": return ed.commit(E.patchNode(t, id, { color: "" }), { reindex: false });
         case "img": return pickImage({ current: t.nodes[id]?.img ?? "", last: true }).then((path) => (path === null ? null : ed.commit(E.patchNode(ed.draft, id, { img: path }), { reindex: false })));
-        case "rankMore": return ed.commit(E.setRanks(t, id, t.nodes[id].ranks.length + 1), { reindex: false });
+        case "rankMore": ed.rankAt = t.nodes[id].ranks.length; return ed.commit(E.addRankCopy(t, id), { reindex: false });
+        case "rankDel": if (t.nodes[id].ranks.length <= 1) return null; ed.rankAt = Math.max(0, Math.min(ed.rankAt, t.nodes[id].ranks.length - 2)); return ed.commit(E.removeRank(t, id, i), { reindex: false });
         case "rankLess": if (t.nodes[id].ranks.length <= 1) return null; ed.rankAt = Math.min(ed.rankAt, t.nodes[id].ranks.length - 2); return ed.commit(E.setRanks(t, id, t.nodes[id].ranks.length - 1), { reindex: false });
-        case "reward": {
-          const first = catalog().groups[0]?.entries[0]?.target ?? { kind: "attribute", key: "con", field: "value" };
-          return ed.commit(E.addReward(t, id, ed.rankAt, b.dataset.kind === "stat" ? { kind: "stat", target: treeTargetOf(first), mode: "flat", value: 1 } : { kind: b.dataset.kind }), { reindex: false });
-        }
+        case "reward": return ed.commit(E.addReward(t, id, ed.rankAt, newReward(b.dataset.kind)), { reindex: false });
         // Board 65 A: the same Give picker as the item configuration.
         case "statPick": {
           const w = t.nodes[id]?.ranks[ed.rankAt]?.rewards[i];
@@ -112,10 +114,13 @@ export function createPanelInput({ env, share, newId, abilities = () => [] }) {
       const num = Number(v);
       const keep = { reindex: false };
       switch (f) {
+        // Board 117 A: "+ Reward" and "+ Need" are menus.
+        case "addReward": return v ? ed.commit(E.addReward(t, id, ed.rankAt, newReward(v)), keep) : null;
+        case "addNeed": return v ? ed.commit(E.addNeed(t, id, NEW_NEED[v]?.(abilities()) ?? { kind: v }), keep) : null;
         case "label": return ed.commit(E.patchNode(t, id, { label: v.slice(0, 80) }), keep);
         case "rarity": return ed.commit(E.patchNode(t, id, { rarity: v }), keep);
         case "color": return ed.commit(E.patchNode(t, id, { color: v }), keep);
-        case "lore": return ed.commit(E.patchNode(t, id, { lore: v.slice(0, 4000) }), keep);
+        case "lore": return v.slice(0, 4000) === (t.nodes[id]?.lore ?? "") ? null : ed.commit(E.patchNode(t, id, { lore: v.slice(0, 4000) }), keep);
         case "cost": return ed.commit(E.patchRank(t, id, ed.rankAt, { cost: Math.max(0, Math.min(99, Math.round(num) || 0)) }), keep);
         case "statValue": return ed.commit(E.patchReward(t, id, ed.rankAt, i, { value: Number.isFinite(num) ? num : 0 }), keep);
         case "statTarget": { const [kind, key, field] = v.split(":"); return ed.commit(E.patchReward(t, id, ed.rankAt, i, { target: { kind, key, field } }), keep); }

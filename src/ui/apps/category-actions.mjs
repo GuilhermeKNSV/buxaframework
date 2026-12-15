@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../../data/module.mjs";
-import { readCategories, addCategory, editCategory, removeCategory, categoryUse, CAT_COLORS, CAT_LIMITS } from "../../core/categories/categories.mjs";
+import { readCategories, addCategory, editCategory, removeCategory, categoryUse, catFits, CAT_COLORS, CAT_LIMITS } from "../../core/categories/categories.mjs";
 import { readItemRules } from "../../core/items/rules.mjs";
 import { openItemMenu } from "../base/item-menu.mjs";
 import { notices } from "../base/notices.mjs";
@@ -15,6 +15,8 @@ export function createCategoryActions(env) {
   const setting = () => env.game.settings.get(MODULE_ID, "categories");
   const save = (next) => env.game.settings.set(MODULE_ID, "categories", next);
   const list = () => readCategories(setting()).list;
+  /** The categories that show where items ("items") or characters ("actors") are given one. */
+  const listFor = (what) => list().filter((c) => catFits(c, what));
   const nameOf = (id) => list().find((c) => c.id === id)?.name ?? "";
   const gm = () => env.game.user.isGM;
 
@@ -27,9 +29,9 @@ export function createCategoryActions(env) {
   const useText = (u) => [F(u?.items === 1 ? "BUXA.Cat.ItemsOne" : "BUXA.Cat.Items", { n: u?.items ?? 0 }), u?.actors ? F(u.actors === 1 ? "BUXA.Cat.ActorsOne" : "BUXA.Cat.Actors", { n: u.actors }) : ""].filter(Boolean).join(" · ");
 
   /** A new category by name (or the one that already has it). → id | null */
-  async function create(name) {
+  async function create(name, forWhat = null) {
     if (!gm()) { notices.warn(L("BUXA.Cat.OnlyGm")); return null; }
-    const res = addCategory(setting(), name);
+    const res = addCategory(setting(), name, null, forWhat);
     if (res.error) { notices.warn(L(`BUXA.Cat.Why.${res.error}`)); return null; }
     await save(res.setting);
     return res.id;
@@ -73,15 +75,21 @@ export function createCategoryActions(env) {
   /** Right-click on a category: Rename · Colour · (Show what is in it) · Delete. extra: [{ key, label, run }] */
   async function menu(id, anchor, extra = []) {
     if (!gm()) return;
+    const now = list().find((c) => c.id === id)?.for ?? "both";
     const key = await openItemMenu({ anchor, title: nameOf(id), entries: [
-      { key: "rename", label: L("BUXA.Cat.Rename") }, { key: "color", label: L("BUXA.Cat.Color") },
+      { key: "rename", label: L("BUXA.Cat.Rename") }, { key: "color", label: L("BUXA.Cat.Color") }, "-",
+      // Owner 2026-12-12: what the category is for.
+      ...["items", "actors", "both"].map((f) => ({ key: `for:${f}`, label: `${L(`BUXA.Cat.For.${f}`)}${f === now ? "  ✓" : ""}` })),
       ...extra.map((x) => ({ key: x.key, label: x.label })), "-", { key: "delete", label: L("BUXA.Cat.Delete"), icon: "delete", danger: true }
     ] });
+    if (key?.startsWith("for:")) return save(editCategory(setting(), id, { forWhat: key.slice(4) }));
     if (key === "rename") return rename(id);
     if (key === "color") return recolor(id);
     if (key === "delete") return remove(id);
     return extra.find((x) => x.key === key)?.run();
   }
 
-  return { list, usage, useText, create, rename, recolor, remove, menu, gm };
+  /** "For characters" / "For items" (nothing when it is for both). */
+  const forText = (c) => (c?.for ? L(`BUXA.Cat.For.${c.for}`) : "");
+  return { list, listFor, forText, usage, useText, create, rename, recolor, remove, menu, gm };
 }
